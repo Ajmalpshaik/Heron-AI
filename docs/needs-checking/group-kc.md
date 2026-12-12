@@ -7,7 +7,7 @@
 
 ## Group KC - a truss along typed lines: `CREATE_TRUSS` (2026-11-01)
 
-**Tracked as GitHub issue [#997](https://github.com/Ajmalpshaik/Heron-AI/issues/997) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#903](https://github.com/Ajmalpshaik/Heron-AI/issues/903) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 Asked for in the modeller's words: *"place a Howe truss between these two points on Level 2"*, *"add a
 truss along grid C from A to F"*, *"put a roof truss of type Pratt 12m here"* - Revit's Structure > Truss.
@@ -32,7 +32,7 @@ all eight with `tools/api-surface --members`: `Truss.Create(Document, ElementId,
 are present and unchanged 2020-2027. `RevitAPI.xml` 2020 and 2027 give `Truss.Create`'s curve the same
 words - *"must be a line, must not be a vertical line, and must be within the sketch plane"* - and both
 list `TrussType` among the classes a class filter does not find, so the types are collected as family
-types in Structural Trusses. **Nothing here has run in Revit.** The card is DRAFT; its risk is MODIFY -
+types in Structural Trusses. **Nothing here had run in Revit when this was written.** The card was DRAFT when this was written; **it is PROVEN, version 1 now** (signed 2026-11-14, P1102 STR, Revit 2020). No row is struck by this: a card's proof is one recorded run, and each row asks its own. Its risk is MODIFY -
 it adds trusses and one sketch plane and deletes nothing.
 
 **Not known from the assemblies, and recorded here rather than guessed** (KC2 measures them): whether

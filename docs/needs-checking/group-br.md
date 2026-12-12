@@ -9,7 +9,7 @@
 
 ## Group BR - a nested family placed in a family, locked to its planes, and its type's parameters linked (2026-10-01)
 
-**Tracked as GitHub issue [#977](https://github.com/Ajmalpshaik/Heron-AI/issues/977) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#976](https://github.com/Ajmalpshaik/Heron-AI/issues/976) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **Card names, checked 2026-12-09 (A6, a cloud audit, no Revit):** BR1 and BR5 name `place-nested-family` (now `PLACE_FAMILY_INSTANCES`) and BR3 `link-nested-type-parameter` (now `LINK_FAMILY_PARAMETER`) - each old card is DEPRECATED, merged on 2026-11-01 (its `deprecated:` block names the card that took it). The checks below are still owed, run through the card that took the job.
 

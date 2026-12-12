@@ -8,7 +8,7 @@
 
 ## Group IG - a combined schedule column: separator between parts, edited in place, moved, read open (2026-10-21)
 
-**Tracked as GitHub issue [#986](https://github.com/Ajmalpshaik/Heron-AI/issues/986) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#907](https://github.com/Ajmalpshaik/Heron-AI/issues/907) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 From [row 5b-1292](../fragment-issues/section-5b-rows-1276-1300.md). On 2026-10-21, Revit 2020, real project
 4355-BHVD-3D-21S10-BL001A, schedule *'DUCT HEATER SCHEDULE (ROOF FLOOR)'*: Ajmal PS wanted its combined
@@ -38,8 +38,10 @@ tab, one combined column headed **Tag** made of Mark and Comments with `/` betwe
 named *Heron Test Sheet*. A plain Door Schedule - no combined column - on a second sheet *Heron Test Sheet 2*.
 Note the Wall Schedule's columns in order, and Tag's Edit Parameters dialog, before IG1.
 
-The job file is [`tools/jobs/combined-column-ig-2026-10-21.yaml`](../../tools/jobs/combined-column-ig-2026-10-21.yaml)
-(`--dry-run` reads it back and sends nothing). **Every run below is `validate --write` - rolled back, the model
+The job files are [`tools/jobs/j3-ig-combined-column-revit2024-2026-12-09.yaml`](../../tools/jobs/j3-ig-combined-column-revit2024-2026-12-09.yaml) and [`j9-ig-combined-edit-revit2024-2026-12-09.yaml`](../../tools/jobs/j9-ig-combined-edit-revit2024-2026-12-09.yaml),
+run with `--release 2024` (`--dry-run` reads it back and sends nothing). The first job file,
+`combined-column-ig-2026-10-21.yaml`, is retired: it names the DEPRECATED card `add-schedule-combined-field` and the
+DEPRECATED setup step `select-by-category-name`, so `batch-prove` refuses it. **Every run below is `validate --write` - rolled back, the model
 left as it was - except IG12.**
 
 | # | Run | Look for |

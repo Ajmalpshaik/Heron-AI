@@ -7,7 +7,7 @@
 
 ## Group NZ - a symbol legend: one legend component per door, window or fixture type, copied from the one the legend holds, each read back with its name beside it: `PLACE_LEGEND_COMPONENTS` (2026-11-15)
 
-**Tracked as GitHub issue [#988](https://github.com/Ajmalpshaik/Heron-AI/issues/988) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#987](https://github.com/Ajmalpshaik/Heron-AI/issues/987) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **Reconciled against main 2026-12-03 (R3, a cloud session, no Revit; nothing was run).** `place-legend-components` is PROVEN at version 1 (2026-11-26, Night Rig 1126, Revit 2020, commit fcc95933) and unchanged since the group was written: positive 3 components placed in a legend with 4 already shown, negative Casework refused (*No placed type of Casework in this model*). That is NZ2's pair in outline, on Revit 2020 and not on the Revit 2024 arrangement named; NZ3 to NZ5 were not run. Nothing is struck: NZ2 asks for Revit 2024 and its own two door types.
 
@@ -57,8 +57,8 @@ never a working model. Every write here is ROLLED BACK unless the modeller keeps
 | **NZ1** | *Arrange, Revit 2024.* `legend-ny`: a new project from the default architectural template (metric), four walls on Level 1, three doors of two types and two windows of one type in them, nothing of Casework. View > Legends > Legend, `Symbol Legend` at 1:50; in it, by hand, ONE legend component of the first door type, Floor Plan | The legend shows one door symbol; the Project Browser names `Symbol Legend` under Legends |
 | **NZ2** | *D-30 positive and negative, THE NEGATIVE FIRST.* The job file, `--write`, rolled back | Negative, Casework: placed 0, *"No placed type of Casework in this model"*. Positive, Doors and Windows: placed 2, alreadyShown 1, placedIds two ids, each new component's Properties > Component the type it names |
 | **NZ3** | *Another category than the seed's.* The positive's window type, on a copy of the door component | Placed and read back as the window type - or skipped with Revit's reason. **Either is Revit's answer: record it.** Skipped means a seed per category, and the card's purpose changes before it is proved |
-| **NZ4** | *The refusals.* A legend with no component in it (duplicate `Symbol Legend` empty with `DUPLICATE_VIEWS`, or make a second by hand); `view` a floor plan; then the positive run kept once through `try-once` and the same call again | *"holds no legend component, and Revit's API cannot place the first one"*; *"... not a legend"*; the second call placed 0, alreadyShown 3 |
-| **NZ5** | *Kept once, and the second route.* Through `try-once` on the modeller's yes, Doors and Windows | ONE entry in Revit's undo list; the legend looked at: a column under the first symbol, `Family: Type` beside each, nothing overlapping |
+| **NZ4** | *The refusals.* A legend with no component in it (duplicate `Symbol Legend` empty with `DUPLICATE_VIEWS`, or make a second by hand); `view` a floor plan; then the positive run kept once in the chat with *Ask to Keep* ON, on the modeller's yes (`revit_change`; Keep or Discard is his) and the same call again | *"holds no legend component, and Revit's API cannot place the first one"*; *"... not a legend"*; the second call placed 0, alreadyShown 3 |
+| **NZ5** | *Kept once, and the second route.* In the chat with *Ask to Keep* ON, on the modeller's yes (`revit_change`), Doors and Windows | ONE entry in Revit's undo list; the legend looked at: a column under the first symbol, `Family: Type` beside each, nothing overlapping |
 
 ### Ready to run (2026-12-09)
 

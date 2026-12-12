@@ -8,7 +8,7 @@
 
 ## Group ED - a view's whole Visibility/Graphics read back: `REPORT_CATEGORY_OVERRIDES` and `AUDIT_VIEW_FILTERS` version 2 (2026-10-15)
 
-**Tracked as GitHub issue [#989](https://github.com/Ajmalpshaik/Heron-AI/issues/989) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#987](https://github.com/Ajmalpshaik/Heron-AI/issues/987) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **Reconciled against main 2026-12-03 (R3, a cloud session, no Revit; nothing was run).** `report-category-overrides` moved from version 1 to version 6 and is DRAFT (its last proof is the version 3 run of 2026-11-02, Project2, Revit 2024). `audit-view-filters` was merged into `report-view-filters` on 2026-11-01 (commit d0d7ca68, #777) and is DEPRECATED; `report-view-filters` is PROVEN at version 6 (2026-11-26, Night Rig 1126, Revit 2020). ED6 asks what Revit does and is not tied to a card version.
 

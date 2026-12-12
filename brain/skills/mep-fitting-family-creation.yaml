@@ -300,7 +300,7 @@ purpose: |
   STAGE 7 - MEP CONNECTORS
   family-creation Stage 7 holds. A fitting adds:
   1. A connector on every end face.
-     -> ADD_FAMILY_CONNECTOR (DRAFT, version 11): system "Fitting" - the classification
+     -> ADD_FAMILY_CONNECTOR (PROVEN, version 11): system "Fitting" - the classification
         a fitting's connectors take, and what shows their Angle - a pipe or
         round duct port sized by its diameter parameter, a rectangular port
         by width then height. The tool measures the face and ties them the way
@@ -384,15 +384,16 @@ purpose: |
   1. Load it into a scratch test project.
      -> LOAD_FAMILY (PROVEN), with the saved .rfa's path.
   2. Put it in the pipe or duct type's routing preferences.
-     -> REPORT_ROUTING_PREFERENCES (PROVEN) on the type FIRST: find the
-        rule in the fitting's group whose size window covers the table's
-        sizes - a size outside every rule gets no fitting, silently. Then
-        SET_ROUTING_PREFERENCE (PROVEN) points that EXISTING rule at the
-        fitting. It keeps that rule's size window as it was and never sets a
-        new one (row 5b-1550).
-     -> no Heron tool yet: when no rule's window covers the table's sizes,
-        the modeller sets the window by hand in Routing Preferences
-        (Edit Type), and REPORT_ROUTING_PREFERENCES reads it back.
+     -> REPORT_ROUTING_PREFERENCES (DRAFT, version 2 - a READ, so it runs)
+        on the type FIRST: find the rule in the fitting's group whose size
+        window covers the table's sizes - a size outside every rule gets no
+        fitting, silently. Each rule is numbered as ruleIndex counts.
+     -> SET_ROUTING_PREFERENCE (PROVEN, version 3, Group SU on Revit 2024)
+        points that EXISTING rule at the fitting (no mode), keeping its size
+        window; or adds a rule for the fitting with its own range (mode add),
+        or sets a rule's range (mode size) - rows 5b-2227, 5b-2228. Narrow
+        the rule already there first, or the add is refused for the overlap;
+        REPORT_ROUTING_PREFERENCES reads the result back.
      * Name the fitting "Family: Type": its type name alone is refused when
        two loaded families have a type of that name (version 2, rows 5b-1120
        and 5b-1549).

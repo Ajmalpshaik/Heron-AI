@@ -8,7 +8,7 @@
 
 ## Group IY - a simplify counts only the toposolids it changed: `EDIT_TOPOSOLID` version 2 (2026-10-23)
 
-**Tracked as GitHub issue [#997](https://github.com/Ajmalpshaik/Heron-AI/issues/997) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#903](https://github.com/Ajmalpshaik/Heron-AI/issues/903) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **Reconciled against main 2026-12-03 (R3, a cloud session, no Revit; nothing was run).** `edit-toposolid` went from version 2 to version 3 (merged cards, 2026-11-01) and is PROVEN there: proof 2026-11-02, Snowdon Towers Sample Site (5,394 elements), Revit 2024, rolled back, signed. Its positive is this group's positive and its negative is this group's negative, case for case. IY1 to IY5 are struck on it. IY6 (Revit 2025 and 2027) and DR9 (Group DR, Revit 2025) are still owed.
 

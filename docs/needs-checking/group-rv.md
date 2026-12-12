@@ -8,7 +8,7 @@
 
 ## Group RV - CREATE_FLOOR structural, CREATE_PLAN_VIEW structural plan, SET_MEP_INSULATION on fittings, accessories and flex: three PROVEN cards widened on the owner's word (#919) - DRAFT until run (2026-12-03)
 
-**Tracked as GitHub issue [#997](https://github.com/Ajmalpshaik/Heron-AI/issues/997) since 2026-12-03** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#903](https://github.com/Ajmalpshaik/Heron-AI/issues/903) since 2026-12-03** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **Why:** the owner's answer on issue [#919](https://github.com/Ajmalpshaik/Heron-AI/issues/919), 2026-12-03 -
 *"accept every recommendation in the 'Recommendation for Ajmal (Q2)' comment above, as written"* - for rows

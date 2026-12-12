@@ -8,7 +8,7 @@
 
 ## Group GH - what each element passes through in the links, and a parameter against its thickness: `FIND_CLASHES` version 3 (2026-10-17)
 
-**Tracked as GitHub issue [#991](https://github.com/Ajmalpshaik/Heron-AI/issues/991) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#905](https://github.com/Ajmalpshaik/Heron-AI/issues/905) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **Reconciled against main 2026-12-03 (R3, a cloud session, no Revit; nothing was run).** `find-clashes` moved from version 3 (this group) to version 4 (2026-11-01, after `select-touching` was merged into it) and is PROVEN there (2026-11-02, Project2, Revit 2024, host only: `includeLinks` false, `includeHost` true, a wall made by `create-wall` and a duct run through it). GH5 is struck; every other item reads a linked model, a typed parameter, or Revit 2021 and later, and was not run.
 

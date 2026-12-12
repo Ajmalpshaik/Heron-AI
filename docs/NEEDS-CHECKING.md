@@ -1946,3 +1946,11 @@ Step 6 is finished, and not before. At that point:
 ## Group ST - ADD_FAMILY_CONNECTOR version 11 refuses, not throws, Revit's own refusal, two openings, an off-centre ring and a tie Revit will not make - BUILT, NOT RUN IN REVIT (2026-12-09)
 
 **Its own file:** [`needs-checking/group-st.md`](needs-checking/group-st.md)
+
+## Group SU - SET_ROUTING_PREFERENCE version 3 adds a rule and sets a rule's size range - PART A RUN IN REVIT 2024 (2026-12-11), DRAFT until signed
+
+**Its own file:** [`needs-checking/group-su.md`](needs-checking/group-su.md)
+
+## Group SV - LOCK_FORM_SKETCH_TO_PLANES version 2 locks a revolve's axis line to the plane it lies on - BUILT, NOT RUN IN REVIT (2026-12-12)
+
+**Its own file:** [`needs-checking/group-sv.md`](needs-checking/group-sv.md)

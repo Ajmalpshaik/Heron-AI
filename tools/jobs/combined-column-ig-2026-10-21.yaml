@@ -1,3 +1,8 @@
+# RETIRED 2026-12-09 (rows 5b-2193, 5b-2208): this file names the DEPRECATED card
+# add-schedule-combined-field and the DEPRECATED setup step select-by-category-name,
+# so batch-prove refuses it. Use tools/jobs/j3-ig-combined-column-revit2024-2026-12-09.yaml
+# or j9-ig-combined-edit-revit2024-2026-12-09.yaml (run with --release 2024). Kept only so
+# the history of Group IG reads.
 # The combined-column tools, version 2 - NEEDS-CHECKING Group IG, 2026-10-21.
 #
 #     python tools/batch-prove.py tools/jobs/combined-column-ig-2026-10-21.yaml --dry-run

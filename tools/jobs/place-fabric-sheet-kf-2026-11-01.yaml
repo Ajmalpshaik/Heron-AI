@@ -32,7 +32,7 @@ model: rebar-hy scratch project (metric structural template), Revit 2020
 defaults:
   write: true
   setup:
-    - select-by-category-name
+    - filter-elements-by-category
     - set-selection
 
 jobs:

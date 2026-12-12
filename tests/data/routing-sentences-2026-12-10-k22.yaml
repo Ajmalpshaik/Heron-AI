@@ -1,0 +1,35 @@
+# ROUTING SENTENCES FROZEN 2026-12-10, for row 5b-2220 (issue #956), session
+# K22, written BEFORE any card's words were touched. Other wordings of "the
+# rooms on one level, with their names", declared on no card, so they show
+# whether REPORT_ROOM_SPACE_DATA learned the job or only its own sentence; and
+# the level and room writes a wider wording could pull, which must stay writes.
+#
+# Read by tools/score-routing.py --sentences, origin/main against the branch.
+# Never reworded to buy back a rank.
+groups:
+- group: 'the rooms on one level, with their names - a question'
+  sentences:
+  - say: what are the room names on level 2
+    expect: want REPORT_ROOM_SPACE_DATA
+  - say: list the rooms on level 3 with their names
+    expect: want REPORT_ROOM_SPACE_DATA
+  - say: which rooms are on the first floor
+    expect: want REPORT_ROOM_SPACE_DATA
+  - say: give me the names of the rooms on the ground floor
+    expect: want REPORT_ROOM_SPACE_DATA
+- group: 'room and level writes that must stay writes'
+  sentences:
+  - say: set the upper limit of the rooms on level 2 to level 3
+    expect: want SET_ROOM_LIMITS
+  - say: place rooms in every enclosed area on level 2
+    expect: want PLACE_ROOMS
+  - say: tag all the rooms on level 2
+    expect: want TAG_ROOMS
+  - say: select everything on level 2
+    expect: want SELECT_BY_LEVEL
+- group: 'level questions that are not about room names'
+  sentences:
+  - say: what is the upper limit of the rooms on level 2
+    expect: not-a-write
+  - say: list the levels and their elevations
+    expect: not-a-write

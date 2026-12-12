@@ -8,7 +8,7 @@
 
 ## Group HO - PLACE_STRUCTURAL_FAMILY v4: a beam is refused, a placement with no geometry is a failure (2026-10-19)
 
-**Tracked as GitHub issue [#997](https://github.com/Ajmalpshaik/Heron-AI/issues/997) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#903](https://github.com/Ajmalpshaik/Heron-AI/issues/903) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **Reconciled 2026-12-03 (session R1, R1, a cloud session, no Revit; issue [#903](https://github.com/Ajmalpshaik/Heron-AI/issues/903))).** HO1 to HO4 stay struck as closed, not passed: they were closed on 2026-11-13 because the card they tested was retired, **not because the beam and brace refusal was seen** - `PLACE_FAMILY_INSTANCES` version 8's proof (2026-11-23, Revit 2020) placed desks. HO6 below is the one new item that carries those cases, so rows 5b-1201 and 128 are not lost. Nothing was run.
 

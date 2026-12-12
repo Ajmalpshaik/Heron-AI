@@ -159,7 +159,7 @@ jobs:
     expect: hangers
     set: {categoryName: "MEP Fabrication Ductwork", inViewOnly: "FloorPlan: Level 1", button: "FILL IN - the low pressure service's hanger button (MH1)", spacing: 1500}
     negative-set: {categoryName: "Ducts", inViewOnly: "FloorPlan: Level 1", button: "FILL IN - the same button", spacing: 1500}
-    note: MH3. Negative FIRST - the design duct, no hanger. Positive - two hangers per 3000 mm straight.
+    note: MH4. Negative FIRST - the design duct, no hanger. Positive - two hangers per 3000 mm straight.
 
   - fragment: place-fabrication-part
     in: "fabrication-mh"
@@ -167,7 +167,7 @@ jobs:
     expect: placed
     set: {service: "FILL IN - the low pressure ductwork service (MH1)", button: "FILL IN - its straight button (MH1)", point: "5000,3000,2700", level: "Level 1"}
     negative-set: {service: "FILL IN - the same service", button: "FILL IN - its hanger button (MH1)", point: "5000,3000,2700", level: "Level 1"}
-    note: MH4. Negative FIRST - a hanger button, nothing placed, "a hanger is put on a fabrication straight".
+    note: MH5. Negative FIRST - a hanger button, nothing placed, "a hanger is put on a fabrication straight".
 
   # ==== other Revit 2024 rigs (file D) =================================================================
   - fragment: report-element-ownership

@@ -8,7 +8,7 @@
 
 ## Group DZ - Object Styles read back: `LIST_CATEGORIES` version 2, each category's and subcategory's line colour, weights and pattern (2026-10-14)
 
-**Tracked as GitHub issue [#989](https://github.com/Ajmalpshaik/Heron-AI/issues/989) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#987](https://github.com/Ajmalpshaik/Heron-AI/issues/987) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **Reconciled against main 2026-12-03 (R3, a cloud session, no Revit; nothing was run).** `list-categories` moved from version 2 to version 4 and is PROVEN there (2026-11-24, Night Rig 1124, Revit 2024, categories Walls, negative by tracking). That proof is a Revit 2024 project read; the Revit 2020 family arrangement here, every-subcategory reads, and Revit 2027 were not run on it. DZ1 (arrangement) and DZ7 (routing words) are unchanged.
 

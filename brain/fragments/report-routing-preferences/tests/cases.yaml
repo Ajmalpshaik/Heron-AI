@@ -13,6 +13,25 @@ positive:
   - given: a duct type and a pipe type in one call
     expect: both reported, each deduped to its type once
 
+  - given: >
+      version 2, Group SU - TRG_PFT_Fire Fittings Test's pipe type
+      FF - Steel Sch40 Threaded-Grooved after its rules are set: Elbows,
+      Unions and Caps each threaded 15 - 50 above grooved 65 - 300
+    expect: >
+      "rule 0: 15 to 50 mm  TRG_PFT_Elbow_Threaded: Standard" and "rule 1: 65
+      to 300 mm  TRG_PFT_Elbow_Grooved: ..." - numbered from 0, as
+      SET_ROUTING_PREFERENCE's ruleIndex counts - and "GAP: no Elbows rule
+      covers 50 to 65 mm", which is fine there: steel Schedule 40 has no size
+      between
+
+  - given: version 2, any pipe type
+    expect: >
+      "Preferred junction type: Tee" or "Tap", as the dialog shows it, and
+      Flange where version 1 wrote MechanicalJoints (row 5b-2237)
+
+  - given: version 2, a rule holding two size windows
+    expect: both windows on its line, joined by +, where version 1 showed only the last
+
 negative:
   - given: a pipe type with NO cap rule
     expect: >

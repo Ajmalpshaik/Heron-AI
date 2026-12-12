@@ -129,6 +129,24 @@ note gave it away.
 If the count on the binding note is not the count you arranged, the answer is about something else.
 Read it before reading the result.
 
+### A card that reads a Revit link is proved in a FRESH Revit
+
+**A rolled-back `link-files` run - as the fragment, or in any job's `setup:` - can leave the linked file
+open in Revit as a link document**, and a link made after that read as not loaded to every link reader
+([row 5b-1121](../../../docs/fragment-issues/section-5b-rows-1101-1125.md): thirteen left open after
+eight rolled-back jobs; [row 5b-2066](../../../docs/fragment-issues/row-5b-2066.md): three after three).
+The card cannot close them: RevitAPI.xml says `Document.Close` throws on a linked file. So, until
+NEEDS-CHECKING [Group SM](../../../docs/needs-checking/group-sm.md) SM2 says whether Revit or the card
+leaves them:
+
+- Prove a card that READS a link (`check-link-coordinates`, `zoom-to-linked-elements`, `find-clashes`
+  against a link, `sync-spaces-with-linked-rooms` and the like) in a fresh Revit session, with the link
+  kept once - never after rolled-back link runs in the same session.
+- Put link jobs LAST in a night's job file, and leave link readers for the next fresh session - at
+  night Revit is not closed (*A night run*, below), so nothing after a link job is fresh.
+- A `link-files` line that says *"ALREADY OPEN in this Revit as N document(s)"* means the session is not
+  fresh: its answer is not evidence about a fresh link.
+
 ## Writing a job file
 
 Start from [`tools/jobs/example.yaml`](../../../tools/jobs/example.yaml).

@@ -5,14 +5,54 @@ heron-since: 0.1.0
 heron-layer: brain
 
 id: FRG-MEP-046
-semantic-identity: "point this pipe or duct type's routing rule at a different segment or fitting"
+semantic-identity: "edit a pipe or duct type's routing preferences - add, remove, move, point or resize a rule, or set the preferred junction type"
 kind: action
 domain: revit.mep
 capability: SET_ROUTING_PREFERENCE
-version: 2
+version: 3
 source: OFFICIAL
 risk: MODIFY
 
+# PROMOTED 2026-12-11 ON THE OWNER'S WORD, typed in the proving session:
+# "You can use my name no problem. You can use my signature." Group SU's
+# Part A ran on Revit 2024 (session 30004, add-in 0.5.0.0) on SU Routing
+# Scratch, a disk copy of his saved fire-fitting test project, every leg
+# rolled back: SU1 (the proof below - add, negative 80 to 15 refused before
+# any type), SU2, SU3 (with allowOverlap), SU4, SU11, SU12, SU13 on Elbows,
+# SU14 and SU16 (an All rule resized) all held. Version 2's Revit 2020 proof
+# of 2026-11-13 is in git history. Still owed: Revit 2020 (D-131), and SU15,
+# the report's own, read again on pull request #1999's fix.
+# VERSION 3 (2026-12-11) - ADD A RULE, SET A RULE'S SIZE RANGE, and back to
+# DRAFT. Version 2 was PROVEN on 2026-11-13 (the proof block below, kept as the
+# record of what it proved - an Elbows rule swapped by "Family: Type" and the
+# name two families share refused); its C# moved, so it is DRAFT again until
+# NEEDS-CHECKING Group SU is run (D-30, D-117). Two field rows from the
+# fire-fighting family build on Revit 2024 (issue #1995):
+#   - row 5b-2227: only an existing rule's part could be swapped, so a second
+#     Elbows rule - threaded 15 to 50 mm above grooved 65 to 300 mm - or a
+#     first rule in an empty Flange row was left to the modeller. `mode: add`
+#     adds a rule at a chosen position, an empty group included.
+#   - row 5b-2228: a rule's size range could not be set, so a segment swapped
+#     from copper to steel kept copper's 6 to 200 mm and DN250 and DN300 got no
+#     segment. `mode: size` sets a rule's range; a swap takes sizes too.
+# A new rule's range is never guessed - add needs both sizes, or All - and a
+# range that covers a size another rule in the group covers is refused unless
+# `allowOverlap` is true. The group Revit's dialog calls Flange is taken by
+# that name and called Flange in the answers (row 5b-2237's half for this
+# card; REPORT_ROUTING_PREFERENCES version 2 says Flange too). Then, on the
+# owner's word through the fire-fittings session ("update that tool to make it
+# capable, all kind of things"), the rest of the dialog the API can reach:
+# `mode: remove` (RemoveRule - the last Segments rule is never removed), `mode:
+# move` (to `toIndex`, part and sizes carried) and `mode: junction` (the
+# Preferred Junction Type, Tee or Tap). Every rule job changes the rules in ONE
+# SubTransaction - add removes nothing first, remove adds nothing back - read
+# back on the part, the count (one more after an add, one fewer after a
+# remove) and the range, and put back and read again when refused, as version
+# 2. The junction type has a SubTransaction of its own, read back the same way. The rules for what is asked - the job, the
+# group word, a size, a range, an overlap, a position - sit in the PART NAMES
+# block, so tests/test_binding_note.py compiles them and asks them with no
+# Revit. Nothing of version 3 has run in Revit.
+#
 # VERSION 2 (2026-11-11) - A FITTING IS NAMED "Family: Type", A REFUSED SWAP IS
 # PUT BACK, and back to DRAFT. Version 1 was PROVEN on 2026-09-15 (the proof
 # block below, kept as the record of what it proved - a SEGMENT swapped by
@@ -92,6 +132,44 @@ purpose: >
   correctly and it still surprises people, so types touched are counted
   separately from the elements given.
 
+  **VERSION 3: ADD A RULE, AND SET A RULE'S SIZE RANGE** (rows 5b-2227 and
+  5b-2228). `mode` chooses the job. **swap** (or nothing) is the job above.
+  **add** puts a NEW rule for `partName` at position `ruleIndex` - 0 is the
+  top, the number of rules puts it below the last - covering `minSize` to
+  `maxSize`; an empty group, such as an empty Flange row, takes one. **size**
+  keeps a rule's part and gives it a new range; a side left empty keeps what
+  the rule has, so "maximum 300" on a 6 - 200 mm segment rule gives 6 - 300
+  mm. A swap may take sizes too, and without them carries the old range as
+  before. Sizes are millimetres - 65, 65 mm, DN65 - or the word All, Revit's
+  own range end; All on one side with the other empty is the whole range.
+
+  **A NEW RULE'S RANGE IS NEVER GUESSED.** Add needs both sizes, or All -
+  the same failure as a rebuilt rule that lost its window, the other way
+  round. A minimum above its maximum is refused.
+
+  **TWO RULES FOR ONE SIZE ARE REFUSED UNLESS ASKED FOR.** Revit takes the
+  upper of two rules that cover a size, so an overlap is sometimes meant - a
+  narrow rule above an All rule - and is then asked for with `allowOverlap`.
+  Both ends count as inside a range here, so 15 - 50 beside 50 - 65 is an
+  overlap. So threaded 15 - 50 above grooved is done in two steps: the grooved
+  rule set to 65 - 300 first, then the threaded rule added at position 0.
+
+  **THE GROUP IS CALLED WHAT THE MODELLER SEES.** Revit's Routing
+  Preferences dialog calls the API's MechanicalJoints group Flange; either
+  name is taken, and every answer says Flange.
+
+  **THE REST OF THE DIALOG** (version 3, issue #1995). **remove** takes rule
+  `ruleIndex` out of its group; the last Segments rule is refused - a type with
+  no segment cannot be drawn - and a fitting group left empty is said. **move**
+  takes rule `ruleIndex` to position `toIndex`, its part and sizes carried, as
+  the dialog's up and down arrows do; order matters because Revit takes the
+  upper of two rules that cover a size. **junction** sets the type's Preferred
+  Junction Type to Tee or Tap (`junctionType`) - not a rule, so no group or
+  rule is named. A part or a size given to remove, move or junction is refused,
+  not ignored. `ruleIndex` is optional only because junction names no rule:
+  every rule job refuses a call without it. REPORT_ROUTING_PREFERENCES version 2
+  numbers every rule as `ruleIndex` counts, so a change can be read back.
+
   ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16), so
   changing several types is one undo entry.
 
@@ -108,6 +186,8 @@ contract:
       type: IList<Element>
     # The group's plain name - "Segments", "Elbows". Empty means Segments,
     # which is the material question and the overwhelming majority of asks.
+    # Version 3: singular or plural, and "Flange" for the group the API
+    # calls MechanicalJoints (Revit's dialog's name, row 5b-2237).
     - name: group
       type: string
       source: request
@@ -116,19 +196,70 @@ contract:
     # The part to point at, BY NAME. A caller says "Copper", not an element id.
     # A fitting is named "Family: Type" - "M_Rectangular Elbow - Mitered:
     # Standard" - or by its type name alone when one loaded family has it
-    # (version 2).
+    # (version 2). Version 3: needed for swap and add; left empty for size,
+    # which keeps the rule's own part - and refused there when given.
     - name: partName
       type: string
       source: request
+      optional: true
+      absent: ""
     # Which rule in the group, counting from 0. A group may hold several rules
     # covering different size bands, and changing the wrong one is silent.
+    # For add (version 3), the position the new rule takes: 0 is the top, the
+    # number of rules puts it below the last.
+    # Version 3: optional, absent -1, because mode junction names no rule.
+    # Every rule job refuses a call that does not give it - it is never taken
+    # as rule 0.
     - name: ruleIndex
       type: int
       source: request
+      optional: true
+      absent: "-1"
+    # Version 3 - the job: swap (empty means swap, version 2's job), add,
+    # size, remove, move or junction. Any other word is refused, never guessed.
+    - name: mode
+      type: string
+      source: request
+      optional: true
+      absent: ""
+    # Version 3 - the size range, in millimetres ("65", "65 mm", "DN65") or
+    # the word All. Empty keeps the rule's own side for size and swap, and is
+    # refused for add, which never guesses a range.
+    - name: minSize
+      type: string
+      source: request
+      optional: true
+      absent: ""
+    - name: maxSize
+      type: string
+      source: request
+      optional: true
+      absent: ""
+    # Version 3 - true lets the range cover sizes another rule in the group
+    # covers. False refuses that and names the rule.
+    - name: allowOverlap
+      type: bool
+      source: request
+      optional: true
+      absent: "false"
+    # Version 3 - mode move only: the position the rule goes to, 0 the top.
+    - name: toIndex
+      type: int
+      source: request
+      optional: true
+      absent: "-1"
+    # Version 3 - mode junction only: Tee or Tap, the dialog's Preferred
+    # Junction Type, a setting of the type and not a rule.
+    - name: junctionType
+      type: string
+      source: request
+      optional: true
+      absent: ""
   provides:
     - name: rulesChanged
       # Rules that read back as asked AND left their group with as many rules
-      # as it had. With several types handed in this is NOT all-or-nothing:
+      # as it should have - one more after an add (version 3), which counts
+      # here too, as does a rule whose range was set. With several types handed in this is NOT all-or-nothing:
       # these stay changed when another type is named in `unverified`.
       role: result
       type: int
@@ -139,8 +270,8 @@ contract:
       role: result
       type: int
     - name: alreadyCorrect
-      # Rules already pointing at the part asked for, so there was nothing to
-      # do. The evidence it looked, never a change it made (D-52).
+      # Rules already pointing at the part asked for - with the range asked
+      # for, when one was (version 3) - so there was nothing to do. The evidence it looked, never a change it made (D-52).
       role: accounting
       type: IList<string>
     - name: nearMisses
@@ -168,43 +299,66 @@ contract:
       type: IList<string>
 
 proof:
-  date: '2026-11-13'
+  date: '2026-12-11'
   by: Ajmal PS
-  model: P1102 MEP (21,446 elements), Revit 2020, session 4504
+  model: SU Routing Scratch, Revit 2024, session 30004 - the count is NOT recorded because
+    3,495 elements was measured on TRG_PFT_Fire Fittings Test, the document in front, and
+    this ran against another one (row 15)
   positive_case: 'run as it would normally be run - the arrangement was re-made first by running
     select-types, set-selection with this phase''s own values - run inside a transaction,
-    and Revit reported the transaction group ROLLED BACK afterwards. returned alreadyCorrect
-    0 item(s), ductFittings 1 item(s) [id -2008010], findings 3 item(s) [1 rule(s) changed
-    across 1 type(s) examined; 0 already corre..., ''Mitered Elbows / Tees'' Elbows rule 0:
-    ''M_Rectangular Duct E..., Editing a type changes EVERY element of that type, not only
-    ...], groupsByName 8 entry(ies), isFitting Func`2, leftOff Func`2, listLimit 12, listParts
-    Func`2, namesPart Func`4, nearMisses 0 item(s), notRoutable 0 item(s), partLabel Func`2,
-    partsNamed Func`4, pipeFittings 1 item(s) [id -2008049], proceed true, ruleIndex 0, rulesChanged
-    1, seenTypes HashSet`1, swapHeld Func`4, typesToChange 1 item(s) [Mitered Elbows / Tees],
-    typesTouched 1, unverified 0 item(s), wantedGroup RoutingPreferenceRuleGroupType, wantedGroupName
-    Elbows, wantedName M_Rectangular Elbow - Radius: 1.5 W, wantedPart FamilySymbol. inputs
-    came elements from the selection (1); group as given; partName as given; ruleIndex as
-    given. on P1102 MEP'
-  negative_case: 'run with group=Elbows, partName=Standard, ruleIndex=0 arranged with categories=Ducts,
-    familyNameContains=Rectangular Duct, typeNameContains=Mitered Elbows / Tees instead -
-    chosen because it should not contain what this fragment reports - the arrangement was
-    re-made first by running select-types, set-selection with this phase''s own values - run
-    inside a transaction, and Revit reported the transaction group ROLLED BACK afterwards.
-    returned alreadyCorrect 0 item(s), ductFittings 1 item(s) [id -2008010], findings 2 item(s)
-    [0 rule(s) changed across 0 type(s) examined; 0 already corre..., ''Standard'' is the
-    type name of 84 loaded families, so it doe...], groupsByName 8 entry(ies), isFitting Func`2,
-    leftOff Func`2, listLimit 12, listParts Func`2, namesPart Func`4, nearMisses 12 item(s)
-    [M_Bend - PVC - Sch 40 - DWV: Standard, M_Cap - Generic: Standard, M_Coupling - Generic:
-    Standard, ...], notRoutable 0 item(s), partLabel Func`2, partsNamed Func`4, pipeFittings
-    1 item(s) [id -2008049], proceed false, ruleIndex 0, rulesChanged 0, seenTypes HashSet`1,
-    swapHeld Func`4, typesToChange 0 item(s), typesTouched 0, unverified 0 item(s), wantedGroup
-    RoutingPreferenceRuleGroupType, wantedGroupName Elbows, wantedName Standard, wantedPart
-    (null). inputs came elements from the selection (1); group as given; partName as given;
-    ruleIndex as given. on P1102 MEP'
+    and Revit reported the transaction group ROLLED BACK afterwards. returned adds true, allSizes
+    PrimarySizeCriterion, allowOverlap true, alreadyCorrect 0 item(s), ductFittings 1 item(s)
+    [id -2008010], findings 4 item(s) [1 rule(s) added across 1 type(s) examined; 0 already
+    correct..., ''FF - Steel Sch40 Threaded-Grooved'' Elbows: added ''TRG_PFT_E..., Editing
+    a type changes EVERY element of that type, not only ..., ...], groupKeyOf Func`2, groupLabelOf
+    Func`2, groupsByName 8 entry(ies), isFitting Func`2, junctionOf Func`2, leftOff Func`2,
+    listLimit 12, listParts Func`2, maxAsked 50, minAsked 15, mmText Func`2, modeOf Func`2,
+    moves false, namesPart Func`4, nearMisses 0 item(s), notRoutable 0 item(s), partLabel
+    Func`2, partsNamed Func`4, pipeFittings 1 item(s) [id -2008049], positionFits Func`4,
+    proceed true, rangeOf Func`2, rangeProblem Func`3, rangeText Func`2, rangesOverlap Func`5,
+    rangesSet 1, removes false, ruleIndex 0, rulesChanged 1, rulesExpected Func`3, sameSize
+    Func`3, seenTypes HashSet`1, setsJunction false, sizeOf Func`2, sizesGiven true, swapHeld
+    Func`4, toIndex -1, typesToChange 1 item(s) [FF - Steel Sch40 Threaded-Grooved], typesTouched
+    1, unverified 0 item(s), wantedGroup RoutingPreferenceRuleGroupType, wantedGroupKey Elbows,
+    wantedGroupName Elbows, wantedJunctionName (null), wantedMode add, wantedName TRG_PFT_Elbow_Threaded:
+    Standard, wantedPart FamilySymbol. inputs came elements from the selection (1); group
+    as given; partName as given; ruleIndex as given; mode as given; minSize as given; maxSize
+    as given; allowOverlap as given; toIndex not given - "-1", the card''s own default (optional);
+    junctionType not given - "", the card''s own default (optional). on SU Routing Scratch'
+  negative_case: 'run with allowOverlap=false, group=Elbows, maxSize=15, minSize=80, mode=add,
+    partName=TRG_PFT_Elbow_Threaded: Standard, ruleIndex=0 arranged with categories=Pipes,
+    familyNameContains=Pipe Types, typeNameContains=Threaded-Grooved instead - chosen because
+    it should not contain what this fragment reports - the arrangement was re-made first by
+    running select-types, set-selection with this phase''s own values - run inside a transaction,
+    and Revit reported the transaction group ROLLED BACK afterwards. returned adds true, allSizes
+    PrimarySizeCriterion, allowOverlap false, alreadyCorrect 0 item(s), ductFittings 1 item(s)
+    [id -2008010], findings 2 item(s) [0 rule(s) added across 0 type(s) examined; 0 already
+    correct..., The size range asked for is not one: its minimum, 80 mm, is ...], groupKeyOf
+    Func`2, groupLabelOf Func`2, groupsByName 8 entry(ies), isFitting Func`2, junctionOf Func`2,
+    leftOff Func`2, listLimit 12, listParts Func`2, maxAsked 15, minAsked 80, mmText Func`2,
+    modeOf Func`2, moves false, namesPart Func`4, nearMisses 0 item(s), notRoutable 0 item(s),
+    partLabel Func`2, partsNamed Func`4, pipeFittings 1 item(s) [id -2008049], positionFits
+    Func`4, proceed false, rangeOf Func`2, rangeProblem Func`3, rangeText Func`2, rangesOverlap
+    Func`5, rangesSet 0, removes false, ruleIndex 0, rulesChanged 0, rulesExpected Func`3,
+    sameSize Func`3, seenTypes HashSet`1, setsJunction false, sizeOf Func`2, sizesGiven true,
+    swapHeld Func`4, toIndex -1, typesToChange 0 item(s), typesTouched 0, unverified 0 item(s),
+    wantedGroup RoutingPreferenceRuleGroupType, wantedGroupKey Elbows, wantedGroupName Elbows,
+    wantedJunctionName (null), wantedMode add, wantedName TRG_PFT_Elbow_Threaded: Standard,
+    wantedPart (null). inputs came elements from the selection (1); group as given; partName
+    as given; ruleIndex as given; mode as given; minSize as given; maxSize as given; allowOverlap
+    as given; toIndex not given - "-1", the card''s own default (optional); junctionType not
+    given - "", the card''s own default (optional). on SU Routing Scratch'
   second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
     whether one exists here has not been settled, and a declared absence is not the same as
     none
-  fingerprint: c38324d745fc332d
+  built_on:
+    revit_release: '2024'
+    revit_build: 24.3.60.12
+    addin_version: 0.5.0.0
+    addin_hash: 5d9ab12a362000b5
+  path: write
+  covers: implementation and contract
+  fingerprint: 2dcf99da4e1b0966
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 runtime: [net472, net48, net8.0-windows, net10.0-windows]
 tests: tests/
@@ -233,9 +387,21 @@ compatibility-note: >
   compare a part's `Category.Id` with `ElementId(BuiltInCategory)` for
   `OST_DuctFitting` and `OST_PipeFitting` - all four the same 2020 to 2027.
 
+  Version 3 adds the two-argument `AddRule(group, rule)`, which appends below
+  the last rule, `PrimarySizeCriterion.All()` and the `MinimumSize` and
+  `MaximumSize` getters - all read the same on every release 2020 to 2027
+  (`tools/api-surface --members RoutingPreferenceManager` and
+  `PrimarySizeCriterion`, 2026-12-11). A size the caller types is
+  millimetres divided by 304.8 once (D-20) - arithmetic, never a units call -
+  and a carried criterion is still never converted.
+
 # ROUTING - repeated in REPORT_ROUTING_PREFERENCES.
 #
 #   "make this pipe type copper"         -> here, group=Segments
+#   "add a routing rule", "set the size
+#    range of a routing rule"            -> here, mode add / size (version 3)
+#   "remove / move a routing rule",
+#    "preferred junction tap"            -> here, mode remove / move / junction
 #   "which fitting will this type place" -> REPORT_ROUTING_PREFERENCES. That
 #                                           reads; this writes
 #   "change these pipes to another type" -> CHANGE_ELEMENT_TYPE. That swaps the
@@ -252,6 +418,9 @@ compatibility-note: >
 #     named. "make this pipe type copper" is only reachable here. See the
 #     same block on that card. Both PROVEN that day; this card is DRAFT
 #     again since version 2 (2026-11-11, rows 5b-1120 and 5b-1549).
+#   - Version 3 (2026-12-11) adds, removes, moves or resizes one rule, or sets
+#     the type's junction type, here - still ONE rule at a time. That copies every rule of a group, and still
+#     shares no input with this card.
 
 utterances:
   - make this pipe type copper
@@ -260,3 +429,10 @@ utterances:
   - set the routing preference
   - which elbow this type inserts, change it
   - make this duct type use a different elbow
+  - add a rule to the routing preferences
+  - add a routing preference rule for the threaded elbow
+  - set the size range of a routing preference rule
+  - change the routing preference size range to all
+  - remove a rule from the routing preferences
+  - move the routing preference rule to the top
+  - set the preferred junction type to tap

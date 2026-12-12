@@ -8,7 +8,7 @@
 
 ## Group BH - D-59's third batch: seven more reading tools look inside linked models when asked (2026-09-28)
 
-**Tracked as GitHub issue [#991](https://github.com/Ajmalpshaik/Heron-AI/issues/991) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#905](https://github.com/Ajmalpshaik/Heron-AI/issues/905) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **Reconciled against main 2026-12-03 (R3, a cloud session, no Revit; nothing was run).** Written at version 2 of each card (2026-09-29). Every proof on a live card here ran with `includeLinks` false (`linkDocs 0`), so none read a linked model, which is what this group exists to check. Moved on since: `check-sleeve-size` v3 (DRAFT), `find-clashes` v4 (PROVEN 2026-11-02), `select-by-electrical-circuit` v4, `report-mep-pressure-drop` v3, `report-level-elevations` v8 (DRAFT). `audit-mep-openings` and `check-category-mismatch` are still version 2 (PROVEN, host-only). Nothing is struck.
 

@@ -7,7 +7,7 @@
 
 ## Group JZ - a wall foundation put under each selected wall: `CREATE_WALL_FOUNDATION` (2026-11-01)
 
-**Tracked as GitHub issue [#997](https://github.com/Ajmalpshaik/Heron-AI/issues/997) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#903](https://github.com/Ajmalpshaik/Heron-AI/issues/903) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 Asked for in the modeller's words: *"put a wall footing under these walls"*, *"add a strip foundation
 under the external walls"*, *"wall foundation under all the structural walls on Level 0"* - Revit's
@@ -30,7 +30,7 @@ touches it.
 ElementId, ElementId)`, `WallFoundation.WallId`, `WallFoundationType`, `WallType.Kind` and `WallKind`,
 `Wall.IsStackedWallMember`, `Wall.WallType`, `Element.LevelId`, `ElementType.FamilyName`,
 `Document.Regenerate` and `SubTransaction` were read off the shipped assemblies of all eight with
-`tools/api-surface --members`. **Nothing here has run in Revit.** The card is DRAFT. Its risk is MODIFY; it
+`tools/api-surface --members`. **Nothing here had run in Revit when this was written.** The card was DRAFT when this was written; **it is PROVEN, version 1 now** (signed 2026-11-13, P1102 MEP, Revit 2020). No row is struck by this: a card's proof is one recorded run, and each row asks its own. Its risk is MODIFY; it
 adds elements and deletes nothing. The add-in has no resolver row for `WallFoundationType`, so the type
 arrives as text and the fragment matches it by its whole name or as *"Family: Type"*.
 

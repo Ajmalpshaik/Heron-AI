@@ -381,3 +381,9 @@ utterances:
   # ADDED 2026-12-03, row 5b-1848 (issue #1039). "I need the architect's grids
   # in our file" reached CREATE_GRIDS, a write that draws new grids.
   - I need a copy of their levels and grids here
+  # ADDED 2026-12-09, session K9 (row 5b-2058, issue #956; Q-114). "get the
+  # architect's grids into our model" - a copy - reached REPORT_LEVEL_ELEVATIONS,
+  # the datum read. A second line, "pull their levels into this project", was
+  # measured and cost "keep these walls from joining each other" (DISALLOW_JOIN
+  # to JOIN_GEOMETRY), so it was taken back.
+  - put their grids in our file

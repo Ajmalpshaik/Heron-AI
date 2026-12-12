@@ -1,6 +1,9 @@
 # NEEDS-CHECKING Group KL - SET_FLOOR_SPAN_DIRECTION, built 2026-11-01 in a
 # cloud session with no Revit. NOT RUN.
 #
+# A card here that is already PROVEN makes the dry run say ALREADY and send nothing: add
+# `--release <year>` for a release its proof does not name (D-131), and the dry run says WOULD RUN.
+#
 #     python tools/batch-prove.py tools/jobs/set-floor-span-direction-kl-2026-11-01.yaml --dry-run
 #     python tools/batch-prove.py tools/jobs/set-floor-span-direction-kl-2026-11-01.yaml
 #
@@ -16,7 +19,7 @@
 # reads S1's span first; if it already reads 30, turn it by hand to 0 and
 # save, or the positive is "already there" and proves nothing.
 #
-# THE ARRANGEMENT: SELECT_BY_CATEGORY_NAME and SET_SELECTION, as Group KF -
+# THE ARRANGEMENT: FILTER_ELEMENTS_BY_CATEGORY and SET_SELECTION, as Group KF -
 # Floors in "FloorPlan: Level 1" for the positive (S1 and N2), Walls for the
 # negative (W1): a different set, not an empty one. The positive must change
 # S1 and name N2 as not structural; the negative must change nothing and name
@@ -27,7 +30,7 @@ model: rebar-hy scratch project (metric structural template) with KL1's grids "1
 defaults:
   write: true
   setup:
-    - select-by-category-name
+    - filter-elements-by-category
     - set-selection
 
 jobs:

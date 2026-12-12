@@ -37,7 +37,7 @@ connected, and `< /dev/null` on every line.
 | # | Run | Look for |
 |---|---|---|
 | **DP1** | Arrange on **Revit 2025**: the scratch project the header of [`gap-fill-modelling-2026-10-12.yaml`](../../tools/jobs/gap-fill-modelling-2026-10-12.yaml) describes | the Level 1 room under the hip roof, the two Level 2 walls, the floor, the mass, the three reference planes |
-| **DP2** | `python tools/batch-prove.py tools/jobs/gap-fill-modelling-2026-10-12.yaml`, the title filled | each positive answers and each negative is empty or refused as the job's notes say. Look at the model afterwards - nothing left: rollback has failed on this PC before (BD1) |
+| **DP2** | `python tools/batch-prove.py tools/jobs/dp-ready-revit2025-2026-12-09.yaml --release 2025 --session <pid>` (the 2026-10-12 file is replaced - it names retired cards), the title filled | each positive answers and each negative is empty or refused as the job's notes say. Look at the model afterwards - nothing left: rollback has failed on this PC before (BD1) |
 | **DP3** | paint-faces reveals by hand, kept, in a Realistic 3D view | the window's jambs, head and sill and the door's jambs and head painted; the wall faces and ends not |
 | **DP4** | create-edge-sweeps fascia on the hip roof, kept | a fascia along the four eaves, joined at the corners |
 | **DP5** | place-wall-sweeps skirting, kept | the skirting runs each wall and stops at the door |

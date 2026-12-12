@@ -90,6 +90,29 @@ positive:
       wasCutMm 1200, wasBottomMm 0 and wasViewRange saying so, so it can be
       put back. The high-level ducts appear
 
+  # VERSION 5 - the discipline. Each FAILS on version 4, which had no
+  # discipline and refused every view template.
+  - given: >
+      VERSION 5. a floor plan view template at Mechanical, followed by 3
+      floor plans, with Discipline ticked in its Include column;
+      discipline Coordination, nothing else asked
+    expect: >
+      disciplineSet 1, changed 1, wasDiscipline "'<template>': Mechanical",
+      Manage View Templates reading Coordination, and followers "3 view(s)
+      follow it; 3 of them read Coordination now". A linked model coloured by
+      category in those plans shows its colour instead of grey underlay
+
+  - given: VERSION 5. the same template run again with Coordination
+    expect: alreadyThatDiscipline 1, disciplineSet 0, changed 0 - not written twice
+
+  - given: VERSION 5. a plan with no template and a 3D view, discipline "mechanical" in lower case
+    expect: both set and read back as Mechanical - capitals and spaces do not matter
+
+  - given: VERSION 5. a template whose Discipline Include box is OFF, discipline Coordination
+    expect: >
+      the template set, and followers saying it does not hold Discipline for
+      its views, so they keep their own - not "now read Coordination"
+
 negative:
   - given: VERSION 4. a phaseId that is actually the id of a level, with scale 50
     expect: >
@@ -169,7 +192,33 @@ negative:
       set once, changed 1, one wasScale entry, and "1 of 1 view(s)" in the
       findings. Version 2 set it twice and said "2 of 2 view(s) changed"
 
+  # VERSION 5 - the discipline.
+  - given: >
+      VERSION 5. a floor plan that follows a view template holding Discipline,
+      discipline Coordination
+    expect: >
+      refused, disciplineHeld holds it, changed 0, and the finding names the
+      template - "set the Discipline on '<template>' instead". The template's
+      control is NOT released: its Include box is still ticked afterwards
+
+  - given: VERSION 5. discipline "HVAC", with scale 50
+    expect: >
+      refused before anything is written - not the scale either - listing
+      every word this Revit takes (Architectural, Structural, Mechanical,
+      Electrical, Plumbing, Coordination). Nothing changed
+
+  - given: VERSION 5. a view template, discipline Coordination and scale 50
+    expect: >
+      the template's Discipline set, its scale NOT - refused with "is a
+      template, not a view - only its Discipline is set here". A template is
+      accepted for the discipline and nothing else
+
+  - given: VERSION 5. a schedule among the views, discipline Coordination
+    expect: refused by name as having no Discipline, the others still set
+
 second_route: >
   Revit's own Properties palette on one of the views, read before and after -
   and for the template case, the padlock shown beside a controlled property is
-  the answer the refusal is pointing at
+  the answer the refusal is pointing at. For the discipline (version 5), Manage
+  View Templates: the template's Discipline value and its Include box, read
+  before and after

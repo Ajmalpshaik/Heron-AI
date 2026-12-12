@@ -8,7 +8,7 @@
 
 ## Group RU - a linked model's elements read by a card that opts in (`linked: read`), and refused by every card that does not - BUILT, NOT RUN IN REVIT (2026-12-03)
 
-**Tracked as GitHub issue [#1671](https://github.com/Ajmalpshaik/Heron-AI/issues/1671) since 2026-12-03** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#905](https://github.com/Ajmalpshaik/Heron-AI/issues/905) since 2026-12-03** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **Why:** [D-217](../decisions/D-217.md), the owner's answer (a) to [Q-111](../open-questions/tier-3.md) - [row 75](../fragment-issues/section-5-rows-051-075.md)
 part (3), issue [#932](https://github.com/Ajmalpshaik/Heron-AI/issues/932). Built in a cloud container with no Revit

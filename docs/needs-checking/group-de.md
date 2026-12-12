@@ -8,7 +8,7 @@
 
 ## Group DE - a family parameter replaced in place by the office's shared parameter (2026-10-12)
 
-**Tracked as GitHub issue [#983](https://github.com/Ajmalpshaik/Heron-AI/issues/983) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#907](https://github.com/Ajmalpshaik/Heron-AI/issues/907) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 On Revit 2020 the owner asked for the size parameters of "TRG_Mechanical Equipment_Split Air
 Conditioner Outdoor Unit_Wall Mounted" - Width, Depth, Height and Wall Clearance, family parameters
@@ -89,7 +89,7 @@ as the run left them; it is unsaved and is the owner's to close.
 
 ### Ready to run (2026-12-09)
 
-*Written in a cloud session with no Revit (J8, issue #983). Nothing here has run.* The card is now
+*Written in a cloud session with no Revit (J8, issue #907). Nothing here has run.* The card is now
 `ADD_FAMILY_PARAMETERS` version 4 (PROVEN, ADMIN) - `ADD_FAMILY_SHARED_PARAMETERS` is DEPRECATED, so the job file
 named above no longer runs; [`j8-de8-replace-shared-revit2024-2027-2026-12-09.yaml`](../../tools/jobs/j8-de8-replace-shared-revit2024-2027-2026-12-09.yaml)
 is DE8's. A scratch family and a scratch shared parameter file only (set back by hand after); Changes and Admin on.

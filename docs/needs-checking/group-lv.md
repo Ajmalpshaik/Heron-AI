@@ -7,7 +7,7 @@
 
 ## Group LV - Manage > Project Information written - project number, client name, address, building name, status or an added shared parameter, each by its exact name and read back: `SET_PROJECT_INFORMATION` (2026-11-02)
 
-**Tracked as GitHub issue [#983](https://github.com/Ajmalpshaik/Heron-AI/issues/983) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#907](https://github.com/Ajmalpshaik/Heron-AI/issues/907) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 Asked for in the modeller's words: *"set the project number to QA-2026-114"*, *"change the client name to
 Ashghal"*, *"fill in the project address and building name"*, *"set the project status to Issued for
@@ -73,7 +73,7 @@ card. Whether LV1 to LV6 were what that proof ran is NOT sorted here: for the ow
 
 ### Ready to run (2026-12-09)
 
-*Written in a cloud session with no Revit (J8, issue #983). Nothing here has run.* `SET_PROJECT_INFORMATION` is
+*Written in a cloud session with no Revit (J8, issue #907). Nothing here has run.* `SET_PROJECT_INFORMATION` is
 PROVEN at version 2 on Revit 2024 (proof 2026-11-07, Test for Issue) - so the job file of this group is `ALREADY`
 on 2024 and is run as a release proof on **Revit 2020**. Ask to Keep OFF for the job; ON for LV3's keep. The LV1
 scratch project, never a working model.

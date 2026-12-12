@@ -1,7 +1,8 @@
 # Proving EDIT_REVISION_NUMBERING_SEQUENCE version 2 on Revit 2020 - 2026-10-10.
 # Version 2 reaches the 2020/2021 Numbering Options - the project's ONE
 # alphanumeric and ONE numeric numbering - which had never been editable from
-# Heron. NEEDS-CHECKING group BA, row BA7. DRAFT, never run on a model.
+# Heron. NEEDS-CHECKING group BA, row BA7. Written for version 2, DRAFT, never run when this file was
+# made; the card is PROVEN at version 3 today (row 5b-2208, 2026-12-09).
 #
 #     python tools/batch-prove.py tools/jobs/edit-revision-numbering-revit-2020-2026-10-10.yaml --dry-run
 #     python tools/batch-prove.py --session <pid> tools/jobs/edit-revision-numbering-revit-2020-2026-10-10.yaml

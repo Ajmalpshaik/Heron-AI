@@ -1,3 +1,8 @@
+# NOTE 2026-12-09 (rows 5b-2208, 5b-2212; a cloud session, no Revit - nothing here was run): its jobs use the DEPRECATED setup step
+# select-by-categories (FILTER_ELEMENTS_BY_CATEGORY replaces it); `--dry-run --release 2024` REFUSES them, and without
+# --release the cards read ALREADY, which hides that. There is no replacement file: group JO's Ready to run (2026-12-09) block gives each row's `validate` line with
+# filter-elements-by-category.
+#
 # NEEDS-CHECKING Group JO - the massing tools built 2026-10-28: REPORT_MASSES,
 # SET_MASS_FLOOR_USAGE, REMOVE_MASS_FLOORS and CREATE_WALLS_BY_FACE.
 #

@@ -1,0 +1,50 @@
+# The proof of LOCK_FORM_SKETCH_TO_PLANES version 2 (FRG-GEO-082) - a
+# revolve's axis line locked to the plane it lies on. NEEDS-CHECKING Group SV,
+# row SV1 (docs/needs-checking/group-sv.md):
+#
+#     python tools/batch-prove.py tools/jobs/lock-revolve-axis-sv-2026-12-12.yaml --dry-run
+#     python tools/batch-prove.py tools/jobs/lock-revolve-axis-sv-2026-12-12.yaml
+#
+# A SCRATCH COPY, NEVER THE OWNER'S FILE. Copy the SAVED elbow family
+# %TEMP%\heron-work\elbow-fresh\TRG_PFT_Elbow_Threaded.rfa on disk to
+# %TEMP%\heron-work\sv\SV Elbow Axis.rfa - a file copy, which does not touch
+# the open family - and open the copy, in front. Revit 2024.
+#
+# SV0 first (in the group's file): read every form with REPORT_FAMILY_FORMS,
+# take the bend revolve's whole id (it ends -00000b9d in the owner's file) and
+# type it where the values say FILL IN; and make the plane "SV Off Axis",
+# parallel to "Bend Center" and 10 mm from it, KEPT on the copy, for the
+# negative. A value still reading FILL IN is REFUSED by batch-prove (row
+# 5b-2155), dry run and real run alike - fill it in first.
+#
+# `write: true` runs both legs inside a transaction group and ROLLS THEM BACK.
+# LOOK at the family after the run anyway: rollback has failed before on this
+# PC (BD1). The FOLLOW half - the lock kept, the size changed, every form read
+# back against the same sizes with no lock - is SV2 to SV4 in the group's file.
+#
+# With two Revits connected to Heron, add `--session <process id>` to both
+# commands.
+
+model: SV Elbow Axis (a disk copy of the owner's saved threaded elbow family), Revit 2024
+
+defaults:
+  in: "SV Elbow Axis"
+  # MODIFY: both legs run inside a transaction group and are ROLLED BACK.
+  write: true
+
+jobs:
+  - fragment: lock-form-sketch-to-planes
+    expect: locked
+    set:
+      form: "FILL IN - the bend revolve's whole id, read in SV0"
+      planes: "Bend Center"
+    negative-set:
+      form: "FILL IN - the bend revolve's whole id, read in SV0"
+      planes: "SV Off Axis"
+    note: >
+      Positive: ONE lock - "the revolve's axis from (...) to (...) to "Bend
+      Center"" - in the elevation facing the revolve's sketch; no "Locking
+      moved" refusal; record any "Revit added N dimension(s)" finding whole.
+      Negative: refused, "Nothing in the form's sketch lies on "SV Off Axis" -
+      no straight line in it, no circle's centre on it, not the revolve's
+      axis", naming the revolve's axis 10 mm off, and nothing locked.

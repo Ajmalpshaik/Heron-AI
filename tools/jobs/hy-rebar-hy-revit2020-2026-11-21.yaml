@@ -45,7 +45,7 @@ jobs:
     set:
       categoryName: Floors
       inViewOnly: "FloorPlan: Level 1"
-      fabricSheetType: "A LOADED FABRIC SHEET TYPE'S NAME"
+      fabricSheetType: "FILL IN - a loaded fabric sheet type's name"
       majorDirection: x
       location: bottom
     negative-set:

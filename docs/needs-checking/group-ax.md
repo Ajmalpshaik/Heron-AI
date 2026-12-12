@@ -8,7 +8,7 @@
 
 ## Group AX - `create-view-filters-by-rule` and `set-view-filter-categories`: named view filters from a parameter name and a category list, and their categories set afterwards (2026-09-27)
 
-**Tracked as GitHub issue [#989](https://github.com/Ajmalpshaik/Heron-AI/issues/989) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#987](https://github.com/Ajmalpshaik/Heron-AI/issues/987) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **Reconciled against main 2026-12-03 (R3, a cloud session, no Revit; nothing was run).** `CREATE_VIEW_FILTERS_BY_RULE` (and its sister `CREATE_VIEW_FILTERS_BY_VALUE`) were merged into `CREATE_VIEW_FILTER` on 2026-11-01 (commit d0d7ca68, #777) and are DEPRECATED; `create-view-filter` is PROVEN at version 6 (2026-11-24, Night Rig 1124, Revit 2024). `set-view-filter-categories` is PROVEN at version 3 (2026-11-26, Night Rig 1126, Revit 2020). AX2 and AX5 are struck: this group's own section *2026-10-15 - AX2, AX3 and AX5 done on Revit 2020* records both runs and both signatures.
 

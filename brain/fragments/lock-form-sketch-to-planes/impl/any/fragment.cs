@@ -23,6 +23,16 @@
 //   every circle or arc whose CENTRE lies on the plane - once per centre, on
 //   one of its arcs, because Revit stores every sketch circle as two half-arcs
 //   (row 5b-1490) and one half's centre carries the circle.
+//   A REVOLVE'S AXIS LINE lying in the plane - both ends on it (version 2,
+//   2026-12-12, row 5b-2255). The axis is not one of the sketch's profile
+//   curves, so version 1 never saw it and answered "Nothing in the form's
+//   sketch lies on" the plane through it. It is what Edit Revolve > Align, the
+//   plane, the Axis Line, the padlock does by hand: the bend of an elbow
+//   follows "Bend Center" when the bend radius changes. The axis reference is
+//   the one LABEL_FAMILY_RADIUS aligns to a plane through the axis since
+//   version 2 of that card: Revit's alignment call ACCEPTED it on Revit 2020
+//   (Group IS, IS1, whole call rolled back) and 2024. That card never read the
+//   lock back after a regenerate; this one does.
 // WHICH SKETCH: an extrusion's or a revolve's own sketch, a sweep's or a swept
 // blend's PATH, a blend's base and top. A sweep's profile is not touched - it
 // rides on the path.
@@ -47,9 +57,14 @@
 // must stand square to the sketch, so it is seen edge on there.
 //
 // ALL OR NOTHING, READ BACK. Every lock is read back as locked; after them the
-// form must still have a solid and its extent must not have moved. Any refusal
-// from Revit fails the call with nothing kept. Locked is not yet proved to
-// FOLLOW: FLEX_FAMILY moves the planes and reads the form back.
+// form must still have a solid and its extent must not have moved - and, from
+// version 2, NO OTHER FORM of the family may have moved either - a guard that
+// the LOCK ITSELF moves nothing. It cannot catch row 5b-1333 (Revit 2020,
+// 2026-10-24), where three unlabelled forms moved 200 mm with a plane when a
+// SIZE changed, through automatic sketch dimensions that already existed: only
+// changing the size and reading every form back does (Group SV, SV2 and SV4).
+// A dimension Revit adds during the locks is counted and said. Any refusal from
+// Revit fails the call with nothing kept.
 
 var findings = new List<string>();
 var locked = new List<string>();
@@ -276,6 +291,62 @@ else
                                     ? " (closer than half a millimetre - a formula's remainder?)" : "")));
                         }
                     }
+
+                // A REVOLVE'S AXIS (version 2): a straight line of the sketch's
+                // own that the profile does not list. Locked as a profile line
+                // is - both ends on the plane, in the view facing the sketch -
+                // and never twice, should a release ever list it in the profile.
+                var revolve = target as Revolution;
+                if (revolve != null && s.Item1 == "sketch")
+                {
+                    CurveElement axis = null;
+                    try { axis = revolve.Axis; } catch (Exception) { axis = null; }
+                    Line axisLine = null;
+                    try { axisLine = axis == null ? null : axis.GeometryCurve as Line; } catch (Exception) { axisLine = null; }
+                    if (axisLine == null)
+                        near.Add(Tuple.Create(double.MaxValue, "the revolve's axis, which Revit does not give back as "
+                            + "a straight line"));
+                    else if (Math.Abs(axisLine.Direction.DotProduct(p.Item3.Normal)) > square)
+                        near.Add(Tuple.Create(Math.Max(Math.Abs(off(p.Item3, axisLine.GetEndPoint(0))),
+                                Math.Abs(off(p.Item3, axisLine.GetEndPoint(1)))),
+                            "the revolve's axis, which crosses it rather than running along it"));
+                    else
+                    {
+                        var gap = Math.Max(Math.Abs(off(p.Item3, axisLine.GetEndPoint(0))),
+                                           Math.Abs(off(p.Item3, axisLine.GetEndPoint(1))));
+                        if (gap >= exactly)
+                            near.Add(Tuple.Create(gap, "the revolve's axis " + fineMm(gap) + " mm off"
+                                + (gap < halfMillimetre ? " (closer than half a millimetre - a formula's remainder?)" : "")));
+                        else
+                        {
+                            onIt = true;
+                            var axisId = axis.Id;
+                            if (!jobs.Any(j => j.Item1 == p && j.Item6 != null && j.Item6.Id == axisId))
+                            {
+                                string written = null;
+                                try
+                                {
+                                    var axisReference = axisLine.Reference;
+                                    written = axisReference == null ? null : axisReference.ConvertToStableRepresentation(doc);
+                                }
+                                catch (Exception) { written = null; }
+                                if (written == null)
+                                    problems.Add("Revit gives no reference for the revolve's axis, so it cannot be locked "
+                                        + "to \"" + p.Item4 + "\".");
+                                else if (view == null)
+                                {
+                                    if (!noView.Contains(s.Item1)) noView.Add(s.Item1);
+                                }
+                                else
+                                {
+                                    jobs.Add(Tuple.Create(p, s.Item1, view, "the revolve's axis from "
+                                        + at(axisLine.GetEndPoint(0)) + " to " + at(axisLine.GetEndPoint(1)), written, axis));
+                                    any = true;
+                                }
+                            }
+                        }
+                    }
+                }
             }
             if (!squareToOne)
                 problems.Add("\"" + p.Item4 + "\" does not stand square to the form's " + string.Join(" or ",
@@ -287,10 +358,15 @@ else
                         : "A form's end or top is locked to a plane like that with LOCK_FORM_TO_PLANES."));
             else if (!any && !onIt)
                 problems.Add("Nothing in the form's " + string.Join(" or ", sketches.Select(s => s.Item1)) + " lies on \""
-                    + p.Item4 + "\" - no straight line in it, no circle's centre on it. "
+                    + p.Item4 + "\" - no straight line in it, no circle's centre on it"
+                    + (target is Revolution ? ", not the revolve's axis" : "") + ". "
                     + (near.Count == 0 ? "Nothing in the sketch runs along it." : "Nearest: "
                         + string.Join("; ", near.OrderBy(n => n.Item1).Select(n => n.Item2).Distinct().Take(6)) + ".")
                     + " A lock never moves what it locks - move the plane, or the sketch, onto the other first.");
+            else if (target is Revolution && near.Any(n => n.Item1 < halfMillimetre
+                         && n.Item2.StartsWith("the revolve's axis ", StringComparison.Ordinal)))
+                findings.Add("The revolve's axis lies a hair off \"" + p.Item4 + "\" - closer than half a millimetre, "
+                    + "not on it - so it was NOT locked to it; what else lies on the plane was.");
         }
     }
 
@@ -337,6 +413,21 @@ if (refused == null)
 
     var start = target.get_BoundingBox(null);
     var centreMarks = 0;
+    // EVERY OTHER FORM's extent, and every dimension there is, before the
+    // locks (version 2, row 5b-1333): a lock moves nothing, so after them each
+    // must read the same, and a dimension Revit adds that is not one of the
+    // locks is said.
+    var othersBefore = new Dictionary<ElementId, BoundingBoxXYZ>();
+    foreach (var other in new FilteredElementCollector(doc).OfClass(typeof(GenericForm)).Cast<GenericForm>())
+    {
+        if (other.Id == target.Id) continue;
+        BoundingBoxXYZ box = null;
+        try { box = other.get_BoundingBox(null); } catch (Exception) { box = null; }
+        if (box != null) othersBefore[other.Id] = box;
+    }
+    var dimensionsBefore = new HashSet<ElementId>(new FilteredElementCollector(doc).OfClass(typeof(Dimension))
+        .ToElementIds());
+    var made = new HashSet<ElementId>();
 
     foreach (var job in jobs)
     {
@@ -414,6 +505,7 @@ if (refused == null)
         if (!alignment.IsLocked)
             throw new InvalidOperationException("The alignment of " + job.Item4 + " to \"" + p.Item4 + "\" reads back "
                 + "unlocked. NOTHING from this call was kept.");
+        made.Add(alignment.Id);
         locked.Add(job.Item4 + " to \"" + p.Item4 + "\" (in " + job.Item3.Name + ")");
     }
 
@@ -447,15 +539,54 @@ if (refused == null)
                 + " mm after. A lock never moves what it locks. NOTHING from this call was kept.");
     }
 
-    findings.Add("Locked " + locked.Count + " sketch line(s) and centre(s)" + (locked.Count == 0 ? "." : ": "
+    // NO OTHER FORM MOVED. One that did fails the call, named, with nothing kept.
+    var movedOthers = new List<string>();
+    foreach (var pair in othersBefore)
+    {
+        var other = doc.GetElement(pair.Key) as GenericForm;
+        BoundingBoxXYZ after = null;
+        try { after = other == null ? null : other.get_BoundingBox(null); } catch (Exception) { after = null; }
+        if (after == null)
+        {
+            movedOthers.Add("form " + pair.Key + " has no extent any more");
+            continue;
+        }
+        // A DISTANCE, axis by axis - XYZ.IsAlmostEqualTo's tolerance is not a
+        // length (the review of version 2, 2026-12-12).
+        var before = pair.Value;
+        if (Math.Abs(before.Min.X - after.Min.X) > halfMillimetre || Math.Abs(before.Min.Y - after.Min.Y) > halfMillimetre
+            || Math.Abs(before.Min.Z - after.Min.Z) > halfMillimetre || Math.Abs(before.Max.X - after.Max.X) > halfMillimetre
+            || Math.Abs(before.Max.Y - after.Max.Y) > halfMillimetre || Math.Abs(before.Max.Z - after.Max.Z) > halfMillimetre)
+            movedOthers.Add((other.Name ?? "form") + " " + other.UniqueId + " from " + at(pair.Value.Min) + " - "
+                + at(pair.Value.Max) + " to " + at(after.Min) + " - " + at(after.Max));
+    }
+    if (movedOthers.Count > 0)
+        throw new InvalidOperationException("Locking moved " + movedOthers.Count + " OTHER form(s) of the family: "
+            + string.Join("; ", movedOthers.Take(6)) + (movedOthers.Count > 6 ? "; and more" : "") + ". A lock never "
+            + "moves what it locks, nor anything else (row 5b-1333). NOTHING from this call was kept.");
+
+    // Dimensions Revit added beside the locks - the kind row 5b-1333 found
+    // tying unrelated sketches to a plane. Said, never removed.
+    var addedByRevit = new FilteredElementCollector(doc).OfClass(typeof(Dimension)).ToElementIds()
+        .Where(id => !dimensionsBefore.Contains(id) && !made.Contains(id)).ToList();
+    if (addedByRevit.Count > 0)
+        findings.Add("Revit added " + addedByRevit.Count + " dimension(s) of its own beside the locks (ids "
+            + string.Join(", ", addedByRevit.Take(10).Select(id => id.ToString())) + "). Nothing moved now, but row "
+            + "5b-1333 saw such dimensions carry other forms with a plane when a size changed - change the size once "
+            + "and read every form back.");
+
+    findings.Add("Locked " + locked.Count + " sketch line(s), axis and centre(s)" + (locked.Count == 0 ? "." : ": "
         + string.Join("; ", locked) + "."));
+    if (locked.Any(l => l.StartsWith("the revolve's axis", StringComparison.Ordinal)))
+        findings.Add("The revolve's axis now moves with its plane; its profile moves only where it is locked or "
+            + "dimensioned itself, so the distance between the two - the revolve's radius - changes with the plane.");
     if (skipped.Count > 0)
         findings.Add("Already locked, left as it was: " + string.Join("; ", skipped) + ".");
     if (centreMarks > 0)
         findings.Add("\"Center Mark Visible\" was switched on for " + centreMarks + " arc(s), as it is by hand, so "
             + "their centres could be picked.");
-    findings.Add("Locked is not yet PROVED to follow the planes. FLEX_FAMILY changes the sizes, reads the form back, "
-        + "and puts them back.");
+    findings.Add("Locked is not yet PROVED to follow the planes: change the size the plane follows and read EVERY form "
+        + "back (REPORT_FAMILY_FORMS) - FLEX_FAMILY reads the family as one box and cannot see one form move (row 5b-1333).");
 }
 
 if (refused != null) findings.Add(refused);

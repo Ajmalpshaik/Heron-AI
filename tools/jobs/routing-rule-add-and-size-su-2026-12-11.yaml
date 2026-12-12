@@ -1,0 +1,74 @@
+# SET_ROUTING_PREFERENCE version 3 - add a rule, set a rule's size range.
+# NEEDS-CHECKING Group SU has the checks; rows 5b-2227 and 5b-2228, issue #1995.
+#
+#   set-routing-preference  SET_ROUTING_PREFERENCE  FRG-MEP-046  version 3  SU1 - SU2
+#
+#     python tools/batch-prove.py tools/jobs/routing-rule-add-and-size-su-2026-12-11.yaml --dry-run
+#     python tools/batch-prove.py tools/jobs/routing-rule-add-and-size-su-2026-12-11.yaml --session <pid>
+#
+# NOTHING HERE HAS RUN. Written 2026-12-11 on the owner's laptop with no Revit
+# connected to this session: the card compiles on every release it declares,
+# and a compile is not a proof.
+#
+# THE MODEL IS A SCRATCH COPY, NEVER THE OWNER'S TEST PROJECT ITSELF - that is
+# open with his unsaved work. Copy the SAVED TRG_PFT_Fire Fittings Test.rvt (his
+# family library, 03_Fire_Fighting\02_Pipe_Fittings_Threaded_Grooved\
+# 03_Test_Model) on disk to %TEMP%\heron-work\su\SU Routing Scratch.rvt, and
+# open the copy. Group SU's "Where" says what to do if the pipe type is not in
+# the saved file. This job only ever rolls back.
+#
+# TWO VALUES BELOW ARE MY READING OF THE FIELD NOTE, not of the model. Read
+# both before the run with SU0's reads (Group SU), and type what Revit shows.
+# THE DRY RUN DOES NOT CATCH A WRONG NAME.
+#   - The pipe type, found by three words: Pipe Types, Threaded-Grooved. The
+#     binding note must read "elements from set-selection (1)" - one pipe type.
+#     If two types hold those words, narrow typeNameContains.
+#   - The threaded elbow, "TRG_PFT_Elbow_Threaded: Standard". SELECT_TYPES on
+#     Pipe Fittings prints every loaded fitting as "Family : Type"; either
+#     spelling is taken.
+#
+# WHY allowOverlap IS IN THE POSITIVE AND NOT THE NEGATIVE. Each leg is rolled
+# back, so the positive cannot lean on the grooved elbow being set to 65 - 300
+# first - it still covers every size when this runs. The positive therefore
+# asks for the overlap in words.
+#
+# THE NEGATIVE IS A RANGE THAT IS NOT ONE - 80 to 15 (run 2026-12-11). It was
+# 15 - 80 without allowOverlap, refused for the overlap; that refusal held, but
+# it is reached only after the type is examined, so the negative came back
+# typesTouched 1 and batch-prove called it NEG NOT EMPTY. A minimum above the
+# maximum is refused before any type is read - typesTouched 0, rulesChanged 0.
+# The overlap refusal stays proved by the same run's record, kept beside it
+# (Group SU, SU1). The real order - grooved to 65 - 300, then threaded added
+# above it, with no overlap at all - is Group SU's Part B, kept, once the card
+# is PROVEN.
+#
+# `write: true` runs each leg inside a transaction group and ROLLS IT BACK.
+# Look at the Routing Preferences dialog afterwards anyway - rollback has
+# failed on this PC before (BD1).
+
+model: "SU Routing Scratch (a copy of the owner's saved fire-fitting test project), Revit 2024"
+
+defaults:
+  in: "SU Routing Scratch"
+  write: true
+
+jobs:
+  # SU1 - THE PROOF. Add the threaded elbow at the top of the Elbows group of
+  # the one pipe type, 15 - 50 mm. Negative: the same with 80 to 15, refused
+  # before any type is examined - a range that covers no size.
+  - fragment: set-routing-preference
+    setup: [select-types, set-selection]
+    expect: rulesChanged
+    setup-set: {categories: "Pipes", familyNameContains: "Pipe Types", typeNameContains: "Threaded-Grooved"}
+    negative-setup-set: {categories: "Pipes", familyNameContains: "Pipe Types", typeNameContains: "Threaded-Grooved"}
+    set: {mode: "add", group: "Elbows", partName: "TRG_PFT_Elbow_Threaded: Standard", ruleIndex: 0, minSize: "15", maxSize: "50", allowOverlap: "true"}
+    negative-set: {mode: "add", group: "Elbows", partName: "TRG_PFT_Elbow_Threaded: Standard", ruleIndex: 0, minSize: "80", maxSize: "15", allowOverlap: "false"}
+    note: >
+      READ THE BINDING NOTE: "elements from set-selection (1)" - one pipe type.
+      Positive: rulesChanged 1, "added 'TRG_PFT_Elbow_Threaded: Standard' at
+      position 0 for 15 - 50 mm; the group now holds 3 rule(s)" (the saved
+      copy already holds threaded 15 - 65 below grooved 65 - 600). Negative:
+      rulesChanged 0, typesTouched 0, "The size range asked for is not one:
+      its minimum, 80 mm, is larger than its maximum, 15 mm".
+      If the negative comes back with a different refusal - the part not
+      found, the type not found - the arrangement is wrong, not the card.

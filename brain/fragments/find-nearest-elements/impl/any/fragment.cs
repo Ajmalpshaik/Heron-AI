@@ -86,11 +86,6 @@ Func<Element, BoundingBoxXYZ> boxOf = element =>
     catch { return null; }
 };
 
-Func<BoundingBoxXYZ, XYZ> centreOf = box => new XYZ(
-    (box.Min.X + box.Max.X) / 2.0,
-    (box.Min.Y + box.Max.Y) / 2.0,
-    (box.Min.Z + box.Max.Z) / 2.0);
-
 // Gap on one axis: how far apart the two spans are, 0 when they overlap.
 Func<double, double, double, double, double> axisGap = (aMin, aMax, bMin, bMax) =>
 {
@@ -123,12 +118,24 @@ var measuredAgainst = againstGiven
         + "(the default), each element's nearest is another of them";
 
 // Boxes once per target, not once per source pair.
-var targetBoxes = new List<KeyValuePair<ElementId, BoundingBoxXYZ>>();
+// VERSION 4 (FRAGMENT-ISSUES row 106): AND THEIR CORNERS AS PLAIN NUMBERS, READ
+// ONCE - low x, y, z, high x, y, z, then the centre's x, y, z. Every `box.Min`,
+// `box.Max` and `new XYZ` is a call into Revit, and version 3 made up to six of
+// them for every pair - n x n for one set against itself. The pair loop below
+// now touches numbers only. They are the same numbers, so every distance,
+// nearest and tie is the same.
+Func<BoundingBoxXYZ, double[]> numbersOf = box =>
+{
+    XYZ low = box.Min, high = box.Max;
+    return new[] { low.X, low.Y, low.Z, high.X, high.Y, high.Z,
+        (low.X + high.X) / 2.0, (low.Y + high.Y) / 2.0, (low.Z + high.Z) / 2.0 };
+};
+var targetBoxes = new List<KeyValuePair<ElementId, double[]>>();
 foreach (var target in searched)
 {
     if (target == null) continue;
     var box = boxOf(target);
-    if (box != null) targetBoxes.Add(new KeyValuePair<ElementId, BoundingBoxXYZ>(target.Id, box));
+    if (box != null) targetBoxes.Add(new KeyValuePair<ElementId, double[]>(target.Id, numbersOf(box)));
 }
 
 // A tie is real. Two candidates equally close is a situation the model is
@@ -147,7 +154,7 @@ foreach (var element in elements)
         continue;
     }
 
-    var sourceCentre = centreOf(sourceBox);
+    var s = numbersOf(sourceBox);
     ElementId best = ElementId.InvalidElementId;
     double bestDistance = double.MaxValue;
     int equallyClose = 0;
@@ -156,22 +163,21 @@ foreach (var element in elements)
     foreach (var pair in targetBoxes)
     {
         if (pair.Key == element.Id) continue;   // never its own nearest
-        var box = pair.Value;
+        var t = pair.Value;
         double distance;
 
         if (useGap)
         {
-            double dx = axisGap(sourceBox.Min.X, sourceBox.Max.X, box.Min.X, box.Max.X);
-            double dy = axisGap(sourceBox.Min.Y, sourceBox.Max.Y, box.Min.Y, box.Max.Y);
-            double dz = axisGap(sourceBox.Min.Z, sourceBox.Max.Z, box.Min.Z, box.Max.Z);
+            double dx = axisGap(s[0], s[3], t[0], t[3]);
+            double dy = axisGap(s[1], s[4], t[1], t[4]);
+            double dz = axisGap(s[2], s[5], t[2], t[5]);
             distance = Math.Sqrt((dx * dx) + (dy * dy) + (dz * dz));
         }
         else
         {
-            var centre = centreOf(box);
-            double dx = centre.X - sourceCentre.X;
-            double dy = centre.Y - sourceCentre.Y;
-            double dz = centre.Z - sourceCentre.Z;
+            double dx = t[6] - s[6];
+            double dy = t[7] - s[7];
+            double dz = t[8] - s[8];
             distance = useManhattan
                 ? Math.Abs(dx) + Math.Abs(dy) + Math.Abs(dz)
                 : Math.Sqrt((dx * dx) + (dy * dy) + (dz * dz));

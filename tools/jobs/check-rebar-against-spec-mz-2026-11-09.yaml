@@ -1,6 +1,9 @@
 # NEEDS-CHECKING Group MZ - CHECK_REBAR_AGAINST_SPEC, built 2026-11-09 in a
 # cloud session with no Revit. NOT RUN.
 #
+# A card here that is already PROVEN makes the dry run say ALREADY and send nothing: add
+# `--release <year>` for a release its proof does not name (D-131), and the dry run says WOULD RUN.
+#
 #     python tools/batch-prove.py tools/jobs/check-rebar-against-spec-mz-2026-11-09.yaml --dry-run
 #     python tools/batch-prove.py tools/jobs/check-rebar-against-spec-mz-2026-11-09.yaml
 #
@@ -9,7 +12,7 @@
 # %TEMP%\heron-work\rebar-hy) - never a working model. MZ1 arranges it with
 # PROVEN cards and KEEPS the arrangement: a 30 mm cover type on the Level 2
 # beam's top, bottom and other faces - BEAM B1, whose element id MZ1 records
-# and writes below in place of 0000001 - then PLACE_BEAM_REBAR with the host's
+# and writes below in place of the FILL IN id - then PLACE_BEAM_REBAR with the host's
 # cover - 3 x 16mm bottom, 2 x 12mm top, 8mm @ 200 stirrups with the
 # template's 135 degree stirrup/tie hook. The spec below is THAT, so the
 # positive must meet every value it can read. These are this proof's own
@@ -35,9 +38,9 @@ defaults:
   setup:
     - filter-elements-by-id
   set:
-    elementIds: "0000001"
+    elementIds: "FILL IN - B1 (the beam) element id"
   negative-set:
-    elementIds: "0000001"
+    elementIds: "FILL IN - B1 (the beam) element id"
 
 jobs:
   - fragment: check-rebar-against-spec
@@ -59,7 +62,7 @@ jobs:
       cover: "40"
       maxBarLength: "2 m"
     note: >
-      MZ3, on B1 alone (0000001 replaced by MZ1's id). Negative FIRST: meets 0, doesNotMeet 8 or more (bottom count,
+      MZ3, on B1 alone (the FILL IN id replaced by MZ1's id). Negative FIRST: meets 0, doesNotMeet 8 or more (bottom count,
       top bar size, link bar type, link spacing, link hooks at each set,
       host cover setting on top, bottom and other faces, longest bar), each in findings
       with both values. Positive: meets 9, doesNotMeet 0, notChecked 2 - laps

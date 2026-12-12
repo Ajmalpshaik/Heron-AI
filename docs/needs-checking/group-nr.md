@@ -7,7 +7,7 @@
 
 ## Group NR - three everyday MEP jobs given a method, none run in Revit: annotate a view, colour a view by system, spaces and zones from the architect's link (2026-11-12)
 
-**Tracked as GitHub issue [#1002](https://github.com/Ajmalpshaik/Heron-AI/issues/1002) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+**Tracked as GitHub issue [#1001](https://github.com/Ajmalpshaik/Heron-AI/issues/1001) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **Reconciled against main 2026-12-03 (R3, a cloud session, no Revit; nothing was run).** NR3, NR4, NR5, NR7, NR8, NR11 and NR12 are struck: this file's run records (2026-11-14 onward, Revit 2020, `P1102 MEP NR` and `NR Spaces Host`) mark each as PASS or as learned as asked. NR1 failed as written and NR2, NR6, NR9 and NR10 are still owed.
 
