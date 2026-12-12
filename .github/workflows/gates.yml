@@ -452,7 +452,12 @@ jobs:
     # its own fix. A job's name is what a reader sees on the board.
     name: Every suite, and NOT RUN kept apart from FAILED
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    # 60, and the suites four at a time below. Run one at a time they took
+    # 24 to 43 minutes in 14 green runs up to 2026-12-12, inside a bound of
+    # 45 - six of the fourteen over 40 - and the suites only grow. A bound
+    # reached turns every pull request red with nothing broken (row
+    # 5b-2259). The four is the speed-up; the 60 is the margin.
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
 
@@ -545,8 +550,22 @@ jobs:
           #
           # Running the agent rather than re-implementing it also brings WHY
           # each failure failed, which is why nothing below re-runs anything.
+          #
+          # FOUR AT A TIME (row 5b-2259). A hosted runner for a public
+          # repository has four cores, each suite is its own process, and
+          # the sweep hands its lists back in the order it found the suites
+          # whatever order they finish in - so the answer read below is the
+          # one a run of one at a time gives, sooner.
+          #
+          # AND 1200 SECONDS A SUITE, NOT THE SWEEP'S OWN 600. Four at a time
+          # share four cores, so a heavy suite runs slower than it does alone:
+          # test_docs_guard.py takes about 305 s on its own and passed 600
+          # beside three others on this pull request's first run, which hung
+          # nothing and failed nothing else. 1200 is four times its time
+          # alone, and a suite that really hangs is still named well inside
+          # the job's 60 minutes.
           code=0
-          python brain/heron_unit_test.py --json > "$RUNNER_TEMP/sweep.json" || code=$?
+          python brain/heron_unit_test.py --jobs 4 --timeout 1200 --json > "$RUNNER_TEMP/sweep.json" || code=$?
 
           if [ "$code" -eq 2 ]; then
             echo "::error::The sweep refused to run at all. That is not a test failure."
@@ -759,7 +778,7 @@ jobs:
           # waits, fails or hangs fails the job.
           mcp_code=0
           "$RUNNER_TEMP/mcp-venv/bin/python" brain/heron_unit_test.py \
-            --suites $(cat "$RUNNER_TEMP/needs-mcp-sdk.txt") --json \
+            --jobs 4 --suites $(cat "$RUNNER_TEMP/needs-mcp-sdk.txt") --json \
             > "$RUNNER_TEMP/sweep-mcp.json" || mcp_code=$?
 
           if [ "$mcp_code" -eq 2 ]; then

@@ -12,6 +12,7 @@ The suite sweep - every tests/test_*.py, and WHY each one that failed did.
     python brain/heron_unit_test.py
     python brain/heron_unit_test.py --suites test_docs_guard.py test_qa.py
     python brain/heron_unit_test.py --timeout 120
+    python brain/heron_unit_test.py --jobs 4      four suites at a time
     python brain/heron_unit_test.py --json        the whole result, for a caller
 
 WHAT IT IS FOR (docs/28, HERON-DEV-UNT-011)
@@ -85,6 +86,15 @@ being switched off is the failure mode D-30 exists to prevent.
 **A green sweep is not a proof.** Every suite here runs with no Revit, so
 passing says the code is self-consistent and nothing about what happens in
 front of a model. That is D-30, and it travels in `unjudged`.
+
+SEVERAL AT ONCE, AND THE ANSWER IS THE SAME
+---------------------------------------------
+`--jobs N` runs N suites at a time. One at a time is the default. CI runs
+four, because one at a time took 24 to 43 minutes in a job GitHub stops at
+45 (row 5b-2259). Each suite is its own process, so running several at once
+changes only how long the sweep takes. Every list comes back in the order
+the suites were found, whatever order they finish in, so a run with
+`--jobs 4` reads exactly like one with `--jobs 1`.
 """
 
 from __future__ import annotations
@@ -95,6 +105,7 @@ import os
 import subprocess
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -106,7 +117,8 @@ WAITING = 3
 # no `ok`, `waiting` or `failed` to read, so a caller has to be able to tell
 # them apart before it indexes anything - and they are exit 2, which is
 # neither a pass nor a test failure.
-BEFORE_ANYTHING_RAN = ("NO_SUITES", "NOT_A_SUITE", "NOT_A_ROOT", "BAD_TIMEOUT")
+BEFORE_ANYTHING_RAN = ("NO_SUITES", "NOT_A_SUITE", "NOT_A_ROOT", "BAD_TIMEOUT",
+                       "BAD_JOBS")
 
 # One suite's bound. test_brain_reachable.py is the longest on record at
 # about 45 seconds, so this is generous rather than tight: the bound is
@@ -178,7 +190,7 @@ def _run(path, timeout, python=None):
             "why": _why(text), "timedOut": False}
 
 
-def sweep(named=None, timeout=None, root=None, python=None):
+def sweep(named=None, timeout=None, root=None, python=None, jobs=1):
     """
     {passed, ok, waiting, failed} - or a refusal. Nothing is fixed here.
     """
@@ -199,6 +211,13 @@ def sweep(named=None, timeout=None, root=None, python=None):
                        "and a bound of zero fails every suite before it "
                        "starts." % (timeout,)}
 
+    if not isinstance(jobs, int) or isinstance(jobs, bool) or jobs <= 0:
+        return {"passed": False, "refused": "BAD_JOBS",
+                "why": "%r suites at a time is not a positive whole number. "
+                       "Zero would run nothing and report nothing failing, "
+                       "which reads exactly like everything passing."
+                       % (jobs,)}
+
     found = suites(where, named)
     if not found:
         return {"passed": False, "refused": "NO_SUITES",
@@ -216,8 +235,13 @@ def sweep(named=None, timeout=None, root=None, python=None):
 
     started = time.time()
     ok, waiting, failed, timed_out, timings = [], [], [], [], []
-    for path in found:
-        one = _run(path, timeout, python)
+    # Results come back in the order the suites were found, whatever order
+    # they finish in - executor.map keeps it - so every list below reads
+    # the same with one job as with four.
+    with ThreadPoolExecutor(max_workers=jobs) as pool:
+        results = list(pool.map(lambda path: _run(path, timeout, python),
+                                found))
+    for one in results:
         timings.append({"suite": one["suite"], "seconds": one["seconds"]})
         if one.pop("timedOut"):
             timed_out.append({"suite": one["suite"], "bound": timeout,
@@ -296,7 +320,7 @@ def sweep(named=None, timeout=None, root=None, python=None):
 
 
 def main(argv):
-    named, timeout, rest = None, None, list(argv[1:])
+    named, timeout, jobs, rest = None, None, 1, list(argv[1:])
     if "--suites" in rest:
         at = rest.index("--suites")
         named = [a for a in rest[at + 1:] if not a.startswith("--")]
@@ -308,8 +332,15 @@ def main(argv):
         except (IndexError, ValueError):
             sys.stdout.write("--timeout wants a whole number of seconds.\n")
             return 2
+    if "--jobs" in rest:
+        at = rest.index("--jobs")
+        try:
+            jobs = int(rest[at + 1])
+        except (IndexError, ValueError):
+            sys.stdout.write("--jobs wants a whole number of suites.\n")
+            return 2
 
-    out = sweep(named=named, timeout=timeout)
+    out = sweep(named=named, timeout=timeout, jobs=jobs)
     refused_early = out.get("refused") in BEFORE_ANYTHING_RAN
 
     if "--json" in rest:
