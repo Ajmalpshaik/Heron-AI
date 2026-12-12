@@ -149,6 +149,57 @@ contract:
     - name: findings
       type: IList<string>
 
+proof:
+  date: '2026-12-12'
+  by: Ajmal PS
+  model: RL Elbow Line (1,815 elements), Revit 2024, session 9524
+  positive_case: 'run as it would normally be run - run inside a transaction, and Revit reported
+    the transaction group ROLLED BACK afterwards. returned angleDegrees 45, angleFrom ReferencePlane,
+    angleHeld 45, angleLabel FamilyParameter, at Func`2, dbNamespace Autodesk.Revit.DB, degree
+    0.0174532925199433, direction XYZ, end XYZ, findings 3 item(s) [Made a reference line
+    from X 0, Y 0, Z 0 mm to X 28.28, Y 28..., Its work planes, by the names CREATE_FAMILY_FORMS
+    takes as w..., Labelled is not yet proved to FOLLOW: change "SW Proof Angle...], fine
+    3.28083989501312E-05, flags BindingFlags, invariant CultureInfo, isKind Func`3, labelled
+    4 item(s) [start locked to "Center (Left/Right)", start locked to "Center (Front/Back)",
+    angle 45 degrees from "Center (Front/Back)", measured from i..., ...], lengthLabel FamilyParameter,
+    lengthMm 40, lineId 86382c0b-ac9d-47e2-8dcd-49dfef93f5a2-00001324, measuredFrom XYZ, mm
+    Func`2, namedStart 2 item(s) [Center (Left/Right), Center (Front/Back)], notAFamily false,
+    ownName Func`2, plain Func`2, plan ViewPlan, planesOf Func`2, problems 0 item(s), refused
+    (null), revitAssembly RuntimeAssembly, sameKind Func`3, start XYZ, unlessNone Func`2,
+    way Func`2, workPlanes 4 item(s) [Reference Line 86382c0b-ac9d-47e2-8dcd-49dfef93f5a2-00001324...,
+    Reference Line 86382c0b-ac9d-47e2-8dcd-49dfef93f5a2-00001324..., Reference Line 86382c0b-ac9d-47e2-8dcd-49dfef93f5a2-00001324...,
+    ...]. inputs came startMm not given - "none", the card''s own default (optional); angleDegrees
+    as given; lengthMm as given; startPlanes as given (2); anglePlane as given; angleParameter
+    as given; lengthParameter as given. on RL Elbow Line'
+  negative_case: run with angleDegrees=45, angleParameter=SW Proof Angle, anglePlane=Center
+    (Front/Back), lengthMm=40, lengthParameter=SW Proof Length, startMm=10,0, startPlanes=Center
+    (Left/Right), Center (Front/Back) instead - chosen because it should not contain what
+    this fragment reports - run inside a transaction, and Revit reported the transaction group
+    ROLLED BACK afterwards. returned angleDegrees 45, angleFrom ReferencePlane, angleHeld
+    0, angleLabel FamilyParameter, at Func`2, dbNamespace Autodesk.Revit.DB, degree 0.0174532925199433,
+    direction XYZ, end XYZ, findings 1 item(s) [Nothing was made. The start (X 10, Y 0, Z
+    0 mm) is 10 mm off...], fine 3.28083989501312E-05, flags BindingFlags, invariant CultureInfo,
+    isKind Func`3, labelled 0 item(s), lengthLabel FamilyParameter, lengthMm 40, lineId ,
+    measuredFrom (null), mm Func`2, namedStart 1 item(s) [Center (Front/Back)], notAFamily
+    false, ownName Func`2, plain Func`2, plan ViewPlan, planesOf Func`2, problems 1 item(s)
+    [The start (X 10, Y 0, Z 0 mm) is 10 mm off "Center (Left/Rig...], refused Nothing was
+    made. The start (X 10, Y 0, Z 0 mm) is 10 mm off "Center (Left/Right)". A lock never moves
+    what it locks - give startMm a point on both planes., revitAssembly RuntimeAssembly, sameKind
+    Func`3, start XYZ, unlessNone Func`2, way Func`2, workPlanes 0 item(s). inputs came startMm
+    as given; angleDegrees as given; lengthMm as given; startPlanes as given (2); anglePlane
+    as given; angleParameter as given; lengthParameter as given. on RL Elbow Line
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  built_on:
+    revit_release: '2024'
+    revit_build: 24.3.60.12
+    addin_version: 0.5.0.0
+    addin_hash: 5d9ab12a362000b5
+  path: write
+  covers: implementation and contract
+  fingerprint: f8345fea883ee163
+
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 runtime: [net472, net48, net8.0-windows, net10.0-windows]
 tests: tests/
