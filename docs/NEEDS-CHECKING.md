@@ -1955,6 +1955,6 @@ Step 6 is finished, and not before. At that point:
 
 **Its own file:** [`needs-checking/group-sv.md`](needs-checking/group-sv.md)
 
-## Group SW - CREATE_FAMILY_REFERENCE_LINE version 1 turns an elbow's end on a reference line, and CREATE_FAMILY_FORMS version 6 sketches on its planes - RUN IN REVIT 2024 (2026-12-12), DRAFT until signed
+## Group SW - CREATE_FAMILY_REFERENCE_LINE version 1 turns an elbow's end on a reference line, and CREATE_FAMILY_FORMS version 6 sketches on its planes - PROVEN ON REVIT 2024 (2026-12-12), Revit 2020 owed
 
 **Its own file:** [`needs-checking/group-sw.md`](needs-checking/group-sw.md)

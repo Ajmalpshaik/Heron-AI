@@ -1,6 +1,10 @@
 heron-agent: HERON-REVIT-FAM-012
 heron-step: 17
-heron-status: DRAFT
+heron-status: PROVEN
+# PROMOTED 2026-12-12 ON THE OWNER'S WORD, typed in the proving session: "Yes,
+# sign them", raised by his own run of this line. Signed Ajmal PS onto NEEDS-CHECKING
+# Group SW (Revit 2024, session 9524, add-in 0.5.0.0, every proof leg rolled back).
+# Still owed: Revit 2020 (D-131, SW4).
 heron-since: 0.1.0
 heron-layer: brain
 
