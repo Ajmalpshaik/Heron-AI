@@ -155,7 +155,7 @@ purpose: |
 
   STAGE 5 - DIMENSIONS AND PARAMETRIC CONTROL
   family-creation Stage 5 holds: each form locked to its planes.
-     -> LOCK_FORM_TO_PLANES (PROVEN); LABEL_FAMILY_RADIUS (PROVEN) for a round
+     -> LOCK_FORM_TO_PLANES (PROVEN); LABEL_FAMILY_RADIUS (DRAFT) for a round
         size; LINK_FAMILY_PARAMETER (PROVEN) for a form's own field.
 
   STAGE 6 - WHAT IS CUT OUT OF THE HOST, VOIDS AND ARRAYS

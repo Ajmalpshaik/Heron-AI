@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-FAM-012
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -40,7 +40,21 @@ capability: LABEL_FAMILY_RADIUS
 # safety order: the parameter already holds the arc's size, one label per
 # parameter, read back. Forms take exactly the path they took. Owner's yes to
 # widen rather than add a card: Ajmal PS, 2026-11-11.
-version: 6
+# VERSION 7 (2026-12-09, row 180, issue #944) - ONE PARAMETER ON SEVERAL
+# CIRCLES, and DRAFT that day. Version 6 was PROVEN on 2026-11-12 (the proof
+# block below, kept as the record of what it proved); its C# moved, so it is
+# DRAFT again until NEEDS-CHECKING Group OT's OT27 runs, its negative with it
+# (D-30). Building three valve families on Revit 2024 (2026-10-04) the right-hand
+# cap, hub and band were refused the parameter that already labelled the left
+# ("already labels a dimension in this family"), so each family carried twin
+# L and R parameters. A radial or diameter dimension drives only the circle it
+# measures, and a swept blend's half-turns already shared their radii (row
+# 5b-364), so an extrusion's or revolve's own circle may now share its
+# parameter with other radial or diameter dimensions. A parameter on a
+# straight dimension stays refused, naming it; a circle already labelled with
+# it is left as it is; the read-back after Revit regenerates still fails the
+# call. Written in a cloud session with no Revit: nothing here has run.
+version: 7
 source: OFFICIAL
 risk: MODIFY
 

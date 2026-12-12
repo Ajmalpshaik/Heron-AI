@@ -149,7 +149,7 @@ purpose: |
   STAGE 5 - DIMENSIONS AND PARAMETRIC CONTROL
   family-creation Stage 5 holds. A line-based family adds:
   1. Lock the body's far face to the end plane.
-     -> LOCK_FORM_TO_PLANES (PROVEN); LABEL_FAMILY_RADIUS (PROVEN) for a round
+     -> LOCK_FORM_TO_PLANES (PROVEN); LABEL_FAMILY_RADIUS (DRAFT) for a round
         section; LINK_FAMILY_PARAMETER (PROVEN) for a form's own field.
 
   STAGE 6 - VOIDS AND ARRAYS
