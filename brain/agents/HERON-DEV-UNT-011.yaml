@@ -41,6 +41,13 @@ input:
       The interpreter to run each suite with. Defaults to the one running
       this agent, so a sweep cannot silently test a different Python from
       the one that asked for it.
+  jobs:
+    type: integer
+    required: false
+    description: >
+      How many suites run at a time. Defaults to one. Each suite is its own
+      process, so more only shortens the sweep: every list still comes back
+      in the order the suites were found. CI runs four (row 5b-2259).
 
 output:
   passed:
@@ -113,6 +120,7 @@ failures:
   - NOT_A_SUITE
   - NOT_A_ROOT
   - BAD_TIMEOUT
+  - BAD_JOBS
   - SUITE_FAILED
   - TIMED_OUT
 

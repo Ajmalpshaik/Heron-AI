@@ -221,6 +221,31 @@ def main():
         check(out["refused"] == "BAD_TIMEOUT", "a timeout of zero is refused")
         out, _ = sweep(["test_green.py"], timeout="soon")
         check(out["refused"] == "BAD_TIMEOUT", "and so is one that is not a number")
+        out, _ = sweep(["test_green.py"], jobs=0)
+        check(out["refused"] == "BAD_JOBS",
+              "zero suites at a time is refused - it would run nothing")
+        out, _ = sweep(["test_green.py"], jobs="four")
+        check(out["refused"] == "BAD_JOBS", "and so is a number that is not one")
+
+        print("\n7. several at once: the same answer, sooner (row 5b-2259)")
+        mixed = ["test_green.py", "test_waiting.py", "test_red.py",
+                 "test_other.py", "test_silent.py"]
+        one_at_a_time, _ = sweep(mixed)
+        four_at_a_time, _ = sweep(mixed, jobs=4)
+        for key in ("of", "ok", "waiting", "failed", "timedOut", "passed",
+                    "refused", "why", "sharedReason"):
+            check(one_at_a_time.get(key) == four_at_a_time.get(key)
+                  if key != "failed" else
+                  [dict(f, seconds=0) for f in one_at_a_time["failed"]]
+                  == [dict(f, seconds=0) for f in four_at_a_time["failed"]],
+                  "`%s` reads the same with four jobs as with one" % key)
+        BODIES["test_nap_a.py"] = "import time\ntime.sleep(2)\n"
+        BODIES["test_nap_b.py"] = "import time\ntime.sleep(2)\n"
+        out, _ = sweep(["test_nap_a.py", "test_nap_b.py"], jobs=2)
+        check(out["passed"] and out["seconds"] < 3.5,
+              "two suites of two seconds each finish together in under "
+              "3.5 s with two jobs - they really ran at once (took %ss)"
+              % out["seconds"])
 
         contract = CON.load(os.path.join(ROOT, "brain", "agents",
                                          "HERON-DEV-UNT-011.yaml"))
