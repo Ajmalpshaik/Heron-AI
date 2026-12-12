@@ -3,6 +3,14 @@
 // `rotationDegrees` are in scope, and leaves `placed`, `failed`, `readBack`,
 // `tops`, `instanceId`, `refused` and `findings` behind.
 //
+// VERSION 10 (2026-12-12) - A NESTED FAMILY ON A REFERENCE LINE'S OWN PLANE.
+// `workPlane` may be "Reference Line <its unique id> End" - or Start, Flat,
+// Upright - the names CREATE_FAMILY_REFERENCE_LINE gives back, found as
+// CREATE_FAMILY_FORMS version 6 finds them, and the Work Plane-Based family is
+// hosted on that plane's REFERENCE so it can turn with the line (an elbow's
+// thread band and leg line following its Angle). On Flat or Upright its own X
+// runs along the line. Each copy's facing, its X and its host are read back. Every other workPlane is found as before.
+//
 // VERSION 9 (2026-12-03) - A WALL-HOSTED FAMILY IS REFUSED IN A PROJECT, NAMING
 // PLACE_HOSTED_FAMILY (row 5b-211, the owner's answer on issue #917). A door
 // at a point on a wall's centreline went in free-standing and was reported as
@@ -431,10 +439,82 @@ if (refused == null && nestedHere)
     if (nestedFamily != null && doc.OwnerFamily != null && nestedFamily.Id == doc.OwnerFamily.Id)
         nestProblems.Add("\"" + nestedName + "\" is the family being edited itself, not one loaded into it.");
 
-    // THE PLANE IT SITS ON: the reference plane named, or the level.
+    // THE PLANE IT SITS ON: the reference plane named, or the level - or,
+    // VERSION 10, a reference line's own plane, "Reference Line <id> End" (or
+    // Start, Flat, Upright), the names CREATE_FAMILY_REFERENCE_LINE gives
+    // back. Found as CREATE_FAMILY_FORMS version 6 finds it: among the line's
+    // written references `<id>:<n>:SURFACE`, each tried by making a sketch
+    // plane on it in a SubTransaction rolled back, chosen by where it lies and
+    // which way it faces, never by its number. The family is then hosted on
+    // that REFERENCE, so it turns with the line.
     Element sitsOn = level;
     var sitsOnName = level == null ? "" : level.Name;
-    if (planeName.Length > 0)
+    Reference lineReference = null;
+    Plane lineSurface = null;
+    // On the line's Flat or Upright plane the family's own X runs ALONG the line,
+    // so a part drawn along its X - a leg's single line - follows the leg.
+    XYZ lineAlong = null;
+    var lineSaid = System.Text.RegularExpressions.Regex.Match(planeName,
+        @"^\s*reference\s+line\s+(\S+)\s+(start|end|flat|upright)\s*$",
+        System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+    if (lineSaid.Success)
+    {
+        sitsOn = null;
+        var lineIdText = lineSaid.Groups[1].Value;
+        var lineWord = char.ToUpperInvariant(lineSaid.Groups[2].Value[0])
+            + lineSaid.Groups[2].Value.Substring(1).ToLowerInvariant();
+        sitsOnName = "Reference Line " + lineIdText + " " + lineWord;
+        var lineElement = doc.GetElement(lineIdText) as CurveElement;
+        if (lineElement == null)
+            lineElement = new FilteredElementCollector(doc).OfClass(typeof(CurveElement)).Cast<CurveElement>()
+                .FirstOrDefault(c => c.Id.ToString() == lineIdText);
+        var lineModel = lineElement as ModelCurve;
+        if (lineModel == null || !lineModel.IsReferenceLine)
+            nestProblems.Add("\"" + lineIdText + "\" is not a reference line of this family - give the id "
+                + "CREATE_FAMILY_REFERENCE_LINE gave back.");
+        else
+        {
+            var lineCurve = lineModel.GeometryCurve;
+            var lineFirst = lineCurve.GetEndPoint(0);
+            var lineLast = lineCurve.GetEndPoint(1);
+            var lineRuns = (lineLast - lineFirst).Normalize();
+            var lineFine = 0.01 / nestMm;
+            for (var index = 0; index <= 40 && lineSurface == null; index++)
+            {
+                Reference candidate;
+                try { candidate = Reference.ParseFromStableRepresentation(doc, lineModel.UniqueId + ":" + index + ":SURFACE"); }
+                catch (Exception) { continue; }
+                if (candidate == null) continue;
+                Plane surface = null;
+                using (var trial = new SubTransaction(doc))
+                {
+                    trial.Start();
+                    try { surface = SketchPlane.Create(doc, candidate).GetPlane(); }
+                    catch (Exception) { surface = null; }
+                    trial.RollBack();
+                }
+                if (surface == null) continue;
+                var facing = surface.Normal;
+                string kindOfPlane = null;
+                if (Math.Abs(facing.Z) > 0.9999) kindOfPlane = "Flat";
+                else if (Math.Abs(facing.DotProduct(lineRuns)) < 0.0001 && Math.Abs(facing.Z) < 0.0001) kindOfPlane = "Upright";
+                else if (Math.Abs(facing.DotProduct(lineRuns)) > 0.9999)
+                {
+                    if (Math.Abs((surface.Origin - lineFirst).DotProduct(lineRuns)) < lineFine) kindOfPlane = "Start";
+                    else if (Math.Abs((surface.Origin - lineLast).DotProduct(lineRuns)) < lineFine) kindOfPlane = "End";
+                }
+                if (kindOfPlane != lineWord) continue;
+                lineReference = candidate;
+                if (lineWord == "Flat" || lineWord == "Upright") lineAlong = lineRuns;
+                lineSurface = surface;
+            }
+            if (lineSurface == null)
+                nestProblems.Add("Revit gave no " + lineWord + " plane for the reference line " + lineModel.UniqueId
+                    + " on Revit " + doc.Application.VersionNumber + ", so nothing can be placed on it by name.");
+            else sitsOn = lineModel;
+        }
+    }
+    else if (planeName.Length > 0)
     {
         sitsOn = null;
         foreach (var rp in new FilteredElementCollector(doc).OfClass(typeof(ReferencePlane)).Cast<ReferencePlane>())
@@ -461,7 +541,8 @@ if (refused == null && nestedHere)
     {
         if (nestedKind == FamilyPlacementType.WorkPlaneBased)
         {
-            Plane surface = sitsOn is ReferencePlane ? ((ReferencePlane)sitsOn).GetPlane()
+            Plane surface = lineSurface != null ? lineSurface
+                : sitsOn is ReferencePlane ? ((ReferencePlane)sitsOn).GetPlane()
                 : Plane.CreateByNormalAndOrigin(XYZ.BasisZ, new XYZ(0, 0, ((Level)sitsOn).Elevation));
             foreach (var p in points)
             {
@@ -508,12 +589,16 @@ if (refused == null && nestedHere)
             {
                 if (nestedKind == FamilyPlacementType.WorkPlaneBased)
                 {
-                    var reference = sitsOn is ReferencePlane ? ((ReferencePlane)sitsOn).GetReference()
+                    var reference = lineReference != null ? lineReference
+                        : sitsOn is ReferencePlane ? ((ReferencePlane)sitsOn).GetReference()
                         : ((Level)sitsOn).GetPlaneReference();
-                    var normal = sitsOn is ReferencePlane ? ((ReferencePlane)sitsOn).Normal : XYZ.BasisZ;
+                    var normal = lineSurface != null ? lineSurface.Normal
+                        : sitsOn is ReferencePlane ? ((ReferencePlane)sitsOn).Normal : XYZ.BasisZ;
                     // A direction IN the plane for the family's own X - the
-                    // model's X unless the plane faces along it.
-                    var across = Math.Abs(normal.X) > 0.9999 ? XYZ.BasisY : XYZ.BasisX;
+                    // model's X unless the plane faces along it; on a reference
+                    // line's Flat or Upright plane, the line's own direction.
+                    var across = lineAlong != null ? lineAlong
+                        : Math.Abs(normal.X) > 0.9999 ? XYZ.BasisY : XYZ.BasisX;
                     across = (across - normal * across.DotProduct(normal)).Normalize();
                     one = doc.FamilyCreate.NewFamilyInstance(reference, p, across, symbol);
                     how = "on \"" + sitsOnName + "\"";
@@ -561,7 +646,8 @@ if (refused == null && nestedHere)
         // VERSION 7 (row 5b-301): THE PLANE IT IS HOSTED ON, and the offset
         // from it the nested family carries of its own - read off the
         // instance's own parameter set by its built-in id, never by name.
-        Plane hostPlane = sitsOn is ReferencePlane ? ((ReferencePlane)sitsOn).GetPlane()
+        Plane hostPlane = lineSurface != null ? lineSurface
+            : sitsOn is ReferencePlane ? ((ReferencePlane)sitsOn).GetPlane()
             : Plane.CreateByNormalAndOrigin(XYZ.BasisZ, new XYZ(0, 0, ((Level)sitsOn).Elevation));
         var hostLevelLike = Math.Abs(hostPlane.Normal.Z) > 0.9999;
         Func<Element, BuiltInParameter, Parameter> carriedOn = (element, id) =>
@@ -656,6 +742,34 @@ if (refused == null && nestedHere)
                 var alongNormal = Math.Abs(m.Item1.GetTransform().BasisZ.DotProduct(hostPlane.Normal));
                 if (alongNormal < 0.9999) keptUpright++;
             }
+        }
+
+        // VERSION 10: ON A REFERENCE LINE'S PLANE, WHICH WAY EACH ONE FACES and
+        // what Revit says hosts it - read off each instance, so a flex of the
+        // line's angle can be checked against it.
+        if (lineSurface != null)
+        {
+            Func<XYZ, string> way = v => "(" + Math.Round(v.X, 3).ToString(culture) + ", "
+                + Math.Round(v.Y, 3).ToString(culture) + ", " + Math.Round(v.Z, 3).ToString(culture) + ")";
+            var facings = new List<string>();
+            foreach (var m in nestedMade)
+            {
+                var placedFrame = m.Item1.GetTransform();
+                string hostWords;
+                try
+                {
+                    var hostElement = m.Item1.Host;
+                    hostWords = hostElement == null ? "Revit names no host"
+                        : hostElement.Id == sitsOn.Id ? "hosted on the reference line " + sitsOn.UniqueId
+                        : "hosted on element " + hostElement.UniqueId + ", not the line";
+                }
+                catch (Exception) { hostWords = "its host could not be read"; }
+                facings.Add(m.Item1.UniqueId + " faces " + way(placedFrame.BasisZ) + ", its X along "
+                    + way(placedFrame.BasisX) + ", " + hostWords);
+            }
+            findings.Add("On \"" + sitsOnName + "\", which faces " + way(hostPlane.Normal) + " now: "
+                + string.Join("; ", facings) + ". FLEX_FAMILY on the line's angle parameter shows whether it turns "
+                + "with the line.");
         }
 
         instanceId = nestedMade[0].Item1.UniqueId;
