@@ -1958,3 +1958,7 @@ Step 6 is finished, and not before. At that point:
 ## Group SW - CREATE_FAMILY_REFERENCE_LINE version 1 turns an elbow's end on a reference line, and CREATE_FAMILY_FORMS version 6 sketches on its planes - PROVEN ON REVIT 2024 (2026-12-12), Revit 2020 owed
 
 **Its own file:** [`needs-checking/group-sw.md`](needs-checking/group-sw.md)
+
+## Group SX - PLACE_FAMILY_INSTANCES version 10 nests a family on a reference line's own plane, and it turns with the line - DRAFT, run owed on Revit 2024 and 2020
+
+**Its own file:** [`needs-checking/group-sx.md`](needs-checking/group-sx.md)

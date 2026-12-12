@@ -190,6 +190,20 @@ positive:
       placed 1, standing on "JB Front", and NO kept-upright finding; on a level
       plane - "Ref. Level" - no such finding either, Always Vertical or not
 
+  # VERSION 10 (2026-12-12) - ON A REFERENCE LINE'S OWN PLANE. FAILS on
+  # version 9, which found no reference plane or level of that name. NOT RUN
+  # - NEEDS-CHECKING Group SX.
+  - given: >
+      in a scratch family, a reference line from CREATE_FAMILY_REFERENCE_LINE
+      whose end turns with an Angle parameter (set at 90), and a Work
+      Plane-Based nested family placed with workPlane "Reference Line <its id>
+      End" at a point on that end plane
+    expect: >
+      placed 1, readBack "nested on "Reference Line <id> End"", and a finding
+      that it faces along the line with Revit naming the line as its host.
+      Then FLEX_FAMILY on Angle (90 -> 45 -> back): the copy's facing follows
+      the line's end each time
+
 negative:
   - given: an empty point list
     expect: >
@@ -323,6 +337,14 @@ negative:
     expect: >
       placed as version 8 placed it - the refusal is for a wall-hosted family
       only; write down what it read back
+
+  # VERSION 10 - NOT RUN, NEEDS-CHECKING Group SX.
+  - given: >
+      workPlane "Reference Line <an id that is no reference line> End" - a
+      solid's id, or one the family does not hold
+    expect: >
+      refused before anything is placed - "is not a reference line of this
+      family" - placed 0, nothing kept
 
 second_route:
   - a schedule of that family, counted against the number asked for

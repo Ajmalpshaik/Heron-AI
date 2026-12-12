@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-FAM-012
 heron-step: 14
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -82,9 +82,28 @@ capability: PLACE_FAMILY_INSTANCES
 # block below, kept as the record of what it proved); its C# moved, so it is
 # DRAFT again until NEEDS-CHECKING Group OH is run (D-30) - on the owner's word
 # of 2026-11-16 to fix every issue from #852 to #854.
-version: 9
+version: 10
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 10 (2026-12-12) - A NESTED FAMILY ON A REFERENCE LINE'S OWN PLANE,
+# and DRAFT that day. Asked for by the threaded-elbow session, which relays
+# Ajmal PS's standing word to make a missing tool rather than work round it:
+# the elbow's thread band and its leg-2 single line are nested parts that must turn with the line CREATE_FAMILY_REFERENCE_LINE
+# draws, which Angle turns. `workPlane` took only a reference plane or a
+# level by name; it may now be "Reference Line <its unique id> End" - or
+# Start, Flat, Upright - found as CREATE_FAMILY_FORMS version 6 finds it
+# (the line's written references `<id>:<n>:SURFACE`, each tried by a sketch
+# plane made in a SubTransaction rolled back, chosen by where it lies and
+# which way it faces), and the Work Plane-Based family is hosted on that
+# plane's reference. On the line's Flat or Upright plane the family's own X
+# runs along the line, so a part drawn along its X follows the leg; on Start
+# or End it is the model's X, as on any plane. Every point must lie on the
+# plane; each copy's facing, its own X and its host are read back. An id that is not a
+# reference line of the family is refused before anything is placed. Every
+# other workPlane is found as in version 9. Version 9 was PROVEN on
+# 2026-12-03 (the proof block below, kept as the record of what it proved);
+# its C# moved, so it is DRAFT until NEEDS-CHECKING Group SX is run (D-30).
 
 # VERSION 9 (2026-12-03) - A WALL-HOSTED FAMILY IS REFUSED IN A PROJECT,
 # NAMING PLACE_HOSTED_FAMILY, and back to DRAFT. FRAGMENT-ISSUES row 5b-211,
@@ -260,7 +279,9 @@ contract:
     # edited, the reference plane - or level - a Work Plane-Based nested
     # family sits on, by name, "Center (Front/Back)". Left out ("none"): on
     # `level`, "Ref. Level". Every point must lie on it. Refused in a project,
-    # where a family goes on its level.
+    # where a family goes on its level. VERSION 10: or a reference line's own
+    # plane, "Reference Line <id> End" (or Start, Flat, Upright), as
+    # CREATE_FAMILY_REFERENCE_LINE names it - the family then turns with the line.
     - name: workPlane
       type: string
       source: request
