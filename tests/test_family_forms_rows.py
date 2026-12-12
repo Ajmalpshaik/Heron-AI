@@ -152,12 +152,21 @@ namespace HeronFormsRows.Stand
         public double X { get; private set; }
         public double Y { get; private set; }
         public double Z { get; private set; }
+        public static XYZ operator -(XYZ a, XYZ b) { return new XYZ(a.X - b.X, a.Y - b.Y, a.Z - b.Z); }
+        public double DotProduct(XYZ o) { return X * o.X + Y * o.Y + Z * o.Z; }
+        public XYZ Normalize()
+        {
+            var length = Math.Sqrt(DotProduct(this));
+            return length == 0 ? this : new XYZ(X / length, Y / length, Z / length);
+        }
     }
 
     public class Plane
     {
         public Plane(XYZ origin) { Origin = origin; }
+        public Plane(XYZ origin, XYZ normal) { Origin = origin; Normal = normal; }
         public XYZ Origin { get; private set; }
+        public XYZ Normal { get; private set; }
     }
 
     public class Parameter
@@ -167,7 +176,55 @@ namespace HeronFormsRows.Stand
         public string AsString() { return _text; }
     }
 
-    public class Element { public string Name { get; set; } }
+    public class ElementId
+    {
+        private readonly long _value;
+        public ElementId(long value) { _value = value; }
+        public override string ToString() { return _value.ToString(System.Globalization.CultureInfo.InvariantCulture); }
+    }
+
+    public class Element
+    {
+        public string Name { get; set; }
+        public ElementId Id { get; set; }
+        public string UniqueId { get; set; }
+    }
+
+    // VERSION 6 (2026-12-12): what the reader half touches to find a reference
+    // line's plane. The template holds no reference line, so these only have
+    // to say "not one" the way Revit does; finding a real line's planes is
+    // NEEDS REAL REVIT (Group SW).
+    public class Curve
+    {
+        public XYZ GetEndPoint(int index) { return new XYZ(0, 0, 0); }
+    }
+
+    public class CurveElement : Element { public Curve GeometryCurve { get; set; } }
+
+    public class ModelCurve : CurveElement { public bool IsReferenceLine { get; set; } }
+
+    public class Reference
+    {
+        public static Reference ParseFromStableRepresentation(Document doc, string text)
+        {
+            throw new InvalidOperationException("the template holds no reference line");
+        }
+    }
+
+    public class SubTransaction : IDisposable
+    {
+        public SubTransaction(Document doc) { }
+        public void Start() { }
+        public void RollBack() { }
+        public void Dispose() { }
+    }
+
+    public class SketchPlane : Element
+    {
+        public static SketchPlane Create(Document doc, Reference where) { throw new InvalidOperationException("the build half"); }
+        public static SketchPlane Create(Document doc, ElementId where) { throw new InvalidOperationException("the build half"); }
+        public Plane GetPlane() { return null; }
+    }
 
     public class ReferencePlane : Element
     {
@@ -198,7 +255,11 @@ namespace HeronFormsRows.Stand
         public List<FamilyParameter> Parameters { get; private set; }
     }
 
-    public class Application { public double ShortCurveTolerance { get; set; } }
+    public class Application
+    {
+        public double ShortCurveTolerance { get; set; }
+        public string VersionNumber { get; set; }
+    }
 
     public class Document
     {
@@ -207,6 +268,7 @@ namespace HeronFormsRows.Stand
         public Application Application { get; set; }
         public FamilyManager FamilyManager { get; private set; }
         public List<Element> Elements { get; private set; }
+        public Element GetElement(string uniqueId) { return Elements.FirstOrDefault(e => e.UniqueId == uniqueId); }
 
         // The metric Generic Model template's three datums, all at 0.
         public static Document Scratch(bool project, double shortestMm)
@@ -214,14 +276,15 @@ namespace HeronFormsRows.Stand
             var doc = new Document
             {
                 IsFamilyDocument = !project,
-                Application = new Application { ShortCurveTolerance = shortestMm / 304.8 },
+                Application = new Application { ShortCurveTolerance = shortestMm / 304.8, VersionNumber = "2024" },
             };
             if (project) return doc;
-            doc.Elements.Add(new Level { Name = "Ref. Level", Elevation = 0 });
-            doc.Elements.Add(new ReferencePlane { Name = "Center (Left/Right)",
-                Normal = new XYZ(1, 0, 0), Origin = new XYZ(0, 0, 0) });
-            doc.Elements.Add(new ReferencePlane { Name = "Center (Front/Back)",
-                Normal = new XYZ(0, 1, 0), Origin = new XYZ(0, 0, 0) });
+            doc.Elements.Add(new Level { Name = "Ref. Level", Elevation = 0, Id = new ElementId(1),
+                UniqueId = "level-1" });
+            doc.Elements.Add(new ReferencePlane { Name = "Center (Left/Right)", Id = new ElementId(2),
+                UniqueId = "plane-2", Normal = new XYZ(1, 0, 0), Origin = new XYZ(0, 0, 0) });
+            doc.Elements.Add(new ReferencePlane { Name = "Center (Front/Back)", Id = new ElementId(3),
+                UniqueId = "plane-3", Normal = new XYZ(0, 1, 0), Origin = new XYZ(0, 0, 0) });
             return doc;
         }
     }
@@ -490,6 +553,13 @@ def run(work, tfm):
         ("v3-sweep-stray", "kind=sweep workPlane=Ref. Level path=0,0; 1000,0 profile=circle 0,0 25 "
          "startMm=0 solid=true", False),
         ("v3-loft", "kind=loft workPlane=Ref. Level profile=circle 0,0 25 solid=true", False),
+        # VERSION 6 (2026-12-12): a reference line's plane, by its id. The
+        # template holds none, so a plane's id - and an id that is nothing -
+        # are refused by row, naming the tool that gives the right one.
+        ("v6-plane-id", "kind=extrusion workPlane=Reference Line plane-2 End profile=circle 0,0 8 "
+         "startMm=-5 endMm=0 solid=true", False),
+        ("v6-no-such", "kind=extrusion workPlane=Reference Line 999999 Start profile=circle 0,0 8 "
+         "startMm=0 endMm=5 solid=true", False),
     ]
     laptop_cases = [
         ("da8-positive", places["laptop-ten"], False),
@@ -601,6 +671,14 @@ def run(work, tfm):
         refusal = said[label]["refused"] or ""
         check(rows_named(refusal) == [1] and words in refusal and said[label]["rows"] == [],
               "%s refused naming row 1 - %r - and nothing read as a row" % (label, words))
+
+    print("\nVERSION 6 - a reference line's plane (2026-12-12)")
+    for label, said_id in [("v6-plane-id", "plane-2"), ("v6-no-such", "999999")]:
+        refusal = said[label]["refused"] or ""
+        print("    %s: %s" % (label, refusal))
+        check(rows_named(refusal) == [1] and ('"%s" is not a reference line of this family' % said_id) in refusal
+              and "CREATE_FAMILY_REFERENCE_LINE" in refusal and said[label]["rows"] == [],
+              "%s refused naming row 1 and the tool that gives a line's id, nothing read as a row" % label)
 
     print("\nDA8 - the laptop's GUID-named temporary folder")
     check(clean("da8-positive") and said["da8-positive"]["rows"] == ten,
