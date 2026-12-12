@@ -160,7 +160,11 @@ positive:
       finding that "Cap Diameter" also labels 1 other round size. Then
       FLEX_FAMILY "Cap Diameter=100 | Cap Diameter=40" and BOTH cylinders
       measured 100 and 40 across. Asked a third time on the first circle:
-      "already labelled", no second dimension made on it. NOT RUN - OT27
+      "already labelled", no second dimension made on it. RAN 2026-12-12,
+      Revit 2024, scratch OT27 Radius (diameter 60, circles at X -200 and
+      200): the second labelled, valueMm 60, "also labels 1 other round
+      size"; FLEX_FAMILY 100 and 40 spanned 500 x 100 and 440 x 40 - both
+      circles followed, allHeld true. The third ask NOT RUN
 
 negative:
   - given: >
@@ -190,7 +194,9 @@ negative:
       two reference planes
     expect: >
       refused as already labelling a straight dimension, naming its id;
-      nothing labelled, the family left as it was. NOT RUN - OT27's negative.
+      nothing labelled, the family left as it was. RAN 2026-12-12, OT27
+      Radius, "Plane Gap" 60 on the dimension id 2928: refused "already
+      labels a straight dimension in this family (id 2928)", rolled back.
       (Version 6 refused a second label on ANY dimension; a second ROUND size
       is now the positive case "two separate extrusion circles" above.)
 

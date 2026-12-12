@@ -202,3 +202,16 @@ python mcp/client/heron_bridge_client.py validate --out "$TEMP/heron-work/ot/rep
 ```
 
   **Positive:** `familyCount` 1, `familyList` naming the family *NEVER SAVED*, and a finding with Ctrl+S. At the NEGATIVE CASE prompt close the family (answer **No** to save), then press Enter. **Negative:** `familyCount` 0, `familyList` empty, no NEVER SAVED finding. `count` and `documents` still name the project, so the draft will read NEG NOT EMPTY on them - row 77 says this card has no empty case in one session; how it is signed (D-53 tracking or a second document) is the owner's.
+
+### Results, 2026-12-12 - Revit 2024, session 9524, scratch family `OT27 Radius` (Metric Generic Model, `%TEMP%\heron-work\ot27`)
+
+`LABEL_FAMILY_RADIUS` version 7, OT27's through-the-tool half and its negative. Rig, kept and saved on the scratch family: type Length parameters *Cap Diameter* 60 and *Plane Gap* 60; two solid extrusions on Ref. Level, 0 to 50 mm, `circle -200,0 30` (circle 1, `...0b66`) and `circle 200,0 30` (circle 2, `...0b6b`); planes *Gap A* X 500 and *Gap B* X 560, the dimension between them (id 2928) labelled *Plane Gap*; circle 1 labelled *Cap Diameter* by version 7's one try-once (kept, `labelled ... reading 60 mm`, `sharedWith 0`). Job file `tools/jobs/radius-ot27-2026-12-12.yaml`, add-in 0.5.0.0, build 24.3.60.12.
+
+| Row | Result |
+|---|---|
+| OT27, through the tool | **PASS.** Circle 2 with *Cap Diameter*, rolled back: *"The diameter of the extrusion's sketched circle (radius 30 mm), labelled "Cap Diameter" inside the form's sketch, reading 60 mm."*, `valueMm` 60, `sharedWith` 1 and the finding *""Cap Diameter" also labels 1 other round size in this family. FLEX_FAMILY with it at two different sizes is what shows every circle on it following."* |
+| OT27, the flex | **PASS - the two labels do not fight.** `FLEX_FAMILY` with circle 2's label made by its setup step, rolled back: at 60 the two solids span 460 x 60 mm; *"Trial 1 (Cap Diameter=100): solid 500 x 100 x 50 mm, centre X 0 Y 0 ... across 2 solid(s); 3 of 3 driven sizes read their parameters"*; *"Trial 2 (Cap Diameter=40): solid 440 x 40 x 50 mm ..."*; `allHeld` true, `restored` true. Both circles moved: one alone at 100 would span 480 mm off centre |
+| OT27, negative | **PASS.** Circle 2 with *Plane Gap* (60, so the size matches): *"Nothing was labelled. "Plane Gap" already labels a straight dimension in this family (id 2928). A round size shares its parameter only with other round sizes."* - 2928 is the *Plane Gap* dimension (its run record lists it added), and the run was rolled back |
+| OT27, by hand | NOT RUN - Revit's own radius dimensions labelled by hand were not tried; the tool's flex above answers the row's question for the tool's labels |
+
+Both legs PASS in `batch-prove`; the proof is the owner's to sign. Still owed after it: Revit 2020 (D-131). The scratch family is SAVED and still open in that Revit - Heron cannot close the window in front (issue #2005), so it is closed by hand, no save needed.

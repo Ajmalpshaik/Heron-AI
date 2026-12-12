@@ -1,0 +1,45 @@
+# The proof of LABEL_FAMILY_RADIUS version 7 (FRG-GEO-045) - one length
+# parameter on two separate circles. NEEDS-CHECKING Group OT, OT27
+# (docs/needs-checking/group-ot.md):
+#
+#     python tools/batch-prove.py tools/jobs/radius-ot27-2026-12-12.yaml --dry-run --session 9524
+#     python tools/batch-prove.py tools/jobs/radius-ot27-2026-12-12.yaml --session 9524
+#
+# A SCRATCH FAMILY, made for this: %TEMP%\heron-work\ot27\OT27 Radius.rfa
+# (Metric Generic Model), Revit 2024, in front. KEPT on it before the run,
+# all by PROVEN tools except the one try-once:
+#   - type Length parameters "Cap Diameter" = 60 and "Plane Gap" = 60;
+#   - two solid extrusions on Ref. Level, 0 to 50 mm, "circle -200,0 30"
+#     (circle 1) and "circle 200,0 30" (circle 2);
+#   - reference planes "Gap A" at X 500 and "Gap B" at X 560, the straight
+#     dimension between them labelled "Plane Gap" (LABEL_FAMILY_DIMENSION);
+#   - circle 1 labelled "Cap Diameter", diameter true - LABEL_FAMILY_RADIUS
+#     version 7's one try-once (D-119), kept.
+# The ids below are that family's of 2026-12-12.
+#
+# `write: true` runs every leg inside a transaction group and ROLLS IT BACK.
+
+model: OT27 Radius (a scratch Metric Generic Model family), Revit 2024
+
+defaults:
+  in: "OT27 Radius"
+  write: true
+
+jobs:
+  - fragment: label-family-radius
+    expect: labelled
+    set:
+      form: "6aa87510-3c9f-4313-ae0f-4696194f6cc0-00000b6b"
+      parameterName: "Cap Diameter"
+      diameter: "true"
+    negative-set:
+      form: "6aa87510-3c9f-4313-ae0f-4696194f6cc0-00000b6b"
+      parameterName: "Plane Gap"
+      diameter: "true"
+    note: >
+      Positive: circle 2 labelled "Cap Diameter" though it already labels
+      circle 1 - a diameter dimension in circle 2's sketch reading 60 mm, and
+      a finding that "Cap Diameter" also labels 1 other round size (version
+      7). Negative: "Plane Gap" holds 60 too, so circle 2 matches its size,
+      but it already labels a STRAIGHT dimension - refused, naming that
+      dimension's id; nothing labelled.
