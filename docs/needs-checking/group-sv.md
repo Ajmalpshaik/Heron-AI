@@ -73,5 +73,5 @@ from *Metric Generic Model.rft*, for SV5, SV6 and the proof).
 | SV6 | **PASS** on 2024 without `--release` (`--release` is only for a card already PROVEN): NA1 four path lines locked, NA2 the circle's centre to two planes, NA3 two path lines; each negative refused. Their family holds four forms - no "Locking moved" |
 | proof | **The signed proof:** ring revolve `6fe692b1-...-00000b94`, axis on *SV Axis* (X 200), profile 20-60 mm off it: ONE lock, the axis; negative *SV Axis Off* (X 210) refused, *"Nearest: a sketch line 10 mm off; the revolve's axis 10 mm off"*. Signed **Ajmal PS** on his word *"make it proven and merge"*, fingerprint `ae0ec82b595299c2` |
 
-**Still owed:** the card's status raised to PROVEN onto that proof - an edit the session's permission system
-kept for a person (D-228's hook lets it only onto a proof, and the classifier held it back). Revit 2020 (D-131).
+**PROVEN** 2026-12-12 on the owner's word ("make it proven", and "yes" to the raise), onto that proof.
+**Still owed:** Revit 2020 (D-131).

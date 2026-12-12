@@ -660,8 +660,8 @@ purpose: |
         EXTRUDE_BETWEEN_PLANES - each flat face that lies on a plane a
         parameter moves. A face not locked stays where it was drawn when its
         plane moves, and looks parametric until the first flex.
-     -> LOCK_FORM_SKETCH_TO_PLANES (DRAFT - version 2, 2026-12-12: Group SV
-        run and signed, PROVEN owed) for a SWEEP: lock its PATH lines
+     -> LOCK_FORM_SKETCH_TO_PLANES (PROVEN - version 2, 2026-12-12, Group SV
+        on Revit 2024, signed Ajmal PS) for a SWEEP: lock its PATH lines
         and never its faces - a sweep with its faces locked failed every
         later size change ("Can't create sweep", Revit 2020); whether one END
         face of an open sweep can be locked safely is not measured. For a

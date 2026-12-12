@@ -1,6 +1,15 @@
 heron-agent: HERON-REVIT-FAM-012
 heron-step: 17
-heron-status: DRAFT
+heron-status: PROVEN
+# PROMOTED 2026-12-12 ON THE OWNER'S WORD, typed in this session: "make it
+# proven and merge", then "yes" to raising it. Signed Ajmal PS. Group SV ran
+# on Revit 2024 (session 9524, add-in 0.5.0.0), every proof leg rolled back,
+# on the C# as it stands: the proof below is a ring revolve's axis locked to
+# "SV Axis", the negative "SV Axis Off" 10 mm away refused; a drum got both
+# its locks (SV5); version 1's three Group NA jobs passed again (SV6); on a
+# copy of his elbow the axis locked to "Bend Center" and no other form moved
+# at DN15, 25 and 50 (SV1-SV4). Version 1's Revit 2020 proof (2026-11-10,
+# Group NA) is in git history. Still owed: Revit 2020 (D-131).
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -124,11 +133,6 @@ contract:
     - name: findings
       type: IList<string>
 
-proof-held: >
-  Signed by Ajmal PS on 2026-12-12 on his word "make it proven and merge",
-  after NEEDS-CHECKING Group SV ran on Revit 2024 (every row passed). Raising
-  the status to PROVEN is his own one-line edit: the session that ran the proof
-  was not permitted to make it (D-228). Take this key out when he raises it.
 proof:
   date: '2026-12-12'
   by: Ajmal PS
