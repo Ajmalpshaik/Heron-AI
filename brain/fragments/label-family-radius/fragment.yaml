@@ -1,6 +1,10 @@
 heron-agent: HERON-REVIT-FAM-012
 heron-step: 17
-heron-status: DRAFT
+heron-status: PROVEN
+# PROMOTED 2026-12-12 BY AJMAL PS'S OWN RUN OF THIS LINE, after he signed the
+# proof: NEEDS-CHECKING Group OT, OT27 (Revit 2024, session 9524, add-in 0.5.0.0,
+# scratch OT27 Radius, every proof leg rolled back; FLEX_FAMILY moved both
+# circles). Still owed: Revit 2020 (D-131).
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -215,53 +219,61 @@ contract:
       type: IList<string>
 
 proof:
-  date: '2026-11-12'
+  date: '2026-12-12'
   by: Ajmal PS
-  model: Heron NF Generic (1,564 elements), Revit 2020, session 33000
+  model: OT27 Radius (1,736 elements), Revit 2024, session 9524
   positive_case: run as it would normally be run - run inside a transaction, and Revit reported
-    the transaction group ROLLED BACK afterwards. returned along (null), already (null), arc
-    (null), axisOf Func`2, axisPlane (null), blend (null), centreArc (null), centrePlane (null),
-    centreReference (null), circles 0 item(s), curveReferenceOf Func`3, dbNamespace Autodesk.Revit.DB,
-    diameter true, findings 2 item(s) [The diameter of the symbolic line's arc d09df1e6-65b3-4385-9...,
-    FLEX_FAMILY with "Arc Diameter" at two different sizes is wh...], flags BindingFlags,
+    the transaction group ROLLED BACK afterwards. returned along (null), already Dimension,
+    arc Arc, axisOf Func`2, axisPlane (null), blend (null), centreArc (null), centrePlane
+    (null), centreReference (null), circles 0 item(s), curveReferenceOf Func`3, dbNamespace
+    Autodesk.Revit.DB, diameter true, findings 3 item(s) [The diameter of the extrusion's
+    sketched circle (radius 30 m..., "Cap Diameter" also labels 1 other round size in this
+    family..., The dimension is in the sketch, where Edit Extrusion shows i...], flags BindingFlags,
     halfMillimetre 0.00164041994750656, invariant CultureInfo, isLength Func`2, isRound Func`2,
-    joins Func`4, joinsIds Func`4, kindOf Func`2, labelled The diameter of the symbolic line's
-    arc d09df1e6-65b3-4385-9279-48572506fe4e-00000aa1 (radius 150 mm) in "Ref. Level", labelled
-    "Arc Diameter", reading 300 mm - the arc's radius read back at 150 mm., labelledWith Func`2,
-    line2d SymbolicCurve, lineArc Arc, lineView ViewPlan, lineViewNote (null), measures Func`3,
-    mm Func`2, notAFamily false, otherReference (null), parameter FamilyParameter, pathAlready
-    (null), pathArc (null), pathDatum (null), pathDatumReference (null), pathNormal (null),
-    pathView (null), planeReference (null), planeReferenceOf Func`2, problems 0 item(s), readAgain
-    Func`3, readBack Func`2, referenceNotes 0 item(s), refused (null), release 2020, revitAssembly
-    RuntimeAssembly, riseAlready (null), risePlane (null), riseView (null), risers 0 item(s),
-    sameKind Func`3, sideLine (null), target (null), valueMm 300, view (null), wanted 0.492125984251968,
-    writtenOf Func`2. inputs came form as given; parameterName as given; diameter as given.
-    on Heron NF Generic
-  negative_case: run with form=d09df1e6-65b3-4385-9279-48572506fe4e-00000a9e, parameterName=Arc
-    Diameter, diameter=true instead - chosen because it should not contain what this fragment
+    joins Func`4, joinsIds Func`4, kindOf Func`2, labelled The diameter of the extrusion's
+    sketched circle (radius 30 mm), labelled "Cap Diameter" inside the form's sketch, reading
+    60 mm., labelledWith Func`2, line2d (null), lineArc (null), lineView (null), lineViewNote
+    (null), measures Func`3, mm Func`2, notAFamily false, onThisCircle (null), otherReference
+    (null), parameter FamilyParameter, pathAlready (null), pathArc (null), pathDatum (null),
+    pathDatumReference (null), pathNormal (null), pathView (null), planeReference (null),
+    planeReferenceOf Func`2, problems 0 item(s), readAgain Func`3, readBack Func`2, referenceNotes
+    0 item(s), refused (null), release 2024, revitAssembly RuntimeAssembly, riseAlready (null),
+    risePlane (null), riseView (null), risers 0 item(s), sameKind Func`3, sharedWith 1, sideLine
+    (null), target Extrusion, valueMm 60, view ViewPlan, wanted 0.0984251968503937, writtenOf
+    Func`2. inputs came form as given; parameterName as given; diameter as given. on OT27
+    Radius
+  negative_case: run with diameter=true, form=6aa87510-3c9f-4313-ae0f-4696194f6cc0-00000b6b,
+    parameterName=Plane Gap instead - chosen because it should not contain what this fragment
     reports - run inside a transaction, and Revit reported the transaction group ROLLED BACK
-    afterwards. returned along (null), already (null), arc (null), axisOf Func`2, axisPlane
+    afterwards. returned along (null), already Dimension, arc Arc, axisOf Func`2, axisPlane
     (null), blend (null), centreArc (null), centrePlane (null), centreReference (null), circles
     0 item(s), curveReferenceOf Func`3, dbNamespace Autodesk.Revit.DB, diameter true, findings
-    1 item(s) [Nothing was labelled. The symbolic line d09df1e6-65b3-4385-9...], flags BindingFlags,
+    1 item(s) [Nothing was labelled. "Plane Gap" already labels a straight ...], flags BindingFlags,
     halfMillimetre 0.00164041994750656, invariant CultureInfo, isLength Func`2, isRound Func`2,
-    joins Func`4, joinsIds Func`4, kindOf Func`2, labelled , labelledWith Func`2, line2d SymbolicCurve,
+    joins Func`4, joinsIds Func`4, kindOf Func`2, labelled , labelledWith Func`2, line2d (null),
     lineArc (null), lineView (null), lineViewNote (null), measures Func`3, mm Func`2, notAFamily
-    false, otherReference (null), parameter FamilyParameter, pathAlready (null), pathArc (null),
-    pathDatum (null), pathDatumReference (null), pathNormal (null), pathView (null), planeReference
-    (null), planeReferenceOf Func`2, problems 1 item(s) [The symbolic line d09df1e6-65b3-4385-9279-48572506fe4e-00000...],
-    readAgain Func`3, readBack Func`2, referenceNotes 0 item(s), refused Nothing was labelled.
-    The symbolic line d09df1e6-65b3-4385-9279-48572506fe4e-00000a9e is not an arc - a straight
-    line has no radius. Its length follows the planes its ends are locked to (LOCK_FAMILY_LINES_TO_PLANES),
-    and the planes are labelled by LABEL_FAMILY_DIMENSION., release 2020, revitAssembly RuntimeAssembly,
-    riseAlready (null), risePlane (null), riseView (null), risers 0 item(s), sameKind Func`3,
-    sideLine (null), target (null), valueMm 0, view (null), wanted 0.492125984251968, writtenOf
-    Func`2. inputs came form as given; parameterName as given; diameter as given. on Heron
-    NF Generic
+    false, onThisCircle (null), otherReference (null), parameter FamilyParameter, pathAlready
+    (null), pathArc (null), pathDatum (null), pathDatumReference (null), pathNormal (null),
+    pathView (null), planeReference (null), planeReferenceOf Func`2, problems 1 item(s) ["Plane
+    Gap" already labels a straight dimension in this fami...], readAgain Func`3, readBack
+    Func`2, referenceNotes 0 item(s), refused Nothing was labelled. "Plane Gap" already labels
+    a straight dimension in this family (id 2928). A round size shares its parameter only
+    with other round sizes., release 2024, revitAssembly RuntimeAssembly, riseAlready (null),
+    risePlane (null), riseView (null), risers 0 item(s), sameKind Func`3, sharedWith 0, sideLine
+    (null), target Extrusion, valueMm 0, view ViewPlan, wanted 0.0984251968503937, writtenOf
+    Func`2. inputs came form as given; parameterName as given; diameter as given. on OT27
+    Radius
   second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
     whether one exists here has not been settled, and a declared absence is not the same as
     none
-  fingerprint: 8555de577f0c8128
+  built_on:
+    revit_release: '2024'
+    revit_build: 24.3.60.12
+    addin_version: 0.5.0.0
+    addin_hash: 5d9ab12a362000b5
+  path: write
+  covers: implementation and contract
+  fingerprint: da085ae81c17ddb9
   releases:
   - release: '2024'
     date: '2026-11-12'
@@ -270,44 +282,47 @@ proof:
       elements was measured on R24 Project, the document in front, and this ran against another
       one (row 15)
     positive_case: run as it would normally be run - run inside a transaction, and Revit reported
-      the transaction group ROLLED BACK afterwards. returned along (null), already (null), arc
-      (null), axisOf Func`2, axisPlane (null), blend (null), centreArc (null), centrePlane (null),
-      centreReference (null), circles 0 item(s), curveReferenceOf Func`3, dbNamespace Autodesk.Revit.DB,
-      diameter true, findings 2 item(s) [The diameter of the symbolic line's arc 237ece53-33e4-4c24-b...,
-      FLEX_FAMILY with "Arc Diameter" at two different sizes is wh...], flags BindingFlags,
-      halfMillimetre 0.00164041994750656, invariant CultureInfo, isLength Func`2, isRound Func`2,
-      joins Func`4, joinsIds Func`4, kindOf Func`2, labelled The diameter of the symbolic line's
-      arc 237ece53-33e4-4c24-b6df-d034f0c0c31f-00000cfa (radius 150 mm) in "Ref. Level", labelled
-      "Arc Diameter", reading 300 mm - the arc's radius read back at 150 mm., labelledWith Func`2,
-      line2d SymbolicCurve, lineArc Arc, lineView ViewPlan, lineViewNote (null), measures Func`3,
-      mm Func`2, notAFamily false, otherReference (null), parameter FamilyParameter, pathAlready
-      (null), pathArc (null), pathDatum (null), pathDatumReference (null), pathNormal (null),
-      pathView (null), planeReference (null), planeReferenceOf Func`2, problems 0 item(s), readAgain
-      Func`3, readBack Func`2, referenceNotes 0 item(s), refused (null), release 2024, revitAssembly
-      RuntimeAssembly, riseAlready (null), risePlane (null), riseView (null), risers 0 item(s),
-      sameKind Func`3, sideLine (null), target (null), valueMm 300, view (null), wanted 0.492125984251968,
+      the transaction group ROLLED BACK afterwards. returned along (null), already (null),
+      arc (null), axisOf Func`2, axisPlane (null), blend (null), centreArc (null), centrePlane
+      (null), centreReference (null), circles 0 item(s), curveReferenceOf Func`3, dbNamespace
+      Autodesk.Revit.DB, diameter true, findings 2 item(s) [The diameter of the symbolic line's
+      arc 237ece53-33e4-4c24-b..., FLEX_FAMILY with "Arc Diameter" at two different sizes
+      is wh...], flags BindingFlags, halfMillimetre 0.00164041994750656, invariant CultureInfo,
+      isLength Func`2, isRound Func`2, joins Func`4, joinsIds Func`4, kindOf Func`2, labelled
+      The diameter of the symbolic line's arc 237ece53-33e4-4c24-b6df-d034f0c0c31f-00000cfa
+      (radius 150 mm) in "Ref. Level", labelled "Arc Diameter", reading 300 mm - the arc's
+      radius read back at 150 mm., labelledWith Func`2, line2d SymbolicCurve, lineArc Arc,
+      lineView ViewPlan, lineViewNote (null), measures Func`3, mm Func`2, notAFamily false,
+      otherReference (null), parameter FamilyParameter, pathAlready (null), pathArc (null),
+      pathDatum (null), pathDatumReference (null), pathNormal (null), pathView (null), planeReference
+      (null), planeReferenceOf Func`2, problems 0 item(s), readAgain Func`3, readBack Func`2,
+      referenceNotes 0 item(s), refused (null), release 2024, revitAssembly RuntimeAssembly,
+      riseAlready (null), risePlane (null), riseView (null), risers 0 item(s), sameKind Func`3,
+      sideLine (null), target (null), valueMm 300, view (null), wanted 0.492125984251968,
       writtenOf Func`2. inputs came form as given; parameterName as given; diameter as given.
       on R24 Generic
     negative_case: run with form=237ece53-33e4-4c24-b6df-d034f0c0c31f-00000cf7, parameterName=Arc
       Diameter, diameter=true instead - chosen because it should not contain what this fragment
-      reports - run inside a transaction, and Revit reported the transaction group ROLLED BACK
-      afterwards. returned along (null), already (null), arc (null), axisOf Func`2, axisPlane
-      (null), blend (null), centreArc (null), centrePlane (null), centreReference (null), circles
-      0 item(s), curveReferenceOf Func`3, dbNamespace Autodesk.Revit.DB, diameter true, findings
-      1 item(s) [Nothing was labelled. The symbolic line 237ece53-33e4-4c24-b...], flags BindingFlags,
-      halfMillimetre 0.00164041994750656, invariant CultureInfo, isLength Func`2, isRound Func`2,
-      joins Func`4, joinsIds Func`4, kindOf Func`2, labelled , labelledWith Func`2, line2d SymbolicCurve,
-      lineArc (null), lineView (null), lineViewNote (null), measures Func`3, mm Func`2, notAFamily
-      false, otherReference (null), parameter FamilyParameter, pathAlready (null), pathArc (null),
-      pathDatum (null), pathDatumReference (null), pathNormal (null), pathView (null), planeReference
-      (null), planeReferenceOf Func`2, problems 1 item(s) [The symbolic line 237ece53-33e4-4c24-b6df-d034f0c0c31f-00000...],
-      readAgain Func`3, readBack Func`2, referenceNotes 0 item(s), refused Nothing was labelled.
-      The symbolic line 237ece53-33e4-4c24-b6df-d034f0c0c31f-00000cf7 is not an arc - a straight
+      reports - run inside a transaction, and Revit reported the transaction group ROLLED
+      BACK afterwards. returned along (null), already (null), arc (null), axisOf Func`2, axisPlane
+      (null), blend (null), centreArc (null), centrePlane (null), centreReference (null),
+      circles 0 item(s), curveReferenceOf Func`3, dbNamespace Autodesk.Revit.DB, diameter
+      true, findings 1 item(s) [Nothing was labelled. The symbolic line 237ece53-33e4-4c24-b...],
+      flags BindingFlags, halfMillimetre 0.00164041994750656, invariant CultureInfo, isLength
+      Func`2, isRound Func`2, joins Func`4, joinsIds Func`4, kindOf Func`2, labelled , labelledWith
+      Func`2, line2d SymbolicCurve, lineArc (null), lineView (null), lineViewNote (null),
+      measures Func`3, mm Func`2, notAFamily false, otherReference (null), parameter FamilyParameter,
+      pathAlready (null), pathArc (null), pathDatum (null), pathDatumReference (null), pathNormal
+      (null), pathView (null), planeReference (null), planeReferenceOf Func`2, problems 1
+      item(s) [The symbolic line 237ece53-33e4-4c24-b6df-d034f0c0c31f-00000...], readAgain
+      Func`3, readBack Func`2, referenceNotes 0 item(s), refused Nothing was labelled. The
+      symbolic line 237ece53-33e4-4c24-b6df-d034f0c0c31f-00000cf7 is not an arc - a straight
       line has no radius. Its length follows the planes its ends are locked to (LOCK_FAMILY_LINES_TO_PLANES),
-      and the planes are labelled by LABEL_FAMILY_DIMENSION., release 2024, revitAssembly RuntimeAssembly,
-      riseAlready (null), risePlane (null), riseView (null), risers 0 item(s), sameKind Func`3,
-      sideLine (null), target (null), valueMm 0, view (null), wanted 0.492125984251968, writtenOf
-      Func`2. inputs came form as given; parameterName as given; diameter as given. on R24 Generic
+      and the planes are labelled by LABEL_FAMILY_DIMENSION., release 2024, revitAssembly
+      RuntimeAssembly, riseAlready (null), risePlane (null), riseView (null), risers 0 item(s),
+      sameKind Func`3, sideLine (null), target (null), valueMm 0, view (null), wanted 0.492125984251968,
+      writtenOf Func`2. inputs came form as given; parameterName as given; diameter as given.
+      on R24 Generic
     fingerprint: 8555de577f0c8128
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 runtime: [net472, net48, net8.0-windows, net10.0-windows]
