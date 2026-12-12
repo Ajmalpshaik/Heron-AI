@@ -639,7 +639,7 @@ purpose: |
   2. Label angular dimensions where applicable.
      -> LABEL_FAMILY_DIMENSION (DRAFT), an Angle parameter (Stage 2 item 9).
   3. Label radial and diameter dimensions where applicable.
-     -> LABEL_FAMILY_RADIUS (PROVEN), the parameter holding the size first,
+     -> LABEL_FAMILY_RADIUS (DRAFT), the parameter holding the size first,
         as in Stage 1 item 11.
      * It labels the form's SKETCH, where Edit Extrusion shows it, never the
        finished round edge: Revit accepts a label on the edge and the circle
