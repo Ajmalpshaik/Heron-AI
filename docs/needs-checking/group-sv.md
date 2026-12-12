@@ -16,9 +16,11 @@ elbow on Revit 2024 on 2026-12-12, needed the bend - a revolve - to keep its axi
 [`lock-form-sketch-to-planes`](../../brain/fragments/lock-form-sketch-to-planes/fragment.yaml) version 1
 looked only at the sketch's profile curves and answered *"Nothing in the form's sketch lies on Bend Center"*.
 Version 2 also finds the revolve's axis line (`Revolution.Axis`) and locks it where both its ends lie on the
-plane, through the reference `LABEL_FAMILY_RADIUS` has aligned to a plane since its version 2 (read back locked
-on Revit 2020 and 2024 - [Group IS](group-is.md), IS1 and IS5-like, rolled back). Also new for every form: no
-OTHER form of the family may move during the locks, and a dimension Revit adds beside them is said. Version 1
+plane, through the reference `LABEL_FAMILY_RADIUS` has aligned to a plane since its version 2 (accepted by
+Revit's alignment call on Revit 2020 - [Group IS](group-is.md), IS1, the whole call rolled back - and 2024; never
+read back there after a regenerate). Also new for every form: no OTHER form of the family may move during the
+locks, and a dimension Revit adds beside them is said - a guard on the lock itself; row 5b-1333's movement came
+when a size changed, which only SV2 against SV4 can see. Version 1
 was PROVEN (2026-11-10, Revit 2020, [Group NA](group-na.md)); its C# moved, so it is DRAFT at version 2.
 Built on the owner's laptop with no Revit turn taken: compiles on Revit 2020 to 2027
 (`tools/check-fragments-compile.py`, 2026-12-12). **Nothing here has run in Revit.**
@@ -52,3 +54,24 @@ Revit turn first** - one Revit, and the elbow session may be using it.
 **Promotion waits on SV1, SV3, SV4 and SV6.** SV5 is wanted but does not hold it back. The owner signs
 (D-30); nobody else may. The elbow session takes the lock into his own file only after that - or Ajmal PS
 locks the axis by hand in Edit Revolve meanwhile.
+
+## Run 2026-12-12 - Revit 2024, session 9524, add-in 0.5.0.0
+
+On the C# as committed after the code review's fix (the other-forms check now compares a distance, axis by
+axis). Every proof leg rolled back unless it says KEPT. The scratch families: `%TEMP%\heron-work\sv\SV Elbow
+Axis.rfa` (a disk copy of the owner's saved elbow) and `%TEMP%\heron-work\sv\SV Sketch Lock Test.rfa` (new,
+from *Metric Generic Model.rft*, for SV5, SV6 and the proof).
+
+| ID | Result |
+|---|---|
+| SV0 | **PASS.** Bend revolve `5dd4e9db-...-00000b9d` on *Hub 1 Inner*; extrusion `...-00000b93`; *Bend Center* at Y 23.9 at DN25; *SV Off Axis* KEPT on the copy at Y 33.9 |
+| SV1 | **PASS** (run before the review's fix, then again after it, when it answered "already locked" because SV3 had KEPT the lock - so the signed proof is the ring below). Positive: ONE lock, *the revolve's axis from (-13.8, 23.91, -30) mm to (-13.8, 23.91, 30) mm to "Bend Center" (in Left)*; no "Locking moved"; no dimension added. Negative: refused, *"Nearest: the revolve's axis 9.99 mm off; the centre of a sketch circle (radius 20.1 mm) 33.9 mm off"* |
+| SV2 | **Done** (the yardstick). Without the lock, at DN15 / 25 / 50: extrusion X -22.4..-9.3 / -28.5..-13.8 / -42.7..-23.2; revolve X -9.3..16.2, Y -13.3..14.7 / X -13.8..24.3, Y -20.1..22 / X -23.2..41.5, Y -34.5..37.4. **The bend already moved with the size unlocked** |
+| SV3 | **KEPT** (the one try-once, no box - Ask to Delete off). One lock, axis to *Bend Center* in Left. The copy was saved first; the lock is not in the owner's file |
+| SV4 | **PASS for "nothing else moved"**: every form read exactly as in SV2 at each size, extrusion included. Because the bend already followed the size in SV2, SV4 cannot show what the lock itself adds - only that it moves nothing else. The family built at all three sizes |
+| SV5 | **PASS.** Drum revolve `6fe692b1-...-00000b9c`, a profile line on *SV Drum Axis*: TWO locks in one call (the line and the axis), no refusal; negative *SV Axis Off* refused |
+| SV6 | **PASS** on 2024 without `--release` (`--release` is only for a card already PROVEN): NA1 four path lines locked, NA2 the circle's centre to two planes, NA3 two path lines; each negative refused. Their family holds four forms - no "Locking moved" |
+| proof | **The signed proof:** ring revolve `6fe692b1-...-00000b94`, axis on *SV Axis* (X 200), profile 20-60 mm off it: ONE lock, the axis; negative *SV Axis Off* (X 210) refused, *"Nearest: a sketch line 10 mm off; the revolve's axis 10 mm off"*. Signed **Ajmal PS** on his word *"make it proven and merge"*, fingerprint `ae0ec82b595299c2` |
+
+**Still owed:** the card's status raised to PROVEN onto that proof - an edit the session's permission system
+kept for a person (D-228's hook lets it only onto a proof, and the classifier held it back). Revit 2020 (D-131).

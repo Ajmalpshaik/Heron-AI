@@ -29,9 +29,10 @@
 //   sketch lies on" the plane through it. It is what Edit Revolve > Align, the
 //   plane, the Axis Line, the padlock does by hand: the bend of an elbow
 //   follows "Bend Center" when the bend radius changes. The axis reference is
-//   the one LABEL_FAMILY_RADIUS has locked to a plane through the axis since
-//   version 2 of that card - read back locked on Revit 2020 and 2024
-//   (NEEDS-CHECKING Group IS, IS1 and IS5-like, rolled back).
+//   the one LABEL_FAMILY_RADIUS aligns to a plane through the axis since
+//   version 2 of that card: Revit's alignment call ACCEPTED it on Revit 2020
+//   (Group IS, IS1, whole call rolled back) and 2024. That card never read the
+//   lock back after a regenerate; this one does.
 // WHICH SKETCH: an extrusion's or a revolve's own sketch, a sweep's or a swept
 // blend's PATH, a blend's base and top. A sweep's profile is not touched - it
 // rides on the path.
@@ -57,12 +58,13 @@
 //
 // ALL OR NOTHING, READ BACK. Every lock is read back as locked; after them the
 // form must still have a solid and its extent must not have moved - and, from
-// version 2, NO OTHER FORM of the family may have moved either. Row 5b-1333
-// (Revit 2020, 2026-10-24) saw a plane made for a revolve carry three
-// unlabelled forms 200 mm with it, through automatic sketch dimensions Revit
-// had tied to it; a dimension Revit adds during the locks is therefore counted
-// and said. Any refusal from Revit fails the call with nothing kept. Locked is
-// not yet proved to FOLLOW: the size is changed and every form read back.
+// version 2, NO OTHER FORM of the family may have moved either - a guard that
+// the LOCK ITSELF moves nothing. It cannot catch row 5b-1333 (Revit 2020,
+// 2026-10-24), where three unlabelled forms moved 200 mm with a plane when a
+// SIZE changed, through automatic sketch dimensions that already existed: only
+// changing the size and reading every form back does (Group SV, SV2 and SV4).
+// A dimension Revit adds during the locks is counted and said. Any refusal from
+// Revit fails the call with nothing kept.
 
 var findings = new List<string>();
 var locked = new List<string>();
@@ -361,6 +363,10 @@ else
                     + (near.Count == 0 ? "Nothing in the sketch runs along it." : "Nearest: "
                         + string.Join("; ", near.OrderBy(n => n.Item1).Select(n => n.Item2).Distinct().Take(6)) + ".")
                     + " A lock never moves what it locks - move the plane, or the sketch, onto the other first.");
+            else if (target is Revolution && near.Any(n => n.Item1 < halfMillimetre
+                         && n.Item2.StartsWith("the revolve's axis ", StringComparison.Ordinal)))
+                findings.Add("The revolve's axis lies a hair off \"" + p.Item4 + "\" - closer than half a millimetre, "
+                    + "not on it - so it was NOT locked to it; what else lies on the plane was.");
         }
     }
 
@@ -545,7 +551,12 @@ if (refused == null)
             movedOthers.Add("form " + pair.Key + " has no extent any more");
             continue;
         }
-        if (!pair.Value.Min.IsAlmostEqualTo(after.Min, halfMillimetre) || !pair.Value.Max.IsAlmostEqualTo(after.Max, halfMillimetre))
+        // A DISTANCE, axis by axis - XYZ.IsAlmostEqualTo's tolerance is not a
+        // length (the review of version 2, 2026-12-12).
+        var before = pair.Value;
+        if (Math.Abs(before.Min.X - after.Min.X) > halfMillimetre || Math.Abs(before.Min.Y - after.Min.Y) > halfMillimetre
+            || Math.Abs(before.Min.Z - after.Min.Z) > halfMillimetre || Math.Abs(before.Max.X - after.Max.X) > halfMillimetre
+            || Math.Abs(before.Max.Y - after.Max.Y) > halfMillimetre || Math.Abs(before.Max.Z - after.Max.Z) > halfMillimetre)
             movedOthers.Add((other.Name ?? "form") + " " + other.UniqueId + " from " + at(pair.Value.Min) + " - "
                 + at(pair.Value.Max) + " to " + at(after.Min) + " - " + at(after.Max));
     }
@@ -574,8 +585,8 @@ if (refused == null)
     if (centreMarks > 0)
         findings.Add("\"Center Mark Visible\" was switched on for " + centreMarks + " arc(s), as it is by hand, so "
             + "their centres could be picked.");
-    findings.Add("Locked is not yet PROVED to follow the planes. FLEX_FAMILY changes the sizes, reads the form back, "
-        + "and puts them back.");
+    findings.Add("Locked is not yet PROVED to follow the planes: change the size the plane follows and read EVERY form "
+        + "back (REPORT_FAMILY_FORMS) - FLEX_FAMILY reads the family as one box and cannot see one form move (row 5b-1333).");
 }
 
 if (refused != null) findings.Add(refused);

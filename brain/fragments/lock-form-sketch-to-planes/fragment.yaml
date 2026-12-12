@@ -23,11 +23,13 @@ capability: LOCK_FORM_SKETCH_TO_PLANES
 # card already does is never made twice: the axis is a line of the revolve's
 # own sketch. The axis is locked as a profile line is - both ends on the
 # plane, in the view facing the sketch - through the reference
-# LABEL_FAMILY_RADIUS has aligned to a plane since its version 2, read back
-# locked on Revit 2020 and 2024 (NEEDS-CHECKING Group IS, IS1 and IS5-like,
-# rolled back). Also new in version 2, for every form: no OTHER form of the
-# family may move during the locks, and a dimension Revit adds beside them is
-# said (row 5b-1333's mechanism).
+# LABEL_FAMILY_RADIUS has aligned to a plane since its version 2 - accepted by
+# Revit's alignment call on Revit 2020 (NEEDS-CHECKING Group IS, IS1, the
+# whole call rolled back) and 2024, never read back there after a regenerate.
+# Also new in version 2, for every form: no OTHER form of the family may move
+# during the locks, and a dimension Revit adds beside them is said - a guard
+# that the lock itself moves nothing. Row 5b-1333's movement came when a SIZE
+# changed; only changing it and reading every form back can see that.
 version: 2
 source: OFFICIAL
 risk: MODIFY
@@ -82,10 +84,12 @@ purpose: >
   call with nothing kept. From version 2 NO OTHER FORM of the family may
   move either - each one's extent is read before and after, and one that
   moved fails the call, named - and a dimension Revit adds beside the locks is
-  said: on Revit 2020 a plane made for a revolve carried three unlabelled
-  forms 200 mm with it, through such dimensions (row 5b-1333). Locks already
+  said. That guards the lock itself only: on Revit 2020 a plane made for a
+  revolve carried three unlabelled forms 200 mm with it when a SIZE changed,
+  through sketch dimensions already there (row 5b-1333). Locks already
   on the form's own faces are counted and said, never removed. Locked is not
-  yet proved to FOLLOW: change the size and read every form back.
+  yet proved to FOLLOW: change the size and read every form back
+  (REPORT_FAMILY_FORMS) - FLEX_FAMILY reads the family as one box.
 
   ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
 
@@ -120,45 +124,56 @@ contract:
     - name: findings
       type: IList<string>
 
+proof-held: >
+  Signed by Ajmal PS on 2026-12-12 on his word "make it proven and merge",
+  after NEEDS-CHECKING Group SV ran on Revit 2024 (every row passed). Raising
+  the status to PROVEN is his own one-line edit: the session that ran the proof
+  was not permitted to make it (D-228). Take this key out when he raises it.
 proof:
-  date: '2026-11-10'
+  date: '2026-12-12'
   by: Ajmal PS
-  model: Heron Sketch Lock Test (1,529 elements), Revit 2020, session 9912
+  model: SV Sketch Lock Test (1,767 elements), Revit 2024, session 9524
   positive_case: 'run as it would normally be run - run inside a transaction, and Revit reported
-    the transaction group ROLLED BACK afterwards. returned at Func`2, datums 9 item(s) [(Autodesk.Revit.DB.ReferencePlane,
+    the transaction group ROLLED BACK afterwards. returned at Func`2, datums 12 item(s) [(Autodesk.Revit.DB.ReferencePlane,
     Autodesk.Revit.DB.Referen..., (Autodesk.Revit.DB.ReferencePlane, Autodesk.Revit.DB.Referen...,
     (Autodesk.Revit.DB.ReferencePlane, Autodesk.Revit.DB.Referen..., ...], exactly 9.84251968503937E-10,
-    findings 2 item(s) [Locked 2 sketch line(s) and centre(s): the path line from (-..., Locked
-    is not yet PROVED to follow the planes. FLEX_FAMILY c...], fineMm Func`2, halfMillimetre
-    0.00164041994750656, invariant CultureInfo, jobs 2 item(s) [((Autodesk.Revit.DB.ReferencePlane,
-    Autodesk.Revit.DB.Refere..., ((Autodesk.Revit.DB.ReferencePlane, Autodesk.Revit.DB.Refere...],
-    locked 2 item(s) [the path line from (-300, -300, 0) mm to (300, -300, 0) mm t..., the
-    path line from (300, 300, 0) mm to (-300, 300, 0) mm to ...], mm Func`2, noView 0 item(s),
-    notAFamily false, off Func`3, ownName Func`2, problems 0 item(s), refused (null), sketches
-    1 item(s) [(path, Autodesk.Revit.DB.Sketch)], square 1E-06, target Sweep, wantedPlanes
-    2 item(s) [(Autodesk.Revit.DB.ReferencePlane, Autodesk.Revit.DB.Referen..., (Autodesk.Revit.DB.ReferencePlane,
-    Autodesk.Revit.DB.Referen...]. inputs came form as given; planes as given (2). on Heron
-    Sketch Lock Test'
-  negative_case: run with form=e2d6d37d-af18-4a28-8c7d-7d0ed26016a2-00000a81, planes=Ref.
-    Level instead - chosen because it should not contain what this fragment reports - run
-    inside a transaction, and Revit reported the transaction group ROLLED BACK afterwards.
-    returned at Func`2, datums 9 item(s) [(Autodesk.Revit.DB.ReferencePlane, Autodesk.Revit.DB.Referen...,
+    findings 3 item(s) [Locked 1 sketch line(s), axis and centre(s): the revolve''s a...,
+    The revolve''s axis now moves with its plane; its profile mov..., Locked is not yet PROVED
+    to follow the planes: change the si...], fineMm Func`2, halfMillimetre 0.00164041994750656,
+    invariant CultureInfo, jobs 1 item(s) [((Autodesk.Revit.DB.ReferencePlane, Autodesk.Revit.DB.Refere...],
+    locked 1 item(s) [the revolve''s axis from (200, -600, 0) mm to (200, -400, 0) ...], mm
+    Func`2, noView 0 item(s), notAFamily false, off Func`3, ownName Func`2, problems 0 item(s),
+    refused (null), sketches 1 item(s) [(sketch, Autodesk.Revit.DB.Sketch)], square 1E-06,
+    target Revolution, wantedPlanes 1 item(s) [(Autodesk.Revit.DB.ReferencePlane, Autodesk.Revit.DB.Referen...].
+    inputs came form as given; planes as given (1). on SV Sketch Lock Test'
+  negative_case: 'run with form=6fe692b1-a676-4cba-bfc4-1caf6ef08ed5-00000b94, planes=SV Axis
+    Off instead - chosen because it should not contain what this fragment reports - run inside
+    a transaction, and Revit reported the transaction group ROLLED BACK afterwards. returned
+    at Func`2, datums 12 item(s) [(Autodesk.Revit.DB.ReferencePlane, Autodesk.Revit.DB.Referen...,
     (Autodesk.Revit.DB.ReferencePlane, Autodesk.Revit.DB.Referen..., (Autodesk.Revit.DB.ReferencePlane,
     Autodesk.Revit.DB.Referen..., ...], exactly 9.84251968503937E-10, findings 1 item(s) [Nothing
-    was locked. "Ref. Level" does not stand square to th...], fineMm Func`2, halfMillimetre
+    was locked. Nothing in the form''s sketch lies on "SV...], fineMm Func`2, halfMillimetre
     0.00164041994750656, invariant CultureInfo, jobs 0 item(s), locked 0 item(s), mm Func`2,
-    noView 0 item(s), notAFamily false, off Func`3, ownName Func`2, problems 1 item(s) ["Ref.
-    Level" does not stand square to the form's path, so no...], refused Nothing was locked.
-    "Ref. Level" does not stand square to the form's path, so nothing drawn in it can be aligned
-    to it. A sweep's ends follow its path; lock the path's lines to the planes they lie on
-    instead., sketches 1 item(s) [(path, Autodesk.Revit.DB.Sketch)], square 1E-06, target
-    Sweep, wantedPlanes 1 item(s) [(Autodesk.Revit.DB.Level, Autodesk.Revit.DB.Reference,
-    Autod...]. inputs came form as given; planes as given (1). on Heron Sketch Lock Test
+    noView 0 item(s), notAFamily false, off Func`3, ownName Func`2, problems 1 item(s) [Nothing
+    in the form''s sketch lies on "SV Axis Off" - no stra...], refused Nothing was locked.
+    Nothing in the form''s sketch lies on "SV Axis Off" - no straight line in it, no circle''s
+    centre on it, not the revolve''s axis. Nearest: a sketch line 10 mm off; the revolve''s
+    axis 10 mm off; a sketch line 50 mm off. A lock never moves what it locks - move the plane,
+    or the sketch, onto the other first., sketches 1 item(s) [(sketch, Autodesk.Revit.DB.Sketch)],
+    square 1E-06, target Revolution, wantedPlanes 1 item(s) [(Autodesk.Revit.DB.ReferencePlane,
+    Autodesk.Revit.DB.Referen...]. inputs came form as given; planes as given (1). on SV Sketch
+    Lock Test'
   second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
     whether one exists here has not been settled, and a declared absence is not the same as
     none
-  fingerprint: 77af06dc201b7c96
-
+  built_on:
+    revit_release: '2024'
+    revit_build: 24.3.60.12
+    addin_version: 0.5.0.0
+    addin_hash: 5d9ab12a362000b5
+  path: write
+  covers: implementation and contract
+  fingerprint: ae0ec82b595299c2
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 runtime: [net472, net48, net8.0-windows, net10.0-windows]
 tests: tests/
