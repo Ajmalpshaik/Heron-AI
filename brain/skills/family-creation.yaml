@@ -317,13 +317,20 @@ purpose: |
        front-back planes, height planes. One plane for every face whose
        position a parameter drives.
   3. Create reference lines where needed.
-     -> no Heron tool yet. A reference line can be made through the API, but
-        no documented call gives the planes a reference line carries, so a
-        form cannot be put on one; the only route found reads a reference
-        out of an undocumented string Autodesk says is not meant to be
-        parsed (row 5b-280). A part that swings or tilts about a pivot is
-        drawn by the modeller by hand; a bend whose angle the types choose is
-        a revolve, the documented route (Stage 5 item 4).
+     -> CREATE_FAMILY_REFERENCE_LINE (DRAFT, row 5b-2256): a line in the
+        plan from a start on two crossing planes (the origin when left out),
+        its start locked to both, its angle to a named plane labelled with an
+        Angle parameter that already holds it, and its length with a Length
+        parameter if one is named. An elbow's second end turns on one - never
+        on an angled reference plane, which jammed at 90 degrees.
+     * It names the line's four planes - "Reference Line <id> End", Start,
+       Flat, Upright - and CREATE_FAMILY_FORMS (DRAFT, version 6) takes them
+       as workPlane. Build the hub on End WHILE THE ANGLE IS SQUARE (90 for an
+       elbow's end), in the model's own coordinates; it turns with the line.
+       ADD_FAMILY_CONNECTOR then goes on the hub with form= and facing=.
+     * Still no tool for a line in an elevation, or a pivot that tilts out
+       of the plan: by hand. A bend whose angle the types choose is a revolve
+       (Stage 5 item 4).
   4. Name important reference planes.
      -> CREATE_REFERENCE_PLANES (PROVEN) names every plane it makes.
   5. Set suitable reference properties.
@@ -407,6 +414,9 @@ purpose: |
        that already holds the angle the two planes make, or the call is
        refused with both numbers.
      * A radial size is labelled on its form, after Stage 3 (Stage 5 item 3).
+     * AN END THAT TURNS WITH AN ANGLE PARAMETER - a fitting's second end -
+       is a reference line (item 3), not a sloped plane: a plane labelled
+       through 90 degrees would not turn back (row 5b-2256).
   10. Check alignment and constraints.
      -> REPORT_FAMILY_TEMPLATE (PROVEN) reads every plane where it now sits.
         No Heron read lists which dimension holds a plane in a 3D family:
@@ -1521,6 +1531,7 @@ needs:
   - SET_FAMILY_TYPE_VALUES
   - SET_FAMILY_FORMULA
   - CREATE_REFERENCE_PLANES
+  - CREATE_FAMILY_REFERENCE_LINE
   - SET_FAMILY_PLANE_REFERENCE
   - LABEL_FAMILY_DIMENSION
   - EXTRUDE_BETWEEN_PLANES

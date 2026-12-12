@@ -1,0 +1,64 @@
+positive:
+  - given: >
+      a DISK COPY of the owner's threaded elbow family (Revit 2024,
+      NEEDS-CHECKING Group SW), never the file itself, with an Angle
+      parameter "SW Angle" holding 90 and a Length parameter "SW End Length"
+      holding 60; startMm left out, angleDegrees 90, lengthMm 60,
+      startPlanes "Center (Left/Right), Center (Front/Back)", anglePlane
+      "Center (Front/Back)", angleParameter "SW Angle", lengthParameter
+      "SW End Length"
+    expect: >
+      one reference line from (0, 0, 0) to (0, 60, 0) mm: its start locked to
+      both planes, the angle 90 labelled "SW Angle", the length 60 labelled
+      "SW End Length", every step read back with the line where it was drawn;
+      four work planes named, End facing (0, 1, 0) through Y 60; no form moved.
+      Then "SW Angle" at 60, 45, 22.5, 11.25 and back to 90: the line's end
+      read at (60 cos a, 60 sin a) each time, its start at the origin
+
+  - given: >
+      the line above KEPT, then CREATE_FAMILY_FORMS with workPlane
+      "Reference Line <its id> End", a solid circle about the line's end
+      extruded back towards the start, its diameter labelled by
+      LABEL_FAMILY_RADIUS, and ADD_FAMILY_CONNECTOR form= that extrusion
+      facing=back
+    expect: >
+      at every angle of the flex, and at Nominal Diameter 15 and 50, the
+      hub's extent turns with the line and the connector reads exactly at the
+      line's end, pointing along it - every other form unchanged
+
+negative:
+  - given: >
+      the same call with anglePlane "Center (Left/Right)" - the plane the
+      line, at 90, lies along
+    expect: >
+      refused, "The line runs along "Center (Left/Right)" ... measure the
+      angle from the plane that CROSSES the line", and nothing made
+
+  - given: the first call with "SW Angle" holding 45 instead of 90
+    expect: >
+      refused with both numbers - the line makes 90 degrees, the parameter
+      holds 45 - and nothing made
+
+  - given: startMm "10,0" - a start off "Center (Left/Right)"
+    expect: refused, naming the start 10 mm off the plane; nothing made
+
+  - given: a project in front
+    expect: notAFamily true and nothing made anywhere
+
+  # THE TIE (review of row 5b-2256, run 2026-12-12 on Revit 2024, Group SW7):
+  # a line square to its plane is 90 degrees from both sides; the side must
+  # not come from the template's plane normal.
+  - given: >
+      angleDegrees 90, anglePlane "Center (Front/Back)", an Angle parameter
+      holding 90; then angleDegrees 0, anglePlane "Center (Left/Right)"
+    expect: >
+      the first labelled "measured from its +X side - a smaller value turns
+      the line toward +X"; the second "measured from its +Y side"; both made
+      and read back, nothing refused
+
+second_route:
+  - >
+      By hand on a copy: Create > Reference Line in Ref. Level from the
+      origin, Align and lock its start to both centre planes, Annotate >
+      Angular from "Center (Front/Back)" to the line, Label it; the two copies
+      flexed side by side to the same angles and read back

@@ -197,6 +197,9 @@ compatibility-note: >
 #
 #   "add reference planes at 300 each side"   -> here
 #   "add a reference plane at 30 degrees"     -> here, version 2, axis angle
+#   "an end that turns with the Angle parameter"
+#                                             -> CREATE_FAMILY_REFERENCE_LINE - a plane
+#                                                labelled through 90 jammed (row 5b-2256)
 #   "label the angle between those planes"    -> LABEL_FAMILY_DIMENSION, an Angle parameter
 #   "label the width between those planes"    -> LABEL_FAMILY_DIMENSION
 #   "draw a detail line"                      -> DRAW_FAMILY_DETAIL_LINES - a line, not a plane

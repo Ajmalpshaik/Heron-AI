@@ -237,6 +237,28 @@ negative:
       measurement of #1051 A3 named as the reason and 600 as Heron's budget,
       not Revit's; formCount 0 and no form made
 
+  # VERSION 6 (2026-12-12, row 5b-2256, NEEDS-CHECKING Group SW). FAILS on
+  # version 5, which knew no reference line's plane and refused the name.
+  - given: >
+      a reference line made by CREATE_FAMILY_REFERENCE_LINE from X 0, Y 0 to
+      X 0, Y 28.5 (angle 90), and rows on its four planes: workPlane=Reference
+      Line <id> End profile=circle 0,0 8 startMm=-5 endMm=0; ... Start
+      profile=circle 0,0 8 startMm=0 endMm=5; ... Flat profile=circle 0,10 5
+      startMm=0 endMm=5; ... Upright profile=circle 10,0 5 startMm=0 endMm=5
+    expect: >
+      four solid extrusions: X -8..8, Y 23.5..28.5 (End); X -8..8, Y 0..5
+      (Start - startMm/endMm run along the model's positive axis the plane
+      faces, as on every plane); X -5..5, Y 5..15, Z 0..5 (Flat); X 0..5, Y 5..15 (Upright).
+      Measured 2026-12-12 on Revit 2024 (Group SW, SW5)
+
+  - given: the same line turned to 60 degrees, a row on its End plane
+    expect: >
+      refused naming the way the plane faces, (0.5, 0.866, 0), and saying to
+      set the angle square, build, and set it back; formCount 0
+
+  - given: a form's id in place of the reference line's, "Reference Line <form id> End"
+    expect: refused, "is not a reference line of this family"; formCount 0
+
 second_route:
   - >
       The same ten forms built one call at a time with CREATE_FAMILY_EXTRUSION

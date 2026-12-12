@@ -1,0 +1,74 @@
+# The proof of CREATE_FAMILY_REFERENCE_LINE version 1 (FRG-GEO-085) and of
+# CREATE_FAMILY_FORMS version 6 (FRG-GEO-060) - a reference line turned by an
+# angle parameter, and forms sketched on its planes. NEEDS-CHECKING Group SW
+# (docs/needs-checking/group-sw.md):
+#
+#     python tools/batch-prove.py tools/jobs/reference-line-sw-2026-12-12.yaml --dry-run
+#     python tools/batch-prove.py tools/jobs/reference-line-sw-2026-12-12.yaml
+#
+# A SCRATCH COPY, NEVER THE OWNER'S FILE. Copy the SAVED elbow family
+# %TEMP%\heron-work\elbow-fresh\TRG_PFT_Elbow_Threaded.rfa on disk to
+# %TEMP%\heron-work\rl\RL Elbow Line.rfa and open the copy, in front.
+# Revit 2024.
+#
+# SW0 first (in the group's file), KEPT on the copy: the reference line at
+# "SW Angle" 90 with its hub ring and connector (SW1), and two type
+# parameters nothing labels - "SW Proof Angle" (Angle) = 45 and "SW Proof
+# Length" (Length) = 40. The ids below are the copy's of 2026-12-12; on
+# another copy read them with REPORT_FAMILY_FORMS and type them in.
+#
+# `write: true` runs every leg inside a transaction group and ROLLS IT BACK.
+# LOOK at the family after the run anyway: rollback has failed before on this
+# PC (BD1). The FOLLOW half - the line, the hub and the connector turned
+# through 90, 60, 45, 22.5, 11.25 and back to 90 degrees and through Nominal
+# Diameter 15, 50 and 25 - is SW1 in the group's file.
+#
+# With two Revits connected to Heron, add `--session <process id>` to both
+# commands.
+
+model: RL Elbow Line (a disk copy of the owner's saved threaded elbow family), Revit 2024
+
+defaults:
+  in: "RL Elbow Line"
+  # MODIFY: every leg runs inside a transaction group and is ROLLED BACK.
+  write: true
+
+jobs:
+  - fragment: create-family-reference-line
+    expect: labelled
+    set:
+      angleDegrees: "45"
+      lengthMm: "40"
+      startPlanes: "Center (Left/Right), Center (Front/Back)"
+      anglePlane: "Center (Front/Back)"
+      angleParameter: "SW Proof Angle"
+      lengthParameter: "SW Proof Length"
+    negative-set:
+      startMm: "10,0"
+      angleDegrees: "45"
+      lengthMm: "40"
+      startPlanes: "Center (Left/Right), Center (Front/Back)"
+      anglePlane: "Center (Front/Back)"
+      angleParameter: "SW Proof Angle"
+      lengthParameter: "SW Proof Length"
+    note: >
+      Positive: a line from X 0, Y 0 to about X 28.3, Y 28.3 mm, its start
+      locked to both centre planes, angle 45 labelled "SW Proof Angle", length
+      40 labelled "SW Proof Length", four work planes named, no form moved.
+      Negative: refused - the start (X 10, Y 0) is not on "Center
+      (Left/Right)" - and nothing made.
+
+  - fragment: create-family-forms
+    expect: formIds
+    set:
+      forms: "kind=extrusion workPlane=Reference Line 58f61138-cf22-4ebc-9cfb-b8f94f94d485-00000efd End profile=circle 0,0 8 startMm=-5 endMm=0 solid=true kind=extrusion workPlane=Center (Front/Back) profile=circle 100,0 10 startMm=0 endMm=20 solid=true"
+    negative-set:
+      forms: "kind=extrusion workPlane=Reference Line fd0f4315-0515-4930-9197-83f38bba2309-00000f2c End profile=circle 0,0 8 startMm=-5 endMm=0 solid=true"
+    note: >
+      Positive, two rows in one call: version 6's new path - a solid
+      extrusion on the line's End plane (facing +Y at Y 28.5), X -8 to 8,
+      Y 23.5 to 28.5, Z -8 to 8 mm - and version 5's own path unchanged, a
+      named plane: X 90 to 110, Y 0 to 20, Z -10 to 10 mm. Negative: the hub
+      ring's id where a reference line's belongs - refused, "is not a
+      reference line of this family", nothing built. The angle refusal (the
+      line's plane not square) is SW2, by hand, in the group's file.

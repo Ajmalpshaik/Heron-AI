@@ -429,6 +429,9 @@ compatibility-note: >
 #   "make a 600 x 600 type"                   -> SET_FAMILY_TYPE_VALUES
 #   "neck top is height plus neck depth"      -> SET_FAMILY_FORMULA
 #   "add reference planes at 300 each side"   -> CREATE_REFERENCE_PLANES
+#   "the elbow's second end turns with Angle" -> CREATE_FAMILY_REFERENCE_LINE -
+#                                                a reference line, never an
+#                                                angled plane (row 5b-2256)
 #   "label the width with the Width parameter"-> LABEL_FAMILY_DIMENSION
 #   "label the angle between these planes with Arrow Angle"
 #                                             -> LABEL_FAMILY_DIMENSION,
