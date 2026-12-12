@@ -1,15 +1,34 @@
 heron-agent: HERON-REVIT-FAM-012
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
 id: FRG-GEO-082
-semantic-identity: "align and lock the lines and circle centres of a family form's sketch - a sweep's path, an extrusion's circle - to the named planes they lie on"
+semantic-identity: "align and lock the lines, circle centres and revolve axis of a family form's sketch - a sweep's path, an extrusion's circle, a revolve's axis line - to the named planes they lie on"
 kind: action
 domain: revit.families
 capability: LOCK_FORM_SKETCH_TO_PLANES
-version: 1
+# VERSION 2 (2026-12-12, row 5b-2255) - A REVOLVE'S AXIS LINE TOO, and back to
+# DRAFT. Version 1 was PROVEN on 2026-11-10 (the proof block below, kept as the
+# record of what it proved - a sweep's path lines and a circle's centre); its
+# C# moved, so it is DRAFT again until NEEDS-CHECKING Group SV is run (D-30,
+# D-117). Asked for by Ajmal PS on 2026-12-12 while building a threaded
+# fire-fighting elbow on Revit 2024: the bend is a revolve whose axis must sit
+# on the plane "Bend Center", labelled by Bend Radius, and no tool tied it -
+# version 1 looked only at the sketch's profile curves and answered "Nothing
+# in the form's sketch lies on Bend Center"; LOCK_FORM_TO_PLANES locks flat
+# faces only; LABEL_FAMILY_RADIUS holds its ring route back (row 5b-1333).
+# Widened rather than a new card, by the owner's standing rule that a job one
+# card already does is never made twice: the axis is a line of the revolve's
+# own sketch. The axis is locked as a profile line is - both ends on the
+# plane, in the view facing the sketch - through the reference
+# LABEL_FAMILY_RADIUS has aligned to a plane since its version 2, read back
+# locked on Revit 2020 and 2024 (NEEDS-CHECKING Group IS, IS1 and IS5-like,
+# rolled back). Also new in version 2, for every form: no OTHER form of the
+# family may move during the locks, and a dimension Revit adds beside them is
+# said (row 5b-1333's mechanism).
+version: 2
 source: OFFICIAL
 risk: MODIFY
 
@@ -31,7 +50,12 @@ purpose: >
   **WHAT IS LOCKED, FOR EACH PLANE NAMED**: every straight sketch line lying
   in it, both ends on it; and every circle or arc whose centre lies on it, once
   per centre - Revit keeps a sketch circle as two half-arcs, and one half's
-  centre carries the circle. The sketch is an extrusion's or revolve's own, a
+  centre carries the circle. And a REVOLVE'S AXIS LINE lying in it, both ends
+  on it (version 2) - Edit Revolve > Align, the plane, the Axis Line, the
+  padlock - so an elbow's bend follows "Bend Center" when the bend radius
+  changes. The axis moves with its plane; the profile moves only where it is
+  locked itself, so the revolve's radius is what changes. The sketch is an
+  extrusion's or revolve's own, a
   sweep's or swept blend's PATH, a blend's base and top; a sweep's profile is
   not touched. An arc whose centre gives no reference is given "Center Mark
   Visible" first, as by hand, and that is said.
@@ -55,9 +79,13 @@ purpose: >
 
   **ALL OR NOTHING, READ BACK.** Every lock reads back locked, and the form
   must still be a solid that has not moved; any refusal from Revit fails the
-  call with nothing kept. Locks already on the form's own faces are counted
-  and said, never removed. Locked is not yet proved to FOLLOW: FLEX_FAMILY
-  moves the planes and reads the form back.
+  call with nothing kept. From version 2 NO OTHER FORM of the family may
+  move either - each one's extent is read before and after, and one that
+  moved fails the call, named - and a dimension Revit adds beside the locks is
+  said: on Revit 2020 a plane made for a revolve carried three unlabelled
+  forms 200 mm with it, through such dimensions (row 5b-1333). Locks already
+  on the form's own faces are counted and said, never removed. Locked is not
+  yet proved to FOLLOW: change the size and read every form back.
 
   ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
 
@@ -142,9 +170,12 @@ compatibility-note: >
   `TopSketch`, `CurveElement.CenterPointReference`,
   `Reference.ConvertToStableRepresentation` / `ParseFromStableRepresentation`
   and `BuiltInParameter.ARC_CENTER_MARK` read the same 2020 through 2027
-  (tools/api-surface, read 2026-11-10). Run and proved on Revit 2020 only
-  (NEEDS-CHECKING Group NA, 2026-11-10); every later release is compiled, not
-  run.
+  (tools/api-surface, read 2026-11-10). Version 1 run and proved on Revit 2020
+  only (NEEDS-CHECKING Group NA, 2026-11-10). Version 2 adds
+  `Revolution.Axis` (a ModelCurve; its `GeometryCurve.Reference`, as
+  LABEL_FAMILY_RADIUS takes it), `Element.get_BoundingBox` and
+  `FilteredElementCollector.ToElementIds` - compiled for 2020 to 2027, run
+  nowhere yet (NEEDS-CHECKING Group SV, Revit 2024 first).
 
 # VERSION 1, 2026-11-10 (row 5b-1491). Written for two jobs that day on Revit
 # 2020 (session 9912): a square diffuser's cone rings as sweeps, whose face
@@ -174,6 +205,7 @@ compatibility-note: >
 #
 #   "lock the sweep path to the planes"            -> here
 #   "lock the circle centre to the center planes"  -> here
+#   "lock the revolve's axis to Bend Center"       -> here (version 2)
 #   "lock the cylinder's top to Body Top"          -> LOCK_FORM_TO_PLANES, a
 #                                                     face
 #   "tie the circle's diameter to Neck Size"       -> LABEL_FAMILY_RADIUS, the
@@ -190,3 +222,5 @@ utterances:
   - lock the circle centre to the center reference planes
   - keep the spigot circle centred on the reference planes
   - lock the path lines of this sweep to the reference planes
+  - lock the revolve's axis line to the reference plane
+  - align and lock the axis of revolution to the reference plane it lies on
