@@ -2138,7 +2138,7 @@ Once it is proved, you will ask: *"place one fabric sheet on this slab at this p
 
 ### Place family instances
 
-**Usable in a chat.** Proved on a real model on 2026-12-03 (Revit 2024).
+**Usable in a chat.** Proved on a real model on 2026-12-12 (Revit 2024).
 
 **What it does:** place instances of one family type at these points - in a project, or nested in the family being edited.
 

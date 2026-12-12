@@ -1,0 +1,29 @@
+# The proof of PLACE_FAMILY_INSTANCES version 10 (FRG-ELE-004) - a nested family
+# on a reference line's own plane. NEEDS-CHECKING Group SX, SX2
+# (docs/needs-checking/group-sx.md):
+#
+#     python tools/batch-prove.py tools/jobs/place-on-line-sx-2026-12-12.yaml --dry-run --session 41540
+#
+# The scratch host SX Line Host (Revit 2024) holds the reference line
+# 012260f5-...-00000b65 from 0,0 to 0,200 (SX Angle 90, SX Length 200) and the
+# loaded Work Plane-Based part SX Part (the family element is id 2928). Every
+# leg is rolled back. Positive: on the line's Flat plane at a point on the
+# line - its X must read along the line. Negative: the part family's own id
+# named as the line - "is not a reference line of this family", nothing placed.
+model: SX Line Host (a scratch Metric Generic Model family), Revit 2024
+defaults:
+  in: "SX Line Host"
+  write: true
+jobs:
+  - fragment: place-family-instances
+    expect: placed
+    set:
+      symbol: "SX Part : SX Part"
+      points: "0,100,0"
+      level: "Ref. Level"
+      workPlane: "Reference Line 012260f5-2451-4195-83e9-ab3a12495101-00000b65 Flat"
+    negative-set:
+      symbol: "SX Part : SX Part"
+      points: "0,100,0"
+      level: "Ref. Level"
+      workPlane: "Reference Line 2928 End"
