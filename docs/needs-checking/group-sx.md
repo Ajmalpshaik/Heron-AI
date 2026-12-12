@@ -6,7 +6,7 @@
 > reads it back into the register for every tool that reads the register, so a row here is seen
 > exactly as it was seen there.
 
-## Group SX - PLACE_FAMILY_INSTANCES version 10 nests a family on a reference line's own plane, and it turns with the line - DRAFT, run owed on Revit 2024 and 2020
+## Group SX - PLACE_FAMILY_INSTANCES version 10 nests a family on a reference line's own plane, and it turns with the line - PROVEN ON REVIT 2024 (2026-12-12), Revit 2020 owed
 
 **Tracked as GitHub issue [#2010](https://github.com/Ajmalpshaik/Heron-AI/issues/2010) since 2026-12-12** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
@@ -48,3 +48,7 @@ template, *SX Angle* = 90 and *SX Length* = 200 in type *SX*, the reference line
 | SX4 | **NOT RUN** | Revit 2020 still owed (D-131) |
 
 The scratch files stay saved in `%TEMP%\heron-work\sx` and open in Revit; the owner's elbow was not touched.
+
+**PROVEN ON REVIT 2024 (2026-12-12):** Ajmal PS ran the accept line himself (fingerprint 13b5449f312b8bd0) and
+raised the card to PROVEN with his own run of the promote line - his word: "Done, signed". Still owed: SX4, Revit
+2020 (D-131).

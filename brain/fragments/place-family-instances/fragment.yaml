@@ -1,6 +1,10 @@
 heron-agent: HERON-REVIT-FAM-012
 heron-step: 14
-heron-status: DRAFT
+heron-status: PROVEN
+# PROMOTED 2026-12-12 BY AJMAL PS'S OWN RUN OF THIS LINE, after he signed the
+# proof: NEEDS-CHECKING Group SX (Revit 2024, session 41540, add-in 0.5.0.0,
+# scratch SX Line Host; a kept copy on the reference line's End plane followed
+# SX Angle 90 -> 45 -> 90). Still owed: Revit 2020 (D-131).
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -343,55 +347,56 @@ contract:
       type: IList<string>
 
 proof:
-  date: '2026-12-03'
+  date: '2026-12-12'
   by: Ajmal PS
-  model: Snowdon Towers Sample Architectural (34,509 elements), Revit 2024, session 14440
+  model: SX Line Host (1,728 elements), Revit 2024, session 41540
   positive_case: 'run as it would normally be run - run inside a transaction, and Revit reported
     the transaction group ROLLED BACK afterwards. returned askedKind , failed 0, familyWords
-    ''Chair-Breuer: Chair-Breuer'', findings 2 item(s) [2 placed on ''L2'', 0 point(s) could
-    not take one, Each one turned 90 degrees anticlockwise seen from above, ab...], instanceId
-    , isArchColumn false, isColumn false, isFoundation false, isFraming false, lineTool Ask
+    ''SX Part: SX Part'', findings 3 item(s) [On "Reference Line 012260f5-2451-4195-83e9-ab3a12495101-0000...,
+    1 x "SX Part : SX Part" nested on "Reference Line 012260f5-2..., Next: LOCK_NESTED_FAMILY_TO_PLANES
+    locks its own reference p...], instanceId 086ace6d-5d46-4f4c-b2a4-dc3494a6a96e-00000e96,
+    isArchColumn false, isColumn false, isFoundation false, isFraming false, lineTool Ask
     PLACE_LINE_BASED_FAMILY instead, with `curves` as start;end pairs in millimetres and a
     pipe between lines - "0,0,0; 5000,0,0 | 5000,0,0; 5000,3000,4000". Nothing was placed,
-    nestedHere false, noTurnIn Func`2, notAsked Func`2, offsetFeet 0, offsetText , placed
-    2 item(s) [2492775, 2492776], planeName , readBack 2 x level-based, on ''L2'', standing
-    0 mm above it - Level ''L2'', Elevation from Level 0 mm, refused (null), rotationText
-    90, structural false, takesTop false, topLevel (null), topName , tops 0 item(s), turnAsked
-    true, turnDegrees 90, understood true, wanted StructuralType. inputs came symbol as given;
-    points as given (2); level as given; structuralType not given - "none", the card''s own
-    default (optional); topLevelName not given - "none", the card''s own default (optional);
-    topOffset not given - "none", the card''s own default (optional); workPlane not given
-    - "none", the card''s own default (optional); rotationDegrees as given. on Snowdon Towers
-    Sample Architectural'
-  negative_case: 'run with level=L2, points=0,0,2463.8; 2000,0,2463.8, rotationDegrees=ninety,
-    symbol=Chair-Breuer : Chair-Breuer instead - chosen because it should not contain what
-    this fragment reports - run inside a transaction, and Revit reported the transaction group
-    ROLLED BACK afterwards. returned askedKind , failed 0, familyWords ''Chair-Breuer: Chair-Breuer'',
-    findings 1 item(s) [''ninety'' is not a rotation. Give it in degrees - 90, or -45 ...],
-    instanceId , isArchColumn false, isColumn false, isFoundation false, isFraming false,
-    lineTool Ask PLACE_LINE_BASED_FAMILY instead, with `curves` as start;end pairs in millimetres
-    and a pipe between lines - "0,0,0; 5000,0,0 | 5000,0,0; 5000,3000,4000". Nothing was placed,
-    nestedHere false, noTurnIn Func`2, notAsked Func`2, offsetFeet 0, offsetText , placed
-    0 item(s), planeName , readBack , refused ''ninety'' is not a rotation. Give it in degrees
-    - 90, or -45 to turn clockwise seen from above - or leave it out for none. Nothing was
-    placed, rotationText ninety, structural false, takesTop false, topLevel (null), topName
+    nestedHere true, noTurnIn Func`2, notAsked Func`2, offsetFeet 0, offsetText , placed 1
+    item(s) [3734], planeName Reference Line 012260f5-2451-4195-83e9-ab3a12495101-00000b65
+    Flat, readBack 1 x "SX Part : SX Part" nested on "Reference Line 012260f5-2451-4195-83e9-ab3a12495101-00000b65
+    Flat" at 0, 100, 0 mm - read back. The first one''s id is 086ace6d-5d46-4f4c-b2a4-dc3494a6a96e-00000e96.,
+    refused (null), rotationText , structural false, takesTop false, topLevel (null), topName
     , tops 0 item(s), turnAsked false, turnDegrees 0, understood true, wanted StructuralType.
-    inputs came symbol as given; points as given (2); level as given; structuralType not given
+    inputs came symbol as given; points as given (1); level as given; structuralType not given
     - "none", the card''s own default (optional); topLevelName not given - "none", the card''s
     own default (optional); topOffset not given - "none", the card''s own default (optional);
-    workPlane not given - "none", the card''s own default (optional); rotationDegrees as given.
-    on Snowdon Towers Sample Architectural'
+    workPlane as given; rotationDegrees not given - "none", the card''s own default (optional).
+    on SX Line Host'
+  negative_case: 'run with level=Ref. Level, points=0,100,0, symbol=SX Part : SX Part, workPlane=Reference
+    Line 2928 End instead - chosen because it should not contain what this fragment reports
+    - run inside a transaction, and Revit reported the transaction group ROLLED BACK afterwards.
+    returned askedKind , failed 0, familyWords ''SX Part: SX Part'', findings 1 item(s) [Nothing
+    was placed. "2928" is not a reference line of this f...], instanceId , isArchColumn false,
+    isColumn false, isFoundation false, isFraming false, lineTool Ask PLACE_LINE_BASED_FAMILY
+    instead, with `curves` as start;end pairs in millimetres and a pipe between lines - "0,0,0;
+    5000,0,0 | 5000,0,0; 5000,3000,4000". Nothing was placed, nestedHere true, noTurnIn Func`2,
+    notAsked Func`2, offsetFeet 0, offsetText , placed 0 item(s), planeName Reference Line
+    2928 End, readBack , refused Nothing was placed. "2928" is not a reference line of this
+    family - give the id CREATE_FAMILY_REFERENCE_LINE gave back., rotationText , structural
+    false, takesTop false, topLevel (null), topName , tops 0 item(s), turnAsked false, turnDegrees
+    0, understood true, wanted StructuralType. inputs came symbol as given; points as given
+    (1); level as given; structuralType not given - "none", the card''s own default (optional);
+    topLevelName not given - "none", the card''s own default (optional); topOffset not given
+    - "none", the card''s own default (optional); workPlane as given; rotationDegrees not
+    given - "none", the card''s own default (optional). on SX Line Host'
   second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
     whether one exists here has not been settled, and a declared absence is not the same as
     none
   built_on:
     revit_release: '2024'
     revit_build: 24.3.60.12
-    addin_version: 0.4.0.0
-    addin_hash: 2dfd263549b9bb30
+    addin_version: 0.5.0.0
+    addin_hash: 5d9ab12a362000b5
   path: write
   covers: implementation and contract
-  fingerprint: e1885422984f31c9
+  fingerprint: 13b5449f312b8bd0
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 runtime: [net472, net48, net8.0-windows, net10.0-windows]
 tests: tests/
