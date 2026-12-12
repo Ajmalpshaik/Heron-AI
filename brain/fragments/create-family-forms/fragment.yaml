@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-FAM-012
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,9 +9,24 @@ semantic-identity: "build extrusions, revolves, blends, sweeps and swept blends 
 kind: action
 domain: revit.families
 capability: CREATE_FAMILY_FORMS
-version: 5
+version: 6
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 6 (2026-12-12, row 5b-2256) - A REFERENCE LINE'S OWN PLANE AS THE
+# workPlane, and back to DRAFT. Asked for by Ajmal PS building a threaded
+# fire-fighting elbow on Revit 2024: hub 2 must turn with the elbow's Angle, 90
+# degrees included, and an angled reference plane could not turn off 90 (see
+# CREATE_FAMILY_REFERENCE_LINE). workPlane may now be "Reference Line <id>
+# End" - or Start, Flat, Upright - the names CREATE_FAMILY_REFERENCE_LINE gives
+# back; the form's sketch plane is made from that plane's reference, so the
+# form is hosted on the line and turns with it (measured 2026-12-12 on a copy
+# of his elbow, rolled back: an extrusion on the End plane followed the line
+# 90 -> 60 -> 45 -> 22.5 -> 11.25 -> 90). The plane must still face
+# left-right, front-back or up when the form is built. Every other workPlane
+# is found exactly as in version 5. Version 5 was PROVEN (the proof block
+# below, kept as the record of what it proved); its C# moved, so it is DRAFT
+# again until NEEDS-CHECKING Group SW is run (D-30), its old cases with it.
 
 # VERSION 5 (2026-11-21) - A LOOP THAT CROSSES OR TOUCHES ITSELF, refused, and
 # still DRAFT. FRAGMENT-ISSUES row 5b-1921 (issue #1111): version 4 tested
@@ -110,6 +125,14 @@ purpose: >
   own. More than 600 loops in one call is refused with the count - about 300
   a call builds well inside the time one call is given.
 
+  **ON A REFERENCE LINE'S PLANE (version 6, 2026-12-12).** workPlane may be
+  "Reference Line <id> End" - or Start, Flat, Upright - the names
+  CREATE_FAMILY_REFERENCE_LINE gives back. The form is sketched on the line's
+  own plane and turns with the line when its angle changes: an elbow's second
+  hub on the End plane, its connector on the hub's end face. The plane must
+  face left-right, front-back or up when the form is built, as every plane
+  must - build at a square angle, then flex.
+
   ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
 
 contract:
@@ -140,7 +163,10 @@ contract:
     # profile is Y,Z and they run along X toward +X; on a named left-right
     # plane at X=a a revolve's profile is Y,Z in the model's own Y. Both
     # Center planes lie at 0 - on a plane elsewhere startMm/endMm count from
-    # that plane by the code, not yet measured. OR the full path of a text file in the
+    # that plane by the code, not yet measured. VERSION 6: workPlane may be a
+    # reference line's plane, "Reference Line <id> End" (or Start, Flat,
+    # Upright), as CREATE_FAMILY_REFERENCE_LINE names it - written the same
+    # way, in the model's coordinates while it faces an axis. OR the full path of a text file in the
     # temporary folder (%TEMP%\heron-work\...) holding the rows, one per line,
     # lines starting # ignored - write a long list there once.
     - name: forms

@@ -57,6 +57,22 @@
 // refuse the call, naming the row, the loop and the two sides. Version 4
 // tested loops against each other only, never one loop against itself.
 //
+// VERSION 6 (2026-12-12, row 5b-2256) - A REFERENCE LINE'S OWN PLANE AS THE
+// workPlane: "Reference Line <its unique id> End" - or Start, Flat, Upright -
+// the names CREATE_FAMILY_REFERENCE_LINE gives back. A form sketched there is
+// hosted on the line's plane and turns with the line, which is how an elbow's
+// second hub follows its Angle (measured 2026-12-12 on Revit 2024, a copy of
+// the owner's elbow, rolled back: an extrusion on the End plane followed the
+// line from 90 to 60, 45, 22.5, 11.25 and back). The plane is found among the
+// line's written references `<id>:<n>:SURFACE` - each tried by making a sketch
+// plane on it in a SubTransaction rolled back - by where it lies and which
+// way it faces, never by its number; the form's own sketch plane is then made
+// from that REFERENCE, not from an element id. The rule every plane already
+// meets still holds: a profile is written in the model's own coordinates, so
+// the plane must face left-right, front-back or up WHEN THE FORM IS BUILT -
+// build at a square angle, then flex. Every other workPlane is found exactly
+// as in version 5.
+//
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16) and does not open one - so the
 // whole list is ONE entry in the Family Editor's undo list, and one Undo takes
 // every form back (Article 8).
@@ -561,6 +577,81 @@ if (doc.IsFamilyDocument)
         datums.Add(Tuple.Create((Element)level, 2, level.Elevation, level.Name));
 }
 
+// VERSION 6: A REFERENCE LINE'S PLANE, named "Reference Line <id> End" (or
+// Start, Flat, Upright). Its reference, by the datum's name, for the sketch.
+var lineReferences = new Dictionary<string, Reference>(StringComparer.OrdinalIgnoreCase);
+Func<string, string, Tuple<Element, int, double, string>> referenceLinePlane = (wanted, where) =>
+{
+    var said = System.Text.RegularExpressions.Regex.Match(wanted ?? "",
+        @"^\s*reference\s+line\s+(\S+)\s+(start|end|flat|upright)\s*$", ignoreCase);
+    if (!said.Success) return null;
+    var idText = said.Groups[1].Value;
+    var word = char.ToUpperInvariant(said.Groups[2].Value[0]) + said.Groups[2].Value.Substring(1).ToLowerInvariant();
+    var line = doc.GetElement(idText) as CurveElement;
+    if (line == null)
+        line = new FilteredElementCollector(doc).OfClass(typeof(CurveElement)).Cast<CurveElement>()
+            .FirstOrDefault(c => c.Id.ToString() == idText);
+    var asModel = line as ModelCurve;
+    if (asModel == null || !asModel.IsReferenceLine)
+    {
+        problems.Add(where + ": \"" + idText + "\" is not a reference line of this family - give the id "
+            + "CREATE_FAMILY_REFERENCE_LINE gave back.");
+        return Tuple.Create((Element)null, -2, 0.0, wanted);
+    }
+    var curve = asModel.GeometryCurve;
+    var first = curve.GetEndPoint(0);
+    var last = curve.GetEndPoint(1);
+    var runs = (last - first).Normalize();
+    var fineHere = 0.01 / 304.8;
+    for (var index = 0; index <= 40; index++)
+    {
+        Reference candidate;
+        try { candidate = Reference.ParseFromStableRepresentation(doc, asModel.UniqueId + ":" + index + ":SURFACE"); }
+        catch (Exception) { continue; }
+        if (candidate == null) continue;
+        Plane surface = null;
+        using (var trial = new SubTransaction(doc))
+        {
+            trial.Start();
+            try { surface = SketchPlane.Create(doc, candidate).GetPlane(); }
+            catch (Exception) { surface = null; }
+            trial.RollBack();
+        }
+        if (surface == null) continue;
+        var normal = surface.Normal;
+        string kindOfPlane = null;
+        if (Math.Abs(normal.Z) > 0.9999) kindOfPlane = "Flat";
+        else if (Math.Abs(normal.DotProduct(runs)) < 0.0001 && Math.Abs(normal.Z) < 0.0001) kindOfPlane = "Upright";
+        else if (Math.Abs(normal.DotProduct(runs)) > 0.9999)
+        {
+            if (Math.Abs((surface.Origin - first).DotProduct(runs)) < fineHere) kindOfPlane = "Start";
+            else if (Math.Abs((surface.Origin - last).DotProduct(runs)) < fineHere) kindOfPlane = "End";
+        }
+        if (kindOfPlane != word) continue;
+        var facesAxis = axisOf(normal);
+        if (facesAxis < 0)
+        {
+            problems.Add(where + ": the reference line's " + word + " plane faces ("
+                + Math.Round(normal.X, 3).ToString(invariant) + ", " + Math.Round(normal.Y, 3).ToString(invariant) + ", "
+                + Math.Round(normal.Z, 3).ToString(invariant) + ") now. A profile here is written in the model's own "
+                + "coordinates, so the plane must face left-right, front-back or up when the form is built - set the "
+                + "line's angle to a square one in Family Types (90 for an elbow's end), build, then set it back: the "
+                + "form turns with the line.");
+            return Tuple.Create((Element)null, -2, 0.0, wanted);
+        }
+        lineReferences[wanted] = candidate;
+        return Tuple.Create((Element)asModel, facesAxis, along(surface.Origin, facesAxis), wanted);
+    }
+    problems.Add(where + ": Revit gave no " + word + " plane for the reference line " + asModel.UniqueId + " on Revit "
+        + doc.Application.VersionNumber + ", so nothing can be sketched on it by name.");
+    return Tuple.Create((Element)null, -2, 0.0, wanted);
+};
+// The sketch plane a form is drawn on: made on the plane itself, from its
+// element - or, for a reference line's plane, from that plane's reference.
+Func<Tuple<Element, int, double, string>, SketchPlane> sketchOn = datum =>
+    lineReferences.ContainsKey(datum.Item4) ? SketchPlane.Create(doc, lineReferences[datum.Item4])
+        : SketchPlane.Create(doc, datum.Item1.Id);
+
 // ---- a material, read as LINK_FAMILY_PARAMETER reads one --------------------
 
 var flags = System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static;
@@ -811,8 +902,12 @@ else
         // THE PLANE, by its name, as the single-form tools find it.
         Tuple<Element, int, double, string> plane = null;
         var wanted = field("workPlane").Trim();
-        var found = datums.Where(d => string.Equals(d.Item4, wanted, StringComparison.OrdinalIgnoreCase)).ToList();
-        if (found.Count == 0)
+        // VERSION 6: a reference line's plane, by the name its card gave back.
+        var onLine = referenceLinePlane(wanted, where);
+        var found = onLine != null ? new List<Tuple<Element, int, double, string>> { onLine }
+            : datums.Where(d => string.Equals(d.Item4, wanted, StringComparison.OrdinalIgnoreCase)).ToList();
+        if (onLine != null && onLine.Item2 == -2) { }
+        else if (found.Count == 0)
             problems.Add(where + ": no reference plane or level is called \"" + shortened(wanted) + "\". This family has "
                 + (datums.Count == 0 ? "no named ones."
                     : string.Join(", ", datums.Select(d => d.Item4).Distinct().OrderBy(n => n).Take(20)) + "."));
@@ -1294,7 +1389,7 @@ if (refused == null)
         {
             // A FRESH SKETCH PLANE FOR EVERY FORM, made on the plane itself so
             // the form moves with it - one shared would be deleted with any form.
-            var sketch = SketchPlane.Create(doc, plane.Item1.Id);
+            var sketch = sketchOn(plane);
             var surface = sketch.GetPlane();
             if (axisOf(surface.Normal) != axis || Math.Abs(along(surface.Origin, axis) - at) > halfMillimetre)
                 throw new InvalidOperationException("the sketch plane made on \"" + plane.Item4 + "\" does not lie on it");
@@ -1483,7 +1578,7 @@ if (refused == null)
                 {
                     if (sketch == null || !sketch.IsValidObject)
                     {
-                        sketch = SketchPlane.Create(doc, plane.Item1.Id);
+                        sketch = sketchOn(plane);
                         var again = sketch.GetPlane();
                         if (axisOf(again.Normal) != axis || Math.Abs(along(again.Origin, axis) - at) > halfMillimetre)
                             throw new InvalidOperationException("the sketch plane made on \"" + plane.Item4

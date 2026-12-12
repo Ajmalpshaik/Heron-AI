@@ -1,0 +1,184 @@
+heron-agent: HERON-REVIT-FAM-012
+heron-step: 17
+heron-status: DRAFT
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-GEO-085
+semantic-identity: "draw a reference line in a family that turns about its locked start by an angle parameter - an elbow's second end - and hand on its end plane to sketch a hub on"
+kind: action
+domain: revit.families
+capability: CREATE_FAMILY_REFERENCE_LINE
+# NEW 2026-12-12 (row 5b-2256, NEEDS-CHECKING Group SW). Asked for by Ajmal PS
+# while building a threaded fire-fighting elbow on Revit 2024: hub 2 and
+# connector 2 must turn with the elbow's Angle, 90 degrees included. The only
+# way before was an ANGLED REFERENCE PLANE through the origin
+# (CREATE_REFERENCE_PLANES axis=angle) labelled through a 45-degree helper
+# plane; it flexed 60 -> 90, but at 90 it lay on "Center (Front/Back)" and
+# Revit would not turn it off again - FLEX_FAMILY 90 -> 60, 90 -> 45,
+# 89.9 -> 80 all refused. He chose the method Revit's own fittings use: a
+# REFERENCE LINE pinned at its start, its angle labelled, the hub sketched on
+# its end plane. A card of its own: nothing in the library draws a reference
+# line in a 3D family (heron-duplicate-checker, 2026-12-12: CREATE_LINE is
+# retired and never made one; DRAW_FAMILY_POINT_CURVES makes them only
+# through adaptive points). Measured before it was written, on a disk copy of
+# his elbow, every probe rolled back: drawn at 90 and labelled from
+# "Center (Front/Back)", the line flexed 90 -> 60 -> 45 -> 22.5 -> 11.25 -> 90
+# about its locked start, and an extrusion on its End plane and a pipe
+# connector on that extrusion's end face followed it every time.
+version: 1
+source: OFFICIAL
+risk: MODIFY
+
+purpose: >
+  Draws a REFERENCE LINE in the family open in the Family Editor - in its
+  floor plan, from a start point, running at an angle for a length - LOCKS its
+  start where two named planes cross, and LABELS the angle it makes with a
+  named plane with an Angle parameter, and its length with a Length parameter
+  if asked. Change the angle in Family Types and the line turns about its
+  start. What a pipe elbow's second end is built on, the way Revit's own
+  fittings are: the hub is sketched on the line's END plane and turns with it,
+  through any angle, 90 degrees included.
+
+  **WHY A LINE AND NOT AN ANGLED PLANE.** An angled reference plane through
+  the start lies ON the centre plane once the angle reaches 90, and Revit
+  will not turn it off again - a flex from 90 to 60 is refused (seen
+  2026-12-12, Revit 2024). A reference line is held only at its start and
+  turns about it.
+
+  **THE ANGLE IS MEASURED FROM A PLANE THAT CROSSES THE LINE.** A line lying
+  along anglePlane is refused: an angle from a plane the line lies on is zero.
+  For an elbow whose first end runs along the left-right line, measure from
+  "Center (Front/Back)" - 90 is the square elbow, 45 the 45, and so on.
+  angleDegrees is the way the line runs in plan, in degrees from the
+  left-right line towards the back, as CREATE_REFERENCE_PLANES's angled planes
+  are written: 90 runs straight to the back, 45 up to the right.
+
+  **THE PARAMETERS MUST ALREADY HOLD WHAT THE LINE IS** - the angle it makes
+  with anglePlane, and its length - because a label moves the line to the
+  parameter's value; a difference is refused with both numbers before
+  anything is made. One label per parameter: one that already labels a
+  dimension is refused. Without lengthParameter the length stays as drawn.
+
+  **ITS FOUR WORK PLANES COME BACK BY NAME**: "Reference Line <id> End" and
+  "... Start", square to the line at each end; "... Flat", the horizontal
+  plane through it; "... Upright", the vertical plane along it.
+  CREATE_FAMILY_FORMS takes them as its workPlane. Build a form on the End
+  plane while the angle is square, then change the angle: the form turns with
+  the line. A connector goes on that form's end face with ADD_FAMILY_CONNECTOR
+  (form= and facing=), and turns with it.
+
+  **ALL OR NOTHING, READ BACK AFTER EVERY STEP.** Revit regenerates after the
+  line, each lock and each label, and the line must still lie exactly where it
+  was drawn - a lock or label made before Revit regenerated was seen to turn
+  the line round to point the other way. Every lock reads back locked, every
+  label reads back its parameter and value, all four work planes must be
+  found, and no form of the family may move. Anything else fails the call
+  with nothing kept.
+
+  ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    # Where the line starts, "X,Y" in millimetres in the floor plan. Left out
+    # ("none") it is the family's origin.
+    - name: startMm
+      type: string
+      source: request
+      optional: true
+      absent: none
+    # The way the line runs in plan, in degrees from the left-right line
+    # towards the back: 90 runs straight to the back.
+    - name: angleDegrees
+      type: double
+      source: request
+    # How long the line is, in millimetres - an elbow's centre to end.
+    - name: lengthMm
+      type: double
+      source: request
+    # The two upright planes that cross at the start, commas between -
+    # "Center (Left/Right), Center (Front/Back)". Its start is locked to both.
+    - name: startPlanes
+      type: IList<string>
+      source: request
+    # The upright plane through the start that the angle is measured from -
+    # one the line crosses, never one it lies along.
+    - name: anglePlane
+      type: string
+      source: request
+    # The Angle family parameter that turns the line. It must already hold
+    # the angle the line makes with anglePlane.
+    - name: angleParameter
+      type: string
+      source: request
+    # A Length family parameter for the line's length, holding lengthMm.
+    # Left out ("none"), the length stays as drawn.
+    - name: lengthParameter
+      type: string
+      source: request
+      optional: true
+      absent: none
+  provides:
+    - name: lineId
+      # The reference line's unique id. Empty when nothing was made.
+      role: result
+      type: string
+    - name: workPlanes
+      # Its four work planes, by the names CREATE_FAMILY_FORMS takes, each
+      # with the way it faces and a point it passes through.
+      role: result
+      type: IList<string>
+    - name: labelled
+      # Each lock and label made, read back.
+      role: result
+      type: IList<string>
+    - name: notAFamily
+      role: accounting
+      type: bool
+    - name: refused
+      # Why nothing was made, in plain words. Empty when the call ran.
+      role: accounting
+      type: string
+    - name: findings
+      type: IList<string>
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  `FamilyItemFactory.NewModelCurve`, `ModelCurve.ChangeToReferenceLine` /
+  `IsReferenceLine`, `ItemFactoryBase.NewAlignment`, `NewAngularDimension`
+  (View, Arc, Reference, Reference), `NewDimension`, `Dimension.FamilyLabel`,
+  `Curve.GetEndPointReference`, `Reference.ParseFromStableRepresentation`,
+  `SketchPlane.Create(Document, Reference)` and `SubTransaction` read the same
+  2020 through 2027. A parameter's kind is read by reflection - SpecTypeId
+  from 2022, ParameterType before - as LABEL_FAMILY_DIMENSION reads it. The
+  four work planes are found among the line's written references
+  `<id>:<n>:SURFACE`, n from 0 to 40, by where each lies: on Revit 2024 they
+  were n = 2 (flat), 7 (upright), 12 (start) and 17 (end), measured
+  2026-12-12; which numbers Revit 2020 gives is not measured, and the card
+  never relies on the numbers. Run on Revit 2024 only (NEEDS-CHECKING Group
+  SW).
+
+# ROUTING - see SET_FAMILY_SETTINGS for the whole family-building table.
+#
+#   "draw a reference line at the elbow angle"        -> here
+#   "a reference line that turns with Angle"          -> here
+#   "a reference plane at 30 degrees"                 -> CREATE_REFERENCE_PLANES
+#                                                        axis=angle - a plane,
+#                                                        not a line, and fixed
+#   "label the angle between these two planes"        -> LABEL_FAMILY_DIMENSION
+#   "sketch the hub on the reference line's end"      -> CREATE_FAMILY_FORMS,
+#                                                        workPlane "Reference
+#                                                        Line <id> End"
+
+utterances:
+  - draw a reference line in the family at the elbow angle
+  - add a reference line that turns with the Angle parameter
+  - make a reference line pinned at the origin and label its angle
+  - reference line for the second end of the elbow fitting
+  - create an angled reference line locked to the center planes with an angle label
+  - draw a reference line and label its angle and length with parameters
