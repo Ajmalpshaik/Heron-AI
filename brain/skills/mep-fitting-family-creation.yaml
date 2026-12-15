@@ -374,7 +374,7 @@ purpose: |
   family-creation Stages 11 to 13 hold. A fitting adds:
   STAGE 11 - FLEX TESTING
   1. Flex it at the sizes a run will ask of it.
-     -> FLEX_FAMILY (PROVEN): at the SMALLEST and the LARGEST size in the
+     -> FLEX_FAMILY (DRAFT): at the SMALLEST and the LARGEST size in the
         table and one between; an elbow at 11.25, 22.5, 30, 45, 60 and 90
         degrees - Revit's own specific angles - and at the smallest angle the
         modeller allows; a rectangular duct fitting at a width and height
