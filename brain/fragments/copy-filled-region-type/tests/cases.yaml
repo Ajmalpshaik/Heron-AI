@@ -1,0 +1,62 @@
+# COPY_FILLED_REGION_TYPE - built 2026-12-15 with no Revit. NOT RUN.
+# D-30: the negative case is what catches "succeeded and did nothing" - and,
+# for a copy, "brought something nobody named" or "replaced the family's own".
+#
+# THE ARRANGEMENT IS HALF OF EVERY CASE (NEEDS-CHECKING Group SZ), on SCRATCH
+# files only, under %TEMP%\heron-work\sz, never a working model or a real
+# family:
+#   "Heron SZ Source.rvt"  a new project from the metric template, which holds
+#                          "Solid Black" (foreground <Solid fill>) and
+#                          "Diagonal Up". Open in Revit.
+#   "Heron SZ Empty.rfa"   a DISK COPY of a family that holds no filled
+#                          region type at all - the 6 kg extinguisher's, or a
+#                          new Generic Model with its filled region types
+#                          deleted by hand. Open, in front.
+# Every run below is in "Heron SZ Empty" and rolled back unless said.
+
+positive:
+  - given: 'sourceDocumentTitle "Heron SZ Source", typeName "Solid Black"'
+    expect: >
+      copiedTypeId one id; copiedType '"Solid Black": foreground "<Solid
+      fill>" (solid fill), colour RGB 0-0-0 ...'; findings say it was taken
+      by its name and name what came with it, if anything; the Type
+      Selector of a filled region in the family lists Solid Black; one entry in the family's undo list, none in
+      the project's
+
+  - given: 'sourceDocumentTitle "Heron SZ Source.rvt", typeName left out'
+    expect: >
+      Solid Black again, the ".rvt" taken as the same name, findings saying
+      "by default - \"Solid Black\", whose foreground is the solid fill"
+
+  - given: 'sourceDocumentTitle "Heron SZ Source", typeName "Solid Black", newName "SZ Solid"'
+    expect: >
+      copiedType reads '"SZ Solid": ...'; no type called Solid Black in the
+      family
+
+  - given: 'the copy above KEPT, then DRAW_FAMILY_FILLED_REGION regionType "Solid Black", a rect on Ref. Level'
+    expect: >
+      the region drawn and read back solid - the reason this card exists
+
+negative:
+  - given: 'sourceDocumentTitle "Heron SZ Source", typeName "Solid Black", after Solid Black has been KEPT once'
+    expect: >
+      refused - the family already has "Solid Black", naming
+      DRAW_FAMILY_FILLED_REGION and DUPLICATE_TYPE; copiedTypeId invalid,
+      the family's own type exactly as it was
+
+  - given: 'sourceDocumentTitle "Heron SZ Source", typeName "No Such Type"'
+    expect: >
+      refused, listing the source's types; nothing copied
+
+  - given: 'sourceDocumentTitle "Heron SZ", typeName "Solid Black"'
+    expect: >
+      refused - the source is named EXACTLY, and a part of its name is not
+      it; the open projects named
+
+  - given: 'the same call with the PROJECT "Heron SZ Source" in front'
+    expect: >
+      refused, notAFamily true, naming TRANSFER_PROJECT_STANDARDS
+
+  - given: 'newName "SZ:Solid"'
+    expect: >
+      refused before anything is copied - a colon cannot be in a type's name

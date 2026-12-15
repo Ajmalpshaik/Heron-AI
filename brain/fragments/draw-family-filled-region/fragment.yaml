@@ -171,6 +171,11 @@ compatibility-note: >
 #
 #   "add a solid fill to this detail item family" -> here
 #   "put a masking region in this family"         -> here
+#   "this family has no fill types, bring Solid   -> COPY_FILLED_REGION_TYPE
+#    Black in from the other project"                first, from an open
+#                                                    project - this card's
+#                                                    "It holds: none" refusal
+#                                                    has no other way out
 #   "put a filled region here"                    -> here since version 2, a
 #                                                    project's view (was
 #                                                    CREATE_FILLED_REGION)

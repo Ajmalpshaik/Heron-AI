@@ -1,0 +1,186 @@
+heron-agent: HERON-REVIT-FAM-012
+heron-step: 17
+heron-status: DRAFT
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-ELE-183
+semantic-identity: "copy a fill type - Solid Black - from another open project into the family being edited, when the family holds no such type to start from"
+kind: action
+domain: revit.families
+capability: COPY_FILLED_REGION_TYPE
+# NEW 2026-12-15 (row 5b-2261, NEEDS-CHECKING Group SZ). Asked for by Ajmal PS
+# on a QPDC fire-fighting family, Revit 2024: the hatch in a 6 kg fire
+# extinguisher's plan symbol was to become a solid fill. The family held NO
+# filled region type at all, so DRAW_FAMILY_FILLED_REGION refused ("No filled
+# region type is called ... It holds: none"), and DUPLICATE_TYPE could not help
+# - a duplicate needs a type to start from. Revit's API has no
+# FilledRegionType.Create. What it has is a copy between two open documents,
+# ElementTransformUtils.CopyElements(source, ids, target, Transform.Identity,
+# CopyPasteOptions), which takes a type as readily as an element.
+#
+# NOT A DUPLICATE TOOL. TRANSFER_PROJECT_STANDARDS already copies filled region
+# types between documents, but it copies INTO A PROJECT and refuses a family by
+# design ("This copies project standards into a PROJECT"), and it is PROVEN -
+# widening it would put its proof out of date and take it out of use until it
+# is proved again. This card does the one thing it refuses: ONE named type,
+# into the family in the Family Editor. A project target is refused here, naming
+# TRANSFER_PROJECT_STANDARDS.
+#
+# THE TYPE: named, or left out for the first type whose FOREGROUND pattern is
+# the solid fill - "Solid Black" itself when the source has it, otherwise the
+# first such type by name, masking types never. Which one was taken is said.
+# A name the source has exactly always wins over that default.
+#
+# THE NAME IS CHECKED BEFORE ANYTHING IS COPIED. The name it will have here -
+# newName if given, the source's own otherwise - already in the family is
+# refused: a type of that name is already there to draw with, and
+# DUPLICATE_TYPE makes another from it. The source's own name already here is
+# refused too even when newName is given: Revit would map the copy onto the
+# family's own type and bring nothing.
+#
+# THE DUPLICATE TYPES BOX. The type brings what it uses - its fill pattern - and
+# a pattern of the same name already in the family can raise Revit's
+# "Duplicate Types" question. The add-in's ambient `duplicateTypes` answers it
+# "use this family's" (D-228), so nothing already here is overwritten.
+#
+# READ BACK, ALL OR NOTHING. The copied type is found again in the family by
+# its id: a filled region type, of the name asked, its foreground pattern
+# resolving to a pattern in THIS family. Anything else throws and the call is
+# rolled back. Whatever else arrived with it - a fill pattern - is named.
+#
+# THE SOURCE IS ONLY READ. ASSUMES AN OPEN TRANSACTION and does not open one
+# (Golden Rule 16); the undo is the family's, one entry.
+version: 1
+source: OFFICIAL
+risk: MODIFY
+
+purpose: >
+  Copies ONE filled region type - "Solid Black", say - from another project
+  open in the same Revit into the family open in the Family Editor, and can
+  give it a new name there. For a family that has no filled region type at
+  all, where DRAW_FAMILY_FILLED_REGION refuses for want of one and
+  DUPLICATE_TYPE has nothing to start from.
+
+  **THE TYPE IS NAMED, OR THE SOLID ONE IS FOUND.** Left out, it takes the
+  source's "Solid Black" if it has one, otherwise the first type, by name,
+  whose foreground pattern is the solid fill - never a masking type - and says
+  which.
+
+  **A NAME ALREADY IN THE FAMILY IS REFUSED, BEFORE ANYTHING IS COPIED** - the
+  name it would have here, and the source's own name. That type is there to
+  use already, and DUPLICATE_TYPE makes another from it.
+
+  **READ BACK, ALL OR NOTHING**: the type is found again in the family - its
+  name, its foreground and background patterns, whether the foreground is
+  solid, its colour - and anything that does not read as asked fails the call.
+  What came with it, a fill pattern, is named. The other project is only read.
+
+  ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: app
+      type: Application
+    # The other open project's name EXACTLY, with or without ".rvt" / ".rte".
+    - name: sourceDocumentTitle
+      type: string
+      source: request
+    # The filled region type's name in that project - "Solid Black". Left out,
+    # "solid fill": "Solid Black" if it is there, else the first type by name
+    # whose foreground pattern is the solid fill, never a masking type. A type
+    # really called "solid fill" is still taken by its name.
+    - name: typeName
+      type: string
+      source: request
+      optional: true
+      absent: solid fill
+    # The name it is to have in the family. Left out, "none": its own.
+    - name: newName
+      type: string
+      source: request
+      optional: true
+      absent: none
+    # Revit's "Duplicate Types" question, answered by the add-in - a fragment
+    # cannot declare the class it needs. It always keeps the family's own
+    # (D-228).
+    - name: duplicateTypes
+      type: IDuplicateTypeNamesHandler
+      source: ambient
+  provides:
+    - name: copiedTypeId
+      # The new type in the family - a thing it MADE (D-52).
+      role: result
+      type: ElementId
+    - name: copiedType
+      # As read back in the family: its name, its foreground and background
+      # patterns, whether the foreground is solid, its colour.
+      role: result
+      type: string
+    - name: alsoCopied
+      # What else arrived with it - a fill pattern - by name.
+      role: accounting
+      type: IList<string>
+    - name: notAFamily
+      # True when the document in front was a project - refused, naming
+      # TRANSFER_PROJECT_STANDARDS (D-52: where it looked).
+      role: accounting
+      type: bool
+    - name: refused
+      # Why nothing was copied, in plain words. Empty when the call ran.
+      role: accounting
+      type: string
+    - name: findings
+      type: IList<string>
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release.
+  ElementTransformUtils.CopyElements(Document, ICollection<ElementId>,
+  Document, Transform, CopyPasteOptions), CopyPasteOptions
+  .SetDuplicateTypeNamesHandler, Application.Documents, Document.IsLinked,
+  IsFamilyDocument, Title, PathName, FilledRegionType.ForegroundPatternId,
+  BackgroundPatternId, ForegroundPatternColor and IsMasking,
+  FillPatternElement.GetFillPattern and FillPattern.IsSolidFill are the
+  calls TRANSFER_PROJECT_STANDARDS and DRAW_FAMILY_FILLED_REGION already use,
+  or members FilledRegionType has had since 2019; tools/check-fragments-compile.py
+  builds this card against every release 2020 to 2027. NOT SEEN IN REVIT:
+  a filled region type copied from a project INTO A FAMILY - the API allows a
+  copy between any two open documents, and Revit's own copy and paste of a
+  filled region from a project into a family brings its type, but no Heron
+  card has done this one (NEEDS-CHECKING Group SZ, SZ1). Not seen either:
+  whether the fill pattern it brings raises the Duplicate Types box in a
+  family, and so whether D-228's answer is ever needed here (SZ4). No
+  ElementId is turned into an int.
+
+# ROUTING - see SET_FAMILY_SETTINGS for the whole family-building table.
+#
+#   "make a solid fill type in this family"           -> here
+#   "copy Solid Black from the project into this      -> here
+#    family"
+#   "this family has no fill types, bring Solid Black -> here, then
+#    in from the other project"                          DRAW_FAMILY_FILLED_REGION
+#   "add a solid fill to this detail item family"     -> DRAW_FAMILY_FILLED_REGION
+#                                                        - drawing a region; here
+#                                                        first only when the family
+#                                                        has no type to draw with
+#   "make another filled region type from Solid Black" -> DUPLICATE_TYPE - the
+#                                                        family already has one
+#   "transfer the filled region types into this       -> TRANSFER_PROJECT_STANDARDS
+#    project"                                            kinds "filled region
+#                                                        types" - a PROJECT target
+#   "make a 45 degree hatch pattern"                  -> CREATE_FILL_PATTERN - the
+#                                                        pattern, not a type
+#   "which projects are open"                         -> REPORT_OPEN_DOCUMENTS
+
+utterances:
+  - make a solid fill type in this family
+  - copy the Solid Black type from the project into this family
+  - this family has no fill types, bring Solid Black in from the other project
+  - copy a filled region type over from another open project
+  - bring the solid fill type across from the project
