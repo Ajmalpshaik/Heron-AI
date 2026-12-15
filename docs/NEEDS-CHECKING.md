@@ -1962,3 +1962,7 @@ Step 6 is finished, and not before. At that point:
 ## Group SX - PLACE_FAMILY_INSTANCES version 10 nests a family on a reference line's own plane, and it turns with the line - PROVEN ON REVIT 2024 (2026-12-12), Revit 2020 owed
 
 **Its own file:** [`needs-checking/group-sx.md`](needs-checking/group-sx.md)
+
+## Group SY - FLEX_FAMILY version 5 says a labelled angle's mismatch in degrees - DRAFT, run owed on Revit 2024 and 2020
+
+**Its own file:** [`needs-checking/group-sy.md`](needs-checking/group-sy.md)

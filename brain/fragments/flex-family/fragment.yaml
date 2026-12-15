@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-FAM-012
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,10 +9,23 @@ semantic-identity: "flex the family through these sizes, read the geometry back,
 kind: action
 domain: revit.families
 capability: FLEX_FAMILY
-version: 4
+version: 5
 source: OFFICIAL
 risk: MODIFY
 
+# VERSION 5 (2026-12-15) - A LABELLED ANGLE'S MISMATCH IS SAID IN DEGREES,
+# and back to DRAFT. FRAGMENT-ISSUES row 5b-2257, issue #2004: seen
+# 2026-12-12 on Revit 2024 flexing a threaded elbow's Angle from 90 to 60,
+# where an angled reference plane jammed - the check said the dimension
+# labelled with the angle read so many "mm" and the parameter held so many
+# "mm", where they read 45 and 75 degrees. Version 4 passed every label's
+# reading and value through the feet-to-millimetre conversion, and an angle's
+# are radians; it also held them to a length's tolerance. Version 5 reads the
+# label's kind: an angle is said in degrees - "the angle labelled Angle reads
+# 45 degrees and the parameter holds 75 degrees" - and held to 0.01 degrees.
+# The verdict was right before; only the words and numbers move. Version 4 was
+# PROVEN (the proof block below, kept as the record); its C# moved, so it is
+# DRAFT until NEEDS-CHECKING Group SY is run (D-30).
 # VERSION 4 (2026-12-04) - A DUCT SIZE OR PIPE SIZE PARAMETER IS TRIED AS A
 # LENGTH, and back to DRAFT. FRAGMENT-ISSUES row 5b-2160, issue #1746: seen
 # 2026-12-03 on Revit 2020 in a scratch family, `Supply_Air_Width=200` - a
