@@ -9,7 +9,7 @@ semantic-identity: "copy a fill type - Solid Black - from another open project i
 kind: action
 domain: revit.families
 capability: COPY_FILLED_REGION_TYPE
-# NEW 2026-12-15 (row 5b-2261, NEEDS-CHECKING Group SZ). Asked for by Ajmal PS
+# NEW 2026-12-15 (NEEDS-CHECKING Group SZ, issue #2014). Asked for by Ajmal PS
 # on a QPDC fire-fighting family, Revit 2024: the hatch in a 6 kg fire
 # extinguisher's plan symbol was to become a solid fill. The family held NO
 # filled region type at all, so DRAW_FAMILY_FILLED_REGION refused ("No filled
@@ -47,7 +47,9 @@ capability: COPY_FILLED_REGION_TYPE
 # READ BACK, ALL OR NOTHING. The copied type is found again in the family by
 # its id: a filled region type, of the name asked, its foreground pattern
 # resolving to a pattern in THIS family. Anything else throws and the call is
-# rolled back. Whatever else arrived with it - a fill pattern - is named.
+# rolled back. A fill pattern the family did not have before is named - found
+# by the family's patterns before and after, since the copy hands back only
+# the type's own id.
 #
 # THE SOURCE IS ONLY READ. ASSUMES AN OPEN TRANSACTION and does not open one
 # (Golden Rule 16); the undo is the family's, one entry.

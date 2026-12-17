@@ -27,8 +27,9 @@ before anything is copied, and reads the type back in the family. It compiles on
 owner's family or a working model**, under `%TEMP%\heron-work\sz`:
 - *Heron SZ Source.rvt* - a new project from the metric template, which holds "Solid Black" and "Diagonal Up".
   Open in Revit.
-- *Heron SZ Empty.rfa* - a DISK COPY of a family that holds no filled region type at all (the 6 kg
-  extinguisher's, or a new Generic Model with its filled region types deleted by hand). Open, in front.
+- *Heron SZ Empty.rfa* - a DISK COPY of a family that holds no filled region type at all - the 6 kg
+  extinguisher's is the sure route. A new Generic Model with its filled region types deleted by hand would also
+  do, but whether Revit lets the last one be deleted is not checked. Open, in front.
 
 The cases are in the card's [`tests/cases.yaml`](../../brain/fragments/copy-filled-region-type/tests/cases.yaml).
 

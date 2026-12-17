@@ -215,6 +215,12 @@ else
                 bool sourceSolid = isSolid(source, chosen.ForegroundPatternId);
                 int typesBefore = hereTypes.Count;
 
+                // The family's fill patterns before the copy. CopyElements hands
+                // back the copies of the ids passed in, not what they drag along,
+                // so what came with the type is found by the difference.
+                var patternsBefore = new HashSet<ElementId>(
+                    new FilteredElementCollector(doc).OfClass(typeof(FillPatternElement)).ToElementIds());
+
                 var options = new CopyPasteOptions();
                 if (duplicateTypes != null) options.SetDuplicateTypeNamesHandler(duplicateTypes);
                 var ids = new List<ElementId>();
@@ -248,6 +254,12 @@ else
                         if (asType != null) { landed = asType; landedCount++; continue; }
                         alsoCopied.Add(back.GetType().Name + " \"" + nameOf(back) + "\"");
                     }
+                }
+                foreach (var pid in new FilteredElementCollector(doc).OfClass(typeof(FillPatternElement)).ToElementIds())
+                {
+                    if (patternsBefore.Contains(pid)) continue;
+                    if (arrived != null && arrived.Contains(pid)) continue;
+                    alsoCopied.Add("fill pattern " + patternSaid(doc, pid));
                 }
                 if (landed == null)
                     throw new InvalidOperationException("Revit reported the copy of \"" + fromName + "\" done, but no filled " +
@@ -305,7 +317,8 @@ else
                 findings.Add("Copied \"" + fromName + "\" from '" + source.Title + "' into the family '" + doc.Title + "'" +
                              (askedNew.Length > 0 ? " as \"" + gotName + "\"" : "") + " - read back: " + copiedType + ".");
                 findings.Add("Taken " + howChosen + ".");
-                findings.Add(alsoCopied.Count == 0 ? "Nothing else came with it."
+                findings.Add(alsoCopied.Count == 0
+                    ? "No new fill pattern came with it - its foreground " + patternSaid(doc, fg) + " is one the family already had."
                     : "Came with it: " + string.Join(", ", alsoCopied.ToArray()) + ".");
                 if (duplicateTypes != null)
                 {
