@@ -1966,3 +1966,7 @@ Step 6 is finished, and not before. At that point:
 ## Group SY - FLEX_FAMILY version 5 says a labelled angle's mismatch in degrees - DRAFT, run owed on Revit 2024 and 2020
 
 **Its own file:** [`needs-checking/group-sy.md`](needs-checking/group-sy.md)
+
+## Group SZ - COPY_FILLED_REGION_TYPE version 1 copies a filled region type from an open project into the family in front - BUILT, NOT RUN IN REVIT (2026-12-15)
+
+**Its own file:** [`needs-checking/group-sz.md`](needs-checking/group-sz.md)

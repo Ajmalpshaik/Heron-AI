@@ -1011,6 +1011,9 @@ purpose: |
   3. Add filled regions where appropriate.
      -> DRAW_FAMILY_FILLED_REGION (PROVEN) - in a 3D family from Revit 2023,
         a masking region from 2024.
+     -> COPY_FILLED_REGION_TYPE (DRAFT) - first, when the family holds no
+        filled region type to draw with ("It holds: none"): copies "Solid
+        Black" from a project open beside it.
   4. Add labels and text.
      -> ADD_FAMILY_MODEL_TEXT (DRAFT) - a nameplate, a panel's legend, a
         label that must stand out in 3D: one call for every text, each on a
