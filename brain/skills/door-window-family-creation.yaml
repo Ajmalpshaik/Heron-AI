@@ -26,6 +26,16 @@ purpose: |
   and the curtain wall door or window that fills a panel. The owner's family
   creation standard (Ajmal PS, 2026-11-28), with what a door or a window adds.
 
+  HERON'S FAMILY DEFAULTS (D-245) HOLD HERE (2026-12-18): family-creation's
+  section 0, its stage "defaults" - the whole submittal listed first,
+  the internet used without asking, the form plan, every part its own
+  nested family, detail like the real product with Coarse, Medium and
+  Fine, a picture after every part, Heron's plane styles and Is
+  Reference, OmniClass set, every parameter wired, housekeeping of the
+  build's own leftovers, a kept test project with every connector
+  joined, the windows closed and the full report. Where a line below
+  says otherwise, section 0 wins.
+
   HOW TO READ IT. This method keeps family-creation's stages, in their order,
   and says only what a door or a window adds. "family-creation Stage N" is
   served by heron_method(job="family-creation", stage=N): follow that stage
@@ -119,14 +129,16 @@ purpose: |
      holds.
      -> REPORT_FAMILY_TEMPLATE (PROVEN), its classificationCodes line, run
         again after any category change; SET_FAMILY_SETTINGS (PROVEN)
-        "OmniClass Number=<code>" once the modeller confirms it - never
-        guessed (D-33).
+        "OmniClass Number=<code>" - SET, never left blank: the office list's
+        code, else the one Revit's taxonomy gives that fits, named in Stage
+        0's list and the report (family-creation Stage 1 item 3, D-33 asks
+        once).
   2. Add the sizes the template has not got.
      -> REPORT_SHARED_PARAMETER_FILE (PROVEN) first; ADD_FAMILY_PARAMETERS
         (PROVEN, Admin): Frame Width, Frame Depth, Leaf Thickness and the sash
         sizes as TYPE lengths. Width, Height, Rough Width and Rough Height are
         already there.
-     -> SET_FAMILY_TYPE_VALUES (DRAFT): every value before any label.
+     -> SET_FAMILY_TYPE_VALUES (PROVEN): every value before any label.
   3. Tie the rough opening to the door.
      -> SET_FAMILY_FORMULA (PROVEN): "Rough Width = Width + 2 * Frame Width".
 
@@ -137,7 +149,7 @@ purpose: |
      window's head and sill.
      -> CREATE_REFERENCE_PLANES (PROVEN); SET_FAMILY_PLANE_REFERENCE (PROVEN),
         Heron's default gray for every plane the build adds;
-        LABEL_FAMILY_DIMENSION (DRAFT).
+        LABEL_FAMILY_DIMENSION (PROVEN).
      * Width or Height wanted as INSTANCE parameters: they are built in to
        the category and cannot be switched, so an instance length holding the
        same value takes over the template's dimension -
@@ -167,7 +179,7 @@ purpose: |
         subcategory (Stage 4).
   4. Any other form - a curved part included.
      -> CREATE_FAMILY_FORMS (PROVEN); a round size labelled with
-        LABEL_FAMILY_RADIUS (DRAFT) in Stage 5.
+        LABEL_FAMILY_RADIUS (PROVEN) in Stage 5.
 
   STAGE 4 - OBJECT STYLES AND SUBCATEGORIES
   family-creation Stage 4 holds. A door or window adds:
@@ -198,12 +210,13 @@ purpose: |
   STAGE 8 - NESTED FAMILIES
   family-creation Stage 8 holds. A door adds:
   1. A LEAF THAT SWAPS - glazed, solid, louvred.
-     -> PLACE_FAMILY_INSTANCES (DRAFT, version 9 - until Group RY is signed, one run behind Keep or Discard, D-119), the leaf nested in the door family;
+     -> PLACE_FAMILY_INSTANCES (PROVEN, version 10), the leaf nested in the door family;
         LOCK_NESTED_FAMILY_TO_PLANES (PROVEN); LINK_FAMILY_PARAMETER (PROVEN)
         for its sizes.
      -> ADD_FAMILY_TYPE_PARAMETER (DRAFT), so each type chooses its leaf:
-        refused by revit_change until proved - try it once on the saved
-        family, or the modeller makes the Family Type parameter by hand.
+        refused by revit_change until proved - try it once behind Keep or Discard and keep the run toward its proof -
+        never a by-hand step as the plan (family-creation, the owner's
+        standing rules).
      * Hardware is usually nested too.
 
   STAGE 9 - MATERIALS AND GRAPHICS
@@ -231,7 +244,7 @@ purpose: |
 
   STAGE 11 - FLEX TESTING
   family-creation Stage 11 holds.
-     -> SET_FAMILY_TYPE_VALUES (DRAFT) for the types; FLEX_FAMILY (PROVEN) at
+     -> SET_FAMILY_TYPE_VALUES (PROVEN) for the types; FLEX_FAMILY (PROVEN) at
         the smallest and largest sizes - the frame, leaf, glass and the
         template's opening must all follow.
 

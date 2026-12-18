@@ -62,3 +62,12 @@ rolled back except where kept is said. **Select Connected was not pressed by any
 | RJ8 | `revit_change(capability="CONNECT_OPEN_ENDS")`, nothing selected, no `expect_from` - **called as the door's own Python function in a fresh process** (`heron_mcp_server.revit_change`), because this session's chat refused every change for running older code: *"Cannot run: 'elements (IList<Element>)' was never supplied. Nothing is selected in Revit ..."*, `outcome: REFUSED`, and under it *"Elements you know by ID: run FILTER_ELEMENTS_BY_ID with elementIds=<ids> through revit_read first, then this with expect_from="filter-elements-by-id where elementIds=<the same ids>" - no selection step. ..."*. `heron_resolve CONNECT_OPEN_ENDS` (in the chat) shows the same line; `heron_resolve CREATE_MEP_RUNS` shows the `runs` words with both examples | **PASS** |
 
 **Signing is the owner's**, from the worktree that holds the draft: `python brain/heron_validate.py accept create-mep-runs --by "Ajmal PS"`.
+
+### Seen in use - 2026-12-18: Revit 2024, not a proof (RJ6 still owed)
+
+Reported by the owner's QPDC family session of 2026-12-18 (Revit 2024, *Project5*, session 10896):
+`CREATE_MEP_RUNS` drew six pipes, DN15 to DN50, each 1 m, and all six were **KEPT and read back at their
+sizes**. This is a use in a real chat, **not a proof run**: no negative case, no run record and no fingerprint
+were taken, so it does not count under D-30 and nothing is added to the card's `releases:`. It does say the
+Revit 2024 rung of **RJ6** is likely to pass when it is run. Written 2026-12-18 by the session that brought the
+family methods into line with the owner's standing rules; nothing was sent to Revit by it.
