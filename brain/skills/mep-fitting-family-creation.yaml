@@ -29,6 +29,16 @@ purpose: |
   connected when the run moves. The owner's family creation standard (Ajmal
   PS, 2026-11-28), with what a fitting adds.
 
+  HERON'S FAMILY DEFAULTS (D-245) HOLD HERE (2026-12-18): family-creation's
+  section 0, its stage "defaults" - the whole submittal listed first,
+  the internet used without asking, the form plan, every part its own
+  nested family, detail like the real product with Coarse, Medium and
+  Fine, a picture after every part, Heron's plane styles and Is
+  Reference, OmniClass set, every parameter wired, housekeeping of the
+  build's own leftovers, a kept test project with every connector
+  joined, the windows closed and the full report. Where a line below
+  says otherwise, section 0 wins.
+
   HOW TO READ IT. This method keeps family-creation's stages, in their order,
   and says only what a fitting adds. "family-creation Stage N" is served by
   heron_method(job="family-creation", stage=N): follow that stage there, then
@@ -137,7 +147,7 @@ purpose: |
         in front, and revit_use_this_model puts the chat on it - or the
         modeller opens it. Nothing in it is changed or saved. Then four reads:
         REPORT_FAMILY_TEMPLATE (PROVEN) - category, Part Type;
-        REPORT_FAMILY_CONNECTORS (DRAFT) - how many connectors, where each
+        REPORT_FAMILY_CONNECTORS (PROVEN) - how many connectors, where each
         sits, which way it points, its system, which is primary, each one's
         Angle and the parameters sizing it; REPORT_FAMILY_TABLES_IN_PROJECT
         (PROVEN) - the table's columns and units; REPORT_FAMILY_FORMS
@@ -171,8 +181,10 @@ purpose: |
        error. Pipe fittings take Spud where duct fittings take Tap.
      * OmniClass: family-creation Stage 1 item 3 - REPORT_FAMILY_TEMPLATE
        (PROVEN)'s classificationCodes line, run again after the category
-       changed, and SET_FAMILY_SETTINGS "OmniClass Number=<code>" once the
-       modeller confirms it, never guessed (D-33).
+       changed, and SET_FAMILY_SETTINGS "OmniClass Number=<code>" - SET, never left blank: the office list's
+       code, else the one Revit's taxonomy gives that fits, named in Stage
+       0's list and the report (family-creation Stage 1 item 3, D-33 asks
+       once).
   2. PARAMETERS. THE RULE: EVERYTHING THE RUN DRIVES IS INSTANCE.
      -> REPORT_SHARED_PARAMETER_FILE (PROVEN) first; ADD_FAMILY_PARAMETERS
         (PROVEN, Admin).
@@ -188,7 +200,7 @@ purpose: |
      * The table's name goes in a TYPE TEXT parameter - "Lookup Table Name" -
        because size_lookup refuses the bare name (seen in Revit 2024, docs/43
        §5).
-     -> SET_FAMILY_TYPE_VALUES (DRAFT): a real size and a real angle before
+     -> SET_FAMILY_TYPE_VALUES (PROVEN): a real size and a real angle before
         any form is drawn.
   3. THE SIZE TABLE.
      -> WRITE_FAMILY_SIZE_TABLE (PROVEN) imports the modeller's CSV - headers
@@ -229,7 +241,7 @@ purpose: |
      by its centre-to-end length.
      -> CREATE_REFERENCE_PLANES (PROVEN); SET_FAMILY_PLANE_REFERENCE (PROVEN),
         Heron's default gray for every plane the build adds;
-        LABEL_FAMILY_DIMENSION (DRAFT).
+        LABEL_FAMILY_DIMENSION (PROVEN).
   STAGE 3 - GEOMETRY CREATION
   1. Straight parts.
      -> EXTRUDE_BETWEEN_PLANES (PROVEN), or a CREATE_FAMILY_FORMS (PROVEN)
@@ -285,7 +297,7 @@ purpose: |
   1. Lock every straight part to its planes.
      -> LOCK_FORM_TO_PLANES (PROVEN).
   2. A pipe's diameter.
-     -> LABEL_FAMILY_RADIUS (DRAFT), in the sketch.
+     -> LABEL_FAMILY_RADIUS (PROVEN), in the sketch.
   3. The elbow's arc follows Angle.
      -> LINK_FAMILY_PARAMETER (PROVEN), forms= the revolve's id: its end angle
         tied to Angle, so the arc opens and closes with the run; a duct
@@ -308,7 +320,7 @@ purpose: |
         degrees.
      * Each points OUT of the fitting along its leg.
   2. Its roles.
-     -> SET_FAMILY_CONNECTOR_ROLES (DRAFT, version 9) - while DRAFT,
+     -> SET_FAMILY_CONNECTOR_ROLES (PROVEN, version 10) - while DRAFT,
         revit_change refuses it; do what family-creation Stage 7 says
         meanwhile. Once proved:
        - `primary` naming the end plane of the connector lying on the X axis -
@@ -324,20 +336,22 @@ purpose: |
          "allowSlopeAdjustments=yes" on its pipe connectors, so a run laid to
          a fall joins it a little off square. Whether Revit keeps the tick on
          a Fitting connector is UNSURE (docs/43 §10, Group IR) - the tool
-         reads it back, and REPORT_FAMILY_CONNECTORS (DRAFT) says what
+         reads it back, and REPORT_FAMILY_CONNECTORS (PROVEN) says what
          stayed.
      * A fitting's connectors are NOT linked as a pair and NOT Global: that is
        an accessory's or equipment's way of passing a system through.
   3. Read every connector back.
-     -> REPORT_FAMILY_CONNECTORS (DRAFT): count, position, direction,
+     -> REPORT_FAMILY_CONNECTORS (PROVEN): count, position, direction,
         system, primary, Angle and size parameters, against Revit's own
         fitting read at Stage 0 item 3.
 
   STAGES 8 AND 9 - NESTED FAMILIES, MATERIALS AND GRAPHICS
   family-creation Stages 8 and 9, unchanged - a fitting rarely nests:
-  PLACE_FAMILY_INSTANCES (DRAFT, version 9 - until Group RY is signed, one run behind Keep or Discard, D-119), LOCK_NESTED_FAMILY_TO_PLANES (PROVEN),
+  PLACE_FAMILY_INSTANCES (PROVEN, version 10), LOCK_NESTED_FAMILY_TO_PLANES (PROVEN),
   ADD_FAMILY_TYPE_PARAMETER (DRAFT - refused by revit_change until proved;
-  try it once, or the modeller makes the Family Type parameter by hand);
+  try it once behind Keep or Discard and keep the run toward its proof -
+        never a by-hand step as the plan (family-creation, the owner's
+        standing rules));
   SET_FAMILY_FORM_VISIBILITY (PROVEN), DRAW_FAMILY_SYMBOLIC_LINES (PROVEN),
   DRAW_FAMILY_FILLED_REGION (PROVEN), ADD_FAMILY_FLIP_CONTROL (PROVEN) for its
   plan and graphics.
@@ -388,7 +402,7 @@ purpose: |
         on the type FIRST: find the rule in the fitting's group whose size
         window covers the table's sizes - a size outside every rule gets no
         fitting, silently. Each rule is numbered as ruleIndex counts.
-     -> SET_ROUTING_PREFERENCE (PROVEN, version 3, Group SU on Revit 2024)
+     -> SET_ROUTING_PREFERENCE (DRAFT since 2026-12-18, version 4 - version 3 was proven in Group SU on Revit 2024, Group TI owed)
         points that EXISTING rule at the fitting (no mode), keeping its size
         window; or adds a rule for the fitting with its own range (mode add),
         or sets a rule's range (mode size) - rows 5b-2227, 5b-2228. Narrow
@@ -398,20 +412,19 @@ purpose: |
        two loaded families have a type of that name (version 2, rows 5b-1120
        and 5b-1549).
   3. A run drawn through it, at three sizes and the angles above.
-     -> CREATE_MEP_RUNS (DRAFT, version 4 until NEEDS-CHECKING group RJ
-        proves it - revit_change refuses a DRAFT, D-117; it runs once behind
-        Keep or Discard, D-119) draws the straight pieces of each run, at its
+     -> CREATE_MEP_RUNS (PROVEN, version 4 - its signed proof is on Revit
+        2020; Revit 2024 and the other releases are owed, NEEDS-CHECKING RJ6) draws the straight pieces of each run, at its
         size, meeting where the fitting belongs - it connects nothing; then
-        FIT_MEP_JOINTS (PROVEN) fits the joints, and the type's routing
+        FIT_MEP_JOINTS (DRAFT since 2026-12-18, Group TI owed) fits the joints, and the type's routing
         preference picks the fitting, so a joint fitted with another family,
         or not fitted, says the fitting was not offered at that size. Or the
         modeller draws the run by hand.
      -> FIND_DEAD_ENDS (PROVEN) on the run names any end the fitting left
-        open, and REPORT_CONNECTORS (DRAFT) on a placed fitting shows its
+        open, and REPORT_CONNECTORS (PROVEN) on a placed fitting shows its
         sizes taken from the run.
   4. A project already holding many fittings.
      -> REPORT_FAMILY_TABLES_IN_PROJECT (PROVEN) reads every fitting's table
-        in one pass; FIT_MEP_JOINTS (PROVEN) fits the joints a run was drawn
+        in one pass; FIT_MEP_JOINTS (DRAFT since 2026-12-18, Group TI owed) fits the joints a run was drawn
         without.
   5. BY HAND, BECAUSE NO HERON TOOL SETS IT - each said at this stage, never
      left out:

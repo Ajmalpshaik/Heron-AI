@@ -27,6 +27,10 @@
 // Still version 2, before any proof (the Group SU run, 2026-12-11): a rule at
 // Revit's own All reads "All", not +/-3048...e29 mm, and is not warned about.
 //
+// VERSION 3 (2026-12-18, row 5b-2273, issue #1994): `elements` is optional. With
+// nothing selected every pipe type and duct type in the model is read, and the
+// first finding says so.
+//
 // SIZES ARE INTERNAL FEET, MULTIPLIED BY 304.8. Plain arithmetic at the edge,
 // never a units API - that is the call that breaks at Revit 2021.
 
@@ -72,7 +76,22 @@ Func<double, double, bool> isAllSide = (sideFeet, allFeet) =>
 var seenTypes = new HashSet<ElementId>();
 var typesToReport = new List<MEPCurveType>();
 
-foreach (var element in elements)
+// VERSION 3 (row 5b-2273): NOTHING HANDED IN READS EVERY PIPE AND DUCT TYPE.
+// With nothing selected the add-in refused - "elements never supplied" - and a
+// SELECT_TYPES step was needed first, for a job that only reads. Pipe and duct
+// types only: flex, cable tray and conduit types carry no routing preferences a
+// modeller sets, and would only fill `notRoutable`.
+var handedIn = (elements ?? new List<Element>()).Where(e => e != null).ToList();
+var readAll = handedIn.Count == 0;
+if (readAll)
+{
+    foreach (var found in new FilteredElementCollector(doc).OfClass(typeof(PipeType)).ToElements())
+        handedIn.Add(found);
+    foreach (var found in new FilteredElementCollector(doc).OfClass(typeof(DuctType)).ToElements())
+        handedIn.Add(found);
+}
+
+foreach (var element in handedIn)
 {
     if (element == null) continue;
     var asType = element as MEPCurveType;
@@ -259,6 +278,7 @@ if (missingFamilies.Count > 0)
 
 summary = string.Join("  ||  ", summaryRows.ToArray());
 
-findings.Insert(0, string.Format("{0} pipe/duct type(s) reported; {1} empty group(s), {2} rule(s) "
+findings.Insert(0, string.Format("{0} pipe/duct type(s) reported{4}; {1} empty group(s), {2} rule(s) "
     + "with a missing family, {3} thing(s) handed in that have no routing preferences",
-    typesReported, emptyGroups.Count, missingFamilies.Count, notRoutable.Count));
+    typesReported, emptyGroups.Count, missingFamilies.Count, notRoutable.Count,
+    readAll ? " - nothing was handed in, so every pipe and duct type in the model was read" : ""));

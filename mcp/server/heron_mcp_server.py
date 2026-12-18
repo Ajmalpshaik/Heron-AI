@@ -1951,6 +1951,20 @@ def revit_change(capability: str = "", values: str = "",
                       "'%s' could not be read with certainty - its contract is "
                       "unclear, so nothing has been sent to Revit." % capability)
 
+    # AN EXECUTE CARD THAT CANNOT RUN INSIDE A TRANSACTION (row 5b-2269):
+    # ACTIVATE_DOCUMENT went from here into one and Revit refused it, "The
+    # active document is currently modifiable", where revit_show does it in one
+    # call. A chat's call only: the Commands panel has no show door to name,
+    # and what it meets in Revit is unchanged (heron_tools.transaction_refusal
+    # says why nothing wider is refused here - row 5b-1161 is the owner's).
+    if _from_chat():
+        in_transaction = tools.transaction_refusal(
+            bridge.fragment_risk(os.path.join(root, "brain", "fragments", folder,
+                                              "fragment.yaml")),
+            needs, source, capability)
+        if in_transaction:
+            return _ended("refused", in_transaction)
+
     # A NAME NOTHING DECLARES IS DROPPED, AND SAYING SO IS THE WHOLE FIX.
     #
     # `undeclared_values` has done this on the command line since row 71, and

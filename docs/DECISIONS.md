@@ -286,6 +286,7 @@
 | [D-240](#d-240--a-move-refuses-when-the-file-in-front-is-not-the-file-its-preview-was-made-in-and-says-another-copy-or-a-save-as-never-closed) | A move refuses when the file in front is not the file its preview was made in, and says another copy or a Save As, never closed | ✅ Accepted · 2026-12-03 |
 | [D-241](#d-241--a-hand-run-fills-a-second-set-of-elements-from-the-first-only-with-keep-chain-as-the-batch-run-does) | A hand run fills a second set of elements from the first only with keep-chain, as the batch run does | ✅ Accepted · 2026-12-03 |
 | [D-242](#d-242--a-chat-never-deletes-a-revit-link---its-type-or-a-placement---until-a-revit-run-shows-a-rollback-brings-one-back) | A chat never deletes a Revit link - its type or a placement - until a Revit run shows a rollback brings one back | ✅ Accepted · 2026-12-03 |
+| [D-245](#d-245--the-owners-standing-family-rules-are-herons-family-defaults-said-once-at-the-start-of-each-family-the-yes-to-that-list-covers-the-housekeeping-and-reloads-it-names-and-revits-own-delete-box-still-stands) | The owner's standing family rules are Heron's family defaults, said once at the start of each family; the yes to that list covers the housekeeping and reloads it names, and Revit's own Delete box still stands | ⏳ Proposed · 2026-12-18 |
 
 ## Format
 
@@ -2352,3 +2353,12 @@ The move's approval compares the file's path beside the model's key. Another cop
 `DELETE_ELEMENTS` handed a Revit link type or placement is refused before it runs, and any run Revit counts deleting a link is rolled back and refused, on every kept run and every run the server sends - until OS13 shows a rollback brings a link back. Owed: OS17.
 
 **Full record:** [`decisions/D-242.md`](decisions/D-242.md)
+
+## D-245 — The owner's standing family rules are Heron's family defaults, said once at the start of each family; the yes to that list covers the housekeeping and reloads it names, and Revit's own Delete box still stands
+
+**Status:** Proposed - **the owner has not read this back** · **Date:** 2026-12-18
+**Numbering:** the id `tools/next-id.py` printed free on 2026-12-18 with `origin/main` at `d1103cb2` ending at D-244.
+
+The owner's standing family rules become Heron's family defaults, written once in `family-creation` section 0 and said once in Stage 0's list, which names the housekeeping (this build's own leftovers deleted before each save, backups to the Recycle Bin after) and the reload into the test project. The modeller's yes at Stage 0's GATE is Article 7's explicit confirmation for exactly those named operations in that family; Revit's own Delete box still shows (D-142); with Ask to Delete off the chat says the leftovers in one line and takes one yes; anything that was there before the build needs its own typed yes. The Constitution is unchanged.
+
+**Full record:** [`decisions/D-245.md`](decisions/D-245.md)
