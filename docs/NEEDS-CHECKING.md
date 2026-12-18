@@ -1962,3 +1962,7 @@ Step 6 is finished, and not before. At that point:
 ## Group SX - PLACE_FAMILY_INSTANCES version 10 nests a family on a reference line's own plane, and it turns with the line - PROVEN ON REVIT 2024 (2026-12-12), Revit 2020 owed
 
 **Its own file:** [`needs-checking/group-sx.md`](needs-checking/group-sx.md)
+
+## Group SZ - COPY_FILLED_REGION_TYPE version 1 copies a filled region type from an open project into the family in front - BUILT, NOT RUN IN REVIT (2026-12-15)
+
+**Its own file:** [`needs-checking/group-sz.md`](needs-checking/group-sz.md)
