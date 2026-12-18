@@ -8,6 +8,8 @@
 
 ## Group TA - REPORT_FAMILY_PARAMETER_USE version 1 says what uses each family parameter and which drive nothing - BUILT, NOT RUN IN REVIT (2026-12-18)
 
+**Tracked as GitHub issue [#2018](https://github.com/Ajmalpshaik/Heron-AI/issues/2018) since 2026-12-18** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+
 **Why:** [row 5b-2262](../fragment-issues/row-5b-2262.md). During family housekeeping on 2026-12-13 Ajmal PS asked
 for "unused lines, unused parameters, everything", and no tool said which family parameters drive nothing: it was
 worked out by hand from three reports, and a parameter labelling a dimension between reference planes
