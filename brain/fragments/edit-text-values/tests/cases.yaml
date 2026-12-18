@@ -84,9 +84,10 @@ positive:
       the first run "AJ_<old>", the second `untouched` - never "AJ_AJ_<old>"
 
   # VERSION 11 (row 5b-2268). NOT RUN. Revit 2024 first, on a scratch copy of
-  # rac_basic_sample_project.rvt - NEEDS-CHECKING Group TB, TB1 to TB6. Each
-  # positive case fails on version 10, which looked only at a Family, a
-  # FamilySymbol or a FamilyInstance and put every tag in `absent`.
+  # rac_basic_sample_project.rvt - NEEDS-CHECKING Group TB, TB1 to TB7. The
+  # two tag cases fail on version 10, which looked only at a Family, a
+  # FamilySymbol or a FamilyInstance and put every tag in `absent`; the door
+  # case is a regression case - version 10's own route, which must still work.
   - given: >
       VERSION 11. Two door tags of ONE tag family handed in (tags, not doors),
       field Family, mode prefix, text "TB_"
@@ -325,6 +326,15 @@ negative:
       VERSION 11 - NEGATIVE. A door tag and a room tag together, field Family,
       mode set
     expect: REFUSED "covers 2 different families", both named, nothing renamed
+
+  - given: >
+      VERSION 11 - THE ANSWER THAT MOVED. Two doors AND their two door tags
+      handed in together (a window selection on a plan), field Family, mode
+      prefix, text "TB_"
+    expect: >
+      REFUSED "covers 2 different families", the door family and the door tag
+      family named, nothing renamed. Version 10 renamed the door family here,
+      the tags set aside in `absent` - the refusal is the safer answer
 
   - given: >
       VERSION 11 - NEGATIVE. Two reference planes (no type at all), field

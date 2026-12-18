@@ -18,7 +18,11 @@
 // it found: "system family" only for elements of a system family's type, and
 // apart from them those with no type at all. Every other rule is version 10's:
 // more than one family refused, an in-place family refused, the name clash
-// checked before the rename. NEEDS-CHECKING Group TB.
+// checked before the rename. ONE ANSWER MOVES WITH IT: doors handed in WITH
+// their door tags (a window selection on a plan) renamed the door family in
+// version 10, the tags set aside in `absent`; now the tags are the tag
+// family's, so the same selection is REFUSED as two families, naming both -
+// the safer answer, and the modeller picks one. NEEDS-CHECKING Group TB.
 //
 // VERSION 10 (2026-11-20, FRAGMENT-ISSUES row 5b-1221) - A LEVEL'S NAME IS
 // WRITTEN THROUGH ITS NAME PARAMETER, AND REVIT'S QUESTION IS THE CALLER'S.

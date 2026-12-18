@@ -33,7 +33,8 @@ VERSION 11.
 | **TB3** | **A wall is still refused - the negative case.** Select two walls. Field Family, mode set, text "TB Wall" | REFUSED, NOTHING WAS RENAMED, the reason naming 2 element(s) of a **system family's** type, and field Name for their type names. No family renamed. Then two reference planes, same values: refused *"2 with no type at all"*, no system family named |
 | **TB4** | **A plain family instance still works - no regression.** One door (a `FamilyInstance`). Field Family, mode prefix, text "TB_" | The door's family renamed, as version 10 did |
 | **TB5** | **Two different tag families - still refused.** A door tag and a room tag together, field Family, mode set | REFUSED *"covers 2 different families"*, both named, nothing renamed |
+| **TB7** | **The answer that moved.** Two doors and their two door tags together (a window selection), field Family, mode prefix | REFUSED *"covers 2 different families"*, the door family and the door tag family named, nothing renamed. Version 10 renamed the door family here and set the tags aside |
 | **TB6** | **Revit 2020** (D-131) | TB1, TB3 and TB4 answer the same |
 
-**Promotion waits on TB1, TB3 and TB4.** TB2, TB5 and TB6 are wanted but do not hold it back. The owner signs
+**Promotion waits on TB1, TB3 and TB4.** TB2, TB5, TB6 and TB7 are wanted but do not hold it back. The owner signs
 (D-30); nobody else may.
