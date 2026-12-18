@@ -92,7 +92,7 @@ purpose: |
   STAGE 1 - PARAMETERS
   family-creation Stage 1 items 4 to 14, in this family:
   -> REPORT_SHARED_PARAMETER_FILE (PROVEN) first, then ADD_FAMILY_PARAMETERS
-     (PROVEN, Admin) for the sizes; SET_FAMILY_TYPE_VALUES (DRAFT) - their
+     (DRAFT until Group TC, Admin) for the sizes; SET_FAMILY_TYPE_VALUES (DRAFT) - their
      values FIRST, before any label; SET_FAMILY_FORMULA (PROVEN) for a size
      that follows another.
 
@@ -125,7 +125,7 @@ purpose: |
 
   STAGE 4 - VISIBILITY, LABELS AND TEXT
   1. A part only some types show.
-     -> ADD_FAMILY_PARAMETERS (PROVEN, Admin) makes a Yes/No, then
+     -> ADD_FAMILY_PARAMETERS (DRAFT until Group TC, Admin) makes a Yes/No, then
         LINK_FAMILY_PARAMETER (PROVEN) links the part's Visible to it - the
         part named by its category, or a nested detail component by its
         family name. It links every element so named, so a part that switches

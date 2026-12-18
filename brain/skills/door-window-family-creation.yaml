@@ -123,7 +123,7 @@ purpose: |
         guessed (D-33).
   2. Add the sizes the template has not got.
      -> REPORT_SHARED_PARAMETER_FILE (PROVEN) first; ADD_FAMILY_PARAMETERS
-        (PROVEN, Admin): Frame Width, Frame Depth, Leaf Thickness and the sash
+        (DRAFT until Group TC, Admin): Frame Width, Frame Depth, Leaf Thickness and the sash
         sizes as TYPE lengths. Width, Height, Rough Width and Rough Height are
         already there.
      -> SET_FAMILY_TYPE_VALUES (DRAFT): every value before any label.

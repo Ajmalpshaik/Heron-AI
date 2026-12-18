@@ -87,7 +87,7 @@ purpose: |
   2. The sizes as parameters, their values FIRST, then formulas -
      family-creation Stage 1 items 4 to 14.
      -> REPORT_SHARED_PARAMETER_FILE (PROVEN) first, ADD_FAMILY_PARAMETERS
-        (PROVEN, Admin), SET_FAMILY_TYPE_VALUES (DRAFT), SET_FAMILY_FORMULA
+        (DRAFT until Group TC, Admin), SET_FAMILY_TYPE_VALUES (DRAFT), SET_FAMILY_FORMULA
         (PROVEN).
 
   STAGE 2 - REFERENCE FRAMEWORK

@@ -175,7 +175,7 @@ purpose: |
        modeller confirms it, never guessed (D-33).
   2. PARAMETERS. THE RULE: EVERYTHING THE RUN DRIVES IS INSTANCE.
      -> REPORT_SHARED_PARAMETER_FILE (PROVEN) first; ADD_FAMILY_PARAMETERS
-        (PROVEN, Admin).
+        (DRAFT until Group TC, Admin).
      * The connectors take their size from the pipe or duct they join, so the
        sizes they are linked to are INSTANCE lengths, and so is every size
        worked out from them - Revit refuses a type parameter whose formula
