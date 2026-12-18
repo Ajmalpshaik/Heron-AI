@@ -24,6 +24,16 @@ purpose: |
   or a roof, or on any face. The owner's family creation standard (Ajmal PS,
   2026-11-28), with what a host changes in it.
 
+  HERON'S FAMILY DEFAULTS (D-245) HOLD HERE (2026-12-18): family-creation's
+  section 0, its stage "defaults" - the whole submittal listed first,
+  the internet used without asking, the form plan, every part its own
+  nested family, detail like the real product with Coarse, Medium and
+  Fine, a picture after every part, Heron's plane styles and Is
+  Reference, OmniClass set, every parameter wired, housekeeping of the
+  build's own leftovers, a kept test project with every connector
+  joined, the windows closed and the full report. Where a line below
+  says otherwise, section 0 wins.
+
   HOW TO READ IT. This method keeps family-creation's stages, in their order,
   and says only what a host adds. "family-creation Stage N" is served by
   heron_method(job="family-creation", stage=N): follow that stage there, then
@@ -124,11 +134,13 @@ purpose: |
      holds.
      -> REPORT_FAMILY_TEMPLATE (PROVEN), its classificationCodes line, run
         again after any category change; SET_FAMILY_SETTINGS (PROVEN)
-        "OmniClass Number=<code>" once the modeller confirms it - never
-        guessed (D-33).
+        "OmniClass Number=<code>" - SET, never left blank: the office list's
+        code, else the one Revit's taxonomy gives that fits, named in Stage
+        0's list and the report (family-creation Stage 1 item 3, D-33 asks
+        once).
   3. Parameters, values and formulas, as family-creation Stage 1.
      -> REPORT_SHARED_PARAMETER_FILE (PROVEN) first; ADD_FAMILY_PARAMETERS
-        (PROVEN, Admin); SET_FAMILY_TYPE_VALUES (DRAFT) before any label;
+        (PROVEN, Admin); SET_FAMILY_TYPE_VALUES (PROVEN) before any label;
         SET_FAMILY_FORMULA (PROVEN).
 
   STAGE 2 - REFERENCE FRAMEWORK
@@ -137,7 +149,7 @@ purpose: |
      never from the edge of a form.
      -> CREATE_REFERENCE_PLANES (PROVEN); SET_FAMILY_PLANE_REFERENCE (PROVEN),
         with Heron's default gray for the planes the build adds;
-        LABEL_FAMILY_DIMENSION (DRAFT).
+        LABEL_FAMILY_DIMENSION (PROVEN).
   2. A plane that a reference line would carry.
      -> no Heron tool yet (family-creation Stage 2 item 3): a part that swings
         about a pivot is drawn by the modeller by hand.
@@ -155,7 +167,7 @@ purpose: |
 
   STAGE 5 - DIMENSIONS AND PARAMETRIC CONTROL
   family-creation Stage 5 holds: each form locked to its planes.
-     -> LOCK_FORM_TO_PLANES (PROVEN); LABEL_FAMILY_RADIUS (DRAFT) for a round
+     -> LOCK_FORM_TO_PLANES (PROVEN); LABEL_FAMILY_RADIUS (PROVEN) for a round
         size; LINK_FAMILY_PARAMETER (PROVEN) for a form's own field.
 
   STAGE 6 - WHAT IS CUT OUT OF THE HOST, VOIDS AND ARRAYS
@@ -209,21 +221,20 @@ purpose: |
   STAGE 7 - MEP CONNECTORS
   family-creation Stage 7 holds. A host adds:
   1. Put each connector on the face the service leaves by.
-     -> ADD_FAMILY_CONNECTOR (PROVEN, version 11); SET_FAMILY_CONNECTOR_ROLES (DRAFT, version 9)
+     -> ADD_FAMILY_CONNECTOR (PROVEN, version 11); SET_FAMILY_CONNECTOR_ROLES (PROVEN, version 10)
         for its flow, system and links. An electrical connector's
-        sizeParameters is given EMPTY. While SET_FAMILY_CONNECTOR_ROLES is
-        DRAFT, revit_change refuses it - do what family-creation Stage 7
-        says meanwhile.
+        sizeParameters is given EMPTY.
 
   STAGE 8 - NESTED FAMILIES
   family-creation Stage 8 holds. A host adds:
   1. Keep a nested symbol readable in plan on a wall.
      -> SET_FAMILY_SETTINGS (PROVEN), Maintain Annotation Orientation.
-     -> PLACE_FAMILY_INSTANCES (DRAFT, version 9 - until Group RY is signed, one run behind Keep or Discard, D-119), LOCK_NESTED_FAMILY_TO_PLANES
+     -> PLACE_FAMILY_INSTANCES (PROVEN, version 10), LOCK_NESTED_FAMILY_TO_PLANES
         (PROVEN), LINK_FAMILY_PARAMETER (PROVEN); ADD_FAMILY_TYPE_PARAMETER
         (DRAFT) where the types choose the nested part's type - refused by
-        revit_change until proved, so try it once or the modeller makes the
-        Family Type parameter by hand.
+        revit_change until proved, so try it once behind Keep or Discard and keep the run toward its proof -
+        never a by-hand step as the plan (family-creation, the owner's
+        standing rules).
 
   STAGE 9 - MATERIALS AND GRAPHICS
   family-creation Stage 9 holds. A host adds:

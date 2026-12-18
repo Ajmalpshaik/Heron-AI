@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-SYS-030
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,9 +9,19 @@ semantic-identity: "put the fitting every joint in these runs calls for, all in 
 kind: action
 domain: revit.mep
 capability: FIT_MEP_JOINTS
-version: 3
+version: 4
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 4 (2026-12-18) - A FAILED FITTING SAYS WHY, and back to DRAFT. Rows
+# 5b-2271 and 5b-2234, issue #1994. Only the words of a failure changed: what is
+# built, and when, is version 3's. Version 3's proof below is the record of the
+# code before; its C# moved, so it is DRAFT until NEEDS-CHECKING Group TI is run
+# (D-30). A failure now names the run's type's routing preference rules for that
+# fitting, each part as "Family: Type", and a part with too few connectors of the
+# run's kind (read off a placed or trial copy, never guessed); a tee built but
+# not joined names its branch out of plan. Kept out of `purpose` on purpose:
+# words there moved this card's own sentences down in routing (measured).
 
 purpose: >
   Finds every point where two, three or four open duct or pipe ends meet among
