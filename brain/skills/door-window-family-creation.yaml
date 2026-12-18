@@ -149,7 +149,7 @@ purpose: |
      window's head and sill.
      -> CREATE_REFERENCE_PLANES (PROVEN); SET_FAMILY_PLANE_REFERENCE (PROVEN),
         Heron's default gray for every plane the build adds;
-        LABEL_FAMILY_DIMENSION (PROVEN).
+        LABEL_FAMILY_DIMENSION (DRAFT, version 5).
      * Width or Height wanted as INSTANCE parameters: they are built in to
        the category and cannot be switched, so an instance length holding the
        same value takes over the template's dimension -
@@ -179,7 +179,7 @@ purpose: |
         subcategory (Stage 4).
   4. Any other form - a curved part included.
      -> CREATE_FAMILY_FORMS (PROVEN); a round size labelled with
-        LABEL_FAMILY_RADIUS (PROVEN) in Stage 5.
+        LABEL_FAMILY_RADIUS (DRAFT, version 8) in Stage 5.
 
   STAGE 4 - OBJECT STYLES AND SUBCATEGORIES
   family-creation Stage 4 holds. A door or window adds:

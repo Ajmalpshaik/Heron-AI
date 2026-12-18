@@ -149,7 +149,7 @@ purpose: |
      never from the edge of a form.
      -> CREATE_REFERENCE_PLANES (PROVEN); SET_FAMILY_PLANE_REFERENCE (PROVEN),
         with Heron's default gray for the planes the build adds;
-        LABEL_FAMILY_DIMENSION (PROVEN).
+        LABEL_FAMILY_DIMENSION (DRAFT, version 5).
   2. A plane that a reference line would carry.
      -> no Heron tool yet (family-creation Stage 2 item 3): a part that swings
         about a pivot is drawn by the modeller by hand.
@@ -167,7 +167,7 @@ purpose: |
 
   STAGE 5 - DIMENSIONS AND PARAMETRIC CONTROL
   family-creation Stage 5 holds: each form locked to its planes.
-     -> LOCK_FORM_TO_PLANES (PROVEN); LABEL_FAMILY_RADIUS (PROVEN) for a round
+     -> LOCK_FORM_TO_PLANES (PROVEN); LABEL_FAMILY_RADIUS (DRAFT, version 8) for a round
         size; LINK_FAMILY_PARAMETER (PROVEN) for a form's own field.
 
   STAGE 6 - WHAT IS CUT OUT OF THE HOST, VOIDS AND ARRAYS

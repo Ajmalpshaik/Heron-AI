@@ -136,9 +136,9 @@ purpose: |
   family-creation Stages 2 to 6 hold - planes, labels, forms locked to
   planes, subcategories, voids - with THE OPENING THE LIGHT LEAVES BY.
      -> CREATE_REFERENCE_PLANES (PROVEN), SET_FAMILY_PLANE_REFERENCE
-        (PROVEN), LABEL_FAMILY_DIMENSION (PROVEN); EXTRUDE_BETWEEN_PLANES
+        (PROVEN), LABEL_FAMILY_DIMENSION (DRAFT, version 5); EXTRUDE_BETWEEN_PLANES
         (PROVEN), CREATE_FAMILY_FORMS (PROVEN), LOCK_FORM_TO_PLANES (PROVEN),
-        LABEL_FAMILY_RADIUS (PROVEN); SET_FAMILY_FORM_SUBCATEGORY (PROVEN);
+        LABEL_FAMILY_RADIUS (DRAFT, version 8); SET_FAMILY_FORM_SUBCATEGORY (PROVEN);
         COMBINE_FAMILY_FORMS (PROVEN), ARRAY_FAMILY_FORMS (PROVEN).
      * A recessed fixture's cut in the ceiling is hosted-family-creation
        Stage 6: CREATE_OPENING (PROVEN) for a fixed size; a void the

@@ -233,5 +233,23 @@ negative:
       both deleted, refused 0 item(s) and refusedWhy EMPTY - a reason is never
       written for an element that went
 
+  # VERSION 7 - ONE THAT WENT WITH AN EARLIER ONE IS NOT REFUSED (row
+  # 5b-2263). NOT RUN. Seen on version 6, Revit 2024, 2026-12-18: a purge of
+  # 258 from FIND_PURGEABLE_ELEMENTS, 2,213 deleted, and 47 types that had gone
+  # with their family came back refused "Element elementId not found". The
+  # first case FAILS on version 6. NEEDS-CHECKING Group QV, item QV9.
+  - given: >
+      VERSION 7. A family and one of its own types handed in together, the
+      family first, expectedCount = the dry run's count
+    expect: >
+      both deleted; the type is in alreadyWent and in deleted, never in
+      refused; refusedWhy EMPTY; deletedByCategory ends "1 of those asked for
+      had already gone with one asked for before them in this same delete -
+      deleted, not refused; their ids are in alreadyWent."
+  - given: >
+      VERSION 7 negative. Two plain reference planes, neither taking the other
+    expect: >
+      both deleted, alreadyWent 0 item(s), and no "already gone" sentence
+
 second_route:
   - Revit's own undo stack: one Ctrl+Z must put back exactly what `deleted` listed
