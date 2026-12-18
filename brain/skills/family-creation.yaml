@@ -1097,7 +1097,7 @@ purpose: |
           release; its material parameters are INSTANCE ones (Stage 9 item
           5), so the host can link them.
        d. CHECK THE PART YOURSELF before it goes into the host (section 0
-          i and j): FLEX_FAMILY (PROVEN) at its other sizes, and a
+          i and j): FLEX_FAMILY (DRAFT) at its other sizes, and a
           revit_view_image picture compared with the submittal photo; what
           is wrong is fixed in its window and looked at again. The build
           does not stop to ask the modeller about each part - the modeller
