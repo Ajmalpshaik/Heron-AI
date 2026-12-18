@@ -714,7 +714,7 @@ def kept_nothing(reply, provides):
 def shown_refusal(reply, provides):
     """
     The reason a capability run at revit_show gave for doing NOTHING, or None
-    - row 5b-2281 (issue #ISSUE_TBD). Said, the door's word is REFUSED: the
+    - row 5b-2281 (issue #2024). Said, the door's word is REFUSED: the
     table's own "or the capability itself said no and made nothing" (D-168),
     which `kept_nothing` reads for revit_change. Until this, revit_show said
     ANSWERED after every run, so ACTIVATE_DOCUMENT's "activated false - There

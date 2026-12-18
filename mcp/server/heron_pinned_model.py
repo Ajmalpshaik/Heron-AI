@@ -67,7 +67,7 @@ def _reads_the_session(capability):
 
 
 # SWITCHES OF THE WINDOW IN FRONT, NOT A JOB IN ONE MODEL - row 5b-2281 (issue
-# #ISSUE_TBD). ACTIVATE_DOCUMENT brings a model or family to the front of the Revit
+# #2024). ACTIVATE_DOCUMENT brings a model or family to the front of the Revit
 # it runs in, by its path; it changes no element in any document. Aimed at the
 # pin like every other show, it was REFUSED once the pinned model had been
 # closed - "No open model saved at <the closed project>. Open: ..." (Revit

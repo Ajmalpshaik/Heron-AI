@@ -8,6 +8,8 @@
 
 ## Group TG - ACTIVATE_DOCUMENT version 5 takes an open document's title and gives a reason on every road that ends not activated, and revit_show switches with the chat's pinned model closed - BUILT, NOT RUN IN REVIT (2026-12-18)
 
+**Tracked as GitHub issue [#2024](https://github.com/Ajmalpshaik/Heron-AI/issues/2024) since 2026-12-18** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+
 **Why:** [row 5b-2281](../fragment-issues/row-5b-2281.md). On Revit 2024 on 2026-12-17 a chat pinned to a project the
 modeller had closed could not switch to a family file (*"No open model saved at <the closed project>"*), and
 [`ACTIVATE_DOCUMENT`](../../brain/fragments/activate-document/fragment.yaml) given an open family's TITLE answered
