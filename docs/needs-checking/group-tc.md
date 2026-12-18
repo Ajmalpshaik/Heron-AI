@@ -8,6 +8,8 @@
 
 ## Group TC - electrical kinds in ADD_FAMILY_PARAMETERS, pattern colour names in SET_MATERIAL_PROPERTIES, and SAVE_DOCUMENT's no-undo line - BUILT, NOT RUN IN REVIT (2026-12-18)
 
+**Tracked as GitHub issue [#2044](https://github.com/Ajmalpshaik/Heron-AI/issues/2044) since 2026-12-18** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+
 **Why:** three gaps met on 2026-12-03 building a real QPDC fan-coil family (Revit 2024) -
 [row 5b-2287](../fragment-issues/row-5b-2287.md) (no electrical kind could be added),
 [row 5b-2288](../fragment-issues/row-5b-2288.md) (*Surface Foreground Pattern Color* refused as a field) and
