@@ -1971,6 +1971,10 @@ Step 6 is finished, and not before. At that point:
 
 **Its own file:** [`needs-checking/group-tc.md`](needs-checking/group-tc.md)
 
+## Group TA - LINK_FAMILY_PARAMETER version 8 links what Revit allows and reports a read-only target as left out - BUILT, NOT RUN IN REVIT (2026-12-18)
+
+**Its own file:** [`needs-checking/group-ta.md`](needs-checking/group-ta.md)
+
 ## Group TH - CREATE_MEP_RUNS version 5 names the systems Revit removes as its joints merge them, and REPORT_CONNECTORS version 6 grades an electrical connector as one - BUILT, NOT RUN IN REVIT (2026-12-18)
 
 **Its own file:** [`needs-checking/group-th.md`](needs-checking/group-th.md)
