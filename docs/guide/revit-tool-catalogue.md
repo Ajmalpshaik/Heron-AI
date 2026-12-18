@@ -6,7 +6,7 @@
 
 **Every tool Heron has for Revit, by job** - what each one does, how you reach it, what it needs, what you get, and on which Revit releases it is built and proved. It is written by a script from Heron's own tool cards, so no count or status on these pages is typed by a person.
 
-Heron holds **628 live tools**: **567 are usable in a chat**, 18 are not proved yet but run because they change nothing in the model, and 43 are refused until they are proved. 138 retired tools are left out - each one's card names the tool that replaced it.
+Heron holds **628 live tools**: **564 are usable in a chat**, 18 are not proved yet but run because they change nothing in the model, and 46 are refused until they are proved. 138 retired tools are left out - each one's card names the tool that replaced it.
 
 ## How you reach a tool
 
@@ -62,14 +62,14 @@ Heron starts with every switch off, so it only reads until you turn **Changes** 
 |---|---|---|---|---|
 | [Annotation - tags, dimensions and text](tool-catalogue/annotation.md) | 35 | 30 | 0 | 5 |
 | [Export and print](tool-catalogue/export.md) | 8 | 8 | 0 | 0 |
-| [Families](tool-catalogue/families.md) | 58 | 53 | 1 | 4 |
+| [Families](tool-catalogue/families.md) | 58 | 52 | 1 | 5 |
 | [Finding and selecting](tool-catalogue/selection.md) | 25 | 25 | 0 | 0 |
 | [Geometry and placement](tool-catalogue/geometry.md) | 34 | 32 | 1 | 1 |
 | [Levels and grids](tool-catalogue/datums.md) | 10 | 9 | 1 | 0 |
 | [MEP - ducts, pipes, systems and equipment](tool-catalogue/mep.md) | 85 | 72 | 3 | 10 |
 | [Model checks](tool-catalogue/model-checks.md) | 30 | 27 | 3 | 0 |
-| [Model elements and types](tool-catalogue/elements.md) | 126 | 117 | 2 | 7 |
-| [Parameters](tool-catalogue/parameters.md) | 18 | 17 | 0 | 1 |
+| [Model elements and types](tool-catalogue/elements.md) | 126 | 116 | 2 | 8 |
+| [Parameters](tool-catalogue/parameters.md) | 18 | 16 | 0 | 2 |
 | [Phases](tool-catalogue/phases.md) | 3 | 3 | 0 | 0 |
 | [Reports](tool-catalogue/reports.md) | 11 | 10 | 1 | 0 |
 | [Rooms, spaces and areas](tool-catalogue/rooms.md) | 10 | 10 | 0 | 0 |

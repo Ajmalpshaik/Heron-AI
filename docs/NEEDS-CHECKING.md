@@ -1967,6 +1967,10 @@ Step 6 is finished, and not before. At that point:
 
 **Its own file:** [`needs-checking/group-sz.md`](needs-checking/group-sz.md)
 
+## Group TC - electrical kinds in ADD_FAMILY_PARAMETERS, pattern colour names in SET_MATERIAL_PROPERTIES, and SAVE_DOCUMENT's no-undo line - BUILT, NOT RUN IN REVIT (2026-12-18)
+
+**Its own file:** [`needs-checking/group-tc.md`](needs-checking/group-tc.md)
+
 ## Group TD - LABEL_FAMILY_DIMENSION version 5 and LABEL_FAMILY_RADIUS version 8 refuse a Duct Size or Pipe Size parameter by its kind's name, and whether Revit takes one on a dimension at all - BUILT, NOT RUN IN REVIT (2026-12-18)
 
 **Its own file:** [`needs-checking/group-td.md`](needs-checking/group-td.md)
@@ -1978,3 +1982,7 @@ Step 6 is finished, and not before. At that point:
 ## Group TJ - REPORT_FAMILY_PARAMETER_USE version 1 says what uses each family parameter and which drive nothing - BUILT, NOT RUN IN REVIT (2026-12-18)
 
 **Its own file:** [`needs-checking/group-tj.md`](needs-checking/group-tj.md)
+
+## Group TB - EDIT_TEXT_VALUES version 11 renames a TAG's family through field Family - BUILT, NOT RUN IN REVIT (2026-12-18)
+
+**Its own file:** [`needs-checking/group-tb.md`](needs-checking/group-tb.md)
