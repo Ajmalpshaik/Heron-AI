@@ -257,6 +257,17 @@ purpose: |
                        straight up (parallel to Z)
        second end:     at 90 degrees, on a front-back plane at Y = Ce,
                        facing +Y; at any other Angle it turns with the arc
+     * START THE AXIS LINE AT THE PIPE CENTRE, never across it: Revit draws
+       the plan centre line at the distance from the axis line's START to the
+       profile's centre, so an axis started 30 mm below missed the hub lines
+       by 11 mm at DN50 (field note, Revit 2024, 2026-12-12). Check it from a
+       plan picture at about 1600 px, scanning along rays from the bend
+       centre: the line sits at the bend radius and meets both hub lines.
+     * SKETCH THE HUBS ON THE SAME PLANE AS THE BEND's PROFILE - a hub on
+       another centre plane would not join ("Can't keep elements joined"). A
+       connector dies with the form it sits on: to keep it, shrink the old
+       form to a 1 mm disc (0.5 mm is too thin) or hide it (field note, Revit
+       2024, 2026-12-12).
      * The profile is the pipe's outside circle on the first end face; the
        revolve turns it about that axis through Angle. Which way a part-turn
        sweeps is Revit's rule, read back in the extent and never predicted -
