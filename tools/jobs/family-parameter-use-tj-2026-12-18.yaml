@@ -1,32 +1,34 @@
 # 2026-12-18 - the proof plan for REPORT_FAMILY_PARAMETER_USE, DRAFT v1,
-# NEEDS-CHECKING Group TA (TA1 to TA4). Read back with
+# NEEDS-CHECKING Group TJ (TJ1 to TJ4). Read back with
 # `python tools/batch-prove.py <this file> --dry-run`, which runs nothing.
 # NOT RUN IN REVIT - written while other sessions held the owner's Revit.
 #
 # THE FAMILY IS A SCRATCH COPY, never a working family: a disk copy of a
-# family with a labelled reference-plane dimension, set up as TA0 in the
-# group says (TA_Width labelling a plane-to-plane dimension, TA_Half =
-# TA_Width / 2 labelling nothing, TA_Overall = TA_Width + 100 labelling a
-# dimension, TA_Show on an extrusion's Visible, TA_Body_Material on its
-# Material, a nested family's Length on TA_Nested_Length, a connector's
-# Diameter on TA_Diameter, and TA_Spare_Material, TA_Airflow, TA_Note,
-# TA_Spare_Len added, labelling nothing). Open it in the Family Editor, in
+# family with a labelled reference-plane dimension, set up as TJ0 in the
+# group says (TJ_Width labelling a plane-to-plane dimension, TJ_Half =
+# TJ_Width / 2 labelling nothing, TJ_Overall = TJ_Width + 100 labelling a
+# dimension, TJ_Show on an extrusion's Visible, TJ_Body_Material on its
+# Material, a nested family's Length on TJ_Nested_Length, a connector's
+# Diameter on TJ_Diameter, and TJ_Spare_Material, TJ_Airflow, TJ_Note,
+# TJ_Spare_Len, TJ_Shared_Material, TJ_Shared_Len added, labelling nothing).
+# Open it in the Family Editor, in
 # front, before the run.
-model: "a scratch copy of a family set up as Group TA's TA0 - write down which"
+model: "a scratch copy of a family set up as Group TJ's TJ0 - write down which"
 
 jobs:
   - fragment: report-family-parameter-use
     expect: parameterCount
     set:
-      nameContains: "TA_"
+      nameContains: "TJ_"
     negative-set:
       # A DIFFERENT VALUE, not an empty one: a name nothing in the family
       # holds. parameterCount must be 0 with scanned non-zero.
       nameContains: "ZZZ_Not_A_Parameter"
     note: >
-      Positive: every TA_ parameter listed; TA_Width, TA_Overall, TA_Show,
-      TA_Body_Material, TA_Nested_Length and TA_Diameter USED, TA_Width's
-      line naming both reference planes by name; TA_Half, TA_Spare_Len in
-      probablyLeftover; TA_Spare_Material in unusedMaterials; TA_Airflow and
-      TA_Note in informationOnly. Negative: parameterCount 0, scanned
+      Positive: every TJ_ parameter listed; TJ_Width, TJ_Overall, TJ_Show,
+      TJ_Body_Material, TJ_Nested_Length and TJ_Diameter USED, TJ_Width's
+      line naming both reference planes by name; TJ_Half, TJ_Spare_Len in
+      probablyLeftover; TJ_Spare_Material in unusedMaterials; TJ_Airflow and
+      TJ_Note in informationOnly; TJ_Shared_Material in unusedMaterials;
+      TJ_Shared_Len in informationOnly. Negative: parameterCount 0, scanned
       non-zero, nothing changed.
