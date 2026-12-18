@@ -181,6 +181,26 @@ positive:
       the same link read back in Properties (Associate Family Parameter) on
       that copy; Group QE, QE1
 
+  # VERSION 8 (2026-12-18, row 5b-2262). NOT RUN; NEEDS-CHECKING Group TA.
+  - given: >
+      a family with two Supply Air duct connectors - the inlet with Loss
+      Method Specific Loss, whose Pressure Drop can be linked, and the outlet
+      with Flow Configuration Calculated, whose Pressure Drop is read-only -
+      and a family parameter Pressure_Drop of the same kind. category "Duct
+      Connector", system "Supply Air", links "Pressure Drop=Pressure_Drop"
+    expect: >
+      NOT refused: changed 1, matched 1, leftOut 1; linkReport has the inlet
+      "Pressure Drop not linked -> Pressure_Drop" and the outlet "LEFT OUT,
+      nothing linked on it - Revit does not let "Pressure Drop" be linked to a
+      family parameter here (read-only)"; findings' second line starts "NOT
+      ALL LINKED". LOOKED AT in the Family Editor: the inlet's Pressure Drop
+      row shows the link, the outlet's does not. Version 7 refused the whole
+      call and linked nothing; Group TA, TA1
+  - given: version 8, the same family, links "Pressure Drop=Pressure_Drop" a second time
+    expect: >
+      changed 0, alreadyLinked 1, leftOut 1 - the outlet still reported left
+      out, never silently dropped; Group TA, TA2
+
 negative:
   - given: >
       the same family, category "Duct Connector", system "Supply Air", links
@@ -234,7 +254,22 @@ negative:
     expect: >
       both refused as read-only, nothing changed; only the Flow carries
       "as a connector's flow is unless its Flow Configuration is Preset"
-      (version 2, row 5b-260)
+      (version 2, row 5b-260). VERSION 8: still so when the parameter is
+      read-only on EVERY element the category took - nothing left to link
+
+  # VERSION 8 (2026-12-18, row 5b-2262). NOT RUN; NEEDS-CHECKING Group TA.
+  - given: >
+      version 8, TA1's family; category "Duct Connector", system "Supply
+      Air", links "Pressure Drop=Pressure_Drop; Flow=No_Such_Parameter"
+    expect: >
+      refused whole - the missing family parameter is refused, so the
+      read-only outlet's sentence is said with it and nothing is linked, the
+      inlet included; Group TA, TA3
+
+  - given: version 8, forms = the outlet connector's id (6072), the same links
+    expect: >
+      refused as forms= is today - a connector is none of what this links by
+      id - and nothing linked; version 8 changes no forms= path; Group TA, TA4
 
   # VERSION 3 (2026-11-01).
   - given: category "Extrusion" AND forms = a form's id in the same call
