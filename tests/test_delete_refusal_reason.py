@@ -104,14 +104,14 @@ def code_of():
     return re.sub(r"\s+", " ", "".join(out))
 
 
-print("1. The card: DRAFT at version 6, its contract naming the reason")
+print("1. The card: DRAFT at version 6 or later, its contract naming the reason")
 card = read("fragment.yaml")
 status = re.search(r"^heron-status:\s*(\S+)", card, re.M)
 version = re.search(r"^version:\s*(\d+)", card, re.M)
 status = status.group(1) if status else None
 version = int(version.group(1)) if version else None
-check(version == 6 and (status == "DRAFT" or proven_on_current_proof("delete-elements")),
-      "delete-elements is DRAFT at version 6 - its C# moved - or PROVEN again on a proof of this code (read %s %s)" % (status, version))
+check(version is not None and version >= 6 and (status == "DRAFT" or proven_on_current_proof("delete-elements")),
+      "delete-elements is DRAFT at version 6 or later - its C# moved - or PROVEN again on a proof of this code (read %s %s)" % (status, version))
 block = re.search(r"- name: refusedWhy\n(.*?)(?=\n    - name: )", card, re.S)
 words = re.sub(r"\s+", " ", block.group(1)) if block else ""
 check("Version 6" in words and "each id" in words,

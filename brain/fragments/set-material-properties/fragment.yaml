@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-ELE-010
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -11,7 +11,18 @@ domain: revit.elements
 capability: SET_MATERIAL_PROPERTIES
 # VERSION 4 (2026-11-26, the owner's word - "Yes, remove it" - to take his company's name out of Heron):
 # a refusal message's example pattern no longer names the owner's company. Version 3's proof below is kept as the record; DRAFT until the Revit run is done and signed.
-version: 4
+#
+# VERSION 5 (2026-12-18, FRAGMENT-ISSUES row 5b-2288) - THE PATTERN COLOURS BY
+# THEIR WHOLE NAMES, and back to DRAFT. On 2026-12-03, building a real
+# fan-coil family (Revit 2024), "Surface Foreground Pattern Color=35,35,35" was
+# refused as "not a field this sets" - the field map knew "Surface Foreground
+# Colour" and "Surface Pattern Colour", not the name with both words, which is
+# Revit's own API property. Now "<Surface|Cut> <Foreground|Background> Pattern
+# Colour" (and "Color") name the same four colour fields as before. Nothing
+# else moved. Version 4 was PROVEN (the proof block below, kept as the record);
+# its C# moved, so it is DRAFT again until NEEDS-CHECKING Group TC (TC5-TC6) is
+# run (D-30).
+version: 5
 source: OFFICIAL
 risk: MODIFY
 # A settings change: after it runs from the chat, the Companion page offers its

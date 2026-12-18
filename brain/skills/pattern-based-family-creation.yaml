@@ -128,7 +128,7 @@ purpose: |
   1. The material.
      -> LINK_FAMILY_PARAMETER (DRAFT, version 8), forms= the form's id, links
         Material=<it> - a family material parameter, made first with
-        ADD_FAMILY_PARAMETERS (PROVEN, Admin), when the types must choose it
+        ADD_FAMILY_PARAMETERS (DRAFT until Group TC, Admin), when the types must choose it
         (family-creation Stage 9 items 4 and 5).
   2. OmniClass.
      -> family-creation Stage 1 item 3: REPORT_FAMILY_TEMPLATE's
