@@ -83,6 +83,27 @@ positive:
     expect: >
       the first run "AJ_<old>", the second `untouched` - never "AJ_AJ_<old>"
 
+  # VERSION 11 (row 5b-2268). NOT RUN. Revit 2024 first, on a scratch copy of
+  # rac_basic_sample_project.rvt - NEEDS-CHECKING Group TB, TB1 to TB6. Each
+  # positive case fails on version 10, which looked only at a Family, a
+  # FamilySymbol or a FamilyInstance and put every tag in `absent`.
+  - given: >
+      VERSION 11. Two door tags of ONE tag family handed in (tags, not doors),
+      field Family, mode prefix, text "TB_"
+    expect: >
+      `changed` holds the tag FAMILY's id, `absent` 0, and `familyRename`
+      "'<old>' is now 'TB_<old>'". Version 10 refused it "nothing handed in
+      belongs to a loaded family" (15 Mechanical Equipment Tags, a real QPDC
+      job, Revit 2024, 2026-12-03). LOOKED AT in the Project Browser under
+      Annotation Symbols
+
+  - given: VERSION 11. Two room tags (not IndependentTag - a room tag), field Family, mode prefix, text "TB_"
+    expect: the room tag family renamed, as the door tags' were
+
+  - given: VERSION 11. One door (a FamilyInstance), field Family, mode prefix, text "TB_"
+    expect: the door's family renamed - version 10's route, unchanged
+
+
   # VERSION 10 (row 5b-1221). NOT RUN. Revit 2020 first, on a scratch copy of
   # rac_basic_sample_project.rvt - Level 1 (id 311) with its floor plan "Level 1"
   # (id 312) - every run rolled back. NEEDS-CHECKING Group OU, OU1 to OU3.
@@ -291,6 +312,27 @@ negative:
     expect: >
       REFUSED "nothing handed in belongs to a loaded family" - system
       families have none; their TYPE names are field Name's
+
+  - given: >
+      VERSION 11 - NEGATIVE. Two walls handed in, field Family, mode set, text
+      "TB Wall"
+    expect: >
+      REFUSED, NOTHING WAS RENAMED, the reason reading "2 of a system family's
+      type" and naming field Name for their type names - and NOT "with no
+      type at all". No family renamed
+
+  - given: >
+      VERSION 11 - NEGATIVE. A door tag and a room tag together, field Family,
+      mode set
+    expect: REFUSED "covers 2 different families", both named, nothing renamed
+
+  - given: >
+      VERSION 11 - NEGATIVE. Two reference planes (no type at all), field
+      Family, mode set
+    expect: >
+      REFUSED, NOTHING WAS RENAMED, the reason reading "2 with no type at
+      all" and NOT naming system families - version 10 blamed walls, ducts
+      and pipes for anything it could not place
 
   - given: VERSION 8. A mark parameter, mode set
     expect: >

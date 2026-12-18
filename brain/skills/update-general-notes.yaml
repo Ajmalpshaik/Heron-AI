@@ -98,7 +98,7 @@ purpose: |
 
   4. EDIT_TEXT_VALUES, field=Text - THE CHANGE, on notes collected again
      after the read (THE CHAIN NAMES THE LAST RUN, above).
-     -> EDIT_TEXT_VALUES (PROVEN) through revit_change, field=Text, with one
+     -> EDIT_TEXT_VALUES (DRAFT since version 11) through revit_change, field=Text, with one
         of the two modes that change wording:
           replace  text=<the old words, as step 2 showed them>,
                    replacement=<the new words>. Safe across every note of
@@ -129,7 +129,7 @@ purpose: |
      * The agreed wording and every list the same is done. Anything else is
        told to the modeller; one Undo in Revit puts the note back, or a list
        that came back wrong is set again with
-       -> EDIT_TEXT_VALUES (PROVEN) mode format, text="numbers 1-8" for
+       -> EDIT_TEXT_VALUES (DRAFT since version 11) mode format, text="numbers 1-8" for
           paragraphs 1 to 8 (FRAGMENT-ISSUES row 5b-737, not run in Revit).
 
   IF THE EDIT IS EVER DRAFT AGAIN - as both cards were when this method was
@@ -244,7 +244,8 @@ note: >
   5b-520's versions of the two cards ran in Revit 2020 only, every run rolled
   back on a scratch copy; the versions row 5b-737 made have not run in Revit
   at all, and 2021 to 2027 are compiled only. Both cards have been signed
-  PROVEN since - EDIT_TEXT_VALUES at version 10 (its proof of 2026-11-24),
+  PROVEN since - EDIT_TEXT_VALUES at version 10 (its proof of 2026-11-24, and DRAFT
+  again at version 11 from 2026-12-18 - row 5b-2268, Group TB),
   READ_ELEMENT_PARAMETERS at version 8 - and the method was rebuilt on the
   owner's standard on 2026-11-28. A legend is one view placed on many
   sheets, so a note changed in it changes on every sheet that shows it.

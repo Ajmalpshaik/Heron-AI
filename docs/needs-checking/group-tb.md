@@ -8,6 +8,9 @@
 
 ## Group TB - EDIT_TEXT_VALUES version 11 renames a TAG's family through field Family - BUILT, NOT RUN IN REVIT (2026-12-18)
 
+**Tracked as GitHub issue [#2017](https://github.com/Ajmalpshaik/Heron-AI/issues/2017) since 2026-12-18**, with its
+row - the checks still owed are listed here; tick them in that issue when they are done. Every result stays in this file.
+
 **Why:** [row 5b-2268](../fragment-issues/row-5b-2268.md). On a real QPDC job (Revit 2024, 2026-12-03) 15 Mechanical
 Equipment Tags were handed to [`EDIT_TEXT_VALUES`](../../brain/fragments/edit-text-values/fragment.yaml) with field
 Family, and version 10 refused them as *"nothing handed in belongs to a loaded family"*, blaming system families. A
@@ -27,7 +30,7 @@ VERSION 11.
 |---|---|---|
 | **TB1** | **A tag's family renamed - the positive case.** Select two or more door tags of ONE tag family in a plan. Field Family, mode prefix, text "TB_" | `changed` holds the tag FAMILY's id, `familyRename` *"'<old>' is now 'TB_<old>'. Its N type(s) and EVERY instance ..."*, `absent` 0. LOOKED AT: the Project Browser's Annotation Symbols / Door Tags shows the new name; the tags on the view still show |
 | **TB2** | **Room tags too.** The same with two room tags (a room tag is not an `IndependentTag`; its type is still a loaded family's) | As TB1, with the room tag family renamed |
-| **TB3** | **A wall is still refused - the negative case.** Select two walls. Field Family, mode set, text "TB Wall" | REFUSED, NOTHING WAS RENAMED, the reason naming 2 element(s) of a **system family's** type, and field Name for their type names. No family renamed |
+| **TB3** | **A wall is still refused - the negative case.** Select two walls. Field Family, mode set, text "TB Wall" | REFUSED, NOTHING WAS RENAMED, the reason naming 2 element(s) of a **system family's** type, and field Name for their type names. No family renamed. Then two reference planes, same values: refused *"2 with no type at all"*, no system family named |
 | **TB4** | **A plain family instance still works - no regression.** One door (a `FamilyInstance`). Field Family, mode prefix, text "TB_" | The door's family renamed, as version 10 did |
 | **TB5** | **Two different tag families - still refused.** A door tag and a room tag together, field Family, mode set | REFUSED *"covers 2 different families"*, both named, nothing renamed |
 | **TB6** | **Revit 2020** (D-131) | TB1, TB3 and TB4 answer the same |
