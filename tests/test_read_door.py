@@ -643,6 +643,72 @@ def dry_run_floor(text):
           "run_fragment_write for an EXECUTE card too")
 
 
+def transaction_floor(text):
+    """
+    13b. AN EXECUTE CARD THAT CANNOT RUN INSIDE A TRANSACTION (row 5b-2269).
+    revit_change sent ACTIVATE_DOCUMENT into one and Revit refused
+    OpenAndActivateDocument - "The active document is currently modifiable".
+    `transaction_refusal` is the rule: pure, so every outcome runs here and over
+    the library; the wiring is read as text.
+    """
+    print()
+    print("13b. An EXECUTE card Revit refuses inside a transaction is sent to revit_show (5b-2269)")
+    refusal = getattr(TOOLS, "transaction_refusal", None)
+    check(refusal is not None, "heron_tools has a transaction_refusal to ask")
+    if refusal is None:
+        def refusal(_declared, _needs, _source, _capability):
+            return None
+    plain = [{"name": "doc", "type": "Document"}]
+    call = "var opened = uidoc.Application.OpenAndActivateDocument(path);"
+    said = refusal("EXECUTE", plain, call, "ACTIVATE_DOCUMENT") or ""
+    check("Nothing has been sent to Revit" in said and "revit_show" in said
+          and "OpenAndActivateDocument" in said and "ACTIVATE_DOCUMENT" in said,
+          "an EXECUTE card calling OpenAndActivateDocument, declaring nothing, is refused "
+          "and pointed at revit_show: %s" % said[:90])
+    check(refusal("EXECUTE", plain, "var d = doc.EditFamily(family);", "X") is not None,
+          "and so is one calling EditFamily")
+    for need in ("noTransactionOpen", "noGroupOpen", "editScopeFailures"):
+        check(refusal("EXECUTE", plain + [{"name": need}], call, "X") is None,
+              "a card that declares %s says how it runs, and is not refused" % need)
+    check(refusal("MODIFY", plain, call, "X") is None,
+          "only EXECUTE is this rule's - a MODIFY card is the add-in's to run or refuse")
+    check(refusal("EXECUTE", plain, "// OpenAndActivateDocument(path) is refused here\n"
+                  "var s = \"OpenAndActivateDocument(\";", "X") is None,
+          "a comment or a string naming the call is not a call")
+    check(refusal("EXECUTE", None, call, "X") is None,
+          "unreadable needs are the contract check's to refuse, not this rule's")
+    check(refusal("EXECUTE", plain, "uidoc.Selection.SetElementIds(ids);", "X") is None,
+          "an EXECUTE card that makes no such call still runs through revit_change "
+          "(row 5b-1161 is the owner's)")
+
+    caught, wrong = [], []
+    for name in sorted(os.listdir(FRAGMENTS)):
+        card = os.path.join(FRAGMENTS, name, "fragment.yaml")
+        source_path = os.path.join(FRAGMENTS, name, "impl", "any", "fragment.cs")
+        if not (os.path.isfile(card) and os.path.isfile(source_path)):
+            continue
+        if (card_line(card, "heron-status") or "").upper() in ("DEPRECATED", "ARCHIVED"):
+            continue
+        said = refusal(CLIENT.fragment_risk(card), CLIENT.fragment_needs(card),
+                       read(source_path), card_line(card, "capability") or name)
+        if said:
+            caught.append(name)
+    for name in ("open-family-for-editing", "open-view", "close-view-tabs"):
+        if name in caught:
+            wrong.append(name)
+    check("activate-document" in caught,
+          "over the library: activate-document is refused (caught: %s)" % ", ".join(caught))
+    check(not wrong, "and none of the EXECUTE cards that run here today is - wrong: %s"
+          % (", ".join(wrong) or "none"))
+
+    body = body_of(text, "revit_change") or ""
+    asked = body.find("tools.transaction_refusal(")
+    bound = body.find("binding.resolve(")
+    check(0 < asked < bound, "revit_change asks the rule before a session is bound")
+    check(body.rfind("_from_chat()", 0, asked) > 0,
+          "for a chat's call - the Commands panel has no show door to name")
+
+
 # A CARD THAT UNLOADS A LINK, OR DELETES ONE, CANNOT BE TRIED BY RUN-THEN-
 # ROLL-BACK (GitHub issue #1057, research note 51 section 4, 2026-11-20). A
 # link's document is not one of the model's transactions: deleting a link type
@@ -1298,6 +1364,7 @@ def main():
     show_door(text, cs, door_refusal)
     change_floor(text, door_refusal)
     dry_run_floor(text)
+    transaction_floor(text)
     link_removers()
     session_reads(text)
 

@@ -25,6 +25,16 @@ purpose: |
   a row of brackets along a wall. The owner's family creation standard (Ajmal
   PS, 2026-11-28), with what changes when the length comes from the clicks.
 
+  HERON'S FAMILY DEFAULTS (D-245) HOLD HERE (2026-12-18): family-creation's
+  section 0, its stage "defaults" - the whole submittal listed first,
+  the internet used without asking, the form plan, every part its own
+  nested family, detail like the real product with Coarse, Medium and
+  Fine, a picture after every part, Heron's plane styles and Is
+  Reference, OmniClass set, every parameter wired, housekeeping of the
+  build's own leftovers, a kept test project with every connector
+  joined, the windows closed and the full report. Where a line below
+  says otherwise, section 0 wins.
+
   HOW TO READ IT. This method keeps family-creation's stages, in their order,
   and says only what a line-based family adds. "family-creation Stage N" is
   served by heron_method(job="family-creation", stage=N): follow that stage
@@ -104,11 +114,13 @@ purpose: |
      holds.
      -> REPORT_FAMILY_TEMPLATE (PROVEN), its classificationCodes line, run
         again after any category change; SET_FAMILY_SETTINGS (PROVEN)
-        "OmniClass Number=<code>" once the modeller confirms it - never
-        guessed (D-33).
+        "OmniClass Number=<code>" - SET, never left blank: the office list's
+        code, else the one Revit's taxonomy gives that fits, named in Stage
+        0's list and the report (family-creation Stage 1 item 3, D-33 asks
+        once).
   2. The section's parameters and values, first.
      -> REPORT_SHARED_PARAMETER_FILE (PROVEN) first; ADD_FAMILY_PARAMETERS
-        (PROVEN, Admin); SET_FAMILY_TYPE_VALUES (DRAFT).
+        (PROVEN, Admin); SET_FAMILY_TYPE_VALUES (PROVEN).
   3. A count that follows the length.
      -> ADD_FAMILY_PARAMETERS (PROVEN, Admin), an Integer; SET_FAMILY_FORMULA
         (PROVEN): "Bracket Count = rounddown(Length / Bracket Spacing) + 1".
@@ -129,7 +141,7 @@ purpose: |
   1. Planes for the section - ACROSS the line, never along it.
      -> CREATE_REFERENCE_PLANES (PROVEN); SET_FAMILY_PLANE_REFERENCE
         (PROVEN), Heron's default gray for every plane the build adds;
-        LABEL_FAMILY_DIMENSION (DRAFT).
+        LABEL_FAMILY_DIMENSION (PROVEN).
 
   STAGE 3 - GEOMETRY CREATION
   family-creation Stage 3 holds, group by group. A line-based family adds:
@@ -149,7 +161,7 @@ purpose: |
   STAGE 5 - DIMENSIONS AND PARAMETRIC CONTROL
   family-creation Stage 5 holds. A line-based family adds:
   1. Lock the body's far face to the end plane.
-     -> LOCK_FORM_TO_PLANES (PROVEN); LABEL_FAMILY_RADIUS (DRAFT) for a round
+     -> LOCK_FORM_TO_PLANES (PROVEN); LABEL_FAMILY_RADIUS (PROVEN) for a round
         section; LINK_FAMILY_PARAMETER (DRAFT, version 8) for a form's own field.
 
   STAGE 6 - VOIDS AND ARRAYS
@@ -171,10 +183,11 @@ purpose: |
   (DRAFT, version 11).
 
   STAGE 8 - NESTED FAMILIES
-  family-creation Stage 8, unchanged: PLACE_FAMILY_INSTANCES (DRAFT, version 9 - until Group RY is signed, one run behind Keep or Discard, D-119),
+  family-creation Stage 8, unchanged: PLACE_FAMILY_INSTANCES (PROVEN, version 10),
   LOCK_NESTED_FAMILY_TO_PLANES (PROVEN), ADD_FAMILY_TYPE_PARAMETER (DRAFT -
-  refused by revit_change until proved; try it once, or the modeller makes
-  the Family Type parameter by hand). A part in the row that a size
+  refused by revit_change until proved; try it once behind Keep or Discard and keep the run toward its proof -
+        never a by-hand step as the plan (family-creation, the owner's
+        standing rules)). A part in the row that a size
   stretches is a nested family arrayed - family-creation Stage 6.
 
   STAGE 9 - MATERIALS AND GRAPHICS

@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-SYS-030
 heron-step: 14
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,7 @@ semantic-identity: "edit a pipe or duct type's routing preferences - add, remove
 kind: action
 domain: revit.mep
 capability: SET_ROUTING_PREFERENCE
-version: 3
+version: 4
 source: OFFICIAL
 risk: MODIFY
 
@@ -22,6 +22,17 @@ risk: MODIFY
 # SU14 and SU16 (an All rule resized) all held. Version 2's Revit 2020 proof
 # of 2026-11-13 is in git history. Still owed: Revit 2020 (D-131), and SU15,
 # the report's own, read again on pull request #1999's fix.
+# VERSION 4 (2026-12-18) - A PART REVIT CANNOT INSERT IS WARNED ABOUT, and
+# back to DRAFT. Row 5b-2272, issue #1994: on Revit 2024, 2026-12-10, a
+# pipe-fitting family with no connectors went into a Unions rule with no word,
+# and every union after it failed (row 5b-2271). A swap or an add that puts a
+# fitting into a rule now reads the part's connectors of the type's kind -
+# off a placed copy, or a trial copy rolled back in a SubTransaction - and,
+# fewer than the row needs, says so as a WARNING second in the findings. The
+# change is kept, as Revit's dialog keeps it. Version 3's proof below is the
+# record of the code before; its C# moved, so it is DRAFT until NEEDS-CHECKING
+# Group TI is run (D-30).
+#
 # VERSION 3 (2026-12-11) - ADD A RULE, SET A RULE'S SIZE RANGE, and back to
 # DRAFT. Version 2 was PROVEN on 2026-11-13 (the proof block below, kept as the
 # record of what it proved - an Elbows rule swapped by "Family: Type" and the
