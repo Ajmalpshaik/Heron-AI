@@ -1975,6 +1975,10 @@ Step 6 is finished, and not before. At that point:
 
 **Its own file:** [`needs-checking/group-ta.md`](needs-checking/group-ta.md)
 
+## Group TD - LABEL_FAMILY_DIMENSION version 5 and LABEL_FAMILY_RADIUS version 8 refuse a Duct Size or Pipe Size parameter by its kind's name, and whether Revit takes one on a dimension at all - BUILT, NOT RUN IN REVIT (2026-12-18)
+
+**Its own file:** [`needs-checking/group-td.md`](needs-checking/group-td.md)
+
 ## Group TE - three small fixes from the gate valve build: a missing save folder, unique ids typed for FILTER_ELEMENTS_BY_ID, and `=` in connector links - BUILT, NOT RUN IN REVIT (2026-12-18)
 
 **Its own file:** [`needs-checking/group-te.md`](needs-checking/group-te.md)
