@@ -1967,6 +1967,10 @@ Step 6 is finished, and not before. At that point:
 
 **Its own file:** [`needs-checking/group-sz.md`](needs-checking/group-sz.md)
 
+## Group TC - electrical kinds in ADD_FAMILY_PARAMETERS, pattern colour names in SET_MATERIAL_PROPERTIES, and SAVE_DOCUMENT's no-undo line - BUILT, NOT RUN IN REVIT (2026-12-18)
+
+**Its own file:** [`needs-checking/group-tc.md`](needs-checking/group-tc.md)
+
 ## Group TG - ACTIVATE_DOCUMENT version 5 takes an open document's title and gives a reason on every road that ends not activated, and revit_show switches with the chat's pinned model closed - BUILT, NOT RUN IN REVIT (2026-12-18)
 
 **Its own file:** [`needs-checking/group-tg.md`](needs-checking/group-tg.md)
