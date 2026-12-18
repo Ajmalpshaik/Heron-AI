@@ -131,7 +131,7 @@ purpose: |
 
   STAGE 4 - MATERIAL, PARAMETERS AND CLASSIFICATION
   1. The material.
-     -> LINK_FAMILY_PARAMETER (PROVEN), forms= the ids, links Material=<it>
+     -> LINK_FAMILY_PARAMETER (DRAFT, version 8), forms= the ids, links Material=<it>
         (family-creation Stage 9 item 4).
   2. What the types choose.
      -> ADD_FAMILY_PARAMETERS (PROVEN, Admin) - family-creation Stage 1.

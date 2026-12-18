@@ -138,7 +138,7 @@ purpose: |
   STAGE 4 - MATERIALS
   When the study shows blocks by use or by phase.
   -> CREATE_STARTER_MATERIALS (PROVEN) where the family holds no material
-     wanted; LINK_FAMILY_PARAMETER (PROVEN), forms= the ids, links
+     wanted; LINK_FAMILY_PARAMETER (DRAFT, version 8), forms= the ids, links
      Material=<material or parameter> (family-creation Stage 9 item 4).
 
   STAGE 5 - FAMILY VERIFICATION
