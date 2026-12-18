@@ -77,6 +77,17 @@
 // Undo entry. Only a put-back that does not read as before stops everything.
 //
 // ===========================================================================
+// VERSION 4 (FRAGMENT-ISSUES 5b-2272, issue #1994).
+// ===========================================================================
+//
+// A PART WITH NO CONNECTORS OF THE TYPE'S KIND IS WARNED ABOUT, NOT REFUSED.
+// A swap or an add that put a fitting into a rule reads how many piping (pipe
+// type) or HVAC (duct type) connectors the part has; fewer than the row needs
+// is a WARNING second in the findings, and the change stays - the modeller's
+// to keep, as Revit's own dialog keeps it. See the block before the closing
+// findings.
+//
+// ===========================================================================
 // VERSION 3 (FRAGMENT-ISSUES 5b-2227 and 5b-2228, issue #1995).
 // ===========================================================================
 //
@@ -659,6 +670,8 @@ if (proceed)
 }
 
 var rangesSet = 0;
+// VERSION 4 (row 5b-2272): the kinds of type whose rules took the part.
+var changedDomains = new HashSet<Domain>();
 foreach (var type in typesToChange)
 {
     RoutingPreferenceManager manager = null;
@@ -1133,6 +1146,8 @@ foreach (var type in typesToChange)
 
     rulesChanged++;
     if (newRange != null) rangesSet++;
+    if (type is PipeType) changedDomains.Add(Domain.DomainPiping);
+    else if (type is DuctType) changedDomains.Add(Domain.DomainHvac);
     if (removes)
     {
         findings.Add(string.Format("'{0}' {1}: removed rule {2}, '{3}' ({4}); the group now holds {5} "
@@ -1178,6 +1193,92 @@ findings.Insert(0, string.Format("{0} rule(s) {1} across {2} type(s) examined; {
     rulesChanged, adds ? "added" : removes ? "removed" : moves ? "moved"
         : setsJunction ? "set" : "changed", typesTouched, alreadyCorrect.Count, unverified.Count,
     notRoutable.Count));
+
+// VERSION 4 (row 5b-2272): A PART REVIT CAN NEVER INSERT IS SAID, AND KEPT. A
+// pipe-fitting family with no connectors went into a Unions rule with no word,
+// and every union Revit tried after it failed (row 5b-2271). Revit's own dialog
+// takes such a part too, so the change stands - the modeller's to keep - and
+// the warning goes second in the findings, where a reader of the first three
+// sees it. The count is READ: off a placed copy of the part in the model, or a
+// trial copy placed and rolled back in a SubTransaction of its own; where
+// neither can be read, nothing is claimed.
+if (rulesChanged > 0 && !removes && !moves && !setsJunction && wantedMode != "size"
+    && wantedPart is FamilySymbol && wantedGroup != RoutingPreferenceRuleGroupType.Segments)
+{
+    var partSymbol = (FamilySymbol)wantedPart;
+    var needed = wantedGroup == RoutingPreferenceRuleGroupType.Caps ? 1
+        : wantedGroup == RoutingPreferenceRuleGroupType.Crosses ? 4 : 2;
+    Func<FamilyInstance, Domain, int[]> countOn = (instance, domain) =>
+    {
+        if (instance == null || instance.MEPModel == null) return new[] { 0, 0 };
+        var connectorManager = instance.MEPModel.ConnectorManager;
+        if (connectorManager == null) return new[] { 0, 0 };
+        int ofDomain = 0, all = 0;
+        foreach (Connector connector in connectorManager.Connectors)
+        {
+            if (connector == null) continue;
+            all++;
+            try { if (connector.Domain == domain) ofDomain++; } catch (Exception) { }
+        }
+        return new[] { ofDomain, all };
+    };
+    foreach (var domain in changedDomains)
+    {
+        int[] counted = null;
+        try
+        {
+            foreach (var element in new FilteredElementCollector(doc).OfClass(typeof(FamilyInstance)))
+            {
+                var placed = element as FamilyInstance;
+                if (placed != null && placed.Symbol != null && placed.Symbol.Id == partSymbol.Id)
+                {
+                    counted = countOn(placed, domain);
+                    break;
+                }
+            }
+        }
+        catch (Exception) { counted = null; }
+
+        if (counted == null)
+        {
+            using (var trial = new SubTransaction(doc))
+            {
+                try
+                {
+                    trial.Start();
+                    if (!partSymbol.IsActive) partSymbol.Activate();
+                    FamilyInstance copy = null;
+                    try
+                    {
+                        copy = doc.Create.NewFamilyInstance(XYZ.Zero, partSymbol, StructuralType.NonStructural);
+                    }
+                    catch (Exception)
+                    {
+                        var level = new FilteredElementCollector(doc).OfClass(typeof(Level)).FirstElement() as Level;
+                        if (level != null)
+                            copy = doc.Create.NewFamilyInstance(XYZ.Zero, partSymbol, level, StructuralType.NonStructural);
+                    }
+                    if (copy != null) counted = countOn(copy, domain);
+                }
+                catch (Exception) { counted = null; }
+                finally
+                {
+                    if (trial.HasStarted() && !trial.HasEnded()) trial.RollBack();
+                }
+            }
+        }
+
+        if (counted != null && counted[0] < needed)
+        {
+            var kindWord = domain == Domain.DomainPiping ? "pipe" : "duct";
+            findings.Insert(1, string.Format("WARNING: '{0}' has {1} {2} connector(s) of its {3}, and a "
+                + "{4} part needs {5} - Revit can never insert it, so every {4} fitting on that type will "
+                + "fail. The change is kept, as Revit's own dialog keeps it. Put a part with {2} connectors "
+                + "in that row, or add them to the family (REPORT_FAMILY_CONNECTORS in it shows them).",
+                partLabel(partSymbol), counted[0], kindWord, counted[1], wantedGroupName, needed));
+        }
+    }
+}
 
 if (rulesChanged > 0)
 {

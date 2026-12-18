@@ -23,6 +23,24 @@ positive:
       in
 
 negative:
+  - given: >
+      version 4 (row 5b-2271) - two pipe ends in line, the same size, on a
+      pipe type whose Unions rule points at a pipe-fitting family with NO
+      connectors (a scratch copy, its connectors deleted), run as a dry run
+    expect: >
+      THROWS, nothing kept, and the message names the type's Unions rule and
+      its part as "Family: Type", says it has 0 pipe connector(s) and a union
+      needs 2, and points to SET_ROUTING_PREFERENCE. With M_Coupling - Generic
+      in the rule the same joint FITS - the negative to that positive. Run it
+      again with the Unions row emptied: it says the type has NO Unions rule
+
+  - given: >
+      version 4 (row 5b-2234) - a tee family whose branch connector points up
+      (+Z), its run ends meeting a branch
+    expect: >
+      THROWS if Revit builds it unjoined, and the message names the likely
+      cause - the branch not lying in plan - and REPORT_FAMILY_CONNECTORS
+
   - given: a joint Revit cannot fit - a drop too short for the elbow the duct type's routing asks for
     expect: >
       THROWS, and the whole job is rolled back: no fitting from any other

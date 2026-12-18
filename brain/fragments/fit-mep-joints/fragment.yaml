@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-SYS-030
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,11 +9,29 @@ semantic-identity: "put the fitting every joint in these runs calls for, all in 
 kind: action
 domain: revit.mep
 capability: FIT_MEP_JOINTS
-version: 3
+version: 4
 source: OFFICIAL
 risk: MODIFY
 
+# VERSION 4 (2026-12-18) - A FAILED FITTING SAYS WHY, and back to DRAFT. Rows
+# 5b-2271 and 5b-2234, issue #1994. Only the words of a failure changed: what is
+# built, and when, is version 3's. Version 3's proof below is the record of the
+# code before; its C# moved, so it is DRAFT until NEEDS-CHECKING Group TI is run
+# (D-30).
+
 purpose: >
+  **VERSION 4: A FITTING REVIT WILL NOT BUILD NAMES THE RULE THAT CHOSE IT.**
+  On Revit 2024, 2026-12-10, every one of 9 joints came back *"Revit would not
+  build the union - failed to insert union"*: the pipe type's Unions rule
+  pointed at a family with no connectors (row 5b-2271). Now each such failure
+  names the type's routing preference row for that fitting and each rule's
+  part as "Family: Type", and says when a part has fewer connectors of the
+  run's kind than the fitting needs - read off a placed copy of the part, or a
+  trial copy placed and deleted inside the job that is being rolled back
+  anyway, never guessed. A row with no rule is said too. And a tee built but
+  not joined names the likely cause: its branch not lying in plan (row
+  5b-2234).
+
   Finds every point where two, three or four open duct or pipe ends meet among
   the runs handed in, and puts the fitting the geometry calls for at each one -
   elbow, tee, transition, union or cross - in ONE call and ONE undo step.

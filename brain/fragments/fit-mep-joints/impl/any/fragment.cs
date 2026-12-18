@@ -2,6 +2,12 @@
 // leaves `fitted`, `created`, `summary`, `freeEnds`, `ontoOutlets`,
 // `notMepCurve`, `noOpenEnd`, `gaps` and `refused` behind.
 //
+// VERSION 4 (2026-12-18, rows 5b-2271 and 5b-2234, issue #1994): a fitting
+// Revit will not build names the type's routing preference rule and its part,
+// with the part's connectors where they can be read; a tee built but not
+// joined names the likely cause. Only the words of a failure changed - what
+// is built, and when, is version 3's.
+//
 // VERSION 3 (2026-11-01) took in PLACE_MEP_FITTING, which joined ONE joint a
 // call and is DEPRECATED, merged into this card. What it did that this did
 // not is carried here: two open ends that are APART are named with the gap
@@ -245,6 +251,137 @@ Func<Connector, Connector, bool> sameSizeAs = (a, b) =>
     return Math.Abs(a.Width - b.Width) < 1e-6 && Math.Abs(a.Height - b.Height) < 1e-6;
 };
 
+// VERSION 4 (row 5b-2271): A FAILED FITTING NAMES THE RULE'S PART. "Revit
+// would not build the union - failed to insert union" came back at all 9
+// joints of a run, and the cause was the pipe type's Unions rule: its part had
+// no connectors, so Revit could never insert it. Revit's own message names
+// neither the rule nor the part, so on a failure the run's type is read - its
+// routing preference group for the fitting tried, each rule's part as
+// "Family: Type" - and how many connectors of the run's kind (piping for a
+// pipe, HVAC for a duct) the part has. That count is READ, never guessed:
+// off a placed copy of the part in the model, or else off a trial copy placed
+// at the origin and deleted at once - safe here, because a failure throws and
+// the whole job is rolled back (Article 8). Where it cannot be read, the part
+// is named and REPORT_FAMILY_CONNECTORS in that family is the way to see. Read
+// once for each type and group, so nine failed unions read one family once.
+var causeRead = new Dictionary<string, string>();
+Func<FamilySymbol, Domain, int[]> connectorsOfPart = (symbol, domain) =>
+{
+    Func<FamilyInstance, int[]> count = instance =>
+    {
+        if (instance == null || instance.MEPModel == null) return new[] { 0, 0 };
+        var manager = instance.MEPModel.ConnectorManager;
+        if (manager == null) return new[] { 0, 0 };
+        int ofDomain = 0, all = 0;
+        foreach (Connector connector in manager.Connectors)
+        {
+            if (connector == null) continue;
+            all++;
+            try { if (connector.Domain == domain) ofDomain++; } catch (Exception) { }
+        }
+        return new[] { ofDomain, all };
+    };
+
+    try
+    {
+        foreach (var element in new FilteredElementCollector(doc).OfClass(typeof(FamilyInstance)))
+        {
+            var placed = element as FamilyInstance;
+            if (placed != null && placed.Symbol != null && placed.Symbol.Id == symbol.Id)
+                return count(placed);
+        }
+    }
+    catch (Exception) { }
+
+    FamilyInstance trial = null;
+    try
+    {
+        if (!symbol.IsActive) symbol.Activate();
+        try
+        {
+            trial = doc.Create.NewFamilyInstance(XYZ.Zero, symbol, StructuralType.NonStructural);
+        }
+        catch (Exception)
+        {
+            var level = new FilteredElementCollector(doc).OfClass(typeof(Level)).FirstElement() as Level;
+            if (level != null)
+                trial = doc.Create.NewFamilyInstance(XYZ.Zero, symbol, level, StructuralType.NonStructural);
+        }
+        if (trial == null) return null;
+        var counted = count(trial);
+        try { doc.Delete(trial.Id); } catch (Exception) { }
+        return counted;
+    }
+    catch (Exception)
+    {
+        if (trial != null) { try { doc.Delete(trial.Id); } catch (Exception) { } }
+        return null;
+    }
+};
+Func<Connector, string, string> partCause = (end, kind) =>
+{
+    RoutingPreferenceRuleGroupType group;
+    if (kind == "elbow") group = RoutingPreferenceRuleGroupType.Elbows;
+    else if (kind == "union") group = RoutingPreferenceRuleGroupType.Unions;
+    else if (kind == "transition") group = RoutingPreferenceRuleGroupType.Transitions;
+    else if (kind == "tee" || kind == "tap") group = RoutingPreferenceRuleGroupType.Junctions;
+    else if (kind == "cross") group = RoutingPreferenceRuleGroupType.Crosses;
+    else return "";
+    var needed = kind == "tee" ? 3 : kind == "cross" ? 4 : 2;
+
+    try
+    {
+        var run = end.Owner as MEPCurve;
+        var type = run == null ? null : doc.GetElement(run.GetTypeId()) as MEPCurveType;
+        if (type == null) return "";
+        var key = type.Id.ToString() + "|" + group;
+        string known;
+        if (causeRead.TryGetValue(key, out known)) return known;
+
+        var row = group.ToString();
+        var domain = end.Domain;
+        var kindWord = domain == Domain.DomainPiping ? "pipe" : domain == Domain.DomainHvac ? "duct" : "";
+        var said = "";
+        var manager = type.RoutingPreferenceManager;
+        var rules = manager == null ? 0 : manager.GetNumberOfRules(group);
+        if (manager != null && rules == 0)
+        {
+            said = string.Format(". '{0}' has NO {1} rule in its Routing Preferences, so Revit has no part "
+                + "to insert - add one (SET_ROUTING_PREFERENCE)", type.Name, row);
+        }
+        else if (manager != null)
+        {
+            var parts = new List<string>();
+            var dead = new List<string>();
+            for (var r = 0; r < rules; r++)
+            {
+                var symbol = doc.GetElement(manager.GetRule(group, r).MEPPartId) as FamilySymbol;
+                if (symbol == null)
+                {
+                    parts.Add("<a part not loaded>");
+                    dead.Add("rule " + r + "'s part is not loaded in the model");
+                    continue;
+                }
+                var label = symbol.FamilyName + ": " + symbol.Name;
+                parts.Add("'" + label + "'");
+                if (kindWord.Length == 0) continue;
+                var counted = connectorsOfPart(symbol, domain);
+                if (counted != null && counted[0] < needed)
+                    dead.Add(string.Format("'{0}' has {1} {2} connector(s) of its {3}, and a {4} needs {5}",
+                        label, counted[0], kindWord, counted[1], kind, needed));
+            }
+            said = string.Format(". '{0}' {1} rule(s): {2}", type.Name, row, string.Join(", ", parts.ToArray()))
+                + (dead.Count > 0
+                    ? " - " + string.Join("; ", dead.ToArray()) + ", so Revit cannot insert it. Put a part "
+                      + "with connectors in that row (SET_ROUTING_PREFERENCE), or add them to the family"
+                    : " - if the part looks right, REPORT_FAMILY_CONNECTORS in that family shows its connectors");
+        }
+        causeRead[key] = said;
+        return said;
+    }
+    catch (Exception) { return ""; }
+};
+
 var failures = new List<string>();
 var dangling = new List<Connector>();
 var ontoOutlets = 0;
@@ -290,11 +427,12 @@ foreach (var joint in joints)
             try { onto = doc.Create.NewTransitionFitting(joint[0], outlet); }
             catch (Exception failure)
             {
-                failures.Add(ontoAt + ": Revit would not build the transition onto the outlet - " + failure.Message);
+                failures.Add(ontoAt + ": Revit would not build the transition onto the outlet - " + failure.Message
+                    + partCause(joint[0], "transition"));
                 continue;
             }
 
-            if (onto == null) { failures.Add(ontoAt + ": Revit returned no transition onto the outlet"); continue; }
+            if (onto == null) { failures.Add(ontoAt + ": Revit returned no transition onto the outlet" + partCause(joint[0], "transition")); continue; }
 
             var ontoJoined = false;
             try { ontoJoined = joint[0].IsConnected && outlet.IsConnected; } catch { ontoJoined = false; }
@@ -318,11 +456,11 @@ foreach (var joint in joints)
         try { tap = doc.Create.NewTakeoffFitting(joint[0], target); }
         catch (Exception failure)
         {
-            failures.Add(tapAt + ": Revit would not build the tap - " + failure.Message);
+            failures.Add(tapAt + ": Revit would not build the tap - " + failure.Message + partCause(joint[0], "tap"));
             continue;
         }
 
-        if (tap == null) { failures.Add(tapAt + ": Revit returned no tap"); continue; }
+        if (tap == null) { failures.Add(tapAt + ": Revit returned no tap" + partCause(joint[0], "tap")); continue; }
 
         var tapJoined = false;
         try { tapJoined = joint[0].IsConnected; } catch { tapJoined = false; }
@@ -444,13 +582,13 @@ foreach (var joint in joints)
     }
     catch (Exception failure)
     {
-        failures.Add(at + ": Revit would not build the " + kind + " - " + failure.Message);
+        failures.Add(at + ": Revit would not build the " + kind + " - " + failure.Message + partCause(joint[0], kind));
         continue;
     }
 
     if (fitting == null)
     {
-        failures.Add(at + ": Revit returned no " + kind);
+        failures.Add(at + ": Revit returned no " + kind + partCause(joint[0], kind));
         continue;
     }
 
@@ -463,7 +601,17 @@ foreach (var joint in joints)
 
     if (!allJoined)
     {
-        failures.Add(at + ": the " + kind + " was built but not every run end reports being joined to it");
+        // VERSION 4 (row 5b-2234): the likely cause, named. A tee family whose
+        // branch connector does not lie in plan was the cause found by trial on
+        // 2026-12-10 (row 5b-2233). CHECK_FAMILY_STANDARDS does not catch it yet
+        // (issue #1991), so the connector report is named instead.
+        failures.Add(at + ": the " + kind + " was built but not every run end reports being joined to it"
+            + (kind == "tee" || kind == "cross"
+                ? " - a likely cause is the " + kind + " family's branch connector not lying in plan: "
+                  + "Revit's own tees point it along the family's +Y, and one pointing up (+Z) was built "
+                  + "and not joined (row 5b-2233). REPORT_FAMILY_CONNECTORS in that family shows where "
+                  + "it points"
+                : ""));
         continue;
     }
 
