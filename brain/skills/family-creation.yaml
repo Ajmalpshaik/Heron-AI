@@ -54,6 +54,9 @@ purpose: |
   Stage 8's NESTED PART THAT IS NOT A FAMILY YET); step 12 is Stages 4 and 9;
   step 13 is Stage 10; step 14 is Stage 11; step 15 is Stage 13 item 1.
 
+  READ STAGE "defaults" FIRST: Heron's family defaults (D-245); they win
+  over any older line that says otherwise.
+
 
   0. HERON'S FAMILY DEFAULTS - FROM THE OWNER'S STANDING RULES (2026-12-18, D-245)
 
@@ -1692,16 +1695,12 @@ purpose: |
     * Work in logical stages.
     * Verify each geometry group.
     * Inform the modeller after each major stage.
-    * Work on without stopping between parts (section 0 j); stop only when
-      essential information has no source - written, scaled, the maker's
-      online, or typical (section 0 c).
+    * Work on without stopping between parts (section 0 j).
     * Stop when an operation produces an unexpected result.
     * Preserve successfully saved work.
     * Use existing office resources where applicable.
-    * Keep families efficient through detail levels, nesting and purging -
-      never by leaving out a part the product has (section 0 h).
-    * Nest every part (section 0 f); avoid duplicate geometry, needless
-      voids and arrays.
+    * Keep families efficient by detail levels and nesting, never by
+      leaving parts out (section 0 f, h); avoid duplicate geometry.
     * Avoid importing unnecessary CAD or SAT geometry into the final family.
     * Prefer native Revit geometry.
     * Maintain the correct family origin.
@@ -1720,11 +1719,9 @@ purpose: |
     * Report a successful save without verifying the file.
     * Claim completion without visual and technical verification.
   And Heron's own: a delete - a form, an underlay, a parameter, anything
-  purged - waits for the modeller's yes for that delete (Constitution 7);
-  for what THIS build made, that yes is the one given at Stage 0's GATE for
-  the housekeeping it named (Stage 10 F, D-245, proposed), with Revit's own
-  Delete box still shown; a change is taken back with Revit's own Undo,
-  never with a second change.
+  purged - waits for the modeller's yes for that delete (Constitution 7) -
+  for this build's own leftovers, the Stage 0 GATE yes (Stage 10 F, D-245);
+  a change is taken back with Revit's own Undo, never with a second change.
 
 
   6. COMMUNICATION WITH THE MODELLER
@@ -1748,14 +1745,10 @@ purpose: |
     7. Visual inspection status.
     8. Flex testing status, if applicable.
     9. Project testing status.
-    10. Final RFA save and file verification - THE .RFA PATH.
-    11. The nested-parts folder and the parts in it.
-    12. The test model: its path, and saved or not.
-    13. What housekeeping removed - in the host, in each nested part, and
-        the backups sent to the Recycle Bin.
-    14. The OmniClass code set (section 0 m).
-    15. Which planes take dimensions in a project, and why each extra one
-        does (Stage 2 item 5).
+    10. Final RFA save and file verification - its path.
+    11. The nested folder and parts. 12. The test model, saved or not.
+    13. What housekeeping removed. 14. The OmniClass set. 15. Which planes
+        take dimensions in a project (Stage 2 item 5).
   Only report COMPLETED when every mandatory check for that family type has
   passed. Otherwise report PARTIALLY COMPLETED or FAILED, with the reason.
     * After each geometry group, one line: what is now in Revit.
@@ -1767,8 +1760,7 @@ purpose: |
 
   MODEL -> VERIFY -> REPORT -> CONTINUE
   Never sacrifice accuracy for speed.
-  Never trade the product's real detail for speed: performance comes from
-  Coarse, Medium and Fine, never from parts left out (section 0 h).
+  Never trade the product's real detail for speed (section 0 h).
   Never sacrifice modeller control by making unapproved assumptions.
   The final result must be a reliable, clean and production-ready Revit
   family.
@@ -1783,6 +1775,8 @@ purpose: |
 # list, and heron_skill.validate refuses a line missing, written twice or out
 # of order, so a heading reworded above has to be reworded here too.
 stages:
+  - {stage: defaults, starts: "0. HERON'S FAMILY DEFAULTS - FROM THE OWNER'S STANDING RULES (2026-12-18, D-245)"}
+  - {starts: "1. OBJECTIVE"}
   - {stage: classification, starts: "2. FAMILY CLASSIFICATION"}
   - {starts: "3. FAMILY CREATION WORKFLOW"}
   - {stage: "0", starts: "STAGE 0 - INFORMATION AND PREPARATION"}
