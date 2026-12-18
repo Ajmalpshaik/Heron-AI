@@ -158,7 +158,7 @@ purpose: |
         "voltage=230 V [Voltage]" - a shared one where a project must
         schedule it; Load Classification is a classification's name in the
         family, set as a value only.
-     -> or LINK_FAMILY_PARAMETER (PROVEN), linking the connector's own
+     -> or LINK_FAMILY_PARAMETER (DRAFT, version 8), linking the connector's own
         parameters to family parameters already made.
 
   STAGE 8 - NESTED FAMILIES
@@ -197,7 +197,7 @@ purpose: |
      * It reads back what Type Properties shows, and reports every light
        value.
      * A shape size or angle that must DIFFER by type is linked to a family
-       type parameter first - LINK_FAMILY_PARAMETER (PROVEN) naming the Light
+       type parameter first - LINK_FAMILY_PARAMETER (DRAFT, version 8) naming the Light
        Source element - then set per type with SET_FAMILY_TYPE_VALUES
        (DRAFT).
      * NEEDS-CHECKING Group IK (issue #981) is still owed on a real family:
@@ -219,7 +219,7 @@ purpose: |
         (PROVEN), DRAW_FAMILY_FILLED_REGION (PROVEN), ADD_FAMILY_FLIP_CONTROL
         (PROVEN) where it must flip once placed.
   2. The body's and the diffuser's materials.
-     -> LINK_FAMILY_PARAMETER (PROVEN), links Material=<parameter or
+     -> LINK_FAMILY_PARAMETER (DRAFT, version 8), links Material=<parameter or
         material>.
 
   STAGES 10 TO 13 - VERIFICATION, FLEX, PROJECT TEST, SAVE
