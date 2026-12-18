@@ -1387,8 +1387,10 @@ purpose: |
         that file is saved: a parameter the build made that drives nothing -
         DELETE_FAMILY_PARAMETERS (PROVEN); a plane or form the build made
         and no longer uses - DELETE_ELEMENTS (PROVEN, version 6) by the ids
-        the build's own tools gave back, tried first with dry_run=true;
-        then FIND_PURGEABLE_ELEMENTS (PROVEN) for unused materials and
+        the build's own tools gave back, tried first with dry_run=true and
+        expect_from naming the tool that made them, then sent with
+        expectedCount= the dry run's `deleted` count (Q-105, as the
+        delete-by-id method does); then FIND_PURGEABLE_ELEMENTS (PROVEN) for unused materials and
         types - never a nested part, which reads as unused there.
      * THE YES FOR IT WAS GIVEN AT STAGE 0'S GATE (Stage 0 item 7, D-245,
        proposed): the build does not stop again to ask in words. Revit's own
