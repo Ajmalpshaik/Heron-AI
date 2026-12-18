@@ -248,9 +248,9 @@ negative:
       "TD_DuctWidth" holding 100
     expect: >
       refused, not thrown, naming it "a Duct Size parameter, not a Length
-      one", that Revit measures it as a length, that whether Revit takes it on
-      a dimension is not yet checked (Group TD), and the route - a Length
-      parameter; nothing made; Group TD, TD2
+      one", that Revit measures it as a length but this labels only with a
+      Length parameter, and the route - a Length parameter, with
+      "TD_DuctWidth" given it as a formula; nothing made; Group TD, TD2
 
   - given: version 5, the same planes and an Area parameter "TD_Area"
     expect: >

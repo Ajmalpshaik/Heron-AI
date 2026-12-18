@@ -63,9 +63,10 @@ capability: LABEL_FAMILY_RADIUS
 # runs (D-30). Seen 2026-12-03 on Revit 2024: "Condensate_Drain_Diameter" was
 # refused as "not a length". The refusal now names the kind in Revit's own
 # words and, for a kind Revit measures as a length (Pipe Size, Duct Size),
-# says this card labels only Length, that whether Revit takes that kind on a
-# radial or diameter dimension is not yet checked (Group TD1), and the route: a
-# Length parameter. What is labelled is unchanged; no need or output changed.
+# says this card labels only Length, and the route: a Length parameter, with
+# the Pipe Size one given it as a formula. Whether Revit takes that kind on a
+# radial or diameter dimension is Group TD1's probe, owed; the words are true
+# either way. What is labelled is unchanged; no need or output changed.
 # Written with no Revit running: nothing here has run.
 version: 8
 source: OFFICIAL

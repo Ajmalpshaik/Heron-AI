@@ -8,9 +8,10 @@
 // length". The refusal now names the kind in Revit's own words (LabelUtils)
 // and, for a kind Revit measures as a length (Pipe Size, Duct Size - read by
 // whether the kind takes millimetres, not from a list), says this card labels
-// only Length, that whether Revit takes that kind on a dimension is not yet
-// checked, and the route: a Length parameter. WHAT IS LABELLED IS UNCHANGED.
-// Widening waits for NEEDS-CHECKING Group TD's probe of Dimension.FamilyLabel.
+// only Length, and the route: a Length parameter, with the Pipe Size one given
+// it as a formula. WHAT IS LABELLED IS UNCHANGED. Whether to widen waits for
+// NEEDS-CHECKING Group TD's probe of Dimension.FamilyLabel; the words are
+// true either way.
 //
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16) and does not open one.
 //
@@ -220,10 +221,9 @@ Func<FamilyParameter, string, string> notALength = (p, what) =>
     if (!measuredInMillimetres(p))
         return named + ", and only a Length can label " + what + ".";
     return named + ". Revit measures it as a length, but this labels " + what + " only with a Length "
-        + "parameter - whether Revit itself takes a " + (kind.Length == 0 ? "parameter of that kind" : kind
-        + " parameter") + " on a dimension is not yet checked (NEEDS-CHECKING Group TD). Label a Length parameter "
-        + "instead: ADD_FAMILY_PARAMETERS makes one, and ADD_FAMILY_CONNECTOR sizes a duct or pipe connector by a "
-        + "Length parameter as well.";
+        + "parameter. Label a Length parameter instead - ADD_FAMILY_PARAMETERS makes one - and, to keep \""
+        + p.Definition.Name + "\" in step, give it that Length parameter as its formula in Family Types; "
+        + "ADD_FAMILY_CONNECTOR also sizes a duct or pipe connector by a Length parameter directly.";
 };
 
 GenericForm target = null;

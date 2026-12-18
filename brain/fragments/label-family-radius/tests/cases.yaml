@@ -246,9 +246,10 @@ negative:
       "TD_PipeDia" holding 100, diameter=true
     expect: >
       refused, not thrown, naming it "a Pipe Size parameter, not a Length
-      one", that Revit measures it as a length, that whether Revit takes it on
-      a radius or a diameter is not yet checked (Group TD), and the route - a
-      Length parameter; nothing labelled; Group TD, TD4
+      one", that Revit measures it as a length but this labels a radius or a
+      diameter only with a Length parameter, and the route - a Length
+      parameter, with "TD_PipeDia" given it as a formula; nothing labelled;
+      Group TD, TD4
 
 second_route:
   - >

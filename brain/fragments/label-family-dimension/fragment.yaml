@@ -67,9 +67,10 @@ capability: LABEL_FAMILY_DIMENSION
 # a Duct Size parameter, was refused as "not a length", which read as if the
 # value were wrong. The refusal now names the kind in Revit's own words and, for
 # a kind Revit measures as a length (one that takes millimetres - Duct Size,
-# Pipe Size, an insulation thickness), says this card labels only Length, that
-# whether Revit takes that kind on a dimension is not yet checked (Group TD1),
-# and the route: a Length parameter. What is labelled is unchanged; no need or
+# Pipe Size, an insulation thickness), says this card labels only Length, and
+# the route: a Length parameter, with the Duct Size one given it as a formula.
+# Whether Revit takes that kind on a dimension is Group TD1's probe, owed;
+# the words are true either way. What is labelled is unchanged; no need or
 # output was added or removed. Written with no Revit running: nothing here has run.
 version: 5
 source: OFFICIAL
