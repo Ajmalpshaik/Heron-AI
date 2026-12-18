@@ -1,0 +1,50 @@
+# D-30: the negative case is what catches "succeeded and did nothing".
+# NOT RUN in any Revit - NEEDS-CHECKING Group TA.
+
+positive:
+  - given: >
+      a family open for editing (a scratch copy) holding: TA_Width labelling a
+      dimension between two named reference planes; TA_Half with the formula
+      TA_Width / 2, labelling nothing; TA_Overall with the formula
+      TA_Width + 100, labelling a dimension; TA_Show (Yes/No) linked to an
+      extrusion's Visible; TA_Body_Material linked to that extrusion's
+      Material; a nested family whose Length is linked to TA_Nested_Length;
+      a connector whose Diameter is linked to TA_Diameter
+    expect: >
+      each of TA_Width, TA_Overall, TA_Show, TA_Body_Material,
+      TA_Nested_Length and TA_Diameter listed "USED", each with the use the
+      Family Editor shows - TA_Width's line naming the two reference planes
+      by name, its reading and TA_Overall's formula; TA_Half listed
+      "DRIVES NOTHING" (a Length) in probablyLeftover
+
+  - given: >
+      the same family with TA_Spare_Material (a Material parameter no form
+      uses), TA_Airflow (an Air Flow value), TA_Note (text) and TA_Spare_Len
+      (a Length) added, labelling nothing
+    expect: >
+      TA_Spare_Material in unusedMaterials and a finding calling it out;
+      TA_Airflow and TA_Note in informationOnly; TA_Spare_Len in
+      probablyLeftover; leftoverCount counting TA_Half and TA_Spare_Len
+
+  - given: TA_Chain (Length) whose only reader is TA_Half's formula, changed to TA_Chain / 2
+    expect: >
+      TA_Chain in probablyLeftover with "read only by the formula of
+      TA_Half, which drive(s) nothing" - a chain to nothing is nothing
+
+negative:
+  - given: a PROJECT document in front instead of a family
+    expect: >
+      notAFamily true and a finding saying so - never parameterCount 0 alone
+
+  - given: the same family, nameContains "ZZZ_Not_A_Parameter"
+    expect: >
+      parameterCount 0 with `scanned` NON-ZERO; nothing changed in the
+      family (element count and every parameter's value the same before
+      and after)
+
+second_route:
+  - >
+    In Revit: select the dimension between the two named planes - its Label
+    reads TA_Width; select the extrusion - Visible and Material show the
+    small "=" of a linked parameter; Family Types shows TA_Half's formula.
+  - CHECK_FAMILY_STANDARDS on the same family lists the same parameters as nothing uses (its 3a FAIL), less the chain case
