@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-FAM-012
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -18,7 +18,23 @@ capability: ADD_FAMILY_PARAMETERS
 # so 4 is the next number free of both. Version 3's proof was kept as the
 # record; it no longer described the code (impl/ changed), and the card was
 # DRAFT at the time, until version 4 is proved on a real model (D-30).
-version: 4
+#
+# VERSION 5 (2026-12-18) - THE ELECTRICAL KINDS, and back to DRAFT.
+# FRAGMENT-ISSUES row 5b-2287. On 2026-12-03, building a real fan-coil family
+# (Revit 2024), kind=ApparentPower for an instance Heater_Apparent_Load under
+# Electrical was refused - "is not a kind this adds" - and the modeller added
+# it by hand: the kind map stopped at Air Flow. It now takes Apparent Power,
+# Electrical Power, Voltage (Electrical Potential), Current and Number of
+# Poles, by Revit's own name on 2020 (ParameterType) and from 2022
+# (SpecTypeId, Number of Poles under SpecTypeId.Int), with the words a
+# modeller types: apparent load, VA, voltage, amps, poles. Bare "power" is not
+# taken - Revit has an HVAC Power too - nor "wattage", a kind of its own. Every
+# other path is version 4's, unchanged. Version 4 was PROVEN (the proof block
+# below, kept as the record of what it proved); its C# moved, so it is DRAFT
+# again until NEEDS-CHECKING Group TC (TC1-TC4) is run (D-30). Written here,
+# not in `purpose`: `purpose` is searched, and "voltage", "number of poles"
+# and "apparent load" are the words SET_FAMILY_CONNECTOR_ROLES is asked by.
+version: 5
 source: OFFICIAL
 # ADMIN FROM VERSION 4 - D-106, ADD_FAMILY_SHARED_PARAMETERS' risk. Its
 # createMissing WRITES the office's shared parameter file, which is outside the
@@ -103,7 +119,9 @@ contract:
       type: IList<string>
       source: request
     # What they hold: Length, Number, Integer, Angle, Area, Volume, YesNo,
-    # Text, Material or Air Flow - or, since version 4, Shared: the office's
+    # Text, Material or Air Flow - since version 5 Apparent Power, Electrical
+    # Power, Voltage, Current or Number of Poles too - or, since version 4,
+    # Shared: the office's
     # shared parameters, their kind from the file. Not used when switching or
     # renaming - give it empty. Shared, or empty, with replaceExisting or
     # createMissing.
