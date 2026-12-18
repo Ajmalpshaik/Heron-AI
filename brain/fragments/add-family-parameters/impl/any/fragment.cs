@@ -23,6 +23,10 @@
 // alone and named in alreadyThere, so a re-run adds nothing twice. Switching,
 // renaming and the shared kind are separate jobs: two in one call are refused.
 //
+// VERSION 5 (2026-12-18, row 5b-2287) - THE ELECTRICAL KINDS: Apparent Power,
+// Electrical Power, Voltage, Current and Number of Poles join the kind map
+// (`kinds`, below). Nothing else moved.
+//
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16) and does not open one.
 //
 // ===========================================================================
@@ -1561,6 +1565,24 @@ else
         { "text",     new[] { "Text",        "SpecTypeId+String",    "Text" } },
         { "material", new[] { "Material",    "SpecTypeId+Reference", "Material" } },
         { "airflow",  new[] { "HVACAirflow", "SpecTypeId",           "AirFlow" } },
+        // VERSION 5 (2026-12-18, row 5b-2287): THE ELECTRICAL KINDS an MEP family
+        // carries - a heater's apparent load, a motor's power, the supply's voltage,
+        // a current, the number of poles. Revit 2020's enum names, then 2022's
+        // SpecTypeId - read from RevitAPI.dll 2020 and 2024 on 2026-12-18. Under
+        // the words a modeller types too. NOT bare "power" (Revit has an HVAC
+        // Power as well) and NOT "wattage" (its own kind, Wattage).
+        { "apparentpower",           new[] { "ElectricalApparentPower", "SpecTypeId",      "ApparentPower" } },
+        { "electricalapparentpower", new[] { "ElectricalApparentPower", "SpecTypeId",      "ApparentPower" } },
+        { "apparentload",            new[] { "ElectricalApparentPower", "SpecTypeId",      "ApparentPower" } },
+        { "va",                      new[] { "ElectricalApparentPower", "SpecTypeId",      "ApparentPower" } },
+        { "electricalpower",         new[] { "ElectricalPower",         "SpecTypeId",      "ElectricalPower" } },
+        { "voltage",                 new[] { "ElectricalPotential",     "SpecTypeId",      "ElectricalPotential" } },
+        { "electricalpotential",     new[] { "ElectricalPotential",     "SpecTypeId",      "ElectricalPotential" } },
+        { "current",                 new[] { "ElectricalCurrent",       "SpecTypeId",      "Current" } },
+        { "electricalcurrent",       new[] { "ElectricalCurrent",       "SpecTypeId",      "Current" } },
+        { "amps",                    new[] { "ElectricalCurrent",       "SpecTypeId",      "Current" } },
+        { "numberofpoles",           new[] { "NumberOfPoles",           "SpecTypeId+Int",  "NumberOfPoles" } },
+        { "poles",                   new[] { "NumberOfPoles",           "SpecTypeId+Int",  "NumberOfPoles" } },
     };
 
     // "Yes/No", "yes no" and "YesNo" are one kind; "Air Flow" and "airflow" too.
@@ -1779,7 +1801,8 @@ else
     else if (kindNames == null)
     {
         refused = "\"" + (kind ?? "") + "\" is not a kind this adds. It takes Length, Number, Integer, "
-            + "Angle, Area, Volume, YesNo, Text, Material or Air Flow - what the parameter HOLDS - or "
+            + "Angle, Area, Volume, YesNo, Text, Material, Air Flow, Apparent Power, Electrical Power, "
+            + "Voltage, Current or Number of Poles - what the parameter HOLDS - or "
                 + "Shared, the office's shared parameters, their kind from its file.";
     }
     else

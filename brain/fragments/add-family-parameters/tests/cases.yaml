@@ -108,6 +108,24 @@ positive:
       created empty; "already in the shared parameter file" for each, nothing
       written; alreadyThere 2
 
+  # VERSION 5 (2026-12-18, row 5b-2287): THE ELECTRICAL KINDS. Each FAILS on
+  # version 4, which refused them as kinds it did not add. NEEDS-CHECKING
+  # Group TC, TC1-TC4.
+  - given: >
+      a scratch Mechanical Equipment family open in front, parameterNames
+      "Heater_Apparent_Load", kind "Apparent Power", instance true,
+      parameterGroup "Electrical", on Revit 2024 AND again on 2020
+    expect: >
+      added 1, read back holding Apparent Power, instance, under Electrical;
+      Family Types shows it in VA
+
+  - given: >
+      the same, one name each, with kind "Electrical Power", "Voltage",
+      "Current", "Number of Poles" and "apparent load"
+    expect: >
+      each added, read back holding Electrical Power, Electrical Potential,
+      Current, Number of Poles and Apparent Power
+
 negative:
   # VERSION 4 (2026-11-01): THE FACT CHANGED. Until the merge this was left
   # alone and SAID while the rest were added; the safer rule of
@@ -122,6 +140,13 @@ negative:
     expect: alreadyThere naming Width, nothing added, no refusal - the same parameter, a re-run
   - given: parameterNames "Heron Test Tag", kind Text, where the family already has a SHARED "Heron Test Tag"
     expect: refused - a shared parameter is not the family parameter asked for - nothing added
+
+  - given: kind "Wattage", and separately kind "Power" (version 5)
+    expect: >
+      refused, nothing added - the refusal lists Apparent Power, Electrical
+      Power, Voltage, Current and Number of Poles among the kinds it takes.
+      Neither is read as Electrical Power: Revit has a Wattage kind and an
+      HVAC Power kind of their own
 
   - given: kind "Lenght" (misspelt)
     expect: >
