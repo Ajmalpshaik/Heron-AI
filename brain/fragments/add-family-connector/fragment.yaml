@@ -266,6 +266,18 @@ purpose: >
   face took one off-centre that stayed put when the frame moved; the ring is
   the way round both.
 
+  **A ROUND PIPE OR DUCT CONNECTOR BELONGS ON A ROUND FACE** (written 2026-12-18
+  from the owner's gate valve of 2026-12-17, Revit 2024 - row 5b-2285). A
+  round connector put on a face that is not round - a hex end, a square
+  pad - is kept, and the family looks right, but once placed on a pipe the
+  accessory ROLLS about the pipe's axis, and Always Vertical does not cure
+  it. The way round: a round hidden pad 1 mm thick on the connector's End
+  plane, its radius driven by `Nominal Diameter / 2` (CREATE_FAMILY_FORMS,
+  then SET_FAMILY_TYPE_VALUES to give a plain parameter the pad's present
+  radius, LABEL_FAMILY_RADIUS with it, then SET_FAMILY_FORMULA - or LABEL_FAMILY_RADIUS's own formula
+  recipe), and the connector on the pad's face. This card
+  does not yet warn when the face is not round: row 5b-2285.
+
   ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
 
 contract:
