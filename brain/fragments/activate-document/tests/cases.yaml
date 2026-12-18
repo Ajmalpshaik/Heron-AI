@@ -102,6 +102,14 @@ negative:
       outcome ANSWERED
 
   - given: >
+      version 5 - detach=true (or audit=true) and the TITLE of the document
+      already in front
+    expect: >
+      activated false, problem "already open", nothing called, a finding
+      that it was NOT opened detached / with audit. Through the chat:
+      outcome REFUSED
+
+  - given: >
       version 5 - a value that is neither a file nor any open document's title
     expect: >
       activated false, problem "no file", the finding "There is no file at

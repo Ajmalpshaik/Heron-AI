@@ -119,12 +119,13 @@ if (path.Length > 0 && !System.IO.File.Exists(path))
             if (open == null || open.IsLinked) continue;
             var title = "";
             try { title = open.Title ?? ""; }
-            catch (Exception) { title = ""; }
+            catch (Exception) { titlesRead = false; break; }   // one unread title: not known, never guessed past
             if (title.Length > 0 && string.Equals(bare(title), asked, StringComparison.OrdinalIgnoreCase))
                 sameTitle.Add(open);
         }
     }
-    catch (Exception) { sameTitle.Clear(); titlesRead = false; }
+    catch (Exception) { titlesRead = false; }
+    if (!titlesRead) sameTitle.Clear();
 
     // THE WINDOW IN FRONT, for a title that names it: already there is not a
     // refusal, whether or not that document has a file.
@@ -144,6 +145,16 @@ if (path.Length > 0 && !System.IO.File.Exists(path))
             + "the documents open in this Revit, so it cannot say whether one is called that. Nothing "
             + "was changed. Ask again with the document's full path.", path));
     }
+    else if (sameTitle.Count == 1 && frontNow != null && frontNow.Equals(sameTitle[0])
+             && options.Count > 0)
+    {
+        // Detach and audit apply only as a file opens from disk (version 4's rule):
+        // the document in front, named by its title, is refused with either one.
+        problem = "already open";
+        findings.Add(string.Format("'{0}' is already open in this Revit, so it was NOT opened {1} - "
+            + "Revit applies that only as it opens a file from disk. Nothing was changed. Close '{0}' "
+            + "first, then ask again.", sameTitle[0].Title, asOpened));
+    }
     else if (sameTitle.Count == 1 && frontNow != null && frontNow.Equals(sameTitle[0]))
     {
         wasAlready = true;
@@ -159,8 +170,10 @@ if (path.Length > 0 && !System.IO.File.Exists(path))
         catch (Exception) { onDisk = ""; }
         if (onDisk.Length > 0 && System.IO.File.Exists(onDisk))
         {
+            // The path it resolves to, not a switch done: whether Revit brought it
+            // forward is said below, from what Revit hands back.
             findings.Add(string.Format("\"{0}\" is not a file; it is the title of one open document, "
-                + "saved at \"{1}\" - that file is the one brought forward.", path, onDisk));
+                + "saved at \"{1}\" - that file is the one asked for.", path, onDisk));
             path = onDisk;
         }
         else if (onDisk.Length == 0)

@@ -177,6 +177,19 @@ def the_cards_own_no():
           "and ONE match is brought forward by its own path, never by the title")
     check("sameTitle.Count > 1" in cs and "ambiguous title" in cs,
           "NEGATIVE: two documents of one title are refused, never guessed between")
+    for reason in ("file not found", "open documents not readable"):
+        check('problem = "%s";' % reason in cs,
+              "`problem` is set to \"%s\" on its road" % reason)
+    one_title = re.search(r"try \{ title = open\.Title \?\? \"\"; \}\s*catch \(Exception\) \{([^}]*)\}", cs)
+    check(one_title is not None and "titlesRead = false" in one_title.group(1),
+          "NEGATIVE: one title Revit will not give makes the whole scan unreadable - a "
+          "second document of that title is never guessed past (Codex review)")
+    front = re.search(r"frontNow\.Equals\(sameTitle\[0\]\)\s*&& options\.Count > 0\)\s*\{([^}]*)\}", cs)
+    check(front is not None and 'problem = "already open";' in front.group(1),
+          "NEGATIVE: detach or audit on a title already in front is refused, never read as "
+          "done (Codex review)")
+    check("that file is the one brought forward" not in cs,
+          "a resolved title does not claim the switch before Revit has made it (Codex review)")
     at_title = cs.find("if (path.Length > 0 && !System.IO.File.Exists(path))")
     at_open = cs.find("uiapp.OpenAndActivateDocument(path)")
     check(0 < at_title < at_open,
