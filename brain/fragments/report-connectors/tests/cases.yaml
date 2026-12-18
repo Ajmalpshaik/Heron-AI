@@ -209,6 +209,32 @@ negative_electrical_system:
       <size> ft" word for word as version 4 read it - the electrical change
       moved nothing on a duct or pipe connector
 
+positive_electrical_circuit:
+  - given: >
+      VERSION 6 (row 5b-2283). A scratch copy, never a client job: a placed
+      VAV or fan coil unit with a Power Balanced connector and no circuit made,
+      selected alone
+    expect: >
+      findings has "connector <n> [electrical, PowerBalanced]: not on a
+      circuit" with no size in it, and NO "NOTHING PLUGGED IN" line for that
+      connector; electricalOffCircuit 1; unconnectedSpigots counts only the
+      unit's open duct or pipe spigots
+  - given: >
+      the same unit after Create Power Circuit in Revit (Systems tab > Power),
+      selected alone
+    expect: >
+      its fact line reads "on circuit "<name>" (id ...), no physical joint";
+      no grading line for it; electricalOffCircuit 0
+
+negative_electrical_circuit:
+  - given: >
+      VERSION 6, NEGATIVE. the same unit's duct connectors, one open and one
+      with a duct joined
+    expect: >
+      the open one still reads "NOTHING PLUGGED IN" and counts in
+      unconnectedSpigots; the joined one grades as version 5 did - the
+      electrical change moved nothing on a duct or pipe connector
+
 second_route:
   - >
     open the element in Revit, click the connector and read the properties

@@ -1966,3 +1966,7 @@ Step 6 is finished, and not before. At that point:
 ## Group SZ - COPY_FILLED_REGION_TYPE version 1 copies a filled region type from an open project into the family in front - BUILT, NOT RUN IN REVIT (2026-12-15)
 
 **Its own file:** [`needs-checking/group-sz.md`](needs-checking/group-sz.md)
+
+## Group TH - CREATE_MEP_RUNS version 5 names the systems Revit removes as its joints merge them, and REPORT_CONNECTORS version 6 grades an electrical connector as one - BUILT, NOT RUN IN REVIT (2026-12-18)
+
+**Its own file:** [`needs-checking/group-th.md`](needs-checking/group-th.md)
