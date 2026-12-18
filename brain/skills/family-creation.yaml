@@ -25,7 +25,7 @@ purpose: |
   2026-11-28), with the Heron tool for every step under it.
 
   HOW TO READ IT. "-> CAPABILITY (STATUS)" after a step is the Heron
-  capability that does it, and its status on its card when this was written;
+  capability that does it, and its status when this was written;
   the list of uses served after this method gives each one's status now, and
   that list wins. It holds every capability the stages use - the ones named
   only as what not to use are left out. A change goes through revit_change, a
