@@ -159,7 +159,7 @@ purpose: |
      -> CREATE_FAMILY_FORMS (PROVEN): a kind=extrusion row on a plane facing
         left or right (the section in Y,Z), locked in Stage 5.
   2. The template's SAMPLE extrusion, once the new section reads back.
-     -> REPORT_FAMILY_FORMS (PROVEN) for its id; DELETE_ELEMENTS (PROVEN, version 6) on
+     -> REPORT_FAMILY_FORMS (PROVEN) for its id; DELETE_ELEMENTS (DRAFT, version 7, row 5b-2263 - refused until Group QV9 is run) on
         the modeller's yes for that delete (Constitution 7) - tried first
         with dry_run=true and expect_from="report-family-forms where
         which=<its id>", so the yes names Revit's own count, then sent with
