@@ -33,10 +33,10 @@ purpose: |
   revit_view_image (a tool, not a capability). "-> no Heron tool yet:" is a
   step Heron cannot do - it says what
   the modeller does by hand, or what is asked. A DRAFT capability that CHANGES
-  the model is refused by revit_change until it is proved (D-117); the step
-  says what to do meanwhile. A DRAFT READ is not refused: revit_read runs it
-  and its answer says DRAFT, so use it, and because it is unproven, confirm
-  what matters another way. A capability of Admin or Publish risk also needs
+  the model is refused by revit_change until proved (D-117); the step says
+  what to do meanwhile. A DRAFT READ is not refused: revit_read runs it and
+  says DRAFT, so use it, and as it is unproven, confirm what matters another
+  way. A capability of Admin or Publish risk also needs
   that switch on, with Changes; one that only changes what is on screen
   (Execute) runs through revit_show with Changes off. Every Heron change is
   one entry in the Family Editor's undo list.
