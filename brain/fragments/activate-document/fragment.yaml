@@ -19,7 +19,7 @@ risk: EXECUTE
 
 # VERSION 5 (2026-12-18) - AN OPEN DOCUMENT'S TITLE IS TAKEN, AND EVERY "NOT
 # ACTIVATED" GIVES ITS REASON IN `problem`, and back to DRAFT. FRAGMENT-ISSUES
-# row 5b-2262 (issue #ISSUE_TBD), seen on Revit 2024 on 2026-12-17: given the
+# row 5b-2281 (issue #ISSUE_TBD), seen on Revit 2024 on 2026-12-17: given the
 # title of a family that was OPEN, it answered "There is no file at ..." and
 # switched nothing. The path road goes first and is unchanged; only a value
 # that is not a file is matched against the open documents' titles (links
@@ -34,7 +34,7 @@ risk: EXECUTE
 # cause is still open in issue #2005). revit_show reads an empty result with
 # a `problem` as the capability's own no: REFUSED, not ANSWERED. Version 4
 # was PROVEN on 2026-12-04 (the proof block below, kept as the record of what
-# it proved); its C# moved, so it is DRAFT until NEEDS-CHECKING Group TA is
+# it proved); its C# moved, so it is DRAFT until NEEDS-CHECKING Group TG is
 # run (D-30).
 #
 # VERSION 4 (2026-12-03) - OPEN DETACHED FROM CENTRAL, OR WITH AUDIT, and back
@@ -272,7 +272,7 @@ compatibility-note: >
 # file. "Switch to the MEP project" is REPORT_OPEN_DOCUMENTS for its path,
 # then here. A project never saved has no path and cannot be brought forward
 # this way - nor could it by the retired card, which never switched anything.
-# SUPERSEDED IN PART 2026-12-18 by version 5 (row 5b-2262): a title that names
+# SUPERSEDED IN PART 2026-12-18 by version 5 (row 5b-2281): a title that names
 # exactly ONE open document is now taken and brought forward by that
 # document's own path. Two of one title are still refused, never guessed
 # between, so the safer rule above stands where it mattered.

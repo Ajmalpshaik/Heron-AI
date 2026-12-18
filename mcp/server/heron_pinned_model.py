@@ -13,7 +13,7 @@ of it, and its own record of answers.
     SESSION_READS,        the cards that read the Revit session, not one model,
     _reads_the_session    and so are aimed at no pin (row 5b-1887)
     SESSION_SWITCHES,     the cards that change which window is in front, and
-    _switches_the_session so are aimed at no pin either (row 5b-2262)
+    _switches_the_session so are aimed at no pin either (row 5b-2281)
     _aim_at_pin           the pinned model's identity, put on a request
     _FRONT_SAID,          a pinned model and a different one in front, said
     _pin_and_front,       once for each pair, before any write (issue #1031)
@@ -66,7 +66,7 @@ def _reads_the_session(capability):
     return (capability or "").strip().upper() in SESSION_READS
 
 
-# SWITCHES OF THE WINDOW IN FRONT, NOT A JOB IN ONE MODEL - row 5b-2262 (issue
+# SWITCHES OF THE WINDOW IN FRONT, NOT A JOB IN ONE MODEL - row 5b-2281 (issue
 # #ISSUE_TBD). ACTIVATE_DOCUMENT brings a model or family to the front of the Revit
 # it runs in, by its path; it changes no element in any document. Aimed at the
 # pin like every other show, it was REFUSED once the pinned model had been

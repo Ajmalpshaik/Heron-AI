@@ -54,7 +54,7 @@ positive:
       to audit it - and NO claim of what the audit found
 
   - given: >
-      version 5 (row 5b-2262) - the TITLE of a family that is open in this
+      version 5 (row 5b-2281) - the TITLE of a family that is open in this
       Revit and saved, behind the window in front, as documentPath (no path)
     expect: >
       activated true, that family now in front, and a finding that the value

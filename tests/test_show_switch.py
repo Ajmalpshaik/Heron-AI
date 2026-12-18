@@ -7,7 +7,7 @@
 # See docs/29-metadata-standard.md
 
 """
-Switching the window in front through revit_show - row 5b-2262.
+Switching the window in front through revit_show - row 5b-2281.
 
     python tests/test_show_switch.py
 
@@ -24,7 +24,7 @@ Seen on Revit 2024 on 2026-12-17, two faults in one tool:
      file at ..." with activated false - and the outcome line said ANSWERED,
      which reads as success. The card now takes a title exactly one open
      document has (its C#, version 5; its Revit run is owed, NEEDS-CHECKING
-     Group TA), and gives its reason in `problem` on every road that ends not
+     Group TG), and gives its reason in `problem` on every road that ends not
      activated; the show door reads that as the capability's own no, REFUSED.
 
 The real tool function is called, against a stand-in Revit that answers from
@@ -327,7 +327,7 @@ def sdk_version():
 
 
 def main():
-    print("Switching the window in front through revit_show (row 5b-2262)")
+    print("Switching the window in front through revit_show (row 5b-2281)")
     print("=" * 64)
     the_wiring()
     the_cards_own_no()

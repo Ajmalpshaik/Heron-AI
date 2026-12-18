@@ -3747,7 +3747,7 @@ def revit_show(capability: str = "", values: str = "", expect_from: str = "",
     # around, exactly as run_fragment_read is, and that pair is the whole of
     # this door's guarantee (row 5b-350).
     args = {"name": folder, "source": source, "needs": needs, "chain": "reset"}
-    # A SWITCH OF THE WINDOW IN FRONT IS AIMED AT NO MODEL (row 5b-2262):
+    # A SWITCH OF THE WINDOW IN FRONT IS AIMED AT NO MODEL (row 5b-2281):
     # naming the pinned one refused it once that model was closed, and it is
     # the call that gets a chat out of that state.
     session_switch = _switches_the_session(capability)
@@ -3811,7 +3811,7 @@ def revit_show(capability: str = "", values: str = "", expect_from: str = "",
     # before running; this is the first call's pin. When it fires after a
     # fragment that ACTED, the screen has already changed - so say that, as
     # revit_select_by_category does, rather than "nothing has been sent".
-    # NOT FOR A SWITCH OF THE WINDOW IN FRONT (row 5b-2262): it ran in no model
+    # NOT FOR A SWITCH OF THE WINDOW IN FRONT (row 5b-2281): it ran in no model
     # this chat chose, so it neither sets the pin nor is refused by it.
     wrong_model = None if session_switch else pinned.check(reply)
     if wrong_model is not None:
@@ -3846,7 +3846,7 @@ def revit_show(capability: str = "", values: str = "", expect_from: str = "",
                      "(revit_use_this_model)."
                      % ((" (%s)" % pinned.title) if pinned.title else ""))
 
-    # THE CAPABILITY'S OWN NO, SAID FIRST AND AS ITS WORD (row 5b-2262). A run
+    # THE CAPABILITY'S OWN NO, SAID FIRST AND AS ITS WORD (row 5b-2281). A run
     # whose every result is empty, and whose card gave its reason in `refused`
     # or `problem`, did nothing - REFUSED, as D-168 reads it at revit_change,
     # never ANSWERED, which read as a switch that had happened.
