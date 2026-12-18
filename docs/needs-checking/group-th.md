@@ -8,6 +8,8 @@
 
 ## Group TH - CREATE_MEP_RUNS version 5 names the systems Revit removes as its joints merge them, and REPORT_CONNECTORS version 6 grades an electrical connector as one - BUILT, NOT RUN IN REVIT (2026-12-18)
 
+**Tracked as GitHub issue [#2033](https://github.com/Ajmalpshaik/Heron-AI/issues/2033) since 2026-12-18** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+
 **Why:** [row 5b-2282](../fragment-issues/row-5b-2282.md) and [row 5b-2283](../fragment-issues/row-5b-2283.md).
 On Revit 2024, in a scratch VAV test project (2026-12-13), two ducts joined onto a VAV unit came back
 "2 deleted" with no name, and the unit's power connector was graded as an open duct spigot. Both cards'
