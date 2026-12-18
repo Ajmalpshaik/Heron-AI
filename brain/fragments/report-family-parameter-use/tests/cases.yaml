@@ -1,35 +1,55 @@
 # D-30: the negative case is what catches "succeeded and did nothing".
-# NOT RUN in any Revit - NEEDS-CHECKING Group TA.
+# NOT RUN in any Revit - NEEDS-CHECKING Group TJ.
 
 positive:
   - given: >
-      a family open for editing (a scratch copy) holding: TA_Width labelling a
-      dimension between two named reference planes; TA_Half with the formula
-      TA_Width / 2, labelling nothing; TA_Overall with the formula
-      TA_Width + 100, labelling a dimension; TA_Show (Yes/No) linked to an
-      extrusion's Visible; TA_Body_Material linked to that extrusion's
-      Material; a nested family whose Length is linked to TA_Nested_Length;
-      a connector whose Diameter is linked to TA_Diameter
+      a family open for editing (a scratch copy) holding: TJ_Width labelling a
+      dimension between two named reference planes; TJ_Half with the formula
+      TJ_Width / 2, labelling nothing; TJ_Overall with the formula
+      TJ_Width + 100, labelling a dimension; TJ_Show (Yes/No) linked to an
+      extrusion's Visible; TJ_Body_Material linked to that extrusion's
+      Material; a nested family whose Length is linked to TJ_Nested_Length;
+      a connector whose Diameter is linked to TJ_Diameter
     expect: >
-      each of TA_Width, TA_Overall, TA_Show, TA_Body_Material,
-      TA_Nested_Length and TA_Diameter listed "USED", each with the use the
-      Family Editor shows - TA_Width's line naming the two reference planes
-      by name, its reading and TA_Overall's formula; TA_Half listed
+      each of TJ_Width, TJ_Overall, TJ_Show, TJ_Body_Material,
+      TJ_Nested_Length and TJ_Diameter listed "USED", each with the use the
+      Family Editor shows - TJ_Width's line naming the two reference planes
+      by name, its reading and TJ_Overall's formula; TJ_Half listed
       "DRIVES NOTHING" (a Length) in probablyLeftover
 
   - given: >
-      the same family with TA_Spare_Material (a Material parameter no form
-      uses), TA_Airflow (an Air Flow value), TA_Note (text) and TA_Spare_Len
+      the same family with TJ_Spare_Material (a Material parameter no form
+      uses), TJ_Airflow (an Air Flow value), TJ_Note (text) and TJ_Spare_Len
       (a Length) added, labelling nothing
     expect: >
-      TA_Spare_Material in unusedMaterials and a finding calling it out;
-      TA_Airflow and TA_Note in informationOnly; TA_Spare_Len in
-      probablyLeftover; leftoverCount counting TA_Half and TA_Spare_Len
+      TJ_Spare_Material in unusedMaterials and a finding calling it out;
+      TJ_Airflow and TJ_Note in informationOnly; TJ_Spare_Len in
+      probablyLeftover; leftoverCount counting TJ_Half and TJ_Spare_Len
 
-  - given: TA_Chain (Length) whose only reader is TA_Half's formula, changed to TA_Chain / 2
+  - given: >
+      TJ_Shared_Material (a SHARED Material parameter) and TJ_Shared_Len (a
+      SHARED Length) added, labelling nothing
     expect: >
-      TA_Chain in probablyLeftover with "read only by the formula of
-      TA_Half, which drive(s) nothing" - a chain to nothing is nothing
+      TJ_Shared_Material in unusedMaterials ("a shared Material parameter no
+      form ... uses") - shared never hides a Material that paints nothing;
+      TJ_Shared_Len in informationOnly with its kind printed ("a shared
+      Length - schedule or tag data")
+
+  - given: TJ_Chain (Length) whose only reader is TJ_Half's formula, changed to TJ_Chain / 2
+    expect: >
+      TJ_Chain in probablyLeftover with "read only by the formula of
+      TJ_Half, which drive(s) nothing" - a chain to nothing is nothing
+
+  - given: >
+      TJ_Velocity (Length, not shared) read only by the formula of
+      TJ_Shared_Flow (a SHARED Air Flow) = TJ_Velocity * 1; and
+      TJ_Duct_Size (a Duct Size), TJ_Count (Integer) as the count of an
+      array, all else as above
+    expect: >
+      TJ_Velocity in informationOnly ("feeds by formula only
+      TJ_Shared_Flow, information only"); TJ_Duct_Size in probablyLeftover
+      on every release, 2020 included; TJ_Count USED, "the count of array
+      <id>"
 
 negative:
   - given: a PROJECT document in front instead of a family
@@ -45,6 +65,11 @@ negative:
 second_route:
   - >
     In Revit: select the dimension between the two named planes - its Label
-    reads TA_Width; select the extrusion - Visible and Material show the
-    small "=" of a linked parameter; Family Types shows TA_Half's formula.
-  - CHECK_FAMILY_STANDARDS on the same family lists the same parameters as nothing uses (its 3a FAIL), less the chain case
+    reads TJ_Width; select the extrusion - Visible and Material show the
+    small "=" of a linked parameter; Family Types shows TJ_Half's formula.
+  - >
+    CHECK_FAMILY_STANDARDS on the same family: its 3a FAIL plus its 3a WARN
+    (shared ones) hold the parameters this card lists as driving nothing,
+    less Revit's own (3a skips them), less any requiredParameters, and with
+    TJ_Half where this card has TJ_Chain (3a counts any formula reader as a
+    use). Its split differs from this card's - row 5b-2263

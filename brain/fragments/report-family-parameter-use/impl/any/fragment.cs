@@ -43,23 +43,25 @@
 // No office's names are known here (no "Family_*", no "Model" list): the split
 // goes on facts Revit gives -
 //   INFORMATION ONLY: Revit's own built-in parameter; a SHARED parameter
-//     (shared ones carry schedule and tag data nothing inside the family
-//     reads); text or a URL; an image; a number of its own kind that is not a
+//     that is not a Material (shared ones carry schedule and tag data nothing
+//     inside the family reads; its kind is printed beside it); text or a URL; an image; a number of its own kind that is not a
 //     size - air flow, mass, power, pressure, area, volume and every other
 //     kind not named below; and one that feeds, by formula, only parameters
 //     that are themselves information only.
-//   A MATERIAL PARAMETER NO FORM USES: called out on its own - it shows in
-//     Properties, schedules a material, and paints nothing.
+//   A MATERIAL PARAMETER NO FORM USES, SHARED OR NOT: called out on its own -
+//     it shows in Properties, schedules a material, and paints nothing.
 //   PROBABLY LEFTOVER: a family parameter of a kind that only does something
 //     when it drives something - Length, Angle, Yes/No, Integer, Number, a
-//     Family Type - and drives nothing.
+//     Family Type, a duct, pipe, cable tray or conduit size - and drives
+//     nothing.
 // "Probably" because no tool can see a schedule or tag in a PROJECT that may
 // read it. Nothing is deleted on this answer.
 //
-// WHAT A PARAMETER'S KIND IS: Definition.GetDataType() from 2022 (a spec's
-// TypeId), Definition.ParameterType on 2020 and 2021 - by reflection, the
-// library's version-safe read (ADD_FAMILY_SHARED_PARAMETERS, REPORT_FAMILY_
-// PARAMETERS), so one file serves every release.
+// WHAT A PARAMETER'S KIND IS: Definition.GetDataType() from 2022, compared
+// with Revit's own SpecTypeId members by NameEquals; Definition.ParameterType
+// on 2020 and 2021 - by reflection, the library's version-safe read
+// (ADD_FAMILY_SHARED_PARAMETERS, REPORT_FAMILY_PARAMETERS), so one file serves
+// every release.
 //
 // TYPE CATALOGUE. A catalogue is a .txt beside the SAVED .rfa, same name; its
 // first line names parameters as "Name##KIND##UNIT". Read when there is one,
@@ -154,17 +156,70 @@ Func<Definition, Tuple<string, string>> kindOf = definition =>
     }
 };
 
-// THE KINDS THAT ONLY DO SOMETHING WHEN THEY DRIVE SOMETHING. A 2022+ spec
-// id carries its version ("autodesk.spec.aec:length-2.0.0"), so it is matched
-// up to the dash.
-Func<string, bool> isDriverKind = key =>
-    key == "pt:length" || key == "pt:angle" || key == "pt:yesno" || key == "pt:integer"
-    || key == "pt:number" || key == "pt:familytype"
-    || key.StartsWith("autodesk.spec.aec:length-") || key.StartsWith("autodesk.spec.aec:angle-")
-    || key.StartsWith("autodesk.spec:spec.bool-") || key.StartsWith("autodesk.spec:spec.int64-")
-    || key.StartsWith("autodesk.spec.aec:number-") || key.StartsWith("autodesk.revit.category");
-Func<string, bool> isMaterialKind = key =>
-    key == "pt:material" || (key.StartsWith("autodesk.spec") && key.Contains("material"));
+// THE KINDS THAT ONLY DO SOMETHING WHEN THEY DRIVE SOMETHING - sizes,
+// angles, counts, switches, a Family Type; and an MEP size. From 2022 they are
+// Revit's own SpecTypeId members, read by reflection and compared with
+// NameEquals (a spec id carries its version), the way REPORT_FAMILY_PARAMETERS
+// finds a Yes/No - never a typed id. 2020 and 2021 name them in the
+// ParameterType enum. A member a release lacks is simply not compared.
+var specRoot = typeof(Document).Assembly.GetType(typeof(Document).Namespace + ".SpecTypeId");
+Func<string, string, object> specNamed = (nested, member) =>
+{
+    try
+    {
+        var holder = nested == null ? specRoot
+            : typeof(Document).Assembly.GetType(typeof(Document).Namespace + ".SpecTypeId+" + nested);
+        var property = holder == null ? null : holder.GetProperty(member,
+            System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static);
+        return property == null ? null : property.GetValue(null, null);
+    }
+    catch (Exception) { return null; }
+};
+var driverSpecs = new List<object>
+{
+    specNamed(null, "Length"), specNamed(null, "Angle"), specNamed(null, "Number"),
+    specNamed("Int", "Integer"), specNamed("Boolean", "YesNo"),
+    specNamed(null, "DuctSize"), specNamed(null, "PipeSize"),
+    specNamed(null, "CableTraySize"), specNamed(null, "ConduitSize"),
+}.Where(s => s != null).ToList();
+var materialSpec = specNamed("Reference", "Material");
+var driverEnums = new HashSet<string>(new[] { "length", "angle", "number", "integer", "yesno",
+    "familytype", "hvacductsize", "pipesize", "electricalcabletraysize", "electricalconduitsize" });
+
+Func<object, object, bool> sameSpec = (spec, other) =>
+{
+    if (spec == null || other == null) return false;
+    try
+    {
+        var nameEquals = spec.GetType().GetMethod("NameEquals", new[] { other.GetType() });
+        return nameEquals != null ? (bool)nameEquals.Invoke(spec, new[] { other }) : spec.Equals(other);
+    }
+    catch (Exception) { return false; }
+};
+// A FAMILY TYPE parameter's data type is a CATEGORY id, not a spec.
+var forgeTypeId = typeof(Document).Assembly.GetType(typeof(Document).Namespace + ".ForgeTypeId");
+var isBuiltInCategory = forgeTypeId == null ? null
+    : typeof(Category).GetMethod("IsBuiltInCategory", new[] { forgeTypeId });
+Func<Definition, object> specOf = definition =>
+{
+    try
+    {
+        var getDataType = definition.GetType().GetMethod("GetDataType", System.Type.EmptyTypes);
+        return getDataType == null ? null : getDataType.Invoke(definition, null);
+    }
+    catch (Exception) { return null; }
+};
+Func<Definition, string, bool> isDriverKind = (definition, key) =>
+{
+    if (key.StartsWith("pt:")) return driverEnums.Contains(key.Substring(3));
+    var spec = specOf(definition);
+    if (spec == null) return false;
+    if (driverSpecs.Any(d => sameSpec(spec, d))) return true;
+    try { return isBuiltInCategory != null && (bool)isBuiltInCategory.Invoke(null, new[] { spec }); }
+    catch (Exception) { return false; }
+};
+Func<Definition, string, bool> isMaterialKind = (definition, key) =>
+    key.StartsWith("pt:") ? key == "pt:material" : sameSpec(specOf(definition), materialSpec);
 
 // A DIMENSION'S END, NAMED - DELETE_FAMILY_PARAMETERS' endName: a reference
 // plane or level by its own name, anything else by its category.
@@ -193,7 +248,11 @@ else
         foreach (FamilyParameter p in fm.GetParameters())
             if (p != null && p.Definition != null) all.Add(p);
     }
-    catch (Exception) { }
+    catch (Exception ex)
+    {
+        findings.Add("Revit would not list this family's parameters (" + ex.Message + "), so NOTHING below "
+            + "is a full answer - a parameter missing here was not looked at, not found unused.");
+    }
     scanned = all.Count;
     var allNames = all.Select(p => p.Definition.Name).ToList();
 
@@ -242,6 +301,7 @@ else
     // LINKED FIELDS, AND WHO READS WHOM BY FORMULA
     // ---------------------------------------------------------------------
     var readers = new Dictionary<string, List<FamilyParameter>>(StringComparer.Ordinal);
+    var linksNotRead = new List<string>();
     foreach (var p in all)
     {
         var name = p.Definition.Name;
@@ -267,7 +327,15 @@ else
                 addUse(name, use);
             }
         }
-        catch (Exception) { }
+        catch (Exception ex)
+        {
+            // FAIL CLOSED, as CHECK_FAMILY_STANDARDS 3a does: links that could
+            // not be read are never reported as "drives nothing" - that list
+            // is what DELETE_FAMILY_PARAMETERS is handed.
+            addUse(name, "NOT READ - its linked fields could not be read (" + ex.Message
+                + "), so it is kept out of the drives-nothing lists");
+            linksNotRead.Add(name);
+        }
     }
 
     // IN USE: a direct use, or read by the formula of one in use - again
@@ -306,15 +374,19 @@ else
         var builtIn = p.Definition as InternalDefinition;
         var isShared = false;
         try { isShared = p.IsShared; } catch (Exception) { isShared = false; }
+        // ORDER MATTERS: a Material comes before shared, so a SHARED Material
+        // parameter that paints nothing is still called out; a shared one
+        // keeps its kind in the words, so a shared size is not buried.
+        var sharedWord = isShared ? "shared " : "";
         if (builtIn != null && builtIn.BuiltInParameter != BuiltInParameter.INVALID)
         { info.Add(name); why[name] = "Revit's own parameter for this category"; }
+        else if (isMaterialKind(p.Definition, key))
+        { material.Add(name); why[name] = "a " + sharedWord + "Material parameter no form, nested family or formula uses"; }
         else if (isShared)
-        { info.Add(name); why[name] = "shared - schedule or tag data"; }
+        { info.Add(name); why[name] = "a shared " + kinds[name].Item2 + " - schedule or tag data"; }
         else if (p.StorageType == StorageType.String)
         { info.Add(name); why[name] = "text - schedule data"; }
-        else if (isMaterialKind(key))
-        { material.Add(name); why[name] = "a Material parameter no form, nested family or formula uses"; }
-        else if (isDriverKind(key))
+        else if (isDriverKind(p.Definition, key))
         { leftover.Add(name); why[name] = "a " + kinds[name].Item2 + " that drives nothing"; }
         else
         { info.Add(name); why[name] = "a " + kinds[name].Item2 + " value - schedule data"; }
@@ -438,6 +510,9 @@ else
         findings.Add(labelsSeen + " label(s) in this family may SHOW parameters; which ones is not read here "
             + "(REPORT_FAMILY_LABELS, on Revit 2027) - a parameter shown only by a label is listed as "
             + "driving nothing.");
+    if (linksNotRead.Count > 0)
+        findings.Add("NOT READ: the linked fields of " + string.Join(", ", linksNotRead.Select(n => "\"" + n + "\""))
+            + " could not be read, so each is counted as used, never as driving nothing.");
     findings.Add("Type catalogue: " + typeCatalogue + ".");
     findings.Add("Nothing was changed or deleted.");
 }
