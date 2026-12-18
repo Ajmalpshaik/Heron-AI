@@ -1,0 +1,163 @@
+heron-agent: HERON-REVIT-FAM-012
+heron-step: 17
+heron-status: DRAFT
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-PAR-038
+semantic-identity: "for every parameter of the family open in the family editor, what uses it - formulas, dimension labels, arrays, linked form, nested and connector fields - and which drive nothing, split into information only, unused material parameters and probable leftovers"
+kind: action
+domain: revit.families
+capability: REPORT_FAMILY_PARAMETER_USE
+# NEW 2026-12-18 (row 5b-2290, NEEDS-CHECKING Group TJ). Found 2026-12-13 by
+# Ajmal PS during family housekeeping on the KSQ VAV family ("unused lines,
+# unused parameters, everything"): nothing said which family parameters drive
+# nothing. It was worked out by hand from REPORT_FAMILY_PARAMETERS,
+# REPORT_FAMILY_FORMS (nested links) and REPORT_FAMILY_CONNECTORS, and a
+# parameter labelling a dimension between reference planes (Overall_Right)
+# still could not be seen.
+#
+# CONSIDERED AND NOT WIDENED.
+# - REPORT_FAMILY_PARAMETERS (PROVEN) lists values and formulas - what a
+#   parameter HOLDS, not what USES it; a change under its impl/ would make its
+#   proof stale for a question it does not answer.
+# - DELETE_FAMILY_PARAMETERS (PROVEN) already looks for every use - formula,
+#   dimension label, array, linked form/nested/connector field - but only as a
+#   refusal on names it is handed, and it is a MODIFY: a read cannot live in it.
+#   Its detection is re-read here unchanged (formulaUses, endName, the
+#   AssociatedParameters split).
+# - CHECK_FAMILY_STANDARDS (tidiness, 3a) gives a FAIL listing parameters
+#   nothing uses, inside a whole-family audit: no per-parameter list of uses,
+#   no labelled-plane names, no chain through formulas, no Material call-out.
+#   Widening that audit would make one card answer two questions.
+#
+# CLASSIFIED BY WHAT A PARAMETER IS, NEVER BY ITS NAME: no office's naming
+# (Family_*, Model, ...) is known to Heron.
+version: 1
+source: OFFICIAL
+risk: READ
+
+purpose: >
+  For every parameter of the family open in the Family Editor, says what uses
+  it: another parameter's formula (quoted), a dimension labelled with it - the
+  two reference planes it measures, by name, and its reading - an array's
+  count, or a linked field: a form's Extrusion Start or End, Visible or
+  Material, a nested family's parameter, a connector's size. A parameter only
+  read by formulas of parameters that drive nothing drives nothing too. Says
+  which parameter labels a dimension on a reference plane.
+
+  **WHAT DRIVES NOTHING, SPLIT IN THREE.** Information only - Revit's own,
+  shared, text, or a value such as air flow, mass or power: schedule data.
+  A Material parameter no form uses, shared or not, called out on its own.
+  Probably leftover - a Length, Angle, Yes/No, Integer, Number, Family Type
+  or duct, pipe, cable tray or conduit size that drives nothing. A
+  reporting parameter shows as used by its dimension, though it drives
+  nothing. A parameter whose links cannot be read is counted as used. Split by the parameter's kind, never by its name.
+
+  Says which parameters a type catalogue beside the saved file sets.
+  nameContains narrows the list. Read only: it changes nothing in the family.
+
+# A READ, AND ONLY A READ. No transaction is opened.
+contract:
+  needs:
+    - name: doc
+      type: Document
+    # Narrows the LIST to parameters whose name contains this; every
+    # parameter is still looked at for who reads whom. Empty: all.
+    - name: nameContains
+      type: string
+      source: request
+      optional: true
+      absent: ""
+  provides:
+    - name: parameterCount
+      # Parameters listed, after narrowing. Tracks the family (D-53).
+      role: result
+      type: int
+    - name: parameterUse
+      # One line per parameter, joined by "  ||  ": name [kind/scope]
+      # (formula) - USED: each use; or - DRIVES NOTHING: why. A string,
+      # because a list reaches a chat as its first three.
+      role: result
+      type: string
+    - name: drivesNothing
+      # Every listed parameter nothing in the family uses, with why.
+      role: result
+      type: string
+    - name: informationOnly
+      # Of those: Revit's own, shared (not a Material), text, a value of a kind that is not a
+      # size, or one feeding only those by formula.
+      role: result
+      type: string
+    - name: unusedMaterials
+      # Of those: Material parameters no form, nested family or formula uses.
+      role: result
+      type: string
+    - name: probablyLeftover
+      # Of those: a Length, Angle, Yes/No, Integer, Number, Family Type or
+      # duct, pipe, cable tray or conduit size that drives nothing - the candidates for DELETE_FAMILY_PARAMETERS, never
+      # deleted here.
+      role: result
+      type: string
+    - name: leftoverCount
+      # How many probablyLeftover holds.
+      role: result
+      type: int
+    - name: inUseCount
+      # Listed parameters something uses - a thing found, so a result.
+      role: result
+      type: int
+    - name: typeCatalogue
+      # The .txt beside the saved family and the parameters it sets; "NOT
+      # LOOKED FOR" for an unsaved family - never "none".
+      role: accounting
+      type: string
+    - name: scanned
+      # Parameters looked at before narrowing. Work done, never a thing found
+      # (D-52).
+      role: accounting
+      type: int
+    - name: notAFamily
+      # The document in front is a project, not a family being edited.
+      role: accounting
+      type: bool
+    - name: findings
+      type: IList<string>
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. FamilyManager.GetParameters,
+  FamilyParameter.Formula / IsShared / IsInstance / AssociatedParameters,
+  Dimension.FamilyLabel / References / ValueString / OwnerViewId,
+  BaseArray.Label, InternalDefinition.BuiltInParameter and TextElement read
+  the same 2020 to 2027 - the members DELETE_FAMILY_PARAMETERS (PROVEN on
+  2024) and REPORT_FAMILY_LABELS already use. A parameter's kind is read by
+  reflection: Definition.GetDataType() from 2022, compared by NameEquals with
+  SpecTypeId's own Length, Angle, Number, Int.Integer, Boolean.YesNo,
+  DuctSize, PipeSize, CableTraySize, ConduitSize and Reference.Material, and
+  Category.IsBuiltInCategory for a Family Type; Definition.ParameterType on
+  2020 and 2021; LabelUtils' label for each - the read
+  ADD_FAMILY_SHARED_PARAMETERS carries. A member a release lacks is not
+  compared, never guessed.
+
+# ROUTING - written here only; no other card's words were moved.
+#
+#   "which family parameters are unused"            -> here
+#   "what uses this parameter"                      -> here
+#   "which parameter labels this reference plane"   -> here
+#   "remove the unused parameters Cap R Start"      -> DELETE_FAMILY_PARAMETERS
+#   "what parameters does this family have"         -> REPORT_FAMILY_PARAMETERS
+#   "check this family is built right"              -> CHECK_FAMILY_STANDARDS
+
+utterances:
+  - which family parameters are unused
+  - list the parameters that drive nothing in this family
+  - what uses this family parameter
+  - which parameter labels the dimension on this reference plane
+  - find leftover parameters in the family
+  - is the material parameter used by any form
+  - which parameter is this reference plane dimension labelled with
+  - which parameters do nothing in this family
