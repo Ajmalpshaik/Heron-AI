@@ -1979,6 +1979,10 @@ Step 6 is finished, and not before. At that point:
 
 **Its own file:** [`needs-checking/group-td.md`](needs-checking/group-td.md)
 
+## Group TE - three small fixes from the gate valve build: a missing save folder, unique ids typed for FILTER_ELEMENTS_BY_ID, and `=` in connector links - BUILT, NOT RUN IN REVIT (2026-12-18)
+
+**Its own file:** [`needs-checking/group-te.md`](needs-checking/group-te.md)
+
 ## Group TG - ACTIVATE_DOCUMENT version 5 takes an open document's title and gives a reason on every road that ends not activated, and revit_show switches with the chat's pinned model closed - BUILT, NOT RUN IN REVIT (2026-12-18)
 
 **Its own file:** [`needs-checking/group-tg.md`](needs-checking/group-tg.md)

@@ -275,7 +275,9 @@ def the_cards():
         needs = ((card.get("contract") or {}).get("needs") or [])
         if any(isinstance(n, dict) and n.get("name") == "noGroupOpen" for n in needs):
             declaring[name] = (card.get("risk"), card.get("heron-status"), card.get("version"))
-    for name, version in (("create-family-document", 4), ("export-families", 2)):
+    # export-families went to version 3 for row 5b-2275 (a missing folder is
+    # made); it still declares noGroupOpen, which is what this checks.
+    for name, version in (("create-family-document", 4), ("export-families", 3)):
         got = declaring.get(name)
         check(got is not None and got[2] == version,
               "%s declares noGroupOpen, at version %d" % (name, version))
