@@ -711,6 +711,58 @@ def kept_nothing(reply, provides):
     return REFUSED if said else NOTHING_CHANGED
 
 
+def shown_refusal(reply, provides):
+    """
+    The reason a capability run at revit_show gave for doing NOTHING, or None
+    - row 5b-2262 (issue #ISSUE_TBD). Said, the door's word is REFUSED: the
+    table's own "or the capability itself said no and made nothing" (D-168),
+    which `kept_nothing` reads for revit_change. Until this, revit_show said
+    ANSWERED after every run, so ACTIVATE_DOCUMENT's "activated false - There
+    is no file at ..." read as a switch that had worked.
+
+    `provides` is the card's declared results (heron_brain.fragment_contract).
+    EVERY ONE OF THESE MUST HOLD, or None and the word stays ANSWERED:
+
+      * the card declares at least one `role: result`, every one came back,
+        and they read empty as heron_validate.looks_empty reads them;
+      * no declared bool result reads true - looks_empty counts a flag as
+        nothing, and `activated true` is the switch having happened;
+      * the card's own `refused` or `problem` holds a reason. A card that did
+        nothing and gave no reason - a selection of nothing found - is an
+        answer, not a no, and stays ANSWERED.
+
+    The reason is returned as the card wrote it, for the reply's first lines.
+    """
+    if not isinstance(reply, dict) or not isinstance(provides, list):
+        return None
+    values = reply.get("provides")
+    if not isinstance(values, dict):
+        return None
+    declared = [d for d in provides if isinstance(d, dict) and d.get("name")]
+    roles = dict((d["name"], d.get("role")) for d in declared)
+    kinds = dict((d["name"], str(d.get("type") or "").strip().lower()) for d in declared)
+    results = set(n for n, role in roles.items() if role == "result")
+    if not results or not results <= set(values):
+        return None
+    if any(kinds.get(n) == "bool" and str(values.get(n)).strip().lower() == "true"
+           for n in results):
+        return None
+    reasons = [str(values.get(n) or "").strip() for n in ("refused", "problem")
+               if n in roles and n in values]
+    reasons = [r for r in reasons if r and r.lower() not in ("(null)", "0", "0 item(s)")]
+    if not reasons:
+        return None
+    strings = set(n for n in results if kinds.get(n) == "string")
+    try:
+        import heron_validate as HV
+        if not HV.looks_empty({"provides": dict((n, values[n]) for n in results)},
+                              roles, results, strings):
+            return None
+    except Exception:                                   # noqa: BLE001 - ANSWERED stands
+        return None
+    return reasons[0]
+
+
 def outcome_of(text):
     """
     The word a door's reply states, or None - read off the one place the

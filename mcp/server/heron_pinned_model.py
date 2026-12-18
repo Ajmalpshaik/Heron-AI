@@ -12,6 +12,8 @@ of it, and its own record of answers.
 
     SESSION_READS,        the cards that read the Revit session, not one model,
     _reads_the_session    and so are aimed at no pin (row 5b-1887)
+    SESSION_SWITCHES,     the cards that change which window is in front, and
+    _switches_the_session so are aimed at no pin either (row 5b-2262)
     _aim_at_pin           the pinned model's identity, put on a request
     _FRONT_SAID,          a pinned model and a different one in front, said
     _pin_and_front,       once for each pair, before any write (issue #1031)
@@ -62,6 +64,27 @@ SESSION_READS = frozenset({"REPORT_OPEN_DOCUMENTS"})
 def _reads_the_session(capability):
     """True for a card whose answer is the Revit session's, not one model's."""
     return (capability or "").strip().upper() in SESSION_READS
+
+
+# SWITCHES OF THE WINDOW IN FRONT, NOT A JOB IN ONE MODEL - row 5b-2262 (issue
+# #ISSUE_TBD). ACTIVATE_DOCUMENT brings a model or family to the front of the Revit
+# it runs in, by its path; it changes no element in any document. Aimed at the
+# pin like every other show, it was REFUSED once the pinned model had been
+# closed - "No open model saved at <the closed project>. Open: ..." (Revit
+# 2024, 2026-12-17) - naming the OLD pinned path, not the file asked for, and
+# blocking the one call that gets a chat out of that state. So a card named
+# here is sent to revit_show with no model to aim at, as SESSION_READS is to
+# revit_read: its reply neither sets the pin nor is refused by it, and the pin
+# stays as it was until the modeller says "use this model". A card goes on
+# this list only if it changes no element and takes the document it acts on
+# from its own values - tests/test_show_switch.py reads each one's risk for
+# EXECUTE and its contract for a `documentPath` it is given.
+SESSION_SWITCHES = frozenset({"ACTIVATE_DOCUMENT"})
+
+
+def _switches_the_session(capability):
+    """True for a card that changes which window is in front, not one model."""
+    return (capability or "").strip().upper() in SESSION_SWITCHES
 
 
 def _aim_at_pin(args):

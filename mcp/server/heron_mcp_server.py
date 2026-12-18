@@ -170,7 +170,8 @@ from heron_server_core import (                             # noqa: E402
 # says where the label it gives `_ended` is not a word by itself. The table,
 # and the line a reply carries the word on, are the core's.
 from heron_server_core import (                             # noqa: E402
-    ANSWERED, _change_outcome, _failure_outcome, KEPT, kept_nothing, NOT_ANSWERED,
+    ANSWERED, _change_outcome, _failure_outcome, KEPT, kept_nothing, shown_refusal,
+    NOT_ANSWERED,
     NOT_RUN, _outcome, REFUSED, ROLLED_BACK, ROLLED_BACK_AS_ASKED, _sent,
     STILL_RUNNING, UNKNOWN, word_said)
 # HELPERS THAT LIVE IN FILES OF THEIR OWN, AND HOLD NO TOOL (2026-11-24): what
@@ -182,7 +183,8 @@ from heron_server_core import (                             # noqa: E402
 from heron_fragment_values import (                         # noqa: E402,F401
     _values_array, _ignored_lines, _provides_lines, _card_constants)
 from heron_pinned_model import (                            # noqa: E402,F401
-    SESSION_READS, _reads_the_session, _aim_at_pin, _FRONT_SAID, _pin_and_front,
+    SESSION_READS, _reads_the_session, SESSION_SWITCHES, _switches_the_session,
+    _aim_at_pin, _FRONT_SAID, _pin_and_front,
     _front_sentence, _said_front, _front_refusal, _why_no_project, _project_note,
     _with_project_note, _asks_project)
 from heron_why_facts import (                               # noqa: E402,F401
@@ -3745,7 +3747,12 @@ def revit_show(capability: str = "", values: str = "", expect_from: str = "",
     # around, exactly as run_fragment_read is, and that pair is the whole of
     # this door's guarantee (row 5b-350).
     args = {"name": folder, "source": source, "needs": needs, "chain": "reset"}
-    _aim_at_pin(args)
+    # A SWITCH OF THE WINDOW IN FRONT IS AIMED AT NO MODEL (row 5b-2262):
+    # naming the pinned one refused it once that model was closed, and it is
+    # the call that gets a chat out of that state.
+    session_switch = _switches_the_session(capability)
+    if not session_switch:
+        _aim_at_pin(args)
 
     supplied = _values_array(values)
     if supplied:
@@ -3804,7 +3811,9 @@ def revit_show(capability: str = "", values: str = "", expect_from: str = "",
     # before running; this is the first call's pin. When it fires after a
     # fragment that ACTED, the screen has already changed - so say that, as
     # revit_select_by_category does, rather than "nothing has been sent".
-    wrong_model = pinned.check(reply)
+    # NOT FOR A SWITCH OF THE WINDOW IN FRONT (row 5b-2262): it ran in no model
+    # this chat chose, so it neither sets the pin nor is refused by it.
+    wrong_model = None if session_switch else pinned.check(reply)
     if wrong_model is not None:
         if tools.level_named(declared) is not None \
                 and tools.level_named(declared) > tools.ANALYZE:
@@ -3830,6 +3839,20 @@ def revit_show(capability: str = "", values: str = "", expect_from: str = "",
     lines = ["%s ran in %s." % (capability, document)]
     if matched:
         lines.append(_matched_line(request, matched))
+    if session_switch:
+        lines.append("  It changes which window is in front in this Revit, whichever model "
+                     "this chat is working on; the model this chat is pinned to is "
+                     "unchanged%s. To work on the model now in front, say 'use this model' "
+                     "(revit_use_this_model)."
+                     % ((" (%s)" % pinned.title) if pinned.title else ""))
+
+    # THE CAPABILITY'S OWN NO, SAID FIRST AND AS ITS WORD (row 5b-2262). A run
+    # whose every result is empty, and whose card gave its reason in `refused`
+    # or `problem`, did nothing - REFUSED, as D-168 reads it at revit_change,
+    # never ANSWERED, which read as a switch that had happened.
+    said_no = shown_refusal(reply, (brain.fragment_contract(folder) or {}).get("provides"))
+    if said_no:
+        lines.append("  NOTHING WAS DONE - %s said no: %s" % (capability, said_no))
 
     # A SELECTION OR A ZOOM IN A WINDOW NOBODY IS LOOKING AT is true and
     # invisible - the one way this door can look as if it did nothing.
@@ -3867,6 +3890,9 @@ def revit_show(capability: str = "", values: str = "", expect_from: str = "",
                      "camera or the active view: this runs with no transaction open. "
                      "This add-in does not count the model around a run, so that is "
                      "not measured - update it (FRAGMENT-ISSUES row 5b-350).")
+    if said_no:
+        _outcome(REFUSED)
+        return _ended("refused", "\n".join(lines))
     _outcome(ANSWERED)
     return _ended("ok", "\n".join(lines))
 

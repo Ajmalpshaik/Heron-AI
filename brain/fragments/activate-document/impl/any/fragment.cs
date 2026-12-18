@@ -61,6 +61,23 @@
 // writes to it. An audit hands nothing back through the API, so none is
 // reported - the finding says it was asked, not what it found. Without either
 // option nothing here differs from version 3.
+//
+// VERSION 5, 2026-12-18 - AN OPEN DOCUMENT'S TITLE IS TAKEN, AND EVERY "NOT
+// ACTIVATED" SAYS WHY (row 5b-2262). On Revit 2024 on 2026-12-17 a chat gave
+// the title of a family that was OPEN - TRG_PAC_Fireking_GateValve_OSandY_OSF -
+// and was told "There is no file at ..." with nothing switched. The path road
+// is unchanged and still goes first. Only when the value given is not a file
+// is it matched against the TITLES of the documents open in this Revit (links
+// skipped), with and without .rvt / .rfa: exactly one match is brought forward
+// by ITS OWN PATH, down the road below - never by the title. None, two or
+// more, or one that was never saved (no file to bring forward by) is refused,
+// nothing changed, with the reason in `problem`. Two documents of one title
+// are never guessed between - the rule the 2026-11-01 merge kept, still kept.
+// And `problem` now holds a reason on EVERY road that ends not activated,
+// including Revit handing nothing back with no error, which said "NOT
+// activated" with no reason at all (row 5b-2258's symptom; its cause is not
+// known here). The show door reads `problem` with an empty result as the
+// capability's own no - REFUSED, never ANSWERED.
 
 var findings = new List<string>();
 var activated = false;
@@ -78,8 +95,80 @@ var asOpened = string.Join(" and ", options.ToArray());
 
 var path = (documentPath ?? "").Trim();
 
-if (path.Length == 0)
+// VERSION 5: NOT A FILE - THEN AN OPEN DOCUMENT'S TITLE, IF EXACTLY ONE HAS IT.
+// Everything here is inside the block, so nothing new is left behind to print.
+if (path.Length > 0 && !System.IO.File.Exists(path))
 {
+    Func<string, string> bare = delegate (string t)
+    {
+        var x = (t ?? "").Trim();
+        foreach (var ext in new[] { ".rvt", ".rfa", ".rte", ".rft" })
+        {
+            if (x.EndsWith(ext, StringComparison.OrdinalIgnoreCase))
+                return x.Substring(0, x.Length - ext.Length);
+        }
+        return x;
+    };
+    var asked = bare(path);
+    var sameTitle = new List<Document>();
+    try
+    {
+        foreach (Document open in doc.Application.Documents)
+        {
+            if (open == null || open.IsLinked) continue;
+            var title = "";
+            try { title = open.Title ?? ""; }
+            catch (Exception) { title = ""; }
+            if (title.Length > 0 && string.Equals(bare(title), asked, StringComparison.OrdinalIgnoreCase))
+                sameTitle.Add(open);
+        }
+    }
+    catch (Exception) { sameTitle.Clear(); }
+
+    if (sameTitle.Count == 1)
+    {
+        var onDisk = "";
+        try { onDisk = sameTitle[0].PathName ?? ""; }
+        catch (Exception) { onDisk = ""; }
+        if (onDisk.Length > 0 && System.IO.File.Exists(onDisk))
+        {
+            findings.Add(string.Format("\"{0}\" is not a file; it is the title of one open document, "
+                + "saved at \"{1}\" - that file is the one brought forward.", path, onDisk));
+            path = onDisk;
+        }
+        else
+        {
+            problem = "never saved";
+            findings.Add(string.Format("'{0}' is open in this Revit but has no file on disk - it has "
+                + "never been saved - so it cannot be brought forward by its file. Nothing was "
+                + "changed. Click its window's tab in Revit, or save it and ask again with its path.",
+                sameTitle[0].Title));
+        }
+    }
+    else if (sameTitle.Count > 1)
+    {
+        problem = "ambiguous title";
+        var where = new List<string>();
+        foreach (var one in sameTitle)
+        {
+            var p = "";
+            try { p = one.PathName ?? ""; }
+            catch (Exception) { p = ""; }
+            where.Add(p.Length == 0 ? one.Title + " (never saved)" : p);
+        }
+        findings.Add(string.Format("{0} open documents are called '{1}', so the title cannot say "
+            + "which was meant - nothing was brought forward. Ask again with the full path of one: "
+            + "{2}.", sameTitle.Count, path, string.Join("; ", where.ToArray())));
+    }
+}
+
+if (problem.Length > 0)
+{
+    // VERSION 5: refused above, with its reason - nothing more to do.
+}
+else if (path.Length == 0)
+{
+    problem = "no path";
     findings.Add("No document path was given.");
 }
 else if (!System.IO.File.Exists(path))
@@ -87,7 +176,9 @@ else if (!System.IO.File.Exists(path))
     // Checked separately: Revit's failure for a missing file and its failure
     // for a file it will not open read the same from here, and they need
     // opposite things done about them.
-    findings.Add(string.Format("There is no file at \"{0}\".", path));
+    problem = "no file";
+    findings.Add(string.Format("There is no file at \"{0}\", and no document open in this Revit "
+        + "has that title. Nothing was changed.", path));
 }
 else
 {
@@ -254,6 +345,15 @@ else
                 }
             }
             activated = activeAfter.Length > 0;
+            // VERSION 5: REVIT HANDED NOTHING BACK AND RAISED NOTHING - which
+            // said "NOT activated" with no reason at all (row 5b-2258).
+            if (!activated)
+            {
+                problem = "Revit did not bring it forward";
+                findings.Add(string.Format("Revit was asked to bring \"{0}\" to the front and handed "
+                    + "no document back, with no error - it is NOT in front. Click its window's tab "
+                    + "in Revit to bring it forward by hand.", path));
+            }
         }
         catch (Exception error)
         {

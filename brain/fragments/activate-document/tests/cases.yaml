@@ -53,7 +53,48 @@ positive:
       activated true, the project in front, and a finding that Revit was asked
       to audit it - and NO claim of what the audit found
 
+  - given: >
+      version 5 (row 5b-2262) - the TITLE of a family that is open in this
+      Revit and saved, behind the window in front, as documentPath (no path)
+    expect: >
+      activated true, that family now in front, and a finding that the value
+      is the title of one open document saved at <its path> - brought forward
+      by that path. Through the chat: outcome ANSWERED
+
+  - given: >
+      version 5 - through the chat, the chat PINNED to a project that has since
+      been CLOSED, and the path of a family file on disk that is not open
+    expect: >
+      the family opened and in front - NOT refused "No open model saved at
+      <the closed project>" - and the reply's line that the pinned model is
+      unchanged and that "use this model" moves the chat. The pin did not
+      move: a read of one model straight after is still refused naming the
+      closed project
+
 negative:
+  - given: >
+      version 5 - a title that TWO open documents share (two unsaved
+      Project1s cannot be made; use two saved files of one name in two
+      folders, both open)
+    expect: >
+      activated false, problem "ambiguous title", nothing brought forward, and
+      a finding listing both paths. Through the chat: outcome REFUSED
+
+  - given: >
+      version 5 - the title of an open document that was NEVER SAVED (a new
+      Project1)
+    expect: >
+      activated false, problem "never saved", nothing brought forward, a
+      finding to click its tab. Through the chat: outcome REFUSED, never
+      ANSWERED
+
+  - given: >
+      version 5 - a value that is neither a file nor any open document's title
+    expect: >
+      activated false, problem "no file", the finding "There is no file at
+      ... and no document open in this Revit has that title". Through the
+      chat: outcome REFUSED, never ANSWERED
+
   - given: >
       version 4 - detach=true and the path of a project that is ALREADY OPEN
       in this Revit (in front, and again behind)
