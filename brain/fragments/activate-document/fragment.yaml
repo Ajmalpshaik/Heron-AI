@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-DOC-004
 heron-step: 14
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -13,10 +13,30 @@ semantic-identity: "make a document on disk the window in front, opening its fil
 kind: action
 domain: revit.document
 capability: ACTIVATE_DOCUMENT
-version: 4
+version: 5
 source: OFFICIAL
 risk: EXECUTE
 
+# VERSION 5 (2026-12-18) - AN OPEN DOCUMENT'S TITLE IS TAKEN, AND EVERY "NOT
+# ACTIVATED" GIVES ITS REASON IN `problem`, and back to DRAFT. FRAGMENT-ISSUES
+# row 5b-2281 (issue #2024), seen on Revit 2024 on 2026-12-17: given the
+# title of a family that was OPEN, it answered "There is no file at ..." and
+# switched nothing. The path road goes first and is unchanged; only a value
+# that is not a file is matched against the open documents' titles (links
+# skipped, with and without .rvt / .rfa), and exactly one match is brought
+# forward BY ITS OWN PATH. None, two or more, or one never saved is refused
+# with nothing changed. This supersedes the line of the 2026-11-01 merge note
+# below that "a title is not taken here at all": a title that names ONE open
+# document is taken; two of one title are still never guessed between - the
+# safer rule that note kept, still kept. `problem` is now set on every road
+# that ends not activated - no path, no file, a title never saved or shared,
+# and Revit handing nothing back with no error (row 5b-2258's symptom, whose
+# cause is still open in issue #2005). revit_show reads an empty result with
+# a `problem` as the capability's own no: REFUSED, not ANSWERED. Version 4
+# was PROVEN on 2026-12-04 (the proof block below, kept as the record of what
+# it proved); its C# moved, so it is DRAFT until NEEDS-CHECKING Group TG is
+# run (D-30).
+#
 # VERSION 4 (2026-12-03) - OPEN DETACHED FROM CENTRAL, OR WITH AUDIT, and back
 # to DRAFT. FRAGMENT-ISSUES row 5b-475, the owner's yes on issue #919 (accepting
 # the "Recommendation for Ajmal (Q2)" comment, 2026-12-03): `detach` opens a
@@ -49,7 +69,8 @@ risk: EXECUTE
 
 purpose: >
   Makes the document at a given path the window in front in Revit - a project
-  or a family, already open or not.
+  or a family, already open or not. Since version 5 the title of a document
+  already open is taken too, when exactly one open document has it.
 
   **IT EXISTS BECAUSE THERE WAS NO WAY BACK OUT OF A FAMILY.**
   SWITCH_ACTIVE_PROJECT moves between open PROJECTS and refuses from inside a
@@ -87,7 +108,8 @@ contract:
       type: Document
     - name: uidoc
       type: UIDocument
-    # Full path to the .rvt or .rfa to bring to the front.
+    # Full path to the .rvt or .rfa to bring to the front - or, since
+    # version 5, the title of ONE document already open in this Revit.
     - name: documentPath
       type: string
       source: request
@@ -139,7 +161,14 @@ contract:
     - name: problem
       # Revit's own words when it refused, empty when it did not. Since
       # version 4 also "already open" or "not workshared" when detach or audit
-      # was refused before anything was called.
+      # was refused before anything was called. Since version 5 never empty
+      # when nothing was activated: "no path", "no file", "never saved",
+      # "file not found" (open, but its saved path is not a file here - a
+      # cloud or moved model), "ambiguous title", "open documents not
+      # readable", Revit's own words when it threw, or "Revit did not bring
+      # it forward". When Revit threw or handed nothing back, the window in
+      # front is read back first: if it is the file asked for, activated is
+      # true and a finding says Revit reported a failure.
       role: accounting
       type: string
     - name: findings
@@ -248,6 +277,10 @@ compatibility-note: >
 # file. "Switch to the MEP project" is REPORT_OPEN_DOCUMENTS for its path,
 # then here. A project never saved has no path and cannot be brought forward
 # this way - nor could it by the retired card, which never switched anything.
+# SUPERSEDED IN PART 2026-12-18 by version 5 (row 5b-2281): a title that names
+# exactly ONE open document is now taken and brought forward by that
+# document's own path. Two of one title are still refused, never guessed
+# between, so the safer rule above stands where it mattered.
 #
 # ROUTING - repeated in OPEN_FAMILY_FOR_EDITING, REPORT_OPEN_DOCUMENTS,
 # OPEN_VIEW and CREATE_FAMILY_DOCUMENT.
