@@ -825,7 +825,6 @@ namespace Heron.Revit.Addin
             return entries;
         }
 
-        /// <summary>Whether TEXT is one or more of the ten ASCII digits and nothing else.</summary>
         /// <summary>
         /// True when TEXT is shaped like a Revit element's unique id: a GUID
         /// written 8-4-4-4-12 in hex, then a hyphen and 1 to 16 hex digits (the
@@ -860,6 +859,7 @@ namespace Heron.Revit.Addin
                  + "NOTHING WAS BOUND.";
         }
 
+        /// <summary>Whether TEXT is one or more of the ten ASCII digits and nothing else.</summary>
         private static bool AllDigits(string text)
         {
             if (string.IsNullOrEmpty(text)) return false;

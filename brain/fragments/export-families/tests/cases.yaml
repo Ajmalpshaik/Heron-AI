@@ -19,7 +19,7 @@ positive:
   # VERSION 3, row 5b-2275.
   - given: >
       folder a folder that does not exist yet, under one that does -
-      "C:/Users/Public/heron-work/ta/families-new" - with nameContains one family
+      "C:/Users/Public/heron-work/te/families-new" - with nameContains one family
     expect: >
       the folder made, that family saved in it, and saved 1 - where version 2
       reported "the save failed"

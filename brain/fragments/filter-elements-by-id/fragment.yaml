@@ -92,7 +92,7 @@ proof-held: >
   version 3 lets `elementIds` be typed as the long unique id as well as the
   number (row 5b-2276). The change is in the add-in's binder; this card's C#
   is unchanged and the proof below still matches it, but no run has bound a
-  unique id through it yet: NEEDS-CHECKING Group TE is owed (TE4 to TE6).
+  unique id through it yet: NEEDS-CHECKING Group TE is owed (TE4 to TE6b).
 
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 runtime: [net472, net48, net8.0-windows, net10.0-windows]

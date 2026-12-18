@@ -30,7 +30,7 @@ positive:
   # VERSION 4, row 5b-2275: a saveFolder that is not there yet.
   - given: >
       saveFolder a folder that does not exist yet, under one that does -
-      "C:/Users/Public/heron-work/ta/new-folder" - and a loaded family
+      "C:/Users/Public/heron-work/te/new-folder" - and a loaded family
     expect: >
       the folder made, a finding saying it was made, the .rfa written in it,
       and opened true with that family in front - where version 3 threw
