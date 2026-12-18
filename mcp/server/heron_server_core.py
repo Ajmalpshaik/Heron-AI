@@ -730,12 +730,15 @@ def shown_refusal(reply, provides):
 
       * the card declares at least one `role: result`, every one came back,
         and they read empty as heron_validate.looks_empty reads them;
-      * no declared bool reads true, whatever its role - looks_empty counts
-        a flag as nothing, and a raised flag is something that happened:
-        `activated true` is the switch done, and `leftBehindWritten true` is
-        a file written while Revit was asked to switch. A no beside a thing
-        done would say more than the run knew (D-168 item 3), so the word
-        stays ANSWERED and the findings say both;
+      * EVERY declared bool came back and reads false, whatever its role -
+        looks_empty counts a flag as nothing, and a raised flag is something
+        that happened: `activated true` is the switch done, and
+        `leftBehindWritten true` is a file written while Revit was asked to
+        switch. A flag that did not come back, or reads neither true nor
+        false, is unknown, not false - RevitFragment.Report skips a value it
+        cannot read (Codex on PR #2045). A no beside a thing done, or one
+        that might have been, would say more than the run knew (D-168 item
+        3), so the word stays ANSWERED and the findings say both;
       * the card's own `refused` or `problem` holds a reason. A card that did
         nothing and gave no reason - a selection of nothing found - is an
         answer, not a no, and stays ANSWERED.
@@ -753,8 +756,8 @@ def shown_refusal(reply, provides):
     results = set(n for n, role in roles.items() if role == "result")
     if not results or not results <= set(values):
         return None
-    if any(kinds.get(n) == "bool" and str(values.get(n)).strip().lower() == "true"
-           for n in roles if n in values):
+    if any(str(values.get(n)).strip().lower() != "false"
+           for n in roles if kinds.get(n) == "bool"):
         return None
     reasons = [str(values.get(n) or "").strip() for n in ("refused", "problem")
                if n in roles and n in values]

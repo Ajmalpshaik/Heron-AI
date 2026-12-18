@@ -341,6 +341,16 @@ def the_rule(core):
     check(rule(left, flagged) is None,
           "NEGATIVE: any declared flag that reads true (leftBehindWritten) - something "
           "was done, so no no")
+    left["provides"]["leftBehindWritten"] = "False"
+    check(rule(left, flagged) == "Revit did not bring it forward",
+          "every declared flag present and false: the reason")
+    del left["provides"]["leftBehindWritten"]
+    check(rule(left, flagged) is None,
+          "NEGATIVE: a declared flag that did not come back (Report skips a value it "
+          "cannot read) is unknown, not false - no no (Codex, PR #2045)")
+    left["provides"]["leftBehindWritten"] = "(null)"
+    check(rule(left, flagged) is None,
+          "NEGATIVE: a declared flag that reads neither true nor false is unknown - no no")
     check(rule(reply("False", "", ""), provides) is None,
           "NEGATIVE: nothing done with no reason given is an answer, not a no")
     check(rule({"provides": {"activated": "False", "problem": "no file"}}, provides) is None,
