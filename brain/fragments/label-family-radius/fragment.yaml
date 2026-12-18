@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-FAM-012
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 # PROMOTED 2026-12-12 BY AJMAL PS'S OWN RUN OF THIS LINE, after he signed the
 # proof: NEEDS-CHECKING Group OT, OT27 (Revit 2024, session 9524, add-in 0.5.0.0,
 # scratch OT27 Radius, every proof leg rolled back; FLEX_FAMILY moved both
@@ -58,7 +58,17 @@ capability: LABEL_FAMILY_RADIUS
 # straight dimension stays refused, naming it; a circle already labelled with
 # it is left as it is; the read-back after Revit regenerates still fails the
 # call. Written in a cloud session with no Revit: nothing here has run.
-version: 7
+# VERSION 8 (2026-12-18, row 5b-2274) - A PARAMETER THAT IS NOT A LENGTH IS
+# REFUSED BY ITS KIND'S NAME, and DRAFT that day until NEEDS-CHECKING Group TD
+# runs (D-30). Seen 2026-12-03 on Revit 2024: "Condensate_Drain_Diameter" was
+# refused as "not a length". The refusal now names the kind in Revit's own
+# words and, for a kind Revit measures as a length (Pipe Size, Duct Size),
+# says this card labels only Length, and the route: a Length parameter, with
+# the Pipe Size one given it as a formula. Whether Revit takes that kind on a
+# radial or diameter dimension is Group TD1's probe, owed; the words are true
+# either way. What is labelled is unchanged; no need or output changed.
+# Written with no Revit running: nothing here has run.
+version: 8
 source: OFFICIAL
 risk: MODIFY
 

@@ -242,6 +242,22 @@ negative:
   - given: version 4, relabelExisting=true with an Angle parameter, or with centrePlane named
     expect: refused - a relabel is for a distance, and makes no EQ - nothing changed
 
+  # VERSION 5 (2026-12-18, row 5b-2274).
+  - given: >
+      version 5, two planes 100 mm apart and a Duct Size parameter
+      "TD_DuctWidth" holding 100
+    expect: >
+      refused, not thrown, naming it "a Duct Size parameter, not a Length
+      one", that Revit measures it as a length but this labels only with a
+      Length parameter, and the route - a Length parameter, with
+      "TD_DuctWidth" given it as a formula; nothing made; Group TD, TD2
+
+  - given: version 5, the same planes and an Area parameter "TD_Area"
+    expect: >
+      refused as "an Area parameter, not a Length one, and only a Length can
+      label a straight dimension", with the Angle route after it; nothing made;
+      Group TD, TD2
+
 second_route:
   - >
       Annotate, Aligned dimension between the same two planes by hand in a copy

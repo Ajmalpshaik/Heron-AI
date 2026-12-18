@@ -110,7 +110,7 @@ purpose: |
   -> CREATE_REFERENCE_PLANES (PROVEN) on every edge a size moves;
      SET_FAMILY_PLANE_REFERENCE (PROVEN), with Heron's default plane colours
      (CREATE_LINE_STYLE, PROVEN, for the gray subcategory); and
-     LABEL_FAMILY_DIMENSION (PROVEN) between them.
+     LABEL_FAMILY_DIMENSION (DRAFT, version 5) between them.
 
   STAGE 3 - LINES AND FILLS
   1. The lines.
