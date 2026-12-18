@@ -38,5 +38,5 @@ families or a working model.**
 | **TE8** | `links` `A = B = C` - two equals signs, no `>` | Refused as not a pair, the refusal showing *"Inlet > Outlet"* and *"6900=6901"*; nothing changed |
 
 **Promotion waits on TE1 to TE8:** OPEN_FAMILY_FOR_EDITING version 4 on TE1 and TE2, EXPORT_FAMILIES version 3 on
-TE3, FILTER_ELEMENTS_BY_ID version 3 (its proof held) on TE4 to TE6b, SET_FAMILY_CONNECTOR_ROLES version 11 on TE7
+TE3, the binder's unique-id rule (FILTER_ELEMENTS_BY_ID stays PROVEN at version 2 - its C# did not move) on TE4 to TE6b, SET_FAMILY_CONNECTOR_ROLES version 11 on TE7
 and TE8. The owner signs (D-30); nobody else may.

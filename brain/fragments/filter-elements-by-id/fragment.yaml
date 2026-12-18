@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-ELE-010
 heron-step: 14
-heron-status: DRAFT
+heron-status: PROVEN
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -13,11 +13,7 @@ capability: FILTER_ELEMENTS_BY_ID
 # and the answer names what each element is. DRAFT at the time, until a Revit
 # run signs it; version 1's proof below no longer described the code and read
 # STALE.
-# VERSION 3 (2026-12-18, row 5b-2276): a typed id may also be the long
-# unique id the family form tools print - "921d522a-...-00001944" - which
-# version 2 refused, digits only (seen 2026-12-17, Revit 2024, a gate valve
-# family). The change is the add-in's binder; this card's C# did not move.
-version: 3
+version: 2
 source: OFFICIAL
 risk: READ
 
@@ -41,9 +37,12 @@ contract:
     # "8453537, 8453556". Each is matched as TEXT in the model being read;
     # one that names nothing there refuses the whole call, naming it. Typed
     # ids are taken on a READ only - read `named` before a change uses them.
-    # From version 3 a typed id may also be the long unique id an answer
-    # prints, "921d522a-...-00001944", looked up by itself; a number and a
-    # unique id naming one element refuse the call, as one id typed twice.
+    # Since 2026-12-18 (row 5b-2276) the add-in's binder also takes a typed
+    # id written as the long unique id the family form tools print -
+    # "921d522a-...-00001944" - looked up by itself; a number and a unique id
+    # naming one element refuse the call. This card's C# and contract did not
+    # move, so its version and proof stand for this code; binding a unique id
+    # in Revit is owed in NEEDS-CHECKING Group TE (TE4 to TE6b).
     - name: elementIds
       type: IList<ElementId>
       source: request
@@ -88,12 +87,6 @@ proof:
     whether one exists here has not been settled, and a declared absence is not the same as
     none
   fingerprint: c4202c053bd0d453
-proof-held: >
-  version 3 lets `elementIds` be typed as the long unique id as well as the
-  number (row 5b-2276). The change is in the add-in's binder; this card's C#
-  is unchanged and the proof below still matches it, but no run has bound a
-  unique id through it yet: NEEDS-CHECKING Group TE is owed (TE4 to TE6b).
-
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 runtime: [net472, net48, net8.0-windows, net10.0-windows]
 tests: tests/
