@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-FAM-012
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -21,7 +21,7 @@ capability: LINK_FAMILY_PARAMETER
 # yes to widening rather than a second card: "widen ... no duplicate tools,
 # same kind of work 2 tools no need". FRAGMENT-ISSUES row 5b-1497. Every other
 # path is version 3's, unchanged.
-version: 7
+version: 8
 source: OFFICIAL
 risk: MODIFY
 
@@ -76,6 +76,24 @@ risk: MODIFY
 # its C# moved, so it is DRAFT again until NEEDS-CHECKING Group QE is run
 # (D-30).
 
+# VERSION 8 (2026-12-18) - ONE READ-ONLY TARGET NO LONGER BLOCKS THE REST, and
+# back to DRAFT. FRAGMENT-ISSUES row 5b-2262. Measured 2026-12-13, Revit 2024,
+# a family with two Supply Air duct connectors (inlet id 6071, Loss Method
+# Specific Loss; outlet id 6072, Flow Configuration Calculated):
+# category=Duct Connector, system=Supply Air, links=Pressure Drop=Pressure_Drop
+# was refused whole - "it is read-only there", of the outlet - and the inlet,
+# which takes the link, got nothing; no input names one connector, so the
+# modeller linked it by hand in every family. Now, by a NAMED category only,
+# an element whose parameter is there but cannot be linked is left out WHOLE
+# and the others are linked: linkReport gives it a "LEFT OUT" row with why, a
+# finding starts "NOT ALL LINKED", and the new `leftOut` counts it. Anything
+# else refused in the call, or nothing left to link, refuses the call with
+# version 7's sentences. Ids in `forms` and a nested type still refuse. Version
+# 7 was PROVEN on 2026-11-24 (the proof block below, kept as the record of
+# what it proved); its C# moved, so it is DRAFT again until NEEDS-CHECKING
+# Group TA is run (D-30) - on the owner's word that a real defect is fixed
+# even though the proof goes stale.
+
 purpose: >
   Links a parameter of elements ALREADY in the family open in the Family
   Editor to one of the family's own parameters, or unlinks it, and reads every
@@ -114,14 +132,17 @@ purpose: >
   not exist, or holds a different kind of value - a Length cannot drive an Air
   Flow - is refused naming both parameters and both kinds, with the ones that
   could drive it, before anything changes. So is a parameter Revit does not
-  let be linked at all.
+  let be linked at all - except, from version 8, on some of the elements a
+  named category took, which are left out and reported while the rest link.
 
   **EVERY LINK IS READ BACK**, before and after, per element, on one line. One
   already as asked is reported "already linked" and not counted as a change.
 
   **ALL OR NOTHING, ONE UNDO.** Everything is checked before the first link; a
   refusal from Revit part-way fails the call, and Heron rolls the whole call
-  back. The links live in the family: a project's placed units follow them
+  back. One exception, said plainly (version 8): by a named category, an
+  element whose parameter Revit will not let be linked - read-only there - is
+  LEFT OUT whole and the others are linked, the report saying which and why. The links live in the family: a project's placed units follow them
   only once the family is loaded into it again.
 
   **VERSION 2 (2026-09-29, FRAGMENT-ISSUES 5b-260).** Three edge cases a
@@ -151,6 +172,13 @@ purpose: >
   id only and refused the number as naming nothing. An id that names nothing
   is still refused, and the refusal says both kinds are taken. DRAFT until
   NEEDS-CHECKING Group QE proves it again.
+
+  **VERSION 8 (2026-12-18, FRAGMENT-ISSUES 5b-2262): ONE READ-ONLY TARGET NO
+  LONGER BLOCKS THE REST.** Two supply connectors, "Pressure Drop" read-only
+  on one: the other is linked, the read-only one is reported "LEFT OUT" with
+  why and counted in `leftOut`. When nothing could be linked, or anything else
+  is refused, the call is refused as before. DRAFT until NEEDS-CHECKING Group
+  TA proves it.
 
   ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
 
@@ -256,7 +284,8 @@ contract:
     - name: matched
       # How many elements the category and system took - or the forms named,
       # or the one nested type (version 3). Work done, never a thing changed
-      # (D-52).
+      # (D-52). VERSION 8: an element left out as read-only is not counted
+      # here but in leftOut.
       role: accounting
       type: int
     - name: linked
@@ -265,6 +294,15 @@ contract:
       # SET a value - a material linked rather than set.
       role: result
       type: bool
+    # VERSION 8 (row 5b-2262): the elements the call took but did not link -
+    # "all" leaving out one without a linkable parameter (counted and, with
+    # more than one link, named in findings, as before), and, by a named
+    # category, one where Revit will not let the parameter be linked - each of
+    # these named with why in its own linkReport row and in findings. Looked
+    # at, not changed (D-52).
+    - name: leftOut
+      role: accounting
+      type: int
     - name: notAFamily
       # That the document in front is a project, not a family being edited.
       role: accounting

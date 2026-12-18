@@ -126,7 +126,7 @@ purpose: |
 
   STAGE 3 - MATERIAL AND CLASSIFICATION
   1. The material.
-     -> LINK_FAMILY_PARAMETER (PROVEN), forms= the form's id, links
+     -> LINK_FAMILY_PARAMETER (DRAFT, version 8), forms= the form's id, links
         Material=<it> - a family material parameter, made first with
         ADD_FAMILY_PARAMETERS (DRAFT until Group TC, Admin), when the types must choose it
         (family-creation Stage 9 items 4 and 5).

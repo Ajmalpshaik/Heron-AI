@@ -1971,6 +1971,10 @@ Step 6 is finished, and not before. At that point:
 
 **Its own file:** [`needs-checking/group-tc.md`](needs-checking/group-tc.md)
 
+## Group TA - LINK_FAMILY_PARAMETER version 8 links what Revit allows and reports a read-only target as left out - BUILT, NOT RUN IN REVIT (2026-12-18)
+
+**Its own file:** [`needs-checking/group-ta.md`](needs-checking/group-ta.md)
+
 ## Group TG - ACTIVATE_DOCUMENT version 5 takes an open document's title and gives a reason on every road that ends not activated, and revit_show switches with the chat's pinned model closed - BUILT, NOT RUN IN REVIT (2026-12-18)
 
 **Its own file:** [`needs-checking/group-tg.md`](needs-checking/group-tg.md)
