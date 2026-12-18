@@ -402,7 +402,7 @@ purpose: |
         on the type FIRST: find the rule in the fitting's group whose size
         window covers the table's sizes - a size outside every rule gets no
         fitting, silently. Each rule is numbered as ruleIndex counts.
-     -> SET_ROUTING_PREFERENCE (PROVEN, version 3, Group SU on Revit 2024)
+     -> SET_ROUTING_PREFERENCE (DRAFT since 2026-12-18, version 4 - version 3 was proven in Group SU on Revit 2024, Group TI owed)
         points that EXISTING rule at the fitting (no mode), keeping its size
         window; or adds a rule for the fitting with its own range (mode add),
         or sets a rule's range (mode size) - rows 5b-2227, 5b-2228. Narrow
@@ -415,7 +415,7 @@ purpose: |
      -> CREATE_MEP_RUNS (PROVEN, version 4 - its signed proof is on Revit
         2020; Revit 2024 and the other releases are owed, NEEDS-CHECKING RJ6) draws the straight pieces of each run, at its
         size, meeting where the fitting belongs - it connects nothing; then
-        FIT_MEP_JOINTS (PROVEN) fits the joints, and the type's routing
+        FIT_MEP_JOINTS (DRAFT since 2026-12-18, Group TI owed) fits the joints, and the type's routing
         preference picks the fitting, so a joint fitted with another family,
         or not fitted, says the fitting was not offered at that size. Or the
         modeller draws the run by hand.
@@ -424,7 +424,7 @@ purpose: |
         sizes taken from the run.
   4. A project already holding many fittings.
      -> REPORT_FAMILY_TABLES_IN_PROJECT (PROVEN) reads every fitting's table
-        in one pass; FIT_MEP_JOINTS (PROVEN) fits the joints a run was drawn
+        in one pass; FIT_MEP_JOINTS (DRAFT since 2026-12-18, Group TI owed) fits the joints a run was drawn
         without.
   5. BY HAND, BECAUSE NO HERON TOOL SETS IT - each said at this stage, never
      left out:

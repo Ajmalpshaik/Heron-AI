@@ -9,11 +9,14 @@ semantic-identity: "which fitting this pipe or duct type will insert, and at whi
 kind: action
 domain: revit.mep
 capability: REPORT_ROUTING_PREFERENCES
-version: 2
+version: 3
 source: OFFICIAL
 risk: READ
 
 purpose: >
+  **VERSION 3 (row 5b-2273, DRAFT):** with nothing selected it reads every
+  pipe type and duct type in the model, and says so.
+
   **VERSION 2 (2026-12-11, issue #1995, row 5b-2237 - DRAFT, NOT RUN IN
   REVIT).** So that every change SET_ROUTING_PREFERENCE version 3 makes can be
   read back: each rule is numbered as that card's `ruleIndex` counts (0 is the
@@ -60,7 +63,10 @@ contract:
     - name: doc
       type: Document
     - name: elements
+      # VERSION 3 (row 5b-2273): optional. Nothing selected binds empty, and
+      # every pipe type and duct type in the model is read.
       type: IList<Element>
+      optional: true
   provides:
     - name: findings
       type: IList<string>
@@ -168,4 +174,10 @@ utterances:
   - what elbow will this duct type use
   - why is there no fitting on this junction
   - check the routing preferences before I draw
+  # ADDED 2026-12-18, row 5b-2273: the modeller's own sentence on Revit 2024,
+  # 2026-12-10, which did not settle here. Version 3 reads every type when
+  # nothing is selected, so "the pipe types" needs no selection. (A second,
+  # "... of every pipe and duct type", was dropped: with something selected
+  # only the selection is read, so it promised more than the card does.)
+  - show the routing preferences of the pipe types
   - what sizes does this type have fittings for
