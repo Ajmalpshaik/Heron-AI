@@ -8,6 +8,8 @@
 
 ## Group TE - three small fixes from the gate valve build: a missing save folder, unique ids typed for FILTER_ELEMENTS_BY_ID, and `=` in connector links - BUILT, NOT RUN IN REVIT (2026-12-18)
 
+**Tracked as GitHub issue [#2030](https://github.com/Ajmalpshaik/Heron-AI/issues/2030) since 2026-12-18** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+
 **Why:** three defects met on 2026-12-17 while Ajmal PS's gate valve family was built on Revit 2024 -
 [row 5b-2275](../fragment-issues/row-5b-2275.md) (a `saveFolder` not there yet failed with *COleException
 0x80030002*), [row 5b-2276](../fragment-issues/row-5b-2276.md) (`FILTER_ELEMENTS_BY_ID` refused the unique ids
