@@ -284,12 +284,10 @@ Func<FamilySymbol, Domain, int[]> connectorsOfPart = (symbol, domain) =>
 
     try
     {
-        foreach (var element in new FilteredElementCollector(doc).OfClass(typeof(FamilyInstance)))
-        {
-            var placed = element as FamilyInstance;
-            if (placed != null && placed.Symbol != null && placed.Symbol.Id == symbol.Id)
-                return count(placed);
-        }
+        var placed = new FilteredElementCollector(doc)
+            .WherePasses(new FamilyInstanceFilter(doc, symbol.Id))
+            .FirstElement() as FamilyInstance;
+        if (placed != null) return count(placed);
     }
     catch (Exception) { }
 
@@ -308,6 +306,9 @@ Func<FamilySymbol, Domain, int[]> connectorsOfPart = (symbol, domain) =>
                 trial = doc.Create.NewFamilyInstance(XYZ.Zero, symbol, level, StructuralType.NonStructural);
         }
         if (trial == null) return null;
+        // Regenerated before it is counted, so a copy placed a moment ago
+        // lists every connector its family has.
+        doc.Regenerate();
         var counted = count(trial);
         try { doc.Delete(trial.Id); } catch (Exception) { }
         return counted;
@@ -318,23 +319,51 @@ Func<FamilySymbol, Domain, int[]> connectorsOfPart = (symbol, domain) =>
         return null;
     }
 };
-Func<Connector, string, string> partCause = (end, kind) =>
+// `end` is the connector Revit was handed first - the run the type is read
+// from - and `other` the end it was joined to, whose shape picks the row for a
+// transition between two shapes.
+Func<Connector, Connector, string, string> partCause = (end, other, kind) =>
 {
     RoutingPreferenceRuleGroupType group;
     if (kind == "elbow") group = RoutingPreferenceRuleGroupType.Elbows;
     else if (kind == "union") group = RoutingPreferenceRuleGroupType.Unions;
-    else if (kind == "transition") group = RoutingPreferenceRuleGroupType.Transitions;
+    else if (kind == "transition")
+    {
+        // Revit keeps a transition between two shapes in a row of its own.
+        group = RoutingPreferenceRuleGroupType.Transitions;
+        try
+        {
+            if (other != null && end.Shape != other.Shape)
+            {
+                var shapes = new HashSet<ConnectorProfileType> { end.Shape, other.Shape };
+                if (shapes.Contains(ConnectorProfileType.Rectangular) && shapes.Contains(ConnectorProfileType.Round))
+                    group = RoutingPreferenceRuleGroupType.TransitionsRectangularToRound;
+                else if (shapes.Contains(ConnectorProfileType.Rectangular) && shapes.Contains(ConnectorProfileType.Oval))
+                    group = RoutingPreferenceRuleGroupType.TransitionsRectangularToOval;
+                else if (shapes.Contains(ConnectorProfileType.Oval) && shapes.Contains(ConnectorProfileType.Round))
+                    group = RoutingPreferenceRuleGroupType.TransitionsOvalToRound;
+            }
+        }
+        catch (Exception) { }
+    }
     else if (kind == "tee" || kind == "tap") group = RoutingPreferenceRuleGroupType.Junctions;
     else if (kind == "cross") group = RoutingPreferenceRuleGroupType.Crosses;
     else return "";
-    var needed = kind == "tee" ? 3 : kind == "cross" ? 4 : 2;
+    // Junctions holds tees AND taps, and how many connectors a tap needs is not
+    // settled (docs/43-building-revit-families.md - one source says 2, another
+    // implies 1), so that row only flags a part with none at all.
+    var needed = group == RoutingPreferenceRuleGroupType.Junctions ? 1
+        : kind == "cross" ? 4 : 2;
+    var neededWord = group == RoutingPreferenceRuleGroupType.Junctions
+        ? "a part in that row needs at least 1"
+        : "a " + kind + " needs " + needed;
 
     try
     {
         var run = end.Owner as MEPCurve;
         var type = run == null ? null : doc.GetElement(run.GetTypeId()) as MEPCurveType;
         if (type == null) return "";
-        var key = type.Id.ToString() + "|" + group;
+        var key = type.Id.ToString() + "|" + group + "|" + kind;
         string known;
         if (causeRead.TryGetValue(key, out known)) return known;
 
@@ -358,23 +387,28 @@ Func<Connector, string, string> partCause = (end, kind) =>
                 var symbol = doc.GetElement(manager.GetRule(group, r).MEPPartId) as FamilySymbol;
                 if (symbol == null)
                 {
-                    parts.Add("<a part not loaded>");
+                    parts.Add("rule " + r + " <a part not loaded>");
                     dead.Add("rule " + r + "'s part is not loaded in the model");
                     continue;
                 }
                 var label = symbol.FamilyName + ": " + symbol.Name;
-                parts.Add("'" + label + "'");
+                parts.Add("rule " + r + " '" + label + "'");
                 if (kindWord.Length == 0) continue;
                 var counted = connectorsOfPart(symbol, domain);
                 if (counted != null && counted[0] < needed)
-                    dead.Add(string.Format("'{0}' has {1} {2} connector(s) of its {3}, and a {4} needs {5}",
-                        label, counted[0], kindWord, counted[1], kind, needed));
+                    dead.Add(string.Format("rule {0}'s '{1}' has {2} {3} connector(s) of its {4}, and {5}",
+                        r, label, counted[0], kindWord, counted[1], neededWord));
             }
+            // Which rule Revit took for this size is not read - each rule's size
+            // range and the order are Revit's - so a part Revit cannot insert is
+            // named as the likely cause, never as the certain one. With none,
+            // nothing is added: "no room" and the like are causes of their own.
             said = string.Format(". '{0}' {1} rule(s): {2}", type.Name, row, string.Join(", ", parts.ToArray()))
                 + (dead.Count > 0
-                    ? " - " + string.Join("; ", dead.ToArray()) + ", so Revit cannot insert it. Put a part "
-                      + "with connectors in that row (SET_ROUTING_PREFERENCE), or add them to the family"
-                    : " - if the part looks right, REPORT_FAMILY_CONNECTORS in that family shows its connectors");
+                    ? " - " + string.Join("; ", dead.ToArray()) + ". Revit cannot insert such a part; if it "
+                      + "chose that rule for this size, that is why. Put a part with connectors in that row "
+                      + "(SET_ROUTING_PREFERENCE), or add them to the family"
+                    : "");
         }
         causeRead[key] = said;
         return said;
@@ -428,11 +462,11 @@ foreach (var joint in joints)
             catch (Exception failure)
             {
                 failures.Add(ontoAt + ": Revit would not build the transition onto the outlet - " + failure.Message
-                    + partCause(joint[0], "transition"));
+                    + partCause(joint[0], outlet, "transition"));
                 continue;
             }
 
-            if (onto == null) { failures.Add(ontoAt + ": Revit returned no transition onto the outlet" + partCause(joint[0], "transition")); continue; }
+            if (onto == null) { failures.Add(ontoAt + ": Revit returned no transition onto the outlet" + partCause(joint[0], outlet, "transition")); continue; }
 
             var ontoJoined = false;
             try { ontoJoined = joint[0].IsConnected && outlet.IsConnected; } catch { ontoJoined = false; }
@@ -456,11 +490,11 @@ foreach (var joint in joints)
         try { tap = doc.Create.NewTakeoffFitting(joint[0], target); }
         catch (Exception failure)
         {
-            failures.Add(tapAt + ": Revit would not build the tap - " + failure.Message + partCause(joint[0], "tap"));
+            failures.Add(tapAt + ": Revit would not build the tap - " + failure.Message + partCause(joint[0], null, "tap"));
             continue;
         }
 
-        if (tap == null) { failures.Add(tapAt + ": Revit returned no tap" + partCause(joint[0], "tap")); continue; }
+        if (tap == null) { failures.Add(tapAt + ": Revit returned no tap" + partCause(joint[0], null, "tap")); continue; }
 
         var tapJoined = false;
         try { tapJoined = joint[0].IsConnected; } catch { tapJoined = false; }
@@ -487,6 +521,10 @@ foreach (var joint in joints)
 
     FamilyInstance fitting = null;
     var kind = "fitting";
+    // The end Revit is handed first, and the one it is joined to: where a
+    // failure reads its routing preferences from.
+    Connector handed = joint[0];
+    Connector handedTo = joint.Count > 1 ? joint[1] : null;
 
     try
     {
@@ -504,6 +542,8 @@ foreach (var joint in joints)
             if (facing > -0.999)
             {
                 kind = "elbow";
+                handed = first;
+                handedTo = second;
                 fitting = doc.Create.NewElbowFitting(first, second);
             }
             else
@@ -549,6 +589,8 @@ foreach (var joint in joints)
                 }
 
                 kind = sameSize ? "union" : "transition";
+                handed = first;
+                handedTo = second;
                 fitting = sameSize
                     ? doc.Create.NewUnionFitting(first, second)
                     : doc.Create.NewTransitionFitting(first, second);
@@ -575,6 +617,8 @@ foreach (var joint in joints)
                 if (k != mainA && k != mainB) branches.Add(joint[k]);
 
             kind = joint.Count == 3 ? "tee" : "cross";
+            handed = joint[mainA];
+            handedTo = joint[mainB];
             fitting = joint.Count == 3
                 ? doc.Create.NewTeeFitting(joint[mainA], joint[mainB], branches[0])
                 : doc.Create.NewCrossFitting(joint[mainA], joint[mainB], branches[0], branches[1]);
@@ -582,13 +626,13 @@ foreach (var joint in joints)
     }
     catch (Exception failure)
     {
-        failures.Add(at + ": Revit would not build the " + kind + " - " + failure.Message + partCause(joint[0], kind));
+        failures.Add(at + ": Revit would not build the " + kind + " - " + failure.Message + partCause(handed, handedTo, kind));
         continue;
     }
 
     if (fitting == null)
     {
-        failures.Add(at + ": Revit returned no " + kind + partCause(joint[0], kind));
+        failures.Add(at + ": Revit returned no " + kind + partCause(handed, handedTo, kind));
         continue;
     }
 

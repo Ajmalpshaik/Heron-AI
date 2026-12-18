@@ -22,7 +22,7 @@ risk: MODIFY
 # SU14 and SU16 (an All rule resized) all held. Version 2's Revit 2020 proof
 # of 2026-11-13 is in git history. Still owed: Revit 2020 (D-131), and SU15,
 # the report's own, read again on pull request #1999's fix.
-# VERSION 4 (2026-12-18) - A PART REVIT CAN NEVER INSERT IS WARNED ABOUT, and
+# VERSION 4 (2026-12-18) - A PART REVIT CANNOT INSERT IS WARNED ABOUT, and
 # back to DRAFT. Row 5b-2272, issue #1994: on Revit 2024, 2026-12-10, a
 # pipe-fitting family with no connectors went into a Unions rule with no word,
 # and every union after it failed (row 5b-2271). A swap or an add that puts a
@@ -102,12 +102,6 @@ risk: MODIFY
 #     (ArgumentException, 2020 to 2027). Both are handled alike.
 
 purpose: >
-  **VERSION 4: A PART WITH NO CONNECTORS IS WARNED ABOUT, AND KEPT.** A fitting
-  put into a rule whose family has fewer pipe (or duct) connectors than that
-  row needs - none, in the case of row 5b-2272 - is a part Revit can never
-  insert, so every such fitting on the type fails. The answer says so,
-  second in its findings; the change stays, the modeller's to keep or Undo.
-
   Points one routing preference rule at a different part - the segment a pipe
   type is made of, or the elbow, tee, cross, transition, union, joint or cap it
   inserts. The write twin of REPORT_ROUTING_PREFERENCES, which could say what a

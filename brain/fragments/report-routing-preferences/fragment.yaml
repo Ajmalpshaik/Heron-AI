@@ -14,13 +14,8 @@ source: OFFICIAL
 risk: READ
 
 purpose: >
-  **VERSION 3 (2026-12-18, row 5b-2273, issue #1994 - DRAFT, NOT RUN IN
-  REVIT).** With nothing selected it reads every pipe type and duct type in the
-  model, and says so first, where version 2 was refused before it ran -
-  *"elements never supplied"* - so a SELECT_TYPES step had to come first for a
-  job that only reads. Still READ, so as a DRAFT it still runs through
-  revit_read; the `request=` short path runs only a PROVEN card's phrasing, so
-  until it is proven it is handed back as a candidate. NEEDS-CHECKING Group TI.
+  **VERSION 3 (row 5b-2273, DRAFT):** with nothing selected it reads every
+  pipe type and duct type in the model, and says so.
 
   **VERSION 2 (2026-12-11, issue #1995, row 5b-2237 - DRAFT, NOT RUN IN
   REVIT).** So that every change SET_ROUTING_PREFERENCE version 3 makes can be
@@ -181,7 +176,8 @@ utterances:
   - check the routing preferences before I draw
   # ADDED 2026-12-18, row 5b-2273: the modeller's own sentence on Revit 2024,
   # 2026-12-10, which did not settle here. Version 3 reads every type when
-  # nothing is selected, so "the pipe types" needs no selection.
+  # nothing is selected, so "the pipe types" needs no selection. (A second,
+  # "... of every pipe and duct type", was dropped: with something selected
+  # only the selection is read, so it promised more than the card does.)
   - show the routing preferences of the pipe types
-  - list the routing preferences of every pipe and duct type
   - what sizes does this type have fittings for

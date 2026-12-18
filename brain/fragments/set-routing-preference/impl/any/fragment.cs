@@ -1194,7 +1194,7 @@ findings.Insert(0, string.Format("{0} rule(s) {1} across {2} type(s) examined; {
         : setsJunction ? "set" : "changed", typesTouched, alreadyCorrect.Count, unverified.Count,
     notRoutable.Count));
 
-// VERSION 4 (row 5b-2272): A PART REVIT CAN NEVER INSERT IS SAID, AND KEPT. A
+// VERSION 4 (row 5b-2272): A PART REVIT CANNOT INSERT IS SAID, AND KEPT. A
 // pipe-fitting family with no connectors went into a Unions rule with no word,
 // and every union Revit tried after it failed (row 5b-2271). Revit's own dialog
 // takes such a part too, so the change stands - the modeller's to keep - and
@@ -1206,7 +1206,11 @@ if (rulesChanged > 0 && !removes && !moves && !setsJunction && wantedMode != "si
     && wantedPart is FamilySymbol && wantedGroup != RoutingPreferenceRuleGroupType.Segments)
 {
     var partSymbol = (FamilySymbol)wantedPart;
+    // Junctions holds tees AND taps, and how many connectors a tap needs is
+    // not settled (docs/43-building-revit-families.md - one source says 2,
+    // another implies 1), so that row only flags a part with none at all.
     var needed = wantedGroup == RoutingPreferenceRuleGroupType.Caps ? 1
+        : wantedGroup == RoutingPreferenceRuleGroupType.Junctions ? 1
         : wantedGroup == RoutingPreferenceRuleGroupType.Crosses ? 4 : 2;
     Func<FamilyInstance, Domain, int[]> countOn = (instance, domain) =>
     {
@@ -1227,15 +1231,10 @@ if (rulesChanged > 0 && !removes && !moves && !setsJunction && wantedMode != "si
         int[] counted = null;
         try
         {
-            foreach (var element in new FilteredElementCollector(doc).OfClass(typeof(FamilyInstance)))
-            {
-                var placed = element as FamilyInstance;
-                if (placed != null && placed.Symbol != null && placed.Symbol.Id == partSymbol.Id)
-                {
-                    counted = countOn(placed, domain);
-                    break;
-                }
-            }
+            var placed = new FilteredElementCollector(doc)
+                .WherePasses(new FamilyInstanceFilter(doc, partSymbol.Id))
+                .FirstElement() as FamilyInstance;
+            if (placed != null) counted = countOn(placed, domain);
         }
         catch (Exception) { counted = null; }
 
@@ -1258,7 +1257,9 @@ if (rulesChanged > 0 && !removes && !moves && !setsJunction && wantedMode != "si
                         if (level != null)
                             copy = doc.Create.NewFamilyInstance(XYZ.Zero, partSymbol, level, StructuralType.NonStructural);
                     }
-                    if (copy != null) counted = countOn(copy, domain);
+                    // Regenerated before it is counted, so a copy placed a
+                    // moment ago lists every connector its family has.
+                    if (copy != null) { doc.Regenerate(); counted = countOn(copy, domain); }
                 }
                 catch (Exception) { counted = null; }
                 finally
@@ -1272,9 +1273,10 @@ if (rulesChanged > 0 && !removes && !moves && !setsJunction && wantedMode != "si
         {
             var kindWord = domain == Domain.DomainPiping ? "pipe" : "duct";
             findings.Insert(1, string.Format("WARNING: '{0}' has {1} {2} connector(s) of its {3}, and a "
-                + "{4} part needs {5} - Revit can never insert it, so every {4} fitting on that type will "
-                + "fail. The change is kept, as Revit's own dialog keeps it. Put a part with {2} connectors "
-                + "in that row, or add them to the family (REPORT_FAMILY_CONNECTORS in it shows them).",
+                + "{4} part needs {5} - Revit cannot insert it, so a {4} fitting on that type that comes to "
+                + "this rule will fail. The change is kept, as Revit's own dialog keeps it. Put a part with "
+                + "{2} connectors in that row, or add them to the family (REPORT_FAMILY_CONNECTORS in it "
+                + "shows them).",
                 partLabel(partSymbol), counted[0], kindWord, counted[1], wantedGroupName, needed));
         }
     }

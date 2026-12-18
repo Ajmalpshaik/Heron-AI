@@ -28,11 +28,20 @@ negative:
       pipe type whose Unions rule points at a pipe-fitting family with NO
       connectors (a scratch copy, its connectors deleted), run as a dry run
     expect: >
-      THROWS, nothing kept, and the message names the type's Unions rule and
+      THROWS, nothing kept, and the message names the type's Unions rule 0 and
       its part as "Family: Type", says it has 0 pipe connector(s) and a union
       needs 2, and points to SET_ROUTING_PREFERENCE. With M_Coupling - Generic
       in the rule the same joint FITS - the negative to that positive. Run it
       again with the Unions row emptied: it says the type has NO Unions rule
+
+  - given: >
+      version 4 - a failure from ANOTHER cause: a drop too short for the duct
+      type's elbow, the Elbows rule's part placed nowhere in the model (so it
+      is counted off a trial copy)
+    expect: >
+      THROWS for the room, nothing kept; the message lists the Elbows rule(s)
+      and adds NO connector blame - the part has its 2 duct connectors. A false
+      "0 connector(s)" here is a defect (the trial copy counted too soon)
 
   - given: >
       version 4 (row 5b-2234) - a tee family whose branch connector points up
