@@ -1389,7 +1389,7 @@ purpose: |
      -> In the host AND in every nested part this build changed, before
         that file is saved: a parameter the build made that drives nothing -
         DELETE_FAMILY_PARAMETERS (PROVEN); a plane or form the build made
-        and no longer uses - DELETE_ELEMENTS (PROVEN, version 6) by the ids
+        and no longer uses - DELETE_ELEMENTS (DRAFT, version 7, row 5b-2263) by the ids
         the build's own tools gave back, tried first with dry_run=true and
         expect_from naming the tool that made them, then sent with
         expectedCount= the dry run's `deleted` count (Q-105, as the

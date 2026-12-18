@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-ELE-010
 heron-step: 14
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,10 +9,24 @@ semantic-identity: "delete these elements from the model"
 kind: action
 domain: revit.elements
 capability: DELETE_ELEMENTS
-version: 6
+version: 7
 source: OFFICIAL
 risk: MODIFY
 
+# VERSION 7 (2026-12-18) - ONE ASKED FOR THAT WENT WITH AN EARLIER ONE IS NOT
+# REFUSED, and back to DRAFT. FRAGMENT-ISSUES row 5b-2263, Revit 2024, Ajmal
+# PS's purge of a test project from the metric MEP template (the list from
+# FIND_PURGEABLE_ELEMENTS): 258 asked for, the count met, 2,213 deleted - and
+# `refusedWhy` said Revit would not delete 47 of them, each "Element elementId
+# not found in this Document". Every one of the 47 was already in `deleted`:
+# it went with its family, asked for earlier in the same list. NEEDS-CHECKING
+# QV5's case - two asked, one taking the other - met on a real run. Now an id
+# already in `deleted` when its turn comes is stepped over and kept in
+# `alreadyWent`, never in `refused`, and `deletedByCategory` says how many.
+# Version 6 was PROVEN on 2026-12-05 (the proof block below, kept as the
+# record of what it proved); its C# moved, so it is DRAFT again until
+# NEEDS-CHECKING Group QV item QV9 is run (D-30).
+#
 # VERSION 6 (2026-12-03) - A REFUSED ID SAYS WHY, and back to DRAFT.
 # FRAGMENT-ISSUES row 5b-2140 (issue #1685), Revit 2024, Metric Window.rft:
 # the template's Height dimension, id 146, came back `refused [146]` with
@@ -134,6 +148,11 @@ purpose: >
   user - is in `refused`, and `refusedWhy` names each such id with what
   Revit said, or that Revit removed nothing. Never a bare id.
 
+  **ONE THAT WENT WITH AN EARLIER ONE IS NOT REFUSED** (version 7). In a
+  list where a family comes before its own types, the types go with the
+  family; at their own turn they are already in `deleted`, so they are
+  stepped over and named in `alreadyWent` - deleted, not refused.
+
   ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
 
 contract:
@@ -234,6 +253,12 @@ contract:
       # stops, deletes nothing, and says why in `refusedWhy` (D-52).
       role: accounting
       type: string
+    - name: alreadyWent
+      # Version 7 (row 5b-2263). Each id asked for that had already gone with
+      # one asked for before it in this same delete - a family's own types,
+      # after the family. Deleted, so in `deleted`; never in `refused`.
+      role: accounting
+      type: IList<ElementId>
 
 proof:
   date: '2026-12-05'
@@ -302,7 +327,7 @@ compatibility-note: >
   `Document.GetElement` and `Element.Category` on every release. Version 5
   adds no API member: it changes only how the stop is answered. Version 6
   adds no API member: it keeps `Exception.Message`, plain .NET, beside each
-  refused id.
+  refused id. Version 7 adds no API member: it reads its own `deleted` list.
 
 # ROUTING - repeated in HIDE_ELEMENTS, which is what is usually meant.
 #
