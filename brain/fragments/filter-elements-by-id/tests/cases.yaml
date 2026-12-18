@@ -21,7 +21,7 @@ positive:
   - given: a typed id that is an element TYPE's, not an instance's
     expect: it is found - the binder walks types too - and `named` names the type
 
-  # VERSION 3 (row 5b-2270) - the long unique id REPORT_FAMILY_FORMS prints.
+  # VERSION 3 (row 5b-2276) - the long unique id REPORT_FAMILY_FORMS prints.
   - given: >
       in a family document, elementIds typed as two forms' unique ids, as
       REPORT_FAMILY_FORMS printed them, and a third form's number, in one list
@@ -30,7 +30,7 @@ positive:
       `named` naming each form - where version 2 refused the unique ids
 
 negative:
-  # VERSION 3 (row 5b-2270). Refusals by the binder, as the ones below.
+  # VERSION 3 (row 5b-2276). Refusals by the binder, as the ones below.
   - given: >
       one element typed twice - once as its number and once as its unique id,
       "6900, <6900's unique id>"

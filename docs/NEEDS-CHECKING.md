@@ -1967,6 +1967,6 @@ Step 6 is finished, and not before. At that point:
 
 **Its own file:** [`needs-checking/group-sz.md`](needs-checking/group-sz.md)
 
-## Group TC - three small fixes from the gate valve build: a missing save folder, unique ids typed for FILTER_ELEMENTS_BY_ID, and `=` in connector links - BUILT, NOT RUN IN REVIT (2026-12-18)
+## Group TE - three small fixes from the gate valve build: a missing save folder, unique ids typed for FILTER_ELEMENTS_BY_ID, and `=` in connector links - BUILT, NOT RUN IN REVIT (2026-12-18)
 
-**Its own file:** [`needs-checking/group-tc.md`](needs-checking/group-tc.md)
+**Its own file:** [`needs-checking/group-te.md`](needs-checking/group-te.md)

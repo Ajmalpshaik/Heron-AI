@@ -16,7 +16,7 @@ positive:
       including the ones that failed - leaving them open is what forces a
       restart
 
-  # VERSION 3, row 5b-2269.
+  # VERSION 3, row 5b-2275.
   - given: >
       folder a folder that does not exist yet, under one that does -
       "C:/Users/Public/heron-work/ta/families-new" - with nameContains one family
@@ -45,7 +45,7 @@ negative:
     expect: >
       the failures named in `refused` and no claim of success
 
-  # VERSION 3, row 5b-2269.
+  # VERSION 3, row 5b-2275.
   - given: a folder on a drive that does not exist - "Q:/no-such-drive/families"
     expect: >
       ONE entry in `refused` naming that folder as not there and not made,

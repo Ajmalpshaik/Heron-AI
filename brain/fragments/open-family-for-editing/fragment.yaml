@@ -10,7 +10,7 @@ kind: action
 domain: revit.families
 capability: OPEN_FAMILY_FOR_EDITING
 version: 4
-# VERSION 4 (2026-12-18, row 5b-2269) - A MISSING saveFolder IS MADE, and
+# VERSION 4 (2026-12-18, row 5b-2275) - A MISSING saveFolder IS MADE, and
 # DRAFT that day. On 2026-12-17 (Revit 2024, a gate valve family build) a
 # saveFolder that did not exist yet failed with Revit's raw "COleException
 # 0x80030002" from SaveAs. Now, once the family is found and editable and
@@ -18,7 +18,7 @@ version: 4
 # `findings` says so; one that cannot be made (no such drive, no rights) is
 # refused in `problem`, naming the folder, and nothing is opened. Version 3
 # was PROVEN on 2026-11-16 (the proof block below, kept as the record of what
-# it proved); its C# moved, so it is DRAFT until NEEDS-CHECKING Group TC runs.
+# it proved); its C# moved, so it is DRAFT until NEEDS-CHECKING Group TE runs.
 source: OFFICIAL
 risk: EXECUTE
 
@@ -106,7 +106,7 @@ contract:
       source: request
     # Folder to write the .rfa into before opening it. The file is the bridge
     # into the UI, so it has to live somewhere a person can find again.
-    # VERSION 4: a folder that is not there yet is made (row 5b-2269).
+    # VERSION 4: a folder that is not there yet is made (row 5b-2275).
     - name: saveFolder
       type: string
       source: request

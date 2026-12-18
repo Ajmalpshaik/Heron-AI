@@ -7921,7 +7921,7 @@ namespace Heron.Revit.Addin
         /// ELEMENT TYPES TOO, in the one walk: an id an earlier answer printed
         /// may be a type's, and the walk stops as soon as every id is found.
         ///
-        /// A UNIQUE ID (row 5b-2270) - the long "921d522a-...-00001944" the
+        /// A UNIQUE ID (row 5b-2276) - the long "921d522a-...-00001944" the
         /// family form tools print - is found by Document.GetElement(string),
         /// which builds no ElementId either, and is on every release. A number
         /// and a unique id naming one element are refused, as an id typed twice.
@@ -7937,7 +7937,7 @@ namespace Heron.Revit.Addin
             var found = new ElementId[typed.Count];
             var left = typed.Count;
 
-            // ROW 5b-2270: A UNIQUE ID IS LOOKED UP BY ITSELF - GetElement(string)
+            // ROW 5b-2276: A UNIQUE ID IS LOOKED UP BY ITSELF - GetElement(string)
             // builds no ElementId, and the walk below is only for numbers.
             for (var i = 0; i < typed.Count; i++)
             {
@@ -7973,7 +7973,7 @@ namespace Heron.Revit.Addin
                 return null;
             }
 
-            // A NUMBER AND A UNIQUE ID FOR ONE ELEMENT (row 5b-2270) - the text
+            // A NUMBER AND A UNIQUE ID FOR ONE ELEMENT (row 5b-2276) - the text
             // check could not see it, so it is refused here, as one typed twice.
             var firstTyped = new Dictionary<string, string>(StringComparer.Ordinal);
             for (var i = 0; i < found.Length; i++)

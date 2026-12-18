@@ -647,7 +647,7 @@ namespace Heron.Revit.Addin
         /// twice is refused, because an element bound twice is turned or
         /// mirrored twice by whatever uses it.
         ///
-        /// ROW 5b-2270: OR THE LONG UNIQUE ID. On 2026-12-17 (Revit 2024, a
+        /// ROW 5b-2276: OR THE LONG UNIQUE ID. On 2026-12-17 (Revit 2024, a
         /// gate valve family) REPORT_FAMILY_FORMS printed each form by its
         /// unique id - "921d522a-...-00001944" - and FILTER_ELEMENTS_BY_ID
         /// refused it, digits only. A part shaped like Revit's unique id (a
@@ -830,7 +830,7 @@ namespace Heron.Revit.Addin
         /// True when TEXT is shaped like a Revit element's unique id: a GUID
         /// written 8-4-4-4-12 in hex, then a hyphen and 1 to 16 hex digits (the
         /// element's own id, eight digits on every model seen; up to sixteen so
-        /// a 64-bit id from Revit 2024 on is not turned away). Row 5b-2270.
+        /// a 64-bit id from Revit 2024 on is not turned away). Row 5b-2276.
         /// The shape only - whether it names an element is the model's answer.
         /// </summary>
         internal static bool IsUniqueId(string text)
@@ -848,7 +848,7 @@ namespace Heron.Revit.Addin
         }
 
         /// <summary>
-        /// Row 5b-2270: two typed ids - a number and a unique id - that name
+        /// Row 5b-2276: two typed ids - a number and a unique id - that name
         /// the SAME element. The text check in TypedIds cannot see it; the
         /// lookup can, and it is refused for the reason a number typed twice
         /// is: an element bound twice is acted on twice.

@@ -13,13 +13,13 @@ version: 11
 source: OFFICIAL
 risk: MODIFY
 
-# VERSION 11 (2026-12-18) - row 5b-2271: a `links` pair may be written
+# VERSION 11 (2026-12-18) - row 5b-2277: a `links` pair may be written
 # "6900=6901" as well as "6900 > 6901". On 2026-12-17 (Revit 2024, a gate
 # valve family build) links=6900=6901 was refused as not a pair, and only the
 # ">" form worked. An entry holding ">" splits on it as before; one with none
 # splits on a single "=". The refusal shows both forms. Version 10's proof
 # below is kept as its record; the C# moved, so DRAFT until NEEDS-CHECKING
-# Group TC runs.
+# Group TE runs.
 
 # VERSION 10 (2026-12-04) - rows 5b-1363 and 5b-1365: one refusal names
 # ADD_FAMILY_PARAMETERS, the live card that adds a shared parameter, where it

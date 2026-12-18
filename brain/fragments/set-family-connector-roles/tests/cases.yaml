@@ -45,7 +45,7 @@ positive:
   - given: links "Water In > none" on the same family
     expect: both connectors read not linked; the change names the former partner
 
-  # VERSION 11, row 5b-2271.
+  # VERSION 11, row 5b-2277.
   - given: >
       the same family, unlinked; links "<Water In's id>=<Water Out's id>" -
       the two ids with an equals sign and no spaces, as typed on 2026-12-17
@@ -297,7 +297,7 @@ positive:
       were set. Version 7 printed wantFlowConfiguration Demand alone
 
 negative:
-  # VERSION 11, row 5b-2271.
+  # VERSION 11, row 5b-2277.
   - given: links "Water In = Water Out = 6901" - two equals signs and no ">"
     expect: >
       refused as not a pair, the refusal showing both forms, "Inlet > Outlet"

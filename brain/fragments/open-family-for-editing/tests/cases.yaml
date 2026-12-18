@@ -27,7 +27,7 @@ positive:
       Revit's own words in findings beside "the window in front IS" the .rfa
       just written. LOOK AT REVIT: the family window in front
 
-  # VERSION 4, row 5b-2269: a saveFolder that is not there yet.
+  # VERSION 4, row 5b-2275: a saveFolder that is not there yet.
   - given: >
       saveFolder a folder that does not exist yet, under one that does -
       "C:/Users/Public/heron-work/ta/new-folder" - and a loaded family
@@ -37,7 +37,7 @@ positive:
       Revit's raw COleException 0x80030002 from SaveAs
 
 negative:
-  # VERSION 4, row 5b-2269: a saveFolder that cannot be made.
+  # VERSION 4, row 5b-2275: a saveFolder that cannot be made.
   - given: >
       saveFolder on a drive that does not exist - "Q:/no-such-drive/heron" -
       naming a family that IS loaded and editable

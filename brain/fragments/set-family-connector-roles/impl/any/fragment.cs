@@ -105,7 +105,7 @@
 // what was set beside it (flowConfigurationSet), so "Demand" is answered
 // "asked Demand, set Fixture Units" rather than echoed as if it were set.
 //
-// VERSION 11 (2026-12-18, row 5b-2271): a `links` pair may be written with an
+// VERSION 11 (2026-12-18, row 5b-2277): a `links` pair may be written with an
 // equals sign as well as ">" - "6900=6901" as well as "6900 > 6901". On
 // 2026-12-17 (Revit 2024, a gate valve family) links=6900=6901 was refused as
 // "not a pair", and the refusal showed only the ">" form. ">" is read first,

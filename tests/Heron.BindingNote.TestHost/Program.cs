@@ -454,7 +454,7 @@ namespace Heron.BindingNote.TestHost
         /// <summary>
         /// FRAGMENT-ISSUES 5b-441: element ids TYPED as digits for
         /// `elementIds`, kept as TEXT and refused whole when any part is wrong.
-        /// Row 5b-2270: or as the long unique id.
+        /// Row 5b-2276: or as the long unique id.
         ///
         /// By reflection for Foreign's reason: on the code before the row the
         /// rules do not exist, and these fail as checks, not as a build error.
@@ -526,7 +526,7 @@ namespace Heron.BindingNote.TestHost
             Check(notFoundRule.Invoke(null, new object[] { new List<string>(), 3, "Project1" }) == null,
                   "nothing missing is no refusal");
 
-            // ROW 5b-2270: THE LONG UNIQUE ID the family form tools print is an
+            // ROW 5b-2276: THE LONG UNIQUE ID the family form tools print is an
             // id too, kept as text, and may sit beside a number in one list.
             const string Unique = "921d522a-3b4c-4d5e-8f60-718293a4b5c6-00001944";
             var unique = typed(Unique);

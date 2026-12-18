@@ -28,7 +28,7 @@
 // run; `problem` is kept for a real failure.
 //
 // VERSION 4: A MISSING `saveFolder` IS MADE, and one that cannot be made is
-// refused naming it, before anything is opened (row 5b-2269).
+// refused naming it, before anything is opened (row 5b-2275).
 
 var findings = new List<string>();
 var opened = false;
@@ -83,7 +83,7 @@ else
         }
         else
         {
-            // VERSION 4 (row 5b-2269): A FOLDER THAT IS NOT THERE YET IS MADE,
+            // VERSION 4 (row 5b-2275): A FOLDER THAT IS NOT THERE YET IS MADE,
             // before the family is opened - so a folder that cannot be made
             // never leaves an invisible family document behind, and a wrong
             // family name never leaves an empty folder. Until then SaveAs
