@@ -295,10 +295,11 @@ contract:
       role: result
       type: bool
     # VERSION 8 (row 5b-2262): the elements the call took but did not link -
-    # "all" leaving out one without the parameter, and, by a named category,
-    # one where Revit will not let the parameter be linked (read-only). Each
-    # is named, with why, in linkReport and findings. Looked at, not changed
-    # (D-52).
+    # "all" leaving out one without a linkable parameter (counted and, with
+    # more than one link, named in findings, as before), and, by a named
+    # category, one where Revit will not let the parameter be linked - each of
+    # these named with why in its own linkReport row and in findings. Looked
+    # at, not changed (D-52).
     - name: leftOut
       role: accounting
       type: int

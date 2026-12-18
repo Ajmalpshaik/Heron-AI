@@ -17,9 +17,11 @@ out whole, links the rest, and says which and why. Not compiled or run on this b
 everything below is owed, LOCAL, on Ajmal PS's PC.
 
 **Where:** Revit 2024. **A scratch family only, never a job family:** from Metric Mechanical Equipment, two Supply
-Air duct connectors - the inlet with Loss Method *Specific Loss* and the outlet with Flow Configuration
-*Calculated* (its Pressure Drop greyed in Properties) - and a family parameter *Pressure_Drop* of the kind
-Pressure Drop holds.
+Air duct connectors set as in the row's family - the inlet with Loss Method *Specific Loss*, the outlet with Flow
+Configuration *Calculated* - and a family parameter *Pressure_Drop* of the kind Pressure Drop holds. **Confirm
+before running:** the inlet's Pressure Drop row in Properties has the Associate Family Parameter button live and
+the outlet's is greyed. If the outlet's is not greyed, change its settings until it is and write down which
+setting did it - that is not yet measured.
 
 | ID | Do this | Pass looks like |
 |---|---|---|
@@ -27,5 +29,5 @@ Pressure Drop holds.
 | **TA2** | The TA1 call again on the kept result | changed 0, alreadyLinked 1, leftOut 1 - the outlet still reported |
 | **TA3** | **Negative:** `links=Pressure Drop=Pressure_Drop; Flow=No_Such_Parameter` | Refused whole - the missing family parameter AND the outlet's read-only sentence - nothing linked, the inlet included |
 | **TA4** | **Negative:** `forms=6072` (the outlet's id), `links=Pressure Drop=Pressure_Drop` | Refused as forms= is today (a connector is none of what this links by id); nothing linked |
-| **TA5** | Set the outlet's Flow Configuration so its Pressure Drop is read-only AND make the inlet's read-only too, then the TA1 call | Refused with version 7's sentence, naming both connectors - nothing left to link |
+| **TA5** | Set the inlet as the outlet is (the same settings that grey its Pressure Drop, confirmed greyed), then the TA1 call | Refused with version 7's sentence, naming both connectors - nothing left to link |
 | **TA6** | **Revit 2020** (D-131) | TA1 to TA5 answer the same |

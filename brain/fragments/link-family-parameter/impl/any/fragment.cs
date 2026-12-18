@@ -394,9 +394,10 @@ var leftOut = 0;
 // Each element "all" left out, and the parameters asked for that it lacks.
 var lacking = new List<Tuple<Element, List<string>>>();
 // VERSION 8 (row 5b-2262): each element a NAMED category took whose parameter
-// is there but Revit will not let be linked on it - read-only, as a duct
-// connector's Pressure Drop is when its Loss Method is not Specific Loss -
-// with the parameter's name and the refusal sentence version 7 said. Left out
+// is there but Revit will not let be linked on it - read-only, as an outlet
+// duct connector's Pressure Drop was in the row's family - with the
+// parameter's name, the refusal sentence version 7 said, and whether Revit
+// marks it read-only. Left out
 // with the reason when something else in the call can be linked; the call is
 // refused with those sentences, as version 7 refused it, when nothing can.
 var readOnlyAt = new List<Tuple<Element, string, string, bool>>();
@@ -1361,8 +1362,8 @@ if (refused == null)
             + string.Join(", ", readOnlyLeft.Take(20).Select(describe))
             + (readOnlyLeft.Count > 20 ? " and " + (readOnlyLeft.Count - 20) + " more" : "")
             + " - because Revit does not let " + quoted(readOnlyAt.Select(r => r.Item2).Distinct().ToList())
-            + " be linked there - a setting on that element makes it read-only (a connector's Flow takes a link "
-            + "only while its Flow Configuration is Preset). The others were linked.");
+            + " be linked there" + (readOnlyAt.All(r => r.Item4) ? " - it is read-only on them" : "")
+            + ". What else was asked is in the report, element by element.");
     if (byNested && changed > 0)
         findings.Add("Every copy of \"" + saidFamily + " : " + saidType + "\" placed in this family follows these "
             + "links; another type of that family does not, until it is linked too.");
