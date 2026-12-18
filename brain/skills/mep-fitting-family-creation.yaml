@@ -412,15 +412,15 @@ purpose: |
        two loaded families have a type of that name (version 2, rows 5b-1120
        and 5b-1549).
   3. A run drawn through it, at three sizes and the angles above.
-     -> CREATE_MEP_RUNS (PROVEN, version 4 - its signed proof is on Revit
-        2020; Revit 2024 and the other releases are owed, NEEDS-CHECKING RJ6) draws the straight pieces of each run, at its
+     -> CREATE_MEP_RUNS (DRAFT, version 5 - refused in chat until
+        NEEDS-CHECKING TH proves it, D-117) draws the straight pieces of each run, at its
         size, meeting where the fitting belongs - it connects nothing; then
         FIT_MEP_JOINTS (DRAFT since 2026-12-18, Group TI owed) fits the joints, and the type's routing
         preference picks the fitting, so a joint fitted with another family,
         or not fitted, says the fitting was not offered at that size. Or the
         modeller draws the run by hand.
      -> FIND_DEAD_ENDS (PROVEN) on the run names any end the fitting left
-        open, and REPORT_CONNECTORS (PROVEN) on a placed fitting shows its
+        open, and REPORT_CONNECTORS (DRAFT, version 6) on a placed fitting shows its
         sizes taken from the run.
   4. A project already holding many fittings.
      -> REPORT_FAMILY_TABLES_IN_PROJECT (PROVEN) reads every fitting's table

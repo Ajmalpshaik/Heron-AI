@@ -250,7 +250,7 @@ purpose: |
      -> CREATE_MEP_SYSTEM (PROVEN): its circuitType power, a circuit from the
         placed fixture on the `panel` the modeller names - never a panel
         Heron picks - reading back its number and panel; then
-        REPORT_CONNECTORS (PROVEN) reads the joint, as family-creation Stage
+        REPORT_CONNECTORS (DRAFT, version 6) reads the joint, as family-creation Stage
         12 item 8.
 
   STAGE 13 - FINAL SAVE AND DELIVERY
