@@ -1966,3 +1966,7 @@ Step 6 is finished, and not before. At that point:
 ## Group SZ - COPY_FILLED_REGION_TYPE version 1 copies a filled region type from an open project into the family in front - BUILT, NOT RUN IN REVIT (2026-12-15)
 
 **Its own file:** [`needs-checking/group-sz.md`](needs-checking/group-sz.md)
+
+## Group TD - LABEL_FAMILY_DIMENSION version 5 and LABEL_FAMILY_RADIUS version 8 refuse a Duct Size or Pipe Size parameter by its kind's name, and whether Revit takes one on a dimension at all - BUILT, NOT RUN IN REVIT (2026-12-18)
+
+**Its own file:** [`needs-checking/group-td.md`](needs-checking/group-td.md)

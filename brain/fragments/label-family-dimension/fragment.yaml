@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-FAM-012
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -58,7 +58,20 @@ capability: LABEL_FAMILY_DIMENSION
 # 3's lines unchanged. Version 3 was PROVEN on 2026-11-12 (the proof block
 # below, kept as the record of what it proved); its C# moved, so it is DRAFT
 # until NEEDS-CHECKING Group RZ is run (D-30).
-version: 4
+#
+# VERSION 5 (2026-12-18, row 5b-2274) - A PARAMETER THAT IS NOT A LENGTH IS
+# REFUSED BY ITS KIND'S NAME, and back to DRAFT. Version 4 was PROVEN on
+# 2026-12-05 (the proof block below, kept as the record of what it proved);
+# its C# moved, so it is DRAFT until NEEDS-CHECKING Group TD runs (D-30). Seen
+# 2026-12-03 on Revit 2024 building a fan coil unit family: "Supply_Air_Width",
+# a Duct Size parameter, was refused as "not a length", which read as if the
+# value were wrong. The refusal now names the kind in Revit's own words and, for
+# a kind Revit measures as a length (one that takes millimetres - Duct Size,
+# Pipe Size, an insulation thickness), says this card labels only Length, that
+# whether Revit takes that kind on a dimension is not yet checked (Group TD1),
+# and the route: a Length parameter. What is labelled is unchanged; no need or
+# output was added or removed. Written with no Revit running: nothing here has run.
+version: 5
 source: OFFICIAL
 risk: MODIFY
 

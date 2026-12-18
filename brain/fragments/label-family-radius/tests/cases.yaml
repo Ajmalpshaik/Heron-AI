@@ -240,6 +240,16 @@ negative:
       kinds, whether the axis was locked, and Revit's words in quotes after
       it. NOT RUN - Group IS reads which outcome 2020 gives
 
+  # VERSION 8 (2026-12-18, row 5b-2274).
+  - given: >
+      version 8, a circle extrusion of radius 50 and a Pipe Size parameter
+      "TD_PipeDia" holding 100, diameter=true
+    expect: >
+      refused, not thrown, naming it "a Pipe Size parameter, not a Length
+      one", that Revit measures it as a length, that whether Revit takes it on
+      a radius or a diameter is not yet checked (Group TD), and the route - a
+      Length parameter; nothing labelled; Group TD, TD4
+
 second_route:
   - >
       A swept blend by hand: Edit Swept Blend, Edit Profile on each end shows
