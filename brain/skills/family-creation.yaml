@@ -373,7 +373,7 @@ purpose: |
        shared. It changes nothing; tell the modeller the file and the GUIDs,
        then add.
   5. Add required shared parameters from the office file.
-     -> ADD_FAMILY_PARAMETERS (PROVEN, Admin), kind shared.
+     -> ADD_FAMILY_PARAMETERS (DRAFT until Group TC, Admin), kind shared.
      * Any value a project must TAG or SCHEDULE is a shared parameter. The
        shared file is outside Undo, so every ADD_FAMILY_PARAMETERS call needs
        Admin as well as Changes.
@@ -388,7 +388,7 @@ purpose: |
        does not reach: the Admin switch and the modeller's yes for those
        names.
   6. Add required family parameters.
-     -> ADD_FAMILY_PARAMETERS (PROVEN, Admin).
+     -> ADD_FAMILY_PARAMETERS (DRAFT until Group TC, Admin).
      * The sizes the family is driven by, as TYPE lengths when they describe
        a catalogue product; a diameter is a length too.
      * ONE TYPE, SIZE AS INSTANCE (section 0 g): a size that follows the
@@ -396,12 +396,12 @@ purpose: |
        neck, a plenum - is an INSTANCE parameter in ONE type, never one type
        per size.
   7. Set correct parameter names and data types.
-     -> ADD_FAMILY_PARAMETERS (PROVEN, Admin) - renameExisting to rename one.
+     -> ADD_FAMILY_PARAMETERS (DRAFT until Group TC, Admin) - renameExisting to rename one.
   8. Set Type or Instance behaviour.
-     -> ADD_FAMILY_PARAMETERS (PROVEN, Admin) - instance, or switchExisting
+     -> ADD_FAMILY_PARAMETERS (DRAFT until Group TC, Admin) - instance, or switchExisting
         for one already there.
   9. Set parameter groups.
-     -> ADD_FAMILY_PARAMETERS (PROVEN, Admin) - parameterGroup.
+     -> ADD_FAMILY_PARAMETERS (DRAFT until Group TC, Admin) - parameterGroup.
   10. Create the first family type.
      -> SET_FAMILY_TYPE_VALUES (PROVEN) - it makes the type if it is new.
   11. Enter all supplied parameter values.
@@ -778,7 +778,7 @@ purpose: |
         model's categories and does not say it was run in a family, so read
         the result back with LIST_CATEGORIES.
   5. Review material-related graphic settings where applicable.
-     -> SET_MATERIAL_PROPERTIES (PROVEN), a material's graphics patterns.
+     -> SET_MATERIAL_PROPERTIES (DRAFT until Group TC), a material's graphics patterns.
   Subcategories
   1. Identify logical geometry groups.
   2. Create appropriate family subcategories when required.
@@ -1178,7 +1178,7 @@ purpose: |
        as FEW materials as the product needs.
      * THE SHADING COLOUR IS SET BY HAND, never left to "Use Render
        Appearance" - an averaged texture draws a muddy grey in Shaded
-       (CREATE_STARTER_MATERIALS sets it; SET_MATERIAL_PROPERTIES (PROVEN)
+       (CREATE_STARTER_MATERIALS sets it; SET_MATERIAL_PROPERTIES (DRAFT until Group TC)
        changes it).
      * SYSTEM COLOURS (chilled water, fire, supply air) come from the
        PROJECT's system types and filters, never from a family material: a
@@ -1190,7 +1190,7 @@ purpose: |
         Material=<parameter or material> - once per material, naming every
         form that takes it.
   5. Use material parameters where required.
-     -> ADD_FAMILY_PARAMETERS (PROVEN, Admin) a material parameter, then
+     -> ADD_FAMILY_PARAMETERS (DRAFT until Group TC, Admin) a material parameter, then
         LINK_FAMILY_PARAMETER - when a project must set it per type, the body
         and the neck apart.
      * IN A NESTED PART THE MATERIAL PARAMETER IS INSTANCE: a type material
@@ -1615,7 +1615,7 @@ purpose: |
   4. Set category and confirm OmniClass.
      -> Stage 1 items 1 to 3 (SET_FAMILY_SETTINGS, PROVEN).
   5. Add only necessary parameters.
-     -> ADD_FAMILY_PARAMETERS (PROVEN, Admin): only the ones a connector is
+     -> ADD_FAMILY_PARAMETERS (DRAFT until Group TC, Admin): only the ones a connector is
         sized by - a Length, or a Duct Size or Pipe Size parameter - and any
         a project must schedule.
   6. Create the first type and enter supplied values.

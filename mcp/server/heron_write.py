@@ -783,6 +783,31 @@ def after_save(pin, reply):
     return reply, lines
 
 
+# THE ADD-IN'S SENTENCE FOR A KEPT CHANGE BESIDE A SAVE - RevitFragmentSave.cs,
+# ChangeState(true), word for word. tests/test_save_after_group.py reads it out
+# of that file, so the two cannot drift apart unnoticed.
+KEPT_CHANGE_SENTENCE = "The change itself was kept - one Ctrl+Z in Revit undoes it."
+NO_UNDO_SENTENCE = ("Nothing in the model changed in this run, so there is nothing to undo - "
+                    "do not press Ctrl+Z for it.")
+
+
+def no_undo_after_empty_keep(word, lines):
+    """
+    What the save did, as after_save gave it - with the add-in's "The change
+    itself was kept - one Ctrl+Z in Revit undoes it." said as NO_UNDO_SENTENCE
+    when the door called this kept run NOTHING CHANGED or REFUSED. Row 5b-2289:
+    on 2026-12-03 a SAVE_DOCUMENT that closed a family with no unsaved changes
+    was NOTHING CHANGED, its verdict said "Do not press Ctrl+Z for it", and its
+    save line then said one Ctrl+Z undoes it. The add-in knows only that the
+    group was kept; the word is the door's (heron_server_core.kept_nothing,
+    issue #1043), so it is put right here, where both are known. Any other
+    word - None, KEPT - leaves the add-in's lines exactly as they came.
+    """
+    if word not in ("NOTHING CHANGED", "REFUSED"):
+        return lines
+    return [line.replace(KEPT_CHANGE_SENTENCE, NO_UNDO_SENTENCE) for line in lines]
+
+
 # ---------------------------------------------------------------- approval
 
 
