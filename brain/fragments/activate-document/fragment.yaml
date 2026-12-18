@@ -163,7 +163,12 @@ contract:
       # version 4 also "already open" or "not workshared" when detach or audit
       # was refused before anything was called. Since version 5 never empty
       # when nothing was activated: "no path", "no file", "never saved",
-      # "ambiguous title", or "Revit did not bring it forward".
+      # "file not found" (open, but its saved path is not a file here - a
+      # cloud or moved model), "ambiguous title", "open documents not
+      # readable", Revit's own words when it threw, or "Revit did not bring
+      # it forward". When Revit threw or handed nothing back, the window in
+      # front is read back first: if it is the file asked for, activated is
+      # true and a finding says Revit reported a failure.
       role: accounting
       type: string
     - name: findings

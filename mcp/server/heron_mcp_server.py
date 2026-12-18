@@ -3850,7 +3850,11 @@ def revit_show(capability: str = "", values: str = "", expect_from: str = "",
     # whose every result is empty, and whose card gave its reason in `refused`
     # or `problem`, did nothing - REFUSED, as D-168 reads it at revit_change,
     # never ANSWERED, which read as a switch that had happened.
-    said_no = shown_refusal(reply, (brain.fragment_contract(folder) or {}).get("provides"))
+    # AN EXECUTE CARD ONLY: a READ or ANALYZE card sent here reads its own
+    # `refused` exactly as revit_read does, so one run never says two words
+    # at two doors.
+    said_no = (shown_refusal(reply, (brain.fragment_contract(folder) or {}).get("provides"))
+               if tools.level_named(declared) == tools.EXECUTE else None)
     if said_no:
         lines.append("  NOTHING WAS DONE - %s said no: %s" % (capability, said_no))
 

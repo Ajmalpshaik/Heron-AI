@@ -89,6 +89,19 @@ negative:
       ANSWERED
 
   - given: >
+      version 5 - the title of an open document whose saved path is not a
+      file on this PC (a cloud model, or one moved since it was opened)
+    expect: >
+      activated false, problem "file not found", nothing brought forward.
+      Through the chat: outcome REFUSED, never ANSWERED
+
+  - given: >
+      version 5 - the title of an open document that is ALREADY in front
+    expect: >
+      activated true, wasAlready true, nothing called. Through the chat:
+      outcome ANSWERED
+
+  - given: >
       version 5 - a value that is neither a file nor any open document's title
     expect: >
       activated false, problem "no file", the finding "There is no file at

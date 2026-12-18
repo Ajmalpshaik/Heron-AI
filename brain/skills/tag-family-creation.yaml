@@ -72,7 +72,7 @@ purpose: |
      Heron makes it.
      -> CREATE_FAMILY_DOCUMENT (PROVEN, Admin), with the template the modeller
         NAMES and the .rfa path the modeller NAMES - Heron never picks either
-        (D-33); it saves it there. Then ACTIVATE_DOCUMENT (PROVEN) and
+        (D-33); it saves it there. Then ACTIVATE_DOCUMENT (DRAFT) and
         revit_use_this_model, as family-creation Stage 0 item 1 says. A family
         with no file yet is saved to the path the modeller types before the
         first write: family-creation Stage 0 item 5.
@@ -120,12 +120,12 @@ purpose: |
   STAGE 2 - LABELS
   1. Open the seed and put the chat on it - the modeller's own seed for that
      category, named by the modeller (docs/43 section 8.3b).
-     -> ACTIVATE_DOCUMENT (PROVEN), the seed's file; revit_use_this_model.
+     -> ACTIVATE_DOCUMENT (DRAFT), the seed's file; revit_use_this_model.
   2. List the seed's labels.
      -> REPORT_FAMILY_LABELS (PROVEN): every label, its id, where it sits,
         its type.
   3. Bring the new tag back in front and put the chat on it.
-     -> ACTIVATE_DOCUMENT (PROVEN), the tag's file; revit_use_this_model.
+     -> ACTIVATE_DOCUMENT (DRAFT), the tag's file; revit_use_this_model.
   4. Copy the labels in.
      -> COPY_ELEMENTS_BETWEEN_DOCUMENTS (PROVEN), labels=true - it was
         COPY_LABELS_FROM_FAMILY until it was merged into it, 2026-11-01 -
@@ -199,7 +199,7 @@ purpose: |
   Heron's rule: a project the modeller names, never a job model unless the
   modeller asks (family-creation Stage 12).
   1. Load it.
-     -> ACTIVATE_DOCUMENT (PROVEN) to the project, revit_use_this_model; then
+     -> ACTIVATE_DOCUMENT (DRAFT) to the project, revit_use_this_model; then
         LOAD_FAMILY (PROVEN, version 4) with the .rfa's path. A tag of the
         same name already loaded is refused; reload=true, after a fix, is
         asked for, never assumed.

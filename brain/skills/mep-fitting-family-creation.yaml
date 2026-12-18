@@ -133,7 +133,7 @@ purpose: |
      Revit ships, or one the modeller's office trusts: an elbow for an elbow,
      a tap for a tap.
      -> FIND_LIBRARY_FAMILIES (PROVEN) finds its file in the library folders
-        the modeller names; ACTIVATE_DOCUMENT (PROVEN) with that path opens it
+        the modeller names; ACTIVATE_DOCUMENT (DRAFT) with that path opens it
         in front, and revit_use_this_model puts the chat on it - or the
         modeller opens it. Nothing in it is changed or saved. Then four reads:
         REPORT_FAMILY_TEMPLATE (PROVEN) - category, Part Type;
@@ -146,7 +146,7 @@ purpose: |
        docs/43 §10 - how many connectors a tap has, a lateral's branch Angle -
        THE FAMILY REVIT SHIPS WINS, and the difference is said to the
        modeller.
-     * Back to the fitting being built: ACTIVATE_DOCUMENT (PROVEN) with its
+     * Back to the fitting being built: ACTIVATE_DOCUMENT (DRAFT) with its
        path, and revit_use_this_model.
      * Skipped only when the modeller says there is none to open, and then
        said.

@@ -111,6 +111,7 @@ if (path.Length > 0 && !System.IO.File.Exists(path))
     };
     var asked = bare(path);
     var sameTitle = new List<Document>();
+    var titlesRead = true;
     try
     {
         foreach (Document open in doc.Application.Documents)
@@ -123,9 +124,35 @@ if (path.Length > 0 && !System.IO.File.Exists(path))
                 sameTitle.Add(open);
         }
     }
-    catch (Exception) { sameTitle.Clear(); }
+    catch (Exception) { sameTitle.Clear(); titlesRead = false; }
 
-    if (sameTitle.Count == 1)
+    // THE WINDOW IN FRONT, for a title that names it: already there is not a
+    // refusal, whether or not that document has a file.
+    Document frontNow = null;
+    try
+    {
+        var activeNow = uidoc == null ? null : uidoc.Application.ActiveUIDocument;
+        frontNow = activeNow == null ? null : activeNow.Document;
+    }
+    catch (Exception) { frontNow = null; }
+
+    if (!titlesRead)
+    {
+        // A read that fails is "not known", never "no such title" (version 3's rule).
+        problem = "open documents not readable";
+        findings.Add(string.Format("\"{0}\" is not a file, and Heron could not read the titles of "
+            + "the documents open in this Revit, so it cannot say whether one is called that. Nothing "
+            + "was changed. Ask again with the document's full path.", path));
+    }
+    else if (sameTitle.Count == 1 && frontNow != null && frontNow.Equals(sameTitle[0]))
+    {
+        wasAlready = true;
+        activated = true;
+        activeAfter = sameTitle[0].Title;
+        findings.Add(string.Format("'{0}' was already the document in front - nothing was changed.",
+            activeAfter));
+    }
+    else if (sameTitle.Count == 1)
     {
         var onDisk = "";
         try { onDisk = sameTitle[0].PathName ?? ""; }
@@ -136,13 +163,23 @@ if (path.Length > 0 && !System.IO.File.Exists(path))
                 + "saved at \"{1}\" - that file is the one brought forward.", path, onDisk));
             path = onDisk;
         }
-        else
+        else if (onDisk.Length == 0)
         {
             problem = "never saved";
             findings.Add(string.Format("'{0}' is open in this Revit but has no file on disk - it has "
                 + "never been saved - so it cannot be brought forward by its file. Nothing was "
                 + "changed. Click its window's tab in Revit, or save it and ask again with its path.",
                 sameTitle[0].Title));
+        }
+        else
+        {
+            // A path Revit holds that is not a file here: a cloud or server
+            // model, or a file moved since it was opened. Not "never saved".
+            problem = "file not found";
+            findings.Add(string.Format("'{0}' is open in this Revit, but the file Revit has for it, "
+                + "\"{1}\", is not a file on this computer - a cloud or server model, or a file moved "
+                + "since it was opened - so it cannot be brought forward by its file. Nothing was "
+                + "changed. Click its window's tab in Revit.", sameTitle[0].Title, onDisk));
         }
     }
     else if (sameTitle.Count > 1)
@@ -162,9 +199,9 @@ if (path.Length > 0 && !System.IO.File.Exists(path))
     }
 }
 
-if (problem.Length > 0)
+if (problem.Length > 0 || wasAlready)
 {
-    // VERSION 5: refused above, with its reason - nothing more to do.
+    // VERSION 5: refused above with its reason, or already in front - nothing more to do.
 }
 else if (path.Length == 0)
 {
@@ -345,21 +382,44 @@ else
                 }
             }
             activated = activeAfter.Length > 0;
-            // VERSION 5: REVIT HANDED NOTHING BACK AND RAISED NOTHING - which
-            // said "NOT activated" with no reason at all (row 5b-2258).
-            if (!activated)
-            {
-                problem = "Revit did not bring it forward";
-                findings.Add(string.Format("Revit was asked to bring \"{0}\" to the front and handed "
-                    + "no document back, with no error - it is NOT in front. Click its window's tab "
-                    + "in Revit to bring it forward by hand.", path));
-            }
         }
         catch (Exception error)
         {
             problem = error.Message;
             findings.Add(string.Format("Revit would not activate \"{0}\": {1}", path,
                 error.Message));
+        }
+
+        // VERSION 5: NOT ACTIVATED IS READ BACK, NEVER ASSUMED. Revit has thrown
+        // with the window in front all the same (OPEN_FAMILY_FOR_EDITING's
+        // "internal error"), so what is in front is asked before a no is said.
+        // And Revit handing nothing back with no error now gives its reason -
+        // it said "NOT activated" with none at all (row 5b-2258).
+        if (!activated)
+        {
+            try
+            {
+                var nowUi = uidoc == null ? null : uidoc.Application.ActiveUIDocument;
+                var nowDoc = nowUi == null ? null : nowUi.Document;
+                var nowPath = nowDoc == null ? "" : (nowDoc.PathName ?? "");
+                if (nowPath.Length > 0 && string.Equals(canonical(nowPath), canonical(path),
+                                                        StringComparison.OrdinalIgnoreCase))
+                {
+                    activated = true;
+                    activeAfter = nowDoc.Title;
+                    findings.Add(string.Format("Revit {0}, but '{1}' IS the document in front now - "
+                        + "read back from Revit.", problem.Length > 0 ? "raised an error" : "handed "
+                        + "no document back", activeAfter));
+                }
+            }
+            catch (Exception) { }
+            if (!activated && problem.Length == 0)
+            {
+                problem = "Revit did not bring it forward";
+                findings.Add(string.Format("Revit was asked to bring \"{0}\" to the front and handed "
+                    + "no document back, with no error - it is NOT in front. Click its window's tab "
+                    + "in Revit to bring it forward by hand.", path));
+            }
         }
 
         if (activated)

@@ -277,6 +277,21 @@ def the_door(module):
     check(stated(said) == "ANSWERED" and "NOTHING WAS DONE" not in (said or ""),
           "NEGATIVE: a switch that happened is never read as a no (said %r)" % stated(said))
 
+    # NEGATIVE: the rule is for an EXECUTE card. A READ card's own `refused`,
+    # every result zero, is an answer at revit_show, as it is at revit_read.
+    said, _asked = run("CHECK_REBAR_AGAINST_SPEC", "",
+                       {"ok": True, "ran": "check-rebar-against-spec", "bound": "all as given",
+                        "document": CLOSED["document"], "documentPath": CLOSED["documentPath"],
+                        "projectKey": "key-closed", "wasActiveDocument": True,
+                        "elementsCounted": 10,
+                        "provides": {"meets": "0", "doesNotMeet": "0", "notChecked": "0",
+                                     "report": "", "notHosts": "0 item(s)",
+                                     "refused": "no spec given",
+                                     "findings": "1 item(s) [no spec given]"}})
+    check(stated(said) != "REFUSED" and "NOTHING WAS DONE" not in (said or ""),
+          "NEGATIVE: a READ card's own refused at revit_show is not read as REFUSED "
+          "(said %r)" % stated(said))
+
 
 # ------------------------------------------------------------------ 4
 
@@ -302,6 +317,12 @@ def the_rule(core):
           "NEGATIVE: a result found - no no")
     check(rule(reply("True", "", "odd"), provides) is None,
           "NEGATIVE: a bool result that reads true is the thing done - no no")
+    flagged = provides + [{"name": "leftBehindWritten", "role": "accounting", "type": "bool"}]
+    left = reply("False", "", "Revit did not bring it forward")
+    left["provides"]["leftBehindWritten"] = "True"
+    check(rule(left, flagged) is None,
+          "NEGATIVE: any declared flag that reads true (leftBehindWritten) - something "
+          "was done, so no no")
     check(rule(reply("False", "", ""), provides) is None,
           "NEGATIVE: nothing done with no reason given is an answer, not a no")
     check(rule({"provides": {"activated": "False", "problem": "no file"}}, provides) is None,

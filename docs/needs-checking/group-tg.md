@@ -22,7 +22,7 @@ run in Revit.**
 
 **Where:** **LOCAL - Ajmal PS's PC, in a Heron chat, with the add-in and server from this branch's merge.** Revit
 2024 first, then Revit 2020 (the card claims 2020 to 2027; D-131). **Scratch files only, never a job model**,
-under `%TEMP%\heron-work\ta`:
+under `%TEMP%\heron-work\tg`:
 - *TG Project.rvt* - a new project from the metric template, saved.
 - *TG Family A.rfa* and *TG Family B.rfa* - two new Generic Model families, saved, both CLOSED to start.
 - For TG4: a copy of *TG Family A.rfa* in a subfolder `same`, so two files share one name.
