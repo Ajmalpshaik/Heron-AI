@@ -153,6 +153,20 @@ def the_wiring():
         check(re.search(r"- name: documentPath\s*\n\s*type: string\s*\n\s*source: request",
                         card) is not None,
               "and it takes the document it acts on from its own values, not the pin")
+        # THE OTHER DOOR AGREES (row 5b-2269, PR #2051): revit_change turns a
+        # card Revit refuses inside a transaction away to revit_show. A switch
+        # must be one of those, or the chat is sent to the show door for a job
+        # the change door would also take - and pinned there, as before.
+        refusal = getattr(heron_tools, "transaction_refusal", None)
+        check(refusal is not None, "heron_tools has a transaction_refusal to ask")
+        if refusal is not None:
+            import heron_bridge_client as client
+            source = read(os.path.join(os.path.dirname(folder), "impl", "any", "fragment.cs"))
+            said = refusal(client.fragment_risk(folder), client.fragment_needs(folder),
+                           source, capability) or ""
+            check("revit_show" in said,
+                  "%s is refused at revit_change and sent to revit_show - the door that "
+                  "aims it at no model: %s" % (capability, said[:80]))
     reads = re.search(r"SESSION_READS = frozenset\(\{([^}]*)\}\)", pinned_text)
     check(reads is not None and "ACTIVATE_DOCUMENT" not in reads.group(1),
           "NEGATIVE: it is not a session READ - revit_read still refuses an EXECUTE card")
