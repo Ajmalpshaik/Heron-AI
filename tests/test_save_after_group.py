@@ -516,8 +516,10 @@ def server_section():
     check(kept_sentence and ('"' + kept_sentence + '"') in save_source,
           "the kept-change sentence it replaces is the add-in's ChangeState(true), word for "
           "word - so a change to either is caught here")
-    import heron_server_core as CORE
-    check(CORE.NOTHING_CHANGED == "NOTHING CHANGED" and CORE.REFUSED == "REFUSED",
+    # READ, NOT IMPORTED: heron_server_core needs the MCP SDK, which the
+    # suite's first pass in CI has not got.
+    core = read(os.path.join(ROOT, "mcp", "server", "heron_server_core.py"))
+    check('\nNOTHING_CHANGED = "NOTHING CHANGED"\n' in core and '\nREFUSED = "REFUSED"\n' in core,
           "and the words it reacts to are the door's own NOTHING CHANGED and REFUSED")
     nothing = ["", "NOTHING TO SAVE. 'TRG_FCU' had no unsaved changes, so its file at "
                    "C:\\f\\TRG_FCU.rfa already holds what is open, and nothing was written. "
