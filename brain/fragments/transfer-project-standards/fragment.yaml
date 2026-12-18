@@ -204,6 +204,8 @@ compatibility-note: >
 #   "copy the furniture over from the other project" -> COPY_ELEMENTS_BETWEEN_DOCUMENTS,
 #                                         model elements rather than types
 #   "make a fill pattern"                 -> CREATE_FILL_PATTERN, made rather than moved
+#   "copy Solid Black into this family"   -> COPY_FILLED_REGION_TYPE - a FAMILY
+#                                         target, which this card refuses
 #   "which projects are open"             -> REPORT_OPEN_DOCUMENTS
 utterances:
   - transfer the fill patterns from the template project
