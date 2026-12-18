@@ -971,16 +971,12 @@ namespace Heron.Revit.Addin
         /// four, four, four and twelve hex digits, hyphens between - then a
         /// hyphen and hex digits, as in bfa50ce5-...-00000b71. The shape
         /// only; whether the document has it is Document.GetElement's answer.
+        /// ONE RULE (row 5b-2276): the binder's HeronBindingNote.IsUniqueId,
+        /// so the two ways an id is typed cannot drift apart.
         /// </summary>
         private static bool UniqueIdShaped(string text)
         {
-            if (text.Length < 38) return false;
-            for (var i = 0; i < text.Length; i++)
-            {
-                var hyphen = i == 8 || i == 13 || i == 18 || i == 23 || i == 36;
-                if (hyphen ? text[i] != '-' : !Uri.IsHexDigit(text[i])) return false;
-            }
-            return true;
+            return HeronBindingNote.IsUniqueId(text);
         }
 
         /// <summary>Whether TEXT is one or more of the ten ASCII digits and nothing else.</summary>

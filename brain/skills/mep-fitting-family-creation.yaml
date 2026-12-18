@@ -143,7 +143,7 @@ purpose: |
      Revit ships, or one the modeller's office trusts: an elbow for an elbow,
      a tap for a tap.
      -> FIND_LIBRARY_FAMILIES (PROVEN) finds its file in the library folders
-        the modeller names; ACTIVATE_DOCUMENT (PROVEN) with that path opens it
+        the modeller names; ACTIVATE_DOCUMENT (DRAFT) with that path opens it
         in front, and revit_use_this_model puts the chat on it - or the
         modeller opens it. Nothing in it is changed or saved. Then four reads:
         REPORT_FAMILY_TEMPLATE (PROVEN) - category, Part Type;
@@ -156,7 +156,7 @@ purpose: |
        docs/43 §10 - how many connectors a tap has, a lateral's branch Angle -
        THE FAMILY REVIT SHIPS WINS, and the difference is said to the
        modeller.
-     * Back to the fitting being built: ACTIVATE_DOCUMENT (PROVEN) with its
+     * Back to the fitting being built: ACTIVATE_DOCUMENT (DRAFT) with its
        path, and revit_use_this_model.
      * Skipped only when the modeller says there is none to open, and then
        said.
@@ -241,7 +241,7 @@ purpose: |
      by its centre-to-end length.
      -> CREATE_REFERENCE_PLANES (PROVEN); SET_FAMILY_PLANE_REFERENCE (PROVEN),
         Heron's default gray for every plane the build adds;
-        LABEL_FAMILY_DIMENSION (PROVEN).
+        LABEL_FAMILY_DIMENSION (DRAFT, version 5).
   STAGE 3 - GEOMETRY CREATION
   1. Straight parts.
      -> EXTRUDE_BETWEEN_PLANES (PROVEN), or a CREATE_FAMILY_FORMS (PROVEN)
@@ -297,7 +297,7 @@ purpose: |
   1. Lock every straight part to its planes.
      -> LOCK_FORM_TO_PLANES (PROVEN).
   2. A pipe's diameter.
-     -> LABEL_FAMILY_RADIUS (PROVEN), in the sketch.
+     -> LABEL_FAMILY_RADIUS (DRAFT, version 8), in the sketch.
   3. The elbow's arc follows Angle.
      -> LINK_FAMILY_PARAMETER (DRAFT, version 8), forms= the revolve's id: its end angle
         tied to Angle, so the arc opens and closes with the run; a duct
@@ -320,7 +320,7 @@ purpose: |
         degrees.
      * Each points OUT of the fitting along its leg.
   2. Its roles.
-     -> SET_FAMILY_CONNECTOR_ROLES (PROVEN, version 10) - while DRAFT,
+     -> SET_FAMILY_CONNECTOR_ROLES (DRAFT, version 11) - while DRAFT,
         revit_change refuses it; do what family-creation Stage 7 says
         meanwhile. Once proved:
        - `primary` naming the end plane of the connector lying on the X axis -

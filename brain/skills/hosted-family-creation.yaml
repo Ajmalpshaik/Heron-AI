@@ -149,7 +149,7 @@ purpose: |
      never from the edge of a form.
      -> CREATE_REFERENCE_PLANES (PROVEN); SET_FAMILY_PLANE_REFERENCE (PROVEN),
         with Heron's default gray for the planes the build adds;
-        LABEL_FAMILY_DIMENSION (PROVEN).
+        LABEL_FAMILY_DIMENSION (DRAFT, version 5).
   2. A plane that a reference line would carry.
      -> no Heron tool yet (family-creation Stage 2 item 3): a part that swings
         about a pivot is drawn by the modeller by hand.
@@ -167,7 +167,7 @@ purpose: |
 
   STAGE 5 - DIMENSIONS AND PARAMETRIC CONTROL
   family-creation Stage 5 holds: each form locked to its planes.
-     -> LOCK_FORM_TO_PLANES (PROVEN); LABEL_FAMILY_RADIUS (PROVEN) for a round
+     -> LOCK_FORM_TO_PLANES (PROVEN); LABEL_FAMILY_RADIUS (DRAFT, version 8) for a round
         size; LINK_FAMILY_PARAMETER (DRAFT, version 8) for a form's own field.
 
   STAGE 6 - WHAT IS CUT OUT OF THE HOST, VOIDS AND ARRAYS
@@ -221,7 +221,7 @@ purpose: |
   STAGE 7 - MEP CONNECTORS
   family-creation Stage 7 holds. A host adds:
   1. Put each connector on the face the service leaves by.
-     -> ADD_FAMILY_CONNECTOR (PROVEN, version 11); SET_FAMILY_CONNECTOR_ROLES (PROVEN, version 10)
+     -> ADD_FAMILY_CONNECTOR (PROVEN, version 11); SET_FAMILY_CONNECTOR_ROLES (DRAFT, version 11)
         for its flow, system and links. An electrical connector's
         sizeParameters is given EMPTY.
 

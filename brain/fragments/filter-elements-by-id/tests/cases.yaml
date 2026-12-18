@@ -21,7 +21,24 @@ positive:
   - given: a typed id that is an element TYPE's, not an instance's
     expect: it is found - the binder walks types too - and `named` names the type
 
+  # Row 5b-2276 (binder, 2026-12-18) - the long unique id REPORT_FAMILY_FORMS prints.
+  - given: >
+      in a family document, elementIds typed as two forms' unique ids, as
+      REPORT_FAMILY_FORMS printed them, and a third form's number, in one list
+    expect: >
+      3 elements, the same three, in the order typed; `missing` EMPTY; and
+      `named` naming each form - where the binder refused the unique ids before row 5b-2276
+
 negative:
+  # Row 5b-2276 (binder, 2026-12-18). Refusals by the binder, as the ones below.
+  - given: >
+      one element typed twice - once as its number and once as its unique id,
+      "6900, <6900's unique id>"
+    expect: refused, naming both as the same element; NOTHING bound
+
+  - given: a unique id of the right shape that names nothing in this model
+    expect: refused, naming it, as a number that names nothing is
+
   - given: ids from a DIFFERENT open document
     expect: >
       EMPTY elements, and every id in `missing`. NOT an exception, and not a
