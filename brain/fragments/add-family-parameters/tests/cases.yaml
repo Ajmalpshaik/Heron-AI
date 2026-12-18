@@ -116,15 +116,17 @@ positive:
       "Heater_Apparent_Load", kind "Apparent Power", instance true,
       parameterGroup "Electrical", on Revit 2024 AND again on 2020
     expect: >
-      added 1, read back holding Apparent Power, instance, under Electrical;
-      Family Types shows it in VA
+      added 1, read back holding Apparent Power as Revit labels it, instance,
+      under Electrical; Family Types shows it in the project's apparent power
+      unit (VA or kVA)
 
   - given: >
       the same, one name each, with kind "Electrical Power", "Voltage",
       "Current", "Number of Poles" and "apparent load"
     expect: >
-      each added, read back holding Electrical Power, Electrical Potential,
-      Current, Number of Poles and Apparent Power
+      each added, read back holding the kind as Revit labels it - Electrical
+      Power may read "Power" (its Electrical discipline), Voltage "Electrical
+      Potential" - then Current, Number of Poles and Apparent Power
 
 negative:
   # VERSION 4 (2026-11-01): THE FACT CHANGED. Until the merge this was left

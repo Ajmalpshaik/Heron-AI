@@ -31,7 +31,9 @@ capability: ADD_FAMILY_PARAMETERS
 # taken - Revit has an HVAC Power too - nor "wattage", a kind of its own. Every
 # other path is version 4's, unchanged. Version 4 was PROVEN (the proof block
 # below, kept as the record of what it proved); its C# moved, so it is DRAFT
-# again until NEEDS-CHECKING Group TC (TC1-TC4) is run (D-30).
+# again until NEEDS-CHECKING Group TC (TC1-TC4) is run (D-30). Written here,
+# not in `purpose`: `purpose` is searched, and "voltage", "number of poles"
+# and "apparent load" are the words SET_FAMILY_CONNECTOR_ROLES is asked by.
 version: 5
 source: OFFICIAL
 # ADMIN FROM VERSION 4 - D-106, ADD_FAMILY_SHARED_PARAMETERS' risk. Its
@@ -99,11 +101,6 @@ purpose: >
   which way they go, several at once. The order is worked out for them, a
   switch Revit would not allow is refused by name before anything changes,
   and each is read back, all or nothing.
-
-  **ELECTRICAL KINDS (version 5, 2026-12-18).** Apparent Power, Electrical
-  Power, Voltage, Current and Number of Poles - a heater's apparent load, a
-  motor's power, the supply's voltage - added like any other kind, under the
-  group asked for.
 
   ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
 
