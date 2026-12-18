@@ -172,7 +172,7 @@ purpose: |
         with nothing placed.
      * Or the template's unused type itself renamed: SELECT_TYPES (PROVEN) -
        categories= the type's category, typeNameContains= the template
-       type's name - then EDIT_TEXT_VALUES (PROVEN) with expect_from naming
+       type's name - then EDIT_TEXT_VALUES (DRAFT since version 11) with expect_from naming
        that select, field=Name, mode=replace, text= the whole old name and
        replacement= the new one. A type renamed is renamed wherever it is
        used, and an unused one is used nowhere.

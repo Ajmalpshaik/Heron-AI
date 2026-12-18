@@ -1,7 +1,7 @@
 // NOT STANDALONE. Assumes `doc`, `elements` and `expectedCount` are in scope;
 // leaves `deleted`, `askedFor`, `alsoWent`, `refused`, `refusedWhy`,
 // `attachedBefore`, `detachedWalls`, `wallsNote`, `deletedByCategory`,
-// `deletedWhat` and `countChecked` behind.
+// `deletedWhat`, `countChecked` and `alreadyWent` behind.
 //
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16).
 //
@@ -119,6 +119,21 @@
 //   nothing - and `refusedWhy` lists them all after the loop. The count
 //   check's stop is unchanged: when it stops, the loop never runs, so its
 //   words are never replaced. Nothing else moves.
+//
+// VERSION 7 (2026-12-18, row 5b-2263) - ONE ASKED FOR THAT WENT WITH AN EARLIER
+// ONE IS NOT REFUSED.
+//
+//   Revit 2024, a purge of a test project from the metric MEP template: 258
+//   asked for, the count met, 2,213 deleted - and "Revit would not delete 47
+//   of the 258", each "Element elementId not found in this Document". All 47
+//   were already in `deleted`: each went with its family, asked for EARLIER in
+//   the same list, so when its own turn came there was nothing left to delete.
+//   That is NEEDS-CHECKING QV5's case, two asked and one taking the other, met
+//   on a real run. Now an id already in `deleted` when its turn comes is
+//   stepped over before any trial and kept in `alreadyWent`, never in
+//   `refused`; `deletedByCategory` says how many. Read from `deleted`, never
+//   from Revit's message text. The count check is unchanged - its trial
+//   already steps over these (wouldGoSeen). Nothing else moves.
 
 var askedFor = elements.Count;
 var deleted = new List<ElementId>();
@@ -129,6 +144,9 @@ var refused = new List<ElementId>();
 var refusedWhy = "";
 // VERSION 6: one "<id>: <what Revit said>" per id the delete loop refused.
 var refusedReasons = new List<string>();
+// VERSION 7 (row 5b-2263): each id asked for that had already gone with one
+// asked for before it in this same delete - deleted, so never refused.
+var alreadyWent = new List<ElementId>();
 var attachedBefore = "";
 var detachedWalls = new List<ElementId>();
 var wallsNote = "";
@@ -323,6 +341,15 @@ var deleteNow = refusedWhy.Length > 0 ? new List<ElementId>() : askedIds;
 
 foreach (var id in deleteNow)
 {
+    // VERSION 7 (row 5b-2263): already gone with an element asked for before
+    // it - a family takes its types - so there is nothing left to delete. It
+    // is in `deleted` already; its own turn would only throw "not found".
+    if (deleted.Contains(id))
+    {
+        alreadyWent.Add(id);
+        continue;
+    }
+
     // VERSION 3: THE TRIAL. Revit's own delete of this element, rolled back,
     // so everything it takes can be read while it is still there.
     var readFirst = new Dictionary<string, string[]>();
@@ -509,7 +536,12 @@ if (readBeforeDelete.Count > 0)
         + ". " + (extraCount > 0
             ? "Also went " + extraCount + ": " + string.Join("; ", extras.ToArray()) + "."
             : "Nothing else went.")
-        + " Each was read before the delete, from Revit's own trial of it; every id is in deletedWhat.";
+        + " Each was read before the delete, from Revit's own trial of it; every id is in deletedWhat."
+        // VERSION 7 (row 5b-2263): said, so they are never read as refused.
+        + (alreadyWent.Count > 0
+            ? " " + alreadyWent.Count + " of those asked for had already gone with one asked for "
+              + "before them in this same delete - deleted, not refused; their ids are in alreadyWent."
+            : "");
 }
 
 // ---- VERSION 2: WHICH OF THOSE WALLS LOST THEIR ATTACHMENT, MEASURED ------

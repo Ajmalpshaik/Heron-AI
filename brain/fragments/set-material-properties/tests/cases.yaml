@@ -45,7 +45,21 @@ positive:
       exactly version 2's answer - fieldsChanged 1, Keywords read back as
       written: the count must not turn down a name that occurs once
 
+  # VERSION 5, row 5b-2288. FAILS on version 4, which refused the whole name.
+  # NEEDS-CHECKING Group TC, TC5.
+  - given: >
+      VERSION 5. A scratch material, fieldValues "Surface Foreground Pattern
+      Color=35,35,35; Cut Background Pattern Colour=200,0,0"
+    expect: >
+      both set and read back - the same fields as "Surface Foreground Colour"
+      and "Cut Background Colour"; the Material Browser's Graphics tab shows
+      RGB 35-35-35 and 200-0-0
+
 negative:
+  # VERSION 5, row 5b-2288. NEEDS-CHECKING Group TC, TC6.
+  - given: fieldValues "Surface Foreground Patern Color=1,2,3" (misspelt)
+    expect: >
+      refused - "is not a field this sets" - and the material unchanged
   # READ BY HAND (row 5b-1972): the card THROWS on a doubled name, so a batch runner
   # reads NO NEGATIVE for this case and cannot judge it. A negative a runner CAN judge
   # is the misspelled material name further down (an answered refusal).
