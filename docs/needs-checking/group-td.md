@@ -8,6 +8,8 @@
 
 ## Group TD - LABEL_FAMILY_DIMENSION version 5 and LABEL_FAMILY_RADIUS version 8 refuse a Duct Size or Pipe Size parameter by its kind's name, and whether Revit takes one on a dimension at all - BUILT, NOT RUN IN REVIT (2026-12-18)
 
+**Tracked as GitHub issue [#2020](https://github.com/Ajmalpshaik/Heron-AI/issues/2020) since 2026-12-18** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+
 **Why:** [row 5b-2274](../fragment-issues/row-5b-2274.md). On 2026-12-03, building a QPDC fan coil unit family on
 Revit 2024, `LABEL_FAMILY_DIMENSION` refused `Supply_Air_Width` (Duct Size,
 `autodesk.spec.aec.hvac:ductSize-2.0.0`) as *"not a length"*, and `LABEL_FAMILY_RADIUS` refused
