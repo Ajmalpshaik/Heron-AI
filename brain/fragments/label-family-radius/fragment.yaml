@@ -168,6 +168,20 @@ purpose: >
   the one whose size the parameter already holds (half of it, for a diameter),
   and a form with none is refused, listing the sizes it has.
 
+  **A PARAMETER WITH A FORMULA: THE RECIPE** (written 2026-12-18 from the
+  owner's gate valve of 2026-12-17, Revit 2024 - row 5b-2284). A parameter
+  driven by a formula - `Cap Radius = Nominal Diameter / 2` - often does not
+  hold the circle's present size, so it is refused here, and Revit will not
+  let a value be typed into it. Do it in four steps, each a tool (the owner's
+  way, not yet run as one chain by Heron): (1) SET_FAMILY_FORMULA (PROVEN,
+  version 4) with an empty formula, which clears it - the text kept to put back;
+  (2) SET_FAMILY_TYPE_VALUES with the parameter at the sketch's present size
+  (half of it for a radius label); (3) this card, which now finds it
+  holding the size; (4) SET_FAMILY_FORMULA with the formula back - the
+  circle then follows it. This card does not do the four itself yet: that
+  is row 5b-2284, owed with a Revit run. A round label cannot reuse a
+  parameter that already labels a STRAIGHT dimension - make a second one.
+
   **ONE LABEL PER PARAMETER**, as LABEL_FAMILY_DIMENSION: a second dimension
   driving the same parameter fights the first.
 
