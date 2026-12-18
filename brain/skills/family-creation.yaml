@@ -33,10 +33,10 @@ purpose: |
   revit_view_image (a tool, not a capability). "-> no Heron tool yet:" is a
   step Heron cannot do - it says what
   the modeller does by hand, or what is asked. A DRAFT capability that CHANGES
-  the model is refused by revit_change until it is proved (D-117); the step
-  says what to do meanwhile. A DRAFT READ is not refused: revit_read runs it
-  and its answer says DRAFT, so use it, and because it is unproven, confirm
-  what matters another way. A capability of Admin or Publish risk also needs
+  the model is refused by revit_change until proved (D-117); the step says
+  what to do meanwhile. A DRAFT READ is not refused: revit_read runs it and
+  says DRAFT, so use it, and as it is unproven, confirm what matters another
+  way. A capability of Admin or Publish risk also needs
   that switch on, with Changes; one that only changes what is on screen
   (Execute) runs through revit_show with Changes off. Every Heron change is
   one entry in the Family Editor's undo list.
@@ -192,7 +192,7 @@ purpose: |
        .rfa path the modeller NAMES - a name alone is looked up in Revit's
        own template folder - saves it there and opens it in a window. Run
        from a family Heron is working in, it may only save it and give
-       `openNext`: ACTIVATE_DOCUMENT (PROVEN) with that path opens it. Then
+       `openNext`: ACTIVATE_DOCUMENT (DRAFT) with that path opens it. Then
        revit_use_this_model puts the chat on it, because revit_read reads
        the model the chat is pinned to, not the one in front. Heron never
        picks a template or a path itself (D-33).
@@ -1089,7 +1089,7 @@ purpose: |
        b. CREATE_FAMILY_DOCUMENT (PROVEN, Admin) from the host - its template
           and the part's file are asked for. It opens the part in a window,
           or, run from the host in front, saves it and gives `openNext`:
-          ACTIVATE_DOCUMENT (PROVEN) with that path opens it. An answer lost
+          ACTIVATE_DOCUMENT (DRAFT) with that path opens it. An answer lost
           while a window opens is never repeated: check what is open first -
           REPORT_OPEN_DOCUMENTS (DRAFT) is that read; it runs and says
           DRAFT, so confirm it - the modeller says which windows are open
@@ -1104,8 +1104,9 @@ purpose: |
           is wrong is fixed in its window and looked at again. The build
           does not stop to ask the modeller about each part - the modeller
           checks the finished family.
-       e. ACTIVATE_DOCUMENT (PROVEN) aimed at the host, with the host's file -
-          the host in front again.
+       e. ACTIVATE_DOCUMENT (DRAFT) with the host's file - the host in front
+          again. It is aimed at no model (row 5b-2281): the file named is
+          what it brings forward, whatever this chat is pinned to.
        f. SAVE_DOCUMENT (PROVEN, Publish) aimed at the host, documentPath the
           part's file, closeWindow=true - saved, its window closed. LOAD_FAMILY
           refuses a part still open with unsaved work: a load reads the file.
@@ -1457,7 +1458,7 @@ purpose: |
         and the .rvt path the modeller names - a .rte makes a project (its
         card's proof run made a family; the project route is on the same card
         but not in that run, so read its reply); or a scratch project the
-        modeller opens. ACTIVATE_DOCUMENT (PROVEN) and revit_use_this_model to
+        modeller opens. ACTIVATE_DOCUMENT (DRAFT) and revit_use_this_model to
         work in it; then LOAD_FAMILY (PROVEN) with the .rfa's path. A family
         of the same name already loaded is refused; reload=true replaces it
         after each change - said once in Stage 0's list, so not asked again
@@ -1516,7 +1517,7 @@ purpose: |
 
   STAGE 13 - FINAL SAVE AND DELIVERY
   Back in the family first: Stage 12 put the chat on the test project, so
-  ACTIVATE_DOCUMENT (PROVEN) with the .rfa's path and revit_use_this_model
+  ACTIVATE_DOCUMENT (DRAFT) with the .rfa's path and revit_use_this_model
   before any item below reads or changes the family.
   1. Create a type catalogue when the family has many types and requires
      one.
@@ -1565,7 +1566,7 @@ purpose: |
         part and test window this build opened, closeWindow=true - saved,
         then closed - keeping open only the modeller's project, or the test
         model where the modeller has no project open. Revit lets no tool
-        close the window in front: ACTIVATE_DOCUMENT (PROVEN) puts the one
+        close the window in front: ACTIVATE_DOCUMENT (DRAFT) puts the one
         kept in front first. A test model Heron made that should NOT be kept
         is CLOSE_TEST_MODEL (PROVEN, Admin) - asked in Revit's own box; the
         owner's test project is kept (Stage 12), so it is saved, not closed
