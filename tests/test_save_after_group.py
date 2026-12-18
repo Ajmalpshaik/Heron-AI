@@ -499,6 +499,47 @@ def server_section():
           "reply, and before it reads whether the model has a file")
     check("lines.extend(saved)" in body, "and prints what the save did")
 
+    # ROW 5b-2289: A KEEP THE DOOR CALLED NOTHING CHANGED OR REFUSED NEVER ENDS
+    # ON "one Ctrl+Z undoes it". On 2026-12-03 (wf-20261203-063031-0677-cf76) a
+    # SAVE_DOCUMENT that closed a family with nothing unsaved said "Do not press
+    # Ctrl+Z" in its verdict and "one Ctrl+Z in Revit undoes it" in its save line.
+    print()
+    print("Row 5b-2289 - a save after a run that changed nothing offers no Ctrl+Z")
+    fix = getattr(WRITE, "no_undo_after_empty_keep", None)
+    kept_sentence = getattr(WRITE, "KEPT_CHANGE_SENTENCE", "")
+    no_undo = getattr(WRITE, "NO_UNDO_SENTENCE", "")
+    check(fix is not None and kept_sentence and no_undo,
+          "heron_write has no_undo_after_empty_keep and its two sentences at all")
+    if fix is None:
+        fix = lambda word, lines: lines                 # so the checks below RUN and FAIL
+    save_source = read(SAVE)
+    check(kept_sentence and ('"' + kept_sentence + '"') in save_source,
+          "the kept-change sentence it replaces is the add-in's ChangeState(true), word for "
+          "word - so a change to either is caught here")
+    # READ, NOT IMPORTED: heron_server_core needs the MCP SDK, which the
+    # suite's first pass in CI has not got.
+    core = read(os.path.join(ROOT, "mcp", "server", "heron_server_core.py"))
+    check('\nNOTHING_CHANGED = "NOTHING CHANGED"\n' in core and '\nREFUSED = "REFUSED"\n' in core,
+          "and the words it reacts to are the door's own NOTHING CHANGED and REFUSED")
+    nothing = ["", "NOTHING TO SAVE. 'TRG_FCU' had no unsaved changes, so its file at "
+                   "C:\\f\\TRG_FCU.rfa already holds what is open, and nothing was written. "
+               + kept_sentence]
+    for word in ("NOTHING CHANGED", "REFUSED"):
+        got = fix(word, list(nothing))
+        text = " ".join(got)
+        check(no_undo in text and "one Ctrl+Z" not in text and "NOTHING TO SAVE" in text,
+              "a keep the door called %s says there is nothing to undo, never one Ctrl+Z, "
+              "and keeps the add-in's NOTHING TO SAVE" % word)
+    for word in (None, "KEPT", "ROLLED BACK"):
+        check(fix(word, list(nothing)) == nothing,
+              "any other word (%s) leaves the add-in's lines exactly as they came" % word)
+    fixed_at = at(body, "no_undo_after_empty_keep(empty, saved)")
+    printed_at = at(body, "lines.extend(saved)")
+    empty_at = at(body, "empty = kept_nothing(")
+    check(0 <= empty_at < fixed_at < printed_at,
+          "revit_change puts it right after the door's word is read, and before the save "
+          "is printed")
+
 
 def client_section():
     print()

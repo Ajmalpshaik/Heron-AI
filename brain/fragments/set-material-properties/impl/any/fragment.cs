@@ -36,7 +36,9 @@
 //             and Colour. "Surface Pattern" and "Cut Pattern" - the names a
 //             material had before Revit 2019 split each into a foreground and
 //             a background - mean the foreground. Every release Heron builds
-//             for, 2020 to 2027, has all four.
+//             for, 2020 to 2027, has all four. Since version 5 (row 5b-2288)
+//             each colour also by its whole name - "Surface Foreground
+//             Pattern Colour" or "Color", the same for Background and Cut.
 //   Physical  "Physical Asset=<name>" gives the material a physical asset
 //             the document already holds, "none" takes it off;
 //             "Physical: Density=7850" writes one of its values.
@@ -193,6 +195,12 @@ var findings = new List<string>();
         { "cutforegroundcolour", "Cut Foreground Colour" }, { "cutforegroundcolor", "Cut Foreground Colour" },
         { "cutbackgroundpattern", "Cut Background Pattern" },
         { "cutbackgroundcolour", "Cut Background Colour" }, { "cutbackgroundcolor", "Cut Background Colour" },
+        // VERSION 5 (row 5b-2288): the whole name, both words - Revit's own API
+        // property is SurfaceForegroundPatternColor - was refused until now.
+        { "surfaceforegroundpatterncolour", "Surface Foreground Colour" }, { "surfaceforegroundpatterncolor", "Surface Foreground Colour" },
+        { "surfacebackgroundpatterncolour", "Surface Background Colour" }, { "surfacebackgroundpatterncolor", "Surface Background Colour" },
+        { "cutforegroundpatterncolour", "Cut Foreground Colour" }, { "cutforegroundpatterncolor", "Cut Foreground Colour" },
+        { "cutbackgroundpatterncolour", "Cut Background Colour" }, { "cutbackgroundpatterncolor", "Cut Background Colour" },
         { "physicalasset", "Physical Asset" }, { "structuralasset", "Physical Asset" },
         { "thermalasset", "Thermal Asset" },
     };
