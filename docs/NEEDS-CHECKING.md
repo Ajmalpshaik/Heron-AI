@@ -1971,6 +1971,10 @@ Step 6 is finished, and not before. At that point:
 
 **Its own file:** [`needs-checking/group-tc.md`](needs-checking/group-tc.md)
 
+## Group TA - LINK_FAMILY_PARAMETER version 8 links what Revit allows and reports a read-only target as left out - BUILT, NOT RUN IN REVIT (2026-12-18)
+
+**Its own file:** [`needs-checking/group-ta.md`](needs-checking/group-ta.md)
+
 ## Group TD - LABEL_FAMILY_DIMENSION version 5 and LABEL_FAMILY_RADIUS version 8 refuse a Duct Size or Pipe Size parameter by its kind's name, and whether Revit takes one on a dimension at all - BUILT, NOT RUN IN REVIT (2026-12-18)
 
 **Its own file:** [`needs-checking/group-td.md`](needs-checking/group-td.md)

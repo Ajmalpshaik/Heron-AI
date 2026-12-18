@@ -162,7 +162,7 @@ purpose: |
   family-creation Stage 5 holds. A line-based family adds:
   1. Lock the body's far face to the end plane.
      -> LOCK_FORM_TO_PLANES (PROVEN); LABEL_FAMILY_RADIUS (DRAFT, version 8) for a round
-        section; LINK_FAMILY_PARAMETER (PROVEN) for a form's own field.
+        section; LINK_FAMILY_PARAMETER (DRAFT, version 8) for a form's own field.
 
   STAGE 6 - VOIDS AND ARRAYS
   family-creation Stage 6 holds - arrays above all. A line-based family adds:
@@ -197,7 +197,7 @@ purpose: |
         (PROVEN), DRAW_FAMILY_FILLED_REGION (PROVEN), ADD_FAMILY_FLIP_CONTROL
         (PROVEN) where it must flip once placed.
   2. Materials.
-     -> LINK_FAMILY_PARAMETER (PROVEN), links Material=<parameter or
+     -> LINK_FAMILY_PARAMETER (DRAFT, version 8), links Material=<parameter or
         material>.
 
   STAGES 10 TO 13 - VERIFICATION, FLEX, PROJECT TEST, SAVE

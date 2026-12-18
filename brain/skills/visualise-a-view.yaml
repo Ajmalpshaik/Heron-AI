@@ -182,7 +182,7 @@ purpose: |
        -> SET_ELEMENT_MATERIAL (PROVEN) gives it to elements where their
           material lives; a layered wall or floor is
        -> SET_COMPOUND_LAYER_WIDTH (PROVEN)'s, and a family's own forms
-       -> LINK_FAMILY_PARAMETER (PROVEN)'s (links Material=<it>) in the
+       -> LINK_FAMILY_PARAMETER (DRAFT, version 8)'s (links Material=<it>) in the
           Family Editor.
      * What each kind wants, as a visualiser starts: GLASS clear, high
        transparency, a little reflection; METALS glossy and reflective -
