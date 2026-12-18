@@ -1975,6 +1975,10 @@ Step 6 is finished, and not before. At that point:
 
 **Its own file:** [`needs-checking/group-ta.md`](needs-checking/group-ta.md)
 
+## Group TD - LABEL_FAMILY_DIMENSION version 5 and LABEL_FAMILY_RADIUS version 8 refuse a Duct Size or Pipe Size parameter by its kind's name, and whether Revit takes one on a dimension at all - BUILT, NOT RUN IN REVIT (2026-12-18)
+
+**Its own file:** [`needs-checking/group-td.md`](needs-checking/group-td.md)
+
 ## Group TI - four fixes from the Victaulic coupling run: revit_change sends ACTIVATE_DOCUMENT to revit_show, FIT_MEP_JOINTS version 4 names the routing rule's part, SET_ROUTING_PREFERENCE version 4 warns of a part with no connectors, REPORT_ROUTING_PREFERENCES version 3 reads every type when nothing is selected - BUILT, NOT RUN IN REVIT (2026-12-18)
 
 **Its own file:** [`needs-checking/group-ti.md`](needs-checking/group-ti.md)

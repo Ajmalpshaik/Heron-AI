@@ -131,8 +131,11 @@ def need_names(yaml_text, section):
 
 print("1. The cards: DRAFT at the new version, declaring what they added")
 status, version, lfd_yaml = card_head("label-family-dimension")
-check(version == 4 and (status == "DRAFT" or proven_on_current_proof("label-family-dimension")),
-      "label-family-dimension is DRAFT at version 4, or PROVEN again on a proof of this code (read %s %s)" % (status, version))
+# Version 5 (row 5b-2274) changed only the words of the not-a-Length refusal;
+# what version 4 added is pinned by the checks below, so any later version
+# that still carries it passes here.
+check(version is not None and version >= 4 and (status == "DRAFT" or proven_on_current_proof("label-family-dimension")),
+      "label-family-dimension is DRAFT at version 4 or later, or PROVEN again on a proof of this code (read %s %s)" % (status, version))
 check("relabelExisting" in need_names(lfd_yaml, "needs"), "label-family-dimension needs relabelExisting")
 check("replacedLabel" in need_names(lfd_yaml, "provides"), "label-family-dimension provides replacedLabel")
 

@@ -241,7 +241,7 @@ purpose: |
      by its centre-to-end length.
      -> CREATE_REFERENCE_PLANES (PROVEN); SET_FAMILY_PLANE_REFERENCE (PROVEN),
         Heron's default gray for every plane the build adds;
-        LABEL_FAMILY_DIMENSION (PROVEN).
+        LABEL_FAMILY_DIMENSION (DRAFT, version 5).
   STAGE 3 - GEOMETRY CREATION
   1. Straight parts.
      -> EXTRUDE_BETWEEN_PLANES (PROVEN), or a CREATE_FAMILY_FORMS (PROVEN)
@@ -297,7 +297,7 @@ purpose: |
   1. Lock every straight part to its planes.
      -> LOCK_FORM_TO_PLANES (PROVEN).
   2. A pipe's diameter.
-     -> LABEL_FAMILY_RADIUS (PROVEN), in the sketch.
+     -> LABEL_FAMILY_RADIUS (DRAFT, version 8), in the sketch.
   3. The elbow's arc follows Angle.
      -> LINK_FAMILY_PARAMETER (DRAFT, version 8), forms= the revolve's id: its end angle
         tied to Angle, so the arc opens and closes with the run; a duct

@@ -25,13 +25,13 @@ purpose: |
   2026-11-28), with the Heron tool for every step under it.
 
   HOW TO READ IT. "-> CAPABILITY (STATUS)" after a step is the Heron
-  capability that does it, and its status on its card when this was written;
-  the list of uses served after this method gives each one's status now, and
-  that list wins. It holds every capability the stages use - the ones named
-  only as what not to use are left out. A change goes through revit_change, a
-  read through revit_read, a view or a selection on screen through revit_show,
-  and a picture through revit_view_image, which is a tool and not a
-  capability. "-> no Heron tool yet:" is a step Heron cannot do - it says what
+  capability that does it, and its status when this was written; the list
+  of uses after this method gives its status now, and wins. It holds every
+  capability the stages use - the ones named only as what not to use are
+  left out. A change goes through revit_change, a read through revit_read, a
+  view or a selection on screen through revit_show, and a picture through
+  revit_view_image (a tool, not a capability). "-> no Heron tool yet:" is a
+  step Heron cannot do - it says what
   the modeller does by hand, or what is asked. A DRAFT capability that CHANGES
   the model is refused by revit_change until it is proved (D-117); the step
   says what to do meanwhile. A DRAFT READ is not refused: revit_read runs it
@@ -530,7 +530,7 @@ purpose: |
        subcategory yet.
   7. Add dimensions between reference planes.
   8. Label dimensions with appropriate parameters.
-     -> LABEL_FAMILY_DIMENSION (PROVEN), for items 7 and 8 in one call.
+     -> LABEL_FAMILY_DIMENSION (DRAFT, version 5), for items 7 and 8 in one call.
      * LABEL_FAMILY_DIMENSION is PROVEN again at version 4 (a relabel, and
        one parameter on a second pair of planes, row 5b-1482): it runs
        through revit_change. The status this line once gave - refused, label
@@ -546,7 +546,7 @@ purpose: |
        The values are in first (Stage 1 item 11).
   9. Establish angular and radial references where required.
      -> CREATE_REFERENCE_PLANES (PROVEN) with axis=angle, and
-        LABEL_FAMILY_DIMENSION (PROVEN) with an Angle parameter.
+        LABEL_FAMILY_DIMENSION (DRAFT, version 5) with an Angle parameter.
      * A sloped plane: each entry of `planes` is Name=degrees, not
        millimetres - a vertical plane drawn in the floor plan, its line
        turned that many degrees from the left-right line towards the back -
@@ -793,11 +793,11 @@ purpose: |
 
   STAGE 5 - DIMENSIONS AND PARAMETRIC CONTROL
   1. Label required linear dimensions.
-     -> LABEL_FAMILY_DIMENSION (PROVEN), done in Stage 2.
+     -> LABEL_FAMILY_DIMENSION (DRAFT, version 5), done in Stage 2.
   2. Label angular dimensions where applicable.
-     -> LABEL_FAMILY_DIMENSION (PROVEN), an Angle parameter (Stage 2 item 9).
+     -> LABEL_FAMILY_DIMENSION (DRAFT, version 5), an Angle parameter (Stage 2 item 9).
   3. Label radial and diameter dimensions where applicable.
-     -> LABEL_FAMILY_RADIUS (PROVEN), the parameter holding the size first,
+     -> LABEL_FAMILY_RADIUS (DRAFT, version 8), the parameter holding the size first,
         as in Stage 1 item 11.
      * It labels the form's SKETCH, where Edit Extrusion shows it, never the
        finished round edge: Revit accepts a label on the edge and the circle
@@ -819,7 +819,7 @@ purpose: |
      -> REPORT_FAMILY_PARAMETERS (PROVEN): every value the current type
         sets.
   7. Check equality constraints where needed.
-     -> LABEL_FAMILY_DIMENSION (PROVEN) adds the EQ dimension when the
+     -> LABEL_FAMILY_DIMENSION (DRAFT, version 5) adds the EQ dimension when the
         centre plane is named (Stage 2 item 8). An EQ anywhere else: no
         Heron tool yet - the modeller adds it by hand.
   8. Check alignment constraints.
@@ -917,7 +917,7 @@ purpose: |
       does not fix it (Revit 2024, a gate valve). On a hex end, a polygon
       body or any face that is not a circle: a round 1 mm pad on each End
       plane - CREATE_FAMILY_FORMS (PROVEN), kind=extrusion, a circle whose
-      radius LABEL_FAMILY_RADIUS (PROVEN) ties to a "Pad Radius" parameter
+      radius LABEL_FAMILY_RADIUS (DRAFT, version 8) ties to a "Pad Radius" parameter
       once SET_FAMILY_TYPE_VALUES (PROVEN) has given it the pad's present
       radius, THEN SET_FAMILY_FORMULA
       (PROVEN) gives it "Nominal Diameter / 2" (a formula first is refused -
