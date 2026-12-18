@@ -54,6 +54,87 @@ purpose: |
   Stage 8's NESTED PART THAT IS NOT A FAMILY YET); step 12 is Stages 4 and 9;
   step 13 is Stage 10; step 14 is Stage 11; step 15 is Stage 13 item 1.
 
+  READ STAGE "defaults" FIRST: Heron's family defaults (D-245); they win
+  over any older line that says otherwise.
+
+
+  0. HERON'S FAMILY DEFAULTS - FROM THE OWNER'S STANDING RULES (2026-12-18, D-245)
+
+  The owner gave these again and again while building real families
+  (counted over his chats of 2026-12-10 to 2026-12-18). They are Heron's
+  DEFAULT for every family, as D-236 made the plane colours: Stage 0's one
+  list says them once, the modeller can say no to any of them for that
+  family, and the modeller's yes at Stage 0's GATE is the yes for the
+  operations they name (D-245, proposed). WHERE AN OLDER LINE BELOW SAYS
+  OTHERWISE - lean detail, "avoid nesting", "ask before the internet", "the
+  modeller does it by hand" - THIS SECTION WINS, and the stage it touches
+  says so.
+  BEFORE BUILDING
+    a. STUDY THE WHOLE SUBMITTAL FIRST and list every item in it; then build
+       one family at a time, saved before the next is started.
+    b. ONLY THE REVIT THIS CHAT WAS GIVEN. Another connected Revit belongs to
+       another chat: send it nothing, never take or release it (Article
+       12a).
+    c. THE INTERNET IS ALWAYS ALLOWED, without asking first. A written
+       dimension wins; then one scaled from the maker's dimensioned drawing,
+       or the maker's own sheet or photos online; TYPICAL proportions only
+       when none exists, each marked typical. Every size says its source.
+    d. ONE QUESTION ABOUT THE PLAN VIEW: the 3D seen from above, or a plan
+       symbol? A symbol is its own nested 2D family (Stage 9). Fire items
+       get a plan symbol - the drawing's legend, else the NFPA symbol.
+    e. A FORM PLAN BEFORE THE FIRST FORM: one line per part - its form, why,
+       its plane, axis or path, and its detail levels. Round parts are
+       revolves, tapers blends, bent parts sweeps; never an extrusion-only
+       family (Stage 0 item 10).
+    f. MAXIMUM NESTING: every part is its own parametric nested family. The
+       host keeps only the nested parts, the connectors, the outline and
+       Center planes and the BASE parameters the modeller uses, linked down
+       to the parts (Stage 8). Connectors stay on the host.
+    g. ONE TYPE, SIZE AS INSTANCE: a size that follows the duct or pipe is an
+       instance parameter in one type, never one type per size.
+  WHILE BUILDING
+    h. DETAILED LIKE THE REAL PRODUCT, NEVER A SYMBOL BOX: every part the
+       submittal shows, inside a cabinet too. Performance comes from Coarse,
+       Medium and Fine - every part has its levels - never from leaving
+       parts out.
+    i. CHECK YOURSELF AFTER EVERY PART: a revit_view_image picture compared
+       with the submittal photo, fixed, and only then shown. Heron pictures
+       only - no screen control of Revit.
+    j. WORK CONTINUOUSLY: no stop between parts to ask. A part this build
+       made that looks wrong is rebuilt without asking; the modeller checks
+       the finished family.
+    k. NO BY-HAND STEP AS THE PLAN. A DRAFT tool is tried once behind Keep
+       or Discard (D-119) and its run kept toward its proof; a missing tool
+       is reported as a Heron gap to build. Only what Revit or its API
+       cannot do is said plainly, with the reason, and the modeller chooses.
+    l. PLANES (Stage 2): outline and Center planes green, every other plane
+       gray on Secondary References with the same dash-dot, every plane
+       named; Is Reference set by Heron, never asked (Stage 2 item 5).
+    m. OMNICLASS IS SET, never left blank: from the office's list where the
+       modeller has one, else the code Revit's own taxonomy gives the
+       category; named in Stage 0's list and the final report, corrected by
+       the modeller if wrong (Stage 1 item 3).
+  BEFORE SAVING
+    n. EVERY PARAMETER IS WIRED to what it drives - connector Flow, size and
+       loss, a label, Visible, Material, a nested part (Stage 10 F).
+    o. HOUSEKEEPING: what THIS build made and no longer uses - parameters,
+       planes, forms - is removed from the host and from every nested part
+       it changed, before each save; after the save, that file's .000N
+       backups go to the Recycle Bin. Anything that existed before the build
+       is one yes-or-no question, answered by a typed yes (Stage 10 F).
+  FILES, TEST PROJECT, CLOSING
+    p. Nested part files go in "01_Nested_Families" beside the family.
+    q. A TEST PROJECT, new, saved in the family's folder under "Test", and
+       kept; the family reloaded into it after every change; a real pipe or
+       duct joined to every connector (Stage 12).
+    r. CLOSE WHAT IS NOT NEEDED: every family and model window is saved and
+       closed except the modeller's project or the test model (Stage 13).
+    s. THE MODELLER'S NAMING WINS: the job's convention first; a generic
+       standards check never renames.
+    t. THE FINAL REPORT GIVES the .rfa path, the nested-parts folder, the
+       test model saved or not, what housekeeping removed, and the OmniClass
+       set (section 6).
+
 
   1. OBJECTIVE
 
@@ -156,26 +237,31 @@ purpose: |
   6. Collect all dimensions from the modeller, manufacturer drawings or
      supplied references.
      -> no Heron tool: asked for, once, in the one list of item 7.
-     * WHERE THE SIZES COME FROM - ASKED FIRST when the modeller gives a
-       picture or a name and no sizes (the owner's rule, 2026-11-29): "Do you
-       have a submittal or a maker's drawing for it, or may I check the
-       maker's data on the internet?" A submittal given: its written sizes
-       are used. The internet allowed: the maker's own published sheet is
-       read, and named in item 7's list as the source. Neither - or the
-       modeller says to go ahead without one - the family is built from
-       TYPICAL sizes for that kind of product, in proportion to the
-       pictures, each marked typical in item 7's list for the modeller to
-       accept (D-33). Never search the internet unasked, and never hold the
-       build waiting for a submittal the modeller has not got: reading a
-       submittal takes time, and typical sizes are a fair start.
+     * FIRST, THE WHOLE SUBMITTAL (section 0 a): read all of it and list
+       every item it holds - each a family of its own - before the first
+       one is started; then one family at a time, each saved before the
+       next.
+     * WHERE THE SIZES COME FROM, in this order (the owner's rule of
+       2026-12-18, which replaces his "ask before the internet" of
+       2026-11-29): a dimension WRITTEN in the submittal or the maker's
+       drawing wins; a size not written is scaled from that dimensioned
+       drawing, or read from the maker's own sheets and photos on the
+       internet - THE INTERNET IS USED WITHOUT ASKING FIRST, and the page is
+       named in item 7's list as the source; TYPICAL proportions only where
+       none of these exists, each marked typical for the modeller to accept
+       (D-33). Never hold the build waiting for a submittal the modeller has
+       not got: typical sizes are a fair start.
      * TYPICAL SIZES NEVER MEAN LESS DETAIL: whatever the sizes' source, the
        family is built as DETAILED as the pictures show, part by part.
-     * A PICTURE GIVES SHAPE AND PROPORTION, NEVER SIZE: every size,
-       parameter name and type name is the modeller's, asked for once, and
-       never assumed or scaled off the image (D-33) - typical sizes come in
-       only as the proposals above, which the modeller accepts. Where the
-       picture cannot show something - the back, the inside, a hidden neck -
-       ask rather than invent it.
+     * A PHOTO GIVES SHAPE AND PROPORTION, NEVER SIZE: a size is never
+       measured off a photo or a sketch (D-33) - typical sizes come in only
+       as the proposals above, which the modeller accepts. A maker's
+       DIMENSIONED drawing is different: a size it does not write is scaled
+       from the sizes it does, and marked scaled. Parameter and type names
+       are the modeller's or the job's convention (section 0 s). Where
+       nothing shows a part - the back, the inside, a hidden neck - the
+       maker's other sheets and photos online are looked at first; still
+       unseen, it is a typical proposal, marked so.
   7. Prepare a dimension register.
      -> no Heron tool: the chat writes it, and says it back to the modeller
         in ONE list - what the thing is and its category; every SIZE that
@@ -190,6 +276,22 @@ purpose: |
        subcategory (Stage 2 item 6) - and that the modeller can say no. A
        no leaves every plane on Reference Planes; it is for this family
        only, and is not asked again in it (D-236).
+     * AND, ONCE, THE OWNER'S STANDING DEFAULTS (section 0) for this
+       family, in plain words, each of which the modeller can say no to:
+       every part a nested family in "01_Nested_Families" beside the .rfa;
+       the OmniClass code that will be set; the test project's path - the
+       family's folder, "Test", and a name after the family; that this
+       build's own leftovers are removed before each save and that file's
+       .000N backups sent to the Recycle Bin after it; and that the test
+       project is reloaded after every change. The modeller's yes at the
+       GATE is the yes for those named operations (Constitution Article 7;
+       D-245, proposed) - Revit's own Delete box still comes up for each
+       delete (D-142), and anything that existed before the build is still
+       one yes-or-no question of its own.
+     * THE ONE QUESTION ABOUT THE PLAN VIEW, in the same list (section 0
+       d): is the plan the 3D seen from above, or a plan symbol? A symbol is
+       its own nested 2D family (Stage 9). A fire item gets a symbol - the
+       drawing's legend, else the NFPA one - without asking.
   8. Identify missing, conflicting or unclear dimensions.
      -> no Heron tool: asked; never resolved silently.
   9. Identify the required family classification.
@@ -207,11 +309,21 @@ purpose: |
         stretches it (Stage 6); every PART only some types have, which
         becomes a Yes/No parameter; every connector, material and plan
         symbol.
+     * THIS IS THE FORM PLAN (section 0 e), written BEFORE the first form:
+       one line per part - the part, its form, WHY that form, the plane,
+       axis or path it is built on, and the detail levels it shows at
+       (Coarse, Medium, Fine). Round parts are revolves, tapers blends, bent
+       parts sweeps; a family built of extrusions only is a plan to redo.
      * The list also splits the thing into its GROUPS for Stage 3 E.
   11. Identify whether nested families or adaptive components are needed.
-     -> no Heron tool: decided in the list - a part that is a family of its
-        own (a motor, a handle) is nested (Stage 8); an adaptive component
-        is ADAPTIVE-FAMILY-CREATION.
+     -> no Heron tool: decided in the list - BY DEFAULT EVERY PART IS ITS
+        OWN PARAMETRIC NESTED FAMILY (section 0 f): the body, the motor,
+        the handle, the wheel, each with the few parameters that size it;
+        the host holds only the parts, the connectors, the outline and
+        Center planes and the BASE parameters, linked down to each part
+        (Stage 8). The list names each part's family and the host
+        parameter that drives it. An adaptive component is
+        ADAPTIVE-FAMILY-CREATION.
   RULES:
     * Never invent dimensions.
     * Never assume dimensions from an image are exact.
@@ -237,16 +349,21 @@ purpose: |
        round: Work Plane-Based=no - a work-plane-based check valve would not
        connect to its pipe - and a Breaks Into Part Type, "Valve - Breaks
        Into" for a valve (a bare "Valve" is refused with Revit's own list).
-  3. Confirm OmniClass Number and Title with the modeller.
+  3. Confirm OmniClass Number and Title with the modeller - by SETTING it.
      -> REPORT_FAMILY_TEMPLATE (PROVEN), its classificationCodes line - the
         OmniClass Numbers (Classification Number from Revit 2026) Revit's own
         taxonomy file gives the category; run it again after the category
         changes. Then SET_FAMILY_SETTINGS (PROVEN) "OmniClass Number=<code>"
         writes it and reads the title back.
-     * Propose the code that fits; the modeller confirms it, and picks where
-       more than one could fit - never guessed (D-33). No file, or no code
-       for the category - Revit 2026 and later ship only a sample file - is
-       said, and the item is left out.
+     * SET, NEVER LEFT BLANK (section 0 m, the owner's rule of 2026-12-18):
+       the code from the office's own OmniClass list where the modeller has
+       one, else the one Revit's taxonomy gives that fits the product; it
+       was named in Stage 0's list, so the GATE's yes covers it (D-33 asks
+       once), and the final report names it again for the modeller to
+       correct. Where two could fit, the closer one is set and the other
+       named beside it. No file, or no code for the category - Revit 2026
+       and later ship only a sample file - is said, and the item is left
+       out.
   4. Review the office shared parameter file.
      -> REPORT_SHARED_PARAMETER_FILE (PROVEN), nameContains the names
         wanted and compareWithDocument true.
@@ -273,7 +390,11 @@ purpose: |
   6. Add required family parameters.
      -> ADD_FAMILY_PARAMETERS (DRAFT until Group TC, Admin).
      * The sizes the family is driven by, as TYPE lengths when they describe
-       the product; a diameter is a length too.
+       a catalogue product; a diameter is a length too.
+     * ONE TYPE, SIZE AS INSTANCE (section 0 g): a size that follows the
+       duct or pipe it sits on - an accessory, a valve, an air terminal's
+       neck, a plenum - is an INSTANCE parameter in ONE type, never one type
+       per size.
   7. Set correct parameter names and data types.
      -> ADD_FAMILY_PARAMETERS (DRAFT until Group TC, Admin) - renameExisting to rename one.
   8. Set Type or Instance behaviour.
@@ -282,16 +403,16 @@ purpose: |
   9. Set parameter groups.
      -> ADD_FAMILY_PARAMETERS (DRAFT until Group TC, Admin) - parameterGroup.
   10. Create the first family type.
-     -> SET_FAMILY_TYPE_VALUES (DRAFT) - it makes the type if it is new.
+     -> SET_FAMILY_TYPE_VALUES (PROVEN) - it makes the type if it is new.
   11. Enter all supplied parameter values.
-     -> SET_FAMILY_TYPE_VALUES (DRAFT).
+     -> SET_FAMILY_TYPE_VALUES (PROVEN).
      * BEFORE any dimension is labelled: a new length reads 0, and a label
        on a 0 drives its planes onto each other.
      * The SAME values into several types - typeName "all", or a comma list
        of types the family has - is ONE call, never one per type (row
        5b-1504).
   12. Create additional types only when required.
-     -> SET_FAMILY_TYPE_VALUES (DRAFT), a new typeName - it also renames or
+     -> SET_FAMILY_TYPE_VALUES (PROVEN), a new typeName - it also renames or
         deletes a type.
   13. Add formulas for genuine dimensional relationships.
      -> SET_FAMILY_FORMULA (PROVEN).
@@ -317,14 +438,14 @@ purpose: |
        front-back planes, height planes. One plane for every face whose
        position a parameter drives.
   3. Create reference lines where needed.
-     -> CREATE_FAMILY_REFERENCE_LINE (DRAFT, row 5b-2256): a line in the
+     -> CREATE_FAMILY_REFERENCE_LINE (PROVEN, row 5b-2256): a line in the
         plan from a start on two crossing planes (the origin when left out),
         its start locked to both, its angle to a named plane labelled with an
         Angle parameter that already holds it, and its length with a Length
         parameter if one is named. An elbow's second end turns on one - never
         on an angled reference plane, which jammed at 90 degrees.
      * It names the line's four planes - "Reference Line <id> End", Start,
-       Flat, Upright - and CREATE_FAMILY_FORMS (DRAFT, version 6) takes them
+       Flat, Upright - and CREATE_FAMILY_FORMS (PROVEN, version 6) takes them
        as workPlane. Build the hub on End WHILE THE ANGLE IS SQUARE (90 for an
        elbow's end), in the model's own coordinates; it turns with the line.
        ADD_FAMILY_CONNECTOR then goes on the hub with form= and facing=.
@@ -338,6 +459,23 @@ purpose: |
         and Bottom on the outer planes a project dimensions to, Strong or
         Weak Reference on any other it should reach, Not a Reference on
         planes only the build needs.
+     * HERON DECIDES, NEVER ASKS (the owner's rule, 2026-12-18 - a
+       technical choice, D-33's boundary): only these take a project's
+       dimensions and alignments -
+       - the outline planes, Left, Right, Front, Back, Top, Bottom;
+       - the Center planes - Center (Left/Right), Center (Front/Back), and
+         Center (Elevation) where there is one; the origin is on them
+         (Defines Origin);
+       - a plane a modeller REALLY needs in the project: a connector or
+         pipe centre line, a mounting or fixing face, a plane carrying an
+         instance size someone will drag - Strong or Weak Reference.
+       Every other plane - construction, formula, inner - is Not a
+       Reference, so it never shows when the family is placed or
+       dimensioned. The report says in plain words which take dimensions -
+       "only the outside, the centre and the pipe centre" - and names each
+       extra plane kept as a reference, and why.
+     * EVERY PLANE IS NAMED - CREATE_REFERENCE_PLANES names those it makes;
+       a plane another step made is named when it is made.
   6. Establish centre, left, right, front, back, top and bottom references
      where applicable.
      -> SET_FAMILY_PLANE_REFERENCE (PROVEN), and CREATE_LINE_STYLE (PROVEN)
@@ -381,19 +519,23 @@ purpose: |
        Planes; one named as on another subcategory goes back with
        subcategories "<plane>=Reference Planes". Only where the modeller says
        otherwise for a family, ask; never drop the default silently.
+     * BEFORE EVERY SAVE (Stage 10 F), every plane in the family AND in each
+       nested part is checked to be on its right style - green outline and
+       Center planes, gray Secondary References for the rest, the same
+       dash-dot: SET_FAMILY_PLANE_REFERENCE (PROVEN) run again in each file
+       with otherPlanesSubcategory "Secondary References" puts any plane a
+       later step made on gray, and its findings name every outline or
+       Center plane left elsewhere. REPORT_FAMILY_TEMPLATE (PROVEN) reads
+       each plane's name and Is Reference; no Heron read lists a plane's
+       subcategory yet.
   7. Add dimensions between reference planes.
   8. Label dimensions with appropriate parameters.
-     -> LABEL_FAMILY_DIMENSION (DRAFT), for items 7 and 8 in one call.
-     * THE LABEL TOOL IS NOT PROVED NOW: LABEL_FAMILY_DIMENSION (DRAFT,
-       version 4 - a relabel, and one parameter on a second pair of planes,
-       row 5b-1482) is refused by revit_change until NEEDS-CHECKING Group
-       RZ re-proves it (D-117). Say so before this item, and the modeller
-       chooses: try it once - the bridge client's try-once, on the family
-       saved first, kept only if the modeller presses Keep (D-119, D-121) -
-       or dimension and label by hand (Annotate > Aligned, then the Label
-       drop-down on Modify | Dimensions). REPORT_FAMILY_FORMS (DRAFT,
-       version 8) is a read and still answers through revit_read, saying
-       DRAFT.
+     -> LABEL_FAMILY_DIMENSION (PROVEN), for items 7 and 8 in one call.
+     * LABEL_FAMILY_DIMENSION is PROVEN again at version 4 (a relabel, and
+       one parameter on a second pair of planes, row 5b-1482): it runs
+       through revit_change. The status this line once gave - refused, label
+       by hand - was stale (2026-12-18); the list served after this method
+       is the one to read.
        A size the template already labels - a window's Width - is given an
        instance parameter with relabelExisting=true, not a second
        dimension; a second pair of planes sharing no plane with the first
@@ -404,7 +546,7 @@ purpose: |
        The values are in first (Stage 1 item 11).
   9. Establish angular and radial references where required.
      -> CREATE_REFERENCE_PLANES (PROVEN) with axis=angle, and
-        LABEL_FAMILY_DIMENSION (DRAFT) with an Angle parameter.
+        LABEL_FAMILY_DIMENSION (PROVEN) with an Angle parameter.
      * A sloped plane: each entry of `planes` is Name=degrees, not
        millimetres - a vertical plane drawn in the floor plan, its line
        turned that many degrees from the left-right line towards the back -
@@ -422,7 +564,7 @@ purpose: |
         No Heron read lists which dimension holds a plane in a 3D family:
         item 11 and Stage 11 show it by moving them.
   11. Test the reference framework before geometry creation.
-     -> SET_FAMILY_TYPE_VALUES (DRAFT) with other sizes, then
+     -> SET_FAMILY_TYPE_VALUES (PROVEN) with other sizes, then
         REPORT_FAMILY_TEMPLATE (PROVEN): every labelled plane must have moved
         to its new size; then the real values back.
   Do not create unnecessary reference planes.
@@ -600,6 +742,22 @@ purpose: |
        family. Measured on one diesel fire pump set already planned, 111
        parts and 6 connectors: batch 12 calls, 34 s; continuous 117 calls,
        3 min, Revit's own work 4.4 s and 7.4 s.
+     * WITH EVERY PART ITS OWN NESTED FAMILY (section 0 f), a "group" is
+       mostly one part built in its own window (Stage 8): the same order -
+       plan, build, look, tell - one part at a time.
+     * DETAILED LIKE THE REAL PRODUCT, NEVER A SYMBOL BOX (section 0 h, the
+       owner's most repeated rule): every part the submittal photo shows,
+       the inside of a cabinet included. A part is never left out to keep
+       the family light: Coarse, Medium and Fine do that (Stage 9).
+     * CHECK YOURSELF AFTER EVERY PART (section 0 i): revit_view_image with
+       elements= that part's forms, compared with the submittal photo; what
+       differs is fixed and pictured again before the modeller hears of it.
+       Only Heron's pictures - never screen control of Revit.
+     * ITEMS 7 AND 8 WITHOUT STOPPING TO ASK (section 0 j): a part THIS
+       build made that is wrong is rebuilt at once, without a question; the
+       build goes on part after part and the modeller checks the finished
+       family. A stop is only for what the build cannot settle itself - a
+       size with no source, a Revit refusal with no way round.
   Never assume every shape can or should be created using Extrusion.
 
   STAGE 4 - OBJECT STYLES AND SUBCATEGORIES
@@ -635,11 +793,11 @@ purpose: |
 
   STAGE 5 - DIMENSIONS AND PARAMETRIC CONTROL
   1. Label required linear dimensions.
-     -> LABEL_FAMILY_DIMENSION (DRAFT), done in Stage 2.
+     -> LABEL_FAMILY_DIMENSION (PROVEN), done in Stage 2.
   2. Label angular dimensions where applicable.
-     -> LABEL_FAMILY_DIMENSION (DRAFT), an Angle parameter (Stage 2 item 9).
+     -> LABEL_FAMILY_DIMENSION (PROVEN), an Angle parameter (Stage 2 item 9).
   3. Label radial and diameter dimensions where applicable.
-     -> LABEL_FAMILY_RADIUS (DRAFT), the parameter holding the size first,
+     -> LABEL_FAMILY_RADIUS (PROVEN), the parameter holding the size first,
         as in Stage 1 item 11.
      * It labels the form's SKETCH, where Edit Extrusion shows it, never the
        finished round edge: Revit accepts a label on the edge and the circle
@@ -661,7 +819,7 @@ purpose: |
      -> REPORT_FAMILY_PARAMETERS (PROVEN): every value the current type
         sets.
   7. Check equality constraints where needed.
-     -> LABEL_FAMILY_DIMENSION (DRAFT) adds the EQ dimension when the
+     -> LABEL_FAMILY_DIMENSION (PROVEN) adds the EQ dimension when the
         centre plane is named (Stage 2 item 8). An EQ anywhere else: no
         Heron tool yet - the modeller adds it by hand.
   8. Check alignment constraints.
@@ -745,17 +903,37 @@ purpose: |
 
   STAGE 7 - MEP CONNECTORS
   For MEP families, identify every required connector.
-  * SET_FAMILY_CONNECTOR_ROLES IS DRAFT again at version 9 (row 5b-2157:
-    a pipe connector's Loss Coefficient is now looked up as a pipe
-    connector's, after a Loss Method asked in the same call). Version 8 -
-    every setting that changed listed, a Flow Revit moved by itself
-    included - was proved on Revit 2020 (Group IR, IR18); revit_change
-    refuses version 9 until it is proved again (IR19). Meanwhile ADD_FAMILY_CONNECTOR
-    still makes each connector with its system and size, and the modeller
-    sets the rest in the connector's Properties and with the Family Editor's
-    own connector tools (flip, primary, link); a connector value a family
+  * SET_FAMILY_CONNECTOR_ROLES IS PROVEN at version 10: flow, direction,
+    links, primary, shape and loss are set through revit_change, never
+    handed to the modeller as a by-hand step. (This line said DRAFT at
+    version 9 until 2026-12-18 - stale.) A connector value a family
     parameter should drive - Pressure Drop, Flow, Voltage - is tied with
     LINK_FAMILY_PARAMETER (PROVEN).
+  * HERON'S CONNECTOR DEFAULTS (the owner's rules, 2026-12-18):
+    - A PIPE OR DUCT CONNECTOR SITS ON A ROUND FACE ON ITS END PLANE. A
+      connector on or near hexagonal or other polygon geometry takes that
+      face's turned axes, and the whole accessory ROLLS about the pipe when
+      it snaps on - seen in a section, 30 to 45 degrees; Always Vertical
+      does not fix it (Revit 2024, a gate valve). On a hex end, a polygon
+      body or any face that is not a circle: a round 1 mm pad on each End
+      plane - CREATE_FAMILY_FORMS (PROVEN), kind=extrusion, a circle whose
+      radius LABEL_FAMILY_RADIUS (PROVEN) ties to a "Pad Radius" parameter
+      once SET_FAMILY_TYPE_VALUES (PROVEN) has given it the pad's present
+      radius, THEN SET_FAMILY_FORMULA
+      (PROVEN) gives it "Nominal Diameter / 2" (a formula first is refused -
+      the label card's recipe, row 5b-2284) (a twin for the second end), its Visible
+      linked to a hidden Yes/No, its material the body's - and the
+      connector on the pad (form= the pad's id). ADD_FAMILY_CONNECTOR does
+      not yet warn when the face is not round (its card says so): check it
+      here. Then test it on a pipe in a NEW project, with a section (Stage
+      12).
+    - LINKED CONNECTORS PASS FLOW ONLY WHEN BOTH ARE GLOBAL (item 15).
+      Fittings, in-line valves, dampers and pumps: Global and linked.
+    - Flow Configuration: Preset on an air terminal, Calculated on
+      equipment.
+    - Every flow, size and loss a parameter holds is LINKED to the
+      connector (Stage 10 B): a supply air-flow parameter drives the supply
+      connector's Flow, for example.
   Connector configuration
   1. Identify connector locations from supplied drawings.
      -> no Heron tool: from the drawings, in Stage 0's list.
@@ -818,14 +996,14 @@ purpose: |
      * An ELECTRICAL connector has no size: its sizeParameters is given EMPTY
        (the word none was refused on 2026-11-28).
   4. Use suitable work planes when required.
-     -> SET_FAMILY_CONNECTOR_ROLES (DRAFT, version 9), host=<reference plane>, moves a
+     -> SET_FAMILY_CONNECTOR_ROLES (PROVEN, version 10), host=<reference plane>, moves a
         connector already made onto a reference plane with no solid face
         under it, so the solid it was made on can go - Revit 2023 and later
         only. On Revit 2020 to 2022 no Heron tool puts a connector on a
         reference plane: use a thin solid with Visible off, or the modeller
         places it on the work plane by hand.
   5. Set connector shape.
-     -> SET_FAMILY_CONNECTOR_ROLES (DRAFT, version 9), shape=Round, Rectangular or
+     -> SET_FAMILY_CONNECTOR_ROLES (PROVEN, version 10), shape=Round, Rectangular or
         Oval on a duct connector - in the same call as its sizeParameters.
   6. Set connector dimensions.
      -> ADD_FAMILY_CONNECTOR (PROVEN, version 11), sizeParameters: two for a rectangular
@@ -842,10 +1020,10 @@ purpose: |
         (DRAFT, version 9) system= to change it.
   8. Set flow direction.
   9. Set flow configuration where applicable.
-     -> SET_FAMILY_CONNECTOR_ROLES (DRAFT, version 9): flowDirection, flowConfiguration,
+     -> SET_FAMILY_CONNECTOR_ROLES (PROVEN, version 10): flowDirection, flowConfiguration,
         presetFlow (a value or a [family parameter]).
   10. Set appropriate connector parameters.
-     -> SET_FAMILY_CONNECTOR_ROLES (DRAFT, version 9).
+     -> SET_FAMILY_CONNECTOR_ROLES (PROVEN, version 10).
      * An ELECTRICAL connector is made with Revit's defaults and no load;
        this gives it its Voltage, Number of Poles, Apparent Load and Power
        Factor - "voltage=400 V; poles=3; apparentLoad=1.5 kVA;
@@ -856,32 +1034,44 @@ purpose: |
        the pipework drawn from them can be given a fall:
        "allowSlopeAdjustments=yes" on each - a pipe connector's box only.
   11. Configure primary connectors where required.
-     -> SET_FAMILY_CONNECTOR_ROLES (DRAFT, version 9), primary=.
+     -> SET_FAMILY_CONNECTOR_ROLES (PROVEN, version 10), primary=.
   12. Check connector orientation.
   13. Check connector elevation and alignment.
-     -> REPORT_FAMILY_CONNECTORS (DRAFT): where each sits and points;
-        SET_FAMILY_CONNECTOR_ROLES (DRAFT, version 9) flip=true turns one round.
+     -> REPORT_FAMILY_CONNECTORS (PROVEN): where each sits and points;
+        SET_FAMILY_CONNECTOR_ROLES (PROVEN, version 10) flip=true turns one round.
   14. Associate connector dimensions with family parameters where
       appropriate.
      -> ADD_FAMILY_CONNECTOR (PROVEN, version 11) ties them as it makes the connector and
-        reads the size back; SET_FAMILY_CONNECTOR_ROLES (DRAFT, version 9)
+        reads the size back; SET_FAMILY_CONNECTOR_ROLES (PROVEN, version 10)
         sizeParameters changes them.
   15. Configure connector relationships where required.
-     -> SET_FAMILY_CONNECTOR_ROLES (DRAFT, version 9), links= "Inlet > Outlet" - a
+     -> SET_FAMILY_CONNECTOR_ROLES (PROVEN, version 10), links= "Inlet > Outlet" - a
         linked pair passes a system through a coil, a pump or a valve body,
         and only when both are Global ("system=Global" in the same call).
   Connector verification
   Verify each connector individually: correct location, direction,
   orientation, shape, size, classification, flow settings and connectivity
   behaviour.
-     -> REPORT_FAMILY_CONNECTORS (DRAFT) for each in the family;
+     -> REPORT_FAMILY_CONNECTORS (PROVEN) for each in the family;
         connectivity behaviour in a project, Stage 12. A wrong one:
         REMOVE_FAMILY_CONNECTOR (PROVEN), and make it again.
   Never report connectors as correct merely because they exist.
 
   STAGE 8 - NESTED FAMILIES
   1. Identify independent components suitable for nesting.
-     -> no Heron tool: from Stage 0's list.
+     -> no Heron tool: from Stage 0's list - BY DEFAULT EVERY PART (section 0
+        f, the owner's word of 2026-12-18, "maximum families ... all the
+        parts should be nested").
+     * DONE FROM THE START, not only when the geometry fights: each part is
+       its own parametric family - a car's body, engine and tyre, the tyre
+       with its own "Rim Size" - that flexes on its own.
+     * THE HOST KEEPS ONLY the nested parts, the connectors, the outline and
+       Center planes, and the BASE parameters a modeller uses in a project,
+       each LINKED DOWN to the parts it sizes (item 6) - so a project never
+       shows a pile of parameters nobody sets. CONNECTORS STAY ON THE HOST:
+       one in a nested part does not connect in a project.
+     * The part files go in a "01_Nested_Families" folder beside the host's
+       .rfa (section 0 p), the path said in Stage 0's list.
   2. Check whether an existing office family can be reused.
      -> FIND_LIBRARY_FAMILIES (PROVEN), in the library folders the modeller
         names.
@@ -904,9 +1094,14 @@ purpose: |
           (row 5b-361).
        c. These stages build the part in its own window, with
           SET_FAMILY_SETTINGS "Work Plane-Based=yes" so it nests on every
-          release.
-       d. STOP AND SHOW THE MODELLER THE PART. Nothing goes into the host
-          until the modeller says it is right.
+          release; its material parameters are INSTANCE ones (Stage 9 item
+          5), so the host can link them.
+       d. CHECK THE PART YOURSELF before it goes into the host (section 0
+          i and j): FLEX_FAMILY (PROVEN) at its other sizes, and a
+          revit_view_image picture compared with the submittal photo; what
+          is wrong is fixed in its window and looked at again. The build
+          does not stop to ask the modeller about each part - the modeller
+          checks the finished family.
        e. ACTIVATE_DOCUMENT (PROVEN) aimed at the host, with the host's file -
           the host in front again.
        f. SAVE_DOCUMENT (PROVEN, Publish) aimed at the host, documentPath the
@@ -920,7 +1115,7 @@ purpose: |
           point, then count the host's elements of that category against the
           number placed - a stray copy is found by the count (row 5b-350).
   4. Place it at the correct location.
-     -> PLACE_FAMILY_INSTANCES (DRAFT, version 9 - until Group RY is signed, one run behind Keep or Discard, D-119), nested in the family being edited,
+     -> PLACE_FAMILY_INSTANCES (PROVEN, version 10), nested in the family being edited,
         on the plane it sits on - workPlane= a reference plane, or the level.
         A Work Plane-Based family is placed on every release, a level-based
         one only from Revit 2024.
@@ -939,8 +1134,12 @@ purpose: |
      -> ADD_FAMILY_TYPE_PARAMETER (DRAFT) where the family's types choose
         the nested part's TYPE - the 5 kW or the 7 kW motor - and to swap a
         sweep's loaded profile. Refused by revit_change until it is proved;
-        as a MODIFY capability it can be tried once (the last precondition),
-        or the modeller makes the Family Type parameter by hand.
+        as a MODIFY capability it is tried once behind Keep or Discard (the
+        last precondition) and the run kept toward its proof - never handed
+        to the modeller as the plan (section 0 k).
+     * BASE PARAMETERS LINKED DOWN: every host parameter that sizes a part
+       is linked to that part's own parameter here, and each part's
+       material parameter to the host's (Stage 9 item 5).
   7. Configure Shared behaviour only when required.
      -> SET_FAMILY_SETTINGS (PROVEN), in the nested family's own window.
   8. Configure visibility.
@@ -951,7 +1150,9 @@ purpose: |
      -> REPORT_FAMILY_FORMS (PROVEN), which=nested: each nested family's
         type, point, rotation, mirror and linked parameters; FLEX_FAMILY
         (PROVEN) reads every nested family's extent too.
-  Avoid unnecessary nesting and excessive parameter associations.
+  Nest every part (section 0 f); what is avoided is a host parameter that
+  drives nothing and a link that duplicates another - never a part left
+  out or left un-nested to save effort.
 
   STAGE 9 - MATERIALS AND GRAPHICS
   Materials
@@ -969,6 +1170,21 @@ purpose: |
         of twelve.
      * Made before Stage 3, the materials are named on CREATE_FAMILY_FORMS's
        rows (material=) and nothing more is needed.
+     * NEVER AN AUTODESK DEFAULT NAME ("Metal - Steel", "Default"): when the
+       family is loaded, a project material of the SAME NAME wins and the
+       family's own is ignored. Unique names in the pattern
+       Type_Subtype_Differentiator - "Metal_Steel_Galvanised", "Color RAL
+       3000" for a paint-only finish - through materialNames or namePrefix;
+       as FEW materials as the product needs.
+     * THE SHADING COLOUR IS SET BY HAND, never left to "Use Render
+       Appearance" - an averaged texture draws a muddy grey in Shaded
+       (CREATE_STARTER_MATERIALS sets it; SET_MATERIAL_PROPERTIES (DRAFT until Group TC)
+       changes it).
+     * SYSTEM COLOURS (chilled water, fire, supply air) come from the
+       PROJECT's system types and filters, never from a family material: a
+       fitting or accessory takes By Category or ONE material parameter, so
+       those colours read through. A product that IS red - a fire cabinet,
+       an extinguisher - carries its own paint material.
   4. Assign materials to appropriate geometry.
      -> LINK_FAMILY_PARAMETER (PROVEN), forms= the ids, links
         Material=<parameter or material> - once per material, naming every
@@ -977,6 +1193,10 @@ purpose: |
      -> ADD_FAMILY_PARAMETERS (DRAFT until Group TC, Admin) a material parameter, then
         LINK_FAMILY_PARAMETER - when a project must set it per type, the body
         and the neck apart.
+     * IN A NESTED PART THE MATERIAL PARAMETER IS INSTANCE: a type material
+       parameter shows no Associate Family Parameter button, so the host
+       cannot link it. The part's forms are linked to it, and the host's
+       material parameter linked down to it (Stage 8 item 6).
   6. Verify material appearance and assignment.
      -> SET_MATERIAL_APPEARANCE (PROVEN) for a family that will be rendered
         or shown in a Realistic view: materialsNamed the names made (';'
@@ -1002,7 +1222,23 @@ purpose: |
         views= on its CREATE_FAMILY_FORMS row.
      * A part only some types have: LINK_FAMILY_PARAMETER (PROVEN), forms=
        its id, its Visible to that Yes/No parameter.
+     * EVERY PART HAS ITS DETAIL LEVELS (section 0 h), as the form plan
+       gave them: the body at Coarse, Medium and Fine, small parts - bolts,
+       ports, handles, trim - at Medium and Fine or Fine only. That is how
+       a detailed family stays light in a project; a part is never left out
+       instead.
   Plan and Annotation Graphics
+  0. THE PLAN VIEW, AS STAGE 0'S ONE QUESTION SETTLED IT (section 0 d).
+     3D from above: the forms show in plan as they are. A PLAN SYMBOL: its
+     own nested 2D family - a Generic Annotation or a Detail Item, built by
+     DETAIL-FAMILY-CREATION in its own window and saved in
+     "01_Nested_Families" - LOAD_FAMILY (PROVEN) into this family,
+     PLACE_FAMILY_INSTANCES (PROVEN) on Ref. Level, LOCK_NESTED_FAMILY_TO_PLANES
+     (PROVEN) in that plan, shown at the levels the modeller chose, and the
+     3D hidden in plan with SET_FAMILY_FORM_VISIBILITY (PROVEN). A fire
+     item gets one without asking: the drawing's legend symbol, else the
+     NFPA one. Symbolic lines drawn in this family (item 1) are the
+     simpler way for a symbol only this family uses.
   1. Add symbolic lines.
      -> DRAW_FAMILY_SYMBOLIC_LINES (PROVEN) - where a plan must show a SYMBOL
         rather than the body - a valve's bow tie, a fan's circle and cross -
@@ -1015,7 +1251,7 @@ purpose: |
         filled region type to draw with ("It holds: none"): copies "Solid
         Black" from a project open beside it.
   4. Add labels and text.
-     -> ADD_FAMILY_MODEL_TEXT (DRAFT) - a nameplate, a panel's legend, a
+     -> ADD_FAMILY_MODEL_TEXT (PROVEN) - a nameplate, a panel's legend, a
         label that must stand out in 3D: one call for every text, each on a
         named plane at a point in that plane's own two model coordinates,
         its height, depth and material on the row, so it stays editable text.
@@ -1024,8 +1260,9 @@ purpose: |
   6. Check plan symbols and representations.
      -> revit_view_image of the family's plan (Stage 10 E).
      * A family that must flip once placed: ADD_FAMILY_FLIP_CONTROL (PROVEN).
-  Use symbolic graphics instead of detailed 3D geometry when a 2D
-  representation is sufficient.
+  A plan or elevation SYMBOL is added beside the detailed 3D, shown where
+  the 3D is hidden - never instead of modelling the product's parts
+  (section 0 h).
 
   STAGE 10 - FAMILY VERIFICATION
   This stage is mandatory.
@@ -1074,7 +1311,7 @@ purpose: |
         3); dimensions, constraints and locks are shown by Stage 11.
   D. Connector verification
   Verify every connector individually.
-     -> REPORT_FAMILY_CONNECTORS (DRAFT), against Stage 7's list.
+     -> REPORT_FAMILY_CONNECTORS (PROVEN), against Stage 7's list.
   E. Visual verification
   1. Generate or inspect a 3D view image.
   2. Inspect the complete family.
@@ -1136,6 +1373,47 @@ purpose: |
      * EXPORT_VIEW_IMAGE is not the way to look: it writes files for other
        people and needs the Publish switch.
 
+  F. Before every save - wiring and housekeeping (section 0 n and o)
+  1. Every parameter is wired to what it should drive.
+     -> REPORT_FAMILY_CONNECTORS (PROVEN) names the parameter behind each
+        connector's size, flow and loss ("width <- Supply Air Width", "preset
+        flow <- ..."); a value with "no parameter" behind it that a
+        parameter holds is LINKED with LINK_FAMILY_PARAMETER (PROVEN) - a
+        supply air-flow parameter to the supply connector's Flow, a pressure
+        drop to its loss. REPORT_FAMILY_PARAMETERS (PROVEN) lists every
+        parameter, its formula and value; REPORT_FAMILY_FORMS (PROVEN)
+        which=nested gives each nested part's linked parameters. A label,
+        a Visible or a Material that should follow a parameter and does not
+        is linked before the save, never reported as left.
+  2. Housekeeping of what THIS build made - without stopping to ask.
+     -> In the host AND in every nested part this build changed, before
+        that file is saved: a parameter the build made that drives nothing -
+        DELETE_FAMILY_PARAMETERS (PROVEN); a plane or form the build made
+        and no longer uses - DELETE_ELEMENTS (PROVEN, version 6) by the ids
+        the build's own tools gave back, tried first with dry_run=true and
+        expect_from naming the tool that made them, then sent with
+        expectedCount= the dry run's `deleted` count (Q-105, as the
+        delete-by-id method does); then FIND_PURGEABLE_ELEMENTS (PROVEN) for unused materials and
+        types - never a nested part, which reads as unused there.
+     * THE YES FOR IT WAS GIVEN AT STAGE 0'S GATE (Stage 0 item 7, D-245,
+       proposed): the build does not stop again to ask in words. Revit's own
+       "Delete N elements?" box still comes up for every delete and is
+       answered by the modeller (D-142) - never worked round. With the
+       modeller's Ask to Delete switch OFF (D-197) there is no box, so the
+       chat names the leftovers in ONE line and asks ONE yes for all of
+       them.
+     * ONLY WHAT THIS BUILD MADE, known by the ids its own tools returned.
+       Anything that existed before the build - a template's planes, a
+       family the modeller brought, an older part - is ONE yes-or-no
+       question, answered by a typed yes, and left as it is on a no.
+  3. After the save, the .000N backups.
+     -> no Heron tool: Revit's own backups of the files THIS build saved
+        ("<name>.0001.rfa" and on) are sent to the Recycle Bin by the chat's
+        own file tools where it can see the PC's disk - the Recycle Bin, so
+        they can be brought back - and named in the report; where the chat
+        cannot reach the disk it names them for the modeller.
+  4. The plane check of Stage 2 item 6, in the host and each nested part.
+
   STAGE 11 - FLEX TESTING
   For parametric families only:
   1. Create alternative test values.
@@ -1153,7 +1431,7 @@ purpose: |
      -> FLEX_FAMILY (PROVEN): tries the family at each set of sizes, reads
         the geometry back - every solid and every nested family - and puts
         everything back. The connectors at another size:
-        SET_FAMILY_TYPE_VALUES (DRAFT) to that size, REPORT_FAMILY_CONNECTORS
+        SET_FAMILY_TYPE_VALUES (PROVEN) to that size, REPORT_FAMILY_CONNECTORS
         (DRAFT), then the real values back.
      * Last, at sizes that are really different and not square - the only
        step that PROVES the family follows. "The calls did not fail" is not
@@ -1166,6 +1444,12 @@ purpose: |
   Heron's rule: test in a NEW scratch project made for it, never in the
   modeller's job model unless the modeller asks; the family is saved first,
   because a load reads the file.
+  HERON'S TEST PROJECT DEFAULT (section 0 q): made new, SAVED in the family's
+  own folder under "Test" - the path said in Stage 0's list - and KEPT, not
+  closed unsaved; the family is RELOADED into it after every change to the
+  family (LOAD_FAMILY reload=true - the GATE's yes in Stage 0 covers it,
+  D-245, proposed); and a real pipe or duct is joined to EVERY connector
+  (item 8). The final report says whether it is saved.
   1. Load the family into a test project.
      -> CREATE_FAMILY_DOCUMENT (PROVEN, Admin) with a project template (.rte)
         and the .rvt path the modeller names - a .rte makes a project (its
@@ -1173,11 +1457,13 @@ purpose: |
         but not in that run, so read its reply); or a scratch project the
         modeller opens. ACTIVATE_DOCUMENT (PROVEN) and revit_use_this_model to
         work in it; then LOAD_FAMILY (PROVEN) with the .rfa's path. A family
-        of the same name already loaded is refused; reload=true, after a fix,
-        is asked for, never assumed.
+        of the same name already loaded is refused; reload=true replaces it
+        after each change - said once in Stage 0's list, so not asked again
+        each time. The test project is saved with SAVE_DOCUMENT (PROVEN,
+        Publish) after each reload.
   2. Check placement behaviour.
   3. Check hosting behaviour.
-     -> PLACE_FAMILY_INSTANCES (DRAFT, version 9 - until Group RY is signed, one run behind Keep or Discard, D-119) for a level- or work-plane-based
+     -> PLACE_FAMILY_INSTANCES (PROVEN, version 10) for a level- or work-plane-based
         family; PLACE_HOSTED_FAMILY (PROVEN) into a wall, floor, ceiling or
         roof; PLACE_FAMILY_ON_FACE (PROVEN) for a face-based one;
         PLACE_LINE_BASED_FAMILY (PROVEN) for a line-based one. Moving or
@@ -1196,16 +1482,18 @@ purpose: |
         revit_view_image.
   7. Check Type and Instance parameters.
      -> REPORT_PARAMETER_INVENTORY (PROVEN) on the placed instance.
-  8. Check MEP connector connectivity where applicable.
-     -> CREATE_MEP_RUNS (DRAFT, version 4 until NEEDS-CHECKING group RJ
-        proves it - revit_change refuses a DRAFT, D-117; it runs once behind
-        Keep or Discard, D-119) draws a duct or pipe run from the connector's
+  8. Check MEP connector connectivity where applicable - EVERY connector
+     joined to a real pipe or duct of its size (section 0 q); an in-line
+     accessory also seen in a SECTION across the pipe, where a roll about
+     the pipe axis shows (Stage 7).
+     -> CREATE_MEP_RUNS (PROVEN, version 4 - its signed proof is on Revit
+        2020; Revit 2024 and the other releases are owed, NEEDS-CHECKING RJ6) draws a duct or pipe run from the connector's
         point, size first: `800x200: 0,-280,2943; 0,-1500,2943` or
         `d20: -625,120,2870; -1200,120,2870`. With joinEnds=true it joins the
         run's end to the connector it lands on and names the joint - one
         call, no select step (2026-12-01, Revit 2020: a run drawn there
         without it is NOT joined; say what it did);
-        REPORT_CONNECTORS (DRAFT) grades every joint on the placed family -
+        REPORT_CONNECTORS (PROVEN) grades every joint on the placed family -
         what is really plugged in, size, shape and domain; TRACE_CONNECTIVITY
         (PROVEN) walks the system; CONNECT_OPEN_ENDS (PROVEN) joins an end
         that touches but is not joined.
@@ -1240,14 +1528,18 @@ purpose: |
         REPORT_FAMILY_TYPE_CATALOG (PROVEN) list the parameters and types;
         SET_FAMILY_TYPE_VALUES renames a type. Renaming the family's file once
         it has one: no Heron tool - the modeller does it.
+     * THE MODELLER'S NAMING WINS (section 0 s): the job's own convention
+       first, then the office's; a generic standards check reports, and
+       never renames.
   5. Check file location.
      -> the path the family was made or saved at (CREATE_FAMILY_DOCUMENT's
         savePath, SAVE_DOCUMENT's saveAskedTo); FIND_LIBRARY_FAMILIES
         (PROVEN) finds it by name in the folder.
      * Lightweight: FIND_PURGEABLE_ELEMENTS (PROVEN) lists what the family
        holds unused - but a family nested in another reads as unused, so a
-       nested part is never purged from that list; deleting any of it is the
-       modeller's yes (section 5).
+       nested part is never purged from that list. What THIS build made and
+       left unused was removed at Stage 10 F under the GATE's yes; anything
+       older is the modeller's own yes (section 5).
      * SET_FAMILY_PREVIEW_VIEW (PROVEN) sets the view the preview picture is
        taken from at the next save.
   6. Save the family.
@@ -1266,6 +1558,16 @@ purpose: |
   11. Report unresolved issues.
   12. Report any assumptions approved by the modeller.
      -> section 6.
+  13. Close what is not needed (section 0 r).
+     -> SAVE_DOCUMENT (PROVEN, Publish), documentPath each family, nested
+        part and test window this build opened, closeWindow=true - saved,
+        then closed - keeping open only the modeller's project, or the test
+        model where the modeller has no project open. Revit lets no tool
+        close the window in front: ACTIVATE_DOCUMENT (PROVEN) puts the one
+        kept in front first. A test model Heron made that should NOT be kept
+        is CLOSE_TEST_MODEL (PROVEN, Admin) - asked in Revit's own box; the
+        owner's test project is kept (Stage 12), so it is saved, not closed
+        unsaved.
   SAVE RULE
   Heron saves once a change is kept.
   Use Ctrl+S only if the normal save operation is refused or unsuccessful.
@@ -1317,7 +1619,7 @@ purpose: |
         sized by - a Length, or a Duct Size or Pipe Size parameter - and any
         a project must schedule.
   6. Create the first type and enter supplied values.
-     -> SET_FAMILY_TYPE_VALUES (DRAFT): the connector sizes' values, before
+     -> SET_FAMILY_TYPE_VALUES (PROVEN): the connector sizes' values, before
         any connector is made.
   7. Establish only the reference planes required for geometry and
      connectors.
@@ -1349,7 +1651,7 @@ purpose: |
      -> ADD_FAMILY_CONNECTOR (PROVEN, version 11), with form= the spigot's id and
         facing= the way it points, facePlane left out (Stage 7 items 2 and
         3); an electrical connector's sizeParameters
-        given EMPTY. Then SET_FAMILY_CONNECTOR_ROLES (DRAFT, version 9): flow direction,
+        given EMPTY. Then SET_FAMILY_CONNECTOR_ROLES (PROVEN, version 10): flow direction,
         links, Allow Slope Adjustments, and an electrical connector's values
         (Stage 7).
   12. Configure Object Styles and Subcategories.
@@ -1374,6 +1676,14 @@ purpose: |
   Do not force unnecessary parametric controls or flex testing into
   fixed-size families: Stage 2 beyond the planes it needs, Stage 5, Stage 11
   and a type catalogue are left out, because no size moves.
+  Section 0 holds here as everywhere: the whole submittal listed first, the
+  sizes' sources in its order, the form plan, the plan-view question,
+  detail like the real product, a picture after every part, the plane
+  styles, OmniClass set, Stage 10 F's wiring and housekeeping, the kept
+  test project with every connector joined, the windows closed and the
+  full report. Nesting the parts is the default here too; a part with no
+  size of its own still nests as a fixed part where the modeller's
+  standard asks for it.
 
 
   5. FAMILY CREATION BEHAVIOUR RULES
@@ -1385,12 +1695,12 @@ purpose: |
     * Work in logical stages.
     * Verify each geometry group.
     * Inform the modeller after each major stage.
-    * Stop when essential information is missing.
+    * Work on without stopping between parts (section 0 j).
     * Stop when an operation produces an unexpected result.
     * Preserve successfully saved work.
     * Use existing office resources where applicable.
-    * Keep families lightweight and efficient.
-    * Avoid unnecessary geometry, nesting, voids and arrays.
+    * Keep families efficient by detail levels and nesting, never by
+      leaving parts out (section 0 f, h); avoid duplicate geometry.
     * Avoid importing unnecessary CAD or SAT geometry into the final family.
     * Prefer native Revit geometry.
     * Maintain the correct family origin.
@@ -1409,8 +1719,9 @@ purpose: |
     * Report a successful save without verifying the file.
     * Claim completion without visual and technical verification.
   And Heron's own: a delete - a form, an underlay, a parameter, anything
-  purged - waits for the modeller's yes for that delete (Constitution 7); a
-  change is taken back with Revit's own Undo, never with a second change.
+  purged - waits for the modeller's yes for that delete (Constitution 7) -
+  for this build's own leftovers, the Stage 0 GATE yes (Stage 10 F, D-245);
+  a change is taken back with Revit's own Undo, never with a second change.
 
 
   6. COMMUNICATION WITH THE MODELLER
@@ -1434,7 +1745,10 @@ purpose: |
     7. Visual inspection status.
     8. Flex testing status, if applicable.
     9. Project testing status.
-    10. Final RFA save and file verification.
+    10. Final RFA save and file verification - its path.
+    11. The nested folder and parts. 12. The test model, saved or not.
+    13. What housekeeping removed. 14. The OmniClass set. 15. Which planes
+        take dimensions in a project (Stage 2 item 5).
   Only report COMPLETED when every mandatory check for that family type has
   passed. Otherwise report PARTIALLY COMPLETED or FAILED, with the reason.
     * After each geometry group, one line: what is now in Revit.
@@ -1446,7 +1760,7 @@ purpose: |
 
   MODEL -> VERIFY -> REPORT -> CONTINUE
   Never sacrifice accuracy for speed.
-  Never sacrifice family performance for unnecessary detail.
+  Never trade the product's real detail for speed (section 0 h).
   Never sacrifice modeller control by making unapproved assumptions.
   The final result must be a reliable, clean and production-ready Revit
   family.
@@ -1461,6 +1775,8 @@ purpose: |
 # list, and heron_skill.validate refuses a line missing, written twice or out
 # of order, so a heading reworded above has to be reworded here too.
 stages:
+  - {stage: defaults, starts: "0. HERON'S FAMILY DEFAULTS - FROM THE OWNER'S STANDING RULES (2026-12-18, D-245)"}
+  - {starts: "1. OBJECTIVE"}
   - {stage: classification, starts: "2. FAMILY CLASSIFICATION"}
   - {starts: "3. FAMILY CREATION WORKFLOW"}
   - {stage: "0", starts: "STAGE 0 - INFORMATION AND PREPARATION"}
@@ -1641,7 +1957,7 @@ offered-when-said:
 # useful instead of deep inside a transaction (docs/09 s2).
 preconditions:
   - the family to build is open in front in the Family Editor, opened by the modeller from the template the job needs - or Heron makes it in Stage 0 with CREATE_FAMILY_DOCUMENT from the template and the .rfa path the modeller names; Heron never picks a template or a path itself
-  - every size, parameter name and type name has been given for THIS request - a picture or a sketch alone gives none of them
+  - every size has a source for THIS request - written in the submittal or the maker's drawing, scaled from that drawing, read from the maker's own data online, or a typical proposal the modeller accepted at Stage 0's GATE (section 0 c) - and the parameter and type names are the modeller's or the job's convention; a photo or a sketch alone gives shape, never a size
   - the family is not yet built - rebuilding one that already has labelled dimensions leaves the old labels behind to fight the new ones
   - this chat is on the family in front - a chat that worked on another model moves with revit_use_this_model first, because revit_read reads the model the chat is pinned to, not the one in front
   - a step whose capability is DRAFT - the list of uses served beside this method says which - is refused by revit_change when it CHANGES the model (D-117); a DRAFT of MODIFY risk can only be tried once with the bridge client's try-once, on a family saved first with nothing unsaved, and stays only if the modeller presses Keep in Revit (D-119, D-121) - never on a family a project already uses; a DRAFT of Admin or Publish risk cannot be tried at all, so its step says what to do meanwhile. A DRAFT READ is not refused - revit_read runs it and its answer says DRAFT - and neither is a DRAFT that only changes what is on screen, which revit_show runs and labels the same way; use either, and because it is unproven, confirm what matters another way

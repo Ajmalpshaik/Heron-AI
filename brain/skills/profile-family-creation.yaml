@@ -22,6 +22,15 @@ purpose: |
   PROFILE FAMILY CREATION - the owner's family creation standard (Ajmal PS,
   2026-11-28) for a profile, with the Heron tool for every step under it.
 
+  HERON'S FAMILY DEFAULTS (D-245) HOLD HERE WHERE THEY FIT THIS KIND OF
+  FAMILY (2026-12-18): family-creation's section 0, its stage
+  "defaults" - the sources of sizes and the internet used without asking,
+  the plan before the first line or form, a picture after each part,
+  Heron's plane styles and Is Reference, OmniClass set where the
+  category has one, housekeeping of the build's own leftovers, the
+  windows closed and the full report. Nesting, connectors and the
+  pipe test apply only where this family has them.
+
   HOW TO READ IT. family-creation's rules hold here wherever they fit; this
   method says what a profile does differently and POINTS to a shared stage -
   heron_method(job="family-creation", stage="2") serves its Stage 2 - rather
@@ -87,14 +96,14 @@ purpose: |
   2. The sizes as parameters, their values FIRST, then formulas -
      family-creation Stage 1 items 4 to 14.
      -> REPORT_SHARED_PARAMETER_FILE (PROVEN) first, ADD_FAMILY_PARAMETERS
-        (DRAFT until Group TC, Admin), SET_FAMILY_TYPE_VALUES (DRAFT), SET_FAMILY_FORMULA
+        (DRAFT until Group TC, Admin), SET_FAMILY_TYPE_VALUES (PROVEN), SET_FAMILY_FORMULA
         (PROVEN).
 
   STAGE 2 - REFERENCE FRAMEWORK
   family-creation Stage 2 items 2 and 4 to 8, in the profile's one plan:
   -> CREATE_REFERENCE_PLANES (PROVEN) on every edge a size moves;
      SET_FAMILY_PLANE_REFERENCE (PROVEN), with Heron's default plane colours;
-     then LABEL_FAMILY_DIMENSION (DRAFT) between them. Whether that tool,
+     then LABEL_FAMILY_DIMENSION (PROVEN) between them. Whether that tool,
      written for a 3D family's plan and elevation, labels a profile's two
      directions in its one plan is NEEDS-CHECKING BV11: where it refuses, the
      modeller labels that dimension by hand.
@@ -109,7 +118,7 @@ purpose: |
   STAGE 4 - FAMILY VERIFICATION AND FLEX
   This stage is mandatory.
   1. Read back every line.
-     -> REPORT_FAMILY_FORMS (DRAFT, version 8), which=2d: each line's ends in
+     -> REPORT_FAMILY_FORMS (PROVEN, version 8), which=2d: each line's ends in
         millimetres and what holds it - "locked along ...", "labelled ..." -
         against Stage 0's list: closed loops, every edge a size moves locked.
   2. LOOK AT IT: revit_view_image of the profile's view, a read (D-123).

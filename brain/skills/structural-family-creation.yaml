@@ -24,6 +24,16 @@ purpose: |
   of any section, or a STRUCTURAL COLUMN. The owner's family creation standard
   (Ajmal PS, 2026-11-28), with what a structural family adds.
 
+  HERON'S FAMILY DEFAULTS (D-245) HOLD HERE (2026-12-18): family-creation's
+  section 0, its stage "defaults" - the whole submittal listed first,
+  the internet used without asking, the form plan, every part its own
+  nested family, detail like the real product with Coarse, Medium and
+  Fine, a picture after every part, Heron's plane styles and Is
+  Reference, OmniClass set, every parameter wired, housekeeping of the
+  build's own leftovers, a kept test project with every connector
+  joined, the windows closed and the full report. Where a line below
+  says otherwise, section 0 wins.
+
   HOW TO READ IT. This method keeps family-creation's stages, in their order,
   and says only what a structural family adds. "family-creation Stage N" is
   served by heron_method(job="family-creation", stage=N): follow that stage
@@ -110,12 +120,14 @@ purpose: |
      holds.
      -> REPORT_FAMILY_TEMPLATE (PROVEN), its classificationCodes line, run
         again after any category change; SET_FAMILY_SETTINGS (PROVEN)
-        "OmniClass Number=<code>" once the modeller confirms it - never
-        guessed (D-33).
+        "OmniClass Number=<code>" - SET, never left blank: the office list's
+        code, else the one Revit's taxonomy gives that fits, named in Stage
+        0's list and the report (family-creation Stage 1 item 3, D-33 asks
+        once).
   2. The section's parameters, as TYPE lengths - depth, width, web and
      flange thickness.
      -> REPORT_SHARED_PARAMETER_FILE (PROVEN) first; ADD_FAMILY_PARAMETERS
-        (DRAFT until Group TC, Admin); SET_FAMILY_TYPE_VALUES (DRAFT), every value before
+        (DRAFT until Group TC, Admin); SET_FAMILY_TYPE_VALUES (PROVEN), every value before
         any label.
   3. A whole steel range.
      -> WRITE_FAMILY_SIZE_TABLE (PROVEN) from the modeller's CSV, with
@@ -138,7 +150,7 @@ purpose: |
      a beam, the plan for a column.
      -> CREATE_REFERENCE_PLANES (PROVEN); SET_FAMILY_PLANE_REFERENCE (PROVEN),
         Heron's default gray for every plane the build adds;
-        LABEL_FAMILY_DIMENSION (DRAFT) for each size.
+        LABEL_FAMILY_DIMENSION (PROVEN) for each size.
 
   STAGE 3 - GEOMETRY CREATION
   family-creation Stage 3 holds, group by group. A structural family adds:
@@ -147,7 +159,7 @@ purpose: |
      -> CREATE_FAMILY_FORMS (PROVEN): a kind=extrusion row on a plane facing
         left or right (the section in Y,Z), locked in Stage 5.
   2. The template's SAMPLE extrusion, once the new section reads back.
-     -> REPORT_FAMILY_FORMS (PROVEN) for its id; DELETE_ELEMENTS (DRAFT, version 6 since 2026-12-03, row 5b-2140 - revit_change refuses it, dry run included, until NEEDS-CHECKING Group QV is run (D-117)) on
+     -> REPORT_FAMILY_FORMS (PROVEN) for its id; DELETE_ELEMENTS (PROVEN, version 6) on
         the modeller's yes for that delete (Constitution 7) - tried first
         with dry_run=true and expect_from="report-family-forms where
         which=<its id>", so the yes names Revit's own count, then sent with
@@ -180,7 +192,7 @@ purpose: |
      -> LOCK_FORM_TO_PLANES (PROVEN). A part MEANT to follow the top is locked
         to Upper Ref. Level on purpose.
   3. A round section.
-     -> LABEL_FAMILY_RADIUS (DRAFT); LINK_FAMILY_PARAMETER (PROVEN) for a
+     -> LABEL_FAMILY_RADIUS (PROVEN); LINK_FAMILY_PARAMETER (PROVEN) for a
         form's own field.
 
   STAGE 6 - VOIDS AND ARRAYS
@@ -194,10 +206,11 @@ purpose: |
   (DRAFT, version 11).
 
   STAGE 8 - NESTED FAMILIES
-  family-creation Stage 8, unchanged: PLACE_FAMILY_INSTANCES (DRAFT, version 9 - until Group RY is signed, one run behind Keep or Discard, D-119),
+  family-creation Stage 8, unchanged: PLACE_FAMILY_INSTANCES (PROVEN, version 10),
   LOCK_NESTED_FAMILY_TO_PLANES (PROVEN), ADD_FAMILY_TYPE_PARAMETER (DRAFT -
-  refused by revit_change until proved; try it once, or the modeller makes
-  the Family Type parameter by hand).
+  refused by revit_change until proved; try it once behind Keep or Discard and keep the run toward its proof -
+        never a by-hand step as the plan (family-creation, the owner's
+        standing rules)).
 
   STAGE 9 - MATERIALS AND GRAPHICS
   family-creation Stage 9 holds. A structural family adds:
@@ -229,7 +242,7 @@ purpose: |
         - asked for and never assumed; Cut Length read with
         REPORT_PARAMETER_INVENTORY as family-creation Stage 12 item 7.
   3. A column placed between two levels must follow both.
-     -> PLACE_FAMILY_INSTANCES (DRAFT, version 9 - until Group RY is signed, one run behind Keep or Discard, D-119), structuralType column, on its base
+     -> PLACE_FAMILY_INSTANCES (PROVEN, version 10), structuralType column, on its base
         level with `topLevelName` its top level; or the modeller places it by
         hand.
      -> moving a level and watching the column follow: no Heron tool yet -
