@@ -51,13 +51,18 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "mcp", "server"))
 sys.path.insert(0, os.path.join(ROOT, "mcp", "client"))
 sys.path.insert(0, os.path.join(ROOT, "tests", "support"))
+import scratch_audit                                            # noqa: E402
+
+# A suite that may import the server keeps its audit lines out of the real
+# log; this names HERON_KNOWLEDGE below, so it plants at module level.
+scratch_audit.plant()
+import heron_tools                                              # noqa: E402
 
 FAILURES = []
 SKIPPED = 3
 PREFIX = "outcome: "
 TAIL = " - "
 
-SERVER = os.path.join(ROOT, "mcp", "server", "heron_mcp_server.py")
 PINNED = os.path.join(ROOT, "mcp", "server", "heron_pinned_model.py")
 CORE = os.path.join(ROOT, "mcp", "server", "heron_server_core.py")
 CARD = os.path.join(ROOT, "brain", "fragments", "activate-document")
@@ -113,7 +118,7 @@ def card_line(key):
 def the_wiring():
     print()
     print("1. revit_show aims a switch of the window in front at no model (fault 1)")
-    text = read(SERVER)
+    text = heron_tools.server_text()      # every file of the server, whole (row 5b-2039)
     body = code_only(body_of(text, "revit_show") or "")
     check("session_switch = _switches_the_session(capability)" in body,
           "revit_show asks whether the card switches the window in front")

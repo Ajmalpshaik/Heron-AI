@@ -603,6 +603,9 @@ jobs:
           #                            (docs/04 8.12)
           #   test_served_claims.py    what the server serves against what it
           #                            claims
+          #   test_show_switch.py      revit_show switching the window in front
+          #                            and a card's own no, against a stand-in
+          #                            Revit (row 5b-2281)
           #   test_sheet_list_tool.py  the chat's heron_sheet_list tool (docs/48
           #                            s5 item 7); the reader is test_sheet_list.py's
           #
@@ -654,6 +657,7 @@ jobs:
             test_mcp_stdio.py \
             test_outcome_line.py \
             test_served_claims.py \
+            test_show_switch.py \
             test_sheet_list_tool.py \
             | sort > "$RUNNER_TEMP/needs-mcp-sdk.txt"
 
