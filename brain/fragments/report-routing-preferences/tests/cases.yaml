@@ -32,7 +32,20 @@ positive:
   - given: version 2, a rule holding two size windows
     expect: both windows on its line, joined by +, where version 1 showed only the last
 
+  - given: >
+      version 3 (row 5b-2273) - NOTHING selected, a project with pipe and duct
+      types, through revit_read
+    expect: >
+      runs - not refused for elements never supplied - typesReported equals
+      the model's pipe types plus duct types, and the first finding says
+      nothing was handed in so every pipe and duct type was read
+
 negative:
+  - given: version 3 - one pipe selected
+    expect: >
+      only that pipe's type is reported, and the first finding does NOT say
+      every type was read
+
   - given: a pipe type with NO cap rule
     expect: >
       "NO RULE - this type cannot place a Caps at all" LISTED, not omitted. THIS

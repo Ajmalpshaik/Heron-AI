@@ -136,7 +136,7 @@ purpose: |
         Keep or Discard (D-119), or the modeller draws the runs by hand.
   5. Fit every joint in one call: the transition on each outlet, a tap for
      every branch, an elbow onto every diffuser.
-     -> FIT_MEP_JOINTS (PROVEN), on what step 4 drew: it fits them all or
+     -> FIT_MEP_JOINTS (DRAFT since 2026-12-18, Group TI owed), on what step 4 drew: it fits them all or
         rolls back and names the joint that would not fit - most often "no
         room". Say its words; never retry round them.
   6. Join the drops to the diffuser necks and the mains to the unit outlets.

@@ -125,6 +125,15 @@ positive:
 
 negative:
   - given: >
+      version 4 (row 5b-2272) - mode swap, group Unions, partName a scratch
+      pipe-fitting family whose connectors were deleted, on a pipe type, run
+      as a dry run
+    expect: >
+      the swap reads back as asked AND the second finding is a WARNING that
+      the part has 0 pipe connector(s) and a Unions part needs 2. Swapped to
+      M_Coupling - Generic instead: no warning - the negative to that positive
+
+  - given: >
       version 2 (5b-1120), THE CASE THE ROW IS ABOUT, Group NL. The same
       project and duct type, group Elbows, partName "Standard" - the type name
       both families share
