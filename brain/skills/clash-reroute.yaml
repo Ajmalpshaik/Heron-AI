@@ -100,7 +100,7 @@ purpose: |
 
   STAGE 3 - FIT THE ELBOWS
   4. Fit the four elbows on the five pieces.
-     -> FIT_MEP_JOINTS (PROVEN), handed the five `runs`: it fits all four or
+     -> FIT_MEP_JOINTS (DRAFT since 2026-12-18, Group TI owed), handed the five `runs`: it fits all four or
         rolls back and names the one that would not fit - most often "no
         room" for the fitting. Say its words; never retry round them.
 

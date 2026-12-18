@@ -1001,6 +1001,67 @@ def disk_refusal(door, capability, source):
             % (capability, found.lstrip("."), door))
 
 
+# THE REVIT CALLS REFUSED WHILE THE DOCUMENT IS MODIFIABLE - row 5b-2269.
+# Each throws "The active document is currently modifiable" (or "Close the
+# transaction before calling EditFamily") when a transaction is open, and the
+# change door opens one round every card that declares nothing else. Found by
+# name in the code, as `_DISK_WRITE` is, so a comment or a string naming one
+# does not count.
+_REFUSED_IN_TRANSACTION = re.compile(r"\.(OpenAndActivateDocument|EditFamily)\s*\(")
+
+#: The needs that say how a card runs with no transaction open round it: D-125's
+#: none-open-in-the-group, D-192's no group at all, and D-112's own edit scope.
+_RUNS_WITHOUT_TRANSACTION = (NO_TRANSACTION_NEED, "noGroupOpen", "editScopeFailures")
+
+
+def transaction_refusal(declared, needs, source, capability):
+    """
+    Why revit_change will not send this EXECUTE card - its code makes a Revit
+    call refused while a transaction is open, and nothing it declares keeps one
+    from being opened round it - or None when it may go.
+
+    ROW 5b-2269. `revit_change` sent ACTIVATE_DOCUMENT, declared EXECUTE, as a
+    change: inside a transaction, where Revit refused `OpenAndActivateDocument`
+    with "The active document is currently modifiable" and the chat read
+    NOTHING CHANGED for a job revit_show does in one call. revit_read turns an
+    EXECUTE card away before anything is sent; this door sent it.
+
+    NARROWER THAN ROW 5b-1161, ON PURPOSE. That row (issue #927) asks the owner
+    whether everything below MODIFY leaves this door, and `below_refusal` says
+    what stands on EXECUTE running here: saved commands, OPEN_VIEW under D-125,
+    OPEN_FAMILY_FOR_EDITING. None of them is caught: this refuses only a card
+    that CANNOT run here, because the call it exists to make is refused inside
+    a transaction and it declares none of `_RUNS_WITHOUT_TRANSACTION`.
+
+    NOT "RUN IT WITH NO TRANSACTION" INSTEAD. `noTransactionOpen` keeps the
+    group, and `OpenAndActivateDocument` inside one threw "An internal error
+    has occurred" on Revit 2024 (OPEN_FAMILY_FOR_EDITING's NY3, row 5b-1820);
+    `noGroupOpen` is for an Admin or a Publish job only (D-192).
+
+    `declared` is the card's `risk:` word, `needs` its contract needs as the
+    client reads them (None when unreadable - `risk_refusal` and the door's own
+    contract check refuse that), `source` its C#. Pure, so
+    tests/test_read_door.py runs it over the library.
+    """
+    if level_named(declared) != EXECUTE or needs is None:
+        return None
+    names = set()
+    for need in needs:
+        name = need.get("name") if isinstance(need, dict) else need
+        if name:
+            names.add(name)
+    if names.intersection(_RUNS_WITHOUT_TRANSACTION):
+        return None
+    found = _REFUSED_IN_TRANSACTION.search(code_only(source or ""))
+    if found is None:
+        return None
+    return ("'%s' is declared EXECUTE and its code calls %s, which Revit refuses while "
+            "a transaction is open - \"The active document is currently modifiable\". "
+            "revit_change runs every change inside one, so it would only fail there. "
+            "Nothing has been sent to Revit. revit_show runs it - with Changes off, and "
+            "no transaction open." % (capability, found.group(1)))
+
+
 
 # THE SAFETY LABELS MCP LETS A SERVER PUT ON A TOOL, in the protocol's own
 # spelling. A host reads them to decide what it may call without asking - and
