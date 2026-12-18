@@ -1966,3 +1966,7 @@ Step 6 is finished, and not before. At that point:
 ## Group SZ - COPY_FILLED_REGION_TYPE version 1 copies a filled region type from an open project into the family in front - BUILT, NOT RUN IN REVIT (2026-12-15)
 
 **Its own file:** [`needs-checking/group-sz.md`](needs-checking/group-sz.md)
+
+## Group TC - three small fixes from the gate valve build: a missing save folder, unique ids typed for FILTER_ELEMENTS_BY_ID, and `=` in connector links - BUILT, NOT RUN IN REVIT (2026-12-18)
+
+**Its own file:** [`needs-checking/group-tc.md`](needs-checking/group-tc.md)

@@ -7920,6 +7920,11 @@ namespace Heron.Revit.Addin
         ///
         /// ELEMENT TYPES TOO, in the one walk: an id an earlier answer printed
         /// may be a type's, and the walk stops as soon as every id is found.
+        ///
+        /// A UNIQUE ID (row 5b-2270) - the long "921d522a-...-00001944" the
+        /// family form tools print - is found by Document.GetElement(string),
+        /// which builds no ElementId either, and is on every release. A number
+        /// and a unique id naming one element are refused, as an id typed twice.
         /// </summary>
         internal static object ElementsWithTypedIds(Document doc, List<string> typed,
                                                    out string problem)
@@ -7932,15 +7937,30 @@ namespace Heron.Revit.Addin
             var found = new ElementId[typed.Count];
             var left = typed.Count;
 
-            var everything = new LogicalOrFilter(new ElementIsElementTypeFilter(false),
-                                                 new ElementIsElementTypeFilter(true));
-            foreach (var id in new FilteredElementCollector(doc).WherePasses(everything)
-                                                                .ToElementIds())
+            // ROW 5b-2270: A UNIQUE ID IS LOOKED UP BY ITSELF - GetElement(string)
+            // builds no ElementId, and the walk below is only for numbers.
+            for (var i = 0; i < typed.Count; i++)
             {
-                int slot;
-                if (!at.TryGetValue(id.ToString(), out slot) || found[slot] != null) continue;
-                found[slot] = id;
-                if (--left == 0) break;
+                if (!HeronBindingNote.IsUniqueId(typed[i])) continue;
+                Element byUnique = null;
+                try { byUnique = doc.GetElement(typed[i]); }
+                catch (Exception) { byUnique = null; }
+                if (byUnique != null) found[i] = byUnique.Id;
+                left--;
+            }
+
+            if (left > 0)
+            {
+                var everything = new LogicalOrFilter(new ElementIsElementTypeFilter(false),
+                                                     new ElementIsElementTypeFilter(true));
+                foreach (var id in new FilteredElementCollector(doc).WherePasses(everything)
+                                                                    .ToElementIds())
+                {
+                    int slot;
+                    if (!at.TryGetValue(id.ToString(), out slot) || found[slot] != null) continue;
+                    found[slot] = id;
+                    if (--left == 0) break;
+                }
             }
 
             var missing = new List<string>();
@@ -7951,6 +7971,21 @@ namespace Heron.Revit.Addin
             {
                 problem = HeronBindingNote.TypedIdsNotFound(missing, typed.Count, doc.Title);
                 return null;
+            }
+
+            // A NUMBER AND A UNIQUE ID FOR ONE ELEMENT (row 5b-2270) - the text
+            // check could not see it, so it is refused here, as one typed twice.
+            var firstTyped = new Dictionary<string, string>(StringComparer.Ordinal);
+            for (var i = 0; i < found.Length; i++)
+            {
+                var key = found[i].ToString();
+                string earlier;
+                if (firstTyped.TryGetValue(key, out earlier))
+                {
+                    problem = HeronBindingNote.TypedIdsSameElement(earlier, typed[i]);
+                    return null;
+                }
+                firstTyped[key] = typed[i];
             }
 
             return new List<ElementId>(found);

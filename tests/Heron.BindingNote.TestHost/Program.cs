@@ -454,6 +454,7 @@ namespace Heron.BindingNote.TestHost
         /// <summary>
         /// FRAGMENT-ISSUES 5b-441: element ids TYPED as digits for
         /// `elementIds`, kept as TEXT and refused whole when any part is wrong.
+        /// Row 5b-2270: or as the long unique id.
         ///
         /// By reflection for Foreign's reason: on the code before the row the
         /// rules do not exist, and these fail as checks, not as a build error.
@@ -524,6 +525,36 @@ namespace Heron.BindingNote.TestHost
                   "and that nothing was bound - the found one is not bound alone");
             Check(notFoundRule.Invoke(null, new object[] { new List<string>(), 3, "Project1" }) == null,
                   "nothing missing is no refusal");
+
+            // ROW 5b-2270: THE LONG UNIQUE ID the family form tools print is an
+            // id too, kept as text, and may sit beside a number in one list.
+            const string Unique = "921d522a-3b4c-4d5e-8f60-718293a4b5c6-00001944";
+            var unique = typed(Unique);
+            Check(unique.Item2 == null && unique.Item1 != null && unique.Item1.Count == 1
+                  && unique.Item1[0] == Unique,
+                  "a unique id typed is one TEXT, as typed - got \"" + unique.Item2 + "\"");
+            var both = typed("8453537, " + Unique);
+            Check(both.Item2 == null && both.Item1 != null && both.Item1.Count == 2,
+                  "a number and a unique id in one list are two ids - got \"" + both.Item2 + "\"");
+            Check(typed(Unique + ", Level 1").Item2 != null,
+                  "a unique id beside a name refuses the list, as a number does");
+            Check(typed("921d522a-3b4c-4d5e-8f60").Item1 == null
+                  && typed("921d522a-3b4c-4d5e-8f60").Item2 == null,
+                  "a part of a unique id is not one - left to the other rules");
+            Check(typed("921d522g-3b4c-4d5e-8f60-718293a4b5c6-00001944").Item1 == null,
+                  "a letter past 'f' is not hex - not a unique id");
+            Check(typed(Unique + ", " + Unique).Item2 != null,
+                  "a unique id typed twice is refused");
+            var sameRule = typeof(HeronBindingNote).GetMethod("TypedIdsSameElement", Rule);
+            Check(sameRule != null, "and a refusal for a number and a unique id naming one element");
+            if (sameRule != null)
+            {
+                var same = (string)sameRule.Invoke(null, new object[] { "6900", Unique }) ?? "";
+                Check(same.IndexOf("6900", StringComparison.Ordinal) >= 0
+                      && same.IndexOf(Unique, StringComparison.Ordinal) >= 0
+                      && same.IndexOf("NOTHING WAS BOUND", StringComparison.Ordinal) >= 0,
+                      "it names both and says nothing was bound - got \"" + same + "\"");
+            }
 
             var write = (string)writeRule.Invoke(null, new object[] { "elementIds" }) ?? "";
             Check(write.IndexOf("FILTER_ELEMENTS_BY_ID", StringComparison.Ordinal) >= 0

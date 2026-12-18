@@ -26,6 +26,9 @@
 // after a throw the document in front is read back. `opened` is true only when that document
 // is the .rfa just written and no window on that file was open before the
 // run; `problem` is kept for a real failure.
+//
+// VERSION 4: A MISSING `saveFolder` IS MADE, and one that cannot be made is
+// refused naming it, before anything is opened (row 5b-2269).
 
 var findings = new List<string>();
 var opened = false;
@@ -80,13 +83,38 @@ else
         }
         else
         {
-            Document familyDocument = null;
-            try { familyDocument = doc.EditFamily(family); }
+            // VERSION 4 (row 5b-2269): A FOLDER THAT IS NOT THERE YET IS MADE,
+            // before the family is opened - so a folder that cannot be made
+            // never leaves an invisible family document behind, and a wrong
+            // family name never leaves an empty folder. Until then SaveAs
+            // threw Revit's raw COleException 0x80030002 for a missing folder.
+            var folderReady = true;
+            try
+            {
+                if (!System.IO.Directory.Exists(folder))
+                {
+                    System.IO.Directory.CreateDirectory(folder);
+                    findings.Add(string.Format("The folder {0} was not there, so it was made.", folder));
+                }
+            }
             catch (Exception error)
             {
-                problem = error.Message;
-                findings.Add(string.Format("'{0}' could not be opened for editing: {1}",
-                    wanted, error.Message));
+                folderReady = false;
+                problem = string.Format("The folder {0} is not there and could not be made: {1}",
+                    folder, error.Message);
+                findings.Add(problem + " Name a folder that exists, or one on a drive that can be written to.");
+            }
+
+            Document familyDocument = null;
+            if (folderReady)
+            {
+                try { familyDocument = doc.EditFamily(family); }
+                catch (Exception error)
+                {
+                    problem = error.Message;
+                    findings.Add(string.Format("'{0}' could not be opened for editing: {1}",
+                        wanted, error.Message));
+                }
             }
 
             if (familyDocument != null)

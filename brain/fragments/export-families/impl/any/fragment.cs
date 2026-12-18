@@ -50,11 +50,29 @@ Func<string, string> cleanName = name =>
     return kept.ToString().Trim();
 };
 
+// VERSION 3 (row 5b-2269): A FOLDER THAT IS NOT THERE YET IS MADE, once,
+// before any family is opened. Until then every family failed on its own with
+// "the save failed" and no word that the folder was missing.
+var folderReady = target.Length > 0;
+if (folderReady)
+{
+    try
+    {
+        if (!System.IO.Directory.Exists(target)) System.IO.Directory.CreateDirectory(target);
+    }
+    catch (Exception error)
+    {
+        folderReady = false;
+        refused.Add("The folder " + target + " is not there and could not be made: " + error.Message
+            + " Name a folder that exists, or one on a drive that can be written to. Nothing was saved.");
+    }
+}
+
 if (target.Length == 0)
 {
     refused.Add("No folder was given, so there is nowhere to save to.");
 }
-else
+else if (folderReady)   // when it is not, the refusal above names the folder
 {
     var families = new List<Family>();
     foreach (var element in new FilteredElementCollector(doc).OfClass(typeof(Family)))
@@ -123,7 +141,7 @@ else
             savedAs[name] = fileName + ".rfa";
             saved++;
         }
-        catch { refused.Add(name + ": the save failed."); }
+        catch (Exception error) { refused.Add(name + ": the save failed - " + error.Message); }
         finally
         {
             // Closed WITHOUT saving again - the save above is the save. This

@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-EXP-018
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -13,7 +13,14 @@ capability: EXPORT_FAMILIES
 # was run inside the write path's transaction group, where Revit refuses
 # EditFamily - every family came back "Revit refused to open it for editing"
 # on Revit 2020 and 2024 (rows 21, 5b-1407, 5b-1411). The C# did not move.
-version: 2
+version: 3
+# VERSION 3 (2026-12-18, row 5b-2269) - A MISSING folder IS MADE, once,
+# before any family is opened, and DRAFT that day. Until then each family
+# failed alone with "the save failed" and no word that the folder was not
+# there (the same gap as OPEN_FAMILY_FOR_EDITING's, found 2026-12-17). A
+# folder that cannot be made is ONE refusal naming it, and nothing is saved;
+# a save that still fails now carries Revit's own words. Version 2's proof
+# below is kept as its record; the C# moved, so DRAFT until Group TC runs.
 source: OFFICIAL
 risk: PUBLISH
 

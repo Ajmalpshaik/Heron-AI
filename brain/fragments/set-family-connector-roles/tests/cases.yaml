@@ -45,6 +45,14 @@ positive:
   - given: links "Water In > none" on the same family
     expect: both connectors read not linked; the change names the former partner
 
+  # VERSION 11, row 5b-2271.
+  - given: >
+      the same family, unlinked; links "<Water In's id>=<Water Out's id>" -
+      the two ids with an equals sign and no spaces, as typed on 2026-12-17
+    expect: >
+      both connectors read linked to each other, exactly as with
+      "Water In > Water Out" - version 10 refused it as not a pair
+
   - given: >
       VERSION 3. A scratch Electrical Equipment family from the metric
       template, one box, and ADD_FAMILY_CONNECTOR "Power Balanced" on the face
@@ -289,6 +297,12 @@ positive:
       were set. Version 7 printed wantFlowConfiguration Demand alone
 
 negative:
+  # VERSION 11, row 5b-2271.
+  - given: links "Water In = Water Out = 6901" - two equals signs and no ">"
+    expect: >
+      refused as not a pair, the refusal showing both forms, "Inlet > Outlet"
+      and "6900=6901"; nothing linked and nothing else changed
+
   - given: >
       VERSION 8. A connector whose setting moves nothing else - the
       Hydronic Supply pipe connector, settings "description=Inlet"

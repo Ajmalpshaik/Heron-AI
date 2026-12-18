@@ -16,6 +16,14 @@ positive:
       including the ones that failed - leaving them open is what forces a
       restart
 
+  # VERSION 3, row 5b-2269.
+  - given: >
+      folder a folder that does not exist yet, under one that does -
+      "C:/Users/Public/heron-work/ta/families-new" - with nameContains one family
+    expect: >
+      the folder made, that family saved in it, and saved 1 - where version 2
+      reported "the save failed"
+
 negative:
   - given: a family called "300 x 150 / 45deg"
     expect: >
@@ -36,6 +44,12 @@ negative:
   - given: a folder that does not exist or cannot be written to
     expect: >
       the failures named in `refused` and no claim of success
+
+  # VERSION 3, row 5b-2269.
+  - given: a folder on a drive that does not exist - "Q:/no-such-drive/families"
+    expect: >
+      ONE entry in `refused` naming that folder as not there and not made,
+      saved 0, and no family opened - never one "the save failed" per family
 
   - given: a family Revit refuses to open for editing
     expect: >

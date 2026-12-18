@@ -1,0 +1,37 @@
+# Needs checking — Group TC
+
+> One group of [the register](../NEEDS-CHECKING.md), in its own file so that it can be read
+> alone. **The register's rules, and every group's place in it, are on that page.** A new row
+> for this group goes in this file. [`tools/needs-checking-register.py`](../../tools/needs-checking-register.py)
+> reads it back into the register for every tool that reads the register, so a row here is seen
+> exactly as it was seen there.
+
+## Group TC - three small fixes from the gate valve build: a missing save folder, unique ids typed for FILTER_ELEMENTS_BY_ID, and `=` in connector links - BUILT, NOT RUN IN REVIT (2026-12-18)
+
+**Why:** three defects met on 2026-12-17 while Ajmal PS's gate valve family was built on Revit 2024 -
+[row 5b-2269](../fragment-issues/row-5b-2269.md) (a `saveFolder` not there yet failed with *COleException
+0x80030002*), [row 5b-2270](../fragment-issues/row-5b-2270.md) (`FILTER_ELEMENTS_BY_ID` refused the unique ids
+`REPORT_FAMILY_FORMS` prints) and [row 5b-2271](../fragment-issues/row-5b-2271.md) (`links=6900=6901` refused).
+The fixes compile on Revit 2020 to 2027 (`tools/check-fragments-compile.py`, 2026-12-18), and the binder's new
+rule passes in `Heron.BindingNote.TestHost`. **Nothing here has been run in Revit.**
+
+**Where:** Revit 2024, the owner's PC (LOCAL). TC4 to TC6 need the add-in BUILT from this branch and Revit
+restarted - the binder is add-in C#. Scratch files only, under `%TEMP%\heron-work\tc`: *Heron TC Project.rvt*, a
+new project from the metric template with one loadable family in it (a door will do), and *Heron TC Valve.rfa*,
+a disk copy of a family with two forms and two pipe connectors of one domain, unlinked. **Never the owner's
+families or a working model.**
+
+| ID | Do this | Pass looks like |
+|---|---|---|
+| **TC1** | In *Heron TC Project*, OPEN_FAMILY_FOR_EDITING the door with `saveFolder` `%TEMP%\heron-work\tc\new-open` - a folder NOT there yet | The folder is made, a finding says so, the .rfa is written in it, `opened` true with the door in front |
+| **TC2** | Again, `saveFolder` `Q:\no-such-drive\heron` (a drive the PC has not got); then `familyName` *ZZZNOTAFAMILY* with `saveFolder` `%TEMP%\heron-work\tc\never-made` | First: `opened` false, `problem` names the folder as not there and not made, no COleException, no family window left open. Second: refused as no such family, and the folder NOT made |
+| **TC3** | EXPORT_FAMILIES, `folder` `%TEMP%\heron-work\tc\new-export` (not there yet), `nameContains` the door's name; then `folder` `Q:\no-such-drive\families` | First: folder made, `saved` 1. Second: ONE refusal naming the folder, `saved` 0 - not one "the save failed" per family |
+| **TC4** | In *Heron TC Valve*, REPORT_FAMILY_FORMS; then FILTER_ELEMENTS_BY_ID with `elementIds` the two forms' unique ids as printed | Both forms found, in the order typed, `named` naming each |
+| **TC5** | FILTER_ELEMENTS_BY_ID with one form's unique id and the other's number in one list; then with one form typed both ways | First: both found. Second: refused, naming both as the same element, nothing bound |
+| **TC6** | FILTER_ELEMENTS_BY_ID with a unique id of the right shape from ANOTHER model; then the same ids sent to a write without expect_from | First: refused, naming it as naming nothing here. Second: refused as typed ids on a write, naming FILTER_ELEMENTS_BY_ID and expect_from |
+| **TC7** | SET_FAMILY_CONNECTOR_ROLES on *Heron TC Valve*, `links` `<id1>=<id2>` (the two connectors' ids, no spaces) | Both connectors read linked to each other, as with `<id1> > <id2>` |
+| **TC8** | `links` `A = B = C` - two equals signs, no `>` | Refused as not a pair, the refusal showing *"Inlet > Outlet"* and *"6900=6901"*; nothing changed |
+
+**Promotion waits on TC1 to TC8:** OPEN_FAMILY_FOR_EDITING version 4 on TC1 and TC2, EXPORT_FAMILIES version 3 on
+TC3, FILTER_ELEMENTS_BY_ID version 3 (its proof held) on TC4 to TC6, SET_FAMILY_CONNECTOR_ROLES version 11 on TC7
+and TC8. The owner signs (D-30); nobody else may.
