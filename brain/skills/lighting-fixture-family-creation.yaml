@@ -26,6 +26,16 @@ purpose: |
   takes. The owner's family creation standard (Ajmal PS, 2026-11-28), with
   what a light adds.
 
+  HERON'S FAMILY DEFAULTS (D-245) HOLD HERE (2026-12-18): family-creation's
+  section 0, served with its summary - the whole submittal listed first,
+  the internet used without asking, the form plan, every part its own
+  nested family, detail like the real product with Coarse, Medium and
+  Fine, a picture after every part, Heron's plane styles and Is
+  Reference, OmniClass set, every parameter wired, housekeeping of the
+  build's own leftovers, a kept test project with every connector
+  joined, the windows closed and the full report. Where a line below
+  says otherwise, section 0 wins.
+
   HOW TO READ IT. This method keeps family-creation's stages, in their order,
   and says only what a light adds. "family-creation Stage N" is served by
   heron_method(job="family-creation", stage=N): follow that stage there, then
@@ -113,20 +123,22 @@ purpose: |
      holds.
      -> REPORT_FAMILY_TEMPLATE (PROVEN), its classificationCodes line, run
         again after any category change; SET_FAMILY_SETTINGS (PROVEN)
-        "OmniClass Number=<code>" once the modeller confirms it - never
-        guessed (D-33).
+        "OmniClass Number=<code>" - SET, never left blank: the office list's
+        code, else the one Revit's taxonomy gives that fits, named in Stage
+        0's list and the report (family-creation Stage 1 item 3, D-33 asks
+        once).
   3. The body's parameters, values and formulas.
      -> REPORT_SHARED_PARAMETER_FILE (PROVEN) first; ADD_FAMILY_PARAMETERS
-        (PROVEN, Admin); SET_FAMILY_TYPE_VALUES (DRAFT); SET_FAMILY_FORMULA
+        (PROVEN, Admin); SET_FAMILY_TYPE_VALUES (PROVEN); SET_FAMILY_FORMULA
         (PROVEN).
 
   STAGES 2 TO 6 - THE BODY
   family-creation Stages 2 to 6 hold - planes, labels, forms locked to
   planes, subcategories, voids - with THE OPENING THE LIGHT LEAVES BY.
      -> CREATE_REFERENCE_PLANES (PROVEN), SET_FAMILY_PLANE_REFERENCE
-        (PROVEN), LABEL_FAMILY_DIMENSION (DRAFT); EXTRUDE_BETWEEN_PLANES
+        (PROVEN), LABEL_FAMILY_DIMENSION (PROVEN); EXTRUDE_BETWEEN_PLANES
         (PROVEN), CREATE_FAMILY_FORMS (PROVEN), LOCK_FORM_TO_PLANES (PROVEN),
-        LABEL_FAMILY_RADIUS (DRAFT); SET_FAMILY_FORM_SUBCATEGORY (PROVEN);
+        LABEL_FAMILY_RADIUS (PROVEN); SET_FAMILY_FORM_SUBCATEGORY (PROVEN);
         COMBINE_FAMILY_FORMS (PROVEN), ARRAY_FAMILY_FORMS (PROVEN).
      * A recessed fixture's cut in the ceiling is hosted-family-creation
        Stage 6: CREATE_OPENING (PROVEN) for a fixed size; a void the
@@ -141,25 +153,23 @@ purpose: |
         Revit names it), its sizeParameters given EMPTY.
   2. Its Voltage, Load Classification and Apparent Load, so the types carry
      them.
-     -> SET_FAMILY_CONNECTOR_ROLES (DRAFT, version 9): Voltage and Apparent Load each a
+     -> SET_FAMILY_CONNECTOR_ROLES (PROVEN, version 10): Voltage and Apparent Load each a
         value the modeller gave and/or a family parameter in square brackets -
         "voltage=230 V [Voltage]" - a shared one where a project must
         schedule it; Load Classification is a classification's name in the
-        family, set as a value only. While SET_FAMILY_CONNECTOR_ROLES is
-        DRAFT, revit_change refuses it: the modeller sets these in the
-        connector's Properties, and LINK_FAMILY_PARAMETER (PROVEN) ties one to
-        a family parameter (family-creation Stage 7).
+        family, set as a value only.
      -> or LINK_FAMILY_PARAMETER (PROVEN), linking the connector's own
         parameters to family parameters already made.
 
   STAGE 8 - NESTED FAMILIES
   family-creation Stage 8 holds. A light adds:
   1. ONE LIGHT SOURCE PER FAMILY: more lights are nested fixtures.
-     -> PLACE_FAMILY_INSTANCES (DRAFT, version 9 - until Group RY is signed, one run behind Keep or Discard, D-119), in the fixture family;
+     -> PLACE_FAMILY_INSTANCES (PROVEN, version 10), in the fixture family;
         LOCK_NESTED_FAMILY_TO_PLANES (PROVEN); ADD_FAMILY_TYPE_PARAMETER
         (DRAFT) where the types choose a nested fixture's type - refused by
-        revit_change until proved, so try it once or the modeller makes the
-        Family Type parameter by hand.
+        revit_change until proved, so try it once behind Keep or Discard and keep the run toward its proof -
+        never a by-hand step as the plan (family-creation, the owner's
+        standing rules).
 
   STAGE 9 - MATERIALS AND GRAPHICS, AND THE LIGHT SOURCE
   family-creation Stage 9 holds. A light adds:
@@ -231,7 +241,7 @@ purpose: |
   1. Load it into a scratch test project and place it on its host.
      -> LOAD_FAMILY (PROVEN); PLACE_HOSTED_FAMILY (PROVEN) or
         PLACE_FAMILY_ON_FACE (PROVEN) for a hosted fixture,
-        PLACE_FAMILY_INSTANCES (DRAFT, version 9 - until Group RY is signed, one run behind Keep or Discard, D-119) for a free-standing one; or the
+        PLACE_FAMILY_INSTANCES (PROVEN, version 10) for a free-standing one; or the
         modeller places it by hand.
   2. Check the light: it renders, or shows in a lighting analysis.
      -> revit_view_image of a Realistic view (family-creation Stage 12 item
@@ -240,7 +250,7 @@ purpose: |
      -> CREATE_MEP_SYSTEM (PROVEN): its circuitType power, a circuit from the
         placed fixture on the `panel` the modeller names - never a panel
         Heron picks - reading back its number and panel; then
-        REPORT_CONNECTORS (DRAFT) reads the joint, as family-creation Stage
+        REPORT_CONNECTORS (PROVEN) reads the joint, as family-creation Stage
         12 item 8.
 
   STAGE 13 - FINAL SAVE AND DELIVERY

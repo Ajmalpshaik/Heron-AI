@@ -23,6 +23,15 @@ purpose: |
   2026-11-28) for a 2D family drawn in one view, with the Heron tool for every
   step under it.
 
+  HERON'S FAMILY DEFAULTS (D-245) HOLD HERE WHERE THEY FIT THIS KIND OF
+  FAMILY (2026-12-18): family-creation's section 0, served with its
+  summary - the sources of sizes and the internet used without asking,
+  the plan before the first line or form, a picture after each part,
+  Heron's plane styles and Is Reference, OmniClass set where the
+  category has one, housekeeping of the build's own leftovers, the
+  windows closed and the full report. Nesting, connectors and the
+  pipe test apply only where this family has them.
+
   HOW TO READ IT. family-creation's rules hold here wherever they fit; this
   method says what a 2D family does differently and POINTS to a shared stage -
   heron_method(job="family-creation", stage="2") serves its Stage 2 - rather
@@ -92,7 +101,7 @@ purpose: |
   STAGE 1 - PARAMETERS
   family-creation Stage 1 items 4 to 14, in this family:
   -> REPORT_SHARED_PARAMETER_FILE (PROVEN) first, then ADD_FAMILY_PARAMETERS
-     (PROVEN, Admin) for the sizes; SET_FAMILY_TYPE_VALUES (DRAFT) - their
+     (PROVEN, Admin) for the sizes; SET_FAMILY_TYPE_VALUES (PROVEN) - their
      values FIRST, before any label; SET_FAMILY_FORMULA (PROVEN) for a size
      that follows another.
 
@@ -101,7 +110,7 @@ purpose: |
   -> CREATE_REFERENCE_PLANES (PROVEN) on every edge a size moves;
      SET_FAMILY_PLANE_REFERENCE (PROVEN), with Heron's default plane colours
      (CREATE_LINE_STYLE, PROVEN, for the gray subcategory); and
-     LABEL_FAMILY_DIMENSION (DRAFT) between them.
+     LABEL_FAMILY_DIMENSION (PROVEN) between them.
 
   STAGE 3 - LINES AND FILLS
   1. The lines.
@@ -148,7 +157,7 @@ purpose: |
   STAGE 5 - FAMILY VERIFICATION AND FLEX
   This stage is mandatory.
   1. Read back every line and fill.
-     -> REPORT_FAMILY_FORMS (DRAFT, version 8), which=2d: every detail line,
+     -> REPORT_FAMILY_FORMS (PROVEN, version 8), which=2d: every detail line,
         filled and masking region and nested family, its ends in millimetres,
         its line style or region type, its Visible, and what holds it -
         "locked along ...", "locked at an end to ...", "labelled ..." -

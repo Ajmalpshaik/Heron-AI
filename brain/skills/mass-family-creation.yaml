@@ -25,6 +25,15 @@ purpose: |
   2026-11-28) for a conceptual mass, with the Heron tool for every step under
   it.
 
+  HERON'S FAMILY DEFAULTS (D-245) HOLD HERE WHERE THEY FIT THIS KIND OF
+  FAMILY (2026-12-18): family-creation's section 0, served with its
+  summary - the sources of sizes and the internet used without asking,
+  the plan before the first line or form, a picture after each part,
+  Heron's plane styles and Is Reference, OmniClass set where the
+  category has one, housekeeping of the build's own leftovers, the
+  windows closed and the full report. Nesting, connectors and the
+  pipe test apply only where this family has them.
+
   HOW TO READ IT. family-creation's rules hold here wherever they fit; this
   method says what a mass does differently and POINTS to a shared stage -
   heron_method(job="family-creation", stage="13") serves its Stage 13 -
@@ -84,12 +93,9 @@ purpose: |
      origin is where the block is placed in the project.
      -> no Heron tool: asked for, once. A size is the modeller's only once
         they say yes (D-33).
-  4. THE FORM TOOL IS NOT PROVED: CREATE_CONCEPTUAL_FORM (DRAFT, version 2
-     of 2026-11-24) is refused by revit_change until NEEDS-CHECKING Group QM
-     re-proves it (D-117). Say so before Stage 2; the modeller chooses: try
-     it once (try-once, the family saved first with nothing unsaved, kept
-     only on Keep - D-119, D-121), or make each form by hand on the lines
-     Heron draws - select them, Create Form, Solid Form or Void Form.
+  4. CREATE_CONCEPTUAL_FORM (PROVEN, version 3) makes the forms
+     through revit_change. (Until 2026-12-18 this line called it not
+     proved and offered Create Form by hand - stale.)
   5. A family with no file is saved before the first write: family-creation
      Stage 0 item 5 (SAVE_DOCUMENT, PROVEN, Publish, saveAsPath the path the
      modeller types).
@@ -114,7 +120,7 @@ purpose: |
   Tell the modeller what is now in Revit after each outline.
 
   STAGE 2 - THE FORMS
-  -> CREATE_CONCEPTUAL_FORM (DRAFT, version 2 - Stage 0 item 4), on the
+  -> CREATE_CONCEPTUAL_FORM (PROVEN, version 3 - Stage 0 item 4), on the
      outline's curve ids, one block at a time, the modeller told after each:
   A. A BLOCK: one profile and depthMm the block's height - an extrusion
      straight up.
@@ -163,7 +169,7 @@ purpose: |
      -> ACTIVATE_DOCUMENT (PROVEN) to the project and revit_use_this_model;
         then LOAD_FAMILY (PROVEN, version 4) with the .rfa's path.
   3. Place it.
-     -> PLACE_FAMILY_INSTANCES (DRAFT, version 9 - until Group RY is signed, one run behind Keep or Discard, D-119) on the ground level at the insertion
+     -> PLACE_FAMILY_INSTANCES (PROVEN, version 10) on the ground level at the insertion
         point; then revit_view_image with elements= the placed mass.
   4. A family changed after it was placed is loaded again with LOAD_FAMILY
      reload=true, on the modeller's yes, and every instance follows.

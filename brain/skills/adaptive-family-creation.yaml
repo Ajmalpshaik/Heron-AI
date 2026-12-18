@@ -23,6 +23,15 @@ purpose: |
   PS, 2026-11-28) for an adaptive component, with the Heron tool for every
   step under it.
 
+  HERON'S FAMILY DEFAULTS (D-245) HOLD HERE WHERE THEY FIT THIS KIND OF
+  FAMILY (2026-12-18): family-creation's section 0, served with its
+  summary - the sources of sizes and the internet used without asking,
+  the plan before the first line or form, a picture after each part,
+  Heron's plane styles and Is Reference, OmniClass set where the
+  category has one, housekeeping of the build's own leftovers, the
+  windows closed and the full report. Nesting, connectors and the
+  pipe test apply only where this family has them.
+
   HOW TO READ IT. family-creation's rules hold here wherever they fit; this
   method says what an adaptive component does differently and POINTS to a
   shared stage - heron_method(job="family-creation", stage="13") serves its
@@ -78,12 +87,9 @@ purpose: |
      size - a section, a thickness, an inset.
      -> no Heron tool: asked. The click order is the placement order and
         cannot be guessed (D-33).
-  4. THE FORM TOOL IS NOT PROVED: CREATE_CONCEPTUAL_FORM (DRAFT, version 2)
-     is refused by revit_change until NEEDS-CHECKING Group QM re-proves it
-     (D-117). Say so before Stage 3, and the modeller chooses: try it once -
-     the bridge client's try-once, on the family saved first with nothing
-     unsaved, kept only if the modeller presses Keep (D-119, D-121) - or
-     Create Form by hand on the lines Heron draws.
+  4. CREATE_CONCEPTUAL_FORM (PROVEN, version 3) makes the forms
+     through revit_change. (Until 2026-12-18 this line called it not
+     proved and offered Create Form by hand - stale.)
   5. A family with no file is saved before the first write: family-creation
      Stage 0 item 5 (SAVE_DOCUMENT, PROVEN, Publish).
   GATE: the modeller confirms the list.
@@ -116,14 +122,14 @@ purpose: |
 
   STAGE 3 - THE FORMS
   1. A form on those lines.
-     -> CREATE_CONCEPTUAL_FORM (DRAFT, version 2 - Stage 0 item 4): a closed
+     -> CREATE_CONCEPTUAL_FORM (PROVEN, version 3 - Stage 0 item 4): a closed
         loop and no depth is a SURFACE; a depth pushes it; two or more
         profiles LOFT.
   2. A TWO-POINT BEAM OR STRUT.
      -> PLACE_ADAPTIVE_POINTS (PROVEN) "on point 1 yz ..." puts reference
         points on point 1's own plane square to the line, the section's
         corners; DRAW_FAMILY_POINT_CURVES (PROVEN) closes a loop through them;
-        then CREATE_CONCEPTUAL_FORM (DRAFT) with that loop as the profile and
+        then CREATE_CONCEPTUAL_FORM (PROVEN) with that loop as the profile and
         the 1-2 line as the PATH sweeps the section along it - it turns and
         stretches with the two points. The sweep along a path is owed,
         NEEDS-CHECKING BV20.
@@ -138,9 +144,9 @@ purpose: |
   3. OmniClass.
      -> family-creation Stage 1 item 3: REPORT_FAMILY_TEMPLATE's
         classificationCodes line - run again after the category changed -
-        the modeller confirms the code that fits, or picks where more than one
-        could, and SET_FAMILY_SETTINGS (PROVEN) "OmniClass Number=<code>"
-        writes it; no file or no code is said, never guessed (D-33).
+        SET_FAMILY_SETTINGS (PROVEN) writes the code that fits - the office
+        list's, else Revit's - never left blank, named in the list and the
+        report for the modeller to correct; no file or no code is said.
 
   STAGE 5 - FAMILY VERIFICATION
   This stage is mandatory.
