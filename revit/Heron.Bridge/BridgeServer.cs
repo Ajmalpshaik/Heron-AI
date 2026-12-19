@@ -286,6 +286,7 @@ namespace Heron.Bridge
                 catch
                 {
                     if (token.IsCancellationRequested) break;
+                    Console.WriteLine("DIAG " + DateTime.UtcNow.ToString("HH:mm:ss.ffffff") + " " + "WaitForConnection threw");
 
                     // One bad connection must not take the bridge down. Replace
                     // the instance and keep listening.
@@ -302,6 +303,7 @@ namespace Heron.Bridge
                 // request is disposed here, which unblocks its pending read so
                 // its handler exits on its own. One whose request Revit is
                 // still running is left to write that answer and close itself.
+                Console.WriteLine("DIAG " + DateTime.UtcNow.ToString("HH:mm:ss.ffffff") + " " + "accepted");
                 var accepted = new Connection(waiting);
                 Connection displaced;
                 lock (_pipeLock)
@@ -332,8 +334,10 @@ namespace Heron.Bridge
                 // Serve on its own task so the loop can stand the next instance
                 // up immediately - a third chat preempts just as fast as this one.
                 var served = accepted;
+                Console.WriteLine("DIAG " + DateTime.UtcNow.ToString("HH:mm:ss.ffffff") + " " + "ServeAsync starting");
                 var ignored = ServeAsync(served, token).ContinueWith(delegate
                 {
+                    Console.WriteLine("DIAG " + DateTime.UtcNow.ToString("HH:mm:ss.ffffff") + " " + "served one ended, disposing");
                     Dispose(served.Pipe);
                     lock (_pipeLock)
                     {
@@ -342,6 +346,7 @@ namespace Heron.Bridge
                     }
                 }, TaskScheduler.Default);
                 GC.KeepAlive(ignored);
+                Console.WriteLine("DIAG " + DateTime.UtcNow.ToString("HH:mm:ss.ffffff") + " " + "ServeAsync returned, completed=" + ignored.IsCompleted);
 
                 waiting = await CreateWaitingPipeAsync(token).ConfigureAwait(false);
                 if (waiting == null) break;
@@ -382,6 +387,7 @@ namespace Heron.Bridge
                 try
                 {
                     var created = CreatePipe();
+                    Console.WriteLine("DIAG " + DateTime.UtcNow.ToString("HH:mm:ss.ffffff") + " " + "next instance created");
                     lock (_pipeLock) { _waitingPipe = created; }
                     if (attempt > 0)
                         _log("A pipe instance came free; the bridge is listening again.");
@@ -700,8 +706,9 @@ namespace Heron.Bridge
                     }
                 }
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                Console.WriteLine("DIAG " + DateTime.UtcNow.ToString("HH:mm:ss.ffffff") + " " + "ServeAsync caught " + ex.GetType().Name + ": " + ex.Message);
                 // Preempted mid-read (the pipe was disposed by a newer
                 // connection), cancelled, or a client that vanished. All three
                 // mean the same thing here: stop serving this one.

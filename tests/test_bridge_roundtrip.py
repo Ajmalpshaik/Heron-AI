@@ -781,6 +781,7 @@ def main():
             handle.close()
         except (IOError, OSError):
             pass
+        print("DIAG reconnect after flood at %.6f" % time.time())
         handle = connect(pipe_name)
         if not call(handle, "ping").get("ok"):
             failures.append("bridge stopped responding after an over-long line")
@@ -1012,6 +1013,8 @@ def main():
         too_large_is_refused(pipe_name, failures)
 
     except Exception as exc:
+        import traceback
+        traceback.print_exc(file=sys.stdout)
         failures.append("%s: %s" % (type(exc).__name__, exc))
     finally:
         if handle:
@@ -1024,6 +1027,9 @@ def main():
             proc.wait(timeout=5)
         except Exception:
             proc.kill()
+        if failures:
+            for hl in proc.stdout.read().splitlines():
+                print("HOST| " + hl)
 
     # --- the ribbon toggle: connect, disconnect, connect again ---
     # Stop() clears the listener threads and removes the discovery file, so
