@@ -83,6 +83,22 @@
 // else is a unique id, as before. An id that names nothing is still refused,
 // and the refusal says both kinds are taken. Nothing else changed.
 //
+// VERSION 8 (2026-12-18, FRAGMENT-ISSUES row 5b-2262): ONE READ-ONLY TARGET
+// NO LONGER BLOCKS THE REST. Measured 2026-12-13, Revit 2024, a family with
+// two Supply Air duct connectors: category "Duct Connector", system "Supply
+// Air", "Pressure Drop=Pressure_Drop" was refused whole because the outlet's
+// Pressure Drop is read-only, and the inlet, which takes the link, got
+// nothing - with no way to name one connector, the modeller linked it by hand
+// in every family. Now, by a NAMED category only, an element whose parameter
+// is there but cannot be linked is LEFT OUT WHOLE (none of its links in the
+// call is made) and the rest are linked; linkReport gives it a row saying
+// "LEFT OUT" and why, a finding says "NOT ALL LINKED", and `leftOut` counts
+// it. When anything else in the call is refused, or nothing would be left to
+// link, the call is refused with version 7's sentences, unchanged. Ids in
+// `forms` and a nested type still refuse: each was named on purpose. The
+// all-or-nothing of what IS linked is as before - a refusal from Revit
+// part-way still throws and the whole call is rolled back.
+//
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16) and does not open one.
 //
 // THE "ASSOCIATE FAMILY PARAMETER" BUTTON, FOR ELEMENTS ALREADY IN THE FAMILY.
@@ -377,6 +393,15 @@ var chosen = new List<Element>();
 var leftOut = 0;
 // Each element "all" left out, and the parameters asked for that it lacks.
 var lacking = new List<Tuple<Element, List<string>>>();
+// VERSION 8 (row 5b-2262): each element a NAMED category took whose parameter
+// is there but Revit will not let be linked on it - read-only, as an outlet
+// duct connector's Pressure Drop was in the row's family - with the
+// parameter's name, the refusal sentence version 7 said, and whether Revit
+// marks it read-only. Left out
+// with the reason when something else in the call can be linked; the call is
+// refused with those sentences, as version 7 refused it, when nothing can.
+var readOnlyAt = new List<Tuple<Element, string, string, bool>>();
+var readOnlyLeft = new List<Element>();
 
 // WHAT EACH ONE "all" LEFT OUT LACKS, grouped by what it lacks and named. With
 // two links an element can have one and lack the other, and version 1's "no
@@ -881,11 +906,19 @@ else
                         refuseFor("No parameter called \"" + link.Item1 + "\" on <<ELEMENTS>>. What can be linked there: "
                             + string.Join(", ", linkableNames(e)) + ".", e);
                     else
-                        refuseFor("Revit does not let \"" + link.Item1 + "\" be linked to a family parameter on <<ELEMENTS>>"
+                    {
+                        var notLinkable = "Revit does not let \"" + link.Item1 + "\" be linked to a family parameter on <<ELEMENTS>>"
                             + (named.Any(p => p.IsReadOnly)
                                 ? " - it is read-only there" + (e is ConnectorElement && named.Any(p => p.IsReadOnly && isFlow(p))
                                     ? ", as a connector's flow is unless its Flow Configuration is Preset" : "")
-                                : "") + ".", e);
+                                : "") + ".";
+                        // VERSION 8: by a named category, kept to be left out
+                        // below rather than refusing the whole call. Ids in
+                        // `forms` and a nested type were each named on purpose
+                        // and still refuse.
+                        if (byCategory) readOnlyAt.Add(Tuple.Create(e, link.Item1, notLinkable, named.Any(p => p.IsReadOnly)));
+                        else refuseFor(notLinkable, e);
+                    }
                     continue;
                 }
                 if (linkable.Count > 1)
@@ -1017,6 +1050,47 @@ else
                 planBefore.Add("");
                 planAlready.Add(false);
             }
+        }
+    }
+
+    // VERSION 8 (row 5b-2262): A READ-ONLY TARGET NO LONGER BLOCKS THE REST.
+    // Measured 2026-12-13, Revit 2024: category "Duct Connector", system
+    // "Supply Air", "Pressure Drop=Pressure_Drop", on a family whose inlet
+    // takes the link and whose outlet's Pressure Drop is read-only - version 7
+    // refused the whole call over the outlet, and nothing names one connector,
+    // so the inlet could only be linked by hand. Now an element with such a
+    // parameter is LEFT OUT WHOLE - none of its links in this call is made, so
+    // it is never half linked - and the others are linked, when nothing else
+    // in the call is refused and at least one link is left to make. Otherwise
+    // the same sentences refuse the call, as version 7's did.
+    if (readOnlyAt.Count > 0)
+    {
+        Func<Element, bool> isLeftOut = e => readOnlyAt.Any(r => r.Item1.Id == e.Id);
+        var othersRefused = problems.Count > 0 || perElement.Count > 0;
+        var anyLeftToLink = plans.Any(p => !isLeftOut(p.Item1));
+        if (othersRefused || !anyLeftToLink)
+        {
+            foreach (var r in readOnlyAt) refuseFor(r.Item3, r.Item1);
+        }
+        else
+        {
+            var keptPlans = new List<Tuple<Element, Parameter, FamilyParameter, string, FamilyParameter, ElementId>>();
+            var keptBefore = new List<string>();
+            var keptAlready = new List<bool>();
+            for (var index = 0; index < plans.Count; index++)
+            {
+                if (isLeftOut(plans[index].Item1)) continue;
+                keptPlans.Add(plans[index]);
+                keptBefore.Add(planBefore[index]);
+                keptAlready.Add(planAlready[index]);
+            }
+            plans = keptPlans;
+            planBefore = keptBefore;
+            planAlready = keptAlready;
+            readOnlyLeft = chosen.Where(isLeftOut).ToList();
+            chosen = chosen.Where(e => !isLeftOut(e)).ToList();
+            matched = chosen.Count;
+            leftOut += readOnlyLeft.Count;
         }
     }
 
@@ -1260,6 +1334,17 @@ if (refused == null)
         rows.Add(describe(e) + ": " + string.Join("; ", parts)
             + (asExtrusion != null && extrusionFields.Count > 0 ? extrusionNote(asExtrusion, extrusionFields) : ""));
     }
+    // VERSION 8: every element left out is on the report too, with why - in
+    // linkReport itself, which is read whole, not only in a finding.
+    foreach (var e in readOnlyLeft)
+    {
+        var here = readOnlyAt.Where(r => r.Item1.Id == e.Id).ToList();
+        var why = here.Select(r => r.Item2).Distinct().ToList();
+        var others = asked.Select(a => a.Item1).Where(n => !why.Contains(n)).ToList();
+        rows.Add(describe(e) + ": LEFT OUT, nothing linked on it - Revit does not let " + quoted(why)
+            + " be linked to a family parameter here" + (here.All(r => r.Item4) ? " (read-only)" : "")
+            + (others.Count > 0 ? "; its " + quoted(others) + " left as " + (others.Count == 1 ? "it was" : "they were") : ""));
+    }
     linkReport = string.Join("  ||  ", rows);
     linked = plans.Any(p => p.Item6 == null && p.Item3 != null);
 
@@ -1270,6 +1355,15 @@ if (refused == null)
                 : "named by id")
             : "- the nested type \"" + saidFamily + " : " + saidType + "\"")
         + " - read back from the family.");
+    // VERSION 8: said second, before anything else, because the call did not
+    // do all that was asked.
+    if (readOnlyLeft.Count > 0)
+        findings.Add("NOT ALL LINKED: " + readOnlyLeft.Count + " element(s) were left out, nothing linked on them - "
+            + string.Join(", ", readOnlyLeft.Take(20).Select(describe))
+            + (readOnlyLeft.Count > 20 ? " and " + (readOnlyLeft.Count - 20) + " more" : "")
+            + " - because Revit does not let " + quoted(readOnlyAt.Select(r => r.Item2).Distinct().ToList())
+            + " be linked there" + (readOnlyAt.All(r => r.Item4) ? " - it is read-only on them" : "")
+            + ". What else was asked is in the report, element by element.");
     if (byNested && changed > 0)
         findings.Add("Every copy of \"" + saidFamily + " : " + saidType + "\" placed in this family follows these "
             + "links; another type of that family does not, until it is linked too.");
@@ -1279,11 +1373,11 @@ if (refused == null)
             + "by name, as its card says.");
     // With one link what the ones left out lack is that link; with more, which
     // one each lacks is named (row 5b-260).
-    if (leftOut > 0 && asked.Count == 1)
-        findings.Add(leftOut + " element(s) matched \"all\" but have no \"" + asked[0].Item1
+    if (lacking.Count > 0 && asked.Count == 1)
+        findings.Add(lacking.Count + " element(s) matched \"all\" but have no \"" + asked[0].Item1
             + "\" that can be linked, and were left alone.");
-    else if (leftOut > 0)
-        findings.Add(leftOut + " element(s) matched \"all\" but lack at least one of "
+    else if (lacking.Count > 0)
+        findings.Add(lacking.Count + " element(s) matched \"all\" but lack at least one of "
             + quoted(asked.Select(a => a.Item1).ToList()) + " that can be linked, and were left alone - "
             + whatEachLacks() + ".");
     if (plans.Any(p => p.Item3 == null && p.Item5 != null))

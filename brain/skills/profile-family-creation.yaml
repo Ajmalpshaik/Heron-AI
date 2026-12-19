@@ -69,7 +69,7 @@ purpose: |
      -> CREATE_FAMILY_DOCUMENT (PROVEN, Admin) with the Profile template the
         modeller NAMES and the .rfa path the modeller NAMES, or the modeller
         starts it; Heron never picks either (D-33). Then ACTIVATE_DOCUMENT
-        (PROVEN) and revit_use_this_model (family-creation Stage 0 item 1).
+        (DRAFT) and revit_use_this_model (family-creation Stage 0 item 1).
      -> REPORT_FAMILY_TEMPLATE (PROVEN): it must read as a profile (the
         Profiles category); its view, as Ref. Level in the templates read so
         far, and its planes.
@@ -96,14 +96,14 @@ purpose: |
   2. The sizes as parameters, their values FIRST, then formulas -
      family-creation Stage 1 items 4 to 14.
      -> REPORT_SHARED_PARAMETER_FILE (PROVEN) first, ADD_FAMILY_PARAMETERS
-        (PROVEN, Admin), SET_FAMILY_TYPE_VALUES (PROVEN), SET_FAMILY_FORMULA
+        (DRAFT until Group TC, Admin), SET_FAMILY_TYPE_VALUES (PROVEN), SET_FAMILY_FORMULA
         (PROVEN).
 
   STAGE 2 - REFERENCE FRAMEWORK
   family-creation Stage 2 items 2 and 4 to 8, in the profile's one plan:
   -> CREATE_REFERENCE_PLANES (PROVEN) on every edge a size moves;
      SET_FAMILY_PLANE_REFERENCE (PROVEN), with Heron's default plane colours;
-     then LABEL_FAMILY_DIMENSION (PROVEN) between them. Whether that tool,
+     then LABEL_FAMILY_DIMENSION (PROVEN, version 5) between them. Whether that tool,
      written for a 3D family's plan and elevation, labels a profile's two
      directions in its one plan is NEEDS-CHECKING BV11: where it refuses, the
      modeller labels that dimension by hand.
@@ -138,7 +138,7 @@ purpose: |
         Its file's time is checked on disk BEFORE the load - the card's
         proof saved another open document, not the family in front.
   2. Load it into the family that sweeps it.
-     -> ACTIVATE_DOCUMENT (PROVEN) to that family, revit_use_this_model;
+     -> ACTIVATE_DOCUMENT (DRAFT) to that family, revit_use_this_model;
         LOAD_FAMILY (PROVEN, version 4) with the profile's path.
   3. The sweep, then its profile.
      -> CREATE_FAMILY_FORMS (PROVEN), a kind=sweep row along the path - it was

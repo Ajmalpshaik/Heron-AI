@@ -34,7 +34,7 @@ risk: MODIFY
 #   ADD_FAMILY_MODEL_TEXT (PROVEN) places MODEL text - ModelTextType, 3D, in a
 #     model family - and writes MODEL_TEXT_SIZE. A label or a text note is a
 #     TextElementType, another class and other parameters.
-#   EDIT_TEXT_VALUES / CREATE_TEXT_NOTE (PROVEN) handle a note's wording and
+#   EDIT_TEXT_VALUES / CREATE_TEXT_NOTE handle a note's wording and
 #     place a note in a type that exists; neither touches a type.
 #   SET_PARAMETER_VALUES_BY_ID types=yes writes a number through
 #     Revit's own text (SetValueString), so "5" is 5 of the model's length

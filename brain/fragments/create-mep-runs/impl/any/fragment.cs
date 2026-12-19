@@ -1,7 +1,7 @@
 // NOT STANDALONE. Assumes `doc`, `systemType`, `ductType`, `level`, `runs`,
 // `maxLengthMm`, `runKind` and `joinEnds` are in scope; leaves `elements`,
 // `runsDrawn`, `segments`, `sized`, `lengthMm`, `joined`, `joints`,
-// `endsOpen` and `summary` behind.
+// `endsOpen`, `systemsRemoved` and `summary` behind.
 //
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16) and does not open one.
 //
@@ -105,6 +105,20 @@
 // `endsOpen` says which end stayed open and why. A free end with nothing
 // under it is normal and is said as such.
 //
+// WHAT REVIT REMOVED BY ITSELF (version 5, 2026-12-18, row 5b-2282). On Revit 2024 a VAV
+// unit was placed, then two ducts were drawn onto its two duct connectors with
+// `joinEnds` true. The change came back "2 deleted" - ids 936207 and 936208,
+// the two ids right after the unit's own - with no category and no name, and
+// the add-in's line for a delete with Ask to Delete off. Nothing in this card
+// deletes anything: the likely cause, NOT CONFIRMED in Revit, is that joining
+// a connector merges the logical MEP system it was on into the run's system,
+// and Revit deletes the system it no longer needs. So, before each joint, the
+// system on BOTH connectors is noted (category, name, id), and after the
+// joints - one regeneration later - each one no longer in the model is named
+// in `systemsRemoved` and said in `summary` as Revit's own, a system and not
+// a drawn element. Only what was read is said: a system still in the model is
+// not listed, and the card does not claim to know Revit's whole delete count.
+//
 // ALL OR NOTHING - ARTICLE 8. A run that cannot be read, a segment too short to
 // exist, a duct Revit will not create, a flex run over its limit, or a size the
 // type snaps to something else - any one of them THROWS, the whole job is
@@ -123,6 +137,7 @@ var lengthMm = 0.0;
 var joined = 0;
 var joints = new List<string>();
 var endsOpen = new List<string>();
+var systemsRemoved = new List<string>();
 string summary = null;
 
 var problems = new List<string>();
@@ -482,6 +497,21 @@ if (joinEnds)
     var sizeTolerance = 1.0 / mmPerFoot;
     var facingLimit = -Math.Cos(5.0 * Math.PI / 180.0);
 
+    // Version 5: the system on each connector a joint touches, read BEFORE the
+    // joint - a system Revit deletes cannot be read after it is gone.
+    var watchedSystems = new Dictionary<ElementId, string>();
+    Action<Connector> watchSystem = c =>
+    {
+        try
+        {
+            var system = c.MEPSystem;
+            if (system == null || watchedSystems.ContainsKey(system.Id)) return;
+            watchedSystems[system.Id] = (system.Category == null ? "MEP system" : system.Category.Name)
+                + " \"" + system.Name + "\" (id " + system.Id + ")";
+        }
+        catch { }
+    };
+
     var madeIds = new HashSet<ElementId>();
     foreach (var piece in elements) madeIds.Add(piece.Id);
 
@@ -617,6 +647,8 @@ if (joinEnds)
 
             try
             {
+                watchSystem(mine);
+                watchSystem(best);
                 mine.ConnectTo(best);
 
                 // READ IT BACK. A call that returned is not a joint.
@@ -643,6 +675,19 @@ if (joinEnds)
             }
         }
     }
+
+    // Version 5: which of the noted systems Revit removed as the joints merged
+    // them. Read after one regeneration; an id that no longer resolves is gone.
+    if (watchedSystems.Count > 0)
+    {
+        doc.Regenerate();
+        foreach (var watched in watchedSystems)
+        {
+            Element still = null;
+            try { still = doc.GetElement(watched.Key); } catch { still = null; }
+            if (still == null || !still.IsValidObject) systemsRemoved.Add(watched.Value);
+        }
+    }
 }
 
 summary = string.Format(
@@ -652,6 +697,12 @@ summary = string.Format(
         ? joined + " run end(s) joined to an open connector they land on"
           + (joints.Count > 0 ? ": " + string.Join("; ", joints) : "")
           + ". " + (endsOpen.Count > 0 ? endsOpen.Count + " left open: " + string.Join("; ", endsOpen) + ". " : "")
+          + (systemsRemoved.Count > 0
+              ? "Revit removed " + systemsRemoved.Count + " MEP system(s) by itself as the joints merged them into"
+                + " the run's system: " + string.Join("; ", systemsRemoved) + ". A system is Revit's own grouping"
+                + " of connected elements, not anything drawn - this card deletes nothing, and Revit's own count"
+                + " of deleted elements includes these. "
+              : "")
           + "The pieces of a run are NOT joined to each other - sharing a point is not a joint in Revit. "
         : "NOTHING IS CONNECTED - sharing a point is not a joint in Revit. ")
     + (isFlex

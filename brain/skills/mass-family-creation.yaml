@@ -80,7 +80,7 @@ purpose: |
         built. A new one is started by the modeller with File > New >
         Conceptual Mass, or by CREATE_FAMILY_DOCUMENT (PROVEN, Admin) with the
         Mass template's path the modeller gives and the file it is saved to -
-        Heron never picks either (D-33); then ACTIVATE_DOCUMENT (PROVEN) and
+        Heron never picks either (D-33); then ACTIVATE_DOCUMENT (DRAFT) and
         revit_use_this_model (family-creation Stage 0 item 1).
   2. Check the units.
      -> family-creation Stage 0 item 3: REPORT_FAMILY_TEMPLATE's units line,
@@ -144,7 +144,7 @@ purpose: |
   STAGE 4 - MATERIALS
   When the study shows blocks by use or by phase.
   -> CREATE_STARTER_MATERIALS (PROVEN) where the family holds no material
-     wanted; LINK_FAMILY_PARAMETER (PROVEN), forms= the ids, links
+     wanted; LINK_FAMILY_PARAMETER (PROVEN, version 8), forms= the ids, links
      Material=<material or parameter> (family-creation Stage 9 item 4).
 
   STAGE 5 - FAMILY VERIFICATION
@@ -166,7 +166,7 @@ purpose: |
         family in front, so its file's time is checked on disk BEFORE the
         load, as Stage 7 says; the modeller's Ctrl+S only where it is refused.
   2. Load it.
-     -> ACTIVATE_DOCUMENT (PROVEN) to the project and revit_use_this_model;
+     -> ACTIVATE_DOCUMENT (DRAFT) to the project and revit_use_this_model;
         then LOAD_FAMILY (PROVEN, version 4) with the .rfa's path.
   3. Place it.
      -> PLACE_FAMILY_INSTANCES (PROVEN, version 10) on the ground level at the insertion

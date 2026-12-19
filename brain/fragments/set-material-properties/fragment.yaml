@@ -1,6 +1,12 @@
 heron-agent: HERON-REVIT-ELE-010
 heron-step: 17
 heron-status: PROVEN
+# PROMOTED 2026-12-19 ON AJMAL PS'S STANDING WORD (signing in his name, 2026-12-03;
+# "you can make it proven in this chat", 2026-12-19): proved on Revit 2024, session
+# 48708, add-in 0.5.0.0, scratch copy of rme_basic_sample_family - both legs rolled
+# back: Group TC, TC5 (Surface Foreground Pattern Color + Cut Background Pattern
+# Colour on Default Wall, fieldsChanged 2) and TC6 (a misspelt field refused by name,
+# nothing changed). Still owed: Revit 2020 (D-131).
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -11,7 +17,18 @@ domain: revit.elements
 capability: SET_MATERIAL_PROPERTIES
 # VERSION 4 (2026-11-26, the owner's word - "Yes, remove it" - to take his company's name out of Heron):
 # a refusal message's example pattern no longer names the owner's company. Version 3's proof below is kept as the record; DRAFT until the Revit run is done and signed.
-version: 4
+#
+# VERSION 5 (2026-12-18, FRAGMENT-ISSUES row 5b-2288) - THE PATTERN COLOURS BY
+# THEIR WHOLE NAMES, and back to DRAFT. On 2026-12-03, building a real
+# fan-coil family (Revit 2024), "Surface Foreground Pattern Color=35,35,35" was
+# refused as "not a field this sets" - the field map knew "Surface Foreground
+# Colour" and "Surface Pattern Colour", not the name with both words, which is
+# Revit's own API property. Now "<Surface|Cut> <Foreground|Background> Pattern
+# Colour" (and "Color") name the same four colour fields as before. Nothing
+# else moved. Version 4 was PROVEN (the proof block below, kept as the record);
+# its C# moved, so it is DRAFT again until NEEDS-CHECKING Group TC (TC5-TC6) is
+# run (D-30).
+version: 5
 source: OFFICIAL
 risk: MODIFY
 # A settings change: after it runs from the chat, the Companion page offers its
@@ -167,36 +184,39 @@ contract:
       type: IList<string>
 
 proof:
-  date: '2026-11-26'
+  date: '2026-12-19'
   by: Ajmal PS
-  model: Night Rig 1126 (21,446 elements), Revit 2020, session 50628
-  positive_case: 'run as it would normally be run - the arrangement was re-made first by running
-    create-starter-materials with this phase''s own values - run inside a transaction, and
-    Revit reported the transaction group ROLLED BACK afterwards. returned alreadyAsAsked 0,
-    changedMaterialIds 1 item(s) [1020282], fieldsChanged 2, findings 2 item(s) [2 field(s)
-    changed on 1 of the 1 material(s) named; 0 alread..., Every element using these materials
-    draws with them now - on...], materialReport N1126_Glass Clear: Manufacturer '''' -> ''N1126
-    Maker'', Mark '''' -> ''N1'', nowColour , refused , sharedAssets , wasColour . inputs
-    came materialsNamed as given; fieldValues as given. on Night Rig 1126'
-  negative_case: 'run with fieldValues=Mark=N2, materialsNamed=N1126_Glas, namePrefix=N1126_,
-    starterPick=glass instead - chosen because it should not contain what this fragment reports
-    - the arrangement was re-made first by running create-starter-materials with this phase''s
-    own values - run inside a transaction, and Revit reported the transaction group ROLLED
-    BACK afterwards. returned alreadyAsAsked 0, changedMaterialIds 0 item(s), fieldsChanged
-    0, findings 1 item(s) [no material matches ''N1126_Glas'' in this project - closest: ...],
-    materialReport , nowColour , refused no material matches ''N1126_Glas'' in this project
-    - closest: ''Fassade - Glas'', ''N1126_Glass Clear'', ''Tür - Glas''. LIST_MATERIALS names
-    every one. Nothing was changed, sharedAssets , wasColour . inputs came materialsNamed
-    as given; fieldValues as given. on Night Rig 1126'
+  model: rme_basic_sample_family (2,080 elements), Revit 2024, session 48708
+  positive_case: 'run as it would normally be run - run inside a transaction, and Revit reported
+    the transaction group ROLLED BACK afterwards. returned alreadyAsAsked 0, changedMaterialIds
+    1 item(s) [968], fieldsChanged 2, findings 2 item(s) [2 field(s) changed on 1 of the 1
+    material(s) named; 0 alread..., Every element using these materials draws with them now
+    - on...], materialReport Default Wall: Surface Foreground Colour ''0,0,0'' -> ''35,35,35'',
+    Cut Background Colour ''0,0,0'' -> ''200,0,0'', nowColour , refused , sharedAssets , wasColour
+    . inputs came materialsNamed as given; fieldValues as given. on rme_basic_sample_family'
+  negative_case: 'run with materialsNamed=Default Wall, fieldValues=Surfce Foregrund Patern
+    Colr=35,35,35 instead - chosen because it should not contain what this fragment reports
+    - run inside a transaction, and Revit reported the transaction group ROLLED BACK afterwards.
+    returned alreadyAsAsked 0, changedMaterialIds 0 item(s), fieldsChanged 0, findings 1 item(s)
+    [''Surfce Foregrund Patern Colr'' is not a field this sets - Id...], materialReport ,
+    nowColour , refused ''Surfce Foregrund Patern Colr'' is not a field this sets - Identity:
+    Name, Description, Class, Comments, Keywords, Manufacturer, Model, Cost, URL, Keynote,
+    Mark; Graphics: Shading Colour, Transparency, Use Render Appearance, Surface / Cut Foreground
+    / Background Pattern and Colour; Physical Asset, Thermal Asset, ''Physical: <value name>'',
+    ''Thermal: <value name>''. The Appearance tab is SET_MATERIAL_APPEARANCE. Nothing was
+    changed, sharedAssets , wasColour . inputs came materialsNamed as given; fieldValues as
+    given. on rme_basic_sample_family'
   second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
     whether one exists here has not been settled, and a declared absence is not the same as
     none
   built_on:
-    revit_release: '2020'
-    revit_build: 20191106_1200(x64)
-    addin_version: 0.3.0.0
-    addin_hash: df0d401c52ca05f4
-  fingerprint: 1b1359ec61582b08
+    revit_release: '2024'
+    revit_build: 24.3.60.12
+    addin_version: 0.5.0.0
+    addin_hash: 5d9ab12a362000b5
+  path: write
+  covers: implementation and contract
+  fingerprint: 29a8817c86fa0744
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 runtime: [net472, net48, net8.0-windows, net10.0-windows]
 tests: tests/

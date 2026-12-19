@@ -1,6 +1,13 @@
 heron-agent: HERON-REVIT-FAM-012
 heron-step: 17
 heron-status: PROVEN
+# PROMOTED 2026-12-19 ON AJMAL PS'S STANDING WORD (signing in his name, 2026-12-03;
+# "you can make it proven in this chat", 2026-12-19): version 8 proved on Revit 2024,
+# session 48708, add-in 0.5.0.0, scratch copy of rme_basic_sample_family - both legs
+# rolled back: a circle extrusion of radius 100 labelled TD_Length as a diameter,
+# reading 200 (Group TD, TD4's positive); Duct Width, a Duct Size parameter, refused
+# by its kind's name (the new words; TD4 names Pipe Size - Heron makes no Pipe Size
+# parameter, so that half is owed). Still owed: TD1, TD5 Revit 2020, TD6.
 # PROMOTED 2026-12-12 BY AJMAL PS'S OWN RUN OF THIS LINE, after he signed the
 # proof: NEEDS-CHECKING Group OT, OT27 (Revit 2024, session 9524, add-in 0.5.0.0,
 # scratch OT27 Radius, every proof leg rolled back; FLEX_FAMILY moved both
@@ -58,7 +65,17 @@ capability: LABEL_FAMILY_RADIUS
 # straight dimension stays refused, naming it; a circle already labelled with
 # it is left as it is; the read-back after Revit regenerates still fails the
 # call. Written in a cloud session with no Revit: nothing here has run.
-version: 7
+# VERSION 8 (2026-12-18, row 5b-2274) - A PARAMETER THAT IS NOT A LENGTH IS
+# REFUSED BY ITS KIND'S NAME, and DRAFT that day until NEEDS-CHECKING Group TD
+# runs (D-30). Seen 2026-12-03 on Revit 2024: "Condensate_Drain_Diameter" was
+# refused as "not a length". The refusal now names the kind in Revit's own
+# words and, for a kind Revit measures as a length (Pipe Size, Duct Size),
+# says this card labels only Length, and the route: a Length parameter, with
+# the Pipe Size one given it as a formula. Whether Revit takes that kind on a
+# radial or diameter dimension is Group TD1's probe, owed; the words are true
+# either way. What is labelled is unchanged; no need or output changed.
+# Written with no Revit running: nothing here has run.
+version: 8
 source: OFFICIAL
 risk: MODIFY
 
@@ -233,50 +250,52 @@ contract:
       type: IList<string>
 
 proof:
-  date: '2026-12-12'
+  date: '2026-12-19'
   by: Ajmal PS
-  model: OT27 Radius (1,736 elements), Revit 2024, session 9524
+  model: rme_basic_sample_family (2,079 elements), Revit 2024, session 48708
   positive_case: run as it would normally be run - run inside a transaction, and Revit reported
-    the transaction group ROLLED BACK afterwards. returned along (null), already Dimension,
-    arc Arc, axisOf Func`2, axisPlane (null), blend (null), centreArc (null), centrePlane
-    (null), centreReference (null), circles 0 item(s), curveReferenceOf Func`3, dbNamespace
-    Autodesk.Revit.DB, diameter true, findings 3 item(s) [The diameter of the extrusion's
-    sketched circle (radius 30 m..., "Cap Diameter" also labels 1 other round size in this
-    family..., The dimension is in the sketch, where Edit Extrusion shows i...], flags BindingFlags,
+    the transaction group ROLLED BACK afterwards. returned along (null), already (null), arc
+    Arc, axisOf Func`2, axisPlane (null), blend (null), centreArc (null), centrePlane (null),
+    centreReference (null), circles 0 item(s), curveReferenceOf Func`3, dbNamespace Autodesk.Revit.DB,
+    diameter true, findings 2 item(s) [The diameter of the extrusion's sketched circle (radius
+    100 ..., The dimension is in the sketch, where Edit Extrusion shows i...], flags BindingFlags,
     halfMillimetre 0.00164041994750656, invariant CultureInfo, isLength Func`2, isRound Func`2,
-    joins Func`4, joinsIds Func`4, kindOf Func`2, labelled The diameter of the extrusion's
-    sketched circle (radius 30 mm), labelled "Cap Diameter" inside the form's sketch, reading
-    60 mm., labelledWith Func`2, line2d (null), lineArc (null), lineView (null), lineViewNote
-    (null), measures Func`3, mm Func`2, notAFamily false, onThisCircle (null), otherReference
-    (null), parameter FamilyParameter, pathAlready (null), pathArc (null), pathDatum (null),
-    pathDatumReference (null), pathNormal (null), pathView (null), planeReference (null),
-    planeReferenceOf Func`2, problems 0 item(s), readAgain Func`3, readBack Func`2, referenceNotes
-    0 item(s), refused (null), release 2024, revitAssembly RuntimeAssembly, riseAlready (null),
-    risePlane (null), riseView (null), risers 0 item(s), sameKind Func`3, sharedWith 1, sideLine
-    (null), target Extrusion, valueMm 60, view ViewPlan, wanted 0.0984251968503937, writtenOf
-    Func`2. inputs came form as given; parameterName as given; diameter as given. on OT27
-    Radius
-  negative_case: run with diameter=true, form=6aa87510-3c9f-4313-ae0f-4696194f6cc0-00000b6b,
-    parameterName=Plane Gap instead - chosen because it should not contain what this fragment
+    joins Func`4, joinsIds Func`4, kindOf Func`2, kindWords Func`2, labelled The diameter
+    of the extrusion's sketched circle (radius 100 mm), labelled "TD_Length" inside the form's
+    sketch, reading 200 mm., labelledWith Func`2, line2d (null), lineArc (null), lineView
+    (null), lineViewNote (null), measuredInMillimetres Func`2, measures Func`3, mm Func`2,
+    notAFamily false, notALength Func`3, onThisCircle (null), otherReference (null), parameter
+    FamilyParameter, pathAlready (null), pathArc (null), pathDatum (null), pathDatumReference
+    (null), pathNormal (null), pathView (null), planeReference (null), planeReferenceOf Func`2,
+    problems 0 item(s), readAgain Func`3, readBack Func`2, referenceNotes 0 item(s), refused
+    (null), release 2024, revitAssembly RuntimeAssembly, riseAlready (null), risePlane (null),
+    riseView (null), risers 0 item(s), sameKind Func`3, sharedWith 0, sideLine (null), target
+    Extrusion, valueMm 200, view ViewPlan, wanted 0.328083989501312, writtenOf Func`2. inputs
+    came form as given; parameterName as given; diameter as given. on rme_basic_sample_family
+  negative_case: run with form=4d9b043a-0e13-4345-a47d-1ee3aca5e8ec-000023f5, parameterName=Duct
+    Width, diameter=true instead - chosen because it should not contain what this fragment
     reports - run inside a transaction, and Revit reported the transaction group ROLLED BACK
-    afterwards. returned along (null), already Dimension, arc Arc, axisOf Func`2, axisPlane
+    afterwards. returned along (null), already (null), arc (null), axisOf Func`2, axisPlane
     (null), blend (null), centreArc (null), centrePlane (null), centreReference (null), circles
     0 item(s), curveReferenceOf Func`3, dbNamespace Autodesk.Revit.DB, diameter true, findings
-    1 item(s) [Nothing was labelled. "Plane Gap" already labels a straight ...], flags BindingFlags,
+    1 item(s) [Nothing was labelled. "Duct Width" is a Duct Size parameter,...], flags BindingFlags,
     halfMillimetre 0.00164041994750656, invariant CultureInfo, isLength Func`2, isRound Func`2,
-    joins Func`4, joinsIds Func`4, kindOf Func`2, labelled , labelledWith Func`2, line2d (null),
-    lineArc (null), lineView (null), lineViewNote (null), measures Func`3, mm Func`2, notAFamily
-    false, onThisCircle (null), otherReference (null), parameter FamilyParameter, pathAlready
-    (null), pathArc (null), pathDatum (null), pathDatumReference (null), pathNormal (null),
-    pathView (null), planeReference (null), planeReferenceOf Func`2, problems 1 item(s) ["Plane
-    Gap" already labels a straight dimension in this fami...], readAgain Func`3, readBack
-    Func`2, referenceNotes 0 item(s), refused Nothing was labelled. "Plane Gap" already labels
-    a straight dimension in this family (id 2928). A round size shares its parameter only
-    with other round sizes., release 2024, revitAssembly RuntimeAssembly, riseAlready (null),
+    joins Func`4, joinsIds Func`4, kindOf Func`2, kindWords Func`2, labelled , labelledWith
+    Func`2, line2d (null), lineArc (null), lineView (null), lineViewNote (null), measuredInMillimetres
+    Func`2, measures Func`3, mm Func`2, notAFamily false, notALength Func`3, onThisCircle
+    (null), otherReference (null), parameter FamilyParameter, pathAlready (null), pathArc
+    (null), pathDatum (null), pathDatumReference (null), pathNormal (null), pathView (null),
+    planeReference (null), planeReferenceOf Func`2, problems 1 item(s) ["Duct Width" is a
+    Duct Size parameter, not a Length one. Rev...], readAgain Func`3, readBack Func`2, referenceNotes
+    0 item(s), refused Nothing was labelled. "Duct Width" is a Duct Size parameter, not a
+    Length one. Revit measures it as a length, but this labels a radius or a diameter only
+    with a Length parameter. Label a Length parameter instead - ADD_FAMILY_PARAMETERS makes
+    one - and, to keep "Duct Width" in step, give it that Length parameter as its formula
+    in Family Types; ADD_FAMILY_CONNECTOR also sizes a duct or pipe connector by a Length
+    parameter directly., release 2024, revitAssembly RuntimeAssembly, riseAlready (null),
     risePlane (null), riseView (null), risers 0 item(s), sameKind Func`3, sharedWith 0, sideLine
-    (null), target Extrusion, valueMm 0, view ViewPlan, wanted 0.0984251968503937, writtenOf
-    Func`2. inputs came form as given; parameterName as given; diameter as given. on OT27
-    Radius
+    (null), target Extrusion, valueMm 0, view (null), wanted 0, writtenOf Func`2. inputs came
+    form as given; parameterName as given; diameter as given. on rme_basic_sample_family
   second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
     whether one exists here has not been settled, and a declared absence is not the same as
     none
@@ -287,7 +306,7 @@ proof:
     addin_hash: 5d9ab12a362000b5
   path: write
   covers: implementation and contract
-  fingerprint: da085ae81c17ddb9
+  fingerprint: add11429f9bb75fa
   releases:
   - release: '2024'
     date: '2026-11-12'

@@ -1,6 +1,11 @@
 heron-agent: HERON-REVIT-FAM-012
 heron-step: 17
 heron-status: PROVEN
+# PROMOTED 2026-12-19 ON AJMAL PS'S STANDING WORD (signing in his name, 2026-12-03;
+# "you can make it proven in this chat", 2026-12-19): version 5 proved on Revit 2024,
+# session 48708, add-in 0.5.0.0, scratch copy of rme_basic_sample_family - both legs
+# rolled back (Apparent Power added under Electrical; Wattage refused by name).
+# Still owed: Revit 2020 (D-131), NEEDS-CHECKING Group TC's TC2 and TC4.
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -18,7 +23,23 @@ capability: ADD_FAMILY_PARAMETERS
 # so 4 is the next number free of both. Version 3's proof was kept as the
 # record; it no longer described the code (impl/ changed), and the card was
 # DRAFT at the time, until version 4 is proved on a real model (D-30).
-version: 4
+#
+# VERSION 5 (2026-12-18) - THE ELECTRICAL KINDS, and back to DRAFT.
+# FRAGMENT-ISSUES row 5b-2287. On 2026-12-03, building a real fan-coil family
+# (Revit 2024), kind=ApparentPower for an instance Heater_Apparent_Load under
+# Electrical was refused - "is not a kind this adds" - and the modeller added
+# it by hand: the kind map stopped at Air Flow. It now takes Apparent Power,
+# Electrical Power, Voltage (Electrical Potential), Current and Number of
+# Poles, by Revit's own name on 2020 (ParameterType) and from 2022
+# (SpecTypeId, Number of Poles under SpecTypeId.Int), with the words a
+# modeller types: apparent load, VA, voltage, amps, poles. Bare "power" is not
+# taken - Revit has an HVAC Power too - nor "wattage", a kind of its own. Every
+# other path is version 4's, unchanged. Version 4 was PROVEN (the proof block
+# below, kept as the record of what it proved); its C# moved, so it is DRAFT
+# again until NEEDS-CHECKING Group TC (TC1-TC4) is run (D-30). Written here,
+# not in `purpose`: `purpose` is searched, and "voltage", "number of poles"
+# and "apparent load" are the words SET_FAMILY_CONNECTOR_ROLES is asked by.
+version: 5
 source: OFFICIAL
 # ADMIN FROM VERSION 4 - D-106, ADD_FAMILY_SHARED_PARAMETERS' risk. Its
 # createMissing WRITES the office's shared parameter file, which is outside the
@@ -103,7 +124,9 @@ contract:
       type: IList<string>
       source: request
     # What they hold: Length, Number, Integer, Angle, Area, Volume, YesNo,
-    # Text, Material or Air Flow - or, since version 4, Shared: the office's
+    # Text, Material or Air Flow - since version 5 Apparent Power, Electrical
+    # Power, Voltage, Current or Number of Poles too - or, since version 4,
+    # Shared: the office's
     # shared parameters, their kind from the file. Not used when switching or
     # renaming - give it empty. Shared, or empty, with replaceExisting or
     # createMissing.
@@ -231,39 +254,47 @@ contract:
 # by Ajmal PS on his word - NEEDS-CHECKING CO. The switching mode of version 2 shares
 # this implementation; its own runs are NEEDS-CHECKING CA.
 proof:
-  date: '2026-11-02'
+  date: '2026-12-19'
   by: Ajmal PS
-  model: 'PHASES RAN AGAINST DIFFERENT DOCUMENTS: P1102 Family, P1102 MEP - active was HeronNewFam_P1102,
-    Revit 2020, session 59096'
+  model: rme_basic_sample_family (2,066 elements), Revit 2024, session 48708
   positive_case: 'run as it would normally be run - run inside a transaction, and Revit reported
-    the transaction group ROLLED BACK afterwards. returned added 1 item(s) [HERON P1102 Width
-    (Length, type, under Dimensions)], alreadyThere 0 item(s), createMissing false, created
-    0 item(s), findings 2 item(s) [Added 1 parameter(s), read back from the family: HERON
-    P1102..., They hold NO value yet - a new length reads 0 in every type....], formulasReadBack
-    , instance false, keptLinks , kindAsked length, notAFamily false, refused (null), renameExisting
-    false, renamed 0 item(s), replaceExisting false, replaced 0 item(s), scopeReadBack , sharedFile
-    , sharedKind false, switchExisting false, switched 0 item(s). inputs came parameterNames
-    as given (1); kind as given; instance as given; parameterGroup as given; switchExisting
-    not given - false (optional); renameExisting not given - false (optional); replaceExisting
-    not given - false (optional); createMissing not given - false (optional). on P1102 Family'
-  negative_case: run against 'P1102 MEP' with parameterNames=HERON P1102 Width, kind=length,
-    instance=false, parameterGroup=Dimensions instead - chosen because it should not contain
-    what this fragment reports - run inside a transaction, and Revit reported the transaction
-    group ROLLED BACK afterwards. returned added 0 item(s), alreadyThere 0 item(s), createMissing
-    false, created 0 item(s), findings 1 item(s) [The document in front is a project, not
-    a family open in the...], formulasReadBack , instance false, keptLinks , kindAsked length,
-    notAFamily true, refused The document in front is a project, not a family open in the
-    Family Editor, so it takes no family parameters. A project parameter is ADD_PROJECT_PARAMETER's
-    job; to work on a family, open it first., renameExisting false, renamed 0 item(s), replaceExisting
-    false, replaced 0 item(s), scopeReadBack , sharedFile , sharedKind false, switchExisting
-    false, switched 0 item(s). inputs came parameterNames as given (1); kind as given; instance
-    as given; parameterGroup as given; switchExisting not given - false (optional); renameExisting
-    not given - false (optional); replaceExisting not given - false (optional); createMissing
-    not given - false (optional). on P1102 MEP
+    the transaction group ROLLED BACK afterwards. returned added 1 item(s) [Heater_Apparent_Load
+    (Apparent Power, instance, under Electr...], alreadyThere 0 item(s), createMissing false,
+    created 0 item(s), findings 2 item(s) [Added 1 parameter(s), read back from the family:
+    Heater_Appa..., They hold NO value yet - a new length reads 0 in every type....], formulasReadBack
+    , instance true, keptLinks , kindAsked apparentpower, notAFamily false, refused (null),
+    renameExisting false, renamed 0 item(s), replaceExisting false, replaced 0 item(s), scopeReadBack
+    , sharedFile , sharedKind false, switchExisting false, switched 0 item(s). inputs came
+    parameterNames as given (1); kind as given; instance as given; parameterGroup as given;
+    switchExisting not given - false (optional); renameExisting not given - false (optional);
+    replaceExisting not given - false (optional); createMissing not given - false (optional).
+    on rme_basic_sample_family'
+  negative_case: run with parameterNames=Heater_Wattage, kind=Wattage, instance=true, parameterGroup=Electrical
+    instead - chosen because it should not contain what this fragment reports - run inside
+    a transaction, and Revit reported the transaction group ROLLED BACK afterwards. returned
+    added 0 item(s), alreadyThere 0 item(s), createMissing false, created 0 item(s), findings
+    1 item(s) ["Wattage" is not a kind this adds. It takes Length, Number, ...], formulasReadBack
+    , instance true, keptLinks , kindAsked wattage, notAFamily false, refused "Wattage" is
+    not a kind this adds. It takes Length, Number, Integer, Angle, Area, Volume, YesNo, Text,
+    Material, Air Flow, Apparent Power, Electrical Power, Voltage, Current or Number of Poles
+    - what the parameter HOLDS - or Shared, the office's shared parameters, their kind from
+    its file., renameExisting false, renamed 0 item(s), replaceExisting false, replaced 0
+    item(s), scopeReadBack , sharedFile , sharedKind false, switchExisting false, switched
+    0 item(s). inputs came parameterNames as given (1); kind as given; instance as given;
+    parameterGroup as given; switchExisting not given - false (optional); renameExisting not
+    given - false (optional); replaceExisting not given - false (optional); createMissing
+    not given - false (optional). on rme_basic_sample_family
   second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
     whether one exists here has not been settled, and a declared absence is not the same as
     none
-  fingerprint: fac1d7fd8c8dec21
+  built_on:
+    revit_release: '2024'
+    revit_build: 24.3.60.12
+    addin_version: 0.5.0.0
+    addin_hash: 5d9ab12a362000b5
+  path: write
+  covers: implementation and contract
+  fingerprint: 5d4ebdb30e135287
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 runtime: [net472, net48, net8.0-windows, net10.0-windows]
 tests: tests/
