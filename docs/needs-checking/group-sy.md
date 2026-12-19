@@ -45,3 +45,9 @@ FLEX_FAMILY stays DRAFT.
 | SY4 | NOT RUN - Revit 2020 |
 
 FLEX_FAMILY stays DRAFT.
+
+### Row 5b-2295 reproduction, 2026-12-19 evening - Revit 2024, session 52332
+
+The morning's five trials (`Length=20000; Neck_Diameter=500; Number_of_Inlets=4 | Length=41000; Neck_Diameter=550; Number_of_Inlets=8 | Length=48000; Neck_Diameter=500; Number_of_Inlets=8 | Length=2000; Neck_Diameter=150; Number_of_Inlets=1 | Length=48000; Neck_Diameter=550; Number_of_Inlets=8`) on `Heron TJ FlowBar Copy`, three separate runs: each `allHeld` true, `restored` true, every trial *"13 of 13 driven sizes read their parameters"* (15, 19, 19, 12, 19 nested families). **Not reproduced** in 3 runs; the row stays OPEN, unexplained. The same trials with `Actual_Supply_Air_Flow` added are refused before anything is tried: *"... (airFlow) is not a kind of parameter this card tries ..."*. Records `%TEMP%\heron-work\sy\runs\r2295-1..3.json`.
+
+FLEX_FAMILY stays DRAFT: SY1 to SY3 pass on Revit 2024, SY4 (Revit 2020) is NOT RUN, and row 5b-2295 is open. Whether to sign on Revit 2024 alone (D-131) is the owner's call.

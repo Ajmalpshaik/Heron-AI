@@ -61,3 +61,9 @@ REPORT_FAMILY_PARAMETER_USE stays DRAFT.
 | TJ7 | **PASS** - `Heron TJ0 Rig.txt` beside the rig naming *TJ_Width* and *TJ_Spare_Len*: `typeCatalogue` *"Heron TJ0 Rig.txt sets 2 parameter(s): TJ_Width, TJ_Spare_Len"*; *TJ_Width*'s line ends *"set by the type catalogue"* |
 
 REPORT_FAMILY_PARAMETER_USE stays DRAFT: promotion waits on TJ5's answer.
+
+### TJ5, 2026-12-19 evening - Revit 2024, session 52332: NOT ARRANGED, the setup card refuses
+
+Tried through `heron_bridge_client.py validate --write` on `Heron TJ0 Rig` (rolled back), first as a setup step before this card, then `add-family-type-parameter` (DRAFT, version 1) on its own: `parameterName` *TJ_Part_Type*, `instance` false, `elements` each of the three placed nested parts in turn (*TRG_ATR_Part_FlowBarPlenum*, *...DamperOBD*, *...TopInletSupply*), `category` *Generic Models*, *Air Terminals* and *Duct Accessories*. `FILTER_ELEMENTS_BY_ID` 7637 reads *"7637 Air Terminals - "TRG_ATR_Part_FlowBarPlenum: Standard""*, so the copy found is the placed plenum and its category was among those tried. Every Air Terminals / Generic Models try: *"Nothing was changed. "Standard" (...-00001dd5) has no type or profile Revit lets be linked to a family parameter - only a nested family's copy or a sweep's profile can be."* - said of a nested family's copy. Duct Accessories: *"No family of the Duct Accessories category is loaded into this family ... LOAD_FAMILY one first."* A finding against `add-family-type-parameter`, not this card: it refuses the very case it is for. **TJ5 stays NOT RUN** - owed by hand: Family Types > new Family Type parameter (Air Terminals), then the plenum's Label set to it, then read this card with `nameContains` on its name.
+
+The setup-chain run first (`tj5.json`) reported *"0 parameter(s) reported of 94"* with `ok` true - it arranged nothing, so it is no answer and no draft is made from it.
