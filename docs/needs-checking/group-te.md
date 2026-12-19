@@ -53,3 +53,12 @@ and TE8. The owner signs (D-30); nobody else may.
 | TE8 | **PASS** - *"Nothing was changed. "A = B = C" is not a pair ... "Inlet > Outlet" or "6900=6901" ..."* |
 
 EXPORT_FAMILIES (v3) and SET_FAMILY_CONNECTOR_ROLES (v11) set PROVEN, signed Ajmal PS (standing word). OPEN_FAMILY_FOR_EDITING stays DRAFT: its draft is local, for the owner to read with the run-guard finding.
+
+### TE1 on Revit 2020, and signing, 2026-12-19 night - Revit 2020 build 20191106_1200(x64), session 4164, add-in 0.5.0.0
+
+| Row | Result |
+|---|---|
+| TE1 (2020) | **PASS** (`validate --write`, Publish not asked for) - *Project1*, M_Sprinkler - Pendent - Hosted into `%TEMP%\heron-work\r2020\new-open` (not there before): folder made, .rfa written, `opened` true and in front; Revit's *"An internal error has occurred."* passed on in `findings`. *ZZZNOTAFAMILY*: refused, `never-made` not made |
+
+Row 5b-2297 ANSWERED with no code change: the card's route is the write path. **OPEN_FAMILY_FOR_EDITING signed PROVEN by Ajmal PS** (typed *"Yes, sign it"*): main proof TE1 on Revit 2024, a Revit 2020 entry - PR #2062. TE3 to TE8 belong to other cards and are not touched by this.
+
