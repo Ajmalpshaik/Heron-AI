@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-ELE-010
 heron-step: 14
-heron-status: DRAFT
+heron-status: PROVEN
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -261,39 +261,35 @@ contract:
       type: IList<ElementId>
 
 proof:
-  date: '2026-12-05'
+  date: '2026-12-19'
   by: Ajmal PS
-  model: Snowdon Towers Sample HVAC, Revit 2024, session 14992 - the count is NOT recorded
-    because 6,007 elements was measured on S1205 Blank, the document in front, and this ran
-    against another one (row 15)
+  model: SY Elbow Jam 0013 (1,829 elements), Revit 2024, session 52332
   positive_case: 'run as it would normally be run - the arrangement was re-made first by running
-    filter-elements-by-category, set-selection with this phase''s own values - run inside
-    a transaction, and Revit reported the transaction group ROLLED BACK afterwards. returned
-    alsoWent 0, askedFor 10, askedForms HashSet`1, askedIds 10 item(s) [1449300, 1449341,
-    1449397, ...], attachedBefore , candidates 0 item(s), countChecked Revit''s own trial
-    of this delete takes 13 element(s) - the count the yes named - checked before anything
-    was deleted., deleteNow 10 item(s) [1449300, 1449341, 1449397, ...], deleted 10 item(s)
-    [1449300, 1449341, 1449397, ...], deletedByCategory 10 deleted. Asked for 10: Air Terminals
-    10. Nothing else went. Each was read before the delete, from Revit''s own trial of it;
-    every id is in deletedWhat., deletedWhat 10 entry(ies), detachedWalls 0 item(s), expectedCount
-    13, hostBoxes 0 item(s), isAttached Func`3, readBeforeDelete 10 item(s) [System.String[],
-    System.String[], System.String[], ...], refused 0 item(s), refusedReasons 0 item(s), refusedWhy
-    , wallsNote . inputs came elements from the selection (10); expectedCount as given. on
-    Snowdon Towers Sample HVAC'
-  negative_case: 'run with category=Air Terminals, expectedCount=3, inViewOnly=FloorPlan:
-    M1 instead - chosen because it should not contain what this fragment reports - the arrangement
-    was re-made first by running filter-elements-by-category, set-selection with this phase''s
-    own values - run inside a transaction, and Revit reported the transaction group ROLLED
-    BACK afterwards. returned alsoWent 0, askedFor 10, askedForms HashSet`1, askedIds 10 item(s)
-    [1449300, 1449341, 1449397, ...], attachedBefore , candidates 0 item(s), countChecked
-    , deleteNow 0 item(s), deleted 0 item(s), deletedByCategory , deletedWhat 0 entry(ies),
-    detachedWalls 0 item(s), expectedCount 3, hostBoxes 0 item(s), isAttached Func`3, readBeforeDelete
-    0 item(s), refused 10 item(s) [1449300, 1449341, 1449397, ...], refusedReasons 0 item(s),
-    refusedWhy STOPPED BEFORE THE DELETE - NOTHING HAS BEEN DELETED. The yes named 3 element(s);
-    Revit''s own delete of the 10 asked for takes 13 - by category: Air Terminals 10, NOT
-    READ 3. 3 more than the 10 asked for would go: 1542955, 1542956, 1542957. Name what really
-    goes to the modeller and ask again, with expectedCount=13, wallsNote . inputs came elements
-    from the selection (10); expectedCount as given. on Snowdon Towers Sample HVAC'
+    filter-elements-by-id with this phase''s own values - run inside a transaction, and Revit
+    reported the transaction group ROLLED BACK afterwards. returned alreadyWent 0 item(s),
+    alsoWent 0, askedFor 2, askedForms HashSet`1, askedIds 2 item(s) [7233, 7234], attachedBefore
+    , candidates 0 item(s), countChecked Revit''s own trial of this delete takes 2 element(s)
+    - the count the yes named - checked before anything was deleted., deleteNow 2 item(s)
+    [7233, 7234], deleted 2 item(s) [7233, 7234], deletedByCategory 2 deleted. Asked for 2:
+    Reference Planes 2. Nothing else went. Each was read before the delete, from Revit''s
+    own trial of it; every id is in deletedWhat., deletedWhat 2 entry(ies), detachedWalls
+    0 item(s), expectedCount 2, hostBoxes 0 item(s), isAttached Func`3, readBeforeDelete 2
+    item(s) [System.String[], System.String[]], refused 0 item(s), refusedReasons 0 item(s),
+    refusedWhy , wallsNote . inputs came elements from filter-elements-by-id (2); expectedCount
+    as given. on SY Elbow Jam 0013'
+  negative_case: 'run with expectedCount=1 arranged with elementIds=7233,7234 instead - chosen
+    because it should not contain what this fragment reports - the arrangement was re-made
+    first by running filter-elements-by-id with this phase''s own values - run inside a transaction,
+    and Revit reported the transaction group ROLLED BACK afterwards. returned alreadyWent
+    0 item(s), alsoWent 0, askedFor 2, askedForms HashSet`1, askedIds 2 item(s) [7233, 7234],
+    attachedBefore , candidates 0 item(s), countChecked , deleteNow 0 item(s), deleted 0 item(s),
+    deletedByCategory , deletedWhat 0 entry(ies), detachedWalls 0 item(s), expectedCount 1,
+    hostBoxes 0 item(s), isAttached Func`3, readBeforeDelete 0 item(s), refused 2 item(s)
+    [7233, 7234], refusedReasons 0 item(s), refusedWhy STOPPED BEFORE THE DELETE - NOTHING
+    HAS BEEN DELETED. The yes named 1 element(s); Revit''s own delete of the 2 asked for takes
+    2 - by category: Reference Planes 2. 0 more than the 2 asked for would go. Name what really
+    goes to the modeller and ask again, with expectedCount=2, wallsNote . inputs came elements
+    from filter-elements-by-id (2); expectedCount as given. on SY Elbow Jam 0013'
   second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
     whether one exists here has not been settled, and a declared absence is not the same as
     none
@@ -304,7 +300,44 @@ proof:
     addin_hash: 5d9ab12a362000b5
   path: write
   covers: implementation and contract
-  fingerprint: 0f1f5c848680af68
+  fingerprint: 781ff983d7e2cc98
+  releases:
+  - release: '2020'
+    date: '2026-12-19'
+    by: Ajmal PS
+    model: SY4 pt-ahu 2020 (7,752 elements), Revit 2020, session 4164
+    positive_case: 'run as it would normally be run - the arrangement was re-made first by running
+      filter-elements-by-id with this phase''s own values - run inside a transaction, and Revit
+      reported the transaction group ROLLED BACK afterwards. returned alreadyWent 0 item(s),
+      alsoWent 0, askedFor 2, askedForms HashSet`1, askedIds 2 item(s) [11587, 11588], attachedBefore
+      , candidates 0 item(s), countChecked Revit''s own trial of this delete takes 2 element(s)
+      - the count the yes named - checked before anything was deleted., deleteNow 2 item(s)
+      [11587, 11588], deleted 2 item(s) [11587, 11588], deletedByCategory 2 deleted. Asked for
+      2: Reference Planes 2. Nothing else went. Each was read before the delete, from Revit''s
+      own trial of it; every id is in deletedWhat., deletedWhat 2 entry(ies), detachedWalls
+      0 item(s), expectedCount 2, hostBoxes 0 item(s), isAttached Func`3, readBeforeDelete 2
+      item(s) [System.String[], System.String[]], refused 0 item(s), refusedReasons 0 item(s),
+      refusedWhy , wallsNote . inputs came elements from filter-elements-by-id (2); expectedCount
+      as given. on SY4 pt-ahu 2020'
+    negative_case: 'run with expectedCount=1 arranged with elementIds=11587,11588 instead -
+      chosen because it should not contain what this fragment reports - the arrangement was
+      re-made first by running filter-elements-by-id with this phase''s own values - run inside
+      a transaction, and Revit reported the transaction group ROLLED BACK afterwards. returned
+      alreadyWent 0 item(s), alsoWent 0, askedFor 2, askedForms HashSet`1, askedIds 2 item(s)
+      [11587, 11588], attachedBefore , candidates 0 item(s), countChecked , deleteNow 0 item(s),
+      deleted 0 item(s), deletedByCategory , deletedWhat 0 entry(ies), detachedWalls 0 item(s),
+      expectedCount 1, hostBoxes 0 item(s), isAttached Func`3, readBeforeDelete 0 item(s), refused
+      2 item(s) [11587, 11588], refusedReasons 0 item(s), refusedWhy STOPPED BEFORE THE DELETE
+      - NOTHING HAS BEEN DELETED. The yes named 1 element(s); Revit''s own delete of the 2 asked
+      for takes 2 - by category: Reference Planes 2. 0 more than the 2 asked for would go. Name
+      what really goes to the modeller and ask again, with expectedCount=2, wallsNote . inputs
+      came elements from filter-elements-by-id (2); expectedCount as given. on SY4 pt-ahu 2020'
+    fingerprint: 8c0eaba8998bcd00
+    built_on:
+      revit_release: '2020'
+      revit_build: 20191106_1200(x64)
+      addin_version: 0.5.0.0
+      addin_hash: 83abcd10cfb66746
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 runtime: [net472, net48, net8.0-windows, net10.0-windows]
 tests: tests/
