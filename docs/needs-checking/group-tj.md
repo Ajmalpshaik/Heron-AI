@@ -45,3 +45,19 @@ detection. Compiles on Revit 2020 to 2027 (`tools/check-fragments-compile.py`, 2
 | TJ0 to TJ2, TJ4 to TJ7 | NOT RUN - TJ0 is a kept setup |
 
 REPORT_FAMILY_PARAMETER_USE stays DRAFT.
+
+### Results, 2026-12-19 (afternoon) - Revit 2024 build 24.3.60.12, session 52332 (Revit restarted after the morning's 48708), add-in 0.5.0.0, scratch copies under %TEMP%\heron-work only
+
+**TJ0 rig, KEPT and saved:** `%TEMP%\heron-work\tj\Heron TJ0 Rig.rfa`, a disk copy of the QPDC flow bar supply family (the morning's *Heron TJ FlowBar Copy*). Built through PROVEN cards only: `ADD_FAMILY_PARAMETERS` renamed *Inlet_1_Offset* -> *TJ_Width* (labels "Face Left" to "Inlet 1"), *Plenum_Length* -> *TJ_Nested_Length* (nested plenum Length), *Inlet_8_Offset* -> *TJ_Overall*, and added the rest; `SET_FAMILY_FORMULA` *TJ_Overall* = TJ_Width + 100 mm, *TJ_Half* = TJ_Width / 2; `EXTRUDE_BETWEEN_PLANES` a host box, `LINK_FAMILY_PARAMETER` its Visible = *TJ_Show*, Material = *TJ_Body_Material*; `ADD_FAMILY_CONNECTOR` a round Supply Air duct connector on it sized by *TJ_Diameter*; `ARRAY_FAMILY_FORMS` nested inlet collar 7650, count = *TJ_Count*. **Not as the row asks:** `Length` could not be renamed (shared - refused by name, nothing changed); shared ones are the QPDC file's *Casing_Material* (Material), *Unit_Height* (Length) and *Supply_Air_Width* (Duct Size), added without writing the file, in place of *TJ_Shared_Material* / *TJ_Shared_Len*; a NON-shared Duct Size *TJ_Duct_Size* was not made - `ADD_FAMILY_PARAMETERS` takes no Duct Size kind; *TJ_Velocity* / *TJ_Shared_Flow* not made - a Length times 1 is not an Air Flow, Revit would refuse that formula.
+
+| Row | Result |
+|---|---|
+| TJ1 | **PASS** (`nameContains` *TJ_*, 13 of 93): USED - *TJ_Width* *"labels dimension 7629 from "Face Left" to "Inlet 1" in "Ref. Level" reading 1000; read by the formula of "TJ_Half" ...; read by the formula of "TJ_Overall" = TJ_Width + 100 mm"*, *TJ_Overall* (labels 7636, reading 1100), *TJ_Show* ("Visible" of 13452), *TJ_Body_Material* ("Material" of 13452), *TJ_Nested_Length* (nested Length), *TJ_Diameter* ("Diameter" of connector 13466), *TJ_Count* (*"the count of array 13527"*); probablyLeftover *TJ_Half*, *TJ_Spare_Len* (and *TJ_Velocity*, see above); unusedMaterials *TJ_Spare_Material*; informationOnly *TJ_Airflow*, *TJ_Note*. Shared: *Casing_Material* in unusedMaterials (*"a shared Material parameter no form ... uses"* - shared does not hide it); *Unit_Height* informationOnly *"a shared Length"*; *Supply_Air_Width* informationOnly *"a shared Duct Size"*. Element count 1,909 before and after |
+| TJ2 | **PASS** - *TJ_Chain* added, *TJ_Half* = TJ_Chain / 2: *TJ_Chain* in probablyLeftover, *"read only by the formula of "TJ_Half", which drive(s) nothing"*; *TJ_Width* still USED through its label |
+| TJ3 | PASS in the morning (above) |
+| TJ4 | **PASS** - Project1 in front: `notAFamily` true, *"NOT a family document; 0 parameter(s) reported."*; 3,410 elements before and after |
+| TJ5 | **NOT RUN** - setting a nested instance's Label to a Family Type parameter needs `ADD_FAMILY_TYPE_PARAMETER`, which is DRAFT, so Heron refuses it; owed by hand in Family Types |
+| TJ6 | NOT RUN - Revit 2020 |
+| TJ7 | **PASS** - `Heron TJ0 Rig.txt` beside the rig naming *TJ_Width* and *TJ_Spare_Len*: `typeCatalogue` *"Heron TJ0 Rig.txt sets 2 parameter(s): TJ_Width, TJ_Spare_Len"*; *TJ_Width*'s line ends *"set by the type catalogue"* |
+
+REPORT_FAMILY_PARAMETER_USE stays DRAFT: promotion waits on TJ5's answer.
