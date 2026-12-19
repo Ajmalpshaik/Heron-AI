@@ -330,6 +330,26 @@ purpose: |
     * Distinguish supplied dimensions from calculated dimensions.
     * Ask the modeller when essential information is missing.
     * Never silently resolve conflicting dimensions.
+  FIELD NOTES FROM REAL FAMILY BUILDS - measured on real families, not Heron
+  proofs; the Revit release and date say where each was seen, so check one in
+  another release before relying on it:
+   * PLAN HEIGHTS AND THE ORIGIN NOW: stands, feet, plinths, isolators and
+     mounting rails go in the form plan from the start. An extrusion sketched
+     on Ref. Level cannot be moved later, and none moves along its own
+     direction, so a late lift means deleting and rebuilding the forms.
+   * SET PORT HEIGHTS SO ROUND FLANGES CLEAR THE FRAME: port centre at least
+     frame top plus flange radius. Before building, check each part against
+     its neighbours on the same face, not only the top - full height side
+     brackets at a drawing's positions once crossed an access panel, where
+     short top-hung brackets kept both clear (2026-12-03).
+   * NAME CONNECTORS FROM THE DRAWING: take each port's name from the circuit
+     or port labels on the maker's GA drawing before building, never from your
+     own routing order - one build lettered its circuits its own way and had
+     to swap two afterwards.
+   * SIZE A DUCT PORT FROM THE DRAWING, NOT THE CATALOGUE TEXT: where the
+     drawing shows an inlet fully covered by filters, the return port goes at
+     the unit's internal opening at the written internal size - never a small
+     listed duct size on the big filter face.
   GATE: Confirm that sufficient information is available before modelling -
   the modeller confirms the list.
 
@@ -425,6 +445,37 @@ purpose: |
   Do not create unnecessary parameters.
      -> DELETE_FAMILY_PARAMETERS (PROVEN) takes out one that nothing uses.
 
+  FIELD NOTES FROM REAL FAMILY BUILDS - measured on real families, not Heron
+  proofs; the Revit release and date say where each was seen, so check one in
+  another release before relying on it:
+   * FORMULA RECIPES: names are case sensitive (Width is not width); both
+     sides carry units (Width + 50 mm); round to a step with roundup(x / 50
+     mm) * 50 mm; a Yes/No can be a comparison (Width > 600 mm), a fixed Yes
+     is 1 < 2 and a fixed No is 1 > 2.
+   * ADD FORMULAS ONE AT A TIME, FLEXING AFTER EACH: after a formula is
+     changed or a parameter renamed, formulas that depend on it can keep their
+     old result and their planes do not move - one case grew connector pads
+     into 36 mm blocks. Set each dependent formula again and read the values
+     back (Revit 2024, 2026-12-14).
+   * A LENGTH BUILT AS CATALOGUE VALUE PLUS A FIXED EXTRA looks stretched at
+     the smallest sizes: make it a share of the size (catalogue length * 1.18)
+     with if() floors so no part shrinks below the pipe, then look at the
+     smallest size of every type in 3D (Revit 2024).
+   * IN A FAMILY OF SEVERAL TYPES, a new instance parameter reads 0 in the
+     other types, and a new type copies the current one's values. Switching
+     type before filling it once broke a nested sketch and deleted elements,
+     so write every value into every type before switching types or linking to
+     a nested part (Revit 2020).
+   * THE METRIC GENERIC MODEL TEMPLATE sets Default Elevation to 1219.2 mm (4
+     ft) in every type: set it to 0 mm by formula in any part that will be
+     nested or face-placed, or it lands 1.2 m up (Revit 2020).
+   * SWITCHING A MATERIAL PARAMETER between type and instance threw a
+     "protected memory" error: delete it and add it again with the scope
+     wanted, never retry the switch (Revit 2020).
+   * IN-LINE PART TYPES: "Valve - Breaks Into" and "Inline Sensor" (a flow
+     switch) cut into the pipe they are dropped on, "Valve Normal" does not -
+     keep that one for angle bodies such as a test-and-drain. Turn Always
+     Vertical on for a break-in accessory (Revit 2024, 2026-12-11).
   STAGE 2 - REFERENCE FRAMEWORK
   For parametric families:
   1. Establish the family origin.
@@ -571,6 +622,23 @@ purpose: |
      * A fixed-size family makes only the planes a form is sketched on or a
        connector sits on (section 4).
 
+  FIELD NOTES FROM REAL FAMILY BUILDS - measured on real families, not Heron
+  proofs; the Revit release and date say where each was seen, so check one in
+  another release before relying on it:
+   * A PART THAT MUST STAY PUT, sketched close to a plane that moves, can pick
+     up hidden constraints and stretch with it - one handle stretched 50 mm.
+     Place an unlabelled fixed plane at the part's own position first, then
+     flex to an extreme value and read every part's position.
+   * PLANES SET TO A NAMED IS REFERENCE (Left, Right, Front, Back, Top,
+     Bottom, Center) keep a project's dimensions attached when an instance is
+     swapped to another type; Strong and Weak Reference make no such promise.
+   * A HEIGHT THAT MUST STAY SYMMETRIC can use Ref. Level as the EQ centre of
+     its pair, not only the vertical centre planes.
+   * SHARE PLANES BETWEEN PIECES: in one damper frame eleven labelled pairs
+     drove twenty-eight boxes - fewer labels to keep and fewer things to break
+     when flexing.
+   * "WOULD OVER-CONSTRAIN" means a duplicate lock: lock each point once, and
+     hide what you are not working on so the right item is picked.
   STAGE 3 - GEOMETRY CREATION
   Heron must understand and use all appropriate Revit Family Editor geometry
   tools.
@@ -760,6 +828,61 @@ purpose: |
        size with no source, a Revit refusal with no way round.
   Never assume every shape can or should be created using Extrusion.
 
+  FIELD NOTES FROM REAL FAMILY BUILDS - measured on real families, not Heron
+  proofs; the Revit release and date say where each was seen, so check one in
+  another release before relying on it:
+   * KEEP EVERY LAYER, SIDE, OFFSET AND GAP AT 1 MM OR MORE: forms thinner
+     than about 0.79 mm, sides under about 0.78 mm and arcs under about 1 mm
+     radius are refused, and one bad form refuses the whole call - give a
+     risky row a call of its own (Revit 2020 and 2024). Drop a repeated point:
+     a zero-length side is refused (Revit 2024).
+   * LEAVE ABOUT 10 MM BETWEEN LOOPS IN ONE SKETCH - 5 mm worked once, tangent
+     loops failed. Forms may touch each other, loops in one row may not: a
+     stepped louvre blade went in as webs in one row and hooks in a second.
+   * CHEAP REALISM IN THE PROFILE: a ribbed tank is a 32-sided polygon, not a
+     circle; a wire guard is one row of vertical wires, one of horizontal
+     wires and a frame ring, not hundreds of mesh holes; filter pleats offset
+     across the zig-zag, never along it, or the band crosses itself. A fan
+     scroll r = a + b * angle rises about 3.6 mm in its first 9 degrees: put
+     the outlet floor about 4 mm above its start.
+   * REVOLVE RECIPES: a knob or nozzle whose axis runs front to back is
+     revolved on a left-right plane through its centre; a thread, bellows or
+     ribbed hose is one revolve of a zig-zag profile; small tubing bends take
+     a sphere at each bend; round spokes are one revolve each on a horizontal
+     plane.
+   * ONE FORM PER MATERIAL: a metal base, a porcelain body and a brass cap are
+     three revolves (combined forms share a material - Stage 6).
+   * PIPE RUNS WITH REAL BENDS: one sweep per run on a named plane through it,
+     corners rounded at about one pipe diameter (check 2 x radius fits between
+     two bends), the run split where it changes plane, never two straight
+     cylinders overlapped at a corner - build one run and look at it before
+     the rest. A tee look on a run: a short cylinder 2.5 mm bigger than the
+     pipe, and a socket on the branch.
+   * A CONE OR TAPER THAT MUST RESIZE is a swept blend of two circles on a
+     straight path - both end radii take labels, while a plain blend's top
+     circle takes none. On Ref. Level a swept blend profile's local Y is model
+     Z. A parametric spring is one swept blend per half turn (a 180-degree arc
+     path, the wire circle raised half a pitch), nested and arrayed - never
+     stacked revolves.
+   * A PITCHED FAN BLADE WITHOUT FREEFORM: a blend on a plane at the hub face,
+     its base a thin radial strip and its top the same strip shifted about 60
+     mm tangentially; shift the tip more than the root to twist it, and check
+     the picture - Revit pairs the corners itself.
+   * A BLEND's dimensions run from the top profile's lines to the base's;
+     equal vertex counts on both profiles keep the corner pairing yours,
+     circle to rectangle lets Revit choose. A profile family has planes but no
+     reference lines, so its angled edges are trig formulas, and a revolve
+     cannot use one.
+   * PREFER A HOLE IN THE SOLID'S OWN SHAPE TO A VOID: a revolve profile set
+     off the axis gives a ring with a bore, or a ring sweep, or an extrusion's
+     inner loop - a void adds faces and regeneration time.
+   * BUILD LIKE THE PRODUCT: sheet metal at sheet thickness (a duct-flange
+     corner a bent plate of about 3 mm, an L two thin boxes, thin bracket
+     plates, round rods for turned or cast parts); an enclosure wall one
+     extrusion with every door and louvre opening an inner loop; a door an
+     inset slab with a 2 mm rim ring; an open panel five thin plates; radiator
+     fins one extrusion per bank of thin rectangles (6 mm at a 46 mm pitch)
+     with thicker end fins.
   STAGE 4 - OBJECT STYLES AND SUBCATEGORIES
   Configure graphics systematically.
   Object Styles
@@ -901,6 +1024,44 @@ purpose: |
      -> REPORT_FAMILY_FORMS (PROVEN) and a picture (Stage 10).
   Avoid excessive voids and arrays.
 
+  FIELD NOTES FROM REAL FAMILY BUILDS - measured on real families, not Heron
+  proofs; the Revit release and date say where each was seen, so check one in
+  another release before relying on it:
+   * A VOID's INNER LOOP SITS ABOUT 6 MM OUTSIDE THE SOLID's SIDE FACES -
+     flush sides were refused "Can't keep elements joined". Start a void
+     exactly on a neighbour's face to touch it without notching it.
+   * AN OVAL DOME OR BELL: extrude the side profile along X, then cut it with
+     a void extruded along Y - a big rectangle with the front profile as its
+     inner loop; what is left is where the two shapes meet.
+   * FORMS COMBINED TOGETHER SHARE ONE MATERIAL, and two forms cut by one void
+     swapped materials: a form that needs its own material stays out of the
+     combination, with a void of its own if it needs a cut.
+   * A SWEPT BLEND NEVER JOINS A COMBINATION - tangent faces, a 0.1 mm overlap
+     and flush ends were all refused. Leave it standalone about 0.1 mm proud
+     of the bodies and combine only the extrusions; a cut-only combination of
+     a void with swept blends does work (Revit 2024, 2026-12-13).
+   * A COMBINE REFUSED AFTER MUCH FORMULA CHANGE usually means one "poisoned"
+     form, which the refusal names: delete it, redraw it identically (same
+     plane, shape, start and end), re-link and re-label it, then combine - it
+     joined first time, twice (Revit 2024).
+   * STALE REGENERATION after a table import or formula edits blocks both flex
+     (it rolls back) and combine: set the driving size to another value and
+     back, then try again (Revit 2024).
+   * TAKING A COMBINATION APART DELETES EVERY CONNECTOR ON ITS FACES: add
+     connectors only after the last combine.
+   * A SLOT ROW THAT FOLLOWS A LENGTH is an array of one void, which cuts with
+     every copy but not the original: put the original where it cuts nothing
+     (inside a post) and count slots + 1. Deleting the original orphans the
+     copies. Read the voids back at two or three lengths (Revit 2020). The
+     array row runs along the form's sketch plane.
+   * DAMPER BLADES: an odd count keeps a joint off the centre shaft -
+     if(Height < 450 mm, 3, 2 * rounddown(roundup(Height / 150 mm) / 2) + 1)
+     gives 3, 5 and 7 at 400, 600 and 900 - with the blade chord set to Height
+     / count before arraying.
+   * THERE IS NO RADIAL ARRAY: place one copy, rotate it about the axis, place
+     the next, and check a plan picture. A bolt circle is one nested ring part
+     per pattern, its bolts on planes at BC x sin or cos(angle) / 2, the
+     ring's Visible driven by formula.
   STAGE 7 - MEP CONNECTORS
   For MEP families, identify every required connector.
   * SET_FAMILY_CONNECTOR_ROLES IS DRAFT at version 11 (2026-12-18: links=
@@ -1059,6 +1220,42 @@ purpose: |
         REMOVE_FAMILY_CONNECTOR (PROVEN), and make it again.
   Never report connectors as correct merely because they exist.
 
+  FIELD NOTES FROM REAL FAMILY BUILDS - measured on real families, not Heron
+  proofs; the Revit release and date say where each was seen, so check one in
+  another release before relying on it:
+   * KEEP EVERY OTHER SOLID FACE AT LEAST 1 MM OFF A CONNECTOR's PLANE: a face
+     only 0.5 mm away still counted as a second face on that plane. Sink bolt
+     heads 1 mm or more into the flange and stop nearby pipe ends short of the
+     plane (Revit 2020 and 2024).
+   * DETAIL ADDED AFTER THE CONNECTORS CAN TAKE A CONNECTOR's FACE - a louvre,
+     a detector or bolts on the collar's plane: add bolts on a connector face
+     only after the connector exists, and check every connector face again at
+     the end of the build.
+   * KEEP PIPE STUBS SHORT: at most about 75 mm past the casing face unless
+     the maker's drawing shows more.
+   * A CALCULATED EQUIPMENT CONNECTOR READS ZERO FLOW until Preset air
+     terminals feed its system - Revit adds up only Preset flows - so a zero
+     on equipment in a test project is expected until terminals are connected.
+   * A FLOW PARAMETER EITHER REPORTS THE SYSTEM's FLOW OR IS DRIVEN, NOT BOTH:
+     linking it to a driver stops it reporting. Values pass from a host down
+     to a nested part, never back up, so the reporting connector stays on the
+     host and passes its value down for tags.
+   * CHILLED-WATER CONNECTORS LEFT AT LOSS METHOD "Not Defined" give the
+     project warning that the calculation ran with Pressure Drop set to 0;
+     Specific Loss with the Pressure Drop linked to a parameter cleared it
+     (Revit 2020, 2026-12-01). A gravity condensate drain joined into a
+     Sanitary system raises the same warning whatever its flow configuration -
+     it has no real pressure drop, so expect it.
+   * A CONDENSATE DRAIN CONNECTOR is flow Out with Flow Configuration Fixture
+     Units: Out with Calculated gave "flow direction mismatch" as soon as a
+     pipe was joined, and Fixture Units cleared it, the joints surviving a
+     reload (Revit 2024, 2026-12-03).
+   * AN IN-LINE ACCESSORY WHOSE DIAMETER IS AN INSTANCE PARAMETER tied to the
+     connector takes the duct's size when dropped on a duct by hand (Revit
+     2024, 2026-12-14). Put its loss (Coefficient 0.2, say) on the primary
+     connector only and leave the other at 0, so the drop is not counted twice
+     - set and read back in the family, not yet checked as a drop in a project
+     system.
   STAGE 8 - NESTED FAMILIES
   1. Identify independent components suitable for nesting.
      -> no Heron tool: from Stage 0's list - BY DEFAULT EVERY PART (section 0
@@ -1157,6 +1354,43 @@ purpose: |
   drives nothing and a link that duplicates another - never a part left
   out or left un-nested to save effort.
 
+  FIELD NOTES FROM REAL FAMILY BUILDS - measured on real families, not Heron
+  proofs; the Revit release and date say where each was seen, so check one in
+  another release before relying on it:
+   * TINY FIXED DETAILS - a bolt head on a flange - stay forms inside their
+     nested part; they do not each get a family file.
+   * A NESTED PART's TYPE PARAMETER CAN BE DRIVEN ONLY BY A HOST TYPE
+     PARAMETER: where the host size must be instance (a pipe accessory's
+     Nominal Diameter), make the part's size and Show switches instance too -
+     unlink, switch the host, switch and save the part, reload, relink (Revit
+     2024, 2026-12-11).
+   * GIVE EACH NESTED PART A NATURAL ORIGIN - a motor's foot bottom on the
+     shaft line, a round part's on its axis - and place it on a labelled
+     height plane at that level so it moves with it for every type; a revolve
+     axis cannot be locked (Revit 2024, 2026-12-03). Where a lock to a
+     horizontal plane is refused "not aligned", link the part's Elevation from
+     Level to a host height parameter and lock it only to the host's side
+     planes, then flex (Revit 2024, 2026-12-11).
+   * A PART HOSTED ON A CENTRE PLANE: its Offset from Host runs along +X on
+     Center (Left/Right) but along -Y on Center (Front/Back), so a part meant
+     to sit at +Y needs a negative offset. Flex the host and read the part's
+     extents before copying the offset (Revit 2024, 2026-12-12).
+   * A NESTED VALUE A PROJECT MUST TAG needs a host parameter linked to it: a
+     tag reads the host.
+   * "MADE IN A NEWER REVIT" ON LOAD can really be a stale copy of an inner
+     nested family: reload the innermost part first, then the outer ones.
+     Renaming only a part's file adds a second family on the next reload -
+     rename the family in every host and the file together. Revit asking to
+     delete old sketch elements on a reload is normal; a part loaded with no
+     types gets one named after the family.
+   * BEFORE ADDING DETAIL TO A NESTED PART, check which part the hosts
+     actually load - a 121-form detail once went into a spare part no fitting
+     used. A detail placed at a fixed depth (wall hooks) is right only at that
+     depth: drive it from the host's depth parameter.
+   * A LOOK-ONLY NESTED FITTING WITH NO CONNECTORS - a coupling shown inside
+     an elbow - is tested only through its host: alone in a routing preference
+     it fails every joint ("failed to insert union"). Check its connector
+     count first; 0 means nested part only (Revit 2024, 2026-12-10).
   STAGE 9 - MATERIALS AND GRAPHICS
   Materials
   1. Identify required materials.
@@ -1267,6 +1501,43 @@ purpose: |
   the 3D is hidden - never instead of modelling the product's parts
   (section 0 h).
 
+  FIELD NOTES FROM REAL FAMILY BUILDS - measured on real families, not Heron
+  proofs; the Revit release and date say where each was seen, so check one in
+  another release before relying on it:
+   * A FORM LEFT AT BY CATEGORY HAS NO MATERIAL OF ITS OWN, so take-offs and
+     schedules see nothing: give every scheduled part a real material or a
+     material parameter, with its Identity Class and Description filled in.
+   * MATERIALS ARE STORED IN EACH FAMILY FILE: a nested part carries its own
+     into the host when it loads, so fix or rename a part's materials inside
+     the part, not only in the host.
+   * RENDER LOOKS: never a library "Generic fabric" look on a large object -
+     it drew a harsh black-and-white checker; use plain Generic with
+     glossiness about 8. Coloured glass that must read in Realistic and
+     renders is a Transparent glass look - a Glazing look drew almost black;
+     check glass in the view it will be shown in.
+   * A LIGHT FITTING LOOKS ON ONLY IF ITS LENS GLOWS - the source itself is
+     invisible in a render: a Generic look with Luminance (about 3000 cd/m2
+     worked), a colour temperature and translucency about 60. With several
+     types, tick Light Source before making the second type, or set each other
+     type's intensity and colour by hand.
+   * A PROJECT THAT ALREADY HAS A SUBCATEGORY KEEPS ITS OWN COLOUR, line
+     weight and pattern when the family is reloaded: if graphics do not
+     update, change Object Styles in the project too. Clearance or service
+     zones go on a subcategory of their own, which a project can switch off.
+   * DETAIL LEVELS FOR EQUIPMENT: Coarse the casing, connection interfaces,
+     base and mounts with a simple plan symbol; Medium adds what coordination
+     needs (doors, motor, impeller, supports, guards); Fine adds bolts,
+     labels, glands and small fasteners.
+   * SHOW/HIDE SWITCHES: instance for a per-unit option (Show Doors, Show
+     Stand), type for parts only some types have. For a cutaway, every access-
+     door part - panel, rim, gasket, hinges, latches - links to one instance
+     Show Doors, default Yes. A hidden form still exists: it counts in
+     bounding boxes and can affect joins, so never judge a part's size or
+     clashes from its box with options switched off.
+   * SYMBOLIC AND ANNOTATION LINES are each at least 0.9 mm long, and so is
+     each half of an arc - one 0.69 mm arc half refused the whole call (Revit
+     2020).
+   * PURGE IN SEVERAL ROUNDS: removing one unused item can free others.
   STAGE 10 - FAMILY VERIFICATION
   This stage is mandatory.
   A. Geometry verification
@@ -1417,6 +1688,12 @@ purpose: |
         cannot reach the disk it names them for the modeller.
   4. The plane check of Stage 2 item 6, in the host and each nested part.
 
+  FIELD NOTES FROM REAL FAMILY BUILDS - measured on real families, not Heron
+  proofs; the Revit release and date say where each was seen, so check one in
+  another release before relying on it:
+   * AFTER A FLEX, SMALL REVOLVES READ SLIGHTLY SHORT ACROSS THEIR AXIS in the
+     form extents - faceting; the extent along the profile is exact, so that
+     small shortfall is not an error.
   STAGE 11 - FLEX TESTING
   For parametric families only:
   1. Create alternative test values.
@@ -1443,6 +1720,13 @@ purpose: |
   Do not flex fixed-size families unnecessarily - a fixed family has nothing
   to flex: skip it, and say it was skipped and why.
 
+  FIELD NOTES FROM REAL FAMILY BUILDS - measured on real families, not Heron
+  proofs; the Revit release and date say where each was seen, so check one in
+  another release before relying on it:
+   * FLEX AND CHECK EVERY TYPE, not only the active one. A flex can report
+     that everything held while some forms failed to regenerate: check the
+     solid count is the same in every trial, and set three or four real sizes
+     as types to catch it (Revit 2024, 2026-12-11).
   STAGE 12 - PROJECT TESTING
   Heron's rule: test in a NEW scratch project made for it, never in the
   modeller's job model unless the modeller asks; the family is saved first,
