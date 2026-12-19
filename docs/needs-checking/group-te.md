@@ -40,3 +40,16 @@ families or a working model.**
 **Promotion waits on TE1 to TE8:** OPEN_FAMILY_FOR_EDITING version 4 on TE1 and TE2, EXPORT_FAMILIES version 3 on
 TE3, the binder's unique-id rule (FILTER_ELEMENTS_BY_ID stays PROVEN at version 2 - its C# did not move) on TE4 to TE6b, SET_FAMILY_CONNECTOR_ROLES version 11 on TE7
 and TE8. The owner signs (D-30); nobody else may.
+
+### Results, 2026-12-19 - Revit 2024 build 24.3.60.12, session 48708, add-in 0.5.0.0 (deployed 2026-12-04 - older than the add-in C# on main; see below), scratch disk copies under %TEMP%\heron-work only, every run rolled back unless said
+
+| Row | Result |
+|---|---|
+| TE1 | **PASS** (run with `--write`) - *Heron TE Project* (scratch copy of rac_basic_sample_project), M_Double-Glass 1: *"The folder ...\te\new-open was not there, so it was made"*, the .rfa written there, `opened` true, in front. **Finding:** run as the card's own EXECUTE without `--write`, the run guard stopped it - *"It ran as a read ... Stopped before it happened: a Save As of 'M_Double-Glass 1.rfa' ... a Publish job"*. And Revit answered *"An internal error has occurred."* while opening; the card read the window back and reported opened. NOT signed - for the owner |
+| TE2 | **PASS** - `Q:\no-such-drive\heron`: `opened` false, `problem` *"... is not there and could not be made"*, no exception. *ZZZNOTAFAMILY*: *"No loaded family is called 'ZZZNOTAFAMILY'"*, `never-made` not made |
+| TE3 | **PASS** (`validate --allow-publish --write`, Publish on) - `new-export` made, `saved` 1; `Q:\no-such-drive\families`: ONE refusal naming the folder, `saved` 0 |
+| TE4 to TE6b | NOT RUN - they need the add-in built from main (HeronBindingNote.cs / RevitFragment.cs changed after 0.5.0.0) and Revit restarted |
+| TE7 | **PASS** - *Heron TE Valve* (scratch copy of a union, pipe connectors 11175 / 11176 unlinked), `links` 11175=11176: read back *"PRIMARY, linked to 11176"* / *"secondary, linked to 11175"* |
+| TE8 | **PASS** - *"Nothing was changed. "A = B = C" is not a pair ... "Inlet > Outlet" or "6900=6901" ..."* |
+
+EXPORT_FAMILIES (v3) and SET_FAMILY_CONNECTOR_ROLES (v11) set PROVEN, signed Ajmal PS (standing word). OPEN_FAMILY_FOR_EDITING stays DRAFT: its draft is local, for the owner to read with the run-guard finding.

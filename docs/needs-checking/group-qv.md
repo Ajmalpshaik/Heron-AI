@@ -91,3 +91,11 @@ its 78 Rooms (Revit's delete takes 81 - the rooms and 3 no-category elements), r
 `expectedCount=81`: `deleted` 81, nothing refused; `expectedCount=80`: `deleted` 0, the stop returned through `refused`,
 **not thrown**. **Signed by Ajmal PS** (his typed word in chat, "Yes, sign it"; signature put on by the session),
 card PROVEN. Still owed: the A-tag-dimension rig of QV1/QV2 itself, QV3 to QV7.
+
+### Results, 2026-12-19 - Revit 2024 build 24.3.60.12, session 48708, add-in 0.5.0.0 (deployed 2026-12-04 - older than the add-in C# on main; see below), scratch disk copies under %TEMP%\heron-work only, every run rolled back unless said
+
+| Row | Result |
+|---|---|
+| QV9 | **Positive PASS** - *Heron QV Purge* (scratch copy of a metric MEP template project): FIND_PURGEABLE_ELEMENTS lists 260; with `expectedCount` 260 the delete STOPPED - *"Revit's own delete of the 260 asked for takes 2240"*, nothing deleted. With 2240: `countChecked` met, `deleted` 2240, `refused` 0 (no *"Element elementId not found"*), and *"47 of those asked for had already gone with one asked for before them in this same delete - deleted, not refused; their ids are in alreadyWent"* - the 47 that version 6 refused. Negative (QV2 shape, `expectedCount` 2239): stopped, nothing deleted. Rolled back. **Not the row's own negative:** a family document's purgeables (*Heron QV Planes*, a copy of SY Line Host) gave `alreadyWent` 0 and no such sentence, but Revit refused 17 of 21 with *"ElementId cannot be deleted"* - not explained; the two-reference-plane negative was NOT RUN |
+
+Not signed: this page says the owner signs with batch-prove, never a session. The draft is local (gitignored) - `python brain/heron_validate.py review delete-elements`.

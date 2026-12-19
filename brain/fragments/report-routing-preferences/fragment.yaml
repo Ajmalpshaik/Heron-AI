@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-SYS-030
 heron-step: 14
-heron-status: DRAFT
+heron-status: PROVEN
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -102,33 +102,73 @@ contract:
       type: IList<string>
 
 proof:
-  date: '2026-09-16'
+  date: '2026-12-19'
   by: Ajmal PS
-  model: PIPE (3,332 elements), Revit 2020, session 8084
-  positive_case: 'run as it would normally be run - the arrangement was re-made first by running
-    select-types, set-selection with this phase''s own values. returned emptyGroups 1 item(s)
-    [''TRG_Pipe_Copper_Refrigerant'' has NO MechanicalJoints rule], findings 27 item(s) [1
-    pipe/duct type(s) reported; 1 empty group(s), 0 rule(s) wi..., TYPE ''TRG_Pipe_Copper_Refrigerant'':,     Segments               1
-    rule(s):, ...], groups 8 item(s) [Segments, Elbows, Junctions, ...], missingFamilies 0
-    item(s), notRoutable 0 item(s), seenTypes HashSet`1, summary TRG_Pipe_Copper_Refrigerant:
-    Segments=TRG_Copper_Refrigerant, Elbows=TRG_Elbow_Copper_Refrigerant: Standard, Junctions=TRG_Tee_Copper_Reduced:
-    Standard, Junctions=TRG_Tee_Copper: Standard, Crosses=TRG_Cross_Copper: Standard, Crosses=TRG_Cross_Copper_Reduced:
-    Standard, Transitions=TRG_Transition_Copper: Standard, Unions=TRG_Union_Copper: Standard,
-    Caps=TRG_Cap_Copper: Standard, summaryRows 1 item(s) [TRG_Pipe_Copper_Refrigerant: Segments=TRG_Copper_Refrigerant...],
-    typesReported 1, typesToReport 1 item(s) [TRG_Pipe_Copper_Refrigerant]. inputs came elements
-    from set-selection (1). on PIPE'
-  negative_case: run with categories=Pipe Fittings, familyNameContains=, typeNameContains=TRG_Cap_Copper
-    instead - chosen because it should not contain what this fragment reports - the arrangement
-    was re-made first by running select-types, set-selection with this phase's own values.
-    returned emptyGroups 0 item(s), findings 1 item(s) [0 pipe/duct type(s) reported; 0 empty
-    group(s), 0 rule(s) wi...], groups 8 item(s) [Segments, Elbows, Junctions, ...], missingFamilies
-    0 item(s), notRoutable 0 item(s), seenTypes HashSet`1, summary , summaryRows 0 item(s),
-    typesReported 0, typesToReport 0 item(s). inputs came elements from set-selection (0).
-    on PIPE
+  model: 'PHASES RAN AGAINST DIFFERENT DOCUMENTS: Heron TI Routing, SY Line Host - active
+    was SY Line Host, Revit 2024, session 48708'
+  positive_case: 'run as it would normally be run. returned allSizes PrimarySizeCriterion,
+    elements 0 item(s), emptyGroups 15 item(s) [''Standard'' has NO Flange rule, ''PVC - DWV''
+    has NO Crosses rule, ''PVC - DWV'' has NO Flange rule, ...], findings 142 item(s) [8 pipe/duct
+    type(s) reported - nothing was handed in, so eve..., TYPE ''Standard'':,     Preferred
+    junction type: Tee, ...], groups 8 item(s) [Segments, Elbows, Junctions, ...], handedIn
+    8 item(s) [Standard, PVC - DWV, FF - Steel Sch40 Threaded-Grooved, ...], isAllSide Func`3,
+    missingFamilies 18 item(s) [''Default'' / Elbows rule 0 points at a family that is not
+    in ..., ''Default'' / Junctions rule 0 points at a family that is not ..., ''Default''
+    / Junctions rule 1 points at a family that is not ..., ...], notRoutable 0 item(s), readAll
+    true, seenTypes HashSet`1, summary Standard: Segments=Copper - A, Elbows=M_Elbow - Welded
+    - Generic: Standard, Junctions=M_Tee - Welded - Generic: Standard, Crosses=M_Cross - Welded
+    - Generic: Standard, Transitions=M_Transition - Welded - Generic: Standard, Unions=M_Coupling
+    - Generic: Standard, Caps=M_Cap - Welded - Generic: Standard  ||  PVC - DWV: Segments=Polyvinyl
+    Chloride - Rigid - Schedule 40, Elbows=M_Bend - PVC - Sch 40 - DWV: Standard, Junctions=M_Tee
+    Sanitary - PVC - Sch 40 - DWV: Standard, Transitions=M_Reducer - PVC - Sch 40 - DWV: Standard,
+    Unions=M_Coupling - PVC - Sch 40 - DWV: Standard, Caps=M_Plug - PVC - Sch 40 - DWV: Standard  ||  FF
+    - Steel Sch40 Threaded-Grooved: Segments=Steel, Carbon - Schedule 40, Elbows=TRG_PFT_Elbow_Grooved:
+    Standard, Elbows=TRG_PFT_Elbow_Threaded: Standard, Junctions=TRG_PFT_Tee: Standard, Crosses=TRG_PFT_Cross:
+    Standard, Transitions=TRG_PFT_Reducer: Standard, Unions=TRG_PFT_Coupling_Grooved: Standard,
+    Caps=TRG_PFT_Cap_Grooved: Standard  ||  FF - Steel Sch40 Threaded: Segments=Steel, Carbon
+    - Schedule 40, Elbows=TRG_PFT_Elbow_Threaded: Standard, Junctions=TRG_PFT_Tee: Standard,
+    Crosses=TRG_PFT_Cross: Standard, Transitions=TRG_PFT_Reducer: Standard, Unions=TRG_PFT_Coupling_Threaded:
+    Standard, Caps=TRG_PFT_Cap_Threaded: Standard  ||  FF - Steel Sch40 Grooved MechTee: Segments=Steel,
+    Carbon - Schedule 40, Elbows=TRG_PFT_Elbow_Grooved: Standard, Junctions=TRG_PFT_MechTee:
+    Standard, Crosses=TRG_PFT_Cross: Standard, Transitions=TRG_PFT_Reducer: Standard, Unions=TRG_PFT_Coupling_Grooved:
+    Standard, Caps=TRG_PFT_Cap_Grooved: Standard  ||  Default: Elbows=<FAMILY NOT LOADED -
+    the rule is fine, the family is gone>, Junctions=<FAMILY NOT LOADED - the rule is fine,
+    the family is gone>, Junctions=<FAMILY NOT LOADED - the rule is fine, the family is gone>,
+    Crosses=<FAMILY NOT LOADED - the rule is fine, the family is gone>, Transitions=<FAMILY
+    NOT LOADED - the rule is fine, the family is gone>, Unions=<FAMILY NOT LOADED - the rule
+    is fine, the family is gone>  ||  Default: Elbows=<FAMILY NOT LOADED - the rule is fine,
+    the family is gone>, Junctions=<FAMILY NOT LOADED - the rule is fine, the family is gone>,
+    Junctions=<FAMILY NOT LOADED - the rule is fine, the family is gone>, Crosses=<FAMILY
+    NOT LOADED - the rule is fine, the family is gone>, Transitions=<FAMILY NOT LOADED - the
+    rule is fine, the family is gone>, Unions=<FAMILY NOT LOADED - the rule is fine, the family
+    is gone>  ||  Default: Elbows=<FAMILY NOT LOADED - the rule is fine, the family is gone>,
+    Junctions=<FAMILY NOT LOADED - the rule is fine, the family is gone>, Junctions=<FAMILY
+    NOT LOADED - the rule is fine, the family is gone>, Crosses=<FAMILY NOT LOADED - the rule
+    is fine, the family is gone>, Transitions=<FAMILY NOT LOADED - the rule is fine, the family
+    is gone>, Unions=<FAMILY NOT LOADED - the rule is fine, the family is gone>, summaryRows
+    8 item(s) [Standard: Segments=Copper - A, Elbows=M_Elbow - Welded - Gen..., PVC - DWV:
+    Segments=Polyvinyl Chloride - Rigid - Schedule 40..., FF - Steel Sch40 Threaded-Grooved:
+    Segments=Steel, Carbon - ..., ...], typesReported 8, typesToReport 8 item(s) [Standard,
+    PVC - DWV, FF - Steel Sch40 Threaded-Grooved, ...]. inputs came elements not given - none
+    (optional). on Heron TI Routing'
+  negative_case: run against 'SY Line Host' instead - chosen because it should not contain
+    what this fragment reports. returned allSizes PrimarySizeCriterion, elements 0 item(s),
+    emptyGroups 0 item(s), findings 1 item(s) [0 pipe/duct type(s) reported - nothing was
+    handed in, so eve...], groups 8 item(s) [Segments, Elbows, Junctions, ...], handedIn 0
+    item(s), isAllSide Func`3, missingFamilies 0 item(s), notRoutable 0 item(s), readAll true,
+    seenTypes HashSet`1, summary , summaryRows 0 item(s), typesReported 0, typesToReport 0
+    item(s). inputs came elements not given - none (optional). on SY Line Host
   second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
     whether one exists here has not been settled, and a declared absence is not the same as
     none
-  fingerprint: bb06df6577566aa9
+  built_on:
+    revit_release: '2024'
+    revit_build: 24.3.60.12
+    addin_version: 0.5.0.0
+    addin_hash: 5d9ab12a362000b5
+  path: read
+  covers: implementation and contract
+  fingerprint: 1b42b4cc9f661e25
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 runtime: [net472, net48, net8.0-windows, net10.0-windows]
 tests: tests/

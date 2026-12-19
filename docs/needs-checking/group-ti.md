@@ -40,3 +40,12 @@ The cases are in each card's `tests/cases.yaml`.
 
 **Promotion waits on TI2, TI3, TI4 and TI7 for the two PROVEN cards that went back to DRAFT, and on TI6 for
 REPORT_ROUTING_PREFERENCES.** TI1 and TI5 are wanted but hold nothing back. The owner signs (D-30); nobody else may.
+
+### Results, 2026-12-19 - Revit 2024 build 24.3.60.12, session 48708, add-in 0.5.0.0 (deployed 2026-12-04 - older than the add-in C# on main; see below), scratch disk copies under %TEMP%\heron-work only, every run rolled back unless said
+
+| Row | Result |
+|---|---|
+| TI6 | **PASS** - scratch copy of the 2026-12-11 fire fittings routing test. Nothing selected (READ_SELECTION read 0 first): `readAll` true, `typesReported` 8, first finding *"8 pipe/duct type(s) reported - nothing was handed in, so every pipe and duct type in the model was read"*; SELECT_TYPES (PROVEN) reads the same 8 - 5 pipe types and Rectangular / Round / Oval Duct : Default. Negative in a family document: 0. Second half, the pipes of type *Standard* handed in: `typesReported` 1, `readAll` false, no such sentence; 18 fittings handed in: 0, each in `notRoutable` |
+| TI1 to TI5, TI7 | NOT RUN - TI2 to TI4 need *Heron TI NoConnectors* (a pipe fitting with no connectors) and TI2 is a kept `try-once`; TI7 a scratch duct type |
+
+REPORT_ROUTING_PREFERENCES set PROVEN at version 3, signed Ajmal PS (standing word). SET_ROUTING_PREFERENCE and FIT_MEP_JOINTS stay DRAFT.

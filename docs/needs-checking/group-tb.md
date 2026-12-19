@@ -38,3 +38,14 @@ VERSION 11.
 
 **Promotion waits on TB1, TB3 and TB4.** TB2, TB5, TB6 and TB7 are wanted but do not hold it back. The owner signs
 (D-30); nobody else may.
+
+### Results, 2026-12-19 - Revit 2024 build 24.3.60.12, session 48708, add-in 0.5.0.0 (deployed 2026-12-04 - older than the add-in C# on main; see below), scratch disk copies under %TEMP%\heron-work only, every run rolled back unless said
+
+| Row | Result |
+|---|---|
+| TB1 | **PASS** - 31 door tags in *03 - Floor* of a scratch copy of rac_basic_sample_project: `changed` [87880], *"'M_Door Tag' is now 'TB_M_Door Tag'. Its 1 type(s) and EVERY instance ..."*, `absent` 0. Rolled back, so the Project Browser look was not taken - Ajmal PS to spot-check |
+| TB3 | **PASS** - walls, mode set, text "TB Wall": *"nothing handed in belongs to a loaded family, so NOTHING WAS RENAMED - 64 of a system family's type ... field Name's"*. Second half, 6 reference planes: *"NOTHING WAS RENAMED - 6 with no type at all"* |
+| TB4 | **PASS** - the one door of M_Double-Glass 1 (prefix TB_): *"'M_Double-Glass 1' is now 'TB_M_Double-Glass 1'. Its 5 type(s) ..."* |
+| TB2, TB5, TB6, TB7 | NOT RUN |
+
+Signed proof: job `tools/jobs/draft-proving-2026-12-19.yaml` (TB1 + TB3). EDIT_TEXT_VALUES set PROVEN at version 11, signed Ajmal PS under his standing word (2026-12-03, "sign it"; 2026-12-19 spoken: "that you can make it proven").

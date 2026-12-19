@@ -25,3 +25,13 @@ was said as a length: 45 degrees read as about 239 mm. Version 5 reads the label
 | **SY2** | **Negative, rolled back.** A scratch family whose labelled angle cannot reach its value - [row 5b-2256](../fragment-issues/row-5b-2256.md)'s jam, an angled reference plane the angle's dimension turns, held so it cannot. Trials `<the angle>=60` | Refused naming the trial, nothing kept, with *"the angle labelled <name> reads N degrees and the parameter holds 60 degrees"* - degrees both sides, never *"mm"*. If Revit will not leave the jam standing to be read, write what it said instead; the words are what is checked |
 | **SY3** | **Lengths unchanged.** QP9's flex - two trials, `Supply_Air_Width=200` then `Supply_Air_Width=300` - on a scratch copy of `pt-ahu` | The same words as QP9 on version 4 |
 | **SY4** | **Revit 2020** (D-131) | SY1 to SY3 answer the same |
+
+### Results, 2026-12-19 - Revit 2024 build 24.3.60.12, session 48708, add-in 0.5.0.0 (deployed 2026-12-04 - older than the add-in C# on main; see below), scratch disk copies under %TEMP%\heron-work only, every run rolled back unless said
+
+| Row | Result |
+|---|---|
+| SY1 | **PASS** - trial 1 (45 deg): nested box 77.78 x 77.78; trial 2 (60 deg, 250): 91.6 x 58.66; *"2 of 2 driven sizes read their parameters"*, `allHeld` true, `restored` true. Negative *No Such Angle=30*: refused, not a parameter |
+| SY2 to SY4 | NOT RUN |
+| Finding | The same day, a 5-trial FLEX_FAMILY on the QPDC flow bar Supply family was rolled back - *"nested family ...00001dd5 is not where it was"* - then passed as single trials and again as all 5. Not explained |
+
+FLEX_FAMILY stays DRAFT.
