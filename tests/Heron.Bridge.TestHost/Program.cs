@@ -171,19 +171,34 @@ namespace Heron.Bridge.TestHost
 
             int ms;
             int.TryParse(Json.ReadString(request, "ms"), out ms);
+
+            // `until` - a file the suite makes once it has checked what it
+            // came to check - is the modeller answering (row 5b-2293). A fixed
+            // wait ran out before chat B's request was looked at on a busy
+            // runner, 2 runs in 150; the wait now lasts until the suite says,
+            // with `ms` only as the ceiling if it never does - timed by a
+            // stopwatch, which a change to the machine's clock cannot cut short.
+            var until = Json.ReadString(request, "until");
+            var ceiling = Math.Max(0, Math.Min(ms, string.IsNullOrEmpty(until) ? 10000 : 120000));
+            var waited = System.Diagnostics.Stopwatch.StartNew();
             try
             {
                 // SAID ONCE THE HOLD IS TAKEN (row 5b-2293): the suite sends
                 // chat B's request after this line, not a fixed half second
                 // after sending this job - once on CI chat B got in first.
                 Console.WriteLine("  test_awaiting_modeller: holding");
-                Thread.Sleep(Math.Max(0, Math.Min(ms, 10000)));
+                if (string.IsNullOrEmpty(until))
+                    Thread.Sleep(ceiling);
+                else
+                    while (!File.Exists(until) && waited.ElapsedMilliseconds < ceiling)
+                        Thread.Sleep(20);
             }
             finally
             {
                 if (ticket != 0 && end != null) end.Invoke(null, new object[] { ticket });
             }
-            return Json.Ok(Json.Bool("held", ticket != 0), Json.Num("waitedMs", ms));
+            return Json.Ok(Json.Bool("held", ticket != 0),
+                           Json.Num("waitedMs", waited.ElapsedMilliseconds));
         }
     }
 }

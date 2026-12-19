@@ -434,17 +434,31 @@ def lease_held_while_waiting(pipe_name, host, failures):
     lease this host's bridge has, held and let go through HeronLease, and the
     other chat told why.
     """
+    import shutil
+    import tempfile
+
     print("A job waiting for the modeller holds its chat's lease (row 5b-1745):")
+    # THE MODELLER ANSWERS WHEN THIS FILE IS MADE - row 5b-2293. A fixed 3 s
+    # job ran out before chat B's request was looked at on a busy runner, 2
+    # runs in 150; the job now waits until chat B has been checked. Never
+    # under 3 s, all the same: the clock check below needs a wait long enough
+    # that a clock counted from BEFORE it would show.
+    scratch = tempfile.mkdtemp(prefix="heron-roundtrip-answer-")
+    answered = os.path.join(scratch, "answered")
     waiting = connect(pipe_name, timeout=3.0)
     try:
         call(waiting, "no_such_operation", client=CLIENT)       # chat A holds it, renewed now
         before = call(waiting, "info", client=CLIENT).get("leaseSecondsRemaining")
         mark = host.mark()
-        waiting.write((json.dumps({"op": "test_awaiting_modeller", "ms": "3000", "token": TOKEN,
+        # 120 s is a ceiling only, past this host's own 45 s life: the
+        # suite makes the file in every case, below or in `finally`.
+        waiting.write((json.dumps({"op": "test_awaiting_modeller", "ms": "120000",
+                                   "until": answered, "token": TOKEN,
                                    "client": CLIENT}) + "\n").encode("utf-8"))
         # The stand-in job is waiting once the host says so - row 5b-2293.
         if not host.wait_for("test_awaiting_modeller: holding", mark):
             failures.append("the host never said its job waiting for the modeller had started")
+        holding_since = time.time()
         other = connect(pipe_name, timeout=3.0)
         try:
             reply = call(other, "no_such_operation", client=OTHER_CLIENT)
@@ -456,6 +470,8 @@ def lease_held_while_waiting(pipe_name, host, failures):
             else:
                 failures.append("while chat A's job waited for the modeller, chat B got %r" % reply)
 
+            time.sleep(max(0.0, 3.0 - (time.time() - holding_since)))
+            open(answered, "w").close()          # the modeller answers
             answer = _read_answer(waiting)
             if answer and answer.get("ok") and answer.get("held") is True:
                 print("  PASS  the waiting job held chat A's lease")
@@ -485,7 +501,10 @@ def lease_held_while_waiting(pipe_name, host, failures):
         finally:
             other.close()
     finally:
+        if not os.path.exists(answered):
+            open(answered, "w").close()          # never leave the stand-in job waiting
         waiting.close()
+        shutil.rmtree(scratch, ignore_errors=True)
 
 
 def ask_to_keep_said(failures):
