@@ -647,6 +647,14 @@ namespace Heron.Revit.Addin
         /// twice is refused, because an element bound twice is turned or
         /// mirrored twice by whatever uses it.
         ///
+        /// ROW 5b-2276: OR THE LONG UNIQUE ID. On 2026-12-17 (Revit 2024, a
+        /// gate valve family) REPORT_FAMILY_FORMS printed each form by its
+        /// unique id - "921d522a-...-00001944" - and FILTER_ELEMENTS_BY_ID
+        /// refused it, digits only. A part shaped like Revit's unique id (a
+        /// GUID, a hyphen, hex digits - see IsUniqueId) now counts as an id
+        /// too, and one list may mix the two. It is kept as text as well, and
+        /// looked up by Document.GetElement(string), which builds no id.
+        ///
         /// Nothing here touches an Autodesk type, so it is proved without
         /// Revit in Heron.BindingNote.TestHost.
         /// </summary>
@@ -666,7 +674,7 @@ namespace Heron.Revit.Addin
             string other = null;
             foreach (var part in parts)
             {
-                if (AllDigits(part)) digits++;
+                if (AllDigits(part) || IsUniqueId(part)) digits++;
                 else if (other == null) other = part;
             }
 
@@ -676,7 +684,9 @@ namespace Heron.Revit.Addin
             {
                 problem = "\"" + other + "\" is not an element id, and the rest of the list is. "
                         + "Type the ids as Revit shows them - digits only, comma separated - "
-                        + "with nothing else in the same list. NOTHING WAS BOUND.";
+                        + "or as the long unique id a Heron answer prints "
+                        + "(\"921d522a-...-00001944\"), with nothing else in the same list. "
+                        + "NOTHING WAS BOUND.";
                 return null;
             }
 
@@ -815,6 +825,40 @@ namespace Heron.Revit.Addin
             return entries;
         }
 
+        /// <summary>
+        /// True when TEXT is shaped like a Revit element's unique id: a GUID
+        /// written 8-4-4-4-12 in hex, then a hyphen and 1 to 16 hex digits (the
+        /// element's own id, eight digits on every model seen; up to sixteen so
+        /// a 64-bit id from Revit 2024 on is not turned away). Row 5b-2276.
+        /// The shape only - whether it names an element is the model's answer.
+        /// </summary>
+        internal static bool IsUniqueId(string text)
+        {
+            if (string.IsNullOrEmpty(text) || text.Length < 38 || text.Length > 53) return false;
+            for (var i = 0; i < text.Length; i++)
+            {
+                var c = text[i];
+                var hyphenHere = i == 8 || i == 13 || i == 18 || i == 23 || i == 36;
+                if (hyphenHere) { if (c != '-') return false; continue; }
+                var hex = (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F');
+                if (!hex) return false;
+            }
+            return true;
+        }
+
+        /// <summary>
+        /// Row 5b-2276: two typed ids - a number and a unique id - that name
+        /// the SAME element. The text check in TypedIds cannot see it; the
+        /// lookup can, and it is refused for the reason a number typed twice
+        /// is: an element bound twice is acted on twice.
+        /// </summary>
+        internal static string TypedIdsSameElement(string first, string second)
+        {
+            return first + " and " + second + " name the same element. An element bound twice "
+                 + "is acted on twice by whatever uses it, so type each element once. "
+                 + "NOTHING WAS BOUND.";
+        }
+
         /// <summary>Whether TEXT is one or more of the ten ASCII digits and nothing else.</summary>
         private static bool AllDigits(string text)
         {
@@ -843,8 +887,9 @@ namespace Heron.Revit.Addin
                  + string.Join(", ", ToArray(missing)) + ". An id belongs to one model - "
                  + "it names nothing, or something else, in another one, a copy included - "
                  + "and it is gone once its element is deleted or the change that made it "
-                 + "is undone. NOTHING WAS BOUND. Take the ids from the answer that gave "
-                 + "them, for this model, or from Revit's Manage > IDs of Selection.";
+                 + "is undone. NOTHING WAS BOUND. Take the ids - the number or the long "
+                 + "unique id - from the answer that gave them, for this model, or from "
+                 + "Revit's Manage > IDs of Selection.";
         }
 
         /// <summary>

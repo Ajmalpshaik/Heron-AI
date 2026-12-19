@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-SYS-030
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -24,7 +24,15 @@ capability: CREATE_MEP_RUNS
 # longer describes the code (it reads STALE) and the card is DRAFT again until
 # a Revit run signs version 4 - NEEDS-CHECKING, owed LOCAL (D-30). The proof
 # block is kept as the record of what version 3 proved.
-version: 4
+# VERSION 5 (2026-12-18, row 5b-2282) - `systemsRemoved`: on Revit 2024 two
+# ducts drawn onto a VAV unit with `joinEnds` came back "2 deleted" with no
+# name - very likely the MEP systems Revit merged away as the joints were
+# made (NOT CONFIRMED in Revit). The system on each connector a joint touches
+# is now read before the joint, and each one gone afterwards is named in
+# `systemsRemoved` and in `summary`, as Revit's own. Its C# moved, so the
+# version 4 proof below no longer describes the code and the card is DRAFT
+# until a Revit run signs version 5 - NEEDS-CHECKING, owed LOCAL (D-30).
+version: 5
 source: OFFICIAL
 risk: MODIFY
 
@@ -199,6 +207,13 @@ contract:
     # nothing under it, or what was there and which test it failed. Examined
     # and not joined, never a joint it made (D-52).
     - name: endsOpen
+      role: accounting
+      type: IList<string>
+    # Version 5: each MEP system that was on a connector a joint touched and
+    # is no longer in the model after the joints - category, name and id, read
+    # BEFORE the joint. Revit's own merge, said as such; this card deletes
+    # nothing. Empty when nothing was joined or no system went.
+    - name: systemsRemoved
       role: accounting
       type: IList<string>
     # The whole answer as ONE string, because a string reaches the reader whole.

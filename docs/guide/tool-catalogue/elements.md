@@ -1621,7 +1621,7 @@ Turns a list of element ids into the elements themselves - the starting point fo
 |---|---|
 | **Kind** | Answers a question (`READ`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **element ids** - CANNOT BE TYPED BY NAME - the add-in has no rule for what these ids name. Type the element IDS instead, as Revit shows them: digits only, comma separated - "8453537, 8453556" - matched as text in the model being read, on a READ only; an id naming nothing there refuses the call, naming it. Or the word `selected` for everything selected in Revit, in the model being read, and a blank binds an empty list |
+| **You say** | **element ids** - CANNOT BE TYPED BY NAME - the add-in has no rule for what these ids name. Type the element IDS instead, as Revit shows them: digits only, comma separated - "8453537, 8453556" - or the long unique id a Heron answer prints ("921d522a-...-00001944"), the two mixed if need be - matched in the model being read, on a READ only; an id naming nothing there refuses the call, naming it. Or the word `selected` for everything selected in Revit, in the model being read, and a blank binds an empty list |
 | **You get** | elements |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2020 |

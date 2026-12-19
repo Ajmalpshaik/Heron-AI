@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-FAM-012
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,9 +9,17 @@ semantic-identity: "edit a connector already in the family being edited - set it
 kind: action
 domain: revit.families
 capability: SET_FAMILY_CONNECTOR_ROLES
-version: 10
+version: 11
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 11 (2026-12-18) - row 5b-2277: a `links` pair may be written
+# "6900=6901" as well as "6900 > 6901". On 2026-12-17 (Revit 2024, a gate
+# valve family build) links=6900=6901 was refused as not a pair, and only the
+# ">" form worked. An entry holding ">" splits on it as before; one with none
+# splits on a single "=". The refusal shows both forms. Version 10's proof
+# below is kept as its record; the C# moved, so DRAFT until NEEDS-CHECKING
+# Group TE runs.
 
 # VERSION 10 (2026-12-04) - rows 5b-1363 and 5b-1365: one refusal names
 # ADD_FAMILY_PARAMETERS, the live card that adds a shared parameter, where it
@@ -214,7 +222,8 @@ contract:
       source: request
       optional: true
       absent: ""
-    # Pairs to link, `|` between - "Inlet > Outlet". "Inlet > none" unlinks.
+    # Pairs to link, `|` between - "Inlet > Outlet", or since version 11
+    # "6900=6901" with an equals sign. "Inlet > none" unlinks.
     # Each end is a plane name or an id. Empty links nothing.
     - name: links
       type: string

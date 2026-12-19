@@ -1,7 +1,8 @@
 // NOT STANDALONE. Assumes `elements` and `sizeTolerance` are in scope, and
 // leaves `connectorFacts`, `connections`, `openConnectors`, `flagDisagrees`,
 // `noConnectors`, `connectorSummary`, `mismatched`, `unconnectedSpigots`,
-// `findings`, `connectorMeasurements` and `connectorKinds` behind.
+// `findings`, `connectorMeasurements`, `connectorKinds` and
+// `electricalOffCircuit` behind.
 //
 // READ ONLY. Opens no transaction and needs none.
 //
@@ -110,6 +111,21 @@
 // nothing failed to read, there is nothing to read. Every other connector
 // reads word for word as version 4 read it.
 //
+// VERSION 6 (2026-12-18, row 5b-2283) - AN ELECTRICAL CONNECTOR IS NOT A
+// SPIGOT. On Revit 2024 a VAV unit's power connector, in a test project with
+// no circuits, was graded as a duct spigot: "connector 3 [(size unreadable)]:
+// NOTHING PLUGGED IN. No clash test and no connectivity walk will flag this",
+// and counted in `unconnectedSpigots`. A power or data connector has no size,
+// and it is not joined by a duct or pipe but put on a CIRCUIT - which is an
+// MEPSystem, the one kind of ref this card drops before it looks for a
+// partner, so even a circuited connector read as nothing plugged in. Now an
+// electrical connector on a placed family is graded on its own: on a circuit
+// (an ElectricalSystem among its refs, named) or NOT ON A CIRCUIT, said as
+// normal until the electrical design circuits it, with no size, counted in
+// `electricalOffCircuit` and never in `unconnectedSpigots`. Its fact line
+// names the circuit where there is one. Duct, pipe, cable tray and conduit
+// connectors read and grade word for word as version 5.
+//
 // THE WHOLE ANSWER ALSO COMES BACK AS ONE STRING.
 //
 // A reply prints a dictionary as its size and nothing else. Through a chat
@@ -155,6 +171,7 @@ var gradeSizes = !(sizeTolerance < 0) && !double.IsNaN(sizeTolerance);
 var toleranceFeet = gradeSizes ? sizeTolerance / MillimetresPerFoot : 0;
 var mismatched = new List<ElementId>();
 var unconnectedSpigots = 0;
+var electricalOffCircuit = 0;
 var findings = new List<string>();
 var gradeLines = new List<string>();
 var gradeLeft = 0;
@@ -377,9 +394,28 @@ foreach (var element in elements)
         }
         catch { }
 
+        // VERSION 6: the circuit an electrical connector is on - a circuit is
+        // an MEPSystem, so the partner walk above drops it on purpose.
+        string circuit = null;
+        if (electrical)
+        {
+            try
+            {
+                foreach (Connector reference in connector.AllRefs)
+                {
+                    if (reference == null) continue;
+                    var onCircuit = reference.Owner as ElectricalSystem;
+                    if (onCircuit == null) continue;
+                    circuit = "circuit \"" + onCircuit.Name + "\" (id " + onCircuit.Id + ")";
+                    break;
+                }
+            }
+            catch { circuit = null; }
+        }
+
         string joined = mine.Count > 0
             ? "joined to " + string.Join(", ", mine.Select(id => id.ToString()).ToArray())
-            : "OPEN";
+            : (circuit != null ? "on " + circuit + ", no physical joint" : "OPEN");
 
         facts.Add(domain + ", " + shape + ", " + size + ", " + origin + ", " + facing +
                   ", " + joined + " (IsConnected flag: " + flag.ToString() + ")");
@@ -388,6 +424,22 @@ foreach (var element in elements)
 
         // ---- VERSION 3: GRADE THIS JOINT, on a placed family only.
         if (unit == null) continue;
+
+        // VERSION 6: an electrical connector is graded as one, never as a
+        // spigot - no size, and a circuit is its connection.
+        if (electrical && partner == null)
+        {
+            if (circuit == null)
+            {
+                electricalOffCircuit++;
+                grade(string.Format("{0} (id {1}) connector {2} [electrical, {3}]: not on a circuit. Normal "
+                    + "until the electrical design circuits it - an electrical connector has no size and is "
+                    + "not a duct or pipe spigot, so it is not counted as one",
+                    element.Name, element.Id, index, system));
+            }
+            continue;
+        }
+
         var spigot = describeMm(connector);
 
         if (partner == null)
@@ -536,12 +588,13 @@ if (connectorFacts.Count > 0)
 // CHECK_EQUIPMENT_CONNECTORS's words, with its warning that every size is what
 // the FAMILY declares.
 findings.Add(string.Format("{0} placed family instance(s) graded: {1} with a mismatched joint, {2} "
-    + "spigot(s) with nothing physically plugged in{3}. Sizes are what the FAMILY declares - check one unit "
+    + "spigot(s) with nothing physically plugged in, {4} electrical connector(s) not on a circuit{3}. Sizes are what the FAMILY declares - check one unit "
     + "of each type against its datasheet once, or every result agrees with itself and is wrong together",
     unitsGraded, mismatched.Count, unconnectedSpigots,
     gradeSizes
         ? (sizeTolerance > 0 ? string.Format(", sizes compared within {0:0.#} mm", sizeTolerance) : ", sizes compared exactly")
-        : ". NO SIZE WAS GRADED: a sizeTolerance of " + sizeTolerance + " mm is not a tolerance - give 0 or more"));
+        : ". NO SIZE WAS GRADED: a sizeTolerance of " + sizeTolerance + " mm is not a tolerance - give 0 or more",
+    electricalOffCircuit));
 findings.AddRange(gradeLines);
 if (gradeLeft > 0)
     findings.Add(gradeLeft + " more sentence(s) not listed here - select fewer to see them. `mismatched` "
