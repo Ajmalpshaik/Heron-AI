@@ -35,3 +35,13 @@ was said as a length: 45 degrees read as about 239 mm. Version 5 reads the label
 | Finding | The same day, a 5-trial FLEX_FAMILY on the QPDC flow bar Supply family was rolled back - *"nested family ...00001dd5 is not where it was"* - then passed as single trials and again as all 5. Not explained |
 
 FLEX_FAMILY stays DRAFT.
+
+### Results, 2026-12-19 (afternoon) - Revit 2024 build 24.3.60.12, session 52332, add-in 0.5.0.0, scratch copies under %TEMP%\heron-work\sy only, `heron_bridge_client.py validate --write`, rolled back
+
+| Row | Result |
+|---|---|
+| SY2 | **NOT RUN - no jam on disk.** The 12-12 threaded elbow copies in `%TEMP%\heron-work\elbow-fresh` (the saved file and backup .0013) already turn end 2 on a REFERENCE LINE - *Angle* labels dimension 3352 to it, reading 90.00 degrees - so the angled plane that jammed is gone; a fresh jam rig is owed |
+| SY3 | **PASS** - on `SY3 pt-ahu.rfa` (copy of `session-1204\qp9\pt-ahu-qp9-2024.rfa`): *"Trial 1 (Supply_Air_Width=200): solid 2962 x 1259 x 1098 mm, centre X -29 Y -82, base Z 0 across 698 solid(s); 9 of 9 driven sizes read their parameters"*, the same for Trial 2 (300), `allHeld` true, `restored` true - QP9's words on version 4, but 9 not 12: QP9 first arranged a duct and a pipe connector (3 ties) and did not save them, so this copy has none. Negative *No Such Width=200*: *"Nothing was tried. "No Such Width" is not a parameter of this family."* Record `%TEMP%\heron-work\sy\runs\sy3.json` |
+| SY4 | NOT RUN - Revit 2020 |
+
+FLEX_FAMILY stays DRAFT.
