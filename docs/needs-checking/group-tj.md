@@ -82,3 +82,5 @@ The setup-chain run first (`tj5.json`) reported *"0 parameter(s) reported of 94"
 | TJ4 on version 2 | **PASS** (`tj4-fixed.json`): Project1 in front, `notAFamily` true, *"NOT a family document; 0 parameter(s) reported."* |
 
 Run records in `%TEMP%\heron-work\tj\runs\`. **Follow-ups, not fixed here:** `DELETE_FAMILY_PARAMETERS` (PROVEN) re-uses the version 1 detection, so it would not refuse *Plenum Type* as in use; `ADD_FAMILY_TYPE_PARAMETER` (DRAFT) links through `CanElementParameterBeAssociated`, which Revit answers false for every nested copy's type field - setting `ELEM_TYPE_LABEL` may be its way. TJ6 (Revit 2020) is still NOT RUN and does not hold promotion.
+
+**Signed 2026-12-19 night by Ajmal PS** (his typed "Yes, sign it"): REPORT_FAMILY_PARAMETER_USE version 2 PROVEN on Revit 2024, proof `tj5-final.json` (TJ5 positive, *ZZZ_Not_A_Parameter* negative), taken on the committed version 2 code. TJ6 (Revit 2020) still NOT RUN; no 2020 entry is recorded.
