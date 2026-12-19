@@ -96,9 +96,11 @@ def kinds_section():
         check(word in refusal, "the refusal names %s among the kinds it takes" % word)
 
     card = read(os.path.join(FRAGMENTS, "add-family-parameters", "fragment.yaml"))
-    check(re.search(r"^heron-status: DRAFT$", card, re.M) is not None
-          and re.search(r"^version: 5$", card, re.M) is not None,
-          "the card is version 5, back to DRAFT - its C# moved after its proof (D-30)")
+    check(re.search(r"^version: 5$", card, re.M) is not None,
+          "the card is version 5 - its C# moved, so its old proof went (D-30)")
+    check(re.search(r"^heron-status: (DRAFT|PROVEN)$", card, re.M) is not None,
+          "and it is DRAFT, or PROVEN again on a new proof (Group TC, PR #2056) -"
+          " a stale proof is check-signatures' to catch, not this test's")
 
 
 def colours_section():
@@ -119,9 +121,11 @@ def colours_section():
           and fields.get("surfacepatterncolor") == "Surface Foreground Colour",
           "and the names it already took still do")
     card = read(os.path.join(FRAGMENTS, "set-material-properties", "fragment.yaml"))
-    check(re.search(r"^heron-status: DRAFT$", card, re.M) is not None
-          and re.search(r"^version: 5$", card, re.M) is not None,
-          "the card is version 5, back to DRAFT - its C# moved after its proof (D-30)")
+    check(re.search(r"^version: 5$", card, re.M) is not None,
+          "the card is version 5 - its C# moved, so its old proof went (D-30)")
+    check(re.search(r"^heron-status: (DRAFT|PROVEN)$", card, re.M) is not None,
+          "and it is DRAFT, or PROVEN again on a new proof (Group TC, PR #2056) -"
+          " a stale proof is check-signatures' to catch, not this test's")
 
 
 def main():
