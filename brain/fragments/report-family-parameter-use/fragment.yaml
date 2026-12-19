@@ -33,7 +33,12 @@ capability: REPORT_FAMILY_PARAMETER_USE
 #
 # CLASSIFIED BY WHAT A PARAMETER IS, NEVER BY ITS NAME: no office's naming
 # (Family_*, Model, ...) is known to Heron.
-version: 1
+#
+# VERSION 2 (2026-12-19, NEEDS-CHECKING TJ5): a nested family's type set by
+# its Label to a Family Type parameter is now a USE. Revit keeps that link in
+# the copy's hidden Label field (ELEM_TYPE_LABEL), not in AssociatedParameters,
+# so version 1 called such a parameter "drives nothing" - a leftover to delete.
+version: 2
 source: OFFICIAL
 risk: READ
 
@@ -42,7 +47,8 @@ purpose: >
   it: another parameter's formula (quoted), a dimension labelled with it - the
   two reference planes it measures, by name, and its reading - an array's
   count, or a linked field: a form's Extrusion Start or End, Visible or
-  Material, a nested family's parameter, a connector's size. A parameter only
+  Material, a nested family's parameter, a connector's size - or a nested
+  family's type, set by its Label. A parameter only
   read by formulas of parameters that drive nothing drives nothing too. Says
   which parameter labels a dimension on a reference plane.
 

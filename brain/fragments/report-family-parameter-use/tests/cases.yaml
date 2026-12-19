@@ -35,6 +35,14 @@ positive:
       TJ_Shared_Len in informationOnly with its kind printed ("a shared
       Length - schedule or tag data")
 
+  - given: >
+      a Family Type parameter (Air Terminals) set, in the Options Bar's Label
+      box, as the Label of a nested Air Terminals family's copy - nothing else
+      reads it (TJ5)
+    expect: >
+      that parameter listed "USED: labels the type of nested" with the nested
+      family's name and the copy's id - never in probablyLeftover
+
   - given: TJ_Chain (Length) whose only reader is TJ_Half's formula, changed to TJ_Chain / 2
     expect: >
       TJ_Chain in probablyLeftover with "read only by the formula of
