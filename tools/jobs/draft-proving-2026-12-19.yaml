@@ -1,0 +1,133 @@
+# 2026-12-19 - DRAFT cards re-proved on Revit 2024 (session 48708, add-in 0.5.0.0 deployed 2026-12-04),
+# on Ajmal PS's spoken word that day: prove the tools changed on 2026-12-18 first, then the rest.
+# Every run rolled back (`batch-prove --unattended`). Scratch copies only, under %TEMP%\heron-work.
+#
+# TJ - report-family-parameter-use v1 (Group TJ, TJ3's proof legs). The family is a DISK COPY of the
+#   QPDC flow bar supply diffuser built that morning (TRG_ATR_Generic_Diffuser_FlowBarSupply.rfa),
+#   saved as %TEMP%\heron-work\tj\Heron TJ FlowBar Copy.rfa - TJ0 allows "a scratch copy of a family
+#   that already has a label, a formula, a nested link and a connector link". What it holds is known:
+#   Plenum_Length / Plenum_Mouth_Height / Plenum_Lift / Plenum_Leg_Height are formulas linked into the
+#   nested plenum part (Length / Face_Height / Elevation from Level / Plenum_Height); Neck_Clearance and
+#   Plenum_Sheet_Thickness feed those formulas only.
+model: "Heron TJ FlowBar Copy (a disk copy of a QPDC family, Revit 2024)"
+
+jobs:
+  - fragment: report-family-parameter-use
+    in: "Heron TJ FlowBar Copy"
+    expect: parameterCount
+    set:
+      nameContains: "Plenum_"
+    negative-set:
+      nameContains: "ZZZ_Not_A_Parameter"
+    note: >
+      Positive: the Plenum_ parameters listed USED - each formula one named with the nested part's
+      parameter it is linked to. Negative: parameterCount 0, scanned non-zero.
+
+  # TI - report-routing-preferences v3 (Group TI, TI6 neighbour). A DISK COPY of SU Routing Scratch
+  #   (the 2026-12-11 fire fittings routing test, Revit 2024), saved as
+  #   %TEMP%\heron-work\ti\Heron TI Routing.rvt. View "1 - Ceiling Plumbing" shows 126 pipes and
+  #   62 pipe fittings, no walls (read 2026-12-19 with filter-elements-by-category).
+  - fragment: report-routing-preferences
+    in: "Heron TI Routing"
+    negative-in: "SY Line Host"
+    expect: typesReported
+    note: >
+      TI6 first half. RUN WITH NOTHING SELECTED (the selection emptied first - READ_SELECTION read 0).
+      Positive: no element handed in, readAll true, every pipe and duct type reported and the first
+      finding says nothing was handed in. Negative: the same in a family document
+      (%TEMP%\heron-work\sy\SY Line Host.rfa), which holds no pipe or duct type - typesReported 0.
+      TI6's second half (one pipe type handed in -> only it, no such sentence) and a fittings-only
+      negative passed in a separate run the same day, kept beside the scratch model.
+
+  # TB - edit-text-values v11 (Group TB: TB1 positive, TB3 negative). A DISK COPY of S1205 rac
+  #   (rac_basic_sample_project, upgraded to Revit 2024 on open and saved) as
+  #   %TEMP%\heron-work\tb\Heron TB Scratch.rvt. View "03 - Floor" shows 31 door tags, all of the one
+  #   tag family M_Door Tag (read 2026-12-19). Rolled back - no family is renamed for real.
+  - fragment: edit-text-values
+    in: "Heron TB Scratch"
+    write: true
+    setup: [filter-elements-by-category, set-selection]
+    expect: changed
+    set:
+      categories: Door Tags
+      inViewOnly: "FloorPlan: 03 - Floor"
+      field: Family
+      mode: prefix
+      text: "TB_"
+      replacement: ""
+    negative-set:
+      categories: Walls
+      inViewOnly: "FloorPlan: 03 - Floor"
+      field: Family
+      mode: set
+      text: "TB Wall"
+      replacement: ""
+    note: >
+      TB1: changed holds the tag FAMILY's id, familyRename "'M_Door Tag' is now 'TB_M_Door Tag'",
+      absent 0. TB3: the walls REFUSED, NOTHING WAS RENAMED, naming a system family's type and
+      field Name for type names.
+
+  # TE - set-family-connector-roles v11 (Group TE: TE7 positive, TE8 negative). A DISK COPY of my own
+  #   2026-12-12 scratch union (heron-work\union-fresh), saved as %TEMP%\heron-work\te\Heron TE Valve.rfa:
+  #   pipe connectors 11175 (End 1, primary) and 11176 (Run End 2), both NOT linked (REPORT_FAMILY_CONNECTORS
+  #   2026-12-19). Rolled back.
+  - fragment: set-family-connector-roles
+    in: "Heron TE Valve"
+    write: true
+    expect: changed
+    set:
+      links: "11175=11176"
+    negative-set:
+      links: "A = B = C"
+    note: >
+      TE7: both connectors read linked to each other, as with "11175 > 11176". TE8: refused as not a
+      pair, the refusal showing "Inlet > Outlet" and "6900=6901"; nothing changed.
+
+  # TE - open-family-for-editing v4 (Group TE: TE1 positive, TE2's second half negative) and
+  #   export-families v3 (TE3) on %TEMP%\heron-work\te\Heron TE Project.rvt, a DISK COPY of
+  #   S1205 rac (rac_basic_sample_project) whose door family M_Double-Glass 1 has one door.
+  #   Every folder named is under %TEMP%\heron-work\te and was NOT there before the run.
+  - fragment: open-family-for-editing
+    in: "Heron TE Project"
+    expect: opened
+    set:
+      familyName: "M_Double-Glass 1"
+      saveFolder: 'C:\Users\ajmal\AppData\Local\Temp\heron-work\te\new-open'
+    negative-set:
+      familyName: "ZZZNOTAFAMILY"
+      saveFolder: 'C:\Users\ajmal\AppData\Local\Temp\heron-work\te\never-made'
+    note: >
+      TE1: the folder made and a finding says so, the .rfa written in it, opened true with the door
+      family in front. TE2 (second half): refused as no such family, and never-made NOT made.
+  - fragment: export-families
+    in: "Heron TE Project"
+    expect: saved
+    set:
+      folder: 'C:\Users\ajmal\AppData\Local\Temp\heron-work\te\new-export'
+      nameContains: "M_Double-Glass 1"
+    negative-set:
+      folder: 'Q:\no-such-drive\families'
+      nameContains: "M_Double-Glass 1"
+    note: >
+      TE3: new-export made, saved 1. Then ONE refusal naming the Q: folder, saved 0 - not one
+      "the save failed" per family. PUBLISH - D-106 keeps it out of a batch; run by its own command.
+
+  # QV - delete-elements v7 (Group QV row QV9) on %TEMP%\heron-work\qv\Heron QV Purge.rvt, a DISK COPY of
+  #   S1205 Mech (a project from the metric MEP template, Revit 2024). FIND_PURGEABLE_ELEMENTS (every
+  #   category) lists 260; Revit's own trial of deleting them takes 2240. Rolled back - nothing deleted.
+  #   QV9's own negative (a family document's purgeables: deleted, alreadyWent 0) ran the same day as a
+  #   separate record kept beside the scratch model; this job's negative is QV2's - a count one short.
+  - fragment: delete-elements
+    in: "Heron QV Purge"
+    write: true
+    setup: [find-purgeable-elements]
+    keep-chain: true
+    expect: deleted
+    set:
+      expectedCount: "2240"
+    negative-set:
+      expectedCount: "2239"
+    note: >
+      QV9 positive: count met (countChecked), refused 0 - none "Element elementId not found" - and the
+      family's own types in alreadyWent, each also in deleted. Negative (QV2 shape): STOPPED BEFORE THE
+      DELETE - NOTHING HAS BEEN DELETED, deleted empty.

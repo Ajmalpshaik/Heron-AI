@@ -36,3 +36,12 @@ detection. Compiles on Revit 2020 to 2027 (`tools/check-fragments-compile.py`, 2
 | **TJ7** | **A type catalogue.** Save a *.txt* catalogue beside the copy naming *TJ_Width* and run TJ1 | typeCatalogue names the file and *TJ_Width*, and *TJ_Width*'s line says "set by the type catalogue" |
 
 **Promotion waits on TJ1 to TJ4 and TJ5's answer.** TJ6 and TJ7 are wanted but do not hold it back. The owner signs (D-30); nobody else may.
+
+### Results, 2026-12-19 - Revit 2024 build 24.3.60.12, session 48708, add-in 0.5.0.0 (deployed 2026-12-04 - older than the add-in C# on main; see below), scratch disk copies under %TEMP%\heron-work only, every run rolled back unless said
+
+| Row | Result |
+|---|---|
+| TJ3 | **PASS** - on a disk copy of a QPDC flow bar family (*Heron TJ FlowBar Copy*), `nameContains` *Plenum_*: `parameterCount` 8, Plenum_Length / Plenum_Lift / Plenum_Mouth_Height USED by the nested plenum's Length / Elevation from Level / Face_Height; *ZZZ_Not_A_Parameter*: 0 |
+| TJ0 to TJ2, TJ4 to TJ7 | NOT RUN - TJ0 is a kept setup |
+
+REPORT_FAMILY_PARAMETER_USE stays DRAFT.

@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-PAR-011
 heron-step: 14
-heron-status: DRAFT
+heron-status: PROVEN
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -382,53 +382,56 @@ contract:
 # still open. A viewport's "View Name" came back ambiguous 3 in version 9's
 # run (two parameters of that name) - rename the VIEWS, never their viewports.
 proof:
-  date: '2026-11-24'
+  date: '2026-12-19'
   by: Ajmal PS
-  model: Night Rig 1124, Revit 2024, session 26904 - the count is NOT recorded because 2,030
-    elements was measured on M_Desk, the document in front, and this ran against another one
-    (row 15)
-  positive_case: 'run as it would normally be run - the arrangement was re-made first by running
-    filter-elements-by-category, set-selection with this phase''s own values - run inside
-    a transaction, and Revit reported the transaction group ROLLED BACK afterwards. returned
+  model: Heron TB Scratch (12,751 elements), Revit 2024, session 48708
+  positive_case: run as it would normally be run - the arrangement was re-made first by running
+    filter-elements-by-category, set-selection with this phase's own values - run inside a
+    transaction, and Revit reported the transaction group ROLLED BACK afterwards. returned
     absent 0 item(s), ambiguous 0 item(s), asKept Func`2, askingText false, blank 0 item(s),
-    changed 2 item(s) [311, 694], collisions 0 item(s), defaultSpans 0 item(s), editingFamily
-    false, editingName true, familyRename (null), handed 2, how prefix, levelAnswered true,
-    levelNote Level ''Level 1'' -> ''HERON-Level 1'' (id 311), renameViews=no: 2 view(s) still
-    carry the old name - Level 1 (id 312), Level 1 (id 316) | Level ''Level 2'' -> ''HERON-Level
-    2'' (id 694), renameViews=no: 2 view(s) still carry the old name - Level 2 (id 695), Level
-    2 (id 699), levelViews 2 entry(ies), levelWord no, nameNote (null), namesOnHand Func`2,
-    namesTrimmed 0, notMatched 0 item(s), notText 0, noteFormatting (null), noteText Func`2,
-    pastEnd 0, readOnly 0 item(s), refused (null), spansOf Func`2, stepKinds 0 item(s), stepSaid
-    0 item(s), stepSpans 0 item(s), transform Func`2, typeLanded 0 entry(ies), typeNotText
-    HashSet`1, typesEdited 0 item(s), untouched 0 item(s), unverified 0 item(s). inputs came
-    elements from the selection (2); field as given; mode as given; text as given; replacement
-    as given; renameViews - Revit''s TaskDialog_Confirm_Level_Rename is answered No in this
-    job (D-145); renameViews as given. on Night Rig 1124'
-  negative_case: 'run with categories=Levels, field=Name, inViewOnly=Elevation: North, mode=replace,
-    renameViews=no, replacement=X, text=ZZZNOTHINGHERE instead - chosen because it should
-    not contain what this fragment reports - the arrangement was re-made first by running
-    filter-elements-by-category, set-selection with this phase''s own values - run inside
-    a transaction, and Revit reported the transaction group ROLLED BACK afterwards. returned
-    absent 0 item(s), ambiguous 0 item(s), asKept Func`2, askingText false, blank 0 item(s),
-    changed 0 item(s), collisions 0 item(s), defaultSpans 0 item(s), editingFamily false,
-    editingName true, familyRename (null), handed 2, how replace, levelAnswered true, levelNote
-    (null), levelViews 0 entry(ies), levelWord no, nameNote (null), namesOnHand Func`2, namesTrimmed
-    0, notMatched 2 item(s) [311, 694], notText 0, noteFormatting (null), noteText Func`2,
-    pastEnd 0, readOnly 0 item(s), refused (null), spansOf Func`2, stepKinds 0 item(s), stepSaid
-    0 item(s), stepSpans 0 item(s), transform Func`2, typeLanded 0 entry(ies), typeNotText
-    HashSet`1, typesEdited 0 item(s), untouched 2 item(s) [311, 694], unverified 0 item(s).
-    inputs came elements from the selection (2); field as given; mode as given; text as given;
-    replacement as given; renameViews - Revit''s TaskDialog_Confirm_Level_Rename is answered
-    No in this job (D-145); renameViews as given. on Night Rig 1124'
+    changed 1 item(s) [87880], collisions 0 item(s), defaultSpans 0 item(s), editingFamily
+    true, editingName false, familyRename 'M_Door Tag' is now 'TB_M_Door Tag'. Its 1 type(s)
+    and EVERY instance of them changed with it, across the whole model and not only what was
+    handed in. The .rfa file on disk keeps its own name - reloading from it will bring 'M_Door
+    Tag' back, handed 0, how prefix, levelAnswered false, levelNote (null), levelViews 0 entry(ies),
+    levelWord none, nameNote (null), namesOnHand Func`2, namesTrimmed 0, notMatched 0 item(s),
+    notText 0, noteFormatting (null), noteText Func`2, pastEnd 0, readOnly 0 item(s), refused
+    (null), spansOf Func`2, stepKinds 0 item(s), stepSaid 0 item(s), stepSpans 0 item(s),
+    transform Func`2, typeLanded 0 entry(ies), typeNotText HashSet`1, typesEdited 1 item(s)
+    [1233], untouched 0 item(s), unverified 0 item(s). inputs came elements from the selection
+    (31); field as given; mode as given; text as given; replacement as given; renameViews
+    not given - "none", the card's own default (optional). on Heron TB Scratch
+  negative_case: 'run with categories=Walls, field=Family, inViewOnly=FloorPlan: 03 - Floor,
+    mode=set, replacement=, text=TB Wall instead - chosen because it should not contain what
+    this fragment reports - the arrangement was re-made first by running filter-elements-by-category,
+    set-selection with this phase''s own values - run inside a transaction, and Revit reported
+    the transaction group ROLLED BACK afterwards. returned absent 0 item(s), ambiguous 0 item(s),
+    asKept Func`2, askingText false, blank 0 item(s), changed 0 item(s), collisions 0 item(s),
+    defaultSpans 0 item(s), editingFamily true, editingName false, familyRename nothing handed
+    in belongs to a loaded family, so NOTHING WAS RENAMED - 64 of a system family''s type
+    - walls, ducts, pipes and the like have no family to rename; their TYPE names are field
+    Name''s. 64 element(s) looked at, handed 0, how set, levelAnswered false, levelNote (null),
+    levelViews 0 entry(ies), levelWord none, nameNote (null), namesOnHand Func`2, namesTrimmed
+    0, notMatched 0 item(s), notText 0, noteFormatting (null), noteText Func`2, pastEnd 0,
+    readOnly 0 item(s), refused nothing handed in belongs to a loaded family, so NOTHING WAS
+    RENAMED - 64 of a system family''s type - walls, ducts, pipes and the like have no family
+    to rename; their TYPE names are field Name''s. 64 element(s) looked at, spansOf Func`2,
+    stepKinds 0 item(s), stepSaid 0 item(s), stepSpans 0 item(s), transform Func`2, typeLanded
+    0 entry(ies), typeNotText HashSet`1, typesEdited 0 item(s), untouched 0 item(s), unverified
+    0 item(s). inputs came elements from the selection (64); field as given; mode as given;
+    text as given; replacement as given; renameViews not given - "none", the card''s own default
+    (optional). on Heron TB Scratch'
   second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
     whether one exists here has not been settled, and a declared absence is not the same as
     none
   built_on:
     revit_release: '2024'
     revit_build: 24.3.60.12
-    addin_version: 0.3.0.0
-    addin_hash: b5c1b9426090689f
-  fingerprint: cb9f63e15ade2cc7
+    addin_version: 0.5.0.0
+    addin_hash: 5d9ab12a362000b5
+  path: write
+  covers: implementation and contract
+  fingerprint: 9e11e3ebb380f19e
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 runtime: [net472, net48, net8.0-windows, net10.0-windows]
 tests: tests/

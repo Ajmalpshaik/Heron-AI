@@ -41,3 +41,7 @@ The cases are in the card's [`tests/cases.yaml`](../../brain/fragments/activate-
 **Promotion waits on TG1 to TG5.** TG6 is wanted but does not hold it back. The owner signs (D-30); nobody else
 may. Row 5b-2258 (issue #2005, a family already open that Revit did not bring forward) is NOT this group's: if
 TG3 or TG5 meets it, write what `problem` and the findings said into that row.
+
+### Seen in passing, 2026-12-19 - Revit 2024 build 24.3.60.12, session 48708, add-in 0.5.0.0 (deployed 2026-12-04 - older than the add-in C# on main; see below), scratch disk copies under %TEMP%\heron-work only, every run rolled back unless said
+
+Not a run of these rows. ACTIVATE_DOCUMENT by full path brought scratch models forward many times (TG5's road), and by the TITLE *rac_basic_sample_family* answered `activated` true with *"... is not a file; it is the title of one open document, saved at ..."* (TG3's road). **Finding:** opening a copy saved in an older Revit, Revit's upgrade question (*TaskDialog_Views_Related_To_Analytical_Changed*) was answered Cancel and the reply said `OUTCOME UNKNOWN` - yet the model DID open, and the next call found it in front. TG1 and TG2 need a model closed by hand.
