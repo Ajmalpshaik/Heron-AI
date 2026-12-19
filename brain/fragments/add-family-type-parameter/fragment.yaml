@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-FAM-012
 heron-step: 17
-heron-status: DRAFT
+heron-status: PROVEN
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,14 @@ semantic-identity: "make a Family Type parameter so each type of this family cho
 kind: action
 domain: revit.families
 capability: ADD_FAMILY_TYPE_PARAMETER
-version: 1
+# VERSION 2 (2026-12-19, NEEDS-CHECKING TJ5): a nested family's COPY is now
+# labelled. Revit answers CanElementParameterBeAssociated false for every type
+# field of a nested copy, so version 1 refused the very case it is for
+# ("has no type or profile Revit lets be linked"). The Options Bar's Label box
+# keeps the family parameter's own id in the copy's hidden Label field,
+# ELEM_TYPE_LABEL; version 2 sets that field, reads it back, and - for every
+# family type named - reads that the copy really swaps to the type given.
+version: 2
 source: OFFICIAL
 risk: MODIFY
 
@@ -26,11 +33,14 @@ purpose: >
 
   **IN THE ORDER THAT KEEPS THE GEOMETRY STILL**: the parameter is made, its
   value in the current type is set to the type the parts already show, and only
-  then are the parts linked - the Label in their Properties. Revit's remarks do
-  not say which of a nested copy's parameters carries that link, so each
-  candidate is offered to Revit's own "can it be linked" test and the one it
-  takes is reported. Then each family type named takes its nested type, chosen
-  only from Revit's own list of what the parameter can hold.
+  then are the parts linked - the Label in the Options Bar. A sweep's profile is
+  linked through Revit's own "can it be linked" test. A nested family's copy,
+  which that test refuses in every field, is labelled as the Options Bar's
+  Label box does it: the copy's hidden Label field is given the parameter
+  (version 2). A copy already labelled with another parameter is refused, not
+  moved. Then each family type named takes its nested type, chosen only from
+  Revit's own list of what the parameter can hold - and a labelled copy is read
+  to swap to it in that type, or nothing is kept.
 
   **A PARAMETER OF THAT NAME ALREADY HERE IS USED AGAIN ONLY WHEN NOTHING IT
   DRIVES MOVES**: it must be a Family Type parameter that takes the type the
@@ -102,6 +112,59 @@ contract:
     - name: findings
       type: IList<string>
 
+proof:
+  date: '2026-12-19'
+  by: Ajmal PS
+  model: Heron TJ0 Rig (1,910 elements), Revit 2024, session 5480
+  positive_case: 'run as it would normally be run - run inside a transaction, and Revit reported
+    the transaction group ROLLED BACK afterwards. returned addParameter RuntimeMethodInfo,
+    carriersTaken 1 item(s) [ELEM_TYPE_LABEL], dbNamespace Autodesk.Revit.DB, existing (null),
+    findings 4 item(s) ["Plenum Type" - Family Type of Air Terminals, type, made now..., 1
+    link(s) made and 0 already as asked. It can take 4 type(s)..., Revit took the link on
+    ELEM_TYPE_LABEL (NEEDS-CHECKING BV8)...., ...], flags BindingFlags, groupType RuntimeType,
+    groupValue ForgeTypeId, groups 124 item(s) [[Cross-Section Definition, Autodesk.Revit.DB.ForgeTypeId],
+    [Visibility, Autodesk.Revit.DB.ForgeTypeId], [Extents, Autodesk.Revit.DB.ForgeTypeId],
+    ...], instance false, labelFieldOf Func`2, labelHeldBy Func`2, linked 1, name Plenum Type,
+    notAFamily false, parameterReport "Plenum Type" - Family Type of Air Terminals, type,
+    made now; linked: Standard (7637) by its Label; values: 2Slot = TRG_ATR_Part_FlowBarGrille
+    : Standard., problems 0 item(s), refused (null), revitAssembly RuntimeAssembly, squash
+    Func`2, targets 1 item(s) [(Autodesk.Revit.DB.FamilyInstance, Autodesk.Revit.DB.Paramet...],
+    typeLabel Func`2, typeLabelField BuiltInParameter, typeLabelParsed BuiltInParameter, viaLabelIds
+    HashSet`1, wanted Category. inputs came parameterName as given; category as given; instance
+    as given; parameterGroup not given - "", the card''s own default (optional); elements
+    as given; typeValues as given (1). on Heron TJ0 Rig'
+  negative_case: 'run with parameterName=Plenum Type, category=Lighting Fixtures, instance=false,
+    elements=TRG_ATR_Part_FlowBarPlenum, typeValues=2Slot=TRG_ATR_Part_FlowBarGrille : Standard
+    instead - chosen because it should not contain what this fragment reports - run inside
+    a transaction, and Revit reported the transaction group ROLLED BACK afterwards. returned
+    addParameter RuntimeMethodInfo, carriersTaken 1 item(s) [ELEM_TYPE_LABEL], dbNamespace
+    Autodesk.Revit.DB, existing (null), findings 1 item(s) [Nothing was changed. No family
+    of the Lighting Fixtures cate...], flags BindingFlags, groupType RuntimeType, groupValue
+    ForgeTypeId, groups 124 item(s) [[Cross-Section Definition, Autodesk.Revit.DB.ForgeTypeId],
+    [Visibility, Autodesk.Revit.DB.ForgeTypeId], [Extents, Autodesk.Revit.DB.ForgeTypeId],
+    ...], instance false, labelFieldOf Func`2, labelHeldBy Func`2, linked 0, name Plenum Type,
+    notAFamily false, parameterReport , problems 2 item(s) [No family of the Lighting Fixtures
+    category is loaded into t..., "Standard" shows a Air Terminals type, not Lighting Fixtures...],
+    refused Nothing was changed. No family of the Lighting Fixtures category is loaded into
+    this family, and Revit takes a Family Type parameter only for a category it holds - LOAD_FAMILY
+    one first. "Standard" shows a Air Terminals type, not Lighting Fixtures - a Family Type
+    parameter swaps types of its own category only., revitAssembly RuntimeAssembly, squash
+    Func`2, targets 0 item(s), typeLabel Func`2, typeLabelField BuiltInParameter, typeLabelParsed
+    BuiltInParameter, viaLabelIds HashSet`1, wanted Category. inputs came parameterName as
+    given; category as given; instance as given; parameterGroup not given - "", the card''s
+    own default (optional); elements as given; typeValues as given (1). on Heron TJ0 Rig'
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  built_on:
+    revit_release: '2024'
+    revit_build: 24.3.60.12
+    addin_version: 0.5.0.0
+    addin_hash: 5d9ab12a362000b5
+  path: write
+  covers: implementation and contract
+  fingerprint: a6adabfe990743a2
+
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 runtime: [net472, net48, net8.0-windows, net10.0-windows]
 tests: tests/
@@ -116,7 +179,11 @@ compatibility-note: >
   `CanElementParameterBeAssociated`, `AssociateElementParameterToFamilyParameter`
   and `GetAssociatedFamilyParameter` read the same 2020 through 2027 (the
   RevitAPI reference assemblies and XML remarks, read 2026-10-01). Which of a
-  nested copy's parameters Revit links is NEEDS-CHECKING BV8.
+  nested copy's parameters Revit links is NEEDS-CHECKING BV8. Version 2 sets
+  `BuiltInParameter.ELEM_TYPE_LABEL`, read through `Enum.TryParse` by name, with
+  `Parameter.Set(ElementId)` and `Element.GetTypeId` - so a release without the
+  member refuses a nested copy as version 1 did rather than failing to compile
+  (NEEDS-CHECKING TJ5, Revit 2024).
 
 # ROUTING - see SET_FAMILY_SETTINGS for the whole family-building table.
 #

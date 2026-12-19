@@ -24,7 +24,14 @@ semantic-identity: "delete these family parameters from the family being edited,
 kind: action
 domain: revit.families
 capability: DELETE_FAMILY_PARAMETERS
-version: 2
+# VERSION 3 (2026-12-19, NEEDS-CHECKING TJ5): a Family Type parameter set as a
+# nested copy's LABEL (the Options Bar's Label box) now blocks the delete.
+# Revit keeps that link in the copy's hidden Label field (ELEM_TYPE_LABEL), not
+# in AssociatedParameters, so version 2 deleted such a parameter as unused -
+# and the copy lost what chose its type. The same reading REPORT_FAMILY_PARAMETER_USE
+# version 2 makes. Back to DRAFT until version 3 is proved; the proof below is
+# version 2's.
+version: 3
 source: OFFICIAL
 # MODIFY, as every delete in this library declares (DELETE_ELEMENTS,
 # DELETE_REVISION, REMOVE_VIEW_FILTER): the ladder has no rung above MODIFY for
@@ -47,7 +54,8 @@ purpose: >
   another parameter's FORMULA that reads it (each formula quoted); a
   DIMENSION labelled with it (how many); an ARRAY whose count it is; a FORM
   FIELD linked to it - Extrusion Start or End, Visible, Material; a NESTED
-  FAMILY's parameter linked to it; a CONNECTOR whose size follows it. The
+  FAMILY's parameter linked to it; a NESTED FAMILY's TYPE whose Label it is
+  (version 3); a CONNECTOR whose size follows it. The
   refusal says what to unhook first. Nothing else is unhooked here - taking a
   parameter out from under a form or a formula changes the family somewhere
   the modeller is not looking.
@@ -61,7 +69,8 @@ purpose: >
   not move: an unlabelled dimension drives nothing. Every dimension unlabelled
   is listed - the two planes it measures, its view, its reading - and read
   back after Revit regenerates: no label left, the same reading. Formulas,
-  arrays, form fields, nested links and connectors still block exactly as
+  arrays, form fields, nested links, a nested type's Label and connectors
+  still block exactly as
   they do without it, and any one of them refuses the whole call before a
   single label comes off. Without `unlabelFirst`, a label blocks as it always
   has (version 2; version 1 had no way past it).
@@ -134,35 +143,44 @@ contract:
       type: IList<string>
 
 proof:
-  date: '2026-10-06'
+  date: '2026-12-19'
   by: Ajmal PS
-  model: HeronUnlabelProof (1,724 elements), Revit 2024, session 51820
-  positive_case: 'run as it would normally be run - run inside a transaction, and Revit reported
-    the transaction group ROLLED BACK afterwards. returned blocked 0 item(s), deleted 1 item(s)
-    [Heron Unl A (type)], distance Func`3, findings 3 item(s) [Took the label off 1 dimension(s)
-    first, as asked: the dimen..., Deleted 1 parameter(s), and read back that the family no
-    lon..., One Undo puts them all back, with their values in every type...], fm FamilyManager,
-    formulaUses Func`4, labelledBy 2 entry(ies), names 1 item(s) [Heron Unl A], notAFamily
-    false, notFound 0 item(s), refused (null), squash Func`2, targets 1 entry(ies), unlabelFirst
-    true, unlabelled 1 item(s) [the dimension from "Unl Left" to "Unl Right" in "Ref. Level"...].
-    inputs came parameterNames as given (1); unlabelFirst as given. on HeronUnlabelProof'
-  negative_case: 'run against ''HeronUnlabelProof'' with parameterNames=Heron Unl B, unlabelFirst=true
-    instead - chosen because it should not contain what this fragment reports - run inside
-    a transaction, and Revit reported the transaction group ROLLED BACK afterwards. returned
-    blocked 1 item(s) ["Heron Unl B" was NOT deleted, because another parameter''s f...],
-    deleted 0 item(s), distance Func`3, findings 1 item(s) [Nothing was deleted - every name
-    is checked before the first...], fm FamilyManager, formulaUses Func`4, labelledBy 2 entry(ies),
-    names 1 item(s) [Heron Unl B], notAFamily false, notFound 0 item(s), refused Nothing was
-    deleted - every name is checked before the first one goes, and 1 of 1 could not go. "Heron
-    Unl B" was NOT deleted, because another parameter''s formula uses it: "Heron Unl C" =
-    Heron Unl B / 3 - change or clear that formula first (SET_FAMILY_FORMULA). Nothing was
-    unhooked: deleting a parameter never takes what uses it along with it., squash Func`2,
+  model: Heron TJ0 Rig (1,910 elements), Revit 2024, session 5480
+  positive_case: run as it would normally be run - the arrangement was re-made first by running
+    add-family-type-parameter with this phase's own values - run inside a transaction, and
+    Revit reported the transaction group ROLLED BACK afterwards. returned blocked 0 item(s),
+    deleted 1 item(s) [TJ_Velocity (type)], distance Func`3, findings 2 item(s) [Deleted 1
+    parameter(s), and read back that the family no lon..., One Undo puts them all back, with
+    their values in every type...], fm FamilyManager, formulaUses Func`4, labelledBy 13 entry(ies),
+    names 1 item(s) [TJ_Velocity], notAFamily false, notFound 0 item(s), refused (null), squash
+    Func`2, targets 1 entry(ies), unlabelFirst false, unlabelled 0 item(s). inputs came parameterNames
+    as given (1); unlabelFirst not given - false (optional). on Heron TJ0 Rig
+  negative_case: 'run with parameterName=Plenum Type, category=Air Terminals, instance=false,
+    elements=TRG_ATR_Part_FlowBarPlenum, parameterNames=Plenum Type, unlabelFirst=true instead
+    - chosen because it should not contain what this fragment reports - the arrangement was
+    re-made first by running add-family-type-parameter with this phase''s own values - run
+    inside a transaction, and Revit reported the transaction group ROLLED BACK afterwards.
+    returned blocked 1 item(s) ["Plenum Type" was NOT deleted, because it is the Label of
+    th...], deleted 0 item(s), distance Func`3, findings 1 item(s) [Nothing was deleted -
+    every name is checked before the first...], fm FamilyManager, formulaUses Func`4, labelledBy
+    13 entry(ies), names 1 item(s) [Plenum Type], notAFamily false, notFound 0 item(s), refused
+    Nothing was deleted - every name is checked before the first one goes, and 1 of 1 could
+    not go. "Plenum Type" was NOT deleted, because it is the Label of the type of nested "TRG_ATR_Part_FlowBarPlenum"
+    (7637) - select that copy and set its Label to <None> in the Options Bar first. Nothing
+    was unhooked: deleting a parameter never takes what uses it along with it., squash Func`2,
     targets 1 entry(ies), unlabelFirst true, unlabelled 0 item(s). inputs came parameterNames
-    as given (1); unlabelFirst as given. on HeronUnlabelProof'
+    as given (1); unlabelFirst as given. on Heron TJ0 Rig'
   second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
     whether one exists here has not been settled, and a declared absence is not the same as
     none
-  fingerprint: afa22976c7d862bd
+  built_on:
+    revit_release: '2024'
+    revit_build: 24.3.60.12
+    addin_version: 0.5.0.0
+    addin_hash: 5d9ab12a362000b5
+  path: write
+  covers: implementation and contract
+  fingerprint: 255c463b2f5a1727
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 runtime: [net472, net48, net8.0-windows, net10.0-windows]
 tests: tests/
@@ -181,6 +199,10 @@ compatibility-note: >
   `double? Value` and `ElementId ElementId` in every release 2020 through 2027
   (api-surface, read 2026-10-06). No dimension is deleted, so
   `Document.Delete` is not called.
+  Version 3 reads `BuiltInParameter.ELEM_TYPE_LABEL` through `Enum.TryParse`
+  by name, with `Element.get_Parameter` and `Parameter.AsElementId`, so a
+  release without that member reads no nested Label rather than failing to
+  compile - the same reading as REPORT_FAMILY_PARAMETER_USE version 2.
 
 # ROUTING - see SET_FAMILY_SETTINGS for the whole family-building table.
 #

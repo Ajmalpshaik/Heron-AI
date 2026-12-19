@@ -40,7 +40,26 @@ positive:
       dimension was labelled with it - unlabelFirst changes nothing when there
       is no label
 
+  - given: >
+      version 3. Heron TJ0 Rig (a scratch copy), after ADD_FAMILY_TYPE_PARAMETER
+      version 2 made "Plenum Type" (Family Type, Air Terminals) and set it as
+      the Label of the nested plenum's copy; parameterNames a parameter that
+      nothing uses
+    expect: >
+      deleted holds it - the nested Label on another parameter changes nothing
+      for a free one
+
 negative:
+  - given: >
+      version 3's own negative (NEEDS-CHECKING TJ5). The same rig, after the
+      same setup; parameterNames "Plenum Type" - nothing reads it but the
+      plenum copy's Label - with unlabelFirst true
+    expect: >
+      refused, blocked saying it is the Label of the type of nested
+      "TRG_ATR_Part_FlowBarPlenum" (its id), set to <None> first; nothing
+      deleted - version 2 deleted it as unused, and unlabelFirst takes off
+      dimension labels only
+
   - given: >
       version 2's own negative. The same family, parameterNames "Heron Unl B"
       - labels the front-back dimension AND is read by C's formula -

@@ -84,3 +84,25 @@ The setup-chain run first (`tj5.json`) reported *"0 parameter(s) reported of 94"
 Run records in `%TEMP%\heron-work\tj\runs\`. **Follow-ups, not fixed here:** `DELETE_FAMILY_PARAMETERS` (PROVEN) re-uses the version 1 detection, so it would not refuse *Plenum Type* as in use; `ADD_FAMILY_TYPE_PARAMETER` (DRAFT) links through `CanElementParameterBeAssociated`, which Revit answers false for every nested copy's type field - setting `ELEM_TYPE_LABEL` may be its way. TJ6 (Revit 2020) is still NOT RUN and does not hold promotion.
 
 **Signed 2026-12-19 night by Ajmal PS** (his typed "Yes, sign it"): REPORT_FAMILY_PARAMETER_USE version 2 PROVEN on Revit 2024, proof `tj5-final.json` (TJ5 positive, *ZZZ_Not_A_Parameter* negative), taken on the committed version 2 code. TJ6 (Revit 2020) still NOT RUN; no 2020 entry is recorded.
+
+### The two follow-ups, 2026-12-19 late - Revit 2024 build 24.3.60.12, session 5480, add-in 0.5.0.0 (hash 5d9ab12a362000b5), on `Heron TJ0 Rig`, every run rolled back
+
+Code: PR #2064, commit `ef6f7caf0` (DELETE_FAMILY_PARAMETERS version 3, ADD_FAMILY_TYPE_PARAMETER version 2). The rig was opened by ACTIVATE_DOCUMENT from the scratch file on disk, which has no *Plenum Type* (94 parameters); the hand-made Label of the run above was never saved. Each run below makes its own arrangement inside its rolled-back group.
+
+| Row | Result |
+|---|---|
+| ADD_FAMILY_TYPE_PARAMETER v2, positive | **PASS** (`aftp-v2.json`): parameterName *Plenum Type*, Air Terminals, type, elements *TRG_ATR_Part_FlowBarPlenum*, typeValues *2Slot=TRG_ATR_Part_FlowBarGrille : Standard*. *"Plenum Type" - Family Type of Air Terminals, type, made now; linked: Standard (7637) by its Label; values: 2Slot = TRG_ATR_Part_FlowBarGrille : Standard."*, linked 1, carriersTaken `ELEM_TYPE_LABEL`. Revit took `Parameter.Set` on the hidden Label field - version 1 refused this copy |
+| The Label drives - not only a stored value | **PASS**: with 2Slot (the rig's only family type) given the Grille, the plenum copy 7637 swapped to *TRG_ATR_Part_FlowBarGrille : Standard* after the regeneration - the card's own read: *"each type named swaps them: 2Slot: TRG_ATR_Part_FlowBarGrille : Standard"*. A value Revit only kept would not swap the copy |
+| ADD_FAMILY_TYPE_PARAMETER v2, negative | **PASS**: category *Lighting Fixtures* - *"Nothing was changed. No family of the Lighting Fixtures category is loaded into this family ..."*, linked 0 |
+| Read back with REPORT_FAMILY_PARAMETER_USE v2 | **PASS** (`tj5-readback-aftp.json`, ADD_FAMILY_TYPE_PARAMETER as setup in the same rolled-back group): *"Plenum Type [Family type: Air Terminals/type] - USED: labels the type of nested "TRG_ATR_Part_FlowBarPlenum" (7637)"*, 1 of 95; negative *ZZZ_Not_A_Parameter* 0 of 95 |
+| DELETE_FAMILY_PARAMETERS v3, positive | **PASS** (`dfp-v3.json`, the same setup first): parameterNames *TJ_Velocity* (drives nothing) - deleted 1, read back gone |
+| DELETE_FAMILY_PARAMETERS v3, negative - the TJ5 defect | **PASS**: parameterNames *Plenum Type*, unlabelFirst true - refused: *"Plenum Type" was NOT deleted, because it is the Label of the type of nested "TRG_ATR_Part_FlowBarPlenum" (7637) - select that copy and set its Label to <None> in the Options Bar first.* deleted 0, unlabelled 0. Version 2 found no use for it |
+| Rig afterwards | Unchanged: 94 parameters, *TJ_Velocity* still there, no *Plenum Type* |
+| ADD_FAMILY_TYPE_PARAMETER v2, the same call again | **PASS** (`aftp-v2-again.json`, the card itself as setup, then again with the same values): *"0 link(s) made and 1 already as asked"*, *"already in the family"*, the Label still read back |
+| A copy already labelled with ANOTHER parameter | **NOT RUN** - a model-changing setup takes the run's own values, so the chain cannot make a second name; the refusal is in the code, untested |
+
+How the rig was opened: Ajmal PS left Revit open with Project1 in front; this session opened the scratch file with ACTIVATE_DOCUMENT (DRAFT) through `heron_bridge_client.py fragment activate-document`, so *Heron TJ0 Rig* is now in front. Nothing is kept in it - close it without saving.
+
+Run records in `%TEMP%\heron-work\tj\runs\` (`aftp-v2.json`, `dfp-v3.json`, `tj5-readback-aftp.json`, `aftp-v2-again.json`), copied to `brain/proof-drafts/runs/`; drafts made with `heron_validate.py draft` for both cards. **Not signed** - waits on Ajmal PS's typed yes. Not run: TJ6 (Revit 2020); no second route (Options Bar by hand). The methods that still call ADD_FAMILY_TYPE_PARAMETER "(DRAFT)" are left as they are until it is signed.
+
+**Signed 2026-12-19 by Ajmal PS** (his typed "Yes, sign it and merge"): DELETE_FAMILY_PARAMETERS version 3 and ADD_FAMILY_TYPE_PARAMETER version 2 PROVEN on Revit 2024, proofs `dfp-v3.json` and `aftp-v2.json`, taken on the committed code. Revit 2020 (TJ6) still NOT RUN.

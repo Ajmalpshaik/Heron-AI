@@ -11,7 +11,8 @@
 // A family parameter is rarely alone. Another parameter's formula reads it, a
 // dimension is labelled with it, a form's Extrusion End or Visible or Material
 // is linked to it, a nested family's parameter or a connector's size follows
-// it, an array's count is it. Taking it out from under any of those changes
+// it, an array's count is it, a nested family's TYPE is chosen by it - its
+// Label, kept in the copy's hidden Label field (version 3). Taking it out from under any of those changes
 // the family's shape or behaviour somewhere the modeller is not looking. So
 // every one is looked for FIRST, and a parameter with any of them is refused
 // BY NAME with what still uses it - the modeller unhooks that by hand, or with
@@ -174,8 +175,40 @@ if (refused == null)
     // class filter has to be trusted with an abstract type.
     var dimensionsOf = new Dictionary<string, int>(StringComparer.Ordinal);
     var arraysOf = new Dictionary<string, int>(StringComparer.Ordinal);
+    // VERSION 3: A NESTED FAMILY'S TYPE LABELLED WITH A FAMILY TYPE PARAMETER
+    // (the Label box in the Options Bar). Revit lists that link in neither the
+    // parameter's AssociatedParameters nor GetAssociatedFamilyParameter: it
+    // keeps the family parameter's own id in the copy's hidden "Label" field,
+    // ELEM_TYPE_LABEL (NEEDS-CHECKING TJ5, Revit 2024, 2026-12-19) - the same
+    // reading REPORT_FAMILY_PARAMETER_USE version 2 makes. Looked up by name,
+    // so a Revit without the field reads nothing here rather than failing to
+    // compile.
+    var typeLabelledBy = new Dictionary<string, List<string>>(StringComparer.Ordinal);
+    BuiltInParameter typeLabelParsed;
+    BuiltInParameter? typeLabelField = Enum.TryParse("ELEM_TYPE_LABEL", out typeLabelParsed)
+        ? typeLabelParsed : (BuiltInParameter?)null;
+    var parameterById = new Dictionary<string, FamilyParameter>(StringComparer.Ordinal);
+    foreach (var p in all) parameterById[p.Id.ToString()] = p;
     foreach (var element in new FilteredElementCollector(doc).WhereElementIsNotElementType())
     {
+        if (typeLabelField.HasValue)
+        {
+            Parameter labelField = null;
+            try { labelField = element.get_Parameter(typeLabelField.Value); } catch (Exception) { labelField = null; }
+            var labelId = labelField == null || labelField.StorageType != StorageType.ElementId
+                ? null : labelField.AsElementId();
+            FamilyParameter typeLabel;
+            if (labelId != null && labelId != ElementId.InvalidElementId
+                && parameterById.TryGetValue(labelId.ToString(), out typeLabel))
+            {
+                var nestedCopy = element as FamilyInstance;
+                var nestedName = nestedCopy == null || nestedCopy.Symbol == null ? "" : (nestedCopy.Symbol.FamilyName ?? "").Trim();
+                var typeLabelName = typeLabel.Definition.Name;
+                if (!typeLabelledBy.ContainsKey(typeLabelName)) typeLabelledBy[typeLabelName] = new List<string>();
+                typeLabelledBy[typeLabelName].Add("nested " + (nestedName.Length > 0 ? "\"" + nestedName + "\"" : "family")
+                    + " (" + element.Id + ")");
+            }
+        }
         FamilyParameter label = null;
         var dimension = element as Dimension;
         var array = element as BaseArray;
@@ -225,6 +258,12 @@ if (refused == null)
 
         if (arraysOf.ContainsKey(name))
             reasons.Add("it is the count of " + arraysOf[name] + " array(s) - take that label off first");
+
+        // VERSION 3. A nested copy's TYPE follows it - its Label. Blocks with
+        // or without unlabelFirst: that switch takes off dimension labels only.
+        if (typeLabelledBy.ContainsKey(name))
+            reasons.Add("it is the Label of the type of " + string.Join(", ", typeLabelledBy[name])
+                + " - select that copy and set its Label to <None> in the Options Bar first");
 
         // LINKED: a form's Extrusion Start/End, Visible or Material, a nested
         // family's parameter, a connector's size - every element parameter
