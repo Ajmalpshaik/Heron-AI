@@ -457,9 +457,12 @@ def lease_held_while_waiting(pipe_name, host, failures):
         if not host.wait_for("test_awaiting_modeller: holding", mark):
             failures.append("the host never said its job waiting for the modeller had started")
         holding_since = time.time()
+        print("DIAG %.6f holding seen" % time.time())
         other = connect(pipe_name, timeout=3.0)
         try:
+            print("DIAG %.6f B sends" % time.time())
             reply = call(other, "no_such_operation", client=OTHER_CLIENT)
+            print("DIAG %.6f B answered" % time.time())
             message = reply.get("message") or ""
             if (reply.get("error") == "session_in_use"
                     and "waiting for an answer in Revit" in message):
@@ -1090,6 +1093,8 @@ def main():
         too_large_is_refused(pipe_name, failures)
 
     except Exception as exc:
+        import traceback
+        traceback.print_exc(file=sys.stdout)
         failures.append("%s: %s" % (type(exc).__name__, exc))
     finally:
         if handle:
@@ -1102,6 +1107,10 @@ def main():
             proc.wait(timeout=5)
         except Exception:
             proc.kill()
+        if failures:
+            time.sleep(0.5)
+            for hl in host._lines:
+                print("HOST| " + hl)
 
     # --- the ribbon toggle: connect, disconnect, connect again ---
     # Stop() clears the listener threads and removes the discovery file, so

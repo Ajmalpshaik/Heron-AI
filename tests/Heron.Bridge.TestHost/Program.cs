@@ -186,6 +186,7 @@ namespace Heron.Bridge.TestHost
                 // chat B's request after this line, not a fixed half second
                 // after sending this job - once on CI chat B got in first.
                 Console.WriteLine("  test_awaiting_modeller: holding");
+                Console.WriteLine("DIAG " + DateTime.UtcNow.ToString("HH:mm:ss.ffffff") + " " + "hold ticket=" + ticket + " waiting=" + HeronLease.Waiting + " holder=" + HeronLease.Holder);
                 if (string.IsNullOrEmpty(until))
                     Thread.Sleep(ceiling);
                 else
@@ -195,6 +196,7 @@ namespace Heron.Bridge.TestHost
             }
             finally
             {
+                Console.WriteLine("DIAG " + DateTime.UtcNow.ToString("HH:mm:ss.ffffff") + " " + "ending hold, file=" + (until == null ? "none" : File.Exists(until).ToString()) + " waiting=" + HeronLease.Waiting);
                 if (ticket != 0 && end != null) end.Invoke(null, new object[] { ticket });
             }
             var waited = (long)(DateTime.UtcNow - started).TotalMilliseconds;

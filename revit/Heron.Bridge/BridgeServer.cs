@@ -985,6 +985,7 @@ namespace Heron.Bridge
             var lease = HeronLease.Claim(Json.ReadString(request, "client"));
             if (!lease.Granted)
             {
+                Console.WriteLine("DIAG " + DateTime.UtcNow.ToString("HH:mm:ss.ffffff") + " refused " + Json.ReadString(request, "client") + " op=" + op + " waiting=" + HeronLease.Waiting + " holder=" + HeronLease.Holder);
                 return Json.Error("session_in_use", lease.Message);
             }
 
