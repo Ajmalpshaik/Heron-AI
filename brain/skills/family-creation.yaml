@@ -373,7 +373,7 @@ purpose: |
        shared. It changes nothing; tell the modeller the file and the GUIDs,
        then add.
   5. Add required shared parameters from the office file.
-     -> ADD_FAMILY_PARAMETERS (DRAFT until Group TC, Admin), kind shared.
+     -> ADD_FAMILY_PARAMETERS (PROVEN, Admin), kind shared.
      * Any value a project must TAG or SCHEDULE is a shared parameter. The
        shared file is outside Undo, so every ADD_FAMILY_PARAMETERS call needs
        Admin as well as Changes.
@@ -388,7 +388,7 @@ purpose: |
        does not reach: the Admin switch and the modeller's yes for those
        names.
   6. Add required family parameters.
-     -> ADD_FAMILY_PARAMETERS (DRAFT until Group TC, Admin).
+     -> ADD_FAMILY_PARAMETERS (PROVEN, Admin).
      * The sizes the family is driven by, as TYPE lengths when they describe
        a catalogue product; a diameter is a length too.
      * ONE TYPE, SIZE AS INSTANCE (section 0 g): a size that follows the
@@ -396,12 +396,12 @@ purpose: |
        neck, a plenum - is an INSTANCE parameter in ONE type, never one type
        per size.
   7. Set correct parameter names and data types.
-     -> ADD_FAMILY_PARAMETERS (DRAFT until Group TC, Admin) - renameExisting to rename one.
+     -> ADD_FAMILY_PARAMETERS (PROVEN, Admin) - renameExisting to rename one.
   8. Set Type or Instance behaviour.
-     -> ADD_FAMILY_PARAMETERS (DRAFT until Group TC, Admin) - instance, or switchExisting
+     -> ADD_FAMILY_PARAMETERS (PROVEN, Admin) - instance, or switchExisting
         for one already there.
   9. Set parameter groups.
-     -> ADD_FAMILY_PARAMETERS (DRAFT until Group TC, Admin) - parameterGroup.
+     -> ADD_FAMILY_PARAMETERS (PROVEN, Admin) - parameterGroup.
   10. Create the first family type.
      -> SET_FAMILY_TYPE_VALUES (PROVEN) - it makes the type if it is new.
   11. Enter all supplied parameter values.
@@ -530,7 +530,7 @@ purpose: |
        subcategory yet.
   7. Add dimensions between reference planes.
   8. Label dimensions with appropriate parameters.
-     -> LABEL_FAMILY_DIMENSION (DRAFT, version 5), for items 7 and 8 in one call.
+     -> LABEL_FAMILY_DIMENSION (PROVEN, version 5), for items 7 and 8 in one call.
      * LABEL_FAMILY_DIMENSION is PROVEN again at version 4 (a relabel, and
        one parameter on a second pair of planes, row 5b-1482): it runs
        through revit_change. The status this line once gave - refused, label
@@ -546,7 +546,7 @@ purpose: |
        The values are in first (Stage 1 item 11).
   9. Establish angular and radial references where required.
      -> CREATE_REFERENCE_PLANES (PROVEN) with axis=angle, and
-        LABEL_FAMILY_DIMENSION (DRAFT, version 5) with an Angle parameter.
+        LABEL_FAMILY_DIMENSION (PROVEN, version 5) with an Angle parameter.
      * A sloped plane: each entry of `planes` is Name=degrees, not
        millimetres - a vertical plane drawn in the floor plan, its line
        turned that many degrees from the left-right line towards the back -
@@ -778,7 +778,7 @@ purpose: |
         model's categories and does not say it was run in a family, so read
         the result back with LIST_CATEGORIES.
   5. Review material-related graphic settings where applicable.
-     -> SET_MATERIAL_PROPERTIES (DRAFT until Group TC), a material's graphics patterns.
+     -> SET_MATERIAL_PROPERTIES (PROVEN), a material's graphics patterns.
   Subcategories
   1. Identify logical geometry groups.
   2. Create appropriate family subcategories when required.
@@ -793,11 +793,11 @@ purpose: |
 
   STAGE 5 - DIMENSIONS AND PARAMETRIC CONTROL
   1. Label required linear dimensions.
-     -> LABEL_FAMILY_DIMENSION (DRAFT, version 5), done in Stage 2.
+     -> LABEL_FAMILY_DIMENSION (PROVEN, version 5), done in Stage 2.
   2. Label angular dimensions where applicable.
-     -> LABEL_FAMILY_DIMENSION (DRAFT, version 5), an Angle parameter (Stage 2 item 9).
+     -> LABEL_FAMILY_DIMENSION (PROVEN, version 5), an Angle parameter (Stage 2 item 9).
   3. Label radial and diameter dimensions where applicable.
-     -> LABEL_FAMILY_RADIUS (DRAFT, version 8), the parameter holding the size first,
+     -> LABEL_FAMILY_RADIUS (PROVEN, version 8), the parameter holding the size first,
         as in Stage 1 item 11.
      * It labels the form's SKETCH, where Edit Extrusion shows it, never the
        finished round edge: Revit accepts a label on the edge and the circle
@@ -810,7 +810,7 @@ purpose: |
        label FIRST: a centre locked on a circle with no size label stretches
        it as it moves.
   4. Associate parameters with appropriate geometry.
-     -> LINK_FAMILY_PARAMETER (DRAFT, version 8), forms= the form's id, where the size
+     -> LINK_FAMILY_PARAMETER (PROVEN, version 8), forms= the form's id, where the size
         is the form's OWN field rather than a plane: an extrusion's end to a
         length, a revolve's end angle to an angle - a bend whose angle the
         types choose. Never both a link and a lock on one face.
@@ -819,7 +819,7 @@ purpose: |
      -> REPORT_FAMILY_PARAMETERS (PROVEN): every value the current type
         sets.
   7. Check equality constraints where needed.
-     -> LABEL_FAMILY_DIMENSION (DRAFT, version 5) adds the EQ dimension when the
+     -> LABEL_FAMILY_DIMENSION (PROVEN, version 5) adds the EQ dimension when the
         centre plane is named (Stage 2 item 8). An EQ anywhere else: no
         Heron tool yet - the modeller adds it by hand.
   8. Check alignment constraints.
@@ -910,7 +910,7 @@ purpose: |
     direction, links, primary, shape and loss are still never handed to
     the modeller as a by-hand step. A connector value a family
     parameter should drive - Pressure Drop, Flow, Voltage - is tied with
-    LINK_FAMILY_PARAMETER (DRAFT, version 8).
+    LINK_FAMILY_PARAMETER (PROVEN, version 8).
   * HERON'S CONNECTOR DEFAULTS (the owner's rules, 2026-12-18):
     - A PIPE OR DUCT CONNECTOR SITS ON A ROUND FACE ON ITS END PLANE. A
       connector on or near hexagonal or other polygon geometry takes that
@@ -919,7 +919,7 @@ purpose: |
       does not fix it (Revit 2024, a gate valve). On a hex end, a polygon
       body or any face that is not a circle: a round 1 mm pad on each End
       plane - CREATE_FAMILY_FORMS (PROVEN), kind=extrusion, a circle whose
-      radius LABEL_FAMILY_RADIUS (DRAFT, version 8) ties to a "Pad Radius" parameter
+      radius LABEL_FAMILY_RADIUS (PROVEN, version 8) ties to a "Pad Radius" parameter
       once SET_FAMILY_TYPE_VALUES (PROVEN) has given it the pad's present
       radius, THEN SET_FAMILY_FORMULA
       (PROVEN) gives it "Nominal Diameter / 2" (a formula first is refused -
@@ -1132,7 +1132,7 @@ purpose: |
         came in facing inward or upside down - its plane's normal points the
         wrong way - never a rotation (row 5b-1335).
   6. Associate required parameters.
-     -> LINK_FAMILY_PARAMETER (DRAFT, version 8): family= and type= for its type's
+     -> LINK_FAMILY_PARAMETER (PROVEN, version 8): family= and type= for its type's
         sizes, and again for its instance's.
      -> ADD_FAMILY_TYPE_PARAMETER (DRAFT) where the family's types choose
         the nested part's TYPE - the 5 kW or the 7 kW motor - and to swap a
@@ -1146,7 +1146,7 @@ purpose: |
   7. Configure Shared behaviour only when required.
      -> SET_FAMILY_SETTINGS (PROVEN), in the nested family's own window.
   8. Configure visibility.
-     -> LINK_FAMILY_PARAMETER (DRAFT, version 8), its Visible to a Yes/No parameter.
+     -> LINK_FAMILY_PARAMETER (PROVEN, version 8), its Visible to a Yes/No parameter.
   9. Check nested family category and hosting behaviour.
      -> REPORT_FAMILY_TEMPLATE (PROVEN), in the nested family's own window.
   10. Verify nested family geometry and placement.
@@ -1181,7 +1181,7 @@ purpose: |
        as FEW materials as the product needs.
      * THE SHADING COLOUR IS SET BY HAND, never left to "Use Render
        Appearance" - an averaged texture draws a muddy grey in Shaded
-       (CREATE_STARTER_MATERIALS sets it; SET_MATERIAL_PROPERTIES (DRAFT until Group TC)
+       (CREATE_STARTER_MATERIALS sets it; SET_MATERIAL_PROPERTIES (PROVEN)
        changes it).
      * SYSTEM COLOURS (chilled water, fire, supply air) come from the
        PROJECT's system types and filters, never from a family material: a
@@ -1189,11 +1189,11 @@ purpose: |
        those colours read through. A product that IS red - a fire cabinet,
        an extinguisher - carries its own paint material.
   4. Assign materials to appropriate geometry.
-     -> LINK_FAMILY_PARAMETER (DRAFT, version 8), forms= the ids, links
+     -> LINK_FAMILY_PARAMETER (PROVEN, version 8), forms= the ids, links
         Material=<parameter or material> - once per material, naming every
         form that takes it.
   5. Use material parameters where required.
-     -> ADD_FAMILY_PARAMETERS (DRAFT until Group TC, Admin) a material parameter, then
+     -> ADD_FAMILY_PARAMETERS (PROVEN, Admin) a material parameter, then
         LINK_FAMILY_PARAMETER - when a project must set it per type, the body
         and the neck apart.
      * IN A NESTED PART THE MATERIAL PARAMETER IS INSTANCE: a type material
@@ -1223,7 +1223,7 @@ purpose: |
         which kinds of project view, a form or a symbolic line shows - the
         body hidden in a coarse plan, for example; or detailLevels= and
         views= on its CREATE_FAMILY_FORMS row.
-     * A part only some types have: LINK_FAMILY_PARAMETER (DRAFT, version 8), forms=
+     * A part only some types have: LINK_FAMILY_PARAMETER (PROVEN, version 8), forms=
        its id, its Visible to that Yes/No parameter.
      * EVERY PART HAS ITS DETAIL LEVELS (section 0 h), as the form plan
        gave them: the body at Coarse, Medium and Fine, small parts - bolts,
@@ -1381,7 +1381,7 @@ purpose: |
      -> REPORT_FAMILY_CONNECTORS (PROVEN) names the parameter behind each
         connector's size, flow and loss ("width <- Supply Air Width", "preset
         flow <- ..."); a value with "no parameter" behind it that a
-        parameter holds is LINKED with LINK_FAMILY_PARAMETER (DRAFT, version 8) - a
+        parameter holds is LINKED with LINK_FAMILY_PARAMETER (PROVEN, version 8) - a
         supply air-flow parameter to the supply connector's Flow, a pressure
         drop to its loss. REPORT_FAMILY_PARAMETERS (PROVEN) lists every
         parameter, its formula and value; REPORT_FAMILY_FORMS (PROVEN)
@@ -1618,7 +1618,7 @@ purpose: |
   4. Set category and confirm OmniClass.
      -> Stage 1 items 1 to 3 (SET_FAMILY_SETTINGS, PROVEN).
   5. Add only necessary parameters.
-     -> ADD_FAMILY_PARAMETERS (DRAFT until Group TC, Admin): only the ones a connector is
+     -> ADD_FAMILY_PARAMETERS (PROVEN, Admin): only the ones a connector is
         sized by - a Length, or a Duct Size or Pipe Size parameter - and any
         a project must schedule.
   6. Create the first type and enter supplied values.
