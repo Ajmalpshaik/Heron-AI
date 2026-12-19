@@ -16,9 +16,9 @@
 //   2. its value in the current type is set to the type the nested parts
 //      already show, so nothing moves when they are linked;
 //   3. the nested copies named - or a sweep's profile - are linked to it, the
-//      Label in their Properties. Revit's own remarks do not say which of a
-//      nested copy's parameters carries that link, so each candidate is offered
-//      to Revit's own "can it be linked" test and the one it takes is reported.
+//      Label in the Options Bar. A sweep's profile goes through Revit's own
+//      "can it be linked" test; a nested copy, which that test refuses in every
+//      field, has its hidden Label field given the parameter (version 2).
 // Then each family type named in `typeValues` takes its nested type.
 //
 // THE KIND IS REVIT'S: a nested copy's type parameter holds an element, and a
@@ -103,6 +103,34 @@ Func<ElementId, string> typeLabel = id =>
     return symbol != null && symbol.Family != null ? symbol.Family.Name + " : " + symbol.Name : e.Name;
 };
 
+// VERSION 2 (NEEDS-CHECKING TJ5, Revit 2024, 2026-12-19): A NESTED COPY'S TYPE
+// IS LINKED THROUGH ITS HIDDEN "LABEL" FIELD. Revit answers
+// CanElementParameterBeAssociated false for every type field of a nested copy
+// - Family and Type, Type, Type Id, Family - so version 1 refused the very case
+// it is for. The Options Bar's Label box keeps the family parameter's own id
+// as the VALUE of the copy's ELEM_TYPE_LABEL, and neither AssociatedParameters
+// nor GetAssociatedFamilyParameter carries it. So a copy Revit's own test
+// refuses is labelled by setting that field to the parameter's id, and read
+// back the same way. Looked up by name, so a Revit without the field refuses
+// as version 1 did rather than failing to compile.
+BuiltInParameter typeLabelParsed;
+BuiltInParameter? typeLabelField = Enum.TryParse("ELEM_TYPE_LABEL", out typeLabelParsed)
+    ? typeLabelParsed : (BuiltInParameter?)null;
+Func<Element, Parameter> labelFieldOf = e =>
+{
+    if (!typeLabelField.HasValue || !(e is FamilyInstance)) return null;
+    Parameter field = null;
+    try { field = e.get_Parameter(typeLabelField.Value); } catch (Exception) { field = null; }
+    return field != null && field.StorageType == StorageType.ElementId ? field : null;
+};
+// What a copy's Label field holds now: the family parameter's id, or none.
+Func<Element, ElementId> labelHeldBy = e =>
+{
+    var field = labelFieldOf(e);
+    var held = field == null ? null : field.AsElementId();
+    return held == null || held == ElementId.InvalidElementId ? null : held;
+};
+
 var problems = new List<string>();
 Category wanted = null;
 object groupValue = null;
@@ -110,6 +138,8 @@ var name = (parameterName ?? "").Trim();
 // Each element to link: the element, the parameter of it that carries the link,
 // and the type it shows now.
 var targets = new List<Tuple<Element, Parameter, ElementId>>();
+// The targets linked through their hidden Label field (version 2), by id.
+var viaLabelIds = new HashSet<ElementId>();
 var carriersTaken = new List<string>();
 FamilyParameter existing = null;
 
@@ -207,7 +237,16 @@ else
             try { can = fm.CanElementParameterBeAssociated(p); } catch (Exception) { can = false; }
             if (can) { carrier = p; carriersTaken.Add(bip.ToString()); break; }
         }
-        var shows = carrier == null ? ElementId.InvalidElementId : carrier.AsElementId();
+        // VERSION 2: a nested copy Revit's own test refuses is labelled through
+        // its hidden Label field. What it shows is its own type.
+        var viaLabel = false;
+        if (carrier == null && instanceOf != null)
+        {
+            var field = labelFieldOf(element);
+            if (field != null) { carrier = field; viaLabel = true; carriersTaken.Add("ELEM_TYPE_LABEL"); }
+        }
+        var shows = carrier == null ? ElementId.InvalidElementId
+            : (viaLabel ? instanceOf.GetTypeId() : carrier.AsElementId());
         // The category of the type it shows - read from its family, because a
         // profile's own Category may be the internal one the document hides.
         var shownElement = shows == null || shows == ElementId.InvalidElementId ? null : doc.GetElement(shows);
@@ -225,7 +264,22 @@ else
             problems.Add("\"" + element.Name + "\" shows a " + (shownCategory == null ? "type of no category"
                 : shownCategory.Name + " type") + ", not " + wanted.Name + " - a Family Type parameter swaps types of "
                 + "its own category only.");
-        else targets.Add(Tuple.Create(element, carrier, shows));
+        // A COPY ALREADY LABELLED WITH ANOTHER PARAMETER is never moved to this
+        // one unasked: that would take it away from what drives it now.
+        else if (viaLabel && labelHeldBy(element) != null && (existing == null || labelHeldBy(element) != existing.Id))
+        {
+            var heldId = labelHeldBy(element);
+            FamilyParameter heldBy = null;
+            foreach (FamilyParameter fp in fm.Parameters) if (fp.Id == heldId) { heldBy = fp; break; }
+            problems.Add("\"" + element.Name + "\" (" + element.Id + ") already has its Label set to \""
+                + (heldBy == null ? heldId.ToString() : heldBy.Definition.Name) + "\" - set it to <None> first, or ask "
+                + "for that parameter by name.");
+        }
+        else
+        {
+            targets.Add(Tuple.Create(element, carrier, shows));
+            if (viaLabel) viaLabelIds.Add(element.Id);
+        }
     }
 
     // A PARAMETER ALREADY HERE IS REUSED ONLY WHEN NOTHING IT DRIVES MOVES. It
@@ -239,6 +293,12 @@ else
         ElementId holds = null;
         try { holds = fm.CurrentType == null ? null : fm.CurrentType.AsElementId(existing); } catch (Exception) { }
         var drives = existing.AssociatedParameters == null ? 0 : existing.AssociatedParameters.Size;
+        // Version 2: the copies whose Label is this parameter drive from it too.
+        foreach (var copy in new FilteredElementCollector(doc).OfClass(typeof(FamilyInstance)))
+        {
+            var held = labelHeldBy(copy);
+            if (held != null && held == existing.Id) drives++;
+        }
         if (canTake == null)
             problems.Add("\"" + name + "\" is already in this family but is not a Family Type parameter. Use another name.");
         else if (!canTake.Contains(showingNow[0]))
@@ -335,8 +395,30 @@ if (refused == null)
     }
 
     var already = 0;
+    var swapsSeen = new List<string>();
     foreach (var t in targets)
     {
+        if (viaLabelIds.Contains(t.Item1.Id))
+        {
+            // VERSION 2: the Label box, through the copy's hidden Label field.
+            var held = labelHeldBy(t.Item1);
+            if (held != null && held == parameter.Id) { already++; continue; }
+            var field = labelFieldOf(t.Item1);
+            bool took;
+            try { took = field != null && field.Set(parameter.Id); }
+            catch (Exception ex)
+            {
+                throw new InvalidOperationException("Revit would not set the Label of \"" + t.Item1.Name + "\" ("
+                    + t.Item1.Id + ") to \"" + name + "\": " + ex.Message + " The call failed, and Heron rolls the whole "
+                    + "call back. Set it by hand: select the copy, Label in the Options Bar.");
+            }
+            if (!took)
+                throw new InvalidOperationException("Revit did not take \"" + name + "\" as the Label of \"" + t.Item1.Name
+                    + "\" (" + t.Item1.Id + "). The call failed, and Heron rolls the whole call back. Set it by hand: "
+                    + "select the copy, Label in the Options Bar.");
+            linked++;
+            continue;
+        }
         var before = fm.GetAssociatedFamilyParameter(t.Item2);
         if (before != null && before.Id == parameter.Id) { already++; continue; }
         try { fm.AssociateElementParameterToFamilyParameter(t.Item2, parameter); }
@@ -357,6 +439,23 @@ if (refused == null)
             throw new InvalidOperationException("Revit would not give the type \"" + plan.Item1.Name + "\" the nested type "
                 + typeLabel(plan.Item2) + ": " + ex.Message + " The call failed, and Heron rolls the whole call back.");
         }
+        // VERSION 2: A LABEL SET THROUGH THE HIDDEN FIELD MUST DRIVE. In this
+        // type the copy shows the type it was given, or the field is only a
+        // value Revit keeps and nothing follows it.
+        if (viaLabelIds.Count > 0)
+        {
+            doc.Regenerate();
+            foreach (var t in targets.Where(x => viaLabelIds.Contains(x.Item1.Id)))
+            {
+                var nowShows = t.Item1.GetTypeId();
+                if (nowShows != plan.Item2)
+                    throw new InvalidOperationException("In the type \"" + plan.Item1.Name + "\", \"" + name + "\" holds "
+                        + typeLabel(plan.Item2) + " but the copy \"" + t.Item1.Name + "\" (" + t.Item1.Id + ") still shows "
+                        + typeLabel(nowShows) + " - its Label does not drive it. The call failed, and Heron rolls the whole "
+                        + "call back.");
+                swapsSeen.Add(plan.Item1.Name + ": " + typeLabel(nowShows));
+            }
+        }
     }
     fm.CurrentType = startType;
     doc.Regenerate();
@@ -364,6 +463,18 @@ if (refused == null)
     // READ BACK: every link, then every type's value.
     foreach (var t in targets)
     {
+        if (viaLabelIds.Contains(t.Item1.Id))
+        {
+            var held = labelHeldBy(t.Item1);
+            if (held == null || held != parameter.Id)
+                throw new InvalidOperationException("\"" + t.Item1.Name + "\" (" + t.Item1.Id + ") does not read its Label "
+                    + "as \"" + name + "\" after the call. The call failed, and Heron rolls the whole call back.");
+            if (t.Item1.GetTypeId() != t.Item3)
+                throw new InvalidOperationException("\"" + t.Item1.Name + "\" (" + t.Item1.Id + ") shows "
+                    + typeLabel(t.Item1.GetTypeId()) + " after the call, not " + typeLabel(t.Item3) + " as before - "
+                    + "linking moved it. The call failed, and Heron rolls the whole call back.");
+            continue;
+        }
         var now = fm.GetAssociatedFamilyParameter(t.Item2);
         if (now == null || now.Id != parameter.Id)
             throw new InvalidOperationException("\"" + t.Item1.Name + "\" does not read as linked to \"" + name + "\" "
@@ -384,13 +495,19 @@ if (refused == null)
 
     parameterReport = "\"" + name + "\" - Family Type of " + wanted.Name + ", " + (parameter.IsInstance ? "instance" : "type")
         + (made ? ", made now" : ", already in the family") + "; linked: " + string.Join(", ", targets.Select(t =>
-            t.Item1.Name + " by its " + t.Item2.Definition.Name)) + "; values: " + string.Join("; ", values) + ".";
+            t.Item1.Name + (viaLabelIds.Contains(t.Item1.Id) ? " (" + t.Item1.Id + ") by its Label" : " by its "
+                + t.Item2.Definition.Name))) + "; values: " + string.Join("; ", values) + ".";
     findings.Add(parameterReport);
     findings.Add(linked + " link(s) made and " + already + " already as asked. It can take "
         + offered.Count + " type(s): " + string.Join(", ", offered.Select(typeLabel).Take(12))
         + (offered.Count > 12 ? ", ..." : "") + ".");
     findings.Add("Revit took the link on " + string.Join(", ", carriersTaken.Distinct()) + " (NEEDS-CHECKING BV8). "
         + "A nested type added later is offered here once it is loaded into this family.");
+    if (viaLabelIds.Count > 0)
+        findings.Add(viaLabelIds.Count + " nested copy(ies) labelled through the Label box (the copy's hidden Label "
+            + "field, as the Options Bar sets it) and read back"
+            + (swapsSeen.Count > 0 ? "; each type named swaps them: " + string.Join("; ", swapsSeen.Distinct()) : "")
+            + ".");
 }
 
 if (refused != null) findings.Add(refused);

@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-FAM-012
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -24,7 +24,14 @@ semantic-identity: "delete these family parameters from the family being edited,
 kind: action
 domain: revit.families
 capability: DELETE_FAMILY_PARAMETERS
-version: 2
+# VERSION 3 (2026-12-19, NEEDS-CHECKING TJ5): a Family Type parameter set as a
+# nested copy's LABEL (the Options Bar's Label box) now blocks the delete.
+# Revit keeps that link in the copy's hidden Label field (ELEM_TYPE_LABEL), not
+# in AssociatedParameters, so version 2 deleted such a parameter as unused -
+# and the copy lost what chose its type. The same reading REPORT_FAMILY_PARAMETER_USE
+# version 2 makes. Back to DRAFT until version 3 is proved; the proof below is
+# version 2's.
+version: 3
 source: OFFICIAL
 # MODIFY, as every delete in this library declares (DELETE_ELEMENTS,
 # DELETE_REVISION, REMOVE_VIEW_FILTER): the ladder has no rung above MODIFY for
@@ -47,7 +54,8 @@ purpose: >
   another parameter's FORMULA that reads it (each formula quoted); a
   DIMENSION labelled with it (how many); an ARRAY whose count it is; a FORM
   FIELD linked to it - Extrusion Start or End, Visible, Material; a NESTED
-  FAMILY's parameter linked to it; a CONNECTOR whose size follows it. The
+  FAMILY's parameter linked to it; a NESTED FAMILY's TYPE whose Label it is
+  (version 3); a CONNECTOR whose size follows it. The
   refusal says what to unhook first. Nothing else is unhooked here - taking a
   parameter out from under a form or a formula changes the family somewhere
   the modeller is not looking.
@@ -61,7 +69,8 @@ purpose: >
   not move: an unlabelled dimension drives nothing. Every dimension unlabelled
   is listed - the two planes it measures, its view, its reading - and read
   back after Revit regenerates: no label left, the same reading. Formulas,
-  arrays, form fields, nested links and connectors still block exactly as
+  arrays, form fields, nested links, a nested type's Label and connectors
+  still block exactly as
   they do without it, and any one of them refuses the whole call before a
   single label comes off. Without `unlabelFirst`, a label blocks as it always
   has (version 2; version 1 had no way past it).
@@ -181,6 +190,10 @@ compatibility-note: >
   `double? Value` and `ElementId ElementId` in every release 2020 through 2027
   (api-surface, read 2026-10-06). No dimension is deleted, so
   `Document.Delete` is not called.
+  Version 3 reads `BuiltInParameter.ELEM_TYPE_LABEL` through `Enum.TryParse`
+  by name, with `Element.get_Parameter` and `Parameter.AsElementId`, so a
+  release without that member reads no nested Label rather than failing to
+  compile - the same reading as REPORT_FAMILY_PARAMETER_USE version 2.
 
 # ROUTING - see SET_FAMILY_SETTINGS for the whole family-building table.
 #

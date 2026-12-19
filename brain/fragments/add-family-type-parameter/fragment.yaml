@@ -9,7 +9,14 @@ semantic-identity: "make a Family Type parameter so each type of this family cho
 kind: action
 domain: revit.families
 capability: ADD_FAMILY_TYPE_PARAMETER
-version: 1
+# VERSION 2 (2026-12-19, NEEDS-CHECKING TJ5): a nested family's COPY is now
+# labelled. Revit answers CanElementParameterBeAssociated false for every type
+# field of a nested copy, so version 1 refused the very case it is for
+# ("has no type or profile Revit lets be linked"). The Options Bar's Label box
+# keeps the family parameter's own id in the copy's hidden Label field,
+# ELEM_TYPE_LABEL; version 2 sets that field, reads it back, and - for every
+# family type named - reads that the copy really swaps to the type given.
+version: 2
 source: OFFICIAL
 risk: MODIFY
 
@@ -26,11 +33,14 @@ purpose: >
 
   **IN THE ORDER THAT KEEPS THE GEOMETRY STILL**: the parameter is made, its
   value in the current type is set to the type the parts already show, and only
-  then are the parts linked - the Label in their Properties. Revit's remarks do
-  not say which of a nested copy's parameters carries that link, so each
-  candidate is offered to Revit's own "can it be linked" test and the one it
-  takes is reported. Then each family type named takes its nested type, chosen
-  only from Revit's own list of what the parameter can hold.
+  then are the parts linked - the Label in the Options Bar. A sweep's profile is
+  linked through Revit's own "can it be linked" test. A nested family's copy,
+  which that test refuses in every field, is labelled as the Options Bar's
+  Label box does it: the copy's hidden Label field is given the parameter
+  (version 2). A copy already labelled with another parameter is refused, not
+  moved. Then each family type named takes its nested type, chosen only from
+  Revit's own list of what the parameter can hold - and a labelled copy is read
+  to swap to it in that type, or nothing is kept.
 
   **A PARAMETER OF THAT NAME ALREADY HERE IS USED AGAIN ONLY WHEN NOTHING IT
   DRIVES MOVES**: it must be a Family Type parameter that takes the type the
@@ -116,7 +126,11 @@ compatibility-note: >
   `CanElementParameterBeAssociated`, `AssociateElementParameterToFamilyParameter`
   and `GetAssociatedFamilyParameter` read the same 2020 through 2027 (the
   RevitAPI reference assemblies and XML remarks, read 2026-10-01). Which of a
-  nested copy's parameters Revit links is NEEDS-CHECKING BV8.
+  nested copy's parameters Revit links is NEEDS-CHECKING BV8. Version 2 sets
+  `BuiltInParameter.ELEM_TYPE_LABEL`, read through `Enum.TryParse` by name, with
+  `Parameter.Set(ElementId)` and `Element.GetTypeId` - so a release without the
+  member refuses a nested copy as version 1 did rather than failing to compile
+  (NEEDS-CHECKING TJ5, Revit 2024).
 
 # ROUTING - see SET_FAMILY_SETTINGS for the whole family-building table.
 #

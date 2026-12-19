@@ -20,7 +20,26 @@ positive:
       "Other" found - the empty group id from 2022, offered as on 2020 - and
       the parameter made under Other, or Revit's own refusal rolled back (BV8)
 
+  - given: >
+      version 2 (NEEDS-CHECKING TJ5). Heron TJ0 Rig (a scratch copy) with the
+      nested Air Terminals part "TRG_ATR_Part_FlowBarPlenum" placed once.
+      parameterName "Plenum Type", category "Air Terminals", instance false,
+      elements "TRG_ATR_Part_FlowBarPlenum", typeValues empty
+    expect: >
+      linked 1, the copy "by its Label", its hidden Label field reading the new
+      parameter's id and its type unchanged; REPORT_FAMILY_PARAMETER_USE in the
+      same rolled-back run lists "Plenum Type" "USED: labels the type of nested
+      "TRG_ATR_Part_FlowBarPlenum"" - version 1 refused this ("has no type or
+      profile Revit lets be linked")
+
 negative:
+  - given: >
+      version 2. A nested copy whose Label is already another Family Type
+      parameter, a new parameterName
+    expect: >
+      refused naming the parameter its Label is set to - never moved to the
+      new one unasked
+
   - given: category "Lighting Fixtures" with no lighting family loaded in the host family
     expect: >
       refused - no family of that category is loaded, naming LOAD_FAMILY - and
