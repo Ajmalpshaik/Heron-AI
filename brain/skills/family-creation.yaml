@@ -1489,14 +1489,14 @@ purpose: |
      joined to a real pipe or duct of its size (section 0 q); an in-line
      accessory also seen in a SECTION across the pipe, where a roll about
      the pipe axis shows (Stage 7).
-     -> CREATE_MEP_RUNS (PROVEN, version 4 - its signed proof is on Revit
-        2020; Revit 2024 and the other releases are owed, NEEDS-CHECKING RJ6) draws a duct or pipe run from the connector's
+     -> CREATE_MEP_RUNS (DRAFT, version 5 - refused in chat until
+        NEEDS-CHECKING TH proves it, D-117) draws a duct or pipe run from the connector's
         point, size first: `800x200: 0,-280,2943; 0,-1500,2943` or
         `d20: -625,120,2870; -1200,120,2870`. With joinEnds=true it joins the
         run's end to the connector it lands on and names the joint - one
         call, no select step (2026-12-01, Revit 2020: a run drawn there
         without it is NOT joined; say what it did);
-        REPORT_CONNECTORS (PROVEN) grades every joint on the placed family -
+        REPORT_CONNECTORS (DRAFT, version 6) grades every joint on the placed family -
         what is really plugged in, size, shape and domain; TRACE_CONNECTIVITY
         (PROVEN) walks the system; CONNECT_OPEN_ENDS (PROVEN) joins an end
         that touches but is not joined.
