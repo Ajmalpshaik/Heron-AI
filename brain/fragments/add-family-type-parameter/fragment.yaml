@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-FAM-012
 heron-step: 17
-heron-status: DRAFT
+heron-status: PROVEN
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -111,6 +111,59 @@ contract:
       type: string
     - name: findings
       type: IList<string>
+
+proof:
+  date: '2026-12-19'
+  by: Ajmal PS
+  model: Heron TJ0 Rig (1,910 elements), Revit 2024, session 5480
+  positive_case: 'run as it would normally be run - run inside a transaction, and Revit reported
+    the transaction group ROLLED BACK afterwards. returned addParameter RuntimeMethodInfo,
+    carriersTaken 1 item(s) [ELEM_TYPE_LABEL], dbNamespace Autodesk.Revit.DB, existing (null),
+    findings 4 item(s) ["Plenum Type" - Family Type of Air Terminals, type, made now..., 1
+    link(s) made and 0 already as asked. It can take 4 type(s)..., Revit took the link on
+    ELEM_TYPE_LABEL (NEEDS-CHECKING BV8)...., ...], flags BindingFlags, groupType RuntimeType,
+    groupValue ForgeTypeId, groups 124 item(s) [[Cross-Section Definition, Autodesk.Revit.DB.ForgeTypeId],
+    [Visibility, Autodesk.Revit.DB.ForgeTypeId], [Extents, Autodesk.Revit.DB.ForgeTypeId],
+    ...], instance false, labelFieldOf Func`2, labelHeldBy Func`2, linked 1, name Plenum Type,
+    notAFamily false, parameterReport "Plenum Type" - Family Type of Air Terminals, type,
+    made now; linked: Standard (7637) by its Label; values: 2Slot = TRG_ATR_Part_FlowBarGrille
+    : Standard., problems 0 item(s), refused (null), revitAssembly RuntimeAssembly, squash
+    Func`2, targets 1 item(s) [(Autodesk.Revit.DB.FamilyInstance, Autodesk.Revit.DB.Paramet...],
+    typeLabel Func`2, typeLabelField BuiltInParameter, typeLabelParsed BuiltInParameter, viaLabelIds
+    HashSet`1, wanted Category. inputs came parameterName as given; category as given; instance
+    as given; parameterGroup not given - "", the card''s own default (optional); elements
+    as given; typeValues as given (1). on Heron TJ0 Rig'
+  negative_case: 'run with parameterName=Plenum Type, category=Lighting Fixtures, instance=false,
+    elements=TRG_ATR_Part_FlowBarPlenum, typeValues=2Slot=TRG_ATR_Part_FlowBarGrille : Standard
+    instead - chosen because it should not contain what this fragment reports - run inside
+    a transaction, and Revit reported the transaction group ROLLED BACK afterwards. returned
+    addParameter RuntimeMethodInfo, carriersTaken 1 item(s) [ELEM_TYPE_LABEL], dbNamespace
+    Autodesk.Revit.DB, existing (null), findings 1 item(s) [Nothing was changed. No family
+    of the Lighting Fixtures cate...], flags BindingFlags, groupType RuntimeType, groupValue
+    ForgeTypeId, groups 124 item(s) [[Cross-Section Definition, Autodesk.Revit.DB.ForgeTypeId],
+    [Visibility, Autodesk.Revit.DB.ForgeTypeId], [Extents, Autodesk.Revit.DB.ForgeTypeId],
+    ...], instance false, labelFieldOf Func`2, labelHeldBy Func`2, linked 0, name Plenum Type,
+    notAFamily false, parameterReport , problems 2 item(s) [No family of the Lighting Fixtures
+    category is loaded into t..., "Standard" shows a Air Terminals type, not Lighting Fixtures...],
+    refused Nothing was changed. No family of the Lighting Fixtures category is loaded into
+    this family, and Revit takes a Family Type parameter only for a category it holds - LOAD_FAMILY
+    one first. "Standard" shows a Air Terminals type, not Lighting Fixtures - a Family Type
+    parameter swaps types of its own category only., revitAssembly RuntimeAssembly, squash
+    Func`2, targets 0 item(s), typeLabel Func`2, typeLabelField BuiltInParameter, typeLabelParsed
+    BuiltInParameter, viaLabelIds HashSet`1, wanted Category. inputs came parameterName as
+    given; category as given; instance as given; parameterGroup not given - "", the card''s
+    own default (optional); elements as given; typeValues as given (1). on Heron TJ0 Rig'
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  built_on:
+    revit_release: '2024'
+    revit_build: 24.3.60.12
+    addin_version: 0.5.0.0
+    addin_hash: 5d9ab12a362000b5
+  path: write
+  covers: implementation and contract
+  fingerprint: a6adabfe990743a2
 
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 runtime: [net472, net48, net8.0-windows, net10.0-windows]

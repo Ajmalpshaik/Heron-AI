@@ -104,3 +104,5 @@ Code: PR #2064, commit `ef6f7caf0` (DELETE_FAMILY_PARAMETERS version 3, ADD_FAMI
 How the rig was opened: Ajmal PS left Revit open with Project1 in front; this session opened the scratch file with ACTIVATE_DOCUMENT (DRAFT) through `heron_bridge_client.py fragment activate-document`, so *Heron TJ0 Rig* is now in front. Nothing is kept in it - close it without saving.
 
 Run records in `%TEMP%\heron-work\tj\runs\` (`aftp-v2.json`, `dfp-v3.json`, `tj5-readback-aftp.json`, `aftp-v2-again.json`), copied to `brain/proof-drafts/runs/`; drafts made with `heron_validate.py draft` for both cards. **Not signed** - waits on Ajmal PS's typed yes. Not run: TJ6 (Revit 2020); no second route (Options Bar by hand). The methods that still call ADD_FAMILY_TYPE_PARAMETER "(DRAFT)" are left as they are until it is signed.
+
+**Signed 2026-12-19 by Ajmal PS** (his typed "Yes, sign it and merge"): DELETE_FAMILY_PARAMETERS version 3 and ADD_FAMILY_TYPE_PARAMETER version 2 PROVEN on Revit 2024, proofs `dfp-v3.json` and `aftp-v2.json`, taken on the committed code. Revit 2020 (TJ6) still NOT RUN.
