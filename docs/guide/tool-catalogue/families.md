@@ -723,7 +723,7 @@ Other ways to ask: *"search the family folders for a ceiling fan coil unit"* · 
 
 ### Flex family
 
-**Usable in a chat.** Proved on a real model on 2026-12-19 (Revit 2024).
+**Usable in a chat.** Proved on a real model on 2026-12-19 (Revit 2020, 2024).
 
 **What it does:** flex the family through these sizes, read the geometry back, and put everything back.
 
@@ -736,7 +736,7 @@ FLEXES the family open in the Family Editor: tries it at each set of sizes given
 | **You say** | **trials** - text |
 | **You get** | all held, trial results, restored, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
-| **Proved on Revit** | 2024 |
+| **Proved on Revit** | 2020, 2024 |
 | **Capability** | `FLEX_FAMILY` |
 
 **How to use it**
