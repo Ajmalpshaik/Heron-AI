@@ -76,6 +76,7 @@ import re
 import socket
 import subprocess
 import sys
+import threading
 import time
 
 WINDOWS = os.name == "nt"
@@ -302,6 +303,52 @@ def _read_answer(handle):
     return json.loads(line.decode("utf-8").strip()) if line.strip() else None
 
 
+class HostLines(object):
+    """
+    What the host prints once its pipe and token are read, kept on a thread
+    of its own so the suite can WAIT FOR A LINE rather than sleep and hope.
+
+    ROW 5b-2293. Two checks below send a job the host spends a while on, then
+    connect a newer chat while it runs. They used to wait a fixed 0.4 s and
+    0.5 s first. On a loaded CI runner the job had sometimes not started by
+    then: chat B was refused as if no job waited, or the older connection had
+    not been read yet and was dropped as idle. The host now says when the job
+    has started (`test_wait: working`, `test_awaiting_modeller: holding`), and
+    the suite waits for that - the same checks, made at the moment they are
+    about, however slow the machine.
+    """
+
+    def __init__(self, stream):
+        self._lines = []
+        self._seen = threading.Condition()
+        reader = threading.Thread(target=self._read, args=(stream,))
+        reader.daemon = True
+        reader.start()
+
+    def _read(self, stream):
+        for line in iter(stream.readline, ""):
+            with self._seen:
+                self._lines.append(line.rstrip())
+                self._seen.notify_all()
+
+    def mark(self):
+        """How many lines so far - pass it to wait_for to look only after it."""
+        with self._seen:
+            return len(self._lines)
+
+    def wait_for(self, text, since, timeout=15.0):
+        """True once a line after `since` holds `text`; False after `timeout`."""
+        deadline = time.time() + timeout
+        with self._seen:
+            while True:
+                if any(text in line for line in self._lines[since:]):
+                    return True
+                left = deadline - time.time()
+                if left <= 0:
+                    return False
+                self._seen.wait(left)
+
+
 def reply_limits_agree(failures):
     """The bridge's limit on an answer is the client's - 5b row 1167. Read from
     both files, so a change to either alone fails here."""
@@ -369,7 +416,7 @@ def too_large_is_refused(pipe_name, failures):
         big.close()
 
 
-def lease_held_while_waiting(pipe_name, failures):
+def lease_held_while_waiting(pipe_name, host, failures):
     """
     A JOB WAITING FOR THE MODELLER HOLDS ITS CHAT'S LEASE - row 5b-1745.
 
@@ -392,9 +439,12 @@ def lease_held_while_waiting(pipe_name, failures):
     try:
         call(waiting, "no_such_operation", client=CLIENT)       # chat A holds it, renewed now
         before = call(waiting, "info", client=CLIENT).get("leaseSecondsRemaining")
+        mark = host.mark()
         waiting.write((json.dumps({"op": "test_awaiting_modeller", "ms": "3000", "token": TOKEN,
                                    "client": CLIENT}) + "\n").encode("utf-8"))
-        time.sleep(0.5)                       # the stand-in job is waiting now
+        # The stand-in job is waiting once the host says so - row 5b-2293.
+        if not host.wait_for("test_awaiting_modeller: holding", mark):
+            failures.append("the host never said its job waiting for the modeller had started")
         other = connect(pipe_name, timeout=3.0)
         try:
             reply = call(other, "no_such_operation", client=OTHER_CLIENT)
@@ -648,6 +698,7 @@ def main():
                 print("      The host said nothing at all.")
             return 1
         print("  pipe: %s" % pipe_name)
+        host = HostLines(proc.stdout)         # from here on the host's lines are read for us
 
         handle = connect(pipe_name)
         print("  connected")
@@ -777,6 +828,13 @@ def main():
         # newest connection wins, proved further down - so the check that the
         # bridge is still serving has to be made on a fresh connection, not
         # on a handle the flood already took the pipe from.
+        #
+        # THIS RECONNECT IS WHERE ROW 5b-2293 WAS SEEN, about one run in five
+        # on a loaded Linux runner: Connection reset by peer, or Broken pipe,
+        # on the first request. The bridge, not this file - it could hold no
+        # listening instance for a moment after the flood's connection ended,
+        # and off Windows that cut off a client already connected. Fixed in
+        # BridgeServer.ListenLoopAsync; nothing here was loosened for it.
         try:
             handle.close()
         except (IOError, OSError):
@@ -975,9 +1033,12 @@ def main():
         # host's stand-in for that work.
         owed = connect(pipe_name, timeout=3.0)
         try:
+            mark = host.mark()
             owed.write((json.dumps({"op": "test_wait", "ms": "1500", "token": TOKEN,
                                     "client": CLIENT}) + "\n").encode("utf-8"))
-            time.sleep(0.4)                   # the stand-in Revit is working now
+            # The stand-in Revit is working once the host says so - row 5b-2293.
+            if not host.wait_for("test_wait: working", mark):
+                failures.append("the host never said it had started the request it owes")
             newer = connect(pipe_name, timeout=3.0)
             try:
                 if call(newer, "ping").get("ok"):
@@ -1008,7 +1069,7 @@ def main():
         finally:
             owed.close()
 
-        lease_held_while_waiting(pipe_name, failures)
+        lease_held_while_waiting(pipe_name, host, failures)
         too_large_is_refused(pipe_name, failures)
 
     except Exception as exc:
