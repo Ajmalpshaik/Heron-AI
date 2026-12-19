@@ -1,6 +1,12 @@
 heron-agent: HERON-REVIT-FAM-012
 heron-step: 17
 heron-status: PROVEN
+# PROMOTED 2026-12-19 ON AJMAL PS'S STANDING WORD (signing in his name, 2026-12-03;
+# "you can make it proven in this chat", 2026-12-19): version 5 proved on Revit 2024,
+# session 48708, add-in 0.5.0.0, scratch copy of rme_basic_sample_family - both legs
+# rolled back: TD_Length labelled TD A to TD B at 200 mm (Group TD, TD3); Duct Width,
+# a Duct Size parameter, refused by its kind's name (TD2). Still owed: TD1's probe
+# (refused by the run guard as an Admin job), TD2's Area half, TD5 Revit 2020, TD6.
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -58,7 +64,21 @@ capability: LABEL_FAMILY_DIMENSION
 # 3's lines unchanged. Version 3 was PROVEN on 2026-11-12 (the proof block
 # below, kept as the record of what it proved); its C# moved, so it is DRAFT
 # until NEEDS-CHECKING Group RZ is run (D-30).
-version: 4
+#
+# VERSION 5 (2026-12-18, row 5b-2274) - A PARAMETER THAT IS NOT A LENGTH IS
+# REFUSED BY ITS KIND'S NAME, and back to DRAFT. Version 4 was PROVEN on
+# 2026-12-05 (the proof block below, kept as the record of what it proved);
+# its C# moved, so it is DRAFT until NEEDS-CHECKING Group TD runs (D-30). Seen
+# 2026-12-03 on Revit 2024 building a fan coil unit family: "Supply_Air_Width",
+# a Duct Size parameter, was refused as "not a length", which read as if the
+# value were wrong. The refusal now names the kind in Revit's own words and, for
+# a kind Revit measures as a length (one that takes millimetres - Duct Size,
+# Pipe Size, an insulation thickness), says this card labels only Length, and
+# the route: a Length parameter, with the Duct Size one given it as a formula.
+# Whether Revit takes that kind on a dimension is Group TD1's probe, owed;
+# the words are true either way. What is labelled is unchanged; no need or
+# output was added or removed. Written with no Revit running: nothing here has run.
+version: 5
 source: OFFICIAL
 risk: MODIFY
 
@@ -265,46 +285,55 @@ contract:
       type: IList<string>
 
 proof:
-  date: '2026-12-05'
+  date: '2026-12-19'
   by: Ajmal PS
-  model: rac_basic_sample_family (1,801 elements), Revit 2024, session 14992
+  model: rme_basic_sample_family (2,069 elements), Revit 2024, session 48708
   positive_case: run as it would normally be run - run inside a transaction, and Revit reported
     the transaction group ROLLED BACK afterwards. returned a Tuple`5, along Func`3, angleDegrees
     0, angleFrom (null), angleTarget 0, angleTo (null), angleTolerance 0.000174532925199433,
     angular false, axisOf Func`2, axisWords 3 item(s) [left-right, front-back, height], b
-    Tuple`5, centre (null), clearing false, datums 8 item(s) [(Autodesk.Revit.DB.ReferencePlane,
+    Tuple`5, centre (null), clearing false, datums 34 item(s) [(Autodesk.Revit.DB.ReferencePlane,
     Autodesk.Revit.DB.Referen..., (Autodesk.Revit.DB.ReferencePlane, Autodesk.Revit.DB.Referen...,
     (Autodesk.Revit.DB.ReferencePlane, Autodesk.Revit.DB.Referen..., ...], dbNamespace Autodesk.Revit.DB,
-    deg Func`2, distanceMm 762, equalised false, findings 3 item(s) ["Width" already labels
-    "Back" to "Front", which share no pla..., Width drives "Left" to "Right" in place of "Length",
-    reading..., The planes now follow "Width", not "Length"; "Length" is kep...], flags BindingFlags,
-    freeEnd , halfMillimetre 0.00164041994750656, invariant CultureInfo, isAngle Func`2, isLength
-    Func`2, labelled Width drives "Left" to "Right" in place of "Length", reading 762 mm,
-    mm Func`2, named Func`2, notAFamily false, ownName Func`2, parameter FamilyParameter,
-    pinFreeEnd false, pinnedEnd , refused (null), relabelExisting true, relabelTarget Dimension,
-    replacedLabel Length, revitAssembly RuntimeAssembly, sameKind Func`3, view (null). inputs
+    deg Func`2, distanceMm 200, equalised false, findings 3 item(s) [TD_Length drives "TD
+    A" to "TD B", reading 200 mm, in "Ref. ..., The planes now follow "TD_Length". Geometry
+    follows only if ..., Both ends are held by nothing - neither "TD A" nor "TD B" is...],
+    flags BindingFlags, freeEnd Both ends are held by nothing - neither "TD A" nor "TD B"
+    is pinned, a level or an origin plane, and no labelled dimension, EQ or lock references
+    either - so which one a flex of "TD_Length" moves is Revit's choice. Pin the one that
+    must stay (SET_PIN_STATE, pinned=true) or dimension it to a level; asked with pinFreeEnd=true,
+    this call pins "TD A", the first named., halfMillimetre 0.00164041994750656, invariant
+    CultureInfo, isAngle Func`2, isLength Func`2, kindWords Func`2, labelled TD_Length drives
+    "TD A" to "TD B", reading 200 mm, measuredInMillimetres Func`2, mm Func`2, named Func`2,
+    notAFamily false, notALength Func`3, ownName Func`2, parameter FamilyParameter, pinFreeEnd
+    false, pinnedEnd , refused (null), relabelExisting false, relabelTarget (null), replacedLabel
+    , revitAssembly RuntimeAssembly, sameKind Func`3, view ViewPlan. inputs came fromPlane
+    as given; toPlane as given; parameterName as given; centrePlane not given - "", the card's
+    own default (optional); pinFreeEnd not given - false (optional); relabelExisting not given
+    - false (optional). on rme_basic_sample_family
+  negative_case: run with fromPlane=TD A, toPlane=TD B, parameterName=Duct Width instead -
+    chosen because it should not contain what this fragment reports - run inside a transaction,
+    and Revit reported the transaction group ROLLED BACK afterwards. returned a Tuple`5, along
+    Func`3, angleDegrees 0, angleFrom (null), angleTarget 0, angleTo (null), angleTolerance
+    0.000174532925199433, angular false, axisOf Func`2, axisWords 3 item(s) [left-right, front-back,
+    height], b Tuple`5, centre (null), clearing false, datums 34 item(s) [(Autodesk.Revit.DB.ReferencePlane,
+    Autodesk.Revit.DB.Referen..., (Autodesk.Revit.DB.ReferencePlane, Autodesk.Revit.DB.Referen...,
+    (Autodesk.Revit.DB.ReferencePlane, Autodesk.Revit.DB.Referen..., ...], dbNamespace Autodesk.Revit.DB,
+    deg Func`2, distanceMm 0, equalised false, findings 1 item(s) [Nothing was made. "Duct
+    Width" is a Duct Size parameter, not...], flags BindingFlags, freeEnd , halfMillimetre
+    0.00164041994750656, invariant CultureInfo, isAngle Func`2, isLength Func`2, kindWords
+    Func`2, labelled , measuredInMillimetres Func`2, mm Func`2, named Func`2, notAFamily false,
+    notALength Func`3, ownName Func`2, parameter FamilyParameter, pinFreeEnd false, pinnedEnd
+    , refused Nothing was made. "Duct Width" is a Duct Size parameter, not a Length one. Revit
+    measures it as a length, but this labels a straight dimension only with a Length parameter.
+    Label a Length parameter instead - ADD_FAMILY_PARAMETERS makes one - and, to keep "Duct
+    Width" in step, give it that Length parameter as its formula in Family Types; ADD_FAMILY_CONNECTOR
+    also sizes a duct or pipe connector by a Length parameter directly. An Angle parameter
+    labels the angle between two planes that meet (version 3)., relabelExisting false, relabelTarget
+    (null), replacedLabel , revitAssembly RuntimeAssembly, sameKind Func`3, view (null). inputs
     came fromPlane as given; toPlane as given; parameterName as given; centrePlane not given
     - "", the card's own default (optional); pinFreeEnd not given - false (optional); relabelExisting
-    as given. on rac_basic_sample_family
-  negative_case: run with fromPlane=Left, toPlane=Right, parameterName=Width, relabelExisting=false
-    instead - chosen because it should not contain what this fragment reports - run inside
-    a transaction, and Revit reported the transaction group ROLLED BACK afterwards. returned
-    a Tuple`5, along Func`3, angleDegrees 0, angleFrom (null), angleTarget 0, angleTo (null),
-    angleTolerance 0.000174532925199433, angular false, axisOf Func`2, axisWords 3 item(s)
-    [left-right, front-back, height], b Tuple`5, centre (null), clearing false, datums 8 item(s)
-    [(Autodesk.Revit.DB.ReferencePlane, Autodesk.Revit.DB.Referen..., (Autodesk.Revit.DB.ReferencePlane,
-    Autodesk.Revit.DB.Referen..., (Autodesk.Revit.DB.ReferencePlane, Autodesk.Revit.DB.Referen...,
-    ...], dbNamespace Autodesk.Revit.DB, deg Func`2, distanceMm 0, equalised false, findings
-    1 item(s) [Nothing was made. A dimension labelled "Length" already meas...], flags BindingFlags,
-    freeEnd , halfMillimetre 0.00164041994750656, invariant CultureInfo, isAngle Func`2, isLength
-    Func`2, labelled , mm Func`2, named Func`2, notAFamily false, ownName Func`2, parameter
-    FamilyParameter, pinFreeEnd false, pinnedEnd , refused Nothing was made. A dimension labelled
-    "Length" already measures "Left" to "Right". A second label on the same two planes would
-    fight it as soon as either parameter changes. relabelExisting=true changes that dimension's
-    label instead., relabelExisting false, relabelTarget (null), replacedLabel , revitAssembly
-    RuntimeAssembly, sameKind Func`3, view (null). inputs came fromPlane as given; toPlane
-    as given; parameterName as given; centrePlane not given - "", the card's own default (optional);
-    pinFreeEnd not given - false (optional); relabelExisting as given. on rac_basic_sample_family
+    not given - false (optional). on rme_basic_sample_family
   second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
     whether one exists here has not been settled, and a declared absence is not the same as
     none
@@ -315,7 +344,7 @@ proof:
     addin_hash: 5d9ab12a362000b5
   path: write
   covers: implementation and contract
-  fingerprint: 200030e000134af3
+  fingerprint: 5c5940b73fd2543b
   releases:
   - release: '2024'
     date: '2026-11-12'

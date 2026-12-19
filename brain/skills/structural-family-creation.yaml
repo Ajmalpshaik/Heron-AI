@@ -150,7 +150,7 @@ purpose: |
      a beam, the plan for a column.
      -> CREATE_REFERENCE_PLANES (PROVEN); SET_FAMILY_PLANE_REFERENCE (PROVEN),
         Heron's default gray for every plane the build adds;
-        LABEL_FAMILY_DIMENSION (PROVEN) for each size.
+        LABEL_FAMILY_DIMENSION (PROVEN, version 5) for each size.
 
   STAGE 3 - GEOMETRY CREATION
   family-creation Stage 3 holds, group by group. A structural family adds:
@@ -192,7 +192,7 @@ purpose: |
      -> LOCK_FORM_TO_PLANES (PROVEN). A part MEANT to follow the top is locked
         to Upper Ref. Level on purpose.
   3. A round section.
-     -> LABEL_FAMILY_RADIUS (PROVEN); LINK_FAMILY_PARAMETER (PROVEN) for a
+     -> LABEL_FAMILY_RADIUS (PROVEN, version 8); LINK_FAMILY_PARAMETER (PROVEN, version 8) for a
         form's own field.
 
   STAGE 6 - VOIDS AND ARRAYS
@@ -215,7 +215,7 @@ purpose: |
   STAGE 9 - MATERIALS AND GRAPHICS
   family-creation Stage 9 holds. A structural family adds:
   1. Its material, as a parameter a project sets.
-     -> LINK_FAMILY_PARAMETER (PROVEN), links Material=<material parameter>.
+     -> LINK_FAMILY_PARAMETER (PROVEN, version 8), links Material=<material parameter>.
   2. The 3D form where it should not show at Coarse.
      -> SET_FAMILY_FORM_VISIBILITY (PROVEN); DRAW_FAMILY_SYMBOLIC_LINES
         (PROVEN), DRAW_FAMILY_FILLED_REGION (PROVEN) for a symbol;
@@ -230,7 +230,7 @@ purpose: |
 
   STAGE 11 - FLEX TESTING
   family-creation Stage 11 holds.
-     -> FLEX_FAMILY (PROVEN), at the smallest and largest sections.
+     -> FLEX_FAMILY (DRAFT), at the smallest and largest sections.
 
   STAGE 12 - PROJECT TESTING
   family-creation Stage 12 holds.

@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-SYS-030
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -36,7 +36,19 @@ capability: REPORT_CONNECTORS
 # the record); its C# moved, so it is DRAFT until positive_electrical_system
 # and negative_electrical_system in tests/cases.yaml run on a real model
 # (D-30).
-version: 5
+# VERSION 6 (2026-12-18, row 5b-2283): AN ELECTRICAL CONNECTOR IS NOT A
+# SPIGOT. On Revit 2024 a VAV unit's power connector, in a test project with
+# no circuits, was graded "[(size unreadable)]: NOTHING PLUGGED IN" and counted
+# in `unconnectedSpigots`. A circuit is an MEPSystem, which the partner walk
+# drops, so even a circuited one would read the same. Now an electrical
+# connector on a placed family is graded on its own - on a circuit (named in
+# its fact line) or not on a circuit, no size - counted in the new
+# `electricalOffCircuit` and never in `unconnectedSpigots`. Duct, pipe, tray
+# and conduit connectors grade word for word as version 5. Its C# moved, so
+# the card is DRAFT until positive_electrical_circuit and
+# negative_electrical_circuit in tests/cases.yaml run on a real model (D-30);
+# the proof below stays as the record.
+version: 6
 source: OFFICIAL
 risk: READ
 
@@ -174,7 +186,15 @@ contract:
       # IsConnected. Usually the bigger finding: a gap no clash test and no
       # connectivity walk will flag, because the system that IS connected
       # traces perfectly. A duct's or pipe's own open end is in
-      # `openConnectors`, not here.
+      # `openConnectors`, not here. Since version 6 an electrical connector is
+      # never counted here - it has no size and is not a spigot.
+      role: result
+      type: int
+    - name: electricalOffCircuit
+      # VERSION 6 (row 5b-2283): electrical connectors (power, data and the
+      # rest) on placed families that are on no circuit - no ElectricalSystem
+      # among their refs. Normal in a model the electrical design has not
+      # circuited yet; said in `findings` as that, never as a gap.
       role: result
       type: int
     - name: connectorMeasurements

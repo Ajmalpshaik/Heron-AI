@@ -1,6 +1,13 @@
 // NOT STANDALONE. Assumes `doc` and `trials` are in scope; leaves `allHeld`,
 // `trialResults`, `restored`, `notAFamily`, `refused` and `findings` behind.
 //
+// VERSION 5 (2026-12-15, row 5b-2257, issue #2004): A LABELLED ANGLE'S
+// MISMATCH IS SAID IN DEGREES. Version 4 passed every label's reading and value
+// through mm(), which takes feet - an angle's are radians, so a dimension at
+// 45 degrees printed as about 239 mm - and held it to a length's tolerance.
+// The label's kind is read with kindOf; an angle is said in degrees and held
+// to 0.01 degrees. The verdict was right before; only the words and numbers move.
+//
 // VERSION 4 (2026-12-04, row 5b-2160, issue #1746): A DUCT SIZE OR PIPE SIZE
 // PARAMETER IS TRIED AS A LENGTH. ADD_FAMILY_CONNECTOR sizes a duct connector
 // by Duct Size parameters and a pipe connector by Pipe Size ones, and sends the
@@ -74,6 +81,10 @@ var dbNamespace = typeof(Document).Namespace;
 var invariant = System.Globalization.CultureInfo.InvariantCulture;
 Func<double, string> mm = feet => Math.Round(feet * 304.8, 2).ToString(invariant);
 var tolerance = 0.01 / 304.8;
+// VERSION 5 (row 5b-2257): an angle is radians in Revit, said in degrees and
+// held to 0.01 degrees - LABEL_FAMILY_DIMENSION's angle tolerance.
+Func<double, string> degrees = radians => Math.Round(radians * 180.0 / Math.PI, 2).ToString(invariant);
+var angleTolerance = 0.01 * Math.PI / 180.0;
 
 // TWO KINDS ARE THE SAME KIND WHATEVER VERSION THEIR IDS CARRY. A ForgeTypeId
 // names its version - "...:length-2.0.0" - and plain equality may compare it,
@@ -332,7 +343,16 @@ if (refused == null)
             if (!reads.HasValue || !holds.HasValue) continue;
             checks++;
             labels[dimension.UniqueId] = reads.Value;
-            if (Math.Abs(reads.Value - holds.Value) > tolerance)
+            // VERSION 5 (row 5b-2257): an ANGLE label reads and holds radians,
+            // so it is compared within 0.01 degrees and said in degrees - not
+            // passed through mm(), which takes feet.
+            if (kindOf(label) == "angle")
+            {
+                if (Math.Abs(reads.Value - holds.Value) > angleTolerance)
+                    dimensionMisses.Add("the angle labelled " + label.Definition.Name + " reads " + degrees(reads.Value)
+                        + " degrees and the parameter holds " + degrees(holds.Value) + " degrees");
+            }
+            else if (Math.Abs(reads.Value - holds.Value) > tolerance)
                 dimensionMisses.Add("the dimension labelled " + label.Definition.Name + " reads " + mm(reads.Value)
                     + " mm and the parameter holds " + mm(holds.Value) + " mm");
         }

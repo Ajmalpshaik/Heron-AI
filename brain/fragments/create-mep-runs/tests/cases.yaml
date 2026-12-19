@@ -190,6 +190,26 @@ negative:
       NOT joined to each other - pieces made by this call are skipped; that
       meeting wants a fitting from FIT_MEP_JOINTS
 
+  # VERSION 5 (2026-12-18, row 5b-2282), systemsRemoved. A scratch copy, never
+  # a client job: place a VAV or fan coil unit with two duct connectors, then
+  # draw onto both connectors in one call.
+  - given: >
+      two duct runs, each starting exactly on one of a freshly placed unit's
+      duct connectors, joinEnds true, kept
+    expect: >
+      joined 2. Read the change's record (heron_run_record): every id it lists
+      as deleted is named in `systemsRemoved` - category, name and id, e.g.
+      Duct Systems "Mechanical Supply Air 1" (id ...) - and `summary` says
+      Revit removed them as the joints merged them, not anything drawn. If the
+      record lists a deleted id that `systemsRemoved` does not name, or names
+      one that is still in the model, version 5 fails - say which
+
+  - given: the same two runs with joinEnds LEFT OUT (the negative)
+    expect: >
+      joined 0, `systemsRemoved` empty, no "Revit removed" sentence in
+      `summary` - nothing was joined, so no system was watched. The record's
+      deleted count is 0 here too, or the cause in row 5b-2282 is wrong
+
 second_route:
   - CREATE_DUCT once per run followed by SET_MEP_SIZE per size, over the same points - the ducts are the same, segment for segment. CREATE_DUCT is DEPRECATED since 2026-11-01 and offered by nothing, so this route is Revit's own Duct tool over the same points
   - select the new duct in Revit and read Length in the properties palette - it must match the distance between the points asked for

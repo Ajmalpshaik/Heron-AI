@@ -72,7 +72,7 @@ purpose: |
   1. The family file, and its template.
      -> CREATE_FAMILY_DOCUMENT (PROVEN, Admin) with the template the modeller
         NAMES and the .rfa path the modeller NAMES - or the modeller starts it;
-        Heron never picks either (D-33). Then ACTIVATE_DOCUMENT (PROVEN) and
+        Heron never picks either (D-33). Then ACTIVATE_DOCUMENT (DRAFT) and
         revit_use_this_model (family-creation Stage 0 item 1).
      -> REPORT_FAMILY_TEMPLATE (PROVEN): it must read as a pattern-based
         panel; its TILE PATTERN (Rectangle in a new one) and spacing, the
@@ -126,9 +126,9 @@ purpose: |
 
   STAGE 3 - MATERIAL AND CLASSIFICATION
   1. The material.
-     -> LINK_FAMILY_PARAMETER (PROVEN), forms= the form's id, links
+     -> LINK_FAMILY_PARAMETER (PROVEN, version 8), forms= the form's id, links
         Material=<it> - a family material parameter, made first with
-        ADD_FAMILY_PARAMETERS (DRAFT until Group TC, Admin), when the types must choose it
+        ADD_FAMILY_PARAMETERS (PROVEN, Admin), when the types must choose it
         (family-creation Stage 9 items 4 and 5).
   2. OmniClass.
      -> family-creation Stage 1 item 3: REPORT_FAMILY_TEMPLATE's
@@ -157,7 +157,7 @@ purpose: |
         Its file's time is checked on disk BEFORE the load - the card's
         proof saved another open document, not the family in front.
   2. Load it into a test mass.
-     -> ACTIVATE_DOCUMENT (PROVEN) to the mass, revit_use_this_model; then
+     -> ACTIVATE_DOCUMENT (DRAFT) to the mass, revit_use_this_model; then
         LOAD_FAMILY (PROVEN, version 4) with the panel's path.
   3. Fill a face with it.
      -> DIVIDE_FAMILY_SURFACE (PROVEN, version 3) divides a face of the mass's

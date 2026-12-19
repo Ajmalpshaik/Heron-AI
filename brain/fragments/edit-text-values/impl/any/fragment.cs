@@ -5,6 +5,25 @@
 // `notMatched`, `familyRename`, `nameNote` (version 9) and `levelNote`
 // (version 10) behind.
 //
+// VERSION 11 (2026-12-18, FRAGMENT-ISSUES row 5b-2268) - FIELD FAMILY FINDS A
+// TAG'S FAMILY THROUGH ITS TYPE.
+//
+// On a real QPDC job (Revit 2024, 2026-12-03) 15 Mechanical Equipment Tags
+// handed in with field Family were refused as "nothing handed in belongs to a
+// loaded family", the reason blaming walls, ducts and pipes. Version 10 found
+// the family from a Family, a FamilySymbol or a FamilyInstance only; a tag is
+// none of them. Now anything else handed in has its TYPE read, and a type that
+// is a FamilySymbol gives its family - door, room, space and equipment tags and
+// every other annotation placed from a loadable family. The refusal counts what
+// it found: "system family" only for elements of a system family's type, and
+// apart from them those with no type at all. Every other rule is version 10's:
+// more than one family refused, an in-place family refused, the name clash
+// checked before the rename. ONE ANSWER MOVES WITH IT: doors handed in WITH
+// their door tags (a window selection on a plan) renamed the door family in
+// version 10, the tags set aside in `absent`; now the tags are the tag
+// family's, so the same selection is REFUSED as two families, naming both -
+// the safer answer, and the modeller picks one. NEEDS-CHECKING Group TB.
+//
 // VERSION 10 (2026-11-20, FRAGMENT-ISSUES row 5b-1221) - A LEVEL'S NAME IS
 // WRITTEN THROUGH ITS NAME PARAMETER, AND REVIT'S QUESTION IS THE CALLER'S.
 //
@@ -619,15 +638,56 @@ if (refused == null && editingFamily)
             var instance = element as FamilyInstance;
             if (instance != null && instance.Symbol != null) family = instance.Symbol.Family;
         }
+        // VERSION 11 (row 5b-2268) - anything else whose TYPE is a loaded
+        // family's symbol: a tag, a room or space tag, any annotation placed
+        // from a loadable family. None of them is a FamilyInstance.
+        if (family == null)
+        {
+            try
+            {
+                var typeId = element.GetTypeId();
+                var typeSymbol = (typeId == null || typeId == ElementId.InvalidElementId)
+                    ? null : doc.GetElement(typeId) as FamilySymbol;
+                if (typeSymbol != null) family = typeSymbol.Family;
+            }
+            catch { family = null; }
+        }
         if (family == null) { absent.Add(element.Id); continue; }
         if (!families.Any(known => known.Id == family.Id)) families.Add(family);
     }
 
     if (families.Count == 0)
     {
-        refused = string.Format("nothing handed in belongs to a loaded family, so NOTHING WAS RENAMED - "
-            + "system families such as walls, ducts and pipes have no family to rename; their TYPE names "
-            + "are field Name's. {0} element(s) looked at", absent.Count);
+        // VERSION 11 - "system family" only for what really is of a system
+        // family's type; version 10 said it of tags it had not looked into.
+        int systemTyped = 0, untyped = 0;
+        foreach (var id in absent)
+        {
+            ElementType type = null;
+            try
+            {
+                var held = doc.GetElement(id);
+                // A type handed in itself (a wall type) is judged as that type.
+                type = held as ElementType;
+                var typeId = (held == null || type != null) ? null : held.GetTypeId();
+                if (typeId != null && typeId != ElementId.InvalidElementId)
+                    type = doc.GetElement(typeId) as ElementType;
+            }
+            catch { type = null; }
+            if (type == null) untyped++;
+            else if (!(type is FamilySymbol)) systemTyped++;
+        }
+        var why = new List<string>();
+        if (systemTyped > 0)
+            why.Add(string.Format("{0} of a system family's type - walls, ducts, pipes and the like have no "
+                + "family to rename; their TYPE names are field Name's", systemTyped));
+        if (untyped > 0)
+            why.Add(string.Format("{0} with no type at all", untyped));
+        int other = absent.Count - systemTyped - untyped;
+        if (other > 0)
+            why.Add(string.Format("{0} whose type has no loaded family behind it", other));
+        refused = string.Format("nothing handed in belongs to a loaded family, so NOTHING WAS RENAMED - {0}. "
+            + "{1} element(s) looked at", string.Join("; ", why.ToArray()), absent.Count);
         absent.Clear();
     }
     else if (families.Count > 1)

@@ -1,0 +1,55 @@
+# TWO DRAFT CARDS WHOSE JOB FILES WERE MISSING OR STALE - session of 2026-12-15 (cloud, no Revit).
+# NOT RUN IN REVIT. Every write is rolled back (no `apply`).
+#
+#   flex-family (version 5, Group SY, issue #2012) - SY1 only. SY2's jam is arranged by hand and SY3
+#       repeats QP9 on pt-ahu (group-sy.md): run each with `validate` and its own --out, since one
+#       file's jobs for one card share brain/proof-drafts/runs/flex-family.json and the last overwrites.
+#   find-nearest-elements (version 4) - its newest job, test-projject-geometry-2026-09-19.yaml,
+#       is REFUSED by the dry run: its setup step select-by-category-name was retired on 2026-11-01.
+#       The same arrangement here on filter-elements-by-category. That file is a dated record of one
+#       sitting (it pins a Revit session), so it is left as it was.
+#
+# ONE MODEL AT A TIME (rule 8): each job names its own `in:`. Open that file, in front, then
+#   python tools/batch-prove.py tools/jobs/draft-proving-sy-fne-2026-12-15.yaml --dry-run
+#   python tools/batch-prove.py tools/jobs/draft-proving-sy-fne-2026-12-15.yaml --session <pid> --only <fragment>
+# Never sign here: the owner signs each PASS draft himself (brain/proof-drafts/README.md).
+model: "SY Line Host, a scratch copy (Revit 2024, then 2020), and test projject (Revit 2024)"
+
+defaults:
+  setup: []
+
+jobs:
+  # SY1 - a labelled ANGLE flexed; negative a parameter the family has not got.
+  - fragment: flex-family
+    in: "SY Line Host"
+    write: true
+    expect: trialResults
+    set:
+      trials: "SX Angle=45 | SX Angle=60; SX Length=250"
+    negative-set:
+      trials: "No Such Angle=30"
+    note: >
+      SY1, on a scratch copy of Group SX's SX Line Host saved as %TEMP%\heron-work\sy\SY Line Host.rfa.
+      Negative FIRST - "Nothing was tried. "No Such Angle" is not a parameter of this family ...".
+      Positive - allHeld true, restored true, each trial line "N of N driven sizes read their
+      parameters" with the angle label among them, no NOT HELD, and no "mm" said of the angle.
+
+  # find-nearest-elements - the 2026-09-19 arrangement, on the setup step that replaced the retired one.
+  - fragment: find-nearest-elements
+    in: "test projject"
+    setup: [filter-elements-by-category, set-selection]
+    expect: nearest
+    set:
+      category: Ducts
+      inViewOnly: "HERON ROOM TEST"
+      metric: centre
+      withinMm: 0
+    negative-set:
+      category: Levels
+      inViewOnly: "East - Mech"
+      metric: centre
+      withinMm: 0
+    note: >
+      Read back on 2026-09-19 (test-projject-geometry-2026-09-19.yaml): Ducts gave nearest 8,
+      targetBoxes 8; Levels gave nearest 0 with 2 named UNMEASURABLE. If the model has moved on since,
+      write down what it holds now before reading the answer.

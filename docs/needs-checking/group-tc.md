@@ -31,3 +31,21 @@ folder, with one material in it. Revit 2024 first, then Revit 2020 where the row
 | **TC5** | **SET_MATERIAL_PROPERTIES, Revit 2024, KEPT.** `fieldValues=Surface Foreground Pattern Color=35,35,35; Cut Background Pattern Colour=200,0,0` on the scratch material | Both set and read back; the Material Browser's Graphics tab shows the surface foreground pattern colour RGB 35-35-35 and the cut background pattern colour RGB 200-0-0 |
 | **TC6** | **Negative:** `fieldValues=Surface Foreground Patern Color=1,2,3` (misspelt) | Refused, *"is not a field this sets"*; the material unchanged |
 | **TC7** | **SAVE_DOCUMENT** after this branch's server is running: `closeWindow=true` on a family with NO unsaved changes, then (negative) on one WITH an unsaved change | First: outcome NOTHING CHANGED, and the save line ends *"Nothing in the model changed in this run, so there is nothing to undo - do not press Ctrl+Z for it."* - no *"one Ctrl+Z in Revit undoes it"* anywhere. Second: SAVED, in the add-in's own words, unchanged |
+
+### Run 2026-12-19, Revit 2024 (session 48708, add-in 0.5.0.0) - TC1, TC3, TC5, TC6 PASS, rolled back
+
+On a scratch copy of Autodesk's `rme_basic_sample_family` under `%TEMP%\heron-work\fb-prove`, never a job family.
+`validate --write` (with `--allow-publish` for the Admin card), each leg rolled back:
+
+- **TC1** - added *"Heater_Apparent_Load (Apparent Power, instance, under Electrical)"*, read back. Rolled back, not
+  KEPT, so the Family Types look was not taken.
+- **TC3** (Wattage half) - refused, nothing added: *""Wattage" is not a kind this adds. It takes Length, Number,
+  Integer, Angle, Area, Volume, YesNo, Text, Material, Air Flow, Apparent Power, Electrical Power, Voltage, Current
+  or Number of Poles ..."*. The `kind=Power` half was not run.
+- **TC5** - on the material *Default Wall*: `fieldsChanged 2`, *"2 field(s) changed on 1 of the 1 material(s)
+  named"*. Rolled back, so the Material Browser look was not taken.
+- **TC6** - `fieldValues=Surfce Foregrund Patern Colr=35,35,35`: refused *"... is not a field this sets ...
+  Nothing was changed"*, fieldsChanged 0.
+
+ADD_FAMILY_PARAMETERS v5 and SET_MATERIAL_PROPERTIES v5 signed Ajmal PS on his standing word and promoted to
+PROVEN. **Still owed:** TC2, TC3's `kind=Power`, TC4 (Revit 2020), TC7.

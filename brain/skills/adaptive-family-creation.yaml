@@ -72,7 +72,7 @@ purpose: |
      -> CREATE_FAMILY_DOCUMENT (PROVEN, Admin) with the template the modeller
         NAMES - Generic Model Adaptive - and the .rfa path the modeller NAMES,
         or the modeller starts it; Heron never picks either (D-33). Then
-        ACTIVATE_DOCUMENT (PROVEN) and revit_use_this_model (family-creation
+        ACTIVATE_DOCUMENT (DRAFT) and revit_use_this_model (family-creation
         Stage 0 item 1).
      -> REPORT_FAMILY_TEMPLATE (PROVEN): it must read as an adaptive
         component; the points and lines it already holds.
@@ -137,10 +137,10 @@ purpose: |
 
   STAGE 4 - MATERIAL, PARAMETERS AND CLASSIFICATION
   1. The material.
-     -> LINK_FAMILY_PARAMETER (PROVEN), forms= the ids, links Material=<it>
+     -> LINK_FAMILY_PARAMETER (PROVEN, version 8), forms= the ids, links Material=<it>
         (family-creation Stage 9 item 4).
   2. What the types choose.
-     -> ADD_FAMILY_PARAMETERS (DRAFT until Group TC, Admin) - family-creation Stage 1.
+     -> ADD_FAMILY_PARAMETERS (PROVEN, Admin) - family-creation Stage 1.
   3. OmniClass.
      -> family-creation Stage 1 item 3: REPORT_FAMILY_TEMPLATE's
         classificationCodes line - run again after the category changed -
@@ -169,7 +169,7 @@ purpose: |
         Its file's time is checked on disk BEFORE the load - the card's
         proof saved another open document, not the family in front.
   2. Load it into a test project (family-creation Stage 12).
-     -> ACTIVATE_DOCUMENT (PROVEN), revit_use_this_model; LOAD_FAMILY
+     -> ACTIVATE_DOCUMENT (DRAFT), revit_use_this_model; LOAD_FAMILY
         (PROVEN, version 4) with the .rfa's path.
   3. Place it by its points, in click order.
      -> the modeller clicks the points in order; or PLACE_ADAPTIVE_COMPONENTS

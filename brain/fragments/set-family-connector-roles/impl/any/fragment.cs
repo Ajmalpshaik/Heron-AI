@@ -105,6 +105,13 @@
 // what was set beside it (flowConfigurationSet), so "Demand" is answered
 // "asked Demand, set Fixture Units" rather than echoed as if it were set.
 //
+// VERSION 11 (2026-12-18, row 5b-2277): a `links` pair may be written with an
+// equals sign as well as ">" - "6900=6901" as well as "6900 > 6901". On
+// 2026-12-17 (Revit 2024, a gate valve family) links=6900=6901 was refused as
+// "not a pair", and the refusal showed only the ">" form. ">" is read first,
+// so an entry holding one splits on it as before; an entry with no ">" splits
+// on ONE "=". The refusal now shows both forms.
+//
 // VERSION 10 (2026-12-04): the refusal for a driving parameter this Revit
 // cannot make names ADD_FAMILY_PARAMETERS, which adds shared parameters from
 // the shared parameter file; it named ADD_FAMILY_SHARED_PARAMETERS, retired
@@ -1322,10 +1329,13 @@ else
 
         foreach (var entry in linkEntries)
         {
-            var halves = entry.Split('>');
+            // VERSION 11: ">" first, as always; an entry with none splits on "=".
+            var halves = entry.Split(entry.IndexOf('>') >= 0 ? '>' : '=');
             if (halves.Length != 2 || halves[0].Trim().Length == 0 || halves[1].Trim().Length == 0)
             {
-                problems.Add("\"" + entry + "\" is not a pair - \"Inlet > Outlet\", or \"Inlet > none\" to unlink.");
+                problems.Add("\"" + entry + "\" is not a pair - two connectors, each a plane name or an id, "
+                    + "with \">\" or \"=\" between: \"Inlet > Outlet\" or \"6900=6901\"; \"Inlet > none\" unlinks. "
+                    + "Several pairs go with \"|\" between.");
                 continue;
             }
             var from = one(halves[0]);

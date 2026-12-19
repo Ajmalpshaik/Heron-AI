@@ -23,7 +23,7 @@
 
 ### Export families
 
-**Usable in a chat.** Proved on a real model on 2026-11-26 (Revit 2020).
+**Usable in a chat.** Proved on a real model on 2026-12-19 (Revit 2024).
 
 **What it does:** get the families out of this model and into a folder.
 
@@ -36,7 +36,7 @@ Saves loadable families out of the open project, each as its own file in a folde
 | **You say** | **folder** - text<br>**name contains** - text; optional |
 | **You get** | saved, saved as |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
-| **Proved on Revit** | 2020 |
+| **Proved on Revit** | 2024 |
 | **Capability** | `EXPORT_FAMILIES` |
 
 **How to use it**

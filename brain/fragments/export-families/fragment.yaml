@@ -13,7 +13,14 @@ capability: EXPORT_FAMILIES
 # was run inside the write path's transaction group, where Revit refuses
 # EditFamily - every family came back "Revit refused to open it for editing"
 # on Revit 2020 and 2024 (rows 21, 5b-1407, 5b-1411). The C# did not move.
-version: 2
+version: 3
+# VERSION 3 (2026-12-18, row 5b-2275) - A MISSING folder IS MADE, once,
+# before any family is opened, and DRAFT that day. Until then each family
+# failed alone with "the save failed" and no word that the folder was not
+# there (the same gap as OPEN_FAMILY_FOR_EDITING's, found 2026-12-17). A
+# folder that cannot be made is ONE refusal naming it, and nothing is saved;
+# a save that still fails now carries Revit's own words. Version 2's proof
+# below is kept as its record; the C# moved, so DRAFT until Group TE runs.
 source: OFFICIAL
 risk: PUBLISH
 
@@ -99,36 +106,38 @@ contract:
       type: IList<string>
 
 proof:
-  date: '2026-11-26'
+  date: '2026-12-19'
   by: Ajmal PS
-  model: P1102 MEP (21,446 elements), Revit 2020, session 32484
+  model: Heron TE Project (12,751 elements), Revit 2024, session 48708
   positive_case: run as it would normally be run - run with NO transaction group open in the
     model it was aimed at (noGroupOpen, D-192); Heron counted that model before and after
     it and found it unchanged, and what it did outside the model stands. returned cleanName
-    Func`2, nameCollisions 0 item(s), noGroupOpen true, refused 0 item(s), saved 2, savedAs
-    2 entry(ies), target C:\Users\ajmal\AppData\Local\Temp\heron-work\ox3-export, wanted M_Rectangular
-    Elbow. inputs came noGroupOpen - run with no transaction group open in the model it is
-    aimed at, which it changes nothing in (D-192); folder as given; nameContains as given.
-    on P1102 MEP
-  negative_case: run with folder=C:\Users\ajmal\AppData\Local\Temp\heron-work\ox3-export,
-    nameContains=ZZZNOTHINGHERE instead - chosen because it should not contain what this fragment
-    reports - run with NO transaction group open in the model it was aimed at (noGroupOpen,
-    D-192); Heron counted that model before and after it and found it unchanged, and what
-    it did outside the model stands. returned cleanName Func`2, nameCollisions 0 item(s),
-    noGroupOpen true, refused 0 item(s), saved 0, savedAs 0 entry(ies), target C:\Users\ajmal\AppData\Local\Temp\heron-work\ox3-export,
-    wanted ZZZNOTHINGHERE. inputs came noGroupOpen - run with no transaction group open in
-    the model it is aimed at, which it changes nothing in (D-192); folder as given; nameContains
-    as given. on P1102 MEP
+    Func`2, folderReady true, nameCollisions 0 item(s), noGroupOpen true, refused 0 item(s),
+    saved 1, savedAs 1 entry(ies), target C:\Users\ajmal\AppData\Local\Temp\heron-work\te\new-export,
+    wanted M_Double-Glass 1. inputs came noGroupOpen - run with no transaction group open
+    in the model it is aimed at, which it changes nothing in (D-192); folder as given; nameContains
+    as given. on Heron TE Project
+  negative_case: run with folder=Q:\no-such-drive\families, nameContains=M_Double-Glass 1
+    instead - chosen because it should not contain what this fragment reports - run with NO
+    transaction group open in the model it was aimed at (noGroupOpen, D-192); Heron counted
+    that model before and after it and found it unchanged, and what it did outside the model
+    stands. returned cleanName Func`2, folderReady false, nameCollisions 0 item(s), noGroupOpen
+    true, refused 1 item(s) [The folder Q:\no-such-drive\families is not there and could ...],
+    saved 0, savedAs 0 entry(ies), target Q:\no-such-drive\families, wanted M_Double-Glass
+    1. inputs came noGroupOpen - run with no transaction group open in the model it is aimed
+    at, which it changes nothing in (D-192); folder as given; nameContains as given. on Heron
+    TE Project
   second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
     whether one exists here has not been settled, and a declared absence is not the same as
     none
   built_on:
-    revit_release: '2020'
-    revit_build: 20191106_1200(x64)
-    addin_version: 0.3.0.0
-    addin_hash: df0d401c52ca05f4
-  fingerprint: 67be5bfa910d2a07
-
+    revit_release: '2024'
+    revit_build: 24.3.60.12
+    addin_version: 0.5.0.0
+    addin_hash: 5d9ab12a362000b5
+  path: write
+  covers: implementation and contract
+  fingerprint: 6db06062bf2f1aa0
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 runtime: [net472, net48, net8.0-windows, net10.0-windows]
 tests: tests/

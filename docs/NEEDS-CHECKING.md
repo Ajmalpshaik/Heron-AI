@@ -1963,6 +1963,10 @@ Step 6 is finished, and not before. At that point:
 
 **Its own file:** [`needs-checking/group-sx.md`](needs-checking/group-sx.md)
 
+## Group SY - FLEX_FAMILY version 5 says a labelled angle's mismatch in degrees - DRAFT, run owed on Revit 2024 and 2020
+
+**Its own file:** [`needs-checking/group-sy.md`](needs-checking/group-sy.md)
+
 ## Group SZ - COPY_FILLED_REGION_TYPE version 1 copies a filled region type from an open project into the family in front - BUILT, NOT RUN IN REVIT (2026-12-15)
 
 **Its own file:** [`needs-checking/group-sz.md`](needs-checking/group-sz.md)
@@ -1971,6 +1975,26 @@ Step 6 is finished, and not before. At that point:
 
 **Its own file:** [`needs-checking/group-tc.md`](needs-checking/group-tc.md)
 
+## Group TA - LINK_FAMILY_PARAMETER version 8 links what Revit allows and reports a read-only target as left out - BUILT, NOT RUN IN REVIT (2026-12-18)
+
+**Its own file:** [`needs-checking/group-ta.md`](needs-checking/group-ta.md)
+
+## Group TD - LABEL_FAMILY_DIMENSION version 5 and LABEL_FAMILY_RADIUS version 8 refuse a Duct Size or Pipe Size parameter by its kind's name, and whether Revit takes one on a dimension at all - BUILT, NOT RUN IN REVIT (2026-12-18)
+
+**Its own file:** [`needs-checking/group-td.md`](needs-checking/group-td.md)
+
+## Group TE - three small fixes from the gate valve build: a missing save folder, unique ids typed for FILTER_ELEMENTS_BY_ID, and `=` in connector links - BUILT, NOT RUN IN REVIT (2026-12-18)
+
+**Its own file:** [`needs-checking/group-te.md`](needs-checking/group-te.md)
+
+## Group TG - ACTIVATE_DOCUMENT version 5 takes an open document's title and gives a reason on every road that ends not activated, and revit_show switches with the chat's pinned model closed - BUILT, NOT RUN IN REVIT (2026-12-18)
+
+**Its own file:** [`needs-checking/group-tg.md`](needs-checking/group-tg.md)
+
+## Group TH - CREATE_MEP_RUNS version 5 names the systems Revit removes as its joints merge them, and REPORT_CONNECTORS version 6 grades an electrical connector as one - BUILT, NOT RUN IN REVIT (2026-12-18)
+
+**Its own file:** [`needs-checking/group-th.md`](needs-checking/group-th.md)
+
 ## Group TI - four fixes from the Victaulic coupling run: revit_change sends ACTIVATE_DOCUMENT to revit_show, FIT_MEP_JOINTS version 4 names the routing rule's part, SET_ROUTING_PREFERENCE version 4 warns of a part with no connectors, REPORT_ROUTING_PREFERENCES version 3 reads every type when nothing is selected - BUILT, NOT RUN IN REVIT (2026-12-18)
 
 **Its own file:** [`needs-checking/group-ti.md`](needs-checking/group-ti.md)
@@ -1978,3 +2002,7 @@ Step 6 is finished, and not before. At that point:
 ## Group TJ - REPORT_FAMILY_PARAMETER_USE version 1 says what uses each family parameter and which drive nothing - BUILT, NOT RUN IN REVIT (2026-12-18)
 
 **Its own file:** [`needs-checking/group-tj.md`](needs-checking/group-tj.md)
+
+## Group TB - EDIT_TEXT_VALUES version 11 renames a TAG's family through field Family - BUILT, NOT RUN IN REVIT (2026-12-18)
+
+**Its own file:** [`needs-checking/group-tb.md`](needs-checking/group-tb.md)

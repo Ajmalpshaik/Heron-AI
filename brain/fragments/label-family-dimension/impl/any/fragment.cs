@@ -4,6 +4,19 @@
 // `angleDegrees`, `replacedLabel`, `notAFamily`, `refused` and `findings`
 // behind.
 //
+// VERSION 5 (2026-12-18, FRAGMENT-ISSUES 5b-2274) - A PARAMETER THAT IS NOT A
+// LENGTH IS REFUSED BY ITS KIND'S NAME. Seen 2026-12-03 on Revit 2024 building
+// a fan coil unit family: "Supply_Air_Width" (Duct Size,
+// autodesk.spec.aec.hvac:ductSize-2.0.0) was refused as "not a length" - true
+// to the card, but it read as if the value were wrong. The refusal now names
+// the kind in Revit's own words (LabelUtils) and, for a kind Revit measures as
+// a length (Duct Size, Pipe Size, an insulation thickness - read by whether the
+// kind takes millimetres, not from a list), says this card labels only Length,
+// and the route: a Length parameter, with the Duct Size one given it as a
+// formula. WHAT IS LABELLED IS UNCHANGED - Length, and an Angle between planes
+// that meet. Whether to widen waits for NEEDS-CHECKING Group TD's probe of
+// Dimension.FamilyLabel; the words are true either way.
+//
 // VERSION 4 (2026-12-03, FRAGMENT-ISSUES 5b-1482, issue #920 - the owner's
 // yes to both) - A RELABEL, AND ONE PARAMETER ON A SECOND PAIR OF PLANES.
 // Seen 2026-11-08 on Revit 2024 building a window from Metric Window.rft: the
@@ -177,6 +190,55 @@ Func<FamilyParameter, bool> isLength = p =>
     }
 };
 
+// VERSION 5 (2026-12-18, row 5b-2274): THE KIND OF A PARAMETER THAT IS NOT A
+// LENGTH, in Revit's own words - "Duct Size", "Pipe Size", "Area" - and
+// whether Revit measures it in millimetres all the same (a Duct Size or Pipe
+// Size parameter is a length in feet inside Revit, though not of kind Length).
+// Only the refusal's words use them: what is labelled is unchanged.
+Func<FamilyParameter, string> kindWords = p =>
+{
+    try
+    {
+#if REVIT2020 || REVIT2021
+        return LabelUtils.GetLabelFor(p.Definition.ParameterType);
+#else
+        return LabelUtils.GetLabelForSpec(p.Definition.GetDataType());
+#endif
+    }
+    catch (Exception)
+    {
+        return "";
+    }
+};
+Func<FamilyParameter, bool> measuredInMillimetres = p =>
+{
+    try
+    {
+#if REVIT2020 || REVIT2021
+        return UnitUtils.IsValidDisplayUnit(p.Definition.UnitType, DisplayUnitType.DUT_MILLIMETERS);
+#else
+        var spec = p.Definition.GetDataType();
+        return UnitUtils.IsMeasurableSpec(spec) && UnitUtils.IsValidUnit(spec, UnitTypeId.Millimeters);
+#endif
+    }
+    catch (Exception)
+    {
+        return false;
+    }
+};
+Func<FamilyParameter, string, string> notALength = (p, what) =>
+{
+    var kind = kindWords(p);
+    var named = "\"" + p.Definition.Name + "\" is " + (kind.Length == 0 ? "not a Length parameter"
+        : (("AEIOU".IndexOf(char.ToUpperInvariant(kind[0])) >= 0) ? "an " : "a ") + kind + " parameter, not a Length one");
+    if (!measuredInMillimetres(p))
+        return named + ", and only a Length can label " + what + ".";
+    return named + ". Revit measures it as a length, but this labels " + what + " only with a Length "
+        + "parameter. Label a Length parameter instead - ADD_FAMILY_PARAMETERS makes one - and, to keep \""
+        + p.Definition.Name + "\" in step, give it that Length parameter as its formula in Family Types; "
+        + "ADD_FAMILY_CONNECTOR also sizes a duct or pipe connector by a Length parameter directly.";
+};
+
 // VERSION 3: is this parameter an ANGLE? Read as isLength reads a length -
 // SpecTypeId.Angle through GetDataType where the release has it, the
 // ParameterType enum's "Angle" before (SET_FAMILY_TYPE_VALUES reads it the
@@ -270,8 +332,8 @@ else
         if (clearing) { }
         else if (wantedParameter.Length == 0) problems.Add("No parameter was named to label the dimension with.");
         else if (parameter == null) problems.Add("\"" + wantedParameter + "\" is not a parameter of this family - ADD_FAMILY_PARAMETERS makes one.");
-        else if (!isLength(parameter)) problems.Add("\"" + wantedParameter + "\" is not a length, and only a length can label a straight dimension"
-            + " - or an angle, between two planes that meet (version 3).");
+        else if (!isLength(parameter)) problems.Add(notALength(parameter, "a straight dimension")
+            + " An Angle parameter labels the angle between two planes that meet (version 3).");
         else if (parameter.IsReporting) problems.Add("\"" + wantedParameter + "\" is a reporting parameter - it would read the distance, not drive it.");
 
         if (problems.Count == 0)

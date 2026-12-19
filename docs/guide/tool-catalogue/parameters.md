@@ -153,7 +153,7 @@ Other ways to ask: *"add a global parameter"* · *"create a new global parameter
 
 ### Edit text values
 
-**Usable in a chat.** Proved on a real model on 2026-11-24 (Revit 2024).
+**Usable in a chat.** Proved on a real model on 2026-12-19 (Revit 2024).
 
 **What it does:** change the text that is already there rather than replacing it - a prefix, a suffix or a find and replace in a parameter, a text note or a name, renaming plans and other views, sheets, schedules, templates and types.
 
