@@ -107,3 +107,13 @@ Not signed: this page says the owner signs with batch-prove, never a session. Th
 | QV9 | **Negative PASS** - two plain reference planes made for it (`CREATE_REFERENCE_PLANES`, *QV Neg A* / *QV Neg B*, ids 7233 and 7234) in `%TEMP%\heron-work\sy\SY Elbow Jam 0013.rfa`, a scratch copy: `DELETE_ELEMENTS` with `expectedCount` 2 - *"Revit's own trial of this delete takes 2 element(s) - the count the yes named"*, `deleted` [7233, 7234], `refused` 0, `alreadyWent` 0, and `deletedByCategory` *"2 deleted. Asked for 2: Reference Planes 2. Nothing else went."* - no *"had already gone"* sentence. Its negative (`expectedCount` 1): stopped, `deleted` 0. Rolled back - 1,829 elements before each run. Record `%TEMP%\heron-work\qv\qv9-neg-planes-2.json`. With the morning's positive (above), QV9 has run both halves on Revit 2024; its 2020 leg is NOT RUN |
 
 Not signed: this page says the owner signs, never a session - `python brain/heron_validate.py review delete-elements`, then `accept --by "Ajmal PS"` if he agrees. The morning's 17-of-21 *"ElementId cannot be deleted"* in a family's purgeables stays unexplained.
+
+### QV9, Revit 2020 leg, and signing, 2026-12-19 night - Revit 2020 build 20191106_1200(x64), session 4164, add-in 0.5.0.0
+
+| Row | Result |
+|---|---|
+| QV9 (2020) | **PASS** - two scratch planes (*QV Neg A* / *QV Neg B*, ids 11587 and 11588, made by `CREATE_REFERENCE_PLANES`) in *SY4 pt-ahu 2020*: `expectedCount` 2 deleted exactly those two, refused 0; `expectedCount` 1 refused, deleted 0. Rolled back |
+
+FIND_PURGEABLE_ELEMENTS found 0 in that family on Revit 2020, so the morning's 17-of-21 could not be re-run there. Read again from its record: Revit itself refused the 17 (*"ElementId cannot be deleted"*) and the card listed every id with that reason in `refusedWhy`, as version 6 says - a question about what the purge list offers in a family, not about this delete.
+
+**DELETE_ELEMENTS signed PROVEN by Ajmal PS** (typed *"Yes, sign it"*): main proof QV9 on Revit 2024, a Revit 2020 entry - PR #2062.

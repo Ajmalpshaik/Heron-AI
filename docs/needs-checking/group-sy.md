@@ -51,3 +51,11 @@ FLEX_FAMILY stays DRAFT.
 The morning's five trials (`Length=20000; Neck_Diameter=500; Number_of_Inlets=4 | Length=41000; Neck_Diameter=550; Number_of_Inlets=8 | Length=48000; Neck_Diameter=500; Number_of_Inlets=8 | Length=2000; Neck_Diameter=150; Number_of_Inlets=1 | Length=48000; Neck_Diameter=550; Number_of_Inlets=8`) on `Heron TJ FlowBar Copy`, three separate runs: each `allHeld` true, `restored` true, every trial *"13 of 13 driven sizes read their parameters"* (15, 19, 19, 12, 19 nested families). **Not reproduced** in 3 runs; the row stays OPEN, unexplained. The same trials with `Actual_Supply_Air_Flow` added are refused before anything is tried: *"... (airFlow) is not a kind of parameter this card tries ..."*. Records `%TEMP%\heron-work\sy\runs\r2295-1..3.json`.
 
 FLEX_FAMILY stays DRAFT: SY1 to SY3 pass on Revit 2024, SY4 (Revit 2020) is NOT RUN, and row 5b-2295 is open. Whether to sign on Revit 2024 alone (D-131) is the owner's call.
+
+### SY4 and signing, 2026-12-19 night - Revit 2020 build 20191106_1200(x64), session 4164, add-in 0.5.0.0
+
+| Row | Result |
+|---|---|
+| SY4 | **PASS** - *SY4 pt-ahu 2020* (a disk copy of `session-1204\qp9\pt-ahu-qp9-2020.rfa`), rolled back: `Supply_Air_Width` 200 and 300, *"698 solid(s); 9 of 9 driven sizes read their parameters"*, `allHeld` true, `restored` true; *No Such Width* refused, nothing tried |
+
+**FLEX_FAMILY signed PROVEN by Ajmal PS** (typed *"Yes, sign it"*): main proof from SY3 (Revit 2024), a Revit 2020 entry from SY4 - PR #2062. Row 5b-2295 stays open: not reproduced in 3 runs, not explained.
