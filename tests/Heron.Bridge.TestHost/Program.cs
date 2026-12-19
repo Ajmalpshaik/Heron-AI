@@ -93,6 +93,11 @@ namespace Heron.Bridge.TestHost
                             "test_big, test_model_in_use and test_awaiting_modeller.");
                     int ms;
                     int.TryParse(Json.ReadString(request, "ms"), out ms);
+                    // SAID AS IT STARTS (row 5b-2293): the suite connects its
+                    // newer chat once this line is out, not a fixed time after
+                    // sending - on a loaded runner the job had sometimes not
+                    // started yet, and the older chat was dropped as idle.
+                    Console.WriteLine("  test_wait: working");
                     Thread.Sleep(Math.Max(0, Math.Min(ms, 10000)));
                     return Json.Ok(Json.Num("waitedMs", ms));
                 };
@@ -168,6 +173,10 @@ namespace Heron.Bridge.TestHost
             int.TryParse(Json.ReadString(request, "ms"), out ms);
             try
             {
+                // SAID ONCE THE HOLD IS TAKEN (row 5b-2293): the suite sends
+                // chat B's request after this line, not a fixed half second
+                // after sending this job - once on CI chat B got in first.
+                Console.WriteLine("  test_awaiting_modeller: holding");
                 Thread.Sleep(Math.Max(0, Math.Min(ms, 10000)));
             }
             finally

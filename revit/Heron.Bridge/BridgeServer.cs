@@ -302,7 +302,6 @@ namespace Heron.Bridge
                 // request is disposed here, which unblocks its pending read so
                 // its handler exits on its own. One whose request Revit is
                 // still running is left to write that answer and close itself.
-                Console.WriteLine("DIAG " + DateTime.UtcNow.ToString("HH:mm:ss.ffffff") + " " + "accepted");
                 var accepted = new Connection(waiting);
                 Connection displaced;
                 lock (_pipeLock)
@@ -351,7 +350,6 @@ namespace Heron.Bridge
                 try
                 {
                     next = CreatePipe();
-                    Console.WriteLine("DIAG " + DateTime.UtcNow.ToString("HH:mm:ss.ffffff") + " " + "next instance created BEFORE serving");
                     lock (_pipeLock) { _waitingPipe = next; }
                 }
                 catch (Exception)
@@ -364,7 +362,6 @@ namespace Heron.Bridge
                 var served = accepted;
                 var ignored = ServeAsync(served, token).ContinueWith(delegate
                 {
-                    Console.WriteLine("DIAG " + DateTime.UtcNow.ToString("HH:mm:ss.ffffff") + " " + "served one ended, disposing");
                     Dispose(served.Pipe);
                     lock (_pipeLock)
                     {
@@ -373,7 +370,6 @@ namespace Heron.Bridge
                     }
                 }, TaskScheduler.Default);
                 GC.KeepAlive(ignored);
-                Console.WriteLine("DIAG " + DateTime.UtcNow.ToString("HH:mm:ss.ffffff") + " " + "ServeAsync returned, completed=" + ignored.IsCompleted);
 
                 waiting = next ?? await CreateWaitingPipeAsync(token).ConfigureAwait(false);
                 if (waiting == null) break;
