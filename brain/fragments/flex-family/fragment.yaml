@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-FAM-012
 heron-step: 17
-heron-status: DRAFT
+heron-status: PROVEN
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -137,44 +137,44 @@ contract:
       type: IList<string>
 
 proof:
-  date: '2026-12-04'
+  date: '2026-12-19'
   by: Ajmal PS
-  model: pt-ahu-qp9-2020 (7,752 elements), Revit 2020, session 46780
+  model: SY3 pt-ahu (7,977 elements), Revit 2024, session 52332
   positive_case: 'run as it would normally be run - run inside a transaction, and Revit reported
-    the transaction group ROLLED BACK afterwards. returned allHeld true, dbNamespace Autodesk.Revit.DB,
-    findings 5 item(s) [Flexed 3 size(s) and put the family back: solid 2962 x 1259 ..., Trial
-    1 (Supply_Air_Width=200): solid 2962 x 1259 x 1098 mm,..., Trial 2 (Supply_Air_Width=300):
-    solid 2962 x 1259 x 1098 mm,..., ...], flags BindingFlags, invariant CultureInfo, kindOf
-    Func`2, kindsNew 7 item(s) [[length, ], [angle, ], [number, ], ...], kindsOld 7 entry(ies),
-    mm Func`2, notAFamily false, originals 2 entry(ies), planned 3 item(s) [System.Collections.Generic.List`1[System.Tuple`3[Autodesk.Re...,
-    System.Collections.Generic.List`1[System.Tuple`3[Autodesk.Re..., System.Collections.Generic.List`1[System.Tuple`3[Autodesk.Re...],
+    the transaction group ROLLED BACK afterwards. returned allHeld true, angleTolerance 0.000174532925199433,
+    dbNamespace Autodesk.Revit.DB, degrees Func`2, findings 4 item(s) [Flexed 2 size(s) and
+    put the family back: solid 2962 x 1259 ..., Trial 1 (Supply_Air_Width=200): solid 2962
+    x 1259 x 1098 mm,..., Trial 2 (Supply_Air_Width=300): solid 2962 x 1259 x 1098 mm,...,
+    ...], flags BindingFlags, invariant CultureInfo, kindOf Func`2, kindsNew 7 item(s) [[length,
+    Autodesk.Revit.DB.ForgeTypeId], [angle, Autodesk.Revit.DB.ForgeTypeId], [number, Autodesk.Revit.DB.ForgeTypeId],
+    ...], kindsOld 7 entry(ies), mm Func`2, notAFamily false, originals 1 entry(ies), planned
+    2 item(s) [System.Collections.Generic.List`1[System.Tuple`3[Autodesk.Re..., System.Collections.Generic.List`1[System.Tuple`3[Autodesk.Re...],
     refused (null), restored true, revitAssembly RuntimeAssembly, sameKind Func`3, specNamed
-    Func`3, tolerance 3.28083989501312E-05, touched 2 entry(ies), trialResults 3 item(s) [Trial
+    Func`3, tolerance 3.28083989501312E-05, touched 1 entry(ies), trialResults 2 item(s) [Trial
     1 (Supply_Air_Width=200): solid 2962 x 1259 x 1098 mm,..., Trial 2 (Supply_Air_Width=300):
-    solid 2962 x 1259 x 1098 mm,..., Trial 3 (Condensate_Drain_Diameter=40): solid 2962 x
-    1259 x ...]. inputs came trials as given. on pt-ahu-qp9-2020'
-  negative_case: run with trials=Supply_Air_Width=abc instead - chosen because it should not
+    solid 2962 x 1259 x 1098 mm,...]. inputs came trials as given. on SY3 pt-ahu'
+  negative_case: run with trials=No Such Width=200 instead - chosen because it should not
     contain what this fragment reports - run inside a transaction, and Revit reported the
-    transaction group ROLLED BACK afterwards. returned allHeld false, dbNamespace Autodesk.Revit.DB,
-    findings 1 item(s) [Nothing was tried. "abc" cannot be tried for "Supply_Air_Wid...],
-    flags BindingFlags, invariant CultureInfo, kindOf Func`2, kindsNew 7 item(s) [[length,
-    ], [angle, ], [number, ], ...], kindsOld 7 entry(ies), mm Func`2, notAFamily false, originals
-    0 entry(ies), planned 0 item(s), refused Nothing was tried. "abc" cannot be tried for
-    "Supply_Air_Width" (length) - a length is millimetres, digits only; an angle degrees;
-    a yes/no true or false., restored false, revitAssembly RuntimeAssembly, sameKind Func`3,
-    specNamed Func`3, tolerance 3.28083989501312E-05, touched 0 entry(ies), trialResults 0
-    item(s). inputs came trials as given. on pt-ahu-qp9-2020
+    transaction group ROLLED BACK afterwards. returned allHeld false, angleTolerance 0.000174532925199433,
+    dbNamespace Autodesk.Revit.DB, degrees Func`2, findings 1 item(s) [Nothing was tried.
+    "No Such Width" is not a parameter of thi...], flags BindingFlags, invariant CultureInfo,
+    kindOf Func`2, kindsNew 7 item(s) [[length, Autodesk.Revit.DB.ForgeTypeId], [angle, Autodesk.Revit.DB.ForgeTypeId],
+    [number, Autodesk.Revit.DB.ForgeTypeId], ...], kindsOld 7 entry(ies), mm Func`2, notAFamily
+    false, originals 0 entry(ies), planned 0 item(s), refused Nothing was tried. "No Such
+    Width" is not a parameter of this family., restored false, revitAssembly RuntimeAssembly,
+    sameKind Func`3, specNamed Func`3, tolerance 3.28083989501312E-05, touched 0 entry(ies),
+    trialResults 0 item(s). inputs came trials as given. on SY3 pt-ahu
   second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
     whether one exists here has not been settled, and a declared absence is not the same as
     none
   built_on:
-    revit_release: '2020'
-    revit_build: 20191106_1200(x64)
-    addin_version: 0.4.0.0
-    addin_hash: f6b6b6a43ee89cbb
+    revit_release: '2024'
+    revit_build: 24.3.60.12
+    addin_version: 0.5.0.0
+    addin_hash: 5d9ab12a362000b5
   path: write
   covers: implementation and contract
-  fingerprint: a0d853bb0745059c
+  fingerprint: 75edc1c7f42963cc
   releases:
   - release: '2024'
     date: '2026-12-04'
@@ -211,6 +211,40 @@ proof:
       revit_build: 24.3.60.12
       addin_version: 0.4.0.0
       addin_hash: 2dfd263549b9bb30
+  - release: '2020'
+    date: '2026-12-19'
+    by: Ajmal PS
+    model: SY4 pt-ahu 2020 (7,750 elements), Revit 2020, session 4164
+    positive_case: 'run as it would normally be run - run inside a transaction, and Revit reported
+      the transaction group ROLLED BACK afterwards. returned allHeld true, angleTolerance 0.000174532925199433,
+      dbNamespace Autodesk.Revit.DB, degrees Func`2, findings 4 item(s) [Flexed 2 size(s) and
+      put the family back: solid 2962 x 1259 ..., Trial 1 (Supply_Air_Width=200): solid 2962
+      x 1259 x 1098 mm,..., Trial 2 (Supply_Air_Width=300): solid 2962 x 1259 x 1098 mm,...,
+      ...], flags BindingFlags, invariant CultureInfo, kindOf Func`2, kindsNew 7 item(s) [[length,
+      ], [angle, ], [number, ], ...], kindsOld 7 entry(ies), mm Func`2, notAFamily false, originals
+      1 entry(ies), planned 2 item(s) [System.Collections.Generic.List`1[System.Tuple`3[Autodesk.Re...,
+      System.Collections.Generic.List`1[System.Tuple`3[Autodesk.Re...], refused (null), restored
+      true, revitAssembly RuntimeAssembly, sameKind Func`3, specNamed Func`3, tolerance 3.28083989501312E-05,
+      touched 1 entry(ies), trialResults 2 item(s) [Trial 1 (Supply_Air_Width=200): solid 2962
+      x 1259 x 1098 mm,..., Trial 2 (Supply_Air_Width=300): solid 2962 x 1259 x 1098 mm,...].
+      inputs came trials as given. on SY4 pt-ahu 2020'
+    negative_case: run with trials=No Such Width=200 instead - chosen because it should not
+      contain what this fragment reports - run inside a transaction, and Revit reported the
+      transaction group ROLLED BACK afterwards. returned allHeld false, angleTolerance 0.000174532925199433,
+      dbNamespace Autodesk.Revit.DB, degrees Func`2, findings 1 item(s) [Nothing was tried.
+      "No Such Width" is not a parameter of thi...], flags BindingFlags, invariant CultureInfo,
+      kindOf Func`2, kindsNew 7 item(s) [[length, ], [angle, ], [number, ], ...], kindsOld 7
+      entry(ies), mm Func`2, notAFamily false, originals 0 entry(ies), planned 0 item(s), refused
+      Nothing was tried. "No Such Width" is not a parameter of this family., restored false,
+      revitAssembly RuntimeAssembly, sameKind Func`3, specNamed Func`3, tolerance 3.28083989501312E-05,
+      touched 0 entry(ies), trialResults 0 item(s). inputs came trials as given. on SY4 pt-ahu
+      2020
+    fingerprint: f413bb2853f65cdd
+    built_on:
+      revit_release: '2020'
+      revit_build: 20191106_1200(x64)
+      addin_version: 0.5.0.0
+      addin_hash: 83abcd10cfb66746
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 runtime: [net472, net48, net8.0-windows, net10.0-windows]
 tests: tests/
