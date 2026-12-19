@@ -54,6 +54,17 @@ positive:
       size reads its parameter ("N of N driven sizes read their parameters")
       with no NOT HELD, and the family back as it was
 
+  # VERSION 5, added 2026-12-15 - row 5b-2257, issue #2004. NOT RUN -
+  # NEEDS-CHECKING Group SY, SY1.
+  - given: >
+      Group SX's scratch host "SX Line Host" - a reference line whose angle is
+      labelled SX Angle (Angle, 90) and its length SX Length; trials
+      "SX Angle=45 | SX Angle=60; SX Length=250"
+    expect: >
+      allHeld true, restored true, each trial line "N of N driven sizes read
+      their parameters" with the angle label counted among them, no NOT HELD,
+      and no "mm" said of the angle anywhere
+
 negative:
   # VERSION 4, added 2026-12-04 - row 5b-2160. NOT RUN - Group QP, QP10.
   - given: >
@@ -64,6 +75,17 @@ negative:
       digits; the second NAMING its kind - "\"Model\" (Text) is not a kind of
       parameter this card tries" on Revit 2020, "(string)" from 2022 - never
       the words about digits, which version 3 gave for every kind it skipped
+
+  # VERSION 5, added 2026-12-15 - row 5b-2257. NOT RUN - Group SY, SY2.
+  # FAILS on version 4, which said the angle in millimetres.
+  - given: >
+      a scratch family whose labelled angle cannot reach its value - row
+      5b-2256's jam: an angled reference plane the angle's dimension turns,
+      held so it cannot; trials "<the angle>=60"
+    expect: >
+      the call refused naming the trial, nothing kept, and the words "the
+      angle labelled <name> reads N degrees and the parameter holds 60
+      degrees" - degrees both sides, never "mm"
 
   - given: >
       VERSION 3 (5b-367) - the same host, the nested one-turn family placed
