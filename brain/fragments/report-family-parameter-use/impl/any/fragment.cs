@@ -23,7 +23,11 @@
 //   - an ARRAY's count is it;
 //   - an element parameter is LINKED to it (the small "Associate Family
 //     Parameter" button): a form's Extrusion Start/End, Visible or Material, a
-//     nested family's parameter, a connector's size or flow.
+//     nested family's parameter, a connector's size or flow;
+//   - a nested family's TYPE is set by its Label to it (a Family Type
+//     parameter) - read from the copy's hidden Label field, not from
+//     AssociatedParameters, which does not carry it (TJ5). DELETE_FAMILY_PARAMETERS
+//     does not look for this one yet.
 //
 // ===========================================================================
 // WHAT "DRIVES NOTHING" MEANS, AND THE CHAIN
@@ -266,8 +270,35 @@ else
         direct[name].Add(use);
     };
     var labelsSeen = 0;
+    BuiltInParameter typeLabelParsed;
+    BuiltInParameter? typeLabelField = Enum.TryParse("ELEM_TYPE_LABEL", out typeLabelParsed)
+        ? typeLabelParsed : (BuiltInParameter?)null;
+    var byId = new Dictionary<string, FamilyParameter>(StringComparer.Ordinal);
+    foreach (var p in all) byId[p.Id.ToString()] = p;
     foreach (var element in new FilteredElementCollector(doc).WhereElementIsNotElementType())
     {
+        // A NESTED FAMILY'S TYPE LABELLED WITH A FAMILY TYPE PARAMETER (the
+        // Label box in the Options Bar). Revit lists that link in neither the
+        // parameter's AssociatedParameters nor GetAssociatedFamilyParameter of
+        // the copy's type fields: it keeps the family parameter's own id in
+        // the copy's hidden "Label" field, ELEM_TYPE_LABEL (TJ5, Revit 2024,
+        // 2026-12-19). Read by name, so a Revit without it reads nothing here
+        // rather than failing to compile.
+        if (typeLabelField.HasValue)
+        {
+            Parameter labelField = null;
+            try { labelField = element.get_Parameter(typeLabelField.Value); } catch (Exception) { labelField = null; }
+            var labelId = labelField == null || labelField.StorageType != StorageType.ElementId
+                ? null : labelField.AsElementId();
+            FamilyParameter typeLabel;
+            if (labelId != null && labelId != ElementId.InvalidElementId && byId.TryGetValue(labelId.ToString(), out typeLabel))
+            {
+                var nestedCopy = element as FamilyInstance;
+                var nestedName = nestedCopy == null || nestedCopy.Symbol == null ? "" : (nestedCopy.Symbol.FamilyName ?? "").Trim();
+                addUse(typeLabel.Definition.Name, "labels the type of nested "
+                    + (nestedName.Length > 0 ? "\"" + nestedName + "\"" : "family") + " (" + element.Id + ")");
+            }
+        }
         FamilyParameter label = null;
         var dimension = element as Dimension;
         var array = element as BaseArray;

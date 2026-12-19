@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-FAM-012
 heron-step: 17
-heron-status: DRAFT
+heron-status: PROVEN
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -33,7 +33,12 @@ capability: REPORT_FAMILY_PARAMETER_USE
 #
 # CLASSIFIED BY WHAT A PARAMETER IS, NEVER BY ITS NAME: no office's naming
 # (Family_*, Model, ...) is known to Heron.
-version: 1
+#
+# VERSION 2 (2026-12-19, NEEDS-CHECKING TJ5): a nested family's type set by
+# its Label to a Family Type parameter is now a USE. Revit keeps that link in
+# the copy's hidden Label field (ELEM_TYPE_LABEL), not in AssociatedParameters,
+# so version 1 called such a parameter "drives nothing" - a leftover to delete.
+version: 2
 source: OFFICIAL
 risk: READ
 
@@ -42,7 +47,8 @@ purpose: >
   it: another parameter's formula (quoted), a dimension labelled with it - the
   two reference planes it measures, by name, and its reading - an array's
   count, or a linked field: a form's Extrusion Start or End, Visible or
-  Material, a nested family's parameter, a connector's size. A parameter only
+  Material, a nested family's parameter, a connector's size - or a nested
+  family's type, set by its Label. A parameter only
   read by formulas of parameters that drive nothing drives nothing too. Says
   which parameter labels a dimension on a reference plane.
 
@@ -123,6 +129,48 @@ contract:
       type: bool
     - name: findings
       type: IList<string>
+
+proof:
+  date: '2026-12-19'
+  by: Ajmal PS
+  model: Heron TJ0 Rig (1,911 elements), Revit 2024, session 37140
+  positive_case: 'run as it would normally be run - run inside a transaction, and Revit reported
+    the transaction group ROLLED BACK afterwards. returned culture CultureInfo, driverEnums
+    HashSet`1, driverSpecs 9 item(s) [Autodesk.Revit.DB.ForgeTypeId, Autodesk.Revit.DB.ForgeTypeId,
+    Autodesk.Revit.DB.ForgeTypeId, ...], drivesNothing , endName Func`2, findings 4 item(s)
+    [family ''Heron TJ0 Rig'': 1 parameter(s) reported of 95 - 1 in..., Every parameter reported
+    drives something., Type catalogue: Heron TJ0 Rig.txt sets 2 parameter(s): TJ_Wi..., ...],
+    forgeTypeId RuntimeType, formulaUses Func`4, inUseCount 1, informationOnly , isBuiltInCategory
+    RuntimeMethodInfo, isDriverKind Func`3, isMaterialKind Func`3, kindOf Func`2, leftoverCount
+    0, materialSpec ForgeTypeId, needle Plenum Type, notAFamily false, parameterCount 1, parameterUse
+    Plenum Type [Family type: Air Terminals/type] - USED: labels the type of nested "TRG_ATR_Part_FlowBarPlenum"
+    (7637), probablyLeftover , sameSpec Func`3, scanned 95, specNamed Func`3, specOf Func`2,
+    specRoot RuntimeType, typeCatalogue Heron TJ0 Rig.txt sets 2 parameter(s): TJ_Width, TJ_Spare_Len,
+    unusedMaterials . inputs came nameContains as given. on Heron TJ0 Rig'
+  negative_case: 'run with nameContains=ZZZ_Not_A_Parameter instead - chosen because it should
+    not contain what this fragment reports - run inside a transaction, and Revit reported
+    the transaction group ROLLED BACK afterwards. returned culture CultureInfo, driverEnums
+    HashSet`1, driverSpecs 9 item(s) [Autodesk.Revit.DB.ForgeTypeId, Autodesk.Revit.DB.ForgeTypeId,
+    Autodesk.Revit.DB.ForgeTypeId, ...], drivesNothing , endName Func`2, findings 3 item(s)
+    [family ''Heron TJ0 Rig'': 0 parameter(s) reported of 95 - 0 in..., Type catalogue: Heron
+    TJ0 Rig.txt sets 2 parameter(s): TJ_Wi..., Nothing was changed or deleted.], forgeTypeId
+    RuntimeType, formulaUses Func`4, inUseCount 0, informationOnly , isBuiltInCategory RuntimeMethodInfo,
+    isDriverKind Func`3, isMaterialKind Func`3, kindOf Func`2, leftoverCount 0, materialSpec
+    ForgeTypeId, needle ZZZ_Not_A_Parameter, notAFamily false, parameterCount 0, parameterUse
+    , probablyLeftover , sameSpec Func`3, scanned 95, specNamed Func`3, specOf Func`2, specRoot
+    RuntimeType, typeCatalogue Heron TJ0 Rig.txt sets 2 parameter(s): TJ_Width, TJ_Spare_Len,
+    unusedMaterials . inputs came nameContains as given. on Heron TJ0 Rig'
+  second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
+    whether one exists here has not been settled, and a declared absence is not the same as
+    none
+  built_on:
+    revit_release: '2024'
+    revit_build: 24.3.60.12
+    addin_version: 0.5.0.0
+    addin_hash: 5d9ab12a362000b5
+  path: write
+  covers: implementation and contract
+  fingerprint: 3aed496bc80544b7
 
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 runtime: [net472, net48, net8.0-windows, net10.0-windows]
