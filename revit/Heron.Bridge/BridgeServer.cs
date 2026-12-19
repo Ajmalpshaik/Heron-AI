@@ -329,6 +329,34 @@ namespace Heron.Bridge
                     }
                 }
 
+                // THE NEXT INSTANCE STANDS BEFORE THIS ONE IS SERVED - row 5b-2293.
+                // It used to be made after ServeAsync was started, and ServeAsync
+                // can run a whole short connection to its end before it returns:
+                // its requests already waiting, its answer written, its pipe
+                // disposed on a pool thread. For that moment this bridge held no
+                // instance at all. On Windows a client then finds no pipe and
+                // tries again. Off Windows .NET's pipe is one listening socket
+                // shared by every instance and closed with the last of them, so a
+                // client that had already connected was cut off - Connection
+                // reset by peer, or Broken pipe, on its first request. Seen on
+                // the CI runners, about one run in five under load, right after
+                // the over-long-line check. Made here, the next instance is
+                // already listening whatever the served one does. When every
+                // instance is in use, or it cannot be made for any other reason,
+                // it is made after, by CreateWaitingPipeAsync as it always was -
+                // which says why in the log and keeps trying - and the accepted
+                // one is not kept waiting for it.
+                NamedPipeServerStream next = null;
+                try
+                {
+                    next = CreatePipe();
+                    lock (_pipeLock) { _waitingPipe = next; }
+                }
+                catch (Exception)
+                {
+                    next = null;          // made below, where a failure is logged and retried
+                }
+
                 // Serve on its own task so the loop can stand the next instance
                 // up immediately - a third chat preempts just as fast as this one.
                 var served = accepted;
@@ -343,7 +371,7 @@ namespace Heron.Bridge
                 }, TaskScheduler.Default);
                 GC.KeepAlive(ignored);
 
-                waiting = await CreateWaitingPipeAsync(token).ConfigureAwait(false);
+                waiting = next ?? await CreateWaitingPipeAsync(token).ConfigureAwait(false);
                 if (waiting == null) break;
             }
         }
