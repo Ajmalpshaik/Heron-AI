@@ -469,10 +469,15 @@ if (refused == null)
             if (held == null || held != parameter.Id)
                 throw new InvalidOperationException("\"" + t.Item1.Name + "\" (" + t.Item1.Id + ") does not read its Label "
                     + "as \"" + name + "\" after the call. The call failed, and Heron rolls the whole call back.");
-            if (t.Item1.GetTypeId() != t.Item3)
+            // The current type was put back; the copy shows what that type now
+            // holds - its own value when typeValues named it, else the type it
+            // showed before the link.
+            var currentPlan = plans.FirstOrDefault(p => startType != null && p.Item1.Name == startType.Name);
+            var expected = currentPlan != null ? currentPlan.Item2 : t.Item3;
+            if (t.Item1.GetTypeId() != expected)
                 throw new InvalidOperationException("\"" + t.Item1.Name + "\" (" + t.Item1.Id + ") shows "
-                    + typeLabel(t.Item1.GetTypeId()) + " after the call, not " + typeLabel(t.Item3) + " as before - "
-                    + "linking moved it. The call failed, and Heron rolls the whole call back.");
+                    + typeLabel(t.Item1.GetTypeId()) + " after the call, not " + typeLabel(expected) + " - the current "
+                    + "type's value. The call failed, and Heron rolls the whole call back.");
             continue;
         }
         var now = fm.GetAssociatedFamilyParameter(t.Item2);
