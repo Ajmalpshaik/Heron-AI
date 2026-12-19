@@ -176,31 +176,29 @@ namespace Heron.Bridge.TestHost
             // came to check - is the modeller answering (row 5b-2293). A fixed
             // wait ran out before chat B's request was looked at on a busy
             // runner, 2 runs in 150; the wait now lasts until the suite says,
-            // with `ms` only as the ceiling if it never does.
+            // with `ms` only as the ceiling if it never does - timed by a
+            // stopwatch, which a change to the machine's clock cannot cut short.
             var until = Json.ReadString(request, "until");
-            var ceiling = Math.Max(0, Math.Min(ms, string.IsNullOrEmpty(until) ? 10000 : 60000));
-            var started = DateTime.UtcNow;
+            var ceiling = Math.Max(0, Math.Min(ms, string.IsNullOrEmpty(until) ? 10000 : 120000));
+            var waited = System.Diagnostics.Stopwatch.StartNew();
             try
             {
                 // SAID ONCE THE HOLD IS TAKEN (row 5b-2293): the suite sends
                 // chat B's request after this line, not a fixed half second
                 // after sending this job - once on CI chat B got in first.
                 Console.WriteLine("  test_awaiting_modeller: holding");
-                Console.WriteLine("DIAG " + DateTime.UtcNow.ToString("HH:mm:ss.ffffff") + " " + "hold ticket=" + ticket + " waiting=" + HeronLease.Waiting + " holder=" + HeronLease.Holder);
                 if (string.IsNullOrEmpty(until))
                     Thread.Sleep(ceiling);
                 else
-                    while (!File.Exists(until)
-                           && (DateTime.UtcNow - started).TotalMilliseconds < ceiling)
+                    while (!File.Exists(until) && waited.ElapsedMilliseconds < ceiling)
                         Thread.Sleep(20);
             }
             finally
             {
-                Console.WriteLine("DIAG " + DateTime.UtcNow.ToString("HH:mm:ss.ffffff") + " " + "ending hold, file=" + (until == null ? "none" : File.Exists(until).ToString()) + " waiting=" + HeronLease.Waiting);
                 if (ticket != 0 && end != null) end.Invoke(null, new object[] { ticket });
             }
-            var waited = (long)(DateTime.UtcNow - started).TotalMilliseconds;
-            return Json.Ok(Json.Bool("held", ticket != 0), Json.Num("waitedMs", waited));
+            return Json.Ok(Json.Bool("held", ticket != 0),
+                           Json.Num("waitedMs", waited.ElapsedMilliseconds));
         }
     }
 }

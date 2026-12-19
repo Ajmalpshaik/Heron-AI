@@ -450,19 +450,18 @@ def lease_held_while_waiting(pipe_name, host, failures):
         call(waiting, "no_such_operation", client=CLIENT)       # chat A holds it, renewed now
         before = call(waiting, "info", client=CLIENT).get("leaseSecondsRemaining")
         mark = host.mark()
-        waiting.write((json.dumps({"op": "test_awaiting_modeller", "ms": "30000",
+        # 120 s is a ceiling only, past this host's own 45 s life: the
+        # suite makes the file in every case, below or in `finally`.
+        waiting.write((json.dumps({"op": "test_awaiting_modeller", "ms": "120000",
                                    "until": answered, "token": TOKEN,
                                    "client": CLIENT}) + "\n").encode("utf-8"))
         # The stand-in job is waiting once the host says so - row 5b-2293.
         if not host.wait_for("test_awaiting_modeller: holding", mark):
             failures.append("the host never said its job waiting for the modeller had started")
         holding_since = time.time()
-        print("DIAG %.6f holding seen" % time.time())
         other = connect(pipe_name, timeout=3.0)
         try:
-            print("DIAG %.6f B sends" % time.time())
             reply = call(other, "no_such_operation", client=OTHER_CLIENT)
-            print("DIAG %.6f B answered" % time.time())
             message = reply.get("message") or ""
             if (reply.get("error") == "session_in_use"
                     and "waiting for an answer in Revit" in message):
@@ -1093,8 +1092,6 @@ def main():
         too_large_is_refused(pipe_name, failures)
 
     except Exception as exc:
-        import traceback
-        traceback.print_exc(file=sys.stdout)
         failures.append("%s: %s" % (type(exc).__name__, exc))
     finally:
         if handle:
@@ -1107,10 +1104,6 @@ def main():
             proc.wait(timeout=5)
         except Exception:
             proc.kill()
-        if failures:
-            time.sleep(0.5)
-            for hl in host._lines:
-                print("HOST| " + hl)
 
     # --- the ribbon toggle: connect, disconnect, connect again ---
     # Stop() clears the listener threads and removes the discovery file, so
