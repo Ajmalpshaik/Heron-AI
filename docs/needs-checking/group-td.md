@@ -47,3 +47,26 @@ The cases are in each card's `tests/cases.yaml` ([dimension](../../brain/fragmen
 
 **Promotion waits on TD2 to TD4 on Revit 2024.** TD5 is wanted but does not hold it back. The owner signs (D-30);
 nobody else may.
+
+### Run 2026-12-19, Revit 2024 (session 48708, add-in 0.5.0.0) - TD2 (Duct Size), TD3 and TD4 PASS, rolled back; TD1 NOT RUN
+
+**TD1 - NOT RUN.** `run_probe.py` was refused by Heron's run guard, rolled back: *"It started a new document -
+'Family1' - and starting a family or project file is an Admin job, run with the Admin switch on."* The probe was
+not reworked to get past it.
+
+TD2 to TD4 ran on a scratch copy of Autodesk's `rme_basic_sample_family` under `%TEMP%\heron-work\fb-prove` in
+place of *Heron TD*: planes *TD A* (X 300) and *TD B* (X 500) made by CREATE_REFERENCE_PLANES, a Length parameter
+`TD_Length` = 200 (ADD_FAMILY_PARAMETERS, then SET_FAMILY_TYPE_VALUES), a circle extrusion of radius 100
+(CREATE_FAMILY_FORMS), and the sample's own *Duct Width*, a Duct Size parameter. `validate --write`, rolled back:
+
+- **TD3** - LABEL_FAMILY_DIMENSION `TD A` to `TD B` with `TD_Length`: *"TD_Length drives "TD A" to "TD B", reading
+  200 mm"*.
+- **TD2** (Duct Size half) - the same planes with `Duct Width`: *"Nothing was made. "Duct Width" is a Duct Size
+  parameter, not a Length one. Revit measures it as a length, but this labels a straight dimension only with a
+  Length parameter. Label a Length parameter instead ..."*. The Area half was not run.
+- **TD4** - LABEL_FAMILY_RADIUS on the circle, `diameter=true`: `TD_Length` labelled, reading 200 mm; with
+  `Duct Width` refused *"... a Duct Size parameter, not a Length one ... labels a radius or a diameter only with a
+  Length parameter"*. Heron makes no Pipe Size parameter, so TD4's `TD_PipeDia` half was not run.
+
+Both cards signed Ajmal PS on his standing word and promoted to PROVEN. **Still owed:** TD1, TD2's Area half, TD4's
+Pipe Size half, TD5 (Revit 2020), TD6, TD7.

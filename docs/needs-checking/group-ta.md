@@ -31,3 +31,19 @@ setting did it - that is not yet measured.
 | **TA4** | **Negative:** `forms=6072` (the outlet's id), `links=Pressure Drop=Pressure_Drop` | Refused as forms= is today (a connector is none of what this links by id); nothing linked |
 | **TA5** | Set the inlet as the outlet is (the same settings that grey its Pressure Drop, confirmed greyed), then the TA1 call | Refused with version 7's sentence, naming both connectors - nothing left to link |
 | **TA6** | **Revit 2020** (D-131) | TA1 to TA5 answer the same |
+
+### Run 2026-12-19, Revit 2024 (session 48708, add-in 0.5.0.0) - TA1 and TA3 PASS, rolled back
+
+On a scratch copy of Autodesk's `rme_basic_sample_family` under `%TEMP%\heron-work\fb-prove`, never a job family:
+duct connector 8253 (Supply Air, Preset, Loss Method set to *Specific Loss* with SET_FAMILY_CONNECTOR_ROLES) and a
+second Supply Air duct connector 9215 made by ADD_FAMILY_CONNECTOR (Flow Configuration *Calculated*); the family's
+own *Pressure Drop* parameter. Both legs through `validate --write`, rolled back:
+
+- **TA1** - `changed 1, matched 1, leftOut 1`; linkReport *"id 8253: Pressure Drop not linked -> Pressure Drop
+  (reads 18.0 Pa) || id 9215: LEFT OUT, nothing linked on it - Revit does not let "Pressure Drop" be linked to a
+  family parameter here (read-only)"*; findings' second line *"NOT ALL LINKED: 1 element(s) were left out ..."*.
+  The once-KEPT half and the Family Editor look were not taken.
+- **TA3** - refused whole, `changed 0`: *"No family parameter is called "No_Such_Parameter". ... Revit does not let
+  "Pressure Drop" be linked to a family parameter on Duct Connector (Supply Air) id 9215 - it is read-only there."*
+
+Signed Ajmal PS on his standing word and promoted to PROVEN. **Still owed:** TA2, TA4, TA5, TA6 (Revit 2020).

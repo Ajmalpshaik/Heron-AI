@@ -110,7 +110,7 @@ purpose: |
   -> CREATE_REFERENCE_PLANES (PROVEN) on every edge a size moves;
      SET_FAMILY_PLANE_REFERENCE (PROVEN), with Heron's default plane colours
      (CREATE_LINE_STYLE, PROVEN, for the gray subcategory); and
-     LABEL_FAMILY_DIMENSION (DRAFT, version 5) between them.
+     LABEL_FAMILY_DIMENSION (PROVEN, version 5) between them.
 
   STAGE 3 - LINES AND FILLS
   1. The lines.
@@ -134,8 +134,8 @@ purpose: |
 
   STAGE 4 - VISIBILITY, LABELS AND TEXT
   1. A part only some types show.
-     -> ADD_FAMILY_PARAMETERS (DRAFT until Group TC, Admin) makes a Yes/No, then
-        LINK_FAMILY_PARAMETER (DRAFT, version 8) links the part's Visible to it - the
+     -> ADD_FAMILY_PARAMETERS (PROVEN, Admin) makes a Yes/No, then
+        LINK_FAMILY_PARAMETER (PROVEN, version 8) links the part's Visible to it - the
         part named by its category, or a nested detail component by its
         family name. It links every element so named, so a part that switches
         on its own is best a nested detail component of its own.

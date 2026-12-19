@@ -103,7 +103,7 @@ purpose: |
   family-creation Stage 2 items 2 and 4 to 8, in the profile's one plan:
   -> CREATE_REFERENCE_PLANES (PROVEN) on every edge a size moves;
      SET_FAMILY_PLANE_REFERENCE (PROVEN), with Heron's default plane colours;
-     then LABEL_FAMILY_DIMENSION (DRAFT, version 5) between them. Whether that tool,
+     then LABEL_FAMILY_DIMENSION (PROVEN, version 5) between them. Whether that tool,
      written for a 3D family's plan and elevation, labels a profile's two
      directions in its one plan is NEEDS-CHECKING BV11: where it refuses, the
      modeller labels that dimension by hand.

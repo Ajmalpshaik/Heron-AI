@@ -122,7 +122,7 @@ purpose: |
      -> REPORT_SHARED_PARAMETER_FILE (PROVEN) first; ADD_FAMILY_PARAMETERS
         (DRAFT until Group TC, Admin); SET_FAMILY_TYPE_VALUES (PROVEN).
   3. A count that follows the length.
-     -> ADD_FAMILY_PARAMETERS (DRAFT until Group TC, Admin), an Integer; SET_FAMILY_FORMULA
+     -> ADD_FAMILY_PARAMETERS (PROVEN, Admin), an Integer; SET_FAMILY_FORMULA
         (PROVEN): "Bracket Count = rounddown(Length / Bracket Spacing) + 1".
      * GUARD IT so it never falls below what an array accepts on Revit 2020
        to 2024, where an array keeps at least two members: "Bracket Count =
@@ -141,7 +141,7 @@ purpose: |
   1. Planes for the section - ACROSS the line, never along it.
      -> CREATE_REFERENCE_PLANES (PROVEN); SET_FAMILY_PLANE_REFERENCE
         (PROVEN), Heron's default gray for every plane the build adds;
-        LABEL_FAMILY_DIMENSION (DRAFT, version 5).
+        LABEL_FAMILY_DIMENSION (PROVEN, version 5).
 
   STAGE 3 - GEOMETRY CREATION
   family-creation Stage 3 holds, group by group. A line-based family adds:
@@ -161,8 +161,8 @@ purpose: |
   STAGE 5 - DIMENSIONS AND PARAMETRIC CONTROL
   family-creation Stage 5 holds. A line-based family adds:
   1. Lock the body's far face to the end plane.
-     -> LOCK_FORM_TO_PLANES (PROVEN); LABEL_FAMILY_RADIUS (DRAFT, version 8) for a round
-        section; LINK_FAMILY_PARAMETER (DRAFT, version 8) for a form's own field.
+     -> LOCK_FORM_TO_PLANES (PROVEN); LABEL_FAMILY_RADIUS (PROVEN, version 8) for a round
+        section; LINK_FAMILY_PARAMETER (PROVEN, version 8) for a form's own field.
 
   STAGE 6 - VOIDS AND ARRAYS
   family-creation Stage 6 holds - arrays above all. A line-based family adds:
@@ -197,7 +197,7 @@ purpose: |
         (PROVEN), DRAW_FAMILY_FILLED_REGION (PROVEN), ADD_FAMILY_FLIP_CONTROL
         (PROVEN) where it must flip once placed.
   2. Materials.
-     -> LINK_FAMILY_PARAMETER (DRAFT, version 8), links Material=<parameter or
+     -> LINK_FAMILY_PARAMETER (PROVEN, version 8), links Material=<parameter or
         material>.
 
   STAGES 10 TO 13 - VERIFICATION, FLEX, PROJECT TEST, SAVE
