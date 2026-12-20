@@ -12,8 +12,8 @@
 positive:
   - given: 'the tight 4-point flex selected, points left out'
     expect: >
-      reshaped one id; shapes says smooth, leads cut to a third of the
-      distance between the ends, about 9-11 points now; both ends "still
+      reshaped one id; VERSION 2: "two points, ends aimed - too tight for a
+      smooth S", 2 points now, NOT ENOUGH ROOM; both ends "still
       joined", gap 0 mm, at the points they were on; a view image shows the
       flex body in 3D
 
