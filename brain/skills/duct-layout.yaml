@@ -130,7 +130,7 @@ purpose: |
 
   STAGE 2 - DRAW, FIT, JOIN - THREE CALLS
   4. Draw every main and every branch in one call.
-     -> CREATE_MEP_RUNS (DRAFT since 2026-12-20, version 6 - flex ends aimed; proof owed), the
+     -> CREATE_MEP_RUNS (DRAFT since 2026-12-20, version 7 - flex ends aimed, round flex on a rectangular end through a transition; proof owed), the
         duct type and system given, each run at its size from step 2.
   5. Fit every joint in one call: the transition on each outlet, a tap for
      every branch, an elbow onto every diffuser.
