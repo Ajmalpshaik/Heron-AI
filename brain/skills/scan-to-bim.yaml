@@ -33,11 +33,9 @@ purpose: |
   revit_read, and a picture through revit_view_image, which is a tool and
   not a capability. "-> no Heron tool yet:" is a step Heron cannot do - it
   says what the modeller does by hand, or what is asked. A DRAFT capability
-  that CHANGES the model runs through revit_change behind Revit's Keep or
-  Discard box, on the saved model in front, whatever Ask to Keep says (D-246,
-  D-121); one of Publish or Admin risk is refused until it is proved. A DRAFT
-  READ is not refused: revit_read runs it and says DRAFT, so confirm what
-  matters another way. Every Heron change is one entry in Revit's undo list.
+  runs as a PROVEN one does - a status is a label (D-249) - and its answer
+  says DRAFT, so confirm what matters. Every Heron change is one entry in
+  Revit's undo list.
 
   STEPS OTHER METHODS NAME. Before 2026-11-28 this method had steps 0 to 9;
   each is the Stage of the same number.
@@ -110,10 +108,9 @@ purpose: |
   1. Link the .rcp, origin to origin - a point cloud is linked origin to
      origin only, and "shared" only names it.
      -> LINK_FILES (DRAFT, version 3) with paths= the .rcp's full path and
-        placement=origin, through revit_change: while it is DRAFT, behind
-        Revit's Keep or Discard box on the saved model in front (D-246,
-        D-121). Or the modeller links it by hand - Insert, Point Cloud, the
-        .rcp, Positioning "Auto - Origin to Internal Origin".
+        placement=origin, through revit_change, DRAFT or PROVEN (D-249). Or
+        the modeller links it by hand - Insert, Point Cloud, the .rcp,
+        Positioning "Auto - Origin to Internal Origin".
      * LINK_FILES has linked a point cloud by name since its version 2, and
        no proof yet covers a point cloud.
   2. PIN it: a cloud that moves after the levels are set moves the whole
@@ -191,9 +188,9 @@ purpose: |
   STAGE 7 - SLABS AND ROOF
   1. One slab per floor to the outside faces of the outside walls.
      -> CREATE_FLOOR (DRAFT, version 5 - a structural input added, row
-        5b-1529): revit_change refuses it until NEEDS-CHECKING Group RV is
-        run; say so, and the modeller draws the slab with Revit's own Floor
-        tool meanwhile.
+        5b-1529): it runs through revit_change as a PROVEN one does (D-249),
+        and its answer says DRAFT; or the modeller draws the slab with Revit's
+        own Floor tool.
   2. The roof, with a roof type.
      -> CREATE_FLOOR (DRAFT - step 1) with a roof type.
   3. Where it is pitched, the pitch MEASURED in a section through the roof
@@ -241,8 +238,6 @@ purpose: |
     * Take a size off a picture of the cloud.
     * Build anything outside the scan from a guess.
     * Call a candidate height a level before the modeller's yes.
-        * Keep a link from a DRAFT capability without Revit's Keep or Discard box.
-
   And Heron's own: a change is taken back with Revit's own Undo, never with
   a second change.
 
@@ -350,7 +345,7 @@ preconditions:
   - every size - each level's height, each wall's points and thickness, each opening, the roof pitch - was measured by the modeller in a section or slice of THIS cloud, or is a candidate height the modeller confirmed, never read off a picture and never assumed (D-33)
   - the area to model, the wall rule (average face or as-is) and the tolerance are agreed, and what the scan did not capture is written down
   - the model has been saved under a name before the first step
-  - a step whose capability is DRAFT - the list of uses served beside this method says which - runs through revit_change behind Revit's Keep or Discard box when it CHANGES the model, on the model saved first (D-246, D-121), and is refused when it is of Publish or Admin risk; a DRAFT READ is not refused - revit_read runs it and says DRAFT - so use it, and confirm what matters another way
+  - a step whose capability is DRAFT - the list of uses served beside this method says which - runs as a PROVEN one does (D-249), and its answer says DRAFT, so confirm what matters
 
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 

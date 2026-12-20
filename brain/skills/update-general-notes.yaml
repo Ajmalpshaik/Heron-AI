@@ -29,10 +29,9 @@ purpose: |
   status now, and that list wins. A read goes through revit_read, a change
   through revit_change, a selection on screen through revit_show, and a
   picture through revit_view_image, which is a tool and not a capability.
-  "-> no Heron tool yet:" is a step Heron cannot do. A DRAFT read runs and
-  its answer says DRAFT; a DRAFT change runs through revit_change behind
-  Revit's Keep or Discard box, on the saved model in front, whatever Ask to
-  Keep says (D-246, D-121).
+  "-> no Heron tool yet:" is a step Heron cannot do. A DRAFT capability runs
+  as a PROVEN one does - a status is a label (D-249) - and its answer says
+  DRAFT.
 
   WHICH DOOR STEP 4 GOES THROUGH IS EDIT_TEXT_VALUES' STATUS, and the list
   served after this method says it - never this text. PROVEN there, step 4
@@ -136,21 +135,20 @@ purpose: |
           paragraphs 1 to 8 (FRAGMENT-ISSUES row 5b-737, not run in Revit).
 
   IF THE EDIT IS EVER DRAFT AGAIN - as both cards were when this method was
-  written, 2026-10-17. A card leaves DRAFT only when Ajmal PS signs its
-  proof: FRAGMENT-ISSUES row 5b-520 (pull request #570) left two proof
-  drafts, and row 5b-737 (#586) widened both cards the same day. Then
-  revit_change still runs step 4, but behind Revit's Keep or Discard box
-  whatever Ask to Keep says (D-246). The command line's try-once is still
-  there too, behind the same box (D-119), and only when the modeller asks
-  for it (D-122):
+  written, 2026-10-17. A card leaves DRAFT only when Ajmal PS signs its proof:
+  FRAGMENT-ISSUES row 5b-520 (pull request #570) left two proof drafts, and
+  row 5b-737 (#586) widened both cards the same day. Then revit_change still
+  runs step 4, as a PROVEN one (D-249). The command line's try-once is still
+  there too, behind its own Keep or Discard box (D-119), and only when the
+  modeller asks for it (D-122):
 
 
     python mcp/client/heron_bridge_client.py try-once edit-text-values
       --set field=Text --set mode=replace --set text=<old> --set replacement=<new>
 
-  On a SAVED model with nothing unsaved (D-121) - the add-in refuses anything
-  else - and with the view or legend in front, so the modeller sees what
-  changed before choosing. Nothing stays unless they press Keep. A version
+  On the model in front - no save first unless the owner turned "Save before
+  unproven tools" on (D-121, D-248) - with the view or legend showing, so the
+  modeller sees what changed before choosing. Nothing stays unless they press Keep. A version
   kept once is not run again, and a kept run is not a proof: the card is
   PROVEN only when it is signed. TRY-ONCE EDITS WHAT IS SELECTED IN REVIT
   (read from the code, not yet run): it starts a clean chain and takes no
@@ -238,7 +236,6 @@ preconditions:
   - the view or legend that holds the notes is known by its name in the Project Browser
   - the modeller has seen the exact old and new wording and said yes to this change, for a real project
   - the owner has Changes on - a refusal that names the switch is the answer
-    - should EDIT_TEXT_VALUES be DRAFT again, the model is saved with nothing unsaved and the view or legend is in front, for Revit's Keep or Discard box (D-246, D-121)
 
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 

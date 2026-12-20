@@ -31,16 +31,13 @@ purpose: |
   left out. A change goes through revit_change, a read through revit_read, a
   view or a selection on screen through revit_show, and a picture through
   revit_view_image (a tool, not a capability). "-> no Heron tool yet:" is a
-  step Heron cannot do - it says what
-  the modeller does by hand, or what is asked. A DRAFT capability that CHANGES
-  the model runs through revit_change behind Revit's Keep or Discard box, on
-  the family saved first, whatever Ask to Keep says (D-246, D-121); one of
-  Publish or Admin risk is refused until it is proved. A DRAFT READ is not
-  refused: revit_read runs it and says DRAFT, so use it, and as it is
-  unproven, confirm what matters another way. A capability of Admin or Publish
-  risk also needs that switch on, with Changes; one that only changes what is
-  on screen (Execute) runs through revit_show with Changes off. Every Heron
-  change is one entry in the Family Editor's undo list.
+  step Heron cannot do - it says what the modeller does by hand, or what is
+  asked. A DRAFT capability runs as a PROVEN one does - a status is a label
+  (D-249) - and its answer says DRAFT, so confirm what matters. A capability
+  of Admin or Publish risk also needs that switch on, with Changes; one that
+  only changes what is on screen (Execute) runs through revit_show with
+  Changes off. Every Heron change is one entry in the Family Editor's undo
+  list.
 
   THE ORDER IS NOT A PREFERENCE. Taking two steps the other way round breaks
   a family in a way that looks fine until somebody resizes it: values before
@@ -104,11 +101,12 @@ purpose: |
     j. WORK CONTINUOUSLY: no stop between parts to ask. A part this build
        made that looks wrong is rebuilt without asking; the modeller checks
        the finished family.
-    k. NO BY-HAND STEP AS THE PLAN. A DRAFT tool runs through revit_change
-       behind Keep or Discard (D-246); a missing or wrong tool is put to
-       the modeller in one line - may I make it, may I fix it - and made
-       or fixed only on their yes, tried first in a fresh family (D-246). Only what Revit or its API
-       cannot do is said plainly, with the reason, and the modeller chooses.
+    k. NO BY-HAND STEP AS THE PLAN. A DRAFT tool runs through revit_change as
+       a PROVEN one does (D-249); a missing or wrong tool is put to the
+       modeller in one line - may I make it, may I fix it - and made or fixed
+       only on their yes, then run on the family in front, a dry run first
+       (D-249). Only what Revit or its API cannot do is said plainly, with the
+       reason, and the modeller chooses.
     l. PLANES (Stage 2): outline and Center planes green, every other plane
        gray on Secondary References with the same dash-dot, every plane
        named; Is Reference set by Heron, never asked (Stage 2 item 5).
@@ -1066,14 +1064,12 @@ purpose: |
      ring's Visible driven by formula.
   STAGE 7 - MEP CONNECTORS
   For MEP families, identify every required connector.
-  * SET_FAMILY_CONNECTOR_ROLES (PROVEN, version 11 - links= takes
-    "6900=6901" as well as "Inlet > Outlet", row 5b-2277) runs through
-    revit_change; were it DRAFT again, behind Keep or Discard (rule k,
-    D-246) - flow,
-    direction, links, primary, shape and loss are still never handed to
-    the modeller as a by-hand step. A connector value a family
-    parameter should drive - Pressure Drop, Flow, Voltage - is tied with
-    LINK_FAMILY_PARAMETER (PROVEN, version 8).
+  * SET_FAMILY_CONNECTOR_ROLES (PROVEN, version 11 - links= takes "6900=6901"
+    as well as "Inlet > Outlet", row 5b-2277) runs through revit_change, DRAFT
+    or PROVEN alike (rule k, D-249) - flow, direction, links, primary, shape
+    and loss are still never handed to the modeller as a by-hand step. A
+    connector value a family parameter should drive - Pressure Drop, Flow,
+    Voltage - is tied with LINK_FAMILY_PARAMETER (PROVEN, version 8).
   * HERON'S CONNECTOR DEFAULTS (the owner's rules, 2026-12-18):
     - A PIPE OR DUCT CONNECTOR SITS ON A ROUND FACE ON ITS END PLANE. A
       connector on or near hexagonal or other polygon geometry takes that
@@ -1333,12 +1329,11 @@ purpose: |
   6. Associate required parameters.
      -> LINK_FAMILY_PARAMETER (PROVEN, version 8): family= and type= for its type's
         sizes, and again for its instance's.
-     -> ADD_FAMILY_TYPE_PARAMETER (DRAFT) where the family's types choose
-        the nested part's TYPE - the 5 kW or the 7 kW motor - and to swap a
-        sweep's loaded profile. Refused by revit_change until it is proved;
-        as a MODIFY capability it is tried once behind Keep or Discard (the
-        last precondition) and the run kept toward its proof - never handed
-        to the modeller as the plan (section 0 k).
+     -> ADD_FAMILY_TYPE_PARAMETER (DRAFT) where the family's types choose the
+        nested part's TYPE - the 5 kW or the 7 kW motor - and to swap a
+        sweep's loaded profile. It runs through revit_change as a PROVEN one
+        does (the last precondition, D-249) - never handed to the modeller as
+        the plan (section 0 k).
      * BASE PARAMETERS LINKED DOWN: every host parameter that sizes a part
        is linked to that part's own parameter here, and each part's
        material parameter to the host's (Stage 9 item 5).
@@ -2227,7 +2222,7 @@ preconditions:
   - every size has a source for THIS request - written in the submittal or the maker's drawing, scaled from that drawing, read from the maker's own data online, or a typical proposal the modeller accepted at Stage 0's GATE (section 0 c) - and the parameter and type names are the modeller's or the job's convention; a photo or a sketch alone gives shape, never a size
   - the family is not yet built - rebuilding one that already has labelled dimensions leaves the old labels behind to fight the new ones
   - this chat is on the family in front - a chat that worked on another model moves with revit_use_this_model first, because revit_read reads the model the chat is pinned to, not the one in front
-  - a step whose capability is DRAFT - the list of uses served beside this method says which - runs through revit_change behind Revit's Keep or Discard box when it is of MODIFY risk, on a family saved first with nothing unsaved (D-246, D-121); a DRAFT of Admin or Publish risk is refused until it is proved, so its step says what to do meanwhile. A DRAFT READ is not refused - revit_read runs it and its answer says DRAFT - and neither is a DRAFT that only changes what is on screen, which revit_show runs and labels the same way; use either, and because it is unproven, confirm what matters another way
+  - a step whose capability is DRAFT - the list of uses served beside this method says which - runs as a PROVEN one does (D-249) - a change through revit_change, a read through revit_read, a change to what is on screen through revit_show - and its answer says DRAFT, so confirm what matters
 
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 

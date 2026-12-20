@@ -2014,3 +2014,7 @@ Step 6 is finished, and not before. At that point:
 ## Group TO - input traps and a filled region type list from the title block session: LIST_FILLED_REGION_TYPES, EDIT_REVISION, EDIT_TEXT_VALUES, SET_FAMILY_FORMULA, DUPLICATE_TYPE, CREATE_TEXT_NOTE - BUILT, NOT RUN IN REVIT (2026-12-20)
 
 **Its own file:** [`needs-checking/group-to.md`](needs-checking/group-to.md)
+
+## Group TQ - a tool made or fixed in a working copy is used at once from the local tools folder, "Save before unproven tools" starts OFF (D-248), and a status gates nothing (D-249) - BUILT, NOT RUN IN REVIT (2026-12-20)
+
+**Its own file:** [`needs-checking/group-tq.md`](needs-checking/group-tq.md)

@@ -578,23 +578,23 @@ namespace Heron.Core
             return asks;
         }
 
-        // SAVE BEFORE UNPROVEN TOOLS - D-247. True when Revit starts, because
-        // the field is set so here: the owner's answer of 2026-12-20, "switch,
-        // on at Revit start". D-121's rule, that an unproven tool's run waits
-        // for a saved model, made into a switch he can turn off for one Revit
-        // session. Held in memory like Ask to Delete and for the same reason:
-        // its risky side is OFF, so no file may hold it. HeronConfig declares
-        // no key for it.
-        private static bool _needsSavedModel = true;
+        // SAVE BEFORE UNPROVEN TOOLS - D-247, and OFF at every Revit start
+        // since D-248: the owner, 2026-12-20, "always I have to save the
+        // model ... no need that one, make it simpler". D-121's rule, that an
+        // unproven tool's run waits for a saved model, is now a check he can
+        // turn ON for one Revit session. Held in memory, so no file may hold
+        // it; HeronConfig declares no key for it. The Keep or Discard box and
+        // the one undo step stand whatever it says.
+        private static bool _needsSavedModel = false;
 
         /// <summary>
         /// Whether an unproven tool's run behind the Keep or Discard box waits
         /// for a saved model with nothing unsaved - D-121, made a switch by
-        /// D-247 ("Save before unproven tools" in Heron's Settings). ON
-        /// whenever Revit starts.
+        /// D-247 ("Save before unproven tools" in Heron's Settings). OFF
+        /// whenever Revit starts (D-248).
         ///
         /// OFF, THE RUN GOES AHEAD on a model with unsaved changes, or one
-        /// never saved, and its reply says so once. The cost D-121 named is
+        /// never saved, with nothing said (D-248). The cost D-121 named is
         /// then the owner's: a tool that loops for ever freezes Revit, and
         /// work since the last save is lost when Revit is ended. The Keep or
         /// Discard box, the model in front and one undo step are unchanged.

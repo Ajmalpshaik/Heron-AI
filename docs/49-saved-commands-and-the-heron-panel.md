@@ -60,7 +60,7 @@ Heron panel (C#, no Revit API)  --starts-->  python heron_command_run.py --name 
                                           Revit: Keep or Discard
 ```
 
-**Every rule a change obeys lives in the Python door** - the proof read (D-246: the box for an unproven card, the refusal of one the box cannot take back), the risk and its
+**Every rule a change obeys lives in the Python door** - the card read ([D-249](decisions/D-249.md): its status a label that gates nothing, only a card whose file could not be read refused), the risk and its
 switch (D-106), undeclared values named, the model pinned. The Companion's Apply already reuses that door
 through `_through`; the runner does the same. Writing the rules again in C# for the panel would be a
 second copy, and two copies drift.

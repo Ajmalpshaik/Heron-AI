@@ -32,11 +32,9 @@ purpose: |
   revit_read, and a picture through revit_view_image, which is a tool and
   not a capability. "-> no Heron tool yet:" is a step Heron cannot do - it
   says what the modeller does by hand, or what is asked. A DRAFT capability
-  that CHANGES the model runs through revit_change behind Revit's Keep or
-  Discard box, on the saved model in front, whatever Ask to Keep says (D-246,
-  D-121); one of Publish or Admin risk is refused until it is proved. A DRAFT
-  READ is not refused: revit_read runs it and says DRAFT, so confirm what
-  matters another way. Every Heron change is one entry in Revit's undo list.
+  runs as a PROVEN one does - a status is a label (D-249) - and its answer
+  says DRAFT, so confirm what matters. Every Heron change is one entry in
+  Revit's undo list.
 
   A FACADE IS NOT ONE THING TO REVIT. A glazed wall, a skin on a sloped mass,
   a diamond pattern on a twisting tower, a row of fins and a rainscreen of
@@ -144,8 +142,8 @@ purpose: |
   1. The curtain system on the mass's faces - its side faces by default, all
      of them or its top only when the modeller says so. The grid and
      mullions come from the CURTAIN SYSTEM TYPE.
-     -> CREATE_CURTAIN_SYSTEM (DRAFT, version 2): revit_change refuses it
-        while it is DRAFT. Meanwhile the modeller uses Revit's own Curtain
+     -> CREATE_CURTAIN_SYSTEM (DRAFT, version 2), through revit_change as a
+        PROVEN one does (D-249); or the modeller uses Revit's own Curtain
         System by Face on those faces.
   2. Grid and mullions on the curtain system type, named as Revit writes it:
      its Grid 1 and Grid 2 - a layout and a spacing in millimetres - and its
@@ -177,8 +175,8 @@ purpose: |
   STAGE C - PATTERNED SURFACE
   Inside the conceptual mass (or an in-place mass), in this order.
   1. The surface itself, when it is not built.
-     -> CREATE_CONCEPTUAL_FORM (DRAFT, version 2): revit_change refuses it
-        while it is DRAFT. Meanwhile the modeller makes the form by hand -
+     -> CREATE_CONCEPTUAL_FORM (DRAFT, version 2), through revit_change as a
+        PROVEN one does (D-249); or the modeller makes the form by hand -
         select the lines, Create Form - as the mass-family-creation method's
         Stage 0 item 4 says, heron_method(job="mass-family-creation"), whose
         form tool is this same DRAFT card.
@@ -257,8 +255,8 @@ purpose: |
   3. The parts divided along the grids, levels or reference planes that mark
      the joints - reference planes drawn first where the joints are not on a
      grid or a level.
-     -> DIVIDE_PARTS (DRAFT, version 3): revit_change refuses it while it is
-        DRAFT. Meanwhile the modeller uses Revit's own Divide Parts.
+     -> DIVIDE_PARTS (DRAFT, version 3), through revit_change as a PROVEN one
+        does (D-249); or the modeller uses Revit's own Divide Parts.
   4. A panel's face thickened or pushed by a distance.
      -> OFFSET_PART_FACES (PROVEN).
      A panel left out.
@@ -403,7 +401,7 @@ preconditions:
   - the route is agreed - which of A to E, or which two in which order - before the first change
   - every type and family named is already in the model, or the modeller has said to load it
   - every size, spacing and count is the modeller's, in millimetres, and none is assumed (D-33, D-71)
-  - a step whose capability is DRAFT - the list of uses served beside this method says which - runs through revit_change behind Revit's Keep or Discard box when it CHANGES the model, on the model saved first (D-246, D-121), and is refused when it is of Publish or Admin risk; a DRAFT READ is not refused - revit_read runs it and says DRAFT - so use it, and confirm what matters another way
+  - a step whose capability is DRAFT - the list of uses served beside this method says which - runs as a PROVEN one does (D-249), and its answer says DRAFT, so confirm what matters
 
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 
