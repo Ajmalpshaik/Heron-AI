@@ -61,6 +61,8 @@ from FILTER_ELEMENTS_BY_ID by `--expect-from`.
   limit given", NOTHING kept.
 - **Extra negative PASS** - A and B with `points=` one point: refused "points were given and 2 flexes were
   handed in".
-- **NOT RUN:** a KEPT reshape pictured in 3D (session 5652 was held by another chat), TM7 flex pipe, TM8
+- **KEPT once** (`--write --apply`, scratch saved first as D-246 asks) on A and B: the same report as the
+  rolled-back runs - both flexes 11 points, all four ends still joined, gap 0 mm.
+- **NOT RUN:** the 3D picture of the kept reshape (session 5652 was held by another chat), TM7 flex pipe, TM8
   Revit 2020. Still owed: whether the reshaped 237 mm flex draws any better in 3D - the field result says room,
   not points, is the cure, so the warning is the main help there.
