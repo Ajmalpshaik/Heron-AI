@@ -63,6 +63,12 @@ from FILTER_ELEMENTS_BY_ID by `--expect-from`.
   handed in".
 - **KEPT once** (`--write --apply`, scratch saved first as D-246 asks) on A and B: the same report as the
   rolled-back runs - both flexes 11 points, all four ends still joined, gap 0 mm.
-- **NOT RUN:** the 3D picture of the kept reshape (session 5652 was held by another chat), TM7 flex pipe, TM8
+- **3D PICTURE AFTER THE KEPT RESHAPE - NOT BETTER (an honest negative).** View images of A and B after the
+  11-point smooth shape: both flex bodies still squashed between the stubs; B (347 mm) looks no better than its
+  old 4-point shape, if anything flatter. The joints held, but at these short lengths the smooth S does NOT
+  make the flex show - consistent with the field result (room, not points). The NOT ENOUGH ROOM warning is the
+  useful part for this case; whether the smooth shape helps a LONGER flex is not tested. OWED: decide whether
+  smooth mode should add points at all under some length (owner's call).
+- **NOT RUN:** TM7 flex pipe, TM8
   Revit 2020. Still owed: whether the reshaped 237 mm flex draws any better in 3D - the field result says room,
   not points, is the cure, so the warning is the main help there.
