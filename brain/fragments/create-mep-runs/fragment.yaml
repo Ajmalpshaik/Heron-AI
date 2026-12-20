@@ -46,8 +46,9 @@ capability: CREATE_MEP_RUNS
 # card is DRAFT until a Revit run signs version 6 (D-30, D-246).
 # VERSION 7 (2026-12-20) - a round FLEX DUCT end that lands on an open
 # RECTANGULAR end is joined THROUGH A TRANSITION, as Revit's own Flex Duct
-# tool does by hand: doc.Create.NewTransitionFitting, the family from the
-# routing preferences, in a sub-transaction kept only when read back joined
+# tool does by hand: doc.Create.NewTransitionFitting, Revit choosing the
+# family (measured: it took the loaded rectangular-to-round family even with
+# only a rectangular transition in the routing preferences), in a sub-transaction kept only when read back joined
 # on both sides; else the end is left open with Revit's reason. On Ajmal PS's
 # QPDC model two d200 flexes from 200x200 drops were refused as "a size or
 # shape change is a fitting, not a joint". `transitions` names each one. The
@@ -109,8 +110,8 @@ purpose: >
   OPEN connector of equipment, a fitting, a terminal or another run's free end
   - within 2 mm, same domain, same shape and size within 1 mm, facing within 5
   degrees - is joined to it, and each joint is named. A round FLEX DUCT end on an open
-  rectangular end (version 7) is joined through a transition Revit takes from
-  the routing preferences, as its Flex Duct tool does by hand - named in
+  rectangular end (version 7) is joined through a transition whose family
+  Revit chooses, as its Flex Duct tool does by hand - named in
   `transitions`. Off by default; left out,
   CONNECT_OPEN_ENDS joins the free ends after that.
 
@@ -248,7 +249,7 @@ contract:
       type: IList<string>
     # Version 7: each transition placed where a round flex duct end met an
     # open rectangular end - the run end, the transition's id, family and
-    # type (Revit's, from the routing preferences), the two sizes, and how far
+    # type (Revit's own choice), the two sizes, and how far
     # the duct end and the flex end moved to make room for it. Empty when no
     # flex met a rectangular end.
     - name: transitions
