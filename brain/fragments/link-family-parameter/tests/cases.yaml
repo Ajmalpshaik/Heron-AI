@@ -201,7 +201,7 @@ positive:
       changed 0, alreadyLinked 1, leftOut 1 - the outlet still reported left
       out, never silently dropped; Group TA, TA2
 
-  # VERSION 9 (2026-12-20, row 5b-2311). NOT RUN; NEEDS-CHECKING Group TN.
+  # VERSION 9 (2026-12-20, row 5b-2322). NOT RUN; NEEDS-CHECKING Group TN.
   # Each FAILS on version 8, which refused a text note or a label by id as
   # "none of what this links by id".
   - given: >
@@ -422,7 +422,7 @@ negative:
       is named by its element id or its unique id; nothing linked, the copy's
       link as before; Group QE, QE2
 
-  # VERSION 9 (2026-12-20, row 5b-2311). NOT RUN; NEEDS-CHECKING Group TN.
+  # VERSION 9 (2026-12-20, row 5b-2322). NOT RUN; NEEDS-CHECKING Group TN.
   - given: >
       version 9, the title block family; forms = the text note's id, links
       "Visible=Border_Gap" - a LENGTH family parameter
