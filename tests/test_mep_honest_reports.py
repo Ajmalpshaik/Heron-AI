@@ -84,8 +84,12 @@ def read(path):
 
 
 def draft_at(card, least):
+    """The card moved to `least` or later, and is DRAFT - or PROVEN, once a
+    proof was signed ON that version (row 5b-2282's CREATE_MEP_RUNS v5 was,
+    PR #2070, 2026-12-20). A PROVEN card is only ever signed against its
+    current code, so a PROVEN at this version cannot be the old proof."""
     version = re.search(r"^version:\s*(\d+)\s*$", card, re.M)
-    return (re.search(r"^heron-status:\s*DRAFT\s*$", card, re.M) is not None
+    return (re.search(r"^heron-status:\s*(DRAFT|PROVEN)\s*$", card, re.M) is not None
             and version is not None and int(version.group(1)) >= least)
 
 
@@ -95,8 +99,8 @@ conn_card, conn_cs = read(CONN_CARD), read(CONN_CS)
 print("CREATE_MEP_RUNS v5 (row 5b-2282) and REPORT_CONNECTORS v6 (row 5b-2283)")
 
 # 1.
-check(draft_at(runs_card, 5), "1. CREATE_MEP_RUNS is DRAFT at version 5 or later")
-check(draft_at(conn_card, 6), "1. REPORT_CONNECTORS is DRAFT at version 6 or later")
+check(draft_at(runs_card, 5), "1. CREATE_MEP_RUNS is at version 5 or later, DRAFT or proved on it")
+check(draft_at(conn_card, 6), "1. REPORT_CONNECTORS is at version 6 or later, DRAFT or proved on it")
 
 # 2.
 connect = runs_cs.find("mine.ConnectTo(best);")
