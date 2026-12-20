@@ -31,11 +31,13 @@ purpose: |
   revit_read, and a picture through revit_view_image, which is a tool and
   not a capability. "-> no Heron tool yet:" is a step Heron cannot do - it
   says what the modeller does by hand, or what is asked. A DRAFT capability
-  that CHANGES the model is refused by revit_change until it is proved
-  (D-117); the step says what to do meanwhile. A DRAFT READ is not refused:
-  revit_read runs it and says DRAFT, so confirm what matters another way. A
-  capability of Admin or Publish risk also needs that switch on, with
-  Changes. Every Heron change is one entry in Revit's undo list.
+  that CHANGES the model runs through revit_change behind Revit's Keep or
+  Discard box, on the saved model in front, whatever Ask to Keep says (D-246,
+  D-121); one of Publish or Admin risk is refused until it is proved. A DRAFT
+  READ is not refused: revit_read runs it and says DRAFT, so confirm what
+  matters another way. A capability of Admin or Publish risk also needs that
+  switch on, with Changes. Every Heron change is one entry in Revit's undo
+  list.
 
   THE ORDER IS NOT A PREFERENCE: each stage reads what the one before made.
 
@@ -126,8 +128,7 @@ purpose: |
   2. Into the project, and placed at each block's insertion point on the
      ground level.
      -> LOAD_FAMILY (PROVEN, version 4), then PLACE_FAMILY_INSTANCES
-        (DRAFT, version 9 - until Group RY is signed, one run behind Keep or
-        Discard, D-119).
+        (PROVEN, version 10).
      * LOAD_FAMILY refuses a family open with unsaved work: a load reads the
        file, so the mass family is saved first.
   3. Verify: every mass with its base, top and height, each block against
@@ -356,7 +357,7 @@ preconditions:
   - a project model is open in front, saved to a file
   - the site area, the storeys and their height, each block's footprint and height, and the use of each band of floors have been given for THIS request
   - a plot ratio or coverage to check against, if one is to be checked, is given by the modeller
-  - a step whose capability is DRAFT - the list of uses served beside this method says which - is refused by revit_change when it CHANGES the model (D-117), and its stage says what is done meanwhile; a DRAFT READ is not refused - revit_read runs it and says DRAFT - so use it, and confirm what matters another way
+  - a step whose capability is DRAFT - the list of uses served beside this method says which - runs through revit_change behind Revit's Keep or Discard box when it CHANGES the model, on the model saved first (D-246, D-121), and is refused when it is of Publish or Admin risk; a DRAFT READ is not refused - revit_read runs it and says DRAFT - so use it, and confirm what matters another way
 
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 

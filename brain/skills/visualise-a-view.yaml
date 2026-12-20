@@ -31,12 +31,15 @@ purpose: |
   through revit_change, a view or a dialog put on screen through revit_show,
   and a picture through revit_view_image, which is a tool, changes nothing
   and needs no switch. "-> no Heron tool yet:" is a step Heron cannot do -
-  it says what the modeller does by hand, or what is asked. A DRAFT change
-  is refused by revit_change (D-117); the refusal is the answer for that
-  step. A Publish change - an image file written - needs the owner's Publish
-  switch, and an Admin one - the project's site - his Admin switch (D-106).
-  Whether Revit asks Keep or Discard before it keeps a change is the owner's
-  Ask to Keep switch, off as installed (D-138) - revit_health says which.
+  it says what the modeller does by hand, or what is asked. A DRAFT change of
+  Modify risk runs through revit_change behind Revit's Keep or Discard box, on
+  the saved model in front, whatever Ask to Keep says (D-246, D-121); one of
+  Publish or Admin risk is refused until it is proved, and a refusal is the
+  answer for that step. A Publish change - an image file written - needs the
+  owner's Publish switch, and an Admin one - the project's site - his Admin
+  switch (D-106). Whether Revit asks Keep or Discard before it keeps a change
+  is the owner's Ask to Keep switch, off as installed (D-138) - revit_health
+  says which.
 
 
   1. OBJECTIVE

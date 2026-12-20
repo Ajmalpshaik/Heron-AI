@@ -32,13 +32,14 @@ purpose: |
   revit_read, a view or a selection on screen through revit_show, and a
   picture through revit_view_image, which is a tool and not a capability.
   "-> no Heron tool yet:" is a step Heron cannot do - it says what the
-  modeller does by hand, or what is asked. A DRAFT capability that CHANGES
-  the model is refused by revit_change until it is proved (D-117); the step
-  says what to do meanwhile. A DRAFT READ is not refused: revit_read runs it
-  and its answer says DRAFT, so use it, and because it is unproven, confirm
-  what matters another way. A capability of Admin or Publish risk also needs
-  that switch on, with Changes. Every Heron change is one entry in Revit's
-  undo list.
+  modeller does by hand, or what is asked. A DRAFT capability that CHANGES the
+  model runs through revit_change behind Revit's Keep or Discard box, on the
+  saved model in front, whatever Ask to Keep says (D-246, D-121); one of
+  Publish or Admin risk is refused until it is proved. A DRAFT READ is not
+  refused: revit_read runs it and its answer says DRAFT, so use it, and
+  because it is unproven, confirm what matters another way. A capability of
+  Admin or Publish risk also needs that switch on, with Changes. Every Heron
+  change is one entry in Revit's undo list.
 
   THE ORDER IS NOT A PREFERENCE. Each stage hangs off the one before it:
   levels before walls, walls before slabs, slabs before stairs, rooms before
@@ -440,7 +441,7 @@ purpose: |
         says.
   5. Load the .rfa and place it at 0,0,0 on the base level. A point's Z is
      its height in the model, so the family's origin lands on the project's.
-     -> LOAD_FAMILY (PROVEN, version 4), then PLACE_FAMILY_INSTANCES (DRAFT, version 9 - until Group RY is signed, one run behind Keep or Discard, D-119).
+     -> LOAD_FAMILY (PROVEN, version 4), then PLACE_FAMILY_INSTANCES (PROVEN, version 10).
   6. Verify: the family counted once in the project; a picture of where it
      sits against the walls.
      -> COUNT_ELEMENTS (DRAFT, a read); revit_view_image.
@@ -451,9 +452,9 @@ purpose: |
      type the modeller names, with structuralType=Beam - asked, never
      assumed.
      -> PLACE_LINE_BASED_FAMILY (PROVEN). Its change goes through
-        revit_change like any other while the list after this method gives
-        it as PROVEN; were it DRAFT there, only through try-once on a saved
-        model, behind Revit's Keep or Discard (D-117, D-119, D-121).
+        revit_change like any other; were the list after this method to
+        give it as DRAFT, behind Revit's Keep or Discard box on the saved
+        model in front (D-246, D-121).
      * NEVER A POINT PLACEMENT for a beam - PLACE_FAMILY_INSTANCES places at
        POINTS, and on 2026-10-19 the beams the structural one made had no
        length. It refuses a beam, a brace or a Structural Framing family
@@ -712,7 +713,7 @@ preconditions:
   - every length is in millimetres from one origin the modeller has named (D-71)
   - the shell is not already there - counted first, because a second run lays a second set of walls over the first and Revit only warns about it
   - a new model has been saved under a name before the first step - a build of many steps in a model that was never saved has no copy to go back to
-  - a step whose capability is DRAFT - the list of uses served beside this method says which - is refused by revit_change when it CHANGES the model (D-117), and its stage says what is done meanwhile; a DRAFT READ is not refused - revit_read runs it and says DRAFT - so use it, and confirm what matters another way
+  - a step whose capability is DRAFT - the list of uses served beside this method says which - runs through revit_change behind Revit's Keep or Discard box when it CHANGES the model, on the model saved first (D-246, D-121), and is refused when it is of Publish or Admin risk; a DRAFT READ is not refused - revit_read runs it and says DRAFT - so use it, and confirm what matters another way
 
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 

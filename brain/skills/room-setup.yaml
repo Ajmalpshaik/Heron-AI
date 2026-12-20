@@ -30,11 +30,12 @@ purpose: |
   that list wins. A change goes through revit_change, a read through
   revit_read. "-> no Heron tool yet:" is a step Heron cannot do - it says
   what the modeller does by hand, or what is asked. A DRAFT capability that
-  CHANGES the model is refused by revit_change until it is proved, and so is
-  a card whose proof is older than its code (D-117); the step says what to
-  do meanwhile. A DRAFT READ is not refused: revit_read runs it and says
-  DRAFT, so confirm what matters another way. Every Heron change is one
-  entry in Revit's undo list.
+  CHANGES the model, or a card whose proof is older than its code, runs
+  through revit_change behind Revit's Keep or Discard box, on the saved model
+  in front, whatever Ask to Keep says (D-246, D-121); one of Publish or Admin
+  risk is refused until it is proved. A DRAFT READ is not refused: revit_read
+  runs it and says DRAFT, so confirm what matters another way. Every Heron
+  change is one entry in Revit's undo list.
 
   STEPS OTHER METHODS NAME. Before 2026-11-28 this method had steps 0 to 9:
   step 0 is Stage 0 item 1; step 1 is Stage 0 items 2 and 3; step 2 is
@@ -147,15 +148,12 @@ purpose: |
        batch before anything is written; left empty, nothing outside the
        batch is checked, and Stage 4's FIND_DUPLICATE_VALUES is what finds a
        number used twice.
-  3. WHILE THE LIST SERVED AFTER THIS METHOD SAYS RENUMBER_SEQUENTIAL IS
-     DRAFT - its card sent back - revit_change refuses it (D-117), and ITS
-     TRY-ONCE IS NOT A WAY ROUND FOR THIS JOB. A version is kept ONCE and a
-     second run is refused, so the next level could never be numbered; it
-     acts on whatever is selected in Revit, not on an order worked out before
-     it; and while Revit's Keep or Discard box is up nothing else can be
-     opened to judge the numbers by - the rooms are not tagged yet. That one
-     run is the card's proof (D-119, D-120), its author's to start (D-122),
-     and not a step of this method. Then THE MODELLER TYPES THE NUMBERS.
+    3. WHILE THE LIST SERVED AFTER THIS METHOD SAYS RENUMBER_SEQUENTIAL IS
+     DRAFT - its card sent back - revit_change runs it only behind Revit's
+     Keep or Discard box (D-246), and while that box is up nothing else can
+     be opened to judge the numbers by - the rooms are not tagged yet. So
+     for this job THE MODELLER TYPES THE NUMBERS.
+
      -> revit_edit_table with parameters "Number, Name", expect_from naming a
         filter of that level's rooms, opens them as a table in the Heron
         Companion: they type each number there and press Apply - their own
@@ -254,7 +252,8 @@ purpose: |
   Heron must never:
     * Assume a level, a phase, a numbering, a name, a tag type or a height.
     * Delete an unplaced or unenclosed room unasked.
-    * Use a DRAFT capability's try-once to number rooms.
+        * Number rooms with a DRAFT capability.
+
     * Take an element another person owns.
   And Heron's own: a change is taken back with Revit's own Undo, never with
   a second change.
