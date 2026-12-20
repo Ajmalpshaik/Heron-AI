@@ -67,7 +67,8 @@
 // here. FIT_MEP_JOINTS puts the fittings in, and it can take these ducts
 // straight from here: the new ducts are left as `elements` for exactly that.
 // A flex run sharing an endpoint with a diffuser or a sprinkler is not joined
-// to it either - CONNECT_OPEN_ENDS joins it, TRACE_CONNECTIVITY proves it.
+// to it either unless `joinEnds` is true - then CONNECT_OPEN_ENDS is not
+// needed; left out, CONNECT_OPEN_ENDS joins it, TRACE_CONNECTIVITY proves it.
 //
 // CREATE_PIPE's and CREATE_ELECTRICAL_RUN's rule that kept the segments that
 // worked and COUNTED the refused ones is NOT carried - the conflict, and the
@@ -841,7 +842,9 @@ summary = string.Format(
         : "NOTHING IS CONNECTED - sharing a point is not a joint in Revit. ")
     + (flexEnds.Count > 0 ? "Flex ends: " + string.Join("; ", flexEnds) + ". " : "")
     + (isFlex
-        ? "CONNECT_OPEN_ENDS joins a flex end to its " + (isFlexDuct ? "diffuser or branch" : "sprinkler or tee")
-          + ", and TRACE_CONNECTIVITY proves it"
+        ? (joinEnds && endsOpen.Count == 0
+              ? "Both ends of each flex were joined here; TRACE_CONNECTIVITY proves it"
+              : "CONNECT_OPEN_ENDS joins a flex end left open to its " + (isFlexDuct ? "diffuser or branch" : "sprinkler or tee")
+                + ", and TRACE_CONNECTIVITY proves it")
           + (maxLengthMm > 0 ? "; every run is within the " + Math.Round(maxLengthMm).ToString(invariant) + " mm limit" : "")
         : "FIT_MEP_JOINTS puts the fittings in and can take these " + drawn + " pieces straight from here");
