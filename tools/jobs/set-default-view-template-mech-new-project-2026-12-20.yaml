@@ -1,0 +1,46 @@
+# The proof of set-default-view-template version 1 (SET_DEFAULT_VIEW_TEMPLATE,
+# FRG-VIEW-181), 2026-12-20 - NEEDS-CHECKING Group TR, row TR1. Made for Group
+# TQ check TQ1 (issue #2100).
+#
+#     python tools/batch-prove.py tools/jobs/set-default-view-template-mech-new-project-2026-12-20.yaml --dry-run
+#     python tools/batch-prove.py tools/jobs/set-default-view-template-mech-new-project-2026-12-20.yaml
+#
+# RUN ON A NEW PROJECT made from Revit's default Mechanical template, never a
+# working model. `write: true` runs both legs inside a transaction group and
+# ROLLS THEM BACK.
+#
+# ZERO SETUP. Every value is typed; nothing is selected and nothing is chained.
+#
+# THE NAMES BELOW ARE NOT READ FROM THAT PROJECT YET - read them first, with
+# SELECT_VIEW_TEMPLATES (the templates, and which ones a view type starts new
+# views with) and FIND_VIEWS (an elevation's name), and change them here:
+#
+# POSITIVE: `1 - Mech` names the Floor Plan type; `Mechanical Plan` must be a
+# FLOOR PLAN template the project has and NOT already that type's default - if
+# it is, use `none` (or another floor plan template) instead, or the answer is
+# "already" and proves nothing. `typesSet` must be 1.
+#
+# NEGATIVE: the same template on an ELEVATION view - `North - Mech` here - so
+# the Elevation type is asked to start with a floor plan template. Revit's own
+# check refuses it before anything is written: `typesSet` 0, `refused` names
+# the type, `validTemplates` lists the elevation templates.
+#
+# NOT SET HERE: `in:`. Without it the run reads the model in front, so bring
+# the new project to the front. With two Revits connected to Heron, add
+# `--session <process id>` to both commands.
+
+model: a new project from Revit's default Mechanical template, Revit 2024
+
+defaults:
+  # MODIFY: both legs run inside a transaction group and are ROLLED BACK.
+  write: true
+
+jobs:
+  - fragment: set-default-view-template
+    expect: typesSet
+    set:
+      views: "1 - Mech"
+      templateName: "Mechanical Plan"
+    negative-set:
+      views: "North - Mech"
+      templateName: "Mechanical Plan"
