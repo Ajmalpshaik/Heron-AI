@@ -45,12 +45,12 @@ purpose: |
   "-> no Heron tool yet:" is a step Heron cannot do - it says what the
   modeller does by hand, or what is asked.
 
-  A DRAFT READ RUNS, A DRAFT CHANGE DOES NOT. A read runs while its card is
-  DRAFT and says so. A change does not: revit_change refuses a DRAFT, and a
-  card whose proof is older than its code (D-117) - with dry_run=true too. A
-  refusal that names the status is the answer for that step; nothing here is
-  tried round it. Where a step's card is a DRAFT change, its own lines say
-  what is done WHILE it is. The reads of steps 1, 5, 7 and 8 -
+  A DRAFT READ RUNS AND SAYS SO; A DRAFT CHANGE RUNS BEHIND REVIT'S BOX. A
+  change from a DRAFT card, or one whose proof is older than its code, runs
+  through revit_change behind Revit's Keep or Discard box, on the saved model
+  in front, whatever Ask to Keep says (D-246, D-121); a dry run is never
+  refused for want of a proof. A refusal is the answer for that step; nothing
+  here is tried round it. The reads of steps 1, 5, 7 and 8 -
   LIST_LINKED_MODELS, FILTER_ELEMENTS_BY_CATEGORY,
   REPORT_AREA_VOLUME_COMPUTATIONS and REPORT_ROOM_SPACE_DATA - and step 0's
   SAVE_DOCUMENT and step 8's SET_AREA_VOLUME_COMPUTATIONS are in that list
@@ -160,11 +160,10 @@ purpose: |
        `refused` and `report` for what it left alone and why.
      * WHY FIRST: a space made where nothing bounds it has no area, and step
        4 still makes it and still counts it (FRAGMENT-ISSUES row 5b-1125).
-     * WHILE ITS CARD IS DRAFT, revit_change refuses it.
-       -> no Heron tool yet, meanwhile: the modeller ticks Room Bounding in
-          that link's Type Properties in Revit, and says when it is done;
-          the bridge client's try-once runs the card once on a saved model
-          only when the modeller asks for exactly that (D-119, D-121).
+          * WHILE ITS CARD IS DRAFT, revit_change runs it behind Revit's Keep or
+       Discard box on the saved model in front (D-246, D-121); or the
+       modeller ticks Room Bounding in that link's Type Properties.
+
 
   STAGE 2 - THE SPACES
   4. THE SPACES - ONE CALL, ONE UNDO, EVERY LEVEL.
@@ -217,13 +216,12 @@ purpose: |
        THE JOB HERE: say so, take the call back with Revit's Undo, and ask
        the modeller what to do; no zone is made on those spaces. Not yet run
        in Revit with the version 3 code - NEEDS-CHECKING Group OR.
-     * WHILE ITS CARD IS DRAFT, revit_change refuses it, dry run included.
-       -> no Heron tool yet, meanwhile: the modeller places the spaces in
-          Revit - Analyze > Spaces & Zones > Space, Place Spaces
-          Automatically - and gives them their numbers and names; or the
-          bridge client's try-once runs the card once on a saved copy, only
-          when the modeller asks for exactly that, and it stays only if they
-          press Keep (D-119, D-121). Steps 5 to 8 then run on what is there.
+          * WHILE ITS CARD IS DRAFT, revit_change runs it behind Revit's Keep or
+       Discard box on the saved model in front (D-246, D-121), and a dry
+       run is never refused for it; or the modeller places the spaces in
+       Revit - Analyze > Spaces & Zones > Space, Place Spaces
+       Automatically. Steps 5 to 8 then run on what is there.
+
 
   STAGE 3 - EACH SPACE'S TOP
   5. WHERE EACH SPACE STOPS AT THE TOP, one level at a time.

@@ -30,7 +30,9 @@ purpose: |
   through revit_change, a selection on screen through revit_show, and a
   picture through revit_view_image, which is a tool and not a capability.
   "-> no Heron tool yet:" is a step Heron cannot do. A DRAFT read runs and
-  its answer says DRAFT; a DRAFT change is refused by revit_change (D-117).
+  its answer says DRAFT; a DRAFT change runs through revit_change behind
+  Revit's Keep or Discard box, on the saved model in front, whatever Ask to
+  Keep says (D-246, D-121).
 
   WHICH DOOR STEP 4 GOES THROUGH IS EDIT_TEXT_VALUES' STATUS, and the list
   served after this method says it - never this text. PROVEN there, step 4
@@ -98,9 +100,9 @@ purpose: |
 
   4. EDIT_TEXT_VALUES, field=Text - THE CHANGE, on notes collected again
      after the read (THE CHAIN NAMES THE LAST RUN, above).
-     -> EDIT_TEXT_VALUES (DRAFT since version 11, so try-once - IF THE EDIT IS
-        EVER DRAFT AGAIN, below; revit_change once signed), field=Text, with one
-        of the two modes that change wording:
+     -> EDIT_TEXT_VALUES (PROVEN, version 11 - IF THE EDIT IS EVER DRAFT
+        AGAIN, below), field=Text, with one of the two modes that change
+        wording:
           replace  text=<the old words, as step 2 showed them>,
                    replacement=<the new words>. Safe across every note of
                    the view: a note without those words is left untouched.
@@ -130,16 +132,18 @@ purpose: |
      * The agreed wording and every list the same is done. Anything else is
        told to the modeller; one Undo in Revit puts the note back, or a list
        that came back wrong is set again with
-       -> EDIT_TEXT_VALUES (DRAFT since version 11, try-once while DRAFT) mode format, text="numbers 1-8" for
+       -> EDIT_TEXT_VALUES (PROVEN, version 11) mode format, text="numbers 1-8" for
           paragraphs 1 to 8 (FRAGMENT-ISSUES row 5b-737, not run in Revit).
 
   IF THE EDIT IS EVER DRAFT AGAIN - as both cards were when this method was
   written, 2026-10-17. A card leaves DRAFT only when Ajmal PS signs its
   proof: FRAGMENT-ISSUES row 5b-520 (pull request #570) left two proof
   drafts, and row 5b-737 (#586) widened both cards the same day. Then
-  revit_change refuses step 4 (D-117), and on a real model the ONLY way it
-  runs is try-once, behind Revit's Keep or Discard (D-119), and only when the
-  modeller asks for it (D-122):
+  revit_change still runs step 4, but behind Revit's Keep or Discard box
+  whatever Ask to Keep says (D-246). The command line's try-once is still
+  there too, behind the same box (D-119), and only when the modeller asks
+  for it (D-122):
+
 
     python mcp/client/heron_bridge_client.py try-once edit-text-values
       --set field=Text --set mode=replace --set text=<old> --set replacement=<new>
@@ -234,7 +238,7 @@ preconditions:
   - the view or legend that holds the notes is known by its name in the Project Browser
   - the modeller has seen the exact old and new wording and said yes to this change, for a real project
   - the owner has Changes on - a refusal that names the switch is the answer
-  - should EDIT_TEXT_VALUES be DRAFT again, the model is saved with nothing unsaved and the view or legend is in front (D-119, D-121)
+    - should EDIT_TEXT_VALUES be DRAFT again, the model is saved with nothing unsaved and the view or legend is in front, for Revit's Keep or Discard box (D-246, D-121)
 
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 

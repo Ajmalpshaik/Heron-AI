@@ -95,8 +95,9 @@ Intent -> Domain -> Knowledge Scope
 > not one pipeline:
 >
 > - **Trust** is the fragment's own status. Only a `PROVEN` fragment may run off an exact match
->   unasked, and `revit_change` keeps a change only from one whose proof still stands
->   ([D-117](DECISIONS.md#d-117--a-change-is-kept-only-from-a-fragment-whose-proof-still-stands)).
+>   unasked, and `revit_change` keeps a change unasked only from one whose proof still stands - any
+>   other `MODIFY` change goes behind Revit's Keep or Discard box ([D-246](decisions/D-246.md), which superseded
+>   [D-117](DECISIONS.md#d-117--a-change-is-kept-only-from-a-fragment-whose-proof-still-stands)).
 > - **Conflict detection** runs across scopes in `heron_standards`
 >   ([`heron_conflict.py`](../brain/heron_conflict.py)). It surfaces a disagreement and settles nothing.
 > - **Knowledge validation** is `heron_check` against the cited clauses
@@ -162,11 +163,11 @@ Trust must be a **hard filter before ranking, not a ranking signal**, for two sp
 > ([09 §5](09-skills-and-fragments.md#5-fragment-lifecycle)). Unifying the status
 > words is still proposed, not decided
 > ([D-14](DECISIONS.md#d-14--unify-six-status-vocabularies-into-two-orthogonal-axes)). Both hard filters
-> are built. A fragment for another release is absent from retrieval. A `DRAFT` cannot keep a change
-> through `revit_change`
-> ([D-117](DECISIONS.md#d-117--a-change-is-kept-only-from-a-fragment-whose-proof-still-stands)); its one
-> exception is a single run on the model in front, behind Revit's Keep or Discard box
-> ([D-119](DECISIONS.md#d-119--a-draft-fragment-may-run-once-on-the-model-in-front-behind-a-keep-or-discard-prompt-in-revit-and-article-11-says-so)).
+> are built. A fragment for another release is absent from retrieval. A `DRAFT` keeps a change through
+> `revit_change` only behind Revit's Keep or Discard box, on the saved model in front, and a `DRAFT` of
+> `PUBLISH` or `ADMIN` risk not at all ([D-246](decisions/D-246.md), which superseded
+> [D-117](DECISIONS.md#d-117--a-change-is-kept-only-from-a-fragment-whose-proof-still-stands) and widened
+> [D-119](DECISIONS.md#d-119--a-draft-fragment-may-run-once-on-the-model-in-front-behind-a-keep-or-discard-prompt-in-revit-and-article-11-says-so)).
 
 ---
 

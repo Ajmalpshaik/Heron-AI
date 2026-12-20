@@ -127,6 +127,10 @@ calculation is run on nothing and reports what it asked for - so it cannot drift
 changes the model: an answer NAMES the fragment that would put it into Revit, and running that fragment
 is `revit_change`'s job, behind the Changes switch, exactly as before.
 
+> **Since 2026-12-20 ([D-246](decisions/D-246.md)):** no change is refused for want of a proof any more - a `MODIFY` writer no
+> current proof stands behind runs through `revit_change` behind Revit's Keep or Discard box, on the saved
+> model in front; only an unproven `PUBLISH` or `ADMIN` one is refused. The dated note below is history.
+>
 > **Checked 2026-10-18:** since [D-117](decisions/D-117.md) `revit_change` keeps a change only from a
 > PROVEN fragment. Of the writers the table names, `SET_MEP_SIZE`, `CHANGE_ELEMENT_TYPE` and
 > `PLACE_FAMILY_INSTANCES` are PROVEN; **`SET_AIR_TERMINAL_FLOW` was DRAFT that day**, so a

@@ -88,9 +88,11 @@ Heron picks the fragment.
 
 - Each fragment is `DRAFT` until it has **one recorded proof against a named real model, with a
   negative case** ([D-30](../DECISIONS.md)). Then it is `PROVEN`.
-- **Only a `PROVEN` fragment's change is kept in a model** ([D-117](../DECISIONS.md)).
-- A `DRAFT` can be tried **once, on a saved model**, and Revit always asks Keep or Discard
-  ([D-119](../DECISIONS.md)).
+- **`PROVEN` is a label, not a lock** ([D-246](../decisions/D-246.md)). A `DRAFT` fragment's change is
+  kept only behind Revit's **Keep or Discard** box, on a saved model - Revit asks every time, whatever
+  *Ask to Keep* says - and a `DRAFT` that publishes or administers is refused until it is proved.
+- A fragment found wrong in the middle of a job is fixed only after you say yes, tried in a fresh file
+  first, and then used on your model behind that box; you do not wait for a proof or a merge.
 
 Count both, never trust a typed number:
 

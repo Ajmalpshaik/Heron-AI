@@ -38,10 +38,12 @@ purpose: |
   revit_sheets and revit_families are Heron tools too. "-> no Heron tool
   yet:" is a step Heron cannot do - it says what the modeller does by hand,
   or what is asked. A DRAFT read runs and its answer says DRAFT: use it, and
-  confirm what matters another way. A DRAFT change is refused by
-  revit_change (D-117); the refusal is the answer for that step, and nothing
-  here is tried round it. A Publish change - a save - also needs the
-  owner's Publish switch on (D-106).
+  confirm what matters another way. A DRAFT change of Modify risk runs through
+  revit_change behind Revit's Keep or Discard box, on the saved model in
+  front, whatever Ask to Keep says (D-246, D-121); one of Publish or Admin
+  risk - a save - is refused until it is proved. A refusal is the answer for
+  that step, and nothing here is tried round it. A Publish change - a save -
+  also needs the owner's Publish switch on (D-106).
 
   ASK TO KEEP. Whether Revit asks Keep or Discard before it keeps a change is
   the owner's switch, OFF as installed (D-138): off, each change is kept at

@@ -115,7 +115,8 @@ superseding [D-99](DECISIONS.md#d-99--a-change-asked-for-in-a-chat-is-kept-at-on
 *kept at once*). It is shown while the owner's *Ask to Keep* switch is on, and that switch is **off by
 default**. Off, `revit_change` keeps its change at once, as D-99 recorded
 ([D-138](DECISIONS.md#d-138--the-keep-or-discard-question-gets-a-switch-on-the-ribbon-and-its-box-can-keep-the-rest-of-one-job-without-asking)).
-A DRAFT's one run is always asked. A publish is asked whenever *Ask to Keep* is on, even under a job's
+A change from a fragment no current proof stands behind is always asked, whatever the switch says
+([D-246](decisions/D-246.md)). A publish is asked whenever *Ask to Keep* is on, even under a job's
 *keep the rest* grant; while the switch is off it is kept at once like any other change.
 
 > **As built (2026-10-18), corrected:** this paragraph said *"A DRAFT's one run and a publish are always
@@ -388,6 +389,13 @@ to drift. The tool list itself is `python mcp/server/heron_tools.py`, never a li
 
 ### 8.0 The tools at a glance — as built (2026-10-18)
 
+> **As built (2026-12-20, [D-246](decisions/D-246.md)):** `revit_change` no longer refuses a fragment because it is not
+> PROVEN. A `MODIFY` card no current proof stands behind is sent with `"apply": "ask"` (`keep_mode` in
+> [`heron_bridge_client.py`](../mcp/client/heron_bridge_client.py)) and runs behind Revit's Keep or Discard
+> box on the saved model in front, whatever *Ask to Keep* says; one declared `PUBLISH`, `ADMIN` or
+> `EXECUTE`, or whose status or risk cannot be read, is still refused (`unproven_refusal`). A dry run is
+> never refused for want of a proof. The diagram and table below say so.
+
 The library of fragments is reached through **three doors**, each taking a capability or the modeller's
 own words, never a fragment's id or raw code. A fourth way in, `try-once`, is a command line and not a
 chat tool.
@@ -399,7 +407,7 @@ flowchart TD
     LIB["<b>Fragment library</b><br/>each card: code · risk · proof<br/><i>heron_lookup searches it</i>"]
     RD["<b>revit_read</b><br/>nothing above ANALYZE<br/>Changes off is fine"]
     SH["<b>revit_show</b><br/>nothing above EXECUTE<br/>selection · zoom · view"]
-    CH["<b>revit_change</b><br/>PROVEN only · D-117<br/>needs Changes"]
+    CH["<b>revit_change</b><br/>unproven MODIFY: Keep or Discard box · D-246<br/>needs Changes"]
     AU(["<b>Fragment author</b><br/>when the modeller asks"])
     TO["<b>try-once</b> · command line<br/>a DRAFT's one run · D-119"]
     AD["<b>Heron add-in</b><br/>the gate reads the switches"]
@@ -438,7 +446,8 @@ Modeller -- plain language --> Claude Code (picks the door; heron_lookup searche
   a question  -> revit_read    nothing above ANALYZE, Changes off is fine  -> no transaction open
   show me     -> revit_show    nothing above EXECUTE: selection, zoom,      -> no transaction open
                                open a view
-  a change    -> revit_change  PROVEN only (D-117), needs Changes           -> one named TransactionGroup
+  a change    -> revit_change  unproven MODIFY: always asked (D-246),       -> one named TransactionGroup
+                               needs Changes
 
 Fragment author, when the modeller asks (D-122)
               -> try-once      command line, a DRAFT's one run (D-119)      -> one named TransactionGroup,
@@ -457,7 +466,7 @@ all four -> Heron add-in (the gate reads the switches) -> Revit, the model
 |---|---|---|---|---|---|
 | `revit_read` | `READ`, `ANALYZE` | none open; the add-in counts the model before and after ([row 5b-350](fragment-issues/section-5b-rows-326-350.md)) | none | none; the answer says how far it is proven | runs when the chat names its capability, and says DRAFT; the modeller's words alone never run one (§8.5) |
 | `revit_show` | anything up to `EXECUTE`: the selection, the camera, the active view | none open; counted the same way | none | none | runs when named, and says DRAFT ([D-117](DECISIONS.md#d-117--a-change-is-kept-only-from-a-fragment-whose-proof-still-stands) items 3 and 4) |
-| `revit_change` | `MODIFY`; `PUBLISH` and `ADMIN` each as an operation of its own ([D-106](DECISIONS.md#d-106--admin-and-publish-each-get-a-switch-of-their-own-and-only-the-owner-turns-them-on)) | one named `TransactionGroup`, one undo entry | Changes; and Publish or Admin for those two levels | `PROVEN`, and its code unchanged since the proof (D-117, [D-30](DECISIONS.md#d-30--a-fragment-is-promoted-by-one-recorded-proof-not-by-a-count-of-runs)) | refused before anything is sent |
+| `revit_change` | `MODIFY`; `PUBLISH` and `ADMIN` each as an operation of its own ([D-106](DECISIONS.md#d-106--admin-and-publish-each-get-a-switch-of-their-own-and-only-the-owner-turns-them-on)) | one named `TransactionGroup`, one undo entry | Changes; and Publish or Admin for those two levels | none to run a `MODIFY` card - one no current proof stands behind runs behind Revit's Keep or Discard box, on the saved model in front; a `PUBLISH` or `ADMIN` card needs `PROVEN` and its code unchanged since the proof ([D-246](decisions/D-246.md), [D-30](DECISIONS.md#d-30--a-fragment-is-promoted-by-one-recorded-proof-not-by-a-count-of-runs)) | `MODIFY`: runs, always asked Keep or Discard; anything else: refused before anything is sent. A dry run is never refused for want of a proof |
 | `try-once`, command line only | `MODIFY` only | one named `TransactionGroup` | Changes | must be `DRAFT`; once per version kept | its one run, always asked Keep or Discard, on a saved model in front ([D-119](DECISIONS.md#d-119--a-draft-fragment-may-run-once-on-the-model-in-front-behind-a-keep-or-discard-prompt-in-revit-and-article-11-says-so), D-121) |
 
 The read and show doors also refuse code that writes to disk, and code that opens a transaction of its
@@ -528,7 +537,7 @@ Tested without Revit.
 | **Connect and check** | which Revit, which model, is Heron working | `READ` | nothing | `revit_health`, `revit_use_session`, `revit_use_this_model`, `heron_version`, `heron_diagnose`, `heron_companion` |
 | **Saved commands** | keep a job as a named command; list, show, delete ([docs/49](49-saved-commands-and-the-heron-panel.md)) | `READ` - writes only the modeller's own command files | nothing. Running one is `revit_change` or `revit_read`, from the chat or from Revit's Heron panel | `heron_commands` |
 | **QA checklists** | keep checks in the modeller's words as a named checklist; list, show, save, a starter, run, delete ([docs/50](50-qa-checklists.md)) | `ANALYZE` through `run_fragment_read` - `revit_read`'s own level, because `run` reads the model check by check through it; the rest writes only the modeller's own checklist files | a connected Revit to run; Changes may be off. Each check must be PROVEN, or it is NOT RUN | `heron_checklist` |
-| **Read a file** | a sheet register in an .xlsx or .csv on the modeller's PC, for making the sheets ([31 research](31-research.md#11-still-owed)) | `READ` - reads the file, sends nothing to Revit | the file. Making the sheets is `revit_change` with what it hands back - or, while that card is DRAFT, the command line and `try-once` | `heron_sheet_list` |
+| **Read a file** | a sheet register in an .xlsx or .csv on the modeller's PC, for making the sheets ([31 research](31-research.md#11-still-owed)) | `READ` - reads the file, sends nothing to Revit | the file. Making the sheets is `revit_change` with what it hands back - while that card is not PROVEN, behind Revit's Keep or Discard box ([D-246](decisions/D-246.md)); the command line and `try-once` are printed too | `heron_sheet_list` |
 
 `heron_tools.ALWAYS_LOADED` names the few a chat is given before it asks (§8.6); every other tool is one
 search away.
@@ -560,6 +569,11 @@ reach a read only through `revit_change`, with Changes ON, inside a transaction.
 
 ### 8.2 `revit_change` keeps its change at once — and says so
 
+> **As built (2026-12-20, [D-246](decisions/D-246.md)):** `revit_change` keeps a change unasked only from a fragment whose
+> proof still stands; any other `MODIFY` change goes behind Revit's Keep or Discard box, asked whatever
+> *Ask to Keep* says, and an unproven `PUBLISH` or `ADMIN` card is refused. The note below is how it
+> stood under D-117, kept as history.
+>
 > **As built (2026-10-18):** D-99 is superseded. Since
 > [D-126](DECISIONS.md#d-126--revit-asks-the-modeller-keep-or-discard-before-a-change-from-a-chat-is-kept),
 > Revit can ask the modeller **Keep** or **Discard** before a change is kept. Since
@@ -887,9 +901,9 @@ of Revit's own time, rolled back ([Group DA](needs-checking/group-da.md), DA5), 
 one call each had taken 11 batches ([row 5b-378](FRAGMENT-ISSUES.md)). The warm-up took the first fragment
 after a Revit start from 4,329 ms to 1,214 ms - OFF against ON, `report-family-forms`, each read a minute
 after connecting, the cached run 2 to 4 ms either way ([D-56](decisions/D-56.md)'s baseline: 5,193 ms cold).
-A family built by a chat with `CREATE_FAMILY_FORMS` is **NOT RUN**: `revit_change` runs a PROVEN capability
-only ([D-117](decisions/D-117.md)) and the card stays DRAFT until its proof is signed, so
-`tools/time-family-build.py` has still not timed a build. The group's results say which add-in each run
+A family built by a chat with `CREATE_FAMILY_FORMS` is **NOT RUN**: when this was measured `revit_change`
+ran a PROVEN capability only ([D-117](decisions/D-117.md), superseded by [D-246](decisions/D-246.md), under which an unproven
+card runs behind Revit's Keep or Discard box), so `tools/time-family-build.py` has still not timed a build. The group's results say which add-in each run
 used and why the warm-up's switch was read from the Claude app's own copy of `heron.config`
 ([row 5b-1004](fragment-issues/section-5b-rows-1001-1025.md)).
 
@@ -1052,9 +1066,9 @@ open a view, zoom"* and no confirmation. Only this side held it back: §8.1's do
   add-in refuses it rather than isolating ([row 5b-2024](fragment-issues/row-5b-2024.md)). A
   transaction opened for fragment code with Changes off would be a write path with no switch in front of
   it; these open one for Revit's temporary-view calls and nothing a caller sends.
-- **A DRAFT runs here and says DRAFT, as a read does.** [D-117](DECISIONS.md) refuses a fragment that is
-  not PROVEN only where a change is KEPT; its items 3 and 4 leave a run that keeps nothing, and a read,
-  unasked. The show door opens no transaction, so it keeps nothing in the model.
+- **A DRAFT runs here and says DRAFT, as a read does.** Proof never decided a run that keeps nothing:
+  [D-117](DECISIONS.md)'s items 3 and 4 left a read and a show unasked, and [D-246](decisions/D-246.md), which superseded
+  D-117, asks only about a change that is KEPT. The show door opens no transaction, so it keeps nothing in the model.
 - **Inside a link, too, with no question first.** [Article 7](../HERON_CONSTITUTION.md) asks for
   confirmation before *"anything touching a linked model"*, and selecting or zooming to linked elements is
   not touching it — the owner's answer to [Q-65](OPEN-QUESTIONS.md), [D-124](DECISIONS.md). So
@@ -1133,20 +1147,19 @@ is proved, what it may do, or which door runs it.
   changed (`_folders_by_capability`), so the lines cost a stat of each card and no open. **What that
   saves on the owner's PC has not been measured**: [row 5b-271](fragment-issues/section-5b-rows-251-275.md)
   is where opening every card was found to be a lookup's cost there.
-- **Where `revit_change` would refuse it, the line says so**
-  ([D-117](decisions/D-117.md)) - the client's own `unproven_refusal`, asked and not copied.
+- **Where `revit_change` would refuse it, or send it behind Revit's Keep or Discard box, the line says
+  so** ([D-246](decisions/D-246.md)) - the client's own `unproven_refusal` and `keep_mode`, asked and not copied
+  (`_how_it_runs`, `_held_words`).
 - **Nothing is ranked, hidden or floored by any of it.** The list is the brain's, in the brain's order;
   which capability the user meant stays the host's to decide
   ([D-01](DECISIONS.md#d-01--execution-host-claude-code-plugin), [D-65](decisions/D-65.md),
   [D-100](decisions/D-100.md)). `tests/test_mcp_serves.py` section 17 holds all three.
 - **The refusal itself names what comes next, and only what exists.** It states the card's risk.
-  Proving is a run from Heron's command line and a signed proof, not a tool a chat has; a `DRAFT`
-  declared `MODIFY` - and no other - is also told of its one try behind Revit's Keep or Discard box,
-  `try-once` on that command line
-  ([D-119](DECISIONS.md#d-119--a-draft-fragment-may-run-once-on-the-model-in-front-behind-a-keep-or-discard-prompt-in-revit-and-article-11-says-so)),
-  started only when the modeller asks ([D-122](decisions/D-122.md)). `try-once` refuses a card
-  declared anything else, so a `DRAFT` declared `ADMIN`, `PUBLISH` or `EXECUTE` is told of the proof and
-  nothing more; the one risk is named once, `ONCE_RISK` in the client. It points at no other capability:
+  Since [D-246](decisions/D-246.md) only a card Revit's Keep or Discard box cannot stand behind is refused - one declared
+  `ADMIN`, `PUBLISH` or `EXECUTE`, or whose status or risk could not be read - so a `MODIFY` card is never
+  refused for want of a proof; the one risk the box takes is named once, `ONCE_RISK` in the client. The
+  refusal says that box cannot take back a file written or a command run, and that proving is a run from
+  Heron's command line and a signed proof, not a tool a chat has. It points at no other capability:
   `revit_change`'s description forbids trying one to get round a refusal.
   `tests/test_admin_publish.py` section 7 holds it.
 - **The two closing paragraphs are said whole once per server process, and in one line after - and

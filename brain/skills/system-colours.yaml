@@ -35,14 +35,16 @@ purpose: |
   "-> no Heron tool yet:" is a step Heron cannot do - it says what the
   modeller does by hand, or what is asked.
 
-  A DRAFT READ RUNS, A DRAFT CHANGE DOES NOT. A read runs while its card is
-  DRAFT and says so. A change does not: revit_change refuses a DRAFT, and a
-  card whose proof is older than its code (D-117). A refusal that names the
-  status is the answer for that step; nothing here is tried round it. The
-  reads of steps 1, 2, 3 and 5 - REPORT_VIEW_FILTERS,
-  REPORT_FILTERABLE_PARAMETERS, FILTER_ELEMENTS_BY_CATEGORY and
-  TEST_VIEW_FILTER_MATCH - are in that list too, though a question asked
-  through one of them is never offered this method.
+  A DRAFT READ RUNS AND SAYS SO; A DRAFT CHANGE RUNS BEHIND REVIT'S BOX. A
+  change from a DRAFT card, or one whose proof is older than its code, runs
+  through revit_change behind Revit's Keep or Discard box, on the saved model
+  in front, whatever Ask to Keep says (D-246, D-121); one of Publish or Admin
+  risk is refused until it is proved. A refusal is the answer for that step;
+  nothing here is tried round it. The reads of steps 1, 2, 3 and 5 -
+  REPORT_VIEW_FILTERS, REPORT_FILTERABLE_PARAMETERS,
+  FILTER_ELEMENTS_BY_CATEGORY and TEST_VIEW_FILTER_MATCH - are in that list
+  too, though a question asked through one of them is never offered this
+  method.
 
   THE MODEL. Every change goes to the model this chat is pinned to - never
   the one that happens to be in front; revit_use_this_model moves the chat.

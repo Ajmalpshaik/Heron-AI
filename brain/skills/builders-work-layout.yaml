@@ -35,10 +35,11 @@ purpose: |
   and a picture through revit_view_image, which is a tool and not a
   capability. "-> no Heron tool yet:" is a step Heron cannot do - it says
   what the modeller does by hand, or what is asked. A DRAFT capability that
-  CHANGES the model is refused by revit_change (D-117): it runs only through
-  try-once, on a saved model, when the modeller asks (D-119, D-121, D-122). A
-  DRAFT read is not refused: revit_read runs it and its answer says DRAFT,
-  so confirm what matters another way.
+  CHANGES the model runs through revit_change behind Revit's Keep or Discard
+  box, on the saved model in front, whatever Ask to Keep says (D-246, D-121);
+  one of Publish or Admin risk is refused until it is proved. A DRAFT read is
+  not refused: revit_read runs it and its answer says DRAFT, so confirm what
+  matters another way.
 
   Any project: every name below in quotes - a filter, a colour, a workset, a
   parameter, a size, a prefix - is an example from the first layout done this
@@ -261,7 +262,7 @@ purpose: |
         count to ask on; Revit's delete can take more (row 5b-2061).
      -> Then TRY THE DELETE AND PUT IT BACK - Revit's own count, before the
         yes (Q-105, the owner's answer of 2026-12-03): the select that found
-        them again, then DELETE_ELEMENTS (DRAFT, version 7 since 2026-12-18, row 5b-2263 - revit_change refuses it, dry run included, until NEEDS-CHECKING Group QV is run (D-117)) through revit_change with
+        them again, then DELETE_ELEMENTS (PROVEN, version 7) through revit_change with
         dry_run=true and expect_from naming that select. Revit deletes,
         Heron reads what went, and Revit puts it all back - nothing is kept
         and no box is shown. Its `deleted` count, by category in
@@ -271,7 +272,7 @@ purpose: |
         `goesTotal`, the extras by id from its `deletedWhat` - and wait for
         their yes for that one delete (Article 7).
      -> Then the select again - expect_from names the ONE call that ran
-        last - and DELETE_ELEMENTS (DRAFT, version 7 since 2026-12-18, row 5b-2263 - revit_change refuses it, dry run included, until NEEDS-CHECKING Group QV is run (D-117); version 5 on: it stops before
+        last - and DELETE_ELEMENTS (PROVEN, version 7; version 5 on: it stops before
         anything goes when Revit's own count is not the one the yes named)
         with expectedCount= the dry run's `deleted` count and expect_from
         naming the select that found them - never without it, which deletes

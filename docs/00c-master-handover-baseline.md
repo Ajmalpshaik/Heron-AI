@@ -44,6 +44,15 @@
 > beside it, ~~struck through~~, and a wrong diagram folded under *Original diagram, as written*.
 >
 > **Read whole, line by line, against the tree on 2026-11-20 at commit `d5640f27`** ([row 5b-1867](fragment-issues/row-5b-1867.md), issue [#1072](https://github.com/Ajmalpshaik/Heron-AI/issues/1072)). Corrected in place that day: only this banner's table row for Part 3, whose *Supersedes nothing* D-12 had settled otherwise; the stale notes under the project's fields and under §16, §31, §33, §41, §49, §57 and §70 each gained a dated line, and any sentence found to be the owner's choice was left as written and put to him.
+>
+> **As built (2026-12-20, [D-246](decisions/D-246.md), proposed): PROVEN is a label, not a lock.** Where a
+> line or note in this part says a change is kept from a chat only while its fragment's proof still stands
+> ([D-117](DECISIONS.md)), or that a DRAFT gets one try ([D-119](DECISIONS.md)), it is history now. An
+> unproven fragment that changes the model (MODIFY) runs through `revit_change` behind Revit's Keep or
+> Discard box, asked every time, on the saved model in front; one that would write a file or run a command
+> (PUBLISH, ADMIN) is still refused until it is proved (`heron_bridge_client.keep_mode`,
+> `unproven_refusal`); `try-once` stays, no longer the only way. Those lines are left as written: D-246
+> is not accepted yet, so [D-139](DECISIONS.md#d-139--the-four-parts-of-the-specification-are-corrected-in-place-where-a-fact-is-wrong-or-an-accepted-decision-settled-it-and-the-original-words-stay-beside-the-correction) does not correct them in place.
 
 | Field | Value |
 |---|---|

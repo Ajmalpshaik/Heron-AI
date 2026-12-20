@@ -15,7 +15,7 @@ flowchart TD
     C["<b>Capability</b><br/>what is to be done"]
     F["<b>Fragment</b><br/>the C# that does it, and its card"]
     PR["<b>Proof</b><br/>a named real model · a negative case<br/>a fingerprint · a person signs"]
-    SW{{"<b>A change?</b><br/>only from a PROVEN fragment — D-117<br/>only while the Changes switch is on,<br/>and Admin or Publish if it needs one"}}
+    SW{{"<b>A change?</b><br/>not PROVEN: always asked Keep or Discard — D-246<br/>only while the Changes switch is on,<br/>and Admin or Publish if it needs one"}}
     A(["<b>The answer</b><br/>the model untouched"])
     K{{"<b>Ask to Keep</b> on?<br/>then Revit asks Keep or Discard<br/>Discard rolls it all back"}}
     U(["<b>One named undo entry</b><br/>Heron: …"])
@@ -56,7 +56,7 @@ Capability -> provided by a Fragment: the C# that does it, and its card
 Proof (named real model, negative case, fingerprint, signed by a person) -> the fragment is PROVEN,
   until its code changes
 A change? no, a read -> the answer, the model untouched
-          yes        -> only from a PROVEN fragment (D-117; a DRAFT gets one asked try-once, D-119)
+          yes        -> not PROVEN: always asked Keep or Discard, and refused if PUBLISH or ADMIN (D-246)
                      -> only while the Changes switch is on (and Admin or Publish if it needs one)
                      -> Ask to Keep on: Revit asks Keep or Discard; Discard rolls it all back
                      -> Keep, or Ask to Keep off -> one named undo entry, "Heron: ..."
@@ -115,8 +115,8 @@ A change? no, a read -> the answer, the model untouched
 | **Changes switch** | The **Changes** switch in Heron's Settings window - on the ribbon until 2026-11-07, [D-150](decisions/D-150.md) - `write.enabled` in `heron.config` until 2026-11-16, and since [D-166](decisions/D-166.md) held in Revit's memory, set only there and off whenever Revit starts. Off by default: Heron reads the model and changes nothing until it is on. [D-19](DECISIONS.md) |
 | **Admin / Publish switches** | Two more switches in Heron's Settings window ([D-150](decisions/D-150.md)), off by default, that only the owner turns on. A fragment declared `ADMIN` or `PUBLISH` runs only while its own switch is on, as well as Changes. [D-106](DECISIONS.md) |
 | **Ask to Keep** | The switch in Heron's Settings window ([D-150](decisions/D-150.md)), `write.askBeforeKeeping`, that decides whether Revit asks **Keep or Discard** before a change from the chat is kept. **Off by default**: the change is then kept at once, still as one undo entry. [D-138](DECISIONS.md) |
-| **Keep or Discard** | Revit's own question after a change from the chat has run, while Ask to Keep is on. What the change added and changed is selected and isolated in the active view, when that model is the one in front, and nothing is kept until the modeller presses Keep; Discard, Esc or closing the box rolls the whole change back. A third link keeps this change and the rest of the same chat's job on the same model without asking, until ten quiet minutes pass; a publish and a DRAFT's one run are asked every time. A Discard is the modeller's answer, never retried. [D-126](DECISIONS.md), [D-138](DECISIONS.md) |
-| **Try-once** | A `DRAFT` fragment's one run on the saved model in front, behind the Keep or Discard box, only when the modeller asks: `python mcp/client/heron_bridge_client.py try-once <fragment>`. The modeller judges it; a run kept after checking can be the positive case of its proof. [D-119](DECISIONS.md), [D-120](DECISIONS.md), [D-121](DECISIONS.md), [D-122](DECISIONS.md) |
+| **Keep or Discard** | Revit's own question after a change from the chat has run, while Ask to Keep is on. What the change added and changed is selected and isolated in the active view, when that model is the one in front, and nothing is kept until the modeller presses Keep; Discard, Esc or closing the box rolls the whole change back. A third link keeps this change and the rest of the same chat's job on the same model without asking, until ten quiet minutes pass; a publish and a change from a fragment no current proof stands behind are asked every time ([D-246](decisions/D-246.md)). A Discard is the modeller's answer, never retried. [D-126](DECISIONS.md), [D-138](DECISIONS.md) |
+| **Try-once** | A `DRAFT` fragment's one run on the saved model in front, behind the Keep or Discard box, only when the modeller asks: `python mcp/client/heron_bridge_client.py try-once <fragment>`. The modeller judges it; a run kept after checking can be the positive case of its proof. Since [D-246](decisions/D-246.md) it is no longer the only way a DRAFT keeps a change: `revit_change` sends one behind the same box. [D-119](DECISIONS.md), [D-120](DECISIONS.md), [D-121](DECISIONS.md), [D-122](DECISIONS.md) |
 | **Run record** | One file per fragment write, written by the add-in under `%LOCALAPPDATA%\Heron\runs` (`HeronPaths.Runs`, DERIVED): every element the change touched and its whole reply, named by its workflow id. The chat is given only a short report and pages the rest with `heron_run_record`; files older than `runs.retainDays` are pruned. Not the audit trail, which is DATA and never pruned. |
 | **Run clock** | A check the add-in puts into a fragment's code, so a fragment that never ends is stopped, rolled back and answered before the bridge stops waiting for it. [D-129](DECISIONS.md) |
 | **Run guard** | Revit's own events, listened to only while a Heron job runs, so a job cannot save, sync, export or print a model that was already open, or start a new document, unless its operation's level allows it — Constitution Article 10 held in code (`HeronRunGuard.cs`, `HeronRunPolicy.cs`). |
@@ -131,7 +131,7 @@ A change? no, a read -> the answer, the model untouched
 | **Negative case** | The half of a proof that runs where the fragment should find nothing — another level, a category the model lacks — and checks that it does. Without it a fragment that ignores its input looks the same as one that works. |
 | **Tracking** | The substitute for a negative case where none can exist, as for an agent that lists whatever model it is given: the answer must follow the input across two models, or across several values of one argument. [D-53](DECISIONS.md) |
 | **Fingerprint** | A hash of a fragment's own implementation, or an add-in agent's source, taken when the proof is signed. If the code changes, the proof reads **stale** — evidence about code that has since moved on. |
-| **`PROVEN`** | A fragment's `heron-status` once it carries a proof that still matches its code. `revit_change` runs only a `PROVEN` capability whose proof still stands. [D-117](DECISIONS.md) |
+| **`PROVEN`** | A fragment's `heron-status` once it carries a proof that still matches its code - a label, not a lock: `revit_change` keeps a change unasked only from a `PROVEN` capability whose proof still stands, sends any other `MODIFY` one behind Keep or Discard, and refuses an unproven `PUBLISH` or `ADMIN` one. [D-246](decisions/D-246.md), which superseded [D-117](DECISIONS.md) |
 | **`DRAFT`** | A fragment's, skill's or module's `heron-status` before proof: new, or set back when its code changed under its proof. Count both: `grep -h '^heron-status:' brain/fragments/*/fragment.yaml \| sort \| uniq -c`. |
 | **Proof draft** | The evidence a validation run gathered, arranged as a proof and left **unsigned** for a person — `brain/proof-drafts/` for fragments, `brain/agent-proof-drafts/` for add-in agents. The machine never signs. |
 | **Proof on another release** | A further run of a `PROVEN` fragment on one more Revit release, signed as an entry of its `proof.releases`; a second route is signed the same way. [D-131](DECISIONS.md) |
@@ -146,7 +146,7 @@ A change? no, a read -> the answer, the model untouched
 | **Embedding** | A vector representation of text, used for semantic similarity search. Heron computes them on the PC, never in a cloud ([D-24](DECISIONS.md)): one built-in character-pattern backend that needs nothing installed and matches spelling, not meaning ([`heron_embed.py`](../brain/heron_embed.py)). A trained model2vec model was used where installed until [D-203](decisions/D-203.md) removed it on 2026-11-26. |
 | **Hybrid search** | Combining keyword and vector search, then fusing the rankings. What [`heron_retrieve.py`](../brain/heron_retrieve.py) does: a hard filter first (scope, Revit release), then word match (SQLite FTS5) and meaning, fused by reciprocal rank. An optional re-ranker that re-read the top of the list was removed by [D-201](decisions/D-201.md). [05 §4](05-heron-brain.md) |
 | **Golden file test** | A test that compares output against a recorded expected result. How "never break a working version" is enforced. [13 §4](13-testing-and-quality.md) |
-| **Sandbox** | In the specification, an isolated environment — a detached model copy — where unproven code runs before it is allowed near a live project. **Heron has none by that name today.** The runner that watches a new agent's first run was renamed *watched, not contained*, because it isolates nothing ([D-84](DECISIONS.md)); and a `DRAFT` fragment's first run is its one *try-once* on the saved model in front, behind Keep or Discard ([D-119](DECISIONS.md), [D-121](DECISIONS.md)). |
+| **Sandbox** | In the specification, an isolated environment — a detached model copy — where unproven code runs before it is allowed near a live project. **Heron has none by that name today.** The runner that watches a new agent's first run was renamed *watched, not contained*, because it isolates nothing ([D-84](DECISIONS.md)); and a new or fixed fragment is tried first in a fresh file Heron opens, then runs on the saved model in front only behind Keep or Discard ([D-246](decisions/D-246.md), [D-121](DECISIONS.md)). |
 | **Prompt injection** | Instructions hidden in content the system reads (a family name, an imported document) attempting to make the model act on them. Countered by Golden Rule 19. |
 | **Audit log** | The append-only structured record of every significant action. What makes invisible background work acceptable. The add-in writes its own; the brain writes a second for what it answered without Revit ([D-62](DECISIONS.md)). [12 §5](12-security-and-permissions.md) |
 
@@ -217,9 +217,9 @@ A change? no, a read -> the answer, the model untouched
 | **L4 PROVEN** | `PRODUCTION` | `MODIFY` unattended |
 
 **This band is part of the proposed model, not what a change from the chat obeys today.** That rule is
-narrower and set elsewhere: `revit_change` runs a `PROVEN` capability only, while the Changes switch is on
-([D-117](DECISIONS.md), [D-19](DECISIONS.md)); Revit asks Keep or Discard only while Ask to Keep is on,
-and it is off by default — the one exception the [Constitution](../HERON_CONSTITUTION.md)'s Article 9
+narrower and set elsewhere: `revit_change` runs a capability while the Changes switch is on
+([D-19](DECISIONS.md)), and one not `PROVEN` only behind Revit's Keep or Discard box ([D-246](decisions/D-246.md)); for a
+`PROVEN` one Revit asks Keep or Discard only while Ask to Keep is on, and it is off by default — the one exception the [Constitution](../HERON_CONSTITUTION.md)'s Article 9
 records ([D-138](DECISIONS.md)). No fragment has reached `PRODUCTION`.
 
 **Permission levels:** `READ` · `ANALYZE` · `SUGGEST` · `EXECUTE` · `MODIFY` · `PUBLISH` · `ADMIN`

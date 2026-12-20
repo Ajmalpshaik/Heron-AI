@@ -29,6 +29,11 @@ or Discard** ([D-119](../../docs/DECISIONS.md)). A kept one is the positive case
 and writes the ordinary `runs/<fragment>.json` with the kept run in the positive's place. `heron_validate.py`'s `draft` and
 `accept` refuse it if it was discarded, or if the fragment's code has changed since it ran.
 
+**Only `try-once` writes this record.** Since [D-246](../../docs/decisions/D-246.md) an unproven card's
+change also runs through `revit_change` behind the same Keep or Discard box, but a change kept that way
+leaves no `once.json`, so `validate --kept` cannot use it as the positive case yet - *PROVEN by use* is
+owed ([row 5b-2301](../../docs/fragment-issues/row-5b-2301.md)).
+
 ## A further release, and a second route
 
 `<fragment>@2025.yaml` and `runs/<fragment>@2025.json` are a fragment already PROVEN, run again on **one

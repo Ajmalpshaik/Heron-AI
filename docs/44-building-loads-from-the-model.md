@@ -34,6 +34,10 @@ builds starts DRAFT ([D-30](DECISIONS.md)).
 > PART (its Space half PASSED). The re-run is §12.9's list.
 > Every load is a design aid until the engineer's comparison §10 names has been made.
 >
+> **Since 2026-12-20 ([D-246](decisions/D-246.md)):** no change is refused for want of a proof any more - a `MODIFY` writer no
+> current proof stands behind runs through `revit_change` behind Revit's Keep or Discard box, on the saved
+> model in front; only an unproven `PUBLISH` or `ADMIN` one is refused. The two dated notes below are history.
+>
 > **Checked 2026-10-18 - Finalize wrote nothing that day.** Its first write, `SET_PARAMETER_VALUES_BY_ID`,
 > went to version 3 and DRAFT on 2026-10-17 (#583; its proof was owed in
 > [group FE](needs-checking/group-fe.md)), its diffuser write `SET_AIR_TERMINAL_FLOW` was DRAFT
@@ -69,7 +73,7 @@ flowchart TD
     LP["<b>Companion · Loads panel</b><br/>Recalculate · 3D view<br/>The take-off is right"]
     RP["<b>heron_loads_report</b><br/>the sheet: HTML · CSV<br/>PDF by Edge or Chrome"]
     FN["<b>Finalize</b> · MODIFY<br/>reads the model again<br/>refuses if it moved"]
-    RC["<b>revit_change's own body</b><br/>SET_PARAMETER_VALUES_BY_ID<br/>SET_AIR_TERMINAL_FLOW<br/><i>each kept only while its card is PROVEN · D-117</i>"]
+    RC["<b>revit_change's own body</b><br/>SET_PARAMETER_VALUES_BY_ID<br/>SET_AIR_TERMINAL_FLOW<br/><i>not PROVEN: behind Keep or Discard · D-246</i>"]
 
     U ==>|revit_building_loads| RD
     SP ==> RD
@@ -116,7 +120,7 @@ Companion - Loads panel  Recalculate, 3D view, The take-off is right
    |-- Report    ->  heron_loads_report: HTML, CSV, a PDF by Edge or Chrome
    |-- Finalize  (MODIFY, Changes on)  reads the model again, refuses if it moved
                      ->  revit_change's own body: SET_PARAMETER_VALUES_BY_ID, then SET_AIR_TERMINAL_FLOW
-                         (each kept only while its card is PROVEN - D-117)
+                         (a card not PROVEN: behind Revit's Keep or Discard box - D-246)
                      ->  the Spaces' loads and airflow, the diffusers' flows - back in Revit
 ```
 
@@ -129,7 +133,7 @@ Companion - Loads panel  Recalculate, 3D view, The take-off is right
 | Recalculate | runs the brain again on the take-off the panel holds, with the inputs as edited | No |
 | The take-off is right | gate 1: records the modeller's check against this take-off; until then the sheet says DRAFT and Finalize is shut | No |
 | Report | asks where, then writes the sheet - HTML, CSV, the take-off CSV, and a PDF when Edge or Chrome is found | No - files on this PC |
-| Finalize | reads the model again and refuses if the geometry moved; writes the Spaces' loads and airflow, then the diffusers' flows; reads them back; makes the Spaces schedule once | **Yes** - `companion_loads_finalize`, `MODIFY`. Refused whenever either writer's card is not PROVEN (D-117) |
+| Finalize | reads the model again and refuses if the geometry moved; writes the Spaces' loads and airflow, then the diffusers' flows; reads them back; makes the Spaces schedule once | **Yes** - `companion_loads_finalize`, `MODIFY`. A writer whose card is not PROVEN runs behind Revit's Keep or Discard box (D-246; under D-117 it was refused) |
 
 ---
 
