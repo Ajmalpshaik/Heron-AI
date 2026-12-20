@@ -3317,6 +3317,9 @@ def cmd_try_once(name, values=None, session=None, in_document=None):
 
     print("")
     print("    %s  %s" % ("KEPT" if kept else "DISCARDED", reply.get("asking") or ""))
+    if reply.get("unsavedSays"):
+        # D-247: the run went ahead on unsaved work - the owner's switch is off.
+        print("    %s" % reply.get("unsavedSays"))
     print("    document: %s" % (reply.get("document") or "(unnamed)"))
     provides = reply.get("provides") or {}
     # Code, and the card's own constants, are named once and not printed - the

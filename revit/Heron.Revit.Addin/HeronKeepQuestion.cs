@@ -453,7 +453,8 @@ namespace Heron.Revit.Addin
             var text = opening
                 + ", and a tool that has never been proved runs only on a saved model - so "
                 + "if it froze Revit, reopening the model would lose nothing. Nothing was "
-                + "run. Save the model, then ask again.";
+                + "run. Save the model, then ask again - or turn \"Save before unproven tools\" "
+                + "off in Heron's Settings to stop this check until Revit restarts.";
 
             if (!neverSaved && fileWritten.HasValue)
             {
@@ -461,6 +462,20 @@ namespace Heron.Revit.Addin
                       + "changed again by itself - save it once more and ask again.";
             }
             return text;
+        }
+
+        /// <summary>
+        /// D-247's one sentence, said in front of the verdict when an unproven
+        /// tool ran on a model with unsaved work because the owner turned
+        /// "Save before unproven tools" off in Heron's Settings. It names the
+        /// cost D-121 guarded against, so the switch never reads as free.
+        /// </summary>
+        internal static string UnsavedRunNote(string title, bool neverSaved)
+        {
+            var named = "\"" + Named(title) + "\"";
+            return (neverSaved ? named + " has never been saved" : named + " had unsaved changes")
+                 + " when this unproven tool ran - \"Save before unproven tools\" is off in "
+                 + "Heron's Settings. If a tool ever freezes Revit, work since the last save is lost.";
         }
 
         /// <summary>

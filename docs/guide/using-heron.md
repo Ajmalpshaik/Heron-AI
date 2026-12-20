@@ -91,6 +91,9 @@ Heron picks the fragment.
 - **`PROVEN` is a label, not a lock** ([D-246](../decisions/D-246.md)). A `DRAFT` fragment's change is
   kept only behind Revit's **Keep or Discard** box, on a saved model - Revit asks every time, whatever
   *Ask to Keep* says - and a `DRAFT` that publishes or administers is refused until it is proved.
+  Tired of saving first? Turn **Save before unproven tools** off in Heron's **Settings**: the `DRAFT` then
+  runs on unsaved work too, its reply says so, and the check is on again when Revit restarts
+  ([D-247](../decisions/D-247.md)).
 - A fragment found wrong in the middle of a job is fixed only after you say yes, tried in a fresh file
   first, and then used on your model behind that box; you do not wait for a proof or a merge.
 

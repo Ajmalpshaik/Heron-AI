@@ -929,6 +929,103 @@ namespace Heron.Revit.Addin
     }
 
     /// <summary>
+    /// Turns "Save before unproven tools" on or off - D-247, the owner's
+    /// switch of 2026-12-20. On, an unproven tool's run behind the Keep or
+    /// Discard box waits for a saved model with nothing unsaved (D-121). Off,
+    /// it runs on unsaved work too, and its reply says so once.
+    ///
+    /// SAFE ON, LIKE ASK TO DELETE: it asks on the way OFF, once, and never on
+    /// the way on. HELD IN REVIT'S MEMORY - ON whenever Revit starts - so no
+    /// file can turn it off. NO TRANSACTION and no element.
+    /// </summary>
+    [Transaction(TransactionMode.Manual)]
+    [Regeneration(RegenerationOption.Manual)]
+    public sealed class SaveFirstToggleCommand : IExternalCommand
+    {
+        public Result Execute(ExternalCommandData commandData, ref string message, ElementSet elements)
+        {
+            try
+            {
+                var needs = HeronPermissions.NeedsSavedModel();
+
+                if (needs)
+                {
+                    var asked = Question();
+                    var answer = HeronSwitchWindow.Ask(asked, HeronApplication.Log);
+
+                    // NULL IS NOT NO - WriteToggleCommand says why.
+                    if (!answer.HasValue) answer = AskPlainly(asked);
+
+                    if (answer != true)
+                    {
+                        HeronApplication.Log("Save before unproven tools toggle: offered, declined. Still on.");
+                        return Result.Cancelled;
+                    }
+                }
+
+                var now = HeronPermissions.SetNeedsSavedModel(!needs);
+                HeronApplication.Log("Save before unproven tools set to " + now + " from Heron's Settings.");
+                return Result.Succeeded;
+            }
+            catch (Exception ex)
+            {
+                HeronApplication.Log("Save before unproven tools toggle failed: " + ex);
+                message = "Could not change whether an unproven tool waits for a saved model, so it "
+                        + "is as it was. Revit said: " + ex.Message;
+                return Result.Failed;
+            }
+        }
+
+        /// <summary>
+        /// What turning the check off is asked as. Every line is true in the
+        /// code: the Keep or Discard box and the one undo step are untouched,
+        /// and the cost is the one D-121 named.
+        /// </summary>
+        private static HeronSwitchQuestion Question()
+        {
+            return new HeronSwitchQuestion
+            {
+                Name = "Save before unproven tools",
+                Icon = HeronApplication.KeepNotAskingIcon,
+                Headline = "Let unproven tools run on unsaved work?",
+                What = "An unproven tool runs without you saving first. Its reply says the model was unsaved.",
+                Promises = new[]
+                {
+                    "Revit still asks Keep or Discard as before.",
+                    "Ctrl+Z still undoes each change.",
+                },
+                Caution = "If a tool ever freezes Revit, work since your last save is lost.",
+                Note = "On again whenever Revit starts.",
+                TurnOn = "Stop the save check",
+                Decline = "Keep the save check",
+            };
+        }
+
+        /// <summary>
+        /// The same question with no window around it. TRUE to stop the check.
+        /// ENTER LANDS ON "KEEP THE SAVE CHECK" - the safe answer.
+        /// </summary>
+        private static bool AskPlainly(HeronSwitchQuestion asked)
+        {
+            var ask = new TaskDialog("Heron - " + asked.Name)
+            {
+                MainInstruction = asked.Headline,
+                MainContent = asked.What + "\n\n" + asked.Caution + "\n\n" +
+                              "Revit still asks Keep or Discard, and Ctrl+Z still takes each change " +
+                              "back as one step. This is on again whenever Revit starts.",
+                CommonButtons = TaskDialogCommonButtons.None,
+                AllowCancellation = true
+            };
+            ask.AddCommandLink(TaskDialogCommandLinkId.CommandLink1,
+                asked.TurnOn, "Unproven tools run on unsaved work until Revit restarts.");
+            ask.AddCommandLink(TaskDialogCommandLinkId.CommandLink2,
+                asked.Decline, "Save first, as now. Nothing changes.");
+            ask.DefaultButton = TaskDialogResult.CommandLink2;
+            return ask.Show() == TaskDialogResult.CommandLink1;
+        }
+    }
+
+    /// <summary>
     /// Heron's Settings - D-150. Opens the window that holds the four switches
     /// the ribbon used to carry: Changes, Admin, Publish and Ask to Keep - and,
     /// since D-150's amendment of 2026-11-08, the Companion's.
@@ -959,9 +1056,9 @@ namespace Heron.Revit.Addin
         }
 
         /// <summary>
-        /// The six switches: the four in the order the ribbon carried them,
-        /// then Ask to Delete (D-197) and the Companion's (D-150 and its
-        /// amendment of 2026-11-08).
+        /// The seven switches: the four in the order the ribbon carried them,
+        /// then Ask to Delete (D-197), Save before unproven tools (D-247) and
+        /// the Companion's (D-150 and its amendment of 2026-11-08).
         /// </summary>
         internal static HeronSetting[] Settings()
         {
@@ -1030,6 +1127,21 @@ namespace Heron.Revit.Addin
                         ? HeronApplication.KeepAskingIcon : HeronApplication.KeepNotAskingIcon,
                     Toggle = () => Run(new AskToDeleteToggleCommand()),
                 },
+                // THE SEVENTH ROW - D-247: Save before unproven tools, beside
+                // Ask to Delete. Held in this Revit's memory and ON at every
+                // start; safe ON, so its colour is Ask to Delete's.
+                new HeronSetting
+                {
+                    Name = "Save before unproven tools",
+                    Line = () => HeronPermissions.NeedsSavedModel()
+                        ? "An unproven tool runs only on a saved model."
+                        : "Off: unproven tools run on unsaved work too.",
+                    IsOn = HeronPermissions.NeedsSavedModel,
+                    OnIsRisky = false,
+                    Icon = () => HeronPermissions.NeedsSavedModel()
+                        ? HeronApplication.KeepAskingIcon : HeronApplication.KeepNotAskingIcon,
+                    Toggle = () => Run(new SaveFirstToggleCommand()),
+                },
                 // THE FIFTH ROW - D-150's amendment of 2026-11-08: the
                 // Companion's switch left the arrow under its ribbon button and
                 // sits here with the others. Read from the SHARED setting, not
@@ -1085,8 +1197,8 @@ namespace Heron.Revit.Addin
             TaskDialog.Show("Heron - Settings",
                 "The Settings window could not open.\n\n" + lines + "\n" +
                 "Changes, Admin and Publish are held in this Revit only, and are off " +
-                "again whenever Revit starts; Ask to Delete is held the same way, and is on " +
-                "again whenever Revit starts. Ask to Keep and the Companion are also in " +
+                "again whenever Revit starts; Ask to Delete and Save before unproven tools are " +
+                "held the same way, and are on again whenever Revit starts. Ask to Keep and the Companion are also in " +
                 HeronConfig.FilePath + ".");
         }
     }
