@@ -287,7 +287,7 @@
 | [D-241](#d-241--a-hand-run-fills-a-second-set-of-elements-from-the-first-only-with-keep-chain-as-the-batch-run-does) | A hand run fills a second set of elements from the first only with keep-chain, as the batch run does | ✅ Accepted · 2026-12-03 |
 | [D-242](#d-242--a-chat-never-deletes-a-revit-link---its-type-or-a-placement---until-a-revit-run-shows-a-rollback-brings-one-back) | A chat never deletes a Revit link - its type or a placement - until a Revit run shows a rollback brings one back | ✅ Accepted · 2026-12-03 |
 | [D-245](#d-245--the-owners-standing-family-rules-are-herons-family-defaults-said-once-at-the-start-of-each-family-the-yes-to-that-list-covers-the-housekeeping-and-reloads-it-names-and-revits-own-delete-box-still-stands) | The owner's standing family rules are Heron's family defaults, said once at the start of each family; the yes to that list covers the housekeeping and reloads it names, and Revit's own Delete box still stands | ⏳ Proposed · 2026-12-18 |
-| [D-246](decisions/D-246.md) | Proving is a label, not a lock: an unproven tool that changes the model runs behind Revit's Keep or Discard box, and a new or fixed tool is asked for first and tried in a fresh file | ⏳ Proposed · 2026-12-20 |
+| [D-246](#d-246--proving-is-a-label-not-a-lock-an-unproven-tool-that-changes-the-model-runs-behind-revits-keep-or-discard-box-and-a-new-or-fixed-tool-is-asked-for-first-and-tried-in-a-fresh-file) | Proving is a label, not a lock: an unproven tool that changes the model runs behind Revit's Keep or Discard box, and a new or fixed tool is asked for first and tried in a fresh file | ⏳ Proposed · 2026-12-20 |
 
 ## Format
 
