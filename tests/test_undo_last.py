@@ -197,6 +197,23 @@ def wiring():
           "and no keep anywhere is made without the chat that kept it - %d keep(s) found%s"
           % (found_keeps, "" if not chatless else ", without one in " + ", ".join(chatless)))
 
+    print("\n1b. a save or export that left no undo entry does not hide the change before it")
+    check(re.search(r"watch\.SendsOut\s*=\s*sendsOut\s*;", run) is not None
+          and in_order(run, "using (var watch = Watch(target, name, label))",
+                       "watch.SendsOut = sendsOut;", "watch.ReadBefore("),
+          "a fragment job's runner marks its watch as a Publish job (a save, an export) "
+          "before the job starts")
+    check(re.search(r"if\s*\(\s*watch\s*!=\s*null\s*&&\s*watch\.SendsOut\s*&&\s*counted\s*==\s*0"
+                    r"\s*&&\s*read\s*\)\s*Undo\.KeptNoEntry\(key,", keep) is not None
+          and in_order(keep, "Undo.KeptNoEntry(key,", "else", "Undo.Kept(key,"),
+          "the keep tells the guard KeptNoEntry only for a Publish job Revit counted nothing in "
+          "AND whose every change was read; every other keep is told as it always was")
+    guard_src = NOTE.code_only(NOTE.read(RULE) or "")
+    none_kept = NOTE.body_of(guard_src, "internal void KeptNoEntry(")
+    check(bool(none_kept) and "_byDocument[" not in none_kept and ".State =" not in none_kept
+          and "_outstanding" not in none_kept and "Trim(" not in none_kept,
+          "KeptNoEntry replaces no entry and moves no state: the keep before it stays as it was")
+
     print("\n2. the permanent listener tells it every change, before the witness's early return")
     listener = NOTE.body_of(code, "void OnDocumentChanged(")
     check(in_order(listener, "try", "if (Undo.Any) HearForUndo(e);",

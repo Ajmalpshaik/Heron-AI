@@ -1074,6 +1074,10 @@ namespace Heron.Revit.Addin
                 using (var group = new TransactionGroup(target, label))
                 using (var changed = new RevitChangedSet(app.Application, target, label))
                 {
+                    // A PUBLISH JOB (a save, an export) goes outside the model:
+                    // the keep tells the undo guard, which does not let a save
+                    // that changed nothing hide the change before it.
+                    watch.SendsOut = sendsOut;
                     watch.ReadBefore(witnessBefore.Values, notTheChange);
                     group.Start();
 
@@ -3651,8 +3655,16 @@ namespace Heron.Revit.Addin
             try
             {
                 var key = watch == null || watch.Document == null ? WitnessKey(doc) : watch.Document;
-                Undo.Kept(key, watch == null ? null : watch.Job, watch == null ? null : watch.Label,
-                          DateTime.Now, counted, read, chat, RevitDispatcher.RunningWorkflow);
+
+                // A SAVE OR EXPORT THAT REVIT COUNTED NOTHING IN left no entry in
+                // Revit's undo list, so it covers nothing: the keep before it is
+                // still what Undo takes, and the guard must go on saying so. Only
+                // a Publish job, only when every change it reported was read.
+                if (watch != null && watch.SendsOut && counted == 0 && read)
+                    Undo.KeptNoEntry(key, watch.Job, watch.Label, DateTime.Now);
+                else
+                    Undo.Kept(key, watch == null ? null : watch.Job, watch == null ? null : watch.Label,
+                              DateTime.Now, counted, read, chat, RevitDispatcher.RunningWorkflow);
             }
             catch (Exception ex)
             {

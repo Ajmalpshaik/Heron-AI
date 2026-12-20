@@ -148,6 +148,7 @@ namespace Heron.Revit.Addin
             internal bool Twin;         // an earlier keep here carried the same Label
             internal HashSet<string> Earlier;   // the labels of the keeps before this one
             internal long Touched;
+            internal DateTime SavedAt;  // a save or export that left no undo entry came after it, or default
         }
 
         /// <summary>An Undo that was posted and has not been seen to run.</summary>
@@ -284,6 +285,45 @@ namespace Heron.Revit.Addin
             Trim();
             Say("kept, " + counted.ToString(CultureInfo.InvariantCulture) + " element(s) counted"
                 + (read ? "" : ", not all read"), null, document, before, entry);
+        }
+
+        /// <summary>
+        /// A job that goes OUTSIDE the model - a save, an export - ran, and
+        /// Revit counted no element added, changed or deleted in it (all of
+        /// it read). It left no entry in Revit's undo list, so it is not
+        /// "Heron's last change": the keep before it is still what Undo
+        /// takes, and is left exactly as it was - not replaced by a "changed
+        /// nothing" entry (issue session-20261220 S3: a move, then a save,
+        /// and `revit_undo_last` said there was nothing of Heron's to undo
+        /// while Revit's Undo still took the move back).
+        ///
+        /// WHAT IT DOES NOT TOUCH is every refusal: an Undo already sent stays
+        /// outstanding, a modeller's edit, a sync or a doubt made earlier or
+        /// later still covers the keep before it, and a model Heron could not
+        /// name still makes every model refuse. Only the one thing this job
+        /// did - nothing, in Revit's undo list - is not recorded as a change.
+        /// A save itself is never undone: Undo takes back the change, and the
+        /// file on disk keeps it (the server says so on the save's reply).
+        ///
+        /// WHETHER REVIT ADDS NO ENTRY FOR THE EMPTY GROUP the job ran in is
+        /// the modeller's own observation (a save after a move, Undo still
+        /// took the move) and is NOT yet a recorded run - NEEDS-CHECKING Group NU.
+        /// </summary>
+        internal void KeptNoEntry(string document, string job, string label, DateTime keptAt)
+        {
+            if (string.IsNullOrEmpty(document) || string.IsNullOrEmpty(label))
+            {
+                // A keep Heron cannot place is a change it cannot account for.
+                Doubt(null, "Heron kept a job in a model it could not name");
+                return;
+            }
+
+            // Only the time of the save is noted, so the sentence for an Undo
+            // can say the saved file keeps the change. No state moves.
+            var entry = Of(document);
+            if (entry != null) entry.SavedAt = keptAt;
+            Say("kept, left no undo entry (a save or export): '" + job + "' at " + At(keptAt)
+                + ", the keep before it stays", null, document, entry, entry);
         }
 
         /// <summary>
@@ -721,7 +761,7 @@ namespace Heron.Revit.Addin
             if (entry == null) return "";
             return "Revit's own Undo was sent for " + Named(entry) + ". Heron has seen nothing "
                  + "change this model since. Revit runs it as soon as this answer is back: look "
-                 + "at the model. Ctrl+Y (Redo) puts it back.";
+                 + "at the model. Ctrl+Y (Redo) puts it back." + SaveNote(entry);
         }
 
         /// <summary>
@@ -735,7 +775,21 @@ namespace Heron.Revit.Addin
             if (refusal != null || entry == null)
                 return "No - Undo would not be sent now. " + (refusal ?? "") + OnlyChecked;
             return "Yes - Undo would be sent now, for " + Named(entry) + ": Heron has seen "
-                 + "nothing change this model since." + OnlyChecked;
+                 + "nothing change this model since." + SaveNote(entry) + OnlyChecked;
+        }
+
+        /// <summary>
+        /// What a save after the keep means for Undo: a save is never undone -
+        /// Undo takes the change back in the open model, and the file on disk
+        /// keeps it until the model is saved again. Empty when none came after.
+        /// </summary>
+        private static string SaveNote(Entry entry)
+        {
+            if (entry == null || entry.SavedAt == default(DateTime)) return "";
+            return " A save at " + At(entry.SavedAt) + " came after that change and left nothing "
+                 + "of its own to undo. A save cannot be undone: Undo takes the change back in "
+                 + "the open model, and the saved file on disk keeps it until the model is saved "
+                 + "again.";
         }
 
         private static string Named(Entry entry)

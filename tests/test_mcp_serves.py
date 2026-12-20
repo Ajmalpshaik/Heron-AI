@@ -3602,6 +3602,9 @@ async def exercise_view_image(module):
         check(idempotent is True, "sent as a read, safe to ask again")
         check(not [k for k in args if "path" in k.lower() or "folder" in k.lower()],
               "and no path or folder travels with it: the add-in picks its own")
+        check("document" not in args and "documentPath" not in args,
+              "a chat that has pinned nothing names no model: the add-in takes the one in "
+              "front, as before - found %r" % args)
 
         revit.reply = dict(PICTURE_REPLY, mode="elements", view="{3D}", viewType="ThreeD",
                            shown=2, leftOut="311 is a datum (Levels)")
@@ -3803,6 +3806,47 @@ async def exercise_view_image(module):
               "a picture file left on this PC is said, never left unannounced")
 
         await exercise_picture_to_model(revit, call)
+
+        # THE PINNED MODEL, NOT THE WINDOW IN FRONT (Constitution 12b, session
+        # 20261220 S3): a chat pinned to a family, with the project clicked in
+        # Revit, was told "There is no view called 'Sheet'" about the PROJECT -
+        # the picture request named no model, so the add-in searched the one in
+        # front. It now names the pinned model, by title and by path, as every
+        # write does (D-74); the add-in pictures that one or refuses naming both.
+        module.pinned.forget()
+        module.pinned.check({"ok": True, "document": "TRG_TB_A0_QPDC",
+                             "documentPath": "C:/fam/TRG_TB_A0_QPDC.rfa",
+                             "creationGuid": "guid-family"})
+        revit.reply = dict(PICTURE_REPLY, document="TRG_TB_A0_QPDC",
+                           documentPath="C:/fam/TRG_TB_A0_QPDC.rfa",
+                           creationGuid="guid-family")
+        asked_before = len(revit.asked)
+        said, images = await call({"view": "Sheet"})
+        sent = revit.asked[-1][1] if len(revit.asked) > asked_before else {}
+        check(len(images) == 1 and sent.get("document") == "TRG_TB_A0_QPDC"
+              and sent.get("documentPath") == "C:/fam/TRG_TB_A0_QPDC.rfa"
+              and sent.get("view") == "Sheet",
+              "with a chat pinned to a family, the picture request names that family by "
+              "title and path - found %r" % (sent,))
+        for ask in ({"elements": "310"}, {"view": "Front", "around": "310"}):
+            asked_before = len(revit.asked)
+            await call(ask)
+            sent = revit.asked[-1][1] if len(revit.asked) > asked_before else {}
+            check(sent.get("document") == "TRG_TB_A0_QPDC" and sent.get("documentPath"),
+                  "and so does an elements picture or a region: %r" % (sorted(ask),))
+
+        # THE ADD-IN'S REFUSAL (the pinned model is open but not in front)
+        # comes back word for word, with no image - never a picture of the
+        # model in front.
+        behind = ('This chat is pinned to "TRG_TB_A0_QPDC", and "QPDC-MCC" is the model in '
+                  'front in Revit now. NOTHING was pictured. Bring "TRG_TB_A0_QPDC" to the '
+                  "front in Revit and ask again.")
+        revit.reply = {"ok": False, "error": "document_not_in_front", "message": behind}
+        said, images = await call({"view": "Sheet"})
+        check(not images and said == behind,
+              "a pinned model that is not in front is the add-in's refusal, word for word, "
+              "with no image: %r" % said)
+        module.pinned.forget()
 
         # THE NEGATIVES: what comes back with no picture in it.
         revit.reply = dict(PICTURE_REPLY, png="not a picture at all")
