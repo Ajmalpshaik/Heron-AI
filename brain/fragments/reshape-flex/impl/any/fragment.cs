@@ -302,10 +302,25 @@ if (refused.Length == 0)
             var isStraight = leave.DotProduct(straight) > Math.Cos(Math.PI / 180.0)
                 && arrive.DotProduct(straight) > Math.Cos(Math.PI / 180.0);
 
+            // VERSION 2 - A TIGHT OFFSET STAYS TWO POINTS (Ajmal PS, 2026-12-20,
+            // "Yes, change it"). Group TM: on a d200 flex 237 mm and 347 mm
+            // apart the 11-point S drew NO better in 3D than 4 points (TM
+            // pictures), and in QPDC the 2-point flex drew fine once there was
+            // room. So where the ends face the same way with under 1.5 x the
+            // size straight between them, no bend points are added: the flex
+            // is two points with its ends aimed, and the room warning below
+            // says what does help.
+            var tightOffset = sizeFt > 0 && leave.DotProduct(arrive) > Math.Cos(Math.PI / 6.0)
+                && chord.DotProduct(leave) < 1.5 * sizeFt;
+
             newPoints.Add(p0);
             if (isStraight)
             {
                 how = "straight - the two ends face each other, so two points";
+            }
+            else if (tightOffset)
+            {
+                how = "two points, ends aimed - too tight for a smooth S, which draws no better here";
             }
             else
             {
@@ -343,7 +358,8 @@ if (refused.Length == 0)
         // fine - Ajmal PS: "its worked". So when the two ends face the same
         // way (an offset), the straight distance along that way is measured
         // and a warning given under 1.5 x the size: 300 mm at d200, which
-        // puts 237 under and 347 over. A warning only - it still reshapes.
+        // puts 237 under and 347 over. A warning only - it still reshapes
+        // (version 2: in the smooth shape, as two points).
         if (sizeFt > 0 && leave.DotProduct(arrive) > Math.Cos(Math.PI / 6.0))
         {
             var room = chord.DotProduct(leave);
