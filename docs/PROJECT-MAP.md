@@ -411,8 +411,10 @@ the library.**
 - Heron reads the model and changes nothing until the **Changes** switch is on, in Heron's Settings
   window ([D-150](decisions/D-150.md)) — `write.enabled`, **`false`** by default whatever the fragment
   says ([D-19](DECISIONS.md)).
-- With it on, a change from the chat runs only a `PROVEN` capability whose proof still stands
-  ([D-117](DECISIONS.md)), inside one named `TransactionGroup` that is one entry in Revit's undo list.
+- With it on, a change from the chat runs inside one named `TransactionGroup` that is one entry in
+  Revit's undo list. One from a capability no current proof stands behind runs only behind Revit's
+  Keep or Discard box, and is refused when it is `PUBLISH` or `ADMIN` ([D-246](decisions/D-246.md), which superseded
+  [D-117](DECISIONS.md)).
 - While **Ask to Keep** is on, Revit shows the change and asks **Keep or Discard** before it is kept
   ([D-126](DECISIONS.md), [D-138](DECISIONS.md)).
 - **All six rows of [Group D](needs-checking/group-d.md) passed on 2026-10-17 in Revit 2024** — `D3`,

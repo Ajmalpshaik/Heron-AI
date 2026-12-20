@@ -69,6 +69,13 @@ Requirement -> Librarian -> Existing Skill/Fragment Search -> Architecture
 
 The pipeline should also be **resumable**. Failing at the Build stage after twelve stages of work must not discard everything before it.
 
+> **As built (2026-12-20, [D-246](decisions/D-246.md)):** the modeller is asked first, in one line - *may I fix it?* or *may
+> I make one?* - and nothing is written before their yes. The new or fixed fragment is tried in a fresh
+> file Heron opens, never their model, and then used on their saved model from its own working copy's
+> command line, behind Revit's Keep or Discard box every time until it is proved; the pull request
+> follows, and the owner merges it. PROVEN is a label, signed later as before. The note below is how it
+> stood on 2026-10-18, kept as history.
+>
 > **As built (2026-10-18):** the new-tool path is the
 > [`heron-fragment-author`](../.claude/agents/heron-fragment-author.md) subagent, run by the host. It
 > searches first and widens an existing tool rather than adding a second. Then it writes the new
@@ -84,23 +91,24 @@ The pipeline should also be **resumable**. Failing at the Build stage after twel
 > A job of several steps with fragments that already exist, such as building a family, is a method the
 > chat reads from `heron_method` ([43](43-building-revit-families.md)).
 
-The new-tool path as it runs, beside the eighteen stages above. Nothing in it reaches production without
-a person, and the generated code meets a model once, behind the modeller's own Keep or Discard.
+The new-tool path as it runs, beside the eighteen stages above. Nothing in it is written without the
+modeller's yes, and the generated code meets their model only behind their own Keep or Discard.
 
 ```mermaid
 flowchart TD
-    ASK(["<b>The modeller</b><br/><i>make a tool for this</i>"])
+    ASK(["<b>The modeller</b><br/><i>make a tool for this</i><br/>asked first: may I make it? — D-246"])
     SUB["<b>heron-fragment-author</b>, run by the host<br/>searches the library first"]
     Q{{"Does a tool already do it, or nearly?"}}
     REUSE["Name it, or widen it<br/>nothing new is written"]
     DRAFT["<b>The new fragment, at DRAFT</b><br/>compiled for every release · routing checked<br/>a proof plan written · no Heron tool here reaches Revit"]
-    ONCE["<b>One run, only when the modeller asks</b><br/>try-once, on the saved model in front<br/>Revit asks Keep or Discard — D-119, D-121"]
-    PROOF["<b>The proof</b><br/>the kept run is its positive case, a rolled-back run its negative<br/>a person signs it — D-30, D-120"]
-    PROVEN(["<b>PROVEN</b><br/>revit_change may keep its change — D-117"])
+    FRESH["<b>Tried in a fresh file Heron opens</b><br/>never the modeller's model — D-246"]
+    ONCE["<b>Used on the modeller's saved model</b><br/>Revit asks Keep or Discard every time — D-246, D-121<br/>the pull request follows; the owner merges it"]
+    PROOF["<b>The proof, later</b><br/>a kept try-once is its positive case, a rolled-back run its negative<br/>a person signs it — D-30, D-120"]
+    PROVEN(["<b>PROVEN</b><br/>a label: its change is kept as any change is — D-246"])
 
     ASK --> SUB --> Q
     Q -->|"yes"| REUSE
-    Q -->|"no"| DRAFT --> ONCE --> PROOF -->|"a person promotes it"| PROVEN
+    Q -->|"no"| DRAFT --> FRESH --> ONCE --> PROOF -->|"a person promotes it"| PROVEN
 
     classDef user fill:#F7F5F2,stroke:#0F0F10,stroke-width:1.5px,color:#0F0F10
     classDef host fill:#FFFFFF,stroke:#0F0F10,stroke-width:1.5px,color:#0F0F10
@@ -109,24 +117,25 @@ flowchart TD
     class ASK,Q,PROOF user
     class SUB host
     class REUSE,DRAFT,PROVEN brain
-    class ONCE revit
+    class FRESH,ONCE revit
 ```
 
 <details>
 <summary>Same thing as plain text</summary>
 
 ```text
-The modeller: "make a tool for this"
+The modeller: "make a tool for this" - asked first: may I make it? (D-246)
  -> heron-fragment-author, run by the host: searches the library first
  -> Does a tool already do it, or nearly?
       yes -> name it, or widen it; nothing new is written
       no  -> the new fragment, at DRAFT: compiled for every release, routing checked,
              a proof plan written; no Heron tool here reaches Revit
-          -> one run, only when the modeller asks: try-once on the saved model in front,
-             Revit asks Keep or Discard (D-119, D-121)
-          -> the proof: the kept run is its positive case, a rolled-back run its negative;
-             a person signs it (D-30, D-120)
-          -> a person promotes it -> PROVEN: revit_change may keep its change (D-117)
+          -> tried in a fresh file Heron opens, never the modeller's model (D-246)
+          -> used on the modeller's saved model, Revit asking Keep or Discard every time
+             (D-246, D-121); the pull request follows and the owner merges it
+          -> the proof, later: a kept try-once is its positive case, a rolled-back run
+             its negative; a person signs it (D-30, D-120)
+          -> a person promotes it -> PROVEN, a label: its change is kept as any change is (D-246)
 ```
 
 </details>

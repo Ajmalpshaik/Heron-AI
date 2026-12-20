@@ -23,8 +23,8 @@ See docs/29-metadata-standard.md
 > [`heron_tools.py`](../mcp/server/heron_tools.py)), `sprinkler_layout_room` in
 > [`heron_fire.py`](../brain/heron_fire.py), and `REPORT_SPRINKLER_LAYOUT_SPACES` (FRG-MEP-060),
 > compiled on 2020, 2024 and 2027 - its status is on its card. **NEEDS REAL REVIT:** no row of [group CG](needs-checking/group-cg.md)
-> has been run, so no head has been placed by this feature in a model - read again 2026-10-18. Apply is
-> NOT refused by [D-117](decisions/D-117.md): `PLACE_FAMILY_INSTANCES` is PROVEN (version 3, proof dated
+> has been run, so no head has been placed by this feature in a model - read again 2026-10-18. Apply was
+> NOT refused by [D-117](decisions/D-117.md), superseded since by [D-246](decisions/D-246.md): `PLACE_FAMILY_INSTANCES` is PROVEN (version 3, proof dated
 > 2026-10-17); with *Ask to Keep* on ([D-138](decisions/D-138.md)) Revit asks Keep or Discard for it.
 >
 > **Since then (read 2026-11-12):** `REPORT_SPRINKLER_LAYOUT_SPACES`'s card reads PROVEN - a run signed

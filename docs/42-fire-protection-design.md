@@ -139,8 +139,9 @@ calculation is run on nothing and reports what it asked for - so it cannot drift
 
 **Three things it will never do.** It never fills in a design value you did not give (§3). It never
 decides a hazard class. And it never changes the model: an answer NAMES the fragment that would put it
-into Revit, and running that fragment is `revit_change`'s job, behind the Changes switch - and, since
-[D-117](decisions/D-117.md), only for a PROVEN fragment. *Checked 2026-10-18:* the writers the table
+into Revit, and running that fragment is `revit_change`'s job, behind the Changes switch - and, for a
+fragment no current proof stands behind, only behind Revit's Keep or Discard box ([D-246](decisions/D-246.md), which
+superseded [D-117](decisions/D-117.md)'s PROVEN-only rule). *Checked 2026-10-18:* the writers the table
 names - `PLACE_FAMILY_INSTANCES`, `SET_MEP_SIZE`, `CHANGE_ELEMENT_TYPE` - are PROVEN; each card's
 `heron-status:` line is the current word.
 

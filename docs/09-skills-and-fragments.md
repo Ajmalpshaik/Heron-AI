@@ -225,10 +225,12 @@ Was tracked as [Q-9](OPEN-QUESTIONS.md) for the value of N and who may approve; 
 > changes. The statuses in use are `DRAFT`, `PROVEN` and `DEPRECATED` - a card retired in favour of
 > another, kept on disk and never offered by retrieval. Count each with
 > `grep -h '^heron-status:' brain/fragments/*/fragment.yaml | sort | uniq -c`. No fragment is
-> `PRODUCTION`. At run time, `revit_change` keeps a change only from a fragment whose proof still stands
-> ([D-117](DECISIONS.md#d-117--a-change-is-kept-only-from-a-fragment-whose-proof-still-stands)). A
-> DRAFT may run once on the model in front, behind Revit's Keep or Discard box, and the modeller judges
-> that run
+> `PRODUCTION`. At run time the status is a label, not a lock ([D-246](decisions/D-246.md), which superseded
+> [D-117](DECISIONS.md#d-117--a-change-is-kept-only-from-a-fragment-whose-proof-still-stands)):
+> `revit_change` keeps a change unasked only from a fragment whose proof still stands, sends any other
+> `MODIFY` fragment behind Revit's Keep or Discard box on the saved model in front, where the modeller
+> judges each run, and refuses an unproven `PUBLISH` or `ADMIN` one. `try-once` is still a DRAFT's one
+> run from the command line
 > ([D-119](DECISIONS.md#d-119--a-draft-fragment-may-run-once-on-the-model-in-front-behind-a-keep-or-discard-prompt-in-revit-and-article-11-says-so),
 > [D-122](DECISIONS.md#d-122--under-article-19-the-modeller-judges-a-drafts-one-run-and-the-agent-that-wrote-it-only-starts-it)).
 > Unifying the status words is still only proposed
@@ -317,7 +319,7 @@ Side doors
 | **Proof draft** | `python brain/heron_validate.py draft <slug> --from <run-record.json>` | A case the run did not contain - written `NOT ESTABLISHED`, never filled in. `by:` is left empty, so an unsigned draft cannot pass validation |
 | **Signed** | `python brain/heron_validate.py accept <slug> --by "Name"` | Writes `proof:` only, reads the file back, and restores it if `heron-status` moved ([D-30](DECISIONS.md#d-30--a-fragment-is-promoted-by-one-recorded-proof-not-by-a-count-of-runs)) |
 | **PROVEN** | A person edits `heron-status:`; `python tools/check-signatures.py`, a CI gate | Fails on a signed `DRAFT` whose code has not changed and was never promoted (`UNUSED`). A signed `DRAFT` whose code changed since is reported `STALE`, not failed; one held on purpose carries `proof-held:` |
-| **Stale** | `python brain/heron_fragment.py`; `tests/test_fragment_store.py`; `revit_change` | A `PROVEN` card whose fingerprint no longer matches fails the first two, and `revit_change` will not keep its change ([D-117](DECISIONS.md#d-117--a-change-is-kept-only-from-a-fragment-whose-proof-still-stands)) |
+| **Stale** | `python brain/heron_fragment.py`; `tests/test_fragment_store.py`; `revit_change` | A `PROVEN` card whose fingerprint no longer matches fails the first two, and `revit_change` sends its change behind Revit's Keep or Discard box, or refuses it when it is `PUBLISH` or `ADMIN` ([D-246](decisions/D-246.md)) |
 | **Try once** | `python mcp/client/heron_bridge_client.py try-once <fragment>` | Anything but a `DRAFT` at risk `MODIFY`; a version already kept; a model that is not the one in front, or not saved ([D-119](DECISIONS.md#d-119--a-draft-fragment-may-run-once-on-the-model-in-front-behind-a-keep-or-discard-prompt-in-revit-and-article-11-says-so), [D-121](DECISIONS.md#d-121--d-84s-cost-is-read-again-a-never-proved-fragment-runs-only-on-a-saved-model-with-nothing-unsaved)) |
 | **Another release** | `python tools/batch-prove.py jobs.yaml --release <year>`, then `heron_validate.py accept <slug> --release <year> --by "Name"` | A fragment not `PROVEN` or whose proof is stale; a release the card does not claim, or one already recorded; a run record naming another Revit (`WRONG RELEASE`) ([D-131](DECISIONS.md#d-131--a-proof-on-another-revit-release-is-an-entry-of-proofreleases-and-a-second-route-on-a-proven-fragment-is-written-by-accept-signed)) |
 

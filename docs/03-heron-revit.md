@@ -434,12 +434,13 @@ requires level 4 (`PRODUCTION`).
 > - in Heron's Settings window since 2026-11-07, [D-150](decisions/D-150.md) - **off by default**. Off, a change is kept at once as one undo entry, as D-99 recorded.
 > On, one click can keep the rest of a job without asking
 > ([D-138](DECISIONS.md#d-138--the-keep-or-discard-question-gets-a-switch-on-the-ribbon-and-its-box-can-keep-the-rest-of-one-job-without-asking)).
-> A DRAFT's one run is always asked. A publish is asked whenever Ask to Keep is on, even under a job's
+> A change from a fragment no current proof stands behind is always asked ([D-246](decisions/D-246.md)). A publish is asked whenever Ask to Keep is on, even under a job's
 > grant, and with the switch off it is kept at once like any other change (`askToKeep` and
 > `UnderTheGrant` in [`RevitFragment.cs`](../revit/Heron.Revit.Addin/RevitFragment.cs)). The move tools keep their own preview
 > (`revit_preview_move`, then `revit_apply_move`). No fragment is `PRODUCTION`, and
-> `revit_change` keeps a change only from a fragment whose proof still stands
-> ([D-117](DECISIONS.md#d-117--a-change-is-kept-only-from-a-fragment-whose-proof-still-stands)).
+> `revit_change` keeps a change unasked only from a fragment whose proof still stands; any other `MODIFY`
+> change goes behind the box, and an unproven `PUBLISH` or `ADMIN` card is refused ([D-246](decisions/D-246.md), which
+> superseded [D-117](DECISIONS.md#d-117--a-change-is-kept-only-from-a-fragment-whose-proof-still-stands)).
 > **Evidence:** the box was run on the owner's laptop in Revit 2024 and 2027 on 2026-10-18
 > ([NEEDS-CHECKING Group ET](needs-checking/group-et.md), *"The 2026-10-18 run"*). The Ask to Keep
 > switch itself has not run in Revit ([Group HG](needs-checking/group-hg.md)).

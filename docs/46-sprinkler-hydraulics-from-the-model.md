@@ -291,7 +291,8 @@ that printer - one home). Written by the brain from its own numbers; nothing is 
 | **Standpipes, hose reels, pumps from the model** | The same reader serves them; their panels are phase 4 |
 | **A comparison against a listed hydraulic program** | The proof (§11). Needs the owner's model and a calculation from one |
 
-*Checked 2026-10-18:* phase 2 is still not built. Were it built today, its value write would be refused
+*Since 2026-12-20 ([D-246](decisions/D-246.md)):* a value write from a card not PROVEN would run behind Revit's Keep or Discard
+box, not be refused; the note below is history. *Checked 2026-10-18:* phase 2 is still not built. Were it built today, its value write would be refused
 before anything was sent: `SET_PARAMETER_VALUES_BY_ID` was DRAFT at version 3 that day and `revit_change` keeps
 a change only from a PROVEN fragment ([D-117](decisions/D-117.md); the Loads panel's Finalize meets the
 same, [row 5b-1129](fragment-issues/section-5b-rows-1126-1150.md)). `SET_MEP_SIZE` is PROVEN.
