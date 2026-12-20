@@ -322,6 +322,143 @@ Func<Parameter, bool> isYesNo = p =>
 };
 
 // ===========================================================================
+// A COLOUR IS A WHOLE NUMBER THAT PROPERTIES SHOWS AS A SWATCH. (Version 10.)
+// ===========================================================================
+//
+// Measured 2026-12-20 on Revit 2024 (row 5b-2314): a filled region type's
+// "Foreground Pattern Color" written 10047765, and again 255, came back
+// refused "'255' is not a whole number" - both ARE whole numbers. Revit keeps
+// a colour as an Integer, red + green x 256 + blue x 65536, and SetValueString
+// takes no number for it; the list-choice reader (version 8) then answered for
+// every value that its shown text was empty, with a sentence that assumed the
+// value was not a number. That sentence is now true (see `listChoice`), and a
+// colour is found first and written with Set(int).
+//
+// WHICH PARAMETER IS A COLOUR. Revit's API names no colour kind on any release
+// 2020 to 2027 - no SpecTypeId for it, no ParameterType.Color (the RevitAPI XML
+// of all eight, read 2026-12-20; only ColorTemperature, a number). So a colour
+// is a WHOLE-NUMBER built-in Revit names as one - the built-ins whose own
+// description is a colour, matched by NAME so that one a release lacks (Line
+// Color Above Cut Mark arrived in 2027) costs nothing elsewhere - and, for a
+// release that one day gives colours a kind, a data type whose id says
+// "color" and not "temperature". What Revit reads its kind as is said in
+// `findings`, so a live run shows it.
+//
+// THE VALUE: "R,G,B" (21,81,153), "RGB 21-81-153" (Properties' own way of
+// writing it), "#RRGGBB" (#155199), or Revit's whole number (10047765) - the
+// same blue all four ways. Each channel 0 to 255, the number 0 to 16777215;
+// anything else is refused, naming the value. Read back like every number,
+// after the one regeneration, and said back as R,G,B.
+var colourBuiltIns = new[]
+{
+    "LINE_COLOR", "TEXT_COLOR", "MATERIAL_PARAM_COLOR", "FOREGROUND_PATTERN_COLOR_PARAM",
+    "BACKGROUND_PATTERN_COLOR_PARAM", "COARSE_SCALE_FILL_PATTERN_COLOR", "GRID_END_SEGMENT_COLOR",
+    "GRID_CENTER_SEGMENT_COLOR", "LINE_COLOR_ABOVE_CUT_MARK", "FBX_LIGHT_COLOR_FILTER"
+};
+
+// What Revit reads a parameter's kind as - a data type id from 2022, the
+// ParameterType's name before - or "" when it says nothing.
+Func<Parameter, string> kindOf = p =>
+{
+    try
+    {
+        var definition = p.Definition;
+        if (definition == null) return "";
+        var getDataType = definition.GetType().GetMethod("GetDataType", System.Type.EmptyTypes);
+        if (getDataType != null)
+        {
+            var spec = getDataType.Invoke(definition, null);
+            var typeIdProperty = spec == null ? null : spec.GetType().GetProperty("TypeId");
+            var typeId = typeIdProperty == null ? null : typeIdProperty.GetValue(spec, null) as string;
+            return typeId ?? "";
+        }
+        var parameterType = definition.GetType().GetProperty("ParameterType");
+        var kind = parameterType == null ? null : parameterType.GetValue(definition, null);
+        return kind == null ? "" : kind.ToString();
+    }
+    catch (Exception) { return ""; }
+};
+
+Func<Parameter, bool> isColour = p =>
+{
+    if (p == null || p.StorageType != StorageType.Integer) return false;
+    try
+    {
+        var definition = p.Definition as InternalDefinition;
+        if (definition != null && definition.BuiltInParameter != BuiltInParameter.INVALID
+            && Array.IndexOf(colourBuiltIns, definition.BuiltInParameter.ToString()) >= 0)
+            return true;
+    }
+    catch (Exception) { }
+    var kindSaid = kindOf(p).ToLowerInvariant();
+    return kindSaid.Contains("color") && !kindSaid.Contains("temperature");
+};
+
+// ---- RUN WITHOUT REVIT: begin (tests/test_write_colour_parameter.py compiles
+// the text between these markers, as it is, with no Revit type in it.)
+//
+// The whole number Revit keeps for a colour written as text, or null and why.
+Func<string, Tuple<int?, string>> colourOf = text =>
+{
+    var given = (text ?? "").Trim();
+    var lower = given.ToLowerInvariant();
+    Func<string, string> notAColour = why => "'" + given + "' is not a colour - " + why + ". Give R,G,B from 0 to "
+        + "255 (21,81,153), RGB 21-81-153 as Properties writes it, #RRGGBB (#155199), or Revit's whole number for "
+        + "it, 0 to 16777215";
+    if (given.Length == 0) return Tuple.Create((int?)null, notAColour("it is empty"));
+
+    long whole;
+    if (System.Text.RegularExpressions.Regex.IsMatch(given, @"^[+-]?\d+$"))
+    {
+        if (!long.TryParse(given, System.Globalization.NumberStyles.Integer,
+                System.Globalization.CultureInfo.InvariantCulture, out whole) || whole < 0 || whole > 16777215)
+            return Tuple.Create((int?)null, notAColour("as Revit's whole number it must be 0 to 16777215"));
+        return Tuple.Create((int?)(int)whole, (string)null);
+    }
+
+    int[] channels = null;
+    if (lower.StartsWith("#"))
+    {
+        if (!System.Text.RegularExpressions.Regex.IsMatch(lower, "^#[0-9a-f]{6}$"))
+            return Tuple.Create((int?)null, notAColour("a # colour is six hex digits, #RRGGBB"));
+        channels = new[] { Convert.ToInt32(lower.Substring(1, 2), 16), Convert.ToInt32(lower.Substring(3, 2), 16),
+            Convert.ToInt32(lower.Substring(5, 2), 16) };
+    }
+    else
+    {
+        var body = lower.StartsWith("rgb") ? lower.Substring(3) : lower;
+        body = body.Trim().TrimStart('(').TrimEnd(')');
+        var bits = body.Split(new[] { ',', ' ', '-', '/', ';', '\t' }, StringSplitOptions.RemoveEmptyEntries);
+        if (bits.Length != 3)
+            return Tuple.Create((int?)null, notAColour("it is not three numbers"));
+        channels = new int[3];
+        for (var i = 0; i < 3; i++)
+        {
+            if (!System.Text.RegularExpressions.Regex.IsMatch(bits[i], @"^\d+$")
+                || !int.TryParse(bits[i], System.Globalization.NumberStyles.Integer,
+                    System.Globalization.CultureInfo.InvariantCulture, out channels[i]))
+                return Tuple.Create((int?)null, notAColour("'" + bits[i] + "' is not a whole number"));
+        }
+    }
+    var names = new[] { "red", "green", "blue" };
+    for (var i = 0; i < 3; i++)
+        if (channels[i] < 0 || channels[i] > 255)
+            return Tuple.Create((int?)null, notAColour("its " + names[i] + " is " + channels[i] + ", and each of red, "
+                + "green and blue is 0 to 255"));
+    return Tuple.Create((int?)(channels[0] + channels[1] * 256 + channels[2] * 65536), (string)null);
+};
+
+// Revit's whole number for a colour, said as R,G,B.
+Func<int, string> rgbOf = number =>
+    (number & 255) + "," + ((number >> 8) & 255) + "," + ((number >> 16) & 255);
+// ---- RUN WITHOUT REVIT: end
+
+// Version 10: what the colour was, read back, by element - and what Revit
+// read the parameter's kind as, once.
+var colourWritten = new List<ElementId>();
+string colourKind = null;
+
+// ===========================================================================
 // AN ELEMENT REFERENCE TAKES A NAME (FRAGMENT-ISSUES 5b-1259).
 // ===========================================================================
 //
@@ -546,8 +683,19 @@ Func<Parameter, string, Tuple<int?, string>> listChoice = null;
         int shownNumber;
         if (string.IsNullOrEmpty(shown) || int.TryParse(shown.Trim(), System.Globalization.NumberStyles.Integer,
                 System.Globalization.CultureInfo.InvariantCulture, out shownNumber))
+        {
+            // VERSION 10 (row 5b-2314): said only when it is TRUE. Version 8
+            // said "'255' is not a whole number" of 255 - SetValueString had
+            // refused it, and this sentence assumed why.
+            int askedWhole;
+            if (int.TryParse(askedWords, System.Globalization.NumberStyles.Integer,
+                    System.Globalization.CultureInfo.InvariantCulture, out askedWhole))
+                return Tuple.Create((int?)null, "Revit would not take the whole number '" + askedWords + "' for '"
+                    + parameterName + "' - it holds a whole number, but not every one is allowed, and Revit "
+                    + "gave no reason (Revit reads its kind as '" + kindOf(p) + "')");
             return Tuple.Create((int?)null, "'" + askedWords + "' is not a whole number, and '" + parameterName
                 + "' holds a whole number");
+        }
 
         var definition = p.Definition as InternalDefinition;
         var builtInHere = definition == null ? BuiltInParameter.INVALID : definition.BuiltInParameter;
@@ -765,6 +913,33 @@ foreach (var element in elements)
         continue;
     }
 
+    // VERSION 10 (row 5b-2314): A COLOUR, by R,G,B, RGB r-g-b, #RRGGBB or
+    // Revit's whole number - see "A COLOUR IS A WHOLE NUMBER" above.
+    if (isColour(parameter))
+    {
+        if (colourKind == null) colourKind = kindOf(parameter);
+        var colour = colourOf(value);
+        if (!colour.Item1.HasValue)
+        {
+            refuse(element.Id, colour.Item2);
+            continue;
+        }
+        bool tookColour;
+        try { tookColour = parameter.Set(colour.Item1.Value); }
+        catch (Exception) { tookColour = false; }
+        if (!tookColour)
+        {
+            refuse(element.Id, "Revit would not take the colour " + rgbOf(colour.Item1.Value) + " for '"
+                + parameterName + "' on it");
+            continue;
+        }
+        // Believed only after the regeneration, like every other number here.
+        pending.Add(element);
+        asked.Add(colour.Item1.Value);
+        colourWritten.Add(element.Id);
+        continue;
+    }
+
     var ok = false;
     var numeric = false;
 
@@ -858,7 +1033,13 @@ var heldInstead = new List<string>();
 Action<Parameter> noteHeld = p =>
 {
     string shown = null;
-    try { shown = p.StorageType == StorageType.String ? p.AsString() : p.AsValueString(); }
+    try
+    {
+        // Version 10: a colour is said as R,G,B - Properties shows it as a swatch.
+        shown = p.StorageType == StorageType.String ? p.AsString()
+            : isColour(p) ? rgbOf(p.AsInteger())
+            : p.AsValueString();
+    }
     catch (Exception) { shown = null; }
     heldInstead.Add(shown ?? "(empty)");
 };
@@ -916,6 +1097,26 @@ if (pending.Count > 0 || pendingReference.Count > 0 || pendingText.Count > 0)
         if (Math.Abs(stored - want) <= Math.Abs(want) * 1e-9 + 1e-12) written++;
         else { snapped.Add(pending[i].Id); noteHeld(parameter); }
     }
+}
+
+// VERSION 10 (row 5b-2314): a colour written is said back as R,G,B, read off
+// the element fetched again after the regeneration - with what Revit reads the
+// parameter's kind as, so a live run shows which kind a colour is.
+if (colourWritten.Count > 0)
+{
+    var heldColours = new List<string>();
+    foreach (var id in colourWritten)
+    {
+        if (snapped.Contains(id) || unverified.Contains(id)) continue;
+        var parameter = readBack(id);
+        if (parameter == null) continue;
+        try { heldColours.Add(rgbOf(parameter.AsInteger()) + " (Revit's number " + parameter.AsInteger() + ")"); }
+        catch (Exception) { }
+    }
+    foreach (var held in heldColours.GroupBy(h => h))
+        findings.Add(string.Format("'{0}' is a colour: {1} element(s) now hold {2}, read back after Revit "
+            + "regenerated (asked '{3}'). Revit reads its kind as '{4}'", parameterName, held.Count(), held.Key,
+            value, string.IsNullOrEmpty(colourKind) ? "(nothing)" : colourKind));
 }
 
 // VERSION 9 (row 5b-2186): a `snapped` element says what Revit holds instead,

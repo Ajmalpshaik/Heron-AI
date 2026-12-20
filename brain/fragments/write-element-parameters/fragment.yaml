@@ -9,7 +9,7 @@ semantic-identity: "write one parameter value onto these elements"
 kind: action
 domain: revit.parameters
 capability: WRITE_ELEMENT_PARAMETERS
-version: 9
+version: 10
 source: OFFICIAL
 risk: MODIFY
 
@@ -59,6 +59,15 @@ purpose: >
   empty string instead; a type parameter reached from instances is refused,
   because clearing it empties every other instance too; one already empty is
   `alreadyEmpty`, and every clear is read back.
+
+  **Version 10 writes a COLOUR.** Revit keeps a colour - a filled region
+  type's Foreground Pattern Color, a line style's or a text type's Color, a
+  material's Color - as one whole number, red + green x 256 + blue x 65536,
+  and version 9 refused every value for it, even "255", as "not a whole
+  number". It now takes "21,81,153", "RGB 21-81-153" as Properties writes it,
+  "#155199" or Revit's whole number 10047765 - the same blue all four ways -
+  refuses a channel above 255 by name, reads the colour back after the one
+  regeneration and says it back as R,G,B.
 
   ASSUMES AN OPEN TRANSACTION and does not open one. Golden Rule 16 puts the
   TransactionGroup at the OPERATION, so that one user action is one undo; a
@@ -139,6 +148,22 @@ purpose: >
 # on TITLE BLOCKS as its positive - the case row 5b-2186 was found on.
 # Promote it onto this proof once NEEDS-CHECKING SA11 (5 title blocks, a text
 # parameter, "60") has passed. A bulk write still asks first (Article 7).
+#
+# VERSION 10 (2026-12-20, FRAGMENT-ISSUES 5b-2314) - A COLOUR PARAMETER IS
+# WRITTEN, and "not a whole number" is said only of a value that is not one.
+# Measured 2026-12-20 on Revit 2024: a filled region type's "Foreground
+# Pattern Color" written 10047765, and again 255, was refused "'255' is not
+# a whole number, and 'Foreground Pattern Color' holds a whole number".
+# SetValueString takes no number for a colour; the list-choice reader of
+# version 8 then found no words shown for it and answered with a sentence
+# that assumed the value was not a number. Now a colour is found first - a
+# whole-number built-in Revit describes as a colour, matched by name, or a
+# data type whose id says "color" - and written with Set(int) from "R,G,B",
+# "RGB r-g-b", "#RRGGBB" or the whole number, each channel 0 to 255, read
+# back after the one regeneration and said back as R,G,B with what Revit
+# reads the parameter's kind as. A whole number another kind refuses is
+# said to be refused, not "not a whole number". Still DRAFT (version 9 was
+# signed and held); this version is owed NEEDS-CHECKING Group TO (D-30).
 contract:
   needs:
     # Needed for the ONE regeneration that makes the snap visible. Without it
@@ -223,6 +248,8 @@ contract:
       # reason with how many - a list choice Revit does not show names the
       # choices it does. Since version 9 `snapped` says what Revit holds
       # instead, and `unverified` says it could not be read back.
+      # Since version 10 a colour written says what it now holds as R,G,B,
+      # and what Revit reads the parameter's kind as.
       # A sentence about a refusal, never a thing found (D-52).
       role: accounting
       type: IList<string>
@@ -353,6 +380,18 @@ compatibility-note: >
   and `CategoryId`, `Parameter.Element` and a `FilteredElementCollector` on the
   schedule's id - compiled against all eight releases on 2026-12-03. What
   `AsValueString` shows for a list choice is read on the running release.
+
+  Version 10 finds a colour by `InternalDefinition.BuiltInParameter`'s NAME
+  - LINE_COLOR, TEXT_COLOR, MATERIAL_PARAM_COLOR, FOREGROUND_ and
+  BACKGROUND_PATTERN_COLOR_PARAM, COARSE_SCALE_FILL_PATTERN_COLOR, the grid
+  segment colours, FBX_LIGHT_COLOR_FILTER, and LINE_COLOR_ABOVE_CUT_MARK
+  (2027 only) - compared as text, so a built-in a release lacks costs
+  nothing there. No SpecTypeId and no ParameterType names a colour on any
+  release 2020 to 2027 (the RevitAPI XML of all eight, read 2026-12-20; only
+  ColorTemperature, a number), so a data type id is read by reflection and
+  only said in `findings`, never relied on. `Parameter.Set(int)` and
+  `AsInteger` are unchanged 2020 to 2027, so there is no `#if` - the add-in
+  compiles fragments with no release symbols (5b-181) anyway.
 
 # ROUTING - the same rows are in the fragments named here.
 #
