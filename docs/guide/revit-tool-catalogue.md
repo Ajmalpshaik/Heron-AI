@@ -6,7 +6,7 @@
 
 **Every tool Heron has for Revit, by job** - what each one does, how you reach it, what it needs, what you get, and on which Revit releases it is built and proved. It is written by a script from Heron's own tool cards, so no count or status on these pages is typed by a person.
 
-Heron holds **629 live tools**: **568 are usable in a chat**, 57 are not proved yet but run - one that changes the model does it behind Revit's Keep or Discard box (D-246) - and 4 are refused until they are proved. 138 retired tools are left out - each one's card names the tool that replaced it.
+Heron holds **629 live tools**: **568 are proved**, and 61 are not proved yet but run in a chat as a proved one does - a status is a label (D-249). 138 retired tools are left out - each one's card names the tool that replaced it.
 
 ## How you reach a tool
 
@@ -38,9 +38,8 @@ Not on a modeller's ribbon: the All tools product's **Heron** tab, **Tools** pan
 
 | Status | What it means for you |
 |---|---|
-| **Usable in a chat** | Proved on a real Revit model, and its proof still matches its code (D-30). A chat runs it. |
-| **DRAFT, runs** / **STALE, runs** | Not proved, or its proof is out of date. A chat still runs it and the answer says DRAFT. One that only reads the model or changes what is shown (a selection, a zoom) changes nothing in the model; one that changes the model does it behind Revit's **Keep or Discard** box, asked every time, on a saved model in front (D-246). |
-| **Refused until proved** | It would write a file or run a command, and is not proved, or its proof is out of date - Revit's Keep or Discard box cannot take that back. **Not yet usable in a chat - refused until proved (D-246).** |
+| **Usable in a chat** (PROVEN) | Proved on a real Revit model, and its proof still matches its code (D-30). A chat runs it. |
+| **DRAFT, runs** / **STALE, runs** | Not proved, or its proof is out of date. A chat runs it as a proved one does, behind the same switches, and the answer says DRAFT - so check the result (D-249). |
 
 And what each tool needs switched on:
 
@@ -75,7 +74,7 @@ Heron starts with every switch off, so it only reads until you turn **Changes** 
 | [Rooms, spaces and areas](tool-catalogue/rooms.md) | 10 | 10 | 0 | 0 |
 | [Schedules](tool-catalogue/schedules.md) | 12 | 12 | 0 | 0 |
 | [Sheets and title blocks](tool-catalogue/sheets.md) | 29 | 28 | 1 | 0 |
-| [The project and its settings](tool-catalogue/project.md) | 45 | 30 | 11 | 4 |
+| [The project and its settings](tool-catalogue/project.md) | 45 | 30 | 15 | 0 |
 | [Views and visibility](tool-catalogue/views.md) | 89 | 83 | 6 | 0 |
 
 ## Keeping this page true

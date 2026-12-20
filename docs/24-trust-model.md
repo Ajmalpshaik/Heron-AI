@@ -136,7 +136,7 @@ the code is what has to catch up, or the owner decides otherwise.
 | Axis 1 — lifecycle stage | Band (§3) | May be used for — design | Today |
 |---|---|---|---|
 | `DISCOVERED` | L1 | nothing automatic | in `STATUSES`; no card uses it |
-| `DRAFT` | L1 | nothing automatic | **in use.** Reads and shows run it and say it is unproven; `revit_change` keeps a `MODIFY` change only behind Revit's Keep or Discard box and refuses a `PUBLISH` or `ADMIN` one ([D-246](decisions/D-246.md), which superseded [D-117](DECISIONS.md)); `try-once` is its command-line run behind the same box ([D-119](DECISIONS.md)) |
+| `DRAFT` | L1 | nothing automatic | **in use**, as a label that gates nothing. Reads and shows run it and say it is unproven; `revit_change` keeps its change exactly as a `PROVEN` one's, runs a `PUBLISH` or `ADMIN` one when its switch is on, and says it is not proven ([D-249](decisions/D-249.md), after [D-246](decisions/D-246.md), which superseded [D-117](DECISIONS.md)); `try-once` is its command-line run behind its own Keep or Discard box ([D-119](DECISIONS.md)) |
 | `TESTING`, `VALIDATED` | L2 | `READ` / `ANALYZE` / `SUGGEST` | in `STATUSES`; no card uses them |
 | `SHADOW` | L3 | `MODIFY` with a preview the user accepts | **not** in `STATUSES`; `tools/check-metadata.py` accepts it in a source file's header |
 | `PROVEN` | L3 | `MODIFY` with a preview the user accepts | **in use**, on one signed proof, not N runs ([D-30](DECISIONS.md)). `revit_change` keeps its change; with Ask to Keep off, the default, nobody sees a preview first - the break [Golden Rule 17](14-golden-rules.md) records |

@@ -27,21 +27,19 @@ purpose: |
   list of uses served after this method gives each one's status now, and that
   list wins. A read goes through revit_read, a change or an export through
   revit_change. "-> no Heron tool yet:" is a step Heron cannot do - it says
-  what the modeller does by hand, or what is asked. A read runs while its card
-  is DRAFT and says so. A change from a DRAFT card, or one whose proof is
-  older than its code, runs through revit_change behind Revit's Keep or
-  Discard box, on the saved model in front, whatever Ask to Keep says (D-246,
-  D-121); one of Publish or Admin risk is refused until it is proved. Should
-  the export be refused for that, its refusal is the answer and the file
-  waits; nothing here is tried round it.
+  what the modeller does by hand, or what is asked. A DRAFT card, or one whose
+  proof is older than its code, runs as a PROVEN one does - a status is a
+  label (D-249) - and its answer says DRAFT. Should the export be refused -
+  its Publish switch off - its refusal is the answer and the file waits;
+  nothing here is tried round it.
 
   WHAT HAS RUN IN REVIT, AND WHAT HAS NOT. The export, EXPORT_PARAMETERS_TO_CSV,
   is DRAFT at version 3 (2026-12-01, a Level column read as
   READ_ELEMENT_PARAMETERS reads it, and `written` - the values written - its
-  result): its proof was version 1's, run on Revit 2024 with its files
-  counted off disk, so until it is run again
-  revit_change refuses step 2 and the round trip cannot start through Heron -
-  say so to the modeller before step 0's questions. The return,
+  result): its proof was version 1's, run on Revit 2024 with its files counted
+  off disk. revit_change runs step 2 all the same, as a PROVEN one (D-249),
+  and its answer says DRAFT - say so to the modeller before step 0's
+  questions. The return,
   SET_PARAMETER_VALUES_BY_ID, is PROVEN at version 11 (2026-11-24, Revit
   2024) - but that proof, like every one before it, ran rows BY KEY; no run
   of it from a csvPath is on record. The card the file route was merged in
@@ -144,12 +142,11 @@ purpose: |
 
   STAGE 2 - THE EXPORT - A FILE IS WRITTEN, NOTHING IN THE MODEL CHANGES
   2. Write the file.
-     -> EXPORT_PARAMETERS_TO_CSV (DRAFT - version 2, 2026-11-20; its proof
-        was version 1's, so until it is run again revit_change refuses it
-        and the file waits), through revit_change, with parameterNames the
-        columns and csvPath the path from step 0. Its elements are the ones
-        selected in Revit, or with expect_from the ones an earlier find left
-        - FILTER_ELEMENTS_BY_CATEGORY for a category.
+     -> EXPORT_PARAMETERS_TO_CSV (DRAFT - version 2, 2026-11-20; its proof was
+        version 1's; it runs as a PROVEN one, D-249), through revit_change,
+        with parameterNames the columns and csvPath the path from step 0. Its
+        elements are the ones selected in Revit, or with expect_from the ones
+        an earlier find left - FILTER_ELEMENTS_BY_CATEGORY for a category.
      * Only when the modeller asked for THIS export (Article 10), with the
        Publish switch on in Heron's Settings (D-106, D-107) - the owner's
        switch, never turned on from a chat; a refusal that names the switch
@@ -341,12 +338,11 @@ purpose: |
   After each stage, short and plain: what can come back and what cannot
   (stage 1), the file written and its path (stage 2), what the comparison
   found and what it holds back (stage 4), and after the return the model,
-  the file, `written` against the comparison's count, and every row
-  refused with why. A step refused - the export while it is DRAFT, a switch
-  that is off - is said with its reason, and nothing is tried round it. End
-  with COMPLETED when the return was read back and matched the count,
-  PARTIALLY COMPLETED with what is left and who does it, or FAILED with the
-  reason.
+  the file, `written` against the comparison's count, and every row refused
+  with why. A step refused - a switch that is off - is said with its reason,
+  and nothing is tried round it. End with COMPLETED when the return was read
+  back and matched the count, PARTIALLY COMPLETED with what is left and who
+  does it, or FAILED with the reason.
 
 
   5. ALWAYS / NEVER

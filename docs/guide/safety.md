@@ -11,22 +11,16 @@ has to pass every check below, and whatever is kept is one entry in Revit's Undo
 flowchart TD
     A(["You ask for a change in the chat"])
     S{{"<b>1 · Switches</b> — in Settings<br/>Changes on? And Admin or Publish<br/>if the job needs one"}}
-    P{{"<b>2 · Proof</b><br/>Is the fragment PROVEN,<br/>and its proof still current?"}}
-    M{{"Does it only change<br/>the model? (MODIFY)"}}
-    K{{"<b>3 · Ask to Keep</b> on?"}}
+    K{{"<b>2 · Ask to Keep</b> on?"}}
     B{{"Revit asks<br/><b>Keep</b> or <b>Discard</b>"}}
     KEEP(["<b>Kept</b> — one Undo entry<br/>named Heron: …"])
     NO["<b>Refused</b>, and it says why<br/>the model is not touched"]
     BACK["<b>Rolled back</b><br/>the model is as it was"]
-    T["<b>A new or fixed fragment</b><br/>you are asked first, then it is tried<br/>in a fresh file — never your model · D-246"]
+    T["<b>A new or fixed fragment</b><br/>you are asked first, then a dry run<br/>on your model shows what it would do · D-249"]
 
     A --> S
     S -->|off| NO
-    S -->|on| P
-    P -->|yes| K
-    P -->|no| M
-    M -->|"yes — on the saved model in front, D-246"| B
-    M -->|"no — a file or a command"| NO
+    S -->|on| K
     K -->|"off — the default"| KEEP
     K -->|on| B
     B -->|Keep| KEEP
@@ -39,7 +33,7 @@ flowchart TD
     classDef stop fill:#FF5A4E,stroke:#0F0F10,stroke-width:1.5px,color:#0F0F10
     classDef quiet fill:#F7F5F2,stroke:#0F0F10,stroke-width:1px,color:#0F0F10,stroke-dasharray:4 3
     class A person
-    class P,S,M,K,B guard
+    class S,K,B guard
     class KEEP good
     class NO,BACK stop
     class T quiet
@@ -52,19 +46,14 @@ flowchart TD
 You ask for a change in the chat
   -> are the switches on, in Settings? Changes, and
      Admin or Publish if the job needs one          off -> refused, says why, model not touched
-  -> is the fragment PROVEN, its proof current?
-       no, and it only changes the model (MODIFY)   -> Revit ALWAYS asks Keep or Discard,
-                                                       on the saved model in front (D-246) -
-                                                       "saved" waived while Save before unproven
-                                                       tools is off in Settings (D-247)
-       no, and it writes a file or runs a command   -> refused, says why, model not touched
-       yes -> Ask to Keep on?                       off (the default) -> kept at once
+  -> Ask to Keep on?                                off (the default) -> kept at once
                                                     on  -> Revit asks Keep or Discard
        Keep -> kept          Discard, Esc or close -> rolled back, the model is as it was
 Kept = one Undo entry named "Heron: ..."
 
-A new or fixed fragment: the chat asks you first, tries it in a fresh file Heron opens -
-never your model - and only then uses it on your model, behind that box (D-246).
+A fragment's status - DRAFT or PROVEN - changes none of this; the reply says it (D-249).
+A new or fixed fragment: the chat asks you first, a dry run on your model shows what it
+would change, and then it runs (D-249).
 ```
 
 </details>

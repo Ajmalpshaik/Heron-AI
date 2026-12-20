@@ -940,6 +940,7 @@ def judge(number, check, ran):
     if not ran.get("ran"):
         row["why"] = ran.get("why") or "It was not run."
         return _labelled(row)
+    row = _status_said(row, ran)
     provides = ran.get("provides") or {}
     output = check.get("output")
     if output not in provides:
@@ -984,6 +985,18 @@ def judge(number, check, ran):
 
 def _labelled(row):
     row["label"] = LABEL[row["state"]]
+    if row.get("statusSaid"):
+        # D-249: the tool's status, said after whatever else the row says.
+        row["why"] = (row["why"] + " " if row["why"] else "") + row["statusSaid"]
+    return row
+
+
+def _status_said(row, ran):
+    """D-249: a check whose tool is not proven RUNS, and its row carries the
+    sentence `ask` gave for it (`label`), said last in `why` by `_labelled`."""
+    said = str(ran.get("label") or "").strip()
+    if said:
+        row["statusSaid"] = said
     return row
 
 

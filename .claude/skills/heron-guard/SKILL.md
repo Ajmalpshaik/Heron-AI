@@ -101,10 +101,10 @@ wrote nothing, and `hook-report.py` listed the two refusals. **Not yet seen on t
 
 [D-228](../../../docs/decisions/D-228.md) item 1, the owner's answer on issue
 [#910](https://github.com/Ajmalpshaik/Heron-AI/issues/910), 2026-12-03 ([row 5b-1155](../../../docs/fragment-issues-archive/reading-defects-5b-1151-1175.md#row-5b-1155)),
-the same way as D-166's layer 1. A card's `heron-status:` line and its `proof:` block decide whether a change
-from it is kept as any change is or only behind Revit's Keep or Discard box (D-246, which superseded D-117's
-refusal), and the add-in never sees them - so a chat that edits them by hand edits the one
-gate the Python side holds. The proof is written only by Heron's proving tools: `python brain/heron_validate.py
+the same way as D-166's layer 1. A card's `heron-status:` line and its `proof:` block are the label a
+person signs (D-30). Since [D-249](../../../docs/decisions/D-249.md) they gate no run - a change from any card is
+kept as any change is (D-246 made PROVEN a label first) - but the reply says them, and the next reader trusts
+them, so a chat that edits them by hand forges the signature. The proof is written only by Heron's proving tools: `python brain/heron_validate.py
 accept`, which a person signs.
 
 | Refused | Allowed |
@@ -119,8 +119,8 @@ built a test fixture naming `fragment.yaml`, a status and `.write(` was refused 
 with the editor, or spell the status in parts, as `tests/test_heron_guard.py` section 11 does.
 
 **A tripwire, not a lock**, like the second rule: a script written first and run, or a host that does not load
-this repository's settings, passes it. The lock is the proof's fingerprint, which `keep_mode` reads before anything is
-kept (D-246). Section 11 of `tests/test_heron_guard.py` holds it. Not yet seen on the owner's Windows PC.
+this repository's settings, passes it. The lock is the proof's fingerprint, which marks a proof stale the moment its
+code changes (D-30); since D-249 no run reads it as a gate. Section 11 of `tests/test_heron_guard.py` holds it. Not yet seen on the owner's Windows PC.
 
 ## How it behaves, and why each choice was made
 
