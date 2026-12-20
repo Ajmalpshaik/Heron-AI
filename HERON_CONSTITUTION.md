@@ -98,7 +98,8 @@ a detached copy first. Watched is not contained
 A new or fixed fragment is tried first in a fresh file Heron opens, never the modeller's model, and its
 author asks the modeller before writing it. **A fragment no current proof stands behind changes a live
 model only behind Heron's Keep or Discard prompt in Revit, on the saved model in front, as one named undo
-step** - that prompt and that one group are how it is watched, and watched is not contained. Nothing it
+step** (the owner may waive *saved* for one Revit session with *Save before unproven tools* in Heron's
+Settings, on at every Revit start, and the reply then says the model was unsaved - [D-247](docs/decisions/D-247.md)) - that prompt and that one group are how it is watched, and watched is not contained. Nothing it
 did stays unless the modeller, having seen the result, presses Keep - unless the owner has turned *Ask to
 Delete* off in Heron's Settings for that Revit session, when the run is kept with no prompt and its reply
 and record say nobody looked ([D-197](docs/DECISIONS.md#d-197--ask-to-delete-one-switch-in-settings-on-at-every-revit-start-that-stops-revits-delete-box-and-a-drafts-keep-or-discard-and-the-chat-asks-in-words-first)).

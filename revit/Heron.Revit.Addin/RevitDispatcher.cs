@@ -1492,7 +1492,7 @@ namespace Heron.Revit.Addin
                 case "read_unverified": return "Could not check the model after a read";
                 case "ask_needs_change_path": return "That job cannot be tried this way";
                 case "ask_needs_model_in_front": return "Bring that model to the front first";
-                case "ask_needs_saved_model": return "Save the model first - nothing was run";
+                case "ask_needs_saved_model": return "Save the model first, or turn the save check off - nothing was run";
                 case "dialog_refused":  return "A Revit dialog stopped the job - nothing kept";
                 case "dialog_unconfirmed": return "A Revit dialog stopped the job - check the model";
                 // Not "undone": whether Revit confirmed the rollback is in the

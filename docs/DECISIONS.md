@@ -288,6 +288,7 @@
 | [D-242](#d-242--a-chat-never-deletes-a-revit-link---its-type-or-a-placement---until-a-revit-run-shows-a-rollback-brings-one-back) | A chat never deletes a Revit link - its type or a placement - until a Revit run shows a rollback brings one back | ✅ Accepted · 2026-12-03 |
 | [D-245](#d-245--the-owners-standing-family-rules-are-herons-family-defaults-said-once-at-the-start-of-each-family-the-yes-to-that-list-covers-the-housekeeping-and-reloads-it-names-and-revits-own-delete-box-still-stands) | The owner's standing family rules are Heron's family defaults, said once at the start of each family; the yes to that list covers the housekeeping and reloads it names, and Revit's own Delete box still stands | ⏳ Proposed · 2026-12-18 |
 | [D-246](#d-246--proving-is-a-label-not-a-lock-an-unproven-tool-that-changes-the-model-runs-behind-revits-keep-or-discard-box-and-a-new-or-fixed-tool-is-asked-for-first-and-tried-in-a-fresh-file) | Proving is a label, not a lock: an unproven tool that changes the model runs behind Revit's Keep or Discard box, and a new or fixed tool is asked for first and tried in a fresh file | ⏳ Proposed · 2026-12-20 |
+| [D-247](#d-247--save-before-unproven-tools-d-121s-saved-model-rule-becomes-a-switch-in-herons-settings-on-at-every-revit-start) | Save before unproven tools: D-121's saved-model rule becomes a switch in Heron's Settings, on at every Revit start | ⏳ Proposed - **the owner reads this back before the pull request that carries it merges** · 2026-12-20 |
 
 ## Format
 
@@ -2373,3 +2374,13 @@ The owner's standing family rules become Heron's family defaults, written once i
 PROVEN and the signature stay, as a label. A fragment no current proof stands behind keeps its change only behind Revit's Keep or Discard box (`"apply": "ask"`, on the saved model in front), from `revit_change` and `fragment --write --apply`; one that box cannot take back (not MODIFY) or whose status cannot be read is still refused. Before fixing or making a tool the AI asks the modeller in one line; a new or fixed tool is tried in a fresh file first, used at once from its own working copy, and its pull request follows for the owner to merge. Owed: PROVEN by use, in a second pull request.
 
 **Full record:** [`decisions/D-246.md`](decisions/D-246.md)
+
+## D-247 — Save before unproven tools: D-121's saved-model rule becomes a switch in Heron's Settings, on at every Revit start
+
+**Status:** Proposed - **the owner reads this back before the pull request that carries it merges** · **Date:** 2026-12-20
+**Numbering:** the id `tools/next-id.py --no-fetch` printed free on 2026-12-20, with `origin/main` at `f8367f69` ending at D-246.
+**Amends, once accepted:** [D-121](decisions/D-121.md) items 2 and 3 · [D-246](#d-246--proving-is-a-label-not-a-lock-an-unproven-tool-that-changes-the-model-runs-behind-revits-keep-or-discard-box-and-a-new-or-fixed-tool-is-asked-for-first-and-tried-in-a-fresh-file) item 2 · Constitution Article 11
+
+A switch, *Save before unproven tools*, in Heron's Settings. ON (at every Revit start) is D-121 as it was: an unproven tool's run on an unsaved or never-saved model is refused, and the refusal names the switch. OFF (a person's click, asked once on the way off) lets the run go ahead behind the same Keep or Discard box, on the model in front, as one undo step, and the reply says once that the model was unsaved and a freeze would lose the work since the last save. Held in Revit's memory, never in a file or a request.
+
+**Full record:** [`decisions/D-247.md`](decisions/D-247.md)
