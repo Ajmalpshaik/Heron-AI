@@ -3,6 +3,18 @@
 // `unverified`, `movedIds`, `notAtPoint`, `noLocationPoint`,
 // `notModelElements`, `tagsNotMoved`, `pinned` and `findings` behind.
 //
+// VERSION 10 (2026-12-20) - THREE GAPS MET IN A TITLE BLOCK FAMILY, Revit 2024:
+//   ROW 5b-2306: a LABEL (a TextElement with a label type, no category) was
+//   refused as a mistyped id. In a family a TextElement is now let through
+//   like a form or a line; the no-category refusal is otherwise unchanged.
+//   ROW 5b-2307: every TEXT NOTE moved came back "could not be read back".
+//   `probe` now reads a text note's or a label's position, TextElement.Coord.
+//   ROW 5b-2308: an offset under 1 mm was refused as zero - one 1 mm value did
+//   four jobs. Now a move is refused only under `smallestMove` (0.01 mm), and
+//   the read-back compares with `tolerance`, a tenth of the move and never
+//   more than 1 mm, so a 0.5 mm nudge is checked against 0.05 mm. To a point
+//   still arrives within 1 mm (`pointTolerance`), as before.
+//
 // VERSION 9 (2026-12-04) - ROW 5b-2166 (issue #1766), Revit 2020. ONE PINNED
 // ELEMENT TOOK THE WHOLE MOVE DOWN. A pinned Revit link handed in with an
 // offset was moved by MoveElement without a throw, and Revit refused it only
@@ -181,6 +193,12 @@ Func<Element, XYZ> probe = e =>
     var spatialTag = e as SpatialElementTag;
     if (spatialTag != null) { try { return spatialTag.TagHeadPosition; } catch { return null; } }
 
+    // VERSION 10 (row 5b-2307): a text note's or a label's position is its
+    // Coord - it has no LocationPoint, and no box outside its own view, so
+    // version 9 called every text note moved "could not be read back".
+    var text = e as TextElement;
+    if (text != null) { try { return text.Coord; } catch { return null; } }
+
     // VERSION 7 (row 5b-1126): a Revit link or an import is placed by its
     // TRANSFORM - its Location says nothing, so a link moved 5000 mm read back
     // as "could not be read" and the answer said moved 0. Its origin is read
@@ -216,9 +234,22 @@ Func<Element, XYZ> probe = e =>
     return null;
 };
 
-// One millimetre in feet: smaller than any move worth asking for, larger than
-// coordinate noise.
-var tolerance = 1.0 / 304.8;
+// VERSION 10 (row 5b-2308): THREE VALUES, WHERE VERSION 9 HAD ONE.
+// Version 9's one value - a millimetre - refused every offset under 1 mm as
+// zero, and a title block needs 0.25 to 0.5 mm nudges. Lowering only the
+// refusal would have called a 0.5 mm move that worked `blocked`, so:
+//   smallestMove    0.01 mm - an offset shorter than this is refused as zero.
+//                   No decision sets a floor; the add-in's own move takes
+//                   0.001 mm, and 0.01 mm is still far above coordinate noise.
+//   tolerance       the read-back of a move by an offset: a tenth of the move,
+//                   never more than 1 mm - so a move of 10 mm or more is read
+//                   exactly as version 9 read it, and a 0.5 mm move against
+//                   0.05 mm, always smaller than the move itself.
+//   pointTolerance  to a point, "arrived" is still within 1 mm - unchanged.
+var smallestMove = 0.01 / 304.8;
+var pointTolerance = 1.0 / 304.8;
+var askedLength = offset == null ? 0.0 : offset.GetLength();
+var tolerance = Math.Min(pointTolerance, askedLength / 10.0);
 
 var moved = 0;
 var partly = 0;
@@ -254,6 +285,11 @@ Func<Element, bool> isPinned = element =>
 // CurveElement) is let through there and nowhere else; a type and a family
 // are still refused in every document, and any other element with no
 // category is still a wrong id.
+// VERSION 10 (row 5b-2306): a LABEL too. In a title block family on Revit
+// 2024 a label - a TextElement with a label type - read Category empty and was
+// refused as a mistyped id; MoveElement moves it like a text note. A
+// TextElement is let through in a family document only, like a form or a
+// line; a sketch or a sketch plane with no category is still refused (QS6).
 var inFamily = doc.IsFamilyDocument;
 foreach (var element in elements)
 {
@@ -261,7 +297,7 @@ foreach (var element in elements)
     if (element is ElementType || element is Family)
         notModelElements.Add(element.Id);
     else if (element.Category == null
-             && !(inFamily && (element is GenericForm || element is CurveElement)))
+             && !(inFamily && (element is GenericForm || element is CurveElement || element is TextElement)))
         notModelElements.Add(element.Id);
 }
 
@@ -293,16 +329,18 @@ else if (toAPoint)
     if (!ok)
         stop = "\"" + pointWord + "\" is not a point - three numbers in MILLIMETRES, \"12400, 8600, 3000\". "
             + "Nothing was moved";
-    else if (offset != null && offset.GetLength() >= tolerance)
+    else if (askedLength >= smallestMove)
         stop = "An offset AND a point were both given - two answers to where. Give the point to put the "
             + "elements AT it, or the offset to shift them BY it. Nothing was moved";
     else
         target = new XYZ(values[0] / 304.8, values[1] / 304.8, values[2] / 304.8);
 }
-else if (offset == null || offset.GetLength() < tolerance)
+else if (askedLength < smallestMove)
 {
     // VERSION 5 (row 5b-2069): a move by nothing is refused, never counted.
-    stop = "The offset is zero - under a millimetre in every direction - so there is nothing to move. "
+    // VERSION 10 (row 5b-2308): "nothing" is under 0.01 mm, no longer under
+    // a millimetre - a 0.5 mm nudge is a move.
+    stop = "The offset is zero - under 0.01 mm in every direction - so there is nothing to move. "
         + "Nothing was moved. Say how far and which way (\"0,0,200\" is 200 mm up), or give the point to put "
         + "the elements at";
 }
@@ -351,7 +389,7 @@ else if (stop != null || toAPoint)
         {
             var from = ((LocationPoint)element.Location).Point;
             var shift = target - from;
-            if (shift.GetLength() < tolerance) continue;   // already there - read back below
+            if (shift.GetLength() < pointTolerance) continue;   // already there - read back below
             // VERSION 9 (row 5b-2166): a pinned element is not moved.
             if (isPinned(element)) { pinned.Add(element.Id); blocked.Add(element.Id); continue; }
             try
@@ -372,7 +410,7 @@ else if (stop != null || toAPoint)
         foreach (var element in placed)
         {
             var after = element.Location as LocationPoint;
-            if (after != null && after.Point.DistanceTo(target) < tolerance)
+            if (after != null && after.Point.DistanceTo(target) < pointTolerance)
             {
                 moved++;
                 movedIds.Add(element.Id);

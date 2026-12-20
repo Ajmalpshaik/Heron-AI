@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-ELE-010
 heron-step: 14
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,10 +9,27 @@ semantic-identity: "move these elements up, down or sideways by a distance, or t
 kind: action
 domain: revit.geometry
 capability: MOVE_ELEMENTS
-version: 9
+version: 10
 source: OFFICIAL
 risk: MODIFY
 
+# VERSION 10 (2026-12-20) - THREE GAPS MET IN A TITLE BLOCK FAMILY, back to
+# DRAFT. Seen on Revit 2024 by the owner, 2026-12-20, nudging labels and text
+# in a title block family. FRAGMENT-ISSUES row 5b-2306: a label (a TextElement
+# with a label type, Category empty) was refused as a mistyped id - NOTHING
+# CHANGED, `notModelElements` [2904]; in a FAMILY document a TextElement is now
+# let through like a form or a line, and nothing else changes in that guard.
+# Row 5b-2307: every text note moved came back "could not be read back"; the
+# probe now reads a text note's or a label's TextElement.Coord. Row 5b-2308:
+# an offset under 1 mm was refused as zero, because one 1 mm value was the
+# refusal AND the read-back; now under 0.01 mm is refused, and a move by an
+# offset is read back against a tenth of itself, never more than 1 mm - so a
+# move of 10 mm or more is read exactly as version 9 read it. No decision set
+# the 1 mm floor (row 5b-2069 asked only that ZERO be refused). To a point is
+# unchanged: arrived means within 1 mm. impl/ changed, so the version 9 proof
+# below is the record of what it proved, and the card is DRAFT until
+# NEEDS-CHECKING Group QS, QS16 to QS18, is run and signed (D-30).
+#
 # VERSION 9 (2026-12-04) - ONE PINNED ELEMENT TOOK THE WHOLE MOVE DOWN, still
 # DRAFT. FRAGMENT-ISSUES row 5b-2166, issue #1766: on Revit 2020 (NEEDS-CHECKING
 # Group QS, QS12) a pinned Revit link moved by an offset made Revit refuse the
@@ -199,7 +216,8 @@ contract:
       type: IList<Element>
     # Left out ("0,0,0") when `toPoint` says where instead. Both is refused.
     # VERSION 5 (row 5b-2069): zero with no `toPoint` is refused too - a move
-    # by nothing - and nothing is attempted.
+    # by nothing - and nothing is attempted. VERSION 10 (row 5b-2308): zero
+    # means under 0.01 mm; a 0.5 mm nudge is a move.
     - name: offset
       type: XYZ
       source: request
@@ -279,6 +297,7 @@ contract:
       # never a thing it moved (D-52). VERSION 4 (row 5b-2046): in a FAMILY
       # document a form (GenericForm) or a model or symbolic line
       # (CurveElement) with no category is NOT counted here - it is moved.
+      # VERSION 10 (row 5b-2306): nor a label or text (TextElement) there.
       role: accounting
       type: IList<ElementId>
     - name: findings
