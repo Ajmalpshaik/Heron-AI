@@ -8,6 +8,8 @@
 
 ## Group TO - input traps and a filled region type list from the title block session: LIST_FILLED_REGION_TYPES, EDIT_REVISION, EDIT_TEXT_VALUES, SET_FAMILY_FORMULA, DUPLICATE_TYPE, CREATE_TEXT_NOTE - BUILT, NOT RUN IN REVIT (2026-12-20)
 
+**Tracked as GitHub issue [#2099](https://github.com/Ajmalpshaik/Heron-AI/issues/2099) since 2026-12-20** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+
 **Why:** rows [5b-2316](../fragment-issues/row-5b-2316.md) to [5b-2321](../fragment-issues/row-5b-2321.md), found by
 Ajmal PS building a title block family on Revit 2024 on 2026-12-20. Nothing here was run in Revit: the session that
 wrote it had no Revit, and every C# change compiles on 2020-2027 only. Each card is DRAFT again where its C# moved
