@@ -156,7 +156,7 @@ contract:
     - name: tapNotes
       # VERSION 5: one line per tap built - the tap's Family: Type and id, the
       # branch and the main, which type's Junctions rule it came from (read,
-      # never assumed) and how far the branch end was moved onto the main.
+      # never assumed) and how far Revit trimmed the branch end back for the tap.
       # The evidence each tap was read back (D-52).
       role: accounting
       type: IList<string>

@@ -691,7 +691,8 @@ foreach (var joint in joints)
             + "end(s) joined, as before{7}",
             tapAt, tapLabel, tap.Id, joint[0].Owner.Id, target.Id, ruleFrom, mainJoinedAfter,
             branchMovedMm >= 0.05
-                ? string.Format(invariantCulture, "; the branch end was moved {0:0.#} mm onto the main", branchMovedMm)
+                ? string.Format(invariantCulture, "; the branch end now stops {0:0.#} mm from where it was drawn - "
+                    + "Revit trimmed it back to make room for the tap", branchMovedMm)
                 : ""));
 
         created.Add(tap.Id);
