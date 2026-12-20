@@ -214,9 +214,5 @@ utterances:
   # DRAW_FAMILY_FILLED_REGION (draws one), while DUPLICATE_TYPE with
   # typeName="Filled region 1" did the job. A filled region type is a type like
   # any other; the colour is set on the copy afterwards. Card words only.
-  - make a new filled region type from an existing one
   - make a new filled region type with a solid fill colour
-  - duplicate the filled region type and call it Solid Black
-  - copy a filled region type under a new name in this family
   - duplicate Filled region 1 as a new filled region type
-  - make a new filled region type from the one this family has

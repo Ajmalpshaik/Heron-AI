@@ -221,9 +221,9 @@ utterances:
   # "set a formula on a family parameter" reached REPORT_FAMILY_PARAMETERS, a
   # read, ahead of this write. Card words only.
   - set a formula on a family parameter
-  - put a formula on a parameter of this family
+  - put a formula on a family parameter
   - drive this family parameter with a formula
   - add a formula to a family parameter
   - make Leg Height equal Height divided by 5
   - give a family parameter a formula
-  - give the Width parameter of this family a formula
+  - give the Width parameter a formula
