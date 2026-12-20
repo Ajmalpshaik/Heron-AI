@@ -194,26 +194,26 @@ namespace Heron.Picture.TestHost
 
             Console.WriteLine();
             Console.WriteLine("The model a request is pinned to, among the open ones (Constitution 12b)");
-            var family = new HeronPicture.OpenModel("TRG_TB_A0_QPDC", @"C:\fam\TRG_TB_A0_QPDC.rfa", false);
-            var project = new HeronPicture.OpenModel("QPDC-MCC-HVAC-M3D_R00_ajmal", @"C:\job\QPDC-MCC.rvt", true);
+            var family = new HeronPicture.OpenModel("TB_A0_Sheet", @"C:\fam\TB_A0_Sheet.rfa", false);
+            var project = new HeronPicture.OpenModel("Tower-HVAC-M3D_R00", @"C:\job\Tower-HVAC.rvt", true);
             var open = new List<HeronPicture.OpenModel> { family, project };
             HeronPicture.OpenModel found;
             Check(HeronPicture.Pinned(null, null, open, out found) == HeronPicture.PinState.NoPin
                   && found == null && HeronPicture.Pinned("", "", open, out found) == HeronPicture.PinState.NoPin,
                   "nothing named: no pin, the model in front is taken as before");
-            Check(HeronPicture.Pinned("TRG_TB_A0_QPDC", @"C:\fam\TRG_TB_A0_QPDC.rfa", open, out found)
+            Check(HeronPicture.Pinned("TB_A0_Sheet", @"C:\fam\TB_A0_Sheet.rfa", open, out found)
                   == HeronPicture.PinState.Behind && found == family,
                   "pinned to the family while the project is in front: BEHIND, and the family is the one found");
-            Check(HeronPicture.Pinned("QPDC-MCC-HVAC-M3D_R00_ajmal", @"C:\job\QPDC-MCC.rvt", open, out found)
+            Check(HeronPicture.Pinned("Tower-HVAC-M3D_R00", @"C:\job\Tower-HVAC.rvt", open, out found)
                   == HeronPicture.PinState.InFront && found == project,
                   "pinned to the project that is in front: in front");
-            Check(HeronPicture.Pinned("trg_tb_a0_qpdc", null, open, out found) == HeronPicture.PinState.Behind
+            Check(HeronPicture.Pinned("tb_a0_sheet", null, open, out found) == HeronPicture.PinState.Behind
                   && found == family,
                   "with no path, a model is found by its title alone, case ignored");
             Check(HeronPicture.Pinned("Old", @"C:\gone\Old.rvt", open, out found) == HeronPicture.PinState.NotOpen
                   && found == null,
                   "a pinned model that is not open is NotOpen, never swapped for the one in front");
-            Check(HeronPicture.Pinned("QPDC-MCC-HVAC-M3D_R00_ajmal", @"C:\other\Same.rvt", open, out found)
+            Check(HeronPicture.Pinned("Tower-HVAC-M3D_R00", @"C:\other\Same.rvt", open, out found)
                   == HeronPicture.PinState.NotOpen,
                   "the path decides alone: the right title with another file's path is not the pinned model");
             var twin = new HeronPicture.OpenModel("Project1", "", false);
@@ -227,9 +227,9 @@ namespace Heron.Picture.TestHost
                                         new HeronPicture.OpenModel("Project1", @"C:\b\P.rvt", true) },
                                       out found) == HeronPicture.PinState.Behind,
                   "two of one title are told apart by their paths");
-            var said = HeronPicture.BehindSentence("TRG_TB_A0_QPDC", "QPDC-MCC-HVAC-M3D_R00_ajmal");
-            Check(said.Contains("\"TRG_TB_A0_QPDC\"") && said.Contains("\"QPDC-MCC-HVAC-M3D_R00_ajmal\"")
-                  && said.Contains("NOTHING was pictured") && said.Contains("Bring \"TRG_TB_A0_QPDC\" to the front"),
+            var said = HeronPicture.BehindSentence("TB_A0_Sheet", "Tower-HVAC-M3D_R00");
+            Check(said.Contains("\"TB_A0_Sheet\"") && said.Contains("\"Tower-HVAC-M3D_R00\"")
+                  && said.Contains("NOTHING was pictured") && said.Contains("Bring \"TB_A0_Sheet\" to the front"),
                   "the refusal names both models, says nothing was pictured, and says how to fix it");
 
             Console.WriteLine();

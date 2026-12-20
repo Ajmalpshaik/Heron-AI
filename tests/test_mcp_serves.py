@@ -3814,17 +3814,17 @@ async def exercise_view_image(module):
         # front. It now names the pinned model, by title and by path, as every
         # write does (D-74); the add-in pictures that one or refuses naming both.
         module.pinned.forget()
-        module.pinned.check({"ok": True, "document": "TRG_TB_A0_QPDC",
-                             "documentPath": "C:/fam/TRG_TB_A0_QPDC.rfa",
+        module.pinned.check({"ok": True, "document": "TB_A0_Sheet",
+                             "documentPath": "C:/fam/TB_A0_Sheet.rfa",
                              "creationGuid": "guid-family"})
-        revit.reply = dict(PICTURE_REPLY, document="TRG_TB_A0_QPDC",
-                           documentPath="C:/fam/TRG_TB_A0_QPDC.rfa",
+        revit.reply = dict(PICTURE_REPLY, document="TB_A0_Sheet",
+                           documentPath="C:/fam/TB_A0_Sheet.rfa",
                            creationGuid="guid-family")
         asked_before = len(revit.asked)
         said, images = await call({"view": "Sheet"})
         sent = revit.asked[-1][1] if len(revit.asked) > asked_before else {}
-        check(len(images) == 1 and sent.get("document") == "TRG_TB_A0_QPDC"
-              and sent.get("documentPath") == "C:/fam/TRG_TB_A0_QPDC.rfa"
+        check(len(images) == 1 and sent.get("document") == "TB_A0_Sheet"
+              and sent.get("documentPath") == "C:/fam/TB_A0_Sheet.rfa"
               and sent.get("view") == "Sheet",
               "with a chat pinned to a family, the picture request names that family by "
               "title and path - found %r" % (sent,))
@@ -3832,14 +3832,14 @@ async def exercise_view_image(module):
             asked_before = len(revit.asked)
             await call(ask)
             sent = revit.asked[-1][1] if len(revit.asked) > asked_before else {}
-            check(sent.get("document") == "TRG_TB_A0_QPDC" and sent.get("documentPath"),
+            check(sent.get("document") == "TB_A0_Sheet" and sent.get("documentPath"),
                   "and so does an elements picture or a region: %r" % (sorted(ask),))
 
         # THE ADD-IN'S REFUSAL (the pinned model is open but not in front)
         # comes back word for word, with no image - never a picture of the
         # model in front.
-        behind = ('This chat is pinned to "TRG_TB_A0_QPDC", and "QPDC-MCC" is the model in '
-                  'front in Revit now. NOTHING was pictured. Bring "TRG_TB_A0_QPDC" to the '
+        behind = ('This chat is pinned to "TB_A0_Sheet", and "Tower-HVAC" is the model in '
+                  'front in Revit now. NOTHING was pictured. Bring "TB_A0_Sheet" to the '
                   "front in Revit and ask again.")
         revit.reply = {"ok": False, "error": "document_not_in_front", "message": behind}
         said, images = await call({"view": "Sheet"})

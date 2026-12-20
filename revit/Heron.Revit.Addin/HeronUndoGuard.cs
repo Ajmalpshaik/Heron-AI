@@ -50,7 +50,10 @@ namespace Heron.Revit.Addin
     ///              Heron's LAST job, so an older keep is no longer offered:
     ///              whether an empty group leaves an entry is not measured
     ///              (NEEDS-CHECKING Group NU), and "undo that" after it does
-    ///              not mean the job before
+    ///              not mean the job before. THE ONE EXCEPTION is KeptNoEntry:
+    ///              a Publish job (a save, an export) Revit counted nothing in
+    ///              is not recorded as Heron's last job at all - the keep before
+    ///              it stands (row 5b-2310)
     ///   Committed  any other transaction committed in that model - the
     ///              modeller's, another add-in's, or a Heron operation that
     ///              is not a kept write job (an isolate). Heron's entry is
