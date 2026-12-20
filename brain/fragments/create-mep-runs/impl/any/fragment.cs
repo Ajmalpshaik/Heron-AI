@@ -145,12 +145,14 @@
 // a FLEX DUCT only, a round flex end that passes tests 1, 2 and 4 on an open
 // RECTANGULAR end is now joined THROUGH A TRANSITION:
 // doc.Create.NewTransitionFitting, so REVIT chooses the transition family,
-// as it does by hand - never a family named here. MEASURED 2026-12-20 on a
-// scratch copy (Revit 2024): the rectangular type's Transitions rule held only
-// "M_Rectangular Transition - Angle" (rectangular to rectangular), and Revit
-// still placed the loaded "M_Rectangular to Round Transition - Angle : 45
-// Degree"; the duct end did not move and the flex end moved 50 mm onto the
-// transition's round end. It runs in a
+// as it does by hand - never a family named here. The rectangular type's
+// own "Multi Shape Transition Rectangular to Round" routing rule
+// (TransitionsRectangularToRound - not its Transitions rule, which is
+// rectangular to rectangular) is READ and said with the answer, so where the
+// family came from is shown, not assumed. MEASURED 2026-12-20 on a scratch
+// copy (Revit 2024): Revit placed "M_Rectangular to Round Transition - Angle
+// : 45 Degree"; the duct end did not move and the flex end moved 50 mm onto
+// the transition's round end. It runs in a
 // sub-transaction; unless the transition is then read back joined on BOTH
 // sides it is rolled back and the end is left open with Revit's reason.
 // Each transition is named in `transitions` - its id, family and type, the
@@ -782,7 +784,7 @@ if (joinEnds)
                 }
             }
 
-            // VERSION 7 - THROUGH A TRANSITION, the family Revit's own choice.
+            // VERSION 7 - THROUGH A TRANSITION, the family Revit's choice.
             // Tried in a sub-transaction, each connector
             // order once; kept only when read back joined on both sides.
             if (best == null && turnTo != null)
@@ -797,6 +799,30 @@ if (joinEnds)
                     if (ownerCurve != null) ownerLengthBefore = ((LocationCurve)ownerCurve.Location).Curve.Length;
                 }
                 catch { ownerLengthBefore = -1.0; }
+
+                // What the rectangular type's own Multi Shape Transition
+                // Rectangular to Round rule names - read, so the answer says
+                // where the family could have come from rather than guessing.
+                var shapeRule = "no rectangular type to read";
+                try
+                {
+                    var ownerType = ownerCurve == null ? null : doc.GetElement(ownerCurve.GetTypeId()) as MEPCurveType;
+                    var manager = ownerType == null ? null : ownerType.RoutingPreferenceManager;
+                    if (manager != null)
+                    {
+                        var ruleCount = manager.GetNumberOfRules(RoutingPreferenceRuleGroupType.TransitionsRectangularToRound);
+                        var named = new List<string>();
+                        for (var i = 0; i < ruleCount; i++)
+                        {
+                            var rule = manager.GetRule(RoutingPreferenceRuleGroupType.TransitionsRectangularToRound, i);
+                            var part = rule == null ? null : doc.GetElement(rule.MEPPartId) as FamilySymbol;
+                            named.Add(part == null ? "(a rule with no part)" : part.FamilyName + " : " + part.Name);
+                        }
+                        shapeRule = "'" + ownerType.Name + "' Multi Shape Transition Rectangular to Round rule: "
+                            + (named.Count == 0 ? "NONE" : string.Join(", ", named));
+                    }
+                }
+                catch (Exception unread) { shapeRule = "its rectangular-to-round rule could not be read - " + unread.Message; }
                 watchSystem(mine);
                 watchSystem(turnTo);
 
@@ -889,8 +915,7 @@ if (joinEnds)
                     endsOpen.Add(where + ": not joined - " + turnOwner.Id + " is " + turnSizes.Split(' ')[0]
                         + " and Revit would not place a transition from it to this round " + drawn + " - "
                         + string.Join("; ", turnTries)
-                        + ". Check a rectangular-to-round transition family is loaded and named in the Transitions rule of "
-                        + turnOwner.Id + "'s type's routing preferences"
+                        + ". " + shapeRule + " - name a loaded rectangular-to-round transition family there in Routing Preferences"
                         + (refused.Count > 0 ? ". Also there: " + string.Join("; ", refused) : ""));
                     continue;
                 }
@@ -918,7 +943,7 @@ if (joinEnds)
                     + (turnOwner.Category == null ? "" : turnOwner.Category.Name + " ")
                     + "\"" + turnOwner.Name + "\" THROUGH transition " + turn.Id + " - " + turnSizes);
                 transitions.Add(where + ": transition " + turn.Id + " \"" + turnName + "\", " + turnSizes
-                    + ", Revit's own choice of family; the duct end moved "
+                    + ", placed by Revit from the routing preferences (" + shapeRule + "); the duct end moved "
                     + ductMoved.ToString("0", invariant) + " mm and the flex end "
                     + flexMoved.ToString("0", invariant) + " mm" + ownerShortened);
                 continue;
@@ -1033,7 +1058,7 @@ summary = string.Format(
                 + " of deleted elements includes these. "
               : "")
           + (transitions.Count > 0
-              ? transitions.Count + " transition(s) placed by Revit, family of its own choosing, where a round flex"
+              ? transitions.Count + " transition(s) placed by Revit from the routing preferences, where a round flex"
                 + " met a rectangular end: " + string.Join("; ", transitions) + ". "
               : "")
           + "The pieces of a run are NOT joined to each other - sharing a point is not a joint in Revit. "

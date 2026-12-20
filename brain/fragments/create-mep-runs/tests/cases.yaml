@@ -247,8 +247,12 @@ second_route:
     expect: >
       joined 2, endsOpen empty; `transitions` names ONE transition - measured
       "M_Rectangular to Round Transition - Angle : 45 Degree", 200x200 to d200,
-      the duct end moved 0 mm and the flex end 50 mm; `flexEnds` says both
-      ends line up
+      the same family the duct type's Multi Shape Transition Rectangular to
+      Round routing rule names (read back in the answer); the duct end moved
+      0 mm and the flex end 50 mm; `flexEnds` says both ends line up
+
+  - given: the same run with 25 mm Duct Wrap insulation on the rectangular duct (QPDC's drops are insulated)
+    expect: joined 2, the same transition, measured the same
 
   - given: the same run drawn the other way, neck first, rectangular end last
     expect: >
