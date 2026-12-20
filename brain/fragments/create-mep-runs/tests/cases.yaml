@@ -210,6 +210,25 @@ negative:
       `summary` - nothing was joined, so no system was watched. The record's
       deleted count is 0 here too, or the cause in row 5b-2282 is wrong
 
+  # VERSION 6 (2026-12-20), flex ends aimed. Measured on a scratch copy of
+  # Linear Slot Side load test (Revit 2024, session 5652): a d200 duct end
+  # facing +Y 1,039 mm above a copied side slot diffuser's d200 neck facing -Y.
+  # Version 5 on the same call: both ends "90 degrees off", joined 0.
+  - given: >
+      one flex duct run, d200, maxLengthMm 2000, joinEnds true - first point
+      on an open duct end, two 100 mm straight stubs, last point on an open
+      air terminal neck at a different height and 30 mm across
+    expect: >
+      joined 2, endsOpen empty; `flexEnds` says the first end faces the
+      OPPOSITE of the duct end and the last end the opposite of the neck,
+      each "aimed from the open end of <id>" and "lines up"
+
+  - given: the same run shape with nothing under either end (the negative)
+    expect: >
+      joined 0, both ends "nothing open within 2 mm - a free end"; `flexEnds`
+      says each end is aimed from its first or last segment and lines up -
+      a vertical drop faces (0,0,1) at the top and (0,0,-1) at the bottom
+
 second_route:
   - CREATE_DUCT once per run followed by SET_MEP_SIZE per size, over the same points - the ducts are the same, segment for segment. CREATE_DUCT is DEPRECATED since 2026-11-01 and offered by nothing, so this route is Revit's own Duct tool over the same points
   - select the new duct in Revit and read Length in the properties palette - it must match the distance between the points asked for

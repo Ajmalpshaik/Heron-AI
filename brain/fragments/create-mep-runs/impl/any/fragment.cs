@@ -1,7 +1,7 @@
 // NOT STANDALONE. Assumes `doc`, `systemType`, `ductType`, `level`, `runs`,
 // `maxLengthMm`, `runKind` and `joinEnds` are in scope; leaves `elements`,
 // `runsDrawn`, `segments`, `sized`, `lengthMm`, `joined`, `joints`,
-// `endsOpen`, `systemsRemoved` and `summary` behind.
+// `endsOpen`, `systemsRemoved`, `flexEnds` and `summary` behind.
 //
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16) and does not open one.
 //
@@ -118,6 +118,19 @@
 // in `systemsRemoved` and said in `summary` as Revit's own, a system and not
 // a drawn element. Only what was read is said: a system still in the model is
 // not listed, and the card does not claim to know Revit's whole delete count.
+//
+// FLEX ENDS AIMED (version 6, 2026-12-20). On Revit 2024 a flex duct drawn
+// from points alone - FlexDuct.Create(doc, system, type, level, points) - came
+// back with BOTH end connectors facing sideways, (1,0,0) and (-1,0,0), on a
+// route that left a duct drop along -Y and met a diffuser neck facing +Y: the
+// flex twisted into a zig-zag, and `joinEnds` refused both ends as 90 degrees
+// off. A good hand-drawn flex in the same model faced (0,1,0) at the duct and
+// (0,-1,0) at the neck - each end the OPPOSITE of what it meets. So each flex
+// end is now given a tangent through the overload that takes them: the facing
+// of the open connector its point lands on (within the same 2 mm), else the
+// direction of the run's first or last segment. Each end's facing is READ
+// BACK after a regeneration and said in `flexEnds` - lines up, or how many
+// degrees off its aim - never assumed. Flex pipe takes the same path.
 //
 // ALL OR NOTHING - ARTICLE 8. A run that cannot be read, a segment too short to
 // exist, a duct Revit will not create, a flex run over its limit, or a size the
@@ -328,6 +341,56 @@ var pendingParam = new List<BuiltInParameter>();
 var pendingAsked = new List<double>();
 var pendingLabel = new List<string>();
 
+// VERSION 6: which way each flex end points, and where that came from.
+var flexEnds = new List<string>();
+var flexAimed = new List<object[]>();
+
+// VERSION 6: the open end connector of something already in the model that a
+// flex run's end point lands on - within the same 2 mm `joinEnds` uses, in
+// the flex's own domain. Its facing is what the flex end must meet.
+Func<XYZ, Connector> openEndAt = at =>
+{
+    var reachFt = 2.0 / mmPerFoot;
+    var wantDomain = isFlexDuct ? Domain.DomainHvac : Domain.DomainPiping;
+    var box = new XYZ(reachFt, reachFt, reachFt);
+    Connector found = null;
+    var foundGap = double.MaxValue;
+    IList<Element> around;
+    try
+    {
+        around = new FilteredElementCollector(doc)
+            .WhereElementIsNotElementType()
+            .WherePasses(new BoundingBoxIntersectsFilter(new Outline(at - box, at + box)))
+            .ToElements();
+    }
+    catch { return null; }
+    foreach (var other in around)
+    {
+        ConnectorManager manager = null;
+        var asCurve = other as MEPCurve;
+        if (asCurve != null) manager = asCurve.ConnectorManager;
+        var asInstance = other as FamilyInstance;
+        if (manager == null && asInstance != null && asInstance.MEPModel != null)
+            manager = asInstance.MEPModel.ConnectorManager;
+        if (manager == null) continue;
+        try
+        {
+            foreach (Connector c in manager.Connectors)
+            {
+                if (c.ConnectorType != ConnectorType.End || c.Domain != wantDomain || c.IsConnected) continue;
+                var gap = c.Origin.DistanceTo(at);
+                if (gap <= reachFt && gap < foundGap) { foundGap = gap; found = c; }
+            }
+        }
+        catch { }
+    }
+    return found;
+};
+
+Func<XYZ, string> facingText = v => "("
+    + v.X.ToString("0.###", invariant) + "," + v.Y.ToString("0.###", invariant) + ","
+    + v.Z.ToString("0.###", invariant) + ")";
+
 // Version 4: each run's first and last piece, for `joinEnds`.
 var runFirstPiece = new List<MEPCurve>();
 var runLastPiece = new List<MEPCurve>();
@@ -355,13 +418,38 @@ for (var r = 0; r < runPoints.Count; r++)
 
     if (isFlex)
     {
+        // VERSION 6 - THE ENDS ARE AIMED, NOT LEFT TO REVIT. Drawn from points
+        // alone, Revit left both end connectors facing sideways (+X and -X)
+        // whatever the route, so the flex twisted into a zig-zag and no end
+        // faced what it landed on. Each end is now given a tangent: the
+        // facing of the open connector it lands on when there is one - out of
+        // a duct end into the flex at the start, into a diffuser neck at the
+        // end - else the direction of the run's first or last segment.
+        var startAim = (points[1] - points[0]).Normalize();
+        var endAim = (points[points.Count - 1] - points[points.Count - 2]).Normalize();
+        var startFrom = "its first segment";
+        var endFrom = "its last segment";
+
+        var startMeets = openEndAt(points[0]);
+        if (startMeets != null)
+        {
+            startAim = startMeets.CoordinateSystem.BasisZ.Normalize();
+            startFrom = "the open end of " + startMeets.Owner.Id + " it starts on";
+        }
+        var endMeets = openEndAt(points[points.Count - 1]);
+        if (endMeets != null)
+        {
+            endAim = endMeets.CoordinateSystem.BasisZ.Normalize().Negate();
+            endFrom = "the open end of " + endMeets.Owner.Id + " it lands on";
+        }
+
         MEPCurve flex = null;
         string flexRefusal = null;
         try
         {
             flex = isFlexDuct
-                ? (MEPCurve)FlexDuct.Create(doc, systemType.Id, ductType.Id, level.Id, points)
-                : FlexPipe.Create(doc, systemType.Id, ductType.Id, level.Id, points);
+                ? (MEPCurve)FlexDuct.Create(doc, systemType.Id, ductType.Id, level.Id, startAim, endAim, points)
+                : FlexPipe.Create(doc, systemType.Id, ductType.Id, level.Id, startAim, endAim, points);
         }
         catch (Exception failure)
         {
@@ -369,7 +457,12 @@ for (var r = 0; r < runPoints.Count; r++)
         }
         if (flexRefusal != null) problems.Add(flexRefusal);
         else if (flex == null) problems.Add(label + ": Revit returned no " + drawn + " and raised no error");
-        else made.Add(new KeyValuePair<string, MEPCurve>(label, flex));
+        else
+        {
+            made.Add(new KeyValuePair<string, MEPCurve>(label, flex));
+            flexAimed.Add(new object[] { label, flex, points[0], points[points.Count - 1],
+                startAim, endAim, startFrom, endFrom });
+        }
     }
     else
     {
@@ -485,6 +578,47 @@ if (problems.Count > 0)
         "{0} problem(s) drawing the runs, so NOTHING was kept - one request is one change, "
         + "whole or not at all (Article 8): {1}",
         problems.Count, string.Join(" | ", problems)));
+}
+
+// VERSION 6 - EACH FLEX END'S FACING, READ BACK. A start end must face back
+// against its start tangent and a last end along its end tangent; the angle
+// off that is said, never assumed.
+if (flexAimed.Count > 0)
+{
+    doc.Regenerate();
+    foreach (var aimed in flexAimed)
+    {
+        var flexLabel = (string)aimed[0];
+        var flexCurve = (MEPCurve)aimed[1];
+        for (var side = 0; side < 2; side++)
+        {
+            var at = (XYZ)aimed[2 + side];
+            var want = side == 0 ? ((XYZ)aimed[4]).Negate() : (XYZ)aimed[5];
+            var from = (string)aimed[6 + side];
+            Connector end = null;
+            var endGap = double.MaxValue;
+            try
+            {
+                foreach (Connector c in flexCurve.ConnectorManager.Connectors)
+                {
+                    if (c.ConnectorType != ConnectorType.End) continue;
+                    var gap = c.Origin.DistanceTo(at);
+                    if (gap < endGap) { endGap = gap; end = c; }
+                }
+            }
+            catch { end = null; }
+            var which = flexLabel + (side == 0 ? ", first end" : ", last end");
+            if (end == null)
+            {
+                flexEnds.Add(which + ": its connector could not be read");
+                continue;
+            }
+            var faces = end.CoordinateSystem.BasisZ.Normalize();
+            var off = Math.Acos(Math.Max(-1.0, Math.Min(1.0, faces.DotProduct(want.Normalize())))) * 180.0 / Math.PI;
+            flexEnds.Add(which + " (" + flexCurve.Id + ") faces " + facingText(faces) + ", aimed from "
+                + from + (off <= 1.0 ? " - lines up" : " - " + off.ToString("0", invariant) + " degrees OFF its aim"));
+        }
+    }
 }
 
 // VERSION 4 - JOIN EACH RUN'S FIRST AND LAST POINT TO AN OPEN CONNECTOR IT
@@ -705,6 +839,7 @@ summary = string.Format(
               : "")
           + "The pieces of a run are NOT joined to each other - sharing a point is not a joint in Revit. "
         : "NOTHING IS CONNECTED - sharing a point is not a joint in Revit. ")
+    + (flexEnds.Count > 0 ? "Flex ends: " + string.Join("; ", flexEnds) + ". " : "")
     + (isFlex
         ? "CONNECT_OPEN_ENDS joins a flex end to its " + (isFlexDuct ? "diffuser or branch" : "sprinkler or tee")
           + ", and TRACE_CONNECTIVITY proves it"
