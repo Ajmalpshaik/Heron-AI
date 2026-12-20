@@ -126,7 +126,7 @@ def main():
     dt, dtc = card("duplicate-type"), code("duplicate-type")
     check("It holds these kinds of type" in dtc and "found.Take(12)" in dtc
           and "refusal = string.Format(\"No type in {3} is called" in dtc
-          and "Other kinds: " in dtc and 'doc.IsFamilyDocument ? "this family"' in dtc,
+          and "Other kinds: " in dtc and "g.Count() <= 3" in dtc and 'doc.IsFamilyDocument ? "this family"' in dtc,
           "lists the family's types, near names or kinds (12 with names, every other kind named), "
           "says this family inside a family, and stays a refusal")
     check(dt["version"] >= 3 and (dt["heron-status"] == "DRAFT" or not stale("duplicate-type")),

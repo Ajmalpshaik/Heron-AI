@@ -57,4 +57,14 @@ Cards from this branch at 596a15039. Files: *GM Scratch* (Metric Generic Model, 
 | TO6n | PASS (2 of 3) | "1000": refused; "1000mm,500": refused. The section-view leg was not run (no section in the scratch files) |
 | TO7 | NOT RUN | Revit 2020 not available |
 
-**Still owed:** TO2, TO2n (a project with revisions), TO3n with `(nothing)`, TO5 and TO6 again on the fixed cards, the TO6n section leg, TO1's project leg, TO7 on Revit 2020.
+### Re-run of the three fixes - fc3fe7b6d, Revit 2024, session 4012 (dry, rolled back, TB Scratch A3)
+
+Raw: `to3n-r2.txt`, `to5-r2.txt`, `to6-r2.txt` in the same folder.
+
+| Row | Result | What came back |
+|---|---|---|
+| TO3n (replace, `replacement=(nothing)`) | PASS | text=NTS -> changed [2637], refused null |
+| TO5 | PART | typeName "Solid Black": "No type in this family is called 'Solid Black'..." - the family wording is right; the kind list now reaches 'Filled region' (2) but names only its count, not its types, because "Solid Black" shares no word with it. The row wants "Filled region 1" named: kind named, its types not. **Fix after this re-run:** every kind with 3 types or fewer is listed with its type names (not re-run) |
+| TO6 (sheet leg) | PASS | at="1000,500" and "1000,500,0" on the Sheet both answer "placed at x 1000, y 500, z 0 mm". The plan leg was placed earlier, before the point was printed - not re-read |
+
+**Still owed:** TO2, TO2n (a project with revisions), TO5 again with the kind-names fix, TO6 in a plan, the TO6n section leg, TO1's project leg, TO7 on Revit 2020.

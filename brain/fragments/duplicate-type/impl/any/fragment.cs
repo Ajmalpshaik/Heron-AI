@@ -150,7 +150,11 @@ if (byName)
             found = kinds.Take(12).Select(g => "'" + g.Key + "' (" + g.Count() + ": "
                 + string.Join(", ", g.Take(3).Select(t => "'" + t.Name + "'")) + (g.Count() > 3 ? ", ..." : "")
                 + ")").ToList();
-            var rest = kinds.Skip(12).Select(g => "'" + g.Key + "' (" + g.Count() + ")").ToList();
+            // A kind with 3 types or fewer is listed with its type names even past the
+            // twelfth (a family's "Filled region 1" is then named, TO5 re-run 2026-12-20).
+            var rest = kinds.Skip(12).Select(g => g.Count() <= 3
+                ? "'" + g.Key + "' (" + g.Count() + ": " + string.Join(", ", g.Select(t => "'" + t.Name + "'")) + ")"
+                : "'" + g.Key + "' (" + g.Count() + ")").ToList();
             if (rest.Count > 0)
                 otherKinds = " Other kinds: " + string.Join(", ", rest.Take(80))
                     + (rest.Count > 80 ? string.Format(", and {0} more", rest.Count - 80) : "") + ".";
