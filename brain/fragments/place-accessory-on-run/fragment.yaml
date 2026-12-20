@@ -49,6 +49,10 @@ capability: PLACE_ACCESSORY_ON_RUN
 # end is now pulled back to the accessory end it joins, before the join, and
 # one that cannot be is named in notTrimmed (new). Version 3's proof below is
 # kept as the record of v3; v4 was re-proved and signed 2026-12-20 (proof below).
+# PR #2066 review (Codex, three P2s, fixed before merge): the run's size is
+# saved as plain values before the cut, the type check compares raw values
+# (display text rounds), and a failed regeneration after sizing or trimming
+# rolls that run back and names it in refused.
 version: 4
 source: OFFICIAL
 risk: MODIFY
@@ -170,18 +174,19 @@ proof:
     filter-elements-by-id, set-selection with this phase's own values - run inside a transaction,
     and Revit reported the transaction group ROLLED BACK afterwards. returned along 0.5, freeConnectorsOf
     Func`2, leftSevered 0 item(s), notARun 0 item(s), notSized 0 item(s), notTrimmed 0 item(s),
-    notTurned 0 item(s), placed 1 item(s) [982948], positionAlong 0.5, refused 0 item(s),
-    refusedWhy 0 item(s), sameSize Func`3, sizeText Func`2. inputs came elements from the
-    selection (1); accessorySymbol as given; positionAlong as given. on AccRunSize Test
+    notTurned 0 item(s), placed 1 item(s) [982996], positionAlong 0.5, rawValue Func`2, refused
+    0 item(s), refusedWhy 0 item(s), sameSize Func`6, sizeText Func`2. inputs came elements
+    from the selection (1); accessorySymbol as given; positionAlong as given. on AccRunSize
+    Test
   negative_case: 'run with accessorySymbol=TRG_DAC_Aerovac_VCD_RoundAVRD33 : AVRD 33, elementIds=954695,
     positionAlong=0.5 instead - chosen because it should not contain what this fragment reports
     - the arrangement was re-made first by running filter-elements-by-id, set-selection with
     this phase''s own values - run inside a transaction, and Revit reported the transaction
     group ROLLED BACK afterwards. returned along 0.5, freeConnectorsOf Func`2, leftSevered
     0 item(s), notARun 1 item(s) [954695], notSized 0 item(s), notTrimmed 0 item(s), notTurned
-    0 item(s), placed 0 item(s), positionAlong 0.5, refused 0 item(s), refusedWhy 0 item(s),
-    sameSize Func`3, sizeText Func`2. inputs came elements from the selection (1); accessorySymbol
-    as given; positionAlong as given. on AccRunSize Test'
+    0 item(s), placed 0 item(s), positionAlong 0.5, rawValue Func`2, refused 0 item(s), refusedWhy
+    0 item(s), sameSize Func`6, sizeText Func`2. inputs came elements from the selection (1);
+    accessorySymbol as given; positionAlong as given. on AccRunSize Test'
   second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
     whether one exists here has not been settled, and a declared absence is not the same as
     none
@@ -192,7 +197,7 @@ proof:
     addin_hash: 5d9ab12a362000b5
   path: write
   covers: implementation and contract
-  fingerprint: 2b2bf58b05a0a440
+  fingerprint: 8ae3e5c4bb25901e
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 runtime: [net472, net48, net8.0-windows, net10.0-windows]
 tests: tests/

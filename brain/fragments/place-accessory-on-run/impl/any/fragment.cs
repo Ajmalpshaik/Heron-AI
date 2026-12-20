@@ -122,17 +122,35 @@ Func<Connector, string> sizeText = c =>
     catch { return "?"; }
 };
 
-// Same size, to a tenth of a millimetre.
-Func<Connector, Connector, bool> sameSize = (a, b) =>
+// Same size as a saved one (shape, radius, width, height), to a tenth of a
+// millimetre.
+Func<Connector, ConnectorProfileType, double, double, double, bool> sameSize = (a, shape, radius, width, height) =>
 {
     const double tolerance = 0.1 / 304.8;
     try
     {
-        if (a.Shape != b.Shape) return false;
-        if (a.Shape == ConnectorProfileType.Round) return Math.Abs(a.Radius - b.Radius) < tolerance;
-        return Math.Abs(a.Width - b.Width) < tolerance && Math.Abs(a.Height - b.Height) < tolerance;
+        if (a.Shape != shape) return false;
+        if (shape == ConnectorProfileType.Round) return Math.Abs(a.Radius - radius) < tolerance;
+        return Math.Abs(a.Width - width) < tolerance && Math.Abs(a.Height - height) < tolerance;
     }
     catch { return false; }
+};
+
+// A parameter's raw value, unrounded - the display text rounds, and a change
+// smaller than its last digit would read as no change (PR #2066 review).
+Func<Parameter, string> rawValue = p =>
+{
+    try
+    {
+        switch (p.StorageType)
+        {
+            case StorageType.Double: return p.AsDouble().ToString("R");
+            case StorageType.Integer: return p.AsInteger().ToString();
+            case StorageType.ElementId: return p.AsElementId() == null ? "" : p.AsElementId().ToString();
+            default: return p.AsString() ?? "";
+        }
+    }
+    catch { return "?"; }
 };
 
 double along = positionAlong;
@@ -241,17 +259,27 @@ foreach (var element in elements)
         continue;
     }
 
-    // Version 4: the run's own end, read before the cut - the size the
-    // accessory is to take.
-    Connector runEnd = null;
+    // Version 4: the run's own end size, saved as plain values before the cut -
+    // the cut can hand that end to the other half, so the connector itself is
+    // not kept across it (PR #2066 review).
+    bool haveRunSize = false;
+    ConnectorProfileType runShape = ConnectorProfileType.Invalid;
+    double runRadius = 0, runWidth = 0, runHeight = 0;
+    string runSize = "?";
     try
     {
         foreach (Connector connector in run.ConnectorManager.Connectors)
         {
-            if (connector != null && connector.ConnectorType == ConnectorType.End) { runEnd = connector; break; }
+            if (connector == null || connector.ConnectorType != ConnectorType.End) continue;
+            runShape = connector.Shape;
+            if (runShape == ConnectorProfileType.Round) runRadius = connector.Radius;
+            else { runWidth = connector.Width; runHeight = connector.Height; }
+            runSize = sizeText(connector);
+            haveRunSize = true;
+            break;
         }
     }
-    catch { }
+    catch { haveRunSize = false; }
 
     // Version 3: this run's cut, placement and turn are one step of their own,
     // so a half that would turn round can be taken back before anything is
@@ -326,7 +354,7 @@ foreach (var element in elements)
 
         // Version 4: the accessory takes the run's size before it is turned or
         // joined, so Revit has no reason to put a transition or a reducer in.
-        if (runEnd == null)
+        if (!haveRunSize)
         {
             notSized.Add(string.Format("run {0}: Revit gave no end of the run to read its size from - the "
                 + "accessory left at its own size", runId));
@@ -338,20 +366,20 @@ foreach (var element in elements)
         }
         else
         {
-            string runSize = sizeText(runEnd);
             bool shapeDiffers = false;
             foreach (var end in accessoryEnds)
             {
-                try { if (end.Shape != runEnd.Shape) shapeDiffers = true; } catch { shapeDiffers = true; }
+                try { if (end.Shape != runShape) shapeDiffers = true; } catch { shapeDiffers = true; }
             }
             bool allSame = true;
-            foreach (var end in accessoryEnds) if (!sameSize(end, runEnd)) allSame = false;
+            foreach (var end in accessoryEnds)
+                if (!sameSize(end, runShape, runRadius, runWidth, runHeight)) allSame = false;
 
             if (shapeDiffers)
             {
                 notSized.Add(string.Format("run {0}: the run is {1} ({2}) and the accessory's ends are {3} - a "
                     + "different shape, so it was left at its own size ({4}) and Revit may fit a transition",
-                    runId, runEnd.Shape, runSize, accessoryEnds[0].Shape, sizeText(accessoryEnds[0])));
+                    runId, runShape, runSize, accessoryEnds[0].Shape, sizeText(accessoryEnds[0])));
             }
             else if (!allSame)
             {
@@ -359,21 +387,28 @@ foreach (var element in elements)
                 // A type parameter that changes would resize every accessory of
                 // that type in the model: read them all before, compare after.
                 var typeBefore = new Dictionary<string, string>();
+                bool typeRead = true;
                 try
                 {
                     foreach (Parameter p in accessorySymbol.Parameters)
                     {
                         if (p == null || p.Definition == null) continue;
                         string key = p.Definition.Name + "#" + p.Id;
-                        if (!typeBefore.ContainsKey(key)) typeBefore[key] = p.AsValueString() ?? p.AsString() ?? "";
+                        if (!typeBefore.ContainsKey(key)) typeBefore[key] = rawValue(p);
                     }
                 }
-                catch { }
+                catch { typeRead = false; }
 
                 SubTransaction sizing = null;
                 try { sizing = new SubTransaction(doc); sizing.Start(); } catch { sizing = null; }
                 string why = null;
-                if (sizing == null)
+                if (!typeRead)
+                {
+                    why = "Revit would not let its type's values be read first, so a change to the type could "
+                        + "not be ruled out";
+                    try { if (sizing != null && sizing.HasStarted() && !sizing.HasEnded()) sizing.RollBack(); } catch { }
+                }
+                else if (sizing == null)
                 {
                     why = "Revit would not open a step of its own to size it";
                 }
@@ -386,9 +421,9 @@ foreach (var element in elements)
                         // still wrong afterwards is set too, then checked.
                         foreach (var end in accessoryEnds)
                         {
-                            if (sameSize(end, runEnd)) continue;
-                            if (runEnd.Shape == ConnectorProfileType.Round) end.Radius = runEnd.Radius;
-                            else { end.Width = runEnd.Width; end.Height = runEnd.Height; }
+                            if (sameSize(end, runShape, runRadius, runWidth, runHeight)) continue;
+                            if (runShape == ConnectorProfileType.Round) end.Radius = runRadius;
+                            else { end.Width = runWidth; end.Height = runHeight; }
                             doc.Regenerate();
                         }
                     }
@@ -402,7 +437,7 @@ foreach (var element in elements)
                             {
                                 if (p == null || p.Definition == null) continue;
                                 string key = p.Definition.Name + "#" + p.Id;
-                                string now = p.AsValueString() ?? p.AsString() ?? "";
+                                string now = rawValue(p);
                                 string was;
                                 if (typeBefore.TryGetValue(key, out was) && was != now)
                                 {
@@ -413,14 +448,18 @@ foreach (var element in elements)
                                 }
                             }
                         }
-                        catch { }
+                        catch
+                        {
+                            why = "Revit would not let its type's values be read back, so a change to the type "
+                                + "could not be ruled out";
+                        }
                     }
 
                     if (why == null)
                     {
                         foreach (var end in freeConnectorsOf(accessory))
                         {
-                            if (!sameSize(end, runEnd))
+                            if (!sameSize(end, runShape, runRadius, runWidth, runHeight))
                             {
                                 why = string.Format("an end stayed at {0} after the size was set - the family's size "
                                     + "is fixed, a formula, or not linked to that end", sizeText(end));
@@ -443,7 +482,17 @@ foreach (var element in elements)
                 if (why != null)
                     notSized.Add(string.Format("run {0}: the accessory was left at its own size ({1}), the run is "
                         + "{2}: {3} - Revit may fit a transition or reducer", runId, before, runSize, why));
-                try { doc.Regenerate(); } catch { }
+                try { doc.Regenerate(); }
+                catch (Exception ex)
+                {
+                    // Revit wants the step rolled back after a failed
+                    // regeneration (PR #2066 review): the run is put back whole.
+                    takeBack = true;
+                    refused.Add(runId);
+                    refusedWhy.Add(string.Format("run {0}: Revit could not rebuild the model after sizing the accessory "
+                        + "- {1}; left as it was", runId, ex.Message));
+                    continue;
+                }
                 accessoryEnds = freeConnectorsOf(accessory);
             }
         }
@@ -608,7 +657,16 @@ foreach (var element in elements)
                     + "face - {2}; it was left at the cut, inside the accessory", runId, cutHalves[i].Id, ex.Message));
             }
         }
-        try { doc.Regenerate(); } catch { }
+        try { doc.Regenerate(); }
+        catch (Exception ex)
+        {
+            // Nothing is joined yet: the run is put back whole (PR #2066 review).
+            takeBack = true;
+            refused.Add(runId);
+            refusedWhy.Add(string.Format("run {0}: Revit could not rebuild the model after moving the duct ends "
+                + "to the accessory - {1}; left as it was", runId, ex.Message));
+            continue;
+        }
 
         int joins = 0;
         for (int i = 0; i < cutEnds.Count; i++)
