@@ -336,6 +336,29 @@ if (refused.Length == 0)
             newPoints.Add(p3);
         }
 
+        // ROOM, NOT POINTS (field result, QPDC 2026-12-20): d200 flex, branch
+        // end facing +Y, collar neck facing -Y, 164 mm lower. 237 mm apart
+        // along Y, the 2-, 4- and 6-point flexes ALL drew badly in 3D; with
+        // the branch cut back 110 mm (347 mm apart) a plain 2-point flex drew
+        // fine - Ajmal PS: "its worked". So when the two ends face the same
+        // way (an offset), the straight distance along that way is measured
+        // and a warning given under 1.5 x the size: 300 mm at d200, which
+        // puts 237 under and 347 over. A warning only - it still reshapes.
+        if (sizeFt > 0 && leave.DotProduct(arrive) > Math.Cos(Math.PI / 6.0))
+        {
+            var room = chord.DotProduct(leave);
+            var needed = 1.5 * sizeFt;
+            if (room < needed)
+            {
+                var warning = label + ": only " + mmText(room) + " mm straight between its ends along their "
+                    + "facing, under 1.5 x its " + mmText(sizeFt) + " mm size (" + mmText(needed) + " mm) - "
+                    + "a flex this tight may not draw properly in 3D whatever its points. Shorten the "
+                    + "branch or move the terminal for more room.";
+                findings.Add("NOT ENOUGH ROOM. " + warning);
+                how += " - NOT ENOUGH ROOM, see findings";
+            }
+        }
+
         var routeFt = polyLength(newPoints);
         if (maxLengthMm > 0 && routeFt * mmPerFoot > maxLengthMm)
         {
@@ -449,6 +472,8 @@ else
 {
     report = "Reshaped " + reshaped.Count + " flex(es) in place, ends kept where they were: "
         + string.Join(" || ", shapes);
+    foreach (var said in findings)
+        if (said.StartsWith("NOT ENOUGH ROOM", StringComparison.Ordinal)) report += " " + said;
     findings.Add("Each end stays on the point it was on and joined to what it was joined to - read back.");
 }
 foreach (var left in notReshaped) findings.Add(left);

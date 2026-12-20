@@ -50,6 +50,9 @@ purpose: >
   of the distance between the ends when that is shorter - and a smooth curve
   joins the two leads: an S for an offset, a sweep for a turn, two points when
   the ends face each other in line. A free end is aimed at the other end.
+  When the two ends face the same way (an offset) with under 1.5 x the flex
+  size straight between them, it warns NOT ENOUGH ROOM: in the field a d200
+  flex 237 mm apart drew badly at 2, 4 or 6 points, and drew fine at 347 mm.
 
   **THROUGH POINTS GIVEN**: the new interior points, x,y,z in millimetres, for
   one flex; the two ends are added from the element.

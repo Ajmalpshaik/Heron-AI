@@ -31,6 +31,12 @@ positive:
     expect: >
       4 points now, the two given between the kept ends; both ends joined
 
+  - given: 'QPDC field layout: d200, branch end facing +Y, neck facing -Y 164 mm lower, 237 mm apart in Y; points left out'
+    expect: >
+      reshaped, ends still joined, AND a "NOT ENOUGH ROOM" finding (237 under
+      300 mm = 1.5 x d200) in findings and report. The same layout 347 mm
+      apart (Ajmal's fix in QPDC, 2-point flex drew fine) gives NO such finding
+
 negative:
   - given: 'a RIGID duct selected'
     expect: >

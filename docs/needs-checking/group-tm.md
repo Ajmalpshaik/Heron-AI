@@ -30,4 +30,5 @@ session is shared.
 | **TM5** | **Negative:** a rigid duct selected | refused, notReshaped names it, nothing changed |
 | **TM6** | **Negative:** the tight flex, `maxLengthMm=100` | throws, nothing kept, the flex exactly as it was |
 | **TM7** | A flex PIPE, points left out | as TM1 |
+| **TM9** | **Room warning.** The QPDC field layout: d200, branch end facing +Y, neck facing -Y 164 mm lower, 237 mm apart in Y - then the same at 347 mm | 237: a *NOT ENOUGH ROOM* finding (under 300 mm = 1.5 x d200). 347: none, and the flex shows in a view image. Field result 2026-12-20: at 237 the 2-, 4- and 6-point flexes all drew badly; at 347 a 2-point flex drew fine |
 | **TM8** | **Revit 2020** (D-131) | TM1 to TM6 answer the same |
