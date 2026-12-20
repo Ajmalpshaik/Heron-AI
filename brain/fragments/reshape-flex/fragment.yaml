@@ -1,0 +1,159 @@
+heron-agent: HERON-REVIT-SYS-030
+heron-step: 17
+heron-status: DRAFT
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-MEP-106
+semantic-identity: "reshape a flex duct or flex pipe that is already there - move its points, or make it flow in a smooth S - with its two ends kept joined where they are"
+kind: action
+domain: revit.mep
+capability: RESHAPE_FLEX
+# NEW 2026-12-20 (NEEDS-CHECKING Group TM). Asked for by Ajmal PS on the QPDC
+# model, Revit 2024, connecting FCU supply branches to linear slot diffuser
+# collars: flexes drawn tight - 2 or 4 points over a 237 mm across x 164 mm
+# down offset at d200 - showed almost nothing in 3D. CREATE_MEP_RUNS only
+# DRAWS a flex, so the one fix was delete, save, redraw: a save on the real
+# model each time, and both joints dropped in between.
+#
+# THE API ALLOWS IT. FlexDuct.Points and FlexPipe.Points are get AND set, and
+# StartTangent / EndTangent too, on every release 2020-2027 (RevitAPI.xml,
+# nice3point 2020.2.90): "If the end points are changed, the connection will
+# be maintained by Revit automatically. The set operation will fail if the
+# modification makes the connection invalid." This card never changes the end
+# points at all - it reads them off the element and writes them back.
+#
+# WHY APART FROM CREATE_MEP_RUNS. That card makes a NEW flex along points and
+# can join its ends; this one changes the shape of a flex that is already
+# there and already joined, and makes nothing. A draw and a reshape are two
+# contracts (08 B9), and CREATE_MEP_RUNS was being changed by another branch
+# (PR #2073) the same day - its C# is untouched here.
+#
+# RISK MODIFY: it changes elements' geometry and deletes nothing. All or
+# nothing (Article 8): one flex that will not reshape, an end that moved or
+# came unjoined, or a flex over the length limit rolls the whole call back.
+#
+# ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
+version: 1
+source: OFFICIAL
+risk: MODIFY
+
+purpose: >
+  Reshapes a flex duct or flex pipe that is already in the model, in place, as
+  dragging its vertex grips in Revit does - no delete and redraw, so its joints
+  are never dropped. Its two END POINTS DO NOT MOVE and each end stays joined
+  to what it was joined to; that is read back, with the gap at each joint.
+
+  **SMOOTH, "MAKE IT FLOW"** (points left out): each end leaves straight along
+  the facing of the duct end, fitting or diffuser neck it is joined to, for a
+  short lead - the flex's own size by default (d200 -> 200 mm), cut to a third
+  of the distance between the ends when that is shorter - and a smooth curve
+  joins the two leads: an S for an offset, a sweep for a turn, two points when
+  the ends face each other in line. A free end is aimed at the other end.
+  When the two ends face the same way (an offset) with under 1.5 x the flex
+  size straight between them, it warns NOT ENOUGH ROOM: in the field a d200
+  flex 237 mm apart drew badly at 2, 4 or 6 points, and drew fine at 347 mm.
+
+  **THROUGH POINTS GIVEN**: the new interior points, x,y,z in millimetres, for
+  one flex; the two ends are added from the element.
+
+  Each flex's report gives its points before and after, its length before and
+  after, and for each end where it is, what it is joined to, the gap, and
+  whether it faces its aim. Anything handed in that is not a flex is named and
+  left alone. A flex over the length limit given, or one Revit will not
+  reshape, changes nothing at all.
+
+  ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    # The flex ducts / flex pipes to reshape - the selection, or
+    # FILTER_ELEMENTS_BY_ID handed on with expect_from. Anything else handed
+    # in is named and left as it was.
+    - name: elements
+      type: IList<Element>
+    # The new INTERIOR points of ONE flex, "x,y,z; x,y,z" in millimetres -
+    # never its two ends, which are kept. Left out, "none": the smooth shape.
+    - name: points
+      type: string
+      source: request
+      optional: true
+      absent: none
+    # The straight lead out of each end in the smooth shape, in millimetres.
+    # Left out it is 0: the flex's own size (diameter, or larger side), at
+    # least 50 mm - cut to a third of the distance between the ends.
+    - name: tangentMm
+      type: double
+      source: request
+      optional: true
+      absent: '0'
+    # A flex longer than this after the reshape rolls the call back. Left out
+    # it is 0 - no limit.
+    - name: maxLengthMm
+      type: double
+      source: request
+      optional: true
+      absent: '0'
+  provides:
+    - name: reshaped
+      # The flexes reshaped, by id - read back with both ends where they were.
+      role: result
+      type: IList<ElementId>
+    - name: shapes
+      # One line per flex: how it was shaped, points and length before and
+      # after, each end's place, joint, gap and facing.
+      role: accounting
+      type: IList<string>
+    - name: notReshaped
+      # What was handed in and left exactly as it was, each with why (D-52).
+      role: accounting
+      type: IList<string>
+    - name: refused
+      # Why nothing was reshaped, in plain words. Empty when the call ran.
+      role: accounting
+      type: string
+    - name: report
+      # ONE STRING: the shapes and what was left and why.
+      role: accounting
+      type: string
+    - name: findings
+      type: IList<string>
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. FlexDuct.Points / FlexPipe.Points
+  (get and set), StartTangent / EndTangent (get and set) are in the API since
+  2014 with the same signature on 2020-2027; Connector.AllRefs, IsConnected,
+  CoordinateSystem, Shape / Radius / Width / Height and
+  WorksharingUtils.GetCheckoutStatus are the calls CREATE_MEP_RUNS and
+  CONVERT_TO_FLEX_DUCT already use. tools/check-fragments-compile.py builds
+  this card against every release 2020 to 2027. NOT SEEN IN REVIT until Group
+  TM is run: whether setting Points on a flex joined at both ends keeps both
+  joints at gap 0, and whether the tangents set after the points are kept.
+  No ElementId is turned into an int.
+
+# ROUTING
+#
+#   "reshape this flex"                                -> here (smooth)
+#   "make this flex flow / smooth S"                   -> here (smooth)
+#   "move the points of this flex duct"                -> here, points given
+#   "this flex is too tight, it does not show in 3D"   -> here (smooth)
+#   "draw a flex from the duct end to the diffuser"    -> CREATE_MEP_RUNS - a NEW flex
+#   "convert this short duct to flex"                  -> CONVERT_TO_FLEX_DUCT
+#   "connect this flex to the diffuser"                -> CONNECT_OPEN_ENDS - a joint,
+#                                                         not a shape
+#   "how long is this flex"                            -> a read, not here
+
+utterances:
+  - reshape this flex duct
+  - make this flex flow in a smooth S
+  - smooth this flex duct between its two ends
+  - move the points of this flex duct
+  - this flex is too tight and does not show in 3D, make it flow
+  - change the shape of the flex without deleting it
+  - reshape the flex pipe through these points

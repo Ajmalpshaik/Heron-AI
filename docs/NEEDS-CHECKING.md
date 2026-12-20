@@ -2006,3 +2006,7 @@ Step 6 is finished, and not before. At that point:
 ## Group TB - EDIT_TEXT_VALUES version 11 renames a TAG's family through field Family - BUILT, NOT RUN IN REVIT (2026-12-18)
 
 **Its own file:** [`needs-checking/group-tb.md`](needs-checking/group-tb.md)
+
+## Group TM - RESHAPE_FLEX version 1 reshapes a flex duct or flex pipe in place, ends kept joined, with a smooth "make it flow" shape - BUILT, NOT RUN IN REVIT (2026-12-20)
+
+**Its own file:** [`needs-checking/group-tm.md`](needs-checking/group-tm.md)
