@@ -67,6 +67,39 @@
 // The cause on the owner's ducts was not watched in Revit: these are the two
 // read from Revit's own messages and the code. Anything else Revit posts at
 // the end still rolls the whole call back, one undo (Article 8).
+//
+// THE ACCESSORY TAKES THE RUN'S SIZE - VERSION 4 (row 5b-2300).
+//
+// Placed at a point, a family comes in at its own default size. Revit 2024,
+// the owner's real model: a round damper whose diameter is an INSTANCE
+// parameter (default 250) went onto a 300 duct at 250, and Revit put two
+// 300-to-250 reducers and a short stub round it. Placed by hand, Revit sizes
+// the same family to the duct. So, after placing and before turning or
+// joining, the accessory's ends are set to the run's own end size: the
+// diameter for a round run, width and height for a rectangular or oval one.
+// Measured 2026-12-20 on Revit 2024, seven damper families: setting one end
+// connector's size drives the instance parameter its connectors are linked
+// to, and both ends follow. It is done in a SubTransaction of its own and
+// checked afterwards:
+//   - a type parameter of the accessory changed -> taken back: changing it
+//     would resize every accessory of that type in the model;
+//   - Revit refused, or an end still differs (a formula, a fixed size, a
+//     different shape) -> left at its own size and said in notSized, per run.
+// Revit fits a transition or reducer for a size difference only AFTER this
+// code has ended (measured 2026-12-20: with the sizing skipped, a 250 damper
+// joined to a 350 duct, no fitting existed yet when the card finished), so the
+// card cannot count them: notSized is the signal - empty means every accessory
+// is joined at its run's own size, and no reducer has a reason to appear.
+//
+// THE DUCT ENDS ARE PULLED BACK TO THE ACCESSORY'S FACES - VERSION 4.
+//
+// Versions 1-3 joined each half's end where it was, AT THE CUT, so each half
+// ran on into the accessory's body by half its length (measured 2026-12-20:
+// a 175 damper on a 250 duct, both duct ends left at the cut, 87.5 inside the
+// damper on each side) - joined, but drawn and scheduled through it. Placed
+// by hand, Revit trims them. Each half's end at the cut is now moved to the
+// accessory end it is joined to, before the join; one it cannot move is named
+// in notTrimmed (new).
 
 var placed = new List<ElementId>();
 var leftSevered = new List<ElementId>();
@@ -74,6 +107,51 @@ var notARun = new List<ElementId>();
 var refused = new List<ElementId>();
 var refusedWhy = new List<string>();
 var notTurned = new List<string>();
+var notSized = new List<string>();
+var notTrimmed = new List<string>();
+
+// Size of a connector as text, in mm, for the lines a person reads.
+Func<Connector, string> sizeText = c =>
+{
+    try
+    {
+        if (c.Shape == ConnectorProfileType.Round)
+            return string.Format("{0:0.#} dia", c.Radius * 2 * 304.8);
+        return string.Format("{0:0.#}x{1:0.#}", c.Width * 304.8, c.Height * 304.8);
+    }
+    catch { return "?"; }
+};
+
+// Same size as a saved one (shape, radius, width, height), to a tenth of a
+// millimetre.
+Func<Connector, ConnectorProfileType, double, double, double, bool> sameSize = (a, shape, radius, width, height) =>
+{
+    const double tolerance = 0.1 / 304.8;
+    try
+    {
+        if (a.Shape != shape) return false;
+        if (shape == ConnectorProfileType.Round) return Math.Abs(a.Radius - radius) < tolerance;
+        return Math.Abs(a.Width - width) < tolerance && Math.Abs(a.Height - height) < tolerance;
+    }
+    catch { return false; }
+};
+
+// A parameter's raw value, unrounded - the display text rounds, and a change
+// smaller than its last digit would read as no change (PR #2066 review).
+Func<Parameter, string> rawValue = p =>
+{
+    try
+    {
+        switch (p.StorageType)
+        {
+            case StorageType.Double: return p.AsDouble().ToString("R");
+            case StorageType.Integer: return p.AsInteger().ToString();
+            case StorageType.ElementId: return p.AsElementId() == null ? "" : p.AsElementId().ToString();
+            default: return p.AsString() ?? "";
+        }
+    }
+    catch { return "?"; }
+};
 
 double along = positionAlong;
 if (along <= 0 || along >= 1) along = 0.5;
@@ -181,6 +259,28 @@ foreach (var element in elements)
         continue;
     }
 
+    // Version 4: the run's own end size, saved as plain values before the cut -
+    // the cut can hand that end to the other half, so the connector itself is
+    // not kept across it (PR #2066 review).
+    bool haveRunSize = false;
+    ConnectorProfileType runShape = ConnectorProfileType.Invalid;
+    double runRadius = 0, runWidth = 0, runHeight = 0;
+    string runSize = "?";
+    try
+    {
+        foreach (Connector connector in run.ConnectorManager.Connectors)
+        {
+            if (connector == null || connector.ConnectorType != ConnectorType.End) continue;
+            runShape = connector.Shape;
+            if (runShape == ConnectorProfileType.Round) runRadius = connector.Radius;
+            else { runWidth = connector.Width; runHeight = connector.Height; }
+            runSize = sizeText(connector);
+            haveRunSize = true;
+            break;
+        }
+    }
+    catch { haveRunSize = false; }
+
     // Version 3: this run's cut, placement and turn are one step of their own,
     // so a half that would turn round can be taken back before anything is
     // joined (row 5b-2164).
@@ -252,6 +352,151 @@ foreach (var element in elements)
 
         var accessoryEnds = freeConnectorsOf(accessory);
 
+        // Version 4: the accessory takes the run's size before it is turned or
+        // joined, so Revit has no reason to put a transition or a reducer in.
+        if (!haveRunSize)
+        {
+            notSized.Add(string.Format("run {0}: Revit gave no end of the run to read its size from - the "
+                + "accessory left at its own size", runId));
+        }
+        else if (accessoryEnds.Count == 0)
+        {
+            notSized.Add(string.Format("run {0}: the accessory has no free end to size - left at its own size",
+                runId));
+        }
+        else
+        {
+            bool shapeDiffers = false;
+            foreach (var end in accessoryEnds)
+            {
+                try { if (end.Shape != runShape) shapeDiffers = true; } catch { shapeDiffers = true; }
+            }
+            bool allSame = true;
+            foreach (var end in accessoryEnds)
+                if (!sameSize(end, runShape, runRadius, runWidth, runHeight)) allSame = false;
+
+            if (shapeDiffers)
+            {
+                notSized.Add(string.Format("run {0}: the run is {1} ({2}) and the accessory's ends are {3} - a "
+                    + "different shape, so it was left at its own size ({4}) and Revit may fit a transition",
+                    runId, runShape, runSize, accessoryEnds[0].Shape, sizeText(accessoryEnds[0])));
+            }
+            else if (!allSame)
+            {
+                string before = sizeText(accessoryEnds[0]);
+                // A type parameter that changes would resize every accessory of
+                // that type in the model: read them all before, compare after.
+                var typeBefore = new Dictionary<string, string>();
+                bool typeRead = true;
+                try
+                {
+                    foreach (Parameter p in accessorySymbol.Parameters)
+                    {
+                        if (p == null || p.Definition == null) continue;
+                        string key = p.Definition.Name + "#" + p.Id;
+                        if (!typeBefore.ContainsKey(key)) typeBefore[key] = rawValue(p);
+                    }
+                }
+                catch { typeRead = false; }
+
+                SubTransaction sizing = null;
+                try { sizing = new SubTransaction(doc); sizing.Start(); } catch { sizing = null; }
+                string why = null;
+                if (!typeRead)
+                {
+                    why = "Revit would not let its type's values be read first, so a change to the type could "
+                        + "not be ruled out";
+                    try { if (sizing != null && sizing.HasStarted() && !sizing.HasEnded()) sizing.RollBack(); } catch { }
+                }
+                else if (sizing == null)
+                {
+                    why = "Revit would not open a step of its own to size it";
+                }
+                else
+                {
+                    try
+                    {
+                        // One end is enough: Revit drives the parameter that end is
+                        // linked to, and every end linked to it follows. Any end
+                        // still wrong afterwards is set too, then checked.
+                        foreach (var end in accessoryEnds)
+                        {
+                            if (sameSize(end, runShape, runRadius, runWidth, runHeight)) continue;
+                            if (runShape == ConnectorProfileType.Round) end.Radius = runRadius;
+                            else { end.Width = runWidth; end.Height = runHeight; }
+                            doc.Regenerate();
+                        }
+                    }
+                    catch (Exception ex) { why = "Revit refused the size - " + ex.Message; }
+
+                    if (why == null)
+                    {
+                        try
+                        {
+                            foreach (Parameter p in accessorySymbol.Parameters)
+                            {
+                                if (p == null || p.Definition == null) continue;
+                                string key = p.Definition.Name + "#" + p.Id;
+                                string now = rawValue(p);
+                                string was;
+                                if (typeBefore.TryGetValue(key, out was) && was != now)
+                                {
+                                    why = string.Format("its size is the TYPE parameter '{0}' of {1} - changing it "
+                                        + "would resize every accessory of that type in the model, so it was not",
+                                        p.Definition.Name, accessorySymbol.Name);
+                                    break;
+                                }
+                            }
+                        }
+                        catch
+                        {
+                            why = "Revit would not let its type's values be read back, so a change to the type "
+                                + "could not be ruled out";
+                        }
+                    }
+
+                    if (why == null)
+                    {
+                        foreach (var end in freeConnectorsOf(accessory))
+                        {
+                            if (!sameSize(end, runShape, runRadius, runWidth, runHeight))
+                            {
+                                why = string.Format("an end stayed at {0} after the size was set - the family's size "
+                                    + "is fixed, a formula, or not linked to that end", sizeText(end));
+                                break;
+                            }
+                        }
+                    }
+
+                    try
+                    {
+                        if (sizing.HasStarted() && !sizing.HasEnded())
+                        {
+                            if (why == null) sizing.Commit();
+                            else sizing.RollBack();
+                        }
+                    }
+                    catch { }
+                }
+
+                if (why != null)
+                    notSized.Add(string.Format("run {0}: the accessory was left at its own size ({1}), the run is "
+                        + "{2}: {3} - Revit may fit a transition or reducer", runId, before, runSize, why));
+                try { doc.Regenerate(); }
+                catch (Exception ex)
+                {
+                    // Revit wants the step rolled back after a failed
+                    // regeneration (PR #2066 review): the run is put back whole.
+                    takeBack = true;
+                    refused.Add(runId);
+                    refusedWhy.Add(string.Format("run {0}: Revit could not rebuild the model after sizing the accessory "
+                        + "- {1}; left as it was", runId, ex.Message));
+                    continue;
+                }
+                accessoryEnds = freeConnectorsOf(accessory);
+            }
+        }
+
         // Turn the accessory in plan until the line through its two ends is
         // parallel to the run. Either way along the line will do: the ends are
         // then paired by side, below.
@@ -297,6 +542,7 @@ foreach (var element in elements)
         // would not turn the half round.
         var cutEnds = new List<Connector>();
         var pairedEnds = new List<Connector>();
+        var cutHalves = new List<Element>();
         var unpaired = new List<Connector>(accessoryEnds);
         string turnsRound = null;
         double shortest = 0;
@@ -366,6 +612,7 @@ foreach (var element in elements)
 
             cutEnds.Add(cutEnd);
             pairedEnds.Add(sameSide);
+            cutHalves.Add(half);
         }
 
         if (turnsRound != null)
@@ -375,6 +622,49 @@ foreach (var element in elements)
             takeBack = true;
             refused.Add(runId);
             refusedWhy.Add(turnsRound);
+            continue;
+        }
+
+        // Version 4: pull each half's end at the cut back to the accessory end
+        // it is about to be joined to, so the duct stops at the accessory's
+        // face instead of running on into it. The far end stays where it is.
+        for (int i = 0; i < cutHalves.Count; i++)
+        {
+            try
+            {
+                var halfLocation = (LocationCurve)cutHalves[i].Location;
+                var halfLine = halfLocation.Curve as Line;
+                if (halfLine == null)
+                {
+                    notTrimmed.Add(string.Format("run {0}: the half {1} is not straight - its end was left at the cut, "
+                        + "inside the accessory", runId, cutHalves[i].Id));
+                    continue;
+                }
+                XYZ a = halfLine.GetEndPoint(0), b = halfLine.GetEndPoint(1);
+                XYZ target = pairedEnds[i].Origin;
+                if (a.DistanceTo(point) <= b.DistanceTo(point))
+                {
+                    if (a.DistanceTo(target) > 1e-9) halfLocation.Curve = Line.CreateBound(target, b);
+                }
+                else
+                {
+                    if (b.DistanceTo(target) > 1e-9) halfLocation.Curve = Line.CreateBound(a, target);
+                }
+            }
+            catch (Exception ex)
+            {
+                notTrimmed.Add(string.Format("run {0}: Revit would not move the half {1}'s end to the accessory's "
+                    + "face - {2}; it was left at the cut, inside the accessory", runId, cutHalves[i].Id, ex.Message));
+            }
+        }
+        try { doc.Regenerate(); }
+        catch (Exception ex)
+        {
+            // Nothing is joined yet: the run is put back whole (PR #2066 review).
+            takeBack = true;
+            refused.Add(runId);
+            refusedWhy.Add(string.Format("run {0}: Revit could not rebuild the model after moving the duct ends "
+                + "to the accessory - {1}; left as it was", runId, ex.Message));
             continue;
         }
 
@@ -394,7 +684,6 @@ foreach (var element in elements)
             placed.Add(accessory.Id);
             leftSevered.Add(runId);
         }
-
     }
     finally
     {
