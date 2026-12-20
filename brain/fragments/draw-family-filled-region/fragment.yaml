@@ -38,7 +38,7 @@ capability: DRAW_FAMILY_FILLED_REGION
 # squared. A curve Revit still will not make is caught before anything is
 # drawn and named with its loop in `refused`. Version 2 was PROVEN on
 # 2026-11-02 (the proof block below, kept as the record of what it proved);
-# its C# moved, so it is DRAFT until NEEDS-CHECKING Group TO is run (D-30).
+# its C# moved, so it is DRAFT until NEEDS-CHECKING Group TP is run (D-30).
 version: 3
 source: OFFICIAL
 risk: MODIFY

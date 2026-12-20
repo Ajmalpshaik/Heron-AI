@@ -35,7 +35,7 @@ it the two tolerances Revit would (the shortest curve as Revit 2024 printed it,
 0.7803686370625 mm; the vertex tolerance as an ASSUMED 0.16 mm - read from the
 running Revit by the card, never typed there), and runs each loop through it.
 What it cannot see: Revit itself. Whether Revit's FilledRegion.Create takes
-the loops accepted here is the owed check, NEEDS-CHECKING Group TO.
+the loops accepted here is the owed check, NEEDS-CHECKING Group TP.
 
 WHAT IT HOLDS
 -------------

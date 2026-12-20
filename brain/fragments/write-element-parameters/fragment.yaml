@@ -163,7 +163,7 @@ purpose: >
 # back after the one regeneration and said back as R,G,B with what Revit
 # reads the parameter's kind as. A whole number another kind refuses is
 # said to be refused, not "not a whole number". Still DRAFT (version 9 was
-# signed and held); this version is owed NEEDS-CHECKING Group TO (D-30).
+# signed and held); this version is owed NEEDS-CHECKING Group TP (D-30).
 contract:
   needs:
     # Needed for the ONE regeneration that makes the snap visible. Without it
@@ -275,7 +275,7 @@ proof-held: >
   on a wall; this card names a text write on title blocks as its positive -
   the case row 5b-2186 was found on. It no longer matches the code:
   version 10 (row 5b-2314, colours) changed the C#. Version 10 is owed
-  NEEDS-CHECKING Group TO (TO4-TO6, a colour) and SA11 (5 title blocks, a
+  NEEDS-CHECKING Group TP (TP4-TP6, a colour) and SA11 (5 title blocks, a
   text parameter, "60") before it is signed and promoted.
 proof:
   date: '2026-12-09'

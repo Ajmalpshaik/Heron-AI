@@ -31,7 +31,7 @@ HOW IT RUNS WITHOUT REVIT
 WITHOUT REVIT: begin / end". This test copies that text AS IT IS into a small
 console program and runs each value through it. What it cannot see: Revit -
 whether Set(int) on the real "Foreground Pattern Color" is kept and reads back,
-which is the owed check, NEEDS-CHECKING Group TO.
+which is the owed check, NEEDS-CHECKING Group TP.
 
 WHAT IT HOLDS
 -------------
