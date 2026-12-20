@@ -113,7 +113,10 @@ risk: MODIFY
 # TextElement that is not a TextNote; that Revit hands a label over so is
 # owed a measurement, Group TN, TN2) - named "Text Note id N" and "Label id
 # N", in a by-category inventory too. Every check is version 8's unchanged;
-# no new input or output. Version 8 was PROVEN on 2026-12-19 (the proof block
+# no new input or output. A refusal for a parameter an element lacks says
+# "Nothing on it can be linked to a family parameter." where it ended with an
+# empty list (Group TN, TN7: a model family's text note has no Visible,
+# Revit 2024, 2026-12-20). Version 8 was PROVEN on 2026-12-19 (the proof block
 # below, kept as the record of what it proved); its C# moved, so it is DRAFT
 # again until NEEDS-CHECKING Group TN is run (D-30).
 

@@ -111,7 +111,11 @@
 // "Label id N" - in a by-category inventory too, where a label printed its
 // class name before. Every check is version 8's unchanged: the same kind on
 // both sides (a Length cannot drive Visible), CanElementParameterBeAssociated,
-// read back before and after, all or nothing. Nothing else changed.
+// read back before and after, all or nothing. And a refusal for a parameter
+// an element has not got no longer ends "What can be linked there: ." with an
+// empty list - a text note in a model family has no Visible (Group TN, TN7,
+// Revit 2024, 2026-12-20): it says "Nothing on it can be linked to a family
+// parameter." Nothing else changed.
 //
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16) and does not open one.
 //
@@ -551,6 +555,18 @@ else
         return names.Distinct().OrderBy(n => n).ToList();
     };
 
+    // WHAT CAN BE LINKED ON AN ELEMENT, AS A SENTENCE (version 9). With
+    // nothing linkable on it - a text note in a model family, measured
+    // 2026-12-20 on Revit 2024, has no Visible - the sentence says so in
+    // words instead of leaving an empty list after a colon.
+    Func<Element, string, string> whatCanBeLinked = (e, lead) =>
+    {
+        var names = linkableNames(e);
+        return names.Count == 0
+            ? "Nothing on it can be linked to a family parameter."
+            : lead + ": " + string.Join(", ", names) + ".";
+    };
+
     // THE FAMILY PARAMETERS THAT COULD DRIVE ONE ELEMENT PARAMETER: the same
     // kind of value, or a kind that cannot be read and so is Revit's to judge.
     Func<Parameter, List<string>> couldDrive = own =>
@@ -917,14 +933,14 @@ else
                     if (onType)
                         refuseFor("\"" + link.Item1 + "\" is a TYPE parameter of <<ELEMENTS>> - it belongs to every copy "
                             + "of that type. Name the nested family and its type (family=, type=) to link it there. "
-                            + "What can be linked on this copy alone: " + string.Join(", ", linkableNames(e)) + ".", e);
+                            + whatCanBeLinked(e, "What can be linked on this copy alone"), e);
                     else if (named.Count == 0 && e is FamilySymbol)
-                        refuseFor("No parameter called \"" + link.Item1 + "\" on <<ELEMENTS>>. What can be linked there: "
-                            + string.Join(", ", linkableNames(e)) + ". An INSTANCE parameter of the nested family is "
+                        refuseFor("No parameter called \"" + link.Item1 + "\" on <<ELEMENTS>>. "
+                            + whatCanBeLinked(e, "What can be linked there") + " An INSTANCE parameter of the nested family is "
                             + "on its placed copy - name the copy by its id (forms=).", e);
                     else if (named.Count == 0)
-                        refuseFor("No parameter called \"" + link.Item1 + "\" on <<ELEMENTS>>. What can be linked there: "
-                            + string.Join(", ", linkableNames(e)) + ".", e);
+                        refuseFor("No parameter called \"" + link.Item1 + "\" on <<ELEMENTS>>. "
+                            + whatCanBeLinked(e, "What can be linked there"), e);
                     else
                     {
                         var notLinkable = "Revit does not let \"" + link.Item1 + "\" be linked to a family parameter on <<ELEMENTS>>"

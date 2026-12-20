@@ -41,3 +41,25 @@ to leave nothing is a dry run (`--write` without `--apply`).
 | **TN8** | **Second route.** Keep TN1 in (A), open a NEW scratch project, Load into Project from (A) without saving it, put it on a sheet, and toggle Scale_NTS in its Properties | The NTS text shows with Scale_NTS ticked and is gone with it clear. (The Family Editor still draws an element whose Visible is off, so the check is in a project.) Close both without saving |
 | **TN10** | (A) **By category, not id:** `category=Label`, `system=all`, `links=Visible=Scale_NTS` | The label taken by the word *Label* (version 8 named a label with no category by its class, *Text Element*) - linked, or *already linked* after TN1-TN3; the text note NOT taken |
 | **TN9** | **Revit 2020** (D-131) | TN1 to TN6 answer the same |
+
+### Run 2026-12-20 night, Revit 2024 (session 4012) - scratch families only
+
+Revit 2024 build 24.3.60.12, add-in 0.5.0.0; the card was LINK_FAMILY_PARAMETER version 9 from this branch's worktree
+at 55699913e, run by the parent session. (A) a title block from *A3 metric.rft*: Yes/No Scale_NTS, Length Border_Gap
+(type, Graphics), text note "NTS" id 2637 (Text: 8mm) on the sheet. **The template holds no label and no Heron tool
+places one, so every label row waits for a label placed by hand.** (B) a generic model from *Metric Generic
+Model.rft*: Yes/No Show_Note, text note "NOTE" id 2915 in the Ref. Level plan, reference plane "TN Plane" id 2916.
+Nothing is struck: no row was run whole.
+
+| Row | Result | What came back |
+|---|---|---|
+| TN1 | **PASS** | dry run, then `--apply`: changed 1, linkReport *"Text Note id 2637: Visible not linked -> Scale_NTS (reads Yes)"*, read back |
+| TN2 | NOT RUN | no label in (A) |
+| TN3 | **PASS, the text half only** | after TN1 was kept: changed 0, alreadyLinked 1; the label half waits for a label |
+| TN4 | NOT RUN | needs a label |
+| TN5 | **PASS** | refused: *"Border_Gap" (Length) cannot drive "Visible" (Yes/No) on Text Note id 2637 ... The ones that could drive it: Scale_NTS.* changed 0 |
+| TN6 | **PASS** | `forms=2915,2916`: refused whole, "TN Plane" named as none of what this links by id, the list naming *"a text note, a label"*; changed 0 |
+| TN7 | **REVIT REFUSES - recorded, as the row allows** | *"No parameter called "Visible" on Text Note id 2915. What can be linked there: ."* A model family's text note has no Visible. The empty list after the colon was a wording defect: fixed after this run - the sentence now says *"Nothing on it can be linked to a family parameter."* (tests/cases.yaml, TN7). **Owed: TN7 again on the fixed card**, for the new sentence |
+| TN8 | NOT RUN | the load-into-project route was not run that night |
+| TN9 | NOT RUN | no Revit 2020 on hand |
+| TN10 | NOT RUN | needs a label |

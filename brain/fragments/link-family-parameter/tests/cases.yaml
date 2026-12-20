@@ -437,6 +437,15 @@ negative:
       refused whole naming the plane as none of what this links by id, the
       sentence now listing "a text note, a label"; the text note NOT linked;
       Group TN, TN6
+  - given: >
+      version 9, a generic model family; forms = a text note's id in the Ref.
+      Level plan, links "Visible=Show_Note" - a model family's text note has
+      no Visible (Revit 2024, 2026-12-20, Group TN, TN7)
+    expect: >
+      refused "No parameter called "Visible" on Text Note id N. Nothing on it
+      can be linked to a family parameter." - never "What can be linked
+      there: ." with an empty list, which is what the run of 2026-12-20
+      printed; nothing linked; Group TN, TN7
 
 second_route:
   - >
