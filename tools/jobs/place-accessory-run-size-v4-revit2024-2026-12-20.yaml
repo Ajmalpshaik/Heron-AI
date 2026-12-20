@@ -1,0 +1,40 @@
+# PLACE_ACCESSORY_ON_RUN version 4 (row 5b-2300, issue #2065) - the accessory
+# takes the run's size. Revit 2024, 2026-12-20.
+#
+#     python tools/batch-prove.py tools/jobs/place-accessory-run-size-v4-revit2024-2026-12-20.yaml --dry-run
+#     python tools/batch-prove.py tools/jobs/place-accessory-run-size-v4-revit2024-2026-12-20.yaml
+#
+# THE MODEL: "AccRunSize Test", a scratch copy in %TEMP%\heron-work\acc-run-size
+# of the owner's MAR-1082 duct accessories test model (all seven Aerovac damper
+# families loaded, 34 ducts, 17 dampers, 0 duct fittings) - never his working
+# QPDC model. Every write is rolled back.
+#
+# THE CASE IS THE DEFECT ITSELF: every accessory's default size differs from
+# the duct it goes on.
+#   - round: duct 954693, 350 dia, free at both ends; AVRD 33 comes in at 250
+#     dia (Duct_Accessory_Diameter, instance) - the 300-on-250 case seen live.
+#   - rectangular: duct 954674, 1100x900; AV 11-G-G-F comes in at 400x300
+#     (Duct_Accessory_Width / _Height, instance).
+#   Expected: placed 1, notSized empty, fittingsAdded empty.
+# THE NEGATIVE (D-30, the leg a batch can judge): an accessory handed in
+# instead of a run - 954695, an AVRD 33 already in the model - so notARun
+# names it and placed is empty.
+
+model: "AccRunSize Test - scratch copy of the MAR-1082 duct accessories test model, Revit 2024"
+
+defaults:
+  in: "AccRunSize Test"
+  write: true
+  setup: [filter-elements-by-id, set-selection]
+
+jobs:
+  - fragment: place-accessory-on-run
+    expect: placed
+    set:
+      elementIds: "954693"
+      accessorySymbol: "TRG_DAC_Aerovac_VCD_RoundAVRD33 : AVRD 33"
+      positionAlong: 0.5
+    negative-set:
+      elementIds: "954695"
+      accessorySymbol: "TRG_DAC_Aerovac_VCD_RoundAVRD33 : AVRD 33"
+      positionAlong: 0.5

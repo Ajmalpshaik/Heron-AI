@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-SYS-030
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -31,7 +31,20 @@ capability: PLACE_ACCESSORY_ON_RUN
 # refused, with the reason in refusedWhy (new), and the other runs go on. The
 # cause on the owner's ducts was read from Revit's messages and the code, not
 # watched; NEEDS-CHECKING Group OR, OR30.
-version: 3
+# VERSION 4 (2026-12-20) - row 5b-2300, issue #2065. On Revit 2024, the owner's
+# real model, a round damper (diameter an INSTANCE parameter, default 250)
+# went onto a 300 duct at 250 and Revit put two 300-to-250 reducers and a
+# short stub round it; placed by hand, Revit sizes it to the duct. The
+# accessory now takes the run's own end size - diameter, or width and height -
+# after it is placed and before it is turned or joined: setting one end
+# connector's size drives the instance parameter its connectors are linked to
+# (measured 2026-12-20 on seven damper families, Revit 2024). A size that is a
+# TYPE parameter is taken back, never changed (it would resize every accessory
+# of that type), and every run left at its own size is named in notSized
+# (new). fittingsAdded (new) lists any duct or pipe fitting that appeared
+# while a run was done - it should be empty. Version 3's proof below is kept
+# as the record; the C# changed, so it is DRAFT until re-proved.
+version: 4
 source: OFFICIAL
 risk: MODIFY
 
@@ -39,6 +52,13 @@ purpose: >
   Inserts an accessory - a volume damper, a fire damper, a valve, a strainer -
   INTO an existing duct or pipe: the run is cut in two, the accessory is placed
   at the cut, and both halves are joined to it so the system stays continuous.
+
+  **THE ACCESSORY TAKES THE RUN'S SIZE, NOT ITS FAMILY'S DEFAULT.** Placed at
+  a point, a family comes in at its own default size, and joined that way to a
+  bigger or smaller run Revit fits reducers round it. Its ends are set to the
+  run's diameter, or width and height, before it is joined - as Revit does when
+  it is placed by hand. A size it cannot take (a type parameter, a fixed size,
+  a different shape) is named in notSized, never left silently.
 
   **PLACING IT ON THE RUN AS A HOST DOES NOT BREAK THE RUN, AND NOTHING SAYS
   SO.** The obvious call takes the run as a host and looks exactly like the
@@ -117,6 +137,19 @@ contract:
       # or Revit refusing the turn - one line each, with the run's id (D-52).
       role: accounting
       type: IList<string>
+    - name: notSized
+      # Version 4. Runs whose accessory was left at its own size - a
+      # different shape, a TYPE size parameter, a size Revit refused or a
+      # family whose ends do not follow - one line each, with the run's id,
+      # both sizes and why. Accounting, never a find (D-52).
+      role: accounting
+      type: IList<string>
+    - name: fittingsAdded
+      # Version 4. Duct or pipe fittings - a transition, a reducer - that
+      # appeared while a run was cut, placed and joined. It should be empty;
+      # anything here is what the modeller has to look at. Accounting (D-52).
+      role: accounting
+      type: IList<ElementId>
 
 proof:
   date: '2026-12-05'

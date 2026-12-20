@@ -54,6 +54,19 @@ positive:
 # is broken and nothing placed: the fitting and the air terminal. The riser
 # and the cases that place something stay negatives for what they say in
 # words, judged by eye.
+  - given: >
+      version 4, Revit 2024 (row 5b-2300) - a round duct 350 dia and a round
+      damper whose diameter is an INSTANCE parameter, family default 250
+    expect: >
+      the damper at 350 dia - both ends, and its diameter parameter read back
+      at 350 - notSized empty and fittingsAdded empty: no reducer either side.
+      Then the same on a rectangular duct 1100x900 with a rectangular damper
+      whose default is 400x300
+
+  - given: version 4 - a pipe and a valve of a different default size
+    expect: >
+      the valve at the pipe's size, notSized and fittingsAdded empty
+
 negative:
   - given: a fitting or an air terminal in the set
     expect: >
@@ -106,6 +119,18 @@ negative:
       it activated first. Without that the first placement throws, and it reads
       as the family being wrong
 
+  - given: >
+      version 4 - a round damper on a rectangular duct (a different shape)
+    expect: >
+      the damper left at its own size and the run named in notSized, saying
+      the shapes differ - never a silent mismatch
+
+  - given: >
+      version 4 - an accessory whose size is a TYPE parameter
+    expect: >
+      the type NOT changed (it would resize every accessory of that type), the
+      size step taken back, and the run named in notSized saying it is a type
+      parameter
 second_route:
   - >
     select the accessory in Revit and drag it a little - a connected accessory
