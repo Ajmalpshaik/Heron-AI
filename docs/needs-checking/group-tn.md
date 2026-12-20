@@ -10,7 +10,7 @@
 
 **Tracked as GitHub issue [#2080](https://github.com/Ajmalpshaik/Heron-AI/issues/2080) since 2026-12-20** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
-**Why:** [row 5b-2306](../fragment-issues/row-5b-2306.md). Version 8 refused a title block's text note by id
+**Why:** [row 5b-2311](../fragment-issues/row-5b-2311.md). Version 8 refused a title block's text note by id
 (`forms=3009`, `links=Visible=Scale_NTS`) as none of the kinds it links by id, though Revit's own Associate
 Family Parameter button sits on that text's Visible row. [`link-family-parameter`](../../brain/fragments/link-family-parameter/fragment.yaml)
 version 9 takes any `TextElement` by id - a text note, and a label - and changes no other check. Compiled on
@@ -29,7 +29,7 @@ branch's worktree (D-246 item 6: a fresh file Heron opens, never a working model
 | ID | Do this | Pass looks like |
 |---|---|---|
 | **TN1** | (A) `forms=<text note id>`, `links=Visible=Scale_NTS` | changed 1, matched 1; linkReport *"Text Note id N: Visible not linked -> Scale_NTS (reads Yes)"*. In the Family Editor the text's Visible row shows the associated-parameter mark and the button opens on Scale_NTS |
-| **TN2** | (A) `forms=<label id>`, same links | changed 1; linkReport names it *"Label id N"*. **This is the owed measurement**: that Revit hands a label over as a `TextElement` that is not a `TextNote`. If it is refused as *"none of what this links by id"*, record the class the refusal implies and reopen row 5b-2306 |
+| **TN2** | (A) `forms=<label id>`, same links | changed 1; linkReport names it *"Label id N"*. **This is the owed measurement**: that Revit hands a label over as a `TextElement` that is not a `TextNote`. If it is refused as *"none of what this links by id"*, record the class the refusal implies and reopen row 5b-2311 |
 | **TN3** | (A) both ids in one call, `links=Visible=Scale_NTS`, after TN1 and TN2 were kept | changed 0, alreadyLinked 2 |
 | **TN4** | (A) `forms=<label id>`, `links=Visible=none` | changed 1, *"Visible Scale_NTS -> not linked"*; the value it read is kept |
 | **TN5** | **Negative, kind:** (A) `forms=<text note id>`, `links=Visible=Border_Gap` | Refused naming both kinds - Border_Gap (Length) cannot drive Visible (Yes/No) - and Scale_NTS as one that could; nothing linked |

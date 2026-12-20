@@ -105,7 +105,7 @@ risk: MODIFY
 # even though the proof goes stale.
 
 # VERSION 9 (2026-12-20) - TEXT NOTES AND LABELS BY ID, and back to DRAFT.
-# FRAGMENT-ISSUES row 5b-2306. Found 2026-12-20, Revit 2024, a title block
+# FRAGMENT-ISSUES row 5b-2311. Found 2026-12-20, Revit 2024, a title block
 # family: forms=3009 (a text note, type "2.5mm Arial"), links=Visible=Scale_NTS
 # was refused as "none of what this links by id", though Revit's own Associate
 # Family Parameter button sits on that text's Visible row. Ids in `forms` (or
@@ -203,7 +203,7 @@ purpose: >
   is refused, the call is refused as before. DRAFT until NEEDS-CHECKING Group
   TA proves it.
 
-  **VERSION 9 (2026-12-20, FRAGMENT-ISSUES 5b-2306): TEXT NOTES AND LABELS
+  **VERSION 9 (2026-12-20, FRAGMENT-ISSUES 5b-2311): TEXT NOTES AND LABELS
   TOO.** The ids in `forms`, or what is `selected`, may also name a text
   note or a label - a title block's "NTS" text whose Visible follows a
   Yes/No such as "Scale_NTS" - for whatever parameter Revit lets be linked
