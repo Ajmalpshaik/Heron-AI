@@ -41,9 +41,14 @@ capability: PLACE_ACCESSORY_ON_RUN
 # (measured 2026-12-20 on seven damper families, Revit 2024). A size that is a
 # TYPE parameter is taken back, never changed (it would resize every accessory
 # of that type), and every run left at its own size is named in notSized
-# (new). fittingsAdded (new) lists any duct or pipe fitting that appeared
-# while a run was done - it should be empty. Version 3's proof below is kept
-# as the record; the C# changed, so it is DRAFT until re-proved.
+# (new). Revit fits a reducer for a size difference only after the card's
+# code has ended (measured), so notSized is the signal: empty means no
+# reducer has a reason to appear. Also new in version 4: versions 1-3 left
+# each half's end AT THE CUT, so the duct ran on into the accessory's body by
+# half its length (measured: 87.5 mm each side of a 175 damper); each half's
+# end is now pulled back to the accessory end it joins, before the join, and
+# one that cannot be is named in notTrimmed (new). Version 3's proof below is
+# kept as the record; the C# changed, so it is DRAFT until re-proved.
 version: 4
 source: OFFICIAL
 risk: MODIFY
@@ -58,7 +63,13 @@ purpose: >
   bigger or smaller run Revit fits reducers round it. Its ends are set to the
   run's diameter, or width and height, before it is joined - as Revit does when
   it is placed by hand. A size it cannot take (a type parameter, a fixed size,
-  a different shape) is named in notSized, never left silently.
+  a different shape) is named in notSized, never left silently. Revit fits a
+  reducer for a size difference only after this has ended, so notSized empty
+  is the answer to "will Revit add a reducer here": no.
+
+  **THE DUCT ENDS STOP AT THE ACCESSORY'S FACES.** Each half's end is pulled
+  back from the cut to the accessory end it joins, as Revit trims them when an
+  accessory is placed by hand; one it cannot move is named in notTrimmed.
 
   **PLACING IT ON THE RUN AS A HOST DOES NOT BREAK THE RUN, AND NOTHING SAYS
   SO.** The obvious call takes the run as a host and looks exactly like the
@@ -144,12 +155,12 @@ contract:
       # both sizes and why. Accounting, never a find (D-52).
       role: accounting
       type: IList<string>
-    - name: fittingsAdded
-      # Version 4. Duct or pipe fittings - a transition, a reducer - that
-      # appeared while a run was cut, placed and joined. It should be empty;
-      # anything here is what the modeller has to look at. Accounting (D-52).
+    - name: notTrimmed
+      # Version 4. Halves whose end could not be pulled back from the cut to
+      # the accessory's face - a curved half, or Revit refusing the move - so
+      # the duct still runs on inside the accessory. One line each (D-52).
       role: accounting
-      type: IList<ElementId>
+      type: IList<string>
 
 proof:
   date: '2026-12-05'

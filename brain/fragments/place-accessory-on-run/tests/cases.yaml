@@ -59,13 +59,15 @@ positive:
       damper whose diameter is an INSTANCE parameter, family default 250
     expect: >
       the damper at 350 dia - both ends, and its diameter parameter read back
-      at 350 - notSized empty and fittingsAdded empty: no reducer either side.
+      at 350 - notSized empty, and once kept no duct fitting in the model: no
+      reducer either side. Each half's end at the damper's face, not at the
+      cut (notTrimmed empty).
       Then the same on a rectangular duct 1100x900 with a rectangular damper
       whose default is 400x300
 
   - given: version 4 - a pipe and a valve of a different default size
     expect: >
-      the valve at the pipe's size, notSized and fittingsAdded empty
+      the valve at the pipe's size, notSized and notTrimmed empty
 
 negative:
   - given: a fitting or an air terminal in the set

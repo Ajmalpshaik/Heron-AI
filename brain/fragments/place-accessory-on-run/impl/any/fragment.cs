@@ -85,8 +85,21 @@
 //     would resize every accessory of that type in the model;
 //   - Revit refused, or an end still differs (a formula, a fixed size, a
 //     different shape) -> left at its own size and said in notSized, per run.
-// fittingsAdded lists any duct or pipe fitting (a transition, a reducer)
-// that appeared while a run was done - it should be empty.
+// Revit fits a transition or reducer for a size difference only AFTER this
+// code has ended (measured 2026-12-20: with the sizing skipped, a 250 damper
+// joined to a 350 duct, no fitting existed yet when the card finished), so the
+// card cannot count them: notSized is the signal - empty means every accessory
+// is joined at its run's own size, and no reducer has a reason to appear.
+//
+// THE DUCT ENDS ARE PULLED BACK TO THE ACCESSORY'S FACES - VERSION 4.
+//
+// Versions 1-3 joined each half's end where it was, AT THE CUT, so each half
+// ran on into the accessory's body by half its length (measured 2026-12-20:
+// a 175 damper on a 250 duct, both duct ends left at the cut, 87.5 inside the
+// damper on each side) - joined, but drawn and scheduled through it. Placed
+// by hand, Revit trims them. Each half's end at the cut is now moved to the
+// accessory end it is joined to, before the join; one it cannot move is named
+// in notTrimmed (new).
 
 var placed = new List<ElementId>();
 var leftSevered = new List<ElementId>();
@@ -95,7 +108,7 @@ var refused = new List<ElementId>();
 var refusedWhy = new List<string>();
 var notTurned = new List<string>();
 var notSized = new List<string>();
-var fittingsAdded = new List<ElementId>();
+var notTrimmed = new List<string>();
 
 // Size of a connector as text, in mm, for the lines a person reads.
 Func<Connector, string> sizeText = c =>
@@ -120,23 +133,6 @@ Func<Connector, Connector, bool> sameSize = (a, b) =>
         return Math.Abs(a.Width - b.Width) < tolerance && Math.Abs(a.Height - b.Height) < tolerance;
     }
     catch { return false; }
-};
-
-// Every duct and pipe fitting in the model now - a transition or a reducer
-// that appears while a run is done shows against this.
-Func<HashSet<ElementId>> fittingIds = () =>
-{
-    var ids = new HashSet<ElementId>();
-    try
-    {
-        var categories = new List<BuiltInCategory> { BuiltInCategory.OST_DuctFitting, BuiltInCategory.OST_PipeFitting };
-        foreach (var id in new FilteredElementCollector(doc)
-                     .WherePasses(new ElementMulticategoryFilter(categories))
-                     .WhereElementIsNotElementType().ToElementIds())
-            ids.Add(id);
-    }
-    catch { }
-    return ids;
 };
 
 double along = positionAlong;
@@ -256,7 +252,6 @@ foreach (var element in elements)
         }
     }
     catch { }
-    var fittingsBefore = fittingIds();
 
     // Version 3: this run's cut, placement and turn are one step of their own,
     // so a half that would turn round can be taken back before anything is
@@ -498,6 +493,7 @@ foreach (var element in elements)
         // would not turn the half round.
         var cutEnds = new List<Connector>();
         var pairedEnds = new List<Connector>();
+        var cutHalves = new List<Element>();
         var unpaired = new List<Connector>(accessoryEnds);
         string turnsRound = null;
         double shortest = 0;
@@ -567,6 +563,7 @@ foreach (var element in elements)
 
             cutEnds.Add(cutEnd);
             pairedEnds.Add(sameSide);
+            cutHalves.Add(half);
         }
 
         if (turnsRound != null)
@@ -578,6 +575,40 @@ foreach (var element in elements)
             refusedWhy.Add(turnsRound);
             continue;
         }
+
+        // Version 4: pull each half's end at the cut back to the accessory end
+        // it is about to be joined to, so the duct stops at the accessory's
+        // face instead of running on into it. The far end stays where it is.
+        for (int i = 0; i < cutHalves.Count; i++)
+        {
+            try
+            {
+                var halfLocation = (LocationCurve)cutHalves[i].Location;
+                var halfLine = halfLocation.Curve as Line;
+                if (halfLine == null)
+                {
+                    notTrimmed.Add(string.Format("run {0}: the half {1} is not straight - its end was left at the cut, "
+                        + "inside the accessory", runId, cutHalves[i].Id));
+                    continue;
+                }
+                XYZ a = halfLine.GetEndPoint(0), b = halfLine.GetEndPoint(1);
+                XYZ target = pairedEnds[i].Origin;
+                if (a.DistanceTo(point) <= b.DistanceTo(point))
+                {
+                    if (a.DistanceTo(target) > 1e-9) halfLocation.Curve = Line.CreateBound(target, b);
+                }
+                else
+                {
+                    if (b.DistanceTo(target) > 1e-9) halfLocation.Curve = Line.CreateBound(a, target);
+                }
+            }
+            catch (Exception ex)
+            {
+                notTrimmed.Add(string.Format("run {0}: Revit would not move the half {1}'s end to the accessory's "
+                    + "face - {2}; it was left at the cut, inside the accessory", runId, cutHalves[i].Id, ex.Message));
+            }
+        }
+        try { doc.Regenerate(); } catch { }
 
         int joins = 0;
         for (int i = 0; i < cutEnds.Count; i++)
@@ -595,11 +626,6 @@ foreach (var element in elements)
             placed.Add(accessory.Id);
             leftSevered.Add(runId);
         }
-
-        // Version 4: did a transition or a reducer appear on this run?
-        try { doc.Regenerate(); } catch { }
-        foreach (var id in fittingIds())
-            if (!fittingsBefore.Contains(id) && !fittingsAdded.Contains(id)) fittingsAdded.Add(id);
     }
     finally
     {
