@@ -44,7 +44,16 @@ capability: CREATE_MEP_RUNS
 # first or last segment - and `flexEnds` reads each end's facing back. Its C#
 # moved, so the version 5 proof below no longer describes the code and the
 # card is DRAFT until a Revit run signs version 6 (D-30, D-246).
-version: 6
+# VERSION 7 (2026-12-20) - a round FLEX DUCT end that lands on an open
+# RECTANGULAR end is joined THROUGH A TRANSITION, as Revit's own Flex Duct
+# tool does by hand: doc.Create.NewTransitionFitting, Revit choosing the
+# family, and the type's Multi Shape Transition Rectangular to Round rule read
+# and said with it, in a sub-transaction kept only when read back joined
+# on both sides; else the end is left open with Revit's reason. On Ajmal PS's
+# QPDC model two d200 flexes from 200x200 drops were refused as "a size or
+# shape change is a fitting, not a joint". `transitions` names each one. The
+# flex ends' facing is read back after the joints. DRAFT until signed (D-246).
+version: 7
 source: OFFICIAL
 risk: MODIFY
 
@@ -100,7 +109,10 @@ purpose: >
   here. With `joinEnds` true, each run's first and last point that lands on an
   OPEN connector of equipment, a fitting, a terminal or another run's free end
   - within 2 mm, same domain, same shape and size within 1 mm, facing within 5
-  degrees - is joined to it, and each joint is named. Off by default; left out,
+  degrees - is joined to it, and each joint is named. A round FLEX DUCT end on an open
+  rectangular end (version 7) is joined through a transition whose family
+  Revit chooses, as its Flex Duct tool does by hand - named in
+  `transitions`. Off by default; left out,
   CONNECT_OPEN_ENDS joins the free ends after that.
 
   **All or nothing.** A run it cannot read, a segment too short to exist, a duct
@@ -234,6 +246,15 @@ contract:
     # degrees off its aim. Empty for a rigid run.
     - name: flexEnds
       role: accounting
+      type: IList<string>
+    # Version 7: each transition placed where a round flex duct end met an
+    # open rectangular end - the run end, the transition's id, family and
+    # type (Revit's choice) and what the rectangular type's Multi Shape
+    # Transition Rectangular to Round routing rule names, the two sizes, and how far
+    # the duct end and the flex end moved to make room for it. Empty when no
+    # flex met a rectangular end.
+    - name: transitions
+      role: result
       type: IList<string>
     # The whole answer as ONE string, because a string reaches the reader whole.
     - name: summary

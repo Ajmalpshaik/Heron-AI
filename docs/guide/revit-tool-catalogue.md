@@ -6,7 +6,7 @@
 
 **Every tool Heron has for Revit, by job** - what each one does, how you reach it, what it needs, what you get, and on which Revit releases it is built and proved. It is written by a script from Heron's own tool cards, so no count or status on these pages is typed by a person.
 
-Heron holds **628 live tools**: **569 are usable in a chat**, 55 are not proved yet but run - one that changes the model does it behind Revit's Keep or Discard box (D-246) - and 4 are refused until they are proved. 138 retired tools are left out - each one's card names the tool that replaced it.
+Heron holds **629 live tools**: **569 are usable in a chat**, 56 are not proved yet but run - one that changes the model does it behind Revit's Keep or Discard box (D-246) - and 4 are refused until they are proved. 138 retired tools are left out - each one's card names the tool that replaced it.
 
 ## How you reach a tool
 
@@ -29,7 +29,7 @@ Read out of the add-in's own ribbon code, so it is what Revit shows:
 | › Free this model (in its drop-down) | Let another chat use the model in front now. |
 | › Commands (in its drop-down) | Show or hide your saved Heron commands. |
 | › Activity (in its drop-down) | Show or hide Heron's recent changes, with Select, Zoom and Undo. |
-| **Settings** | Turn Heron's switches on or off: Changes, Admin, Publish, Ask to Keep, Ask to Delete, Companion. |
+| **Settings** | Turn Heron's switches on or off: Changes, Admin, Publish, Ask to Keep, Ask to Delete, Save before unproven tools, Companion. |
 | **Companion** | Open the Companion page in your browser. It only shows, never changes. |
 
 Not on a modeller's ribbon: the All tools product's **Heron** tab, **Tools** panel (`revit/Heron.Tools/HeronToolsApplication.cs`); the Heron Doc product's **Heron Doc** tab, **Proof** panel (`revit/Heron.Doc/HeronDocApplication.cs`). Each is a `PROVING` product in `platform/heron-products.json` - a shape proof with one button that does nothing - and the installer does not offer it.
@@ -66,7 +66,7 @@ Heron starts with every switch off, so it only reads until you turn **Changes** 
 | [Finding and selecting](tool-catalogue/selection.md) | 25 | 25 | 0 | 0 |
 | [Geometry and placement](tool-catalogue/geometry.md) | 34 | 32 | 2 | 0 |
 | [Levels and grids](tool-catalogue/datums.md) | 10 | 9 | 1 | 0 |
-| [MEP - ducts, pipes, systems and equipment](tool-catalogue/mep.md) | 85 | 70 | 15 | 0 |
+| [MEP - ducts, pipes, systems and equipment](tool-catalogue/mep.md) | 86 | 70 | 16 | 0 |
 | [Model checks](tool-catalogue/model-checks.md) | 30 | 27 | 3 | 0 |
 | [Model elements and types](tool-catalogue/elements.md) | 126 | 118 | 8 | 0 |
 | [Parameters](tool-catalogue/parameters.md) | 18 | 17 | 1 | 0 |

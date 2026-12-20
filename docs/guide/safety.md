@@ -54,7 +54,9 @@ You ask for a change in the chat
      Admin or Publish if the job needs one          off -> refused, says why, model not touched
   -> is the fragment PROVEN, its proof current?
        no, and it only changes the model (MODIFY)   -> Revit ALWAYS asks Keep or Discard,
-                                                       on the saved model in front (D-246)
+                                                       on the saved model in front (D-246) -
+                                                       "saved" waived while Save before unproven
+                                                       tools is off in Settings (D-247)
        no, and it writes a file or runs a command   -> refused, says why, model not touched
        yes -> Ask to Keep on?                       off (the default) -> kept at once
                                                     on  -> Revit asks Keep or Discard

@@ -578,6 +578,44 @@ namespace Heron.Core
             return asks;
         }
 
+        // SAVE BEFORE UNPROVEN TOOLS - D-247. True when Revit starts, because
+        // the field is set so here: the owner's answer of 2026-12-20, "switch,
+        // on at Revit start". D-121's rule, that an unproven tool's run waits
+        // for a saved model, made into a switch he can turn off for one Revit
+        // session. Held in memory like Ask to Delete and for the same reason:
+        // its risky side is OFF, so no file may hold it. HeronConfig declares
+        // no key for it.
+        private static bool _needsSavedModel = true;
+
+        /// <summary>
+        /// Whether an unproven tool's run behind the Keep or Discard box waits
+        /// for a saved model with nothing unsaved - D-121, made a switch by
+        /// D-247 ("Save before unproven tools" in Heron's Settings). ON
+        /// whenever Revit starts.
+        ///
+        /// OFF, THE RUN GOES AHEAD on a model with unsaved changes, or one
+        /// never saved, and its reply says so once. The cost D-121 named is
+        /// then the owner's: a tool that loops for ever freezes Revit, and
+        /// work since the last save is lost when Revit is ended. The Keep or
+        /// Discard box, the model in front and one undo step are unchanged.
+        /// </summary>
+        public static bool NeedsSavedModel()
+        {
+            lock (SwitchLock) return _needsSavedModel;
+        }
+
+        /// <summary>
+        /// Turns "Save before unproven tools" on or off, and says what it now
+        /// is - D-247. Only the Settings window's own command calls it, after
+        /// a person pressed it and, on the way off, answered the question.
+        /// Nothing on the wire may (Golden Rule 19), and no file is written.
+        /// </summary>
+        public static bool SetNeedsSavedModel(bool needs)
+        {
+            lock (SwitchLock) _needsSavedModel = needs;
+            return needs;
+        }
+
         /// <summary>
         /// Turns writing on or off, and says what it now is.
         ///

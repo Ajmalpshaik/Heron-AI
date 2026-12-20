@@ -1136,6 +1136,7 @@ def verdict_line(reply, batch):
         return _with_asking(str(verdict), reply.get("deleteAheadSays"))
     line = str(verdict) if not brief or batch.whole_kept() else str(brief)
     line = _with_asking(_with_asking(line, reply.get("asking")), reply.get("deleteAsking"))
+    line = _with_asking(line, reply.get("unsavedSays"))
     if nothing_written(reply):
         line = NOTHING_WRITTEN + " " + line
     problem = reported_problem(reply)
@@ -1229,7 +1230,8 @@ def empty_keep_line(word, reply, name=None):
         return None
     reply = reply if isinstance(reply, dict) else {}
     line = said % (reply.get("ran") or name or "this change")
-    return _with_asking(_with_asking(line, reply.get("asking")), reply.get("deleteAsking"))
+    line = _with_asking(_with_asking(line, reply.get("asking")), reply.get("deleteAsking"))
+    return _with_asking(line, reply.get("unsavedSays"))
 
 
 def _with_asking(line, asking):
@@ -1249,6 +1251,11 @@ def _with_asking(line, asking):
     `asking`, because a DRAFT's one run is asked both questions; it comes
     first because it was asked first. A refused delete never reaches here: it
     is an error reply, and its message says who chose.
+
+    AND, IN FRONT OF BOTH, `unsavedSays` - D-247: an unproven tool ran on a
+    model with unsaved work because the owner turned "Save before unproven
+    tools" off. Said once, by the same rule: a line that already holds it is
+    left alone.
     """
     said = str(asking or "").strip()
     if not said or said in line:

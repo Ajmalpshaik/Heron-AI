@@ -381,7 +381,9 @@ _KNOWN = {
                           "seen before keeping it - nothing ran"),
     "ask_needs_saved_model": (REFUSED, FIX_FIRST,
                           "the model has never been saved or has unsaved changes, and a "
-                          "tool not proved yet runs only on a saved model (D-121, D-246) - nothing ran"),
+                          "tool not proved yet runs only on a saved model (D-121, D-246) - nothing ran; "
+                          "save it, or the owner turns 'Save before unproven tools' off in "
+                          "Heron's Settings (D-247)"),
 
     # --- D-142: the delete box, asked for any kept change that deletes. The
     # first run is rolled back before the box goes up, so each of these knows
