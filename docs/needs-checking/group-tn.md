@@ -1,0 +1,37 @@
+# Needs checking — Group TN
+
+> One group of [the register](../NEEDS-CHECKING.md), in its own file so that it can be read
+> alone. **The register's rules, and every group's place in it, are on that page.** A new row
+> for this group goes in this file. [`tools/needs-checking-register.py`](../../tools/needs-checking-register.py)
+> reads it back into the register for every tool that reads the register, so a row here is seen
+> exactly as it was seen there.
+
+## Group TN - LINK_FAMILY_PARAMETER version 9 links a text note's or a label's Visible by id - BUILT, NOT RUN IN REVIT (2026-12-20)
+
+**Why:** [row 5b-2306](../fragment-issues/row-5b-2306.md). Version 8 refused a title block's text note by id
+(`forms=3009`, `links=Visible=Scale_NTS`) as none of the kinds it links by id, though Revit's own Associate
+Family Parameter button sits on that text's Visible row. [`link-family-parameter`](../../brain/fragments/link-family-parameter/fragment.yaml)
+version 9 takes any `TextElement` by id - a text note, and a label - and changes no other check. Compiled on
+this branch's machine; not run against Revit - everything below is owed, LOCAL, on Ajmal PS's PC, from this
+branch's worktree (D-246 item 6: a fresh file Heron opens, never a working model, behind Keep or Discard).
+
+**Where:** Revit 2024. **Two scratch families only, never a job family, each closed without saving at the end:**
+
+- **(A) a title block** - New Family, *Titleblocks*, *A3 metric*. Family Types: a Yes/No parameter
+  **Scale_NTS** and a Length parameter **Border_Gap**. Place one **text note** "NTS" (any text type) and one
+  **label** (Label tool, any sheet field, e.g. Sheet Number). Read both ids (Manage > IDs of Selection, or
+  Heron's read tools).
+- **(B) a generic model** - New Family, *Metric Generic Model*. A Yes/No parameter **Show_Note**; in the
+  Ref. Level plan one **text note** and one **reference plane**.
+
+| ID | Do this | Pass looks like |
+|---|---|---|
+| **TN1** | (A) `forms=<text note id>`, `links=Visible=Scale_NTS` | changed 1, matched 1; linkReport *"Text Note id N: Visible not linked -> Scale_NTS (reads Yes)"*. In the Family Editor the text's Visible row shows the associated-parameter mark and the button opens on Scale_NTS |
+| **TN2** | (A) `forms=<label id>`, same links | changed 1; linkReport names it *"Label id N"*. **This is the owed measurement**: that Revit hands a label over as a `TextElement` that is not a `TextNote`. If it is refused as *"none of what this links by id"*, record the class the refusal implies and reopen row 5b-2306 |
+| **TN3** | (A) both ids in one call, `links=Visible=Scale_NTS`, after TN1 and TN2 were kept | changed 0, alreadyLinked 2 |
+| **TN4** | (A) `forms=<label id>`, `links=Visible=none` | changed 1, *"Visible Scale_NTS -> not linked"*; the value it read is kept |
+| **TN5** | **Negative, kind:** (A) `forms=<text note id>`, `links=Visible=Border_Gap` | Refused naming both kinds - Border_Gap (Length) cannot drive Visible (Yes/No) - and Scale_NTS as one that could; nothing linked |
+| **TN6** | **Negative, mixed ids:** (B) `forms=<text note id>,<reference plane id>`, `links=Visible=Show_Note` | Refused whole: the plane named as none of what this links by id, the sentence listing *"a text note, a label"*; the text note NOT linked |
+| **TN7** | (B) `forms=<text note id>`, `links=Visible=Show_Note` | changed 1, *"Text Note id N"* - a text note in a model family's plan, not only in an annotation family. If Revit refuses the link here (*"Revit does not let "Visible" be linked"*), that is Revit's answer for a model family's text, recorded, not a failure of TN1 |
+| **TN8** | **Second route.** Keep TN1 in (A), open a NEW scratch project, Load into Project from (A) without saving it, put it on a sheet, and toggle Scale_NTS in its Properties | The NTS text shows with Scale_NTS ticked and is gone with it clear. (The Family Editor still draws an element whose Visible is off, so the check is in a project.) Close both without saving |
+| **TN9** | **Revit 2020** (D-131) | TN1 to TN6 answer the same |

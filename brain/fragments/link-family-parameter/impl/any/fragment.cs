@@ -99,6 +99,20 @@
 // all-or-nothing of what IS linked is as before - a refusal from Revit
 // part-way still throws and the whole call is rolled back.
 //
+// VERSION 9 (2026-12-20): TEXT NOTES AND LABELS BY ID TOO. Found 2026-12-20,
+// Revit 2024, a title block family: forms=3009 (a text note, type "2.5mm
+// Arial"), links=Visible=Scale_NTS was refused as "none of what this links by
+// id", though Revit's own Associate Family Parameter button sits on that
+// text's Visible row - a title block's "NTS" shown by a Yes/No. Ids in `forms`
+// (or `selected`) may now name any TextElement: a TEXT NOTE (TextNote) or a
+// LABEL (a TextElement that is not a TextNote - what a title block's or a
+// tag's label is in the API; that this is how Revit hands a label over is
+// owed a measurement). The palette's words name them, "Text Note id N" and
+// "Label id N" - in a by-category inventory too, where a label printed its
+// class name before. Every check is version 8's unchanged: the same kind on
+// both sides (a Length cannot drive Visible), CanElementParameterBeAssociated,
+// read back before and after, all or nothing. Nothing else changed.
+//
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16) and does not open one.
 //
 // THE "ASSOCIATE FAMILY PARAMETER" BUTTON, FOR ELEMENTS ALREADY IN THE FAMILY.
@@ -301,6 +315,10 @@ Func<Element, string> kindName = e =>
         return masking ? "Masking Region" : "Filled Region";
     }
     if (e is ModelText) return "Model Text";
+    // TEXT AND LABELS (version 9): a text note, and any other TextElement -
+    // a label in a title block or tag family.
+    if (e is TextNote) return "Text Note";
+    if (e is TextElement) return "Label";
     // A REFERENCE POINT (version 6): the palette's words for it.
     if (e is ReferencePoint) return "Reference Point";
     var nested = e as FamilyInstance;
@@ -593,8 +611,8 @@ else
     // THE ELEMENTS, NAMED ONE WAY (version 3).
     if (ways == 0)
         problems.Add("No elements were named - a category such as \"Duct Connector\" or \"Extrusion\", or \"all\" "
-            + "(with a system); or forms, nested parts, detail and symbolic lines, regions, model text and "
-            + "reference points by the ids the tools that made them gave back, or \"selected\"; or a nested family and its type, for its "
+            + "(with a system); or forms, nested parts, detail and symbolic lines, regions, model text, text "
+            + "notes, labels and reference points by the ids the tools that made them gave back, or \"selected\"; or a nested family and its type, for its "
             + "type parameters.");
     else if (ways > 1)
         problems.Add("Name the elements ONE way in a call - a category, forms by id, or a nested family and its "
@@ -644,11 +662,13 @@ else
     // placed copy. VERSION 4: a detail line, a symbolic line, a filled or
     // masking region and model text get in too - a family's 2D, whose Visible
     // a plan symbol hangs on. VERSION 6: a reference point - its Offset off
-    // the plane it is hosted on, a folded panel's tip. Nothing else does.
+    // the plane it is hosted on, a folded panel's tip. VERSION 9: a text note
+    // or a label (TextElement, which TextNote derives from) - a title block's
+    // "NTS" text shown by a Yes/No. Nothing else does.
     Func<Element, bool> canBeNamed = element =>
         element is GenericForm || element is FamilyInstance || element is DetailCurve
         || element is SymbolicCurve || element is FilledRegion || element is ModelText
-        || element is ReferencePoint;
+        || element is TextElement || element is ReferencePoint;
     if (problems.Count == 0 && byForms)
     {
         var named = new List<Element>();
@@ -706,12 +726,12 @@ else
             if (!canBeNamed(element))
                 problems.Add("\"" + (element.Name ?? element.UniqueId) + "\" (" + element.UniqueId + ") is none of what "
                     + "this links by id - a form (an extrusion, revolve, blend, sweep or swept blend), a nested family "
-                    + "placed in this one, a detail line, a symbolic line, a filled or masking region, model text, or "
-                    + "a reference point.");
+                    + "placed in this one, a detail line, a symbolic line, a filled or masking region, model text, a "
+                    + "text note, a label, or a reference point.");
             else if (!chosen.Any(c => c.Id == element.Id)) chosen.Add(element);
         }
         if (problems.Count == 0 && chosen.Count == 0)
-            problems.Add("No form, nested part, line, region, model text or reference point was named. Name them by the ids the "
+            problems.Add("No form, nested part, line, region, model text, text note, label or reference point was named. Name them by the ids the "
                 + "tools that made them gave back, commas between, or select them and say \"selected\".");
         if (problems.Count > 0) chosen.Clear();
     }
