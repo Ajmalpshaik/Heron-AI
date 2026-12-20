@@ -29,7 +29,9 @@ positive:
       VERSION 3 (2026-12-20, row 5b-2321). The Ref. Level plan of a new family,
       `at` "1000,500" (two numbers), a text type, noteText "TEST"; and the same in a TITLE BLOCK family's sheet view
     expect: >
-      a note at x 1000 mm, y 500 mm, z 0, the same place as "1000,500,0" - in the plan and in the title block family. NOT
+      a note at x 1000 mm, y 500 mm, z 0, the same place as "1000,500,0" - in the plan and in the title block family; the answer's noteFormatting ends
+      "placed at x 1000, y 500, z 0 mm" read back from the note (added after TO6
+      of 2026-12-20 could not be checked without it). NOT
       RUN: needs Revit (NEEDS-CHECKING Group TO, TO6)
 
 negative:

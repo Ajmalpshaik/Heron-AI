@@ -22,9 +22,10 @@ capability: EDIT_TEXT_VALUES
 # `replacement`, which mode set, prefix and suffix never read. It is declared
 # `optional: true`, `absent: "(left out)"`, and the C# reads that as: nothing
 # for set, prefix and suffix; every paragraph for format; and for REPLACE a
-# refusal that says to type the replacement, or type it empty to delete the
+# refusal that says to type the replacement, or write (nothing) to delete the
 # matches - so a forgotten replacement can never silently delete every match
-# (an empty value there is a deliberate delete, and still works as before).
+# (an empty value is read as left out by the binder, so the deliberate delete
+# is the word (nothing); found in Group TO's TO3n).
 # Typed values behave exactly as in version 11. The proof block below is
 # version 10's, kept as the record; the C# moved, so the card is DRAFT until
 # NEEDS-CHECKING Group TO's TO3 is run (D-30).
@@ -258,8 +259,9 @@ contract:
     # that names none - 2-11, first, last or all.
     # VERSION 12: may be left out. Mode set, prefix and suffix do not read it;
     # format reads it as the paragraphs ("" = every one); mode replace
-    # REFUSES a left-out replacement - type it empty (replacement=) to delete
-    # the matches.
+    # REFUSES a left-out replacement - write replacement=(nothing) to delete
+    # the matches (an empty value of an optional need is read as left out by
+    # the binder, row 5b-1320, so "typed empty" cannot say it; found in TO3n).
     - name: replacement
       type: string
       source: request

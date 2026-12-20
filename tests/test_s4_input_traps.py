@@ -95,6 +95,8 @@ def main():
     check('replacementLeftOut = string.Equals(replacement, "(left out)"' in etvc
           and 'if (replacementLeftOut) replacement = "";' in etvc,
           "the C# turns the absent word into empty before anything reads it")
+    check('"(nothing)"' in etvc and "replacementNothing" in etvc,
+          "replace deletes only on the written word (nothing): an empty value is read as left out by the binder")
     check('how == "replace" && replacementLeftOut' in etvc,
           "and refuses it for mode replace - a forgotten replacement never deletes matches")
     check(etv["version"] >= 12 and (etv["heron-status"] == "DRAFT" or not stale("edit-text-values")),
@@ -123,8 +125,10 @@ def main():
     print("4. DUPLICATE_TYPE - an unknown name lists what the document holds")
     dt, dtc = card("duplicate-type"), code("duplicate-type")
     check("It holds these kinds of type" in dtc and "found.Take(12)" in dtc
-          and "refusal = string.Format(\"No type in this project is called" in dtc,
-          "lists families' types, near names or kinds, capped at 12, and stays a refusal")
+          and "refusal = string.Format(\"No type in {3} is called" in dtc
+          and "Other kinds: " in dtc and 'doc.IsFamilyDocument ? "this family"' in dtc,
+          "lists the family's types, near names or kinds (12 with names, every other kind named), "
+          "says this family inside a family, and stays a refusal")
     check(dt["version"] >= 3 and (dt["heron-status"] == "DRAFT" or not stale("duplicate-type")),
           "version 3 or later, DRAFT or PROVEN on a proof that is not stale")
 
@@ -140,6 +144,8 @@ def main():
           "the view is decided by its plane, not by a list of plan types")
     check("numbers.Add(0.0)" in ctnc and "/ 304.8" in ctnc, "z = 0 and millimetres by the exact 304.8")
     check("TextNote.Create(doc, view.Id, atPoint," in ctnc, "the note is made at the point read")
+    check("note.Coord" in ctnc and "placed at x {0}, y {1}, z {2} mm" in ctnc,
+          "the placed point is read back from the note and printed in millimetres")
     # D-67 untouched: the binder still refuses a two-number XYZ.
     binder = read(os.path.join(ROOT, "revit", "Heron.Revit.Addin", "RevitFragment.cs"))
     check("if (parts.Count != 3)" in binder, "the binder's three-number XYZ rule (D-67) is unchanged")

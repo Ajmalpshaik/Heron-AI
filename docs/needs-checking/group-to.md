@@ -11,8 +11,8 @@
 **Tracked as GitHub issue [#2099](https://github.com/Ajmalpshaik/Heron-AI/issues/2099) since 2026-12-20** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **Why:** rows [5b-2316](../fragment-issues/row-5b-2316.md) to [5b-2321](../fragment-issues/row-5b-2321.md), found by
-Ajmal PS building a title block family on Revit 2024 on 2026-12-20. Nothing here was run in Revit: the session that
-wrote it had no Revit, and every C# change compiles on 2020-2027 only. Each card is DRAFT again where its C# moved
+Ajmal PS building a title block family on Revit 2024 on 2026-12-20. The session that wrote it had no Revit, and every C# change compiles on 2020-2027 only;
+the parent ran it on Revit 2024 on the night of 2026-12-20 - see **Run 2026-12-20 night** at the end. Each card is DRAFT again where its C# moved
 (D-30) - [`list-filled-region-types`](../../brain/fragments/list-filled-region-types/fragment.yaml) is new,
 [`edit-text-values`](../../brain/fragments/edit-text-values/fragment.yaml) 12,
 [`set-family-formula`](../../brain/fragments/set-family-formula/fragment.yaml) 5,
@@ -33,9 +33,28 @@ or Discard (D-246); roll back unless said.
 | **TO2** | (C) `EDIT_REVISION` on one not-issued revision with only `revisionDate=15-Dec-2026`, the other seven values **left out** | Not refused as values the caller supplies; the date changes, every other column as it was; `changed` names the date only |
 | **TO2n** | **Negative:** the same with `description=<blank>` | That one column written empty, the rest left alone |
 | **TO3** | (B) `EDIT_TEXT_VALUES` field `Text`, mode `set`, `text=NEW WORDING`, `replacement` **left out**, on one text note | Not refused; the note reads *NEW WORDING*; also mode `prefix` with `replacement` left out |
-| **TO3n** | **Negative:** mode `replace`, `text=DETAIL`, `replacement` left out; then `replacement=` typed empty | The first REFUSED, saying to type the replacement or type it empty; NOTHING changed. The second deletes the matches as before |
+| **TO3n** | **Negative:** mode `replace`, `text=DETAIL`, `replacement` left out; then `replacement=` typed empty, then `replacement=(nothing)` | The first two REFUSED, saying to type the replacement or write (nothing); NOTHING changed. The third deletes the matches |
 | **TO4** | (A) `SET_FAMILY_FORMULA` on a family parameter in a family with **no type** | Refused with the new words: run SET_FAMILY_TYPE_VALUES with `typeName=<a name>` and one value row such as `Width=600`; nothing changed. Then do exactly that, and the formula goes in |
 | **TO5** | (A) `DUPLICATE_TYPE typeName="Solid Black"` newTypeName `Solid Black` | Refused, listing *Filled region 1* (kinds with their types, as the document holds them); **then** `typeName="Filled region 1"` newTypeName `Solid Black` makes the type. Also `typeName="Filled region: Solid Black"` lists that family's types |
 | **TO6** | (A) in the *Ref. Level* plan, and (B) in a **title block family** (the sheet view it opens in), `CREATE_TEXT_NOTE at="1000,500"` | Placed at 1000,500 mm, z 0; the same with `"1000,500,0"` reads back at the same place |
 | **TO6n** | **Negative:** a section view (and a detail view cut from a section) with `at="1000,500"`; and `at="1000"`; and `at="1000mm,500"` | Each refused: the first saying the third number is the height there, the others naming the count or the bad number; no note made |
 | **TO7** | **Revit 2020** (D-131) | TO1 to TO6 answer the same |
+
+## Run 2026-12-20 night - Revit 2024 (build 24.3.60.12, session 4012, add-in 0.5.0.0), parent session
+
+Cards from this branch at 596a15039. Files: *GM Scratch* (Metric Generic Model, holds NO filled region type) and *TB Scratch A3* (title block, holds "Filled region 1" and "TP Blue"), text note id 2637 "NTS". Every run was a dry run (rolled back). Raw answers: `%TEMP%\heron-work\tests-1220\to*.txt`. **No row above is struck out:** a row stays open until it reads PASS here for every leg, and PART, FAIL and NOT RUN rows stay open.
+
+| Row | Result | What came back |
+|---|---|---|
+| TO1 | PASS | GM: 0 types, "holds NO filled region type ... COPY_FILLED_REGION_TYPE brings one in". TB: 2 listed, e.g. "Filled region 1" / foreground "Diagonal crosshatch" / RGB 0-0-0 / background none / masking / used by 0 region(s). The project leg (C) was not run |
+| TO1n | PASS | TB: 'No filled region type is called "Solid Black" ... It holds: "Filled region 1", "TP Blue". NOTHING was changed', typeCount 0 |
+| TO2, TO2n | NOT RUN | no scratch project with revisions tonight |
+| TO3 | PASS | mode set, replacement left out: changed [2637]; mode prefix, replacement left out: changed [2637] |
+| TO3n | FAIL (second half) | replace, replacement left out: refused, changed 0 - PASS. replace with `--set "replacement="` typed empty: ALSO refused (replacementLeftOut true): the binder reads an empty value of an optional need as left out (row 5b-1320), so "type it empty to delete" cannot be said. **Fix after the run:** the delete is now written `replacement=(nothing)`, the refusal says so (version 12, not re-run) |
+| TO4 | PASS | no type: refused with the new words; SET_FAMILY_TYPE_VALUES typeName=Standard values Show_Note=1 kept, then formula "1 < 2" kept, reads Yes |
+| TO5 | PART | "Filled region 1" -> "Solid Black" made (id 2638). Unknown "Solid Black": refused and listed kinds, but cut after 12 kinds before Filled Region; and said "No type in this project" inside a family. **Fix after the run:** kinds sharing a word with the name come first, the first 12 carry names, every other kind is still named (up to 80), and a family says "this family" (not re-run) |
+| TO6 | PART | at="1000,500": GM FloorPlan created id 2917, TB Sheet created id 2642. The answer did not print the placed point. **Fix after the run:** noteFormatting now ends "placed at x .., y .., z .. mm" read back from the note (not re-run) |
+| TO6n | PASS (2 of 3) | "1000": refused; "1000mm,500": refused. The section-view leg was not run (no section in the scratch files) |
+| TO7 | NOT RUN | Revit 2020 not available |
+
+**Still owed:** TO2, TO2n (a project with revisions), TO3n with `(nothing)`, TO5 and TO6 again on the fixed cards, the TO6n section leg, TO1's project leg, TO7 on Revit 2020.

@@ -310,6 +310,13 @@ string how = (mode ?? "").Trim().ToLowerInvariant();
 // every match and a forgotten one must never do that quietly.
 bool replacementLeftOut = string.Equals(replacement, "(left out)", StringComparison.Ordinal);
 if (replacementLeftOut) replacement = "";
+// "(nothing)" IS HOW A REPLACE DELETES (found running NEEDS-CHECKING Group TO's
+// TO3n on Revit 2024, 2026-12-20): the binder reads an empty value of an optional
+// need as left out (row 5b-1320), so replacement= typed empty arrives as "(left
+// out)" and could not be told from a forgotten one. The words (nothing) say it on
+// purpose and are read as empty text.
+bool replacementNothing = string.Equals((replacement ?? "").Trim(), "(nothing)", StringComparison.OrdinalIgnoreCase);
+if (replacementNothing) replacement = "";
 
 // DECIDED BEFORE ANY ELEMENT IS READ, let alone written. Each of these three
 // makes every element answer the same way, which is why the failure looked
@@ -348,9 +355,9 @@ else if (how != "prefix" && how != "suffix" && how != "replace" && how != "set" 
 else if (how == "replace" && replacementLeftOut)
 {
     refused = "mode replace needs a replacement. Give the words that go in place of the text, or "
-        + "type it empty (replacement=) to DELETE the text wherever it is found - a replacement "
-        + "left out is not read as empty, so a forgotten one cannot delete every match. NOTHING "
-        + "WAS CHANGED";
+        + "write (nothing) - replacement=(nothing) - to DELETE the text wherever it is found. A "
+        + "replacement left out or typed empty is not read as that, so a forgotten one cannot "
+        + "delete every match. NOTHING WAS CHANGED";
 }
 else if (string.IsNullOrEmpty(text))
 {

@@ -132,20 +132,37 @@ if (byName)
                 offered = "Types with a word in common with it: ";
             }
         }
+        var otherKinds = "";
         if (found.Count == 0)
         {
+            // VERSION 3, found running Group TO's TO5 on Revit 2024 (2026-12-20):
+            // a list cut at 12 kinds, A to Z, stopped before "Filled Region", the
+            // very kind asked about. So: the kinds whose name shares a word with
+            // the name typed (or with "region", "type") come first, the first
+            // twelve carry a few names each, and every kind after them is still
+            // NAMED (with its count), up to 80, so the asked kind is never cut.
+            var words = typedName.Split(new[] { ' ', '-', '_', ',', ':' }, StringSplitOptions.RemoveEmptyEntries)
+                .Where(w => w.Length >= 3).Select(w => w.ToLowerInvariant()).ToList();
             var kinds = allTypes.Where(t => !string.IsNullOrEmpty(familyOf(t)))
-                .GroupBy(t => familyOf(t)).OrderBy(g => g.Key, StringComparer.OrdinalIgnoreCase).ToList();
-            found = kinds.Select(g => "'" + g.Key + "' (" + g.Count() + ": "
+                .GroupBy(t => familyOf(t))
+                .OrderBy(g => words.Any(w => g.Key.ToLowerInvariant().Contains(w)) ? 0 : 1)
+                .ThenBy(g => g.Key, StringComparer.OrdinalIgnoreCase).ToList();
+            found = kinds.Take(12).Select(g => "'" + g.Key + "' (" + g.Count() + ": "
                 + string.Join(", ", g.Take(3).Select(t => "'" + t.Name + "'")) + (g.Count() > 3 ? ", ..." : "")
                 + ")").ToList();
+            var rest = kinds.Skip(12).Select(g => "'" + g.Key + "' (" + g.Count() + ")").ToList();
+            if (rest.Count > 0)
+                otherKinds = " Other kinds: " + string.Join(", ", rest.Take(80))
+                    + (rest.Count > 80 ? string.Format(", and {0} more", rest.Count - 80) : "") + ".";
             offered = "It holds these kinds of type, with how many each and a few names: ";
         }
         var shown = string.Join(", ", found.Take(12))
             + (found.Count > 12 ? string.Format(", and {0} more", found.Count - 12) : "");
-        refusal = string.Format("No type in this project is called '{0}'. Name it as the Project Browser "
-            + "shows it, \"Family: Type\" - \"M_Single-Flush: 0915 x 2134mm\". {1}{2}. NOTHING was created",
-            typedName, offered.Length > 0 ? offered : "", found.Count > 0 ? shown : "It has no types at all");
+        var whereWord = doc.IsFamilyDocument ? "this family" : "this project";
+        refusal = string.Format("No type in {3} is called '{0}'. Name it as the Project Browser "
+            + "shows it, \"Family: Type\" - \"M_Single-Flush: 0915 x 2134mm\". {1}{2}.{4} NOTHING was created",
+            typedName, offered.Length > 0 ? offered : "", found.Count > 0 ? shown : "It has no types at all",
+            whereWord, otherKinds);
     }
     else
     {

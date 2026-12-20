@@ -372,11 +372,23 @@ else
             }
         }
 
+        // WHERE IT LANDED, read back from the note and printed in millimetres - Group
+        // TO's TO6 could not be checked on Revit 2024 (2026-12-20) because the answer
+        // never said where the note went.
+        string placedAt = "";
+        try
+        {
+            var c = note.Coord;
+            Func<double, string> mm = v => (v * 304.8).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+            placedAt = string.Format("; placed at x {0}, y {1}, z {2} mm", mm(c.X), mm(c.Y), mm(c.Z));
+        }
+        catch (Exception) { placedAt = "; placed point could not be read back"; }
+
         if (drift.Count > 0)
         {
             unverified = note.Id;
             noteFormatting = string.Format("note {0}: made, and in the drawing, but it READS BACK DIFFERENT - "
-                + "{1}. Ctrl+Z takes it out", note.Id, string.Join("; ", drift));
+                + "{1}{2}. Ctrl+Z takes it out", note.Id, string.Join("; ", drift), placedAt);
         }
         else
         {
@@ -392,8 +404,8 @@ else
                     + (first <= firstNumbered && firstNumbered < k ? " from " + startAfter : ""));
                 first = k;
             }
-            noteFormatting = string.Format("note {0}: {1} paragraph(s); read back {2}", note.Id,
-                paragraphs.Length, string.Join(", ", runs));
+            noteFormatting = string.Format("note {0}: {1} paragraph(s); read back {2}{3}", note.Id,
+                paragraphs.Length, string.Join(", ", runs), placedAt);
         }
     }
 }

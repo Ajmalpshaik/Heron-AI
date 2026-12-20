@@ -404,10 +404,11 @@ negative:
   - given: >
       VERSION 12. Mode "replace", text "DETAIL A", `replacement` LEFT OUT
     expect: >
-      REFUSED, saying to give the replacement or type it empty to delete;
-      NOTHING changed - a forgotten replacement must never delete every match.
-      The same call with `replacement=` typed empty deletes the matches as it
-      did in version 11 (TO3n)
+      REFUSED, saying to give the replacement or write (nothing) to delete;
+      NOTHING changed - a forgotten replacement, or one typed empty (the binder
+      reads an empty optional value as left out), must never delete every
+      match. The same call with `replacement=(nothing)` deletes the matches
+      (TO3n, run 2026-12-20: typed empty was refused too, hence the word)
 
 second_route:
   - >
