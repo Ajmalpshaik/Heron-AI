@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-DIM-031
 heron-step: 15
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,16 @@ semantic-identity: "put a text note on this view at this point"
 kind: action
 domain: revit.annotation
 capability: CREATE_TEXT_NOTE
-version: 2
+# VERSION 3 (2026-12-20, session S4, row 5b-2321), back to DRAFT - A TWO-NUMBER
+# POINT IS TAKEN. `at="5000,3000"` was refused ("a point is three numbers")
+# and only "5000,3000,0" worked, in a view with no height. `at` is now text,
+# read here: x,y with z = 0 in a plan, drafting view, detail view or legend; a
+# section, elevation or callout still needs its third number; three numbers are
+# read as before. The binder's rule for every other point (D-67) is not
+# changed. The proof block below is version 2's, kept as the record; the C#
+# moved, so the card is DRAFT until NEEDS-CHECKING Group TO's TO6 is run
+# (D-30).
+version: 3
 source: OFFICIAL
 risk: MODIFY
 
@@ -81,8 +90,15 @@ contract:
     - name: view
       type: View
       source: request
+    # WHERE THE NOTE SITS, in MILLIMETRES, as text - "5000,3000" or
+    # "5000,3000,0". TWO NUMBERS (version 3) are x and y with z = 0, and are
+    # taken in a plan, a drafting view, a detail view or a legend, where z does
+    # not place a note; in a section, elevation or callout the third number is
+    # the height and is required. Declared as text, not as the XYZ every other
+    # point is (D-67: three millimetre numbers), so this one card can read two -
+    # a note is 2D annotation, and the other cards that take a point are 3D.
     - name: at
-      type: XYZ
+      type: string
       source: request
     - name: noteText
       type: string

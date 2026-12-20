@@ -1,9 +1,16 @@
 // NOT STANDALONE. Assumes `doc`, `elements`, `field`, `mode`, `text`,
-// `replacement` and `renameViews` (version 10) are in scope, and leaves
+// `replacement` (optional since version 12) and `renameViews` (version 10) are in scope, and leaves
 // `changed`, `untouched`, `blank`, `readOnly`, `absent`, `ambiguous`,
 // `unverified`, `refused`, `noteFormatting`, `typesEdited`, `collisions`,
 // `notMatched`, `familyRename`, `nameNote` (version 9) and `levelNote`
 // (version 10) behind.
+//
+// VERSION 12 (2026-12-20, FRAGMENT-ISSUES row 5b-2317) - `replacement` MAY BE
+// LEFT OUT. Mode set, prefix and suffix never read it, yet a call without one was
+// refused as a value the caller supplies. The card now declares it optional with
+// the absent word "(left out)"; here that word is empty for every mode but
+// replace, which refuses it (an empty replacement deletes the matches, and a
+// forgotten one must not). Typed values are read exactly as in version 11.
 //
 // VERSION 11 (2026-12-18, FRAGMENT-ISSUES row 5b-2268) - FIELD FAMILY FINDS A
 // TAG'S FAMILY THROUGH ITS TYPE.
@@ -295,6 +302,15 @@ bool askingText = string.Equals((field ?? "").Trim(), "Text",
 Func<string, string> noteText = raw => (raw ?? "").TrimEnd('\r', '\n');
 string how = (mode ?? "").Trim().ToLowerInvariant();
 
+// VERSION 12 (2026-12-20, FRAGMENT-ISSUES row 5b-2317) - `replacement` MAY BE
+// LEFT OUT. The card gives it `absent: "(left out)"`, and the word is read
+// here, before anything else reads `replacement`: for set, prefix, suffix and
+// format a left-out replacement is empty, which is what those modes already
+// read it as; for REPLACE it is refused, because an empty replacement deletes
+// every match and a forgotten one must never do that quietly.
+bool replacementLeftOut = string.Equals(replacement, "(left out)", StringComparison.Ordinal);
+if (replacementLeftOut) replacement = "";
+
 // DECIDED BEFORE ANY ELEMENT IS READ, let alone written. Each of these three
 // makes every element answer the same way, which is why the failure looked
 // like a fragment correctly finding nothing.
@@ -328,6 +344,13 @@ else if (how != "prefix" && how != "suffix" && how != "replace" && how != "set" 
         + "lists and styles). Carrying on would hand "
         + "every value straight back and report them all untouched, which reads exactly like an "
         + "edit that had nothing to do", mode);
+}
+else if (how == "replace" && replacementLeftOut)
+{
+    refused = "mode replace needs a replacement. Give the words that go in place of the text, or "
+        + "type it empty (replacement=) to DELETE the text wherever it is found - a replacement "
+        + "left out is not read as empty, so a forgotten one cannot delete every match. NOTHING "
+        + "WAS CHANGED";
 }
 else if (string.IsNullOrEmpty(text))
 {

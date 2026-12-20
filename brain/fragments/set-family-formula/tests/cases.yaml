@@ -36,6 +36,14 @@ positive:
       false - and `heron_validate accept` judges the positive on formulaSet,
       never POSITIVE EMPTY
 
+  - given: >
+      VERSION 5 (2026-12-20, row 5b-2319). A new family with NO type yet, a
+      parameter Leg_Height, formula "Height / 5"
+    expect: >
+      refused with the exact way out - SET_FAMILY_TYPE_VALUES with only
+      typeName=<a name> and values left out - and "NOTHING WAS CHANGED"; after
+      that call, the same formula goes in (NEEDS-CHECKING Group TO, TO4). NOT RUN
+
 negative:
   # VERSION 4: the set path's negative - the count stays 0.
   - given: parameterName "Heron No Such Parameter 1124", formula "Height / 5"
@@ -70,6 +78,13 @@ negative:
       refused before Revit is asked, nothing changed, and on that refusal
       formulaNow still the first formula and valueNow still "4" - Blade
       Count's whole number read back, not empty (version 2)
+
+  - given: >
+      VERSION 5. The same family after a type "Standard" was made with
+      SET_FAMILY_TYPE_VALUES typeName only
+    expect: >
+      the formula is set and read back - the refusal above was about the type,
+      not the formula
 
 second_route:
   - >

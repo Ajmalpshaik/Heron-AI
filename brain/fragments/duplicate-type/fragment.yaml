@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-FAM-012
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,10 +9,23 @@ semantic-identity: "make a new type as a copy of the type these use, under a new
 kind: action
 domain: revit.elements
 capability: DUPLICATE_TYPE
-version: 2
+version: 3
 source: OFFICIAL
 risk: MODIFY
 
+# VERSION 3 (2026-12-20, session S4, row 5b-2320), back to DRAFT - A NAME THAT
+# MATCHES NO TYPE IS REFUSED WITH THE TYPES IT DOES HAVE. typeName="Solid Black"
+# in a family whose only filled region type is "Filled region 1" answered
+# NOTHING CHANGED and "Name it as Family: Type" - and nothing that helped. It now
+# lists the types of the family typed before a colon, or the types sharing a
+# word with the name, or the kinds of type the document holds with a few names
+# each, capped at 12, as DRAW_FAMILY_FILLED_REGION already does for its own
+# kind. Nothing is chosen for the modeller (D-54); it stays refused. Only the
+# refusal's words changed. The proof block below is version 2's, kept as the
+# record; the C# moved, so the card is DRAFT until NEEDS-CHECKING Group TO's
+# TO5 is run (D-30). Also this day: utterances for a filled region type, card
+# words only (row 5b-2315).
+#
 # VERSION 2 (2026-11-16) - A TYPE IS DUPLICATED FROM THE TYPE ITSELF, with no
 # placed instance needed - and back to DRAFT. FRAGMENT-ISSUES row 5b-1705, from
 # Ajmalpshaik/Heron-AI#853 (Revit 2024, `villa 2`, item B7): each element
@@ -195,3 +208,15 @@ utterances:
   # CONNECT_AIR_TERMINALS and CHANGE_ELEMENT_TYPE.
   - create a new size type in this family
   - add a 400x400 type to these families
+  # ADDED 2026-12-20 (session S4, the title block session's gap A5, Revit 2024):
+  # "make a new filled region type with a solid fill colour" reached
+  # COPY_FILLED_REGION_TYPE (copies from another project) and
+  # DRAW_FAMILY_FILLED_REGION (draws one), while DUPLICATE_TYPE with
+  # typeName="Filled region 1" did the job. A filled region type is a type like
+  # any other; the colour is set on the copy afterwards. Card words only.
+  - make a new filled region type from an existing one
+  - make a new filled region type with a solid fill colour
+  - duplicate the filled region type and call it Solid Black
+  - copy a filled region type under a new name in this family
+  - duplicate Filled region 1 as a new filled region type
+  - make a new filled region type from the one this family has

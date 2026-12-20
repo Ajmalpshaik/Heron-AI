@@ -1,13 +1,16 @@
-// NOT STANDALONE. Assumes `doc`, `view`, `at`, `noteText`, `textTypeId`,
+// NOT STANDALONE. Assumes `doc`, `view`, `at` (text, since version 3), `noteText`, `textTypeId`,
 // `listType` and `listStartNumber` are in scope; leaves `created`,
 // `unverified`, `noteFormatting` and `refused` behind.
 //
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16) and does not open one.
 //
-// NO UNIT CONVERSION HERE. The point arrives as an XYZ, which is already in
-// Revit's feet. A millimetre input would need D-20 arithmetic; this one does
-// not have one, and adding a conversion "for consistency" would move every
-// note by a factor of 304.8.
+// VERSION 3 (2026-12-20, row 5b-2321) - `at` ARRIVES AS TEXT, in MILLIMETRES,
+// and is read here: "5000,3000,0" as before, and "5000,3000" as x,y with z = 0
+// in a plan, drafting view, detail view or legend. A section, elevation or
+// callout still needs the third number - there z is the height the note sits
+// at, and a guess would put it at the floor. The conversion is the exact 304.8
+// mm to the foot (the binder's own, HeronUnits.MillimetresToFeet), and a
+// coordinate past 100 km or not a number is refused as the binder refuses it.
 //
 // THE VIEW HAS TO BE ONE A NOTE CAN LIVE IN. A text note is 2D annotation and
 // there is no plane for it in a 3D view or a schedule; a view template is not
@@ -78,6 +81,58 @@ ElementId unverified = null;
 // about what was made, never a thing it found (D-52).
 string noteFormatting = null;
 string refused = null;
+
+// VERSION 3 - THE POINT, from the text typed. Null with `pointProblem` set when
+// it cannot be read.
+XYZ atPoint = null;
+string pointProblem = null;
+{
+    var said = (at ?? "").Trim();
+    var pieces = said.Length == 0 ? new string[0]
+        : said.Split(',').Select(piece => piece.Trim()).ToArray();
+    var numbers = new List<double>();
+    foreach (var piece in pieces)
+    {
+        double millimetres;
+        if (!double.TryParse(piece, System.Globalization.NumberStyles.Float,
+                             System.Globalization.CultureInfo.InvariantCulture, out millimetres)
+            || double.IsNaN(millimetres) || double.IsInfinity(millimetres))
+        {
+            pointProblem = string.Format("\"{0}\" is not a number, and a point is two or three of them in "
+                + "millimetres. Type digits only - 5000, 3000 - not 5000mm", piece);
+            break;
+        }
+        if (Math.Abs(millimetres) > 100000000.0)
+        {
+            pointProblem = string.Format("\"{0}\" is further than 100 km from the origin, which is not a "
+                + "coordinate in any building - it was probably typed in another unit", piece);
+            break;
+        }
+        numbers.Add(millimetres);
+    }
+    if (pointProblem == null && numbers.Count != 2 && numbers.Count != 3)
+    {
+        pointProblem = string.Format("a point is two numbers in MILLIMETRES - \"5000,3000\", x and y - or "
+            + "three, \"5000,3000,0\". \"{0}\" has {1}", said, numbers.Count);
+    }
+    else if (pointProblem == null && numbers.Count == 2)
+    {
+        // z does not place a note where the view has its own plane; in a section,
+        // elevation or callout it is the height, so it is asked for.
+        var vt = view == null ? ViewType.Undefined : view.ViewType;
+        var flat = vt == ViewType.FloorPlan || vt == ViewType.CeilingPlan || vt == ViewType.EngineeringPlan
+            || vt == ViewType.AreaPlan || vt == ViewType.DraftingView || vt == ViewType.Detail
+            || vt == ViewType.Legend;
+        if (!flat)
+        {
+            pointProblem = string.Format("in a {0} view the third number is the height the note sits at, "
+                + "so \"{1}\" is not enough - give x, y and z in millimetres, \"5000,3000,2400\"", vt, said);
+        }
+        else numbers.Add(0.0);
+    }
+    if (pointProblem == null)
+        atPoint = new XYZ(numbers[0] / 304.8, numbers[1] / 304.8, numbers[2] / 304.8);
+}
 
 // `\r` a paragraph end, `\v` a soft line break, `\\` a backslash. Anything else
 // after a backslash is left as typed.
@@ -225,9 +280,9 @@ else if (!(doc.GetElement(textTypeId) is TextNoteType))
     refused = "the text type is not a TextNoteType in this project, and the style "
             + "decides the height and font the drawing is checked against";
 }
-else if (at == null)
+else if (atPoint == null)
 {
-    refused = "a note needs a point to sit at";
+    refused = "a note needs a point to sit at - " + (pointProblem ?? "none was given");
 }
 else if (listProblem != null)
 {
@@ -235,7 +290,7 @@ else if (listProblem != null)
 }
 else
 {
-    var note = TextNote.Create(doc, view.Id, at, text, textTypeId);
+    var note = TextNote.Create(doc, view.Id, atPoint, text, textTypeId);
     if (note == null) refused = "Revit declined to place the note";
     else
     {
