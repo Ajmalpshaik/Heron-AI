@@ -32,10 +32,10 @@ The shape reader - `number`, `pair`, the arc rule and `loopOf` - touches no
 Revit type, and the fragment marks it with "RUN WITHOUT REVIT: begin / end".
 This test copies the marked text AS IT IS into a small console program, gives
 it the two tolerances Revit would (the shortest curve as Revit 2024 printed it,
-0.7803686370625 mm; the vertex tolerance as an ASSUMED 0.16 mm - read from the
-running Revit by the card, never typed there), and runs each loop through it.
-What it cannot see: Revit itself. Whether Revit's FilledRegion.Create takes
-the loops accepted here is the owed check, NEEDS-CHECKING Group TP.
+0.7803686370625 mm; the vertex tolerance as Revit 2024 read it back in the Group TP
+run, 0.1595272235916 mm - the card itself reads both from the running Revit), and runs each loop through it.
+What it cannot see: Revit itself. Revit 2024 took the loops accepted here in
+NEEDS-CHECKING Group TP (2026-12-20); other releases are still owed.
 
 WHAT IT HOLDS
 -------------
@@ -70,7 +70,7 @@ BEGIN = "// ---- RUN WITHOUT REVIT: begin"
 END = "// ---- RUN WITHOUT REVIT: end"
 
 SHORTEST = "0.7803686370625"   # mm, Revit 2024's ShortCurveTolerance as the reply printed it
-VERTEX = "0.16"                # mm, ASSUMED - about Revit's VertexTolerance
+VERTEX = "0.1595272235916"     # mm, Revit 2024 read it back (Group TP run, 2026-12-20)
 
 # (name, loop text, accepted?, words the refusal must carry)
 LOOPS = [
