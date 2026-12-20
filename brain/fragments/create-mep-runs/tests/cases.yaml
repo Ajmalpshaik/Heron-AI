@@ -234,3 +234,23 @@ second_route:
   - select the new duct in Revit and read Length in the properties palette - it must match the distance between the points asked for
   - Revit's own Cable Tray, Conduit, Flex Duct and Flex Pipe tools drawn between the same points, and the two compared - Length in the Properties palette agreeing with lengthMm
   - after joinEnds, select the new duct in Revit and use Select Connected (Tab) - the equipment it was joined to highlights; or the unit's connector reads Connected in its tooltip
+
+  # VERSION 7 (2026-12-20), a round flex on a rectangular end through a
+  # transition. Measured on a scratch copy (Revit 2024), never the QPDC model:
+  # a 200x200 rectangular duct end facing along the run, a d200 air terminal
+  # neck about 1 m lower - the drop Ajmal PS flexed by hand on QPDC FCU 1016949.
+  - given: >
+      one flex duct run, d200, maxLengthMm 2000, joinEnds true - first point
+      on the open end of a 200x200 rectangular duct, last point on an open
+      d200 air terminal neck about 1 m lower
+    expect: >
+      joined 2, endsOpen empty; `transitions` names ONE transition, its family
+      and type from the rectangular duct type's routing preferences, 200x200
+      to d200, joined to the duct and the flex; the Duct Fittings count went
+      up by exactly one; `flexEnds` says both ends line up
+
+  - given: the same run with the rectangular duct turned 90 degrees, so its end does not face the flex (the negative)
+    expect: >
+      joined 1 (the neck), `transitions` empty, the first point left open as
+      "does not face this end ... so no transition was tried"; the Duct
+      Fittings count is unchanged

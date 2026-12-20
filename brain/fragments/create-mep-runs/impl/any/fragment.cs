@@ -1,7 +1,8 @@
 // NOT STANDALONE. Assumes `doc`, `systemType`, `ductType`, `level`, `runs`,
 // `maxLengthMm`, `runKind` and `joinEnds` are in scope; leaves `elements`,
 // `runsDrawn`, `segments`, `sized`, `lengthMm`, `joined`, `joints`,
-// `endsOpen`, `systemsRemoved`, `flexEnds` and `summary` behind.
+// `endsOpen`, `systemsRemoved`, `flexEnds`, `transitions` and `summary`
+// behind.
 //
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16) and does not open one.
 //
@@ -92,6 +93,8 @@
 //   3  SAME SIZE      same shape, and width and height (or diameter) within
 //                     1 mm. CONNECT_OPEN_ENDS lets the caller set this; here
 //                     it is fixed. A size change is a fitting, not a joint
+//                     - except a round FLEX DUCT end on a rectangular end,
+//                     joined through a transition (version 7, below)
 //   4  FACING         the two point INTO each other within 5 degrees - a run
 //                     arriving from the side of a connector is not a joint
 //
@@ -133,6 +136,24 @@
 // BACK after a regeneration and said in `flexEnds` - lines up, or how many
 // degrees off its aim - never assumed. Flex pipe takes the same path.
 //
+// A ROUND FLEX ON A RECTANGULAR END GETS ITS TRANSITION (version 7,
+// 2026-12-20). On Ajmal PS's QPDC model a round d200 flex drawn from a
+// 200x200 rectangular duct drop to a d200 grille neck was refused at the
+// duct end by test 3 - "a size or shape change is a fitting, not a joint" -
+// and left open. Revit's own Flex Duct tool, drawn by hand from the same
+// duct end, puts a rectangular-to-round transition there by itself. So, for
+// a FLEX DUCT only, a round flex end that passes tests 1, 2 and 4 on an open
+// RECTANGULAR end is now joined THROUGH A TRANSITION:
+// doc.Create.NewTransitionFitting, which takes the family from the routing
+// preferences, as Revit does - never a family picked here. It runs in a
+// sub-transaction; unless the transition is then read back joined on BOTH
+// sides it is rolled back and the end is left open with Revit's reason.
+// Each transition is named in `transitions` - its id, family and type, the
+// two sizes, and how far the duct end and the flex end moved to make room.
+// A round size change, a rigid run and a flex pipe keep test 3 as it was.
+// The flex ends' facing is now read back AFTER the joints, so it describes
+// the flex as left.
+//
 // ALL OR NOTHING - ARTICLE 8. A run that cannot be read, a segment too short to
 // exist, a duct Revit will not create, a flex run over its limit, or a size the
 // type snaps to something else - any one of them THROWS, the whole job is
@@ -152,6 +173,7 @@ var joined = 0;
 var joints = new List<string>();
 var endsOpen = new List<string>();
 var systemsRemoved = new List<string>();
+var transitions = new List<string>();
 string summary = null;
 
 var problems = new List<string>();
@@ -581,47 +603,6 @@ if (problems.Count > 0)
         problems.Count, string.Join(" | ", problems)));
 }
 
-// VERSION 6 - EACH FLEX END'S FACING, READ BACK. A start end must face back
-// against its start tangent and a last end along its end tangent; the angle
-// off that is said, never assumed.
-if (flexAimed.Count > 0)
-{
-    doc.Regenerate();
-    foreach (var aimed in flexAimed)
-    {
-        var flexLabel = (string)aimed[0];
-        var flexCurve = (MEPCurve)aimed[1];
-        for (var side = 0; side < 2; side++)
-        {
-            var at = (XYZ)aimed[2 + side];
-            var want = side == 0 ? ((XYZ)aimed[4]).Negate() : (XYZ)aimed[5];
-            var from = (string)aimed[6 + side];
-            Connector end = null;
-            var endGap = double.MaxValue;
-            try
-            {
-                foreach (Connector c in flexCurve.ConnectorManager.Connectors)
-                {
-                    if (c.ConnectorType != ConnectorType.End) continue;
-                    var gap = c.Origin.DistanceTo(at);
-                    if (gap < endGap) { endGap = gap; end = c; }
-                }
-            }
-            catch { end = null; }
-            var which = flexLabel + (side == 0 ? ", first end" : ", last end");
-            if (end == null)
-            {
-                flexEnds.Add(which + ": its connector could not be read");
-                continue;
-            }
-            var faces = end.CoordinateSystem.BasisZ.Normalize();
-            var off = Math.Acos(Math.Max(-1.0, Math.Min(1.0, faces.DotProduct(want.Normalize())))) * 180.0 / Math.PI;
-            flexEnds.Add(which + " (" + flexCurve.Id + ") faces " + facingText(faces) + ", aimed from "
-                + from + (off <= 1.0 ? " - lines up" : " - " + off.ToString("0", invariant) + " degrees OFF its aim"));
-        }
-    }
-}
-
 // VERSION 4 - JOIN EACH RUN'S FIRST AND LAST POINT TO AN OPEN CONNECTOR IT
 // LANDS ON, when asked. See the header for the four tests and the fixed gap.
 if (joinEnds)
@@ -724,6 +705,12 @@ if (joinEnds)
             var bestGap = double.MaxValue;
             var refused = new List<string>();
 
+            // Version 7: the nearest open rectangular end a round flex end
+            // faces - joined through a transition when nothing joins directly.
+            Connector turnTo = null;
+            Element turnOwner = null;
+            var turnGap = double.MaxValue;
+
             foreach (var other in near)
             {
                 if (other == null || madeIds.Contains(other.Id)) continue;
@@ -750,6 +737,24 @@ if (joinEnds)
                         }
                         if (!sameSize(mine, theirs))
                         {
+                            // VERSION 7: a round flex duct end on a rectangular
+                            // end is a transition, as Revit's Flex Duct tool makes
+                            // it - kept as a candidate if it faces the end.
+                            if (isFlexDuct && mine.Shape == ConnectorProfileType.Round
+                                && theirs.Shape == ConnectorProfileType.Rectangular)
+                            {
+                                var turnFacing = mine.CoordinateSystem.BasisZ.Normalize()
+                                    .DotProduct(theirs.CoordinateSystem.BasisZ.Normalize());
+                                if (turnFacing > facingLimit)
+                                {
+                                    refused.Add(other.Id + " is " + sizeLabel(theirs) + " and does not face this end - "
+                                        + (Math.Acos(Math.Max(-1.0, Math.Min(1.0, -turnFacing))) * 180.0 / Math.PI).ToString("0", invariant)
+                                        + " degrees off, so no transition was tried");
+                                    continue;
+                                }
+                                if (gap < turnGap) { turnGap = gap; turnTo = theirs; turnOwner = other; }
+                                continue;
+                            }
                             refused.Add(other.Id + " is " + sizeLabel(theirs) + " and this is " + sizeLabel(mine)
                                 + " - a size or shape change is a fitting, not a joint");
                             continue;
@@ -770,6 +775,147 @@ if (joinEnds)
                 {
                     refused.Add(other.Id + ": its connectors could not be read - " + unreadable.Message);
                 }
+            }
+
+            // VERSION 7 - THROUGH A TRANSITION, Revit's own family from the
+            // routing preferences. Tried in a sub-transaction, each connector
+            // order once; kept only when read back joined on both sides.
+            if (best == null && turnTo != null)
+            {
+                var ductEndBefore = turnTo.Origin;
+                var flexEndBefore = mine.Origin;
+                var turnSizes = sizeLabel(turnTo) + " to " + sizeLabel(mine);
+                var ownerCurve = turnOwner as MEPCurve;
+                var ownerLengthBefore = -1.0;
+                try
+                {
+                    if (ownerCurve != null) ownerLengthBefore = ((LocationCurve)ownerCurve.Location).Curve.Length;
+                }
+                catch { ownerLengthBefore = -1.0; }
+                watchSystem(mine);
+                watchSystem(turnTo);
+
+                // A connector is read again for each try: one held across a
+                // rolled-back sub-transaction may no longer describe the model.
+                Func<Element, XYZ, Connector> endNear = (owner, at) =>
+                {
+                    Connector nearest = null;
+                    var nearestGap = double.MaxValue;
+                    try
+                    {
+                        var ownerManager = managerOf(owner);
+                        if (ownerManager == null) return null;
+                        foreach (Connector c in ownerManager.Connectors)
+                        {
+                            if (c.ConnectorType != ConnectorType.End) continue;
+                            var g = c.Origin.DistanceTo(at);
+                            if (g < nearestGap) { nearestGap = g; nearest = c; }
+                        }
+                    }
+                    catch { return null; }
+                    return nearestGap <= joinGap ? nearest : null;
+                };
+
+                FamilyInstance turn = null;
+                Connector turnDuctSide = null;
+                Connector turnFlexSide = null;
+                var turnTries = new List<string>();
+                for (var order = 0; order < 2 && turn == null; order++)
+                {
+                    var ductSide = endNear(turnOwner, ductEndBefore);
+                    var flexSide = endNear(piece, flexEndBefore);
+                    if (ductSide == null || flexSide == null || ductSide.IsConnected || flexSide.IsConnected)
+                    {
+                        turnTries.Add("the two open ends could not be read again");
+                        break;
+                    }
+                    using (var sub = new SubTransaction(doc))
+                    {
+                        sub.Start();
+                        try
+                        {
+                            var placed = order == 0
+                                ? doc.Create.NewTransitionFitting(ductSide, flexSide)
+                                : doc.Create.NewTransitionFitting(flexSide, ductSide);
+                            doc.Regenerate();
+
+                            // READ IT BACK: one of its ends joined to the duct
+                            // (or what the flex landed on), the other to the flex.
+                            Connector toDuct = null, toFlex = null;
+                            if (placed != null && placed.MEPModel != null && placed.MEPModel.ConnectorManager != null)
+                            {
+                                foreach (Connector own in placed.MEPModel.ConnectorManager.Connectors)
+                                {
+                                    if (own.ConnectorType != ConnectorType.End || !own.IsConnected) continue;
+                                    foreach (Connector far in own.AllRefs)
+                                    {
+                                        if (far.Owner == null || far.ConnectorType != ConnectorType.End) continue;
+                                        if (far.Owner.Id == turnOwner.Id) toDuct = far;
+                                        else if (far.Owner.Id == piece.Id) toFlex = far;
+                                    }
+                                }
+                            }
+                            if (placed != null && toDuct != null && toFlex != null)
+                            {
+                                sub.Commit();
+                                turn = placed;
+                                turnDuctSide = toDuct;
+                                turnFlexSide = toFlex;
+                            }
+                            else
+                            {
+                                sub.RollBack();
+                                turnTries.Add(placed == null
+                                    ? "Revit returned no transition"
+                                    : "Revit placed a transition that was not joined to both the "
+                                      + drawn + " and " + turnOwner.Id + ", so it was taken back");
+                            }
+                        }
+                        catch (Exception failure)
+                        {
+                            if (sub.HasStarted() && !sub.HasEnded()) sub.RollBack();
+                            turnTries.Add(failure.Message);
+                        }
+                    }
+                }
+
+                if (turn == null)
+                {
+                    endsOpen.Add(where + ": not joined - " + turnOwner.Id + " is " + turnSizes.Split(' ')[0]
+                        + " and Revit would not place a transition from it to this round " + drawn + " - "
+                        + string.Join("; ", turnTries)
+                        + ". Check the routing preferences of " + turnOwner.Id + "'s type have a Transition"
+                        + (refused.Count > 0 ? ". Also there: " + string.Join("; ", refused) : ""));
+                    continue;
+                }
+
+                var ductMoved = turnDuctSide.Origin.DistanceTo(ductEndBefore) * mmPerFoot;
+                var flexMoved = turnFlexSide.Origin.DistanceTo(flexEndBefore) * mmPerFoot;
+                var ownerShortened = "";
+                try
+                {
+                    if (ownerCurve != null && ownerLengthBefore > 0)
+                    {
+                        var change = (ownerLengthBefore - ((LocationCurve)ownerCurve.Location).Curve.Length) * mmPerFoot;
+                        if (Math.Abs(change) > 0.5)
+                            ownerShortened = ", and Revit made " + turnOwner.Id + " "
+                                + Math.Abs(change).ToString("0", invariant) + " mm "
+                                + (change > 0 ? "SHORTER" : "LONGER") + " to fit it";
+                    }
+                }
+                catch { ownerShortened = ""; }
+                var turnName = turn.Symbol == null ? turn.Name
+                    : turn.Symbol.FamilyName + " : " + turn.Symbol.Name;
+
+                joined++;
+                joints.Add(where + " (" + piece.Id + ") joined to " + turnOwner.Id + " "
+                    + (turnOwner.Category == null ? "" : turnOwner.Category.Name + " ")
+                    + "\"" + turnOwner.Name + "\" THROUGH transition " + turn.Id + " - " + turnSizes);
+                transitions.Add(where + ": transition " + turn.Id + " \"" + turnName + "\", " + turnSizes
+                    + ", from the routing preferences; the duct end moved "
+                    + ductMoved.ToString("0", invariant) + " mm and the flex end "
+                    + flexMoved.ToString("0", invariant) + " mm" + ownerShortened);
+                continue;
             }
 
             if (best == null)
@@ -825,6 +971,48 @@ if (joinEnds)
     }
 }
 
+// VERSION 6 - EACH FLEX END'S FACING, READ BACK. A start end must face back
+// against its start tangent and a last end along its end tangent; the angle
+// off that is said, never assumed. Version 7: read AFTER the joints, so a
+// flex end a transition moved is described where it was left.
+if (flexAimed.Count > 0)
+{
+    doc.Regenerate();
+    foreach (var aimed in flexAimed)
+    {
+        var flexLabel = (string)aimed[0];
+        var flexCurve = (MEPCurve)aimed[1];
+        for (var side = 0; side < 2; side++)
+        {
+            var at = (XYZ)aimed[2 + side];
+            var want = side == 0 ? ((XYZ)aimed[4]).Negate() : (XYZ)aimed[5];
+            var from = (string)aimed[6 + side];
+            Connector end = null;
+            var endGap = double.MaxValue;
+            try
+            {
+                foreach (Connector c in flexCurve.ConnectorManager.Connectors)
+                {
+                    if (c.ConnectorType != ConnectorType.End) continue;
+                    var gap = c.Origin.DistanceTo(at);
+                    if (gap < endGap) { endGap = gap; end = c; }
+                }
+            }
+            catch { end = null; }
+            var which = flexLabel + (side == 0 ? ", first end" : ", last end");
+            if (end == null)
+            {
+                flexEnds.Add(which + ": its connector could not be read");
+                continue;
+            }
+            var faces = end.CoordinateSystem.BasisZ.Normalize();
+            var off = Math.Acos(Math.Max(-1.0, Math.Min(1.0, faces.DotProduct(want.Normalize())))) * 180.0 / Math.PI;
+            flexEnds.Add(which + " (" + flexCurve.Id + ") faces " + facingText(faces) + ", aimed from "
+                + from + (off <= 1.0 ? " - lines up" : " - " + off.ToString("0", invariant) + " degrees OFF its aim"));
+        }
+    }
+}
+
 summary = string.Format(
     "{0} run(s) drawn as {1} {3} piece(s), {4} mm along the points given; {2} sized as asked. ",
     runsDrawn, segments, sized, drawn, Math.Round(lengthMm).ToString(invariant))
@@ -837,6 +1025,10 @@ summary = string.Format(
                 + " the run's system: " + string.Join("; ", systemsRemoved) + ". A system is Revit's own grouping"
                 + " of connected elements, not anything drawn - this card deletes nothing, and Revit's own count"
                 + " of deleted elements includes these. "
+              : "")
+          + (transitions.Count > 0
+              ? transitions.Count + " transition(s) placed by Revit from the routing preferences, where a round flex"
+                + " met a rectangular end: " + string.Join("; ", transitions) + ". "
               : "")
           + "The pieces of a run are NOT joined to each other - sharing a point is not a joint in Revit. "
         : "NOTHING IS CONNECTED - sharing a point is not a joint in Revit. ")
