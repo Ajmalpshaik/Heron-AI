@@ -2010,3 +2010,7 @@ Step 6 is finished, and not before. At that point:
 ## Group TM - RESHAPE_FLEX version 1 reshapes a flex duct or flex pipe in place, ends kept joined, with a smooth "make it flow" shape - BUILT, NOT RUN IN REVIT (2026-12-20)
 
 **Its own file:** [`needs-checking/group-tm.md`](needs-checking/group-tm.md)
+
+## Group TO - input traps and a filled region type list from the title block session: LIST_FILLED_REGION_TYPES, EDIT_REVISION, EDIT_TEXT_VALUES, SET_FAMILY_FORMULA, DUPLICATE_TYPE, CREATE_TEXT_NOTE - BUILT, NOT RUN IN REVIT (2026-12-20)
+
+**Its own file:** [`needs-checking/group-to.md`](needs-checking/group-to.md)

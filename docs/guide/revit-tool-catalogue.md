@@ -6,7 +6,7 @@
 
 **Every tool Heron has for Revit, by job** - what each one does, how you reach it, what it needs, what you get, and on which Revit releases it is built and proved. It is written by a script from Heron's own tool cards, so no count or status on these pages is typed by a person.
 
-Heron holds **629 live tools**: **569 are usable in a chat**, 56 are not proved yet but run - one that changes the model does it behind Revit's Keep or Discard box (D-246) - and 4 are refused until they are proved. 138 retired tools are left out - each one's card names the tool that replaced it.
+Heron holds **630 live tools**: **565 are usable in a chat**, 61 are not proved yet but run - one that changes the model does it behind Revit's Keep or Discard box (D-246) - and 4 are refused until they are proved. 138 retired tools are left out - each one's card names the tool that replaced it.
 
 ## How you reach a tool
 
@@ -60,16 +60,16 @@ Heron starts with every switch off, so it only reads until you turn **Changes** 
 
 | Job | Tools | Usable in a chat | Not proved, still run | Refused until proved |
 |---|---|---|---|---|
-| [Annotation - tags, dimensions and text](tool-catalogue/annotation.md) | 35 | 30 | 5 | 0 |
+| [Annotation - tags, dimensions and text](tool-catalogue/annotation.md) | 35 | 29 | 6 | 0 |
 | [Export and print](tool-catalogue/export.md) | 8 | 8 | 0 | 0 |
-| [Families](tool-catalogue/families.md) | 58 | 57 | 1 | 0 |
+| [Families](tool-catalogue/families.md) | 59 | 56 | 3 | 0 |
 | [Finding and selecting](tool-catalogue/selection.md) | 25 | 25 | 0 | 0 |
 | [Geometry and placement](tool-catalogue/geometry.md) | 34 | 32 | 2 | 0 |
 | [Levels and grids](tool-catalogue/datums.md) | 10 | 9 | 1 | 0 |
 | [MEP - ducts, pipes, systems and equipment](tool-catalogue/mep.md) | 86 | 70 | 16 | 0 |
 | [Model checks](tool-catalogue/model-checks.md) | 30 | 27 | 3 | 0 |
-| [Model elements and types](tool-catalogue/elements.md) | 126 | 118 | 8 | 0 |
-| [Parameters](tool-catalogue/parameters.md) | 18 | 17 | 1 | 0 |
+| [Model elements and types](tool-catalogue/elements.md) | 126 | 117 | 9 | 0 |
+| [Parameters](tool-catalogue/parameters.md) | 18 | 16 | 2 | 0 |
 | [Phases](tool-catalogue/phases.md) | 3 | 3 | 0 | 0 |
 | [Reports](tool-catalogue/reports.md) | 11 | 10 | 1 | 0 |
 | [Rooms, spaces and areas](tool-catalogue/rooms.md) | 10 | 10 | 0 | 0 |
