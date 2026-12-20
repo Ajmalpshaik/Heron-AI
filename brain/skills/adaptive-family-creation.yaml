@@ -42,11 +42,9 @@ purpose: |
   REPORT_OPEN_DOCUMENTS and PLACE_ADAPTIVE_COMPONENTS, left out of that list
   so this method is not offered beside ordinary requests: heron_resolve gives
   theirs. FLEX_FAMILY is named only as the test this family does not take. "->
-  no Heron tool yet:" is done by hand, or asked. A DRAFT that changes the
-  model runs through revit_change behind Revit's Keep or Discard box, on the
-  family saved first, whatever Ask to Keep says (D-246, D-121); a DRAFT read
-  runs and says DRAFT, so confirm what matters another way. Each Heron change
-  is one undo entry.
+  no Heron tool yet:" is done by hand, or asked. A DRAFT capability runs as a
+  PROVEN one does - a status is a label (D-249) - and its answer says DRAFT,
+  so confirm what matters. Each Heron change is one undo entry.
 
 
   1. OBJECTIVE

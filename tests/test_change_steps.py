@@ -119,16 +119,13 @@ def section_1(server):
     if draft:
         _, _, refused = gate(root, [(draft, "", None)], False)
         kept_as = getattr(server, "_steps_kept_as", lambda steps: None)
-        check(refused is None and kept_as([(draft, "", None)]) == "ask",
-              "a DRAFT MODIFY card as a step is not refused, and puts the whole "
-              "group behind Revit's Keep or Discard box, as it does alone - D-246 (%s)"
+        check(refused is None and kept_as([(draft, "", None)]) == "true",
+              "a DRAFT MODIFY card as a step is not refused, and the group is "
+              "kept as any change is - its status is a label, D-249 (%s)"
               % draft)
-        check(kept_as(FINALIZE_STEPS) == ("ask" if any(
-                  server.bridge.keep_mode(server.brain.proof_status(
-                      server._fragment_for(c)[0])) == "ask"
-                  for c, _v, _r in FINALIZE_STEPS) else "true"),
-              "and Finalize's steps go behind the box exactly when one of them is "
-              "unproven")
+        check(kept_as(FINALIZE_STEPS) == "true",
+              "and Finalize's steps are kept as any change is, whatever their "
+              "status (D-249)")
     else:
         print("  --    no DRAFT MODIFY card in the library to try")
 

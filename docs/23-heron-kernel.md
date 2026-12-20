@@ -248,8 +248,8 @@ downgraded.**
 > since the proof, or never proved
 > ([04 §8.1](04-heron-mcp.md#81-a-door-that-only-reads--revit_read)). A kept change names a **run
 > record** that holds every element id and the whole reply, and `heron_run_record` reads it back without
-> Revit ([`HeronRuns.cs`](../platform/Heron.Core/HeronRuns.cs)). A change is kept unasked only from a
-> fragment whose proof still stands; any other goes behind Revit's Keep or Discard box ([D-246](decisions/D-246.md), which
+> Revit ([`HeronRuns.cs`](../platform/Heron.Core/HeronRuns.cs)). A fragment's status gates nothing: a
+> DRAFT's change is kept exactly as a PROVEN one's ([D-249](decisions/D-249.md), after [D-246](decisions/D-246.md), which
 > superseded [D-117](DECISIONS.md#d-117--a-change-is-kept-only-from-a-fragment-whose-proof-still-stands)).
 
 ---

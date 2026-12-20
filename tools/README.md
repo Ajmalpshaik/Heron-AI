@@ -856,10 +856,9 @@ card's words, status or proof, run this tool and commit what it wrote.** Two bra
 will conflict on these pages; resolve by running it again on the merged tree.
 
 **It decides, for every tool, whether a chat can use it today** - by the rules the runtime applies,
-asked of the same code: usable when PROVEN with a proof that still matches the code; a DRAFT or a
-stale proof that would change the model (MODIFY) runs behind Revit's Keep or Discard box, asked every
-time (D-246); one that would write a file or run a command (PUBLISH, ADMIN) is refused until it is
-proved; one that only reads or only changes what is shown still runs and says DRAFT. A proof's model name never reaches the page - it can be a client's.
+asked of the same code: every live tool is usable, whatever its status - a status is a label and gates
+nothing ([D-249](../docs/decisions/D-249.md)). A DRAFT or a stale proof runs as a PROVEN one does, behind
+the switch its risk needs, and its page and its answer say it is not proved. A proof's model name never reaches the page - it can be a client's.
 
 ---
 
@@ -2906,9 +2905,9 @@ server alone is always NOT MEASURED:** it keeps each call's seconds in memory on
 (`heron_companion.Activity`).
 
 **Since [D-126](../docs/DECISIONS.md), Revit's own time holds the modeller's Keep box** - since
-[D-138](../docs/DECISIONS.md) only while *Ask to Keep* is on, which is off by default, and always for a
-change from a fragment no current proof stands behind ([D-246](../docs/decisions/D-246.md)). The audit's `ms` runs round the whole job, and the *"Keep what Heron just did?"* box -
-or an unproven fragment's `'<fragment>' has never been proved. Keep what it did?` - is answered inside it
+[D-138](../docs/DECISIONS.md) only while *Ask to Keep* is on, which is off by default, whatever the
+fragment's status ([D-249](../docs/decisions/D-249.md)), and always for a `try-once` run. The audit's `ms` runs round the whole job, and the *"Keep what Heron just did?"* box -
+or a `try-once` run's `'<fragment>' has never been proved. Keep what it did?` - is answered inside it
 ([row 5b-1031](../docs/FRAGMENT-ISSUES.md)). `--journal` (repeatable) reads the box from Revit's own
 `journal.NNNN.txt`, UTF-16 LE or latin-1: the `TaskDialog "Keep what Heron just did?"` line it is shown
 on, the `"TaskDialogResult"` line it is answered on and the button text after it, each line at the last

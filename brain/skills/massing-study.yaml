@@ -31,13 +31,10 @@ purpose: |
   revit_read, and a picture through revit_view_image, which is a tool and
   not a capability. "-> no Heron tool yet:" is a step Heron cannot do - it
   says what the modeller does by hand, or what is asked. A DRAFT capability
-  that CHANGES the model runs through revit_change behind Revit's Keep or
-  Discard box, on the saved model in front, whatever Ask to Keep says (D-246,
-  D-121); one of Publish or Admin risk is refused until it is proved. A DRAFT
-  READ is not refused: revit_read runs it and says DRAFT, so confirm what
-  matters another way. A capability of Admin or Publish risk also needs that
-  switch on, with Changes. Every Heron change is one entry in Revit's undo
-  list.
+  runs as a PROVEN one does - a status is a label (D-249) - and its answer
+  says DRAFT, so confirm what matters. A capability of Admin or Publish risk
+  also needs that switch on, with Changes. Every Heron change is one entry in
+  Revit's undo list.
 
   THE ORDER IS NOT A PREFERENCE: each stage reads what the one before made.
 
@@ -197,9 +194,9 @@ purpose: |
   2. A glazed block: a curtain system instead - its upright faces, "top" for
      a glazed roof, "sloped" for a folded block's tilted faces, face numbers
      from its reply, or "all but top and underside".
-     -> CREATE_CURTAIN_SYSTEM (DRAFT, version 2) with a curtain system type:
-        revit_change refuses it while it is DRAFT - version 1 was proved in
-        Group JM; version 2 waits on Group QK. Meanwhile the modeller uses
+     -> CREATE_CURTAIN_SYSTEM (DRAFT, version 2) with a curtain system type,
+        through revit_change as a PROVEN one does (D-249) - version 1 was
+        proved in Group JM; version 2 waits on Group QK. Or the modeller uses
         Revit's own Curtain System by Face on those faces.
      * A face that already carries a curtain system is refused, never glazed
        twice.
@@ -212,9 +209,9 @@ purpose: |
   4. SLABS: each mass floor's outline, one slab per outline, on its level.
      -> REPORT_MASSES (PROVEN) with withOutlines gives each outline in the
         writing CREATE_FLOOR takes; CREATE_FLOOR (DRAFT, version 5 - a
-        structural input added, row 5b-1529): revit_change refuses it until
-        NEEDS-CHECKING Group RV is run; say so, and the modeller draws the
-        slab with Revit's own Floor tool meanwhile.
+        structural input added, row 5b-1529): it runs through revit_change as
+        a PROVEN one does (D-249), and its answer says DRAFT; or the modeller
+        draws the slab with Revit's own Floor tool.
      * A slab made this way does NOT follow the mass; say so.
      * An outline with a hole - a courtyard, an atrium - is the outside edge
        only: CREATE_OPENING (PROVEN, version 4) cuts the hole after, from the
@@ -357,7 +354,7 @@ preconditions:
   - a project model is open in front, saved to a file
   - the site area, the storeys and their height, each block's footprint and height, and the use of each band of floors have been given for THIS request
   - a plot ratio or coverage to check against, if one is to be checked, is given by the modeller
-  - a step whose capability is DRAFT - the list of uses served beside this method says which - runs through revit_change behind Revit's Keep or Discard box when it CHANGES the model, on the model saved first (D-246, D-121), and is refused when it is of Publish or Admin risk; a DRAFT READ is not refused - revit_read runs it and says DRAFT - so use it, and confirm what matters another way
+  - a step whose capability is DRAFT - the list of uses served beside this method says which - runs as a PROVEN one does (D-249), and its answer says DRAFT, so confirm what matters
 
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 

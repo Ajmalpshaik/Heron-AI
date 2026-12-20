@@ -265,7 +265,7 @@ flowchart TD
     BG["<b>Heron.Bridge</b><br/>named pipe heron.version.pid, local only — D-02"]
     AD["<b>Heron add-in</b>, inside Revit.exe<br/>the gate: Changes · Admin · Publish switches, in the Settings window — D-150<br/>one ExternalEvent, one queue — D-09"]
     RF["<b>The fragment's C#</b>, compiled and run in Revit — D-28<br/>a read or a show opens no transaction<br/>a change runs in one TransactionGroup, Heron: name"]
-    KQ["<b>Keep or Discard</b> box in Revit — D-126<br/>shown while Ask to Keep is on, off by default — D-138<br/>an unproven fragment's change is always asked — D-246<br/>a publish is asked whenever Ask to Keep is on, even under a job's grant"]
+    KQ["<b>Keep or Discard</b> box in Revit — D-126<br/>shown while Ask to Keep is on, off by default — D-138<br/>a DRAFT's change is kept as a PROVEN one's — D-249<br/>a publish is asked whenever Ask to Keep is on, even under a job's grant"]
     MD(["<b>The model</b><br/>one undo entry per change"])
 
     MO --> CC
@@ -274,7 +274,7 @@ flowchart TD
     MS -->|"revit_read · revit_show · revit_change<br/>by capability, never by fragment id"| BG
     BG --> AD
     AD -->|"ExternalEvent"| RF
-    RF -->|"a change while Ask to Keep is on,<br/>or one from an unproven fragment"| KQ
+    RF -->|"a change while Ask to Keep is on"| KQ
     KQ -->|"Keep"| MD
     RF -->|"a read, a show, the box off,<br/>or the rest of a job the modeller let through"| MD
     MS -.->|"serves"| CP
@@ -318,9 +318,9 @@ The fragment's C#           compiled and run in Revit                           
    |                        a read or a show opens no transaction
    |                        a change runs in one TransactionGroup, "Heron: <name>"
    |
-   +-- a change while Ask to Keep is on (off by default, D-138), or one from an unproven fragment:
+   +-- a change while Ask to Keep is on (off by default, D-138):
    |     Revit's Keep or Discard box (D-126) - only Keep keeps it
-   |     an unproven fragment's change is always asked (D-246); a publish is asked whenever
+   |     a DRAFT's change is kept as a PROVEN one's (D-249); a publish is asked whenever
    |     Ask to Keep is on, even under a job's grant
    +-- a read, a show, the box off, or the rest of a job the modeller let
    |     through with the box's third link (D-138): straight on
@@ -336,11 +336,12 @@ What each arrow leaves out, and where it is written down:
   ([D-19](DECISIONS.md#d-19--writing-is-off-by-default-until-the-write-path-has-met-a-real-revit)), and
   Admin and Publish each have a switch only the owner turns on
   ([D-106](DECISIONS.md#d-106--admin-and-publish-each-get-a-switch-of-their-own-and-only-the-owner-turns-them-on)).
-  `revit_change` keeps a change unasked only from a fragment whose proof still stands; a `MODIFY`
-  fragment no current proof stands behind runs behind Revit's Keep or Discard box on the saved model in
-  front, and an unproven `PUBLISH` or `ADMIN` one is refused ([D-246](decisions/D-246.md), which superseded
-  [D-117](DECISIONS.md#d-117--a-change-is-kept-only-from-a-fragment-whose-proof-still-stands) and widened
-  [D-119](DECISIONS.md#d-119--a-draft-fragment-may-run-once-on-the-model-in-front-behind-a-keep-or-discard-prompt-in-revit-and-article-11-says-so)).
+  A fragment's status gates nothing: `revit_change` keeps a DRAFT's change exactly as a PROVEN one's,
+  and an unproven `PUBLISH` or `ADMIN` one runs when its switch is on ([D-249](decisions/D-249.md), after
+  [D-246](decisions/D-246.md), which superseded
+  [D-117](DECISIONS.md#d-117--a-change-is-kept-only-from-a-fragment-whose-proof-still-stands)).
+  `try-once` still runs a DRAFT once behind its own Keep or Discard box
+  ([D-119](DECISIONS.md#d-119--a-draft-fragment-may-run-once-on-the-model-in-front-behind-a-keep-or-discard-prompt-in-revit-and-article-11-says-so)).
 - **The three doors are not the only way in.** The other `revit_` tools each send one fixed operation
   down the same pipe and through the same gate. These include the levels, views and sheets reads, the
   move preview and apply, and the temporary isolate. Their code is in the add-in, not in a fragment

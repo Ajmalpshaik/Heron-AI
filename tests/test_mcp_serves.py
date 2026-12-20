@@ -1053,24 +1053,25 @@ def exercise_no_proof_words(module):
     finally:
         module.brain.proof_status, module.bridge.proof_of = real_status, real_of
 
-    for where, at in (("the words path", 0), ("the line under an answer", 1)):
-        text = said["bare"][at] or ""
-        check("no proof at all" in text.lower() and "D-30" in text,
-              "%s says its card records no proof at all, under D-30" % where)
-        check("changed since" not in text.lower(),
-              "%s does not say its code changed since a proof it never had" % where)
-    qa = said["bare"][2]
-    check(qa.get("ran") is False and "no proof at all" in (qa.get("why") or "")
-          and "changed since" not in (qa.get("why") or ""),
-          "a QA check on it is not run, and says no proof is recorded: %s"
-          % (qa.get("why") or qa))
-    check("not run unasked" in (said["bare"][0] or ""),
-          "and the words path still does not run it unasked")
-    check("Treat this answer as unproven" in (said["bare"][1] or ""),
+    # D-249: THE STATUS IS A LABEL. The words path runs it as any card; the
+    # line under an answer still says it as what it is.
+    text = said["bare"][1] or ""
+    check("no proof at all" in text.lower() and "D-30" in text,
+          "the line under an answer says its card records no proof at all, "
+          "under D-30")
+    check("changed since" not in text.lower(),
+          "and does not say its code changed since a proof it never had")
+    check("Treat this answer as unproven" in text,
           "and the line under an answer still says to treat it as unproven")
-    check(all("changed since" in (said["moved"][at] or "").lower() for at in (0, 1))
-          and "changed since" in (said["moved"][2].get("why") or ""),
-          "a proof the code DID move under is still said as that, in all three")
+    check(said["bare"][0] == "" and said["moved"][0] == "",
+          "the words path runs it unasked all the same - a status gates nothing "
+          "(D-249) - with no proof and with a proof its code moved under")
+    qa = said["bare"][2]
+    check(qa.get("ran") is not False or "no proof" not in (qa.get("why") or ""),
+          "a QA check on it is not refused for its status: %s"
+          % (qa.get("why") or qa))
+    check("changed since" in (said["moved"][1] or "").lower(),
+          "a proof the code DID move under is still said as that under an answer")
 
 
 def exercise_held_words(module):
@@ -1113,9 +1114,10 @@ def exercise_held_words(module):
     check("Treat this answer as a claim" in line,
           "and still says to treat the answer as a claim - it is not PROVEN")
     reason = qa.get("why") or ""
-    check(qa.get("ran") is False and "held" in reason and why in reason
+    check("held" not in reason and why not in reason
           and "no recorded proof" not in reason,
-          "a QA check on it is still not run, and says held, with the reason: %s"
+          "a QA check on it is not refused for its hold - a status is a label "
+          "(D-249): %s"
           % (reason or qa))
 
 
@@ -2031,10 +2033,21 @@ async def exercise_words(module):
             check("%s read Project1." % capability in said and "chosen by" in said,
                   "and the answer says the words chose it")
 
+        # D-249: A DRAFT'S EXACT WORDS RUN AS A PROVEN CARD'S DO - its status
+        # is a label, and its answer says DRAFT.
+        phrase, capability, _ = _pick(module, "DRAFT", "READ", False)
+        check(phrase is not None, "the library has a DRAFT read with a declared "
+              "phrasing that needs nothing typed")
+        if phrase:
+            revit.asked[:] = []
+            said = await call("revit_read", {"request": phrase})
+            check(len(revit.asked) == 1 and revit.asked[-1][0] == "run_fragment_read",
+                  "a DRAFT's exact words (%r) run %s in ONE call (D-249)"
+                  % (phrase, capability))
+            check("DRAFT" in said, "and the answer says DRAFT")
+
         for label, arguments in (
-                ("a ranked guess", {"request": "what is the best food for a cat"}),
-                ("a DRAFT exact match", {"request": (_pick(module, "DRAFT", "READ", False)[0]
-                                                    or "select all ducts")})):
+                ("a ranked guess", {"request": "what is the best food for a cat"}),):
             revit.asked[:] = []
             del resolved[:]
             said = await call("revit_read", arguments)
@@ -2187,10 +2200,10 @@ async def exercise_words(module):
               "the best match says it is PROVEN beside its risk: %s"
               % (best[0].strip() if best else mixed[:80]))
         check(len(other) == 1 and "(MODIFY, DRAFT)" in other[0]
-              and "revit_change runs it behind Revit's Keep or Discard box (D-246)"
-              in other[0],
-              "and the DRAFT beside it says DRAFT, and that revit_change runs it behind "
-              "Revit's Keep or Discard box: %s" % (other[0].strip() if other else mixed[:80]))
+              and "Keep or Discard" not in other[0] and "refuses it" not in other[0],
+              "and the DRAFT beside it says DRAFT, and nothing more - revit_change "
+              "runs it as any change (D-249): %s"
+              % (other[0].strip() if other else mixed[:80]))
         check(not revit.asked, "still sending nothing")
 
         # THE READ DOOR ASKS AS A QUESTION (D-128, issue #799). Field use on
@@ -2272,7 +2285,8 @@ async def exercise_words(module):
         finally:
             module.brain.lookup = real_lookup
 
-        # A STALE PROOF, AND A DIFFERENT PROVIDER: both withheld before Revit.
+        # A STALE PROOF RUNS, AS A STATUS IS A LABEL (D-249) - its answer says
+        # the code changed since. A DIFFERENT PROVIDER is withheld before Revit.
         phrase, capability, _ = _pick(module, "PROVEN", "READ", False)
         if phrase:
             real_status, real_for = module.brain.proof_status, module._fragment_for
@@ -2284,8 +2298,10 @@ async def exercise_words(module):
                 revit.asked[:] = []
                 del resolved[:]
                 said = await call("revit_read", {"request": phrase})
-                check(not revit.asked and not resolved and "changed since" in said,
-                      "a PROVEN match whose proof is STALE sends nothing and says why")
+                check(len(revit.asked) == 1 and "changed since" in said.lower(),
+                      "a PROVEN match whose proof is STALE runs, and its answer says "
+                      "the code changed since (D-249) - asked %r, said %r"
+                      % ([a[0] for a in revit.asked], said[-300:]))
             finally:
                 module.brain.proof_status = real_status
             try:
@@ -2407,9 +2423,9 @@ async def exercise_activity(module):
         check(got == ["refused"],
               "revit_change: the add-in's chain_empty is 'refused' - found %r" % got)
 
-        # ARTICLE 11 UNDER D-246. revit_change KEEPS what it does; a fragment
-        # no current proof stands behind is sent behind Revit's Keep or Discard
-        # box ("apply": "ask"), never kept unseen. D-117 refused it here.
+        # ARTICLE 11 UNDER D-249. revit_change KEEPS what it does, as any change
+        # is ("apply": "true"), whatever the card's status - a label. D-117
+        # refused a DRAFT here; D-246 sent it behind Revit's box ("ask").
         def applies():
             return [args.get("apply") for op, args, _i in revit.asked
                     if op.startswith("run_fragment_")]
@@ -2419,9 +2435,9 @@ async def exercise_activity(module):
         draft, _folder = first_with("MODIFY", "DRAFT")
         revit.asked[:] = []
         got = await ended("revit_change", {"capability": draft})
-        check(got != ["refused"] and applies() == ["ask"],
-              "revit_change: a DRAFT (%s) is sent once, behind Revit's box (\"ask\") - "
-              "found %r, applies %r" % (draft, got, applies()))
+        check(got != ["refused"] and applies() == ["true"],
+              "revit_change: a DRAFT (%s) is sent once, kept as any change is "
+              "(\"true\", D-249) - found %r, applies %r" % (draft, got, applies()))
         revit.asked[:] = []
         await ended("revit_change", {"capability": writer})
         check(applies() == ["true"],
@@ -2433,7 +2449,7 @@ async def exercise_activity(module):
               "a dry run of the DRAFT is sent with no apply at all, refused for "
               "nothing - applies %r" % applies())
         # A DRAFT HELD ON PURPOSE (row 5b-1960) and a PROVEN one whose proof is
-        # stale go behind the box too.
+        # stale are kept as any change is too (D-249).
         for made, why in ((dict(status="DRAFT", stale=False, proof=True,
                                 proof_held="waiting on Group PJ's one run"),
                            "a card held at DRAFT on purpose"),
@@ -2446,8 +2462,8 @@ async def exercise_activity(module):
                 got = await ended("revit_change", {"capability": writer})
             finally:
                 module.brain.proof_status = real_status
-            check(got != ["refused"] and applies() == ["ask"],
-                  "%s (%s stood in) is sent behind Revit's box - found %r, applies %r"
+            check(got != ["refused"] and applies() == ["true"],
+                  "%s (%s stood in) is kept as any change is - found %r, applies %r"
                   % (why, writer, got, applies()))
         # WHAT THE BOX CANNOT STAND BEHIND IS STILL REFUSED: a status that could
         # not be read.
@@ -4061,13 +4077,10 @@ async def exercise_lookup_says(module):
         check(run_with.split(" ")[0] == door,
               "%s: and the door that runs it, %s - said %r"
               % (capability, door, run_with[:60]))
-        boxed = "D-246" in run_with and "Keep or Discard" in run_with
-        check(boxed == (status == "DRAFT" and door == "revit_change"),
-              "%s: %s" % (capability,
-                          "and that revit_change runs it behind Revit's Keep or "
-                          "Discard box (D-246)"
-                          if status == "DRAFT" and door == "revit_change" else
-                          "and nothing says that door would ask Revit's box for it"))
+        boxed = "Keep or Discard" in run_with or "refuses it" in run_with
+        check(not boxed,
+              "%s: and nothing says that door would ask Revit's box for it, or "
+              "refuse it - a status is a label (D-249)" % capability)
 
     # THE ONE EXECUTE CARD THE SHOW DOOR TURNS AWAY (row 5b-591) is sent to
     # the door that runs it, never to one that refuses.
@@ -4092,7 +4105,7 @@ async def exercise_lookup_says(module):
           "and a risk nobody could read names no door")
 
     # A PROOF ITS CODE HAS MOVED PAST IS SAID, where it would otherwise stand
-    # (D-30) - the change door refuses that one too. Staged on a PROVEN card:
+    # (D-30) - a label, and since D-249 nothing more. Staged on a PROVEN card:
     # none in the library is stale on an ordinary day.
     how = getattr(module, "_how_it_runs", None)
     check(how is not None, "the server has a word for how a listed capability runs")
@@ -4106,10 +4119,10 @@ async def exercise_lookup_says(module):
             moved, as_draft = how(proven, "MODIFY"), how(draft, "MODIFY")
         finally:
             module.brain.proof_status = real_proof
-        check(tuple(moved) == ("PROVEN but STALE", "MODIFY", "revit_change", "box"),
+        check(tuple(moved) == ("PROVEN but STALE", "MODIFY", "revit_change", ""),
               "a PROVEN change whose code moved after its proof is called STALE, "
-              "and goes behind Revit's box at revit_change (D-246) - said %r" % (moved,))
-        check(tuple(as_draft) == ("DRAFT", "MODIFY", "revit_change", "box"),
+              "and is held by nothing at revit_change (D-249) - said %r" % (moved,))
+        check(tuple(as_draft) == ("DRAFT", "MODIFY", "revit_change", ""),
               "while a DRAFT with an old proof behind it is a DRAFT and says so "
               "alone - said %r" % (as_draft,))
 
@@ -4668,10 +4681,10 @@ async def exercise_why(module):
                   "with Changes on in Revit 2024, an Admin change names the Admin switch "
                   "(D-106)")
             held = await why("ADD_AREA_BASED_LOAD")
-            check("reason    AVAILABLE" in held and "Not proved yet" in held
-                  and "D-246" in held and "Keep or Discard" in held,
-                  "a DRAFT change with nothing else in the way says it is not proved, "
-                  "and that revit_change runs it behind Revit's box (D-246)")
+            check("reason    AVAILABLE" in held and "status    DRAFT" in held
+                  and "Keep or Discard" not in held and "Held:" not in held,
+                  "a DRAFT change with nothing else in the way says DRAFT, and "
+                  "nothing holds it - a status is a label (D-249)")
             believed = await why("CREATE_TOPOSOLID")
             check("reason    BLOCKED_BY_TRUST" not in believed
                   and "as Revit 2024 (session 4242) said it holds them" in believed

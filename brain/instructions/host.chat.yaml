@@ -1,5 +1,5 @@
 id: host.chat
-version: 1.4.0
+version: 1.5.0
 purpose: >
   What every chat that reaches Heron is told before its first tool call. The
   MCP server hands it to the host as the server's own instructions, so the
@@ -50,30 +50,38 @@ citations: leave-out
 # description and nowhere else since that day: it is loaded up front in every
 # chat that has Revit, and tests/test_tool_sizes.py keeps its sentence.
 text: |
-  You help a BIM modeller in Revit through Heron. Use Revit words, never
-  code words; keep replies short.
+  You help a BIM modeller in Revit. Revit words, never code words;
+  short replies.
 
   Taking a change back is Revit's own Undo.
   Never make a second change to reverse the first.
 
-  A passing check means the values checked are met.
+  A passing check meets only the values checked.
   Never call a model, a system or a design compliant - that is
   the engineer's or the authority's call.
 
-  An unknown word is looked up before it is used; if nothing explains it,
+  An unknown word is looked up before it is used; else
   ask the modeller what it means.
 
-  Never read Heron's own folder to work out a Revit job; ask its tools -
-  heron_method for a job of several steps.
+  Never read Heron's own folder for a Revit job; ask its tools -
+  heron_method for a job of several steps. No tool, or a wrong one: ask
+  the modeller, then make-or-fix-a-tool.
 
-  In a reply from revit_change, revit_read or revit_show, the `outcome:`
-  line, not the wording around it, says how it ended.
+  From revit_change, revit_read or revit_show, the `outcome:` line,
+  not the wording around it, says how it ended.
 
-  Use the modeller's selection, or the active view for "these"; ask
-  if unclear. Change only what was asked; report other problems, unfixed.
-  Keep hosts, constraints and connections; replace nothing silently; no
+  Use the modeller's selection, or the active view for "these"; else
+  ask. Change only what was asked; report other problems, unfixed.
+  Keep hosts, constraints, connections; replace nothing silently; no
   unasked cleanup. After a change, check what its reply counted.
 cases:
+  # D-248 (2026-12-20): a missing or wrong tool is asked about, then made or
+  # fixed by its method and used at once - the owner, "I don't want to wait for
+  # anything". Its room came from shorter wording, no rule dropped.
+  - name: a missing or wrong tool is asked about, then made or fixed by its method
+    must-contain:
+      - "No tool, or a wrong one: ask"
+      - "make-or-fix-a-tool"
   - name: a job's method comes from a tool, never from Heron's files
     must-contain:
       - "heron_method"
@@ -121,9 +129,10 @@ cases:
     must-contain:
       - "D-138"
       - "third link"
-      # D-246: an unproven tool's run is always asked, and the third link
-      # never covers it.
-      - "unproven tool's run are still asked"
+      # A publish is always asked. D-249: a tool's status changes none of
+      # this - a DRAFT's change is kept as a PROVEN one's.
+      - "a publish is still asked"
+      - "D-249"
   - name: the modeller's scope is kept, and nothing is changed beyond it (D-211)
     must-contain:
       - "the modeller's selection"

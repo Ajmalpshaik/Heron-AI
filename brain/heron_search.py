@@ -61,9 +61,16 @@ sys.path.insert(0, os.path.join(ROOT, "brain"))
 
 import heron_scope as SCOPE                                   # noqa: E402
 import heron_fragment as FRAG                                 # noqa: E402
+import heron_local_tools as LOCAL                            # noqa: E402
 
-# Only these may be executed off an exact identity match without asking.
-RUNNABLE_UNASKED = ("PROVEN", "PRODUCTION")
+# THE STATUSES A CARD MAY RUN BY ON AN EXACT IDENTITY MATCH, WITHOUT ASKING -
+# every status a card is still in the library at, read off docs/09's ladder:
+# everything before DEPRECATED. D-249: a card's status is a label, as in Heron
+# for AutoCAD, and gates nothing - the padlocks, Ask to Keep, Ask to Delete, a
+# dry run and Revit's Undo are the safety. It was PROVEN and PRODUCTION alone
+# until then, so a DRAFT the modeller's own words named exactly cost the host
+# a turn to choose what was already chosen.
+RUNNABLE_UNASKED = FRAG.STATUSES[:FRAG.STATUSES.index("DEPRECATED")]
 
 # The statuses a card leaves the library by, read off docs/09's ladder rather
 # than typed: everything from DEPRECATED on. Such a card claims no exact
@@ -248,8 +255,9 @@ def library_digest(store, cards=None):
 
     root = cards or FRAG.FRAGMENTS_DIR
     if os.path.isdir(root):
-        for name in sorted(os.listdir(root)):
-            folder = os.path.join(root, name)
+        # D-248: a local tool in use is hashed from its local copy.
+        for name in LOCAL.card_names(root):
+            folder = LOCAL.card_folder(root, name)
             if not os.path.isdir(folder):
                 continue
             digest.update((name + FIELD_SEP).encode("utf-8"))
@@ -534,8 +542,8 @@ def _disk_signature(root=None):
     root = root or FRAG.FRAGMENTS_DIR
     marks = []
     try:
-        for name in sorted(os.listdir(root)):
-            path = os.path.join(root, name, "fragment.yaml")
+        for name in LOCAL.card_names(root):
+            path = os.path.join(LOCAL.card_folder(root, name), "fragment.yaml")
             try:
                 marks.append((name, os.stat(path).st_mtime_ns))
             except OSError:
@@ -579,7 +587,7 @@ def disk_status(fid, root=None):
         found = {}
         base = root or FRAG.FRAGMENTS_DIR
         for name, _mark in signature:
-            path = os.path.join(base, name, "fragment.yaml")
+            path = os.path.join(LOCAL.card_folder(base, name), "fragment.yaml")
             this_id, this_status = None, None
             try:
                 with io.open(path, encoding="utf-8") as handle:
@@ -604,47 +612,38 @@ def disk_status(fid, root=None):
 
 
 def may_run_unasked(fid, index_status, root=None):
-    """(autorun, note). Permission needs BOTH the index and the disk to agree.
+    """(autorun, note). Permission needs BOTH the index and the disk to call
+    the card live - in the library, not retired (D-249).
 
     IT CAN ONLY EVER WITHHOLD, AND IT WITHHOLDS ON ONE THING: the two sources
-    DISAGREEING. Where they agree, and where the disk says nothing at all, this
-    behaves exactly as before.
+    DISAGREEING about whether the card is live. The index is a cache; the
+    fragment's own file is the authority (FRAGMENT-ISSUES row 127), so a card
+    the index still holds and its file has retired is offered, not run. Two
+    live statuses that differ - a fixed tool in the local tools folder at
+    DRAFT while the index, built from main, still says PROVEN (D-248) - are
+    no disagreement here: under D-249 the status is a label, and either one
+    would run.
 
-    A STRONGER RULE WAS WRITTEN FIRST AND IS WRONG, which is worth more than
-    the rule that replaced it. It read *a status that cannot be checked is not
-    a permission* and withheld when no file was found - and that broke
-    `tests/test_search.py`, which indexes a synthetic `FRG-QA-900` with
-    `folder='x'` and no file anywhere. **Absence is a LEGITIMATE state**: a
-    store can be built from another root, or from rows that never had a file.
-    It is not evidence of staleness, and row 127's defect is not absence - it
-    is the index and the file both answering, differently. Punishing the first
-    to catch the second changes behaviour far beyond the defect, which is the
-    opposite of the smallest safe change.
+    **Absence is a LEGITIMATE state**: a store can be built from another root,
+    or from rows that never had a file (`tests/test_search.py` indexes a
+    synthetic `FRG-QA-900` with `folder='x'` and no file anywhere). Where the
+    disk says nothing, the index stands.
     """
     on_disk = disk_status(fid, root)
 
     if index_status in RUNNABLE_UNASKED and (on_disk is None
-                                             or on_disk == index_status):
+                                             or on_disk in RUNNABLE_UNASKED):
         return True, "%s is %s, so it may run without asking" % (fid,
                                                                  index_status)
 
-    # ONLY WHERE IT WOULD OTHERWISE HAVE GRANTED. If the index is the STRICTER
-    # of the two - it says DRAFT while the file says PROVEN - nothing is being
-    # authorised on a stale row and there is nothing to withhold, so the
-    # ordinary sentence stands. Reporting that disagreement too would replace a
-    # correct message with a louder one and catch nothing: row 127's hazard is
-    # a PERMISSION granted from a cache, in one direction.
-    if (index_status in RUNNABLE_UNASKED and on_disk is not None
-            and on_disk != index_status):
+    if index_status in RUNNABLE_UNASKED:
         return False, ("%s matched exactly, and the index says %s while the "
                        "fragment's own file says %s. The FILE is the authority "
                        "and the index is a cache, so it is offered, not run - "
                        "re-index to clear this (FRAGMENT-ISSUES row 127)"
                        % (fid, index_status, on_disk))
 
-    # THE INDEX'S WORD, which is what drove the refusal - saying "is PROVEN -
-    # nobody has watched it work" would contradict itself in one sentence.
-    return False, ("%s matched exactly but is %s - nobody has watched it work, "
+    return False, ("%s matched exactly but is %s - retired from the library, "
                    "so it is offered, not run" % (fid, index_status))
 
 
