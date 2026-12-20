@@ -34,8 +34,10 @@ capability: SET_FAMILY_FORMULA
 # NO TYPE IS REFUSED WITH THE EXACT FIX. The refusal said SET_FAMILY_TYPE_VALUES
 # "makes the first type" and not how: found in the title block session (Revit
 # 2024), where a formula was refused for want of a type and the way out had to
-# be worked out - typeName=<a name> with `values` left out makes it. The
-# message now says that, and that nothing was changed. Nothing else changed;
+# be worked out. The brief for this change said typeName=<a name> alone; the
+# C# of SET_FAMILY_TYPE_VALUES REFUSES a call with no values ("No values were
+# given"), so the message says typeName plus ONE value row, e.g. Width=600 - read
+# from that card's code, NOT run (TO4 runs it) - and that nothing was changed. Nothing else changed;
 # the proof block below is version 4's, kept as the record, and the card is
 # DRAFT until NEEDS-CHECKING Group TO's TO4 is run (D-30). A card that made the
 # type itself was weighed and not built: it would be a second route to the same

@@ -215,4 +215,5 @@ utterances:
   # typeName="Filled region 1" did the job. A filled region type is a type like
   # any other; the colour is set on the copy afterwards. Card words only.
   - make a new filled region type with a solid fill colour
+  - duplicate the filled region type and call it Solid Black
   - duplicate Filled region 1 as a new filled region type

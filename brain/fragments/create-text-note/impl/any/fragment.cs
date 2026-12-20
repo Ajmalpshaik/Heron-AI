@@ -6,9 +6,11 @@
 //
 // VERSION 3 (2026-12-20, row 5b-2321) - `at` ARRIVES AS TEXT, in MILLIMETRES,
 // and is read here: "5000,3000,0" as before, and "5000,3000" as x,y with z = 0
-// in a plan, drafting view, detail view or legend. A section, elevation or
-// callout still needs the third number - there z is the height the note sits
-// at, and a guess would put it at the floor. The conversion is the exact 304.8
+// on a sheet (a title block family's view), in a drafting view or a legend,
+// and in any view that looks straight down or up (a plan, a ceiling plan, a
+// detail cut flat). A section, elevation or callout cut from one still needs the
+// third number - there z is the height the note sits at, and a guess would put
+// it at the floor. The conversion is the exact 304.8
 // mm to the foot (the binder's own, HeronUnits.MillimetresToFeet), and a
 // coordinate past 100 km or not a number is refused as the binder refuses it.
 //
@@ -119,10 +121,17 @@ string pointProblem = null;
     {
         // z does not place a note where the view has its own plane; in a section,
         // elevation or callout it is the height, so it is asked for.
+        // A sheet (a title block family's only view too), a drafting view and a
+        // legend have no model height at all; any other view takes two numbers
+        // only when it looks straight down or up - a plan, a ceiling plan, a
+        // detail cut flat - and not when it is a vertical plane, a section, an
+        // elevation or a callout cut from one.
         var vt = view == null ? ViewType.Undefined : view.ViewType;
-        var flat = vt == ViewType.FloorPlan || vt == ViewType.CeilingPlan || vt == ViewType.EngineeringPlan
-            || vt == ViewType.AreaPlan || vt == ViewType.DraftingView || vt == ViewType.Detail
-            || vt == ViewType.Legend;
+        var flat = vt == ViewType.DrawingSheet || vt == ViewType.DraftingView || vt == ViewType.Legend;
+        if (!flat && view != null)
+        {
+            try { flat = Math.Abs(view.ViewDirection.Z) >= 0.999; } catch (Exception) { flat = false; }
+        }
         if (!flat)
         {
             pointProblem = string.Format("in a {0} view the third number is the height the note sits at, "

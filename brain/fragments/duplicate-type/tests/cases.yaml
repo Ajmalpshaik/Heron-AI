@@ -28,13 +28,10 @@ positive:
       typeName and refused the call for want of a selection
 
   - given: >
-      VERSION 3 (2026-12-20, row 5b-2320). A new family from Generic Model.rft,
-      typeName "Filled region: Solid Black", newTypeName "Solid Black"
+      VERSION 3. A new family from Generic Model.rft, typeName "Filled region 1", newTypeName "Solid Black"
     expect: >
-      refused, saying the family 'Filled region' has 1 type(s): 'Filled region 1'
-      - listed, never picked; nothing created. With typeName "Solid Black" (no
-      colon) the types sharing a word, else the kinds of type the document
-      holds, are listed instead (NEEDS-CHECKING Group TO, TO5). NOT RUN
+      one new filled region type "Solid Black", an exact copy of Filled region 1
+      - the new refusal listing must not change what a good name does
 
 negative:
   - given: a selection sitting on THREE different duct types, one newTypeName
@@ -70,10 +67,13 @@ negative:
       never the first match
 
   - given: >
-      VERSION 3. The same family, typeName "Filled region 1", newTypeName "Solid Black"
+      VERSION 3 (2026-12-20, row 5b-2320). A new family from Generic Model.rft,
+      typeName "Filled region: Solid Black", newTypeName "Solid Black"
     expect: >
-      one new filled region type "Solid Black", an exact copy of Filled region 1
-      - the listing above must not change what a good name does
+      refused, saying the family 'Filled region' has 1 type(s): 'Filled region 1'
+      - listed, never picked; nothing created. With typeName "Solid Black" (no
+      colon) the types sharing a word, else the kinds of type the document
+      holds, are listed instead (NEEDS-CHECKING Group TO, TO5). NOT RUN
 
 second_route:
   - Revit's own right-click, Duplicate on the type in the project browser, and the two results compared
