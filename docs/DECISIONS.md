@@ -287,6 +287,7 @@
 | [D-241](#d-241--a-hand-run-fills-a-second-set-of-elements-from-the-first-only-with-keep-chain-as-the-batch-run-does) | A hand run fills a second set of elements from the first only with keep-chain, as the batch run does | ✅ Accepted · 2026-12-03 |
 | [D-242](#d-242--a-chat-never-deletes-a-revit-link---its-type-or-a-placement---until-a-revit-run-shows-a-rollback-brings-one-back) | A chat never deletes a Revit link - its type or a placement - until a Revit run shows a rollback brings one back | ✅ Accepted · 2026-12-03 |
 | [D-245](#d-245--the-owners-standing-family-rules-are-herons-family-defaults-said-once-at-the-start-of-each-family-the-yes-to-that-list-covers-the-housekeeping-and-reloads-it-names-and-revits-own-delete-box-still-stands) | The owner's standing family rules are Heron's family defaults, said once at the start of each family; the yes to that list covers the housekeeping and reloads it names, and Revit's own Delete box still stands | ⏳ Proposed · 2026-12-18 |
+| [D-246](decisions/D-246.md) | Proving is a label, not a lock: an unproven tool that changes the model runs behind Revit's Keep or Discard box, and a new or fixed tool is asked for first and tried in a fresh file | ⏳ Proposed · 2026-12-20 |
 
 ## Format
 
@@ -2362,3 +2363,13 @@ The move's approval compares the file's path beside the model's key. Another cop
 The owner's standing family rules become Heron's family defaults, written once in `family-creation` section 0 and said once in Stage 0's list, which names the housekeeping (this build's own leftovers deleted before each save, backups to the Recycle Bin after) and the reload into the test project. The modeller's yes at Stage 0's GATE is Article 7's explicit confirmation for exactly those named operations in that family; Revit's own Delete box still shows (D-142); with Ask to Delete off the chat says the leftovers in one line and takes one yes; anything that was there before the build needs its own typed yes. The Constitution is unchanged.
 
 **Full record:** [`decisions/D-245.md`](decisions/D-245.md)
+
+## D-246 — Proving is a label, not a lock: an unproven tool that changes the model runs behind Revit's Keep or Discard box, and a new or fixed tool is asked for first and tried in a fresh file
+
+**Status:** Proposed - **the owner reads this back before the pull request that carries it merges** · **Date:** 2026-12-20
+**Numbering:** the id `tools/next-id.py` printed free on 2026-12-20, with `origin/main` at `7bb95333` ending at D-245.
+**Supersedes, once accepted:** [D-117](#d-117--a-change-is-kept-only-from-a-fragment-whose-proof-still-stands) · **Widens:** [D-119](#d-119--a-draft-fragment-may-run-once-on-the-model-in-front-behind-a-keep-or-discard-prompt-in-revit-and-article-11-says-so) · **Amends:** Constitution Articles 9, 11, 13 · Golden Rule 18
+
+PROVEN and the signature stay, as a label. A fragment no current proof stands behind keeps its change only behind Revit's Keep or Discard box (`"apply": "ask"`, on the saved model in front), from `revit_change` and `fragment --write --apply`; one that box cannot take back (not MODIFY) or whose status cannot be read is still refused. Before fixing or making a tool the AI asks the modeller in one line; a new or fixed tool is tried in a fresh file first, used at once from its own working copy, and its pull request follows for the owner to merge. Owed: PROVEN by use, in a second pull request.
+
+**Full record:** [`decisions/D-246.md`](decisions/D-246.md)

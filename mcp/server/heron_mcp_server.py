@@ -6358,6 +6358,12 @@ def heron_lookup(request: str, question: bool = False) -> str:
         lines.extend(_other_release_lines(found, indent=""))
         lines.extend(_drift_lines(found, indent="", gap=False))
         lines.append("Run heron_capabilities to see what it does know.")
+        # D-246: a new tool is the modeller's to allow, and tried before use.
+        if not found.get("question"):
+            lines.append("If a new tool would do it, ask the modeller in one line "
+                         "before making one; a new or fixed tool is tried in a "
+                         "fresh file Heron opens, never their model, before it is "
+                         "used on it (D-246).")
         return "\n".join(lines)
 
     # THE CAPABILITY IS THE ANSWER. The provider is underneath it as evidence,

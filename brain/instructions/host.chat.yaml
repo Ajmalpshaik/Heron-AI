@@ -1,5 +1,5 @@
 id: host.chat
-version: 1.3.0
+version: 1.4.0
 purpose: >
   What every chat that reaches Heron is told before its first tool call. The
   MCP server hands it to the host as the server's own instructions, so the
@@ -121,7 +121,9 @@ cases:
     must-contain:
       - "D-138"
       - "third link"
-      - "one run are still asked"
+      # D-246: an unproven tool's run is always asked, and the third link
+      # never covers it.
+      - "unproven tool's run are still asked"
   - name: the modeller's scope is kept, and nothing is changed beyond it (D-211)
     must-contain:
       - "the modeller's selection"
