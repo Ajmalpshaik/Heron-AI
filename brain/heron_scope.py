@@ -65,6 +65,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "brain"))
 
 import heron_fragment as FRAG                                 # noqa: E402
+import heron_local_tools as LOCAL                            # noqa: E402
 
 # docs/10 section 1. PROJECT is the only one that is per-something; the rest are
 # one apiece.
@@ -658,7 +659,9 @@ def cards_on_disk(folder=None):
     marks = {}
     if not os.path.isdir(folder):
         return marks
-    for name in sorted(os.listdir(folder)):
+    # D-248: a local tool in use is marked from its local copy, and a new one
+    # is walked beside the checkout's cards (heron_local_tools).
+    for name in LOCAL.card_names(folder):
         mark = _mark(folder, name)
         if mark is not None:
             marks[name] = mark
@@ -668,7 +671,7 @@ def cards_on_disk(folder=None):
 def _mark(folder, name):
     """One card's [mtime_ns, size], or None when it has no fragment.yaml."""
     try:
-        stat = os.stat(os.path.join(folder, name, "fragment.yaml"))
+        stat = os.stat(os.path.join(LOCAL.card_folder(folder, name), "fragment.yaml"))
     except OSError:
         return None
     return [stat.st_mtime_ns, stat.st_size]
@@ -691,7 +694,8 @@ def _key(folder):
 def _card(folder, name):
     """A card's fragment.yaml as bytes, or None when there is none to read."""
     try:
-        with open(os.path.join(folder, name, "fragment.yaml"), "rb") as handle:
+        with open(os.path.join(LOCAL.card_folder(folder, name), "fragment.yaml"),
+                  "rb") as handle:
             return handle.read()
     except (IOError, OSError):
         return None
@@ -1235,7 +1239,7 @@ def _library_moves(store, cards, checkout, marks):
     if extra:
         made = _meta(store, ROWS_FROM) or {}
         for name in extra:
-            if name in made and not os.path.isdir(os.path.join(cards, name)):
+            if name in made and not os.path.isdir(LOCAL.card_folder(cards, name)):
                 doomed[name] = by_folder[name]
     return missing, doomed
 
@@ -1326,7 +1330,7 @@ def refresh(store, root=None, walked=None):
             looked.append((name, mark, digest, None, True))
             continue
         try:
-            frag = FRAG.load(os.path.join(cards, name), root=checkout)
+            frag = FRAG.load(LOCAL.card_folder(cards, name), root=checkout)
             valid = not FRAG.validate(frag)
         except ValueError:
             continue
@@ -1354,7 +1358,7 @@ def refresh(store, root=None, walked=None):
         now_from = _meta(store, ROWS_FROM) or {}
         for name, ids in sorted(doomed.items()):
             # Asked again under the lock: still made from main, still gone.
-            if name not in now_from or os.path.isdir(os.path.join(cards, name)):
+            if name not in now_from or os.path.isdir(LOCAL.card_folder(cards, name)):
                 continue
             for fid in ids:
                 row = store.execute("SELECT folder FROM fragments WHERE id = ?",

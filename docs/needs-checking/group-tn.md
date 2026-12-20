@@ -14,8 +14,11 @@
 (`forms=3009`, `links=Visible=Scale_NTS`) as none of the kinds it links by id, though Revit's own Associate
 Family Parameter button sits on that text's Visible row. [`link-family-parameter`](../../brain/fragments/link-family-parameter/fragment.yaml)
 version 9 takes any `TextElement` by id - a text note, and a label - and changes no other check. Compiled on
-this branch's machine; not run against Revit - everything below is owed, LOCAL, on Ajmal PS's PC, from this
-branch's worktree (D-246 item 6: a fresh file Heron opens, never a working model, behind Keep or Discard).
+this branch's machine; not run against Revit - everything below is owed, LOCAL, on Ajmal PS's PC. Put version 9
+in use from this branch's worktree with `python brain/heron_local_tools.py use brain/fragments/link-family-parameter`
+(D-248) - or run its command line - on the scratch families below only, never a working model. Since D-249 its
+DRAFT status gates nothing: a kept change is asked Keep or Discard only while *Ask to Keep* is on, so a run meant
+to leave nothing is a dry run (`--write` without `--apply`).
 
 **Where:** Revit 2024. **Two scratch families only, never a job family, each closed without saving at the end:**
 

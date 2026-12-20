@@ -126,7 +126,7 @@ script a colleague wrote yesterday.
 
 > **As built (2026-10-18):** a fragment Heron writes on the spot is generated code too, and it is the
 > one kind that does reach a model. Since [D-119](docs/DECISIONS.md) a `DRAFT` fragment may run once on
-> the saved model in front of you, as one undo step held behind Revit's Keep or Discard box - asked
+> the model in front of you, as one undo step held behind Revit's Keep or Discard box - asked
 > every time, whatever Ask to Keep says ([D-138](docs/DECISIONS.md)) - and nothing it did stays unless
 > you press Keep. Such runs have been made on scratch copies of Autodesk sample models in Revit 2024
 > and 2027 — evidence: [NEEDS-CHECKING Group EM](docs/needs-checking/group-em.md), its 2026-10-18 run.

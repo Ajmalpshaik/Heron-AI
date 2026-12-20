@@ -1635,8 +1635,12 @@ def load_all(root=None, checkout=None):
     if not os.path.isdir(root):
         return found, problems
 
-    for name in sorted(os.listdir(root)):
-        folder = os.path.join(root, name)
+    # D-248: A LOCAL TOOL IN USE IS READ IN PLACE OF ITS CARD HERE, and a new
+    # one is read beside them - heron_local_tools decides, and steps the local
+    # copy aside the moment this checkout's card changes.
+    import heron_local_tools as LOCAL
+    for name in LOCAL.card_names(root):
+        folder = LOCAL.card_folder(root, name)
         if not os.path.isdir(folder):
             continue
         try:

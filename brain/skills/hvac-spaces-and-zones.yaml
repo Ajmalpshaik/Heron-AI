@@ -45,12 +45,11 @@ purpose: |
   "-> no Heron tool yet:" is a step Heron cannot do - it says what the
   modeller does by hand, or what is asked.
 
-  A DRAFT READ RUNS AND SAYS SO; A DRAFT CHANGE RUNS BEHIND REVIT'S BOX. A
+  A DRAFT CARD RUNS AS A PROVEN ONE DOES - A STATUS IS A LABEL (D-249). A
   change from a DRAFT card, or one whose proof is older than its code, runs
-  through revit_change behind Revit's Keep or Discard box, on the saved model
-  in front, whatever Ask to Keep says (D-246, D-121); a dry run is never
-  refused for want of a proof. A refusal is the answer for that step; nothing
-  here is tried round it. The reads of steps 1, 5, 7 and 8 -
+  through revit_change like any other, a dry run too, and its answer says
+  DRAFT. A refusal is the answer for that step; nothing here is tried round
+  it. The reads of steps 1, 5, 7 and 8 -
   LIST_LINKED_MODELS, FILTER_ELEMENTS_BY_CATEGORY,
   REPORT_AREA_VOLUME_COMPUTATIONS and REPORT_ROOM_SPACE_DATA - and step 0's
   SAVE_DOCUMENT and step 8's SET_AREA_VOLUME_COMPUTATIONS are in that list
@@ -80,11 +79,11 @@ purpose: |
   Say which of these it will be. It is the owner's switch and is never
   turned from a chat. STEP 4'S CARD HAS NO REPORT-ONLY RUN OF ITS OWN: with
   Ask to Keep off, every space it makes is in the model the moment the call
-  answers. Once the card is PROVEN, revit_change with dry_run=true runs it
-  and rolls it back, and its answer counts the spaces it would have made
-  (D-155; built, not run in Revit - Group NT); while it is DRAFT that run is
-  refused like any other. That count is for the chat: it is not the
-  modeller's yes, and the kept call is a second run with counts of its own.
+  answers. revit_change with dry_run=true runs it and rolls it back, DRAFT or
+  PROVEN (D-249), and its answer counts the spaces it would have made (D-155;
+  built, not run in Revit - Group NT). That count is for the chat: it is not
+  the modeller's yes, and the kept call is a second run with counts of its
+  own.
   A modeller who wants to LOOK first turns Ask to Keep on, or runs it on a
   saved scratch copy.
 
@@ -160,9 +159,9 @@ purpose: |
        `refused` and `report` for what it left alone and why.
      * WHY FIRST: a space made where nothing bounds it has no area, and step
        4 still makes it and still counts it (FRAGMENT-ISSUES row 5b-1125).
-          * WHILE ITS CARD IS DRAFT, revit_change runs it behind Revit's Keep or
-       Discard box on the saved model in front (D-246, D-121); or the
-       modeller ticks Room Bounding in that link's Type Properties.
+     * WHILE ITS CARD IS DRAFT, revit_change runs it as a PROVEN one does
+       (D-249), and its answer says DRAFT; or the modeller ticks Room Bounding
+       in that link's Type Properties.
 
 
   STAGE 2 - THE SPACES
@@ -216,10 +215,9 @@ purpose: |
        THE JOB HERE: say so, take the call back with Revit's Undo, and ask
        the modeller what to do; no zone is made on those spaces. Not yet run
        in Revit with the version 3 code - NEEDS-CHECKING Group OR.
-          * WHILE ITS CARD IS DRAFT, revit_change runs it behind Revit's Keep or
-       Discard box on the saved model in front (D-246, D-121), and a dry
-       run is never refused for it; or the modeller places the spaces in
-       Revit - Analyze > Spaces & Zones > Space, Place Spaces
+     * WHILE ITS CARD IS DRAFT, revit_change runs it as a PROVEN one does, a
+       dry run too (D-249), and its answer says DRAFT; or the modeller places
+       the spaces in Revit - Analyze > Spaces & Zones > Space, Place Spaces
        Automatically. Steps 5 to 8 then run on what is there.
 
 

@@ -1,0 +1,143 @@
+heron-status: DRAFT
+heron-step: 17
+heron-since: 0.1.0
+heron-layer: brain
+
+id: make-or-fix-a-tool
+name: Make a tool Heron has not got, or fix one with a mistake, and use it at once
+domain: revit.document
+# Heron wrote this one. D-66: a unit that ships with Heron says where it
+# came from, so an IMPORTED one that says nothing stands out.
+source: OFFICIAL
+
+# The tool it makes runs on the modeller's model, as any change does, behind
+# the owner's padlocks (D-249), so the method is declared at MODIFY.
+risk: MODIFY
+
+# D-246, D-248 and D-249, 2026-12-20: the owner's brief - "I don't want to wait
+# for anything", and "proven fragments, draft, whatever, it will not affect
+# anything", as in Heron for AutoCAD. Nothing in this job waits for a proof, a
+# pull request or a merge.
+purpose: |
+  HOW TO READ IT. "-> CAPABILITY (STATUS)" after a step is the Heron
+  capability that does it. "-> no Heron tool yet:" is a step done outside
+  Revit - in a working copy of Heron, by the chat - or asked of the modeller.
+
+
+  1. OBJECTIVE
+
+  The modeller asked for a job no Heron tool does, or a tool did it wrong in
+  the middle of a job. Make the tool, or fix it, and use it on the modeller's
+  model in the same chat - no proof, no pull request and no merge first
+  (D-248). A tool's status is a label the reply says; it never stops a run
+  (D-249).
+
+
+  2. WHEN TO USE - AND WHEN NOT
+
+  Use it when heron_lookup finds nothing that does the job, or a tool's reply
+  shows it got the job wrong.
+  Not this method:
+    * A tool exists and only the values were wrong: run it again with the
+      right values.
+    * A family to build: the family-creation methods - families are content,
+      not tools.
+
+
+  3. STAGES
+
+  STAGE 0 - ASK FIRST
+  0. Ask the modeller in ONE line and wait for the yes - nothing is written
+     before it:
+       "No tool does this job yet. May I make one?"
+       "The tool for <job> has a mistake: <what is wrong>. May I fix it?"
+     -> no Heron tool yet: the modeller's answer.
+
+  STAGE 1 - WRITE IT, NEVER IN THE MAIN HERON FOLDER
+  1. Make a working copy of Heron of its own (a git worktree), never in the
+     folder this chat runs from (D-189). Hand the job to the
+     heron-fragment-author agent with the modeller's yes in its brief: it
+     searches first, widens a near tool rather than adding a second, writes
+     the card, its C# and its cases at DRAFT - a fixed tool's version raised -
+     compiles it for every Revit release and runs the routing checks.
+     -> no Heron tool yet: the working copy and the agent.
+
+  STAGE 2 - PUT IT IN USE NOW
+  2. From the working copy:
+       python brain/heron_local_tools.py use <tool folder>
+     It checks the card, copies it into the local tools folder
+     (%USERPROFILE%\.heron\local-tools) as DRAFT, and every Heron chat on this
+     PC uses it at once - heron_lookup finds it, revit_change runs it. No
+     restart: a card is read from disk on every call.
+     -> no Heron tool yet: the command; its last line says it is in use.
+
+  STAGE 3 - CHECK IT MATCHES THE JOB, THEN RUN IT
+  3. Run the tool on the modeller's model with revit_change and dry_run=true:
+     it runs for real and is rolled back, and its reply counts what it would
+     change. Check that against what the modeller asked.
+     * It does not match: fix it in the working copy, `use` it again, dry run
+       again.
+  4. Run it with revit_change. It is kept as any change is: one entry in
+     Revit's undo list, asked Keep or Discard only while Ask to Keep is on,
+     a delete asked while Ask to Delete is on, and only with the padlock its
+     risk needs - Changes, and Publish or Admin for those (D-249). No save is
+     needed first (D-248).
+
+  STAGE 4 - INTO HERON, WHEN THE MODELLER SAYS SO
+  5. The local copy stays in use for as long as the modeller wants; nothing
+     is lost. When they say it belongs in Heron, run the gates in the working
+     copy, push it and open the pull request; the owner merges it. The
+     moment the main Heron folder's card changes, the local copy steps aside
+     by itself and the merged card is used.
+     -> no Heron tool yet: `python brain/heron_local_tools.py` lists every
+        local tool - in use, merged, or stepped aside.
+
+
+  4. VERIFY
+
+  Read the reply's `outcome:` line and what it counted, on the dry run and
+  on the run. A local tool is DRAFT: its reply says so in one line - a label,
+  not a stop. Then read the elements it touched back, and check them against
+  what the modeller asked.
+  -> READ_ELEMENT_TABLE (PROVEN)
+
+
+  5. RULES
+
+    * Ask first; write nothing before the yes.
+    * Never write in the main Heron folder; never pull or merge there while a
+      job runs (D-189, D-213).
+    * Dry run first, then the run - on the modeller's model.
+    * A tool's status gates nothing; the padlocks, Ask to Keep, Ask to Delete,
+      the dry run and Revit's Undo are the safety (D-249).
+    * Never raise a status yourself; PROVEN is signed by a person (D-30).
+
+
+  6. CORE PRINCIPLE
+
+  ASK -> WRITE -> USE NOW -> DRY RUN -> RUN -> PR WHEN ASKED. Nothing waits.
+
+# The words Ajmal actually says, not the words the technique is named after.
+utterances:
+  - there is no tool for this, make one
+  - make a new tool for this work
+  - this tool has a mistake, fix it
+  - fix that fragment and use it now
+  - create a tool for creating a duct
+
+# CAPABILITIES, never fragment ids. The tool it runs is the one it makes,
+# which no list can name in advance; this is the read that checks it.
+needs:
+  - READ_ELEMENT_TABLE
+
+preconditions:
+  - the modeller said yes to making or fixing the tool
+  - Heron's main folder is on this PC, and a working copy can be made beside it
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+
+note: >
+  Written 2026-12-20 with D-248; its fresh-file stage became a dry run on the
+  modeller's model with D-249 the same day. DRAFT until the whole job - a new
+  tool made, put in use, dry-run and kept on a real model - has been run on
+  the owner's PC and recorded.

@@ -72,3 +72,16 @@ from FILTER_ELEMENTS_BY_ID by `--expect-from`.
 - **NOT RUN:** TM7 flex pipe, TM8
   Revit 2020. Still owed: whether the reshaped 237 mm flex draws any better in 3D - the field result says room,
   not points, is the cure, so the warning is the main help there.
+
+### Version 2 (2026-12-20, Ajmal PS "Yes, change it") - re-run on the same scratch copy, rolled back
+
+A tight offset (ends facing the same way, under 1.5 x size straight between them) now stays TWO points in the
+smooth shape. Compiles 2020-2027.
+
+- **A (237 mm) PASS** - "two points, ends aimed - too tight for a smooth S", 11 points (kept earlier) -> 2,
+  387.1 -> 297.7 mm, both ends still joined gap 0 mm, lines up, NOT ENOUGH ROOM given.
+- **B (347 mm) PASS** - above the 300 mm line, still the smooth S (11 points), both ends joined gap 0 mm.
+- **D (500 mm, one end free) PASS** - smooth S as in version 1, joined end gap 0, free end not moved.
+- **NOT CHECKED:** a 3D picture of the 2-point A (the field result already says 237 mm draws badly at any point
+  count), and whether 347 mm would draw better as 2 points than as the S - the version 1 pictures hint so, which
+  would mean the 1.5 x line is too low for this rule. Owner's call after a look in QPDC.

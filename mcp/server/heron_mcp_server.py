@@ -1187,8 +1187,10 @@ def _fragment_for(capability):
 
     matches = []
     try:
-        for name in sorted(os.listdir(folder_root)):
-            path = os.path.join(folder_root, name, "fragment.yaml")
+        # D-248: a local tool in use is read in place of its card, and a new
+        # one beside them (bridge.card_names / card_folder).
+        for name in bridge.card_names(folder_root):
+            path = os.path.join(bridge.card_folder(folder_root, name), "fragment.yaml")
             if not os.path.isfile(path):
                 continue
             found = status = fid = None
@@ -1202,7 +1204,7 @@ def _fragment_for(capability):
                         fid = line.split(":", 1)[1].split("#", 1)[0].strip().strip("\"'")
             if found and found == wanted:
                 matches.append({"name": name, "status": status, "id": fid or name,
-                                "folder": os.path.join(folder_root, name)})
+                                "folder": bridge.card_folder(folder_root, name)})
     except OSError:
         return None, None
 
@@ -1258,8 +1260,8 @@ def _replaced_by(capability):
     folder_root = os.path.join(_repo_root(), "brain", "fragments")
     live, heirs = set(), {}
     try:
-        for name in sorted(os.listdir(folder_root)):
-            path = os.path.join(folder_root, name, "fragment.yaml")
+        for name in bridge.card_names(folder_root):
+            path = os.path.join(bridge.card_folder(folder_root, name), "fragment.yaml")
             if not os.path.isfile(path):
                 continue
             with io.open(path, "r", encoding="utf-8", errors="replace") as fh:
@@ -1300,8 +1302,7 @@ def _missing_values(folder, values):
     words path, so a request that would be refused for want of a value is
     handed back BEFORE it costs a Revit round trip.
     """
-    needs = bridge.fragment_needs(os.path.join(_repo_root(), "brain",
-                                               "fragments", folder,
+    needs = bridge.fragment_needs(bridge.card_path(_repo_root(), folder,
                                                "fragment.yaml"))
     if needs is None:
         return None
@@ -1333,7 +1334,7 @@ def _card_declares(folder, request):
     try:
         import heron_fragment as HF
         import heron_search as HS
-        frag = HF.load(os.path.join(_repo_root(), "brain", "fragments", folder))
+        frag = HF.load(bridge.card_path(_repo_root(), folder))
     except Exception:                      # noqa: BLE001 - None IS the answer
         return None
     said = [frag.data.get("semantic-identity")] + frag.utterances()
@@ -1344,8 +1345,9 @@ def _card_declares(folder, request):
 def _runs_as_matched(folder, provider, capability, request=None):
     """
     "" when the fragment the door WILL run is the one the words were matched
-    to, and its proof still describes its code; otherwise the sentence saying
-    why the words path hands back instead. Two findings from review on PR #369.
+    to, and its card can be read; otherwise the sentence saying why the words
+    path hands back instead. Its status is not asked (D-249). Two findings
+    from review on PR #369.
 
     THE WORDS MUST BE ON THIS CHECKOUT'S OWN CARD (FRAGMENT-ISSUES row 131,
     built 2026-11-20). The identity table that matched them is a CACHE, and a
@@ -1363,15 +1365,13 @@ def _runs_as_matched(folder, provider, capability, request=None):
     So the door's own choice is checked against the matched id; nothing about
     how the door chooses is changed.
 
-    A STALE PROOF IS NOT A PROOF (D-30). `may_run_unasked` reads the status
-    line, and a card can still say PROVEN after its code moved. _proof_line
-    already calls that unproven - but only after the run. Here it is asked
-    BEFORE, from the fragment's own files, and anything but a current PROVEN
-    goes back to the host.
+    A STATUS IS A LABEL (D-249). Until 2026-12-20 a DRAFT or a stale proof
+    went back to the host here; now it runs off exact words as a PROVEN card
+    does, and the reply's own proof line says what it is.
     """
     if folder is None:
         return "Heron could not find which fragment would run %s." % capability
-    card = os.path.join(_repo_root(), "brain", "fragments", folder,
+    card = bridge.card_path(_repo_root(), folder,
                         "fragment.yaml")
     runs = None
     try:
@@ -1398,24 +1398,15 @@ def _runs_as_matched(folder, provider, capability, request=None):
                     "was built from other cards (FRAGMENT-ISSUES row 131) - so "
                     "it is not run unasked." % capability)
 
-    found = brain.proof_status(folder)
-    if found is None:
-        return ("They match %s exactly, but how far it is proven could not be "
-                "read, so it is not run unasked." % capability)
-    if found["status"] not in ("PROVEN", "PRODUCTION"):
-        return ("They match %s exactly, but its own file says %s, so it is "
-                "not run unasked." % (capability, found["status"] or "no status"))
-    if found["stale"] and found.get("proof") is False:
-        # Row 5b-1154: the card says PROVEN and records no proof. Not run, as
-        # a stale one is not - in its own words, because "its code has changed
-        # since it was proven" is untrue of a card that never was.
-        return ("They match %s exactly, but its own file says %s and records no "
-                "proof at all (D-30), so it is not run unasked."
-                % (capability, found["status"]))
-    if found["stale"]:
-        return ("They match %s exactly, but its code has changed since it was "
-                "proven, so that proof no longer describes it (D-30) and it is "
-                "not run unasked." % capability)
+    # D-249: THE CARD'S STATUS IS A LABEL, AND GATES NOTHING HERE. Until then
+    # anything but a current PROVEN went back to the host; now a DRAFT, or a
+    # proof older than its code, runs off the modeller's own exact words as a
+    # PROVEN card does - the padlocks, Ask to Keep and Revit's Undo are the
+    # safety, as in Heron for AutoCAD. A card whose file cannot be read is
+    # still handed back: that is no card, not a status.
+    if brain.proof_status(folder) is None:
+        return ("They match %s exactly, but its card could not be read just "
+                "now, so it is not run unasked." % capability)
     return ""
 
 
@@ -1429,12 +1420,13 @@ def _by_words(request, door, values):
     WHY THIS EXISTS. One request used to take four host turns: heron_lookup,
     heron_resolve, then revit_read or revit_change, then a read to verify.
     Each is a full model turn of seconds, while the lookup itself is
-    milliseconds. The common case - the user said exactly what a proven
+    milliseconds. The common case - the user said exactly what a
     capability says it does - needs none of the turns in between.
 
     WHAT "SETTLES IT" MEANS, AND IT IS NOT A SCORE. Only the IDENTITY route
     with the run-unasked permission: the words ARE a phrasing a fragment
-    declares, that fragment is PROVEN, and the index and its file agree
+    declares, that fragment is still in the library - any status but retired,
+    since a status is a label (D-249) - and the index and its file agree
     (heron_search.may_run_unasked, row 127). A ranked search never settles
     it, however wide its lead - heron_retrieve.Contest measured that the lead
     does not separate a real question from an unreal one ("how do I bake
@@ -1540,7 +1532,7 @@ def _by_words(request, door, values):
     elif found.get("route") == "identity":
         lines.append("  %s." % found.get("note"))
     else:
-        lines.append("  They are not a phrasing any proven capability declares, "
+        lines.append("  They are not a phrasing any capability declares, "
                      "so this is a ranked guess - and which one the user meant "
                      "is yours to decide, not Heron's (D-01).")
 
@@ -1578,7 +1570,7 @@ def _by_words(request, door, values):
     # and door and not its status, so a DRAFT picked from it was learned only
     # from revit_change's refusal, a turn later - while heron_lookup already
     # printed the status on every line. The same answer, from the same place:
-    # `_how_it_runs`, the file's status and the client's own D-246 rule.
+    # `_how_it_runs`, the file's status - a label since D-249.
     # Shown, never used: it moves no candidate (D-01).
     folders = _folders_by_capability()
 
@@ -1679,7 +1671,7 @@ def _gate_steps(root, steps, dry_run):
         refusal = bridge.risk_refusal(root, folder, switched=True)
         if refusal:
             return None, None, refusal
-        card = os.path.join(root, "brain", "fragments", folder, "fragment.yaml")
+        card = bridge.card_path(root, folder, "fragment.yaml")
         risk = bridge.fragment_risk(card)
         # A STEP THAT ONLY READS - the air terminals Finalize hands over - is
         # gated as the door it would be sent through alone: revit_read, whose
@@ -1698,14 +1690,13 @@ def _gate_steps(root, steps, dry_run):
             untriable = tools.dry_run_refusal(risk, bridge.fragment_needs(card), capability)
             if untriable:
                 return None, None, untriable
-        # D-246: what Revit's box cannot stand behind is refused; the rest go,
-        # and revit_change sends the whole group "ask" when any step is
-        # unproven (_steps_kept_as). A dry run keeps nothing, so asks neither.
+        # D-249: a step's status is a label; only a card whose file could not
+        # be read is refused. A dry run keeps nothing, so asks neither.
         if not dry_run:
             unproven = bridge.unproven_refusal(capability, brain.proof_status(folder))
             if unproven:
                 return None, None, unproven
-        source_path = os.path.join(root, "brain", "fragments", folder, "impl", "any",
+        source_path = bridge.card_path(root, folder, "impl", "any",
                                    "fragment.cs")
         if not os.path.isfile(source_path):
             return None, None, ("'%s', a step of this change, has no code behind it yet. "
@@ -1733,10 +1724,11 @@ def _gate_steps(root, steps, dry_run):
 
 
 def _steps_kept_as(steps):
-    """D-246: "ask" when any step of a server-built job is a card no current
-    proof stands behind, else "true". The steps run inside the card's own
-    group (RevitFragment.RunSetupSteps), so one unproven step puts the whole
-    group behind Revit's Keep or Discard box."""
+    """"ask" when a step of a server-built job has no card Heron can find, else
+    "true" - whatever any step's status (D-249, `keep_mode`). The steps run
+    inside the card's own group (RevitFragment.RunSetupSteps). From D-246 to
+    D-249 one unproven step put the whole group behind Revit's Keep or Discard
+    box."""
     for capability, _values, _requires in steps or ():
         folder, _status = _fragment_for(capability)
         if folder is None or bridge.keep_mode(brain.proof_status(folder)) == "ask":
@@ -1754,8 +1746,8 @@ def revit_change(capability: str = "", values: str = "",
     it back instead.
 
     THE SHORT PATH is revit_read's: the user's words, cleaned as it says, as
-    `request` with `capability` empty. A phrasing a PROVEN capability
-    declares, every value in `values`, runs in THIS call; anything else
+    `request` with `capability` empty. A phrasing a capability declares,
+    every value in `values`, runs in THIS call; anything else
     sends NOTHING and hands back the candidates with what each needs.
     `capability`, when given, always wins.
 
@@ -1765,10 +1757,8 @@ def revit_change(capability: str = "", values: str = "",
     the call starts clean.
 
     It runs only while the owner has Changes ON, and a Publish or Admin
-    capability needs its own switch too. A DRAFT capability, or one whose proof
-    is older than its code, runs behind Revit's Keep or Discard box (D-246); one
-    that box cannot undo is refused. A refusal names the switch or the status:
-    tell the user, and never try another capability to get round it. Revit may ask Keep/Discard (D-126):
+    capability needs its own switch too; a status is a label, never a gate
+    (D-249). A refusal names the switch: tell the user, and never try another capability to get round it. Revit may ask Keep/Discard (D-126):
     Article 7's explicit yes comes BEFORE this call for destructive work, and
     Article 10 holds - nothing is saved, synced or exported unasked.
 
@@ -1810,12 +1800,12 @@ def revit_change(capability: str = "", values: str = "",
     #     in the IDictionary hint (heron_fragment.how_to_type) and the card's
     #     note, and by the binder's refusal of an unquoted one. Not here: the
     #     six always-loaded descriptions stood at 4,498 of 4,500.
-    #   - D-246 in full: a capability whose own file says DRAFT, or whose proof
-    #     was taken before its code last changed, is sent behind Revit's Keep or
-    #     Discard box ("apply": "ask") - the saved model in front, never under
-    #     the box's keep-the-rest-of-the-job link; one declared anything but
-    #     MODIFY, or whose status cannot be read, is refused before anything is
-    #     sent, and the refusal says so itself (tests/test_mcp_serves.py).
+    #   - D-249 in full: a capability's status - DRAFT, PROVEN, a proof older
+    #     than its code - is a label and gates nothing, as in Heron for
+    #     AutoCAD. It is kept as any change is; only one whose card cannot be
+    #     read is refused before anything is sent (tests/test_mcp_serves.py).
+    #     D-246 had sent a DRAFT behind Revit's Keep or Discard box and refused
+    #     an unproven PUBLISH or ADMIN card.
     # The Changes switch is read inside the add-in, never here - a client
     # deciding its own permission is not a permission.
     # WHEN THIS CALL BEGAN, for the batch rule (heron_run_records.Batch): a change
@@ -1880,7 +1870,7 @@ def revit_change(capability: str = "", values: str = "",
     # run here: `below_refusal` says what stands on that.
     below = tools.below_refusal(
         "revit_change",
-        bridge.fragment_risk(os.path.join(root, "brain", "fragments", folder,
+        bridge.fragment_risk(bridge.card_path(root, folder,
                                           "fragment.yaml")),
         capability)
     if below:
@@ -1918,7 +1908,7 @@ def revit_change(capability: str = "", values: str = "",
     # the doors themselves, so a card revit_show turns away for writing a file
     # (row 5b-591) is never sent to a door that would refuse it too.
     if dry_run:
-        card = os.path.join(root, "brain", "fragments", folder, "fragment.yaml")
+        card = bridge.card_path(root, folder, "fragment.yaml")
         risk = bridge.fragment_risk(card)
         untriable = tools.dry_run_refusal(risk, bridge.fragment_needs(card), capability)
         if untriable:
@@ -1927,14 +1917,13 @@ def revit_change(capability: str = "", values: str = "",
                               "transaction open.")
             return _ended("refused", untriable)
 
-    # ARTICLE 11 UNDER D-246: every call here KEEPS what it does, and how is
-    # decided here, before its code is read or a session is bound. A fragment
-    # its own files do not call PROVEN, or whose proof no longer describes its
-    # code (D-30), is sent behind Revit's Keep or Discard box ("ask",
-    # bridge.keep_mode) - never kept unseen; one that box cannot stand behind
-    # (not MODIFY, or a status that could not be read) is refused. D-117
-    # refused them all, so a tool fixed in the middle of a job waited for a
-    # proving run, a signature and a merge; D-246 made PROVEN a label.
+    # ARTICLE 11 UNDER D-249: every call here KEEPS what it does, as any change
+    # is, whatever the card's status - a label, as in Heron for AutoCAD. The
+    # padlock for its risk, Ask to Keep, Ask to Delete, a dry run and Revit's
+    # Undo are the safety. Only a card whose own file could not be read is
+    # refused (bridge.unproven_refusal). D-117 refused every unproven card;
+    # D-246 sent one behind Revit's Keep or Discard box and refused an
+    # unproven PUBLISH or ADMIN card; D-249 took both away.
     #
     # THE CLIENT'S RULE, CALLED - the one `fragment --write --apply` asks -
     # for the reason `risk_refusal` above is called rather than copied. The
@@ -1953,7 +1942,7 @@ def revit_change(capability: str = "", values: str = "",
             return _ended("refused", unproven)
         kept_as = bridge.keep_mode(brain.proof_status(folder))
 
-    source_path = os.path.join(root, "brain", "fragments", folder,
+    source_path = bridge.card_path(root, folder,
                                "impl", "any", "fragment.cs")
     if not os.path.isfile(source_path):
         return _ended("refused",
@@ -1966,8 +1955,7 @@ def revit_change(capability: str = "", values: str = "",
     with io.open(source_path, "r", encoding="utf-8") as fh:
         source = fh.read()
 
-    needs = bridge.fragment_needs(os.path.join(root, "brain", "fragments",
-                                               folder, "fragment.yaml"))
+    needs = bridge.fragment_needs(bridge.card_path(root, folder, "fragment.yaml"))
     if needs is None:
         return _ended("refused",
                       "'%s' could not be read with certainty - its contract is "
@@ -1981,7 +1969,7 @@ def revit_change(capability: str = "", values: str = "",
     # says why nothing wider is refused here - row 5b-1161 is the owner's).
     if _from_chat():
         in_transaction = tools.transaction_refusal(
-            bridge.fragment_risk(os.path.join(root, "brain", "fragments", folder,
+            bridge.fragment_risk(bridge.card_path(root, folder,
                                               "fragment.yaml")),
             needs, source, capability)
         if in_transaction:
@@ -2068,8 +2056,7 @@ def revit_change(capability: str = "", values: str = "",
         # default since D-138 - Revit shows the change and the MODELLER says
         # Keep or Discard; this flag only makes the question possible. The
         # switch is read inside the add-in and nothing sent from here can skip
-        # it. "ask" (D-246) for a card no current proof stands behind: the
-        # add-in shows Revit's Keep or Discard box whatever that switch says.
+        # it. "true" whatever the card's status (D-249, bridge.keep_mode).
         "apply": kept_as,
         # D-161: THIS REQUEST'S OWN NAME, written into the run record the
         # add-in keeps when the job ends - so an answer lost on the way back
@@ -2282,7 +2269,7 @@ def revit_change(capability: str = "", values: str = "",
                                         brain.refusal_names(folder))
     # AND WHAT THE CARD'S OWN SCRIPT SET ONCE FROM LITERALS IS NAMED, NOT
     # PRINTED (row 5b-2113): read from the script this door sent.
-    fixed = _card_constants(source, os.path.join(root, "brain", "fragments", folder,
+    fixed = _card_constants(source, bridge.card_path(root, folder,
                                                  "fragment.yaml"))
     # EVERY NUMBER THE CARD GIVES A UNIT FOR, IN mm, m2 OR m3 (row 5b-1158).
     lines.extend(_provides_lines(shown, reply.get("providesEntries"), reply.get("providesItems"),
@@ -2332,9 +2319,13 @@ def revit_change(capability: str = "", values: str = "",
     # D-230: what the close after the run did, in the add-in's words.
     lines.extend(after_close(reply))
 
-    # NO "NOT PROVEN" LINE HERE. Until D-117 one warned after the change was
-    # kept; since D-246 a fragment that is not PROVEN is kept only behind
-    # Revit's Keep or Discard box, whose answer the add-in's reply carries.
+    # A SHORT LABEL FOR A CARD NOT PROVEN (D-249). Its status gated nothing,
+    # so the reply says it in one line and the modeller checks the result -
+    # a label, never a refusal. Nothing for a PROVEN card, nor for a dry run.
+    if not dry_run:
+        label = _status_label(capability, folder)
+        if label:
+            lines.append(label)
     #
     # A PROOF TAKEN ON ANOTHER ADD-IN OR REVIT BUILD IS SAID, NOT REFUSED -
     # `_build_line`, D-174. The fingerprint gate above is unchanged. So is a
@@ -2536,7 +2527,7 @@ def _settings_card(folder):
     again later it would act on whatever is selected THEN, not on what the
     table showed."""
     import yaml
-    path = os.path.join(_repo_root(), "brain", "fragments", folder, "fragment.yaml")
+    path = bridge.card_path(_repo_root(), folder, "fragment.yaml")
     try:
         with io.open(path, encoding="utf-8") as fh:
             card = yaml.safe_load(fh) or {}
@@ -2645,8 +2636,7 @@ def _offer_change(capability, folder, values, document):
         subject = _settings_card(folder)
         if not subject or not pinned.is_pinned:
             return
-        needs = bridge.fragment_needs(os.path.join(_repo_root(), "brain", "fragments",
-                                                   folder, "fragment.yaml")) or []
+        needs = bridge.fragment_needs(bridge.card_path(_repo_root(), folder, "fragment.yaml")) or []
         taken = set(n.get("name") for n in needs if n.get("source") == "request")
         # ONLY WHAT THE FRAGMENT TAKES: revit_change drops an undeclared name
         # and carries on, so a typo must not become an editable row that can
@@ -3329,6 +3319,25 @@ def _load_settings(kind):
     return text, cards
 
 
+def _status_label(capability, folder):
+    """One line naming a kept change's tool as not proven, or "" - D-249.
+
+    The status gates nothing since D-249, so this is all it does after a kept
+    change: says DRAFT (or a proof older than its code) in plain words, once.
+    "" for a current PROVEN or PRODUCTION card, and for one whose status could
+    not be read - the run already went, and that is not a claim to make here.
+    """
+    found = brain.proof_status(folder)
+    if not found or bridge.proven_now(found):
+        return ""
+    status = found.get("status") or "no status"
+    if status in bridge.KEEPABLE_STATUSES:
+        return ("'%s' is %s, but its code has changed since that proof: check "
+                "the result in the model (D-249)." % (capability, status))
+    return ("'%s' is %s - not proven yet: check the result in the model "
+            "(D-249)." % (capability, status))
+
+
 def _proof_line(capability, folder):
     """
     How far what just ran is proven, in one sentence, read from its own files.
@@ -3407,7 +3416,7 @@ def _shown_elsewhere(root, folder, capability):
     or "" for anything that changes the model - or whose risk cannot be read,
     which is never guessed to be harmless.
     """
-    card = os.path.join(root, "brain", "fragments", folder, "fragment.yaml")
+    card = bridge.card_path(root, folder, "fragment.yaml")
     level = tools.level_named(bridge.fragment_risk(card))
     if level is None or level > tools.EXECUTE:
         return ""
@@ -3491,13 +3500,13 @@ def revit_read(capability: str = "", values: str = "",
     # this tool's own declared risk (heron_tools.door_refusal says why that
     # refuses EXECUTE too), and the fragment's risk is read by the client's
     # one reader of that line, called and not reimplemented.
-    card = os.path.join(root, "brain", "fragments", folder, "fragment.yaml")
+    card = bridge.card_path(root, folder, "fragment.yaml")
     refusal = tools.door_refusal("revit_read", bridge.fragment_risk(card),
                                  capability)
     if refusal:
         return _ended("refused", refusal)
 
-    source_path = os.path.join(root, "brain", "fragments", folder,
+    source_path = bridge.card_path(root, folder,
                                "impl", "any", "fragment.cs")
     if not os.path.isfile(source_path):
         return _ended("refused",
@@ -3514,8 +3523,7 @@ def revit_read(capability: str = "", values: str = "",
     if on_disk:
         return _ended("refused", on_disk)
 
-    needs = bridge.fragment_needs(os.path.join(root, "brain", "fragments",
-                                               folder, "fragment.yaml"))
+    needs = bridge.fragment_needs(bridge.card_path(root, folder, "fragment.yaml"))
     if needs is None:
         return _ended("refused",
                       "'%s' could not be read with certainty - its contract is "
@@ -3736,7 +3744,7 @@ def revit_show(capability: str = "", values: str = "", expect_from: str = "",
     # nothing and touches nothing. The ceiling is this tool's own declared
     # risk, EXECUTE - so MODIFY and above are refused here by the same
     # function that refuses EXECUTE at revit_read.
-    card = os.path.join(root, "brain", "fragments", folder, "fragment.yaml")
+    card = bridge.card_path(root, folder, "fragment.yaml")
     declared = bridge.fragment_risk(card)
     refusal = tools.door_refusal("revit_show", declared, capability)
     if refusal:
@@ -3747,7 +3755,7 @@ def revit_show(capability: str = "", values: str = "", expect_from: str = "",
     # nothing can be kept in the model. A DRAFT runs and says DRAFT, as a
     # read does (_proof_line below).
 
-    source_path = os.path.join(root, "brain", "fragments", folder,
+    source_path = bridge.card_path(root, folder,
                                "impl", "any", "fragment.cs")
     if not os.path.isfile(source_path):
         return _ended("refused",
@@ -4299,8 +4307,7 @@ def revit_offer_settings(capability: str, values: str) -> str:
         return ("'%s' is not a setting the Companion offers as a table - its card is not "
                 "marked companion: settings, or it takes the selection. Nothing was offered."
                 % capability)
-    needs = bridge.fragment_needs(os.path.join(_repo_root(), "brain", "fragments",
-                                               folder, "fragment.yaml"))
+    needs = bridge.fragment_needs(bridge.card_path(_repo_root(), folder, "fragment.yaml"))
     supplied = _values_array(values)
     undeclared, _takeable = bridge.undeclared_values(supplied, needs or [])
     given = set(v["name"] for v in supplied)
@@ -5248,8 +5255,8 @@ def _status_counts():
 
     counts = {}
     try:
-        for name in sorted(os.listdir(folder)):
-            path = os.path.join(folder, name, "fragment.yaml")
+        for name in bridge.card_names(folder):
+            path = os.path.join(bridge.card_folder(folder, name), "fragment.yaml")
             if not os.path.isfile(path):
                 continue
             status = ""
@@ -5804,7 +5811,7 @@ def _contract_lines(capability, separator=True, notes=True):
     if folder is None:
         return []
 
-    card = os.path.join(_repo_root(), "brain", "fragments", folder,
+    card = bridge.card_path(_repo_root(), folder,
                         "fragment.yaml")
     needs = bridge.fragment_needs(card)
     if needs is None:
@@ -5950,8 +5957,7 @@ def _what_to_type(failure, capability):
         folder, _status = _fragment_for(capability)
         if folder is None:
             return ""
-        needs = bridge.fragment_needs(os.path.join(
-            _repo_root(), "brain", "fragments", folder, "fragment.yaml"))
+        needs = bridge.fragment_needs(bridge.card_path(_repo_root(), folder, "fragment.yaml"))
         lines = _by_id_lines(needs)
         return ("\n" + "\n".join(lines)) if lines else ""
     if code != "needs_request_values":
@@ -5979,7 +5985,7 @@ def _lookup_door(risk, capability, folder):
     source = None
     if folder:
         try:
-            with io.open(os.path.join(_repo_root(), "brain", "fragments", folder,
+            with io.open(bridge.card_path(_repo_root(), folder,
                                       "impl", "any", "fragment.cs"),
                          "r", encoding="utf-8", errors="replace") as fh:
                 source = fh.read()
@@ -6017,9 +6023,9 @@ def _folders_by_capability():
     root = os.path.join(_repo_root(), "brain", "fragments")
     marks = []
     try:
-        for name in sorted(os.listdir(root)):
+        for name in bridge.card_names(root):
             try:
-                at = os.stat(os.path.join(root, name, "fragment.yaml"))
+                at = os.stat(os.path.join(bridge.card_folder(root, name), "fragment.yaml"))
             except OSError:
                 continue
             marks.append((name, at.st_mtime_ns, at.st_size))
@@ -6032,7 +6038,7 @@ def _folders_by_capability():
     found = {}
     try:
         for name, _when, _size in marks:
-            path = os.path.join(root, name, "fragment.yaml")
+            path = os.path.join(bridge.card_folder(root, name), "fragment.yaml")
             with io.open(path, "r", encoding="utf-8", errors="replace") as fh:
                 for line in fh:
                     if line.startswith("capability:"):
@@ -6064,11 +6070,11 @@ def _how_it_runs(capability, risk, folders=None):
     answer revit_change refuses on, stale proof included (D-30) - never the
     index's word (rows 127 and 189). The risk is the one the lookup already
     carries, as the hand-back in `_by_words` reads it. `held` is the client's
-    own rule, asked and not copied, for the door revit_change (D-246):
-    "refused" when `unproven_refusal` would turn it away there, "box" when it
-    would be sent behind Revit's Keep or Discard box (`keep_mode` "ask"), and
-    "" when it would be kept as any change is - or the door is another.
-    `_held_words` says each.
+    own rule, asked and not copied, for the door revit_change (D-249):
+    "refused" when `unproven_refusal` would turn it away there - its card
+    could not be read - "box" were `keep_mode` ever to say "ask", and "" when
+    it would be kept as any change is, whatever its status, or the door is
+    another. `_held_words` says each.
     """
     if folders is None:
         folder, _status = _fragment_for(capability)
@@ -6099,14 +6105,13 @@ def _how_it_runs(capability, risk, folders=None):
 
 def _held_words(held):
     """What `_how_it_runs`'s `held` means at revit_change, in one clause - or
-    "". D-246: an unproven MODIFY capability runs behind Revit's Keep or
-    Discard box; only one that box cannot stand behind waits for its proof."""
+    "". D-249: a status gates nothing, so only a card that could not be read
+    is held."""
     if held == "refused":
-        return ("revit_change refuses it until it is proved - Revit's Keep or "
-                "Discard box cannot take back what it does (D-246)")
+        return ("revit_change refuses it - its card could not be read just now "
+                "(D-249)")
     if held == "box":
-        return ("not proven yet: revit_change runs it behind Revit's Keep or "
-                "Discard box (D-246)")
+        return "revit_change runs it behind Revit's Keep or Discard box"
     return ""
 
 
@@ -6293,7 +6298,7 @@ def heron_why(capability: str, release: str = "") -> str:
                       "  run with  %s" % (door or "not said - its risk could "
                                                   "not be read")])
         if held:
-            lines.append("  Not proved yet: %s, whatever else above is true."
+            lines.append("  Held: %s, whatever else above is true."
                          % _held_words(held))
 
     lines.extend(["", "What Heron went by - it asked Revit nothing:",
@@ -6358,12 +6363,13 @@ def heron_lookup(request: str, question: bool = False) -> str:
         lines.extend(_other_release_lines(found, indent=""))
         lines.extend(_drift_lines(found, indent="", gap=False))
         lines.append("Run heron_capabilities to see what it does know.")
-        # D-246: a new tool is the modeller's to allow, and tried before use.
+        # D-246: a new tool is the modeller's to allow. D-249: once made, a dry
+        # run on their model shows it matches the job, then it runs.
         if not found.get("question"):
             lines.append("If a new tool would do it, ask the modeller in one line "
-                         "before making one; a new or fixed tool is tried in a "
-                         "fresh file Heron opens, never their model, before it is "
-                         "used on it (D-246).")
+                         "before making one (heron_method make-or-fix-a-tool); "
+                         "once made, a dry run on their model shows it does the "
+                         "job, then it runs (D-249).")
         return "\n".join(lines)
 
     # THE CAPABILITY IS THE ANSWER. The provider is underneath it as evidence,
@@ -7359,7 +7365,7 @@ def heron_commands(action: str = "list", name: str = "", capability: str = "",
         return ("Heron has nothing that does '%s', so nothing was saved. Use the capability "
                 "the job ran with." % capability)
     root = _repo_root()
-    card = os.path.join(root, "brain", "fragments", folder, "fragment.yaml")
+    card = bridge.card_path(root, folder, "fragment.yaml")
     # PUBLISH AND ADMIN ARE NOT SAVED: one click must never sync, export or
     # make a workset (Article 10). The client's own rule says which risks this
     # path may send at all - unswitched, so those two and an unreadable risk
@@ -7405,7 +7411,7 @@ def _checklist_contracts(checks):
         folder, _status = _fragment_for(capability)
         if folder is None:
             continue
-        card = os.path.join(_repo_root(), "brain", "fragments", folder, "fragment.yaml")
+        card = bridge.card_path(_repo_root(), folder, "fragment.yaml")
         read = brain.fragment_contract(folder) or {}
         contracts[capability] = {"risk": bridge.fragment_risk(card),
                                  "needs": bridge.fragment_needs(card),
@@ -7491,9 +7497,10 @@ def _checklist_ask(origin="chat", ctx=None):
     After each read it notes the model's change count from the add-in's live
     file (D-147), so the run can say when the model changed between two checks.
 
-    NOT RUN, and nothing sent, when the capability is not PROVEN or its proof
-    is stale (D-30: a result from code nobody proved is not a QA result), and
-    when the chat has moved to another model since the first check.
+    NOT RUN, and nothing sent, when the capability's card could not be read,
+    and when the chat has moved to another model since the first check. A
+    capability not PROVEN, or whose proof is stale, RUNS since D-249 - a status
+    is a label - and its answer carries `label`, the sentence its row shows.
 
     AND HOW EACH CHECK ENDED (row 5b-1563): first["endings"], one a check, in
     order - the label and the word a door's ending is said in, which
@@ -7522,31 +7529,13 @@ def _checklist_ask(origin="chat", ctx=None):
             return ended("refused", {"ran": False, "why": "How far %s is proven could not be read, "
                                                         "so nothing was sent - could not tell is "
                                                         "not PROVEN." % capability})
-        held = bridge.held_reason(proof)
-        if proof.get("status") not in bridge.KEEPABLE_STATUSES and held:
-            # Row 5b-1960: held at DRAFT on purpose - said as held, not as unproved.
-            return ended("refused", {"ran": False, "why": "%s is %s, held there on purpose: "
-                                                        "\"%s\". %s It is not PROVEN, so its "
-                                                        "answer is not a QA result. Nothing "
-                                                        "was sent."
-                                                        % (capability, proof.get("status"), held,
-                                                           bridge.held_proof(proof))})
-        if proof.get("status") not in bridge.KEEPABLE_STATUSES:
-            return ended("refused", {"ran": False, "why": "%s is %s - no recorded proof stands "
-                                                        "behind it, so its answer is not a QA "
-                                                        "result. Nothing was sent."
-                                                        % (capability, proof.get("status")
-                                                           or "not proven")})
-        if proof.get("stale") and proof.get("proof") is False:
-            # Row 5b-1154: the card says proven and records no proof.
-            return ended("refused", {"ran": False, "why": "%s says it is %s, but its card records "
-                                                        "no proof at all (D-30), so its answer is "
-                                                        "not a QA result. Nothing was sent."
-                                                        % (capability, proof.get("status"))})
-        if proof.get("stale"):
-            return ended("refused", {"ran": False, "why": "%s was proven, but its code has changed "
-                                                        "since (D-30), so nothing was sent."
-                                                        % capability})
+        # D-249: A STATUS IS A LABEL, AND GATES NOTHING HERE. Until then a check
+        # whose capability was not a current PROVEN was not run; now it runs,
+        # and its row says the tool is not proven - the modeller weighs it.
+        label = ""
+        if not bridge.proven_now(proof):
+            label = ("%s is %s - not proven yet (D-249), so weigh this result."
+                     % (capability, proof.get("status") or "not proven"))
         try:
             values = store.fill({"name": check.get("sentence"), "values": check.get("values") or [],
                                  "inputs": []}, {})
@@ -7585,7 +7574,8 @@ def _checklist_ask(origin="chat", ctx=None):
         return {"ran": True, "document": reply.get("document"),
                 "provides": reply.get("provides") or {},
                 "entries": reply.get("providesEntries") or {},
-                "ids": reply.get("providesIds") or {}, "changes": changes}
+                "ids": reply.get("providesIds") or {}, "changes": changes,
+                "label": label}
 
     return ask, first
 

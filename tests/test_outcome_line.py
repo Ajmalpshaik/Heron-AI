@@ -2063,15 +2063,25 @@ def the_panels_and_the_checklist_say_it_too(stage, picked):
                                                        or "NOT RUN" in said.split("\n", 2)[-1]):
             wrong.append("%s: Revit was asked %d time(s) and the row reads %r"
                          % (what, len(stage.revit.asked), said[:200]))
-    # A CHECK HERON TURNS DOWN BEFORE SENDING IT - its capability not proven -
-    # makes a run REFUSED, and nothing is sent to Revit.
+    # D-249: a check whose capability is not proven RUNS - a status is a
+    # label - and is ANSWERED, sent to Revit, its row saying it is not proven.
     stage.patch(module.bridge, "proof_of", lambda folder: {"status": "DRAFT", "stale": False})
     try:
         said = checklist(dict(READ_OK), **named)
     finally:
         stage.unpatch()
-    if stated(said) != "REFUSED" or stage.revit.asked:
+    if stated(said) != "ANSWERED" or not stage.revit.asked:
         wrong.append("a run whose only check is not proven: %s, %d sent (%r)"
+                     % (stated(said), len(stage.revit.asked), said[:90]))
+    # A CHECK HERON TURNS DOWN BEFORE SENDING IT - its card could not be read -
+    # makes a run REFUSED, and nothing is sent to Revit.
+    stage.patch(module.bridge, "proof_of", lambda folder: None)
+    try:
+        said = checklist(dict(READ_OK), **named)
+    finally:
+        stage.unpatch()
+    if stated(said) != "REFUSED" or stage.revit.asked:
+        wrong.append("a run whose only check's card cannot be read: %s, %d sent (%r)"
                      % (stated(said), len(stage.revit.asked), said[:90]))
     check(not wrong, "heron_checklist says the word true of each of its endings - not: %s"
           % ("; ".join(wrong[:4]) or "none"))

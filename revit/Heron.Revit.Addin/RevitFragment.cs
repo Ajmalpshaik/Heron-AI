@@ -392,13 +392,9 @@ namespace Heron.Revit.Addin
             var asking = writing
                 && string.Equals(Json.ReadString(request, "apply"), "ask",
                                  StringComparison.OrdinalIgnoreCase);
-            // D-247: the sentence a run on an unsaved model carries, when the
-            // owner has turned "Save before unproven tools" off - read here,
-            // before the run marks the model changed itself.
-            string unsavedNote = null;
             if (asking)
             {
-                var notAskable = AskRefusal(request, app, target, out unsavedNote);
+                var notAskable = AskRefusal(request, app, target);
                 if (notAskable != null) return notAskable;
             }
 
@@ -1578,8 +1574,6 @@ namespace Heron.Revit.Addin
             if (deleteAhead != null && !apply)
                 verdict = WithDeleteAhead(verdict, target, deleteAhead, asksInRevit);
             if (keptUnasked) verdict = WithUnasked(verdict, apply && groupKept);
-            // D-247: ONCE, on the reply - this ran on a model with unsaved work.
-            if (unsavedNote != null) verdict = WithUnsavedModel(verdict, unsavedNote);
             if (keptUnderGrant != null) return WithGrant(verdict, keptUnderGrant);
             return answered != null ? WithAnswer(verdict, answered, refreshed) : verdict;
         }
@@ -1611,24 +1605,6 @@ namespace Heron.Revit.Addin
 
         /// <summary>D-197: the value of `askSkipped` - the switch that skipped Revit's box.</summary>
         internal const string AskSkippedBySwitch = "askToDeleteOff";
-
-        /// <summary>
-        /// D-247: an unproven tool's run that went ahead on a model with
-        /// unsaved changes, or one never saved, because the owner turned
-        /// "Save before unproven tools" off. `unsavedModel` is true and
-        /// `unsavedSays` is the one sentence the chat puts in front of the
-        /// verdict - once, so the modeller knows a freeze would have cost
-        /// the work since the last save.
-        /// </summary>
-        private static string WithUnsavedModel(string answer, string said)
-        {
-            if (string.IsNullOrEmpty(answer) || !answer.EndsWith("}", StringComparison.Ordinal))
-                return answer;
-
-            return answer.Substring(0, answer.Length - 1)
-                 + "," + Json.Bool("unsavedModel", true)
-                 + "," + Json.Str("unsavedSays", said) + "}";
-        }
 
 
         /// <summary>
@@ -1990,15 +1966,12 @@ namespace Heron.Revit.Addin
         /// can. Every condition is D-119's or D-121's, and every refusal
         /// returns before anything is bound, compiled or run.
         ///
-        /// `unsavedNote` is D-247's: null, unless the model has unsaved work
-        /// (or was never saved) and the owner has turned "Save before
-        /// unproven tools" off - then the run is NOT refused, and this is the
-        /// sentence its reply carries.
+        /// The saved-model refusal stands only while "Save before unproven
+        /// tools" is ON in Heron's Settings - OFF at every Revit start since
+        /// D-248, when the run goes ahead with nothing said.
         /// </summary>
-        private static string AskRefusal(string request, UIApplication app, Document target,
-                                         out string unsavedNote)
+        private static string AskRefusal(string request, UIApplication app, Document target)
         {
-            unsavedNote = null;
 
             // ONLY A CHANGE TO THE MODEL. A publish writes a file that no
             // rollback unwrites, so Discard would promise what it cannot keep;
@@ -2055,11 +2028,9 @@ namespace Heron.Revit.Addin
             catch { }
             if ((string.IsNullOrEmpty(path) || unsaved) && !HeronPermissions.NeedsSavedModel())
             {
-                // D-247: THE OWNER'S SWITCH IS OFF - "Save before unproven
-                // tools" in Heron's Settings, for this Revit session only. The
-                // run goes ahead behind the same Keep or Discard box, and the
-                // reply says once what D-121 would have refused it for.
-                unsavedNote = HeronKeepQuestion.UnsavedRunNote(title, string.IsNullOrEmpty(path));
+                // D-247, D-248: THE SWITCH IS OFF - as it is at every Revit
+                // start. The run goes ahead behind the same Keep or Discard
+                // box, and only Heron's log says the model was unsaved.
                 HeronApplication.Log("Save before unproven tools is off - running on '"
                     + RevitDispatcher.Clean(title) + "' with "
                     + (string.IsNullOrEmpty(path) ? "no save at all." : "unsaved changes."));

@@ -47,10 +47,9 @@ purpose: |
   requests: CREATE_FAMILY_FREEFORM_SOLID, PLACE_LINE_BASED_FAMILY,
   REPORT_PARAMETER_INVENTORY and SAVE_DOCUMENT - each stage served gives their
   status too. "-> no Heron tool yet:" is a step Heron cannot do: it says what
-  the modeller does by hand. A DRAFT capability that CHANGES the model runs
-  through revit_change behind Revit's Keep or Discard box, on the family saved
-  first, whatever Ask to Keep says (D-246, D-121); a DRAFT READ runs through
-  revit_read and says DRAFT - confirm what matters another way.
+  the modeller does by hand. A DRAFT capability runs as a PROVEN one does - a
+  status is a label (D-249) - and its answer says DRAFT, so confirm what
+  matters.
 
   ITS OWN STAGES ARE SERVED IN PARTS:
   heron_method(job="structural-family-creation") lists them, and a stage of
@@ -160,7 +159,7 @@ purpose: |
      -> CREATE_FAMILY_FORMS (PROVEN): a kind=extrusion row on a plane facing
         left or right (the section in Y,Z), locked in Stage 5.
   2. The template's SAMPLE extrusion, once the new section reads back.
-     -> REPORT_FAMILY_FORMS (PROVEN) for its id; DELETE_ELEMENTS (DRAFT, version 7, row 5b-2263 - refused until Group QV9 is run) on
+     -> REPORT_FAMILY_FORMS (PROVEN) for its id; DELETE_ELEMENTS (DRAFT, version 7, row 5b-2263) on
         the modeller's yes for that delete (Constitution 7) - tried first
         with dry_run=true and expect_from="report-family-forms where
         which=<its id>", so the yes names Revit's own count, then sent with
@@ -207,11 +206,10 @@ purpose: |
   (DRAFT, version 11).
 
   STAGE 8 - NESTED FAMILIES
-  family-creation Stage 8, unchanged: PLACE_FAMILY_INSTANCES (PROVEN, version 10),
-  LOCK_NESTED_FAMILY_TO_PLANES (PROVEN), ADD_FAMILY_TYPE_PARAMETER (DRAFT -
-  refused by revit_change until proved; try it once behind Keep or Discard and keep the run toward its proof -
-        never a by-hand step as the plan (family-creation, the owner's
-        standing rules)).
+  family-creation Stage 8, unchanged: PLACE_FAMILY_INSTANCES (PROVEN, version
+  10), LOCK_NESTED_FAMILY_TO_PLANES (PROVEN), ADD_FAMILY_TYPE_PARAMETER (DRAFT -
+  it runs through revit_change as a PROVEN one does, D-249 - never a by-hand
+  step as the plan (family-creation, the owner's standing rules)).
 
   STAGE 9 - MATERIALS AND GRAPHICS
   family-creation Stage 9 holds. A structural family adds:
@@ -363,7 +361,7 @@ needs:
 preconditions:
   - a family document is open in the Family Editor, started by the modeller from a structural framing or structural column template - or made by CREATE_FAMILY_DOCUMENT from the template and the .rfa path the modeller names; Heron never picks a template or a path itself
   - the section, its sizes and its material have been given for THIS request
-  - a step whose capability is DRAFT - the list of uses served beside this method says which - runs through revit_change behind Revit's Keep or Discard box when it CHANGES the model, on a family saved first (D-246, D-121); a DRAFT READ runs and says DRAFT, so confirm what matters another way
+  - a step whose capability is DRAFT - the list of uses served beside this method says which - runs as a PROVEN one does (D-249), and its answer says DRAFT, so confirm what matters
 
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 

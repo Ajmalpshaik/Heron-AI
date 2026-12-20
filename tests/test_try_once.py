@@ -116,7 +116,7 @@ def test_the_add_in():
 
     check('"apply"), "ask"' in run,
           "RevitFragment reads apply = \"ask\"")
-    check(before(run, "AskRefusal(request, app, target, out unsavedNote)", "new TransactionGroup(target, label)"),
+    check(before(run, "AskRefusal(request, app, target)", "new TransactionGroup(target, label)"),
           "its conditions are checked ABOVE the TransactionGroup, so a refusal changes nothing")
 
     refusal = body_of(run, "private static string AskRefusal(")
