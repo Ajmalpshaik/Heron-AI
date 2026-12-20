@@ -6,7 +6,7 @@
 
 **Every tool Heron has for Revit, by job** - what each one does, how you reach it, what it needs, what you get, and on which Revit releases it is built and proved. It is written by a script from Heron's own tool cards, so no count or status on these pages is typed by a person.
 
-Heron holds **628 live tools**: **571 are usable in a chat**, 18 are not proved yet but run because they change nothing in the model, and 39 are refused until they are proved. 138 retired tools are left out - each one's card names the tool that replaced it.
+Heron holds **628 live tools**: **571 are usable in a chat**, 53 are not proved yet but run - one that changes the model does it behind Revit's Keep or Discard box (D-246) - and 4 are refused until they are proved. 138 retired tools are left out - each one's card names the tool that replaced it.
 
 ## How you reach a tool
 
@@ -39,8 +39,8 @@ Not on a modeller's ribbon: the All tools product's **Heron** tab, **Tools** pan
 | Status | What it means for you |
 |---|---|
 | **Usable in a chat** | Proved on a real Revit model, and its proof still matches its code (D-30). A chat runs it. |
-| **DRAFT, runs** / **STALE, runs** | Not proved, or its proof is out of date - but it only reads the model or changes what is shown (a selection, a zoom), so a chat still runs it and the answer says DRAFT. Nothing in the model changes. |
-| **Refused until proved** | It would change the model and is not proved, or its proof is out of date. **Not yet usable in a chat - refused until proved (D-117).** |
+| **DRAFT, runs** / **STALE, runs** | Not proved, or its proof is out of date. A chat still runs it and the answer says DRAFT. One that only reads the model or changes what is shown (a selection, a zoom) changes nothing in the model; one that changes the model does it behind Revit's **Keep or Discard** box, asked every time, on a saved model in front (D-246). |
+| **Refused until proved** | It would write a file or run a command, and is not proved, or its proof is out of date - Revit's Keep or Discard box cannot take that back. **Not yet usable in a chat - refused until proved (D-246).** |
 
 And what each tool needs switched on:
 
@@ -60,23 +60,23 @@ Heron starts with every switch off, so it only reads until you turn **Changes** 
 
 | Job | Tools | Usable in a chat | Not proved, still run | Refused until proved |
 |---|---|---|---|---|
-| [Annotation - tags, dimensions and text](tool-catalogue/annotation.md) | 35 | 30 | 0 | 5 |
+| [Annotation - tags, dimensions and text](tool-catalogue/annotation.md) | 35 | 30 | 5 | 0 |
 | [Export and print](tool-catalogue/export.md) | 8 | 8 | 0 | 0 |
-| [Families](tool-catalogue/families.md) | 58 | 57 | 0 | 1 |
+| [Families](tool-catalogue/families.md) | 58 | 57 | 1 | 0 |
 | [Finding and selecting](tool-catalogue/selection.md) | 25 | 25 | 0 | 0 |
-| [Geometry and placement](tool-catalogue/geometry.md) | 34 | 32 | 1 | 1 |
+| [Geometry and placement](tool-catalogue/geometry.md) | 34 | 32 | 2 | 0 |
 | [Levels and grids](tool-catalogue/datums.md) | 10 | 9 | 1 | 0 |
-| [MEP - ducts, pipes, systems and equipment](tool-catalogue/mep.md) | 85 | 72 | 3 | 10 |
+| [MEP - ducts, pipes, systems and equipment](tool-catalogue/mep.md) | 85 | 72 | 13 | 0 |
 | [Model checks](tool-catalogue/model-checks.md) | 30 | 27 | 3 | 0 |
-| [Model elements and types](tool-catalogue/elements.md) | 126 | 118 | 2 | 6 |
-| [Parameters](tool-catalogue/parameters.md) | 18 | 17 | 0 | 1 |
+| [Model elements and types](tool-catalogue/elements.md) | 126 | 118 | 8 | 0 |
+| [Parameters](tool-catalogue/parameters.md) | 18 | 17 | 1 | 0 |
 | [Phases](tool-catalogue/phases.md) | 3 | 3 | 0 | 0 |
 | [Reports](tool-catalogue/reports.md) | 11 | 10 | 1 | 0 |
 | [Rooms, spaces and areas](tool-catalogue/rooms.md) | 10 | 10 | 0 | 0 |
 | [Schedules](tool-catalogue/schedules.md) | 12 | 12 | 0 | 0 |
 | [Sheets and title blocks](tool-catalogue/sheets.md) | 29 | 28 | 1 | 0 |
-| [The project and its settings](tool-catalogue/project.md) | 45 | 30 | 5 | 10 |
-| [Views and visibility](tool-catalogue/views.md) | 89 | 83 | 1 | 5 |
+| [The project and its settings](tool-catalogue/project.md) | 45 | 30 | 11 | 4 |
+| [Views and visibility](tool-catalogue/views.md) | 89 | 83 | 6 | 0 |
 
 ## Keeping this page true
 

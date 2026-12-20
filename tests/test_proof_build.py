@@ -541,8 +541,10 @@ def test_the_line_under_an_answer():
     check(same and same["state"] == CURRENT, "CURRENT for the same build")
     check(old and old["state"] == NOT_RECORDED, "NOT RECORDED for an old proof")
     check(found and found["stale"] is False
-          and BRIDGE.unproven_refusal("SAMPLE_BUILD_CAPABILITY", found) is None,
-          "a proof stale only for another build is not refused by D-117's gate (D-174)")
+          and BRIDGE.unproven_refusal("SAMPLE_BUILD_CAPABILITY", found) is None
+          and getattr(BRIDGE, "keep_mode", lambda f: None)(found) == "true",
+          "a proof stale only for another build still keeps unasked - neither "
+          "refused nor sent behind Revit's box (D-174, D-246)")
 
     text = said.get("stale") or ""
     check("add-in's file" in text and "20230308_1635(x64)" in text and "D-30" in text,

@@ -72,6 +72,13 @@ framing and the specification disagree, **the specification wins**.
 
 ## How to work
 
+**A tool found wrong, or missing, in the middle of a modeller's job ([D-246](docs/decisions/D-246.md)).**
+Ask them first, in one line - *"The tool for X has a mistake: what is wrong. May I fix it?"* or *"No tool
+does this job yet. May I make one?"* - and write nothing before the yes. Fix it in your own worktree, try it
+in a fresh file Heron opens (never their model), then use it on their model from that worktree's command
+line, which sends an unproven card behind Revit's Keep or Discard box. They do not wait for a proof or a
+merge: the gates and the pull request follow, and they merge it. PROVEN stays a label.
+
 **Inspect before you edit.** Read the file, find everything that references it, and check whether a
 tool already owns the answer. Tool output beats a typed sentence, always.
 

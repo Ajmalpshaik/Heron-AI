@@ -40,9 +40,10 @@ PROVEN -> its code changes -> the proof goes stale -> DRAFT again
 
 </details>
 
-- Only a `PROVEN` fragment's change is kept in a model ([D-117](../DECISIONS.md)).
-- A `DRAFT` is *not proven as it stands*: new, or sent back when its code changed. It can be tried once,
-  on a saved model, and Revit always asks Keep or Discard ([D-119](../DECISIONS.md)).
+- `PROVEN` is a label, not a lock ([D-246](../decisions/D-246.md)). A `PROVEN` fragment's change is
+  kept as any change is; a `DRAFT`'s - new, or sent back when its code changed - only behind Revit's
+  **Keep or Discard** box, asked every time, on a saved model. One that writes a file or runs a command
+  still waits for its proof.
 
 ## Ask the tools, not this page
 

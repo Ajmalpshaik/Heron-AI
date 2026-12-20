@@ -10,6 +10,11 @@ something when the model had it, and it found **nothing** when the model did not
 ([D-30](../../../docs/DECISIONS.md)). Compiling proves nothing. Running once proves nothing either — a
 fragment that succeeds while doing nothing passes ten runs and a thousand.
 
+**Since [D-246](../../../docs/decisions/D-246.md) a proof is a label, not a gate before use.** An unproven
+MODIFY fragment is already used on a job, behind Revit's Keep or Discard box, after a fresh-file test; a
+proof is what makes it say PROVEN to the next reader. Nothing a modeller does waits on this skill - except a
+PUBLISH or ADMIN fragment, whose work that box cannot take back.
+
 Two halves, and they belong to different people:
 
 | | |
@@ -475,8 +480,8 @@ entry. **The rules, all in [`heron_fragment.py`](../../../brain/heron_fragment.p
 - **Another add-in file or another Revit build of the same release is STALE for that build.** `draft` says
   so on its `build:` line, and `revit_read`, `revit_show` and `revit_change` add one line under the answer.
   A build is only compared with a build of the same release - another release is D-131's question.
-- **A flag, not a gate.** `proof_is_stale` and the D-117 refusal still read the fingerprint alone, so a new
-  add-in build refuses nothing - the owner's answer, [D-174](../../../docs/decisions/D-174.md).
+- **A flag, not a gate.** `proof_is_stale` and `keep_mode` (D-246) still read the fingerprint alone, so a
+  new add-in build sends nothing behind the box - the owner's answer, [D-174](../../../docs/decisions/D-174.md).
 - **Re-proving on the new build is plain `accept`** - it signs a run on another build of the proof's own
   release in place of the old proof. A draft on the build the proof already records is still refused as a
   leftover, and a draft naming no build re-signs nothing. A draft whose `built_on` is not its run record's

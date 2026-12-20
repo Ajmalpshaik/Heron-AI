@@ -1578,14 +1578,13 @@ def _by_words(request, door, values):
     # and door and not its status, so a DRAFT picked from it was learned only
     # from revit_change's refusal, a turn later - while heron_lookup already
     # printed the status on every line. The same answer, from the same place:
-    # `_how_it_runs`, the file's status and the client's own D-117 rule.
+    # `_how_it_runs`, the file's status and the client's own D-246 rule.
     # Shown, never used: it moves no candidate (D-01).
     folders = _folders_by_capability()
 
     def proved(name, risk):
         status, _risk, _door, held = _how_it_runs(name, risk, folders)
-        return status, ("   -> revit_change refuses it until it is proved (D-117)"
-                        if held else "")
+        return status, ("   -> " + _held_words(held) if held else "")
 
     status, held = proved(capability, found.get("risk"))
     lines.append("")
@@ -1699,9 +1698,13 @@ def _gate_steps(root, steps, dry_run):
             untriable = tools.dry_run_refusal(risk, bridge.fragment_needs(card), capability)
             if untriable:
                 return None, None, untriable
-        unproven = bridge.unproven_refusal(capability, brain.proof_status(folder))
-        if unproven:
-            return None, None, unproven
+        # D-246: what Revit's box cannot stand behind is refused; the rest go,
+        # and revit_change sends the whole group "ask" when any step is
+        # unproven (_steps_kept_as). A dry run keeps nothing, so asks neither.
+        if not dry_run:
+            unproven = bridge.unproven_refusal(capability, brain.proof_status(folder))
+            if unproven:
+                return None, None, unproven
         source_path = os.path.join(root, "brain", "fragments", folder, "impl", "any",
                                    "fragment.cs")
         if not os.path.isfile(source_path):
@@ -1729,6 +1732,18 @@ def _gate_steps(root, steps, dry_run):
     return specs, highest, None
 
 
+def _steps_kept_as(steps):
+    """D-246: "ask" when any step of a server-built job is a card no current
+    proof stands behind, else "true". The steps run inside the card's own
+    group (RevitFragment.RunSetupSteps), so one unproven step puts the whole
+    group behind Revit's Keep or Discard box."""
+    for capability, _values, _requires in steps or ():
+        folder, _status = _fragment_for(capability)
+        if folder is None or bridge.keep_mode(brain.proof_status(folder)) == "ask":
+            return "ask"
+    return "true"
+
+
 @server.tool()
 def revit_change(capability: str = "", values: str = "",
                  expect_from: str = "", request: str = "",
@@ -1750,10 +1765,10 @@ def revit_change(capability: str = "", values: str = "",
     the call starts clean.
 
     It runs only while the owner has Changes ON, and a Publish or Admin
-    capability needs its own switch too. Only a PROVEN capability runs (Article 11, D-117): a DRAFT one,
-    or one whose proof is older than its code, is refused before anything is
-    sent. A refusal names the switch or the status: tell the user, and never
-    try another capability to get round it. Revit may ask Keep/Discard (D-126):
+    capability needs its own switch too. A DRAFT capability, or one whose proof
+    is older than its code, runs behind Revit's Keep or Discard box (D-246); one
+    that box cannot undo is refused. A refusal names the switch or the status:
+    tell the user, and never try another capability to get round it. Revit may ask Keep/Discard (D-126):
     Article 7's explicit yes comes BEFORE this call for destructive work, and
     Article 10 holds - nothing is saved, synced or exported unasked.
 
@@ -1795,11 +1810,12 @@ def revit_change(capability: str = "", values: str = "",
     #     in the IDictionary hint (heron_fragment.how_to_type) and the card's
     #     note, and by the binder's refusal of an unquoted one. Not here: the
     #     six always-loaded descriptions stood at 4,498 of 4,500.
-    #   - Article 11's refusal (D-117) in full: a capability whose own file says
-    #     DRAFT, or whose proof was taken before its code last changed, is
-    #     refused before anything is sent, and the reply names it and its
-    #     status; it is proved first on a test model, and then it can be asked
-    #     for. The refusal says so itself (tests/test_mcp_serves.py).
+    #   - D-246 in full: a capability whose own file says DRAFT, or whose proof
+    #     was taken before its code last changed, is sent behind Revit's Keep or
+    #     Discard box ("apply": "ask") - the saved model in front, never under
+    #     the box's keep-the-rest-of-the-job link; one declared anything but
+    #     MODIFY, or whose status cannot be read, is refused before anything is
+    #     sent, and the refusal says so itself (tests/test_mcp_serves.py).
     # The Changes switch is read inside the add-in, never here - a client
     # deciding its own permission is not a permission.
     # WHEN THIS CALL BEGAN, for the batch rule (heron_run_records.Batch): a change
@@ -1911,12 +1927,14 @@ def revit_change(capability: str = "", values: str = "",
                               "transaction open.")
             return _ended("refused", untriable)
 
-    # ARTICLE 11: UNTESTED CODE NEVER TOUCHES A LIVE MODEL, and every call
-    # here KEEPS what it does. So a fragment its own files do not call PROVEN,
-    # or whose proof no longer describes its code (D-30), is refused HERE -
-    # before its code is read or a session is bound. Until D-117 it ran, and a
-    # line printed after the result said it was not proven: a warning given
-    # once the change was already in the model.
+    # ARTICLE 11 UNDER D-246: every call here KEEPS what it does, and how is
+    # decided here, before its code is read or a session is bound. A fragment
+    # its own files do not call PROVEN, or whose proof no longer describes its
+    # code (D-30), is sent behind Revit's Keep or Discard box ("ask",
+    # bridge.keep_mode) - never kept unseen; one that box cannot stand behind
+    # (not MODIFY, or a status that could not be read) is refused. D-117
+    # refused them all, so a tool fixed in the middle of a job waited for a
+    # proving run, a signature and a merge; D-246 made PROVEN a label.
     #
     # THE CLIENT'S RULE, CALLED - the one `fragment --write --apply` asks -
     # for the reason `risk_refusal` above is called rather than copied. The
@@ -1927,10 +1945,13 @@ def revit_change(capability: str = "", values: str = "",
     # budget), so the two refusals a chat meets here first say where it is.
     elsewhere = _shown_elsewhere(root, folder, capability)
 
-    unproven = bridge.unproven_refusal(capability, brain.proof_status(folder))
-    if unproven:
-        unproven += elsewhere
-        return _ended("refused", unproven)
+    kept_as = "true"
+    if not dry_run:
+        unproven = bridge.unproven_refusal(capability, brain.proof_status(folder))
+        if unproven:
+            unproven += elsewhere
+            return _ended("refused", unproven)
+        kept_as = bridge.keep_mode(brain.proof_status(folder))
 
     source_path = os.path.join(root, "brain", "fragments", folder,
                                "impl", "any", "fragment.cs")
@@ -1999,6 +2020,8 @@ def revit_change(capability: str = "", values: str = "",
             return _ended("refused", step_refusal)
         if _OPERATION_RANK.get(step_operation, 0) > _OPERATION_RANK.get(operation, 0):
             operation = step_operation
+        if not dry_run and _steps_kept_as(steps) == "ask":
+            kept_as = "ask"
 
     # Q-89: NOTHING A RUN THAT WAS TAKEN BACK LEFT IS HANDED ON - refused here,
     # before a session is bound, when this chat's own runs say so. The add-in
@@ -2045,8 +2068,9 @@ def revit_change(capability: str = "", values: str = "",
         # default since D-138 - Revit shows the change and the MODELLER says
         # Keep or Discard; this flag only makes the question possible. The
         # switch is read inside the add-in and nothing sent from here can skip
-        # it.
-        "apply": "true",
+        # it. "ask" (D-246) for a card no current proof stands behind: the
+        # add-in shows Revit's Keep or Discard box whatever that switch says.
+        "apply": kept_as,
         # D-161: THIS REQUEST'S OWN NAME, written into the run record the
         # add-in keeps when the job ends - so an answer lost on the way back
         # can still be read, by heron_run_record request=<it>.
@@ -2308,8 +2332,9 @@ def revit_change(capability: str = "", values: str = "",
     # D-230: what the close after the run did, in the add-in's words.
     lines.extend(after_close(reply))
 
-    # NO "NOT PROVEN" LINE HERE ANY MORE. It warned after the change was kept;
-    # a fragment that is not PROVEN is now refused before it is sent (D-117).
+    # NO "NOT PROVEN" LINE HERE. Until D-117 one warned after the change was
+    # kept; since D-246 a fragment that is not PROVEN is kept only behind
+    # Revit's Keep or Discard box, whose answer the add-in's reply carries.
     #
     # A PROOF TAKEN ON ANOTHER ADD-IN OR REVIT BUILD IS SAID, NOT REFUSED -
     # `_build_line`, D-174. The fingerprint gate above is unchanged. So is a
@@ -6039,8 +6064,11 @@ def _how_it_runs(capability, risk, folders=None):
     answer revit_change refuses on, stale proof included (D-30) - never the
     index's word (rows 127 and 189). The risk is the one the lookup already
     carries, as the hand-back in `_by_words` reads it. `held` is the client's
-    own rule, asked and not copied: True when the door is revit_change and
-    `unproven_refusal` would turn this capability away there (D-117).
+    own rule, asked and not copied, for the door revit_change (D-246):
+    "refused" when `unproven_refusal` would turn it away there, "box" when it
+    would be sent behind Revit's Keep or Discard box (`keep_mode` "ask"), and
+    "" when it would be kept as any change is - or the door is another.
+    `_held_words` says each.
     """
     if folders is None:
         folder, _status = _fragment_for(capability)
@@ -6060,9 +6088,26 @@ def _how_it_runs(capability, risk, folders=None):
         if proof["stale"] and status in bridge.KEEPABLE_STATUSES:
             status += " but STALE"
     door = _lookup_door(risk, capability, folder)
-    held = (door == "revit_change"
-            and bridge.unproven_refusal(capability, proof) is not None)
+    held = ""
+    if door == "revit_change":
+        if bridge.unproven_refusal(capability, proof) is not None:
+            held = "refused"
+        elif bridge.keep_mode(proof) == "ask":
+            held = "box"
     return status, risk or "risk unread", door, held
+
+
+def _held_words(held):
+    """What `_how_it_runs`'s `held` means at revit_change, in one clause - or
+    "". D-246: an unproven MODIFY capability runs behind Revit's Keep or
+    Discard box; only one that box cannot stand behind waits for its proof."""
+    if held == "refused":
+        return ("revit_change refuses it until it is proved - Revit's Keep or "
+                "Discard box cannot take back what it does (D-246)")
+    if held == "box":
+        return ("not proven yet: revit_change runs it behind Revit's Keep or "
+                "Discard box (D-246)")
+    return ""
 
 
 @server.tool()
@@ -6248,10 +6293,8 @@ def heron_why(capability: str, release: str = "") -> str:
                       "  run with  %s" % (door or "not said - its risk could "
                                                   "not be read")])
         if held:
-            lines.append("  Not proved yet: revit_change keeps a change only "
-                         "from a capability whose proof stands (D-117), so it "
-                         "refuses this one until it is proved, whatever else "
-                         "above is true.")
+            lines.append("  Not proved yet: %s, whatever else above is true."
+                         % _held_words(held))
 
     lines.extend(["", "What Heron went by - it asked Revit nothing:",
                   "  release   %s" % _why_release_line(facts)])
@@ -6315,6 +6358,12 @@ def heron_lookup(request: str, question: bool = False) -> str:
         lines.extend(_other_release_lines(found, indent=""))
         lines.extend(_drift_lines(found, indent="", gap=False))
         lines.append("Run heron_capabilities to see what it does know.")
+        # D-246: a new tool is the modeller's to allow, and tried before use.
+        if not found.get("question"):
+            lines.append("If a new tool would do it, ask the modeller in one line "
+                         "before making one; a new or fixed tool is tried in a "
+                         "fresh file Heron opens, never their model, before it is "
+                         "used on it (D-246).")
         return "\n".join(lines)
 
     # THE CAPABILITY IS THE ANSWER. The provider is underneath it as evidence,
@@ -6336,9 +6385,7 @@ def heron_lookup(request: str, question: bool = False) -> str:
     lines.append("  run with     %s" % (
         "not said - its risk could not be read" if door is None
         else door if not held
-        else "%s - which keeps a change only from a capability whose proof "
-             "stands (D-117), so it refuses this one until it is proved"
-             % door))
+        else "%s - %s" % (door, _held_words(held).replace("revit_change ", "which ", 1))))
     lines.extend(["", "  %s" % found["note"]])
     lines.extend(asked)
     # BEFORE EVERYTHING BELOW, because it qualifies all of it: an answer from
@@ -6416,8 +6463,7 @@ def heron_lookup(request: str, question: bool = False) -> str:
             lines.append("    %-30s %-7s %-8s %-13s %s%s"
                          % (c["capability"], status, risk, door or "door not said",
                             c["why"],
-                            "   -> refused there until it is proved (D-117)"
-                            if held else ""))
+                            "   -> " + _held_words(held) if held else ""))
 
     # WHICH OPTIONAL BACKENDS ANSWERED. Printed on every lookup, because the
     # degradation is invisible otherwise: the same request on two machines can

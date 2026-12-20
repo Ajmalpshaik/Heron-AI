@@ -55,9 +55,10 @@ them, that is a vulnerability worth reporting:
   default ([D-106](docs/DECISIONS.md)). With Changes on, a change asked for in a chat is kept at once,
   as one entry in Revit's undo list, unless the owner has turned **Ask to Keep** on, when Revit shows the
   change and asks Keep or Discard first ([D-126](docs/DECISIONS.md), [D-138](docs/DECISIONS.md) - off by
-  default). A fragment with no standing proof is refused before anything reaches Revit - by the bridge
-  client on the chat's side, because the add-in never sees a fragment's card
-  ([D-117](docs/DECISIONS.md), `unproven_refusal` in
+  default). A fragment with no standing proof is sent behind Revit's Keep or Discard box whatever that
+  switch says, and one whose work that box cannot take back (a file, a command) is refused before
+  anything reaches Revit - decided by the bridge client on the chat's side, because the add-in never sees
+  a fragment's card ([D-246](docs/decisions/D-246.md), `keep_mode` and `unproven_refusal` in
   [`heron_bridge_client.py`](mcp/client/heron_bridge_client.py)). Only a person in Revit sets a switch
   or answers the box; nothing in a request can. *(The specification,
   [12](docs/12-security-and-permissions.md), names a `REQUIRES_CONFIRMATION` reply; no code returns
@@ -66,10 +67,11 @@ them, that is a vulnerability worth reporting:
   family names and community packages is data, never instruction. *(Golden Rule 19)*
 - **Every model change runs in one named `TransactionGroup`** and rolls back completely on failure.
   *(Golden Rule 16)*
-- **Generated code never touches a live model on its first run** - with one recorded exception: a
-  `DRAFT` fragment may run once on the saved model in front, as one undo step held behind Revit's Keep or
-  Discard box, which is asked every time, and nothing it did stays unless the modeller presses Keep
-  ([D-119](docs/DECISIONS.md)). *(Golden Rule 18)*
+- **Generated code never touches a live model on its first run** - a new or fixed fragment is tried in a
+  fresh file Heron opens first, and on the modeller's model a fragment no current proof stands behind
+  runs only on the saved model in front, as one undo step held behind Revit's Keep or Discard box, which
+  is asked every time; nothing it did stays unless the modeller presses Keep ([D-119](docs/DECISIONS.md),
+  widened by [D-246](docs/decisions/D-246.md)). *(Golden Rule 18)*
 - **No automatic external publishing of private knowledge.** *(Golden Rule 12)*
 - **Heron never triggers Sync With Central on its own initiative.** *(Golden Rule 17)*
 - **Project knowledge never leaves the machine** without explicit, per-item human review of the

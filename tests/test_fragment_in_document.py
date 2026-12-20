@@ -120,7 +120,8 @@ def kept_one():
 
 
 def draft_one():
-    """The first MODIFY fragment still DRAFT - one D-117 refuses to keep - or
+    """The first MODIFY fragment still DRAFT - one D-246 keeps only behind
+    Revit's Keep or Discard box - or
     None. Found, never typed: the one this named until 2026-10-19,
     `set-family-connector-roles`, was proven in #661 and then went through."""
     proof_of = getattr(CLIENT, "proof_of", None)
@@ -192,9 +193,9 @@ def main():
 
     print()
     print("3. cmd_fragment sends it as `document` and says where the run landed")
-    # A KEPT WRITE NEEDS A PROOF THAT STANDS (D-117), so the fragment kept
-    # here is one whose files say so, found rather than typed - and so is the
-    # DRAFT that must be refused, since a typed one is proven one day and the
+    # A WRITE KEPT UNASKED NEEDS A PROOF THAT STANDS (D-246), so the fragment
+    # kept here is one whose files say so, found rather than typed - and so is
+    # the DRAFT that must go behind Revit's box, since a typed one is proven one day and the
     # refusal it stood for silently stops being tested.
     kept = kept_one()
     check(kept is not None, "the library has a MODIFY fragment whose proof stands")
@@ -202,9 +203,11 @@ def main():
     check(draft is not None, "the library has a MODIFY fragment still DRAFT")
     code, sent, out = run(draft or "", FAMILY, False,
                           writing=True, apply_it=True, in_document=FAMILY)
-    check(code == 2 and not sent,
-          "a DRAFT asked to be kept in a named document is refused before "
-          "anything is sent - Article 11 does not depend on the window")
+    check(code == 0 and len(sent) == 1 and sent[0][1].get("apply") == "ask"
+          and sent[0][1].get("document") == FAMILY,
+          "a DRAFT asked to be kept in a named document is sent there behind "
+          "Revit's Keep or Discard box (\"ask\", D-246) - the box does not depend "
+          "on the window")
     code, sent, out = run(kept or "", FAMILY, False,
                           writing=True, apply_it=True, in_document=FAMILY)
     check(code == 0 and len(sent) == 1

@@ -112,6 +112,7 @@ def fixture_library():
         Card("PROVEN_CHANGE", "PROVEN", "MODIFY", needs=selection),
         Card("PROVEN_ADMIN", "PROVEN", "ADMIN"),
         Card("DRAFT_CHANGE", "DRAFT", "MODIFY"),
+        Card("DRAFT_ADMIN", "DRAFT", "ADMIN"),
         Card("DRAFT_READ", "DRAFT", "READ"),
         Card("STALE_CHANGE", "PROVEN", "MODIFY", stale=True),
         Card("OLD_ONE", "DEPRECATED", "READ"),
@@ -154,15 +155,22 @@ def main():
     s = section(page, "PROVEN_ADMIN")
     check("Turn **Changes and Admin** on" in s, "ADMIN asks for Admin as well")
     s = section(page, "DRAFT_CHANGE")
-    check("refused until proved (D-117)" in s and "How to use it" not in s,
-          "DRAFT change: refused by name, no steps")
-    check("Once it is proved, you will ask" in s, "DRAFT change: its words are still shown")
+    check(by["DRAFT_CHANGE"]["usable"] and "behind Revit's Keep or Discard box (D-246)" in s
+          and "How to use it" in s,
+          "DRAFT change: runs behind Revit's Keep or Discard box, with steps (D-246)")
+    check("Save the model first" in s and "always asks **Keep or Discard**" in s,
+          "DRAFT change: its steps say save first, and that Revit always asks")
+    s = section(page, "DRAFT_ADMIN")
+    check("refused until proved (D-246)" in s and "How to use it" not in s,
+          "DRAFT admin: refused by name, no steps - the box cannot take it back")
+    check("Once it is proved, you will ask" in s, "DRAFT admin: its words are still shown")
     s = section(page, "DRAFT_READ")
     check(by["DRAFT_READ"]["usable"] and "runs in a chat" in s and "How to use it" in s,
           "DRAFT read: runs, and says it is not proved")
     s = section(page, "STALE_CHANGE")
-    check("PROOF OUT OF DATE" in s and "How to use it" not in s,
-          "PROVEN with a stale proof: refused like a DRAFT")
+    check("STALE - runs in a chat behind Revit's Keep or Discard box" in s
+          and "How to use it" in s,
+          "PROVEN change with a stale proof: runs behind the box, like a DRAFT")
     check(retired == 1 and "OLD_ONE" not in page, "a retired card is counted, not listed")
     check("SECRET CLIENT JOB" not in page, "no proof's model name reaches the page")
     check("Proved on a real model on 2026-11-01 (Revit 2024)" in section(page, "PROVEN_READ"),

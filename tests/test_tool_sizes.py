@@ -128,7 +128,8 @@ MUST_KEEP = {
         "its own switch",
         "Article 7",     # destructive work needs the user's yes first
         "Article 10",    # and nothing is saved, synced or exported unasked
-        "Article 11",    # only a PROVEN capability is kept - D-117
+        "D-246",         # an unproven capability runs behind Revit's box
+        "Keep or Discard",
         "revit_read",    # a question goes to the door that cannot write
         "Ctrl+Z",        # and one undo puts the model back
         "cleaned as it says",   # `request` is filled as revit_read says

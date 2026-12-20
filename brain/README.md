@@ -22,9 +22,10 @@ and after, and one that moved the model is never answered as a read. A write is 
 [`HeronOperationRegistry`](../platform/Heron.Core/HeronOperationRegistry.cs), gated by `write.enabled`
 which defaults to false ([D-19](../docs/DECISIONS.md)), and rolled back unless the caller passes `apply`
 ([D-55](../docs/DECISIONS.md)); with `apply`, and Ask to Keep on, Revit asks the modeller Keep or Discard
-first ([D-126](../docs/DECISIONS.md), [D-138](../docs/DECISIONS.md)). `revit_change` sends only a
-`PROVEN` fragment whose proof still stands ([D-117](../docs/DECISIONS.md)); a `DRAFT` may run once,
-through the bridge client's `try-once`, behind the same box ([D-119](../docs/DECISIONS.md)).
+first ([D-126](../docs/DECISIONS.md), [D-138](../docs/DECISIONS.md)). `revit_change` sends a
+fragment no current proof stands behind with `"apply": "ask"`, behind that box whatever Ask to Keep
+says, and refuses one the box cannot take back ([D-246](../docs/decisions/D-246.md)); `try-once` on
+the bridge client's command line is still a DRAFT's one run behind it ([D-119](../docs/DECISIONS.md)).
 
 **The three doors, drawn** - read from `revit_read`, `revit_show` and `revit_change` in
 [`heron_mcp_server.py`](../mcp/server/heron_mcp_server.py) and from `write_operation`, `unproven_refusal`
@@ -35,7 +36,7 @@ flowchart LR
     CH(["<b>The chat</b><br/>names a capability"])
     RD["<b>revit_read</b><br/>nothing above ANALYZE"]
     SH["<b>revit_show</b><br/>nothing above EXECUTE"]
-    CG["<b>revit_change</b><br/>PROVEN, proof still stands<br/>D-117"]
+    CG["<b>revit_change</b><br/>unproven: Keep or Discard box<br/>D-246"]
     TO["<b>try-once</b><br/>bridge client command line<br/>a DRAFT's one run · D-119"]
     OR["run_fragment_read<br/>no transaction"]
     OS["run_fragment_show<br/>no transaction"]
@@ -66,7 +67,7 @@ flowchart LR
 the chat names a capability
   revit_read    nothing above ANALYZE                 -> run_fragment_read    no transaction
   revit_show    nothing above EXECUTE                 -> run_fragment_show    no transaction
-  revit_change  PROVEN, proof still stands (D-117)    -> run_fragment_write   MODIFY, Changes on (D-19)
+  revit_change  unproven: "ask", the box (D-246)      -> run_fragment_write   MODIFY, Changes on (D-19)
                 a PUBLISH or ADMIN card               -> run_fragment_publish / run_fragment_admin,
                                                          a switch each (D-106)
   try-once      the bridge client's command line,     -> run_fragment_write with "apply": "ask"
@@ -95,7 +96,7 @@ every tool. The table below this one says more about each module.
 | [`heron_search.py`](heron_search.py) | Word match (FTS5), and the exact-sentence (`identity`) and seen-before (`cache`) routes | The same, through `heron_retrieve` |
 | [`heron_embed.py`](heron_embed.py) | Nearness search: `lexical`, built in, the one backend on every PC (D-203) | The same, through `heron_retrieve` |
 | [`heron_scope.py`](heron_scope.py) · [`heron_paths.py`](heron_paths.py) | One SQLite store per knowledge scope, and where on the PC they live | Every tool that answers from the library; `python brain/heron_paths.py --where` |
-| [`heron_fragment.py`](heron_fragment.py) | What a fragment card is, the validator, and whether a proof still matches its code | `revit_change`, before it keeps a change ([D-117](../docs/DECISIONS.md)); every store rebuild |
+| [`heron_fragment.py`](heron_fragment.py) | What a fragment card is, the validator, and whether a proof still matches its code | `revit_change`, before it keeps a change - which box ([D-246](../docs/decisions/D-246.md)); every store rebuild |
 | [`heron_capability.py`](heron_capability.py) | A capability's providers, best first, for one Revit release - and the one order they are chosen in, `provider_order` (trust, then newest version, then id) | `heron_resolve`, `heron_capabilities`, `heron_method`; the `revit_` doors' `_fragment_for`, through `heron_brain.order_providers` (row 5b-1131) |
 | [`heron_skill.py`](heron_skill.py) | Skills: jobs in a modeller's words, as capabilities | `heron_method`, `heron_capabilities`, and the jobs line of a `heron_lookup` answer |
 | [`heron_plan_proof.py`](heron_plan_proof.py) · [`skill-proofs/`](skill-proofs/) | A skill's **composition proof** (row 141): two runs of its plan - `tools/run-skill.py` through the bridge client's `plan` - judged into a draft, every step ran, each took what its producer left, the answer there in the positive and nothing in the negative. **Only a person signs** (`accept --by`), only a PASS whose skill and steps are unchanged, and a skill's `heron-status` is never written here |

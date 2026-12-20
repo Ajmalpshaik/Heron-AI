@@ -186,51 +186,67 @@ def current(found):
 
 
 def article_11(names):
-    """Section 7 - a fragment no current proof stands behind is never sent to
-    be KEPT (Constitution Article 11, D-117)."""
+    """Section 7 - D-246: a fragment no current proof stands behind keeps its
+    change only behind Revit's Keep or Discard box, and one that box cannot
+    stand behind is never sent to be KEPT (Constitution Article 11). D-117's
+    lock, which this section asserted until D-246, refused them all."""
     print()
-    print("7. Article 11: what no current proof stands behind is never sent to be kept")
+    print("7. Article 11 under D-246: unproven means Revit's box, never kept unseen")
 
-    # ASK BEFORE CALLING (heron-ship 2a). On the code as it stood neither
-    # exists, and the stand-ins make every check below FAIL rather than crash.
+    # ASK BEFORE CALLING (heron-ship 2a). On the code as it stood these did not
+    # exist, and the stand-ins make every check below FAIL rather than crash.
     proof_of = getattr(CLIENT, "proof_of", None)
     refusal = getattr(CLIENT, "unproven_refusal", None)
-    check(proof_of is not None and refusal is not None,
-          "the client has proof_of and unproven_refusal to ask")
+    keep_mode = getattr(CLIENT, "keep_mode", None)
+    check(proof_of is not None and refusal is not None and keep_mode is not None,
+          "the client has proof_of, unproven_refusal and keep_mode to ask")
     if proof_of is None:
         proof_of = lambda name: None                                   # noqa: E731
     if refusal is None:
         refusal = lambda what, found: None                             # noqa: E731
+    if keep_mode is None:
+        keep_mode = lambda found: None                                 # noqa: E731
 
-    for found, why in (({"status": "DRAFT", "stale": False}, "a DRAFT"),
-                       ({"status": "PROVEN", "stale": True, "date": "2026-09-01"},
-                        "a PROVEN one whose code moved after its proof"),
-                       ({"status": None, "stale": False}, "one with no status at all"),
-                       (None, "one whose status could not be read")):
+    # WHICH BOX: "true" only for a proof that stands; "ask" for everything else.
+    for found, mode, why in (
+            ({"status": "PROVEN", "stale": False}, "true", "a current PROVEN proof"),
+            ({"status": "PRODUCTION", "stale": False}, "true", "a current PRODUCTION proof"),
+            ({"status": "DRAFT", "stale": False, "risk": "MODIFY"}, "ask", "a DRAFT"),
+            ({"status": "PROVEN", "stale": True, "risk": "MODIFY"}, "ask",
+             "a PROVEN one whose code moved after its proof"),
+            ({"status": "PROVEN", "stale": True, "proof": False, "risk": "MODIFY"},
+             "ask", "a PROVEN one that records no proof (row 5b-1154)"),
+            ({"status": None, "stale": False, "risk": "MODIFY"}, "ask",
+             "one with no status at all"),
+            (None, "ask", "one whose status could not be read")):
+        check(keep_mode(found) == mode,
+              "%s is kept with apply %r (got %r)" % (why, mode, keep_mode(found)))
+
+    # WHAT IS STILL REFUSED: an unreadable status, and an unproven card the box
+    # cannot stand behind - anything not declared MODIFY.
+    for found, why in ((None, "one whose status could not be read"),
+                       ({"status": "DRAFT", "stale": False}, "a DRAFT whose risk was not read"),
+                       ({"status": "PROVEN", "stale": True, "date": "2026-09-01",
+                         "risk": "PUBLISH"}, "a stale PUBLISH card")):
         said = refusal("SOME_CAPABILITY", found) or ""
         check("SOME_CAPABILITY" in said and "Nothing was sent to Revit" in said,
               "%s is refused, by name, saying nothing was sent" % why)
     stale = refusal("SOME_CAPABILITY", {"status": "PROVEN", "stale": True,
-                                        "date": "2026-09-01"}) or ""
-    check("D-30" in stale and "2026-09-01" in stale,
-          "and a stale one names D-30 and the date of the proof that no longer holds")
-    check(refusal("X", {"status": "PROVEN", "stale": False}) is None
-          and refusal("X", {"status": "PRODUCTION", "stale": False}) is None,
-          "a current PROVEN or PRODUCTION proof is let through")
+                                        "date": "2026-09-01", "risk": "PUBLISH"}) or ""
+    check("D-30" in stale and "2026-09-01" in stale and "D-246" in stale,
+          "a stale PUBLISH card's refusal names D-30, its proof's date, and D-246")
+    for found, why in (({"status": "DRAFT", "stale": False, "risk": "MODIFY"}, "a MODIFY DRAFT"),
+                       ({"status": "PROVEN", "stale": True, "risk": "MODIFY"},
+                        "a stale MODIFY card"),
+                       ({"status": "PROVEN", "stale": False}, "a current PROVEN proof"),
+                       ({"status": "PRODUCTION", "stale": False}, "a current PRODUCTION proof")):
+        check(refusal("X", found) is None, "%s is not refused (D-246)" % why)
 
-    # THE REFUSAL NAMES WHAT COMES NEXT, AND ONLY WHAT EXISTS. It ended "it is
-    # proved first on a test model ... and then it can be asked for again",
-    # which told a chat neither that proving is not a chat's to do nor that a
-    # DRAFT has one run behind Revit's Keep or Discard box (D-119).
-    #
-    # AND THE ONE TRY IS OFFERED ONLY TO A CARD try-once WILL TAKE (review,
-    # 2026-11-11). It was offered to every DRAFT, and `cmd_try_once` refuses
-    # anything but a card declared MODIFY - so for a DRAFT declared ADMIN,
-    # PUBLISH or EXECUTE the step the refusal named was itself a refusal. The
-    # card's risk travels in what proof_of answers, and the refusal states it.
     once_risk = getattr(CLIENT, "ONCE_RISK", None)
     check(once_risk == "MODIFY",
-          "the client names the one risk a DRAFT's single run is open to (ONCE_RISK)")
+          "the client names the one risk an unproven card may keep at (ONCE_RISK)")
+    check(callable(getattr(CLIENT, "cmd_try_once", None)),
+          "and try-once is still there (D-119), unchanged")
 
     def drafted(risk):
         found = {"status": "DRAFT", "stale": False}
@@ -238,109 +254,88 @@ def article_11(names):
             found["risk"] = risk
         return refusal("SOME_CAPABILITY", found) or ""
 
-    draft = drafted("MODIFY")
-    check("try-once" in draft and "D-119" in draft and "Keep or Discard" in draft,
-          "a DRAFT declared MODIFY: the refusal names its one try, behind "
-          "Revit's Keep or Discard box (D-119)")
-    check(callable(getattr(CLIENT, "cmd_try_once", None)),
-          "and that run exists: the client has the try-once command it names")
-    check("D-122" in draft and "declared MODIFY" in draft,
-          "it states the card's risk, and that the try is started only when "
-          "the modeller asks (D-122)")
     for risk in ("ADMIN", "PUBLISH", "EXECUTE"):
         said = drafted(risk)
-        check("try-once" not in said and "one try" not in said
-              and "declared %s" % risk in said
-              and "proved first on a test model" in said,
-              "a DRAFT declared %s: the refusal states its risk, offers no try "
-              "that try-once would refuse, and says it is proved first" % risk)
+        check("try-once" not in said and "declared %s" % risk in said
+              and "proved first on a test model" in said and "D-246" in said
+              and "Keep or Discard" in said,
+              "a DRAFT declared %s: refused, its risk stated, why the box cannot "
+              "stand behind it (D-246), and that it is proved first" % risk)
+        check("command line" in said and "not a tool a chat has" in said,
+              "and a DRAFT %s's refusal says proving is done from Heron's command "
+              "line, not by a tool a chat has" % risk)
+        named = set(re.findall(r"\b(?:revit|heron)_[a-z_]+\b", said))
+        check(named <= set(TOOLS.TOOLS),
+              "and names no tool the registry does not hold - named %s"
+              % (", ".join(sorted(named)) or "none"))
     unsaid = drafted(None)
-    check("try-once" not in unsaid and "proved first on a test model" in unsaid,
-          "a DRAFT whose risk was not handed over is offered no try either")
-    # OVER THE LIBRARY: what proof_of answers carries each card's own risk,
-    # and the try is named for exactly the DRAFTs try-once takes.
+    check("try-once" not in unsaid and "risk was not read" in unsaid,
+          "a DRAFT whose risk was not handed over is refused, saying so")
+
+    # OVER THE LIBRARY: what proof_of answers carries each card's own risk.
     drafts = [n for n in names if (proof_of(n) or {}).get("status") == "DRAFT"]
     carried = [n for n in drafts
                if ((proof_of(n) or {}).get("risk") or "") != (card_risk(n) or "").upper()]
     check(bool(drafts) and not carried,
           "proof_of carries every DRAFT card's own declared risk (%d) - not: %s"
           % (len(drafts), carried[:5]))
-    offered = set(n for n in drafts if "try-once" in (refusal(n, proof_of(n)) or ""))
-    taken = set(n for n in drafts if card_risk(n) == "MODIFY")
-    others = [n for n in drafts if n not in taken
-              and card_risk(n) not in ("READ", "ANALYZE")]
-    check(bool(taken) and bool(others) and offered == taken,
-          "over the library the try is offered to exactly the DRAFTs declared "
-          "MODIFY (%d) and to none of the other DRAFT writers (%d) - wrongly "
-          "offered: %s, wrongly withheld: %s"
-          % (len(taken), len(others), sorted(offered - taken)[:5],
-             sorted(taken - offered)[:5]))
-    for said, why in ((draft, "a DRAFT's"), (stale, "a stale proof's")):
-        check("command line" in said and "not a tool a chat has" in said,
-              "%s refusal says proving is done from Heron's command line, not "
-              "by a tool a chat has" % why)
-        named = set(re.findall(r"\b(?:revit|heron)_[a-z_]+\b", said))
-        check(named <= set(TOOLS.TOOLS),
-              "and %s refusal names no tool the registry does not hold - named %s"
-              % (why, ", ".join(sorted(named)) or "none"))
-    check("try-once" not in stale and "no one try" in stale,
-          "a stale proof's refusal offers no one try - that run takes a DRAFT alone")
-    other = refusal("SOME_CAPABILITY", {"status": None, "stale": False}) or ""
-    check("try-once" not in other,
-          "nor does one with no status at all")
 
     # OVER THE WHOLE LIBRARY, through the fake Revit: every write fragment,
-    # asked for with --write --apply, and what reached Revit to be KEPT read
-    # back off the fake's own record.
+    # asked for with --write --apply, and what reached Revit read back off the
+    # fake's own record, with the box it was sent to.
     writers = [n for n in names if card_risk(n) not in ("READ", "ANALYZE")]
-    standing = set(n for n in writers if current(proof_of(n)))
+    claimed = set(n for n in writers
+                  if not CLIENT.excluded_release_refusal(ROOT, n, FakeBridge.revit_version))
     # A CARD THAT DOES NOT CLAIM THE FAKE'S RELEASE IS REFUSED BEFORE THIS
-    # QUESTION IS ASKED (row 5b-2218), standing proof or not - so it is not
-    # expected to reach Revit. Derived from each card's own `revit:` list.
-    standing = set(n for n in standing
-                   if not CLIENT.excluded_release_refusal(ROOT, n, FakeBridge.revit_version))
+    # QUESTION IS ASKED (row 5b-2218) - so it is not expected to reach Revit.
+    standing = set(n for n in claimed if current(proof_of(n)))
+    boxed = set(n for n in claimed if not current(proof_of(n))
+                and card_risk(n) == "MODIFY")
     with fake_revit() as (bridge, asked, out):
         for name in writers:
             CLIENT.cmd_fragment(name, writing=True, apply_it=True)
     kept = [a.get("name") for a in bridge.args if a.get("apply") == "true"]
-    check(len(standing) > 0 and len(standing) < len(writers),
-          "the library has write fragments on both sides - %d of %d with a proof "
-          "that stands (derived, not typed)" % (len(standing), len(writers)))
+    asked_box = [a.get("name") for a in bridge.args if a.get("apply") == "ask"]
+    check(len(standing) > 0 and len(boxed) > 0,
+          "the library has write fragments on both sides - %d with a proof that "
+          "stands, %d MODIFY ones without (derived, not typed)"
+          % (len(standing), len(boxed)))
     check(set(kept) == standing and len(kept) == len(standing),
-          "with --apply, exactly those were sent to be kept, each once - sent "
-          "without a standing proof: %r, standing and not sent: %r"
+          "with --apply, exactly those whose proof stands were sent to be kept "
+          "unasked, each once - wrongly: %r, missing: %r"
           % (sorted(set(kept) - standing)[:5], sorted(standing - set(kept))[:5]))
+    check(set(asked_box) == boxed and len(asked_box) == len(boxed),
+          "and exactly the unproven MODIFY ones were sent behind Revit's box "
+          "(\"ask\"), each once - wrongly: %r, missing: %r"
+          % (sorted(set(asked_box) - boxed)[:5], sorted(boxed - set(asked_box))[:5]))
     drafts = [n for n in kept if (proof_of(n) or {}).get("status") == "DRAFT"]
-    check(not drafts, "and not one DRAFT reached Revit to be kept - sent: %r" % drafts[:5])
+    check(not drafts, "and not one DRAFT reached Revit to be kept unasked - sent: %r"
+          % drafts[:5])
+    others = [a.get("name") for a in bridge.args
+              if a.get("apply") and a.get("name") not in standing | boxed]
+    check(not others, "no unproven PUBLISH, ADMIN or EXECUTE card was sent to be "
+          "kept - sent: %r" % others[:5])
 
     pure = [n for n in writers if card_risk(n) == "MODIFY"
             and (proof_of(n) or {}).get("status") == "DRAFT"
             and not (proof_of(n) or {}).get("stale")]
     draft_one = pure[0] if pure else None
-    check(draft_one is not None, "the library has a never-proved MODIFY DRAFT to try")
+    check(draft_one is not None, "the library has a never-proved MODIFY DRAFT to use")
     with fake_revit() as (bridge, asked, out):
         code = CLIENT.cmd_fragment(draft_one or "", writing=True, apply_it=True)
-    check(code == 2 and asked["discover"] == 0 and not bridge.sent,
-          "`fragment %s --write --apply` is refused before Revit is asked anything"
-          % draft_one)
-    check("DRAFT" in out.getvalue() and "Article 11" in out.getvalue()
-          and "Without --apply it still runs" in out.getvalue(),
-          "and says it is DRAFT, under Article 11, and that a rolled-back run is "
-          "still open to it")
+    check(code == 0 and bridge.sent == ["run_fragment_write"]
+          and [a.get("apply") for a in bridge.args] == ["ask"],
+          "`fragment %s --write --apply` is sent once, behind Revit's Keep or "
+          "Discard box (apply \"ask\") - D-246" % draft_one)
     with fake_revit() as (bridge, asked, out):
         code = CLIENT.cmd_fragment(draft_one or "", writing=True)
     check(code == 0 and bridge.sent == ["run_fragment_write"]
           and not any(a.get("apply") for a in bridge.args),
-          "without --apply the same DRAFT is still sent, to be rolled back - which "
-          "is how a DRAFT is proved at all (D-55)")
+          "without --apply the same DRAFT is still sent, to be rolled back (D-55)")
 
     # AN EXECUTE CARD IS NOT SENT TO --write BY THE LINE AFTER ITS REFUSAL
-    # (row 5b-2175). That line said "Without --apply it still runs, and is
-    # rolled back" for every card; ACTIVATE_DOCUMENT, done that way, failed
-    # inside the TransactionGroup ("The active document is currently
-    # modifiable."), and the run that proved it - `validate` with no --write -
-    # is not rolled back. The card is read as DRAFT IN MEMORY, so the check
-    # holds whatever the library's EXECUTE cards are proved to today.
+    # (row 5b-2175). The card is read as DRAFT IN MEMORY, so the check holds
+    # whatever the library's EXECUTE cards are proved to today.
     executes = [n for n in writers if card_risk(n) == "EXECUTE"]
     check(bool(executes), "the library has an EXECUTE card to refuse")
     for name in executes[:1]:
@@ -364,28 +359,27 @@ def article_11(names):
               and "NOT rolled back" in said,
               "it names `validate %s` with no --write, and says that run is not "
               "rolled back" % name)
-    with fake_revit() as (bridge, asked, out):
-        CLIENT.cmd_fragment(draft_one or "", writing=True, apply_it=True)
-    check("validate %s" % draft_one not in out.getvalue()
-          and "no --write" not in out.getvalue(),
-          "while a MODIFY DRAFT's refusal keeps its own line, naming no run "
-          "without --write")
 
-    proven_one = sorted(standing)[0] if standing else None
-    for made, why, word in ((lambda found: dict(found or {}, stale=True),
-                             "with its proof made stale", "D-30"),
-                            (lambda found: None,
-                             "whose status cannot be read", "could not be read")):
-        saved = CLIENT.proof_of if hasattr(CLIENT, "proof_of") else None
-        CLIENT.proof_of = lambda name, made=made, saved=saved: made(
-            saved(name) if saved else None)
-        try:
-            with fake_revit() as (bridge, asked, out):
-                code = CLIENT.cmd_fragment(proven_one or "", writing=True, apply_it=True)
-        finally:
-            CLIENT.proof_of = saved
-        check(code == 2 and not bridge.sent and word in out.getvalue(),
-              "a PROVEN fragment (%s) %s is refused, saying so" % (proven_one, why))
+    proven_one = sorted(n for n in standing if card_risk(n) == "MODIFY")[0] \
+        if any(card_risk(n) == "MODIFY" for n in standing) else None
+    saved = CLIENT.proof_of
+    CLIENT.proof_of = lambda name, saved=saved: dict(saved(name) or {}, stale=True)
+    try:
+        with fake_revit() as (bridge, asked, out):
+            code = CLIENT.cmd_fragment(proven_one or "", writing=True, apply_it=True)
+    finally:
+        CLIENT.proof_of = saved
+    check(code == 0 and [a.get("apply") for a in bridge.args] == ["ask"],
+          "a PROVEN MODIFY fragment (%s) with its proof made stale is sent behind "
+          "Revit's box, not kept unasked" % proven_one)
+    CLIENT.proof_of = lambda name: None
+    try:
+        with fake_revit() as (bridge, asked, out):
+            code = CLIENT.cmd_fragment(proven_one or "", writing=True, apply_it=True)
+    finally:
+        CLIENT.proof_of = saved
+    check(code == 2 and not bridge.sent and "could not be read" in out.getvalue(),
+          "and one whose status cannot be read is refused, saying so")
 
 
 def no_proof_at_all(names):
@@ -403,8 +397,8 @@ def no_proof_at_all(names):
     fake, so on the code as it stood the kept change reaches a list.
     """
     print()
-    print("7b. A card that says PROVEN and records no proof is not sent to be kept "
-          "(row 5b-1154)")
+    print("7b. A card that says PROVEN and records no proof is not kept unasked "
+          "(row 5b-1154, D-246)")
     proof_of = getattr(CLIENT, "proof_of", None) or (lambda name: None)
     refusal = getattr(CLIENT, "unproven_refusal", None) or (lambda what, found: None)
 
@@ -456,19 +450,19 @@ def no_proof_at_all(names):
         check(found.get("proof") is False, "and as having no proof recorded")
         check(not current(found), "so no current proof stands behind it")
         kept = [a.get("name") for a in bridge.args if a.get("apply") == "true"]
-        check(code == 2 and not bridge.sent and not kept and asked["discover"] == 0,
-              "`fragment --write --apply` is refused before Revit is asked anything "
-              "(exit %s, sent %r)" % (code, bridge.sent))
-        check("no proof" in out.getvalue() and "Nothing was sent to Revit" in out.getvalue(),
-              "and the refusal says no proof is recorded, and that nothing was sent")
+        check(code == 0 and not kept
+              and [a.get("apply") for a in bridge.args] == ["ask"],
+              "`fragment --write --apply` is never kept unasked: it goes behind "
+              "Revit's Keep or Discard box, D-246 (exit %s, applies %r)"
+              % (code, [a.get("apply") for a in bridge.args]))
 
     check(current(proof_of(proven_one)),
           "the card itself was never touched: read again, its proof still stands")
 
 
 def held_on_purpose(names):
-    """Section 7c - a card HELD at DRAFT on purpose is refused in words that
-    say so, and never in words saying no proof stands behind it (row 5b-1960,
+    """Section 7c - a card HELD at DRAFT on purpose, where it is still refused
+    (declared anything but MODIFY - D-246), is refused in words that say so, and never in words saying no proof stands behind it (row 5b-1960,
     issue #1209).
 
     A held card carries `proof-held:` - the reason it waits, which
@@ -492,13 +486,17 @@ def held_on_purpose(names):
 
     def held(**more):
         found = {"status": "DRAFT", "stale": False, "proof": True,
-                 "date": "2026-11-02", "risk": "MODIFY", "proof_held": why}
+                 "date": "2026-11-02", "risk": "PUBLISH", "proof_held": why}
         found.update(more)
         return refusal("SOME_CAPABILITY", found) or ""
 
+    check(held(risk="MODIFY") == "",
+          "a held DRAFT declared MODIFY is not refused: it goes behind Revit's box "
+          "like any unproven MODIFY card (D-246)")
     standing = held()
     check("SOME_CAPABILITY" in standing and "Nothing was sent to Revit" in standing,
-          "a held DRAFT is still refused, by name, saying nothing was sent")
+          "a held DRAFT declared PUBLISH is still refused, by name, saying nothing "
+          "was sent")
     check("held" in standing and why in standing,
           "the refusal says it is held, and quotes the card's own reason")
     check("no recorded proof stands behind" not in standing
@@ -507,11 +505,9 @@ def held_on_purpose(names):
           "first - its proof stands")
     check("still matches its code" in standing and "2026-11-02" in standing,
           "it says its recorded proof, and that proof's date, still match its code")
-    check("Article 11" in standing and "D-117" in standing,
-          "and why it is refused all the same: a change is kept only from a PROVEN "
-          "card (D-117, Article 11)")
-    check("try-once" in standing and "D-119" in standing,
-          "a held DRAFT declared MODIFY is still a DRAFT: its one try is named")
+    check("Article 11" in standing and "D-246" in standing,
+          "and why it is refused all the same: Revit's box cannot take back a "
+          "file written (D-246, Article 11)")
 
     moved = held(stale=True)
     check(why in moved and "D-30" in moved and "still matches" not in moved,
@@ -526,11 +522,11 @@ def held_on_purpose(names):
           "a reason folded over lines in the card is quoted as one sentence")
 
     plain = refusal("SOME_CAPABILITY", {"status": "DRAFT", "stale": False,
-                                        "risk": "MODIFY"}) or ""
+                                        "risk": "PUBLISH"}) or ""
     check("held" not in plain and "no recorded proof stands behind its code" in plain,
-          "a DRAFT with no hold reads as it did")
+          "a DRAFT PUBLISH card with no hold reads as it did")
     retired = refusal("SOME_CAPABILITY", {"status": "DEPRECATED", "stale": False,
-                                          "risk": "MODIFY", "proof_held": why}) or ""
+                                          "risk": "PUBLISH", "proof_held": why}) or ""
     check(why not in retired and "DEPRECATED" in retired,
           "a hold on a retired card is history, not why it is refused - not quoted")
 
@@ -566,12 +562,10 @@ def held_on_purpose(names):
           "proof_of reads the card's hold, and its proof as standing - found %r"
           % ({k: found.get(k) for k in ("status", "stale", "proof_held")},))
     kept = [a.get("name") for a in bridge.args if a.get("apply") == "true"]
-    check(code == 2 and not bridge.sent and not kept,
-          "`fragment --write --apply` is still refused before Revit is asked "
-          "(exit %s, sent %r)" % (code, bridge.sent))
-    check("held" in out.getvalue() and why in out.getvalue()
-          and "no recorded proof stands behind" not in out.getvalue(),
-          "and the refusal it prints says held, with the reason")
+    check(code == 0 and not kept and [a.get("apply") for a in bridge.args] == ["ask"],
+          "`fragment --write --apply` of a held MODIFY card goes behind Revit's "
+          "box, never kept unasked (exit %s, applies %r)"
+          % (code, [a.get("apply") for a in bridge.args]))
     check(current(proof_of(proven_one)),
           "the card itself was never touched: read again, its proof still stands")
 
@@ -1166,7 +1160,7 @@ def main():
         return 1
     print("PASSED - Admin and Publish reach Revit only as their own operations, the "
           "add-in decides by the owner's switch, no batch reaches any export-*, and "
-          "nothing without a standing proof is sent to be kept.")
+          "nothing without a standing proof is kept unasked (D-246).")
     return 0
 
 

@@ -12,13 +12,27 @@ implementation, compiling and checking.
 The modeller is not a developer. Report in Revit words - ducts, views, sheets, parameters - and name
 file paths only in the part of the report written for whoever reviews the change.
 
+## Asked first - D-246
+
+**Nothing is written before the modeller says yes.** Before you fix a tool or make a new one, the chat
+that called you has asked them in one line - *"The tool for X has a mistake: what is wrong. May I fix it?"*
+or *"No tool does this job yet. May I make one?"* ([D-246](../../docs/decisions/D-246.md) item 5). If you
+cannot see that yes in your brief, say so and stop.
+
+**After you hand it back**, the chat tries it in a fresh file Heron opens - a new project or family, never
+the modeller's model - and then uses it on their model from this working copy's command line
+(`fragment <name> --write --apply`), which sends an unproven card behind Revit's Keep or Discard box on
+the saved model in front (D-246 items 2 and 6). PROVEN stays a label; the pull request follows for the
+owner to merge.
+
 ## You run it once, this way, and the modeller judges it
 
 **Untested code never touches a live model unprotected** ([Article 11](../../HERON_CONSTITUTION.md), with
 its one exception, [D-119](../../docs/DECISIONS.md)). What you write is DRAFT until it has been proved
-against a named model with a negative case ([D-30](../../docs/DECISIONS.md)) - and **at runtime only a
-KEPT change is stopped**: `revit_change` refuses a DRAFT ([D-117](../../docs/DECISIONS.md)), while
-`revit_read` - given the capability by name - and a rolled-back run still run it. So the rule is yours
+against a named model with a negative case ([D-30](../../docs/DECISIONS.md)) - and **at runtime a KEPT
+change from it always goes behind Revit's Keep or Discard box**: `revit_change` sends a DRAFT as `"ask"`
+([D-246](../../docs/decisions/D-246.md), which superseded D-117's refusal), while `revit_read` - given the
+capability by name - and a rolled-back run run it as before. So the rule is yours
 to keep, and your tool list is built to keep it: no Heron tool here reaches Revit.
 
 **The one run you may start is D-119's**, and [D-122](../../docs/DECISIONS.md) says who does what in it:
@@ -174,4 +188,5 @@ compile is not a proof.
 - Never run it on a model except once through `try-once`, only when the modeller asks - and never raise
   its status.
 - Never invent the modeller's words as utterances, or weaken one to win a routing rank.
-- Never copy another project's code, names or wording into Heron."""
+- Never copy another project's code, names or wording into Heron.
+"""

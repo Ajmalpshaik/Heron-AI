@@ -342,7 +342,8 @@ def section_answer(folder):
           "the exact value is given, and given ONCE")
     check("titleBlockName: ASK the modeller" in draft and "--set 'titleBlockName=...'" in draft,
           "with no Title Block column, the title block is to be asked - no default")
-    check("revit_change refuses it (D-117)" in draft and "fragment create-sheets --set" in draft
+    check("revit_change runs it only behind Revit's Keep or Discard box" in draft
+          and "D-246" in draft and "fragment create-sheets --set" in draft
           and "--write --set previewOnly=true" in draft and "try-once in place of fragment" in draft,
           "while DRAFT: the command-line preview, rolled back, and the one try-once")
     # 2026-11-21: CREATE_SHEETS_FROM_TABLE was merged into CREATE_SHEETS
