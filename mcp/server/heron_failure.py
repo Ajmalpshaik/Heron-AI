@@ -371,7 +371,7 @@ _KNOWN = {
     "worksets_unreadable": (REFUSED, FIX_FIRST,
                           "Revit would not list the worksets - nothing was changed"),
 
-    # --- a DRAFT's one run behind Keep or Discard (D-119), refused above the
+    # --- an unproven tool's run behind Keep or Discard (D-119, D-246), refused above the
     # transaction group, so each knows nothing was written ---------------------
     "ask_needs_change_path": (REFUSED, STOP,
                           "Keep or Discard is offered only for a change to the model, never "
@@ -381,7 +381,7 @@ _KNOWN = {
                           "seen before keeping it - nothing ran"),
     "ask_needs_saved_model": (REFUSED, FIX_FIRST,
                           "the model has never been saved or has unsaved changes, and a "
-                          "never-proved tool runs only on a saved model - nothing ran"),
+                          "tool not proved yet runs only on a saved model (D-121, D-246) - nothing ran"),
 
     # --- D-142: the delete box, asked for any kept change that deletes. The
     # first run is rolled back before the box goes up, so each of these knows

@@ -509,7 +509,8 @@ OUTCOMES = (
     (REFUSED,
      "Heron or Revit looked at what was asked and said no; do what the reply "
      "says or tell the modeller, and never get round it another way",
-     "A switch that is off, a capability that is not proved, the wrong door, "
+     "A switch that is off, a capability that is not proved and whose work "
+     "Revit's Keep or Discard box cannot take back (D-246), the wrong door, "
      "the wrong model, a card Heron cannot read - or an answer from another "
      "model, which Heron would not show. Or the capability itself said no and "
      "made nothing, in a change Revit kept with no change counted (D-168, row "
