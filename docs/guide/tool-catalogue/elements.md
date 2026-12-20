@@ -1428,7 +1428,7 @@ Other ways to ask: *"cut the floor parts at grid lines A and B"* · *"split the 
 
 **What it does:** make a new type as a copy of the type these use, under a new name.
 
-Makes a new type by copying the type the elements given use - or a type picked or named as Family: Type - under a new name: a new duct or wall type, a new size in a door or diffuser family. The copy is exact; setting its sizes or other values, and moving elements onto it, are separate steps. When the elements use more than one type, the types are named and nothing is made, and forty elements of one type still make one new type.
+Makes a new type by copying the type the elements given use - or a type picked or named as Family: Type - under a new name: a new duct or wall type, a new size in a door or diffuser family, a new filled region type made from the one the family has (a solid fill colour is then set on the copy). The copy is exact; setting its sizes or other values, and moving elements onto it, are separate steps. When the elements use more than one type, the types are named and nothing is made, and forty elements of one type still make one new type.
 
 | | |
 |---|---|
