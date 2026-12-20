@@ -42,11 +42,9 @@ purpose: |
   offered beside ordinary placing, warning and saving requests:
   PLACE_FAMILY_ON_FACE, PLACE_HOSTED_FAMILY, READ_MODEL_WARNINGS and
   SAVE_DOCUMENT - each stage served gives their status too. A change goes
-  through revit_change, a read through revit_read. A DRAFT capability that
-  CHANGES the model runs through revit_change behind Revit's Keep or Discard
-  box, on the saved model in front, whatever Ask to Keep says (D-246, D-121);
-  one of Publish or Admin risk is refused until it is proved. A DRAFT READ
-  runs through revit_read and says DRAFT - confirm what matters another way.
+  through revit_change, a read through revit_read. A DRAFT capability runs as
+  a PROVEN one does - a status is a label (D-249) - and its answer says DRAFT,
+  so confirm what matters.
   "-> no Heron tool yet:" is a step Heron cannot do: it says what the modeller
   does by hand.
 
@@ -277,9 +275,8 @@ purpose: |
   5. THEN THE PLAN: read it back, and move that one alone by what is left.
      -> MOVE_ELEMENTS (PROVEN, version 5): offset= what is left, "x, y, 0" in
         millimetres, expect_from="filter-elements-by-id where elementIds=<its
-        id>", once per copy. Were it DRAFT, revit_change would run it behind
-        Keep or Discard (D-246); or give the modeller the offset to move
-        it with Revit's Move. `partly` or
+        id>", once per copy. Were it DRAFT, it would run the same (D-249); or
+        give the modeller the offset to move it with Revit's Move. `partly` or
         `blocked` means a host or a constraint held it - say so.
   6. THEN THE TURN, each one alone.
      -> FILTER_ELEMENTS_BY_ID (PROVEN), elementIds= that unit's id - digits,
@@ -410,7 +407,7 @@ purpose: |
   2. Try the delete and put it back - Revit's own count, before the yes
      (Q-105, the owner's answer of 2026-12-03).
      -> SELECT_BY_PARAMETER_VALUE (PROVEN), fresh, of the OLD name in Stage
-        0's categories; then DELETE_ELEMENTS (DRAFT, version 7, row 5b-2263 - refused until Group QV9 is run) through revit_change
+        0's categories; then DELETE_ELEMENTS (DRAFT, version 7, row 5b-2263) through revit_change
         with dry_run=true and expect_from="select-by-parameter-value where
         matchText=<old family>". Revit deletes them, Heron reads what went,
         and Revit puts it all back - nothing is kept and no box is shown.
@@ -428,7 +425,7 @@ purpose: |
   4. Delete.
      -> SELECT_BY_PARAMETER_VALUE (PROVEN), fresh, of the OLD name in Stage
         0's categories - expect_from names the ONE call that ran last, and
-        that was the dry run; then DELETE_ELEMENTS (DRAFT, version 7, row 5b-2263 - refused until Group QV9 is run), expectedCount=
+        that was the dry run; then DELETE_ELEMENTS (DRAFT, version 7, row 5b-2263), expectedCount=
         the dry run's `deleted` count and expect_from="select-by-parameter-value
         where matchText=<old family>" - never without the expect_from,
         which deletes whatever is selected in the window.
@@ -592,7 +589,7 @@ preconditions:
   - the modeller has said whether the tags are copied by Heron or re-tagged by the modeller
   - one new one has been placed, read back and shown to the modeller before the rest
   - the modeller has said yes to deleting the old families, by name and the count a dry run of the delete gave, with every dependent named and every dimension that will be deleted or cut named by view, for that one delete, and DELETE_ELEMENTS is given that count as expectedCount
-  - a step whose capability is DRAFT - the list of uses served beside this method says which - runs through revit_change behind Revit's Keep or Discard box when it CHANGES the model, on the model saved first (D-246, D-121); a DRAFT READ runs and says DRAFT, so confirm what matters another way
+  - a step whose capability is DRAFT - the list of uses served beside this method says which - runs as a PROVEN one does (D-249), and its answer says DRAFT, so confirm what matters
 
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 

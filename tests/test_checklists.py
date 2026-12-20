@@ -441,6 +441,7 @@ class _FakeServer(object):
             KEEPABLE_STATUSES = ("PROVEN", "PRODUCTION")
             held_reason = staticmethod(real_client.held_reason)
             held_proof = staticmethod(real_client.held_proof)
+            proven_now = staticmethod(real_client.proven_now)
 
             @staticmethod
             def proof_of(folder):
@@ -588,8 +589,10 @@ def server(home):
           "the lock is taken inside one check's ask - never around the whole list")
     draft = _FakeServer(fake.replies, status="DRAFT")
     answer = lifted(draft)["_run_checklist"](checklist)
-    check(not draft.sent and all(r["state"] == "not run" and "DRAFT" in r["why"] for r in answer["rows"]),
-          "a DRAFT capability is NOT RUN, and nothing is sent")
+    check(draft.sent and all(r["state"] != "not run" and "not proven yet" in r["why"]
+                             for r in answer["rows"]),
+          "a DRAFT capability RUNS - a status is a label (D-249) - and each row says "
+          "it is not proven yet")
     gone = _FakeServer(fake.replies, bound=False)
     answer = lifted(gone)["_run_checklist"](checklist)
     check(not gone.sent and all("not connected" in r["why"] for r in answer["rows"])

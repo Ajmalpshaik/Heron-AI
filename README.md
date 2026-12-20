@@ -176,10 +176,10 @@ You type; Claude Code asks Heron which tool fits; Heron runs it inside Revit in 
 
 ### What keeps the model safe
 
-Heron only reads until **Changes** is on ([D-19](docs/DECISIONS.md)). A change from a tool that is not
-`PROVEN` yet always goes behind Revit's **Keep or Discard** box ([D-246](docs/decisions/D-246.md)); from a
-`PROVEN` tool, Revit asks first with **Ask to Keep** on ([D-126](docs/DECISIONS.md)); and Ctrl+Z takes
-the whole change back.
+Heron only reads until **Changes** is on ([D-19](docs/DECISIONS.md)). Revit asks **Keep or Discard**
+first while **Ask to Keep** is on ([D-126](docs/DECISIONS.md)), and Ctrl+Z takes the whole change back.
+A tool's status - `DRAFT` or `PROVEN` - is a label and changes none of this
+([D-249](docs/decisions/D-249.md)).
 → [What keeps the model safe](docs/guide/safety.md)
 
 ### Status

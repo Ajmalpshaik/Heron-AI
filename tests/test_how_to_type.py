@@ -510,6 +510,12 @@ def main():
         def fragment_needs(_path):
             return TwoElements().needs()
 
+        @staticmethod
+        def card_path(root, name, *rest):
+            # D-248: the server finds a card through the bridge's card_path;
+            # no local tool here, so it is the checkout's own folder.
+            return os.path.join(root, "brain", "fragments", name, *rest)
+
     alone = lift(server, BY_ID + ["_contract_lines"],
                  {"os": os, "io": io, "sys": sys, "bridge": OneFragment,
                   "_repo_root": lambda: ROOT,

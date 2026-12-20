@@ -77,6 +77,8 @@ if BRAIN not in sys.path:
 # What a person is told to install - the pinned lock on Windows (rows 5b-944,
 # 5b-979). It imports nothing but os, so it loads where PyYAML does not.
 import heron_install as INSTALL                                  # noqa: E402
+# D-248: a tool made or fixed mid-job is read from its local copy while in use.
+import heron_local_tools as LOCAL                                # noqa: E402
 
 
 class BrainUnavailable(Exception):
@@ -3152,7 +3154,7 @@ def proof_status(folder):
         return None
 
     try:
-        frag = FRAGMENT.load(os.path.join(ROOT, "brain", "fragments", folder))
+        frag = FRAGMENT.load(LOCAL.card_path(ROOT, folder))
     except (ValueError, OSError):
         return None
 
@@ -3191,7 +3193,7 @@ def proof_build(folder, current):
     except ImportError:
         return None
     try:
-        frag = FRAGMENT.load(os.path.join(ROOT, "brain", "fragments", folder))
+        frag = FRAGMENT.load(LOCAL.card_path(ROOT, folder))
     except (ValueError, OSError):
         return None
     state, changed, recorded = frag.proof_build_state(current)
@@ -3246,7 +3248,7 @@ def result_units(folder):
     """
     try:
         import heron_fragment as FRAGMENT
-        frag = FRAGMENT.load(os.path.join(ROOT, "brain", "fragments", folder))
+        frag = FRAGMENT.load(LOCAL.card_path(ROOT, folder))
     except (ImportError, ValueError, OSError):
         return {}
     found = {}
@@ -3268,7 +3270,7 @@ def refusal_names(folder):
     """
     try:
         import heron_fragment as FRAGMENT
-        frag = FRAGMENT.load(os.path.join(ROOT, "brain", "fragments", folder))
+        frag = FRAGMENT.load(LOCAL.card_path(ROOT, folder))
     except (ImportError, ValueError, OSError):
         return ()
     return tuple(str(entry.get("name")) for entry in frag.provides()
@@ -3301,7 +3303,7 @@ def proof_scope_line(capability, folder, current, path):
     try:
         import heron_fragment as FRAGMENT
         import heron_matrix as MX
-        frag = FRAGMENT.load(os.path.join(ROOT, "brain", "fragments", folder))
+        frag = FRAGMENT.load(LOCAL.card_path(ROOT, folder))
     except (ImportError, ValueError, OSError):
         return ""
     said = []
@@ -3436,7 +3438,7 @@ def fragment_contract(folder):
     except ImportError:
         return None
     try:
-        frag = FRAGMENT.load(os.path.join(ROOT, "brain", "fragments", folder))
+        frag = FRAGMENT.load(LOCAL.card_path(ROOT, folder))
     except (ValueError, OSError):
         return None
     needs = frag.needs()

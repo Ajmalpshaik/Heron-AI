@@ -412,9 +412,9 @@ the library.**
   window ([D-150](decisions/D-150.md)) — `write.enabled`, **`false`** by default whatever the fragment
   says ([D-19](DECISIONS.md)).
 - With it on, a change from the chat runs inside one named `TransactionGroup` that is one entry in
-  Revit's undo list. One from a capability no current proof stands behind runs only behind Revit's
-  Keep or Discard box, and is refused when it is `PUBLISH` or `ADMIN` ([D-246](decisions/D-246.md), which superseded
-  [D-117](DECISIONS.md)).
+  Revit's undo list, whatever the capability's status - a label that gates nothing; a `PUBLISH` or
+  `ADMIN` one also needs its own switch ([D-249](decisions/D-249.md), after [D-246](decisions/D-246.md), which
+  superseded [D-117](DECISIONS.md)).
 - While **Ask to Keep** is on, Revit shows the change and asks **Keep or Discard** before it is kept
   ([D-126](DECISIONS.md), [D-138](DECISIONS.md)).
 - **All six rows of [Group D](needs-checking/group-d.md) passed on 2026-10-17 in Revit 2024** — `D3`,
@@ -423,7 +423,7 @@ the library.**
   (golden `G-12`).
 
 A fragment marked `DRAFT` **is not proven as it stands** — it is new, or its code changed under its
-proof — and `revit_change` refuses it. It may run once on the saved model in front, behind the same Keep
+proof — and `revit_change` refuses it. It may run once on the model in front, behind the same Keep
 or Discard box, when you ask ([D-119](DECISIONS.md), [D-121](DECISIONS.md)). Derive how many are which
 rather than believing any number typed here:
 
