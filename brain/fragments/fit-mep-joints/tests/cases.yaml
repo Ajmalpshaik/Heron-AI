@@ -22,7 +22,35 @@ positive:
       a TEE whose main is the in-line pair, whatever order the runs were found
       in
 
+  # VERSION 5 (row 5b-2304). Each of these FAILS on version 4.
+  - given: >
+      a 450x250 rectangular main joined at BOTH ends (to an elbow and a
+      transition, say), and a round 200 branch drawn square to it whose open
+      end sits 10 mm INSIDE the main's side face, both runs handed in,
+      tolerance 15 mm, dry run
+    expect: >
+      ONE tap, fitted 1, created its id; `tapNotes` names the tap, the branch
+      and the main, and says it came from the main's type's Junctions rule; the
+      main keeps its two end points and both its joins. Version 4 counted the
+      end free and refused "no open end ... nothing here to join"
+  - given: the same branch with its end ON the main's face (0 mm), and again coming down onto the main's TOP face
+    expect: a tap each time, the main not cut
+  - given: the same branch with its end on the main's CENTRELINE (version 4's case)
+    expect: a tap, as in version 4
+
 negative:
+  # VERSION 5 (row 5b-2304).
+  - given: >
+      the same branch with its end 40 mm OUTSIDE the main's side face,
+      tolerance 15 mm
+    expect: >
+      fitted 0 and `refused` names the nearest open end, its run, and "40 mm
+      outside the side of run" the main - nothing moved
+  - given: >
+      a round duct lying ALONGSIDE the main, its end inside the main's section
+      but pointing along it (parallel, overlapping)
+    expect: >
+      no tap - it does not face the main; `refused` says "does not face it"
   - given: >
       version 4 (row 5b-2271) - two pipe ends in line, the same size, on a
       pipe type whose Unions rule points at a pipe-fitting family with NO

@@ -56,6 +56,19 @@ positive:
       only) - no terminal taps a pipe, no head branches to a duct
 
 negative:
+  # VERSION 5 (row 5b-2305). FAILS on version 4, which said "tapped into ...
+  # 742 mm away" with nothing made.
+  - given: >
+      a grille whose collar is about 740 mm below a 450x250 supply main, not
+      on its face, handed in with the main, dry run
+    expect: >
+      connected 0; the terminal in `needsDrop`; `refused` says Revit joined it
+      straight to the duct with no fitting while its connector is about
+      600 mm off the duct's face, and that it was TAKEN BACK - it needs a drop
+  - given: a side-wall grille whose collar sits ON the duct's side face
+    expect: >
+      connected 1, `created` empty, and the finding says "seated straight on
+      the face of duct ... no tap fitting made" - never "tapped"
   # VERSION 2, from CREATE_FIXTURE_BRANCHES.
   - given: the two sprinklers with maxDistanceMm 300
     expect: >

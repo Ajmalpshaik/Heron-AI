@@ -9,9 +9,22 @@ semantic-identity: "tap these diffusers into the duct running past them, or pipe
 kind: action
 domain: revit.mep
 capability: CONNECT_AIR_TERMINALS
-version: 4
+version: 5
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 5 (2026-12-20, row 5b-2305) - A JOIN ACROSS A GAP IS TAKEN BACK, AND
+# THE WORDS FOLLOW WHAT WAS MADE. On the owner's real model (Revit 2024) a dry
+# run on a grille's collar 742 mm from the main came back "tapped into ...
+# 742 mm away" with nothing made. Revit's own API notes say
+# ConnectAirTerminalOnDuct joins a terminal straight to the duct with NO tee or
+# takeoff, on the duct's face: here the terminal had not moved and was still
+# reported joined across 742 mm of air. Now a terminal joined straight to the
+# duct must have its connector inside the duct's section or within 5 mm of its
+# face; further, the join is rolled back, the terminal named in `needsDrop`
+# and `refused` gives the gap. A kept direct join is reported "seated straight
+# on the face ... no tap fitting made", never "tapped"; a join through a
+# fitting names the fitting. Still DRAFT (D-30).
 
 # VERSION 4 (2026-12-03, the owner's answers on GitHub issue #922, rows
 # 5b-187 and 5b-1570) - NOTHING HERE MOVES A TERMINAL, AND CONNECT_INTO_MAIN
