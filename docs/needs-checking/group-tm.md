@@ -32,3 +32,19 @@ session is shared.
 | **TM7** | A flex PIPE, points left out | as TM1 |
 | **TM9** | **Room warning.** The QPDC field layout: d200, branch end facing +Y, neck facing -Y 164 mm lower, 237 mm apart in Y - then the same at 347 mm | 237: a *NOT ENOUGH ROOM* finding (under 300 mm = 1.5 x d200). 347: none, and the flex shows in a view image. Field result 2026-12-20: at 237 the 2-, 4- and 6-point flexes all drew badly; at 347 a 2-point flex drew fine |
 | **TM8** | **Revit 2020** (D-131) | TM1 to TM6 answer the same |
+
+### Run 2026-12-20, Revit 2024 (session 5652) - on a scratch copy only
+
+`%TEMP%\heron-work\flex-vertices\Flex Vertices Test.rvt` (disk copy of the flex-rect scratch, never QPDC).
+Set up with CREATE_MEP_RUNS (kept in the scratch only): seven d200 "Round Duct: Taps / Short Radius" stubs on
+Supply Air, Level 1, and four "Flex - Round" flexes joined to them (7 joints, gap 0): A 976173 - ends 237 mm apart
+in Y, 164 mm drop, end facing +Y / -Y (the QPDC layout), 4 points; B 976176 - the same at 347 mm; C 976179 - ends
+in line facing each other 500 mm apart, kinked 4 points; D 976182 - joined at its first end only. RESHAPE_FLEX was
+run from this branch with `heron_bridge_client.py fragment reshape-flex --write` (rolled back), the flex handed on
+from FILTER_ELEMENTS_BY_ID by `--expect-from`.
+
+- **TM0 PASS** - view image of A before: almost no flex body between the stubs; B at 347 mm shows a body.
+- **TM1 + TM9 (237) PASS**, rolled back - A: smooth, leads 96.1 mm ("asked 200, cut to a third of the 288.2 mm
+  between the ends"), 4 points -> 11, length 328.8 -> 387.1 mm; first end still joined to 976138 gap 0 mm faces
+  (0,-1,0) lines up; last end still joined to 976141 gap 0 mm faces (0,1,0) lines up; NOT ENOUGH ROOM given
+  ("only 237 mm ... under 1.5 x its 200 mm size (300 mm)").
