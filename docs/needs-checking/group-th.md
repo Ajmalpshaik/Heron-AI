@@ -37,3 +37,14 @@ The cases are in each card's `tests/cases.yaml` (`create-mep-runs` version 5, `r
 | **TH4** | **On a circuit, and the negative.** Create Power Circuit on the unit by hand (Systems > Power), then REPORT_CONNECTORS again | Its fact line reads *"on circuit "<name>" (id ...), no physical joint"*; no grading line for it; `electricalOffCircuit` 0. The duct connectors grade word for word as version 5 did |
 
 **Promotion waits on TH1 to TH4.** The owner signs both cards (D-30); nobody else may.
+
+### Run 2026-12-20, Revit 2024 session 5652, Flow Bar load test (create-mep-runs v5)
+
+- **Signed and promoted** by Ajmal PS ("Prove the duct tool"): a d250 Supply Air run, `joinEnds` true, first
+  point on the Supply flow bar's top inlet (942892) - `joined` 1, gap 0.1 mm, `systemsRemoved` empty; tracked
+  1 / 2 / 3 segments for 2 / 3 / 4 points (D-53). All rolled back.
+- **TH2 met**, rolled back: the same run with `joinEnds` left out - `joined` 0, `systemsRemoved` empty, no
+  "Revit removed" sentence.
+- **Still owed:** TH1's exact case (two runs onto a unit with two duct connectors, KEPT, with the run record's
+  deleted count) - the 5b-2282 "2 deleted" question is not answered by a single air terminal; TH3/TH4
+  (REPORT_CONNECTORS); Revit 2020 for version 5.

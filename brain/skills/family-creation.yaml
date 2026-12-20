@@ -1773,8 +1773,7 @@ purpose: |
      joined to a real pipe or duct of its size (section 0 q); an in-line
      accessory also seen in a SECTION across the pipe, where a roll about
      the pipe axis shows (Stage 7).
-     -> CREATE_MEP_RUNS (DRAFT, version 5 - refused in chat until
-        NEEDS-CHECKING TH proves it, D-117) draws a duct or pipe run from the connector's
+     -> CREATE_MEP_RUNS (PROVEN, version 5, Revit 2024 2026-12-20) draws a duct or pipe run from the connector's
         point, size first: `800x200: 0,-280,2943; 0,-1500,2943` or
         `d20: -625,120,2870; -1200,120,2870`. With joinEnds=true it joins the
         run's end to the connector it lands on and names the joint - one
