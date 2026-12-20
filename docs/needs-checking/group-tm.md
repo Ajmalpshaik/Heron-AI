@@ -48,3 +48,19 @@ from FILTER_ELEMENTS_BY_ID by `--expect-from`.
   between the ends"), 4 points -> 11, length 328.8 -> 387.1 mm; first end still joined to 976138 gap 0 mm faces
   (0,-1,0) lines up; last end still joined to 976141 gap 0 mm faces (0,1,0) lines up; NOT ENOUGH ROOM given
   ("only 237 mm ... under 1.5 x its 200 mm size (300 mm)").
+- **TM9 (347) PASS**, rolled back - B: leads 127.9 mm, 4 -> 11 points, 405.8 -> 464.5 mm, both ends still joined
+  (976144 / 976147) gap 0 mm, lines up, and NO room warning.
+- **TM2 PASS**, rolled back - C: "straight - the two ends face each other, so two points", 4 -> 2 points,
+  554.6 -> 500 mm, both ends still joined gap 0 mm.
+- **TM3 PASS**, rolled back - D: joined end still joined to 976156 gap 0 mm; free end at 56000,900,2700 "not
+  joined (it was not before)", not moved, faces (0,0.614,-0.789), lines up.
+- **TM4 PASS**, rolled back - A with `points=50000,600,3000; 50000,640,2836`: "through the 2 point(s) given",
+  4 points, both ends still joined gap 0 mm; NOT ENOUGH ROOM given again.
+- **TM5 PASS** - rigid duct 976138: refused "no flex duct or flex pipe was handed in", notReshaped names it.
+- **TM6 PASS** - A with `maxLengthMm=100`: threw "the new shape measures at least 385.3 mm, over the 100 mm
+  limit given", NOTHING kept.
+- **Extra negative PASS** - A and B with `points=` one point: refused "points were given and 2 flexes were
+  handed in".
+- **NOT RUN:** a KEPT reshape pictured in 3D (session 5652 was held by another chat), TM7 flex pipe, TM8
+  Revit 2020. Still owed: whether the reshaped 237 mm flex draws any better in 3D - the field result says room,
+  not points, is the cure, so the warning is the main help there.
