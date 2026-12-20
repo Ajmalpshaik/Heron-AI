@@ -34,14 +34,11 @@ purpose: |
   what the modeller does by hand, or what is asked. Every Heron change is one
   entry in Revit's undo list.
 
-  A PROVEN CHANGE runs through revit_change. A DRAFT CHANGE - THE DRAFT ROUTE
-  - runs through revit_change too, behind Revit's Keep or Discard box on the
-  model in front, whatever Ask to Keep says (D-246, D-248): the
-  modeller sees the bars in Revit and keeps them or not. For the modeller
-  this means: a DRAFT placing tool - the list served after this method says
-  which - adds its bars from the chat, and asks every time. A READ -
-  CHECK_REBAR_AGAINST_SPEC, REPORT_HOST_REBAR - is run by revit_read
-  whatever its status, keeps nothing, and says so when it is DRAFT.
+  A CHANGE runs through revit_change, DRAFT or PROVEN alike - a status is a
+  label (D-249): a DRAFT placing tool - the list served after this method says
+  which - adds its bars from the chat as a PROVEN one does, and its answer
+  says DRAFT. A READ - CHECK_REBAR_AGAINST_SPEC, REPORT_HOST_REBAR - is run by
+  revit_read whatever its status, keeps nothing, and says so when it is DRAFT.
 
   STEPS OTHER METHODS NAME. Before 2026-11-28 this method had steps 0 to 9:
   step 0 is Stage 0 item 1; step 1 is Stage 0 item 2; step 2 is Stage 1
@@ -144,11 +141,10 @@ purpose: |
      -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN) with inViewOnly the view he
         names and category - or several in categories - Structural Columns,
         Structural Framing, Structural Foundations, Floors or Walls.
-  2. KEEP OR DISCARD - say which it will be, before item 3 and Stage 3. The
-     box is certain for a DRAFT card (D-246). For a PROVEN card through
-     revit_change Revit asks only while the owner's Ask to Keep is
-     on - it is OFF as installed (D-138), and with it off the bars are KEPT
-     AT ONCE, one undo entry.
+  2. KEEP OR DISCARD - say which it will be, before item 3 and Stage 3.
+     Through revit_change, DRAFT or PROVEN (D-249), Revit asks only while the
+     owner's Ask to Keep is on - it is OFF as installed (D-138), and with it
+     off the bars are KEPT AT ONCE, one undo entry.
      -> revit_health says which way it is set for that Revit (built, not yet
         run in Revit - Group NP); where its line says that Revit's Heron does
         not say, or could not be read, ask the modeller.
@@ -172,7 +168,8 @@ purpose: |
      with more than 4 bars ("3x3" - bars on each face along the width x
      along the depth), ties "<bar type> @ <spacing>" and the tie hook,
      asked.
-     -> PLACE_COLUMN_REBAR (DRAFT): the DRAFT route above, behind the box.
+     -> PLACE_COLUMN_REBAR (DRAFT), through revit_change as a PROVEN one
+        (D-249).
   3. Footings - pad footings and pile caps: bottom and top layers along the
      length and the width, and WHICH LAYER SITS OUTERMOST, asked.
      -> PLACE_FOOTING_REBAR (PROVEN).
@@ -183,19 +180,19 @@ purpose: |
   5. A strip of bars along an edge or a line.
      -> PLACE_PATH_REINFORCEMENT (PROVEN).
   6. Welded mesh - the fabric sheet type by its exact name.
-     -> PLACE_FABRIC_REINFORCEMENT (DRAFT): the DRAFT route above, behind
-        the box.
+     -> PLACE_FABRIC_REINFORCEMENT (DRAFT), through revit_change as a PROVEN
+        one (D-249).
   7. One bar or set of a chosen shape - an extra bar over a support, an L
      starter bar - the shape and points asked.
      -> PLACE_REBAR (PROVEN).
   8. Couplers, when the spec gives them - capping a bar's end, or joining
      two bars that meet end to end - in the coupler type the modeller names.
      -> PLACE_REBAR_COUPLERS (PROVEN).
-  A PROVEN card runs through revit_change, and Revit asks Keep or Discard
-  when the owner's Ask to Keep switch is on; a DRAFT one by the route above.
-  While Revit's Keep or Discard box is open no chat tool reaches Revit - the
-  modeller looks in Revit, where the new rebar is selected and shown, and
-  chooses; Stages 4 and 5 run after Keep.
+  A card runs through revit_change, DRAFT or PROVEN (D-249), and Revit asks
+  Keep or Discard when the owner's Ask to Keep switch is on. While Revit's
+  Keep or Discard box is open no chat tool reaches Revit - the modeller looks
+  in Revit, where the new rebar is selected and shown, and chooses; Stages 4
+  and 5 run after Keep.
   Report: sets placed per host kind, every host skipped and why.
 
   STAGE 4 - CHECK AGAINST THE SPEC - READ, NOTHING CHANGED
@@ -259,8 +256,6 @@ purpose: |
     * Compute or assume a code value - an anchorage, a lap, a cover, a
       spacing.
     * Decide that a letter means a size or a steel grade.
-        * Keep a DRAFT placing tool's bars without Revit's Keep or Discard box.
-
     * Say reinforcement is compliant, adequate or OK to build.
     * Reverse a change with a second change.
   And Heron's own: taking existing rebar out is a delete - the modeller's
@@ -279,7 +274,7 @@ purpose: |
     4. Sets placed, and every host skipped and why.
     5. Each check: MEETS, DOES NOT MEET (both values), NOT CHECKED (why).
     6. The read-back counts beside what was placed.
-    7. Every step done by hand, through the DRAFT route, or skipped.
+    7. Every step done by hand, by a DRAFT tool, or skipped.
   Only report COMPLETED when every host asked for is placed, checked and read
   back. Otherwise PARTIALLY COMPLETED or FAILED, with the reason.
 

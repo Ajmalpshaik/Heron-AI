@@ -32,13 +32,10 @@ purpose: |
   the list of uses served after this method gives each one's status now, and
   that list wins. A change goes through revit_change, a read through
   revit_read. "-> no Heron tool yet:" is a step Heron cannot do - it says
-  what the modeller does by hand, or what is asked. A DRAFT capability that
-  CHANGES the model, or a card whose proof is older than its code, runs
-  through revit_change behind Revit's Keep or Discard box, on the model
-  in front, whatever Ask to Keep says (D-246, D-248); one of Publish or Admin
-  risk is refused until it is proved. A DRAFT READ is not refused: revit_read
-  runs it and says DRAFT, so confirm what matters another way. Every Heron
-  change is one entry in Revit's undo list.
+  what the modeller does by hand, or what is asked. A DRAFT capability, or a
+  card whose proof is older than its code, runs as a PROVEN one does - a
+  status is a label (D-249) - and its answer says DRAFT, so confirm what
+  matters. Every Heron change is one entry in Revit's undo list.
 
   TWO SWITCHES, AND BOTH THE OWNER'S. Every change needs Changes on in
   Heron's Settings; coordinates and worksets need the Admin switch as well,
@@ -132,11 +129,10 @@ purpose: |
   out, and sets its coordinates by hand if at all.
   1. Link it - origin to origin, unless the modeller says the two files
      already share coordinates.
-     -> LINK_FILES (DRAFT, version 3) - paths, and placement origin or
-        shared - through revit_change, after the modeller's yes for that
-        one link (Article 7); while it is DRAFT, behind Revit's Keep or
-        Discard box on the model in front (D-246, D-248). Or the
-        modeller links it with Revit's own Insert > Link Revit.
+     -> LINK_FILES (DRAFT, version 3) - paths, and placement origin or shared -
+        through revit_change, after the modeller's yes for that one link
+        (Article 7), DRAFT or PROVEN (D-249). Or the modeller links it with
+        Revit's own Insert > Link Revit.
   2. Verify: the link is there and LOADED.
      -> LIST_LINKED_MODELS (PROVEN).
   3. Pin it, when the modeller wants it pinned.
@@ -223,8 +219,6 @@ purpose: |
     * Read `skipped` and every refusal out.
   Heron must never:
     * Assume a name, a height, a bay, a workset or a coordinate.
-        * Keep a link from a DRAFT capability without Revit's Keep or Discard box.
-
     * Make a model workshared, or synchronise with central.
     * Publish coordinates into a link unasked.
   And Heron's own: a refusal that names a switch is the answer, never worked
@@ -301,8 +295,8 @@ needs:
   - LIST_LINKED_MODELS
   - REPORT_LOCATION
   - SET_PROJECT_INFORMATION
-  # Only when the project follows another model - Stage 2. DRAFT: no chat
-  # tool keeps its change, and the modeller links by hand until it is proved.
+  # Only when the project follows another model - Stage 2. DRAFT, and it
+  # runs as a PROVEN one does (D-249).
   # Named here so the list served with the method shows the day it is.
   - LINK_FILES
   # Only when the modeller wants the link, the levels or the grids pinned.

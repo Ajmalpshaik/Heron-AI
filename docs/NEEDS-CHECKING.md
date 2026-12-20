@@ -2011,6 +2011,6 @@ Step 6 is finished, and not before. At that point:
 
 **Its own file:** [`needs-checking/group-tm.md`](needs-checking/group-tm.md)
 
-## Group TQ - a tool made or fixed in a working copy is used at once from the local tools folder, and "Save before unproven tools" starts OFF (D-248) - BUILT, NOT RUN IN REVIT (2026-12-20)
+## Group TQ - a tool made or fixed in a working copy is used at once from the local tools folder, "Save before unproven tools" starts OFF (D-248), and a status gates nothing (D-249) - BUILT, NOT RUN IN REVIT (2026-12-20)
 
 **Its own file:** [`needs-checking/group-tq.md`](needs-checking/group-tq.md)

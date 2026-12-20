@@ -290,6 +290,7 @@
 | [D-246](#d-246--proving-is-a-label-not-a-lock-an-unproven-tool-that-changes-the-model-runs-behind-revits-keep-or-discard-box-and-a-new-or-fixed-tool-is-asked-for-first-and-tried-in-a-fresh-file) | Proving is a label, not a lock: an unproven tool that changes the model runs behind Revit's Keep or Discard box, and a new or fixed tool is asked for first and tried in a fresh file | ⏳ Proposed · 2026-12-20 |
 | [D-247](#d-247--save-before-unproven-tools-d-121s-saved-model-rule-becomes-a-switch-in-herons-settings-on-at-every-revit-start) | Save before unproven tools: D-121's saved-model rule becomes a switch in Heron's Settings, on at every Revit start | ⏳ Proposed - **the owner reads this back before the pull request that carries it merges** · 2026-12-20 |
 | [D-248](#d-248--nothing-waits-a-tool-made-or-fixed-mid-job-is-used-at-once-from-a-local-tools-folder-and-no-save-is-asked-before-an-unproven-tool-runs) | Nothing waits: a tool made or fixed mid-job is used at once from a local tools folder, and no save is asked before an unproven tool runs | ⏳ Proposed - **the owner reads this back before the pull request that carries it merges** · 2026-12-20 |
+| [D-249](#d-249--a-tools-status-is-a-label-and-gates-nothing-as-in-heron-for-autocad-a-draft-tool-runs-as-a-proven-one-does-behind-the-same-padlocks) | A tool's status is a label and gates nothing, as in Heron for AutoCAD: a DRAFT tool runs as a PROVEN one does, behind the same padlocks | ⏳ Proposed - **the owner reads this back before the pull request that carries it merges** · 2026-12-20 |
 
 ## Format
 
@@ -2395,3 +2396,13 @@ A switch, *Save before unproven tools*, in Heron's Settings. ON (at every Revit 
 A tool made or fixed in the middle of a job is put in use from its working copy into a local tools folder in Heron's data home, as DRAFT, and every chat on the PC uses it at once - behind Revit's Keep or Discard box, no proof, pull request or merge first. It steps aside by itself the moment the main Heron folder's card changes. The pull request follows when the modeller says the tool belongs in Heron. *Save before unproven tools* is off at every Revit start and says nothing; on, it is D-121 as before.
 
 **Full record:** [`decisions/D-248.md`](decisions/D-248.md)
+
+## D-249 — A tool's status is a label and gates nothing, as in Heron for AutoCAD: a DRAFT tool runs as a PROVEN one does, behind the same padlocks
+
+**Status:** Proposed - **the owner reads this back before the pull request that carries it merges** · **Date:** 2026-12-20
+**Numbering:** the id `tools/next-id.py` printed free on 2026-12-20, with `origin/main` at `da523a63` ending at D-247 and this branch at D-248.
+**Supersedes, once accepted:** [D-246](decisions/D-246.md) items 2, 3 and 6 · [D-248](decisions/D-248.md) item 8's fresh file · Constitution Articles 9 and 11 where they name an unproven tool
+
+A DRAFT tool - or one whose proof is older than its code - runs exactly as a PROVEN one does: kept as any change is, asked Keep or Discard only while *Ask to Keep* is on, a PUBLISH or ADMIN one run when that padlock is on, its exact words running in one call, its QA check run. Only a card whose file cannot be read is refused. The reply names a tool not proven in one line. A new or fixed tool is asked for, made, put in use, dry-run on the modeller's model, then run.
+
+**Full record:** [`decisions/D-249.md`](decisions/D-249.md)

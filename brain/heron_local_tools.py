@@ -16,7 +16,7 @@ every Heron chat on this PC, without waiting for its pull request (D-248).
 
 WHY THIS EXISTS
 ---------------
-D-246 let an unproven tool run behind Revit's Keep or Discard box. But a new or
+D-246 let an unproven tool run in a chat (D-249: as a proven one does). But a new or
 fixed tool is written in a working copy of its own (D-189), and the modeller's
 chat reads the MAIN Heron folder's cards, so it could not see the tool until
 the pull request merged and the folder was brought up to date. The owner,
@@ -26,7 +26,7 @@ HOW IT WORKS
 ------------
 `use` copies one card folder - fragment.yaml, impl/, tests/ - into
 <Heron data>\\local-tools\\<folder>, sets its status to DRAFT (it is unproven,
-so D-246 keeps every change it makes behind the box), and stamps it with a
+and D-249 runs it as any tool, behind the same padlocks), and stamps it with a
 fingerprint of the card it stands in front of in the main checkout - or "none"
 for a card main has not got.
 

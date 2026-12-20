@@ -32,14 +32,11 @@ purpose: |
   revit_read, a view or a selection on screen through revit_show, and a
   picture through revit_view_image, which is a tool and not a capability.
   "-> no Heron tool yet:" is a step Heron cannot do - it says what the
-  modeller does by hand, or what is asked. A DRAFT capability that CHANGES the
-  model runs through revit_change behind Revit's Keep or Discard box, on the
-  model in front, whatever Ask to Keep says (D-246, D-248); one of
-  Publish or Admin risk is refused until it is proved. A DRAFT READ is not
-  refused: revit_read runs it and its answer says DRAFT, so use it, and
-  because it is unproven, confirm what matters another way. A capability of
-  Admin or Publish risk also needs that switch on, with Changes. Every Heron
-  change is one entry in Revit's undo list.
+  modeller does by hand, or what is asked. A DRAFT capability runs as a PROVEN
+  one does - a status is a label (D-249) - and its answer says DRAFT, so
+  confirm what matters. A capability of Admin or Publish risk also needs that
+  switch on, with Changes. Every Heron change is one entry in Revit's undo
+  list.
 
   THE ORDER IS NOT A PREFERENCE. Each stage hangs off the one before it:
   levels before walls, walls before slabs, slabs before stairs, rooms before
@@ -215,9 +212,9 @@ purpose: |
      not to their centrelines, which leaves the slab half a wall short all
      the way round.
      -> CREATE_FLOOR (DRAFT, version 5 - a structural input added, row
-        5b-1529): revit_change refuses it until NEEDS-CHECKING Group RV is
-        run; say so. Meanwhile the modeller draws it with Revit's own Floor
-        tool.
+        5b-1529): it runs through revit_change as a PROVEN one does (D-249),
+        and its answer says DRAFT; or the modeller draws it with Revit's own
+        Floor tool.
      * A curved edge is written the same way, `arc MX,MY X,Y`; the outside
        face of a curved wall is an arc on the same centre, half the wall's
        thickness further out. An arc ran first through the pre-2022 call
@@ -360,20 +357,20 @@ purpose: |
      Rooms at different ceiling heights - a corridor higher than the rooms
      off it - are separate calls, one per height; or one call per height
      with rooms= the numbers or names at that height.
-     -> CREATE_FROM_ROOM_BOUNDARIES (DRAFT, version 3) with a ceiling type:
-        revit_change refuses it while it is DRAFT. Meanwhile, on Revit 2022
-        and later, CREATE_FLOOR (DRAFT - Stage 3) with a CEILING type draws one
-        ceiling from an outline the modeller gives, at a height above the
-        level - its holes are not cut; on Revit 2020 and 2021 no tool makes
-        a ceiling from code, so the modeller places them with Revit's own
-        Ceiling tool (Automatic Ceiling).
+     -> CREATE_FROM_ROOM_BOUNDARIES (DRAFT, version 3) with a ceiling type: it
+        runs through revit_change as a PROVEN one does (D-249). Or, on Revit
+        2022 and later, CREATE_FLOOR (DRAFT - Stage 3) with a CEILING type
+        draws one ceiling from an outline the modeller gives, at a height
+        above the level - its holes are not cut; on Revit 2020 and 2021 no
+        tool makes a ceiling from code, so the modeller places them with
+        Revit's own Ceiling tool (Automatic Ceiling).
   2. WALL FINISHES, only when the modeller asks for them - plaster, tile,
      cladding - after the doors and windows (Stage 6), because the finish
      leaves a gap at each door and is built round each window it finds in
      the wall.
-     -> CREATE_FROM_ROOM_BOUNDARIES (DRAFT, version 3) with a WALL type:
-        refused while it is DRAFT, so meanwhile no Heron tool lines a room -
-        the modeller draws the finish walls by hand.
+     -> CREATE_FROM_ROOM_BOUNDARIES (DRAFT, version 3) with a WALL type: it
+        runs through revit_change as a PROVEN one does (D-249), and its answer
+        says DRAFT; or the modeller draws the finish walls by hand.
      * heightAboveLevel is the top of the finish above the room's floor,
        baseOffset where it starts (100 for a skirting; left out, 0),
        joinToHost=true to join each finish to its wall.
@@ -451,9 +448,8 @@ purpose: |
   1. One line per beam, from its start to its end, on its level, in the beam
      type the modeller names, with structuralType=Beam - asked, never
      assumed.
-     -> PLACE_LINE_BASED_FAMILY (PROVEN). Its change goes through
-        revit_change like any other; were the list after this method to
-        give it as DRAFT, behind Revit's Keep or Discard box on the model in front (D-246, D-248).
+     -> PLACE_LINE_BASED_FAMILY (PROVEN). Its change goes through revit_change
+        like any other, DRAFT or PROVEN (D-249).
      * NEVER A POINT PLACEMENT for a beam - PLACE_FAMILY_INSTANCES places at
        POINTS, and on 2026-10-19 the beams the structural one made had no
        length. It refuses a beam, a brace or a Structural Framing family
@@ -712,7 +708,7 @@ preconditions:
   - every length is in millimetres from one origin the modeller has named (D-71)
   - the shell is not already there - counted first, because a second run lays a second set of walls over the first and Revit only warns about it
   - a new model has been saved under a name before the first step - a build of many steps in a model that was never saved has no copy to go back to
-  - a step whose capability is DRAFT - the list of uses served beside this method says which - runs through revit_change behind Revit's Keep or Discard box when it CHANGES the model, on the model (D-246, D-248), and is refused when it is of Publish or Admin risk; a DRAFT READ is not refused - revit_read runs it and says DRAFT - so use it, and confirm what matters another way
+  - a step whose capability is DRAFT - the list of uses served beside this method says which - runs as a PROVEN one does (D-249), and its answer says DRAFT, so confirm what matters
 
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 

@@ -1318,7 +1318,7 @@ def main():
               "a reply of helpers alone still says what it left out")
 
     print()
-    print("8. The words path runs only what was matched, and only while proven")
+    print("8. The words path runs only what was matched, whatever its status (D-249)")
     # Read as TEXT so CI checks it; tests/test_mcp_serves.py section 10 calls
     # it through a real SDK. Three findings from review on PR #369.
     words = body_of(text, "_by_words") or ""
@@ -1327,8 +1327,10 @@ def main():
     check(gate >= 0 and runs >= 0 and gate < runs,
           "_by_words asks _runs_as_matched BEFORE it lets a capability run")
     matched = body_of(text, "_runs_as_matched") or ""
-    check("proof_status(" in matched and '["stale"]' in matched,
-          "and that asks the fragment's own proof whether it is STALE")
+    check("proof_status(" in matched and '["stale"]' not in matched
+          and '["status"]' not in matched,
+          "and that reads the fragment's own card, never its status - a status "
+          "is a label (D-249)")
     check("provider" in matched and "runs != provider" in matched,
           "and whether the door would run the provider that was matched")
     check(words.count("_contract_lines(") >= 2,
@@ -1338,9 +1340,9 @@ def main():
     print("9. Article 11 is asked at the change door, and not at this one (D-117)")
     # A READ MAY RUN A DRAFT: it opens no transaction, so Revit refuses a
     # change, the add-in counts the model around it (row 5b-350), and its
-    # answer says DRAFT (section 6). A CHANGE KEEPS what it does, so a DRAFT,
-    # or a proof its code has moved past, is refused there before anything
-    # is sent.
+    # answer says DRAFT (section 6). A CHANGE KEEPS what it does; since D-249
+    # a DRAFT is kept there as a PROVEN card is, and only a card whose file
+    # could not be read is refused, before anything is sent.
     unproven = getattr(CLIENT, "unproven_refusal", None)
     check(unproven is not None, "the client has unproven_refusal to ask")
     read_code = "\n".join(line for line in body.splitlines()
@@ -1355,9 +1357,12 @@ def main():
         # `pick` is section 6's, made whenever proof_status exists.
         draft_read = pick.get("DRAFT")
         said = unproven(draft_read or "X", proof_status(draft_read or ""))
+        check(said is None,
+              "so the DRAFT read %s, asked for as a change, is not refused - "
+              "its status is a label (D-249)" % draft_read)
+        said = unproven("X", None)
         check(said is not None and "Nothing was sent to Revit" in said,
-              "so the DRAFT read %s, asked for as a change, would be refused"
-              % draft_read)
+              "while a card whose file could not be read is refused")
         check(unproven(pick.get("PROVEN") or "X",
                        proof_status(pick.get("PROVEN") or "")) is None,
               "while the PROVEN read %s, whose code has not moved, would not"

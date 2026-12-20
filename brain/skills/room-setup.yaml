@@ -29,13 +29,10 @@ purpose: |
   the list of uses served after this method gives each one's status now, and
   that list wins. A change goes through revit_change, a read through
   revit_read. "-> no Heron tool yet:" is a step Heron cannot do - it says
-  what the modeller does by hand, or what is asked. A DRAFT capability that
-  CHANGES the model, or a card whose proof is older than its code, runs
-  through revit_change behind Revit's Keep or Discard box, on the model
-  in front, whatever Ask to Keep says (D-246, D-248); one of Publish or Admin
-  risk is refused until it is proved. A DRAFT READ is not refused: revit_read
-  runs it and says DRAFT, so confirm what matters another way. Every Heron
-  change is one entry in Revit's undo list.
+  what the modeller does by hand, or what is asked. A DRAFT capability, or a
+  card whose proof is older than its code, runs as a PROVEN one does - a
+  status is a label (D-249) - and its answer says DRAFT, so confirm what
+  matters. Every Heron change is one entry in Revit's undo list.
 
   STEPS OTHER METHODS NAME. Before 2026-11-28 this method had steps 0 to 9:
   step 0 is Stage 0 item 1; step 1 is Stage 0 items 2 and 3; step 2 is
@@ -84,11 +81,11 @@ purpose: |
      -> revit_rooms; revit_levels; revit_phases.
   3. WHEN THE WALLS ARE IN A LINKED MODEL - the usual case for an MEP model -
      rooms and spaces stop at them only while that link is Room Bounding.
-     -> LIST_LINKED_MODELS (PROVEN, version 3) reads whether each link's
-        type is Room Bounding; SET_LINK_ROOM_BOUNDING (DRAFT, version 3)
-        with linkName and roomBounding on: revit_change refuses it while it
-        is DRAFT, so meanwhile the modeller ticks Room Bounding in the link's
-        Type Properties.
+     -> LIST_LINKED_MODELS (PROVEN, version 3) reads whether each link's type
+        is Room Bounding; SET_LINK_ROOM_BOUNDING (DRAFT, version 3) with
+        linkName and roomBounding on, through revit_change as a PROVEN one
+        does (D-249); or the modeller ticks Room Bounding in the link's Type
+        Properties.
      * It is the link TYPE's setting and touches a linked model, so the
        modeller is asked for that one change first (Constitution Article 7).
   4. ASK WHAT IS WANTED, ONCE (D-33): rooms or spaces; which levels and which
@@ -148,11 +145,10 @@ purpose: |
        batch before anything is written; left empty, nothing outside the
        batch is checked, and Stage 4's FIND_DUPLICATE_VALUES is what finds a
        number used twice.
-    3. WHILE THE LIST SERVED AFTER THIS METHOD SAYS RENUMBER_SEQUENTIAL IS
-     DRAFT - its card sent back - revit_change runs it only behind Revit's
-     Keep or Discard box (D-246), and while that box is up nothing else can
-     be opened to judge the numbers by - the rooms are not tagged yet. So
-     for this job THE MODELLER TYPES THE NUMBERS.
+  3. WHILE THE LIST SERVED AFTER THIS METHOD SAYS RENUMBER_SEQUENTIAL IS DRAFT -
+     its card sent back - revit_change still runs item 2 as a PROVEN one
+     (D-249), and its answer says DRAFT, so read the numbers back. Where the
+     modeller would rather type the numbers themselves:
 
      -> revit_edit_table with parameters "Number, Name", expect_from naming a
         filter of that level's rooms, opens them as a table in the Heron
@@ -202,13 +198,13 @@ purpose: |
   1. The rooms of that level, then a floor or a ceiling in each, the shape of
      the room.
      -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN) for that level's rooms, then
-        CREATE_FROM_ROOM_BOUNDARIES (DRAFT, version 3), expect_from naming
-        the filter: revit_change refuses it while it is DRAFT - its version
-        2 waited on NEEDS-CHECKING Group HX (FRAGMENT-ISSUES row 5b-1643) - so
-        its change is not kept from a chat; say so. CREATE_FLOOR, which
-        draws one floor or ceiling from an outline, is DRAFT too (version 5,
-        row 5b-1529 - NEEDS-CHECKING Group RV). Meanwhile the modeller places
-        them with Revit's own Floor and Ceiling tools.
+        CREATE_FROM_ROOM_BOUNDARIES (DRAFT, version 3), expect_from naming the
+        filter, through revit_change as a PROVEN one does (D-249) - its
+        version 2 waited on NEEDS-CHECKING Group HX (FRAGMENT-ISSUES row
+        5b-1643) - and its answer says DRAFT. CREATE_FLOOR, which draws one
+        floor or ceiling from an outline, is DRAFT too (version 5, row 5b-1529 -
+        NEEDS-CHECKING Group RV) and runs the same way. Or the modeller
+        places them with Revit's own Floor and Ceiling tools.
      * The hostType decides what is made - a floor type makes floors, a
        ceiling type makes ceilings - so floors and ceilings are two calls.
      * heightAboveLevel is the ceiling's height in millimetres; `rooms`

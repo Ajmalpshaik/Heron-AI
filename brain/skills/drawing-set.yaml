@@ -37,13 +37,10 @@ purpose: |
   picture through revit_view_image, which is a tool and not a capability.
   revit_sheets and revit_families are Heron tools too. "-> no Heron tool
   yet:" is a step Heron cannot do - it says what the modeller does by hand,
-  or what is asked. A DRAFT read runs and its answer says DRAFT: use it, and
-  confirm what matters another way. A DRAFT change of Modify risk runs through
-  revit_change behind Revit's Keep or Discard box, on the model in
-  front, whatever Ask to Keep says (D-246, D-248); one of Publish or Admin
-  risk - a save - is refused until it is proved. A refusal is the answer for
-  that step, and nothing here is tried round it. A Publish change - a save -
-  also needs the owner's Publish switch on (D-106).
+  or what is asked. A DRAFT capability runs as a PROVEN one does - a status is
+  a label (D-249) - and its answer says DRAFT, so confirm what matters. A
+  refusal is the answer for that step, and nothing here is tried round it. A
+  Publish change - a save - also needs the owner's Publish switch on (D-106).
 
   ASK TO KEEP. Whether Revit asks Keep or Discard before it keeps a change is
   the owner's switch, OFF as installed (D-138): off, each change is kept at
@@ -127,10 +124,10 @@ purpose: |
         level ("Fine").
   3. A PLAN FOR A LEVEL THAT HAS NONE - a level made through the API comes
      with none.
-     -> CREATE_PLAN_VIEW (DRAFT, version 2 - a structural plan kind added,
-        row 5b-1532): revit_change refuses it until NEEDS-CHECKING Group RV
-        is run; say so. Meanwhile View > Plan Views by hand, then step 2 on
-        that plan alone, so it matches the others.
+     -> CREATE_PLAN_VIEW (DRAFT, version 2 - a structural plan kind added, row
+        5b-1532): it runs through revit_change as a PROVEN one does (D-249),
+        and its answer says DRAFT; or View > Plan Views by hand, then step 2
+        on that plan alone, so it matches the others.
   4. THE CROP, one plan and one elevation at a time.
      -> SELECT_IN_REGION (PROVEN) with categories=Walls over the box that
         holds that level's walls - for an elevation, the walls of the face it

@@ -371,7 +371,7 @@ _KNOWN = {
     "worksets_unreadable": (REFUSED, FIX_FIRST,
                           "Revit would not list the worksets - nothing was changed"),
 
-    # --- an unproven tool's run behind Keep or Discard (D-119, D-246), refused above the
+    # --- a try-once run behind Keep or Discard (D-119), refused above the
     # transaction group, so each knows nothing was written ---------------------
     "ask_needs_change_path": (REFUSED, STOP,
                           "Keep or Discard is offered only for a change to the model, never "

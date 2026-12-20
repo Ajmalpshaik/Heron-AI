@@ -27,10 +27,11 @@
 > [D-108](decisions/D-108.md). Every other question was answered the same day, and the owner narrowed
 > what the tables are for - §21.1. What was then built is §21.2 and §21.3.
 >
-> **Since 2026-12-20 ([D-246](decisions/D-246.md)) no Apply is refused for want of a proof.** A `MODIFY` writer no current
-> proof stands behind runs through `revit_change`'s body behind Revit's Keep or Discard box, on the saved
-> model in front; only an unproven `PUBLISH` or `ADMIN` one is refused. The two notes below are how it
-> stood under D-117, kept as history.
+> **Since 2026-12-20 ([D-249](decisions/D-249.md), after [D-246](decisions/D-246.md)) no Apply is refused for want of a
+> proof.** A fragment's status is a label and gates nothing: a DRAFT writer's change runs through
+> `revit_change`'s body and is kept exactly as a PROVEN one's, asked Keep or Discard only while *Ask to
+> Keep* is on, and an unproven `PUBLISH` or `ADMIN` one runs when its switch is on. The two notes below
+> are how it stood under D-117, kept as history.
 >
 > **Checked 2026-10-18 - two of the page's writes were refused that day, before anything reached Revit
 > (§21.9).** The Table's Apply and the Loads panel's Finalize write through `SET_PARAMETER_VALUES_BY_ID`,
@@ -220,11 +221,11 @@ mcp/server/heron_mcp_server.py   ONE process PER CHAT, started by Claude Code
    |   2. refuses a PUBLISH/ADMIN fragment unless allowed          bridge.risk_refusal
    |   3. names the operation from the fragment's OWN card         bridge.write_operation
    |      -> run_fragment_write for MODIFY and below
-   |   4. not PROVEN: MODIFY goes behind the box, else refused    bridge.keep_mode, unproven_refusal (D-246)
+   |   4. any status alike; only an unreadable card refused       bridge.keep_mode, unproven_refusal (D-249)
    |   5. reads the fragment's C# source and its contract (needs)
    |   6. binding.resolve()  -> which Revit (docs/25; never guessed)
    |   7. _aim_at_pin(args)  -> document + documentPath of the PINNED model (D-74)
-   |   8. session.request(op, source, needs, values, apply="true" or "ask", idempotent=False)
+   |   8. session.request(op, source, needs, values, apply="true", idempotent=False)
    |   9. session.close()    -> the connection is dropped after every tool call
    |  named pipe  heron.<version>.<pid>   (local only; ACL = this Windows user; per-session token)
 revit/Heron.Bridge/BridgeServer.cs
@@ -850,7 +851,7 @@ will undo the move first.
 | **The page lives only as long as the chat** | An unapplied table lost when Claude Code closes | Stated on the page; nothing half-applied, because nothing is sent until Apply |
 | **A same-user program or agent presses Apply** | A change the modeller did not make | The Changes switch in Revit still gates it; one Ctrl+Z still undoes it |
 | **Revit refuses a view override** (a view template, a schedule, a sheet) | Rows not editable | The reader marks them with the reason before the modeller edits; **whether a view template blocks element overrides is NOT_VERIFIED** and is a proof row |
-| **The two new fragments are unproven** | A wrong write on a live model | Article 11: first runs on a test copy. An Apply goes through `revit_change`, which keeps a change from a fragment that is not PROVEN only behind Revit's Keep or Discard box ([D-246](decisions/D-246.md), which superseded [D-117](DECISIONS.md#d-117--a-change-is-kept-only-from-a-fragment-whose-proof-still-stands)) |
+| **The two new fragments are unproven** | A wrong write on a live model | Article 11: first runs on a test copy. An Apply goes through `revit_change`, which keeps a change from a fragment that is not PROVEN as it keeps a PROVEN one's, and its reply names it as not proven ([D-249](decisions/D-249.md), after [D-246](decisions/D-246.md), which superseded [D-117](DECISIONS.md#d-117--a-change-is-kept-only-from-a-fragment-whose-proof-still-stands)) |
 | **`tableJson` in one string** is a workaround | Large tables slow; a format two places must agree on | `maxRows` 2,000; `format: 1`; replaced by the central reply fix when that lands |
 
 ---
@@ -1297,8 +1298,7 @@ element's data:
 - **Clear colours** - `RESET_GRAPHIC_OVERRIDES` on the same elements (MODIFY, PROVEN). A category's own
   colour is not touched; only the per-element ones come off.
 
-Both run `revit_change`'s own body (`_dashboard_colour`): the gate, the Changes switch, the pin, D-246's
-box for an unproven card, **one named entry in Revit's undo list**, and Revit's Keep or Discard while *Ask to
+Both run `revit_change`'s own body (`_dashboard_colour`): the gate, the Changes switch, the pin, **one named entry in Revit's undo list**, and Revit's Keep or Discard while *Ask to
 Keep* is on (D-126). The page asks the modeller first; only on the model the dashboard was read from;
 never on the DEMO. Declared `companion_dashboard_colour` and `companion_dashboard_clear_colours`, MODIFY.
 

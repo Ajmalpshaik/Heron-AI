@@ -35,12 +35,11 @@ purpose: |
   "-> no Heron tool yet:" is a step Heron cannot do - it says what the
   modeller does by hand, or what is asked.
 
-  A DRAFT READ RUNS AND SAYS SO; A DRAFT CHANGE RUNS BEHIND REVIT'S BOX. A
+  A DRAFT CARD RUNS AS A PROVEN ONE DOES - A STATUS IS A LABEL (D-249). A
   change from a DRAFT card, or one whose proof is older than its code, runs
-  through revit_change behind Revit's Keep or Discard box, on the model
-  in front, whatever Ask to Keep says (D-246, D-248); one of Publish or Admin
-  risk is refused until it is proved. A refusal is the answer for that step;
-  nothing here is tried round it. The reads of steps 1, 2, 3 and 5 -
+  through revit_change like any other, and its answer says DRAFT. A refusal is
+  the answer for that step; nothing here is tried round it. The reads of steps
+  1, 2, 3 and 5 -
   REPORT_VIEW_FILTERS, REPORT_FILTERABLE_PARAMETERS,
   FILTER_ELEMENTS_BY_CATEGORY and TEST_VIEW_FILTER_MATCH - are in that list
   too, though a question asked through one of them is never offered this

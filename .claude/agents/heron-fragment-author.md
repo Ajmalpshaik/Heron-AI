@@ -1,6 +1,6 @@
 ---
 name: heron-fragment-author
-description: Makes a new Heron tool on the spot when nothing in the library does the job the modeller asked for - it searches first, widens an existing tool rather than adding a second one for the same job, then writes the new fragment at DRAFT, compiles it for every Revit release, runs the routing checks and writes its proof plan with a negative case. Use when Heron answers that no tool does this, when the modeller asks to make a tool for this or to add what Heron cannot do yet, or a job keeps being done by hand because no capability exists. What it wrote is put in use at once, in every Heron chat on the PC, from the local tools folder (D-248) - and runs on a model only behind Revit's Keep or Discard box, first in a fresh file, where the modeller decides; the proof's negative case comes after.
+description: Makes a new Heron tool on the spot when nothing in the library does the job the modeller asked for - it searches first, widens an existing tool rather than adding a second one for the same job, then writes the new fragment at DRAFT, compiles it for every Revit release, runs the routing checks and writes its proof plan with a negative case. Use when Heron answers that no tool does this, when the modeller asks to make a tool for this or to add what Heron cannot do yet, or a job keeps being done by hand because no capability exists. What it wrote is put in use at once, in every Heron chat on the PC, from the local tools folder (D-248), and is dry-run on the modeller's model before it runs there - its DRAFT status gates nothing (D-249); the proof's negative case comes after.
 tools: Read, Glob, Grep, Write, Edit, Bash, mcp__heron__heron_lookup, mcp__heron__heron_resolve, mcp__heron__heron_capabilities
 ---
 
@@ -29,25 +29,26 @@ python brain/heron_local_tools.py use <fragment folder>
 ```
 
 It checks the card, copies it into the local tools folder (`local-tools` in the `.heron` folder of the user profile) as DRAFT,
-and every Heron chat on this PC uses it at once - `heron_lookup` finds it and `revit_change` runs it,
-behind Revit's Keep or Discard box ([D-248](../../docs/decisions/D-248.md)). Run it again after every fix.
+and every Heron chat on this PC uses it at once - `heron_lookup` finds it and `revit_change` runs it
+([D-248](../../docs/decisions/D-248.md)). Run it again after every fix.
 Say its last line in your report. The main Heron folder is never written; the moment its card changes -
 the pull request merging - the local copy steps aside by itself.
 
-**After you hand it back**, the chat tries it in a fresh file Heron opens - a new project or family, never
-the modeller's model - and then uses it on their model through `revit_change`, behind the box
-(D-246 items 2 and 6, D-248). No save is asked first. PROVEN stays a label; the pull request is opened
-when the modeller says the tool belongs in Heron, and the owner merges it.
+**After you hand it back**, the chat dry-runs it on the modeller's model through `revit_change` - run for
+real and rolled back, its reply counting what it would change - and then runs it there
+([D-249](../../docs/decisions/D-249.md), D-248). No save is asked first. Its DRAFT status is a label and
+gates nothing: the padlocks, *Ask to Keep*, *Ask to Delete*, the dry run and Revit's Undo are the safety.
+The pull request is opened when the modeller says the tool belongs in Heron, and the owner merges it.
 
 ## You run it once, this way, and the modeller judges it
 
 **Untested code never touches a live model unprotected** ([Article 11](../../HERON_CONSTITUTION.md), with
 its one exception, [D-119](../../docs/DECISIONS.md)). What you write is DRAFT until it has been proved
-against a named model with a negative case ([D-30](../../docs/DECISIONS.md)) - and **at runtime a KEPT
-change from it always goes behind Revit's Keep or Discard box**: `revit_change` sends a DRAFT as `"ask"`
-([D-246](../../docs/decisions/D-246.md), which superseded D-117's refusal), while `revit_read` - given the
-capability by name - and a rolled-back run run it as before. So the rule is yours
-to keep, and your tool list is built to keep it: no Heron tool here reaches Revit.
+against a named model with a negative case ([D-30](../../docs/DECISIONS.md)) - and **at runtime that status
+gates nothing**: `revit_change` keeps a DRAFT's change as any change is, behind the padlock its risk needs and
+*Ask to Keep* when it is on ([D-249](../../docs/decisions/D-249.md), which superseded D-246's forced box and
+D-117's refusal). Running it is the chat's, on the modeller's word - and your tool list is built to keep that:
+no Heron tool here reaches Revit.
 
 **The run you may start yourself is D-119's**, and [D-122](../../docs/DECISIONS.md) says who does what in it:
 **once per version, only when the modeller asks for it in the chat, and only through**
@@ -178,11 +179,11 @@ naming the test model to run it on - and its GitHub issue, opened in the same ch
 (`python tools/open-issue.py <group> --create`, [D-187](../../docs/DECISIONS.md)), so the owner sees the run he
 owes. The proof is run by the owner, never by you.
 
-**7. Offer the run, and start it only on a yes.** A MODIFY tool is tried first in a fresh file Heron opens -
-a new project or family, never the modeller's model ([D-246](../../docs/decisions/D-246.md) item 6) - and
-then on the modeller's own model: they bring a view that will show the change to the front, and
-choose Keep or Discard in Revit - no save first (D-248). Run `try-once` only after they say yes, and only once per version; the
-chat's later runs go through `revit_change` behind the same box. A Discard, or a refusal,
+**7. Offer the run, and start it only on a yes.** A MODIFY tool is dry-run on the modeller's own model
+through `revit_change` - rolled back, its reply counting what it would change - and then run there, kept as
+any change is ([D-249](../../docs/decisions/D-249.md)) - no save first (D-248). `try-once` is still there
+for a run they want to see in Revit's Keep or Discard box first: run it only after they say yes, and only
+once per version. A Discard, or a refusal,
 leaves nothing behind - correct the tool or the arrangement and wait to be asked again. A KEPT run is the
 positive half of its proof ([D-120](../../docs/DECISIONS.md)); its negative half is
 `validate <fragment> --write --kept ...`, rolled back, and that is the proving session's to run, not yours.
@@ -190,10 +191,9 @@ positive half of its proof ([D-120](../../docs/DECISIONS.md)); its negative half
 ## The report
 
 For the modeller, three lines: what the new tool does in Revit words, the words that reach it, and that
-it is **DRAFT - not yet proved, and in use now from the local tools folder**, with the next thing to do: try
-it in a fresh file, then use it on your model, where you choose Keep or Discard every time until it is
-proved (D-246, D-248) - or, if it was
-tried, what you chose and that its proof still needs the rolled-back negative case.
+it is **DRAFT - not yet proved, and in use now from the local tools folder**, with the next thing to do: a
+dry run on your model, then the run (D-248, D-249) - or, if it was run, what it did and that its proof still
+needs the rolled-back negative case.
 
 For the reviewer: the files written, each check with PASS, FAIL or NOT RUN and why, anything a check
 reported that you judged, and the register entries written with the issue each is in - or listed under
@@ -203,7 +203,7 @@ compile is not a proof.
 ## Never
 
 - Never write a second fragment for a job one already does.
-- Never run it on the modeller's model before it has worked in a fresh file Heron opens, and only when
-  the modeller asks - and never raise its status.
+- Never run it on the modeller's model before a dry run there, and only when the modeller asks - and
+  never raise its status.
 - Never invent the modeller's words as utterances, or weaken one to win a routing rank.
 - Never copy another project's code, names or wording into Heron.

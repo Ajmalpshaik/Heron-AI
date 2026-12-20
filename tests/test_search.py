@@ -147,11 +147,15 @@ def main():
             store.db.commit()
             SEARCH.index(store)
 
+            # D-249: A STATUS IS A LABEL. Until then a DRAFT matching exactly
+            # was offered, not run; now it runs as a PROVEN one does, and the
+            # padlocks, Ask to Keep and Revit's Undo are the safety.
             a = SEARCH.ask(store, "how many ducts are there")
-            check(not a.autorun,
-                  "a DRAFT fragment matching exactly is OFFERED, not run")
-            check("nobody has watched it work" in a.note,
-                  "and it says why in words")
+            check(a.autorun,
+                  "a DRAFT fragment matching exactly runs, as a PROVEN one does "
+                  "(D-249)")
+            check("DRAFT, so it may run without asking" in a.note,
+                  "and it says its status in words")
 
             store.execute(
                 "INSERT INTO fragments (id, capability, semantic_identity, kind,"
@@ -420,6 +424,7 @@ def main():
 
         fragment("proved", "FRG-TEST-001", "PROVEN")
         fragment("drafted", "FRG-TEST-002", "DRAFT")
+        fragment("retired", "FRG-TEST-003", "DEPRECATED")
 
         check(SEARCH.disk_status("FRG-TEST-001", room) == "PROVEN",
               "the status is read from the fragment's own file")
@@ -439,14 +444,22 @@ def main():
         check(allowed and "may run without asking" in told,
               "index and file agreeing on PROVEN still grants, unchanged")
 
-        # ROW 127's OWN CASE.
-        allowed, told = SEARCH.may_run_unasked("FRG-TEST-002", "PROVEN", room)
-        check(not allowed, "a stale PROVEN in the index does NOT grant when "
-                           "the file says DRAFT")
-        check("the index says PROVEN while the fragment's own file says DRAFT"
-              in told,
+        # ROW 127's CASE, AS D-249 LEAVES IT: the index still lists a card its
+        # own file has retired.
+        allowed, told = SEARCH.may_run_unasked("FRG-TEST-003", "PROVEN", room)
+        check(not allowed, "a PROVEN in the index does NOT grant when the file "
+                           "says DEPRECATED")
+        check("the index says PROVEN while the fragment's own file says "
+              "DEPRECATED" in told,
               "and the refusal names BOTH, so a reader can see which is stale")
         check("re-index" in told, "and says how to clear it")
+
+        # D-248 AND D-249: a fixed tool in the local tools folder is DRAFT
+        # while the index, built from main, still says PROVEN. Both are live,
+        # and a status is a label, so it runs.
+        allowed, told = SEARCH.may_run_unasked("FRG-TEST-002", "PROVEN", room)
+        check(allowed, "PROVEN in the index and DRAFT on disk - both live - "
+                       "grants (D-249)")
 
         # ABSENCE IS A LEGITIMATE STATE, NOT EVIDENCE OF STALENESS. A store
         # can be indexed from another root, or hold rows that never had a file
@@ -460,13 +473,19 @@ def main():
               "disagreement")
 
         allowed, told = SEARCH.may_run_unasked("FRG-TEST-002", "DRAFT", room)
-        check(not allowed and "nobody has watched it work" in told,
-              "and when both agree it is DRAFT, the old sentence is unchanged")
+        check(allowed and "may run without asking" in told,
+              "and when both agree it is DRAFT, it runs (D-249)")
+
+        allowed, told = SEARCH.may_run_unasked("FRG-TEST-003", "DEPRECATED",
+                                               room)
+        check(not allowed and "retired" in told,
+              "a retired card is never run unasked, and says why")
 
         # THE WHOLE SAFETY ARGUMENT: no arrangement makes this grant something
         # the old code refused.
         every = [("FRG-TEST-001", "PROVEN"), ("FRG-TEST-001", "DRAFT"),
                  ("FRG-TEST-002", "PROVEN"), ("FRG-TEST-002", "DRAFT"),
+                 ("FRG-TEST-003", "PROVEN"), ("FRG-TEST-003", "DEPRECATED"),
                  ("FRG-TEST-999", "PROVEN"), ("FRG-TEST-999", "DRAFT")]
         widened = [pair for pair in every
                    if SEARCH.may_run_unasked(pair[0], pair[1], room)[0]
@@ -542,8 +561,8 @@ def main():
             print("  %s" % line)
         return 1
 
-    print("PASSED - the common sentence costs one lookup, only a PROVEN")
-    print("fragment runs off it, and an ambiguous sentence is a miss.")
+    print("PASSED - the common sentence costs one lookup, a card still in the")
+    print("library (any status but retired) runs off it, and an ambiguous sentence is a miss.")
     print("It says NOTHING about meaning: ask in words no fragment contains")
     print("and this layer correctly finds nothing. Step 10 is that.")
     return 0

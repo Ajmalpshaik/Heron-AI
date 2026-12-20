@@ -120,8 +120,8 @@ def kept_one():
 
 
 def draft_one():
-    """The first MODIFY fragment still DRAFT - one D-246 keeps only behind
-    Revit's Keep or Discard box - or
+    """The first MODIFY fragment still DRAFT - kept as any change is since
+    D-249 - or
     None. Found, never typed: the one this named until 2026-10-19,
     `set-family-connector-roles`, was proven in #661 and then went through."""
     proof_of = getattr(CLIENT, "proof_of", None)
@@ -193,21 +193,20 @@ def main():
 
     print()
     print("3. cmd_fragment sends it as `document` and says where the run landed")
-    # A WRITE KEPT UNASKED NEEDS A PROOF THAT STANDS (D-246), so the fragment
-    # kept here is one whose files say so, found rather than typed - and so is
-    # the DRAFT that must go behind Revit's box, since a typed one is proven one day and the
-    # refusal it stood for silently stops being tested.
+    # D-249: A STATUS IS A LABEL, so a PROVEN card and a DRAFT are each found
+    # rather than typed - a typed one is proven one day and the case it stood
+    # for silently stops being tested - and both are kept as any change is.
     kept = kept_one()
     check(kept is not None, "the library has a MODIFY fragment whose proof stands")
     draft = draft_one()
     check(draft is not None, "the library has a MODIFY fragment still DRAFT")
     code, sent, out = run(draft or "", FAMILY, False,
                           writing=True, apply_it=True, in_document=FAMILY)
-    check(code == 0 and len(sent) == 1 and sent[0][1].get("apply") == "ask"
+    check(code == 0 and len(sent) == 1 and sent[0][1].get("apply") == "true"
           and sent[0][1].get("document") == FAMILY,
-          "a DRAFT asked to be kept in a named document is sent there behind "
-          "Revit's Keep or Discard box (\"ask\", D-246) - the box does not depend "
-          "on the window")
+          "a DRAFT asked to be kept in a named document is sent there, to be kept "
+          "as any change is (\"true\", D-249) - the window in front does not "
+          "matter")
     code, sent, out = run(kept or "", FAMILY, False,
                           writing=True, apply_it=True, in_document=FAMILY)
     check(code == 0 and len(sent) == 1

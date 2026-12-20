@@ -2284,20 +2284,19 @@ def setup_values_refusal(steps):
             "rebuild and a Revit restart)." % ", ".join(changing))
 
 
-# THE STATUSES WHOSE PROOF LETS A CHANGE BE KEPT WITHOUT REVIT'S BOX - read
-# from the fragment's own files, and only while that proof still describes its
-# code. Since D-246 this is a LABEL and a choice of box, not a lock: a card
-# outside it still keeps its change, but only behind Revit's Keep or Discard
-# box (`keep_mode`). D-117 made it a lock; D-246 supersedes that.
+# THE STATUSES A REPLY CALLS PROVEN - read from the fragment's own files, and
+# only while that proof still describes its code. A LABEL, AND SINCE D-249 ONLY
+# A LABEL: D-117 made it a lock, D-246 turned the lock into a forced Keep or
+# Discard box, and D-249 took the box away too - as in Heron for AutoCAD, a
+# tool's status gates nothing, and the padlocks, Ask to Keep, Ask to Delete, a
+# dry run and Revit's Undo are the safety.
 KEEPABLE_STATUSES = ("PROVEN", "PRODUCTION")
 
-# THE ONE RISK AN UNPROVEN CARD MAY KEEP A CHANGE AT - D-119 for `try-once`,
-# and since D-246 for every kept run of a card no current proof stands behind.
-# Revit's Keep or Discard box ("apply": "ask") is a TransactionGroup held open,
-# so it can take back a model change and nothing else: a file written
-# (PUBLISH) or a command run (ADMIN, EXECUTE) is not undone by Discard, and the
-# add-in accepts "ask" only on run_fragment_write. One name, so `try-once`,
-# `keep_mode` and the refusal below cannot come to disagree.
+# THE ONE RISK REVIT'S KEEP OR DISCARD BOX CAN STAND BEHIND - D-119, for
+# `try-once`. The box ("apply": "ask") is a TransactionGroup held open, so it
+# can take back a model change and nothing else: a file written (PUBLISH) or a
+# command run (ADMIN, EXECUTE) is not undone by Discard, and the add-in accepts
+# "ask" only on run_fragment_write. `try-once` asks it of every card it sends.
 ONCE_RISK = "MODIFY"
 
 
@@ -2310,23 +2309,19 @@ def proven_now(found):
 
 
 def keep_mode(found):
-    """The `apply` a KEPT run of this card is sent with - D-246.
+    """The `apply` a KEPT run of this card is sent with - "true", whatever its
+    status (D-249).
 
-    "true" for a card `proven_now` calls proven: kept as any change is, asked
-    in Revit only when the owner's *Ask to Keep* switch is on (D-126, D-150).
-    "ask" for every other card - a DRAFT, a stale proof, a card that says
-    PROVEN and records none (row 5b-1154), a status that could not be read:
-    the add-in then runs it as one group held open behind Revit's Keep or
-    Discard box whatever *Ask to Keep* says, on the model in front
-    (D-119, D-121), never under the box's keep-the-rest-of-the-job link
-    (D-138), and - only with *Ask to Delete* off - kept unasked with a reply
-    that says nobody looked (D-197). That box is D-246's compensating control:
-    it is why the proof stopped being a lock.
-
-    A card `unproven_refusal` refuses is never sent; this only says how the
-    rest go.
+    Kept as any change is: one named undo entry, asked in Revit only when the
+    owner's *Ask to Keep* switch is on (D-126, D-150), a delete asked while
+    *Ask to Delete* is on, and only with the padlock for its risk on. From
+    D-246 to D-249 a card no current proof stood behind was sent "ask" - the
+    box forced whatever *Ask to Keep* said; the owner took that away on
+    2026-12-20: "proven fragments, draft, whatever, it will not affect
+    anything", as in Heron for AutoCAD. A card whose status could not be read
+    is refused by `unproven_refusal` before this is asked.
     """
-    return "true" if proven_now(found) else "ask"
+    return "true"
 
 
 def held_reason(found):
@@ -2387,78 +2382,26 @@ def proof_of(name):
 
 
 def unproven_refusal(what, found):
-    """The refusal for KEEPING what a fragment does, or None - since D-246 only
-    for the two cards whose change Revit's Keep or Discard box cannot stand
-    behind. `found` is `proof_of`'s answer.
+    """The refusal for KEEPING what a fragment does, or None - since D-249 only
+    for a card whose own file could not be read (`found` None). `found` is
+    `proof_of`'s answer.
 
-    D-246 SUPERSEDES D-117'S LOCK. D-117 refused every kept change from a card
-    no current proof stood behind, so a tool fixed in the middle of a job
-    waited for a proving run, a signature and a merge before it could be used.
-    Now such a card keeps its change behind Revit's box (`keep_mode` says
-    "ask"), and PROVEN is a label. Two cards are still refused, before
-    anything is sent:
+    D-249 SUPERSEDES D-246 ITEM 3 AND D-117. D-117 refused every kept change
+    from a card no current proof stood behind; D-246 let a MODIFY card keep its
+    change behind Revit's Keep or Discard box and still refused an unproven
+    PUBLISH, ADMIN or EXECUTE card. Now a card's status is a label, as in Heron
+    for AutoCAD, and nothing is refused for it: what a run may do is the
+    padlock's for its risk - Changes, and Publish or Admin, off at every Revit
+    start (D-106) - and the add-in decides that, never this.
 
-    - ONE WHOSE STATUS COULD NOT BE READ (`found` None): "could not tell" is
-      never "proven", and nothing here can say which box it needs.
-    - ONE NO CURRENT PROOF STANDS BEHIND, DECLARED ANYTHING BUT MODIFY - or
-      whose risk was not handed over. The box holds a TransactionGroup open;
-      Discard cannot unwrite a file (PUBLISH) or un-run a command (ADMIN,
-      EXECUTE), and the add-in takes "ask" only on run_fragment_write (D-119).
-      Such a card still keeps a change only once its proof stands (D-30).
-
-    THE WORDS ARE CHOSEN AS THEY WERE (rows 5b-1154, 5b-1960): a card that
-    says PROVEN and records no proof, a stale proof and a card held at DRAFT on
-    purpose are each said as what they are, and the card's own risk is stated.
+    A CARD WHOSE FILE COULD NOT BE READ IS STILL REFUSED: that is not a status
+    but no card at all - its risk, and so which padlock it needs, is unknown.
     """
     if found is None:
-        return ("How far %s is proven could not be read, so Heron will not let it "
-                "change the model - \"could not tell\" is not \"proven\", and "
-                "Heron cannot tell which box it needs. Nothing was sent to Revit."
-                % what)
-    if proven_now(found):
-        return None
-    risk = found.get("risk")
-    if risk == ONCE_RISK:
-        # D-246: kept behind Revit's Keep or Discard box - keep_mode says "ask".
-        return None
-
-    proving = ("proving is a run from Heron's command line and a signed proof "
-               "(D-30), not a tool a chat has")
-    box = ("Revit's Keep or Discard box, which lets any MODIFY tool keep a change "
-           "before it is proven (D-246), cannot take back a file written or a "
-           "command run")
-    status = found.get("status")
-    if status not in KEEPABLE_STATUSES:
-        said = "is %s" % status if status else "states no status"
-        said += ", declared %s" % risk if risk else ", and its risk was not read"
-        held = held_reason(found)
-        if held:
-            return ("%s %s, and is held there on purpose: \"%s\". %s %s, so Heron "
-                    "will not let it change a live model until it is PROVEN "
-                    "(Constitution Article 11). Nothing was sent to Revit. It can be "
-                    "asked for again once what the hold waits for is done - %s."
-                    % (what, said, held, held_proof(found), box, proving))
-        return ("%s %s - no recorded proof stands behind its code, and %s, so Heron "
-                "will not let it change a live model (Constitution Article 11). "
-                "Nothing was sent to Revit. It is proved first on a test model, with "
-                "a negative case, and then it can be asked for again - %s."
-                % (what, said, box, proving))
-
-    if found.get("proof") is False:
-        # Row 5b-1154: the card says PROVEN and records no proof - said in its
-        # own words, because "its code has changed since" would be untrue.
-        return ("%s says %s, but its card records no proof at all, so nothing "
-                "stands behind its code (D-30), and %s - Heron will not let it "
-                "change a live model (Constitution Article 11). Nothing was sent to "
-                "Revit. It is proved first on a test model, with a negative case, "
-                "and then it can be asked for again." % (what, status, box))
-
-    when = " on %s" % found["date"] if found.get("date") else ""
-    return ("%s was %s%s, but its code has changed since, so that proof no longer "
-            "describes what would run (D-30), and %s - Heron will not let it change "
-            "a live model (Constitution Article 11). Nothing was sent to Revit. It "
-            "is proved again on a test model, and then it can be asked for again - "
-            "%s." % (what, status, when, box, proving))
+        return ("%s's card could not be read, so Heron cannot tell what it would "
+                "do or which padlock it needs, and will not let it change the "
+                "model. Nothing was sent to Revit." % what)
+    return None
 
 
 def caller_values(pairs):
@@ -2644,10 +2587,9 @@ def cmd_fragment(name, values=None, writing=False, apply_it=False, session=None,
     inside a TransactionGroup, and is what lets a fragment at risk: MODIFY run
     at all. It still keeps nothing unless `apply_it` is set: the default runs
     the change for real and rolls it back, which is a record of what happened
-    rather than a prediction of what would. With `apply_it`, a fragment no
-    current proof stands behind is kept only behind Revit's Keep or Discard
-    box (`keep_mode`, D-246), and one that box cannot stand behind is refused
-    (`unproven_refusal`).
+    rather than a prediction of what would. With `apply_it`, it is kept as any
+    change is, whatever its status (`keep_mode`, D-249); only a card whose
+    file could not be read is refused (`unproven_refusal`).
 
     A PUBLISH OR ADMIN FRAGMENT GOES AS ITS OWN OPERATION when `writing` is
     set - `run_fragment_publish` or `run_fragment_admin`, chosen from its own
@@ -2687,12 +2629,11 @@ def cmd_fragment(name, values=None, writing=False, apply_it=False, session=None,
         print(refusal)
         return 2
 
-    # AND HOW WHAT IT DOES MAY BE KEPT - D-246, which superseded D-117's lock.
-    # Only with --apply: without it the run is rolled back. A card no current
-    # proof stands behind keeps its change behind Revit's Keep or Discard box
-    # ("ask"); the two it cannot stand behind are refused here, nothing sent.
-    # This is the road a tool fixed in its own working copy takes to the job
-    # in front: that copy's command line reads that copy's card and code.
+    # AND HOW WHAT IT DOES IS KEPT - D-249: as any change is, whatever its
+    # status. Only with --apply: without it the run is rolled back. Only a card
+    # whose file could not be read is refused here, nothing sent. This is the
+    # road a tool fixed in its own working copy takes to the job in front: that
+    # copy's command line reads that copy's card and code.
     kept_as = None
     if writing and apply_it:
         found = proof_of(name)
@@ -2776,7 +2717,7 @@ def cmd_fragment(name, values=None, writing=False, apply_it=False, session=None,
             args["document"] = in_document
         # A STRING, because Heron's own JSON reader reads strings and nothing
         # else - the same reason a distance crosses as one. See ReadDistance.
-        # "ask" for a card no current proof stands behind (D-246, keep_mode).
+        # "true" whatever the card's status (D-249, keep_mode).
         if writing and apply_it:
             args["apply"] = kept_as
 

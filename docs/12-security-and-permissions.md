@@ -207,8 +207,9 @@ Stated as a rule: **no text Heron reads may ever raise Heron's own permission le
 ### 3a. How a change asked for in a chat is decided — as built (2026-10-18)
 
 This section adds a picture beside the rule above. It does not change the rule. The order is the
-code's: the proof is read on the chat's side before anything is sent - since [D-246](decisions/D-246.md) to choose the box,
-and to refuse only what the box cannot take back - and the switches are checked inside Revit. Checked
+code's: the card is read on the chat's side before anything is sent - since [D-249](decisions/D-249.md) its status
+gates nothing, and only a card whose file could not be read is refused - and the switches are checked
+inside Revit. Checked
 against `revit_change` in
 [`heron_mcp_server.py`](../mcp/server/heron_mcp_server.py) (`risk_refusal`, `unproven_refusal`, `keep_mode`),
 `cmd_try_once` in [`heron_bridge_client.py`](../mcp/client/heron_bridge_client.py), `Gate` in
@@ -219,8 +220,7 @@ against `revit_change` in
 flowchart TD
     A(["A change asked for in a chat<br/><i>revit_change</i>"])
     D(["A DRAFT's one run<br/><i>try-once</i> · command line · D-119"])
-    P{"Proof still<br/>stands? · D-246"}
-    M{"Declared MODIFY?<br/>the box can take it back"}
+    P{"Card's file<br/>could be read? · D-249"}
     X1["Refused<br/>nothing sent to Revit"]
     C{"Changes on?<br/>write.enabled · D-19"}
     L{"PUBLISH or ADMIN:<br/>its own switch on? · D-106"}
@@ -232,17 +232,15 @@ flowchart TD
     RB["Rolled back<br/>the model as it was"]
 
     A --> P
-    P -->|no| M
-    M -->|no| X1
-    M -->|"yes · always asked"| C
-    P -->|yes| C
+    P -->|no| X1
+    P -->|"yes · DRAFT or PROVEN alike"| C
     D --> C
     C -->|no| X2
     C -->|yes| L
     L -->|"no"| X2
     L -->|"yes, or a MODIFY"| T
-    T -->|"a proven change"| K
-    T -->|"an unproven change · always"| B
+    T -->|"a change from a chat"| K
+    T -->|"a try-once run · always"| B
     K -->|"off · the default"| KEEP
     K -->|on| B
     B -->|"Keep"| KEEP
@@ -253,7 +251,7 @@ flowchart TD
     classDef addin fill:#FD641A,stroke:#0F0F10,stroke-width:1.5px,color:#0F0F10
     classDef revit fill:#1B1B1F,stroke:#FD641A,stroke-width:1.5px,color:#F7F5F2
     class A,D,X1,X2,RB user
-    class P,M brain
+    class P brain
     class C,L,T,K,B addin
     class KEEP revit
 ```
@@ -263,15 +261,15 @@ flowchart TD
 
 ```text
 A change asked for in a chat (revit_change)
-  1. Proof still stands? PROVEN, and its code unchanged since (D-246)   - checked on the chat's side
-       no, and declared MODIFY -> sent with "apply": "ask": the box at step 5, always
-       no, anything else       -> refused, nothing sent to Revit
+  1. Card's file could be read? (D-249)                                 - checked on the chat's side
+       no  -> refused, nothing sent to Revit
+       yes -> sent with "apply": "true", DRAFT or PROVEN alike: its status is a label
   2. Changes on? (write.enabled, D-19)                                   - checked inside Revit
        no  -> refused, naming the switch
   3. PUBLISH or ADMIN: its own switch on as well? (D-106)
        no  -> refused, naming the switch
   4. Runs inside one named TransactionGroup
-  5. Ask to Keep on? (write.askBeforeKeeping, D-126, D-138)            - a proven change only
+  5. Ask to Keep on? (write.askBeforeKeeping, D-126, D-138)            - any status
        off (the default) -> kept at once
        on  -> the Keep or Discard box in Revit
   6. Keep               -> kept: ONE undo entry, "Heron: <name>"
@@ -285,13 +283,12 @@ Also, not drawn:
   - Before the switches, the gate refuses anything at MODIFY or above while Heron is stopped (21 §4).
   - With Ask to Keep on, the box's third link "Keep, and keep the rest of this job without asking"
     keeps this chat's next changes to the same model without the box, until ten minutes pass with
-    none (HeronKeepGrant.IdleLimit). A publish and an unproven fragment's change are still asked.
+    none (HeronKeepGrant.IdleLimit). A publish is still asked.
   - A change Revit counted nothing in is kept without the box, and its answer says so.
-  - With the owner's Ask to Delete switch off (D-197), an unproven fragment's change is kept without
-    the box too, and its answer and record say nobody looked (D-246).
+  - With the owner's Ask to Delete switch off (D-197), a try-once run is kept without the box too.
+  - A kept change by a tool not proven carries one reply line naming it (D-249).
   - A dry run (revit_change with dry_run, D-155) takes steps 2 to 4 and is then rolled back: never
-    kept, so never asked at step 5, never shown the delete box, and never refused for want of a proof
-    (D-246). It is refused before step 1 for
+    kept, so never asked at step 5 and never shown the delete box (D-249). It is refused before step 1 for
     a PUBLISH, ADMIN or EXECUTE fragment and for one that declares noTransactionOpen - a rollback
     does not return what was done outside a transaction. Not run in Revit (NEEDS-CHECKING Group NT).
   - After the box, the switches are read again; one turned off meanwhile rolls the change back

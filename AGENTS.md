@@ -76,14 +76,15 @@ framing and the specification disagree, **the specification wins**.
 ## How to work
 
 **A tool found wrong, or missing, in the middle of a modeller's job ([D-246](docs/decisions/D-246.md),
-[D-248](docs/decisions/D-248.md)).** Ask them first, in one line - *"The tool for X has a mistake: what is
-wrong. May I fix it?"* or *"No tool does this job yet. May I make one?"* - and write nothing before the
-yes. Fix it in your own worktree, then `python brain/heron_local_tools.py use <folder>` from there: every
-Heron chat on the PC uses it at once, as DRAFT, behind Revit's Keep or Discard box. Try it in a fresh file
-Heron opens (never their model), then on their model through `revit_change` - no save asked first. They do
+[D-248](docs/decisions/D-248.md), [D-249](docs/decisions/D-249.md)).** Ask them first, in one line - *"The
+tool for X has a mistake: what is wrong. May I fix it?"* or *"No tool does this job yet. May I make one?"* -
+and write nothing before the yes. Fix it in your own worktree, then `python brain/heron_local_tools.py use
+<folder>` from there: every Heron chat on the PC uses it at once, as DRAFT. Dry-run it on their model through
+`revit_change`, then run it - no save asked first. A tool's status is a label and gates nothing, as in Heron
+for AutoCAD: the padlocks, *Ask to Keep*, *Ask to Delete*, the dry run and Revit's Undo are the safety. They do
 not wait for a proof or a merge: the pull request follows when they say the tool belongs in Heron, they
 merge it, and the local copy steps aside by itself. The method is `heron_method` job
-`make-or-fix-a-tool`. PROVEN stays a label.
+`make-or-fix-a-tool`.
 
 **Inspect before you edit.** Read the file, find everything that references it, and check whether a
 tool already owns the answer. Tool output beats a typed sentence, always.

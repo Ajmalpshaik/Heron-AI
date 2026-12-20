@@ -47,9 +47,9 @@ purpose: |
   is not offered beside ordinary placing and saving requests:
   PLACE_LINE_BASED_FAMILY and SAVE_DOCUMENT - each stage served gives their
   status too. "-> no Heron tool yet:" is a step Heron cannot do: it says what
-  the modeller does by hand. A DRAFT capability that CHANGES the model runs
-  through revit_change behind Revit's Keep or Discard box, on the family, whatever Ask to Keep says (D-246, D-248); a DRAFT READ runs through
-  revit_read and says DRAFT - confirm what matters another way.
+  the modeller does by hand. A DRAFT capability runs as a PROVEN one does - a
+  status is a label (D-249) - and its answer says DRAFT, so confirm what
+  matters.
 
   ITS OWN STAGES ARE SERVED IN PARTS:
   heron_method(job="line-based-family-creation") lists them, and a stage of
@@ -183,12 +183,12 @@ purpose: |
   (DRAFT, version 11).
 
   STAGE 8 - NESTED FAMILIES
-  family-creation Stage 8, unchanged: PLACE_FAMILY_INSTANCES (PROVEN, version 10),
-  LOCK_NESTED_FAMILY_TO_PLANES (PROVEN), ADD_FAMILY_TYPE_PARAMETER (DRAFT -
-  refused by revit_change until proved; try it once behind Keep or Discard and keep the run toward its proof -
-        never a by-hand step as the plan (family-creation, the owner's
-        standing rules)). A part in the row that a size
-  stretches is a nested family arrayed - family-creation Stage 6.
+  family-creation Stage 8, unchanged: PLACE_FAMILY_INSTANCES (PROVEN, version
+  10), LOCK_NESTED_FAMILY_TO_PLANES (PROVEN), ADD_FAMILY_TYPE_PARAMETER (DRAFT -
+  it runs through revit_change as a PROVEN one does, D-249 - never a by-hand
+  step as the plan (family-creation, the owner's standing rules)). A part in
+  the row that a size stretches is a nested family arrayed - family-creation
+  Stage 6.
 
   STAGE 9 - MATERIALS AND GRAPHICS
   family-creation Stage 9 holds. A line-based family adds:
@@ -332,7 +332,7 @@ preconditions:
   - a family document is open in the Family Editor, started by the modeller from a line-based template - or made by CREATE_FAMILY_DOCUMENT from the template and the .rfa path the modeller names; Heron never picks a template or a path itself
   - every section size, parameter name and type name has been given for THIS request
   - the template's own length planes and Length dimension are as the template made them
-  - a step whose capability is DRAFT - the list of uses served beside this method says which - runs through revit_change behind Revit's Keep or Discard box when it CHANGES the model, on the family (D-246, D-248); a DRAFT READ runs and says DRAFT, so confirm what matters another way
+  - a step whose capability is DRAFT - the list of uses served beside this method says which - runs as a PROVEN one does (D-249), and its answer says DRAFT, so confirm what matters
 
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 

@@ -28,10 +28,8 @@ purpose: |
   list wins. A read goes through revit_read, a change through revit_change,
   and a picture through revit_view_image, which is a tool and not a
   capability. "-> no Heron tool yet:" is a step Heron cannot do - it says
-  what the modeller does by hand, or what is asked. A DRAFT capability that
-  CHANGES the model runs through revit_change behind Revit's Keep or Discard
-  box, on the model in front, whatever Ask to Keep says (D-246, D-248);
-  a DRAFT read runs and its answer says DRAFT.
+  what the modeller does by hand, or what is asked. A DRAFT capability runs as
+  a PROVEN one does - a status is a label (D-249) - and its answer says DRAFT.
 
   THE MODEL. It changes a VIEW, not the geometry - but view overrides are
   still document changes inside a transaction, which is why the risk is

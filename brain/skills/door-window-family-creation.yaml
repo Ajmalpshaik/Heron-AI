@@ -49,11 +49,9 @@ purpose: |
   are not in that list, so this method is not offered beside ordinary placing
   and saving requests: PLACE_HOSTED_FAMILY and SAVE_DOCUMENT - each stage
   served gives their status too. "-> no Heron tool yet:" is a step Heron
-  cannot do: it says what the modeller does by hand. A DRAFT capability that
-  CHANGES the model runs through revit_change behind Revit's Keep or Discard
-  box, on the family, whatever Ask to Keep says (D-246, D-248); a
-  DRAFT READ runs through revit_read and says DRAFT - confirm what matters
-  another way.
+  cannot do: it says what the modeller does by hand. A DRAFT capability runs
+  as a PROVEN one does - a status is a label (D-249) - and its answer says
+  DRAFT, so confirm what matters.
 
   ITS OWN STAGES ARE SERVED IN PARTS:
   heron_method(job="door-window-family-creation") lists them, and a stage of
@@ -214,10 +212,10 @@ purpose: |
      -> PLACE_FAMILY_INSTANCES (PROVEN, version 10), the leaf nested in the door family;
         LOCK_NESTED_FAMILY_TO_PLANES (PROVEN); LINK_FAMILY_PARAMETER (PROVEN, version 8)
         for its sizes.
-     -> ADD_FAMILY_TYPE_PARAMETER (DRAFT), so each type chooses its leaf:
-        refused by revit_change until proved - try it once behind Keep or Discard and keep the run toward its proof -
-        never a by-hand step as the plan (family-creation, the owner's
-        standing rules).
+     -> ADD_FAMILY_TYPE_PARAMETER (DRAFT), so each type chooses its leaf: it
+        runs through revit_change as a PROVEN one does (D-249) - never a
+        by-hand step as the plan (family-creation, the owner's standing
+        rules).
      * Hardware is usually nested too.
 
   STAGE 9 - MATERIALS AND GRAPHICS
@@ -375,7 +373,7 @@ needs:
 preconditions:
   - a family document is open in the Family Editor, started by the modeller from a Door, Window or curtain wall door or window template - or made by CREATE_FAMILY_DOCUMENT from the template and the .rfa path the modeller names; Heron never picks a template or a path itself
   - the leaf count, swing, frame and every size have been given for THIS request
-  - a step whose capability is DRAFT - the list of uses served beside this method says which - runs through revit_change behind Revit's Keep or Discard box when it CHANGES the model, on the family (D-246, D-248); a DRAFT READ runs and says DRAFT, so confirm what matters another way
+  - a step whose capability is DRAFT - the list of uses served beside this method says which - runs as a PROVEN one does (D-249), and its answer says DRAFT, so confirm what matters
 
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 

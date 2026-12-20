@@ -27,11 +27,10 @@ purpose: |
   through revit_change, a view put on screen through revit_show, and a
   picture through revit_view_image. revit_levels and revit_views are Heron
   tools, not capabilities. "-> no Heron tool yet:" is a step Heron cannot do
-  - it says what the modeller does by hand, or what is asked. A DRAFT read
-  runs and its answer says DRAFT: use it, and confirm what matters another
-  way. A DRAFT change, or one from a card whose proof is older than its code,
-  runs through revit_change behind Revit's Keep or Discard box, on the model in front, whatever Ask to Keep says (D-246, D-248); one of Publish or
-  Admin risk is refused until it is proved; a refusal is the answer.
+  - it says what the modeller does by hand, or what is asked. A DRAFT card, or
+  one whose proof is older than its code, runs as a PROVEN one does - a status
+  is a label (D-249) - and its answer says DRAFT, so confirm what matters; a
+  refusal is the answer.
 
   ASK TO KEEP. Whether Revit asks Keep or Discard before it keeps a change is
   the owner's switch, OFF as installed (D-138): off, each change is kept at
@@ -101,10 +100,10 @@ purpose: |
 
   STAGE 1 - THE PLANS AND THEIR TEMPLATE
   3. THE PLANS.
-     -> CREATE_PLAN_VIEW (DRAFT, version 2 - a structural plan kind added,
-        row 5b-1532): revit_change refuses it until NEEDS-CHECKING Group RV
-        is run; say so, and View > Plan Views does it by hand meanwhile.
-        Once proved, one call for each level and each kind:
+     -> CREATE_PLAN_VIEW (DRAFT, version 2 - a structural plan kind added, row
+        5b-1532): it runs through revit_change as a PROVEN one does (D-249),
+        and its answer says DRAFT; or View > Plan Views does it by hand. One
+        call for each level and each kind:
         levelId the level by its name, planKind floor or ceiling - asked
         for, never guessed: a reflected ceiling plan looks upward - and the
         viewName. Each call is one entry in Revit's undo list, and `refused`

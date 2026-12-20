@@ -63,7 +63,7 @@ text: |
   An unknown word is looked up before it is used; else
   ask the modeller what it means.
 
-  Never read Heron's own folder to work out a Revit job; ask its tools -
+  Never read Heron's own folder for a Revit job; ask its tools -
   heron_method for a job of several steps. No tool, or a wrong one: ask
   the modeller, then make-or-fix-a-tool.
 
@@ -129,9 +129,10 @@ cases:
     must-contain:
       - "D-138"
       - "third link"
-      # D-246: an unproven tool's run is always asked, and the third link
-      # never covers it.
-      - "unproven tool's run are still asked"
+      # A publish is always asked. D-249: a tool's status changes none of
+      # this - a DRAFT's change is kept as a PROVEN one's.
+      - "a publish is still asked"
+      - "D-249"
   - name: the modeller's scope is kept, and nothing is changed beyond it (D-211)
     must-contain:
       - "the modeller's selection"

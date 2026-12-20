@@ -911,7 +911,7 @@ def draft_commands(value, needs_title_block):
 def chat_answer(register, status=None, most_shown=40):
     """What heron_sheet_list says: what was read, every problem (cut at
     MOST_LINES), the sheets, and the values for CREATE_SHEETS - the value
-    printed ONCE, with the route its card's status allows (D-246, D-119)."""
+    printed ONCE, with the one route every status takes (D-249)."""
     if not register.get("ok"):
         return register.get("refused") or "The file was not read."
     rows = register["rows"]
@@ -951,38 +951,19 @@ def chat_answer(register, status=None, most_shown=40):
     if needs_title_block:
         out.append("titleBlockName: ASK the modeller, as Family: Type - there is no default.")
     state = (status or "").upper()
-    if state in ("PROVEN", "PRODUCTION"):
-        if len(value) > MOST_VALUE_CHARS:
-            out.append("The list is %d characters as one value - more than one call carries "
-                       "(%d). Split the file into parts and read each." % (len(value), MOST_VALUE_CHARS))
-            return "\n".join(out)
-        out.append(CARD + ": revit_change with previewOnly=true first (which "
-                   "numbers are used, which columns match no parameter), then without it:")
-        out.append("sheets=" + value)
+    if len(value) > MOST_VALUE_CHARS:
+        out.append("The list is %d characters as one value - more than one call carries "
+                   "(%d). Split the file into parts and read each." % (len(value), MOST_VALUE_CHARS))
         return "\n".join(out)
-
-    commands = draft_commands(value, needs_title_block)
-    if commands is None:
-        out.append("%s is %s, so it runs only from a command line, and %d "
-                   "sheet(s) make a command longer than Windows holds (%d characters as one value; "
-                   "a command line takes about %d). Nothing is printed to run. Split the file "
-                   "into parts of about %d rows and read each part - or run it through "
-                   "revit_change, which carries the whole list, behind Revit's Keep or "
-                   "Discard box while the card is not PROVEN (D-246)."
-                   % (CARD, state or "not PROVEN", len(rows), len(value), MOST_COMMAND_CHARS,
-                      max(1, len(rows) * MOST_COMMAND_CHARS // max(1, len(value)) * 9 // 10)))
-        return "\n".join(out)
-    preview, once = commands
-    out.append("%s is %s, so revit_change runs it only behind Revit's Keep or "
-               "Discard box, on the model in front (D-246). The preview "
-               "runs on the modeller's PC, in PowerShell in the Heron folder, rolled back - "
-               "nothing kept:" % (CARD, state or "not PROVEN"))
-    out.append("  " + preview)
-    out.append("The creation is its one try-once (D-119), only when the modeller asks, on the "
-               "model in front - Revit asks Keep or Discard: the same command with "
-               "try-once in place of fragment, and without --write --set previewOnly=true.")
+    out.append(CARD + ": revit_change with previewOnly=true first (which "
+               "numbers are used, which columns match no parameter), then without it:")
+    out.append("sheets=" + value)
+    if state and state not in ("PROVEN", "PRODUCTION"):
+        # D-249: a status is a label and gates nothing - a DRAFT card takes
+        # the same route as a PROVEN one; its answer says so.
+        out.append("%s is %s - not proven yet (D-249): it runs as a proven tool does; "
+                   "check the sheets it made in the model." % (CARD, state))
     return "\n".join(out)
-
 
 def main(argv):
     # Rows 5b-2041 to 5b-2044: print safely on a cp1252 console.

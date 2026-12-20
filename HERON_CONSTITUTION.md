@@ -82,7 +82,7 @@ Nothing is kept until they choose Keep; Discard, Esc or closing it rolls it back
 recorded exception is the *Ask to Keep* switch in Heron's Settings, off by default** ([D-99](docs/DECISIONS.md#d-99--a-change-asked-for-in-a-chat-is-kept-at-once-with-no-preview-and-article-9-says-so), [D-150](docs/decisions/D-150.md)): off, the
 change is kept at once as one named undo entry, and its answer says what it did. On, the box's third link
 keeps that chat's next changes to that model unasked until ten quiet minutes pass
-([D-138](docs/DECISIONS.md#d-138--the-keep-or-discard-question-gets-a-switch-on-the-ribbon-and-its-box-can-keep-the-rest-of-one-job-without-asking)); a publish and an unproven tool's run are still asked.
+([D-138](docs/DECISIONS.md#d-138--the-keep-or-discard-question-gets-a-switch-on-the-ribbon-and-its-box-can-keep-the-rest-of-one-job-without-asking)); a publish is still asked, whatever a tool's status ([D-249](docs/decisions/D-249.md)).
 *(Golden Rule 17)*
 
 **10. Never synchronise, publish or share on your own initiative.**
@@ -95,20 +95,18 @@ Generated or newly imported code runs watched — every door shut and every atte
 a detached copy first. Watched is not contained
 ([D-84](docs/DECISIONS.md#d-84--the-sandbox-is-renamed-not-rebuilt),
 [D-170](docs/DECISIONS.md#d-170--the-word-sandbox-leaves-article-11-and-golden-rule-18-new-code-runs-watched-not-contained)).
-A new or fixed fragment is tried first in a fresh file Heron opens, never the modeller's model, and its
-author asks the modeller before writing it. **A fragment no current proof stands behind changes a live
-model only behind Heron's Keep or Discard prompt in Revit, on the model in front, as one named undo
-step** (saved first only while the owner has turned *Save before unproven tools* on in Heron's Settings,
-off at every Revit start - [D-247](docs/decisions/D-247.md), [D-248](docs/decisions/D-248.md)) - that
-prompt and that one group are how it is watched, and watched is not contained. A fragment made or fixed
-in the middle of a job is used at once, as DRAFT, from the local tools folder its working copy puts it
-in, until the main Heron folder's card changes ([D-248](docs/decisions/D-248.md)). Nothing it
-did stays unless the modeller, having seen the result, presses Keep - unless the owner has turned *Ask to
-Delete* off in Heron's Settings for that Revit session, when the run is kept with no prompt and its reply
-and record say nobody looked ([D-197](docs/DECISIONS.md#d-197--ask-to-delete-one-switch-in-settings-on-at-every-revit-start-that-stops-revits-delete-box-and-a-drafts-keep-or-discard-and-the-chat-asks-in-words-first)).
-One that prompt cannot take back - a file written, a command run - waits for its proof. PROVEN is a
-label: it never stops a change the prompt can stand behind ([D-246](docs/decisions/D-246.md), which
-widened [D-119](docs/DECISIONS.md#d-119--a-draft-fragment-may-run-once-on-the-model-in-front-behind-a-keep-or-discard-prompt-in-revit-and-article-11-says-so)'s one run).
+A new or fixed fragment is made only after its author asks the modeller, is put in use at once, as DRAFT,
+from the local tools folder its working copy puts it in, until the main Heron folder's card changes
+([D-248](docs/decisions/D-248.md)), and is dry-run on the modeller's model before it runs there. **A
+fragment's status is a label and gates nothing** ([D-249](docs/decisions/D-249.md), as in Heron for
+AutoCAD): a DRAFT changes a live model as a PROVEN fragment does - as one named undo step, behind the
+padlock its risk needs (Changes, and Publish or Admin), asked Keep or Discard while *Ask to Keep* is on and
+asked before a delete while *Ask to Delete* is on - and its reply says it is not proven. Those padlocks,
+those questions, the dry run and that one group are how it is watched, and watched is not contained. A
+fragment whose own card cannot be read is never run. PROVEN keeps its meaning and its signature
+([D-30](docs/DECISIONS.md)); [D-246](docs/decisions/D-246.md) made it a label, and D-249 took away the
+Keep or Discard prompt it still forced and the proof it still waited for on a file written or a command
+run.
 *(Golden Rule 18)*
 
 **12. Element ownership is a normal outcome, not an error.**
