@@ -129,11 +129,8 @@ purpose: |
 
   STAGE 2 - DRAW, FIT, JOIN - THREE CALLS
   4. Draw every main and every branch in one call.
-     -> CREATE_MEP_RUNS (DRAFT, version 5 - NEEDS-CHECKING groups RJ and
-        TH prove it), the
+     -> CREATE_MEP_RUNS (PROVEN, version 5, Revit 2024 2026-12-20), the
         duct type and system given, each run at its size from step 2.
-        While DRAFT, revit_change refuses it (D-117) and it runs once behind
-        Keep or Discard (D-119), or the modeller draws the runs by hand.
   5. Fit every joint in one call: the transition on each outlet, a tap for
      every branch, an elbow onto every diffuser.
      -> FIT_MEP_JOINTS (DRAFT since 2026-12-18, Group TI owed), on what step 4 drew: it fits them all or
