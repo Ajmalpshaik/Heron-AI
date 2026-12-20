@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-SYS-030
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 # PROMOTED 2026-12-20 ON AJMAL PS'S WORD ("Prove the duct tool"): version 5
 # signed on Revit 2024, session 5652, Flow Bar load test - a d250 Supply Air
 # run with joinEnds true, first point on the Supply flow bar's top inlet
@@ -37,7 +37,14 @@ capability: CREATE_MEP_RUNS
 # `systemsRemoved` and in `summary`, as Revit's own. Its C# moved, so the
 # version 4 proof below no longer describes the code and the card is DRAFT
 # until a Revit run signs version 5 - NEEDS-CHECKING, owed LOCAL (D-30).
-version: 5
+# VERSION 6 (2026-12-20) - flex ends AIMED. A flex drawn from points alone came
+# back with both ends facing sideways (+X / -X) on Ajmal PS's QPDC model, so it
+# twisted and `joinEnds` refused both ends as 90 degrees off. Each flex end now
+# takes a tangent - the facing of the open connector it lands on, else its
+# first or last segment - and `flexEnds` reads each end's facing back. Its C#
+# moved, so the version 5 proof below no longer describes the code and the
+# card is DRAFT until a Revit run signs version 6 (D-30, D-246).
+version: 6
 source: OFFICIAL
 risk: MODIFY
 
@@ -221,6 +228,13 @@ contract:
     - name: systemsRemoved
       role: accounting
       type: IList<string>
+    # Version 6: each flex end - the run, which end, the flex id, the way its
+    # connector faces as read back, what it was aimed from (the open connector
+    # it lands on, or its first or last segment), and "lines up" or how many
+    # degrees off its aim. Empty for a rigid run.
+    - name: flexEnds
+      role: accounting
+      type: IList<string>
     # The whole answer as ONE string, because a string reaches the reader whole.
     - name: summary
       role: result
@@ -292,7 +306,9 @@ compatibility-note: >
   Version 3: `CableTray.Create` and `Conduit.Create(Document, ElementId, XYZ,
   XYZ, ElementId)`, as CREATE_ELECTRICAL_RUN used them, `FlexDuct.Create` and
   `FlexPipe.Create(Document, ElementId, ElementId, ElementId, IList<XYZ>)` and
-  `FlexPipe.IsFlexPipeTypeId`, as CREATE_FLEX_PIPE used them, and
+  `FlexPipe.IsFlexPipeTypeId`, as CREATE_FLEX_PIPE used them (version 6:
+  the overloads that also take a start and end tangent `XYZ`, both present
+  2020 to 2027), and
   `RBS_CABLETRAY_WIDTH_PARAM`, `RBS_CABLETRAY_HEIGHT_PARAM` and
   `RBS_CONDUIT_DIAMETER_PARAM` - present 2020 to 2027, compiled against all
   eight reference assemblies on 2026-11-01. No ElementId is built from a number.
