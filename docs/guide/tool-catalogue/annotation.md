@@ -233,7 +233,7 @@ Other ways to ask: *"dimension the angle between these"* · *"put an angular dim
 
 ### Create arc length dimension
 
-**DRAFT - runs in a chat behind Revit's Keep or Discard box (D-246).** It has not been proved on a real model yet, so Revit asks you Keep or Discard every time, on a saved model in front.
+**DRAFT - runs in a chat behind Revit's Keep or Discard box (D-246).** It has not been proved on a real model yet, so Revit asks you Keep or Discard every time, on the model in front.
 
 **What it does:** dimension the length along a curved wall, curved beam or arc line, on this view.
 
@@ -324,7 +324,7 @@ Other ways to ask: *"dimension from level 1 to level 2"* · *"dimension between 
 
 ### Create radial dimension
 
-**DRAFT - runs in a chat behind Revit's Keep or Discard box (D-246).** It has not been proved on a real model yet, so Revit asks you Keep or Discard every time, on a saved model in front.
+**DRAFT - runs in a chat behind Revit's Keep or Discard box (D-246).** It has not been proved on a real model yet, so Revit asks you Keep or Discard every time, on the model in front.
 
 **What it does:** dimension the radius or diameter of an arc grid or an arc line, on this view.
 
@@ -593,7 +593,7 @@ Other ways to ask: *"add a detail component at these points"* · *"place this de
 
 ### Place flow arrows
 
-**DRAFT - runs in a chat behind Revit's Keep or Discard box (D-246).** It has not been proved on a real model yet, so Revit asks you Keep or Discard every time, on a saved model in front.
+**DRAFT - runs in a chat behind Revit's Keep or Discard box (D-246).** It has not been proved on a real model yet, so Revit asks you Keep or Discard every time, on the model in front.
 
 **What it does:** show which way the air is going on the drawing.
 
@@ -655,7 +655,7 @@ Other ways to ask: *"put a multi-rebar tag with a dimension line on this rebar s
 
 ### Place reinforcement symbols
 
-**DRAFT - runs in a chat behind Revit's Keep or Discard box (D-246).** It has not been proved on a real model yet, so Revit asks you Keep or Discard every time, on a saved model in front.
+**DRAFT - runs in a chat behind Revit's Keep or Discard box (D-246).** It has not been proved on a real model yet, so Revit asks you Keep or Discard every time, on the model in front.
 
 **What it does:** put Revit's area, path or fabric reinforcement symbol on each of these reinforcement systems or fabric sheets in this view.
 
@@ -686,7 +686,7 @@ Other ways to ask: *"add fabric reinforcement symbols to these fabric sheets"* �
 
 ### Place span direction symbols
 
-**DRAFT - runs in a chat behind Revit's Keep or Discard box (D-246).** It has not been proved on a real model yet, so Revit asks you Keep or Discard every time, on a saved model in front.
+**DRAFT - runs in a chat behind Revit's Keep or Discard box (D-246).** It has not been proved on a real model yet, so Revit asks you Keep or Discard every time, on the model in front.
 
 **What it does:** put a span direction symbol on each of these structural floors in this plan - Revit's Span Direction symbol.
 

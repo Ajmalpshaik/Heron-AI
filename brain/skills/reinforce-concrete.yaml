@@ -36,7 +36,7 @@ purpose: |
 
   A PROVEN CHANGE runs through revit_change. A DRAFT CHANGE - THE DRAFT ROUTE
   - runs through revit_change too, behind Revit's Keep or Discard box on the
-  saved model in front, whatever Ask to Keep says (D-246, D-121): the
+  model in front, whatever Ask to Keep says (D-246, D-248): the
   modeller sees the bars in Revit and keeps them or not. For the modeller
   this means: a DRAFT placing tool - the list served after this method says
   which - adds its bars from the chat, and asks every time. A READ -

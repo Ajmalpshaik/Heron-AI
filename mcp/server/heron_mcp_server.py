@@ -1187,8 +1187,10 @@ def _fragment_for(capability):
 
     matches = []
     try:
-        for name in sorted(os.listdir(folder_root)):
-            path = os.path.join(folder_root, name, "fragment.yaml")
+        # D-248: a local tool in use is read in place of its card, and a new
+        # one beside them (bridge.card_names / card_folder).
+        for name in bridge.card_names(folder_root):
+            path = os.path.join(bridge.card_folder(folder_root, name), "fragment.yaml")
             if not os.path.isfile(path):
                 continue
             found = status = fid = None
@@ -1202,7 +1204,7 @@ def _fragment_for(capability):
                         fid = line.split(":", 1)[1].split("#", 1)[0].strip().strip("\"'")
             if found and found == wanted:
                 matches.append({"name": name, "status": status, "id": fid or name,
-                                "folder": os.path.join(folder_root, name)})
+                                "folder": bridge.card_folder(folder_root, name)})
     except OSError:
         return None, None
 
@@ -1258,8 +1260,8 @@ def _replaced_by(capability):
     folder_root = os.path.join(_repo_root(), "brain", "fragments")
     live, heirs = set(), {}
     try:
-        for name in sorted(os.listdir(folder_root)):
-            path = os.path.join(folder_root, name, "fragment.yaml")
+        for name in bridge.card_names(folder_root):
+            path = os.path.join(bridge.card_folder(folder_root, name), "fragment.yaml")
             if not os.path.isfile(path):
                 continue
             with io.open(path, "r", encoding="utf-8", errors="replace") as fh:
@@ -1300,8 +1302,7 @@ def _missing_values(folder, values):
     words path, so a request that would be refused for want of a value is
     handed back BEFORE it costs a Revit round trip.
     """
-    needs = bridge.fragment_needs(os.path.join(_repo_root(), "brain",
-                                               "fragments", folder,
+    needs = bridge.fragment_needs(bridge.card_path(_repo_root(), folder,
                                                "fragment.yaml"))
     if needs is None:
         return None
@@ -1333,7 +1334,7 @@ def _card_declares(folder, request):
     try:
         import heron_fragment as HF
         import heron_search as HS
-        frag = HF.load(os.path.join(_repo_root(), "brain", "fragments", folder))
+        frag = HF.load(bridge.card_path(_repo_root(), folder))
     except Exception:                      # noqa: BLE001 - None IS the answer
         return None
     said = [frag.data.get("semantic-identity")] + frag.utterances()
@@ -1371,7 +1372,7 @@ def _runs_as_matched(folder, provider, capability, request=None):
     """
     if folder is None:
         return "Heron could not find which fragment would run %s." % capability
-    card = os.path.join(_repo_root(), "brain", "fragments", folder,
+    card = bridge.card_path(_repo_root(), folder,
                         "fragment.yaml")
     runs = None
     try:
@@ -1679,7 +1680,7 @@ def _gate_steps(root, steps, dry_run):
         refusal = bridge.risk_refusal(root, folder, switched=True)
         if refusal:
             return None, None, refusal
-        card = os.path.join(root, "brain", "fragments", folder, "fragment.yaml")
+        card = bridge.card_path(root, folder, "fragment.yaml")
         risk = bridge.fragment_risk(card)
         # A STEP THAT ONLY READS - the air terminals Finalize hands over - is
         # gated as the door it would be sent through alone: revit_read, whose
@@ -1705,7 +1706,7 @@ def _gate_steps(root, steps, dry_run):
             unproven = bridge.unproven_refusal(capability, brain.proof_status(folder))
             if unproven:
                 return None, None, unproven
-        source_path = os.path.join(root, "brain", "fragments", folder, "impl", "any",
+        source_path = bridge.card_path(root, folder, "impl", "any",
                                    "fragment.cs")
         if not os.path.isfile(source_path):
             return None, None, ("'%s', a step of this change, has no code behind it yet. "
@@ -1812,7 +1813,7 @@ def revit_change(capability: str = "", values: str = "",
     #     six always-loaded descriptions stood at 4,498 of 4,500.
     #   - D-246 in full: a capability whose own file says DRAFT, or whose proof
     #     was taken before its code last changed, is sent behind Revit's Keep or
-    #     Discard box ("apply": "ask") - the saved model in front, never under
+    #     Discard box ("apply": "ask") - the model in front, never under
     #     the box's keep-the-rest-of-the-job link; one declared anything but
     #     MODIFY, or whose status cannot be read, is refused before anything is
     #     sent, and the refusal says so itself (tests/test_mcp_serves.py).
@@ -1880,7 +1881,7 @@ def revit_change(capability: str = "", values: str = "",
     # run here: `below_refusal` says what stands on that.
     below = tools.below_refusal(
         "revit_change",
-        bridge.fragment_risk(os.path.join(root, "brain", "fragments", folder,
+        bridge.fragment_risk(bridge.card_path(root, folder,
                                           "fragment.yaml")),
         capability)
     if below:
@@ -1918,7 +1919,7 @@ def revit_change(capability: str = "", values: str = "",
     # the doors themselves, so a card revit_show turns away for writing a file
     # (row 5b-591) is never sent to a door that would refuse it too.
     if dry_run:
-        card = os.path.join(root, "brain", "fragments", folder, "fragment.yaml")
+        card = bridge.card_path(root, folder, "fragment.yaml")
         risk = bridge.fragment_risk(card)
         untriable = tools.dry_run_refusal(risk, bridge.fragment_needs(card), capability)
         if untriable:
@@ -1953,7 +1954,7 @@ def revit_change(capability: str = "", values: str = "",
             return _ended("refused", unproven)
         kept_as = bridge.keep_mode(brain.proof_status(folder))
 
-    source_path = os.path.join(root, "brain", "fragments", folder,
+    source_path = bridge.card_path(root, folder,
                                "impl", "any", "fragment.cs")
     if not os.path.isfile(source_path):
         return _ended("refused",
@@ -1966,8 +1967,7 @@ def revit_change(capability: str = "", values: str = "",
     with io.open(source_path, "r", encoding="utf-8") as fh:
         source = fh.read()
 
-    needs = bridge.fragment_needs(os.path.join(root, "brain", "fragments",
-                                               folder, "fragment.yaml"))
+    needs = bridge.fragment_needs(bridge.card_path(root, folder, "fragment.yaml"))
     if needs is None:
         return _ended("refused",
                       "'%s' could not be read with certainty - its contract is "
@@ -1981,7 +1981,7 @@ def revit_change(capability: str = "", values: str = "",
     # says why nothing wider is refused here - row 5b-1161 is the owner's).
     if _from_chat():
         in_transaction = tools.transaction_refusal(
-            bridge.fragment_risk(os.path.join(root, "brain", "fragments", folder,
+            bridge.fragment_risk(bridge.card_path(root, folder,
                                               "fragment.yaml")),
             needs, source, capability)
         if in_transaction:
@@ -2282,7 +2282,7 @@ def revit_change(capability: str = "", values: str = "",
                                         brain.refusal_names(folder))
     # AND WHAT THE CARD'S OWN SCRIPT SET ONCE FROM LITERALS IS NAMED, NOT
     # PRINTED (row 5b-2113): read from the script this door sent.
-    fixed = _card_constants(source, os.path.join(root, "brain", "fragments", folder,
+    fixed = _card_constants(source, bridge.card_path(root, folder,
                                                  "fragment.yaml"))
     # EVERY NUMBER THE CARD GIVES A UNIT FOR, IN mm, m2 OR m3 (row 5b-1158).
     lines.extend(_provides_lines(shown, reply.get("providesEntries"), reply.get("providesItems"),
@@ -2536,7 +2536,7 @@ def _settings_card(folder):
     again later it would act on whatever is selected THEN, not on what the
     table showed."""
     import yaml
-    path = os.path.join(_repo_root(), "brain", "fragments", folder, "fragment.yaml")
+    path = bridge.card_path(_repo_root(), folder, "fragment.yaml")
     try:
         with io.open(path, encoding="utf-8") as fh:
             card = yaml.safe_load(fh) or {}
@@ -2645,8 +2645,7 @@ def _offer_change(capability, folder, values, document):
         subject = _settings_card(folder)
         if not subject or not pinned.is_pinned:
             return
-        needs = bridge.fragment_needs(os.path.join(_repo_root(), "brain", "fragments",
-                                                   folder, "fragment.yaml")) or []
+        needs = bridge.fragment_needs(bridge.card_path(_repo_root(), folder, "fragment.yaml")) or []
         taken = set(n.get("name") for n in needs if n.get("source") == "request")
         # ONLY WHAT THE FRAGMENT TAKES: revit_change drops an undeclared name
         # and carries on, so a typo must not become an editable row that can
@@ -3407,7 +3406,7 @@ def _shown_elsewhere(root, folder, capability):
     or "" for anything that changes the model - or whose risk cannot be read,
     which is never guessed to be harmless.
     """
-    card = os.path.join(root, "brain", "fragments", folder, "fragment.yaml")
+    card = bridge.card_path(root, folder, "fragment.yaml")
     level = tools.level_named(bridge.fragment_risk(card))
     if level is None or level > tools.EXECUTE:
         return ""
@@ -3491,13 +3490,13 @@ def revit_read(capability: str = "", values: str = "",
     # this tool's own declared risk (heron_tools.door_refusal says why that
     # refuses EXECUTE too), and the fragment's risk is read by the client's
     # one reader of that line, called and not reimplemented.
-    card = os.path.join(root, "brain", "fragments", folder, "fragment.yaml")
+    card = bridge.card_path(root, folder, "fragment.yaml")
     refusal = tools.door_refusal("revit_read", bridge.fragment_risk(card),
                                  capability)
     if refusal:
         return _ended("refused", refusal)
 
-    source_path = os.path.join(root, "brain", "fragments", folder,
+    source_path = bridge.card_path(root, folder,
                                "impl", "any", "fragment.cs")
     if not os.path.isfile(source_path):
         return _ended("refused",
@@ -3514,8 +3513,7 @@ def revit_read(capability: str = "", values: str = "",
     if on_disk:
         return _ended("refused", on_disk)
 
-    needs = bridge.fragment_needs(os.path.join(root, "brain", "fragments",
-                                               folder, "fragment.yaml"))
+    needs = bridge.fragment_needs(bridge.card_path(root, folder, "fragment.yaml"))
     if needs is None:
         return _ended("refused",
                       "'%s' could not be read with certainty - its contract is "
@@ -3736,7 +3734,7 @@ def revit_show(capability: str = "", values: str = "", expect_from: str = "",
     # nothing and touches nothing. The ceiling is this tool's own declared
     # risk, EXECUTE - so MODIFY and above are refused here by the same
     # function that refuses EXECUTE at revit_read.
-    card = os.path.join(root, "brain", "fragments", folder, "fragment.yaml")
+    card = bridge.card_path(root, folder, "fragment.yaml")
     declared = bridge.fragment_risk(card)
     refusal = tools.door_refusal("revit_show", declared, capability)
     if refusal:
@@ -3747,7 +3745,7 @@ def revit_show(capability: str = "", values: str = "", expect_from: str = "",
     # nothing can be kept in the model. A DRAFT runs and says DRAFT, as a
     # read does (_proof_line below).
 
-    source_path = os.path.join(root, "brain", "fragments", folder,
+    source_path = bridge.card_path(root, folder,
                                "impl", "any", "fragment.cs")
     if not os.path.isfile(source_path):
         return _ended("refused",
@@ -4299,8 +4297,7 @@ def revit_offer_settings(capability: str, values: str) -> str:
         return ("'%s' is not a setting the Companion offers as a table - its card is not "
                 "marked companion: settings, or it takes the selection. Nothing was offered."
                 % capability)
-    needs = bridge.fragment_needs(os.path.join(_repo_root(), "brain", "fragments",
-                                               folder, "fragment.yaml"))
+    needs = bridge.fragment_needs(bridge.card_path(_repo_root(), folder, "fragment.yaml"))
     supplied = _values_array(values)
     undeclared, _takeable = bridge.undeclared_values(supplied, needs or [])
     given = set(v["name"] for v in supplied)
@@ -5248,8 +5245,8 @@ def _status_counts():
 
     counts = {}
     try:
-        for name in sorted(os.listdir(folder)):
-            path = os.path.join(folder, name, "fragment.yaml")
+        for name in bridge.card_names(folder):
+            path = os.path.join(bridge.card_folder(folder, name), "fragment.yaml")
             if not os.path.isfile(path):
                 continue
             status = ""
@@ -5804,7 +5801,7 @@ def _contract_lines(capability, separator=True, notes=True):
     if folder is None:
         return []
 
-    card = os.path.join(_repo_root(), "brain", "fragments", folder,
+    card = bridge.card_path(_repo_root(), folder,
                         "fragment.yaml")
     needs = bridge.fragment_needs(card)
     if needs is None:
@@ -5950,8 +5947,7 @@ def _what_to_type(failure, capability):
         folder, _status = _fragment_for(capability)
         if folder is None:
             return ""
-        needs = bridge.fragment_needs(os.path.join(
-            _repo_root(), "brain", "fragments", folder, "fragment.yaml"))
+        needs = bridge.fragment_needs(bridge.card_path(_repo_root(), folder, "fragment.yaml"))
         lines = _by_id_lines(needs)
         return ("\n" + "\n".join(lines)) if lines else ""
     if code != "needs_request_values":
@@ -5979,7 +5975,7 @@ def _lookup_door(risk, capability, folder):
     source = None
     if folder:
         try:
-            with io.open(os.path.join(_repo_root(), "brain", "fragments", folder,
+            with io.open(bridge.card_path(_repo_root(), folder,
                                       "impl", "any", "fragment.cs"),
                          "r", encoding="utf-8", errors="replace") as fh:
                 source = fh.read()
@@ -6017,9 +6013,9 @@ def _folders_by_capability():
     root = os.path.join(_repo_root(), "brain", "fragments")
     marks = []
     try:
-        for name in sorted(os.listdir(root)):
+        for name in bridge.card_names(root):
             try:
-                at = os.stat(os.path.join(root, name, "fragment.yaml"))
+                at = os.stat(os.path.join(bridge.card_folder(root, name), "fragment.yaml"))
             except OSError:
                 continue
             marks.append((name, at.st_mtime_ns, at.st_size))
@@ -6032,7 +6028,7 @@ def _folders_by_capability():
     found = {}
     try:
         for name, _when, _size in marks:
-            path = os.path.join(root, name, "fragment.yaml")
+            path = os.path.join(bridge.card_folder(root, name), "fragment.yaml")
             with io.open(path, "r", encoding="utf-8", errors="replace") as fh:
                 for line in fh:
                     if line.startswith("capability:"):
@@ -7359,7 +7355,7 @@ def heron_commands(action: str = "list", name: str = "", capability: str = "",
         return ("Heron has nothing that does '%s', so nothing was saved. Use the capability "
                 "the job ran with." % capability)
     root = _repo_root()
-    card = os.path.join(root, "brain", "fragments", folder, "fragment.yaml")
+    card = bridge.card_path(root, folder, "fragment.yaml")
     # PUBLISH AND ADMIN ARE NOT SAVED: one click must never sync, export or
     # make a workset (Article 10). The client's own rule says which risks this
     # path may send at all - unswitched, so those two and an unreadable risk
@@ -7405,7 +7401,7 @@ def _checklist_contracts(checks):
         folder, _status = _fragment_for(capability)
         if folder is None:
             continue
-        card = os.path.join(_repo_root(), "brain", "fragments", folder, "fragment.yaml")
+        card = bridge.card_path(_repo_root(), folder, "fragment.yaml")
         read = brain.fragment_contract(folder) or {}
         contracts[capability] = {"risk": bridge.fragment_risk(card),
                                  "needs": bridge.fragment_needs(card),

@@ -34,7 +34,7 @@ purpose: |
   step Heron cannot do - it says what
   the modeller does by hand, or what is asked. A DRAFT capability that CHANGES
   the model runs through revit_change behind Revit's Keep or Discard box, on
-  the family saved first, whatever Ask to Keep says (D-246, D-121); one of
+  the family, whatever Ask to Keep says (D-246, D-248); one of
   Publish or Admin risk is refused until it is proved. A DRAFT READ is not
   refused: revit_read runs it and says DRAFT, so use it, and as it is
   unproven, confirm what matters another way. A capability of Admin or Publish
@@ -2227,7 +2227,7 @@ preconditions:
   - every size has a source for THIS request - written in the submittal or the maker's drawing, scaled from that drawing, read from the maker's own data online, or a typical proposal the modeller accepted at Stage 0's GATE (section 0 c) - and the parameter and type names are the modeller's or the job's convention; a photo or a sketch alone gives shape, never a size
   - the family is not yet built - rebuilding one that already has labelled dimensions leaves the old labels behind to fight the new ones
   - this chat is on the family in front - a chat that worked on another model moves with revit_use_this_model first, because revit_read reads the model the chat is pinned to, not the one in front
-  - a step whose capability is DRAFT - the list of uses served beside this method says which - runs through revit_change behind Revit's Keep or Discard box when it is of MODIFY risk, on a family saved first with nothing unsaved (D-246, D-121); a DRAFT of Admin or Publish risk is refused until it is proved, so its step says what to do meanwhile. A DRAFT READ is not refused - revit_read runs it and its answer says DRAFT - and neither is a DRAFT that only changes what is on screen, which revit_show runs and labels the same way; use either, and because it is unproven, confirm what matters another way
+  - a step whose capability is DRAFT - the list of uses served beside this method says which - runs through revit_change behind Revit's Keep or Discard box when it is of MODIFY risk, on the family (D-246, D-248); a DRAFT of Admin or Publish risk is refused until it is proved, so its step says what to do meanwhile. A DRAFT READ is not refused - revit_read runs it and its answer says DRAFT - and neither is a DRAFT that only changes what is on screen, which revit_show runs and labels the same way; use either, and because it is unproven, confirm what matters another way
 
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 

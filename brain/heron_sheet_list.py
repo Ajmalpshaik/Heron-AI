@@ -974,12 +974,12 @@ def chat_answer(register, status=None, most_shown=40):
         return "\n".join(out)
     preview, once = commands
     out.append("%s is %s, so revit_change runs it only behind Revit's Keep or "
-               "Discard box, on the saved model in front (D-246). The preview "
+               "Discard box, on the model in front (D-246). The preview "
                "runs on the modeller's PC, in PowerShell in the Heron folder, rolled back - "
                "nothing kept:" % (CARD, state or "not PROVEN"))
     out.append("  " + preview)
     out.append("The creation is its one try-once (D-119), only when the modeller asks, on the "
-               "saved model in front - Revit asks Keep or Discard: the same command with "
+               "model in front - Revit asks Keep or Discard: the same command with "
                "try-once in place of fragment, and without --write --set previewOnly=true.")
     return "\n".join(out)
 

@@ -337,7 +337,7 @@ What each arrow leaves out, and where it is written down:
   Admin and Publish each have a switch only the owner turns on
   ([D-106](DECISIONS.md#d-106--admin-and-publish-each-get-a-switch-of-their-own-and-only-the-owner-turns-them-on)).
   `revit_change` keeps a change unasked only from a fragment whose proof still stands; a `MODIFY`
-  fragment no current proof stands behind runs behind Revit's Keep or Discard box on the saved model in
+  fragment no current proof stands behind runs behind Revit's Keep or Discard box on the model in
   front, and an unproven `PUBLISH` or `ADMIN` one is refused ([D-246](decisions/D-246.md), which superseded
   [D-117](DECISIONS.md#d-117--a-change-is-kept-only-from-a-fragment-whose-proof-still-stands) and widened
   [D-119](DECISIONS.md#d-119--a-draft-fragment-may-run-once-on-the-model-in-front-behind-a-keep-or-discard-prompt-in-revit-and-article-11-says-so)).

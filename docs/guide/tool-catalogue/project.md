@@ -255,7 +255,7 @@ Other ways to ask: *"bring the manufacturer's drawing into the front elevation"*
 
 ### Import gbxml
 
-**DRAFT - runs in a chat behind Revit's Keep or Discard box (D-246).** It has not been proved on a real model yet, so Revit asks you Keep or Discard every time, on a saved model in front.
+**DRAFT - runs in a chat behind Revit's Keep or Discard box (D-246).** It has not been proved on a real model yet, so Revit asks you Keep or Discard every time, on the model in front.
 
 **What it does:** import a gbXML file into this project - Insert > Import gbXML - and name what it brought in.
 
@@ -311,7 +311,7 @@ Other ways to ask: *"place the site plan image C:\Drawings\site.png on Level 1"*
 
 ### Link files
 
-**DRAFT - runs in a chat behind Revit's Keep or Discard box (D-246).** It has not been proved on a real model yet, so Revit asks you Keep or Discard every time, on a saved model in front.
+**DRAFT - runs in a chat behind Revit's Keep or Discard box (D-246).** It has not been proved on a real model yet, so Revit asks you Keep or Discard every time, on the model in front.
 
 **What it does:** link this Revit model, these CAD drawings or this point cloud, or every model and drawing in this folder.
 
@@ -556,7 +556,7 @@ Other ways to ask: *"reload this image from another file"*
 
 ### Reload links
 
-**DRAFT - runs in a chat behind Revit's Keep or Discard box (D-246).** It has not been proved on a real model yet, so Revit asks you Keep or Discard every time, on a saved model in front.
+**DRAFT - runs in a chat behind Revit's Keep or Discard box (D-246).** It has not been proved on a real model yet, so Revit asks you Keep or Discard every time, on the model in front.
 
 **What it does:** reload the links so i have the latest from the other team.
 
@@ -587,7 +587,7 @@ Other ways to ask: *"get the latest architecture model"* · *"unload this link"*
 
 ### Rename workset
 
-**DRAFT - runs in a chat behind Revit's Keep or Discard box (D-246).** It has not been proved on a real model yet, so Revit asks you Keep or Discard every time, on a saved model in front.
+**DRAFT - runs in a chat behind Revit's Keep or Discard box (D-246).** It has not been proved on a real model yet, so Revit asks you Keep or Discard every time, on the model in front.
 
 **What it does:** rename a user workset.
 
@@ -979,7 +979,7 @@ Other ways to ask: *"save this file"* · *"save my changes"*
 
 ### Set active workset
 
-**DRAFT - runs in a chat behind Revit's Keep or Discard box (D-246).** It has not been proved on a real model yet, so Revit asks you Keep or Discard every time, on a saved model in front.
+**DRAFT - runs in a chat behind Revit's Keep or Discard box (D-246).** It has not been proved on a real model yet, so Revit asks you Keep or Discard every time, on the model in front.
 
 **What it does:** make a named user workset the active workset, the one new elements are placed on.
 
@@ -1008,7 +1008,7 @@ Other ways to ask: *"set the active workset to Shared Levels and Grids"* · *"sw
 
 ### Set design option
 
-**DRAFT - runs in a chat behind Revit's Keep or Discard box (D-246).** It has not been proved on a real model yet, so Revit asks you Keep or Discard every time, on a saved model in front.
+**DRAFT - runs in a chat behind Revit's Keep or Discard box (D-246).** It has not been proved on a real model yet, so Revit asks you Keep or Discard every time, on the model in front.
 
 **What it does:** put these elements into a design option, and say plainly when Revit will not let you.
 

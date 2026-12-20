@@ -1030,7 +1030,9 @@ def main():
         "revit_change": ("runs.shown_values(reply, capability, _BATCH",
                          '_provides_lines(shown, reply.get("providesEntries"), '
                          'reply.get("providesItems"),',
-                         "_card_constants(source, os.path.join(root"),
+                         # D-248: the card is found through bridge.card_path,
+                         # so a local tool in use is the card read here.
+                         "_card_constants(source, bridge.card_path(root"),
     }
     for door in ("revit_read", "revit_change"):
         door_body = body_of(text, door) or ""

@@ -32,8 +32,8 @@ purpose: |
   capability - it reads no model and changes nothing. "-> no Heron tool
   yet:" is a step Heron cannot do - it says what the modeller does by hand,
   or what is asked. A DRAFT capability that CHANGES the model runs through
-  revit_change behind Revit's Keep or Discard box, on the saved model in
-  front, whatever Ask to Keep says (D-246, D-121); a DRAFT read runs and its
+  revit_change behind Revit's Keep or Discard box, on the model in
+  front, whatever Ask to Keep says (D-246, D-248); a DRAFT read runs and its
   answer says DRAFT.
 
   THE MODEL. Every change goes to the model this chat is pinned to - never

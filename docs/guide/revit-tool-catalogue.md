@@ -39,7 +39,7 @@ Not on a modeller's ribbon: the All tools product's **Heron** tab, **Tools** pan
 | Status | What it means for you |
 |---|---|
 | **Usable in a chat** | Proved on a real Revit model, and its proof still matches its code (D-30). A chat runs it. |
-| **DRAFT, runs** / **STALE, runs** | Not proved, or its proof is out of date. A chat still runs it and the answer says DRAFT. One that only reads the model or changes what is shown (a selection, a zoom) changes nothing in the model; one that changes the model does it behind Revit's **Keep or Discard** box, asked every time, on a saved model in front (D-246). |
+| **DRAFT, runs** / **STALE, runs** | Not proved, or its proof is out of date. A chat still runs it and the answer says DRAFT. One that only reads the model or changes what is shown (a selection, a zoom) changes nothing in the model; one that changes the model does it behind Revit's **Keep or Discard** box, asked every time, on the model in front (D-246). |
 | **Refused until proved** | It would write a file or run a command, and is not proved, or its proof is out of date - Revit's Keep or Discard box cannot take that back. **Not yet usable in a chat - refused until proved (D-246).** |
 
 And what each tool needs switched on:

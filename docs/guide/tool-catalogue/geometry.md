@@ -111,7 +111,7 @@ Other ways to ask: *"duplicate these"* · *"make another row of them"*
 
 ### Create property line
 
-**DRAFT - runs in a chat behind Revit's Keep or Discard box (D-246).** It has not been proved on a real model yet, so Revit asks you Keep or Discard every time, on a saved model in front.
+**DRAFT - runs in a chat behind Revit's Keep or Discard box (D-246).** It has not been proved on a real model yet, so Revit asks you Keep or Discard every time, on the model in front.
 
 **What it does:** draw a property line through these points, or from a table of distances and bearings.
 

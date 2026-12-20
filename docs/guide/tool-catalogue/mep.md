@@ -101,7 +101,7 @@
 
 ### Add area based load
 
-**DRAFT - runs in a chat behind Revit's Keep or Discard box (D-246).** It has not been proved on a real model yet, so Revit asks you Keep or Discard every time, on a saved model in front.
+**DRAFT - runs in a chat behind Revit's Keep or Discard box (D-246).** It has not been proved on a real model yet, so Revit asks you Keep or Discard every time, on the model in front.
 
 **What it does:** add an area-based load type in W/m2 to the electrical analytical model, and put the electrical load areas of the selected spaces in an area-based load of that type.
 
@@ -190,7 +190,7 @@ Other ways to ask: *"add a 400/230 V 3-phase 4-wire distribution system"*
 
 ### Add fabrication hangers
 
-**DRAFT - runs in a chat behind Revit's Keep or Discard box (D-246).** It has not been proved on a real model yet, so Revit asks you Keep or Discard every time, on a saved model in front.
+**DRAFT - runs in a chat behind Revit's Keep or Discard box (D-246).** It has not been proved on a real model yet, so Revit asks you Keep or Discard every time, on the model in front.
 
 **What it does:** fabrication hangers made from a named hanger button and hosted on fabrication straights, one mid-length or at a maximum spacing in millimetres - Revit's MEP Fabrication hangers.
 
@@ -370,7 +370,7 @@ Other ways to ask: *"terminate these pipes"* · *"put caps on the open ends"*
 
 ### Change fabrication service size
 
-**DRAFT - runs in a chat behind Revit's Keep or Discard box (D-246).** It has not been proved on a real model yet, so Revit asks you Keep or Discard every time, on a saved model in front.
+**DRAFT - runs in a chat behind Revit's Keep or Discard box (D-246).** It has not been proved on a real model yet, so Revit asks you Keep or Discard every time, on the model in front.
 
 **What it does:** change these fabrication parts to another loaded service, or their straights to another size - Revit's Change Service and Change Size.
 
@@ -491,7 +491,7 @@ Other ways to ask: *"check the flow direction"* · *"why is the system not calcu
 
 ### Connect air terminals
 
-**DRAFT - runs in a chat behind Revit's Keep or Discard box (D-246).** It has not been proved on a real model yet, so Revit asks you Keep or Discard every time, on a saved model in front.
+**DRAFT - runs in a chat behind Revit's Keep or Discard box (D-246).** It has not been proved on a real model yet, so Revit asks you Keep or Discard every time, on the model in front.
 
 **What it does:** tap these diffusers into the duct running past them, or pipe these sprinklers and fixtures to the main beside them.
 
@@ -583,7 +583,7 @@ Other ways to ask: *"turn the pipe placeholders into pipes"*
 
 ### Convert to fabrication
 
-**DRAFT - runs in a chat behind Revit's Keep or Discard box (D-246).** It has not been proved on a real model yet, so Revit asks you Keep or Discard every time, on a saved model in front.
+**DRAFT - runs in a chat behind Revit's Keep or Discard box (D-246).** It has not been proved on a real model yet, so Revit asks you Keep or Discard every time, on the model in front.
 
 **What it does:** turn these design ducts and pipes, with their fittings, into fabrication parts of a named loaded service - Revit's Design to Fabrication.
 
@@ -762,7 +762,7 @@ Other ways to ask: *"rough in the pipe route as placeholders"*
 
 ### Create MEP runs
 
-**DRAFT - runs in a chat behind Revit's Keep or Discard box (D-246).** It has not been proved on a real model yet, so Revit asks you Keep or Discard every time, on a saved model in front.
+**DRAFT - runs in a chat behind Revit's Keep or Discard box (D-246).** It has not been proved on a real model yet, so Revit asks you Keep or Discard every time, on the model in front.
 
 **What it does:** draw duct, pipe, cable tray or conduit - or a flexible duct or pipe - one run from here to there or every run of a layout, each at its own size, in one go.
 
@@ -1154,7 +1154,7 @@ Other ways to ask: *"find the dead ends"* · *"is there a duct going nowhere"*
 
 ### Fit MEP joints
 
-**DRAFT - runs in a chat behind Revit's Keep or Discard box (D-246).** It has not been proved on a real model yet, so Revit asks you Keep or Discard every time, on a saved model in front.
+**DRAFT - runs in a chat behind Revit's Keep or Discard box (D-246).** It has not been proved on a real model yet, so Revit asks you Keep or Discard every time, on the model in front.
 
 **What it does:** put the fitting every joint in these runs calls for, all in one go.
 
@@ -1363,7 +1363,7 @@ Other ways to ask: *"drop the duct under the beam between these two points"* · 
 
 ### Optimize fabrication lengths
 
-**DRAFT - runs in a chat behind Revit's Keep or Discard box (D-246).** It has not been proved on a real model yet, so Revit asks you Keep or Discard every time, on a saved model in front.
+**DRAFT - runs in a chat behind Revit's Keep or Discard box (D-246).** It has not been proved on a real model yet, so Revit asks you Keep or Discard every time, on the model in front.
 
 **What it does:** optimise the lengths of these fabrication straights - Revit's Optimize Lengths, the run re-cut into the longest straights the service allows.
 
@@ -1391,7 +1391,7 @@ Runs Revit's Optimize Lengths on the fabrication parts handed in - the straights
 
 ### Place accessory on run
 
-**DRAFT - runs in a chat behind Revit's Keep or Discard box (D-246).** It has not been proved on a real model yet, so Revit asks you Keep or Discard every time, on a saved model in front.
+**DRAFT - runs in a chat behind Revit's Keep or Discard box (D-246).** It has not been proved on a real model yet, so Revit asks you Keep or Discard every time, on the model in front.
 
 **What it does:** put a damper in this duct and keep the run connected.
 
@@ -1422,7 +1422,7 @@ Other ways to ask: *"add a valve to the pipe"* · *"insert a fire damper into th
 
 ### Place fabrication part
 
-**DRAFT - runs in a chat behind Revit's Keep or Discard box (D-246).** It has not been proved on a real model yet, so Revit asks you Keep or Discard every time, on a saved model in front.
+**DRAFT - runs in a chat behind Revit's Keep or Discard box (D-246).** It has not been proved on a real model yet, so Revit asks you Keep or Discard every time, on the model in front.
 
 **What it does:** place one fabrication part from a named service's named button - a straight, an elbow, a fitting - at a point on a level, as the MEP Fabrication Parts palette does.
 
@@ -2017,7 +2017,7 @@ Other ways to ask: *"sprinkler hydraulic take-off"* · *"take off the fire sprin
 
 ### Reshape flex
 
-**DRAFT - runs in a chat behind Revit's Keep or Discard box (D-246).** It has not been proved on a real model yet, so Revit asks you Keep or Discard every time, on a saved model in front.
+**DRAFT - runs in a chat behind Revit's Keep or Discard box (D-246).** It has not been proved on a real model yet, so Revit asks you Keep or Discard every time, on the model in front.
 
 **What it does:** reshape a flex duct or flex pipe that is already there - move its points, or make it flow in a smooth S - with its two ends kept joined where they are.
 
@@ -2048,7 +2048,7 @@ Other ways to ask: *"make this flex flow in a smooth S"* · *"smooth this flex d
 
 ### Run heating cooling loads
 
-**DRAFT - runs in a chat behind Revit's Keep or Discard box (D-246).** It has not been proved on a real model yet, so Revit asks you Keep or Discard every time, on a saved model in front.
+**DRAFT - runs in a chat behind Revit's Keep or Discard box (D-246).** It has not been proved on a real model yet, so Revit asks you Keep or Discard every time, on the model in front.
 
 **What it does:** run Revit's heating and cooling loads analysis on this model with its own Energy Settings, and give the loads report and each space's calculated loads - Analyze > Heating and Cooling Loads.
 
@@ -2551,7 +2551,7 @@ Other ways to ask: *"set panel DB-1 to use the DB Standard template"*
 
 ### Set routing preference
 
-**DRAFT - runs in a chat behind Revit's Keep or Discard box (D-246).** It has not been proved on a real model yet, so Revit asks you Keep or Discard every time, on a saved model in front.
+**DRAFT - runs in a chat behind Revit's Keep or Discard box (D-246).** It has not been proved on a real model yet, so Revit asks you Keep or Discard every time, on the model in front.
 
 **What it does:** edit a pipe or duct type's routing preferences - add, remove, move, point or resize a rule, or set the preferred junction type.
 

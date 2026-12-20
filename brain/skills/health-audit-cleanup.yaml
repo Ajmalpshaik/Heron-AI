@@ -30,8 +30,8 @@ purpose: |
   step Heron cannot do - it says what the modeller does by hand, or what is
   asked. A read runs while its card is DRAFT and says so. A change from a
   DRAFT card, or one whose proof is older than its code, runs through
-  revit_change behind Revit's Keep or Discard box, on the saved model in
-  front, whatever Ask to Keep says (D-246, D-121); one of Publish or Admin
+  revit_change behind Revit's Keep or Discard box, on the model in
+  front, whatever Ask to Keep says (D-246, D-248); one of Publish or Admin
   risk is refused until it is proved. A refusal is the answer for that step;
   nothing here is tried round it.
 

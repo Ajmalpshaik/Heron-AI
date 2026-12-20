@@ -44,7 +44,7 @@ purpose: |
   theirs. FLEX_FAMILY is named only as the test this family does not take. "->
   no Heron tool yet:" is done by hand, or asked. A DRAFT that changes the
   model runs through revit_change behind Revit's Keep or Discard box, on the
-  family saved first, whatever Ask to Keep says (D-246, D-121); a DRAFT read
+  family, whatever Ask to Keep says (D-246, D-248); a DRAFT read
   runs and says DRAFT, so confirm what matters another way. Each Heron change
   is one undo entry.
 

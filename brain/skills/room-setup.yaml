@@ -31,8 +31,8 @@ purpose: |
   revit_read. "-> no Heron tool yet:" is a step Heron cannot do - it says
   what the modeller does by hand, or what is asked. A DRAFT capability that
   CHANGES the model, or a card whose proof is older than its code, runs
-  through revit_change behind Revit's Keep or Discard box, on the saved model
-  in front, whatever Ask to Keep says (D-246, D-121); one of Publish or Admin
+  through revit_change behind Revit's Keep or Discard box, on the model
+  in front, whatever Ask to Keep says (D-246, D-248); one of Publish or Admin
   risk is refused until it is proved. A DRAFT READ is not refused: revit_read
   runs it and says DRAFT, so confirm what matters another way. Every Heron
   change is one entry in Revit's undo list.

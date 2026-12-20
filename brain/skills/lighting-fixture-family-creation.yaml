@@ -52,8 +52,8 @@ purpose: |
   - each stage served gives their status too. "-> no Heron tool yet:" is a
   step Heron cannot do: it says what the modeller does by hand. A DRAFT
   capability that CHANGES the model runs through revit_change behind Revit's
-  Keep or Discard box, on the family saved first, whatever Ask to Keep says
-  (D-246, D-121); a DRAFT READ runs through revit_read and says DRAFT -
+  Keep or Discard box, on the family, whatever Ask to Keep says
+  (D-246, D-248); a DRAFT READ runs through revit_read and says DRAFT -
   confirm what matters another way.
 
   ITS OWN STAGES ARE SERVED IN PARTS:
@@ -369,7 +369,7 @@ needs:
 preconditions:
   - a family document is open in the Family Editor, started by the modeller from a Lighting Fixture template or a face-based Generic Model - or made by CREATE_FAMILY_DOCUMENT from the template and the .rfa path the modeller names; Heron never picks a template or a path itself
   - the body's sizes and the light's lumens and colour have been given for THIS request
-  - a step whose capability is DRAFT - the list of uses served beside this method says which - runs through revit_change behind Revit's Keep or Discard box when it CHANGES the model, on a family saved first (D-246, D-121); a DRAFT READ runs and says DRAFT, so confirm what matters another way
+  - a step whose capability is DRAFT - the list of uses served beside this method says which - runs through revit_change behind Revit's Keep or Discard box when it CHANGES the model, on the family (D-246, D-248); a DRAFT READ runs and says DRAFT, so confirm what matters another way
 
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 

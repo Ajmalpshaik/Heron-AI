@@ -228,7 +228,7 @@ Was tracked as [Q-9](OPEN-QUESTIONS.md) for the value of N and who may approve; 
 > `PRODUCTION`. At run time the status is a label, not a lock ([D-246](decisions/D-246.md), which superseded
 > [D-117](DECISIONS.md#d-117--a-change-is-kept-only-from-a-fragment-whose-proof-still-stands)):
 > `revit_change` keeps a change unasked only from a fragment whose proof still stands, sends any other
-> `MODIFY` fragment behind Revit's Keep or Discard box on the saved model in front, where the modeller
+> `MODIFY` fragment behind Revit's Keep or Discard box on the model in front, where the modeller
 > judges each run, and refuses an unproven `PUBLISH` or `ADMIN` one. `try-once` is still a DRAFT's one
 > run from the command line
 > ([D-119](DECISIONS.md#d-119--a-draft-fragment-may-run-once-on-the-model-in-front-behind-a-keep-or-discard-prompt-in-revit-and-article-11-says-so),
@@ -303,7 +303,7 @@ Its code changes        fingerprint no longer matches -> the proof is STALE
    +-- or set back to DRAFT -------> back to "Written"
 
 Side doors
-  DRAFT  ..> Try once (D-119)        runs once on the saved model in front, behind Keep or Discard;
+  DRAFT  ..> Try once (D-119)        runs once on the model in front, behind Keep or Discard;
                                       a kept run may be the positive case of a proof (D-120)
   PROVEN ..> Another release (D-131) batch-prove --release, then accept --release:
                                       one more entry in proof.releases

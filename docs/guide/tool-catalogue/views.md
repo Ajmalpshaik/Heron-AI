@@ -870,7 +870,7 @@ Other ways to ask: *"create an elevation looking at this wall from outside"* · 
 
 ### Create workset 3D views
 
-**DRAFT - runs in a chat behind Revit's Keep or Discard box (D-246).** It has not been proved on a real model yet, so Revit asks you Keep or Discard every time, on a saved model in front.
+**DRAFT - runs in a chat behind Revit's Keep or Discard box (D-246).** It has not been proved on a real model yet, so Revit asks you Keep or Discard every time, on the model in front.
 
 **What it does:** give me a 3d view for each workset so i can see what is on it.
 
@@ -1202,7 +1202,7 @@ Other ways to ask: *"do the grayout"* · *"bring these forward and dim the rest"
 
 ### Insert views from file
 
-**DRAFT - runs in a chat behind Revit's Keep or Discard box (D-246).** It has not been proved on a real model yet, so Revit asks you Keep or Discard every time, on a saved model in front.
+**DRAFT - runs in a chat behind Revit's Keep or Discard box (D-246).** It has not been proved on a real model yet, so Revit asks you Keep or Discard every time, on the model in front.
 
 **What it does:** insert drafting views or legends from a Revit file on disk that is not open, with what is drawn in them, or one view's 2D elements into a view here - Insert > Insert from File > Insert Views from File / Insert 2D Elements from File.
 
@@ -1525,7 +1525,7 @@ Other ways to ask: *"the room got bigger, fit its elevations again"* · *"update
 
 ### Refresh view
 
-**DRAFT - runs in a chat behind Revit's Keep or Discard box (D-246).** It has not been proved on a real model yet, so Revit asks you Keep or Discard every time, on a saved model in front.
+**DRAFT - runs in a chat behind Revit's Keep or Discard box (D-246).** It has not been proved on a real model yet, so Revit asks you Keep or Discard every time, on the model in front.
 
 **What it does:** make the drawing on screen catch up with what was just changed.
 
@@ -1670,7 +1670,7 @@ Other ways to ask: *"put filter X first"* · *"move the access door filter above
 
 ### Repoint view reference
 
-**DRAFT - runs in a chat behind Revit's Keep or Discard box (D-246).** It has not been proved on a real model yet, so Revit asks you Keep or Discard every time, on a saved model in front.
+**DRAFT - runs in a chat behind Revit's Keep or Discard box (D-246).** It has not been proved on a real model yet, so Revit asks you Keep or Discard every time, on the model in front.
 
 **What it does:** make these section marks open the new views instead of the old ones.
 
@@ -2537,7 +2537,7 @@ Other ways to ask: *"show only the mechanical workset here"* · *"hide the archi
 
 ### Show analysis heatmap
 
-**DRAFT - runs in a chat behind Revit's Keep or Discard box (D-246).** It has not been proved on a real model yet, so Revit asks you Keep or Discard every time, on a saved model in front.
+**DRAFT - runs in a chat behind Revit's Keep or Discard box (D-246).** It has not been proved on a real model yet, so Revit asks you Keep or Discard every time, on the model in front.
 
 **What it does:** colour the model by how much, with a scale and a legend.
 

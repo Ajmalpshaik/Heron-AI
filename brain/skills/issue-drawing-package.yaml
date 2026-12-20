@@ -33,7 +33,7 @@ purpose: |
   or what is asked. A DRAFT read runs and its answer says DRAFT: use it, and
   confirm what matters another way. A DRAFT change, or one from a card whose
   proof is older than its code, runs through revit_change behind Revit's Keep
-  or Discard box on the saved model in front when it is of Modify risk, and is
+  or Discard box on the model in front when it is of Modify risk, and is
   refused when it is of Publish or Admin risk - an export or a save cannot be
   discarded (D-246). A refusal is the answer for that step, and nothing here
   is tried round it.

@@ -33,8 +33,8 @@ purpose: |
   not a capability. "-> no Heron tool yet:" is a step Heron cannot do - it
   says what the modeller does by hand, or what is asked. A DRAFT capability
   that CHANGES the model runs through revit_change behind Revit's Keep or
-  Discard box, on the saved model in front, whatever Ask to Keep says (D-246,
-  D-121); one of Publish or Admin risk is refused until it is proved. A DRAFT
+  Discard box, on the model in front, whatever Ask to Keep says (D-246,
+  D-248); one of Publish or Admin risk is refused until it is proved. A DRAFT
   READ is not refused: revit_read runs it and says DRAFT, so confirm what
   matters another way. Every Heron change is one entry in Revit's undo list.
 
@@ -403,7 +403,7 @@ preconditions:
   - the route is agreed - which of A to E, or which two in which order - before the first change
   - every type and family named is already in the model, or the modeller has said to load it
   - every size, spacing and count is the modeller's, in millimetres, and none is assumed (D-33, D-71)
-  - a step whose capability is DRAFT - the list of uses served beside this method says which - runs through revit_change behind Revit's Keep or Discard box when it CHANGES the model, on the model saved first (D-246, D-121), and is refused when it is of Publish or Admin risk; a DRAFT READ is not refused - revit_read runs it and says DRAFT - so use it, and confirm what matters another way
+  - a step whose capability is DRAFT - the list of uses served beside this method says which - runs through revit_change behind Revit's Keep or Discard box when it CHANGES the model, on the model (D-246, D-248), and is refused when it is of Publish or Admin risk; a DRAFT READ is not refused - revit_read runs it and says DRAFT - so use it, and confirm what matters another way
 
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 

@@ -531,7 +531,7 @@ Other ways to ask: *"set up the same parameters as the other project"* · *"tran
 
 ### Write element parameters
 
-**DRAFT - runs in a chat behind Revit's Keep or Discard box (D-246).** It has not been proved on a real model yet, so Revit asks you Keep or Discard every time, on a saved model in front.
+**DRAFT - runs in a chat behind Revit's Keep or Discard box (D-246).** It has not been proved on a real model yet, so Revit asks you Keep or Discard every time, on the model in front.
 
 **What it does:** write one parameter value onto these elements.
 

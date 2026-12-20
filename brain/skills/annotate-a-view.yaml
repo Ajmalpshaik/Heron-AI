@@ -37,8 +37,8 @@ purpose: |
 
   A DRAFT READ RUNS AND SAYS SO; A DRAFT CHANGE RUNS BEHIND REVIT'S BOX. A
   change from a DRAFT card, or one whose proof is older than its code, runs
-  through revit_change behind Revit's Keep or Discard box, on the saved model
-  in front, whatever Ask to Keep says (D-246, D-121); one of Publish or Admin
+  through revit_change behind Revit's Keep or Discard box, on the model
+  in front, whatever Ask to Keep says (D-246, D-248); one of Publish or Admin
   risk is refused until it is proved. A refusal is the answer for that step;
   nothing here is tried round it.
 

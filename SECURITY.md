@@ -69,7 +69,7 @@ them, that is a vulnerability worth reporting:
   *(Golden Rule 16)*
 - **Generated code never touches a live model on its first run** - a new or fixed fragment is tried in a
   fresh file Heron opens first, and on the modeller's model a fragment no current proof stands behind
-  runs only on the saved model in front, as one undo step held behind Revit's Keep or Discard box, which
+  runs only on the model in front, as one undo step held behind Revit's Keep or Discard box, which
   is asked every time; nothing it did stays unless the modeller presses Keep ([D-119](docs/DECISIONS.md),
   widened by [D-246](docs/decisions/D-246.md)). *(Golden Rule 18)*
 - **No automatic external publishing of private knowledge.** *(Golden Rule 12)*

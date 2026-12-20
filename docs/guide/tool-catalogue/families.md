@@ -303,7 +303,7 @@ Other ways to ask: *"join these solids in the family"* · *"cut geometry in the 
 
 ### Copy filled region type
 
-**DRAFT - runs in a chat behind Revit's Keep or Discard box (D-246).** It has not been proved on a real model yet, so Revit asks you Keep or Discard every time, on a saved model in front.
+**DRAFT - runs in a chat behind Revit's Keep or Discard box (D-246).** It has not been proved on a real model yet, so Revit asks you Keep or Discard every time, on the model in front.
 
 **What it does:** copy a fill type - Solid Black - from another open project into the family being edited, when the family holds no such type to start from.
 

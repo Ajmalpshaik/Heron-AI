@@ -26,7 +26,7 @@ purpose: |
   capability. "-> no Heron tool yet:" is a step Heron cannot do - it says
   what the modeller does by hand, or what is asked. A DRAFT capability that
   CHANGES the model runs through revit_change behind Revit's Keep or Discard
-  box, on the saved model in front, whatever Ask to Keep says (D-246, D-121) -
+  box, on the model in front, whatever Ask to Keep says (D-246, D-248) -
   and Stage 1's is DRAFT; its step says what is asked first. A DRAFT read runs
   and its answer says DRAFT.
 
@@ -92,7 +92,7 @@ purpose: |
        connected by a long pipe. A head whose branch Revit refuses, or that
        will not join, is taken back WHOLE.
           * WHILE THE CARD IS DRAFT, revit_change runs it only behind Revit's Keep
-       or Discard box on the saved model in front (D-246, D-121) - and it is
+       or Discard box on the model in front (D-246, D-248) - and it is
        HELD at DRAFT on purpose by the owner's decision (its card's
        proof-held: his tolerance decision, and FRAGMENT-ISSUES 5b-187, where
        on Revit 2024 it lifted terminals onto the duct and made no tap). So

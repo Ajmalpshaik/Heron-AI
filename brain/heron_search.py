@@ -61,6 +61,7 @@ sys.path.insert(0, os.path.join(ROOT, "brain"))
 
 import heron_scope as SCOPE                                   # noqa: E402
 import heron_fragment as FRAG                                 # noqa: E402
+import heron_local_tools as LOCAL                            # noqa: E402
 
 # Only these may be executed off an exact identity match without asking.
 RUNNABLE_UNASKED = ("PROVEN", "PRODUCTION")
@@ -248,8 +249,9 @@ def library_digest(store, cards=None):
 
     root = cards or FRAG.FRAGMENTS_DIR
     if os.path.isdir(root):
-        for name in sorted(os.listdir(root)):
-            folder = os.path.join(root, name)
+        # D-248: a local tool in use is hashed from its local copy.
+        for name in LOCAL.card_names(root):
+            folder = LOCAL.card_folder(root, name)
             if not os.path.isdir(folder):
                 continue
             digest.update((name + FIELD_SEP).encode("utf-8"))
@@ -534,8 +536,8 @@ def _disk_signature(root=None):
     root = root or FRAG.FRAGMENTS_DIR
     marks = []
     try:
-        for name in sorted(os.listdir(root)):
-            path = os.path.join(root, name, "fragment.yaml")
+        for name in LOCAL.card_names(root):
+            path = os.path.join(LOCAL.card_folder(root, name), "fragment.yaml")
             try:
                 marks.append((name, os.stat(path).st_mtime_ns))
             except OSError:
@@ -579,7 +581,7 @@ def disk_status(fid, root=None):
         found = {}
         base = root or FRAG.FRAGMENTS_DIR
         for name, _mark in signature:
-            path = os.path.join(base, name, "fragment.yaml")
+            path = os.path.join(LOCAL.card_folder(base, name), "fragment.yaml")
             this_id, this_status = None, None
             try:
                 with io.open(path, encoding="utf-8") as handle:

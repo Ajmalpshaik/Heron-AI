@@ -164,7 +164,7 @@ Trust must be a **hard filter before ranking, not a ranking signal**, for two sp
 > words is still proposed, not decided
 > ([D-14](DECISIONS.md#d-14--unify-six-status-vocabularies-into-two-orthogonal-axes)). Both hard filters
 > are built. A fragment for another release is absent from retrieval. A `DRAFT` keeps a change through
-> `revit_change` only behind Revit's Keep or Discard box, on the saved model in front, and a `DRAFT` of
+> `revit_change` only behind Revit's Keep or Discard box, on the model in front, and a `DRAFT` of
 > `PUBLISH` or `ADMIN` risk not at all ([D-246](decisions/D-246.md), which superseded
 > [D-117](DECISIONS.md#d-117--a-change-is-kept-only-from-a-fragment-whose-proof-still-stands) and widened
 > [D-119](DECISIONS.md#d-119--a-draft-fragment-may-run-once-on-the-model-in-front-behind-a-keep-or-discard-prompt-in-revit-and-article-11-says-so)).

@@ -25,7 +25,7 @@ flowchart TD
     S -->|on| P
     P -->|yes| K
     P -->|no| M
-    M -->|"yes — on the saved model in front, D-246"| B
+    M -->|"yes — on the model in front, D-246"| B
     M -->|"no — a file or a command"| NO
     K -->|"off — the default"| KEEP
     K -->|on| B
@@ -54,7 +54,7 @@ You ask for a change in the chat
      Admin or Publish if the job needs one          off -> refused, says why, model not touched
   -> is the fragment PROVEN, its proof current?
        no, and it only changes the model (MODIFY)   -> Revit ALWAYS asks Keep or Discard,
-                                                       on the saved model in front (D-246) -
+                                                       on the model in front (D-246) -
                                                        "saved" waived while Save before unproven
                                                        tools is off in Settings (D-247)
        no, and it writes a file or runs a command   -> refused, says why, model not touched

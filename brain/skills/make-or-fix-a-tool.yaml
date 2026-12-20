@@ -1,0 +1,141 @@
+heron-status: DRAFT
+heron-step: 17
+heron-since: 0.1.0
+heron-layer: brain
+
+id: make-or-fix-a-tool
+name: Make a tool Heron has not got, or fix one with a mistake, and use it at once
+domain: revit.document
+# Heron wrote this one. D-66: a unit that ships with Heron says where it
+# came from, so an IMPORTED one that says nothing stands out.
+source: OFFICIAL
+
+# The job itself changes nothing in the modeller's model until stage 4, and
+# every change there is asked in Revit (D-246). The fresh test file is made
+# and closed by ADMIN tools, so the method is declared at that level.
+risk: ADMIN
+
+# D-246 and D-248, 2026-12-20: the owner's brief - "I don't want to wait for
+# anything". Nothing in this job waits for a proof, a pull request or a merge.
+purpose: |
+  HOW TO READ IT. "-> CAPABILITY (STATUS)" after a step is the Heron
+  capability that does it. "-> no Heron tool yet:" is a step done outside
+  Revit - in a working copy of Heron, by the chat - or asked of the modeller.
+
+
+  1. OBJECTIVE
+
+  The modeller asked for a job no Heron tool does, or a tool did it wrong in
+  the middle of a job. Make the tool, or fix it, and use it on the modeller's
+  model in the same chat - no proof, no pull request and no merge first
+  (D-246, D-248). PROVEN stays a label the reply says; it never stops a run.
+
+
+  2. WHEN TO USE - AND WHEN NOT
+
+  Use it when heron_lookup finds nothing that does the job, or a tool's reply
+  shows it got the job wrong.
+  Not this method:
+    * A tool exists and only the values were wrong: run it again with the
+      right values.
+    * A family to build: the family-creation methods - families are content,
+      not tools.
+
+
+  3. STAGES
+
+  STAGE 0 - ASK FIRST
+  0. Ask the modeller in ONE line and wait for the yes - nothing is written
+     before it:
+       "No tool does this job yet. May I make one?"
+       "The tool for <job> has a mistake: <what is wrong>. May I fix it?"
+     -> no Heron tool yet: the modeller's answer.
+
+  STAGE 1 - WRITE IT, NEVER IN THE MAIN HERON FOLDER
+  1. Make a working copy of Heron of its own (a git worktree), never in the
+     folder this chat runs from (D-189). Hand the job to the
+     heron-fragment-author agent with the modeller's yes in its brief: it
+     searches first, widens a near tool rather than adding a second, writes
+     the card, its C# and its cases at DRAFT - a fixed tool's version raised -
+     compiles it for every Revit release and runs the routing checks.
+     -> no Heron tool yet: the working copy and the agent.
+
+  STAGE 2 - PUT IT IN USE NOW
+  2. From the working copy:
+       python brain/heron_local_tools.py use <tool folder>
+     It checks the card, copies it into the local tools folder
+     (%USERPROFILE%\.heron\local-tools) as DRAFT, and every Heron chat on this
+     PC uses it at once - heron_lookup finds it, revit_change runs it. No
+     restart: a card is read from disk on every call.
+     -> no Heron tool yet: the command; its last line says it is in use.
+
+  STAGE 3 - TRY IT IN A FRESH FILE FIRST
+  3. Open a fresh file - a new family, or a new project from a template -
+     never the modeller's model, and run the tool there with revit_change.
+     -> CREATE_FAMILY_DOCUMENT (PROVEN)
+  4. Close the test file without saving when the try is done.
+     -> CLOSE_TEST_MODEL (PROVEN)
+     * It failed: fix it in the working copy, `use` it again, try again.
+
+  STAGE 4 - USE IT ON THE MODELLER'S MODEL
+  5. Bring the modeller's model to the front and run the tool with
+     revit_change. Revit shows the result and asks Keep or Discard; nothing
+     stays unless they press Keep. No save is needed first - "Save before
+     unproven tools" is off unless the modeller turned it on (D-248).
+
+  STAGE 5 - INTO HERON, WHEN THE MODELLER SAYS SO
+  6. The local copy stays in use for as long as the modeller wants; nothing
+     is lost. When they say it belongs in Heron, run the gates in the working
+     copy, push it and open the pull request; the owner merges it. The
+     moment the main Heron folder's card changes, the local copy steps aside
+     by itself and the merged card is used.
+     -> no Heron tool yet: `python brain/heron_local_tools.py` lists every
+        local tool - in use, merged, or stepped aside.
+
+
+  4. VERIFY
+
+  Read the reply's `outcome:` line and what it counted, in the fresh file and
+  on the model. A local tool is DRAFT: its reply says so, and Revit asks Keep
+  or Discard every time.
+
+
+  5. RULES
+
+    * Ask first; write nothing before the yes.
+    * Never write in the main Heron folder; never pull or merge there while a
+      job runs (D-189, D-213).
+    * Fresh file first, the modeller's model second.
+    * A tool that writes a file or runs a command (PUBLISH, ADMIN, EXECUTE) is
+      refused while unproven - Discard cannot take those back (D-246 item 3).
+    * Never raise a status yourself; PROVEN is signed by a person (D-30).
+
+
+  6. CORE PRINCIPLE
+
+  ASK -> WRITE -> USE NOW -> FRESH FILE -> MODEL -> PR WHEN ASKED. Nothing
+  waits.
+
+# The words Ajmal actually says, not the words the technique is named after.
+utterances:
+  - there is no tool for this, make one
+  - make a new tool for this work
+  - this tool has a mistake, fix it
+  - fix that fragment and use it now
+  - create a tool for creating a duct
+
+# CAPABILITIES, never fragment ids.
+needs:
+  - CREATE_FAMILY_DOCUMENT
+  - CLOSE_TEST_MODEL
+
+preconditions:
+  - the modeller said yes to making or fixing the tool
+  - Heron's main folder is on this PC, and a working copy can be made beside it
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+
+note: >
+  Written 2026-12-20 with D-248. DRAFT until the whole job - a new tool made,
+  put in use, tried in a fresh file and kept on a real model - has been run
+  on the owner's PC and recorded.

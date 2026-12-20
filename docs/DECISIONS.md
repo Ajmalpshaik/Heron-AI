@@ -289,6 +289,7 @@
 | [D-245](#d-245--the-owners-standing-family-rules-are-herons-family-defaults-said-once-at-the-start-of-each-family-the-yes-to-that-list-covers-the-housekeeping-and-reloads-it-names-and-revits-own-delete-box-still-stands) | The owner's standing family rules are Heron's family defaults, said once at the start of each family; the yes to that list covers the housekeeping and reloads it names, and Revit's own Delete box still stands | ⏳ Proposed · 2026-12-18 |
 | [D-246](#d-246--proving-is-a-label-not-a-lock-an-unproven-tool-that-changes-the-model-runs-behind-revits-keep-or-discard-box-and-a-new-or-fixed-tool-is-asked-for-first-and-tried-in-a-fresh-file) | Proving is a label, not a lock: an unproven tool that changes the model runs behind Revit's Keep or Discard box, and a new or fixed tool is asked for first and tried in a fresh file | ⏳ Proposed · 2026-12-20 |
 | [D-247](#d-247--save-before-unproven-tools-d-121s-saved-model-rule-becomes-a-switch-in-herons-settings-on-at-every-revit-start) | Save before unproven tools: D-121's saved-model rule becomes a switch in Heron's Settings, on at every Revit start | ⏳ Proposed - **the owner reads this back before the pull request that carries it merges** · 2026-12-20 |
+| [D-248](#d-248--nothing-waits-a-tool-made-or-fixed-mid-job-is-used-at-once-from-a-local-tools-folder-and-no-save-is-asked-before-an-unproven-tool-runs) | Nothing waits: a tool made or fixed mid-job is used at once from a local tools folder, and no save is asked before an unproven tool runs | ⏳ Proposed - **the owner reads this back before the pull request that carries it merges** · 2026-12-20 |
 
 ## Format
 
@@ -2384,3 +2385,13 @@ PROVEN and the signature stay, as a label. A fragment no current proof stands be
 A switch, *Save before unproven tools*, in Heron's Settings. ON (at every Revit start) is D-121 as it was: an unproven tool's run on an unsaved or never-saved model is refused, and the refusal names the switch. OFF (a person's click, asked once on the way off) lets the run go ahead behind the same Keep or Discard box, on the model in front, as one undo step, and the reply says once that the model was unsaved and a freeze would lose the work since the last save. Held in Revit's memory, never in a file or a request.
 
 **Full record:** [`decisions/D-247.md`](decisions/D-247.md)
+
+## D-248 — Nothing waits: a tool made or fixed mid-job is used at once from a local tools folder, and no save is asked before an unproven tool runs
+
+**Status:** Proposed - **the owner reads this back before the pull request that carries it merges** · **Date:** 2026-12-20
+**Numbering:** the id `tools/next-id.py` printed free on 2026-12-20, with `origin/main` at `178c3e41` ending at D-247.
+**Amends, once accepted:** [D-246](decisions/D-246.md) item 6 · [D-247](decisions/D-247.md) items 1 to 3 · Constitution Article 11
+
+A tool made or fixed in the middle of a job is put in use from its working copy into a local tools folder in Heron's data home, as DRAFT, and every chat on the PC uses it at once - behind Revit's Keep or Discard box, no proof, pull request or merge first. It steps aside by itself the moment the main Heron folder's card changes. The pull request follows when the modeller says the tool belongs in Heron. *Save before unproven tools* is off at every Revit start and says nothing; on, it is D-121 as before.
+
+**Full record:** [`decisions/D-248.md`](decisions/D-248.md)

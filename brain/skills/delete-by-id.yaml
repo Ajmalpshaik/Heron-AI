@@ -25,8 +25,8 @@ purpose: |
   revit_show, the delete through revit_change. "-> no Heron tool yet:" is a
   step Heron cannot do - it says what the modeller does by hand, or what is
   asked. A DRAFT read runs and its answer says DRAFT; a DRAFT change runs
-  through revit_change behind Revit's Keep or Discard box, on the saved model
-  in front, whatever Ask to Keep says (D-246, D-121); a refusal is the answer.
+  through revit_change behind Revit's Keep or Discard box, on the model
+  in front, whatever Ask to Keep says (D-246, D-248); a refusal is the answer.
 
 
   1. OBJECTIVE

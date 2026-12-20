@@ -278,7 +278,7 @@ A change asked for in a chat (revit_change)
      Discard, Esc, close -> rolled back, the model as it was
 
 A DRAFT's one run (try-once, command line only, D-119)
-  MODIFY and DRAFT only, once per version kept, on a saved model in front
+  MODIFY and DRAFT only, once per version kept, on the model in front
   -> Changes on? -> runs inside one named TransactionGroup -> the box, always -> Keep or rolled back
 
 Also, not drawn:

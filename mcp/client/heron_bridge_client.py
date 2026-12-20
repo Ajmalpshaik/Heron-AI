@@ -1711,6 +1711,57 @@ SWITCHED_OPERATIONS = {
 SWITCH_NAMES = {"PUBLISH": "Publish", "ADMIN": "Admin"}
 
 
+def card_path(root, name, *rest):
+    """
+    A path inside one tool's folder, for the checkout at `root` - and the LOCAL
+    copy of that tool while one is in use (D-248, brain/heron_local_tools.py):
+    a tool made or fixed in the middle of a job is used at once, by every chat
+    on this PC, until the main Heron folder's own card changes. Every read of a
+    card or its C# below asks here, so the card and the code sent with it
+    always come from the same folder.
+
+    With no brain beside this client the checkout's folder is the answer, as
+    it always was.
+    """
+    local_tools = _local_tools()
+    if local_tools is None:
+        return os.path.join(root, "brain", "fragments", name, *rest)
+    return local_tools.card_path(root, name, *rest)
+
+
+def card_names(cards):
+    """Every tool folder name under `cards` (a checkout's brain/fragments),
+    then each NEW local tool in use - D-248, as card_path() above."""
+    local_tools = _local_tools()
+    if local_tools is not None:
+        return local_tools.card_names(cards)
+    try:
+        return sorted(n for n in os.listdir(cards) if os.path.isdir(os.path.join(cards, n)))
+    except OSError:
+        return []
+
+
+def card_folder(cards, name):
+    """The folder one tool is read from under `cards` - D-248, as card_path()."""
+    local_tools = _local_tools()
+    if local_tools is None:
+        return os.path.join(cards, name)
+    return local_tools.card_folder(cards, name)
+
+
+def _local_tools():
+    """brain/heron_local_tools, from the brain beside this client, or None."""
+    brain = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(
+        os.path.abspath(__file__)))), "brain")
+    if brain not in sys.path:
+        sys.path.insert(0, brain)
+    try:
+        import heron_local_tools as local_tools
+    except ImportError:
+        return None
+    return local_tools
+
+
 def fragment_risk(path):
     """The `risk:` a fragment declares, or None if it cannot be read.
 
@@ -1828,7 +1879,7 @@ def needs_for(root, name):
     read together - sending one without the other is how the executor ends up
     binding a scope the snippet was not written against.
     """
-    path = os.path.join(root, "brain", "fragments", name, "fragment.yaml")
+    path = card_path(root, name, "fragment.yaml")
     if not os.path.isfile(path):
         print("%-30s has no fragment.yaml - cannot send its contract" % name)
         return None
@@ -1943,7 +1994,7 @@ def risk_refusal(root, name, switched=False):
     SWITCH: the person reading it is told which button in Revit is the way,
     rather than only that there is no way from here.
     """
-    path = os.path.join(root, "brain", "fragments", name, "fragment.yaml")
+    path = card_path(root, name, "fragment.yaml")
     risk = fragment_risk(path)
 
     if risk is None:
@@ -2011,7 +2062,7 @@ def excluded_release_refusal(root, name, revit_version):
     answers for a card nobody could read.
     """
     connected = str(revit_version or "").strip()
-    releases = fragment_releases(os.path.join(root, "brain", "fragments", name,
+    releases = fragment_releases(card_path(root, name,
                                               "fragment.yaml"))
     if not connected or not releases or connected in releases:
         return None
@@ -2032,7 +2083,7 @@ def write_operation(root, name):
     always has. None for a risk nobody can read or nobody knows - and a caller
     must treat None as a refusal, which `risk_refusal` will already have said.
     """
-    risk = fragment_risk(os.path.join(root, "brain", "fragments", name,
+    risk = fragment_risk(card_path(root, name,
                                       "fragment.yaml"))
     if risk in SWITCHED_OPERATIONS:
         return SWITCHED_OPERATIONS[risk]
@@ -2074,7 +2125,7 @@ def read_path_refusal(root, name):
     An unreadable risk is refused here too, so the answer never depends on
     the order the two were asked in.
     """
-    risk = fragment_risk(os.path.join(root, "brain", "fragments", name,
+    risk = fragment_risk(card_path(root, name,
                                       "fragment.yaml"))
     if risk in READ_PATH_RISKS:
         return None
@@ -2100,7 +2151,7 @@ def after_apply_refusal(root, name):
     no transaction, so nothing is rolled back. Every other risk keeps the
     sentence it had.
     """
-    risk = fragment_risk(os.path.join(root, "brain", "fragments", name,
+    risk = fragment_risk(card_path(root, name,
                                       "fragment.yaml"))
     if risk == "EXECUTE":
         return ("%s is declared risk: EXECUTE, so it is not proved with --write. It "
@@ -2171,7 +2222,7 @@ def opens_own_transactions(root, name):
     check on this path refuses an unreadable card by name, and this one adds
     nothing to that.
     """
-    needs = fragment_needs(os.path.join(root, "brain", "fragments", name,
+    needs = fragment_needs(card_path(root, name,
                                         "fragment.yaml"))
     return any(need.get("name") == OWN_TRANSACTIONS_NEED for need in needs or [])
 
@@ -2266,7 +2317,7 @@ def keep_mode(found):
     "ask" for every other card - a DRAFT, a stale proof, a card that says
     PROVEN and records none (row 5b-1154), a status that could not be read:
     the add-in then runs it as one group held open behind Revit's Keep or
-    Discard box whatever *Ask to Keep* says, on the saved model in front
+    Discard box whatever *Ask to Keep* says, on the model in front
     (D-119, D-121), never under the box's keep-the-rest-of-the-job link
     (D-138), and - only with *Ask to Delete* off - kept unasked with a reply
     that says nobody looked (D-197). That box is D-246's compensating control:
@@ -2527,7 +2578,7 @@ def values_taken_by_setup(root, setup, writing):
     if not writing:
         return taken
     for step in (setup or []):
-        path = os.path.join(root, "brain", "fragments", step, "fragment.yaml")
+        path = card_path(root, step, "fragment.yaml")
         if fragment_risk(path) not in ("MODIFY", "PUBLISH", "ADMIN"):
             continue
         for need in fragment_needs(path) or []:
@@ -2620,7 +2671,7 @@ def cmd_fragment(name, values=None, writing=False, apply_it=False, session=None,
         return 2
 
     root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-    source_path = os.path.join(root, "brain", "fragments", name, "impl", "any", "fragment.cs")
+    source_path = card_path(root, name, "impl", "any", "fragment.cs")
 
     if not os.path.isfile(source_path):
         print("No fragment called '%s' - looked for %s" % (name, source_path))
@@ -2924,7 +2975,7 @@ def unprinted_names(root, name, source, reply):
         import heron_fragment_values
     except ImportError:
         return [], []
-    card = os.path.join(root, "brain", "fragments", name, "fragment.yaml")
+    card = card_path(root, name, "fragment.yaml")
     return heron_fragment_values._provides_lines(
         reply.get("provides") or {}, reply.get("providesEntries"),
         reply.get("providesItems"), heron_fragment_values._card_constants(source, card),
@@ -3087,7 +3138,7 @@ def share_chat_lease(root, environ=None):
 
 def cmd_try_once(name, values=None, session=None, in_document=None):
     """
-    Run a DRAFT fragment ONCE on the saved model in front, and let the modeller
+    Run a DRAFT fragment ONCE on the model in front, and let the modeller
     keep it or discard it in Revit (D-119).
 
     WHAT IT REFUSES, BEFORE REVIT IS TOUCHED
@@ -3098,8 +3149,10 @@ def cmd_try_once(name, values=None, session=None, in_document=None):
         change twice. A discarded run left nothing, so it may be asked again
 
     WHAT THE ADD-IN REFUSES, BEFORE ANYTHING RUNS
-      a model that is not in front, one never saved or with changes not saved
-      (D-121), and anything sent as an export or a project setup change.
+      a model that is not in front, anything sent as an export or a project
+      setup change - and, only while the owner has turned "Save before
+      unproven tools" on in Heron's Settings, a model never saved or with
+      changes not saved (D-121, D-248).
 
     `in_document` NAMES the model rather than choosing it: the add-in still
     refuses unless that model is the one in front, because the modeller has to
@@ -3113,7 +3166,7 @@ def cmd_try_once(name, values=None, session=None, in_document=None):
         return 2
 
     root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-    folder = os.path.join(root, "brain", "fragments", name)
+    folder = card_path(root, name)
     source_path = os.path.join(folder, "impl", "any", "fragment.cs")
     card = os.path.join(folder, "fragment.yaml")
     if not os.path.isfile(source_path):
@@ -3317,9 +3370,6 @@ def cmd_try_once(name, values=None, session=None, in_document=None):
 
     print("")
     print("    %s  %s" % ("KEPT" if kept else "DISCARDED", reply.get("asking") or ""))
-    if reply.get("unsavedSays"):
-        # D-247: the run went ahead on unsaved work - the owner's switch is off.
-        print("    %s" % reply.get("unsavedSays"))
     print("    document: %s" % (reply.get("document") or "(unnamed)"))
     provides = reply.get("provides") or {}
     # Code, and the card's own constants, are named once and not printed - the
@@ -3402,7 +3452,7 @@ def cmd_prove(names, in_document=None, values=None, session=None, keep_going=Fal
 
     sources = []
     for name in names:
-        path = os.path.join(root, "brain", "fragments", name, "impl", "any", "fragment.cs")
+        path = card_path(root, name, "impl", "any", "fragment.cs")
         if not os.path.isfile(path):
             print("No fragment called '%s'" % name)
             return 2
@@ -3649,13 +3699,13 @@ def cmd_plan(plan_path, out=None, session=None):
     prepared = []
     for number, step in enumerate(steps, 1):
         name = (step or {}).get("name") if isinstance(step, dict) else None
-        path = os.path.join(root, "brain", "fragments", name or "?", "impl", "any",
+        path = card_path(root, name or "?", "impl", "any",
                             "fragment.cs")
         if not name or not os.path.isfile(path):
             print("Step %d names no fragment Heron has (%r). Nothing was sent to Revit."
                   % (number, name))
             return 2
-        risk = fragment_risk(os.path.join(root, "brain", "fragments", name, "fragment.yaml"))
+        risk = fragment_risk(card_path(root, name, "fragment.yaml"))
         if risk in READ_PATH_RISKS:
             operation = "run_fragment_read"
         elif risk == "MODIFY":
@@ -3988,8 +4038,7 @@ def cmd_validate(name, session=None, in_document=None, cross=None, negative_in=N
     refusal = risk_refusal(root, name, switched=allow_publish and writing)
     if refusal:
         print(refusal)
-        switch = SWITCH_NAMES.get(fragment_risk(os.path.join(
-            root, "brain", "fragments", name, "fragment.yaml")))
+        switch = SWITCH_NAMES.get(fragment_risk(card_path(root, name, "fragment.yaml")))
         if switch:
             print("")
             print("If you mean to prove it, say so: add --allow-publish --write.")
@@ -4032,8 +4081,7 @@ def cmd_validate(name, session=None, in_document=None, cross=None, negative_in=N
     # takes no setup values of its own - asked here, before Revit is reached,
     # where it was asked after `count_elements` until the same row.
     if writing:
-        step_risks = [(step, fragment_risk(os.path.join(
-            root, "brain", "fragments", step, "fragment.yaml")))
+        step_risks = [(step, fragment_risk(card_path(root, step, "fragment.yaml")))
             for step in (setup or [])]
         refusal = setup_order_refusal(step_risks)
         if refusal is None:
@@ -4055,7 +4103,7 @@ def cmd_validate(name, session=None, in_document=None, cross=None, negative_in=N
               "it will not be run. Nothing was sent to Revit." % name)
         return 2
 
-    source_path = os.path.join(root, "brain", "fragments", name, "impl", "any",
+    source_path = card_path(root, name, "impl", "any",
                                "fragment.cs")
     if not os.path.isfile(source_path):
         print("No fragment called '%s'" % name)
@@ -4211,8 +4259,7 @@ def cmd_validate(name, session=None, in_document=None, cross=None, negative_in=N
     deferred_setup = set()
     if writing:
         for step in (setup or []):
-            step_risk = fragment_risk(os.path.join(root, "brain", "fragments",
-                                                   step, "fragment.yaml"))
+            step_risk = fragment_risk(card_path(root, step, "fragment.yaml"))
             if step_risk in ("MODIFY", "PUBLISH", "ADMIN"):
                 deferred_setup.add(step)
 
@@ -4231,7 +4278,7 @@ def cmd_validate(name, session=None, in_document=None, cross=None, negative_in=N
         for step in (setup or []):
             if step not in deferred_setup:
                 continue
-            step_path = os.path.join(root, "brain", "fragments", step,
+            step_path = card_path(root, step,
                                      "impl", "any", "fragment.cs")
             if not os.path.isfile(step_path):
                 return None
@@ -4282,7 +4329,7 @@ def cmd_validate(name, session=None, in_document=None, cross=None, negative_in=N
             if step in deferred_setup:
                 continue
 
-            step_path = os.path.join(root, "brain", "fragments", step,
+            step_path = card_path(root, step,
                                      "impl", "any", "fragment.cs")
             if not os.path.isfile(step_path):
                 print("  setup: no fragment called '%s'" % step)
@@ -5201,7 +5248,7 @@ def main(argv):
             print("  --view \"Level 1\"   a view the fragment asks the caller for")
             print("  --set name=value   any other value it asks for")
             print("  --session <pid>    which Revit, when more than one is connected")
-            print("It runs once, for real, on the saved model in front. Revit then shows")
+            print("It runs once, for real, on the model in front. Revit then shows")
             print("the result and asks Keep or Discard; nothing stays unless Keep is")
             print("pressed. Only a DRAFT at risk MODIFY, and never a version already kept.")
             return 2

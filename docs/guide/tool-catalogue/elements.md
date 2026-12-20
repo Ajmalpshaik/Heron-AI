@@ -172,7 +172,7 @@ Other ways to ask: *"add a grid line at 1200 from the bottom of this curtain wal
 
 ### Add stairs landing
 
-**DRAFT - runs in a chat behind Revit's Keep or Discard box (D-246).** It has not been proved on a real model yet, so Revit asks you Keep or Discard every time, on a saved model in front.
+**DRAFT - runs in a chat behind Revit's Keep or Discard box (D-246).** It has not been proved on a real model yet, so Revit asks you Keep or Discard every time, on the model in front.
 
 **What it does:** add a landing between two runs of a stair that is already in the model.
 
@@ -200,7 +200,7 @@ Adds a landing between two runs of a stair by component already in the model - R
 
 ### Adjust analytical elements
 
-**DRAFT - runs in a chat behind Revit's Keep or Discard box (D-246).** It has not been proved on a real model yet, so Revit asks you Keep or Discard every time, on a saved model in front.
+**DRAFT - runs in a chat behind Revit's Keep or Discard box (D-246).** It has not been proved on a real model yet, so Revit asks you Keep or Discard every time, on the model in front.
 
 **What it does:** move or redraw the analytical line of these beams, columns or braces, or the analytical outline of these floors or walls, without moving the elements themselves.
 
@@ -1035,7 +1035,7 @@ Other ways to ask: *"create a 90 degree rebar hook with a 12d extension"* · *"a
 
 ### Create rebar shape
 
-**DRAFT - runs in a chat behind Revit's Keep or Discard box (D-246).** It has not been proved on a real model yet, so Revit asks you Keep or Discard every time, on a saved model in front.
+**DRAFT - runs in a chat behind Revit's Keep or Discard box (D-246).** It has not been proved on a real model yet, so Revit asks you Keep or Discard every time, on the model in front.
 
 **What it does:** make a new rebar shape type from bar segment lengths and corner bends, for the Rebar Shape Browser.
 
@@ -2088,7 +2088,7 @@ Places structural boundary conditions as Analyze > Boundary Conditions does - a 
 
 ### Place column rebar
 
-**DRAFT - runs in a chat behind Revit's Keep or Discard box (D-246).** It has not been proved on a real model yet, so Revit asks you Keep or Discard every time, on a saved model in front.
+**DRAFT - runs in a chat behind Revit's Keep or Discard box (D-246).** It has not been proved on a real model yet, so Revit asks you Keep or Discard every time, on the model in front.
 
 **What it does:** put main bars and ties in these concrete columns.
 
@@ -2119,7 +2119,7 @@ Other ways to ask: *"reinforce these columns with 8 bars and ties"* · *"add ver
 
 ### Place fabric reinforcement
 
-**DRAFT - runs in a chat behind Revit's Keep or Discard box (D-246).** It has not been proved on a real model yet, so Revit asks you Keep or Discard every time, on a saved model in front.
+**DRAFT - runs in a chat behind Revit's Keep or Discard box (D-246).** It has not been proved on a real model yet, so Revit asks you Keep or Discard every time, on the model in front.
 
 **What it does:** lay mesh fabric sheets over these slabs or walls.
 
@@ -2150,7 +2150,7 @@ Other ways to ask: *"add fabric reinforcement to these walls"* · *"put welded m
 
 ### Place fabric sheet
 
-**DRAFT - runs in a chat behind Revit's Keep or Discard box (D-246).** It has not been proved on a real model yet, so Revit asks you Keep or Discard every time, on a saved model in front.
+**DRAFT - runs in a chat behind Revit's Keep or Discard box (D-246).** It has not been proved on a real model yet, so Revit asks you Keep or Discard every time, on the model in front.
 
 **What it does:** place one fabric sheet in this slab or wall at this point - Structure > Reinforcement > Fabric Sheet.
 
