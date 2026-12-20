@@ -8,6 +8,8 @@
 
 ## Group TR - SET_DEFAULT_VIEW_TEMPLATE version 1 sets the view template a view type gives every new view - BUILT, NOT RUN IN REVIT (2026-12-20)
 
+**Tracked as GitHub issue [#2106](https://github.com/Ajmalpshaik/Heron-AI/issues/2106) since 2026-12-20** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+
 **Why:** made for [Group TQ](group-tq.md) check TQ1 (issue #2100), on Ajmal PS's yes on 2026-12-20: a small
 MODIFY tool the main Heron folder has not got, to put in use from a worktree. Nothing in the library SET a view
 type's "View Template applied to new views" - `SELECT_VIEW_TEMPLATES`, `FIND_PURGEABLE_ELEMENTS` and
