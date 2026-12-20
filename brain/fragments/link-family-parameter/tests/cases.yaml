@@ -224,6 +224,13 @@ positive:
     expect: >
       changed 1, "Visible Scale_NTS -> not linked", the value it read kept;
       Group TN, TN4
+  - given: >
+      version 9, the same family, category "Label", system "all", links
+      "Visible=Scale_NTS" - by category, not by id
+    expect: >
+      the label taken by the palette's word for it (version 8 named a label
+      with no category by its class, "Text Element") and linked, or
+      reported already linked; the text note NOT taken; Group TN, TN10
 
 negative:
   - given: >
