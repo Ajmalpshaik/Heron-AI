@@ -1,0 +1,95 @@
+heron-agent: HERON-REVIT-FAM-012
+heron-step: 17
+heron-status: DRAFT
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-ELE-184
+semantic-identity: "list the filled region types - each one's fill pattern, colour and masking, and how many regions use it"
+kind: action
+domain: revit.families
+capability: LIST_FILLED_REGION_TYPES
+# NEW 2026-12-20 (session S4, row 5b-2316, NEEDS-CHECKING Group TO). Found in the
+# title block session (Revit 2024): "list the filled region types in the
+# family" found nothing useful. SELECT_TYPES with categories=Detail Items found
+# 0 - a filled region type has NO category - and a question about filled region
+# types reached COPY_FILLED_REGION_TYPE and DRAW_FAMILY_FILLED_REGION, both
+# writes (measured 2026-12-20, 4 of 4 questions; tests/data/routing-
+# sentences-2026-12-20-s4.yaml). DRAW_FAMILY_FILLED_REGION and
+# DUPLICATE_TYPE list the types only inside a refusal. This is the read.
+#
+# READ ONLY - opens no transaction. Works in a family and in a project: a
+# filled region type is a plain element type in both.
+version: 1
+source: OFFICIAL
+risk: READ
+
+purpose: >
+  Lists what filled region types there are in the family open in the Family
+  Editor, or in the project - "Solid Black", "Diagonal Up" - each with its
+  foreground fill pattern and whether that is the solid fill, its colour, its
+  background pattern, whether it is a masking region, and how many filled
+  regions use it. Name one, or leave it out for all. A family that holds none
+  says so, and COPY_FILLED_REGION_TYPE brings one in from an open project.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    # One type by its name - "Solid Black" - or "all". Left out, "all".
+    - name: typeName
+      type: string
+      source: request
+      optional: true
+      absent: all
+  provides:
+    - name: filledRegionTypes
+      # ONE STRING, a line per type joined by "  ||  ", because a list reaches
+      # the chat cut to three entries: name | foreground | colour | background |
+      # masking | used by N region(s).
+      role: result
+      type: string
+    - name: typeCount
+      role: result
+      type: int
+    - name: regionCount
+      # Filled regions in the document, masking regions included - the work
+      # looked at, never a thing found (D-52).
+      role: accounting
+      type: int
+    - name: refused
+      # Why nothing is listed, in plain words. Empty when it ran.
+      role: accounting
+      type: string
+    - name: findings
+      type: IList<string>
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release, no #if. FilledRegionType.
+  ForegroundPatternId, BackgroundPatternId, ForegroundPatternColor and
+  IsMasking, FilledRegion, FillPatternElement.GetFillPattern and FillPattern.
+  IsSolidFill are the calls COPY_FILLED_REGION_TYPE and
+  DRAW_FAMILY_FILLED_REGION already use, and tools/check-fragments-compile.py
+  builds this card against every release 2020 to 2027. NOT RUN IN REVIT.
+
+# ROUTING - the rows for filled regions are in COPY_FILLED_REGION_TYPE,
+# DRAW_FAMILY_FILLED_REGION and DUPLICATE_TYPE too.
+#
+#   "list the filled region types in the family"   -> here
+#   "which filled region types does this have"     -> here
+#   "make a new filled region type"                -> DUPLICATE_TYPE, from one
+#                                                     this lists
+#   "bring Solid Black in from the other project"  -> COPY_FILLED_REGION_TYPE
+#   "draw a solid fill here"                       -> DRAW_FAMILY_FILLED_REGION
+#   "list the fill patterns"                       -> not here: a pattern is
+#                                                     not a type
+
+utterances:
+  - list the filled region types in the family
+  - which filled region types does this family have
+  - what filled region types are in this project
+  - show the filled region types
