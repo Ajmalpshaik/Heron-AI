@@ -1,6 +1,7 @@
 // NOT STANDALONE. Assumes `doc`, `elements`, `accessorySymbol` and
 // `positionAlong` are in scope, and leaves `placed`, `leftSevered`,
-// `notARun`, `refused`, `refusedWhy` and `notTurned` behind.
+// `notARun`, `refused`, `refusedWhy`, `notTurned`, `notSized`, `notTrimmed`,
+// and `notJoined` behind.
 //
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16). It matters more here than
 // usual: a half-done insert leaves a severed system, and one undo has to put
@@ -100,6 +101,24 @@
 // by hand, Revit trims them. Each half's end at the cut is now moved to the
 // accessory end it is joined to, before the join; one it cannot move is named
 // in notTrimmed (new).
+//
+// AN INSULATED RUN - VERSION 5 (row 5b-2303).
+//
+// Revit 2024, the owner's real model: an AV 11 damper on two insulated
+// 200x200 drops was placed and sized, but neither end was trimmed or joined
+// (both runs in leftSevered, the supply flow 539 -> 144 L/s); with the
+// insulation deleted the same call joined both. MEASURED 2026-12-20 on a
+// scratch copy: on an insulated duct or fitting, each end connector's AllRefs
+// lists the INSULATION's own connector (a logical one, with no position). So
+// freeConnectorsOf counted every end of an insulated half as joined, found no
+// end at the cut, paired nothing, trimmed nothing and joined nothing - and an
+// empty catch hid it. Insulation and lining are now never counted as a join.
+// The insulation stays on: Revit's own cut gives each half its insulation.
+// Also new:
+//   - each join is made on connectors read fresh after the trim, and a
+//     refused join keeps Revit's reason in notJoined;
+//   - the trim is read back, and an end left more than 1 mm off the
+//     accessory's face is named in notTrimmed.
 
 var placed = new List<ElementId>();
 var leftSevered = new List<ElementId>();
@@ -109,6 +128,7 @@ var refusedWhy = new List<string>();
 var notTurned = new List<string>();
 var notSized = new List<string>();
 var notTrimmed = new List<string>();
+var notJoined = new List<string>();
 
 // Size of a connector as text, in mm, for the lines a person reads.
 Func<Connector, string> sizeText = c =>
@@ -189,6 +209,12 @@ Func<Element, List<Connector>> freeConnectorsOf = element =>
                 if (reference == null || reference.Owner == null) continue;
                 if (reference.Owner.Id == element.Id) continue;
                 if (reference.Owner is MEPSystem) continue;
+                // Version 5 (row 5b-2303): an insulated or lined duct lists
+                // its insulation's own connector among each end's references.
+                // That is not a join - counted as one, both halves of an
+                // insulated run had no free end, so nothing was trimmed or
+                // joined (measured 2026-12-20, Revit 2024).
+                if (reference.Owner is InsulationLiningBase) continue;
                 joined = true;
                 break;
             }
@@ -668,12 +694,78 @@ foreach (var element in elements)
             continue;
         }
 
-        int joins = 0;
-        for (int i = 0; i < cutEnds.Count; i++)
+        // Version 5: the trim read back. A move Revit accepted but did not
+        // carry out would leave the duct inside the accessory and say nothing.
+        for (int i = 0; i < cutHalves.Count; i++)
         {
-            try { cutEnds[i].ConnectTo(pairedEnds[i]); joins++; }
+            try
+            {
+                XYZ target = pairedEnds[i].Origin;
+                double gap = double.MaxValue;
+                foreach (var c in freeConnectorsOf(cutHalves[i]))
+                {
+                    double d = c.Origin.DistanceTo(target);
+                    if (d < gap) gap = d;
+                }
+                if (gap != double.MaxValue && gap * 304.8 > 1.0)
+                    notTrimmed.Add(string.Format("run {0}: the half {1}'s end is {2:0} mm from the accessory's face "
+                        + "after it was moved there", runId, cutHalves[i].Id, gap * 304.8));
+            }
             catch { }
         }
+
+        // Version 5: where each join is to be made, saved as a point. The
+        // connectors read before the duct ends moved are NOT used for the
+        // join - each one is found again, fresh, at that point (row 5b-2303).
+        var joinAt = new List<XYZ>();
+        for (int i = 0; i < pairedEnds.Count; i++)
+        {
+            XYZ at = null;
+            try { at = pairedEnds[i].Origin; } catch { }
+            joinAt.Add(at);
+        }
+
+        // One join, on connectors read fresh: the half's free end nearest the
+        // point, and the accessory's free end nearest it. Answers null when
+        // joined, or why not.
+        Func<Element, XYZ, string> joinAtPoint = (half, at) =>
+        {
+            if (at == null) return "Revit gave no position for the accessory's end";
+            Connector halfEnd = null, accessoryEnd = null;
+            double halfBest = double.MaxValue, accessoryBest = double.MaxValue;
+            foreach (var c in freeConnectorsOf(half))
+            {
+                double d; try { d = c.Origin.DistanceTo(at); } catch { continue; }
+                if (d < halfBest) { halfBest = d; halfEnd = c; }
+            }
+            foreach (var c in freeConnectorsOf(accessory))
+            {
+                double d; try { d = c.Origin.DistanceTo(at); } catch { continue; }
+                if (d < accessoryBest) { accessoryBest = d; accessoryEnd = c; }
+            }
+            if (halfEnd == null) return "the duct half had no free end left";
+            if (accessoryEnd == null) return "the accessory had no free end left";
+            try { halfEnd.ConnectTo(accessoryEnd); }
+            catch (Exception ex) { return "Revit refused the join - " + ex.Message; }
+            return null;
+        };
+
+        int joins = 0;
+        var failedHalves = new List<int>();
+        var failedWhy = new List<string>();
+        for (int i = 0; i < cutHalves.Count; i++)
+        {
+            var why = joinAtPoint(cutHalves[i], joinAt[i]);
+            if (why == null) joins++;
+            else { failedHalves.Add(i); failedWhy.Add(why); }
+        }
+
+        for (int k = 0; k < failedHalves.Count; k++)
+            notJoined.Add(string.Format("run {0}: the half {1} was not joined to the accessory - {2}", runId,
+                cutHalves[failedHalves[k]].Id, failedWhy[k]));
+        if (cutHalves.Count < 2)
+            notJoined.Add(string.Format("run {0}: only {1} of the 2 halves had a free end at the cut to join - the "
+                + "rest was left open", runId, cutHalves.Count));
 
         if (joins == 2) placed.Add(accessory.Id);
         else

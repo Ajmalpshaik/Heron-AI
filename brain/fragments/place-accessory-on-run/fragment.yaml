@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-SYS-030
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -53,7 +53,19 @@ capability: PLACE_ACCESSORY_ON_RUN
 # saved as plain values before the cut, the type check compares raw values
 # (display text rounds), and a failed regeneration after sizing or trimming
 # rolls that run back and names it in refused.
-version: 4
+# VERSION 5 (2026-12-20) - row 5b-2303. On Revit 2024, the owner's real
+# model, an AV 11 damper on two 200x200 drops carrying 25 mm duct insulation
+# was placed and sized but neither end was trimmed or joined: both runs in
+# leftSevered, the supply flow 539 -> 144 L/s. With the insulation deleted
+# the same call joined both. Measured on a scratch copy: an insulated duct's
+# end connectors list the insulation's own (logical) connector among their
+# references, so every end of an insulated half read as already joined - no
+# end at the cut was found, and nothing was paired, trimmed or joined.
+# Insulation and lining are no longer counted as a join, so the accessory goes
+# in with the insulation left on. Also new: joins are made on connectors read
+# fresh after the trim, a refused join keeps Revit's reason (notJoined), and
+# the trim is read back. DRAFT until re-proved.
+version: 5
 source: OFFICIAL
 risk: MODIFY
 
@@ -70,6 +82,11 @@ purpose: >
   a different shape) is named in notSized, never left silently. Revit fits a
   reducer for a size difference only after this has ended, so notSized empty
   is the answer to "will Revit add a reducer here": no.
+
+  **INSULATION STAYS ON.** An insulated or lined run is cut, fitted and
+  joined with its insulation left on; Revit's own cut gives each piece its
+  insulation. Insulation is never read as something joined to a duct end.
+  Each refused join is named in notJoined with Revit's own reason.
 
   **THE DUCT ENDS STOP AT THE ACCESSORY'S FACES.** Each half's end is pulled
   back from the cut to the accessory end it joins, as Revit trims them when an
@@ -163,6 +180,11 @@ contract:
       # Version 4. Halves whose end could not be pulled back from the cut to
       # the accessory's face - a curved half, or Revit refusing the move - so
       # the duct still runs on inside the accessory. One line each (D-52).
+      role: accounting
+      type: IList<string>
+    - name: notJoined
+      # Version 5. Halves left open at the accessory, one line each with
+      # Revit's own reason - the run is also in leftSevered (D-52).
       role: accounting
       type: IList<string>
 
