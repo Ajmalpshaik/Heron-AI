@@ -130,7 +130,7 @@ purpose: |
 
   STAGE 2 - DRAW, FIT, JOIN - THREE CALLS
   4. Draw every main and every branch in one call.
-     -> CREATE_MEP_RUNS (PROVEN, version 5, Revit 2024 2026-12-20), the
+     -> CREATE_MEP_RUNS (DRAFT since 2026-12-20, version 6 - flex ends aimed; proof owed), the
         duct type and system given, each run at its size from step 2.
   5. Fit every joint in one call: the transition on each outlet, a tap for
      every branch, an elbow onto every diffuser.
