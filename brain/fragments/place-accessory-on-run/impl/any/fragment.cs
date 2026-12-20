@@ -1,7 +1,7 @@
 // NOT STANDALONE. Assumes `doc`, `elements`, `accessorySymbol` and
 // `positionAlong` are in scope, and leaves `placed`, `leftSevered`,
 // `notARun`, `refused`, `refusedWhy`, `notTurned`, `notSized`, `notTrimmed`,
-// `notJoined` and `reinsulated` behind.
+// and `notJoined` behind.
 //
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16). It matters more here than
 // usual: a half-done insert leaves a severed system, and one undo has to put
@@ -105,21 +105,20 @@
 // AN INSULATED RUN - VERSION 5 (row 5b-2303).
 //
 // Revit 2024, the owner's real model: an AV 11 damper on two insulated
-// 200x200 drops was sized and trimmed, but neither end joined (both runs in
-// leftSevered, the supply flow 539 -> 144 L/s); with the insulation deleted
-// the same call joined both. Versions 1-4 swallowed every join's failure in an
-// empty catch, so Revit's reason was never seen. Now:
-//   - each join is made on connectors read FRESH after the trim, never the
-//     ones read before the duct ends moved, and a refused join keeps Revit's
-//     reason in notJoined;
+// 200x200 drops was placed and sized, but neither end was trimmed or joined
+// (both runs in leftSevered, the supply flow 539 -> 144 L/s); with the
+// insulation deleted the same call joined both. MEASURED 2026-12-20 on a
+// scratch copy: on an insulated duct or fitting, each end connector's AllRefs
+// lists the INSULATION's own connector (a logical one, with no position). So
+// freeConnectorsOf counted every end of an insulated half as joined, found no
+// end at the cut, paired nothing, trimmed nothing and joined nothing - and an
+// empty catch hid it. Insulation and lining are now never counted as a join.
+// The insulation stays on: Revit's own cut gives each half its insulation.
+// Also new:
+//   - each join is made on connectors read fresh after the trim, and a
+//     refused join keeps Revit's reason in notJoined;
 //   - the trim is read back, and an end left more than 1 mm off the
-//     accessory's face is named in notTrimmed;
-//   - a run that still will not join while insulated has its step taken back
-//     whole and comes round once more, its insulation saved (type and
-//     thickness) and taken off BEFORE the cut - the order that joined on the
-//     owner's model - and the same insulation put back on both halves after
-//     the joins, said in reinsulated. If Revit will not put it back, that run
-//     is taken back and named in refused: never left bare.
+//     accessory's face is named in notTrimmed.
 
 var placed = new List<ElementId>();
 var leftSevered = new List<ElementId>();
@@ -130,7 +129,6 @@ var notTurned = new List<string>();
 var notSized = new List<string>();
 var notTrimmed = new List<string>();
 var notJoined = new List<string>();
-var reinsulated = new List<string>();
 
 // Size of a connector as text, in mm, for the lines a person reads.
 Func<Connector, string> sizeText = c =>
@@ -211,6 +209,12 @@ Func<Element, List<Connector>> freeConnectorsOf = element =>
                 if (reference == null || reference.Owner == null) continue;
                 if (reference.Owner.Id == element.Id) continue;
                 if (reference.Owner is MEPSystem) continue;
+                // Version 5 (row 5b-2303): an insulated or lined duct lists
+                // its insulation's own connector among each end's references.
+                // That is not a join - counted as one, both halves of an
+                // insulated run had no free end, so nothing was trimmed or
+                // joined (measured 2026-12-20, Revit 2024).
+                if (reference.Owner is InsulationLiningBase) continue;
                 joined = true;
                 break;
             }
@@ -221,20 +225,8 @@ Func<Element, List<Connector>> freeConnectorsOf = element =>
     return free;
 };
 
-// Version 5: the runs to do, in order. A run that would not join while
-// insulated is added once more at the end, marked to have its insulation taken
-// off first (stripRun), by its id (workIds) - its first try was taken back, so
-// it is read again from the model.
-var work = new List<Element>(elements);
-var workIds = new List<ElementId>();
-var stripRun = new List<bool>();
-foreach (var e in work) { workIds.Add(null); stripRun.Add(false); }
-var firstWhy = new Dictionary<string, string>();
-
-for (int w = 0; w < work.Count; w++)
+foreach (var element in elements)
 {
-    bool strip = stripRun[w];
-    var element = strip ? doc.GetElement(workIds[w]) : work[w];
     var run = element as MEPCurve;
     if (run == null || accessorySymbol == null)
     {
@@ -315,10 +307,6 @@ for (int w = 0; w < work.Count; w++)
     }
     catch { haveRunSize = false; }
 
-    // Version 5: does the run carry insulation? Read before the cut.
-    bool runInsulated = false;
-    try { runInsulated = InsulationLiningBase.GetInsulationIds(doc, runId).Count > 0; } catch { }
-
     // Version 3: this run's cut, placement and turn are one step of their own,
     // so a half that would turn round can be taken back before anything is
     // joined (row 5b-2164).
@@ -335,39 +323,6 @@ for (int w = 0; w < work.Count; w++)
     bool takeBack = false;
     try
     {
-        // Version 5: on the second try, the run's insulation is saved - type
-        // and thickness - and taken off before the cut. Inside this run's own
-        // step, so taking the step back puts it back too.
-        var savedInsulation = new List<Tuple<ElementId, double>>();
-        if (strip)
-        {
-            string offWhy = null;
-            try
-            {
-                var insulationIds = new List<ElementId>();
-                foreach (var id in InsulationLiningBase.GetInsulationIds(doc, runId))
-                {
-                    var insulation = doc.GetElement(id) as InsulationLiningBase;
-                    if (insulation == null) continue;
-                    savedInsulation.Add(Tuple.Create(insulation.GetTypeId(), insulation.Thickness));
-                    insulationIds.Add(id);
-                }
-                if (insulationIds.Count == 0) offWhy = "Revit no longer lists any insulation on it";
-                else { doc.Delete(insulationIds); doc.Regenerate(); }
-            }
-            catch (Exception ex) { offWhy = "Revit would not take its insulation off - " + ex.Message; }
-            if (offWhy != null)
-            {
-                takeBack = true;
-                refused.Add(runId);
-                string was;
-                firstWhy.TryGetValue(runId.ToString(), out was);
-                refusedWhy.Add(string.Format("run {0}: Revit would not join it while insulated ({1}), and {2} - left "
-                    + "as it was", runId, was ?? "no reason given", offWhy));
-                continue;
-            }
-        }
-
         // The break. Ducts and pipes have separate utilities and no shared call.
         ElementId otherHalfId = ElementId.InvalidElementId;
         try
@@ -805,67 +760,9 @@ for (int w = 0; w < work.Count; w++)
             else { failedHalves.Add(i); failedWhy.Add(why); }
         }
 
-        // Version 5: a run that would not join while it carried insulation is
-        // taken back whole - insulation and all - and comes round once more
-        // with its insulation taken off BEFORE the cut, the order that joined
-        // cleanly on the owner's model (row 5b-2303). Revit's reason from this
-        // first try is kept for the line that says so.
-        if (joins < 2 && !strip && runInsulated)
-        {
-            takeBack = true;
-            firstWhy[runId.ToString()] = string.Join("; ", failedWhy);
-            work.Add(null);
-            workIds.Add(runId);
-            stripRun.Add(true);
-            continue;
-        }
-
-        if (strip)
-        {
-            // The same insulation - same type, same thickness - back on both
-            // halves. If Revit will not put it back, the whole run is taken
-            // back rather than left bare.
-            string bare = null;
-            foreach (var half in new Element[] { doc.GetElement(runId), doc.GetElement(otherHalfId) })
-            {
-                if (half == null) continue;
-                foreach (var s in savedInsulation)
-                {
-                    try
-                    {
-                        if (isDuct) DuctInsulation.Create(doc, half.Id, s.Item1, s.Item2);
-                        else PipeInsulation.Create(doc, half.Id, s.Item1, s.Item2);
-                    }
-                    catch (Exception ex)
-                    {
-                        if (bare == null) bare = string.Format("half {0} - {1}", half.Id, ex.Message);
-                    }
-                }
-            }
-            if (bare == null)
-            {
-                try { doc.Regenerate(); }
-                catch (Exception ex) { bare = "Revit could not rebuild the model - " + ex.Message; }
-            }
-            if (bare != null)
-            {
-                takeBack = true;
-                refused.Add(runId);
-                refusedWhy.Add(string.Format("run {0}: it would not join while insulated, and once its insulation "
-                    + "was taken off Revit would not put it back ({1}) - left as it was, insulated", runId, bare));
-                continue;
-            }
-            string was;
-            firstWhy.TryGetValue(runId.ToString(), out was);
-            reinsulated.Add(string.Format("run {0}: Revit would not join it while insulated ({1}), so its insulation "
-                + "({2:0.#} mm) was taken off before the cut and put back on both halves {3} and {4} with the same "
-                + "type and thickness", runId, was ?? "no reason given",
-                savedInsulation.Count > 0 ? savedInsulation[0].Item2 * 304.8 : 0, runId, otherHalfId));
-        }
-
         for (int k = 0; k < failedHalves.Count; k++)
             notJoined.Add(string.Format("run {0}: the half {1} was not joined to the accessory - {2}{3}", runId,
-                cutHalves[failedHalves[k]].Id, failedWhy[k], strip ? " (its insulation was off for the join)" : ""));
+                cutHalves[failedHalves[k]].Id, failedWhy[k], ""));
 
         if (joins == 2) placed.Add(accessory.Id);
         else

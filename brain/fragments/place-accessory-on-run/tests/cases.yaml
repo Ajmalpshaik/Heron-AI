@@ -76,11 +76,9 @@ positive:
     expect: >
       placed 1, leftSevered 0, notJoined empty, both damper ends joined with
       gap 0, the system's flow the same before and after, and insulation on
-      BOTH duct pieces at the same type and thickness. Whether `reinsulated`
-      is empty says which way it was done: empty means it joined with the
-      insulation left on. Then the same on an insulated round duct with a
-      round damper, and on an uninsulated duct (reinsulated empty, unchanged
-      from version 4)
+      BOTH duct pieces at the same type and thickness, left on throughout.
+      Then the same on an insulated round duct with a round damper, and on an
+      uninsulated duct (unchanged from version 4)
 
 negative:
   - given: a fitting or an air terminal in the set

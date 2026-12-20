@@ -135,6 +135,19 @@ def main():
     whys = len(re.findall(r"\brefusedWhy\.Add\(", code))
     check(adds > 0 and adds == whys, "every refused.Add has a refusedWhy.Add (%d and %d)" % (adds, whys))
 
+    # Version 5, row 5b-2303: an insulated duct's end connectors list the
+    # insulation's own connector in AllRefs. Counted as a join, no end of an
+    # insulated half was free and nothing was trimmed or joined (measured
+    # 2026-12-20, Revit 2024).
+    print("6. insulation is never a join")
+    free = code[first(code, "Func<Element, List<Connector>> freeConnectorsOf"):]
+    free = free[:first(free, "return free;\n};")]
+    check("reference.Owner is InsulationLiningBase" in free,
+          "freeConnectorsOf passes over a reference owned by insulation or lining")
+    check(re.search(r"catch\s*\(\s*Exception\s+ex\s*\)\s*\{\s*return\s+\"Revit refused the join", code) is not None,
+          "a refused join keeps Revit's reason instead of an empty catch")
+    check("notJoined.Add(" in code, "a half left open is named in notJoined")
+
     print()
     if failures:
         print("%d check(s) failed." % len(failures))
