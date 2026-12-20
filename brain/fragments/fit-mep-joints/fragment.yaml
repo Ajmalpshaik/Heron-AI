@@ -9,9 +9,23 @@ semantic-identity: "put the fitting every joint in these runs calls for, all in 
 kind: action
 domain: revit.mep
 capability: FIT_MEP_JOINTS
-version: 4
+version: 5
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 5 (2026-12-20) - A BRANCH ON THE MAIN'S SIDE FACE IS TAPPED, MAIN
+# JOINED OR NOT. Row 5b-2304. On the owner's real model (Revit 2024) a round 200
+# branch drawn to start 10 mm inside the side face of a 450x250 main, both of
+# whose ends were joined, was refused: "1 of the 2 run(s) have no open end ...
+# nothing here to join". The main was a tap target all along; the block was
+# that the branch end had to sit within the tolerance of the main's CENTRELINE,
+# and that end was about 215 mm off it. Now an end inside the main's
+# cross-section, or within the tolerance outside its face, and FACING the main
+# (towards its axis, at 41 degrees or more to it) is tapped. Each tap is read
+# back on the main's side too - joined to the main, the main one piece with as
+# many ends joined as before - and `tapNotes` names the tap, the main and the
+# routing rule it came from. A refused tap names the MAIN's Junctions rules
+# (version 4 named the branch's). Still DRAFT: NEEDS REAL REVIT (D-30).
 
 # VERSION 4 (2026-12-18) - A FAILED FITTING SAYS WHY, and back to DRAFT. Rows
 # 5b-2271 and 5b-2234, issue #1994. Only the words of a failure changed: what is
@@ -137,6 +151,13 @@ contract:
       # runs, each the other's nearest, with nothing under either, named with
       # where they are and how far apart - "two open ends 40 mm apart".
       # Nothing is moved to close a gap. The evidence it looked (D-52).
+      role: accounting
+      type: IList<string>
+    - name: tapNotes
+      # VERSION 5: one line per tap built - the tap's Family: Type and id, the
+      # branch and the main, which type's Junctions rule it came from (read,
+      # never assumed) and how far the branch end was moved onto the main.
+      # The evidence each tap was read back (D-52).
       role: accounting
       type: IList<string>
     - name: refused

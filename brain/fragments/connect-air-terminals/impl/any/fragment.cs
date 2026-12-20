@@ -84,10 +84,24 @@
 // Version 2 was PROVEN (its proof block kept as the record); its C# moved, so
 // the card is DRAFT until NEEDS-CHECKING Group PZ proves version 3 (D-30).
 //
-// ONE CALL DOES THE WHOLE JOB. ConnectAirTerminalOnDuct creates the tap fitting
-// on the duct, positions it under the terminal's connector and connects both
-// ends. By hand this is a fitting instance, the duct's parameter at that point
-// and three connectors - which is why nothing did it before.
+// ONE CALL, AND IT MAKES NO FITTING. Revit's own API notes (RevitAPI.xml,
+// 2024) say ConnectAirTerminalOnDuct "connects an air terminal to a duct
+// directly (without the need for a tee or takeoff)": the terminal's point is
+// projected to the duct's centreline and the terminal put on the duct's most
+// suitable face. This header said until version 5 that it "creates the tap
+// fitting", which it does not - so `created` is empty for it, and the reply
+// says "seated on the face", never "tapped", when no fitting stands between.
+//
+// VERSION 5 (2026-12-20, row 5b-2305): A JOIN ACROSS A GAP IS TAKEN BACK. On
+// the owner's real model (Revit 2024) a dry run on a grille's collar 742 mm
+// from the main came back "tapped into ... 742 mm away" with nothing made:
+// the terminal had not moved, yet Revit reported its connector joined straight
+// to the duct. A join with 742 mm of air in it carries nothing. Now, when the
+// terminal is joined straight to the duct with no fitting between, its
+// connector must sit ON the duct - inside its section or within seatLimitMm of
+// its face. Further off, the join is rolled back, the terminal goes to
+// `needsDrop` and `refused` names the gap: it needs a drop, and FIT_MEP_JOINTS
+// taps the drop into the main.
 //
 // IT RETURNS A BOOL, AND FALSE IS NOT AN EXCEPTION. Revit declining - a supply
 // diffuser on a return duct - leaves the model unchanged for that terminal. A
@@ -148,6 +162,34 @@ var maxDistance = maxDistanceMm / 304.8;
 // VERSION 4: how far Revit may leave a terminal from where it was before the
 // tap is taken back - the owner's figure, 1 mm (issue #922, row 5b-187).
 var moveLimitMm = 1.0;
+// VERSION 5: how far a terminal joined STRAIGHT to a duct may sit off the
+// duct's face - a rounding gap, not a hole. Not the owner's figure: chosen so a
+// collar drawn on the face passes and one a drop's length away never does.
+var seatLimitMm = 5.0;
+
+// VERSION 5: how far a point is OUTSIDE a straight duct's cross-section, in
+// feet - 0 inside it. Width along the duct's end connector's BasisX, height
+// along its BasisY, or the radius. Null when it cannot be read.
+Func<Element, XYZ, double?> outsideDuct = (d, p) =>
+{
+    try
+    {
+        var curve = d as MEPCurve;
+        var location = curve == null ? null : curve.Location as LocationCurve;
+        var line = location == null ? null : location.Curve as Line;
+        if (line == null) return null;
+        Connector face = null;
+        foreach (Connector c in curve.ConnectorManager.Connectors)
+            if (c != null && c.ConnectorType == ConnectorType.End) { face = c; break; }
+        if (face == null) return null;
+        var offset = p - line.Project(p).XYZPoint;
+        if (face.Shape == ConnectorProfileType.Round) return Math.Max(0.0, offset.GetLength() - face.Radius);
+        var across = Math.Max(0.0, Math.Abs(offset.DotProduct(face.CoordinateSystem.BasisX)) - face.Width / 2.0);
+        var up = Math.Max(0.0, Math.Abs(offset.DotProduct(face.CoordinateSystem.BasisY)) - face.Height / 2.0);
+        return Math.Sqrt(across * across + up * up);
+    }
+    catch { return null; }
+};
 
 // VERSION 2: which kind of element this is. A duct connector makes it an air
 // terminal - version 1's path, untouched. Only an element with a pipe end and
@@ -767,6 +809,37 @@ foreach (var terminal in elements)
             continue;
         }
 
+        // VERSION 5: JOINED STRAIGHT TO THE DUCT IS CHECKED FOR A GAP. With no
+        // fitting between them, the terminal's connector must sit on the duct.
+        var straightOn = false;
+        var endsJoined = ductEndsOf(doc.GetElement(terminal.Id));
+        if (endsJoined != null)
+            foreach (var end in endsJoined)
+            {
+                var partners = partnersOf(end);
+                if (partners != null && partners.Contains(nearest.Id))
+                {
+                    straightOn = true;
+                    var gap = outsideDuct(doc.GetElement(nearest.Id), end.Origin);
+                    if (gap == null || gap.Value * 304.8 > seatLimitMm)
+                    {
+                        tap.RollBack();
+                        tap = null;
+                        needsDrop.Add(terminal.Id);
+                        refused.Add(gap == null
+                            ? string.Format("{0}: Revit joined it straight to duct {1} with no fitting, and whether "
+                                + "its connector sits on the duct could not be read - so the join was TAKEN BACK",
+                                terminal.Id, nearest.Id)
+                            : string.Format("{0}: Revit joined it straight to duct {1} with no fitting while its "
+                                + "connector is {2:0} mm off the duct's face - a join across a gap carries nothing, "
+                                + "so it was TAKEN BACK. It needs a drop (flex or rigid); FIT_MEP_JOINTS taps the "
+                                + "drop into the duct", terminal.Id, nearest.Id, gap.Value * 304.8));
+                        break;
+                    }
+                }
+            }
+        if (tap == null) continue;
+
         // READ IT BACK. A returned true is not a connection, and VERSION 3: a
         // connection is to THIS duct, read off the partners. VERSION 4: one that
         // is not is taken back, not left in the model.
@@ -795,9 +868,15 @@ foreach (var terminal in elements)
                     if (id != nearest.Id && !tapIds.Contains(id)) tapIds.Add(id);
             }
         created.AddRange(tapIds);
-        findings.Add(string.Format("{0} tapped into {1}, {2:0} mm away{3}{4}",
-            terminal.Id, nearest.Id, nearestDistance * 304.8, passedOver,
-            tapIds.Count == 0 ? "" : "; new fitting id(s) " + string.Join(", ", tapIds.Select(i => i.ToString()).ToArray())));
+        // VERSION 5: the words follow what was made. No fitting between is
+        // Revit's direct connection - "seated on the face", never "tapped".
+        findings.Add(tapIds.Count == 0 || straightOn
+            ? string.Format("{0} seated straight on the face of duct {1} - Revit's direct connection, no tap "
+                + "fitting made (its connector was {2:0} mm from the duct's centreline){3}",
+                terminal.Id, nearest.Id, nearestDistance * 304.8, passedOver)
+            : string.Format("{0} joined to duct {1} through fitting(s) {2} (its connector was {3:0} mm from the "
+                + "duct's centreline){4}", terminal.Id, nearest.Id,
+                string.Join(", ", tapIds.Select(i => i.ToString()).ToArray()), nearestDistance * 304.8, passedOver));
     }
     catch (Exception ex)
     {
@@ -857,7 +936,7 @@ if (called > 0)
     }
 }
 
-findings.Add(string.Format("{0} terminal(s) tapped in. {1} were already connected, {2} had no duct "
+findings.Add(string.Format("{0} terminal(s) joined to a duct. {1} were already connected, {2} had no duct "
     + "within {3:0} mm, {4} were refused. CHECK THE RESULT with TRACE_CONNECTIVITY rather than trusting "
     + "this count", connected, alreadyConnected.Count, noDuctNear.Count, maxDistanceMm, refused.Count));
 

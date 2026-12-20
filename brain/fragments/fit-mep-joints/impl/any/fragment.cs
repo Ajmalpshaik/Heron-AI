@@ -1,6 +1,14 @@
 // NOT STANDALONE. Assumes `doc`, `elements` and `toleranceMm` are in scope;
 // leaves `fitted`, `created`, `summary`, `freeEnds`, `ontoOutlets`,
-// `notMepCurve`, `noOpenEnd`, `gaps` and `refused` behind.
+// `notMepCurve`, `noOpenEnd`, `gaps`, `refused` and `tapNotes` behind.
+//
+// VERSION 5 (2026-12-20, row 5b-2304): a branch end that touches a main's side
+// face or sits inside the main, facing it, is tapped - not only one on the
+// main's centreline - and that main may have both its ends joined already (see
+// tapTarget). Each tap is read back on the main's side as well: joined to the
+// main, the main still one piece with its ends joined as before, and the
+// routing rule the tap came from named (`tapNotes`). A tap Revit refuses names
+// the MAIN's Junctions rules; version 4 named the branch's.
 //
 // VERSION 4 (2026-12-18, rows 5b-2271 and 5b-2234, issue #1994): a fitting
 // Revit will not build names the type's routing preference rule and its part,
@@ -90,6 +98,9 @@ var notMepCurve = new List<ElementId>();
 var noOpenEnd = new List<ElementId>();
 var gaps = new List<string>();
 string refused = null;
+// VERSION 5: one line per tap built - which tap, which main, which routing
+// rule it came from, and how far the branch end was moved onto the main.
+var tapNotes = new List<string>();
 var invariantCulture = System.Globalization.CultureInfo.InvariantCulture;
 
 // Every open end of every run handed in, with the run it belongs to.
@@ -168,7 +179,78 @@ Func<XYZ, string> placeOf = p => string.Format("({0:0}, {1:0}, {2:0}) mm",
 // type whose routing preference is "Taps" wants its branches: the owner's
 // correction on 2026-09-23 was "tap, not tee". Which tap family is built is
 // the duct type's own routing preference, never chosen here. Only a straight
-// run can be tapped this way; its axis is where the end has to land.
+// run can be tapped this way.
+//
+// VERSION 5 (2026-12-20, row 5b-2304): AN END ON THE MAIN'S SIDE FACE, NOT ONLY
+// ON ITS CENTRELINE. Until version 4 the end had to sit within the tolerance of
+// the main's AXIS. On the owner's real model a round 200 branch was drawn to
+// start 10 mm inside the side face of a 450x250 main whose two ends were
+// already joined - the way a modeller draws a branch to a main, and the way
+// Revit taps it when you drag a duct onto a main's side - and that end was
+// about 215 mm off the axis, so it was a "free end" and the reply said "no
+// open end ... nothing here to join". The main was never left out: a run with
+// no open end was always a tap target; the axis rule was the block. Now an end
+// counts when it lies INSIDE the main's cross-section, or within the tolerance
+// outside its face - half the width and half the height across the main's own
+// connector axes, or the radius - AND the branch FACES the main: it points
+// towards the main's axis and crosses it at 41 degrees or more (a 45-degree
+// tap still counts, a duct lying alongside never does). The tolerance itself is
+// NOT widened: it also decides which ends meet at a joint.
+//
+// sideReach answers, for an end and a run: how far OUTSIDE the run's
+// cross-section the end is (0 inside it), its distance off the run's axis,
+// whether the branch faces the run, and whether it is clear of the run's two
+// ends. Null when the run is not straight or its section cannot be read.
+Func<Connector, MEPCurve, double[]> sideReach = (end, candidate) =>
+{
+    try
+    {
+        var location = candidate.Location as LocationCurve;
+        if (location == null) return null;
+        var line = location.Curve as Line;
+        if (line == null) return null;
+
+        var projected = line.Project(end.Origin);
+        if (projected == null) return null;
+        var onAxis = projected.XYZPoint;
+        var clear = onAxis.DistanceTo(line.GetEndPoint(0)) > tolerance
+                 && onAxis.DistanceTo(line.GetEndPoint(1)) > tolerance;
+
+        // The main's section, read off its own end connector - connected or
+        // not, its CoordinateSystem and size are there to read. Width lies
+        // along the connector's BasisX, height along its BasisY.
+        Connector face = null;
+        foreach (Connector c in candidate.ConnectorManager.Connectors)
+        {
+            if (c != null && c.ConnectorType == ConnectorType.End) { face = c; break; }
+        }
+        if (face == null) return null;
+
+        var offset = end.Origin - onAxis;
+        var radial = offset.GetLength();
+        double outside;
+        if (face.Shape == ConnectorProfileType.Round)
+            outside = Math.Max(0.0, radial - face.Radius);
+        else
+        {
+            var across = Math.Abs(offset.DotProduct(face.CoordinateSystem.BasisX)) - face.Width / 2.0;
+            var up = Math.Abs(offset.DotProduct(face.CoordinateSystem.BasisY)) - face.Height / 2.0;
+            outside = Math.Sqrt(Math.Pow(Math.Max(0.0, across), 2) + Math.Pow(Math.Max(0.0, up), 2));
+        }
+
+        // Facing: the branch's own outward direction at this end - towards
+        // what it joins - must cross the main, and point at its axis. On the
+        // axis itself (version 4's case) there is no side to point at.
+        var direction = end.CoordinateSystem.BasisZ;
+        var faces = Math.Abs(direction.DotProduct(line.Direction)) <= 0.75;
+        if (faces && radial > tolerance)
+            faces = direction.DotProduct(offset.Negate().Normalize()) >= 0.5;
+
+        return new[] { outside, radial, faces ? 1.0 : 0.0, clear ? 1.0 : 0.0 };
+    }
+    catch (Exception) { return null; }
+};
+
 Func<Connector, MEPCurve> tapTarget = end =>
 {
     MEPCurve best = null;
@@ -178,19 +260,16 @@ Func<Connector, MEPCurve> tapTarget = end =>
     {
         if (candidate.Id == end.Owner.Id) continue;
 
-        var location = candidate.Location as LocationCurve;
-        if (location == null) continue;
-        var line = location.Curve as Line;
-        if (line == null) continue;
+        var reach = sideReach(end, candidate);
+        if (reach == null || reach[3] < 0.5) continue;
 
-        var projected = line.Project(end.Origin);
-        if (projected == null || projected.Distance > tolerance) continue;
+        // Version 4's rule, unchanged: on the axis within the tolerance.
+        var onAxisRule = reach[1] <= tolerance;
+        // Version 5: inside the section or touching its face, and facing it.
+        var onSideRule = reach[0] <= tolerance && reach[2] > 0.5;
+        if (!onAxisRule && !onSideRule) continue;
 
-        var onAxis = projected.XYZPoint;
-        if (onAxis.DistanceTo(line.GetEndPoint(0)) <= tolerance) continue;
-        if (onAxis.DistanceTo(line.GetEndPoint(1)) <= tolerance) continue;
-
-        if (projected.Distance < bestDistance) { bestDistance = projected.Distance; best = candidate; }
+        if (reach[1] < bestDistance) { bestDistance = reach[1]; best = candidate; }
     }
 
     return best;
@@ -487,14 +566,37 @@ foreach (var joint in joints)
         var tapAt = placeOf(joint[0].Origin);
         FamilyInstance tap = null;
 
+        // VERSION 5: what the main is BEFORE the tap - its two end points and
+        // how many of its ends are joined - so a tap that split the main or let
+        // go of one of its joins is caught, not counted (a main joined at both
+        // ends is the normal case now). And where the branch end was, so how far
+        // Revit moved it onto the main's face is said.
+        var targetLine = (target.Location as LocationCurve).Curve as Line;
+        var mainStart = targetLine.GetEndPoint(0);
+        var mainEnd = targetLine.GetEndPoint(1);
+        var mainJoinedBefore = 0;
+        foreach (Connector c in target.ConnectorManager.Connectors)
+            if (c != null && c.ConnectorType == ConnectorType.End && c.IsConnected) mainJoinedBefore++;
+        var branchRun = joint[0].Owner as MEPCurve;
+        var branchWas = joint[0].Origin;
+        var branchTypeId = branchRun == null ? ElementId.InvalidElementId : branchRun.GetTypeId();
+
         try { tap = doc.Create.NewTakeoffFitting(joint[0], target); }
         catch (Exception failure)
         {
-            failures.Add(tapAt + ": Revit would not build the tap - " + failure.Message + partCause(joint[0], null, "tap"));
+            // The MAIN's routing preference decides the tap - it is the run
+            // being tapped - so its Junctions row is the one named. Version 4
+            // read the branch's.
+            var mainEnd0 = (Connector)null;
+            foreach (Connector c in target.ConnectorManager.Connectors) { mainEnd0 = c; break; }
+            failures.Add(tapAt + ": Revit would not build the tap into " + target.Id + " - " + failure.Message
+                + (mainEnd0 != null ? partCause(mainEnd0, null, "tap") : partCause(joint[0], null, "tap")));
             continue;
         }
 
         if (tap == null) { failures.Add(tapAt + ": Revit returned no tap" + partCause(joint[0], null, "tap")); continue; }
+
+        doc.Regenerate();
 
         var tapJoined = false;
         try { tapJoined = joint[0].IsConnected; } catch { tapJoined = false; }
@@ -503,6 +605,94 @@ foreach (var joint in joints)
             failures.Add(tapAt + ": the tap was built but the branch end does not report being joined to it");
             continue;
         }
+
+        // VERSION 5: READ BACK THE MAIN SIDE TOO. The tap must be joined to the
+        // main - one of its connectors' physical partners is the main - and the
+        // main must still be one piece, end to end where it was, with as many
+        // of its ends joined as before.
+        var tapOnMain = false;
+        try
+        {
+            foreach (Connector c in tap.MEPModel.ConnectorManager.Connectors)
+                foreach (Connector other in c.AllRefs)
+                    if (other != null && other.Owner != null && other.Owner.Id == target.Id) tapOnMain = true;
+        }
+        catch (Exception) { tapOnMain = false; }
+        if (!tapOnMain)
+        {
+            failures.Add(tapAt + ": the tap was built and holds the branch, but it is not joined to main " + target.Id);
+            continue;
+        }
+
+        var mainNow = doc.GetElement(target.Id) as MEPCurve;
+        var lineNow = mainNow == null ? null : (mainNow.Location as LocationCurve).Curve as Line;
+        var mainJoinedAfter = 0;
+        if (mainNow != null)
+            foreach (Connector c in mainNow.ConnectorManager.Connectors)
+                if (c != null && c.ConnectorType == ConnectorType.End && c.IsConnected) mainJoinedAfter++;
+        if (lineNow == null
+            || lineNow.GetEndPoint(0).DistanceTo(mainStart) > 1e-6
+            || lineNow.GetEndPoint(1).DistanceTo(mainEnd) > 1e-6
+            || mainJoinedAfter < mainJoinedBefore)
+        {
+            failures.Add(tapAt + ": the tap was built but main " + target.Id + " did not stay as it was - "
+                + (lineNow == null ? "it is gone or no longer straight"
+                   : mainJoinedAfter < mainJoinedBefore
+                       ? string.Format("{0} of its ends were joined before and {1} after", mainJoinedBefore, mainJoinedAfter)
+                       : "its ends moved (it was cut or stretched)")
+                + ". A tap never cuts the main");
+            continue;
+        }
+
+        // VERSION 5: WHICH ROUTING RULE THE TAP CAME FROM, read, not assumed -
+        // the built tap's family and type looked for in the main's Junctions
+        // row, then the branch's.
+        var tapLabel = tap.Symbol == null ? "a tap" : tap.Symbol.FamilyName + ": " + tap.Symbol.Name;
+        Func<ElementId, bool> inJunctions = typeId =>
+        {
+            try
+            {
+                var type = doc.GetElement(typeId) as MEPCurveType;
+                var manager = type == null ? null : type.RoutingPreferenceManager;
+                if (manager == null || tap.Symbol == null) return false;
+                var count = manager.GetNumberOfRules(RoutingPreferenceRuleGroupType.Junctions);
+                for (var r = 0; r < count; r++)
+                    if (manager.GetRule(RoutingPreferenceRuleGroupType.Junctions, r).MEPPartId == tap.Symbol.Id) return true;
+            }
+            catch (Exception) { }
+            return false;
+        };
+        var mainType = doc.GetElement(target.GetTypeId());
+        var ruleFrom = inJunctions(target.GetTypeId())
+            ? "the main's type '" + (mainType == null ? "?" : mainType.Name) + "' Junctions rule"
+            : inJunctions(branchTypeId)
+                ? "the BRANCH's type's Junctions rule, not the main's"
+                : "neither the main's nor the branch's Junctions rules (Revit's own choice)";
+
+        var branchMovedMm = -1.0;
+        try
+        {
+            if (branchRun != null)
+            {
+                var nearestNow = double.MaxValue;
+                foreach (Connector c in branchRun.ConnectorManager.Connectors)
+                {
+                    if (c == null || c.ConnectorType != ConnectorType.End) continue;
+                    var d = c.Origin.DistanceTo(branchWas);
+                    if (d < nearestNow) nearestNow = d;
+                }
+                branchMovedMm = nearestNow * mmPerFoot;
+            }
+        }
+        catch (Exception) { }
+
+        tapNotes.Add(string.Format(invariantCulture,
+            "{0}: '{1}' ({2}) taps branch {3} into main {4}, from {5}; the main is still one piece with {6} "
+            + "end(s) joined, as before{7}",
+            tapAt, tapLabel, tap.Id, joint[0].Owner.Id, target.Id, ruleFrom, mainJoinedAfter,
+            branchMovedMm >= 0.05
+                ? string.Format(invariantCulture, "; the branch end was moved {0:0.#} mm onto the main", branchMovedMm)
+                : ""));
 
         created.Add(tap.Id);
         fitted++;
@@ -728,9 +918,33 @@ if (fitted == 0)
             "the nearest open ends are {0:0.#} mm apart and a fitting is built where they MEET. Nothing is "
             + "moved to close that - where the services run is a decision, not a detail", nearestGapMm);
     else if (noOpenEnd.Count > 0)
+    {
+        // VERSION 5: a joined run is a main a branch can still be tapped
+        // into, so the sentence says how near the nearest open end came to a
+        // run's SIDE, not only that some runs have no open end.
+        var nearest = "";
+        var nearestOutside = double.MaxValue;
+        foreach (var end in dangling)
+            foreach (var candidate in runs)
+            {
+                if (candidate.Id == end.Owner.Id) continue;
+                var reach = sideReach(end, candidate);
+                if (reach == null) continue;
+                if (reach[0] >= nearestOutside) continue;
+                nearestOutside = reach[0];
+                nearest = string.Format(invariantCulture,
+                    " The nearest open end, at {0} on run {1}, is {2:0.#} mm outside the side of run {3}{4}{5}",
+                    placeOf(end.Origin), end.Owner.Id, reach[0] * mmPerFoot, candidate.Id,
+                    reach[2] > 0.5 ? "" : ", and does not face it",
+                    reach[3] > 0.5 ? "" : ", too near one of its ends to tap");
+            }
         refused = string.Format(
             "{0} of the {1} run(s) have no open end - every connector on them is already carrying something - "
-            + "and no other end meets anything, so there is nothing here to join", noOpenEnd.Count, runCount);
+            + "and no open end touches or sits inside another run's side facing it, or meets another end, so "
+            + "there is nothing here to join. A branch is tapped when its end lies on the main's side or inside "
+            + "it, pointing at it - within {2:0.#} mm outside the face.{3}",
+            noOpenEnd.Count, runCount, toleranceMm, nearest);
+    }
     else if (runCount == 1)
         refused = "one run was given and neither of its ends meets anything - a fitting joins two, three or four "
                 + "runs, or one run onto an outlet of another size or onto the side of another run";
@@ -746,4 +960,5 @@ summary = string.Format(
     ontoOutlets)
     + (gaps.Count > 0 ? ". " + gaps.Count + " gap(s) between free ends, named: " + string.Join(" | ", gaps) : "")
     + (noOpenEnd.Count > 0 ? ". " + noOpenEnd.Count + " run(s) handed in had no open end at all" : "")
+    + (tapNotes.Count > 0 ? ". Taps: " + string.Join(" | ", tapNotes) : "")
     + (refused != null ? ". Nothing fitted: " + refused : "");
