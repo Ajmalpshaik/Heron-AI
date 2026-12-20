@@ -56,3 +56,20 @@ said. Check `revit_health` for a running job first.
 | **TQ12** | **Exact words run in one call.** In a modeller chat, ask a DRAFT read tool's exact declared phrasing | `revit_read` (or `revit_change`) runs it in that one call - no second call, no "offered, not run" - and the reply says DRAFT. A DEPRECATED card's phrasing is offered, not run |
 
 Nothing here signs or promotes anything. D-248 and D-249 are Proposed; the owner's read-back of it is separate from this group.
+
+### Results - Revit 2024, 2026-12-20 night run (TQ1, TQ2, TQ3, TQ8, TQ10, TQ12)
+
+**How it was run.** Revit 2024, session 13028 (the owner's choice: a second Revit 2024, session 4012, was also
+connected and was never sent anything), add-in 0.5.0 built from main `a96d28c13` and deployed fresh to Revit 2020,
+2024, 2026 and 2027 the same evening. Model: **Project1**, a new UNSAVED project from Revit's default Mechanical
+template, made by the owner for this run - scratch, never a job model. Heron's Settings as the owner set them before
+the run: Changes ON, Ask to Keep OFF - never changed by this run. **Which door:** the chat that ran this was opened
+BEFORE main was pulled, so its own Heron tools ran the old code (`revit_health` said so). Every check was therefore
+run by calling the MAIN Heron folder's server functions (`heron_mcp_server.heron_lookup`, `heron_resolve`,
+`revit_read`, `revit_change`) from a fresh Python process each time - the code a new chat would run - with
+`HERON_CLIENT_ID=heron-pc` and one `HERON_CONVERSATION_ID`, pinned by `revit_use_session 13028`. A fresh process is
+NOT a chat that was already running, so nothing here shows the "no restart" half of TQ2.
+
+| ID | Result |
+|---|---|
+| TQ12 | **HELD 2026-12-20, Revit 2024, Project1.** `revit_read(request="what units is this project in")` - a phrasing only `REPORT_PROJECT_UNITS` (DRAFT) declares - ran in that ONE call (137 unit types read, 3,410 elements before and after) and the reply ended *"'REPORT_PROJECT_UNITS' is DRAFT - no recorded proof with a negative case stands behind it."* Negative: `revit_change(request="draw some reference lines", dry_run=true)` - a phrasing only the DEPRECATED `create-line` declares (one of two such phrasings left in the library) - sent nothing: *"Nothing has been sent to Revit ... not a phrasing any capability declares"*, five live candidates offered, the DEPRECATED card not among them. **One defect found on the way** (recorded, not fixed): the same DRAFT run's line `chosen by: ... REPORT_PROJECT_UNITS declares, and it is PROVEN` - "PROVEN" is hard-coded in `_matched_line()`, so the reply says PROVEN and DRAFT about one tool. A first negative tried, "check our grids and levels line up with the linked architect's model", is NOT a test of this: a DEPRECATED card's phrasing moved to the live `REPORT_LEVEL_ELEVATIONS` when it was merged, and that ran, correctly |
