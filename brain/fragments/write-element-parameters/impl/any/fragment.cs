@@ -686,10 +686,10 @@ Func<Parameter, string, Tuple<int?, string>> listChoice = null;
         {
             // VERSION 10 (row 5b-2314): said only when it is TRUE. Version 8
             // said "'255' is not a whole number" of 255 - SetValueString had
-            // refused it, and this sentence assumed why.
-            int askedWhole;
-            if (int.TryParse(askedWords, System.Globalization.NumberStyles.Integer,
-                    System.Globalization.CultureInfo.InvariantCulture, out askedWhole))
+            // refused it, and this sentence assumed why. Only the WORDING looks
+            // at whether it is written as a whole number - nothing is parsed,
+            // so a number is still never taken for a choice (issue #919).
+            if (System.Text.RegularExpressions.Regex.IsMatch(askedWords, @"^[+-]?\d+$"))
                 return Tuple.Create((int?)null, "Revit would not take the whole number '" + askedWords + "' for '"
                     + parameterName + "' - it holds a whole number, but not every one is allowed, and Revit "
                     + "gave no reason (Revit reads its kind as '" + kindOf(p) + "')");

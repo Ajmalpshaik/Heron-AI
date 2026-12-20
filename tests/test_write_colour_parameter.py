@@ -187,7 +187,7 @@ def main():
           "3. a colour built-in is matched by its name, so a release without one still compiles")
     check("is a colour: {1} element(s) now hold {2}" in cs and "Revit reads its kind as" in cs,
           "3. the colour read back is said as R,G,B, with what Revit reads its kind as")
-    check(re.search(r"int\.TryParse\(askedWords[^;]*out askedWhole\)", cs) is not None
+    check(re.search(r"Regex\.IsMatch\(askedWords, @\"\^\[\+-\]\?\\d\+\$\"\)", cs) is not None
           and "Revit would not take the whole number '" in cs,
           "3. a whole number Revit refused is no longer called 'not a whole number'")
 
