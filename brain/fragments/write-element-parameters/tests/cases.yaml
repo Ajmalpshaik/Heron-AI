@@ -265,8 +265,8 @@ negative_text_after_regeneration:
 # runs the card's colour reader on these values without Revit.
 positive_colour:
   - given: >
-      a filled region type ("QE Blue" on the owner's run, or one made with
-      DUPLICATE_TYPE in a scratch file), parameterName "Foreground Pattern
+      a filled region type with a solid fill (one made with DUPLICATE_TYPE
+      in a scratch file), parameterName "Foreground Pattern
       Color", value "21,81,153"
     expect: >
       written 1, nothing in snapped, refused or unverified; findings say
@@ -279,15 +279,15 @@ positive_colour:
     expect: written 1, read back 255,0,0 - pure red, never "not a whole number"
 
 negative_colour:
-  - given: the same type, value "256,0,0"
+  - given: the same type, value "256,0,0", then "-1,0,0", then "21,-81,153"
     expect: >
-      written 0, the type in refused, and one finding "not written - '256,0,0'
-      is not a colour - its red is 256, and each of red, green and blue is 0 to
-      255 ..."; the colour the type held is unchanged
+      each written 0, the type in refused, its finding saying why - "its red
+      is 256", "'-1' is below 0", "'-81' is below 0" - never read as 1,0,0 or
+      21,81,153; the colour the type held is unchanged
   - given: the same type, value "blue"
     expect: written 0, refused, the finding naming the four ways a colour is written
   - given: a wall, Location Line, value "2"
     expect: >
-      written 0, refused - the finding no longer says "'2' is not a whole
-      number"; version 8's list-choice answer (a number is not taken for a
-      choice, issue #919) still holds
+      written 0, refused "'2' is not one of the choices Revit shows" as in
+      version 9's proof - version 10 leaves a list parameter alone, and a
+      number is still not taken for a choice (issue #919)

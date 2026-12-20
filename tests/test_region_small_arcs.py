@@ -82,6 +82,7 @@ LOOPS = [
     ("a 0.5 mm semicircle closed by a 1 mm line",
      "1060,100; arc 1060.5,100.5 1061,100", True, ""),
     ("an ordinary rectangle", "rect -300,-50 300,50", True, ""),
+    ("a long thin wedge version 2 drew (0.75 mm2)", "0,0; 5,0; 2.5,0.3", True, ""),
     ("an arc 0.63 mm long (radius 0.2 semicircles)",
      "0,0; arc 0.2,0.2 0.4,0; arc 0.2,-0.2 0,0", False, "shorter than Revit's shortest curve"),
     ("an arc about 0.3 mm long",

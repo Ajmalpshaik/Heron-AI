@@ -428,12 +428,20 @@ Func<string, Tuple<int?, string>> colourOf = text =>
     {
         var body = lower.StartsWith("rgb") ? lower.Substring(3) : lower;
         body = body.Trim().TrimStart('(').TrimEnd(')');
-        var bits = body.Split(new[] { ',', ' ', '-', '/', ';', '\t' }, StringSplitOptions.RemoveEmptyEntries);
+        // THE DASH SEPARATES ONLY IN ONE WORD, "21-81-153" as Properties writes
+        // it. Elsewhere commas, spaces, slashes or semicolons separate, and a
+        // minus sign stays with its number, so "-1,0,0" and "21,-81,153" are
+        // refused - never read as 1,0,0 and 21,81,153.
+        var bits = body.Split(new[] { ',', ' ', '/', ';', '\t' }, StringSplitOptions.RemoveEmptyEntries);
+        if (bits.Length == 1) bits = bits[0].Split('-');
         if (bits.Length != 3)
             return Tuple.Create((int?)null, notAColour("it is not three numbers"));
         channels = new int[3];
         for (var i = 0; i < 3; i++)
         {
+            if (System.Text.RegularExpressions.Regex.IsMatch(bits[i], @"^-\d+$"))
+                return Tuple.Create((int?)null, notAColour("'" + bits[i] + "' is below 0, and each of red, green "
+                    + "and blue is 0 to 255"));
             if (!System.Text.RegularExpressions.Regex.IsMatch(bits[i], @"^\d+$")
                 || !int.TryParse(bits[i], System.Globalization.NumberStyles.Integer,
                     System.Globalization.CultureInfo.InvariantCulture, out channels[i]))

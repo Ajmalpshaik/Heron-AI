@@ -354,14 +354,16 @@ Func<string, string, List<double[]>> loopOf = (text, where) =>
     }
     // VERSION 3: "no area" means its corners are no farther off one line than
     // Revit's vertex tolerance - the area under the loop's widest span times
-    // that tolerance. Version 2 asked for the square of the shortest curve,
-    // 0.61 mm2, which refused a loop of two 0.5 mm semicircles (0.5 mm2 through
-    // its four points) as "no area".
+    // that tolerance - OR under version 2's square of the shortest curve,
+    // whichever is SMALLER, so nothing version 2 drew is refused now. Version
+    // 2's square alone, 0.61 mm2, refused a loop of two 0.5 mm semicircles
+    // (0.5 mm2 through its four points); the span rule alone would refuse a
+    // long thin wedge version 2 drew ("0,0; 5,0; 2.5,0.3", 0.75 mm2).
     var span = 0.0;
     foreach (var p in ring)
         foreach (var q in ring)
             span = Math.Max(span, Math.Sqrt((q[0] - p[0]) * (q[0] - p[0]) + (q[1] - p[1]) * (q[1] - p[1])));
-    if (Math.Abs(area) / 2 < vertex * span)
+    if (Math.Abs(area) / 2 < Math.Min(vertex * span, shortest * shortest))
     {
         problems.Add(where + " encloses no area - its corners lie on one line.");
         return null;

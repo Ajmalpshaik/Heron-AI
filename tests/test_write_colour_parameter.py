@@ -38,8 +38,9 @@ WHAT IT HOLDS
   1. "21,81,153", "RGB 21-81-153", "rgb(21, 81, 153)", "21 81 153", "#155199"
      and 10047765 are the same blue, 10047765; "255" is 255 (pure red) and
      "0,0,0" is 0; 10047765 is said back "21,81,153".
-  2. "256,0,0", "-1", "16777216", "#15519", "blue", "", "21,81" and
-     "21.5,81,153" are refused, each with its reason.
+  2. "256,0,0", "-1", "16777216", "#15519", "blue", "", "21,81",
+     "21.5,81,153", "-1,0,0" and "21,-81,153" are refused, each with its
+     reason - a minus sign is never read as a separator.
   3. In the card: a colour is found before the numeric road and written with
      Set(int), read back after the one regeneration, said back as R,G,B; the
      "not a whole number" sentence is said only of a value that is not one.
@@ -88,6 +89,10 @@ VALUES = [
     ("", None, "it is empty"),
     ("21,81", None, "not three numbers"),
     ("21.5,81,153", None, "is not a whole number"),
+    ("-1,0,0", None, "'-1' is below 0"),
+    ("21,-81,153", None, "'-81' is below 0"),
+    ("RGB -21-81-153", None, "not three numbers"),
+    ("21--81-153", None, "not three numbers"),
 ]
 
 passes = [0]

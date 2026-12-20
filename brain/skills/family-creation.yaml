@@ -1484,7 +1484,7 @@ purpose: |
         on Ref. Level, at the levels the body is hidden at.
   2. Add masking regions where needed.
   3. Add filled regions where appropriate.
-     -> DRAW_FAMILY_FILLED_REGION (PROVEN) - in a 3D family from Revit 2023,
+     -> DRAW_FAMILY_FILLED_REGION (DRAFT) - in a 3D family from Revit 2023,
         a masking region from 2024.
      -> COPY_FILLED_REGION_TYPE (DRAFT) - first, when the family holds no
         filled region type to draw with ("It holds: none"): copies "Solid
