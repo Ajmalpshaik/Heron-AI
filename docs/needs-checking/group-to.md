@@ -8,6 +8,8 @@
 
 ## Group TO - DRAW_FAMILY_FILLED_REGION version 3 takes small arcs, WRITE_ELEMENT_PARAMETERS version 10 writes a colour - BUILT, NOT RUN IN REVIT (2026-12-20)
 
+**Tracked as GitHub issue [#2090](https://github.com/Ajmalpshaik/Heron-AI/issues/2090) since 2026-12-20** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+
 **Why:** Ajmal PS, building a logo as filled regions in a title block family on Revit 2024 (2026-12-20), found two
 cards in the way. [`draw-family-filled-region`](../../brain/fragments/draw-family-filled-region/fragment.yaml)
 refused two semicircles of radius 0.5 mm and a 0.4 mm circle as "not an arc" (row
