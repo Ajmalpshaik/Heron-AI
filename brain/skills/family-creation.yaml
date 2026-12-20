@@ -437,12 +437,12 @@ purpose: |
      -> SET_FAMILY_TYPE_VALUES (PROVEN), a new typeName - it also renames or
         deletes a type.
   13. Add formulas for genuine dimensional relationships.
-     -> SET_FAMILY_FORMULA (PROVEN).
+     -> SET_FAMILY_FORMULA (DRAFT).
      * "Neck Width = Width - 100 mm", "Radius = Diameter / 2". Names are
        written bare, spaces and all. A formula needs a type to hold its
        result, so item 10 comes first.
   14. Check formulas for circular dependencies and invalid values.
-     -> SET_FAMILY_FORMULA (PROVEN) hands back Revit's own refusal and keeps
+     -> SET_FAMILY_FORMULA (DRAFT) hands back Revit's own refusal and keeps
         nothing; REPORT_FAMILY_PARAMETERS (PROVEN) reads every value back.
   Do not create unnecessary parameters.
      -> DELETE_FAMILY_PARAMETERS (PROVEN) takes out one that nothing uses.
@@ -1085,7 +1085,7 @@ purpose: |
       radius LABEL_FAMILY_RADIUS (PROVEN, version 8) ties to a "Pad Radius" parameter
       once SET_FAMILY_TYPE_VALUES (PROVEN) has given it the pad's present
       radius, THEN SET_FAMILY_FORMULA
-      (PROVEN) gives it "Nominal Diameter / 2" (a formula first is refused -
+      (DRAFT) gives it "Nominal Diameter / 2" (a formula first is refused -
       the label card's recipe, row 5b-2284) (a twin for the second end), its Visible
       linked to a hidden Yes/No, its material the body's - and the
       connector on the pad (form= the pad's id). ADD_FAMILY_CONNECTOR does

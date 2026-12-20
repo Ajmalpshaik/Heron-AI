@@ -141,7 +141,7 @@ purpose: |
         already there.
      -> SET_FAMILY_TYPE_VALUES (PROVEN): every value before any label.
   3. Tie the rough opening to the door.
-     -> SET_FAMILY_FORMULA (PROVEN): "Rough Width = Width + 2 * Frame Width".
+     -> SET_FAMILY_FORMULA (DRAFT): "Rough Width = Width + 2 * Frame Width".
 
   STAGE 2 - REFERENCE FRAMEWORK
   family-creation Stage 2 holds. A door or window adds:

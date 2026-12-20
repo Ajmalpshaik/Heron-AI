@@ -132,7 +132,7 @@ purpose: |
         any label.
   3. A whole steel range.
      -> WRITE_FAMILY_SIZE_TABLE (PROVEN) from the modeller's CSV, with
-        SET_FAMILY_FORMULA (PROVEN) size_lookup for each size; or one type per
+        SET_FAMILY_FORMULA (DRAFT) size_lookup for each size; or one type per
         line of a type catalogue (REPORT_FAMILY_TYPE_CATALOG (PROVEN), Stage
         13).
   4. The structural settings.

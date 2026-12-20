@@ -106,7 +106,7 @@ purpose: |
         it and says DRAFT).
   2. When only this wall must change, copy the type and move the wall onto
      it.
-     -> DUPLICATE_TYPE (PROVEN) + CHANGE_ELEMENT_TYPE (PROVEN).
+     -> DUPLICATE_TYPE (DRAFT) + CHANGE_ELEMENT_TYPE (PROVEN).
   3. The wall with the curtain type - a curved one is one wall on an arc.
      -> CREATE_WALL (PROVEN).
   4. Its grid and its mullions, on the type.

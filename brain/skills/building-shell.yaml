@@ -167,7 +167,7 @@ purpose: |
 
   STAGE 2 - WALLS
   1. A wall type of the modeller's own name in a new project, when asked.
-     -> DUPLICATE_TYPE (PROVEN, version 2) with typeName= the template's
+     -> DUPLICATE_TYPE (DRAFT, version 3) with typeName= the template's
         type ("Family: Type", or a type name only one type has) and
         newTypeName= the modeller's name - since version 2 it copies a type
         with nothing placed.
@@ -480,7 +480,7 @@ purpose: |
         project already holds, widthMm=0 to leave the thickness.
      * With a layer given by its index, leave layerFunction blank: given
        there, it is written onto the layer.
-     * It changes every element of that type, so DUPLICATE_TYPE (PROVEN)
+     * It changes every element of that type, so DUPLICATE_TYPE (DRAFT)
        first and CHANGE_ELEMENT_TYPE (PROVEN) the walls that should change
        onto the copy.
      * Which release its proof ran on is on its card; the other releases

@@ -100,7 +100,7 @@ purpose: |
 
   4. EDIT_TEXT_VALUES, field=Text - THE CHANGE, on notes collected again
      after the read (THE CHAIN NAMES THE LAST RUN, above).
-     -> EDIT_TEXT_VALUES (PROVEN, version 11 - IF THE EDIT IS EVER DRAFT
+     -> EDIT_TEXT_VALUES (DRAFT again since version 12, 2026-12-20 - IF THE EDIT IS STILL DRAFT
         AGAIN, below), field=Text, with one of the two modes that change
         wording:
           replace  text=<the old words, as step 2 showed them>,
@@ -132,7 +132,7 @@ purpose: |
      * The agreed wording and every list the same is done. Anything else is
        told to the modeller; one Undo in Revit puts the note back, or a list
        that came back wrong is set again with
-       -> EDIT_TEXT_VALUES (PROVEN, version 11) mode format, text="numbers 1-8" for
+       -> EDIT_TEXT_VALUES (DRAFT, version 12) mode format, text="numbers 1-8" for
           paragraphs 1 to 8 (FRAGMENT-ISSUES row 5b-737, not run in Revit).
 
   IF THE EDIT IS EVER DRAFT AGAIN - as both cards were when this method was

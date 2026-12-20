@@ -208,7 +208,7 @@ purpose: |
         "Name##LENGTH##MILLIMETERS", the unit word Revit's own; a reducing
         fitting is keyed on BOTH sizes, one row per pair it is made in - and
         REPORT_FAMILY_TABLES_IN_PROJECT (PROVEN) reads it back.
-     -> SET_FAMILY_FORMULA (PROVEN): size_lookup(Lookup Table Name, "Column",
+     -> SET_FAMILY_FORMULA (DRAFT): size_lookup(Lookup Table Name, "Column",
         default, Nominal Diameter) for each size the table drives - the
         outside diameter, the socket length, the centre-to-end.
      * Which column a lookup searches is recorded two ways - NEEDS-CHECKING
@@ -218,7 +218,7 @@ purpose: |
        so it is a formula that keeps the geometry valid (Nominal Diameter *
        1.1, never 0), and Stage 10 says which sizes fell to it.
   4. WORKING SIZES BY FORMULA, each guarded.
-     -> SET_FAMILY_FORMULA (PROVEN), with a guard on each so NO LENGTH CAN
+     -> SET_FAMILY_FORMULA (DRAFT), with a guard on each so NO LENGTH CAN
         REACH ZERO OR GO NEGATIVE at the smallest size or the smallest angle:
         Revit will not solve a form of zero length, and that size simply gets
         no fitting in the run.

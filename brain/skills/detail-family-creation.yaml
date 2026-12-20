@@ -103,7 +103,7 @@ purpose: |
   family-creation Stage 1 items 4 to 14, in this family:
   -> REPORT_SHARED_PARAMETER_FILE (PROVEN) first, then ADD_FAMILY_PARAMETERS
      (DRAFT until Group TC, Admin) for the sizes; SET_FAMILY_TYPE_VALUES (PROVEN) - their
-     values FIRST, before any label; SET_FAMILY_FORMULA (PROVEN) for a size
+     values FIRST, before any label; SET_FAMILY_FORMULA (DRAFT) for a size
      that follows another.
 
   STAGE 2 - REFERENCE FRAMEWORK

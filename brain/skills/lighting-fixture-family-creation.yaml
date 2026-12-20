@@ -131,7 +131,7 @@ purpose: |
   3. The body's parameters, values and formulas.
      -> REPORT_SHARED_PARAMETER_FILE (PROVEN) first; ADD_FAMILY_PARAMETERS
         (DRAFT until Group TC, Admin); SET_FAMILY_TYPE_VALUES (PROVEN); SET_FAMILY_FORMULA
-        (PROVEN).
+        (DRAFT).
 
   STAGES 2 TO 6 - THE BODY
   family-creation Stages 2 to 6 hold - planes, labels, forms locked to

@@ -124,7 +124,7 @@ purpose: |
         (DRAFT until Group TC, Admin); SET_FAMILY_TYPE_VALUES (PROVEN).
   3. A count that follows the length.
      -> ADD_FAMILY_PARAMETERS (PROVEN, Admin), an Integer; SET_FAMILY_FORMULA
-        (PROVEN): "Bracket Count = rounddown(Length / Bracket Spacing) + 1".
+        (DRAFT): "Bracket Count = rounddown(Length / Bracket Spacing) + 1".
      * GUARD IT so it never falls below what an array accepts on Revit 2020
        to 2024, where an array keeps at least two members: "Bracket Count =
        if(Length < Bracket Spacing, 2, rounddown(Length / Bracket Spacing) +
