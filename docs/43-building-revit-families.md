@@ -35,9 +35,10 @@ built `DRAFT`, and stays so until it has been run on a real family with a negati
 > `grep -H '^heron-status:' brain/fragments/<folder>/fragment.yaml brain/skills/<skill>.yaml`. Since
 > 2026-10-09 (#451) a chat gets each skill's method through the `heron_method` tool - its jobs carry the
 > skills' names, `family-creation` to `lighting-fixture-family-creation`.
-> **Since 2026-12-20 ([D-246](decisions/D-246.md)): a DRAFT step runs behind Revit's Keep or Discard box.** `revit_change` sends a
-> `MODIFY` step no current proof stands behind as `"apply": "ask"`, on the family saved first, and refuses
-> only an unproven `PUBLISH` or `ADMIN` one; the family methods' preconditions say so. The two dated notes
+> **Since 2026-12-20 ([D-249](decisions/D-249.md), after [D-246](decisions/D-246.md)): a DRAFT step runs as a PROVEN
+> one does.** A fragment's status is a label and gates nothing: `revit_change` sends every step as
+> `"apply": "true"`, asked Keep or Discard only while *Ask to Keep* is on, and an unproven `PUBLISH` or
+> `ADMIN` one runs when its switch is on; the family methods' preconditions say so. The two dated notes
 > below are history.
 > **Checked 2026-10-18 - a DRAFT step is refused, not run.** Since [D-117](decisions/D-117.md)
 > (2026-10-17) `revit_change` keeps a change only from a PROVEN fragment, family documents included:

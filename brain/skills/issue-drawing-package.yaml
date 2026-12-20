@@ -30,13 +30,10 @@ purpose: |
   through revit_change. revit_export_check, revit_sheets and
   revit_view_image are Heron tools, not capabilities. "-> no Heron tool
   yet:" is a step Heron cannot do - it says what the modeller does by hand,
-  or what is asked. A DRAFT read runs and its answer says DRAFT: use it, and
-  confirm what matters another way. A DRAFT change, or one from a card whose
-  proof is older than its code, runs through revit_change behind Revit's Keep
-  or Discard box on the saved model in front when it is of Modify risk, and is
-  refused when it is of Publish or Admin risk - an export or a save cannot be
-  discarded (D-246). A refusal is the answer for that step, and nothing here
-  is tried round it.
+  or what is asked. A DRAFT card, or one whose proof is older than its code,
+  runs as a PROVEN one does - a status is a label (D-249) - and its answer
+  says DRAFT, so confirm what matters. A refusal is the answer for that step,
+  and nothing here is tried round it.
 
   THIS JOB PUBLISHES, AND NOTHING IS EXPORTED ON HERON'S OWN INITIATIVE
   (Constitution Article 10). Steps 8 and 9 write files that go to other

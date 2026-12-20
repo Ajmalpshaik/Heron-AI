@@ -134,7 +134,7 @@ saves, syncs or exports on its own. More: [What keeps the model safe](safety.md)
 | The install refused *a second copy of Heron* | Another Heron manifest for that Revit year is in Revit's add-in folders - the message names the path. Remove the old one, then install again |
 | The **Heron** button stays grey, never orange | Press it again; then **Heron ▾ › Bridge Status**, which says what the connection found |
 | Claude does not know Heron | In the Claude chat type `/mcp` - `heron` must say **connected**. If Claude was open during the install, its tick was skipped: close Claude completely and run the Heron Installer again from the Start menu |
-| *"Changes is off"* or a refusal naming a switch | Turn that switch on in **Settings** (section 3). A refusal saying a tool is not proved names one that saves, exports or runs a command - those wait for their proof ([D-246](../decisions/D-246.md)); any other unproven tool runs behind Revit's Keep or Discard box. The catalogue marks each one |
+| *"Changes is off"* or a refusal naming a switch | Turn that switch on in **Settings** (section 3). A tool's status - DRAFT or PROVEN - is never the reason: a DRAFT runs behind the same switches as a proven one ([D-249](../decisions/D-249.md)) |
 | The Claude app came from the Microsoft Store | Install from **File Explorer or your own terminal, never from inside Claude** - the installer refuses there. [What to install §1b](../WHAT-TO-INSTALL.md#1b-if-your-claude-app-came-from-the-microsoft-store--install-from-your-own-terminal) says why |
 | Anything else | In the Heron folder, `python tools/heron-ready.py --check` names what is missing and the command that fixes it. Then [open an Issue](https://github.com/Ajmalpshaik/Heron-AI/issues) |
 

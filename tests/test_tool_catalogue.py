@@ -155,22 +155,22 @@ def main():
     s = section(page, "PROVEN_ADMIN")
     check("Turn **Changes and Admin** on" in s, "ADMIN asks for Admin as well")
     s = section(page, "DRAFT_CHANGE")
-    check(by["DRAFT_CHANGE"]["usable"] and "behind Revit's Keep or Discard box (D-246)" in s
-          and "How to use it" in s,
-          "DRAFT change: runs behind Revit's Keep or Discard box, with steps (D-246)")
-    check("Save the model first" in s and "always asks **Keep or Discard**" in s,
-          "DRAFT change: its steps say save first, and that Revit always asks")
+    check(by["DRAFT_CHANGE"]["usable"] and "runs in a chat as a proved tool does" in s
+          and "(D-249)" in s and "How to use it" in s,
+          "DRAFT change: runs as a proved tool does, with steps, and says so (D-249)")
+    check("Save the model first" not in s and "With **Ask to Keep** on, Revit asks" in s,
+          "DRAFT change: no save asked, and Revit asks Keep or Discard only while Ask to Keep is on")
     s = section(page, "DRAFT_ADMIN")
-    check("refused until proved (D-246)" in s and "How to use it" not in s,
-          "DRAFT admin: refused by name, no steps - the box cannot take it back")
-    check("Once it is proved, you will ask" in s, "DRAFT admin: its words are still shown")
+    check(by["DRAFT_ADMIN"]["usable"] and "runs in a chat as a proved tool does" in s
+          and "How to use it" in s and "refused until proved" not in s,
+          "DRAFT admin: usable behind its own switch, with steps - a status gates nothing (D-249)")
     s = section(page, "DRAFT_READ")
     check(by["DRAFT_READ"]["usable"] and "runs in a chat" in s and "How to use it" in s,
           "DRAFT read: runs, and says it is not proved")
     s = section(page, "STALE_CHANGE")
-    check("STALE - runs in a chat behind Revit's Keep or Discard box" in s
-          and "How to use it" in s,
-          "PROVEN change with a stale proof: runs behind the box, like a DRAFT")
+    check("STALE - runs in a chat as a proved tool does" in s
+          and "proof no longer matches its code" in s and "How to use it" in s,
+          "PROVEN change with a stale proof: runs, and says its proof no longer matches")
     check(retired == 1 and "OLD_ONE" not in page, "a retired card is counted, not listed")
     check("SECRET CLIENT JOB" not in page, "no proof's model name reaches the page")
     check("Proved on a real model on 2026-11-01 (Revit 2024)" in section(page, "PROVEN_READ"),

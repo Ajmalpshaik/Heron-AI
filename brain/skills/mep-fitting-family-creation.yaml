@@ -52,10 +52,8 @@ purpose: |
   requests: FIND_LIBRARY_FAMILIES, ACTIVATE_DOCUMENT, CREATE_MEP_RUNS and
   SAVE_DOCUMENT - each stage served gives their status too. "-> no Heron tool
   yet:" is a step Heron cannot do: it says what the modeller does by hand. A
-  DRAFT capability that CHANGES the model runs through revit_change behind
-  Revit's Keep or Discard box, on the family saved first, whatever Ask to Keep
-  says (D-246, D-121); a DRAFT READ runs through revit_read and says DRAFT -
-  confirm what matters another way.
+  DRAFT capability runs as a PROVEN one does - a status is a label (D-249) -
+  and its answer says DRAFT, so confirm what matters.
 
   ITS OWN STAGES ARE SERVED IN PARTS:
   heron_method(job="mep-fitting-family-creation") lists them, and a stage of
@@ -332,9 +330,8 @@ purpose: |
         degrees.
      * Each points OUT of the fitting along its leg.
   2. Its roles.
-     -> SET_FAMILY_CONNECTOR_ROLES (DRAFT, version 11) - while DRAFT,
-        revit_change refuses it; do what family-creation Stage 7 says
-        meanwhile. Once proved:
+     -> SET_FAMILY_CONNECTOR_ROLES (DRAFT, version 11), through revit_change
+        as a PROVEN one does (D-249):
        - `primary` naming the end plane of the connector lying on the X axis -
          Autodesk's help puts a fitting's primary there, and the tool reports
          one that is not; a tee's or cross's is a RUN end.
@@ -359,11 +356,10 @@ purpose: |
 
   STAGES 8 AND 9 - NESTED FAMILIES, MATERIALS AND GRAPHICS
   family-creation Stages 8 and 9, unchanged - a fitting rarely nests:
-  PLACE_FAMILY_INSTANCES (PROVEN, version 10), LOCK_NESTED_FAMILY_TO_PLANES (PROVEN),
-  ADD_FAMILY_TYPE_PARAMETER (DRAFT - refused by revit_change until proved;
-  try it once behind Keep or Discard and keep the run toward its proof -
-        never a by-hand step as the plan (family-creation, the owner's
-        standing rules));
+  PLACE_FAMILY_INSTANCES (PROVEN, version 10), LOCK_NESTED_FAMILY_TO_PLANES
+  (PROVEN), ADD_FAMILY_TYPE_PARAMETER (DRAFT - it runs through revit_change as
+  a PROVEN one does, D-249 - never a by-hand step as the plan
+  (family-creation, the owner's standing rules));
   SET_FAMILY_FORM_VISIBILITY (PROVEN), DRAW_FAMILY_SYMBOLIC_LINES (PROVEN),
   DRAW_FAMILY_FILLED_REGION (PROVEN), ADD_FAMILY_FLIP_CONTROL (PROVEN) for its
   plan and graphics.
@@ -610,7 +606,7 @@ needs:
 preconditions:
   - a family document is open in the Family Editor, started by the modeller from a fitting or Generic Model template - or made by CREATE_FAMILY_DOCUMENT from the template and the .rfa path the modeller names; Heron never picks a template or a path itself
   - the fitting kind, its sizes or its size table, and every parameter name have been given for THIS request
-  - a step whose capability is DRAFT - the list of uses served beside this method says which - runs through revit_change behind Revit's Keep or Discard box when it CHANGES the model, on a family saved first (D-246, D-121); a DRAFT READ runs and says DRAFT, so confirm what matters another way
+  - a step whose capability is DRAFT - the list of uses served beside this method says which - runs as a PROVEN one does (D-249), and its answer says DRAFT, so confirm what matters
 
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 

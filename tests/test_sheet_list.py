@@ -30,12 +30,12 @@ WHAT IT PROVES
   5. card_value is one line, a ";", "|", "%" or '"' in a cell encoded, and
      decodes back to the same table - the shape the card splits.
   6. chat_answer gives the value exactly and ONCE, and the route the card's
-     status allows: the command line and try-once while DRAFT, revit_change
-     once PROVEN.
+     status: revit_change, previewing first, for every status - a DRAFT's
+     answer says it is not proven yet (D-249).
   7-12. THE INDEPENDENT REVIEW'S PROBES (2026-11-09), each a test: a curly
      apostrophe, "$(calc)" and a trailing backslash cannot end or change the
-     PowerShell argument; a DRAFT command above a Windows command line is
-     refused in words and the split asked for; a Sheet Number shown through
+     PowerShell argument; a try-once command above a Windows command line
+     is not built, and a DRAFT is given the value for revit_change; a Sheet Number shown through
      a number format (000, 0.00) is not passed; a value under no header is
      listed; formatted blank rows after the table are not listed; a hidden
      row is noted; a [h]:mm duration is a number; lists are cut at 20; a big
@@ -340,12 +340,12 @@ def section_answer(folder):
     value = L.card_value(got)
     check(draft.count("sheets=" + value) == 1 and draft.count(value) == 1,
           "the exact value is given, and given ONCE")
-    check("titleBlockName: ASK the modeller" in draft and "--set 'titleBlockName=...'" in draft,
+    check("titleBlockName: ASK the modeller" in draft,
           "with no Title Block column, the title block is to be asked - no default")
-    check("revit_change runs it only behind Revit's Keep or Discard box" in draft
-          and "D-246" in draft and "fragment create-sheets --set" in draft
-          and "--write --set previewOnly=true" in draft and "try-once in place of fragment" in draft,
-          "while DRAFT: the command-line preview, rolled back, and the one try-once")
+    check("revit_change with previewOnly=true first" in draft and "not proven yet (D-249)" in draft
+          and "Keep or Discard" not in draft and "try-once" not in draft
+          and "fragment create-sheets --set" not in draft,
+          "while DRAFT: the same revit_change route as PROVEN, previewing first, and it says DRAFT (D-249)")
     # 2026-11-21: CREATE_SHEETS_FROM_TABLE was merged into CREATE_SHEETS
     # version 4 (D-193) and is DEPRECATED - every command and every card name
     # the chat is given is the keeper's, never the retired card's.
@@ -405,10 +405,9 @@ def section_size(folder):
     value = L.card_value(got)
     draft = L.chat_answer(got, status="DRAFT")
     check(got["ok"] and len(value) > L.MOST_COMMAND_CHARS, "400 rows: %d characters as one value" % len(value))
-    check(L.draft_commands(value, True) is None and value not in draft
-          and "Split the file into parts of about" in draft and "PROVEN" in draft,
-          "the DRAFT commands are refused in words, the value not printed, the split asked for")
-    check(len(draft) < 10000, "and the answer stays short: %d characters" % len(draft))
+    check(L.draft_commands(value, True) is None and draft.count(value) == 1
+          and "not proven yet (D-249)" in draft,
+          "too long for a command line, a DRAFT still gets the whole value once, for revit_change (D-249)")
     proven = L.chat_answer(got, status="PROVEN")
     check(proven.count(value) == 1, "once PROVEN the whole value is given, once")
     sub = os.path.join(folder, "small-one")

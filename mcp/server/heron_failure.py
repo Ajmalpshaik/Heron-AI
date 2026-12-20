@@ -371,7 +371,7 @@ _KNOWN = {
     "worksets_unreadable": (REFUSED, FIX_FIRST,
                           "Revit would not list the worksets - nothing was changed"),
 
-    # --- an unproven tool's run behind Keep or Discard (D-119, D-246), refused above the
+    # --- a try-once run behind Keep or Discard (D-119), refused above the
     # transaction group, so each knows nothing was written ---------------------
     "ask_needs_change_path": (REFUSED, STOP,
                           "Keep or Discard is offered only for a change to the model, never "
@@ -380,10 +380,11 @@ _KNOWN = {
                           "that model is not the one in front, so its result could not be "
                           "seen before keeping it - nothing ran"),
     "ask_needs_saved_model": (REFUSED, FIX_FIRST,
-                          "the model has never been saved or has unsaved changes, and a "
-                          "tool not proved yet runs only on a saved model (D-121, D-246) - nothing ran; "
-                          "save it, or the owner turns 'Save before unproven tools' off in "
-                          "Heron's Settings (D-247)"),
+                          "the model has never been saved or has unsaved changes, and the "
+                          "owner has turned 'Save before unproven tools' ON in Heron's "
+                          "Settings, so a tool not proved yet runs only on a saved model "
+                          "(D-121, D-247) - nothing ran; save it, or turn that switch back "
+                          "off - it is off at every Revit start (D-248)"),
 
     # --- D-142: the delete box, asked for any kept change that deletes. The
     # first run is rolled back before the box goes up, so each of these knows
