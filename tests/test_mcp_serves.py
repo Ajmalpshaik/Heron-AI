@@ -2187,9 +2187,10 @@ async def exercise_words(module):
               "the best match says it is PROVEN beside its risk: %s"
               % (best[0].strip() if best else mixed[:80]))
         check(len(other) == 1 and "(MODIFY, DRAFT)" in other[0]
-              and "revit_change refuses it until it is proved (D-117)" in other[0],
-              "and the DRAFT beside it says DRAFT, and that revit_change refuses it until "
-              "it is proved: %s" % (other[0].strip() if other else mixed[:80]))
+              and "revit_change runs it behind Revit's Keep or Discard box (D-246)"
+              in other[0],
+              "and the DRAFT beside it says DRAFT, and that revit_change runs it behind "
+              "Revit's Keep or Discard box: %s" % (other[0].strip() if other else mixed[:80]))
         check(not revit.asked, "still sending nothing")
 
         # THE READ DOOR ASKS AS A QUESTION (D-128, issue #799). Field use on
@@ -2406,24 +2407,52 @@ async def exercise_activity(module):
         check(got == ["refused"],
               "revit_change: the add-in's chain_empty is 'refused' - found %r" % got)
 
-        # ARTICLE 11 (D-117). revit_change KEEPS what it does, so a fragment no
-        # current proof stands behind is refused before anything reaches Revit.
+        # ARTICLE 11 UNDER D-246. revit_change KEEPS what it does; a fragment
+        # no current proof stands behind is sent behind Revit's Keep or Discard
+        # box ("apply": "ask"), never kept unseen. D-117 refused it here.
+        def applies():
+            return [args.get("apply") for op, args, _i in revit.asked
+                    if op.startswith("run_fragment_")]
+
+        reply_before = revit.reply
+        revit.reply = {"ok": True, "verdict": "kept", "verdictKind": "kept"}
         draft, _folder = first_with("MODIFY", "DRAFT")
         revit.asked[:] = []
         got = await ended("revit_change", {"capability": draft})
-        said = module.revit_change(capability=draft)
-        check(got == ["refused"] and not revit.asked,
-              "revit_change: a DRAFT (%s) is 'refused', and nothing reached Revit - "
-              "found %r, %d request(s)" % (draft, got, len(revit.asked)))
-        check(draft in said and "DRAFT" in said and "Article 11" in said
-              and "Nothing was sent to Revit" in said,
-              "and the reply names it, its status and the Article")
-        # A DRAFT HELD ON PURPOSE is refused as held (row 5b-1960): its proof
-        # stands, so "no recorded proof stands behind its code" is untrue.
+        check(got != ["refused"] and applies() == ["ask"],
+              "revit_change: a DRAFT (%s) is sent once, behind Revit's box (\"ask\") - "
+              "found %r, applies %r" % (draft, got, applies()))
+        revit.asked[:] = []
+        await ended("revit_change", {"capability": writer})
+        check(applies() == ["true"],
+              "and a PROVEN one (%s) whose proof stands is sent to be kept as any "
+              "change is (\"true\") - applies %r" % (writer, applies()))
+        revit.asked[:] = []
+        await ended("revit_change", {"capability": draft, "dry_run": True})
+        check(applies() == [None],
+              "a dry run of the DRAFT is sent with no apply at all, refused for "
+              "nothing - applies %r" % applies())
+        # A DRAFT HELD ON PURPOSE (row 5b-1960) and a PROVEN one whose proof is
+        # stale go behind the box too.
+        for made, why in ((dict(status="DRAFT", stale=False, proof=True,
+                                proof_held="waiting on Group PJ's one run"),
+                           "a card held at DRAFT on purpose"),
+                          (dict(stale=True), "a PROVEN one whose proof is stale")):
+            real_status = module.brain.proof_status
+            module.brain.proof_status = lambda folder, made=made: dict(
+                real_status(folder) or {}, **made)
+            try:
+                revit.asked[:] = []
+                got = await ended("revit_change", {"capability": writer})
+            finally:
+                module.brain.proof_status = real_status
+            check(got != ["refused"] and applies() == ["ask"],
+                  "%s (%s stood in) is sent behind Revit's box - found %r, applies %r"
+                  % (why, writer, got, applies()))
+        # WHAT THE BOX CANNOT STAND BEHIND IS STILL REFUSED: a status that could
+        # not be read.
         real_status = module.brain.proof_status
-        module.brain.proof_status = lambda folder: dict(
-            real_status(folder) or {}, status="DRAFT", stale=False, proof=True,
-            proof_held="waiting on Group PJ's one run")
+        module.brain.proof_status = lambda folder: None
         try:
             revit.asked[:] = []
             got = await ended("revit_change", {"capability": writer})
@@ -2431,23 +2460,10 @@ async def exercise_activity(module):
         finally:
             module.brain.proof_status = real_status
         check(got == ["refused"] and not revit.asked
-              and "held" in said and "waiting on Group PJ's one run" in said
-              and "no recorded proof stands behind" not in said,
-              "a card held at DRAFT on purpose (%s stood in) is refused as held, "
-              "quoting its reason - found %r, %d request(s)"
-              % (writer, got, len(revit.asked)))
-        real_status = module.brain.proof_status
-        module.brain.proof_status = lambda folder: dict(real_status(folder) or {},
-                                                        stale=True)
-        try:
-            revit.asked[:] = []
-            got = await ended("revit_change", {"capability": writer})
-            said = module.revit_change(capability=writer)
-        finally:
-            module.brain.proof_status = real_status
-        check(got == ["refused"] and not revit.asked and "D-30" in said,
-              "and so is a PROVEN one (%s) whose proof is stale - found %r, "
-              "%d request(s)" % (writer, got, len(revit.asked)))
+              and "could not be read" in said and "Nothing was sent to Revit" in said,
+              "a card whose status could not be read is refused, nothing sent - "
+              "found %r, %d request(s)" % (got, len(revit.asked)))
+        revit.reply = reply_before
 
         # A TOOL SPEAKS ONLY FOR ITSELF.
         say = getattr(module, "_ended", None)
@@ -4045,12 +4061,13 @@ async def exercise_lookup_says(module):
         check(run_with.split(" ")[0] == door,
               "%s: and the door that runs it, %s - said %r"
               % (capability, door, run_with[:60]))
-        held = "D-117" in run_with and "until it is proved" in run_with
-        check(held == (status == "DRAFT" and door == "revit_change"),
+        boxed = "D-246" in run_with and "Keep or Discard" in run_with
+        check(boxed == (status == "DRAFT" and door == "revit_change"),
               "%s: %s" % (capability,
-                          "and that revit_change refuses it until it is proved (D-117)"
+                          "and that revit_change runs it behind Revit's Keep or "
+                          "Discard box (D-246)"
                           if status == "DRAFT" and door == "revit_change" else
-                          "and nothing says that door would refuse it"))
+                          "and nothing says that door would ask Revit's box for it"))
 
     # THE ONE EXECUTE CARD THE SHOW DOOR TURNS AWAY (row 5b-591) is sent to
     # the door that runs it, never to one that refuses.
@@ -4089,10 +4106,10 @@ async def exercise_lookup_says(module):
             moved, as_draft = how(proven, "MODIFY"), how(draft, "MODIFY")
         finally:
             module.brain.proof_status = real_proof
-        check(tuple(moved) == ("PROVEN but STALE", "MODIFY", "revit_change", True),
+        check(tuple(moved) == ("PROVEN but STALE", "MODIFY", "revit_change", "box"),
               "a PROVEN change whose code moved after its proof is called STALE, "
-              "and held at revit_change - said %r" % (moved,))
-        check(tuple(as_draft) == ("DRAFT", "MODIFY", "revit_change", True),
+              "and goes behind Revit's box at revit_change (D-246) - said %r" % (moved,))
+        check(tuple(as_draft) == ("DRAFT", "MODIFY", "revit_change", "box"),
               "while a DRAFT with an old proof behind it is a DRAFT and says so "
               "alone - said %r" % (as_draft,))
 
@@ -4652,9 +4669,9 @@ async def exercise_why(module):
                   "(D-106)")
             held = await why("ADD_AREA_BASED_LOAD")
             check("reason    AVAILABLE" in held and "Not proved yet" in held
-                  and "D-117" in held,
-                  "a DRAFT change with nothing else in the way still says revit_change "
-                  "keeps nothing unproved (D-117)")
+                  and "D-246" in held and "Keep or Discard" in held,
+                  "a DRAFT change with nothing else in the way says it is not proved, "
+                  "and that revit_change runs it behind Revit's box (D-246)")
             believed = await why("CREATE_TOPOSOLID")
             check("reason    BLOCKED_BY_TRUST" not in believed
                   and "as Revit 2024 (session 4242) said it holds them" in believed

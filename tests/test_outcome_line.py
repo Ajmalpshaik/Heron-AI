@@ -671,8 +671,10 @@ def build_cases(module, core):
              {"capability": change}, error("write_disabled"), kind="refused"),
         Case("the Publish switch off (publish_disabled)", C, "REFUSED",
              {"capability": change}, error("publish_disabled")),
-        Case("a DRAFT capability, refused before anything is sent", C, "REFUSED",
-             {"capability": draft}, KEPT, kind="refused"),
+        # D-246: a DRAFT is no longer refused - it is sent behind Revit's Keep
+        # or Discard box, and the modeller's Keep is said as any keep is.
+        Case("a DRAFT capability, sent behind Revit's box and kept", C, "KEPT",
+             {"capability": draft}, KEPT),
         Case("a READ sent to revit_change", C, "REFUSED", {"capability": read},
              KEPT, kind="refused"),
         Case("the add-in's own wrong-model refusal (wrong_document)", C, "REFUSED",
@@ -772,7 +774,7 @@ def build_cases(module, core):
              {"capability": on_disk, "dry_run": True}, DRY_HELD),
         Case(DRY_NAMES["off"], C, "REFUSED",
              {"capability": change, "dry_run": True}, error("write_disabled")),
-        Case(DRY_NAMES["draft"], C, "REFUSED",
+        Case(DRY_NAMES["draft"], C, "ROLLED BACK",
              {"capability": draft, "dry_run": True}, DRY_HELD),
 
         # ---- the read door ----------------------------------------------
