@@ -12,11 +12,11 @@ MOVE_ELEMENTS moves a label, reads a text note back, and takes a 0.5 mm nudge.
 
     python tests/test_move_elements_labels_text.py
 
-WHY IT EXISTS - FRAGMENT-ISSUES ROWS 5b-2306, 5b-2307, 5b-2308
+WHY IT EXISTS - FRAGMENT-ISSUES ROWS 5b-2311, 5b-2307, 5b-2308
 ---------------------------------------------------------------
 On 2026-12-20, Revit 2024, in a title block family, version 9 of the card:
 
-  5b-2306  refused a label (a TextElement with a label type, Category empty)
+  5b-2311  refused a label (a TextElement with a label type, Category empty)
            as a mistyped id - NOTHING CHANGED, `notModelElements` [2904];
   5b-2307  answered every text note it moved "could not be read back";
   5b-2308  refused a 0.5 mm offset as zero, because one 1 mm value was both
@@ -118,7 +118,7 @@ def main():
     card = read(CARD)
     cases = read(CASES)
 
-    print("1. a label in a family is not a mistyped id (row 5b-2306)")
+    print("1. a label in a family is not a mistyped id (row 5b-2311)")
     guard = re.search(r"else if \(element\.Category == null && !\(inFamily && \((.*?)\)\)\) "
                       r"notModelElements\.Add\(element\.Id\);", flat)
     check(guard is not None, "the no-category refusal is still there, with its family exception")
@@ -193,9 +193,9 @@ def main():
                                       and proved.group(1) >= "2026-12-20")),
           "the card is DRAFT, or PROVEN on a proof that saw version 10 (2026-12-20 or later)")
     positive, _, negative = cases.partition("\nnegative:")
-    check(all(row in positive for row in ("5b-2306", "5b-2307", "5b-2308")),
+    check(all(row in positive for row in ("5b-2311", "5b-2307", "5b-2308")),
           "cases.yaml's positive holds the label, the text note and the 0.25 mm nudge")
-    check("0.005,0,0" in negative and "under 0.01" in negative and "5b-2306" in negative,
+    check("0.005,0,0" in negative and "under 0.01" in negative and "5b-2311" in negative,
           "cases.yaml's negative: 0.005 mm refused, and no-category elements other than text still refused")
 
     print()

@@ -15,7 +15,7 @@ risk: MODIFY
 
 # VERSION 10 (2026-12-20) - THREE GAPS MET IN A TITLE BLOCK FAMILY, back to
 # DRAFT. Seen on Revit 2024 by the owner, 2026-12-20, nudging labels and text
-# in a title block family. FRAGMENT-ISSUES row 5b-2306: a label (a TextElement
+# in a title block family. FRAGMENT-ISSUES row 5b-2311: a label (a TextElement
 # with a label type, Category empty) was refused as a mistyped id - NOTHING
 # CHANGED, `notModelElements` [2904]; in a FAMILY document a TextElement is now
 # let through like a form or a line, and nothing else changes in that guard.
@@ -297,7 +297,7 @@ contract:
       # never a thing it moved (D-52). VERSION 4 (row 5b-2046): in a FAMILY
       # document a form (GenericForm) or a model or symbolic line
       # (CurveElement) with no category is NOT counted here - it is moved.
-      # VERSION 10 (row 5b-2306): nor a label or text (TextElement) there.
+      # VERSION 10 (row 5b-2311): nor a label or text (TextElement) there.
       role: accounting
       type: IList<ElementId>
     - name: findings

@@ -100,7 +100,7 @@ positive:
       it - never the "leaves the plane" sentence. If moved, no family-form
       finding at all
 
-  # VERSION 10 (2026-12-20) - rows 5b-2306, 5b-2307, 5b-2308. Each FAILS on
+  # VERSION 10 (2026-12-20) - rows 5b-2311, 5b-2307, 5b-2308. Each FAILS on
   # version 9. NOT RUN (NEEDS-CHECKING Group QS, QS16 to QS18). Arranged in a
   # SCRATCH title block family (File > New > Title Block, A3 metric) with one
   # text note and one label, never the owner's own title block.
@@ -110,7 +110,7 @@ positive:
     expect: >
       moved 1, movedIds its id, `notModelElements` EMPTY, `unverified` empty -
       read back by its TextElement.Coord. Version 9 answered NOTHING CHANGED
-      with the label in `notModelElements` (row 5b-2306). Then check in Revit
+      with the label in `notModelElements` (row 5b-2311). Then check in Revit
       that the label is 0.5 mm to the right (a dimension or its Coord)
   - given: in the same family, the text note by id, offset 0,10,0
     expect: >
@@ -305,7 +305,7 @@ negative:
   - given: the same two extrusions ungrouped (or a copy saved before the group), offset 100,0,0
     expect: moved 2, both in `movedIds`, no group finding and no family-form finding
 
-  # VERSION 10 (2026-12-20) - rows 5b-2306 and 5b-2308. NOT RUN (Group QS,
+  # VERSION 10 (2026-12-20) - rows 5b-2311 and 5b-2308. NOT RUN (Group QS,
   # QS16 and QS18). What version 10 widened, and what it did not.
   - given: the label in the scratch title block family, offset 0.005,0,0 (five thousandths of a mm)
     expect: >
@@ -325,7 +325,7 @@ negative:
       the text note not moved and in `noLocationPoint` - to a point is
       unchanged by version 10, and a text note has no location point. The
       finding's "positioned by a curve, or a family form" wording does not
-      fit a text note - recorded for later, not changed here
+      fit a text note - row 5b-2312, issue #2085, not changed here
 
 second_route:
   - a tape measure in Revit on ONE element, which is the only check that catches feet-for-millimetres

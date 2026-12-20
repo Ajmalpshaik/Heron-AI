@@ -4,7 +4,7 @@
 // `notModelElements`, `tagsNotMoved`, `pinned` and `findings` behind.
 //
 // VERSION 10 (2026-12-20) - THREE GAPS MET IN A TITLE BLOCK FAMILY, Revit 2024:
-//   ROW 5b-2306: a LABEL (a TextElement with a label type, no category) was
+//   ROW 5b-2311: a LABEL (a TextElement with a label type, no category) was
 //   refused as a mistyped id. In a family a TextElement is now let through
 //   like a form or a line; the no-category refusal is otherwise unchanged.
 //   ROW 5b-2307: every TEXT NOTE moved came back "could not be read back".
@@ -285,7 +285,7 @@ Func<Element, bool> isPinned = element =>
 // CurveElement) is let through there and nowhere else; a type and a family
 // are still refused in every document, and any other element with no
 // category is still a wrong id.
-// VERSION 10 (row 5b-2306): a LABEL too. In a title block family on Revit
+// VERSION 10 (row 5b-2311): a LABEL too. In a title block family on Revit
 // 2024 a label - a TextElement with a label type - read Category empty and was
 // refused as a mistyped id; MoveElement moves it like a text note. A
 // TextElement is let through in a family document only, like a form or a
