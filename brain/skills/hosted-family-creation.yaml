@@ -169,7 +169,7 @@ purpose: |
   STAGE 5 - DIMENSIONS AND PARAMETRIC CONTROL
   family-creation Stage 5 holds: each form locked to its planes.
      -> LOCK_FORM_TO_PLANES (PROVEN); LABEL_FAMILY_RADIUS (PROVEN, version 8) for a round
-        size; LINK_FAMILY_PARAMETER (PROVEN, version 8) for a form's own field.
+        size; LINK_FAMILY_PARAMETER (DRAFT, version 9) for a form's own field.
 
   STAGE 6 - WHAT IS CUT OUT OF THE HOST, VOIDS AND ARRAYS
   family-creation Stage 6 holds for the family's own solids
@@ -231,7 +231,7 @@ purpose: |
   1. Keep a nested symbol readable in plan on a wall.
      -> SET_FAMILY_SETTINGS (PROVEN), Maintain Annotation Orientation.
      -> PLACE_FAMILY_INSTANCES (PROVEN, version 10), LOCK_NESTED_FAMILY_TO_PLANES
-        (PROVEN), LINK_FAMILY_PARAMETER (PROVEN, version 8); ADD_FAMILY_TYPE_PARAMETER
+        (PROVEN), LINK_FAMILY_PARAMETER (DRAFT, version 9); ADD_FAMILY_TYPE_PARAMETER
         (DRAFT) where the types choose the nested part's type - refused by
         revit_change until proved, so try it once behind Keep or Discard and keep the run toward its proof -
         never a by-hand step as the plan (family-creation, the owner's

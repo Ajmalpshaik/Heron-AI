@@ -427,7 +427,7 @@ purpose: |
   3. Its material, on the forms by the ids item 2 gave back, to a material
      the family holds or a family material parameter - read from the family,
      never guessed.
-     -> LINK_FAMILY_PARAMETER (PROVEN, version 8), links Material=<it>.
+     -> LINK_FAMILY_PARAMETER (DRAFT, version 9), links Material=<it>.
   4. The project in front again, then the family saved from there, so it
      can be loaded: a load reads the file, and LOAD_FAMILY refuses a family
      open with unsaved work.
