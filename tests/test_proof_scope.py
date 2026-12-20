@@ -251,8 +251,9 @@ def test_said_never_refused():
           "a proof that records no path says nothing about one")
     check(said["release unknown"] == "",
           "a session that cannot say its release adds nothing")
-    check(found and BRIDGE.unproven_refusal("SAMPLE", found) is None,
-          "and D-117's gate does not refuse it")
+    check(found and BRIDGE.unproven_refusal("SAMPLE", found) is None
+          and getattr(BRIDGE, "keep_mode", lambda f: None)(found) == "true",
+          "and it keeps unasked - neither refused nor sent behind Revit's box (D-246)")
 
 
 def main():
