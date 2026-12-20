@@ -761,8 +761,11 @@ foreach (var element in elements)
         }
 
         for (int k = 0; k < failedHalves.Count; k++)
-            notJoined.Add(string.Format("run {0}: the half {1} was not joined to the accessory - {2}{3}", runId,
-                cutHalves[failedHalves[k]].Id, failedWhy[k], ""));
+            notJoined.Add(string.Format("run {0}: the half {1} was not joined to the accessory - {2}", runId,
+                cutHalves[failedHalves[k]].Id, failedWhy[k]));
+        if (cutHalves.Count < 2)
+            notJoined.Add(string.Format("run {0}: only {1} of the 2 halves had a free end at the cut to join - the "
+                + "rest was left open", runId, cutHalves.Count));
 
         if (joins == 2) placed.Add(accessory.Id);
         else
