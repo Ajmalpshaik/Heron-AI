@@ -34,7 +34,11 @@ capability: RESHAPE_FLEX
 # came unjoined, or a flex over the length limit rolls the whole call back.
 #
 # ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
-version: 1
+# VERSION 2 (2026-12-20, Group TM, Ajmal PS "Yes, change it"): a tight offset
+# - ends facing the same way with under 1.5 x the size straight between them -
+# stays TWO points in the smooth shape instead of an 11-point S, which drew no
+# better in 3D at 237 or 347 mm (TM pictures); the room warning stays.
+version: 2
 source: OFFICIAL
 risk: MODIFY
 
@@ -51,7 +55,8 @@ purpose: >
   joins the two leads: an S for an offset, a sweep for a turn, two points when
   the ends face each other in line. A free end is aimed at the other end.
   When the two ends face the same way (an offset) with under 1.5 x the flex
-  size straight between them, it warns NOT ENOUGH ROOM: in the field a d200
+  size straight between them, the smooth shape adds NO bend points - two
+  points, ends aimed - and it warns NOT ENOUGH ROOM: in the field a d200
   flex 237 mm apart drew badly at 2, 4 or 6 points, and drew fine at 347 mm.
 
   **THROUGH POINTS GIVEN**: the new interior points, x,y,z in millimetres, for
