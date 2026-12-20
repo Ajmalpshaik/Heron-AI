@@ -63,3 +63,11 @@ Nothing is struck: no row was run whole.
 | TN8 | NOT RUN | the load-into-project route was not run that night |
 | TN9 | NOT RUN | no Revit 2020 on hand |
 | TN10 | NOT RUN | needs a label |
+
+### Re-run 2026-12-20 night, Revit 2024 (session 4012) - TN7 on the fixed sentence
+
+The card from this branch's worktree at 25693834f, run by the parent session on (B) GM Scratch, text note id 2915,
+`links=Visible=Show_Note`, rolled back: changed 0, refused *"Nothing was changed. No parameter called "Visible" on
+Text Note id 2915. Nothing on it can be linked to a family parameter."* **TN7: Revit refuses (a model family's text
+note has no Visible), as the row allows; the wording PASSES** - no empty list after a colon. The rows still owed are
+unchanged: TN2, the label half of TN3, TN4, TN10 (a label placed by hand), TN8, TN9.
