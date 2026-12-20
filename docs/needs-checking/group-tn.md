@@ -8,6 +8,8 @@
 
 ## Group TN - LINK_FAMILY_PARAMETER version 9 links a text note's or a label's Visible by id - BUILT, NOT RUN IN REVIT (2026-12-20)
 
+**Tracked as GitHub issue [#2080](https://github.com/Ajmalpshaik/Heron-AI/issues/2080) since 2026-12-20** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+
 **Why:** [row 5b-2306](../fragment-issues/row-5b-2306.md). Version 8 refused a title block's text note by id
 (`forms=3009`, `links=Visible=Scale_NTS`) as none of the kinds it links by id, though Revit's own Associate
 Family Parameter button sits on that text's Visible row. [`link-family-parameter`](../../brain/fragments/link-family-parameter/fragment.yaml)
