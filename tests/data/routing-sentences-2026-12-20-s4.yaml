@@ -5,9 +5,10 @@
 # The five sentences the title block session (Revit 2024) typed into
 # heron_lookup and got the wrong capability for, a few paraphrases of each, and
 # guard sentences for the cards that ranked above - those must keep their own
-# jobs. Measured beside it, never committed: every other committed
-# routing-sentences-*.yaml and the declared sentences of every live card,
-# main's tree against the branch, lexical (the one search since D-203).
+# jobs. MEASURED: these 33 sentences only, lexical, --revit 2024, main against
+# the branch: wanted answers 18 of 29 to 28 of 29, 0 bad. A wider comparison
+# (every other committed routing-sentences-*.yaml plus every card's declared
+# sentences, 5,942 in all) was STARTED and did NOT finish, so it is not claimed.
 #
 # Read by tools/score-routing.py --sentences. Never reworded to buy back a rank:
 # a sentence here is the instrument.
