@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-WRK-014
 heron-step: 14
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,13 @@ semantic-identity: "turn worksets on or off in one view"
 kind: action
 domain: revit.views
 capability: SET_VIEW_WORKSET_VISIBILITY
-version: 1
+# VERSION 2 (2026-12-21). With hideAllOthers true and no named workset in the
+# model - one mistyped name, or no name at all - version 1 set EVERY user
+# workset to Hidden, so the view went empty; its own case in tests/ says a typo
+# must not do that, and its proof ran the wrong name with hideAllOthers false.
+# Version 2 looks for the names first and, finding none, changes nothing and
+# says so first in `refused`. The proof below is version 1's. NOT RUN.
+version: 2
 source: OFFICIAL
 risk: MODIFY
 # A settings change: after it runs from the chat, the Companion page offers its values
