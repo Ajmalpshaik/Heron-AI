@@ -12,6 +12,16 @@
 // Project1 on 2026-09-25 (row 5b-225) - NEEDS-CHECKING Group RR (RR7) is the
 // look on a real model that the reading holds.
 //
+// VERSION 3 (2026-12-21): THE ZONES OF REVIT 2026 AND 2027 ARE READ TOO. From
+// 2026 an HVAC zone can be a system-zone - a GenericZone holding a list of
+// spaces - and 2027 makes no other kind. It is not in the older zones' category,
+// so version 2 never read one: "0 HVAC zone(s) read", or a selected one named as
+// not a zone. They are read now beside the older ones, their spaces from the
+// zone's own list; one drawn as a sketch holds no list and says so. All of it is
+// reached by name, so nothing changes on 2020 to 2025. Whether an older zone
+// also shows up as a GenericZone has not been seen in Revit; an element is read
+// once whichever way it is found.
+//
 // READ ONLY. Opens no transaction and needs none. CREATE_HVAC_ZONE makes a
 // zone; this only says what each one holds.
 //
@@ -47,6 +57,24 @@ var notZones = new List<ElementId>();
 var findings = new List<string>();
 var lines = new List<string>();
 
+// VERSION 3: the system-zones that hold a list of spaces - Revit 2026 and
+// later. Reached by name, so one source compiles on every release and finds
+// nothing before 2026. An electrical load area is a GenericZone as well and is
+// left out by its domain.
+var genericZone = typeof(Element).Assembly.GetType(typeof(Element).Namespace + ".Analysis.GenericZone");
+var readSpaceIds = genericZone == null ? null : genericZone.GetMethod("GetSpaceIds", Type.EmptyTypes);
+var readDomainData = genericZone == null ? null : genericZone.GetMethod("GetDomainData", Type.EmptyTypes);
+Func<Element, bool> isSystemZone = element =>
+{
+    if (readSpaceIds == null || readDomainData == null || !genericZone.IsInstanceOfType(element)) return false;
+    try
+    {
+        var domain = readDomainData.Invoke(element, null);
+        return domain != null && domain.GetType().Name == "SystemZoneData";
+    }
+    catch (Exception) { return false; }
+};
+
 var zonesCategory = new ElementId(BuiltInCategory.OST_HVAC_Zones);
 var toRead = new List<Element>();
 if (elements == null || elements.Count == 0)
@@ -55,13 +83,22 @@ if (elements == null || elements.Count == 0)
         .OfCategory(BuiltInCategory.OST_HVAC_Zones)
         .WhereElementIsNotElementType()
         .ToElements());
+    if (readSpaceIds != null)
+    {
+        try
+        {
+            foreach (var each in new FilteredElementCollector(doc).OfClass(genericZone).ToElements())
+                if (isSystemZone(each) && !toRead.Any(already => already.Id == each.Id)) toRead.Add(each);
+        }
+        catch (Exception) { }
+    }
 }
 else
 {
     foreach (var element in elements)
     {
         if (element == null) continue;
-        if (element.Category != null && element.Category.Id == zonesCategory)
+        if ((element.Category != null && element.Category.Id == zonesCategory) || isSystemZone(element))
             toRead.Add(element);
         else
             notZones.Add(element.Id);
@@ -91,6 +128,21 @@ foreach (var zone in toRead)
                     spaceNames.Add((space.Number + " " + space.Name).Trim());
     }
     catch { }
+    // VERSION 3: a system-zone's spaces are in its own list.
+    var systemZone = asZone == null && isSystemZone(zone);
+    var noSpaceList = false;
+    if (systemZone)
+    {
+        try
+        {
+            foreach (var id in (IEnumerable<ElementId>)readSpaceIds.Invoke(zone, null))
+            {
+                var space = doc.GetElement(id) as Space;
+                if (space != null) spaceNames.Add((space.Number + " " + space.Name).Trim());
+            }
+        }
+        catch (Exception) { noSpaceList = true; }
+    }
     spaceCounts[zone.Id] = spaceNames.Count;
     if (isDefault) defaultSpaces = spaceNames.Count;
 
@@ -160,7 +212,9 @@ foreach (var zone in toRead)
 
     lines.Add(string.Format("Zone '{0}' (id {1}){2}{3}: {4} space(s){5}. Outdoor air option: {6}.{8} Settings: {7}",
         zone.Name, zone.Id,
-        isDefault ? " - the Default zone, every space no zone was given" : "",
+        isDefault ? " - the Default zone, every space no zone was given"
+            : noSpaceList ? " - a system-zone drawn as a sketch, so Revit holds no list of its spaces"
+            : systemZone ? " - a system-zone" : "",
         string.IsNullOrEmpty(levelName) ? "" : ", level '" + levelName + "'",
         spaceNames.Count,
         spaceNames.Count > 0 ? " - " + string.Join(", ", spaceNames) : "",

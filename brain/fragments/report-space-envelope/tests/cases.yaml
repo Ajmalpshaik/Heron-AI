@@ -29,7 +29,20 @@ positive:
       the linked faces read beyond "outside" or "space", their types carry the
       link's name, and linksSearched is the number of loaded links
 
+  - given: >
+      VERSION 2 - on Revit 2026 or 2027, a system-zone "Zone East" holding two of
+      the Spaces, which are in no older zone
+    expect: >
+      those two Spaces read zone "Zone East" in takeoffJson. Version 1 read null
+      or "Default" for them
+
 negative:
+  - given: >
+      VERSION 2 - a Space in no zone of either kind, on Revit 2026 or 2027
+    expect: >
+      its zone reads as version 1 read it - null, or the project's Default zone -
+      never another Space's system-zone
+
   - given: one window type's Properties open on screen (Analytical Properties)
     expect: >
       its u_w_m2k and shgc in the take-off are the SAME numbers the Properties
