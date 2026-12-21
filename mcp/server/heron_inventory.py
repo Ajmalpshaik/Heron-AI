@@ -38,6 +38,7 @@ import binascii
 from heron_server_core import (NEWLINE, _Image, _ended, _ended_by_reply,   # noqa: E402
                                NOT_RUN, _outcome, binding, pinned, server)
 from heron_session import NotBound                          # noqa: E402
+from heron_pinned_model import _aim_at_pin                  # noqa: E402
 # heron_server_core has loaded heron_brain, which put brain/ on the path.
 from heron_install import install_line                      # noqa: E402
 
@@ -747,7 +748,9 @@ def revit_view_image(view: str = "", elements: str = "", width: int = 1280,
     stay thin. `width`: 320 to 2400 px (default 1280), the longest side.
 
     IT CHANGES NOTHING: temporary views are rolled back, the picture file
-    deleted. revit_views gives a view's name.
+    deleted. revit_views gives a view's name. It pictures the model this chat
+    is pinned to; if another model is in front in Revit it refuses, naming
+    both - bring the pinned model to the front and ask again.
     """
     if _Image is None:
         return _ended("refused",
@@ -776,13 +779,21 @@ def revit_view_image(view: str = "", elements: str = "", width: int = 1280,
     # THE PIN TRAVELS WITH THE REQUEST, as for a selection: given element ids
     # the add-in makes a view before it answers, so the guard has to stand in
     # front of that, not behind it. Empty when this chat has pinned nothing.
-    reply = session.request("capture_view",
-                            op_args={"view": (view or "").strip(),
-                                     "elementIds": (elements or "").strip(),
-                                     "pixelWidth": width,
-                                     "around": region,
-                                     "side": turn,
-                                     "expectProject": pinned.project_information_id or ""})
+    #
+    # AND IT TRAVELS AIMED AT THE PINNED MODEL, not at the window in front
+    # (Constitution 12b): the title and path of the model this chat works on
+    # go with the request, so the add-in pictures THAT model, or refuses
+    # naming both when it is not the one Revit can export (RevitCapture).
+    # Before this the add-in always searched the model in front, and a chat
+    # pinned to a family was told "no view called 'Sheet'" about the project
+    # the modeller clicked. Nothing is added before a pin exists.
+    op_args = {"view": (view or "").strip(),
+               "elementIds": (elements or "").strip(),
+               "pixelWidth": width,
+               "around": region,
+               "side": turn}
+    _aim_at_pin(op_args)
+    reply = session.request("capture_view", op_args=op_args)
     session.close()
     _ended_by_reply("revit_view_image", reply)
 
