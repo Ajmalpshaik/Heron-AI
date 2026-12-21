@@ -61,8 +61,8 @@ output:
     description: >
       Always the same four. That nothing was promoted; what the run count
       counted for; whether a second route was given; and that docs/09
-      s94's table still asks for N successful executions and still says
-      "tracked as Q-9", which D-30 answered - PROPOSALS F21.
+      s94's table still asks for N successful executions, which D-30
+      replaced - the line under the table says so (PROPOSALS F21).
 
 allowed-tools: []
 
