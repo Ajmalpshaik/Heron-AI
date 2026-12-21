@@ -8,6 +8,12 @@ positive:
   - given: a valve at 3400 mm with maxReachHeight 2000 mm
     expect: OUT OF REACH, with the height and the level named
 
+  # VERSION 3 (2026-12-21). NOT RUN.
+  - given: >
+      VERSION 3 - a valve in an uninsulated pipe with an insulated pipe of
+      ANOTHER run crossing its envelope
+    expect: ROOM BLOCKED, naming that pipe and its insulation
+
   - given: a damper with a cable tray running 100 mm from its handle
     expect: ROOM BLOCKED, naming the tray
 
@@ -27,6 +33,13 @@ negative:
       necessarily occupies the space at its connectors, and a version that counts
       it reports every valve in the building as blocked - which is how a check
       gets ignored
+
+  # VERSION 3 (2026-12-21). NOT RUN.
+  - given: >
+      VERSION 3 - a valve in an INSULATED chilled water run, nothing else near it
+    expect: >
+      ROOM clear. Version 2 read BLOCKED by Pipe Insulations - the insulation
+      on the two pipes the valve is joined to
 
   - given: a model where the ceilings are all in a LINK
     expect: >

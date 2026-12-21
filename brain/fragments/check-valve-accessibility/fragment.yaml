@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-CMP-021
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,14 @@ semantic-identity: "can these valves and dampers actually be reached and operate
 kind: filter
 domain: revit.qa
 capability: CHECK_VALVE_ACCESSIBILITY
-version: 2
+# VERSION 3 (2026-12-21) - THE INSULATION ON ITS OWN PIPE DOES NOT BLOCK A VALVE,
+# and back to DRAFT. The pipes joined to the valve were left out of the ROOM
+# question and the insulation on them was not, so every valve in an insulated
+# chilled water run could only read BLOCKED. An insulation or lining is now left
+# out when what it wraps is; one on another run still blocks. And when more than
+# six things are in the way the line says how many more. Found reading the code,
+# NOT RUN in Revit; the proof kept below is version 2's (D-30).
+version: 3
 source: OFFICIAL
 risk: READ
 
