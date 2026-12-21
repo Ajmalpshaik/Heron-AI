@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-SYS-030
 heron-step: 14
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,13 @@ semantic-identity: "give this pipe type the same fittings another one already us
 kind: action
 domain: revit.mep
 capability: COPY_ROUTING_PREFERENCES
-version: 1
+# VERSION 2 (2026-12-21, found reading every card) - the type copied from is one
+# of the TARGET'S OWN KIND: version 1 took the first pipe, duct or flex type of
+# that name, so "Default" could put a duct type's rules on a pipe type. And a
+# group Revit will not rebuild is put back as it was, where version 1 had already
+# cleared it. The C# moved, so DRAFT until it is run again (D-30); version 1's
+# proof below is kept as the record.
+version: 2
 source: OFFICIAL
 risk: MODIFY
 
@@ -104,13 +110,15 @@ contract:
       role: accounting
       type: IList<string>
     - name: notRoutable
-      # Things handed in that are not a pipe or duct type. The evidence it
-      # looked (D-52).
+      # Things handed in that are not a pipe or duct type - and, version 2, a
+      # type for which no type of its own kind has the source's name. The
+      # evidence it looked (D-52).
       role: accounting
       type: IList<string>
     - name: unverified
-      # Groups whose rule count did not read back as asked for. Never counted
-      # as copied.
+      # Groups Revit would not rebuild, or whose rule count did not read back
+      # as asked for. Each is left as it was (version 2) and never counted as
+      # copied.
       role: accounting
       type: IList<string>
     - name: findings

@@ -23,7 +23,29 @@ positive:
       Segments UNTOUCHED - still the target's own segment, not the source's.
       Copying it would silently change what the type is made of
 
+  # VERSION 2, added 2026-12-21. NOT RUN.
+  - given: >
+      a project with a pipe type AND a duct type both called "Default", a pipe
+      type as the target, sourceTypeName "Default"
+    expect: >
+      the PIPE type's rules copied. Version 1 took whichever of the two the
+      search met first
+
 negative:
+  # VERSION 2, added 2026-12-21. NOT RUN.
+  - given: >
+      a pipe type as the target, sourceTypeName the name of a DUCT type that no
+      pipe type has
+    expect: >
+      rulesCopied 0, the target in `notRoutable` naming why, and every group on
+      it as it was
+
+  - given: >
+      a source rule Revit refuses on the target - its group in `unverified`
+    expect: >
+      that group on the target reads the SAME rules as before the run. Version
+      1 had cleared it and left it empty, which inserts no fitting at all
+
   - given: groups "Segments" named explicitly
     expect: >
       Segments IS copied. The exclusion is a default, not a prohibition, and
