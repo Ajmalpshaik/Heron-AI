@@ -10,6 +10,15 @@
 // the shown count; the sentence naming it is added only when it is above 0, so
 // every other answer reads as version 1's.
 //
+// VERSION 3 (2026-12-21) - THE PARAMETER PATH ON REVIT 2026 AND LATER, AND THE
+// SORT PARAMETER BY NAME. From 2026 Revit marks FolderItemInfo.ElementId and
+// BrowserOrganization.SortingParameterId for removal and gives a PATH instead:
+// parameter ids to follow - each one but the last points at another element,
+// and the last is the one grouped or sorted by. 2026 and later follow the path;
+// 2020 to 2025 read the one id as before. And the sort parameter is looked for
+// on every item, not on the first alone: the first view may not carry it, and
+// then version 2 printed "sorted by (parameter -1005166)".
+//
 // READ ONLY. Opens no transaction and needs none.
 //
 // HOW THE PROJECT BROWSER IS ORGANISED, for views and for sheets: the
@@ -43,6 +52,46 @@ Func<Element, ElementId, string> parameterName = (item, id) =>
     return "(parameter " + id + ")";
 };
 
+// VERSION 3: a path of parameter ids, followed from the item. "" when the item
+// does not lead to the last one.
+Func<Element, IList<ElementId>, string> pathName = (item, path) =>
+{
+    if (path == null || path.Count == 0) return "";
+    var at = item;
+    var through = new List<string>();
+    for (var i = 0; i + 1 < path.Count; i++)
+    {
+        Parameter reference = null;
+        foreach (Parameter p in at.Parameters) if (p.Id == path[i]) { reference = p; break; }
+        if (reference == null || reference.StorageType != StorageType.ElementId) return "";
+        through.Add(reference.Definition == null ? "(unnamed)" : reference.Definition.Name);
+        var next = doc.GetElement(reference.AsElementId());
+        if (next == null) return "";
+        at = next;
+    }
+    var last = parameterName(at, path[path.Count - 1]);
+    return through.Count == 0 ? last : last + " (through " + string.Join(", ", through) + ")";
+};
+
+// The parameter one folder level groups by, and the one an organisation sorts by.
+Func<FolderItemInfo, IList<ElementId>> folderPath = folder =>
+{
+#if REVIT2026_OR_GREATER
+    return folder.GetGroupingParameterIdPath();
+#else
+    return new List<ElementId> { folder.ElementId };
+#endif
+};
+Func<BrowserOrganization, IList<ElementId>> sortPath = organization =>
+{
+#if REVIT2026_OR_GREATER
+    return organization.GetSortingParameterIdPath();
+#else
+    return organization.SortingParameterId == ElementId.InvalidElementId
+        ? new List<ElementId>() : new List<ElementId> { organization.SortingParameterId };
+#endif
+};
+
 Action<BrowserOrganization, IEnumerable<Element>, string> describe = (organization, items, kind) =>
 {
     if (organization == null)
@@ -64,7 +113,9 @@ Action<BrowserOrganization, IEnumerable<Element>, string> describe = (organizati
         read++;
         for (var i = 0; i < path.Count; i++)
         {
-            var name = parameterName(item, path[i].ElementId);
+            var name = "";
+            try { name = pathName(item, folderPath(path[i])); } catch { }
+            if (name.Length == 0) name = "(a parameter this item does not carry)";
             if (i >= levels.Count) levels.Add(name);
             else if (levels[i] != name && !levels[i].Contains(name)) levels[i] = levels[i] + " or " + name;
         }
@@ -74,9 +125,18 @@ Action<BrowserOrganization, IEnumerable<Element>, string> describe = (organizati
     var sortBy = "(none)";
     try
     {
-        var first = items.FirstOrDefault();
-        if (first != null && organization.SortingParameterId != ElementId.InvalidElementId)
-            sortBy = parameterName(first, organization.SortingParameterId);
+        var sorting = sortPath(organization);
+        if (sorting != null && sorting.Count > 0 && sorting[sorting.Count - 1] != ElementId.InvalidElementId)
+        {
+            // VERSION 3: the first item that carries it, not the first item.
+            foreach (var item in items)
+            {
+                var name = pathName(item, sorting);
+                if (name.Length == 0) continue;
+                sortBy = name;
+                if (!name.StartsWith("(parameter ", StringComparison.Ordinal)) break;
+            }
+        }
     }
     catch { }
     var order = "";
