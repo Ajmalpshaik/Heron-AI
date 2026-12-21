@@ -42,6 +42,11 @@
 // only when the setting reads as it did before. The definitions are used while
 // the file is the one asked for; the bindings they made live in the document
 // and do not need the setting afterwards.
+//
+// VERSION 3 (2026-12-21) - THE SOURCE IS NEVER A LINK, AND NEVER A GUESS. Same
+// code as TRANSFER_OBJECT_STYLES_BETWEEN_DOCUMENTS version 2 (row 5b-1342).
+// Version 2 took the LAST open project whose title contained the text, without
+// a word when several did, and a loaded link was taken like any open project.
 
 var bound = new List<string>();
 var clashed = new List<string>();
@@ -61,17 +66,33 @@ string dbNamespace = typeof(Document).Namespace;
 
 Document source = null;
 var openTitles = new List<string>();
+var exact = new List<Document>();
+var partial = new List<Document>();
+Func<string, string> bare = text =>
+{
+    var t = (text ?? "").Trim();
+    return t.EndsWith(".rvt", StringComparison.OrdinalIgnoreCase) ? t.Substring(0, t.Length - 4) : t;
+};
 foreach (Document candidate in app.Documents)
 {
     if (candidate == null || candidate.IsFamilyDocument) continue;
+    // A LINKED model is in app.Documents too, under its own title, and is
+    // never a source here.
+    bool linked = false;
+    try { linked = candidate.IsLinked; } catch { }
+    if (linked) continue;
     string title = "";
     try { title = candidate.Title ?? ""; } catch { }
     openTitles.Add(title);
     if (candidate.Equals(doc)) continue;
-    if (wantedTitle.Length > 0 &&
-        title.IndexOf(wantedTitle, StringComparison.OrdinalIgnoreCase) >= 0)
-        source = candidate;
+    if (wantedTitle.Length == 0) continue;
+    if (bare(title).Equals(bare(wantedTitle), StringComparison.OrdinalIgnoreCase))
+        exact.Add(candidate);
+    else if (title.IndexOf(wantedTitle, StringComparison.OrdinalIgnoreCase) >= 0)
+        partial.Add(candidate);
 }
+if (exact.Count == 1) source = exact[0];
+else if (exact.Count == 0 && partial.Count == 1) source = partial[0];
 
 // The binding call, newest signature first.
 var insertMethod = typeof(BindingMap).GetMethods()
@@ -134,6 +155,15 @@ try
     {
         refused = "The shared parameter file Revit has set could not be read, so it could not be put back " +
                   "afterwards - nothing was attempted.";
+    }
+    else if (source == null && exact.Count + partial.Count > 1)
+    {
+        var named = new List<string>();
+        foreach (var d in exact) { try { named.Add(d.Title); } catch { } }
+        foreach (var d in partial) { try { named.Add(d.Title); } catch { } }
+        refused = "'" + sourceDocumentTitle + "' matches " + named.Count + " open projects - " +
+                  string.Join(", ", named.ToArray()) + " - and nothing was bound. Give the source's " +
+                  "whole title.";
     }
     else if (source == null)
     {
