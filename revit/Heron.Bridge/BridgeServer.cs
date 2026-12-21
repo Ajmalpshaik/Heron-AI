@@ -308,6 +308,13 @@ namespace Heron.Bridge
                 {
                     displaced = _active;
                     _active = accepted;
+
+                    // KNOWN AS FINISHING FROM THE MOMENT IT IS NO LONGER THE ACTIVE
+                    // ONE, and taken off by its own continuation when it ends. Added
+                    // after Displace had answered, it could be added once that
+                    // continuation had already run - and then nothing took it off
+                    // until the bridge stopped.
+                    if (displaced != null) _finishing.Add(displaced);
                 }
                 if (displaced != null)
                 {
@@ -323,7 +330,6 @@ namespace Heron.Bridge
                     }
                     else
                     {
-                        lock (_pipeLock) { _finishing.Add(displaced); }
                         _log("A newer connection took the session" + who + ". The one it " +
                              "displaced is waiting on Revit and will close once its answer is written.");
                     }
@@ -374,6 +380,13 @@ namespace Heron.Bridge
                 waiting = next ?? await CreateWaitingPipeAsync(token).ConfigureAwait(false);
                 if (waiting == null) break;
             }
+
+            // THE LAST INSTANCE GOES WITH THE LOOP. Stop disposes the one it
+            // can see; one made here in the same moment it never saw, and that
+            // one went on listening under this bridge's name with nobody
+            // behind it - so a chat that connected after Disconnect and Connect
+            // could reach it and wait for an answer that never came.
+            Dispose(waiting);
         }
 
         /// <summary>
