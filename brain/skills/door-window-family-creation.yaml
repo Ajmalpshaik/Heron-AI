@@ -183,7 +183,7 @@ purpose: |
   STAGE 4 - OBJECT STYLES AND SUBCATEGORIES
   family-creation Stage 4 holds. A door or window adds:
   1. Put each form on Revit's own door and window subcategories.
-     -> SET_FAMILY_FORM_SUBCATEGORY (PROVEN): Frame/Mullion, Panel or Glass.
+     -> SET_FAMILY_FORM_SUBCATEGORY (DRAFT): Frame/Mullion, Panel or Glass.
 
   STAGE 5 - DIMENSIONS AND PARAMETRIC CONTROL
   family-creation Stage 5 holds. A door or window adds:
@@ -220,7 +220,7 @@ purpose: |
   STAGE 9 - MATERIALS AND GRAPHICS
   family-creation Stage 9 holds. A door or window adds:
   1. Plan and elevation symbols instead of the 3D leaf.
-     -> SET_FAMILY_FORM_VISIBILITY (PROVEN): the 3D leaf and frame usually
+     -> SET_FAMILY_FORM_VISIBILITY (DRAFT): the 3D leaf and frame usually
         hidden in PLAN.
      -> DRAW_FAMILY_SYMBOLIC_LINES (PROVEN): the leaf and the SWING ARC on a
         "Plan Swing" subcategory; in elevation, the opening lines on

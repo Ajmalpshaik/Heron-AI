@@ -163,7 +163,7 @@ purpose: |
 
   STAGE 4 - OBJECT STYLES AND SUBCATEGORIES
   family-creation Stage 4, unchanged.
-     -> SET_FAMILY_FORM_SUBCATEGORY (PROVEN).
+     -> SET_FAMILY_FORM_SUBCATEGORY (DRAFT).
 
   STAGE 5 - DIMENSIONS AND PARAMETRIC CONTROL
   family-creation Stage 5 holds: each form locked to its planes.
@@ -240,7 +240,7 @@ purpose: |
   1. Let the family flip once placed, where it must face the other way off
      its host.
      -> ADD_FAMILY_FLIP_CONTROL (PROVEN), left-right or front-back.
-     -> SET_FAMILY_FORM_VISIBILITY (PROVEN), DRAW_FAMILY_SYMBOLIC_LINES
+     -> SET_FAMILY_FORM_VISIBILITY (DRAFT), DRAW_FAMILY_SYMBOLIC_LINES
         (PROVEN), DRAW_FAMILY_FILLED_REGION (DRAFT), LINK_FAMILY_PARAMETER
         (DRAFT) for materials.
 
