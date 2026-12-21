@@ -45,9 +45,10 @@ namespace Heron.Installer.Cli
     /// other flag that would choose. Its --list prints the screen's own
     /// confirmation sentence, which the Setup's uninstaller shows first.
     ///
-    /// NOT RUN. It needs Windows, PowerShell and a Revit; this repository is
-    /// developed on Linux. Everything it decides is in Arguments and in the
-    /// engine, both of which run here. See docs/NEEDS-CHECKING.md.
+    /// An install needs Windows, PowerShell and a Revit, so it does not run
+    /// where Heron is developed. Everything it decides is in Arguments and in
+    /// the engine, which are tested there. It has installed on the owner's
+    /// machines - platform/README.md lists the runs, and what is still owed.
     /// </summary>
     internal static class Program
     {

@@ -230,8 +230,34 @@ namespace Heron.Installer
             return n;
         }
 
-        /// <summary>Add Heron to Claude Code, and say what came of it.</summary>
+        /// <summary>
+        /// Add Heron to Claude Code, and say what came of it.
+        ///
+        /// A SETTINGS FILE WINDOWS WILL NOT OPEN IS SAID, NEVER A CRASH. It is
+        /// another program's file: an editor, a backup or a virus scan can hold
+        /// it, and it can be read-only. This runs after the add-in is already in
+        /// Revit, so letting that out would close the window on an install that
+        /// worked and show the modeller nothing.
+        /// </summary>
         public static ClaudeStep Apply(string heronFolder)
+        {
+            try
+            {
+                return Added(heronFolder);
+            }
+            catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
+            {
+                return new ClaudeStep
+                {
+                    Said = "Heron was NOT added to Claude Code: Windows would not let Heron read or write " +
+                           "Claude's settings, " + SettingsPath() + " (" + e.Message + "). The Revit " +
+                           "add-in is not affected. Close whatever has that file open, then run Heron's " +
+                           "Setup again (or: heron-install --add-to-claude).",
+                };
+            }
+        }
+
+        private static ClaudeStep Added(string heronFolder)
         {
             // A DEVELOPER'S PC FIRST - DeveloperCopy, D-167 amended 2026-11-16.
             // An installed Heron there never becomes Claude Code's Heron: the
@@ -287,8 +313,25 @@ namespace Heron.Installer
             };
         }
 
-        /// <summary>Take Heron out of Claude Code, if it points here. The sentence to show.</summary>
+        /// <summary>
+        /// Take Heron out of Claude Code, if it points here. The sentence to
+        /// show. A file Windows will not open is said, as in Apply.
+        /// </summary>
         public static string Withdraw(string heronFolder)
+        {
+            try
+            {
+                return TakenOut(heronFolder);
+            }
+            catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
+            {
+                return "Heron's entry in Claude Code may still be there: Windows would not let Heron read or " +
+                       "write Claude's settings, " + SettingsPath() + " (" + e.Message + "). Remove the " +
+                       "entry with: claude mcp remove " + ServerName + " -s user";
+            }
+        }
+
+        private static string TakenOut(string heronFolder)
         {
             var path = SettingsPath();
             if (!File.Exists(path)) return null;
@@ -397,13 +440,24 @@ namespace Heron.Installer
 
         /// <summary>
         /// Written beside, then moved over - so an interrupted write leaves the
-        /// old file, never half of a new one.
+        /// old file, never half of a new one. The file beside goes again when the
+        /// move is refused: it holds everything Claude's own settings hold.
         /// </summary>
         private static void Replace(string path, string text)
         {
             var temp = path + ".heron-writing";
-            File.WriteAllText(temp, text);
-            File.Move(temp, path, true);
+            try
+            {
+                File.WriteAllText(temp, text);
+                File.Move(temp, path, true);
+            }
+            catch (Exception)
+            {
+                try { File.Delete(temp); }
+                catch (IOException) { }
+                catch (UnauthorizedAccessException) { }
+                throw;
+            }
         }
     }
 }

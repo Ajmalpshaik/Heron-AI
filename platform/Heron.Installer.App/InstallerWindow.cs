@@ -23,10 +23,9 @@ namespace Heron.Installer.App
     /// no Windows. This reads that model and draws it. If a rule ever appears
     /// in this file it has left the only place it could be checked.
     ///
-    /// NOT RUN. It is WPF and this repository is developed on Linux, so not
-    /// one pixel of it has been drawn. Stage 4's screen recording is owed on
-    /// the owner's machine - rows AB1 to AB7 in docs/NEEDS-CHECKING.md.
-    /// </summary>
+    /// WPF, so it cannot be drawn where Heron is developed. It has been drawn
+    /// and used on the owner's PC, first on 2026-09-21 -
+    /// docs/needs-checking/group-ab.md; platform/README.md has the runs since.
     ///
     /// THE BRAND'S LOOK SINCE 2026-11-07 (D-149): the Heron logo at the top
     /// over a line of the brand's orange, Mist for the page, Ink for the
@@ -35,6 +34,7 @@ namespace Heron.Installer.App
     /// values, kept here because this project may reference neither the
     /// add-in nor Heron.Core; docs/brand/README.md holds the table. What it
     /// draws, and every rule behind it, is unchanged.
+    /// </summary>
     public sealed class InstallerWindow : Window
     {
         // THE BRAND'S COLOURS - docs/brand/README.md, D-149.
