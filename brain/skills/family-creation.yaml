@@ -656,7 +656,8 @@ purpose: |
       (PROVEN) draws a 2D family's lines and refuses a 3D one. A plan or
       elevation symbol is DRAW_FAMILY_SYMBOLIC_LINES (Stage 9); a model line
       is drawn by the modeller by hand.
-    * Reference Lines -> no Heron tool yet (Stage 2 item 3).
+    * Reference Lines -> CREATE_FAMILY_REFERENCE_LINE (PROVEN), in plan (Stage
+      2 item 3).
     * Reference Planes -> CREATE_REFERENCE_PLANES (PROVEN).
     * Nested Families -> Stage 8.
     * Adaptive Components -> ADAPTIVE-FAMILY-CREATION, a method of its own.
@@ -1575,8 +1576,9 @@ purpose: |
   5. Check alignment and locking.
   6. Check family origin.
      -> REPORT_FAMILY_TEMPLATE (PROVEN) for the planes, their Is Reference
-        and the origin; reference lines are not built by Heron (Stage 2 item
-        3); dimensions, constraints and locks are shown by Stage 11.
+        and the origin. A reference line: what CREATE_FAMILY_REFERENCE_LINE
+        read back when it made it (Stage 2 item 3), and Stage 11 turning it;
+        dimensions, constraints and locks are shown by Stage 11 too.
   D. Connector verification
   Verify every connector individually.
      -> REPORT_FAMILY_CONNECTORS (PROVEN), against Stage 7's list.
@@ -1887,7 +1889,8 @@ purpose: |
   2. Collect all supplied dimensions.
      -> Stage 0 items 6 to 11 - first where the sizes come from (a
         submittal, the maker's data on the internet, or typical sizes from
-        the pictures - asked, item 6), then the one list, its groups, its
+        the pictures - in item 6's order, the internet used without asking,
+        section 0 c), then the one list, its groups, its
         connectors and their sizes; typical proportions marked typical, and
         the build as detailed as the pictures whatever the source.
   3. Save the family.

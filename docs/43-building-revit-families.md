@@ -672,7 +672,7 @@ project; non-shared ones act as one unit with their host. A nested parameter is 
 host parameter of the same kind - the Associate Family Parameter button - and one host parameter may drive
 many. Heron's tools for it are [Group BR](needs-checking/group-br.md)'s and `ADD_FAMILY_TYPE_PARAMETER`.
 
-**Reference lines and angles - where the API stops, and why Heron stops with it.** **SOURCED:** a part that
+**Reference lines and angles - where the API stops.** **SOURCED:** a part that
 rotates - a door leaf, a louvre blade, a lamp head - is built on a REFERENCE LINE, not a plane: its end can be
 locked as a hinge, an angular dimension to it is labelled with an Angle parameter, and the line carries its own
 work planes - one along it, one across it and one at each end - that the part is modelled on. **API:** the line
@@ -680,8 +680,14 @@ itself can be made (`NewModelCurve`, then `ModelCurve.ChangeToReferenceLine`, ev
 labelled (`NewAngularDimension` in a family, `Dimension.FamilyLabel`). **But no documented call gives a
 reference to one of the line's own planes**, so no form can be put on one. **SOURCED:** the only route found,
 by a forum user's trial, builds such a reference out of the line's stable representation with a numeric suffix -
-a string Autodesk's own remarks say is not meant to be parsed. Heron does not build on an undocumented string;
-reference-line angles stay **NOT YET**, recorded in [row 5b-280](FRAGMENT-ISSUES.md). The documented route to a
+a string Autodesk's own remarks say is not meant to be parsed. Heron did not build on it at first
+([row 5b-280](FRAGMENT-ISSUES.md)). **Built 2026-12-12, for a line in plan:**
+[`CREATE_FAMILY_REFERENCE_LINE`](../brain/fragments/create-family-reference-line/fragment.yaml) draws the line, labels
+its angle and names its four planes, and `CREATE_FAMILY_FORMS` sketches on them - by that same string, with each plane
+checked against the line before it is used - after an angled plane jammed at 90 degrees on the owner's elbow
+([row 5b-2256](fragment-issues/row-5b-2256.md); proved on Revit 2024, Revit 2020 owed,
+[Group SW](needs-checking/group-sw.md)). A pivot in an elevation, or one that tilts out of the plan, is still
+**NOT YET**. The documented route to a
 bend whose angle the types choose is a REVOLVE whose end angle is linked to an Angle parameter
 (`LINK_FAMILY_PARAMETER`). **SOURCED:** since 2019 users report errors at angles below 0 or above 180
 degrees with the line's end locked.
@@ -837,7 +843,7 @@ Source category with `ElementTransformUtils` and reads the transform back (**UNS
 
 | Not built | Why |
 |---|---|
-| A part that rotates about a reference line | No documented call gives a reference line's planes (§9) |
+| A part that rotates about a reference line | **Built 2026-12-12 for a line in plan** - `CREATE_FAMILY_REFERENCE_LINE` (§9). Still not built: a pivot in an elevation, or one that tilts out of the plan |
 | A label in a tag, symbol or title block | Revit's API cannot make one on any release, and cannot change what one shows (§8.3a). **Built 2026-10-21, DRAFT that day:** `REPORT_FAMILY_LABELS` reads them (their parameters on 2027 only), `SET_FAMILY_LABEL_LAYOUT` moves and sizes them, `COPY_ELEMENTS_BETWEEN_DOCUMENTS` with `labels=true` copies them from a seed family of the same category (§8.3b) - owed Group IJ |
 | Setting a pattern-based panel's tile pattern | `CurtainPanelTilePattern` is read-only (§7) |
 | A point hosted on a line at a ratio; a profile on a point's plane | **Built 2026-10-02** - `PLACE_ADAPTIVE_POINTS` hosts points on a line (`NewPointOnEdge`) or on a point's own plane (`PointOnPlane.NewPointOnPlane`), and `CREATE_CONCEPTUAL_FORM` sweeps a profile along a path (`NewSweptBlendForm`) - the two-point beam; owed BV19 and BV20 |

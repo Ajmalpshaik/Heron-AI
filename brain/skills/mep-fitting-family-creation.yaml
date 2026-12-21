@@ -237,7 +237,8 @@ purpose: |
   STAGE 2 - REFERENCE FRAMEWORK
   1. THE ORIGIN IS WHERE THE CONNECTOR AXES MEET: an elbow's two centre
      lines, a tee's run and branch. Each end gets a reference plane, labelled
-     by its centre-to-end length.
+     by its centre-to-end length - but an ELBOW'S SECOND END, which turns with
+     Angle, is a reference line (Stage 3 item 2), never a plane.
      -> CREATE_REFERENCE_PLANES (PROVEN); SET_FAMILY_PLANE_REFERENCE (PROVEN),
         Heron's default gray for every plane the build adds;
         LABEL_FAMILY_DIMENSION (DRAFT).
@@ -271,13 +272,23 @@ purpose: |
        revolve turns it about that axis through Angle. Which way a part-turn
        sweeps is Revit's rule, read back in the extent and never predicted -
        REPORT_FAMILY_FORMS (PROVEN) says where the second end landed.
-     * BUILD AN ELBOW AT 90 DEGREES. Heron's reference planes run along the
-       family's own axes only, and ADD_FAMILY_CONNECTOR finds a face by the
-       named plane it lies on - so the second end face lies on a plane only
-       while Angle is 90. Set Angle to 90 (SET_FAMILY_TYPE_VALUES), place both
-       connectors (Stage 7), then let the arc follow Angle; FLEX_FAMILY at
-       other angles shows whether the connector rides the face (Group JH,
-       JH4).
+     * BUILD AN ELBOW AT 90 DEGREES, ITS SECOND END ON A REFERENCE LINE. A
+       plane turned with Angle lies on the centre plane at 90, and Revit will
+       not turn it off again (row 5b-2256, Revit 2024). Set Angle to 90
+       (SET_FAMILY_TYPE_VALUES), then
+       -> CREATE_FAMILY_REFERENCE_LINE (PROVEN), as family-creation Stage 2
+          item 3: from the origin, along the second leg, its length the
+          centre-to-end. The second hub is sketched on "Reference Line <id>
+          End" while it is square, and its connector goes on the hub with
+          form= and facing= (Stage 7). Proved on Revit 2024: hub and
+          connector turned with the line at 60, 45, 22.5 and 11.25 degrees
+          and back to 90 (Group SW; Revit 2020 not run).
+       WHICH SIDE THE ANGLE IS MEASURED FROM is in the answer - "+X" means a
+       smaller value turns the line toward +X, right for an elbow whose first
+       end faces -X, as the proof's did. With the first end facing +X, as
+       written above, the line must turn the other way: its angle parameter
+       is one of its own, 180 degrees less Angle by formula - worked out, not
+       run in Revit, so FLEX_FAMILY at the smallest angle shows it.
   3. A RECTANGULAR DUCT ELBOW is the same arc swept.
      -> CREATE_FAMILY_FORMS (PROVEN), a kind=sweep row: the profile Width by
         Height on the first end face, Width lying IN the plane of the turn
@@ -551,6 +562,8 @@ needs:
   # in front too.
   - SET_FAMILY_FORMULA
   - CREATE_REFERENCE_PLANES
+  # An elbow's second end, which turns with Angle - Stage 3 item 2.
+  - CREATE_FAMILY_REFERENCE_LINE
   - LABEL_FAMILY_DIMENSION
   - CREATE_FAMILY_FORMS
   # CREATE_FAMILY_SWEEP was listed here until 2026-11-01, when it was merged into CREATE_FAMILY_FORMS.
@@ -601,6 +614,12 @@ needs:
   - REPORT_FAMILY_TABLES_IN_PROJECT
   - FIT_MEP_JOINTS
 
+# Served with its status and never offers this method: a tool a stage uses
+# along the way (heron_skill.methods_for, row 5b-2090). Added 2026-12-21; the
+# card is of 2026-12-12 (row 5b-2256), later than this method.
+not-offered-by:
+  - CREATE_FAMILY_REFERENCE_LINE
+
 preconditions:
   - a family document is open in the Family Editor, started by the modeller from a fitting or Generic Model template - or made by CREATE_FAMILY_DOCUMENT from the template and the .rfa path the modeller names; Heron never picks a template or a path itself
   - the fitting kind, its sizes or its size table, and every parameter name have been given for THIS request
@@ -623,7 +642,8 @@ note: >
   in their order, each pointed at rather than copied, the Heron capability
   and its status under every step, every earlier rule under the stage it
   belongs to, and SET_ROUTING_PREFERENCE's old "DRAFT when this was written"
-  hedge taken out - its card is PROVEN at version 2. Every step is DRAFT
+  hedge taken out - its card was PROVEN at version 2 that day, and has been
+  given more since (modes add and size, Stage 12). Every step is DRAFT
   until it has been run on a real family with a negative case (D-30).
 
 # The words a request must say, one at least, for this method to be offered
