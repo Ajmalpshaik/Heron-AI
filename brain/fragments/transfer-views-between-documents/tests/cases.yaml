@@ -58,6 +58,20 @@ negative:
       the templates in `copied` with their full filter count. The two
       fragments compose, and this is the order to run them in
 
+  # VERSION 2 (2026-12-21). NOT RUN. Each fails on version 1.
+  - given: >
+      version 2 - two open projects whose titles both contain the
+      sourceDocumentTitle given, neither equal to it
+    expect: >
+      nothing copied, and `refused` naming both and asking for the whole
+      title. Version 1 took whichever Revit listed last
+  - given: >
+      version 2 - this project holds a loaded link called "Tower ARC", no
+      project of that title is open, and sourceDocumentTitle is "Tower ARC"
+    expect: >
+      `refused` listing the open projects WITHOUT the link, and nothing
+      copied. Version 1 took the link as the source
+
 second_route:
   - >
     open a transferred legend or drafting view and look at it. A view with the
