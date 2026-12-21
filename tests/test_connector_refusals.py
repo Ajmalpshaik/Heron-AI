@@ -30,7 +30,11 @@ refusals inside the SubTransaction: rolled back, nothing kept, the words in
 `refused`. This pins that, so undoing it turns this red.
 
 WHAT IT CHECKS
-  1. The card is PROVEN at version 11 (promoted 2026-12-10, PR #1990).
+  1. The card is live and at version 11 or later: version 11 brought the
+     refusals (PROVEN 2026-12-10, PR #1990). Version 12 changed the C# again
+     - ids by number, and a warning about a face that is not round - so it is
+     DRAFT until proved again. Whether a status is earned is the proof gate's
+     question, not this test's; checks 2 to 6 read the C# that is there now.
   2. Cases (a), (b) and (c) set `refused`; none of them throws.
   3. The ties run inside the SubTransaction, before it commits, and a tie
      Revit will not make sets `refused` rather than throwing.
@@ -96,14 +100,14 @@ def code_of():
     return re.sub(r"\s+", " ", "".join(out))
 
 
-print("1. The card: PROVEN at version 11")
+print("1. The card: live, at version 11 or later")
 card = read("fragment.yaml")
 status = re.search(r"^heron-status:\s*(\S+)", card, re.M)
 version = re.search(r"^version:\s*(\d+)", card, re.M)
 status = status.group(1) if status else None
 version = int(version.group(1)) if version else None
-check(status == "PROVEN" and version == 11,
-      "add-family-connector is PROVEN at version 11 (read %s %s)" % (status, version))
+check(status in ("PROVEN", "DRAFT") and version is not None and version >= 11,
+      "add-family-connector is live at version 11 or later (read %s %s)" % (status, version))
 
 code = code_of()
 throws = re.findall(r"throw new \w+\((.*?)\);", code)
