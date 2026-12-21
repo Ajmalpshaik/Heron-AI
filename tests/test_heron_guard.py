@@ -40,6 +40,9 @@ WHAT THIS PROVES, and every one of these is a way a hook becomes decoration:
      loaded the skill had no guard. The settings entry is checked, the
      frontmatter is checked to declare nothing (two copies would run twice),
      and the exact command the settings give is run under bash.
+  6a. IT REFUSES WHEN IT CANNOT START. With no Python on the PATH, or one that
+     stops with an error, the wired command exits 2 and says what to do; the
+     host is told to block on a time-out; and HERON_GUARD=off still opens it.
   7. EVERY DECISION IS WRITTEN DOWN, AND THE DIARY CANNOT CHANGE ONE. A deny,
      an allow and a crash are one line each in the hooks' diary; a diary that
      cannot be written leaves every decision exactly as it was.
@@ -293,6 +296,93 @@ def card_case():
         shutil.rmtree(home, ignore_errors=True)
 
 
+def cannot_start_case(command, entry, vendor):
+    """The guard that cannot START refuses too - a crash inside it already did.
+
+    Until 2026-12-22 a PC with Python missing or broken ran no guard at all:
+    the command ended with 127, and the host lets a call through on any exit
+    but 2 (code.claude.com/docs/en/hooks, "Block the action when a hook
+    fails"). `onFailure: block` is the host's own answer (Claude Code 2.1.295
+    and later) and is all there is for a hook that timed out; the exit 2 is
+    this command's, so an older host refuses as well.
+    """
+    check(entry.get("onFailure") == "block",
+          "settings.json tells the host to block when the guard fails or "
+          "times out (onFailure: block)")
+    shell = shutil.which("sh") or shutil.which("bash")
+    if os.name == "nt" or not shell or not command:
+        print("  note  a guard that cannot start was not run: no sh here, or "
+              "Windows")
+        return
+    asked = json.dumps({"tool_input": {"file_path": "brain/x.py",
+                                       "content": "using %s.DB;" % vendor}})
+    fine = json.dumps({"tool_input": {"file_path": "brain/x.py",
+                                      "content": "x = 1"}})
+    place = tempfile.mkdtemp(prefix="heron-guard-nopython-")
+
+    def under(path, payload, **extra):
+        # No git on this PATH either, so the script is found from
+        # $CLAUDE_PROJECT_DIR, as it is in a folder that is no repository.
+        where = dict(os.environ, PATH=path, CLAUDE_PROJECT_DIR=ROOT,
+                     LOCALAPPDATA=QUIET, XDG_DATA_HOME=QUIET,
+                     HERON_KNOWLEDGE="")
+        where.pop("HERON_GUARD", None)
+        where.update(extra)
+        return subprocess.run([shell, "-c", command], input=payload,
+                              capture_output=True, text=True, env=where)
+
+    def stub(name, body):
+        folder = os.path.join(place, name)
+        os.makedirs(folder)
+        path = os.path.join(folder, "python")
+        with io.open(path, "w", encoding="utf-8", newline="\n") as handle:
+            handle.write("#!%s\n%s\n" % (shell, body))
+        os.chmod(path, 0o755)
+        return folder
+
+    try:
+        empty = os.path.join(place, "empty")
+        os.makedirs(empty)
+        got = under(empty, asked)
+        check(got.returncode == 2,
+              "with NO Python on the PATH the wired command exits 2, which "
+              "blocks on every host (it was 127, which lets the call through)")
+        check("python --version" in got.stderr and "REFUSED" in got.stderr
+              and "HERON_GUARD" in got.stderr,
+              "and it says why, how to check Python, and that the person has "
+              "an off switch")
+        for word in ("off", "OFF", "0", "false"):
+            got = under(empty, asked, HERON_GUARD=word)
+            check(got.returncode == 0 and not got.stderr.strip()
+                  .startswith("Heron's"),
+                  "and HERON_GUARD=%s still opens it when Python is what "
+                  "broke - the switch is not only inside the script" % word)
+        for word in ("on", "", "no"):
+            got = under(empty, asked, HERON_GUARD=word)
+            check(got.returncode == 2,
+                  "but HERON_GUARD=%r is not the switch, as in the script"
+                  % word)
+        got = under(stub("broken", "exit 49"), asked)
+        check(got.returncode == 2 and "code 49" in got.stderr,
+              "a Python that starts and stops with an error (49 is the "
+              "Windows Store stub under Git Bash) is refused too")
+        real = os.path.dirname(sys.executable)
+        if os.path.exists(os.path.join(real, "python")) or \
+                os.path.exists(os.path.join(real, "python3")):
+            got = under(real, fine)
+            check(got.returncode == 0 and not got.stdout.strip()
+                  and not got.stderr.strip(),
+                  "and with Python there, an ordinary edit still passes in "
+                  "silence")
+            got = under(real, asked)
+            check(got.returncode == 0
+                  and verdict_of(got.stdout.strip()) == "deny",
+                  "and a forbidden one is refused by the script itself, with "
+                  "its own reason")
+    finally:
+        shutil.rmtree(place, ignore_errors=True)
+
+
 def main():
     print("The boundary hook")
     print("=" * 70)
@@ -514,6 +604,7 @@ def main():
     else:
         print("  note  the settings command was not run: no bash here, or "
               "Windows - a real session on the PC proves that half")
+    cannot_start_case(command, entry, vendor)
 
     print()
     print("8. Every decision is one line in the hooks' diary - and cannot change one")
