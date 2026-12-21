@@ -52,6 +52,19 @@ OTHER = "acquire-coordinates"
 FAILURES = []
 
 
+def set_endings(folder, ending):
+    """Rewrite every file under `folder` with one kind of line ending."""
+    for here, _dirs, files in os.walk(folder):
+        for name in files:
+            if name.startswith("."):
+                continue
+            full = os.path.join(here, name)
+            with open(full, "rb") as fh:
+                raw = fh.read().replace(b"\r\n", b"\n")
+            with open(full, "wb") as fh:
+                fh.write(raw.replace(b"\n", ending))
+
+
 def check(condition, what):
     print("  %-5s %s" % ("ok" if condition else "FAIL", what))
     if not condition:
@@ -100,7 +113,16 @@ def main():
         check(ok, "use() puts the fixed tool in use: %s" % said.split(" - ")[0])
         copy = os.path.join(local, SAMPLE)
         check(os.path.isfile(os.path.join(copy, LOCAL.STAMP)), "the copy is stamped")
-        check(status_of(copy) == "DRAFT", "the copy is DRAFT, so every change is asked")
+        check(status_of(copy) == "DRAFT", "the copy is DRAFT")
+        check("only while Ask to Keep is on" in said and "shown in Revit behind" not in said,
+              "use() says a change is asked Keep or Discard only while Ask to Keep is on "
+              "(D-249, row 5b-2324)")
+        with open(os.path.join(work_cards, SAMPLE, "fragment.yaml"), "rb") as fh:
+            source_crlf = b"\r\n" in fh.read()
+        with open(os.path.join(copy, "fragment.yaml"), "rb") as fh:
+            copy_bytes = fh.read()
+        check((b"\r\n" in copy_bytes) == source_crlf and b"heron-status: DRAFT" in copy_bytes,
+              "the copy's fragment.yaml keeps the source's own line endings (row 5b-2325)")
         check(status_of(os.path.join(main_cards, SAMPLE)) == "PROVEN",
               "the main folder's card is not written")
         check(LOCAL.card_folder(main_cards, SAMPLE) == copy,
@@ -150,6 +172,22 @@ def main():
               "the fix merged (main's card is the same tool, any status): MERGED")
         check(LOCAL.card_folder(main_cards, SAMPLE) == os.path.join(main_cards, SAMPLE),
               "and main's card is read")
+        # Row 5b-2325: a Windows checkout (core.autocrlf) holds the merged card
+        # CRLF while the copy from a worktree is LF, or the other way round -
+        # every file of it, not only fragment.yaml. Still the same tool.
+        for main_end, copy_end in ((b"\r\n", b"\n"), (b"\n", b"\r\n")):
+            set_endings(os.path.join(main_cards, SAMPLE), main_end)
+            set_endings(os.path.join(local, SAMPLE), copy_end)
+            state = dict((n, s) for n, s, _w, _st in LOCAL.report(main_cards))
+            check(state.get(SAMPLE) == LOCAL.MERGED,
+                  "main's card %s, the copy %s, every file: still MERGED"
+                  % ("CRLF" if main_end == b"\r\n" else "LF",
+                     "CRLF" if copy_end == b"\r\n" else "LF"))
+        append(os.path.join(main_cards, SAMPLE, "impl", "any", "fragment.cs"),
+               "\n// changed in review\n")
+        state = dict((n, s) for n, s, _w, _st in LOCAL.report(main_cards))
+        check(state.get(SAMPLE) == LOCAL.STEPPED_ASIDE,
+              "a real change to main's card, endings apart: STEPPED ASIDE")
         append(os.path.join(main_cards, OTHER, "fragment.yaml"), "\n")
         shutil.copytree(os.path.join(main_cards, OTHER), os.path.join(local, OTHER))
         append(os.path.join(local, OTHER, "impl", "any", "fragment.cs"), "\n// a fix of its own\n")

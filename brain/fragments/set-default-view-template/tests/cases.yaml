@@ -1,0 +1,44 @@
+# D-30: the negative case is what catches "succeeded and did nothing".
+# Arranged on a NEW project from Revit's default Mechanical template: it has
+# the floor plan "1 - Mech" and no model elements. Read its view templates
+# first (SELECT_VIEW_TEMPLATES) and take one that is a FLOOR PLAN template for
+# the positive, one that is not for the negative.
+
+positive:
+  - given: views = 1 - Mech, templateName = a floor plan view template the project has
+    expect: >
+      typesSet 1, viewTypes "Floor Plan: was <old>, now <template>"; the
+      Floor Plan type's Type Properties show it under "View Template applied
+      to new views", and a new floor plan made afterwards carries it. "1 -
+      Mech" itself keeps the template it had
+
+  - given: views = 1 - Mech, templateName = none
+    expect: >
+      typesSet 1 when the type had a template, its line "now <none>"; a new
+      floor plan made afterwards has no view template
+
+  - given: the same call run twice
+    expect: >
+      the second run typesSet 0, the type in `alreadySo`, nothing written
+
+negative:
+  - given: views = 1 - Mech, templateName = a 3D view or section template the project has
+    expect: >
+      typesSet 0, `refused` "Floor Plan: no view template named ... fits this
+      view type", `validTemplates` listing the floor plan templates, and the
+      type's "View Template applied to new views" unchanged
+
+  - given: views = a view template's name instead of a view
+    expect: >
+      refused as a view template, nothing written
+
+  - given: views = 1 - Mech, templateName left blank
+    expect: >
+      refused "no view template named", nothing written - a blank never
+      takes a template off; that is asked for with "none"
+
+second_route:
+  - >
+    Revit's own Type Properties of the Floor Plan view type - "View Template
+    applied to new views" - and View > Floor Plan: the new plan's Properties
+    show the template. Neither is this fragment reading itself back
