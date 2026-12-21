@@ -18,7 +18,7 @@ risk: MODIFY
 # every step, verify, report, the rules. Every rule the method held before is
 # under the step it belongs to, its numbered steps 0 to 6 keep their numbers,
 # and the purpose is a literal block, so it is served line for line as written
-# here. CREATE_SHEETS is PROVEN at version 6 (its proof of 2026-11-26), so the
+# here. CREATE_SHEETS was PROVEN at version 6 (its proof of 2026-11-26), so the
 # command-line preview and the try-once this method gave while it was DRAFT
 # are now one short note at the end of the stages: heron_sheet_list prints
 # the commands itself whenever the card is not PROVEN.
@@ -97,7 +97,7 @@ purpose: |
         will be SKIPPED, not changed; its notFound are the numbers still
         free. Say which, in one line.
   3. PREVIEW - NOTHING KEPT.
-     -> CREATE_SHEETS (PROVEN) through revit_change with the tool's
+     -> CREATE_SHEETS (DRAFT) through revit_change with the tool's
         `sheets=` value, `titleBlockName` when it is needed, and
         previewOnly=true: it makes every sheet and TAKES EACH ONE BACK, so
         the preview is the run itself.
@@ -140,7 +140,7 @@ purpose: |
        Revit (built, not yet run in Revit - Group NP): check it, and say
        which it will be; where its line says that Revit's Heron does not
        say, or could not be read, ask the modeller.
-     -> CREATE_SHEETS (PROVEN) through revit_change: the same values as
+     -> CREATE_SHEETS (DRAFT) through revit_change: the same values as
         step 3, without previewOnly.
      * Then say what came back, in Revit words: how many sheets were made
        and values set; the rows not made and why (a number already used,
