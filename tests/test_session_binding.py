@@ -159,6 +159,36 @@ def main():
         check("no longer safe to assume" in str(unbound),
               "ASSUMED + a second appears -> ASKS, because they never chose")
 
+    # --- a number means the list it was read from ---------------------------
+    # The list is built live, so a Revit opened or closed between the list and
+    # the answer moved every number after it: "2" bound the wrong Revit.
+    c = FakeSession(1500, "2025")
+    for how in ("the picker", "revit_health's own list"):
+        binding = SessionBinding()
+        stage(binding, [a, b])
+        if how == "the picker":
+            binding.describe([a, b])
+        else:
+            binding.offered([a, b])
+        stage(binding, [a, c, b])
+        check(binding.choose("2").pid == b.pid,
+              "%s: a third Revit opened in between - 2 is still the one shown as 2" % how)
+        binding.offered([a, b])
+        stage(binding, [b, c])
+        binding.forget()
+        try:
+            landed = binding.choose("1")
+            failures.append("%s: 1 had closed, and it bound session %s" % (how, landed.pid))
+        except NotBound as unbound:
+            check("has closed" in str(unbound) and "Nothing has been sent" in str(unbound)
+                  and binding.pid is None,
+                  "%s: the Revit shown as 1 has closed -> says so and binds nothing" % how)
+        check(binding.choose("2").pid == c.pid,
+              "%s: and the list given with that answer is the one the next number means" % how)
+    binding = SessionBinding()
+    stage(binding, [a, b])
+    check(binding.choose("2").pid == b.pid, "a number before any list was shown reads the live one")
+
     # --- the picker tells the truth about other chats (Step 6's lease) ------
     binding = SessionBinding()
     stage(binding, [FakeSession(100, "2024"), FakeSession(200, "2020", held_by_other=True)])

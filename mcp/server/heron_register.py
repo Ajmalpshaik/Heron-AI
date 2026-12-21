@@ -259,7 +259,7 @@ def main(argv):
     print("=" * 72)
 
     server = {"name": "heron", "version": "0.4.0", "needs_addin": "0.4",
-              "command": "python mcp/server/heron_server.py"}
+              "command": "python mcp/server/heron_mcp_server.py"}
     signed = {"by": "ajmal", "at": "2026-09-14T12:00Z"}
 
     answer = register(server, addins={"2024": "0.4.0", "2025": "0.4.1"},

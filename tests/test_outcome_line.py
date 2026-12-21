@@ -102,10 +102,12 @@ WHAT IT PROVES
      character, what the door's own body returned - every sentence, in the
      same order.
 
-  6. WHERE A HOST THAT READS STRUCTURE FINDS IT. Through the SDK's own
-     dispatch the same word is `outcome` in the structured content beside
-     `result`; the output schema a host is listed is unchanged; and no
-     outcome is flagged `isError` - a refusal is Heron working.
+  6. ONE COPY OF THE REPLY, AND THE WORD BESIDE IT. Through the SDK's own
+     dispatch a reply is its text, line breaks and all, with no second copy
+     as structured content - the copy a host showed its model as one escaped
+     line until 2026-12-21; the same word is `heron/outcome` in the result's
+     `_meta`; no output schema is listed; and no outcome is flagged
+     `isError` - a refusal is Heron working.
 
   7. NOTHING ELSE MOVED. The Companion's activity line still shows the
      reply's own first sentence and the label the tool gave; the page's and
@@ -2371,12 +2373,14 @@ def breaks_after_sending(stage, cases, replies, core):
 
 async def through_the_sdk(stage, cases, picked):
     print()
-    print("6. Through the SDK's own dispatch: structured, and never an error")
+    print("6. Through the SDK's own dispatch: the text once, its word in _meta, never an error")
     module = stage.module
     server = module.server
 
     def parts(result):
-        """(text, structured content, flagged as an error) - 1.x and 2.x."""
+        """(text, structured content, `_meta`, flagged as an error) - 1.x and
+        2.x. `_meta` is None where the SDK hands back the content blocks alone,
+        as 1.x does: there is nowhere for it, and the text is the outcome."""
         structured = None
         if isinstance(result, tuple) and len(result) == 2 and isinstance(result[1], dict):
             result, structured = result
@@ -2389,7 +2393,8 @@ async def through_the_sdk(stage, cases, picked):
                           or getattr(result, "structuredContent", None))
         flagged = bool(getattr(result, "is_error", False)
                        or getattr(result, "isError", False))
-        return text, structured, flagged
+        meta = (getattr(result, "meta", None) or {}) if hasattr(result, "meta") else None
+        return text, structured, meta, flagged
 
     wanted = ("kept", "refused", "rollback", "lost", "running", "answered", "not run",
               "raised", "unrecognised", "not answered", "dry run",
@@ -2414,14 +2419,14 @@ async def through_the_sdk(stage, cases, picked):
         finally:
             sys.stderr = had
             stage.unpatch()
-        text, structured, flagged = parts(result)
-        structured = structured if isinstance(structured, dict) else {}
-        check(stated(text) == case.word and structured.get("outcome") == case.word,
-              "%-13s %-15s the text says it and so does structured `outcome` - "
-              "found %r" % (case.door, case.word, structured.get("outcome")))
-        check(structured.get("result") == text,
-              "              and `result` is still the whole reply, as the SDK "
-              "has always sent it")
+        text, structured, meta, flagged = parts(result)
+        word = case.word if meta is None else meta.get("heron/outcome")
+        check(stated(text) == case.word and word == case.word,
+              "%-13s %-15s the text says it and so does `_meta` - found %r and %r"
+              % (case.door, case.word, stated(text), word))
+        check(structured is None and "\n" in text,
+              "              and the reply is sent once, as text with its own line "
+              "breaks - no structured copy, found %r" % (structured,))
         check(not flagged,
               "              and it is NOT flagged isError - the tool worked, "
               "whatever Revit answered")
@@ -2431,19 +2436,19 @@ async def through_the_sdk(stage, cases, picked):
         tool = listed.get(door)
         schema = (getattr(tool, "outputSchema", None)
                   or getattr(tool, "output_schema", None) or {})
-        check(tool is not None and sorted((schema.get("properties") or {})) == ["result"]
-              and schema.get("additionalProperties") is not False,
-              "%s is listed with the output schema it always had - `result`, and "
-              "nothing that forbids a key beside it" % door)
+        check(tool is not None and not schema,
+              "%s is listed with no output schema, so no host waits for a "
+              "structured copy - found %r" % (door, schema))
 
     stage.fresh(dict(READ_OK))
     try:
         # heron_version: revit_health joined the list (row 5b-1945).
         health = await server.call_tool("heron_version", {})
-        _text, structured, _flag = parts(health)
-        check(isinstance(structured, dict) and "outcome" not in structured,
-              "a tool that is not a door gets no `outcome` in its structured "
-              "content")
+        text, structured, meta, _flag = parts(health)
+        check(text.startswith("Heron ") and structured is None
+              and "heron/outcome" not in (meta or {}),
+              "a tool that is not a door is sent once too, and its `_meta` "
+              "carries no outcome word")
     except Exception as exc:                                    # noqa: BLE001
         check(False, "heron_version could not be called: %s: %s"
               % (type(exc).__name__, exc))

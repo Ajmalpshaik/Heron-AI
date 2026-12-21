@@ -413,6 +413,7 @@ def revit_health() -> str:
     if live:
         lines.append("Revit is connected." if len(live) == 1
                      else "%d Revit sessions are connected." % len(live))
+        binding.offered(live)        # the numbers below are what a "2" will mean
         for index, b in enumerate(live, 1):
             # Numbered, so the user can answer "1" rather than read back a
             # process id. Which one is in use is stated, not implied.
@@ -1672,8 +1673,8 @@ def _gate_steps(root, steps, dry_run):
     """
     D-195: every step of a server-built change gated as if it were sent alone,
     by the same checks revit_change makes of its own card - known, below no
-    floor, a risk Heron can read, PROVEN with a proof no older than its code
-    (Article 11), code and a readable contract, and no value it does not
+    floor, a risk Heron can read, a card that could be read (its status is a
+    label, D-249), code and a readable contract, and no value it does not
     declare. Returns (the steps as the add-in reads them, the highest
     operation among them, a refusal or None). Nothing is sent from here.
     """
@@ -1904,7 +1905,7 @@ def revit_change(capability: str = "", values: str = "",
     # and the one every proof was taken on. So it can only keep LESS than the
     # call without it (Golden Rule 19): nothing a chat sets here raises what
     # it may do, and every refusal below stands for it unchanged - the Changes
-    # switch in the add-in, the PROVEN rule, the pin.
+    # switch in the add-in, the pin.
     #
     # ONLY FOR A JOB A ROLLBACK TAKES BACK WHOLE. A rollback returns what
     # Revit's transactions hold and nothing else: an export, a save or a sync
@@ -2715,6 +2716,25 @@ def _table_line(rows):
     return ";".join("|".join(quote(str(field), safe="") for field in row) for row in rows)
 
 
+def _not_kept(reply):
+    """
+    True when a panel's write came back `ok` and is NOT in the model: the
+    modeller pressed Discard - or closed the box, or it could not be shown -
+    while Ask to Keep was on (D-126). The run worked, so the add-in answers
+    `ok`, and every count its card left is of a change Revit no longer holds.
+    revit_change says so by its verdict; a panel that read `ok` alone told the
+    modeller the heads were placed and the loads written.
+    """
+    return isinstance(reply, dict) and bool(reply.get("asked")) and not reply.get("kept")
+
+
+def _rolled_back(reply):
+    """And whether the add-in said the rollback HELD - `_change_outcome`'s own
+    reading, so a panel never says "nothing was placed" on a rollback nobody
+    confirmed."""
+    return _change_outcome(reply) == ROLLED_BACK
+
+
 def _apply_table(rows, identity=None):
     """
     The Companion's element-table Apply (docs/40 section 8.4): one run of
@@ -2757,6 +2777,10 @@ def _apply_table(rows, identity=None):
             result = json.loads(raw) if raw else None
         except ValueError:
             result = None
+        # A DISCARD WROTE NOTHING, whatever the card counted before it: the
+        # table must keep the values Revit holds, not the ones it was asked.
+        if _not_kept(reply) and isinstance(result, dict):
+            result = dict(result, applied=False, readBack=[])
     # A stale table is a refusal, whatever the answer's words: nothing was written.
     # Otherwise the body's own label (row 5b-403): a lost answer or Revit busy
     # is said as the door said it, never guessed from the first line.
@@ -2958,12 +2982,17 @@ def _sprinkler_layout_place(data, result, inputs, level, identity):
             "symbol=%s\nlevel=%s\npoints=%s" % (sent["symbol"], sent["level"], sent["points"]))
         reply = out.get("reply")
         provides = (reply or {}).get("provides") or {}
-        if not isinstance(reply, dict) or not reply.get("ok"):
+        if not isinstance(reply, dict) or not reply.get("ok") or _not_kept(reply):
             # THE BODY'S OWN LABEL: a lost placement answer is "failed" - the
             # heads may be in the model - and never "refused" (row 5b-403).
-            # The words stay "Nothing was placed" only where the door refused.
+            # The words stay "Nothing was placed" only where the door refused,
+            # or where the modeller pressed DISCARD (D-126): that reply is an
+            # ok one, and no head is in the model - but only a rollback the
+            # add-in confirmed may be said to have placed nothing.
             ended = out.get("ended")
-            said = ("Nothing was placed: %s" % text if ended == "refused" else
+            said = ("Nothing was placed: %s" % text
+                    if ended == "refused" or (_not_kept(reply) and _rolled_back(reply))
+                    else
                     "Heron cannot say whether the heads were placed - look at the "
                     "level in Revit before pressing again: %s" % text)
             return stopped(said, ended or "failed")
@@ -3163,6 +3192,16 @@ def _loads_finalize(takeoff, result, identity):
         return {"ok": False, "said": "Nothing was written - the Space values, the diffusers "
                                      "and the schedule go to Revit as one change, and it was "
                                      "not kept: %s" % (moved or wrote)}
+    if _not_kept(answer):
+        # DISCARDED IN REVIT (D-126). Everything below reads the cards' own
+        # counts, which are of a change Revit no longer holds: it reported the
+        # diffusers written, a schedule made and a new undo entry.
+        return {"ok": False, "said": ("Nothing was written - you did not keep it in Revit, and "
+                                      "the Space values, the diffusers and the schedule are "
+                                      "one change: %s" if _rolled_back(answer) else
+                                      "The change was not kept, and Revit did not confirm it is "
+                                      "gone - look at the Spaces in Revit before relying on "
+                                      "their loads: %s") % wrote}
     if card[0] == "SET_PARAMETER_VALUES_BY_ID":
         import json
         try:
@@ -3246,11 +3285,13 @@ def _loads_finalize(takeoff, result, identity):
     elif there:
         said.append("The schedule '%s' is already in the model - it shows the values just "
                     "written." % LOADS.SCHEDULE_NAME)
-    elif not moved and isinstance(out.get("reply"), dict) and out["reply"].get("ok"):
+    elif (not moved and isinstance(out.get("reply"), dict) and out["reply"].get("ok")
+          and not _not_kept(out["reply"])):
         entries += 1
         said.append("Made the schedule '%s' - every value just written, Space by Space."
                     % LOADS.SCHEDULE_NAME)
-    elif not moved and re.search(r"already|unique|in use", str(made), re.I):
+    elif (not moved and not _not_kept(out.get("reply"))
+          and re.search(r"already|unique|in use", str(made), re.I)):
         said.append("The schedule '%s' is already in the model - it shows the values just "
                     "written." % LOADS.SCHEDULE_NAME)
     else:
@@ -3258,8 +3299,16 @@ def _loads_finalize(takeoff, result, identity):
     finalized = [{"id": r[0], "parameter": r[2], "was": r[3], "written": r[4]} for r in rows]
     held_in = (named[0] if len(named) == 1
                else ", ".join(named[:-1]) + " and " + named[-1])
-    said.append("One new entry in Revit's undo list, holding %s%s." % (
-        held_in, "" if entries == 1 else "; the schedule, made on its own after, is a second"))
+    if answer.get("verdictKind") == "unchanged":
+        # D-160: Revit counted no change, so it kept nothing and its undo list
+        # gained nothing - a Ctrl+Z would take back whatever came before.
+        entries -= 1
+        said.append("Every value was already in the model, so Revit's undo list has no new "
+                    "entry%s." % (" but the schedule's" if entries else ""))
+    else:
+        said.append("One new entry in Revit's undo list, holding %s%s." % (
+            held_in, "" if entries == 1
+            else "; the schedule, made on its own after, is a second"))
     return {"ok": True, "said": nl.join(str(x) for x in said),
             "finalized": {"rows": finalized, "read_back": back_rows,
                           "read_back_text": back_text, "undo_entries": entries}}
@@ -3455,7 +3504,7 @@ def revit_read(capability: str = "", values: str = "",
     as typed when clear, since a declared phrasing matches only word for
     word; else with typos fixed, short forms you are sure of written out and
     a broken sentence said plainly, their verbs and nouns kept. A phrasing
-    a PROVEN capability declares, every value in `values`, runs in THIS
+    a capability declares, every value in `values`, runs in THIS
     call. Otherwise NOTHING is sent and the candidates come back with what
     each needs: call again with the one the user meant, or ask them.
     `capability`, when given, always wins.
@@ -3723,7 +3772,7 @@ def revit_show(capability: str = "", values: str = "", expect_from: str = "",
     # Trimmed 2026-10-17 to the budget tests/test_tool_sizes.py holds (D-118);
     # what left it is said here, and in the answer where it is needed:
     #   - THE SHORT PATH is revit_read's: the user's words, cleaned as it says,
-    #     as `request` with `capability` empty run a phrasing a PROVEN capability declares,
+    #     as `request` with `capability` empty run a phrasing a capability declares,
     #     every value given, in this call; anything else sends nothing and
     #     hands back the candidates (_by_words) - looked up under this door's
     #     own ceiling, EXECUTE, so none of them is a card it refuses (row
@@ -4901,7 +4950,10 @@ def _dashboard_show(action, ids, identity=None, moved_said=None, most=DASHBOARD_
         else:
             said = _through(revit_reset_temporary, reply_out=out, origin="companion")()
     ok = out.get("ended") == "ok"
-    _note(tool, started, time.time() - clock, reply=said, outcome=None if ok else "refused")
+    # Its own label when it did not end well (row 5b-403): a lost answer or a
+    # busy Revit is "failed", never a refusal.
+    _note(tool, started, time.time() - clock, reply=said,
+          outcome=None if ok else out.get("ended") or "refused")
     return {"ok": ok, "said": said}
 
 
@@ -4972,8 +5024,13 @@ def _dashboard_colour(parameter, clear=False, identity=None):
                                                         "colourBand=vivid")),
                     "filter-elements-by-category")
     ok = out.get("ended") == "ok"
-    _note(tool, started, time.time() - clock, reply=said, outcome=None if ok else "refused")
+    # Its own label when it did not end well (row 5b-403): a lost answer or a
+    # busy Revit is "failed", never a refusal.
+    _note(tool, started, time.time() - clock, reply=said,
+          outcome=None if ok else out.get("ended") or "refused")
     return {"ok": ok, "said": said}
+
+
 def _read_view3d(companion_page, whole=False, origin="chat", ctx=None, rooms=False):
     """
     One read of the model's shapes for the Model Dashboard's 3D view (docs/40
@@ -5011,7 +5068,7 @@ def _dashboard_load3d(whole=False, rooms=False):
     with _revit_lock:
         ended, said = _read_view3d(companion_page, whole=whole, origin="companion", rooms=rooms)
     _note("companion_dashboard_3d", started, time.time() - clock, reply=said,
-          outcome=None if ended == "ok" else "refused")
+          outcome=None if ended == "ok" else ended or "refused")
     return {"ok": ended == "ok", "said": said}
 
 
@@ -5059,7 +5116,9 @@ def _checklist_run_page(name, hold):
     answer = _run_checklist(checklist, origin="companion", progress=hold)
     store.stamp(answer, checklist, notes)
     hold(answer)
-    ran = answer["counts"]["pass"] + answer["counts"]["fail"]
+    # NO DATA read the model and could not decide (D-165) - it ran, as the
+    # chat's own run counts it; only NOT RUN did not.
+    ran = answer["counts"]["pass"] + answer["counts"]["fail"] + answer["counts"]["missing"]
     outcome = "failed" if answer.get("failed") else None if ran else "refused"
     _note("companion_checklist", started, time.time() - clock, reply=answer["said"], outcome=outcome)
     return {"ok": bool(ran) and not answer.get("failed"), "said": answer["said"]}
@@ -5101,7 +5160,7 @@ def _dashboard_refresh(parameters="", board=""):
         ended, said = _read_dashboard(companion_page, origin="companion",
                                       parameters=parameters, board=board)
     _note("companion_dashboard", started, time.time() - clock, reply=said,
-          outcome=None if ended == "ok" else "refused")
+          outcome=None if ended == "ok" else ended or "refused")
     return {"ok": ended == "ok", "said": said}
 
 
@@ -6212,8 +6271,11 @@ def heron_resolve(capability: str) -> str:
     heir = _replaced_by(capability)
     if heir:
         lines.append("")
-        lines.append("  REPLACED BY %s - this capability is retired, so revit_change "
-                     "refuses it. Ask heron_resolve for %s and use that instead."
+        # NOT "REVIT_CHANGE REFUSES IT", which this said until 2026-12-21: a
+        # status gates nothing since D-249, so a retired card still runs when
+        # it is named - and the new one is the one to name.
+        lines.append("  REPLACED BY %s - this capability is retired and is not kept up "
+                     "any more. Ask heron_resolve for %s and use that instead."
                      % (heir, heir))
 
     if revit is None:
@@ -6331,6 +6393,30 @@ def heron_why(capability: str, release: str = "") -> str:
     return "\n".join(lines)
 
 
+def _how_close(found):
+    """
+    The lookup's own note - with a near-tie said as what to do about it.
+
+    heron_retrieve measures how close the first two came, and its sentence is
+    written for whoever tunes the search: "A COIN TOSS: the top two are 0.4 of
+    one fusion rank apart, which is inside the 0.6 rank(s) the quality nudge
+    spans ...". A chat cannot act on that. What it can do is choose by what the
+    user meant, or ask them (D-01), so that is what is said, with the two
+    names. The numbers are still on the search's own command line, and a note
+    that is no near-tie is handed on word for word.
+    """
+    note = str(found.get("note") or "")
+    head, tied, _measured = note.partition(". A COIN TOSS")
+    if not tied:
+        return note
+    second = next((c["capability"] for c in found.get("candidates") or []
+                   if c["capability"] != found["capability"]), None)
+    return ("%s. TWO TOOLS FIT ALMOST EQUALLY: %s. Their order here decides nothing - "
+            "take the one the user meant, or ask them which."
+            % (head, "%s and %s" % (found["capability"], second) if second
+               else "%s and the next one" % found["capability"]))
+
+
 @server.tool()
 def heron_lookup(request: str, question: bool = False) -> str:
     """
@@ -6408,7 +6494,7 @@ def heron_lookup(request: str, question: bool = False) -> str:
         "not said - its risk could not be read" if door is None
         else door if not held
         else "%s - %s" % (door, _held_words(held).replace("revit_change ", "which ", 1))))
-    lines.extend(["", "  %s" % found["note"]])
+    lines.extend(["", "  %s" % _how_close(found)])
     lines.extend(asked)
     # BEFORE EVERYTHING BELOW, because it qualifies all of it: an answer from
     # a store that is not this checkout's library - row 5b-233.
@@ -6454,8 +6540,13 @@ def heron_lookup(request: str, question: bool = False) -> str:
         lines.append("  so nothing below says whether this reads the model or "
                      "changes it. Check before you run it.")
 
+    # ONLY A CARD THAT CHANGES SOMETHING. Until 2026-12-21 this asked for
+    # anything but READ, so "zoom to the selected elements" was told that a
+    # zoom "CHANGES THE MODEL": EXECUTE changes what is on screen and ANALYZE
+    # nothing at all. A risk word Heron does not know is still warned of.
     top_risk = (found.get("risk") or "").upper()
-    if top_risk and top_risk != "READ":
+    top_level = tools.level_named(top_risk)
+    if top_risk and (top_level is None or top_level > tools.EXECUTE):
         reads = [c for c in found["candidates"]
                  if (c.get("risk") or "").upper() == "READ"
                  and c["capability"] != found["capability"]]

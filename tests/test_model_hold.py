@@ -243,6 +243,33 @@ def envelope():
             check(said.get("op") == "release_models" and said.get("conversation") == conversation,
                   "its own conversation hands back with release_models, for itself alone")
             check(not asked, "and forgets the Revits it handed back to")
+
+            # THE LEASE IT HAD GIVEN UP. Every request but ping, info, release
+            # and stop claims the lease, so handing the models back AFTER the
+            # command's own `release` leased Revit again, for five minutes, to
+            # a process that was ending.
+            def ops(release_first):
+                """The operations sent, in order, by one command and its end."""
+                class _Each(_Pipe):
+                    def write(self, data):
+                        _Pipe.write(self, data)
+                        self._answer += b'{"ok": true, "released": true}\n'
+                pipe = _Each()
+                pipe._answer = b""
+                one._handle, one._connect = pipe, lambda timeout: pipe
+                one.request("list_levels")
+                if release_first:
+                    one.release()
+                hand_back()
+                return [json.loads(line).get("op")
+                        for line in pipe.written.decode("utf-8").splitlines()]
+            found = ops(True)
+            check(found == ["list_levels", "release", "release_models", "release"],
+                  "a command that gave its lease up does not end holding it - %r" % found)
+            found = ops(False)
+            check(found == ["list_levels", "release_models"],
+                  "and one that kept its lease - the chat's own - does not give it up - %r"
+                  % found)
         finally:
             os.environ.pop("HERON_CONVERSATION_ID", None)
             if saved is not None:
