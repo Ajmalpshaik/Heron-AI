@@ -777,6 +777,22 @@ def line_style_values_may_be_left_out(HF):
     return found
 
 
+
+def typed_numbers_are_real(text):
+    """2026-12-21: double.TryParse takes "NaN" whatever NumberStyles says, and
+    every comparison with NaN is false - so check-minimum-clearance given
+    Walls=NaN found nothing too close. The point and parameter branches refused
+    one already (5b row 3); a plain number, a list of numbers and a table of
+    numbers did not. Read as text - the binder calls Revit."""
+    parses = [m.start() for m in re.finditer(r"double\.TryParse\(", text)]
+    unguarded = [text.count("\n", 0, at) + 1 for at in parses
+                 if "IsReal(" not in text[at:at + 900]
+                 and "double.IsNaN(" not in text[at:at + 1800]]
+    return [(len(parses) >= 6 and not unguarded,
+             "every number the binder reads is refused when it is not a real one - "
+             "%d read(s), unguarded at line(s): %s" % (len(parses), unguarded or "none"))]
+
+
 def main():
     """Hand the fragment's own rule to the host, run the suite, and clear up."""
     block = part_names_block()
@@ -898,7 +914,8 @@ def _suite(handed, block):
     linked_ok = linked_ok and all(ok_here for ok_here, _ in opted)
 
     typed = (typed_ids_only_on_a_read(text) + one_id_is_a_list(text)
-             + mixed_ids_are_recorded(text) + lists_split_by_one_rule(text))
+             + mixed_ids_are_recorded(text) + lists_split_by_one_rule(text)
+             + typed_numbers_are_real(text))
     for ok_here, said_here in typed:
         print("  %s  %s" % ("ok  " if ok_here else "FAIL", said_here))
     typed_ok = all(ok_here for ok_here, _ in typed)

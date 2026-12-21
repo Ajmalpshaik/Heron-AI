@@ -163,6 +163,18 @@ def wiring():
     unkept = NOTE.body_of(keep, "if (group.Assimilate() != TransactionStatus.Committed)")
     check("RevitUndo.Doubt(doc," in unkept,
           "a group Revit did not report kept is not left looking as it did: the guard doubts")
+    whole = NOTE.body_of(code, "public static string Run(")
+    mover = NOTE.code_only(NOTE.read(os.path.join(ADDIN, "RevitWrite.cs")) or "")
+    not_kept = NOTE.body_of(code, "static string NotReportedKept(")
+    check("return null;" in unkept
+          and in_order(whole, "keptNote = KeepAndWatch(", "if (keptNote == null) return "
+                       "NotReportedKept(name);", "WithVerdict(answer, apply")
+          and "RevitDispatcher.NoteRollback(false, false);" in not_kept
+          and re.search(r"\bkept = RevitFragment\.KeepAndWatch\([^;]*\);.*?\bif \(kept == null\)\s*\{\s*"
+                        r"RevitDispatcher\.NoteRollback\(false, false\);\s*return Failed\(",
+                        mover, re.S) is not None,
+          "and neither a fragment nor a move is answered KEPT then - nor rolled back: the "
+          "reply carries rolledBack false")
     check(re.search(r"catch\s*\(\s*Exception\s+ex\s*\)\s*\{[^}]*RevitUndo\.Doubt\(null,", keep)
           is not None,
           "and a keep the guard could not be told of makes every model refuse")
@@ -248,6 +260,9 @@ def wiring():
                        "RevitUndo.Doubt(target,", "return reply;"),
           "a job that left a transaction of its own open - neither kept nor rolled back: "
           "doubted, before the reply that says to press Undo")
+    check("if (!RanWithNoGroup) RevitDispatcher.NoteRollback(false, false);"
+          in NOTE.body_of(code, "static string LeftOpen("),
+          "and that reply carries rolledBack false, so the chat never says ROLLED BACK of it")
     dispatcher = NOTE.code_only(NOTE.read(DISPATCHER) or "")
     execute = NOTE.body_of(dispatcher, "public void Execute(")
     check(re.search(r"catch\s*\(\s*Exception\s+ex\s*\)\s*\{[^}]*if\s*\(HeronOperationRegistry\."

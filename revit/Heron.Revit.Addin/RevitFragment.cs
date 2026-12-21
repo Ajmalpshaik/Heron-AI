@@ -1510,6 +1510,12 @@ namespace Heron.Revit.Addin
             if (threw != null && !writing) return WithCount(threw, counted);
             if (threw != null) return threw;
 
+            // KEPT IS SAID ONLY WHEN REVIT SAID IT. KeepAndWatch answers null
+            // when Revit did not report the group committed; until 2026-12-21
+            // that was dropped, and the verdict below went on to say "KEPT:
+            // Revit accepted the transaction".
+            if (keptNote == null) return NotReportedKept(name);
+
             // EVERY ELEMENT, for the dispatcher's run record. The reply only
             // counts them; the list is what the record is for.
             Elements = described == null ? null : described.ElementsField();
@@ -1595,8 +1601,8 @@ namespace Heron.Revit.Addin
                 return answer;
 
             var said = kept
-                ? "Revit did not ask: Ask to Delete is off in Heron's Settings, so this unproven "
-                  + "tool's one run was KEPT without the Keep or Discard box. Nobody has looked at "
+                ? "Revit did not ask: Ask to Delete is off in Heron's Settings, so this "
+                  + "try of the tool was KEPT without the Keep or Discard box. Nobody has looked at "
                   + "it in Revit yet - check it there; Ctrl+Z takes it back as one step."
                 : "Revit did not ask: Ask to Delete is off in Heron's Settings. Nothing was kept.";
 
@@ -2027,7 +2033,7 @@ namespace Heron.Revit.Addin
             catch { }
             if (string.IsNullOrEmpty(path) || unsaved)
             {
-                HeronApplication.Log("Running an unproven tool on '"
+                HeronApplication.Log("Trying a tool once on '"
                     + RevitDispatcher.Clean(title) + "' with "
                     + (string.IsNullOrEmpty(path) ? "no save at all." : "unsaved changes."));
             }
@@ -3558,7 +3564,9 @@ namespace Heron.Revit.Addin
         /// place one is rolled back.
         ///
         /// ONLY A GROUP REVIT SAYS IT COMMITTED IS WATCHED. Returns what the
-        /// start of the job found to say about the job kept before it.
+        /// start of the job found to say about the job kept before it - "" when
+        /// nothing - or NULL when Revit did not report the group committed: the
+        /// caller must not then say the change was kept (NotReportedKept).
         ///
         /// `counted` IS HOW MANY ELEMENTS REVIT COUNTED ADDED, CHANGED OR
         /// DELETED IN THE JOB, and `read` whether every change it reported was
@@ -3587,7 +3595,7 @@ namespace Heron.Revit.Addin
                 // on the undo list now is not something Heron can vouch for.
                 RevitUndo.Doubt(doc, "Revit did not report Heron's job"
                     + (watch == null ? "" : " '" + watch.Job + "'") + " kept");
-                return "";
+                return null;
             }
 
             // D-157: WHAT THE GUARD IS TOLD OF THIS KEEP. Said after Assimilate
@@ -3626,6 +3634,22 @@ namespace Heron.Revit.Addin
                 HeronApplication.Log("Kept-work sample could not be taken: " + ex.Message);
                 return "";
             }
+        }
+
+        /// <summary>
+        /// The reply for a keep Revit did not report committed: neither kept
+        /// nor rolled back, as far as Revit said. The model may hold it, so
+        /// `rolledBack` false goes with it - the chat's outcome is then
+        /// unknown, never "rolled back" and never "kept".
+        /// </summary>
+        private static string NotReportedKept(string name)
+        {
+            RevitDispatcher.NoteRollback(false, false);
+            return Json.Error("operation_failed",
+                "'" + name + "' ran, and Revit did not report the change as kept when Heron "
+                + "closed its undo entry - so the model may hold all of it, part of it or none. "
+                + "Look at the model, and at Revit's Undo list, before trusting it or sending "
+                + "this again.");
         }
 
         /// <summary>
@@ -5093,10 +5117,17 @@ namespace Heron.Revit.Addin
         /// first (D-157, row 5b-1607): what is on the undo list now is not
         /// something Heron can vouch for, so an older keep is no longer
         /// offered to `undo_own`. The reply itself is handed back unchanged.
+        ///
+        /// AND NOT CALLED ROLLED BACK. Its code, `operation_failed`, reads as a
+        /// rollback that held unless the reply says otherwise, and none was
+        /// made here: until 2026-12-21 the chat's outcome line said ROLLED BACK
+        /// beside a message saying Heron could not roll it back. A job with no
+        /// group (D-192) has a code of its own that says so.
         /// </summary>
         private static string LeftOpen(Document target, string name, string reply)
         {
             RevitUndo.Doubt(target, "Heron's job '" + name + "' left a transaction of its own open");
+            if (!RanWithNoGroup) RevitDispatcher.NoteRollback(false, false);
             return reply;
         }
 
@@ -7380,6 +7411,11 @@ namespace Heron.Revit.Addin
                             + "' is one. Type digits only - 150 or 150.5, not 150mm.";
                     return null;
                 }
+                if (!IsReal(number))
+                {
+                    problem = NotReal(value);
+                    return null;
+                }
                 numbers[key] = number;
             }
 
@@ -8281,10 +8317,14 @@ namespace Heron.Revit.Addin
             if (trimmed.Length == 0) return false;
 
             // The API name exactly as typed - OST_DuctCurves.
+            // DEFINED, NOT ONLY PARSED: Enum.Parse also takes a bare number, and
+            // several names with commas, which it ORs into a value that is no
+            // category - "OST_Walls, OST_Doors" then found nothing and read as
+            // "there are none".
             try
             {
                 found = (BuiltInCategory)Enum.Parse(typeof(BuiltInCategory), trimmed, true);
-                return true;
+                if (Enum.IsDefined(typeof(BuiltInCategory), found)) return true;
             }
             catch { }
 
@@ -8324,9 +8364,10 @@ namespace Heron.Revit.Addin
             try
             {
                 found = (BuiltInCategory)Enum.Parse(typeof(BuiltInCategory), "OST_" + trimmed, true);
-                return true;
+                if (Enum.IsDefined(typeof(BuiltInCategory), found)) return true;
             }
             catch { }
+            found = BuiltInCategory.INVALID;
             return false;
         }
 
@@ -8530,7 +8571,7 @@ namespace Heron.Revit.Addin
             var named = Parts(text, out problem);
             if (named == null) return null;
             var elements = new List<Element>();
-            var already = new List<ElementId>();
+            var already = new HashSet<ElementId>();
 
             foreach (var part in named)
             {
@@ -8558,9 +8599,7 @@ namespace Heron.Revit.Addin
                                  .OfCategoryId(category.Id))
                     {
                         if (element == null) continue;
-                        if (already.Contains(element.Id)) continue;
-                        already.Add(element.Id);
-                        elements.Add(element);
+                        if (already.Add(element.Id)) elements.Add(element);
                     }
                 }
                 catch
@@ -8694,6 +8733,23 @@ namespace Heron.Revit.Addin
         }
 
         /// <summary>
+        /// Whether a typed number is one. double.TryParse takes "NaN" whatever
+        /// NumberStyles says, and every comparison with NaN is false - so a
+        /// clearance or a tolerance of NaN reported a clean check. The point,
+        /// `number` and `length` branches ask the same (5b row 3).
+        /// </summary>
+        private static bool IsReal(double number)
+        {
+            return !double.IsNaN(number) && !double.IsInfinity(number);
+        }
+
+        private static string NotReal(string typed)
+        {
+            return "\"" + typed + "\" is not a real number. A value like that usually arrives "
+                 + "from a calculation that did not work out. Type digits only - 250 or 250.5.";
+        }
+
+        /// <summary>
         /// A list value, split on commas - or null, with the reason in PROBLEM.
         ///
         /// An empty entry is dropped rather than passed on: "Ducts,,Pipes" is a
@@ -8734,12 +8790,13 @@ namespace Heron.Revit.Addin
         ///                  which is a different mechanism from anything here.
         ///                  D-72.
         ///
-        ///   IDictionary    one blank holds one value, and a pair needs two.
+        /// It is refused BY NAME below, saying so.
         ///
-        /// Both are refused BY NAME below, saying so.
-        ///
-        /// AND FOUR THAT USED TO BE ON THIS LIST, left here because a list that
+        /// AND SOME THAT USED TO BE ON THIS LIST, left here because a list that
         /// only ever gets shorter is how a claim disappears unnoticed:
+        ///
+        ///   IDictionary    of names to numbers or to text, written
+        ///                  "Walls=150; Doors=50" - see NamedValues.
         ///
         ///   XYZ            WAS here, until the unit was settled: a point is
         ///                  three numbers in MILLIMETRES. See OnePoint. PAIRS of
@@ -8795,7 +8852,11 @@ namespace Heron.Revit.Addin
                 double number;
                 if (double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture,
                                     out number))
-                    return number;
+                {
+                    if (IsReal(number)) return number;
+                    problem = NotReal(text);
+                    return null;
+                }
                 problem = "\"" + text + "\" is not a number, and this value is declared as "
                         + "one. Type digits only - 250 or 250.5, not 250mm.";
                 return null;
@@ -9190,6 +9251,11 @@ namespace Heron.Revit.Addin
                     {
                         problem = "\"" + part + "\" is not a number, and this is a list of "
                                 + "them. Separate them with commas - 100,250.5,400.";
+                        return null;
+                    }
+                    if (!IsReal(number))
+                    {
+                        problem = NotReal(part);
                         return null;
                     }
                     numbers.Add(number);

@@ -19,10 +19,11 @@ namespace Heron.Revit.Addin
     /// <summary>
     /// A picture of one view, handed back to the chat - capture_view, D-123.
     ///
-    /// ============================ NEVER RUN ============================
-    /// Written on a machine with no Revit. It COMPILES on 2020 through 2027
-    /// and that is the whole of what is known about it. NEEDS-CHECKING group
-    /// ER is the run that would say more.
+    /// ========================== RUN, IN PART ===========================
+    /// Named views were pictured in Revit 2024 and 2027 and elements in Revit
+    /// 2020 (NEEDS-CHECKING Group ER, rows 5b-1327, 5b-1328 and 5b-1890). A
+    /// part that has not been run says so where it is written, with the group
+    /// that owes it. This banner said NEVER RUN until 2026-12-21.
     /// ===================================================================
     ///
     /// WHAT IT IS FOR. A chat that has just placed a duct, built a family or

@@ -242,6 +242,24 @@ namespace Heron.Revit.Addin
         private static void OnSavedAs(object sender, DocumentSavedAsEventArgs e)
         {
             Saved(e == null ? null : e.Document);
+            Renamed(e == null ? null : e.Document);
+        }
+
+        /// <summary>
+        /// The modeller's own Save As, by hand: the model in front has a new
+        /// name and no view was activated, so the dispatcher is asked to read
+        /// it again (row 5b-2327). Heron's own is read at the job's end too.
+        /// </summary>
+        private static void Renamed(Document saved)
+        {
+            try
+            {
+                if (saved != null) RevitDispatcher.FrontRenamed(new UIApplication(saved.Application));
+            }
+            catch (Exception ex)
+            {
+                HeronApplication.Log("Could not read the saved model's new name: " + ex.Message);
+            }
         }
 
         private static void Saving(Document doc)
