@@ -63,7 +63,19 @@ positive:
       the arc read back centred at (300, 100), radius 100 - it followed the
       plane - while a shaft "path -300,0; 0,0" drawn beside it and never locked
       still reads (-300, 0) to (0, 0)
+  # NAMED BY NUMBER (2026-12-21, issue #2029) - NOT RUN IN REVIT.
+  - given: >
+      the first case above again on a fresh copy, `lines` given as the NUMBER
+      Revit's Manage > Select by ID shows for each line, not its unique id
+    expect: the same locks as by the unique id - the version before refused every number
+
 negative:
+  # NAMED BY NUMBER (2026-12-21, issue #2029) - NOT RUN IN REVIT.
+  - given: '`lines` = 999999999, a number no element of this family has; the other lines named rightly'
+    expect: >
+      refused naming 999999999 and both kinds of id it takes, and nothing
+      locked
+
   - given: >
       ALL OR NOTHING - the same lines, planes "Tip, Spare" where "Spare" is a
       plane at X 1000 that nothing touches

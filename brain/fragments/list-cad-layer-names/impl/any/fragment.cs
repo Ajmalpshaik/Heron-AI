@@ -31,6 +31,12 @@
 // as their straight pieces; arcs by their two ends; splines and ellipses are
 // counted and never approximated. A placed file is walked once per placement:
 // the same file placed twice is two sets of lines in two places.
+//
+// VERSION 3 (2026-12-21) - A FULL CIRCLE HAS NO ENDS. Version 2 asked every
+// arc for its two ends and Revit throws on a circle, so one CAD circle on a
+// layer named ended the read. A circle is now listed by its centre and radius.
+// Blocks are counted and said: what is inside one is not read here, so a layer
+// drawn only in blocks no longer reads as an empty layer with no reason given.
 
 var lines = new List<string>();
 var layerCount = 0;
@@ -137,6 +143,7 @@ var segmentCount = 0;
 var layersSeen = new List<string>();
 var curvedSkipped = 0;
 var unreadableGeometry = 0;
+var blocksNotRead = 0;   // VERSION 3
 var invariant = System.Globalization.CultureInfo.InvariantCulture;
 Func<XYZ, string> mm = p => "(" + Math.Round(p.X * 304.8).ToString(invariant) + ", "
     + Math.Round(p.Y * 304.8).ToString(invariant) + ", " + Math.Round(p.Z * 304.8).ToString(invariant) + ")";
@@ -159,6 +166,8 @@ if (wantedLayers.Count > 0)
             // applied, so the ends are where the linework sits in this model.
             foreach (GeometryObject item in nested.GetInstanceGeometry())
             {
+                if (item is GeometryInstance) { blocksNotRead++; continue; }
+
                 var style = doc.GetElement(item.GraphicsStyleId) as GraphicsStyle;
                 if (style == null || style.GraphicsStyleCategory == null) continue;
                 var layer = style.GraphicsStyleCategory.Name;
@@ -169,6 +178,16 @@ if (wantedLayers.Count > 0)
                 if (item is Line || item is Arc)
                 {
                     var curve = (Curve)item;
+                    var circle = curve.IsBound ? null : curve as Arc;
+                    if (circle != null)
+                    {
+                        segmentCount++;
+                        if (segmentLines.Count < 200)
+                            segmentLines.Add(fileName + " | " + layer + ": circle, centre " + mm(circle.Center)
+                                + ", radius " + Math.Round(circle.Radius * 304.8).ToString(invariant));
+                        continue;
+                    }
+                    if (!curve.IsBound) { curvedSkipped++; continue; }
                     ends.Add(new[] { curve.GetEndPoint(0), curve.GetEndPoint(1) });
                 }
                 else if (item is PolyLine)
@@ -224,8 +243,11 @@ if (wantedLayers.Count > 0 && cadFiles > 0)
                 + "match exactly, case included - take one from the layer list above.", name));
     }
     if (curvedSkipped > 0)
-        findings.Add(string.Format("{0} spline or ellipse object(s) on those layers were counted and not listed - "
+        findings.Add(string.Format("{0} spline, ellipse or endless line object(s) on those layers were counted and not listed - "
             + "they have no straight ends to give.", curvedSkipped));
+    if (blocksNotRead > 0)
+        findings.Add(string.Format("{0} block(s) in the drawing were NOT read, so what is drawn inside them is in "
+            + "none of these counts. Explode them in the CAD file if that linework is wanted.", blocksNotRead));
     if (unreadableGeometry > 0)
         findings.Add(string.Format("{0} placed CAD file(s) whose linework Revit would not give were passed over - "
             + "not counted as having no lines.", unreadableGeometry));

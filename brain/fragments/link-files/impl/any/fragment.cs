@@ -63,6 +63,13 @@
 // - row 5b-1121 found thirteen open after rolled-back link runs, and the link
 // then kept answered null.
 //
+// A LINK REVIT WILL NOT PLACE TAKES ITS TYPE AWAY WITH IT (2026-12-21). The
+// type is made first and the instance second. By shared coordinates Revit may
+// refuse the instance when the two files share none; the type then stayed in
+// Manage Links with nothing placed, and the next try, origin to origin, was
+// answered "already linked". The type just made is now deleted, and one that
+// cannot be is said.
+//
 // RELEASES (tools/api-surface --members, 2026-11-02): PointCloudType.Create(
 // Document, string, string), PointCloudType.GetPath and FoundStatus,
 // PointCloudInstance.Create(Document, ElementId, Transform) and SubTransaction
@@ -181,8 +188,21 @@ foreach (var file in files)
             catch { }
             var result = RevitLinkType.Create(doc, ModelPathUtils.ConvertUserVisiblePathToModelPath(file), new RevitLinkOptions(false));
             try { loadResult = result.LoadResult.ToString(); } catch { }
-            var instance = RevitLinkInstance.Create(doc, result.ElementId, place);
-            made = instance.Id;
+            try
+            {
+                var instance = RevitLinkInstance.Create(doc, result.ElementId, place);
+                made = instance.Id;
+            }
+            catch (Exception refusal)
+            {
+                var cleared = false;
+                try { doc.Delete(result.ElementId); cleared = doc.GetElement(result.ElementId) == null; } catch (Exception) { }
+                lines.Add(name + ": Revit would not place the link "
+                    + (place == ImportPlacement.Shared ? "by shared coordinates" : "origin to origin") + " - " + refusal.Message
+                    + (cleared ? " Nothing of it was left in Manage Links."
+                        : " It is still listed in Manage Links with nothing placed - remove it there before trying again."));
+                continue;
+            }
         }
         else if (ext == ".dwg" || ext == ".dxf" || ext == ".dgn")
         {

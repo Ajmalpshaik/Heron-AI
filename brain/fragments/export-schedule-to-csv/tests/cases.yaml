@@ -13,7 +13,22 @@ positive:
   - given: three schedules and one folder
     expect: three files, each named after its schedule
 
+  # VERSION 2 (2026-12-21) - NOT RUN IN REVIT.
+  - given: schedules named "Ducts - L2/L3" and "Ducts - L2:L3" in one run
+    expect: >
+      two files, the second with " (2)" on its name. Version 1 wrote both to
+      one file name and listed that path twice
+
 negative:
+  # VERSION 2 (2026-12-21) - NOT RUN IN REVIT.
+  - given: >
+      a schedule exported last week, that file OPEN IN EXCEL, and the same
+      export asked again after the model changed
+    expect: >
+      `written` EMPTY and rowsWritten 0; missingAfterExport says the file is
+      still the old one. Version 1 listed it as written, so the old quantities
+      went out as the new ones
+
   - given: a schedule filtered to Level 2, of a model with ducts on four levels
     expect: >
       ONLY LEVEL 2 EXPORTED, and that being CORRECT. THIS IS THE CASE MOST OFTEN

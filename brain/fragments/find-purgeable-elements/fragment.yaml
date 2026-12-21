@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-ELE-010
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -20,7 +20,15 @@ capability: FIND_PURGEABLE_ELEMENTS
 # FIND_UNUSED_IMAGES and FIND_UNUSED_DEFINITIONS were merged in - see the
 # second comment block above `utterances`. Still DRAFT at the time,
 # version 1's proof still the record.
-version: 3
+#
+# VERSION 4 (2026-12-21, FRAGMENT-ISSUES row 5b-2265, issue #2022): the reply
+# groups an element with no category under its kind - "Family 102" - and the
+# same word given in `categories` was refused as no category. A kind is taken
+# now, "Family" and "AppearanceAssetElement" alike; and a word that is neither
+# is named instead of passed over when another word beside it was read.
+# Version 3's proof below is kept as the record; its C# moved, so the card is
+# DRAFT until version 4 is proved (D-30). NOT RUN IN REVIT.
+version: 4
 source: OFFICIAL
 risk: READ
 
@@ -75,6 +83,8 @@ contract:
     - name: doc
       type: Document
     # Category names, comma separated; an EMPTY value looks in every category.
+    # VERSION 4: a kind this card's own reply names for an element with no
+    # category - "Family" - is taken too.
     - name: categories
       type: string
       source: request

@@ -1,6 +1,13 @@
 // NOT STANDALONE. Assumes `doc` and `trials` are in scope; leaves `allHeld`,
 // `trialResults`, `restored`, `notAFamily`, `refused` and `findings` behind.
 //
+// VERSION 6 (2026-12-21, issue #1992). Row 5b-2254: a name given twice in one
+// trial is refused - "A=100; A=150; A=200" was one trial at 100 whose line named
+// all three. Row 5b-2242: where a solid stands is held to 0.01 mm, as every
+// labelled size is, not to a third of a thousandth, which a redrawn circle does
+// not meet - and one that is out is said with how far and on which side. Row
+// 5b-2246: a value Revit refuses is named with its parameter.
+//
 // VERSION 5 (2026-12-15, row 5b-2257, issue #2004): A LABELLED ANGLE'S
 // MISMATCH IS SAID IN DEGREES. Version 4 passed every label's reading and value
 // through mm(), which takes feet - an angle's are radians, so a dimension at
@@ -257,6 +264,15 @@ else
                 originals[name] = value is double ? (object)current.AsDouble(p).Value : (object)current.AsInteger(p).Value;
             }
 
+            // VERSION 6 (row 5b-2254): the trial would use the first and drop
+            // the rest.
+            var twice = trial.FirstOrDefault(t => t.Item1.Id == p.Id);
+            if (twice != null)
+            {
+                problems.Add("\"" + name + "\" is given twice in one trial (" + twice.Item3 + " and " + name + "="
+                    + text + "). Put a pipe between trials - \"" + twice.Item3 + " | " + name + "=" + text + "\".");
+                continue;
+            }
             trial.Add(Tuple.Create(p, value, name + "=" + text));
         }
 
@@ -425,8 +441,21 @@ if (refused == null)
     Func<double[], double[], bool> sameBox = (first, second) =>
     {
         if (first == null || second == null) return first == null && second == null;
-        for (var i = 0; i < 6; i++) if (Math.Abs(first[i] - second[i]) > 1e-6) return false;
+        for (var i = 0; i < 6; i++) if (Math.Abs(first[i] - second[i]) > tolerance) return false;
         return true;
+    };
+    // VERSION 6 (row 5b-2242): which side is furthest out, where it was, where
+    // it is and by how much - at a precision that shows a small one.
+    Func<double[], double[], string> howFarOut = (was, now) =>
+    {
+        if (was == null || now == null) return "";
+        var sides = new[] { "lowest X", "lowest Y", "lowest Z", "highest X", "highest Y", "highest Z" };
+        var worst = 0;
+        for (var i = 1; i < 6; i++)
+            if (Math.Abs(now[i] - was[i]) > Math.Abs(now[worst] - was[worst])) worst = i;
+        Func<double, string> fine = feet => Math.Round(feet * 304.8, 4).ToString(invariant);
+        return ": its " + sides[worst] + " was " + fine(was[worst]) + " mm and is " + fine(now[worst])
+            + " mm, " + fine(Math.Abs(now[worst] - was[worst])) + " mm out";
     };
 
     // Every one where it was, by its own id - and none appearing or vanishing.
@@ -447,7 +476,7 @@ if (refused == null)
             if (!second.ContainsKey(entry.Key)) continue;
             if (!sameBox(entry.Value, second[entry.Key]))
                 return Tuple.Create(false, byId, 0, (nested ? "the nested family " : "the solid ") + entry.Key
-                    + " is not where it was");
+                    + " is not where it was" + howFarOut(entry.Value, second[entry.Key]));
             byId++;
         }
 
@@ -487,8 +516,21 @@ if (refused == null)
         {
             var named = trial == null ? null : trial.FirstOrDefault(t => t.Item1.Id == entry.Value.Id);
             var value = named != null ? named.Item2 : originals[entry.Key];
-            if (value is double) fm.Set(entry.Value, (double)value);
-            else fm.Set(entry.Value, (int)value);
+            // VERSION 6 (row 5b-2246): Revit solves the family at every value
+            // written, and its refusal names no parameter.
+            try
+            {
+                if (value is double) fm.Set(entry.Value, (double)value);
+                else fm.Set(entry.Value, (int)value);
+            }
+            catch (Exception ex)
+            {
+                var kind = kindOf(entry.Value);
+                throw new InvalidOperationException("Revit refused \"" + entry.Value.Definition.Name + "\" at "
+                    + (kind == "length" ? mm((double)value) + " mm" : kind == "angle" ? degrees((double)value) + " degrees"
+                        : Convert.ToString(value, invariant))
+                    + (named == null ? " (its own value, put back)" : "") + ": " + ex.Message, ex);
+            }
         }
     };
 

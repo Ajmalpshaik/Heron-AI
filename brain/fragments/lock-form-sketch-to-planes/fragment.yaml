@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-FAM-012
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 # PROMOTED 2026-12-12 ON THE OWNER'S WORD, typed in this session: "make it
 # proven and merge", then "yes" to raising it. Signed Ajmal PS. Group SV ran
 # on Revit 2024 (session 9524, add-in 0.5.0.0), every proof leg rolled back,
@@ -39,7 +39,13 @@ capability: LOCK_FORM_SKETCH_TO_PLANES
 # during the locks, and a dimension Revit adds beside them is said - a guard
 # that the lock itself moves nothing. Row 5b-1333's movement came when a SIZE
 # changed; only changing it and reading every form back can see that.
-version: 2
+# VERSION 3 (2026-12-21, row 5b-2278, issue #2029) - THE FORM BY EITHER
+# ID: the number Revit's Select by ID and Heron's reads print, or the unique
+# id. Only the unique id was read before, so a number named nothing. What is
+# locked is unchanged. The proof below is kept as the record of what version
+# 2 proved; the C# moved, so the card is DRAFT until this version is proved
+# (D-30). NOT RUN IN REVIT.
+version: 3
 source: OFFICIAL
 risk: MODIFY
 
@@ -108,7 +114,8 @@ contract:
       type: Document
     - name: uidoc
       type: UIDocument
-    # The form, by the id its form tool gave back, or `selected`.
+    # The form, by its id - the number Revit prints or the unique id its form
+    # tool gave back - or `selected`.
     - name: form
       type: string
       source: request

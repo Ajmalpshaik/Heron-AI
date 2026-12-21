@@ -3,6 +3,11 @@
 //
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16) and does not open one.
 //
+// VERSION 5 (2026-12-21, row 5b-2278, issue #2029) - NAMED BY EITHER ID. The
+// element is found by the number Revit's Select by ID and Heron's own reads
+// print, or by its long unique id. Until now only the unique id was read, so a
+// plain number named nothing. What is locked, and how, is unchanged.
+//
 // ALIGN AND LOCK A NESTED FAMILY to the planes of the family it sits in - the
 // padlock after Align - so the motor in the air handler follows the planes a
 // labelled dimension moves, and does not stay where it was dropped.
@@ -143,8 +148,32 @@ else
     else if (said.Length == 0) problems.Add("No nested family was named.");
     else
     {
-        chosen = doc.GetElement(said);
-        if (chosen == null) problems.Add("No element in this family has the id \"" + said + "\".");
+        // VERSION 5 (row 5b-2278, issue #2029): AN ELEMENT BY EITHER ID - the number
+        // Revit's Select by ID and Heron's reads print, or the long unique id. The
+        // number is built the way each release's ElementId takes it.
+        Func<string, Element> elementById = text =>
+        {
+            try
+            {
+                if (!text.All(char.IsDigit)) return doc.GetElement(text);
+#if REVIT2024_OR_GREATER
+                long number;
+                if (long.TryParse(text, System.Globalization.NumberStyles.None,
+                        System.Globalization.CultureInfo.InvariantCulture, out number))
+                    return doc.GetElement(new ElementId(number));
+#else
+                int number;
+                if (int.TryParse(text, System.Globalization.NumberStyles.None,
+                        System.Globalization.CultureInfo.InvariantCulture, out number))
+                    return doc.GetElement(new ElementId(number));
+#endif
+            }
+            catch (Exception) { }
+            return null;
+        };
+        chosen = elementById(said);
+        if (chosen == null) problems.Add("No element in this family has the id \"" + said + "\". Name the nested family by the id "
+            + "Revit prints for it (a number such as 9659268) or by its unique id - the tool that made it gives one back.");
     }
     if (chosen != null)
     {
@@ -169,7 +198,7 @@ else
                     + "An array's copy holding exactly one is locked through its group; name any other by its own id.");
         }
         else if (nested == null)
-            problems.Add("\"" + (chosen.Name ?? said) + "\" is not a nested family - PLACE_NESTED_FAMILY gives back "
+            problems.Add("\"" + (chosen.Name ?? said) + "\" is not a nested family - PLACE_FAMILY_INSTANCES gives back "
                 + "the id of one it places, and ARRAY_FAMILY_FORMS the ids of its copies.");
     }
 

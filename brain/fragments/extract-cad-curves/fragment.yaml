@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-IMP-019
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,15 @@ semantic-identity: "turn the lines on a CAD layer into real revit lines"
 kind: action
 domain: revit.elements
 capability: EXTRACT_CAD_CURVES
-version: 2
+# VERSION 3 (2026-12-21) - A FULL CIRCLE ON THE LAYER. A CAD circle has no two
+# ends, and version 2 asked every curve for them: one circle on a layer named
+# stopped the whole job with an error, drawing or listing alike. A circle is
+# now drawn whole, and listed by its centre and radius. Blocks are counted and
+# said: their linework sits one level deeper and this card has never read it,
+# so a layer drawn in blocks looked empty with no reason given. Version 2's
+# proof below is kept as the record of what it proved; its C# moved, so the
+# card is DRAFT until version 3 is proved (D-30). NOT RUN IN REVIT.
+version: 3
 source: OFFICIAL
 risk: MODIFY
 
