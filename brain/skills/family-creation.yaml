@@ -580,7 +580,7 @@ purpose: |
        subcategory yet.
   7. Add dimensions between reference planes.
   8. Label dimensions with appropriate parameters.
-     -> LABEL_FAMILY_DIMENSION (PROVEN), for items 7 and 8 in one call.
+     -> LABEL_FAMILY_DIMENSION (DRAFT), for items 7 and 8 in one call.
      * A size the template already labels - a window's Width - is given an
        instance parameter with relabelExisting=true, not a second dimension; a
        second pair of planes sharing no plane with the first may carry the
@@ -591,7 +591,7 @@ purpose: |
        The values are in first (Stage 1 item 11).
   9. Establish angular and radial references where required.
      -> CREATE_REFERENCE_PLANES (PROVEN) with axis=angle, and
-        LABEL_FAMILY_DIMENSION (PROVEN) with an Angle parameter.
+        LABEL_FAMILY_DIMENSION (DRAFT) with an Angle parameter.
      * A sloped plane: each entry of `planes` is Name=degrees, not
        millimetres - a vertical plane drawn in the floor plan, its line
        turned that many degrees from the left-right line towards the back -
@@ -910,11 +910,11 @@ purpose: |
 
   STAGE 5 - DIMENSIONS AND PARAMETRIC CONTROL
   1. Label required linear dimensions.
-     -> LABEL_FAMILY_DIMENSION (PROVEN), done in Stage 2.
+     -> LABEL_FAMILY_DIMENSION (DRAFT), done in Stage 2.
   2. Label angular dimensions where applicable.
-     -> LABEL_FAMILY_DIMENSION (PROVEN), an Angle parameter (Stage 2 item 9).
+     -> LABEL_FAMILY_DIMENSION (DRAFT), an Angle parameter (Stage 2 item 9).
   3. Label radial and diameter dimensions where applicable.
-     -> LABEL_FAMILY_RADIUS (PROVEN), the parameter holding the size first,
+     -> LABEL_FAMILY_RADIUS (DRAFT), the parameter holding the size first,
         as in Stage 1 item 11.
      * It labels the form's SKETCH, where Edit Extrusion shows it, never the
        finished round edge: Revit accepts a label on the edge and the circle
@@ -936,16 +936,16 @@ purpose: |
      -> REPORT_FAMILY_PARAMETERS (PROVEN): every value the current type
         sets.
   7. Check equality constraints where needed.
-     -> LABEL_FAMILY_DIMENSION (PROVEN) adds the EQ dimension when the
+     -> LABEL_FAMILY_DIMENSION (DRAFT) adds the EQ dimension when the
         centre plane is named (Stage 2 item 8). An EQ anywhere else: no
         Heron tool yet - the modeller adds it by hand.
   8. Check alignment constraints.
   9. Check locked geometry.
-     -> LOCK_FORM_TO_PLANES (PROVEN) for every form that is not a box from
+     -> LOCK_FORM_TO_PLANES (DRAFT) for every form that is not a box from
         EXTRUDE_BETWEEN_PLANES - each flat face that lies on a plane a
         parameter moves. A face not locked stays where it was drawn when its
         plane moves, and looks parametric until the first flex.
-     -> LOCK_FORM_SKETCH_TO_PLANES (PROVEN) for a SWEEP: lock its PATH lines
+     -> LOCK_FORM_SKETCH_TO_PLANES (DRAFT) for a SWEEP: lock its PATH lines
         and never its faces - a sweep with its faces locked failed every
         later size change ("Can't create sweep", Revit 2020); whether one END
         face of an open sweep can be locked safely is not measured. For a
@@ -955,7 +955,7 @@ purpose: |
      * No Heron read lists a 3D form's locks; Stage 11 shows whether they
        hold.
   10. Verify that changing parameters produces the intended result.
-     -> FLEX_FAMILY (PROVEN), Stage 11.
+     -> FLEX_FAMILY (DRAFT), Stage 11.
   Fixed-size families do not need unnecessary parametric controls.
 
   STAGE 6 - VOIDS AND ARRAYS
@@ -981,7 +981,7 @@ purpose: |
   4. Verify that every cut is successful.
   5. Check void behaviour and constraints.
      -> REPORT_FAMILY_FORMS (PROVEN): the cut or join each form is in, and
-        each solid's volume; FLEX_FAMILY (PROVEN) at other sizes.
+        each solid's volume; FLEX_FAMILY (DRAFT) at other sizes.
   6. Create required arrays.
   7. Set array counts and spacing.
   8. Associate array controls with parameters where required.
@@ -1012,7 +1012,7 @@ purpose: |
      * A form already in an array is refused, naming the array that holds it:
        change that array's count instead.
   9. Verify minimum and maximum supported values.
-     -> FLEX_FAMILY (PROVEN), at the smallest and largest sizes (Stage 11).
+     -> FLEX_FAMILY (DRAFT), at the smallest and largest sizes (Stage 11).
   10. Check for overlapping or broken geometry.
      -> REPORT_FAMILY_FORMS (PROVEN) and a picture (Stage 10).
   Avoid excessive voids and arrays.
@@ -1071,7 +1071,7 @@ purpose: |
       does not fix it (Revit 2024, a gate valve). On a hex end, a polygon
       body or any face that is not a circle: a round 1 mm pad on each End
       plane - CREATE_FAMILY_FORMS (PROVEN), kind=extrusion, a circle whose
-      radius LABEL_FAMILY_RADIUS (PROVEN) ties to a "Pad Radius" parameter
+      radius LABEL_FAMILY_RADIUS (DRAFT) ties to a "Pad Radius" parameter
       once SET_FAMILY_TYPE_VALUES (PROVEN) has given it the pad's present
       radius, THEN SET_FAMILY_FORMULA
       (DRAFT) gives it "Nominal Diameter / 2" (a formula first is refused -
@@ -1286,7 +1286,7 @@ purpose: |
           release; its material parameters are INSTANCE ones (Stage 9 item
           5), so the host can link them.
        d. CHECK THE PART YOURSELF before it goes into the host (section 0
-          i and j): FLEX_FAMILY (PROVEN) at its other sizes, and a
+          i and j): FLEX_FAMILY (DRAFT) at its other sizes, and a
           revit_view_image picture compared with the submittal photo; what
           is wrong is fixed in its window and looked at again. The build
           does not stop to ask the modeller about each part - the modeller
@@ -1310,7 +1310,7 @@ purpose: |
         A Work Plane-Based family is placed on every release, a level-based
         one only from Revit 2024.
   5. Set orientation and alignment.
-     -> LOCK_NESTED_FAMILY_TO_PLANES (PROVEN), by its own Left, Right, Front,
+     -> LOCK_NESTED_FAMILY_TO_PLANES (DRAFT), by its own Left, Right, Front,
         Back, Top, Bottom or centres. A DETAIL ITEM nested in a plan - a
         diffuser's flow arrows - is locked in the plan it is drawn in, to
         planes seen edge-on there; one placed by PLACE_FAMILY_INSTANCES
@@ -1337,7 +1337,7 @@ purpose: |
   10. Verify nested family geometry and placement.
      -> REPORT_FAMILY_FORMS (PROVEN), which=nested: each nested family's
         type, point, rotation, mirror and linked parameters; FLEX_FAMILY
-        (PROVEN) reads every nested family's extent too.
+        (DRAFT) reads every nested family's extent too.
   Nest every part (section 0 f); what is avoided is a host parameter that
   drives nothing and a link that duplicates another - never a part left
   out or left un-nested to save effort.
@@ -1459,7 +1459,7 @@ purpose: |
      DETAIL-FAMILY-CREATION in its own window and saved in
      "01_Nested_Families" - LOAD_FAMILY (PROVEN) into this family,
      PLACE_FAMILY_INSTANCES (PROVEN) on Ref. Level, LOCK_NESTED_FAMILY_TO_PLANES
-     (PROVEN) in that plan, shown at the levels the modeller chose, and the
+     (DRAFT) in that plan, shown at the levels the modeller chose, and the
      3D hidden in plan with SET_FAMILY_FORM_VISIBILITY (PROVEN). A fire
      item gets one without asking: the drawing's legend symbol, else the
      NFPA one. Symbolic lines drawn in this family (item 1) are the
@@ -1655,7 +1655,7 @@ purpose: |
         the build's own tools gave back, tried first with dry_run=true and
         expect_from naming the tool that made them, then sent with
         expectedCount= the dry run's `deleted` count (Q-105, as the
-        delete-by-id method does); then FIND_PURGEABLE_ELEMENTS (PROVEN) for unused materials and
+        delete-by-id method does); then FIND_PURGEABLE_ELEMENTS (DRAFT) for unused materials and
         types - never a nested part, which reads as unused there.
      * THE YES FOR IT WAS GIVEN AT STAGE 0'S GATE (Stage 0 item 7, D-245,
        proposed): the build does not stop again to ask in words. Revit's own
@@ -1696,7 +1696,7 @@ purpose: |
   10. Check connectors.
   11. Check voids and arrays.
   12. Check that geometry remains valid.
-     -> FLEX_FAMILY (PROVEN): tries the family at each set of sizes, reads
+     -> FLEX_FAMILY (DRAFT): tries the family at each set of sizes, reads
         the geometry back - every solid and every nested family - and puts
         everything back. The connectors at another size:
         SET_FAMILY_TYPE_VALUES (PROVEN) to that size, REPORT_FAMILY_CONNECTORS
@@ -1809,7 +1809,7 @@ purpose: |
      -> the path the family was made or saved at (CREATE_FAMILY_DOCUMENT's
         savePath, SAVE_DOCUMENT's saveAskedTo); FIND_LIBRARY_FAMILIES
         (PROVEN) finds it by name in the folder.
-     * Lightweight: FIND_PURGEABLE_ELEMENTS (PROVEN) lists what the family
+     * Lightweight: FIND_PURGEABLE_ELEMENTS (DRAFT) lists what the family
        holds unused - but a family nested in another reads as unused, so a
        nested part is never purged from that list. What THIS build made and
        left unused was removed at Stage 10 F under the GATE's yes; anything

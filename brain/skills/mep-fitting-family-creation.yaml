@@ -240,7 +240,7 @@ purpose: |
      by its centre-to-end length.
      -> CREATE_REFERENCE_PLANES (PROVEN); SET_FAMILY_PLANE_REFERENCE (PROVEN),
         Heron's default gray for every plane the build adds;
-        LABEL_FAMILY_DIMENSION (PROVEN).
+        LABEL_FAMILY_DIMENSION (DRAFT).
   STAGE 3 - GEOMETRY CREATION
   1. Straight parts.
      -> EXTRUDE_BETWEEN_PLANES (PROVEN), or a CREATE_FAMILY_FORMS (PROVEN)
@@ -305,9 +305,9 @@ purpose: |
   family-creation Stage 4, unchanged: SET_FAMILY_FORM_SUBCATEGORY (PROVEN).
   STAGE 5 - DIMENSIONS AND PARAMETRIC CONTROL
   1. Lock every straight part to its planes.
-     -> LOCK_FORM_TO_PLANES (PROVEN).
+     -> LOCK_FORM_TO_PLANES (DRAFT).
   2. A pipe's diameter.
-     -> LABEL_FAMILY_RADIUS (PROVEN), in the sketch.
+     -> LABEL_FAMILY_RADIUS (DRAFT), in the sketch.
   3. The elbow's arc follows Angle.
      -> LINK_FAMILY_PARAMETER (DRAFT), forms= the revolve's id: its end angle
         tied to Angle, so the arc opens and closes with the run; a duct
@@ -356,7 +356,7 @@ purpose: |
   STAGES 8 AND 9 - NESTED FAMILIES, MATERIALS AND GRAPHICS
   family-creation Stages 8 and 9, unchanged - a fitting rarely nests:
   PLACE_FAMILY_INSTANCES (PROVEN), LOCK_NESTED_FAMILY_TO_PLANES
-  (PROVEN), ADD_FAMILY_TYPE_PARAMETER (PROVEN) through revit_change (never a
+  (DRAFT), ADD_FAMILY_TYPE_PARAMETER (PROVEN) through revit_change (never a
   by-hand step as the plan - family-creation, the owner's standing rules);
   SET_FAMILY_FORM_VISIBILITY (PROVEN), DRAW_FAMILY_SYMBOLIC_LINES (PROVEN),
   DRAW_FAMILY_FILLED_REGION (DRAFT), ADD_FAMILY_FLIP_CONTROL (PROVEN) for its
@@ -394,7 +394,7 @@ purpose: |
   family-creation Stages 11 to 13 hold. A fitting adds:
   STAGE 11 - FLEX TESTING
   1. Flex it at the sizes a run will ask of it.
-     -> FLEX_FAMILY (PROVEN): at the SMALLEST and the LARGEST size in the
+     -> FLEX_FAMILY (DRAFT): at the SMALLEST and the LARGEST size in the
         table and one between; an elbow at 11.25, 22.5, 30, 45, 60 and 90
         degrees - Revit's own specific angles - and at the smallest angle the
         modeller allows; a rectangular duct fitting at a width and height

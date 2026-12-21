@@ -148,7 +148,7 @@ purpose: |
      window's head and sill.
      -> CREATE_REFERENCE_PLANES (PROVEN); SET_FAMILY_PLANE_REFERENCE (PROVEN),
         Heron's default gray for every plane the build adds;
-        LABEL_FAMILY_DIMENSION (PROVEN).
+        LABEL_FAMILY_DIMENSION (DRAFT).
      * Width or Height wanted as INSTANCE parameters: they are built in to
        the category and cannot be switched, so an instance length holding the
        same value takes over the template's dimension -
@@ -178,7 +178,7 @@ purpose: |
         subcategory (Stage 4).
   4. Any other form - a curved part included.
      -> CREATE_FAMILY_FORMS (PROVEN); a round size labelled with
-        LABEL_FAMILY_RADIUS (PROVEN) in Stage 5.
+        LABEL_FAMILY_RADIUS (DRAFT) in Stage 5.
 
   STAGE 4 - OBJECT STYLES AND SUBCATEGORIES
   family-creation Stage 4 holds. A door or window adds:
@@ -188,7 +188,7 @@ purpose: |
   STAGE 5 - DIMENSIONS AND PARAMETRIC CONTROL
   family-creation Stage 5 holds. A door or window adds:
   1. Lock every face that a plane moves - and the swept frame's path.
-     -> LOCK_FORM_TO_PLANES (PROVEN); a curtain panel's forms to the
+     -> LOCK_FORM_TO_PLANES (DRAFT); a curtain panel's forms to the
         template's four planes.
   2. Re-lock the template's opening sketch to the Rough planes.
      -> no Heron tool yet: Revit's API cannot lock an opening's sketch, so it
@@ -210,7 +210,7 @@ purpose: |
   family-creation Stage 8 holds. A door adds:
   1. A LEAF THAT SWAPS - glazed, solid, louvred.
      -> PLACE_FAMILY_INSTANCES (PROVEN), the leaf nested in the door family;
-        LOCK_NESTED_FAMILY_TO_PLANES (PROVEN); LINK_FAMILY_PARAMETER (DRAFT)
+        LOCK_NESTED_FAMILY_TO_PLANES (DRAFT); LINK_FAMILY_PARAMETER (DRAFT)
         for its sizes.
      -> ADD_FAMILY_TYPE_PARAMETER (PROVEN), so each type chooses its leaf,
         through revit_change - never a by-hand step as the plan
@@ -242,7 +242,7 @@ purpose: |
 
   STAGE 11 - FLEX TESTING
   family-creation Stage 11 holds.
-     -> SET_FAMILY_TYPE_VALUES (PROVEN) for the types; FLEX_FAMILY (PROVEN) at
+     -> SET_FAMILY_TYPE_VALUES (PROVEN) for the types; FLEX_FAMILY (DRAFT) at
         the smallest and largest sizes - the frame, leaf, glass and the
         template's opening must all follow.
 

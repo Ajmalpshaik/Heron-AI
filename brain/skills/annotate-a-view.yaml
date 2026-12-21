@@ -209,7 +209,7 @@ purpose: |
         all; offsetRightMm and offsetUpMm on the paper; addLeader true,
         false or keep; and one of orientHorizontal, orientVertical,
         orientModel or orientToHost when the tags are to be turned.
-     -> FORCE_TAG_LEADER_LSHAPE (PROVEN) bends each straight leader into an L,
+     -> FORCE_TAG_LEADER_LSHAPE (DRAFT) bends each straight leader into an L,
         with view and legMm on the paper.
      * Either can put tags back on top of each other: step 3 is read again
        after it.

@@ -141,7 +141,7 @@ purpose: |
   1. Planes for the section - ACROSS the line, never along it.
      -> CREATE_REFERENCE_PLANES (PROVEN); SET_FAMILY_PLANE_REFERENCE
         (PROVEN), Heron's default gray for every plane the build adds;
-        LABEL_FAMILY_DIMENSION (PROVEN).
+        LABEL_FAMILY_DIMENSION (DRAFT).
 
   STAGE 3 - GEOMETRY CREATION
   family-creation Stage 3 holds, group by group. A line-based family adds:
@@ -161,7 +161,7 @@ purpose: |
   STAGE 5 - DIMENSIONS AND PARAMETRIC CONTROL
   family-creation Stage 5 holds. A line-based family adds:
   1. Lock the body's far face to the end plane.
-     -> LOCK_FORM_TO_PLANES (PROVEN); LABEL_FAMILY_RADIUS (PROVEN) for a round
+     -> LOCK_FORM_TO_PLANES (DRAFT); LABEL_FAMILY_RADIUS (DRAFT) for a round
         section; LINK_FAMILY_PARAMETER (DRAFT) for a form's own field.
 
   STAGE 6 - VOIDS AND ARRAYS
@@ -184,7 +184,7 @@ purpose: |
 
   STAGE 8 - NESTED FAMILIES
   family-creation Stage 8, unchanged: PLACE_FAMILY_INSTANCES (PROVEN),
-  LOCK_NESTED_FAMILY_TO_PLANES (PROVEN), ADD_FAMILY_TYPE_PARAMETER (PROVEN)
+  LOCK_NESTED_FAMILY_TO_PLANES (DRAFT), ADD_FAMILY_TYPE_PARAMETER (PROVEN)
   through revit_change (never a by-hand step as the plan - family-creation, the
   owner's standing rules). A part in the row that a size stretches is a
   nested family arrayed - family-creation Stage 6.
@@ -208,7 +208,7 @@ purpose: |
 
   STAGE 11 - FLEX TESTING
   family-creation Stage 11 holds. A line-based family adds:
-     -> FLEX_FAMILY (PROVEN) at TWO LENGTHS as well as two sections - the
+     -> FLEX_FAMILY (DRAFT) at TWO LENGTHS as well as two sections - the
         length is the size that moves most - and at a length shorter than one
         spacing, where the guard of Stage 1 item 3 holds the count at 2.
 
