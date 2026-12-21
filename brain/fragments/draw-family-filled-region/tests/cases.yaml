@@ -20,6 +20,23 @@ positive:
       a masking region on the Ref. Level plane, read back as masking, seen in
       the Ref. Level plan and not in 3D
 
+  # VERSION 3 (5b-2313) - small arcs. Each of the first two FAILS on version 2,
+  # which refused them as "not an arc". tests/test_region_small_arcs.py runs the
+  # card's shape reader on these loops without Revit.
+  - given: >
+      VERSION 3. a title block (or any 2D) family, its view by name, regionType
+      a solid fill type, shapes "1060,100; arc 1060.5,100.5 1061,100; arc
+      1060.5,99.5 1060,100" - two semicircles of radius 0.5 mm, 1.57 mm each
+    expect: >
+      a filled region drawn, 1 loop and about 3.14 mm of boundary read back;
+      LOOKED AT, a dot 1 mm across
+  - given: VERSION 3. the same family and view, shapes "circle 1070,100 0.4"
+    expect: drawn, 1 loop, about 2.51 mm of boundary read back
+  - given: >
+      VERSION 3. the same, shapes "1050,100; arc 1050.6,100.6 1051.2,100; arc
+      1050.6,99.4 1050,100" - accepted by version 2 too
+    expect: drawn as before
+
 negative:
   - given: shapes "path 0,0; 600,0" in the Detail Item family
     expect: refused as an open path - a region is closed loops only - and nothing drawn
@@ -62,6 +79,20 @@ negative:
 
   - given: VERSION 2. a project on Revit 2024, regionType "masking", a plan
     expect: a masking region in that plan, read back as masking
+
+  # VERSION 3 (5b-2313) - what is still refused, each for Revit's own reason.
+  - given: >
+      VERSION 3. shapes "0,0; arc 0.2,0.2 0.4,0; arc 0.2,-0.2 0,0" - two
+      semicircles 0.63 mm long
+    expect: >
+      refused, nothing drawn - "it is 0.63 mm long, shorter than Revit's
+      shortest curve, 0.78 mm"
+  - given: VERSION 3. shapes "0,0; arc 0.15,0.02 0.3,0; 0.3,5; 0,5" - an arc about 0.3 mm long
+    expect: refused, nothing drawn - two of its points within Revit's vertex tolerance
+  - given: VERSION 3. shapes "0,0; arc 5,0 10,0; 10,10; 0,10" - an arc through three points in a line
+    expect: refused, nothing drawn - "its three points are in a line"
+  - given: VERSION 3. shapes "circle 0,0 0.2"
+    expect: refused, nothing drawn - each half 0.63 mm, shorter than the shortest curve
 
 second_route:
   - >

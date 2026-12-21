@@ -225,7 +225,7 @@ purpose: |
         hidden in PLAN.
      -> DRAW_FAMILY_SYMBOLIC_LINES (PROVEN): the leaf and the SWING ARC on a
         "Plan Swing" subcategory; in elevation, the opening lines on
-        "Elevation Swing". DRAW_FAMILY_FILLED_REGION (PROVEN) for a solid
+        "Elevation Swing". DRAW_FAMILY_FILLED_REGION (DRAFT) for a solid
         fill in plan.
   2. Materials.
      -> LINK_FAMILY_PARAMETER (DRAFT, version 9): each form's Material to a material

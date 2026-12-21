@@ -151,6 +151,18 @@ namespace Heron.Revit.Addin
                     "No model is open in Revit. Open one and ask again. Nothing was pictured.");
             }
 
+            // THE PINNED MODEL, BEFORE ANYTHING IS MADE (Constitution 12b).
+            // The chat names the model it works on by title and path, and a
+            // picture follows THAT model - never the window the modeller last
+            // clicked. Revit exports an image of the model in front only, so a
+            // pinned model that is open behind another is refused here,
+            // naming both, rather than its view being looked for in the wrong
+            // model ("There is no view called 'Sheet' in <the project>" when
+            // the chat was pinned to a family). Nothing named means this chat
+            // has not pinned a model yet: the one in front, as before.
+            var pinRefusal = PinnedRefusal(app, doc, request);
+            if (pinRefusal != null) return pinRefusal;
+
             // THE PIN, BEFORE ANYTHING IS MADE - the same guard and the same
             // reason as select_by_category: a refusal that arrives after the
             // act is a description. Empty means this chat has not pinned a
@@ -215,6 +227,62 @@ namespace Heron.Revit.Addin
             return idText.Length > 0
                 ? OfElements(doc, idText, width, clamped, side)
                 : OfView(uiDoc, doc, viewName, width, clamped);
+        }
+
+        /// <summary>
+        /// The refusal when the model the request names (`document`, and
+        /// `documentPath` when it was saved) is not the one in front, is not
+        /// open, or is ambiguous - or null when it is the one in front or none
+        /// is named. The matching rule is HeronPicture.Pinned's, proved
+        /// without Revit. Never run in Revit: NEEDS-CHECKING Group ER.
+        /// </summary>
+        private static string PinnedRefusal(UIApplication app, Document front, string request)
+        {
+            var title = Json.ReadString(request, "document");
+            var path = Json.ReadString(request, "documentPath");
+            if (string.IsNullOrEmpty(title) && string.IsNullOrEmpty(path)) return null;
+
+            var open = new List<HeronPicture.OpenModel>();
+            var openTitles = new List<string>();
+            var frontPath = "";
+            try { frontPath = front.PathName ?? ""; } catch { }
+
+            foreach (Document candidate in app.Application.Documents)
+            {
+                // A link is reached through its instance, not named here.
+                if (candidate == null || candidate.IsLinked) continue;
+                var here = "";
+                try { here = candidate.PathName ?? ""; } catch { }
+                var inFront = ReferenceEquals(candidate, front)
+                    || (string.Equals(candidate.Title, front.Title, StringComparison.Ordinal)
+                        && string.Equals(here, frontPath, StringComparison.OrdinalIgnoreCase));
+                open.Add(new HeronPicture.OpenModel(candidate.Title, here, inFront));
+                openTitles.Add(candidate.Title);
+            }
+
+            HeronPicture.OpenModel found;
+            switch (HeronPicture.Pinned(title, path, open, out found))
+            {
+                case HeronPicture.PinState.Behind:
+                    return Json.Error("document_not_in_front",
+                        HeronPicture.BehindSentence(found.Title, front.Title));
+                case HeronPicture.PinState.NotOpen:
+                    return Json.Error("no_such_document",
+                        (string.IsNullOrEmpty(path)
+                            ? "No open model called \"" + title + "\""
+                            : "No open model saved at \"" + path + "\"")
+                        + ". Open: "
+                        + (openTitles.Count == 0 ? "(none)" : string.Join(", ", openTitles))
+                        + ". NOTHING was pictured. Say 'use this model' to move this chat onto "
+                        + "the one in front.");
+                case HeronPicture.PinState.Ambiguous:
+                    return Json.Error("ambiguous_document",
+                        "More than one open model is called \"" + title + "\", so naming it "
+                        + "cannot say which was meant. NOTHING was pictured. Save them so their "
+                        + "file paths tell them apart.");
+                default:
+                    return null;
+            }
         }
 
         // ------------------------------------------------- a region of a plan

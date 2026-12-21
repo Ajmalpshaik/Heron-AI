@@ -214,7 +214,7 @@ purpose: |
   B. PLAN SYMBOL, VISIBILITY AND MATERIALS
   1. The plan symbol, and the body hidden where the symbol stands for it.
      -> DRAW_FAMILY_SYMBOLIC_LINES (PROVEN), SET_FAMILY_FORM_VISIBILITY
-        (PROVEN), DRAW_FAMILY_FILLED_REGION (PROVEN), ADD_FAMILY_FLIP_CONTROL
+        (PROVEN), DRAW_FAMILY_FILLED_REGION (DRAFT), ADD_FAMILY_FLIP_CONTROL
         (PROVEN) where it must flip once placed.
   2. The body's and the diffuser's materials.
      -> LINK_FAMILY_PARAMETER (DRAFT, version 9), links Material=<parameter or

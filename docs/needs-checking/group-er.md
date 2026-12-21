@@ -10,6 +10,10 @@
 
 **Tracked as GitHub issue [#987](https://github.com/Ajmalpshaik/Heron-AI/issues/987) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
+Tracked as GitHub issue [#2082](https://github.com/Ajmalpshaik/Heron-AI/issues/2082) since 2026-12-20: check ER12 - tick it there.
+
+Tracked as GitHub issue [#2082](https://github.com/Ajmalpshaik/Heron-AI/issues/2082) since 2026-12-20: check ER11 - tick it there.
+
 Asked for by the owner on 2026-10-17: a read-only tool that returns a PNG of a Revit view **into the
 chat**, so the AI can check its own work. [D-123](../DECISIONS.md#d-123--a-picture-of-a-view-taken-for-the-chat-and-deleted-is-analyze-and-not-an-export)
 is the decision, **Accepted** 2026-10-17: the owner answered that a picture is not model data under
@@ -97,3 +101,8 @@ Write each result as a new row of the results table above, with the release and 
 - **ER3 - then:** *"list the 3D views"*.
 - **EO9:** its block in [Group EO](group-eo.md).
 - **Pass:** the picture, the words *"A picture of N element(s) ... in a temporary 3D view"*, element count and Undo's list unchanged; ER3 finds only {3D} and the words carry *"The temporary view is gone - Revit rolled it back"*. **Fail:** one `capture_failed` - write the release and Revit's words here and leave 5b-1090 open.
+
+**The picture follows the pinned model (ER11, ER12; row 5b-2309, 2026-12-20).** Open a scratch family and a scratch project in one Revit, *"use this model"* on the family, then click the project's window so it is in front.
+
+- **ER11** - Type in the chat: *"show me a picture of the view called Front"* (a view that is in the family, not the project). PASS: `outcome: REFUSED`, no picture; the words name BOTH models - *"This chat is pinned to <the family>, and <the project> is the model in front ..."* - and say to bring the family to the front; the project is not searched (no *"There is no view called ..."* about the project). FAIL: a picture of the project, or the old *"no view called"* sentence.
+- **ER12** - Bring the family to the front and ask again: PASS the picture of the family's view, its first line naming the family. Then pin the chat to the project (*"use this model"* with the project in front) and ask for a sheet by name: a picture of the sheet, as before. Also try: close the family while the chat is still pinned to it - the picture says no open model is saved at its path (`no_such_document`) and does not fall back to the project. Open for Revit to answer: whether `ExportImage` can render a view of a model that is open but not in front - if it can, a later change may picture the pinned model without asking for it to be brought forward; write down what Revit does if you can try it by hand.

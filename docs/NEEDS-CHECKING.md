@@ -2015,6 +2015,10 @@ Step 6 is finished, and not before. At that point:
 
 **Its own file:** [`needs-checking/group-tn.md`](needs-checking/group-tn.md)
 
+## Group TP - DRAW_FAMILY_FILLED_REGION version 3 takes small arcs, WRITE_ELEMENT_PARAMETERS version 10 writes a colour - BUILT, NOT RUN IN REVIT (2026-12-20)
+
+**Its own file:** [`needs-checking/group-tp.md`](needs-checking/group-tp.md)
+
 ## Group TQ - a tool made or fixed in a working copy is used at once from the local tools folder, "Save before unproven tools" starts OFF (D-248), and a status gates nothing (D-249) - BUILT, NOT RUN IN REVIT (2026-12-20)
 
 **Its own file:** [`needs-checking/group-tq.md`](needs-checking/group-tq.md)
