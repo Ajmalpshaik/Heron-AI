@@ -1124,6 +1124,28 @@ def test_loads():
           "Recalculate runs the brain on the take-off ALREADY HELD, in the model it came from")
     check(panel.recalculate({"project": "not a dict"})["ok"] is False,
           "inputs that are not an object are refused at the door")
+    # WHAT THE PAGE CLAIMS IS WHAT HAPPENED, AND ON THE BUILDING IT HAPPENED TO.
+    panel.finalize_hook = lambda t, r, i: {"ok": False, "said": "Nothing was written: refused"}
+    check(panel.finalize()["ok"] is False and panel.current()["finalized"] is None,
+          "a Finalize that was refused is not shown as written into Revit")
+    panel.finalize_hook = lambda t, r, i: {"ok": True, "said": "written", "finalized": {}}
+    check(panel.finalize()["ok"] and panel.current()["finalized"]["said"] == "written",
+          "a Finalize that wrote is shown as written")
+
+    def moved_on(*_):
+        panel.open("Project2", answer, ("Project2", "", "11"))
+        panel._held["result"] = dict(answer["result"])
+        return {"ok": True, "said": "done", "html": "C:/1.html", "finalized": {}}
+    panel.open("Project1", answer, ("Project1", "", "11"))
+    panel.finalize_hook = moved_on
+    panel.finalize()
+    check(panel.current()["document"] == "Project2" and panel.current()["finalized"] is None,
+          "a Finalize of one building never marks the building opened meanwhile as written")
+    panel.open("Project1", answer, ("Project1", "", "11"))
+    panel.report_hook = moved_on
+    panel.report()
+    check(panel.current()["document"] == "Project2" and panel.current()["report"] is None,
+          "a report of one building is never offered as the report of the one opened meanwhile")
     check(panel.earlier("../x") is None, "an earlier run's id must be a run id")
 
     source = io.open(SOURCE, encoding="utf-8").read()
@@ -1147,6 +1169,9 @@ def test_loads():
         refused = ask(port, "POST", "/api/loads/finalize",
                       {"X-Heron-Companion": "1", "Origin": origin,
                        "Content-Type": "application/json"}, "{}")
+        listed = ask(port, "POST", "/api/pair",
+                     {"X-Heron-Companion": "1", "Origin": origin,
+                      "Content-Type": "application/json"}, "[1]")
         unpaired_get = ask(port, "GET", "/api/loads", {"X-Heron-Companion": "1"})
         page = ask(port, "GET", "/")
     finally:
@@ -1154,6 +1179,8 @@ def test_loads():
         companion.stop()
     check(refused[0] == 403 and unpaired_get[0] == 403,
           "Finalize and the panel's data are refused without a redeemed pairing")
+    check(listed[0] == 400, "a request whose body is not an object is answered 400, "
+                            "never a dropped connection - found %r" % (listed[0],))
     check(b'id="loads"' in page[2], "the page has the Loads section")
     check(printed == "", "nothing reached stdout")
 
@@ -1609,6 +1636,15 @@ def test_layout_panel():
     check("L2" not in panel.current()["placed"],
           "a placing that was refused leaves the level free to try again")
     check(panel.place({})["ok"] is False, "Apply with no level places nothing")
+
+    def broke(*_):
+        raise RuntimeError("the pipe closed")
+    panel.place_hook = broke
+    said = panel.place({"level": "L2"})
+    check(said["ok"] is False and "cannot say whether" in said["said"]
+          and "L2" not in panel.current()["placed"],
+          "a placing that broke off never stays 'placing' for ever, and claims nothing about "
+          "the model")
     source = io.open(os.path.join(ROOT, "mcp", "companion", "heron_companion.py"),
                      encoding="utf-8").read()
     i = source.index('if path == "/api/layout":')
@@ -1865,6 +1901,20 @@ def test_dashboard_panel():
           "a click in the 3D view selects that element by the panel's own 3D read")
     check(shown.show({"action": "select", "element": "999"})["ok"] is False,
           "an element the 3D read did not find sends nothing")
+    # ANOTHER MODEL'S SHAPES ARE NEVER SHOWN UNDER THIS MODEL'S NAME.
+    shown.open("Tower MEP", answer, ("Tower MEP", "", "11"))
+    check(shown.view() is not None, "a refresh of the same model keeps its 3D view")
+    shown.open("Annex", answer, ("Annex", "", "11"))
+    check(shown.view() is None and shown.show({"action": "select", "element": "102"})["ok"] is False,
+          "reading another model's dashboard drops the 3D view of the one before")
+    shown.load3d_hook = lambda whole, rooms: (shown.set_view(got3d, ("Tower MEP", "", "11"))
+                                              or {"ok": True, "said": "read"})
+    other = shown.load3d({})
+    check(other["ok"] is False and "Tower MEP" in other["said"] and "Annex" in other["said"]
+          and shown.view() is None,
+          "3D shapes from another model than the dashboard's are refused, naming both")
+    shown.open("Tower MEP", answer, ("Tower MEP", "", "11"))
+    check(shown.load3d({})["ok"] and shown.view(), "the same model's shapes are shown")
     shown.set_view({"view": None})
     check(shown.view() is None and "view3d" not in shown.current(),
           "a failed 3D read leaves no stale view behind")
