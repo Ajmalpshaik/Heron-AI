@@ -139,9 +139,10 @@ NEEDS-CHECKING  (rows not struck through)    --+
 
 | | Safe on a live project? |
 |---|---|
-| Fragments that are **`PROVEN`** and **`READ`** | **Yes.** A `READ` fragment cannot modify a model — that is enforced, not promised. **Safe means it cannot change the model, not that every answer is right:** reads found answering wrongly on 2026-11-11 were repaired and are `DRAFT` until each is proved again ([Group NK](needs-checking/group-nk.md)), and one known wrong answer is still on a `PROVEN` card — `REPORT_FAMILY_FORMS` reads a solid with a void cut in it as `0 L` ([row 5b-295](fragment-issues/section-5b-rows-276-300.md)) |
+| Fragments that are **`PROVEN`** and **`READ`** | **Yes.** A `READ` fragment cannot modify a model — that is enforced, not promised. **Safe means it cannot change the model, not that every answer is right:** a read repaired since its proof is `DRAFT` until it is proved again, and its reply says so. Known wrong answers are listed by `python tools/open-defects.py` |
 | Fragments that are **`PROVEN`** and **`MODIFY`** | **A copy only**, until the owner says otherwise. The rollback check built 2026-10-17 passed every rollback row run in Revit 2024 and 2027 on 2026-10-18, on scratch copies — EO1, EO2, EO4, EO5 (its second half; the first could not be arranged apart) and, on 2027, EO7; a refused move (EO6) was not arranged, and nothing ran on 2020 ([Group EO](needs-checking/group-eo.md)) — but a rollback that reported success and kept a rename anyway ([A16b](needs-checking/group-a.md)) has never been run again and is still open |
-| `delete-elements` | **No. Do not run it** until the owner says otherwise. It wiped a model twice on 2026-09-09 and the second hung Revit hard enough to need a forced close ([section 1c](fragment-issues/section-1c.md)). It has since been proved on a test model with the elements counted before and after ([row 55](fragment-issues/section-5-rows-051-075.md)), and its `heron-status` now reads `PROVEN` — whether that lifts this rule is the owner's call, because a delete can take far more than it was handed, and with *Ask to Keep* off — the default — nothing asks before it is kept ([row 5b-161](fragment-issues/section-5b-rows-151-175.md), open) |
+| `delete-elements` | **No. Do not run it** until the owner says otherwise. It wiped a model twice on 2026-09-09 and the second hung Revit hard enough to need a forced close ([section 1c](fragment-issues/section-1c.md)). It has since been proved on a test model with the elements counted before and after ([row 55](fragment-issues/section-5-rows-051-075.md)), and its `heron-status` now reads `PROVEN` — whether that lifts this rule is the owner's call, because a delete can take far more than it was handed. Since 2026-10-18 Revit shows what would go and asks first — *Delete N elements?* — unless *Ask to Delete* is off ([D-142](decisions/D-142.md), [D-197](decisions/D-197.md)) |
+| Fragments that are **`DRAFT`** | They run as the row for their risk says: a status gates nothing ([D-249](decisions/D-249.md)). A dry run shows what a change would do, and the reply says `DRAFT` — check the result |
 
 Derive the counts rather than reading them here:
 
@@ -163,8 +164,8 @@ unless **Changes** is on ([D-19](DECISIONS.md)); **Admin** and **Publish** guard
 ([D-126](DECISIONS.md), [D-138](DECISIONS.md)): **off by default**, and then a change is kept at once as
 one named entry in Revit's undo list; **on**, Revit selects what changed and asks *Keep* or *Discard*,
 and nothing stays until you press Keep. The box's third link keeps the change and the rest of that chat's
-job on that model without asking, until ten quiet minutes pass. Even under that grant, a publish and a
-never-proved fragment's one run are asked. **Built for 2020 to 2027; the Ask to Keep switch itself has
+job on that model without asking, until ten quiet minutes pass. Even under that grant, a publish, a
+delete and a `try-once` run are asked. **Built for 2020 to 2027; the Ask to Keep switch itself has
 not been run in Revit yet** ([Group HG](needs-checking/group-hg.md)) — the Keep or Discard box it turns on was, in Revit 2024 and 2027 on
 2026-10-18 ([Group ET](needs-checking/group-et.md)). **Since 2026-11-12 the chat can tell you which way
 the switch is set before it changes anything:** ask *"is Heron connected?"* and one line under each Revit
@@ -256,4 +257,4 @@ Every measurement not taken at your PC was taken on a Linux container with no Re
 and no test in this repository can tell you whether a duct moves 200 millimetres or 200 feet.**
 
 That is not pessimism about the tooling. It is the reason [§3](#3-what-you-can-safely-use-today) has
-three rows instead of one.
+more than one row.

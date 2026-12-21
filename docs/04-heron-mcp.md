@@ -468,7 +468,7 @@ all four -> Heron add-in (the gate reads the switches) -> Revit, the model
 | `revit_read` | `READ`, `ANALYZE` | none open; the add-in counts the model before and after ([row 5b-350](fragment-issues/section-5b-rows-326-350.md)) | none | none; the answer says how far it is proven | runs when the chat names its capability or the modeller's exact words match it ([D-249](decisions/D-249.md), §8.5), and says DRAFT |
 | `revit_show` | anything up to `EXECUTE`: the selection, the camera, the active view | none open; counted the same way | none | none | runs when named, and says DRAFT ([D-117](DECISIONS.md#d-117--a-change-is-kept-only-from-a-fragment-whose-proof-still-stands) items 3 and 4) |
 | `revit_change` | `MODIFY`; `PUBLISH` and `ADMIN` each as an operation of its own ([D-106](DECISIONS.md#d-106--admin-and-publish-each-get-a-switch-of-their-own-and-only-the-owner-turns-them-on)) | one named `TransactionGroup`, one undo entry | Changes; and Publish or Admin for those two levels | none - the status is a label; only a card whose file could not be read is refused ([D-249](decisions/D-249.md)) | runs as a `PROVEN` card does: asked Keep or Discard only while *Ask to Keep* is on, and a `PUBLISH` or `ADMIN` one when its switch is on; the reply names it as not proven |
-| `try-once`, command line only | `MODIFY` only | one named `TransactionGroup` | Changes | must be `DRAFT`; once per version kept | its one run, always asked Keep or Discard, on the model in front ([D-119](DECISIONS.md#d-119--a-draft-fragment-may-run-once-on-the-model-in-front-behind-a-keep-or-discard-prompt-in-revit-and-article-11-says-so), D-121) |
+| `try-once`, command line only | `MODIFY` only | one named `TransactionGroup` | Changes | must be `DRAFT`; once per version kept | its one run, always asked Keep or Discard, on the model in front ([D-119](DECISIONS.md#d-119--a-draft-fragment-may-run-once-on-the-model-in-front-behind-a-keep-or-discard-prompt-in-revit-and-article-11-says-so); no save first since [D-250](decisions/D-250.md)) |
 
 The read and show doors also refuse code that writes to disk, and code that opens a transaction of its
 own (§8.9).
@@ -688,7 +688,7 @@ before it searched: measured 1.87 s of a 1.95 s `heron_lookup`, where the search
 What changed, and what did not:
 
 - **`revit_read` and `revit_change` take `request`**, the user's own words, in place of `capability`.
-  They run in that one call **only** when the words are a phrasing a `PROVEN` capability declares (the
+  As built then, they ran in that one call **only** when the words were a phrasing a `PROVEN` capability declares (the
   identity route with its run-unasked permission, `heron_search.may_run_unasked`) **and** every value it
   needs is in `values`. Anything else — a `DRAFT` exact match, a ranked guess, a missing value — sends
   **nothing** to Revit and hands back the candidates, **every one** with what it needs typed. Two more

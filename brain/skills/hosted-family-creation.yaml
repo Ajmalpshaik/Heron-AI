@@ -150,9 +150,11 @@ purpose: |
      -> CREATE_REFERENCE_PLANES (PROVEN); SET_FAMILY_PLANE_REFERENCE (PROVEN),
         with Heron's default gray for the planes the build adds;
         LABEL_FAMILY_DIMENSION (DRAFT).
-  2. A plane that a reference line would carry.
-     -> no Heron tool yet (family-creation Stage 2 item 3): a part that swings
-        about a pivot is drawn by the modeller by hand.
+  2. A part that swings about a pivot, on a reference line's own planes.
+     -> CREATE_FAMILY_REFERENCE_LINE (PROVEN) where it swings IN PLAN
+        (family-creation Stage 2 item 3).
+     -> no Heron tool yet for a pivot in an elevation, or one that tilts out
+        of the plan: drawn by the modeller by hand.
 
   STAGE 3 - GEOMETRY CREATION
   family-creation Stage 3 holds, group by group. A host adds:
@@ -302,7 +304,8 @@ purpose: |
   NOT YET IN HERON: a void cutting the template's host - a floor's or a
   roof's above all, and a face-based family's host extrusion the same - no
   public call for the Family Editor's Cut Geometry on any release 2020 to
-  2027 (row 5b-1324, Q-85); the plane a reference line carries; a door's or
+  2027 (row 5b-1324, Q-85); a pivot that swings in an elevation or tilts
+  out of the plan (Stage 2 item 2); a door's or
   window's own opening locked to its planes - an opening's sketch cannot be
   locked through the API.
 
@@ -365,6 +368,8 @@ needs:
   - SET_FAMILY_TYPE_VALUES
   - SET_FAMILY_FORMULA
   - CREATE_REFERENCE_PLANES
+  # Only for a part that swings in plan - Stage 2 item 2.
+  - CREATE_FAMILY_REFERENCE_LINE
   - SET_FAMILY_PLANE_REFERENCE
   - LABEL_FAMILY_DIMENSION
   - EXTRUDE_BETWEEN_PLANES
@@ -400,6 +405,12 @@ needs:
   - REPORT_FAMILY_TYPE_CATALOG
   # The proof, and never skipped.
   - FLEX_FAMILY
+
+# Served with its status and never offers this method: a tool a stage uses
+# along the way (heron_skill.methods_for, row 5b-2090). Added 2026-12-21; the
+# card is of 2026-12-12 (row 5b-2256), later than this method.
+not-offered-by:
+  - CREATE_FAMILY_REFERENCE_LINE
 
 preconditions:
   - a family document is open in the Family Editor, started by the modeller from a wall-, ceiling-, floor-, roof- or face-based template - or made by CREATE_FAMILY_DOCUMENT from the template and the .rfa path the modeller names; Heron never picks a template or a path itself

@@ -18,10 +18,9 @@ risk: MODIFY
 # every step, verify, report, the rules. Every rule the method held before is
 # under the step it belongs to, its numbered steps 0 to 6 keep their numbers,
 # and the purpose is a literal block, so it is served line for line as written
-# here. CREATE_SHEETS was PROVEN at version 6 (its proof of 2026-11-26), so the
-# command-line preview and the try-once this method gave while it was DRAFT
-# are now one short note at the end of the stages: heron_sheet_list prints
-# the commands itself whenever the card is not PROVEN.
+# here. CREATE_SHEETS was PROVEN at version 6 (its proof of 2026-11-26) and is
+# DRAFT at version 7, which changes nothing a table does. Its status changes no
+# step since D-249, and one short note at the end of the stages says so.
 purpose: |
   HOW TO READ IT. "-> CAPABILITY (STATUS)" after a step is the Heron
   capability that does it, and its status on its card when this was written
@@ -160,13 +159,9 @@ purpose: |
        its labels showing Drawn By and Checked By. The modeller opens one
        sheet to see the same.
 
-  IF CREATE_SHEETS IS EVER DRAFT AGAIN - the list served after this method
-  says - revit_change runs steps 3 and 5 as a PROVEN one (D-249), and
-  heron_sheet_list says so. It also prints the command-line preview, rolled
-  back, and the card's try-once (D-119); a command line holds about 30,000
-  characters, so a file longer than that is split. The modeller runs those;
-  neither is sent through another tool.
-
+  WHILE CREATE_SHEETS IS DRAFT - the list served after this method says -
+  nothing here changes: revit_change runs steps 3 and 5 as it runs a PROVEN
+  card (D-249), and heron_sheet_list says so.
 
 
   4. REPORT TO THE MODELLER

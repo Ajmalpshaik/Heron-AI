@@ -105,9 +105,9 @@ This is **Golden Rule 5**. A polluted brain is unsearchable and untrustworthy, a
 | Embedding, Vector Search | [`heron_embed.py`](../brain/heron_embed.py) |
 | Index Manager | `heron_search.py` |
 | Re-index, Duplicate Detection | No module's header names them; [`tests/test_maintenance.py`](../tests/test_maintenance.py) does. The re-ingest of a changed document and the report of a byte-identical clause are in `heron_ingest.py` (`refresh`, `duplicate_clauses`) |
-| Knowledge Validation | `heron_knowledge.py` |
+| Knowledge Validation | None now: `heron_knowledge.py` was retired by [D-198](decisions/D-198.md), 2026-11-24 |
 | Citation / Source | [`heron_ground.py`](../brain/heron_ground.py) |
-| Knowledge Evolution | `heron_evolution.py` |
+| Knowledge Evolution | None now: `heron_evolution.py` was retired by [D-198](decisions/D-198.md), 2026-11-24 |
 
 [28](28-agent-registry.md) adds two the table above does not list: Knowledge Conflict,
 [`heron_conflict.py`](../brain/heron_conflict.py), and Research,
@@ -203,7 +203,7 @@ The answer            the capability, how it matched (identity / cache / hybrid 
 | Step | What it does, as built | Code | Spec stage in §4 |
 |---|---|---|---|
 | **1 · Filter first** | A plain SQL `WHERE` over status, Revit release, domain and kind. A fragment for another release is **absent, not demoted**. When the host calls the request a question, every fragment above `question_ceiling()` - the level just below `revit_change`'s, read from the tool registry - is absent too ([D-128](DECISIONS.md#d-128--a-request-the-host-calls-a-question-is-never-offered-a-capability-that-changes-the-model)). The answer counts both | `heron_retrieve.eligible` | 1 |
-| **2 · Exact match** | `identity`: the words are a card's own declared sentence - one lookup, no search. Only a `PROVEN` fragment may run off it unasked, and through a door only when every value it needs is given ([04 §8.5](04-heron-mcp.md#85-one-request-fewer-turns--built-2026-09-30)). `cache`: these words were answered before - a candidate, never a decision. Step 1 applies to both | `heron_search.short_circuit`, `heron_search.recall` | 5 |
+| **2 · Exact match** | `identity`: the words are a card's own declared sentence - one lookup, no search. A door given the words runs any card still in the library off it, whatever its status, when every value it needs is given ([D-249](decisions/D-249.md) item 5; only a `PROVEN` one until 2026-12-21; [04 §8.5](04-heron-mcp.md#85-one-request-fewer-turns--built-2026-09-30)). `cache`: these words were answered before - a candidate, never a decision. Step 1 applies to both | `heron_search.short_circuit`, `heron_search.recall` | 5 |
 | **3a · Word match** | FTS5 over the fragments step 1 kept, ranked by bm25 | `heron_search.keywords` | 2 |
 | **3b · Nearness** | `lexical`, built in: character n-grams, measured as *not* meaning - the one search on every PC since [D-203](decisions/D-203.md) removed the trained `model` (model2vec), 2026-11-26. Which one ran is still recorded on the answer | [`heron_embed.py`](../brain/heron_embed.py) | 2 |
 | **4 · Fusion** | Reciprocal rank fusion of the two lists (`RRF_K`). The nearness route's vote is weighted by its backend (`VECTOR_WEIGHT_BY_BACKEND`, 0.6 for `lexical`), and a status nudge smaller than one rank settles near-ties only | `heron_retrieve.retrieve` | 3, and 4's status signal |

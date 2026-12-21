@@ -156,8 +156,12 @@ purpose: |
        A frame width on both sides carries one parameter on each pair of
        planes that shares no plane - no formula copy.
   2. A swing ANGLE that rotates the leaf.
-     -> no Heron tool yet: a reference line's planes have no documented call
-        (docs/43 §9); the leaf is drawn at one position.
+     -> CREATE_FAMILY_REFERENCE_LINE (PROVEN): the hinge its start, on two
+        crossing planes, its angle an Angle parameter; the leaf is a form on
+        the line's own planes, drawn while it is square (family-creation
+        Stage 2 item 3). It was proved on an elbow's hub, not on a leaf: flex
+        the angle and look, and where the leaf does not follow, it is drawn
+        at one position and that is said.
   3. Wall Closure planes.
      -> no Heron tool yet: set by the modeller on a plane's Properties.
 
@@ -327,6 +331,8 @@ needs:
   - SET_FAMILY_TYPE_VALUES
   - SET_FAMILY_FORMULA
   - CREATE_REFERENCE_PLANES
+  # Only for a leaf that swings with an angle - Stage 2 item 2.
+  - CREATE_FAMILY_REFERENCE_LINE
   - LABEL_FAMILY_DIMENSION
   # CREATE_FAMILY_SWEEP was listed here until 2026-11-01, when it was merged into CREATE_FAMILY_FORMS.
   - EXTRUDE_BETWEEN_PLANES
@@ -368,6 +374,12 @@ needs:
   # The proof, and never skipped.
   - FLEX_FAMILY
   - LOAD_FAMILY
+
+# Served with its status and never offers this method: a tool a stage uses
+# along the way (heron_skill.methods_for, row 5b-2090). Added 2026-12-21; the
+# card is of 2026-12-12 (row 5b-2256), later than this method.
+not-offered-by:
+  - CREATE_FAMILY_REFERENCE_LINE
 
 preconditions:
   - a family document is open in the Family Editor, started by the modeller from a Door, Window or curtain wall door or window template - or made by CREATE_FAMILY_DOCUMENT from the template and the .rfa path the modeller names; Heron never picks a template or a path itself

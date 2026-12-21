@@ -184,9 +184,9 @@ Not every agent runs for every request.
 
 > **As built (2026-10-18):** the host picks the chain, and Heron serves it by **capability**. For
 > *"select all ducts"*, `heron_lookup` finds the capability. Then `revit_read`, `revit_show` or
-> `revit_change` runs the fragment that provides it, inside Revit. A request in a PROVEN capability's
-> declared words, with every value given, needs only that one call
-> ([04 §8.5](04-heron-mcp.md#85-one-request-fewer-turns--built-2026-09-30)). A job of several steps
+> `revit_change` runs the fragment that provides it, inside Revit. A request in a card's exact
+> declared words, with every value given, needs only that one call, whatever the card's status
+> ([D-249](decisions/D-249.md), [04 §8.5](04-heron-mcp.md#85-one-request-fewer-turns--built-2026-09-30)). A job of several steps
 > has its method in `heron_method`, a long one served as a summary and then one stage at a time
 > ([04 §8.7](04-heron-mcp.md#87-a-new-pc-as-quick-as-the-old-one--built-2026-10-09)).
 > A new tool is written at DRAFT by the

@@ -227,8 +227,8 @@ and will be skipped."* That is a safety gate, not an information message, and it
 dialogs that is always allowed.
 
 **One recorded exception, [D-197](../../../docs/decisions/D-197.md):** the owner's *Ask to Delete* switch in
-Settings, on at every Revit start. Turned off, Revit shows neither Heron's Delete box nor a DRAFT's Keep or
-Discard, and the chat's yes in words, asked before the call, is the confirmation. A switch that turns a
+Settings, on at every Revit start. Turned off, Revit shows neither Heron's Delete box nor a `try-once` run's Keep
+or Discard, and the chat's yes in words, asked before the call, is the confirmation. A switch that turns a
 safety box off is safe ON: it asks on the way off, never on the way on, and is held in Revit's memory, never
 in a file a program could write.
 

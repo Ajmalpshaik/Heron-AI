@@ -228,7 +228,6 @@ purpose: |
     * Always take the coordinates from the CAD, never from the picture.
     * Always copy layer names from the survey, case and all.
     * Never guess a layer's meaning, a tag that cannot be read, or a height.
-    * Never run a DRAFT through any other tool than its own route above.
     * Never retry round a failure Revit raised - its words are the answer.
 
 

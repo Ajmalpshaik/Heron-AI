@@ -356,7 +356,8 @@ note: >
   the roofs - which is Stage 3's lesson. Stages 5 to 9 are the
   building-shell method's order with the sizes coming from the cloud.
   LINK_FILES has linked a point cloud by name since its version 2, and no
-  proof yet covers a point cloud; until one does, Stage 2 is done by hand.
+  proof yet covers a point cloud; Heron links it all the same (D-249), and
+  its reply is read, or the modeller links it by hand (Stage 2).
   The first text said no capability read the cloud's points;
   PROPOSE_LEVELS_FROM_POINT_CLOUD reads a sample of them for level
   candidates, and joined Stage 4 on 2026-11-28, when the method was rebuilt

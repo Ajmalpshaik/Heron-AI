@@ -237,12 +237,12 @@ command line is a conversation of its own - so is the chat you run it from. A co
 held when it ends, and `batch-prove` at the end of its batch. **A chat that has just used the Heron tools
 on the model holds it for three quiet minutes**, and a command line run from that chat is refused
 *"Model 'X' is in use by another chat"* - nothing was sent. Call `revit_release` in the chat first, or
-press **Free this model** on the ribbon (in the Heron button's menu since D-150). For a series of
+press **Free this model** in the Heron button's menu on the ribbon. For a series of
 hand-run commands where one consumes what
 another left (`--expect-from`), set **`HERON_CONVERSATION_ID`** to one value of your own for all of them:
 the carried chain belongs to a conversation, and a series with it set is not handed back at each exit.
 **Free it with `python mcp/client/heron_bridge_client.py release` run with the series' own
-`HERON_CONVERSATION_ID`**, or **Free this model** on the ribbon. The chat's `revit_release` cannot: it is
+`HERON_CONVERSATION_ID`**, or **Free this model** in the Heron button's menu. The chat's `revit_release` cannot: it is
 another conversation, and a hold is freed only by the conversation that took it
 ([row 5b-1993](../../../docs/fragment-issues/row-5b-1993.md) - before that fix `release` freed the lease alone).
 
@@ -265,7 +265,7 @@ morning list - it never becomes a wait.
 | 8 | **One small model open at a time, and SAVED** - a scratch model under `%TEMP%\heron-work`. Never a large model, never many; close each when its work is done | His PC has 16 GB. A model saved recently keeps Revit's *Project Not Saved Recently* box away, and that box blocks every call ([2026-11-14 night](../../../docs/handover-archive/2026-11-14-a-night-on-revit-2024-alone-scratch-models-heron-made-and-seven-defects.md)) |
 | 9 | **One door all night** - the chat or the command line, never both, with `HERON_CLIENT_ID` set on every command | Each door takes Revit's five-minute lease - on the 2026-11-14 night even a call Heron refused took it - and the other door is locked out until it lapses ([row 5b-1662](../../../docs/fragment-issues/row-5b-1662.md)) |
 
-**Before he sleeps, ask him for these, once:** *Ask to Keep* OFF on the ribbon; *Publish* ON if the
+**Before he sleeps, ask him for these, once:** *Ask to Keep* OFF in Heron's Settings; *Publish* ON if the
 night will save a scratch model (rule 2); one small, saved scratch model open; and which Revit to use,
 for `--session`.
 
@@ -391,7 +391,7 @@ That is not what `batch-prove` does. Prove those one at a time with `validate`, 
 ## A run the modeller kept is the positive half
 
 **[D-120](../../../docs/DECISIONS.md), accepted 2026-10-17.** A MODIFY DRAFT that ran once on the
-modeller's own saved model through `try-once` ([D-119](../../../docs/DECISIONS.md)) and was **kept** -
+modeller's own model through `try-once` ([D-119](../../../docs/DECISIONS.md)) and was **kept** -
 they saw the result in Revit and pressed Keep - is its positive case. The run is recorded at
 `brain/proof-drafts/runs/<fragment>.once.json`. Prove the rest without running the positive again:
 

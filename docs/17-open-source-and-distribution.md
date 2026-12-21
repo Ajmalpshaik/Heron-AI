@@ -112,8 +112,9 @@ The modeller's PC
 | What a tool answers - counts, names, parameter values | the chat | yes, to the AI in the conversation | [D-26](DECISIONS.md): fine in the conversation |
 | The `.rvt` and `.rfa` files, templates, any Revit binary | the modeller's disk, open in Revit | **never** | [D-26](DECISIONS.md); D-82 keeps Revit model data out of any cloud store; `*.rvt`, `*.rfa`, `*.rte`, `*.rft` are git-ignored |
 
-The add-in reads the model in place and opens no socket ([03 §1a](03-heron-revit.md)). What is still
-missing is the scan this section's point 3 asks for.
+The add-in reads the model in place and opens no socket ([03 §1a](03-heron-revit.md)). Of the scan this
+section's point 3 asks for, the secret half is a gate on every pull request; the half that would find a
+person's name, address or e-mail is still missing.
 
 **A single accidental commit of a client model or a project knowledge base is not recoverable.**
 Git history persists, GitHub caches, forks propagate. This deserves more care than any other

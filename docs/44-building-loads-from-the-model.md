@@ -100,8 +100,8 @@ flowchart TD
 
 **Built, not proven.** The read and the calculation ran on *Heron loads test* in Revit 2024 on
 2026-10-06 - [Group CC](needs-checking/group-cc.md), PART (the status above). **Finalize was refused on 2026-10-18 for want of two proofs, both signed since
-and Finalize not run since** (the status above), and when it runs it is more than one undo entry
-([row 5b-314](fragment-issues/section-5b-rows-301-325.md), open). Every load is a peak estimate and a
+and Finalize not run since** (the status above); it was more than one undo entry until 2026-12-03 and is built as one
+since ([D-195](decisions/D-195.md), [row 5b-314](fragment-issues/section-5b-rows-301-325.md)), not yet seen in Revit. Every load is a peak estimate and a
 design aid, not an hourly simulation like HAP. Checked against `revit_building_loads`, `_loads_recalculate`,
 `_loads_report`, `_loads_confirm` and `_loads_finalize` in `mcp/server/heron_mcp_server.py`,
 `heron_brain.building_loads` and `loads_report`, and `LoadsPanel` in `mcp/companion/heron_companion.py`.
@@ -271,8 +271,8 @@ it (§7).
 
 *As built (2026-10-18):* step 6 asks where (§12.7) rather than writing beside the model; step 7 is one
 undo entry since 2026-12-03 - the Space values, the schedule and the diffusers as one request
-([D-195](decisions/D-195.md), [row 5b-314](fragment-issues/section-5b-rows-301-325.md); Group CC's CC11 owed in Revit), and is
-refused today (the status at the top).
+([D-195](decisions/D-195.md), [row 5b-314](fragment-issues/section-5b-rows-301-325.md); Group CC's CC11 owed in Revit). It was
+refused on 2026-10-18 for want of two proofs; no status refuses it now ([D-249](decisions/D-249.md)).
 
 ---
 
@@ -421,8 +421,7 @@ the project file to show how each Space's load was worked out.
   equipment, infiltration, OA); zone and block totals with peak month and hour; the take-off summary; what
   was refused and why; and Heron's disclaimer - a design aid from published methods, a peak estimate, not
   an hourly simulation like HAP; the engineer of record approves every value.
-- **How the PDF is made:** Heron renders the report as one self-contained HTML page (`heron_render.py`
-  already renders pages), then prints it to PDF with the **Microsoft Edge already on every Windows PC**
+- **How the PDF is made:** Heron renders the report as one self-contained HTML page ([`heron_loads_report.py`](../brain/heron_loads_report.py)), then prints it to PDF with the **Microsoft Edge already on every Windows PC**
   in its headless print mode. No new Python package. Where no Edge or Chrome is found, the HTML page is
   delivered and the PDF is reported as not made - degrade, never break.
 - **Where:** a folder beside the Revit model, named for the run.
@@ -468,7 +467,7 @@ Each phase is a pull request on its own, merged on the owner's word, with the ga
 | **1** | `REPORT_SPACE_ENVELOPE` - the take-off reader, all Revit releases | On his L-shaped office ("heron ai bulding", 15 Spaces, 5 zones): face areas against a hand take-off of one corner office and one inner office; the negative case a Space not enclosed. NEEDS-CHECKING group for §4.2's questions |
 | **2** | The building runner in `brain/` - take-off + inputs → every Space, zone and block load; the QA gate | Tests with a hand-summed two-room building; the same office run against `heron_hvac` called room by room - identical to the watt |
 | **3** | The Companion "Loads" panel - inputs, results, QA, Recalculate, What-if | The page tests' pattern; then on his PC, one input changed and recalculated |
-| **4** | The report - HTML and PDF through Edge, and the take-off CSV | A report generated for the office; every number in it traced back by `heron_report.py`'s check |
+| **4** | The report - HTML and PDF through Edge, and the take-off CSV | A report generated for the office; every number in it held by [`tests/test_loads_report.py`](../tests/test_loads_report.py) |
 | **5** | Finalize - the write-back to Spaces, then `terminal_flows` → `SET_AIR_TERMINAL_FLOW` | On a rolled-back run: written, read back through `READ_SPACE_LOADS` - loads and airflow - undone in one Ctrl+Z |
 | **6** | Later, each on his word: a 3D view of the faces calculated, heating with ground floors, a second method | - |
 
@@ -608,6 +607,10 @@ with round-half-even; supply air sized at the peak-total hour, not the peak-sens
 symbol; the report and the runs reading the live pin instead of the panel's model; the panel's poll size;
 a name starting with `=` in a CSV; Spaces not filtered by phase or design option; the Space Type found by
 its English name; and building area including refused Spaces.
+
+**Two of these are done since.** People stay the fraction the density gives, and since 2026-12-21 supply
+air is sized at the hour of the most sensible heat, with the latent heat of the peak-total hour. The rest
+of the list stands as it was written.
 
 ### 12.6 The second review, of the 3D view and the fixes
 

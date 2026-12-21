@@ -39,7 +39,7 @@ nothing*.
    clause for it. Quote the clause, and run `heron_check` on your wording before reporting it. Anything
    else is a state worth knowing, never an error.
 5. **A check no list tool covers, only when the request names it.** Give `revit_read` the request's
-   own words as `request`: an exact phrasing of a proven capability runs in that one call, and anything
+   own words as `request`: an exact phrasing a card declares runs in that one call, and anything
    else comes back as candidates with what each takes - pick one and run it once. It runs
    only capabilities that read, and it cannot change the model. Its answer ends by saying how far the
    capability is proven: report anything but *PROVEN, and its code has not changed since* as unproven,

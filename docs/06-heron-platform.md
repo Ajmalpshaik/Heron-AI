@@ -140,7 +140,7 @@ The installer                        HeronInstaller.exe / heron-install; checks 
 | `%APPDATA%\Heron` | DATA | the add-in | **no** - `IsSafeToDelete` refuses it | the switches in `config\heron.config` and the audit trail, which is evidence ([Golden Rule 14](14-golden-rules.md)) |
 | `%LOCALAPPDATA%\Heron` | DERIVED | the add-in; and `tools/deploy-addin.ps1`, which the installer runs, keeps the install it replaced in `install-backup\` | yes | runtime state stays on the machine ([D-17](DECISIONS.md#d-17--runtime-state-is-machine-local-not-roaming)) |
 | `%TEMP%\Heron\companion` | DERIVED | the chat; the add-in only reads it | yes | a Store Claude's private copy of AppData does not reach it; from inside Revit it is found by stepping out of Revit's GUID-named temporary folder ([D-136](DECISIONS.md#d-136--the-companions-folder-is-the-users-temporary-folder-found-from-inside-revit-by-stepping-out-of-a-guid-named-one)) |
-| `%USERPROFILE%\.heron` | DATA | the Python side, and `tools/heron-backup.py`'s backups | **no** | out of a Store Claude's reach; `HERON_DATA` moves it ([D-135](DECISIONS.md#d-135--herons-python-side-keeps-its-data-in-userprofileheron-and-the-companions-notes-in-the-temporary-folder-where-a-store-claudes-copy-cannot-reach-them)) |
+| `%USERPROFILE%\.heron` | DATA | the Python side, `tools/heron-backup.py`'s backups, and the tools made or fixed on this PC, `local-tools` ([D-248](decisions/D-248.md)) | **no** | out of a Store Claude's reach; `HERON_DATA` moves it ([D-135](DECISIONS.md#d-135--herons-python-side-keeps-its-data-in-userprofileheron-and-the-companions-notes-in-the-temporary-folder-where-a-store-claudes-copy-cannot-reach-them)) |
 
 What has run on a real PC is not this diagram's to say: the installer's rows are NEEDS-CHECKING Groups
 [AB](needs-checking/group-ab.md) and [EP](needs-checking/group-ep.md), and the Companion folder's is
@@ -229,8 +229,9 @@ The **Capability Gap Agent** detects *"the system repeatedly needs capability X,
 > [`brain/heron_gaps.py`](../brain/heron_gaps.py), and served as `heron_gaps`. A want is recorded when a
 > capability is asked for by name and nothing provides it
 > ([D-63](DECISIONS.md#d-63--a-want-is-recorded-when-a-capability-is-asked-for-by-name-and-nobody-provides-it)).
-> §4's first boundary is in code: the Agent Creator,
-> `heron_creator.py`, may only ever assign `PROPOSED`. A new tool for the
+> §4's first boundary was in code until 2026-11-24, in the Agent Creator, `heron_creator.py`, which
+> could only ever assign `PROPOSED`; [D-198](decisions/D-198.md) retired it, as nothing called it, so no code creates an
+> agent now. A new tool for the
 > modeller is written at DRAFT by the
 > [`heron-fragment-author`](../.claude/agents/heron-fragment-author.md) subagent, and a person signs its
 > proof ([D-30](DECISIONS.md#d-30--a-fragment-is-promoted-by-one-recorded-proof-not-by-a-count-of-runs)).

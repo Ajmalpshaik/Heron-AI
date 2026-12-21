@@ -21,8 +21,9 @@ See docs/29-metadata-standard.md
 1. In the chat, after a job they kept: *"save that as Room Sections, ask me the level each time"*.
 2. Heron tab → Heron button's menu → **Commands**. A panel docks on the right: a search box, the saved
    commands, and under the one picked, its inputs with their defaults and **Run**.
-3. Run. Revit shows the change and asks **Keep or Discard**, as it does for a chat. The panel shows
-   Heron's answer.
+3. Run. As for a chat: while *Ask to Keep* is on, Revit shows the change and asks **Keep or Discard**; off -
+   the default - it is kept at once as one undo entry, a delete still asked while *Ask to Delete* is on. The
+   panel shows Heron's answer.
 
 A command saved in the chat appears in the panel within a second - **no Revit restart**. Installing the
 panel itself needs one restart, as any add-in update does.
@@ -45,8 +46,9 @@ One file, `%USERPROFILE%\.heron\commands\personal\<name>.json`:
 - **`tool` is read from the fragment's risk**, not chosen by the chat: READ and ANALYZE go through
   `revit_read`; above that, `revit_change`. **PUBLISH and ADMIN are never saved** - a sync, export or
   new workset is asked for each time (Article 10).
-- **Not checked when saved:** whether it is PROVEN, which switch it needs, which model. Those are asked
-  again on **every run**, because a proof can go stale between saving and running (D-30).
+- **Not checked when saved:** which switch it needs, which model, how far it is proven. Those are read
+  again on **every run**, because a proof can go stale between saving and running (D-30) - and its status
+  is said, never a gate ([D-249](decisions/D-249.md)).
 
 ## 3. How a run reaches Revit - and why through Python
 
@@ -57,7 +59,7 @@ Heron panel (C#, no Revit API)  --starts-->  python heron_command_run.py --name 
                                                    |
                                           the pipe -> the add-in's gate -> one TransactionGroup
                                                    |
-                                          Revit: Keep or Discard
+                                          Revit: Keep or Discard, while Ask to Keep is on
 ```
 
 **Every rule a change obeys lives in the Python door** - the card read ([D-249](decisions/D-249.md): its status a label that gates nothing, only a card whose file could not be read refused), the risk and its
@@ -106,7 +108,7 @@ for every command until then.
 | **PASS** | `tests/test_commands_tool.py` - the MCP tool through the real fragment contracts; needs the MCP SDK, which CI's tests job runs it with, on a venv holding the pinned lock (since 2026-11-21) |
 | **PASS** | `tests/test_command_store.py` - a command the Python side saved is read by the panel's C#; every input survives the Windows command line whole |
 | **PASS** | `tools/check-compile.py` - every project on Revit 2020 to 2027 |
-| **NEEDS REAL REVIT** | the pane docks and shows; Commands opens it; a save in the chat appears without restart; Run starts the runner, reaches this Revit, Keep or Discard is asked, the answer is shown; a run while a chat holds the model is refused in words; a run with the bridge off says to press Heron |
+| **NEEDS REAL REVIT** | the pane docks and shows; Commands opens it; a save in the chat appears without restart; Run starts the runner, reaches this Revit, Keep or Discard is asked while *Ask to Keep* is on, the answer is shown; a run while a chat holds the model is refused in words; a run with the bridge off says to press Heron |
 
 ## 6. Not built - each waits on the owner
 

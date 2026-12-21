@@ -575,7 +575,8 @@ something could.**
   and keeps its backups there.)*
 - `tools/deploy-addin.ps1` overwrote the previous install with `Copy-Item -Force` and **kept nothing**.
 - `brain/heron_update.py` **refuses** any release whose `rollback_tested` is absent or thin, with
-  `ROLLBACK_NOT_TESTED` and the words *"a claim, not a test"*.
+  `ROLLBACK_NOT_TESTED` and the words *"a claim, not a test"*. *(Retired 2026-11-24 by
+  [D-199](decisions/D-199.md): nothing called it.)*
 
 So the product class — the one thing an update actually replaces — was the one thing with no way back,
 while the gate demanded a rollback test that nothing in the repository could perform. A `grep` for

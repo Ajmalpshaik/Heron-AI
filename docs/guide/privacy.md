@@ -48,7 +48,7 @@ Only **Setup** goes online, and only while it installs or updates:
 | `%APPDATA%\Heron` | The add-in's settings and its **audit trail** of what was done | **Yes** - Windows copies `%APPDATA%` between PCs on a domain with roaming profiles |
 | `%LOCALAPPDATA%\Heron` | Throwaway state: which Revit is running, the live status the Companion page reads | No |
 | `%TEMP%\Heron` | The short-lived files a chat leaves for Revit to read, such as the Companion page's address | No |
-| `%USERPROFILE%\.heron` | The Python side's data: the knowledge store, saved commands, checklists and the brain's own audit | No |
+| `%USERPROFILE%\.heron` | The Python side's data: the knowledge store, saved commands, checklists, the brain's own audit, and any tool made or fixed on this PC (`local-tools`) | No |
 
 The folder names come from [`HeronPaths.cs`](../../platform/Heron.Core/HeronPaths.cs) (the add-in) and
 [`heron_paths.py`](../../brain/heron_paths.py) (the Python side). Uninstall leaves your own settings and

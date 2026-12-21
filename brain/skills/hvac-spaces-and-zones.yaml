@@ -24,16 +24,14 @@ risk: MODIFY
 # then this method, annotate-a-view and system-colours typed none, and
 # a test held them to that. tests/test_brain_reachable.py now holds every
 # capability its steps name to a typed status, and a typed (PROVEN) to a card
-# that is, as tests/test_skills.py section 9 does for the rest. Where
-# a step's card is a DRAFT change, the step says what is done WHILE it is.
+# that is, as tests/test_skills.py section 9 does for the rest.
 #
 # CORRECTED THAT DAY, each against its card or the server: step 0 said Heron
 # cannot save the model it works in (OPEN-QUESTIONS Q-69) - SAVE_DOCUMENT
 # version 3 does, on the modeller's word, and Q-69 was answered 2026-11-16;
-# and the paragraph before the steps said revit_change with dry_run=true runs
-# step 4's card and counts its spaces - a DRAFT change is refused before
-# anything is sent, dry run or not (revit_change's unproven_refusal is asked
-# either way), so that holds only once the card is PROVEN.
+# and the paragraph before the steps said a dry run of step 4's card counts
+# its spaces only once the card is PROVEN - since D-249 a DRAFT card's dry run
+# runs too, so it does whatever the status.
 purpose: |
   HOW TO READ IT. "-> CAPABILITY (STATUS)" after a step is the Heron
   capability that does it, and its status on its card when this was written
@@ -504,8 +502,7 @@ note: >
 
   REWRITTEN 2026-11-28 on the owner's standard for a job method: the same
   steps 0 to 8 under stage headings, each with its capability named after it,
-  what is done by hand while a step's card is a DRAFT change, a picture of a
-  tagged plan, and step 9, the report. Two sentences were corrected - see the
+  a picture of a tagged plan, and step 9, the report. Two sentences were corrected - see the
   comment above the purpose.
 
   DRAFT until the whole order has been run on a saved scratch copy with a

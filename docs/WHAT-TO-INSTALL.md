@@ -59,7 +59,7 @@ flowchart TD
     HI["<b>4 · HeronSetup-0.5.0-unsigned.exe</b> — close Revit first<br/>the add-in, for each Revit you tick<br/>+ Heron's Python side and Claude Code · two ticks, both on"]
     HR["<b>5 · python tools/heron-ready.py</b><br/>builds the knowledge store, names anything missing<br/><i>the Setup's Python tick runs it for you</i>"]
     MC["<b>6 · Open Claude Code</b><br/>/mcp says heron connected<br/><i>any folder, with the Setup's Claude tick</i>"]
-    SW{{"<b>7 · Heron's Settings window</b><br/>Changes · Admin · Publish · Ask to Keep<br/>all start off"}}
+    SW{{"<b>7 · Heron's Settings window</b><br/>Changes · Admin · Publish · Ask to Keep start off<br/>Ask to Delete starts on"}}
 
     RV ==> CC ==> PY ==> HI ==> HR ==> MC ==> SW
 
@@ -331,8 +331,8 @@ if nothing else on the PC uses it. (model2vec stayed then; it went the same day 
 
 ## 3. Optional — more Python packages
 
-[`requirements-optional.txt`](../requirements-optional.txt) lists the rest — on the day this page was
-written, a faster vector search and a PDF reader for standards documents.
+[`requirements-optional.txt`](../requirements-optional.txt) lists the rest: a PDF reader for standards
+documents, and `mcp`, which every PC that chats with Heron needs ([section 1](#1-what-every-pc-needs)).
 
 - `python tools/check-dependencies.py` says what each one buys and whether you have it.
 

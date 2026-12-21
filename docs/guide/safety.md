@@ -64,7 +64,7 @@ would change, and then it runs (D-249).
 |---|---|---|
 | **Changes** switch | Heron may read the model and nothing else until you turn it on. `write.enabled` defaults to `false`. Since 2026-11-07 this switch, Ask to Keep, Admin and Publish are in Heron's **Settings** window, not on the ribbon | [D-19](../DECISIONS.md) · [D-150](../decisions/D-150.md) · `platform/Heron.Core/HeronConfig.cs` |
 | **Ask to Keep** switch | Revit asks Keep or Discard before a change from a chat is kept. Off by default; its box can keep the rest of one job without asking | [D-126](../DECISIONS.md), [D-138](../DECISIONS.md) |
-| **The delete box** | Anything a change would delete is shown in Revit first - *Delete N elements?*, by category, with what goes along with them - and nothing goes until you press Delete. Ask to Keep on or off, and never skipped for a job. Built, not yet run in Revit | [D-142](../DECISIONS.md) |
+| **The delete box** | Anything a change would delete is shown in Revit first - *Delete N elements?*, by category, with what goes along with them - and nothing goes until you press Delete. Ask to Keep on or off, and never skipped for a job. The **Ask to Delete** switch in Settings, on at every Revit start, is what turns it off; then the chat asks you in words instead | [D-142](../DECISIONS.md), [D-197](../decisions/D-197.md) |
 | **Admin** and **Publish** switches | Off by default, and only the owner turns them on | [D-106](../DECISIONS.md) |
 | **One request, one Undo** | Every change is one named `TransactionGroup`; on any failure the whole of it rolls back | [Golden Rule 16](../14-golden-rules.md) |
 | **The right model** | With more than one Revit open Heron sends nothing until you choose; once bound it stays bound to that document | [Golden Rule 20](../14-golden-rules.md) · [Article 12a](../../HERON_CONSTITUTION.md) |
@@ -76,7 +76,8 @@ would change, and then it runs (D-249).
 The guards above are **rules and code**; whether each one has run in Revit is a separate question, and
 its answer lives on [What is proven](what-is-proven.md#where-things-stand). The short version: the
 Keep or Discard box and the rails beside it were run by hand in Revit 2024 and 2027 on 2026-10-18
-([Group ET](../needs-checking/group-et.md)); the delete box has not been run yet.
+([Group ET](../needs-checking/group-et.md)). The delete box has come up on real runs since 2026-11-15, and
+its own checks are still owed ([Group HL](../needs-checking/group-hl.md), [Group PR](../needs-checking/group-pr.md)).
 
 ## Read next
 

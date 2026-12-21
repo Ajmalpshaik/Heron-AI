@@ -93,7 +93,7 @@ Heron Platform        install, update, config, switches - under all of them
    once ([D-138](../DECISIONS.md)).
 6. Either way the change is **one** entry in Revit's Undo list, named *"Heron: …"*. Ctrl+Z takes it back.
 
-What decides whether step 3 may run at all — the switches and the proof — is on
+What decides whether step 3 may run at all — the switches, never the tool's status — is on
 [What keeps the model safe](safety.md).
 
 ## What runs where

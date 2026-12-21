@@ -131,8 +131,8 @@ lists every tool with its level.
 > [Group OB](needs-checking/group-ob.md). IT sets it from Group Policy or Intune with the templates in
 > [`platform/policy/`](../platform/policy/README.md) (built 2026-11-17, not run on a domain).
 
-**The four switches.** Each is a row of Heron's Settings window - *Heron > AI Bridge > Settings* on
-Revit's ribbon - with its state as the button; until 2026-11-07 each was a button on the ribbon itself
+**The five switches.** Each is a row of Heron's Settings window - *Heron > AI Bridge > Settings* on
+Revit's ribbon - with its state as the button; until 2026-11-07 the first four were each a button on the ribbon itself
 ([D-150](decisions/D-150.md)). The add-in reads them fresh on every call. Nothing in a request can set them ([Golden Rule 19](14-golden-rules.md)).
 
 | Button | Held in | Default | What it does | Decision |
@@ -141,6 +141,7 @@ Revit's ribbon - with its state as the button; until 2026-11-07 each was a butto
 | **Publish** | this Revit's memory since D-166 - `publish.enabled` until then | off at every Revit start | lets `PUBLISH` through, only while Changes is on | [D-106](DECISIONS.md#d-106--admin-and-publish-each-get-a-switch-of-their-own-and-only-the-owner-turns-them-on) |
 | **Admin** | this Revit's memory since D-166 - `admin.enabled` until then | off at every Revit start | lets `ADMIN` through, only while Changes is on | D-106 |
 | **Ask to Keep** | `write.askBeforeKeeping` in `heron.config` | off | lets nothing through. While on, Revit shows a change and asks Keep or Discard before keeping it | [D-126](DECISIONS.md#d-126--revit-asks-the-modeller-keep-or-discard-before-a-change-from-a-chat-is-kept), [D-138](DECISIONS.md#d-138--the-keep-or-discard-question-gets-a-switch-on-the-ribbon-and-its-box-can-keep-the-rest-of-one-job-without-asking) |
+| **Ask to Delete** | this Revit's memory, and no file may hold it | **on** at every Revit start | lets nothing through. While on, Revit asks *Delete N elements?* before a kept change that deletes, and Keep or Discard before a `try-once` run is kept. Off, neither box is shown, and the chat's yes in words is the only one | [D-197](decisions/D-197.md), [D-142](decisions/D-142.md) |
 
 **What has met Revit.** On 2026-10-18, on Revit 2024.3 and the scratch model *Heron Safety 2024*, the
 owner turned Changes, Admin and Publish off on the ribbon. A `create-duct` then came back
@@ -304,7 +305,8 @@ counted nothing in was kept without the box (ET10). The *Ask to Keep* button and
 **not** run in Revit ([Group HG](needs-checking/group-hg.md)). A `DRAFT`'s one run through `try-once`
 was also seen the same day ([Group EM](needs-checking/group-em.md), EM1 to EM6 on 2024 and 2027). Keep
 was kept, Discard and Esc were rolled back, an unsaved model or one not in front was refused before
-anything ran, and a version already kept was refused by the command line.
+anything ran, and a version already kept was refused by the command line. The unsaved-model refusal is
+gone since [D-250](decisions/D-250.md) (2026-12-21); the other two stand.
 
 ---
 
@@ -398,7 +400,9 @@ This is Article 17 of the [Constitution](../HERON_CONSTITUTION.md).
 
 > **As built (2026-10-18):** items 2 and 3 are [`brain/heron_secrets.py`](../brain/heron_secrets.py) — a
 > handle that never prints its value, and one redactor that the brain's commit, release, repository,
-> import, sandbox and memory paths call. Item 1's store reaches that module as an injected backend, and
+> import, sandbox and memory paths called - most of those agents were retired on 2026-11-24 ([D-198](decisions/D-198.md),
+> [D-199](decisions/D-199.md)), and what uses its shapes today is `heron_security.py`, `tools/check-secrets.py` and
+> `tools/open-issue.py`. Item 1's store reaches that module as an injected backend, and
 > **no Credential Manager or DPAPI backend exists in the code**; the add-in's audit line does not pass
 > through the redactor. Item 4 was **not built** when this note was written: no pre-commit hook or tool
 > in this repository scanned for secrets. Searched 2026-10-18 (`grep -rln "CredentialManager\|ProtectedData\|DPAPI"`, the hooks in
