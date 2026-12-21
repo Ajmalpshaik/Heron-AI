@@ -80,8 +80,10 @@ def tool(folder):
     if (status or "").upper() in ("PROVEN", "PRODUCTION"):
         check("revit_change with previewOnly=true" in said, "PROVEN: revit_change is named")
     else:
-        check("refuses it (D-117)" in said and "try-once in place of fragment" in said,
-              "not PROVEN: the command-line preview and try-once are named, not revit_change")
+        # D-249 took away D-117's refusal: a card not proven runs the same way,
+        # and its answer says so.
+        check("revit_change with previewOnly=true" in said and "not proven yet (D-249)" in said,
+              "not PROVEN: revit_change is named all the same, and the answer says it is not proven")
     old = os.path.join(folder, "old.xls")
     with io.open(old, "wb") as handle:
         handle.write(b"\xd0\xcf\x11\xe0" + b"\x00" * 32)
