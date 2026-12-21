@@ -80,11 +80,11 @@ here settles two things the first version of this file got wrong:
 
 WHAT IT CANNOT SEE, SAID PLAINLY
 ----------------------------------
-The shapes are HERON-KRN-SEC-012's six, and HERON-GIT-REP-002 already
+The shapes are HERON-KRN-SEC-012's, and HERON-GIT-REP-002 already
 established the edge: `https://a:ghp_...@host` is caught and
 `https://a:hunter2@host` is not. A password that looks like a word
 looks like a word. So `credentialShaped` being empty is NOT "there are
-no credentials in this change" - it is "none of the six known shapes
+no credentials in this change" - it is "none of the known shapes
 appeared", and the answer says that in those words rather than in
 reassuring ones.
 """
@@ -339,7 +339,7 @@ def _unjudged(evidence, needed, by):
             ", ".join("%s (%s)" % (one["field"], one["shape"])
                       for one in evidence["credentialShaped"]))
          if evidence["credentialShaped"] else
-         "NONE OF THE SIX KNOWN SHAPES APPEARED IN THIS CHANGE, which is "
+         "NONE OF THE KNOWN SHAPES APPEARED IN THIS CHANGE, which is "
          "not the same as `there is no credential in it`. "
          "HERON-GIT-REP-002 established the edge: "
          "https://a:ghp_...@host is caught and https://a:hunter2@host is "

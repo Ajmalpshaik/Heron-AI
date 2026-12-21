@@ -40,8 +40,8 @@ somebody adds a job - and the drift would be silent and in the
 dangerous direction, because a check this file had never heard of would
 simply not be required.
 
-The four in docs and the ship skill are the same four; this reads the
-file that enforces them.
+The gates AGENTS.md and the ship skill name to run by hand are fewer than
+the file requires; this reads the file that enforces them.
 
 IT IS PARSED WITHOUT PyYAML, ON PURPOSE
 -----------------------------------------

@@ -233,9 +233,9 @@ def main():
           == ["pw"],
           "a value the store was TAUGHT is caught though it matches no "
           "shape - the store is asked, not a pattern list written here")
-    check(any("NONE OF THE SIX KNOWN SHAPES" in line
+    check(any("NONE OF THE KNOWN SHAPES" in line
               for line in named["unjudged"]),
-          "and an empty list is reported as `none of the six known shapes "
+          "and an empty list is reported as `none of the known shapes "
           "appeared`, not as `there is no credential`")
     check(any("hunter2" in line for line in named["unjudged"]),
           "  naming HERON-GIT-REP-002's edge: a password that looks like a "

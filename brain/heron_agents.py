@@ -291,8 +291,8 @@ def record(agent_id, agents=None, claims=None, host=None, deals=None):
         # refuses to train an agent whose permissions nobody has decided, and
         # it can only do that because this field keeps the two apart.
         "risk": row.get("risk"),
-        # Empty for every agent whose implementations agree, which is all
-        # 250 of them today. Non-empty means two files claim this agent and
+        # Empty for every agent whose implementations agree, which is the
+        # ordinary case. Non-empty means two files claim this agent and
         # disagree about its STATUS or its version - read it before
         # trusting `state`, which is otherwise whichever file sorts first.
         "header_disagreements": disagreements,
