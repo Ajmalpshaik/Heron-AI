@@ -1,7 +1,15 @@
 // NOT STANDALONE. Assumes `doc`, `elements`, `offset`, `toPoint` and
 // `stackOnOnePoint` are in scope, and leaves `moved`, `partly`, `blocked`,
 // `unverified`, `movedIds`, `notAtPoint`, `noLocationPoint`,
-// `notModelElements`, `tagsNotMoved`, `pinned` and `findings` behind.
+// `notModelElements`, `tagsNotMoved`, `textNotMoved`, `pinned` and
+// `findings` behind.
+//
+// VERSION 11 (2026-12-21) - ROW 5b-2312 (issue #2085). TO A POINT, TEXT IS NAMED
+// AS TEXT. A text note or a label was counted in `noLocationPoint` and called
+// "positioned by a curve, or a family form", which it is not, and no tool was
+// named. It is now in `textNotMoved`, with MOVE_ANNOTATION, the card that puts
+// a text note at a point; a label no card puts at a point yet, and the answer
+// says so and that an offset moves it. What moves is unchanged.
 //
 // VERSION 10 (2026-12-20) - THREE GAPS MET IN A TITLE BLOCK FAMILY, Revit 2024:
 //   ROW 5b-2311: a LABEL (a TextElement with a label type, no category) was
@@ -267,6 +275,10 @@ var notModelElements = new List<ElementId>();
 // location point - it is put at a point by its head, which MOVE_ANNOTATION
 // does - so it is named here, never moved, and never called a curve.
 var tagsNotMoved = new List<ElementId>();
+// VERSION 11 (row 5b-2312), to a point: the text notes and labels handed in.
+// Given and not moved; the finding names the tool for each.
+var textNotMoved = new List<ElementId>();
+var labelsNotMoved = 0;
 // VERSION 9 (row 5b-2166): pinned elements, never moved. Asked before the
 // move, because Revit refuses a pinned element only at commit, after this
 // script has finished, and that refusal rolls back every other element too.
@@ -368,6 +380,11 @@ else if (stop != null || toAPoint)
             if (element == null) continue;
             if (element.Location is LocationPoint) placed.Add(element);
             else if (element is IndependentTag || element is SpatialElementTag) tagsNotMoved.Add(element.Id);
+            else if (element is TextElement)
+            {
+                textNotMoved.Add(element.Id);
+                if (!(element is TextNote)) labelsNotMoved++;
+            }
             else noLocationPoint.Add(element.Id);
         }
         if (placed.Count > 1 && !stackOnOnePoint)
@@ -381,6 +398,7 @@ else if (stop != null || toAPoint)
         findings.Add(stop);
         noLocationPoint.Clear();
         tagsNotMoved.Clear();
+        textNotMoved.Clear();
     }
     else
     {
@@ -431,6 +449,17 @@ else if (stop != null || toAPoint)
             findings.Add(string.Format("{0} tag(s) were not moved (id {1}{2}) - a tag has no location point; it is "
                 + "put at a point by its head. MOVE_ANNOTATION puts a tag at a point", tagsNotMoved.Count,
                 string.Join(", ", shownTags), tagsNotMoved.Count > shownTags.Length ? ", ..." : ""));
+        }
+        // VERSION 11 (row 5b-2312): text is named as text, never as a curve.
+        if (textNotMoved.Count > 0)
+        {
+            var shownText = textNotMoved.Take(10).Select(id => id.ToString()).ToArray();
+            var notes = textNotMoved.Count - labelsNotMoved;
+            findings.Add(string.Format("{0} text note(s) and {1} label(s) were not moved (id {2}{3}) - text has no "
+                + "location point.{4}{5}", notes, labelsNotMoved, string.Join(", ", shownText),
+                textNotMoved.Count > shownText.Length ? ", ..." : "",
+                notes > 0 ? " MOVE_ANNOTATION puts a text note at a point." : "",
+                labelsNotMoved > 0 ? " No tool puts a label at a point yet - move it by an offset here." : ""));
         }
     }
 }
