@@ -51,7 +51,7 @@ positive:
   - given: >
       version 3, a scratch project from English DefaultMetric.rte, whose floor
       plan and ceiling plan are both "Level 1"; lineKind detail, view
-      "FloorPlan: Level 1", shapes "line 0,0 1000,0"
+      "FloorPlan: Level 1", shapes "path 0,0; 1000,0"
     expect: >
       one detail line, read back, owned by the FLOOR plan - not the ceiling
       plan; then the same with view "Floor Plan: Level 1", and with the floor

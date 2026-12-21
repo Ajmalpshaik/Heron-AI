@@ -9,7 +9,10 @@ semantic-identity: "write the model out as a Navisworks NWC file, and check the 
 kind: action
 domain: revit.document
 capability: EXPORT_MODEL_TO_NWC
-version: 1
+# VERSION 2 (2026-12-21): a file that was there before and has not moved is not
+# answered as exported; `overwrote` says one was replaced; ".nwc" typed on the
+# end of the name is taken off; `scopeViewId` left out is the whole model.
+version: 2
 source: OFFICIAL
 risk: PUBLISH
 
@@ -48,9 +51,12 @@ contract:
     - name: fileName
       type: string
       source: request
+    # One 3D view to narrow the export to. Left out, the whole model.
     - name: scopeViewId
       type: ElementId
       source: request
+      optional: true
+      absent: none
   provides:
     - name: exportedPath
       role: result
@@ -66,6 +72,11 @@ contract:
       # not (D-52).
       role: accounting
       type: string
+    - name: overwrote
+      # Version 2. That an NWC of that name was there and was replaced. A
+      # warning about the write, never a measure of it (D-52).
+      role: accounting
+      type: bool
 
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 runtime: [net472, net48, net8.0-windows, net10.0-windows]
@@ -76,8 +87,8 @@ compatibility-note: >
   `NavisworksExportOptions`, its `ExportScope` and `ViewId`, and
   `Document.Export` are unchanged 2020 to 2027, and no units call is made.
   `scopeViewId` is an `ElementId` throughout and never becomes an integer, which
-  keeps this clear of the 2024 width change - pass
-  `ElementId.InvalidElementId` for the whole model rather than a zero.
+  keeps this clear of the 2024 width change - leave it out for the whole model
+  rather than passing a zero.
 
 utterances:
   - export the model to nwc

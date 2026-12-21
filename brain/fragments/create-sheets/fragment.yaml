@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-SHT-029
 heron-step: 14
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -23,7 +23,16 @@ capability: CREATE_SHEETS
 # Night Rig 1126, Revit 2020, signed by Ajmal PS on his word), which ran typed
 # numbers making placeholder sheets. The copy job's take-back itself was not
 # one of its cases - NEEDS-CHECKING Group RC still asks for it.
-version: 6
+# VERSION 7 (2026-12-21), back to DRAFT - A COPY CAN BRING ITS VIEWS. "make a
+# copy of this sheet with its views" reached this card and every copy came out
+# empty. `copyContents` says what the copy job brings: empty (left out, version
+# 6 exactly), detailing, views, views+detailing, or dependent - Revit's own
+# Duplicate Sheet choices, through ViewSheet.Duplicate (Revit 2022.1 on). An
+# older Revit refuses the four by name and makes nothing. Numbers and a table
+# make sheets exactly as version 6. The proof block below is version 6's, kept
+# as the record; the C# moved, so the card is DRAFT until it is run in Revit
+# (D-30).
+version: 7
 source: OFFICIAL
 risk: MODIFY
 
@@ -66,8 +75,10 @@ purpose: >
   in): each copy on its source's own title block, numbered as the source plus
   `numberSuffix`, named `namePrefix` plus the source's name, every number
   checked before anything is made. A placeholder or a sheet with no title
-  block is not copied. **Neither job copies the views on a sheet** - the new
-  sheets are empty; DUPLICATE_VIEWS and PLACE_VIEW_ON_SHEET do that.
+  block is not copied. **A copy is empty unless `copyContents` says more**
+  (version 7): detailing, views, views+detailing, or dependent views - Revit's
+  own Duplicate Sheet choices, from Revit 2022.1. The answer counts the views on
+  each copy beside its source's.
 
   **VERSION 4 also makes new drawings from rows handed in as one value**
   (CREATE_SHEETS_FROM_TABLE merged in) - written by heron_sheet_list from the
@@ -155,6 +166,18 @@ contract:
       source: request
       optional: true
       absent: none
+    - name: copyContents
+      # Version 7, the copy job only. What a copy brings with it, as Revit's
+      # Duplicate Sheet asks: empty (the title block alone, and what left out
+      # means), detailing (what is drawn on the sheet itself), views (each view
+      # duplicated and placed), views+detailing, or dependent (each view as a
+      # dependent). All but empty need Revit 2022.1 or later and are refused,
+      # nothing made, on an older one, with a word that is none of the five, and
+      # beside `numbers` or `sheets`.
+      type: string
+      source: request
+      optional: true
+      absent: empty
     - name: sheets
       # Version 4, from CREATE_SHEETS_FROM_TABLE. THE TABLE, ONE VALUE. Rows
       # separated by ";", cells by "|"; a ";", "|" or "%" inside a cell
@@ -312,7 +335,9 @@ contract:
       # Version 4, from CREATE_SHEETS_FROM_TABLE. A table: what was made, or
       # why nothing was, first; then notes - sheets with no title block, a
       # title block found only after a regeneration. Typed numbers: the
-      # PREVIEW line on a preview, else empty.
+      # PREVIEW line on a preview, else empty. Version 7, a copy that brought
+      # its contents: one line per copy, its views and schedules counted
+      # beside its source's.
       type: IList<string>
 
 # VERSION 6'S PROOF (2026-11-26, Night Rig 1126, Revit 2020), signed by Ajmal
@@ -438,6 +463,12 @@ compatibility-note: >
   ElementId is built from or read as a number, so 2024's 64-bit ids do not
   reach this code.
 
+  Version 7: ViewSheet.Duplicate(SheetDuplicateOption) and
+  ViewSheet.CanBeDuplicated are since Revit 2022.1 (RevitAPI.xml of the 2022
+  to 2027 reference assemblies; absent from 2020 and 2021). Both, and the
+  option's own type, are reached by name, so one source compiles on every
+  release and a Revit without them refuses in words. NOT RUN on any Revit.
+
 # VERSION 2 (2026-11-01) - CREATE_SHEET WAS MERGED INTO THIS CARD on the
 # owner's instruction ("now merge the other duplicates also"), and is
 # DEPRECATED. The same job - a numbered, named sheet on a title block, the
@@ -481,8 +512,8 @@ compatibility-note: >
 # lacked is here now: copies of the sheets handed in (`elements`), each on the
 # source's OWN title block, numbered source + `numberSuffix`, named
 # `namePrefix` + the source's name; a placeholder or a sheet with no title
-# block not copied; in-batch clashes caught; `notDuplicated`. NEITHER copies
-# the views on a sheet - it never did, on purpose.
+# block not copied; in-batch clashes caught; `notDuplicated`. NEITHER copied
+# the views on a sheet - since version 7 `copyContents` does, when asked.
 #
 # THE SAFER RULE IN EACH CONFLICT IS KEPT. That card took an empty suffix and
 # reported every copy as a clash; here no suffix refuses the copy job outright
@@ -575,6 +606,9 @@ utterances:
   - i need another sheet like this one
   - copy the sheet with a new number
   - duplicate the drawing sheet
+  # ADDED 2026-12-21, version 7: the copy job brings the views when asked.
+  - make a copy of this sheet with its views
+  - duplicate the sheet with views and detailing
   - create sheets based on these
   # MOVED 2026-11-21 from CREATE_SHEETS_FROM_TABLE, merged into this card.
   # The owner's own words: docs/48 section 5 item 7 and its section 2 row,

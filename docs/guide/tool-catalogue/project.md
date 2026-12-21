@@ -214,7 +214,7 @@ Exports the model to NWC - whole document or scoped to one 3D view - and reports
 |---|---|
 | **Kind** | Changes the model and writes files outside it (`PUBLISH`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **export folder** - text<br>**file name** - text<br>**scope view id** - the NAME of the thing, never its number - "Level 1" for a levelId. The field's own name says which kind |
+| **You say** | **export folder** - text<br>**file name** - text<br>**scope view id** - the NAME of the thing, never its number - "Level 1" for a levelId. The field's own name says which kind; optional, left out means *none* |
 | **You get** | exported path |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | none |

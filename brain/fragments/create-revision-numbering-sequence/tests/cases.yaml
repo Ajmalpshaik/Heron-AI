@@ -21,6 +21,14 @@ positive:
       `refused` with Revit's own words about the missing transaction and the
       settings it would have made. Nothing is created
 
+  # 2026-12-21 (session S10), a contract change only. NOT RUN.
+  - given: >
+      name=Numeric 3, numberType=numeric, minimumDigits=2, and startingNumber,
+      prefix, suffix and customSequence LEFT OUT
+    expect: >
+      created, numeric, minimum digits 2 - the same answer as the four typed
+      empty
+
 negative:
   - given: name=Numeric, which already exists
     expect: >

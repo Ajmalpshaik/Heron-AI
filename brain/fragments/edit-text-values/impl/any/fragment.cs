@@ -365,7 +365,8 @@ else if (string.IsNullOrEmpty(text))
         "no text was given, so a '{0}' has nothing to work with and NOTHING WAS CHANGED. For "
         + "prefix and suffix this is the text to add; for replace it is the text to look for; "
         + "for format it is what to set, e.g. 'numbers 2-4; bold 1'. "
-        + "To DELETE a piece of text, give it as the text and leave the replacement empty",
+        + "To DELETE a piece of text, give it as the text with mode replace and "
+        + "replacement=(nothing)",
         how);
 }
 

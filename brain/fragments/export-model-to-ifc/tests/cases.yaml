@@ -10,7 +10,42 @@ positive:
       how the job is normally done, and refusing would make the fragment useless
       for its real use. It is reported because the file cannot be got back
 
+  # VERSION 3 - a mapping template by name. NOT RUN: NEEDS REAL REVIT.
+  - given: >
+      VERSION 3. Revit 2025 or later, a project holding two saved category
+      mapping templates, "Client A" and "Client B", with "Client B" the active
+      one; categoryMapping "client a"
+    expect: >
+      one .ifc; mappingUsed says category mapping "Client A" was active for the
+      export and the model's active one was put back to "Client B" - and File >
+      Export > IFC still shows "Client B". THEN OPEN THE FILE beside one written
+      with "Client B" and compare an element of a category the two map
+      differently: the class must be Client A's. That the exporter follows the
+      active template from code is what this case measures
+
+  - given: >
+      VERSION 3. Revit 2026 or later, parameterMapping naming a saved parameter
+      mapping template, no active one before, quantities on
+    expect: >
+      one .ifc with that template's property sets; mappingUsed says the active
+      parameter mapping was put back to none. RECORD whether the volumes are in
+      it: the template has its own base quantities setting, and which of the two
+      wins is not documented
+
+  - given: VERSION 3. The first case above with both mappings left out
+    expect: version 2's export exactly - mappingUsed empty, nothing about mapping touched
+
 negative:
+  - given: VERSION 3. categoryMapping "Client Z", which the model does not have, on Revit 2025
+    expect: >
+      refused naming the category mapping templates the model has; no file, and
+      the active template as it was
+
+  - given: VERSION 3. categoryMapping "Client A" on Revit 2024, and parameterMapping "Any" on Revit 2025
+    expect: >
+      refused both times, saying which Revit brought those templates; no file.
+      Never a file written with the mapping quietly ignored
+
   - given: >
       version 2 - schema typed "IFC 4x3" on Revit 2020, whose list has no
       IFC4x3 (row 5b-1402)

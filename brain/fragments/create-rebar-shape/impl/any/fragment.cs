@@ -80,7 +80,11 @@ Func<string, string, Tuple<string, int, bool>> readHook = (text, which) =>
     return Tuple.Create("", degrees, !hasRight);
 };
 
-foreach (var piece in segmentText.Split(new[] { ',', ';', ' ' }, StringSplitOptions.RemoveEmptyEntries))
+// "300 mm, 600 mm" is read as 300, 600 (version 2): the unit is taken off
+// before the text is divided, or the space left "mm" as a length of its own.
+foreach (var piece in System.Text.RegularExpressions.Regex.Replace(segmentText, @"(?<=[\d.])\s*mm\b", "",
+             System.Text.RegularExpressions.RegexOptions.IgnoreCase)
+         .Split(new[] { ',', ';', ' ' }, StringSplitOptions.RemoveEmptyEntries))
 {
     var p = piece.Trim();
     if (p.EndsWith("mm", StringComparison.OrdinalIgnoreCase)) p = p.Substring(0, p.Length - 2).Trim();

@@ -89,9 +89,13 @@ FIXED = {
     "CREATE_PANEL_SCHEDULES": ["templateName"],
     "CREATE_PIPE_SEGMENT": ["scheduleName", "roughness", "addSizes"],
     "CREATE_RAILING": ["placement", "pathMm"],
-    "CREATE_REVISION_NUMBERING_SEQUENCE": ["numberType", "copyFrom"],
-    "CREATE_REVISION": ["show", "numbering", "issueState"],
-    "CREATE_REVISIONS_FROM_SHEET_DATES": ["issuedBy", "numbering", "issueState"],
+    # Session S10, 2026-12-21: the values of the four revision cards row 5b-2318
+    # did not reach - a rename of a numbering had to send five values typed empty.
+    "CREATE_REVISION_NUMBERING_SEQUENCE": ["numberType", "copyFrom", "minimumDigits",
+                                           "startingNumber", "prefix", "suffix", "customSequence"],
+    "CREATE_REVISION": ["issuedBy", "issuedTo", "show", "numbering", "issueState"],
+    "CREATE_REVISIONS_FROM_SHEET_DATES": ["dateFormat", "issuedBy", "issuedTo", "numbering",
+                                          "issueState"],
     "CREATE_TOPOSOLID": ["boundaryMm", "pointsMm", "cadImport", "cadLayers", "typeName"],
     "CREATE_WALLS_BY_FACE": ["faces", "locationLine"],
     "CREATE_WIRES": ["pointsMm", "wireType", "wiringStyle"],
@@ -104,7 +108,8 @@ FIXED = {
     "EDIT_REVISION": ["confirmCount", "description", "revisionDate", "issuedBy", "issuedTo",
                       "show", "numbering", "issueState"],
     "EDIT_TEXT_VALUES": ["replacement"],
-    "EDIT_REVISION_NUMBERING_SEQUENCE": ["name", "newName"],
+    "EDIT_REVISION_NUMBERING_SEQUENCE": ["name", "newName", "minimumDigits", "startingNumber",
+                                         "prefix", "suffix", "customSequence"],
     "EDIT_SLAB_SHAPE": ["shapeMm"],
     "EXPORT_FAMILIES": ["nameContains"],
     "FIND_LIBRARY_FAMILIES": ["folder"],
@@ -163,6 +168,10 @@ KEPT_REFUSED = {
     ("SET_VIEWPORT_TITLE_LINE", "sheetNumbers"): "empty is every sheet - a whole-model change",
     ("SET_LINK_ROOM_BOUNDING", "linkName"):
         "empty is every Revit link - a change touching linked models (Constitution Art. 7)",
+    ("CREATE_REVISION", "revisionDate"):
+        "a revision with no date prints on a title block, so the date is asked for",
+    ("CREATE_REVISIONS_FROM_SHEET_DATES", "onlyDates"):
+        "blank is every date on every sheet - a whole-model change",
     ("CLOSE_VIEW_TABS", "viewNames"): "empty closes nothing, so a call leaving it out does nothing",
 }
 
@@ -175,7 +184,6 @@ NOT_THE_SHAPE = {
     ("SET_PROJECT_LOCATION", "settings"): "a setting left out or empty, not the value",
     ("SET_PROJECT_UNITS", "settings"): "a unit type left out, not the value",
     ("CHECK_ROOM_MEP_COMPLETENESS", "ruleRoomNames"): "an empty item, not the list",
-    ("EDIT_REVISION_NUMBERING_SEQUENCE", "customSequence"): "empty items are refused",
     ("SELECT_BY_PARAMETER_VALUE", "categories"): "at least one is required",
     ("SELECT_TYPES", "categories"): "at least one is required",
     ("PLACE_HOSTED_FAMILY", "toRoomAt"): "its words say the add-in refuses an empty point list",

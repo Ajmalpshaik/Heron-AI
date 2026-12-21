@@ -19,7 +19,41 @@ positive:
       notDuplicated, numberTaken and refused empty; the sheet count up by
       exactly two
 
+  # VERSION 7 (2026-12-21) - a copy that brings its views. FAILS on version 6,
+  # which has no copyContents and makes the copy empty. NOT RUN.
+  - given: >
+      VERSION 7, THE COPY JOB. Revit 2024; one sheet with a title block, two
+      plans and one schedule placed on it, selected; numbers left out,
+      numberSuffix "-V7", copyContents views+detailing
+    expect: >
+      created one id, numberedAs "<original>-V7"; findings "..., a copy of
+      <original> with its views and detailing: 2 view(s) and N schedule(s) on
+      it; <original> has 2 and 1." - LOOK at the sheet: two new views in the
+      Project Browser, placed where the source has them, the source's own two
+      untouched. RECORD N. One Ctrl+Z removes the sheet and its views
 negative:
+  - given: >
+      VERSION 7. The same sheet selected, numberSuffix "-V7", copyContents
+      "everything"
+    expect: >
+      NOTHING created, the sheet and view counts unchanged; notCreated
+      "copyContents takes empty, detailing, views, views+detailing or
+      dependent, not "everything". Nothing was created."
+  - given: >
+      VERSION 7. The same sheet selected, numberSuffix "-V7", namePrefix "BAD:",
+      copyContents views - the name Revit refuses, with views asked for
+    expect: >
+      NO COPY KEPT and NO VIEW KEPT - created empty, the source in
+      notDuplicated, notCreated with Revit's words, and the project's VIEW count
+      unchanged as well as its sheet count
+  - given: VERSION 7. Revit 2020 or 2021, the same sheet, copyContents views
+    expect: >
+      NOTHING created; notCreated saying this Revit cannot duplicate a sheet
+      with what is on it, and the source in notDuplicated
+  - given: VERSION 7. numbers "V7-1", a title block that exists, copyContents views
+    expect: >
+      NOTHING created; notCreated saying typed numbers make new, empty sheets
+      and that a copy with its views takes numberSuffix
   - given: A NUMBER THAT IS ALREADY IN THE REGISTER
     expect: >
       that number in `numberTaken` and NO SHEET CREATED for it. The check runs
