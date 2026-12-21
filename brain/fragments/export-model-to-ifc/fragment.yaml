@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-EXP-018
 heron-step: 16
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,15 @@ semantic-identity: "export this model to an IFC file for issue"
 kind: action
 domain: revit.export
 capability: EXPORT_MODEL_TO_IFC
-version: 2
+# VERSION 3 (2026-12-21): `categoryMapping` and `parameterMapping`, a mapping
+# template saved in the project by its name. Revit 2025 put the first in the API
+# (IFCCategoryTemplate) and Revit 2026 the second (IFCParameterTemplate). The one
+# named is made the document's active template for this export, read back, and
+# the one that was active is put back after it; `mappingUsed` says all of that.
+# A name the model has not got, or a Revit without those templates, is refused
+# and no file is written. Left out, the export is version 2's. DRAFT until
+# version 3 has been run: the proof below is version 2's.
+version: 3
 source: OFFICIAL
 # PUBLISH since D-107 (Q-59, 2026-09-28): it writes a file out of the model,
 # so the owner's Publish switch guards it, with Changes. It was MODIFY.
@@ -56,6 +64,19 @@ contract:
     - name: withQuantities
       type: bool
       source: request
+    # Version 3. The name of a category mapping template saved in this project
+    # (Revit 2025 on). Left out, the project's own active one stands.
+    - name: categoryMapping
+      type: string
+      source: request
+      optional: true
+      absent: ""
+    # Version 3. The same for a parameter mapping template (Revit 2026 on).
+    - name: parameterMapping
+      type: string
+      source: request
+      optional: true
+      absent: ""
   provides:
     - name: created
       role: result
@@ -71,6 +92,12 @@ contract:
       # never a measure of it (D-52).
       role: accounting
       type: bool
+    - name: mappingUsed
+      # Version 3. Which mapping templates were active for the export and that
+      # the model's own were put back - or, in capitals, that one was not.
+      # Empty when neither was named. How it was written, never what (D-52).
+      role: accounting
+      type: string
 
 proof:
   date: '2026-12-05'
@@ -119,6 +146,15 @@ compatibility-note: >
   release has not got, listing the ones it has. Version 1 took an `IFCVersion`
   value, which the request binder refuses on purpose for exactly this reason,
   so it could not run at all (row 5b-1402).
+
+  Version 3's templates, read off RevitAPI.xml: `IFCCategoryTemplate` is there
+  from 2025 and `IFCParameterTemplate` from 2026; both have `FindByName`,
+  `ListNames`, `GetActiveTemplate` and `ResetActiveTemplate`. `SetActiveTemplate`
+  takes the document on 2025, either form on 2026 and nothing on 2027. All are
+  found by name at run time, so one implementation serves every release and an
+  older one refuses in words. NOT MEASURED: that the IFC exporter follows the
+  active template when the file is written from code, and which of
+  `withQuantities` and the parameter template's own base quantities setting wins.
 
 # SCOPE, kept out of `purpose` because `purpose` is indexed and the repeated
 # word "view" took "take them off the view" off HIDE_ELEMENTS. With no view

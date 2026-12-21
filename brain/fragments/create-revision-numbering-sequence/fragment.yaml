@@ -48,6 +48,13 @@ purpose: >
 # C# already reads empty as not asked, so a value left out now binds as if
 # typed empty - where the binder refused it as one "the CALLER supplies".
 # impl/ is unchanged.
+#
+# 2026-12-21 (session S10): the same for `minimumDigits`, `startingNumber`,
+# `prefix`, `suffix` and `customSequence`, the shape of row 5b-2318 - a
+# numeric sequence had to be sent an empty custom list, and an alphanumeric
+# one two empty numbers. An alphanumeric sequence with no list is still
+# refused, by the C#. Contract only; impl/ is unchanged. Left-out call not
+# run in Revit yet.
 contract:
   needs:
     - name: doc
@@ -72,20 +79,30 @@ contract:
     - name: minimumDigits
       type: string
       source: request
+      optional: true
+      absent: ""
     # Numeric only: a whole number, 0 or more.
     - name: startingNumber
       type: string
       source: request
+      optional: true
+      absent: ""
     - name: prefix
       type: string
       source: request
+      optional: true
+      absent: ""
     - name: suffix
       type: string
       source: request
+      optional: true
+      absent: ""
     # Alphanumeric only: the values in order, commas between - "A, B, C".
     - name: customSequence
       type: string
       source: request
+      optional: true
+      absent: ""
   provides:
     - name: created
       role: result

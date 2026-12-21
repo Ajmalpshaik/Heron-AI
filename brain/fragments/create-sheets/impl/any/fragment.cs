@@ -1,10 +1,19 @@
 // NOT STANDALONE. Assumes `doc`, `numbers`, `names`, `titleBlockName`,
-// `elements`, `numberSuffix`, `namePrefix`, `sheets` and `previewOnly` are in
-// scope, and leaves `created`, `numberedAs`, `namedAs`, `valuesSet`,
+// `elements`, `numberSuffix`, `namePrefix`, `copyContents`, `sheets` and
+// `previewOnly` are in scope, and leaves `created`, `numberedAs`, `namedAs`, `valuesSet`,
 // `preview`, `numberTaken`, `refused`, `titleBlockNotFound`, `noTitleblock`,
 // `titleBlockProblem`, `notCreated`, `notDuplicated`, `columnsMatched`,
 // `columnsUnmatched`, `columnsNotWritten`, `valuesNotSet` and `findings`
 // behind.
+//
+// VERSION 7 (2026-12-21) - A COPY CAN BRING ITS VIEWS. `copyContents`, the copy
+// job only: empty (left out - version 6 exactly, ViewSheet.Create on the
+// source's title block), detailing, views, views+detailing, or dependent -
+// ViewSheet.Duplicate with the matching SheetDuplicateOption, in Revit since
+// 2022.1. Reached by name, so a Revit without it refuses in words and makes
+// nothing. The copy is still made by `makeSheet`: a number or name Revit refuses
+// takes the copy AND the views made with it back. The views and schedules on
+// each copy are counted beside its source's. Not run in Revit.
 //
 // VERSION 6 (2026-11-26, FRAGMENT-ISSUES row 5b-1935, issue #1156) - THE COPY
 // JOB TAKES A BAD COPY BACK. The owner's answer, 2026-11-26: "Take the bad
@@ -89,8 +98,8 @@
 // sheet is kept - rule 1 above is about the sheet's own number and name; at
 // most 1,000 rows.
 //
-// NO JOB COPIES THE VIEWS ON A SHEET. Every route makes sheets with nothing
-// placed on them; DUPLICATE_VIEWS and PLACE_VIEW_ON_SHEET do that.
+// ONLY A COPY ASKED FOR WITH `copyContents` BRINGS VIEWS (version 7). Every other
+// route makes sheets with nothing placed on them; PLACE_VIEW_ON_SHEET does that.
 //
 // `numberTaken` holds every number already in the register, in any job, and
 // in the copy job one claimed earlier in the same batch (DUPLICATE_SHEETS'
@@ -321,6 +330,18 @@ var suffix = (numberSuffix ?? "").Trim();
 if (sameText(suffix, "none")) suffix = "";
 var prefix = namePrefix ?? "";
 if (sameText(prefix, "none")) prefix = "";
+// VERSION 7: what a copy brings. The words a modeller says, read as Revit's own
+// five; a word that is none of them is null, and refuses before anything is made.
+var contentsWord = (copyContents ?? "").Trim().ToLowerInvariant()
+    .Replace("with", "").Replace("only", "").Replace("and", "+").Replace("&", "+").Replace(" ", "");
+string contentsOption =
+    contentsWord.Length == 0 || contentsWord == "none" || contentsWord == "empty" ? ""
+    : contentsWord == "detailing" ? "DuplicateSheetWithDetailing"
+    : contentsWord == "views" ? "DuplicateSheetWithViewsOnly"
+    : contentsWord == "views+detailing" || contentsWord == "detailing+views" ? "DuplicateSheetWithViewsAndDetailing"
+    : contentsWord == "dependent" || contentsWord == "dependents" || contentsWord == "dependentviews"
+        || contentsWord == "viewsasdependent" || contentsWord == "viewsasdependents" ? "DuplicateSheetWithViewsAsDependent"
+    : null;
 // A NAME PREFIX KEEPS ITS SPACE - "DRAFT " is how a modeller types one, and
 // trimming it would run the prefix into the name.
 
@@ -341,9 +362,24 @@ if (byTable)
     if (names != null) typedBesideTable.Add("typed names (names)");
     if (suffix.Length > 0) typedBesideTable.Add("a number suffix (numberSuffix)");
     if (prefix.Length > 0) typedBesideTable.Add("a name prefix (namePrefix)");
+    if (contentsOption != "") typedBesideTable.Add("what a copy brings (copyContents)");
 }
 
-if (byTable && typedBesideTable.Count > 0)
+if (contentsOption == null)
+{
+    // VERSION 7. A guess here copies views nobody asked for, or leaves them out.
+    notCreated.Add("copyContents takes empty, detailing, views, views+detailing or dependent, not \""
+                 + oneLine(copyContents) + "\". Nothing was created.");
+}
+else if (byNumbers && !byTable && contentsOption.Length > 0)
+{
+    // VERSION 7. Typed numbers make NEW sheets with nothing on them; answering
+    // "copy this sheet with its views as A-205" with an empty A-205 would look done.
+    notCreated.Add("copyContents is for copies of the sheets handed in, and typed numbers make new, empty "
+                 + "sheets. For a copy that brings its views, leave the numbers out and give numberSuffix - "
+                 + "the copy is numbered as its source plus that. Nothing was created.");
+}
+else if (byTable && typedBesideTable.Count > 0)
 {
     // VERSION 4. A table and typed numbers are two lists of sheets, and which
     // one is meant is not this card's guess (D-33). Nothing is made.
@@ -1337,6 +1373,28 @@ else if (copying)
                 titleBlockProblem = "The copies take each source sheet's own title block, so \""
                     + askedTitleBlock + "\" was not used.";
 
+            // VERSION 7: ViewSheet.Duplicate and its option, by name - Revit 2022.1 on.
+            // `duplicateCall` null, with contents asked for, is a Revit without it.
+            object duplicateOption = null;
+            System.Reflection.MethodInfo duplicateCall = null, duplicateAllowed = null;
+            if (contentsOption.Length > 0)
+            {
+                var optionType = typeof(ViewSheet).Assembly.GetType(
+                    typeof(ViewSheet).Namespace + ".SheetDuplicateOption");
+                if (optionType != null && Enum.IsDefined(optionType, contentsOption))
+                {
+                    duplicateOption = Enum.Parse(optionType, contentsOption);
+                    duplicateCall = typeof(ViewSheet).GetMethod("Duplicate", new[] { optionType });
+                    duplicateAllowed = typeof(ViewSheet).GetMethod("CanBeDuplicated", new[] { optionType });
+                }
+            }
+            var contentsUnavailable = contentsOption.Length > 0 && (duplicateCall == null || duplicateAllowed == null);
+            if (contentsUnavailable)
+                notCreated.Add("This Revit cannot duplicate a sheet with what is on it - that came with Revit "
+                             + "2022.1. Leave copyContents out for empty copies, or duplicate the views and "
+                             + "place them. Nothing was created.");
+            var copiesWithContents = new List<Tuple<ViewSheet, ViewSheet>>();   // source, copy
+
             var taken = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
             foreach (var existing in new FilteredElementCollector(doc)
                          .OfClass(typeof(ViewSheet))
@@ -1353,6 +1411,7 @@ else if (copying)
             foreach (var element in elements)
             {
                 if (element == null) continue;
+                if (contentsUnavailable) { notDuplicated.Add(element.Id); continue; }
                 var source = element as ViewSheet;
                 if (source == null || source.IsTemplate)
                 {
@@ -1390,7 +1449,10 @@ else if (copying)
                         break;
                     }
                 }
-                if (sourceTitleBlockType == ElementId.InvalidElementId)
+                // VERSION 7: Revit's own Duplicate copies the sheet as it stands, so a
+                // copy with its contents needs no title block to be named here.
+                if (sourceTitleBlockType == ElementId.InvalidElementId
+                    && (contentsOption.Length == 0 || source.IsPlaceholder))
                 {
                     notDuplicated.Add(source.Id);
                     notCreated.Add(source.SheetNumber + ": "
@@ -1411,8 +1473,22 @@ else if (copying)
                 // An empty name - no prefix and a source with none - is not
                 // asked: the copy takes the name Revit gives it, in namedAs.
                 var wantedName = prefix + (source.Name ?? "");
-                var one = makeSheet(() => ViewSheet.Create(doc, sourceTitleBlockType), wantedNumber,
-                                    wantedName.Length > 0 ? wantedName : null);
+                var one = makeSheet(() =>
+                {
+                    if (contentsOption.Length == 0) return ViewSheet.Create(doc, sourceTitleBlockType);
+                    try
+                    {
+                        // ASKED FIRST: Revit says no here for a sheet it will not copy this way.
+                        if (!(bool)duplicateAllowed.Invoke(source, new[] { duplicateOption }))
+                            throw new InvalidOperationException("this sheet cannot be duplicated that way");
+                        return doc.GetElement((ElementId)duplicateCall.Invoke(source, new[] { duplicateOption }))
+                            as ViewSheet;
+                    }
+                    catch (System.Reflection.TargetInvocationException failure)
+                    {
+                        throw new InvalidOperationException((failure.InnerException ?? failure).Message);
+                    }
+                }, wantedNumber, wantedName.Length > 0 ? wantedName : null);
                 if (one.Item2 != null)
                 {
                     notDuplicated.Add(source.Id);
@@ -1424,6 +1500,34 @@ else if (copying)
                 if (one.Item3 != null) numberedAs[one.Item1.Id] = one.Item3;
                 if (one.Item4 != null) namedAs[one.Item1.Id] = one.Item4;
                 taken[wantedNumber] = one.Item4 ?? "";
+                if (contentsOption.Length > 0) copiesWithContents.Add(Tuple.Create(source, one.Item1));
+            }
+
+            // VERSION 7: WHAT EACH COPY BROUGHT, counted off the copy and set beside
+            // its source - a copy with fewer views than its source is said, never
+            // left to be found on the sheet. A title block's own revision schedule
+            // is not a schedule anybody placed, and is not counted.
+            if (copiesWithContents.Count > 0)
+            {
+                doc.Regenerate();
+                Func<ViewSheet, int> viewsOn = s => s.GetAllViewports().Count;
+                Func<ViewSheet, int> schedulesOn = s => new FilteredElementCollector(doc, s.Id)
+                    .OfClass(typeof(ScheduleSheetInstance)).Cast<ScheduleSheetInstance>()
+                    .Count(i => !i.IsTitleblockRevisionSchedule);
+                foreach (var pair in copiesWithContents)
+                {
+                    int had = viewsOn(pair.Item1), has = viewsOn(pair.Item2);
+                    int hadLists = schedulesOn(pair.Item1), hasLists = schedulesOn(pair.Item2);
+                    findings.Add(pair.Item2.SheetNumber + ", a copy of " + pair.Item1.SheetNumber + " with "
+                        + (contentsOption == "DuplicateSheetWithDetailing" ? "its detailing and no views"
+                           : contentsOption == "DuplicateSheetWithViewsOnly" ? "its views"
+                           : contentsOption == "DuplicateSheetWithViewsAndDetailing" ? "its views and detailing"
+                           : "its views as dependents")
+                        + ": " + has + " view(s) and " + hasLists + " schedule(s) on it; " + pair.Item1.SheetNumber
+                        + " has " + had + " and " + hadLists
+                        + (contentsOption != "DuplicateSheetWithDetailing" && has < had
+                           ? ". " + (had - has) + " VIEW(S) DID NOT COME ACROSS" : "") + ".");
+                }
             }
         }
     }

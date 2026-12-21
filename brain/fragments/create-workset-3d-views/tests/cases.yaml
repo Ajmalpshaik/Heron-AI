@@ -42,6 +42,14 @@ negative:
       under Revit's default name. A workset is never listed as both already
       there and made
 
+  - given: >
+      VERSION 3. Revit refuses to set a workset in the new view - try it with a
+      default view template that controls worksets on the 3D view type
+    expect: >
+      the view in `created` AND in `notIsolated`, naming the worksets that could
+      not be set. Where Revit lets every one be set, `notIsolated` is empty and
+      each view shows its own workset only. Version 2 said nothing either way
+
 second_route:
   - >
     open one view and turn the other worksets back on by hand - what appears is

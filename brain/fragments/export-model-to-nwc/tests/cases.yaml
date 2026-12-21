@@ -14,7 +14,22 @@ positive:
       the NWC holds only that view's content. Compare file size against the
       whole-model export - visibly smaller
 
+  - given: >
+      VERSION 2. The whole model again over the NWC the first case wrote, the
+      name typed "Site A.nwc", scopeViewId left out
+    expect: >
+      the call is taken without scopeViewId; exportedPath ends "Site A.nwc", not
+      "Site A.nwc.nwc"; overwrote true and the file's time is now
+
 negative:
+  - given: >
+      VERSION 2. The same export with that NWC open in Navisworks, or read-only,
+      so it cannot be replaced
+    expect: >
+      exportedPath EMPTY, overwrote false, and problem naming either Revit's own
+      refusal or that the file there is the one from before. Version 1 answered
+      with the old file's path when Revit raised nothing
+
   - given: >
       a Revit WITHOUT the Navisworks exporter add-in - the case this fragment
       exists for

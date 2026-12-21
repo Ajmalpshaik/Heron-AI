@@ -58,6 +58,14 @@ positive:
       one revision created, added to S-01 and S-02 only; the summary naming
       15-MAY-2026 and 09-SEP-2026 as left out
 
+  # 2026-12-21, a contract change only. NOT RUN.
+  - given: >
+      the same project and description, onlyDates blank, dateFormat and
+      issuedTo LEFT OUT
+    expect: >
+      the same answer as the first case - DD-MMM-YYYY, and issued to as Revit
+      makes it. With onlyDates left out it is still asked for
+
 negative:
   - given: >
       "Heron Sheet Dates Empty", the second Group CY project: three sheets

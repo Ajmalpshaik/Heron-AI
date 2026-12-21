@@ -25,6 +25,13 @@ positive:
       RECORD whether a finding says the bend categories solved swapped (row
       5b-1454)
 
+  - given: >
+      VERSION 2. shapeName "HN U 300 mm", segments "300 mm, 600 mm, 300mm",
+      bends "90 left, 90 left", shapeStyle standard
+    expect: >
+      the same three legs as the first case. Version 1 refused it, saying
+      'mm' is not a segment length
+
 negative:
   - given: >
       shapeName "HN U 300 bad", segments "300, 600, 300", bends "90 left" -
