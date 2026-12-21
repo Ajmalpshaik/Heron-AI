@@ -63,6 +63,12 @@ negative:
       "RUNS from (0, 0, 0) to (8000, 0, 0) mm" - never TAG HEAD AT; the tag
       branch takes tags only
 
+  # Version 6, 2026-12-21. NOT RUN. Version 5 stopped on the circle.
+  - given: a wall and a full circle drawn with Model Line, selected together
+    expect: >
+      both answered - the wall RUNS from one end to the other, the circle by the
+      CENTRE OF ITS BOUNDING BOX, which is the circle's own centre
+
   # Version 4. TRACKING (D-53): the site cannot come back empty, so it must
   # follow the model when the model is changed under it.
   - given: >
@@ -94,6 +100,11 @@ negative:
       the report having said they are from the internal origin. Handing these
       to a surveyor without that sentence is how a building gets set out in the
       wrong place
+
+  # Version 6, 2026-12-21. NOT RUN.
+  - given: a half-circle model line
+    expect: >
+      RUNS from one end to the other as before - only a closed curve has no ends
 
   - given: an element with neither a location nor a bounding box
     expect: counted and named, not silently absent

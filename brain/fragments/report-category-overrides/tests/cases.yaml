@@ -24,6 +24,14 @@ positive:
       prints nothing read differently, which is the whole use of this as a
       read-back
 
+  - given: >
+      VERSION 7 - a view where Walls carry ONLY a cut line weight, and Floors
+      ONLY a surface background pattern, nothing else overridden
+    expect: >
+      both listed in `overrideList` - "Walls: cut line weight 5" and "Floors:
+      surface background pattern ..." - and both in `overriddenCategories`.
+      Version 6 listed neither and said nothing is overridden at category level
+
   # VERSION 2 - allCategories true.
   - given: >
       allCategories true on a view that overrides a category the HOST has none
@@ -154,6 +162,13 @@ negative:
       their overrides" sentence present exactly when it is above 0 - write the
       number down: it says whether Revit refuses some category drawn in an
       ordinary plan. Never the sentence beside a listed override
+
+  - given: >
+      VERSION 7, NEGATIVE. the view with NOTHING overridden at category level
+    expect: >
+      still the plain zero and "nothing is overridden at CATEGORY level here" -
+      no "Visible unticked" and no "detail level" on any category, which would
+      mean a default was read as a setting
 
   - given: >
       VERSION 6, NEGATIVE. allCategories true on the view with NOTHING

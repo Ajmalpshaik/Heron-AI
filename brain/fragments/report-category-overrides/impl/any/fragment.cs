@@ -5,6 +5,16 @@
 // `templateOwnedCategories`, `visibilityTemplate` and `skippedCategories`
 // behind.
 //
+// VERSION 7 (2026-12-21) - THE SHORT ANSWER READS EVERY OVERRIDE A CATEGORY CAN
+// CARRY. Version 1's scan read the line colours, the foreground fills, the
+// transparency, halftone and the projection weight, and nothing else. A category
+// overridden only by its cut line weight, a line pattern, a background fill, a
+// detail level or an unticked Visible was therefore not listed, and the answer
+// went on to say "nothing is overridden at CATEGORY level here". Those are read
+// now and added AFTER the words that were there. Each new one starts with words
+// the Companion's Load button does not know, so it skips them as before - and
+// none of them starts like one it does know ("cut line RGB", "line weight ").
+//
 // VERSION 6 (2026-11-21, row 5b-1959, issue #1207) - IN THE WHOLE-DIALOG
 // READ (`allCategories` true) A READ THAT FAILED SAYS "NOT READ" ON ITS ROW,
 // never "shown", "no override" or "not a row" - a read that throws, or an
@@ -151,6 +161,40 @@ else
         if (settings.Transparency > 0) parts.Add(string.Format("{0}% transparent", settings.Transparency));
         if (settings.Halftone) parts.Add("halftone");
         if (settings.ProjectionLineWeight > 0) parts.Add("line weight " + settings.ProjectionLineWeight);
+
+        // VERSION 7: the rest of the row. The Companion's Load button knows
+        // the words above and skips these.
+        if (settings.CutLineWeight > 0) parts.Add("cut line weight " + settings.CutLineWeight);
+        Func<ElementId, string> patternName = patternId =>
+        {
+            if (patternId == LinePatternElement.GetSolidPatternId()) return "Solid";
+            var named = doc.GetElement(patternId);
+            return named == null ? "set" : named.Name;
+        };
+        if (settings.ProjectionLinePatternId != ElementId.InvalidElementId)
+            parts.Add("line pattern " + patternName(settings.ProjectionLinePatternId));
+        if (settings.CutLinePatternId != ElementId.InvalidElementId)
+            parts.Add("cut line pattern " + patternName(settings.CutLinePatternId));
+
+        var surfaceBack = settings.SurfaceBackgroundPatternColor;
+        if (surfaceBack != null && surfaceBack.IsValid)
+            parts.Add(string.Format("surface background RGB({0},{1},{2})",
+                surfaceBack.Red, surfaceBack.Green, surfaceBack.Blue));
+        if (settings.SurfaceBackgroundPatternId != ElementId.InvalidElementId)
+            parts.Add("surface background pattern " + patternName(settings.SurfaceBackgroundPatternId));
+        var cutBack = settings.CutBackgroundPatternColor;
+        if (cutBack != null && cutBack.IsValid)
+            parts.Add(string.Format("cut background RGB({0},{1},{2})", cutBack.Red, cutBack.Green, cutBack.Blue));
+        if (settings.CutBackgroundPatternId != ElementId.InvalidElementId)
+            parts.Add("cut background pattern " + patternName(settings.CutBackgroundPatternId));
+
+        // A Visible tick reads TRUE with nothing set, so only an UNTICKED one
+        // was set by anybody - see the header.
+        if (!settings.IsSurfaceForegroundPatternVisible) parts.Add("surface foreground Visible unticked");
+        if (!settings.IsSurfaceBackgroundPatternVisible) parts.Add("surface background Visible unticked");
+        if (!settings.IsCutForegroundPatternVisible) parts.Add("cut foreground Visible unticked");
+        if (!settings.IsCutBackgroundPatternVisible) parts.Add("cut background Visible unticked");
+        if (settings.DetailLevel != ViewDetailLevel.Undefined) parts.Add("detail level " + settings.DetailLevel);
 
         if (parts.Count > 0)
         {

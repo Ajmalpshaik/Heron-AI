@@ -54,9 +54,7 @@ purpose: >
 
   **AN ELEMENT WHOSE STATUS CANNOT BE READ IS HELD, NEVER FREE AND NEVER
   DROPPED** (version 2). It goes in `ownedByOthers` with owner "unknown", so
-  the editable and held lists always add up to what was handed in. This is
-  version 2; version 1's proof no longer describes the code and is kept as a
-  record, and the fragment is DRAFT until it is proved again.
+  the editable and held lists always add up to what was handed in.
 
 contract:
   needs:

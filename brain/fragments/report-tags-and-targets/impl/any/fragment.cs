@@ -10,6 +10,13 @@
 // `orphanTags` nor `tagTargets`. On a model where every read answers, every
 // output reads as version 1's.
 //
+// VERSION 3 (2026-12-21) - ROOM, SPACE AND AREA TAGS ARE READ TOO. They are not
+// IndependentTags - each is a SpatialElementTag - so versions 1 and 2 never saw
+// one: a room tag on a linked room, or one left showing a question mark, was in
+// no output at all. FIND_UNTAGGED_ELEMENTS learned the same. A room tag names its
+// room and its link (RoomTag.TaggedRoomId); a space or area tag only ever tags
+// this model. IsOrphaned is Revit's own word that a tag has lost its target.
+//
 // READ ONLY. Opens no transaction and needs none.
 //
 // THE LINK-AWARE ACCESSOR, NOT THE LOCAL ONE.
@@ -49,7 +56,18 @@ var tags = new FilteredElementCollector(doc, view.Id)
     .Cast<IndependentTag>()
     .ToList();
 
-int tagCount = tags.Count;
+// The other family of tags (version 3) - rooms, spaces and areas.
+var spatialTags = new List<SpatialElementTag>();
+foreach (var category in new[] { BuiltInCategory.OST_RoomTags, BuiltInCategory.OST_MEPSpaceTags,
+                                 BuiltInCategory.OST_AreaTags })
+    foreach (var element in new FilteredElementCollector(doc, view.Id)
+        .OfCategory(category).WhereElementIsNotElementType())
+    {
+        var spatialTag = element as SpatialElementTag;
+        if (spatialTag != null) spatialTags.Add(spatialTag);
+    }
+
+int tagCount = tags.Count + spatialTags.Count;
 
 // Link names resolved once. A report that says "the target is in link 418291"
 // is not a report anybody can act on.
@@ -121,4 +139,43 @@ foreach (var tag in tags)
     tagTargets[tag.Id] = targets;
     if (targets.Count > 1) multiTags.Add(tag.Id);
     if (links.Count > 0) linkedTags[tag.Id] = string.Join(", ", links.Distinct().ToArray());
+}
+
+foreach (var spatialTag in spatialTags)
+{
+    ElementId targetId = ElementId.InvalidElementId;
+    ElementId linkId = ElementId.InvalidElementId;
+    try
+    {
+        if (!spatialTag.IsOrphaned)
+        {
+            var roomTag = spatialTag as RoomTag;
+            var spaceTag = spatialTag as SpaceTag;
+            var areaTag = spatialTag as AreaTag;
+            if (roomTag != null)
+            {
+                var pair = roomTag.TaggedRoomId;
+                if (pair != null)
+                {
+                    linkId = pair.LinkInstanceId;
+                    targetId = pair.LinkedElementId != ElementId.InvalidElementId
+                        ? pair.LinkedElementId
+                        : pair.HostElementId;
+                }
+            }
+            else if (spaceTag != null && spaceTag.Space != null) targetId = spaceTag.Space.Id;
+            else if (areaTag != null && areaTag.Area != null) targetId = areaTag.Area.Id;
+        }
+    }
+    catch { unresolvedTags.Add(spatialTag.Id); continue; }
+
+    if (targetId == null || targetId == ElementId.InvalidElementId)
+    {
+        orphanTags.Add(spatialTag.Id);
+        continue;
+    }
+
+    tagTargets[spatialTag.Id] = new List<ElementId> { targetId };
+    if (linkId != null && linkId != ElementId.InvalidElementId)
+        linkedTags[spatialTag.Id] = linkNames.ContainsKey(linkId) ? linkNames[linkId] : "(unknown link)";
 }

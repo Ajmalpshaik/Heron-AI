@@ -22,6 +22,12 @@
 // phase only. On a refurbishment that is wrong for every phase but one, so the
 // phase used is resolved explicitly and named in the summary.
 //
+// THE ROOMS PROBED ARE THAT PHASE'S ROOMS (version 4, 2026-12-21). A room
+// belongs to one phase. Version 3 probed every room in the model, so on a
+// refurbishment - an Existing room and a New Construction room on the same spot -
+// the probe could land in the other phase's room, whose id is not the From or To
+// Room's, and the door was listed as swinging between other rooms when it agreed.
+//
 // A DOOR WITH ONE ROOM IS CORRECT - an entrance has outside on one side, and
 // that is "(outside)". A door with NEITHER side in a room is a different thing
 // and is listed separately.
@@ -80,13 +86,16 @@ else
 
     var probeFt = (probeDistanceMm > 0 ? probeDistanceMm : 300.0) / 304.8;
 
-    // Rooms, collected once for the geometry check.
+    // Rooms OF THE PHASE USED, collected once for the geometry check (version 4).
     var rooms = new List<Room>();
     foreach (var element in new FilteredElementCollector(doc)
         .OfCategory(BuiltInCategory.OST_Rooms).WhereElementIsNotElementType())
     {
         var room = element as Room;
-        if (room != null && room.Area > 0) rooms.Add(room);
+        if (room == null || room.Area <= 0) continue;
+        var roomPhase = room.get_Parameter(BuiltInParameter.ROOM_PHASE_ID);
+        if (roomPhase != null && roomPhase.AsElementId() != phase.Id) continue;
+        rooms.Add(room);
     }
 
     foreach (var element in elements)
@@ -269,7 +278,11 @@ for (var i = 0; i < linkDocs.Count; i++)
             .OfCategory(BuiltInCategory.OST_Rooms).WhereElementIsNotElementType())
         {
             var room = element as Room;
-            if (room != null && room.Area > 0) linkRooms.Add(room);
+            if (room == null || room.Area <= 0) continue;
+            // The link's own rooms on the phase it is asked on (version 4).
+            var roomPhase = room.get_Parameter(BuiltInParameter.ROOM_PHASE_ID);
+            if (roomPhase != null && roomPhase.AsElementId() != linkPhase.Id) continue;
+            linkRooms.Add(room);
         }
 
         foreach (var element in new FilteredElementCollector(linked)

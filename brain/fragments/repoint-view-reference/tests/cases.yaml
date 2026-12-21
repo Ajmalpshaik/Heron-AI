@@ -16,12 +16,18 @@ positive:
       those ids in `alreadyThere` and NOT counted in `repointed`. Forty
       reported when four changed is a number nobody can check a drawing against
 
+  - given: VERSION 2 - three marks re-pointed, none refused
+    expect: >
+      `findings` one line, "3 mark(s) now open ...", naming the view, and no
+      "NOT re-pointed" line
+
 negative:
   - given: a target view id that is not a view, or cannot be referenced
     expect: >
       every element in `refused`, nothing changed, and no half-done sheet. The
       target is checked once - forty identical refusals in a report teach the
-      reader to skim it
+      reader to skim it. VERSION 2: `findings` holds ONE line for them, saying
+      the id is not a view; version 1 gave ids and no reason
 
   - given: a dimension or a tag in the selection
     expect: >
@@ -30,7 +36,8 @@ negative:
   - given: a mark whose kind cannot reference the chosen view
     expect: >
       its id in `refused`, established by reading what it points at AFTER the
-      call. The call does not always throw when it does nothing
+      call. The call does not always throw when it does nothing. VERSION 2:
+      Revit's own reason is in `findings` beside the mark's id
 
   - given: the same re-point run twice
     expect: >

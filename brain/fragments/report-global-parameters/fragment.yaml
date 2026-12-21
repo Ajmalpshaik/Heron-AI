@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-PAR-011
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,10 @@ semantic-identity: "list the global parameters and what each one drives"
 kind: filter
 domain: revit.parameters
 capability: REPORT_GLOBAL_PARAMETERS
-version: 1
+# VERSION 2 (2026-12-21): a global that is not a length is shown in its own unit.
+# Version 1 wrote an angle, an area or a plain number as feet and millimetres.
+# The proof below is version 1's, on a length. NOT RUN.
+version: 2
 source: OFFICIAL
 risk: READ
 
@@ -44,10 +47,7 @@ purpose: >
   while nothing in the library could write a global at all - and
   `WRITE_ELEMENT_PARAMETERS` cannot stand in, because a global's value is not a
   parameter on an element. Read this fragment's `drives` list before writing:
-  it is exactly what will move. Creating one is `CREATE_GLOBAL_PARAMETER`,
-  written 2026-09-07 - not here, but no longer nowhere. **Neither can RUN yet:**
-  the executor has only `run_fragment_read`, so nothing that writes can be
-  executed as a fragment at all, whatever its risk says.
+  it is exactly what will move. Creating one is `CREATE_GLOBAL_PARAMETER`.
 
 contract:
   needs:

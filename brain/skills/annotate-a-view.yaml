@@ -238,7 +238,7 @@ purpose: |
      -> FIND_UNTAGGED_ELEMENTS (PROVEN) again as step 1 ran it: what is still
         untagged is named, with step 2's reason for each kind.
      -> FIND_OVERLAPPING_TAGS (PROVEN) again.
-     -> REPORT_TAGS_AND_TARGETS (PROVEN) with view: orphanTags are tags
+     -> REPORT_TAGS_AND_TARGETS (DRAFT) with view: orphanTags are tags
         pointing at nothing - a deleted element's - and linkedTags the ones
         whose element is inside a linked model, which is normal on a services
         drawing and is said, not treated as a fault.
