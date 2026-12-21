@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-FAM-012
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,13 +9,33 @@ semantic-identity: "audit the family library against the office standard and its
 kind: filter
 domain: revit.qa
 capability: CHECK_FAMILY_STANDARDS
+# VERSION 6 (2026-12-22, issue #1991) - FIVE WRONG VERDICTS IN THE FAMILY
+# EDITOR, all seen building fire-fighting families on Revit 2024:
+#   5b-2233  a Tee, Wye, Cross, Lateral Tee or Lateral Cross with a connector
+#            pointing up or down FAILS: Revit would not join the run ends to
+#            such a tee, and version 5 passed it;
+#   5b-2243  an angle valve - Part Type Valve Normal, its two ports at 90
+#            degrees - is no longer failed as "not opposite"; two ports facing
+#            the SAME way still are;
+#   5b-2239  an unused TEXT parameter is a WARN (schedule data), not a FAIL;
+#            an unused number, length or Yes/No is a FAIL as before;
+#   5b-2225  the Coarse/Medium overlap is MEASURED: a form merely inside a
+#            nested family's box and meeting none of its solids says nothing;
+#   5b-2236  Part Type Pipe Flange has its rule, as Revit's own slip-on
+#            flange: 2 connectors, opposite, the primary at the origin facing -X.
+# What "unused" means against REPORT_FAMILY_PARAMETER_USE is issue #2040, the
+# owner's choice, and is not touched. Back to DRAFT (D-30): read in the code and
+# compiled, NOT RUN in Revit. Version 5's proof is kept below as the record.
+# Said here and not in `purpose`, for the reason the comment above `contract`
+# gives.
+#
 # VERSION 5 (2026-11-26, D-207, row 5b-1879 item 3) - `namePattern` is a `*`
 # wildcard on the whole family name, as CHECK_MODEL_STANDARDS reads its type=
 # pattern; versions 1 to 4 read it as CONTAINS. C# changed, so DRAFT until
 # NEEDS-CHECKING Group QZ is run (D-30); version 4's proof is kept below as the
 # record. Said here and at the input, not in `purpose`, for the reason the
 # comment above `contract` gives.
-version: 5
+version: 6
 source: OFFICIAL
 risk: READ
 

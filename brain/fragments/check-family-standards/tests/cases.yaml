@@ -101,7 +101,58 @@ positive:
       FAIL "Part Type is Elbow but the family has 3 pipe connector(s) - that
       part has 2", FIX naming REMOVE_FAMILY_CONNECTOR
 
+  # VERSION 6 (2026-12-22, issue #1991). NOT RUN.
+  - given: >
+      row 5b-2233. A Pipe Fittings family, Part Type Tee, its run along X and
+      its branch connector pointing +Z
+    expect: >
+      FAIL "points out of the family's plan (0, 0, 1)" naming that connector.
+      Version 5 passed it, and Revit would not join the run ends to it
+
+  - given: >
+      row 5b-2236. A Pipe Fittings family, Part Type Pipe Flange, two opposite
+      pipe connectors, the primary at the origin facing -X - and the same with
+      the primary moved to the other face
+    expect: >
+      the first PASSES "as that part has", the pair opposite, and "at the
+      origin and facing -X"; the second is a WARN on the primary, no FAIL. Not
+      "NOT CHECKED - Heron has no recorded rule", which version 5 said
+
+  - given: >
+      row 5b-2225. A family whose own solid at Medium sits in the same place as
+      a nested family's solid drawn at Medium
+    expect: >
+      WARN "the two take up the same space at Medium" naming the form
+
 negative:
+  # VERSION 6 (2026-12-22, issue #1991). NOT RUN.
+  - given: >
+      row 5b-2233. The same tee with its branch along +Y; and a Pipe Fittings
+      elbow with one end pointing +Z
+    expect: >
+      PASS "lies in the family's plan" for the tee, and nothing about plan at
+      all for the elbow - the rule is for branched fittings only
+
+  - given: >
+      row 5b-2243. A Pipe Accessories family, Part Type Valve Normal, two pipe
+      connectors at 90 degrees (TRG_PAC_InspectorsTestDrain); then the same
+      with both connectors facing the same way
+    expect: >
+      the first: PASS "at 90 degrees - right for an angle valve", and no
+      "cannot sit in a straight run". The second still FAILS "not opposite"
+
+  - given: >
+      row 5b-2239. A family with an unused TEXT parameter Fire Classes and an
+      unused LENGTH parameter Spare, neither shared nor required
+    expect: >
+      WARN naming Fire Classes as text for schedules; FAIL naming Spare alone,
+      and the DELETE_FAMILY_PARAMETERS fix naming Spare alone
+
+  - given: >
+      row 5b-2225. A tee of a nested grooved end and a cone part that only
+      touch, both drawn at Medium, the cone's box inside the nested one's
+    expect: >
+      no overlap WARN. Version 5 warned on every such tee, cross and reducer
   # VERSION 5 (D-207). An old "contains" value, written with no '*'.
   - given: >
       VERSION 5. The same three families, namePattern "ABC" - a value written
