@@ -88,7 +88,7 @@ positive:
       - each memberForms id is an Extrusion whose group is the members id
       beside it; the void-copies finding, for a void, names memberForms
 
-  # VERSION 7 (2026-12-22, row 5b-2278). NOT RUN.
+  # VERSION 7 (2026-12-21, row 5b-2278). NOT RUN.
   - given: >
       VERSION 7 - a loose blade named by the NUMBER Revit's Select by ID shows for it,
       count "3", step "Z 45"
@@ -97,7 +97,7 @@ positive:
       in this family has the id"
 
 negative:
-  # VERSION 7 (2026-12-22, row 5b-2278). NOT RUN.
+  # VERSION 7 (2026-12-21, row 5b-2278). NOT RUN.
   - given: >
       VERSION 7 - form = 999999999, which is no element
     expect: >

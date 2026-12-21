@@ -13,7 +13,7 @@ version: 12
 source: OFFICIAL
 risk: MODIFY
 
-# VERSION 12 (2026-12-22) - A ROUND CONNECTOR ON A FACE THAT IS NOT ROUND IS
+# VERSION 12 (2026-12-21) - A ROUND CONNECTOR ON A FACE THAT IS NOT ROUND IS
 # SAID, AND form= TAKES THE NUMBER REVIT SHOWS TOO; back to DRAFT. Row 5b-2285
 # (issue #2037): on Revit 2024 a round pipe connector put on a gate valve's hex
 # end was kept without a word, and the placed valve then rolled about its pipe.

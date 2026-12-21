@@ -45,7 +45,7 @@ positive:
       `memberForms`), and no combination left in the family. Which one is the
       answer this case exists to find; record it
 
-  # VERSION 4 (2026-12-22, row 5b-2278). NOT RUN.
+  # VERSION 4 (2026-12-21, row 5b-2278). NOT RUN.
   - given: >
       VERSION 4 - the plate and the void named by the NUMBERS Revit's Select by ID
       shows for them, commas between; then "separate" and the plate's number
@@ -54,7 +54,7 @@ positive:
       both, "No element in this family has the id"
 
 negative:
-  # VERSION 4 (2026-12-22, row 5b-2278). NOT RUN.
+  # VERSION 4 (2026-12-21, row 5b-2278). NOT RUN.
   - given: >
       VERSION 4 - forms = the plate's number and 999999999, which is no element
     expect: >

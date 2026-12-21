@@ -86,7 +86,7 @@
 // and a file made on it gets the parameter too - a new file holds nothing, so
 // there is nothing else it could have meant.
 //
-// VERSION 4 (2026-12-22): A PARAMETER ALREADY BOUND THE OTHER WAY - INSTANCE WHEN
+// VERSION 4 (2026-12-21): A PARAMETER ALREADY BOUND THE OTHER WAY - INSTANCE WHEN
 // TYPE IS ASKED FOR, OR TYPE WHEN INSTANCE IS - IS REFUSED. ReInsert removes the
 // binding there and makes one new one for EVERY category in it, so the kind asked
 // for would have been given to the categories already bound too, and the values

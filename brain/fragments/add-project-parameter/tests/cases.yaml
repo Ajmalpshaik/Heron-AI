@@ -55,7 +55,7 @@ positive:
       disk, the parameter created in it and bound. Delete the file afterwards
       - a rollback does not
 
-  # VERSION 4 (2026-12-22). NOT RUN.
+  # VERSION 4 (2026-12-21). NOT RUN.
   - given: >
       VERSION 4 - AJ_Status already an INSTANCE parameter on Ducts, asked for
       on Pipes, instance again
@@ -64,7 +64,7 @@ positive:
       rather than replaced", and a value typed on a duct before still there
 
 negative:
-  # VERSION 4 (2026-12-22). NOT RUN.
+  # VERSION 4 (2026-12-21). NOT RUN.
   - given: >
       VERSION 4 - AJ_Status already an INSTANCE parameter on Ducts, a value
       typed on one duct, asked for on Pipes as a TYPE parameter

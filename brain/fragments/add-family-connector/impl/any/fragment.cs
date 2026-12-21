@@ -2,7 +2,7 @@
 // `form`, `facing` and `at` are in scope; leaves `connector`, `sizedBy`,
 // `notAFamily`, `refused` and `findings` behind.
 //
-// VERSION 12 (2026-12-22) - A ROUND CONNECTOR ON A FACE THAT IS NOT ROUND IS
+// VERSION 12 (2026-12-21) - A ROUND CONNECTOR ON A FACE THAT IS NOT ROUND IS
 // SAID (row 5b-2285), AND form= TAKES THE NUMBER REVIT SHOWS AS WELL AS THE
 // UNIQUE ID (row 5b-2278). On Revit 2024 a round pipe connector on a valve's hex
 // end was kept without a word, and the placed valve rolled about its pipe. The

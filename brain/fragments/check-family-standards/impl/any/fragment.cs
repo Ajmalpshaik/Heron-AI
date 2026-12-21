@@ -72,7 +72,7 @@
 //    form field, nested family or connector reads it; a solid form shown at
 //    Coarse or Medium where a nested family already draws that level.
 //
-// VERSION 6 (2026-12-22, issue #1991, five rows seen on Revit 2024 building
+// VERSION 6 (2026-12-21, issue #1991, five rows seen on Revit 2024 building
 // fire-fighting families; never run in Revit since):
 //  - a Tee, Wye, Cross, Lateral Tee or Lateral Cross whose connector points up
 //    or down is a FAIL - Revit would not join the run ends to one (5b-2233);
@@ -461,7 +461,7 @@ if (doc.IsFamilyDocument)
         if (!nameMatches(familyName, namePattern))
             fail("Name: \"" + familyName + "\" does not match the pattern \"" + namePattern + "\" (* is any "
                 + "text; with no *, the whole name).",
-                "rename the family file before it is loaded (RENAME_FAMILY renames it in a project).");
+                "rename the family file before it is loaded (EDIT_TEXT_VALUES, field Family, renames it in a project).");
         else pass("Name matches the pattern \"" + namePattern + "\".");
     }
     foreach (var wanted in requiredParameters ?? new List<string>())

@@ -434,7 +434,7 @@ var stepMm = 0.0;
 var toLast = false;
 var problems = new List<string>();
 
-// VERSION 7 (2026-12-22, row 5b-2278): AN ID AS REVIT SHOWS IT, OR AS THE FORM TOOLS
+// VERSION 7 (2026-12-21, row 5b-2278): AN ID AS REVIT SHOWS IT, OR AS THE FORM TOOLS
 // GIVE IT. All digits is the number Select by ID and Heron's reads print - 64-bit
 // from Revit 2024 on - and anything else a unique id, which carries hyphens.
 Func<string, Element> elementNamed = text =>
@@ -738,7 +738,7 @@ else
                             + "in the plane it is sketched on" + (planeName.Length > 0 ? ", " + planeName : "")
                             + ", so what held the copies was not found.")
                     + " The way round, measured on that damper: sketch the form on a level that does not move - Ref. "
-                    + "Level - and link its Extrusion Start and End to parameters (LINK_FAMILY_FORM_PARAMETER) instead "
+                    + "Level - and link its Extrusion Start and End to parameters (LINK_FAMILY_PARAMETER) instead "
                     + "of locking its top; before the array, lock only its faces looking along " + across + "; after it, "
                     + "lock the first form's and the last copy's faces along " + axisLetters[axis] + " (LOCK_FORM_TO_PLANES "
                     + "- the last copy is the last id in `members`).");

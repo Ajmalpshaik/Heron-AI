@@ -13,7 +13,7 @@ version: 4
 source: OFFICIAL
 risk: ADMIN
 
-# VERSION 4 (2026-12-22) - A PARAMETER ALREADY BOUND THE OTHER WAY, INSTANCE OR
+# VERSION 4 (2026-12-21) - A PARAMETER ALREADY BOUND THE OTHER WAY, INSTANCE OR
 # TYPE, IS REFUSED, and back to DRAFT. `BindingMap.ReInsert` puts ONE new
 # binding in place of the one there, so asking for a type parameter on Pipes
 # where the same parameter is an instance one on Ducts made it a type one on
