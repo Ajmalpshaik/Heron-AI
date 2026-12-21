@@ -98,7 +98,7 @@ purpose: |
 
   STAGE 1 - PLACE
   1. One call for each level.
-     -> PLACE_ROOMS (PROVEN): levelId the level by its name, placeKind rooms or
+     -> PLACE_ROOMS (DRAFT): levelId the level by its name, placeKind rooms or
         spaces, phaseId the phase by its name. It fills every enclosed area.
         Rooms there: a level with no plan view is refused by name - make a
         floor plan of it first - and a room Revit makes with no area is not

@@ -264,7 +264,7 @@ purpose: |
 
   STAGE 4 - ROOMS
   1. A room in every space, all of one level in one call.
-     -> PLACE_ROOMS (PROVEN) with `points`, a point inside every space,
+     -> PLACE_ROOMS (DRAFT) with `points`, a point inside every space,
         placeKind room and the phase named - both are asked for, never taken
         from the document.
   2. Check every room is enclosed: a room that is not enclosed has no area,
