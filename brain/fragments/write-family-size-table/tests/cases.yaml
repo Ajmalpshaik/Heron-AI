@@ -48,6 +48,16 @@ negative:
       this writes a NEW table and leaves the intended one untouched - the
       rowsBefore and rowsAfter both describe a table nobody asked for
 
+  # VERSION 2 (2026-12-21). NOT RUN. Fails on version 1, which imported it and
+  # reported the untouched table's rows.
+  - given: >
+      version 2 - the same: a family holding the table "Elbow", csvPath
+      ...\Elbow new.csv, tableName "Elbow"
+    expect: >
+      imported false, `problem` naming both names and how to put it right, and
+      Manage Lookup Tables still showing "Elbow" alone with the rows it had.
+      With tableName left out the same file makes the table "Elbow new"
+
 second_route:
   - Family Types > Manage Lookup Tables, and count the rows in the dialog
   - Export the table back out and diff the CSV against the one imported
