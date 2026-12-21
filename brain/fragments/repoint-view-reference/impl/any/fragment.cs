@@ -1,6 +1,11 @@
 // NOT STANDALONE. Assumes `doc`, `elements` and `targetViewId` are in scope,
-// and leaves `repointed`, `alreadyThere`, `referencesNothing` and `refused`
-// behind.
+// and leaves `repointed`, `alreadyThere`, `referencesNothing`, `refused` and
+// `findings` behind.
+//
+// VERSION 2 (2026-12-21) - A REFUSAL SAYS WHY. Version 1 gave the ids of the
+// marks that did not move and nothing else, so "the id you gave is not a view"
+// and "Revit will not let this mark open that view" read the same. `findings`
+// says which, with Revit's own words.
 //
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16). A sheet's marks, one undo.
 //
@@ -15,7 +20,9 @@
 //
 // A view that cannot be referenced fails every mark identically, and finding
 // that out forty times over is forty identical refusals in the report. It is
-// asked once, before anything is attempted.
+// asked once, before anything is attempted: is it a view at all. Whether Revit
+// lets one mark open that view is Revit's answer, mark by mark, and is said
+// once per reason with the marks it covers.
 //
 // A MARK ALREADY POINTING AT THE TARGET IS NOT A CHANGE.
 //
@@ -26,6 +33,15 @@ int repointed = 0;
 var alreadyThere = new List<ElementId>();
 var referencesNothing = new List<ElementId>();
 var refused = new List<ElementId>();
+var findings = new List<string>();
+// VERSION 2: Revit's reason -> the marks refused for it.
+var whyRefused = new Dictionary<string, List<ElementId>>();
+Action<ElementId, string> refuse = (id, why) =>
+{
+    refused.Add(id);
+    if (!whyRefused.ContainsKey(why)) whyRefused[why] = new List<ElementId>();
+    whyRefused[why].Add(id);
+};
 
 var target = doc.GetElement(targetViewId) as View;
 
@@ -33,7 +49,8 @@ if (target == null)
 {
     // Nothing is attempted, and every element is refused BY NAME rather than
     // the batch silently doing nothing.
-    foreach (var element in elements) if (element != null) refused.Add(element.Id);
+    foreach (var element in elements)
+        if (element != null) refuse(element.Id, "the target id " + targetViewId + " is not a view in this model");
 }
 else
 {
@@ -57,7 +74,7 @@ else
         if (before == targetViewId) { alreadyThere.Add(element.Id); continue; }
 
         try { ReferenceableViewUtils.ChangeReferencedView(doc, element.Id, targetViewId); }
-        catch { refused.Add(element.Id); continue; }
+        catch (Exception ex) { refuse(element.Id, "Revit refused it - " + ex.Message); continue; }
 
         // What it points at NOW. The call can leave a mark where it was, and
         // a count of what was asked for is not evidence of anything.
@@ -66,6 +83,13 @@ else
         catch { }
 
         if (after == targetViewId) repointed++;
-        else refused.Add(element.Id);
+        else refuse(element.Id, "Revit took the change and the mark still opens the view it did before");
     }
 }
+
+findings.Add(repointed + " mark(s) now open " + (target == null ? "the view asked for" : "\"" + target.Name + "\"")
+    + "; " + alreadyThere.Count + " already did, " + referencesNothing.Count + " element(s) open no view, "
+    + refused.Count + " refused.");
+foreach (var pair in whyRefused)
+    findings.Add("NOT re-pointed, " + pair.Value.Count + " mark(s): " + pair.Key + ". Id(s) "
+        + string.Join(", ", pair.Value.Take(20)) + (pair.Value.Count > 20 ? " and " + (pair.Value.Count - 20) + " more" : "") + ".");
