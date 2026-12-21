@@ -142,6 +142,31 @@ def main():
           "a condition this cannot parse is reported, never assumed true")
 
     print()
+    print("Per-user, read from the folder list and not from a help text")
+    deploy, detect = PKG.ps_code(PKG.read(PKG.DEPLOY)), PKG.ps_code(PKG.read(PKG.DETECT))
+    folders = PKG.read(PKG.FOLDERS)
+    check(PKG.folder_problems(deploy, detect, folders) == [],
+          "the install as it stands goes into the person's own folder")
+    check("%APPDATA%" in PKG.read(PKG.DEPLOY) and "%APPDATA%" not in deploy,
+          "the deploy script names %APPDATA% in its help text alone, which is "
+          "what this check used to be answered by")
+    moved = folders.replace('"under": "ApplicationData"',
+                            '"under": "CommonApplicationData"')
+    check(moved != folders and any(
+              "not the person's" in p
+              for p in PKG.folder_problems(deploy, detect, moved)),
+          "the add-in moved to the all-users folder is refused")
+    check(PKG.folder_problems("$target = 'C:\\somewhere'", detect, folders),
+          "a deploy script that stops asking for the folder is refused")
+    check(PKG.folder_problems(deploy, detect.replace(
+              "-Name RevitAddins ", "-Name RevitAllUserAddinsProgramFiles "), folders),
+          "and so is the one function that answers it, asking for another")
+    check(PKG.folder_problems(deploy, detect, "{}"),
+          "a folder list with no RevitAddins in it is refused, not read as fine")
+    check(PKG.ps_code("a '# kept' b # gone\n<# all\nof it #>c") == "a '# kept' b \nc",
+          "a comment goes and a # inside quotes stays")
+
+    print()
     print("End to end, against the repository as it is")
     out = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "check-package.py")],
                          capture_output=True, text=True, cwd=ROOT)
