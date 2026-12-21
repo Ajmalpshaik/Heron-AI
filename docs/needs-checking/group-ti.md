@@ -49,3 +49,39 @@ REPORT_ROUTING_PREFERENCES.** TI1 and TI5 are wanted but hold nothing back. The 
 | TI1 to TI5, TI7 | NOT RUN - TI2 to TI4 need *Heron TI NoConnectors* (a pipe fitting with no connectors) and TI2 is a kept `try-once`; TI7 a scratch duct type |
 
 REPORT_ROUTING_PREFERENCES set PROVEN at version 3, signed Ajmal PS (standing word). SET_ROUTING_PREFERENCE and FIT_MEP_JOINTS stay DRAFT.
+
+### Run 2026-12-20 (evening), Revit 2024, the owner's real job model - NOT a proof; evidence for the owner to read (S6)
+
+**What this is.** Ajmal PS ran FIT_MEP_JOINTS on his real job model *QPDC-MCC-HVAC-M3D_R00_ajmal.al* (Revit 2024 build
+24.3.60.12, add-in 0.5.0.0 file 5d9ab12a362000b5) on the pipes the CREATE_MEP_RUNS run of the same minutes had drawn
+([Group TH](group-th.md)). Source: Heron's run records on his PC (`heron_run_record`) and that day's add-in log. Job data
+stays local: only the model name, ids and counts are written here. Predates D-248 (*save before unproven tools* was on).
+
+| Item | His words | What the run record says |
+|---|---|---|
+| The kept run | `wf-20261220-150314-0232-b7c7`, 33 joints | **Same.** Kind `kept`, `fitted` 33, `jointCount` 33 among 33 runs, `failures` 0, `refused` none, `warnings` 0 |
+| Mix | 12 elbows, 7 tees, 2 crosses, 12 reducers | **Same.** `elbows` 12, `tees` 7, `crosses` 2, `transitions` 12; `taps` 0, `unions` 0 |
+| Onto heads | reducers straight onto sprinkler heads, d25 pipe on the 15 mm head connector | `ontoOutlets` 12, and the 12 `notMepCurve` ids are the heads (category Sprinklers, 12 modified). The d15 / d25 sizes are read from the neighbouring CREATE_MEP_RUNS record ("d15 and this is d25") - the fit record itself does not print the head's size |
+| Before it | - | The same 45 elements were first run rolled back (`wf-20261220-150306-0230-bdf5`, identical counts), then kept 8 seconds later |
+| **What he did not mention** | - | The kept run **deleted 110 elements** (271 counted: 78 added, 83 modified, 110 deleted); the add-in's line says the delete box was off and Ctrl+Z brings back all of it as one step. The record gives ids only, no names. Likely Revit's own piping systems merged as the fittings joined the pipes (the card does not read them in this version) - **NOT CONFIRMED**. A *sync with central* is logged 43 seconds after the kept run (15:03:59 UTC), by the user's own action, not Heron's |
+
+**The negative case: NOT FOUND ON THIS PC.** He reports a d50 drop of 147 mm into a d100 main, refused by Revit with
+*"pipe modified to be in the opposite direction"* on element 1551181, the whole job rolled back. **There is no run record
+for it** (Heron writes none for a failed job) and **the add-in log does not carry Revit's words.** What the PC does show:
+a `fit-mep-joints` job ended at 15:02:51 UTC with no "kept" line in the undo guard, which fits a rollback but does not
+say why; element 1551181 is a d50 pipe drawn by the CREATE_MEP_RUNS run (record `wf-20261220-150137-0226-1e42`); and at
+15:04:22 a 147 mm **d40** pipe was drawn and kept between that d50 pipe and the d100 main (`wf-20261220-150422-0235-d07c`),
+after a rolled-back SET_MEP_SIZE on 1551181 to d40 (`wf-20261220-150413-0234-8163`, `notApplicable` 1551181). So the 147 mm
+piece in the record is d40, not d50. Written here as the owner's report, **record not found**.
+
+**The code that ran was older than the card.** The answer has no `tapNotes` (added in version 5, commit 9448e7e87,
+13:47 local the same day), so the fragment that ran was version 4 or older; the card is now version 5. Same rule as Group TH.
+
+**Why the card stays DRAFT in this change.** A kept production run is not a validate record; the negative case has no
+record; and the code run is not the code on the card (D-30 stale rule). Stamping a version 5 proof from it would be false.
+Group TI's TI2, TI3, TI4 and TI7 are also still owed for this card (version 4's change).
+
+**Owed, LOCAL, Revit 2024 (his word on record: "make it proven"):** deploy the current add-in and brain; run
+`heron_bridge_client.py validate fit-mep-joints` (its write and tracking options are in that file's header; the inputs are in the card's `tests/cases.yaml`) (rolls back) including the too-short-drop case so Revit's
+refusal is in the record; `python brain/heron_validate.py draft fit-mep-joints --from <record>`; `accept fit-mep-joints
+--by "Ajmal PS"`.
