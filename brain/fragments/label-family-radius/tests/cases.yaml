@@ -166,7 +166,34 @@ positive:
       size"; FLEX_FAMILY 100 and 40 spanned 500 x 100 and 440 x 40 - both
       circles followed, allHeld true. The third ask NOT RUN
 
+  # VERSION 9 (2026-12-21, rows 5b-2284, 5b-2238, 5b-2278) - NOT RUN IN REVIT.
+  - given: >
+      a new metric Generic Model family; length parameters "Nominal Diameter"
+      100 and "Cap Radius" with the formula "Nominal Diameter / 2" (50); a
+      solid extrusion "circle 0,0 80" on Ref. Level; form = the NUMBER Select
+      by ID shows for it, "Cap Radius", diameter false
+    expect: >
+      labelled in one call. The circle is 50 in radius after, valueMm 50,
+      Family Types shows "Cap Radius" still = Nominal Diameter / 2, and the
+      answer says 80 as drawn and 50 as given. FLEX_FAMILY "Nominal
+      Diameter=200 | Nominal Diameter=60" and the cylinder MEASURED 200 and 60
+      across. One Undo takes all of it back
+
+  - given: the same family, the circle drawn at 196.6 and a formula giving 196.5625
+    expect: labelled, the circle 196.5625 after - version 6 rolled back with "defined by formula"
+
 negative:
+  # VERSION 9 (2026-12-21, rows 5b-2284, 5b-2278) - NOT RUN IN REVIT.
+  - given: >
+      the same family, the extrusion a plate with two circles in its sketch,
+      radii 80 and 20, "Cap Radius" giving 50
+    expect: >
+      refused naming both radii, the formula and the four steps - nothing
+      labelled, and "Cap Radius" still carries its formula
+
+  - given: form = 999999999, a number no element of this family has
+    expect: refused naming 999999999 and both kinds of id it takes; nothing labelled
+
   - given: >
       VERSION 6 - the same detail arc with "Arc Radius" holding 100 (not the
       arc's 150)
