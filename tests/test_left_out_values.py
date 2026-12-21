@@ -98,6 +98,12 @@ FIXED = {
     "DIMENSION_ELEMENT_FACES": ["direction"],
     "DIVIDE_FAMILY_SURFACE": ["face", "uGrid", "pattern"],
     "EDIT_RAILING": ["pathMm", "host", "railingTypeName"],
+    # Session S4, 2026-12-20: EDIT_REVISION's eight values (row 5b-2318, contract
+    # only) and EDIT_TEXT_VALUES' replacement (row 5b-2317, version 12; it binds
+    # "(left out)" and the C# refuses that for mode replace only).
+    "EDIT_REVISION": ["confirmCount", "description", "revisionDate", "issuedBy", "issuedTo",
+                      "show", "numbering", "issueState"],
+    "EDIT_TEXT_VALUES": ["replacement"],
     "EDIT_REVISION_NUMBERING_SEQUENCE": ["name", "newName"],
     "EDIT_SLAB_SHAPE": ["shapeMm"],
     "EXPORT_FAMILIES": ["nameContains"],
@@ -139,7 +145,8 @@ FIXED = {
 
 # A `double` cannot bind "" - FromRequest refuses it as not a number - so
 # these two bind "0", which their C# reads as the default (`<= 0`).
-ABSENT_TEXT = {("STRAIGHTEN_OFF_AXIS_LINES", "snapDegrees"): "0",
+ABSENT_TEXT = {("EDIT_TEXT_VALUES", "replacement"): "(left out)",
+               ("STRAIGHTEN_OFF_AXIS_LINES", "snapDegrees"): "0",
                ("STRAIGHTEN_OFF_AXIS_LINES", "maxOffDegrees"): "0"}
 
 # KEPT REFUSED ON PURPOSE. Their words say what EMPTY does, and what it does

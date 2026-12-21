@@ -124,6 +124,14 @@ positive:
       changed 1, the dialog answered No, and levelNote "1 view(s) still carry
       the old name - Level 1 (id 312)"; the floor plan keeps "Level 1"
 
+  - given: >
+      VERSION 12 (2026-12-20, row 5b-2317). One text note, field "Text", mode
+      "set", text "NEW WORDING", `replacement` LEFT OUT (not typed empty)
+    expect: >
+      not refused as a value the caller supplies; changed, and the note reads
+      NEW WORDING. Mode prefix with `replacement` left out behaves the same.
+      NOT RUN: it needs Revit (NEEDS-CHECKING Group TO, TO3)
+
 negative:
   - given: >
       VERSION 10 - NEGATIVE. The same level and replace, renameViews left out
@@ -392,6 +400,15 @@ negative:
       REFUSED, NOTHING WAS RENAMED, `collisions` naming "Plan A" as already the
       name of the second view - the clash judged on the name Revit would keep.
       Version 8 planned " Plan A", saw no clash, and left it to Revit
+
+  - given: >
+      VERSION 12. Mode "replace", text "DETAIL A", `replacement` LEFT OUT
+    expect: >
+      REFUSED, saying to give the replacement or write (nothing) to delete;
+      NOTHING changed - a forgotten replacement, or one typed empty (the binder
+      reads an empty optional value as left out), must never delete every
+      match. The same call with `replacement=(nothing)` deletes the matches
+      (TO3n, run 2026-12-20: typed empty was refused too, hence the word)
 
 second_route:
   - >

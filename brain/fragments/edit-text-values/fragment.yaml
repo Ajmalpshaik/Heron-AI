@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-PAR-011
 heron-step: 14
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -16,6 +16,20 @@ semantic-identity: "change the text that is already there rather than replacing 
 kind: action
 domain: revit.parameters
 capability: EDIT_TEXT_VALUES
+# VERSION 12, BACK TO DRAFT ON 2026-12-20 (session S4, row 5b-2317) -
+# `replacement` MAY BE LEFT OUT. Found 2026-12-20 setting a whole text note's
+# wording (mode set, Revit 2024): the call was refused for want of a
+# `replacement`, which mode set, prefix and suffix never read. It is declared
+# `optional: true`, `absent: "(left out)"`, and the C# reads that as: nothing
+# for set, prefix and suffix; every paragraph for format; and for REPLACE a
+# refusal that says to type the replacement, or write (nothing) to delete the
+# matches - so a forgotten replacement can never silently delete every match
+# (an empty value is read as left out by the binder, so the deliberate delete
+# is the word (nothing); found in Group TO's TO3n).
+# Typed values behave exactly as in version 11. The proof block below is
+# version 10's, kept as the record; the C# moved, so the card is DRAFT until
+# NEEDS-CHECKING Group TO's TO3 is run (D-30).
+#
 # VERSION 11, BACK TO DRAFT ON 2026-12-18 (FRAGMENT-ISSUES row 5b-2268) - field
 # Family now finds a TAG's family through its type. On a real QPDC job (Revit
 # 2024, 2026-12-03) 15 Mechanical Equipment Tags were refused as "nothing
@@ -42,7 +56,7 @@ capability: EDIT_TEXT_VALUES
 # section views correctly and answered changed 0, unverified 4: the replace
 # left a leading space, Revit kept the name without it, and the read-back
 # compared exactly. A name is now planned and read back trimmed.
-version: 11
+version: 12
 source: OFFICIAL
 risk: MODIFY
 
@@ -243,9 +257,16 @@ contract:
     # replace: the words that go in their place, with the same \r, \v and \\
     # marks as text on a text note. format: the paragraphs for an instruction
     # that names none - 2-11, first, last or all.
+    # VERSION 12: may be left out. Mode set, prefix and suffix do not read it;
+    # format reads it as the paragraphs ("" = every one); mode replace
+    # REFUSES a left-out replacement - write replacement=(nothing) to delete
+    # the matches (an empty value of an optional need is read as left out by
+    # the binder, row 5b-1320, so "typed empty" cannot say it; found in TO3n).
     - name: replacement
       type: string
       source: request
+      optional: true
+      absent: "(left out)"
     # VERSION 10 (row 5b-1221, D-145) - only when a LEVEL is renamed: yes
     # renames the plan and ceiling views that carry its name as well, no the
     # level alone. Revit asks that question when a level's name is written, and

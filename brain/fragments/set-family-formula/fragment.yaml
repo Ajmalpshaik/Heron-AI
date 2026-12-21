@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-FAM-012
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -30,6 +30,19 @@ capability: SET_FAMILY_FORMULA
 # the same words come back through `refused` and `findings`, nothing kept.
 # FRAGMENT-ISSUES row 5b-2010. Nothing else changed.
 #
+# VERSION 5 (2026-12-20, session S4, row 5b-2319), back to DRAFT - A FAMILY WITH
+# NO TYPE IS REFUSED WITH THE EXACT FIX. The refusal said SET_FAMILY_TYPE_VALUES
+# "makes the first type" and not how: found in the title block session (Revit
+# 2024), where a formula was refused for want of a type and the way out had to
+# be worked out. The brief for this change said typeName=<a name> alone; the
+# C# of SET_FAMILY_TYPE_VALUES REFUSES a call with no values ("No values were
+# given"), so the message says typeName plus ONE value row, e.g. Width=600 - read
+# from that card's code, NOT run (TO4 runs it) - and that nothing was changed. Nothing else changed;
+# the proof block below is version 4's, kept as the record, and the card is
+# DRAFT until NEEDS-CHECKING Group TO's TO4 is run (D-30). A card that made the
+# type itself was weighed and not built: it would be a second route to the same
+# write and a type name is the modeller's to choose.
+#
 # VERSION 4 (2026-11-24) - THE SET PATH HAS A COUNT, `formulaSet`, still
 # DRAFT. Setting a formula, the card's main job, could not be signed: its only
 # count result was `cleared`, false whenever a formula is set, and beside a
@@ -40,7 +53,7 @@ capability: SET_FAMILY_FORMULA
 # afterwards, holds one; 0 on a clear, a refusal or nothing to do. `cleared`
 # stays the clear path's result. FRAGMENT-ISSUES row 5b-2009, issue #1322.
 # Nothing else changed.
-version: 4
+version: 5
 source: OFFICIAL
 risk: MODIFY
 
@@ -206,3 +219,13 @@ utterances:
   - clear the formula on Width
   - neck top is height plus neck depth
   - lock the width at 600
+  # ADDED 2026-12-20 (session S4, the title block session's gap A1, Revit 2024):
+  # "set a formula on a family parameter" reached REPORT_FAMILY_PARAMETERS, a
+  # read, ahead of this write. Card words only.
+  - set a formula on a family parameter
+  - put a formula on a family parameter
+  - drive this family parameter with a formula
+  - add a formula to a family parameter
+  - make Leg Height equal Height divided by 5
+  - give a family parameter a formula
+  - give the Width parameter a formula

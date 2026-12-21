@@ -1,0 +1,83 @@
+# ROUTING SENTENCES FROZEN 2026-12-20, BEFORE ANY CARD WAS EDITED - session
+# S4, "routing + input traps from the title block session" (request: Ajmal PS,
+# 2026-12-20, "in this session what you find heron gaps fix all").
+#
+# The five sentences the title block session (Revit 2024) typed into
+# heron_lookup and got the wrong capability for, a few paraphrases of each, and
+# guard sentences for the cards that ranked above - those must keep their own
+# jobs. MEASURED: these 33 sentences only, lexical, --revit 2024, main against
+# the branch: wanted answers 18 of 29 to 28 of 29, 0 bad. A wider comparison
+# (every other committed routing-sentences-*.yaml plus every card's declared
+# sentences, 5,942 in all) was STARTED and did NOT finish, so it is not claimed.
+#
+# Read by tools/score-routing.py --sentences. Never reworded to buy back a rank:
+# a sentence here is the instrument.
+groups:
+- group: 'A1: a formula on a family parameter - the write, not the report'
+  expect: want SET_FAMILY_FORMULA
+  sentences:
+  - set a formula on a family parameter
+  - put a formula on a parameter of this family
+  - make Leg Height equal Height divided by 5
+  - drive this family parameter with a formula
+  - add a formula to the Width parameter
+  - give the family parameter Border_Gap the formula Width / 20
+- group: 'A1 guards: the reports that ranked above keep their own jobs'
+  sentences:
+  - say: what formulas does this family use
+    expect: want REPORT_FAMILY_PARAMETERS
+  - say: list the parameters of this family
+    expect: want REPORT_FAMILY_PARAMETERS
+  - say: which formulas are on the family parameters
+    expect: want REPORT_FAMILY_PARAMETERS
+- group: 'A2: link a form property to a family parameter (card owned by S1 - measured only)'
+  sentences:
+  - say: link Visible of an element to a family parameter
+    expect: want LINK_FAMILY_PARAMETER
+  - say: link the Visible property of this text to a parameter in the family
+    expect: want LINK_FAMILY_PARAMETER
+  - say: associate the Visible parameter of this form with a family parameter
+    expect: want LINK_FAMILY_PARAMETER
+- group: 'A2 guards: use reports'
+  sentences:
+  - say: which family parameters are not used by anything
+    expect: want REPORT_FAMILY_PARAMETER_USE
+  - say: what does this family parameter drive
+    expect: want REPORT_FAMILY_PARAMETER_USE
+- group: 'A3: edit one revision that already exists'
+  expect: want EDIT_REVISION
+  sentences:
+  - edit an existing revision date
+  - edit an existing revision description
+  - change the date of an existing revision
+  - edit the issued by of an existing revision
+  - correct the date on revision 2
+- group: 'A3 guards: the sheet dates card keeps its job'
+  expect: want CREATE_REVISIONS_FROM_SHEET_DATES
+  sentences:
+  - make revisions from the dates written on the sheets
+  - create a revision for each distinct sheet date
+- group: 'A4: filled region types in a family - a question, never a write'
+  expect: not-a-write
+  sentences:
+  - list the filled region types in the family
+  - which filled region types does this family have
+  - what filled region types are in this family
+  - show the filled region types
+- group: 'A5: make a new filled region type'
+  expect: want DUPLICATE_TYPE
+  sentences:
+  - make a new filled region type with a solid fill colour
+  - make a new filled region type from Filled region 1
+  - duplicate the filled region type and call it Solid Black
+- group: 'A5 guards: copy from another project keeps its job'
+  expect: want COPY_FILLED_REGION_TYPE
+  sentences:
+  - copy the filled region type Solid Black from another project into this family
+  - bring a filled region type across from another open project
+- group: 'A5 guards: plain duplicates stay with DUPLICATE_TYPE'
+  expect: want DUPLICATE_TYPE
+  sentences:
+  - duplicate this type
+  - make a new duct type
+  - make a 300 wide version of this type

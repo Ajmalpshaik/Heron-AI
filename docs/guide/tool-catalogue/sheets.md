@@ -323,7 +323,7 @@ Changes one existing project revision - its description, date, issued to, issued
 | **Kind** | Changes the model (`MODIFY`) |
 | **Reached by** | asking in a Claude chat |
 | **Works on** | what is selected in Revit: elements |
-| **You say** | **confirm count** - text<br>**description** - text<br>**revision date** - text<br>**issued by** - text<br>**issued to** - text<br>**show** - text<br>**numbering** - text<br>**issue state** - text |
+| **You say** | **confirm count** - text; optional<br>**description** - text; optional<br>**revision date** - text; optional<br>**issued by** - text; optional<br>**issued to** - text; optional<br>**show** - text; optional<br>**numbering** - text; optional<br>**issue state** - text; optional |
 | **You get** | changed, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2020 |

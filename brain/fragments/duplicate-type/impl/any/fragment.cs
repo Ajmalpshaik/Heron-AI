@@ -16,6 +16,14 @@
 //     refused with what it found - never the first match (D-54).
 // Everything after the source type is found is version 1's, unchanged.
 //
+// VERSION 3 (2026-12-20, FRAGMENT-ISSUES row 5b-2320) - A NAME THAT MATCHES NO
+// TYPE IS REFUSED WITH THE TYPES IT DOES HAVE. Found in the title block session
+// (Revit 2024): typeName="Solid Black" in a family whose only filled region
+// type is "Filled region 1" answered NOTHING CHANGED with only "Name it as
+// Family: Type". It now lists the types of the family typed before a colon, or
+// types sharing a word with the name, or the kinds of type the document holds -
+// capped, and nothing is chosen for the modeller (D-54).
+//
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16).
 //
 // MORE THAN ONE SOURCE TYPE IS A REFUSAL, NOT A LOOP. Revit requires type names
@@ -89,8 +97,76 @@ if (byName)
     }
     else if (hits.Count == 0)
     {
-        refusal = string.Format("No type in this project is called '{0}'. Name it as the Project Browser "
-            + "shows it, \"Family: Type\" - \"M_Single-Flush: 0915 x 2134mm\". NOTHING was created", typedName);
+        // VERSION 3 (2026-12-20, row 5b-2320): SAY WHAT IT DOES HAVE. The refusal
+        // used to stop at "Name it as Family: Type", which sent a modeller
+        // typing "Solid Black" into a family whose one filled region type is
+        // "Filled region 1" back to the Project Browser to find out. Nothing is
+        // picked for them (D-54): the types are listed, capped, and the call
+        // stays refused. The types of the FAMILY named before the colon when
+        // that family exists, else the types whose name shares a word with the
+        // name typed, else the kinds of type the document holds with a few
+        // names each.
+        var found = new List<string>();
+        var offered = "";
+        if (colon > 0)
+        {
+            var wantedFamily = typedName.Substring(0, colon).Trim();
+            var sameFamily = allTypes.Where(t => string.Equals(familyOf(t), wantedFamily,
+                StringComparison.OrdinalIgnoreCase)).ToList();
+            if (sameFamily.Count > 0)
+            {
+                found = sameFamily.Select(t => "'" + t.Name + "'").Distinct().ToList();
+                offered = string.Format("The family '{0}' has {1} type(s): ", wantedFamily, sameFamily.Count);
+            }
+        }
+        if (found.Count == 0)
+        {
+            var lookedFor = typedName.Substring(colon > 0 ? colon + 1 : 0)
+                .Split(new[] { ' ', '-', '_', ',', ':' }, StringSplitOptions.RemoveEmptyEntries)
+                .Where(w => w.Length >= 3).Select(w => w.ToLowerInvariant()).Distinct().ToList();
+            var near = allTypes.Where(t => !string.IsNullOrEmpty(t.Name)
+                && lookedFor.Any(w => (t.Name + " " + familyOf(t)).ToLowerInvariant().Contains(w))).ToList();
+            if (near.Count > 0)
+            {
+                found = near.Select(t => "'" + familyOf(t) + ": " + t.Name + "'").Distinct().ToList();
+                offered = "Types with a word in common with it: ";
+            }
+        }
+        var otherKinds = "";
+        if (found.Count == 0)
+        {
+            // VERSION 3, found running Group TO's TO5 on Revit 2024 (2026-12-20):
+            // a list cut at 12 kinds, A to Z, stopped before "Filled Region", the
+            // very kind asked about. So: the kinds whose name shares a word with
+            // the name typed (or with "region", "type") come first, the first
+            // twelve carry a few names each, and every kind after them is still
+            // NAMED (with its count), up to 80, so the asked kind is never cut.
+            var words = typedName.Split(new[] { ' ', '-', '_', ',', ':' }, StringSplitOptions.RemoveEmptyEntries)
+                .Where(w => w.Length >= 3).Select(w => w.ToLowerInvariant()).ToList();
+            var kinds = allTypes.Where(t => !string.IsNullOrEmpty(familyOf(t)))
+                .GroupBy(t => familyOf(t))
+                .OrderBy(g => words.Any(w => g.Key.ToLowerInvariant().Contains(w)) ? 0 : 1)
+                .ThenBy(g => g.Key, StringComparer.OrdinalIgnoreCase).ToList();
+            found = kinds.Take(12).Select(g => "'" + g.Key + "' (" + g.Count() + ": "
+                + string.Join(", ", g.Take(3).Select(t => "'" + t.Name + "'")) + (g.Count() > 3 ? ", ..." : "")
+                + ")").ToList();
+            // A kind with 3 types or fewer is listed with its type names even past the
+            // twelfth (a family's "Filled region 1" is then named, TO5 re-run 2026-12-20).
+            var rest = kinds.Skip(12).Select(g => g.Count() <= 3
+                ? "'" + g.Key + "' (" + g.Count() + ": " + string.Join(", ", g.Select(t => "'" + t.Name + "'")) + ")"
+                : "'" + g.Key + "' (" + g.Count() + ")").ToList();
+            if (rest.Count > 0)
+                otherKinds = " Other kinds: " + string.Join(", ", rest.Take(80))
+                    + (rest.Count > 80 ? string.Format(", and {0} more", rest.Count - 80) : "") + ".";
+            offered = "It holds these kinds of type, with how many each and a few names: ";
+        }
+        var shown = string.Join(", ", found.Take(12))
+            + (found.Count > 12 ? string.Format(", and {0} more", found.Count - 12) : "");
+        var whereWord = doc.IsFamilyDocument ? "this family" : "this project";
+        refusal = string.Format("No type in {3} is called '{0}'. Name it as the Project Browser "
+            + "shows it, \"Family: Type\" - \"M_Single-Flush: 0915 x 2134mm\". {1}{2}.{4} NOTHING was created",
+            typedName, offered.Length > 0 ? offered : "", found.Count > 0 ? shown : "It has no types at all",
+            whereWord, otherKinds);
     }
     else
     {

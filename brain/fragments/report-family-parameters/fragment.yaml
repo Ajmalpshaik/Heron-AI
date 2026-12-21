@@ -184,3 +184,9 @@ utterances:
   - list the family parameters
   - does this family have a material parameter
   - what does the current type set
+  # ADDED 2026-12-20 (session S4, found while freezing the gap A1 sentences):
+  # a question about the formulas on a family's parameters went to
+  # REPORT_FAMILY_PARAMETER_USE, which says what USES a parameter. The formula
+  # column is read here (SET_FAMILY_FORMULA's routing table already said so).
+  - what formulas does this family use
+  - which formulas are on the family parameters

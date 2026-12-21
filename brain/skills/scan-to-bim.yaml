@@ -178,7 +178,7 @@ purpose: |
      AVERAGE face (the usual choice) or modelled AS-IS.
      -> no Heron tool yet: the modeller measures.
   3. A type per thickness.
-     -> DUPLICATE_TYPE (PROVEN).
+     -> DUPLICATE_TYPE (DRAFT).
   4. The walls with the points given, exterior walls on their outside face.
      -> CREATE_WALL (PROVEN, version 3).
   5. Each top tied to the level above.
@@ -204,7 +204,7 @@ purpose: |
      through it.
      -> no Heron tool yet: the modeller measures.
   2. A type per size.
-     -> DUPLICATE_TYPE (PROVEN).
+     -> DUPLICATE_TYPE (DRAFT).
   3. Each one with its points on the wall's line.
      -> PLACE_HOSTED_FAMILY (PROVEN, version 5).
   Report: doors and windows per level.
