@@ -15,6 +15,15 @@ positive:
       refurbishment this is the whole answer, and the bare property gives only the
       last phase
 
+  # VERSION 4, 2026-12-21. NOT RUN.
+  - given: >
+      a door between two rooms on New Construction, where the Existing phase has
+      its own room on the same spot, asked with phaseName New Construction
+    expect: >
+      not in disagreements - the swing is read against New Construction's rooms
+      alone. Version 3 could land in the Existing room and list the door as
+      swinging between other rooms
+
   # D-59, added 2026-09-28 with version 2. NOT RUN.
   - given: >
       includeLinks true on Snowdon-scratch_ajmal.al,
@@ -37,6 +46,13 @@ negative:
       NOTHING CORRECTED, and the word "flipped" nowhere in the answer. A version
       that trusts the properties alone reports it as matching; a version that
       calls it flipped decides for the modeller which setting was meant
+
+  - given: >
+      VERSION 4 - the flipped door above, in a model where another phase also has
+      rooms on that spot
+    expect: >
+      still listed in disagreements, naming the rooms of the phase used - keeping
+      the other phase's rooms out must not hide a door whose swing really differs
 
   - given: the same door after From/To Room was flipped to match its swing
     expect: >

@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-RM-028
 heron-step: 14
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -17,7 +17,13 @@ capability: REPORT_DOOR_ROOM_LINKS
 # (NEEDS-CHECKING Group RW's RW1, one door): a door flipped while no room
 # existed, rooms placed after, reads "swings from Room 102 into (outside); its
 # From Room is (outside) and its To Room is Room 102" - signed by Ajmal PS.
-version: 3
+#
+# VERSION 4, BACK TO DRAFT ON 2026-12-21. The swing is read against the rooms
+# OF THE PHASE USED only. Version 3 probed every room in the model whatever its
+# phase, so where two phases have a room on the same spot - any refurbishment -
+# the probe could land in the other phase's room and report a door as swinging
+# between "other" rooms that are the same place on another phase.
+version: 4
 source: OFFICIAL
 risk: READ
 
@@ -49,7 +55,8 @@ purpose: >
   PHASE ONLY.** On a refurbishment - where the room on either side of a door is
   exactly what changes - the bare property is wrong for every phase but one. The
   phase actually used is named in every row, so a reader can see which answer
-  they were given.
+  they were given. The rooms the swing is read against are that phase's rooms too
+  (version 4) - in this model and in each link.
 
   **A DOOR WITH ONE ROOM IS CORRECT, NOT A FAILURE.** An entrance door has
   outside on one side. That is reported as `(outside)`. A door with NEITHER side
