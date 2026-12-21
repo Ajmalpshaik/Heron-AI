@@ -21,6 +21,15 @@ negative:
       `refused` naming it AND `availableSizes` filled in. It fails in a way
       that reads as a Revit fault otherwise, and the list is what settles it
 
+  # VERSION 2, 2026-12-21. NOT RUN. Version 1 changes the fit on the first and
+  # the paper size on the second.
+  - given: paperSizeName, orientation and saveAsName empty, zoomToFit false, on a setting that fits to page
+    expect: applied empty, availableSizes filled, and the setting still fits to page
+  - given: paperSizeName "A3", saveAsName a print setting the model already has
+    expect: refused naming it, applied empty, and the paper size as it was
+  - given: orientation "upright"
+    expect: refused, naming portrait and landscape; applied empty
+
   - given: a save name already in use
     expect: >
       `refused`, not an overwrite. Replacing the setting another drawing set
