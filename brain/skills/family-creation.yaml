@@ -1778,7 +1778,7 @@ purpose: |
         without it is NOT joined; say what it did);
         REPORT_CONNECTORS (DRAFT, version 6) grades every joint on the placed family -
         what is really plugged in, size, shape and domain; TRACE_CONNECTIVITY
-        (PROVEN) walks the system; CONNECT_OPEN_ENDS (PROVEN) joins an end
+        (PROVEN) walks the system; CONNECT_OPEN_ENDS joins an end
         that touches but is not joined.
   9. Check scheduling parameters where applicable.
      -> CREATE_SCHEDULE (PROVEN) with the shared fields, then

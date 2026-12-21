@@ -110,7 +110,7 @@ purpose: |
      -> SELECT_BY_CONNECTION_STATUS (PROVEN), on Pipes, Pipe Fittings and
         Sprinklers.
   4. Join any end left free, then sweep again.
-     -> CONNECT_OPEN_ENDS (PROVEN), on the open ends step 3 found; then
+     -> CONNECT_OPEN_ENDS, on the open ends step 3 found; then
         step 3 once more. An end it cannot join is named to the modeller.
   5. Look at it.
      -> revit_view_image of a section or 3D view through the room, and
