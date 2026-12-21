@@ -101,7 +101,7 @@ flowchart TD
 
 **A method served as DRAFT; each step's own status is the card's.** `heron_method family-creation` prints
 every capability with its risk and status - read the state there, never from this page. A DRAFT step that
-changes the family is refused by `revit_change` today (the status above). A **fixed-size** family takes
+changes the family runs through `revit_change` as a PROVEN one does ([D-249](decisions/D-249.md), the status above). A **fixed-size** family takes
 steps 0, 1, 7, 10, 11, 12 and 13 only - the dotted arrows. What the newer tools still owe is in
 [Group BV](needs-checking/group-bv.md). Checked against `brain/skills/family-creation.yaml`, the
 `heron_method` tool in `mcp/server/heron_mcp_server.py`, and its answer on 2026-10-18.
