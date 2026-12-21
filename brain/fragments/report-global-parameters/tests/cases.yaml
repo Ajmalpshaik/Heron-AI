@@ -5,6 +5,13 @@ positive:
       eight - CHECKED against Manage, Global Parameters, because the count is the
       part that matters and the value is the part that is easy
 
+  # Version 2, 2026-12-21. NOT RUN. Version 1 printed "0.7854 ft  (239.4 mm)"
+  # and "5 ft  (1524 mm)".
+  - given: a global of kind Angle at 45 degrees and one of kind Number at 5
+    expect: >
+      the angle in degrees and the number as 5, as Manage, Global Parameters
+      shows them - no feet and no millimetres on either
+
   - given: a global parameter driven by a formula
     expect: the formula shown in place of a typed value
 
@@ -23,6 +30,10 @@ negative:
 
   - given: a project with no global parameters
     expect: a plain zero saying nothing here is driven by one, not silence
+
+  # Version 2, 2026-12-21. NOT RUN.
+  - given: a global of kind Length at 200 mm, beside the angle above
+    expect: still "0.6562 ft  (200 mm)" - a length reads as version 1 read it
 
   - given: a global parameter attached to no dimension
     expect: >

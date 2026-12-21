@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-PHS-032
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -25,7 +25,13 @@ capability: REPORT_DESIGN_OPTIONS
 # sentence names it only when it is above 0. It was PROVEN at version 1; that
 # proof stays below as the record, and the card is DRAFT until its
 # NEEDS-CHECKING check runs and is signed (D-30).
-version: 3
+#
+# VERSION 4 (2026-12-21): the primary option is no longer called hidden. Revit
+# shows it with the Main Model unless another option of its set is being edited
+# or a view names another; version 3 said it was "hidden from most views and from
+# every schedule". Words only - every count is version 3's - but they are in the
+# C#, so DRAFT until it is run.
+version: 4
 source: OFFICIAL
 risk: READ
 
@@ -35,8 +41,9 @@ purpose: >
   Read-only.
 
   **A DESIGN OPTION CHANGES WHAT "ALL THE DUCTS" EVEN MEANS, and that is why
-  this exists.** Elements inside a non-active option are excluded from most
-  views and from schedules. A count that disagrees with what somebody sees on
+  this exists.** Elements inside a SECONDARY option that is not active are left
+  out of most views and schedules; a set's PRIMARY option shows with the Main
+  Model, unless another option of that set is being edited. A count that disagrees with what somebody sees on
   screen, a schedule that is short, an element that will not delete - all three
   have the same cause and none of them says so.
 

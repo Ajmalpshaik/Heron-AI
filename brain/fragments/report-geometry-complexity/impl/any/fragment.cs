@@ -2,6 +2,11 @@
 // scope; leaves `findings`, `heaviestTypeName`, `typesMeasured`,
 // `typesUnmeasured` and `totalTriangles` behind.
 //
+// VERSION 2 (2026-12-21) - NO TRIANGLES AT ANY DETAIL LEVEL IS "NOT MEASURED".
+// Version 1 took the placed instance's answer whatever it was, so an annotation,
+// a void or a family of lines was ranked at 0 and called "SAME WEIGHT AT EVERY
+// DETAIL LEVEL" - the zero this card says it never gives.
+//
 // READ ONLY. Opens no transaction and needs none.
 //
 // TRIANGLES, NOT FILE SIZE. What slows Revit down is what it has to DRAW, and
@@ -169,7 +174,7 @@ foreach (var typeId in typeOrder)
             coarse = trianglesAt(measured, levels[0]);
             medium = trianglesAt(measured, levels[1]);
             fine = trianglesAt(measured, levels[2]);
-            readIt = coarse + medium + fine > 0L || attempt == 1;
+            readIt = coarse + medium + fine > 0L;
         }
         catch (Exception)
         {
@@ -180,8 +185,8 @@ foreach (var typeId in typeOrder)
     if (!readIt)
     {
         typesUnmeasured++;
-        rows.Add(string.Format("  {0} - NOT MEASURED. Its geometry did not come back; that is not the "
-            + "same as having none, and it is NOT scored zero", shownName));
+        rows.Add(string.Format("  {0} - NOT MEASURED. No surface came back at any detail level - an "
+            + "annotation, a void or lines only, or a read that failed - and it is NOT scored zero", shownName));
         continue;
     }
 

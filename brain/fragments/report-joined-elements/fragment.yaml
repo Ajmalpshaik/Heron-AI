@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-ELE-010
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,11 @@ semantic-identity: "what is this joined to, and which one is cutting which"
 kind: filter
 domain: revit.elements
 capability: REPORT_JOINED_ELEMENTS
-version: 1
+# VERSION 2 (2026-12-21): the closing sentence says the side that IS CUT loses
+# the overlap from its volume and takeoff. Version 1 said the side that cuts
+# does, which is the wrong element to look at; its rows were right. Elements that
+# could not be asked are named. The proof below is version 1's. NOT RUN.
+version: 2
 source: OFFICIAL
 risk: READ
 
@@ -23,7 +27,8 @@ purpose: >
   turns "the quantities look wrong" into a list.
 
   **Which one CUTS is the half nobody remembers to ask.** A join always has a
-  direction: one element gives its overlap to the other. Two walls joined the
+  direction: the element that is cut gives its overlap to the one that cuts,
+  and loses that volume from its takeoff. Two walls joined the
   wrong way round look almost identical in plan and produce different volumes,
   different material takeoffs and a different section. So the direction is
   reported for every pair, not just the fact of the join.

@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-VIE-013
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -15,7 +15,13 @@ capability: REPORT_BROWSER_ORGANIZATION
 # shows" is said only when every one was read. It was PROVEN at version 1;
 # that proof stays below as the record, and the card is DRAFT until its
 # NEEDS-CHECKING check runs and is signed (D-30).
-version: 2
+#
+# VERSION 3 (2026-12-21): on Revit 2026 and later the folder and sort parameters
+# are read by the PATH Revit gives there - the single ids are marked for removal
+# since 2026 - and the sort parameter is named from the first view or sheet that
+# carries it, where version 2 looked at the first item only and could print a
+# bare "(parameter -1005166)". DRAFT until it is run.
+version: 3
 source: OFFICIAL
 risk: READ
 
@@ -112,7 +118,12 @@ runtime: [net472, net48, net8.0-windows, net10.0-windows]
 tests: tests/
 
 compatibility-note: >
-  One implementation for every release. BrowserOrganization
+  One implementation, with one branch at 2026: FolderItemInfo.ElementId and
+  BrowserOrganization.SortingParameterId are obsolete since 2026, where
+  FolderItemInfo.GetGroupingParameterIdPath and
+  BrowserOrganization.GetSortingParameterIdPath replace them (tools/api-surface
+  --members, 2026-12-21); compiled for every release, not yet run in Revit.
+  BrowserOrganization
   .GetCurrentBrowserOrganizationForViews and ForSheets, GetFolderItems,
   AreFiltersSatisfied, SortingParameterId and SortingOrder, and FolderItemInfo
   .ElementId and Name are present 2020 through 2027 - read off RevitAPI.xml in

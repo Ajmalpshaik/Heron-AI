@@ -4,6 +4,13 @@ positive:
       two rows, each naming both elements AND which one cuts. The direction is
       the half the report exists for
 
+  # Version 2, 2026-12-21. NOT RUN. Version 1's closing line named the wrong side.
+  - given: a wall row reading "is CUT BY" a column
+    expect: >
+      the closing line saying the side that IS CUT loses volume and takeoff - and
+      the wall's own Volume in Properties smaller than its length x width x
+      height, the column's not
+
   - given: the same wall after JOIN_GEOMETRY with join switch on one pair
     expect: that row reading the other way round, and the other row unchanged
 

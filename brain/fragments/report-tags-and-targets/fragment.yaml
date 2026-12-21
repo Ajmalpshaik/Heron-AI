@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-DIM-031
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -15,14 +15,18 @@ capability: REPORT_TAGS_AND_TARGETS
 # nothing. It was PROVEN at version 1; that proof stays below as the record,
 # and the card is DRAFT until its NEEDS-CHECKING check runs and is signed
 # (D-30).
-version: 2
+# VERSION 3 (2026-12-21) - room, space and area tags are read as well. Each is a
+# SpatialElementTag, not an IndependentTag, so versions 1 and 2 saw none of them,
+# orphans included. DRAFT again; version 2's record stays below. NOT RUN.
+version: 3
 source: OFFICIAL
 risk: READ
 
 purpose: >
   Every tag in a view and what it is really pointing at - including targets
   that live inside a LINKED model, and tags pointing at nothing at all. The
-  check before a drawing is issued. Read-only.
+  check before a drawing is issued. Read-only. Room, space and area tags are read
+  with the rest.
 
   **HALF THE TAGS ON A COORDINATION DRAWING ARE INVISIBLE TO THE OBVIOUS
   CALL.** The accessor that returns local targets returns them only: on an MEP

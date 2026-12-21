@@ -64,6 +64,12 @@
 // HEAD AT - with its free leader end beside it where it has one; any other
 // annotation by the centre of its box IN ITS OWN VIEW (OwnerViewId), named as
 // that. The model elements are read exactly as version 4 read them.
+//
+// VERSION 6 (2026-12-21) - A FULL CIRCLE HAS NO ENDS. A closed circle or ellipse
+// drawn as a model or detail line is an unbound curve, and Revit throws when it
+// is asked for its end points - so one circle in a selection ended the whole
+// answer. It is now reported by the centre of its box, as anything else with no
+// position of its own is.
 
 const double MillimetresPerFoot = 304.8;
 // Revit's own documented limit for model geometry from the internal origin:
@@ -257,7 +263,7 @@ else
         }
 
         var alongCurve = element.Location as LocationCurve;
-        if (alongCurve != null && alongCurve.Curve != null)
+        if (alongCurve != null && alongCurve.Curve != null && alongCurve.Curve.IsBound)
         {
             runs++;
             var start = alongCurve.Curve.GetEndPoint(0);

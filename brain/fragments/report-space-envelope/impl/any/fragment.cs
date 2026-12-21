@@ -1,6 +1,13 @@
 // NOT STANDALONE. Assumes `doc` and `includeLinks` are in scope, and leaves
 // `takeoffJson`, `spaces`, `linksSearched` and `findings` behind.
 //
+// VERSION 2 (2026-12-21): A SPACE'S ZONE ON REVIT 2026 AND 2027. From 2026 an
+// HVAC zone can be a system-zone - a GenericZone holding a list of spaces - and
+// 2027 makes no other kind. Version 1 asked only Space.Zone, the older one. When
+// that names no zone, or only the project's Default zone, the system-zones are
+// asked which holds the Space, as COUNT_BY_SPATIAL_CONTAINER does; two are
+// joined with " + ". A Space Space.Zone does place is answered as before.
+//
 // READS ONLY. No transaction is opened and nothing is set.
 //
 // THE TAKE-OFF FOR A BUILDING'S LOADS (docs/44 section 4). Every MEP Space in
@@ -314,6 +321,38 @@ foreach (var t in new FilteredElementCollector(doc).OfCategory(BuiltInCategory.O
     terminalsBySpace[key].Add(fi.Id.ToString());
 }
 
+// ---- the system-zones holding each Space (Revit 2026 and later) -------------
+
+// VERSION 2: the system-zones that hold a list of spaces - Revit 2026 and
+// later. Reached by name, so one source compiles on every release and finds
+// nothing before 2026. An electrical load area is a GenericZone as well and is
+// left out by its domain.
+var genericZone = typeof(Element).Assembly.GetType(typeof(Element).Namespace + ".Analysis.GenericZone");
+var readSpaceIds = genericZone == null ? null : genericZone.GetMethod("GetSpaceIds", Type.EmptyTypes);
+var readDomainData = genericZone == null ? null : genericZone.GetMethod("GetDomainData", Type.EmptyTypes);
+var systemZonesOf = new Dictionary<ElementId, List<string>>();
+if (readSpaceIds != null && readDomainData != null)
+{
+    var held = new List<Element>();
+    try { held = new FilteredElementCollector(doc).OfClass(genericZone).ToElements().ToList(); }
+    catch (Exception) { }
+    foreach (var each in held)
+    {
+        // One drawn as a sketch holds no list of spaces and throws.
+        try
+        {
+            var domain = readDomainData.Invoke(each, null);
+            if (domain == null || domain.GetType().Name != "SystemZoneData") continue;
+            foreach (var id in (IEnumerable<ElementId>)readSpaceIds.Invoke(each, null))
+            {
+                if (!systemZonesOf.ContainsKey(id)) systemZonesOf[id] = new List<string>();
+                if (!systemZonesOf[id].Contains(each.Name)) systemZonesOf[id].Add(each.Name);
+            }
+        }
+        catch (Exception) { }
+    }
+}
+
 // ---- every Space -------------------------------------------------------------
 
 var windowsCategory = new ElementId(BuiltInCategory.OST_Windows);
@@ -338,7 +377,20 @@ foreach (var element in new FilteredElementCollector(doc).OfCategory(BuiltInCate
     var placed = area > 0.0 && space.Location != null;
 
     string zone = null, spaceType = null;
-    try { if (space.Zone != null) zone = space.Zone.Name; } catch { }
+    var inDefaultZone = false;
+    try
+    {
+        if (space.Zone != null)
+        {
+            zone = space.Zone.Name;
+            // Gone from 2027's Zone, so read by name.
+            var defaultFlag = space.Zone.GetType().GetProperty("IsDefaultZone");
+            if (defaultFlag != null) inDefaultZone = (bool)defaultFlag.GetValue(space.Zone, null);
+        }
+    }
+    catch { }
+    if ((zone == null || inDefaultZone) && systemZonesOf.ContainsKey(space.Id))
+        zone = string.Join(" + ", systemZonesOf[space.Id].OrderBy(x => x, StringComparer.Ordinal).ToArray());
     // Counted before it is read - see the header (5b-203).
     var spaceTypes = 0;
     try { spaceTypes = space.GetParameters("Space Type").Count; } catch { }
