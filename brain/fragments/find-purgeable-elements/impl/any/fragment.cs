@@ -78,7 +78,7 @@ if (wanted.Count > 0)
     foreach (var word in wanted)
     {
         if (categoryWords.Contains(word) || reportWords.Contains(word)) continue;
-        var kind = typeof(Element).Assembly.GetType("Autodesk.Revit.DB." + word, false, true);
+        var kind = typeof(Element).Assembly.GetType(typeof(Element).Namespace + "." + word, false, true);
         if (kind != null && typeof(Element).IsAssignableFrom(kind)) kinds.Add(word);
         else notReadWords.Add(word);
     }
