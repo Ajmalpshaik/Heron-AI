@@ -3133,10 +3133,8 @@ def proof_status(folder):
     False for that card, so a caller can say "no proof is recorded" where
     "its code has changed since" would be untrue.
 
-    `risk` IS THE CARD'S OWN DECLARED RISK, or None - carried so that the
-    refusal built on this answer can say what comes next for THIS card: a
-    DRAFT's one try takes a card declared MODIFY and no other
-    (heron_bridge_client.unproven_refusal).
+    `risk` IS THE CARD'S OWN DECLARED RISK, or None - what decides which
+    padlock the card's run needs (D-106), whatever its status (D-249).
 
     `proof_held` IS THE CARD'S OWN `proof-held:` REASON, or None - row 5b-1960.
     A card held at DRAFT on purpose says why there, and tools/check-signatures.py
