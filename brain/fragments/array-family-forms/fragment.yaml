@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-FAM-012
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,10 +9,18 @@ semantic-identity: "repeat one form or one nested family in a row - a linear arr
 kind: action
 domain: revit.families
 capability: ARRAY_FAMILY_FORMS
-version: 6
+version: 7
 source: OFFICIAL
 risk: MODIFY
 
+# VERSION 7 (2026-12-22) - `form` IS THE NUMBER REVIT SHOWS, TOO, and back to
+# DRAFT. The same fault as FRAGMENT-ISSUES row 5b-2278 (issue #2029), found in
+# this card beside it: the id was looked up as a unique id alone, so the number
+# Select by ID and Heron's reads print named nothing. Now all digits is that
+# number and anything else a unique id - LINK_FAMILY_PARAMETER version 7's
+# reader. Read in the code and compiled, NOT RUN in Revit; the proof block
+# below is version 6's (D-30).
+#
 # VERSION 6 (2026-11-23) - A FORM ALREADY IN AN ARRAY, OR IN A GROUP, IS
 # REFUSED IN A SENTENCE, and PROVEN again. FRAGMENT-ISSUES row 5b-1998:
 # measured 2026-11-23 on Revit 2020 (louvre-scratch, session 49564), a blade
@@ -136,6 +144,7 @@ contract:
     # ONE form or ONE nested family, by the id its tool gave back - or
     # `selected`, with it selected alone. Version 4: a nested detail item or
     # annotation too, by the instanceId PLACE_DETAIL_COMPONENTS gave back.
+    # Version 7: the number Revit's Select by ID shows, or a unique id.
     - name: form
       type: string
       source: request

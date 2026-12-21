@@ -88,7 +88,21 @@ positive:
       - each memberForms id is an Extrusion whose group is the members id
       beside it; the void-copies finding, for a void, names memberForms
 
+  # VERSION 7 (2026-12-22, row 5b-2278). NOT RUN.
+  - given: >
+      VERSION 7 - a loose blade named by the NUMBER Revit's Select by ID shows for it,
+      count "3", step "Z 45"
+    expect: >
+      the same row as with its unique id. Version 6 refused it, "No element
+      in this family has the id"
+
 negative:
+  # VERSION 7 (2026-12-22, row 5b-2278). NOT RUN.
+  - given: >
+      VERSION 7 - form = 999999999, which is no element
+    expect: >
+      refused naming 999999999 and both kinds of id it takes, and no array
+      made
   - given: >
       VERSION 5 (5b-1261) - the same Leg Length family, but the extrusion
       sketched on Ref. Level (a level, no reference plane, no label names it);

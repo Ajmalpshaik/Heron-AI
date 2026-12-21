@@ -45,7 +45,21 @@ positive:
       `memberForms`), and no combination left in the family. Which one is the
       answer this case exists to find; record it
 
+  # VERSION 4 (2026-12-22, row 5b-2278). NOT RUN.
+  - given: >
+      VERSION 4 - the plate and the void named by the NUMBERS Revit's Select by ID
+      shows for them, commas between; then "separate" and the plate's number
+    expect: >
+      cut true, as with the unique ids; then taken apart. Version 3 refused
+      both, "No element in this family has the id"
+
 negative:
+  # VERSION 4 (2026-12-22, row 5b-2278). NOT RUN.
+  - given: >
+      VERSION 4 - forms = the plate's number and 999999999, which is no element
+    expect: >
+      refused before anything is combined, naming 999999999 and both kinds of
+      id it takes - and no combination left in the family
   - given: >
       VERSION 3 - forms = the plate's id and the id of a model group that
       holds no form (two model lines grouped by hand)
