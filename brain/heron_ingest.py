@@ -17,12 +17,11 @@ searchable text, their capabilities. There was nowhere for a standard, a
 specification, a company note or a project document to go, so every
 requirement about citations and provenance had nothing to act on.
 
-WHAT THIS STAGE DELIBERATELY DOES NOT DO
-----------------------------------------
-No retrieval. No citation. Nothing reads a document back out yet. A document
-goes in and can be counted, and that is the whole of it - because the ingester
-is the half that has to be right, and reviewing it alongside a retrieval
-change is reviewing neither (02-implementation.md s4.4).
+WHAT THIS MODULE DELIBERATELY DOES NOT DO
+-----------------------------------------
+No retrieval and no citation. A document goes in, stays in step with its file,
+and can be counted; heron_retrieve.find_documents() reads it back out, and
+heron_context carries the clauses with their citations.
 
 THE TWO RULES THE CHUNKER IS BUILT AROUND, IN THIS ORDER
 --------------------------------------------------------
@@ -83,7 +82,7 @@ THE FILE IS POINTED AT, NEVER COPIED (Q-B, answered 2026-09-11)
 ---------------------------------------------------------------
 The chunks hold the text needed to answer, so a citation still reads correctly
 after the file moves; only the convenience of opening it breaks. Copying would
-duplicate a client's content into %APPDATA% where nobody chose to put it, and
+duplicate a client's content into Heron's folder, where nobody chose to put it, and
 with a licensed standard would make every copy of the store a redistribution.
 """
 
@@ -318,7 +317,20 @@ def read_heading(line):
     """
     m = _MARKDOWN.match(line)
     if m:
-        return Heading("", m.group(2).strip(), len(m.group(1)), line)
+        # "## 4.1 Ductwork" IS CLAUSE 4.1, in a markdown file and in every Word
+        # file, whose Heading styles _read_docx writes as "#". Until 2026-12-21
+        # the number stayed inside the title, so no clause of such a document
+        # had a locator and a citation could not say "4.1". The "#" still
+        # decides the depth. A long bare number is a year, not a clause.
+        said, depth = m.group(2).strip(), len(m.group(1))
+        inside = _KEYWORD.match(said)
+        if inside:
+            return Heading("%s %s" % (inside.group(1).title(), inside.group(2)),
+                           inside.group(3).strip(), depth, line)
+        inside = _NUMBERED.match(said)
+        if inside and ("." in inside.group(1) or len(inside.group(1)) < 4):
+            return Heading(inside.group(1), inside.group(2).strip(), depth, line)
+        return Heading("", said, depth, line)
 
     m = _KEYWORD.match(line)
     if m:
@@ -929,6 +941,13 @@ def ingest(store, path, added_by=None, source_trust="unknown", title=None,
         # document's lifecycle - so a status could be requested and silently
         # dropped. Found by a review 2026-09-11.
         changes, values = [], []
+        if already["status"] == "RETIRED" and not asked_status:
+            # THE FILE IS BACK TO A REVISION refresh() RETIRED, and somebody is
+            # adding it again. Left RETIRED it was answered "already there" and
+            # never offered as an answer to anything.
+            asked_status = "DRAFT"
+        if already["status"] == "RETIRED" and asked_status != "RETIRED":
+            changes.append("replaced_by = NULL")
         if asked_status and asked_status != already["status"]:
             changes.append("status = ?")
             values.append(asked_status)
@@ -968,7 +987,8 @@ def ingest(store, path, added_by=None, source_trust="unknown", title=None,
         # which is what they are keyed on.
         if title and title != already["title"] and os.path.isfile(path):
             try:
-                _rechunk(store, document_id, path, extension, title)
+                _rechunk(store, document_id, path, extension, title,
+                         was=already["title"])
                 count = store.execute(
                     "SELECT COUNT(*) AS n FROM chunks WHERE document_id = ?",
                     (document_id,)).fetchone()["n"]
@@ -1045,12 +1065,14 @@ def ingest(store, path, added_by=None, source_trust="unknown", title=None,
                "needs OCR before Heron can read it."
                if extension == ".pdf" else ""))
 
+    # THE FIRST LINE IS LEFT OUT OF THE CLAUSES WHEN IT IS THE TITLE SHOWN,
+    # whoever handed the title in. restore() and refresh() hand back the one the
+    # document was given; kept that second time, the line became a clause
+    # "para-1" of its own and moved every clause id after it.
+    own = document_title(text, None)
     if title is None:
-        found = document_title(text, shown)
-        chunks = chunk_document(text, found, drop_title_line=(found != shown))
-        shown = found
-    else:
-        chunks = chunk_document(text, shown)
+        shown = own or shown
+    chunks = chunk_document(text, shown, drop_title_line=(own == shown))
 
     store.execute(
         "INSERT OR REPLACE INTO documents (id, scope, path, title, kind, "
@@ -1375,10 +1397,12 @@ def restore(store):
     return out
 
 
-def _rechunk(store, document_id, path, extension, title):
-    """Re-split an unchanged file under a new title. Same bytes, same ids."""
+def _rechunk(store, document_id, path, extension, title, was):
+    """Re-split an unchanged file under a new title. Same bytes, same ids -
+    so the first line stays out when `was`, the old title, came from it."""
     text = READERS[extension](path)
-    pieces = chunk_document(text, title)
+    pieces = chunk_document(text, title,
+                            drop_title_line=document_title(text, None) == was)
     store.execute("DELETE FROM chunks WHERE document_id = ?", (document_id,))
     keys = {}
     for ordinal, piece in enumerate(pieces):
@@ -1439,6 +1463,7 @@ class Refreshed(object):
         self.unchanged = []
         self.changed = []          # (old id, new id, title)
         self.missing = []          # (id, title, path) - the source has moved
+        self.unreadable = []       # (id, title, why) - there, and not read
         # RETIREMENTS THE MANIFEST DID NOT ACCEPT. (id, title). ingest() and
         # forget() both carry this out already and refresh() dropped it - so
         # a full disk or a read-only folder lost the retired revision the
@@ -1452,8 +1477,9 @@ class Refreshed(object):
 
     def __repr__(self):
         return ("<refreshed %d unchanged, %d changed, %d missing, "
-                "%d unrecorded>" % (len(self.unchanged), len(self.changed),
-                                    len(self.missing), len(self.unrecorded)))
+                "%d unreadable, %d unrecorded>"
+                % (len(self.unchanged), len(self.changed), len(self.missing),
+                   len(self.unreadable), len(self.unrecorded)))
 
 
 def refresh(store):
@@ -1477,6 +1503,10 @@ def refresh(store):
     of opening it breaks. Deleting the knowledge because somebody tidied a
     folder would be the opposite of what pointing at the file was for.
 
+    A SOURCE THAT IS THERE AND CANNOT BE READ - emptied, locked, a PDF on a PC
+    with no reader - is reported the same way and keeps its clauses. Until
+    2026-12-21 it raised, and every document after it went without its refresh.
+
     Returns a Refreshed. INDEXING IS THE CALLER'S: this re-ingests, and
     heron_search.index_chunks / heron_embed.index_chunks rebuild from the rows.
     """
@@ -1492,7 +1522,12 @@ def refresh(store):
             out.missing.append((row["id"], row["title"], row["path"]))
             continue
 
-        if file_hash(row["path"]) == row["id"]:
+        try:
+            now = file_hash(row["path"])
+        except (IOError, OSError) as why:
+            out.unreadable.append((row["id"], row["title"], str(why)))
+            continue
+        if now == row["id"]:
             out.unchanged.append(row["id"])
             continue
 
@@ -1503,10 +1538,15 @@ def refresh(store):
         # different name, permanently, in every citation written afterwards.
         # The same defect was fixed in restore() one round earlier and left
         # here. Found by a review 2026-09-11.
-        fresh = ingest(store, row["path"], added_by=row["added_by"],
-                       source_trust=row["source_trust"], status=row["status"],
-                       title=row["title"], licence=row["licence"] or None,
-                       category=row["category"] or None)
+        try:
+            fresh = ingest(store, row["path"], added_by=row["added_by"],
+                           source_trust=row["source_trust"],
+                           status=row["status"], title=row["title"],
+                           licence=row["licence"] or None,
+                           category=row["category"] or None)
+        except (UnreadableDocument, IOError, OSError) as why:
+            out.unreadable.append((row["id"], row["title"], str(why)))
+            continue
         store.execute(
             "UPDATE documents SET status = 'RETIRED', replaced_by = ? "
             "WHERE id = ?", (fresh.document_id, row["id"]))
@@ -1554,6 +1594,7 @@ def refresh(store):
                  numbers={"unchanged": len(out.unchanged),
                           "changed": len(out.changed),
                           "missing": len(out.missing),
+                          "unreadable": len(out.unreadable),
                           "unrecorded": len(out.unrecorded)})
     return out
 
@@ -2021,6 +2062,11 @@ def _main(argv):
                 print("             NOTHING WAS DELETED - the clauses and "
                       "their citations still read correctly. Only opening "
                       "the original is broken")
+            for doc_id, title, why in done.unreadable:
+                print("  NOT READ   %s" % title)
+                print("             %s" % why)
+                print("             The clauses kept from it are the earlier "
+                      "ones, and nothing was deleted")
             for doc_id, title in done.unrecorded:
                 # The row is retired correctly; what failed is the manifest
                 # beside the store, which is the only thing that survives the
@@ -2032,7 +2078,7 @@ def _main(argv):
                 print("             DELETE THE DERIVED STORE NOW AND THIS "
                       "REVISION IS GONE - the row is the only record of it "
                       "until the manifest is writable again.")
-            if not done.changed and not done.missing:
+            if not done.changed and not done.missing and not done.unreadable:
                 print("  nothing to do. Re-indexing on an unchanged library "
                       "is free, which is why it may be run at any time.")
             return 0

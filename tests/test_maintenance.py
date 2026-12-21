@@ -137,6 +137,63 @@ def main():
                   "25mm - the history is kept and is not an answer")
             print()
 
+            print("3b. One file that cannot be read stops no other")
+            bad = os.path.join(papers, "a-first.md")
+            good = os.path.join(papers, "b-second.md")
+            for name in (bad, good):
+                with open(name, "w", encoding="utf-8") as handle:
+                    handle.write("%s Rules\n\n1.1 One\n\nRule one.\n"
+                                 % os.path.basename(name)[0].upper())
+                I.ingest(store, name)
+            with open(bad, "w", encoding="utf-8") as handle:
+                handle.write("  \n")
+            with open(good, "a", encoding="utf-8") as handle:
+                handle.write("\n1.2 Two\n\nRule two.\n")
+            done = I.refresh(store)
+            check([t for _i, t, _w in done.unreadable] == ["A Rules"]
+                  and [t for _o, _n, t in done.changed] == ["B Rules"],
+                  "the emptied file is named and the other one is refreshed: "
+                  "%r" % done)
+            print()
+
+            print("3c. A file put back to an earlier revision is offered again")
+            with open(good, "w", encoding="utf-8") as handle:
+                handle.write("B Rules\n\n1.1 One\n\nRule one.\n")
+            back = I.ingest(store, good)
+            row = store.execute("SELECT status, replaced_by FROM documents "
+                                "WHERE id = ?", (back.document_id,)).fetchone()
+            check(back.reused and row["status"] == "DRAFT"
+                  and row["replaced_by"] is None,
+                  "adding it again takes it out of RETIRED - it was answered "
+                  "'already there' and never offered")
+            I.refresh(store)
+            for name in (bad, good):
+                os.remove(name)
+                for held in store.execute("SELECT id FROM documents WHERE "
+                                          "path = ?", (name,)).fetchall():
+                    I.forget(store, held["id"])
+            print()
+
+            print("3d. Restored, a document has the same clauses and ids")
+            kept = os.path.join(papers, "kept.md")
+            with open(kept, "w", encoding="utf-8") as handle:
+                handle.write("Kept Standard\n\n1.1 One\n\nRule one.\n")
+            held = I.ingest(store, kept).document_id
+            was = [(r["id"], r["locator"]) for r in I.boundaries(store, held)]
+            store.execute("DELETE FROM chunks WHERE document_id = ?", (held,))
+            store.execute("DELETE FROM documents WHERE id = ?", (held,))
+            store.db.commit()
+            I.restore(store)
+            now = [(r["id"], r["locator"]) for r in I.boundaries(store, held)]
+            check(now == was, "its title line does not come back as a clause of "
+                              "its own: %r" % now)
+            I.ingest(store, kept, title="Another Name")
+            now = [(r["id"], r["locator"]) for r in I.boundaries(store, held)]
+            check(now == was, "nor when it is given another name")
+            os.remove(kept)
+            I.forget(store, held)
+            print()
+
             print("4. A missing source deletes NOTHING")
             before = store.execute(
                 "SELECT COUNT(*) AS n FROM chunks").fetchone()["n"]
