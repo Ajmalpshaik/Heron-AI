@@ -28,7 +28,19 @@ positive:
       to (x, y, z)" in millimetres, the first 200, two of them matching the
       ends measured; the layer names still listed as version 1; nothing drawn
 
+  # VERSION 3 (2026-12-21) - NOT RUN IN REVIT.
+  - given: layerNames a layer holding four straight lines and one full CIRCLE
+    expect: >
+      segmentCount 5: the four lines by their ends and "circle, centre (x, y,
+      z), radius r". Version 2 stopped with an error on the circle
+
 negative:
+  # VERSION 3 (2026-12-21) - NOT RUN IN REVIT.
+  - given: a DWG whose doors are all BLOCKS on layer "A-DOOR", layerNames "A-DOOR"
+    expect: >
+      the number of blocks said, and that what is inside them was not read -
+      never only "No line on a layer called 'A-DOOR'"
+
   - given: the same project, cadName "ZZZ NO SUCH DRAWING"
     expect: >
       cadFiles 0, layers empty, layerCount 0, and a finding naming both files
