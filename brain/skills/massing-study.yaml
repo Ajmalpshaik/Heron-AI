@@ -172,7 +172,7 @@ purpose: |
      Mass : Family and Type, Level, Usage, Floor Area, Floor Perimeter,
      Exterior Surface Area and Floor Volume; sorted by Usage then Level, and
      a total on Floor Area.
-     -> CREATE_SCHEDULE (PROVEN), then SET_SCHEDULE_SORT_GROUP (PROVEN), then
+     -> CREATE_SCHEDULE (PROVEN), then SET_SCHEDULE_SORT_GROUP (DRAFT), then
         SET_SCHEDULE_APPEARANCE (PROVEN) with calculateTotals on
         Floor Area.
      * That a Mass Floor schedule is made this way is owed in NEEDS-CHECKING

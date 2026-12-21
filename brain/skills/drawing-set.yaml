@@ -130,7 +130,7 @@ purpose: |
      -> SELECT_IN_REGION (PROVEN) with categories=Walls over the box that
         holds that level's walls - for an elevation, the walls of the face it
         looks at - then
-     -> SET_VIEW_CROP (PROVEN) on that view with marginMm, expect_from
+     -> SET_VIEW_CROP (DRAFT) on that view with marginMm, expect_from
         naming that select. The crop then frames the building, not the site
         round it.
 

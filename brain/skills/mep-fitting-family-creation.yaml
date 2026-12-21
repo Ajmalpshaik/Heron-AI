@@ -202,7 +202,7 @@ purpose: |
      -> SET_FAMILY_TYPE_VALUES (PROVEN): a real size and a real angle before
         any form is drawn.
   3. THE SIZE TABLE.
-     -> WRITE_FAMILY_SIZE_TABLE (PROVEN) imports the modeller's CSV - headers
+     -> WRITE_FAMILY_SIZE_TABLE (DRAFT) imports the modeller's CSV - headers
         "Name##LENGTH##MILLIMETERS", the unit word Revit's own; a reducing
         fitting is keyed on BOTH sizes, one row per pair it is made in - and
         REPORT_FAMILY_TABLES_IN_PROJECT (PROVEN) reads it back.
