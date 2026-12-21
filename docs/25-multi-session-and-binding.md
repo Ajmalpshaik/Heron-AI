@@ -762,7 +762,7 @@ Changed:
 > **As built (2026-10-18):** each item under *Changed* is in code — the lease in
 > [`HeronLease.cs`](../platform/Heron.Core/HeronLease.cs), the pin in `DocumentPin`, the live list in
 > `SessionBinding.sessions`, the availability column in `availability` — with two exceptions. The picker
-> names no project and does show the process number (§2a). Preview re-validation covers the move, the
+> named no project and showed the process number until 2026-12-03, when it was put right ([D-225](DECISIONS.md), §2a). Preview re-validation covers the move, the
 > one change with a preview (§5).
 
 Explicitly **not** attempted:
