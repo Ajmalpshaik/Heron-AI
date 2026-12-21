@@ -735,6 +735,35 @@ def test_read_back_allows_revits_rounding_and_says_what_does_not_match():
     assert B._number_in("") is None and B._number_in(None) is None
 
 
+def test_read_back_in_kw_never_passes_a_lost_load():
+    # The tolerance was one whole unit shown: on a project in kW a room's whole
+    # load, so 0.85 kW written and 0.00 kW read was "ok" (2026-12-21).
+    fresh = copy()
+    sid = fresh["spaces"][0]["id"]
+    field = "Design Cooling Load"
+    def ok(written, reads):
+        fresh["spaces"][0]["current"] = {field: reads}
+        return B.read_back([(sid, "u", field, "", written)], fresh)[0]["ok"]
+    assert not ok("0.85 kW", "0.00 kW") and not ok("1.40 kW", "0.90 kW")
+    assert ok("0.85 kW", "0.850 kW") and ok("3300 W", "3 300 W") and ok("237.6 L/s", "238 L/s")
+    assert ok("3.30 kW", "3.3 kW") and not ok("850 W", "0.85 W")
+
+
+def test_supply_air_is_sized_at_the_most_sensible_hour():
+    # Infiltration moves the largest TOTAL to a humid month while the most
+    # sensible heat stays in another - the airflow follows the sensible.
+    office = dict(OFFICE, infiltration_ach=1)
+    row = B.run(copy(), PROJECT, {"Office": office})["spaces"][0]
+    hours, peak = row["cooling"]["hours"], row["cooling"]["peak"]
+    most = max(h["sensible_w"] for h in hours)
+    assert most > peak["sensible_w"] + 1.0, "this case must have two different hours"
+    one = B.HVAC.run("supply_airflow", {
+        "sensible_load_w": most, "supply_dry_bulb_c": PROJECT["supply_dry_bulb_c"],
+        "room_dry_bulb_c": PROJECT["room_dry_bulb_c"], "room_rh_pct": PROJECT["room_rh_pct"],
+        "altitude_m": PROJECT["altitude_m"]})
+    assert abs(row["supply_ls"] - one["data"]["supply_ls"]) < 0.01
+
+
 def test_finalize_makes_the_schedule_of_what_it_wrote():
     # Ajmal, 2026-10-05: Finalize also makes the Spaces schedule - named the way
     # the calculation is named, with every value Finalize writes.

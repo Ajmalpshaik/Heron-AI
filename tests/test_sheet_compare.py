@@ -594,6 +594,23 @@ def section_method():
           "the hand rule the comparison replaces is gone")
 
 
+def section_dates(folder):
+    print("9. a Mark Excel read as a date")
+    exported = export_csv(os.path.join(folder, "marks.csv"), ["Mark", "Comments"], [
+        ("801", ["1-2", "a"]), ("802", ["3/14", "b"]), ("803", ["1/2/2026", "c"]),
+        ("804", ["AHU", "d"]), ("805", ["1-2", "e"])])
+    edited = edited_csv(os.path.join(folder, "marks edited.csv"),
+                        u"ElementId,Mark,Comments\r\n801,02-Jan,a\r\n802,14-Mar,b\r\n"
+                        u"803,3/2/2026,c\r\n804,02-Jan,d\r\n805,1-3,e\r\n")
+    got = C.compare(exported, edited)
+    held = by_cell(got["heldBack"])
+    check(sorted(i for i, _p in held) == ["801", "802"]
+          and "into a date" in held[("801", "Mark")]["why"],
+          "1-2 come back as 02-Jan is held back, saying why - never sent as the new Mark")
+    check(sorted(c["id"] for c in got["changed"]) == ["803", "804", "805"],
+          "a date edited to another, a date typed over a word, and 1-2 made 1-3 are edits, and sent")
+
+
 def main():
     if C is None:
         check(False, "brain/heron_sheet_compare.py imports: %s" % MISSING)
@@ -610,6 +627,7 @@ def main():
         section_encoding(folder)
         section_moved(folder)
         section_safety(folder)
+        section_dates(folder)
         section_method()
     finally:
         shutil.rmtree(folder, ignore_errors=True)

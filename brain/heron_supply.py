@@ -68,10 +68,11 @@ A HOLE THIS AGENT FOUND, WHICH IS WHY IT CHECKS THE TRUST LEVEL FIRST
 -----------------------------------------------------------------------
 `brain/fragments/*/fragment.yaml` already carries a top-level `source:`
 field - the trust ladder from docs/00d s38. Every one of them says
-`OFFICIAL`, the highest level, and **nothing in this repository reads it.**
-`heron_fragment.py` validates `contract.needs[].source` against a different
-list entirely. So today a fragment's trust level is a word it writes about
-itself that nothing checks, which is precisely the shape D-35 refuses.
+`OFFICIAL`, the highest level, and **nothing records who granted it.** Since
+PROPOSALS F9 `heron_fragment.py` refuses a word that is not on this file's
+own ladder, which closed half of it. The other half stands: a fragment's
+trust level is still a word it writes about itself, with no approver beside
+it, which is precisely the shape D-35 refuses.
 
 WHAT THIS AGENT DOES NOT DO, AND WHY IT IS NOT A GAP TO FILL IN
 -----------------------------------------------------------------
@@ -370,9 +371,10 @@ def main(argv):
     print()
     print("  A hole this agent found, and it is in this repository today:")
     print("    every fragment.yaml carries `source: OFFICIAL` - the top of")
-    print("    docs/00d s38's trust ladder - and NOTHING reads it. That is a")
-    print("    trust level a file writes about itself, which is the exact")
-    print("    shape D-35 and Golden Rule 19 refuse.")
+    print("    docs/00d s38's trust ladder. The loader refuses a word that is")
+    print("    not on the ladder, and nothing records WHO granted it - a trust")
+    print("    level a file writes about itself, which is the exact shape D-35")
+    print("    and Golden Rule 19 refuse.")
     return 0
 
 

@@ -264,6 +264,15 @@ def worked_examples():
           and near(first_number(result(appendix, "Outdoor air intake Vot")), 193.3, 1e-3),
           "the same by Appendix A with Vps 1200: the conference room is critical, Ev "
           "0.8225, Vot 193.3 L/s")
+    # A system airflow far below the zones' own took Ev past 1 and printed an
+    # intake SMALLER than the outdoor air the zones need.
+    starved = H.run("ventilation", {"system": "multiple-zone", "zones": zones,
+                                    "system_population": 24, "ev_method": "appendix-a",
+                                    "system_primary_flow_ls": 200})
+    check(near(first_number(result(starved, "Outdoor air intake Vot")), 159.0, 1e-3)
+          and any(l == "WARN" and "held at 1" in t for l, t in starved["checks"]),
+          "a system airflow far below the zones' never makes Ev more than 1, nor Vot less "
+          "than Vou 159 L/s - and the answer says so")
     doas = H.run("ventilation", {"system": "100-percent-outdoor-air", "zones": zones})
     check(doas["status"] == "ok"
           and near(first_number(result(doas, "Outdoor air intake Vot")), 174.0, 1e-6),
@@ -964,8 +973,40 @@ def air_system_coil():
     print()
 
 
+def no_airflow_and_numbers_written():
+    """Found by reading the engine through, 2026-12-21: a room with no sensible heat
+    crashed the supply airflow or got a negative one, dry air had no wet bulb, and a
+    diffuser file held "12,500.0" - two cells."""
+    print("a room that sizes no airflow, dry air's wet bulb, and the diffuser file")
+    room = {"supply_dry_bulb_c": 13, "room_dry_bulb_c": 23, "room_rh_pct": 50}
+    for basis in ({"standard_air": True}, {"altitude_m": 0}):
+        moist = H.run("supply_airflow", dict(room, sensible_load_w=0, latent_load_w=500, **basis))
+        check(moist["status"] == "refused" and "no sensible load" in moist["refused"][0],
+              "moisture and no sensible heat sizes no airflow, in words, not by a crash (%s)"
+              % ", ".join(basis))
+        idle = H.run("supply_airflow", dict(room, sensible_load_w=0, **basis))
+        check(idle["status"] == "ok" and idle["data"]["supply_ls"] == 0,
+              "and no load at all is still an airflow of nought")
+    losing = H.run("cooling_load", dict(room, floor_area_m2=20, altitude_m=0,
+                                        outdoor_dry_bulb_c=5,
+                                        walls=[{"area_m2": 30, "u_w_m2k": 2, "shaded": True}]))
+    check(losing["status"] == "ok" and result(losing, "Supply airflow") is None
+          and result(losing, "Room sensible load") is not None
+          and any(l == "WARN" and "loses heat" in t for l, t in losing["checks"]),
+          "a room that loses heat keeps its load and is told it sizes no cooled airflow")
+    dry = PSY.state(24.0, 101.325, rh_pct=0)
+    check(abs(dry["twb_c"] - PSY.state(24.0, 101.325, rh_pct=1e-4)["twb_c"]) < 1e-3
+          and dry["tdp_c"] is None,
+          "perfectly dry air at 24 C has a wet bulb, %.2f C, and no dew point" % dry["twb_c"])
+    out = H.run("terminal_flows", {"flow_ls": 25000, "terminal_ids": ["1", "2"]})
+    check(out["csv"].split("\n")[1:3] == ["1,12500.0", "2,12500.0"],
+          "a flow of a thousand and more is one number in the diffuser file, no comma in it")
+    print()
+
+
 def main():
     physics()
+    no_airflow_and_numbers_written()
     worked_examples()
     no_design_value()
     never_rounds_down()

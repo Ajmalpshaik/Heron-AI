@@ -204,6 +204,44 @@ def test_a_panel_cut_to_its_face_says_how_much_was_counted():
     assert " of its " not in win["used_as"], win["used_as"]      # a window is counted whole
 
 
+def test_a_curtain_wall_counted_by_its_panels_is_not_shown_as_refused():
+    # The take-off counts a curtain wall with no U of its own by its panels; the
+    # view still drew it REFUSED, on a Space it calculated (2026-12-21).
+    from test_takeoff import curtain_office, SOUTH, STOREY
+    for panels in (STOREY, STOREY[:2]):              # all glass, and glass with frames left
+        t = T.read(curtain_office(panels, SOUTH))
+        run = B.run(t, PROJECT, {"Office": OFFICE})
+        assert run["spaces"][0]["status"] == "ok", run["spaces"][0]["why"]
+        wall = [f for f in V.build(t, run)["faces"] if f["element"] == 60][0]
+        assert not wall["used_as"].startswith("REFUSED") and "counted by its" in wall["used_as"]
+        assert wall["colours"]["u"] != V.NO_U[0]
+
+
+def test_glass_the_sun_never_reaches_is_not_said_to_have_sun():
+    d = l_building()
+    for s in d["spaces"]:
+        for f in s["faces"]:
+            if f["element"] == "101S":
+                f["beyond"] = "unconditioned"
+    assert faces_of(view(d), "101S-win")[0]["used_as"].startswith("glass: conduction through it, no sun")
+    for s in d["spaces"]:
+        for f in s["faces"]:
+            if f["element"] == "101S":
+                f["beyond"] = "unknown"
+    assert faces_of(V.build(T.read(d)), "101S-win")[0]["used_as"].startswith("NOT COUNTED YET")
+
+
+def test_the_totals_follow_what_the_modeller_answered():
+    d = l_building()
+    for s in d["spaces"]:
+        for f in s["faces"]:
+            if f["element"] == "101S":
+                f["beyond"] = "unknown"
+    t = T.read(d)
+    said = V.build(t, answers={"101S": "outside"})["summary"]
+    assert said == T.summary(t, {"101S": "outside"}) and said != T.summary(t)
+
+
 def test_true_north_turns_the_facing_colours():
     south = faces_of(view(), "101S")[0]
     assert south["facing"] == "S" and south["facing_deg"] == 180.0

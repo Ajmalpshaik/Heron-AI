@@ -556,8 +556,13 @@ def run(t, project, profiles, overrides=None, recorded=None, systems=None):
         if row["status"] != "ok":
             continue
         peak = cool["data"]["peak"]
+        # THE AIRFLOW FROM THE HOUR OF THE MOST SENSIBLE HEAT, which is not
+        # always the hour of the largest total: humid outdoor air can carry the
+        # total to another hour. The latent stays the peak-total hour's - it is
+        # what this constant airflow must still take up at that hour.
+        sensible = max(h["sensible_w"] for h in cool["data"]["hours"])
         air = HVAC.run("supply_airflow", {
-            "sensible_load_w": max(peak["sensible_w"], 0.0),
+            "sensible_load_w": max(sensible, 0.0),
             "latent_load_w": max(peak["latent_w"], 0.0),
             "supply_dry_bulb_c": q["supply_dry_bulb_c"],
             "room_dry_bulb_c": q["room_dry_bulb_c"],
@@ -669,8 +674,9 @@ def summary_text(result):
         lines.append("With the outdoor air at the coil: %.1f kW (%.1f TR) at %s." % (
             b["coil_block_w"] / 1000.0, b["coil_block_w"] / HVAC.W_PER_TR,
             b["coil_block_when"] or "-"))
-        lines.append("Sum of each Space's own peak: %.1f kW - what each Space's supply air is "
-                     "worked out from." % (b["sum_of_peaks_w"] / 1000.0))
+        lines.append("Sum of each Space's own peak: %.1f kW, each at its own hour. Each Space's "
+                     "supply air is worked out from its own largest sensible load."
+                     % (b["sum_of_peaks_w"] / 1000.0))
         lines.append("Building heating loss: %.1f kW." % (b["heating_w"] / 1000.0))
     # EVERY SPACE NOT CALCULATED IS NAMED, with every reason it has - never the
     # commonest three lines, which named one refused Space twice and left the
@@ -715,13 +721,15 @@ SCHEDULE_NAME = "HVAC Load Calculation - Spaces"
 SCHEDULE_FIELDS = ("Number", "Name", "Level", "Area") + FINALIZE_FIELDS
 
 
-def _number_in(text):
+def _digits_in(text):
     """The number a value string shows as Revit prints it - "3,300 W", "238.0 L/s",
-    "238,0 L/s", "3.300,5 W" - or None. Whichever of . and , comes last is the
-    decimal point; one alone is a thousands mark only before exactly three digits."""
+    "238,0 L/s", "3.300,5 W", "3 300 W" - as its bare digits, "3300.5", or None.
+    Whichever of . and , comes last is the decimal point; one alone is a
+    thousands mark only before exactly three digits, and never after a lone 0."""
     if text is None:
         return None
-    m = re.search(r"-?\d[\d.,]*", str(text))
+    text = re.sub(r"(?<=\d)[\s'\u2019](?=\d{3}(?!\d))", "", str(text))
+    m = re.search(r"-?\d[\d.,]*", text)
     if not m:
         return None
     s = m.group(0).rstrip(".,")
@@ -732,11 +740,23 @@ def _number_in(text):
         s = s.replace(",", "").replace(".", "")
     elif "," in s or "." in s:
         mark = "," if "," in s else "."
-        s = s.replace(mark, "" if len(s.split(mark)[1]) == 3 else ".")
+        whole, part = s.split(mark)
+        s = whole + ("" if len(part) == 3 and whole.lstrip("-") != "0" else ".") + part
+    return s
+
+
+def _number_in(text):
+    """The number a value string shows as Revit prints it, or None."""
     try:
-        return float(s)
-    except ValueError:
+        return float(_digits_in(text))
+    except (TypeError, ValueError):
         return None
+
+
+def _half_step(text):
+    """Half of the last digit a value string shows: "238 L/s" 0.5, "0.85 kW"
+    0.005 - the most Revit's own rounding can have moved the number."""
+    return 0.5 * 10.0 ** -len((_digits_in(text) or "").partition(".")[2])
 
 
 def read_back(rows, fresh):
@@ -746,8 +766,10 @@ def read_back(rows, fresh):
     `fresh` is the take-off read AGAIN after the write: its `current` is each
     field as Revit prints it. No element is asked for by a typed id - the
     add-in refuses those, which is how the first real Finalize lost its
-    read-back (Project2, 2026-10-05). Revit's own rounding is allowed: one in
-    the unit shown, or half a percent. A value that cannot be read is no match.
+    read-back (Project2, 2026-10-05). Revit's own rounding is allowed: half of
+    the last digit it shows, or half a percent - never one whole unit, which on
+    a project in kW is a room's whole load. A value that cannot be read is no
+    match.
     """
     t = TAKEOFF.read(fresh)
     spaces = {str(s.get("id")): s for s in t.spaces}
@@ -757,7 +779,7 @@ def read_back(rows, fresh):
         reads = (s.get("current") or {}).get(field)
         wrote, holds = _number_in(new), _number_in(reads)
         ok = wrote is not None and holds is not None and \
-            abs(wrote - holds) <= max(1.0, abs(wrote) * 0.005)
+            abs(wrote - holds) <= max(_half_step(reads) + 1e-9, abs(wrote) * 0.005)
         name = ("%s %s" % (s.get("number") or "", s.get("name") or "")).strip()
         out.append({"id": str(sid), "space": name or str(sid), "parameter": field,
                     "written": new, "reads": reads, "ok": ok})

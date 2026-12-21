@@ -164,6 +164,20 @@ def main():
                       ("wrong", "failures", "violations", "score")),
               "%s carries no verdict field" % card["aspect"])
 
+    print("\n6b. names handed in one at a time, and names that cannot be read")
+    one = QA.check({"names": [{"name": "Fan-01", "kind": "family"}]})
+    check([c["state"] for c in one["aspects"] if c["aspect"] == "families"] == ["checked"],
+          "a name of kind `family` is a families check")
+    none = QA.check({"names": [{"name": "Fan-01", "kind": "level"}]})
+    check(any("no family names" in c.get("why", "") for c in none["aspects"]),
+          "and with none, it asks for family names")
+    blank = QA.check({"names": [{"name": " ", "kind": "level"}],
+                      "categories": ["OST_Walls"]})
+    states = dict((c["aspect"], c) for c in blank["aspects"])
+    check(states["naming"]["state"] == "skipped" and "blank" in states["naming"]["why"]
+          and states["categories"]["state"] == "checked",
+          "a blank name skips the naming aspects with the reason, and never crashes the rest")
+
     print("\n7. every failure is named and reached")
     for these, name in ((None, "NOT_A_MODEL"), ({}, "NOT_A_MODEL"),
                         ("a string", "NOT_A_MODEL"),

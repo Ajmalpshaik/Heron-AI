@@ -918,7 +918,10 @@ def _shown(value):
     if value is None:
         return "-"
     if isinstance(value, float):
-        return ("%.3f" % value).rstrip("0").rstrip(".")
+        # THREE PLACES, unless they would hide what decided the rule: 4.6004
+        # against <= 4.6 read "4.6", a failure that looks like a pass.
+        short = ("%.3f" % value).rstrip("0").rstrip(".")
+        return short if abs(float(short) - value) < 1e-9 else "%.10g" % value
     return str(value)
 
 
@@ -1180,6 +1183,9 @@ def text(answer):
             line += "  [%s]" % ", ".join(tags)
         if row["why"] and row["state"] != "pass":
             line += "\n         %s" % row["why"]
+        elif row.get("statusSaid"):
+            # A PASS by a tool not proven says so too (D-249 item 6).
+            line += "\n         %s" % row["statusSaid"]
         if row.get("changeWhy"):
             line += "\n         %s" % row["changeWhy"]
         if row.get("advice") and row["state"] == "fail":

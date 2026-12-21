@@ -269,6 +269,9 @@ def summary_line(water):
     if not water or water.get("status") == "not solved":
         return ""
     t = water.get("total") or {}
+    if water.get("status") == "refused" and not t:
+        return "Fire water: not worked out - %s." % "; ".join(water.get("refused") or
+                                                             ["no reason given"])
     inc = [k for k, v in (water.get("included") or {}).items() if v]
     if not inc:
         return "Fire water: no standpipes, hose reels, tank or pump included yet."
@@ -280,6 +283,11 @@ def summary_line(water):
     pump = (water.get("parts") or {}).get("pump")
     if pump and pump.get("status") == "ok":
         line += "; the pump %s" % ("meets it" if pump["data"]["ok"] else "FAILS a check")
+    supply = (water.get("parts") or {}).get("supply") or {}
+    if any(level == "FAIL" for level, _t in supply.get("checks") or []):
+        line += "; the flow test FAILS against it"
+    if water.get("refused"):
+        line += "; refused, so not in it - %s" % "; ".join(water["refused"])
     if water.get("asked"):
         line += "; %d thing(s) still to answer" % len(water["asked"])
     return line + "."

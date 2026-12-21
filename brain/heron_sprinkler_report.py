@@ -199,6 +199,11 @@ def water_html(water):
     if water.get("status") == "not solved":
         return out[0] + "".join("<p class='note'>%s</p>" % _e(t) for t in water.get("notes") or [])
     total = water.get("total") or {}
+    if not total:
+        # Refused before anything was added up - its inputs could not be read. The
+        # reason is the section; the rest of the sheet still stands.
+        return out[0] + "".join("<p class='lead fail'>Not worked out: %s</p>" % _e(t)
+                                for t in water.get("refused") or ["no reason given"])
     out.append(_table(["", ""], [
         ["Total flow at the source", WATER_FLOW(total.get("flow_lpm"))],
         ["Pressure the source must give", WATER_PRESSURE(total.get("pressure_bar"))]])
@@ -226,9 +231,11 @@ def water_html(water):
 def spacing_html(spacing):
     """The Spacing section (docs/46 s13.2) - every Space with a head, its class, its result,
     every failing head; a Space not checked said as not checked."""
+    out = ["<h2>Spacing in each Space</h2>"]
+    if (spacing or {}).get("status") in ("not read", "refused"):
+        return out[0] + "<p class='lead warn'>Not checked: %s</p>" % _e(spacing.get("why"))
     if not spacing or not (spacing.get("spaces") or spacing.get("loose")):
         return ""
-    out = ["<h2>Spacing in each Space</h2>"]
     rows = []
     for sp in spacing.get("spaces") or []:
         rows.append([sp.get("label"), sp.get("level") or "-", len(sp.get("heads") or []),
@@ -240,7 +247,7 @@ def spacing_html(spacing):
                        "Result", "Why"], rows, numeric=(2,)))
     for sp in spacing.get("spaces") or []:
         answer = sp.get("answer") or {}
-        if sp.get("status") in ("ok", "fail") and answer.get("tables"):
+        if sp.get("status") in ("ok", "fail", "check") and answer.get("tables"):
             out.append("<p class='lead'>%s</p>" % _e(sp.get("label")))
             out.append(_answer_html(answer))
     if spacing.get("loose"):

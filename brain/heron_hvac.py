@@ -2223,7 +2223,11 @@ def calc_cooling_load(a):
         if not a.has(missing):
             a.assume("no %s given, so none is counted" % missing)
     if supply_t is not None:
-        _supply_from_load(a, out, sensible, latent, supply_t, area, height)
+        none = _no_airflow_for(sensible, latent)
+        if none:
+            a.check("WARN", none + ", and none is given here")
+        else:
+            _supply_from_load(a, out, sensible, latent, supply_t, area, height)
     if out.so is not None and out.sr is not None and out.so["w"] < out.sr["w"]:
         a.check("WARN", "the outdoor air at this condition is DRIER than the room "
                         "(%s against %s g/kg), so its latent load is negative. A peak "
@@ -2258,6 +2262,21 @@ def _infiltration(a, view, area, height):
             return None
         return None if ach is None else ach * area * height / 3.6
     return view.flow("infiltration airflow", prefix="flow")
+
+
+def _no_airflow_for(sensible, latent):
+    """Why a room load sizes no cooled supply airflow, or "" when it does.
+
+    COOL AIR REMOVES HEAT AND NOTHING ELSE. A room that loses sensible heat at
+    this hour would get a negative airflow, and one with only moisture to
+    remove divides by an airflow of nought."""
+    if sensible < 0:
+        return ("the room's sensible load is %s W - it loses heat at this condition, so cooled "
+                "air sizes no airflow for it" % _f(sensible, 0))
+    if sensible == 0 and latent > 0:
+        return ("the room has %s W of latent load and no sensible load - an airflow sized on "
+                "sensible heat is nought, and nought removes no moisture" % _f(latent, 0))
+    return ""
 
 
 def _supply_from_load(a, out, sensible, latent, supply_t, area, height):
@@ -2725,6 +2744,10 @@ def calc_supply_airflow(a):
     out.states()
     if a.incomplete():
         return
+    none = _no_airflow_for(qs, ql or 0.0)
+    if none:
+        a.refuse(none)
+        return
     _supply_from_load(a, out, qs, ql or 0.0, supply_t, area, height)
     a.cite(SRC_LOADS, SRC_STANDARD_AIR if out.standard else SRC_PSYCHRO)
 
@@ -2911,6 +2934,16 @@ def calc_ventilation(a):
                      % (critical["name"], _f(critical["zpz"], 3), _f(critical["evz"], 3)))
             a.assume("Appendix A is applied for a single supply path - no secondary "
                      "recirculation and no transfer air between zones")
+            if ev > 1.0 + 1e-9:
+                # AN EFFICIENCY ABOVE ONE would print an intake SMALLER than the
+                # outdoor air the zones need (Vot < Vou). It comes of a system
+                # airflow given far below the zones' own, not of a good system.
+                a.check("WARN", "Ev comes to %s, and no system is more than 1 - the system "
+                                "airflow %s is far below the %s the zones' primary airflows add "
+                                "up to. Ev is held at 1, so the intake is at least Vou; check "
+                                "the airflows given" % (_f(ev, 3), flow_text(vps),
+                                                        flow_text(sum(z["vpz"] for z in out))))
+                ev = 1.0
         if ev <= 0:
             a.check("FAIL", "the system ventilation efficiency is %s - the critical zone "
                             "gets too little supply air for its outdoor air need"
@@ -3712,7 +3745,7 @@ def calc_terminal_flows(a):
     a.result("Total", "%s L/s over %d terminals - the shares add up exactly to 0.1 L/s"
              % (_f(sum(flows), 1), n))
     if ids:
-        a.csv = "element_id,flow_ls\n" + "".join("%s,%s\n" % (i, _f(f, 1))
+        a.csv = "element_id,flow_ls\n" + "".join("%s,%.1f\n" % (i, f)
                                                  for i, f in zip(ids, flows))
         a.into_revit("SET_AIR_TERMINAL_FLOW with the CSV below saved as a file - its "
                      "first line is a header")

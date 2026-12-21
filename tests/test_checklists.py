@@ -345,6 +345,15 @@ def running(home):
           "the sentence counts each, names the model, gives its coverage and says a not-run is not a pass")
     check(len(steps) == 2 and steps[0]["running"] and steps[0]["counts"]["done"] == 1,
           "the page is told after each check but the last, marked running")
+    close = Q.judge(1, dict(checklist["checks"][0], op="<=", target=4.6),
+                    {"ran": True, "provides": {"failures": "4.6004"}})
+    check(close["state"] == "fail" and "read 4.6004; the rule is failures <= 4.6" in close["why"],
+          "a value just over the rule is shown with the figures that decided it")
+    label = "CHECK_MODEL_STANDARDS is not proven yet."
+    passed = Q.judge(1, dict(checklist["checks"][0]),
+                     {"ran": True, "provides": {"failures": "0"}, "label": label})
+    check(passed["state"] == "pass" and label in Q.text(Q.result(checklist, [passed])),
+          "a PASS by a tool not proven says so in the chat too (D-249)")
     partial = Q.judge(1, dict(checklist["checks"][0]),
                       {"ran": True, "provides": {"failures": "40", "offenders": "40 item(s) [1, 2, 3, ...]"}})
     check(partial["state"] == "fail" and partial["ids"] == [] and not partial["idsComplete"]
