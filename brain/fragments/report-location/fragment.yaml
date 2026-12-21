@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-ELE-010
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,7 @@ semantic-identity: "where the project is on the earth - its latitude, longitude,
 kind: action
 domain: revit.geometry
 capability: REPORT_LOCATION
-version: 5
+version: 6
 source: OFFICIAL
 risk: READ
 
@@ -27,6 +27,12 @@ risk: READ
 # found wrong may be changed even though it is proven. SIGNED 2026-11-16:
 # version 5 ran on Revit 2024 (model Heron OC Tags) and Ajmal PS signed it
 # PROVEN - the proof below.
+#
+# VERSION 6 (2026-12-21) - A FULL CIRCLE HAS NO ENDS, and back to DRAFT. A closed
+# circle or ellipse is an unbound curve; Curve.GetEndPoint throws on one
+# (RevitAPI.xml), so one in a selection ended the whole answer. It is reported by
+# the centre of its box. Everything else reads as version 5 read it, whose proof
+# is below. NOT RUN.
 
 # HOW IT ANSWERS, VERSION BY VERSION - comments, not `purpose`, because
 # `purpose` is searched (FRAGMENT-ISSUES rows 5b-356 and 5b-476). Until
