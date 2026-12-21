@@ -144,7 +144,7 @@ REQUEST = "request"          # what the user said. Verbatim, always, never cut
 SITUATION = "situation"      # active project, Revit release, scope
 CAPABILITY_PART = "capability"   # the one matched capability and its provider
 EXCLUDED = "excluded"        # what the version wall removed, and why
-STANDARD = "standard"        # the clauses cited - source does not exist yet
+STANDARD = "standard"        # the clauses cited, from the ingested documents
 NEIGHBOUR = "neighbour"      # the closest existing fragment
 TESTS = "tests"              # that fragment's declared cases
 API = "api"                  # the API surface it uses
@@ -439,7 +439,7 @@ class Part(object):
 # contract. So each level below is a fact about HOW the answer was found - never
 # a score cut at a threshold somebody chose (R-60). The sentence beside it is
 # heron_retrieve's own, unchanged.
-EXACT = "exact"           # the request IS a fragment's declared phrasing
+EXACT = "exact"           # the request IS a declared phrasing or a tool's name
 RECALLED = "recalled"     # this wording led here before - a candidate only
 RANKED = "ranked"         # fusion put one first, by more than a coin toss
 CONTESTED = "contested"   # a coin toss, or no candidate both routes found
@@ -734,7 +734,7 @@ def assemble(store, request, path=None, revit=None, project=None, scope=None,
     offerable = set(row["id"] for row in allowed)
 
     assumed = False
-    hit, _status = SEARCH.short_circuit(store, request)
+    hit, _status = SEARCH.short_circuit(store, request, offerable)
     walled = bool(hit) and hit not in offerable
     if walled:
         hit = None
@@ -768,8 +768,8 @@ def assemble(store, request, path=None, revit=None, project=None, scope=None,
     fragment_id, why = None, ""
     if hit:
         fragment_id = hit
-        why = "the request is this fragment's own declared phrasing - one " \
-              "lookup, no search, no model"
+        why = "the request is this fragment's own declared phrasing or its " \
+              "capability's name - one lookup, no search, no model"
         ctx.confidence["capability"] = _confidence(EXACT, why)
     elif path != CACHED:
         answer = RETRIEVE.find(store, request, revit=revit)
@@ -1236,9 +1236,11 @@ def _generation_parts(ctx, store, fragment_id, revit):
 
     folder = _fragment_dir(store, fragment_id)
     if folder is None:
-        for kind in (NEIGHBOUR, TESTS, API):
+        for kind in (NEIGHBOUR, TESTS):
             ctx.note_refused(kind, "%s is in the store but not on disk in this "
                                    "working tree" % fragment_id)
+        # Not the neighbour's, as above: it is there whether the folder is.
+        _api_part(ctx)
         return
 
     yaml_path = os.path.join(folder, "fragment.yaml")
