@@ -258,7 +258,7 @@ Contours, Link Topography · every line below that says *no call found*.
 |---|---|---|
 | Space, Space Separator, Space Tag | `PLACE_ROOMS`, `SYNC_SPACES_WITH_LINKED_ROOMS`, `CREATE_ROOM_SEPARATION_LINES`, `TAG_ELEMENTS_IN_VIEW` | - |
 | Zone | `CREATE_HVAC_ZONE`, `REPORT_HVAC_ZONES` | Works to Revit 2026. **On 2027 the old call is gone and a new one is there** - `Analysis.GenericZone.CreateSpaceBased`, 2026 and 2027. The card does not use it yet |
-| Heating and Cooling Loads | `READ_SPACE_LOADS`, `REPORT_SPACE_ENVELOPE`, `RUN_HEATING_COOLING_LOADS` | Revit's own run from 2027. Heron works out its own loads on every release ([44](44-building-loads-design.md)) |
+| Heating and Cooling Loads | `READ_SPACE_LOADS`, `REPORT_SPACE_ENVELOPE`, `RUN_HEATING_COOLING_LOADS` | Revit's own run from 2027. Heron works out its own loads on every release ([44](44-building-loads-from-the-model.md)) |
 | System Inspector, Pressure Loss | `REPORT_MEP_PRESSURE_DROP`, `REPORT_CONNECTOR_LOADS`, `MEASURE_MEP_VELOCITY` | - |
 | Check Systems, Check Circuits, Show Disconnects | `TRACE_CONNECTIVITY`, `SELECT_BY_CONNECTION_STATUS`, `CHECK_FLOW_DIRECTION`, `REPORT_PANEL_CIRCUITS`, `READ_MODEL_WARNINGS` | - |
 | Color Fill | `APPLY_COLOR_FILL_SCHEME`, `REPORT_COLOR_FILL_SCHEME`, `COLOR_BY_PARAMETER` | Ducts and pipes too, where the view takes them |

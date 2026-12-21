@@ -914,8 +914,16 @@ purpose: |
   2. Label angular dimensions where applicable.
      -> LABEL_FAMILY_DIMENSION (DRAFT), an Angle parameter (Stage 2 item 9).
   3. Label radial and diameter dimensions where applicable.
-     -> LABEL_FAMILY_RADIUS (DRAFT), the parameter holding the size first,
-        as in Stage 1 item 11.
+     -> LABEL_FAMILY_RADIUS (DRAFT). A parameter with NO formula holds the
+        circle's size first, as in Stage 1 item 11.
+     * A PARAMETER WITH A FORMULA ("Cap Radius = Nominal Diameter / 2") is
+       labelled in that one call, the formula kept, for an extrusion whose
+       circles are all one size and for a 2D arc: the circle then follows
+       the formula, and the answer says from what size to what. On any other
+       form only half a millimetre is taken up that way; beyond it the card
+       refuses and names four steps: SET_FAMILY_FORMULA (DRAFT) with an empty
+       formula, SET_FAMILY_TYPE_VALUES (PROVEN) with the size as drawn, the
+       label, then the formula back (row 5b-2284; not run in Revit).
      * It labels the form's SKETCH, where Edit Extrusion shows it, never the
        finished round edge: Revit accepts a label on the edge and the circle
        ignores it (row 5b-305), while a label in the sketch drove the form.
@@ -1072,14 +1080,12 @@ purpose: |
       body or any face that is not a circle: a round 1 mm pad on each End
       plane - CREATE_FAMILY_FORMS (PROVEN), kind=extrusion, a circle whose
       radius LABEL_FAMILY_RADIUS (DRAFT) ties to a "Pad Radius" parameter
-      once SET_FAMILY_TYPE_VALUES (PROVEN) has given it the pad's present
-      radius, THEN SET_FAMILY_FORMULA
-      (DRAFT) gives it "Nominal Diameter / 2" (a formula first is refused -
-      the label card's recipe, row 5b-2284) (a twin for the second end), its Visible
-      linked to a hidden Yes/No, its material the body's - and the
-      connector on the pad (form= the pad's id). ADD_FAMILY_CONNECTOR does
-      not yet warn when the face is not round (its card says so): check it
-      here. Then test it on a pipe in a NEW project, with a section (Stage
+      that already carries its formula, "Nominal Diameter / 2" - one call,
+      the pad being one circle (Stage 5 item 3) - a twin for the second end,
+      its Visible linked to a hidden Yes/No, its material the body's - and the
+      connector on the pad (form= the pad's id). ADD_FAMILY_CONNECTOR
+      warns when the face's outer edge is not a circle (version 12, row
+      5b-2285): read its answer. Then test it on a pipe in a NEW project, with a section (Stage
       12).
     - LINKED CONNECTORS PASS FLOW ONLY WHEN BOTH ARE GLOBAL (item 15).
       Fittings, in-line valves, dampers and pumps: Global and linked.
