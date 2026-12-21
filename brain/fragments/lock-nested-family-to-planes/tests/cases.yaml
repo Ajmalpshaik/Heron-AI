@@ -48,7 +48,19 @@ positive:
       side locked, "(in Ref. Level)"; its insertion point unmoved; NOT "no
       extent to read back"; Group NB, NB1
 
+  # NAMED BY NUMBER (2026-12-21, issue #2029) - NOT RUN IN REVIT.
+  - given: >
+      the first case above again on a fresh copy, `instance` given as the NUMBER
+      Revit's Manage > Select by ID shows for the nested family, not its unique id
+    expect: the same locks as by the unique id - the version before refused every number
+
 negative:
+  # NAMED BY NUMBER (2026-12-21, issue #2029) - NOT RUN IN REVIT.
+  - given: '`instance` = 999999999, a number no element of this family has'
+    expect: >
+      refused naming 999999999 and both kinds of id it takes, and nothing
+      locked
+
   - given: locks "Left=Center (Left/Right)" where the nested family has no plane that is Left
     expect: refused, naming the sides it does show, and nothing locked
 

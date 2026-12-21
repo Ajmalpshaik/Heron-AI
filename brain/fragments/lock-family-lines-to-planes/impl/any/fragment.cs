@@ -3,6 +3,11 @@
 //
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16) and does not open one.
 //
+// VERSION 4 (2026-12-21, row 5b-2278, issue #2029) - NAMED BY EITHER ID. The
+// element is found by the number Revit's Select by ID and Heron's own reads
+// print, or by its long unique id. Until now only the unique id was read, so a
+// plain number named nothing. What is locked, and how, is unchanged.
+//
 // ALIGN AND LOCK a family's 2D LINES to named reference planes, so they stretch
 // when a labelled dimension moves the planes: detail lines and symbolic lines
 // already drawn, and the boundary lines of a filled region's sketch. Two kinds
@@ -196,11 +201,36 @@ else
     else if (said.Length == 0) problems.Add("No lines were named - give their ids, \"selected\" or \"all\".");
     else
     {
+        // VERSION 4 (row 5b-2278, issue #2029): AN ELEMENT BY EITHER ID - the number
+        // Revit's Select by ID and Heron's reads print, or the long unique id. The
+        // number is built the way each release's ElementId takes it.
+        Func<string, Element> elementById = text =>
+        {
+            try
+            {
+                if (!text.All(char.IsDigit)) return doc.GetElement(text);
+#if REVIT2024_OR_GREATER
+                long number;
+                if (long.TryParse(text, System.Globalization.NumberStyles.None,
+                        System.Globalization.CultureInfo.InvariantCulture, out number))
+                    return doc.GetElement(new ElementId(number));
+#else
+                int number;
+                if (int.TryParse(text, System.Globalization.NumberStyles.None,
+                        System.Globalization.CultureInfo.InvariantCulture, out number))
+                    return doc.GetElement(new ElementId(number));
+#endif
+            }
+            catch (Exception) { }
+            return null;
+        };
         foreach (var id in said.Split(',').Select(s => s.Trim()).Where(s => s.Length > 0).Distinct())
         {
-            var e = doc.GetElement(id);
-            if (e == null) problems.Add("No element in this family has the id \"" + id + "\".");
-            else targets.Add(e);
+            var e = elementById(id);
+            if (e == null) problems.Add("No element in this family has the id \"" + id + "\". Name a line by the id Revit "
+                + "prints for it (a number such as 9659268) or by its unique id - the tool that drew it gives one back.");
+            // The same line named both ways is one line.
+            else if (!targets.Any(t => t.Id == e.Id)) targets.Add(e);
         }
     }
 
