@@ -10,7 +10,26 @@ positive:
   - given: a folder that does not exist yet
     expect: it is created, the PDF lands in it, folderProblem stays empty
 
+  # VERSION 2 (2026-12-21) - NOT RUN IN REVIT.
+  - given: combinedFileName "Tender set.pdf"
+    expect: one file, "Tender set.pdf" - not "Tender set.pdf.pdf" and not a miss
+
 negative:
+  # VERSION 2 (2026-12-21) - NOT RUN IN REVIT.
+  - given: >
+      a "Tender set.pdf" left in the folder from the last issue, OPEN in a PDF
+      reader that locks it, and the same export asked again
+    expect: >
+      `exported` EMPTY, every sheet in notExported, and `exportProblem` saying
+      the file there is still the old one. Version 1 dropped Revit's reason,
+      and where Revit answered no without throwing it listed the old file as
+      exported
+
+  - given: a combinedFileName holding a character Revit refuses, "Set A|B"
+    expect: >
+      `exportProblem` with Revit's words and no file. Version 1 stopped with an
+      error before it could answer
+
   - given: >
       the same call on **Revit 2020 or 2021**
     expect: >

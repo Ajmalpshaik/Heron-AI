@@ -2,7 +2,28 @@ positive:
   - given: 12 sheets, an existing folder, and the office's named DWG setup
     expect: 12 DWG files, one per sheet, with the agreed layer mapping
 
+  # VERSION 2 (2026-12-21) - NOT RUN IN REVIT.
+  - given: two sheets both named "Details", numbers A501 and A502, in one run
+    expect: >
+      two files, "A501 - Details.dwg" and "A502 - Details.dwg", both in
+      `created`. Version 1 wrote one file, twice, and counted two
+
+  - given: the floor plan and the ceiling plan of Level 1, both named "Level 1"
+    expect: two files, told apart by the kind of view, both on disk
+
 negative:
+  # VERSION 2 (2026-12-21) - NOT RUN IN REVIT.
+  - given: a floor plan, a schedule and a second floor plan, in that order
+    expect: >
+      both plans in `created` and on disk, the schedule named in `notExported`
+      with Revit's reason. Version 1 threw at the schedule: the first plan was
+      written, the second was not, and no answer came back
+
+  - given: a name already in the folder whose DWG is open and locked in AutoCAD
+    expect: >
+      NOT in `created`; in `notExported`, saying the file there is still the
+      old one
+
   - given: three of the twelve names already exist in the folder
     expect: >
       those three are listed in `wouldOverwrite` AND the run still exports.
