@@ -30,6 +30,21 @@ negative:
       named in notFound with every real workset listed - a typo must not silently
       hide the whole model by turning nothing on and everything off
 
+  # VERSION 2 (2026-12-21), NOT RUN. Each fails on version 1, which hid every
+  # workset in the view.
+  - given: >
+      VERSION 2. a workshared model, visibleWorksetNames "MEP - Mechancial" (a
+      typo, no such workset), hideAllOthers TRUE
+    expect: >
+      shown 0, hidden 0, the name in notFound, and refused opening with "none of
+      the worksets named is in this model ... Nothing was changed". The view's
+      Visibility/Graphics, Worksets tab reads exactly as it did before
+
+  - given: VERSION 2. visibleWorksetNames empty, hideAllOthers TRUE
+    expect: >
+      shown 0, hidden 0, refused saying no workset was named and nothing was
+      changed
+
   - given: a view template as the target
     expect: refused, naming it as a template
 

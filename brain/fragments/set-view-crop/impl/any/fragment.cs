@@ -28,6 +28,11 @@
 //
 //   ONE VIEW. A shape that fits one view rarely fits another.
 //
+//   VERSION 3 (2026-12-21) - A REFUSED SHAPE LEAVES THE CROP AS IT WAS. The crop
+//   is switched on to ask the question above, and version 2 left it on when the
+//   loop was then refused: a view with cropping off came back cropped to its
+//   old box, work gone from the drawing under an answer saying nothing was done.
+//
 // `refused` says, in words, why nothing was done on either road, and a
 // repaired shape's bridged gap. With no `boundary` the rectangle road runs
 // exactly as version 1, and a call that gives neither elements nor a loop is
@@ -126,6 +131,8 @@ else if (shapeAsked)
         // header. The lines further down set the same two parameters AFTER
         // SetCropShape has succeeded, so they can never rescue a view the
         // guard below has turned away.
+        var cropWasOn = view.CropBoxActive;
+        var cropWasShown = view.CropBoxVisible;
         view.CropBoxActive = true;
         view.CropBoxVisible = true;
 
@@ -222,6 +229,13 @@ else if (shapeAsked)
                     }
                 }
             }
+        }
+
+        // VERSION 3: nothing was cropped, so the two switches go back.
+        if (!applied)
+        {
+            view.CropBoxVisible = cropWasShown;
+            view.CropBoxActive = cropWasOn;
         }
     }
 }

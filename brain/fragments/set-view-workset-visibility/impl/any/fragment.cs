@@ -14,6 +14,10 @@
 // them on global, the view still shows everything, and it reads as the call
 // having done nothing. hideAllOthers is what closes that.
 //
+// VERSION 2 (2026-12-21): WITH hideAllOthers ON AND NO NAMED WORKSET IN THE
+// MODEL, NOTHING IS HIDDEN. Version 1 pushed every workset to Hidden before it
+// looked at whether a name had matched, so one mistyped name emptied the view.
+//
 // ON A MODEL THAT IS NOT WORKSHARED there are no user worksets to set. Reported,
 // not thrown - the question does not apply rather than the view being wrong.
 
@@ -43,8 +47,31 @@ else
     var worksets = new FilteredWorksetCollector(doc).OfKind(WorksetKind.UserWorkset).ToWorksets();
     var matched = new List<string>();
 
+    // VERSION 2: does any name asked for exist here? Asked BEFORE anything is
+    // written, because with hideAllOthers every workset that is not wanted is
+    // hidden - and when none is wanted that is the whole model.
+    var anyWanted = false;
     foreach (var workset in worksets)
     {
+        foreach (var name in wanted)
+        {
+            if (string.Equals(workset.Name, name, StringComparison.OrdinalIgnoreCase)) { anyWanted = true; break; }
+        }
+        if (anyWanted) break;
+    }
+
+    var wouldHideAll = hideAllOthers && !anyWanted;
+    if (wouldHideAll)
+    {
+        refused.Add(string.Format("{0}, so hiding all the others would have hidden every workset in '{1}'. "
+            + "Nothing was changed",
+            wanted.Count == 0 ? "no workset was named" : "none of the worksets named is in this model", view.Name));
+    }
+
+    foreach (var workset in worksets)
+    {
+        if (wouldHideAll) break;
+
         var isWanted = false;
         foreach (var name in wanted)
         {

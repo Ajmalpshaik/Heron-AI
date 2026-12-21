@@ -1,5 +1,6 @@
 // NOT STANDALONE. Assumes `doc`, `elements`, `width`, `height` and `diameter`
-// are in scope; leaves `sized`, `snapped`, `notApplicable` and `refused` behind.
+// are in scope; leaves `sized`, `snapped`, `notApplicable`, `refused` and
+// `findings` behind.
 //
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16).
 //
@@ -65,48 +66,111 @@ Func<Parameter, double> numericValue = p =>
 var pending = new List<Element>();
 var pendingParam = new List<BuiltInParameter>();
 var pendingAsked = new List<double>();
+var pendingName = new List<string>();
+
+// VERSION 2 (2026-12-21, row 5b-2235, issue #1994).
+//
+// A PIPE'S DIAMETER IS NOT A DUCT'S. Revit keeps a round duct's diameter in
+// RBS_CURVE_DIAMETER_PARAM, a pipe's in RBS_PIPE_DIAMETER_PARAM and a conduit's
+// in RBS_CONDUIT_DIAMETER_PARAM, and a cable tray has a width and a height of
+// its own. Version 1 asked every run for the duct's, so a DN25 steel pipe came
+// back "not applicable" and was never resized - its proof was on ducts alone.
+var widthParams = new[] { BuiltInParameter.RBS_CURVE_WIDTH_PARAM, BuiltInParameter.RBS_CABLETRAY_WIDTH_PARAM };
+var heightParams = new[] { BuiltInParameter.RBS_CURVE_HEIGHT_PARAM, BuiltInParameter.RBS_CABLETRAY_HEIGHT_PARAM };
+var diameterParams = new[] { BuiltInParameter.RBS_CURVE_DIAMETER_PARAM, BuiltInParameter.RBS_PIPE_DIAMETER_PARAM,
+    BuiltInParameter.RBS_CONDUIT_DIAMETER_PARAM };
+
+// Why a run did not take the size, and what each snapped one became.
+var findings = new List<string>();
+var alreadyThatSize = 0;
+Func<double, string> mm = feet => Math.Round(feet * MillimetresPerFoot, 1)
+    .ToString("0.#", System.Globalization.CultureInfo.InvariantCulture);
+Func<Element, string> label = e => (e.Category == null ? "element" : e.Category.Name) + " " + e.Id;
+
+// For a pipe: whether its segment's size list has the size asked for.
+Func<Element, double, string> segmentSays = (e, asked) =>
+{
+    var pipe = e as Pipe;
+    if (pipe == null) return "";
+    try
+    {
+        var segment = pipe.PipeSegment;
+        if (segment == null) return "";
+        foreach (MEPSize size in segment.GetSizes())
+            if (Math.Abs(size.NominalDiameter - asked) * MillimetresPerFoot < 0.05) return "";
+        return " - its pipe segment '" + segment.Name + "' has no " + mm(asked) + " mm size";
+    }
+    catch (Exception) { return ""; }
+};
 
 foreach (var element in elements)
 {
     if (element == null) continue;
 
-    var wanted = new List<KeyValuePair<BuiltInParameter, double>>();
-    if (width > 0) wanted.Add(new KeyValuePair<BuiltInParameter, double>(BuiltInParameter.RBS_CURVE_WIDTH_PARAM, width));
-    if (height > 0) wanted.Add(new KeyValuePair<BuiltInParameter, double>(BuiltInParameter.RBS_CURVE_HEIGHT_PARAM, height));
-    if (diameter > 0) wanted.Add(new KeyValuePair<BuiltInParameter, double>(BuiltInParameter.RBS_CURVE_DIAMETER_PARAM, diameter));
+    // VERSION 2: each size with the parameters that can hold it.
+    var wanted = new List<Tuple<string, BuiltInParameter[], double>>();
+    if (width > 0) wanted.Add(Tuple.Create("width", widthParams, width));
+    if (height > 0) wanted.Add(Tuple.Create("height", heightParams, height));
+    if (diameter > 0) wanted.Add(Tuple.Create("diameter", diameterParams, diameter));
 
     var touched = false;
-    var missed = false;
+    var missed = new List<string>();
+    var allAlready = true;
 
     foreach (var request in wanted)
     {
-        var parameter = element.get_Parameter(request.Key);
+        // The one this kind of run carries - a writable one before a read-only.
+        Parameter parameter = null;
+        var held = BuiltInParameter.INVALID;
+        foreach (var candidate in request.Item2)
+        {
+            var found = element.get_Parameter(candidate);
+            if (found == null) continue;
+            if (parameter != null && (found.IsReadOnly || !parameter.IsReadOnly)) continue;
+            parameter = found;
+            held = candidate;
+        }
 
         if (parameter == null || parameter.IsReadOnly)
         {
             // The shape does not carry this size. Noted per ELEMENT below, not
             // per parameter, so a round duct in a rectangular batch is reported
             // once rather than twice.
-            missed = true;
+            missed.Add(parameter == null
+                ? "it has no " + request.Item1 + " to set"
+                : "its " + request.Item1 + " is read-only");
             continue;
         }
 
-        if (!parameter.Set(request.Value))
+        touched = true;
+        var was = numericValue(parameter);
+        if (Math.Abs(was - request.Item3) > 1e-9) allAlready = false;
+
+        string why = null;
+        try { if (!parameter.Set(request.Item3)) why = "Revit would not take it"; }
+        catch (Exception failure) { why = "Revit refused it - " + failure.Message; }
+        if (why != null)
         {
-            refused.Add(element.Id);
-            touched = true;
+            if (!refused.Contains(element.Id)) refused.Add(element.Id);
+            findings.Add(label(element) + ": " + request.Item1 + " " + mm(request.Item3) + " mm not set, it stays "
+                + mm(was) + " mm: " + why + segmentSays(element, request.Item3));
             continue;
         }
 
         // Read BEFORE the regeneration: this is the value Revit took, and it is
         // the only moment it is available.
         pending.Add(element);
-        pendingParam.Add(request.Key);
+        pendingParam.Add(held);
         pendingAsked.Add(numericValue(parameter));
-        touched = true;
+        pendingName.Add(request.Item1);
     }
 
-    if (!touched && missed) notApplicable.Add(element.Id);
+    if (!touched && missed.Count > 0)
+    {
+        notApplicable.Add(element.Id);
+        findings.Add(label(element) + ": not applicable - " + string.Join(", and ", missed));
+    }
+    else if (touched && allAlready && !refused.Contains(element.Id)) alreadyThatSize++;
 }
 
 if (pending.Count > 0)
@@ -131,6 +195,7 @@ if (pending.Count > 0)
             // away - silence about a check that did not happen is how an
             // unproven claim becomes a believed one.
             if (!snappedIds.Contains(pending[i].Id)) snappedIds.Add(pending[i].Id);
+            findings.Add(label(pending[i]) + ": its " + pendingName[i] + " could not be read back after the write");
             continue;
         }
 
@@ -146,6 +211,8 @@ if (pending.Count > 0)
         else
         {
             if (!snappedIds.Contains(pending[i].Id)) snappedIds.Add(pending[i].Id);
+            findings.Add(label(pending[i]) + ": " + pendingName[i] + " " + mm(want) + " mm was asked and Revit holds "
+                + mm(stored) + " mm" + segmentSays(pending[i], want));
         }
     }
 
@@ -154,6 +221,9 @@ if (pending.Count > 0)
     {
         // A width that landed and a height that snapped is a SNAPPED element,
         // not a sized one. The element is only sized if nothing about it moved.
-        if (!snappedIds.Contains(id)) sized++;
+        // Nor is it when Revit refused the other size of the two.
+        if (!snappedIds.Contains(id) && !refused.Contains(id)) sized++;
     }
 }
+if (alreadyThatSize > 0)
+    findings.Add(alreadyThatSize + " of the runs given were already that size, so nothing changed on them.");

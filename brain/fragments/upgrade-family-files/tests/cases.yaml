@@ -73,6 +73,20 @@ negative:
       an upgrade that invents its own output folder is one nobody can find
       afterwards
 
+  # VERSION 2 (2026-12-21). NOT RUN. Each fails on version 1.
+  - given: >
+      version 2 - A\Valve.rfa and B\Valve.rfa, two DIFFERENT families, and a
+      third folder as the destination
+    expect: >
+      A's in `upgraded` and in the destination; B's in `skipped` naming A's and
+      the file it would have replaced. Version 1 listed both as upgraded and
+      left only B's in the folder
+  - given: >
+      version 2 - A\Valve.rfa and B\Valve.rfa with destinationFolder B
+    expect: >
+      BOTH in `skipped`, and B\Valve.rfa byte for byte as it was. Version 1
+      refused B's as "the destination is the source" and then saved A's over it
+
 second_route: >
   Opening each file in Revit and pressing Save As, which is exactly what this
   automates and is how any result should be spot-checked. Revit's own batch

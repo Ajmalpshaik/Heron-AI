@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-VIE-013
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,12 @@ semantic-identity: "hide the section marks that point at views nobody will get"
 kind: action
 domain: revit.views
 capability: SET_SECTION_MARK_VISIBILITY
-version: 1
+# VERSION 2 (2026-12-21): a mark hidden earlier can come back. Version 1 looked
+# for hidden marks among the elements the view shows, where a hidden one never
+# is, so "bring all the section marks back" showed 0 and a section placed on a
+# sheet later kept its mark hidden. `shown` now counts only marks left showing.
+# The proof below is version 1's, which hid five and never unhid. NOT RUN.
+version: 2
 source: OFFICIAL
 risk: MODIFY
 

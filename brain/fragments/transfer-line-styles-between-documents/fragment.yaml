@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-CAT-009
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,14 @@ semantic-identity: "bring the line styles over from the other project"
 kind: action
 domain: revit.elements
 capability: TRANSFER_LINE_STYLES_BETWEEN_DOCUMENTS
-version: 1
+# VERSION 2 (2026-12-21): the source project is never a linked model, and never
+# a guess between two. Version 1 took the LAST open project whose title held
+# the text, saying nothing when several did, and Revit lists a loaded link among
+# its open documents (row 5b-1342 measured seven of them on 2026-10-28 and fixed
+# TRANSFER_OBJECT_STYLES_BETWEEN_DOCUMENTS only; this is the same code). An
+# exact title wins, one partial match is taken, several refuse by name. The
+# proof below is version 1's. NOT RUN.
+version: 2
 source: OFFICIAL
 risk: MODIFY
 

@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-DOC-004
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,13 @@ semantic-identity: "upgrade this library of families to the Revit we are running
 kind: action
 domain: revit.document
 capability: UPGRADE_FAMILY_FILES
-version: 1
+# VERSION 2 (2026-12-21): two files given with one file name - the same family
+# in two folders of a library - no longer end as one. Every copy goes to the one
+# destination folder under its own name, so version 1 saved the second over the
+# first and listed BOTH in `upgraded`; and a file in the destination that was
+# itself one of the files given was replaced, an original lost. Both are
+# skipped, naming the other file. The proof below is version 1's. NOT RUN.
+version: 2
 source: OFFICIAL
 risk: PUBLISH
 

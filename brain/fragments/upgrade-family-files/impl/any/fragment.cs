@@ -24,6 +24,12 @@
 // WORKSETS ARE OPENED, NOT CLOSED. The opposite of the usual advice, and for a
 // reason: an upgrade rewrites every element, so a closed workset leaves its
 // content unconverted and the file reports as upgraded while part of it is not.
+//
+// VERSION 2 (2026-12-21) - ONE FOLDER HOLDS ONE FILE OF A NAME. A library keeps
+// the same file name in several folders, and every copy goes to one
+// destination, so version 1 saved the second over the first and listed BOTH as
+// upgraded. It also saved over a file in the destination that was itself in
+// `sourceFiles` - an original. Both are skipped now, naming the other file.
 
 var upgraded = new Dictionary<string, string>();
 var failed = new List<string>();
@@ -49,6 +55,16 @@ else
     }
 
     var attempted = 0;
+
+    // VERSION 2: the originals handed in, and what this run has written, by
+    // full path. Neither may be saved over.
+    var originals = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+    foreach (var file in sourceFiles)
+    {
+        if (string.IsNullOrEmpty(file)) continue;
+        try { originals.Add(System.IO.Path.GetFullPath(file)); } catch { }
+    }
+    var writtenFrom = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 
     foreach (var file in sourceFiles)
     {
@@ -95,6 +111,22 @@ else
         {
             skipped.Add(file + " - the destination is the source. Upgrading in place is refused: "
                 + "the older Revit could never open the file again.");
+            continue;
+        }
+
+        var targetFull = System.IO.Path.GetFullPath(target);
+        if (originals.Contains(targetFull))
+        {
+            skipped.Add(file + " - the destination already holds " + targetFull + ", which is "
+                + "itself one of the files given, and saving here would replace that original. "
+                + "Give another destination folder.");
+            continue;
+        }
+        if (writtenFrom.ContainsKey(targetFull))
+        {
+            skipped.Add(file + " - NOT upgraded: " + writtenFrom[targetFull] + " has the same file "
+                + "name and was already saved to " + targetFull + ", and this one would replace it. "
+                + "Upgrade it to another folder.");
             continue;
         }
 
@@ -216,6 +248,7 @@ else
 
             opened.SaveAs(target, saveOptions);
             upgraded[file] = target;
+            writtenFrom[targetFull] = file;
         }
         catch (Exception failure)
         {

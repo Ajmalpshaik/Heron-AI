@@ -25,6 +25,12 @@ negative:
   - given: VERSION 2. a boundary with one line left far from the rest
     expect: refused with the distance in mm, NOTHING written
 
+  # VERSION 3, 2026-12-21. NOT RUN. Version 2 leaves the crop on here.
+  - given: the same open boundary on a view whose crop is OFF and hidden
+    expect: >
+      refused, and Crop View and Show Crop Region still unticked in the
+      view's Properties
+
   - given: VERSION 2. a loop taken from a plan and applied to a section
     expect: refused as rejected by Revit, the two remaining causes named
 

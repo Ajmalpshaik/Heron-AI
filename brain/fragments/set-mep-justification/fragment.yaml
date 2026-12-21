@@ -49,9 +49,8 @@ purpose: >
   **The value is read back after writing**, because a parameter that refuses
   returns without complaint on some element types.
 
-  UNPROVEN AGAINST A MODEL. The two parameters were compiled on 2020 and on
-  2027, so they exist across the range; that changing them moves a run already
-  drawn has NOT been watched here, and it is the first thing to check when a
+  WHETHER CHANGING IT MOVES A RUN ALREADY DRAWN HAS NOT BEEN WATCHED here -
+  the choice itself reads back - and it is the first thing to look at when a
   model is in front of somebody.
 
   ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).

@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-CAT-009
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -23,7 +23,13 @@ capability: TRANSFER_OBJECT_STYLES_BETWEEN_DOCUMENTS
 # open projects (measured on Revit 2020, 2026-10-28). The version 1 proof below was taken on Revit 2024 and never on 2020,
 # and no longer described the code: DRAFT at the time, until NEEDS-CHECKING
 # Group JD proves version 2 on Revit 2020 (D-30, D-131).
-version: 2
+#
+# VERSION 3 (2026-12-21): a category that is SOLID in the source is made solid
+# here. Solid is Revit's built-in id and not a LinePatternElement, so version 2
+# found no element behind it, left this project's dashed pattern in place and
+# said nothing in `changed` or `weakened`. SET_OBJECT_STYLE writes the same id.
+# The proof below is version 2's. NOT RUN.
+version: 3
 source: OFFICIAL
 risk: MODIFY
 
