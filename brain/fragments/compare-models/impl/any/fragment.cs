@@ -3,7 +3,14 @@
 // `removed`, `changed`, `sameSaveVersion` and `ambiguous` behind.
 //
 // READ ONLY on both documents. Opens no transaction on either, and closes the
-// file it opened.
+// file it opened - and only a file IT opened.
+//
+// VERSION 3 (2026-12-21): A FILE ALREADY OPEN IN THIS REVIT IS READ AS IT STANDS
+// AND LEFT OPEN. Version 2 opened the path and closed what came back without
+// saving; asked for a file the modeller already had open, Revit can hand back
+// that same open document, and closing it would have thrown away unsaved work.
+// INSERT_VIEWS_FROM_FILE has the same guard. And the first line says a file was
+// opened only when one was.
 //
 // THE VERSION LINE IS READ FIRST, AND IT IS WHAT SAYS WHETHER TO BELIEVE THE
 // DIFF. Same version GUID and save count means the same model at the same save -
@@ -50,6 +57,7 @@ const string SharedName = "(two or more parameters share this name)";
 var sharedNames = new List<string>();
 
 Document other = null;
+var openedHere = false;
 
 // Named the way a modeller would recognise the element on a drawing, not by id
 // alone. An id on its own is unusable in a change report handed to anybody.
@@ -144,9 +152,36 @@ else
 
         var modelPath = ModelPathUtils.ConvertUserVisiblePathToModelPath(otherModelPath);
 
+        // ALREADY OPEN HERE - read as it is, never closed (version 3).
+        var askedPath = "";
+        try { askedPath = System.IO.Path.GetFullPath(otherModelPath); } catch (Exception) { askedPath = otherModelPath; }
+        foreach (Document open in doc.Application.Documents)
+        {
+            if (open == null) continue;
+            try
+            {
+                if (!string.IsNullOrEmpty(open.PathName) && string.Equals(
+                    System.IO.Path.GetFullPath(open.PathName), askedPath, StringComparison.OrdinalIgnoreCase))
+                {
+                    other = open;
+                    break;
+                }
+            }
+            catch (Exception) { }
+        }
+        if (other != null)
+        {
+            findings.Add("\"" + other.Title + "\" is already open in this Revit, so it was compared as it "
+                + "stands there - with any change not saved yet - and left open");
+        }
+
         try
         {
-            other = doc.Application.OpenDocumentFile(modelPath, openOptions);
+            if (other == null)
+            {
+                other = doc.Application.OpenDocumentFile(modelPath, openOptions);
+                openedHere = other != null;
+            }
         }
         catch (Exception ex)
         {
@@ -354,7 +389,7 @@ else
     }
     finally
     {
-        if (other != null)
+        if (openedHere)
         {
             try { other.Close(false); } catch (Exception) { }
         }
@@ -362,6 +397,8 @@ else
 }
 
 findings.Insert(0, added + " added, " + removed + " removed, " + changed
-    + " changed on the parameters named. Both models were read only; the other file was opened "
-    + "detached and closed again"
+    + " changed on the parameters named. "
+    + (openedHere ? "Both models were read only; the other file was opened detached and closed again"
+        : other != null ? "Both models were read only; the other file was already open and stays open"
+        : "NOTHING WAS COMPARED - the reason is below")
     + (sameSaveVersion ? ". READ THE SAME-SAVE WARNING BELOW BEFORE THE NUMBERS" : ""));
