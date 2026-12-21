@@ -2026,3 +2026,7 @@ Step 6 is finished, and not before. At that point:
 ## Group TQ - a tool made or fixed in a working copy is used at once from the local tools folder, "Save before unproven tools" starts OFF (D-248), and a status gates nothing (D-249) - BUILT, NOT RUN IN REVIT (2026-12-20)
 
 **Its own file:** [`needs-checking/group-tq.md`](needs-checking/group-tq.md)
+
+## Group TR - SET_DEFAULT_VIEW_TEMPLATE version 1 sets the view template a view type gives every new view - BUILT, NOT RUN IN REVIT (2026-12-20)
+
+**Its own file:** [`needs-checking/group-tr.md`](needs-checking/group-tr.md)

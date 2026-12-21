@@ -1,0 +1,120 @@
+heron-agent: HERON-REVIT-VIE-013
+heron-step: 17
+heron-status: DRAFT
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-VIEW-181
+semantic-identity: "new views of a type start with the chosen view template, or with none"
+kind: action
+domain: revit.views
+capability: SET_DEFAULT_VIEW_TEMPLATE
+version: 1
+source: OFFICIAL
+risk: MODIFY
+
+# Made 2026-12-20 for Group TQ check TQ1 (issue #2100), on Ajmal PS's yes in
+# that session: a small MODIFY tool the main Heron folder has not got. Nothing
+# in the library SET a view type's "View Template applied to new views" -
+# SELECT_VIEW_TEMPLATES, FIND_PURGEABLE_ELEMENTS and REPORT_VIEW_FILTERS only
+# read it.
+
+purpose: >
+  Sets "View Template applied to new views" on a view type, so every NEW view
+  made from that type - every new floor plan, ceiling plan or section - starts
+  with the office's view template, or with none.
+
+  **IT CHANGES THE VIEW TYPE, NOT THE VIEWS.** A view given only says which
+  type: "1 - Mech" names its Floor Plan type. That view, and every view
+  already made, keeps the template it has. Putting a template on views that
+  already exist is APPLY_VIEW_TEMPLATE.
+
+  **THE TEMPLATE MUST FIT THE TYPE.** A section template cannot start a floor
+  plan. Revit's own check is asked before anything is written, and a name that
+  does not fit is refused with the templates that would, so the next call can
+  be typed right. "none" takes the template off the type.
+
+  A type already on that template is not written or counted. What the type
+  holds afterwards is read back, and only that counts.
+
+  ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    # One or more views, by name - each names its view type: "1 - Mech" for
+    # the Floor Plan type. Two views of one type set it once.
+    - name: views
+      type: IList<View>
+      source: request
+    # The view template's name, as the Project Browser shows it under Views >
+    # view templates - "Mechanical Plan" - or "none" to take the template off
+    # the type, so new views start with none.
+    - name: templateName
+      type: string
+      source: request
+  provides:
+    - name: typesSet
+      role: result
+      type: int
+    # "Floor Plan: was <none>, now Mechanical Plan" - one line per view type
+    # changed, read back after the write.
+    - name: viewTypes
+      role: result
+      type: IList<string>
+    - name: alreadySo
+      # View types ALREADY on the template asked for, so there was nothing to
+      # do. The evidence it looked, never a change it made (D-52).
+      role: accounting
+      type: IList<string>
+    - name: validTemplates
+      # For a type whose template was refused: every template in the project
+      # that would fit it. Help for the next call, never a finding (D-52).
+      role: accounting
+      type: IList<string>
+    - name: refused
+      # Why it declined, in the user's words - a template that does not fit
+      # the type, a view template given as the view. Never a thing it FOUND
+      # (D-52); `refusal` so the reply prints it every time (row 5b-1505).
+      role: refusal
+      type: IList<string>
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. ViewFamilyType.DefaultTemplateId (get
+  and set) and ViewFamilyType.IsValidDefaultTemplate are in the API 2020 to
+  2027 (tools/api-surface --members ViewFamilyType, read 2026-12-20).
+
+# ROUTING - the other side is in no card yet (this card is a local DRAFT and
+# edits no PROVEN card). The rows it would carry:
+#
+#   "new floor plans should start with      -> HERE - the view TYPE's default
+#    the Mechanical Plan template"
+#   "apply the view template to these       -> APPLY_VIEW_TEMPLATE - views that
+#    views"                                    already exist
+#   "which template do new plans get"       -> SELECT_VIEW_TEMPLATES, which
+#                                              reads every type's default
+#   "take the template off this view"       -> REMOVE_VIEW_TEMPLATE - a view,
+#                                              not its type
+#
+# QUESTIONS ABOUT ONE VIEW'S TEMPLATE ARE NEVER HERE. check-routing
+# (2026-12-20) ranks this card first on three sentences that
+# REPORT_VIEW_TEMPLATE_CONTROL declares - identity still answers them there,
+# and before this card REMOVE_VIEW_TEMPLATE out-ranked it on the same three:
+#
+#   "which template is on this view"         -> REPORT_VIEW_TEMPLATE_CONTROL
+#   "is this view on a template"             -> REPORT_VIEW_TEMPLATE_CONTROL
+#   "what is the view template of this view" -> REPORT_VIEW_TEMPLATE_CONTROL
+
+# These sentences were written by the agent that made the card on 2026-12-20,
+# not quoted from a modeller.
+utterances:
+  - new floor plans should start with the Mechanical Plan view template
+  - change which view template new views get
+  - the view template applied to new views of this type
+  - change the default view template for new plans
+  - new views of this type should start with no view template
