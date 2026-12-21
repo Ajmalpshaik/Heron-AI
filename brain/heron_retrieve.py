@@ -1041,12 +1041,18 @@ def find(store, text, revit=None, limit=5, ceiling=None):
     words of a question is still a write, so under a ceiling it falls through
     to the ranked search over what is left - and if nothing below the ceiling
     matches, the answer is "nothing", which is the honest one.
+
+    A CAPABILITY WRITTEN BY ITS NAME IS THAT CAPABILITY OR NOTHING (row
+    5b-2240). A name with its underscores is somebody naming one tool, so when
+    a wall leaves that tool out the answer says which wall - never the nearest
+    other tool, which for ADD_FAMILY_CONNECTOR was a delete. The same words
+    with spaces are a sentence, and fall through as before.
     """
     SEARCH.ensure_tables(store)
-    allowed, _ = eligible(store, revit, ceiling=ceiling)
+    allowed, left_out = eligible(store, revit, ceiling=ceiling)
     keep = set(row["id"] for row in allowed)
 
-    fid, status = SEARCH.short_circuit(store, text)
+    fid, status = SEARCH.short_circuit(store, text, keep)
     if fid and fid in keep:
         # ROW 127, AND IT IS THE SAME CALL THE OTHER SEAM MAKES. The status
         # here comes from the INDEX, and `heron_lookup` turns it into *"so it
@@ -1056,6 +1062,19 @@ def find(store, text, revit=None, limit=5, ceiling=None):
         # authority; `may_run_unasked` asks both and can only ever withhold.
         allowed, told = SEARCH.may_run_unasked(fid, status)
         return SEARCH.Answer("identity", fid, autorun=allowed, note=told)
+
+    moved = None if fid else SEARCH.merged_into(store, text, keep)
+    if moved and moved[2] in keep:
+        return SEARCH.Answer("identity", moved[2], note=SEARCH.merged_note(moved))
+
+    if "_" in text:
+        named = moved[2] if moved else SEARCH.by_name(store, text, keep)[0]
+        if named:
+            why = [e.reason for e in left_out if e.id == named]
+            return SEARCH.Answer(
+                "nothing", note="%s names one tool%s, and it is not offered here: %s"
+                % (SEARCH.as_capability(text),
+                   ", merged into %s" % moved[1] if moved else "", "; ".join(why)))
 
     fid, hits = SEARCH.recall(store, text)
     if fid and fid in keep:

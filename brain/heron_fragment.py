@@ -1033,6 +1033,13 @@ def need_notes(path):
     heron_bridge_client.fragment_needs is: a comment is not data to a YAML
     parser. Anything unreadable gives {} - a note missing is the state before
     this existed, never a wrong note.
+
+    A NOTE STOPS AT A COMMENT LINE THAT STARTS WITH `HISTORY`. What is above it
+    is what somebody typing the value must know, and is served; from it to the
+    next key is why the value came to be this way - versions, rows, what an
+    earlier version did - which is kept in the card for whoever edits it and
+    sent to nobody. The longest notes were mostly that, a page of it on every
+    lookup that reached the card.
     """
     try:
         with io.open(path, encoding="utf-8") as handle:
@@ -1048,7 +1055,7 @@ def need_notes(path):
     # after any note above it. The rule below `type:` is unchanged.
     notes, pending = {}, []
     under, dash = None, 0               # the need whose `- name:` was the last line, and its dash's indent
-    in_contract = in_needs = False
+    in_contract = in_needs = history = False
     for raw in lines:
         line = raw.rstrip()
         stripped = line.strip()
@@ -1056,6 +1063,8 @@ def need_notes(path):
             continue
         indent = len(line) - len(line.lstrip())
         comment = stripped.startswith("#")
+        if not comment:
+            history = False             # a key line ends the run it was in
         if indent == 0 and not comment:
             if in_needs:
                 break
@@ -1076,11 +1085,15 @@ def need_notes(path):
             said = stripped.lstrip("#").strip()
             # Below the name only when indented past its dash - a comment at
             # the dash's own indent opens the next need's note, as before.
-            if under is not None and indent > dash:
+            if under is not None and indent <= dash:
+                under, history = None, False
+            history = history or re.match(r"HISTORY\b", said) is not None
+            if history:
+                continue
+            if under is not None:
                 if said:
                     notes[under] = (notes[under] + " " + said) if notes.get(under) else said
             else:
-                under = None
                 pending.append(said)
             continue
         under = None
@@ -1436,8 +1449,8 @@ class Fragment(object):
         NO PROOF AT ALL COUNTS THE SAME, FOR A CARD THAT CLAIMS ONE - row
         5b-1154. This returned False whenever `proof:` was missing, five lines
         under the sentence above, so a card edited to `heron-status: PROVEN`
-        with no proof read as fresh and passed D-117's gate at run time:
-        nothing was recorded, so nothing could have moved. A PROVEN or
+        with no proof read as fresh and passed the run-time gate D-117 had
+        (D-249 ended it): nothing was recorded, so nothing could have moved. A PROVEN or
         PRODUCTION card with no proof, an empty one, or one that is not a
         mapping is stale. A DRAFT with none is not - it claims nothing, so
         there is nothing to have gone stale.
@@ -1474,8 +1487,7 @@ class Fragment(object):
     def proof_build_state(self, current):
         """(state, changed, recorded) for the Revit in front - see `build_state`.
 
-        A flag, never a gate: `proof_is_stale` and the D-117 refusal are left
-        exactly as they were. `recorded` is what the proof holds for this
+        A flag, never a gate, and `proof_is_stale` does not ask it. `recorded` is what the proof holds for this
         release, so a caller can say what it was taken on.
         """
         now = built_on_of(current) or {}
@@ -1977,7 +1989,7 @@ RELEASE_REQUIRED = ("release", "date", "by", "model", "positive_case",
 # or the false alarm D-30's fingerprint was built to avoid.
 #
 # NOT PART OF `proof_is_stale`. That question is answered from the fragment's
-# files alone, anywhere, and the D-117 gate refuses on it. Which add-in and
+# files alone, anywhere - a label since D-249. Which add-in and
 # which Revit are in front is known only where a Revit is connected, so the
 # comparison takes the build in front as an argument (`build_state`) and its
 # answer is a flag where it is asked, never a refusal - D-174, the owner's

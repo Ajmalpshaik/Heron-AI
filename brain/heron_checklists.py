@@ -1566,19 +1566,29 @@ def starter(name=None):
 def usable(fragments):
     """
     Which capabilities a check can use today, read from the cards - so no
-    document types a list that goes stale: PROVEN or PRODUCTION, a proof that
-    still describes the code, declared READ or ANALYZE, and at least one output
-    that reads as a number. For each, (capability, number outputs, ids
-    outputs, what it reads from the selection), sorted by capability.
+    document types a list that goes stale: every card still in the library,
+    declared READ or ANALYZE, with at least one output that reads as a number.
+    For each, (capability, number outputs, ids outputs, what it reads from the
+    selection, what is said about its proof), sorted by capability.
+
+    A STATUS IS A LABEL AND GATES NOTHING (D-249), so a DRAFT read is listed -
+    a run takes it, and its row says so. The last item is "PROVEN",
+    "PRODUCTION", or the words to say beside one that is not proven.
 
     `fragments` is heron_fragment.load_all()'s answer (it needs PyYAML, so it
     is asked for only by --fragments, never by the store or the run).
     """
     import heron_fragment as FRAGMENT
+    import heron_search as SEARCH
     found = []
     for frag in fragments:
-        if str(frag.status or "").upper() not in ("PROVEN", "PRODUCTION") or frag.proof_is_stale():
+        status = str(frag.status or "").upper()
+        if status in SEARCH.RETIRED_FRAGMENTS:
             continue
+        if status not in ("PROVEN", "PRODUCTION"):
+            status = "%s - not proven yet" % (status or "no status")
+        elif frag.proof_is_stale():
+            status = "%s, but its code changed since its proof" % status
         if str(frag.data.get("risk") or "").upper() not in READS:
             continue
         provides = frag.provides()
@@ -1588,7 +1598,7 @@ def usable(fragments):
         ids = [p.get("name") for p in provides if ids_kind(p.get("type"))]
         selection = [n.get("name") for n in frag.needs() if FRAGMENT.need_source(n) == "fragment"
                      and str(n.get("optional")).strip().lower() != "true"]
-        found.append((frag.data.get("capability"), numbers, ids, selection))
+        found.append((frag.data.get("capability"), numbers, ids, selection, status))
     return sorted(found)
 
 
@@ -1601,8 +1611,10 @@ def main(argv):
         import heron_fragment as FRAGMENT
         loaded, _problems = FRAGMENT.load_all()
         rows = usable(loaded.values())
-        for capability, numbers, ids, selection in rows:
+        for capability, numbers, ids, selection, status in rows:
             print("%-38s rule on: %s" % (capability, ", ".join(numbers)))
+            if status not in ("PROVEN", "PRODUCTION"):
+                print("%-38s %s: it runs, and its row in the report says so" % ("", status))
             if ids:
                 print("%-38s ids in:  %s" % ("", ", ".join(ids)))
             if selection:

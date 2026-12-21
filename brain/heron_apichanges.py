@@ -265,8 +265,12 @@ def calls(code, member):
       fragments contain and which belongs to a type none of them name -
       back into a question about one type.
 
-    Both together still OVER-report and never under-report, which is the
-    direction that costs an author a look rather than a broken release.
+    Both together mostly OVER-report, which is the direction that costs an
+    author a look rather than a broken release. They can also MISS one: a
+    call through a property whose type the file never names
+    (`element.Id.IntegerValue` with no `ElementId` anywhere), and a call
+    inside an interpolated string, which `unquoted` takes out. The compiler
+    is what catches both.
     """
     parts = str(member).split(".")
     if len(parts) < 2:
@@ -439,8 +443,9 @@ def _unjudged(found, release, removed):  # noqa: C901
         "after comments are stripped and after the version branches that "
         "are dead for %s are dropped. It still OVER-reports: two types "
         "can share a member name, and System.Reflection's ParameterType "
-        "is not the Revit Definition's. It does not under-report, "
-        "which costs an author a look rather than a broken release. "
+        "is not the Revit Definition's. It can MISS one too: a call "
+        "through a property whose type the file never names, or one "
+        "inside an interpolated string, so `clear` is not a proof. "
         "tools/check-fragments-compile.py is the answer; this is the "
         "warning that comes before it." % release,
         "NOTHING WAS FIXED. The answer names the fragments and the "

@@ -85,7 +85,7 @@ output:
       Always non-empty. That whether the change is SAFE was not decided
       here; that the ladder is HERON-KRN-CAP-005's, bound rather than
       copied, with MODIFY's position looked up; which fields hold a
-      credential-shaped value, or that none of the six known shapes
+      credential-shaped value, or that none of the known shapes
       appeared - which is not the same as there being no credential;
       that below MODIFY is not a pass, or that the fingerprint was
       recomputed rather than trusted; and that what a named tool can

@@ -295,13 +295,14 @@ contract:
   needs:
     - name: doc
       type: Document
-    # The reference plane or level the face lies on - "Neck Top". VERSION 10:
-    # OPTIONAL. Left out (empty), form= and facing= together name the face and
-    # the plane is taken from the form's own flat face pointing that way - its
-    # outermost, or with at= the one through that point. Left out with either
-    # of them missing, nothing is made. `absent: ""` binds it empty, as
-    # SAVE_DOCUMENT's documentPath does (row 5b-2065): without it a string
-    # left out is refused as a value the caller supplies.
+    # The reference plane or level the face lies on - "Neck Top". Left out
+    # (empty), form= and facing= together name the face and the plane is taken
+    # from the form's own flat face pointing that way - its outermost, or with
+    # at= the one through that point. Left out with either of them missing,
+    # nothing is made.
+    # HISTORY. VERSION 10: OPTIONAL. `absent: ""` binds it empty, as
+    # SAVE_DOCUMENT's documentPath does (row 5b-2065): without it a string left
+    # out is refused as a value the caller supplies.
     - name: facePlane
       type: string
       source: request
@@ -311,21 +312,22 @@ contract:
     # Cold Water", "Sanitary", "Fire Protection Wet", "Fire Protection Other",
     # "Other Pipe", "Power Balanced", "Global" ("Global pipe" where the
     # category does not say). A bare "Other" is refused - "Other Pipe" for a
-    # pipe, "Other Air" for a duct (row 5b-433).
+    # pipe, "Other Air" for a duct.
+    # HISTORY. The bare "Other" is row 5b-433.
     - name: system
       type: string
       source: request
     # The parameters that size it, comma separated: two for a rectangular
     # duct port (width first, then height), one for a round duct or a pipe
-    # (the diameter), none for an electrical connector. Each is a Length, or
-    # (version 8) a Duct Size for a duct connector or a Pipe Size for a pipe
-    # connector. For an electrical connector TYPE IT EMPTY - sizeParameters=""
-    # - and never the word "none": "none" is read as the name of a parameter
-    # and refused ('"none" is not a parameter of this family'). Measured
-    # 2026-11-28 on Revit 2020, runs wf-20261128-061316-0031-a533 (refused)
-    # and wf-20261128-061322-0032-72ef (kept); row 5b-2076's test, issue #1492.
-    # ROW 5b-2110 (issue #1567): MAY BE LEFT OUT. An electrical connector takes
-    # no size, so left out is the same as typed empty - the C# reads
+    # (the diameter), none for an electrical connector. Each is a Length, a
+    # Duct Size for a duct connector or a Pipe Size for a pipe connector. For an
+    # electrical connector LEAVE IT OUT or type it empty - sizeParameters="" -
+    # and never the word "none": "none" is read as the name of a parameter and
+    # refused ('"none" is not a parameter of this family').
+    # HISTORY. Duct Size and Pipe Size are version 8. Measured 2026-11-28 on
+    # Revit 2020, runs wf-20261128-061316-0031-a533 (refused) and
+    # wf-20261128-061322-0032-72ef (kept); row 5b-2076's test, issue #1492.
+    # ROW 5b-2110 (issue #1567): MAY BE LEFT OUT - the C# reads
     # `(sizeParameters ?? "")`. `absent: ""` binds it empty, as facePlane's
     # does (row 5b-2065): without it a string left out is refused as a value
     # the caller supplies. Contract only - impl/ did not move.
@@ -334,39 +336,42 @@ contract:
       source: request
       optional: true
       absent: ""
-    # VERSION 12 (row 5b-2278): the number Revit's Select by ID shows is taken
-    # as well as the unique id.
-    # VERSION 6 (#1029). The unique id(s) of the form(s) whose face takes the
-    # connector, as the form tools give them back, commas between. Only those
-    # forms' own faces on `facePlane` count, and of joined or cut geometry
-    # only a combination one of them is in. An id that is not a solid form of
-    # this family is refused by name. Left out ("none"): every solid form's
-    # face counts, version 5 exactly. VERSION 10: with facePlane left out,
-    # needed - with facing= it names the face, and the plane is its own.
+    # The unique id(s) of the form(s) whose face takes the connector, as the
+    # form tools give them back, or the number Revit's Select by ID shows,
+    # commas between. Only those forms' own faces on `facePlane` count, and of
+    # joined or cut geometry only a combination one of them is in. An id that is
+    # not a solid form of this family is refused by name. Left out ("none"):
+    # every solid form's face counts. With facePlane left out it is needed -
+    # with facing= it names the face, and the plane is its own.
+    # HISTORY. VERSION 6 (#1029); left out is version 5 exactly. The plane from
+    # the form is version 10; the Select by ID number is version 12 (row
+    # 5b-2278).
     - name: form
       type: string
       source: request
       optional: true
       absent: none
-    # VERSION 6 (#1029). The way the face points out of its solid - up, down,
-    # left, right, front or back, or +Z, -Z, -X, +X, -Y, +Y, the words
-    # `connector` gives back. Only a face pointing that way counts. Left out
-    # ("none"): a face pointing any way counts, version 5 exactly. VERSION 10:
-    # with facePlane left out, needed - the form's outermost face pointing
-    # this way takes the connector.
+    # The way the face points out of its solid - up, down, left, right, front
+    # or back, or +Z, -Z, -X, +X, -Y, +Y, the words `connector` gives back. Only
+    # a face pointing that way counts. Left out ("none"): a face pointing any
+    # way counts. With facePlane left out it is needed - the form's outermost
+    # face pointing this way takes the connector.
+    # HISTORY. VERSION 6 (#1029); left out is version 5 exactly. The plane from
+    # the form is version 10.
     - name: facing
       type: string
       source: request
       optional: true
       absent: none
-    # VERSION 7 (#1029). The connector's centre, "X, Y, Z" in millimetres -
-    # the centre a refusal lists for each face, taken as it prints it ("X 0,
-    # Y 0, Z 884 mm") or as three bare numbers. Only a face whose centre lies
-    # within 1 mm of it counts; a point more than 1 mm off `facePlane` is
-    # refused. Left out ("none"): a face anywhere on the plane counts.
-    # VERSION 10: with facePlane left out, at= picks which of the form's
-    # faces pointing facing= gives the plane - the one whose plane holds the
-    # point within 1 mm - in place of the outermost; none there is refused.
+    # The connector's centre, "X, Y, Z" in millimetres - the centre a refusal
+    # lists for each face, taken as it prints it ("X 0, Y 0, Z 884 mm") or as
+    # three bare numbers. Only a face whose centre lies within 1 mm of it
+    # counts; a point more than 1 mm off `facePlane` is refused. Left out
+    # ("none"): a face anywhere on the plane counts. With facePlane left out, at=
+    # picks which of the form's faces pointing facing= gives the plane - the one
+    # whose plane holds the point within 1 mm - in place of the outermost; none
+    # there is refused.
+    # HISTORY. VERSION 7 (#1029); the plane from the form is version 10.
     - name: at
       type: string
       source: request

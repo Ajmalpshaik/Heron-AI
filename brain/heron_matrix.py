@@ -244,17 +244,6 @@ def proven_releases(frag):
     return found, sorted(stale)
 
 
-def recorded_releases(frag):
-    """Every release a proof or an entry names, stale entries included.
-
-    What `accept --release` and `batch-prove --release` read, through
-    `proven_releases`: a release whose entry went stale is recorded and may be
-    proved again; one whose evidence still stands may not.
-    """
-    found, stale = proven_releases(frag)
-    return sorted(set(found) | set(stale))
-
-
 def build_matrix(library=None, evidence=UNSET, tfm=None):
     """One cell per fragment per release, plus why each cell says what it does."""
     library = library if library is not None else list(HF.load_all()[0].values())

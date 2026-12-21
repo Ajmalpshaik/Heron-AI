@@ -377,6 +377,27 @@ def main():
                   "heron_conflict and heron_research all say `not a flag "
                   "this tool has` and exit 2")
 
+        print("\n11. A REAL QUESTION IS NEVER ANSWERED FROM THE DEMO")
+        # HERON_KNOWLEDGE is unset on a modeller's PC, and that alone made
+        # main() build an invented company and answer 30mm out of it.
+        place = SCOPE.knowledge_dir
+        SCOPE.knowledge_dir = lambda *a, **k: home
+        os.environ.pop("HERON_KNOWLEDGE", None)
+        said = _io.StringIO()
+        real = []
+        import tempfile as _temp
+        made = _temp.mkdtemp
+        _temp.mkdtemp = lambda *a, **k: real.append(1) or made(*a, **k)
+        try:
+            with _ctx.redirect_stdout(said):
+                CMP.main(["how thick is duct insulation"])
+        finally:
+            _temp.mkdtemp = made
+            SCOPE.knowledge_dir = place
+            os.environ["HERON_KNOWLEDGE"] = home
+        check(not real and "DEMO" not in said.getvalue(),
+              "with a question and no HERON_KNOWLEDGE, no made-up standard is "
+              "built - the store the PC has is read")
     finally:
         if was is None:
             os.environ.pop("HERON_KNOWLEDGE", None)

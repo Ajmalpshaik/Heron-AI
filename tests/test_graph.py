@@ -324,7 +324,15 @@ def main():
                   "it shares the capability instead - a change is now survivable")
 
             print()
-            print("4. A skill's requirement is the ONE stored edge")
+            print("4. A skill's requirement is read from its file, and one no "
+                  "file carries is the ONE stored edge")
+            import heron_skill as SKILL
+            on_disk = [s.id for s in SKILL.load_all()[0].values()
+                       if "FILTER_ELEMENTS_BY_CATEGORY" in s.needs()]
+            named = [s for s, _c in shared["skills_affected"]]
+            check(on_disk and set(on_disk) <= set(named),
+                  "with nothing stored, every skill whose file needs the "
+                  "capability is named (%d) - it named none" % len(on_disk))
             G.skill_needs(store, "select-ducts", "FILTER_ELEMENTS_BY_CATEGORY")
             got = G.impact(store, "FRG-ELE-001")
             check(("select-ducts", "FILTER_ELEMENTS_BY_CATEGORY")

@@ -498,9 +498,14 @@ def main(argv):
     question = " ".join(words) or "how thick should duct insulation be"
 
     made = None
-    if not os.environ.get("HERON_KNOWLEDGE"):
+    if not words and not os.environ.get("HERON_KNOWLEDGE"):
         # A COMPANY STANDARD TO CITE, so the demo shows the found path
         # rather than only the honest empty one. Thrown away afterwards.
+        #
+        # ONLY WHEN NOTHING WAS ASKED. HERON_KNOWLEDGE is unset on a
+        # modeller's own PC, where the store has its usual place - so a real
+        # question was answered from this invented company, 30mm and all,
+        # and nothing said so. A question reads the real store.
         import shutil
         import tempfile
         made = tempfile.mkdtemp(prefix="heron-company-")
@@ -523,6 +528,9 @@ def main(argv):
                       source_trust="company")
         SEARCH.index_chunks(store)
         store.close()
+        print("\nDEMO - no question was given, so this asks one of a made-up "
+              "company standard.\nIt is nobody's number. Ask a question to "
+              "read your own.")
 
     try:
         answer = ask(question, subject=subject, stage=stage)

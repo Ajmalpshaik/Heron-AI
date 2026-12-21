@@ -389,9 +389,15 @@ UNVERIFIED = "UNVERIFIED - Heron has not read the source"
 # citation missing its edition has to be reported as MISSING AN EDITION and not
 # as "not a citation" - which is a different sentence and a different fix.
 _EDITION = re.compile(r"\b(?:19|20)\d{2}\b")
+# A LOCATOR CARRIES A NUMBER, OR ONE CAPITAL LETTER, OR A ROMAN NUMERAL. Until
+# 2026-12-21 any word after "section" was taken as one, so "QCS 2014 section
+# that covers ducts" and "ISO 19650-2:2018 requires partitions" both came back
+# WELL FORMED - a citation nobody can look up, reported as one they can.
 _LOCATOR = re.compile(
     r"\b(?:clause|section|sub-?clause|sub-?section|table|figure|appendix|"
-    r"annex|part|paragraph|item)\s*\.?\s*[0-9a-z]+(?:[.\-][0-9a-z]+)*", re.I)
+    r"annex|part|paragraph|item)"
+    r"(?:\s*\.?\s*(?=[0-9a-z.\-]*\d)[0-9a-z]+(?:[.\-][0-9a-z]+)*"
+    r"|\s+(?-i:[A-Z]|[IVX]{2,5})\b)", re.I)
 _BARE_LOCATOR = re.compile(r"\b\d+(?:\.\d+){1,}\b")
 # WHO ISSUED IT, AND - JUST AS OFTEN - WHAT IT IS CALLED.
 #

@@ -68,16 +68,17 @@ WHAT IT REFUSES TO DO, AND WHY EACH ONE IS HERE
   ESTABLISHED rather than filled in.
 - **Never calls two fragments a second route because their names look alike.**
   Retrieval similarity is not evidence: FIND_DEAD_ENDS and CHECK_FLOW_DIRECTION
-  rank within 0.003 of each other and reach nothing like the same fact. The rule
-  rule was tried, measured and dropped - see section 2, which records why. It
+  rank within 0.003 of each other and reach nothing like the same fact. A
+  structural rule was tried, measured and dropped - section 2 records why. It
   offers the bridge's own operations instead, and otherwise says so plainly.
 - **Never marks a fragment it could not run.** Measured off disk on 2026-09-06,
   279 of the 349 fragments there were then need a value only a person's sentence
   carries (a category, a name, a distance), and there is no route for those.
   They are listed, per fragment, with the value they are waiting for.
 - **Never touches the write path.** `run_fragment_read` opens no transaction. A
-  fragment at anything other than `risk: READ` is out of scope until Phase 1 is
-  proven, and `plan` will not schedule one.
+  fragment at anything other than `risk: READ` is out of `plan`'s scope, and it
+  will not schedule one: tools/batch-prove.py runs those, and their records are
+  judged and signed here as any other.
 """
 
 import argparse
@@ -133,7 +134,7 @@ FROM_SELECTION = "FROM_SELECTION"  # a person selects, and it runs
 FROM_CHAIN = "FROM_CHAIN"        # a producer fragment must run first, in the same batch
 NEEDS_VALUES = "NEEDS_VALUES"    # needs something only the user's sentence carries
 UNREACHABLE = "UNREACHABLE"      # needs a value nothing in the library provides
-WRITE_PATH = "WRITE_PATH"        # not risk: READ - out of scope entirely
+WRITE_PATH = "WRITE_PATH"        # not risk: READ - never scheduled by `plan`
 PROVED = "PROVED"                # already carries a proof that still stands
 RE_PROVE = "RE_PROVE"            # PROVEN, but the code moved under the proof
 
@@ -187,8 +188,8 @@ def route_for(frag, table):
     """(route, note). How this fragment could be run today, in one word and one line."""
     if frag.data.get("risk") != "READ":
         return WRITE_PATH, ("risk: %s - run_fragment_read opens no transaction, "
-                            "so this is out of scope until Phase 1 is proven"
-                            % frag.data.get("risk"))
+                            "so this plan cannot run it: tools/batch-prove.py "
+                            "does" % frag.data.get("risk"))
 
     if frag.status in HF.NEEDS_PROOF:
         if frag.proof_is_stale():
@@ -1006,7 +1007,7 @@ def contract_of(frag):
 
     `names` is WHAT TO JUDGE, so the fragment's own working values are dropped;
     `roles` is only the names carrying an explicit `role:`, so a name the author
-    said nothing about still reaches the naming patterns.
+    said nothing about - which validation refuses - is judged as a result.
 
     HERE RATHER THAN IN tools/batch-prove.py, where it used to live alone. Two
     callers need it now - the batch runner and `accept` - and a rule with two
@@ -1904,10 +1905,10 @@ def _evidence_refusal(slug, frag, proof):
 
     # ALREADY PROVEN, AND THE PROOF STILL DESCRIBES THE CURRENT CODE. Signing
     # again overwrites a good proof with an identical one and buys nothing -
-    # and it is ROW 44'S COMPLAINT ARRIVING FROM THE OTHER SIDE. `accept` does
-    # not delete the draft it consumed, so a proved fragment keeps a draft file
-    # sitting in `brain/proof-drafts/` for ever, and anything that offers up
-    # "every draft on disk" offers it again.
+    # and it is ROW 44'S COMPLAINT ARRIVING FROM THE OTHER SIDE. `accept`
+    # deletes the draft it consumed, but a draft made again afterwards stays in
+    # `brain/proof-drafts/`, and anything that offers up "every draft on disk"
+    # offers it again.
     #
     # Measured 2026-09-13, by walking straight into it: an audit of all 72
     # drafts reported 16 ready to sign, and NINE of those were already PROVEN -
@@ -2346,16 +2347,10 @@ def implementation_changed_after(frag):
 # READ IT BEFORE RUNNING ANYTHING - some fragments have already failed for
 # reasons that have nothing to do with the fragment.
 #
-# AND KNOW WHAT IT CANNOT TELL YOU, which is more than the brief assumed. Read
-# on 2026-09-06 from the add-in's own writer: RevitDispatcher records `op`,
-# `session`, `document`, `error` and `ms`. It does NOT record which fragment
-# ran. So 285 `run_fragment_read` entries say that a fragment ran and whether it
-# worked, and nothing at all about WHICH - failures cannot be attributed, and no
-# amount of reading fixes that.
-#
-# The fix is one field in RevitDispatcher.Record and it needs a Windows build,
-# so it is named here rather than half-done: until it lands, this reads as
-# op-level history and says so.
+# AND KNOW WHAT IT CANNOT TELL YOU. RevitDispatcher writes the `fragment` a run
+# was for since 2026-09-07; a line from before that, and a request it refused
+# before running anything, names none. So the failures that name one are listed
+# by fragment, and how many do not is said beside them.
 #
 # The path is passed in. brain/ does not resolve %APPDATA% - only HeronPaths.cs
 # and the bridge client may (tools/check-structure.py), and that rule is what
@@ -2382,7 +2377,7 @@ def read_audit(paths):
 
 
 def summarise_audit(entries):
-    ops, failures = {}, {}
+    ops, failures, by_fragment = {}, {}, {}
     for entry in entries:
         op = entry.get("op") or "(none)"
         ok = bool(entry.get("ok"))
@@ -2390,13 +2385,17 @@ def summarise_audit(entries):
         if not ok:
             reason = entry.get("error") or "(no error recorded)"
             failures[reason] = failures.get(reason, 0) + 1
+            name = entry.get("fragment")
+            if name:
+                by_fragment[name] = by_fragment.get(name, 0) + 1
     return {
         "entries": len(entries),
         "ok": len([e for e in entries if e.get("ok")]),
         "failed": len([e for e in entries if not e.get("ok")]),
         "by_op": ops,
         "by_error": failures,
-        "attributable_to_a_fragment": 0,
+        "by_fragment": by_fragment,
+        "attributable_to_a_fragment": sum(by_fragment.values()),
     }
 
 
@@ -2578,10 +2577,18 @@ def main(argv=None):
             print("What failed:")
             for err in sorted(summary["by_error"], key=lambda k: -summary["by_error"][k]):
                 print("  %-40s %d" % (err[:40], summary["by_error"][err]))
-        print("")
-        print("NONE of these can be attributed to a fragment. The add-in records")
-        print("the operation, not which fragment ran under it - so this is")
-        print("op-level history and cannot say which fragment failed.")
+        named = summary["by_fragment"]
+        if named:
+            print("")
+            print("Which fragment failed:")
+            for name in sorted(named, key=lambda k: (-named[k], k)):
+                print("  %-40s %d" % (name[:40], named[name]))
+        nameless = summary["failed"] - summary["attributable_to_a_fragment"]
+        if nameless:
+            print("")
+            print("%d failure(s) name no fragment: another operation, a request"
+                  % nameless)
+            print("refused before it ran, or a line written before 2026-09-07.")
         return 0
 
     parser.print_help()                                      # pragma: no cover

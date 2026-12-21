@@ -80,10 +80,10 @@ percent-encoded (`_encode`): ";" "|" "%", both kinds of quote and the four
 curly single quotes PowerShell also takes as quotes, "$", the backtick and
 the backslash. The card decodes every %XX (Uri.UnescapeDataString, UTF-8).
 
-WHILE THE CARD IS DRAFT the value travels on a Windows command line, which
-holds 32,767 characters, so a DRAFT command above MOST_COMMAND_CHARS is not
-printed: the modeller splits the file. Once the card is PROVEN, revit_change
-carries the value, up to MOST_VALUE_CHARS.
+revit_change carries the value whatever the card's status (D-249), up to
+MOST_VALUE_CHARS; a longer list is split into files. Until D-249 a DRAFT card's
+value went on a Windows command line instead, which is why the quotes, "$", the
+backtick and the backslash are encoded too: one safe line wherever it is typed.
 """
 
 from __future__ import print_function
@@ -100,7 +100,7 @@ import zipfile
 import xml.etree.ElementTree as ET
 
 # The card this reader writes for, and its folder - what the chat is told to
-# run, and the status the server reads before it says how (D-117, D-119).
+# run, and whose status the server reads for the answer to say (D-249).
 CARD = "CREATE_SHEETS"
 CARD_FOLDER = "create-sheets"
 
@@ -108,12 +108,8 @@ CARD_FOLDER = "create-sheets"
 MOST_ROWS = 1000
 # The bridge reads one mebibyte a line with the card's source beside the
 # value - heron_mcp_server._apply_table refuses its table at 700,000. This
-# leaves room for the card. It bounds the PROVEN route, revit_change.
+# leaves room for the card.
 MOST_VALUE_CHARS = 600000
-# A Windows command line holds 32,767 characters (CreateProcess). The DRAFT
-# route - the command-line preview and try-once - carries the whole value on
-# one, so a command above this is refused and the file split.
-MOST_COMMAND_CHARS = 30000
 # A spreadsheet part larger than this, unpacked, is not a sheet register.
 MOST_PART_BYTES = 8 * 1024 * 1024
 # What the chat is shown of any one list, and of header cells in a refusal.
@@ -888,26 +884,6 @@ def card_value(register):
     return ";".join(lines)
 
 
-def _powershell(text):
-    """One single-quoted PowerShell argument. _encode has already taken every
-    quote, "$", backtick and backslash out of the value; the doubling is for
-    anything typed round it."""
-    return "'" + text.replace("'", "''") + "'"
-
-
-def draft_commands(value, needs_title_block):
-    """(preview command, try-once command), or None when either is longer
-    than a Windows command line safely holds (MOST_COMMAND_CHARS)."""
-    title = " --set 'titleBlockName=...'" if needs_title_block else ""
-    base = ("python mcp/client/heron_bridge_client.py %s " + CARD_FOLDER + " --set "
-            + _powershell("sheets=" + value).replace("%", "%%"))
-    preview = (base % "fragment") + " --write --set previewOnly=true" + title
-    once = (base % "try-once") + title
-    if max(len(preview), len(once)) > MOST_COMMAND_CHARS:
-        return None
-    return preview, once
-
-
 def chat_answer(register, status=None, most_shown=40):
     """What heron_sheet_list says: what was read, every problem (cut at
     MOST_LINES), the sheets, and the values for CREATE_SHEETS - the value
@@ -964,6 +940,7 @@ def chat_answer(register, status=None, most_shown=40):
         out.append("%s is %s - not proven yet (D-249): it runs as a proven tool does; "
                    "check the sheets it made in the model." % (CARD, state))
     return "\n".join(out)
+
 
 def main(argv):
     # Rows 5b-2041 to 5b-2044: print safely on a cp1252 console.

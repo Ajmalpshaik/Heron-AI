@@ -53,8 +53,9 @@ THE REST IS HERON-SKL-CRE-002's SHAPE, ONE LAYER DOWN
 -------------------------------------------------------
 Required fields derived from heron_fragment.REQUIRED rather than listed.
 Enters at DRAFT and the author gets no say. Never overwrites. And the
-capability must be free - 360 fragments hold 360 distinct capabilities
-today, so a second claim on one is a collision rather than a variant.
+capability must be free - every live card has one of its own, which
+`heron_duplicates.py --library` counts, so a second claim on one is a
+collision rather than a variant.
 """
 
 from __future__ import annotations
@@ -230,8 +231,8 @@ def author(draft, report, cases=None, into=None):
         if str(card.get("capability") or "").strip() == capability:
             return {"authored": False, "refused": "CAPABILITY_TAKEN",
                     "by": str(card.get("id") or "").strip(),
-                    "why": "'%s' already provides %s. 360 fragments hold "
-                           "360 distinct capabilities today, so a second "
+                    "why": "'%s' already provides %s. Every live card has "
+                           "a capability of its own, so a second "
                            "claim on one is a collision rather than a "
                            "variant - and the Matcher finds a provider by "
                            "capability, so two would make its answer "

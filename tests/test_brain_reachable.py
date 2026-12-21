@@ -855,11 +855,11 @@ def main():
                   "then edits - in that order %s" % at)
             check(notes is not None and all(
                       word in steps for word in (
-                          "5b-520", "#570", "Ajmal PS", "try-once",
-                          "D-119", "D-121")),
+                          "5b-520", "#570", "Ajmal PS", "D-249",
+                          "A DRAFT capability runs as a PROVEN one does")),
                   "and names the two proof drafts and who signs, and says that "
-                  "while the edit's card is DRAFT it runs only through try-once, "
-                  "on a saved model")
+                  "a DRAFT edit runs as a PROVEN one does - until D-249 it ran "
+                  "only through try-once, on a saved model")
             check(notes is not None and "EVERY note it is handed" in steps,
                   "and that a whole-wording set goes to one note, never to "
                   "the view's whole set")

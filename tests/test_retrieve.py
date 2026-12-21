@@ -23,6 +23,8 @@ WHAT IT PROVES
   9. A question's risk ceiling is a wall as well (D-128): a write that
      declares the question's exact words is not offered under it, a view
      change is, and with only writes matching the answer is nothing.
+ 10. A capability asked for by its own NAME is that capability, on the whole
+     library - never the nearest other tool, which was a delete (row 5b-2240).
 """
 
 import os
@@ -146,6 +148,79 @@ def question_ceiling():
         finally:
             only.close()
     finally:
+        shutil.rmtree(home, ignore_errors=True)
+        os.environ.pop("HERON_KNOWLEDGE", None)
+    print()
+
+
+def exact_names():
+    """Section 10 - row 5b-2240, on the real library: heron_lookup sent
+    ADD_FAMILY_CONNECTOR and SET_FAMILY_CONNECTOR_ROLES to
+    REMOVE_FAMILY_CONNECTOR, a delete, by the words they share."""
+    print("10. A CAPABILITY'S OWN NAME IS THAT CAPABILITY - row 5b-2240")
+    home = tempfile.mkdtemp(prefix="heron-retrieve-names-")
+    os.environ["HERON_KNOWLEDGE"] = home
+    import heron_scope as SCOPE
+    import heron_search as SEARCH
+    import heron_embed as EMBED
+    import heron_retrieve as R
+    SCOPE.rebuild()
+    store = SCOPE.open_scope(SCOPE.GLOBAL)
+    try:
+        SEARCH.index(store)
+        EMBED.index(store)
+        rows = store.fragments()
+        capability = dict((r["id"], r["capability"]) for r in rows)
+        live = [r for r in rows if r["status"] not in SEARCH.RETIRED_FRAGMENTS]
+        retired = [r for r in rows if r["status"] in SEARCH.RETIRED_FRAGMENTS]
+
+        def said(name):
+            answer = R.find(store, name)
+            return answer, capability.get(answer.fragment_id)
+
+        for spelt in ("ADD_FAMILY_CONNECTOR", "add_family_connector",
+                      "Add family connector"):
+            answer, got = said(spelt)
+            check(got == "ADD_FAMILY_CONNECTOR" and answer.route == "identity",
+                  "%r reaches ADD_FAMILY_CONNECTOR by identity (%s, %s)"
+                  % (spelt, got, answer.route))
+        wrong = [(r["capability"], said(r["capability"])[1]) for r in live
+                 if said(r["capability"])[1] != r["capability"]]
+        check(live and not wrong, "every live name reaches itself (%d asked, wrong: %s)"
+              % (len(live), wrong[:5]))
+
+        lives = set(r["capability"] for r in live)
+        odd = []
+        for r in retired:
+            answer, got = said(r["capability"])
+            if (answer.route != "identity" or answer.autorun or got not in lives
+                    or got not in answer.note):
+                odd.append((r["capability"], answer.route, got))
+        check(retired and not odd,
+              "every retired name offers the tool it was merged into, says so, and "
+              "does not run it (%d asked, wrong: %s)" % (len(retired), odd[:5]))
+
+        add(store, "FRG-QA-910", "BEND_THE_WIDGET", "put a bend in it",
+            risk="MODIFY", revit="2024")
+        add(store, "FRG-QA-911", "DELETE_THE_WIDGET", "delete the widget bend",
+            risk="MODIFY", revit="2020,2024")
+        SEARCH.index(store, force=True)
+        EMBED.index(store, force=True)
+        for kw, why in (({"revit": "2020"}, "declared for Revit 2024"),
+                        ({"revit": "2024", "ceiling": "EXECUTE"}, "asked as a question")):
+            answer = R.find(store, "BEND_THE_WIDGET", **kw)
+            check(answer.route == "nothing" and not answer.candidates
+                  and why in answer.note,
+                  "left out by a wall, a name offers no other tool and says which "
+                  "wall: %s" % answer.note)
+        answer = R.find(store, "bend the widget", revit="2020")
+        check(answer.route == "hybrid",
+              "the same words with spaces are a sentence, and are ranked as before")
+        check(SEARCH.as_capability("ducts") is None
+              and R.find(store, "NO_SUCH_TOOL_NAME").route != "identity",
+              "one word is never read as a name, and a name nothing has is ranked")
+    finally:
+        store.close()
         shutil.rmtree(home, ignore_errors=True)
         os.environ.pop("HERON_KNOWLEDGE", None)
     print()
@@ -386,7 +461,7 @@ def main():
             if answer.route == "hybrid":
                 check(not answer.autorun,
                       "and nothing runs off it - only an exact identity match "
-                      "on a PROVEN fragment may do that")
+                      "on a card still in the library may do that")
                 # TWO HONEST ANSWERS HERE, AND WHICH ONE APPEARS DEPENDS ON
                 # THE LIBRARY SIZE - so the check asks for either rather than
                 # for one wording.
@@ -496,6 +571,7 @@ def main():
     print()
 
     question_ceiling()
+    exact_names()
 
     if FAILURES:
         print("FAILED - %d check(s):" % len(FAILURES))

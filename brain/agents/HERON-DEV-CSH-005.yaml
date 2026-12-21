@@ -39,8 +39,8 @@ output:
     type: integer
     description: >
       How many catch everything - a bare catch, Exception or
-      SystemException. This is reported, never counted as a fault: 48 of
-      this repository's 74 are broad and a rule against them would be an
+      SystemException. This is reported, never counted as a fault: most
+      of this repository's are broad and a rule against them would be an
       agent correcting working code.
   narrow:
     type: integer
