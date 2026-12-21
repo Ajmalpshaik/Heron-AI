@@ -80,3 +80,7 @@ Revit runs version 7; `heron_bridge_client.py validate create-mep-runs` (its wri
 `python brain/heron_validate.py draft create-mep-runs --from <that record>`; `accept ... --by "Ajmal PS"`. TH1, TH3 and
 TH4 above are still open for the card's own changes; the real-model run above did not meet TH1 (no unit with duct
 connectors was involved).
+
+### Run 2026-12-21 - validate, Revit 2024 build 24.3.60.12, session 49052, add-in 0.5.0.0 (file b2caea9084635fc8), cards from main `dbff9e337`, scratch project `%TEMP%\heron-work\tests-1220\Scratch Project.rvt` (Systems-Default_Metric), never saved. Every test leg rolled back; setup kept in the scratch only.
+
+`validate create-mep-runs --write` with Supply Air / "Radius Elbows / Taps" / Level 1, tracking `runs` against `segments`: 1, 2 and 3 legs of 300x300 -> segments 1, 2, 3. Positive ok. Draft made with `heron_validate.py draft` (gap: no second route). **Waits for the owner's `accept ... --by "Ajmal PS"`.** TH1, TH3, TH4 and Revit 2020 still open.
