@@ -192,7 +192,7 @@ purpose: |
      -> LOCK_FORM_TO_PLANES (PROVEN). A part MEANT to follow the top is locked
         to Upper Ref. Level on purpose.
   3. A round section.
-     -> LABEL_FAMILY_RADIUS (PROVEN, version 8); LINK_FAMILY_PARAMETER (PROVEN, version 8) for a
+     -> LABEL_FAMILY_RADIUS (PROVEN, version 8); LINK_FAMILY_PARAMETER (DRAFT, version 9) for a
         form's own field.
 
   STAGE 6 - VOIDS AND ARRAYS
@@ -214,10 +214,10 @@ purpose: |
   STAGE 9 - MATERIALS AND GRAPHICS
   family-creation Stage 9 holds. A structural family adds:
   1. Its material, as a parameter a project sets.
-     -> LINK_FAMILY_PARAMETER (PROVEN, version 8), links Material=<material parameter>.
+     -> LINK_FAMILY_PARAMETER (DRAFT, version 9), links Material=<material parameter>.
   2. The 3D form where it should not show at Coarse.
      -> SET_FAMILY_FORM_VISIBILITY (PROVEN); DRAW_FAMILY_SYMBOLIC_LINES
-        (PROVEN), DRAW_FAMILY_FILLED_REGION (PROVEN) for a symbol;
+        (PROVEN), DRAW_FAMILY_FILLED_REGION (DRAFT) for a symbol;
         ADD_FAMILY_FLIP_CONTROL (PROVEN) where it must flip once placed.
 
   STAGES 10 TO 13 - VERIFICATION, FLEX, PROJECT TEST, SAVE

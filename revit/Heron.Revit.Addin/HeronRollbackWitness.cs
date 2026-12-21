@@ -130,6 +130,15 @@ namespace Heron.Revit.Addin
             internal readonly string Job;
             internal readonly string Label;
 
+            /// <summary>
+            /// True for a Publish job - a save, an export: what it does goes
+            /// OUTSIDE the model, and Revit adds no entry to its undo list for
+            /// it when it counted no element changed in it. Set by the job's
+            /// runner before the job starts; read by the keep, which tells the
+            /// undo guard (HeronUndoGuard.KeptNoEntry). False for everything else.
+            /// </summary>
+            internal bool SendsOut;
+
             // THE KEPT SAMPLE AS IT STOOD WHEN THIS JOB STARTED, already
             // narrowed to what resolved then, and copied, so what this job's
             // rollback is judged against cannot move under it.

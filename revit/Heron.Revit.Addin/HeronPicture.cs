@@ -39,9 +39,99 @@ namespace Heron.Revit.Addin
     ///   move already made for connectors (row 5b-1327), whose symbols drew
     ///   past the box and the picture was fitted to them. What lies wholly
     ///   inside the box stays as context.
+    ///
+    ///   A PICTURE FOLLOWS THE PINNED MODEL, NEVER THE WINDOW IN FRONT
+    ///   (Constitution 12b, issue session-20261220 S3). Revit exports an
+    ///   image of the model in front, so a chat pinned to a family whose
+    ///   modeller clicked the project was searched in the PROJECT: "There is
+    ///   no view called 'Sheet' in <the project>". `Pinned` names which open
+    ///   model the chat meant and where it stands; RevitCapture refuses,
+    ///   naming both models, when it is not the one in front.
     /// </summary>
     internal static class HeronPicture
     {
+        /// <summary>One open model, as the pin rule needs it - no Revit type.</summary>
+        internal sealed class OpenModel
+        {
+            internal OpenModel(string title, string path, bool inFront)
+            {
+                Title = title ?? "";
+                Path = path ?? "";
+                InFront = inFront;
+            }
+
+            internal readonly string Title;
+            internal readonly string Path;
+            internal readonly bool InFront;
+        }
+
+        /// <summary>Where the model a chat is pinned to stands among the open ones.</summary>
+        internal enum PinState
+        {
+            /// <summary>The request named no model: take the one in front, as before.</summary>
+            NoPin,
+            /// <summary>The pinned model is the one in front.</summary>
+            InFront,
+            /// <summary>The pinned model is open, and another is in front.</summary>
+            Behind,
+            /// <summary>No open model matches the pin.</summary>
+            NotOpen,
+            /// <summary>Two open models share the pinned title and no path told them apart.</summary>
+            Ambiguous,
+        }
+
+        /// <summary>
+        /// Which open model a request's `document` (title) and `documentPath`
+        /// name, and whether it is the one in front. The same matching
+        /// RevitFragment.Run does for a write: a saved model's path decides
+        /// alone (case-insensitive); with no path the title does, and two of
+        /// one title are ambiguous rather than a tie broken by order. `found`
+        /// is the matching model, or null.
+        /// </summary>
+        internal static PinState Pinned(string title, string path,
+                                        System.Collections.Generic.IList<OpenModel> open,
+                                        out OpenModel found)
+        {
+            found = null;
+            var hasPath = !string.IsNullOrEmpty(path);
+            if (!hasPath && string.IsNullOrEmpty(title)) return PinState.NoPin;
+
+            var matches = 0;
+            foreach (var one in open)
+            {
+                if (one == null) continue;
+                var same = hasPath
+                    ? one.Path.Length > 0
+                      && string.Equals(one.Path, path, StringComparison.OrdinalIgnoreCase)
+                    : string.Equals(one.Title, title, StringComparison.OrdinalIgnoreCase);
+                if (!same) continue;
+                found = one;
+                matches++;
+            }
+
+            if (matches > 1)
+            {
+                found = null;
+                return PinState.Ambiguous;
+            }
+            if (found == null) return PinState.NotOpen;
+            return found.InFront ? PinState.InFront : PinState.Behind;
+        }
+
+        /// <summary>
+        /// The refusal for a pinned model that is open but not in front: names
+        /// the pinned model and the one in front, and the two ways out.
+        /// </summary>
+        internal static string BehindSentence(string pinned, string front)
+        {
+            return "This chat is pinned to \"" + pinned + "\", and \"" + front + "\" is the model in "
+                 + "front in Revit now. Revit can only take a picture of the model in front, and "
+                 + "Heron will not look for the view in \"" + front + "\" instead of the one this chat "
+                 + "works on (Constitution 12b). NOTHING was pictured. Bring \"" + pinned + "\" to the "
+                 + "front in Revit and ask again - or, to work on \"" + front + "\", say 'use this "
+                 + "model' first.";
+        }
+
         /// <summary>
         /// The eight bytes every PNG starts with, then the IHDR chunk, whose
         /// first two fields are the width and the height, four bytes each,

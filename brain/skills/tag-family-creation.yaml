@@ -180,7 +180,7 @@ purpose: |
         its colour, weight and pattern CREATE_LINE_STYLE (PROVEN),
         familyCategory true (family-creation Stage 4).
   2. A filled or masked background.
-     -> DRAW_FAMILY_FILLED_REGION (PROVEN): a filled region type by name, or
+     -> DRAW_FAMILY_FILLED_REGION (DRAFT): a filled region type by name, or
         "masking", which Revit makes through its API only from 2024.
 
   STAGE 5 - FAMILY VERIFICATION

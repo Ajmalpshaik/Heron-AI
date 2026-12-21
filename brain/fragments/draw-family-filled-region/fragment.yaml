@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-FAM-012
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -23,7 +23,23 @@ capability: DRAW_FAMILY_FILLED_REGION
 # says which kind of document it drew in; it is no longer a refusal. The
 # proof below was version 1's and no longer described the code; DRAFT at the
 # time, until version 2 is proved.
-version: 2
+#
+# VERSION 3 (2026-12-20, FRAGMENT-ISSUES 5b-2313) - A SMALL ARC IS AN ARC, and
+# back to DRAFT. Measured 2026-12-20 on Revit 2024, a title block family's
+# "Sheet" view, dry runs: two semicircles of radius 0.5 mm (1.57 mm long each)
+# and "circle 1070,100 0.4" were refused "not an arc", because version 2
+# refused an arc whenever any two of its three points were closer than
+# Revit's shortest curve (0.78 mm). Now an arc is refused for Revit's own
+# three reasons only - Arc.Create's documented exceptions: its LENGTH under
+# ShortCurveTolerance, two of its points within VertexTolerance (Revit's
+# "considered coincident"), or its middle point within that tolerance of the
+# line through its ends. A straight side keeps the shortest-curve rule. "No
+# area" is measured against the vertex tolerance, not the shortest curve
+# squared. A curve Revit still will not make is caught before anything is
+# drawn and named with its loop in `refused`. Version 2 was PROVEN on
+# 2026-11-02 (the proof block below, kept as the record of what it proved);
+# its C# moved, so it is DRAFT until NEEDS-CHECKING Group TP is run (D-30).
+version: 3
 source: OFFICIAL
 risk: MODIFY
 
@@ -46,6 +62,10 @@ purpose: >
   **THE SAME SHAPE LANGUAGE AS THE FORM TOOLS**, millimetres in the plane's own
   two model coordinates, closed loops only, `|` between them - a loop inside
   another is a hole.
+  An arc is refused only for what Revit refuses it for (version 3): shorter
+  than Revit's shortest curve, two of its points in one place, or its three
+  points in a line - a semicircle of radius 0.5 mm is drawn. A curve Revit
+  still will not make is named with its loop, and nothing is drawn.
 
   **THE TYPE IS NAMED** - the family's own filled region type, "Solid Black",
   or "masking". A name the family does not hold is refused with the ones it
@@ -166,6 +186,13 @@ compatibility-note: >
   project view, the same call - and `View.RightDirection`, `UpDirection`,
   `Origin` and `ViewDirection` for a view at an angle, present 2020 through
   2027.
+  Version 3 reads `Application.VertexTolerance` beside
+  `ShortCurveTolerance`, both present 2020 through 2027 (the RevitAPI XML,
+  read 2026-12-20), and follows `Arc.Create(XYZ, XYZ, XYZ)`'s documented
+  exceptions, the same text 2020 and 2024: end points or the point on the
+  arc coincident, "Cannot create an arc", and a curve shorter than
+  ShortCurveTolerance. The tolerance Revit uses for "coincident" is not
+  documented there; VertexTolerance is the one it documents as such.
 
 # ROUTING - see SET_FAMILY_SETTINGS for the whole family-building table.
 #

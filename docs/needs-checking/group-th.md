@@ -48,3 +48,35 @@ The cases are in each card's `tests/cases.yaml` (`create-mep-runs` version 5, `r
 - **Still owed:** TH1's exact case (two runs onto a unit with two duct connectors, KEPT, with the run record's
   deleted count) - the 5b-2282 "2 deleted" question is not answered by a single air terminal; TH3/TH4
   (REPORT_CONNECTORS); Revit 2020 for version 5.
+
+### Run 2026-12-20 (evening), Revit 2024, the owner's real job model - NOT a proof; evidence for the owner to read (S6)
+
+**What this is.** Ajmal PS ran CREATE_MEP_RUNS on his real job model *QPDC-MCC-HVAC-M3D_R00_ajmal.al* (Revit 2024 build
+24.3.60.12, add-in 0.5.0.0 file 5d9ab12a362000b5), KEPT, and asked on the same day for the card to be proved. Recorded
+here from Heron's own run record on his PC (`heron_run_record`, run `wf-20261220-150137-0226-1e42`, 2026-12-20 15:01:38 UTC
+= 18:01 local) and the add-in log of that day. Job data stays local: only the model name and the counts are written here.
+Both this run and the FIT_MEP_JOINTS run (Group TI) predate D-248, when *save before unproven tools* was still on.
+
+| Item | His words | What the run record says |
+|---|---|---|
+| Pipes drawn | 34 pipes for 21 runs | **Same.** `runsDrawn` 21, `segments` 34, `sized` 34 of 34, `lengthMm` 28716.02, `problems` 0, `warnings` 0 |
+| Sizes | d25 to d50 | The record names d25, d32, d40 and d50 as drawn (d15 and d100 in it are neighbours already in the model). Heron cut each per-run list short in the record, so the size of every run cannot be read back from it - only that all 34 matched what was asked |
+| Kept | kept | **Same.** Record kind `kept`; type *FF - Steel Sch40 Threaded-Grooved*, system *FIRE_Wet Fire Sprinkler Pipe System_WFP*; 173 elements counted by the add-in (170 added, 3 modified, 0 deleted); `systemsRemoved` empty |
+| `joinEnds` | not mentioned | The run was made with `joinEnds` true and **`joined` was 0**: 42 run ends left open; the ones that landed on a head or a pipe were refused as a size change ("d15 and this is d25", "d100 and this is d50") - a size change is a fitting, not a joint. Nothing was wrongly joined |
+
+**The code that ran was version 6, not the card's version 7.** The run's answer carries `flexEnds` (version 6) and does
+not carry `transitions` (version 7, [commit a23ef7ad4](https://github.com/Ajmalpshaik/Heron-AI/commit/a23ef7ad4), merged
+the same day), so the add-in was running the version 6 fragment. **A proof of version 6 does not cover version 7** - D-30's
+staleness rule reads a proof whose fingerprint (impl/ plus the contract) differs from the card as STALE.
+
+**Why the card stays DRAFT in this change.** (1) The run is a kept production run, not a `heron_bridge_client.py validate`
+record: there is no tracked set (D-53) and no negative case, which D-30 says a proof is not a proof without. (2) It was
+version 6 code. (3) The owner's own signature is one step, `python brain/heron_validate.py accept create-mep-runs --by
+"Ajmal PS"`, after a validate run exists to accept - and `accept` stamps the fingerprint of the code on disk, so it
+must follow a run of that same code. Stamping it from this run would record a version 7 proof for code that was never run.
+
+**Owed, LOCAL, Revit 2024 (the owner's word is on record: "make it proven"):** deploy the current add-in and brain so
+Revit runs version 7; `heron_bridge_client.py validate create-mep-runs` (its write and tracking options are in that file's header; the inputs are in the card's `tests/cases.yaml`) on any model (it rolls back);
+`python brain/heron_validate.py draft create-mep-runs --from <that record>`; `accept ... --by "Ajmal PS"`. TH1, TH3 and
+TH4 above are still open for the card's own changes; the real-model run above did not meet TH1 (no unit with duct
+connectors was involved).
