@@ -134,6 +134,20 @@ def main():
               "list-levels shows 2 runs, 1 failed")
         check(found["unnamed_fragment_runs"] == 1,
               "the run naming no fragment is counted apart")
+        trail(workspace, [
+            u'{"at":"2026-12-01T10:00:00Z","op":"run_fragment_write","ok":false,'
+            u'"fragment":"rename-views","error":"fragment_threw","ms":9}',
+            u'{"at":"2026-12-01T10:00:01Z","op":"run_fragment_publish","ok":true,'
+            u'"fragment":"export-pdf","ms":9}',
+            u'{"at":"2026-12-01T10:00:02Z","op":"run_fragment_write","ok":false,'
+            u'"error":"model_in_use","ms":1}',
+        ])
+        changes = GAPS.analyse(GAPS.read(workspace)[0])
+        check(changes["per_fragment"].get("rename-views", {}).get("failed") == 1
+              and "export-pdf" in changes["per_fragment"],
+              "a tool that CHANGES the model is named too - only reads were")
+        check(changes["refusals"]["model_in_use"] == 1,
+              "and a model another chat holds is a refusal Heron was right to make")
         check("" not in found["per_fragment"] and None not in found["per_fragment"],
               "and never becomes a nameless bucket in the ranking")
 
