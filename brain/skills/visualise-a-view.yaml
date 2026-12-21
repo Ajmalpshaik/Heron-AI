@@ -202,7 +202,7 @@ purpose: |
        afternoon, never noon. WHY: at noon the sun is high, shadows are short
        and straight down, and every face looks the same; a lower sun gives
        long shadows that show depth.
-       -> REPORT_LOCATION (PROVEN) reads the site.
+       -> REPORT_LOCATION (DRAFT) reads the site.
        -> SET_PROJECT_LOCATION (PROVEN) sets it for the WHOLE project - an
           Admin change, asked on its own, never as part of this.
        -> SET_SUN_SETTINGS (PROVEN) sets a Still study on a date and time.

@@ -163,7 +163,7 @@ purpose: |
           phase it is demolished in.
        -> SET_SELECTION (PROVEN), through revit_show, with show, to put them
           on screen.
-       -> REPORT_DESIGN_OPTIONS (PROVEN): whether the model has design options at
+       -> REPORT_DESIGN_OPTIONS (DRAFT): whether the model has design options at
           all, and how many elements sit in each.
        -> REPORT_ELEMENT_DEPENDENCIES (PROVEN): what each extra would take
           with it - tags, hosted elements, dimensions - by name. Its

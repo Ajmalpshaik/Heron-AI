@@ -104,7 +104,7 @@ purpose: |
      -> REPORT_PROJECT_INFORMATION (PROVEN); revit_levels for the levels and
         grids already there; LIST_WORKSETS (PROVEN) - which also says whether
         the model is workshared at all; LIST_LINKED_MODELS (PROVEN);
-        REPORT_LOCATION (PROVEN).
+        REPORT_LOCATION (DRAFT).
   4. Collect every value, asked for once: Project Information, the file to
      link and how it is placed, where the coordinates come from, each
      level's name and height, the grid's bays and names, each workset's name.
@@ -155,7 +155,7 @@ purpose: |
      modeller gives; a setting left out is left alone.
      -> SET_PROJECT_LOCATION (PROVEN, Admin).
   4. Verify: the site, the base point and the survey point as they now read.
-     -> REPORT_LOCATION (PROVEN).
+     -> REPORT_LOCATION (DRAFT).
   Report: where the coordinates came from, before and after.
 
   STAGE 4 - LEVELS AND GRIDS
@@ -201,7 +201,7 @@ purpose: |
   1. Stage 0 item 3's reads again, each beside what was asked for.
      -> REPORT_PROJECT_INFORMATION (PROVEN); revit_levels and LIST_GRIDS
         (PROVEN); LIST_WORKSETS (PROVEN); LIST_LINKED_MODELS (PROVEN) with
-        CHECK_LINK_COORDINATES (PROVEN, a read); REPORT_LOCATION (PROVEN).
+        CHECK_LINK_COORDINATES (PROVEN, a read); REPORT_LOCATION (DRAFT).
   2. Anything the set-up added that Revit warns about.
      -> READ_MODEL_WARNINGS (PROVEN).
   3. The save, checked by the file's time (Stage 0 item 2).
