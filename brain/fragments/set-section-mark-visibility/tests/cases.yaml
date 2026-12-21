@@ -15,6 +15,11 @@ positive:
       its mark BACK. The unhide runs first every time, which is what stops a
       drawing losing marks over months
 
+  # VERSION 2, 2026-12-21. NOT RUN. Version 1 answers shown 0 to both.
+  - given: the plan after a kept run that hid five marks, onSheetsOnly false
+    expect: shown 5, hidden 0, and the five marks drawn in the plan again
+  - given: the same plan, one of the five sections now on a sheet, onSheetsOnly true
+    expect: shown 1 - that mark - and hidden 4
   - given: a second view
     expect: >
       it untouched. Hiding here is one view's override
