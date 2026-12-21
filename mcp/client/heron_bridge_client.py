@@ -4767,7 +4767,7 @@ def cmd_release():
         report_mismatched(mismatched)
         return 1
 
-    for index, bridge in enumerate(live):
+    for index, bridge in enumerate(live, 1):
         print(describe(bridge, index))
         # The model's own Revit thread answers this one, so it is given the
         # wait batch-prove gives it, not the bridge-only two seconds.
@@ -4866,7 +4866,7 @@ def cmd_stop(session=None):
 
     borrowed = bool(os.environ.get("HERON_CLIENT_ID"))
     failed = 0
-    for index, bridge in enumerate(live):
+    for index, bridge in enumerate(live, 1):
         # The configured wait, not a literal of its own: the add-in answers
         # `stop_session` at once, so a shorter one would buy nothing, and
         # tests/test_config_and_health.py keeps literals to `release`.
