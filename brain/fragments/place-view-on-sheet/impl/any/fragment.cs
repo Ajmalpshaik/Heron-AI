@@ -3,6 +3,18 @@
 // `refused`, `swapped`, `notDone`, `placedCount`, `distinctPositions`,
 // `sheetProblem`, `layout` and `placedAt` behind.
 //
+// VERSION 6 (2026-12-21) - A PANEL SCHEDULE GOES ON A SHEET. It is neither a
+// view with a viewport nor an ordinary schedule: it has a call of its own,
+// PanelScheduleSheetInstance.Create, and its place is set after, by Origin.
+// Version 5 asked Revit's viewport question of it and refused it with no
+// reason, while CREATE_PANEL_SCHEDULES sends the modeller here for exactly
+// this. Placed at the point, or its grid cell; read back in `placedAt`, with
+// the box it covers, because the reference does not say which corner Origin
+// is. A panel schedule TEMPLATE, and a split or segment asked of one, are
+// refused by name, and so is the swap - on either side of it.
+// AND EVERY REFUSAL SAYS WHY: a view Revit will not put on the sheet was only
+// an id in `refused`; `notDone` now names it, and the sheet it is on already.
+//
 // VERSION 5 (2026-11-01, FRAGMENT-ISSUES row 5b-1367, NEEDS-CHECKING Group
 // KK) - SPLIT A SCHEDULE AND PLACE ITS SEGMENTS, on the placing job only.
 // Both new inputs are declared with the absent word "none", so every caller
@@ -69,7 +81,7 @@
 //   own refusal or a placement that made nothing is said in `notDone`.
 //
 // VERSION 3, REVIEW FIX OF 2026-11-01 - THE VIEWS MAY BE HANDED ON, as
-// PLACE_VIEWS_ON_SHEET took them: `elements`, from FIND_UNPLACED_VIEWS or a
+// PLACE_VIEWS_ON_SHEET took them: `elements`, from FIND_VIEWS' unplaced or a
 // selection, is used ONLY WHEN `views` NAMES NONE. An explicit `views` list
 // always wins and `elements` is then not read at all, so a selection can
 // never add a view the caller did not name. Of what is handed on, each
@@ -167,14 +179,14 @@ if (!namedAny && elements != null)
         refused.AddRange(notViews);
         notDone.Add(notViews.Count + " of the elements handed on are not views and were not placed - "
             + "ids " + string.Join(", ", notViews.Select(id => id.ToString()).ToArray())
-            + ". Only views go on a sheet; name them in views, or hand on what FIND_UNPLACED_VIEWS found.");
+            + ". Only views go on a sheet; name them in views, or hand on what FIND_VIEWS found unplaced.");
     }
 }
 
 bool noViews = chosen.Count == 0;
 if (noViews)
     notDone.Add("No view was named and none was handed on, so nothing was done. Name the views, "
-        + "or select them, or run FIND_UNPLACED_VIEWS first.");
+        + "or select them, or run FIND_VIEWS with placement unplaced first.");
 
 bool replacing = oldViewId != null && oldViewId != ElementId.InvalidElementId;
 
@@ -285,8 +297,52 @@ else if (!replacing)
         // so the grid is sized to the views that will place and a refused one
         // leaves no hole (VERSION 3).
         var placeable = new List<View>();
+
+        // VERSION 6: where a view Revit will not place already sits, looked up
+        // once and only when something is refused.
+        Dictionary<ElementId, string> sheetOfView = null;
+        Func<View, string> whyNot = view =>
+        {
+            if (view.IsTemplate) return "it is a view TEMPLATE, and a template never goes on a sheet";
+            if (view is ViewSheet) return "it is a sheet, and a sheet cannot go on a sheet";
+            if (sheetOfView == null)
+            {
+                sheetOfView = new Dictionary<ElementId, string>();
+                foreach (var port in new FilteredElementCollector(doc).OfClass(typeof(Viewport)).Cast<Viewport>())
+                {
+                    var on = doc.GetElement(port.SheetId) as ViewSheet;
+                    if (on != null) sheetOfView[port.ViewId] = on.SheetNumber;
+                }
+            }
+            string number;
+            return sheetOfView.TryGetValue(view.Id, out number)
+                ? "it is already on sheet " + number + ", and a view goes on one sheet only. Duplicate it "
+                  + "and place the copy"
+                : "Revit does not allow this view on a sheet, and gives no reason";
+        };
+
         foreach (var view in chosen)
         {
+            // VERSION 6: a panel schedule has its own call, so the viewport
+            // question below is not its question either.
+            var asPanel = view as PanelScheduleView;
+            if (asPanel != null)
+            {
+                string whyPanel = null;
+                if (asPanel.IsPanelScheduleTemplate() || view.IsTemplate)
+                    whyPanel = "is a panel schedule TEMPLATE, not a panel's schedule, so it was not placed.";
+                else if (splitAsked)
+                    whyPanel = "is a panel schedule, and splitInto and segment are for an ordinary schedule. "
+                        + "Nothing was placed for it - leave them out and it is placed whole.";
+                if (whyPanel == null) placeable.Add(view);
+                else
+                {
+                    refused.Add(view.Id);
+                    notDone.Add("'" + view.Name + "' " + whyPanel);
+                }
+                continue;
+            }
+
             // VERSION 4: A SCHEDULE GOES ON AS A ScheduleSheetInstance, not a
             // viewport, so CanAddViewToSheet - which answers no for every
             // schedule - is not its question. A schedule TEMPLATE has nothing
@@ -353,6 +409,7 @@ else if (!replacing)
             if (!Viewport.CanAddViewToSheet(doc, sheetId, view.Id))
             {
                 refused.Add(view.Id);
+                notDone.Add("'" + view.Name + "' was not placed - " + whyNot(view) + ".");
                 continue;
             }
             placeable.Add(view);
@@ -402,10 +459,65 @@ else if (!replacing)
             layout += " A schedule hangs from its TOP-LEFT corner, so its corner is at the "
                     + (placeable.Count == 1 && pointGiven ? "point" : "cell's centre")
                     + " and it grows down and to the right; a view's viewport is CENTRED on it.";
+        if (placeable.Any(v => v is PanelScheduleView))
+            layout += " A panel schedule is put with its own origin there - placedAt says what it covers.";
 
         for (int i = 0; i < placeable.Count; i++)
         {
             var view = placeable[i];
+
+            // VERSION 6: a panel schedule. Made first, moved after - Create
+            // takes no point - and one that cannot be moved does not stay
+            // wherever Revit first put it.
+            if (view is PanelScheduleView)
+            {
+                PanelScheduleSheetInstance panel = null;
+                try
+                {
+                    panel = PanelScheduleSheetInstance.Create(doc, view.Id, target);
+                    if (panel == null)
+                    {
+                        refused.Add(view.Id);
+                        notDone.Add("'" + view.Name + "' on sheet " + target.SheetNumber
+                            + " - Revit reported no error and placed nothing.");
+                        continue;
+                    }
+                    panel.Origin = slots[i];
+                }
+                catch (Exception ex)
+                {
+                    var left = "";
+                    if (panel != null)
+                    {
+                        try { doc.Delete(panel.Id); }
+                        catch (Exception) { left = " It is STILL on the sheet, id " + panel.Id + "."; }
+                    }
+                    refused.Add(view.Id);
+                    notDone.Add("'" + view.Name + "' on sheet " + target.SheetNumber + " - Revit refused: "
+                        + revitSaid(ex) + "." + left);
+                    continue;
+                }
+
+                placed.Add(panel.Id);
+                XYZ origin = null;
+                BoundingBoxXYZ covers = null;
+                try
+                {
+                    doc.Regenerate();
+                    origin = panel.Origin;
+                    covers = panel.get_BoundingBox(target);
+                }
+                catch (Exception) { }
+                noteLanding(sheetId, origin);
+                placedAt.Add("'" + view.Name + "' on sheet " + target.SheetNumber
+                    + (origin == null ? " - placed, and its position could not be read back"
+                        : string.Format(" at {0:0.#} mm, {1:0.#} mm from the sheet origin - its own origin",
+                            origin.X * 304.8, origin.Y * 304.8))
+                    + (covers == null ? ""
+                        : string.Format(", covering {0:0.#} to {1:0.#} mm across and {2:0.#} to {3:0.#} mm up",
+                            covers.Min.X * 304.8, covers.Max.X * 304.8, covers.Min.Y * 304.8, covers.Max.Y * 304.8)));
+                continue;
+            }
 
             // VERSION 4, from PLACE_SCHEDULE_ON_SHEET. A schedule's point is its
             // instance's TOP-LEFT corner, read back from the instance itself -
@@ -552,7 +664,12 @@ else if (!replacing)
 
                 // A null back without an exception is the silent no-op shape this
                 // repository has met on the move and parameter paths. Never counted.
-                if (viewport == null) refused.Add(view.Id);
+                if (viewport == null)
+                {
+                    refused.Add(view.Id);
+                    notDone.Add("'" + view.Name + "' on sheet " + target.SheetNumber
+                        + " - Revit reported no error and placed nothing.");
+                }
                 else
                 {
                     placed.Add(viewport.Id);
@@ -566,12 +683,14 @@ else if (!replacing)
                             target.SheetNumber, centre.X * 304.8, centre.Y * 304.8));
                 }
             }
-            catch (Exception)
+            catch (Exception ex)
             {
                 // Accepted the question, refused the act. One view's problem,
                 // and it must not cost the others - the transaction belongs to
                 // the caller and letting this out would roll back their work.
                 refused.Add(view.Id);
+                notDone.Add("'" + view.Name + "' on sheet " + target.SheetNumber + " - Revit refused: "
+                    + revitSaid(ex) + ".");
             }
         }
     }
@@ -621,6 +740,12 @@ else
     else if (newView is ViewSheet)
         stop = "'" + newView.Name + "' is a sheet, and a sheet cannot go on a sheet. Nothing "
              + "was changed.";
+    else if (oldView is PanelScheduleView || newView is PanelScheduleView)
+        // VERSION 6: said by name - it has no viewport, so it would otherwise
+        // read as "not on any sheet".
+        stop = "'" + (oldView is PanelScheduleView ? oldView : newView).Name + "' is a panel schedule, and "
+             + "Heron does not swap one yet - place the new one and delete the old one from the sheet. "
+             + "Nothing was changed.";
     else if ((oldView is ViewSchedule) != (newView is ViewSchedule))
         stop = "'" + oldView.Name + "' and '" + newView.Name + "' are not the same kind - one "
              + "is a schedule and the other is not, and a schedule sits on a sheet by its "
