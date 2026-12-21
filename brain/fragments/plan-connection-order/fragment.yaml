@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-ELE-010
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,12 @@ semantic-identity: "what order should I connect these in"
 kind: action
 domain: revit.geometry
 capability: PLAN_CONNECTION_ORDER
-version: 1
+# VERSION 2 (2026-12-21): with `groupKeys`, mode chain now links one group to the
+# next (a "JUMP" link, as continuous does) and counts that length. Version 1
+# left it out of `links` and `totalLengthMm`, so the cable read short by every
+# run between rooms. Ungrouped, tree and continuous are unchanged. Found reading
+# the code, NOT RUN in Revit; the proof below is version 1's, ungrouped.
+version: 2
 source: OFFICIAL
 risk: ANALYZE
 
