@@ -171,6 +171,24 @@ namespace Heron.Activity.TestHost
                 Check(big.Ids.Count == HeronActivity.MostIds && big.IdsTotal == HeronActivity.MostIds + 20,
                       "at most " + HeronActivity.MostIds + " ids a row, the total kept beside them");
 
+                Check(HeronActivity.SelectTip(big).Contains("the first " + HeronActivity.MostIds + " of this change's "
+                                                            + (HeronActivity.MostIds + 20))
+                      && HeronActivity.SelectTip(newest).Contains("this change's 3 element(s)"),
+                      "and Select says it picks the first of them, not that they are all of them");
+
+                Console.WriteLine();
+                Console.WriteLine("6. when a change was made: a clock time is only enough for today");
+                var made = newest.AtUtc.Value.ToLocalTime();
+                Check(HeronActivity.When(newest, made.Date.AddHours(23))
+                          == made.ToString("HH:mm", System.Globalization.CultureInfo.InvariantCulture),
+                      "today's change: the clock time");
+                Check(HeronActivity.When(newest, made.Date.AddDays(1)).StartsWith("12 Nov 2026 ", StringComparison.Ordinal)
+                      || made.Date != new DateTime(2026, 11, 12),
+                      "yesterday's change: the date as well, so it never reads as today's - found: "
+                      + HeronActivity.When(newest, made.Date.AddDays(1)));
+                Check(HeronActivity.When(new HeronActivity.Row(), DateTime.Now) == "",
+                      "a record with no time: nothing, never a made-up one");
+
                 Console.WriteLine();
                 if (Failures.Count > 0)
                 {

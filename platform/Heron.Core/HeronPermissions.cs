@@ -484,9 +484,9 @@ namespace Heron.Core
         }
 
         /// <summary>
-        /// The word on the ribbon button for a level's own switch. Admin and
-        /// Publish are both the level's name and the button's label, on
-        /// purpose: the refusal, the button and the setting all say one word.
+        /// The word in Heron's Settings for a level's own switch. Admin and
+        /// Publish are both the level's name and the switch's label, on
+        /// purpose: the refusal and the switch say one word.
         /// </summary>
         private static string SwitchName(HeronRisk risk)
         {

@@ -276,7 +276,7 @@ namespace Heron.Revit.Addin
     /// never on the way off; a window that could not be drawn is asked again
     /// plainly, never taken as an answer; the picture follows the setting
     /// read back, not the one attempted; NO TRANSACTION and no element - it
-    /// edits a file in the user's own data folder.
+    /// sets a switch held in this Revit's memory (D-166).
     /// </summary>
     internal static class HeronSwitchToggle
     {
@@ -604,24 +604,6 @@ namespace Heron.Revit.Addin
     }
 
     /// <summary>
-    /// Free this model - D-141. Frees the model IN FRONT from the chat that
-    /// holds it, whichever chat that is, so another chat can use it at once.
-    ///
-    /// The owner asked for it on 2026-10-18 beside his design: one model, one
-    /// chat at a time, and chat 2 never has to close chat 1. A hold also ends
-    /// when that chat says it is done, after bridge.modelHoldMinutes quiet
-    /// minutes, and when the model closes; this is the person at the machine
-    /// deciding sooner.
-    ///
-    /// IT CHANGES NO ELEMENT, so it opens no transaction and asks nothing
-    /// first: it frees a claim, and the chat that held it simply asks again -
-    /// it is never cut off mid-job, because a job holds Revit's thread and
-    /// this button runs on that same thread, between jobs. NO SUCCESS POPUP
-    /// (the ribbon skill): the add-in log says what was freed. Greyed on the
-    /// start screen by Revit's own rule for a command with no availability
-    /// class - with no model open there is nothing to free.
-    /// </summary>
-    /// <summary>
     /// COMMANDS - opens the Heron panel of saved commands (docs/49), a row in
     /// the Heron button's menu like Free this model, never a ribbon button of
     /// its own (D-150: the ribbon holds three things). It only shows the
@@ -680,6 +662,24 @@ namespace Heron.Revit.Addin
         }
     }
 
+    /// <summary>
+    /// Free this model - D-141. Frees the model IN FRONT from the chat that
+    /// holds it, whichever chat that is, so another chat can use it at once.
+    ///
+    /// The owner asked for it on 2026-10-18 beside his design: one model, one
+    /// chat at a time, and chat 2 never has to close chat 1. A hold also ends
+    /// when that chat says it is done, after bridge.modelHoldMinutes quiet
+    /// minutes, and when the model closes; this is the person at the machine
+    /// deciding sooner.
+    ///
+    /// IT CHANGES NO ELEMENT, so it opens no transaction and asks nothing
+    /// first: it frees a claim, and the chat that held it simply asks again -
+    /// it is never cut off mid-job, because a job holds Revit's thread and
+    /// this button runs on that same thread, between jobs. NO SUCCESS POPUP
+    /// (the ribbon skill): the add-in log says what was freed. Greyed on the
+    /// start screen by Revit's own rule for a command with no availability
+    /// class - with no model open there is nothing to free.
+    /// </summary>
     [Transaction(TransactionMode.Manual)]
     [Regeneration(RegenerationOption.Manual)]
     public sealed class FreeModelCommand : IExternalCommand
@@ -931,13 +931,14 @@ namespace Heron.Revit.Addin
     /// <summary>
     /// Heron's Settings - D-150. Opens the window that holds the four switches
     /// the ribbon used to carry: Changes, Admin, Publish and Ask to Keep - and,
-    /// since D-150's amendment of 2026-11-08, the Companion's.
+    /// since, Ask to Delete's (D-197) and the Companion's (D-150's amendment
+    /// of 2026-11-08).
     ///
     /// EACH ROW RUNS ITS SWITCH'S OWN COMMAND, unchanged: WriteToggleCommand,
     /// AdminToggleCommand, PublishToggleCommand, AskToKeepToggleCommand,
-    /// CompanionToggleCommand. They
-    /// read nothing from commandData, so they are called here as they were
-    /// called from the ribbon - the same question on the way to the risky
+    /// AskToDeleteToggleCommand, CompanionToggleCommand. They read nothing
+    /// from commandData, so they are called here as they were called from the
+    /// ribbon - the same question on the way to the risky
     /// side, the same plain fallback when a window cannot draw, the same file.
     /// The window is modal, so every toggle still runs on Revit's thread,
     /// inside this command.
@@ -1016,7 +1017,7 @@ namespace Heron.Revit.Addin
                         ? HeronApplication.KeepAskingIcon : HeronApplication.KeepNotAskingIcon,
                     Toggle = () => Run(new AskToKeepToggleCommand()),
                 },
-                // THE SIXTH ROW - D-197: Ask to Delete, beside Ask to Keep. Held
+                // THE FIFTH ROW - D-197: Ask to Delete, beside Ask to Keep. Held
                 // in this Revit's memory and ON at every start; safe ON, so its
                 // colour is Ask to Keep's.
                 new HeronSetting
@@ -1034,7 +1035,7 @@ namespace Heron.Revit.Addin
                 // NO "SAVE BEFORE UNPROVEN TOOLS" ROW since D-250 (the owner,
                 // 2026-12-21): the row D-247 put here is gone, and a tool's
                 // run never waits for a saved model.
-                // THE FIFTH ROW - D-150's amendment of 2026-11-08: the
+                // THE SIXTH ROW - D-150's amendment of 2026-11-08: the
                 // Companion's switch left the arrow under its ribbon button and
                 // sits here with the others. Read from the SHARED setting, not
                 // this Revit's cached copy, because another Revit may have
@@ -1100,10 +1101,11 @@ namespace Heron.Revit.Addin
     /// work again on a second press.
     ///
     /// NOTHING CALLS THIS TODAY. The ribbon button was removed on
-    /// 2026-09-06 (D-46), so this command is reachable from nowhere and
-    /// HeronStop can no longer be switched on by anybody. The class is
-    /// kept deliberately, not by oversight: it is the whole trigger side
-    /// of the stop, and one PushButtonData in HeronApplication.BuildRibbon
+    /// 2026-09-06 (D-46), so this command is reachable from nowhere. A chat
+    /// can still stop Heron - the bridge's `stop` operation, D-129 - and a
+    /// restart of Revit is what clears that (D-130). The class is kept
+    /// deliberately, not by oversight: it is the button's half of the stop,
+    /// and one PushButtonData in HeronApplication.BuildRibbon
     /// puts it back. Read D-46 before deleting it.
     ///
     /// It was a ribbon button rather than a chat command because of WHEN it

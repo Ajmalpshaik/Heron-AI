@@ -52,9 +52,11 @@ namespace Heron.Installer
     /// only those processes the two laid over each other. Claude's own shell
     /// is such a child - which is where an AI runs heron-install from.
     ///
-    /// SO AN INSTALL RUN FROM IN THERE LANDS WHERE NOTHING ELSE LOOKS.
-    /// Reasoned from what row 5b-416 measured on the owner's laptop on
-    /// 2026-10-10, NOT tried: the add-in's files go under
+    /// SO AN INSTALL RUN FROM IN THERE CAN LAND WHERE NOTHING ELSE LOOKS.
+    /// Which folder a write reaches depends on which folders are there already
+    /// (measured on the owner's laptop on 2026-10-17, row 5b-1066), so the
+    /// refusal says "can" and stays. The reasoning, from what row 5b-416
+    /// measured there on 2026-10-10: the add-in's files go under
     /// %APPDATA%\Autodesk\Revit\Addins, Revit is not a child of the app, and
     /// would never see them; `pip install --user` puts the packages in the
     /// copy only, which is exactly row 5b-417. Both doors therefore refuse to
@@ -91,7 +93,7 @@ namespace Heron.Installer
         public const string Refusal =
             "Heron was not installed. This is running inside the Claude app (the Microsoft Store " +
             "build), which keeps its own private copy of AppData: an add-in installed from here " +
-            "would land where Revit never looks, and Heron's Python packages where your own " +
+            "can land where Revit never looks, and Heron's Python packages where your own " +
             "terminal cannot see them. Nothing was changed. Close this, then double-click " +
             "HeronInstaller.exe in the Heron folder from File Explorer - or run heron-install " +
             "from a terminal you opened yourself, outside Claude. Claude sees what is installed " +

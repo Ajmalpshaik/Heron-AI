@@ -17,26 +17,24 @@ using Microsoft.Win32.SafeHandles;
 namespace Heron.Installer
 {
     /// <summary>
-    /// THE ONLY TWO PLACES THIS ASSEMBLY REACHES WINDOWS, and neither has
-    /// ever been run.
+    /// The one way this assembly starts another program.
     ///
-    /// Both adapters shell out to PowerShell rather than doing the work
+    /// Both of the first adapters shell out to PowerShell rather than doing the work
     /// themselves, and that is R-31 rather than laziness. The two rules they
     /// need - which Revit is installed and open, and how to copy a product
     /// into the Addins folder - are already written and proven in
     /// tools\HeronRevit.ps1 and tools\deploy-addin.ps1. A second copy of
     /// either is two rules, and two rules is one that goes stale.
     ///
-    /// NOT RUNNABLE ON THE MACHINE THIS WAS WRITTEN ON. It is Linux with no
-    /// PowerShell, so not one line below has executed. Everything the engine
-    /// DECIDES is tested against fakes; everything these two DO is owed a run
-    /// on the owner's PC. Saying so here rather than in a note somewhere, so
-    /// the next reader cannot mistake a compile for a proof.
+    /// NOT RUNNABLE WHERE HERON IS DEVELOPED, which is Linux with no
+    /// PowerShell. Everything the engine DECIDES is tested against fakes;
+    /// what these DO has run only on the owner's machines, first on
+    /// 2026-09-21. platform/README.md lists the runs and the rows still owed.
     ///
     /// TWO MORE SINCE 2026-10-17, at the end of this file, for the one-step
     /// install: ProcessProgramRunner runs Python for PythonSetup, through the
     /// same Start below, and WindowsClaudeAppLook reads, never writes, what
-    /// ClaudeAppCopy needs. Neither has run on Windows either.
+    /// ClaudeAppCopy needs. Both ran on the owner's laptop that day - Group EP.
     /// </summary>
     internal static class PowerShellRunner
     {
@@ -228,7 +226,7 @@ namespace Heron.Installer
     /// <summary>
     /// Asks tools\HeronRevit.ps1 which Revit is installed and which is open.
     ///
-    /// NOT RUN - see PowerShellRunner. Needs Windows.
+    /// Needs Windows - see PowerShellRunner for where it has run.
     /// </summary>
     public sealed class PowerShellRevitEnvironment : IRevitEnvironment
     {
@@ -416,7 +414,7 @@ namespace Heron.Installer
     /// comes from here, never from a special folder resolved in this assembly
     /// (tools/check-structure.py refuses that).
     ///
-    /// NOT RUN - see PowerShellRunner. Needs Windows; NEEDS-CHECKING Group AF.
+    /// Needs Windows - see PowerShellRunner; NEEDS-CHECKING Group AF.
     /// </summary>
     public static class HeronFolderList
     {
@@ -486,9 +484,9 @@ namespace Heron.Installer
     /// HeronPaths.RevitAddins was named here before it existed: until then
     /// the scripts spelled the folder themselves.
     ///
-    /// NOT RUN on Windows. The path is built from APPDATA, which resolves
-    /// anywhere, but nobody has yet looked at whether it matches what Revit
-    /// actually scans on a real machine - AB4 in docs/NEEDS-CHECKING.md.
+    /// The path is built from APPDATA, which resolves anywhere. That it is the
+    /// folder Revit really scans was seen on the owner's PC, 2026-09-21 - row
+    /// AB4 in docs/needs-checking/group-ab.md.
     /// </summary>
     public sealed class InstalledProductsOnDisk : IInstalledProducts
     {
@@ -544,7 +542,7 @@ namespace Heron.Installer
     /// read per product, cached for as long as the window is open: a machine
     /// with three Revits and one product asks the disk once.
     ///
-    /// NOT RUN on Windows - see PowerShellRunner. The path arithmetic is plain
+    /// The path arithmetic is plain
     /// System.IO and runs anywhere, and tests\Heron.Installer.TestHost drives
     /// it against a real temporary folder; whether the folder it names is the
     /// one MSBuild really wrote to on the owner's PC is owed there.
@@ -670,7 +668,7 @@ namespace Heron.Installer
     /// deps.json that .NET 8 and .NET 10 fail without, the verify-what-was-
     /// written step. Each was found by something going wrong once.
     ///
-    /// NOT RUN - see PowerShellRunner. Needs Windows.
+    /// Needs Windows - see PowerShellRunner for where it has run.
     /// </summary>
     public sealed class DeployScriptDeployer : IProductDeployer
     {
@@ -953,9 +951,8 @@ namespace Heron.Installer
     ///
     /// SameEntry IS RUN ON A WINDOWS CI RUNNER by tests/Heron.Installer.TestHost
     /// (.github/workflows/windows.yml): a folder and a junction to it true, two
-    /// folders false, a missing path null. NOT RUN inside a Store-built Claude,
-    /// nor Copies() and Names() on a real one - NEEDS-CHECKING Group EP runs it
-    /// from inside that Claude and from outside it.
+    /// folders false, a missing path null. The refusal it leads to was seen from
+    /// inside a Store-built Claude on the owner's laptop, 2026-10-17 - row EP4.
     /// </summary>
     public sealed class WindowsClaudeAppLook : IClaudeAppLook
     {

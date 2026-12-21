@@ -154,9 +154,9 @@ namespace Heron.Installer
     /// it twice: once to build what a first chat would otherwise build, and
     /// once with --check, in a fresh process, as the verdict.
     ///
-    /// NOT RUN ON WINDOWS. Everything it DECIDES is tested against a fake
-    /// runner in tests/Heron.Installer.TestHost; what it DOES is NEEDS-CHECKING
-    /// Group EP.
+    /// Everything it DECIDES is tested against a fake runner in
+    /// tests/Heron.Installer.TestHost; what it DOES needs Windows and has run on
+    /// the owner's laptop, 2026-10-17 and 2026-10-18 - NEEDS-CHECKING Group EP.
     /// </summary>
     public sealed class PythonSetup
     {

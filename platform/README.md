@@ -123,7 +123,10 @@ Revit is open, and reports per product per release.
 | [`ProductFolder.cs`](Heron.Installer/ProductFolder.cs) | the same as the download, minus the wire: Heron's files already on this PC, no internet |
 | [`UpdateCheck.cs`](Heron.Installer/UpdateCheck.cs) | the verdict on whether a newer release exists — up to date, newer, ahead, or cannot tell |
 | [`PythonSetup.cs`](Heron.Installer/PythonSetup.cs) | the second half of one install (2026-10-17): Heron's Python side after the add-in — pinned packages from `requirements-lock.txt`, the knowledge store and `heron-ready --check` — only when a product with `needsPython` went in. Decides against a fake runner; **run on the owner's laptop 2026-10-17 and 2026-10-18, not every row** — Group [`EP`](../docs/needs-checking/group-ep.md) says which passed and which are NOT RUN |
-| [`ClaudeAppCopy.cs`](Heron.Installer/ClaudeAppCopy.cs) | whether this run is inside a Microsoft Store Claude's private copy of AppData, where an install lands where Revit never looks (Q-63). Both doors refuse there. **Its refusal was run from a Store-built Claude on the owner's laptop, 2026-10-17** — Group [`EP`](../docs/needs-checking/group-ep.md), row EP4 |
+| [`ClaudeAppCopy.cs`](Heron.Installer/ClaudeAppCopy.cs) | whether this run is inside a Microsoft Store Claude's private copy of AppData, where an install can land where Revit never looks (Q-63). Both doors refuse there. **Its refusal was run from a Store-built Claude on the owner's laptop, 2026-10-17** — Group [`EP`](../docs/needs-checking/group-ep.md), row EP4 |
+| [`ClaudeCodeEntry.cs`](Heron.Installer/ClaudeCodeEntry.cs) | Heron's one entry in Claude Code's own user settings: added, read back, taken out. Written only while no Claude is running ([D-167](../docs/decisions/D-167.md)) |
+| [`DeveloperCopy.cs`](Heron.Installer/DeveloperCopy.cs) | on a developer's PC an installed Heron steps aside for the developer's own checkout |
+| [`InstallAudit.cs`](Heron.Installer/InstallAudit.cs) | one line in Heron's audit log per product put in, replaced or taken out |
 
 **It is not Kernel plumbing**, and outside this folder only its own test host references it — the
 window and the command line below sit on it, and nothing outside the installer does.

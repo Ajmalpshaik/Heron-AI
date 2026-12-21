@@ -196,20 +196,27 @@ namespace Heron.Revit.Addin
         /// whether GetLinkDocument() returned something. "Not loaded" and
         /// "the file is gone" are different problems with different fixes,
         /// and a null document cannot tell them apart.
+        ///
+        /// A LINK FROM THE CLOUD HAS NO EXTERNAL FILE REFERENCE - Autodesk: "a
+        /// link may be an external resource without being an external file" -
+        /// and answered "not an external reference" here, uncounted among the
+        /// loaded ones, while it was loaded and drawn. It is asked of the link
+        /// type itself instead.
         /// </summary>
         private static string StatusOf(Document doc, RevitLinkType type)
         {
             try
             {
-                if (!ExternalFileUtils.IsExternalFileReference(doc, type.Id))
+                LinkedFileStatus status;
+                if (ExternalFileUtils.IsExternalFileReference(doc, type.Id))
                 {
-                    return "not an external reference";
+                    var reference = ExternalFileUtils.GetExternalFileReference(doc, type.Id);
+                    if (reference == null) return "unknown";
+                    status = reference.GetLinkedFileStatus();
                 }
+                else status = type.GetLinkedFileStatus();
 
-                var reference = ExternalFileUtils.GetExternalFileReference(doc, type.Id);
-                if (reference == null) return "unknown";
-
-                switch (reference.GetLinkedFileStatus())
+                switch (status)
                 {
                     case LinkedFileStatus.Loaded: return "loaded";
                     case LinkedFileStatus.Unloaded: return "unloaded";

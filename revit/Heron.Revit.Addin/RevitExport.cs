@@ -40,12 +40,10 @@ namespace Heron.Revit.Addin
     /// before the file is already written.
     ///
     /// The doing half needs a destination path, an overwrite decision, a
-    /// format, a setup, and a human who meant it. Those are the write-path
-    /// rails D-22 and Golden Rule 20 describe, and none of them exists for
-    /// export yet. A write path built before its safety path is a write path
-    /// that ships without one - so this is the safety path, first,
-    /// deliberately, and the export itself is a separate operation at PUBLISH
-    /// risk for whoever builds those rails.
+    /// format, a setup, and a human who meant it. This was built first, on
+    /// purpose, and the exports themselves came after it as fragments at
+    /// PUBLISH risk behind the Publish switch (D-106) - EXPORT_SHEETS_TO_PDF
+    /// and the rest. This file still exports nothing.
     ///
     /// WHAT MAKES AN EXPORT NOT WORTH SENDING
     /// ---------------------------------------
@@ -234,9 +232,9 @@ namespace Heron.Revit.Addin
                  + "legitimate thing to export, and this has never seen how you "
                  + "issue. NOTHING WAS EXPORTED and nothing left the model: no "
                  + "file was written, no path touched, nothing printed and nothing "
-                 + "sent. Doing the export is a separate operation at PUBLISH "
-                 + "risk, and it needs a destination, an overwrite decision and a "
-                 + "person who meant it - rails that do not exist yet.";
+                 + "sent. Doing the export is a separate job: Heron has export "
+                 + "tools, they need Changes and Publish on in Heron's Settings, "
+                 + "and each is told where its file goes.";
         }
 
         /// <summary>Is this link loaded into the host right now?</summary>

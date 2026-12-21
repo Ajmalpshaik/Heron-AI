@@ -697,7 +697,6 @@ namespace Heron.Revit.Addin
                         enabled ? "Admin ON" : "Admin off");
         }
 
-        /// <summary>Puts the Publish button in step with publish.enabled. See SetAdminIcon.</summary>
         /// <summary>The Companion button's picture and words (D-109): orange on, grey off.</summary>
         internal static void SetCompanionIcon(bool on)
         {
@@ -705,6 +704,7 @@ namespace Heron.Revit.Addin
                         on ? "Companion" : "Companion off");
         }
 
+        /// <summary>Puts the Publish button in step with the Publish switch. See SetAdminIcon.</summary>
         internal static void SetPublishIcon(bool enabled)
         {
             PaintSwitch(PublishButton, enabled, PublishUnlockedIcon, PublishLockedIcon,
