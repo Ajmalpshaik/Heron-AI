@@ -28,7 +28,22 @@ positive:
       changed 1, that wall named with its old and new Mark, and `ambiguous`
       EMPTY - the count must not turn down a name that occurs once
 
+  # VERSION 3, added 2026-12-21. NOT RUN.
+  - given: >
+      this model in front, and an earlier save of it ALSO open in the same
+      Revit with one change in it not saved
+    expect: >
+      the diff counts that unsaved change, a finding says the file was already
+      open and left open, and the file IS STILL OPEN afterwards with its
+      change. Version 2 could close it without saving
+
 negative:
+  # VERSION 3, added 2026-12-21. NOT RUN.
+  - given: a path that does not exist, version 3
+    expect: >
+      the first line says NOTHING WAS COMPARED. Version 2's said the other file
+      "was opened detached and closed again" over a file that is not there
+
   - given: the same file compared with itself
     expect: >
       "THESE TWO FILES ARE THE SAME MODEL AT THE SAME SAVE", and 0/0/0. THIS IS

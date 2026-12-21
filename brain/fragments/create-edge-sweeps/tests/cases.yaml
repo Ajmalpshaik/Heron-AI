@@ -10,6 +10,14 @@ positive:
       made 1, along the top outer edge only - not round any opening in it
 
 negative:
+  # VERSION 2, added 2026-12-21. NOT RUN.
+  - given: >
+      a flat rectangular roof with one square opening cut in it, kind gutter,
+      typeName the project's gutter type
+    expect: >
+      made 1 along 4 edges - the outside of the roof - and nothing round the
+      opening. Version 1 ran it along 8, four of them round the hole
+
   - given: two walls, kind fascia
     expect: >
       made 0, each named as not a roof

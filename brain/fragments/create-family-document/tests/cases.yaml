@@ -42,6 +42,9 @@ negative:
       default or near-match template - a guessed template makes the wrong KIND
       of family, which is worse than failing
 
+  # OVERTAKEN BY VERSION 3 (2026-11-01): kept as version 2's record, NOT to be
+  # run. A .rte template with a savePath ending .rvt now makes a PROJECT; the
+  # refusals that hold today are under VERSION 3 below.
   - given: a project template (.rte)
     expect: refused naming CREATE_PROJECT_DOCUMENT, nothing created
 

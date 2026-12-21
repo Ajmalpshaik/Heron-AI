@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-RM-028
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -37,7 +37,14 @@ capability: COUNT_BY_SPATIAL_CONTAINER
 # the record; the C# moved again, so it is DRAFT until re-proved (D-30) -
 # Groups SC and SE - a READ,
 # so it still answers in chat, marked DRAFT (D-117).
-version: 5
+# VERSION 6 (2026-12-21, item U1's reading half): the ZONES OF REVIT 2026 AND
+# 2027 are read as well. From 2026 an HVAC zone can be a system-zone (a
+# GenericZone holding a list of spaces), which Space.Zone - all version 5 asked
+# - may not name. It is asked only where Space.Zone names nothing or the Default
+# zone, so every space version 5 placed in a zone is answered the same. The C#
+# moved, so DRAFT until it is run on 2026 or 2027 (D-30); version 5's proof
+# below is kept as the record.
+version: 6
 source: OFFICIAL
 risk: READ
 
@@ -104,9 +111,7 @@ purpose: >
   **NOTHING FROM A LINK IS EVER SELECTED OR CARRIED** - the elements counted are still the ones handed in; the chain
   revives ids against this model, and a linked id that happens to be in
   use here binds an unrelated element (FRAGMENT-ISSUES row 75). Links
-  nested inside a link are not read, and are counted in the answer. This
-  is version 2; version 1's proof no longer describes the code, and the
-  fragment is DRAFT until it is proved again.
+  nested inside a link are not read, and are counted in the answer.
 
 contract:
   needs:
@@ -232,6 +237,12 @@ compatibility-note: >
   `Space.IsPointInSpace`, `Space.Zone`, `Zone.Name`, `SpatialElement.Area`,
   `Element.get_BoundingBox` and `LocationPoint.Point` are present and unchanged
   2020 through 2027.
+
+  Version 6 reaches three members BY NAME, because no one release has them all:
+  `GenericZone.GetSpaceIds` (2026 on) with `GetDomainData`, whose
+  `SystemZoneData` tells an HVAC zone from an electrical load area, and
+  `Zone.IsDefaultZone` (gone in 2027) - read off the reference assemblies'
+  own notes for 2026 and 2027 on 2026-12-21. Not seen in Revit.
 
   `Room` comes from the architecture namespace and `Space` and `Zone` from the
   mechanical one; the fragment harness imports both. **`Area` is declared on

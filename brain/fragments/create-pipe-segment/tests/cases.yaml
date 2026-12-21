@@ -33,7 +33,31 @@ positive:
       failure this flag exists to prevent - somebody draws one of each in the
       same run and the fitting never resolves
 
+  # VERSION 2, added 2026-12-21. NOT RUN.
+  - given: >
+      addSizes "22.22x1.14" and roughness "0.0025" on a PC whose Windows
+      decimal mark is a COMMA (German or French region)
+    expect: >
+      sizesAdded 1, the row reading OD 22.22 mm and bore 19.94 mm, roughness
+      0.0025 mm. Version 1 stored a 2222 mm pipe with a 114 mm wall
+
 negative:
+  # VERSION 2, added 2026-12-21. NOT RUN.
+  - given: >
+      replaceSizes true, addSizes "hello", scheduleName "HERON SCHED X" which
+      the project does not have
+    expect: >
+      createdId null, "hello" in `rejected`, scheduleCreated EMPTY, every count
+      0 - and no "HERON SCHED X" in Mechanical Settings > Pipe Settings.
+      Version 1 said NOTHING was created and left that schedule behind
+
+  - given: >
+      a segment name Revit does not allow - "Copper {A}" - with a new
+      scheduleName
+    expect: >
+      createdId null, Revit's words in `problem`, and neither a segment under
+      Revit's own name nor the new schedule left in the project
+
   - given: materialName ZZZNOTAMATERIAL
     expect: >
       createdId null and NOTHING created. The VALUE-driven negative, and the

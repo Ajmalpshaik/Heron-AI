@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-DOC-004
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -8,11 +8,19 @@ id: FRG-QA-024
 semantic-identity: "what changed between this model and the last issue of it"
 kind: action
 domain: revit.qa
-version: 2
+version: 3
 capability: COMPARE_MODELS
 source: OFFICIAL
 risk: READ
 
+# VERSION 3 (2026-12-21, found reading every card) - A FILE ALREADY OPEN IN THIS
+# REVIT IS LEFT OPEN. Version 2 opened the path and closed what came back
+# without saving, so a file the modeller had open could be closed under them.
+# It is now found among the open documents first, compared as it stands and
+# never closed. And a run that compared nothing no longer says the other file
+# "was opened detached and closed again". The C# moved, so DRAFT until it is run
+# again (D-30); version 2's proof below is kept as the record.
+#
 # VERSION 2 (2026-11-11) - A NAME TWO PARAMETERS SHARE IS NEVER READ, and back
 # to DRAFT. Version 1 was PROVEN on 2026-09-08 (the proof block below, kept as
 # the record of what it proved). Its C# moved, so it is DRAFT again until

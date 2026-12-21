@@ -60,6 +60,15 @@
 // says how many more and that the counts still hold them all. Nothing else
 // changed: the same test, the same groups, the same counts.
 //
+// VERSION 6 (2026-12-21): THE ZONES OF REVIT 2026 AND 2027 ARE READ TOO. From
+// 2026 an HVAC zone can be a system-zone - a GenericZone holding a list of
+// spaces - and 2027 makes no other kind. Version 5 asked only Space.Zone, the
+// older one. When that names no zone, or only the project's Default zone, the
+// system-zones of the space's own model are asked which of them holds it. A
+// space Space.Zone does place is answered as before. All of it is reached by
+// name, so one source compiles on every release and does nothing before 2026.
+// Whether 2027's Space.Zone also names such a zone has not been seen in Revit.
+//
 // VERSION 3: A ROOM'S NAME IS ITS NAME PARAMETER. Revit's `Name` of a room or
 // space already carries its number, so version 2's label read "Room 1 1"
 // (its own proof). The label is ROOM_NAME and the number, as
@@ -437,6 +446,46 @@ Func<XYZ, List<SpatialElement>, List<Transform>, Tuple<int, bool>> chooseAmong =
     return Tuple.Create(best, otherStorey);
 };
 
+// VERSION 6: the system-zones holding each space, one map per model, built the
+// first time a space with no older zone is met.
+var systemZonesIn = new Dictionary<Document, Dictionary<ElementId, List<string>>>();
+Func<Space, List<string>> systemZonesOf = space =>
+{
+    Dictionary<ElementId, List<string>> bySpace;
+    if (!systemZonesIn.TryGetValue(space.Document, out bySpace))
+    {
+        bySpace = new Dictionary<ElementId, List<string>>();
+        systemZonesIn[space.Document] = bySpace;
+        var zoneClass = typeof(Element).Assembly.GetType(typeof(Element).Namespace + ".Analysis.GenericZone");
+        var readSpaces = zoneClass == null ? null : zoneClass.GetMethod("GetSpaceIds", Type.EmptyTypes);
+        var readDomain = zoneClass == null ? null : zoneClass.GetMethod("GetDomainData", Type.EmptyTypes);
+        if (readSpaces != null && readDomain != null)
+        {
+            var found = new List<Element>();
+            try { found = new FilteredElementCollector(space.Document).OfClass(zoneClass).ToElements().ToList(); }
+            catch (Exception) { }
+            foreach (var each in found)
+            {
+                // An electrical load area is a GenericZone as well, and one
+                // drawn as a sketch holds no list of spaces and throws.
+                try
+                {
+                    var domain = readDomain.Invoke(each, null);
+                    if (domain == null || domain.GetType().Name != "SystemZoneData") continue;
+                    foreach (var id in (IEnumerable<ElementId>)readSpaces.Invoke(each, null))
+                    {
+                        if (!bySpace.ContainsKey(id)) bySpace[id] = new List<string>();
+                        if (!bySpace[id].Contains(each.Name)) bySpace[id].Add(each.Name);
+                    }
+                }
+                catch (Exception) { }
+            }
+        }
+    }
+    List<string> names;
+    return bySpace.TryGetValue(space.Id, out names) ? names : new List<string>();
+};
+
 Func<Element, string> groupFor = element =>
 {
     var point = pointOf(element);
@@ -488,6 +537,19 @@ Func<Element, string> groupFor = element =>
     // people, so they are different groups.
     if (containing == null) return "(in no space, so no zone either)";
     var zone = containing.Zone;
+    var isDefault = false;
+    if (zone != null)
+    {
+        // Gone from 2027's Zone, so read by name.
+        var defaultFlag = zone.GetType().GetProperty("IsDefaultZone");
+        try { isDefault = defaultFlag != null && (bool)defaultFlag.GetValue(zone, null); } catch (Exception) { }
+    }
+    if (zone == null || isDefault)
+    {
+        var newer = systemZonesOf(containing);
+        if (newer.Count > 0)
+            return containingFrom + string.Join(" + ", newer.OrderBy(each => each, StringComparer.Ordinal).ToArray());
+    }
     return zone != null ? containingFrom + zone.Name : "(the space it is in has no zone)";
 };
 

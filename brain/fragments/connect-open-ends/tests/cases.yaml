@@ -18,6 +18,15 @@ negative:
       join here is a system that reads continuous through a crossing that was
       never a joint
 
+  # VERSION 2, added 2026-12-21. NOT RUN.
+  - given: >
+      two pipes of one size whose open ends meet at a RIGHT-ANGLE CORNER, no
+      elbow between them, connectors at the same point
+    expect: >
+      connected 0, and the pair in `notPaired` with 90 degrees named and "a
+      corner needs an elbow". Version 1 joined them, and the run then traced as
+      continuous through a corner with no fitting
+
   - given: a duct end and a pipe end at the same point
     expect: not joined - different domain, named as such
 

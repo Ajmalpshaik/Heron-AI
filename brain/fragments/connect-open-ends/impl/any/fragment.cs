@@ -14,10 +14,18 @@
 //                       whatever the geometry says.
 //   3  SIZES AGREE      within what the caller allows. A 100 and a 150 meeting
 //                       at a point is a reducer's job, not a join.
-//   4  FACING           the two connectors point INTO each other - the dot
-//                       product of their directions is negative. THIS IS THE
-//                       TEST THE OTHERS CANNOT STAND IN FOR: two pipes crossing
-//                       at the same height pass 1, 2 and 3 and are not a joint.
+//   4  FACING           the two connectors point INTO each other - within 10
+//                       degrees of straight. THIS IS THE TEST THE OTHERS CANNOT
+//                       STAND IN FOR: two pipes crossing at the same height
+//                       pass 1, 2 and 3 and are not a joint.
+//
+// VERSION 2 (2026-12-21) - A CORNER IS NOT A JOINT. Version 1 refused a pair only
+// when the two directions pointed the SAME way (dot product above 0), so two
+// runs meeting at a right angle - dot product 0, or a hair under it - passed all
+// four tests and were joined with no elbow: the system read continuous round a
+// corner that has no fitting. Now the pair must be within 10 degrees of facing
+// straight at each other, and a pair whose direction cannot be read is named
+// rather than passed over.
 //
 // NOTHING IS MOVED. ConnectTo joins two connectors where they already are. So
 // the gap allowed is a rounding gap, not a hole. Widening it to swallow a real
@@ -40,6 +48,7 @@ var noConnectors = new List<ElementId>();
 var mmPerFoot = 304.8;
 var maxGap = maxGapMm / mmPerFoot;
 var sizeTolerance = sizeToleranceMm / mmPerFoot;
+var facingLimit = -Math.Cos(10.0 * Math.PI / 180.0);
 
 Func<Element, ConnectorManager> managerOf = e =>
 {
@@ -140,12 +149,20 @@ for (var i = 0; i < ends.Count; i++)
             facing = ends[i].CoordinateSystem.BasisZ.Normalize()
                 .DotProduct(ends[j].CoordinateSystem.BasisZ.Normalize());
         }
-        catch { continue; }
-
-        if (facing > 0)
+        catch
         {
-            notPaired.Add(string.Format("{0} and {1}: not facing each other - {2:0.00}, so a crossing rather than a joint",
-                owners[i].Id, owners[j].Id, facing));
+            notPaired.Add(string.Format("{0} and {1}: the direction of an end could not be read, so they were not joined",
+                owners[i].Id, owners[j].Id));
+            continue;
+        }
+
+        // 180 degrees is dead straight. See version 2 in the header.
+        if (facing > facingLimit)
+        {
+            var angle = Math.Acos(Math.Max(-1.0, Math.Min(1.0, facing))) * 180.0 / Math.PI;
+            notPaired.Add(string.Format("{0} and {1}: not facing each other - {2:0} degrees between the two ends where a "
+                + "straight joint is 180, so a crossing or a corner. A corner needs an elbow, not a join",
+                owners[i].Id, owners[j].Id, angle));
             continue;
         }
 
