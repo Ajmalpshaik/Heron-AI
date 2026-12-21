@@ -221,6 +221,24 @@ def main():
           "and a word neither knows still refuses the whole request")
     check("CategoryByShownName" not in code_only(write),
           "the move tool does not widen - RevitWrite keeps the table alone")
+    # ISOLATE AND HIDE TOO, 2026-12-21: "isolate the walls" was refused with a
+    # list of duct and pipe words while "select the walls" worked.
+    view_path = os.path.join(ROOT, "revit", "Heron.Revit.Addin", "RevitTemporaryView.cs")
+    with io.open(view_path, encoding="utf-8") as handle:
+        shown = code_only(handle.read())
+    table_at = shown.find("RevitOperations.ResolveCategory(name, out builtIn)")
+    shown_at = shown.find("RevitFragment.CategoryByShownName(doc, name, out builtIn)")
+    check(0 <= table_at < shown_at,
+          "isolate and hide ask the table first, then the name Revit shows")
+    check('"unknown_category"' in shown[shown_at:shown_at + 400],
+          "and a word neither knows is refused")
+
+    print()
+    print("A parsed value that is no category is not one")
+    parses = found.count("Enum.Parse(typeof(BuiltInCategory)")
+    check(parses == 2 and found.count("Enum.IsDefined(typeof(BuiltInCategory), found)") == parses,
+          "every Enum.Parse is followed by Enum.IsDefined - a bare number, or two API names "
+          "with a comma, parses to a value no element has")
 
     # ROW 5b-1865, issue #1082: the second set, named by category, swallowed a
     # collector that faulted - `catch { }` - so a fault reached a fragment as
