@@ -21,7 +21,19 @@ positive:
       three figures and the behaviour verdict, which is enough to accept or
       reject it without loading it into a live model first
 
+  # Version 2, 2026-12-21. NOT RUN. Version 1 said 2 measured, the text note at 0.
+  - given: one piece of equipment and one text note
+    expect: >
+      typesMeasured 1 and typesUnmeasured 1 - the text note's type named NOT
+      MEASURED, and not in the ranking
+
 negative:
+  # Version 2, 2026-12-21. NOT RUN.
+  - given: one text note alone
+    expect: >
+      typesMeasured 0, totalTriangles 0, heaviestTypeName empty, and the first
+      line saying nothing could be measured
+
   - given: a face-hosted void, an annotation, or a type whose geometry does not come back
     expect: >
       "NOT MEASURED" IN WORDS, and NOT a zero. THIS IS THE CASE THAT MATTERS. A
