@@ -523,6 +523,21 @@ def wiring():
     forget = NOTE_SUITE.body_of(code(DISPATCHER), "public void ForgetActiveModel(")
     check("BridgeActiveModel.Key = null" in forget,
           "a closing model in front leaves no key behind")
+    check("string.Equals(BridgeActiveModel.Title, title" in forget,
+          "asked of the bridge's own title, not of the banner's - a job in another model "
+          "changes the banner's (row 5b-2327)")
+    execute = NOTE_SUITE.body_of(code(DISPATCHER), "public void Execute(")
+    again = NOTE_SUITE.body_of(code(DISPATCHER), "private void NoteFrontAgain(")
+    check(0 <= execute.find("RevitOperations.Run(app, job.Request)")
+          < execute.find("NoteFrontAgain(app)")
+          and "BridgeActiveModel.Title = title;" in again and "DocumentKey(doc)" in again,
+          "and a job that renamed the front model by a Save As leaves its NEW name and key "
+          "with the bridge (row 5b-2327, issue #2109)")
+    undo = code(os.path.join(ROOT, "revit", "Heron.Revit.Addin", "RevitUndo.cs"))
+    check("Renamed(" in NOTE_SUITE.body_of(undo, "private static void OnSavedAs(")
+          and "RevitDispatcher.FrontRenamed(" in NOTE_SUITE.body_of(
+              undo, "private static void Renamed("),
+          "as does the modeller's own Save As by hand")
 
     print("\n8. Free this model in the Heron button's menu (D-150)")
     raw_app = read(APPLICATION)
