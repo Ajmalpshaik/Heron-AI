@@ -609,6 +609,7 @@ body.closed .dock { opacity: .55; filter: grayscale(1); }
   background: var(--surface); color: var(--ink); font-size: 12.5px;
 }
 .btn-lite:hover { background: var(--head); }
+.btn-lite:disabled { background: var(--head); color: var(--faint); border-color: var(--line); cursor: default; }
 .paint-own { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); cursor: pointer; }
 .paint-own input[type=color] { width: 30px; height: 26px; padding: 1px; border: 1px solid var(--line-strong); border-radius: 5px; background: var(--field); cursor: pointer; }
 .paint-now { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; color: var(--muted); }

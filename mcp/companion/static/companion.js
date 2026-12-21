@@ -675,10 +675,13 @@ let keptEdits = null;
 function tableCell(row, name, cell, edits, count) {
   const td = document.createElement("td");
   if (!cell) return td;
-  if (!cell.editable) {
+  // A one-line box joins the lines of a value that has several, and an edit would
+  // write them back joined - so such a cell is read only here.
+  const lines = /[\r\n]/.test(cell.value == null ? "" : String(cell.value));
+  if (!cell.editable || lines) {
     td.className = "fixed";
     td.textContent = cell.value == null ? "" : cell.value;
-    td.title = cell.why || "";
+    td.title = cell.why || (lines ? "This value has more than one line - change it in Revit, or ask in the chat" : "");
     return td;
   }
   const input = document.createElement("input");

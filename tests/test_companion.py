@@ -2503,6 +2503,9 @@ def test_table_and_layout_friendly():
           "the table has a bar with Find, the row count, Discard edits and Apply")
     check("/api/table/apply" in table and table.count("fetch(") == 1,
           "Find and Discard read nothing and send nothing - only Apply reaches Revit")
+    cell = _js_function(js, "tableCell") or ""
+    check("if (!cell.editable || lines)" in cell and "more than one line" in cell,
+          "a value of several lines is read only in the table - a one-line box would join them")
     fill = js[js.index("function fillDown(tbody)"):js.index("function fillDown(tbody)") + 900]
     check("tbody.rows[i].hidden) continue" in fill, "fill-down never fills a row the search hides")
     check("FIXED" in table and 'i === 0 ||' in table, "an empty Category, Family or Type column is left out; the id always shows")
