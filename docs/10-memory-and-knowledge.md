@@ -179,6 +179,7 @@ If a user repeatedly performs a workflow successfully — *"select all ducts and
 > time - user, then company, then global - refuses a raise its author approves, and moves nothing.
 > `heron_memory.py` decides what may be remembered and writes nothing: a
 > candidate carrying a credential is refused whole. Both are `DRAFT`, and no MCP tool reaches either.
+> **2026-11-24:** `heron_memory.py` was retired and its code removed by [D-198](decisions/D-198.md).
 
 ---
 
@@ -201,7 +202,7 @@ A fragment carries usage history, failure history, and sometimes literal paramet
 > written: `heron_contribution.py` prepares a submission only after a
 > review of each item that has seen its payload, and `heron_pullrequest.py`
 > opens a pull request only on a confirmation naming the head it opens. Both are `DRAFT`, and no MCP tool
-> reaches either. Shared company knowledge is a git repository when there is demand
+> reaches either. **2026-11-24:** both were retired and their code removed by [D-198](decisions/D-198.md). Shared company knowledge is a git repository when there is demand
 > ([D-41](DECISIONS.md#d-41--single-user-now-company-knowledge-is-a-git-repo-and-the-admin-is-the-reviewer)).
 
 ---
@@ -228,7 +229,8 @@ Tracked as [Q-16](OPEN-QUESTIONS.md) — which existing repositories are in scop
 > `heron_pipeline.py`. It reads its step order from the specification,
 > never modifies the source folder, and maps each step to an agent.
 > `heron_import.py` prepares the manifest for a person's review, and
-> everything enters at `DISCOVERED`. Both are DRAFT, and no MCP tool serves either. The study of the
+> everything enters at `DISCOVERED`. Both are DRAFT, and no MCP tool serves either. **2026-11-24:** both
+> were retired and their code removed, by [D-198](decisions/D-198.md) and [D-199](decisions/D-199.md). The study of the
 > existing libraries is [31 research](31-research.md): mechanisms are re-authored, never
 > imported ([D-25](DECISIONS.md#d-25--the-existing-libraries-are-studied-and-re-authored-never-imported)).
 
@@ -385,7 +387,8 @@ Naming must be predictable and searchable (§31), but identity is an **ID**, nev
 > model's own id, never its file name. `heron_rename.py` refuses to rename
 > before identity exists, and `heron_references.py` lists the edits a
 > rename needs in five places - imports, references, metadata, registry and docs. Both return a plan and
-> write nothing; both are `DRAFT`, and no MCP tool reaches either.
+> write nothing; both are `DRAFT`, and no MCP tool reaches either. **2026-11-24:** both were retired and
+> their code removed by [D-198](decisions/D-198.md).
 
 ---
 
@@ -408,6 +411,7 @@ Three practical defences:
 > refused, and a project item is recorded as archiving when its project closes; no duration is chosen
 > there. **Supersession:** a new item that replaces an old one names what it replaces. **Budget** is not
 > built: no scope has a size budget. `heron_budget.py` is a different thing,
-> a token and cost budget.
+> a token and cost budget. **2026-11-24:** both modules were retired and their code removed by
+> [D-198](decisions/D-198.md), so none of the three is in code now.
 
 The measure of a good memory system is not how much it remembers. It is how reliably it returns the right thing — which usually means remembering **less**, and more deliberately.

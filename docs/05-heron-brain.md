@@ -105,9 +105,9 @@ This is **Golden Rule 5**. A polluted brain is unsearchable and untrustworthy, a
 | Embedding, Vector Search | [`heron_embed.py`](../brain/heron_embed.py) |
 | Index Manager | `heron_search.py` |
 | Re-index, Duplicate Detection | No module's header names them; [`tests/test_maintenance.py`](../tests/test_maintenance.py) does. The re-ingest of a changed document and the report of a byte-identical clause are in `heron_ingest.py` (`refresh`, `duplicate_clauses`) |
-| Knowledge Validation | `heron_knowledge.py` |
+| Knowledge Validation | None now: `heron_knowledge.py` was retired by [D-198](decisions/D-198.md), 2026-11-24 |
 | Citation / Source | [`heron_ground.py`](../brain/heron_ground.py) |
-| Knowledge Evolution | `heron_evolution.py` |
+| Knowledge Evolution | None now: `heron_evolution.py` was retired by [D-198](decisions/D-198.md), 2026-11-24 |
 
 [28](28-agent-registry.md) adds two the table above does not list: Knowledge Conflict,
 [`heron_conflict.py`](../brain/heron_conflict.py), and Research,

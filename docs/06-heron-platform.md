@@ -229,8 +229,9 @@ The **Capability Gap Agent** detects *"the system repeatedly needs capability X,
 > [`brain/heron_gaps.py`](../brain/heron_gaps.py), and served as `heron_gaps`. A want is recorded when a
 > capability is asked for by name and nothing provides it
 > ([D-63](DECISIONS.md#d-63--a-want-is-recorded-when-a-capability-is-asked-for-by-name-and-nobody-provides-it)).
-> §4's first boundary is in code: the Agent Creator,
-> `heron_creator.py`, may only ever assign `PROPOSED`. A new tool for the
+> §4's first boundary was in code until 2026-11-24, in the Agent Creator, `heron_creator.py`, which
+> could only ever assign `PROPOSED`; [D-198](decisions/D-198.md) retired it, as nothing called it, so no code creates an
+> agent now. A new tool for the
 > modeller is written at DRAFT by the
 > [`heron-fragment-author`](../.claude/agents/heron-fragment-author.md) subagent, and a person signs its
 > proof ([D-30](DECISIONS.md#d-30--a-fragment-is-promoted-by-one-recorded-proof-not-by-a-count-of-runs)).

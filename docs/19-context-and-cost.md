@@ -112,7 +112,8 @@ Tracked as [Q-30](OPEN-QUESTIONS.md).
 > One provider adapter is built and unused: `heron_provider.py` (DRAFT)
 > talks to a local Ollama on `127.0.0.1` only, nothing in `brain/` or `mcp/server/` imports it, and it
 > has not met a provider ([37](37-the-provider-adapter.md), NEEDS-CHECKING
-> [K3](needs-checking/group-k.md)).
+> [K3](needs-checking/group-k.md)). **2026-11-24:** the router and the adapter were retired and their
+> code removed by [D-198](decisions/D-198.md); which model, and the fallback, are the host's alone.
 
 **[NOTE]** Whatever is chosen, never hard-code model identifiers in agent definitions. Models change
 faster than architectures. Declare *"this needs strong reasoning"*, and resolve it in one place.
@@ -285,7 +286,7 @@ of phrases recur constantly, so hit rates should be high.
 > A card's parse is kept until its bytes change
 > ([04 §8.5](04-heron-mcp.md#85-one-request-fewer-turns--built-2026-09-30)). The add-in's compile cache
 > is keyed by the fragment's source. The event bus exists as a module,
-> `heron_events.py`, and no cache listens to it.
+> `heron_events.py`, and no cache listens to it. *(Retired 2026-11-24 by [D-198](decisions/D-198.md).)*
 
 ---
 

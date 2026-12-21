@@ -207,6 +207,9 @@ So the two agents do different things and the answer says which:
 | `HERON-NAM-GEN-001` | **generates**, because it is handed the six parts |
 | `HERON-NAM-VAL-002` | **checks the shape** — and reports that it checked the shape, never that it checked the parts |
 
+*(Both were retired on 2026-11-24 by [D-198](decisions/D-198.md), as nothing called them. The shape above is still the rule;
+no code checks it now.)*
+
 **Single-token parts were considered and rejected.** They would make a name decomposable
 (`mep-ductinsulation-check-revit-fitting-v1`) at the cost of the one thing
 [docs/06 s134](06-heron-platform.md) actually asks for: *"naming must be predictable and searchable"*.

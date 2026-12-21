@@ -99,7 +99,9 @@ Claude Code is the *host*, the Kernel is Heron's *spine*.
 >   [`heron_instructions.py`](../brain/heron_instructions.py), feature flags
 >   [`heron_flags.py`](../brain/heron_flags.py), the resource manager
 >   `heron_resources.py` and the model router
->   `heron_router.py`.
+>   `heron_router.py`. **2026-11-24:** the event bus, the workflow engine, the resource manager and the
+>   router were retired and their code removed, by [D-198](decisions/D-198.md) and [D-199](decisions/D-199.md), because nothing called
+>   them. The notes below that name one say what was built then.
 > - **The registries are derived from files, not held**
 >   ([D-40](DECISIONS.md#d-40--the-dependency-graph-is-sqlite-and-an-edge-is-derived-before-it-is-stored)).
 >   Capabilities come from [`heron_capability.py`](../brain/heron_capability.py), skills from
@@ -166,6 +168,7 @@ the Orchestrator thin, which [Golden Rule 2](14-golden-rules.md) requires.
 > The Workflow Engine with checkpoints is `heron_workflow.py`
 > (DRAFT). No tool the server serves calls it yet: `grep -l 'heron_workflow' mcp/server/*.py` prints
 > nothing - the tools have been in more than one file since 2026-11-11 (`heron_tools.SERVER_FILES`).
+> **2026-11-24:** it was retired and its code removed by [D-199](decisions/D-199.md).
 
 ---
 
@@ -317,7 +320,8 @@ confidential selects a local provider adapter, and nothing above that layer need
 > [D-26](DECISIONS.md#d-26--the-model-file-is-never-uploaded)). One provider adapter is built,
 > `heron_provider.py` (DRAFT): a local Ollama on `127.0.0.1` only. Nothing
 > in `brain/` or `mcp/server/` imports it, and it has not met a provider
-> ([37](37-the-provider-adapter.md)).
+> ([37](37-the-provider-adapter.md)). **2026-11-24:** both were retired and their code removed by
+> [D-198](decisions/D-198.md); the host alone chooses the model.
 
 ---
 
@@ -363,7 +367,8 @@ open. Both are already needed by the health system ([03 §3](03-heron-revit.md))
 busy" state ([04 §6](04-heron-mcp.md)). One signal, three consumers.
 
 > **As built (2026-10-18):** `heron_resources.py` (DRAFT) reads CPU, RAM
-> and disk where the platform offers them, and reports what it cannot see as unmeasured. *Revit is busy*
+> and disk where the platform offers them, and reports what it cannot see as unmeasured (*retired
+> 2026-11-24 by [D-198](decisions/D-198.md)*). *Revit is busy*
 > is answered in the add-in instead: the dispatcher tells a request Revit never picked up from one still
 > running ([03 §4](03-heron-revit.md#4-note--critical-the-revit-api-threading-constraint)).
 

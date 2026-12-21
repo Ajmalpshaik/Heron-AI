@@ -4,7 +4,7 @@
 > §38–§45, §49–§58, §75–§79.
 > **[NOTE]** blocks are engineering commentary added during review.
 >
-> **As built (2026-10-18):** these sections have code now. Every file below is `DRAFT` and tested without
+> **As built (2026-10-18), with five rows struck since:** these sections had code. Every file still below is `DRAFT` and tested without
 > Revit. Each file's header names the agent it implements, where it implements one. The *Reached by*
 > column is what imports or runs the file, found with `grep` on 2026-10-18; a file reached only by its
 > own command line is not called by anything else in Heron.
@@ -14,12 +14,12 @@
 > | §1 Dependency graph | [`heron_graph.py`](../brain/heron_graph.py) | `tools/check-gaps.py`, `tools/measure-graph.py` | not needed: it reads Heron's own files |
 > | §4 Emergency stop | the run clock, [`HeronRunClock.cs`](../revit/Heron.Revit.Addin/HeronRunClock.cs), and the bridge's `stop`, [`HeronStop.cs`](../platform/Heron.Core/HeronStop.cs) ([D-129](DECISIONS.md), [D-130](DECISIONS.md)) | every fragment run; `heron_bridge_client.py stop` | **yes**, 2026-10-18 on Revit 2024.3 and 2027.3 (§4) |
 > | §5 Health | [`heron_health.py`](../mcp/server/heron_health.py) | the `revit_health` and `heron_diagnose` tools | **yes** for `revit_health`: it answered on Revit 2020, 2024, 2026 and 2027 on 2026-10-17 ([Group EQ](needs-checking/group-eq.md), EQ5 and EQ6); `heron_diagnose` not recorded |
-> | §6 Self-healing | `heron_healing.py` | its own command line only | — |
-> | §9 Configuration | `heron_configuration.py` | its own command line only | — |
-> | §10 Migration | `heron_migration.py` | its own command line only | — |
-> | §12 Background workers | `heron_scheduler.py` | its own command line only | — |
+> | §6 Self-healing | ~~`heron_healing.py`~~ | nothing: retired 2026-11-24 by [D-198](decisions/D-198.md) | — |
+> | §9 Configuration | ~~`heron_configuration.py`~~ | nothing: retired 2026-11-24 by [D-198](decisions/D-198.md) | — |
+> | §10 Migration | ~~`heron_migration.py`~~ | nothing: retired 2026-11-24 by [D-198](decisions/D-198.md) | — |
+> | §12 Background workers | ~~`heron_scheduler.py`~~ | nothing: retired 2026-11-24 by [D-198](decisions/D-198.md) | — |
 > | §13 Audit | [`heron_audit.py`](../brain/heron_audit.py) for the brain; the add-in's [`HeronAudit.cs`](../platform/Heron.Core/HeronAudit.cs) | `heron_brain.py`, `heron_ingest.py`; every add-in request | the add-in's audit file was read on the owner's laptop for the timings in [04 §8.7](04-heron-mcp.md) |
-> | §13 Workflow engine | `heron_workflow.py` | **nothing but `tests/test_workflow.py`**: the server does not import it | — |
+> | §13 Workflow engine | ~~`heron_workflow.py`~~ | nothing: retired 2026-11-24 by [D-199](decisions/D-199.md) | — |
 
 ---
 

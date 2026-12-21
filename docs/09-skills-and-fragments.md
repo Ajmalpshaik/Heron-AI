@@ -415,7 +415,9 @@ This is Golden Rule 4 made executable. See [13 — Testing & Quality](13-testing
 > the card claims, and refuses a claimed release with no result rather than counting it as passed.
 > [`heron_buildmatrix.py`](../brain/heron_buildmatrix.py) compares the build matrix, release by release,
 > with the recorded [`regression-matrix.json`](../brain/regression-matrix.json). Both are `DRAFT`, their
-> suites run on test data, and no MCP tool reaches either.
+> suites run on test data, and no MCP tool reaches either. **2026-11-24:** `heron_regression.py` was
+> retired and its code removed by [D-200](decisions/D-200.md), so nothing in Heron does steps 3 to 6 now but the
+> suites and the owner's own runs in Revit.
 
 ---
 

@@ -16,6 +16,11 @@
 > registry's agents are built is `python tools/agent-count.py`, never a number typed here; a signed run of
 > an add-in agent is kept in [`brain/agent-proofs/`](../brain/agent-proofs/README.md), apart from its
 > status.
+>
+> **2026-11-24:** `heron_shadow.py`, `heron_evaluator.py`, `heron_hr.py`, `heron_retirement.py` and
+> `heron_events.py` were retired and their code removed by [D-198](decisions/D-198.md), because nothing in Heron called
+> them. §2, §3 and §7 are what is still built; where a note below names one of the five, read it as what
+> was built then.
 
 ---
 

@@ -272,7 +272,8 @@ P5 — Cleanup
 > scheduler use that ladder (`heron_queue.py`,
 > `heron_scheduler.py`). The scheduler fails closed: when it cannot tell
 > whether a user task is running, background work waits. Both are DRAFT, and the MCP server calls
-> neither (`grep -rn 'heron_queue\|heron_scheduler' mcp/`). The background work the server does today
+> neither (`grep -rn 'heron_queue\|heron_scheduler' mcp/`). **2026-11-24:** both were retired and their
+> code removed by [D-198](decisions/D-198.md). The background work the server does today
 > is its own start-up: it loads the search model and prepares the knowledge store before the first
 > lookup ([04 §8.6](04-heron-mcp.md#86-a-chat-starts-ready--built-2026-10-01)).
 
