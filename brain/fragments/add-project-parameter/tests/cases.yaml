@@ -55,7 +55,24 @@ positive:
       disk, the parameter created in it and bound. Delete the file afterwards
       - a rollback does not
 
+  # VERSION 4 (2026-12-22). NOT RUN.
+  - given: >
+      VERSION 4 - AJ_Status already an INSTANCE parameter on Ducts, asked for
+      on Pipes, instance again
+    expect: >
+      bound to Ducts and Pipes, "already bound to Ducts - those were KEPT
+      rather than replaced", and a value typed on a duct before still there
+
 negative:
+  # VERSION 4 (2026-12-22). NOT RUN.
+  - given: >
+      VERSION 4 - AJ_Status already an INSTANCE parameter on Ducts, a value
+      typed on one duct, asked for on Pipes as a TYPE parameter
+    expect: >
+      bound false, a finding naming Ducts and saying nothing was bound; Manage,
+      Project Parameters still shows it as Instance on Ducts alone, and the
+      duct's value is still there. Version 3 turned it into a type parameter
+      on both and said Ducts was kept
   - given: >
       version 3 (5b-1127), THE CASE THE ROW IS ABOUT, Group NL - a path where
       no file is (the real file's name with one letter wrong), createMissing

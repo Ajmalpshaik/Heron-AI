@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-PAR-011
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,10 +9,21 @@ semantic-identity: "add a new project parameter to these categories"
 kind: action
 domain: revit.parameters
 capability: ADD_PROJECT_PARAMETER
-version: 3
+version: 4
 source: OFFICIAL
 risk: ADMIN
 
+# VERSION 4 (2026-12-22) - A PARAMETER ALREADY BOUND THE OTHER WAY, INSTANCE OR
+# TYPE, IS REFUSED, and back to DRAFT. `BindingMap.ReInsert` puts ONE new
+# binding in place of the one there, so asking for a type parameter on Pipes
+# where the same parameter is an instance one on Ducts made it a type one on
+# both - every value typed on a duct gone - while the answer said the categories
+# it already had were "KEPT rather than replaced". Now it is refused before
+# anything changes, and the finding names the categories and the way round. Also:
+# Revit's own words on a failed bind, not .NET's "Exception has been thrown by
+# the target of an invocation". Found reading the code, NOT RUN in Revit; the
+# proof block below is an earlier version's (D-30).
+#
 # VERSION 3 (2026-11-11) - A FILE OR A PARAMETER THAT IS NOT THERE IS REFUSED
 # UNLESS IT WAS ASKED FOR, and back to DRAFT. Version 2 was PROVEN on
 # 2026-11-02 (the proof block below, kept as the record of what it proved - an

@@ -86,6 +86,12 @@
 // and a file made on it gets the parameter too - a new file holds nothing, so
 // there is nothing else it could have meant.
 //
+// VERSION 4 (2026-12-22): A PARAMETER ALREADY BOUND THE OTHER WAY - INSTANCE WHEN
+// TYPE IS ASKED FOR, OR TYPE WHEN INSTANCE IS - IS REFUSED. ReInsert removes the
+// binding there and makes one new one for EVERY category in it, so the kind asked
+// for would have been given to the categories already bound too, and the values
+// typed on them lost, under a finding that said they were kept.
+//
 // WHAT WAS MADE IS NAMED, AND SO IS WHAT UNDO CANNOT TAKE BACK. A new file, a
 // new group and a new parameter are each said as new, and each with the fact
 // that they are written to disk: Revit's Undo, and discarding this change,
@@ -314,7 +320,17 @@ else
                         : (ElementBinding)app.Create.NewTypeBinding(categorySet);
 
                     var insert = bindMethod(existing == null ? "Insert" : "ReInsert");
-                    if (insert == null)
+                    if (existing != null && existing is InstanceBinding != instanceBinding)
+                    {
+                        findings.Add(string.Format("'{0}' is already {1} parameter on {2}, and {3} was asked for. "
+                            + "NOTHING was bound: Revit keeps one kind for the whole parameter, so binding it now "
+                            + "would turn it into {3} there too and lose the values typed on those elements. Ask for it "
+                            + "as {1} parameter, or use another parameter name",
+                            parameterName, instanceBinding ? "a TYPE" : "an INSTANCE",
+                            already.Count == 0 ? "no category" : string.Join(", ", already),
+                            instanceBinding ? "an INSTANCE one" : "a TYPE one"));
+                    }
+                    else if (insert == null)
                     {
                         findings.Add("This Revit has no BindingMap.Insert(definition, binding, group)");
                     }
@@ -371,7 +387,8 @@ else
         }
         catch (Exception ex)
         {
-            findings.Add(string.Format("Adding the project parameter failed: {0}", ex.Message));
+            // The bind is called by reflection, so Revit's own words are one level in.
+            findings.Add(string.Format("Adding the project parameter failed: {0}", (ex.InnerException ?? ex).Message));
         }
         finally
         {
