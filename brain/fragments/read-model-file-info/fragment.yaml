@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-EXP-018
 heron-step: 14
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,12 @@ semantic-identity: "what a Revit file is, without opening it"
 kind: action
 domain: revit.document
 capability: READ_MODEL_FILE_INFO
-version: 1
+# VERSION 2 (2026-12-21): `isNewerThanThisRevit` holds only files a LATER Revit
+# saved - version 1 put every file not saved in this release there, older ones
+# too - and `savedToCentral` has no entry for a file that is not workshared,
+# where version 1 said false, "missing work". Found reading the code, NOT RUN in
+# Revit; the proof below is version 1's.
+version: 2
 source: OFFICIAL
 risk: READ
 
@@ -76,7 +81,8 @@ contract:
       type: IDictionary<string, string>
     - name: savedToCentral
       # THE ONE THAT PREVENTS A WASTED DAY - false means the model somebody
-      # sent is missing work that still sits in their local.
+      # sent is missing work that still sits in their local. No entry for a
+      # file that is not workshared: it has no central (version 2).
       role: result
       type: IDictionary<string, bool>
     - name: isNewerThanThisRevit
