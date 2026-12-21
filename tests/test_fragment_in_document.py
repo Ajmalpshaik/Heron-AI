@@ -176,6 +176,17 @@ def main():
     check([v["value"] for v in (call.get("values") or []) if v["name"] == "view"]
           == ["Level 1"], "and the view value arrives whole")
 
+    # WHAT IS LEFT OVER IS REFUSED. It was dropped without a word, so a
+    # mistyped --view sent a kept change with the wrong view, or none.
+    for left in (("--veiw", "Level 3"), ("Level 3",), ("list-grids",)):
+        code, call, said = parse("list-levels", *(left + ("--write", "--apply")))
+        check(code == 2 and not call and left[0] in said
+              and "Nothing was sent to Revit." in said,
+              "left over after the name, %r is refused and named - nothing sent" % (left,))
+    code, call, _ = parse("list-levels", "--allow-publish", "--write")
+    check(code == 0 and call.get("name") == "list-levels",
+          "--allow-publish, which the proving notes type here, still runs")
+
     code, call, _ = parse("list-levels")
     check(code == 0 and call.get("in_document") is None,
           "without --in nothing is named - the front window, as before")

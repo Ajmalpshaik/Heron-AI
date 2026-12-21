@@ -30,8 +30,8 @@ No Revit API, no MCP yet. Just: can something outside Revit reach inside it?
                                                        # phases a proof needs, and
                                                        # record what came back
     python mcp/client/heron_bridge_client.py try-once <draft-fragment>
-                                                       # run a DRAFT once on the saved
-                                                       # model in front; Revit asks the
+                                                       # run a DRAFT once on the model
+                                                       # in front; Revit asks the
                                                        # modeller Keep or Discard (D-119)
 
 Two rules from the field notes (docs/00e, docs/25) are enforced here:
@@ -373,6 +373,14 @@ def adopt_host_conversation(environ=None):
 # Filled by Bridge.request; read only when this file runs as a command.
 _ASKED = {}
 
+# THE REVITS THIS PROCESS HAS HANDED ITS LEASE BACK TO, by process id. The
+# models are handed back last, at the very end (hand_back_models), and every
+# request but ping, info, release and stop CLAIMS the lease (BridgeServer) -
+# so without this the hand-back of the models took the lease again for a
+# process that was about to end, and the next chat was refused "in use by
+# another chat" for the full lease. Kept by Bridge.release and Bridge.request.
+_LEASE_GIVEN_UP = set()
+
 # Operations that touch no model, so they hold none and need no hand-back.
 _HOLDS_NOTHING = frozenset(("ping", "info", "release", "release_models", "stop",
                             "stop_session"))
@@ -424,9 +432,10 @@ RETRY_BACKOFF_S = 0.15
 #: asked for. A backstop against a line that never ends, not a budget to tune -
 #: the same reading as the bridge's own limit on a REQUEST. The largest answer
 #: on record is a 6.2 MB read (row 5b-489); this is more than twice that.
-#: NOT MEASURED: the largest reply a real read has sent. THE BRIDGE'S END HAS
-#: NO LIMIT YET - it writes whatever the operation returned - so an answer
-#: over this still crosses the pipe before it is refused here.
+#: NOT MEASURED: the largest reply a real read has sent. THE BRIDGE HAS THE
+#: SAME LIMIT (BridgeServer.MaxReplyBytes) and answers `reply_too_large` in
+#: place of a longer one, so this end stops only for an add-in older than that
+#: limit - or for a line that is not an answer at all.
 REPLY_LIMIT_BYTES = 16 * 1024 * 1024
 
 
@@ -682,7 +691,10 @@ class Bridge(object):
             reply = self.request("release", timeout=2.0, response_timeout=10.0)
         except Exception:                              # noqa: BLE001 - see above
             return False
-        return bool(reply and reply.get("released"))
+        given = bool(reply and reply.get("released"))
+        if given and self.pid is not None:
+            _LEASE_GIVEN_UP.add(self.pid)
+        return given
 
     def close(self):
         """Drop the connection. Safe to call more than once."""
@@ -833,6 +845,7 @@ class Bridge(object):
         payload = (json.dumps(body) + "\n").encode("utf-8")
         if op not in _HOLDS_NOTHING and self.pid is not None:
             _ASKED[self.pid] = self
+            _LEASE_GIVEN_UP.discard(self.pid)     # this request takes it again
 
         # HOW MANY ATTEMPTS LEFT THIS MACHINE AND LOST THEIR ANSWER (5b-1167
         # (b)). One is enough to make "never reached" untrue, whatever the
@@ -3090,10 +3103,9 @@ def cmd_try_once(name, values=None, session=None, in_document=None):
         change twice. A discarded run left nothing, so it may be asked again
 
     WHAT THE ADD-IN REFUSES, BEFORE ANYTHING RUNS
-      a model that is not in front, anything sent as an export or a project
-      setup change - and, only while the owner has turned "Save before
-      unproven tools" on in Heron's Settings, a model never saved or with
-      changes not saved (D-121, D-248).
+      a model that is not in front, and anything sent as an export or a
+      project setup change. Never a model for being unsaved: no run of any
+      tool waits for a save (D-250).
 
     `in_document` NAMES the model rather than choosing it: the add-in still
     refuses unless that model is the one in front, because the modeller has to
@@ -5131,7 +5143,10 @@ def main(argv):
             if expect is not None:
                 at = rest.index("--expect-from")
                 rest = rest[:at] + rest[at + 2:]
-            rest = [r for r in rest if r not in ("--write", "--apply")]
+            # --allow-publish is validate's flag. Proving notes type it here
+            # too, and it changes nothing: a PUBLISH or ADMIN fragment already
+            # goes as its own operation, behind its switch in Revit.
+            rest = [r for r in rest if r not in ("--write", "--apply", "--allow-publish")]
         if rest is None or not rest:
             print("Which fragment? e.g. report-level-elevations")
             print("  --in \"Doc\"              run against a model that is open but not")
@@ -5144,8 +5159,8 @@ def main(argv):
             print("                          PUBLISH or ADMIN one goes as its own operation,")
             print("                          refused unless its switch is on in Revit")
             print("  --write --apply         ...and KEEP what it did (one Ctrl+Z undoes it).")
-            print("                          Refused unless it is PROVEN and its code has")
-            print("                          not changed since (Article 11)")
+            print("                          Whatever its status (D-249); refused only")
+            print("                          when its card cannot be read")
             print("  --expect-from <fragment>  consume what THAT fragment left, instead")
             print("                          of resetting. Refused if something else")
             print("                          left it. Add \"where k=v\" to check its")
@@ -5176,6 +5191,15 @@ def main(argv):
         if not rest:
             print("Which fragment? e.g. report-level-elevations")
             print("               or  fragment --in \"Project1\" report-level-elevations")
+            return 2
+        # ONE NAME, AND NOTHING LEFT OVER. What was left used to be dropped
+        # without a word, so a mistyped `--veiw "Level 3"` ran - and, with
+        # --write --apply, KEPT - a change the caller had not asked for.
+        if len(rest) > 1:
+            print("Not understood: %s" % " ".join(rest[1:]))
+            print("fragment runs one fragment. A value it asks for is --set name=value,")
+            print("a view is --view \"Level 1\"; run `fragment` alone for the whole list.")
+            print("Nothing was sent to Revit.")
             return 2
         values = caller_values(pairs)
         if values is None:
@@ -5381,6 +5405,11 @@ def hand_back_models():
     Bridge.release: a hand-back that fails costs a wait, never the command's
     answer. The add-in frees only this conversation's holds, so this cannot
     free another chat's model.
+
+    AND A LEASE THE COMMAND GAVE UP IS GIVEN UP AGAIN, because asking for the
+    models back claimed it (_LEASE_GIVEN_UP). Only that one: a command that
+    kept its lease - the chat's own, under HERON_CLIENT_ID - keeps it here,
+    and the add-in lets nobody hand back a lease another chat holds.
     """
     if os.environ.get("HERON_CONVERSATION_ID"):
         return
@@ -5388,7 +5417,9 @@ def hand_back_models():
     _ASKED.clear()
     for bridge in asked:
         try:
-            bridge.request("release_models", timeout=2.0, response_timeout=10.0)
+            answer = bridge.request("release_models", timeout=2.0, response_timeout=10.0)
+            if answer is not None and bridge.pid in _LEASE_GIVEN_UP:
+                bridge.release()
         except Exception:                              # noqa: BLE001 - see above
             pass
         finally:
