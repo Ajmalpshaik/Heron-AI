@@ -273,10 +273,11 @@ purpose: |
      Level, or Offset from Host - so its centre stands at the old one's.
      -> SET_PARAMETER_VALUES_BY_ID (PROVEN).
   5. THEN THE PLAN: read it back, and move that one alone by what is left.
-     -> MOVE_ELEMENTS (PROVEN, version 5): offset= what is left, "x, y, 0" in
+     -> MOVE_ELEMENTS (DRAFT, version 10): offset= what is left, "x, y, 0" in
         millimetres, expect_from="filter-elements-by-id where elementIds=<its
-        id>", once per copy. Were it DRAFT, it would run the same (D-249); or
-        give the modeller the offset to move it with Revit's Move. `partly` or
+        id>", once per copy. It is DRAFT, and it runs the same as a proven
+        tool (D-249); or give the modeller the offset to move it with Revit's
+        Move. `partly` or
         `blocked` means a host or a constraint held it - say so.
   6. THEN THE TURN, each one alone.
      -> FILTER_ELEMENTS_BY_ID (PROVEN), elementIds= that unit's id - digits,
