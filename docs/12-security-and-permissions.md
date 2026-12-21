@@ -304,7 +304,8 @@ counted nothing in was kept without the box (ET10). The *Ask to Keep* button and
 **not** run in Revit ([Group HG](needs-checking/group-hg.md)). A `DRAFT`'s one run through `try-once`
 was also seen the same day ([Group EM](needs-checking/group-em.md), EM1 to EM6 on 2024 and 2027). Keep
 was kept, Discard and Esc were rolled back, an unsaved model or one not in front was refused before
-anything ran, and a version already kept was refused by the command line.
+anything ran, and a version already kept was refused by the command line. The unsaved-model refusal is
+gone since [D-250](decisions/D-250.md) (2026-12-21); the other two stand.
 
 ---
 

@@ -42,8 +42,8 @@ There is a further optimisation worth designing in: an **utterance cache**. The 
 > -> the answer          -> what Revit reported, with how far the fragment is proven
 > ```
 >
-> A request in a PROVEN capability's declared words, with every value given, runs in that one door
-> call ([04 §8.5](04-heron-mcp.md#85-one-request-fewer-turns--built-2026-09-30)). The utterance cache
+> A request in a card's exact declared words, with every value given, runs in that one door
+> call, whatever the card's status ([D-249](decisions/D-249.md), [04 §8.5](04-heron-mcp.md#85-one-request-fewer-turns--built-2026-09-30)). The utterance cache
 > exists, but it returns a **candidate, never a decision**, and a wording is remembered only once its
 > fragment has run and come back
 > ([D-61](DECISIONS.md#d-61--only-a-run-that-came-back-may-be-cached-and-re-indexing-forgets-what-changed-underneath-it),
@@ -93,7 +93,7 @@ The pipeline should also be **resumable**. Failing at the Build stage after twel
 > chat reads from `heron_method` ([43](43-building-revit-families.md)).
 
 The new-tool path as it runs, beside the eighteen stages above. Nothing in it is written without the
-modeller's yes, and the generated code meets their model only behind their own Keep or Discard.
+modeller's yes, and the generated code is run dry on their model before it changes anything there.
 
 ```mermaid
 flowchart TD

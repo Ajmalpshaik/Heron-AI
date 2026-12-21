@@ -372,7 +372,7 @@ choice) and nothing else.
 | A second chat opens | It gets its own Companion on its own port, only when asked. The first is untouched |
 | Revit closes | The live file is deleted on shutdown; the page shows *"Revit is not connected"*. A table open for that Revit can no longer be applied, and says why |
 | The pinned model closes | Apply is refused before anything is sent (`document_closed`, already in `heron_failure.py`) |
-| Changes is OFF | Apply is refused by the add-in (`write_disabled`) and the page shows the existing message naming the ribbon switch |
+| Changes is OFF | Apply is refused by the add-in (`write_disabled`) and the page shows the existing message naming the switch |
 | Another chat holds this Revit | Apply is refused (`session_in_use`, D-22); the page says so. Nothing was sent |
 | Revit is busy (a dialog open, mid-command) | `revit_busy` — *"Revit is waiting for you to finish"* — nothing ran |
 
@@ -630,7 +630,7 @@ change the model through the Companion.
 that user's files and could find a way in — the same limit the pipe's discovery file lives with
 (`BridgeServer.cs` header, D-104). **The Apply button is a person's action by design, but it is not
 proof of a person:** an AI agent on the same PC with browser or screen control could press it, just as
-it could press the Changes switch on the ribbon. The gate that holds either way is the Changes switch
+it could turn on Changes in Heron's Settings window. The gate that holds either way is the Changes switch
 inside Revit.
 
 ---
