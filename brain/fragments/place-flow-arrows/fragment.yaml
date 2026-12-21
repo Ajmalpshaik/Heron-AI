@@ -9,7 +9,12 @@ semantic-identity: "show which way the air is going on the drawing"
 kind: action
 domain: revit.annotation
 capability: PLACE_FLOW_ARROWS
-version: 1
+# VERSION 2 (2026-12-21): an arrow Revit will not turn is deleted again, never
+# left pointing along the sheet and counted; what was not placed is said, run
+# by run, in `notPlaced` (new); and the direction is read between the run's two
+# ends, never towards a branch off its side. Found reading the code, NOT RUN in
+# Revit.
+version: 2
 source: OFFICIAL
 risk: MODIFY
 
@@ -80,6 +85,12 @@ contract:
       # rather than given a nonsense direction (D-52).
       role: accounting
       type: IList<ElementId>
+    - name: notPlaced
+      # VERSION 2. ONE STRING, run by run: too short for an arrow at this
+      # spacing, or Revit's own reason for refusing one. Empty when every
+      # arrow went in. Never an arrow it placed (D-52).
+      role: accounting
+      type: string
     - name: refused
       # Why it declined, in the user's words - the evidence it looked and
       # said no. Never a thing it FOUND, so it must not count toward
