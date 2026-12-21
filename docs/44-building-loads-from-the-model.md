@@ -609,6 +609,10 @@ symbol; the report and the runs reading the live pin instead of the panel's mode
 a name starting with `=` in a CSV; Spaces not filtered by phase or design option; the Space Type found by
 its English name; and building area including refused Spaces.
 
+**Two of these are done since.** People stay the fraction the density gives, and since 2026-12-21 supply
+air is sized at the hour of the most sensible heat, with the latent heat of the peak-total hour. The rest
+of the list stands as it was written.
+
 ### 12.6 The second review, of the 3D view and the fixes
 
 The same reviewer then read everything after its first range. No critical finding. What it found, and
