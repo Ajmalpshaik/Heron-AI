@@ -121,7 +121,7 @@ purpose: |
      -> CREATE_LINE_STYLE (PROVEN), familyCategory true and updateExisting
         true, read back (family-creation Stage 4).
   3. Every fill.
-     -> DRAW_FAMILY_FILLED_REGION (PROVEN): a filled region type by name - the
+     -> DRAW_FAMILY_FILLED_REGION (DRAFT): a filled region type by name - the
         family's own Solid Black or a hatch - or "masking", which Revit makes
         through its API only from 2024; before that a filled region type with
         its Masking box ticked hides what is behind it the same way.
