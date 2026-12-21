@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-DIM-031
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,17 @@ semantic-identity: "put the room tags back in the middle of their rooms"
 kind: action
 domain: revit.annotation
 capability: CENTER_ROOM_TAGS
-version: 1
+# VERSION 2 (2026-12-21) - A NARROW L OR U IS NO LONGER TAGGED OUTSIDE ITSELF,
+# and back to DRAFT. An inside point was looked for on an 11 by 11 grid across
+# the room's extent, so a 1.2 m corridor round two sides of a 30 m block - grid
+# lines 2.5 m apart - held none, and the tag went to the centroid, outside the
+# room, counted in `centred` and named nowhere. Now the room's own placed point,
+# where Revit draws its cross, stands in and the tag is named in
+# `interiorPointUsed`; with no inside point at all the tag is left alone in
+# `refused`. Every room version 1 centred inside itself is centred the same.
+# Found reading the code, NOT RUN in Revit; the proof below is version 1's
+# (D-30).
+version: 2
 source: OFFICIAL
 risk: MODIFY
 
@@ -62,6 +72,7 @@ contract:
       role: result
       type: IDictionary<ElementId, XYZ>
     - name: interiorPointUsed
+      # Version 2: or the room's own placed point, where no sample was inside.
       # Tags where the true centroid fell outside its own room, so a sampled
       # interior point stood in. Which method ran, never a tag it centred
       # (D-52).
