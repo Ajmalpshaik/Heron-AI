@@ -2030,3 +2030,7 @@ Step 6 is finished, and not before. At that point:
 ## Group TR - SET_DEFAULT_VIEW_TEMPLATE version 1 sets the view template a view type gives every new view - BUILT, NOT RUN IN REVIT (2026-12-20)
 
 **Its own file:** [`needs-checking/group-tr.md`](needs-checking/group-tr.md)
+
+## Group TS - "Save before unproven tools" is taken out: no Settings row, and no run of any tool waits for a saved model (D-250) - BUILT, NOT RUN IN REVIT (2026-12-21)
+
+**Its own file:** [`needs-checking/group-ts.md`](needs-checking/group-ts.md)

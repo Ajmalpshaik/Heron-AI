@@ -578,43 +578,9 @@ namespace Heron.Core
             return asks;
         }
 
-        // SAVE BEFORE UNPROVEN TOOLS - D-247, and OFF at every Revit start
-        // since D-248: the owner, 2026-12-20, "always I have to save the
-        // model ... no need that one, make it simpler". D-121's rule, that an
-        // unproven tool's run waits for a saved model, is now a check he can
-        // turn ON for one Revit session. Held in memory, so no file may hold
-        // it; HeronConfig declares no key for it. The Keep or Discard box and
-        // the one undo step stand whatever it says.
-        private static bool _needsSavedModel = false;
-
-        /// <summary>
-        /// Whether an unproven tool's run behind the Keep or Discard box waits
-        /// for a saved model with nothing unsaved - D-121, made a switch by
-        /// D-247 ("Save before unproven tools" in Heron's Settings). OFF
-        /// whenever Revit starts (D-248).
-        ///
-        /// OFF, THE RUN GOES AHEAD on a model with unsaved changes, or one
-        /// never saved, with nothing said (D-248). The cost D-121 named is
-        /// then the owner's: a tool that loops for ever freezes Revit, and
-        /// work since the last save is lost when Revit is ended. The Keep or
-        /// Discard box, the model in front and one undo step are unchanged.
-        /// </summary>
-        public static bool NeedsSavedModel()
-        {
-            lock (SwitchLock) return _needsSavedModel;
-        }
-
-        /// <summary>
-        /// Turns "Save before unproven tools" on or off, and says what it now
-        /// is - D-247. Only the Settings window's own command calls it, after
-        /// a person pressed it and, on the way off, answered the question.
-        /// Nothing on the wire may (Golden Rule 19), and no file is written.
-        /// </summary>
-        public static bool SetNeedsSavedModel(bool needs)
-        {
-            lock (SwitchLock) _needsSavedModel = needs;
-            return needs;
-        }
+        // SAVE BEFORE UNPROVEN TOOLS - D-247, OFF at every start by D-248, and
+        // gone since D-250 (the owner, 2026-12-21): no switch is held for it, and
+        // an unproven tool's run never waits for a saved model.
 
         /// <summary>
         /// Turns writing on or off, and says what it now is.

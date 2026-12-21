@@ -1967,12 +1967,11 @@ namespace Heron.Revit.Addin
 
         /// <summary>
         /// Why this run cannot be offered as Keep or Discard, or null when it
-        /// can. Every condition is D-119's or D-121's, and every refusal
-        /// returns before anything is bound, compiled or run.
+        /// can. Every condition is D-119's, and every refusal returns before
+        /// anything is bound, compiled or run.
         ///
-        /// The saved-model refusal stands only while "Save before unproven
-        /// tools" is ON in Heron's Settings - OFF at every Revit start since
-        /// D-248, when the run goes ahead with nothing said.
+        /// No refusal for an unsaved model since D-250: the switch that held
+        /// D-121's saved-model refusal is gone.
         /// </summary>
         private static string AskRefusal(string request, UIApplication app, Document target)
         {
@@ -2012,16 +2011,12 @@ namespace Heron.Revit.Addin
                     + "to the front and ask again.");
             }
 
-            // SAVED, AND NOTHING UNSAVED - D-121. A never-proved fragment that
-            // loops for ever freezes Revit until Revit is ended, and saving
-            // first is what makes that cost a reopen instead of lost work. A
-            // model never saved has no file to reopen, whatever IsModified says.
-            //
-            // REVIT'S FLAG, READ HERE AND NOWHERE ELSE - row 5b-1999. Nothing
-            // above this line in Run opens a transaction, and a read run before
-            // it is measured for exactly this (ReadFootprint.Modified). So when
-            // a model just saved reads as changed, Revit marked it changed
-            // after the save, and the refusal says so with the file's time.
+            // NO SAVE ASKED, EVER - D-250. D-121's refusal of an unsaved model
+            // became a switch (D-247), OFF at every start (D-248), and then
+            // went with its Settings row: the owner, 2026-12-21, after his
+            // answer to TQ5. A tool that loops for ever still freezes Revit,
+            // and unsaved work is then lost - his to weigh, not Heron's to
+            // stop. Only Heron's log says the model was unsaved.
             var path = "";
             var unsaved = true;
             try
@@ -2030,34 +2025,11 @@ namespace Heron.Revit.Addin
                 unsaved = target.IsModified;
             }
             catch { }
-            if ((string.IsNullOrEmpty(path) || unsaved) && !HeronPermissions.NeedsSavedModel())
+            if (string.IsNullOrEmpty(path) || unsaved)
             {
-                // D-247, D-248: THE SWITCH IS OFF - as it is at every Revit
-                // start. The run goes ahead behind the same Keep or Discard
-                // box, and only Heron's log says the model was unsaved.
-                HeronApplication.Log("Save before unproven tools is off - running on '"
+                HeronApplication.Log("Running an unproven tool on '"
                     + RevitDispatcher.Clean(title) + "' with "
                     + (string.IsNullOrEmpty(path) ? "no save at all." : "unsaved changes."));
-            }
-            else if (string.IsNullOrEmpty(path) || unsaved)
-            {
-                // The file's last write, for the modeller to set beside their
-                // save. None for a cloud model or a file that cannot be read -
-                // the refusal then names no time rather than a wrong one.
-                DateTime? written = null;
-                if (!string.IsNullOrEmpty(path))
-                {
-                    try
-                    {
-                        if (System.IO.File.Exists(path))
-                            written = System.IO.File.GetLastWriteTime(path);
-                    }
-                    catch (Exception) { written = null; }
-                }
-
-                return Json.Error("ask_needs_saved_model",
-                    HeronKeepQuestion.UnsavedRefusal(title, string.IsNullOrEmpty(path),
-                                                     written, DateTime.Now));
             }
 
             return null;
