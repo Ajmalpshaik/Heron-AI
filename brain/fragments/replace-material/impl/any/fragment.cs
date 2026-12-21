@@ -27,6 +27,15 @@
 // one type. That is Revit working correctly and it still surprises people, so
 // types touched are counted separately and each is done once.
 //
+// VERSION 2 (2026-12-21) - TWO THINGS THE CARD SAID AND THE CODE DID NOT DO.
+//   "N TYPE(s) were edited" counted the types LOOKED AT, so asked to replace a
+//   material nothing uses it changed nothing and still said a type was edited.
+//   It counts the types that changed now; `typesTouched` is the types reached,
+//   as its note in the contract says.
+//   The type's own material PARAMETERS were passed over on a wall, floor, roof
+//   or ceiling type - only its layers were done - so a material parameter added
+//   to those types kept the old material and said nothing. Both are done now.
+//
 // A GROUPED ELEMENT IS SKIPPED FOR INSTANCE PARAMETERS unless the parameter
 // really does vary across groups. Otherwise the write is either refused or
 // applied to EVERY instance of that group in the model, and neither outcome
@@ -84,16 +93,20 @@ Func<Element, bool> alreadyDone = element =>
 
 var skipFamilies = new[] { "Curtain Wall", "Sloped Glazing", "Basic Ceiling" };
 var refusals = 0;
+// VERSION 2: types something was changed ON - not the types looked at.
+var typesEdited = 0;
 
 foreach (var element in elements)
 {
     if (element == null) continue;
 
     var typeElement = doc.GetElement(element.GetTypeId());
+    var firstLook = typeElement != null && !alreadyDone(typeElement);
+    var typeChanged = false;
 
     // ---- the layers, which live on the TYPE ----
     var host = typeElement as HostObjAttributes;
-    if (host != null && !alreadyDone(typeElement))
+    if (host != null && firstLook)
     {
         string family = null;
         try { family = host.FamilyName; } catch { }
@@ -134,10 +147,10 @@ foreach (var element in elements)
                             if (layer.MaterialId == replaceMaterial.Id) stuck++;
 
                         layersChanged += touched;
+                        typeChanged = true;
                         findings.Add(string.Format("'{0}': {1} layer(s) changed, {2} now carry '{3}'",
                             typeElement.Name, touched, stuck, replaceMaterial.Name));
                     }
-                    typesTouched.Add(typeElement.Id);
                 }
             }
             catch (Exception ex)
@@ -187,7 +200,9 @@ foreach (var element in elements)
         catch { refusals++; }
     }
 
-    if (typeElement != null && !alreadyDone(typeElement) && !(typeElement is HostObjAttributes))
+    // VERSION 2: a wall, floor, roof or ceiling type's parameters too. The
+    // families skipped by name above are already in `typesTouched`.
+    if (firstLook && !alreadyDone(typeElement))
     {
         foreach (Parameter parameter in typeElement.Parameters)
         {
@@ -198,22 +213,23 @@ foreach (var element in elements)
             try
             {
                 parameter.Set(replaceMaterial.Id);
-                if (parameter.AsElementId() == replaceMaterial.Id) parametersChanged++;
+                if (parameter.AsElementId() == replaceMaterial.Id) { parametersChanged++; typeChanged = true; }
                 else refusals++;
             }
             catch { refusals++; }
         }
         typesTouched.Add(typeElement.Id);
     }
+    if (typeChanged) typesEdited++;
 }
 
 findings.Add(string.Format(
-    "'{0}' replaced by '{1}': {2} layer(s) and {3} parameter(s) changed across {4} type(s)",
+    "'{0}' replaced by '{1}': {2} layer(s) and {3} parameter(s) changed; {4} type(s) looked at",
     findMaterial.Name, replaceMaterial.Name, layersChanged, parametersChanged, typesTouched.Count));
 
-if (typesTouched.Count > 0)
+if (typesEdited > 0)
     findings.Add(string.Format("{0} TYPE(s) were edited, which changes EVERY element of those types in "
-        + "the model and not only the ones handed in", typesTouched.Count));
+        + "the model and not only the ones handed in", typesEdited));
 
 if (skippedInGroup.Count > 0)
     findings.Add(string.Format("{0} element(s) inside groups were left alone - the parameter does not "

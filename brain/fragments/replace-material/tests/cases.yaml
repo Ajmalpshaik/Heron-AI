@@ -10,7 +10,22 @@ positive:
       old material half in use, where it then refuses to purge and nobody can
       see why
 
+  - given: >
+      VERSION 2 - a wall whose TYPE carries a material parameter (a shared or
+      project parameter on Walls types) holding the old material, beside a layer
+      with it
+    expect: >
+      both changed - layersChanged 1, parametersChanged 1 - and "1 TYPE(s) were
+      edited". Version 1 changed the layer and left the parameter, unsaid
+
 negative:
+  - given: >
+      VERSION 2 - a material nothing in the selection uses
+    expect: >
+      layersChanged 0, parametersChanged 0 and NO "TYPE(s) were edited" sentence;
+      the types looked at are still in `typesTouched`. Version 1 said a type was
+      edited, which was not true
+
   - given: the material still failing to purge after a run
     expect: >
       that is the FIRST CASE TO RUN, and it is the real test of this fragment.
