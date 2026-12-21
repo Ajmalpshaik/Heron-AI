@@ -115,11 +115,35 @@ def category(face, kind=None, answers=None):
 _USED = {"none": "no load - conditioned on both sides",
          "wall": "an outside wall: conduction and sun on it",
          "roof": "a roof: conduction and sun on it",
-         "exposed_floor": "a floor open below: heating loss only",
+         "exposed_floor": "a floor open below: conduction, no sun on it",
          "partition": "a partition to an unconditioned space, at the project's temperature "
                       "beyond it",
          "floor": "a floor: heating loss only, at the project's ground temperature",
          "unknown": "NOT COUNTED YET - Revit found nothing beyond it; Heron asks what is there"}
+
+
+def _face_u(t, face, kind, counted):
+    """(the U-value drawn, what is said of it, whether it refuses the Space) for one face.
+
+    A CURTAIN WALL TYPE CARRIES NO U-VALUE OF ITS OWN, and the take-off counts
+    such a face by its panels, its frames at the panels' U (heron_takeoff.
+    surfaces) - so it is not the face that refused a Space, and is never drawn
+    as one. The same for a face its openings cover whole."""
+    u = kind.get("u_w_m2k")
+    if u is not None:
+        return u, "", False
+    gross = float(face.get("area_m2") or 0.0)
+    if gross - sum(area for _o, area in counted) <= TAKEOFF._sliver(gross):
+        return None, " - counted by its openings, which cover it", False
+    if TAKEOFF.curtain(t, face):
+        ua = panels = 0.0
+        for o, area in counted:
+            pu = (t.types.get(str(o.get("type"))) or {}).get("u_w_m2k")
+            if o.get("kind") == "curtain_panel" and pu is not None:
+                ua, panels = ua + float(pu) * area, panels + area
+        if panels > 0:
+            return ua / panels, " - counted by its panels, the frames at the panels' U-value", False
+    return None, "", True
 
 
 def _sub(a, b):
@@ -204,8 +228,11 @@ def build(takeoff, result=None, answers=None):
                 note += " - as the modeller answered (Revit found nothing beyond it)"
             if used == "unknown" and f.get("element") is None:
                 note = "REFUSED - " + TAKEOFF.no_element(f)
-            if used not in ("none", "unknown") and u is None:
-                note = "REFUSED - its type has no U-value in the model"
+            on_face = TAKEOFF.counted(t, f)
+            refuses = False
+            if used not in ("none", "unknown"):
+                u, how, refuses = _face_u(t, f, kind, on_face)
+                note = "REFUSED - its type has no U-value in the model" if refuses else note + how
             face = {
                 "id": "%s-%d" % (sid, i), "space": sid, "level": s.get("level"),
                 "element": f.get("element"), "type": kind.get("name"), "link": f.get("link"),
@@ -219,7 +246,7 @@ def build(takeoff, result=None, answers=None):
                 "colours": {"type": _CATEGORY[cat][1],
                             "beyond": dict((k, c) for k, c, _l in BEYOND).get(
                                 TAKEOFF.beyond(f, answers), BEYOND[3][1]),
-                            "u": (NO_U[0] if u is None and used != "none"
+                            "u": (NO_U[0] if refuses or (u is None and used == "unknown")
                                   else _scale(u, u_low, u_high) if u is not None
                                   else BEYOND[1][1]),
                             "facing": (dict((k, c) for k, c, _l in FACING)[TAKEOFF.compass(facing)]
@@ -232,7 +259,7 @@ def build(takeoff, result=None, answers=None):
                 floor_points.extend(p for lp in loops for p in lp)
             # What the load counted of each opening - a curtain panel only its
             # part on this face (FRAGMENT-ISSUES 5b-330); drawn whole, said here.
-            parts = dict((str(o.get("element")), area) for o, area in TAKEOFF.counted(t, f))
+            parts = dict((str(o.get("element")), area) for o, area in on_face)
             for j, o in enumerate(f.get("openings") or []):
                 if not o.get("centre") or not o.get("width_m") or not o.get("height_m") \
                         or not f.get("normal"):
@@ -267,7 +294,9 @@ def build(takeoff, result=None, answers=None):
                     "used_as": ("REFUSED - its type has no %s in the model"
                                 % ("U-value" if ou is None else "SHGC")) if refused
                     else ("no load - conditioned on both sides" if used == "none"
-                          else "glass: conduction and sun through it" + cut if glazed
+                          else _USED["unknown"] if used == "unknown"
+                          else "glass: conduction and sun through it" + cut if glazed and sunlit
+                          else "glass: conduction through it, no sun" + cut if glazed
                           else "a door: conduction through it" + cut),
                     "area_m2": o.get("area_m2"), "u_w_m2k": ou, "shgc": okind.get("shgc"),
                     "facing_deg": facing,
@@ -275,7 +304,8 @@ def build(takeoff, result=None, answers=None):
                     "loops": [outline], "opening": True,
                     "colours": {"type": _CATEGORY[ocat][1],
                                 "beyond": _CATEGORY[ocat][1],
-                                "u": NO_U[0] if ou is None else _scale(ou, u_low, u_high),
+                                "u": (_scale(ou, u_low, u_high) if ou is not None
+                                      else NO_U[0] if used != "none" else BEYOND[1][1]),
                                 "facing": _CATEGORY[ocat][1], "cooling": _CATEGORY[ocat][1],
                                 "heating": _CATEGORY[ocat][1], "status": _CATEGORY[ocat][1]}})
         pts = floor_points or [p for f in faces if f["space"] == sid for lp in f["loops"]
@@ -340,4 +370,4 @@ def build(takeoff, result=None, answers=None):
             "modes": [{"key": k, "label": label} for k, label in MODES],
             "legends": legends,
             "origin_m": [round(x, 3) for x in origin], "notes": notes,
-            "summary": TAKEOFF.summary(t)}
+            "summary": TAKEOFF.summary(t, answers)}
