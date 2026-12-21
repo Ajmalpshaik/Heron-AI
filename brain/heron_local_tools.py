@@ -96,7 +96,8 @@ def fingerprint(folder, status_blind=False):
     Paths are relative and written with "/", so the same card hashes the same
     on every machine; the stamp file and anything hidden are left out.
     `status_blind` reads fragment.yaml's top-level status line as if it were
-    absent - how a local copy, always DRAFT, is told from its merged card.
+    absent, and every file's CRLF as LF - how a local copy, always DRAFT, is
+    told from its merged card, whatever line endings each checkout holds.
     """
     if not folder or not os.path.isfile(os.path.join(folder, "fragment.yaml")):
         return NONE
@@ -113,9 +114,14 @@ def fingerprint(folder, status_blind=False):
         digest.update(rel.encode("utf-8") + b"\0")
         with open(full, "rb") as handle:
             raw = handle.read()
-        if status_blind and rel == "fragment.yaml":
-            raw = b"".join(line for line in raw.splitlines(True)
-                           if not line.startswith(b"heron-status:"))
+        if status_blind:
+            # LINE-ENDING BLIND (row 5b-2325): a Windows checkout with
+            # core.autocrlf holds a merged card CRLF while the copy made from a
+            # worktree is LF - the same tool, which must still read as merged.
+            raw = raw.replace(b"\r\n", b"\n")
+            if rel == "fragment.yaml":
+                raw = b"".join(line for line in raw.splitlines(True)
+                               if not line.startswith(b"heron-status:"))
         digest.update(raw)
         digest.update(b"\0")
     return digest.hexdigest()
@@ -228,12 +234,14 @@ def _main_cards(checkout):
 
 
 def _as_draft(path):
-    """Rewrite a copied fragment.yaml's top-level status line to DRAFT."""
-    with io.open(path, encoding="utf-8") as handle:
+    """Rewrite a copied fragment.yaml's top-level status line to DRAFT,
+    keeping the file's own line endings."""
+    with io.open(path, encoding="utf-8", newline="") as handle:
         lines = handle.read().splitlines(True)
     for at, line in enumerate(lines):
         if line.startswith("heron-status:"):
-            lines[at] = "heron-status: DRAFT\n"
+            ending = line[len(line.rstrip("\r\n")):] or "\n"
+            lines[at] = "heron-status: DRAFT" + ending
             break
     with io.open(path, "w", encoding="utf-8", newline="") as handle:
         handle.write("".join(lines))
@@ -294,8 +302,9 @@ def use(name, checkout=None):
         # A Windows lock - a chat reading the copy in use at this moment.
         return False, ("'%s' passed the card check but could not be put in place (%s). "
                        "Nothing else changed; run `use` again." % (name, exc))
-    return True, ("'%s' is in use now in every Heron chat on this PC, as DRAFT - every change "
-                  "it makes is shown in Revit behind Keep or Discard. %s It stays until the "
+    return True, ("'%s' is in use now in every Heron chat on this PC, as DRAFT. Its changes "
+                  "are kept as any tool's are: Revit asks Keep or Discard only while Ask to "
+                  "Keep is on in Heron's Settings (D-249). %s It stays until the "
                   "main Heron folder's card changes - its pull request merging - and then "
                   "steps aside by itself." % (name, "It is NEW - main has no such tool yet."
                                               if based_on == NONE else

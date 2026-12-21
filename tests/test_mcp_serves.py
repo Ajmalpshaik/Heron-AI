@@ -2032,6 +2032,9 @@ async def exercise_words(module):
                   "its exact words (%r) run %s in ONE call" % (phrase, capability))
             check("%s read Project1." % capability in said and "chosen by" in said,
                   "and the answer says the words chose it")
+            chosen = [l for l in said.splitlines() if "chosen by" in l]
+            check(chosen and "and it is PROVEN" in chosen[0],
+                  "and that a PROVEN card is PROVEN: %s" % (chosen[:1] or said[:100]))
 
         # D-249: A DRAFT'S EXACT WORDS RUN AS A PROVEN CARD'S DO - its status
         # is a label, and its answer says DRAFT.
@@ -2045,6 +2048,19 @@ async def exercise_words(module):
                   "a DRAFT's exact words (%r) run %s in ONE call (D-249)"
                   % (phrase, capability))
             check("DRAFT" in said, "and the answer says DRAFT")
+            chosen = [l for l in said.splitlines() if "chosen by" in l]
+            check(chosen and "it is DRAFT - not proven yet" in chosen[0]
+                  and "PROVEN" not in chosen[0].replace("not proven", ""),
+                  "and its chosen-by line says DRAFT, never PROVEN (row 5b-2323): %s"
+                  % (chosen[:1] or said[:100]))
+        # revit_change builds the same line with the same helper: a DRAFT
+        # change's card is named DRAFT there too.
+        change_draft, _folder = first_with("MODIFY", "DRAFT")
+        if change_draft:
+            line = module._matched_line("some words", change_draft)
+            check("it is DRAFT - not proven yet" in line and "is PROVEN" not in line,
+                  "the chosen-by line of a DRAFT change (%s) says DRAFT: %s"
+                  % (change_draft, line.strip()))
 
         for label, arguments in (
                 ("a ranked guess", {"request": "what is the best food for a cat"}),):
@@ -4261,6 +4277,10 @@ async def exercise_lookup_says(module):
         card("two", "SECOND_THING")
         module._repo_root = lambda: home
         module.io.open = watched_open
+        # The staged folder's own cards only: a tool this PC has in use from
+        # its local tools folder (D-248) is not one of them (row 5b-2326).
+        old_local = os.environ.get("HERON_LOCAL_TOOLS")
+        os.environ["HERON_LOCAL_TOOLS"] = "off"
         try:
             first_map = module._folders_by_capability()
             read_first = len(opened)
@@ -4273,6 +4293,10 @@ async def exercise_lookup_says(module):
         finally:
             module.io.open = real_open
             module._repo_root = real_root
+            if old_local is None:
+                os.environ.pop("HERON_LOCAL_TOOLS", None)
+            else:
+                os.environ["HERON_LOCAL_TOOLS"] = old_local
             shutil.rmtree(home, ignore_errors=True)
         check(first_map == {"FIRST_THING": "one", "SECOND_THING": "two"}
               and read_first == 2,
