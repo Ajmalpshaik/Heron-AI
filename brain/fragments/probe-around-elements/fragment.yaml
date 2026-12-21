@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-ELE-010
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -39,7 +39,13 @@ capability: PROBE_AROUND_ELEMENTS
 #
 # The proof below was version 2's and no longer described the code;
 # DRAFT at the time, until version 3 is proved on a real model (D-30).
-version: 3
+# VERSION 4 (2026-12-21): an element's own faces, insulation and lining are
+# passed over and what is BEHIND them is found. Versions 1 to 3 asked for the
+# nearest thing only and dropped it when it was the element itself, so a duct
+# under a slab could read `nothingHit`. The distance in `hits` is in mm. Bare
+# points are unchanged. Found reading the code, NOT RUN in Revit; the proof
+# below is version 3's - 3 of its 10 ducts came back `nothingHit`.
+version: 4
 source: OFFICIAL
 risk: READ
 

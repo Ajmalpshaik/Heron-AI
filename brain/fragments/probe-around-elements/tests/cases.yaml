@@ -46,7 +46,24 @@ positive:
       only when asked, D-59). With includeLinks true: the points under the
       linked beam blocked, the beam named with its id IN THE LINK
 
+  # VERSION 4 (2026-12-21). NOT RUN.
+  - given: >
+      the ten ducts of version 3's proof in P1102 MEP, directions "0,0,1",
+      maxDistance 5000, the same 3D view - three came back `nothingHit` then
+    expect: >
+      each of the three either names what is above it in Revit's own section, or
+      stays in `nothingHit` with nothing above it there; no hit names the duct
+      itself, and every distance is in mm
+  - given: an INSULATED duct 300 mm under a slab, directions "0,0,1"
+    expect: the slab named, never the duct's own insulation
+
 negative:
+  # VERSION 4 (2026-12-21). NOT RUN.
+  - given: a duct with nothing at all above it within maxDistance, directions "0,0,1"
+    expect: >
+      it in `nothingHit`, `hits` empty - passing over its own faces must not
+      turn them into a hit
+
   # VERSION 3, from CHECK_OBSTRUCTIONS. NOT RUN.
   - given: >
       THE SAME MODEL AND POINTS, in a 3D view with structural framing SWITCHED
