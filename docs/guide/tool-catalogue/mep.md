@@ -2365,7 +2365,7 @@ Other ways to ask: *"set the air density and viscosity"*
 
 ### Set MEP insulation
 
-**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet.
+**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 2's and is kept as the record. Version 3 keeps the insulation of a run Revit refuses the new insulation on, and has never run in Revit. It is DRAFT until that is seen on a real model (D-30).
 
 **What it does:** put insulation on these ducts or pipes, at a stated thickness.
 

@@ -99,6 +99,11 @@ contract:
 # 13 walls refused by name (the test project had no equipment). The proof
 # below is the duct run, signed by Ajmal PS on his standing word.
 
+proof-held: >
+  the proof below is version 2's and is kept as the record. Version 3 keeps the
+  insulation of a run Revit refuses the new insulation on, and has never run in
+  Revit. It is DRAFT until that is seen on a real model (D-30).
+
 proof:
   date: '2026-12-05'
   by: Ajmal PS
