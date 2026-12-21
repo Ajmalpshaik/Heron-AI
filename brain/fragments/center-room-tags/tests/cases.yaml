@@ -31,6 +31,14 @@ negative:
       corridor reads as belonging to a room it is not in, and it still shows
       the right name, so nobody catches it
 
+  # VERSION 2 (2026-12-21). NOT RUN.
+  - given: >
+      VERSION 2 - a corridor 1.2 m wide round two sides of a 30 m x 30 m block
+    expect: >
+      the tag INSIDE the corridor, at the room's own cross, and its id in
+      `interiorPointUsed`. Version 1 put it in the middle of the block, counted
+      it in `centred` and named it nowhere
+
   - given: a tag whose room was deleted, or a room that was never placed
     expect: >
       its id in `orphanTags` and no move. There is nothing to centre on, and

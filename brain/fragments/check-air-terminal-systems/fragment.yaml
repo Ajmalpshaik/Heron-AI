@@ -32,7 +32,11 @@ semantic-identity: "a diffuser or grille on the wrong air system - supply on ret
 kind: action
 domain: revit.mep
 capability: CHECK_AIR_TERMINAL_SYSTEMS
-version: 1
+# VERSION 2 (2026-12-21): only a duct FITTING or ACCESSORY between is read
+# through. Version 1 read through any family, so a supply grille joined
+# straight to a fan coil was flagged for the RETURN duct on the coil's other
+# side. Found reading the code, NOT RUN in Revit.
+version: 2
 source: OFFICIAL
 risk: READ
 

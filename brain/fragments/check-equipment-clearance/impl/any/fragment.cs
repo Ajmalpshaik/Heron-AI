@@ -181,8 +181,10 @@ foreach (var unit in equipment)
 
     // The unit's own half-extents, measured along its OWN axes rather than the
     // world box - a unit rotated off the project axes has a world box much
-    // larger than itself, and a zone built on that starts outside the equipment
-    // and misses exactly the obstructions that matter.
+    // larger than itself, and a zone built on that reports things that are
+    // outside the clearance asked for. The box's corners are exact for a unit
+    // square to the project; for a turned one its solids' own points are used
+    // (version 3 - until then the world box's corners were, for both).
     var centre = (box.Min + box.Max) / 2.0;
     var corners = new List<XYZ>
     {
@@ -191,6 +193,38 @@ foreach (var unit in equipment)
         new XYZ(box.Min.X, box.Min.Y, box.Max.Z), new XYZ(box.Max.X, box.Min.Y, box.Max.Z),
         new XYZ(box.Min.X, box.Max.Y, box.Max.Z), new XYZ(box.Max.X, box.Max.Y, box.Max.Z)
     };
+
+    var turned = Math.Min(Math.Abs(facing.X), Math.Abs(facing.Y)) > 1e-6;
+    if (turned)
+    {
+        var outline = new List<XYZ>();
+        var parts = new List<Element> { unit };
+        try { foreach (var id in instance.GetSubComponentIds()) parts.Add(doc.GetElement(id)); }
+        catch { }
+        foreach (var part in parts)
+        {
+            GeometryElement drawn = null;
+            try { drawn = part == null ? null : part.get_Geometry(new Options { DetailLevel = ViewDetailLevel.Fine }); }
+            catch { }
+            if (drawn == null) continue;
+            var solids = new List<Solid>();
+            foreach (GeometryObject piece in drawn)
+            {
+                if (piece is Solid) { solids.Add((Solid)piece); continue; }
+                var nested = piece as GeometryInstance;
+                if (nested == null) continue;
+                foreach (GeometryObject inner in nested.GetInstanceGeometry())
+                    if (inner is Solid) solids.Add((Solid)inner);
+            }
+            foreach (var solid in solids)
+            {
+                if (solid.Faces.Size == 0) continue;
+                foreach (Edge edge in solid.Edges) outline.AddRange(edge.Tessellate());
+            }
+        }
+        // No solid to measure - a unit drawn in lines - keeps the box.
+        if (outline.Count > 0) corners = outline;
+    }
 
     var halfFacing = 0.0;
     var halfHand = 0.0;
@@ -257,13 +291,19 @@ foreach (var unit in equipment)
     }
     catch { }
 
+    // What is wrapped round a pipe or a duct plugged into it is part of that
+    // service, not something in the way (version 3).
     var intruders = new List<string>();
+    var intruderCount = 0;
     foreach (var found in new FilteredElementCollector(doc)
         .WhereElementIsNotElementType()
         .WherePasses(new ElementIntersectsSolidFilter(zone)))
     {
         if (ignore.Contains(found.Id)) continue;
         if (found.Category == null) continue;
+        var wrap = found as InsulationLiningBase;
+        if (wrap != null && ignore.Contains(wrap.HostElementId)) continue;
+        intruderCount++;
         if (intruders.Count < 12)
         {
             intruders.Add(string.Format("{0} (id {1})", found.Category.Name, found.Id));
@@ -272,6 +312,7 @@ foreach (var unit in equipment)
 
     // The same zone, in each link. Text only - see the header.
     var linkIntruders = new List<string>();
+    var linkIntruderCount = 0;
     for (var i = 0; i < linkDocs.Count; i++)
     {
         var seen = new HashSet<ElementId>();
@@ -286,6 +327,7 @@ foreach (var unit in equipment)
                 {
                     if (found.Category == null || notObstructions.Contains(found.Category.Id)) continue;
                     if (!seen.Add(found.Id)) continue;
+                    linkIntruderCount++;
                     if (linkIntruders.Count < 12)
                         linkIntruders.Add(linkDocs[i].Title + " - " + describeLinked(linkDocs[i], found));
                 }
@@ -297,7 +339,8 @@ foreach (var unit in equipment)
     {
         linkedTotal++;
         linkedMatches.Add(string.Format("  {0} (id {1}): {2} linked element(s) inside the access zone - {3}",
-            unit.Name, unit.Id, linkIntruders.Count, string.Join("; ", linkIntruders)));
+            unit.Name, unit.Id, linkIntruderCount, string.Join("; ", linkIntruders)
+                + (linkIntruderCount > linkIntruders.Count ? " and " + (linkIntruderCount - linkIntruders.Count) + " more" : "")));
     }
 
     var facingText = string.Format("faces ({0:0.##}, {1:0.##}, {2:0.##})", facing.X, facing.Y, facing.Z);
@@ -310,7 +353,8 @@ foreach (var unit in equipment)
     {
         blocked.Add(unit.Id);
         findings.Add(string.Format("{0} (id {1}, {2}): {3} thing(s) inside the access zone - {4}",
-            unit.Name, unit.Id, facingText, intruders.Count, string.Join(", ", intruders)));
+            unit.Name, unit.Id, facingText, intruderCount, string.Join(", ", intruders)
+                + (intruderCount > intruders.Count ? " and " + (intruderCount - intruders.Count) + " more" : "")));
     }
 }
 

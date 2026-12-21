@@ -72,6 +72,18 @@
 //    form field, nested family or connector reads it; a solid form shown at
 //    Coarse or Medium where a nested family already draws that level.
 //
+// VERSION 6 (2026-12-21, issue #1991, five rows seen on Revit 2024 building
+// fire-fighting families; never run in Revit since):
+//  - a Tee, Wye, Cross, Lateral Tee or Lateral Cross whose connector points up
+//    or down is a FAIL - Revit would not join the run ends to one (5b-2233);
+//  - an angle valve, Part Type Valve Normal with its two ports at 90 degrees, is
+//    right as it is: it never breaks into a straight run (5b-2243);
+//  - a TEXT parameter nothing uses is schedule data, a WARN (5b-2239);
+//  - a form inside a nested family's BOX is not over its geometry: the shared
+//    volume is measured at that detail level, and none is no WARN (5b-2225);
+//  - Part Type Pipe Flange: 2 connectors, opposite, the primary at the origin
+//    facing -X, as Revit's own M_Flange - Slip-on (5b-2236).
+//
 // WHERE HERON HAS THE FIX, THE TOOL IS NAMED. SET_FAMILY_SETTINGS,
 // SET_FAMILY_CONNECTOR_ROLES, DELETE_FAMILY_PARAMETERS and
 // SET_FAMILY_FORM_VISIBILITY, and ADD_FAMILY_PARAMETERS version 2 (5b-308) for
@@ -449,7 +461,7 @@ if (doc.IsFamilyDocument)
         if (!nameMatches(familyName, namePattern))
             fail("Name: \"" + familyName + "\" does not match the pattern \"" + namePattern + "\" (* is any "
                 + "text; with no *, the whole name).",
-                "rename the family file before it is loaded (RENAME_FAMILY renames it in a project).");
+                "rename the family file before it is loaded (EDIT_TEXT_VALUES, field Family, renames it in a project).");
         else pass("Name matches the pattern \"" + namePattern + "\".");
     }
     foreach (var wanted in requiredParameters ?? new List<string>())
@@ -626,9 +638,15 @@ if (doc.IsFamilyDocument)
             var b = runConnectors[1];
             try
             {
-                var opposite = a.Direction.DotProduct(b.Direction) < -0.9999;
+                var between = a.Direction.DotProduct(b.Direction);
+                var opposite = between < -0.9999;
                 var offset = (b.Origin - a.Origin).CrossProduct(a.Direction).GetLength();
-                if (!opposite)
+                // VERSION 6 (row 5b-2243): an angle body, not a connector turned round -
+                // that one leaves the two facing the SAME way, and still fails.
+                if (inlineAccessory && partType == "ValveNormal" && Math.Abs(between) < 0.01)
+                    pass("The two " + domainWords(a) + " connectors are at 90 degrees - right for an angle valve: Part Type "
+                        + partWords + " never breaks into a straight run.");
+                else if (!opposite)
                     fail("The two " + domainWords(a) + " connectors " + a.Id + " and " + b.Id + " are not opposite each "
                         + "other, so the family cannot sit in a straight run - a pipe or duct reaching one port meets "
                         + "the other at an angle.",
@@ -750,6 +768,7 @@ if (doc.IsFamilyDocument)
             {
                 { "Elbow", 2 }, { "Tee", 3 }, { "Cross", 4 }, { "Transition", 2 }, { "Union", 2 },
                 { "PipeMechanicalCoupling", 2 }, { "Cap", 1 }, { "Wye", 3 }, { "LateralTee", 3 }, { "LateralCross", 4 },
+                { "PipeFlange", 2 },   // VERSION 6 (row 5b-2236): as Revit's own M_Flange - Slip-on
             };
             if (partType != null && portsFor.ContainsKey(partType))
             {
@@ -767,6 +786,36 @@ if (doc.IsFamilyDocument)
             else if (partType != null && partType != "Normal" && partType != "Undefined")
                 notRead("How many connectors a " + partWords + " has: Heron has no recorded rule for that Part Type "
                     + "(docs/43 section 10) - compare with Revit's own " + partWords + " through REPORT_FAMILY_CONNECTORS.");
+
+            // VERSION 6 (row 5b-2233): EVERY PORT OF A BRANCHED FITTING IN PLAN.
+            // Measured on Revit 2024 with one pipe tee: with its branch along +Z the
+            // run ends would not join it, and a copy with the branch along +Y did.
+            if (partType != null && new[] { "Tee", "Wye", "Cross", "LateralTee", "LateralCross" }.Contains(partType))
+            {
+                var allInPlan = ports.Count > 0;
+                foreach (var c in ports)
+                {
+                    XYZ way = null;
+                    try { way = c.Direction; }
+                    catch (Exception) { }
+                    if (way == null)
+                    {
+                        allInPlan = false;
+                        notRead("Whether " + label(c) + " lies in plan: its direction could not be read.");
+                    }
+                    else if (Math.Abs(way.Z) > 0.01)
+                    {
+                        allInPlan = false;
+                        fail(label(c) + " points out of the family's plan (" + Math.Round(way.X, 3).ToString(invariant) + ", "
+                            + Math.Round(way.Y, 3).ToString(invariant) + ", " + Math.Round(way.Z, 3).ToString(invariant)
+                            + "). On Revit 2024 a tee whose branch pointed up was placed, but Revit would not join the run "
+                            + "ends to it; the same tee with its branch along +Y joined at once.",
+                            "draw the fitting lying in plan - the run along X, the branch along +Y - and put the connectors on "
+                            + "those faces again. Always Vertical and the pipes turn it once it is placed.");
+                    }
+                }
+                if (allInPlan) pass("Every " + portWords + " connector of the " + partWords + " lies in the family's plan.");
+            }
 
             // EACH RUN CONNECTOR FITTING, as Revit's own fittings' are.
             foreach (var c in ports)
@@ -801,6 +850,20 @@ if (doc.IsFamilyDocument)
                     catch (Exception) { }
                     if (along == null)
                         notRead("Which way the primary " + label(primary) + " points: its direction could not be read.");
+                    // VERSION 6 (row 5b-2236): a flange's primary is its pipe side. One Revit
+                    // family was read, so the other way round is a WARN and not a FAIL.
+                    else if (partType == "PipeFlange")
+                    {
+                        if (along.X < -0.9999 && primary.Origin.GetLength() < halfMillimetre)
+                            pass(label(primary) + " is primary, at the origin and facing -X, as on Revit's own slip-on flange.");
+                        else
+                            warn(label(primary) + " is primary at X " + mm(primary.Origin.X) + ", Y " + mm(primary.Origin.Y) + ", Z "
+                                + mm(primary.Origin.Z) + " mm, pointing (" + Math.Round(along.X, 3).ToString(invariant) + ", "
+                                + Math.Round(along.Y, 3).ToString(invariant) + ", " + Math.Round(along.Z, 3).ToString(invariant)
+                                + ") - on Revit's own slip-on flange it is at the family's origin, facing -X.",
+                                "SET_FAMILY_CONNECTOR_ROLES primary=<the plane the pipe-side face lies on>, with that face at the "
+                                + "origin and its connector pointing to -X.");
+                    }
                     else if (Math.Abs(along.X) > 0.9999)
                         pass(label(primary) + " is primary and lies on the X axis.");
                     else
@@ -854,6 +917,27 @@ if (doc.IsFamilyDocument)
     // nested family's drawing at each level is read from its geometry at
     // that detail level. Only forms inside the nested family's box count,
     // so a body that is merely beside a nested handwheel is not flagged.
+    //
+    // VERSION 6 (row 5b-2225): AND INSIDE THE BOX IS NOT YET OVER IT. A tee, a
+    // cross and a reducer built of a nested grooved end and a cone part were
+    // warned of every time with nothing printing twice. So the volume the form
+    // shares with the nested family's solids is measured at that level, and a
+    // form sharing under a hundredth of its own volume is said nothing about.
+    // Where nothing can be measured - the nested family draws only lines there,
+    // or Revit cannot cut the two - it is worded as a possibility.
+    Func<Element, ViewDetailLevel, List<Solid>> solidsAt = (element, level) =>
+    {
+        var found = new List<Solid>();
+        var geometry = element.get_Geometry(new Options { DetailLevel = level });
+        if (geometry == null) return found;
+        foreach (var g in geometry)
+        {
+            var instance = g as GeometryInstance;
+            var parts = instance == null ? new List<GeometryObject> { g } : instance.GetInstanceGeometry().Cast<GeometryObject>().ToList();
+            found.AddRange(parts.OfType<Solid>().Where(s => s.Volume > 0));
+        }
+        return found;
+    };
     foreach (var nested in nestedInstances)
     {
         var levels = new List<string>();
@@ -895,9 +979,34 @@ if (doc.IsFamilyDocument)
                 && formBox.Min.Z >= box.Min.Z - halfMillimetre && formBox.Max.X <= box.Max.X + halfMillimetre
                 && formBox.Max.Y <= box.Max.Y + halfMillimetre && formBox.Max.Z <= box.Max.Z + halfMillimetre;
             if (!inside) continue;
+            var over = new List<string>();
+            var unmeasured = new List<string>();
+            foreach (var levelName in both)
+            {
+                var level = levelName == "Coarse" ? ViewDetailLevel.Coarse : ViewDetailLevel.Medium;
+                try
+                {
+                    var mine = solidsAt(form, level);
+                    var theirs = solidsAt(nested, level);
+                    if (mine.Count == 0 || theirs.Count == 0) { unmeasured.Add(levelName); continue; }
+                    var shared = 0.0;
+                    foreach (var one in mine)
+                        foreach (var other in theirs)
+                        {
+                            var common = BooleanOperationsUtils.ExecuteBooleanOperation(one, other, BooleanOperationsType.Intersect);
+                            if (common != null) shared += common.Volume;
+                        }
+                    if (shared > mine.Sum(s => s.Volume) * 0.01) over.Add(levelName);
+                }
+                catch (Exception) { unmeasured.Add(levelName); }   // Revit cannot cut every pair of solids
+            }
+            if (over.Count == 0 && unmeasured.Count == 0) continue;
             warn(spaced(form.GetType().Name) + " " + form.Id + " is shown at " + string.Join(" and ", both)
                 + " inside nested \"" + nestedName + "\", which already draws " + string.Join(" and ", levels)
-                + " - both print there, one over the other.",
+                + (over.Count > 0 ? " - the two take up the same space at " + string.Join(" and ", over)
+                    + ", so both print there, one over the other."
+                    : " - they MAY print one over the other: whether they share the same space could not be measured, so look at "
+                        + "it in a " + string.Join(" and ", unmeasured) + " view."),
                 "SET_FAMILY_FORM_VISIBILITY on " + form.Id + ": Fine only.");
         }
     }
@@ -912,6 +1021,8 @@ if (doc.IsFamilyDocument)
     // connector's size. Revit's built-in parameters are never counted, and
     // neither is one the office REQUIRES. A SHARED one is a WARN: shared
     // parameters carry schedule and tag data that nothing in the family reads.
+    // VERSION 6 (row 5b-2239): so does a TEXT one - Fire Classes, End Connection,
+    // Agent Capacity - which cannot size or show anything anyway. A WARN too.
     var labelled = new HashSet<string>(StringComparer.Ordinal);
     foreach (var element in new FilteredElementCollector(doc).WhereElementIsNotElementType())
     {
@@ -941,12 +1052,19 @@ if (doc.IsFamilyDocument)
         if (linked > 0) continue;
         unused.Add(p);
     }
-    var deadOnes = unused.Where(p => !p.IsShared).Select(p => "\"" + p.Definition.Name + "\"").ToList();
+    var deadOnes = unused.Where(p => !p.IsShared && p.StorageType != StorageType.String)
+        .Select(p => p.Definition.Name).ToList();
+    var textOnes = unused.Where(p => !p.IsShared && p.StorageType == StorageType.String)
+        .Select(p => "\"" + p.Definition.Name + "\"").ToList();
     var sharedOnes = unused.Where(p => p.IsShared).Select(p => "\"" + p.Definition.Name + "\"").ToList();
     if (deadOnes.Count > 0)
         fail(deadOnes.Count + " family parameter(s) nothing uses - no formula, label, array, form field, nested family "
-            + "or connector reads them: " + string.Join(", ", deadOnes) + ". They show in Properties and change nothing.",
-            "DELETE_FAMILY_PARAMETERS \"" + string.Join(", ", unused.Where(p => !p.IsShared).Select(p => p.Definition.Name)) + "\".");
+            + "or connector reads them: " + string.Join(", ", deadOnes.Select(n => "\"" + n + "\"")) + ". They show in Properties and change nothing.",
+            "DELETE_FAMILY_PARAMETERS \"" + string.Join(", ", deadOnes) + "\".");
+    if (textOnes.Count > 0)
+        warn(textOnes.Count + " TEXT parameter(s) nothing in the family uses: " + string.Join(", ", textOnes)
+            + ". Text is usually there for schedules and tags, so they may be wanted.",
+            "delete only the ones no schedule or tag reads (DELETE_FAMILY_PARAMETERS).");
     if (sharedOnes.Count > 0)
         warn(sharedOnes.Count + " SHARED parameter(s) nothing in the family uses: " + string.Join(", ", sharedOnes)
             + ". Shared parameters usually carry schedule or tag data, so they may be wanted.",

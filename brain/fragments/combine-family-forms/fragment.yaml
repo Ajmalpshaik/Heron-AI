@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-FAM-012
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,10 +9,18 @@ semantic-identity: "join solid forms, or cut a solid form with a void, in the fa
 kind: action
 domain: revit.families
 capability: COMBINE_FAMILY_FORMS
-version: 3
+version: 4
 source: OFFICIAL
 risk: MODIFY
 
+# VERSION 4 (2026-12-21) - AN ID IS THE NUMBER REVIT SHOWS, TOO, and back to
+# DRAFT. FRAGMENT-ISSUES row 5b-2278 (issue #2029): each id was looked up as a
+# unique id alone, so the number Select by ID and Heron's reads print named
+# nothing, and the refusal did not say which kind of id it wanted. Now all
+# digits is that number and anything else a unique id - LINK_FAMILY_PARAMETER
+# version 7's reader - for forms named and for "separate". Read in the code and
+# compiled, NOT RUN in Revit; the proof block below is version 3's (D-30).
+#
 # VERSION 3 (2026-11-20) - AN ARRAY'S COPY BY ITS GROUP'S ID, and back to
 # DRAFT. FRAGMENT-ISSUES row 5b-358: every member of an ARRAY_FAMILY_FORMS
 # row is a model group, even for one form, and that tool's `members` gives
@@ -81,6 +89,7 @@ contract:
     # The forms' ids, commas between, or "selected"; "list" says every
     # combination; "separate <ids>" takes apart the ones named (version 2).
     # Version 3: an array copy's model group id stands for the form in it.
+    # Version 4: an id is the number Revit's Select by ID shows, or a unique id.
     - name: forms
       type: string
       source: request

@@ -2,6 +2,13 @@
 // `form`, `facing` and `at` are in scope; leaves `connector`, `sizedBy`,
 // `notAFamily`, `refused` and `findings` behind.
 //
+// VERSION 12 (2026-12-21) - A ROUND CONNECTOR ON A FACE THAT IS NOT ROUND IS
+// SAID (row 5b-2285), AND form= TAKES THE NUMBER REVIT SHOWS AS WELL AS THE
+// UNIQUE ID (row 5b-2278). On Revit 2024 a round pipe connector on a valve's hex
+// end was kept without a word, and the placed valve rolled about its pipe. The
+// connector is still made; the answer warns and names the round pad. Never run
+// in Revit.
+//
 // VERSION 11 (2026-12-09, row 5b-2052) - REVIT'S OWN REFUSAL OF THE CONNECTOR,
 // A FACE WITH TWO OPENINGS ROUND ITS CENTRE, A RING NOT ROUND ITS OPENING AND
 // A TIE REVIT WILL NOT MAKE ARE REFUSED, NOT THROWN - rolled back in the
@@ -439,7 +446,25 @@ else
     foreach (var formToken in formSaid.Split(',').Select(x => x.Trim()).Where(x => x.Length > 0))
     {
         Element formElement = null;
-        try { formElement = doc.GetElement(formToken); } catch (Exception) { formElement = null; }
+        // VERSION 12 (row 5b-2278): all digits is the number Revit prints - never a
+        // unique id, which carries hyphens. 64-bit from 2024 on.
+        try
+        {
+            if (formToken.All(char.IsDigit))
+            {
+#if REVIT2024_OR_GREATER
+                long number;
+                if (long.TryParse(formToken, System.Globalization.NumberStyles.None, invariant, out number))
+                    formElement = doc.GetElement(new ElementId(number));
+#else
+                int number;
+                if (int.TryParse(formToken, System.Globalization.NumberStyles.None, invariant, out number))
+                    formElement = doc.GetElement(new ElementId(number));
+#endif
+            }
+            else formElement = doc.GetElement(formToken);
+        }
+        catch (Exception) { formElement = null; }
         var asForm = formElement as GenericForm;
         if (formElement == null)
             problems.Add("No element in this family has the id \"" + formToken + "\" given in form=.");
@@ -1104,6 +1129,8 @@ if (refused == null)
     var portAlongY = 0.0;
     var faceWord = "The face on \"" + faceName + "\" is ";
     var ringOpening = false;
+    // VERSION 12 (row 5b-2285): a round connector whose face's outer edge is no circle.
+    var faceNotRound = false;
 
     // VERSION 9 (2026-11-26, row 5b-2051): THE MAKING AND THE FIT CHECK RUN IN
     // A SubTransaction. Whether the port fits its face - or a ring's opening -
@@ -1170,6 +1197,32 @@ if (refused == null)
         // connector must sit at its centre (measured on Revit 2020: a ring face takes
         // the connector at its centre and the connector follows the plane the ring
         // is sketched on). A face of one loop is measured whole, exactly as before.
+        // VERSION 12 (row 5b-2285): is the face round? The face's OUTER edge is
+        // sampled along every edge and each point's distance from the connector's
+        // own place is taken: a circle about it gives one distance. A hex or a
+        // square gives a corner and a middle of a side, so corners alone, which
+        // lie on one circle, are never enough. Not readable is not "not round".
+        if (refused == null && round)
+        {
+            try
+            {
+                List<double> outer = null;
+                foreach (EdgeArray loop in face.EdgeLoops)
+                {
+                    var reach = new List<double>();
+                    foreach (Edge edge in loop)
+                    {
+                        var curve = edge.AsCurve();
+                        for (var step = 0; step <= 8; step++)
+                            reach.Add(curve.Evaluate(step / 8.0, true).DistanceTo(made.Origin));
+                    }
+                    if (reach.Count > 0 && (outer == null || reach.Max() > outer.Max())) outer = reach;
+                }
+                if (outer != null)
+                    faceNotRound = outer.Max() - outer.Min() > Math.Min(halfMillimetre, outer.Max() * 0.02);
+            }
+            catch (Exception) { faceNotRound = false; }
+        }
         if (refused == null && (chosen.Item1 == "duct" || chosen.Item1 == "cable tray") && !round)
         {
             var frame = made.CoordinateSystem;
@@ -1365,6 +1418,12 @@ if (refused == null)
         findings.Add("Made a " + connector + " - read back from the connector." + (sizedBy.Count > 0
             ? " Its size follows the family: " + string.Join("; ", sizedBy) + "."
             : ""));
+        // VERSION 12 (row 5b-2285): made, and said - never refused.
+        if (faceNotRound)
+            findings.Add("CHECK IT: this round connector is on a face whose edge is not a circle round it. On a "
+                + "valve with a hex end that made the placed valve roll about its pipe, and Always Vertical did not "
+                + "stop it (seen on Revit 2024). The way round it: a hidden round pad 1 mm thick on this face, its "
+                + "radius half of \"" + sizes[0].Definition.Name + "\", and the connector on the pad's face instead.");
         // VERSION 10: the face taken from the form, and its others facing the same way.
         if (faceFromForm.Length > 0) findings.Add(faceFromForm);
         // VERSION 6: what form= and facing= left out on the same plane.

@@ -31,8 +31,10 @@ negative:
 
   - given: a revisionId that is not a Revision
     expect: >
-      nothing is drawn and `viewRefused` is true. A cloud with no revision
-      behind it is a shape on a drawing that no register mentions
+      nothing is drawn, `viewRefused` is FALSE - the view is not at fault
+      (since 2026-09-09) - and `refusalReasons` says no revision in this
+      project has the id given. A cloud with no revision behind it is a shape
+      on a drawing that no register mentions
 
 second_route:
   - Revit's own Revision Cloud tool drawn by hand, and the titleblock's revision schedule checked for the same revision appearing
