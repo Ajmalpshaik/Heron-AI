@@ -256,6 +256,13 @@ def main():
     check(answer["needed_by"] == ["mep-sizing-pack"], "naming what needs it")
     check("reached less usefully" in answer["why"],
           "and why removing it and letting them fail later is worse")
+    pinned = {"mep-sizing-pack": {"depends": [{"name": "geometry-helpers",
+                                               "version": "0.9.1"}]},
+              "geometry-helpers": {"depends": []}}
+    check(PKG.remove("geometry-helpers", pinned).get("needed_by")
+          == ["mep-sizing-pack"],
+          "nor one needed by a dependency that PINS a version - that shape "
+          "is a map, and it was never matched")
     answer = PKG.remove("mep-sizing-pack", installed)
     check(answer["remove"] is True, "and the one nothing needs may go")
     check(answer["keeps"] == ["12 fragments", "a company standard"],

@@ -309,7 +309,12 @@ def remove(package_id, installed=None):
 
     needed_by = sorted(name for name, entry in installed.items()
                        if name != package_id
-                       and package_id in (entry.get("depends") or []))
+                       # _need() reads both shapes: a dependency that pins a
+                       # version is a map, and `in` never matched one - so
+                       # the package most sure of what it needs was the one
+                       # that did not count.
+                       and package_id in [_need(one)[0] for one
+                                          in (entry.get("depends") or [])])
     if needed_by:
         return {"remove": False, "refused": "STILL_DEPENDED_ON",
                 "needed_by": needed_by,
