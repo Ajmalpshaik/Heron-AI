@@ -32,6 +32,14 @@
 // two loop-taking modes agree. Whether Revit wants the loop there or at any
 // height at all is NOT MEASURED - NEEDS REAL REVIT.
 //
+// VERSION 4 (2026-12-21) - AN EXCAVATION THAT CUT NOTHING IS NOT AN EDIT. In
+// modes excavate and unexcavate, versions 1 to 3 counted the toposolid and put
+// it in `resultIds` even when every id given "cannot cut it", so the answer
+// read "1 toposolid(s) edited" with the terrain as it was - the fault version 2
+// put right for simplify. It counts only when at least one cut went in; else it
+// is named as left as it was. An id the model does not hold is now named too:
+// it was dropped in silence whenever another id was found.
+//
 // Excavation and smoothing arrived in 2025 and are found by name, so the card
 // runs on 2024 and says so when a 2025 call is asked of it there. Point
 // heights and laying a floor to the terrain are EDIT_SLAB_SHAPE's.
@@ -40,6 +48,7 @@
 // new toposolids looked up, a simplify by the shape points counted before
 // and after - a toposolid whose count did not change is named as left as it
 // was, never counted as edited - smoothing by its setting read again.
+// Version 4: a toposolid none of the cutters cut is left as it was, likewise.
 
 const double MmPerFoot = 304.8;
 var edited = 0;
@@ -64,6 +73,10 @@ if (refusal == null && (how == "excavate" || how == "unexcavate"))
     var wanted = new HashSet<string>(text.Split(',').Select(t => t.Trim()).Where(t => t != ""));
     foreach (var candidate in new FilteredElementCollector(doc).WhereElementIsNotElementType())
         if (wanted.Contains(candidate.Id.ToString()) || wanted.Contains(candidate.UniqueId)) cutters.Add(candidate);
+    // Version 4: an id not found is named, never dropped beside one that was.
+    var absent = wanted.Where(w => !cutters.Any(c => c.Id.ToString() == w || c.UniqueId == w)).ToList();
+    if (cutters.Count > 0 && absent.Count > 0)
+        lines.Add("Not in this model, so not used: " + string.Join(", ", absent) + ".");
     if (cutters.Count == 0) refusal = "None of the ids \"" + text + "\" is in this model. NOTHING WAS CHANGED.";
 }
 
@@ -137,12 +150,25 @@ if (refusal == null)
                 var check = topo.GetType().GetMethod("CanBeExcavatedBy", new[] { typeof(ElementId) });
                 if (cut == null) { lines.Add(topo.Id + ": this Revit has no toposolid excavation - Revit 2025 brought it."); continue; }
                 var done = new List<string>();
+                var cuts = 0;
                 foreach (var cutter in cutters)
                 {
                     if (how == "excavate" && check != null && !(bool)check.Invoke(topo, new object[] { cutter.Id }))
                     { done.Add(cutter.Id + " cannot cut it"); continue; }
-                    cut.Invoke(topo, new object[] { cutter.Id });
+                    // One id refused leaves the others' cuts standing, so it is
+                    // named here and the toposolid still answers for the rest.
+                    try { cut.Invoke(topo, new object[] { cutter.Id }); }
+                    catch (System.Reflection.TargetInvocationException wrapped)
+                    { done.Add(cutter.Id + " refused by Revit (" + (wrapped.InnerException ?? wrapped).Message.TrimEnd('.') + ")"); continue; }
+                    cuts++;
                     done.Add((how == "excavate" ? "cut by " : "uncut by ") + cutter.Id);
+                }
+                // Version 4: nothing cut is not an edit.
+                if (cuts == 0)
+                {
+                    unchanged++;
+                    lines.Add("toposolid " + topo.Id + ": " + (how == "excavate" ? "nothing cut it" : "no cut taken away") + ", left as it was - " + string.Join(", ", done) + ".");
+                    continue;
                 }
                 doc.Regenerate();
                 edited++;
@@ -245,7 +271,8 @@ if (refusal == null)
     if (how == "subdivide")
         findings.Add(resultIds.Count + " subdivision(s) made on " + edited + " toposolid(s) and read back.");
     findings.Add(edited + " toposolid(s) edited (" + how + ") and read back."
-        + (unchanged > 0 ? " " + unchanged + " toposolid(s) unchanged - the shape point count did not change." : ""));
+        + (unchanged > 0 ? " " + unchanged + " toposolid(s) unchanged - "
+            + (how == "simplify" ? "the shape point count did not change." : (how == "excavate" ? "nothing given cut them." : "no cut was taken away.")) : ""));
 }
 
 if (refusal != null) lines.Add(refusal);

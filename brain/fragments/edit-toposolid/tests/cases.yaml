@@ -44,6 +44,30 @@ positive:
       Level.Elevation rule would have failed here
 
 negative:
+  # VERSION 4 - fails on version 3, which answered "1 toposolid(s) edited
+  # (excavate)" with the toposolid in resultIds. NOT RUN: NEEDS REAL REVIT.
+  - given: >
+      VERSION 4. Revit 2025 or later, one toposolid and a floor standing well
+      clear of it, mode excavate, value that floor's id
+    expect: >
+      edited 0, resultIds empty, "nothing cut it, left as it was - <id>
+      cannot cut it", and the first finding "0 toposolid(s) edited (excavate) and read back.
+      1 toposolid(s) unchanged". If Revit's own check says the floor CAN cut it,
+      use a wall and record which
+
+  - given: >
+      VERSION 4. Revit 2025 or later, mode unexcavate, value one floor that does
+      cut the toposolid and one that does not
+    expect: >
+      the first floor's cut gone, edited 1, and the second named in the same line
+      - as refused with Revit's reason, or as uncut if Revit takes it quietly;
+      RECORD which
+
+  - given: >
+      VERSION 4. Revit 2025 or later, mode excavate, value a floor that cuts the
+      toposolid and "999999999"
+    expect: edited 1 by the floor, and the report naming 999999999 as not in this model named
+
   - given: VERSION 3. mode subdivide, value "5000,5000; 15000,5000" - two points
     expect: >
       refused before anything is made, "A subdivision outline needs three
