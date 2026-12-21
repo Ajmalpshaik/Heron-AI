@@ -1641,9 +1641,25 @@ def _door_that_runs(door, risk, capability):
 
 def _matched_line(request, capability):
     """Said on every run the words chose, so the host can see it was not
-    the host that named the capability."""
-    return ("  chosen by: the words \"%s\" are a phrasing %s declares, and it "
-            "is PROVEN" % (request, capability))
+    the host that named the capability - with the card's status as its files
+    have it (row 5b-2323). Since D-249 a DRAFT card's own phrasing runs too,
+    so "it is PROVEN" is said only of a card that is PROVEN now."""
+    found = None
+    try:
+        folder, _status = _fragment_for(capability)
+        found = brain.proof_status(folder) if folder else None
+    except Exception:                                               # noqa: BLE001
+        found = None
+    if found is None:
+        state = "its status could not be read just now"
+    elif bridge.proven_now(found):
+        state = "it is %s" % found.get("status")
+    elif found.get("status") in bridge.KEEPABLE_STATUSES:
+        state = "it is %s, but its code has changed since that proof" % found.get("status")
+    else:
+        state = "it is %s - not proven yet" % (found.get("status") or "of no stated status")
+    return ("  chosen by: the words \"%s\" are a phrasing %s declares, and %s"
+            % (request, capability, state))
 
 
 # The operations a change can go as, weakest first - D-195's "the highest risk
