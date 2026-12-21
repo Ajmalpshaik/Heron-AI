@@ -4,6 +4,15 @@
 // `angleDegrees`, `replacedLabel`, `notAFamily`, `refused` and `findings`
 // behind.
 //
+// VERSION 6 (2026-12-21, FRAGMENT-ISSUES 5b-2232, issue #1993) - A PARAMETER
+// WITH A FORMULA IS NAMED AS ONE. No value can be typed into it, yet the
+// refusals sent the modeller to SET_FAMILY_TYPE_VALUES to do just that. They
+// now give the formula, what it gives and how far apart the planes are, and
+// the two ways on: move the planes there, or clear the formula, label, and put
+// it back. The same is added after Revit's own refusal when the planes are
+// off by less than half a millimetre - near enough to pass the guard here,
+// and not for a value Revit works out itself. WHAT IS LABELLED IS UNCHANGED.
+//
 // VERSION 5 (2026-12-18, FRAGMENT-ISSUES 5b-2274) - A PARAMETER THAT IS NOT A
 // LENGTH IS REFUSED BY ITS KIND'S NAME. Seen 2026-12-03 on Revit 2024 building
 // a fan coil unit family: "Supply_Air_Width" (Duct Size,
@@ -239,6 +248,22 @@ Func<FamilyParameter, string, string> notALength = (p, what) =>
         + "ADD_FAMILY_CONNECTOR also sizes a duct or pipe connector by a Length parameter directly.";
 };
 
+// VERSION 6 (row 5b-2232): THE FORMULA A PARAMETER HAS, empty when it has none.
+Func<FamilyParameter, string> formulaOf = p =>
+{
+    try { return p != null && p.IsDeterminedByFormula ? (p.Formula ?? "") : ""; }
+    catch (Exception) { return ""; }
+};
+// What to do about it: what the formula gives, where the planes are, the size
+// they make now, and the move that would bring them to the formula's.
+Func<FamilyParameter, string, string, string, string, string> formulaRoute = (p, gives, planesAre, now, doThis) =>
+    "\"" + p.Definition.Name + "\" has a formula (= " + formulaOf(p) + ") giving " + gives + ", and the planes "
+    + planesAre + ". No value can be typed into a parameter with a formula: " + doThis + " " + gives + " first, or clear "
+    + "the formula (SET_FAMILY_FORMULA with it left empty), set the parameter to " + now
+    + " (SET_FAMILY_TYPE_VALUES), label, and put the formula back.";
+// A length to 4 decimals, for a difference mm() would round away.
+Func<double, string> fine = feet => Math.Round(feet * 304.8, 4).ToString(invariant) + " mm";
+
 // VERSION 3: is this parameter an ANGLE? Read as isLength reads a length -
 // SpecTypeId.Angle through GetDataType where the release has it, the
 // ParameterType enum's "Angle" before (SET_FAMILY_TYPE_VALUES reads it the
@@ -274,6 +299,16 @@ View view = null;
 // VERSION 3 - AN ANGLE: the two planes, the angle the parameter holds (in
 // radians, Revit's own unit for an angle) and how close a reading must be.
 var angular = false;
+// VERSION 6: why Revit may have refused a label the guard let through - the
+// planes within half a millimetre of what a formula gives, and not on it.
+Func<string> offFormula = () =>
+{
+    if (parameter == null || a == null || b == null || formulaOf(parameter).Length == 0) return "";
+    var given = doc.FamilyManager.CurrentType == null ? null : doc.FamilyManager.CurrentType.AsDouble(parameter);
+    var gap = Math.Abs(a.Item4 - b.Item4);
+    if (!given.HasValue || Math.Abs(given.Value - gap) < 1e-9) return "";
+    return " " + formulaRoute(parameter, fine(given.Value), "are " + fine(gap) + " apart", fine(gap), "move the planes apart to exactly");
+};
 ReferencePlane angleFrom = null, angleTo = null;
 var angleTarget = 0.0;
 var angleTolerance = 0.01 * Math.PI / 180.0;
@@ -343,7 +378,9 @@ else
             else if (Math.Abs(a.Item4 - b.Item4) < halfMillimetre) problems.Add("\"" + a.Item5 + "\" and \"" + b.Item5
                 + "\" are in the same place - there is no distance to label. Pin the one that must stay (SET_PIN_STATE, "
                 + "pinned=true), move the other to where it belongs, set \"" + (parameter == null ? wantedParameter : parameter.Definition.Name)
-                + "\" to that distance (SET_FAMILY_TYPE_VALUES), then label - a label put on first would drive the free one.");
+                + "\" to that distance (" + (formulaOf(parameter).Length == 0 ? "SET_FAMILY_TYPE_VALUES"
+                    : "it has a formula, = " + formulaOf(parameter) + ", so move the plane to what that gives")
+                + "), then label - a label put on first would drive the free one.");
         }
 
         if (problems.Count == 0 && !clearing && fm.CurrentType == null)
@@ -356,7 +393,10 @@ else
             // what the planes say.
             var apart = Math.Abs(a.Item4 - b.Item4);
             var holds = clearing ? (double?)apart : fm.CurrentType.AsDouble(parameter);
-            if (!holds.HasValue || Math.Abs(holds.Value - apart) > halfMillimetre)
+            if (!clearing && holds.HasValue && Math.Abs(holds.Value - apart) > halfMillimetre && formulaOf(parameter).Length > 0)
+                problems.Add("Labelling now would MOVE \"" + a.Item5 + "\" and \"" + b.Item5 + "\". "
+                    + formulaRoute(parameter, fine(holds.Value), "are " + fine(apart) + " apart", fine(apart), "move the planes apart to"));
+            else if (!holds.HasValue || Math.Abs(holds.Value - apart) > halfMillimetre)
                 problems.Add("\"" + a.Item5 + "\" and \"" + b.Item5 + "\" are " + mm(apart) + " mm apart and \""
                     + parameter.Definition.Name + "\" holds " + (holds.HasValue ? mm(holds.Value) + " mm" : "no value")
                     + " in type \"" + fm.CurrentType.Name + "\". Labelling now would MOVE the planes to that "
@@ -564,6 +604,10 @@ else
             var holdsAngle = fm.CurrentType.AsDouble(parameter);
             if (holdsAngle.HasValue && Math.Abs(holdsAngle.Value - acute) <= angleTolerance) angleTarget = acute;
             else if (holdsAngle.HasValue && Math.Abs(holdsAngle.Value - obtuse) <= angleTolerance) angleTarget = obtuse;
+            else if (holdsAngle.HasValue && formulaOf(parameter).Length > 0)
+                problems.Add("Labelling now would TURN \"" + ownName(angleFrom) + "\" or \"" + ownName(angleTo) + "\". "
+                    + formulaRoute(parameter, deg(holdsAngle.Value) + " degrees", "meet at " + deg(acute) + " degrees ("
+                        + deg(obtuse) + " on the other side)", deg(acute) + " or " + deg(obtuse), "turn a plane so they meet at"));
             else
                 problems.Add("\"" + ownName(angleFrom) + "\" and \"" + ownName(angleTo) + "\" meet at " + deg(acute)
                     + " degrees (" + deg(obtuse) + " on the other side) and \"" + earlyName + "\" holds "
@@ -857,7 +901,7 @@ if (refused == null && !angular && !relabelExisting)
     catch (Exception ex)
     {
         throw new InvalidOperationException("Revit refused the dimension between \"" + a.Item5 + "\" and \""
-            + b.Item5 + "\": " + ex.Message + " NOTHING from this call was kept.");
+            + b.Item5 + "\": " + ex.Message + offFormula() + " NOTHING from this call was kept.");
     }
 
     doc.Regenerate();
@@ -958,7 +1002,7 @@ if (refused == null && !angular && relabelExisting)
     {
         throw new InvalidOperationException("Revit refused to " + (clearing ? "clear" : "change") + " the label \""
             + replacedLabel + "\" on the dimension from \"" + a.Item5 + "\" to \"" + b.Item5 + "\": " + ex.Message
-            + " NOTHING from this call was kept.");
+            + (clearing ? "" : offFormula()) + " NOTHING from this call was kept.");
     }
 
     doc.Regenerate();
@@ -1191,7 +1235,7 @@ if (refused == null && angular)
         + angleDegrees.ToString(invariant) + " degrees";
     findings.Add(labelled + ", in \"" + view.Name + "\", on an arc centred where the two planes cross.");
     findings.Add("The planes now follow \"" + drivesAngle + "\". Geometry follows only if it is LOCKED to them - "
-        + "LOCK_FAMILY_LINES_TO_PLANES (DRAFT, not yet proved) locks a line along a plane. FLEX_FAMILY proves it by "
+        + "LOCK_FAMILY_LINES_TO_PLANES locks a line along a plane. FLEX_FAMILY proves it by "
         + "changing the angle and "
         + "reading the geometry back.");
     if (freeEnd.Length > 0) findings.Add(freeEnd);

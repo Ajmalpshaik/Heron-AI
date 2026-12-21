@@ -116,7 +116,27 @@ positive:
       plane with these, so it drives both pairs; then Frame Width typed as 70
       moves BOTH frame planes; Group RZ, RZ3
 
+  # VERSION 6 (2026-12-21, row 5b-2232) - NOT RUN IN REVIT.
+  - given: >
+      planes "Box Left" and "Box Right" exactly 300 mm apart, "Half Width" 150
+      with no formula, "Width" with the formula "Half Width * 2";
+      parameterName "Width"
+    expect: labelled as a parameter with no formula is, reading 300, its formula still there
+
 negative:
+  # VERSION 6 (2026-12-21, row 5b-2232) - NOT RUN IN REVIT.
+  - given: the same family with "Half Width" 200, so "Width" gives 400 and the planes are 300 apart
+    expect: >
+      refused before anything is made: "Width" has a formula (= Half Width *
+      2) giving 400 mm and the planes are 300 mm apart, move them to 400 or
+      clear the formula first - never "set it to 300 with
+      SET_FAMILY_TYPE_VALUES", which Revit would refuse
+
+  - given: the same family with "Half Width" 149.98, so "Width" gives 299.96
+    expect: >
+      either labelled, or refused with Revit's words followed by both sizes
+      to 4 decimals and the way on. RECORD which
+
   - given: >
       VERSION 2 - the ordinary height. fromPlane "Ref. Level" (a level),
       toPlane "Box Top" held by nothing, Height holding the distance,
