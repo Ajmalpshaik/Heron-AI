@@ -37,7 +37,8 @@ namespace Heron.Revit.Addin
     /// separate process and returns at once; the runner reaches this Revit
     /// over the pipe like any chat, so the change is made on Revit's thread by
     /// the dispatcher, through the gate, with Revit's own Keep or Discard
-    /// question - and Revit stays free to ask it while this waits.
+    /// question when Ask to Keep is on - and Revit stays free to ask it while
+    /// this waits.
     ///
     /// NO RESTART FOR A NEW COMMAND: the folder is watched, so a command the
     /// chat saves appears here within a second.
@@ -380,7 +381,11 @@ namespace Heron.Revit.Addin
             var risk = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 10, 0, 0) };
             risk.Children.Add(Badge(command.Changes));
             var riskWords = HeronWindowStyle.Body(
-                command.Changes ? "Revit asks Keep or Discard before anything is kept."
+                // ASK TO KEEP IS OFF BY DEFAULT (D-99, D-138), so "Revit asks
+                // before anything is kept" was a promise most runs do not keep:
+                // off, the change is kept at once as one undo entry.
+                // Short, because this row does not wrap.
+                command.Changes ? "Kept at once. Revit asks first when Ask to Keep is on."
                                 : "Only reads the model. Nothing is changed.",
                 HeronWindowStyle.TextMuted, 11.5);
             riskWords.Margin = new Thickness(8, 0, 0, 0);

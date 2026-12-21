@@ -463,7 +463,7 @@ namespace Heron.Revit.Addin
                     _headline.Text = "Connected";
                     _explain.Text =
                         "A chat can reach this Revit session. Nothing here gets changed unless "
-                        + "Changes is on and you say yes to the preview.";
+                        + "Changes is on and you ask for it.";
                     break;
 
                 case HeronBridgeState.NotConnected:
