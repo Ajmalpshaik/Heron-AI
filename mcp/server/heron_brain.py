@@ -412,7 +412,7 @@ def _reconcile(store):
         # RESTORE FIRST. An empty document table after a deleted store is the
         # case restore() exists for, and refreshing nothing costs nothing.
         INGEST.restore(store)
-        INGEST.refresh(store)
+        done = INGEST.refresh(store)
     except Exception:
         # MARKED ONLY ON SUCCESS, and the first version marked it BEFORE the
         # attempt. One transient failure - a locked database, a file being
@@ -421,6 +421,11 @@ def _reconcile(store):
         # clauses until somebody restarted it. A pass that gives up for good
         # after one bad moment is worse than one that was never wired in,
         # because it looks wired in. Found by a review 2026-09-11.
+        return
+    if done.unreadable:
+        # refresh() REPORTS a document it could not read and goes on to the
+        # next, where it used to raise. The rest are up to date; the one that
+        # was open or locked is still old, so the next request tries again.
         return
     _SYNCED.add(key)
 
