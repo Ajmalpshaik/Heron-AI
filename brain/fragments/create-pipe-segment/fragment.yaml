@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-SYS-030
 heron-step: 14
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,16 @@ semantic-identity: "make a new pipe segment, copying an existing size table and 
 kind: action
 domain: revit.mep
 capability: CREATE_PIPE_SEGMENT
-version: 1
+# VERSION 2 (2026-12-21, found reading every card). TWO THINGS:
+#   - addSizes and roughness are read with a DOT as the decimal mark on every
+#     PC. Version 1 used the machine's own format, and on a comma-decimal
+#     Windows "22.22x1.14" was read as 2222 x 114 mm and taken.
+#   - "NOTHING was created" is true. Version 1 made a named schedule first and
+#     left it in the project when no size survived or Revit refused the
+#     segment. All of it is taken back now, and the counts say 0.
+# The C# moved, so DRAFT until it is run again (D-30); version 1's proof below
+# is kept as the record.
+version: 2
 source: OFFICIAL
 risk: MODIFY
 
@@ -114,7 +123,8 @@ contract:
       optional: true
       absent: ""
     # Extra sizes the source lacked, as "OD x wall" in millimetres, comma
-    # separated - e.g. "22.22x1.14, 28.58x1.27". Empty adds none.
+    # separated - e.g. "22.22x1.14, 28.58x1.27". A DOT is the decimal mark
+    # whatever the PC's language (version 2). Empty adds none.
     - name: addSizes
       type: string
       source: request
@@ -154,7 +164,8 @@ contract:
     - name: scheduleCreated
       # The pipe schedule this had to make, empty when an existing one was
       # used. A new schedule appears in Revit's own settings and outlives the
-      # segment, so it must never be a silent side effect.
+      # segment, so it must never be a silent side effect. Empty again when
+      # no segment was made - the schedule is taken back with it (version 2).
       role: accounting
       type: string
     - name: problem

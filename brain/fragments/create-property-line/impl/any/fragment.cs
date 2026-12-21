@@ -30,6 +30,11 @@
 // GetBoundary and GetPropertyTable are present in 2027 only (tools/api-surface
 // --members, 2026-11-02) - the card claims 2027.
 //
+// VERSION 2 (2026-12-21) - "NOTHING WAS MADE" IS TRUE for a table too. The line
+// is created and then moved to startMm; when Revit refused the move, version 1
+// said nothing was made while the line stayed at Revit's own start. Both are in
+// one SubTransaction now, rolled back on a refusal.
+//
 // `absent: none` arrives as the text "none" when left out (FRAGMENT-ISSUES row
 // 5b-1432). AN ElementId IS NEVER READ AS A NUMBER.
 
@@ -178,12 +183,22 @@ if (refused == null && tableText != "")
         refused = "Revit says this table is not a property line - too few rows, or a row too short. NOTHING WAS MADE.";
     if (refused == null)
     {
-        try
+        using (var attempt = new SubTransaction(doc))
         {
-            propertyLine = PropertyLine.Create(doc, entries);
-            if (propertyLine != null && start != null) propertyLine.SetStart(start);
+            attempt.Start();
+            try
+            {
+                propertyLine = PropertyLine.Create(doc, entries);
+                if (propertyLine != null && start != null) propertyLine.SetStart(start);
+                attempt.Commit();
+            }
+            catch (Exception ex)
+            {
+                if (attempt.HasStarted() && !attempt.HasEnded()) attempt.RollBack();
+                refused = "Revit refused the property line: " + ex.Message + " NOTHING WAS MADE.";
+                propertyLine = null;
+            }
         }
-        catch (Exception ex) { refused = "Revit refused the property line: " + ex.Message + " NOTHING WAS MADE."; propertyLine = null; }
     }
 }
 
