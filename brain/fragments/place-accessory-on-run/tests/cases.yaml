@@ -65,6 +65,16 @@ positive:
       Then the same on a rectangular duct 1100x900 with a rectangular damper
       whose default is 400x300
 
+  # VERSION 6 (2026-12-21), row 5b-2253. NOT RUN.
+  - given: >
+      a vertical DN100 riser, 0 to 1500 mm, drawn upwards and then a second one
+      drawn downwards, and the same alarm check valve - its ends one above the
+      other
+    expect: >
+      placed 1 on each, both ends joined, leftSevered empty, the run in
+      notTurned. If a half is left loose, leftSevered holds THAT piece's id - on
+      2026-12-11 it was the lower one, 840952, and the reply said 840942
+
   - given: version 4 - a pipe and a valve of a different default size
     expect: >
       the valve at the pipe's size, notSized and notTrimmed empty
@@ -87,12 +97,22 @@ negative:
       `placed` empty and `leftSevered` empty, nothing broken. Only a duct or a
       pipe can be broken
 
-  - given: a vertical duct (a riser) and a damper
+  # VERSION 6 (2026-12-21), rows 5b-2252 and 5b-2253, issue #1994. NOT RUN.
+  # The first replaces "a vertical duct (a riser) and a damper", which versions
+  # 1 to 5 cut and left for the eye to judge.
+  - given: a vertical duct (a riser) and a damper with its ends side by side
     expect: >
-      NOT an empty leg - Revit may place the accessory on it, and then `placed`
-      names it. Its run named in notTurned - a vertical run is not turned in
-      plan - and whatever Revit did with the joins reported in placed or
-      leftSevered, never a silent success. Judged by eye
+      the riser in `refused`, refusedWhy saying it is VERTICAL and the damper's
+      ends are side by side, `placed` and `leftSevered` empty, and the riser NOT
+      cut - the same element count before and after
+
+  - given: >
+      a horizontal DN150 pipe and an alarm check valve with its two pipe ends
+      one above the other (row 5b-2252)
+    expect: >
+      the pipe in `refused`, refusedWhy saying the valve's flow is VERTICAL and
+      the run is not, no valve left in the model and the pipe whole under its own
+      id. Version 5 cut it and stood the valve up with both ends open
 
   - given: the accessory hosted on the run instead of breaking it first
     expect: >
@@ -103,13 +123,16 @@ negative:
 
   - given: a break that succeeds and a placement that fails
     expect: >
+      version 6: a part Revit will not place is found BEFORE the cut - the run
+      in `refused`, whole. Should the placement fail only after the cut:
       both half ids in `leftSevered`. The break does not join the halves to
       each other, so the run is now in two pieces and somebody has to know
 
   - given: an accessory whose connectors do not reach either half
     expect: >
-      it in `placed` AND the run in `leftSevered`. Placed is not connected, and
-      reporting only the placement would read as done
+      it in `placed` AND the loose piece in `leftSevered`, by its own id
+      (version 6, row 5b-2253). Placed is not connected, and reporting only the
+      placement would read as done
 
   - given: >
       version 3 - a duct with a tap on it (a branch taken off its side) and a

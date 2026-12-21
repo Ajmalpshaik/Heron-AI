@@ -119,6 +119,25 @@
 //     refused join keeps Revit's reason in notJoined;
 //   - the trim is read back, and an end left more than 1 mm off the
 //     accessory's face is named in notTrimmed.
+//
+// UPRIGHT ON A LYING PIPE, AND A LOOSE PIECE NOBODY NAMED - VERSION 6 (rows
+// 5b-2252 and 5b-2253, issue #1994).
+//
+// Revit 2024: an alarm check valve whose two pipe ends are one above the other
+// in its family was put on a horizontal DN150 pipe. It stood upright, the pipe
+// was cut, neither end was joined, and the reply blamed a vertical run. This
+// card turns an accessory in plan only, so it can never lay such a part down -
+// nor stand a level one up in a riser. So before ANY run is cut the accessory
+// is placed once in a step that is rolled back, and its flow line is read:
+//   - vertical part, run not vertical, or the reverse -> the run is refused,
+//     uncut, and refusedWhy says which way each one points;
+//   - Revit will not place the part at all -> every run is refused, uncut,
+//     with Revit's reason, instead of cut first and left in two pieces;
+//   - a part without exactly two free ends cannot be judged, and goes on as
+//     version 5 did.
+// And leftSevered names the PIECE left loose. It named the run's id, which
+// after Revit's cut belongs to one half - on the riser, the half that WAS
+// joined - so the modeller was sent to the wrong pipe.
 
 var placed = new List<ElementId>();
 var leftSevered = new List<ElementId>();
@@ -225,6 +244,41 @@ Func<Element, List<Connector>> freeConnectorsOf = element =>
     return free;
 };
 
+// Version 6: which way the accessory's flow points, read once from a placement
+// that is taken back at once. Vertical means less than 1 in 100 off plumb.
+Func<XYZ, bool> isVertical = direction =>
+    direction.GetLength() > 1e-9
+    && new XYZ(direction.X, direction.Y, 0).GetLength() < 0.01 * direction.GetLength();
+bool trialDone = false;
+bool flowKnown = false;
+bool flowVertical = false;
+string trialRefused = null;
+Action<XYZ> tryPlacing = at =>
+{
+    trialDone = true;
+    SubTransaction trial = null;
+    try { trial = new SubTransaction(doc); trial.Start(); }
+    catch { return; }
+    try
+    {
+        var sample = doc.Create.NewFamilyInstance(at, accessorySymbol, StructuralType.NonStructural);
+        if (sample == null) trialRefused = "Revit returned nothing";
+        else
+        {
+            doc.Regenerate();
+            var ends = freeConnectorsOf(sample);
+            if (ends.Count == 2)
+            {
+                var axis = ends[1].Origin - ends[0].Origin;
+                flowKnown = axis.GetLength() > 1e-9;
+                flowVertical = isVertical(axis);
+            }
+        }
+    }
+    catch (Exception ex) { trialRefused = ex.Message; }
+    finally { try { if (trial.HasStarted() && !trial.HasEnded()) trial.RollBack(); } catch { } }
+};
+
 foreach (var element in elements)
 {
     var run = element as MEPCurve;
@@ -282,6 +336,30 @@ foreach (var element in elements)
         refusedWhy.Add(string.Format("run {0}: element {1} is a tap (a takeoff) on it, and Revit will not keep "
             + "a tap on a split {2} - left as it was; put the accessory where no tap is", runId, tapId,
             isDuct ? "duct" : "pipe"));
+        continue;
+    }
+
+    // Version 6: asked before the cut, so a run it cannot go into stays whole.
+    if (!trialDone) tryPlacing(point);
+    if (trialRefused != null)
+    {
+        refused.Add(runId);
+        refusedWhy.Add(string.Format("run {0}: Revit would not place '{1}' - {2}; the run was not cut", runId,
+            accessorySymbol.Name, trialRefused));
+        continue;
+    }
+    bool runVertical = false, runRead = false;
+    try { runVertical = isVertical(line.GetEndPoint(1) - line.GetEndPoint(0)); runRead = true; } catch { }
+    if (flowKnown && runRead && flowVertical != runVertical)
+    {
+        refused.Add(runId);
+        refusedWhy.Add(string.Format(flowVertical
+            ? "run {0}: '{1}' has its two ends one above the other - its flow is VERTICAL - and this run is not "
+              + "vertical, so it would stand upright with both ends open. The run was not cut; use a type whose "
+              + "ends face along the run, or put this one on a riser"
+            : "run {0}: this run is VERTICAL and '{1}' has its two ends side by side, so it would lie across the "
+              + "riser with both ends open. The run was not cut; use a type whose ends are one above the other, "
+              + "or place it by hand in Revit", runId, accessorySymbol.Name));
         continue;
     }
 
@@ -539,8 +617,8 @@ foreach (var element in elements)
             var axisFlat = axis == null ? null : new XYZ(axis.X, axis.Y, 0);
             if (runFlat.GetLength() < 1e-6 || axisFlat == null || axisFlat.GetLength() < 1e-6)
             {
-                notTurned.Add(string.Format("run {0}: vertical, or the accessory's ends are one above the "
-                    + "other - not turned in plan", runId));
+                notTurned.Add(string.Format("run {0}: vertical - the accessory was not turned about it; "
+                    + "check which way its handle faces", runId));
             }
             else
             {
@@ -764,8 +842,10 @@ foreach (var element in elements)
             notJoined.Add(string.Format("run {0}: the half {1} was not joined to the accessory - {2}", runId,
                 cutHalves[failedHalves[k]].Id, failedWhy[k]));
         if (cutHalves.Count < 2)
-            notJoined.Add(string.Format("run {0}: only {1} of the 2 halves had a free end at the cut to join - the "
-                + "rest was left open", runId, cutHalves.Count));
+            notJoined.Add(string.Format("run {0}: only {1} of the 2 halves had a free end at the cut to join - left "
+                + "open: {2}", runId, cutHalves.Count, string.Join(", ", new Element[] { halfOne, halfTwo }
+                    .Where(half => cutHalves.All(paired => paired.Id != half.Id))
+                    .Select(half => half.Id.ToString()))));
 
         if (joins == 2) placed.Add(accessory.Id);
         else
@@ -774,7 +854,14 @@ foreach (var element in elements)
             // does not run through it. That is a severed run with something in
             // the gap, and it has to be visible.
             placed.Add(accessory.Id);
-            leftSevered.Add(runId);
+
+            // Version 6 (row 5b-2253): the piece that is LOOSE, by its own id -
+            // not the run's id, which one of the two halves carries.
+            foreach (var half in new Element[] { halfOne, halfTwo })
+            {
+                int paired = cutHalves.FindIndex(each => each.Id == half.Id);
+                if (paired < 0 || failedHalves.Contains(paired)) leftSevered.Add(half.Id);
+            }
         }
     }
     finally
