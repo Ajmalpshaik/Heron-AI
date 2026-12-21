@@ -74,7 +74,7 @@ API_HEADER = "X-Heron-Companion"
 #: How long the one-time code in the opened address stays usable.
 PAIR_SECONDS = 120
 
-#: The three files the page is made of - and the only files served.
+#: The files the page is made of - and the only files served.
 PAGES = {
     "/": ("index.html", "text/html; charset=utf-8"),
     "/companion.js": ("companion.js", "text/javascript; charset=utf-8"),
@@ -648,13 +648,14 @@ class Tables(object):
                                 cell["value"] = s["now"]
                                 cell["raw"] = s.get("nowRaw")
                 if applied:
-                    back = {(b.get("id"), b.get("name")): b
+                    back = {(str(b.get("id")), b.get("name")): b
                             for b in result.get("readBack") or []}
                     for row in table["rows"]:
                         for name, cell in row.get("cells", {}).items():
-                            if (row["id"], name) in back:
-                                cell["value"] = back[(row["id"], name)].get("value")
-                                cell["raw"] = back[(row["id"], name)].get("raw")
+                            got = back.get((str(row["id"]), name))
+                            if got is not None:
+                                cell["value"] = got.get("value")
+                                cell["raw"] = got.get("raw")
                 table["last"] = {"at": time.strftime("%H:%M:%S"),
                                  "outcome": "ok" if applied else ("refused" if outcome != "failed" else "failed"),
                                  "reply": str(text)[:1500],
@@ -860,7 +861,8 @@ class LoadsPanel(object):
                         "usual place. " % (picked.get("unavailable") or "no answer"))
         got = hook(takeoff, result, folder) or {}
         with self._lock:
-            if self._held is not None and got.get("ok"):
+            # On the building it was written from only - another may have opened meanwhile.
+            if got.get("ok") and self._held is not None and self._held.get("result") is result:
                 # A key for this report's files only: a link cannot carry the
                 # API header, so the page opens the sheet with this instead.
                 self._held["report"] = dict(
@@ -896,7 +898,9 @@ class LoadsPanel(object):
                                          "written"}
         got = hook(takeoff, result, identity) or {}
         with self._lock:
-            if self._held is not None:
+            # ONLY WHAT WAS WRITTEN IS SHOWN AS WRITTEN, and only on the building it was
+            # written from: a refused Finalize used to tick step 4 "Written at".
+            if got.get("ok") and self._held is not None and self._held.get("result") is result:
                 self._held["finalized"] = {"at": time.strftime("%H:%M:%S"),
                                            "said": got.get("said"),
                                            "values": got.get("finalized")}
@@ -1111,7 +1115,8 @@ class SprinklerPanel(object):
                         "usual place. " % (picked.get("unavailable") or "no answer"))
         got = hook(network, result, folder) or {}
         with self._lock:
-            if self._held is not None and got.get("ok"):
+            # On the system it was written from only - another may have opened meanwhile.
+            if got.get("ok") and self._held is not None and self._held.get("result") is result:
                 self._held["report"] = dict(
                     {k: got.get(k) for k in ("html", "pdf", "csv", "pipes_csv", "said",
                                              "folder")},
@@ -1155,6 +1160,9 @@ class LayoutPanel(object):
     """
 
     GONE = LoadsPanel.GONE
+    #: A placing that broke off: what Revit did is not known, so nothing is claimed.
+    BROKE = ("Heron stopped while it was placing on level %s, so it cannot say whether the "
+             "sprinklers are in the model. Look at that level in Revit before you place it again")
 
     def __init__(self):
         self._lock = threading.Lock()
@@ -1265,7 +1273,12 @@ class LayoutPanel(object):
             data, result = self._data, self._result
             identity = list(self._held["identity"]) if self._held.get("identity") else None
             inputs = dict(self._held.get("inputs") or {})
-        got = hook(data, result, inputs, level, identity) or {}
+        try:
+            got = hook(data, result, inputs, level, identity) or {}
+        except Exception:                            # noqa: BLE001 - never left "placing" for ever
+            # Free to try again: the hook reads the rooms and their heads afresh first, and
+            # refuses when they are not what this preview was made from.
+            got = {"ok": False, "said": self.BROKE % level}
         with self._lock:
             if self._held is not None and self._result is result:
                 if got.get("ok"):
@@ -1273,7 +1286,8 @@ class LayoutPanel(object):
                                                    "said": got.get("said"),
                                                    "values": got.get("placed")}
                 else:
-                    # NOTHING WAS PLACED, so the level may be tried again.
+                    # Not known to be placed, so the level may be tried again: the hook
+                    # reads the rooms afresh first and refuses if heads are there now.
                     self._held["placed"].pop(level, None)
         return {"ok": bool(got.get("ok")), "said": got.get("said"), "layout": self.current()}
 
@@ -1325,6 +1339,16 @@ class DashboardPanel(object):
         self._view = None
         self._view_ids = frozenset()
 
+    #: What Load 3D answers when the shapes are of another model than the dashboard.
+    OTHER_MODEL = ("Not shown: these shapes are from %s, and this dashboard is of %s. Press "
+                   "Refresh to read the dashboard of the model this chat is on now, then load "
+                   "the 3D again")
+
+    @staticmethod
+    def _another(one, other):
+        """True when both are known and they are not the same open model."""
+        return bool(one) and bool(other) and list(one) != list(other)
+
     def open(self, document, answer, identity=None, parameters="", board="", changes=None):
         built = answer.get("dashboard") or {}
         with self._lock:
@@ -1344,6 +1368,10 @@ class DashboardPanel(object):
                 "notRead": built.get("notRead") or [], "capped": built.get("capped") or [],
                 "states": built.get("states") or [],
                 "said": answer.get("said")}
+            # THE 3D VIEW GOES WITH ITS MODEL: another model's shapes under this one's
+            # name would be a wrong picture, and a pick on them the wrong element.
+            if self._view and self._another(self._view.get("identity"), identity):
+                self._view, self._view_ids = None, frozenset()
 
     def current(self):
         with self._lock:
@@ -1397,6 +1425,14 @@ class DashboardPanel(object):
         finally:
             with self._lock:
                 self._busy = False
+        with self._lock:
+            view, held = self._view, self._held
+            if got.get("ok") and view and held and self._another(view.get("identity"),
+                                                                 held.get("identity")):
+                self._view, self._view_ids = None, frozenset()
+                return {"ok": False, "said": self.OTHER_MODEL % (
+                    view["identity"][0] or "another model", held.get("document") or "another")
+                        + "."}
         return {"ok": bool(got.get("ok")), "said": got.get("said") or ""}
 
     def refresh(self, body=None):
@@ -2237,12 +2273,16 @@ class _Handler(http.server.BaseHTTPRequestHandler):
         A Content-Length that is not a whole number, or is below zero, is
         refused: a negative one used to pass the `min()` cap and reach
         `rfile.read`, which reads to the end of the stream with no limit
-        (row 5b-2108). The ValueError is the caller's 400 "unreadable"."""
+        (row 5b-2108). The ValueError is the caller's 400 "unreadable", and so is a
+        body that is not an object: every caller reads it by name."""
         length = int(self.headers.get("Content-Length", "0"))
         if length < 0:
             raise ValueError("negative Content-Length")
         length = min(length, limit)
-        return json.loads(self.rfile.read(length).decode("utf-8") or "{}")
+        body = json.loads(self.rfile.read(length).decode("utf-8") or "{}")
+        if not isinstance(body, dict):
+            raise ValueError("not an object")
+        return body
 
     def do_POST(self):
         if not self._host_ok():

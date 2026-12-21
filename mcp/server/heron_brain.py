@@ -3127,16 +3127,14 @@ def proof_status(folder):
 
     A CARD THAT SAYS PROVEN AND RECORDS NO PROOF IS STALE, AND SAYS WHICH -
     row 5b-1154. `stale` was `bool(proof) and ...`, so a card edited to
-    PROVEN with no `proof:` block read as fresh, and every caller that
-    refuses on `stale` - the D-117 gate above all - let it through. Nothing
+    PROVEN with no `proof:` block read as fresh, and every reply that says a
+    proof on `stale` said one that was never recorded. Nothing
     recorded is nothing that can be shown to still hold (D-30). `proof` is
     False for that card, so a caller can say "no proof is recorded" where
     "its code has changed since" would be untrue.
 
-    `risk` IS THE CARD'S OWN DECLARED RISK, or None - carried so that the
-    refusal built on this answer can say what comes next for THIS card: a
-    DRAFT's one try takes a card declared MODIFY and no other
-    (heron_bridge_client.unproven_refusal).
+    `risk` IS THE CARD'S OWN DECLARED RISK, or None - what decides which
+    padlock the card's run needs (D-106), whatever its status (D-249).
 
     `proof_held` IS THE CARD'S OWN `proof-held:` REASON, or None - row 5b-1960.
     A card held at DRAFT on purpose says why there, and tools/check-signatures.py
@@ -3184,7 +3182,7 @@ def proof_build(folder, current):
     a proof carried its build, "stale", "unknown" or "current".
 
     A SEPARATE QUESTION FROM `proof_status`, ON PURPOSE. `stale` there is
-    D-30's fingerprint and the D-117 gate refuses on it; this one is asked
+    D-30's fingerprint, which the reply's label is read from; this one is asked
     only after a run, against the Revit that ran it, and its answer is a line
     in the reply - never a refusal (D-174). None when the card cannot be read.
     """

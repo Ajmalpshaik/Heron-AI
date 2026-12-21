@@ -15,9 +15,9 @@ Run ONE saved command on ONE named Revit - what Revit's Heron panel starts.
 WHY A PROCESS AND NOT C# (docs/49 s3)
 -------------------------------------
 Every check a change goes through lives here, in Python: the capability is
-read from the fragment's own files, a DRAFT or stale proof is refused (D-117,
-D-30), PUBLISH and ADMIN go as their own operation, undeclared values are
-named, the model is pinned. Copying that into C# for the panel would be a
+read from the fragment's own files, a card that cannot be read is refused (a
+status never is, D-249), PUBLISH and ADMIN go as their own operation,
+undeclared values are named, the model is pinned. Copying that into C# for the panel would be a
 second copy of the rules, and two copies drift. So the panel starts this, and
 this calls revit_change's or revit_read's OWN BODY through `_through` - the
 way the Companion's Apply does - and the add-in's gate, the Changes switch

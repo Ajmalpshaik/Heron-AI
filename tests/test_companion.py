@@ -1124,6 +1124,28 @@ def test_loads():
           "Recalculate runs the brain on the take-off ALREADY HELD, in the model it came from")
     check(panel.recalculate({"project": "not a dict"})["ok"] is False,
           "inputs that are not an object are refused at the door")
+    # WHAT THE PAGE CLAIMS IS WHAT HAPPENED, AND ON THE BUILDING IT HAPPENED TO.
+    panel.finalize_hook = lambda t, r, i: {"ok": False, "said": "Nothing was written: refused"}
+    check(panel.finalize()["ok"] is False and panel.current()["finalized"] is None,
+          "a Finalize that was refused is not shown as written into Revit")
+    panel.finalize_hook = lambda t, r, i: {"ok": True, "said": "written", "finalized": {}}
+    check(panel.finalize()["ok"] and panel.current()["finalized"]["said"] == "written",
+          "a Finalize that wrote is shown as written")
+
+    def moved_on(*_):
+        panel.open("Project2", answer, ("Project2", "", "11"))
+        panel._held["result"] = dict(answer["result"])
+        return {"ok": True, "said": "done", "html": "C:/1.html", "finalized": {}}
+    panel.open("Project1", answer, ("Project1", "", "11"))
+    panel.finalize_hook = moved_on
+    panel.finalize()
+    check(panel.current()["document"] == "Project2" and panel.current()["finalized"] is None,
+          "a Finalize of one building never marks the building opened meanwhile as written")
+    panel.open("Project1", answer, ("Project1", "", "11"))
+    panel.report_hook = moved_on
+    panel.report()
+    check(panel.current()["document"] == "Project2" and panel.current()["report"] is None,
+          "a report of one building is never offered as the report of the one opened meanwhile")
     check(panel.earlier("../x") is None, "an earlier run's id must be a run id")
 
     source = io.open(SOURCE, encoding="utf-8").read()
@@ -1147,6 +1169,9 @@ def test_loads():
         refused = ask(port, "POST", "/api/loads/finalize",
                       {"X-Heron-Companion": "1", "Origin": origin,
                        "Content-Type": "application/json"}, "{}")
+        listed = ask(port, "POST", "/api/pair",
+                     {"X-Heron-Companion": "1", "Origin": origin,
+                      "Content-Type": "application/json"}, "[1]")
         unpaired_get = ask(port, "GET", "/api/loads", {"X-Heron-Companion": "1"})
         page = ask(port, "GET", "/")
     finally:
@@ -1154,6 +1179,8 @@ def test_loads():
         companion.stop()
     check(refused[0] == 403 and unpaired_get[0] == 403,
           "Finalize and the panel's data are refused without a redeemed pairing")
+    check(listed[0] == 400, "a request whose body is not an object is answered 400, "
+                            "never a dropped connection - found %r" % (listed[0],))
     check(b'id="loads"' in page[2], "the page has the Loads section")
     check(printed == "", "nothing reached stdout")
 
@@ -1609,6 +1636,15 @@ def test_layout_panel():
     check("L2" not in panel.current()["placed"],
           "a placing that was refused leaves the level free to try again")
     check(panel.place({})["ok"] is False, "Apply with no level places nothing")
+
+    def broke(*_):
+        raise RuntimeError("the pipe closed")
+    panel.place_hook = broke
+    said = panel.place({"level": "L2"})
+    check(said["ok"] is False and "cannot say whether" in said["said"]
+          and "L2" not in panel.current()["placed"],
+          "a placing that broke off never stays 'placing' for ever, and claims nothing about "
+          "the model")
     source = io.open(os.path.join(ROOT, "mcp", "companion", "heron_companion.py"),
                      encoding="utf-8").read()
     i = source.index('if path == "/api/layout":')
@@ -1865,6 +1901,20 @@ def test_dashboard_panel():
           "a click in the 3D view selects that element by the panel's own 3D read")
     check(shown.show({"action": "select", "element": "999"})["ok"] is False,
           "an element the 3D read did not find sends nothing")
+    # ANOTHER MODEL'S SHAPES ARE NEVER SHOWN UNDER THIS MODEL'S NAME.
+    shown.open("Tower MEP", answer, ("Tower MEP", "", "11"))
+    check(shown.view() is not None, "a refresh of the same model keeps its 3D view")
+    shown.open("Annex", answer, ("Annex", "", "11"))
+    check(shown.view() is None and shown.show({"action": "select", "element": "102"})["ok"] is False,
+          "reading another model's dashboard drops the 3D view of the one before")
+    shown.load3d_hook = lambda whole, rooms: (shown.set_view(got3d, ("Tower MEP", "", "11"))
+                                              or {"ok": True, "said": "read"})
+    other = shown.load3d({})
+    check(other["ok"] is False and "Tower MEP" in other["said"] and "Annex" in other["said"]
+          and shown.view() is None,
+          "3D shapes from another model than the dashboard's are refused, naming both")
+    shown.open("Tower MEP", answer, ("Tower MEP", "", "11"))
+    check(shown.load3d({})["ok"] and shown.view(), "the same model's shapes are shown")
     shown.set_view({"view": None})
     check(shown.view() is None and "view3d" not in shown.current(),
           "a failed 3D read leaves no stale view behind")
@@ -2323,6 +2373,68 @@ const mk = (root, disabled) => ({ root, disabled });
           % ((done.stdout + done.stderr).strip().splitlines() or ["no output"])[-1][:200])
 
 
+def test_page_keeps_what_was_typed():
+    """Found with the page open in a browser: after a Report or a Confirm the tabs and
+    the 3D view's buttons stayed switched off (they are not drawn again with the panel),
+    and every value typed and not yet recalculated was gone. And another building opened
+    in the 3D view kept the old camera, so it could be out of sight."""
+    print()
+    print("The page: a press switches nothing off for good and loses nothing that was typed")
+    js = io.open(PAGE_JS, encoding="utf-8").read()
+    for name, panel in (("loadsPost", "#loads"), ("sprinklerPost", "#sprinkler"),
+                        ("layoutPost", "#layout")):
+        body = _js_function(js, name) or ""
+        check('holdButtons("%s button")' % panel in body and "restoreButtons()" in body
+              and "b.disabled = true" not in body,
+              "%s puts every button back as it was, the tabs' and the 3D view's too" % name)
+    for name, panel in (("renderLoads", "loads"), ("renderSprinkler", "sprinkler"),
+                        ("renderLayout", "layout")):
+        body = _js_function(js, name) or ""
+        check('draftFor("%s", ' % panel in body and 'draftNote("%s", ' % panel in body,
+              "%s starts from what was typed on the same run, and says it is waiting" % name)
+    static = os.path.dirname(PAGE_JS)
+    for name in ("loads3d.js", "sprinkler3d.js"):
+        text = io.open(os.path.join(static, name), encoding="utf-8").read()
+        check("update(container, key, read)" in text and "if (newRead) { fit();" in text,
+              "%s looks at all of a newly read building, and keeps its camera otherwise" % name)
+    css = io.open(os.path.join(static, "companion.css"), encoding="utf-8").read()
+    half = css.index("@media (max-width: 1279px)")
+    late = [rule for rule in ("\n.dock-toggle {", "\n.dock-toggle > .ico {", "\n.dock-last {",
+                              "\n.dock-panel {", "\n.theme {", "\nmain {") if css.index(rule) > half]
+    check(not late, "the half-monitor rules stand after the rules they change, or they change "
+                    "nothing" + (" - later: %s" % ", ".join(x.strip() for x in late) if late else ""))
+    heads = [css[m.start():css.index("}", m.start())] for m in re.finditer(r"position: sticky; top: 0", css)]
+    check(heads and all("var(--surface)" in h or "background: var(--head)" not in h for h in heads),
+          "a table heading that stays in view is solid - rows do not show through it")
+    node = shutil.which("node")
+    if node is None:
+        print("  NOT RUN  the page's own functions were not run: no node on this machine")
+        return
+    harness = """
+const assert = require("assert");
+const drafts = {};
+const el = (tag, cls, text) => ({ textContent: text });
+@@CODE@@
+const make = () => ({ a: 1 });
+const one = draftFor("loads", "P/1", make);
+assert.strictEqual(draftNote("loads", "Recalculate").textContent, "");
+one.a = 2;
+assert.strictEqual(draftFor("loads", "P/1", make).a, 2, "the same run keeps what was typed");
+assert.ok(draftNote("loads", "Recalculate").textContent.includes("press Recalculate"));
+assert.strictEqual(draftFor("loads", "P/2", make).a, 1, "a new run starts from what Heron holds");
+assert.strictEqual(draftNote("loads", "Recalculate").textContent, "");
+console.log("ALL OK");
+""".replace("@@CODE@@", (_js_function(js, "draftFor") or "") + "\n" + (_js_function(js, "draftNote") or ""))
+    path = os.path.join(tempfile.mkdtemp(prefix="heron-js-"), "draft.js")
+    with io.open(path, "w", encoding="utf-8") as fh:
+        fh.write(harness)
+    done = subprocess.run([node, path], capture_output=True, encoding="utf-8", timeout=60)
+    check(done.returncode == 0 and "ALL OK" in done.stdout,
+          "run in node, what was typed outlives a redraw of the same run and no other (%s)"
+          % ((done.stdout + done.stderr).strip().splitlines() or ["no output"])[-1][:200])
+    print()
+
+
 def test_page_is_in_the_brand():
     """The page's own colours are the brand kit's (D-149, docs/40 s21.19). The palette
     is read from docs/brand/README.md, as tools/check-brand.py reads it; the paint
@@ -2391,6 +2503,9 @@ def test_table_and_layout_friendly():
           "the table has a bar with Find, the row count, Discard edits and Apply")
     check("/api/table/apply" in table and table.count("fetch(") == 1,
           "Find and Discard read nothing and send nothing - only Apply reaches Revit")
+    cell = _js_function(js, "tableCell") or ""
+    check("if (!cell.editable || lines)" in cell and "more than one line" in cell,
+          "a value of several lines is read only in the table - a one-line box would join them")
     fill = js[js.index("function fillDown(tbody)"):js.index("function fillDown(tbody)") + 900]
     check("tbody.rows[i].hidden) continue" in fill, "fill-down never fills a row the search hides")
     check("FIXED" in table and 'i === 0 ||' in table, "an empty Category, Family or Type column is left out; the id always shows")
@@ -2480,6 +2595,7 @@ def main():
         check(False, "the Sprinkler panel checks ran to the end (they raised %r)" % (why,))
     try:
         test_dashboard_buttons_and_pick()
+        test_page_keeps_what_was_typed()
     except Exception as why:                    # noqa: BLE001 - reported, not hidden
         check(False, "the dashboard button and pick checks ran to the end (they raised %r)" % (why,))
     try:

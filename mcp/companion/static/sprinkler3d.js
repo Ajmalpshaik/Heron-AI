@@ -17,6 +17,8 @@
   let drawn = [];           // what the last frame drew, for picking
   let shownKey = null;
   let selected = null;
+  let shownRead = null;     // which read of which model is drawn
+  let newRead = true;       // the next pipes are of another read: look at all of them
   let mode = "size";
   let pending = false;
   const cam = { yaw: 35, pitch: 32, dist: 30, target: [0, 0, 0] };
@@ -279,10 +281,9 @@
       if (!res.ok) return;
       const got = (await res.json()).view;
       if (!got) { root.hidden = true; return; }
-      const first = !view;
       view = got;
       if (!canvas) mount();
-      if (first) fit();
+      if (newRead) { fit(); newRead = false; }
       controls();
       root.hidden = false;
       redraw();
@@ -291,8 +292,16 @@
 
   window.HeronSprinkler3D = {
     // Called by companion.js whenever the Sprinkler panel shows a different run.
-    update(container, key) {
+    // The camera and the levels hidden stay through a Calculate; another read (`read`)
+    // starts afresh, or its system would be out of sight.
+    update(container, key, read) {
       root = container;
+      if (read !== shownRead) {
+        shownRead = read;
+        newRead = true;
+        selected = null;
+        show.levels = {};
+      }
       if (key === shownKey) return;
       shownKey = key;
       if (!key) { root.hidden = true; return; }

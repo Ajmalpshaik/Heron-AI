@@ -228,6 +228,8 @@
             vis: upload(vis), alp: upload(alpBy[mode]) };
     lit = false;
     syncTools();
+    // A new read shows every category again, so the page's legend says so too.
+    if (onTools) onTools();
   }
 
   function fit() {
