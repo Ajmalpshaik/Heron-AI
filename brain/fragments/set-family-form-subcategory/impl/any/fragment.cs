@@ -4,6 +4,11 @@
 //
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16) and does not open one.
 //
+// VERSION 3 (2026-12-21, row 5b-2278, issue #2029) - NAMED BY EITHER ID. A
+// form or line is found by the number Revit's Select by ID and Heron's own
+// reads print, or by its long unique id. Until now only the unique id was
+// read, so a plain number named nothing. What is set is unchanged.
+//
 // PUTS FORMS ON A SUBCATEGORY of the family's own category - the Subcategory
 // field in Properties - so a project can colour, hide or line-weight that part
 // of the family on its own: the insulation, the hidden parts, the casing.
@@ -93,12 +98,39 @@ else
             }
     }
     else
+    {
+        // VERSION 3 (row 5b-2278, issue #2029): AN ELEMENT BY EITHER ID - the number
+        // Revit's Select by ID and Heron's reads print, or the long unique id. The
+        // number is built the way each release's ElementId takes it.
+        Func<string, Element> elementById = text =>
+        {
+            try
+            {
+                if (!text.All(char.IsDigit)) return doc.GetElement(text);
+#if REVIT2024_OR_GREATER
+                long number;
+                if (long.TryParse(text, System.Globalization.NumberStyles.None,
+                        System.Globalization.CultureInfo.InvariantCulture, out number))
+                    return doc.GetElement(new ElementId(number));
+#else
+                int number;
+                if (int.TryParse(text, System.Globalization.NumberStyles.None,
+                        System.Globalization.CultureInfo.InvariantCulture, out number))
+                    return doc.GetElement(new ElementId(number));
+#endif
+            }
+            catch (Exception) { }
+            return null;
+        };
         foreach (var part in said.Split(',').Select(p => p.Trim()).Where(p => p.Length > 0))
         {
-            var element = doc.GetElement(part);
-            if (element == null) problems.Add("No element in this family has the id \"" + part + "\".");
+            var element = elementById(part);
+            if (element == null) problems.Add("No element in this family has the id \"" + part + "\". Name it by the "
+                + "id Revit prints for it (a number such as 9659268) or by its unique id - the tool that made it gives "
+                + "one back.");
             else named.Add(element);
         }
+    }
 
     foreach (var element in named)
     {
