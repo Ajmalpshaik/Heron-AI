@@ -38,8 +38,8 @@ risk: MODIFY
 #                     "Sunlight from Top Right"), copied onto the view; the
 #                     read-back is Revit's GetMatchingPreset naming it
 #   study             Still, Single Day, Multi-Day or Lighting
-#   date, time        the start - or the moment, for Still - on the SITE'S
-#                     clock: "2026-06-21" or "21 June", "10:00" or "10 am"
+#   date, time        the start - or the moment, for Still - on the
+#                     dialog's clock: "2026-06-21" or "21 June", "10:00" or "10 am"
 #   endDate, endTime  the end of a Single Day or Multi-Day study
 #   interval          15 minutes .. 1 month; 15/30/45 seconds and 1 minute
 #                     only where Revit has them (2024 on), matched by name
@@ -49,10 +49,9 @@ risk: MODIFY
 #   relativeToView
 #   groundPlaneLevel  a level's name, or off
 #
-# **TIMES ARE THE SITE'S CLOCK, THROUGH REVIT'S OWN CONVERSION** -
-# SiteLocation.ConvertFromProjectTime and ConvertToProjectTime, which the API
-# reference says apply no daylight saving. When the site uses it the
-# read-back says so: Revit's dialog may show the time an hour on.
+# **TIMES ARE THE CLOCK THE SUN SETTINGS DIALOG SHOWS** - turned to UTC and
+# back through the PC's own time zone, as Revit does (version 2, row 5b-1306).
+# Never the site's zone, which version 1 used.
 #
 # **THE SITE IS NOT SET HERE.** City, latitude, longitude and time zone are
 # SET_PROJECT_LOCATION's - an Admin change for everybody who opens the
