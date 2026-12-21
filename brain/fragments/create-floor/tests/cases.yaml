@@ -143,8 +143,8 @@ negative:
   - given: the floor created, then asked to take a duct penetration
     expect: >
       NOTHING here does that. This makes a slab; cutting an opening through it is
-      a separate job that nothing in the library covers yet, and expecting it
-      from here is how a coordination model ends up solid
+      CREATE_OPENING's job, and expecting it from here is how a coordination
+      model ends up solid
 
 second_route:
   - Revit's own Architecture then Floor on the same boundary, and the two compared in a section
