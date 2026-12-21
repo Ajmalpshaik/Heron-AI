@@ -1,6 +1,16 @@
 # D-30: the negative case is what catches "succeeded and did nothing".
 
 positive:
+  # VERSION 2, 2026-12-21, row 5b-2235. NOT RUN. Version 1 answers the first with
+  # notApplicable and leaves the pipe at 25 mm. THE FIRST CASE TO RUN.
+  - given: one DN25 pipe whose pipe type's segment lists 40 mm, diameter 40
+    expect: >
+      sized = 1, notApplicable empty, and Properties shows Diameter 40 mm. A
+      copper or PEX pipe type, whose segment lists other sizes, is the same
+      check with a size of its own
+  - given: the same pipe asked for 40 a second time
+    expect: sized = 1 and a finding that 1 of the runs was already that size
+
   - given: 4 rectangular ducts, width 400 mm and height 250 mm, both in the type's size table
     expect: >
       sized = 4, snapped empty. Read the size back in Revit's properties palette -
@@ -17,6 +27,13 @@ positive:
       one size
 
 negative:
+  # VERSION 2, 2026-12-21, row 5b-2235. NOT RUN.
+  - given: a pipe asked for a size its pipe segment does not list, and one duct given a diameter it has not got
+    expect: >
+      the pipe in `snapped` or `refused`, its finding naming the size asked, the
+      size Revit holds and "its pipe segment '...' has no ... mm size"; the duct
+      in notApplicable with "it has no diameter to set". Neither counted in sized
+
   # THE CASE THE WHOLE FRAGMENT EXISTS FOR.
   - given: a diameter the type does NOT carry - 77 where the table holds 80
     expect: >
