@@ -14,6 +14,16 @@ positive:
       velocity above the design figure, and that is the one direction that
       causes noise and erosion
 
+  # VERSION 2 (2026-12-21). NOT RUN.
+  - given: >
+      VERSION 2 - a pipe needing a 47 mm bore, sizes 50, 63 with bores 40.8,
+      51.4 (a thick-walled plastic); then the same lists typed "63, 50" and
+      "51.4, 40.8"
+    expect: >
+      63 both times, "now 63 mm (bore 51.4 mm)", the velocity UNDER the one
+      asked for. Version 1 took 50 and ran at 1.33 times it; typed the other
+      way round it also quoted the wrong bore
+
   - given: >
       the same 40 pipes with boresMm left empty
     expect: >
@@ -60,6 +70,14 @@ negative:
       smallest pipe in the table would report a disconnected run as
       successfully sized - which is the failure the whole read-back discipline
       exists for
+
+  # VERSION 2 (2026-12-21). NOT RUN.
+  - given: >
+      VERSION 2 - the pipe needing 47 mm, sizes 50, 63 and NO bores
+    expect: >
+      50, as version 1 - a label is not turned into a bore - with the velocity
+      marked approximate. And with bores 40.8, 45.0 for the two: refused, 47
+      mm bore is larger than every one in the table
 
   - given: targetVelocity left at 0
     expect: >
