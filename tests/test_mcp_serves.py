@@ -5111,7 +5111,7 @@ def main():
         print()
         print("It is still not a host. Nothing here shows Claude Code connected")
         print("over stdio or chose a tool - that is A8 - and nothing here says")
-        print("any fragment WORKS. Every skill and every fragment is DRAFT.")
+        print("any fragment WORKS - only its own recorded proof says that.")
         return 0
     finally:
         if had is None:
