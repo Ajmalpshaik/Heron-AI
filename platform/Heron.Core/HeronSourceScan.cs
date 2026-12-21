@@ -35,7 +35,11 @@ namespace Heron.Core
     public static class HeronSourceScan
     {
         private static readonly Regex Opened = new Regex(
-            @"\bnew\s+(?:Autodesk\.Revit\.DB\.)?(Transaction|TransactionGroup|SubTransaction)\s*\("
+            // ANY QUALIFIER, not only the full one: `new DB.Transaction(` through
+            // a using alias and `new global::Autodesk.Revit.DB.Transaction(`
+            // open the same transaction, and a scan that read only two
+            // spellings let the third onto the read path.
+            @"\bnew\s+(?:[\w:]+\s*\.\s*)*(Transaction|TransactionGroup|SubTransaction)\s*\("
             + @"|\b(Transaction|TransactionGroup|SubTransaction)\s+@?\w+\s*=\s*new\s*\(",
             RegexOptions.CultureInvariant);
 

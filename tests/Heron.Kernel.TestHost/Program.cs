@@ -43,7 +43,8 @@ namespace Heron.Kernel.TestHost
     ///
     ///   HeronConfig.Load / Save       read and write the real heron.config.
     ///     GetBool is exercised through a config built in memory, which is
-    ///     the part row 8 is about.
+    ///     the part row 8 is about. The one check that needs a file runs only
+    ///     where the data folder can be pointed at a scratch one.
     ///
     ///   HeronAudit, HeronLease, HeronOperationRegistry
     ///     already have suites that name them. Row 7 counted them; they are
@@ -730,6 +731,68 @@ namespace Heron.Kernel.TestHost
             ints.Set("bridge.idleReleaseMinutes", "not a number");
             Check(ints.GetInt("bridge.idleReleaseMinutes", 42) == 42,
                   "GetInt already did this, and is what GetBool now matches");
+
+            NeverSavesOverAFileItCouldNotRead();
+        }
+
+        /// <summary>
+        /// Load() answers Defaults when the file is there and will not open, and
+        /// a switch clicked at that moment used to Save() those defaults over
+        /// every setting the user had.
+        ///
+        /// ONLY WHERE THE DATA FOLDER CAN BE POINTED ELSEWHERE - Linux and
+        /// macOS, through XDG_CONFIG_HOME. On Windows the folder is the user's
+        /// real one and this suite never writes there, so it says NOT RUN.
+        /// </summary>
+        private static void NeverSavesOverAFileItCouldNotRead()
+        {
+            const string Key = "ui.activityBanner";
+            const string Variable = "XDG_CONFIG_HOME";
+            if (Path.DirectorySeparatorChar != '/')
+            {
+                Console.WriteLine("  NOT RUN  a settings file that will not open - it needs a data "
+                                  + "folder of its own, which Windows does not allow here");
+                return;
+            }
+
+            var was = Environment.GetEnvironmentVariable(Variable);
+            var scratch = Path.Combine(Path.GetTempPath(), "heron-config-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(scratch);
+            try
+            {
+                Environment.SetEnvironmentVariable(Variable, scratch);
+                var file = HeronConfig.FilePath;
+                if (!file.StartsWith(scratch, StringComparison.Ordinal))
+                {
+                    Check(false, "the scratch data folder is in use - found: " + file);
+                    return;
+                }
+
+                File.WriteAllText(file, "log.retainDays = 90\n");
+                HeronConfig busy;
+                using (new FileStream(file, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+                    busy = HeronConfig.Load();
+                Check(busy.GetInt("log.retainDays", 0) == 14,
+                      "a settings file another program holds: the defaults answer, nothing stops");
+
+                var refused = false;
+                try { busy.Set(Key, "false"); busy.Save(); }
+                catch (IOException) { refused = true; }
+                Check(refused && File.ReadAllText(file) == "log.retainDays = 90\n",
+                      "and Save refuses to write those defaults over the user's own settings");
+
+                var read = HeronConfig.Load();
+                read.Set(Key, "false");
+                read.Save();
+                var again = HeronConfig.Load();
+                Check(again.GetInt("log.retainDays", 0) == 90 && !again.GetBool(Key, true),
+                      "once it opens, the switch is saved and every other setting is kept");
+            }
+            finally
+            {
+                Environment.SetEnvironmentVariable(Variable, was);
+                try { Directory.Delete(scratch, true); } catch (IOException) { }
+            }
         }
 
         // ------------------------------------------------------------------
@@ -1117,6 +1180,14 @@ namespace Heron.Kernel.TestHost
                   == "SubTransaction", "a SubTransaction is seen");
             Check(HeronSourceScan.OpensTransaction("Transaction t = new(doc, \"x\");")
                   == "Transaction", "and a target-typed new(...) is seen");
+
+            Check(HeronSourceScan.OpensTransaction("using (var t = new DB.Transaction(doc, \"x\")) { }")
+                  == "Transaction"
+                  && HeronSourceScan.OpensTransaction(
+                      "var g = new global::Vendor.Api.DB.TransactionGroup(doc, \"g\");") == "TransactionGroup",
+                  "through an alias or a full name, however it is spelled");
+            Check(HeronSourceScan.OpensTransaction("var r = new TransactionReport(doc); var n = new Transactions.Row();")
+                  == null, "a class whose name only starts the same is not one");
 
             Check(HeronSourceScan.OpensTransaction(
                       "// IT CANNOT RUN INSIDE A TRANSACTION.\n// new Transaction(doc, \"x\")\nvar a = 1;")
