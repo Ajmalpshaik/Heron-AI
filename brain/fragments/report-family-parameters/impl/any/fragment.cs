@@ -37,9 +37,16 @@
 // measured 2026-11-13, Revit 2024, beside Flag = Yes read right. Where the
 // string is empty and the parameter stores a whole number, the stored number
 // is printed; only one Revit holds no value for stays <blank>.
+//
+// A MATERIAL PARAMETER IS FOUND BY ITS KIND (version 4, 2026-12-21). Versions 1
+// to 3 took any id parameter with "material" in its NAME, so a Material
+// parameter called "Body Finish" was missed and the answer then said the family
+// "does not take its material from a parameter" - which was false. The kind is
+// asked the way the tick box below is; the name decides only where Revit gives
+// no kind at all.
 
 // A TICK BOX IS FOUND BY WHAT IT IS - the library's version-safe check
-// (IMPORT_PARAMETER_VALUES, CREATE_SHEETS_FROM_TABLE): SpecTypeId.Boolean.
+// (SET_PARAMETER_VALUES_BY_ID, CREATE_SHEETS): SpecTypeId.Boolean.
 // YesNo on 2022 and later; null on 2020 and 2021, which answer through
 // ParameterType instead. Read by reflection, so one file serves every release
 // and the unit property this fragment keeps away from is still never touched.
@@ -47,6 +54,35 @@ var yesNoSpecs = typeof(Document).Assembly.GetType(typeof(Document).Namespace + 
 var yesNoProperty = yesNoSpecs == null ? null : yesNoSpecs.GetProperty("YesNo",
     System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static);
 var yesNoSpec = yesNoProperty == null ? null : yesNoProperty.GetValue(null, null);
+
+var materialSpecs = typeof(Document).Assembly.GetType(typeof(Document).Namespace + ".SpecTypeId+Reference");
+var materialProperty = materialSpecs == null ? null : materialSpecs.GetProperty("Material",
+    System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static);
+var materialSpec = materialProperty == null ? null : materialProperty.GetValue(null, null);
+
+// True or false where Revit gives the parameter's kind, null where it gives none.
+Func<FamilyParameter, bool?> isMaterialKind = p =>
+{
+    try
+    {
+        var definition = p.Definition;
+        var getDataType = definition.GetType().GetMethod("GetDataType", System.Type.EmptyTypes);
+        if (getDataType != null && materialSpec != null)
+        {
+            var spec = getDataType.Invoke(definition, null);
+            if (spec == null) return null;
+            var nameEquals = spec.GetType().GetMethod("NameEquals", new[] { materialSpec.GetType() });
+            return nameEquals != null
+                ? (bool)nameEquals.Invoke(spec, new[] { materialSpec })
+                : spec.Equals(materialSpec);
+        }
+        var parameterType = definition.GetType().GetProperty("ParameterType");
+        var kind = parameterType == null ? null : parameterType.GetValue(definition, null);
+        if (kind == null) return null;
+        return kind.ToString() == "Material";
+    }
+    catch (Exception) { return null; }
+};
 
 Func<FamilyParameter, bool> isYesNo = p =>
 {
@@ -201,12 +237,14 @@ else
 
             // THE MATERIAL PARAMETERS, CALLED OUT. They are the usual reason
             // for asking, and finding them in a list of forty is the work.
+            // By kind, whatever the parameter is called (version 4).
             var isMaterial = false;
             try
             {
                 isMaterial = parameter.StorageType == StorageType.ElementId
                     && parameter.Definition != null
-                    && name.IndexOf("material", StringComparison.OrdinalIgnoreCase) >= 0;
+                    && (isMaterialKind(parameter)
+                        ?? name.IndexOf("material", StringComparison.OrdinalIgnoreCase) >= 0);
             }
             catch (Exception) { }
 

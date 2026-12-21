@@ -13,6 +13,14 @@ positive:
       answer to "where does this family get its material", and it must be
       findable without reading forty rows
 
+  # Version 4, 2026-12-21. NOT RUN. Versions 1 to 3 missed it and said the
+  # family does not take its material from a parameter.
+  - given: a family whose only Material parameter is called "Body Finish"
+    expect: >
+      materialParameters naming "Body Finish" with its current value, and the
+      finding counting 1 material parameter - never "NO material parameter was
+      found"
+
   - given: a parameter driven by a formula
     expect: >
       the formula printed beside the value. Without it, a later write that
@@ -57,6 +65,14 @@ negative:
       materialParameters empty AND a finding saying so in words. An empty
       string alone would read as "not looked at"; the finding is what makes it
       an answer (D-52)
+
+  # Version 4, 2026-12-21. NOT RUN.
+  - given: >
+      a family with a Family Type parameter called "Material Sample" and no
+      Material parameter
+    expect: >
+      materialParameters empty and the finding saying none was found - a name
+      with "material" in it does not make a Material parameter
 
   - given: nameContains "ZZZNOTAPARAMETER"
     expect: parameterCount 0 with `scanned` NON-ZERO - the value-driven negative
