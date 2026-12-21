@@ -37,6 +37,13 @@ semantic-identity: "change the revision description or date"
 kind: action
 domain: revit.sheets
 capability: EDIT_REVISION
+# 2026-12-20 (session S4, row 5b-2318) - CONTRACT ONLY, NO C# CHANGE, version
+# and PROVEN status kept: all eight values may be left out and a left-out one
+# leaves its column alone (see the comment above `confirmCount`). Found in the
+# title block session (Revit 2024), where an edit of one revision date had to
+# send description, issuedBy, issuedTo, show, numbering, issueState and
+# confirmCount typed empty. Rows 5b-2079 and 5b-2109 changed a contract the
+# same way and kept their status; NEEDS-CHECKING Group TO's TO2 runs it.
 version: 3
 source: OFFICIAL
 risk: MODIFY
@@ -82,36 +89,56 @@ contract:
     # How many revisions the find brought back, typed to say every one is
     # meant. Blank is fine for ONE; for several it must equal the number found,
     # or nothing changes - so a find that catches twenty when seven were meant
-    # edits none. SEND IT, BLANK OR NOT: the add-in refuses a request need
-    # that arrives with no value, `optional` or not (FRAGMENT-ISSUES 5b-227).
+    # edits none. Since 2026-12-20 (row 5b-2318) every value below may be LEFT
+    # OUT: `optional: true` with `absent: ""` binds the empty text, which the
+    # C# already reads as "leave this column as it is" - the form row 5b-227
+    # gave the add-in for exactly this (it used to refuse a request need that
+    # arrived with no value, `optional` or not). `<blank>` still writes an
+    # empty column.
     - name: confirmCount
       type: string
       source: request
+      optional: true
+      absent: ""
     - name: description
       type: string
       source: request
+      optional: true
+      absent: ""
     - name: revisionDate
       type: string
       source: request
+      optional: true
+      absent: ""
     - name: issuedBy
       type: string
       source: request
+      optional: true
+      absent: ""
     - name: issuedTo
       type: string
       source: request
+      optional: true
+      absent: ""
     # The dialog's Show column: "cloud and tag", "tag" or "none".
     - name: show
       type: string
       source: request
+      optional: true
+      absent: ""
     # 2022 on, a numbering sequence's name ("Numeric", "Custom"); 2020 and
     # 2021, "numeric", "alphanumeric" or "none".
     - name: numbering
       type: string
       source: request
+      optional: true
+      absent: ""
     # "issue" | "unissue" | "" to leave alone.
     - name: issueState
       type: string
       source: request
+      optional: true
+      absent: ""
   provides:
     - name: changed
       # Each column that moved, before -> after as READ BACK. A string, so
@@ -250,3 +277,11 @@ utterances:
   # The owner, 2026-10-10, of seven revisions at once: "all are revisions are
   # issued".
   - mark all the revisions as issued
+  # ADDED 2026-12-20 (session S4, the title block session's gap A3, Revit 2024):
+  # "edit an existing revision date" reached CREATE_REVISIONS_FROM_SHEET_DATES,
+  # which MAKES revisions. Card words only.
+  - edit an existing revision date
+  - edit an existing revision description
+  - change the date of an existing revision
+  - edit the issued by of an existing revision
+  - correct the date on revision 2

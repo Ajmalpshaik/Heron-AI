@@ -25,6 +25,15 @@ positive:
       created exactly as version 1 made it - one paragraph, "1 no list" - so a
       caller that never heard of lists gets the note it always got
 
+  - given: >
+      VERSION 3 (2026-12-20, row 5b-2321). The Ref. Level plan of a new family,
+      `at` "1000,500" (two numbers), a text type, noteText "TEST"; and the same in a TITLE BLOCK family's sheet view
+    expect: >
+      a note at x 1000 mm, y 500 mm, z 0, the same place as "1000,500,0" - in the plan and in the title block family; the answer's noteFormatting ends
+      "placed at x 1000, y 500, z 0 mm" read back from the note (added after TO6
+      of 2026-12-20 could not be checked without it). NOT
+      RUN: needs Revit (NEEDS-CHECKING Group TO, TO6)
+
 negative:
   - given: >
       VERSION 2. "FIRST\rSECOND", listType "Bullet, ArabicNumbers" - two
@@ -70,6 +79,13 @@ negative:
       NOTHING on the section. A note lives on one view and is not part of the
       model. That is what a note is, and it decides whether the person who needs
       to read it ever does
+
+  - given: >
+      VERSION 3. A section view, `at` "1000,500"; and `at` "1000"; and `at` "1000mm,500"
+    expect: >
+      each refused, no note made: the first saying the third number is the
+      height in a section, elevation or callout; the others naming the count
+      or the bad number (TO6n)
 
 second_route:
   - Revit's own Text tool at the same point, with the note's Type Selector compared against the project's standard

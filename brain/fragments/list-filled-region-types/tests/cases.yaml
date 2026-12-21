@@ -1,0 +1,29 @@
+# LIST_FILLED_REGION_TYPES - built 2026-12-20 (session S4) with no Revit. NOT RUN.
+# D-30: the negative case is what catches "read something and called it the
+# answer". Arrange on SCRATCH files only (NEEDS-CHECKING Group TO): a new
+# family from Generic Model.rft - it carries "Filled region 1" - and a new
+# project from the metric template, which carries "Solid Black" and others.
+
+positive:
+  - given: 'the scratch family, typeName left out'
+    expect: >
+      typeCount the number of filled region types Type Selector lists for a
+      filled region in the family (Project Browser > Families > Detail Items >
+      Filled region), each line naming the type, its foreground pattern, its
+      colour and "filled" or "masking", and "used by 0 region(s)" until one
+      is drawn; filledRegionTypes one string, lines apart by "  ||  ";
+      nothing in the family changed
+  - given: 'the same family with one filled region drawn on Filled region 1, typeName "Filled region 1"'
+    expect: >
+      typeCount 1, "used by 1 region(s)", regionCount 1
+  - given: 'the scratch project, typeName "Solid Black"'
+    expect: >
+      typeCount 1, foreground "<Solid fill>" (solid fill), RGB 0-0-0 or the
+      colour Type Properties shows
+
+negative:
+  - given: 'the scratch family, typeName "Solid Black" (a name the family does not hold)'
+    expect: >
+      refused, naming the types it does hold ("Filled region 1"), typeCount 0,
+      filledRegionTypes empty - the case the title block session hit with
+      DUPLICATE_TYPE

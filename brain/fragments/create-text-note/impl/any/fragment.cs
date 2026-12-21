@@ -1,13 +1,18 @@
-// NOT STANDALONE. Assumes `doc`, `view`, `at`, `noteText`, `textTypeId`,
+// NOT STANDALONE. Assumes `doc`, `view`, `at` (text, since version 3), `noteText`, `textTypeId`,
 // `listType` and `listStartNumber` are in scope; leaves `created`,
 // `unverified`, `noteFormatting` and `refused` behind.
 //
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16) and does not open one.
 //
-// NO UNIT CONVERSION HERE. The point arrives as an XYZ, which is already in
-// Revit's feet. A millimetre input would need D-20 arithmetic; this one does
-// not have one, and adding a conversion "for consistency" would move every
-// note by a factor of 304.8.
+// VERSION 3 (2026-12-20, row 5b-2321) - `at` ARRIVES AS TEXT, in MILLIMETRES,
+// and is read here: "5000,3000,0" as before, and "5000,3000" as x,y with z = 0
+// on a sheet (a title block family's view), in a drafting view or a legend,
+// and in any view that looks straight down or up (a plan, a ceiling plan, a
+// detail cut flat). A section, elevation or callout cut from one still needs the
+// third number - there z is the height the note sits at, and a guess would put
+// it at the floor. The conversion is the exact 304.8
+// mm to the foot (the binder's own, HeronUnits.MillimetresToFeet), and a
+// coordinate past 100 km or not a number is refused as the binder refuses it.
 //
 // THE VIEW HAS TO BE ONE A NOTE CAN LIVE IN. A text note is 2D annotation and
 // there is no plane for it in a 3D view or a schedule; a view template is not
@@ -78,6 +83,65 @@ ElementId unverified = null;
 // about what was made, never a thing it found (D-52).
 string noteFormatting = null;
 string refused = null;
+
+// VERSION 3 - THE POINT, from the text typed. Null with `pointProblem` set when
+// it cannot be read.
+XYZ atPoint = null;
+string pointProblem = null;
+{
+    var said = (at ?? "").Trim();
+    var pieces = said.Length == 0 ? new string[0]
+        : said.Split(',').Select(piece => piece.Trim()).ToArray();
+    var numbers = new List<double>();
+    foreach (var piece in pieces)
+    {
+        double millimetres;
+        if (!double.TryParse(piece, System.Globalization.NumberStyles.Float,
+                             System.Globalization.CultureInfo.InvariantCulture, out millimetres)
+            || double.IsNaN(millimetres) || double.IsInfinity(millimetres))
+        {
+            pointProblem = string.Format("\"{0}\" is not a number, and a point is two or three of them in "
+                + "millimetres. Type digits only - 5000, 3000 - not 5000mm", piece);
+            break;
+        }
+        if (Math.Abs(millimetres) > 100000000.0)
+        {
+            pointProblem = string.Format("\"{0}\" is further than 100 km from the origin, which is not a "
+                + "coordinate in any building - it was probably typed in another unit", piece);
+            break;
+        }
+        numbers.Add(millimetres);
+    }
+    if (pointProblem == null && numbers.Count != 2 && numbers.Count != 3)
+    {
+        pointProblem = string.Format("a point is two numbers in MILLIMETRES - \"5000,3000\", x and y - or "
+            + "three, \"5000,3000,0\". \"{0}\" has {1}", said, numbers.Count);
+    }
+    else if (pointProblem == null && numbers.Count == 2)
+    {
+        // z does not place a note where the view has its own plane; in a section,
+        // elevation or callout it is the height, so it is asked for.
+        // A sheet (a title block family's only view too), a drafting view and a
+        // legend have no model height at all; any other view takes two numbers
+        // only when it looks straight down or up - a plan, a ceiling plan, a
+        // detail cut flat - and not when it is a vertical plane, a section, an
+        // elevation or a callout cut from one.
+        var vt = view == null ? ViewType.Undefined : view.ViewType;
+        var flat = vt == ViewType.DrawingSheet || vt == ViewType.DraftingView || vt == ViewType.Legend;
+        if (!flat && view != null)
+        {
+            try { flat = Math.Abs(view.ViewDirection.Z) >= 0.999; } catch (Exception) { flat = false; }
+        }
+        if (!flat)
+        {
+            pointProblem = string.Format("in a {0} view the third number is the height the note sits at, "
+                + "so \"{1}\" is not enough - give x, y and z in millimetres, \"5000,3000,2400\"", vt, said);
+        }
+        else numbers.Add(0.0);
+    }
+    if (pointProblem == null)
+        atPoint = new XYZ(numbers[0] / 304.8, numbers[1] / 304.8, numbers[2] / 304.8);
+}
 
 // `\r` a paragraph end, `\v` a soft line break, `\\` a backslash. Anything else
 // after a backslash is left as typed.
@@ -225,9 +289,9 @@ else if (!(doc.GetElement(textTypeId) is TextNoteType))
     refused = "the text type is not a TextNoteType in this project, and the style "
             + "decides the height and font the drawing is checked against";
 }
-else if (at == null)
+else if (atPoint == null)
 {
-    refused = "a note needs a point to sit at";
+    refused = "a note needs a point to sit at - " + (pointProblem ?? "none was given");
 }
 else if (listProblem != null)
 {
@@ -235,7 +299,7 @@ else if (listProblem != null)
 }
 else
 {
-    var note = TextNote.Create(doc, view.Id, at, text, textTypeId);
+    var note = TextNote.Create(doc, view.Id, atPoint, text, textTypeId);
     if (note == null) refused = "Revit declined to place the note";
     else
     {
@@ -308,11 +372,23 @@ else
             }
         }
 
+        // WHERE IT LANDED, read back from the note and printed in millimetres - Group
+        // TO's TO6 could not be checked on Revit 2024 (2026-12-20) because the answer
+        // never said where the note went.
+        string placedAt = "";
+        try
+        {
+            var c = note.Coord;
+            Func<double, string> mm = v => (v * 304.8).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+            placedAt = string.Format("; placed at x {0}, y {1}, z {2} mm", mm(c.X), mm(c.Y), mm(c.Z));
+        }
+        catch (Exception) { placedAt = "; placed point could not be read back"; }
+
         if (drift.Count > 0)
         {
             unverified = note.Id;
             noteFormatting = string.Format("note {0}: made, and in the drawing, but it READS BACK DIFFERENT - "
-                + "{1}. Ctrl+Z takes it out", note.Id, string.Join("; ", drift));
+                + "{1}{2}. Ctrl+Z takes it out", note.Id, string.Join("; ", drift), placedAt);
         }
         else
         {
@@ -328,8 +404,8 @@ else
                     + (first <= firstNumbered && firstNumbered < k ? " from " + startAfter : ""));
                 first = k;
             }
-            noteFormatting = string.Format("note {0}: {1} paragraph(s); read back {2}", note.Id,
-                paragraphs.Length, string.Join(", ", runs));
+            noteFormatting = string.Format("note {0}: {1} paragraph(s); read back {2}{3}", note.Id,
+                paragraphs.Length, string.Join(", ", runs), placedAt);
         }
     }
 }
