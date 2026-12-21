@@ -26,24 +26,18 @@ the word, and then it would be ignored on the day it means something.
 So FAILED is reserved for Heron being unable to do its job at all, and "there
 is nothing to talk to yet" is a WARNING that says which button to press.
 
-WRITING BEING ENABLED IS A WARNING, and it is meant to be a loud one. A
-config that permits a change to somebody's model is the single most
-consequential state this file can report, and the whole point of a health
-check is to say so before something goes wrong rather than afterwards.
+WRITING BEING ENABLED IS A WARNING. A Revit that lets Heron change its model is
+the most consequential state this file can report, so it is said every time -
+said, not argued against. The modeller turned Changes on in Heron's Settings,
+and it is off again whenever Revit starts (D-166).
 
-THAT PARAGRAPH USED TO SAY THE WRITE PATH "HAS NEVER BEEN COMPILED OR RUN",
-and both halves of that are now false - it compiles on all eight Revit
-releases, and NEEDS-CHECKING records it moving three ducts under a single
-undo entry. This is the THIRD place that sentence was written down;
-HeronPermissions was corrected on 2026-09-20 and RevitWrite's banner on
-2026-09-21 (FRAGMENT-ISSUES section 5b rows 9 and 26). What was still true
-after that was narrower: nobody had put a tape measure on the result - D3 in
-NEEDS-CHECKING.md, "move them, then MEASURE one". On 2026-10-17 somebody did,
-in Revit 2024: three free ducts +200.0000 mm, a pinned one beside them not
-moved, one undo. So the message below says what was measured and how little
-of the ground it covers. Whether writing should be on at all is still D-19's
-question and the owner's. A warning a reader can disprove in a minute
-discredits the half that still matters.
+WHAT EACH TOOL WAS PROVEN ON IS ITS OWN CARD'S TO SAY. Until 2026-12-21 the line
+said the move, measured once on free ducts (D3), was the only change measured
+that way, and to turn Changes off "unless you are deliberately testing it" -
+long untrue: each card carries its own status and proof
+(`grep -h '^heron-status:' brain/fragments/*/fragment.yaml | sort | uniq -c`),
+and D-249 made that status a label. A sentence typed here cannot follow it, and
+a warning a reader can disprove in a minute discredits the half that matters.
 """
 
 import ntpath
@@ -191,11 +185,11 @@ def assess(live=None, starting=None, mismatched=None, config_problems=None,
     if writing is True:
         components.append(Component(
             "write gate", WARNING,
-            "Changes is ON %s, so Heron is permitted to change its "
-            "model. Its move was measured once, in Revit 2024 on free ducts - D3 in "
-            "NEEDS-CHECKING.md - and nothing else it can change has been measured that "
-            "way; whether writing should be on is still the owner's decision (D-19) - "
-            "turn it off in Heron's Settings unless you are deliberately testing it"
+            "Changes is ON %s, so Heron can change its model. Each change is one entry in "
+            "Revit's Undo list. The move was measured in Revit 2024 (D3 in "
+            "NEEDS-CHECKING.md); what any other tool was proven on is in its own card. When "
+            "you do not want changes, turn Changes off in Heron's Settings in Revit - it is "
+            "off again whenever Revit starts"
             % (writing_said_by or "in a connected Revit")))
     elif writing is False:
         components.append(Component(
@@ -347,12 +341,11 @@ def ask_to_keep_line(asks):
 # (D-119), and the chat's yes in words, asked BEFORE the call, is the only one.
 ASK_TO_DELETE_ON = (
     "Ask to Delete is ON in this Revit right now: a change that deletes is asked in "
-    "Revit's own Delete box, and an unproven tool's one run in its Keep or Discard box.")
+    "Revit's own Delete box.")
 ASK_TO_DELETE_OFF = (
-    "Ask to Delete is OFF in this Revit right now: Revit shows NO Delete box and no box "
-    "for an unproven tool's one run. Ask the modeller in words, and wait for a yes, "
-    "BEFORE any change that deletes (Constitution Article 7); say before trying an "
-    "unproven tool that it will be kept with no box.")
+    "Ask to Delete is OFF in this Revit right now: Revit shows NO Delete box. Ask the "
+    "modeller in words, and wait for a yes, BEFORE any change that deletes "
+    "(Constitution Article 7).")
 ASK_TO_DELETE_OLDER = (
     "This Revit's Heron add-in is older than Ask to Delete, so it always shows its "
     "Delete box.")
