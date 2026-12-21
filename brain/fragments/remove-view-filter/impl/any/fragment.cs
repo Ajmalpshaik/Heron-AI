@@ -10,6 +10,15 @@
 // BEFORE DELETING, THE OTHER-VIEW COUNT IS REPORTED. A filter on one view is a
 // leftover; a filter on twenty is somebody's standard.
 //
+// VERSION 2 (2026-12-21) - TWO THINGS:
+//   A VIEW TEMPLATE THAT HOLDS THE FILTER COUNTS. Version 1 counted only the
+//   other views, so a filter kept in a template that no view follows yet was
+//   deleted from the project, and out of the template, without a word. A
+//   template is now counted and named with the views, and the filter is kept.
+//   A TEMPLATE THAT DOES NOT INCLUDE FILTERS DOES NOT OWN THEM. A view may
+//   follow a template whose V/G Overrides Filters is unticked; its filters are
+//   then its own, and are removed. Version 1 refused every view with a template.
+//
 // A FILTER NOT ON THE VIEW IS NOT AN ERROR - it is the state somebody wanted.
 // Re-running a tidy-up has to be safe.
 //
@@ -20,7 +29,22 @@ var removed = 0;
 var deleted = 0;
 var refused = new List<string>();
 
-if (!view.IsTemplate && view.ViewTemplateId != ElementId.InvalidElementId)
+var ownedByTemplate = !view.IsTemplate && view.ViewTemplateId != ElementId.InvalidElementId;
+if (ownedByTemplate)
+{
+    // VERSION 2: asked OF THE TEMPLATE, as REORDER_VIEW_FILTERS asks. One that
+    // cannot be read is taken to own them, and nothing is written.
+    try
+    {
+        var follows = doc.GetElement(view.ViewTemplateId) as View;
+        if (follows != null && new HashSet<ElementId>(follows.GetNonControlledTemplateParameterIds())
+                .Contains(new ElementId(BuiltInParameter.VIS_GRAPHICS_FILTERS)))
+            ownedByTemplate = false;
+    }
+    catch (Exception) { ownedByTemplate = true; }
+}
+
+if (ownedByTemplate)
 {
     var template = doc.GetElement(view.ViewTemplateId);
     refused.Add(string.Format("'{0}' is governed by template '{1}', which owns its filters. Removing "
@@ -38,12 +62,13 @@ else
 
     if (onView != null)
     {
-        // Every real view, for the "how many others use it" count.
+        // Every view and every view template, for the "what else uses it"
+        // count (version 2: version 1 left the templates out).
         var allViews = new List<View>();
         foreach (var element in new FilteredElementCollector(doc).OfClass(typeof(View)))
         {
             var candidate = element as View;
-            if (candidate != null && !candidate.IsTemplate) allViews.Add(candidate);
+            if (candidate != null) allViews.Add(candidate);
         }
 
         foreach (var wanted in filterNames)
@@ -69,10 +94,16 @@ else
             // Count the other views BEFORE removing - afterwards the number has
             // already changed.
             var elsewhere = 0;
+            var inTemplates = new List<string>();
             foreach (var candidate in allViews)
             {
                 if (candidate.Id == view.Id) continue;
-                try { if (candidate.IsFilterApplied(filter.Id)) elsewhere++; }
+                try
+                {
+                    if (!candidate.IsFilterApplied(filter.Id)) continue;
+                    elsewhere++;
+                    if (candidate.IsTemplate) inTemplates.Add("'" + candidate.Name + "'");
+                }
                 catch { }
             }
 
@@ -100,9 +131,11 @@ else
             {
                 if (elsewhere > 0)
                 {
-                    refused.Add(string.Format("'{0}' is used on {1} OTHER view(s) and was NOT deleted. "
-                        + "Deleting it would change all of them at once; take it off this view only, or "
-                        + "say so again knowing the count", wanted, elsewhere));
+                    refused.Add(string.Format("'{0}' is used on {1} OTHER view(s){2} and was NOT deleted. "
+                        + "Deleting it would change all of them at once; take it off those first if it "
+                        + "really has to leave the project", wanted, elsewhere,
+                        inTemplates.Count == 0 ? "" : " - view template(s) " + string.Join(", ", inTemplates)
+                            + " among them"));
                 }
                 else
                 {
@@ -119,8 +152,9 @@ else
             }
             else if (elsewhere > 0)
             {
-                refused.Add(string.Format("'{0}' is still on {1} other view(s) and still in the project",
-                    wanted, elsewhere));
+                refused.Add(string.Format("'{0}' is still on {1} other view(s){2} and still in the project",
+                    wanted, elsewhere, inTemplates.Count == 0 ? ""
+                        : ", view template(s) " + string.Join(", ", inTemplates) + " among them,"));
             }
         }
     }
