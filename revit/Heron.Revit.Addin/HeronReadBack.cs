@@ -508,6 +508,21 @@ namespace Heron.Revit.Addin
             return shown != null && !(isText && shown.Length == 0);
         }
 
+        /// <summary>
+        /// A position or a turn as text, to `places` decimals - and NEVER "-0".
+        /// .NET 8 and later write a value a hair below nothing as "-0" where
+        /// .NET Framework writes "0", so on Revit 2025 and later an element
+        /// standing at 0 and read back at -0.0000001 mm was reported as moved
+        /// from 0 to -0.
+        /// </summary>
+        internal static string Said(double value, int places)
+        {
+            var rounded = Math.Round(value, places, MidpointRounding.AwayFromZero);
+            if (rounded == 0) rounded = 0;
+            return rounded.ToString(places == 0 ? "0" : "0." + new string('#', places),
+                                    System.Globalization.CultureInfo.InvariantCulture);
+        }
+
         /// <summary>The side a value was missing from.</summary>
         internal const string None = "(none)";
 

@@ -214,6 +214,14 @@ namespace Heron.ReadBack.TestHost
                   "and a shown text that says something is the value");
 
             Console.WriteLine();
+            Console.WriteLine("2d. a rounded number never reads \"-0\" (.NET 8 and later print it, .NET Framework does not)");
+            Check(HeronReadBack.Said(-0.0000001, 0) == "0" && HeronReadBack.Said(-0.4, 0) == "0",
+                  "a hair below zero is 0, on every Revit");
+            Check(HeronReadBack.Said(-0.001, 2) == "0", "to two places as well");
+            Check(HeronReadBack.Said(1234.6, 0) == "1235" && HeronReadBack.Said(-45.126, 2) == "-45.13",
+                  "and a number that is not zero keeps its sign and its places");
+
+            Console.WriteLine();
             Console.WriteLine("3. nothing read is never 'unchanged'");
             var none = HeronReadBack.Compare(HeronReadBack.DryRun, changed, null, after);
             Check(none.Read == 0 && none.NotRead == 4 && none.NoValueChanged == 0,

@@ -345,8 +345,8 @@ namespace Heron.Revit.Addin
                 double turn;
                 try { turn = point.Rotation * 180.0 / Math.PI; }
                 catch (Exception) { return Mm(point.Point); }
-                return Mm(point.Point) + string.Format(CultureInfo.InvariantCulture,
-                                                       ", turned {0:0.##} degrees", turn);
+                return Mm(point.Point) + ", turned "
+                     + HeronReadBack.Said(turn, 2) + " degrees";
             }
 
             var curve = location as LocationCurve;
@@ -358,9 +358,9 @@ namespace Heron.Revit.Addin
 
         private static string Mm(XYZ p)
         {
-            return string.Format(CultureInfo.InvariantCulture, "({0:0}, {1:0}, {2:0}) mm",
-                                 p.X * MillimetresPerFoot, p.Y * MillimetresPerFoot,
-                                 p.Z * MillimetresPerFoot);
+            return "(" + HeronReadBack.Said(p.X * MillimetresPerFoot, 0)
+                 + ", " + HeronReadBack.Said(p.Y * MillimetresPerFoot, 0)
+                 + ", " + HeronReadBack.Said(p.Z * MillimetresPerFoot, 0) + ") mm";
         }
     }
 }
