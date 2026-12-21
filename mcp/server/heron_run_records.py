@@ -172,9 +172,9 @@ def recent(folder=None, limit=10, judge=None):
         changes = reply.get("changes") if isinstance(reply.get("changes"), dict) else {}
         found.append({
             "run": run,
-            "fragment": record.get("fragment"),
-            "document": record.get("document"),
-            "at": record.get("at"),
+            "fragment": one_line(record.get("fragment")),
+            "document": one_line(record.get("document")),
+            "at": one_line(record.get("at")),
             "kind": reply.get("verdictKind"),
             "word": judged(record, judge),
             "total": changes.get("total"),
@@ -187,7 +187,9 @@ def entries(record):
     Every line a record can be paged by, in a fixed order: what the fragment
     left, every element it changed, every warning Revit raised and Heron
     dismissed, and the verdict whole. One line each, so offset and limit mean
-    the same thing whatever the record holds.
+    the same thing whatever the record holds - and a value holding a line
+    break is written out (`one_line`), as the three doors do: the record is the
+    model's words read back, and one could otherwise start an `outcome:` line.
     """
     reply = record.get("reply") if isinstance(record.get("reply"), dict) else {}
     lines = []
@@ -243,7 +245,7 @@ def entries(record):
 
     if reply.get("verdict"):
         lines.append("verdict   %s" % reply["verdict"])
-    return lines
+    return [one_line(line) for line in lines]
 
 
 def page(record, run, offset=0, limit=DEFAULT_LIMIT, judge=None):
@@ -270,10 +272,10 @@ def page(record, run, offset=0, limit=DEFAULT_LIMIT, judge=None):
     every = entries(record)
     shown = every[offset:offset + limit]
 
-    lines = ["Run %s: %s in %s, %s - %s." % (
+    lines = [one_line("Run %s: %s in %s, %s - %s." % (
         run, record.get("fragment") or reply.get("ran") or "?",
         record.get("document") or reply.get("document") or "?",
-        record.get("at") or "?", _ended(reply, judged(record, judge)))]
+        record.get("at") or "?", _ended(reply, judged(record, judge))))]
     lines.extend(undo_lines(record))
     lines.extend(refusal_lines(reply))
     lines.extend(dialog_lines(reply))
