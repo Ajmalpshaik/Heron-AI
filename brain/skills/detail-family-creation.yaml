@@ -121,7 +121,7 @@ purpose: |
      -> CREATE_LINE_STYLE (PROVEN), familyCategory true and updateExisting
         true, read back (family-creation Stage 4).
   3. Every fill.
-     -> DRAW_FAMILY_FILLED_REGION (PROVEN): a filled region type by name - the
+     -> DRAW_FAMILY_FILLED_REGION (DRAFT): a filled region type by name - the
         family's own Solid Black or a hatch - or "masking", which Revit makes
         through its API only from 2024; before that a filled region type with
         its Masking box ticked hides what is behind it the same way.
@@ -135,7 +135,7 @@ purpose: |
   STAGE 4 - VISIBILITY, LABELS AND TEXT
   1. A part only some types show.
      -> ADD_FAMILY_PARAMETERS (PROVEN, Admin) makes a Yes/No, then
-        LINK_FAMILY_PARAMETER (PROVEN, version 8) links the part's Visible to it - the
+        LINK_FAMILY_PARAMETER (DRAFT, version 9) links the part's Visible to it - the
         part named by its category, or a nested detail component by its
         family name. It links every element so named, so a part that switches
         on its own is best a nested detail component of its own.

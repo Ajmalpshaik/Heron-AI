@@ -309,7 +309,7 @@ purpose: |
   2. A pipe's diameter.
      -> LABEL_FAMILY_RADIUS (PROVEN, version 8), in the sketch.
   3. The elbow's arc follows Angle.
-     -> LINK_FAMILY_PARAMETER (PROVEN, version 8), forms= the revolve's id: its end angle
+     -> LINK_FAMILY_PARAMETER (DRAFT, version 9), forms= the revolve's id: its end angle
         tied to Angle, so the arc opens and closes with the run; a duct
         elbow's sweep along its arc the same way.
   STAGE 6 - VOIDS AND ARRAYS
@@ -361,7 +361,7 @@ purpose: |
   a PROVEN one does, D-249 - never a by-hand step as the plan
   (family-creation, the owner's standing rules));
   SET_FAMILY_FORM_VISIBILITY (PROVEN), DRAW_FAMILY_SYMBOLIC_LINES (PROVEN),
-  DRAW_FAMILY_FILLED_REGION (PROVEN), ADD_FAMILY_FLIP_CONTROL (PROVEN) for its
+  DRAW_FAMILY_FILLED_REGION (DRAFT), ADD_FAMILY_FLIP_CONTROL (PROVEN) for its
   plan and graphics.
 
   STAGE 10 - FAMILY VERIFICATION: CHECK THE FITTING, READ-ONLY, BEFORE FLEXING

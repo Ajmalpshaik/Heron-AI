@@ -330,6 +330,53 @@ namespace Heron.UndoGuard.TestHost
                   "a keep in a model Heron could not name: every model it remembers refuses");
 
             Console.WriteLine();
+            Console.WriteLine("7b. a save or export that left no undo entry does not hide the change before it (S3, 2026-12-20)");
+            guard = KeptOne();
+            guard.KeptNoEntry(Model, "save-document", "Heron: save-document", At.AddMinutes(36));
+            Check(Refusal(guard) == null,
+                  "a move kept, then a save Revit counted nothing in: Undo is STILL sent for the move");
+            Check(Says(guard.SentSentence(Model), "'rename-views-by-level'")
+                  && !Says(guard.SentSentence(Model), "'save-document'"),
+                  "and it is the move that is named, not the save");
+            Check(Says(guard.SentSentence(Model), "A save at 15:08 came after that change")
+                  && Says(guard.SentSentence(Model), "A save cannot be undone")
+                  && Says(guard.SentSentence(Model), "saved file on disk keeps it"),
+                  "and the reply keeps the warning: a save is never undone, the file on disk keeps the change");
+            Check(Says(guard.CheckSentence(Model, null), "A save at 15:08") && Says(guard.CheckSentence(Model, null), "only a check"),
+                  "a check says the same, and that it sent nothing");
+            guard.Committed(Model, Names("Move"), false);
+            Check(Says(Refusal(guard), "'Move' was done after it") && Says(Refusal(guard), "Nothing was undone"),
+                  "but the modeller's own edit after the save still covers the keep: REFUSED, as before");
+            guard = KeptOne();
+            guard.Committed(Model, Names("Move"), false);
+            guard.KeptNoEntry(Model, "save-document", "Heron: save-document", At.AddMinutes(36));
+            Check(Says(Refusal(guard), "'Move' was done after it"),
+                  "an edit BEFORE the save stays a cover: the save does not clear it");
+            guard = new HeronUndoGuard();
+            guard.KeptNoEntry(Model, "save-document", "Heron: save-document", At);
+            Check(Says(Refusal(guard), "Heron has kept no change in \"Tower\""),
+                  "a save with no keep before it: still nothing of Heron's to undo");
+            guard = KeptOne();
+            guard.KeptNoEntry(Model, "save-document", "Heron: save-document", At.AddMinutes(1));
+            Send(guard, Model, At.AddMinutes(2));
+            guard.KeptNoEntry(Model, "save-document", "Heron: save-document", At.AddMinutes(3));
+            Check(Says(Refusal(guard), "Undo was already sent"),
+                  "a save after Undo was sent does not clear it: a second Undo is still refused");
+            guard = KeptOne();
+            guard.Doubt(Model, "a rollback of Heron's job 'x' did not hold");
+            guard.KeptNoEntry(Model, "save-document", "Heron: save-document", At.AddMinutes(1));
+            Check(Says(Refusal(guard), "Heron cannot tell what Revit's Undo would take"),
+                  "a doubt stays a doubt after a save");
+            guard = KeptOne();
+            guard.KeptNoEntry(null, "save-document", "Heron: save-document", At);
+            Check(Refusal(guard) != null,
+                  "a save in a model Heron could not name: every model it remembers refuses");
+            guard = KeptOne();
+            Keep(guard, Model, "save-document", "Heron: save-document", At.AddMinutes(1), 0, true);
+            Check(Says(Refusal(guard), "changed nothing in this model that Revit counted"),
+                  "and a keep that is NOT told as a save (an empty job that may leave an entry) still replaces the move, as before");
+
+            Console.WriteLine();
             Console.WriteLine("8. while an Undo is sent and not reported, nothing of Heron's may land on top");
             guard = KeptOne();
             var posted = At.AddMinutes(1);

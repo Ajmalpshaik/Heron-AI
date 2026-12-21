@@ -2011,9 +2011,17 @@ Step 6 is finished, and not before. At that point:
 
 **Its own file:** [`needs-checking/group-tm.md`](needs-checking/group-tm.md)
 
+## Group TN - LINK_FAMILY_PARAMETER version 9 links a text note's or a label's Visible by id - BUILT, NOT RUN IN REVIT (2026-12-20)
+
+**Its own file:** [`needs-checking/group-tn.md`](needs-checking/group-tn.md)
+
 ## Group TO - input traps and a filled region type list from the title block session: LIST_FILLED_REGION_TYPES, EDIT_REVISION, EDIT_TEXT_VALUES, SET_FAMILY_FORMULA, DUPLICATE_TYPE, CREATE_TEXT_NOTE - BUILT, NOT RUN IN REVIT (2026-12-20)
 
 **Its own file:** [`needs-checking/group-to.md`](needs-checking/group-to.md)
+
+## Group TP - DRAW_FAMILY_FILLED_REGION version 3 takes small arcs, WRITE_ELEMENT_PARAMETERS version 10 writes a colour - BUILT, NOT RUN IN REVIT (2026-12-20)
+
+**Its own file:** [`needs-checking/group-tp.md`](needs-checking/group-tp.md)
 
 ## Group TQ - a tool made or fixed in a working copy is used at once from the local tools folder, "Save before unproven tools" starts OFF (D-248), and a status gates nothing (D-249) - BUILT, NOT RUN IN REVIT (2026-12-20)
 
