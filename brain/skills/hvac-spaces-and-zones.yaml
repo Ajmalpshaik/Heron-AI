@@ -118,8 +118,8 @@ purpose: |
   STAGE 0 - INFORMATION GATE
   0. A FILE TO GO BACK TO.
      -> REPORT_OPEN_DOCUMENTS (DRAFT), a read: whether the model has a file and
-        when it was last saved. While it is DRAFT its answer says so -
-        confirm a save another way, by the file's time in File Explorer.
+        when it was last saved. Confirm a save another way, by the file's time
+        in File Explorer.
      * One that was never saved, or not since the last change, is said to
        the modeller ONCE before step 3, and the save is theirs: they press
        Save in Revit, or ask for it and SAVE_DOCUMENT saves it - Publish
@@ -159,14 +159,12 @@ purpose: |
        `refused` and `report` for what it left alone and why.
      * WHY FIRST: a space made where nothing bounds it has no area, and step
        4 still makes it and still counts it (FRAGMENT-ISSUES row 5b-1125).
-     * WHILE ITS CARD IS DRAFT, revit_change runs it as a PROVEN one does
-       (D-249), and its answer says DRAFT; or the modeller ticks Room Bounding
-       in that link's Type Properties.
+     * Or the modeller ticks Room Bounding in that link's Type Properties.
 
 
   STAGE 2 - THE SPACES
   4. THE SPACES - ONE CALL, ONE UNDO, EVERY LEVEL.
-     -> SYNC_SPACES_WITH_LINKED_ROOMS (DRAFT) with linkName the link, phaseName
+     -> SYNC_SPACES_WITH_LINKED_ROOMS (PROVEN) with linkName the link, phaseName
         the phase - EMPTY for the model's last phase - and updateNames=false.
      * With one link loaded an empty linkName takes it; with several, an
        empty one is refused and names them. A LINK PLACED TWICE IS TWO
@@ -215,10 +213,9 @@ purpose: |
        THE JOB HERE: say so, take the call back with Revit's Undo, and ask
        the modeller what to do; no zone is made on those spaces. Not yet run
        in Revit with the version 3 code - NEEDS-CHECKING Group OR.
-     * WHILE ITS CARD IS DRAFT, revit_change runs it as a PROVEN one does, a
-       dry run too (D-249), and its answer says DRAFT; or the modeller places
-       the spaces in Revit - Analyze > Spaces & Zones > Space, Place Spaces
-       Automatically. Steps 5 to 8 then run on what is there.
+     * Or the modeller places the spaces in Revit - Analyze > Spaces & Zones >
+       Space, Place Spaces Automatically. Steps 5 to 8 then run on what is
+       there.
 
 
   STAGE 3 - EACH SPACE'S TOP

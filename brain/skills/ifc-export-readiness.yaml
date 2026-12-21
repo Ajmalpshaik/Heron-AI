@@ -128,10 +128,9 @@ purpose: |
      -> no Heron tool yet: the chat lays the steps' answers side by side.
      * NOT HERE: the export itself. EXPORT_MODEL_TO_IFC takes the schema by
        its name in Revit's list - IFC2x3, IFC4 and the rest - since its
-       version 2, but its card is DRAFT, and revit_change refuses a DRAFT
-       change, so the export is the modeller's own File > Export > IFC.
-       When it is PROVEN it is its own job, asked for by the modeller, with
-       the owner's Publish switch on (Article 10, D-107).
+       version 2. It is its own job, asked for by the modeller in their own
+       words, through revit_change with the owner's Publish switch on (Article
+       10, D-107); or the modeller's own File > Export > IFC.
 
 
   4. REPORT TO THE MODELLER

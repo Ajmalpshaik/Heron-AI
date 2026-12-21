@@ -94,8 +94,8 @@ purpose: |
 
   STAGE 1 - SAVE THE MODEL FIRST
   1. Whether the model has never been saved.
-     -> REPORT_OPEN_DOCUMENTS (DRAFT): runs through revit_read and says
-        DRAFT; confirm another way - Date modified in File Explorer.
+     -> REPORT_OPEN_DOCUMENTS (DRAFT), through revit_read; confirm another way
+        - Date modified in File Explorer.
   2. Ask the modeller once to save it - a click inside Revit first, then
      Ctrl+S - and read it again; the building-shell method's Stage 0 item 4,
      for the same reason.
@@ -107,10 +107,10 @@ purpose: |
   STAGE 2 - LINK AND PIN THE CLOUD
   1. Link the .rcp, origin to origin - a point cloud is linked origin to
      origin only, and "shared" only names it.
-     -> LINK_FILES (DRAFT, version 3) with paths= the .rcp's full path and
-        placement=origin, through revit_change, DRAFT or PROVEN (D-249). Or
-        the modeller links it by hand - Insert, Point Cloud, the .rcp,
-        Positioning "Auto - Origin to Internal Origin".
+     -> LINK_FILES (DRAFT) with paths= the .rcp's full path and
+        placement=origin, through revit_change. Or the modeller links it by
+        hand - Insert, Point Cloud, the .rcp, Positioning "Auto - Origin to
+        Internal Origin".
      * LINK_FILES has linked a point cloud by name since its version 2, and
        no proof yet covers a point cloud.
   2. PIN it: a cloud that moves after the levels are set moves the whole
@@ -140,11 +140,10 @@ purpose: |
      horizontal layers of points, each a CANDIDATE - a slab, a ceiling, a
      roof, a canopy, the ground - with its height, its share of the points
      and the nearest level already in the model.
-     -> PROPOSE_LEVELS_FROM_POINT_CLOUD (DRAFT, version 1), a read: it runs
-        and says DRAFT, with pointCloudName, boxMm round the one building and
-        bandMm (25 mm is usual). A candidate is not a level (D-33); a scan
-        taken from outside has no floors in it, only ground and roof or
-        eaves.
+     -> PROPOSE_LEVELS_FROM_POINT_CLOUD (DRAFT), a read, with pointCloudName,
+        boxMm round the one building and bandMm (25 mm is usual). A candidate
+        is not a level (D-33); a scan taken from outside has no floors in it,
+        only ground and roof or eaves.
   2. The modeller draws a section ACROSS the building, square to the
      facade, and drags its far clip in to about 500 mm so only a slice of
      points shows. In it they MEASURE from the ground points to each floor -
@@ -156,21 +155,21 @@ purpose: |
   3. Put the heights in ONE TABLE with how each was found - measured, or a
      candidate confirmed in the section - for the modeller's yes; then the
      levels.
-     -> CREATE_LEVELS (PROVEN, version 3); a name already taken is skipped
+     -> CREATE_LEVELS (PROVEN); a name already taken is skipped
         and said (D-207).
   Report: each level, its height and how it was found.
 
   STAGE 5 - GRIDS
   1. When the building is on bays - on the column or wall lines the slice
      shows, points measured by the modeller.
-     -> CREATE_GRIDS (PROVEN, version 5).
+     -> CREATE_GRIDS (PROVEN).
   Report: the grids made.
 
   STAGE 6 - WALLS, FROM A THIN PLAN SLICE
   1. In each floor plan the View Range thin - Cut Plane about 1200 mm,
      Bottom about 1000 mm, View Depth about 1000 mm - so the walls show as a
      crisp outline; the modeller confirms the numbers.
-     -> SET_VIEW_PROPERTIES (PROVEN, version 4) with cutMm and bottomMm on
+     -> SET_VIEW_PROPERTIES (PROVEN) with cutMm and bottomMm on
         that plan - it reads the range before it changes it; View Depth is
         not one of its inputs, so the modeller sets it in View Range.
   2. The modeller measures each wall's thickness face to face and the corner
@@ -180,19 +179,17 @@ purpose: |
   3. A type per thickness.
      -> DUPLICATE_TYPE (DRAFT).
   4. The walls with the points given, exterior walls on their outside face.
-     -> CREATE_WALL (PROVEN, version 3).
+     -> CREATE_WALL (PROVEN).
   5. Each top tied to the level above.
-     -> SET_ELEMENT_LEVEL (PROVEN, version 4).
+     -> SET_ELEMENT_LEVEL (PROVEN).
   Report: walls per level, the rule used.
 
   STAGE 7 - SLABS AND ROOF
   1. One slab per floor to the outside faces of the outside walls.
-     -> CREATE_FLOOR (DRAFT, version 5 - a structural input added, row
-        5b-1529): it runs through revit_change as a PROVEN one does (D-249),
-        and its answer says DRAFT; or the modeller draws the slab with Revit's
-        own Floor tool.
+     -> CREATE_FLOOR (PROVEN), through revit_change; or the modeller draws the
+        slab with Revit's own Floor tool.
   2. The roof, with a roof type.
-     -> CREATE_FLOOR (DRAFT - step 1) with a roof type.
+     -> CREATE_FLOOR (PROVEN - step 1) with a roof type.
   3. Where it is pitched, the pitch MEASURED in a section through the roof
      points - never assumed.
      -> SLOPE_ROOF_EDGES (PROVEN).
@@ -206,7 +203,7 @@ purpose: |
   2. A type per size.
      -> DUPLICATE_TYPE (DRAFT).
   3. Each one with its points on the wall's line.
-     -> PLACE_HOSTED_FAMILY (PROVEN, version 5).
+     -> PLACE_HOSTED_FAMILY (PROVEN).
   Report: doors and windows per level.
 
   STAGE 9 - VERIFICATION: CHECK AGAINST THE SCAN

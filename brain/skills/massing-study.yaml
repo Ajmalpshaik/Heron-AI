@@ -79,17 +79,17 @@ purpose: |
 
   STAGE 0 - INFORMATION, UNITS, AND A FILE TO GO BACK TO
   1. Check the model has a file.
-     -> REPORT_OPEN_DOCUMENTS (DRAFT): runs through revit_read and says
-        DRAFT; confirm another way - Date modified in File Explorer.
+     -> REPORT_OPEN_DOCUMENTS (DRAFT), through revit_read; confirm another way
+        - Date modified in File Explorer.
      * One with no file: ask ONCE for it to be saved - the modeller's Ctrl+S
        after a click inside the Revit window, or on their word SAVE_DOCUMENT
        (PROVEN, Publish) with saveAsPath the full .rvt path they type. The
        building-shell method's Stage 0 item 4 says how a save is checked.
   2. Check the units.
-     -> REPORT_PROJECT_UNITS (DRAFT): runs and says DRAFT, so the modeller
-        confirms it in Manage, Project Units; SET_PROJECT_UNITS (PROVEN,
-        Admin) offered when the model reads imperial and the modeller works
-        in millimetres and square metres.
+     -> REPORT_PROJECT_UNITS (DRAFT); the modeller confirms it in Manage,
+        Project Units; SET_PROJECT_UNITS (PROVEN, Admin) offered when the
+        model reads imperial and the modeller works in millimetres and square
+        metres.
   3. THE BRIEF, IN ONE TABLE, before Stage 1: the site area in m2 (or "the
      property lines"), the storey count and floor-to-floor height, each
      block's footprint and height, and the use of each band of floors -
@@ -100,7 +100,7 @@ purpose: |
      * The plot ratio or coverage a local authority allows is the
        modeller's to give, never Heron's to assume.
   4. Check what is already there.
-     -> REPORT_MASSES (PROVEN, version 2): every mass already in the model.
+     -> REPORT_MASSES (PROVEN): every mass already in the model.
         Masses already in the model - in-place or loaded - are used as they
         are.
   Report: the brief table as agreed, the units, the file, the masses found.
@@ -109,7 +109,7 @@ purpose: |
   1. Every level the mass floors will be cut at, the ground and each
      storey, BEFORE any mass floor. A mass floor is a level crossing a mass,
      so a level added later is a floor missed.
-     -> CREATE_LEVELS (PROVEN, version 3).
+     -> CREATE_LEVELS (PROVEN).
      * A name already taken is skipped and the rest are made (D-207); read
        `skipped` out.
      * Levels at the roof, a parapet or a plant deck are levels too; whether
@@ -124,8 +124,8 @@ purpose: |
         heron_method(job="mass-family-creation").
   2. Into the project, and placed at each block's insertion point on the
      ground level.
-     -> LOAD_FAMILY (PROVEN, version 4), then PLACE_FAMILY_INSTANCES
-        (PROVEN, version 10).
+     -> LOAD_FAMILY (PROVEN), then PLACE_FAMILY_INSTANCES
+        (PROVEN).
      * LOAD_FAMILY refuses a family open with unsaved work: a load reads the
        file, so the mass family is saved first.
   3. Verify: every mass with its base, top and height, each block against
@@ -153,8 +153,8 @@ purpose: |
   4. JOIN WHERE BLOCKS MEET. Every pair of masses that overlap and are NOT
      joined, with the volume they share - both count it in volume and floor
      area until they are joined (Autodesk Help, joining mass instances).
-     -> REPORT_MASSES (PROVEN) names each pair; JOIN_GEOMETRY (PROVEN,
-        version 4) joins each pair named.
+     -> REPORT_MASSES (PROVEN) names each pair; JOIN_GEOMETRY (PROVEN) joins
+        each pair named.
   5. Verify: REPORT_MASSES again - the overlap finding gone and the total
      smaller.
   Report: mass floors per mass, the levels taken off, the Usage bands, the
@@ -173,7 +173,7 @@ purpose: |
      Exterior Surface Area and Floor Volume; sorted by Usage then Level, and
      a total on Floor Area.
      -> CREATE_SCHEDULE (PROVEN), then SET_SCHEDULE_SORT_GROUP (PROVEN), then
-        SET_SCHEDULE_APPEARANCE (PROVEN, version 5) with calculateTotals on
+        SET_SCHEDULE_APPEARANCE (PROVEN) with calculateTotals on
         Floor Area.
      * That a Mass Floor schedule is made this way is owed in NEEDS-CHECKING
        Group JO.
@@ -194,31 +194,27 @@ purpose: |
   2. A glazed block: a curtain system instead - its upright faces, "top" for
      a glazed roof, "sloped" for a folded block's tilted faces, face numbers
      from its reply, or "all but top and underside".
-     -> CREATE_CURTAIN_SYSTEM (DRAFT, version 2) with a curtain system type,
-        through revit_change as a PROVEN one does (D-249) - version 1 was
-        proved in Group JM; version 2 waits on Group QK. Or the modeller uses
-        Revit's own Curtain System by Face on those faces.
+     -> CREATE_CURTAIN_SYSTEM (PROVEN) with a curtain system type, through
+        revit_change. Or the modeller uses Revit's own Curtain System by Face
+        on those faces.
      * A face that already carries a curtain system is refused, never glazed
        twice.
   3. Its grid and mullions, on that curtain system type, Grid 1 and Grid 2.
-     -> SET_CURTAIN_WALL_GRID (PROVEN, version 4). Group JP proved the grid
-        and the mullion setters on 2026-11-01; the mullions were merged into
-        the grid setter that day.
+     -> SET_CURTAIN_WALL_GRID (PROVEN). It sets the mullions too.
      * Both walls and curtain systems stay tied to the faces; after the mass
        changes, Update to Face is done by hand.
   4. SLABS: each mass floor's outline, one slab per outline, on its level.
      -> REPORT_MASSES (PROVEN) with withOutlines gives each outline in the
-        writing CREATE_FLOOR takes; CREATE_FLOOR (DRAFT, version 5 - a
-        structural input added, row 5b-1529): it runs through revit_change as
-        a PROVEN one does (D-249), and its answer says DRAFT; or the modeller
-        draws the slab with Revit's own Floor tool.
+        writing CREATE_FLOOR takes; CREATE_FLOOR (PROVEN), through
+        revit_change; or the modeller draws the slab with Revit's own Floor
+        tool.
      * A slab made this way does NOT follow the mass; say so.
      * An outline with a hole - a courtyard, an atrium - is the outside edge
-       only: CREATE_OPENING (PROVEN, version 4) cuts the hole after, from the
+       only: CREATE_OPENING (PROVEN) cuts the hole after, from the
        inner edge the modeller confirms.
   5. ROOF on the top outline.
-     -> CREATE_FLOOR (DRAFT - step 4) with a roof type; or Roof by Face by hand - no
-        API makes one.
+     -> CREATE_FLOOR (PROVEN - step 4) with a roof type; or Roof by Face by
+        hand - no API makes one.
   6. HIDE THE MASSES, never delete them while walls hang on their faces.
      -> SET_CATEGORY_VISIBILITY (PROVEN) turns Mass off in the views that are
         drawings.

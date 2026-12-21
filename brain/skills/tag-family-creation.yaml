@@ -188,7 +188,7 @@ purpose: |
   1. Every label: REPORT_FAMILY_LABELS (PROVEN) against Stage 0's list - the
      parameters on 2027; on 2020 to 2026, what it reads, and Edit Label by the
      modeller for the rest (IJ10).
-  2. Every line and fill: REPORT_FAMILY_FORMS (PROVEN, version 8), which=2d -
+  2. Every line and fill: REPORT_FAMILY_FORMS (PROVEN), which=2d -
      each detail line and region, its ends in millimetres and its style.
   3. LOOK AT IT: revit_view_image of the tag's view, which is a read (D-123)
      - every label where it belongs against the insertion point, inside its
@@ -209,7 +209,7 @@ purpose: |
   modeller asks (family-creation Stage 12).
   1. Load it.
      -> ACTIVATE_DOCUMENT (DRAFT) to the project, revit_use_this_model; then
-        LOAD_FAMILY (PROVEN, version 4) with the .rfa's path. A tag of the
+        LOAD_FAMILY (PROVEN) with the .rfa's path. A tag of the
         same name already loaded is refused; reload=true, after a fix, is
         asked for, never assumed.
   2. Tag a few elements of that category in a view the modeller names.
@@ -233,8 +233,7 @@ purpose: |
   its proof saved another open document, not the family in front; the
   modeller's Ctrl+S only where it is refused. The save is checked, never
   taken from "I saved": REPORT_OPEN_DOCUMENTS (DRAFT, a read) fileTimes, and
-  because it is DRAFT the file's Date modified in File Explorer or the chat's
-  own file tools too.
+  the file's Date modified in File Explorer or the chat's own file tools too.
 
 
   4. RULES

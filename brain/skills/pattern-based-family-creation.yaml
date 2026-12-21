@@ -97,7 +97,7 @@ purpose: |
   4. What the panel is - a flat surface, a solid of a thickness, a frame -
      and its material, in ONE list said back to the modeller.
      -> no Heron tool: asked. A picture gives shape, never size (D-33).
-  5. CREATE_CONCEPTUAL_FORM (PROVEN, version 3) makes the forms
+  5. CREATE_CONCEPTUAL_FORM (PROVEN) makes the forms
      through revit_change. (Until 2026-12-18 this line called it not
      proved and offered Create Form by hand - stale.)
   6. A family with no file is saved before the first write: family-creation
@@ -120,13 +120,13 @@ purpose: |
   Tell the modeller what is now in Revit.
 
   STAGE 2 - THE FORM
-  -> CREATE_CONCEPTUAL_FORM (PROVEN, version 3 - Stage 0 item 5), on the
+  -> CREATE_CONCEPTUAL_FORM (PROVEN - Stage 0 item 5), on the
      closed profile: no depth is a flat SURFACE (the glass); a depth is a
      panel that THICK along its normal. solid=false for a void.
 
   STAGE 3 - MATERIAL AND CLASSIFICATION
   1. The material.
-     -> LINK_FAMILY_PARAMETER (DRAFT, version 9), forms= the form's id, links
+     -> LINK_FAMILY_PARAMETER (DRAFT), forms= the form's id, links
         Material=<it> - a family material parameter, made first with
         ADD_FAMILY_PARAMETERS (PROVEN, Admin), when the types must choose it
         (family-creation Stage 9 items 4 and 5).
@@ -152,15 +152,15 @@ purpose: |
 
   STAGE 5 - TESTED ON A SURFACE
   1. Save the panel first - a load reads the file.
-     -> SAVE_DOCUMENT (PROVEN, version 4, Publish), as family-creation Stage
+     -> SAVE_DOCUMENT (PROVEN, Publish), as family-creation Stage
         13's SAVE RULE says; the modeller's Ctrl+S only where it is refused.
         Its file's time is checked on disk BEFORE the load - the card's
         proof saved another open document, not the family in front.
   2. Load it into a test mass.
      -> ACTIVATE_DOCUMENT (DRAFT) to the mass, revit_use_this_model; then
-        LOAD_FAMILY (PROVEN, version 4) with the panel's path.
+        LOAD_FAMILY (PROVEN) with the panel's path.
   3. Fill a face with it.
-     -> DIVIDE_FAMILY_SURFACE (PROVEN, version 3) divides a face of the mass's
+     -> DIVIDE_FAMILY_SURFACE (PROVEN) divides a face of the mass's
         form with this panel as the pattern, "Family : Type" - every cell
         takes one. A pattern Revit does not offer for that surface is refused
         with the ones it does.
@@ -174,9 +174,8 @@ purpose: |
   STAGE 6 - FINAL SAVE AND DELIVERY
   family-creation Stage 13: back in the panel first (ACTIVATE_DOCUMENT and
   revit_use_this_model), items 6 to 9 and its SAVE RULE - the save checked on
-  disk: REPORT_OPEN_DOCUMENTS (DRAFT, a read) fileTimes, and because it is
-  DRAFT the file's Date modified in File Explorer or the chat's own file
-  tools too.
+  disk: REPORT_OPEN_DOCUMENTS (DRAFT, a read) fileTimes, and the file's Date
+  modified in File Explorer or the chat's own file tools too.
 
 
   4. RULES

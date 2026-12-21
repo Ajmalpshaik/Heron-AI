@@ -80,9 +80,8 @@ purpose: |
   STAGE 0 - INFORMATION GATE
   0. A FILE TO GO BACK TO.
      -> REPORT_OPEN_DOCUMENTS (DRAFT): whether the model has a file and
-        when it was last saved. A DRAFT read: it runs and says DRAFT, so the
-        file's time in File Explorer, or the chat's own file tools, confirms
-        it.
+        when it was last saved. The file's time in File Explorer, or the
+        chat's own file tools, confirms it.
      * A model never saved, or with unsaved work, is said to the modeller
        ONCE before step 3. They save it - Ctrl+S - or, on their word and
        with the Publish switch on, Heron does:

@@ -74,6 +74,7 @@ of the others turns a pull request red just the same ([heron-ship](../.claude/sk
 | [`balance-of-work.py`](balance-of-work.py) | what is left, from the tools that each know part of it; `--write` regenerates the note | when planning the next piece of work |
 | [`check-reachable.py`](check-reachable.py) | code built, tested, and called by nothing but a test | CI's *reports* job; after adding a module |
 | [`check-revit-gate.py`](check-revit-gate.py) | the fourteen Revit questions, per fragment | CI's *reports* job; before arranging a proof |
+| [`sync-method-statuses.py`](sync-method-statuses.py) | the status a job method types beside a capability ([D-237](../docs/decisions/D-237.md)) against its card; `--write` puts the card's word in | after a card is signed or sent back |
 | [`check-declared-questions.py`](check-declared-questions.py) | a fragment or skill that writes, declaring a question | CI's *reports* job; after adding utterances |
 | [`check-brand.py`](check-brand.py) | every colour a window, page, report or the installer shows that the brand palette does not have ([D-149](../docs/decisions/D-149.md)) | before calling a window, icon, page or report done |
 | [`check-risk-crossings.py`](check-risk-crossings.py) | a written-down list of ordinary questions, and any that lands on a write - needs the store | after a card's words change |
@@ -2231,6 +2232,23 @@ passing, in another tool's section. Each tool's own header says more - this is w
 | [`module-reach.py`](module-reach.py) | Who imports each module in `brain/`, in four buckets, and which ones a conversation can actually reach by following imports from `mcp/`. **It decides nothing**: a report, exit 0 |
 | [`prove-agent.py`](prove-agent.py) | The proof path for an **add-in agent**, which the fragment tools cannot prove: sessions, a tracking run on two models or three (`--third`, for an agent that reads the whole model), a draft, and a person's acceptance **by name**. The machine never signs, and the tool has no write path into `revit/`. `check` reads each signed record against the file it was signed for and exits 1 while one is stale; a `ONE FILE` line names any other file claiming that agent, which the fingerprint does not see ([`brain/agent-proofs/`](../brain/agent-proofs/README.md)) |
 | [`prove-tracking.py`](prove-tracking.py) | [D-53](../docs/DECISIONS.md) tracking for a **fragment**: runs it across several values of one input and shows the declared result following the input - the rows `heron_validate.py` has always judged and nothing had ever produced. `--dry-run` first |
+
+## `sync-method-statuses.py` — the status a method types, put right from the card
+
+```bash
+python tools/sync-method-statuses.py            # report, change nothing
+python tools/sync-method-statuses.py --write    # correct the status words
+```
+
+A method in [`brain/skills/`](../brain/skills/) types `-> CAPABILITY (STATUS)` after each step
+([D-237](../docs/decisions/D-237.md)). Signing a card, or sending it back, leaves that word behind. A `(PROVEN)`
+on a card that is not is refused by `tests/test_skills.py` section 9; a `(DRAFT)` on a card since signed fails
+nothing, by that decision, so nothing listed those (row 5b-2286). This finds both, and exits 0 whatever it finds.
+
+**`--write` changes the status word and nothing else.** It reads what a chat is served - `purpose` and
+`preconditions` - and never a `note` or a comment, which say what was true on a day. A bracket that says more than
+its status - a date, a version, a row - is named too, because a person has to read those words again. Its test is
+[`tests/test_sync_method_statuses.py`](../tests/test_sync_method_statuses.py).
 
 ## `check-declared-questions.py` — does a WRITE claim a QUESTION in writing?
 

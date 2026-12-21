@@ -127,7 +127,7 @@ purpose: |
   2. The section's parameters, as TYPE lengths - depth, width, web and
      flange thickness.
      -> REPORT_SHARED_PARAMETER_FILE (PROVEN) first; ADD_FAMILY_PARAMETERS
-        (DRAFT until Group TC, Admin); SET_FAMILY_TYPE_VALUES (PROVEN), every value before
+        (PROVEN, Admin); SET_FAMILY_TYPE_VALUES (PROVEN), every value before
         any label.
   3. A whole steel range.
      -> WRITE_FAMILY_SIZE_TABLE (PROVEN) from the modeller's CSV, with
@@ -150,7 +150,7 @@ purpose: |
      a beam, the plan for a column.
      -> CREATE_REFERENCE_PLANES (PROVEN); SET_FAMILY_PLANE_REFERENCE (PROVEN),
         Heron's default gray for every plane the build adds;
-        LABEL_FAMILY_DIMENSION (PROVEN, version 5) for each size.
+        LABEL_FAMILY_DIMENSION (PROVEN) for each size.
 
   STAGE 3 - GEOMETRY CREATION
   family-creation Stage 3 holds, group by group. A structural family adds:
@@ -159,7 +159,7 @@ purpose: |
      -> CREATE_FAMILY_FORMS (PROVEN): a kind=extrusion row on a plane facing
         left or right (the section in Y,Z), locked in Stage 5.
   2. The template's SAMPLE extrusion, once the new section reads back.
-     -> REPORT_FAMILY_FORMS (PROVEN) for its id; DELETE_ELEMENTS (DRAFT, version 7, row 5b-2263) on
+     -> REPORT_FAMILY_FORMS (PROVEN) for its id; DELETE_ELEMENTS (PROVEN) on
         the modeller's yes for that delete (Constitution 7) - tried first
         with dry_run=true and expect_from="report-family-forms where
         which=<its id>", so the yes names Revit's own count, then sent with
@@ -192,29 +192,29 @@ purpose: |
      -> LOCK_FORM_TO_PLANES (PROVEN). A part MEANT to follow the top is locked
         to Upper Ref. Level on purpose.
   3. A round section.
-     -> LABEL_FAMILY_RADIUS (PROVEN, version 8); LINK_FAMILY_PARAMETER (DRAFT, version 9) for a
+     -> LABEL_FAMILY_RADIUS (PROVEN); LINK_FAMILY_PARAMETER (DRAFT) for a
         form's own field.
 
   STAGE 6 - VOIDS AND ARRAYS
-  family-creation Stage 6, unchanged: COMBINE_FAMILY_FORMS (PROVEN),
-  ARRAY_FAMILY_FORMS (PROVEN).
+  family-creation Stage 6, unchanged: COMBINE_FAMILY_FORMS (DRAFT),
+  ARRAY_FAMILY_FORMS (DRAFT).
 
   STAGES 7 TO 9 - CONNECTORS, NESTED FAMILIES, MATERIALS AND GRAPHICS
 
   STAGE 7 - MEP CONNECTORS
   family-creation Stage 7, unchanged, where it applies: ADD_FAMILY_CONNECTOR
-  (DRAFT, version 11).
+  (DRAFT).
 
   STAGE 8 - NESTED FAMILIES
-  family-creation Stage 8, unchanged: PLACE_FAMILY_INSTANCES (PROVEN, version
-  10), LOCK_NESTED_FAMILY_TO_PLANES (PROVEN), ADD_FAMILY_TYPE_PARAMETER (DRAFT -
-  it runs through revit_change as a PROVEN one does, D-249 - never a by-hand
-  step as the plan (family-creation, the owner's standing rules)).
+  family-creation Stage 8, unchanged: PLACE_FAMILY_INSTANCES (PROVEN),
+  LOCK_NESTED_FAMILY_TO_PLANES (PROVEN), ADD_FAMILY_TYPE_PARAMETER (PROVEN)
+  through revit_change (never a by-hand step as the plan - family-creation, the
+  owner's standing rules).
 
   STAGE 9 - MATERIALS AND GRAPHICS
   family-creation Stage 9 holds. A structural family adds:
   1. Its material, as a parameter a project sets.
-     -> LINK_FAMILY_PARAMETER (DRAFT, version 9), links Material=<material parameter>.
+     -> LINK_FAMILY_PARAMETER (DRAFT), links Material=<material parameter>.
   2. The 3D form where it should not show at Coarse.
      -> SET_FAMILY_FORM_VISIBILITY (PROVEN); DRAW_FAMILY_SYMBOLIC_LINES
         (PROVEN), DRAW_FAMILY_FILLED_REGION (DRAFT) for a symbol;
@@ -229,7 +229,7 @@ purpose: |
 
   STAGE 11 - FLEX TESTING
   family-creation Stage 11 holds.
-     -> FLEX_FAMILY (DRAFT), at the smallest and largest sections.
+     -> FLEX_FAMILY (PROVEN), at the smallest and largest sections.
 
   STAGE 12 - PROJECT TESTING
   family-creation Stage 12 holds.
@@ -241,7 +241,7 @@ purpose: |
         - asked for and never assumed; Cut Length read with
         REPORT_PARAMETER_INVENTORY as family-creation Stage 12 item 7.
   3. A column placed between two levels must follow both.
-     -> PLACE_FAMILY_INSTANCES (PROVEN, version 10), structuralType column, on its base
+     -> PLACE_FAMILY_INSTANCES (PROVEN), structuralType column, on its base
         level with `topLevelName` its top level; or the modeller places it by
         hand.
      -> moving a level and watching the column follow: no Heron tool yet -

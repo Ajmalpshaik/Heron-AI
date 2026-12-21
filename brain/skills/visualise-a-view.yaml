@@ -163,7 +163,7 @@ purpose: |
      flat grey, measured on the duct heater on 2026-10-20.
      * Which have none: REPORT_VISUAL_PRESET (stage 0) names the materials on
        what the view shows that have none;
-       -> LIST_MATERIALS (DRAFT, version 8 - a read, it still answers) withAllTabs gives every tab of them, and
+       -> LIST_MATERIALS (DRAFT, a read) withAllTabs gives every tab of them, and
           withLibraryAppearances the appearance names this PC's library
           holds;
        -> REPORT_MATERIAL_TAKEOFF (PROVEN)'s `materials` reads the material
@@ -183,7 +183,7 @@ purpose: |
        -> SET_ELEMENT_MATERIAL (PROVEN) gives it to elements where their
           material lives; a layered wall or floor is
        -> SET_COMPOUND_LAYER_WIDTH (PROVEN)'s, and a family's own forms
-       -> LINK_FAMILY_PARAMETER (DRAFT, version 9)'s (links Material=<it>) in the
+       -> LINK_FAMILY_PARAMETER (DRAFT)'s (links Material=<it>) in the
           Family Editor.
      * What each kind wants, as a visualiser starts: GLASS clear, high
        transparency, a little reflection; METALS glossy and reflective -

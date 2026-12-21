@@ -87,8 +87,7 @@ purpose: |
   5. Turn the blank and absent lists into sentences a modeller can act on,
      keeping the two apart.
      -> DESCRIBE_BLANK_PARAMETERS (PROVEN), expect_from naming step 4's
-        read: `findings`, `flagged`. A DRAFT
-        read runs and says DRAFT - check its sentences against step 4's
+        read: `findings`, `flagged`. Check its sentences against step 4's
         lists before they are read out.
 
   STAGE 3 - VERIFY

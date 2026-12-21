@@ -140,7 +140,7 @@ purpose: |
         once).
   3. Parameters, values and formulas, as family-creation Stage 1.
      -> REPORT_SHARED_PARAMETER_FILE (PROVEN) first; ADD_FAMILY_PARAMETERS
-        (DRAFT until Group TC, Admin); SET_FAMILY_TYPE_VALUES (PROVEN) before any label;
+        (PROVEN, Admin); SET_FAMILY_TYPE_VALUES (PROVEN) before any label;
         SET_FAMILY_FORMULA (DRAFT).
 
   STAGE 2 - REFERENCE FRAMEWORK
@@ -149,7 +149,7 @@ purpose: |
      never from the edge of a form.
      -> CREATE_REFERENCE_PLANES (PROVEN); SET_FAMILY_PLANE_REFERENCE (PROVEN),
         with Heron's default gray for the planes the build adds;
-        LABEL_FAMILY_DIMENSION (PROVEN, version 5).
+        LABEL_FAMILY_DIMENSION (PROVEN).
   2. A plane that a reference line would carry.
      -> no Heron tool yet (family-creation Stage 2 item 3): a part that swings
         about a pivot is drawn by the modeller by hand.
@@ -167,12 +167,12 @@ purpose: |
 
   STAGE 5 - DIMENSIONS AND PARAMETRIC CONTROL
   family-creation Stage 5 holds: each form locked to its planes.
-     -> LOCK_FORM_TO_PLANES (PROVEN); LABEL_FAMILY_RADIUS (PROVEN, version 8) for a round
-        size; LINK_FAMILY_PARAMETER (DRAFT, version 9) for a form's own field.
+     -> LOCK_FORM_TO_PLANES (PROVEN); LABEL_FAMILY_RADIUS (PROVEN) for a round
+        size; LINK_FAMILY_PARAMETER (DRAFT) for a form's own field.
 
   STAGE 6 - WHAT IS CUT OUT OF THE HOST, VOIDS AND ARRAYS
   family-creation Stage 6 holds for the family's own solids
-  (COMBINE_FAMILY_FORMS (PROVEN), ARRAY_FAMILY_FORMS (PROVEN)). The HOST'S
+  (COMBINE_FAMILY_FORMS (DRAFT), ARRAY_FAMILY_FORMS (DRAFT)). The HOST'S
   cut is different:
   1. A wall- or ceiling-based family: an opening of a FIXED size in the
      template's wall or ceiling.
@@ -221,7 +221,7 @@ purpose: |
   STAGE 7 - MEP CONNECTORS
   family-creation Stage 7 holds. A host adds:
   1. Put each connector on the face the service leaves by.
-     -> ADD_FAMILY_CONNECTOR (PROVEN, version 11); SET_FAMILY_CONNECTOR_ROLES (DRAFT, version 11)
+     -> ADD_FAMILY_CONNECTOR (DRAFT); SET_FAMILY_CONNECTOR_ROLES (PROVEN)
         for its flow, system and links. An electrical connector's
         sizeParameters is given EMPTY.
 
@@ -229,12 +229,11 @@ purpose: |
   family-creation Stage 8 holds. A host adds:
   1. Keep a nested symbol readable in plan on a wall.
      -> SET_FAMILY_SETTINGS (PROVEN), Maintain Annotation Orientation.
-     -> PLACE_FAMILY_INSTANCES (PROVEN, version 10),
-        LOCK_NESTED_FAMILY_TO_PLANES (PROVEN), LINK_FAMILY_PARAMETER (DRAFT,
-        version 9); ADD_FAMILY_TYPE_PARAMETER (DRAFT) where the types choose
-        the nested part's type - it runs through revit_change as a PROVEN one
-        does (D-249) - never a by-hand step as the plan (family-creation, the
-        owner's standing rules).
+     -> PLACE_FAMILY_INSTANCES (PROVEN),
+        LOCK_NESTED_FAMILY_TO_PLANES (PROVEN), LINK_FAMILY_PARAMETER (DRAFT);
+        ADD_FAMILY_TYPE_PARAMETER (PROVEN) where the types choose the nested
+        part's type, through revit_change - never a by-hand step as the plan
+        (family-creation, the owner's standing rules).
 
   STAGE 9 - MATERIALS AND GRAPHICS
   family-creation Stage 9 holds. A host adds:
@@ -243,7 +242,7 @@ purpose: |
      -> ADD_FAMILY_FLIP_CONTROL (PROVEN), left-right or front-back.
      -> SET_FAMILY_FORM_VISIBILITY (PROVEN), DRAW_FAMILY_SYMBOLIC_LINES
         (PROVEN), DRAW_FAMILY_FILLED_REGION (DRAFT), LINK_FAMILY_PARAMETER
-        (DRAFT, version 8) for materials.
+        (DRAFT) for materials.
 
   STAGES 10 TO 13 - VERIFICATION, FLEX, PROJECT TEST, SAVE
 
@@ -260,7 +259,7 @@ purpose: |
 
   STAGE 11 - FLEX TESTING
   family-creation Stage 11 holds.
-     -> FLEX_FAMILY (DRAFT), at sizes really different and not square; the
+     -> FLEX_FAMILY (PROVEN), at sizes really different and not square; the
         opening and the voids must move with their planes.
 
   STAGE 12 - PROJECT TESTING

@@ -122,7 +122,7 @@ purpose: |
           and steps 0 and 3 run again - never matched by likeness.
      * A project parameter not bound to Sheets? Binding one is a separate
        change of its own, only when the modeller asks:
-       -> ADD_PROJECT_PARAMETER (PROVEN), an Admin change - the owner's
+       -> ADD_PROJECT_PARAMETER (DRAFT), an Admin change - the owner's
           Admin switch too. heron_lookup says whether it may run today; it
           makes a NEW parameter or a NEW shared parameter file only when the
           modeller asked for one in words.

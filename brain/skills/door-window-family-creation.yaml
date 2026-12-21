@@ -134,7 +134,7 @@ purpose: |
         once).
   2. Add the sizes the template has not got.
      -> REPORT_SHARED_PARAMETER_FILE (PROVEN) first; ADD_FAMILY_PARAMETERS
-        (DRAFT until Group TC, Admin): Frame Width, Frame Depth, Leaf Thickness and the sash
+        (PROVEN, Admin): Frame Width, Frame Depth, Leaf Thickness and the sash
         sizes as TYPE lengths. Width, Height, Rough Width and Rough Height are
         already there.
      -> SET_FAMILY_TYPE_VALUES (PROVEN): every value before any label.
@@ -148,7 +148,7 @@ purpose: |
      window's head and sill.
      -> CREATE_REFERENCE_PLANES (PROVEN); SET_FAMILY_PLANE_REFERENCE (PROVEN),
         Heron's default gray for every plane the build adds;
-        LABEL_FAMILY_DIMENSION (PROVEN, version 5).
+        LABEL_FAMILY_DIMENSION (PROVEN).
      * Width or Height wanted as INSTANCE parameters: they are built in to
        the category and cannot be switched, so an instance length holding the
        same value takes over the template's dimension -
@@ -178,7 +178,7 @@ purpose: |
         subcategory (Stage 4).
   4. Any other form - a curved part included.
      -> CREATE_FAMILY_FORMS (PROVEN); a round size labelled with
-        LABEL_FAMILY_RADIUS (PROVEN, version 8) in Stage 5.
+        LABEL_FAMILY_RADIUS (PROVEN) in Stage 5.
 
   STAGE 4 - OBJECT STYLES AND SUBCATEGORIES
   family-creation Stage 4 holds. A door or window adds:
@@ -196,7 +196,7 @@ purpose: |
 
   STAGE 6 - VOIDS AND ARRAYS
   family-creation Stage 6 holds for the family's own forms -
-  ARRAY_FAMILY_FORMS (PROVEN), COMBINE_FAMILY_FORMS (PROVEN). The wall's
+  ARRAY_FAMILY_FORMS (DRAFT), COMBINE_FAMILY_FORMS (DRAFT). The wall's
   opening is the template's: never a second one, and never CREATE_OPENING
   (PROVEN), whose opening is a fixed size and would not follow Width.
 
@@ -204,18 +204,17 @@ purpose: |
 
   STAGE 7 - MEP CONNECTORS
   family-creation Stage 7, unchanged, where it applies: ADD_FAMILY_CONNECTOR
-  (DRAFT, version 11); an electrical connector's sizeParameters given EMPTY.
+  (DRAFT); an electrical connector's sizeParameters given EMPTY.
 
   STAGE 8 - NESTED FAMILIES
   family-creation Stage 8 holds. A door adds:
   1. A LEAF THAT SWAPS - glazed, solid, louvred.
-     -> PLACE_FAMILY_INSTANCES (PROVEN, version 10), the leaf nested in the door family;
-        LOCK_NESTED_FAMILY_TO_PLANES (PROVEN); LINK_FAMILY_PARAMETER (DRAFT, version 9)
+     -> PLACE_FAMILY_INSTANCES (PROVEN), the leaf nested in the door family;
+        LOCK_NESTED_FAMILY_TO_PLANES (PROVEN); LINK_FAMILY_PARAMETER (DRAFT)
         for its sizes.
-     -> ADD_FAMILY_TYPE_PARAMETER (DRAFT), so each type chooses its leaf: it
-        runs through revit_change as a PROVEN one does (D-249) - never a
-        by-hand step as the plan (family-creation, the owner's standing
-        rules).
+     -> ADD_FAMILY_TYPE_PARAMETER (PROVEN), so each type chooses its leaf,
+        through revit_change - never a by-hand step as the plan
+        (family-creation, the owner's standing rules).
      * Hardware is usually nested too.
 
   STAGE 9 - MATERIALS AND GRAPHICS
@@ -228,7 +227,7 @@ purpose: |
         "Elevation Swing". DRAW_FAMILY_FILLED_REGION (DRAFT) for a solid
         fill in plan.
   2. Materials.
-     -> LINK_FAMILY_PARAMETER (DRAFT, version 9): each form's Material to a material
+     -> LINK_FAMILY_PARAMETER (DRAFT): each form's Material to a material
         parameter.
   3. A flip control in the floor plan.
      -> ADD_FAMILY_FLIP_CONTROL (PROVEN). Autodesk's remark: a single arrow
@@ -243,7 +242,7 @@ purpose: |
 
   STAGE 11 - FLEX TESTING
   family-creation Stage 11 holds.
-     -> SET_FAMILY_TYPE_VALUES (PROVEN) for the types; FLEX_FAMILY (DRAFT) at
+     -> SET_FAMILY_TYPE_VALUES (PROVEN) for the types; FLEX_FAMILY (PROVEN) at
         the smallest and largest sizes - the frame, leaf, glass and the
         template's opening must all follow.
 

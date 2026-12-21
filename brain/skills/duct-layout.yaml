@@ -128,15 +128,15 @@ purpose: |
 
   STAGE 2 - DRAW, FIT, JOIN - THREE CALLS
   4. Draw every main and every branch in one call.
-     -> CREATE_MEP_RUNS (DRAFT since 2026-12-20, version 7 - flex ends aimed, round flex on a rectangular end through a transition; proof owed), the
-        duct type and system given, each run at its size from step 2.
+     -> CREATE_MEP_RUNS (PROVEN), the duct type and system given, each run at
+        its size from step 2.
   5. Fit every joint in one call: the transition on each outlet, a tap for
      every branch, an elbow onto every diffuser.
-     -> FIT_MEP_JOINTS (DRAFT since 2026-12-18, Group TI owed), on what step 4 drew: it fits them all or
+     -> FIT_MEP_JOINTS (PROVEN), on what step 4 drew: it fits them all or
         rolls back and names the joint that would not fit - most often "no
         room". Say its words; never retry round them.
   6. Join the drops to the diffuser necks and the mains to the unit outlets.
-     -> CONNECT_OPEN_ENDS.
+     -> CONNECT_OPEN_ENDS (DRAFT).
 
   STAGE 3 - VERIFY
   7. The proof: every duct and fitting joined at every end.

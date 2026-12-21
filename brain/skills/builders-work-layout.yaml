@@ -109,7 +109,7 @@ purpose: |
         the ones the modeller names - on the first layout ducts, duct
         accessories, air terminals, cable trays, electrical items and
         mechanical equipment.
-     -> SET_CATEGORY_GRAPHICS (PROVEN, version 3 of 2026-11-01), with
+     -> SET_CATEGORY_GRAPHICS (PROVEN), with
         solidFill LEFT OUT - a surface colour alone never stamps a solid fill
         there, which is version 2's behaviour exactly - on every model
         category but Generic Models, which stay normal: halftone, projection
@@ -148,8 +148,7 @@ purpose: |
      * The parameter must be one THIS model can filter those categories by:
        the call asks every category first and creates nothing, naming the
        category, when one cannot take it.
-     -> APPLY_VIEW_FILTER (PROVEN, version 4 - it refuses a view whose
-        template controls its filters) for each on the plan, its whole row at
+     -> APPLY_VIEW_FILTER (PROVEN) for each on the plan, its whole row at
         once: the not-an-opening filter with the grey of step 1 and
         visible=true; the openings filter with overrides "none" and
         visible=true, so the openings draw normal; the level and grid filter
@@ -188,7 +187,7 @@ purpose: |
         Its last step names every tag and dimension a delete takes, as step 8
         does here.
   5. THE OPENING DEPTH.
-     -> SET_PARAMETER_VALUES_BY_ID (PROVEN, version 11) with
+     -> SET_PARAMETER_VALUES_BY_ID (PROVEN) with
         keepFace=outside: the depth parameter the modeller names ("Wall
         Width") set to the depth they give, with the OUTSIDE face of the wall
         kept where it is - one row per opening, by id
@@ -202,8 +201,8 @@ purpose: |
        the modeller sets.
      * A pinned opening or one in a model group is refused before anything
        is written. Every face moved back is in the same undo entry as the
-       write. keepFace's own run in Revit is NEEDS-CHECKING Group FE - the
-       card is PROVEN, keepFace is not yet watched; read the face back.
+       write. keepFace's own run in Revit is NEEDS-CHECKING Group FE: it is
+       not yet watched, so read the face back.
 
   STAGE 5 - DIMENSIONS AND TAGS
   6. DIMENSIONS.
@@ -251,15 +250,13 @@ purpose: |
 
   STAGE 6 - BEFORE ANYTHING IS DELETED
   8. BEFORE ANYTHING IS DELETED - an old opening family, a dimension, a tag.
-     -> REPORT_ELEMENT_DEPENDENCIES (DRAFT, version 4 - a read, so it runs
-        and says DRAFT; it also names every dimension in every view that a
-        delete takes or cuts) on exactly what will go: the tags and
-        dimensions that go with it and every dimension cut, by name. Its
-        `goesTotal` is what Revit lists one element at a time - not the
-        count to ask on; Revit's delete can take more (row 5b-2061).
+     -> REPORT_ELEMENT_DEPENDENCIES (PROVEN, a read) on exactly what will go:
+        the tags and dimensions that go with it and every dimension cut, by
+        name. Its `goesTotal` is what Revit lists one element at a time - not
+        the count to ask on; Revit's delete can take more (row 5b-2061).
      -> Then TRY THE DELETE AND PUT IT BACK - Revit's own count, before the
         yes (Q-105, the owner's answer of 2026-12-03): the select that found
-        them again, then DELETE_ELEMENTS (PROVEN, version 7) through revit_change with
+        them again, then DELETE_ELEMENTS (PROVEN) through revit_change with
         dry_run=true and expect_from naming that select. Revit deletes,
         Heron reads what went, and Revit puts it all back - nothing is kept
         and no box is shown. Its `deleted` count, by category in
@@ -269,12 +266,12 @@ purpose: |
         `goesTotal`, the extras by id from its `deletedWhat` - and wait for
         their yes for that one delete (Article 7).
      -> Then the select again - expect_from names the ONE call that ran
-        last - and DELETE_ELEMENTS (PROVEN, version 7; version 5 on: it stops before
-        anything goes when Revit's own count is not the one the yes named)
-        with expectedCount= the dry run's `deleted` count and expect_from
-        naming the select that found them - never without it, which deletes
-        whatever is selected in the window. When it stops, nothing went:
-        name what really goes and ask again, never send it unchanged.
+        last - and DELETE_ELEMENTS (PROVEN) - it stops before anything goes
+        when Revit's own count is not the one the yes named - with
+        expectedCount= the dry run's `deleted` count and expect_from naming
+        the select that found them - never without it, which deletes whatever
+        is selected in the window. When it stops, nothing went: name what
+        really goes and ask again, never send it unchanged.
 
   STAGE 7 - VERIFY, AND REPORT
   9. THE CHECK.
