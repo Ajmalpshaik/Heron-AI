@@ -2,6 +2,18 @@
 // `includeLinks` are in scope; leaves `elements`, `panels`, `findings`,
 // `linksSearched`, `linkedMatches` and `unresolvedCircuits` behind.
 //
+// VERSION 5 (2026-12-21) - "LIGHTING" FINDS LIGHTING CIRCUITS. Revit has no
+// lighting KIND of circuit: a light is on a PowerCircuit like a socket, and no
+// name in the enumeration (Data, PowerCircuit, Telephone, Security, FireAlarm,
+// NurseCall, Controls, Communication, PowerBalanced, PowerUnBalanced) holds
+// the word. So "select all the lighting circuits" - this card's own sentence -
+// answered "No circuit matched" in every model. Now the kind "lighting" means
+// a power circuit with at least one LIGHTING FIXTURE among its loads, the
+// answer says that is what it means, and a load that is not a fixture but
+// shares such a circuit is selected with it and counted. And a kind is
+// compared without its spaces and hyphens, so "fire alarm" finds FireAlarm and
+// "nurse call" finds NurseCall, which a space also kept from matching.
+//
 // VERSION 4 (2026-11-24, D-64, row 5b-1909, work-note item WN-7 of issue
 // #1005) - A CIRCUIT THAT WILL NOT GIVE ITS LOADS IS COUNTED. Version 3, asked
 // for what is on NO circuit, passed over such a circuit without a word, so
@@ -23,7 +35,8 @@
 //
 // THE KIND IS MATCHED AS TEXT against the enumeration's own name, so "power"
 // finds PowerCircuit. The alternative is asking a modeller to know the API's
-// spelling.
+// spelling. "lighting" alone is not in the enumeration and is read off the
+// loads - version 5, above.
 //
 // "none" ASKS THE OPPOSITE QUESTION (version 3, 2026-10-14): the devices and
 // fixtures with an electrical connector that NO circuit carries - "which lights
@@ -105,6 +118,16 @@ var wantName = string.IsNullOrEmpty(circuitName) ? "" : circuitName.Trim();
 var wantNone = wantKind.Equals("none", StringComparison.OrdinalIgnoreCase)
     || wantKind.Equals("unassigned", StringComparison.OrdinalIgnoreCase);
 
+// VERSION 5: a kind compared by its letters and digits alone, and "lighting"
+// read off the loads.
+Func<string, string> bare = text =>
+    new string((text ?? "").ToLowerInvariant().Where(c => char.IsLetterOrDigit(c)).ToArray());
+var kindKey = bare(wantKind);
+var wantLighting = new[] { "light", "lights", "lighting", "lightingcircuit", "lightingcircuits",
+    "lightingfixture", "lightingfixtures" }.Contains(kindKey);
+Func<Element, bool> isLightingFixture = load => load != null && load.Category != null
+    && load.Category.Id.Equals(new ElementId(BuiltInCategory.OST_LightingFixtures));
+
 // Every load of every circuit in a document, by id.
 // VERSION 4 (D-64): circuits whose loads Revit would not give.
 var unresolvedCircuits = 0;
@@ -137,6 +160,28 @@ Func<FamilyInstance, bool> electrical = instance =>
     }
     catch (Exception) { }
     return false;
+};
+
+// VERSION 5: whether a circuit is of the kind asked for. A circuit that will
+// not give its loads cannot be told to be a lighting one: counted, not matched.
+Func<ElectricalSystem, bool> ofTheKind = circuit =>
+{
+    if (wantKind.Length == 0) return true;
+    if (wantLighting)
+    {
+        try
+        {
+            if (circuit.SystemType != ElectricalSystemType.PowerCircuit) return false;
+            foreach (Element load in circuit.Elements)
+                if (isLightingFixture(load)) return true;
+        }
+        catch (Exception) { unresolvedCircuits++; }
+        return false;
+    }
+    var kindText = "";
+    try { kindText = circuit.SystemType.ToString(); }
+    catch { kindText = ""; }
+    return kindKey.Length > 0 && bare(kindText).IndexOf(kindKey, StringComparison.Ordinal) >= 0;
 };
 
 if (wantNone)
@@ -215,12 +260,7 @@ else
     foreach (var circuit in new FilteredElementCollector(doc)
         .OfClass(typeof(ElectricalSystem)).Cast<ElectricalSystem>())
     {
-        var kindText = "";
-        try { kindText = circuit.SystemType.ToString(); }
-        catch { kindText = ""; }
-
-        if (wantKind.Length > 0 && kindText.IndexOf(wantKind, StringComparison.OrdinalIgnoreCase) < 0)
-            continue;
+        if (!ofTheKind(circuit)) continue;
 
         var name = circuit.Name ?? "";
         if (wantName.Length > 0 && name.IndexOf(wantName, StringComparison.OrdinalIgnoreCase) < 0)
@@ -255,11 +295,25 @@ else
     }
 
     var asked = new List<string>();
-    if (wantKind.Length > 0) asked.Add(string.Format("kind containing '{0}'", wantKind));
+    if (wantLighting) asked.Add("at least one lighting fixture on it");
+    else if (wantKind.Length > 0) asked.Add(string.Format("kind containing '{0}'", wantKind));
     if (wantName.Length > 0) asked.Add(string.Format("name containing '{0}'", wantName));
 
     findings.Add(string.Format("{0} element(s) across {1} circuit(s) with {2}",
         elements.Count, matched, string.Join(" and ", asked.ToArray())));
+
+    // VERSION 5: what "lighting" was taken to mean, and what came along with it.
+    if (wantLighting)
+    {
+        var sharing = elements.Count(e => !isLightingFixture(e));
+        findings.Add("Revit has no lighting kind of circuit - a light is on a power circuit - so a lighting "
+            + "circuit here is a power circuit with a lighting fixture on it"
+            + (sharing > 0 ? string.Format(". {0} of the element(s) selected are not lighting fixtures - they share "
+                + "a circuit with one", sharing) : ""));
+        if (unresolvedCircuits > 0)
+            findings.Add(string.Format("{0} circuit(s) in this model would not give their loads, so whether they "
+                + "carry lighting is not known and they are not selected", unresolvedCircuits));
+    }
 
     if (matched > 0)
         findings.Add(string.Format("These are the LOADS. The panel feeding a circuit is NOT one of "
@@ -282,10 +336,7 @@ else
             foreach (var circuit in new FilteredElementCollector(linked)
                 .OfClass(typeof(ElectricalSystem)).Cast<ElectricalSystem>())
             {
-                var kindText = "";
-                try { kindText = circuit.SystemType.ToString(); } catch { kindText = ""; }
-                if (wantKind.Length > 0 && kindText.IndexOf(wantKind, StringComparison.OrdinalIgnoreCase) < 0)
-                    continue;
+                if (!ofTheKind(circuit)) continue;
                 var name = circuit.Name ?? "";
                 if (wantName.Length > 0 && name.IndexOf(wantName, StringComparison.OrdinalIgnoreCase) < 0)
                     continue;

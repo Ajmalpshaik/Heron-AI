@@ -35,8 +35,12 @@ negative:
       its NAME in `notControllable`. By name, not by count - "three could not be
       changed" is not something anybody can do anything about
 
+  # Row 121's lesson: this case expected the run to answer "nothing to do",
+  # which the binder makes unreachable.
   - given: an empty category list
-    expect: changed 0, both lists empty, reported as nothing to do
+    expect: >
+      refused before this code runs - "No categories were named. Separate them
+      with commas" - and the view unchanged
 
   - given: >
       categories = Interior Fill (a bare sub-category name that Rooms AND

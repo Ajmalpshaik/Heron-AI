@@ -103,8 +103,10 @@ compatibility-note: >
 # now. Moving worksets does not release an element somebody else has.
 #   "add a new workset"              -> CREATE_WORKSET - the workset has to
 #                                       exist before anything goes on it
-#   "set the design option"          -> NOTHING IN THIS LIBRARY, and it is not
-#                                       an omission. No design option can be
+#   "set the design option"          -> SET_DESIGN_OPTION, which copies
+#                                       elements into an option the modeller has
+#                                       made active, and refuses otherwise.
+#                                       No design option can be
 #                                       made ACTIVE from a script - checked
 #                                       against 2020 AND 2027, where the only
 #                                       member anywhere is the read-only

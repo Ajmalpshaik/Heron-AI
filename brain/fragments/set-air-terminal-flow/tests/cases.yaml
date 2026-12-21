@@ -7,8 +7,9 @@ positive:
     expect: >
       every terminal not already at its row's flow is changed, and one already
       at it is counted in `alreadyThatFlow`. CHECKED by each space's Actual
-      Supply Airflow and Actual Return Airflow (SELECT_BY_NUMERIC_PARAMETER,
-      category Spaces), never by this fragment's own count - all 15 read their
+      Supply Airflow and Actual Return Airflow (SELECT_BY_PARAMETER_VALUE with
+      a numeric matchMode, category Spaces - SELECT_BY_NUMERIC_PARAMETER on the
+      run below), never by this fragment's own count - all 15 read their
       specified values (330 to 400 L/s supply in the offices, 455 in the
       corridor). RUN ONCE on the owner's working model on 2026-09-25, Changes
       ON: 89 changed, 1 already at 110, 0 refused, 0 put back, 0 where the

@@ -228,7 +228,7 @@ purpose: |
   4. Its section is a profile swept along a line (a louvre blade, a fin, a
      mullion cap).
      -> the profile-family-creation method builds the profile; the family's
-        sweep takes it with SET_FAMILY_SWEEP_PROFILE (PROVEN).
+        sweep takes it with SET_FAMILY_SWEEP_PROFILE (DRAFT).
      * A band round the edge of a floor slab is CREATE_EDGE_SWEEPS (DRAFT)
        with a slab edge type.
   5. A blade that must sit inside a curtain wall's grid is placed AFTER the

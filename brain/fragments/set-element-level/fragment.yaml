@@ -14,7 +14,7 @@ source: OFFICIAL
 risk: MODIFY
 
 # VERSION 4 (2026-11-20, FRAGMENT-ISSUES row 5b-342) - ONLY PARAMETERS THE
-# ELEMENT CARRIES ARE WRITTEN, and still DRAFT. Measured 2026-10-06 (Project2,
+# ELEMENT CARRIES ARE WRITTEN, still DRAFT that day. Measured 2026-10-06 (Project2,
 # Revit 2024): on a ceiling diffuser on a level's plane get_Parameter answered
 # an "Offset from Host" whose Set said true and kept nothing, and an empty
 # "Level" - neither in the element's own parameter set. Version 3 took the
@@ -27,9 +27,8 @@ risk: MODIFY
 # work plane-based family's offset is from its host plane, so writing both
 # would drop it by the levels' difference while the read-back said moved.
 # Walls read as version 3 read them. The delete question of row 5b-1831 is not
-# touched here. Version 2's proof below
-# stays the record; DRAFT until NEEDS-CHECKING Group OE and the version 4 cases
-# are run (D-30).
+# touched here. The card was DRAFT until NEEDS-CHECKING Group OE and the
+# version 4 cases were run (D-30).
 
 # VERSION 3 (2026-11-16) - COLUMNS, BOTH ENDS, and back to DRAFT.
 # FRAGMENT-ISSUES row 5b-1673 (#853 item C6, Villa 2, Revit 2024): "set the
@@ -42,8 +41,8 @@ risk: MODIFY
 # column level and offset parameters, never by name. An end attached to a
 # roof, floor or beam is refused, naming what holds it. Walls, MEP and family
 # instances are unchanged. Version 2 was PROVEN on 2026-11-02 (the proof
-# block below, kept as the record of what it proved); its C# moved, so it is
-# DRAFT again until NEEDS-CHECKING Group OE is run (D-30).
+# block below, kept as the record of what it proved); its C# moved, so it was
+# DRAFT again until NEEDS-CHECKING Group OE was run (D-30).
 
 purpose: >
   Moves elements onto a different level **while keeping them physically where

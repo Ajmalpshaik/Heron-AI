@@ -16,7 +16,7 @@ kind: action
 domain: revit.elements
 capability: SET_MATERIAL_PROPERTIES
 # VERSION 4 (2026-11-26, the owner's word - "Yes, remove it" - to take his company's name out of Heron):
-# a refusal message's example pattern no longer names the owner's company. Version 3's proof below is kept as the record; DRAFT until the Revit run is done and signed.
+# a refusal message's example pattern no longer names the owner's company. The card was DRAFT until the Revit run was done and signed.
 #
 # VERSION 5 (2026-12-18, FRAGMENT-ISSUES row 5b-2288) - THE PATTERN COLOURS BY
 # THEIR WHOLE NAMES, and back to DRAFT. On 2026-12-03, building a real
@@ -26,8 +26,8 @@ capability: SET_MATERIAL_PROPERTIES
 # Revit's own API property. Now "<Surface|Cut> <Foreground|Background> Pattern
 # Colour" (and "Color") name the same four colour fields as before. Nothing
 # else moved. Version 4 was PROVEN (the proof block below, kept as the record);
-# its C# moved, so it is DRAFT again until NEEDS-CHECKING Group TC (TC5-TC6) is
-# run (D-30).
+# its C# moved, so it was DRAFT again until NEEDS-CHECKING Group TC (TC5-TC6)
+# was run (D-30).
 version: 5
 source: OFFICIAL
 risk: MODIFY
@@ -65,7 +65,7 @@ companion-subject: materialsNamed
 # material and the field, before any value is written - this card's
 # all-or-nothing rule, so nothing from the call is kept. Every other field is
 # version 2's, statement for statement. Version 2 was PROVEN (the proof block
-# below, kept as the record); its C# moved, so it is DRAFT again until it is
+# below, kept as the record); its C# moved, so it was DRAFT again until it was
 # run in Revit (D-30).
 
 # WHY IT IS BUILT THIS WAY - comments, not `purpose`, because `purpose` is

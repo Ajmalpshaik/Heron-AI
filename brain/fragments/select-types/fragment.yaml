@@ -36,8 +36,8 @@ purpose: >
   **CATEGORIES ARE RESOLVED CATEGORIES, NEVER NAMES IN A STRING.** Turning a
   BIM word into a category is its own job and belongs upstream; a fragment that
   accepted "duct accessory" would be guessing at somebody else's vocabulary.
-  Passing none means every category, which is the honest answer to "list the
-  types in this model" and is deliberately allowed.
+  At least one category must be named; a request that names none is refused
+  before anything is read.
 
   **BOTH NAME FILTERS MAY BE LEFT OUT, AND LEFT OUT MEANS NO FILTER** (row
   5b-2079). A category named alone lists every type of that category; empty

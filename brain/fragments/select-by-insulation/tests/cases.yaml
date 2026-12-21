@@ -33,11 +33,12 @@ negative:
       relationship rather than a parameter: add the insulation and the answer
       must change without anybody editing the duct
 
-  - given: no category list at all
+  # Row 121's lesson: this case expected a whole-model sweep, which the binder
+  # makes unreachable. An empty list is refused before this code runs.
+  - given: an empty category list
     expect: >
-      nearly everything reported bare, with the sentence saying why. A large
-      bare count over the whole model is not a finding - most elements cannot
-      be insulated
+      refused before anything is scanned - "No categories were named. Separate
+      them with commas" - and nothing selected
 
   - given: a model with no insulation anywhere, wantInsulated true
     expect: >

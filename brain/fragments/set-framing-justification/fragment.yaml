@@ -21,11 +21,11 @@ semantic-identity: "beam and brace justification - where structural framing sits
 #
 # LOOK-ALIKES, KEPT SEPARATE (heron-duplicate-checker's method, 2026-11-02):
 #   SET_FRAMING_END_EXTENSION  Start / End Extension and Join Cutback - how far
-#     (DRAFT)                  the member runs past or stops short of its ends.
+#                              the member runs past or stops short of its ends.
 #                              Never touched here; this is where it sits
 #                              across its section and how high each end is.
 #   SET_MEP_JUSTIFICATION      the offsets of ducts and pipes in their section.
-#     (DRAFT)                  Another category with other parameters.
+#                              Another category with other parameters.
 #   WRITE_ELEMENT_PARAMETERS   writes ONE parameter named exactly, as text. It
 #     (PROVEN)                 cannot read a choice back in Revit's words, nor
 #                              pick Start / End or the uniform value by the
@@ -277,7 +277,9 @@ compatibility-note: >
   `IsReadOnly`; `Document.Regenerate`. `StructuralFramingUtils` has no
   justification member on any release - its ten methods are end joins, end
   references and FlipEnds - so the parameters are the API. ElementIds are
-  compared as ElementIds and never read as numbers. Not seen in Revit.
+  compared as ElementIds and never read as numbers. Run on Revit 2020 on
+  2026-11-13 for z Justification (the record above); the other settings and
+  releases have no run recorded here.
 
 # ROUTING (2026-11-02) - the same rows are in SET_FRAMING_END_EXTENSION and
 # REPORT_FRAMING_JUSTIFICATION.

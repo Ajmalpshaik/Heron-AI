@@ -313,7 +313,7 @@ purpose: |
      * Where its origin sits - an end or the middle - is read off Revit's own
        transition at Stage 0 item 3, never assumed.
   STAGE 4 - OBJECT STYLES AND SUBCATEGORIES
-  family-creation Stage 4, unchanged: SET_FAMILY_FORM_SUBCATEGORY (PROVEN).
+  family-creation Stage 4, unchanged: SET_FAMILY_FORM_SUBCATEGORY (DRAFT).
   STAGE 5 - DIMENSIONS AND PARAMETRIC CONTROL
   1. Lock every straight part to its planes.
      -> LOCK_FORM_TO_PLANES (DRAFT).
@@ -369,7 +369,7 @@ purpose: |
   PLACE_FAMILY_INSTANCES (PROVEN), LOCK_NESTED_FAMILY_TO_PLANES
   (DRAFT), ADD_FAMILY_TYPE_PARAMETER (PROVEN) through revit_change (never a
   by-hand step as the plan - family-creation, the owner's standing rules);
-  SET_FAMILY_FORM_VISIBILITY (PROVEN), DRAW_FAMILY_SYMBOLIC_LINES (PROVEN),
+  SET_FAMILY_FORM_VISIBILITY (DRAFT), DRAW_FAMILY_SYMBOLIC_LINES (PROVEN),
   DRAW_FAMILY_FILLED_REGION (DRAFT), ADD_FAMILY_FLIP_CONTROL (PROVEN) for its
   plan and graphics.
 

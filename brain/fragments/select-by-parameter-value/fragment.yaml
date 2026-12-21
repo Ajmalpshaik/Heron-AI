@@ -31,8 +31,8 @@ capability: SELECT_BY_PARAMETER_VALUE
 # so all 15 were refused, rightly, and "Sheet Number {SHEET_NUMBER}" answered
 # "NOTHING carries it". A name as typed is read exactly as version 4 read it.
 # Version 4 was PROVEN on 2026-11-02 (the proof below, kept as the record of
-# what it proved); its C# moved, so it is DRAFT again until NEEDS-CHECKING
-# Group QF's QF2 and QF3 are run (D-30).
+# what it proved); its C# moved, so it was DRAFT again until NEEDS-CHECKING
+# Group QF's QF2 and QF3 were run (D-30).
 version: 5
 source: OFFICIAL
 risk: READ
@@ -146,9 +146,11 @@ contract:
       source: request
     # ONE OF: contains (also what an empty value means), equals, begins, ends,
     # notcontains, notequals - whatever the capitals; "exact" and "is" are
-    # read as equals. Any other word is REFUSED before anything is scanned,
-    # naming these (version 3, row 5b-1319): until then an unknown word fell
-    # through to contains in silence and widened a selection that fed a delete.
+    # read as equals. Version 4 added seven that compare the stored NUMBER:
+    # gt, gte, lt, lte, between, eq, ne (see compareValue below).
+    # Any other word is REFUSED before anything is scanned, naming them all
+    # (version 3, row 5b-1319): until then an unknown word fell through to
+    # contains in silence and widened a selection that fed a delete.
     - name: matchMode
       type: string
       source: request

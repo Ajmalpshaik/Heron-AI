@@ -4,6 +4,19 @@
 //
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16) and does not open one.
 //
+// VERSION 3 (2026-12-21) - TWO CHANGES.
+//   - NAMED BY EITHER ID (row 5b-2278, issue #2029): the number Revit's Select
+//     by ID and Heron's own reads print, or the long unique id. Until now only
+//     the unique id was read, so a plain number named nothing.
+//   - WHAT WAS NOT ASKED FOR IS KEPT. The dialog has one more tick than the
+//     levels and the kinds of view: "When cut in Plan/RCP" on a form, "Show
+//     only if Instance is Cut" on a symbolic line. Version 2 wrote a NEW
+//     setting, so that tick went back to whatever a new setting holds, and the
+//     answer never said so. Now the element's own setting is read (Revit gives
+//     a copy), only what was asked is changed in it, and the tick is read
+//     again afterwards: one that moved is said for a form, and fails the call
+//     for a symbolic line.
+//
 // THE FORM'S VISIBILITY SETTINGS - the Family Element Visibility Settings
 // dialog in the Family Editor: in which detail levels, and in which kinds of
 // project view, a placed family shows this form. The 3D body hidden in a
@@ -94,12 +107,39 @@ else
             }
     }
     else
+    {
+        // VERSION 3 (row 5b-2278, issue #2029): AN ELEMENT BY EITHER ID - the number
+        // Revit's Select by ID and Heron's reads print, or the long unique id. The
+        // number is built the way each release's ElementId takes it.
+        Func<string, Element> elementById = text =>
+        {
+            try
+            {
+                if (!text.All(char.IsDigit)) return doc.GetElement(text);
+#if REVIT2024_OR_GREATER
+                long number;
+                if (long.TryParse(text, System.Globalization.NumberStyles.None,
+                        System.Globalization.CultureInfo.InvariantCulture, out number))
+                    return doc.GetElement(new ElementId(number));
+#else
+                int number;
+                if (int.TryParse(text, System.Globalization.NumberStyles.None,
+                        System.Globalization.CultureInfo.InvariantCulture, out number))
+                    return doc.GetElement(new ElementId(number));
+#endif
+            }
+            catch (Exception) { }
+            return null;
+        };
         foreach (var part in said.Split(',').Select(p => p.Trim()).Where(p => p.Length > 0))
         {
-            var element = doc.GetElement(part);
-            if (element == null) problems.Add("No element in this family has the id \"" + part + "\".");
+            var element = elementById(part);
+            if (element == null) problems.Add("No element in this family has the id \"" + part + "\". Name it by the "
+                + "id Revit prints for it (a number such as 9659268) or by its unique id - the tool that made it gives "
+                + "one back.");
             else named.Add(element);
         }
+    }
 
     foreach (var element in named)
     {
@@ -191,6 +231,18 @@ if (refused == null)
     Func<bool[], string> viewsSaid = k => k == null ? "kinds of view not readable"
         : (kinds(k[0], k[1], k[2]).Length == 0 ? "no kind of view" : kinds(k[0], k[1], k[2]));
 
+    // VERSION 3: the tick this tool does not set - "When cut in Plan/RCP" on a
+    // form, "Show only if Instance is Cut" on a symbolic line - or null when
+    // Revit will not give it.
+    Func<FamilyElementVisibility, bool, bool?> cutTickOf = (v, isLine) =>
+    {
+        if (v == null) return null;
+        try { return isLine ? v.IsShownOnlyWhenCut : v.IsShownInPlanRCPCut; }
+        catch (Exception) { return null; }
+    };
+    var cutMoved = new List<string>();
+    var stillCut = new List<string>();
+
     var lineKinds = new List<string>();
     foreach (var f in targets)
     {
@@ -204,10 +256,20 @@ if (refused == null)
         // A form's setting is Model, as version 1 wrote it; a symbolic line's is
         // the kind it already reads.
         var kind = line != null ? was.VisibilityType : FamilyElementVisibilityType.Model;
+        var cutBefore = cutTickOf(was, line != null);
         if (line != null && !lineKinds.Contains(kind.ToString())) lineKinds.Add(kind.ToString());
         try
         {
-            var setting = new FamilyElementVisibility(kind);
+            // VERSION 3: THE ELEMENT'S OWN SETTING IS CHANGED, never a new one
+            // written over it - GetVisibility gives a copy. A new one only for a
+            // form whose setting could not be read.
+            var setting = was != null && was.VisibilityType == kind ? was : new FamilyElementVisibility(kind);
+            // Every level on first: Revit refuses to switch the last one off
+            // ("cannot be set to false if the other two are also false"), so
+            // going from coarse alone to fine alone must pass through both.
+            setting.IsShownInCoarse = true;
+            setting.IsShownInMedium = true;
+            setting.IsShownInFine = true;
             setting.IsShownInCoarse = coarse;
             setting.IsShownInMedium = medium;
             setting.IsShownInFine = fine;
@@ -245,6 +307,23 @@ if (refused == null)
                     + "kinds of view is not measured, so this is refused rather than guessed - give views \"unchanged\" "
                     + "to set only its detail levels" : "") + ". NOTHING from this call was kept.");
 
+        // VERSION 3: THE TICK THIS DOES NOT SET, read again.
+        var cutAfter = cutTickOf(now, line != null);
+        if (cutBefore != null && cutAfter != cutBefore)
+        {
+            var tick = line != null ? "Show only if Instance is Cut" : "When cut in Plan/RCP";
+            if (line != null)
+                throw new InvalidOperationException("The symbolic line " + f.UniqueId + " had \"" + tick + "\" "
+                    + (cutBefore == true ? "ticked" : "unticked") + " and does not read so after the write. NOTHING from "
+                    + "this call was kept.");
+            cutMoved.Add(kindOf(f) + " " + f.UniqueId + " now has \"" + tick + "\" "
+                + (cutAfter == null ? "not readable" : cutAfter == true ? "ticked" : "unticked") + ", where it was "
+                + (cutBefore == true ? "ticked" : "unticked"));
+        }
+
+        // Hidden in plan, still drawn when the plan CUTS it - that is its own tick.
+        if (line == null && !top && cutAfter == true) stillCut.Add(kindOf(f) + " " + f.UniqueId);
+
         var after = levels(coarse, medium, fine) + " | " + viewsSaid(readViews);
         changed.Add(kindOf(f) + " " + f.UniqueId + ": " + before + " -> " + after);
     }
@@ -254,6 +333,15 @@ if (refused == null)
         + ": " + string.Join("; ", changed) + ".");
     findings.Add("This is what a PLACED family shows in a project's views; the Family Editor itself still shows "
         + "every form. There is no switch for a 3D view - it shows the form in the detail levels named.");
+    // Revit ties a form's cut tick to Plan/RCP in some categories, so one that
+    // moved is Revit's doing and is said, never hidden.
+    if (cutMoved.Count > 0)
+        findings.Add("Revit moved a tick this does not set: " + string.Join("; ", cutMoved) + ". In some categories it "
+            + "follows Plan/RCP; check Visibility Settings on the form if it matters.");
+    if (stillCut.Count > 0)
+        findings.Add("Not shown in plan, but \"When cut in Plan/RCP\" is still ticked on " + string.Join(", ", stillCut)
+            + " - a plan that cuts the family can still draw it. This does not set that tick; it is in Visibility "
+            + "Settings on the form.");
     if (lineKinds.Count > 0)
         findings.Add("The symbolic lines' settings are of the " + string.Join(" and ", lineKinds) + " kind, as Revit read "
             + "them. A symbolic line shows only in views parallel to the plane it is drawn on, never in 3D.");

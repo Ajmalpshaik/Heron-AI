@@ -198,10 +198,10 @@ compatibility-note: >
   (2023-2027) are not used. RevitAPI.xml (2024): the request runs "in the
   background"; it throws for "A valid energy model is required", for no
   weather station within 500 nautical miles and for a weather file it cannot
-  download. Not seen in Revit: whether RequestSystemsAnalysis runs inside the
-  host's open transaction, what becomes of the background analysis when the
-  modeller presses Discard and the view is rolled back, and how long it runs
-  (row 5b-1460).
+  download. On Revit 2020 on 2026-11-26 (the record above) RequestSystemsAnalysis
+  started the analysis inside the host's open transaction. Not seen in Revit:
+  what becomes of the background analysis when the modeller presses Discard and
+  the view is rolled back, and how long it runs (row 5b-1460).
 
 # ROUTING (2026-11-03) - the rows for this card's sentences.
 #

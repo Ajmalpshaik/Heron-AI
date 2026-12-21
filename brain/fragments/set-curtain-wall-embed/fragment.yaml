@@ -15,7 +15,8 @@ risk: MODIFY
 
 # VERSION 1 (2026-11-24) - written in a cloud session with no Revit, for
 # WN-11 in GitHub issue #1005 (the facade note's "the curtain type's
-# Automatically Embed box - no tool reads or sets it"). Not tested in Revit.
+# Automatically Embed box - no tool reads or sets it"). First run in Revit
+# on 2026-11-26, on Revit 2020.
 # NEEDS-CHECKING Group QG (rows QB10 and QB11 of Group QB until it was held
 # back on row 5b-2008; it lands with REPORT_CURTAIN_WALL_TYPE version 2, which
 # reads the box, 2026-11-24).

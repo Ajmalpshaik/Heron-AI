@@ -16,7 +16,7 @@ risk: READ
 purpose: >
   Narrows the model to the elements whose Phase Created, or Phase Demolished,
   is one named project phase - "everything added in Phase 2", "what is coming
-  out in Phase 1" - optionally bounded to a list of categories. Both may be
+  out in Phase 1" - in the categories named; at least one must be. Both may be
   asked at once, and then both must hold.
 
   **MOST OF A MODEL HAS NO PHASING AT ALL, and that is counted rather than
@@ -53,9 +53,7 @@ purpose: >
   **NOTHING FROM A LINK IS EVER SELECTED OR CARRIED** - `elements` stays this model's own; the chain
   revives ids against this model, and a linked id that happens to be in
   use here binds an unrelated element (FRAGMENT-ISSUES row 75). Links
-  nested inside a link are not read, and are counted in the answer. This
-  is version 2; version 1's proof no longer describes the code, and the
-  fragment is DRAFT until it is proved again.
+  nested inside a link are not read, and are counted in the answer.
 
 contract:
   needs:

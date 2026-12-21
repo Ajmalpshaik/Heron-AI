@@ -694,7 +694,7 @@ purpose: |
          closed ring), its profile drawn about its own origin. A swept blend's
          path is ONE straight piece or ONE arc; a longer one is a sweep.
          A sweep with a loaded profile family is SET_FAMILY_SWEEP_PROFILE
-         (PROVEN), by the sweep's id.
+         (DRAFT), by the sweep's id.
   13. Use appropriate sketch and path methods.
       -> CREATE_FAMILY_FORMS (PROVEN). Its rules:
      * IN THE FAMILY'S OWN COORDINATES, NEVER THE PROJECT'S: every point is
@@ -901,7 +901,7 @@ purpose: |
   1. Identify logical geometry groups.
   2. Create appropriate family subcategories when required.
   3. Assign geometry to the correct subcategory.
-     -> SET_FAMILY_FORM_SUBCATEGORY (PROVEN), making the subcategory if it
+     -> SET_FAMILY_FORM_SUBCATEGORY (DRAFT), making the subcategory if it
         is new - the insulation on its own subcategory, for example.
   4. Apply suitable line graphics.
      -> CREATE_LINE_STYLE (PROVEN), familyCategory true.
@@ -1448,7 +1448,7 @@ purpose: |
   6. Configure section visibility.
   7. Configure 3D visibility.
   8. Configure detail-level behaviour.
-     -> SET_FAMILY_FORM_VISIBILITY (PROVEN): at which detail levels, and in
+     -> SET_FAMILY_FORM_VISIBILITY (DRAFT): at which detail levels, and in
         which kinds of project view, a form or a symbolic line shows - the
         body hidden in a coarse plan, for example; or detailLevels= and
         views= on its CREATE_FAMILY_FORMS row.
@@ -1467,7 +1467,7 @@ purpose: |
      "01_Nested_Families" - LOAD_FAMILY (PROVEN) into this family,
      PLACE_FAMILY_INSTANCES (PROVEN) on Ref. Level, LOCK_NESTED_FAMILY_TO_PLANES
      (DRAFT) in that plan, shown at the levels the modeller chose, and the
-     3D hidden in plan with SET_FAMILY_FORM_VISIBILITY (PROVEN). A fire
+     3D hidden in plan with SET_FAMILY_FORM_VISIBILITY (DRAFT). A fire
      item gets one without asking: the drawing's legend symbol, else the
      NFPA one. Symbolic lines drawn in this family (item 1) are the
      simpler way for a symbol only this family uses.
@@ -1488,7 +1488,7 @@ purpose: |
         named plane at a point in that plane's own two model coordinates,
         its height, depth and material on the row, so it stays editable text.
   5. Configure visibility of annotations.
-     -> SET_FAMILY_FORM_VISIBILITY (PROVEN), for symbolic lines too.
+     -> SET_FAMILY_FORM_VISIBILITY (DRAFT), for symbolic lines too.
   6. Check plan symbols and representations.
      -> revit_view_image of the family's plan (Stage 10 E).
      * A family that must flip once placed: ADD_FAMILY_FLIP_CONTROL (PROVEN).
