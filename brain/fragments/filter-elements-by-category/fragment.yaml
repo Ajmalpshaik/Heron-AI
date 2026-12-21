@@ -152,90 +152,95 @@ contract:
     - name: doc
       type: Document
     - name: category
-      # ONE category, by the name Visibility/Graphics shows or the API name -
-      # the binder turns the word into the category and refuses one that is
-      # none, before this runs. Optional since version 4, so several can be
-      # named in `categories` instead; left out it binds INVALID, which names
-      # no category and is dropped. Neither given is refused here. The name and
-      # the type are what versions 1 to 3 declared, and stay: the loads'
-      # Finalize, the companion and drawing-set.yaml call `category=`.
+      # ONE category, by the name Visibility/Graphics shows or the API name.
+      # Several go in `categories` instead; with neither given the call is
+      # refused. Left out it binds INVALID, which names no category.
+      # HISTORY. The binder turns the word into the category and refuses one
+      # that is none, before this runs. Optional since version 4, so several can
+      # be named in `categories` instead. The name and the type are what versions
+      # 1 to 3 declared, and stay: the loads' Finalize, the companion and
+      # drawing-set.yaml call `category=`.
       type: BuiltInCategory
       source: request
       optional: true
       absent: INVALID
     - name: categories
-      # VERSION 4, from SELECT_BY_CATEGORIES: several categories, comma
-      # separated, collected in ONE pass - "Ducts, Duct Fittings, Duct
-      # Accessories". Optional; left out it binds INVALID, as `category` does.
-      # A list of its own rather than `category` widened, because a
-      # BuiltInCategory need is one category everywhere else in the binder.
+      # Several categories, comma separated, collected in ONE pass - "Ducts,
+      # Duct Fittings, Duct Accessories". Left out it binds INVALID, as
+      # `category` does.
+      # HISTORY. VERSION 4, from SELECT_BY_CATEGORIES. A list of its own rather
+      # than `category` widened, because a BuiltInCategory need is one category
+      # everywhere else in the binder.
       type: IList<BuiltInCategory>
       source: request
       optional: true
       absent: INVALID
     - name: categoryName
-      # VERSION 4 REVIEW FIX, from SELECT_BY_CATEGORY_NAME: ONE category by the
-      # name the MODEL holds, matched here against every category the document
-      # has, capitals ignored - an IMPORTED CAD file's category ("Site
-      # Plan.dwg") included, which no BuiltInCategory names and `category`
-      # cannot take. A name that matches none reads NOTHING and answers with
-      # `nearMisses`. Optional; left out it binds `none`, no name. Given with
-      # `category` or `categories` it is refused - one way of naming per call.
+      # ONE category by the name the MODEL holds, capitals ignored - an IMPORTED
+      # CAD file's category ("Site Plan.dwg") included, which `category` cannot
+      # take. A name that matches none reads NOTHING and answers with
+      # `nearMisses`. Left out it binds `none`, no name. Given with `category` or
+      # `categories` it is refused - one way of naming per call.
+      # HISTORY. VERSION 4 REVIEW FIX, from SELECT_BY_CATEGORY_NAME: matched here
+      # against every category the document has, because no BuiltInCategory names
+      # an imported file's category.
       type: string
       source: request
       optional: true
       absent: none
     - name: levelId
-      # Optional since version 4: left out reads as `none`, the whole model -
-      # what the binder already made of `levelId=none`
-      # (HeronBindingNote.DeclaredAbsent, then OneIdNamed).
+      # Left out reads as `none`, the whole model.
+      # HISTORY. Optional since version 4 - what the binder already made of
+      # `levelId=none` (HeronBindingNote.DeclaredAbsent, then OneIdNamed).
       type: ElementId
       source: request
       optional: true
       absent: none
     - name: inViewOnly
-      # VERSION 4, from SELECT_BY_CATEGORY_NAME and SELECT_BY_CATEGORIES: only
-      # what this view draws. Left out, or given empty, it binds null - the
-      # whole model (HeronBindingNote.AbsentValue, row 5b-1320). A view NAMED
-      # and not found is still refused.
+      # Only what this view draws. Left out, or given empty, it binds null - the
+      # whole model. A view NAMED and not found is refused.
+      # HISTORY. VERSION 4, from SELECT_BY_CATEGORY_NAME and SELECT_BY_CATEGORIES
+      # (HeronBindingNote.AbsentValue, row 5b-1320).
       type: View
       source: request
       optional: true
     - name: notShowingIn
-      # VERSION 5, from SELECT_HIDDEN_IN_VIEW: the model minus what this view
-      # draws - what is in the model, in the categories named, and NOT showing
-      # there. Left out it binds null, as `inViewOnly` does; given with
-      # `inViewOnly` it is refused - one view per call. A view TEMPLATE is
+      # The model minus what this view draws - what is in the model, in the
+      # categories named, and NOT showing there. Left out it binds null; given
+      # with `inViewOnly` it is refused - one view per call. A view TEMPLATE is
       # refused here and in `inViewOnly` alike: it has no elements of its own.
       # Links are not read for it.
+      # HISTORY. VERSION 5, from SELECT_HIDDEN_IN_VIEW.
       type: View
       source: request
       optional: true
     - name: withoutLevel
-      # VERSION 5, from SELECT_WITHOUT_LEVEL: hand on the elements whose level
-      # CANNOT be found - the ones `unresolvedLevel` only counts. This card's
-      # own lookup, row 5b-335's fix. Left out it binds false. Given with
-      # `levelId` it is refused. VERSION 6: given with NOTHING else - no
-      # category, no level, no view - it is answered, over the MODEL
-      # categories only (CategoryType.Model, not a view, material, type,
-      # project information or view-specific element); version 5 refused it.
+      # true hands on the elements whose level CANNOT be found - the ones
+      # `unresolvedLevel` only counts. Left out it binds false. Given with
+      # `levelId` it is refused. Given with NOTHING else - no category, no level,
+      # no view - it is answered over the MODEL categories only (not a view,
+      # material, type, project information or view-specific element).
+      # HISTORY. VERSION 5, from SELECT_WITHOUT_LEVEL: this card's own lookup, row
+      # 5b-335's fix. VERSION 6 answers it given with nothing else, over
+      # CategoryType.Model; version 5 refused that.
       type: bool
       source: request
       optional: true
     - name: cutByView
-      # VERSION 7 (row 5b-1736). True, with `inViewOnly` naming a SECTION
-      # view: only the elements the section CUTS, not those it shows beyond
-      # the cut. Left out it binds false - what versions 1 to 6 did.
+      # true, with `inViewOnly` naming a SECTION view: only the elements the
+      # section CUTS, not those it shows beyond the cut. Left out it binds false.
       # Without a section in `inViewOnly` it is refused.
+      # HISTORY. VERSION 7 (row 5b-1736); false is what versions 1 to 6 did.
       type: bool
       source: request
       optional: true
     - name: includeLinks
-      # D-59. THE MODELLER DECIDES, JOB BY JOB, and absent means host only -
-      # which is what this fragment did before and what its proof measured.
-      # `optional: true` is what lets it be left out: the binder refuses an
-      # absent request need unless it is a bool marked optional, which binds
-      # false (HeronBindingNote.AbsentValue, FRAGMENT-ISSUES row 5b-227).
+      # Linked models too. THE MODELLER DECIDES, JOB BY JOB; left out means the
+      # open model only.
+      # HISTORY. D-59: host only is what this fragment did before and what its
+      # proof measured. `optional: true` is what lets it be left out: the binder
+      # refuses an absent request need unless it is a bool marked optional, which
+      # binds false (HeronBindingNote.AbsentValue, FRAGMENT-ISSUES row 5b-227).
       type: bool
       source: request
       optional: true
