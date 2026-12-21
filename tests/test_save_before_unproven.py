@@ -29,7 +29,7 @@ TWO HALVES
               toggle command, AskRefusal never refuses an unsaved model and
               still logs one, and the refusal's words are gone from the add-in.
   THE PYTHON  RUN here: the chat's verdict line carries no unsaved sentence,
-              and an older add-in's refusal is still read, and says to update.
+              and the chat no longer classifies the refusal's code.
 
 None of it proves Revit then does what it is told. The PR says what the PC owes.
 """
@@ -137,9 +137,9 @@ def main():
     line = RECORDS.verdict_line(kept, _Batch())
     check(line is not None and "an old add-in's line" not in line,
           "a reply from an older add-in that still sends one is not repeated")
-    words = FAILURE._KNOWN.get("ask_needs_saved_model") or ()
-    check(any("before D-250" in str(w) for w in words) and any("reinstall" in str(w) for w in words),
-          "an older add-in's refusal is still read, and says to reinstall the add-in")
+    check("ask_needs_saved_model" not in FAILURE._KNOWN,
+          "the chat classifies no ask_needs_saved_model - no add-in sends it any more "
+          "(test_failure_analysis refuses a row for a code the add-in cannot produce)")
 
     print("")
     if FAILURES:
