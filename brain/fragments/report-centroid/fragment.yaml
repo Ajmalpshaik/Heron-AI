@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-ELE-010
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,7 @@ semantic-identity: "where is the middle of this, by volume rather than by its bo
 kind: filter
 domain: revit.geometry
 capability: REPORT_CENTROID
-version: 1
+version: 2
 source: OFFICIAL
 risk: READ
 
@@ -34,6 +34,14 @@ purpose: >
   analytical elements and an unplaced room have no volume, so they have no
   centroid; giving them their bounding box centre instead would quietly mix two
   different measurements in one answer.
+
+  **VERSION 2 (2026-12-21): FAMILY INSTANCES ARE MEASURED.** Version 1 read only
+  the solids standing directly in an element's geometry. A placed family usually
+  keeps its solids one step inside, in the instance - so an uncut column, a piece
+  of equipment, a fitting or a door read as "no solid geometry" and was left out
+  of the combined centre. The solids inside an instance are now read too, where
+  the instance stands in the model. The finding also gives the combined point in
+  millimetres.
 
   ASSUMES NOTHING ABOUT TRANSACTIONS - it opens none and needs none.
 
@@ -83,10 +91,12 @@ runtime: [net472, net48, net8.0-windows, net10.0-windows]
 tests: tests/
 
 compatibility-note: >
+  Version 2 adds `GeometryInstance.GetInstanceGeometry()`, present 2020 through
+  2027; compiled for each, not yet run in Revit.
   `Solid.ComputeCentroid`, `Solid.Volume`, `Options` and `Element.get_Geometry`
   are present 2020 through 2027 - read off the reference assemblies at both ends
   on 2026-09-18. Coordinates stay in Revit's internal FEET and are NOT converted
-  here: a point is handed on to another fragment far more often than it is read
+  in the outputs: a point is handed on to another fragment far more often than it is read
   by a person, and the conversion belongs at the edge that speaks to one (D-20).
 
 # ROUTING - repeated in REPORT_BOUNDING_BOX and REPORT_LOCATION.
