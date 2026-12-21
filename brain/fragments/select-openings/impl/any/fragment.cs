@@ -4,6 +4,14 @@
 //
 // READ ONLY. Opens no transaction and needs none.
 //
+// VERSION 4 (2026-12-21) - THREE KINDS IT NEVER LOOKED FOR. Revit gives a
+// rectangular opening in a CURVED wall a category of its own, apart from the
+// one in a straight wall, and has one each for a ceiling and for structural
+// framing. Until now none of the three was read and none was named in the
+// answer, so "select the wall openings" in a building with curved walls came
+// back short and looked complete. A toposolid's opening (Revit 2024 on) is a
+// hole in the ground, not in the building, and is still not one of these.
+//
 // OPENINGS ARE NOT ONE CATEGORY.
 //
 // A shaft cutting several levels, a hole in a slab, a rectangular opening in a
@@ -45,8 +53,11 @@ var openingCategories = new List<BuiltInCategory>();
 openingCategories.Add(BuiltInCategory.OST_ShaftOpening);
 openingCategories.Add(BuiltInCategory.OST_FloorOpening);
 openingCategories.Add(BuiltInCategory.OST_SWallRectOpening);
+openingCategories.Add(BuiltInCategory.OST_ArcWallRectOpening);
 openingCategories.Add(BuiltInCategory.OST_RoofOpening);
+openingCategories.Add(BuiltInCategory.OST_CeilingOpening);
 openingCategories.Add(BuiltInCategory.OST_ColumnOpening);
+openingCategories.Add(BuiltInCategory.OST_StructuralFramingOpening);
 
 // Every category starts at zero, so a kind with none is still in the report -
 // no shafts at all is a finding on a building with risers in it.
