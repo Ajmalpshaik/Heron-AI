@@ -31,8 +31,8 @@ purpose: >
 
   **ORIENTATION IS A POLICY, NOT A DETAIL.** A 400 x 230 duct and a 230 x 400
   duct are the same duct rotated. Whether that counts as a match is the caller's
-  decision, so it is a flag - and it defaults to matching either way round,
-  because that is what somebody asking for "230 by 400" almost always means.
+  decision, so it is a flag that must be given - true matches either way round,
+  which is what somebody asking for "230 by 400" almost always means.
 
   **AN ELEMENT MATCHES IF ANY ONE OF ITS CONNECTORS MATCHES.** A fitting has
   several and they differ; requiring all of them would return nothing on every

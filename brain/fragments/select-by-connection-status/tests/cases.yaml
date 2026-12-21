@@ -44,10 +44,12 @@ negative:
       report has to say this walked nothing, or a clean answer here reads as a
       working system
 
+  # Row 121's lesson: this case expected a whole-model sweep, which the binder
+  # makes unreachable. An empty list is refused before this code runs.
   - given: an empty category list
     expect: >
-      the whole model swept and a very large withoutConnectors count, with the
-      sentence saying the category is probably wrong
+      refused before anything is scanned - "No categories were named. Separate
+      them with commas" - and nothing selected
 
   # D-59, added 2026-09-28 with version 2. NONE OF THESE HAS BEEN RUN.
   - given: includeLinks ABSENT, on a model that HAS loaded links

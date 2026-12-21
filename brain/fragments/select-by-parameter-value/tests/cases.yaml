@@ -79,8 +79,9 @@ negative:
       metres
     expect: >
       whatever it finds, treated as UNRELIABLE. The stored value is feet and
-      the text is whatever Revit formatted; this is the case that belongs to
-      SELECT_BY_NUMERIC_PARAMETER and the routing table has to send it there
+      the text is whatever Revit formatted; this is the case the numeric
+      modes are for - matchMode eq, gt or between with compareValue
+      (SELECT_BY_NUMERIC_PARAMETER's job until 2026-11-01)
 
   - given: an empty parameter name
     expect: refused, with the reason
@@ -89,11 +90,11 @@ negative:
   # SECOND CASE TO RUN: an unknown mode used to fall through to "contains"
   # with nothing said, and the wider selection fed a delete.
   - given: >
-      matchMode "exactly" - or any word that is not contains, equals, begins,
-      ends, notcontains or notequals - with a parameter name and text that
-      WOULD match something
+      matchMode "exactly" - or any word that is not one of the modes - with a
+      parameter name and text that WOULD match something
     expect: >
-      refused before anything is scanned, naming the six modes, with no
+      refused before anything is scanned, naming the six text modes and, since
+      version 4, the seven numeric ones, with no
       `elements` left behind for the next step. NOT a zero, and NOT the
       contains answer
 

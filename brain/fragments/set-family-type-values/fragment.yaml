@@ -27,7 +27,7 @@ capability: SET_FAMILY_TYPE_VALUES
 # whole number 1, 2 or 3, refused before anything is written otherwise, and
 # reads it back as an integer. Every other kind is written exactly as version 5
 # wrote it. Version 5 was PROVEN (the proof block below, kept as the record of
-# what it proved); its C# moved, so it is DRAFT again until version 6 is proved
+# what it proved); its C# moved, so it was DRAFT again until version 6 is proved
 # on a real model - tests/cases.yaml, positive_poles and negative_poles (D-30).
 #
 # VERSION 7 (2026-11-26, row 5b-2050) - A QUOTED TEXT VALUE KEEPS ITS SPACES.
@@ -58,7 +58,7 @@ capability: SET_FAMILY_TYPE_VALUES
 # display differs says both: "0.92 A (the family shows it rounded as 1 A)".
 # What is written, and how it is checked, is unchanged. Version 7 was PROVEN
 # (the proof block below, kept as the record of what it proved); its C# moved,
-# so it is DRAFT again until version 8 is proved on a real model -
+# so it was DRAFT again until version 8 was proved on a real model -
 # tests/cases.yaml, positive_held_precision and negative_held_precision (D-30).
 version: 8
 source: OFFICIAL

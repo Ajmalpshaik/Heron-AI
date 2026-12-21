@@ -28,8 +28,8 @@ purpose: >
   can say which set they meant.
 
   **"No option" means the Main Model, and it is almost the whole file.** An
-  unbounded Main Model sweep returns nearly every element in the project. Give
-  a category list unless the whole model is genuinely wanted.
+  unbounded Main Model sweep would return nearly every element in the project,
+  so at least one category must be named.
 
   **An element in the OTHER option of the same set is not "missing".** Design
   options are alternatives, so what is not in the option asked for is in a

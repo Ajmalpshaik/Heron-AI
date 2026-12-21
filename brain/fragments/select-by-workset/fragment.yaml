@@ -14,8 +14,8 @@ source: OFFICIAL
 risk: READ
 
 purpose: >
-  Narrows the model to the elements on ONE named user workset, optionally
-  bounded to a list of categories. It is the "show me what is on Linked
+  Narrows the model to the elements on ONE named user workset, in the
+  categories named; at least one must be. It is the "show me what is on Linked
   Models" / "what did the structural team put on their workset" question,
   and it is the set almost every workset clean-up starts from.
 

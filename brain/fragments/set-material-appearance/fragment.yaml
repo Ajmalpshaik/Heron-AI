@@ -10,7 +10,7 @@ kind: action
 domain: revit.elements
 capability: SET_MATERIAL_APPEARANCE
 # VERSION 4 (2026-11-26, the owner's word - "Yes, remove it" - to take his company's name out of Heron):
-# a refusal message's example pattern no longer names the owner's company. Version 3's proof below is kept as the record; DRAFT until the Revit run is done and signed.
+# a refusal message's example pattern no longer names the owner's company. The card was DRAFT until the Revit run was done and signed.
 version: 4
 # VERSION 3, 2026-10-20 - row 5b-1280. The owner saw Prism-152 in the Asset
 # Browser as "Glass (Clear)"; version 2 listed and matched it as "Glass -

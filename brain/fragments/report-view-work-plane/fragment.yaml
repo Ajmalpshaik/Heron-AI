@@ -133,7 +133,8 @@ compatibility-note: >
   SketchPlane.GetPlane and GetPlaneReference, Document.GetElement(Reference),
   Document.ActiveView and BuiltInParameter DATUM_TEXT - present unchanged
   2020 to 2027 with tools/api-surface --members on 2026-11-02, the day the
-  read was first written into REPORT_VIEW_SETTINGS. Not seen in Revit.
+  read was first written into REPORT_VIEW_SETTINGS. Run on Revit
+  2024 on 2026-11-24 (the record above); not run on the other releases.
 
 # ROUTING - the same rows are in SET_VIEW_WORK_PLANE, REPORT_VIEW_SETTINGS
 # and CREATE_PROJECT_REFERENCE_PLANES.

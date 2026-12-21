@@ -43,7 +43,7 @@ risk: MODIFY
 # type included, so a type is changed whole or not at all. The built-in
 # parameter, where the type has it, is version 2's route unchanged. Version 2
 # was PROVEN on 2026-11-02 (the proof block below, kept as the record); its C#
-# moved, so it is DRAFT again until it is run in Revit (D-30). Whether any
+# moved, so it was DRAFT again until it was run in Revit (D-30). Whether any
 # Revit link type can lack the built-in one in practice is not known here.
 
 purpose: >
@@ -161,10 +161,12 @@ tests: tests/
 compatibility-note: >
   One implementation for every release. `RevitLinkType` and
   `WALL_ATTR_ROOM_BOUNDING` are present 2020 through 2027, read with
-  tools/api-surface on 2026-10-14. THAT THE LINK TYPE CARRIES ITS ROOM BOUNDING
-  ON THAT PARAMETER IS NOT YET SEEN ON A MODEL: the type parameter named
-  "Room Bounding" is asked for by name when the built-in one is absent, and a
-  type carrying neither is refused by name. The read-back is the check.
+  tools/api-surface on 2026-10-14. A link type's Room Bounding was set
+  and read back on Revit 2024 on 2026-12-03, in the run recorded above, which
+  does not say whether the built-in parameter or the named one was found: the
+  type parameter named "Room Bounding" is asked for by name when the built-in
+  one is absent, and a type carrying neither is refused by name. The read-back
+  is the check.
   Version 2's RevitLinkType.PathType (get and set) and PathType.Absolute,
   Relative and Server are present 2020 through 2027 - read off RevitAPI.xml in
   the Nice3point reference packages for all eight releases on 2026-10-12, for

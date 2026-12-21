@@ -18,8 +18,8 @@ risk: MODIFY
 # merged into LINK_FAMILY_PARAMETER on 2026-11-01 and refused since. It now
 # names LINK_FAMILY_PARAMETER. Nothing else in the C# moved. Version 1 was
 # PROVEN (the proof block below, kept as the record of what it proved); its
-# implementation's fingerprint moved, so it is DRAFT until NEEDS-CHECKING Group
-# QP, QP8, is run (D-30).
+# implementation's fingerprint moved, so it was DRAFT until NEEDS-CHECKING Group
+# QP, QP8, was run (D-30).
 #
 # WHY IT IS BUILT THIS WAY - comments, not `purpose`, because `purpose` is
 # searched and long text pulls other sentences here.

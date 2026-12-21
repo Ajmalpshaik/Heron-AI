@@ -20,7 +20,8 @@ capability: SET_CURTAIN_WALL_GRID
 # pulled "select every wall of type Curtain Wall" here (5b-329).
 # SIGNED 2026-10-06 by Ajmal PS on the run in Project2 below. It read Revit's
 # layout value 1 back as Fixed Distance, both ways; values 3 and 5 - Maximum and
-# Minimum Spacing - have still not been read back by any proof.
+# Minimum Spacing - were read back later, on Revit 2020, on a curtain system
+# type (NEEDS-CHECKING Group JP, JP2).
 # VERSION 3 (2026-10-29, on the owner's yes in the chat that day - "build the
 # three widenings too" - to the facade plan's "Waiting for the owner's word";
 # that plan was retired 2026-12-03 (WN-35), the facade method holds its routes): a CURTAIN SYSTEM TYPE too, the type Curtain
@@ -444,18 +445,11 @@ compatibility-note: >
 #                                             The curtain system itself is
 #                                             CREATE_CURTAIN_SYSTEM's
 #   "what is the grid spacing on this
-#    curtain system"                       -> NOT HERE - a question never lands
-#                                             on a write (D-86). Nothing reads a
-#                                             curtain system type's settings yet:
-#                                             REPORT_CURTAIN_WALL_TYPE reads a
-#                                             wall type and refuses this name.
-#                                             MEASURED 2026-10-29 on the cloud's
-#                                             trained backend: it reaches that
-#                                             reader, by a tie with this card.
-#                                             The fix is a reader of a curtain
-#                                             system type - REPORT_CURTAIN_WALL_TYPE
-#                                             widened, the owner's word, as it is
-#                                             PROVEN (NEEDS-CHECKING JP17)
+#    curtain system"                       -> REPORT_CURTAIN_WALL_TYPE, which
+#                                             reads a curtain system type too
+#                                             since its version 3
+#                                             (`curtainSystemType`) - a question
+#                                             never lands on a write (D-86)
 #   "change the mullions on this curtain
 #    wall", "set the mullions on this
 #    curtain wall type", "put 50 x 150
@@ -470,10 +464,10 @@ compatibility-note: >
 #                                             (DRAFT at the time,
 #                                             until Group JP)
 #   "which mullions are on this curtain
-#    system"                               -> NOT HERE - a question never lands
-#                                             on a write (D-86). Nothing reads a
-#                                             curtain system type's positions yet
-#                                             (NEEDS-CHECKING JP17)
+#    system"                               -> REPORT_CURTAIN_WALL_TYPE, its
+#                                             `curtainSystemType` (version 3) - a
+#                                             question never lands on a write
+#                                             (D-86)
 #   "change the mullions on just this wall" -> DUPLICATE_TYPE first, then
 #                                             CHANGE_ELEMENT_TYPE, then here on
 #                                             the copy

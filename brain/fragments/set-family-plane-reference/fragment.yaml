@@ -22,7 +22,7 @@ capability: SET_FAMILY_PLANE_REFERENCE
 # became optional (an empty table) so a call may set only subcategories. The
 # identity gained "Subcategory". Back to DRAFT: version 1 was PROVEN on
 # 2026-10-03 (the proof block below, kept as the record of what it proved);
-# its C# moved, so it is DRAFT until NEEDS-CHECKING Group OK is run (D-30).
+# its C# moved, so it was DRAFT until NEEDS-CHECKING Group OK was run (D-30).
 version: 2
 source: OFFICIAL
 risk: MODIFY
