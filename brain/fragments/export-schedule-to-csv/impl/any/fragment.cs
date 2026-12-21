@@ -7,6 +7,13 @@
 // RISK IS PUBLISH. Nothing in the model changes; a file is written that gets
 // emailed to somebody, and one Ctrl+Z does not un-send it.
 //
+// VERSION 2 (2026-12-21) - AN OLD FILE IS NOT A NEW EXPORT. Version 1 counted
+// any file of that name as written, so last week's file - open in Excel, which
+// is what made Revit refuse - came back as this week's. A file that was there
+// before now counts only if this run rewrote it; two schedules whose names
+// clean to one file name get a file each; a schedule handed in twice is
+// written once.
+//
 // THE FILE IS CHECKED ON DISK AFTERWARDS. Revit's Export returns nothing and
 // throws inconsistently, so "it did not throw" is not evidence a file exists -
 // the same read-back the PDF and DWG exports use, for the same reason.
@@ -57,6 +64,9 @@ var rowsWritten = 0;
 
 var handed = 0;
 var schedulesSeen = 0;
+// VERSION 2: the schedules done and the file names used in this run.
+var schedulesDone = new HashSet<ElementId>();
+var stemsUsed = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
 var folder = (exportFolder ?? "").Trim();
 
@@ -102,6 +112,7 @@ foreach (var element in elements)
     var schedule = scheduleBehind(element);
     if (schedule == null) continue;
     schedulesSeen++;
+    if (!schedulesDone.Add(schedule.Id)) continue;
 
     // A schedule name can carry characters a file name cannot.
     var stem = schedule.Name;
@@ -110,7 +121,12 @@ foreach (var element in elements)
         stem = stem.Replace(bad, '_');
     }
 
+    var plainStem = stem;
+    for (var n = 2; !stemsUsed.Add(stem); n++) stem = plainStem + " (" + n + ")";
+
     var expected = System.IO.Path.Combine(folder, stem + ".csv");
+    var wasThere = System.IO.File.Exists(expected);
+    var writtenBefore = wasThere ? System.IO.File.GetLastWriteTimeUtc(expected) : DateTime.MinValue;
 
     var options = new ViewScheduleExportOptions();
     options.FieldDelimiter = delimiter;
@@ -131,8 +147,10 @@ foreach (var element in elements)
             schedule.Name, ex.Message));
     }
 
-    // Checked on disk. Not throwing is not evidence.
-    if (System.IO.File.Exists(expected))
+    // Checked on disk. Not throwing is not evidence - and neither is a file
+    // that was there before this run and has not been written since.
+    var there = System.IO.File.Exists(expected);
+    if (there && (!wasThere || System.IO.File.GetLastWriteTimeUtc(expected) != writtenBefore))
     {
         written.Add(expected);
         try
@@ -141,6 +159,11 @@ foreach (var element in elements)
             rowsWritten += body.NumberOfRows;
         }
         catch { }
+    }
+    else if (there)
+    {
+        missingAfterExport.Add(string.Format("'{0}' - the file at {1} is still the OLD one, it was not "
+            + "rewritten. Close it if it is open in Excel, and export again", schedule.Name, expected));
     }
     else if (!threw)
     {

@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-FAM-012
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,10 +9,23 @@ semantic-identity: "flex the family through these sizes, read the geometry back,
 kind: action
 domain: revit.families
 capability: FLEX_FAMILY
-version: 5
+version: 6
 source: OFFICIAL
 risk: MODIFY
 
+# VERSION 6 (2026-12-21) - THREE FAULTS OF ISSUE #1992, and back to DRAFT.
+#   Row 5b-2254: "A=100; A=150; A=200" - no pipe between - ran as one trial,
+#   used the first value and dropped the others while its line named all three.
+#   A name twice in one trial is refused now, saying a pipe goes between trials.
+#   Row 5b-2242: a flex was rolled back because a solid "is not where it was",
+#   with the before and after printed alike. The two were held to a third of a
+#   thousandth of a millimetre, which a redrawn circle does not meet. They are
+#   held to 0.01 mm, as every labelled size here is, and the solid that is out
+#   is said with how far, on which side.
+#   Row 5b-2246: Revit's "invalid value" named no parameter. The one being
+#   written, and the value, are named.
+# Version 5's proof below is kept as the record; its C# moved, so the card is
+# DRAFT until version 6 is proved (D-30). NOT RUN IN REVIT.
 # VERSION 5 (2026-12-15) - A LABELLED ANGLE'S MISMATCH IS SAID IN DEGREES,
 # and back to DRAFT. FRAGMENT-ISSUES row 5b-2257, issue #2004: seen
 # 2026-12-12 on Revit 2024 flexing a threaded elbow's Angle from 90 to 60,
@@ -102,6 +115,7 @@ contract:
     # between; between trials, a PIPE - "Width=900; Depth=500 | Width=400;
     # Depth=700". Lengths in millimetres - a Duct Size or Pipe Size parameter
     # too, since version 4 - angles in degrees.
+    # One name once in a trial - twice is refused (version 6).
     - name: trials
       type: string
       source: request

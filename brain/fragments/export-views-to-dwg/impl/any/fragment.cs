@@ -1,5 +1,13 @@
 // NOT STANDALONE. Assumes `doc`, `views`, `folder` and `setupName` are in
-// scope; leaves `created`, `refused` and `wouldOverwrite` behind.
+// scope; leaves `created`, `refused`, `wouldOverwrite` and `notExported`
+// behind.
+//
+// VERSION 2 (2026-12-21) - EVERY VIEW GETS ITS OWN FILE, AND EVERY FILE IS
+// LOOKED FOR. Version 1 named a file from the view's name alone, so two sheets
+// called "Details", or the floor plan and the ceiling plan of "Level 1", were
+// written to one file and counted as two. A view Revit refuses to export threw
+// and took the whole answer with it, after some files were already on disk. And
+// `created` was Revit's word, not the drive's.
 //
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16). It does not need one to write
 // files, and it does not open one.
@@ -25,6 +33,7 @@
 
 var created = new List<string>();
 var wouldOverwrite = new List<string>();
+var notExported = new List<string>();
 string refused = null;
 
 var target = (folder ?? "").Trim();
@@ -68,34 +77,78 @@ else
     {
         var options = settings.GetDWGExportOptions();
 
+        Func<string, string> asFileName = text =>
+        {
+            var clean = string.IsNullOrEmpty(text) ? "view" : text;
+            foreach (var bad in System.IO.Path.GetInvalidFileNameChars()) clean = clean.Replace(bad, '-');
+            return clean;
+        };
+
+        // VERSION 2: the names that repeat in THIS run. Only those are changed,
+        // so a drawing whose name is its own keeps the file name it had.
+        var repeats = new HashSet<string>(
+            views.Where(v => v != null)
+                 .GroupBy(v => asFileName(v.Name), StringComparer.OrdinalIgnoreCase)
+                 .Where(g => g.Select(v => v.Id).Distinct().Count() > 1)
+                 .Select(g => g.Key),
+            StringComparer.OrdinalIgnoreCase);
+        var taken = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var done = new HashSet<ElementId>();
+
         foreach (var view in views)
         {
-            if (view == null) continue;
+            if (view == null || !done.Add(view.Id)) continue;
 
             // Revit builds the file name from the view; this mirrors the
             // commonest form so the overwrite check is looking at the right
             // names. It is a prediction, not a guarantee - which is why the
             // report says "would overwrite" rather than "overwrote".
-            var stem = view.Name ?? "view";
-
-            foreach (var bad in System.IO.Path.GetInvalidFileNameChars())
-                stem = stem.Replace(bad, '-');
+            var stem = asFileName(view.Name);
+            if (repeats.Contains(stem))
+            {
+                var sheet = view as ViewSheet;
+                stem = sheet != null
+                    ? asFileName(sheet.SheetNumber + " - " + view.Name)
+                    : asFileName(view.Name + " - " + view.ViewType);
+            }
+            var plain = stem;
+            for (var n = 2; !taken.Add(stem); n++) stem = plain + " (" + n + ")";
 
             var full = System.IO.Path.Combine(target, stem + ".dwg");
-            if (System.IO.File.Exists(full)) wouldOverwrite.Add(full);
+            var wasThere = System.IO.File.Exists(full);
+            var writtenBefore = wasThere ? System.IO.File.GetLastWriteTimeUtc(full) : DateTime.MinValue;
+            if (wasThere) wouldOverwrite.Add(full);
 
             // One view per call, so one file per drawing. Handing Revit the
             // whole set merges them into a single DWG, which nobody wants.
             var one = new List<ElementId>();
             one.Add(view.Id);
 
-            if (doc.Export(target, stem, one, options)) created.Add(full);
+            // VERSION 2: one view Revit will not take costs that view, never the
+            // answer about the files already written.
+            var said = false;
+            string why = null;
+            try { said = doc.Export(target, stem, one, options); }
+            catch (Exception ex) { why = ex.Message; }
+
+            // VERSION 2: looked for on disk. A file that was there before
+            // counts only if this run rewrote it.
+            var fresh = System.IO.File.Exists(full)
+                && (!wasThere || System.IO.File.GetLastWriteTimeUtc(full) != writtenBefore);
+
+            if (fresh) { created.Add(full); continue; }
+            notExported.Add(string.Format("'{0}' - {1}", view.Name,
+                why != null ? "Revit refused it: " + why
+                : wasThere ? "the file at " + full + " is still the OLD one, it was not rewritten. Is it open in another program?"
+                : said ? "Revit said it was exported and there is no file at " + full
+                : "Revit exported nothing and gave no reason. A schedule or a view template cannot go to DWG"));
         }
 
         if (created.Count == 0)
         {
             refused = "Revit exported nothing. A schedule and a template cannot go to "
-                    + "DWG, and neither can a view that is not on a sheet in some setups";
+                    + "DWG, and neither can a view that is not on a sheet in some setups"
+                    + (notExported.Count == 0 ? "" : ". " + string.Join("; ", notExported.Take(5)));
         }
     }
 }

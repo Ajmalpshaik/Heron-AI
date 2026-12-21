@@ -48,7 +48,19 @@ positive:
       two locks in one call - the profile line and the revolve's axis - and a
       second run says both are already locked, nothing new
 
+  # NAMED BY NUMBER (2026-12-21, issue #2029) - NOT RUN IN REVIT.
+  - given: >
+      the first case above again on a fresh copy, `form` given as the NUMBER
+      Revit's Manage > Select by ID shows for the form, not its unique id
+    expect: the same locks as by the unique id - the version before refused every number
+
 negative:
+  # NAMED BY NUMBER (2026-12-21, issue #2029) - NOT RUN IN REVIT.
+  - given: '`form` = 999999999, a number no element of this family has'
+    expect: >
+      refused naming 999999999 and both kinds of id it takes, and nothing
+      locked
+
   - given: >
       ALL OR NOTHING - the sweep, planes "Ring Left, Spigot Y": "Ring Left"
       has a path line on it, "Spigot Y" (Y 100) has none

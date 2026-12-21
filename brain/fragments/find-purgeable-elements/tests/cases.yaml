@@ -32,7 +32,22 @@ positive:
       none of them reported - the count reads GetTypeId on EVERY placed
       element, not only FamilyInstances
 
+  # VERSION 4, added 2026-12-21 (row 5b-2265). NOT RUN IN REVIT. Refused as
+  # "No category here is named family" on version 3.
+  - given: >
+      Revit 2024 or later, a project with loaded families nothing uses, run
+      once with categories empty and again with categories "Family"
+    expect: >
+      the second run hands on exactly the elements the first counted under
+      "Family", and nothing of any category
+
 negative:
+  # VERSION 4, added 2026-12-21. NOT RUN IN REVIT.
+  - given: 'categories "Doors, Wndows"'
+    expect: >
+      the unused doors as before, and a finding naming "wndows" as not looked
+      for. Version 3 answered for the doors alone and said nothing
+
   - given: 'categories "No Such Category"'
     expect: >
       refused as no such category; no elements

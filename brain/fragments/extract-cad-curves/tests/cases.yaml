@@ -21,7 +21,20 @@ positive:
       coordinates lists six segments in millimetres; created empty - nothing
       drawn (version 2)
 
+  # VERSION 3 (2026-12-21) - NOT RUN IN REVIT.
+  - given: 'a DWG layer "M-EQPT" holding four lines and one full CIRCLE, named'
+    expect: >
+      five created, the circle whole. With listOnly true, the four lines by
+      their ends and the circle by its centre and radius. Version 2 stopped
+      with an error on the circle, both ways
+
 negative:
+  # VERSION 3 (2026-12-21) - NOT RUN IN REVIT.
+  - given: a DWG whose doors are all BLOCKS on layer "A-DOOR"
+    expect: >
+      the number of blocks said, and that what is inside them was not read.
+      Version 2 answered as if the layer held nothing
+
   - given: '"a-wall" named in lower case, when the DWG layer is "A-WALL"'
     expect: >
       refused for that layer, with the real names listed, and nothing created.

@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-FAM-012
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 # PROMOTED 2026-12-19 ON AJMAL PS'S STANDING WORD (signing in his name, 2026-12-03;
 # "you can make it proven in this chat", 2026-12-19): version 8 proved on Revit 2024,
 # session 48708, add-in 0.5.0.0, scratch copy of rme_basic_sample_family - both legs
@@ -75,7 +75,19 @@ capability: LABEL_FAMILY_RADIUS
 # radial or diameter dimension is Group TD1's probe, owed; the words are true
 # either way. What is labelled is unchanged; no need or output changed.
 # Written with no Revit running: nothing here has run.
-version: 8
+# VERSION 9 (2026-12-21, rows 5b-2284, 5b-2238 and 5b-2278; issues #2036, #1993,
+# #2029) - A PARAMETER WITH A FORMULA IN ONE CALL, and back to DRAFT. On the
+# owner's gate valve (2026-12-17, Revit 2024) a radius with a formula took four
+# tools to label, and on a fire-fighting family (2026-12-10) a circle drawn at
+# 196.6 rolled back against a formula giving 196.5625. The formula is now set
+# aside, the size labelled as drawn, and the formula put back and read back.
+# Any amount for an extrusion whose circles are one size and for a 2D arc; half
+# a millimetre for the rest, whose size meant is told by the value. `form` also
+# takes the number Revit prints. A parameter with no formula takes version 8's
+# path unchanged; no need or output was added. The proof below is kept as the
+# record of what version 8 proved; the C# moved, so the card is DRAFT until
+# this version is proved (D-30). NOT RUN IN REVIT.
+version: 9
 source: OFFICIAL
 risk: MODIFY
 
@@ -175,19 +187,20 @@ purpose: >
   the one whose size the parameter already holds (half of it, for a diameter),
   and a form with none is refused, listing the sizes it has.
 
-  **A PARAMETER WITH A FORMULA: THE RECIPE** (written 2026-12-18 from the
-  owner's gate valve of 2026-12-17, Revit 2024 - row 5b-2284). A parameter
+  **A PARAMETER WITH A FORMULA** (version 9, row 5b-2284). A parameter
   driven by a formula - `Cap Radius = Nominal Diameter / 2` - often does not
-  hold the circle's present size, so it is refused here, and Revit will not
-  let a value be typed into it. Do it in four steps, each a tool (the owner's
-  way, not yet run as one chain by Heron): (1) SET_FAMILY_FORMULA (PROVEN,
-  version 4) with an empty formula, which clears it - the text kept to put back;
+  hold the circle's present size, and Revit will not let a value be typed
+  into it. For an extrusion whose circles are all one size, and a 2D arc,
+  this card sets the formula aside, labels the size as drawn, puts the
+  formula back and reads it all again - the circle then follows it, and the
+  answer says from what size to what. On any other form only a rounding
+  difference, under half a millimetre, is taken up that way; beyond it the
+  call is refused with the four steps, each a tool: (1) SET_FAMILY_FORMULA
+  with an empty formula, which clears it - the text kept to put back;
   (2) SET_FAMILY_TYPE_VALUES with the parameter at the sketch's present size
-  (half of it for a radius label); (3) this card, which now finds it
-  holding the size; (4) SET_FAMILY_FORMULA with the formula back - the
-  circle then follows it. This card does not do the four itself yet: that
-  is row 5b-2284, owed with a Revit run. A round label cannot reuse a
-  parameter that already labels a STRAIGHT dimension - make a second one.
+  (half of it for a radius label); (3) this card; (4) SET_FAMILY_FORMULA with
+  the formula back. A round label cannot reuse a parameter that already
+  labels a STRAIGHT dimension - make a second one.
 
   **ONE LABEL PER PARAMETER**, as LABEL_FAMILY_DIMENSION: a second dimension
   driving the same parameter fights the first.
@@ -212,14 +225,16 @@ contract:
       type: Document
     - name: uidoc
       type: UIDocument
-    # The round form, by the id its form tool gave back, or `selected`.
+    # The round form, by its id - the number Revit prints or the unique id its
+    # form tool gave back (version 9) - or `selected`.
     # Version 6: a detail or symbolic line that is an arc, by the id its draw
     # tool gave back, too.
     - name: form
       type: string
       source: request
     # The length parameter to label with - "Neck Diameter". It must already
-    # hold the size: SET_FAMILY_TYPE_VALUES first.
+    # hold the size: SET_FAMILY_TYPE_VALUES first - or have a formula (version
+    # 9, see the purpose).
     - name: parameterName
       type: string
       source: request
@@ -392,7 +407,10 @@ compatibility-note: >
   and `SketchPlane`, `Element.OwnerViewId`, `Arc.Radius`, `Center`,
   `XDirection`, `Curve.IsBound`, `View.SketchPlane` and `ViewDirection` read
   the same 2020 through 2027 (`tools/api-surface --members --inherited`,
-  2026-11-11).
+  2026-11-11). Version 9's `FamilyParameter.IsDeterminedByFormula` and
+  `Formula`, `FamilyManager.SetFormula` and `Set(FamilyParameter, double)`
+  compile on every release claimed (2026-12-21); an element id is a whole
+  number to 2023 and a long one from 2024.
 
 # ROUTING - see SET_FAMILY_SETTINGS for the whole family-building table.
 #

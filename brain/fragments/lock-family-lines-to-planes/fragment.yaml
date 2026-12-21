@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-FAM-012
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,13 @@ semantic-identity: "lock a 2D family's lines and filled region edges to named pl
 kind: action
 domain: revit.families
 capability: LOCK_FAMILY_LINES_TO_PLANES
-version: 3
+# VERSION 4 (2026-12-21, row 5b-2278, issue #2029) - THE LINES BY EITHER
+# ID: the number Revit's Select by ID and Heron's reads print, or the unique
+# id. Only the unique id was read before, so a number named nothing. What is
+# locked is unchanged. The proof below is kept as the record of what version
+# 3 proved; the C# moved, so the card is DRAFT until this version is proved
+# (D-30). NOT RUN IN REVIT.
+version: 4
 source: OFFICIAL
 risk: MODIFY
 
@@ -72,8 +78,9 @@ contract:
       type: Document
     - name: uidoc
       type: UIDocument
-    # The detail lines, symbolic lines and filled regions, by unique id with
-    # commas between, `selected`, or `all`.
+    # The detail lines, symbolic lines and filled regions, by id with commas
+    # between - the number Revit prints, or the unique id - `selected`, or
+    # `all`.
     - name: lines
       type: string
       source: request

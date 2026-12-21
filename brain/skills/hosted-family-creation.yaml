@@ -149,7 +149,7 @@ purpose: |
      never from the edge of a form.
      -> CREATE_REFERENCE_PLANES (PROVEN); SET_FAMILY_PLANE_REFERENCE (PROVEN),
         with Heron's default gray for the planes the build adds;
-        LABEL_FAMILY_DIMENSION (PROVEN).
+        LABEL_FAMILY_DIMENSION (DRAFT).
   2. A plane that a reference line would carry.
      -> no Heron tool yet (family-creation Stage 2 item 3): a part that swings
         about a pivot is drawn by the modeller by hand.
@@ -167,7 +167,7 @@ purpose: |
 
   STAGE 5 - DIMENSIONS AND PARAMETRIC CONTROL
   family-creation Stage 5 holds: each form locked to its planes.
-     -> LOCK_FORM_TO_PLANES (PROVEN); LABEL_FAMILY_RADIUS (PROVEN) for a round
+     -> LOCK_FORM_TO_PLANES (DRAFT); LABEL_FAMILY_RADIUS (DRAFT) for a round
         size; LINK_FAMILY_PARAMETER (DRAFT) for a form's own field.
 
   STAGE 6 - WHAT IS CUT OUT OF THE HOST, VOIDS AND ARRAYS
@@ -180,7 +180,7 @@ purpose: |
         and every placement cuts its own host.
   2. A cut that must RESIZE with a parameter.
      -> CREATE_FAMILY_FORMS (PROVEN), a void row, locked to its planes with
-        LOCK_FORM_TO_PLANES (PROVEN). A floor- or roof-based family has no
+        LOCK_FORM_TO_PLANES (DRAFT). A floor- or roof-based family has no
         opening call at all: its cut is always a void.
   3. Make the void cut the template's host.
      -> no Heron tool yet: THE MODELLER CUTS IT BY HAND BEFORE LOADING. A void
@@ -230,7 +230,7 @@ purpose: |
   1. Keep a nested symbol readable in plan on a wall.
      -> SET_FAMILY_SETTINGS (PROVEN), Maintain Annotation Orientation.
      -> PLACE_FAMILY_INSTANCES (PROVEN),
-        LOCK_NESTED_FAMILY_TO_PLANES (PROVEN), LINK_FAMILY_PARAMETER (DRAFT);
+        LOCK_NESTED_FAMILY_TO_PLANES (DRAFT), LINK_FAMILY_PARAMETER (DRAFT);
         ADD_FAMILY_TYPE_PARAMETER (PROVEN) where the types choose the nested
         part's type, through revit_change - never a by-hand step as the plan
         (family-creation, the owner's standing rules).
@@ -259,7 +259,7 @@ purpose: |
 
   STAGE 11 - FLEX TESTING
   family-creation Stage 11 holds.
-     -> FLEX_FAMILY (PROVEN), at sizes really different and not square; the
+     -> FLEX_FAMILY (DRAFT), at sizes really different and not square; the
         opening and the voids must move with their planes.
 
   STAGE 12 - PROJECT TESTING

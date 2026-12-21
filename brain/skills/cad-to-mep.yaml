@@ -91,7 +91,7 @@ purpose: |
 
   STAGE 1 - UNDERSTAND THE DRAWING
   1. SURVEY THE LAYERS - NOTHING DRAWN.
-     -> EXTRACT_CAD_CURVES (PROVEN, MODIFY risk), with the CAD selected and
+     -> EXTRACT_CAD_CURVES (DRAFT, MODIFY risk), with the CAD selected and
         NO layer named, through revit_change with dry_run=true: it lists
         every layer and how many objects each holds, and creates nothing.
         Layer names are matched exactly, case and all, so every name used

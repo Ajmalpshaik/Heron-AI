@@ -135,9 +135,9 @@ purpose: |
   family-creation Stages 2 to 6 hold - planes, labels, forms locked to
   planes, subcategories, voids - with THE OPENING THE LIGHT LEAVES BY.
      -> CREATE_REFERENCE_PLANES (PROVEN), SET_FAMILY_PLANE_REFERENCE
-        (PROVEN), LABEL_FAMILY_DIMENSION (PROVEN); EXTRUDE_BETWEEN_PLANES
-        (PROVEN), CREATE_FAMILY_FORMS (PROVEN), LOCK_FORM_TO_PLANES (PROVEN),
-        LABEL_FAMILY_RADIUS (PROVEN); SET_FAMILY_FORM_SUBCATEGORY (PROVEN);
+        (PROVEN), LABEL_FAMILY_DIMENSION (DRAFT); EXTRUDE_BETWEEN_PLANES
+        (PROVEN), CREATE_FAMILY_FORMS (PROVEN), LOCK_FORM_TO_PLANES (DRAFT),
+        LABEL_FAMILY_RADIUS (DRAFT); SET_FAMILY_FORM_SUBCATEGORY (PROVEN);
         COMBINE_FAMILY_FORMS (DRAFT), ARRAY_FAMILY_FORMS (DRAFT).
      * A recessed fixture's cut in the ceiling is hosted-family-creation
        Stage 6: CREATE_OPENING (PROVEN) for a fixed size; a void the
@@ -164,7 +164,7 @@ purpose: |
   family-creation Stage 8 holds. A light adds:
   1. ONE LIGHT SOURCE PER FAMILY: more lights are nested fixtures.
      -> PLACE_FAMILY_INSTANCES (PROVEN), in the fixture family;
-        LOCK_NESTED_FAMILY_TO_PLANES (PROVEN); ADD_FAMILY_TYPE_PARAMETER
+        LOCK_NESTED_FAMILY_TO_PLANES (DRAFT); ADD_FAMILY_TYPE_PARAMETER
         (PROVEN) where the types choose a nested fixture's type, through
         revit_change - never a by-hand step as the plan (family-creation, the
         owner's standing rules).
@@ -230,7 +230,7 @@ purpose: |
 
   STAGE 11 - FLEX TESTING
   family-creation Stage 11 holds.
-     -> FLEX_FAMILY (PROVEN): the body, and the light's position below the
+     -> FLEX_FAMILY (DRAFT): the body, and the light's position below the
         opening at every size.
 
   STAGE 12 - PROJECT TESTING

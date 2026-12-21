@@ -133,7 +133,7 @@ purpose: |
      -> CHECK_MODEL_STANDARDS (PROVEN). A section with no rule answers NOT
         CHECKED, never zero.
   5. WHAT PURGE WOULD OFFER: every category.
-     -> FIND_PURGEABLE_ELEMENTS (PROVEN), categories empty for every
+     -> FIND_PURGEABLE_ELEMENTS (DRAFT), categories empty for every
         category: the unused elements by category and by name, the families
         with nothing placed, and - as reports by name - unused group
         definitions, images, view templates and view filters. `heldBack`
@@ -222,14 +222,14 @@ purpose: |
   9. Revit 2024 and later, where step 5 hands its elements on. Deleting
      anything can leave a type, a material or a family unused, so purging
      before steps 7 and 8 leaves work behind.
-     -> FIND_PURGEABLE_ELEMENTS (PROVEN) again, right before, then
+     -> FIND_PURGEABLE_ELEMENTS (DRAFT) again, right before, then
         DELETE_ELEMENTS (PROVEN) through revit_change with dry_run=true and
         expect_from="find-purgeable-elements" - Revit's own count of what
         the purge takes, tried and put back, as in step 7 (Q-105). Read the
         modeller the names by category, what is held back and that count;
         get their yes for THIS purge, naming what goes (Constitution
         Article 7).
-     -> FIND_PURGEABLE_ELEMENTS (PROVEN) again, then DELETE_ELEMENTS
+     -> FIND_PURGEABLE_ELEMENTS (DRAFT) again, then DELETE_ELEMENTS
         (PROVEN), through revit_change, with
         expect_from="find-purgeable-elements" - the find run straight before
         it - and expectedCount= the dry run's `deleted` count, the number
@@ -248,7 +248,7 @@ purpose: |
       which warnings went, which stayed, how many extras and unused elements
       are left. The calls not failing is not the proof.
       -> READ_MODEL_WARNINGS (PROVEN), FIND_DUPLICATE_ELEMENTS (PROVEN),
-         FIND_PURGEABLE_ELEMENTS (PROVEN), as in the audit.
+         FIND_PURGEABLE_ELEMENTS (DRAFT), as in the audit.
       * One Undo in Revit puts one change back - never a second change to
         reverse the first.
 

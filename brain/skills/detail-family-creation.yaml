@@ -110,7 +110,7 @@ purpose: |
   -> CREATE_REFERENCE_PLANES (PROVEN) on every edge a size moves;
      SET_FAMILY_PLANE_REFERENCE (PROVEN), with Heron's default plane colours
      (CREATE_LINE_STYLE, PROVEN, for the gray subcategory); and
-     LABEL_FAMILY_DIMENSION (PROVEN) between them.
+     LABEL_FAMILY_DIMENSION (DRAFT) between them.
 
   STAGE 3 - LINES AND FILLS
   1. The lines.
@@ -126,7 +126,7 @@ purpose: |
         through its API only from 2024; before that a filled region type with
         its Masking box ticked hides what is behind it the same way.
   4. What item 1 cannot lock.
-     -> LOCK_FAMILY_LINES_TO_PLANES (PROVEN): lines already drawn, a SLANTED
+     -> LOCK_FAMILY_LINES_TO_PLANES (DRAFT): lines already drawn, a SLANTED
         line - an arrow head's edge - whose ENDS sit on planes crossing it, and
         every filled region's edges. Each end on a plane is locked to it, so
         the slanted line re-draws between planes a length moves.
@@ -167,12 +167,12 @@ purpose: |
      view is not on any card; where it is refused, the modeller looks.
   3. FLEX it at two really different sizes - for a line-based detail, two
      lengths.
-     -> FLEX_FAMILY (PROVEN): it measures every labelled dimension against
+     -> FLEX_FAMILY (DRAFT): it measures every labelled dimension against
         its parameter, and solids, which a 2D family has none of - so it does
         NOT show that the lines followed. For that: SET_FAMILY_TYPE_VALUES
         (PROVEN) to the second size, REPORT_FAMILY_FORMS which=2d again - the
         ends where the planes now are - and LOCK_FAMILY_LINES_TO_PLANES
-        (PROVEN) run again, every lock said as already there (row 5b-1493);
+        (DRAFT) run again, every lock said as already there (row 5b-1493);
         then the real values back.
   4. Parameters and labels: REPORT_FAMILY_PARAMETERS (PROVEN), and
      REPORT_FAMILY_LABELS (PROVEN) where there are labels.

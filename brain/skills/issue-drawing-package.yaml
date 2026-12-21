@@ -160,7 +160,7 @@ purpose: |
   can tell a new file from an old one.
   8. PDF, when asked for. REVIT 2022 AND LATER ONLY.
      -> FIND_SHEETS (PROVEN) again, then
-     -> EXPORT_SHEETS_TO_PDF (PROVEN) with the exportFolder the modeller
+     -> EXPORT_SHEETS_TO_PDF (DRAFT) with the exportFolder the modeller
         gives and combinedFileName - one name for one combined file -
         expect_from naming the find. Its `exported` are the files found on
         disk afterwards; `notExported` and `folderProblem` are read out,
@@ -179,7 +179,7 @@ purpose: |
         project holds, and the modeller says which: the setup carries the
         office's layers, and its absence is a refusal, never Revit's
         defaults. Then
-     -> EXPORT_VIEWS_TO_DWG (PROVEN) with views the sheets, each by its
+     -> EXPORT_VIEWS_TO_DWG (DRAFT) with views the sheets, each by its
         NAME - "DrawingSheet: <name>" when a plan shares it, never its
         number - the folder and that setupName.
      * The card names a file it replaced in `wouldOverwrite` and exports all

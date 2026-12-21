@@ -43,6 +43,16 @@ negative:
       linked 0, notAttached EMPTY, alreadyLinked naming the file - a file left
       out is never read as a link that did not attach. NOT RUN
 
+  # 2026-12-21, NOT RUN IN REVIT.
+  - given: >
+      a fresh scratch project, paths a .rvt that shares no coordinates with
+      it, placement shared; then the same file again with placement origin
+    expect: >
+      if Revit refuses the first, its line reads "Revit would not place the
+      link by shared coordinates - ... Nothing of it was left in Manage
+      Links", Manage Links lists nothing, and the second run LINKS it -
+      never "Already linked, left out". If Revit places it anyway, record that
+
   - given: the same folder straight after
     expect: >
       linked 0 and alreadyLinked naming all three - nothing linked twice

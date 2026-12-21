@@ -3,6 +3,12 @@
 //
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16).
 //
+// VERSION 3 (2026-12-21) - A TAG BENT BY THE SECOND ROUTE IS COUNTED BENT. When
+// Revit keeps the end elsewhere the corner is rebuilt over it, and version 2
+// then compared the result with the corner it had given up: bent, and reported
+// refused. The shoulder now points at a thing that gives a point as well as at
+// a run, and a tag given up on gets its leader end put back.
+//
 // THE ELBOW IS IGNORED WHILE THE LEADER END IS ATTACHED.
 //
 // With an attached end Revit owns the leader's shape: setting an elbow returns
@@ -125,7 +131,15 @@ foreach (var element in elements)
         try { end = spatial.LeaderEnd; } catch { }
     }
 
-    if (head == null || end == null) { noLeader.Add(element.Id); continue; }
+    // VERSION 3: a tag given up on has its end put back as it was, or is named.
+    Action putBack = () =>
+    {
+        if (independent == null) return;
+        try { independent.LeaderEndCondition = wasCondition; }
+        catch { if (wasCondition != LeaderEndCondition.Free) endsLeftFree.Add(element.Id); }
+    };
+
+    if (head == null || end == null) { putBack(); noLeader.Add(element.Id); continue; }
 
     // THE ELBOW IS BUILT FROM BOTH ENDS AT ONCE, and that is the whole of
     // what makes an L rather than a stub with a diagonal hanging off it.
@@ -242,6 +256,8 @@ foreach (var element in elements)
         double pick = Math.Abs(toP0) >= Math.Abs(toP1) ? toP0 : toP1;
         if (pick < 0) side = -1.0;
     }
+    // VERSION 3: a room, a terminal, a piece of equipment - no run, but a side.
+    else if ((anchor - head).DotProduct(right) < 0) side = -1.0;
 
     // Level with the head, one shoulder to the side: the horizontal leg.
     var elbow = head + right * (stub * side);
@@ -273,7 +289,7 @@ foreach (var element in elements)
             independent.LeaderElbow = elbow;
 #else
             var references = independent.GetTaggedReferences();
-            if (references == null || references.Count == 0) { refused.Add(element.Id); continue; }
+            if (references == null || references.Count == 0) { putBack(); refused.Add(element.Id); continue; }
             // END FIRST, THEN THE CORNER. Moving the start can disturb a
             // corner already set, so the corner is written last and is what
             // the read-back below checks.
@@ -288,7 +304,10 @@ foreach (var element in elements)
         }
         endsMoved++;
     }
-    catch { refused.Add(element.Id); continue; }
+    catch { putBack(); refused.Add(element.Id); continue; }
+
+    // VERSION 3: the corner the read-back at the end is held against.
+    var cornerNow = elbow;
 
     // PUT THE CONDITION BACK, and do not assume the shape survived it.
     // Re-attaching hands the end back to Revit, which may move it off the
@@ -382,6 +401,7 @@ foreach (var element in elements)
             {
                 legStillTrue++;
                 cornerMovedToEnd++;
+                cornerNow = elbowAtEnd;
             }
             else legWentDiagonal.Add(element.Id);
         }
@@ -406,6 +426,6 @@ foreach (var element in elements)
     }
     catch { }
 
-    if (now != null && now.IsAlmostEqualTo(elbow)) bent++;
+    if (now != null && now.IsAlmostEqualTo(cornerNow)) bent++;
     else refused.Add(element.Id);
 }
