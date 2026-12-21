@@ -390,8 +390,8 @@ namespace Heron.KeepQuestion.TestHost
             Check(publish.Contains("12:05") && publish.Contains("an export, a save or a sync is always asked"),
                   "the box says why it is up for a publish, naming the grant's time");
             Check(HeronKeepGrant.WhyAskedAgain(HeronKeepGrant.AlwaysAsked, "12:05", false)
-                      .Contains("a tool that has never been proved is always asked"),
-                  "and for a DRAFT's one run");
+                      .Contains("a tool being tried once is always asked"),
+                  "and for a tool being tried once");
             Check(HeronKeepGrant.WhyAskedAgain(HeronKeepGrant.NoGrant, null, false) == null
                   && HeronKeepGrant.WhyAskedAgain(HeronKeepGrant.Covered, "12:05", false) == null,
                   "with no grant in play the box says nothing about one");
@@ -468,8 +468,13 @@ namespace Heron.KeepQuestion.TestHost
             var note = HeronKeepGrant.KeepRestNote("CREATE_EXTRUSION");
             Check(note.Contains("\"Heron: CREATE_EXTRUSION\"") && note.Contains("10 minutes")
                   && note.Contains("its own undo step")
-                  && note.Contains("An export, a save or a sync, and a tool that has never been proved, are still asked"),
+                  && note.Contains("An export, a save or a sync, and a tool being tried once, are still asked"),
                   "its second line: this undo step, ten minutes, each its own undo step, and what is still asked");
+            // D-249: a tool's status asks nothing, so an unproven tool run the
+            // ordinary way IS kept under the grant - row 5b-2302.
+            Check(!note.Contains("proved") && !HeronKeepGrant.ChoseKeepRest().Contains("proved")
+                  && HeronKeepGrant.ChoseKeepRest().Contains("a tool being tried once, are still asked"),
+                  "and no line says an unproven tool is always asked - its status asks nothing (D-249)");
             var kept = HeronKeepGrant.KeptSentence("12:05");
             Check(kept.Contains("WITHOUT ASKING") && kept.Contains("12:05")
                   && kept.Contains(HeronKeepGrant.KeepRestLink),

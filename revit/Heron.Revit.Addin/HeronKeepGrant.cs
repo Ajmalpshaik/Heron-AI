@@ -43,7 +43,7 @@ namespace Heron.Revit.Addin
     ///   * Revit closes - it is held in memory only, never in heron.config.
     ///
     /// IT NEVER COVERS a publish - an export, a save, a sync, which Discard
-    /// cannot take back - or a DRAFT's one run (D-119). Decide is told, and
+    /// cannot take back - or a tool being tried once (D-119's "ask"). Decide is told, and
     /// answers AlwaysAsked: the box is shown, and the grant stands for the
     /// change after.
     ///
@@ -67,7 +67,7 @@ namespace Heron.Revit.Addin
         public const string Covered = "covered";
 
         /// <summary>
-        /// The grant's chat and model, but a publish or a DRAFT's one run:
+        /// The grant's chat and model, but a publish or a tool being tried once:
         /// asked, and the grant stands.
         /// </summary>
         public const string AlwaysAsked = "always asked";
@@ -160,7 +160,7 @@ namespace Heron.Revit.Addin
         /// first - a PC clock put back would otherwise stretch ten minutes into
         /// an hour, and the safe answer to a clock nobody can trust is to ask.
         /// </summary>
-        /// <param name="alwaysAsked">A publish, or a DRAFT's one run.</param>
+        /// <param name="alwaysAsked">A publish, or a tool being tried once.</param>
         /// <param name="grantedAt">The HH:MM of the grant this was decided
         /// against - also of one this call ended - or null with none.</param>
         public string Decide(string client, string document, bool alwaysAsked, DateTime nowUtc,
@@ -251,13 +251,23 @@ namespace Heron.Revit.Addin
             _grantedAt = null;
         }
 
+        /// <summary>
+        /// The one kind of run the grant never covers besides a publish: a
+        /// tool sent to be tried once ("apply": "ask"). NOT "a tool that has
+        /// never been proved", which these lines said until 2026-12-21: since
+        /// D-249 a tool's status asks nothing, so an unproven tool run the
+        /// ordinary way is kept under the grant like any other - and the box
+        /// told the modeller the opposite (row 5b-2302).
+        /// </summary>
+        private const string TriedOnce = "a tool being tried once";
+
         /// <summary>The third link's second line.</summary>
         public static string KeepRestNote(string name)
         {
             return "Keep this one as \"Heron: " + Named(name) + "\". This chat's next changes to "
                  + "this model are then kept without this box, until " + Minutes()
                  + " minutes pass with none. Each is still its own undo step. An export, a save "
-                 + "or a sync, and a tool that has never been proved, are still asked.";
+                 + "or a sync, and " + TriedOnce + ", are still asked.";
         }
 
         /// <summary>
@@ -278,7 +288,7 @@ namespace Heron.Revit.Addin
             return "You were asked in Revit and pressed KEEP, AND KEEP THE REST OF THIS JOB WITHOUT "
                  + "ASKING after seeing the result: this chat's next changes to this model are kept "
                  + "without the box until " + Minutes() + " minutes pass with none. An export, a "
-                 + "save or a sync, and a tool that has never been proved, are still asked.";
+                 + "save or a sync, and " + TriedOnce + ", are still asked.";
         }
 
         /// <summary>
@@ -288,7 +298,7 @@ namespace Heron.Revit.Addin
         /// </summary>
         /// <param name="decided">What Decide answered.</param>
         /// <param name="grantedAt">Decide's grantedAt.</param>
-        /// <param name="publish">A publish, rather than a DRAFT's one run -
+        /// <param name="publish">A publish, rather than a tool being tried once -
         /// only read for AlwaysAsked.</param>
         public static string WhyAskedAgain(string decided, string grantedAt, bool publish)
         {
@@ -297,7 +307,7 @@ namespace Heron.Revit.Addin
             {
                 case AlwaysAsked:
                     return given + ", and that still stands for this chat's next change - but "
-                         + (publish ? "an export, a save or a sync" : "a tool that has never been proved")
+                         + (publish ? "an export, a save or a sync" : TriedOnce)
                          + " is always asked.";
                 case EndedIdle:
                     return given + ". That has ended: " + Reason(EndedIdle) + ".";
