@@ -4688,7 +4688,24 @@ def cmd_validate(name, session=None, in_document=None, cross=None, negative_in=N
 
 
 def _prompt():
-    """input() on both Pythons. Its own function so the tests can stand in for it."""
+    """input() on both Pythons. Its own function so the tests can stand in for it.
+
+    NOBODY AT THE KEYBOARD MEANS NO WAIT. When standard input is not a terminal
+    - a chat's shell, a background job, a pipe - no person can press Enter, and
+    input() on an open pipe waits for ever. On 2026-12-21 a validate run with no
+    negative leg sat 10+ minutes after Revit had answered, and read as the
+    fragment hanging in Revit. EOFError is what every caller already treats as
+    "skipped", so the record says NOT ESTABLISHED rather than waiting.
+    """
+    stdin = sys.stdin
+    try:
+        interactive = stdin is not None and stdin.isatty()
+    except (AttributeError, ValueError):
+        interactive = False
+    if not interactive:
+        print("(no keyboard here - standard input is not a terminal, so this does")
+        print(" not wait. Give the negative leg as --negative-set or --negative-in.)")
+        raise EOFError("standard input is not a terminal")
     try:
         return raw_input()                                   # noqa: F821
     except NameError:
