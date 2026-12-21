@@ -413,6 +413,7 @@ def revit_health() -> str:
     if live:
         lines.append("Revit is connected." if len(live) == 1
                      else "%d Revit sessions are connected." % len(live))
+        binding.offered(live)        # the numbers below are what a "2" will mean
         for index, b in enumerate(live, 1):
             # Numbered, so the user can answer "1" rather than read back a
             # process id. Which one is in use is stated, not implied.

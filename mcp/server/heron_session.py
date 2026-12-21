@@ -161,6 +161,7 @@ class SessionBinding(object):
     def __init__(self):
         self._pid = None
         self._explicit = False      # did the user actually choose, or did we assume?
+        self._offered = []          # the process ids in the last numbered list shown
 
     @property
     def pid(self):
@@ -173,6 +174,15 @@ class SessionBinding(object):
     def forget(self):
         self._pid = None
         self._explicit = False
+
+    def offered(self, sessions):
+        """
+        Remember what 1, 2, 3 stood for in the list just shown. `choose` reads
+        a number by it: the list is built live, so a Revit opened or closed
+        between the list and the answer moves every number after it, and "2"
+        bound a Revit the user was never shown under that number.
+        """
+        self._offered = [b.pid for b in sessions]
 
     # ------------------------------------------------------------------ list
 
@@ -199,6 +209,7 @@ class SessionBinding(object):
         request refused. Asking costs nothing and claims nothing - `info` is
         lease-exempt.
         """
+        self.offered(sessions)
         lines = []
         labels = [_label(b) for b in sessions]
         for index, b in enumerate(sessions, 1):
@@ -221,6 +232,11 @@ class SessionBinding(object):
         """
         Bind deliberately, by picker number or by session id. This is the only
         way `was_chosen` becomes true.
+
+        A NUMBER MEANS THE LIST IT WAS READ FROM (`offered`), never today's
+        order. When the Revit it stood for has closed, nothing is bound and
+        the list as it is now is given: sliding onto whatever holds that
+        number now is Article 12a's failure by another door.
         """
         live, starting, mismatched = self.sessions()
         if not live:
@@ -229,8 +245,16 @@ class SessionBinding(object):
         wanted = str(number_or_pid).strip()
         chosen = None
 
-        if wanted.isdigit() and 1 <= int(wanted) <= len(live):
-            chosen = live[int(wanted) - 1]
+        offered = self._offered or [b.pid for b in live]
+        if wanted.isdigit() and 1 <= int(wanted) <= len(offered):
+            pid = offered[int(wanted) - 1]
+            chosen = next((b for b in live if b.pid == pid), None)
+            if chosen is None:
+                raise NotBound(
+                    "Number %s was a Revit that has closed since the list was shown. "
+                    "Connected right now:\n%s\n\nWhich one? Nothing has been sent to Revit."
+                    % (wanted, self.describe(live)),
+                    live)
         if chosen is None:
             for b in live:
                 if str(b.pid) == wanted:
