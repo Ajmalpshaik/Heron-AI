@@ -57,7 +57,28 @@ positive:
       and id, then the room it is in - the same room names and numbers as
       groupNames, and the counts as before (2 and 1)
 
+  # VERSION 6, added 2026-12-21. NOT RUN - it needs Revit 2026 or 2027.
+  - given: >
+      Revit 2027, two spaces put in a zone "AHU-1" in Revit, three air
+      terminals in them and one in a space in no zone, containerKind "zone"
+    expect: >
+      3 in "AHU-1" and 1 in "(the space it is in has no zone)". Version 5 asked
+      only Space.Zone and may have put all four in the second group
+
 negative:
+  # VERSION 6, added 2026-12-21. NOT RUN.
+  - given: >
+      Revit 2024, the same elements and containerKind "zone" as version 5's
+      proof
+    expect: the same groups and counts - before 2026 nothing new is asked
+
+  - given: >
+      Revit 2026 or 2027, a space in an ELECTRICAL load area and in no HVAC
+      zone, containerKind "zone"
+    expect: >
+      "(the space it is in has no zone)" - a load area is the same class of
+      element and is not a zone
+
   # VERSION 4. NOT RUN - Group SC.
   - given: >
       an air terminal in plan of a Level 1 room but on the storey above, at or

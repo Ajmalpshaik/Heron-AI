@@ -15,7 +15,7 @@ risk: MODIFY
 
 purpose: >
   Turns each assembly into its own set of shop-drawing views: a 3D
-  orthographic, detail sections from the sides you ask for, a part list and a
+  orthographic, detail sections of the front, left and top, a part list and a
   material takeoff. The prefabrication deliverable, which is otherwise a long
   manual sequence repeated per assembly.
 
