@@ -45,7 +45,7 @@ defaults:
   # PIN THE MODEL by its whole name. "Project1" alone matches nothing.
   in: "Project1 work_ajmal.al"
   setup:
-    - select-by-category-name
+    - filter-elements-by-category
     - set-selection
 
 jobs:

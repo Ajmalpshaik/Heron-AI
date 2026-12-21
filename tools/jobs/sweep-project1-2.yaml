@@ -28,7 +28,7 @@ defaults:
   write: true
   in: "Project1 work_ajmal.al"
   setup:
-    - select-by-category-name
+    - filter-elements-by-category
     - set-selection
   set:
     categoryName: Ducts
@@ -76,7 +76,7 @@ jobs:
     write: false
     keep-chain: true
     setup:
-      - select-by-category-name
+      - filter-elements-by-category
       - set-selection
       - read-element-parameters
       - measure-run-quantities

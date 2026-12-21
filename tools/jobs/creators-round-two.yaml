@@ -103,7 +103,7 @@ jobs:
   # is the fragment's own stated answer.
   - fragment: duplicate-type
     setup:
-      - select-by-category-name
+      - filter-elements-by-category
       - set-selection
     set:
       categoryName: "Ducts"

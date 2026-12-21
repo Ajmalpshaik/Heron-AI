@@ -26,7 +26,7 @@
 #
 # THE ARRANGEMENT: the read takes no selection. The convert takes the ducts
 # as `elements`, and the optimise the fabrication straights, each selected by
-# select-by-category-name and set-selection. Each negative is a different
+# filter-elements-by-category and set-selection. Each negative is a different
 # value or selection, not an empty one (fragment-proving, rules 3 and 5): a
 # service name no service has, part of a name, and design ducts handed to the
 # optimise - nothing may be converted or re-cut. Every write is ROLLED BACK.
@@ -54,7 +54,7 @@ jobs:
     expect: fabricationParts
     in: "fabrication-lo"
     write: true
-    setup: [select-by-category-name, set-selection]
+    setup: [filter-elements-by-category, set-selection]
     set:
       categoryName: "Ducts"
       inViewOnly: "FloorPlan: Level 1"
@@ -78,7 +78,7 @@ jobs:
     expect: optimised
     in: "fabrication-lo-run"
     write: true
-    setup: [select-by-category-name, set-selection]
+    setup: [filter-elements-by-category, set-selection]
     set:
       categoryName: "MEP Fabrication Ductwork"
       inViewOnly: "FloorPlan: Level 1"

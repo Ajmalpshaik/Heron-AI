@@ -24,7 +24,7 @@ model: "steel-ld scratch project (metric structural template) with C1, C2, B1, W
 
 defaults:
   setup:
-    - select-by-category-name
+    - filter-elements-by-category
     - set-selection
 
 jobs:

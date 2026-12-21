@@ -5,6 +5,15 @@ the five rules, are in [`.claude/skills/fragment-proving/SKILL.md`](../../.claud
 the runner is [`tools/batch-prove.py`](../batch-prove.py) and the skeleton writer
 [`tools/generate-jobs.py`](../generate-jobs.py) ([`tools/README.md`](../README.md) has both).
 
+**Older files are the record of a round, not always a file to run.** Many arranged their selection with
+`select-by-category-name`, merged into `filter-elements-by-category` on 2026-11-01; `batch-prove` refuses the
+retired name. On 2026-12-21 the files a check still names, and the files holding a card not PROVEN, were moved to
+the live card - its `categoryName` and `inViewOnly` are the retired card's own, so only the step's name changed.
+Nothing was run in Revit for that. A file whose header says it is REPLACED or RETIRED was left as it was, and so
+was every file no check names: a dry run says why a job in one is refused, and names the card to use.
+**One rule of the live card to know:** it takes ONE way of naming a category, so a job whose own card takes
+`category` or `categories` gives the chain its `categoryName` in `setup-set:` and `negative-setup-set:`.
+
 ## The files of 2026-12-09 (J8) - owed Revit checks of issues #983, #984 and #985
 
 Written in a cloud session with **no Revit; NOT RUN.** Each answers rows of one NEEDS-CHECKING group; that

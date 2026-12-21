@@ -12,7 +12,7 @@ defaults:
   in: "Project1"
   write: false
   setup:
-    - select-by-category-name
+    - filter-elements-by-category
     - set-selection
   set:
     categoryName: "Walls"
@@ -69,7 +69,7 @@ jobs:
   - fragment: select-openings
     write: true
     expect: elements
-    setup: [select-by-category-name, set-selection, create-opening]
+    setup: [filter-elements-by-category, set-selection, create-opening]
     set: {categoryName: "Floors", inViewOnly: "FloorPlan: Level 1", host: "selected", boundary: "1000,3500,0; 2000,3500,0; 2000,4500,0; 1000,4500,0", perpendicularFace: false}
     negative-set: {categoryName: "Text Notes", inViewOnly: "FloorPlan: Level 1", host: "selected", boundary: "1000,3500,0; 2000,3500,0; 2000,4500,0; 1000,4500,0", perpendicularFace: false}
 
@@ -244,7 +244,7 @@ jobs:
     write: true
     expect: created
     keep-chain: true
-    setup: [select-by-categories]
+    setup: [filter-elements-by-category]
     setup-set: {categories: "Grids", inViewOnly: "FloorPlan: Level 1"}
     negative-setup-set: {categories: "Text Notes", inViewOnly: "FloorPlan: Level 1"}
     set: {view: "FloorPlan: Level 1", offsetMm: 1000}
