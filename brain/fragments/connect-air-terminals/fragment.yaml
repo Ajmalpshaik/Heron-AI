@@ -9,9 +9,14 @@ semantic-identity: "tap these diffusers into the duct running past them, or pipe
 kind: action
 domain: revit.mep
 capability: CONNECT_AIR_TERMINALS
-version: 5
+version: 6
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 6 (2026-12-21) - WORDS ONLY. The reply's last line on `needsDrop` said
+# Revit would MOVE every terminal in it, which is not so for the ones version 5
+# added - joined across open air without moving. It says both reasons now, and
+# `purpose` no longer says a tap is cut into the duct. Still DRAFT (D-30).
 
 # VERSION 5 (2026-12-20, row 5b-2305) - A JOIN ACROSS A GAP IS TAKEN BACK, AND
 # THE WORDS FOLLOW WHAT WAS MADE. On the owner's real model (Revit 2024) a dry
@@ -53,9 +58,10 @@ risk: MODIFY
 # DRAFT again until NEEDS-CHECKING Group PZ proves version 3 (D-30).
 
 purpose: >
-  Connects air terminals to the duct running past them. Revit cuts the tap into
-  the duct, positions it under the terminal's connector and joins both ends -
-  one call does the whole job.
+  Connects air terminals to the duct running past them. A terminal sitting on
+  the duct is joined straight to its face, with no tap fitting made; one that
+  hangs clear of the duct needs a drop, and is named rather than joined across
+  the gap (version 5).
 
   **This is the step after a terminal layout, and without it a layout ends as
   loose components.** Diffusers get placed in the right places and nothing has
@@ -63,9 +69,9 @@ purpose: >
   no air.
 
   **It is a TAP, not a butt joint, and that is why it is not CONNECT_OPEN_ENDS.**
-  That one joins two ends already at the same point and adds no fitting. This
-  cuts a fitting INTO the side of a duct. A terminal sitting under a duct
-  correctly does not pair in the other fragment, and correctly does tap here.
+  That one joins two open ends already at the same point. This joins a terminal
+  to the SIDE of a duct. A terminal sitting under a duct correctly does not
+  pair in the other fragment, and correctly does tap here.
 
   **Nothing here moves a terminal, and a tap that would is taken back (version
   4).** Revit taps the duct at the point nearest the terminal's connector, so a

@@ -92,6 +92,9 @@
 // fitting", which it does not - so `created` is empty for it, and the reply
 // says "seated on the face", never "tapped", when no fitting stands between.
 //
+// VERSION 6 (2026-12-21): the reply's line on `needsDrop` says both reasons a
+// terminal is in it - it would have moved, or it was joined across open air.
+//
 // VERSION 5 (2026-12-20, row 5b-2305): A JOIN ACROSS A GAP IS TAKEN BACK. On
 // the owner's real model (Revit 2024) a dry run on a grille's collar 742 mm
 // from the main came back "tapped into ... 742 mm away" with nothing made:
@@ -953,8 +956,11 @@ if (needsDrop.Count > 0)
 {
     // VERSION 4 - the owner's wording (issue #922): a terminal Revit would move
     // is left where it was, and what it needs is said.
-    findings.Add(string.Format("{0} terminal(s) need a drop (flex or rigid), not a direct tap: Revit would move "
-        + "each more than {1:0} mm to reach its duct, so their taps were taken back and nothing was moved - {2}",
+    // Two reasons lead here (version 5 added the second), so both are said:
+    // which one a terminal had is its own line in `refused`.
+    findings.Add(string.Format("{0} terminal(s) need a drop (flex or rigid), not a direct tap: Revit would either "
+        + "move the terminal more than {1:0} mm to reach its duct or join it to the duct across open air. Each "
+        + "was taken back and nothing was moved - {2}",
         needsDrop.Count, moveLimitMm, string.Join(", ", needsDrop.Select(i => i.ToString()).ToArray())));
 }
 
