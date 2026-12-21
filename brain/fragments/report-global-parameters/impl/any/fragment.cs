@@ -14,6 +14,11 @@
 // NOT EVERY DOCUMENT ALLOWS THEM - a family document does not. Asked first,
 // because an empty list otherwise reads as "this model has none" when the truth
 // is "this kind of document cannot have any".
+//
+// A VALUE IS SHOWN IN ITS OWN UNIT (version 2, 2026-12-21). Version 1 wrote every
+// number as feet and millimetres, so a 45 degree angle read "0.7854 ft (239.4
+// mm)" and a plain number 5 read "5 ft (1524 mm)". A length reads as before; any
+// other number is formatted by Revit in the project's units for what it is.
 
 var findings = new List<string>();
 var globalCount = 0;
@@ -51,9 +56,30 @@ else
 
             if (asDouble != null)
             {
-                // Internal feet. Reported in mm as well, because that is the
-                // number the person typed into the dialog.
-                value = string.Format("{0:0.####} ft  ({1:0.#} mm)", asDouble.Value, asDouble.Value * 304.8);
+                // A length is internal feet, reported in mm as well, because
+                // that is the number the person typed into the dialog.
+                var isLength = false;
+                string shown = null;
+                try
+                {
+                    var definition = parameter.GetDefinition();
+#if REVIT2020 || REVIT2021
+                    isLength = definition.UnitType == UnitType.UT_Length;
+                    if (!isLength)
+                        shown = UnitFormatUtils.Format(doc.GetUnits(), definition.UnitType, asDouble.Value, false, false);
+#else
+                    isLength = definition.GetDataType() == SpecTypeId.Length;
+                    if (!isLength)
+                        shown = UnitFormatUtils.Format(doc.GetUnits(), definition.GetDataType(), asDouble.Value, false);
+#endif
+                }
+                catch { }
+
+                value = isLength
+                    ? string.Format("{0:0.####} ft  ({1:0.#} mm)", asDouble.Value, asDouble.Value * 304.8)
+                    : string.IsNullOrEmpty(shown)
+                        ? string.Format("{0:0.####} (Revit's internal unit)", asDouble.Value)
+                        : shown;
             }
             else if (asString != null) value = "\"" + asString.Value + "\"";
             else if (asInt != null) value = asInt.Value.ToString();
