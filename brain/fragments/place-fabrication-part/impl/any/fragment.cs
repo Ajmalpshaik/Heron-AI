@@ -31,8 +31,15 @@
 // > MEP Fabrication Settings - before anything is touched. The part is placed
 // alone and connected to nothing.
 //
-// AN ElementId IS COMPARED WITH ==, NEVER READ AS A NUMBER. Millimetres become
-// feet by / 304.8 and lengths are said in mm (D-20).
+// AN ElementId IS COMPARED WITH ==, NEVER READ AS A NUMBER. The size's
+// millimetres become feet by / 304.8 and lengths are said in mm (D-20).
+//
+// VERSION 2 (2026-12-21) - THE POINT ARRIVES IN FEET. The add-in turns a typed
+// point's millimetres into Revit's feet before this runs (D-71), and version 1
+// divided it by 304.8 again: a part asked for at 5000,3000 went to 16,10, and
+// its report, read against the same wrong point, said nothing. The height is
+// measured from the level's place in the model (ProjectElevation), not from
+// the elevation its type shows, which a survey datum moves.
 
 var placed = new List<ElementId>();
 var findings = new List<string>();
@@ -211,7 +218,7 @@ if (refused.Length == 0)
 
 if (made != null)
 {
-    var target = new XYZ(point.X / 304.8, point.Y / 304.8, onLevel.Elevation + point.Z / 304.8);
+    var target = new XYZ(point.X, point.Y, onLevel.ProjectElevation + point.Z);
     try
     {
         ElementTransformUtils.MoveElement(doc, made.Id, target - made.Origin);
@@ -238,7 +245,7 @@ if (made != null)
                + ", at " + conditionWords + (string.IsNullOrEmpty(fp.Size) ? "" : ", size " + fp.Size)
                + (fp.IsAStraight() ? ", straight " + mm(fp.CenterlineLength) + " mm long" : "")
                + ", on " + quoted(onLevel.Name) + " with its origin at x " + mm(at.X) + ", y " + mm(at.Y)
-               + " mm and " + mm(at.Z - onLevel.Elevation) + " mm above the level"
+               + " mm and " + mm(at.Z - onLevel.ProjectElevation) + " mm above the level"
                + (Math.Abs(rotation) > 1e-9 ? ", turned " + rotation.ToString("0.#", invariant) + " degrees" : "")
                + ". It is connected to nothing";
     }
