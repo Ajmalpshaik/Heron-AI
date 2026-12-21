@@ -9,6 +9,12 @@
 // gives its overlap to the other. Two walls joined the wrong way round look
 // almost the same in plan and give different volumes and a different section.
 //
+// THE SIDE THAT IS CUT LOSES THE OVERLAP (version 2, 2026-12-21). The side that
+// cuts keeps its whole volume - IsCuttingElementInJoin is "the first of two
+// joined elements is cutting the second". Version 1's closing sentence said the
+// opposite, beside rows that were right. An element that could not be asked is
+// now named, not only counted.
+//
 // AN ELEMENT JOINED TO NOTHING IS NORMAL. Most are. The count is reported so an
 // empty list cannot be read as a failed lookup.
 
@@ -23,7 +29,7 @@ if (elements == null || elements.Count == 0)
 else
 {
     var pairs = 0;
-    var unreadable = 0;
+    var unreadable = new List<string>();
 
     foreach (var element in elements)
     {
@@ -31,7 +37,7 @@ else
 
         ICollection<ElementId> joinedIds = null;
         try { joinedIds = JoinGeometryUtils.GetJoinedElements(doc, element); }
-        catch { unreadable++; continue; }
+        catch { unreadable.Add(string.Format("{0} (id {1})", element.Name, element.Id)); continue; }
 
         if (joinedIds == null || joinedIds.Count == 0) { withoutJoins++; continue; }
 
@@ -63,10 +69,12 @@ else
     findings.Add(string.Format("{0} join(s) across {1} element(s). {2} of them are joined to nothing "
         + "at all, which is the ordinary case", pairs, elements.Count, withoutJoins));
 
-    if (unreadable > 0)
-        findings.Add(string.Format("{0} element(s) could not be asked about joins at all", unreadable));
+    if (unreadable.Count > 0)
+        findings.Add(string.Format("{0} element(s) could not be asked about joins at all: {1}",
+            unreadable.Count, string.Join(", ", unreadable)));
 
     if (pairs > 0)
-        findings.Add("The side that CUTS gives its overlap away, so it is the one whose volume and "
-            + "material takeoff are reduced. Nothing on screen says which way round a join is");
+        findings.Add("The side that IS CUT gives its overlap away, so it is the one whose volume and "
+            + "material takeoff are reduced; the side that cuts keeps its own. Nothing on screen says "
+            + "which way round a join is");
 }
