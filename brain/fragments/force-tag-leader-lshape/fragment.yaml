@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-DIM-031
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,20 @@ semantic-identity: "make the tag leaders bend into the tag instead of running di
 kind: action
 domain: revit.annotation
 capability: FORCE_TAG_LEADER_LSHAPE
-version: 2
+# VERSION 3 (2026-12-21) - THREE FAULTS READ OUT OF VERSION 2'S CODE.
+#   A tag whose corner was rebuilt over the end Revit chose was bent, and was
+#   counted in `refused` with `bent` 0, because the read-back still compared it
+#   with the corner given up. Version 2's own proof below shows it: one tag,
+#   cornerMovedToEnd 1, legStillTrue 1 - and bent 0, refused 1.
+#   The shoulder pointed right whenever the tagged thing gives a point and not
+#   a line - a room, a terminal, a piece of equipment - so with the element on
+#   the left it ran back across the tag's text.
+#   A tag given up on part-way was left with a FREE leader end and not named in
+#   `endsLeftFree`; its end is put back now, or named.
+# Version 2's proof below is kept as the record of what it proved; its C#
+# moved, so the card is DRAFT until version 3 is proved (D-30). NOT RUN IN
+# REVIT.
+version: 3
 source: OFFICIAL
 risk: MODIFY
 
@@ -56,12 +69,10 @@ contract:
       source: request
     - name: elements
       type: IList<Element>
-    # PAPER MILLIMETRES, and it no longer sets the shoulder's length -
-    # nothing does. Both legs now fall out of the geometry as the separation
-    # between the element and the head. This is the GUARD STUB: how far the
-    # head must sit across from the element before a corner is worth drawing
-    # at all, and how big the sideways hook is when it is not. Scaled by the
-    # view, like every clearance here.
+    # PAPER MILLIMETRES: how long the shoulder out of the tag is, scaled by the
+    # view like every clearance here. Where Revit keeps the leader's end
+    # somewhere else, the corner is built over that end instead and the
+    # shoulder is as long as that makes it (`cornerMovedToEnd`).
     - name: legMm
       type: double
       source: request
