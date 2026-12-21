@@ -410,8 +410,8 @@ note: >
 
   On 2026-10-20 the material tools were signed PROVEN on Revit 2020
   (NEEDS-CHECKING Group IA) and the rendering tools and this method's own two
-  were DRAFT (Groups IB and IC); every capability it uses is PROVEN on its
-  card since. Rebuilt on 2026-11-28 on the owner's standard for job methods.
+  were DRAFT (Groups IB and IC); the list of uses served beside this method
+  gives each one's status now. Rebuilt on 2026-11-28 on the owner's standard for job methods.
 
   DRAFT until the whole order has been run on the owner's Project1 with the
   four duct heaters (Revit 2020) - framed, given materials with an

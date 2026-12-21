@@ -94,7 +94,7 @@ purpose: |
 
   4. EDIT_TEXT_VALUES, field=Text - THE CHANGE, on notes collected again
      after the read (THE CHAIN NAMES THE LAST RUN, above).
-     -> EDIT_TEXT_VALUES (DRAFT - see IF THE EDIT IS EVER DRAFT AGAIN, below),
+     -> EDIT_TEXT_VALUES (DRAFT - see WHILE A CARD HERE IS DRAFT, below),
         field=Text, with one of the two modes that change wording:
           replace  text=<the old words, as step 2 showed them>,
                    replacement=<the new words>. Safe across every note of

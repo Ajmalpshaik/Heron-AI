@@ -172,7 +172,7 @@ purpose: |
   2. Grids, from an origin and the bay dimensions each way - GAPS, not
      positions: four gaps make five grids - with the first letter and the
      first number, or as lines between points with gridNames.
-     -> CREATE_GRIDS (its version and its proof are on its card).
+     -> CREATE_GRIDS (PROVEN).
   3. Verify: the grid names in drawing order and the spacing between
      neighbours read back; with includeLinks, the linked model's grids to set
      out against.
@@ -362,7 +362,8 @@ note: >
   new capability. On the day it was written three of the capabilities it
   names were DRAFT: LINK_FILES, the one change among them, and the reads
   REPORT_OPEN_DOCUMENTS and REPORT_LEVEL_ELEVATIONS - the last with a proof
-  older than its code. So Heron does not link the model today: the first
+  older than its code. So Heron did not link the model that day - it does since D-249
+  (2026-12-20), a DRAFT step running as a PROVEN one does: the first
   draft of this method sent the link through try-once, which keeps one run a
   version and so cannot serve a second project. Corrected the same day, on
   review. Heron could not save the model it works in then (OPEN-QUESTIONS
