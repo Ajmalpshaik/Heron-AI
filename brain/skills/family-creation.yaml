@@ -933,7 +933,7 @@ purpose: |
        label FIRST: a centre locked on a circle with no size label stretches
        it as it moves.
   4. Associate parameters with appropriate geometry.
-     -> LINK_FAMILY_PARAMETER (PROVEN, version 8), forms= the form's id, where the size
+     -> LINK_FAMILY_PARAMETER (DRAFT, version 9), forms= the form's id, where the size
         is the form's OWN field rather than a plane: an extrusion's end to a
         length, a revolve's end angle to an angle - a bend whose angle the
         types choose. Never both a link and a lock on one face.
@@ -1069,7 +1069,7 @@ purpose: |
     or PROVEN alike (rule k, D-249) - flow, direction, links, primary, shape
     and loss are still never handed to the modeller as a by-hand step. A
     connector value a family parameter should drive - Pressure Drop, Flow,
-    Voltage - is tied with LINK_FAMILY_PARAMETER (PROVEN, version 8).
+    Voltage - is tied with LINK_FAMILY_PARAMETER (DRAFT, version 9).
   * HERON'S CONNECTOR DEFAULTS (the owner's rules, 2026-12-18):
     - A PIPE OR DUCT CONNECTOR SITS ON A ROUND FACE ON ITS END PLANE. A
       connector on or near hexagonal or other polygon geometry takes that
@@ -1327,7 +1327,7 @@ purpose: |
         came in facing inward or upside down - its plane's normal points the
         wrong way - never a rotation (row 5b-1335).
   6. Associate required parameters.
-     -> LINK_FAMILY_PARAMETER (PROVEN, version 8): family= and type= for its type's
+     -> LINK_FAMILY_PARAMETER (DRAFT, version 9): family= and type= for its type's
         sizes, and again for its instance's.
      -> ADD_FAMILY_TYPE_PARAMETER (DRAFT) where the family's types choose the
         nested part's TYPE - the 5 kW or the 7 kW motor - and to swap a
@@ -1340,7 +1340,7 @@ purpose: |
   7. Configure Shared behaviour only when required.
      -> SET_FAMILY_SETTINGS (PROVEN), in the nested family's own window.
   8. Configure visibility.
-     -> LINK_FAMILY_PARAMETER (PROVEN, version 8), its Visible to a Yes/No parameter.
+     -> LINK_FAMILY_PARAMETER (DRAFT, version 9), its Visible to a Yes/No parameter.
   9. Check nested family category and hosting behaviour.
      -> REPORT_FAMILY_TEMPLATE (PROVEN), in the nested family's own window.
   10. Verify nested family geometry and placement.
@@ -1420,7 +1420,7 @@ purpose: |
        those colours read through. A product that IS red - a fire cabinet,
        an extinguisher - carries its own paint material.
   4. Assign materials to appropriate geometry.
-     -> LINK_FAMILY_PARAMETER (PROVEN, version 8), forms= the ids, links
+     -> LINK_FAMILY_PARAMETER (DRAFT, version 9), forms= the ids, links
         Material=<parameter or material> - once per material, naming every
         form that takes it.
   5. Use material parameters where required.
@@ -1454,7 +1454,7 @@ purpose: |
         which kinds of project view, a form or a symbolic line shows - the
         body hidden in a coarse plan, for example; or detailLevels= and
         views= on its CREATE_FAMILY_FORMS row.
-     * A part only some types have: LINK_FAMILY_PARAMETER (PROVEN, version 8), forms=
+     * A part only some types have: LINK_FAMILY_PARAMETER (DRAFT, version 9), forms=
        its id, its Visible to that Yes/No parameter.
      * EVERY PART HAS ITS DETAIL LEVELS (section 0 h), as the form plan
        gave them: the body at Coarse, Medium and Fine, small parts - bolts,
@@ -1649,7 +1649,7 @@ purpose: |
      -> REPORT_FAMILY_CONNECTORS (PROVEN) names the parameter behind each
         connector's size, flow and loss ("width <- Supply Air Width", "preset
         flow <- ..."); a value with "no parameter" behind it that a
-        parameter holds is LINKED with LINK_FAMILY_PARAMETER (PROVEN, version 8) - a
+        parameter holds is LINKED with LINK_FAMILY_PARAMETER (DRAFT, version 9) - a
         supply air-flow parameter to the supply connector's Flow, a pressure
         drop to its loss. REPORT_FAMILY_PARAMETERS (PROVEN) lists every
         parameter, its formula and value; REPORT_FAMILY_FORMS (PROVEN)

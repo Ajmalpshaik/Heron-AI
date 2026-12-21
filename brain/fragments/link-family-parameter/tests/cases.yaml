@@ -201,6 +201,37 @@ positive:
       changed 0, alreadyLinked 1, leftOut 1 - the outlet still reported left
       out, never silently dropped; Group TA, TA2
 
+  # VERSION 9 (2026-12-20, row 5b-2322). NOT RUN; NEEDS-CHECKING Group TN.
+  # Each FAILS on version 8, which refused a text note or a label by id as
+  # "none of what this links by id".
+  - given: >
+      a new title block family (A3 metric) with a Yes/No family parameter
+      Scale_NTS and one text note "NTS"; forms = the text note's id, links
+      "Visible=Scale_NTS"
+    expect: >
+      changed 1, matched 1; linkReport "Text Note id N: Visible not linked ->
+      Scale_NTS (reads Yes)". LOOKED AT in the Family Editor: the text's
+      Visible row shows the link; Group TN, TN1
+  - given: >
+      version 9, the same family with one label (any sheet field); forms =
+      the label's id, the same links
+    expect: >
+      changed 1; linkReport names it "Label id N" - a TextElement that is not
+      a TextNote, which is the measurement TN2 owes; Group TN, TN2
+  - given: version 9, the same family, both ids in one call, the same links, after both were kept
+    expect: changed 0, alreadyLinked 2; Group TN, TN3
+  - given: version 9, the same family, forms = the label's id, links "Visible=none"
+    expect: >
+      changed 1, "Visible Scale_NTS -> not linked", the value it read kept;
+      Group TN, TN4
+  - given: >
+      version 9, the same family, category "Label", system "all", links
+      "Visible=Scale_NTS" - by category, not by id
+    expect: >
+      the label taken by the palette's word for it (version 8 named a label
+      with no category by its class, "Text Element") and linked, or
+      reported already linked; the text note NOT taken; Group TN, TN10
+
 negative:
   - given: >
       the same family, category "Duct Connector", system "Supply Air", links
@@ -391,6 +422,31 @@ negative:
       is named by its element id or its unique id; nothing linked, the copy's
       link as before; Group QE, QE2
 
+  # VERSION 9 (2026-12-20, row 5b-2322). NOT RUN; NEEDS-CHECKING Group TN.
+  - given: >
+      version 9, the title block family; forms = the text note's id, links
+      "Visible=Border_Gap" - a LENGTH family parameter
+    expect: >
+      refused naming both kinds, Length and Yes/No, and Scale_NTS as one that
+      could drive Visible; nothing linked - the kind check runs on text as on
+      a form; Group TN, TN5
+  - given: >
+      version 9, a generic model family; forms = a text note's id and a
+      reference plane's id, links "Visible=Show_Note"
+    expect: >
+      refused whole naming the plane as none of what this links by id, the
+      sentence now listing "a text note, a label"; the text note NOT linked;
+      Group TN, TN6
+  - given: >
+      version 9, a generic model family; forms = a text note's id in the Ref.
+      Level plan, links "Visible=Show_Note" - a model family's text note has
+      no Visible (Revit 2024, 2026-12-20, Group TN, TN7)
+    expect: >
+      refused "No parameter called "Visible" on Text Note id N. Nothing on it
+      can be linked to a family parameter." - never "What can be linked
+      there: ." with an empty list, which is what the run of 2026-12-20
+      printed; nothing linked; Group TN, TN7
+
 second_route:
   - >
       Family Editor by hand: select the connector, press the button at the end
@@ -407,3 +463,10 @@ second_route:
       button at the end of Offset's row in Properties (Associate Family
       Parameter shows "Tip Depth"), then change Tip Depth in Family Types -
       the tip moves off the panel by the new depth
+  - >
+      Version 9 (NOT RUN, Group TN): select the text note in the title block,
+      read the button at the end of Visible's row in Properties (Associate
+      Family Parameter shows "Scale_NTS"), then load the family into a new
+      scratch project, put it on a sheet and toggle Scale_NTS - the text
+      shows and goes. The Family Editor still draws an element whose Visible
+      is off, so this half is read in a project; Group TN, TN8
