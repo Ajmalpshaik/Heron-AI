@@ -255,6 +255,16 @@ positive:
       opening, 2 mm clear each side, and no "No reference plane was needed"
       finding. Version 10 changes nothing when a plane is named
 
+  # VERSION 12 (2026-12-22, row 5b-2285). NOT RUN.
+  - given: >
+      a hex extrusion's end face (60 mm across corners), system "Domestic Cold
+      Water", one Length parameter holding 40; and again on a 60 x 60 square
+      pad's face
+    expect: >
+      made both times, with a finding starting "CHECK IT: this round
+      connector is on a face whose edge is not a circle round it" that names
+      the round pad and the size parameter. Version 11 said nothing
+
 negative:
   - given: system "Global" in a Generic Models family
     expect: refused - Global is a duct and a pipe system both; "Global pipe" or "Global duct" asked for
@@ -523,6 +533,16 @@ negative:
       tied to ..." or "Revit would not tie the connector's ...", with no
       connector in the family - or an earlier refusal naming the parameter.
       Never fragment_threw. Record which one comes back
+
+  # VERSION 12 (2026-12-22, rows 5b-2285 and 5b-2278). NOT RUN.
+  - given: >
+      a round face (a cylinder's end, 60 mm across), system "Domestic Cold
+      Water", one Length parameter holding 60; and the same with form= the
+      cylinder's id as the NUMBER Revit's Select by ID shows
+    expect: >
+      made both times, and NO "CHECK IT" line - a warning on every round
+      connector would be read by nobody. Version 11 refused the number,
+      "No element in this family has the id"
 
 second_route:
   - >

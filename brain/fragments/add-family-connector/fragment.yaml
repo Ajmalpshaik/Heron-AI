@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-FAM-012
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,10 +9,22 @@ semantic-identity: "put a duct, pipe or electrical connector on this face of the
 kind: action
 domain: revit.families
 capability: ADD_FAMILY_CONNECTOR
-version: 11
+version: 12
 source: OFFICIAL
 risk: MODIFY
 
+# VERSION 12 (2026-12-22) - A ROUND CONNECTOR ON A FACE THAT IS NOT ROUND IS
+# SAID, AND form= TAKES THE NUMBER REVIT SHOWS TOO; back to DRAFT. Row 5b-2285
+# (issue #2037): on Revit 2024 a round pipe connector put on a gate valve's hex
+# end was kept without a word, and the placed valve then rolled about its pipe.
+# The connector is still made - the answer now warns when the face's outer edge
+# is not a circle about the connector, and names the round-pad way. A
+# rectangular port, a round face and an electrical connector read as before.
+# Row 5b-2278 (issue #2029): form= looked an id up as a unique id only, so the
+# number Revit's Select by ID and Heron's reads print named nothing. Read in
+# the code and compiled, NOT RUN in Revit; what is recorded below is version
+# 11's run (D-30).
+#
 # VERSION 11 (2026-12-09) - THE OTHER REFUSALS NEXT TO A PORT THAT WILL NOT
 # FIT ARE REFUSALS TOO. Row 5b-2052, issue #1434, read in the code, not run in
 # Revit. Version 9 made a port that will not fit come back through refused,
@@ -275,8 +287,8 @@ purpose: >
   plane, its radius driven by `Nominal Diameter / 2` (CREATE_FAMILY_FORMS,
   then SET_FAMILY_TYPE_VALUES to give a plain parameter the pad's present
   radius, LABEL_FAMILY_RADIUS with it, then SET_FAMILY_FORMULA - or LABEL_FAMILY_RADIUS's own formula
-  recipe), and the connector on the pad's face. This card
-  does not yet warn when the face is not round: row 5b-2285.
+  recipe), and the connector on the pad's face. Since
+  version 12 the answer warns when the face's outer edge is not a circle: row 5b-2285.
 
   ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
 
@@ -323,6 +335,8 @@ contract:
       source: request
       optional: true
       absent: ""
+    # VERSION 12 (row 5b-2278): the number Revit's Select by ID shows is taken
+    # as well as the unique id.
     # VERSION 6 (#1029). The unique id(s) of the form(s) whose face takes the
     # connector, as the form tools give them back, commas between. Only those
     # forms' own faces on `facePlane` count, and of joined or cut geometry
