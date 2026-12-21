@@ -75,7 +75,7 @@ purpose: |
 
   STAGE 0 - INFORMATION AND PREPARATION
   1. The family file, and what it is.
-     -> REPORT_FAMILY_TEMPLATE (PROVEN, version 5): the family in front must
+     -> REPORT_FAMILY_TEMPLATE (PROVEN): the family in front must
         read as a CONCEPTUAL MASS; any other kind is said and nothing is
         built. A new one is started by the modeller with File > New >
         Conceptual Mass, or by CREATE_FAMILY_DOCUMENT (PROVEN, Admin) with the
@@ -93,7 +93,7 @@ purpose: |
      origin is where the block is placed in the project.
      -> no Heron tool: asked for, once. A size is the modeller's only once
         they say yes (D-33).
-  4. CREATE_CONCEPTUAL_FORM (PROVEN, version 3) makes the forms
+  4. CREATE_CONCEPTUAL_FORM (PROVEN) makes the forms
      through revit_change. (Until 2026-12-18 this line called it not
      proved and offered Create Form by hand - stale.)
   5. A family with no file is saved before the first write: family-creation
@@ -120,7 +120,7 @@ purpose: |
   Tell the modeller what is now in Revit after each outline.
 
   STAGE 2 - THE FORMS
-  -> CREATE_CONCEPTUAL_FORM (PROVEN, version 3 - Stage 0 item 4), on the
+  -> CREATE_CONCEPTUAL_FORM (PROVEN - Stage 0 item 4), on the
      outline's curve ids, one block at a time, the modeller told after each:
   A. A BLOCK: one profile and depthMm the block's height - an extrusion
      straight up.
@@ -134,7 +134,7 @@ purpose: |
 
   STAGE 3 - CUTS AND JOINS
   A VOID CUTS NOTHING BY BEING MADE.
-  -> COMBINE_FAMILY_FORMS (PROVEN, version 3), with the solid's and the void's
+  -> COMBINE_FAMILY_FORMS (PROVEN), with the solid's and the void's
      ids, makes the cut, and the volume is measured before and after - a void
      that took nothing away fails the call. Two solids that make one block are
      joined by the same call. Whether it is accepted in a mass family is owed
@@ -144,7 +144,7 @@ purpose: |
   STAGE 4 - MATERIALS
   When the study shows blocks by use or by phase.
   -> CREATE_STARTER_MATERIALS (PROVEN) where the family holds no material
-     wanted; LINK_FAMILY_PARAMETER (DRAFT, version 9), forms= the ids, links
+     wanted; LINK_FAMILY_PARAMETER (DRAFT), forms= the ids, links
      Material=<material or parameter> (family-creation Stage 9 item 4).
 
   STAGE 5 - FAMILY VERIFICATION
@@ -161,15 +161,15 @@ purpose: |
 
   STAGE 6 - INTO THE PROJECT
   1. Save it first - a load reads the file.
-     -> SAVE_DOCUMENT (PROVEN, version 4, Publish), as family-creation Stage
+     -> SAVE_DOCUMENT (PROVEN, Publish), as family-creation Stage
         13's SAVE RULE says - its proof saved another open document, not the
         family in front, so its file's time is checked on disk BEFORE the
         load, as Stage 7 says; the modeller's Ctrl+S only where it is refused.
   2. Load it.
      -> ACTIVATE_DOCUMENT (DRAFT) to the project and revit_use_this_model;
-        then LOAD_FAMILY (PROVEN, version 4) with the .rfa's path.
+        then LOAD_FAMILY (PROVEN) with the .rfa's path.
   3. Place it.
-     -> PLACE_FAMILY_INSTANCES (PROVEN, version 10) on the ground level at the insertion
+     -> PLACE_FAMILY_INSTANCES (PROVEN) on the ground level at the insertion
         point; then revit_view_image with elements= the placed mass.
   4. A family changed after it was placed is loaded again with LOAD_FAMILY
      reload=true, on the modeller's yes, and every instance follows.
@@ -178,11 +178,11 @@ purpose: |
   STAGE 7 - FINAL SAVE AND DELIVERY
   family-creation Stage 13 items 6 to 9 and its SAVE RULE: the save checked
   on disk, never taken from a reply - REPORT_OPEN_DOCUMENTS (DRAFT, a read)
-  fileTimes, and because it is DRAFT the file's Date modified in File
-  Explorer or the chat's own file tools too.
+  fileTimes, and the file's Date modified in File Explorer or the chat's own
+  file tools too.
 
   A FACADE PANELISED ON THE MASS, when asked.
-  -> DIVIDE_FAMILY_SURFACE (PROVEN, version 3) divides a face of the form by
+  -> DIVIDE_FAMILY_SURFACE (PROVEN) divides a face of the form by
      number or distance, and a pattern-based panel built by
      PATTERN-BASED-FAMILY-CREATION fills it.
 

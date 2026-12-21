@@ -204,7 +204,7 @@ purpose: |
         taps (visualise-a-view's rule: picture a change once it is kept, or
         in a rolled-back run). After Discard there is nothing to picture.
      -> Then SELECT_BY_CONNECTION_STATUS (PROVEN) finds the open ends left,
-        and CONNECT_OPEN_ENDS joins the runs to equipment and
+        and CONNECT_OPEN_ENDS (DRAFT) joins the runs to equipment and
         terminals already placed.
   8. SAY WHAT WAS DONE, in Revit words.
      -> no Heron tool yet: the report is the chat's, from the answers above.

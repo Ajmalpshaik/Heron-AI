@@ -100,7 +100,7 @@ purpose: |
 
   STAGE 2 - FIT THE JOINTS
   2. Make the elbow at each riser and the tap or tee on the main.
-     -> FIT_MEP_JOINTS (DRAFT since 2026-12-18, Group TI owed), handed Stage 1's `runs`: it fits them all
+     -> FIT_MEP_JOINTS (PROVEN), handed Stage 1's `runs`: it fits them all
         or rolls back and names the joint that would not fit. Say its words;
         never retry round them.
 
@@ -110,8 +110,8 @@ purpose: |
      -> SELECT_BY_CONNECTION_STATUS (PROVEN), on Pipes, Pipe Fittings and
         Sprinklers.
   4. Join any end left free, then sweep again.
-     -> CONNECT_OPEN_ENDS, on the open ends step 3 found; then
-        step 3 once more. An end it cannot join is named to the modeller.
+     -> CONNECT_OPEN_ENDS (DRAFT), on the open ends step 3 found; then step 3
+        once more. An end it cannot join is named to the modeller.
   5. Look at it.
      -> revit_view_image of a section or 3D view through the room, and
         LOOK: each riser straight, each arm level, an elbow at every turn

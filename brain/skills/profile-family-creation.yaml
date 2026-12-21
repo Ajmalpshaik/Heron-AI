@@ -96,14 +96,14 @@ purpose: |
   2. The sizes as parameters, their values FIRST, then formulas -
      family-creation Stage 1 items 4 to 14.
      -> REPORT_SHARED_PARAMETER_FILE (PROVEN) first, ADD_FAMILY_PARAMETERS
-        (DRAFT until Group TC, Admin), SET_FAMILY_TYPE_VALUES (PROVEN), SET_FAMILY_FORMULA
+        (PROVEN, Admin), SET_FAMILY_TYPE_VALUES (PROVEN), SET_FAMILY_FORMULA
         (DRAFT).
 
   STAGE 2 - REFERENCE FRAMEWORK
   family-creation Stage 2 items 2 and 4 to 8, in the profile's one plan:
   -> CREATE_REFERENCE_PLANES (PROVEN) on every edge a size moves;
      SET_FAMILY_PLANE_REFERENCE (PROVEN), with Heron's default plane colours;
-     then LABEL_FAMILY_DIMENSION (PROVEN, version 5) between them. Whether that tool,
+     then LABEL_FAMILY_DIMENSION (PROVEN) between them. Whether that tool,
      written for a 3D family's plan and elevation, labels a profile's two
      directions in its one plan is NEEDS-CHECKING BV11: where it refuses, the
      modeller labels that dimension by hand.
@@ -118,35 +118,35 @@ purpose: |
   STAGE 4 - FAMILY VERIFICATION AND FLEX
   This stage is mandatory.
   1. Read back every line.
-     -> REPORT_FAMILY_FORMS (PROVEN, version 8), which=2d: each line's ends in
+     -> REPORT_FAMILY_FORMS (PROVEN), which=2d: each line's ends in
         millimetres and what holds it - "locked along ...", "labelled ..." -
         against Stage 0's list: closed loops, every edge a size moves locked.
   2. LOOK AT IT: revit_view_image of the profile's view, a read (D-123).
      Whether that picture is taken in a 2D family's view is not on any card;
      where it is refused, the modeller looks.
   3. FLEX it at two really different sizes.
-     -> FLEX_FAMILY (DRAFT): it measures every labelled dimension against its
+     -> FLEX_FAMILY (PROVEN): it measures every labelled dimension against its
         parameter, and solids, which a profile has none of - so it does NOT
         show that the lines followed. For that: SET_FAMILY_TYPE_VALUES
-        (DRAFT) to the second size and REPORT_FAMILY_FORMS which=2d again -
+        (PROVEN) to the second size and REPORT_FAMILY_FORMS which=2d again -
         the ends where the planes now are; then the real values back.
 
   STAGE 5 - PUT TO WORK IN A SWEEP
   1. Save the profile first - a load reads the file.
-     -> SAVE_DOCUMENT (PROVEN, version 4, Publish), as family-creation Stage
+     -> SAVE_DOCUMENT (PROVEN, Publish), as family-creation Stage
         13's SAVE RULE says; the modeller's Ctrl+S only where it is refused.
         Its file's time is checked on disk BEFORE the load - the card's
         proof saved another open document, not the family in front.
   2. Load it into the family that sweeps it.
      -> ACTIVATE_DOCUMENT (DRAFT) to that family, revit_use_this_model;
-        LOAD_FAMILY (PROVEN, version 4) with the profile's path.
+        LOAD_FAMILY (PROVEN) with the profile's path.
   3. The sweep, then its profile.
      -> CREATE_FAMILY_FORMS (PROVEN), a kind=sweep row along the path - it was
         CREATE_FAMILY_SWEEP until 2026-11-01; then SET_FAMILY_SWEEP_PROFILE
         (PROVEN), by the sweep's id from formIds, draws that sweep with the
         loaded profile.
   4. Each type choosing its profile.
-     -> ADD_FAMILY_TYPE_PARAMETER (PROVEN, version 2) of the Profiles
+     -> ADD_FAMILY_TYPE_PARAMETER (PROVEN) of the Profiles
         category, naming the sweep.
   5. Check the sweep.
      -> REPORT_FAMILY_FORMS (PROVEN): the sweep's extent and volume; then
@@ -158,8 +158,8 @@ purpose: |
   family-creation Stage 13 for the profile and for the family that sweeps it
   (ACTIVATE_DOCUMENT and revit_use_this_model to each): items 1 to 9 and its
   SAVE RULE - each save checked on disk: REPORT_OPEN_DOCUMENTS (DRAFT, a read)
-  fileTimes, and because it is DRAFT the file's Date modified in File
-  Explorer or the chat's own file tools too.
+  fileTimes, and the file's Date modified in File Explorer or the chat's own
+  file tools too.
 
 
   4. RULES

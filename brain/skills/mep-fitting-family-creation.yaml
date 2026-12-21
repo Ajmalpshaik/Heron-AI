@@ -186,7 +186,7 @@ purpose: |
        once).
   2. PARAMETERS. THE RULE: EVERYTHING THE RUN DRIVES IS INSTANCE.
      -> REPORT_SHARED_PARAMETER_FILE (PROVEN) first; ADD_FAMILY_PARAMETERS
-        (DRAFT until Group TC, Admin).
+        (PROVEN, Admin).
      * The connectors take their size from the pipe or duct they join, so the
        sizes they are linked to are INSTANCE lengths, and so is every size
        worked out from them - Revit refuses a type parameter whose formula
@@ -240,7 +240,7 @@ purpose: |
      by its centre-to-end length.
      -> CREATE_REFERENCE_PLANES (PROVEN); SET_FAMILY_PLANE_REFERENCE (PROVEN),
         Heron's default gray for every plane the build adds;
-        LABEL_FAMILY_DIMENSION (PROVEN, version 5).
+        LABEL_FAMILY_DIMENSION (PROVEN).
   STAGE 3 - GEOMETRY CREATION
   1. Straight parts.
      -> EXTRUDE_BETWEEN_PLANES (PROVEN), or a CREATE_FAMILY_FORMS (PROVEN)
@@ -307,9 +307,9 @@ purpose: |
   1. Lock every straight part to its planes.
      -> LOCK_FORM_TO_PLANES (PROVEN).
   2. A pipe's diameter.
-     -> LABEL_FAMILY_RADIUS (PROVEN, version 8), in the sketch.
+     -> LABEL_FAMILY_RADIUS (PROVEN), in the sketch.
   3. The elbow's arc follows Angle.
-     -> LINK_FAMILY_PARAMETER (DRAFT, version 9), forms= the revolve's id: its end angle
+     -> LINK_FAMILY_PARAMETER (DRAFT), forms= the revolve's id: its end angle
         tied to Angle, so the arc opens and closes with the run; a duct
         elbow's sweep along its arc the same way.
   STAGE 6 - VOIDS AND ARRAYS
@@ -322,7 +322,7 @@ purpose: |
   STAGE 7 - MEP CONNECTORS
   family-creation Stage 7 holds. A fitting adds:
   1. A connector on every end face.
-     -> ADD_FAMILY_CONNECTOR (PROVEN, version 11): system "Fitting" - the classification
+     -> ADD_FAMILY_CONNECTOR (PROVEN): system "Fitting" - the classification
         a fitting's connectors take, and what shows their Angle - a pipe or
         round duct port sized by its diameter parameter, a rectangular port
         by width then height. The tool measures the face and ties them the way
@@ -330,8 +330,7 @@ purpose: |
         degrees.
      * Each points OUT of the fitting along its leg.
   2. Its roles.
-     -> SET_FAMILY_CONNECTOR_ROLES (DRAFT, version 11), through revit_change
-        as a PROVEN one does (D-249):
+     -> SET_FAMILY_CONNECTOR_ROLES (PROVEN), through revit_change:
        - `primary` naming the end plane of the connector lying on the X axis -
          Autodesk's help puts a fitting's primary there, and the tool reports
          one that is not; a tee's or cross's is a RUN end.
@@ -356,10 +355,9 @@ purpose: |
 
   STAGES 8 AND 9 - NESTED FAMILIES, MATERIALS AND GRAPHICS
   family-creation Stages 8 and 9, unchanged - a fitting rarely nests:
-  PLACE_FAMILY_INSTANCES (PROVEN, version 10), LOCK_NESTED_FAMILY_TO_PLANES
-  (PROVEN), ADD_FAMILY_TYPE_PARAMETER (DRAFT - it runs through revit_change as
-  a PROVEN one does, D-249 - never a by-hand step as the plan
-  (family-creation, the owner's standing rules));
+  PLACE_FAMILY_INSTANCES (PROVEN), LOCK_NESTED_FAMILY_TO_PLANES
+  (PROVEN), ADD_FAMILY_TYPE_PARAMETER (PROVEN) through revit_change (never a
+  by-hand step as the plan - family-creation, the owner's standing rules);
   SET_FAMILY_FORM_VISIBILITY (PROVEN), DRAW_FAMILY_SYMBOLIC_LINES (PROVEN),
   DRAW_FAMILY_FILLED_REGION (DRAFT), ADD_FAMILY_FLIP_CONTROL (PROVEN) for its
   plan and graphics.
@@ -380,7 +378,7 @@ purpose: |
        multi port or flange - read Revit's own at Stage 0 item 3); each
        connector Fitting; one primary on the X axis; an elbow's connector
        Angle driven by an INSTANCE parameter. REPORT_FAMILY_CONNECTORS
-       (DRAFT) is the read when a row needs the detail.
+       (PROVEN) is the read when a row needs the detail.
   2. The size tables.
      -> CHECK_FAMILY_SIZE_TABLES (PROVEN): every size_lookup finds its table,
         its column and a row. A key that is an instance parameter - a
@@ -396,7 +394,7 @@ purpose: |
   family-creation Stages 11 to 13 hold. A fitting adds:
   STAGE 11 - FLEX TESTING
   1. Flex it at the sizes a run will ask of it.
-     -> FLEX_FAMILY (DRAFT): at the SMALLEST and the LARGEST size in the
+     -> FLEX_FAMILY (PROVEN): at the SMALLEST and the LARGEST size in the
         table and one between; an elbow at 11.25, 22.5, 30, 45, 60 and 90
         degrees - Revit's own specific angles - and at the smallest angle the
         modeller allows; a rectangular duct fitting at a width and height
@@ -406,11 +404,11 @@ purpose: |
   1. Load it into a scratch test project.
      -> LOAD_FAMILY (PROVEN), with the saved .rfa's path.
   2. Put it in the pipe or duct type's routing preferences.
-     -> REPORT_ROUTING_PREFERENCES (DRAFT, version 2 - a READ, so it runs)
+     -> REPORT_ROUTING_PREFERENCES (PROVEN, a read)
         on the type FIRST: find the rule in the fitting's group whose size
         window covers the table's sizes - a size outside every rule gets no
         fitting, silently. Each rule is numbered as ruleIndex counts.
-     -> SET_ROUTING_PREFERENCE (DRAFT since 2026-12-18, version 4 - version 3 was proven in Group SU on Revit 2024, Group TI owed)
+     -> SET_ROUTING_PREFERENCE (DRAFT)
         points that EXISTING rule at the fitting (no mode), keeping its size
         window; or adds a rule for the fitting with its own range (mode add),
         or sets a rule's range (mode size) - rows 5b-2227, 5b-2228. Narrow
@@ -420,18 +418,18 @@ purpose: |
        two loaded families have a type of that name (version 2, rows 5b-1120
        and 5b-1549).
   3. A run drawn through it, at three sizes and the angles above.
-     -> CREATE_MEP_RUNS (DRAFT since 2026-12-20, version 7 - flex ends aimed, round flex on a rectangular end through a transition; proof owed) draws the straight pieces of each run, at its
+     -> CREATE_MEP_RUNS (PROVEN) draws the straight pieces of each run, at its
         size, meeting where the fitting belongs - it connects nothing; then
-        FIT_MEP_JOINTS (DRAFT since 2026-12-18, Group TI owed) fits the joints, and the type's routing
+        FIT_MEP_JOINTS (PROVEN) fits the joints, and the type's routing
         preference picks the fitting, so a joint fitted with another family,
         or not fitted, says the fitting was not offered at that size. Or the
         modeller draws the run by hand.
      -> FIND_DEAD_ENDS (PROVEN) on the run names any end the fitting left
-        open, and REPORT_CONNECTORS (DRAFT, version 6) on a placed fitting shows its
+        open, and REPORT_CONNECTORS (DRAFT) on a placed fitting shows its
         sizes taken from the run.
   4. A project already holding many fittings.
      -> REPORT_FAMILY_TABLES_IN_PROJECT (PROVEN) reads every fitting's table
-        in one pass; FIT_MEP_JOINTS (DRAFT since 2026-12-18, Group TI owed) fits the joints a run was drawn
+        in one pass; FIT_MEP_JOINTS (PROVEN) fits the joints a run was drawn
         without.
   5. BY HAND, BECAUSE NO HERON TOOL SETS IT - each said at this stage, never
      left out:

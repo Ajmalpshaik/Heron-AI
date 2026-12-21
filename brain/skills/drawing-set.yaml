@@ -85,8 +85,8 @@ purpose: |
   0. SAVE IT FIRST, AND ASK WHAT IS WANTED, ONCE.
      -> REPORT_OPEN_DOCUMENTS (DRAFT): whether the model has NEVER BEEN
         SAVED. One with no file is lost, sheets and all, when Revit closes.
-        A DRAFT read: it runs and says DRAFT, so the file's time in File
-        Explorer, or the chat's own file tools, confirms it.
+        The file's time in File Explorer, or the chat's own file tools,
+        confirms it.
      * Ask the modeller ONCE to save it - Ctrl+S, in a folder and under a
        name of their own - and start when it has a file. Asked for by the
        modeller, with the Publish switch on, Heron saves it:
@@ -124,10 +124,8 @@ purpose: |
         level ("Fine").
   3. A PLAN FOR A LEVEL THAT HAS NONE - a level made through the API comes
      with none.
-     -> CREATE_PLAN_VIEW (DRAFT, version 2 - a structural plan kind added, row
-        5b-1532): it runs through revit_change as a PROVEN one does (D-249),
-        and its answer says DRAFT; or View > Plan Views by hand, then step 2
-        on that plan alone, so it matches the others.
+     -> CREATE_PLAN_VIEW (PROVEN), through revit_change; or View > Plan Views
+        by hand, then step 2 on that plan alone, so it matches the others.
   4. THE CROP, one plan and one elevation at a time.
      -> SELECT_IN_REGION (PROVEN) with categories=Walls over the box that
         holds that level's walls - for an elevation, the walls of the face it

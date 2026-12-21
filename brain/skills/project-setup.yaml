@@ -88,13 +88,13 @@ purpose: |
      -> no Heron tool needed when the modeller has started it - File > New
         > Project. On the modeller's word CREATE_FAMILY_DOCUMENT (PROVEN,
         Admin) makes a project from the .rte template they NAME, saved to the
-        .rvt path they NAME - its proof ran a family template, and the .rte
-        to .rvt project route is not in it (its card), so the file is
-        checked on disk; then ACTIVATE_DOCUMENT (DRAFT) with that path and
+        .rvt path they NAME - its proof ran a family template, and the .rte to
+        .rvt project route is not in it (its card), so the file is checked on
+        disk; then ACTIVATE_DOCUMENT (DRAFT) with that path and
         revit_use_this_model. Heron never picks a template or a path.
   2. Check the model has a file and when it was last saved.
-     -> REPORT_OPEN_DOCUMENTS (DRAFT): runs through revit_read and says
-        DRAFT; confirm another way - Date modified in File Explorer.
+     -> REPORT_OPEN_DOCUMENTS (DRAFT), through revit_read; confirm another way
+        - Date modified in File Explorer.
      * Ask ONCE for it to be saved under its own name before Stage 1: the
        modeller's Ctrl+S, or on their word SAVE_DOCUMENT (PROVEN, Publish) -
        saveAsPath the full .rvt path they type for a model never saved. A
@@ -103,8 +103,8 @@ purpose: |
      and said.
      -> REPORT_PROJECT_INFORMATION (PROVEN); revit_levels for the levels and
         grids already there; LIST_WORKSETS (PROVEN) - which also says whether
-        the model is workshared at all; LIST_LINKED_MODELS (PROVEN, version
-        3); REPORT_LOCATION (PROVEN, version 5).
+        the model is workshared at all; LIST_LINKED_MODELS (PROVEN);
+        REPORT_LOCATION (PROVEN).
   4. Collect every value, asked for once: Project Information, the file to
      link and how it is placed, where the coordinates come from, each
      level's name and height, the grid's bays and names, each workset's name.
@@ -116,7 +116,7 @@ purpose: |
   1. The values the modeller gives, each by its exact name as Stage 0 item 3
      listed it - project name and number, client, address, status, issue
      date.
-     -> SET_PROJECT_INFORMATION (PROVEN, version 2).
+     -> SET_PROJECT_INFORMATION (PROVEN).
      * A name that matches nothing is refused and nothing at all is changed.
   2. Verify.
      -> REPORT_PROJECT_INFORMATION (PROVEN), each value beside what was asked.
@@ -129,10 +129,10 @@ purpose: |
   out, and sets its coordinates by hand if at all.
   1. Link it - origin to origin, unless the modeller says the two files
      already share coordinates.
-     -> LINK_FILES (DRAFT, version 3) - paths, and placement origin or shared -
+     -> LINK_FILES (DRAFT) - paths, and placement origin or shared -
         through revit_change, after the modeller's yes for that one link
-        (Article 7), DRAFT or PROVEN (D-249). Or the modeller links it with
-        Revit's own Insert > Link Revit.
+        (Article 7). Or the modeller links it with Revit's own Insert > Link
+        Revit.
   2. Verify: the link is there and LOADED.
      -> LIST_LINKED_MODELS (PROVEN).
   3. Pin it, when the modeller wants it pinned.
@@ -145,8 +145,8 @@ purpose: |
   1. FROM THE LINK. First check it sits where its own shared coordinates
      say - a link sitting in the wrong place hands over the wrong system. It
      can only be asked once the link is in.
-     -> CHECK_LINK_COORDINATES (DRAFT, version 2), a read: it runs and says
-        DRAFT, with the toleranceMm the modeller gives.
+     -> CHECK_LINK_COORDINATES (PROVEN), a read, with the toleranceMm the
+        modeller gives.
   2. Then take them from it.
      -> ACQUIRE_COORDINATES (PROVEN, Admin) with linkInstance the link by
         its name. No element moves; where everything is SAID to be changes,
@@ -160,12 +160,12 @@ purpose: |
 
   STAGE 4 - LEVELS AND GRIDS
   1. Levels, with elevations in millimetres (D-71) and names, in one call.
-     -> CREATE_LEVELS (PROVEN, version 3).
+     -> CREATE_LEVELS (PROVEN).
      * A name already taken is skipped and the rest are made (D-207) - read
        `skipped` out to the modeller, each name and the level that holds it.
      * To match the linked model, its levels give the heights to read from -
        typed by the host, never guessed: revit_levels and
-       REPORT_LEVEL_ELEVATIONS (DRAFT, a read - it runs and says DRAFT) with
+       REPORT_LEVEL_ELEVATIONS (PROVEN, a read) with
        includeLinks.
      * A LEVEL MADE THIS WAY COMES WITH NO PLAN VIEW: the plans are the
        views-per-level method, the job after this one.
@@ -176,7 +176,7 @@ purpose: |
   3. Verify: the grid names in drawing order and the spacing between
      neighbours read back; with includeLinks, the linked model's grids to set
      out against.
-     -> LIST_GRIDS (PROVEN, version 4).
+     -> LIST_GRIDS (PROVEN).
   4. Pin the levels and grids, when the modeller wants them pinned.
      -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN) with category=Levels, then
         category=Grids, each followed by SET_PIN_STATE (PROVEN) with
@@ -201,7 +201,7 @@ purpose: |
   1. Stage 0 item 3's reads again, each beside what was asked for.
      -> REPORT_PROJECT_INFORMATION (PROVEN); revit_levels and LIST_GRIDS
         (PROVEN); LIST_WORKSETS (PROVEN); LIST_LINKED_MODELS (PROVEN) with
-        CHECK_LINK_COORDINATES (DRAFT, a read); REPORT_LOCATION (PROVEN).
+        CHECK_LINK_COORDINATES (PROVEN, a read); REPORT_LOCATION (PROVEN).
   2. Anything the set-up added that Revit warns about.
      -> READ_MODEL_WARNINGS (PROVEN).
   3. The save, checked by the file's time (Stage 0 item 2).
@@ -354,7 +354,6 @@ preconditions:
   - the owner has Changes on, and the Admin switch on for coordinates and worksets - a refusal that names a switch is the answer (D-106)
   - the modeller has said yes to each of linking, coordinates and worksets for that one operation (Article 7)
   - for worksets, the model is already workshared - made so by the modeller
-  - while LINK_FILES is DRAFT, the modeller links the model it follows with Revit's own Insert > Link Revit, and Heron links nothing
 
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 

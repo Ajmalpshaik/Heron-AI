@@ -83,9 +83,9 @@ purpose: |
 
   STAGE 0 - A FILE, AND THE SPEC CONFIRMED
   1. SAVE THE MODEL FIRST - the rebar for a building is hundreds of sets.
-     -> REPORT_OPEN_DOCUMENTS (DRAFT): runs through revit_read and says
-        DRAFT - whether it has a file and when it was last written; confirm
-        another way - Date modified in File Explorer.
+     -> REPORT_OPEN_DOCUMENTS (DRAFT), through revit_read: whether it has a
+        file and when it was last written; confirm another way - Date modified
+        in File Explorer.
      * Ask the modeller to click inside the Revit window, then Ctrl+S; or on
        their word SAVE_DOCUMENT (PROVEN, Publish) - saveAsPath the full .rvt
        path they type for a model never saved (D-171). The save is checked

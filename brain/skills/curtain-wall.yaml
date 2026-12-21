@@ -50,8 +50,7 @@ purpose: |
   1. Read the type the modeller named, first: its layout and spacing each
      way, its mullions, whether Automatically Embed is ticked and its Join
      Condition, and how many placed walls use it. That number decides step 2.
-     -> REPORT_CURTAIN_WALL_TYPE (DRAFT, version 3 - a read, so revit_read
-        runs it and says DRAFT; version 2 was PROVEN, NEEDS-CHECKING SI2).
+     -> REPORT_CURTAIN_WALL_TYPE (PROVEN, a read).
   2. When other walls use that type and only this one should change: copy
      the type, and move this wall onto the copy. Steps 4 and 5 then change
      the copy. When the modeller says every wall of the type should change,
@@ -60,7 +59,7 @@ purpose: |
      -> DUPLICATE_TYPE (DRAFT), then CHANGE_ELEMENT_TYPE (PROVEN).
   3. Draw the wall with the curtain wall type, along the modeller's points
      and at their height, when the wall is not drawn yet.
-     -> CREATE_WALL (PROVEN, version 3).
+     -> CREATE_WALL (PROVEN).
      * A CURVED curtain wall is one wall on an arc: `arc MX,MY X,Y` in the
        points - a point it passes through, then where it ends - and a round
        one is two arcs. Never a run of short straight walls, which reads as
@@ -70,7 +69,7 @@ purpose: |
   4. The grid, on the type - the vertical grid, the horizontal grid or both:
      a layout (none, fixed distance, maximum or minimum spacing) and a
      spacing in millimetres. A direction nobody mentioned is left alone.
-     -> SET_CURTAIN_WALL_GRID (PROVEN, version 4).
+     -> SET_CURTAIN_WALL_GRID (PROVEN).
      * NEVER BY A PARAMETER NAME. Every one of these settings shares its
        name with another - Layout, Spacing, Interior Type, Border 1 Type and
        Border 2 Type each appear once under the vertical heading and once
@@ -80,7 +79,7 @@ purpose: |
   5. The mullions, on the type - the interior, border 1 and border 2 mullion
      each way, each named by its type ("Rectangular Mullion : 50 x 150mm"),
      or none.
-     -> SET_CURTAIN_WALL_GRID's `mullions` (PROVEN, version 4).
+     -> SET_CURTAIN_WALL_GRID's `mullions` (PROVEN).
      * A mullion type the model does not have is refused with the names it
        does have; loading one is the modeller's.
      * Steps 4 and 5 may be one call - both tables together - since
@@ -93,7 +92,7 @@ purpose: |
      the wall, against what the spacing should give. A 9000 mm wall at a
      1500 mm fixed distance has five vertical lines inside it. The calls not
      failing is not the proof; the lines on the wall are.
-     -> REPORT_CURTAIN_ELEMENTS (PROVEN, version 3); then a picture of the
+     -> REPORT_CURTAIN_ELEMENTS (PROVEN); then a picture of the
         wall with revit_view_image, which changes nothing.
 
   ON THIS WALL ONLY, after step 5 - the type is not touched by any of these:
