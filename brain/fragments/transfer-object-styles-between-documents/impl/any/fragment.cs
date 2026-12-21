@@ -45,6 +45,11 @@
 // BuiltInCategory - that would mean an int, and that value changed width at
 // 2024. Categories are matched by name: both documents are in the same Revit
 // and therefore the same language.
+//
+// VERSION 3 (2026-12-21) - SOLID IS CARRIED TOO. Revit's solid line is no
+// LinePatternElement: it is a built-in id, the same in every project, that
+// GetElement answers with null. Version 2 looked for the element only, so a
+// category that is solid in the source stayed dashed here, and nothing said so.
 
 var changed = new List<string>();
 var created = new List<string>();
@@ -195,7 +200,17 @@ else
         {
             var fromPatternId = from.GetLinePatternId(GraphicsStyleType.Projection);
             var ontoPatternId = onto.GetLinePatternId(GraphicsStyleType.Projection);
-            if (fromPatternId != null && fromPatternId != ElementId.InvalidElementId)
+            // VERSION 3: solid first - it has no LinePatternElement to find below.
+            var solidPatternId = LinePatternElement.GetSolidPatternId();
+            if (fromPatternId != null && fromPatternId == solidPatternId)
+            {
+                if (ontoPatternId != solidPatternId)
+                {
+                    onto.SetLinePatternId(solidPatternId, GraphicsStyleType.Projection);
+                    moved.Add("line pattern Solid");
+                }
+            }
+            else if (fromPatternId != null && fromPatternId != ElementId.InvalidElementId)
             {
                 var fromPattern = source.GetElement(fromPatternId) as LinePatternElement;
                 if (fromPattern != null)
