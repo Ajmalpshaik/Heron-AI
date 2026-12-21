@@ -9,6 +9,14 @@ positive:
       STRADDLING, naming that the corners land on different elements. This is the
       case a centre ray passes and a batch move then gets wrong
 
+  # VERSION 3 (2026-12-21). NOT RUN.
+  - given: >
+      VERSION 3 - a solid box-shaped unit modelled 40 mm above a slab, half of it
+      over the slab's edge, direction down
+    expect: >
+      OVERHANGING. Version 2's rays can stop at the unit's own underside, one
+      element at one height, and read it as sitting flat
+
   - given: a unit half over the edge of a slab
     expect: OVERHANGING, with how many sample points found nothing
 
@@ -27,6 +35,12 @@ negative:
       SLOPED or UNEVEN with the spread in mm. THIS IS THE FIRST CASE TO RUN. A
       centre ray returns one clean distance and reports it as fine; nothing can
       sit flush against it, and the batch move puts it at one corner's height
+
+  # VERSION 3 (2026-12-21). NOT RUN.
+  - given: VERSION 3 - the same unit over nothing at all, direction down
+    expect: >
+      "NOTHING within reach in that direction" and the unit in unsafeToMove,
+      never clean
 
   - given: a project where the ceilings are in a LINKED model
     expect: >

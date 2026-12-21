@@ -31,6 +31,12 @@
 // view. NESTED LINKS ARE NOT READ, AND THE ANSWER COUNTS THEM. Only model
 // elements are read from a link, never its views or sheets.
 
+// THE ELEMENT'S OWN BODY IS NOT WHAT IT SITS ON (version 3, 2026-12-21). The rays
+// start inside it, so its own underside is the first thing in their way - and
+// one element at one height is exactly what "sits flat" looks like. The nearest
+// hit that is not the element, nor a family nested in it, is judged instead, as
+// MOVE_TO_RAY_HIT and PROBE_AROUND_ELEMENTS already do.
+//
 // MILLIMETRES IN, FEET INSIDE (D-71). Every length a caller types is
 // millimetres. The add-in converts an XYZ at the boundary and cannot convert a
 // bare double - nothing in a contract says which doubles are lengths - so the
@@ -189,9 +195,36 @@ else
         linkIntersector.FindReferencesInRevitLinks = true;
     }
 
+    // The nearest thing in the way that is not in `own` - see the header.
+    Func<ReferenceIntersector, XYZ, HashSet<ElementId>, ReferenceWithContext> nearestOther =
+        (rays, point, own) =>
+    {
+        ReferenceWithContext best = null;
+        IList<ReferenceWithContext> all = null;
+        try { all = rays.Find(point, unit); } catch { }
+        if (all == null) return null;
+        foreach (var hit in all)
+        {
+            if (hit == null || (best != null && hit.Proximity >= best.Proximity)) continue;
+            Reference reference = null;
+            try { reference = hit.GetReference(); } catch { }
+            if (reference == null || own.Contains(reference.ElementId)) continue;
+            best = hit;
+        }
+        return best;
+    };
+
     foreach (var element in elements)
     {
         if (element == null || !element.IsValidObject) continue;
+
+        var own = new HashSet<ElementId> { element.Id };
+        var placedFamily = element as FamilyInstance;
+        if (placedFamily != null)
+        {
+            try { foreach (var id in placedFamily.GetSubComponentIds()) own.Add(id); }
+            catch { }
+        }
 
         var box = element.get_BoundingBox(null);
         if (box == null)
@@ -228,8 +261,7 @@ else
             string firstLinked = null;
             foreach (var point in samples)
             {
-                ReferenceWithContext found = null;
-                try { found = linkIntersector.FindNearest(point, unit); } catch { }
+                var found = nearestOther(linkIntersector, point, own);
                 if (found == null || found.Proximity > maxDistance) { linkMissed++; continue; }
                 Reference reference = null;
                 try { reference = found.GetReference(); } catch { }
@@ -277,10 +309,7 @@ else
 
         foreach (var point in samples)
         {
-            ReferenceWithContext found = null;
-            try { found = intersector.FindNearest(point, unit); }
-            catch { }
-
+            var found = nearestOther(intersector, point, own);
             if (found == null || found.Proximity > maxDistance) { missed++; continue; }
 
             var reference = found.GetReference();

@@ -41,6 +41,14 @@ negative:
       notTerminals holds both, nothing else read - equipment with a duct
       spigot is not read as a terminal
 
+  # VERSION 2 (2026-12-21). NOT RUN.
+  - given: >
+      a supply grille joined straight to a fan coil unit's supply spigot, a
+      Return Air duct on the unit's other spigot
+    expect: >
+      mismatched EMPTY, the grille in checkedTerminals or notCompared - version
+      1 read through the unit and flagged the grille for the return duct
+
 second_route:
   - >
     Revit's own System Browser and each terminal's Properties (System

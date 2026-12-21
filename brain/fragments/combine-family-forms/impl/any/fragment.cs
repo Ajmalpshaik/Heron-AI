@@ -119,6 +119,28 @@ Func<Element, string> describe = element =>
     return (form.IsSolid ? "solid " : "void ") + kind + " " + element.UniqueId;
 };
 
+// VERSION 4 (2026-12-21, row 5b-2278): AN ID AS REVIT SHOWS IT, OR AS THE FORM TOOLS
+// GIVE IT. All digits is the number Select by ID and Heron's reads print - 64-bit
+// from Revit 2024 on - and anything else a unique id, which carries hyphens.
+Func<string, Element> elementNamed = text =>
+{
+    try
+    {
+        if (!text.All(char.IsDigit)) return doc.GetElement(text);
+#if REVIT2024_OR_GREATER
+        long number;
+        if (!long.TryParse(text, System.Globalization.NumberStyles.None,
+                System.Globalization.CultureInfo.InvariantCulture, out number)) return null;
+#else
+        int number;
+        if (!int.TryParse(text, System.Globalization.NumberStyles.None,
+                System.Globalization.CultureInfo.InvariantCulture, out number)) return null;
+#endif
+        return doc.GetElement(new ElementId(number));
+    }
+    catch (Exception) { return null; }
+};
+
 var members = new List<Element>();
 var problems = new List<string>();
 var act = "combine";
@@ -159,8 +181,10 @@ else if (act == "combine")
     {
         foreach (var part in said.Split(',').Select(p => p.Trim()).Where(p => p.Length > 0))
         {
-            var element = doc.GetElement(part);
-            if (element == null) problems.Add("No element in this family has the id \"" + part + "\".");
+            var element = elementNamed(part);
+            if (element == null)
+                problems.Add("No element in this family has the id \"" + part + "\" - name it by the number Revit's Select by ID shows, such "
+                + "as 9659268, or by the unique id the form tools give back.");
             else named.Add(element);
         }
     }
@@ -242,10 +266,12 @@ else if (refused == null && act == "separate")
     var targets = new List<GeomCombination>();
     foreach (var part in separateText.Split(',').Select(p => p.Trim()).Where(p => p.Length > 0))
     {
-        var element = doc.GetElement(part);
+        var element = elementNamed(part);
         var asCombination = element as GeomCombination;
         var asForm = element as CombinableElement;
-        if (element == null) problems.Add("No element in this family has the id \"" + part + "\".");
+        if (element == null)
+            problems.Add("No element in this family has the id \"" + part + "\" - name it by the number Revit's Select by ID shows, such "
+                + "as 9659268, or by the unique id the form tools give back.");
         else if (asCombination != null) { if (!targets.Any(t => t.Id == asCombination.Id)) targets.Add(asCombination); }
         else if (asForm != null)
         {

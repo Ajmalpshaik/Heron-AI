@@ -16,6 +16,13 @@ positive:
       the plan shows. A zone built on the world bounding box starts outside the
       unit and misses close obstructions
 
+  # VERSION 3 (2026-12-21). NOT RUN.
+  - given: >
+      VERSION 3 - a unit with 15 separate pipes of other runs inside its zone
+    expect: >
+      "15 thing(s) inside the access zone", twelve named "and 3 more". Version 2
+      said 12
+
   # D-59, added 2026-09-28 with version 2. NOT RUN.
   - given: >
       an AHU in this MEP model placed with a linked structural column inside
@@ -32,6 +39,20 @@ negative:
       services necessarily fill the space at its connectors, and a version that
       counts them makes every unit in the building report a blockage, which is
       how a check gets switched off by lunchtime
+
+  # VERSION 3 (2026-12-21). NOT RUN.
+  - given: >
+      VERSION 3 - an AHU with INSULATED chilled water pipes and a lined duct
+      plugged into it, nothing else near it
+    expect: >
+      CLEAR. Version 2 read the insulation on those pipes as things in the way
+
+  - given: >
+      VERSION 3 - a 1000 x 1000 mm unit turned 45 degrees, 1000 mm asked for in
+      front, a wall square to its face 1200 mm in front of that face
+    expect: >
+      CLEAR, and blocked with 1300 asked for. Version 2 took the half size as
+      1000 mm instead of 500 and reported the wall as inside
 
   - given: a project where the architecture and structure are LINKED
     expect: >

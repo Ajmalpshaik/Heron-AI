@@ -12,6 +12,11 @@
 //   HEIGHT  - out of reach from the floor. Platform, chain wheel, or relocate.
 // A valve can pass one and fail another, so all three are reported per valve.
 //
+// THE VALVE'S OWN PIPE IS NOT IN ITS WAY, AND NEITHER IS THAT PIPE'S INSULATION
+// (version 3, 2026-12-21). Insulation is an element of its own, so leaving the
+// joined pipe out did not leave out what is wrapped round it. One on another
+// run is an obstruction like anything else.
+//
 // ABOVE A CEILING IS NOT A FAULT. Most valves live in the ceiling void. The
 // finding is that each NEEDS A PANEL, and that list goes to the architect. A
 // check that cries wolf about every valve gets switched off by lunchtime.
@@ -255,12 +260,16 @@ foreach (var accessory in accessories)
     else
     {
         var intruders = new List<string>();
+        var moreIntruders = 0;
         foreach (var found in new FilteredElementCollector(doc)
             .WhereElementIsNotElementType()
             .WherePasses(new ElementIntersectsSolidFilter(zone)))
         {
             if (ignore.Contains(found.Id) || found.Category == null) continue;
+            var wrap = found as InsulationLiningBase;
+            if (wrap != null && ignore.Contains(wrap.HostElementId)) continue;
             if (intruders.Count < 6) intruders.Add(found.Category.Name + " " + found.Id);
+            else moreIntruders++;
         }
 
         if (intruders.Count == 0)
@@ -270,7 +279,8 @@ foreach (var accessory in accessories)
         else
         {
             obstructed.Add(accessory.Id);
-            verdicts.Add("ROOM: BLOCKED by " + string.Join(", ", intruders));
+            verdicts.Add("ROOM: BLOCKED by " + string.Join(", ", intruders)
+                + (moreIntruders > 0 ? " and " + moreIntruders + " more" : ""));
         }
     }
 

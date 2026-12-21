@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-CMP-021
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,15 @@ semantic-identity: "can this element actually sit flat against what is behind it
 kind: filter
 domain: revit.qa
 capability: CHECK_SURFACE_FIT
-version: 2
+# VERSION 3 (2026-12-21) - AN ELEMENT NO LONGER SITS FLAT ON ITSELF, and back
+# to DRAFT. Every ray starts at the middle of the element's own box, so the
+# first thing it can meet is the element's own underside - the same height at
+# all five points, one element: "sits flat", whatever is below. MOVE_TO_RAY_HIT
+# and PROBE_AROUND_ELEMENTS drop the element's own hits for this reason; this
+# card never did. Now the nearest hit that is not the element, nor a family
+# nested in it, is the one judged. Found reading the code, NOT RUN in Revit;
+# the proof kept below is version 2's (D-30).
+version: 3
 source: OFFICIAL
 risk: READ
 

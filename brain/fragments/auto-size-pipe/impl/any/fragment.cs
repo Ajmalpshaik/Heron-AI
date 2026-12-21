@@ -17,6 +17,11 @@
 // fifth exactly where noise and erosion bite. Bores are asked for separately
 // and paired with the labels by position.
 //
+// AND THE SIZE IS PICKED BY THAT BORE (version 2, 2026-12-21). Version 1 compared
+// the bore needed with the LABEL even with the bores given, so a plastic 50 with a
+// 41 mm bore was picked for a 47 mm need and ran over the velocity asked for. The
+// two lists are paired by position first and then put in order together.
+//
 // WITHOUT THE BORES IT STILL SIZES AND SAYS SO ON EVERY ROW, with the DIRECTION
 // of the error: a true bore larger than the label means the real velocity is
 // lower than reported, which is safe; a bore smaller than the label means it is
@@ -189,10 +194,12 @@ else
             + "is the direction that causes noise and erosion.");
     }
 
-    // Ascending, so the first entry big enough is the smallest one that is.
-    var sizes = new List<double>();
-    foreach (var size in nominalSizesMm) sizes.Add(size);
-    sizes.Sort();
+    // Ascending, so the first entry big enough is the smallest one that is. Each
+    // label with what it is judged by: its true bore, or the label itself.
+    var sizes = new List<KeyValuePair<double, double>>();
+    for (int i = 0; i < nominalSizesMm.Count; i++)
+        sizes.Add(new KeyValuePair<double, double>(nominalSizesMm[i], haveBores ? boresMm[i] : nominalSizesMm[i]));
+    sizes = sizes.OrderBy(s => s.Key).ToList();
 
     // BEFORE ANY SIZE IS SET. See the header.
     var openBefore = openAround();
@@ -244,7 +251,7 @@ else
         {
             // Up, never to nearest. The tolerance only stops a size that IS the
             // answer being rejected by floating point.
-            if (sizes[i] >= boreNeededMm - 1e-6) { pick = sizes[i]; pickIndex = i; break; }
+            if (sizes[i].Value >= boreNeededMm - 1e-6) { pick = sizes[i].Key; pickIndex = i; break; }
         }
 
         if (pick < 0.0)
@@ -270,7 +277,7 @@ else
         var boreMm = gotMm;
         if (haveBores && Math.Abs(gotMm - pick) < 1e-6 && pickIndex >= 0)
         {
-            boreMm = boresMm[pickIndex];
+            boreMm = sizes[pickIndex].Value;
         }
         else if (haveBores)
         {
@@ -297,7 +304,8 @@ else
 
         findings.Add(element.Id + ": flow " + (flow * 1000.0).ToString("F2") + " L/s, was "
             + wasMm.ToString("F0") + " mm, needs " + boreNeededMm.ToString("F1") + " mm bore, now "
-            + gotMm.ToString("F0") + " mm, velocity " + velocity.ToString("F2") + " m/s"
+            + gotMm.ToString("F0") + " mm"
+            + (haveBores ? " (bore " + boreMm.ToString("F1") + " mm)" : "") + ", velocity " + velocity.ToString("F2") + " m/s"
             + (velocityIsApproximate ? " (approximate - computed on the label, not the bore)" : ""));
     }
 
