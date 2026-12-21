@@ -22,7 +22,16 @@ positive:
     expect: >
       `tagCount` 0 and every list empty, with no throw
 
+  # Version 3, 2026-12-21. NOT RUN. Version 2 listed no room tag at all.
+  - given: a plan with 5 duct tags and 3 room tags on rooms of this model
+    expect: >
+      tagCount 8, all eight in `tagTargets`, each room tag pointing at its room
+
 negative:
+  # Version 3, 2026-12-21. NOT RUN.
+  - given: a room tag whose room was deleted, so it shows a question mark
+    expect: its id in `orphanTags`, and not in `tagTargets`
+
   - given: a tag whose target was deleted
     expect: >
       its id in `orphanTags` and NOT in `tagTargets`. It still draws on the
