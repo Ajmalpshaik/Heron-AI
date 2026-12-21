@@ -63,9 +63,9 @@ purpose: |
   Not this method:
     * Drawing ducts from a CAD background: the cad-to-mep method.
     * Placing the diffusers: the terminal-layout method.
-    * NOT CONNECT_AIR_TERMINALS (NEEDS-CHECKING AJ1, FRAGMENT-ISSUES
-      5b-187): it lifts the diffuser onto the duct and makes no tap. The
-      drop is built instead.
+    * NOT CONNECT_AIR_TERMINALS: it joins a diffuser seated on the duct's
+      face, and names one that hangs clear of the duct as needing a drop
+      (FRAGMENT-ISSUES 5b-187, 5b-2305). The drop is what is built here.
     * THE RETURN IS NOT HERE YET. A unit whose return outlet faces away from
       its room needs the modeller's decision on the route - over the unit,
       or the unit turned round - before a return method can be written.

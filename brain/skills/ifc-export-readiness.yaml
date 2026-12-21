@@ -120,17 +120,20 @@ purpose: |
      -> revit_export_check, a Heron tool and not a capability, which reads
         only.
 
-  STAGE 4 - VERIFY, AND THE EXPORT LEFT TO THE MODELLER
+  STAGE 4 - VERIFY, AND THE EXPORT IS ITS OWN JOB
   9. Each step's answer beside what it read: a count with the categories
      and levels it covered, NOT CHECKED with its reason. Where the modeller
      wants to look, the elements of a finding are put on screen with the
      select-elements method.
      -> no Heron tool yet: the chat lays the steps' answers side by side.
      * NOT HERE: the export itself. EXPORT_MODEL_TO_IFC takes the schema by
-       its name in Revit's list - IFC2x3, IFC4 and the rest - since its
-       version 2. It is its own job, asked for by the modeller in their own
-       words, through revit_change with the owner's Publish switch on (Article
-       10, D-107); or the modeller's own File > Export > IFC.
+       its name in Revit's list - IFC2x3, IFC4 and the rest - and, by the
+       name it was saved under in the project, a category mapping template
+       (`categoryMapping`, Revit 2025 and later) and a parameter mapping
+       template (`parameterMapping`, Revit 2026 and later). It is its own job,
+       asked for by the modeller in their own words, through revit_change with
+       the Publish switch on (Article 10, D-107), whatever the card's status
+       (D-249); or the modeller's own File > Export > IFC.
 
 
   4. REPORT TO THE MODELLER
@@ -211,10 +214,10 @@ note: >
 
   Rewritten 2026-11-28 on the owner's standard for a job method. Corrected
   then from the cards: step 1's Building Story count is REPORT_LEVEL_ELEVATIONS
-  at version 8 (DRAFT), not version 3; EXPORT_MODEL_TO_IFC takes its schema as
-  text since its version 2 (row 5b-1402), so the export is left to the
-  modeller because that card is DRAFT, not because a chat cannot type its
-  schema. Step 2's read was SELECT_WITHOUT_LEVEL until that card was merged
+  at version 8, not version 3; EXPORT_MODEL_TO_IFC takes its schema as text
+  since its version 2 (row 5b-1402), and Heron does the export when asked for
+  it - the export was left to the modeller while its card was DRAFT until
+  D-249 ended that reason (2026-12-20). Step 2's read was SELECT_WITHOUT_LEVEL until that card was merged
   into FILTER_ELEMENTS_BY_CATEGORY on 2026-11-01 at version 5; the purpose no
   longer names the retired card. The unmeasured points above are in the
   purpose too, at steps 1 and 5, because heron_method serves the purpose and

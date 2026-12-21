@@ -492,9 +492,7 @@ note: >
   on record); the paragraph on versions 8 to 10 each waiting DRAFT is
   replaced by that. Version 11 turns a tick box given another word down while
   the rows are checked, before anything is written, and a value Revit still
-  turns down is refused, never thrown (row 5b-2017) - step 6 says so. The
-  export is still DRAFT at version 2, so step 2 is refused until it is run
-  again, and the purpose now says so before step 0.
+  turns down is refused, never thrown (row 5b-2017) - step 6 says so.
 
   DRAFT until the whole order has been run on a saved scratch copy and the
   values read back: NEEDS-CHECKING Group NJ.

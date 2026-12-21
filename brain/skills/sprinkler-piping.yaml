@@ -25,8 +25,7 @@ purpose: |
   and a picture through revit_view_image, which is a tool and not a
   capability. "-> no Heron tool yet:" is a step Heron cannot do - it says
   what the modeller does by hand, or what is asked. A DRAFT capability runs as
-  a PROVEN one does - a status is a label (D-249) - and its answer says DRAFT;
-  Stage 1's is DRAFT, and its step says what is asked first.
+  a PROVEN one does - a status is a label (D-249) - and its answer says DRAFT.
 
   THE MODEL. Every change goes to the model this chat is pinned to - never
   the one that happens to be in front; revit_use_this_model moves the chat.
@@ -89,14 +88,11 @@ purpose: |
      * A head with no main that close is listed in noMainNear, never
        connected by a long pipe. A head whose branch Revit refuses, or that
        will not join, is taken back WHOLE.
-     * THE CARD IS DRAFT, HELD there on purpose by the owner's decision (its
-       card's proof-held: his tolerance decision, and FRAGMENT-ISSUES 5b-187,
-       where on Revit 2024 it lifted terminals onto the duct and made no tap).
-       Its status gates nothing - revit_change runs it as a PROVEN one (D-249) -
-       but for that hold it runs only when the modeller asks for exactly
-       that, after being told of it. Otherwise the modeller draws the branches
-       by hand, and Stage 2 fits them. Say which, and wait for the modeller's
-       word.
+     * The card runs whatever its status (D-249). While it is DRAFT, dry-run
+       it first, and look at the branches in a picture before the job is
+       called done. What it was held back for - diffusers lifted onto a DUCT
+       (FRAGMENT-ISSUES 5b-187) - was its duct tap, put right at version 4; a
+       head's branch is drawn, never tapped by it.
 
   STAGE 2 - FIT THE JOINTS
   2. Make the elbow at each riser and the tap or tee on the main.
@@ -138,8 +134,6 @@ purpose: |
     * Always rigid pipe, unless the modeller says flex.
     * Always draw first, then fit - the branches, then FIT_MEP_JOINTS.
     * Never assume the maximum branch length.
-    * Never run the held branch card of Stage 1 unasked - run it only on the
-      modeller's word, or draw by hand.
     * Never connect a head by a pipe longer than the branch length given.
 
 
@@ -182,6 +176,7 @@ note: >
   main named "Pipes" in its `ducts`, FIT_MEP_JOINTS making the elbow and the
   tap, rigid unless the owner says flex (CREATE_FIXTURE_BRANCHES did the
   branch until 2026-11-01) - are in the purpose now, because heron_method
-  serves the purpose and not this note. CONNECT_AIR_TERMINALS is DRAFT again
-  at its version 3 (NEEDS-CHECKING Group PZ), and the method says so at its
-  step. NEEDS-CHECKING Group EC.
+  serves the purpose and not this note. Until 2026-12-21 step 1 held the
+  branch card back for the owner's tolerance decision; he gave it on
+  2026-12-03, the card's duct tap keeps to it since version 4, and D-249
+  holds no card back for its status. Its proof is owed at NEEDS-CHECKING Group PZ. NEEDS-CHECKING Group EC.
