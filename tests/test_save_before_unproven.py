@@ -8,9 +8,9 @@
 # See docs/29-metadata-standard.md
 
 """
-Save before unproven tools - D-247: D-121's rule that an unproven tool's run
-waits for a saved model, made a switch in Heron's Settings - and since D-248
-OFF at every Revit start, with nothing said when a run goes ahead unsaved.
+Save before unproven tools - D-247 made D-121's saved-model rule a switch,
+D-248 started it OFF, and D-250 took it out: no Settings row, no switch, and
+no run of any tool waits for a saved model.
 
     python tests/test_save_before_unproven.py
 
@@ -18,19 +18,18 @@ WHY THIS EXISTS
 ---------------
 The owner, 2026-12-20, after about ten Ctrl+S presses in one session to let
 CREATE_MEP_RUNS and FIT_MEP_JOINTS run: "why i have to save again and again".
-He chose a switch, held in Revit's memory and ON whenever Revit starts, like
-Ask to Delete (D-197). The same day, still saving, he asked for it gone:
-"no need that one, make it simpler" - so D-248 starts it OFF, says nothing
-when a run goes ahead unsaved, and the toggle asks no question either way.
+He chose a switch (D-247), then the same day "no need that one, make it
+simpler" (D-248, OFF at every start). On 2026-12-21, told the switch now
+mattered only to a try-once run, he asked for it gone: "so you can remove
+that button also" (D-250). This test keeps it gone.
 
 TWO HALVES
 ----------
-  THE WIRING  read as TEXT: the switch is held in memory and starts OFF, no
-              file key or request field can set it, AskRefusal refuses an
-              unsaved model only while it is on, nothing is added to the reply,
-              Settings has the row, and the toggle flips it unasked.
+  THE WIRING  read as TEXT: no switch in HeronPermissions, no Settings row or
+              toggle command, AskRefusal never refuses an unsaved model and
+              still logs one, and the refusal's words are gone from the add-in.
   THE PYTHON  RUN here: the chat's verdict line carries no unsaved sentence,
-              and the refusal's words name the switch.
+              and the chat no longer classifies the refusal's code.
 
 None of it proves Revit then does what it is told. The PR says what the PC owes.
 """
@@ -104,67 +103,43 @@ def main():
     commands = read(COMMANDS)
     bridge = read(BRIDGE)
 
-    section("1. The switch is held in memory, OFF when Revit starts (D-248), and set by nothing on the wire")
-    check(re.search(r"private static bool _needsSavedModel = false;", perms) is not None,
-          "HeronPermissions holds _needsSavedModel, and it starts false (off at every Revit start)")
-    getter = re.search(r"public static bool NeedsSavedModel\(\)\s*\{(.*?)\}", perms, re.S)
-    check(getter is not None and "HeronConfig" not in getter.group(1),
-          "NeedsSavedModel reads the field, never heron.config")
+    section("1. No switch is held for it any more (D-250)")
+    check("_needsSavedModel" not in perms and "NeedsSavedModel" not in perms,
+          "HeronPermissions holds no NeedsSavedModel switch")
     check("needsSavedModel" not in config.lower() and "savebeforeunproven" not in config.lower(),
-          "HeronConfig declares no key for it, so no file can set it")
-    sets = re.findall(r"SetNeedsSavedModel\(", commands + bridge + executor)
-    check(len(sets) == 1, "SetNeedsSavedModel is called once, from the Settings toggle (found %d)" % len(sets))
-    check("NeedsSavedModel" not in bridge, "the bridge neither reads nor sets it")
-    check('"needsSavedModel"' not in executor and '"saveBeforeUnproven"' not in executor,
-          "no request field is read for it")
+          "HeronConfig declares no key for it")
+    check("NeedsSavedModel" not in commands + bridge + executor,
+          "nothing in the add-in or the bridge reads or sets it")
 
-    section("2. AskRefusal refuses an unsaved model ONLY while the switch is on")
+    section("2. AskRefusal never refuses an unsaved model, and still logs one")
     refusal = body_of(executor, "private static string AskRefusal(")
     check("private static string AskRefusal(string request, UIApplication app, Document target)"
           in executor, "AskRefusal hands back nothing but its refusal")
-    off = refusal.find("&& !HeronPermissions.NeedsSavedModel())")
-    refused = refusal.find('Json.Error("ask_needs_saved_model"')
-    check(0 <= off < refused, "the switch is read before the saved-model refusal")
-    check("else if (string.IsNullOrEmpty(path) || unsaved)" in refusal,
-          "with the switch on, an unsaved or never-saved model is still refused")
-    skip = refusal[off:refusal.find("else if (string.IsNullOrEmpty(path) || unsaved)")]
-    check("HeronApplication.Log(" in skip and "return" not in skip,
-          "off, it logs and refuses nothing")
-    check(refusal.find("ask_needs_model_in_front") < off,
-          "the model-in-front rule is still checked first, whatever the switch")
-    check(refusal.count("HeronPermissions.NeedsSavedModel()") == 1
-          and executor.count("HeronPermissions.NeedsSavedModel()") == 1,
-          "the executor reads the switch in one place only")
+    check("ask_needs_saved_model" not in refusal, "no saved-model refusal")
+    check("ask_needs_change_path" in refusal and "ask_needs_model_in_front" in refusal,
+          "the change-path and model-in-front refusals stand")
+    check("IsModified" in refusal and "HeronApplication.Log(" in refusal,
+          "an unsaved model is still read, and only written in Heron's log")
 
-    section("3. Nothing is added to the reply for an unsaved model (D-248)")
+    section("3. Nothing is added to the reply, and the refusal's words are gone")
     check("unsavedNote" not in executor and "WithUnsavedModel" not in executor,
           "Run carries no unsaved-model sentence")
-    check("UnsavedRunNote" not in question, "and the sentence is gone")
-    unsaved = body_of(question, "internal static string UnsavedRefusal(")
-    check("Save before unproven tools" in unsaved and "Save the model, then ask again" in unsaved,
-          "the refusal, switch on, still says save first, and names the switch")
-    check("until Revit restarts" not in unsaved,
-          "and no longer says off lasts until a restart - off is where it starts")
+    check("UnsavedRunNote" not in question and "UnsavedRefusal(" not in question,
+          "HeronKeepQuestion has neither the sentence nor the refusal")
 
-    section("4. Settings has the row, and the toggle flips it with no question")
-    check('Name = "Save before unproven tools",' in commands, "a Settings row named Save before unproven tools")
-    check("Toggle = () => Run(new SaveFirstToggleCommand())," in commands, "running its own command")
-    start = commands.find("public sealed class SaveFirstToggleCommand")
-    cmd = commands[start:commands.find("/// <summary>", start)]
-    check("SetNeedsSavedModel(!HeronPermissions.NeedsSavedModel())" in cmd, "it flips the switch")
-    check("HeronSwitchWindow.Ask(" not in cmd and "TaskDialog" not in cmd,
-          "and asks nothing either way")
+    section("4. Settings has no row for it, and no toggle command")
+    check("Save before unproven tools\"," not in commands and 'Name = "Save before unproven tools"' not in commands,
+          "no Settings row named Save before unproven tools")
+    check("SaveFirstToggleCommand" not in commands, "and no toggle command")
 
     section("5. The chat's verdict line carries no unsaved sentence")
     kept = {"verdict": "'X' was KEPT.", "verdictKind": "kept", "unsavedSays": "an old add-in's line"}
     line = RECORDS.verdict_line(kept, _Batch())
     check(line is not None and "an old add-in's line" not in line,
           "a reply from an older add-in that still sends one is not repeated")
-    words = FAILURE._KNOWN.get("ask_needs_saved_model") or ()
-    check(any("Save before unproven tools" in str(w) for w in words),
-          "the chat's refusal words name the switch")
-    check(any("off at every Revit start" in str(w) for w in words),
-          "and say it is off at every Revit start")
+    check("ask_needs_saved_model" not in FAILURE._KNOWN,
+          "the chat classifies no ask_needs_saved_model - no add-in sends it any more "
+          "(test_failure_analysis refuses a row for a code the add-in cannot produce)")
 
     print("")
     if FAILURES:

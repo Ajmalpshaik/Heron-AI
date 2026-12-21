@@ -124,11 +124,10 @@ def test_the_add_in():
           "only on the change path - never an export or an admin change")
     check("ActiveUIDocument" in refusal and ".Equals(target)" in refusal,
           "only on the model in front, so the modeller can see it")
-    check("IsModified" in refusal and "PathName" in refusal,
-          "only on a saved model with nothing unsaved (D-121)")
-    for code in ("ask_needs_change_path", "ask_needs_model_in_front",
-                 "ask_needs_saved_model"):
+    for code in ("ask_needs_change_path", "ask_needs_model_in_front"):
         check(code in refusal, "refuses as %s" % code)
+    check("ask_needs_saved_model" not in refusal and "NeedsSavedModel" not in refusal,
+          "and never as unsaved - D-250 took that refusal and its switch out")
 
     ask = body_of(run, "private static string AskTheModeller(")
     check(before(ask, "RefreshActiveView()", "box.Show()"),

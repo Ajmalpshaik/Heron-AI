@@ -291,6 +291,7 @@
 | [D-247](#d-247--save-before-unproven-tools-d-121s-saved-model-rule-becomes-a-switch-in-herons-settings-on-at-every-revit-start) | Save before unproven tools: D-121's saved-model rule becomes a switch in Heron's Settings, on at every Revit start | ⏳ Proposed - **the owner reads this back before the pull request that carries it merges** · 2026-12-20 |
 | [D-248](#d-248--nothing-waits-a-tool-made-or-fixed-mid-job-is-used-at-once-from-a-local-tools-folder-and-no-save-is-asked-before-an-unproven-tool-runs) | Nothing waits: a tool made or fixed mid-job is used at once from a local tools folder, and no save is asked before an unproven tool runs | ⏳ Proposed - **the owner reads this back before the pull request that carries it merges** · 2026-12-20 |
 | [D-249](#d-249--a-tools-status-is-a-label-and-gates-nothing-as-in-heron-for-autocad-a-draft-tool-runs-as-a-proven-one-does-behind-the-same-padlocks) | A tool's status is a label and gates nothing, as in Heron for AutoCAD: a DRAFT tool runs as a PROVEN one does, behind the same padlocks | ⏳ Proposed - **the owner reads this back before the pull request that carries it merges** · 2026-12-20 |
+| [D-250](#d-250--save-before-unproven-tools-is-taken-out-no-run-of-any-tool-waits-for-a-saved-model) | Save before unproven tools is taken out: no run of any tool waits for a saved model | ⏳ Proposed - **the owner reads this back before the pull request that carries it merges** · 2026-12-21 |
 
 ## Format
 
@@ -2406,3 +2407,13 @@ A tool made or fixed in the middle of a job is put in use from its working copy 
 A DRAFT tool - or one whose proof is older than its code - runs exactly as a PROVEN one does: kept as any change is, asked Keep or Discard only while *Ask to Keep* is on, a PUBLISH or ADMIN one run when that padlock is on, its exact words running in one call, its QA check run. Only a card whose file cannot be read is refused. The reply names a tool not proven in one line. A new or fixed tool is asked for, made, put in use, dry-run on the modeller's model, then run.
 
 **Full record:** [`decisions/D-249.md`](decisions/D-249.md)
+
+## D-250 — Save before unproven tools is taken out: no run of any tool waits for a saved model
+
+**Status:** Proposed - **the owner reads this back before the pull request that carries it merges** · **Date:** 2026-12-21
+**Numbering:** the id `tools/next-id.py` printed free on 2026-12-21, with `origin/main` at `81780f1e` ending at D-249.
+**Supersedes, once accepted:** [D-247](decisions/D-247.md) · [D-248](decisions/D-248.md) item 7 · [D-249](decisions/D-249.md) item 9's save switch on `try-once` · [D-121](decisions/D-121.md)'s saved-model refusal
+
+Heron's Settings loses its *Save before unproven tools* row, and no run of any tool - `revit_change` or `try-once` - waits for a saved model; an unsaved model is only written in Heron's log. The owner, 2026-12-21: *"so you can remove that button also"*. A tool that loops for ever can still cost unsaved work - his to weigh.
+
+**Full record:** [`decisions/D-250.md`](decisions/D-250.md)

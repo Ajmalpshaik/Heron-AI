@@ -61,9 +61,8 @@ It runs the fragment once, for real, on the model in front; Revit redraws the vi
 modeller **Keep or Discard**, and nothing stays unless they press Keep - **unless the owner's *Ask to Delete*
 switch is off in that Revit** ([D-197](../../docs/decisions/D-197.md); `revit_health` says so): then it is kept
 with no box, so say so before you run it and ask them to look at it after. It refuses anything but a DRAFT at
-risk MODIFY, a version already kept, a model that is not in front, and - only while the owner has turned
-*Save before unproven tools* on in Heron's Settings - a model with unsaved changes
-([D-121](../../docs/DECISIONS.md), [D-248](../../docs/decisions/D-248.md)) - say the refusal back in Revit words and stop; never work around one.
+risk MODIFY, a version already kept, and a model that is not in front - never a model with unsaved changes,
+since [D-250](../../docs/decisions/D-250.md) took that refusal and its switch out - say the refusal back in Revit words and stop; never work around one.
 One refusal has a remedy that is the chat's, not yours: *"Model 'X' is in use by another chat"* is
 usually the chat that called you, which used the Heron tools on that model in the last three minutes
 ([D-141](../../docs/DECISIONS.md)) - `try-once` is a conversation of its own. Say so, and ask that the

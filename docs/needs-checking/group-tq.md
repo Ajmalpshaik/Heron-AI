@@ -119,3 +119,7 @@ answered: *"Heron does not ask you to save, because yesterday you said new tools
 currect"*. D-249 stands and Heron's code is unchanged: a `revit_change` with an unproven tool runs unsaved, and
 Revit's Undo, the Keep or Discard box and the padlocks are its safety. TQ5's run of 2026-12-21 therefore held as
 written above - the `try-once` refused, the `revit_change` kept - and TQ5 is struck.
+
+**The switch itself is taken out by [D-250](../decisions/D-250.md)** (the owner, 2026-12-21: *"so you can remove
+that button also"*). TQ4 to TQ6 stand as run, against the add-in of that day; the Revit check that the row is gone
+and that `try-once` no longer waits for a save is [Group TS](group-ts.md).

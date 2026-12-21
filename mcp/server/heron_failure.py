@@ -379,12 +379,6 @@ _KNOWN = {
     "ask_needs_model_in_front": (REFUSED, FIX_FIRST,
                           "that model is not the one in front, so its result could not be "
                           "seen before keeping it - nothing ran"),
-    "ask_needs_saved_model": (REFUSED, FIX_FIRST,
-                          "the model has never been saved or has unsaved changes, and the "
-                          "owner has turned 'Save before unproven tools' ON in Heron's "
-                          "Settings, so a tool not proved yet runs only on a saved model "
-                          "(D-121, D-247) - nothing ran; save it, or turn that switch back "
-                          "off - it is off at every Revit start (D-248)"),
 
     # --- D-142: the delete box, asked for any kept change that deletes. The
     # first run is rolled back before the box goes up, so each of these knows
