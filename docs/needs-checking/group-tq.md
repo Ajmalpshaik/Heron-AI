@@ -46,7 +46,7 @@ said. Check `revit_health` for a running job first.
 | **TQ2** | **Seen by another chat, with no restart.** A SEPARATE modeller chat opened from the main Heron folder - neither it nor Revit restarted after TQ1: `heron_lookup` for the tool, then `revit_change` with it on the fresh file | `heron_lookup` finds it, status DRAFT, the worktree's text (for a fix: the fixed card, not main's); `revit_change` runs it as a PROVEN tool runs ([D-249](../decisions/D-249.md)): with Ask to Keep ON, Revit shows the Keep or Discard box and Discard leaves the file as it was; its reply says it is not proven yet. A FAIL: the lookup finds nothing, or main's old card is the one run |
 | ~~**TQ3**~~ | **Negative:** in the same chat, a tool with no local copy, by `heron_lookup` and `revit_change` | Its status and version are the main folder's card's, unchanged, and it runs as it did before TQ1; `python brain/heron_local_tools.py` does not name it |
 | ~~**TQ4**~~ | **No save asked.** TQ2's run again on a scratch copy with unsaved changes, "Save before unproven tools" in Heron's Settings left as Revit started it | Settings shows the row OFF; the run goes ahead with no save asked, and the chat's reply has no sentence about an unsaved model |
-| **TQ5** | **Negative: the switch ON.** Turn "Save before unproven tools" ON in Heron's Settings, then the same run on the same unsaved copy | No question shown when the row is flipped; the run is refused with `ask_needs_saved_model`, nothing run, the copy unchanged. Turned OFF again: no question either |
+| ~~**TQ5**~~ | **Negative: the switch ON.** Turn "Save before unproven tools" ON in Heron's Settings, then the same run on the same unsaved copy | No question shown when the row is flipped; the run is refused with `ask_needs_saved_model`, nothing run, the copy unchanged. Turned OFF again: no question either. **Read with the owner's answer of 2026-12-21:** the refusal is `try-once`'s only, as [D-249](../decisions/D-249.md) item 9 says - the same run through `revit_change` goes ahead unsaved, and that is right |
 | ~~**TQ6**~~ | **Starts OFF.** Leave it ON, restart Revit, open Heron's Settings | The row is OFF again, and TQ4 answers the same |
 | **TQ7** | **After the merge.** Once the tool's pull request has merged and the main Heron folder is brought up to date (D-213's checks first): `python brain/heron_local_tools.py`, then TQ2's lookup and run | The tool is listed *merged* - or *stepped aside* if its card was changed in review, which the list says; either way the lookup and the run are the main folder's card, with its status there, not the local DRAFT |
 | ~~**TQ8**~~ | **Negative: the pull is never stopped.** Between TQ1 and TQ7, with a copy in use: `git status`, then `git pull --ff-only origin main`, in the main Heron folder ([D-213](../decisions/D-213.md)) | `git status` clean - nothing of `local-tools` in the main folder; the pull fast-forwards or says it is up to date, and is never refused because of a local tool |
@@ -111,4 +111,11 @@ Sent again, each ran.
 
 **Still waiting for the owner:** TQ7 (after the tool's pull request merges), TQ9 (Revit 2020), TQ2's
 running-chat and Ask-to-Keep-ON halves, TQ10's one Ctrl+Z (Project1 of 2026-12-20 was closed unsaved),
-TQ5's conflict with D-249 (a decision), and TQ11's written file.
+and TQ11's written file.
+
+**TQ5 decided by the owner, 2026-12-21.** Asked which is right - TQ5's old text (the switch refuses every
+unsaved run of an unproven tool) or [D-249](../decisions/D-249.md) (the switch is `try-once`'s only) - Ajmal PS
+answered: *"Heron does not ask you to save, because yesterday you said new tools should not be blocked. this is
+currect"*. D-249 stands and Heron's code is unchanged: a `revit_change` with an unproven tool runs unsaved, and
+Revit's Undo, the Keep or Discard box and the padlocks are its safety. TQ5's run of 2026-12-21 therefore held as
+written above - the `try-once` refused, the `revit_change` kept - and TQ5 is struck.
