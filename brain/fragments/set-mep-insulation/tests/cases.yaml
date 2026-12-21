@@ -22,6 +22,12 @@ positive:
       down which; the API reference does not say
 
 negative:
+  # VERSION 3, 2026-12-21. NOT RUN. Version 2 leaves this duct bare.
+  - given: a duct that already has 25 mm duct insulation, and a PIPE insulation type
+    expect: >
+      insulated 0, replaced 0, the duct in refused with "refused by Revit: ... -
+      the insulation it had is kept", and its 25 mm insulation still on it in
+      Properties
   # VERSION 2 (row 5b-1530). A FITTING IS NO LONGER REFUSED - version 1's
   # case below, "the 34 fitting ids are in refused", is what version 2 changes.
   - given: version 2 - a duct fitting and a piece of mechanical equipment, a PIPE insulation type

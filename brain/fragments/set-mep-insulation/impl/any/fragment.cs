@@ -14,6 +14,10 @@
 // equipment, a wall - is refused by name as in version 1. A duct or a pipe
 // runs as version 1, statement for statement.
 //
+// VERSION 3 (2026-12-21) - A RUN REVIT REFUSES KEEPS THE INSULATION IT HAD. The
+// old came off before the new was asked for, so a refusal left the run bare.
+// Off and on are now one step, undone together, and `findings` says it is kept.
+//
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16).
 //
 // EXISTING INSULATION IS REMOVED FIRST. Revit accepts a second layer on an
@@ -101,34 +105,52 @@ foreach (var element in elements)
         continue;
     }
 
-    try
+    // VERSION 3: THE OLD INSULATION COMES OFF AND THE NEW GOES ON TOGETHER, OR
+    // NEITHER. The old was deleted before Revit was asked for the new, so an
+    // insulated duct whose new insulation Revit refused was left BARE, and the
+    // answer said only "refused".
+    var hadInsulation = false;
+    ICollection<ElementId> now = null;
+    string revitSaid = null;
+    using (var swap = new SubTransaction(doc))
     {
-        var existing = InsulationLiningBase.GetInsulationIds(doc, element.Id);
-        if (existing != null && existing.Count > 0)
+        swap.Start();
+        try
         {
-            doc.Delete(existing);
-            replaced++;
-        }
+            var existing = InsulationLiningBase.GetInsulationIds(doc, element.Id);
+            hadInsulation = existing != null && existing.Count > 0;
+            if (hadInsulation) doc.Delete(existing);
 
-        if (isDuct) DuctInsulation.Create(doc, element.Id, insulationTypeId, thickness);
-        else PipeInsulation.Create(doc, element.Id, insulationTypeId, thickness);
+            if (isDuct) DuctInsulation.Create(doc, element.Id, insulationTypeId, thickness);
+            else PipeInsulation.Create(doc, element.Id, insulationTypeId, thickness);
+
+            // READ BACK from the element, not from the call's return value.
+            now = InsulationLiningBase.GetInsulationIds(doc, element.Id);
+        }
+        catch (Exception ex)
+        {
+            revitSaid = ex.Message;
+        }
+        if (revitSaid == null && now != null && now.Count > 0) swap.Commit();
+        else swap.RollBack();
     }
-    catch (Exception ex)
+    var keptOld = hadInsulation ? " - the insulation it had is kept" : "";
+
+    if (revitSaid != null)
     {
         refused.Add(element.Id);
         // VERSION 2: Revit's own reason, so a refused fitting or flex run
         // says why - a pipe insulation type on a duct fitting, or a flex run
         // Revit does not insulate.
-        findings.Add(string.Format("{0} ({1}) refused by Revit: {2}", element.Id,
-            element.Category == null ? "no category" : element.Category.Name, ex.Message));
+        findings.Add(string.Format("{0} ({1}) refused by Revit: {2}{3}", element.Id,
+            element.Category == null ? "no category" : element.Category.Name, revitSaid, keptOld));
         continue;
     }
 
-    // READ BACK from the element, not from the call's return value.
-    var now = InsulationLiningBase.GetInsulationIds(doc, element.Id);
     if (now != null && now.Count > 0)
     {
         insulated++;
+        if (hadInsulation) replaced++;
         if (isFitting) fittingsInsulated++;
         else if (isAccessory) accessoriesInsulated++;
         else if (isFlex) flexInsulated++;
@@ -136,8 +158,8 @@ foreach (var element in elements)
     else
     {
         refused.Add(element.Id);
-        findings.Add(string.Format("{0} ({1}): Revit took the call but no insulation is on it afterwards",
-            element.Id, element.Category == null ? "no category" : element.Category.Name));
+        findings.Add(string.Format("{0} ({1}): Revit took the call but no insulation is on it afterwards{2}",
+            element.Id, element.Category == null ? "no category" : element.Category.Name, keptOld));
     }
 }
 
