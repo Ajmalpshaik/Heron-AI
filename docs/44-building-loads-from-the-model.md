@@ -100,8 +100,8 @@ flowchart TD
 
 **Built, not proven.** The read and the calculation ran on *Heron loads test* in Revit 2024 on
 2026-10-06 - [Group CC](needs-checking/group-cc.md), PART (the status above). **Finalize was refused on 2026-10-18 for want of two proofs, both signed since
-and Finalize not run since** (the status above), and when it runs it is more than one undo entry
-([row 5b-314](fragment-issues/section-5b-rows-301-325.md), open). Every load is a peak estimate and a
+and Finalize not run since** (the status above); it was more than one undo entry until 2026-12-03 and is built as one
+since ([D-195](decisions/D-195.md), [row 5b-314](fragment-issues/section-5b-rows-301-325.md)), not yet seen in Revit. Every load is a peak estimate and a
 design aid, not an hourly simulation like HAP. Checked against `revit_building_loads`, `_loads_recalculate`,
 `_loads_report`, `_loads_confirm` and `_loads_finalize` in `mcp/server/heron_mcp_server.py`,
 `heron_brain.building_loads` and `loads_report`, and `LoadsPanel` in `mcp/companion/heron_companion.py`.
@@ -271,8 +271,8 @@ it (§7).
 
 *As built (2026-10-18):* step 6 asks where (§12.7) rather than writing beside the model; step 7 is one
 undo entry since 2026-12-03 - the Space values, the schedule and the diffusers as one request
-([D-195](decisions/D-195.md), [row 5b-314](fragment-issues/section-5b-rows-301-325.md); Group CC's CC11 owed in Revit), and is
-refused today (the status at the top).
+([D-195](decisions/D-195.md), [row 5b-314](fragment-issues/section-5b-rows-301-325.md); Group CC's CC11 owed in Revit). It was
+refused on 2026-10-18 for want of two proofs; no status refuses it now ([D-249](decisions/D-249.md)).
 
 ---
 
