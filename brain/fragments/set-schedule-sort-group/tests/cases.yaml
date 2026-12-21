@@ -58,6 +58,11 @@ negative:
   - given: VERSION 2 - grandTotalTitle "Total" with showGrandTotal off
     expect: refused, the schedule's sort and grand total unchanged
 
+  # VERSION 3, 2026-12-21. NOT RUN. Version 2 loses the Mark sort here.
+  - given: a schedule sorted by Mark and five sortable columns named
+    expect: >
+      sorted 0, cannotSortBy with Revit's words and "put back", replacedRules
+      EMPTY, and the schedule still sorted by Mark in Revit
   - given: a schedule already sorted by Mark, now asked to sort by Level
     expect: >
       sorted BY LEVEL ONLY, with the Mark rule named in replacedRules. THIS IS
