@@ -194,6 +194,25 @@ def files(home):
     check([io.open(p, "rb").read() for p in first] == before, "the first report is not written over")
 
 
+def edges():
+    print("\n3b. a long id list, half a character, and a tool not proven")
+    ids = [str(12345678 + i) for i in range(5000)]
+    run = {"name": "L", "counts": {}, "rows": [
+        {"n": 1, "state": "fail", "label": "FAIL", "sentence": u"a\ud800b", "why": "w", "ids": ids},
+        {"n": 2, "state": "pass", "label": "PASS", "sentence": "s", "why": "X is not proven yet.",
+         "statusSaid": "X is not proven yet."}]}
+    cell = R._ids_cell(ids)
+    shown, _and, rest = cell.partition(" and ")
+    kept = shown.split(", ")
+    check(len(cell) <= R.CELL_MAX and kept == ids[:len(kept)]
+          and rest.startswith("%d more" % (len(ids) - len(kept))),
+          "ids past one cell end at a whole id, with how many are left out")
+    text = R.html(run, now=NOW)
+    check(bool(text.encode("utf-8")) and bool(R.xlsx(run, now=NOW)),
+          "half a character in a name is dropped, and never stops the report")
+    check(text.count("X is not proven yet.") == 1, "a PASS by a tool not proven says so (D-249)")
+
+
 def wiring():
     print("\n4. the wiring")
     server = SERVER_TOOLS.server_text()
@@ -211,7 +230,7 @@ def main():
     else:
         home = tempfile.mkdtemp(prefix="heron-report-")
         try:
-            for part in (page, workbook):
+            for part in (page, workbook, edges):
                 try:
                     part()
                 except Exception as why:             # noqa: BLE001 - one failure, not a traceback
