@@ -196,7 +196,7 @@ purpose: |
 
   STAGE 6 - VOIDS AND ARRAYS
   family-creation Stage 6 holds for the family's own forms -
-  ARRAY_FAMILY_FORMS (PROVEN), COMBINE_FAMILY_FORMS (PROVEN). The wall's
+  ARRAY_FAMILY_FORMS (DRAFT), COMBINE_FAMILY_FORMS (DRAFT). The wall's
   opening is the template's: never a second one, and never CREATE_OPENING
   (PROVEN), whose opening is a fixed size and would not follow Width.
 
@@ -204,7 +204,7 @@ purpose: |
 
   STAGE 7 - MEP CONNECTORS
   family-creation Stage 7, unchanged, where it applies: ADD_FAMILY_CONNECTOR
-  (PROVEN); an electrical connector's sizeParameters given EMPTY.
+  (DRAFT); an electrical connector's sizeParameters given EMPTY.
 
   STAGE 8 - NESTED FAMILIES
   family-creation Stage 8 holds. A door adds:

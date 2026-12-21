@@ -172,7 +172,7 @@ purpose: |
 
   STAGE 6 - WHAT IS CUT OUT OF THE HOST, VOIDS AND ARRAYS
   family-creation Stage 6 holds for the family's own solids
-  (COMBINE_FAMILY_FORMS (PROVEN), ARRAY_FAMILY_FORMS (PROVEN)). The HOST'S
+  (COMBINE_FAMILY_FORMS (DRAFT), ARRAY_FAMILY_FORMS (DRAFT)). The HOST'S
   cut is different:
   1. A wall- or ceiling-based family: an opening of a FIXED size in the
      template's wall or ceiling.
@@ -221,7 +221,7 @@ purpose: |
   STAGE 7 - MEP CONNECTORS
   family-creation Stage 7 holds. A host adds:
   1. Put each connector on the face the service leaves by.
-     -> ADD_FAMILY_CONNECTOR (PROVEN); SET_FAMILY_CONNECTOR_ROLES (PROVEN)
+     -> ADD_FAMILY_CONNECTOR (DRAFT); SET_FAMILY_CONNECTOR_ROLES (PROVEN)
         for its flow, system and links. An electrical connector's
         sizeParameters is given EMPTY.
 

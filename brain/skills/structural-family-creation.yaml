@@ -196,14 +196,14 @@ purpose: |
         form's own field.
 
   STAGE 6 - VOIDS AND ARRAYS
-  family-creation Stage 6, unchanged: COMBINE_FAMILY_FORMS (PROVEN),
-  ARRAY_FAMILY_FORMS (PROVEN).
+  family-creation Stage 6, unchanged: COMBINE_FAMILY_FORMS (DRAFT),
+  ARRAY_FAMILY_FORMS (DRAFT).
 
   STAGES 7 TO 9 - CONNECTORS, NESTED FAMILIES, MATERIALS AND GRAPHICS
 
   STAGE 7 - MEP CONNECTORS
   family-creation Stage 7, unchanged, where it applies: ADD_FAMILY_CONNECTOR
-  (PROVEN).
+  (DRAFT).
 
   STAGE 8 - NESTED FAMILIES
   family-creation Stage 8, unchanged: PLACE_FAMILY_INSTANCES (PROVEN),

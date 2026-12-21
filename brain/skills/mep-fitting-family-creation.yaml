@@ -314,15 +314,15 @@ purpose: |
         elbow's sweep along its arc the same way.
   STAGE 6 - VOIDS AND ARRAYS
   1. Join the tee's run and branch.
-     -> COMBINE_FAMILY_FORMS (PROVEN) - keep the connector faces' sockets or
+     -> COMBINE_FAMILY_FORMS (DRAFT) - keep the connector faces' sockets or
         flanges out of the combination (family-creation Stage 7 item 2).
-     -> ARRAY_FAMILY_FORMS (PROVEN) only where a fitting truly repeats a
+     -> ARRAY_FAMILY_FORMS (DRAFT) only where a fitting truly repeats a
         part - rarely.
 
   STAGE 7 - MEP CONNECTORS
   family-creation Stage 7 holds. A fitting adds:
   1. A connector on every end face.
-     -> ADD_FAMILY_CONNECTOR (PROVEN): system "Fitting" - the classification
+     -> ADD_FAMILY_CONNECTOR (DRAFT): system "Fitting" - the classification
         a fitting's connectors take, and what shows their Angle - a pipe or
         round duct port sized by its diameter parameter, a rectangular port
         by width then height. The tool measures the face and ties them the way
@@ -366,7 +366,7 @@ purpose: |
   family-creation Stage 10 holds, all of it. A fitting adds two checks, every
   miss named with its fix:
   1. The family's rules.
-     -> CHECK_FAMILY_STANDARDS (PROVEN), in the family: PASS, FAIL or WARN for
+     -> CHECK_FAMILY_STANDARDS (DRAFT), in the family: PASS, FAIL or WARN for
         Work Plane-Based (a fitting must be No), a Part Type left Normal, a
         connector pointing into the body, a union's, transition's, flange's or
         coupling's two ports not opposite on one line, and a connector size

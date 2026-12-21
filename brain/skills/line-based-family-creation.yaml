@@ -167,20 +167,20 @@ purpose: |
   STAGE 6 - VOIDS AND ARRAYS
   family-creation Stage 6 holds - arrays above all. A line-based family adds:
   1. A PART THAT REPEATS ALONG THE LENGTH is one form and an array.
-     -> ARRAY_FAMILY_FORMS (PROVEN): stepping to the "last" member, its count
+     -> ARRAY_FAMILY_FORMS (DRAFT): stepping to the "last" member, its count
         labelled with Stage 1 item 3's Integer; the first member locked to
         the start plane and the last to the end plane, so the spacing follows
         the length.
      * family-creation Stage 6's array rules hold: a form arrayed is sketched
        on a plane no parameter moves, or it loses its work plane.
   2. Cuts inside the family.
-     -> COMBINE_FAMILY_FORMS (PROVEN).
+     -> COMBINE_FAMILY_FORMS (DRAFT).
 
   STAGES 7 TO 9 - CONNECTORS, NESTED FAMILIES, MATERIALS AND GRAPHICS
 
   STAGE 7 - MEP CONNECTORS
   family-creation Stage 7, unchanged, where it applies: ADD_FAMILY_CONNECTOR
-  (PROVEN).
+  (DRAFT).
 
   STAGE 8 - NESTED FAMILIES
   family-creation Stage 8, unchanged: PLACE_FAMILY_INSTANCES (PROVEN),

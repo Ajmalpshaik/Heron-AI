@@ -182,7 +182,7 @@ purpose: |
      * It uses Revit's own room tag and never puts a second tag on a room
        already tagged there.
   2. Tags that end up off centre.
-     -> CENTER_ROOM_TAGS (PROVEN) on those tags, which finds a point inside
+     -> CENTER_ROOM_TAGS (DRAFT) on those tags, which finds a point inside
         an L-shaped room.
   3. Look at the plan.
      -> revit_view_image of that plan, which changes nothing.

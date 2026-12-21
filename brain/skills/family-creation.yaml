@@ -660,7 +660,7 @@ purpose: |
     * Reference Planes -> CREATE_REFERENCE_PLANES (PROVEN).
     * Nested Families -> Stage 8.
     * Adaptive Components -> ADAPTIVE-FAMILY-CREATION, a method of its own.
-    * Arrays -> ARRAY_FAMILY_FORMS (PROVEN), Stage 6.
+    * Arrays -> ARRAY_FAMILY_FORMS (DRAFT), Stage 6.
     * Repeated Components -> one extrusion of many loops (D below), an array
       (Stage 6), or a nested family arrayed (Stage 6).
     * Appropriate supported freeform geometry -> CREATE_FAMILY_FREEFORM_SOLID
@@ -963,7 +963,7 @@ purpose: |
   2. Create suitable void forms.
      -> CREATE_FAMILY_FORMS (PROVEN), solid=false, in Stage 3.
   3. Apply Cut Geometry to the intended solids.
-     -> COMBINE_FAMILY_FORMS (PROVEN).
+     -> COMBINE_FAMILY_FORMS (DRAFT).
      * A void made through the API cuts NOTHING until it is combined, and the
        cut is measured. Solids that should read as one piece are joined the
        same way.
@@ -985,7 +985,7 @@ purpose: |
   6. Create required arrays.
   7. Set array counts and spacing.
   8. Associate array controls with parameters where required.
-     -> ARRAY_FAMILY_FORMS (PROVEN): ONE form made in Stage 3, its count an
+     -> ARRAY_FAMILY_FORMS (DRAFT): ONE form made in Stage 3, its count an
         Integer parameter given its value in Stage 1, its step an axis and a
         distance.
      * ARRAY ONLY A FORM SKETCHED ON A PLANE NO PARAMETER MOVES - Ref.
@@ -1131,7 +1131,7 @@ purpose: |
        - and name the connector by that end plane: a ring face is measured by
        its opening and the port centred in it.
   3. Place connectors on appropriate faces where possible.
-     -> ADD_FAMILY_CONNECTOR (PROVEN): form= the id of the form whose face
+     -> ADD_FAMILY_CONNECTOR (DRAFT): form= the id of the form whose face
         takes it and facing= the way it points (up, down, left, right, front,
         back), with facePlane LEFT OUT - the form's outermost flat face that
         way is the one (version 10) - or facePlane the plane its face lies
@@ -1160,7 +1160,7 @@ purpose: |
      -> SET_FAMILY_CONNECTOR_ROLES (PROVEN), shape=Round, Rectangular or
         Oval on a duct connector - in the same call as its sizeParameters.
   6. Set connector dimensions.
-     -> ADD_FAMILY_CONNECTOR (PROVEN), sizeParameters: two for a rectangular
+     -> ADD_FAMILY_CONNECTOR (DRAFT), sizeParameters: two for a rectangular
         duct port (width first, then height), one for a round duct or a pipe.
      * Each is a Length parameter, or a Duct Size parameter for a duct port
        and a Pipe Size one for a pipe port - no extra Length parameter made
@@ -1170,7 +1170,7 @@ purpose: |
        centred; on a whole face never - a port that will not fit is refused
        and nothing is kept.
   7. Set system classification.
-     -> ADD_FAMILY_CONNECTOR (PROVEN) system=; SET_FAMILY_CONNECTOR_ROLES
+     -> ADD_FAMILY_CONNECTOR (DRAFT) system=; SET_FAMILY_CONNECTOR_ROLES
         (PROVEN) system= to change it.
   8. Set flow direction.
   9. Set flow configuration where applicable.
@@ -1195,7 +1195,7 @@ purpose: |
         SET_FAMILY_CONNECTOR_ROLES (PROVEN) flip=true turns one round.
   14. Associate connector dimensions with family parameters where
       appropriate.
-     -> ADD_FAMILY_CONNECTOR (PROVEN) ties them as it makes the connector and
+     -> ADD_FAMILY_CONNECTOR (DRAFT) ties them as it makes the connector and
         reads the size back; SET_FAMILY_CONNECTOR_ROLES (PROVEN)
         sizeParameters changes them.
   15. Configure connector relationships where required.
@@ -1778,7 +1778,7 @@ purpose: |
      -> READ_MODEL_WARNINGS (PROVEN), grouped by message, with the elements
         that cause each.
   11. Verify that the family behaves correctly in the project.
-     -> CHECK_FAMILY_STANDARDS (PROVEN) audits the families the project uses
+     -> CHECK_FAMILY_STANDARDS (DRAFT) audits the families the project uses
         against the naming pattern, the required parameters and
         mustHaveConnectors the modeller gives - there is no universal pattern
         (D-33); it reads connectors through a placed instance, so place one
@@ -1797,7 +1797,7 @@ purpose: |
   2. Check family name.
   3. Check type names.
   4. Check parameter naming.
-     -> Stage 12 item 11's CHECK_FAMILY_STANDARDS (PROVEN) for the names
+     -> Stage 12 item 11's CHECK_FAMILY_STANDARDS (DRAFT) for the names
         against the modeller's pattern; REPORT_FAMILY_PARAMETERS (PROVEN) and
         REPORT_FAMILY_TYPE_CATALOG (PROVEN) list the parameters and types;
         SET_FAMILY_TYPE_VALUES renames a type. Renaming the family's file once
@@ -1918,11 +1918,11 @@ purpose: |
        EXTRUDED end, never a revolve's - and set a flange back off it
        (Stage 7 item 2).
   9. Create required voids and arrays.
-     -> Stage 6 (COMBINE_FAMILY_FORMS, ARRAY_FAMILY_FORMS, each PROVEN).
+     -> Stage 6 (COMBINE_FAMILY_FORMS, ARRAY_FAMILY_FORMS, each DRAFT).
   10. Add nested components if required.
      -> Stage 8.
   11. Add MEP connectors if applicable.
-     -> ADD_FAMILY_CONNECTOR (PROVEN), with form= the spigot's id and
+     -> ADD_FAMILY_CONNECTOR (DRAFT), with form= the spigot's id and
         facing= the way it points, facePlane left out (Stage 7 items 2 and
         3); an electrical connector's sizeParameters
         given EMPTY. Then SET_FAMILY_CONNECTOR_ROLES (PROVEN): flow direction,

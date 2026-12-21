@@ -138,7 +138,7 @@ purpose: |
         (PROVEN), LABEL_FAMILY_DIMENSION (PROVEN); EXTRUDE_BETWEEN_PLANES
         (PROVEN), CREATE_FAMILY_FORMS (PROVEN), LOCK_FORM_TO_PLANES (PROVEN),
         LABEL_FAMILY_RADIUS (PROVEN); SET_FAMILY_FORM_SUBCATEGORY (PROVEN);
-        COMBINE_FAMILY_FORMS (PROVEN), ARRAY_FAMILY_FORMS (PROVEN).
+        COMBINE_FAMILY_FORMS (DRAFT), ARRAY_FAMILY_FORMS (DRAFT).
      * A recessed fixture's cut in the ceiling is hosted-family-creation
        Stage 6: CREATE_OPENING (PROVEN) for a fixed size; a void the
        modeller cuts by hand where it must resize.
@@ -148,7 +148,7 @@ purpose: |
   STAGE 7 - MEP CONNECTORS: THE POWER
   family-creation Stage 7 holds. A light adds:
   1. The power connector, on the face the supply enters by.
-     -> ADD_FAMILY_CONNECTOR (PROVEN), a power system ("Power Balanced", as
+     -> ADD_FAMILY_CONNECTOR (DRAFT), a power system ("Power Balanced", as
         Revit names it), its sizeParameters given EMPTY.
   2. Its Voltage, Load Classification and Apparent Load, so the types carry
      them.
