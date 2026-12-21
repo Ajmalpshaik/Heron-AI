@@ -9,7 +9,9 @@
 """
 Duplicate detection - and "nothing comparable" is not "nothing like it".
 
-    python brain/heron_duplicates.py
+    python brain/heron_duplicates.py              what the agent answers, on sample items
+    python brain/heron_duplicates.py --library    every live card against every other
+    python brain/heron_duplicates.py --library 40    and the 40 closest pairs, not 20
 
 WHAT IT IS FOR (docs/28, HERON-IMP-DUP-007)
 --------------------------------------------
@@ -44,8 +46,9 @@ different answers and only one of them is evidence.
 
 WHAT IS COMPARED, AND WHAT IS NOT
 -----------------------------------
-  capability   exact. 360 fragments hold 360 distinct capabilities, so
-               a second claim is decisive rather than suggestive.
+  capability   exact. Every live card has a capability of its own - what
+               `--library` counts - so a second claim is decisive rather
+               than suggestive.
   signature    HERON-FRG-MRG-004's, imported. Same shape in and out.
   name         exact, after flattening case and spacing.
 
@@ -58,6 +61,17 @@ COMPARING AGAINST NOTHING IS REFUSED
 --------------------------------------
 Handed an empty library, every item is new and the answer is worthless.
 Refused rather than returned, for the same reason as above.
+
+`--library` IS A REPORT FOR A PERSON, NOT THE AGENT
+-----------------------------------------------------
+Without it this file's command line ran sample items and exited 0, so nobody
+could ask the real library whether it repeats itself. It names a capability or
+a sentence two live cards share, the groups with one contract signature
+(HERON-FRG-MRG-004's), and the pairs whose purpose and sentences share the most
+words. THAT LAST LIST IS WHERE TO LOOK, NEVER A FINDING - the line above about
+D-34 stands: shared words order the reading and decide nothing. It exits 0
+whatever it finds, as tools/check-intrusion.py does; 2 only when a card could
+not be read, because a library half read is not a library compared.
 """
 
 from __future__ import annotations
@@ -293,6 +307,13 @@ def look(items, fragments=(), skills=()):
 
 
 def main(argv):
+    if argv:
+        shown = argv[1] if len(argv) == 2 else "20"
+        if argv[0] != "--library" or len(argv) > 2 or not shown.isdigit():
+            print("usage: heron_duplicates.py [--library [how many close pairs]]")
+            return 2
+        return _print_library(int(shown))
+
     print("DUPLICATE DETECTION   before anything is created")
     print("=" * 72)
     print("\ncompared by, strongest first: %s" % ", ".join(BY))
@@ -340,6 +361,132 @@ def main(argv):
     print("\nwhat this agent does not judge")
     for line in answer["unjudged"]:
         print("  - %s" % line)
+    return 0
+
+
+# ---------------------------------------------------------------------------
+# `--library`: the command line's own report. The agent above reads no disk
+# and needs neither of these.
+import math  # noqa: E402
+import re  # noqa: E402
+
+
+def _words(card):
+    """The words a card says about itself: its purpose and its sentences."""
+    said = " ".join([str(card.get("purpose") or "")]
+                    + [str(one) for one in (card.get("utterances") or [])])
+    return set(re.findall(r"[a-z]{3,}", said.lower()))
+
+
+def close_pairs(cards, shown=20):
+    """[(share, one, other)] - the pairs of cards that say the most of the
+    same words, closest first. A word counts for more the fewer cards say it,
+    so "the" and "view" order nothing. `cards` is {name: card}."""
+    said = dict((name, _words(card)) for name, card in cards.items())
+    holders = {}
+    for name in sorted(said):
+        for word in said[name]:
+            holders.setdefault(word, []).append(name)
+    weight = dict((word, math.log(float(len(said)) / len(names)) ** 2)
+                  for word, names in holders.items())
+    size = dict((name, math.sqrt(sum(weight[w] for w in words)))
+                for name, words in said.items())
+    both = {}
+    for word, names in holders.items():
+        if weight[word] <= 0.0:
+            continue
+        for at, one in enumerate(names):
+            for other in names[at + 1:]:
+                both[(one, other)] = both.get((one, other), 0.0) + weight[word]
+    pairs = [(shared / (size[one] * size[other]), one, other)
+             for (one, other), shared in both.items()]
+    pairs.sort(key=lambda row: (-row[0], row[1], row[2]))
+    return pairs[:shown]
+
+
+def library(fragments, shown=20):
+    """
+    {of, capability, sentence, signature, close} - every live card against
+    every other. A DEPRECATED or ARCHIVED card is left out, as
+    heron_merge.look leaves it out: it was retired because it repeated one.
+    """
+    live = {}
+    for entry in fragments:
+        card = _card(entry)
+        if str(card.get("heron-status") or "").strip().upper() in MRG.RETIRED:
+            continue
+        live[str(getattr(entry, "slug", None) or card.get("id"))] = card
+
+    shared = {"capability": {}, "sentence": {}}
+    for name in sorted(live):
+        card = live[name]
+        capability = str(card.get("capability") or "").strip()
+        if capability:
+            shared["capability"].setdefault(capability, []).append(name)
+        for said in set(_flat(one) for one in (card.get("utterances") or [])):
+            shared["sentence"].setdefault(said, []).append(name)
+
+    capability = []
+    for what, names in sorted(shared["capability"].items()):
+        for at, one in enumerate(names):
+            for other in names[at + 1:]:
+                mine, theirs = _releases(live[one]), _releases(live[other])
+                # Two providers on releases nobody shares are a matrix, as
+                # look() says; the same rule, so the two cannot disagree.
+                if set(mine) & set(theirs) or not mine or not theirs:
+                    capability.append((what, one, other))
+    return {
+        "of": len(live),
+        "capability": capability,
+        "sentence": sorted((said, names) for said, names
+                           in shared["sentence"].items() if len(names) > 1),
+        "signature": MRG.look(fragments),
+        "close": close_pairs(live, shown),
+        "cards": live,
+    }
+
+
+def _print_library(shown):
+    import heron_console
+    import heron_fragment as FRAG
+    heron_console.safe_streams()
+
+    found, problems = FRAG.load_all()
+    print("DUPLICATES IN THE LIBRARY   every live card against every other")
+    print("=" * 72)
+    if problems or not found:
+        for line in problems or ["there is no card to read"]:
+            print("  COULD NOT READ  %s" % line)
+        print("\nNOT COMPARED - a library half read is not a library compared.")
+        return 2
+
+    answer = library(list(found.values()), shown)
+    cards = answer["cards"]
+    print("\n%d live card(s) compared; retired ones are left out." % answer["of"])
+
+    print("\nTWO CARDS, ONE CAPABILITY ON ONE RELEASE   %d" % len(answer["capability"]))
+    for what, one, other in answer["capability"]:
+        print("  %s: %s and %s" % (what, one, other))
+    print("\nONE SENTENCE ON TWO CARDS   %d" % len(answer["sentence"]))
+    for said, names in answer["sentence"]:
+        print("  %r: %s" % (said, ", ".join(names)))
+    alike = answer["signature"]
+    groups = (alike.get("for_the_host") or []) + (alike.get("decided") or [])
+    print("\nTHE SAME VALUES IN AND OUT   %d group(s) - a question, not an answer"
+          % len(groups))
+    for one in groups:
+        print("  %s" % ", ".join(one["fragments"]))
+
+    print("\nTHE %d CLOSEST PAIRS BY THE WORDS THEY SHARE - read both cards; "
+          "this decides nothing" % len(answer["close"]))
+    for share, one, other in answer["close"]:
+        risks = [str(cards[name].get("risk") or "?") for name in (one, other)]
+        apart = " - a read and a change: keep apart" if (
+            len(set(risk in ("READ", "ANALYZE") for risk in risks)) == 2) else ""
+        print("  %3d%%  %s (%s %s)  /  %s (%s %s)%s"
+              % (int(round(share * 100)),
+                 one, cards[one].get("heron-status"), risks[0],
+                 other, cards[other].get("heron-status"), risks[1], apart))
     return 0
 
 

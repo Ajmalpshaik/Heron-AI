@@ -39,8 +39,8 @@ output:
       Groups sharing a signature AND a capability, with the other three
       verdicts left open. Merge, replace and deprecate all turn on which
       implementation is better, which is in neither card. Each carries
-      the evidence - the rows, which are at PRODUCTION, which are
-      already leaving - and no recommendation.
+      the evidence - the rows, and which are at PRODUCTION - and no
+      recommendation.
   unreadable:
     type: list
     description: Fragments with no comparable contract, each with why.

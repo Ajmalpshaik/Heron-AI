@@ -96,10 +96,6 @@ GUARDED = "PRODUCTION"
 # listed under `retired` instead. heron_search's, so the two cannot drift.
 RETIRED = SEARCH.RETIRED_FRAGMENTS
 
-# Kept for anything that still reads it. Every status in it is now skipped
-# before a pair is formed, so no pair can hold one.
-LEAVING = RETIRED
-
 
 def signature(fragment):
     """
@@ -202,27 +198,21 @@ def look(fragments):
                        % (" and ".join(group), len(capabilities),
                           ", ".join(capabilities))})
             continue
-        leaving = [who for who in group
-                   if known[who]["status"] in LEAVING]
         asking.append({
             "fragments": group, "capability": capabilities[0] or None,
-            "rows": rows, "leaving": leaving,
+            "rows": rows,
             "at_production": [who for who in group
                               if known[who]["status"] == GUARDED],
             "open": [one for one in VERDICTS if one != KEEP_SEPARATE],
             "why": "%s share a contract signature AND declare the same "
                    "capability %s. Which of %s applies turns on which "
                    "implementation is better, and that is in neither "
-                   "card.%s"
+                   "card."
                    % (" and ".join(group),
                       "%r" % capabilities[0] if capabilities[0]
                       else "(neither declares one)",
                       ", ".join(one for one in VERDICTS
-                                if one != KEEP_SEPARATE),
-                      " %s %s already on the way out."
-                      % (" and ".join(leaving),
-                         "is" if len(leaving) == 1 else "are")
-                      if leaving else "")})
+                                if one != KEEP_SEPARATE))})
 
     paired = sum(len(one["fragments"]) for one in decided + asking)
     return {
