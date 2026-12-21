@@ -295,6 +295,20 @@ def test_since_the_last_read_says_what_moved():
             os.environ["HERON_KNOWLEDGE"] = old
 
 
+def test_reads_in_one_minute_are_compared_with_the_newest():
+    old = os.environ.get("HERON_KNOWLEDGE")
+    os.environ["HERON_KNOWLEDGE"] = tempfile.mkdtemp(prefix="heron-dash-")
+    try:
+        for n in range(1, 13):
+            D.keep("proj-1", {"format": 1, "when": "2026-12-21 10:00", "numbers": {"n": n}})
+        assert [k["numbers"]["n"] for k in D.kept("proj-1")] == list(range(12, 0, -1))
+    finally:
+        if old is None:
+            os.environ.pop("HERON_KNOWLEDGE", None)
+        else:
+            os.environ["HERON_KNOWLEDGE"] = old
+
+
 def test_a_part_unread_is_never_compared():
     was = D.dashboard_snapshot(D.read(sample()))
     data = D.read(sample(sheets=None, notRead=["sheets: could not be read"]))

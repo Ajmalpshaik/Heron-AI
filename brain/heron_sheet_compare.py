@@ -65,6 +65,8 @@ endings and spaces at either end. WHAT IS NOT, EACH LISTED APART:
   a character lost to     U+FFFD in a cell - a file saved in a code page
   the file's encoding     that could not hold a letter (row 5b-1528)
   an Excel error, #N/A    left out, never sent as a blank
+  a text Excel turned     "1-2" saved as "02-Jan" - Excel reads a Mark of two
+  into a date             numbers as a day and a month
   a number Excel SHOWS    "000" shows 8 as 008 and stores 8 - which was meant
   through a format        is the modeller's (heron_sheet_list's own rule)
   a column moved on its   three or more changed cells in one column that are
@@ -110,6 +112,10 @@ MOST_MOVED = 3
 WHAT = "a parameter file"
 LOST = u"\ufffd"
 SUFFIX = "-changed-cells.csv"
+# What Excel reads as a date when it opens a file, and how it saves one.
+PAIR = re.compile(r"^\d{1,4}(?:[-/]\d{1,4}){1,2}$")
+DATED = re.compile(r"^(?:\d{1,2}-[A-Za-z]{3}(?:-\d{2,4})?|[A-Za-z]{3}-\d{2,4}|"
+                   r"\d{1,2}[-/]\d{1,2}[-/]\d{4}|\d{4}-\d{2}-\d{2})$")
 NUMBER = re.compile(r"^([-+]?(?:\d+\.?\d*|\.\d+))([eE][-+]?\d+)?\s*(.*)$")
 
 
@@ -153,6 +159,18 @@ def same_number(old, new):
         # Excel wrote fewer digits than the cell held: half its last digit.
         return abs(a[0] - b[0]) <= 0.5 * 10 ** (b[2] - b[3])
     return False
+
+
+def excel_date(old, new):
+    """True when `new` is a date Excel most likely made of `old`: two or three
+    numbers with - or / between them, "1-2" or "3/14", come back as "02-Jan",
+    "Mar-14" or a full date - with at least one of the numbers still in it. A
+    cell that held a full date already is an edit like any other."""
+    if not PAIR.match(old) or DATED.match(old) or not DATED.match(new):
+        return False
+    # A year may come back with two digits, 1-2026 as "Jan-26".
+    return bool(set(int(n) % 100 for n in re.findall(r"\d+", old))
+                & set(int(n) % 100 for n in re.findall(r"\d+", new)))
 
 
 def classify(old, new):
@@ -426,6 +444,11 @@ def compare(exported_path, edited_path, sheet=None, moved_on_purpose=False):
             elif LOST in now:
                 cell["why"] = ("it holds a character the file's encoding lost - save the file as CSV "
                                "UTF-8 (Comma delimited), or as .xlsx, and compare again")
+                answer["heldBack"].append(cell)
+            elif excel_date(_text(was), _text(now)):
+                cell["why"] = ("Excel most likely turned the text \"%s\" into a date - set the column "
+                               "to Text in Excel before typing it, or start it with ', and compare "
+                               "again" % _text(was))
                 answer["heldBack"].append(cell)
             elif index in row.formatted:
                 cell["why"] = ("Excel shows the stored number %s through the number format \"%s\" - "

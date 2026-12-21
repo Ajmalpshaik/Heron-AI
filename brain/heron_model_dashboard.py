@@ -397,7 +397,9 @@ def look_at(data):
               "Project Browser > Groups"),
         _look("cad-imported", "CAD imported, not linked", data["cad"]["imported"],
               "An imported DWG is copied into the model and cannot be reloaded when the "
-              "consultant issues a new one.",
+              "consultant issues a new one." +
+              (" The names are every CAD file placed, the linked ones too."
+               if data["cad"]["linked"] else ""),
               "Insert > Manage Links > CAD Formats", names=data["cad"]["names"]),
         _look("links-unloaded", "Revit links not loaded",
               sum(1 for l in data["links"] if not l["loaded"]),
@@ -650,6 +652,15 @@ def keep(project_key, snap):
     return path
 
 
+def _kept_order(name):
+    """Where a kept read sorts: by its minute, then by its number within that
+    minute as a NUMBER. As text "....json" sorts after "...-2.json", and
+    "-10" before "-2" - so a second read in one minute was compared with an
+    older one."""
+    stamp, _dash, n = name[:-len(".json")].partition("-")
+    return stamp, int(n) if n.isdigit() else 1, name
+
+
 def kept(project_key):
     """This project's snapshots, newest first. [] when none, or nowhere to look."""
     try:
@@ -659,9 +670,8 @@ def kept(project_key):
     if not os.path.isdir(folder):
         return []
     out = []
-    for name in sorted(os.listdir(folder), reverse=True):
-        if not name.endswith(".json"):
-            continue
+    names = [n for n in os.listdir(folder) if n.endswith(".json")]
+    for name in sorted(names, key=_kept_order, reverse=True):
         try:
             with io.open(os.path.join(folder, name), encoding="utf-8") as fh:
                 got = json.loads(fh.read())
