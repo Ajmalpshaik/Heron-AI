@@ -1693,6 +1693,9 @@ def calc_hydraulic(a):
             a.check("OK", "no sprinkler sees more than the %s given" % pressure_text(pmax))
     if supply is not None:
         _supply_lines(a, supply, total, p_source, margin)
+    elif margin is not None:
+        a.check("WARN", "the safety margin of %s was NOT CHECKED - no water supply test was "
+                        "given to hold it against" % pressure_text(margin))
     # THE SAME NUMBERS AS NUMBERS, for a caller that draws or reports them -
     # the Sprinkler panel (docs/46). The tables above are text; this is what
     # they were printed from, so nothing downstream parses a table.
@@ -2956,8 +2959,11 @@ def layout_candidates(outline, holes, smax_mm, amax_mm2, wmin_mm, smin_mm=None, 
                                    + [wall_distance(h, x, y) for h in holes])
                         if near < wmin_mm - 1e-6:
                             continue
-                        pts.append((round(x, 1), round(y, 1)))
-                key = tuple(pts)
+                        # AS WORKED OUT, never rounded: a rounded head on a
+                        # room that is exactly the limit measures over it, and
+                        # the layout asked for needless heads.
+                        pts.append((x, y))
+                key = tuple((round(x, 1), round(y, 1)) for x, y in pts)
                 if not pts or key in seen:
                     continue
                 seen.add(key)
@@ -3636,6 +3642,10 @@ def calc_fire_pump(a):
                     "%s against the %s the components are rated to%s" % (
                         pressure_text(top), pressure_text(pmax),
                         "" if top <= pmax else " - a pressure relief or a lower-pressure pump"))
+    elif pmax is not None:
+        a.check("WARN", "the %s the components are rated to was NOT CHECKED - give the highest "
+                        "static suction pressure, which the churn pressure is added to"
+                % pressure_text(pmax))
     a.data = {"rated_lpm": rated_q, "rated_bar": rated_p, "at_demand_bar": at,
               "ok": not any(level == "FAIL" for level, _t in a.checks)}
     for r in rules["rows"]:
@@ -4928,7 +4938,8 @@ _ref("office_firefighting", "The owner's own firefighting figures, beside NFPA's
       ("spacing", "4.6 m most (light, ordinary); 1.8 m least; half the spacing, at most "
        "2.3 m, to a wall; 100 mm least to a wall", "the same"),
       ("deflector below the ceiling", "25 to 300 mm", "1 to 12 in, 25 to 305 mm"),
-      ("clearance below a deflector to storage", "450 mm least", "not read in this work"),
+      ("clearance below a deflector to storage", "450 mm least", "18 in (457 mm) for standard "
+       "spray sprinklers"),
       ("density and area", "4.1, 6.1 and 8.1 mm/min over 139 m2", "the same over 140 m2 "
        "in the 2022 SI"),
       ("light hazard pipe schedule", "25 mm 2, 32 mm 3, 40 mm 5, 50 mm 10, 65 mm 30",

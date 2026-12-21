@@ -246,7 +246,9 @@ def wet_bulb(t_c, w, p_kpa):
     eq. 33/35 humidity ratio rises monotonically with t*. A chart reads it to
     a few tenths; this reads it to a ten-thousandth.
     """
-    low = dew_point(t_c, w, p_kpa)
+    # PERFECTLY DRY AIR HAS NO DEW POINT AND HAS A WET BULB: the search then
+    # starts at the bottom of the range the saturation equations hold.
+    low = dew_point(t_c, w, p_kpa) if w > 0 else SATURATION_RANGE_C[0]
     if low >= t_c:
         return t_c
     return _bisect(lambda tw: _w_at_wet_bulb(t_c, tw, p_kpa) - w, low, t_c)
