@@ -131,7 +131,7 @@ else
     for (var i = 0; i < 2 && refused == null; i++)
     {
         if (asked[i].Length == 0) continue;
-        classes[i] = typeof(IFCExportOptions).Assembly.GetType("Autodesk.Revit.DB." + kinds[i]);
+        classes[i] = typeof(IFCExportOptions).Assembly.GetType(typeof(Document).Namespace + "." + kinds[i]);
         if (classes[i] == null)
         {
             refused = string.Format("this Revit has no {0} templates that a tool can choose - Revit {1} brought them. "
