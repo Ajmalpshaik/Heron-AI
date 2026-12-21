@@ -29,6 +29,12 @@ WHAT IT PROVES
   stale row refuses the whole request and no diffuser is written. Seen to
   FAIL on the server as it stood: two calls, two entries.
 
+  A DISCARD IN REVIT WROTE NOTHING, and Finalize, the Sprinkler Layout's
+  Place and the element table's Apply all say so. The add-in answers `ok` to
+  a run the modeller then discarded (D-126), with the counts of a change it
+  no longer holds; until 2026-12-21 all three read `ok` alone and told the
+  modeller the loads were written and the heads placed.
+
 WHAT IT DOES NOT PROVE
   That Revit does any of it. The stand-in answers the way the add-in's
   replies read on 2026-10-06; the proof is Group CC on a real model.
@@ -98,11 +104,14 @@ class StandIn(object):
         }
         self.table_applies = 0
         self.refuse_stale = False
+        self.also = {}
         server._through = self.through
 
         def apply_table(rows, identity=None):
             self.table_applies += 1
             return "Wrote the Space values.", {"applied": True}
+        self.table = getattr(server, "_heron_real_apply_table", server._apply_table)
+        server._heron_real_apply_table = self.table
         server._apply_table = apply_table
         server._moved_since = lambda identity: None
         server._schedule_names = lambda: schedules
@@ -119,6 +128,8 @@ class StandIn(object):
             if capability == "REPORT_SPACE_ENVELOPE":
                 read = self.reads[min(len(self.ran(capability)) - 1, 1)]
                 reply = {"ok": True, "provides": {"takeoffJson": read}}
+            if capability in self.also:
+                reply = dict(reply, **self.also[capability])
             if reply_out is not None:
                 reply_out["reply"] = reply
             return "%s answered" % capability
@@ -128,7 +139,13 @@ class StandIn(object):
         return [c for c in self.calls if c[0] == capability]
 
 
-def finalize(server, flows, schedules, stale=False):
+#: What the add-in adds to an `ok` reply when the modeller pressed Discard and
+#: the rollback held (RevitFragment.WithAnswer, WithVerdict).
+DISCARDED = {"asked": True, "kept": False, "applied": False, "rolledBack": True,
+             "verdictKind": "discarded"}
+
+
+def finalize(server, flows, schedules, stale=False, also=None):
     import heron_building_loads as B
     t, raw, result = building()
     written = json.loads(raw)
@@ -136,7 +153,69 @@ def finalize(server, flows, schedules, stale=False):
                                            in B.finalize_rows(t, result))
     revit = StandIn(server, raw, json.dumps(written), flows, schedules)
     revit.refuse_stale = stale
+    revit.also = dict(also or {})
     return revit, server._loads_finalize(t, result, ("t", "", "1"))
+
+
+def discarded(server):
+    """The modeller pressed Discard in Revit - at each of the three panels."""
+    print()
+    print("Discarded in Revit: nothing was written, and nothing says it was (D-126)")
+    revit, got = finalize(server, {"changed": "2"}, [],
+                          also={"SET_AIR_TERMINAL_FLOW": DISCARDED})
+    said = got.get("said") or ""
+    check(got.get("ok") is False and said.startswith("Nothing was written"),
+          "Finalize says nothing was written - found ok=%r, %r" % (got.get("ok"), said[:60]))
+    check("undo list" not in said and "Made the schedule" not in said
+          and "Diffusers:" not in said and "finalized" not in got,
+          "and claims no undo entry, no schedule and no diffuser")
+    revit, got = finalize(server, {"changed": "2"}, [], also={
+        "SET_AIR_TERMINAL_FLOW": dict(DISCARDED, rolledBack=False)})
+    said = got.get("said") or ""
+    check(got.get("ok") is False and "Nothing was written" not in said
+          and "look at the Spaces in Revit" in said,
+          "a Discard whose rollback Revit did not confirm sends them to look instead")
+    revit, got = finalize(server, {"changed": "2"}, None, also={"CREATE_SCHEDULE": DISCARDED})
+    said = got.get("said") or ""
+    check(got.get("ok") and "Made the schedule" not in said and "was not made" in said
+          and "is a second" not in said,
+          "the schedule asked for on its own and discarded is not said to be made")
+    revit, got = finalize(server, {"changed": "0"}, ["Space Schedule Heron"], also={
+        "SET_AIR_TERMINAL_FLOW": {"verdictKind": "unchanged", "rolledBack": True}})
+    check("One new entry" not in (got.get("said") or "")
+          and "no new entry" in (got.get("said") or ""),
+          "and a Finalize Revit counted no change in promises no undo entry (D-160)")
+
+    import heron_sprinkler_layout as LAYOUT
+    kept = (LAYOUT.plan, LAYOUT.changed, server._read_layout_rooms, LAYOUT.read_back)
+    LAYOUT.plan = lambda result, level: {"rooms": ["u1"], "symbol": "F: T", "level": level,
+                                         "points": "0,0,0", "count": 4}
+    LAYOUT.changed = lambda *a: []
+    LAYOUT.read_back = lambda *a: {"text": "4 of 4 heads found.", "rooms": []}
+    server._read_layout_rooms = lambda keys: ({}, None)
+    try:
+        for also, ok, words in (({}, True, "Placed on level L1"),
+                                (DISCARDED, False, "Nothing was placed"),
+                                (dict(DISCARDED, rolledBack=False), False,
+                                 "look at the level in Revit")):
+            revit.answers["PLACE_FAMILY_INSTANCES"] = dict(
+                {"ok": True, "provides": {"placed": "4", "failed": "0"}}, **also)
+            got = server._sprinkler_layout_place({}, {}, {}, "L1", None)
+            check(got.get("ok") is ok and words in got.get("said", "")
+                  and ("placed" in got) is ok,
+                  "Place: %r - %r" % (words, (got.get("said") or "")[:70]))
+    finally:
+        LAYOUT.plan, LAYOUT.changed, server._read_layout_rooms, LAYOUT.read_back = kept
+
+    revit.answers["SET_PARAMETER_VALUES_BY_ID"] = {"ok": True, "provides": {"resultJson": json.dumps(
+        {"applied": True, "readBack": [{"id": 1, "name": "Mark", "value": "new"}]})}}
+    rows = [("1", "u", "Mark", "old", "new", "")]
+    _text, result = revit.table(rows)
+    check(result.get("applied") is True, "the table's Apply, kept, is applied")
+    revit.also = {"SET_PARAMETER_VALUES_BY_ID": DISCARDED}
+    _text, result = revit.table(rows)
+    check(result.get("applied") is False and not result.get("readBack"),
+          "and discarded, is not - so the page keeps the values Revit holds")
 
 
 def steps_of(call):
@@ -232,6 +311,8 @@ def main():
               "one request was sent, and nothing was sent after it")
         check("Read back" not in said and "Diffusers:" not in said,
               "and no diffuser or read-back is reported as if written")
+
+        discarded(server)
     finally:
         if had is None:
             os.environ.pop("HERON_KNOWLEDGE", None)

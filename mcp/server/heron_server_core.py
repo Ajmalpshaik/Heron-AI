@@ -74,6 +74,7 @@ _CLIENT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "client
 if _CLIENT not in sys.path:
     sys.path.insert(0, _CLIENT)
 
+import heron_bridge_client as bridge                       # noqa: E402
 from heron_session import SessionBinding                   # noqa: E402
 from heron_write import DocumentPin, PendingApproval       # noqa: E402
 from heron_failure import analyse                          # noqa: E402
@@ -171,6 +172,23 @@ _TAKES_TITLE = "title" in inspect.signature(_Server.tool).parameters
 # returns, so heron_tools' --sizes reads off the source exactly what a host is
 # handed (row 5b-491).
 _TAKES_DESCRIPTION = "description" in inspect.signature(_Server.tool).parameters
+
+# EACH REPLY GOES OUT ONCE, AS THE TEXT IT IS. Every tool returns `str`, and an
+# SDK that reads that annotation sends the answer twice: as text, and as
+# structured content {"result": "..."}. A host given both hands its model the
+# structured copy - measured 2026-12-21 in Claude Code, where a heron_lookup
+# reply arrived as one line full of \n and \" and not one real line break. So
+# the second copy is not made, where the SDK can be told so; one that cannot is
+# old enough to send none, or sends both as it always did.
+_TAKES_STRUCTURED = "structured_output" in inspect.signature(_Server.tool).parameters
+
+# WHICH HERON A HOST IS TALKING TO, told as it connects: the SDK's own `version`,
+# said as "" until 2026-12-21. The number heron_version prints.
+_TAKES_VERSION = "version" in inspect.signature(_Server.__init__).parameters
+
+#: Where a host that reads fields rather than text finds a reply's outcome word
+#: - a key of the result's `_meta`, which a host does not show its model.
+OUTCOME_META = "heron/outcome"
 
 # NO REVIT ON THIS MACHINE, AND THE LIBRARY ALONE (Q-67, D-132). The bridge is
 # a Windows named pipe and Revit is Windows-only, so off Windows - a cloud
@@ -283,6 +301,8 @@ class _Labelled(_Server):
                 options["annotations"] = _Annotations.model_validate(label)
             if _TAKES_DESCRIPTION and "description" not in options and fn.__doc__:
                 options["description"] = inspect.cleandoc(fn.__doc__)
+            if _TAKES_STRUCTURED:
+                options.setdefault("structured_output", False)
             return register(*args, **options)(_recorded(fn))
 
         return decorate
@@ -305,16 +325,14 @@ class _Labelled(_Server):
     async def call_tool(self, name, *args, **kwargs):
         """
         The SDK's call, and for a tool heron_tools.STATES_OUTCOME lists the
-        word its reply states, as `outcome` in the STRUCTURED content beside
-        the `result` the SDK already sends there (row 5b-1159) - for a host
-        that reads structure rather than text.
+        word its reply states, in the result's `_meta` under OUTCOME_META (row
+        5b-1159) - for a host that reads fields rather than text.
 
         READ OFF THE REPLY'S OWN LINE (`outcome_of`), never worked out again,
-        so the two cannot disagree. NOT DECLARED in the tool's output schema:
-        the SDK writes that schema from the `-> str` every tool returns, and
-        declaring a second key would mean a different return type and a
-        different listing for a host. The schema it lists - `result`,
-        required, and nothing forbidding another key - is still met.
+        so the two cannot disagree - and the line stays the one the chat is
+        told to go by, because `_meta` is not shown to a model. Until
+        2026-12-21 the word stood beside `result` in the structured content,
+        and that copy of the reply is no longer sent (_TAKES_STRUCTURED).
 
         NEVER `isError`. The SDK sets that itself, for a tool that raised. A
         refusal is Heron working; and the MCP schema says of the flag only
@@ -330,29 +348,26 @@ class _Labelled(_Server):
         if name not in tools.STATES_OUTCOME:
             return result
         try:
-            return _structured_outcome(result)
+            return _outcome_in_meta(result)
         except Exception:                            # noqa: BLE001 - never cost a tool its answer
             return result
 
 
-def _structured_outcome(result):
+def _outcome_in_meta(result):
     """
-    A door's result with `outcome` beside `result` in its structured content,
-    in whichever shape this SDK hands one back: 2.x a result object carrying
-    `structured_content`, a later 1.x a pair - the content blocks, then the
-    structured dictionary - or an object carrying `structuredContent`. Any
-    other shape, and a reply that states no word, comes back as it was.
+    A door's result with its outcome word in `_meta`, for an SDK that hands
+    back a result object (2.x). Any other shape - 1.x hands back the content
+    blocks alone, which have nowhere to carry it - and a reply that states no
+    word comes back as it was. Nothing is lost by that: the line in the text
+    is the outcome, and this is a copy of it.
     """
-    if (isinstance(result, tuple) and len(result) == 2
-            and isinstance(result[1], dict)):
-        word = outcome_of(result[1].get("result"))
-        return (result[0], dict(result[1], outcome=word)) if word else result
-    for name in ("structured_content", "structuredContent"):
-        structured = getattr(result, name, None)
-        if isinstance(structured, dict):
-            word = outcome_of(structured.get("result"))
-            if word:
-                setattr(result, name, dict(structured, outcome=word))
+    blocks = getattr(result, "content", None)
+    if not isinstance(blocks, list) or not hasattr(result, "meta"):
+        return result
+    for block in blocks:
+        word = outcome_of(getattr(block, "text", None))
+        if word:
+            result.meta = dict(result.meta or {}, **{OUTCOME_META: word})
             break
     return result
 
@@ -511,7 +526,7 @@ OUTCOMES = (
      "says or tell the modeller, and never get round it another way",
      "A switch that is off, a card Heron cannot read (a status is a label "
      "and refuses nothing, D-249), the wrong door, "
-     "the wrong model, a card Heron cannot read - or an answer from another "
+     "the wrong model - or an answer from another "
      "model, which Heron would not show. Or the capability itself said no and "
      "made nothing, in a change Revit kept with no change counted (D-168, row "
      "5b-1635) - or, at revit_show, an EXECUTE capability whose every result "
@@ -780,8 +795,8 @@ def outcome_of(text):
     """
     The word a door's reply states, or None - read off the one place the
     line is written, the reply's second line. For a host, and for the
-    structured content `_Labelled.call_tool` sends: one line written, one
-    line read, so the two can never disagree.
+    `_meta` `_Labelled.call_tool` sends: one line written, one line read, so
+    the two can never disagree.
     """
     lines = text.split(NEWLINE, 2) if isinstance(text, str) else []
     if len(lines) < 2 or not lines[1].startswith(OUTCOME_LINE):
@@ -1230,7 +1245,8 @@ def __getattr__(name):
     if name != "server":
         raise AttributeError("module %r has no attribute %r" % (__name__, name))
     global server
-    server = _Labelled("heron", instructions=_host_instructions())
+    options = {"version": bridge.HERON_VERSION} if _TAKES_VERSION else {}
+    server = _Labelled("heron", instructions=_host_instructions(), **options)
     return server
 
 
