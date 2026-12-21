@@ -256,9 +256,23 @@ CHANGES = [
      "5b-2076: answered SET_FAMILY_CONNECTOR_ROLES on main 1adf63b, lexical"),
     ("add a new pipe connector to this family", "ADD_FAMILY_CONNECTOR",
      "5b-2076: answered REPORT_FAMILY_CONNECTORS, a read, on main 1adf63b"),
+    # SESSION S4, 2026-12-20 (row 5b-2315, the title block session, Revit 2024) -
+    # asked in words the cards do not declare; the frozen set is
+    # tests/data/routing-sentences-2026-12-20-s4.yaml.
+    ("enter a formula on the Height parameter", "SET_FAMILY_FORMULA",
+     "5b-2315: answered REPORT_FAMILY_PARAMETERS, a read, on main 178c3e41, lexical"),
+    ("correct the date of an existing revision", "EDIT_REVISION",
+     "5b-2315: answered CREATE_REVISIONS_FROM_SHEET_DATES on main 178c3e41, lexical"),
+    ("add a new filled region type to the family from the one it has", "DUPLICATE_TYPE",
+     "5b-2315: answered COPY_FILLED_REGION_TYPE on main 178c3e41, lexical"),
 ]
 
 QUESTIONS = [
+    ("which filled region types has this family got",
+     "5b-2316: a question about filled region types answered COPY_FILLED_REGION_TYPE or "
+     "DRAW_FAMILY_FILLED_REGION on main 178c3e41, lexical - 4 of 4"),
+    ("what filled region types does the project have",
+     "5b-2316: the same, in a project"),
     ("read the thermal U value of every floor type and roof type",
      "5b-319: asked by the same session, answered CREATE_ROOF"),
     ("where is this project", "5b-322: a question about the site never reaches its setter"),

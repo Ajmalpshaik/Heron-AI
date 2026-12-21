@@ -50,6 +50,15 @@ positive:
       and `refused` empty: the set is un-issued before any numbering is
       written, so no revision of it blocks another
 
+  - given: >
+      Row 5b-2318 (2026-12-20). One not-issued revision, `revisionDate` "15-Dec-2026"
+      and the other seven values (confirmCount, description, issuedBy, issuedTo,
+      show, numbering, issueState) LEFT OUT
+    expect: >
+      not refused as values the caller supplies; the date changes and
+      `changed` names it alone; every other column as it was. NOT RUN: needs
+      Revit (NEEDS-CHECKING Group TO, TO2)
+
 negative:
   - given: a find by description that brought back two revisions both described "For Construction"
     expect: >
@@ -104,6 +113,12 @@ negative:
     expect: >
       `refused` naming the issued one and "issued by", and that none of the
       three was changed - the two unissued ones are NOT edited on their own
+
+  - given: >
+      Row 5b-2318. The same revision, `description` "<blank>" and the rest left out
+    expect: >
+      the description written EMPTY, nothing else touched - a left-out value
+      leaves a column alone, <blank> writes an empty one (TO2n)
 
 second_route:
   - >

@@ -27,7 +27,7 @@ elements whose type is a system type. This pins both, so undoing either
 turns this red.
 
 WHAT IT CHECKS
-  1. The card is DRAFT at version 11 (or PROVEN again on a proof of this code).
+  1. The card is DRAFT at version 11 or later (or PROVEN again on a proof of this code).
   2. In the field Family loop, after the three old routes, an element's type is
      read with GetTypeId and taken as a FamilySymbol's family - before the
      element is put in `absent`.
@@ -114,8 +114,8 @@ status = re.search(r"^heron-status:\s*(\S+)", card, re.M)
 version = re.search(r"^version:\s*(\d+)", card, re.M)
 status = status.group(1) if status else None
 version = int(version.group(1)) if version else None
-check(version == 11 and (status == "DRAFT" or proven_on_current_proof(SLUG)),
-      "edit-text-values is DRAFT at version 11 - its C# moved - or PROVEN again on a proof "
+check(version is not None and version >= 11 and (status == "DRAFT" or proven_on_current_proof(SLUG)),
+      "edit-text-values is version 11 or later (12 since 2026-12-20, row 5b-2317, a deliberate C# change) and DRAFT - its C# moved - or PROVEN again on a proof "
       "of this code (read %s %s)" % (status, version))
 
 print("2. Field Family reads the type of anything else handed in")

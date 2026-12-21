@@ -134,8 +134,11 @@ else
     else if (fm.CurrentType == null)
     {
         refused = "This family has no type yet, and a formula needs a current type to hold its "
-            + "result - Revit refuses it with \"There is no valid family type\". SET_FAMILY_TYPE_VALUES "
-            + "makes the first type; then set the formula.";
+            + "result - Revit refuses it with \"There is no valid family type\". Make the first type "
+            + "with SET_FAMILY_TYPE_VALUES: typeName=<a name for the type, e.g. Standard> and in values at "
+            + "least ONE row for a parameter that has no formula, e.g. \"Width=600\" (that card "
+            + "refuses a call with no values, so the type cannot be made from a name alone) - then run "
+            + "this again. NOTHING WAS CHANGED.";
     }
     else if (!target.CanAssignFormula)
     {
