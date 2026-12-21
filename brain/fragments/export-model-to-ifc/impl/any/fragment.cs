@@ -1,6 +1,6 @@
-// NOT STANDALONE. Assumes `doc`, `folder`, `fileName`, `schema`, `scopeViewId`
-// and `withQuantities` are in scope; leaves `created`, `refused` and
-// `overwrote` behind.
+// NOT STANDALONE. Assumes `doc`, `folder`, `fileName`, `schema`, `scopeViewId`,
+// `withQuantities`, `categoryMapping` and `parameterMapping` are in scope;
+// leaves `created`, `refused`, `overwrote` and `mappingUsed` behind.
 //
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16). It does not need one to write a
 // file, and it does not open one.
@@ -31,10 +31,23 @@
 // whole model goes - every workset, every design option. Most submissions want
 // one discipline or one level, which is a 3D view, and that is why the id is
 // asked for rather than assumed absent.
+//
+// VERSION 3: A MAPPING TEMPLATE BY ITS NAME. Revit 2025 put the category
+// mapping templates saved in a project in the API (IFCCategoryTemplate), and
+// Revit 2026 the parameter mapping ones (IFCParameterTemplate). IFCExportOptions
+// has no place for either - each is a setting of the DOCUMENT, its active
+// template - so the one named is made active, READ BACK, the file is written,
+// and what was active before is put back, whether or not the export went
+// through. Both classes are found by name, so the card runs on every release
+// and refuses in words where a release has not got one. Left out, nothing about
+// mapping is touched and the export is version 2's to the letter. That the
+// installed IFC exporter follows the active template when a file is written
+// from code is NOT MEASURED - NEEDS REAL REVIT.
 
 string created = null;
 string refused = null;
 var overwrote = false;
+var mappingUsed = "";
 
 var target = (folder ?? "").Trim();
 var stem = (fileName ?? "").Trim();
@@ -107,11 +120,109 @@ else
         }
     }
 
+    // VERSION 3. Each mapping named: its class, the template, and what was active.
+    var kinds = new[] { "IFCCategoryTemplate", "IFCParameterTemplate" };
+    var words = new[] { "category mapping", "parameter mapping" };
+    var since = new[] { "2025", "2026" };
+    var asked = new[] { (categoryMapping ?? "").Trim(), (parameterMapping ?? "").Trim() };
+    var classes = new Type[2];
+    var named = new Element[2];
+    var previous = new Element[2];
+    for (var i = 0; i < 2 && refused == null; i++)
+    {
+        if (asked[i].Length == 0) continue;
+        classes[i] = typeof(IFCExportOptions).Assembly.GetType("Autodesk.Revit.DB." + kinds[i]);
+        if (classes[i] == null)
+        {
+            refused = string.Format("this Revit has no {0} templates that a tool can choose - Revit {1} brought them. "
+                    + "Leave the {0} out, or set it in File > Export > IFC. Nothing was exported", words[i], since[i]);
+            continue;
+        }
+        var one = new object[] { doc };
+        var names = (classes[i].GetMethod("ListNames", new[] { typeof(Document) }).Invoke(null, one)
+                as System.Collections.IEnumerable ?? new string[0]).Cast<object>().Select(n => n.ToString()).ToList();
+        // The name exactly first, then ignoring capitals when only one is meant.
+        var near = names.Where(n => string.Equals(n, asked[i], StringComparison.OrdinalIgnoreCase)).ToList();
+        var exact = names.Contains(asked[i]) ? asked[i] : near.Count == 1 ? near[0] : null;
+        if (exact != null)
+            named[i] = classes[i].GetMethod("FindByName", new[] { typeof(Document), typeof(string) })
+                .Invoke(null, new object[] { doc, exact }) as Element;
+        if (named[i] == null)
+        {
+            refused = string.Format("this model has no {0} template named \"{1}\". It has: {2}. Nothing was exported",
+                    words[i], asked[i], names.Count == 0 ? "none" : string.Join(", ", names));
+            continue;
+        }
+        previous[i] = classes[i].GetMethod("GetActiveTemplate", new[] { typeof(Document) }).Invoke(null, one) as Element;
+    }
+
+    // Makes `template` the active one of its kind, or none when it is null, and
+    // READS IT BACK. SetActiveTemplate took the document until 2026 and takes
+    // nothing from 2026 on, so whichever this Revit has is called.
+    Func<int, Element, bool> makeActive = (i, template) =>
+    {
+        var one = new object[] { doc };
+        if (template == null)
+            classes[i].GetMethod("ResetActiveTemplate", new[] { typeof(Document) }).Invoke(null, one);
+        else
+        {
+            var bare = classes[i].GetMethod("SetActiveTemplate", Type.EmptyTypes);
+            if (bare != null) bare.Invoke(template, null);
+            else classes[i].GetMethod("SetActiveTemplate", new[] { typeof(Document) }).Invoke(template, one);
+        }
+        var now = classes[i].GetMethod("GetActiveTemplate", new[] { typeof(Document) }).Invoke(null, one) as Element;
+        return template == null ? now == null : now != null && now.Id == template.Id;
+    };
+
     if (refused == null)
     {
-        // Version 2: `overwrote` only when the export ran - a refusal replaced nothing.
-        if (doc.Export(target, stem, options)) { created = full; overwrote = existedBefore; }
-        else refused = "Revit declined the export - the commonest cause is the IFC "
-                     + "exporter add-in not being installed on this machine";
+        var switched = new List<int>();
+        var notes = new List<string>();
+        try
+        {
+            for (var i = 0; i < 2 && refused == null; i++)
+            {
+                if (named[i] == null) continue;
+                if (previous[i] == null || previous[i].Id != named[i].Id)
+                {
+                    switched.Add(i);
+                    if (!makeActive(i, named[i]))
+                        refused = string.Format("the {0} template \"{1}\" was asked for and Revit did not make it the "
+                                + "active one. Nothing was exported", words[i], named[i].Name);
+                }
+                if (refused == null)
+                    notes.Add(string.Format("{0} \"{1}\" active for the export", words[i], named[i].Name));
+            }
+
+            // Version 2: `overwrote` only when the export ran - a refusal replaced nothing.
+            if (refused == null)
+            {
+                if (doc.Export(target, stem, options)) { created = full; overwrote = existedBefore; }
+                else refused = "Revit declined the export - the commonest cause is the IFC "
+                             + "exporter add-in not being installed on this machine";
+            }
+        }
+        catch (System.Reflection.TargetInvocationException wrapped)
+        {
+            refused = "Revit refused the mapping template - " + (wrapped.InnerException ?? wrapped).Message
+                    + ". Nothing was exported";
+        }
+        finally
+        {
+            // Put back whatever happened: the modeller asked for a file, not for
+            // the model's own mapping to change.
+            foreach (var i in switched)
+            {
+                var was = previous[i] == null ? "none" : "\"" + previous[i].Name + "\"";
+                var back = false;
+                try { back = makeActive(i, previous[i]); }
+                catch (System.Reflection.TargetInvocationException) { back = false; }
+                notes.Add(back
+                    ? string.Format("the model's active {0} put back to {1}", words[i], was)
+                    : string.Format("THE MODEL'S ACTIVE {0} WAS NOT PUT BACK - it was {1}; Undo, or set it in "
+                            + "File > Export > IFC", words[i].ToUpperInvariant(), was));
+            }
+            mappingUsed = string.Join("; ", notes);
+        }
     }
 }
