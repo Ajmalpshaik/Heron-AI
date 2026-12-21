@@ -2373,6 +2373,68 @@ const mk = (root, disabled) => ({ root, disabled });
           % ((done.stdout + done.stderr).strip().splitlines() or ["no output"])[-1][:200])
 
 
+def test_page_keeps_what_was_typed():
+    """Found with the page open in a browser: after a Report or a Confirm the tabs and
+    the 3D view's buttons stayed switched off (they are not drawn again with the panel),
+    and every value typed and not yet recalculated was gone. And another building opened
+    in the 3D view kept the old camera, so it could be out of sight."""
+    print()
+    print("The page: a press switches nothing off for good and loses nothing that was typed")
+    js = io.open(PAGE_JS, encoding="utf-8").read()
+    for name, panel in (("loadsPost", "#loads"), ("sprinklerPost", "#sprinkler"),
+                        ("layoutPost", "#layout")):
+        body = _js_function(js, name) or ""
+        check('holdButtons("%s button")' % panel in body and "restoreButtons()" in body
+              and "b.disabled = true" not in body,
+              "%s puts every button back as it was, the tabs' and the 3D view's too" % name)
+    for name, panel in (("renderLoads", "loads"), ("renderSprinkler", "sprinkler"),
+                        ("renderLayout", "layout")):
+        body = _js_function(js, name) or ""
+        check('draftFor("%s", ' % panel in body and 'draftNote("%s", ' % panel in body,
+              "%s starts from what was typed on the same run, and says it is waiting" % name)
+    static = os.path.dirname(PAGE_JS)
+    for name in ("loads3d.js", "sprinkler3d.js"):
+        text = io.open(os.path.join(static, name), encoding="utf-8").read()
+        check("update(container, key, read)" in text and "if (newRead) { fit();" in text,
+              "%s looks at all of a newly read building, and keeps its camera otherwise" % name)
+    css = io.open(os.path.join(static, "companion.css"), encoding="utf-8").read()
+    half = css.index("@media (max-width: 1279px)")
+    late = [rule for rule in ("\n.dock-toggle {", "\n.dock-toggle > .ico {", "\n.dock-last {",
+                              "\n.dock-panel {", "\n.theme {", "\nmain {") if css.index(rule) > half]
+    check(not late, "the half-monitor rules stand after the rules they change, or they change "
+                    "nothing" + (" - later: %s" % ", ".join(x.strip() for x in late) if late else ""))
+    heads = [css[m.start():css.index("}", m.start())] for m in re.finditer(r"position: sticky; top: 0", css)]
+    check(heads and all("var(--surface)" in h or "background: var(--head)" not in h for h in heads),
+          "a table heading that stays in view is solid - rows do not show through it")
+    node = shutil.which("node")
+    if node is None:
+        print("  NOT RUN  the page's own functions were not run: no node on this machine")
+        return
+    harness = """
+const assert = require("assert");
+const drafts = {};
+const el = (tag, cls, text) => ({ textContent: text });
+@@CODE@@
+const make = () => ({ a: 1 });
+const one = draftFor("loads", "P/1", make);
+assert.strictEqual(draftNote("loads", "Recalculate").textContent, "");
+one.a = 2;
+assert.strictEqual(draftFor("loads", "P/1", make).a, 2, "the same run keeps what was typed");
+assert.ok(draftNote("loads", "Recalculate").textContent.includes("press Recalculate"));
+assert.strictEqual(draftFor("loads", "P/2", make).a, 1, "a new run starts from what Heron holds");
+assert.strictEqual(draftNote("loads", "Recalculate").textContent, "");
+console.log("ALL OK");
+""".replace("@@CODE@@", (_js_function(js, "draftFor") or "") + "\n" + (_js_function(js, "draftNote") or ""))
+    path = os.path.join(tempfile.mkdtemp(prefix="heron-js-"), "draft.js")
+    with io.open(path, "w", encoding="utf-8") as fh:
+        fh.write(harness)
+    done = subprocess.run([node, path], capture_output=True, encoding="utf-8", timeout=60)
+    check(done.returncode == 0 and "ALL OK" in done.stdout,
+          "run in node, what was typed outlives a redraw of the same run and no other (%s)"
+          % ((done.stdout + done.stderr).strip().splitlines() or ["no output"])[-1][:200])
+    print()
+
+
 def test_page_is_in_the_brand():
     """The page's own colours are the brand kit's (D-149, docs/40 s21.19). The palette
     is read from docs/brand/README.md, as tools/check-brand.py reads it; the paint
@@ -2530,6 +2592,7 @@ def main():
         check(False, "the Sprinkler panel checks ran to the end (they raised %r)" % (why,))
     try:
         test_dashboard_buttons_and_pick()
+        test_page_keeps_what_was_typed()
     except Exception as why:                    # noqa: BLE001 - reported, not hidden
         check(False, "the dashboard button and pick checks ran to the end (they raised %r)" % (why,))
     try:

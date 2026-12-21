@@ -169,7 +169,9 @@ async function activity() {
     const body = await res.json();
     const list = $("a-list");
     for (const item of body.items) {
-      lastSeq = Math.max(lastSeq, item.seq);
+      // Two polls that overlap bring the same action twice; it is shown once.
+      if (item.seq <= lastSeq) continue;
+      lastSeq = item.seq;
       const li = document.createElement("li");
       const cells = [
         ["when", item.at],
@@ -1045,6 +1047,24 @@ const PROFILE_FIELDS = [
 ];
 const SPACE_FIELDS = PROFILE_FIELDS.concat(SET_POINT_FIELDS);
 
+// WHAT IS TYPED AND NOT SENT YET OUTLIVES A REDRAW. A panel is drawn again after
+// Report, Confirm, Finalize or Apply, and after a Recalculate that was refused; the
+// values waiting in it are kept as long as it is the same run on the page. A new run
+// or a new read starts from what Heron holds.
+const drafts = {};
+function draftFor(panel, key, make) {
+  if (!drafts[panel] || drafts[panel].key !== key) drafts[panel] = { key: key, state: make(), from: null };
+  return drafts[panel].state;
+}
+// Called once the panel is drawn: a line saying the page holds values nobody has
+// worked out yet - the report and Finalize use the last run, never these.
+function draftNote(panel, press) {
+  const d = drafts[panel];
+  const now = JSON.stringify(d.state);
+  if (d.from == null) d.from = now;
+  return el("p", "small warn", now === d.from ? "" : "You typed values that are not worked out yet - press " + press + " to use them.");
+}
+
 function el(tag, cls, text) {
   const e = document.createElement(tag);
   if (cls) e.className = cls;
@@ -1109,7 +1129,7 @@ function button(label, cls, paths, title) {
 
 async function loadsPost(path, body, said) {
   loadsBusy = true;
-  document.querySelectorAll("#loads button").forEach(b => { b.disabled = true; });
+  const restoreButtons = holdButtons("#loads button");
   said.className = "result";
   said.textContent = path.endsWith("finalize") ? "Writing into Revit - it waits if the chat is using Revit right now…"
     : (path.endsWith("report") && body && body.ask)
@@ -1132,6 +1152,9 @@ async function loadsPost(path, body, said) {
       : "The page could not reach Heron. Nothing was changed.";
   }
   loadsBusy = false;
+  // The panel is drawn again, but not its tabs or the 3D view's own buttons: those
+  // are put back as they were, or they would stay off until the page is reopened.
+  restoreButtons();
   loadsShown = null;
   await loads_();
   const after = $("l-said");
@@ -1301,10 +1324,13 @@ function loadsAsked(L, project, profiles) {
       const none = el("option", null, "choose…"); none.value = ""; input.append(none);
       String(a.unit).split(",").flatMap(part => part.split(" or ")).map(w => w.trim()).filter(Boolean)
         .forEach(word => { const o = el("option", null, word); o.value = word; input.append(o); });
+      input.value = valueOf(project[a.input]) || "";
       input.addEventListener("change", () => { project[a.input] = input.value || null; });
     } else {
       input = el("input");
       input.type = "text";
+      const waiting = valueOf((a.for === "project" ? project : profiles[a.for] || {})[a.input]);
+      input.value = waiting == null ? "" : String(waiting);
       input.addEventListener("input", () => {
         const raw = input.value.trim();
         const v = raw === "" ? null : (isNaN(Number(raw)) ? raw : Number(raw));
@@ -1552,9 +1578,9 @@ function renderLoads(L) {
   below.replaceChildren();
   $("l-empty").hidden = !!L;
   if (!L) return;
-  const project = Object.assign({}, L.project || {});
-  const profiles = JSON.parse(JSON.stringify(L.profiles || {}));
-  const overrides = JSON.parse(JSON.stringify(L.overrides || {}));
+  const copy = v => JSON.parse(JSON.stringify(v || {}));
+  const { project, profiles, overrides } = draftFor("loads", [L.document, L.run_id, L.at].join("/"),
+    () => ({ project: copy(L.project), profiles: copy(L.profiles), overrides: copy(L.overrides) }));
   const said = el("p", "result");
   said.id = "l-said";
   said.setAttribute("role", "status");
@@ -1568,6 +1594,7 @@ function renderLoads(L) {
   if (L.summary && L.summary.glass_by_facing) extra.append(loadsGlass(L));
   extra.append(loadsMore(L));
   below.append(extra);
+  said.after(draftNote("loads", "Recalculate"));
 }
 
 async function loads_() {
@@ -1584,7 +1611,8 @@ async function loads_() {
     loadsShown = key;
     renderLoads(L);
     // The 3D view keeps its own camera across redraws; it reloads only for a new run.
-    if (window.HeronLoads3D) window.HeronLoads3D.update($("l-3d"), L && L.has_view ? (L.run_id || "") + "/" + L.at : null);
+    if (window.HeronLoads3D) window.HeronLoads3D.update($("l-3d"), L && L.has_view ? (L.run_id || "") + "/" + L.at : null,
+                                                        L ? (L.document || "") + "/" + L.read_at : null);
   } catch (e) { /* the state poll reports a closed page */ }
 }
 
@@ -1646,7 +1674,7 @@ async function dashRefresh(button, said, parameters, board) {
 // the function that puts each one back AS IT WAS: a button that was off on purpose
 // (Material when the read has no materials, Refresh while a read runs, Run with no
 // checklist) stays off - setting them all to false would turn those on
-// (FRAGMENT-ISSUES 5b-2104). sprinklerPost keeps the same kind of Map by hand.
+// (FRAGMENT-ISSUES 5b-2104).
 function holdButtons(selector) {
   const was = new Map();
   document.querySelectorAll(selector).forEach(b => { was.set(b, b.disabled); b.disabled = true; });
@@ -1678,7 +1706,8 @@ async function dashShow(action, row, button, bar, element) {
   } catch (e) {
     if (said) {
       said.className = "result failed";
-      said.textContent = "The page could not reach Heron. Nothing was sent to Revit.";
+      said.textContent = "The page lost Heron's answer, so it cannot say whether Revit did it. This only changes " +
+        "what is shown on screen - nothing in the model changed.";
     }
   }
   restoreButtons();
@@ -1707,9 +1736,11 @@ async function copyIds(ids, button) {
     try { done = document.execCommand("copy"); } catch (e) { done = false; }
     area.remove();
   }
-  const was = button.textContent;
+  // Its own words are kept once: a second press must not take "Copied" for them.
+  if (!button.dataset.was) button.dataset.was = button.textContent;
   button.textContent = done ? "Copied - paste in Select by ID" : "Could not copy";
-  setTimeout(() => { button.textContent = was; }, 2200);
+  clearTimeout(button.backTimer);
+  button.backTimer = setTimeout(() => { button.textContent = button.dataset.was; delete button.dataset.was; }, 2200);
 }
 
 function dashTiles(D, colours) {
@@ -2757,8 +2788,7 @@ let sprinklerBusy = false;
 
 async function sprinklerPost(path, body, said, keep) {
   sprinklerBusy = true;
-  const wasOff = new Map();
-  document.querySelectorAll("#sprinkler button").forEach(b => { wasOff.set(b, b.disabled); b.disabled = true; });
+  const restoreButtons = holdButtons("#sprinkler button");
   said.className = "result";
   said.textContent = (path.endsWith("report") && body && body.ask)
     ? "Choose where to save the sheet in the folder window that opened - look behind this page if you cannot see it…"
@@ -2779,12 +2809,10 @@ async function sprinklerPost(path, body, said, keep) {
     said.textContent = "The page could not reach Heron. Nothing was changed.";
   }
   sprinklerBusy = false;
+  restoreButtons();             // the tabs and the 3D view's buttons are not drawn again below
   // Suggest changes only the ticks on the page: the panel is not redrawn, so
   // what the modeller typed and ticked stays as it is.
-  if (keep) {
-    wasOff.forEach((off, b) => { b.disabled = off; });
-    return answer;
-  }
+  if (keep) return answer;
   sprinklerShown = null;
   await sprinkler_();
   const after = $("k-said");
@@ -3176,7 +3204,7 @@ function renderSprinkler(S) {
   below.replaceChildren();
   $("k-empty").hidden = !!S;
   if (!S) return;
-  const state = sprinklerState(S);
+  const state = draftFor("sprinkler", [S.document, S.run_id, S.at].join("/"), () => sprinklerState(S));
   const said = el("p", "result");
   said.id = "k-said";
   said.setAttribute("role", "status");
@@ -3196,6 +3224,7 @@ function renderSprinkler(S) {
   if (S.has_view) box.append(el("h3", "l-3d-title", "3D - the pipes and heads the calculation solved"));
   below.append(sprinklerInputs(S, state), sprinklerRemote(S, state, said), sprinklerResults(S),
                sprinklerSpacing(S, state), sprinklerWater(S, state));
+  said.after(draftNote("sprinkler", "Calculate"));
 }
 
 async function sprinkler_() {
@@ -3209,7 +3238,8 @@ async function sprinkler_() {
     if (key === sprinklerShown) return;
     sprinklerShown = key;
     renderSprinkler(S);
-    if (window.HeronSprinkler3D) window.HeronSprinkler3D.update($("k-3d"), S && S.has_view ? (S.run_id || "") + "/" + S.at : null);
+    if (window.HeronSprinkler3D) window.HeronSprinkler3D.update($("k-3d"), S && S.has_view ? (S.run_id || "") + "/" + S.at : null,
+                                                                S ? (S.document || "") + "/" + S.read_at : null);
   } catch (e) { /* the state poll reports a closed page */ }
 }
 
@@ -3222,7 +3252,7 @@ let layoutBusy = false;
 
 async function layoutPost(path, body, said) {
   layoutBusy = true;
-  document.querySelectorAll("#layout button").forEach(b => { b.disabled = true; });
+  const restoreButtons = holdButtons("#layout button");
   said.className = "result";
   said.textContent = path.endsWith("place") ? "Placing in Revit, then reading the rooms back…" : "Working…";
   let answer = null;
@@ -3243,6 +3273,7 @@ async function layoutPost(path, body, said) {
       : "The page could not reach Heron. Nothing was changed.";
   }
   layoutBusy = false;
+  restoreButtons();
   layoutShown = null;
   await layout_();
   const after = $("y-said");
@@ -3321,7 +3352,7 @@ function layoutSteps(Y, state, said) {
   const applies = [];
   Object.entries(Y.levels || {}).forEach(([level, lv]) => {
     const placed = (Y.placed || {})[level];
-    const b = button(placed ? "Placed on " + level : "Apply " + level, "btn-lite", ICONS.revit,
+    const b = button(placed ? (placed.running ? "Placing on " : "Placed on ") + level : "Apply " + level, "btn-lite", ICONS.revit,
       "Places the heads of every room on " + level + " that passed - one undo entry in Revit. Needs the Changes switch on.");
     b.disabled = !ready || !lv.heads || !!placed;
     b.addEventListener("click", () => {
@@ -3332,7 +3363,7 @@ function layoutSteps(Y, state, said) {
     });
     applies.push(b);
   });
-  const anyPlaced = Object.keys(Y.placed || {}).length > 0;
+  const anyPlaced = Object.values(Y.placed || {}).some(p => !p.running);
   step(2, "Apply, one level at a time", anyPlaced ? "Placed and read back - see below"
        : (ready ? "Check the plans, then Apply" : "After Preview"), anyPlaced, ready && !anyPlaced, applies);
   return steps;
@@ -3468,7 +3499,7 @@ function renderLayout(Y) {
   box.replaceChildren();
   $("y-empty").hidden = !!Y;
   if (!Y) return;
-  const state = layoutState(Y);
+  const state = draftFor("layout", [Y.document, Y.at].join("/"), () => layoutState(Y));
   const said = el("p", "result");
   said.id = "y-said";
   said.setAttribute("role", "status");
@@ -3487,6 +3518,7 @@ function renderLayout(Y) {
   });
   (Y.findings || []).forEach(f => box.append(el("p", "small muted", f)));
   box.append(layoutJob(Y, state), layoutLimits(Y, state), layoutRooms(Y, state));
+  said.after(draftNote("layout", "Preview"));
 }
 
 async function layout_() {
@@ -3496,7 +3528,7 @@ async function layout_() {
     const res = await fetch("/api/layout", { headers: HEADER, credentials: "same-origin" });
     if (!res.ok) return;
     const Y = (await res.json()).layout;
-    const key = Y ? Y.at + "/" + Object.keys(Y.placed || {}).join(",") : "none";
+    const key = Y ? Y.at + "/" + Object.entries(Y.placed || {}).map(([l, p]) => l + (p.running ? "…" : "")).join(",") : "none";
     if (key === layoutShown) return;
     layoutShown = key;
     renderLayout(Y);
@@ -3745,7 +3777,7 @@ function workspaces() {
     requestAnimationFrame(() => { tabPending = false; tabsSync(); });
   }).observe($(ws), { childList: true, subtree: true }));
   document.addEventListener("keydown", e => {
-    if (!e.altKey || e.ctrlKey || e.metaKey) return;
+    if (!e.altKey || e.ctrlKey || e.metaKey || !/^[1-9]$/.test(e.key)) return;
     const hit = document.querySelector('.nav-item[data-key="' + e.key + '"]');
     if (hit) { e.preventDefault(); wsShow(hit.dataset.ws); }
   });
