@@ -6,7 +6,29 @@ positive:
       a beam system read back with about 6 beams running east-west across the
       9 m depth
 
+  # VERSION 2, added 2026-12-21. NOT RUN.
+  - given: >
+      the same bay on a level whose type measures from the Survey Point, in a
+      project whose survey elevation is not the project's
+    expect: >
+      the beams at the level in a section. Version 1 sketched the bay at
+      Level.Elevation, off by the difference between the two
+
 negative:
+  # VERSION 2, added 2026-12-21. NOT RUN.
+  - given: >
+      a beamType Revit will not take for a beam system - a structural column
+      type - in a good four-cornered bay
+    expect: >
+      refused with Revit's words and NOTHING WAS MADE, and no beam system in
+      the model after it. Version 1 said the same words and left a system of
+      the default type behind
+
+  - given: 'boundaryMm "0,0; 6000,0; 6000,9000; 0,9000", spacingMm 50000'
+    expect: >
+      beamCount 0 and a finding that Revit laid no beams - never read as a
+      filled bay
+
   - given: boundaryMm with two corners only
     expect: >
       refused - a bay needs three corners - and nothing made

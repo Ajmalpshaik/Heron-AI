@@ -8,7 +8,7 @@
 // own geometry so nobody picks them:
 //
 //   fascia, gutter   a roof's eaves: the level edges of its upward faces at
-//                    the lowest height of each face
+//                    the lowest height of each face, on the face's outer loop
 //   slab edge        a floor's top outer edge: the outer loop of its top face
 //
 // One sweep per host, along all its edges at once, which is how Revit joins
@@ -17,6 +17,11 @@
 // that are.
 //
 // READ BACK: each new sweep is looked up again after a regeneration.
+//
+// VERSION 2 (2026-12-21) - NOT ROUND AN OPENING. Version 1 took the level edges
+// of EVERY loop of a roof's face, so a flat roof with a skylight, shaft or
+// riser opening got its gutter or fascia round the hole as well as the eaves,
+// and the edge count held both. The outer loop only, as a slab edge always did.
 
 var made = 0;
 var sweepIds = new List<ElementId>();
@@ -67,37 +72,36 @@ if (refusal == null)
                 XYZ n;
                 try { n = planar != null ? planar.FaceNormal : face.ComputeNormal(new UV(0.5, 0.5)); } catch { continue; }
                 if (n.Z <= 0.01) continue;
+                // The outer loop is the longest one; the rest are openings.
+                EdgeArray outer = null;
+                var longest = 0.0;
+                foreach (EdgeArray loop in face.EdgeLoops)
+                {
+                    var length = 0.0;
+                    foreach (Edge e in loop) length += e.ApproximateLength;
+                    if (length > longest) { longest = length; outer = loop; }
+                }
+                if (outer == null) continue;
                 if (what == "slabedge")
                 {
-                    if (n.Z < 0.99 || face.EdgeLoops.Size == 0) continue;
-                    // The outer loop is the longest one.
-                    EdgeArray outer = null;
-                    var longest = 0.0;
-                    foreach (EdgeArray loop in face.EdgeLoops)
-                    {
-                        var length = 0.0;
-                        foreach (Edge e in loop) length += e.ApproximateLength;
-                        if (length > longest) { longest = length; outer = loop; }
-                    }
+                    if (n.Z < 0.99) continue;
                     foreach (Edge e in outer) if (e.Reference != null) references.Append(e.Reference);
                 }
                 else
                 {
                     var lowest = double.MaxValue;
-                    foreach (EdgeArray loop in face.EdgeLoops)
-                        foreach (Edge e in loop)
-                        {
-                            var c = e.AsCurve();
-                            lowest = Math.Min(lowest, Math.Min(c.GetEndPoint(0).Z, c.GetEndPoint(1).Z));
-                        }
-                    foreach (EdgeArray loop in face.EdgeLoops)
-                        foreach (Edge e in loop)
-                        {
-                            var c = e.AsCurve();
-                            if (Math.Abs(c.GetEndPoint(0).Z - lowest) < 0.001 && Math.Abs(c.GetEndPoint(1).Z - lowest) < 0.001
-                                && e.Reference != null)
-                                references.Append(e.Reference);
-                        }
+                    foreach (Edge e in outer)
+                    {
+                        var c = e.AsCurve();
+                        lowest = Math.Min(lowest, Math.Min(c.GetEndPoint(0).Z, c.GetEndPoint(1).Z));
+                    }
+                    foreach (Edge e in outer)
+                    {
+                        var c = e.AsCurve();
+                        if (Math.Abs(c.GetEndPoint(0).Z - lowest) < 0.001 && Math.Abs(c.GetEndPoint(1).Z - lowest) < 0.001
+                            && e.Reference != null)
+                            references.Append(e.Reference);
+                    }
                 }
             }
         }
