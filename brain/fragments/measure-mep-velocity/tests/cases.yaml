@@ -11,7 +11,18 @@ positive:
       smaller. Using the rectangular arithmetic on a round duct is the silent
       error this case exists to catch
 
+  # VERSION 2 (2026-12-21). NOT RUN.
+  - given: an OVAL duct 600x300 carrying 1000 l/s, the system calculated
+    expect: >
+      velocity about 6.2 m/s - 1.0 over a flat oval of 0.1607 m2 - the same as
+      Revit's own Velocity within 0.1, and the duct NOT in `disagrees`. Version
+      1 gave 5.6 (0.18 m2, a rectangle) and called it a disagreement
+
 negative:
+  # VERSION 2 (2026-12-21). NOT RUN.
+  - given: a RECTANGULAR duct 600x300 carrying the same 1000 l/s
+    expect: velocity about 5.6 m/s, exactly as version 1 - only an oval changed
+
   - given: a duct resized from 300x300 to 500x500 without the system being recalculated
     expect: >
       it appears in `disagrees` - velocity computed from the real geometry, and

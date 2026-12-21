@@ -34,10 +34,9 @@ purpose: >
   raises an exception from inside Revit that says nothing a modeller can act on,
   so the family is checked and refused by name instead.
 
-  **A REFERENCE INTO A LINKED MODEL IS REFUSED.** You cannot host an element in
-  this project on a face that belongs to another file - the host would be a thing
-  this document does not own. Revit's own error for it is obscure, and the
-  mistake is easy: the ceiling you clicked may well be in the architectural link.
+  **A FACE IN A LOADED LINK HOSTS TOO.** The ceiling in the architectural link
+  is found the same way. Unloading that link later leaves the instance unhosted,
+  and the answer says how many sit on one.
 
   **THE HOST IS VERIFIED AFTER PLACING, NOT ASSUMED.** An instance that came back
   with no host is reported as a problem even though Revit did not complain,

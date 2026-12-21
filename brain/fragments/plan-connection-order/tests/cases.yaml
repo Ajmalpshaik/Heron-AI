@@ -30,7 +30,18 @@ positive:
       already-joined one, at their nearest pair of points. Local runs per room
       with feeders between them, which is the real shape of distribution
 
+  # VERSION 2 (2026-12-21). NOT RUN.
+  - given: the same 17 terminals and group keys, mode "chain"
+    expect: >
+      order holds all 17, group after group, and links holds 16 - two of them
+      JUMP links from one zone to the next - whose lengths add up to
+      totalLengthMm. Version 1 gave 14 links and a total short by both jumps
+
 negative:
+  # VERSION 2 (2026-12-21). NOT RUN.
+  - given: mode "chain" with NO group keys
+    expect: no JUMP link, and the same order, links and total as version 1
+
   - given: >
       the same 17 terminals routed ungrouped and then grouped
     expect: >

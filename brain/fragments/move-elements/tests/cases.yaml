@@ -322,10 +322,18 @@ negative:
       through, not every element with no category (QS6 still holds)
   - given: in a PROJECT, a text note and toPoint 5 m away, offset left out
     expect: >
-      the text note not moved and in `noLocationPoint` - to a point is
-      unchanged by version 10, and a text note has no location point. The
-      finding's "positioned by a curve, or a family form" wording does not
-      fit a text note - row 5b-2312, issue #2085, not changed here
+      VERSION 11 (row 5b-2312), NOT RUN: the text note not moved, in
+      `textNotMoved` and NOT in `noLocationPoint`, and a finding "1 text
+      note(s) and 0 label(s) were not moved ... MOVE_ANNOTATION puts a text
+      note at a point." Version 10 said "positioned by a curve, or a family form"
+  - given: in a title block FAMILY, a label and toPoint, offset left out
+    expect: >
+      VERSION 11, NOT RUN: the label not moved, in `textNotMoved`, and the
+      finding says no tool puts a label at a point yet and an offset moves it
+  - given: in a PROJECT, a duct and toPoint, offset left out
+    expect: >
+      VERSION 11, NOT RUN: the duct in `noLocationPoint` with the same words as
+      before and `textNotMoved` empty - only text changed
 
 second_route:
   - a tape measure in Revit on ONE element, which is the only check that catches feet-for-millimetres

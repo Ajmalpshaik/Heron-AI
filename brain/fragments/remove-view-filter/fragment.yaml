@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-VIE-013
 heron-step: 14
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,13 @@ semantic-identity: "take filters off a view, or delete them from the project"
 kind: action
 domain: revit.views
 capability: REMOVE_VIEW_FILTER
-version: 1
+# VERSION 2 (2026-12-21): a VIEW TEMPLATE holding the filter counts as somewhere
+# else it is used, and is named - version 1 left templates out, so asked to
+# delete, it deleted a filter out of a template no view followed yet - and a
+# view whose template does not include filters owns its own, so they come off.
+# The refusal no longer says "say so again", which nothing could answer. Found
+# reading the code, NOT RUN in Revit; the proof below is version 1's.
+version: 2
 source: OFFICIAL
 risk: MODIFY
 
@@ -24,7 +30,8 @@ purpose: >
   is no undo short of Revit's own. So deleting is a separate flag, off by
   default, and the report says which happened.
 
-  **BEFORE DELETING, IT SAYS HOW MANY OTHER VIEWS USE IT.** That count is the
+  **BEFORE DELETING, IT SAYS HOW MANY OTHER VIEWS USE IT**, view templates
+  counted and named, and a filter used anywhere else is not deleted. That count is the
   whole decision: a filter on one view is a leftover, and a filter on twenty is
   somebody's standard. Deleting the second by accident is a bad afternoon.
 
@@ -32,7 +39,7 @@ purpose: >
   Reported as already absent rather than as a failure, so re-running a tidy-up
   is safe.
 
-  **A VIEW GOVERNED BY A TEMPLATE OWNS NO FILTERS OF ITS OWN.** Removing one
+  **A VIEW WHOSE TEMPLATE INCLUDES FILTERS OWNS NONE OF ITS OWN.** Removing one
   from such a view does nothing whatever - the template holds them - so those
   views are NAMED with their template rather than counted as done.
 

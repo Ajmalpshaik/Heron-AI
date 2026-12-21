@@ -32,6 +32,12 @@
 // READ BACK. After one regeneration every curve is read again and compared
 // with the one set; a piece Revit moved to keep a join is named, never
 // counted as exact.
+//
+// VERSION 2 (2026-12-21) - A REFUSED COPY DOES NOT STAY. When Revit made the
+// copy and then refused its new curve, version 1 named the refusal and left
+// the copy in the model: a line or a wall nobody asked for, parallel to the
+// original and not trimmed to its neighbours. The copy, and what came with
+// it, is now deleted again, and the refusal says so.
 
 var invariant = System.Globalization.CultureInfo.InvariantCulture;
 const double MillimetresPerFoot = 304.8;
@@ -180,6 +186,22 @@ for (var s = 0; s < ids.Count && stop.Length == 0; s++)
     flips.Add(flipped);
 }
 
+// VERSION 2: a copy that could not be given its offset curve is deleted again,
+// and the words say what became of it.
+Func<ICollection<ElementId>, string> takeAway = made =>
+{
+    if (made == null || made.Count == 0) return "";
+    var still = made.Where(id => doc.GetElement(id) != null).ToList();
+    if (still.Count == 0) return "";
+    try { doc.Delete(still); }
+    catch (Exception ex)
+    {
+        return " - the copy (id " + string.Join(", ", still) + ") is STILL in the model, Revit would not delete it: "
+            + ex.Message;
+    }
+    return " - the copy was deleted again";
+};
+
 // ---- offset each chain as one loop, then copy or move its pieces ----
 var feet = distance / MillimetresPerFoot;
 var settled = new List<KeyValuePair<ElementId, Curve>>();
@@ -252,11 +274,12 @@ foreach (var order in chains)
         var i = order[k];
         var target = flipped[k] ? shifted[k].CreateReversed() : shifted[k];
         var targetId = ids[i];
+        ICollection<ElementId> copies = null;
         try
         {
             if (modeWord == "copy")
             {
-                var copies = ElementTransformUtils.CopyElement(doc, ids[i], target.Evaluate(0.5, true) - curves[i].Evaluate(0.5, true));
+                copies = ElementTransformUtils.CopyElement(doc, ids[i], target.Evaluate(0.5, true) - curves[i].Evaluate(0.5, true));
                 targetId = ElementId.InvalidElementId;
                 var others = new List<string>();
                 foreach (var copyId in copies)
@@ -268,7 +291,8 @@ foreach (var order in chains)
                 }
                 if (targetId == ElementId.InvalidElementId)
                 {
-                    refused.Add("Id " + ids[i] + ": Revit's copy came back without a " + (isWall[i] ? "wall" : "line") + ". Skipped.");
+                    refused.Add("Id " + ids[i] + ": Revit's copy came back without a " + (isWall[i] ? "wall" : "line")
+                        + takeAway(copies) + ". Skipped.");
                     continue;
                 }
                 if (others.Count > 0)
@@ -288,7 +312,7 @@ foreach (var order in chains)
             // Pinned, in a group, a curve of another type for the line (an
             // ellipse comes back a spline), or a wall Revit will not reshape.
             refused.Add("Id " + ids[i] + ": Revit refused to " + (modeWord == "copy" ? "set the copy's" : "move its")
-                + " curve - " + ex.Message);
+                + " curve - " + ex.Message + (modeWord == "copy" ? takeAway(copies) : ""));
         }
     }
 }

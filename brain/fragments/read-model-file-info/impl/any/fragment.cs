@@ -28,6 +28,13 @@
 // differently in 2020 and in 2027. The raw format is returned beside it so the
 // verdict can be read rather than believed.
 //
+// VERSION 2 (2026-12-21) - NEWER MEANS NEWER. Version 1 listed every file NOT
+// saved in the running Revit, so a 2020 file checked from Revit 2024 was called
+// newer than it - told it would not open when it only needs upgrading. Revit
+// says outright which files a later release saved (IsSavedInLaterVersion).
+// AND A FILE THAT IS NOT WORKSHARED HAS NO CENTRAL: savedToCentral says nothing
+// for it now, where version 1 gave false - "work missing" - for most files.
+//
 // ONE BAD PATH COSTS ONE ROW.
 // Each file is guarded on its own. A folder check that stops at the first
 // missing or non-Revit file is a folder check nobody can use.
@@ -59,10 +66,10 @@ foreach (var path in paths)
     try { savedFormat[path] = info.Format; } catch { }
     try { isCentral[path] = info.IsCentral; } catch { }
     try { owner[path] = info.Username ?? ""; } catch { }
-    try { savedToCentral[path] = info.AllLocalChangesSavedToCentral; } catch { }
+    try { if (info.IsWorkshared) savedToCentral[path] = info.AllLocalChangesSavedToCentral; } catch { }
 
     // Compared against the Revit RUNNING NOW, which is why the raw format above
     // is reported too.
-    try { if (!info.IsSavedInCurrentVersion) isNewerThanThisRevit.Add(path); }
+    try { if (info.IsSavedInLaterVersion) isNewerThanThisRevit.Add(path); }
     catch { }
 }

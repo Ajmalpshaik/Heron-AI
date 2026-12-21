@@ -9,10 +9,17 @@ semantic-identity: "move these elements up, down or sideways by a distance, or t
 kind: action
 domain: revit.geometry
 capability: MOVE_ELEMENTS
-version: 10
+version: 11
 source: OFFICIAL
 risk: MODIFY
 
+# VERSION 11 (2026-12-21) - FRAGMENT-ISSUES row 5b-2312, issue #2085: to a point,
+# a text note or a label is in `textNotMoved` (new) with the reason in its own
+# words - MOVE_ANNOTATION puts a text note at a point; no card puts a label at
+# one yet, an offset moves it - where version 10 counted it in `noLocationPoint`
+# and called it "positioned by a curve, or a family form". What moves is
+# unchanged. Read in the code, NOT RUN in Revit.
+#
 # VERSION 10 (2026-12-20) - THREE GAPS MET IN A TITLE BLOCK FAMILY, back to
 # DRAFT. Seen on Revit 2024 by the owner, 2026-12-20, nudging labels and text
 # in a title block family. FRAGMENT-ISSUES row 5b-2311: a label (a TextElement
@@ -288,6 +295,12 @@ contract:
       # VERSION 7 (row 5b-1800), to a point. The tags handed in - a tag has no
       # location point and is put at a point by its head, which MOVE_ANNOTATION
       # does. Given and not moved, never a thing it moved (D-52).
+      role: accounting
+      type: IList<ElementId>
+    - name: textNotMoved
+      # VERSION 11 (row 5b-2312), to a point. The text notes and labels handed
+      # in - text has no location point; MOVE_ANNOTATION puts a text note at a
+      # point. Given and not moved, never a thing it moved (D-52).
       role: accounting
       type: IList<ElementId>
     - name: notModelElements

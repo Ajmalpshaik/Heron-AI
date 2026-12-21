@@ -65,7 +65,16 @@ capability: PLACE_ACCESSORY_ON_RUN
 # in with the insulation left on. Also new: joins are made on connectors read
 # fresh after the trim, a refused join keeps Revit's reason (notJoined), and
 # the trim is read back. DRAFT until re-proved.
-version: 5
+# VERSION 6 (2026-12-21) - rows 5b-2252 and 5b-2253, issue #1994. On Revit 2024
+# an alarm check valve with its ends one above the other went upright onto a
+# horizontal pipe: the pipe cut, neither end joined. The accessory is now placed
+# once and taken back BEFORE any run is cut; a part whose flow is vertical on a
+# run that is not, or the reverse, is refused with the run uncut, and so is a
+# part Revit will not place at all (version 5 cut first). `leftSevered` holds
+# the loose PIECE's own id, where it held the run's - after the cut that could
+# be the joined half. Laying a vertical part down along the run stays undone.
+# Compiled for 2020 to 2027, NOT RUN in Revit.
+version: 6
 source: OFFICIAL
 risk: MODIFY
 
@@ -114,6 +123,11 @@ purpose: >
   duct was drawn; the accessory is turned to the run, and each half's end at
   the cut is joined to the accessory end on that half's side.
 
+  **ITS ENDS MUST POINT THE WAY THE RUN GOES.** It is turned in plan only, so a
+  valve whose ends are one above the other goes on a riser and not on a level
+  pipe, and one with its ends side by side the reverse. That is asked before
+  the cut: such a run is refused, whole, with the reason in refusedWhy.
+
   ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16), so the
   break, the placement and both connections are one undo entry - which matters
   here more than usual, because a half-done insert leaves a severed system.
@@ -141,9 +155,10 @@ contract:
       role: result
       type: IList<ElementId>
     - name: leftSevered
-      # Runs cut in two where the accessory then failed to place - REPORTED
-      # PER RUN WITH BOTH IDS, NOT SWALLOWED. A failure that left damage
-      # behind, never a placement (D-52).
+      # The PIECES of a cut run left loose, each by its own id (version 6) -
+      # the half not joined to the accessory, or both when nothing was placed.
+      # NOT SWALLOWED: a failure that left damage behind, never a placement
+      # (D-52).
       role: accounting
       type: IList<ElementId>
     - name: notARun
@@ -161,7 +176,9 @@ contract:
     - name: refusedWhy
       # Version 3 (row 5b-2164). One line for each run in `refused`, naming
       # it and why it was left as it was - a tap on it, a half that would turn
-      # round, or Revit declining the cut. Accounting, never a find (D-52).
+      # round, or Revit declining the cut; version 6, a part whose ends do not
+      # point along the run, or that Revit will not place. Accounting, never a
+      # find (D-52).
       role: accounting
       type: IList<string>
     - name: notTurned

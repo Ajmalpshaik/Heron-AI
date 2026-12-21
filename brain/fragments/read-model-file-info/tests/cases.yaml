@@ -28,6 +28,12 @@ negative:
       same file answers differently in 2020 and 2027 and the reader needs the
       fixed fact beside the verdict
 
+  # VERSION 2 (2026-12-21). NOT RUN.
+  - given: a file saved by an OLDER Revit than the one running
+    expect: >
+      NOT in isNewerThanThisRevit, its savedFormat saying the older release. It
+      opens, with an upgrade. Version 1 listed it as newer
+
   - given: a path that does not exist, or a PDF renamed to .rvt
     expect: >
       that path in `unreadable` WITH A REASON, every other file still read, and
@@ -36,7 +42,8 @@ negative:
 
   - given: a file that is NOT workshared at all
     expect: >
-      isCentral false and no owner, without that being reported as a fault.
+      isCentral false, no owner and NO savedToCentral entry (version 2 -
+      version 1 said false), without that being reported as a fault.
       Most models are not workshared and it is not a finding
 
 second_route:

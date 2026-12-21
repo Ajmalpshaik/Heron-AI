@@ -47,6 +47,17 @@ positive:
       names its own direction
 
 negative:
+  # VERSION 2 (2026-12-21). NOT RUN. Any piece whose copy Revit makes and then
+  # refuses a curve for will do - an ELLIPSE, whose offset comes back a spline.
+  - given: >
+      Heron MO Offset with one more detail line, an ellipse, selected alone,
+      distance 200, mode left out
+    expect: >
+      if Revit refuses its curve: offsetCount 0, results empty, the refusal
+      ending "- the copy was deleted again", and the SAME number of detail
+      lines in "Level 1" as before. Version 1 left the plain copy there. If
+      Revit takes the curve, record that and use another piece it refuses
+
   - given: Heron MO Offset, T1 (the text note) selected, distance 500 - the job's negative
     expect: >
       offsetCount 0; results empty; notOffset T1's id; report "None of the 1

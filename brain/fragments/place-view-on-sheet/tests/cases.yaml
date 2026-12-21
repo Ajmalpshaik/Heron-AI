@@ -87,10 +87,38 @@ positive:
       placedAt "(split into 2 segments)", the top segment about 100 mm tall on
       the sheet - THE HEIGHTS' UNIT AND MEANING ARE WHAT THIS SETTLES
 
+  # VERSION 6 (2026-12-21). NOT RUN.
+  - given: >
+      VERSION 6. The panel schedule CREATE_PANEL_SCHEDULES made for one panel,
+      an empty sheet E-101, at 50,250,0
+    expect: >
+      placedCount 1, the panel schedule on E-101, placedAt reading "at 50 mm,
+      250 mm ... its own origin" and the box it covers - measured on the sheet,
+      which settles WHICH corner Origin is. Version 5: placed 0, its id in
+      refused and no reason
+
+  - given: VERSION 6. Two panel schedules, one floor plan and one duct schedule, no point
+    expect: placedCount 4, distinctPositions 4, each by its own call, notDone empty
+
   - given: VERSION 5 - splitInto and segment left out
     expect: exactly version 4 - the whole schedule placed, no split
 
 negative:
+  # VERSION 6 (2026-12-21). NOT RUN.
+  - given: VERSION 6. A panel schedule TEMPLATE handed on in elements
+    expect: nothing placed, notDone saying it is a template, the sheet as it was
+
+  - given: VERSION 6. A panel schedule with splitInto "2"
+    expect: nothing placed for it, notDone saying split and segment are for an ordinary schedule
+
+  - given: VERSION 6. oldViewId a panel schedule, views another one - the swap
+    expect: notDone says Heron does not swap a panel schedule yet; nothing anywhere changed
+
+  - given: VERSION 6. A floor plan already on sheet A101, placed on A102
+    expect: >
+      refused, and notDone "it is already on sheet A101 ... Duplicate it".
+      Version 5 gave the id and no reason
+
   - given: VERSION 5, Revit 2020 - a schedule in views, splitInto "2", segment "all"
     expect: >
       refused naming the schedule and that Revit 2020 and 2021 cannot split a
