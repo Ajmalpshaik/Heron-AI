@@ -206,6 +206,27 @@ def wiring():
     for key in ("fitScale", "side"):
         check('"%s"' % key in raw, "the reply writes `%s`" % key)
 
+    print("\n4b. a picture follows the pinned model, never the window in front (Constitution 12b)")
+    pin_at = capture.find("PinnedRefusal(app, doc, request)")
+    expect_at = capture.find('"expectProject"')
+    branch_at = capture.find("OfRegion(")
+    check(0 <= pin_at < expect_at < branch_at,
+          "Capture asks which model the request names BEFORE the project-key guard and "
+          "before any picture is made")
+    check(re.search(r"if\s*\(\s*pinRefusal\s*!=\s*null\s*\)\s*return\s+pinRefusal\s*;", capture)
+          is not None, "and a refusal ends the call there")
+    refusal = NOTE.body_of(raw, "static string PinnedRefusal(")
+    check(bool(refusal), "PinnedRefusal is there")
+    check(re.search(r'Json\.ReadString\(request,\s*"document"\)', refusal) is not None
+          and re.search(r'Json\.ReadString\(request,\s*"documentPath"\)', refusal) is not None,
+          "it reads the request's `document` and `documentPath`, the keys a write is aimed by")
+    check("HeronPicture.Pinned(" in refusal and "HeronPicture.BehindSentence(" in refusal
+          and '"document_not_in_front"' in refusal and '"no_such_document"' in refusal
+          and '"ambiguous_document"' in refusal,
+          "HeronPicture decides where the pinned model stands; behind, missing and "
+          "ambiguous are each refused with a code the server already knows")
+    check("IsLinked" in refusal, "a link is never taken for the pinned model")
+
     note = NOTE.read(PICTURE)
     check(note is not None, "HeronPicture.cs is there")
     check(note is not None and "Autodesk" not in NOTE.code_only(note),
