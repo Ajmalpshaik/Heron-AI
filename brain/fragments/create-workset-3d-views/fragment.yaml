@@ -9,7 +9,10 @@ semantic-identity: "give me a 3d view for each workset so i can see what is on i
 kind: action
 domain: revit.views
 capability: CREATE_WORKSET_3D_VIEWS
-version: 2
+# VERSION 3 (2026-12-21): a workset Revit will not turn on or off in the new
+# view is said, in `notIsolated`. Version 2 dropped that error, so a view still
+# showing other worksets read as one showing only its own. Not yet run in Revit.
+version: 3
 source: OFFICIAL
 risk: MODIFY
 
@@ -59,6 +62,12 @@ contract:
       # refused (the view it had just made is taken out again in the same
       # change), or a 3D view Revit would not make. Never also in `created`
       # or `alreadyExisted` - a workset is reported once (row 5b-2187, D-52).
+      role: accounting
+      type: IList<string>
+    - name: notIsolated
+      # Version 3. A view that WAS made and, read back, does not show only its
+      # own workset: which worksets could not be set, with Revit's reason. Its
+      # workset is in `created` too - the view is there (D-52).
       role: accounting
       type: IList<string>
     - name: refused
