@@ -46,6 +46,12 @@ purpose: >
 # means, and the C# already reads empty as not asked, so a value left out
 # now binds as if typed empty - where the binder refused it as one "the
 # CALLER supplies". impl/ is unchanged.
+#
+# 2026-12-21 (session S10): the same for `issuedBy` and `issuedTo`, the shape
+# of row 5b-2318; left out, the column keeps Revit's default. `revisionDate`
+# is still refused when left out, on purpose: a revision with no date prints
+# on a title block, so it is asked for. Contract only; impl/ is unchanged.
+# Left-out call not run in Revit yet.
 contract:
   needs:
     - name: doc
@@ -56,12 +62,17 @@ contract:
     - name: revisionDate
       type: string
       source: request
+    # Empty leaves these two as Revit makes them.
     - name: issuedBy
       type: string
       source: request
+      optional: true
+      absent: ""
     - name: issuedTo
       type: string
       source: request
+      optional: true
+      absent: ""
     # The dialog's Show column: "cloud and tag", "tag" or "none". Empty
     # leaves Revit's default.
     - name: show
