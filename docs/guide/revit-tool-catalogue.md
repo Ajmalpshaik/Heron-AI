@@ -6,7 +6,7 @@
 
 **Every tool Heron has for Revit, by job** - what each one does, how you reach it, what it needs, what you get, and on which Revit releases it is built and proved. It is written by a script from Heron's own tool cards, so no count or status on these pages is typed by a person.
 
-Heron holds **631 live tools**: **529 are proved**, and 102 are not proved yet but run in a chat as a proved one does - a status is a label (D-249). 138 retired tools are left out - each one's card names the tool that replaced it.
+Heron holds **631 live tools**: **519 are proved**, and 112 are not proved yet but run in a chat as a proved one does - a status is a label (D-249). 138 retired tools are left out - each one's card names the tool that replaced it.
 
 ## How you reach a tool
 
@@ -63,19 +63,19 @@ Heron starts with every switch off, so it only reads until you turn **Changes** 
 | [Export and print](tool-catalogue/export.md) | 8 | 6 | 2 | 0 |
 | [Families](tool-catalogue/families.md) | 59 | 44 | 15 | 0 |
 | [Finding and selecting](tool-catalogue/selection.md) | 25 | 24 | 1 | 0 |
-| [Geometry and placement](tool-catalogue/geometry.md) | 34 | 29 | 5 | 0 |
+| [Geometry and placement](tool-catalogue/geometry.md) | 34 | 26 | 8 | 0 |
 | [Levels and grids](tool-catalogue/datums.md) | 10 | 9 | 1 | 0 |
-| [MEP - ducts, pipes, systems and equipment](tool-catalogue/mep.md) | 86 | 68 | 18 | 0 |
+| [MEP - ducts, pipes, systems and equipment](tool-catalogue/mep.md) | 86 | 67 | 19 | 0 |
 | [Model checks](tool-catalogue/model-checks.md) | 30 | 22 | 8 | 0 |
-| [Model elements and types](tool-catalogue/elements.md) | 126 | 114 | 12 | 0 |
+| [Model elements and types](tool-catalogue/elements.md) | 126 | 113 | 13 | 0 |
 | [Parameters](tool-catalogue/parameters.md) | 18 | 15 | 3 | 0 |
 | [Phases](tool-catalogue/phases.md) | 3 | 3 | 0 | 0 |
 | [Reports](tool-catalogue/reports.md) | 11 | 9 | 2 | 0 |
-| [Rooms, spaces and areas](tool-catalogue/rooms.md) | 10 | 10 | 0 | 0 |
+| [Rooms, spaces and areas](tool-catalogue/rooms.md) | 10 | 9 | 1 | 0 |
 | [Schedules](tool-catalogue/schedules.md) | 12 | 11 | 1 | 0 |
 | [Sheets and title blocks](tool-catalogue/sheets.md) | 29 | 26 | 3 | 0 |
-| [The project and its settings](tool-catalogue/project.md) | 45 | 29 | 16 | 0 |
-| [Views and visibility](tool-catalogue/views.md) | 90 | 83 | 7 | 0 |
+| [The project and its settings](tool-catalogue/project.md) | 45 | 28 | 17 | 0 |
+| [Views and visibility](tool-catalogue/views.md) | 90 | 80 | 10 | 0 |
 
 ## Keeping this page true
 

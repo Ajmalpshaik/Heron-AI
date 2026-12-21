@@ -10,6 +10,10 @@
 // library - so anything that is not a tag is REFUSED and NAMED, never skipped
 // quietly.
 //
+// VERSION 2 (2026-12-21) - A ROOM, SPACE OR AREA TAG IS A TAG. Revit keeps those
+// three apart from every other tag (SpatialElementTag), so version 1 left them
+// on the drawing and told the modeller a room tag was "not a tag".
+//
 // A TAG IS VIEW-SPECIFIC. The same element tagged in three views has three
 // tags, and removing one leaves the other two.
 
@@ -29,7 +33,7 @@ else
     {
         if (element == null) continue;
 
-        if (!(element is IndependentTag))
+        if (!(element is IndependentTag || element is SpatialElementTag))
         {
             notTags.Add(string.Format("id {0} is a {1}", element.Id,
                 element.Category == null ? "category-less element" : element.Category.Name));

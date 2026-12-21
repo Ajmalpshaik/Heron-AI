@@ -183,7 +183,7 @@ purpose: |
 
   STAGE 3 - THE VIEWS AND SCHEDULES ON THE SHEETS
   9. THE VIEWS ON THEIR SHEETS.
-     -> PLACE_VIEW_ON_SHEET (PROVEN), each plan and elevation on its own
+     -> PLACE_VIEW_ON_SHEET (DRAFT), each plan and elevation on its own
         sheet, at a point on the sheet in millimetres inside the title
         block's drawing area ((390, 300) on "A1 metric"). A view goes on one
         sheet only.
@@ -191,7 +191,7 @@ purpose: |
       -> CREATE_SCHEDULE (PROVEN) for each - a category and its fields
          ("Rooms", "Doors"); then
       -> FIND_VIEWS (PROVEN) with viewType=Schedule, by name; then
-      -> PLACE_VIEW_ON_SHEET (PROVEN) on the schedules' sheet with `at` in
+      -> PLACE_VIEW_ON_SHEET (DRAFT) on the schedules' sheet with `at` in
          millimetres, expect_from naming the find.
       * A schedule's point is its TOP-LEFT corner, where a view's is its
         centre, and a schedule may go on several sheets.

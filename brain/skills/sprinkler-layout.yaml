@@ -114,7 +114,7 @@ purpose: |
   4. What a beam or a column does: each head's point probed for what blocks
      it within the distance the standard gives - heron_fire's obstruction
      calculation gives the rule for the standard named.
-     -> PROBE_AROUND_ELEMENTS (PROVEN), with the head points as `points` -
+     -> PROBE_AROUND_ELEMENTS (DRAFT), with the head points as `points` -
         blocked or clear within maxDistance. It reads linked models only
         with includeLinks set (D-59) - the beams are often in the structural
         link, so ask.

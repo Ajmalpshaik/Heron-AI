@@ -1,6 +1,6 @@
 // NOT STANDALONE. Assumes `doc`, `view`, `elements`, `arrowFamilyName`,
 // `arrowTypeName` and `spacingMm` are in scope, and leaves `placed`,
-// `noDirection`, `tooVertical` and `refused` behind.
+// `noDirection`, `tooVertical`, `notPlaced` and `refused` behind.
 //
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16). A view of arrows, one undo.
 //
@@ -16,6 +16,16 @@
 // Ductwork modelled without a system carries no direction on its connectors.
 // Naming those runs is the honest answer; an arrow chosen from the geometry
 // looks exactly like one that was known.
+//
+// VERSION 2 (2026-12-21) - NO ARROW LEFT POINTING THE WRONG WAY, AND NONE LOST
+// IN SILENCE:
+//   an arrow Revit places but will not turn is DELETED again - version 1 left
+//   it lying along the sheet and counted it, a wrong arrow that reads as fact;
+//   a placement Revit refuses, and a run too short for even one arrow, are
+//   named in `notPlaced` with why - version 1 said nothing;
+//   the direction is read between the run's two ENDS. A duct with branches
+//   taken off its side carries a connector for each, out at the duct's edge,
+//   and version 1 could draw the arrow towards one of those, off the run.
 //
 // ROTATE ABOUT THE VIEW'S OWN AXIS.
 //
@@ -35,6 +45,8 @@ int placed = 0;
 var noDirection = new List<ElementId>();
 var tooVertical = new List<ElementId>();
 string refused = "";
+string notPlaced = "";
+var why = new List<string>();
 
 double spacing = spacingMm * MmToFeet;
 
@@ -103,6 +115,8 @@ if (refused.Length == 0)
                     if (connector == null) continue;
                     try
                     {
+                        // The run's own ends, not a branch off its side.
+                        if (connector.ConnectorType != ConnectorType.End) continue;
                         if (connector.Direction == FlowDirectionType.In) from = connector.Origin;
                         else if (connector.Direction == FlowDirectionType.Out) to = connector.Origin;
                     }
@@ -126,17 +140,26 @@ if (refused.Length == 0)
         double length = run.Length;
         double angle = Math.Atan2(flat.DotProduct(view.UpDirection), flat.DotProduct(view.RightDirection));
 
+        if (length <= spacing / 2.0)
+        {
+            why.Add(element.Id + ": " + Math.Round(length / MmToFeet) + " mm long, too short for an arrow at "
+                + "this spacing");
+            continue;
+        }
+        int refusedHere = 0;
+        string lastReason = "";
+
         // Start half a spacing in, so an arrow does not sit on a fitting.
         for (double along = spacing / 2.0; along < length; along += spacing)
         {
             XYZ point;
             try { point = run.Evaluate(along / length, true); }
-            catch { break; }
+            catch (Exception ex) { refusedHere++; lastReason = ex.Message; break; }
 
             FamilyInstance instance = null;
             try { instance = doc.Create.NewFamilyInstance(point, arrow, view); }
-            catch { continue; }
-            if (instance == null) continue;
+            catch (Exception ex) { refusedHere++; lastReason = ex.Message; continue; }
+            if (instance == null) { refusedHere++; lastReason = "Revit returned no arrow"; continue; }
 
             if (Math.Abs(angle) > 1e-9)
             {
@@ -145,10 +168,23 @@ if (refused.Length == 0)
                     var axis = Line.CreateBound(point, point + view.ViewDirection);
                     ElementTransformUtils.RotateElement(doc, instance.Id, axis, angle);
                 }
-                catch { }
+                catch (Exception ex)
+                {
+                    // Lying across the view it would show a direction nobody
+                    // checked, so it does not stay.
+                    refusedHere++;
+                    lastReason = "Revit would not turn the arrow - " + ex.Message;
+                    try { doc.Delete(instance.Id); }
+                    catch { lastReason += " - and it is STILL on the drawing, id " + instance.Id; }
+                    continue;
+                }
             }
 
             placed++;
         }
+        if (refusedHere > 0)
+            why.Add(element.Id + ": " + refusedHere + " arrow(s) not placed - " + lastReason);
     }
+    if (why.Count > 0)
+        notPlaced = string.Join("; ", why.Take(20)) + (why.Count > 20 ? "; and " + (why.Count - 20) + " more run(s)" : "");
 }

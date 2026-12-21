@@ -22,7 +22,20 @@ positive:
       the arrows lined up with the runs there too. The rotation axis is the
       view's own direction, not world Z
 
+  # VERSION 2 (2026-12-21). NOT RUN.
+  - given: a supply duct with three branches taken off its side, in a plan
+    expect: every arrow along the duct's own line, none turned towards a branch
+
 negative:
+  # VERSION 2 (2026-12-21). NOT RUN.
+  - given: one run 5000 mm long and one 300 mm long, spacing 2000 mm
+    expect: >
+      arrows on the long one only, and `notPlaced` naming the short one's id,
+      its length and why. Version 1 said nothing of it
+
+  - given: a view the arrow family cannot be placed in - a 3D view
+    expect: placed 0, no new element, and `notPlaced` giving Revit's reason for each run
+
   - given: a duct with no system, whose connectors carry no direction
     expect: >
       its id in `noDirection` and NO arrow. A guessed arrow is indistinguishable

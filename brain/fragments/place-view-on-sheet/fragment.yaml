@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-VIE-013
 heron-step: 14
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -27,7 +27,16 @@ capability: PLACE_VIEW_ON_SHEET
 # words and places nothing for it. Version 3's proof below no longer described
 # the code and was kept as a record; the card was DRAFT at the time, until
 # NEEDS-CHECKING Group KK proves version 5 and the owner signs.
-version: 5
+# VERSION 6 (2026-12-21). A PANEL SCHEDULE GOES ON A SHEET, with Revit's own
+# call for it (PanelScheduleSheetInstance.Create, then Origin; the same in the
+# 2020 to 2027 reference packages). Version 5 refused every panel schedule and
+# gave no reason, and CREATE_PANEL_SCHEDULES sends the modeller here for the
+# sheet. A panel schedule template, a split or segment asked of one, and the
+# swap are refused by name. `notDone` now says why for EVERY view refused -
+# version 5 left an ordinary view only as an id in `refused` - and names the
+# sheet it is on. No input changed. Compiled for 2020 to 2027, NOT RUN in
+# Revit; the proof below is version 5's, kept as a record.
+version: 6
 source: OFFICIAL
 risk: MODIFY
 
@@ -65,6 +74,9 @@ purpose: >
   `placedAt` reads each one back in millimetres and says which. A view can be
   on one sheet only and the second is refused; a schedule can be on many, so
   a schedule already placed elsewhere is placed again - Revit's rule.
+
+  **Version 6 places panel schedules**, by Revit's own call for them; the point
+  is the panel schedule's own origin and `placedAt` says what it covers.
 
   ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
 
@@ -185,6 +197,7 @@ contract:
     - name: notDone
       # Version 2. Every sheet where the replacing could not be done, with why,
       # and why nothing was done at all when the views named cannot be swapped.
+      # Version 6: placing, one line per view refused, with why.
       # Never a thing it did (D-52).
       role: accounting
       type: IList<string>

@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-ELE-010
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -47,7 +47,10 @@ semantic-identity: "offset a chain of model lines, detail lines or walls by a di
 kind: action
 domain: revit.geometry
 capability: OFFSET_LINE_CHAIN
-version: 1
+# VERSION 2 (2026-12-21): a copy whose new curve Revit refuses is deleted again.
+# Version 1 named the refusal and left the untrimmed copy in the model. Found
+# reading the code, NOT RUN in Revit; the proof below is version 1's.
+version: 2
 source: OFFICIAL
 risk: MODIFY
 

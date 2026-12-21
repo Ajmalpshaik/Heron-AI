@@ -26,6 +26,13 @@ positive:
       at the condition Revit picked for 50 mm
 
 negative:
+  # VERSION 2 (2026-12-21). NOT RUN. What catches a point converted twice.
+  - given: >
+      the first positive again, and Revit's own Report Shared Coordinates or a
+      dimension to the project origin on the part placed
+    expect: >
+      5000, 3000 and 2700 mm above "Level 1" MEASURED IN REVIT, not only in the
+      report - version 1 put it at 16, 10 and 9 mm and its report agreed
   - given: service the ductwork service; button HANGER; point 5000,3000,2700; level "Level 1"
     expect: >
       nothing placed; report "The button \"HANGER\" is a hanger - a hanger is

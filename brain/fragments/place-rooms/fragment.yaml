@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-RM-028
 heron-step: 16
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,10 @@ semantic-identity: "fill every enclosed area on this level with rooms, or with s
 kind: action
 domain: revit.rooms
 capability: PLACE_ROOMS
-version: 5
+# VERSION 6 (2026-12-21): an empty value in `names` or `numbers` keeps its place.
+# Versions 3 to 5 dropped it, so "Office,,Store" put Store on the second area.
+# Found reading the code, NOT RUN in Revit; the proof below is version 5's.
+version: 6
 source: OFFICIAL
 risk: MODIFY
 

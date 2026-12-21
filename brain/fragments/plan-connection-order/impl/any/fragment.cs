@@ -20,6 +20,13 @@
 // run and links the runs - and REPORTS A LONGER TOTAL, because a constraint
 // costs length. The ungrouped number is the unbuildable one.
 //
+// VERSION 2 (2026-12-21) - A GROUPED CHAIN IS ONE RUN, SO THE STEP BETWEEN TWO
+// GROUPS IS A LINK. Version 1 listed the groups one after the other in `order`
+// and left out the run from the last of one to the first of the next: `links`
+// was short of it and `totalLengthMm` was missing its length, while the answer
+// said the grouped total was the longer one. It is a "JUMP" link now, as
+// continuous writes it, and in the total.
+//
 // LENGTHS ARE ESTIMATES. Straight line is a lower bound nothing achieves;
 // orthogonal assumes running square along ceilings and down walls. Neither
 // knows about obstructions or a drop nobody modelled.
@@ -348,11 +355,22 @@ else
         {
             guarantee = "heuristic";
 
+            var lastOfBefore = -1;
             foreach (var key in groupOrder)
             {
                 var members = groups[key];
                 var route = nearestNeighbour(members, members[0], -1);
                 improve(route);
+
+                // VERSION 2: the run on from the group before this one.
+                if (lastOfBefore >= 0)
+                {
+                    var jump = distance(lastOfBefore, route[0]);
+                    total += jump;
+                    links.Add("JUMP " + ids[lastOfBefore] + " - " + ids[route[0]] + " ("
+                        + (jump * mmPerFoot).ToString("F0") + " mm)");
+                }
+                lastOfBefore = route[route.Count - 1];
 
                 for (int i = 0; i < route.Count; i++)
                 {
@@ -479,8 +497,8 @@ else
 
         if (grouped)
         {
-            findings.Add("Routed as " + groupOrder.Count + " group(s). The total is LONGER than "
-                + "the ungrouped one would be, and that is correct - grouping is a constraint, "
+            findings.Add("Routed as " + groupOrder.Count + " group(s), the runs between them "
+                + "counted. The total is normally LONGER than the ungrouped one would be, and that is correct - grouping is a constraint, "
                 + "and constraints cost length. The ungrouped figure is shorter only because it "
                 + "crosses between rooms freely, which is to say it runs through walls.");
         }
