@@ -85,3 +85,8 @@ Group TI's TI2, TI3, TI4 and TI7 are also still owed for this card (version 4's 
 `heron_bridge_client.py validate fit-mep-joints` (its write and tracking options are in that file's header; the inputs are in the card's `tests/cases.yaml`) (rolls back) including the too-short-drop case so Revit's
 refusal is in the record; `python brain/heron_validate.py draft fit-mep-joints --from <record>`; `accept fit-mep-joints
 --by "Ajmal PS"`.
+
+### Run 2026-12-21 - validate, Revit 2024 build 24.3.60.12, session 49052, add-in 0.5.0.0 (file b2caea9084635fc8), cards from main `dbff9e337`, scratch project `%TEMP%\heron-work\tests-1220\Scratch Project.rvt` (Systems-Default_Metric), never saved. Every test leg rolled back; setup kept in the scratch only.
+
+`validate fit-mep-joints --write --setup create-mep-runs --keep-chain`: positive, a 300x300 corner (0,20000 -> 4000,20000 -> 4000,24000 at z 3000) -> fitted 1, one elbow, 2 free ends, refused null. Negative, one straight run -> fitted 0, refused "one run was given and neither of its ends meets anything". Draft made (gap: no second route). **Waits for the owner's accept.**
+**Too-short drop - NOT RECORDED, a new finding:** the same setup with a 100 mm drop (4000,40000,3000 -> 4000,40000,2900) gave no answer for over 10 minutes after the setup step committed; the run was stopped from the client, the owner reconnected the bridge, and the model read back clean (4 ducts of an earlier control, 0 duct fittings) - so it rolled back. Most likely Revit showed a box and waited. Owed: find what held it, and make the card answer instead of waiting.

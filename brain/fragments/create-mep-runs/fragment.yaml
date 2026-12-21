@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-SYS-030
 heron-step: 17
-heron-status: DRAFT
+heron-status: PROVEN
 # PROMOTED 2026-12-20 ON AJMAL PS'S WORD ("Prove the duct tool"): version 5
 # signed on Revit 2024, session 5652, Flow Bar load test - a d250 Supply Air
 # run with joinEnds true, first point on the Supply flow bar's top inlet
@@ -262,43 +262,41 @@ contract:
       type: string
 
 proof:
-  date: '2026-12-20'
+  date: '2026-12-21'
   by: Ajmal PS
-  model: Flow Bar load test (3,493 elements), Revit 2024, session 5652
-  positive_case: 'run with runs=d250: 0,-2774.9,3178.5; 0,-2774.9,3778.5 - the first of 3
-    tracked inputs - run inside a transaction, and Revit reported the transaction group ROLLED
-    BACK afterwards. returned diameterParam BuiltInParameter, drawn duct, elements 1 item(s)
-    [Duct], endsOpen 1 item(s) [run 1, last point: nothing open within 2 mm - a free end],
-    heightParam BuiltInParameter, invariant CultureInfo, isConduit false, isDuct true, isFlex
-    false, isFlexDuct false, isFlexPipe false, isPipe false, isTray false, joinEnds true,
-    joined 1, joints 1 item(s) [run 1, first point (994676) joined to 942892 Air Terminals
-    "...], kindSaid any, lengthMm 600, maxLengthMm 0, mmPerFoot 304.8, numberStyle NumberStyles,
-    pending 1 item(s) [Duct], pendingAsked 1 item(s) [0.820209973753281], pendingLabel 1 item(s)
-    [run 1, segment 1], pendingParam 1 item(s) [RBS_CURVE_DIAMETER_PARAM], problems 0 item(s),
-    runDiameter 1 item(s) [0.820209973753281], runEndLabel 1 item(s) [run 1], runFirstPiece
-    1 item(s) [Duct], runHeight 1 item(s) [0], runLabel 1 item(s) [run 1], runLastPiece 1
-    item(s) [Duct], runPoints 1 item(s) [System.Collections.Generic.List`1[Autodesk.Revit.DB.XYZ]],
-    runTexts 1 item(s) [d250: 0,-2774.9,3178.5; 0,-2774.9,3778.5], runWidth 1 item(s) [0],
+  model: Scratch Project (3,982 elements), Revit 2024, session 49052
+  positive_case: 'run with runs=300x300: 0,10000,3000; 4000,10000,3000 - the first of 3 tracked
+    inputs - run inside a transaction, and Revit reported the transaction group ROLLED BACK
+    afterwards. returned diameterParam BuiltInParameter, drawn duct, elements 1 item(s) [Duct],
+    endsOpen 0 item(s), facingText Func`2, flexAimed 0 item(s), flexEnds 0 item(s), heightParam
+    BuiltInParameter, invariant CultureInfo, isConduit false, isDuct true, isFlex false, isFlexDuct
+    false, isFlexPipe false, isPipe false, isTray false, joinEnds false, joined 0, joints
+    0 item(s), kindSaid any, lengthMm 4000, maxLengthMm 0, mmPerFoot 304.8, numberStyle NumberStyles,
+    openEndAt Func`2, pending 2 item(s) [Duct, Duct], pendingAsked 2 item(s) [0.984251968503937,
+    0.984251968503937], pendingLabel 2 item(s) [run 1, segment 1, run 1, segment 1], pendingParam
+    2 item(s) [RBS_CURVE_WIDTH_PARAM, RBS_CURVE_HEIGHT_PARAM], problems 0 item(s), runDiameter
+    1 item(s) [0], runEndLabel 1 item(s) [run 1], runFirstPiece 1 item(s) [Duct], runHeight
+    1 item(s) [0.984251968503937], runLabel 1 item(s) [run 1], runLastPiece 1 item(s) [Duct],
+    runPoints 1 item(s) [System.Collections.Generic.List`1[Autodesk.Revit.DB.XYZ]], runTexts
+    1 item(s) [300x300: 0,10000,3000; 4000,10000,3000], runWidth 1 item(s) [0.984251968503937],
     runsDrawn 1, segments 1, shortest 0.00256026455729167, sized 1, summary 1 run(s) drawn
-    as 1 duct piece(s), 600 mm along the points given; 1 sized as asked. 1 run end(s) joined
-    to an open connector they land on: run 1, first point (994676) joined to 942892 Air Terminals
-    "Standard" - d250, gap 0.1 mm. 1 left open: run 1, last point: nothing open within 2 mm
-    - a free end. The pieces of a run are NOT joined to each other - sharing a point is not
-    a joint in Revit. FIT_MEP_JOINTS puts the fittings in and can take these duct pieces straight
-    from here, systemName Supply Air, systemsRemoved 0 item(s), takesDiameter true, takesWidth
-    true, typeName Taps, widthParam BuiltInParameter. inputs came systemType as given; ductType
-    as given; level as given; runs as given; maxLengthMm not given - "0", the card''s own
-    default (optional); runKind not given - "any", the card''s own default (optional); joinEnds
-    as given. on Flow Bar load test'
+    as 1 duct piece(s), 4000 mm along the points given; 1 sized as asked. NOTHING IS CONNECTED
+    - sharing a point is not a joint in Revit. FIT_MEP_JOINTS puts the fittings in and can
+    take these duct pieces straight from here, systemName Supply Air, systemsRemoved 0 item(s),
+    takesDiameter true, takesWidth true, transitions 0 item(s), typeName Radius Elbows / Taps,
+    widthParam BuiltInParameter. inputs came systemType as given; ductType as given; level
+    as given; runs as given; maxLengthMm not given - "0", the card''s own default (optional);
+    runKind not given - "any", the card''s own default (optional); joinEnds not given - false
+    (optional). on Scratch Project'
   negative_case: "CANNOT COME BACK EMPTY, so proved by TRACKING instead (D-53). create-mep-runs\
     \ describes whatever it is given, so no arrangement makes its answer empty. What D-30's\
     \ negative case exists to catch - a fragment that succeeds while doing nothing, or answers\
     \ about a set it was not given - is caught here by the answer following the input exactly\
-    \ across 3 different inputs:\n\n      runs=d250: 0,-2774.9,3178.5; 0,-2774.9,3778.5 ->\
-    \ segments 1\n      runs=d250: 0,-2774.9,3178.5; 0,-2774.9,3778.5; 0,-1774.9,3778.5 ->\
-    \ segments 2\n      runs=d250: 0,-2774.9,3178.5; 0,-2774.9,3778.5; 0,-1774.9,3778.5; 1000,-1774.9,3778.5\
-    \ -> segments 3\n\n    Different inputs, exact matches every time. A fragment falling\
-    \ back to the active view, the whole model, or a previous run could not do that."
+    \ across 3 different inputs:\n\n      runs=300x300: 0,10000,3000; 4000,10000,3000 -> segments\
+    \ 1\n      runs=300x300: 0,10000,3000; 4000,10000,3000; 4000,14000,3000 -> segments 2\n\
+    \      runs=300x300: 0,10000,3000; 4000,10000,3000; 4000,14000,3000; 8000,14000,3000 ->\
+    \ segments 3\n\n    Different inputs, exact matches every time. A fragment falling back\
+    \ to the active view, the whole model, or a previous run could not do that."
   second_route: NOT ESTABLISHED - no second route was run. D-30 asks for one 'where one exists';
     whether one exists here has not been settled, and a declared absence is not the same as
     none
@@ -306,10 +304,10 @@ proof:
     revit_release: '2024'
     revit_build: 24.3.60.12
     addin_version: 0.5.0.0
-    addin_hash: 5d9ab12a362000b5
+    addin_hash: b2caea9084635fc8
   path: write
   covers: implementation and contract
-  fingerprint: cead5e51b924be85
+  fingerprint: 3205dad6640e11d1
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 runtime: [net472, net48, net8.0-windows, net10.0-windows]
 tests: tests/

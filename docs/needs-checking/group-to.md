@@ -74,3 +74,15 @@ Raw: `to3n-r2.txt`, `to5-r2.txt`, `to6-r2.txt` in the same folder.
 | TO5 | PASS | unknown "Solid Black" now lists 'Filled region' (2: 'Filled region 1', 'TP Blue') and says "this family". The earlier PART (kind named, its types not) is closed by this run |
 
 **Still owed:** TO2, TO2n (a project with revisions), TO6 in a plan, the TO6n section leg, TO1's project leg, TO7 on Revit 2020.
+
+## Run 2026-12-21 - Revit 2024 build 24.3.60.12, session 49052, add-in 0.5.0.0 (file b2caea9084635fc8), cards from main `dbff9e337`, scratch project `%TEMP%\heron-work\tests-1220\Scratch Project.rvt` (Systems-Default_Metric), never saved. Every test leg rolled back; setup kept in the scratch only.
+
+| Row | Result | What came back |
+|---|---|---|
+| TO1 (project leg C) | PASS | 9 types listed, "Solid Black" foreground "<Solid fill>" (solid fill) RGB 0-0-0, used by 0; typeName `Solid Black` lists that one; nothing changed |
+| TO2 | PASS | revision Seq. 3 (not issued), only `revisionDate=15-Dec-2026`: changed "date '05-Dec-2026' -> '15-Dec-2026'", every other column read back as before |
+| TO2n | PASS | `description=<blank>`: description -> (blank), the rest left alone. Note: `description=` typed empty arrives as left out (as TO3n), and `description=(nothing)` writes the literal text "(nothing)" - EDIT_TEXT_VALUES uses (nothing) to mean delete, so the two cards use different empty words |
+| TO6 (plan) | PASS (project plan) | `at="1000,500"` in plan "1 - Mech": "placed at x 1000, y 500, z 0 mm". The family Ref. Level leg was not re-read |
+| TO6n (section leg) | PASS | "Section 1", `at="1000,500"`: refused "in a Section view the third number is the height the note sits at"; `at="1000,500,3000"` placed, read back x 1000, y 500, z 3000. The detail-from-section leg was not run |
+
+**Still owed:** TO6n detail-view leg, TO7 on Revit 2020.
