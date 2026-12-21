@@ -9,7 +9,12 @@ semantic-identity: "colour the model by how much, with a scale and a legend"
 kind: action
 domain: revit.views
 capability: SHOW_ANALYSIS_HEATMAP
-version: 1
+# VERSION 2 (2026-12-21): the first of the five silent failures below no longer
+# is one. The view's display style is read back, and when the view did not take
+# it - its template holds the setting, or it could not be made - `refused` says
+# the values are stored and nothing shows. Version 1 said only how many were
+# painted. Never run in Revit, version 1 or 2.
+version: 2
 source: OFFICIAL
 risk: MODIFY
 

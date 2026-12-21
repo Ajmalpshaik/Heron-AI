@@ -22,6 +22,14 @@ negative:
       NOT what happens here. That is the first of the five silent failures: the
       data is stored, no legend appears, and the model looks untouched
 
+  # VERSION 2 (2026-12-21). NOT RUN. Fails on version 1.
+  - given: >
+      version 2 - a 3D view whose view template holds Analysis Display Style
+    expect: >
+      `painted` the count stored, and `refused` saying the view was not set to
+      show them and why. Version 1 gave the count alone over a view that showed
+      no colour and no legend
+
   - given: a schema id remembered from an earlier run after the view was cleared
     expect: >
       it re-checked against what is registered now. A stale id writes against
