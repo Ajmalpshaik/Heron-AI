@@ -1,0 +1,39 @@
+# Needs checking — Group TU
+
+> One group of [the register](../NEEDS-CHECKING.md), in its own file since 2026-12-22 so that it can be read
+> alone. **The register's rules, and every group's place in it, are on that page.** A new row
+> for this group goes in this file. [`tools/needs-checking-register.py`](../../tools/needs-checking-register.py)
+> reads it back into the register for every tool that reads the register, so a row here is seen
+> exactly as it was seen there. Written by
+> [`tools/split-needs-checking.py`](../../tools/split-needs-checking.py).
+
+## Group TU - tools that could have lost work: files, whole-model settings and half-made changes - BUILT, NOT RUN IN REVIT (2026-12-22)
+
+**Why:** these tools could close a model without saving it, write over a file, turn a setting back on every category, or leave half a change behind a refusal. Found by reading; each now refuses or puts things back. They come first among the tools.
+
+**What has been checked, and where:** without Revit only, in cloud sessions: every changed tool compiles for each Revit release it claims, and the test suites that name it ran. **Never run in a Revit, and nothing here is a proof.**
+
+**Where:** Ajmal PS's PC, on a scratch copy or a sample model - never a working model. Revit 2024 unless a row names another release.
+
+**First:** merge, build and reinstall the add-in, close Revit and open it again (row 1 of [Group TT](group-tt.md)).
+
+| ID | Do this | Pass looks like |
+|---|---|---|
+| **TU1** | `COMPARE_MODELS` version 3: scratch model A in front, B also open with one new wall NOT saved; compare A with B's file | B stays open and the wall is still there; the first line says B was compared as it stands |
+| **TU2** | `UPGRADE_FAMILY_FILES` version 2 (Publish): two family files of the same name in two folders, and one of them also in the destination | One is upgraded; the other, and the original in the destination, are left and named. **Positive:** two different names - both upgraded |
+| **TU3** | `ADD_PROJECT_PARAMETER` version 4 (Admin): a parameter bound as INSTANCE to Walls; ask for it as TYPE on Doors | Refused, and Walls still has it as instance. **Positive:** as instance on Doors - added, Walls unchanged |
+| **TU4** | The five transfer tools (line styles, materials, project parameters - Admin, view filters, views), and `TRANSFER_OBJECT_STYLES_BETWEEN_DOCUMENTS` version 3: two open projects with like names, one of them also linked | Part of the name alone is refused and names both; the full name copies from the right one; the linked model is never the source. Object styles: a category that is Solid in the source and dashed here ends Solid |
+| **TU5** | `REMOVE_VIEW_FILTER` version 2: a filter used only by a view template | It is not deleted; the template is named. **Positive:** a filter on one plain view is removed |
+| **TU6** | `SET_VIEW_WORKSET_VISIBILITY` version 2, workshared copy: a mistyped workset name with *hide the others* | Refused, nothing hidden. **Positive:** the right name - only that workset shows |
+| **TU7** | `SET_MEP_INSULATION` version 3: an insulated duct and an insulation type Revit refuses for it | The old insulation is still there and the refusal is said. **Positive:** a type it takes - replaced |
+| **TU8** | `FILLET_LINES` version 2: a radius too big for two lines | Refused and both lines as they were. **Positive:** two detail lines in a named style - filleted, still detail lines, same style |
+| **TU9** | `SET_VIEW_CROP` version 3: an uncropped plan and a crop shape Revit refuses | The plan is still uncropped. **Positive:** a rectangle crops it |
+| **TU10** | `SET_SCHEDULE_SORT_GROUP` version 3: a sorted schedule, ask for five sort fields | Refused, and its own sort is as it was. **Positive:** two fields - sorted by both |
+| **TU11** | `SET_PRINT_SETTINGS` version 2: only list the paper sizes, looking at the Print dialog before and after; then save under a name already taken | The dialog is the same; the taken name is refused before anything changes. **Positive:** A3 landscape under a new name - saved |
+| **TU12** | `COPY_ROUTING_PREFERENCES` version 2: copy between two pipe types; then from a type holding a fitting the target refuses | Both dialogs match; in the second, the target's own rules are as they were and the refusal is named |
+| **TU13** | `CREATE_BEAM_SYSTEM`, `CREATE_PROPERTY_LINE` (Revit 2027), `CREATE_PIPE_SEGMENT`, `PLACE_ACCESSORY_ON_RUN`, all version 2 or later: ask each for something Revit refuses (a spacing of 0; a start at *99000000000,0*; sizes *hello* with a new schedule name; an upright alarm check valve on a LEVEL pipe) | Nothing stays: no beam system, no line, no new schedule in Pipe Settings, and the pipe is not cut. **Positive:** a good value for each, and the valve on a riser drawn up and one drawn down |
+| **TU14** | `LINK_FILES` version 4: a Revit file that shares no coordinates, linked *by shared coordinates*, then origin to origin | The first is refused and leaves nothing in Manage Links; the second links |
+| **TU15** | `EDIT_TOPOSOLID` version 4, Revit 2025: an excavation that does not touch the ground | 0 edited, and it says it cannot cut it. **Positive:** one that does - cut |
+| **TU16** | `OFFSET_LINE_CHAIN` version 2 and `SHOW_ANALYSIS_HEATMAP` version 2: an offset Revit refuses; a 3D view whose template holds the display style | No stray line is left; the heat map says why nothing shows and where to set it. **Positive:** one good run of each |
+
+Nothing here signs or promotes anything.

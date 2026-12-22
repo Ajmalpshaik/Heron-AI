@@ -1,0 +1,35 @@
+# Needs checking — Group TY
+
+> One group of [the register](../NEEDS-CHECKING.md), in its own file since 2026-12-22 so that it can be read
+> alone. **The register's rules, and every group's place in it, are on that page.** A new row
+> for this group goes in this file. [`tools/needs-checking-register.py`](../../tools/needs-checking-register.py)
+> reads it back into the register for every tool that reads the register, so a row here is seen
+> exactly as it was seen there. Written by
+> [`tools/split-needs-checking.py`](../../tools/split-needs-checking.py).
+
+## Group TY - exports, structure, models and reports - BUILT, NOT RUN IN REVIT (2026-12-22)
+
+**Why:** exports that called an old file new, and reads and making tools whose number was wrong. Exports need the Publish switch.
+
+**What has been checked, and where:** without Revit only, in cloud sessions: every changed tool compiles for each Revit release it claims, and the test suites that name it ran. **Never run in a Revit, and nothing here is a proof.**
+
+**Where:** Ajmal PS's PC, on a scratch copy or a sample model - never a working model. Revit 2024 unless a row names another release. An empty scratch folder for the exports.
+
+**First:** merge, build and reinstall the add-in, close Revit and open it again (row 1 of [Group TT](group-tt.md)).
+
+| ID | Do this | Pass looks like |
+|---|---|---|
+| **TY1** | `EXPORT_VIEWS_TO_DWG` version 2: two views of the same name, one view Revit will not export, then the same again into the same folder | A file for each view, the refused one named, and the second run counts only the files it wrote |
+| **TY2** | `EXPORT_SCHEDULE_TO_CSV` version 2 and `EXPORT_SHEETS_TO_PDF` version 2: export, open the file in Excel or a PDF reader, export again | The second time the open file is named as NOT written. **Positive:** closed - written new |
+| **TY3** | `EXPORT_MODEL_TO_IFC` version 3, Revit 2025: two saved category templates that send one category to different classes; export with the one that is NOT active | The file holds the named template's class, and File > Export > IFC still shows the old one. **Negative:** a template name that is not there, or on Revit 2024 - refused in words. On 2026 also look whether the quantities are in the file |
+| **TY4** | `EXPORT_MODEL_TO_NWC` version 2, with Autodesk's NWC exporter: export twice, then once with the file open in Navisworks | The third says the file was not written |
+| **TY5** | `LIST_CAD_LAYER_NAMES` version 3 and `EXTRACT_CAD_CURVES` version 3: a drawing with four lines and a CIRCLE on one layer, and one with blocks | The circle is listed and drawn; blocks are counted and said not to be read into |
+| **TY6** | `CREATE_EDGE_SWEEPS` version 2: a roof with a rooflight opening, gutter | Gutter on the eaves only |
+| **TY7** | `PLACE_MODEL_GROUPS` version 2: a level type measured from the Survey Point, survey height not 0 | The group stands on the level |
+| **TY8** | `CHECK_SURFACE_FIT` version 3 and `PROBE_AROUND_ELEMENTS` version 4: a unit 40 mm above a slab, half over its edge; the ducts of the version 3 proof | The unit reads as overhanging, not as sitting on itself; the ducts that read nothing now read a distance |
+| **TY9** | `SELECT_OPENINGS` version 4: one opening each in a straight wall, a curved wall, a ceiling and a beam | 4 found, each under its kind. **Negative:** a door beside them - still 4 |
+| **TY10** | `CREATE_REBAR_SHAPE` version 2 with lengths typed *300 mm, 600 mm* | The shape is made with 300 and 600. **Negative:** *300 apples* is refused |
+| **TY11** | `REPLACE_MATERIAL` version 2: a wall type and a door type sharing a material | Both hold the new one, and the count is only what changed |
+| **TY12** | Reports: `REPORT_CENTROID`, `REPORT_LOCATION`, `REPORT_DESIGN_OPTIONS`, `REPORT_JOINED_ELEMENTS`, `REPORT_GLOBAL_PARAMETERS`, `REPORT_GEOMETRY_COMPLEXITY`, `READ_MODEL_FILE_INFO` | In that order: a loaded family has a centre in mm; a full-circle line does not stop the answer; the primary option is not called hidden; the element that is CUT is the one that loses volume; an angle and an area read in their own unit; a text note is *not measured*, not 0; an older file is not called newer |
+
+Nothing here signs or promotes anything.
