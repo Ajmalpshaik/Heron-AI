@@ -1,0 +1,51 @@
+# EXPORT_FABRICATION_TO_PCF - built 2026-12-22. D-30: the negative case is what
+# catches "succeeded and did nothing".
+#
+# NOT RUN: not one case below has been run in a Revit.
+#
+# THE ARRANGEMENT: a scratch project with a fabrication configuration, a short
+# run of fabrication pipework (two straights, an elbow, a valve), one design
+# pipe beside it, and an empty folder in the temporary folder. The Publish
+# switch has to be on, and the owner turns it on.
+
+positive:
+  - given: >
+      NOT RUN. the four fabrication parts, fileName = "Spool 01"
+    expect: >
+      created ends "Spool 01.pcf" and the file is there; partsSent 4;
+      componentsInFile 4, or the answer says how it differs; it opens in the
+      isometric program as the same run
+
+  - given: >
+      NOT RUN. the same parts and the design pipe, overwrite = true
+    expect: >
+      overwrote true, the file's time is now; the design pipe named in
+      notFabrication, partsSent still 4
+
+negative:
+  - given: >
+      NOT RUN. only the design pipe
+    expect: >
+      created null, refused saying it is not a fabrication part, the folder still
+      empty
+
+  - given: >
+      NOT RUN. the first case again with overwrite left out
+    expect: >
+      refused, naming the file and when it was written; its time unchanged
+
+  - given: >
+      NOT RUN. a folder that does not exist; a name with a colon in it
+    expect: >
+      each refused in words, nothing written and no folder made
+
+  - given: >
+      NOT RUN. fabrication ductwork only
+    expect: >
+      whatever Revit really does, recorded: the answer says the parts are
+      ductwork and how many components the file holds, never that all is well
+
+second_route:
+  - >
+    the same four parts exported by hand with Revit's own PCF export, into
+    another folder - the two files compared in a text editor
