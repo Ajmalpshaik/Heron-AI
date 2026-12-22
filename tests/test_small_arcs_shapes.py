@@ -1,0 +1,173 @@
+#!/usr/bin/env python3
+# Heron-Agent:  none
+# Heron-Step:   17
+# Heron-Status: DRAFT
+# Heron-Since:  0.1.0
+# Heron-Layer:  test
+# See docs/29-metadata-standard.md
+
+"""
+The four other live cards that read a typed shape take a small arc Revit would
+draw, as DRAW_FAMILY_FILLED_REGION has since its version 3 - RUN, not read: each
+card's own shape reader is compiled and run as it stands in the fragment.
+
+    python tests/test_small_arcs_shapes.py
+
+Exits 0 on a pass, 1 on a failure, 3 when it could not run (no .NET SDK) -
+3 is NOT a pass (tests/README.md).
+
+WHY THIS EXISTS
+---------------
+FRAGMENT-ISSUES row 5b-2313 found one card refusing a circle under about 0.55 mm
+radius as "not an arc", because it asked every two of an arc's three points to
+be Revit's shortest curve (0.78 mm) apart. The same reader stands in four more
+live cards - DRAW_FAMILY_SYMBOLIC_LINES, DRAW_FAMILY_DETAIL_LINES,
+CREATE_FAMILY_FORMS and CREATE_OPENING - and was wrong in all of them until
+2026-12-22. (Six retired cards hold it too; they run nowhere.)
+
+HOW IT RUNS WITHOUT REVIT
+-------------------------
+As tests/test_region_small_arcs.py does, and with that suite's own runner and
+loops: the text between the "RUN WITHOUT REVIT" marks is compiled as it is,
+given the two tolerances Revit 2024 answered with.
+
+WHAT IT HOLDS
+-------------
+  1. Every loop the filled region card accepts or refuses, each of these cards
+     accepts or refuses too - and an open line or a path says the same.
+  2. A very shallow arc the older versions drew (1 m across, 0.1 mm high) is
+     still accepted: nothing they drew is refused now.
+  3. THE ARC RULE reads alike in all four, so one is never mended alone.
+  4. The old test is in none of them, and every arc is made inside a try.
+
+WHAT IT CANNOT SAY: whether Revit takes the shape. NOT RUN in any Revit.
+"""
+
+import importlib.util
+import os
+import re
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+SPEC = importlib.util.spec_from_file_location(
+    "region_small_arcs", os.path.join(HERE, "test_region_small_arcs.py"))
+REGION = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(REGION)
+
+FRAGMENTS = os.path.join(REGION.ROOT, "brain", "fragments")
+
+# (folder, the reader of an open line or None, how its text is written)
+CARDS = [
+    ("draw-family-symbolic-lines", "openOf"),
+    ("draw-family-detail-lines", "openOf"),
+    ("create-family-forms", "pathOf"),
+    ("create-opening", None),
+]
+
+LOOPS = REGION.LOOPS + [
+    ("a shallow arc, 1 m across and 0.1 mm high, the older versions drew",
+     "0,0; arc 500,0.1 1000,0; 1000,500; 0,500", True, ""),
+]
+
+# (name, open text, accepted?, words the refusal must carry)
+OPEN = [
+    ("a semicircle of radius 0.4 mm", "0,0; arc 0.4,0.4 0.8,0", True, ""),
+    ("an arc 0.63 mm long", "0,0; arc 0.2,0.2 0.4,0", False, "shorter than Revit's shortest curve"),
+    ("three points in a line", "0,0; arc 5,0 10,0", False, "in a line"),
+    ("two points in the same place", "0,0; arc 0,0 10,0", False, "vertex tolerance"),
+]
+
+check = REGION.check
+failures = REGION.failures
+
+
+def rule(text):
+    """THE ARC RULE as the card writes it, without its indent or its version."""
+    found = re.search(r"Func<double\[\], double> arcLength = .*?^ *return null;\n *\};\n", text, re.S | re.M)
+    if not found:
+        return None
+    return "\n".join(line.strip() for line in found.group(0).splitlines())
+
+
+def inside_try(text, at):
+    """Whether one of the braces open round this place is a try's."""
+    deep = 0
+    for back in range(at - 1, -1, -1):
+        if text[back] == "}":
+            deep += 1
+        elif text[back] == "{":
+            if deep:
+                deep -= 1
+            elif re.search(r"\btry\s*$", text[:back]):
+                return True
+    return False
+
+
+def program(cards):
+    lines = ["using System;", "using System.Collections.Generic;", "using System.Linq;"]
+    for number, (folder, opened, blocks) in enumerate(cards):
+        lines.append("static class Card%d { public static void Run() {" % number)
+        lines.append("var shortest = %s; var vertex = %s;" % (REGION.SHORTEST, REGION.VERTEX))
+        lines.extend(blocks)
+        for kind, reader, texts in (("LOOP", "loopOf", LOOPS), ("OPEN", opened, OPEN)):
+            if reader is None:
+                continue
+            for index, (_, text, _, _) in enumerate(texts):
+                lines.append(
+                    "problems.Clear(); { var got = %s(%s, \"It\"); Console.WriteLine(\"%s|%d|%d|\" + (got == null ? "
+                    "\"REFUSED|\" + string.Join(\" \", problems) : \"ACCEPTED|\")); }"
+                    % (reader, REGION.quoted(text), kind, number, index))
+        lines.append("} }")
+    calls = " ".join("Card%d.Run();" % number for number in range(len(cards)))
+    return "\n".join(lines[:3] + [calls] + lines[3:]) + "\n"
+
+
+def main():
+    print("Small arcs in the four other live cards that read a shape (row 5b-2313)")
+    cards, rules = [], {}
+    for folder, opened in CARDS:
+        text = REGION.read(os.path.join(FRAGMENTS, folder, "impl", "any", "fragment.cs"))
+        blocks = REGION.marked(text)
+        check(len(blocks) == 3 and "loopOf" in blocks[2] and "arcRefusal" in blocks[2],
+              "%s: the reader is marked RUN WITHOUT REVIT, in three blocks" % folder)
+        rules[folder] = rule(text)
+        check("lw < shortest" not in text, "4. %s: no arc is refused for two points closer than the "
+              "shortest curve" % folder)
+        bare = [at.start() for at in re.finditer(r"Arc\.Create\(a, b", text)
+                if not inside_try(text, at.start())]
+        check("Arc.Create(a, b" in text and not bare, "4. %s: an arc is made inside a try" % folder)
+        cards.append((folder, opened, blocks))
+    check(all(rules.values()) and len(set(rules.values())) == 1,
+          "3. THE ARC RULE reads alike in all four cards")
+
+    out, why = REGION.run(program(cards)) if not failures else (["NOT TRIED"], None)
+    if out is None:
+        print()
+        print("NOT RUN - %s. The text checks above ran; the shapes did not." % why)
+        print("NOT RUN is not a pass (tests/README.md).")
+        return 3
+    if out and out[0] == "BUILD-FAILED":
+        check(False, "the marked text compiles and runs on its own")
+        for line in out[1:]:
+            print("        " + line)
+    elif not failures:
+        answers = {}
+        for line in out:
+            parts = line.split("|", 4)
+            if len(parts) == 5:
+                answers[(parts[0], int(parts[1]), int(parts[2]))] = parts[3:]
+        for number, (folder, opened, _) in enumerate(cards):
+            for kind, texts in (("LOOP", LOOPS), ("OPEN", OPEN if opened else [])):
+                for index, (name, _, accepted, words) in enumerate(texts):
+                    got = answers.get((kind, number, index), ["NO ANSWER", ""])
+                    right = got[0] == ("ACCEPTED" if accepted else "REFUSED") and words in got[1]
+                    check(right, "%s %s: %s - %s%s" % (
+                        "1.", folder, name, "accepted" if accepted else "refused",
+                        "" if right else " - but it said %s %s" % (got[0], got[1])))
+    print()
+    print("%d passed, %d failed" % (REGION.passes[0], len(failures)))
+    return 1 if failures else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

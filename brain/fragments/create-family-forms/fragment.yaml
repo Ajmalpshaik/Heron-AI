@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-FAM-012
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 # PROMOTED 2026-12-12 ON THE OWNER'S WORD, typed in the proving session: "Yes,
 # sign them", raised by his own run of this line. Signed Ajmal PS onto NEEDS-CHECKING
 # Group SW (Revit 2024, session 9524, add-in 0.5.0.0, every proof leg rolled back).
@@ -13,9 +13,14 @@ semantic-identity: "build extrusions, revolves, blends, sweeps and swept blends 
 kind: action
 domain: revit.families
 capability: CREATE_FAMILY_FORMS
-version: 6
+version: 7
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 7 (2026-12-22) - A SMALL ARC IS AN ARC, in a profile and in a path, and
+# back to DRAFT. Version 6 refused a circle under about 0.55 mm radius, which
+# Revit draws (FRAGMENT-ISSUES row 5b-2313, fixed in DRAW_FAMILY_FILLED_REGION
+# first). The proof below is version 6's. NOT RUN.
 
 # VERSION 6 (2026-12-12, row 5b-2256) - A REFERENCE LINE'S OWN PLANE AS THE
 # workPlane, and back to DRAFT. Asked for by Ajmal PS building a threaded

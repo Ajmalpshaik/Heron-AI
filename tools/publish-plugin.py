@@ -51,6 +51,8 @@ against a throwaway repository.
     written only here    the branch's newest commit must be one of these
                          ("Heron plugin ..."); anything else is a hand-made
                          commit, and nothing is written on top of it.
+    no chat tests        a folder holding evals/ is refused: that is the build
+                         --with-evals makes, and it is not for modellers.
     one number           the release's tag is `v` + the plugin's version, and
                          the version is new: Claude Code moves a modeller only
                          when the number changes, so the same number with other
@@ -197,6 +199,11 @@ def built_version(folder, tmpl):
                       % (manifest, version))
     if os.path.exists(os.path.join(folder, ".git")):
         raise Refused("%s holds a .git - the branch holds the plugin's files only"
+                      % folder)
+    if os.path.lexists(os.path.join(folder, "evals")):
+        raise Refused("%s holds evals/ - that is the build with the chat tests in "
+                      "it (tools/build-plugin.py --with-evals), and a modeller is "
+                      "never sent those. Build it again without --with-evals"
                       % folder)
     for base, dirs, names in os.walk(folder):
         for name in dirs + names:

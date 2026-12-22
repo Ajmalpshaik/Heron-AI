@@ -270,6 +270,14 @@ def section_branch(tool, scratch, built):
 
     major, minor, patch = (int(x) for x in version.split("-")[0].split("+")[0].split("."))
     newer = "%d.%d.%d" % (major, minor, patch + 1)
+    tested = fake_plugin(scratch, newer, "with its chat tests")
+    os.makedirs(os.path.join(tested, "evals", "one"))
+    with io.open(os.path.join(tested, "evals", "one", "case.yaml"), "w", encoding="utf-8") as handle:
+        handle.write("prompt: hello\n")
+    refused(["--tag", "v" + newer, "--push"], "evals/", "a folder holding the chat tests",
+            plugin=tested)
+    code, out = publish(tool, work, tested)
+    check(code == 1 and "evals/" in out, "and so is a rehearsal of it (exit %d)" % code)
     v2 = fake_plugin(scratch, newer)
     code, out = publish(tool, work, v2, "--tag", "v" + newer, "--push")
     log = branch_log(remote)

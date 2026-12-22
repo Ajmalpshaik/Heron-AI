@@ -55,5 +55,29 @@ negative:
       renumbered 0, nothing written, widthRefused naming the width and the
       range it takes
 
+  # VERSION 4 (2026-12-22). NOT RUN in any Revit. Each FAILS on version 3, which
+  # wrote the second D-3 and said nothing.
+  - given: >
+      VERSION 4 - 8 doors, prefix "D-", startAt 1, existingValues empty, and a
+      door outside the batch already D-3
+    expect: >
+      renumbered 8, and heldElsewhere has one line: D-3, the door it was written
+      on, and the id of the door outside that already had it
+
+  - given: >
+      VERSION 4 - the same, with one door OF the batch at D-3 before the run as
+      well as the one outside, and existingValues "D-3,D-3" (every door's Mark
+      read from the model)
+    expect: >
+      collisions carries D-3, renumbered 0, nothing written. With existingValues
+      "D-3" once the batch is written, and heldElsewhere names the door outside
+
+  - given: >
+      VERSION 4 - NEGATIVE. The 8 doors already right, D-1 to D-8, no other door
+      with one of those numbers, and a WINDOW with Mark D-3
+    expect: >
+      renumbered 8, collisions empty, heldElsewhere EMPTY - the batch is not a
+      clash with itself, and a window's number is not a door's
+
 second_route:
   - A Revit schedule of the category showing the parameter, sorted - duplicates and gaps both show at a glance

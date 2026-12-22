@@ -10,7 +10,11 @@
 // as a corrupted view rather than a wrong setting.
 //
 // CLEARING IS THE SAME CALL WITH NO LEVELS. That is what Revit itself does for
-// an underlay of None, so there is no second path to get wrong.
+// an underlay of None, so there is no second path to get wrong. VERSION 2
+// (2026-12-22): both levels may now be LEFT OUT, which is how it is asked for;
+// version 1's contract demanded both, so "turn the underlay off" had no way in.
+// One level given and the other left out is refused, as before. And the TOP
+// level is read back beside the base - version 1 looked at the base alone.
 //
 // THE ORIENTATION IS NOT COSMETIC. Looking down shows what is BELOW the range;
 // looking up shows what is above. The wrong one gives an underlay that looks
@@ -61,8 +65,10 @@ else
             }
 
             // READ IT BACK. The view is what says whether the setting took.
-            var now = plan.GetUnderlayBaseLevel();
-            var took = clearing ? now == ElementId.InvalidElementId : now == baseLevel.Id;
+            // VERSION 2: both ends of the range. Clearing asks the base alone -
+            // with no base there is no underlay, whatever the top says.
+            var took = clearing ? plan.GetUnderlayBaseLevel() == ElementId.InvalidElementId
+                : plan.GetUnderlayBaseLevel() == baseLevel.Id && plan.GetUnderlayTopLevel() == topLevel.Id;
 
             if (took) changed++;
             else findings.Add(string.Format("'{0}': the call was accepted and the underlay did not "

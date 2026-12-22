@@ -149,7 +149,7 @@ purpose: |
      planes.
      -> EXTRUDE_BETWEEN_PLANES (PROVEN) for a rectangular section, the two
         length planes as its left and right.
-     -> CREATE_FAMILY_FORMS (PROVEN) for any other section: a kind=extrusion
+     -> CREATE_FAMILY_FORMS (DRAFT) for any other section: a kind=extrusion
         row on the plane at the start, its far face locked to the end plane
         in Stage 5 - or a kind=sweep row along the line, its path's ends on
         those planes.
@@ -192,7 +192,7 @@ purpose: |
   STAGE 9 - MATERIALS AND GRAPHICS
   family-creation Stage 9 holds. A line-based family adds:
   1. The plan symbol of a run - usually a single line at Coarse.
-     -> DRAW_FAMILY_SYMBOLIC_LINES (PROVEN), SET_FAMILY_FORM_VISIBILITY
+     -> DRAW_FAMILY_SYMBOLIC_LINES (DRAFT), SET_FAMILY_FORM_VISIBILITY
         (DRAFT), DRAW_FAMILY_FILLED_REGION (DRAFT), ADD_FAMILY_FLIP_CONTROL
         (PROVEN) where it must flip once placed.
   2. Materials.

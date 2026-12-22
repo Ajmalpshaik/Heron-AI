@@ -160,7 +160,7 @@ purpose: |
   family-creation Stage 3 holds, group by group. A host adds:
   1. Build every form on the HOST'S SIDE named in Stage 0 item 4.
      -> EXTRUDE_BETWEEN_PLANES (PROVEN) for a box; CREATE_FAMILY_FORMS
-        (PROVEN) for every other form, one call per group, each row's
+        (DRAFT) for every other form, one call per group, each row's
         material named.
 
   STAGE 4 - OBJECT STYLES AND SUBCATEGORIES
@@ -178,10 +178,10 @@ purpose: |
   cut is different:
   1. A wall- or ceiling-based family: an opening of a FIXED size in the
      template's wall or ceiling.
-     -> CREATE_OPENING (PROVEN), with `shape`: it cuts the template's host,
+     -> CREATE_OPENING (DRAFT), with `shape`: it cuts the template's host,
         and every placement cuts its own host.
   2. A cut that must RESIZE with a parameter.
-     -> CREATE_FAMILY_FORMS (PROVEN), a void row, locked to its planes with
+     -> CREATE_FAMILY_FORMS (DRAFT), a void row, locked to its planes with
         LOCK_FORM_TO_PLANES (DRAFT). A floor- or roof-based family has no
         opening call at all: its cut is always a void.
   3. Make the void cut the template's host.
@@ -243,7 +243,7 @@ purpose: |
      its host.
      -> ADD_FAMILY_FLIP_CONTROL (PROVEN), left-right or front-back.
      -> SET_FAMILY_FORM_VISIBILITY (DRAFT), DRAW_FAMILY_SYMBOLIC_LINES
-        (PROVEN), DRAW_FAMILY_FILLED_REGION (DRAFT), LINK_FAMILY_PARAMETER
+        (DRAFT), DRAW_FAMILY_FILLED_REGION (DRAFT), LINK_FAMILY_PARAMETER
         (DRAFT) for materials.
 
   STAGES 10 TO 13 - VERIFICATION, FLEX, PROJECT TEST, SAVE

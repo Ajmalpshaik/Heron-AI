@@ -126,10 +126,11 @@ Companion keep working around it.
 python brain/heron_checklists.py --fragments
 ```
 
-It lists every PROVEN capability with a proof that still describes its code - a tool not PROVEN runs as a
-check too since [D-249](decisions/D-249.md), and this list leaves it out - declared READ or ANALYZE, with
-at least one output that reads as a number - each with the outputs a rule can use, the outputs that hold
-element ids, and what it takes from the selection. Its last line counts them.
+It lists every capability that is live - declared READ or ANALYZE, with at least one output that reads as a
+number - each with the outputs a rule can use, the outputs that hold element ids, and what it takes from the
+selection. One that is not PROVEN, or whose code changed since its proof, is listed with its status beside
+it: it runs as a check since [D-249](decisions/D-249.md), and its row in the report says so. Its last line
+counts them.
 
 The starter uses three of them, chosen because each **collects its own elements** - none reads the
 selection - and has both a count and an ids output:

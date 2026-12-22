@@ -12,7 +12,9 @@ See docs/29-metadata-standard.md
 > **Status: research, a picture of 2026-12-21.** The Heron column below was built again on that day from
 > the live cards in `brain/fragments`. The first picture, of 2026-11-01 (WN-29, issue
 > [#1007](https://github.com/Ajmalpshaik/Heron-AI/issues/1007)), had gone out of date: most of what it
-> called missing has been built since. It is kept in this file's git history.
+> called missing has been built since. It is kept in this file's git history. On 2026-12-22 the lines
+> were put right for the tools built that week: link display, sheet collections, panel schedule slots, gbXML,
+> the other CAD exports, PCF and fabrication joints, assembly members, Navisworks links and monitored elements.
 >
 > **Nothing here is a build list, and nothing here is proven by being listed.** A card named below means
 > a tool exists for that job. Whether it has been proven is the card's own `heron-status`, which no line
@@ -35,15 +37,9 @@ on every category and are not repeated on each line.
 
 Read off the tables below, in the order the library research of 2026-12-21 gave them. None is promised.
 
-- A link shown by its own view, or custom, in a view of the host (2024 and later)
 - HVAC zones on Revit 2027, through the call that replaced the old one
-- Exports: gbXML, DGN, SAT, DWF, STL, OBJ, STEP
-- Sheet collections (2025 and later)
 - The preferred junction of a duct or pipe type, tap or tee
-- A Navisworks coordination model as a link (2026 and later)
-- Spares, spaces and slots in a panel schedule; a panel schedule on a sheet
-- Fabrication: export to PCF, check the connections, load a configuration
-- Which elements are monitored, and from which link; members added to or taken from an assembly
+- Fabrication: load a configuration
 - Trim or extend one or many elements to a boundary
 - Reference sections and callouts; Create Similar; free-form rebar; a new pipe fluid
 
@@ -134,7 +130,7 @@ Contours, Link Topography · every line below that says *no call found*.
 |---|---|---|
 | Link Revit, Link CAD, Point Cloud | `LINK_FILES` | - |
 | Link IFC | none | The modeller's own click, Insert > Link IFC; `LINK_FILES` names the file and says so |
-| Coordination Model | none | **Possible from Revit 2026**: `ExternalData.CoordinationModelLinkUtils`. Not built |
+| Coordination Model | `LINK_FILES` | A Navisworks file (`.nwc`, `.nwd`), **from Revit 2026** |
 | Link Topography, DWF Markup, Decal | none | No call found |
 | Manage Links | `LIST_LINKED_MODELS`, `RELOAD_LINKS`, `SET_LINK_ROOM_BOUNDING`, `REPORT_EXTERNAL_REFERENCES`, `CHECK_LINK_COORDINATES` | - |
 | Import CAD | `IMPORT_CAD`, `EXTRACT_CAD_CURVES`, `CONVERT_CAD_TO_DIRECTSHAPE`, `LIST_CAD_LAYER_NAMES` | - |
@@ -166,7 +162,7 @@ Contours, Link Topography · every line below that says *no call found*.
 | Beam justification, end extension, cutback | `SET_FRAMING_JUSTIFICATION`, `REPORT_FRAMING_JUSTIFICATION`, `SET_FRAMING_END_EXTENSION` | - |
 | Attach column top or base | `ATTACH_COLUMNS` | - |
 | Cope, end joins | `COPE_FRAMING`, `DISALLOW_JOIN` | - |
-| Parts, Assembly | `CREATE_PARTS`, `DIVIDE_PARTS`, `MERGE_PARTS`, `CREATE_ASSEMBLY`, `CREATE_ASSEMBLY_VIEWS` | Adding to or taking from an assembly already made is not built; `AssemblyInstance.AddMemberIds` allows it |
+| Parts, Assembly | `CREATE_PARTS`, `DIVIDE_PARTS`, `MERGE_PARTS`, `CREATE_ASSEMBLY`, `EDIT_ASSEMBLY_MEMBERS`, `CREATE_ASSEMBLY_VIEWS` | - |
 
 ### Steel and Precast
 
@@ -219,7 +215,7 @@ Contours, Link Topography · every line below that says *no call found*.
 | Fabrication Settings: load a configuration or services | none | `REPORT_FABRICATION_SETUP` reads them. `FabricationConfiguration.SetConfiguration` and `LoadServices` allow the change |
 | Design to Fabrication | `CONVERT_TO_FABRICATION` | - |
 | Optimize Lengths, Change Service or Size, Hangers | `OPTIMIZE_FABRICATION_LENGTHS`, `CHANGE_FABRICATION_SERVICE_SIZE`, `ADD_FABRICATION_HANGERS` | - |
-| Export to PCF, check the connections | none | `FabricationUtils.ExportToPCF` and `ValidateConnectivity` allow it on every release |
+| Export to PCF, check the connections | `EXPORT_FABRICATION_TO_PCF`, `CHECK_FABRICATION_CONNECTIONS` | - |
 | Multi-point Routing | none | No call found |
 
 ### Plumbing and piping
@@ -246,7 +242,7 @@ Contours, Link Topography · every line below that says *no call found*.
 | Voltages, Distribution Systems | `ADD_ELECTRICAL_DISTRIBUTION`, `REPORT_ELECTRICAL_SETTINGS` | - |
 | Demand factors, Load classifications | `ADD_LOAD_CLASSIFICATION` | - |
 | Wire types, conduit and tray sizes | `ADD_WIRE_TYPE`, `EDIT_MEP_SIZES` | - |
-| Panel Schedules | `CREATE_PANEL_SCHEDULES`, `SET_PANEL_SCHEDULE_TEMPLATE` | Spares, spaces and moving a slot are not built; `PanelScheduleView.AddSpare` and `MoveSlotTo` allow it |
+| Panel Schedules | `CREATE_PANEL_SCHEDULES`, `EDIT_PANEL_SCHEDULE`, `SET_PANEL_SCHEDULE_TEMPLATE`, `PLACE_VIEW_ON_SHEET` | - |
 | Circuit: create, edit, select or disconnect the panel | `CREATE_MEP_SYSTEM`, `EDIT_MEP_SYSTEM`, `REPORT_PANEL_CIRCUITS`, `SELECT_BY_ELECTRICAL_CIRCUIT` | - |
 | Circuit naming | `SET_CIRCUIT_NAMING_SCHEME` | Revit 2021 and later |
 | Power distribution nodes, area-based loads | `ADD_ELECTRICAL_ANALYTICAL_NODE`, `ADD_AREA_BASED_LOAD` | Revit 2023 and later |
@@ -304,7 +300,7 @@ Contours, Link Topography · every line below that says *no call found*.
 | Ribbon tool | Heron | What is left, and what Revit's API allows |
 |---|---|---|
 | Visibility/Graphics | `SET_CATEGORY_VISIBILITY`, `SET_CATEGORY_GRAPHICS`, `OVERRIDE_GRAPHICS_IN_VIEW`, `SET_VIEW_WORKSET_VISIBILITY`, `DIAGNOSE_VISIBILITY`, `RESET_VIEW_GRAPHICS` | - |
-| A link's display: by host view, by linked view, custom | `REPORT_LINKED_VIEW_USAGE` | Reads only. **Possible from Revit 2024**: `View.SetLinkOverrides`, custom from 2025. Not built |
+| A link's display: by host view, by linked view, custom | `SET_LINK_DISPLAY`, `REPORT_LINKED_VIEW_USAGE` | **From Revit 2024**, custom from 2025; before that it can only be read |
 | Filters | `CREATE_VIEW_FILTER`, `APPLY_VIEW_FILTER`, `SET_VIEW_FILTER_CATEGORIES`, `REMOVE_VIEW_FILTER`, `COPY_VIEW_FILTERS`, `REORDER_VIEW_FILTERS`, `TEST_VIEW_FILTER_MATCH` | - |
 | Thin Lines | none | `ThinLinesOptions` allows it; a setting of the Revit window, not of the model |
 | Show or Remove Hidden Lines, Cut Profile | none | No call found |
@@ -319,10 +315,10 @@ Contours, Link Topography · every line below that says *no call found*.
 | Scope Box | `ASSIGN_SCOPE_BOX_TO_VIEW`, `SELECT_SCOPE_BOXES` | Not possible to make or resize one |
 | Sheet, Title Block | `CREATE_SHEETS`, `SET_SHEET_TITLE_BLOCK`, `REPORT_SHEET_TITLE_BLOCKS` | - |
 | Duplicate Sheet | `CREATE_SHEETS` | With its views, or its detailing, from Revit 2022.1 |
-| Sheet Collection | none | **Possible from Revit 2025**: `SheetCollection.Create`. Not built. A set of sheets for printing is a different thing (`MANAGE_SHEET_SETS`) |
+| Sheet Collection | `SET_SHEET_COLLECTION` | **From Revit 2025**; earlier releases have none. A set of sheets for printing is a different thing (`MANAGE_SHEET_SETS`) |
 | Matchline, Guide Grid | none | No call found |
 | Revisions | `CREATE_REVISION`, `EDIT_REVISION`, `DELETE_REVISION`, `MERGE_REVISION`, `REORDER_REVISION`, `SET_SHEET_REVISIONS`, `SET_REVISION_SETTINGS` | - |
-| Viewports | `PLACE_VIEW_ON_SHEET`, `CENTER_VIEWPORTS_ON_SHEETS`, `REPORT_VIEWPORT_TYPES`, `SET_VIEWPORT_TITLE_LINE` | A panel schedule on a sheet is not covered |
+| Viewports | `PLACE_VIEW_ON_SHEET`, `CENTER_VIEWPORTS_ON_SHEETS`, `REPORT_VIEWPORT_TYPES`, `SET_VIEWPORT_TITLE_LINE` | - |
 | Switch, Close Windows | `OPEN_VIEW`, `ACTIVATE_DOCUMENT`, `CLOSE_VIEW_TABS` | Tile, Tab Views: no call found |
 | User Interface (browser, properties) | none | `DockablePane.Show` and `Hide` allow it |
 | View Templates | `APPLY_VIEW_TEMPLATE`, `REMOVE_VIEW_TEMPLATE`, `CREATE_VIEW_TEMPLATE_FROM_VIEW`, `SET_VIEW_TEMPLATE_CONTROL`, `COMPARE_VIEW_TEMPLATES`, `SET_DEFAULT_VIEW_TEMPLATE` | - |
@@ -360,7 +356,7 @@ Contours, Link Topography · every line below that says *no call found*.
 | Worksets, Active Workset | `CREATE_WORKSET`, `RENAME_WORKSET`, `LIST_WORKSETS`, `SET_ELEMENT_WORKSET`, `SET_ACTIVE_WORKSET`, `CREATE_WORKSET_3D_VIEWS` | - |
 | Editing Requests, Relinquish | `REPORT_ELEMENT_OWNERSHIP`, `SET_WORKSHARING_OWNERSHIP` | Heron never takes an element somebody else holds (Article 12) |
 | Reload Latest, Sync with Central | `SYNC_WITH_CENTRAL` | The modeller's own clicks ([D-185](DECISIONS.md)). Reload Latest has no card on purpose |
-| Copy/Monitor, Coordination Review | none | Not possible to make a monitor. Which elements are monitored can be read (`Element.GetMonitoredLinkElementIds`), and a card for it is not built. `COPY_ELEMENTS_BETWEEN_DOCUMENTS` copies from a link with no monitor |
+| Copy/Monitor, Coordination Review | `REPORT_COPY_MONITORED` | Not possible to make a monitor; which elements are monitored, and from which link, is read. `COPY_ELEMENTS_BETWEEN_DOCUMENTS` copies from a link with no monitor |
 | Interference Check | `FIND_CLASHES`, `CHECK_MINIMUM_CLEARANCE` | Heron's own clash test, not Revit's report |
 | Show History, Restore Backup, Reconcile Hosting, Cloud | none | No call found. Sharing is never Heron's own step (Article 10) |
 
@@ -394,9 +390,9 @@ Contours, Link Topography · every line below that says *no call found*.
 |---|---|---|
 | PDF, DWG, IFC, NWC, FBX, image | `EXPORT_SHEETS_TO_PDF`, `EXPORT_VIEWS_TO_DWG`, `EXPORT_MODEL_TO_IFC`, `EXPORT_MODEL_TO_NWC`, `EXPORT_VIEWS_TO_FBX`, `EXPORT_VIEW_IMAGE` | PDF from Revit 2022 |
 | Export setups, print settings, sheet sets | `LIST_EXPORT_SETUPS`, `MANAGE_EXPORT_SETUPS`, `SET_EXPORT_SETUP_OPTIONS`, `SET_PRINT_SETTINGS`, `LIST_PAPER_SIZES`, `MANAGE_SHEET_SETS` | - |
-| DGN, SAT, DWF | none | **Possible on every release** through `Document.Export`. Not built |
-| STL, OBJ, STEP | none | **Possible** through `Document.Export`: STL from 2021, OBJ from 2022, STEP from 2025. Not built |
-| gbXML | none | **Possible on every release** through `Document.Export`. Not built |
+| DGN, SAT, DWF | `EXPORT_VIEWS_TO_CAD_FORMAT` | - |
+| STL, OBJ, STEP | `EXPORT_VIEWS_TO_CAD_FORMAT` | STL from 2021, OBJ from 2022, STEP from 2025 |
+| gbXML | `EXPORT_MODEL_TO_GBXML` | From an energy model already in the project |
 
 ## Sources for the structural lines
 - NewModelText (family only): https://help.autodesk.com/cloudhelp/2026/ENU/Revit-API-MainReference/files/html/f7a49b85-9b18-8546-6935-d76b784c9cfa.htm

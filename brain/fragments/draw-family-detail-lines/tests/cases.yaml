@@ -102,6 +102,18 @@ negative:
       refused, nothing drawn, and the refusal lists "FloorPlan: Level 1" and
       "CeilingPlan: Level 1" with each one's id - never one of the two chosen
 
+  # VERSION 4 (2026-12-22, row 5b-2313). NOT RUN in any Revit. The first is
+  # refused by version 3; the second must still be refused.
+  - given: >
+      VERSION 4 - a title block family, view "Sheet", shapes "circle 0,0 0.4 |
+      path 5,0; arc 5.4,0.4 5.8,0"
+    expect: three arcs drawn and read back, radius 0.4 mm
+
+  - given: VERSION 4 - NEGATIVE. the same view, shapes "circle 0,0 0.2"
+    expect: >
+      refused, "0.63 mm long, shorter than Revit's shortest curve", and nothing
+      drawn
+
 second_route:
   - >
       In the Family Editor, select a line: Properties shows it as a Line with

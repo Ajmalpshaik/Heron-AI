@@ -104,6 +104,18 @@ negative:
   - given: the straight wall, wallOpening "1200 by 800"
     expect: refused, saying how it is written - nothing cut
 
+  # VERSION 5 (2026-12-22, row 5b-2313). NOT RUN in any Revit. The first is
+  # refused by version 4; the second must still be refused.
+  - given: VERSION 5 - a wall-based family, shape "circle 0,1000 0.4"
+    expect: >
+      the opening cut, 0.8 mm across, read back - or Revit's own refusal in
+      words, and nothing kept
+
+  - given: VERSION 5 - NEGATIVE. The same family, shape "circle 0,1000 0.2"
+    expect: >
+      refused, "0.63 mm long, shorter than Revit's shortest curve", and nothing
+      cut
+
 second_route:
   - >
       Version 4: Revit's own Architecture > Opening > Wall drawn by hand beside

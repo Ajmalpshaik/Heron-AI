@@ -28,6 +28,10 @@ only the DWG rename.
 So **four kinds can be reached: DWG/DXF, DGN, PDF (2022+) and print settings.** The other four
 are not saved in a form Revit's own API exposes, and Heron says so rather than pretending to list them.
 
+**2026-12-22: true of the saved IFC export setups; the IFC mapping templates have had an API since Revit
+2025** - `IFCCategoryTemplate` from 2025 and `IFCParameterTemplate` from 2026, read off the reference
+packages - and `EXPORT_MODEL_TO_IFC` version 3 takes one of each by name.
+
 ## 2. What each reachable kind lets the API do
 
 ### DWG/DXF - `ExportDWGSettings` (2020-2027, every line unchanged)

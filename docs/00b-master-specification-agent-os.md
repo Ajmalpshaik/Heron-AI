@@ -1034,6 +1034,7 @@ The Naming Agent understands: What is this? What does it do? Which domain? Which
 > A generated name is six parts, lower case, hyphenated, with the version last ([D-79](DECISIONS.md)).
 > Identity is never the filename: a fragment's is its `id:`, and a project's store is named by the
 > model's own id. Renaming waits until identity exists (`heron_rename.py`).
+> **2026-11-24:** both modules were removed ([D-198](decisions/D-198.md)) - nothing in Heron called them.
 
 ## 37. Folder Architecture Intelligence
 

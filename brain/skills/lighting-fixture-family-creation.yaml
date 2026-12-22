@@ -136,11 +136,11 @@ purpose: |
   planes, subcategories, voids - with THE OPENING THE LIGHT LEAVES BY.
      -> CREATE_REFERENCE_PLANES (PROVEN), SET_FAMILY_PLANE_REFERENCE
         (PROVEN), LABEL_FAMILY_DIMENSION (DRAFT); EXTRUDE_BETWEEN_PLANES
-        (PROVEN), CREATE_FAMILY_FORMS (PROVEN), LOCK_FORM_TO_PLANES (DRAFT),
+        (PROVEN), CREATE_FAMILY_FORMS (DRAFT), LOCK_FORM_TO_PLANES (DRAFT),
         LABEL_FAMILY_RADIUS (DRAFT); SET_FAMILY_FORM_SUBCATEGORY (DRAFT);
         COMBINE_FAMILY_FORMS (DRAFT), ARRAY_FAMILY_FORMS (DRAFT).
      * A recessed fixture's cut in the ceiling is hosted-family-creation
-       Stage 6: CREATE_OPENING (PROVEN) for a fixed size; a void the
+       Stage 6: CREATE_OPENING (DRAFT) for a fixed size; a void the
        modeller cuts by hand where it must resize.
 
   STAGES 7 TO 9 - POWER, NESTED FIXTURES, LIGHT SOURCE AND GRAPHICS
@@ -213,7 +213,7 @@ purpose: |
         5b-1299).
   B. PLAN SYMBOL, VISIBILITY AND MATERIALS
   1. The plan symbol, and the body hidden where the symbol stands for it.
-     -> DRAW_FAMILY_SYMBOLIC_LINES (PROVEN), SET_FAMILY_FORM_VISIBILITY
+     -> DRAW_FAMILY_SYMBOLIC_LINES (DRAFT), SET_FAMILY_FORM_VISIBILITY
         (DRAFT), DRAW_FAMILY_FILLED_REGION (DRAFT), ADD_FAMILY_FLIP_CONTROL
         (PROVEN) where it must flip once placed.
   2. The body's and the diffuser's materials.

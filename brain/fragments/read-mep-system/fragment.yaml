@@ -118,3 +118,7 @@ utterances:
   # lexical (tools/score-routing.py, this card 3rd). Declared on the read that
   # answers it (D-86); the skill now lists READ_MEP_SYSTEM in its needs.
   - which ducts have no system name
+  # ADDED 2026-12-22. "what systems are in this model" reached
+  # RUN_SYSTEMS_ANALYSIS, which makes a report view, on lexical. For the whole
+  # model the fixed read is `revit_systems`; for elements in hand it is here.
+  - what systems are in this model

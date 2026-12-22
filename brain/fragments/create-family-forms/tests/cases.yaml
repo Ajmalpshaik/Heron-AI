@@ -259,6 +259,19 @@ negative:
   - given: a form's id in place of the reference line's, "Reference Line <form id> End"
     expect: refused, "is not a reference line of this family"; formCount 0
 
+  # VERSION 7 (2026-12-22, row 5b-2313). NOT RUN in any Revit. The first is
+  # refused by version 6; the second must still be refused.
+  - given: >
+      VERSION 7 - kind=extrusion workPlane=Ref. Level profile=circle 0,0 0.4
+      startMm=0 endMm=10 solid=true
+    expect: >
+      one solid pin, 0.8 mm across and 10 mm long, volume 5 mm3 - or Revit's own
+      refusal of it naming row 1, and nothing kept
+
+  - given: VERSION 7 - NEGATIVE. The same with profile=circle 0,0 0.2
+    expect: >
+      refused, "0.63 mm long, shorter than Revit's shortest curve"; formCount 0
+
 second_route:
   - >
       The same ten forms built one call at a time with CREATE_FAMILY_EXTRUSION
