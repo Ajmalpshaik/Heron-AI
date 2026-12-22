@@ -2741,6 +2741,18 @@ def _not_kept(reply):
     return isinstance(reply, dict) and bool(reply.get("asked")) and not reply.get("kept")
 
 
+def _surely_not_done(out):
+    """
+    True when a panel's write, asked through `_through`, is KNOWN not to be in
+    the model - refused, never run, or rolled back - by the word its own
+    outcome line would carry. A lost answer, a job still running and a rollback
+    Revit did not confirm are not: the change may be there, and "nothing was
+    written" sent the modeller to press the button a second time.
+    """
+    return word_said("revit_change", out.get("ended"), out.get("how"))[0] in (
+        REFUSED, NOT_RUN, ROLLED_BACK)
+
+
 def _rolled_back(reply):
     """And whether the add-in said the rollback HELD - `_change_outcome`'s own
     reading, so a panel never says "nothing was placed" on a rollback nobody
@@ -3201,10 +3213,15 @@ def _loads_finalize(takeoff, result, identity):
             import shutil
             shutil.rmtree(folder, ignore_errors=True)
     answer = out.get("reply") if isinstance(out.get("reply"), dict) else {}
-    if moved or not answer.get("ok"):
+    if moved or (not answer.get("ok") and _surely_not_done(out)):
         return {"ok": False, "said": "Nothing was written - the Space values, the diffusers "
                                      "and the schedule go to Revit as one change, and it was "
                                      "not kept: %s" % (moved or wrote)}
+    if not answer.get("ok"):
+        return {"ok": False, "said": "Heron cannot say whether the Space values, the diffusers "
+                                     "and the schedule were written - they go to Revit as one "
+                                     "change. Look at the Spaces and at Revit's undo list "
+                                     "before pressing Finalize again: %s" % wrote}
     if _not_kept(answer):
         # DISCARDED IN REVIT (D-126). Everything below reads the cards' own
         # counts, which are of a change Revit no longer holds: it reported the
@@ -3307,8 +3324,12 @@ def _loads_finalize(takeoff, result, identity):
           and re.search(r"already|unique|in use", str(made), re.I)):
         said.append("The schedule '%s' is already in the model - it shows the values just "
                     "written." % LOADS.SCHEDULE_NAME)
-    else:
+    elif (moved or _surely_not_done(out)
+          or (_not_kept(out.get("reply")) and _rolled_back(out["reply"]))):
         said.append("The schedule '%s' was not made: %s" % (LOADS.SCHEDULE_NAME, made))
+    else:
+        said.append("Heron cannot say whether the schedule '%s' was made - look for it in "
+                    "Revit: %s" % (LOADS.SCHEDULE_NAME, made))
     finalized = [{"id": r[0], "parameter": r[2], "was": r[3], "written": r[4]} for r in rows]
     held_in = (named[0] if len(named) == 1
                else ", ".join(named[:-1]) + " and " + named[-1])
