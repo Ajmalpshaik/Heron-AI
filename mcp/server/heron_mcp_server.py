@@ -1149,8 +1149,14 @@ def revit_apply_move() -> str:
                      % "{:,}".format(reply.get("warnings")))
 
     lines.append("")
-    lines.append("One Ctrl+Z in Revit puts this back - it is a single undo step called "
-                 "\"%s\"." % reply.get("undoEntry"))
+    if reply.get("moved") or reply.get("partly") or reply.get("unverified"):
+        lines.append("One Ctrl+Z in Revit puts this back - it is a single undo step called "
+                     "\"%s\"." % reply.get("undoEntry"))
+    else:
+        # NOTHING MOVED, SO CTRL+Z MAY TAKE BACK THE MODELLER'S OWN LAST WORK:
+        # Revit need not have made an entry for this at all.
+        lines.append("Nothing moved, so do not press Ctrl+Z for it - that may take back your "
+                     "own last work.")
 
     # KEPT: the add-in moved and kept the move; the lines above say how many
     # moved, and which did not. A classified failure said its own word above.
