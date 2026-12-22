@@ -321,9 +321,9 @@ Other ways to ask: *"place the site plan image C:\Drawings\site.png on Level 1"*
 
 **DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet.
 
-**What it does:** link this Revit model, these CAD drawings or this point cloud, or every model and drawing in this folder.
+**What it does:** link this Revit model, these CAD drawings, this point cloud or this Navisworks model, or every model and drawing in this folder.
 
-Links a Revit model or CAD drawings into the model - one file, several, or every linkable file in a folder - origin to origin or by shared coordinates, and a point cloud (.rcp or .rcs) origin to origin. An IFC file an engineer or client sent is named and not linked: the answer says to link it with Revit's Insert > Link IFC.
+Links a Revit model or CAD drawings into the model - one file, several, or every linkable file in a folder - origin to origin or by shared coordinates, a point cloud (.rcp or .rcs) origin to origin, and a Navisworks coordination model (.nwc or .nwd) from Revit 2026. An IFC file an engineer or client sent is named and not linked: the answer says to link it with Revit's Insert > Link IFC.
 
 | | |
 |---|---|

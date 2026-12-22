@@ -36,7 +36,25 @@ positive:
       and the card is wrong. Never "Loaded" with an empty plan. Which one came back is the answer to
       whether GetLinkDocument() reads inside the transaction. NOT RUN
 
+  - given: >
+      VERSION 4 (2026-12-22), Revit 2026 or later - paths a small .nwc of the
+      owner's own, placement origin; then the same in a fresh project with
+      placement shared
+    expect: >
+      linked 1, linkedIds one coordination model, its line giving the size and
+      saying to look at it in a 3D view; Manage Links lists it, and it stands
+      where Revit's own Insert > Coordination Model puts the same file with the
+      same placement. NOT RUN
+
 negative:
+  - given: >
+      VERSION 4 - the same .nwc on Revit 2025 or earlier; the same .nwc named
+      twice on 2026; a folder holding an .nwc beside a .dwg
+    expect: >
+      linked 0 and the line naming Revit 2026 and Insert > Coordination Model;
+      the second time alreadyLinked naming it, one model and not two; from the
+      folder only the .dwg linked. NOT RUN
+
   - given: >
       VERSION 3 - the same .rvt named again after the positive was KEPT
     expect: >

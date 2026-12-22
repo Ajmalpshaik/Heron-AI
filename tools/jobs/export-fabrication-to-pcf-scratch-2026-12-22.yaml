@@ -1,0 +1,41 @@
+# The proof plan of export-fabrication-to-pcf version 1
+# (EXPORT_FABRICATION_TO_PCF, FRG-DOC-077), written 2026-12-22 in a cloud
+# session with NO REVIT. NOT RUN.
+#
+#     python tools/batch-prove.py tools/jobs/export-fabrication-to-pcf-scratch-2026-12-22.yaml --dry-run
+#
+# PUBLISH: IT WILL NOT RUN IN A BATCH. The owner runs the `validate
+# --allow-publish --write` line the dry run prints, with Publish on in Heron's
+# Settings. The rollback does not take the file away - delete it by hand.
+#
+# BEFORE IT: a scratch copy with a fabrication configuration, a short run of
+# fabrication pipework, and one design pipe. The folder must exist, empty.
+#
+# POSITIVE: every fabrication pipe part of the model. created names the .pcf and
+# it is on the disk; componentsInFile against partsSent.
+#
+# NEGATIVE: the design pipes instead. created empty, refused saying a PCF holds
+# fabrication parts only, and no file.
+#
+# BY HAND, one chat each: the positive again without overwrite (refused, the
+# file's date unmoved), then with overwrite true; ductwork alone.
+
+model: a scratch copy with fabrication pipework and one design pipe, any release
+
+defaults:
+  write: true
+
+jobs:
+  - fragment: export-fabrication-to-pcf
+    expect: created
+    setup:
+      - filter-elements-by-category
+      - set-selection
+    set:
+      categoryName: "MEP Fabrication Pipework"
+      folder: "FILL IN an empty folder that exists"
+      fileName: "heron-pcf-positive"
+    negative-set:
+      categoryName: "Pipes"
+      folder: "FILL IN an empty folder that exists"
+      fileName: "heron-pcf-negative"

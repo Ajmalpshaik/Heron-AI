@@ -1,0 +1,73 @@
+# EXPORT_VIEWS_TO_CAD_FORMAT - built 2026-12-22. D-30: the negative case is
+# what catches "succeeded and did nothing".
+#
+# NOT RUN: not one case below has been run in a Revit.
+#
+# THE ARRANGEMENT: a scratch project with a few walls and pipes, a 3D view named
+# "Heron 3D", two sheets with something on them, and an empty folder in the
+# temporary folder. The Publish switch has to be on, and the owner turns it on.
+
+positive:
+  - given: >
+      NOT RUN. views = Heron 3D, format = sat, fileName = "Site A", on Revit 2020
+    expect: >
+      created ends "Site A.sat" and the file is there; overwrote empty; it opens
+      in another CAD program with the walls and pipes of the view
+
+  - given: >
+      NOT RUN. the same view on Revit 2025 or later, format = step, then stl with
+      units = mm, then obj with units = m
+    expect: >
+      one file each; a wall 3000 mm long measures 3000 in the STL and 3 in the
+      OBJ; the answer says which unit, and that the STL and OBJ do not carry it.
+      Record whether the STEP ends .stp or .step, and whether an .mtl appears in
+      `alsoWritten`
+
+  - given: >
+      NOT RUN. views = the two sheets, format = dwfx, fileName = "Tender"
+    expect: >
+      ONE file, Tender.dwfx, holding both sheets
+
+  - given: >
+      NOT RUN. views = the two sheets, format = dgn, setupName = default
+    expect: >
+      two files, each named by its sheet's number and name; no extra file per
+      viewport beside them; the answer says Revit's own settings were used
+
+negative:
+  - given: >
+      NOT RUN. the first case again, overwrite left out
+    expect: >
+      created empty, refused naming the file, its time unchanged
+
+  - given: >
+      NOT RUN. views = both 3D views of the project, one of whose files is there
+      already, overwrite left out
+    expect: >
+      NEITHER is exported - a half-exported set is not made
+
+  - given: >
+      NOT RUN. views = a floor plan, format = step (2025 or later) or sat
+    expect: >
+      refused, naming the plan and that the format takes 3D views only
+
+  - given: >
+      NOT RUN. format = step on Revit 2024; obj on 2021; stl on 2020
+    expect: >
+      each refused, naming the release the format came with; nothing written
+
+  - given: >
+      NOT RUN. format = dgn with setupName left out; format = dwg
+    expect: >
+      the DGN setups of the project listed; DWG refused, and nothing written
+
+  - given: >
+      NOT RUN. a folder that does not exist; units = furlong
+    expect: >
+      each refused in words, no folder made
+
+second_route:
+  - >
+    the same view exported by hand, File > Export > CAD Formats, into another
+    folder, and the two files opened side by side - the same shapes in the same
+    place and at the same size

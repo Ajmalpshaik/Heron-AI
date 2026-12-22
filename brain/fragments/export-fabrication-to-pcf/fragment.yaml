@@ -1,0 +1,124 @@
+heron-agent: HERON-REVIT-EXP-018
+heron-step: 17
+heron-status: DRAFT
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-DOC-077
+semantic-identity: "export these fabrication parts to a PCF file for piping isometrics"
+kind: action
+domain: revit.export
+capability: EXPORT_FABRICATION_TO_PCF
+version: 1
+source: OFFICIAL
+risk: PUBLISH
+
+# WHY IT EXISTS - a comment, not `purpose`, because `purpose` is searched.
+# 2026-12-22: "export the fabrication parts to PCF" reached
+# CONVERT_TO_FABRICATION, a write that turns design pipes into fabrication
+# parts. No card called FabricationUtils.ExportToPCF.
+#
+# WRITTEN NEW, NOT WIDENED (the near cards' contracts read): the other exports take
+# views or the whole model, and this one takes PARTS; REPORT_FABRICATION_SETUP
+# is a read; CONVERT_TO_FABRICATION makes the parts this exports.
+#
+# REVIT IGNORES WHAT IS NOT A FABRICATION PART - its own words: "Non-fabrication
+# parts are ignored" - so a selection of design pipe would give an empty file
+# and no complaint. They are named here, and with no fabrication part at all
+# nothing is written.
+#
+# PUBLISH, so the owner's Publish switch guards it with Changes (D-107).
+purpose: >
+  Exports the fabrication parts handed in to one PCF file - the piping component
+  file that isometric and spooling programs read - into the folder and under the
+  name given. Anything handed in that is not a fabrication part is named and
+  left out; with none, nothing is written. A file already there is refused
+  unless overwriting was asked for, and the folder is never made. The file is
+  looked for on the disk and its components counted before it is called written.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    # The fabrication parts - the selection, or a spool from the step before.
+    - name: elements
+      type: IList<Element>
+    # The folder, from the drive on - "C:\Spools". It has to exist.
+    - name: folder
+      type: string
+      source: request
+    # The file's name, with or without .pcf.
+    - name: fileName
+      type: string
+      source: request
+    # true to replace a file of that name. Left out, it is refused.
+    - name: overwrite
+      type: bool
+      source: request
+      optional: true
+      absent: "false"
+  provides:
+    - name: created
+      # The file, once it is on the disk and newer than what was there.
+      role: result
+      type: string
+    - name: overwrote
+      # That a file of that name was replaced. A warning about the write, never
+      # a measure of it (D-52).
+      role: accounting
+      type: bool
+    - name: partsSent
+      # Fabrication parts handed to Revit - what went in, never read out of the
+      # file (D-52).
+      role: accounting
+      type: int
+    - name: componentsInFile
+      # Components counted in the file itself, to set against partsSent. -1 when
+      # the file could not be read (D-52).
+      role: accounting
+      type: int
+    - name: notFabrication
+      # Handed in and not a fabrication part, each by name - left out (D-52).
+      role: accounting
+      type: IList<string>
+    - name: refused
+      # Why nothing was exported, in the modeller's words. Null when it ran.
+      # `refusal` so the reply prints it every time (D-52, row 5b-1505).
+      role: refusal
+      type: string
+    - name: findings
+      type: IList<string>
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. FabricationUtils.ExportToPCF(Document,
+  IList<ElementId>, string) is the same on 2020 to 2027 (tools/api-surface
+  --members, 2026-12-22). Its namespace is not one the executor imports, so it
+  is found beside FabricationPart and called by reflection, as
+  CONVERT_TO_FABRICATION does; check-api-surface matches names in code, not in
+  strings, so it was checked by hand. The call returns nothing, so the file is
+  the only evidence. NOT SEEN IN REVIT: whether ductwork and hangers are
+  written, and the exact headings of the file.
+
+# ROUTING - a row naming this card is in CONVERT_TO_FABRICATION and
+# REPORT_FABRICATION_SETUP.
+#
+#   "export the fabrication parts to PCF"         -> here
+#   "write a PCF for the isometrics"              -> here
+#   "convert these pipes to fabrication parts"    -> CONVERT_TO_FABRICATION,
+#                                                    first
+#   "which fabrication services are loaded"       -> REPORT_FABRICATION_SETUP
+#   "check the fabrication connections"           -> CHECK_FABRICATION_
+#                                                    CONNECTIONS, before this
+#
+# These sentences were written by the agent that made the card on 2026-12-22,
+# not quoted from a modeller.
+utterances:
+  - export the fabrication parts to PCF
+  - write a PCF of this spool for the isometrics
+  - give me a PCF file of these fabrication pipes
+  # Isogen reads PCF. This reached EXPORT_VIEWS_TO_FBX on 2026-12-22.
+  - send the spool to Isogen

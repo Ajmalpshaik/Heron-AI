@@ -1,0 +1,154 @@
+heron-agent: HERON-REVIT-EXP-018
+heron-step: 17
+heron-status: DRAFT
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-DOC-076
+semantic-identity: "export this view to STEP, STL, OBJ, SAT, DGN, DWF or DWFx"
+kind: action
+domain: revit.export
+capability: EXPORT_VIEWS_TO_CAD_FORMAT
+version: 1
+source: OFFICIAL
+risk: PUBLISH
+
+# WHY IT EXISTS - a comment, not `purpose`, because `purpose` is searched.
+# 2026-12-22: "export this 3D view to STEP" reached EXPORT_VIEWS_TO_FBX, and
+# "export this sheet to DGN" the export-setups reader. A grep of every card's
+# C# found no STEP, STL, OBJ, SAT, DGN or DWF export.
+#
+# ONE CARD FOR SEVEN FORMATS, the format named - the views, the folder, the
+# names and the refusals are one job. WRITTEN NEW, NOT WIDENED (FBX and DWG
+# read in full):
+#   EXPORT_VIEWS_TO_FBX is PROVEN, named for its one format, and replaces a
+#     file without a word; making it refuse would change today's answer.
+#   EXPORT_VIEWS_TO_DWG needs a DWG export setup and overwrites with a report.
+#     Its rule for DGN is kept here: a setup is named, never assumed.
+#   EXPORT_MODEL_TO_IFC and EXPORT_MODEL_TO_NWC take the whole model.
+#
+# NOT DONE HERE: STL and OBJ mesh quality, the STEP protocol and DWF print
+# settings - Revit's own defaults are used and the answer says so for units.
+#
+# PUBLISH, so the owner's Publish switch guards it with Changes (D-107).
+purpose: >
+  Exports views to a CAD or 3D file in the format named - STEP, STL, OBJ or SAT
+  from a 3D view, DGN (MicroStation) from any view or sheet, DWF or DWFx for
+  Autodesk Design Review - into the folder given. Every file name is worked out
+  first, and if one is already there nothing is exported unless overwriting was
+  asked for. The folder is never made. A format this Revit does not have is
+  refused by name. Each file is looked for on the disk before it is called
+  exported.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: views
+      type: IList<View>
+      source: request
+    # step, stl, obj, sat, dgn, dwf or dwfx.
+    - name: format
+      type: string
+      source: request
+    # The folder, from the drive on - "C:\Exports". It has to exist.
+    - name: folder
+      type: string
+      source: request
+    # The file's name. With several views it goes in front of each view's own
+    # name; dwf and dwfx put every view in one file. Left out, each file is
+    # named by its view.
+    - name: fileName
+      type: string
+      source: request
+      optional: true
+      absent: ""
+    # dgn only: the project's DGN export setup by name, or "default" for
+    # Revit's own settings. Left out, a dgn is refused and the setups listed.
+    - name: setupName
+      type: string
+      source: request
+      optional: true
+      absent: ""
+    # step, stl and obj only: mm, cm, m, inch or foot. Left out, Revit goes by
+    # the project's length units.
+    - name: units
+      type: string
+      source: request
+      optional: true
+      absent: ""
+    # true to replace files of those names. Left out, they are refused.
+    - name: overwrite
+      type: bool
+      source: request
+      optional: true
+      absent: "false"
+  provides:
+    - name: created
+      # Each file, once it is on the disk and newer than what was there.
+      role: result
+      type: IList<string>
+    - name: overwrote
+      # Of those, the ones that replaced a file. A warning about the write,
+      # never a measure of it (D-52).
+      role: accounting
+      type: IList<string>
+    - name: notExported
+      # Each view with no file from this run, by name, with the reason (D-52).
+      role: accounting
+      type: IList<string>
+    - name: alsoWritten
+      # Files that appeared or changed beside the export during it - an OBJ's
+      # .mtl - never one of the files asked for (D-52).
+      role: accounting
+      type: IList<string>
+    - name: refused
+      # Why nothing was exported, in the modeller's words. Null when a file was
+      # written. `refusal` so the reply prints it every time (D-52, 5b-1505).
+      role: refusal
+      type: string
+    - name: findings
+      type: IList<string>
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  Read off tools/api-surface --members and RevitAPI.xml for all eight releases
+  on 2026-12-22. Document.Export takes SATExportOptions, DGNExportOptions,
+  DWFExportOptions and DWFXExportOptions on 2020 to 2027, STLExportOptions from
+  2021, OBJExportOptions from 2022 and STEPExportOptions from 2025; the three
+  later ones are behind `#if` and refused by name on an earlier release.
+  STLExportOptions came with Revit 2021.1, so on a 2021 never updated this card
+  does not compile. SAT is documented for any printable view on 2020 and 2021
+  and for 3D views only from 2022; it takes 3D views only here. NOT SEEN IN
+  REVIT: whether a STEP file ends .stp or .step (both are looked for), whether
+  linked models go into the file, and how large a view takes how long.
+
+# ROUTING - rows naming this card are in EXPORT_VIEWS_TO_DWG and
+# EXPORT_VIEWS_TO_FBX.
+#
+#   "export this 3D view to STEP"      -> here
+#   "make an STL for 3D printing"      -> here
+#   "export the sheets to DGN"         -> here, with the setup named
+#   "export the views to dwg"          -> EXPORT_VIEWS_TO_DWG
+#   "export this view for 3ds max"     -> EXPORT_VIEWS_TO_FBX
+#   "export to navisworks"             -> EXPORT_MODEL_TO_NWC
+#   "export to IFC"                    -> EXPORT_MODEL_TO_IFC
+#   "print these sheets to pdf"        -> EXPORT_SHEETS_TO_PDF
+#   "which DGN export setups are there"-> LIST_EXPORT_SETUPS - a read
+#
+# These sentences were written by the agent that made the card on 2026-12-22,
+# not quoted from a modeller.
+utterances:
+  - export this 3D view to STEP
+  - make an STL of this 3D view for 3D printing
+  # "i need an stl to print" reached EXPORT_SHEETS_TO_PDF on 2026-12-22.
+  - i need an STL to print
+  - export the 3D view as an OBJ
+  - save this 3D view as a SAT file
+  - export these sheets to DGN for MicroStation
+  # The routing row's own words; LIST_EXPORT_SETUPS answered them.
+  - export the sheets to DGN
+  - give me a DWFx of these sheets
