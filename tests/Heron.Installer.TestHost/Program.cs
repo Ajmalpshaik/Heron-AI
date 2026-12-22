@@ -688,6 +688,26 @@ namespace Heron.Installer.TestHost
                   "and it says so, and what to do: " + bare.NothingFound);
 
             Console.WriteLine();
+            Console.WriteLine("Could not look is never said as nothing there");
+            var blind = InstallerScreen.Build(screenManifest, new string[0], null, null, null,
+                                              "PowerShell would not start.");
+            Check(Names(blind.NothingFound, "PowerShell would not start.")
+                  && blind.NothingFound.IndexOf("No Revit was found", StringComparison.Ordinal) < 0,
+                  "a PC that could not be asked is not one with no Revit: " + blind.NothingFound);
+            var seeing = InstallerScreen.Build(screenManifest, new[] { "2024" }, null, null, null, null);
+            Check(seeing.NothingFound == null, "and a PC with a Revit says nothing of the kind");
+            if (!OperatingSystem.IsWindows())
+            {
+                // NO powershell.exe HERE, which is the PC where it is blocked.
+                var blocked = new PowerShellRevitEnvironment(Path.GetTempPath());
+                Check(blocked.InstalledReleases().Count == 0
+                      && Names(blocked.CouldNotLook, "could not find out which Revit", "would not start"),
+                      "PowerShell that will not start is said, beside the empty list: " + blocked.CouldNotLook);
+                Check(blocked.CouldNotLookForHeron == blocked.CouldNotLook,
+                      "and an uninstall is told the same");
+            }
+
+            Console.WriteLine();
             Console.WriteLine("Close Revit first is said BEFORE Install, not after it fails");
             Check(Names(screen.CloseRevitFirst, "Close Revit before installing"),
                   "the line is there with no Revit open at all");

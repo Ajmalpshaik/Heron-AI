@@ -1381,6 +1381,18 @@ def main(argv):
               "how much of each part to carry")
         return 2
 
+    # A FLAG WITH NOTHING AFTER IT, OR ONE THERE IS NOT, IS SAID - the first ended
+    # in a traceback and the second was read as words of the question.
+    for i, token in enumerate(argv):
+        if token in ("--revit", "--path", "--depth"):
+            if i + 1 >= len(argv) or argv[i + 1].startswith("--"):
+                print("%s needs a value after it." % token)
+                return 2
+        elif token.startswith("--") and token != "--full":
+            print("'%s' is not an option here. There are --revit, --path, --depth and --full."
+                  % token)
+            return 2
+
     revit = path = None
     full = "--full" in argv
     depth = FULL
@@ -1388,6 +1400,9 @@ def main(argv):
         revit = argv[argv.index("--revit") + 1]
     if "--path" in argv:
         path = argv[argv.index("--path") + 1]
+        if path not in BUDGET:
+            print("'%s' is not a path. There are: %s." % (path, ", ".join(sorted(BUDGET))))
+            return 2
     if "--depth" in argv:
         wanted = argv[argv.index("--depth") + 1]
         by_name = dict((v, k) for k, v in DEPTH_NAMES.items())

@@ -131,10 +131,60 @@ def main():
           "and carries `halftone=true` as its value")
 
     print()
-    print("nothing that says nothing is carried")
-    junk = pack(chr(10).join(["", "   ", "no-equals-sign-here", "a=1"]))
-    check(len(junk) == 1 and junk[0].get("name") == "a",
-          "blank lines and a line with no equals sign are dropped")
+    # ROW 5b-2226, 2026-12-22: this suite pinned "a line with no equals sign is
+    # dropped" until then, and that drop is the defect - a note of two lines
+    # reached Revit as its first line and was reported as done. Blank lines
+    # still say nothing; any other line is read or refused by name.
+    print("no line is dropped in silence (row 5b-2226)")
+    nl = chr(10)
+    blank = pack(nl.join(["", "   ", "a=1", ""]))
+    check(blank == [{"name": "a", "value": "1"}], "blank lines carry nothing")
+
+    def refused(text, *words):
+        """The words are in the error, so the line is NAMED."""
+        try:
+            pack(text)
+        except ValueError as why:
+            return all(word in str(why) for word in words)
+        return False
+
+    check(refused("Notes=first line" + nl + "second line", "line 2", "'second line'"),
+          "a second line with no equals sign and no quotes is refused, named")
+    check(refused("a=1" + nl + "=5", "line 2", "no name"), "so is a line with no name before its =")
+    note = pack('Notes="first line' + nl + '  second = line"' + nl + "Width=600")
+    check(note == [{"name": "Notes", "value": "first line" + nl + "  second = line"},
+                   {"name": "Width", "value": "600"}],
+          "a value in double quotes keeps its lines, and the next value is still read")
+    inside = pack('values=Notes="first line' + nl + 'second line"; Width=600')
+    check(inside == [{"name": "values", "value":
+                      'Notes="first line' + nl + 'second line"; Width=600'}],
+          "a quoted value of several lines INSIDE a list crosses whole")
+    check(refused('a="abc' + nl + 'b="def"', "line 1", "'a=\"abc'"),
+          "a quote whose end cannot be told is refused, not guessed - b is never swallowed")
+    check(refused('note="first' + nl + "Width=600", "line 1", "opens a double quote"),
+          "and so is one never closed while more lines follow")
+    check(pack('size=5" pipe' + nl + "b=2") == [{"name": "size", "value": '5" pipe'},
+                                                {"name": "b", "value": "2"}],
+          "an inch mark opens nothing")
+
+    # WHAT HERON WRITES ITSELF - a saved command, a checklist, the Companion's
+    # Apply - reads back as it was, through the one writer.
+    sys.path.insert(0, os.path.join(ROOT, "brain"))
+    import heron_commands
+    for text in ("Level 1", " L1 ", '"Level 1"', '5" pipe', '"lone', 'A, "B',
+                 "two" + nl + 'lines, "quoted" one' + nl + "", 'Note="a; b"; W=1', ""):
+        lines = nl.join([heron_commands.value_line("x", text), "after=1"])
+        check(pack(lines) == [{"name": "x", "value": text}, {"name": "after", "value": "1"}],
+              "written by Heron and read back the same: %r" % text)
+
+    # AND EACH DOOR ASKS BEFORE ANYTHING IS SENT.
+    source = TOOLS.server_text()
+    for door in ("revit_change", "revit_read", "revit_show"):
+        body = source[source.index(nl + "def %s(" % door):]
+        body = body[:body.index("bridge.undeclared_values(")]
+        check('unread = _values_refusal(values)' in body
+              and 'return _ended("refused", unread)' in body,
+              "%s refuses what it could not read whole, before it runs" % door)
 
     # ROW 5b-215 / 5b-1475, DECIDED 2026-11-07 BY THE OWNER ("fix the wire
     # strip with double quotes too"): an unquoted value is stripped as before,

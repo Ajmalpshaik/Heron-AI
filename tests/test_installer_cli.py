@@ -141,6 +141,13 @@ def main():
           "the screen is asked what would be removed once, inside Uninstall, with NOTHING ticked")
     check("ToRemove" not in outside and "engine.Apply(" not in outside,
           "  and nowhere else in the door")
+    # COULD NOT LOOK IS NOT "NOT INSTALLED": until 2026-12-22 an uninstall whose
+    # PowerShell question failed said Heron was on no Revit, took the Claude
+    # entry out and exited 0, with the add-ins still there.
+    blind = uninstall.find("if (revit.CouldNotLookForHeron != null)")
+    check(0 <= blind < uninstall.find("InstalledReleases()")
+          and "return CouldNotRun;" in uninstall[blind:uninstall.find("InstalledReleases()")],
+          "an uninstall that could not look says so and exits 3, before anything else")
     check("--uninstall takes every Heron product off every Revit it is on, so it" in args,
           "Arguments refuses --uninstall beside any flag that would choose")
 

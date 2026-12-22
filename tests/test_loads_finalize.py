@@ -57,6 +57,7 @@ for part in (("mcp", "client"), ("mcp", "server"), ("brain",), ("tests",)):
     sys.path.insert(0, os.path.join(ROOT, *part))
 
 sys.path.insert(0, os.path.join(ROOT, "tests", "support"))
+import heron_failure as FAILURE                                 # noqa: E402
 import scratch_audit                                            # noqa: E402
 
 # This run's audit lines go to a scratch folder, never the owner's real
@@ -106,6 +107,7 @@ class StandIn(object):
         self.refuse_stale = False
         self.also = {}
         server._through = self.through
+        self.outcome_of = server._failure_outcome
 
         def apply_table(rows, identity=None):
             self.table_applies += 1
@@ -129,9 +131,14 @@ class StandIn(object):
                 read = self.reads[min(len(self.ran(capability)) - 1, 1)]
                 reply = {"ok": True, "provides": {"takeoffJson": read}}
             if capability in self.also:
-                reply = dict(reply, **self.also[capability])
+                reply = (dict(reply, **self.also[capability])
+                         if self.also[capability] is not None else None)
             if reply_out is not None:
                 reply_out["reply"] = reply
+                # HOW IT ENDED, as revit_change's own body says it of a failure.
+                failure = FAILURE.analyse(reply, writes=True)
+                if failure is not None:
+                    reply_out["how"] = self.outcome_of(failure)
             return "%s answered" % capability
         return call
 
@@ -155,6 +162,35 @@ def finalize(server, flows, schedules, stale=False, also=None):
     revit.refuse_stale = stale
     revit.also = dict(also or {})
     return revit, server._loads_finalize(t, result, ("t", "", "1"))
+
+
+def lost(server):
+    """The answer never came, or came while Revit was still at it."""
+    print()
+    print("An answer that never came is not 'nothing was written'")
+    for name, reply in (("lost", None),
+                        ("still running", {"ok": False, "error": "still_running",
+                                           "message": "Revit is still working."}),
+                        ("a rollback not confirmed", {"ok": False, "error": "fragment_threw",
+                                                      "message": "It threw.",
+                                                      "rolledBack": False})):
+        revit, got = finalize(server, {"changed": "2"}, ["Other"],
+                              also={"SET_AIR_TERMINAL_FLOW": reply})
+        said = got.get("said") or ""
+        check(got.get("ok") is False and said.startswith("Heron cannot say whether")
+              and "Nothing was written" not in said and "undo list" in said
+              and "finalized" not in got,
+              "%s: Finalize says it cannot say, and where to look - %r" % (name, said[:60]))
+    revit, got = finalize(server, {"changed": "2"}, ["Other"], also={
+        "SET_AIR_TERMINAL_FLOW": {"ok": False, "error": "fragment_threw",
+                                  "message": "It threw.", "rolledBack": True}})
+    check((got.get("said") or "").startswith("Nothing was written"),
+          "and a rollback that held still says nothing was written")
+    revit, got = finalize(server, {"changed": "2"}, None, also={"CREATE_SCHEDULE": None})
+    said = got.get("said") or ""
+    check(got.get("ok") and "cannot say whether the schedule" in said
+          and "was not made" not in said,
+          "the schedule asked for on its own, its answer lost, is not said to be not made")
 
 
 def discarded(server):
@@ -312,6 +348,7 @@ def main():
         check("Read back" not in said and "Diffusers:" not in said,
               "and no diffuser or read-back is reported as if written")
 
+        lost(server)
         discarded(server)
     finally:
         if had is None:

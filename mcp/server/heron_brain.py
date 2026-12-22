@@ -2153,7 +2153,8 @@ def building_loads(takeoff_json, inputs, project=None, project_name=None, save=T
     was worked out from, in one step with that check - a Recalculate overtaken
     by a fresh read of the model is not kept (FRAGMENT-ISSUES 5b-333).
 
-    Returns {"asked", "qa", "result", "takeoff", "said", "saved"}. While
+    Returns {"asked", "qa", "result", "takeoff", "said", "page", "saved"} -
+    `said` for the chat, `page` the short words of the Loads page. While
     anything is asked, nothing is calculated and nothing is kept. One audit
     line, `design.loads`, says how it ended and NEVER carries the inputs.
     """
@@ -2219,6 +2220,7 @@ def building_loads(takeoff_json, inputs, project=None, project_name=None, save=T
     result = saved = None
     if asked:
         said = LOADS.questions_text(asked)
+        page = LOADS.page_text(None, asked)
         status = "missing"
     else:
         result = LOADS.run(takeoff, project_inputs, profiles, overrides, recorded,
@@ -2231,6 +2233,7 @@ def building_loads(takeoff_json, inputs, project=None, project_name=None, save=T
         if last and LOADS.confirmed(last, takeoff):
             result["geometry_confirmed"] = dict(last["geometry_confirmed"])
         said = LOADS.summary_text(result)
+        page = LOADS.page_text(result)
         if not LOADS.confirmed(result, takeoff):
             said += (chr(10) + "The take-off is NOT CONFIRMED yet: the modeller checks it in the "
                      "Companion's 3D view and presses 'The take-off is right' before the "
@@ -2243,11 +2246,14 @@ def building_loads(takeoff_json, inputs, project=None, project_name=None, save=T
                 if not kept:
                     said += ("\nThis run was NOT KEPT: the model was read again while it was "
                              "being worked out, and that newer read is what the page shows.")
+                    page += " This run was NOT KEPT: the model was read again meanwhile."
             except (ValueError, OSError) as why:
                 said += "\nThis run was NOT KEPT: %s" % why
+                page += " This run was NOT KEPT: %s" % why
         elif save:
             said += ("\nThis run was NOT KEPT - Heron does not know which project this is yet "
                      "(D-33).")
+            page += " This run was NOT KEPT - Heron does not know which project this is yet."
     # THE CHECKS THE PAGE SHOWS ARE THE RUN'S OWN: with the modeller's answers
     # and the site, as the report prints them (the second review, N1). With no
     # run yet, the same two, so the site is said while questions are asked.
@@ -2269,8 +2275,9 @@ def building_loads(takeoff_json, inputs, project=None, project_name=None, save=T
                              "refused": counts.get("refused", 0),
                              "qa_fail": sum(1 for f in qa if f["level"] == "FAIL")})
     return {"asked": asked, "qa": qa, "result": result, "takeoff": takeoff, "saved": saved,
-            "said": said, "inputs": {"project": project_inputs, "profiles": profiles,
-                                     "overrides": overrides, "systems": systems},
+            "said": said, "page": page,
+            "inputs": {"project": project_inputs, "profiles": profiles,
+                       "overrides": overrides, "systems": systems},
             # What the Companion's 3D view draws - the same faces, worked out in
             # brain/ (docs/44 s12). Drawn before anything is calculated too, so
             # the geometry can be checked while the questions are answered.

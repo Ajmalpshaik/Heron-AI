@@ -504,6 +504,13 @@ def beside_the_code():
     check("could not confirm the model is as it was"
           in (explain(analyse(not_held, writes=True)) or ""),
           "and the reply says why, in its own words")
+    # A LEFT-OPEN TRANSACTION AND A KEEP REVIT NEVER CONFIRMED carry the same
+    # false, and nothing was asked to roll back in either (2026-12-22).
+    told = explain(analyse(unreported, writes=True)) or ""
+    check("could not confirm how this ended" in told and "roll this back" not in told,
+          "a rollback Revit did not report is never said as one Heron asked for")
+    check("roll" not in (explain(analyse(held, writes=True)) or "").lower(),
+          "and one that held adds no such line at all")
     word, says = ended(threw)
     check(word == "ROLLED BACK" and says is None,
           "an older add-in's refusal, with no field, is ROLLED BACK as before and does "

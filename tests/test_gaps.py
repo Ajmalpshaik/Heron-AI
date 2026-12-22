@@ -283,6 +283,9 @@ def main():
                   and "could not be read" in tool,
                   "and heron_gaps says THAT in place of 'Nothing is recorded as "
                   "wanted-but-unprovided'")
+            check("refused before Revit ran them" in tool and "older run(s)" not in tool,
+                  "a run that names no tool may be a request refused before it ran, "
+                  "never only an older one")
 
         print()
         print("   (bonus) a directory that does not exist is not an error")

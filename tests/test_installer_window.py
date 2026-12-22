@@ -496,6 +496,8 @@ def main():
           "and it references the engine rather than repeating it")
     check("InstallPlan" not in window_code and "InstallEngine" not in window_code,
           "the window itself never touches the plan or the engine")
+    check("_remove.IsEnabled = report.Removed == 0 || report.Failed > 0;" in window_code,
+          "Remove Heron stays off after a removal that worked - the screen was read before it")
     check("RollForward" in proj,
           "and it rolls forward, so a machine with only a later .NET still "
           "runs it rather than asking the user to install one")

@@ -1122,6 +1122,10 @@ def test_loads():
           and seen[0][2] == ["Project1", "", "11"]
           and after["loads"]["building"]["block_w"] > answer["result"]["building"]["block_w"],
           "Recalculate runs the brain on the take-off ALREADY HELD, in the model it came from")
+    check(after["said"].startswith("1 Space calculated.") and "\n" not in after["said"]
+          and "D-33" not in after["said"],
+          "and the page is given its own short sentence, not the chat's text: %r"
+          % after["said"][:80])
     check(panel.recalculate({"project": "not a dict"})["ok"] is False,
           "inputs that are not an object are refused at the door")
     # WHAT THE PAGE CLAIMS IS WHAT HAPPENED, AND ON THE BUILDING IT HAPPENED TO.

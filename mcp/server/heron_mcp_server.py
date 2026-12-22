@@ -182,7 +182,7 @@ from heron_server_core import (                             # noqa: E402
 # every tool, changes nothing a host is served. Every name is imported, used
 # here or not, so each is still this module's to read, as it was.
 from heron_fragment_values import (                         # noqa: E402,F401
-    _values_array, _ignored_lines, _provides_lines, _card_constants)
+    _values_array, _values_refusal, _ignored_lines, _provides_lines, _card_constants)
 from heron_pinned_model import (                            # noqa: E402,F401
     SESSION_READS, _reads_the_session, SESSION_SWITCHES, _switches_the_session,
     _aim_at_pin, _FRONT_SAID, _pin_and_front,
@@ -1149,8 +1149,14 @@ def revit_apply_move() -> str:
                      % "{:,}".format(reply.get("warnings")))
 
     lines.append("")
-    lines.append("One Ctrl+Z in Revit puts this back - it is a single undo step called "
-                 "\"%s\"." % reply.get("undoEntry"))
+    if reply.get("moved") or reply.get("partly") or reply.get("unverified"):
+        lines.append("One Ctrl+Z in Revit puts this back - it is a single undo step called "
+                     "\"%s\"." % reply.get("undoEntry"))
+    else:
+        # NOTHING MOVED, SO CTRL+Z MAY TAKE BACK THE MODELLER'S OWN LAST WORK:
+        # Revit need not have made an entry for this at all.
+        lines.append("Nothing moved, so do not press Ctrl+Z for it - that may take back your "
+                     "own last work.")
 
     # KEPT: the add-in moved and kept the move; the lines above say how many
     # moved, and which did not. A classified failure said its own word above.
@@ -1724,6 +1730,9 @@ def _gate_steps(root, steps, dry_run):
         if needs is None:
             return None, None, ("'%s', a step of this change, could not be read with "
                                 "certainty, so nothing has been sent to Revit." % capability)
+        unread = _values_refusal(values)
+        if unread:
+            return None, None, "'%s', a step of this change: %s" % (capability, unread)
         given = _values_array(values)
         undeclared, _takeable = bridge.undeclared_values(given, needs)
         if undeclared:
@@ -1829,6 +1838,13 @@ def revit_change(capability: str = "", values: str = "",
     # that starts within seconds of the last one ending is the same batch of
     # calls, and what it already printed is not printed again.
     started = time.monotonic()
+
+    # A LINE OF `values` THAT CANNOT BE READ IS REFUSED BY NAME, before anything
+    # is looked up or sent - never dropped, which wrote half a note and said it
+    # held (row 5b-2226). The other two doors ask the same.
+    unread = _values_refusal(values)
+    if unread:
+        return _ended("refused", unread)
 
     matched = ""
     if not (capability or "").strip() and (request or "").strip():
@@ -2671,7 +2687,6 @@ def _apply_change(capability, pairs, identity=None, still=None):
     values, through _change - the one body revit_change uses - under the same
     lock every tool call holds. Called from the page's thread, never the
     chat's."""
-    values = NEWLINE.join("%s=%s" % (name, value) for name, value in pairs)
     started, clock = time.strftime("%H:%M:%S"), time.time()
     with _revit_lock:
         # RE-CHECKED ONCE REVIT IS OURS: the chat may have changed the same
@@ -2690,6 +2705,10 @@ def _apply_change(capability, pairs, identity=None, still=None):
         # `_through` - never guessed from the answer's first line.
         out = {}
         try:
+            # Written so that `_values_array` reads each back exactly - several
+            # lines and quote marks too (heron_commands.value_line, row 5b-2226).
+            values = NEWLINE.join(brain.commands().value_line(name, value)
+                                  for name, value in pairs)
             reply = _through(revit_change, reply_out=out, origin="companion")(capability, values)
         except Exception as error:                   # noqa: BLE001 - said on the page
             _note("companion_apply", started, time.time() - clock, error=error)
@@ -2726,6 +2745,18 @@ def _not_kept(reply):
     modeller the heads were placed and the loads written.
     """
     return isinstance(reply, dict) and bool(reply.get("asked")) and not reply.get("kept")
+
+
+def _surely_not_done(out):
+    """
+    True when a panel's write, asked through `_through`, is KNOWN not to be in
+    the model - refused, never run, or rolled back - by the word its own
+    outcome line would carry. A lost answer, a job still running and a rollback
+    Revit did not confirm are not: the change may be there, and "nothing was
+    written" sent the modeller to press the button a second time.
+    """
+    return word_said("revit_change", out.get("ended"), out.get("how"))[0] in (
+        REFUSED, NOT_RUN, ROLLED_BACK)
 
 
 def _rolled_back(reply):
@@ -2808,7 +2839,12 @@ def _loads_recalculate(takeoff, inputs, identity, keep=None):
     answer = brain.building_loads(takeoff, inputs, project=pinned.project_key,
                                   project_name=pinned.title, keep=keep)
     if answer.get("said"):
-        answer["said"] = _with_project_note(answer["said"])
+        with_note = _with_project_note(answer["said"])
+        if with_note != answer["said"] and answer.get("page"):
+            # The note itself is a question put through the chat (heron_earlier).
+            answer["page"] += (" Answers kept earlier were not used, or none can be kept, for "
+                               "this model - ask the chat about them.")
+        answer["said"] = with_note
     _note("companion_loads_recalculate", started, time.time() - clock, reply=answer["said"])
     return answer
 
@@ -3188,10 +3224,15 @@ def _loads_finalize(takeoff, result, identity):
             import shutil
             shutil.rmtree(folder, ignore_errors=True)
     answer = out.get("reply") if isinstance(out.get("reply"), dict) else {}
-    if moved or not answer.get("ok"):
+    if moved or (not answer.get("ok") and _surely_not_done(out)):
         return {"ok": False, "said": "Nothing was written - the Space values, the diffusers "
                                      "and the schedule go to Revit as one change, and it was "
                                      "not kept: %s" % (moved or wrote)}
+    if not answer.get("ok"):
+        return {"ok": False, "said": "Heron cannot say whether the Space values, the diffusers "
+                                     "and the schedule were written - they go to Revit as one "
+                                     "change. Look at the Spaces and at Revit's undo list "
+                                     "before pressing Finalize again: %s" % wrote}
     if _not_kept(answer):
         # DISCARDED IN REVIT (D-126). Everything below reads the cards' own
         # counts, which are of a change Revit no longer holds: it reported the
@@ -3294,8 +3335,12 @@ def _loads_finalize(takeoff, result, identity):
           and re.search(r"already|unique|in use", str(made), re.I)):
         said.append("The schedule '%s' is already in the model - it shows the values just "
                     "written." % LOADS.SCHEDULE_NAME)
-    else:
+    elif (moved or _surely_not_done(out)
+          or (_not_kept(out.get("reply")) and _rolled_back(out["reply"]))):
         said.append("The schedule '%s' was not made: %s" % (LOADS.SCHEDULE_NAME, made))
+    else:
+        said.append("Heron cannot say whether the schedule '%s' was made - look for it in "
+                    "Revit: %s" % (LOADS.SCHEDULE_NAME, made))
     finalized = [{"id": r[0], "parameter": r[2], "was": r[3], "written": r[4]} for r in rows]
     held_in = (named[0] if len(named) == 1
                else ", ".join(named[:-1]) + " and " + named[-1])
@@ -3540,6 +3585,10 @@ def revit_read(capability: str = "", values: str = "",
     # D-01 holds: the host decides what the words mean; Heron keeps no
     # glossary (the owner, 2026-11-28), and a word the host is not sure of is
     # host.chat's - looked up, then asked about, never guessed (D-33, D-34).
+    unread = _values_refusal(values)
+    if unread:
+        return _ended("refused", unread)
+
     matched = ""
     if not (capability or "").strip() and (request or "").strip():
         capability, handed_back = _by_words(request, "revit_read", values)
@@ -3786,6 +3835,10 @@ def revit_show(capability: str = "", values: str = "", expect_from: str = "",
     #     touching it - the owner's answer to Q-65, D-124 - so a capability
     #     that takes linkName runs here like any other. Changing anything in a
     #     link is still Article 7's.
+    unread = _values_refusal(values)
+    if unread:
+        return _ended("refused", unread)
+
     matched = ""
     if not (capability or "").strip() and (request or "").strip():
         capability, handed_back = _by_words(request, "revit_show", values)
@@ -4373,6 +4426,9 @@ def revit_offer_settings(capability: str, values: str) -> str:
                 "marked companion: settings, or it takes the selection. Nothing was offered."
                 % capability)
     needs = bridge.fragment_needs(bridge.card_path(_repo_root(), folder, "fragment.yaml"))
+    unread = _values_refusal(values)
+    if unread:
+        return "%s Nothing was offered." % unread
     supplied = _values_array(values)
     undeclared, _takeable = bridge.undeclared_values(supplied, needs or [])
     given = set(v["name"] for v in supplied)
@@ -5967,7 +6023,9 @@ def _contract_lines(capability, separator=True, notes=True):
     if separator:
         out.append("")
         out.append("  A NEWLINE separates one value from the next. A SEMICOLON "
-                   "does not - it belongs to the value it sits inside.")
+                   "does not - it belongs to the value it sits inside. A value of "
+                   "several lines goes in double quotes, closed at the end of its "
+                   "last line.")
     if elsewhere:
         out.append("  %d other need(s) come from the model, the selection or "
                    "the fragment before it. You do not supply those."
@@ -7188,7 +7246,7 @@ def heron_gaps(days: int = 0) -> str:
                 "nothing to report. That is not the same as having no gaps - "
                 "it means nobody has asked it for anything.")
 
-    lines = ["%d request(s) between %s and %s, across %d Revit session(s). "
+    lines = ["%d request(s) between %s and %s (UTC dates), across %d Revit session(s). "
              "%d were refused or failed."
              % (found["requests"], found["first"], found["last"],
                 found["sessions"], found["failed"]), ""]
@@ -7230,9 +7288,11 @@ def heron_gaps(days: int = 0) -> str:
         lines.append("")
 
     if found["unnamed_fragment_runs"]:
-        lines.append("%d older run(s) cannot be attributed to a tool: Heron did "
-                     "not record which one until 2026-09-07. They are counted, "
-                     "not blamed." % found["unnamed_fragment_runs"])
+        # NOT "OLDER RUNS": a request refused before Revit ran it carries no
+        # name either, whatever its date.
+        lines.append("%d run(s) name no tool: they were refused before Revit ran them, "
+                     "or predate 2026-09-07, when the name was first kept. They are "
+                     "counted, not blamed." % found["unnamed_fragment_runs"])
         lines.append("")
 
     # WHEN THE KNOWLEDGE STORE COULD NOT BE READ, NOTHING WAS - so the sentence
@@ -7296,7 +7356,8 @@ def heron_run_record(run: str = "", offset: int = 0, limit: int = 40,
                             "?" if one["total"] is None else one["total"],
                             one["word"] or one["kind"] or "outcome not recorded"))
         lines.append("")
-        lines.append("Read one with heron_run_record run=<the id>.")
+        lines.append("Read one with heron_run_record run=<the id>. The time in an id is UTC, "
+                     "not this PC's clock.")
         return "\n".join(lines)
 
     record, why = runs.read(run.strip())
@@ -7481,6 +7542,9 @@ def heron_commands(action: str = "list", name: str = "", capability: str = "",
     refusal = bridge.risk_refusal(root, folder)
     if refusal:
         return ("'%s' is not saved as a button: %s\nNothing was saved." % (capability, refusal))
+    unread = _values_refusal(values)
+    if unread:
+        return "%s Nothing was saved." % unread
     needs = bridge.fragment_needs(card)
     # READ OR CHANGE IS THE READ DOOR'S OWN CEILING (heron_tools.door_refusal):
     # what revit_read would take goes through it, everything else through
@@ -7565,7 +7629,11 @@ def _checklist_checks(checks):
         if values is None or values == "":
             check["values"] = []
         elif isinstance(values, str):
-            check["values"] = [{"name": v["name"], "value": v["value"]} for v in _values_array(values)]
+            try:
+                check["values"] = [{"name": v["name"], "value": v["value"]}
+                                   for v in _values_array(values)]
+            except ValueError as why:
+                raise ValueError("Check %d: its values could not be read whole - %s." % (number, why))
         elif isinstance(values, dict):
             check["values"] = [{"name": str(k), "value": _checklist_value(v, number)}
                                for k, v in values.items()]

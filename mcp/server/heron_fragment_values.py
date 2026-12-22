@@ -13,7 +13,9 @@ The values a fragment door sends, and the lines it prints of what came back:
                        m3 and labelled - the one place a reply converts one
                        (row 5b-1158)
     _values_array      "name=value" lines into the {name, value} objects the
-                       add-in reads (D-54: values cross as text)
+                       add-in reads (D-54: values cross as text); a line it
+                       cannot read is a ValueError naming it, never dropped
+    _values_refusal    that error as the doors' refusal, or None (5b-2226)
     _ignored_lines     the values a capability did not take, said as IGNORED
     _provides_lines    what a fragment left in its reply, as lines a person reads;
                        with `unprinted=True`, only the names it does not print -
@@ -23,8 +25,8 @@ The values a fragment door sends, and the lines it prints of what came back:
                        `_card_constants` asks it for one card on disk
 
 NOT RUN, AND NO TOOL HERE. The doors - revit_change, revit_read, revit_show -
-call all three, and revit_offer_settings, heron_commands and heron_checklist
-the first. Every one of those stays in heron_mcp_server.py, which imports this
+call them all, and revit_offer_settings, heron_commands and heron_checklist
+the first two. Every one of those stays in heron_mcp_server.py, which imports this
 file near its top. A file that holds no tool registers nothing, so where it is
 imported changes nothing a host is served (heron_tools.served_order).
 
@@ -132,19 +134,100 @@ def _values_array(values):
     empty, `prefix=" L1"` keeps its space. Unquoted values are stripped as
     before, a quote inside a value or a lone quote is text, and a value that
     must carry its own quotes is written in a second pair: `""Level 1""`.
+
+    A VALUE OF SEVERAL LINES GOES IN DOUBLE QUOTES, AND NO LINE IS DROPPED IN
+    SILENCE (row 5b-2226). Until 2026-12-22 a line with no "=" was skipped, so
+    a note of two lines reached Revit as its first line and was reported as
+    done. Now the lines after an opened quote belong to that value until the
+    quote closes at the end of a line - `note="first<newline>second"`, and
+    inside a list too, `values=Note="first<newline>second"; Width=600`. A
+    quote OPENS only where a value begins - after "=", ";", "," or nothing -
+    so 5" pipe opens none; \\" inside an open one is a quote mark, as in
+    HeronBindingNote.NamedEntries.
+
+    ANYTHING ELSE IS A ValueError NAMING THE LINE: no "=", no name before it,
+    or a quote whose end cannot be told while more lines follow. The doors
+    ask `_values_refusal` first, so it is said and nothing is sent.
     """
-    out = []
-    for piece in (values or "").splitlines():
-        piece = piece.strip()
-        if not piece or "=" not in piece:
-            continue
-        name, text = piece.split("=", 1)
+    def opened(text, quoted=False):
+        """(still open, what follows the last closing quote) after `text`."""
+        before, after, at = "", "", 0
+        while at < len(text):
+            mark = text[at]
+            if quoted:
+                if mark == "\\" and text[at + 1:at + 2] == '"':
+                    at += 1
+                elif mark == '"':
+                    quoted, before, after = False, mark, text[at + 1:].strip()
+            elif mark == '"' and before in ("", ";", ",", "="):
+                quoted = True
+            elif not mark.isspace():
+                before = mark
+            at += 1
+        return quoted, after
+
+    def whole(text):
+        return len(text) >= 2 and text[0] == '"' and text[-1] == '"'
+
+    def shown(text):
         text = text.strip()
-        if len(text) >= 2 and text[0] == '"' and text[-1] == '"':
+        return "'%s'" % (text if len(text) <= 80 else text[:77] + "...")
+
+    out, unread = [], []
+    lines = (values or "").splitlines()
+    at = 0
+    while at < len(lines):
+        piece = lines[at].strip()
+        at += 1
+        if not piece:
+            continue
+        name, equals, text = piece.partition("=")
+        name, text = name.strip(), text.strip()
+        if not equals or not name:
+            unread.append("line %d, %s, %s" % (
+                at, shown(piece), "has no name before its '='" if equals else "has no '='"))
+            continue
+        several = False
+        if '"' in text and not whole(text) and opened(text)[0] and any(l.strip() for l in lines[at:]):
+            # THE QUOTE IS OPEN AT THE LINE'S END: the next lines are this
+            # value's, to the one that closes it. Read from where the text
+            # stood, so the line's own spaces stay.
+            joined, end = lines[at - 1].split("=", 1)[1].lstrip(), at
+            still, after = True, ""
+            while still and end < len(lines):
+                still, after = opened(lines[end], True)
+                joined += "\n" + lines[end]
+                end += 1
+            if still or after[:1] not in ("", ";", ","):
+                unread.append("line %d, %s, opens a double quote and where it closes cannot be told"
+                              % (at, shown(piece)))
+                if still:
+                    break
+                at = end
+                continue
+            text, at, several = joined.rstrip(), end, True
+        if whole(text):
             text = text[1:-1]
-        if name.strip():
-            out.append({"name": name.strip(), "value": text})
+            if several:
+                text = text.replace('\\"', '"')
+        out.append({"name": name, "value": text})
+    if unread:
+        raise ValueError("; ".join(unread))
     return out
+
+
+def _values_refusal(values):
+    """What a door says of `values` it cannot read whole, or None. Asked before
+    anything is sent: half a value written and reported as done is the harm of
+    row 5b-2226."""
+    try:
+        _values_array(values)
+    except ValueError as why:
+        return ("`values` could not be read whole, so nothing was sent to Revit: %s.\n"
+                "Each value is one name=value on its own line. A value of several lines goes "
+                "in double quotes, opened right after the '=' and closed at the end of its "
+                "last line; a quote mark inside it is written \\\"." % why)
+    return None
 
 
 def _ignored_lines(undeclared, takeable):

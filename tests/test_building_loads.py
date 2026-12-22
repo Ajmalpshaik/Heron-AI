@@ -335,6 +335,19 @@ def test_review_i3_an_outside_door_with_no_absorptance_is_asked_once():
     assert any(c["name"] == "Single Flush: 900 (30)" for c in r["spaces"][0]["cooling"]["components"])
 
 
+def test_a_roof_hatch_with_no_absorptance_is_asked_as_a_door_is():
+    d = copy()
+    d["types"]["ht"] = {"name": "Roof Hatch: 900", "category": "Doors", "u_w_m2k": 3.0,
+                        "shgc": None, "absorptance": None}
+    roof = [f for f in d["spaces"][0]["faces"] if f["side"] == "top"][0]
+    roof["openings"] = [{"element": 31, "kind": "door", "type": "ht", "area_m2": 0.81}]
+    t = T.read(d)
+    assert [a["input"] for a in B.needs(t, PROJECT, {"Office": OFFICE})] == ["door_absorptance"]
+    space = B.run(t, dict(PROJECT, door_absorptance=0.6), {"Office": OFFICE})["spaces"][0]
+    assert space["status"] == "ok", space["why"]
+    assert any(c["name"] == "Roof Hatch: 900 (31)" for c in space["cooling"]["components"])
+
+
 def test_review_i1_the_coil_block_carries_the_outdoor_air():
     r = B.run(T.read(ROOM), PROJECT, {"Office": OFFICE})
     b = r["building"]
@@ -612,6 +625,11 @@ def test_seam_calculates_and_keeps_the_run():
         assert "Office 01" not in got["said"]                  # never the rows
         assert H.NOT_HAP in got["said"] and "compliant" not in got["said"].lower()
         assert got["saved"] and got["saved"].startswith(tmp)
+        # AND THE PAGE'S OWN WORDS (2026-12-22): one short line, for the modeller.
+        page = got["page"]
+        assert page.startswith("1 Space calculated.") and " kW" in page, page
+        assert "\n" not in page and len(page) < 300 and "D-33" not in page, page
+        assert "Give them as inputs" not in page and "engineer approves" in page, page
 
 
 def test_seam_asks_and_calculates_nothing():
@@ -624,6 +642,7 @@ def test_seam_asks_and_calculates_nothing():
                                    project="project-a")
         assert [a["input"] for a in got["asked"]] == ["room_dry_bulb_c"]
         assert got["result"] is None and "Nothing was calculated" in got["said"]
+        assert got["page"] == "Nothing was calculated - 1 value is still needed, listed on this page."
         assert not [f for f in _files(tmp) if f.endswith(".json") and ".loads" in f]
 
 
@@ -672,6 +691,7 @@ def test_seam_5b333_a_run_is_kept_only_while_keep_says_so():
         except TypeError as no_keep:                        # the old seam takes no keep
             gone = {"saved": "", "said": "no keep: %s" % no_keep}
         assert gone["saved"] is None and "NOT KEPT" in gone["said"], gone["said"]
+        assert "NOT KEPT" in gone["page"], gone["page"]
         assert not B.runs("project-a")
         kept = brain.building_loads(json.dumps(ROOM), inputs, project="project-a",
                                     keep=lambda save: (True, save()))

@@ -296,6 +296,19 @@ def delete(name, home=None):
 
 # ---------------------------------------------------------------- fill
 
+def value_line(name, text):
+    """One value as a line of revit_change's `values` that reads back exactly
+    (heron_fragment_values._values_array). Trimmed unless in double quotes, so
+    a value with spaces at its edges or a quote mark in it is quoted, and one
+    of several lines is quoted with its own quote marks written as \\"."""
+    text = str(text)
+    if "\n" in text or "\r" in text:
+        text = '"%s"' % text.replace('"', '\\"')
+    elif '"' in text or text != text.strip():
+        text = '"%s"' % text
+    return "%s=%s" % (name, text)
+
+
 def fill(command, given=None):
     """The command's values with its inputs put in, as revit_change's
     `values` text: one "name=value" per line. An input not given takes its
@@ -321,11 +334,7 @@ def fill(command, given=None):
     lines = []
     for entry in command.get("values") or []:
         text = PLACEHOLDER.sub(lambda m: chosen[m.group(1)], entry["value"])
-        # TRIMMED UNLESS IN DOUBLE QUOTES - revit_change's own rule - so a
-        # value whose edges are spaces is quoted to keep them.
-        if text != text.strip():
-            text = '"%s"' % text
-        lines.append("%s=%s" % (entry["name"], text))
+        lines.append(value_line(entry["name"], text))
     return "\n".join(lines)
 
 

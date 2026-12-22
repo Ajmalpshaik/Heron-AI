@@ -331,6 +331,8 @@ KEPT_BUT_ASKED_AND_DECLINED = dict(KEPT, asked=True, kept=False)
 DISCARDED_BUT_KEPT = dict(DISCARDED, kept=True)
 DISCARDED_BUT_APPLIED = dict(DISCARDED, applied=True)
 
+NOTHING_MOVED = "a move Revit took that moved nothing"
+
 # revit_apply_move (row 5b-1563): what the add-in answers a move it made.
 MOVE_OK = dict(MODEL, ok=True, moved=3, category="Ducts", distance="300 mm east",
                undoEntry="Heron: move elements", warnings=0)
@@ -973,6 +975,8 @@ def build_cases(module, core):
              setup=approved, kind="move"),
         Case("a move with some elements held back, kept", M, "KEPT", {},
              dict(MOVE_OK, blocked=1, partly=1), setup=approved, kind="move"),
+        Case(NOTHING_MOVED, M, "KEPT", {}, dict(MOVE_OK, moved=0, blocked=3),
+             setup=approved, kind="move"),
         Case("nothing waiting to be approved, at revit_apply_move", M, "REFUSED", {},
              MOVE_OK, setup=unapproved, kind="move"),
         Case("no Revit session, at revit_apply_move", M, "NOT RUN", {}, MOVE_OK,
@@ -1150,6 +1154,14 @@ def never_more_than_known(stage, core, cases, replies):
                                       and c.word == "KEPT"),
           "KEPT is said only of a reply whose own verdict is `kept` - found %r"
           % (only_kept,))
+    # NOTHING MOVED IS NEVER SENT TO CTRL+Z (2026-12-22): it may take back the
+    # modeller's own last work.
+    moves = dict((c.name, replies[c]) for c in cases if c.door == MOVE_TOOL)
+    check("do not press Ctrl+Z" in moves[NOTHING_MOVED]
+          and "puts this back" not in moves[NOTHING_MOVED]
+          and "One Ctrl+Z in Revit puts this back" in
+          moves["a move with some elements held back, kept"],
+          "a move that moved nothing is not said to be put back by Ctrl+Z - one that did is")
     running = [c for c in cases if c.kind == "running"]
     check(running and all("again" in replies[c].split("\n")[1] for c in running
                           if len(replies[c].split("\n")) > 1),

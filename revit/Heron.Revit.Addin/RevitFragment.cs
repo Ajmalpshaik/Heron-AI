@@ -1496,9 +1496,12 @@ namespace Heron.Revit.Addin
                     groupKept = apply && group.GetStatus() == TransactionStatus.Committed;
 
                     // D-138: THE GRANT IS GIVEN HERE AND NOWHERE ELSE - after the
-                    // modeller pressed the third link in Revit and this change
-                    // was kept. Nothing in the request can reach this line.
-                    if (apply && answered == RestOfJob) GiveTheGrant(client, grantKey, name);
+                    // modeller pressed the third link in Revit and Revit said this
+                    // change was kept: KeepAndWatch's null is a keep nobody
+                    // confirmed, and the rest of a job is not kept unasked on
+                    // it. Nothing in the request can reach this line.
+                    if (apply && keptNote != null && answered == RestOfJob)
+                        GiveTheGrant(client, grantKey, name);
                 }
             }
 
@@ -1827,20 +1830,20 @@ namespace Heron.Revit.Addin
         }
 
         /// <summary>
-        /// A grant ended inside a run: logged, and taken off the ribbon at once.
+        /// A grant ended inside a run: logged, and no longer watched.
         /// Nothing when there was none to end.
         /// </summary>
         private static void GrantEnded(string why, string grantedAt)
         {
             if (grantedAt == null) return;
             HeronApplication.Log(HeronKeepGrant.EndedLine(why, grantedAt));
-            HeronApplication.RepaintAskToKeep();
+            HeronApplication.WatchKeepGrant();
         }
 
         /// <summary>
         /// D-138: the modeller pressed the third link and the change was kept,
         /// so this chat's next changes to this model are kept without the box.
-        /// The ribbon says so until the grant ends.
+        /// Heron's Settings says so until the grant ends.
         /// </summary>
         private static void GiveTheGrant(string client, string grantKey, string name)
         {
@@ -1850,7 +1853,7 @@ namespace Heron.Revit.Addin
                     + HeronKeepGrant.Session.GrantedAt + " by the modeller, on '"
                     + RevitDispatcher.Clean(name) + "', to chat " + client + ".");
             }
-            HeronApplication.RepaintAskToKeep();
+            HeronApplication.WatchKeepGrant();
         }
 
         /// <summary>The most ids sent for one list named in `sendIds` (D-158).</summary>
@@ -2085,7 +2088,7 @@ namespace Heron.Revit.Addin
         ///
         /// D-138 ADDS A THIRD LINK when `offerRest` - "Keep, and keep the rest
         /// of this job without asking" - answered RestOfJob, which keeps like
-        /// Keep and lets Run give the grant. Never for a DRAFT's one run or a
+        /// Keep and lets Run give the grant. Never for a tool being tried once or a
         /// publish. `askedAgain`, when a grant was in play, is said in the box.
         /// `waitsForKeep` is SaveWaitsForKeep's sentence for a save the run
         /// asked to be made after the box, or null - a publish is told that
@@ -2093,7 +2096,7 @@ namespace Heron.Revit.Addin
         /// (row 5b-1824).
         /// </summary>
         private static string AskTheModeller(UIApplication app, Document target, string name,
-                                             bool neverProved, bool sendsOut,
+                                             bool triedOnce, bool sendsOut,
                                              RevitChangedSet changed, bool offerRest,
                                              string askedAgain, string waitsForKeep,
                                              out bool refreshed, out Func<bool> putBack)
@@ -2107,7 +2110,7 @@ namespace Heron.Revit.Addin
 
             // WHETHER TO ASK IS REVIT'S WHOLE COUNT - a view or a type made is a
             // change too. What can be SHOWN is the narrower list below.
-            if (!neverProved
+            if (!triedOnce
                 && !HeronKeepQuestion.Asks(changed.Added.Count, changed.Changed.Count,
                                            changed.Deleted))
             {
@@ -2194,14 +2197,14 @@ namespace Heron.Revit.Addin
             {
                 var box = new TaskDialog(HeronKeepQuestion.Title)
                 {
-                    MainInstruction = HeronKeepQuestion.Headline(shown, neverProved),
+                    MainInstruction = HeronKeepQuestion.Headline(shown, triedOnce),
                     MainContent = HeronKeepQuestion.Content(
                         shown, target.Title, changed.Added.Count, changed.Changed.Count,
                         changed.Deleted,
                         HeronKeepQuestion.OnScreen(added.Count, altered.Count, inFront,
                                                    addedShown, alteredShown,
                                                    isolatedIn != null, cameraBack != null),
-                        sendsOut, neverProved, refreshed, waitsForKeep)
+                        sendsOut, triedOnce, refreshed, waitsForKeep)
                         + (string.IsNullOrEmpty(askedAgain) ? "" : "\n\n" + askedAgain),
                     AllowCancellation = true,
                     CommonButtons = TaskDialogCommonButtons.None,
@@ -6597,7 +6600,7 @@ namespace Heron.Revit.Addin
                                 + "not say which is meant. "
                                 + (numbered.Count == narrowed.Count
                                       ? "Name the sheet by its number: " + string.Join(", or ", numbered.ToArray()) + "."
-                                      : "Rename one.");
+                                      : "Give the element id of the one you mean, or rename one.");
                         return null;
                     }
                 }

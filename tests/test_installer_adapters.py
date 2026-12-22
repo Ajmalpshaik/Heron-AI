@@ -118,6 +118,20 @@ def main():
           "while the sentence shown to a person still comes from both, "
           "which is what a person would have seen")
 
+    print("\nA question's answer is UTF-8 at both ends")
+    # An Addins folder under a user name outside ASCII came back damaged while
+    # PowerShell wrote in the console's old code page.
+    ask = text[at(text, "internal static Result Ask("):]
+    ask = ask[:at(ask, "internal static Result Run(")]
+    check("[Console]::OutputEncoding = New-Object System.Text.UTF8Encoding $false" in ask,
+          "PowerShell is asked to write UTF-8, with no mark before the JSON")
+    check("new UTF8Encoding(false)" in ask, "and the answer is read as UTF-8")
+    check("start.StandardOutputEncoding = reads;" in text
+          and "start.StandardErrorEncoding = reads;" in text,
+          "on both streams")
+    check('Run(new[] { "-Command"' not in text and text.count("PowerShellRunner.Ask(") == 2,
+          "both questions go that way, and no -Command goes round it")
+
     print()
     if FAILURES:
         print("FAILED (%d)" % len(FAILURES))

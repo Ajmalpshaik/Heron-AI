@@ -147,13 +147,15 @@ FORM_COUNT = re.compile(r"^\s+formCount\s+(\d+)\s*$", re.MULTILINE)
 #: is what Revit's journal names the box by. The first is a PROVEN
 #: capability's; the second a DRAFT's one run (D-119), for any name.
 KEEP_HEADLINE = "Keep what Heron just did?"
-KEEP_HEADLINE_DRAFT = r"'[^\"]*' has never been proved\. Keep what it did\?"
+# "is being tried once" since 2026-12-22 (row 5b-2302); a journal written before
+# then holds the older words, and is still read.
+KEEP_HEADLINE_TRY = r"'[^\"]*' (?:is being tried once|has never been proved)\. Keep what it did\?"
 KEEP_LINK = "Keep it"
 #: D-138's third link - it keeps too, and lets the rest of the job be kept
 #: without the box. HeronKeepGrant.KeepRestLink holds the same words.
 KEEP_REST_LINK = "Keep, and keep the rest of this job without asking"
 KEEPS = (KEEP_LINK, KEEP_REST_LINK)
-_HEADLINES = r"(%s|%s)" % (re.escape(KEEP_HEADLINE), KEEP_HEADLINE_DRAFT)
+_HEADLINES = r"(%s|%s)" % (re.escape(KEEP_HEADLINE), KEEP_HEADLINE_TRY)
 BOX_SHOWN = re.compile(r'\bTaskDialog\s+"%s"' % _HEADLINES)
 BOX_ANSWER = re.compile(r'"TaskDialogResult"\s*,\s*"%s"\s*,\s*(?:"([^"]*)")?' % _HEADLINES)
 _QUOTED = re.compile(r'"([^"]*)"')
