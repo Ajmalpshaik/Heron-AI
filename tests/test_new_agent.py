@@ -151,9 +151,10 @@ def main():
     # derived now.
     #
     # So: NAME a built agent, DERIVE an unbuilt one.
-    code, said = run(["HERON-DEV-QA-016"])
+    # (HERON-DEV-QA-016 until D-251 retired it; that built agent's file went.)
+    code, said = run(["HERON-DEV-SEC-009"])
     check(code == 1, "an agent already built exits 1")
-    check("already built" in said and "heron_qa.py" in said,
+    check("already built" in said and "heron_security.py" in said,
           "and names the file that claims it")
 
     print("\n3. a module that already exists is refused")
