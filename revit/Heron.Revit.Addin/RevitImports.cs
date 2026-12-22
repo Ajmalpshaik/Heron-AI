@@ -54,9 +54,11 @@ namespace Heron.Revit.Addin
     /// count those after the fact, so the answer says the count is of
     /// UNEXPLODED imports and does not pretend to a total.
     ///
-    /// This is the same discipline as the redundant rooms in RevitRooms.cs:
-    /// naming what a tool cannot see is worth more than a number that reads
-    /// like a survey and is not one.
+    /// Naming what a tool cannot see is worth more than a number that reads
+    /// like a survey and is not one. (This named the redundant rooms in
+    /// RevitRooms.cs as the same case until 2026-12-22. They are told apart
+    /// from rooms not enclosed since 2026-12-21; an exploded import still
+    /// cannot be told from drawn lines.)
     ///
     /// NOTHING IS IMPORTED
     /// ---------------------
