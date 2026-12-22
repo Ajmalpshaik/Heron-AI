@@ -196,9 +196,9 @@ def releases():
     were wrong with that. check-compile does NOT declare one: its
     ALL_VERSIONS IS heron_dotnet.RELEASES, by identity, and
     tests/test_dotnet.py asserts it. And the count was scoped to tools/,
-    where the declarations are not: brain/heron_fragment.py,
-    brain/heron_packages.py and mcp/server/heron_register.py each type the
-    same eight years as REVIT_VERSIONS.
+    where the declarations are not: brain/heron_fragment.py and
+    mcp/server/heron_register.py each type the same eight years as
+    REVIT_VERSIONS (as brain/heron_packages.py did, until D-251 retired it).
 
     So it was FIVE declarations, one home and four copies, and nothing
     compared four of them - under Golden Rule 4, "never break a working

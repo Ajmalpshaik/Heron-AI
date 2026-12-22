@@ -2021,8 +2021,8 @@ The user should be able to say: *"Install this capability."* The Package Manager
 > `platform/heron-products.json` ([D-93](DECISIONS.md)) and ticked per Revit tab in the installer
 > ([D-89](DECISIONS.md)); Heron's Python packages are pinned in `requirements-lock.txt`; the two optional
 > search add-ons are installed by hand ([WHAT-TO-INSTALL](WHAT-TO-INSTALL.md)). The Package Manager's
-> resolver, `brain/heron_packages.py`, is DRAFT: it works out an install order and refuses to guess one
-> ([06 §10](06-heron-platform.md)). OCR, document and image analysis, speech, GraphRAG and other BIM
+> resolver, `brain/heron_packages.py`, was DRAFT: it worked out an install order and refused to guess one
+> ([06 §10](06-heron-platform.md)); [D-251](decisions/D-251.md) retired it on 2026-12-22, as nothing called it. OCR, document and image analysis, speech, GraphRAG and other BIM
 > platforms are not built. One provider adapter, a local Ollama, is built and nothing uses it
 > ([37](37-the-provider-adapter.md)).
 

@@ -288,8 +288,8 @@ User says *"Install this capability."* The Package Manager resolves dependencies
 > [`platform/heron-products.json`](../platform/heron-products.json)
 > ([D-93](DECISIONS.md#d-93--the-product-list-is-a-manifest-read-as-data-never-a-list-written-into-the-installer)).
 > Heron's Python packages are pinned in [`requirements-lock.txt`](../requirements-lock.txt). The
-> Package Manager's resolver is a DRAFT module, [`heron_packages.py`](../brain/heron_packages.py). It
-> works out an install order and refuses to guess one. No marketplace exists.
+> Package Manager's resolver, `heron_packages.py`, which worked out an install order and refused to guess
+> one, was retired on 2026-12-22 by [D-251](decisions/D-251.md), as nothing called it. No marketplace exists.
 
 ---
 

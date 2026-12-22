@@ -1191,8 +1191,10 @@ Determines correct API, namespace, method, version changes, deprecated APIs, alt
 > DRAFT) knows no Revit API of its own. It frames the question for the host - which releases, what each
 > stopped shipping, what transaction the operation needs - and refuses an answer that names a member a
 > requested release removed. The record of API changes is
-> [`heron_apichanges.py`](../brain/heron_apichanges.py). Writing a novel operation is the host's
-> (`HERON-DEV-RAP-007`, [D-80](DECISIONS.md)). No MCP tool reaches either.
+> `heron_apichanges.py`. Writing a novel operation is the host's
+> (`HERON-DEV-RAP-007`, [D-80](DECISIONS.md)). No MCP tool reaches either. **2026-12-22:**
+> `heron_apichanges.py` was retired and its code removed by [D-251](decisions/D-251.md); the record is
+> `tools/api-surface/changes.json`, which [`tools/api-changes.py`](../tools/api-changes.py) writes.
 
 ## 47. Code Review Agent
 

@@ -289,9 +289,8 @@ def main():
 
     print()
     print("IT IS NOT THE GATES FILE, and invents no gate")
-    # brain/heron_qa.py parses gates.yml for the word python followed by a
-    # path under tools/. release.yml is not that file, and a step here that
-    # looked like a gate would read as one that decides something.
+    # The gates are gates.yml's. release.yml is not that file, and a step here
+    # that looked like a gate would read as one that decides something.
     invented = re.findall(r"python\s+tools/(check-[a-z-]+)\.py", workflow)
     check(not invented,
           "no step here looks like a gate: %s"

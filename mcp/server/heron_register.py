@@ -78,7 +78,7 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 
 import heron_flags as FLG                                      # noqa: E402
 
-# D-05's table, as heron_fragment.py and heron_packages.py carry it. An
+# D-05's table, as heron_fragment.py carries it. An
 # unlisted release is an error, never a guess.
 REVIT_VERSIONS = ("2020", "2021", "2022", "2023", "2024", "2025", "2026",
                   "2027")
