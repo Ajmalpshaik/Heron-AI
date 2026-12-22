@@ -762,6 +762,21 @@ def main():
                   "%d characters of %d" % (nasty.characters, len(INJECTION)))
         finally:
             store.close()
+        print()
+        print("a command line it cannot use is refused in words, before a store is opened")
+        for argv, words in ((["select ducts", "--revit"], "--revit needs a value"),
+                            (["select ducts", "--path", "--full"], "--path needs a value"),
+                            (["select ducts", "--path", "xyz"], "'xyz' is not a path"),
+                            (["select ducts", "--realese", "2024"], "not an option here")):
+            said, real = io.StringIO(), sys.stdout
+            sys.stdout = said
+            try:
+                code = CONTEXT.main(argv)
+            finally:
+                sys.stdout = real
+            check(code == 2 and words in said.getvalue(),
+                  "%s: %r" % (" ".join(argv[1:]), said.getvalue().strip()))
+
     finally:
         shutil.rmtree(home, ignore_errors=True)
 
