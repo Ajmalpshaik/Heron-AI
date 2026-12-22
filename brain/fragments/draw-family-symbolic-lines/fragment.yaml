@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-FAM-012
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,10 @@ semantic-identity: "draw symbolic lines - a 2D plan or elevation symbol - in the
 kind: action
 domain: revit.families
 capability: DRAW_FAMILY_SYMBOLIC_LINES
-version: 1
+# VERSION 2 (2026-12-22): a small arc is an arc. Version 1 refused a circle under
+# about 0.55 mm radius, which Revit draws (FRAGMENT-ISSUES row 5b-2313, fixed in
+# DRAW_FAMILY_FILLED_REGION first). The proof below is version 1's. NOT RUN.
+version: 2
 source: OFFICIAL
 risk: MODIFY
 

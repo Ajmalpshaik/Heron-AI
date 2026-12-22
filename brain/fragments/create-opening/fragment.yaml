@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-ELE-010
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -19,7 +19,12 @@ capability: CREATE_OPENING
 # Asked for in the modeller's words "put a 1200 x 800 opening in this wall at
 # 900 above the floor" - Revit's Opening > Wall. Version 3 sent a wall to the
 # floor-and-roof call. DRAFT until version 4 is proved on a real model.
-version: 4
+# VERSION 5 (2026-12-22): a small arc is an arc in `shape`. Version 4 refused a
+# circle under about 0.55 mm radius, which Revit draws (FRAGMENT-ISSUES row
+# 5b-2313, fixed in DRAW_FAMILY_FILLED_REGION first). Only an opening in a
+# family's own template wall or ceiling reads `shape`; walls, floors and beams
+# are as in version 4. The proof below is version 4's. NOT RUN.
+version: 5
 source: OFFICIAL
 risk: MODIFY
 
