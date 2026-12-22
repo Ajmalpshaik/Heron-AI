@@ -207,6 +207,8 @@ Code's user settings - and the two flags in [`Arguments.cs`](Heron.Installer.Cli
 
 **No question for a tool that only reads** (D-210 item 4, 2026-12-22). The build writes `hooks/hooks.json` and `hooks/read-only-tools.json` from the read-only labels the server itself serves, and the script answers *allow* for a name on that list and nothing at all for any other - so a change, an unknown tool or a fault is asked about as before, and the Changes switch, *Ask to Keep* and Revit's Undo are untouched. A tool labelled read-only that can do more stops the build. `tests/test_build_plugin.py` section 13 holds it. **Not yet seen in Claude Code on a PC.** A Heron that Setup added without the plugin still asks: that part is the owner's choice.
 
+**Ten chat tests** stand in [`evals/`](Heron.Plugin/evals/README.md): what a modeller types, and what a good answer must and must not do, against canned Heron answers. `python tools/build-plugin.py --with-evals` builds them into `dist/heron-plugin-evals/`, never the published folder. **Not run yet**: each run is a real Claude chat on the owner's allowance, so he runs them by hand. [`tests/test_plugin_evals.py`](../tests/test_plugin_evals.py) checks the files.
+
 ### `policy` — BUILT 2026-11-17, NOT RUN on a domain
 
 **Group Policy templates for an office's IT** - [`Heron.admx`](policy/Heron.admx) and

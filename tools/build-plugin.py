@@ -12,6 +12,9 @@ Build Heron's chat side as a Claude Code plugin folder. It publishes nothing.
     python tools/build-plugin.py                  writes dist/heron-plugin/
     python tools/build-plugin.py --out <folder>   writes <folder>/heron-plugin/
     python tools/build-plugin.py --list           says what would go in, writes nothing
+    python tools/build-plugin.py --with-evals     the same plugin with its chat tests,
+                                                  in dist/heron-plugin-evals/ - never
+                                                  the folder that is published
 
 WHY THIS EXISTS
 ---------------
@@ -90,6 +93,18 @@ WHAT GOES IN, AND WHERE EACH PART COMES FROM
                                         each job skill as `allowed-tools`, for a
                                         PC where the hook cannot start. The
                                         script is platform/Heron.Plugin's.
+
+THE CHAT TESTS (--with-evals)
+-----------------------------
+platform/Heron.Plugin/evals holds what a modeller might type and what a good
+answer must do, with canned Heron answers in the place of a Revit. Claude Code
+runs them with `claude plugin eval`, which spends the account's allowance, so
+nothing here runs them. They go into a build of their own folder,
+heron-plugin-evals, with two things read from the server as it is now: the
+real description and inputs of each tool that has a canned answer
+(evals/mocks/heron/_tools.json), and the rules every Heron chat is given when
+it starts, as each case's `append_system_prompt` - a canned server gives none.
+This build needs the MCP SDK; the plugin's own build does not.
 
 LEFT OUT, AND WHY
 -----------------
@@ -183,6 +198,12 @@ GENERATED = (".claude-plugin", "agents", SKILLS_OUT, HOOKS_OUT)
 HOOK_SCRIPT = "allow_read_only.py"
 HOOK_LIST = "read-only-tools.json"
 HOOK_SECONDS = 10
+
+# The chat tests, and the folder a build that carries them is given. ANOTHER
+# FOLDER, NOT A FLAG ON THE SAME ONE: what is published is FOLDER, so a build
+# with tests in it can never be sitting where the release looks.
+EVALS = "evals"
+EVALS_FOLDER = "heron-plugin-evals"
 
 # A tool's name as the server registers it. The matcher is a regular
 # expression, so a name that could mean anything else in one is refused.
@@ -354,6 +375,65 @@ def hook_files(prefix, names):
         "tools": [prefix + name for name in names],
     }
     return hooks, listed
+
+
+def served_tools(names):
+    """
+    The server's own listing of `names`, as a host is given it. The server's
+    file is loaded, not started: every tool is listed, on any system, and
+    nothing reaches a Revit.
+    """
+    _tool_registry()
+    try:
+        import asyncio
+        import heron_mcp_server
+        listed = asyncio.run(heron_mcp_server.server.list_tools())
+    except ImportError as exc:
+        raise Refused("the chat tests carry each tool's real description, which "
+                      "is read through the MCP SDK: %s" % exc)
+    found = dict((tool.name, tool.model_dump(mode="json", by_alias=True,
+                                             exclude_none=True))
+                 for tool in listed)
+    missing = sorted(set(names) - set(found))
+    if missing:
+        raise Refused("the chat tests have an answer for %s, and Heron serves no "
+                      "tool of that name" % ", ".join(missing))
+    return [found[name] for name in sorted(names)]
+
+
+def chat_rules():
+    """The words every Heron chat is given before its first tool call."""
+    _tool_registry()
+    import heron_brain
+    try:
+        return heron_brain.host_instructions()
+    except heron_brain.BrainUnavailable as why:
+        raise Refused("the rules every Heron chat is given cannot be read: %s" % why)
+
+
+def add_evals(stage, server):
+    """Copy the chat tests into `stage`, with what is read from the server."""
+    source = os.path.join(ROOT, TEMPLATE, EVALS)
+    target = os.path.join(stage, EVALS)
+    shutil.copytree(source, target, ignore=shutil.ignore_patterns("results"))
+    mocked = set()
+    rules = json.dumps(chat_rules(), ensure_ascii=False)
+    for base, _dirs, names in os.walk(target):
+        if os.path.basename(base) == server \
+                and os.path.basename(os.path.dirname(base)) == "mocks":
+            mocked.update(n[:-3] for n in names if n.endswith(".md"))
+        if "prompt.md" not in names:
+            continue
+        path = os.path.join(base, "prompt.md")
+        with io.open(path, encoding="utf-8") as handle:
+            text = handle.read()
+        if not text.startswith("---\n") or "\nappend_system_prompt:" in text:
+            raise Refused("%s has no frontmatter, or says append_system_prompt "
+                          "itself - the build writes it" % path)
+        with io.open(path, "w", encoding="utf-8", newline="\n") as handle:
+            handle.write("---\nappend_system_prompt: %s\n%s" % (rules, text[4:]))
+    _write_json(os.path.join(target, "mocks", server, "_tools.json"),
+                {"tools": served_tools(mocked)})
 
 
 def left_out(rel):
@@ -564,9 +644,10 @@ def _write_json(path, doc):
         handle.write(json.dumps(doc, indent=2, ensure_ascii=False) + "\n")
 
 
-def build(out_dir):
-    """Build <out_dir>/heron-plugin. Returns (path, version, file count).
-    Everything that can refuse runs before anything is written."""
+def build(out_dir, evals=False):
+    """Build <out_dir>/heron-plugin - or, with `evals`, the same plugin and its
+    chat tests in <out_dir>/heron-plugin-evals. Returns (path, version, file
+    count). A refusal leaves the last good build in its place."""
     version = manifest_version()
     manifest = plugin_manifest(version)
     server, mcp = mcp_entry()
@@ -586,12 +667,13 @@ def build(out_dir):
                       "plugin does not carry" % script)
     skills = job_skills(prefix, reads)
 
-    target = os.path.join(out_dir, FOLDER)
+    folder = EVALS_FOLDER if evals else FOLDER
+    target = os.path.join(out_dir, folder)
     if os.path.exists(target) and not _previous_build(target):
         raise Refused("%s exists and is not a plugin folder this tool built - move "
                       "it, and build again. Nothing was written." % target)
 
-    stage = os.path.join(out_dir, "." + FOLDER + ".building")
+    stage = os.path.join(out_dir, "." + folder + ".building")
     if os.path.exists(stage):
         shutil.rmtree(stage)
     os.makedirs(stage)
@@ -618,10 +700,13 @@ def build(out_dir):
         _write_json(os.path.join(stage, HOOKS_OUT, "hooks.json"), hooks)
         _write_json(os.path.join(stage, HOOKS_OUT, HOOK_LIST), listed)
 
+        if evals:
+            add_evals(stage, server)
+
         for sid, text, _listing in skills:
-            folder = os.path.join(stage, SKILLS_OUT, sid)
-            os.makedirs(folder)
-            with io.open(os.path.join(folder, "SKILL.md"), "w",
+            place = os.path.join(stage, SKILLS_OUT, sid)
+            os.makedirs(place)
+            with io.open(os.path.join(place, "SKILL.md"), "w",
                          encoding="utf-8", newline="\n") as handle:
                 handle.write(text)
 
@@ -659,6 +744,9 @@ def main():
                         help="the folder heron-plugin/ is written into (default: dist)")
     parser.add_argument("--list", action="store_true",
                         help="say what would go in and what is left out; write nothing")
+    parser.add_argument("--with-evals", action="store_true",
+                        help="also carry the chat tests, in a folder of their own "
+                             "(%s) - never the one that is published" % EVALS_FOLDER)
     args = parser.parse_args()
 
     try:
@@ -684,7 +772,7 @@ def main():
         out = args.out if os.path.isabs(args.out) else os.path.join(ROOT, args.out)
         if not os.path.isdir(out):
             os.makedirs(out)
-        target, version, count = build(out)
+        target, version, count = build(out, evals=args.with_evals)
     except (Refused, IOError, OSError) as exc:
         print("REFUSED: %s" % exc)
         return 1
@@ -697,6 +785,10 @@ def main():
           "is asked as before." % len(read_only_tools()))
     print("Longest path inside it: %d characters (%s)." % (length, rel))
     print("Check it with:  claude plugin validate %s" % target)
+    if args.with_evals:
+        print("\nThe chat tests are in it, and were NOT RUN. Running them spends this "
+              "account's\nClaude allowance:  claude plugin eval %s --ablation none "
+              "--runs 1" % target)
     print("\nNOTHING WAS PUBLISHED. This is a folder on this machine; installing it on")
     print("a modeller's PC is section 8 of docs/work-notes/plans/claude-code-plugin-2026-11-27.md.")
     return 0
