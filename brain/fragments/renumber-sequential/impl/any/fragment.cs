@@ -1,6 +1,20 @@
-// NOT STANDALONE. Assumes `elements`, `parameterName`, `prefix`, `startAt`,
-// `existingValues` and `width` (version 3) are in scope; leaves `renumbered`,
-// `refused`, `ambiguous`, `collisions` and `widthRefused` (version 3) behind.
+// NOT STANDALONE. Assumes `doc` (version 4), `elements`, `parameterName`,
+// `prefix`, `startAt`, `existingValues` and `width` (version 3) are in scope;
+// leaves `renumbered`, `refused`, `ambiguous`, `collisions`, `widthRefused`
+// (version 3) and `heldElsewhere` (version 4) behind.
+//
+// VERSION 4 (2026-12-22) - A NUMBER ANOTHER ELEMENT ALREADY HOLDS IS SAID.
+// Version 3 could write one in silence, two ways. With `existingValues` empty
+// nothing outside the batch was looked at. And a number the batch itself held
+// was taken off the list whole, so where a door outside held it as well, a
+// second door got it and the reply read clean. Now:
+//   - `existingValues` is COUNTED: a number listed twice and held once in the
+//     batch is still taken, and refuses the batch as before.
+//   - every number written is looked for on the elements of the same category
+//     that were NOT renumbered, and `heldElsewhere` names each one found and
+//     who holds it. SAID, NOT REFUSED: a number that repeats on another level
+//     is a mistake on one job and the scheme on the next, and which numbers
+//     refuse the batch is what `existingValues` is for (below).
 //
 // VERSION 3 (2026-11-07, row 5b-215) - THE NUMBER CAN BE ZERO-PADDED. Version 2
 // wrote the bare number, so one call could not give "Office 01" to "Office 09"
@@ -42,8 +56,17 @@ var renumbered = 0;
 var refused = new List<ElementId>();
 var ambiguous = new List<ElementId>();
 var collisions = new List<string>();
+var heldElsewhere = new List<string>();
 
-var taken = new HashSet<string>(existingValues ?? new List<string>());
+// VERSION 4 - how many times each number is listed, not only that it is.
+var taken = new Dictionary<string, int>();
+foreach (var listed in existingValues ?? new List<string>())
+{
+    if (string.IsNullOrEmpty(listed)) continue;
+    int times;
+    taken.TryGetValue(listed, out times);
+    taken[listed] = times + 1;
+}
 
 // VERSION 3 - the digits, zero-padded to `width`, never cut.
 string widthRefused = null;
@@ -96,16 +119,20 @@ foreach (var element in (widthRefused == null ? elements : new List<Element>()))
     planned.Add(new KeyValuePair<Element, string>(element, value));
 }
 
-// Its own batch is not a clash with itself.
+// Its own batch is not a clash with itself - one off the count for each element
+// of the batch holding it, so a number held outside as well stays taken.
 foreach (var was in current.Values)
 {
-    if (!string.IsNullOrEmpty(was)) taken.Remove(was);
+    int times;
+    if (string.IsNullOrEmpty(was) || !taken.TryGetValue(was, out times)) continue;
+    if (times > 1) taken[was] = times - 1;
+    else taken.Remove(was);
 }
 
 var withinBatch = new HashSet<string>();
 foreach (var entry in planned)
 {
-    if (taken.Contains(entry.Value) || !withinBatch.Add(entry.Value))
+    if (taken.ContainsKey(entry.Value) || !withinBatch.Add(entry.Value))
     {
         collisions.Add(entry.Value);
     }
@@ -113,6 +140,7 @@ foreach (var entry in planned)
 
 if (collisions.Count == 0)
 {
+    var written = new Dictionary<string, ElementId>();
     foreach (var entry in planned)
     {
         var parameter = entry.Key.LookupParameter(parameterName);
@@ -130,7 +158,49 @@ if (collisions.Count == 0)
         // something else. A string does not snap, but a refusal that returns
         // true still has to be caught by looking.
         var stored = parameter.AsString();
-        if (stored == entry.Value) renumbered++;
+        if (stored == entry.Value) { renumbered++; written[entry.Value] = entry.Key.Id; }
         else refused.Add(entry.Key.Id);
+    }
+
+    // VERSION 4 - WHO ELSE HOLDS ONE OF THESE NUMBERS. Read after the writing,
+    // so an element Revit would not renumber counts with the number it kept.
+    // The same category only: a door and a window may both be 1.
+    var holders = new Dictionary<string, List<ElementId>>();
+    var numberedIds = new HashSet<ElementId>(written.Values);
+    var lookedIn = new HashSet<string>();
+    foreach (var entry in planned)
+    {
+        if (written.Count == 0) break;
+        var category = entry.Key.Category;
+        if (category == null) continue;
+        var isType = entry.Key is ElementType;
+        if (!lookedIn.Add(category.Id.ToString() + (isType ? " types" : ""))) continue;
+
+        var others = new FilteredElementCollector(doc).OfCategoryId(category.Id);
+        others = isType ? others.WhereElementIsElementType() : others.WhereElementIsNotElementType();
+        foreach (var other in others)
+        {
+            if (numberedIds.Contains(other.Id)) continue;
+            foreach (var held in other.GetParameters(parameterName)
+                                      .Where(p => p.StorageType == StorageType.String)
+                                      .Select(p => p.AsString())
+                                      .Distinct())
+            {
+                if (string.IsNullOrEmpty(held) || !written.ContainsKey(held)) continue;
+                if (!holders.ContainsKey(held)) holders[held] = new List<ElementId>();
+                holders[held].Add(other.Id);
+            }
+        }
+    }
+
+    const int named = 10;
+    foreach (var entry in planned)
+    {
+        List<ElementId> ids;
+        if (!holders.TryGetValue(entry.Value, out ids)) continue;
+        heldElsewhere.Add(string.Format("{0}: written on {1}, and {2} other element(s) of the same category "
+            + "already had it - {3}{4}", entry.Value, written[entry.Value], ids.Count,
+            string.Join(", ", ids.Take(named).Select(id => id.ToString())),
+            ids.Count > named ? " and " + (ids.Count - named) + " more" : ""));
     }
 }
