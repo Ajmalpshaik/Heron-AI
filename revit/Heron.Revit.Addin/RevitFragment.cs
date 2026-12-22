@@ -6600,7 +6600,7 @@ namespace Heron.Revit.Addin
                                 + "not say which is meant. "
                                 + (numbered.Count == narrowed.Count
                                       ? "Name the sheet by its number: " + string.Join(", or ", numbered.ToArray()) + "."
-                                      : "Rename one.");
+                                      : "Give the element id of the one you mean, or rename one.");
                         return null;
                     }
                 }
