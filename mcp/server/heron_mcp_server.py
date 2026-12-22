@@ -7282,9 +7282,11 @@ def heron_gaps(days: int = 0) -> str:
         lines.append("")
 
     if found["unnamed_fragment_runs"]:
-        lines.append("%d older run(s) cannot be attributed to a tool: Heron did "
-                     "not record which one until 2026-09-07. They are counted, "
-                     "not blamed." % found["unnamed_fragment_runs"])
+        # NOT "OLDER RUNS": a request refused before Revit ran it carries no
+        # name either, whatever its date.
+        lines.append("%d run(s) name no tool: they were refused before Revit ran them, "
+                     "or predate 2026-09-07, when the name was first kept. They are "
+                     "counted, not blamed." % found["unnamed_fragment_runs"])
         lines.append("")
 
     # WHEN THE KNOWLEDGE STORE COULD NOT BE READ, NOTHING WAS - so the sentence
