@@ -189,3 +189,8 @@ utterances:
   # SELECT_BY_PARAMETER_VALUE.
   - which title blocks are loaded in the model
   - list the title block types in the project
+  # ADDED 2026-12-22. "what families are loaded" reached
+  # SET_FAMILY_SWEEP_PROFILE, which changes the family, on lexical. Every
+  # family of the model at once is the fixed read `revit_families`; one
+  # category's families and types are here.
+  - what families are loaded
