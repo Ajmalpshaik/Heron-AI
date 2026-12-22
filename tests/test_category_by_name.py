@@ -232,6 +232,17 @@ def main():
           "isolate and hide ask the table first, then the name Revit shows")
     check('"unknown_category"' in shown[shown_at:shown_at + 400],
           "and a word neither knows is refused")
+    # AND THE PARAMETER READ, 2026-12-22: "read the door parameters" was refused.
+    read_path = os.path.join(ROOT, "revit", "Heron.Revit.Addin", "RevitParameters.cs")
+    with io.open(read_path, encoding="utf-8") as handle:
+        read = code_only(handle.read())
+    table_at = read.find("RevitOperations.ResolveCategory(category, out builtIn)")
+    shown_at = read.find("RevitFragment.CategoryByShownName(doc, category, out builtIn)")
+    check(0 <= read.find("RevitOperations.ActiveDocument(app)") < table_at < shown_at,
+          "the parameter read asks the table first, then the name Revit shows, in the open model")
+    check('"unknown_category"' in read[shown_at:shown_at + 400]
+          and "builtIn == BuiltInCategory.INVALID" in read[shown_at:shown_at + 400],
+          "and a word neither knows is refused there too")
 
     print()
     print("A parsed value that is no category is not one")
