@@ -75,6 +75,22 @@ WHAT GOES IN, AND WHERE EACH PART COMES FROM
                                         takes its skill with it at the next
                                         build, because every build is new.
 
+    hooks/hooks.json                    GENERATED: one hook that lets a tool
+    hooks/read-only-tools.json          which only reads run without a question
+    hooks/allow_read_only.py            each time (D-210 item 4). The list is
+                                        every tool heron_tools.annotations()
+                                        labels read-only - the label the server
+                                        serves - and is never typed. A tool that
+                                        can change the model, change what is
+                                        selected or shown, or keep something of
+                                        the modeller's stops the build if it is
+                                        ever labelled so. Anything not on the
+                                        list, and any fault in the hook, is
+                                        asked as before. The same list goes into
+                                        each job skill as `allowed-tools`, for a
+                                        PC where the hook cannot start. The
+                                        script is platform/Heron.Plugin's.
+
 LEFT OUT, AND WHY
 -----------------
 `revit/`, `platform/`, `tests/`, `tools/` and `.claude/` - the add-in comes
@@ -159,7 +175,18 @@ SKILL_NAME = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*\Z")
 
 # The folders the build writes itself. A shipped file under one of them would
 # be mixed into what the build generates, so it stops the build.
-GENERATED = (".claude-plugin", "agents", SKILLS_OUT)
+HOOKS_OUT = "hooks"
+GENERATED = (".claude-plugin", "agents", SKILLS_OUT, HOOKS_OUT)
+
+# The hook that answers for a tool that only reads, and the list it reads. The
+# script is a file of the template's; the other two are written by the build.
+HOOK_SCRIPT = "allow_read_only.py"
+HOOK_LIST = "read-only-tools.json"
+HOOK_SECONDS = 10
+
+# A tool's name as the server registers it. The matcher is a regular
+# expression, so a name that could mean anything else in one is refused.
+TOOL_NAME = re.compile(r"^[a-z][a-z0-9_]*\Z")
 
 VERSION_SHAPE = re.compile(r"^\d+\.\d+\.\d+([-+][0-9A-Za-z.-]+)?\Z")
 MD_LINK = re.compile(r"\]\(([^)\s]+)\)")
@@ -253,6 +280,82 @@ def tool_prefix(plugin, server):
     return "mcp__plugin_%s_%s__" % (plugin, server)
 
 
+def _tool_registry():
+    """mcp/server/heron_tools.py - the labels the server serves its tools with."""
+    server = os.path.join(ROOT, "mcp", "server")
+    if server not in sys.path:
+        sys.path.insert(0, server)
+    import heron_tools
+    return heron_tools
+
+
+def read_only_tools(registry=None):
+    """
+    Every tool the server labels read-only, sorted: the tools the modeller is
+    not asked about (D-210 item 4).
+
+    THE LABEL ALONE IS NOT TAKEN ON TRUST. It is worked out from the tool's
+    declared risk, and here that risk, what the tool keeps and what else it can
+    reach are asked again - so a label that came loose from them stops the
+    build, and never becomes a change nobody was asked about.
+    """
+    registry = registry or _tool_registry()
+    names = []
+    for name in sorted(registry.TOOLS):
+        label = registry.annotations(name)
+        if label.get("readOnlyHint") is not True:
+            continue
+        why = None
+        if registry.risk_of(name) >= registry.EXECUTE or registry.writes(name):
+            why = "its declared risk is %s" % registry.NAMES.get(
+                registry.risk_of(name), registry.risk_of(name))
+        elif label.get("destructiveHint") is not False:
+            why = "it is not labelled as doing no harm"
+        elif name in registry.KEEPS:
+            why = "it keeps something of the modeller's"
+        elif name in registry.ALSO_REACHES:
+            why = "it can reach a command of a higher risk"
+        elif not TOOL_NAME.match(name):
+            why = "its name is not lowercase letters, digits and underscores"
+        if why:
+            raise Refused("the tool %s is labelled read-only and %s. A tool that "
+                          "does more than read is always asked about - put the "
+                          "label right in mcp/server/heron_tools.py." % (name, why))
+        names.append(name)
+    if not names:
+        raise Refused("no tool is labelled read-only, so the plugin's hook would "
+                      "have nothing to answer for - mcp/server/heron_tools.py")
+    return names
+
+
+def hook_files(prefix, names):
+    """(hooks.json, the list) as the plugin carries them, from one list of names."""
+    hooks = {
+        "description": "Heron tools that only read are not asked about each time. "
+                       "Every other Heron tool is asked as before.",
+        "hooks": {"PreToolUse": [{
+            # ANCHORED, AND NAME BY NAME. The host tests a matcher like this
+            # anywhere in the name, so without ^ and $ a longer name would pass.
+            "matcher": "^%s(%s)$" % (prefix, "|".join(names)),
+            # `args`, so python is started directly: no shell, and so the same on
+            # a Windows PC with no Git Bash. No `onFailure`: a hook that fails
+            # leaves the host to ask, which is what a failure here must do.
+            "hooks": [{
+                "type": "command",
+                "command": "python",
+                "args": ["%s/%s/%s" % (PLUGIN_ROOT_VAR, HOOKS_OUT, HOOK_SCRIPT)],
+                "timeout": HOOK_SECONDS,
+            }],
+        }]},
+    }
+    listed = {
+        "about": "Generated by Heron's plugin build from the server's own "
+                 "read-only labels. Never edited by hand.",
+        "tools": [prefix + name for name in names],
+    }
+    return hooks, listed
+
+
 def left_out(rel):
     """True when `rel` (a path inside the workspace) is under LEFT_OUT."""
     first = rel.replace("\\", "/").split("/", 1)[0]
@@ -326,7 +429,7 @@ def _flat(value):
     return " ".join(str(value or "").split())
 
 
-def _skill_text(job, prefix):
+def _skill_text(job, prefix, reads):
     """
     One job's SKILL.md and the length of its listing words. Never the method
     itself: heron_method serves that, so the skill only says to ask for it.
@@ -366,6 +469,9 @@ def _skill_text(job, prefix):
         "name: %s" % sid,
         "description: %s" % json.dumps(description, ensure_ascii=False),
         "when_to_use: %s" % json.dumps(when, ensure_ascii=False),
+        # The same tools the plugin's hook answers for, and no other: for the
+        # turn this skill is used in, they are not asked about.
+        "allowed-tools: %s" % ", ".join(prefix + name for name in reads),
         "---",
         "",
         "# %s" % name,
@@ -397,11 +503,11 @@ def _ask(sid, prefix, staged):
             "Heron's own folder to work the job out." % (sid, tool))
 
 
-def job_skills(prefix):
+def job_skills(prefix, reads):
     """[(job id, SKILL.md text, listing length)], one per job heron_method lists."""
     out = []
     for job in jobs():
-        text, listing = _skill_text(job, prefix)
+        text, listing = _skill_text(job, prefix, reads)
         if REPO_TOOL_PREFIX in text:
             raise Refused("the skill %s names a tool %s... - a plugin's tools are "
                           "named %s..." % (job.id, REPO_TOOL_PREFIX, prefix))
@@ -472,7 +578,13 @@ def build(out_dir):
         if REPO_TOOL_PREFIX in text:
             raise Refused("the agent %s still names a tool %s... after the rewrite"
                           % (name, REPO_TOOL_PREFIX))
-    skills = job_skills(prefix)
+    reads = read_only_tools()
+    hooks, listed = hook_files(prefix, reads)
+    script = os.path.join(ROOT, TEMPLATE, HOOKS_OUT, HOOK_SCRIPT)
+    if not os.path.isfile(script):
+        raise Refused("%s is not there, so hooks.json would name a script the "
+                      "plugin does not carry" % script)
+    skills = job_skills(prefix, reads)
 
     target = os.path.join(out_dir, FOLDER)
     if os.path.exists(target) and not _previous_build(target):
@@ -500,6 +612,11 @@ def build(out_dir):
             with io.open(os.path.join(stage, "agents", name + ".md"), "w",
                          encoding="utf-8", newline="\n") as handle:
                 handle.write(text)
+
+        os.makedirs(os.path.join(stage, HOOKS_OUT))
+        shutil.copyfile(script, os.path.join(stage, HOOKS_OUT, HOOK_SCRIPT))
+        _write_json(os.path.join(stage, HOOKS_OUT, "hooks.json"), hooks)
+        _write_json(os.path.join(stage, HOOKS_OUT, HOOK_LIST), listed)
 
         for sid, text, _listing in skills:
             folder = os.path.join(stage, SKILLS_OUT, sid)
@@ -557,6 +674,8 @@ def main():
             found = jobs()
             print("  %s/<job>/SKILL.md, one per job heron_method lists (%d, from %s)"
                   % (SKILLS_OUT, len(found), JOBS_SRC.replace(os.sep, "/")))
+            print("  %s/, so %d tools that only read are not asked about each time"
+                  % (HOOKS_OUT, len(read_only_tools())))
             print("\nLeft out:")
             for rel, why in dropped:
                 print("  %-36s %s" % (rel, why))
@@ -574,6 +693,8 @@ def main():
     made = sorted(os.listdir(os.path.join(target, SKILLS_OUT)))
     print("Built the Heron plugin %s in %s - %d files." % (version, target, count))
     print("Skills: %d, one per job heron_method lists." % len(made))
+    print("Not asked about each time: the %d tools that only read. Every other tool "
+          "is asked as before." % len(read_only_tools()))
     print("Longest path inside it: %d characters (%s)." % (length, rel))
     print("Check it with:  claude plugin validate %s" % target)
     print("\nNOTHING WAS PUBLISHED. This is a folder on this machine; installing it on")
