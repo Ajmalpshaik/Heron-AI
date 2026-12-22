@@ -141,6 +141,16 @@ namespace Heron.BindingNote.TestHost
                   "an optional string is still refused - row 5b-227's other two");
             Check(HeronBindingNote.AbsentValue("double", "true") == null,
                   "an optional number is still refused - no number means 'not asked'");
+            // 2026-12-22: AN OPTIONAL LEVEL BINDS NULL, so SET_VIEW_UNDERLAY can
+            // be asked to clear the underlay - both levels left out.
+            Check(HeronBindingNote.AbsentValue("Level", "true") == "null",
+                  "an absent Level marked optional binds null");
+            Check(HeronBindingNote.AbsentValue("Level", null) == null,
+                  "a Level NOT marked optional is still refused - the level is the caller's to name");
+            Check(HeronBindingNote.AbsentValue("Level", "false") == null,
+                  "and so is one marked optional: false");
+            Check(HeronBindingNote.AbsentValue("IList<Level>", "true") == null,
+                  "and an optional list of levels is still refused");
             // 2026-11-01: ONE ELEMENT OR ONE DUCT-OR-PIPE SYSTEM TYPE MARKED
             // OPTIONAL BINDS NULL - TRACE_CONNECTIVITY with no start, ALIGN_ELEMENTS
             // with a typed height and no reference, CREATE_MEP_RUNS drawing cable

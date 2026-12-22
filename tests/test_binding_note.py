@@ -1028,6 +1028,13 @@ def _suite(handed, block):
         ({"name": "curtainSystemType", "type": "CurtainSystemType", "source": "request",
           "optional": "true"}, None, True),
         ({"name": "wallType", "type": "WallType", "source": "request"}, None, False),
+        # 2026-12-22: a level marked optional binds null, as the host's
+        # AbsentValue does (SET_VIEW_UNDERLAY cleared with no levels).
+        ({"name": "baseLevel", "type": "Level", "source": "request",
+          "optional": "true"}, None, True),
+        ({"name": "baseLevel", "type": "Level", "source": "request"}, None, False),
+        ({"name": "levels", "type": "IList<Level>", "source": "request",
+          "optional": "true"}, None, False),
         ({"name": "floorType", "type": "FloorType", "source": "request",
           "optional": "true"}, None, False),
     ]

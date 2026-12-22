@@ -392,8 +392,10 @@ def need_may_be_absent(entry):
 # half, merged in from CREATE_FAMILY_HOST_OPENING, names neither).
 # And since 2026-12-03 a curtain wall type or a curtain system type, to null -
 # REPORT_CURTAIN_WALL_TYPE version 3 reads one of the two (WN-67).
+# And since 2026-12-22 a level, to null - SET_VIEW_UNDERLAY clears the underlay
+# when both its levels are left out. No other card marks a level optional.
 ABSENT_BINDS = ("bool", "View", "IList<View>", "Element", "MEPSystemType", "IList<XYZ>",
-                "WallType", "CurtainSystemType")
+                "WallType", "CurtainSystemType", "Level")
 
 
 # The element lists HeronBindingNote.EmptyWhenAbsent binds empty - its switch,
