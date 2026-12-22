@@ -8,7 +8,7 @@ defaults:
   in: "Project2"
   write: true
   setup:
-    - select-by-category-name
+    - filter-elements-by-category
     - set-selection
   set:
     categoryName: "Walls"
@@ -21,7 +21,7 @@ jobs:
   - fragment: add-datum-leaders
     expect: addedOn
     keep-chain: true
-    setup: [select-by-categories]
+    setup: [filter-elements-by-category]
     setup-set: {categories: "Grids", inViewOnly: "FloorPlan: Level 1"}
     negative-setup-set: {categories: "Text Notes", inViewOnly: "FloorPlan: Level 1"}
     set: {view: "FloorPlan: Level 1", ends: "bubble"}
@@ -44,19 +44,19 @@ jobs:
 
   - fragment: copy-parameter-value
     expect: copied
-    setup: [select-by-category-name, set-selection, write-element-parameters]
+    setup: [filter-elements-by-category, set-selection, write-element-parameters]
     set: {categoryName: "Walls", inViewOnly: "FloorPlan: Level 1", parameterName: "Comments", value: "HERON-TEST-VALUE", fromName: "Comments", toName: "Mark"}
     negative-set: {categoryName: "Walls", inViewOnly: "FloorPlan: Level 1", parameterName: "Comments", value: "HERON-TEST-VALUE", fromName: "HERON_NO_SUCH_PARAMETER", toName: "Mark"}
 
   - fragment: edit-parameter-text
     expect: edited
-    setup: [select-by-category-name, set-selection, write-element-parameters]
+    setup: [filter-elements-by-category, set-selection, write-element-parameters]
     set: {categoryName: "Walls", inViewOnly: "FloorPlan: Level 1", parameterName: "Comments", value: "TEST", find: "", replaceWith: "", prefix: "HERON-", suffix: ""}
     negative-set: {categoryName: "Walls", inViewOnly: "FloorPlan: Level 1", parameterName: "Comments", value: "", find: "", replaceWith: "", prefix: "HERON-", suffix: ""}
 
   - fragment: remove-parameter-value
     expect: cleared
-    setup: [select-by-category-name, set-selection, write-element-parameters]
+    setup: [filter-elements-by-category, set-selection, write-element-parameters]
     set: {categoryName: "Walls", inViewOnly: "FloorPlan: Level 1", parameterName: "Comments", value: "HERON-TEST-VALUE"}
     negative-set: {categoryName: "Walls", inViewOnly: "FloorPlan: Level 1", parameterName: "Comments", value: ""}
 

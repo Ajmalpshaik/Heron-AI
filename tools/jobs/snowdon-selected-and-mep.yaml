@@ -42,7 +42,10 @@ jobs:
   # ---- content this model has and test projject did not ----
   - fragment: connect-air-terminals
     write: true
-    setup: [select-by-category-name, set-selection]
+    setup: [filter-elements-by-category, set-selection]
+    # The chain's own values: the `categories: Ducts` of the defaults is the region step's.
+    setup-set: {categoryName: "Air Terminals", inViewOnly: "FloorPlan: M1"}
+    negative-setup-set: {categoryName: Ducts, inViewOnly: "FloorPlan: M1"}
     set:
       categoryName: "Air Terminals"
       inViewOnly: "FloorPlan: M1"
@@ -54,7 +57,10 @@ jobs:
 
   - fragment: tag-elements-in-view
     write: true
-    setup: [select-by-category-name, set-selection]
+    setup: [filter-elements-by-category, set-selection]
+    # The chain's own values: the `categories: Ducts` of the defaults is the region step's.
+    setup-set: {categoryName: Ducts, inViewOnly: "FloorPlan: M1"}
+    negative-setup-set: {categoryName: Ducts, inViewOnly: "FloorPlan: M1"}
     set:
       categoryName: Ducts
       inViewOnly: "FloorPlan: M1"
@@ -67,7 +73,10 @@ jobs:
       tagTypeHintId: none
 
   - fragment: select-subcomponents
-    setup: [select-by-category-name, set-selection]
+    setup: [filter-elements-by-category, set-selection]
+    # The chain's own values: the `categories: Ducts` of the defaults is the region step's.
+    setup-set: {categoryName: "Air Terminals", inViewOnly: "FloorPlan: M1"}
+    negative-setup-set: {categoryName: Ducts, inViewOnly: "FloorPlan: M1"}
     set:
       categoryName: "Air Terminals"
       inViewOnly: "FloorPlan: M1"

@@ -30,12 +30,15 @@ defaults:
     view: "FloorPlan: Level 1"
     # Millimetres, a point per semicolon (D-67).
     points: "0,0,0; 900,0,0"
+    # Version 2 must be told the kind of line; it never guesses.
+    lineKind: room
   negative-set:
     # THE SAME TWO POINTS AND A VIEW WITH NO LEVEL. Not an empty request: the
     # refusal must name the view and say it has no level, and nothing may be
     # drawn anywhere.
     view: "{3D}"
     points: "0,0,0; 900,0,0"
+    lineKind: room
 
 jobs:
   - fragment: create-room-separation-lines

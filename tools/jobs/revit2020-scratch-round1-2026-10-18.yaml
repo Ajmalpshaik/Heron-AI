@@ -9,7 +9,7 @@ model: "Project2 (scratch, never saved), Revit 2020"
 defaults:
   in: "Project2"
   setup:
-    - select-by-category-name
+    - filter-elements-by-category
     - set-selection
   set:
     categoryName: "Walls"

@@ -9,7 +9,7 @@ jobs:
 - fragment: extract-cad-curves
   expect: created
   setup:
-  - select-by-category-name
+  - filter-elements-by-category
   - set-selection
   set:
     categoryName: HeronPlan

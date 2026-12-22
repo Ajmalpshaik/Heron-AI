@@ -179,8 +179,34 @@ def main():
               "def go(x):\n    return helper(x)\n")
         got = names(tool)
         check("helper" not in got, "helper() is called by its own module")
-        check("go" not in got or True, "and go() is reported or not on its "
-                                       "own merits, not helper's")
+        check("go" in got, "and go() is judged on its own merits, not helper's "
+                           "- nothing calls it, so it is reported")
+
+        print()
+        print("4b. A function handed on as a value in its own file is in use")
+        print("-" * 66)
+        write(work, "brain/ordered.py",
+              "def by_size(x):\n    return x\n"
+              "def pick_it():\n    return 1\n"
+              "def at_top():\n    return 1\n"
+              "CHOSEN = at_top\n"
+              "def order(rows, pick=None):\n"
+              "    pick = pick or pick_it\n"
+              "    return sorted(rows, key=by_size), pick\n")
+        write(work, "brain/shadow.py",
+              "def limit(x):\n    return x\n"
+              "def total(x):\n    return x\n"
+              "def itself(x):\n    again = itself\n    return again\n"
+              "def use(limit):\n    total = 3\n"
+              "    return [limit, total, (lambda total: total)]\n")
+        got = names(tool)
+        check("by_size" not in got, "sorted(rows, key=by_size) is a use of by_size()")
+        check("pick_it" not in got, "`pick or pick_it` is a use of pick_it()")
+        check("at_top" not in got, "and so is a module-level `CHOSEN = at_top`")
+        check("limit" in got and "total" in got,
+              "a PARAMETER and a LOCAL of the same name are not - the function "
+              "they hide is still reported")
+        check("itself" in got, "nor is a function naming only itself")
 
         print()
         print("5. A decorated function is not a hit")

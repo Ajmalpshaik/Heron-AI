@@ -26,7 +26,7 @@ model: Snowdon-scratch_ajmal.al, Revit 2024
 defaults:
   write: true
   setup:
-    - list-sheets
+    - find-sheets
     - set-selection
 
 jobs:
@@ -52,7 +52,7 @@ jobs:
   - fragment: select-view-templates
     write: false
     setup:
-      - list-sheets
+      - find-sheets
       - set-selection
     set:
       nameContains: ""
@@ -69,15 +69,17 @@ jobs:
 
   - fragment: set-section-mark-visibility
     setup:
-      - select-by-category-name
+      - filter-elements-by-category
       - set-selection
     set:
       categoryName: Sections
       inViewOnly: "FloorPlan: M1"
+      view: "FloorPlan: M1"
       onSheetsOnly: true
     negative-set:
       categoryName: Sections
       inViewOnly: "FloorPlan: M1"
+      view: "FloorPlan: M1"
       onSheetsOnly: false
     expect: hidden
     note: >

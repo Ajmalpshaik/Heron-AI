@@ -70,7 +70,7 @@ jobs:
   # storey; evenness 25 mm is a fabrication tolerance.
   - fragment: check-surface-fit
     setup:
-      - select-by-category-name
+      - filter-elements-by-category
       - set-selection
     set:
       categoryName: Mechanical Equipment

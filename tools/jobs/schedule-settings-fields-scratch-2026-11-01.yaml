@@ -1,7 +1,7 @@
-# NOTE 2026-12-09 (rows 5b-2208, 5b-2212; a cloud session, no Revit - nothing here was run): the jobs below that use the
-# setup step select-by-category-name (DEPRECATED; FILTER_ELEMENTS_BY_CATEGORY / FIND_VIEWS replace it) are no longer runnable as written.
-# Every card here is PROVEN. Rows KK15-KK22: group KK's Ready to run (2026-12-09) block says which are run by hand or in the chat,
-# and which still run from this file with --only <fragment> and --release.
+# NOTE 2026-12-21 (a cloud session, no Revit - nothing here was run): the retired setup step select-by-category-name was changed to its
+# successor filter-elements-by-category, so the jobs read as runnable again. Every card
+# here is PROVEN, so a run needs --release <year>. Rows KK15-KK22: group KK's Ready to run (2026-12-09) block says which are run by
+# hand or in the chat.
 #
 # The schedule FIELDS legs of the schedule-settings work - ADD_SCHEDULE_FIELDS
 # version 3 (add-schedule-fields, FRG-VIEW-034, a column at a place),
@@ -77,7 +77,7 @@ jobs:
   - fragment: add-schedule-fields
     expect: added
     setup:
-      - select-by-category-name
+      - filter-elements-by-category
       - set-selection
     set:
       categoryName: Schedule Graphics
@@ -97,7 +97,7 @@ jobs:
   - fragment: set-schedule-field-order
     expect: reordered
     setup:
-      - select-by-category-name
+      - filter-elements-by-category
       - set-selection
     set:
       categoryName: Schedule Graphics

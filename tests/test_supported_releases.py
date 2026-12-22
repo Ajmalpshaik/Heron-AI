@@ -48,7 +48,7 @@ somebody notices.
 WHAT IT DOES NOT COVER
 -----------------------
 `tests/` is excluded. A suite may legitimately use three releases as a
-fixture - `tests/test_regression.py` does - and a fixture is not a claim
+fixture - `tests/test_regression.py` did, until D-200 - and a fixture is not a claim
 about what Heron supports.
 
 A subset declared in a MODULE is a different thing and would fail here. If

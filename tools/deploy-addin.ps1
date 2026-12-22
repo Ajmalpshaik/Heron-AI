@@ -62,9 +62,10 @@
     ROLLBACK, AND WHY IT IS HERE RATHER THAN IN heron-backup.py
     ------------------------------------------------------------
     docs/07 section 7 rule 5 says rollback must be TESTED, not merely
-    implemented, and brain/heron_update.py enforces that: a release without a
-    recorded `rollback_tested` is REFUSED with ROLLBACK_NOT_TESTED. Until
-    2026-09-19 nothing in this repository could perform the test it demands.
+    implemented. Until 2026-09-19 nothing in this repository could perform
+    the test it demands. No file refuses a release for want of it any more:
+    the module that did, brain's heron_update, was removed on 2026-11-24, so
+    whoever publishes a release looks for the recorded test.
 
     tools/heron-backup.py covers the DATA class - `%APPDATA%\Heron`, the
     audit log, the settings and the knowledge. It has never touched the
@@ -265,7 +266,7 @@ function Save-PreviousInstall {
 
     # What it was, so a rollback can say what it is putting back rather than
     # just doing it. A restore nobody can read back is the same evidence as
-    # no restore - the shape brain/heron_update.py already refuses.
+    # no restore.
     $replacedDll = Join-Path $stagedAddinDir $productAssembly
     $record = [ordered]@{
         revitVersion = $RevitVersion
