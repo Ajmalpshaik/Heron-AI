@@ -81,6 +81,10 @@ class Failure(object):
         # group open in its model at all (D-192) - row 5b-1933.
         self.workflow = None
         self.rollback_held = None
+        # And `rollbackReported`: did Revit say it rolled back? False or None
+        # with rollback_held False may be a job never asked to roll back at
+        # all - a transaction left open, a keep Revit did not confirm.
+        self.rollback_reported = None
         self.elements_counted = None
         self.outside_stands = None
         self.ran_outside = None
@@ -782,6 +786,9 @@ def _beside(failure, reply):
     held = reply.get("rolledBack")
     if isinstance(held, bool):
         failure.rollback_held = held
+    reported = reply.get("rollbackReported")
+    if isinstance(reported, bool):
+        failure.rollback_reported = reported
     counted = reply.get("elementsCounted")
     if isinstance(counted, int) and not isinstance(counted, bool) and counted >= 0:
         failure.elements_counted = counted
@@ -811,7 +818,13 @@ def explain(failure):
 
     # A ROLLBACK THE ADD-IN SAYS DID NOT HOLD (row 5b-1901): the outcome line
     # says OUTCOME UNKNOWN, and this says why, in the reply's own words.
-    if failure.rollback_held is False:
+    if failure.rollback_held is False and failure.rollback_reported is not True:
+        # NOT "HERON ASKED REVIT TO ROLL THIS BACK": the add-in writes the same
+        # false for a transaction a tool left open and for a keep Revit never
+        # confirmed, where nothing was asked to roll back.
+        lines.append("Heron could not confirm how this ended: the model may hold all of it, "
+                     "part of it or none. Look at the model before anything is sent again.")
+    elif failure.rollback_held is False:
         lines.append("Heron asked Revit to roll this back, and the add-in could not confirm "
                      "the model is as it was. Look at the model before anything is sent "
                      "again.")
