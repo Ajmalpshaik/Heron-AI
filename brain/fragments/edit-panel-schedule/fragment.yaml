@@ -1,0 +1,121 @@
+heron-agent: HERON-REVIT-SYS-030
+heron-step: 17
+heron-status: DRAFT
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-MEP-107
+semantic-identity: "assign or remove spares and spaces in a panel schedule, or move a circuit to another slot of its panel"
+kind: action
+domain: revit.mep
+capability: EDIT_PANEL_SCHEDULE
+version: 1
+source: OFFICIAL
+risk: MODIFY
+
+# WHY IT EXISTS - a comment, not `purpose`, because `purpose` is searched.
+# 2026-12-21: "add a spare to panel LP-1" reached REPORT_PANEL_CIRCUITS, which
+# reads, with EDIT_MEP_SYSTEM a coin toss behind it, and "move circuit 5 to
+# slot 9" reached EDIT_MEP_SYSTEM, which moves a circuit to another PANEL. No
+# card called AddSpare, AddSpace, RemoveSpare, RemoveSpace or MoveSlotTo.
+#
+# WRITTEN NEW, NOT WIDENED (the near cards read in full):
+#   CREATE_PANEL_SCHEDULES makes the schedule view and SET_PANEL_SCHEDULE_
+#     TEMPLATE changes its template; neither touches a slot. Both are PROVEN.
+#   EDIT_MEP_SYSTEM edits the CIRCUIT - its devices, its panel. This edits
+#     where it stands on the board it is already on, through the schedule view,
+#     and spares and spaces have no devices at all.
+#   REPORT_PANEL_CIRCUITS reads.
+#
+# ONE CARD, FIVE EDITS: the same view, the same cells and the same "which
+# slot" - split, each would answer that twice.
+#
+# NOT DONE HERE: a spare's rating or load, locking a slot, Switch Phases
+# (switchboards, 2021 on), Rebalance Loads - which has no API.
+#
+# ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
+purpose: >
+  Edits the slots of one panel's schedule: assigns spares or spaces to the slot
+  numbers given or to every empty slot, removes them, or moves a circuit to
+  another slot of the same panel.
+
+  A panel with no panel schedule is refused. A slot in use is never written
+  over, a slot that is not a spare is never removed as one, and a locked or
+  grouped circuit is not moved. A move that would shift any other circuit is
+  rolled back whole. Every slot is read back.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    # The panel, by its Panel Name - "LP-1".
+    - name: panelName
+      type: string
+      source: request
+    # "add spare", "add space", "remove spare", "remove space" or "move".
+    - name: edit
+      type: string
+      source: request
+    # The slot numbers - "9, 11" or "9-12". When adding, also "first free" or
+    # "all free". For a move, the circuit as the schedule numbers it - "5",
+    # "1,3,5" - or "slot 5". Always needed.
+    - name: slots
+      type: string
+      source: request
+    # For a move only: the slot it goes to.
+    - name: toSlot
+      type: string
+      source: request
+      optional: true
+      absent: ""
+  provides:
+    - name: changed
+      # Slots, or the one circuit, that read back changed.
+      role: result
+      type: int
+    - name: report
+      # ONE STRING, before and after for each slot, because a list reaches the
+      # chat cut to three entries.
+      role: accounting
+      type: string
+    - name: refused
+      # Why a slot, or the whole run, was left alone (D-52); `refusal` so the
+      # reply prints it every time (row 5b-1505).
+      role: refusal
+      type: IList<string>
+    - name: findings
+      type: IList<string>
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. PanelScheduleView's AddSpare, AddSpace,
+  RemoveSpare, RemoveSpace, IsSpare, IsSpace, CanMoveSlotTo, MoveSlotTo,
+  IsSlotLocked, IsSlotGrouped, GetCellsBySlotNumber, GetSlotNumberByCell,
+  GetCircuitByCell and GetPanel, and PanelScheduleData.NumberOfSlots, are 2020
+  to 2027 with one signature each (tools/api-surface --members, 2026-12-21).
+  Ids are compared as ElementIds, never as numbers. NOT SEEN IN REVIT: every
+  line of it.
+
+# ROUTING.
+#
+#   "add a spare to panel LP-1"            -> here, edit add spare
+#   "move circuit 5 to slot 9"             -> here, edit move
+#   "move these circuits to panel DB-2"    -> EDIT_MEP_SYSTEM - another PANEL,
+#                                             not another slot
+#   "what circuits are on panel DB-1"      -> REPORT_PANEL_CIRCUITS
+#   "make the panel schedules for these panels" -> CREATE_PANEL_SCHEDULES,
+#                                             which this needs first
+#   "set panel DB-1 to use the DB Standard template"
+#                                          -> SET_PANEL_SCHEDULE_TEMPLATE
+#
+# These sentences were written by the agent that made the card on 2026-12-21,
+# not quoted from a modeller.
+utterances:
+  - add a spare to panel LP-1
+  - fill the empty slots of this panel schedule with spares
+  - assign a space to slot 12 on the panel schedule
+  - remove the spare from slot 9
+  - move circuit 5 to slot 9

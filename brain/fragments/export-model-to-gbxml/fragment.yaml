@@ -1,0 +1,117 @@
+heron-agent: HERON-REVIT-EXP-018
+heron-step: 17
+heron-status: DRAFT
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-DOC-074
+semantic-identity: "export the energy model to a gbXML file for load calculation software - File > Export > gbXML"
+kind: action
+domain: revit.export
+capability: EXPORT_MODEL_TO_GBXML
+version: 1
+source: OFFICIAL
+risk: PUBLISH
+
+# WHY IT EXISTS - a comment, not `purpose`, because `purpose` is searched.
+# 2026-12-21: "export the model to gbXML" reached LIST_EXPORT_SETUPS and then
+# EXPORT_MODEL_TO_NWC. IMPORT_GBXML brings one in; nothing wrote one out - no
+# card called Document.Export with GBXMLExportOptions.
+#
+# WRITTEN NEW, NOT WIDENED (the near cards read in full):
+#   EXPORT_MODEL_TO_IFC and EXPORT_MODEL_TO_NWC write the building; this writes
+#     the ENERGY model, which has to exist first, and takes none of their
+#     inputs - no schema, no scope view, no mapping.
+#   IMPORT_GBXML is the other way round and graded MODIFY.
+#   CREATE_ENERGY_MODEL makes what this exports. It stays its own step: it
+#     changes the model, and the modeller looks at it before issuing it.
+#
+# NOT DONE HERE: Revit 2025's mass export (its own options constructor, gone in
+# 2026) and Revit 2026's ATFGBXMLExportOptions, a second writer that asks for
+# the building's address, area and weather station - NOT SEEN IN REVIT.
+#
+# PUBLISH, so the owner's Publish switch guards it with Changes (D-107).
+purpose: >
+  Exports the project to a gbXML file - green building XML, for HAP, IES, TRACE
+  or other heating and cooling load software - from the energy model already in
+  the project, into the folder and under the name given. A project with no
+  energy model, or one with no spaces in it, is refused. A file already there
+  is refused unless overwriting was asked for, and the folder is never made. The
+  file is looked for on the disk and opened before it is called written.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    # The folder, from the drive on - "C:\Energy". It has to exist.
+    - name: folder
+      type: string
+      source: request
+    # The file's name, with or without .xml.
+    - name: fileName
+      type: string
+      source: request
+    # true to replace a file of that name. Left out, it is refused.
+    - name: overwrite
+      type: bool
+      source: request
+      optional: true
+      absent: "false"
+  provides:
+    - name: created
+      # The file, once it is on the disk and newer than what was there.
+      role: result
+      type: string
+    - name: overwrote
+      # That a file of that name was replaced. A warning about the write, never
+      # a measure of it (D-52).
+      role: accounting
+      type: bool
+    - name: analyticalSpaces
+      # What the energy model holds, read before the export - what went in,
+      # never read out of the file (D-52).
+      role: accounting
+      type: int
+    - name: analyticalSurfaces
+      role: accounting
+      type: int
+    - name: refused
+      # Why nothing was exported, in the modeller's words. Null when it ran.
+      # `refusal` so the reply prints it every time (D-52, row 5b-1505).
+      role: refusal
+      type: string
+    - name: findings
+      type: IList<string>
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  Read off tools/api-surface --members and RevitAPI.xml for all eight releases
+  on 2026-12-21. Document.Export(string, string, GBXMLExportOptions) and
+  EnergyAnalysisDetailModel.GetMainEnergyAnalysisDetailModel are 2020 to 2027.
+  GBXMLExportOptions.ExportEnergyModelType is 2020 to 2026 (obsolete in 2026)
+  and gone in 2027, behind `#if REVIT2027_OR_GREATER`; its AnalysisMode value is
+  2022 on, behind `#if`. ExportAnalyticalSystems is left at Revit's default - it
+  is obsolete from 2026, where Revit says it always exports them. NOT SEEN IN
+  REVIT: which kind each release takes for a model made with Create Energy
+  Model, and whether a refused kind leaves any file behind.
+
+# ROUTING.
+#
+#   "export the model to gbXML"          -> here
+#   "import gbXML"                       -> IMPORT_GBXML
+#   "create the energy analytical model" -> CREATE_ENERGY_MODEL, first
+#   "is there an energy model"           -> REPORT_ENERGY_SETTINGS
+#   "export the model to IFC"            -> EXPORT_MODEL_TO_IFC
+#   "run the heating and cooling loads"  -> RUN_HEATING_COOLING_LOADS (Revit
+#                                           2027) - Revit's own, no file
+#
+# These sentences were written by the agent that made the card on 2026-12-21,
+# not quoted from a modeller.
+utterances:
+  - export the model to gbXML for the load software
+  - write out a gbXML file
+  - give me a gbXML for the energy consultant
+  - save the energy model as gbXML

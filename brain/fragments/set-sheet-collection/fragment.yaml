@@ -1,0 +1,111 @@
+heron-agent: HERON-REVIT-SHT-029
+heron-step: 17
+heron-status: DRAFT
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-SHT-040
+semantic-identity: "put sheets in a sheet collection of the Project Browser, made if it is new, or take them out of theirs"
+kind: action
+domain: revit.sheets
+capability: SET_SHEET_COLLECTION
+version: 1
+source: OFFICIAL
+risk: MODIFY
+
+# WHY IT EXISTS - a comment, not `purpose`, because `purpose` is searched.
+# 2026-12-21: "put these sheets in a sheet collection" reached
+# MANAGE_SHEET_SETS, which would save a PRINT set - another thing that looks
+# like an answer. Revit 2025 brought sheet collections; no card named
+# SheetCollection.
+#
+# WRITTEN NEW, NOT WIDENED (the near cards read in full):
+#   MANAGE_SHEET_SETS writes View/Sheet Sets through the print manager, where a
+#     sheet may be in many; a collection is where the sheet LIVES, one or none,
+#     and changes which numbers it may carry. Two jobs, and that card is PROVEN.
+#   SET_SHEET_REVISIONS, SET_SHEET_TITLE_BLOCK change what is on the sheet.
+#
+# NOT DONE HERE: renaming or deleting a collection, and making an empty one.
+#
+# ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
+purpose: >
+  Puts the sheets handed in into a sheet collection - the grouping Revit 2025
+  added under Sheets in the Project Browser - by its name, making the collection
+  when there is none of that name; or takes them out of their collection with
+  the name "none".
+
+  A sheet whose number already stands where it is going is refused and named,
+  because Revit allows a number once in each collection. An assembly's sheet is
+  refused. With no sheet that can go in, no collection is made. What each sheet
+  is in afterwards is read back.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    # The sheets - from the selection, or found by number with FIND_SHEETS.
+    - name: elements
+      type: IList<Element>
+    # The collection's name - "Tender" - or "none" to take the sheets out.
+    - name: collectionName
+      type: string
+      source: request
+  provides:
+    - name: sheetsMoved
+      role: result
+      type: int
+    - name: moved
+      # "A101 - Plans: was in no collection, now in 'Tender'", read back.
+      role: result
+      type: IList<string>
+    - name: collectionMade
+      # The name of the collection this call had to make, or empty. Something it
+      # made beside what was asked, so it is said, not counted (D-52).
+      role: accounting
+      type: string
+    - name: alreadySo
+      role: accounting
+      type: IList<string>
+    - name: notASheet
+      # Handed in and not a sheet. A count of what it was GIVEN (D-52).
+      role: accounting
+      type: int
+    - name: refused
+      # Why a sheet, or the whole run, was left alone (D-52); `refusal` so the
+      # reply prints it every time (row 5b-1505).
+      role: refusal
+      type: IList<string>
+    - name: findings
+      type: IList<string>
+
+revit: ["2025", "2026", "2027"]
+runtime: [net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  SheetCollection, its two Create calls and ViewSheet.SheetCollectionId (get and
+  set) are 2025 to 2027 and absent 2020 to 2024 (tools/api-surface --members,
+  2026-12-21), so the card declares 2025 on, and an older Revit is told which
+  releases have it by the lookup. ViewSheet.IsPlaceholder and
+  View.IsAssemblyView are on all three. NOT SEEN IN REVIT: taking a sheet out by
+  setting no element, and what Revit does with a placeholder sheet.
+
+# ROUTING.
+#
+#   "put these sheets in a sheet collection"   -> here
+#   "take these sheets out of the collection"  -> here, collectionName none
+#   "save these sheets as a named set"         -> MANAGE_SHEET_SETS - the Print
+#                                                 dialog's saved list
+#   "add these sheets to the set"              -> MANAGE_SHEET_SETS
+#   "group the sheets by discipline in the browser" -> not here: that is the
+#                                                 browser's organization,
+#                                                 REPORT_BROWSER_ORGANIZATION
+#                                                 reads it
+#
+# These sentences were written by the agent that made the card on 2026-12-21,
+# not quoted from a modeller.
+utterances:
+  - put these sheets in a sheet collection
+  - move these sheets to the Tender sheet collection
+  - make a sheet collection for these sheets
+  - take these sheets out of their sheet collection

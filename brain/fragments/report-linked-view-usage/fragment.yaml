@@ -97,6 +97,8 @@ compatibility-note: >
 #   "why does the link show the wrong level in this plan"   -> here
 #   "grey out the linked model"               -> OVERRIDE_GRAPHICS_IN_VIEW
 #   "which models are linked"                 -> LIST_LINKED_MODELS
+#   "set the link to by linked view using their coordination plan"
+#                                             -> SET_LINK_DISPLAY - the write
 
 utterances:
   - which views display the link by linked view

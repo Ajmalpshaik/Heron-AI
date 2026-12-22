@@ -1,0 +1,48 @@
+# EXPORT_MODEL_TO_GBXML - built 2026-12-21. D-30: the negative case is what
+# catches "succeeded and did nothing".
+#
+# NOT RUN: not one case below has been run in a Revit.
+#
+# THE ARRANGEMENT: a scratch project with bounded rooms or spaces and an energy
+# model made with Analyze > Create Energy Model; a second scratch project with
+# NO energy model; an empty folder in the temporary folder. The Publish switch
+# has to be on, and the owner turns it on.
+
+positive:
+  - given: >
+      NOT RUN. the project with an energy model, folder = the empty folder,
+      fileName = Site A
+    expect: >
+      created ends "Site A.xml" and the file is there; overwrote false;
+      analyticalSpaces and analyticalSurfaces above 0 and the same as the
+      energy model's; it opens in the load software with that many spaces
+
+  - given: >
+      NOT RUN. the same name again, typed "Site A.xml", overwrite = true
+    expect: >
+      the same file, not "Site A.xml.xml"; overwrote true and the file's time is
+      now
+
+negative:
+  - given: >
+      NOT RUN. the project with NO energy model
+    expect: >
+      created null, refused naming Create Energy Model, the folder still empty,
+      and no energy model made
+
+  - given: >
+      NOT RUN. the same name a second time with overwrite left out
+    expect: >
+      refused, naming the file and when it was written; its time unchanged
+
+  - given: >
+      NOT RUN. a folder that does not exist; "Energy" with no drive; a name with
+      a colon in it; a family in front
+    expect: >
+      each refused in words, nothing written and no folder made
+
+second_route:
+  - >
+    the file itself, opened in a text editor: its root is gbXML and its number of
+    Space elements is analyticalSpaces - and in the load software, or brought
+    back into an empty project with Insert > Import gbXML

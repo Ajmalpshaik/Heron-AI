@@ -1,0 +1,39 @@
+# The proof plan of set-sheet-collection version 1 (SET_SHEET_COLLECTION,
+# FRG-SHT-040), written 2026-12-21 in a cloud session with NO REVIT. NOT RUN.
+#
+#     python tools/batch-prove.py tools/jobs/set-sheet-collection-scratch-2026-12-21.yaml --dry-run
+#     python tools/batch-prove.py tools/jobs/set-sheet-collection-scratch-2026-12-21.yaml
+#
+# RUN ON REVIT 2025 OR LATER, a scratch project, never a working model.
+# `write: true` runs both legs inside a transaction group and ROLLS THEM BACK.
+#
+# BEFORE IT, BY HAND: sheets A101 and A103 directly under Sheets, and a sheet
+# collection "Issued" that holds ANOTHER sheet numbered A103. (Sheets >
+# right-click > New Sheet Collection.) No collection called "Heron Tender".
+#
+# POSITIVE: find-sheets hands over A101, and it goes into a new collection.
+# sheetsMoved 1, collectionMade "Heron Tender".
+#
+# NEGATIVE: A103 to "Issued", where that number is taken. find-sheets finds
+# BOTH sheets numbered A103: the one in Issued is already there, the other is
+# refused with the number named. sheetsMoved 0.
+#
+# BY HAND, one chat each: "none" takes A101 out again (nobody has seen Revit
+# take a sheet out through its API), a placeholder sheet, and an assembly's
+# sheet (refused).
+
+model: a scratch project with a collection "Issued", Revit 2025 or later
+
+defaults:
+  # MODIFY: both legs run inside a transaction group and are ROLLED BACK.
+  write: true
+
+jobs:
+  - fragment: set-sheet-collection
+    setup: [find-sheets]
+    keep-chain: true
+    expect: sheetsMoved
+    setup-set: {sheetNumbers: "A101"}
+    negative-setup-set: {sheetNumbers: "A103"}
+    set: {collectionName: "Heron Tender"}
+    negative-set: {collectionName: "Issued"}

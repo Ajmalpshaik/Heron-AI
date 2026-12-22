@@ -1,0 +1,39 @@
+# The proof plan of export-model-to-gbxml version 1 (EXPORT_MODEL_TO_GBXML,
+# FRG-DOC-074), written 2026-12-21 in a cloud session with NO REVIT. NOT RUN.
+#
+#     python tools/batch-prove.py tools/jobs/export-model-to-gbxml-scratch-2026-12-21.yaml --dry-run
+#
+# PUBLISH: IT WILL NOT RUN IN A BATCH. The owner runs the `validate
+# --allow-publish --write` line the dry run prints, with Publish on in Heron's
+# Settings. The rollback does not take the file away - delete it by hand.
+#
+# BEFORE IT: a scratch copy with rooms or spaces, and an energy model made with
+# Analyze > Create Energy Model (or CREATE_ENERGY_MODEL) and KEPT. The folder
+# must exist - make it first, empty.
+#
+# POSITIVE: created names the .xml, and the file is on the disk. Open it: the
+# number of <Space> elements against analyticalSpaces.
+#
+# NEGATIVE: a folder that does not exist. created empty, refused in words, and
+# no folder made.
+#
+# BY HAND, one chat each: the positive again without overwrite (refused, the
+# file's date unmoved - a file is never replaced silently), then with overwrite
+# true (overwrote true); and a project with NO energy model (refused, naming
+# CREATE_ENERGY_MODEL). Once each on 2020, 2022 and 2027, where the option that
+# names the kind of energy model differs.
+
+model: a scratch copy with an energy model kept in it, any release
+
+defaults:
+  write: true
+
+jobs:
+  - fragment: export-model-to-gbxml
+    expect: created
+    set:
+      folder: "FILL IN an empty folder that exists"
+      fileName: "heron-gbxml-positive"
+    negative-set:
+      folder: "C:/ZZ-NO-SUCH-FOLDER"
+      fileName: "heron-gbxml-negative"

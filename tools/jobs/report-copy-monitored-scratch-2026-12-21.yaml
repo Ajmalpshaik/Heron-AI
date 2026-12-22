@@ -1,0 +1,30 @@
+# The proof plan of report-copy-monitored version 1 (REPORT_COPY_MONITORED,
+# FRG-DOC-075), written 2026-12-21 in a cloud session with NO REVIT. NOT RUN.
+#
+#     python tools/batch-prove.py tools/jobs/report-copy-monitored-scratch-2026-12-21.yaml --dry-run
+#     python tools/batch-prove.py tools/jobs/report-copy-monitored-scratch-2026-12-21.yaml
+#
+# READ ONLY: nothing is changed.
+#
+# BEFORE IT, BY HAND, in a scratch copy with one loaded link: Collaborate >
+# Copy/Monitor > Select Link, copy two levels, one grid and one column from it,
+# Finish. Draw one more level and one wall that monitor nothing.
+#
+# POSITIVE: the whole model. monitoredCount 4, the link named, and the
+# hand-drawn level under "NOT monitored".
+#
+# NEGATIVE: the same model, asked for a link it has not got. monitoredCount 0,
+# monitored empty, and the answer says 4 more are monitored from somewhere else.
+#
+# BY HAND, in the chat: the column and the wall selected, "are these
+# copy-monitored" - one is, one is not; and how long a large model takes.
+
+model: a scratch copy with one link and four copy-monitored elements, any release
+
+jobs:
+  - fragment: report-copy-monitored
+    expect: monitoredCount
+    set:
+      linkName: ""
+    negative-set:
+      linkName: "ZZ NO SUCH LINK"
