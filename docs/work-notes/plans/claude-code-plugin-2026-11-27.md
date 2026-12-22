@@ -240,6 +240,12 @@ command only where that copy of Heron carries it (`shipped_tool()` in `heron_bra
   marketplace's name is assumed to be `heron`; a longer one is a re-measure - the test prints it every run.
 - **Not built:** hooks (section 5), slash commands, allow rules, Setup's tick. The marketplace file and the
   release workflow are part 8 (section 11). **Nothing is published.**
+- **2026-12-22, built since:** a hook that lets a tool that only reads run without a question - every tool the
+  server labels read-only, less the seven `tools/build-plugin.py` names in `STILL_ASKED`, which wait for the owner.
+  Setup's tick is still not built. Not yet seen working on a Windows PC.
+- **2026-12-22, built since:** ten chat tests with canned Heron answers, in a build of their own
+  (`tools/build-plugin.py --with-evals`). They have not been run: `claude plugin eval` spends the account's
+  allowance.
 
 ### The slash commands - item 3 of D-210, part P6
 
