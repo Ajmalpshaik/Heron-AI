@@ -385,10 +385,16 @@ def surfaces(t, space, answers=None, films=None):
             elif glazed:
                 out["skylights"].append({"name": oname, "area_m2": area,
                                          "u_w_m2k": okind["u_w_m2k"], "shgc": okind["shgc"]})
-            else:                                   # an opaque door to outside
-                out["walls"].append({"name": oname, "area_m2": area,
-                                     "u_w_m2k": okind["u_w_m2k"], "facing": facing,
-                                     "absorptance": okind.get("absorptance"), "door": True})
+            elif used == "exposed_floor":           # a hatch in it: conduction only, no sun
+                out["exposed_floors"].append({"name": oname, "area_m2": area,
+                                              "u_w_m2k": okind["u_w_m2k"]})
+            else:                                   # an opaque door to outside, or a roof's hatch
+                rec = {"name": oname, "area_m2": area, "u_w_m2k": okind["u_w_m2k"],
+                       "absorptance": okind.get("absorptance"), "door": True}
+                if used == "wall":
+                    out["walls"].append(dict(rec, facing=facing))
+                else:
+                    out["roofs"].append(rec)        # a roof faces the sky: no direction to give
         # What is left of a face once its openings are out - a rounding sliver
         # is nothing; on a curtain wall it is the frames between the panels.
         if net <= _sliver(gross):

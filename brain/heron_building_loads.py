@@ -243,8 +243,8 @@ def _surfaces(t, space, said, q):
 
 
 def _doors_without_absorptance(t, space, said):
-    return any(w.get("door") and w.get("absorptance") is None
-               for w in TAKEOFF.surfaces(t, space, said)["walls"])
+    s = TAKEOFF.surfaces(t, space, said)
+    return any(w.get("door") and w.get("absorptance") is None for w in s["walls"] + s["roofs"])
 
 
 def monthly_inputs(t, space, project, profile):
@@ -269,7 +269,7 @@ def monthly_inputs(t, space, project, profile):
          "walls": _opaque(s["walls"], ho, door) + [
              dict(r, absorptance_over_ho=0.0, facing=0.0, no_direct_sun=True)
              for r in s["exposed_floors"]],
-         "roofs": _opaque(s["roofs"], ho),
+         "roofs": _opaque(s["roofs"], ho, door),
          "windows": s["windows"], "skylights": s["skylights"],
          "partitions": [dict(x, adjacent_temp_c=q["unconditioned_temp_c"])
                         for x in s["partitions"]],

@@ -412,6 +412,19 @@ def test_a_roof_curtains_frames_are_counted_not_dropped():
     assert not [r for r in s["refused"] if "Curtain Wall: Overhead" in r], s["refused"]
 
 
+def test_a_hatch_in_a_roof_is_a_roof_not_a_wall_facing_nowhere():
+    # 2026-12-22: an opaque opening on a top face went to the walls with no direction.
+    for side, kept in (("top", "roofs"), ("bottom", "exposed_floors")):
+        d = roof_curtain_office(side, "outside")
+        d["types"]["hatch"] = {"name": "Roof Hatch", "u_w_m2k": 3.0, "shgc": None,
+                               "absorptance": 0.7}
+        d["spaces"][0]["faces"][1].update(type="r", curtain=False, openings=[
+            {"element": 90, "kind": "door", "type": "hatch", "area_m2": 1.0}])
+        s = T.surfaces(T.read(d), T.read(d).spaces[0])
+        assert [r["area_m2"] for r in s[kept] if "Roof Hatch" in r["name"]] == [1.0], (side, s)
+        assert not [w for w in s["walls"] if "Roof Hatch" in w["name"]], (side, s["walls"])
+
+
 def test_an_exposed_floor_curtains_frames_are_counted_not_dropped():
     t = T.read(roof_curtain_office("bottom", "outside"))
     s = T.surfaces(t, t.spaces[0])

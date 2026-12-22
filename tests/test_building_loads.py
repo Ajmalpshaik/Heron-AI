@@ -335,6 +335,19 @@ def test_review_i3_an_outside_door_with_no_absorptance_is_asked_once():
     assert any(c["name"] == "Single Flush: 900 (30)" for c in r["spaces"][0]["cooling"]["components"])
 
 
+def test_a_roof_hatch_with_no_absorptance_is_asked_as_a_door_is():
+    d = copy()
+    d["types"]["ht"] = {"name": "Roof Hatch: 900", "category": "Doors", "u_w_m2k": 3.0,
+                        "shgc": None, "absorptance": None}
+    roof = [f for f in d["spaces"][0]["faces"] if f["side"] == "top"][0]
+    roof["openings"] = [{"element": 31, "kind": "door", "type": "ht", "area_m2": 0.81}]
+    t = T.read(d)
+    assert [a["input"] for a in B.needs(t, PROJECT, {"Office": OFFICE})] == ["door_absorptance"]
+    space = B.run(t, dict(PROJECT, door_absorptance=0.6), {"Office": OFFICE})["spaces"][0]
+    assert space["status"] == "ok", space["why"]
+    assert any(c["name"] == "Roof Hatch: 900 (31)" for c in space["cooling"]["components"])
+
+
 def test_review_i1_the_coil_block_carries_the_outdoor_air():
     r = B.run(T.read(ROOM), PROJECT, {"Office": OFFICE})
     b = r["building"]
