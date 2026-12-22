@@ -1088,7 +1088,8 @@ same registry. Writes `agent-map.html` in the working directory; set `HERON_MAP_
 Filter by tier, filter to the build steps, search by name, ID or description. Colour encodes **cost** —
 T1 quiet, T3 loud — so the expensive agents are visible at a glance.
 
-Because it is generated, the map cannot drift from the registry. Regenerate rather than edit.
+Every figure on it is counted from the registry when it is written, and a retired agent says so and names
+the decision that retired it. Regenerate rather than edit.
 
 ---
 

@@ -49,7 +49,10 @@ WHAT IT PROVES
 
 import io
 import os
+import re
+import subprocess
 import sys
+import tempfile
 import importlib.util
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -207,6 +210,28 @@ def main():
               "and the build-step section names none of them as outstanding")
         check("%d retired" % len(retired) in phase,
               "it counts them as retired")
+
+        print("\n8. The agent map types none of its numbers")
+        # Its opening words said 217 agents in one line and 244 in another
+        # while the registry held 252, and nothing marked a retired one.
+        with tempfile.TemporaryDirectory() as folder:
+            page = os.path.join(folder, "map.html")
+            ran = subprocess.run(
+                [sys.executable, os.path.join(ROOT, "tools",
+                                              "generate-agent-map.py")],
+                cwd=ROOT, env=dict(os.environ, HERON_MAP_OUT=page),
+                stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+            check(ran.returncode == 0, "the map is written")
+            with io.open(page, encoding="utf-8") as handle:
+                words = handle.read()
+        gone = [aid for aid in agents if agents[aid]["retired"]]
+        check("%d agents across" % len(agents) in words
+              and "%d of them" % len(gone) in words,
+              "it says %d agents, %d of them retired" % (len(agents), len(gone)))
+        check(words.count('"x":"D-') == len(gone),
+              "and names the decision on every retired one")
+        check(not re.search("__[A-Z0-9]+__", words),
+              "with no figure left unfilled")
 
         print()
         if FAILURES:
