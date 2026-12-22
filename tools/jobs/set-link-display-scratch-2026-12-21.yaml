@@ -1,0 +1,43 @@
+# The proof plan of set-link-display version 1 (SET_LINK_DISPLAY,
+# FRG-VIEW-182), written 2026-12-21 in a cloud session with NO REVIT. NOT RUN.
+#
+#     python tools/batch-prove.py tools/jobs/set-link-display-scratch-2026-12-21.yaml --dry-run
+#     python tools/batch-prove.py tools/jobs/set-link-display-scratch-2026-12-21.yaml
+#
+# RUN ON REVIT 2024 OR LATER, a scratch copy with ONE Revit link loaded, never a
+# working model. `write: true` runs both legs inside a transaction group and
+# ROLLS THEM BACK.
+#
+# FILL IN: the link's name, and one of the link's OWN floor plans - the list in
+# Visibility/Graphics > Revit Links > Display Settings > Linked view. The plan
+# named must have NO view template that holds V/G Overrides RVT Links, or it is
+# refused.
+#
+# POSITIVE: the plan's row goes from By Host View to By Linked View. viewsSet 1.
+#
+# NEGATIVE: the same, with a linked view the link does not have. viewsSet 0,
+# refused lists what the link does have, and the view is as it was.
+#
+# BY HAND, one chat each: a view whose template holds the links (refused, the
+# template named); "custom" on Revit 2024 (refused in words); "custom" with
+# detail level fine on 2025; "reset" on a placement with its own setting.
+
+model: a scratch copy with one loaded Revit link, Revit 2024 or later
+
+defaults:
+  # MODIFY: both legs run inside a transaction group and are ROLLED BACK.
+  write: true
+
+jobs:
+  - fragment: set-link-display
+    expect: viewsSet
+    set:
+      views: "FloorPlan: Level 1"
+      linkName: "FILL IN the link's name"
+      display: "by linked view"
+      linkedView: "FILL IN one of the link's own floor plans"
+    negative-set:
+      views: "FloorPlan: Level 1"
+      linkName: "FILL IN the link's name"
+      display: "by linked view"
+      linkedView: "ZZ NO SUCH VIEW"

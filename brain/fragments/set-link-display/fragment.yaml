@@ -1,0 +1,139 @@
+heron-agent: HERON-REVIT-LNK-015
+heron-step: 17
+heron-status: DRAFT
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-VIEW-182
+semantic-identity: "show a linked file in a view By Host View, By Linked View or Custom - the Display Settings on the Revit Links tab"
+kind: action
+domain: revit.views
+capability: SET_LINK_DISPLAY
+version: 1
+source: OFFICIAL
+risk: MODIFY
+
+# WHY IT EXISTS - a comment, not `purpose`, because `purpose` is searched.
+# 2026-12-21: "show the architect's link by linked view in this plan" reached
+# REPORT_LINKED_VIEW_USAGE, which only reads, and ZOOM_TO_LINKED_ELEMENTS on
+# the wider search; no card called View.SetLinkOverrides.
+#
+# WRITTEN NEW, NOT WIDENED (the near cards read in full):
+#   REPORT_LINKED_VIEW_USAGE reads the same tab across every view. It is a
+#     READ; a card that could also write it would answer a question with a
+#     change.
+#   OVERRIDE_GRAPHICS_IN_VIEW greys, fades or recolours the link as ONE
+#     element of this model, on every release from 2020. It cannot change what
+#     the link shows - its levels, its hidden walls, its view range - which is
+#     what this does, on 2024 and later only.
+#
+# ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
+purpose: >
+  Sets how a linked Revit file is displayed in the views or view templates
+  named - Visibility/Graphics, Revit Links tab, Display Settings. By Host View,
+  By Linked View with one of the link's own views, or Custom with its settings
+  one by one: detail level, discipline, phase, phase filter, view range, object
+  styles, nested links, colour fill, filters. Or one placement of a file placed
+  more than once.
+
+  A view whose template holds the Revit Links settings is refused, naming the
+  template. A linked view of another kind than the view is refused. What each
+  view holds is read back, and a placement with a setting of its own, which
+  wins, is named.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    # The views, or the view templates, to change - "Level 1", "FloorPlan: L1".
+    - name: views
+      type: IList<View>
+      source: request
+    # The linked file, by its name or the start of it - "Architectural".
+    - name: linkName
+      type: string
+      source: request
+    # "by host view", "by linked view", "custom", or "reset" - reset takes a
+    # placement's own setting away, so it follows its file again.
+    - name: display
+      type: string
+      source: request
+    # One of the LINK's own views, by name. Needed for "by linked view", and
+    # for a custom setting that follows the linked view.
+    - name: linkedView
+      type: string
+      source: request
+      optional: true
+      absent: ""
+    # One placement of a file placed more than once - its number, its location
+    # name or its element id. Left out, the file's own row, which every
+    # placement without a setting of its own follows.
+    - name: placement
+      type: string
+      source: request
+      optional: true
+      absent: ""
+    # For "custom" only: "detail level = fine; phase = Existing". A setting not
+    # named keeps what it has.
+    - name: customSettings
+      type: string
+      source: request
+      optional: true
+      absent: ""
+  provides:
+    - name: viewsSet
+      # Views and templates that read back as asked. A thing done.
+      role: result
+      type: int
+    - name: changed
+      # "'Level 1': Arch.rvt was By Host View, now By Linked View 'L1 Coord'".
+      role: result
+      type: IList<string>
+    - name: alreadySo
+      # Already as asked, so nothing was written. Evidence it looked (D-52).
+      role: accounting
+      type: IList<string>
+    - name: refused
+      # Why a view, or the whole run, was left alone. Never a thing found
+      # (D-52); `refusal` so the reply prints it every time (row 5b-1505).
+      role: refusal
+      type: IList<string>
+    - name: findings
+      type: IList<string>
+
+revit: ["2024", "2025", "2026", "2027"]
+runtime: [net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  View.GetLinkOverrides, SetLinkOverrides and RemoveLinkOverrides, and
+  RevitLinkGraphicsSettings with LinkVisibilityType and LinkedViewId, are 2024
+  to 2027 and absent 2020 to 2023 (tools/api-surface --members, 2026-12-21), so
+  the card declares 2024 on, and an older Revit is told which releases have it
+  by the lookup. RevitAPI.xml 2024 says "Setting link overrides to type
+  LinkVisibility.Custom is not supported via the API"; that line is gone in
+  2025, where the settings Custom carries arrived. So `#if REVIT2024` refuses
+  Custom in words and leaves its settings out. LineWeights is new in 2027 and is
+  not offered. NOT SEEN IN REVIT: every line of it.
+
+# ROUTING - the row for reading it is in REPORT_LINKED_VIEW_USAGE too.
+#
+#   "show the architect's link by linked view in this plan" -> here
+#   "set the link to custom in this view"                   -> here
+#   "which views show the link by linked view"  -> REPORT_LINKED_VIEW_USAGE -
+#                                                  a question, never this write
+#   "grey out the linked model"                 -> OVERRIDE_GRAPHICS_IN_VIEW -
+#                                                  colour and halftone, not
+#                                                  which view it borrows
+#   "hide the link in this view"                -> HIDE_ELEMENTS
+#   "why is this template holding my links"     -> REPORT_VIEW_TEMPLATE_CONTROL
+#
+# These sentences were written by the agent that made the card on 2026-12-21,
+# not quoted from a modeller.
+utterances:
+  - show the architect's link by linked view in this plan
+  - set the link to by linked view using their coordination plan
+  - put the link back to by host view in these views
+  - set the link to custom in this view
+  - set the linked model's display settings to custom with fine detail level
+  - make the structural link follow its own view in this section

@@ -1,0 +1,84 @@
+# SET_LINK_DISPLAY - built 2026-12-21. D-30: the negative case is what catches
+# "succeeded and did nothing".
+#
+# NOT RUN: not one case below has been run in a Revit.
+#
+# THE ARRANGEMENT, on a SCRATCH copy, Revit 2024 and then 2025: a model with one
+# loaded Revit link whose file has a floor plan and a ceiling plan of its own,
+# a host floor plan with no view template, and a second host floor plan whose
+# template includes V/G Overrides RVT Links.
+
+positive:
+  - given: >
+      NOT RUN. views = the plan with no template, linkName = the link, display =
+      by linked view, linkedView = a floor plan of the link
+    expect: >
+      viewsSet 1; changed "was By Host View, now By Linked View '<that view>'";
+      the plan's Visibility/Graphics, Revit Links tab, says By Linked View with
+      that view, and the link shows what that view shows
+
+  - given: >
+      NOT RUN. the same call again after it was kept
+    expect: >
+      viewsSet 0, the view in alreadySo, nothing written
+
+  - given: >
+      NOT RUN. the same view, display = by host view
+    expect: >
+      viewsSet 1, "was By Linked View '...', now By Host View"
+
+  - given: >
+      NOT RUN. views = the view TEMPLATE, by linked view
+    expect: >
+      viewsSet 1 and the number of views that follow the template; each of them
+      shows the link by that linked view
+
+  - given: >
+      NOT RUN. a link placed twice, placement = its second one's number, by
+      linked view; then the file's own row back to by host view
+    expect: >
+      the first call changes that placement only; the second names it in
+      findings as keeping a setting of its own
+
+  - given: >
+      NOT RUN, Revit 2025 or later. display = custom, customSettings = "detail
+      level = fine; nested links = host view"
+    expect: >
+      viewsSet 1; the link's Display Settings read Custom with Detail level Fine,
+      every setting not named By Host View
+
+negative:
+  - given: >
+      NOT RUN. views = the plan whose template holds the link settings, by
+      linked view
+    expect: >
+      viewsSet 0, refused naming the template, and the plan's Revit Links tab
+      exactly as it was
+
+  - given: >
+      NOT RUN. the plan with no template, linkedView = a SECTION of the link
+    expect: >
+      viewsSet 0, refused as another kind of view, nothing changed
+
+  - given: >
+      NOT RUN. by linked view with no linkedView; a linkName two files start
+      with; a link that is unloaded
+    expect: >
+      each refused before anything is written, saying what to give
+
+  - given: >
+      NOT RUN, Revit 2024. display = custom
+    expect: >
+      refused - Revit 2024 does not let a tool set Custom - and nothing changed
+
+  - given: >
+      NOT RUN, Revit 2022. "show the architect's link by linked view in this
+      plan"
+    expect: >
+      the tool is not offered: the answer says it is for Revit 2024 and later
+
+second_route:
+  - >
+    Revit's own Visibility/Graphics of that view, Revit Links tab, Display
+    Settings column - and REPORT_LINKED_VIEW_USAGE, which reads every view's
+    links by its own code
