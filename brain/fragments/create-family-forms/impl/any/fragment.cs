@@ -479,8 +479,8 @@ Func<string, string, List<double[]>> pathOf = (text, where) =>
             if (why != null)
             {
                 problems.Add(where + ": the path's arc from " + plain(s[1]) + "," + plain(s[2]) + " through "
-                    + plain(s[3]) + "," + plain(s[4]) + " to " + plain(s[5]) + "," + plain(s[6]) + " that Revit "
-                    + "would not draw - " + why + ".");
+                    + plain(s[3]) + "," + plain(s[4]) + " to " + plain(s[5]) + "," + plain(s[6]) + " is not an arc "
+                    + "Revit would draw - " + why + ".");
                 return null;
             }
         }
@@ -1052,7 +1052,7 @@ else
                 var bend = new[] { 1.0, start[0], start[1], through[0], through[1], end[0], end[1] };
                 var why = arcRefusal(bend);
                 if (why != null)
-                    problems.Add(where + ": the path's arc is one Revit would not draw - " + why + ".");
+                    problems.Add(where + ": the path's arc is not an arc Revit would draw - " + why + ".");
                 else route = new List<double[]> { bend };
             }
             else
