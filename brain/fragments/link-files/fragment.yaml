@@ -5,7 +5,7 @@ heron-since: 0.1.0
 heron-layer: brain
 
 id: FRG-DOC-043
-semantic-identity: "link this Revit model, these CAD drawings or this point cloud, or every model and drawing in this folder"
+semantic-identity: "link this Revit model, these CAD drawings, this point cloud or this Navisworks model, or every model and drawing in this folder"
 kind: action
 domain: revit.document
 capability: LINK_FILES
@@ -36,7 +36,17 @@ capability: LINK_FILES
 # 2026-11-14 (the proof block below, kept as the record - its positive's
 # "Loaded" is the type's word this version stops trusting); its C# moved, so
 # it is DRAFT until that run (D-30).
-version: 3
+#
+# VERSION 4 (2026-12-22), STILL DRAFT: a Navisworks model (.nwc, .nwd) is linked
+# too, on Revit 2026 and later - "link the Navisworks model" reached
+# EXPORT_MODEL_TO_NWC, a publish that writes a file the other way. The same
+# reason as the point cloud's: a second card that links files would be a second
+# card for one job. It is linked when its file is NAMED, never gathered from a
+# folder; on an earlier release it is refused by release, as Revit gave tools
+# no way to link one before 2026. EVERYTHING VERSION 3 DID IS UNCHANGED. NOT
+# RUN IN REVIT. A model from Autodesk Docs is not linked (it needs the
+# account's own ids), and nothing colours one by view.
+version: 4
 source: OFFICIAL
 risk: MODIFY
 
@@ -82,7 +92,8 @@ risk: MODIFY
 purpose: >
   Links a Revit model or CAD drawings into the model - one file, several, or
   every linkable file in a folder - origin to origin or by shared
-  coordinates, and a point cloud (.rcp or .rcs) origin to origin.
+  coordinates, a point cloud (.rcp or .rcs) origin to origin, and a Navisworks
+  coordination model (.nwc or .nwd) from Revit 2026.
   An IFC file an engineer or client sent is named and not linked:
   the answer says to link it with Revit's Insert > Link IFC.
 
@@ -98,7 +109,8 @@ contract:
       type: Document
     # Full paths separated by semicolons, or a folder. A folder gathers its
     # .rvt, .dwg, .dxf and .dgn files; a point cloud is linked when its
-    # .rcp or .rcs file is named (version 2).
+    # .rcp or .rcs file is named (version 2), and a Navisworks model when its
+    # .nwc or .nwd file is (version 4, Revit 2026 on).
     - name: paths
       type: string
       source: request
@@ -187,12 +199,23 @@ compatibility-note: >
   --members on 2026-11-02. RevitLinkType.CreateFromIFC is present 2020
   through 2027 but takes the Revit file the IFC add-in writes, so it is not
   used (row 5b-1440). Not seen in Revit.
+  Version 4's CoordinationModelLinkUtils (LinkCoordinationModelFromLocalPath,
+  GetCoordinationModelTypeData), CoordinationModelLinkOptions.Positioning and
+  CoordinationModelLinkData are 2026 and 2027 only - read with tools/api-surface
+  --members on 2026-12-22. Their namespace is not one the executor imports, so
+  they are found beside Document and called by reflection; check-api-surface
+  matches names in code, not in strings, so they were checked by hand.
+  BuiltInCategory.OST_Coordination_Model is on every release. Not seen in Revit.
 
 # ROUTING - the same rows are in the fragments named here.
 #
 #   "link the architect's model"              -> here
 #   "link every dwg in this folder"           -> here
 #   "link a point cloud"                      -> here, the .rcp or .rcs named
+#   "link the Navisworks model"               -> here, the .nwc or .nwd named -
+#                                                Revit 2026 on
+#   "export the model to nwc"                 -> EXPORT_MODEL_TO_NWC - the other
+#                                                way, a publish
 #   "link this ifc file"                      -> here: nothing is linked -
 #                                                the answer names the .ifc
 #                                                and Revit's Insert > Link
@@ -210,6 +233,12 @@ utterances:
   # ADDED 2026-11-02 WITH VERSION 2: Revit's own command, Insert > Point
   # Cloud, in the request that asked for it ("link point cloud").
   - link a point cloud
+  # ADDED 2026-12-22 WITH VERSION 4, written by the agent that widened the card,
+  # not quoted from a modeller. "link the navisworks model" reached
+  # EXPORT_MODEL_TO_NWC.
+  - link the Navisworks model
+  - link this NWC file as a coordination model
+  - bring the NWD in as a coordination model
   # ADDED 2026-12-03 (row 5b-2142, issue #1688): an IFC asked to be linked
   # reaches this card, whose answer names the .ifc and Revit's Insert > Link
   # IFC and links nothing (row 5b-1440) - never the IFC export, which writes
