@@ -18,7 +18,7 @@ risk: READ
 # CONNECTIONS, then CONVERT_TO_FABRICATION, a write. No card called
 # FabricationUtils.ValidateConnectivity.
 #
-# WRITTEN NEW, NOT WIDENED (read in full):
+# WRITTEN NEW, NOT WIDENED (their contracts read, not every line of their C#):
 #   REPORT_CONNECTORS describes every connector of the elements handed in and
 #     grades a placed family's; it reads no fabrication part and does not ask
 #     Revit whether two fabrication ends go together.

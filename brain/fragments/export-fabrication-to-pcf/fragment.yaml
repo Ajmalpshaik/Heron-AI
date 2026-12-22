@@ -18,7 +18,7 @@ risk: PUBLISH
 # CONVERT_TO_FABRICATION, a write that turns design pipes into fabrication
 # parts. No card called FabricationUtils.ExportToPCF.
 #
-# WRITTEN NEW, NOT WIDENED (the near cards read in full): the other exports take
+# WRITTEN NEW, NOT WIDENED (the near cards' contracts read): the other exports take
 # views or the whole model, and this one takes PARTS; REPORT_FABRICATION_SETUP
 # is a read; CONVERT_TO_FABRICATION makes the parts this exports.
 #

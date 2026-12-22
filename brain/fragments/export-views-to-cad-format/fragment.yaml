@@ -19,7 +19,8 @@ risk: PUBLISH
 # C# found no STEP, STL, OBJ, SAT, DGN or DWF export.
 #
 # ONE CARD FOR SEVEN FORMATS, the format named - the views, the folder, the
-# names and the refusals are one job. WRITTEN NEW, NOT WIDENED (read in full):
+# names and the refusals are one job. WRITTEN NEW, NOT WIDENED (FBX and DWG
+# read in full):
 #   EXPORT_VIEWS_TO_FBX is PROVEN, named for its one format, and replaces a
 #     file without a word; making it refuse would change today's answer.
 #   EXPORT_VIEWS_TO_DWG needs a DWG export setup and overwrites with a report.
@@ -148,4 +149,6 @@ utterances:
   - export the 3D view as an OBJ
   - save this 3D view as a SAT file
   - export these sheets to DGN for MicroStation
+  # The routing row's own words; LIST_EXPORT_SETUPS answered them.
+  - export the sheets to DGN
   - give me a DWFx of these sheets
