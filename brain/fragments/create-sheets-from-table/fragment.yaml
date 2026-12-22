@@ -34,8 +34,9 @@ semantic-identity: "create new drawing sheets in one go from the rows handed in,
 # shape and the Companion's table Apply (heron_mcp_server._apply_table). The
 # reader also writes a double quote as %22, so neither a PowerShell command
 # line nor the chat's quote rule can take it; every %XX is decoded here. A
-# chat value loses its line breaks (`_values_array` splits on them), and
-# ";"/"|" are not split by anything between the chat and this card. The FIRST
+# chat value of several lines crosses whole when it opens with a double quote
+# right after the "=" and closes at the end of its last line (row 5b-2226),
+# and ";"/"|" are not split by anything between the chat and this card. The FIRST
 # row is the header. The chat tool `heron_sheet_list` reads the .xlsx or .csv
 # in Python (brain/heron_sheet_list.py) and hands back this value exactly, so
 # the modeller sees in the preview what this card is given.
