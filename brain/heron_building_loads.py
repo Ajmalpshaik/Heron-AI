@@ -706,6 +706,38 @@ def summary_text(result):
     return "\n".join(lines)
 
 
+def page_text(result, asked=None):
+    """
+    What the Companion's Loads page says after a Recalculate - a sentence or
+    two for the modeller, beside the chat's own text above. The questions, the
+    table and every Space's reason are already on the page; the chat's text put
+    some 25 lines, written for Claude, above them.
+    """
+    if not result:
+        n = len(asked or [])
+        return ("Nothing was calculated - %d value%s still needed, listed on this page."
+                % (n, " is" if n == 1 else "s are"))
+    count = {}
+    for s in result.get("spaces") or []:
+        count[s["status"]] = count.get(s["status"], 0) + 1
+    said = "%d Space%s calculated" % (count.get("ok", 0), "" if count.get("ok") == 1 else "s")
+    left = ["%d %s" % (count[status], word) for status, word in (
+        ("refused", "refused"), ("missing", "still missing values"),
+        ("left out", "left out because not placed")) if count.get(status)]
+    if left:
+        said += ", " + ", ".join(left) + " - the table says why"
+    said += "."
+    b = result.get("building") or {}
+    if b.get("block_w"):
+        said += " Rooms' block load %.1f kW; %.1f kW with the outdoor air at the coil." % (
+            b["block_w"] / 1000.0, b["coil_block_w"] / 1000.0)
+    systems = (result.get("air_systems") or {}).get("systems") or []
+    if systems:
+        said += " %d of %d air systems sized - the figures are in the report." % (
+            sum(1 for s in systems if s["status"] == "ok"), len(systems))
+    return said + " A design aid - the engineer approves every value."
+
+
 # --- back into Revit (docs/44 s6, gate 2) -----------------------------------
 
 # One W in IT Btu/h (1 Btu = 1055.05585262 J); one L/s in CFM (1 ft3 = 28.316846592 L)

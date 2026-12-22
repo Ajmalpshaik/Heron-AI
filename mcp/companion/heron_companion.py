@@ -832,7 +832,10 @@ class LoadsPanel(object):
             if self._reads != reads:
                 return {"ok": False, "said": self.OVERTAKEN}
             self._show(document, answer, identity, read_at)
-        return {"ok": True, "said": answer.get("said"), "loads": self.current()}
+        # THE PAGE'S OWN SHORT WORDS, not the chat's text (`said`, which stays
+        # what the panel holds): that is some 25 lines written for Claude.
+        return {"ok": True, "said": answer.get("page") or answer.get("said"),
+                "loads": self.current()}
 
     #: What the page may open of a report it wrote, and how - nothing else.
     REPORT_KINDS = {"html": "text/html; charset=utf-8", "pdf": "application/pdf"}

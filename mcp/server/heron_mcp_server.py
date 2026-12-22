@@ -2833,7 +2833,12 @@ def _loads_recalculate(takeoff, inputs, identity, keep=None):
     answer = brain.building_loads(takeoff, inputs, project=pinned.project_key,
                                   project_name=pinned.title, keep=keep)
     if answer.get("said"):
-        answer["said"] = _with_project_note(answer["said"])
+        with_note = _with_project_note(answer["said"])
+        if with_note != answer["said"] and answer.get("page"):
+            # The note itself is a question put through the chat (heron_earlier).
+            answer["page"] += (" Answers kept earlier were not used, or none can be kept, for "
+                               "this model - ask the chat about them.")
+        answer["said"] = with_note
     _note("companion_loads_recalculate", started, time.time() - clock, reply=answer["said"])
     return answer
 
