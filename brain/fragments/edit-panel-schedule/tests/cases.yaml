@@ -1,0 +1,66 @@
+# EDIT_PANEL_SCHEDULE - built 2026-12-21. D-30: the negative case is what
+# catches "succeeded and did nothing".
+#
+# NOT RUN: not one case below has been run in a Revit.
+#
+# THE ARRANGEMENT, a scratch copy: a panel LP-1 with a panel schedule, a
+# one-pole circuit in slot 5, another in slot 7, slots 9 and 11 empty, and a
+# three-pole circuit; a second panel LP-2 with no panel schedule. Repeat the
+# positives on a one-column template.
+
+positive:
+  - given: >
+      NOT RUN. panelName = LP-1, edit = add spare, slots = 9
+    expect: >
+      changed 1, "slot 9: was empty, now spare", and the schedule view shows
+      Spare in slot 9
+
+  - given: >
+      NOT RUN. edit = remove spare, slots = 9, after the first was kept
+    expect: >
+      changed 1, "was spare, now empty"
+
+  - given: >
+      NOT RUN. edit = move, slots = 5, toSlot = 9
+    expect: >
+      changed 1, "was in slot 5, now in slot 9"; slot 5 empty and every other
+      circuit in the slot it had
+
+  - given: >
+      NOT RUN. edit = add space, slots = all free
+    expect: >
+      changed = the number of empty slots counted by eye, each now Space
+
+negative:
+  - given: >
+      NOT RUN. edit = move, slots = 5, toSlot = 7
+    expect: >
+      changed 0, refused naming the circuit in slot 7, and circuit 5 still in
+      slot 5
+
+  - given: >
+      NOT RUN. edit = add spare, slots = 5
+    expect: >
+      changed 0, refused as in use, the circuit untouched
+
+  - given: >
+      NOT RUN. edit = remove spare, slots = 7, which holds a circuit
+    expect: >
+      changed 0, refused as not a spare - a circuit is never removed by it
+
+  - given: >
+      NOT RUN. the three-pole circuit moved to a slot with no room under it
+    expect: >
+      refused, or rolled back naming the circuit that would have shifted; the
+      board as it was
+
+  - given: >
+      NOT RUN. panelName = LP-2; then a name no panel has; then a slot past the
+      panel's last
+    expect: >
+      each refused in words - no schedule yet, no such panel, no such slot
+
+second_route:
+  - >
+    the panel schedule view itself, and REPORT_PANEL_CIRCUITS, which reads the
+    circuits and not the schedule
