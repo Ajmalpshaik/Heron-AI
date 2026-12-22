@@ -83,7 +83,8 @@ WHAT GOES IN, AND WHERE EACH PART COMES FROM
     hooks/allow_read_only.py            each time (D-210 item 4). The list is
                                         every tool heron_tools.annotations()
                                         labels read-only - the label the server
-                                        serves - and is never typed. A tool that
+                                        serves - less the few in STILL_ASKED,
+                                        and is never typed. A tool that
                                         can change the model, change what is
                                         selected or shown, or keep something of
                                         the modeller's stops the build if it is
@@ -205,6 +206,14 @@ HOOK_SECONDS = 10
 EVALS = "evals"
 EVALS_FOLDER = "heron-plugin-evals"
 
+# LABELLED READ-ONLY AND STILL ASKED ABOUT. None of these changes the model, and
+# each does something the modeller sees: which Revit or model Heron works in, a
+# page opened or filled for them. Whether they may go unasked is the owner's
+# word, not this file's; until it is given they are asked about as before.
+STILL_ASKED = ("heron_companion", "revit_edit_table", "revit_model_dashboard",
+               "revit_offer_settings", "revit_release", "revit_use_session",
+               "revit_use_this_model")
+
 # A tool's name as the server registers it. The matcher is a regular
 # expression, so a name that could mean anything else in one is refused.
 TOOL_NAME = re.compile(r"^[a-z][a-z0-9_]*\Z")
@@ -312,8 +321,8 @@ def _tool_registry():
 
 def read_only_tools(registry=None):
     """
-    Every tool the server labels read-only, sorted: the tools the modeller is
-    not asked about (D-210 item 4).
+    Every tool the server labels read-only, sorted, less STILL_ASKED: the tools
+    the modeller is not asked about (D-210 item 4).
 
     THE LABEL ALONE IS NOT TAKEN ON TRUST. It is worked out from the tool's
     declared risk, and here that risk, what the tool keeps and what else it can
@@ -342,7 +351,8 @@ def read_only_tools(registry=None):
             raise Refused("the tool %s is labelled read-only and %s. A tool that "
                           "does more than read is always asked about - put the "
                           "label right in mcp/server/heron_tools.py." % (name, why))
-        names.append(name)
+        if name not in STILL_ASKED:
+            names.append(name)
     if not names:
         raise Refused("no tool is labelled read-only, so the plugin's hook would "
                       "have nothing to answer for - mcp/server/heron_tools.py")

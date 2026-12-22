@@ -139,13 +139,20 @@ def strings(value):
 PREFIX = "mcp__plugin_heron_heron__"
 
 
+# Typed here as well as in the build, so taking one off the build's list - which
+# would let it run unasked - is a change to two files and never a slip in one.
+STILL_ASKED = {"heron_companion", "revit_edit_table", "revit_model_dashboard",
+               "revit_offer_settings", "revit_release", "revit_use_session",
+               "revit_use_this_model"}
+
+
 def read_only():
-    """The tools whose declared risk is only to read, and that keep nothing of
-    the modeller's - worked out here from the registry's own rows, not asked of
-    the build or of the label the build reads."""
+    """The tools whose declared risk is only to read, that keep nothing of the
+    modeller's and are not still asked about - worked out here from the
+    registry's own rows, not asked of the build or of the label it reads."""
     return sorted(n for n, row in TOOLS.TOOLS.items()
                   if row[0] in (TOOLS.READ, TOOLS.ANALYZE, TOOLS.SUGGEST)
-                  and n not in TOOLS.KEEPS)
+                  and n not in TOOLS.KEEPS and n not in STILL_ASKED)
 
 
 def ask_hook(script, payload):
@@ -209,6 +216,9 @@ def read_only_hook(BP, plugin):
     refused = [n for n in want if not allowed_by(ask_hook(script, call(PREFIX + n)))]
     check(not refused, "the script allows every tool on the list%s"
           % (" - not %s" % refused[:3] if refused else ""))
+    check(STILL_ASKED <= set(TOOLS.TOOLS) and STILL_ASKED <= set(others),
+          "the %d that change no model and do something the modeller sees are "
+          "still asked about" % len(STILL_ASKED))
     for name in ("revit_change", "revit_apply_move", "revit_undo_last"):
         check(name in others, "%s is not on the list" % name)
     loud = [n for n in others if ask_hook(script, call(PREFIX + n)) != ("", 0)]
