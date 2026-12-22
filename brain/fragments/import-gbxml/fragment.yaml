@@ -98,6 +98,7 @@ compatibility-note: >
 #   "import these cad drawings into this view only"
 #                                                -> IMPORT_CAD - a drawing, placed in a view
 #   "create the energy analytical model"         -> CREATE_ENERGY_MODEL - built from this model, not a file
+#   "write out a gbXML file"                     -> EXPORT_MODEL_TO_GBXML - the other way
 #
 # WHAT MOVED: see NEEDS-CHECKING Group MM.
 utterances:
