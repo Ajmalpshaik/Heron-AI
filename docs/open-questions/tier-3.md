@@ -1944,3 +1944,214 @@ No option is recommended here: the session that found this was asked to record t
 **Recommended: (a)** - it is the rule already used for levels and grids, and a selection is never a write.
 
 **Nothing more is changed until this is answered.** **Not checked:** any of it in Revit; the owner's PC (it ranks on the same search and should answer the same).
+
+### 🟡 Q-124 — Before this change is merged: is Git for Windows on every PC that opens the Heron folder in Claude Code? *(asked 2026-12-22)*
+
+**Where it comes from.** The overnight check of the whole of Heron, 2026-12-21 and 2026-12-22. Until 2026-12-22 Heron's guard let an edit through when the guard itself could not start. Now it refuses, and says what to do. The guard's line is written for the shell that comes with Git for Windows. On a PC without it, reading the line suggests **every edit in the Heron folder will be refused** - it was not seen on a Windows PC. Using Heron in Revit from a chat is not touched.
+
+**The question, in a modeller's words: Will you check that Git for Windows is installed on your PCs before you merge?**
+
+- **(a)** **Yes, first** - install it where it is missing, then merge. **Cost:** five minutes a PC.
+- **(b)** **Merge at once.** **Cost:** on a PC without it, a session that works ON Heron stops until it is installed. `HERON_GUARD=off` lets it work, with no guard.
+
+**Recommended: (a).**
+
+**Nothing is changed until this is answered.**
+
+### 🟡 Q-125 — Do you agree to retire four parts of Heron that nothing uses, and one helper? *(asked 2026-12-22)*
+
+**Where it comes from.** The overnight check of the whole of Heron, 2026-12-21 and 2026-12-22. [D-251](../decisions/D-251.md), Proposed. Four code modules were called by nothing but their own tests, and the `skill-finder` helper does what Claude Code does by itself. What does each job now is in the decision's table. No Revit tool goes.
+
+**The question, in a modeller's words: Is each of the five allowed to go? Merging is your yes; any one can be kept, because each is a change of its own.**
+
+- **(a)** **All five go.** **Cost:** none seen; git history keeps them.
+- **(b)** **Keep one** - name it, and that one change is taken back before the merge.
+
+**Recommended: (a).**
+
+**Nothing is changed until this is answered.**
+
+### 🟡 Q-126 — Heron's guard takes a test plan for a proof. May it let test plans through, and may three wrong reports then be put right? *(asked 2026-12-22)*
+
+**Where it comes from.** The overnight check of the whole of Heron, 2026-12-21 and 2026-12-22. The guard stops anyone writing a tool's PROOF by hand, on your answer of 2026-12-03 ([D-228](../decisions/D-228.md)). It also stopped a command writing a tool's TEST PLAN - what to try, not a proof - because the two share words. So three certain faults are not fixed: [row 5b-2328](../fragment-issues/row-5b-2328.md) (routing preferences), [row 5b-2329](../fragment-issues/row-5b-2329.md) (paths of travel) and [row 5b-2330](../fragment-issues/row-5b-2330.md) (room size); and five changed tools have no new test lines ([row 5b-2351](../fragment-issues/row-5b-2351.md)). None was tried another way.
+
+**The question, in a modeller's words: May the guard allow a command that writes only the test plan file, and may the three reports be fixed?**
+
+- **(a)** **Yes to both** - the guard excuses the test plan file alone; the proof file stays shut and gets a test that shows it.
+- **(b)** **Fix the three, guard as it is** - the plan is written another way the guard already allows. **Cost:** the next session meets the same stop.
+- **(c)** **No.** **Cost:** three reports go on giving wrong answers.
+
+**Recommended: (a).**
+
+**Nothing is changed until this is answered.**
+
+### 🟡 Q-127 — Heron's rule book still holds the old rule for unproven tools in two places. May it be brought up to your newer answers? *(asked 2026-12-22)*
+
+**Where it comes from.** The overnight check of the whole of Heron, 2026-12-21 and 2026-12-22. [D-249](../decisions/D-249.md) made a tool's status a label, and [D-250](../decisions/D-250.md) took the saved-model wait out. In [`HERON_CONSTITUTION.md`](../../HERON_CONSTITUTION.md), Article 13 still says the box's *keep the rest* never covers an unproven tool, and the Enforcement table still describes the forced Keep or Discard and the saved model; the list of changes at its end stops at D-246. [`FOR-THE-OWNER.md`](../FOR-THE-OWNER.md) section 3 still says a PROVEN changing tool is for *a copy only* and *do not run* delete elements. Nobody but you changes these.
+
+**The question, in a modeller's words: May a session write Articles 13 and the table to match D-249 and D-250, and was D-249 also your "yes" to using changing tools on the live model?**
+
+- **(a)** **Yes to both** - you read the new words before they merge.
+- **(b)** **The rule book only** - your own page keeps *a copy only*, because one old check ([A16b](../needs-checking/group-a.md), a rollback that kept a rename) is still open.
+
+**Recommended: (a).**
+
+**Nothing is changed until this is answered.**
+
+### 🟡 Q-128 — Seven Heron tools change no model but do something you can see. May they also run without asking each time? *(asked 2026-12-22)*
+
+**Where it comes from.** The overnight check of the whole of Heron, 2026-12-21 and 2026-12-22. With the Heron plugin, 35 tools that only read no longer ask you for permission each time. Seven more change nothing in a model but do something visible: choose which Revit, choose which model, let a model go, open the Companion page, the editable table, the settings table, and the model dashboard. They still ask. Without the plugin the same list could be a tick in Heron Setup.
+
+**The question, in a modeller's words: May these seven run without the question too, and do you want the tick in Setup?**
+
+- **(a)** **Yes to both.** A changing tool still asks, always.
+- **(b)** **Leave the two that choose Revit and the model asking.** **Cost:** one more click a chat; a wrong model is seen at once.
+- **(c)** **Leave all seven asking.**
+
+**Recommended: (b), with the tick.**
+
+**Nothing is changed until this is answered.**
+
+### 🟡 Q-129 — A real job's name and one office's prefix are written inside Heron's public tools. Take them out? *(asked 2026-12-22)*
+
+**Where it comes from.** The overnight check of the whole of Heron, 2026-12-21 and 2026-12-22. [row 5b-2343](../fragment-issues/row-5b-2343.md). One tool's comments name a person and a live job; about 25 cards use *TRG* as their example prefix, though Heron is for every office. Neither is ever used to do a job.
+
+**The question, in a modeller's words: May a session replace them with plain words?**
+
+- **(a)** **Yes, in one sweep.** **Cost:** where the words stand inside a proven tool's code, that tool needs its proof again.
+- **(b)** **The job's name now, the prefix with each tool's next change** - as you answered *wait* on the retired names ([#950](https://github.com/Ajmalpshaik/Heron-AI/issues/950)).
+
+**Recommended: (b).**
+
+**Nothing is changed until this is answered.**
+
+### 🔵 Q-130 — When a family file of the same name is already in the folder, should Heron replace it? *(asked 2026-12-22)*
+
+**Where it comes from.** The overnight check of the whole of Heron, 2026-12-21 and 2026-12-22. [row 5b-2336](../fragment-issues/row-5b-2336.md): opening a family for editing, upgrading family files and exporting families all replace a file of the same name and do not say so. Saving a family under a new name when it already has a file is the other half, on [row 5b-2230](../fragment-issues/row-5b-2230.md), where it is refused.
+
+**The question, in a modeller's words: What should happen when the file is already there?**
+
+- **(a)** **Refuse and name it, unless you said to replace it** - as the new export tools do.
+- **(b)** **Replace it and say so.** **Cost:** a copy you edited is lost, though you are told.
+
+**Recommended: (a).**
+
+**Nothing is changed until this is answered.**
+
+### 🔵 Q-131 — Three jobs run a second time: what should Heron do with what the first run left? *(asked 2026-12-22)*
+
+**Where it comes from.** The overnight check of the whole of Heron, 2026-12-21 and 2026-12-22. [row 5b-2337](../fragment-issues/row-5b-2337.md) and the *category without a material* part of [row 5b-2341](../fragment-issues/row-5b-2341.md).
+
+**The question, in a modeller's words: (1) Rooms to spaces: a space that has no area, or whose Number Revit refuses. (2) The heat map: the colours of an earlier run. (3) Copying object styles: a category that has no material in the source model.**
+
+- **(a)** **(1)** count it as already there and name it; **(2)** clear only the colours Heron put there; **(3)** leave this model's material and say so.
+- **(b)** **(1)** delete the space Revit would not number; **(2)** clear all colours in the view; **(3)** set *no material*.
+
+**Recommended: (a) for all three - nothing of yours is removed.**
+
+**Nothing is changed until this is answered.**
+
+### 🔵 Q-132 — Checking a sleeve for a rectangular duct: compare the height too? *(asked 2026-12-22)*
+
+**Where it comes from.** The overnight check of the whole of Heron, 2026-12-21 and 2026-12-22. [row 5b-2342](../fragment-issues/row-5b-2342.md). The sleeve check compares the duct's WIDTH only and does not say so.
+
+**The question, in a modeller's words: Should the check compare width and height, or only say that height was not looked at?**
+
+- **(a)** **Both sizes, where the sleeve has both.** **Cost:** a new version to prove.
+- **(b)** **Say that only the width was compared.**
+
+**Recommended: (a).**
+
+**Nothing is changed until this is answered.**
+
+### 🟡 Q-133 — Five engineering figures need your answer, or the printed code *(asked 2026-12-22)*
+
+**Where it comes from.** The overnight check of the whole of Heron, 2026-12-21 and 2026-12-22. [row 5b-2347](../fragment-issues/row-5b-2347.md). (1) How much rounding to allow when a sprinkler sits exactly at the limit. (2) Which edition of ASHRAE 90.1 the fan power figures are from. (3) Whether supply fan heat belongs in the room's load. (4) The clause number of the Hazen-Williams C table in each NFPA 13 edition. (5) Whether a 38 C ceiling counts as the limit NFPA prints in SI.
+
+**The question, in a modeller's words: Who can look these up, and is 1 mm of rounding right for (1)?**
+
+- **(a)** **1 mm, printed on the answer; the other four from the printed books**, and until then each figure says its edition was not checked.
+- **(b)** **Leave all five.** **Cost:** a wrong edition or clause number could be quoted to an authority.
+
+**Recommended: (a).**
+
+**Nothing is changed until this is answered.**
+
+### 🔵 Q-134 — May three proven reading tools be widened, though each then needs its proof again? *(asked 2026-12-22)*
+
+**Where it comes from.** The overnight check of the whole of Heron, 2026-12-21 and 2026-12-22. [row 5b-2349](../fragment-issues/row-5b-2349.md) and the design note in [D-251](../decisions/D-251.md). `FIND_SHEETS` does not say which sheet collection a sheet is in; `REPORT_PANEL_CIRCUITS` does not say which slots are spare; `LIST_WORKSETS` does not say which workset is active (a second tool does).
+
+**The question, in a modeller's words: May these three answers be added?**
+
+- **(a)** **Yes, with the next Revit run that opens each one.**
+- **(b)** **No** - the questions go on getting a part answer.
+
+**Recommended: (a).**
+
+**Nothing is changed until this is answered.**
+
+### 🔵 Q-135 — About 15 of Heron's job methods still ask for a saved model before they start. Keep that as advice, or take it out? *(asked 2026-12-22)*
+
+**Where it comes from.** The overnight check of the whole of Heron, 2026-12-21 and 2026-12-22. [D-250](../decisions/D-250.md) took out Heron's own wait. Methods such as duct layout, sprinkler layout, issuing a drawing package and scan to BIM still list a saved model among what must be true first.
+
+**The question, in a modeller's words: Is a save before a long job of many steps wanted?**
+
+- **(a)** **Keep it as one line of advice, never a stop** - a long job has many steps and one undo each.
+- **(b)** **Take it out everywhere.**
+
+**Recommended: (a).**
+
+**Nothing is changed until this is answered.**
+
+### 🔵 Q-136 — Parts of Heron that are built and used by nothing: use them, or remove them? *(asked 2026-12-22)*
+
+**Where it comes from.** The overnight check of the whole of Heron, 2026-12-21 and 2026-12-22. Five modules for a company's own standards (`heron_company`, `heron_convention`, `heron_corroborate`, `heron_exemplar`, `heron_modelqa`), kept by [D-199](../decisions/D-199.md) *to be wired in later*; and two panels of the Companion page, *Selected* and *Changes you can adjust*, switched off since 2026-10-04.
+
+**The question, in a modeller's words: Which of the two do you want back, if any?**
+
+- **(a)** **Join the five to the model checklists, and remove the two panels.**
+- **(b)** **Remove both.**
+- **(c)** **Leave both as they are.** **Cost:** code to keep working that you never see.
+
+**Recommended: (a).**
+
+**Nothing is changed until this is answered.**
+
+### 🔵 Q-137 — Should a version that is being released first show that all of Heron's gates were green? *(asked 2026-12-22)*
+
+**Where it comes from.** The overnight check of the whole of Heron, 2026-12-21 and 2026-12-22. `.github/workflows/release.yml` starts a release from a version tag and does not ask whether the gates passed on that commit.
+
+**The question, in a modeller's words: Should the release stop when they did not?**
+
+- **(a)** **Yes** - a first step that fails unless the gates passed.
+- **(b)** **No** - you look yourself before publishing the draft, as today.
+
+**Recommended: (a).**
+
+**Nothing is changed until this is answered.**
+
+### 🔵 Q-138 — Six small points of housekeeping, one word each *(asked 2026-12-22)*
+
+**Where it comes from.** The overnight check of the whole of Heron, 2026-12-21 and 2026-12-22. (1) Q-51, in this file: the stamp for text from outside documents is answered and not built, though documents can now be added. (2) `HERON-ORC-PER-003` is marked both retired and *done by Claude Code*. (3) [Row 5b-2286](../fragment-issues/row-5b-2286.md) asks for a red test when a method calls a proven tool DRAFT; [D-237](../decisions/D-237.md) says a signing must never turn a test red - a tool now corrects the word instead. (4) `HERON_AI_MASTER_ARCHITECTURE.md` names outside projects: [D-57](../decisions/D-57.md) keeps it unedited, [D-177](../decisions/D-177.md) takes names out. (5) A standards heading with no number has no place to cite. (6) Four pairs of look-alike tools share more than half of their sentences.
+
+**The question, in a modeller's words: Is the recommendation right for each?**
+
+- **(a)** (1) build the stamp first, then correct the comment; (2) *done by Claude Code*; (3) the correcting tool, no red test; (4) D-57, it is a record; (5) cite the heading's own words; (6) keep both of each - read whole on 2026-12-22, each pair has opposite rules.
+- **(b)** Say which number should be otherwise.
+
+**Recommended: (a).**
+
+**Nothing is changed until this is answered.**
+
+### 🔵 Q-139 — What should be built or looked at next? *(asked 2026-12-22)*
+
+**Where it comes from.** The overnight check of the whole of Heron, 2026-12-21 and 2026-12-22. Ideas from the research of 2026-12-21, none started: a look in Revit 2027 at how HVAC zones are held (the new way or the old); reloading a linked Navisworks model, or leaving it as your own click as [D-221](../decisions/D-221.md) does for Revit links; *undo everything Heron did today* ([F29](../proposals/f29.md)); asking for a value at each run of a checklist, and BCF files; and ten chat tests that are written and not run, because running them spends your Claude allowance.
+
+**The question, in a modeller's words: Which one or two first?**
+
+- **(a)** **The Revit 2027 look, then a value at each checklist run.** The first is ten minutes and corrects answers already given; reloading Navisworks stays your click.
+- **(b)** Name another.
+
+**Recommended: (a).**
+
+**Nothing is changed until this is answered.**
