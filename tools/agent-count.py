@@ -344,13 +344,17 @@ def main():
     p_built = [a for a in assigned if a in claims and a not in hosts]
     p_host = [a for a in assigned if a in hosts]
     p_defer = [a for a in assigned
-               if a not in claims and a not in hosts and agents[a]["deferred"]]
+               if a not in claims and a not in hosts and agents[a]["deferred"]
+               and not agents[a]["retired"]]
+    p_retired = [a for a in assigned
+                 if a not in claims and a not in hosts and agents[a]["retired"]]
     p_left = [a for a in assigned if a not in claims and a not in hosts
-              and not agents[a]["deferred"]]
+              and not agents[a]["deferred"] and not agents[a]["retired"]]
 
     w("\nPHASE 0/1  (the %d agents carrying a build step)\n" % len(assigned))
-    w("  %d built - %d provided by the host - %d deferred - %d outstanding\n"
-      % (len(p_built), len(p_host), len(p_defer), len(p_left)))
+    w("  %d built - %d provided by the host - %d deferred - %d retired - "
+      "%d outstanding\n" % (len(p_built), len(p_host), len(p_defer),
+                             len(p_retired), len(p_left)))
     if p_left:
         for aid in sorted(p_left, key=lambda a: (int(agents[a]["step"]), a)):
             w("    step %-2s %-3s %-26s %s\n" % (agents[aid]["step"], agents[aid]["tier"],

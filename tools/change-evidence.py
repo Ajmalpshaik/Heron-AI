@@ -68,11 +68,12 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-# The three that need no compiler, no knowledge store and no Revit. The
-# heron-ship skill calls them "the three that must pass"; a non-zero exit from
+# The four that need no compiler, no knowledge store and no Revit. The
+# heron-ship skill calls them "the four that must pass"; a non-zero exit from
 # any of them is the change rather than the machine, which is exactly the
-# property a baseline needs.
-FAST = ["check-docs", "check-metadata", "check-structure"]
+# property a baseline needs. check-package joined on 2026-12-21: the skill had
+# grown to four, and a record still held three.
+FAST = ["check-docs", "check-metadata", "check-structure", "check-package"]
 
 # Everything this tool knows how to run. Anything not here can still be
 # recorded with --stated, and is then marked as a claim rather than a

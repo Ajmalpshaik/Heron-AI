@@ -616,7 +616,7 @@ def run(a):
 
     st = state()
     if st is None:
-        return 0
+        return COULD_NOT              # said already, by git() or blobs()
     if a.next:
         cmd_next(st, a.next)
     elif a.stale:

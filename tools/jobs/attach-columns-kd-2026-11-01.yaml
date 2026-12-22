@@ -37,7 +37,7 @@ model: KD Structure (scratch copy of Revit 2020's rst_advanced_sample_project), 
 defaults:
   write: true
   setup:
-    - select-by-categories
+    - filter-elements-by-category
     - set-selection
 
 jobs:

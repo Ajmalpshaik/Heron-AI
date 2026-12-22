@@ -6,8 +6,22 @@
 # Heron-Layer:  tool
 # See docs/29-metadata-standard.md
 
-"""Generate the Heron agent map artifact directly from docs/28-agent-registry.md."""
+"""Generate the Heron agent map artifact directly from docs/28-agent-registry.md.
+
+NO NUMBER ON THE PAGE IS TYPED. Until 2026-12-22 its opening words were: they
+said 217 agents in one line and 244 in another while the registry held 252, and
+a retired agent looked the same as a working one. Every figure below is counted
+from the rows, and a retired row says so - by tools/agent-count.py's own rule,
+which owns what "retired" means.
+"""
+import importlib.util
 import io, re, json, sys, os
+
+_spec = importlib.util.spec_from_file_location(
+    'heron_tool_agent_count',
+    os.path.join(os.path.dirname(os.path.abspath(__file__)), 'agent-count.py'))
+COUNT = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(COUNT)
 
 SRC = 'docs/28-agent-registry.md'
 OUT = os.environ.get('HERON_MAP_OUT', 'agent-map.html')
@@ -23,6 +37,7 @@ LAYER = {
     'Import & Migration': 'brain',
     'Standards & BIM QA': 'brain',
     'Revit Engineering': 'revit',
+    'MEP Design Engineering': 'brain',      # works out numbers, reads no model
     'MCP / Bridge': 'revit',
     'Session & Bridge Management': 'revit',
     'Development': 'build',
@@ -71,14 +86,18 @@ for line in s.split('\n'):
             'dept': cur,
             'layer': LAYER.get(cur, 'platform'),
             'new': '↗' in c[2] or '↗' in c[3],
+            'x': COUNT._retired(c[3]) or '',
         })
 
-t1 = sum(1 for a in agents if a['t'] == 'T1')
-t2 = sum(1 for a in agents if a['t'] == 'T2')
-t3 = sum(1 for a in agents if a['t'] == 'T3')
-phase01 = sum(1 for a in agents if a['s'])
-sys.stdout.write('parsed %d agents, %d departments (T1=%d T2=%d T3=%d, phase0/1=%d)\n'
-                 % (len(agents), len(depts), t1, t2, t3, phase01))
+live = [a for a in agents if not a['x']]
+gone = len(agents) - len(live)
+t1 = sum(1 for a in live if a['t'] == 'T1')
+t2 = sum(1 for a in live if a['t'] == 'T2')
+t3 = sum(1 for a in live if a['t'] == 'T3')
+phase01 = sum(1 for a in live if a['s'])
+sys.stdout.write('parsed %d agents, %d departments, %d retired '
+                 '(of the rest: T1=%d T2=%d T3=%d, phase0/1=%d)\n'
+                 % (len(agents), len(depts), gone, t1, t2, t3, phase01))
 
 order = []
 for lay in ('revit', 'brain', 'build', 'platform'):
@@ -232,22 +251,24 @@ footer{margin-top:44px;padding-top:18px;border-top:1px solid var(--rule);color:v
 <header>
   <p class="eyebrow">Heron AI &middot; Agent Registry</p>
   <h1>Every agent, and what it actually costs</h1>
-  <p class="sub">244 agents across 21 departments. The number looks frightening until you separate
+  <p class="sub">__TOTAL__ agents across __DEPTS__ departments, __GONE__ of them
+  retired by a decision. The number looks frightening until you separate
   what is ordinary code from what actually calls a model.</p>
 </header>
 
 <div class="figures">
-  <div class="fig"><b id="fTot">217</b><span>Agents total</span></div>
-  <div class="fig k1"><b id="fT1">147</b><span>T1 &middot; plain code</span></div>
-  <div class="fig k2"><b id="fT2">52</b><span>T2 &middot; one model call</span></div>
-  <div class="fig k3"><b id="fT3">18</b><span>T3 &middot; agentic loop</span></div>
-  <div class="fig kp"><b id="fPh">20</b><span>Built in Phase 0&ndash;1</span></div>
+  <div class="fig"><b>__TOTAL__</b><span>In the registry</span></div>
+  <div class="fig"><b>__GONE__</b><span>Retired</span></div>
+  <div class="fig k1"><b>__T1__</b><span>T1 &middot; plain code</span></div>
+  <div class="fig k2"><b>__T2__</b><span>T2 &middot; one model call</span></div>
+  <div class="fig k3"><b>__T3__</b><span>T3 &middot; agentic loop</span></div>
+  <div class="fig kp"><b>__PHASE__</b><span>Carry a Phase 0&ndash;1 step</span></div>
 </div>
 
-<p class="callout"><strong>147 of the 217 never call a model at all.</strong> They are ordinary classes
-with a method or two. Read that way, Heron is a normal application with about 147 services, 52 narrow
-model calls and 18 genuine agentic workflows. Only 42 of them &mdash; a fifth &mdash; exist at all
-before the first model change.</p>
+<p class="callout"><strong>__T1__ of the __LIVE__ still in use never call a model at all.</strong> They
+are ordinary classes with a method or two. Read that way, Heron is a normal application with about
+__T1__ services, __T2__ narrow model calls and __T3__ genuine agentic workflows. __PHASE__ of them carry
+a build step, so they had to exist before the first model change.</p>
 
 <h2>How the layers stack</h2>
 <div class="stack" id="stack"></div>
@@ -351,6 +372,7 @@ function render(){
         '<div class="ds">'+esc(a.d)+'</div>'+
         '<div class="mk"><span class="t '+a.t+'">'+a.t+'</span>'+
           (a.r&&a.r!=='—'?'<span class="rk">'+esc(a.r)+'</span>':'')+
+          (a.x?'<span class="rk">RETIRED '+esc(a.x)+'</span>':'')+
           (a.s?'<span class="st">STEP '+esc(a.s)+'</span>':'')+'</div>';
       sec.appendChild(r);
     });
@@ -385,16 +407,15 @@ document.getElementById('clr').addEventListener('click',()=>{
   render();
 });
 
-const c=(t)=>D.agents.filter(a=>a.t===t).length;
-document.getElementById('fTot').textContent=D.agents.length;
-document.getElementById('fT1').textContent=c('T1');
-document.getElementById('fT2').textContent=c('T2');
-document.getElementById('fT3').textContent=c('T3');
-document.getElementById('fPh').textContent=D.agents.filter(a=>a.s).length;
 render();
 </script>
 """
 
+for word, value in (('__TOTAL__', len(agents)), ('__DEPTS__', len(depts)),
+                    ('__GONE__', gone), ('__LIVE__', len(live)),
+                    ('__T1__', t1), ('__T2__', t2), ('__T3__', t3),
+                    ('__PHASE__', phase01)):
+    HTML = HTML.replace(word, str(value))
 HTML = HTML.replace('__DATA__', DATA)
 io.open(OUT, 'w', encoding='utf-8').write(HTML)
 sys.stdout.write('wrote %s (%d KB)\n' % (OUT, len(HTML) // 1024))

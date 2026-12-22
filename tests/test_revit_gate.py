@@ -569,6 +569,18 @@ def main():
           "no fragment opens its own Transaction (%d) - Golden Rule 16 holds"
           % counts.get(4, 0))
 
+    # `--list` with nothing after it, or a word no list has, was a traceback
+    # or a full report with nothing listed.
+    for bad in (["--list"], ["--list", "ductwork"]):
+        said, kept = io.StringIO(), sys.stderr
+        sys.stderr = said
+        try:
+            code = tool.main(bad)
+        finally:
+            sys.stderr = kept
+        check(code == 2 and "collectors" in said.getvalue(),
+              "%s exits 2 and names the lists there are" % " ".join(bad))
+
     print()
     if FAILURES:
         print("FAILED - %d check(s):" % len(FAILURES))

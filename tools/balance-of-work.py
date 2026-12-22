@@ -389,7 +389,7 @@ def render(d):
       % (n(len(d["prop_open"]) if d["prop_open"] is not None else None), n(d["prop_total"])))
     w("| 9 | **Signatures gone stale — proved, then the code moved under them** | %s | `python tools/check-signatures.py` |"
       % n(d["stale_sigs"]))
-    w("| 10 | **Everything waiting on the owner personally**, across three registers | %s | `python tools/owner-queue.py` |"
+    w("| 10 | **Everything waiting on the owner personally**, in every register `owner-queue.py` reads | %s | `python tools/owner-queue.py` |"
       % n(d["owner_items"]))
     w("")
     w("> **ROWS 1a TO 1c ARE ABOUT THIS CHECKOUT, NOT ABOUT THE PROJECT.** They count what has never")

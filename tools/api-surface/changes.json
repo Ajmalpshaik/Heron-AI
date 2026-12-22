@@ -9,8 +9,14 @@
  ],
  "reads": "the public types and members each release's reference assemblies ship, by NAME. A removal breaks code that calls it. Additions are counted rather than listed - they break nothing.",
  "refreshed": [
+  "2020",
+  "2021",
+  "2022",
+  "2023",
+  "2024",
   "2025",
-  "2026"
+  "2026",
+  "2027"
  ],
  "releases": [
   "2020",
@@ -3625,7 +3631,7 @@
    "to": "2026"
   },
   {
-   "addedCount": 1780,
+   "addedCount": 1785,
    "from": "2026",
    "of": 52331,
    "removed": [
@@ -4075,6 +4081,7 @@
     "Autodesk.Revit.DB.ViewportPositioning.value__",
     "Autodesk.Revit.UI.PostableCommand.EnergySettings",
     "Autodesk.Revit.UI.PostableCommand.InsertCoupler",
+    "Autodesk.Revit.UI.PostableCommand.LaunchInDockedWindow",
     "Autodesk.Revit.UI.PostableCommand.ReinforcementNumbers",
     "Autodesk.Revit.UI.PostableCommand.StructuralRebar",
     "BoundaryConditionsType+Enum",
@@ -4277,7 +4284,7 @@
     "std._Tree_val<std::_Tree_simple_types<std::pair<StrongString<ATFRevitSourceType_t> const \\,ATFRevitSourceTypeSubTable> > >+_Redbl.value__",
     "std.optional<ATFRevitCategoryRuleProvider>+_AllowUnwrappingAssignment<ATFRevitCategoryRuleProvider>"
    ],
-   "removedCount": 647,
+   "removedCount": 648,
    "to": "2027"
   }
  ]

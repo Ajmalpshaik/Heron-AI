@@ -65,6 +65,15 @@ dependency, and it is NOT a pass. `load_fragments()` already did this for
 PyYAML one function down; this is the same courtesy for the larger
 dependency.
 
+OBSOLETE CALLS ARE A REPORT, NEVER A FAILURE
+--------------------------------------------
+Revit marks a member obsolete one or more releases before it takes it away. The
+compiler says so as a WARNING, and this tool read only errors, so nobody saw
+it: Revit 2027 alone gave dozens, in fragments that all compile. It is the
+earliest word of a break in the NEXT release, so each one is printed at the end
+with the fragment, the lines and the releases that say it. The exit code does
+not move - an obsolete call works today.
+
 WHAT IT STILL CANNOT DO
 -----------------------
 It proves the API surface agrees. It says NOTHING about behaviour - whether the
@@ -197,17 +206,20 @@ def record(versions, outcomes, fragments):
     local measurement into a claim the repository makes about everybody's.
     """
     payload = {
-        "at": datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "tool": "tools/check-fragments-compile.py",
         "fragments": len(fragments),
         "versions": {},
     }
     for version in versions:
-        ok, failures, count = outcomes[version]
+        ok, failures, count = outcomes[version][:3]
+        obsolete = outcomes[version][3] if len(outcomes[version]) > 3 else []
         payload["versions"][version] = {
             "ok": bool(ok),
             "claimed_by": count,
             "failed": [fid for fid, _ in failures],
+            "obsolete": sorted(set("%s %s" % (o["fragment"], o["member"])
+                                   for o in obsolete)),
         }
     try:
         directory = os.path.dirname(RESULTS)
@@ -315,22 +327,105 @@ def harness(fragment):
         + "        }\n    }\n}\n"), safe
 
 
+# CS0618 is a use of a member marked obsolete with a message, CS0612 one without.
+OBSOLETE = re.compile(r"\((\d+),\d+\): warning CS061[28]: (.*?)(?: \[[^\[\]]*\])?$")
+QUOTED = re.compile(r"^'(.+?)' is obsolete(?:: '(.*)')?")
+
+
+def blamed_fragment(line, by_file, safe_names):
+    """The fragment id a compiler line is about, or None."""
+    flat = line.replace("\\", "/")
+    for source, fid in by_file.items():
+        if source in flat:
+            return fid
+    for safe, fid in safe_names.items():
+        if safe + ".cs" in flat:
+            return fid
+    return None
+
+
+def read_output(out, by_file, safe_names):
+    """(failures, obsolete) out of what `dotnet build` printed.
+
+    failures  [(fragment id, the line)]
+    obsolete  [{fragment, line, member, says}] - a report, never a failure
+    """
+    failures, obsolete, seen = [], [], set()
+    for line in out.splitlines():
+        tidy = line.strip()
+        if tidy in seen:          # MSBuild repeats the summary at the end
+            continue
+        seen.add(tidy)
+        if ": error " in line:
+            failures.append((blamed_fragment(tidy, by_file, safe_names) or "?", tidy))
+            continue
+        found = OBSOLETE.search(tidy)
+        if not found:
+            continue
+        named = QUOTED.match(found.group(2))
+        obsolete.append({
+            "fragment": blamed_fragment(tidy, by_file, safe_names) or "?",
+            "line": int(found.group(1)),
+            "member": named.group(1) if named else found.group(2),
+            "says": (named.group(2) if named else "") or "",
+        })
+    return failures, obsolete
+
+
+def obsolete_report(outcomes, fragments):
+    """The lines that say which fragments call what Revit means to remove.
+
+    One entry per fragment and member, with the releases that say it, so a call
+    obsolete in three releases is one finding and not three.
+    """
+    names = dict((f["id"], f["folder"]) for f in fragments)
+    found = {}
+    for version in sorted(outcomes):
+        for one in outcomes[version][3]:
+            key = (names.get(one["fragment"], one["fragment"]), one["member"])
+            entry = found.setdefault(key, {"lines": set(), "on": [], "says": ""})
+            entry["lines"].add(one["line"])
+            entry["says"] = one["says"] or entry["says"]
+            if version not in entry["on"]:
+                entry["on"].append(version)
+    if not found:
+        return ["No fragment calls anything these releases mark obsolete."]
+    said = ["OBSOLETE CALLS - %d in %d fragment(s). They compile and work today; a"
+            % (len(found), len(set(name for name, _ in found))),
+            "later Revit may take the member away. A report: the exit code does not move."]
+    before = None
+    for (name, member) in sorted(found):
+        entry = found[(name, member)]
+        if name != before:
+            said.append("  %s" % name)
+            before = name
+        said.append("    %s  - Revit %s, line %s"
+                    % (member, ", ".join(entry["on"]),
+                       ", ".join(str(n) for n in sorted(entry["lines"]))))
+        if entry["says"]:
+            said.append("        %s" % re.sub(r"</?p>", "", entry["says"])[:220])
+    return said
+
+
 def build(version, fragments, keep):
-    """Compile every fragment that claims this release. Returns (ok, failures)."""
+    """Compile every fragment that claims this release.
+
+    Returns (ok, failures, how many claim it, obsolete calls)."""
     want = [f for f in fragments if version in f["revit"]]
     if not want:
-        return True, [], 0
+        return True, [], 0, []
 
     where = os.path.join(BUILD, version)
     shutil.rmtree(where, ignore_errors=True)
     os.makedirs(where)
 
-    by_file = {}
+    by_file, safe_names = {}, {}
     for fragment in want:
         text, safe = harness(fragment)
         path = os.path.join(where, "%s.cs" % safe)
         io.open(path, "w", encoding="utf-8").write(text)
         by_file[os.path.relpath(fragment["source"], ROOT).replace("\\", "/")] = fragment["id"]
+        safe_names[safe] = fragment["id"]
 
     io.open(os.path.join(where, "FragmentCheck.csproj"), "w",
             encoding="utf-8").write(CSPROJ)
@@ -346,38 +441,11 @@ def build(version, fragments, keep):
     # wrapper, whose filename carries the id. Matching on "fragment.cs" alone
     # blamed whichever fragment happened to be first in the dictionary - every
     # path ends in that name.
-    blame = {}
-    for source, fid in by_file.items():
-        blame[source] = fid
-    safe_names = {}
-    for fragment in want:
-        _text, safe = harness(fragment)
-        safe_names[safe] = fragment["id"]
-
-    failures, seen = [], set()
-    for line in out.splitlines():
-        if ": error " not in line:
-            continue
-        tidy = line.strip()
-        if tidy in seen:          # MSBuild repeats the summary at the end
-            continue
-        seen.add(tidy)
-        flat = tidy.replace("\\", "/")
-        blamed = None
-        for source, fid in blame.items():
-            if source in flat:
-                blamed = fid
-                break
-        if blamed is None:
-            for safe, fid in safe_names.items():
-                if safe + ".cs" in flat:
-                    blamed = fid
-                    break
-        failures.append((blamed or "?", tidy))
+    failures, obsolete = read_output(out, by_file, safe_names)
 
     if not keep:
         shutil.rmtree(where, ignore_errors=True)
-    return run.returncode == 0, failures, len(want)
+    return run.returncode == 0, failures, len(want), obsolete
 
 
 def main():
@@ -421,8 +489,8 @@ def main():
     bad = []
     outcomes = {}
     for version in versions:
-        ok, failures, count = build(version, fragments, args.keep)
-        outcomes[version] = (ok, failures, count)
+        ok, failures, count, obsolete = build(version, fragments, args.keep)
+        outcomes[version] = (ok, failures, count, obsolete)
         print("Revit %s  %s  (%d fragment(s) claim it)"
               % (version, "ok  " if ok else "FAIL", count))
         for fid, line in failures:
@@ -436,6 +504,10 @@ def main():
         print("Result recorded in %s - brain/heron_matrix.py reads it."
               % os.path.relpath(written, ROOT).replace(os.sep, "/"))
         print()
+
+    for line in obsolete_report(outcomes, fragments):
+        print(line)
+    print()
 
     if bad:
         print("FAILED on %s." % ", ".join(bad))

@@ -17,7 +17,7 @@ model: Snowdon-scratch_ajmal.al, Revit 2024
 defaults:
   write: true
   setup:
-    - select-by-category-name
+    - filter-elements-by-category
     - set-selection
   set:
     categoryName: Ducts

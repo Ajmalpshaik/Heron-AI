@@ -66,6 +66,14 @@ public production function names, each one permanently invisible to this
 report. An imported function used as a dict value needs no rule here: a bare
 name the file imported is already counted a reference below.
 
+A FUNCTION HANDED ON AS A VALUE INSIDE ITS OWN FILE IS IN USE TOO, since
+2026-12-21: `sorted(found, key=provider_order)` in heron_capability.py,
+`folder = special_folder` in heron_bridge_client.py, the companion's
+`pick=pick_folder`. Each was printed as "called by NOTHING AT ALL" while the
+file used it on every run. The bare name counts only where no enclosing
+function binds the same word - a parameter or a local called `want` is still
+not a use of `want()`.
+
 THE GETATTR NAME IS THE SECOND ARGUMENT, always. `args[-1]` is the DEFAULT of
 the three-argument form, and 183 of the 191 getattr calls in these areas have
 three arguments - so `''`, `'?'`, `'2024'` and `'.txt'` were being recorded as
@@ -152,6 +160,72 @@ RECORDED = {
 }
 
 
+def bound_in(function):
+    """Every name FUNCTION binds itself: its parameters and what it assigns.
+
+    A nested function's own names are its own business; `global x` is not a
+    binding. Read for `used_as_value`, which must tell `key=provider_order`
+    (the module's function) from a local that happens to share a function's name.
+    """
+    args = function.args
+    names = set(a.arg for a in args.posonlyargs + args.args + args.kwonlyargs)
+    names |= set(a.arg for a in (args.vararg, args.kwarg) if a is not None)
+    given_up = set()
+    stack = list(function.body) if isinstance(function.body, list) else [function.body]
+    while stack:
+        node = stack.pop()
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            names.add(node.name)
+            continue
+        if isinstance(node, ast.Lambda):
+            continue
+        if isinstance(node, ast.Global):
+            given_up.update(node.names)
+        elif isinstance(node, ast.Name) and isinstance(node.ctx, ast.Store):
+            names.add(node.id)
+        elif isinstance(node, ast.ExceptHandler) and node.name:
+            names.add(node.name)
+        elif isinstance(node, (ast.Import, ast.ImportFrom)):
+            names |= set((a.asname or a.name).split(".")[0] for a in node.names)
+        stack.extend(ast.iter_child_nodes(node))
+    return names - given_up
+
+
+def used_as_value(tree, own):
+    """The functions of `own` this file hands on by name without calling them.
+
+    `sorted(rows, key=by_size)`, `pick or pick_folder`, `run = go`. A bare name
+    only, and only where nothing round it rebinds the word - see `bound_in`.
+    A function named only inside itself is not a use of it.
+    """
+    found = set()
+
+    def visit(node, hidden, inside):
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda)):
+            for part in (getattr(node, "decorator_list", [])
+                         + node.args.defaults + [d for d in node.args.kw_defaults if d]):
+                visit(part, hidden, inside)
+            deeper = hidden | bound_in(node)
+            within = inside or getattr(node, "name", None)
+            body = node.body if isinstance(node.body, list) else [node.body]
+            for part in body:
+                visit(part, deeper, within)
+            return
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Name):
+            # The call itself is counted by survey(); what it is GIVEN is read here.
+            for part in list(node.args) + [k.value for k in node.keywords]:
+                visit(part, hidden, inside)
+            return
+        if (isinstance(node, ast.Name) and isinstance(node.ctx, ast.Load)
+                and node.id in own and node.id not in hidden and node.id != inside):
+            found.add(node.id)
+        for child in ast.iter_child_nodes(node):
+            visit(child, hidden, inside)
+
+    visit(tree, set(), None)
+    return found
+
+
 def python_files():
     found = []
     for area in AREAS:
@@ -229,6 +303,9 @@ def survey():
         # dispatch; a dict value naming a parameter or a local is a result.
         own = set(node.name for node in tree.body
                   if isinstance(node, ast.FunctionDef))
+
+        for name in used_as_value(tree, own):
+            referenced[name].add(rel)
 
         for node in ast.walk(tree):
             if isinstance(node, ast.Call):

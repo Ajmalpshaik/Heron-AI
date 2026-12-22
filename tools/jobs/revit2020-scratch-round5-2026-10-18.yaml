@@ -7,7 +7,7 @@ defaults:
   in: "Project2"
   write: true
   setup:
-    - select-by-category-name
+    - filter-elements-by-category
     - set-selection
   set:
     categoryName: "Walls"
@@ -19,6 +19,8 @@ defaults:
 jobs:
   - fragment: report-mirrored-instances
     expect: mirrored
+    # NOT CHANGED 2026-12-21, so it is refused: the live card takes ONE way of naming a category, and here
+    # the chain's `categoryName` and the fragment's own `categories` differ on the negative leg.
     setup: [select-by-category-name, set-selection, mirror-elements]
     set: {categoryName: "Furniture", inViewOnly: "FloorPlan: Level 1", planeFrom: "5000,0,0", planeTo: "5000,6000,0", asCopy: false, categories: "Furniture"}
     negative-set: {categoryName: "Furniture", inViewOnly: "FloorPlan: Level 1", planeFrom: "5000,0,0", planeTo: "5000,6000,0", asCopy: false, categories: "Walls"}
@@ -90,7 +92,7 @@ jobs:
 
   - fragment: place-model-groups
     expect: placed
-    setup: [select-by-category-name, set-selection, group-elements]
+    setup: [filter-elements-by-category, set-selection, group-elements]
     set: {categoryName: "Walls", inViewOnly: "FloorPlan: Level 1", name: "Heron Proof Group", groupTypeName: "Heron Proof Group", level: "Level 1", points: "30000,0,0"}
     negative-set: {categoryName: "Walls", inViewOnly: "FloorPlan: Level 1", name: "Heron Proof Group", groupTypeName: "Heron No Such Group", level: "Level 1", points: "30000,0,0"}
 

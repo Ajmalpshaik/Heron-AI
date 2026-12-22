@@ -13,7 +13,7 @@ model: test projject, Revit 2024, session 40932
 
 defaults:
   setup:
-    - select-by-category-name
+    - filter-elements-by-category
     - set-selection
   set:
     categoryName: Ducts

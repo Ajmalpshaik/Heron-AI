@@ -443,6 +443,11 @@ half that stops the mistake being made.
 Needs the .NET SDK (`dotnet-sdk-10.0` on Ubuntu) and no Revit and no Windows. Errors point at the
 fragment's own file and line, not at the generated wrapper.
 
+**It also prints the calls Revit marks OBSOLETE, as a report.** The compiler says so on every run and
+the tool used to throw it away. Each entry names the fragment, the member, the releases and lines, and
+Revit's own words, which usually say what to use instead. An obsolete call compiles and works today and
+may be gone in a later release, so **the exit code does not move**.
+
 **How many fragments last passed it is not written here on purpose.** This line said *"all 32 fragments
 compile on all 8 releases"* until 2026-09-02, by which point the library was well past four times that -
 a number typed into prose goes stale the day after it is true, and a stale green is worse than no
@@ -1083,7 +1088,8 @@ same registry. Writes `agent-map.html` in the working directory; set `HERON_MAP_
 Filter by tier, filter to the build steps, search by name, ID or description. Colour encodes **cost** —
 T1 quiet, T3 loud — so the expensive agents are visible at a glance.
 
-Because it is generated, the map cannot drift from the registry. Regenerate rather than edit.
+Every figure on it is counted from the registry when it is written, and a retired agent says so and names
+the decision that retired it. Regenerate rather than edit.
 
 ---
 
@@ -1708,6 +1714,10 @@ When the check was first written on 2026-09-09 it found 12, of which 5 were alre
 present tense until 2026-09-22 and both halves had gone**: Q-47 was answered on 2026-09-09, `want()`
 was wired up, and it is not reported at all any more. The tool has a section for exactly this failure
 in its own `RECORDED` list; its README did not.
+
+**A function used as a value counts as reached** - handed to another call (`sorted(rows, key=by_size)`),
+put in a table, or returned. Until 2026-12-21 only a call counted, and four live functions were reported
+as dead. A name the function binds itself, a local or an argument, is not a use of the function.
 
 ### Why it parses instead of searching, learned three times in one night
 
