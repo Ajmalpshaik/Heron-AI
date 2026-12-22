@@ -1052,6 +1052,7 @@ Depending on permissions, Heron may automatically correct misplaced files.
 > (`HERON-WSP-REP-004`, DRAFT): a dry run by default, with no setting that flips it, and never a move
 > across the product, data and derived line. `heron_workspace.py` sees the
 > department's plans together. Nothing moves a file automatically.
+> **2026-12-22:** `heron_workspace.py` and `heron_repair.py` were removed on 2026-11-24 ([D-198](decisions/D-198.md)).
 
 ## 38. GitHub Intelligence
 
@@ -1468,6 +1469,7 @@ Unused -> Candidate for Archive -> Review -> Archive
 > artefact nobody watched is *unobserved*, and it is left alone. The library is files in git, so a
 > retired card is never lost ([20 §10](20-knowledge-trust-and-conflict.md)). Temporary data has a scope
 > of its own, `temporary`.
+> **2026-12-22:** `heron_cleanup.py` was removed on 2026-11-24 ([D-198](decisions/D-198.md)); the rule to archive and never delete stands.
 
 ## 62. Knowledge Quality Score
 
@@ -1747,6 +1749,7 @@ Old data should not simply be discarded.
 > `heron_migration.py` refuses a workspace that does not record its schema
 > version, and `heron_update.py` refuses a migration with no backup; both are
 > DRAFT.
+> **2026-12-22:** both were removed on 2026-11-24 ([D-198](decisions/D-198.md) and [D-199](decisions/D-199.md)).
 
 ## 80. Final End-to-End Example
 
