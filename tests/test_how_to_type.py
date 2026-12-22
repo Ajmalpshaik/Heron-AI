@@ -821,6 +821,33 @@ def main():
           "a note directly below a need's name is that need's, after any note above it; "
           "one below its `type:`, or at the dash's own indent, is still the next need's, "
           "and none is read from `provides`: %r" % (got,))
+    # A note stops at a line that starts with HISTORY: what follows is why the
+    # value came to be this way, kept for whoever edits the card.
+    old = os.path.join(os.path.dirname(made), "history.yaml")
+    with io.open(old, "w", encoding="utf-8") as handle:
+        handle.write("contract:\n"
+                     "  needs:\n"
+                     "    # what to type\n"
+                     "    # HISTORY. version 2 took a colour\n"
+                     "    # and version 3 a name\n"
+                     "    - name: above\n"
+                     "      # said below\n"
+                     "      # HISTORY - row 1\n"
+                     "      type: string\n"
+                     "    - name: below\n"
+                     "      # HISTORY: all of it\n"
+                     "      # still history\n"
+                     "    # the next need's own\n"
+                     "    - name: next\n"
+                     "      type: string\n"
+                     "    # HISTORYLESS is a word like any other\n"
+                     "    - name: word\n"
+                     "      type: string\n")
+    got = notes_of(old) if notes_of is not None else {}
+    check(got == {"above": "what to type said below", "next": "the next need's own",
+                  "word": "HISTORYLESS is a word like any other"},
+          "a note stops at a line that starts with HISTORY, and the next run of "
+          "comments is read again: %r" % (got,))
     circuit = os.path.join(ROOT, "brain", "fragments", "set-circuit-naming-scheme",
                            "fragment.yaml")
     said = notes_of(circuit) if notes_of is not None else {}

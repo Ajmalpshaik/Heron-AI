@@ -406,6 +406,32 @@ def main():
           "the store is marked reconciled only AFTER the work succeeds - it "
           "was marked before the attempt, so one locked database made every "
           "later request in the process skip refresh until a restart")
+
+    # AND A DOCUMENT refresh() REPORTS AS NOT READ IS ONE OF THOSE MOMENTS.
+    # It used to raise; since 2026-12-21 it is named and the pass goes on.
+    sys.path.insert(0, os.path.join(ROOT, "mcp", "server"))
+    import heron_brain as BRAIN
+
+    class Store(object):
+        path = scope = "a-store-only-this-check-uses"
+
+    class Done(object):
+        unreadable = [("id", "Spec", "in use by another program")]
+
+    kept = I.restore, I.refresh
+    try:
+        I.restore, I.refresh = (lambda store: None), (lambda store: Done())
+        BRAIN._reconcile(Store())
+        first = Store.path in BRAIN._SYNCED
+        Done.unreadable = []
+        BRAIN._reconcile(Store())
+        second = Store.path in BRAIN._SYNCED
+    finally:
+        I.restore, I.refresh = kept
+        BRAIN._SYNCED.discard(Store.path)
+    check(not first and second,
+          "a store with a document that could not be read is tried again on "
+          "the next request, and is done once every document was read")
     print()
 
     print("21. A PROJECT KEY CANNOT REACH A SHARED SCOPE")

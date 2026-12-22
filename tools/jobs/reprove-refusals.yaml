@@ -23,9 +23,9 @@ model: Snowdon-scratch_ajmal.al, Revit 2024, session 32940
 defaults:
   # Re-made before EACH phase: a rolled-back write clears the Revit selection
   # (section 1d). Only the first step resets the chain - set-selection consumes
-  # what select-by-category-name leaves.
+  # what filter-elements-by-category leaves.
   setup:
-    - select-by-category-name
+    - filter-elements-by-category
     - set-selection
 
 jobs:

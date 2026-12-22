@@ -27,7 +27,7 @@ model: Snowdon-scratch_ajmal.al, Revit 2024
 jobs:
   - fragment: measure-run-quantities
     write: false                       # READ - opens no transaction
-    setup: [select-by-category-name, set-selection]
+    setup: [filter-elements-by-category, set-selection]
     set:
       categoryName: Ducts
       # 22 ducts here; L3 holds 307 and is where a write timed out. Rule 1.
@@ -52,7 +52,7 @@ jobs:
 
   - fragment: set-view-section-box
     write: true
-    setup: [select-by-category-name, set-selection]
+    setup: [filter-elements-by-category, set-selection]
     set:
       categoryName: Ducts
       inViewOnly: "FloorPlan: M1"
@@ -89,7 +89,7 @@ jobs:
     # looked like a defect, which is rule 2 of the proving skill exactly.
     # The same probe against `Sheet Name` on the 17 sheets answered
     # `values 17, blank 0, absent 0`. Ask for what the model has.
-    setup: [list-sheets, set-selection]
+    setup: [find-sheets, set-selection]
     set:
       field: Sheet Name
       mode: prefix

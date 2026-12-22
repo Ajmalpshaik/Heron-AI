@@ -29,7 +29,7 @@ WHAT IT PROVES
   5. THE WORDING says "meets the value checked" and never calls a model
      compliant, clean or healthy - in any sentence a run or a save can say.
   6. THE SERVER'S RUN goes through revit_read's own body, one check at a
-     time under the lock, refuses a DRAFT, and sends nothing when Revit is not
+     time under the lock, runs a DRAFT and says so, and sends nothing when Revit is not
      connected - against a stand-in server, as tests/test_commands.py does. A
      read that raises still ends in a final, non-running result; more than
      three list ids offer no Select, a dictionary keyed by id does; values
@@ -39,7 +39,8 @@ WHAT IT PROVES
   broken while the list keeps working.
   7. HERON'S STARTER STILL FITS TODAY'S CARDS - each of its checks is saved
      through the real cards, read as the server reads them - and the
-     --fragments listing names only PROVEN reads with a number to compare.
+     --fragments listing names every read a run takes, whatever its status
+     (D-249), with a number to compare, and says which are not proven.
      This part needs PyYAML, as every reader of a card does; without it, it
      says NOT RUN and the rest still counts.
   The MCP tool itself, through the real fragment contracts, is
@@ -639,13 +640,40 @@ def real_cards(home):
     fits = [c for c in Q.STARTER["checks"]
             if c["capability"] in usable and Q.parse_rule(c["rule"])[0] in usable[c["capability"]][1]
             and (not c.get("ids") or c["ids"] in usable[c["capability"]][2])
-            and not usable[c["capability"]][3]]
+            and not usable[c["capability"]][3]
+            and usable[c["capability"]][4] in ("PROVEN", "PRODUCTION")]
     check(len(fits) == len(Q.STARTER["checks"]),
           "each is a PROVEN read with a fresh proof, collects its own elements, and its rule and ids "
           "outputs are a number and element ids")
+    # It named PROVEN reads alone until D-249, which made a status a label: a
+    # DRAFT read runs in a checklist, so leaving it out hid a check that works.
     statuses = set(str(by_capability[c].status).upper() for c in usable)
-    check(statuses <= {"PROVEN", "PRODUCTION"} and "DELETE_ELEMENTS" not in usable,
-          "--fragments names only PROVEN reads, never a capability that changes the model")
+    risks = set(str(by_capability[c].data.get("risk")).upper() for c in usable)
+    check(risks <= set(Q.READS) and "DELETE_ELEMENTS" not in usable
+          and not statuses & {"DEPRECATED", "ARCHIVED"},
+          "--fragments never names a capability that changes the model, nor a retired one")
+
+    class _Card(object):
+        def __init__(self, name, status, risk="READ", stale=False):
+            self.status, self.stale = status, stale
+            self.data = {"capability": name, "risk": risk}
+
+        def proof_is_stale(self):
+            return self.stale
+
+        def provides(self):
+            return [{"name": "count", "type": "int"}]
+
+        def needs(self):
+            return []
+    rows = Q.usable([_Card("A_PROVEN", "PROVEN"), _Card("B_DRAFT", "DRAFT"),
+                     _Card("C_STALE", "PROVEN", stale=True), _Card("D_GONE", "DEPRECATED"),
+                     _Card("E_WRITES", "PROVEN", risk="MODIFY")])
+    check([(row[0], row[4]) for row in rows] == [
+              ("A_PROVEN", "PROVEN"), ("B_DRAFT", "DRAFT - not proven yet"),
+              ("C_STALE", "PROVEN, but its code changed since its proof")],
+          "and a read not proven is named with that said beside it (D-249): %s"
+          % [(row[0], row[4]) for row in rows])
     path = Q.save(Q.starter("Starter copy"), contracts, home=home)
     check(os.path.isfile(path) and Q.find("Starter copy", home)["checks"][0]["idsKind"] == "list",
           "and it saves, under the modeller's own name")

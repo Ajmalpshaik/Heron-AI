@@ -20,7 +20,7 @@
 #
 # THE ARRANGEMENT: the wire type and the node take no selection; the
 # area-based load takes the two spaces as `elements`, selected by
-# select-by-category-name and set-selection. Each negative is a different
+# filter-elements-by-category and set-selection. Each negative is a different
 # value or selection, not an empty one (fragment-proving, rules 3 and 5): a
 # wire type name the template already has, two walls instead of the spaces,
 # and a node kind that is none of the five. Every write is ROLLED BACK.
@@ -54,7 +54,7 @@ jobs:
     expect: areasAssigned
     in: "electrical-mi"
     write: true
-    setup: [select-by-category-name, set-selection]
+    setup: [filter-elements-by-category, set-selection]
     set:
       categoryName: "Spaces"
       inViewOnly: "FloorPlan: Level 1"

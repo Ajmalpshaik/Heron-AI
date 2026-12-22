@@ -43,7 +43,7 @@ TWO QUESTIONS, EACH ANSWERED FROM THE ONE PLACE THAT ALREADY OWNS IT
   does nothing about one added with `git add -f`, or one tracked before its
   line was written - and those are exactly the files that reach history. When
   the block cannot be found the run exits 2 rather than checking against a
-  list typed here, the rule heron_commit follows for its own block.
+  list typed here.
 
   The names are matched IGNORING CASE, on every system. git takes its case
   rule from core.ignorecase, which is true on a Windows checkout and unset on
@@ -67,9 +67,8 @@ WHAT IT READS, EXACTLY
 WHAT IT DOES NOT DO
 --------------------
   - It never prints a value. A finding names the file, line, column and shape,
-    which is the rule heron_commit applies to a commit message - and a file
-    NAME goes through the redactor before it is printed, because a name can
-    be a token too.
+    and a file NAME goes through the redactor before it is printed, because a
+    name can be a token too.
   - It does not read git HISTORY. A key committed and later deleted is still in
     every clone, and this tool cannot see it. A key that was ever pushed is
     public: rotate it, whatever this tool says today.

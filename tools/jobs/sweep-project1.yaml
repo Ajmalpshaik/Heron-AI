@@ -34,7 +34,7 @@ defaults:
   write: true
   in: "Project1 work_ajmal.al"
   setup:
-    - select-by-category-name
+    - filter-elements-by-category
     - set-selection
   set:
     categoryName: Ducts
@@ -114,6 +114,9 @@ jobs:
     expect: hidden
 
   - fragment: set-category-visibility
+    # The chain's own category, apart from the `categories` this card takes.
+    setup-set:          {categoryName: Ducts, inViewOnly: "1 - Mech"}
+    negative-setup-set: {categoryName: Ducts, inViewOnly: "1 - Mech"}
     set:          {view: "1 - Mech", categories: "Ducts", visible: false}
     negative-set: {view: "1 - Mech", categories: "Ducts", visible: true}
     expect: changed

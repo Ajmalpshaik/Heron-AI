@@ -38,10 +38,10 @@ records only the FILENAME. Running the file by hand on the platform that
 fails took one command. FRAGMENT-ISSUES rows 153 and 160.
 
 IT WAS RENAMED OUT OF THE SUITE FOR TWENTY MINUTES AND THAT WAS WRONG.
-`tests/test_naming.py` requires every suite in `tests/` to be named `test_*`
-and said so immediately - 201 of 202. A rule this repository already enforces
-is not a thing to route around, and the rename would have quietly removed
-fourteen working checks from every future run.
+Every suite in `tests/` is named `test_*`, and a suite that then held the rule
+said so immediately - 201 of 202. That suite went on 2026-11-24 (D-198); the
+reason stands: the sweep runs `tests/test_*.py` and nothing else, so the rename
+would have quietly removed fourteen working checks from every future run.
 
 THE SKIPS BELOW STAY. Every section that touches anything outside pure logic
 reports a SKIP with its own exception rather than failing a check about the

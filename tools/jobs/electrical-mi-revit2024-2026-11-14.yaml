@@ -23,7 +23,7 @@ jobs:
     expect: areasAssigned
     in: "electrical-mi"
     write: true
-    setup: [select-by-category-name, set-selection]
+    setup: [filter-elements-by-category, set-selection]
     set:
       categoryName: "Spaces"
       inViewOnly: "FloorPlan: 1 - Power"

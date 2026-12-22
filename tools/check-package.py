@@ -62,6 +62,8 @@ PROPS = "Directory.Build.props"
 DEPLOY = "tools/deploy-addin.ps1"
 PRODUCTS = "platform/heron-products.json"
 SETUP = "tools/setup.ps1"
+DETECT = "tools/HeronRevit.ps1"
+FOLDERS = "platform/heron-folders.json"
 ADDIN_SRC = "revit/Heron.Revit.Addin"
 
 REQUIRED_ELEMENTS = ("Name", "Assembly", "AddInId", "FullClassName", "VendorId")
@@ -76,6 +78,10 @@ GUID = re.compile(r"^[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-"
 # the test is that NEITHER appears.
 ADMIN_PATHS = ("ProgramData", "Program Files")
 
+# The Windows folders that are the person's own, by the names HeronPaths and
+# PowerShell hand to Windows.
+PER_USER = ("ApplicationData", "LocalApplicationData")
+
 
 def w(s):
     sys.stdout.write(s.encode("ascii", "replace").decode("ascii"))
@@ -87,6 +93,61 @@ def read(rel):
                        errors="replace").read()
     except OSError:
         return None
+
+
+def ps_code(text):
+    """A PowerShell script with its comments taken out: `<# #>` blocks, and `#`
+    to the end of the line outside quotes. A script's help text names the
+    folder and the DLLs it leaves out, so a search of the whole file is
+    answered by the help text after the code has stopped doing it."""
+    text = re.sub(r"<#.*?#>", "", text or "", flags=re.S)
+    out = []
+    for line in text.splitlines():
+        quote = None
+        for at, ch in enumerate(line):
+            if quote:
+                if ch == quote:
+                    quote = None
+            elif ch in "\"'":
+                quote = ch
+            elif ch == "#" and (at == 0 or line[at - 1] in " \t;{}()"):
+                line = line[:at]
+                break
+        out.append(line)
+    return "\n".join(out)
+
+
+def folder_problems(deploy_code, detect_code, folders_raw):
+    """
+    Whether the add-in goes into the person's own folder - three links, each
+    asked of the file that holds it.
+
+    Since 2026-11-16 (Q-58) deploy-addin.ps1 spells no path: it asks
+    HeronRevit.ps1, which reads platform/heron-folders.json, which HeronPaths
+    wrote. This check went on looking for the word APPDATA in deploy-addin.ps1
+    until 2026-12-21, and the help text at the top of that file answered it.
+    """
+    problems = []
+    if "Get-RevitAddinsFolder" not in deploy_code:
+        problems.append("%s no longer asks Get-RevitAddinsFolder where the add-in "
+                        "goes, so nothing here can say the install is per-user" % DEPLOY)
+    body = detect_code[detect_code.find("function Get-RevitAddinsFolder"):] \
+        if "function Get-RevitAddinsFolder" in detect_code else ""
+    body = body[:body.find("\n}")]
+    if "Get-HeronFolder -Name RevitAddins " not in body:
+        problems.append("%s: Get-RevitAddinsFolder no longer reads RevitAddins from "
+                        "%s" % (DETECT, FOLDERS))
+    try:
+        under = json.loads(folders_raw or "")["folders"]["RevitAddins"]["under"]
+    except (ValueError, KeyError, TypeError):
+        problems.append("%s has no RevitAddins folder to read, so the installer "
+                        "cannot tell where the add-in goes" % FOLDERS)
+    else:
+        if under not in PER_USER:
+            problems.append("%s puts the add-in under %s, which is not the person's "
+                            "own folder - Heron promises a per-user install that "
+                            "needs no administrator" % (FOLDERS, under))
+    return problems
 
 
 def installable_products():
@@ -333,7 +394,7 @@ def main():
     # and separately that the script still refuses the rewrite when it would
     # match nothing. Both halves have to be there: the loop catches a manifest
     # that has drifted, the guard catches a product added after this ran.
-    deploy = read(DEPLOY) or ""
+    deploy = ps_code(read(DEPLOY))
 
     checked += 1
     if "$manifestXml.Contains($needle)" not in deploy:
@@ -387,12 +448,10 @@ def main():
     # one owner builds a path, everybody else asks it. Raising setup.ps1 would
     # have sent somebody to give it a second copy of the path, which is the
     # defect, not the fix.
-    deploy_text = read(DEPLOY) or ""
-    checked += 1
-    if "APPDATA" not in deploy_text:
-        problems.append("%s does not install under %%APPDATA%% - Heron promises a "
-                        "per-user install that needs no administrator" % DEPLOY)
-    setup_text = read(SETUP) or ""
+    deploy_text = ps_code(read(DEPLOY))
+    checked += 3
+    problems += folder_problems(deploy_text, ps_code(read(DETECT)), read(FOLDERS))
+    setup_text = ps_code(read(SETUP))
     checked += 1
     if "deploy-addin.ps1" not in setup_text:
         problems.append("%s no longer calls %s. One script owns the install path; "

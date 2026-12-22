@@ -31,7 +31,7 @@ defaults:
   write: true
   in: "Snowdon-scratch_ajmal.al"
   setup:
-    - select-by-category-name
+    - filter-elements-by-category
     - set-selection
   set:
     categoryName: Ducts

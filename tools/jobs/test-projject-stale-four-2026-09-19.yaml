@@ -46,7 +46,7 @@ defaults:
   in: test projject
   write: true
   setup:
-    - select-by-category-name
+    - filter-elements-by-category
     - set-selection
   set:
     categoryName: Walls
@@ -95,7 +95,7 @@ jobs:
   # reads as a missing selection rather than a discarded one.
   - fragment: set-view-crop
     setup:
-      - select-by-category-name
+      - filter-elements-by-category
     keep-chain: true
     set:
       categoryName: Walls

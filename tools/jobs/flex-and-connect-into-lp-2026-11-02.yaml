@@ -8,8 +8,8 @@
 # (its version 4) and is DEPRECATED - the owner's answer on issue #922, row
 # 5b-1570. The two Connect Into jobs below run `connect-air-terminals` now,
 # with the same values; their results count for NEEDS-CHECKING Group PZ
-# (PZ8 to PZ10) as well as LP3 to LP5. Their setup selects with
-# `filter-elements-by-category` (its `categories`), since
+# (PZ8 to PZ10) as well as LP3 to LP5. Every setup here selects with
+# `filter-elements-by-category`, since
 # `select-by-category-name` is retired and batch-prove refuses it as a step
 # (row 5b-1980).
 #
@@ -36,7 +36,7 @@
 #   "sink-lp-two" A copy of "sink-lp" with a straight Domestic Cold Water pipe
 #                 added below the sink beside the Sanitary one.
 #
-# THE ARRANGEMENT: each write takes its selection from select-by-category-name
+# THE ARRANGEMENT: each write takes its selection from filter-elements-by-category
 # and set-selection in "Level 1". Each negative is a different value or model,
 # not an empty selection (fragment-proving, rules 3 and 5): a flex type named
 # by part of a name - nothing may be removed; a sink with two pipes its
@@ -49,7 +49,7 @@ jobs:
     expect: flexDucts
     in: "flex-lp"
     write: true
-    setup: [select-by-category-name, set-selection]
+    setup: [filter-elements-by-category, set-selection]
     set:
       categoryName: "Ducts"
       inViewOnly: "FloorPlan: Level 1"

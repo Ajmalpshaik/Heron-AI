@@ -29,11 +29,14 @@ part of the graph that is most of it.
             fragment   -> revit release from its declared list
             fragment   -> runtime       from its declared list
 
-  STORED    skill -> capability         a skill's requirements are a CLAIM about
-                                        intent that no artifact underneath it
-                                        carries. This is the one edge that
-                                        genuinely cannot be computed, and it is
-                                        therefore the only one kept.
+            skill      -> capability    from the skill file's own `needs`
+
+  STORED    skill -> capability         a claim no skill file carries, written
+                                        with skill_needs(). It was the ONLY
+                                        source until 2026-12-21, from before
+                                        skills were files; nothing but a test
+                                        ever wrote one, so impact() never
+                                        named a skill. The files are read now.
 
 AND THE DERIVER MUST BE SHOWN TO CATCH SOMETHING
 ------------------------------------------------
@@ -70,7 +73,8 @@ def ensure_tables(store):
 
 
 def skill_needs(store, skill, capability):
-    """Record that a skill requires a capability. The one stored edge."""
+    """Record that a skill requires a capability - for a claim that is in no
+    skill file. The one stored edge."""
     ensure_tables(store)
     store.execute("INSERT OR IGNORE INTO skill_needs (skill, capability) "
                   "VALUES (?,?)", (skill, capability))
@@ -131,6 +135,12 @@ def composes_from(fragment_id, fragments=None):
     return sorted(out)
 
 
+def _skills_on_disk():
+    """[(skill id, needs)] from brain/skills, read when asked (D-40)."""
+    import heron_skill as SKILL
+    return [(skill.id, skill.needs()) for skill in SKILL.load_all()[0].values()]
+
+
 def impact(store, fragment_id):
     """What breaks if this fragment changes. The question this file exists for.
 
@@ -158,6 +168,9 @@ def impact(store, fragment_id):
                 "SELECT skill FROM skill_needs WHERE capability = ?",
                 (capability,)).fetchall():
             skills.append((r["skill"], capability))
+    if provides:
+        skills += [(name, provides) for name, needs in _skills_on_disk()
+                   if provides in needs]
 
     return {
         "fragment": fragment_id,
@@ -451,8 +464,8 @@ def main(argv):
         for skill, capability in got["skills_affected"]:
             print("  SKILL AFFECTED      %s (via %s)" % (skill, capability))
         print()
-        print("Every line above was computed just now from the fragments")
-        print("themselves. Nothing here is stored, so nothing here is stale.")
+        print("Every line above was computed just now from the fragments and")
+        print("the skills themselves, so nothing here is stale.")
         return 0
     finally:
         store.close()

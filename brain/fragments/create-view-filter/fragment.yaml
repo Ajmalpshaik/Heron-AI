@@ -96,37 +96,37 @@ contract:
   needs:
     - name: doc
       type: Document
-    # Version 4: OPTIONAL, with `colour`. Left out, every filter is made on
-    # no view and none is coloured - APPLY_VIEW_FILTER puts one on a view
-    # later. Given, `colour` must be too.
+    # The view the filter goes on, given together with `colour`. Left out,
+    # every filter is made on no view and none is coloured - APPLY_VIEW_FILTER
+    # puts one on a view later.
+    # HISTORY. Version 4: OPTIONAL, with `colour`.
     - name: view
       type: View
       source: request
       optional: true
-    # One name, or several comma separated (version 4) - one filter each, the
-    # values in `matchValue` in the same order. A name already a filter in the
-    # project, a selection filter's included, is skipped and named in
-    # `alreadyExists`, never overwritten.
-    # A name holding a comma goes in double quotes - "Smith, John", Level 2 -
-    # the binder's list rule since 2026-12-01 (row 5b-1364); unquoted, every
-    # comma still starts a new name.
-    #
-    # Version 5: OPTIONAL, because one filter per value names each filter
-    # after its value. Left out it reads `none` - no name - and a call that is
-    # not perValue is then refused, in words, as the binder refused it.
+    # One name, or several comma separated - one filter each, the values in
+    # `matchValue` in the same order. A name already a filter in the project, a
+    # selection filter's included, is skipped and named in `alreadyExists`,
+    # never overwritten. A name holding a comma goes in double quotes -
+    # "Smith, John", Level 2. Left out it reads `none` - no name - for perValue,
+    # which names each filter after its value; without perValue the call is
+    # then refused.
+    # HISTORY. Several names are version 4; the quoted comma is the binder's
+    # list rule since 2026-12-01 (row 5b-1364). OPTIONAL since version 5; the
+    # refusal says in words what the binder's own refusal said.
     - name: filterName
       type: IList<string>
       source: request
       optional: true
       absent: none
     # As Visibility/Graphics shows them - "Ducts, Duct Fittings" - or by
-    # Revit's own name, OST_DuctCurves (version 4; version 3 took the shown
-    # name alone). Every one must take the rule, or nothing is made.
-    #
-    # Version 5: OPTIONAL. Left out it binds INVALID, which names no category:
-    # with perValue the categories are then the elements' own, and one that
-    # cannot take the rule is DROPPED and named in `droppedCategories`; without
-    # perValue the call is refused. Typed, every one must take the rule
+    # Revit's own name, OST_DuctCurves. Every one typed must take the rule, or
+    # nothing is made. Left out it binds INVALID, which names no category: with
+    # perValue the categories are then the elements' own, and one that cannot
+    # take the rule is DROPPED and named in `droppedCategories`; without
+    # perValue the call is refused.
+    # HISTORY. Revit's own names since version 4; version 3 took the shown name
+    # alone. OPTIONAL since version 5. Typed, every one must take the rule
     # whichever road it is - the safer rule for a category the caller chose.
     - name: categoryIds
       type: IList<BuiltInCategory>
@@ -136,81 +136,85 @@ contract:
     # The parameter the first rule tests, by the name Revit shows - "Type
     # Name", "System Classification" - among those EVERY category given may
     # be filtered by. None, or two, refuses; a built-in one may be typed by
-    # its Revit name, RBS_SYSTEM_CLASSIFICATION_PARAM, to choose it (version 3).
+    # its Revit name, RBS_SYSTEM_CLASSIFICATION_PARAM, to choose it.
+    # HISTORY. The Revit name is version 3's.
     - name: parameterName
       type: string
       source: request
     # The text the first rule matches, with the operator in front when it is
     # not "equals": equals, does not equal, contains, does not contain, begins
     # with, does not begin with, ends with, does not end with ("does not
-    # contain Level 1"). "equals contains" matches the word itself (version 3).
+    # contain Level 1"). "equals contains" matches the word itself.
     # "has no value" - or "is blank" - ALONE catches the elements whose
-    # parameter is empty; a value left blank is refused, so an empty
-    # parameter is only ever asked for in words (version 4).
+    # parameter is empty; a value left blank is refused.
     #
-    # ONE PER FILTER NAME, in the same order (version 4). TEXT, divided by the
-    # card and not the binder, whose lists split at every comma (until
-    # 2026-12-01, when the binder kept a quoted comma too - row 5b-1364): with ONE
-    # filter name the whole text is the value, commas and all ("Smith, John"),
-    # as version 3 read it; with several it is divided at the commas, and a
-    # value holding a comma goes in double quotes - Supply Air, "Return,
-    # Mixed". A value wholly in double quotes is taken as written inside them
-    # either way. Type it as Revit shows it: whether capitals matter on 2023
-    # and later is not known here (the cases say why).
+    # ONE PER FILTER NAME, in the same order. With ONE filter name the whole
+    # text is the value, commas and all ("Smith, John"); with several it is
+    # divided at the commas, and a value holding a comma goes in double quotes
+    # - Supply Air, "Return, Mixed". A value wholly in double quotes is taken
+    # as written inside them either way. Type it as Revit shows it: whether
+    # capitals matter on 2023 and later is not known here.
     #
-    # Version 5: OPTIONAL - perValue reads the values off the elements. Left
-    # out it reads `none`, and a call that is not perValue is refused: type a
-    # value, or "equals none" to match the word none.
+    # Left out it reads `none`, for perValue, which reads the values off the
+    # elements; without perValue the call is then refused: type a value, or
+    # "equals none" to match the word none.
+    # HISTORY. Operators are version 3's; "has no value" and one value per name
+    # are version 4's, so an empty parameter is only ever asked for in words.
+    # TEXT, divided by the card and not the binder, whose lists split at every
+    # comma (until 2026-12-01, when the binder kept a quoted comma too - row
+    # 5b-1364); one name with the whole text is as version 3 read it. The cases
+    # say why capitals are not known. OPTIONAL since version 5.
     - name: matchValue
       type: string
       source: request
       optional: true
       absent: none
     # More rules beside the first, "Name = value; Name contains text", with =,
-    # != or any of the operators above - "Comments has no value" too; an
-    # EMPTY value is the one rule alone (version 2). For ONE filter only:
-    # beside several names it is refused (version 4).
-    # Version 5: optional - left out it reads `none`, no more rules. Refused
-    # beside perValue.
+    # != or any of the operators above - "Comments has no value" too. For ONE
+    # filter only: beside several names, or perValue, it is refused. Left out
+    # it reads `none`, and an EMPTY value is the same: the one rule alone.
+    # HISTORY. Version 2; refused beside several names since version 4; optional
+    # since version 5.
     - name: moreRules
       type: string
       source: request
       optional: true
       absent: none
-    # "and" or "or" across the rules; an EMPTY value means and. Version 5:
-    # optional, left out it is and.
+    # "and" or "or" across the rules. Left out, or EMPTY, it is and.
+    # HISTORY. Optional since version 5.
     - name: combine
       type: string
       source: request
       optional: true
       absent: and
     # Three numbers 0 to 255, "255,0,0", put on the filter's lines and
-    # patterns in `view`. Version 4: OPTIONAL, with `view` - left out it is
-    # "none", and a colour with no view, or a view with no colour, is refused
-    # before anything is made. Text since version 4, where version 3 took a
-    # Color: the binder has no way to leave a Color out.
+    # patterns in `view`. Left out it is "none"; a colour with no view, or a
+    # view with no colour, is refused before anything is made.
+    # HISTORY. OPTIONAL, with `view`, and text since version 4, where version 3
+    # took a Color: the binder has no way to leave a Color out.
     - name: colour
       type: string
       source: request
       optional: true
       absent: none
-    # VERSION 5, from CREATE_VIEW_FILTERS_BY_VALUE. The elements whose values
-    # make one filter each, with perValue. Optional: left out it binds an
-    # empty list (HeronBindingNote.EmptyWhenAbsent), and a typed call never
-    # reads it.
+    # The elements whose values make one filter each, with perValue. Left out
+    # it binds an empty list, and a call without perValue never reads it.
+    # HISTORY. VERSION 5, from CREATE_VIEW_FILTERS_BY_VALUE
+    # (HeronBindingNote.EmptyWhenAbsent).
     - name: elements
       type: IList<Element>
       optional: true
-    # VERSION 5. true makes ONE FILTER PER DISTINCT VALUE of `parameterName`
-    # across `elements`. Left out it is false, and the filters are the ones
-    # typed in filterName and matchValue, as version 4 made them.
+    # true makes ONE FILTER PER DISTINCT VALUE of `parameterName` across
+    # `elements`. Left out it is false: the filters are the ones typed in
+    # filterName and matchValue.
+    # HISTORY. VERSION 5; false is as version 4 made them.
     - name: perValue
       type: bool
       source: request
       optional: true
-    # VERSION 5, from CREATE_VIEW_FILTERS_BY_VALUE. The start of each
-    # perValue filter's name - "MECH - " makes "MECH - Supply Air". Left out
-    # it reads `none`, no prefix: the value alone.
+    # The start of each perValue filter's name - "MECH - " makes "MECH - Supply
+    # Air". Left out it reads `none`, no prefix: the value alone.
+    # HISTORY. VERSION 5, from CREATE_VIEW_FILTERS_BY_VALUE.
     - name: namePrefix
       type: string
       source: request

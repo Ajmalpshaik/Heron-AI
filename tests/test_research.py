@@ -285,6 +285,21 @@ def main():
           "and the same holds for a project specification - the two documents "
           "_NAMED was added for are the two this shape hides")
 
+    # A WORD AFTER "section" IS NOT A CLAUSE NUMBER. Until 2026-12-21 it was
+    # taken as one, and both of these came back well-formed.
+    for sentence in ("Ducts shall be insulated per QCS 2014 section that covers "
+                     "ducts.",
+                     "ISO 19650-2:2018 requires partitions to be modelled."):
+        loose = R.citation(sentence)
+        check(loose.verdict == R.VAGUE and loose.locator is None,
+              "no clause number in '%s...', so it is VAGUE" % sentence[:40])
+    for sentence, locator in (("As BS EN 12845:2015 Annex B.", "Annex B"),
+                              ("As NFPA 13 2022, Table A.10.2 row 3.",
+                               "Table A.10.2"),
+                              ("As ISO 19650 2018 Part IV.", "Part IV")):
+        check(R.citation(sentence).locator == locator,
+              "while %s is still a place to look" % locator)
+
     # THE FALLBACK IS TODAY'S BEHAVIOUR AND STAYS. When no candidate carries
     # an edition or a locator there is nothing to choose between them, so the
     # first is still taken. Nothing becomes well-formed that was not.

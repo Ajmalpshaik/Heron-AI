@@ -8,7 +8,7 @@ model: "Project1 (scratch, never saved), Revit 2020"
 defaults:
   in: "Project1"
   write: false
-  setup: [select-by-category-name, set-selection]
+  setup: [filter-elements-by-category, set-selection]
   set: {categoryName: "Air Terminals", inViewOnly: "Heron 3D"}
   negative-set: {categoryName: "Walls", inViewOnly: "Heron 3D"}
 jobs:

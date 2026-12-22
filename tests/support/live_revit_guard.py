@@ -19,7 +19,7 @@ row 5b-461.
 
 Not a suite: check-gaps runs tests/test_*.py, and this is what two of them
 import. In a folder of its own because every .py directly in tests/ is a
-suite - brain/heron_naming.py observes that and test_naming.py holds it.
+suite, named test_* - the sweep, brain/heron_unit_test.py, runs only those.
 
 WHY IT EXISTS. test_mcp_serves.py and test_mcp_stdio.py ask the bridge client
 which Revits are connected - heron_resolve's version wall, revit_health,

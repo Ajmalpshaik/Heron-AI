@@ -44,7 +44,7 @@ defaults:
   # re-made before EACH phase. Only the first step resets the chain - step two
   # consumes what step one left, so the order is not interchangeable.
   setup:
-    - select-by-category-name
+    - filter-elements-by-category
     - set-selection
 
   # THE DEFAULT SELECTION IS NINE DUCTS. Rule 1: small, deliberately. A heavy

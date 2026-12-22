@@ -29,11 +29,11 @@ output:
     type: string
     description: >
       product, data, derived, or UNKNOWN. The fourth is the truthful
-      answer rather than a gap: docs/06 s2 names twenty folders and a
-      workspace has more than twenty things in it.
+      answer rather than a gap: a workspace has more in it than the
+      folders docs/06 s2 names.
   matched:
     type: string
-    description: Which of the twenty names it matched, or nothing.
+    description: Which of those names it matched, or nothing.
   allowed:
     type: boolean
     description: From `may` - whether that operation may touch this.

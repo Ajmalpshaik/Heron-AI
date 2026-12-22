@@ -113,7 +113,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # non-zero is a failure. See the docstring.
 WAITING = 3
 
-# The four refusals that happen BEFORE any suite runs. Their answer carries
+# The refusals that happen BEFORE any suite runs. Their answer carries
 # no `ok`, `waiting` or `failed` to read, so a caller has to be able to tell
 # them apart before it indexes anything - and they are exit 2, which is
 # neither a pass nor a test failure.

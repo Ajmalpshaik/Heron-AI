@@ -306,6 +306,8 @@ PACKAGING_PATHS = (
     "tools/HeronRevit.ps1",
     "Directory.Build.props",
     "platform/Heron.Core/HeronPaths.cs",
+    "platform/heron-folders.json",      # where the scripts put the add-in, Q-58
+    "platform/heron-products.json",     # what the installer offers, D-93
     "docs/07-installation-and-update.md",
 )
 

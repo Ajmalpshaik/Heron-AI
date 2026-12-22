@@ -37,7 +37,7 @@ defaults:
 jobs:
   - fragment: frame-elements-in-camera
     setup:
-      - select-by-category-name
+      - filter-elements-by-category
       - set-selection
     set:
       categoryName: Duct Accessories
@@ -101,6 +101,7 @@ jobs:
       time: "10:00"
       groundPlaneLevel: "Level 1"
     negative-set:
+      view: "Heron Frame - Heater"
       preset: "No Such Preset"
     expect: changed
     note: >
@@ -115,6 +116,7 @@ jobs:
       smoothLines: "yes"
       sketchyLines: "jitter=5; extension=3"
     negative-set:
+      view: "Heron Frame - Heater"
       sunIntensity: "150"
     expect: changed
     note: >

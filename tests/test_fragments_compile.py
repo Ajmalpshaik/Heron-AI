@@ -231,20 +231,23 @@ def main():
         # AGENTS.md keeps four states apart: PASS, FAIL, NOT RUN (say why),
         # NEEDS REAL REVIT. A traceback is none of them, and exit 1 is the
         # code for "a fragment does not compile".
-        if shutil.which("dotnet") is None:
+        # ASKED ON EVERY MACHINE. This was skipped wherever an SDK was
+        # installed, which is CI - the one place it always runs.
+        which = tool.shutil.which
+        tool.shutil.which = lambda name, *a, **k: None
+        try:
             code, spoke = run(library(), ["2020"])
-            check(code == 3,
-                  "with no dotnet on PATH it exits 3 - the house's code for "
-                  "could not run - and it exits %r" % code)
-            check("NOT RUN" in spoke,
-                  "and says NOT RUN in those words, so it is not read as a "
-                  "library that does not compile")
-            check("dotnet" in spoke and "Traceback" not in spoke,
-                  "and names what is missing rather than printing a "
-                  "traceback")
-        else:
-            print("        this machine HAS a .NET SDK, so the no-compiler")
-            print("        path cannot be exercised here. Not asserted.")
+        finally:
+            tool.shutil.which = which
+        check(code == 3,
+              "with no dotnet on PATH it exits 3 - the house's code for "
+              "could not run - and it exits %r" % code)
+        check("NOT RUN" in spoke,
+              "and says NOT RUN in those words, so it is not read as a "
+              "library that does not compile")
+        check("dotnet" in spoke and "Traceback" not in spoke,
+              "and names what is missing rather than printing a "
+              "traceback")
 
         print()
         print("6. The record it leaves for the matrix agent")
@@ -262,6 +265,38 @@ def main():
             check(payload["versions"]["2020"]["claimed_by"] == 3,
                   "how many fragments claimed it")
             check(payload["fragments"] == 3, "and how many there were")
+
+        print()
+        print("7. OBSOLETE CALLS ARE REPORTED, AND CHANGE NO VERDICT")
+        one = "/w/brain/fragments/a-fragment/impl/any/fragment.cs"
+        by_file = {"brain/fragments/a-fragment/impl/any/fragment.cs": "FRG-TEST-001"}
+        out = "\n".join([
+            one + "(5,3): warning CS0618: 'Space.Zone' is obsolete: 'Use the "
+            "GenericZone object.' [/w/build/FragmentCheck.csproj]",
+            one + "(5,3): warning CS0618: 'Space.Zone' is obsolete: 'Use the "
+            "GenericZone object.' [/w/build/FragmentCheck.csproj]",
+            one.replace("/", "\\") + "(9,1): warning CS0612: 'Old.Thing()' is "
+            "obsolete [C:\\w\\FragmentCheck.csproj]",
+            one + "(7,1): warning CS8321: something else [/w/FragmentCheck.csproj]",
+            one + "(8,1): error CS0117: 'Level' does not contain X [/w/F.csproj]"])
+        failures, obsolete = tool.read_output(out, by_file, {})
+        check([f[0] for f in failures] == ["FRG-TEST-001"] and "CS0117" in failures[0][1],
+              "an error is a failure and a warning is not - %d failure(s)" % len(failures))
+        check([(o["member"], o["line"]) for o in obsolete]
+              == [("Space.Zone", 5), ("Old.Thing()", 9)],
+              "each obsolete call once, with its line, and no other warning - %r"
+              % [(o["member"], o["line"]) for o in obsolete])
+        check(all(o["fragment"] == "FRG-TEST-001" for o in obsolete),
+              "each blamed on its fragment, back slashes included")
+        said = "\n".join(tool.obsolete_report(
+            {"2026": (True, [], 1, obsolete[:1]), "2027": (True, [], 1, obsolete)},
+            [{"id": "FRG-TEST-001", "folder": "a-fragment"}]))
+        check("Space.Zone  - Revit 2026, 2027, line 5" in said and "a-fragment" in said
+              and "Use the GenericZone object." in said,
+              "one entry per call, with every release that says it and Revit's words")
+        check("No fragment calls anything" in "\n".join(
+            tool.obsolete_report({"2020": (True, [], 1, [])}, [])),
+            "and it says so when there is none")
     finally:
         tool.FRAGMENTS, tool.RESULTS, sys.argv = was
         shutil.rmtree(home, ignore_errors=True)

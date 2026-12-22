@@ -147,6 +147,43 @@ CORRECT_REFUSALS = {
         "got. docs/19 s1: refusing is the half worth having",
     "not_permitted":
         "the permission gate declined it",
+    # REFUSALS THE ADD-IN GREW AFTER THIS LIST WAS WRITTEN, each one Heron
+    # keeping a rule. mcp/server/heron_failure.py holds every code with what
+    # it means; one still in neither list here is reported as unclassified.
+    "no_document":
+        "no model was open",
+    "read_only":
+        "the model was open read-only",
+    "model_in_use":
+        "another chat was using that model (D-141)",
+    "session_in_use":
+        "another chat was using that Revit",
+    "stopped":
+        "Heron had been told to stop",
+    "stopped_mid_run":
+        "Heron was told to stop while it ran, and rolled the job back",
+    "permission_withdrawn":
+        "its switch was turned off while it ran, so it was rolled back",
+    "bad_request_value":
+        "a value it was given could not be used",
+    "needs_write_path":
+        "a tool that opens its own transactions was asked for as a read",
+    "wrong_document":
+        "the model in front was not the one the chat was pointed at",
+    "document_not_in_front":
+        "the approved model was not the one in front",
+    "document_closed":
+        "the approved model had been closed",
+    "preview_expired":
+        "the preview was too old to still describe the model",
+    "model_moved_on":
+        "the model changed after the preview was shown",
+    "delete_declined":
+        "the modeller was asked whether to delete and said no",
+    "link_delete_refused":
+        "asked to delete a Revit link, which Heron does not do from a chat",
+    "undo_refused":
+        "asked to undo when Heron's change was no longer the last one",
 }
 
 DEFECTS = {
@@ -158,7 +195,19 @@ DEFECTS = {
         "the operation threw out of the handler",
     "not_implemented":
         "declared in the registry with no handler behind it - a fault in Heron",
+    "bad_contract":
+        "the tool's own card does not describe what it takes - a fault in the card",
+    "opens_own_transaction":
+        "the tool opens a Revit transaction its card does not say it opens",
+    "ran_too_long":
+        "the tool ran past Heron's time limit and was stopped",
 }
+
+
+#: The operations that run a fragment - a read, a show, and every kind of
+#: change. BY FRAGMENT counted `run_fragment_read` alone until 2026-12-21, so
+#: "what keeps going wrong" never named one tool that changes the model.
+FRAGMENT_OPS = "run_fragment_"
 
 
 def audit_dir():
@@ -348,14 +397,14 @@ def analyse(entries):
             unclassified[code] += 1
 
     # Per fragment: how often asked, how often it failed, how slow at worst.
-    # Entries written before 2026-09-07 carry no fragment name; they are
-    # counted separately rather than pooled under a blank, because a bucket
+    # Entries written before 2026-09-07, and a request Revit never ran, carry
+    # no fragment name; they are counted separately rather than pooled under a blank, because a bucket
     # named "" ranking first would be the report's own biggest finding.
     per_fragment = collections.defaultdict(
         lambda: {"runs": 0, "failed": 0, "ms": []})
     unnamed = 0
     for row in entries:
-        if row.get("op") != "run_fragment_read":
+        if not str(row.get("op") or "").startswith(FRAGMENT_OPS):
             continue
         name = row.get("fragment")
         if not name:
@@ -528,9 +577,9 @@ def report(found, gaps, skipped=0, out=None):
                  "-" if median is None else median,
                  "-" if worst is None else worst))
     if found["unnamed_fragment_runs"]:
-        write("\n  %d fragment run(s) name no fragment. Those entries predate\n"
+        write("\n  %d fragment run(s) name no fragment. They were refused before\n"
               % found["unnamed_fragment_runs"])
-        write("  2026-09-07, when the dispatcher started recording the name.\n")
+        write("  Revit ran them, or predate 2026-09-07, when the name was first kept.\n")
         write("  They can be counted but never attributed.\n")
     write("\n")
 

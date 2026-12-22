@@ -29,7 +29,7 @@ model: rebar-hy scratch project (metric structural template) after HY6 kept, Rev
 defaults:
   write: true
   setup:
-    - select-by-category-name
+    - filter-elements-by-category
     - set-selection
 
 jobs:

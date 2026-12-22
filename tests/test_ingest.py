@@ -480,6 +480,19 @@ def main():
                   "one tree and could disagree" % len(wrong))
             print()
 
+            print("16b. A numbered heading in markdown or Word has its number")
+            styled = write(papers, "styled.md",
+                           "# Section 4 Mechanical\n\n## 4.1 Ductwork\n\n"
+                           "Ducts shall be blue.\n\n## 2024 changes\n\nNone.\n")
+            rows = I.boundaries(store, I.ingest(store, styled).document_id)
+            check([r["locator"] for r in rows] == ["Section 4", "4.1", ""],
+                  "'# Section 4' and '## 4.1' can be cited by number, and a "
+                  "year is not a clause: %r" % [r["locator"] for r in rows])
+            check(rows[1]["parent_id"] == rows[0]["id"]
+                  and rows[1]["heading_path"].endswith("4.1 Ductwork"),
+                  "while the # still decides what sits under what")
+            print()
+
             print("17. Nothing here reads a document back out - that is Stage 2")
             check(not hasattr(I, "search") and not hasattr(I, "retrieve"),
                   "heron_ingest has no retrieval of any kind, and reviewing "

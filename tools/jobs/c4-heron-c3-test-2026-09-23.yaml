@@ -85,7 +85,7 @@ jobs:
   - fragment: color-by-parameter
     expect: coloured
     setup:
-      - select-by-category-name
+      - filter-elements-by-category
       - set-selection
     setup-set:
       categoryName: Ducts
@@ -110,7 +110,7 @@ jobs:
   - fragment: override-graphics-in-view
     expect: overridden
     setup:
-      - select-by-category-name
+      - filter-elements-by-category
       - set-selection
     setup-set:
       categoryName: Ducts
@@ -141,6 +141,8 @@ jobs:
     keep-chain: true
     expect: clashing
     setup:
+      # NOT CHANGED 2026-12-21, so it is refused: both retired steps became ONE card, and one card run twice in
+      # a chain is given the same values twice.
       - select-by-category-name
       - set-selection
       - select-by-categories
@@ -170,7 +172,7 @@ jobs:
   - fragment: center-room-tags
     expect: centred
     setup:
-      - select-by-category-name
+      - filter-elements-by-category
       - set-selection
     setup-set:
       categoryName: Room Tags

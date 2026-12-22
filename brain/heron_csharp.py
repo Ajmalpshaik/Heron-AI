@@ -310,10 +310,10 @@ def _unjudged(found, broad, named):
         "knows that. %d handler(s) are NAMED, none is condemned."
         % len(named),
         "WHETHER A BROAD CATCH IS BAD STYLE. It is not asserted here, "
-        "because it is not true of this repository: broad catches "
-        "outnumber narrow ones in revit/, platform/ and mcp/, and 30 "
-        "have no type at all. A rule contradicted by the larger half "
-        "of the shipping code is an agent correcting working code on an "
+        "because it is not true of this repository: broad catches are a "
+        "large share of the handlers in revit/, platform/ and mcp/, and "
+        "they ship and work. A rule that condemned them would be an agent "
+        "correcting working code on an "
         "authority it does not have. %d of the %d here are broad and "
         "that alone is not a finding." % (len(broad), len(found)),
         WHY_IT_MATTERS,

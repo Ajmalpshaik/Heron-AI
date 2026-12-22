@@ -21,7 +21,7 @@
 # job's negative is arranged by hand as JZ1 describes.
 #
 # THE ARRANGEMENT, RE-MADE BEFORE EACH PHASE: the walls of the view, by
-# select-by-category-name, then selected. A rolled-back write clears Revit's
+# filter-elements-by-category, then selected. A rolled-back write clears Revit's
 # selection, which is why it is a chain and not a hand selection.
 #
 # THE NEGATIVE IS A DIFFERENT SELECTION WITH THE SAME TYPE: walls that already
@@ -41,7 +41,7 @@ jobs:
   - fragment: create-wall-foundation
     expect: created
     setup:
-      - select-by-category-name
+      - filter-elements-by-category
       - set-selection
     setup-set:
       categoryName: Walls
