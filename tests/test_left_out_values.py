@@ -194,7 +194,13 @@ NOT_THE_SHAPE = {
 RECORDED = {}
 
 # The words that say what an empty or left-out value means.
-SAYS_EMPTY = re.compile(r"\bempty\b|left out|leave (?:it|them|this) out|leaving (?:it|them) out"
+#
+# NOT "empty slots", nor "all empty" typed as a value: those name slots of a
+# panel schedule with nothing in them, never a value left empty
+# (EDIT_PANEL_SCHEDULE.slots, 2026-12-22). ONLY those two phrases are passed
+# over; any other "empty" in the same words still counts, and section 5 holds
+# both halves of that.
+SAYS_EMPTY = re.compile(r"(?<!\"all )\bempty\b(?! slots?\b)|left out|leave (?:it|them|this) out|leaving (?:it|them) out"
                         r"|not said|not given|omitt?ed", re.I)
 
 
@@ -309,6 +315,18 @@ def kept_refused(cards):
               "%s.%s is still refused when left out - %s" % (capability, name, why))
 
 
+def the_pattern():
+    print("5. What reads as an empty value, and the two phrases that do not")
+    for words in ("Empty changes nothing.", "an empty value means every slot", "left empty, all slots",
+                  "all empty", "empty: every slot", "Slots by number. Left out, all of them.",
+                  "Every empty slot is filled; empty fills none.",
+                  'Slot numbers, or "all empty". Empty means none.',
+                  "an empty cell", "empty rows", "leave it out", "not given"):
+        check(SAYS_EMPTY.search(words) is not None, "still read as saying it: %s" % words)
+    for words in ('Slot numbers, or "all empty".', "Fills the empty slots.", "the first empty slot"):
+        check(SAYS_EMPTY.search(words) is None, "about a slot, not a value: %s" % words)
+
+
 def the_sweep(cards):
     print("4. No live card says what an empty value means and still refuses it left out")
     named = set(FIXED_KEYS) | set(KEPT_REFUSED) | set(NOT_THE_SHAPE) | set(RECORDED)
@@ -346,6 +364,7 @@ def main():
     every_fixed_need(cards)
     kept_refused(cards)
     the_sweep(cards)
+    the_pattern()
     print()
     if FAILURES:
         print("FAIL - %d check(s)" % len(FAILURES))
