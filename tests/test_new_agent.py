@@ -20,9 +20,10 @@ WHAT IT PROVES
 
   3. A MODULE THAT ALREADY EXISTS IS REFUSED, all three files or none.
 
-  4. A MODULE NAME THAT IS A PREFIX OF AN EXISTING ONE IS REFUSED - the
-     rule tests/test_references.py asserts, checked here BEFORE the file
-     is written rather than ten minutes later in a full sweep.
+  4. A MODULE NAME THAT BEGINS WITH AN EXISTING ONE IS ACCEPTED, and leaves
+     the existing module as it was. It was refused until 2026-12-22, for the
+     agent that renamed modules by name; D-198 removed that agent and the
+     test that asserted the rule, so the refusal kept nothing safe.
 
   5. NOTHING IS WRITTEN BY ANY OF THEM. Checked by listing the tree
      before and after, not by reading the code.
@@ -183,8 +184,8 @@ def main():
     if exact is None:
         print("  ..    SKIPPED - no unbuilt row derives a module that already")
         print("        exists, so there is nothing to refuse. `new-agent.py`'s")
-        print("        refusal is unexercised here; section 4 still covers the")
-        print("        shadowing half. Not a failure: the register simply has")
+        print("        refusal is unexercised here; section 9 meets it in a")
+        print("        temporary tree. Not a failure: the register simply has")
         print("        no row of this shape today.")
     else:
         code, said = run([exact, "--part", "brain"])
@@ -192,73 +193,6 @@ def main():
         check("already exists" in said, "and says so")
         check("worse than none" in said,
               "and says a half-scaffolded agent is worse than none")
-
-    print("\n4. a name that shadows an existing module is refused")
-    # The real case was heron_regression_test against heron_regression, on
-    # 2026-09-17. heron_regression.py was retired by D-200, so the same
-    # shape is checked against a module that is still here.
-    check(NA.prefix_collisions("brain", "matrix_test")
-          == ["heron_matrix"],
-          "heron_matrix_test shadows heron_matrix - the shape of the real case")
-    check(NA.prefix_collisions("brain", "qa") == [],
-          "a whole name that is nobody's prefix collides with nothing")
-    check("heron_buildmatrix" not in NA.prefix_collisions(
-              "brain", "buildmatrix"),
-          "and a module never collides with itself")
-    longer = NA.prefix_collisions("brain", "q")
-    check(any(one.startswith("heron_q") for one in longer),
-          "it catches the other direction too - a SHORTER new name that "
-          "existing ones start with: %s" % (longer or "nothing"))
-
-    shadowing = next((aid for aid, row in sorted(agents.items())
-                      if aid not in claims and live(row)
-                      and NA.prefix_collisions(
-                          "brain", NA.module_name(row["name"]))), None)
-    # THE REAL CASE USED TO BE A RETIRED ROW. The only row whose derived name
-    # shadowed a module was HERON-FRG-PRF-002, retired by D-198, and the
-    # scaffolder now refuses a retired row before it looks at modules at all,
-    # so it is no longer a way to reach this refusal. When no live row
-    # shadows, the absence is named and the explicit --module case below
-    # carries the message checks instead.
-    if shadowing is None:
-        print("  ..    SKIPPED - no live unbuilt row derives a name that "
-              "shadows a module;")
-        print("        the --module case below still proves the refusal "
-              "and its wording.")
-    if shadowing:
-        code, said = run([shadowing, "--part", "brain"])
-        check(code == 1, "%s exits 1" % shadowing)
-        check("shadows" in said, "and says what it would shadow")
-        check("test_references.py" in said,
-              "naming the suite that asserts the rule, not just the rule")
-        check("--module" in said,
-              "and points at the way forward rather than being a dead end")
-
-    # DERIVED, NOT TYPED - and this line is why section 3 four screens up says
-    # so in the first place.
-    #
-    # It read `HERON-DEV-INT-012` until 2026-09-18, when the owner settled that
-    # row onto tests/test_bridge_roundtrip.py. `new-agent.py` then refused it
-    # with "already built" instead of "shadows", which is the tool being
-    # CORRECT and the fixture being stale - and it is the SECOND row this suite
-    # lost in one day, after DEV-PRF-015 took section 3's.
-    #
-    # The point of the check is that `--module` cannot walk around the shadow
-    # rule. Any unbuilt row proves that; which one is an accident of the
-    # register on the day. So it asks the register rather than remembering an
-    # answer, exactly as the two checks above it already do.
-    unbuilt = next((aid for aid in sorted(agents)
-                    if aid not in claims and live(agents[aid])), None)
-    check(unbuilt is not None,
-          "the register still holds an unbuilt row to try this with (%s)"
-          % unbuilt)
-    if unbuilt:
-        code, said = run([unbuilt, "--part", "brain",
-                          "--module", "matrix_test"])
-        check(code == 1 and "shadows" in said,
-              "an explicit --module cannot walk around it either")
-        check("test_references.py" in said and "--module" in said,
-              "and it still names the suite and points at --module")
 
     print("\n5. nothing was written by any of them")
     after = snapshot()
@@ -397,6 +331,25 @@ def main():
         code, said = run(["HERON-DEV-ARC-003", "--step", "15"])
         check(code == 0 and len(wrote()) == 3,
               "and a live row is still scaffolded (exit %r)" % code)
+
+        print("\n11. a name that begins with an existing module's is accepted")
+        existing = os.path.join(home, "brain", "heron_architecture.py")
+        kept = io.open(existing, encoding="utf-8").read()
+        code, said = run(["HERON-DEV-ARC-003", "--module",
+                          "architecture_map"])
+        # The contract is already there from the line above, so the tool still
+        # refuses all three - for THAT file, and not for the name.
+        check(code == 1 and "HERON-DEV-ARC-003.yaml already exists" in said,
+              "beside its own contract it is refused for the contract")
+        os.remove(os.path.join(home, "brain", "agents",
+                               "HERON-DEV-ARC-003.yaml"))
+        code, said = run(["HERON-DEV-ARC-003", "--module",
+                          "architecture_map"])
+        check(code == 0 and "brain/heron_architecture_map.py" in wrote(),
+              "heron_architecture_map is written beside heron_architecture "
+              "(exit %r)" % code)
+        check(io.open(existing, encoding="utf-8").read() == kept,
+              "and heron_architecture.py is exactly as it was")
     finally:
         NA.ROOT, NA.register = was_root, was_register
         shutil.rmtree(home, ignore_errors=True)

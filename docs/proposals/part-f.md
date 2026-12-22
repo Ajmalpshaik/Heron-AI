@@ -561,14 +561,15 @@ do — recorded in D-79 as a change to the order rather than folded in quietly.
 The rules live in [docs/29](../29-metadata-standard.md), which already owned every other name shape here.
 `HERON-NAM-GEN-001` is built in `brain/heron_naming.py` beside the validator, and generates through the
 validator's own rule so the department cannot produce a name its own checker rejects. **Naming &
-Taxonomy is 7 of 7.**
+Taxonomy is 7 of 7.** *(2026-11-24: the module and its test were removed by
+[D-198](../decisions/D-198.md), because nothing in Heron called them; the name shape stays in docs/29.)*
 
 **The half that is still impossible is declared rather than hidden.** A part may be hyphenated, so a
 finished name cannot be split back into six parts — `check()` says it checked the SHAPE, in the answer,
 and never claims to have checked the parts.
 
 *Marked ✅ on 2026-10-18: [D-79](../DECISIONS.md), Accepted 2026-09-16, closes it in its own first line, and
-`brain/heron_naming.py` and `tests/test_naming.py` are the build. Until this marker changed,
+`brain/heron_naming.py` and `tests/test_naming.py` were the build then. Until this marker changed,
 `tools/owner-queue.py` still listed F15 as waiting on the owner.*
 
 ---

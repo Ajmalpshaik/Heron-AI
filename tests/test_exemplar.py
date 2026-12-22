@@ -112,8 +112,9 @@ def main():
     for field in ("threshold", "ok", "wrong", "violation", "score"):
         check(field not in everything.split(),
               "no %r anywhere in the answer" % field)
-    check(sorted(REF.PROFILE_CARRIES) == sorted(REF.PROFILE_CARRIES),
-          "and the profile's own field list is declared")
+    check(all(set(one) <= set(REF.PROFILE_CARRIES)
+              for one in answer["patterns"]),
+          "and no pattern carries a field PROFILE_CARRIES does not declare")
 
     print("\n4. an exception is not a violation")
     check(len(element["exceptions"]) == 1,

@@ -1032,7 +1032,8 @@ Naming should be predictable and searchable.
 > **As built (2026-10-18):** `brain/heron_naming.py` generates and checks a name — six parts, lower
 > case, hyphenated, the version last ([D-79](DECISIONS.md)). `heron_rename.py`, `heron_taxonomy.py`,
 > `heron_keywords.py` and `heron_references.py` are the other rows; all are DRAFT and none is reached
-> by a tool. The Metadata Agent is folded into `tools/check-metadata.py`, which CI runs
+> by a tool. **2026-11-24:** all five were removed ([D-198](decisions/D-198.md)) - nothing in Heron
+> called them. The Metadata Agent is folded into `tools/check-metadata.py`, which CI runs
 > ([D-78](DECISIONS.md)). The words a modeller says for a capability are the card's `utterances`,
 > written by hand and checked for routing in CI (`tools/check-routing.py`).
 

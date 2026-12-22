@@ -945,9 +945,9 @@ The Workspace Architecture Agent controls folders · hierarchy · file placement
 
 The Naming Agent determines the correct name from: domain · capability · purpose · platform · version · component type. The system avoids random filenames.
 
-> **As built (2026-10-18):** `brain/heron_naming.py` generates a name and validates it with the same rule
-> — six parts, lower case, hyphenated, the version last ([D-79](DECISIONS.md)). It is `DRAFT`, and no
-> conversation reaches it. A fragment's folder is its `id`, and the id, not the file name, is its identity
+> **As built (2026-10-18):** `brain/heron_naming.py` generated a name and validated it with the same rule
+> — six parts, lower case, hyphenated, the version last ([D-79](DECISIONS.md)). **It is not here now:** no
+> conversation reached it, and it was removed on 2026-11-24 ([D-198](decisions/D-198.md)). A fragment's folder is its `id`, and the id, not the file name, is its identity
 > (§26). **2026-11-20:** the folder is not the `id` - it is named for the fragment's capability, lower
 > case and hyphenated (`folder_for` in `brain/heron_fragment.py`, which reports a misfiled one), so
 > `brain/fragments/dimension-mep-runs/` holds `id: FRG-VIEW-032`, and no card in `brain/fragments/` has
