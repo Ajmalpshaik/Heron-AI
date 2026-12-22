@@ -294,9 +294,12 @@ contract:
       source: request
       optional: true
       absent: auto
-    # Where the camera stands, seen from the elements: north, north-east,
-    # east ... north-west, or degrees clockwise from project north. auto
-    # (version 3) is version 2's south-east, or the shot's side.
+    # Where the camera stands, seen from the elements: north, north-east, east
+    # ... north-west, or degrees clockwise from project north. auto is the
+    # shot's side, or south-east.
+    # HISTORY. Where the camera stands, seen from the elements: north,
+    # north-east, east ... north-west, or degrees clockwise from project
+    # north. auto (version 3) is version 2's south-east, or the shot's side.
     - name: direction
       type: string
       source: request
@@ -320,92 +323,108 @@ contract:
       source: request
       optional: true
       absent: auto
-    # VERSION 3. A named shot - the table above: eye-level, low-angle (hero),
-    # high-angle, aerial (bird's-eye), worm's-eye, three-quarter, front
-    # (one-point), interior, close-up (detail), cinematic; none is version 2.
+    # A named shot: eye-level, low-angle (hero), high-angle, aerial
+    # (bird's-eye), worm's-eye, three-quarter, front (one-point), interior,
+    # close-up (detail), cinematic; none is no shot.
+    # HISTORY. VERSION 3. A named shot - the table above: eye-level, low-angle
+    # (hero), high-angle, aerial (bird's-eye), worm's-eye, three-quarter,
+    # front (one-point), interior, close-up (detail), cinematic; none is
+    # version 2.
     - name: shot
       type: string
       source: request
       optional: true
       absent: none
-    # VERSION 3. The side to stand on: front, back, left, right, front-left,
-    # front-right, back-left, back-right - the elements' own faces - or a
-    # compass word, or degrees from project north; none uses `direction`.
+    # The side to stand on: front, back, left, right, front-left, front-right,
+    # back-left, back-right - the elements' own faces - or a compass word, or
+    # degrees from project north; none uses `direction`.
+    # HISTORY. VERSION 3.
     - name: side
       type: string
       source: request
       optional: true
       absent: none
-    # VERSION 3. The eye in mm above the elements' base level; auto is the
-    # shot's.
+    # The eye in mm above the elements' base level; auto is the shot's.
+    # HISTORY. VERSION 3.
     - name: eyeHeightMm
       type: string
       source: request
       optional: true
       absent: auto
-    # VERSION 3. A 35 mm-film focal length, 12 to 300 (24 wide, 35, 50
-    # normal, 85 tele), or wide / normal / tele; auto is the shot's, or with
-    # no shot the window fitted to the elements as version 2.
+    # A 35 mm-film focal length, 12 to 300 (24 wide, 35, 50 normal, 85 tele),
+    # or wide / normal / tele; auto is the shot's, or with no shot the window
+    # fitted to the elements.
+    # HISTORY. VERSION 3. A 35 mm-film focal length, 12 to 300 (24 wide, 35,
+    # 50 normal, 85 tele), or wide / normal / tele; auto is the shot's, or
+    # with no shot the window fitted to the elements as version 2.
     - name: lensMm
       type: string
       source: request
       optional: true
       absent: auto
-    # VERSION 3. centre, thirds (thirds-left, thirds-right) or low-horizon;
-    # auto is the shot's, or centre.
+    # Centre, thirds (thirds-left, thirds-right) or low-horizon; auto is the
+    # shot's, or centre.
+    # HISTORY. VERSION 3: "Centre, thirds (thirds-left, thirds-right)...".
     - name: composition
       type: string
       source: request
       optional: true
       absent: auto
-    # VERSION 3. true looks dead level - verticals vertical; false aims at the
-    # elements' middle; auto is the shot's, or version 2's tilt.
+    # true looks dead level - verticals vertical; false aims at the elements'
+    # middle; auto is the shot's, or a tilt to the elements.
+    # HISTORY. VERSION 3. true looks dead level - verticals vertical; false
+    # aims at the elements' middle; auto is the shot's, or version 2's tilt.
     - name: levelCamera
       type: string
       source: request
       optional: true
       absent: auto
-    # VERSION 3 (row 5b-1287). The picture's width over height - 16:9, 3:2,
-    # 4:3, 2.39:1 (cinema), 1:1, 9:16 - or cinema, widescreen, square,
-    # portrait; auto is the shot's own.
+    # The picture's width over height - 16:9, 3:2, 4:3, 2.39:1 (cinema), 1:1,
+    # 9:16 - or cinema, widescreen, square, portrait; auto is the shot's own.
+    # HISTORY. VERSION 3 (row 5b-1287).
     - name: aspect
       type: string
       source: request
       optional: true
       absent: auto
-    # VERSION 5, from SET_VIEW_CAMERA. "x,y,z" in millimetres - where the eye
-    # stands. With targetMm, the camera is set from these and nothing is
-    # framed. Left out: none.
+    # "x,y,z" in millimetres - where the eye stands. With targetMm, the camera
+    # is set from these and nothing is framed. Left out: none.
+    # HISTORY. VERSION 5, from SET_VIEW_CAMERA.
     - name: eyeMm
       type: string
       source: request
       optional: true
       absent: none
-    # VERSION 5, from SET_VIEW_CAMERA. "x,y,z" in millimetres - what the
-    # camera looks at.
+    # "x,y,z" in millimetres - what the camera looks at.
+    # HISTORY. VERSION 5, from SET_VIEW_CAMERA.
     - name: targetMm
       type: string
       source: request
       optional: true
       absent: none
-    # VERSION 5, from SET_VIEW_CAMERA. The typed eye's and target's heights
-    # measured from this level; keep, or not said, means from the project's
-    # origin.
+    # The typed eye's and target's heights measured from this level; keep, or
+    # not said, means from the project's origin.
+    # HISTORY. VERSION 5, from SET_VIEW_CAMERA.
     - name: levelName
       type: string
       source: request
       optional: true
       absent: keep
-    # VERSION 5, from SET_VIEW_CAMERA. off, or the far clip in millimetres
-    # from the camera, with a typed eye; keep leaves it as it is.
+    # Off, or the far clip in millimetres from the camera, with a typed eye;
+    # keep leaves it as it is.
+    # HISTORY. VERSION 5, from SET_VIEW_CAMERA: "Off, or the far...".
     - name: farClipMm
       type: string
       source: request
       optional: true
       absent: keep
-    # VERSION 5, from SET_VIEW_CAMERA. true makes a new perspective view when
-    # no 3D view has the name - on the typed road; false, or not said, refuses
-    # there. The framing road makes one either way, as version 4 did.
+    # true makes a new perspective view when no 3D view has the name, with a
+    # typed eye; false, or not said, refuses there. Framing elements makes one
+    # either way.
+    # HISTORY. VERSION 5, from SET_VIEW_CAMERA. true makes a new perspective
+    # view when no 3D view has the name - on the typed road; false, or not
+    # said, refuses there. The framing road makes one either way, as version 4
+    # did.
     - name: createIfMissing
       type: bool
       source: request

@@ -142,9 +142,11 @@ contract:
     - name: uidoc
       type: UIDocument
     # ONE form or ONE nested family, by the id its tool gave back - or
-    # `selected`, with it selected alone. Version 4: a nested detail item or
-    # annotation too, by the instanceId PLACE_DETAIL_COMPONENTS gave back.
-    # Version 7: the number Revit's Select by ID shows, or a unique id.
+    # `selected`, with it selected alone. A nested detail item or annotation
+    # too, by the instanceId PLACE_DETAIL_COMPONENTS gave back. Or the number
+    # Revit's Select by ID shows, or a unique id.
+    # HISTORY. That is version 4. Version 7: the number Revit's Select by ID
+    # shows, or a unique id.
     - name: form
       type: string
       source: request
@@ -155,12 +157,16 @@ contract:
       source: request
     # An axis and millimetres - "X 150", or "X 900 last". A row whose copies
     # cannot leave the plane the form is sketched on - a reference plane or
-    # level facing that axis - is refused before anything is kept, measured by
-    # a rolled-back trial row (5b-357). Version 3: the trial row is THREE, so
-    # a middle copy is measured - a form whose face is locked along the row,
-    # or whose top is locked to a plane, leaves the middle copies behind while
-    # the last one moves - and a refusal lists the form's own locks and the
-    # way round (5b-374).
+    # level facing that axis - is refused before anything is kept. A form
+    # whose face is locked along the row, or whose top is locked to a plane,
+    # is refused too, listing its locks and the way round.
+    # HISTORY. A row whose copies cannot leave the plane the form is sketched
+    # on - a reference plane or level facing that axis - is refused before
+    # anything is kept, measured by a rolled-back trial row (5b-357). Version
+    # 3: the trial row is THREE, so a middle copy is measured - a form whose
+    # face is locked along the row, or whose top is locked to a plane, leaves
+    # the middle copies behind while the last one moves - and a refusal lists
+    # the form's own locks and the way round (5b-374).
     - name: step
       type: string
       source: request

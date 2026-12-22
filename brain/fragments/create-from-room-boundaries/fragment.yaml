@@ -130,66 +130,67 @@ contract:
       type: Document
     - name: elements
       type: IList<Element>
-    # A FloorType, a CeilingType or - version 2 - a WallType: which one decides
-    # what gets built. A wall type lines the walls; a curtain wall type, or one
-    # with no thickness, is refused.
+    # A FloorType, a CeilingType or a WallType: which one decides what gets
+    # built. A wall type lines the walls; a curtain wall type, or one with no
+    # thickness, is refused.
+    # HISTORY. A WallType is version 2.
     - name: hostType
       type: HostObjAttributes
       source: request
     # Ceilings only: how far above the room's level the ceiling sits, in
-    # MILLIMETRES. The code divides it by 304.8 once, before first use (D-71),
-    # and Set()s the feet into CEILING_HEIGHTABOVELEVEL_PARAM, which accepts
-    # any number without complaint. So the wrong unit still fails silently,
-    # the other way round now: a caller who types feet - 7.87 for a 2400
-    # ceiling - gets a ceiling about 8 mm above its level, and no error.
-    #
-    # THIS COMMENT SAID "INTERNAL FEET" UNTIL 2026-09-26, and the header of
+    # MILLIMETRES. Millimetres, never feet: 7.87 typed for a 2400 ceiling
+    # gives a ceiling about 8 mm above its level, and no error. For WALL
+    # FINISHES: the TOP of the finish, millimetres above the room's floor -
+    # its level plus the room's own Base Offset, 0 on most rooms. 2400 tiles a
+    # wall to 2400.
+    # HISTORY. The code divides it by 304.8 once, before first use (D-71), and
+    # Set()s the feet into CEILING_HEIGHTABOVELEVEL_PARAM, which accepts any
+    # number without complaint. So the wrong unit still fails silently, the
+    # other way round now: a caller who types feet - 7.87 for a 2400 ceiling -
+    # gets a ceiling about 8 mm above its level, and no error. THIS COMMENT
+    # SAID "INTERNAL FEET" UNTIL 2026-09-26, and the header of
     # impl/any/fragment.cs still does (corrected 2026-09-24 on a branch that
-    # was never pushed). Both were true when written on
-    # 2026-09-09 and went stale on 2026-09-13, when D-71 put the division in
-    # (PR #138) - the proof below, taken that day, reads 2700 in and 8.858
-    # feet used. Measured 2026-09-24 in Project1, Revit 2024, session 32116:
-    # 2400 and 2800 read back through SELECT_BY_NUMERIC_PARAMETER on Ceilings,
-    # Height Offset From Level, as 7.874 ft and 9.186 ft - 2400 mm and 2800
-    # mm, within 1 mm.
-    #
-    # THE fragment.cs HEADER WAS LEFT WRONG ON PURPOSE until version 2. The
-    # proof fingerprint hashes every byte under impl/, comments included, so
+    # was never pushed). Both were true when written on 2026-09-09 and went
+    # stale on 2026-09-13, when D-71 put the division in (PR #138) - the proof
+    # below, taken that day, reads 2700 in and 8.858 feet used. Measured
+    # 2026-09-24 in Project1, Revit 2024, session 32116: 2400 and 2800 read
+    # back through SELECT_BY_NUMERIC_PARAMETER on Ceilings, Height Offset From
+    # Level, as 7.874 ft and 9.186 ft - 2400 mm and 2800 mm, within 1 mm. THE
+    # fragment.cs HEADER WAS LEFT WRONG ON PURPOSE until version 2. The proof
+    # fingerprint hashes every byte under impl/, comments included, so
     # correcting it alone would have staled the PROVEN proof (FRAGMENT-ISSUES
     # row 5b-69). Version 2 changes the file anyway, so the header now says
-    # millimetres, and the correction is re-proved with the rest.
-    #
-    # Stated 2026-09-09: tools/check-revit-gate.py asked question 11 of the
-    # fourteen against all 360 fragments and this was the only one that never
-    # said what its number meant.
-    #
-    # VERSION 2, WALL FINISHES: the TOP of the finish, millimetres above the
-    # room's floor - its level plus the room's own Base Offset, 0 on most
-    # rooms. 2400 tiles a wall to 2400.
+    # millimetres, and the correction is re-proved with the rest. Stated
+    # 2026-09-09: tools/check-revit-gate.py asked question 11 of the fourteen
+    # against all 360 fragments and this was the only one that never said what
+    # its number meant. Wall finishes are version 2.
     - name: heightAboveLevel
       type: double
       source: request
-    # VERSION 2, wall finishes only. Where the finish STARTS, millimetres above
-    # the room's floor - 100 leaves room for a skirting. Left out, 0: from the
+    # Wall finishes only. Where the finish STARTS, millimetres above the
+    # room's floor - 100 leaves room for a skirting. Left out, 0: from the
     # floor. Floors and ceilings do not read it.
+    # HISTORY. VERSION 2, wall finishes only.
     - name: baseOffset
       type: double
       source: request
       optional: true
       absent: 0
-    # VERSION 2, every type. Which of the rooms or spaces given to build on:
-    # their numbers or names, commas between - "101, 102, Corridor". A room is
-    # built on when its number, its name, or both together match a word,
-    # ignoring case. Left out, "all": every room given. A word that matches no
-    # room given is named in `refused`.
+    # Which of the rooms or spaces given to build on: their numbers or names,
+    # commas between - "101, 102, Corridor". A room is built on when its
+    # number, its name, or both together match a word, ignoring case. Left
+    # out, "all": every room given. A word that matches no room given is named
+    # in `refused`.
+    # HISTORY. VERSION 2, every type.
     - name: rooms
       type: string
       source: request
       optional: true
       absent: all
-    # VERSION 2, wall finishes only. True joins each finish to the wall behind
-    # it (Join Geometry); one Revit will not join is counted in `notJoined`.
-    # Left out, false: nothing is joined.
+    # Wall finishes only. True joins each finish to the wall behind it (Join
+    # Geometry); one Revit will not join is counted in `notJoined`. Left out,
+    # false: nothing is joined.
+    # HISTORY. VERSION 2, wall finishes only.
     - name: joinToHost
       type: bool
       source: request

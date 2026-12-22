@@ -63,41 +63,45 @@ contract:
     - name: doc
       type: Document
     - name: numberOrNameContains
-      # A PART of a sheet number or a sheet name - "M-", "ground floor". Version
-      # 3: optional, and left out it is "all" - not narrowed by it. Typed as
-      # exactly "all" it means every sheet; "wall" is still a part-match.
+      # A PART of a sheet number or a sheet name - "M-", "ground floor". Left
+      # out it is "all" - not narrowed by it. Typed as exactly "all" it means
+      # every sheet; "wall" is still a part-match.
+      # HISTORY. Version 3: optional, and left out it is "all" - not narrowed
+      # by it.
       type: string
       source: request
       optional: true
       absent: all
-    # VERSION 3, from FIND_SHEETS_BY_REVISION_OR_NUMBER. The revision's number
-    # in the Seq. column of Sheet Issues/Revisions - "15", or "Seq. 15". One
-    # number. Left out: "any" - not narrowed by it.
+    # The revision's number in the Seq. column of Sheet Issues/Revisions -
+    # "15", or "Seq. 15". One number. Left out: "any" - not narrowed by it.
+    # HISTORY. VERSION 3, from FIND_SHEETS_BY_REVISION_OR_NUMBER.
     - name: revisionSequence
       type: string
       source: request
       optional: true
       absent: any
-    # VERSION 3. The revision's description, or a part of it - "IAB-ISSUED
-    # AS-BUILT", "as-built". Whole first, then a part; ignoring case. Two
-    # revisions fitting is refused. Left out: "any".
+    # The revision's description, or a part of it - "IAB-ISSUED AS-BUILT",
+    # "as-built". Whole first, then a part; ignoring case. Two revisions
+    # fitting is refused. Left out: "any".
+    # HISTORY. VERSION 3.
     - name: revisionDescription
       type: string
       source: request
       optional: true
       absent: any
-    # VERSION 3. The revision's date exactly as the dialog shows it -
-    # "14.10.2026". Ignoring case and outer spaces; may fit several. Left
-    # out: "any".
+    # The revision's date exactly as the dialog shows it - "14.10.2026".
+    # Ignoring case and outer spaces; may fit several. Left out: "any".
+    # HISTORY. VERSION 3.
     - name: revisionDate
       type: string
       source: request
       optional: true
       absent: any
-    # VERSION 3. Sheet numbers with commas, semicolons or new lines between -
-    # "179, 180, 181". Each matched WHOLE, ignoring case - a separate input
-    # from numberOrNameContains, whose "17" also finds 170. No ranges:
-    # "179-186" cannot be told from a sheet numbered 179-186. Left out: "all".
+    # Sheet numbers with commas, semicolons or new lines between - "179, 180,
+    # 181". Each matched WHOLE, ignoring case - a separate input from
+    # numberOrNameContains, whose "17" also finds 170. No ranges: "179-186"
+    # cannot be told from a sheet numbered 179-186. Left out: "all".
+    # HISTORY. VERSION 3.
     - name: sheetNumbers
       type: string
       source: request

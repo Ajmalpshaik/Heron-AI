@@ -134,10 +134,11 @@ contract:
     - name: doc
       type: Document
     # A parameter's name as Properties shows it, or Family, Type or Family and
-    # Type. VERSION 5 (row 5b-2016): where TWO parameters share the name -
-    # "Sheet Number" on every sheet - "Sheet Number {SHEET_NUMBER}" names the
-    # built-in Revit's API calls that, and "Name {GUID}" the shared parameter
-    # with that GUID; the refusal for a doubled name gives both forms.
+    # Type. Where TWO parameters share the name - "Sheet Number" on every
+    # sheet - "Sheet Number {SHEET_NUMBER}" names the built-in Revit's API
+    # calls that, and "Name {GUID}" the shared parameter with that GUID; the
+    # refusal for a doubled name gives both forms.
+    # HISTORY. VERSION 5 (row 5b-2016).
     - name: parameterName
       type: string
       source: request
@@ -146,11 +147,13 @@ contract:
       source: request
     # ONE OF: contains (also what an empty value means), equals, begins, ends,
     # notcontains, notequals - whatever the capitals; "exact" and "is" are
-    # read as equals. Version 4 added seven that compare the stored NUMBER:
-    # gt, gte, lt, lte, between, eq, ne (see compareValue below).
-    # Any other word is REFUSED before anything is scanned, naming them all
-    # (version 3, row 5b-1319): until then an unknown word fell through to
-    # contains in silence and widened a selection that fed a delete.
+    # read as equals. Seven more compare the stored NUMBER: gt, gte, lt, lte,
+    # between, eq, ne (see compareValue below). Any other word is refused
+    # before anything is scanned, naming them all.
+    # HISTORY. The seven are version 4's. Any other word is REFUSED before
+    # anything is scanned, naming them all (version 3, row 5b-1319): until
+    # then an unknown word fell through to contains in silence and widened a
+    # selection that fed a delete.
     - name: matchMode
       type: string
       source: request
@@ -159,51 +162,59 @@ contract:
     - name: includeTypeParameters
       type: bool
       source: request
-    # AT LEAST ONE IS REQUIRED - the same rule as SELECT_TYPES, row 112. The
-    # BINDER (RevitFragment.cs) refuses an empty list before this code runs:
-    # "No categories were named". It is right to - guessing a category is how
-    # a job runs against the wrong thing. This card said "the category
-    # optional" and "empty = whole model" from version 4 until 2026-11-23,
-    # when a method that believed it was refused at its first step on Revit
-    # 2020 (row 5b-1997). The empty branch in impl/ is still there and
-    # unreachable from a request. For a family, name the category it sits
-    # under in the Project Browser, or ask the modeller.
+    # AT LEAST ONE IS REQUIRED: an empty list is refused. For a family, name
+    # the category it sits under in the Project Browser, or ask the modeller.
+    # HISTORY. AT LEAST ONE IS REQUIRED - the same rule as SELECT_TYPES, row
+    # 112. The BINDER (RevitFragment.cs) refuses an empty list before this
+    # code runs: "No categories were named". It is right to - guessing a
+    # category is how a job runs against the wrong thing. This card said "the
+    # category optional" and "empty = whole model" from version 4 until
+    # 2026-11-23, when a method that believed it was refused at its first step
+    # on Revit 2020 (row 5b-1997). The empty branch in impl/ is still there
+    # and unreachable from a request.
     - name: categories
       type: IList<BuiltInCategory>
       source: request
     - name: includeLinks
-      # D-59. THE MODELLER DECIDES, JOB BY JOB, and absent means host only -
-      # which is what this fragment did before and what its proof measured.
-      # `optional: true` is what lets it be left out: the binder refuses an
-      # absent request need unless it is a bool marked optional, which binds
-      # false (HeronBindingNote.AbsentValue, FRAGMENT-ISSUES row 5b-227).
+      # True looks in the linked models too. THE MODELLER DECIDES, JOB BY JOB;
+      # left out means the open model only.
+      # HISTORY. D-59. THE MODELLER DECIDES, JOB BY JOB, and absent means host
+      # only - which is what this fragment did before and what its proof
+      # measured. `optional: true` is what lets it be left out: the binder
+      # refuses an absent request need unless it is a bool marked optional,
+      # which binds false (HeronBindingNote.AbsentValue, FRAGMENT-ISSUES row
+      # 5b-227).
       type: bool
       source: request
       optional: true
-    # Version 4, from SELECT_BY_FAMILY: true is matchMode equals - one family
-    # whose name another contains. Left out, false. Beside a mode that is not
-    # equals or contains it is refused.
+    # true is matchMode equals - one family whose name another contains. Left
+    # out, false. Beside a mode that is not equals or contains it is refused.
+    # HISTORY. Version 4, from SELECT_BY_FAMILY: "true is matchMode
+    # equals...".
     - name: exactMatch
       type: bool
       source: request
       optional: true
-    # Version 4, from SELECT_BY_NUMERIC_PARAMETER: the number a numeric mode
-    # (gt, gte, lt, lte, between, eq, ne) compares with, IN REVIT'S INTERNAL
-    # UNIT - a length in feet, so 500 mm is 1.6404. Left out, a number typed as
-    # matchText is used; neither is refused.
+    # The number a numeric mode (gt, gte, lt, lte, between, eq, ne) compares
+    # with, IN REVIT'S INTERNAL UNIT - a length in feet, so 500 mm is 1.6404.
+    # Left out, a number typed as matchText is used; neither is refused.
+    # HISTORY. Version 4, from SELECT_BY_NUMERIC_PARAMETER: "The number a
+    # numeric...".
     - name: compareValue
       type: double
       source: request
       optional: true
       absent: NaN
-    # Version 4: the upper bound of between, in the same internal unit.
+    # The upper bound of between, in the same internal unit.
+    # HISTORY. Version 4: "The upper bound of...".
     - name: compareValueMax
       type: double
       source: request
       optional: true
       absent: NaN
-    # Version 4: how close eq and ne mean, internal units. Left out or 0 it is
-    # 1/304.8 - one millimetre if a length.
+    # How close eq and ne mean, internal units. Left out or 0 it is 1/304.8 -
+    # one millimetre if a length.
+    # HISTORY. Version 4.
     - name: tolerance
       type: double
       source: request

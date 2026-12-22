@@ -196,46 +196,56 @@ contract:
     - name: elements
       type: IList<Element>
     # The group's plain name - "Segments", "Elbows". Empty means Segments,
-    # which is the material question and the overwhelming majority of asks.
-    # Version 3: singular or plural, and "Flange" for the group the API
-    # calls MechanicalJoints (Revit's dialog's name, row 5b-2237).
+    # which is the material question. Singular or plural, and "Flange" for the
+    # group the API calls MechanicalJoints.
+    # HISTORY. Empty means Segments, which is the material question and the
+    # overwhelming majority of asks. Version 3: singular or plural, and
+    # "Flange" for the group the API calls MechanicalJoints (Revit's dialog's
+    # name, row 5b-2237).
     - name: group
       type: string
       source: request
       optional: true
       absent: ""
-    # The part to point at, BY NAME. A caller says "Copper", not an element id.
-    # A fitting is named "Family: Type" - "M_Rectangular Elbow - Mitered:
-    # Standard" - or by its type name alone when one loaded family has it
-    # (version 2). Version 3: needed for swap and add; left empty for size,
-    # which keeps the rule's own part - and refused there when given.
+    # The part to point at, BY NAME. A fitting is named "Family: Type" -
+    # "M_Rectangular Elbow - Mitered: Standard" - or by its type name alone
+    # when one loaded family has it. Needed for swap and add; left empty for
+    # size, which keeps the rule's own part - and refused there when given.
+    # HISTORY. A caller says "Copper", not an element id. Standard" - or by
+    # its type name alone when one loaded family has it (version 2). Version
+    # 3: needed for swap and add; left empty for size, which keeps the rule's
+    # own part - and refused there when given.
     - name: partName
       type: string
       source: request
       optional: true
       absent: ""
     # Which rule in the group, counting from 0. A group may hold several rules
-    # covering different size bands, and changing the wrong one is silent.
-    # For add (version 3), the position the new rule takes: 0 is the top, the
-    # number of rules puts it below the last.
-    # Version 3: optional, absent -1, because mode junction names no rule.
-    # Every rule job refuses a call that does not give it - it is never taken
-    # as rule 0.
+    # covering different size bands, and changing the wrong one is silent. For
+    # add, the position the new rule takes: 0 is the top, the number of rules
+    # puts it below the last. Mode junction names no rule and leaves it out.
+    # Every rule job refuses a call that does not give it.
+    # HISTORY. For add (version 3), the position the new rule takes: Version
+    # 3: optional, absent -1, because mode junction names no rule. Every rule
+    # job refuses a call that does not give it - it is never taken as rule 0.
     - name: ruleIndex
       type: int
       source: request
       optional: true
       absent: "-1"
-    # Version 3 - the job: swap (empty means swap, version 2's job), add,
-    # size, remove, move or junction. Any other word is refused, never guessed.
+    # The job: swap (empty means swap), add, size, remove, move or junction.
+    # Any other word is refused, never guessed.
+    # HISTORY. Version 3 - the job: swap (empty means swap, version 2's job),
+    # add, size, remove, move or junction.
     - name: mode
       type: string
       source: request
       optional: true
       absent: ""
-    # Version 3 - the size range, in millimetres ("65", "65 mm", "DN65") or
-    # the word All. Empty keeps the rule's own side for size and swap, and is
-    # refused for add, which never guesses a range.
+    # The size range, in millimetres ("65", "65 mm", "DN65") or the word All.
+    # Empty keeps the rule's own side for size and swap, and is refused for
+    # add, which never guesses a range.
+    # HISTORY. Version 3.
     - name: minSize
       type: string
       source: request
@@ -246,21 +256,24 @@ contract:
       source: request
       optional: true
       absent: ""
-    # Version 3 - true lets the range cover sizes another rule in the group
-    # covers. False refuses that and names the rule.
+    # true lets the range cover sizes another rule in the group covers. False
+    # refuses that and names the rule.
+    # HISTORY. Version 3.
     - name: allowOverlap
       type: bool
       source: request
       optional: true
       absent: "false"
-    # Version 3 - mode move only: the position the rule goes to, 0 the top.
+    # Mode move only: the position the rule goes to, 0 the top.
+    # HISTORY. Version 3: "Mode move only: the...".
     - name: toIndex
       type: int
       source: request
       optional: true
       absent: "-1"
-    # Version 3 - mode junction only: Tee or Tap, the dialog's Preferred
-    # Junction Type, a setting of the type and not a rule.
+    # Mode junction only: Tee or Tap, the dialog's Preferred Junction Type, a
+    # setting of the type and not a rule.
+    # HISTORY. Version 3.
     - name: junctionType
       type: string
       source: request

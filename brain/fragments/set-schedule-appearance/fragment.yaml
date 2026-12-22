@@ -179,15 +179,20 @@ contract:
       type: Document
     - name: elements
       type: IList<Element>
-    # One column by field name or printed heading, or VERSION 3: "all" for
-    # every column, or names with commas between - "Mark, Size".
+    # One column by field name or printed heading, or "all" for every column,
+    # or names with commas between - "Mark, Size".
+    # HISTORY. VERSION 3:
     - name: fieldName
       type: string
       source: request
-    # VERSION 4: newHeading, columnWidthMm, alignment, headingSideways and
-    # hideOrShow are OPTIONAL, each left out as the value that already meant
-    # "leave it" - so "calculate totals for the Flow column" names only the
-    # column and the switch. "leave" typed as a heading is read as no heading.
+    # newHeading, columnWidthMm, alignment, headingSideways and hideOrShow may
+    # each be left out, and what they set is left as it is - so "calculate
+    # totals for the Flow column" names only the column and the switch.
+    # "leave" typed as a heading is read as no heading.
+    # HISTORY. VERSION 4: newHeading, columnWidthMm, alignment,
+    # headingSideways and hideOrShow are OPTIONAL, each left out as the value
+    # that already meant "leave it" - so "calculate totals for the Flow
+    # column" names only the column and the switch.
     - name: newHeading
       type: string
       source: request
@@ -207,56 +212,66 @@ contract:
       type: bool
       source: request
       optional: true
-    # VERSION 2. "hide" | "show" | "" to leave it alone.
+    # "hide" | "show" | "" to leave it alone.
+    # HISTORY. VERSION 2.
     - name: hideOrShow
       type: string
       source: request
       optional: true
       absent: leave
-    # VERSION 3. "horizontal" | "vertical" sets the heading that way; left
-    # out it is "leave", and headingSideways decides exactly as in version 2.
+    # "horizontal" | "vertical" sets the heading that way; left out it is
+    # "leave", and headingSideways decides.
+    # HISTORY. VERSION 3. "horizontal" | "vertical" sets the heading that way;
+    # left out it is "leave", and headingSideways decides exactly as in
+    # version 2.
     - name: headingOrientation
       type: string
       source: request
       optional: true
       absent: leave
-    # VERSION 4, from SET_SCHEDULE_FIELD_TOTALS. On: switch "Calculate totals"
-    # on for each column named - asked of Revit first (CanTotal), never
-    # turned off. Off, or left out: totals are not touched.
+    # On: switch "Calculate totals" on for each column named - asked of Revit
+    # first (CanTotal), never turned off. Off, or left out: totals are not
+    # touched.
+    # HISTORY. VERSION 4, from SET_SCHEDULE_FIELD_TOTALS.
     - name: calculateTotals
       type: bool
       source: request
       optional: true
-    # VERSION 5. The Formatting tab's calculation for each column named:
-    # totals, minimum, maximum, minimum and maximum (min, max, min/max), or
-    # none. Left out it is "leave", and calculateTotals decides exactly as
-    # in version 4. With calculateTotals on, anything but totals is refused.
+    # The Formatting tab's calculation for each column named: totals, minimum,
+    # maximum, minimum and maximum (min, max, min/max), or none. Left out it
+    # is "leave", and calculateTotals decides. With calculateTotals on,
+    # anything but totals is refused.
+    # HISTORY. VERSION 5. Left out it is "leave", and calculateTotals decides
+    # exactly as in version 4.
     - name: calculation
       type: string
       source: request
       optional: true
       absent: leave
-    # VERSION 5. A column's own units, as the Field Format dialog sets them:
-    # "project" ticks Use project settings; otherwise the unit's name or
-    # symbol, a rounding and "no symbol", commas between - "metres, 2 decimal
-    # places, m". Left out it is "leave": the column's units as they are.
+    # A column's own units, as the Field Format dialog sets them: "project"
+    # ticks Use project settings; otherwise the unit's name or symbol, a
+    # rounding and "no symbol", commas between - "metres, 2 decimal places,
+    # m". Left out it is "leave": the column's units as they are.
+    # HISTORY. VERSION 5.
     - name: units
       type: string
       source: request
       optional: true
       absent: leave
-    # VERSION 5, Revit 2022 on. What a row prints when the elements it gathers
-    # disagree: "project", "varies" or "custom: <text>". Left out it is
-    # "leave". On 2020 and 2021 it is refused by name, the rest still made.
+    # Revit 2022 on. What a row prints when the elements it gathers disagree:
+    # "project", "varies" or "custom: <text>". Left out it is "leave". On 2020
+    # and 2021 it is refused by name, the rest still made.
+    # HISTORY. VERSION 5, Revit 2022 on.
     - name: multipleValues
       type: string
       source: request
       optional: true
       absent: leave
-    # VERSION 5. This column's own text style, an override on THIS schedule
-    # only: bold, not bold, italic, not italic, underline, not underline,
-    # colour <name|#RRGGBB|R G B>, font <name>, size <N> mm, or reset. Left
-    # out it is "leave".
+    # This column's own text style, an override on THIS schedule only: bold,
+    # not bold, italic, not italic, underline, not underline, colour
+    # <name|#RRGGBB|R G B>, font <name>, size <N> mm, or reset. Left out it is
+    # "leave".
+    # HISTORY. VERSION 5.
     - name: cellStyle
       type: string
       source: request

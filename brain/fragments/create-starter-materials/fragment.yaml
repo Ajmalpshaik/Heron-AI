@@ -114,16 +114,20 @@ contract:
   needs:
     - name: doc
       type: Document
-    # The office prefix in front of each name, e.g. "ABC_". Left out, no prefix:
-    # Heron is for every office, so no office's prefix is its default (2026-11-26).
+    # The office prefix in front of each name, e.g. "ABC_". Left out, no
+    # prefix.
+    # HISTORY. Left out, no prefix: Heron is for every office, so no office's
+    # prefix is its default (2026-11-26).
     - name: namePrefix
       type: string
       source: request
       optional: true
       absent: ""
     # Which of the twelve, by their words with ';' between - "glass; copper",
-    # "all" or "none". Left out ("auto", version 4): all twelve when no
-    # materialNames are given, none of them when names are.
+    # "all" or "none". Left out: all twelve when no materialNames are given,
+    # none of them when names are.
+    # HISTORY. Left out ("auto", version 4): all twelve when no materialNames
+    # are given, none of them when names are.
     - name: starterPick
       type: string
       source: request
@@ -136,22 +140,25 @@ contract:
       source: request
       optional: true
       absent: none
-    # VERSION 4, from CREATE_MATERIAL. Any materials by name, comma
-    # separated, each made with exactly that name - the prefix is not put on.
+    # Any materials by name, comma separated, each made with exactly that name
+    # - the prefix is not put on.
+    # HISTORY. VERSION 4, from CREATE_MATERIAL.
     - name: materialNames
       type: IList<string>
       source: request
       optional: true
       absent: none
-    # VERSION 4, from CREATE_MATERIAL. A shading colour per name, in name
-    # order: "R,G,B; R,G,B", each 0 to 255. One not given leaves Revit's.
+    # A shading colour per name, in name order: "R,G,B; R,G,B", each 0 to 255.
+    # One not given leaves Revit's.
+    # HISTORY. VERSION 4, from CREATE_MATERIAL.
     - name: colours
       type: string
       source: request
       optional: true
       absent: none
-    # VERSION 4, from CREATE_MATERIAL. A transparency per name, in name order,
-    # whole percentages: "0, 80". Clamped to 0..100 and the clamp reported.
+    # A transparency per name, in name order, whole percentages: "0, 80".
+    # Clamped to 0..100 and the clamp reported.
+    # HISTORY. VERSION 4, from CREATE_MATERIAL.
     - name: transparencies
       type: string
       source: request

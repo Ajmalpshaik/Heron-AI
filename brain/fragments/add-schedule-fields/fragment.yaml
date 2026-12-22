@@ -74,52 +74,59 @@ contract:
       type: Document
     - name: elements
       type: IList<Element>
-    # The plain columns to add. VERSION 2: may be left out ("none") when a
-    # combined column, an edit or a move is asked for instead.
+    # The plain columns to add. It may be left out ("none") when a combined
+    # column, an edit or a move is asked for instead.
+    # HISTORY. VERSION 2: may be left out ("none") when a combined column, an
+    # edit or a move is asked for instead.
     - name: fieldNames
       type: IList<string>
       source: request
       optional: true
       absent: none
-    # VERSION 2, from ADD_SCHEDULE_COMBINED_FIELD. A combined column's heading
-    # - or, with editExisting, the heading of the column already on the
-    # schedule to edit or move (its field name when no heading matches). Left
-    # out ("none"), no combined column, edit or move is made.
+    # A combined column's heading - or, with editExisting, the heading of the
+    # column already on the schedule to edit or move (its field name when no
+    # heading matches). Left out ("none"), no combined column, edit or move is
+    # made.
+    # HISTORY. VERSION 2, from ADD_SCHEDULE_COMBINED_FIELD.
     - name: columnName
       type: string
       source: request
       optional: true
       absent: none
-    # VERSION 2. The parameters to join, in order, by the names the schedule
-    # offers. Left out ("keep"), an edited column keeps its parts; a new
-    # combined column needs them, and is refused without.
+    # The parameters to join, in order, by the names the schedule offers. Left
+    # out ("keep"), an edited column keeps its parts; a new combined column
+    # needs them, and is refused without.
+    # HISTORY. VERSION 2.
     - name: partFields
       type: IList<string>
       source: request
       optional: true
       absent: keep
-    # VERSION 2. What goes BETWEEN the parts - the first entry between parts 1
-    # and 2, the next between 2 and 3. N parts take N - 1 at most; fewer leave
-    # nothing in the rest; more is refused. Nothing ever follows the last
-    # part (row 5b-1292). Left out ("keep"): none on a new column, the old ones
-    # on an edited one.
+    # What goes BETWEEN the parts - the first entry between parts 1 and 2, the
+    # next between 2 and 3. N parts take N - 1 at most; fewer leave nothing in
+    # the rest; more is refused. Nothing ever follows the last part. Left out
+    # ("keep"): none on a new column, the old ones on an edited one.
+    # HISTORY. VERSION 2. Nothing ever follows the last part (row 5b-1292).
     - name: partSeparators
       type: IList<string>
       source: request
       optional: true
       absent: keep
-    # VERSION 2. True: edit the column columnName names in place instead of
-    # adding one. Absent binds false (row 5b-227).
+    # True: edit the column columnName names in place instead of adding one.
+    # Left out it is false.
+    # HISTORY. VERSION 2. Absent binds false (row 5b-227).
     - name: editExisting
       type: bool
       source: request
       optional: true
-    # VERSION 2. first | last | after <column> | before <column> | a column
-    # number from 1, for the column columnName names. Left out ("keep"): a new
-    # combined column last, an edited one where it is. With editExisting and
-    # neither parts nor separators, the column is MOVED and nothing else
-    # changes. VERSION 3: given with no columnName, it places the plain
-    # columns fieldNames adds, in order from that place; with neither, refused.
+    # First | last | after <column> | before <column> | a column number from
+    # 1, for the column columnName names. Left out ("keep"): a new combined
+    # column last, an edited one where it is. With editExisting and neither
+    # parts nor separators, the column is MOVED and nothing else changes.
+    # Given with no columnName, it places the plain columns fieldNames adds,
+    # in order from that place; with neither, refused.
+    # HISTORY. VERSION 2: "First | last |...". VERSION 3: "Given with no
+    # columnName,...".
     - name: position
       type: string
       source: request

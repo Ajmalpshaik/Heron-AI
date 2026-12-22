@@ -215,12 +215,14 @@ contract:
     - name: toPlane
       type: string
       source: request
-    # The length parameter that will drive the distance - "Width". VERSION 3:
-    # or an ANGLE parameter - "Arrow Angle" - and the two planes are then two
-    # reference planes that meet, labelled with an angular dimension. Which
-    # one is read from the parameter's own kind, so no need was added.
-    # VERSION 4: may be left out - only with relabelExisting, where it CLEARS
-    # the label; any other call naming none is refused as before.
+    # The length parameter that will drive the distance - "Width". Or an ANGLE
+    # parameter - "Arrow Angle" - and the two planes are then two reference
+    # planes that meet, labelled with an angular dimension. May be left out
+    # only with relabelExisting, where it CLEARS the label.
+    # HISTORY. VERSION 3. Which one is read from the parameter's own kind, so
+    # no need was added. VERSION 4: may be left out - only with
+    # relabelExisting, where it CLEARS the label; any other call naming none
+    # is refused as before.
     - name: parameterName
       type: string
       source: request
@@ -233,20 +235,25 @@ contract:
       source: request
       optional: true
       absent: ""
-    # Version 2. true pins a FREE end - one held by nothing - before the label
-    # goes on, so a flex moves the other end; left out, nothing is pinned and
-    # the free end is only named (Article 7). With both ends free, the
-    # fromPlane is the one pinned. Nothing is pinned, and the findings say
-    # why, when the other end is a level, pinned or the origin (the free end
-    # is then the only one a flex can move) or a centre plane's EQ is asked.
+    # true pins a FREE end - one held by nothing - before the label goes on,
+    # so a flex moves the other end; left out, nothing is pinned and the free
+    # end is only named. With both ends free, the fromPlane is the one pinned.
+    # Nothing is pinned, and the findings say why, when the other end is a
+    # level, pinned or the origin (the free end is then the only one a flex
+    # can move) or a centre plane's EQ is asked.
+    # HISTORY. Version 2. true pins a FREE end - one held by nothing - before
+    # the label goes on, so a flex moves the other end; left out, nothing is
+    # pinned and the free end is only named (Article 7).
     - name: pinFreeEnd
       type: bool
       source: request
       optional: true
-    # VERSION 4. true changes the label of the ONE labelled dimension that
-    # measures exactly fromPlane to toPlane, instead of drawing a new one -
-    # to parameterName, or cleared when parameterName is empty. A distance
-    # only. Left out, a new dimension is drawn and labelled as before.
+    # true changes the label of the ONE labelled dimension that measures
+    # exactly fromPlane to toPlane, instead of drawing a new one - to
+    # parameterName, or cleared when parameterName is empty. A distance only.
+    # Left out, a new dimension is drawn and labelled.
+    # HISTORY. VERSION 4: "true changes the label...". Left out, a new
+    # dimension is drawn and labelled as before.
     - name: relabelExisting
       type: bool
       source: request

@@ -98,9 +98,10 @@ contract:
     - name: itemized
       type: bool
       source: request
-    # VERSION 2. Each "yes" | "no"; left out ("leave") nothing is set - for
-    # the footer title and count on a new level that is Revit's own default.
-    # Applied to every level that has a footer.
+    # Each "yes" | "no"; left out ("leave") nothing is set - for the footer
+    # title and count on a new level that is Revit's own default. Applied to
+    # every level that has a footer.
+    # HISTORY. VERSION 2.
     - name: showFooterTitle
       type: string
       source: request
@@ -111,32 +112,38 @@ contract:
       source: request
       optional: true
       absent: leave
-    # VERSION 2. "yes" | "no" on every level; left out, NOT SET - version 1
-    # never set it, and a blank line is a drafting choice nobody asked for.
+    # "yes" | "no" on every level; left out, not set.
+    # HISTORY. VERSION 2. "yes" | "no" on every level; left out, NOT SET -
+    # version 1 never set it, and a blank line is a drafting choice nobody
+    # asked for.
     - name: showBlankLine
       type: string
       source: request
       optional: true
       absent: leave
-    # VERSION 2. One entry per sort level, in the order of sortFieldNames,
-    # ";" between levels, "," between words: ascending, descending, header,
-    # no header, footer, no footer, footer title, no footer title, footer
-    # count, no footer count, blank line, no blank line. Overrides the flat
-    # switches for that level only. Left out it is "none".
+    # One entry per sort level, in the order of sortFieldNames, ";" between
+    # levels, "," between words: ascending, descending, header, no header,
+    # footer, no footer, footer title, no footer title, footer count, no
+    # footer count, blank line, no blank line. Overrides the flat switches for
+    # that level only. Left out it is "none".
+    # HISTORY. VERSION 2.
     - name: levelOptions
       type: string
       source: request
       optional: true
       absent: none
-    # VERSION 2. The grand total's title text; it also turns the title on.
-    # Left out ("leave"), Revit's text is kept.
+    # The grand total's title text; it also turns the title on. Left out
+    # ("leave"), Revit's text is kept.
+    # HISTORY. VERSION 2.
     - name: grandTotalTitle
       type: string
       source: request
       optional: true
       absent: leave
-    # VERSION 2. "yes" | "no"; left out ("leave") both are forced on with
-    # the grand total, as version 1 did.
+    # "yes" | "no"; left out ("leave") both are forced on with the grand
+    # total.
+    # HISTORY. VERSION 2. "yes" | "no"; left out ("leave") both are forced on
+    # with the grand total, as version 1 did.
     - name: showGrandTotalTitle
       type: string
       source: request

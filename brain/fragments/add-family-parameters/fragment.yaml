@@ -124,12 +124,14 @@ contract:
       type: IList<string>
       source: request
     # What they hold: Length, Number, Integer, Angle, Area, Volume, YesNo,
-    # Text, Material or Air Flow - since version 5 Apparent Power, Electrical
-    # Power, Voltage, Current or Number of Poles too - or, since version 4,
-    # Shared: the office's
-    # shared parameters, their kind from the file. Not used when switching or
-    # renaming - give it empty. Shared, or empty, with replaceExisting or
-    # createMissing.
+    # Text, Material, Air Flow, Apparent Power, Electrical Power, Voltage,
+    # Current or Number of Poles - or Shared: the office's shared parameters,
+    # their kind from the file. Not used when switching or renaming - give it
+    # empty. Shared, or empty, with replaceExisting or createMissing.
+    # HISTORY. Length, Number, Integer, Angle, Area, Volume, YesNo, Text,
+    # Material or Air Flow - since version 5 Apparent Power, Electrical Power,
+    # Voltage, Current or Number of Poles too - or, since version 4, Shared:
+    # the office's shared parameters, their kind from the file.
     - name: kind
       type: string
       source: request
@@ -144,8 +146,11 @@ contract:
     # "Mechanical", "Identity Data". For a family kind (Length, Number...),
     # empty files lengths and angles under Dimensions and the rest under Data.
     # For kind Shared, ADDING, it is REQUIRED - empty is refused, nothing
-    # added (row 5b-2030). When replacing (version 4), empty keeps each
-    # parameter under its own heading. Not used when switching or renaming.
+    # added. When replacing, empty keeps each parameter under its own heading.
+    # Not used when switching or renaming.
+    # HISTORY. For kind Shared, ADDING, it is REQUIRED - empty is refused,
+    # nothing added (row 5b-2030). When replacing (version 4), empty keeps
+    # each parameter under its own heading.
     - name: parameterGroup
       type: string
       source: request
@@ -153,8 +158,9 @@ contract:
       absent: ""
     # true SWITCHES parameters already in the family to the scope `instance`
     # names, instead of adding new ones; parameterNames may then be `all`.
-    # Absent is false - adding, exactly as version 1 did. `optional: true` is
-    # what lets it be left out (HeronBindingNote.AbsentValue).
+    # Left out is false - adding.
+    # HISTORY. Absent is false - adding, exactly as version 1 did. `optional:
+    # true` is what lets it be left out (HeronBindingNote.AbsentValue).
     - name: switchExisting
       type: bool
       source: request
@@ -167,22 +173,26 @@ contract:
       type: bool
       source: request
       optional: true
-    # VERSION 4, from ADD_FAMILY_SHARED_PARAMETERS. true REPLACES family
-    # parameters already in the family with the office's shared ones instead
-    # of adding new ones; each of parameterNames is then Old=SharedName, and
-    # semicolons separate the pairs. instance is not used - give it false, each
-    # keeps its own scope. The shared kind. Absent is false.
+    # true REPLACES family parameters already in the family with the office's
+    # shared ones instead of adding new ones; each of parameterNames is then
+    # Old=SharedName, and semicolons separate the pairs. instance is not used
+    # - give it false, each keeps its own scope. The shared kind. Absent is
+    # false.
+    # HISTORY. VERSION 4, from ADD_FAMILY_SHARED_PARAMETERS: "true REPLACES
+    # family parameters...".
     - name: replaceExisting
       type: bool
       source: request
       optional: true
-    # VERSION 4, from ADD_FAMILY_SHARED_PARAMETERS. true CREATES in the shared
-    # parameter file each name it does not have yet, written "Group: Name
-    # [Data type]" - in parameterNames, or as the SharedName of a pair when
-    # replacing - then adds or replaces it as one found there. The group and
-    # the data type are never defaulted. It WRITES the office's file, which
-    # Undo does not reach - the reason this card is ADMIN. The shared kind.
-    # Absent is false - nothing is written to the file.
+    # true CREATES in the shared parameter file each name it does not have
+    # yet, written "Group: Name [Data type]" - in parameterNames, or as the
+    # SharedName of a pair when replacing - then adds or replaces it as one
+    # found there. The group and the data type are never defaulted. It WRITES
+    # the office's file, which Undo does not reach - the reason this card is
+    # ADMIN. The shared kind. Absent is false - nothing is written to the
+    # file.
+    # HISTORY. VERSION 4, from ADD_FAMILY_SHARED_PARAMETERS: "true CREATES in
+    # the...".
     - name: createMissing
       type: bool
       source: request

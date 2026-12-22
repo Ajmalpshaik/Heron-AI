@@ -158,10 +158,12 @@ contract:
     - name: elements
       type: IList<Element>
       optional: true
-    # OPTIONAL SINCE VERSION 4, so by-parameter - which names its sets from the
-    # values - can be asked without one. Left out it binds "none", which the
-    # C# reads as no name: every other mode then refuses "No set name was
-    # given.", as an empty name always was.
+    # by-parameter names its sets from the values and needs none. Left out,
+    # every other mode is refused.
+    # HISTORY. OPTIONAL SINCE VERSION 4, so by-parameter - which names its
+    # sets from the values - can be asked without one. Left out it binds
+    # "none", which the C# reads as no name: every other mode then refuses "No
+    # set name was given.", as an empty name always was.
     - name: setName
       type: string
       source: request
@@ -169,47 +171,54 @@ contract:
       absent: none
     # "create" | "rename" | "delete" | "add" | "remove" | "duplicate" |
     # "by-parameter". Add and remove use `elements` and `setName`, as create
-    # does. Duplicate (version 3; "copy" is taken as duplicate) copies
+    # does. Duplicate copies `setName` as `newName`. By-parameter uses
+    # `parameterName`, `setPrefix`, `values` and `updateExisting`.
+    # HISTORY. Duplicate is version 3. "copy" is taken as duplicate) copies
     # `setName` as `newName`. By-parameter (version 4, from
     # SYNC_SHEET_SETS_BY_PARAMETER; "by parameter" and "sync" taken as the
     # same) uses `parameterName`, `setPrefix`, `values` and `updateExisting`.
     - name: mode
       type: string
       source: request
-    # Used by rename, and by duplicate as the copy's name. OPTIONAL SINCE
-    # VERSION 4, as setName is: "none" is no name, and rename and duplicate
-    # refuse it as before.
+    # Used by rename, and by duplicate as the copy's name. Left out it is
+    # "none", no name, and rename and duplicate refuse it.
+    # HISTORY. OPTIONAL SINCE VERSION 4, as setName is: "none" is no name, and
+    # rename and duplicate refuse it as before.
     - name: newName
       type: string
       source: request
       optional: true
       absent: none
-    # VERSION 4, from SYNC_SHEET_SETS_BY_PARAMETER - by-parameter only, every
-    # other mode leaves it unread. The parameter's name exactly as the sheet's
-    # Properties show it. Left out ("none"), by-parameter refuses "No
-    # parameter name was given."
+    # by-parameter only, every other mode leaves it unread. The parameter's
+    # name exactly as the sheet's Properties show it. Left out ("none"),
+    # by-parameter refuses "No parameter name was given."
+    # HISTORY. VERSION 4, from SYNC_SHEET_SETS_BY_PARAMETER - by-parameter
+    # only, every other mode leaves it unread.
     - name: parameterName
       type: string
       source: request
       optional: true
       absent: none
-    # VERSION 4, by-parameter only. Put in front of each value to make the
-    # set's name, or left out.
+    # By-parameter only. Put in front of each value to make the set's name, or
+    # left out.
+    # HISTORY. VERSION 4: "By-parameter only....".
     - name: setPrefix
       type: string
       source: request
       optional: true
       absent: none
-    # VERSION 4, by-parameter only. Only these values, ";" between them - or
-    # left out for every value.
+    # By-parameter only. Only these values, ";" between them - or left out for
+    # every value.
+    # HISTORY. VERSION 4: "By-parameter only....".
     - name: values
       type: string
       source: request
       optional: true
       absent: all
-    # VERSION 4, by-parameter only. True: an existing set is made to hold
-    # exactly its value's sheets and views. Left out (false): an existing set
-    # is not touched, and is reported in setsUnchanged.
+    # By-parameter only. True: an existing set is made to hold exactly its
+    # value's sheets and views. Left out (false): an existing set is not
+    # touched, and is reported in setsUnchanged.
+    # HISTORY. VERSION 4: "By-parameter only....".
     - name: updateExisting
       type: bool
       source: request

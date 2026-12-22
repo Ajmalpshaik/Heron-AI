@@ -57,26 +57,25 @@ contract:
   needs:
     - name: doc
       type: Document
-    # RESOLVED categories, never BuiltInCategory names in a string.
-    #
-    # AT LEAST ONE IS REQUIRED, AND THIS COMMENT USED TO SAY THE OPPOSITE.
-    # It read "Null or empty means every category" until 2026-09-16, when a
-    # caller believed it and got `bad_request_value: No categories were
-    # named` - a refusal from the BINDER (RevitFragment.cs), which rejects an
-    # empty IList<Category> before this fragment's own code runs. The binder
-    # is right to: guessing a category is how a job runs against the wrong
-    # thing. The comment was the false half. FRAGMENT-ISSUES row 112.
+    # AT LEAST ONE IS REQUIRED: with none named the call is refused.
+    # HISTORY. RESOLVED categories, never BuiltInCategory names in a string.
+    # AT LEAST ONE IS REQUIRED, AND THIS COMMENT USED TO SAY THE OPPOSITE. It
+    # read "Null or empty means every category" until 2026-09-16, when a
+    # caller believed it and got `bad_request_value: No categories were named`
+    # - a refusal from the BINDER (RevitFragment.cs), which rejects an empty
+    # IList<Category> before this fragment's own code runs. The binder is
+    # right to: guessing a category is how a job runs against the wrong thing.
+    # The comment was the false half. FRAGMENT-ISSUES row 112.
     - name: categories
       type: IList<Category>
       source: request
-    #
-    # ROW 5b-2079 (issue #1494, 2026-11-28): `optional: true` and `absent: ""`
-    # on both name filters, the form SAVE_DOCUMENT took in row 5b-2065. With
-    # neither, a filter left out was refused as "a value the CALLER supplies"
-    # (HeronBindingNote.AbsentValue binds no string), so listing every type of
-    # a category meant typing both filters empty. Left out now means no
-    # filter. The run already reads empty text as no filter, so its C# is
-    # unchanged.
+    # Left out now means no filter.
+    # HISTORY. ROW 5b-2079 (issue #1494, 2026-11-28): `optional: true` and
+    # `absent: ""` on both name filters, the form SAVE_DOCUMENT took in row
+    # 5b-2065. With neither, a filter left out was refused as "a value the
+    # CALLER supplies" (HeronBindingNote.AbsentValue binds no string), so
+    # listing every type of a category meant typing both filters empty. The
+    # run already reads empty text as no filter, so its C# is unchanged.
     - name: familyNameContains
       type: string
       source: request

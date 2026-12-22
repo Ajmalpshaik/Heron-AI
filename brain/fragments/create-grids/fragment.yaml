@@ -146,9 +146,11 @@ contract:
   needs:
     - name: doc
       type: Document
-    # Version 2: each of the five below may be left out, so a call that draws
-    # `gridLines` need not send them. Left out: the origin 0,0,0; no spacings
-    # that way ("0" - none); A; 1.
+    # Each of the five below may be left out, so a call that draws `gridLines`
+    # need not send them. Left out: the origin 0,0,0; no spacings that way
+    # ("0" - none); A; 1.
+    # HISTORY. Version 2: each of the five below may be left out, so a call
+    # that draws `gridLines` need not send them.
     - name: origin
       type: XYZ
       source: request
@@ -174,28 +176,32 @@ contract:
       source: request
       optional: true
       absent: '1'
-    # VERSION 2, from CREATE_GRID. Grids between points: two points in
-    # MILLIMETRES per grid, a semicolon between the two ends and a pipe
-    # between grids - "0,0,0; 30000,0,0 | 0,8000,0; 30000,8000,0". Each line
-    # level to a millimetre or refused. Left out ("none"): grids from the bay
-    # spacings, as version 1. Given with spacings as well, refused.
+    # Grids between points: two points in MILLIMETRES per grid, a semicolon
+    # between the two ends and a pipe between grids - "0,0,0; 30000,0,0 |
+    # 0,8000,0; 30000,8000,0". Each line level to a millimetre or refused.
+    # Left out ("none"): grids from the bay spacings. Given with spacings as
+    # well, refused.
+    # HISTORY. VERSION 2, from CREATE_GRID. Left out ("none"): grids from the
+    # bay spacings, as version 1.
     - name: gridLines
       type: string
       source: request
       optional: true
       absent: none
-    # VERSION 2. The names of the `gridLines` grids, in order, commas between
-    # - one per line, a blank one for Revit's own. Left out ("none"): Revit's
-    # own names. Refused with bay spacings, whose names run from firstLetter
-    # and firstNumber.
+    # The names of the `gridLines` grids, in order, commas between - one per
+    # line, a blank one for Revit's own. Left out ("none"): Revit's own names.
+    # Refused with bay spacings, whose names run from firstLetter and
+    # firstNumber.
+    # HISTORY. VERSION 2.
     - name: gridNames
       type: string
       source: request
       optional: true
       absent: none
-    # VERSION 3, from CREATE_RADIAL_GRIDS - a RADIAL grid. Each left out
-    # ("none") unless a radial grid is asked; given with gridLines or bay
-    # spacings, refused. The centre, "x,y" or "x,y,z" in millimetres.
+    # A RADIAL grid. Each left out ("none") unless a radial grid is asked;
+    # given with gridLines or bay spacings, refused. The centre, "x,y" or
+    # "x,y,z" in millimetres.
+    # HISTORY. VERSION 3, from CREATE_RADIAL_GRIDS.
     - name: centreMm
       type: string
       source: request

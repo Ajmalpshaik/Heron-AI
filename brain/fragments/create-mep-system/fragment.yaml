@@ -68,15 +68,17 @@ contract:
       type: IList<Element>
     # A duct system type or a pipe system type by its Project Browser name -
     # Supply Air, Domestic Cold Water. Which kind it is decides the system.
-    # Version 2: OPTIONAL, left out for a circuit - absent binds null
-    # (HeronBindingNote.AbsentValue). Left out with no circuitType either,
-    # nothing is made and `refused` says so.
+    # Left out for a circuit. Left out with no circuitType either, nothing is
+    # made and `refused` says so.
+    # HISTORY. Version 2: OPTIONAL, left out for a circuit - absent binds null
+    # (HeronBindingNote.AbsentValue).
     - name: systemType
       type: MEPSystemType
       source: request
       optional: true
-    # Optional. Empty lets Revit number it, as the ribbon does. Version 2:
-    # may be left out - `auto`, read as empty. Refused for a circuit.
+    # Optional. Empty lets Revit number it, as the ribbon does. Refused for a
+    # circuit.
+    # HISTORY. Version 2: may be left out - `auto`, read as empty.
     - name: systemName
       type: string
       source: request
@@ -84,26 +86,31 @@ contract:
       absent: auto
     # Optional. The base equipment's Mark or element id, among the elements
     # handed in. Empty takes the one Mechanical Equipment instance among them.
-    # Version 2: may be left out - `auto`, read as empty. Refused for a circuit,
-    # whose base is its panel.
+    # Refused for a circuit, whose base is its panel.
+    # HISTORY. Version 2: may be left out - `auto`, read as empty.
     - name: baseEquipment
       type: string
       source: request
       optional: true
       absent: auto
-    # VERSION 2, CREATE_ELECTRICAL_CIRCUIT's `systemType` word: power, data,
-    # fire alarm, security, telephone, nurse call, controls or communication.
-    # Given, a circuit is made from the devices and systemType is left out.
-    # Left out it is `none` - a duct or pipe system, as version 1. Any other
-    # word is refused by name, never read as power.
+    # power, data, fire alarm, security, telephone, nurse call, controls or
+    # communication. Given, a circuit is made from the devices and systemType
+    # is left out. Left out it is `none` - a duct or pipe system. Any other
+    # word is refused by name.
+    # HISTORY. VERSION 2, CREATE_ELECTRICAL_CIRCUIT's `systemType` word:
+    # power, data, fire alarm, security, telephone, nurse call, controls or
+    # communication. Left out it is `none` - a duct or pipe system, as version
+    # 1. Any other word is refused by name, never read as power.
     - name: circuitType
       type: string
       source: request
       optional: true
       absent: none
-    # VERSION 2, CREATE_ELECTRICAL_CIRCUIT's `panel`: RESOLVED by its Panel
-    # Name, never an id. Left out (`none`) or blank, the circuit is made
-    # unassigned and that is said. Refused for a duct or pipe system.
+    # The panel, by its Panel Name, never an id. Left out (`none`) or blank,
+    # the circuit is made unassigned and that is said. Refused for a duct or
+    # pipe system.
+    # HISTORY. VERSION 2, CREATE_ELECTRICAL_CIRCUIT's `panel`: RESOLVED by its
+    # Panel Name, never an id.
     - name: panel
       type: FamilyInstance
       source: request

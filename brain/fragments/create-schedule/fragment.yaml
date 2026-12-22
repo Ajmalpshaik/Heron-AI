@@ -89,18 +89,23 @@ contract:
     - name: doc
       type: Document
     - name: categoryId
-      # The category scheduled, or the one a key schedule belongs to. Version
-      # 2: optional, left out "none" - a sheet list or a view list needs none;
-      # a schedule or a key schedule left without one is refused.
+      # The category scheduled, or the one a key schedule belongs to. Left out
+      # it is "none" - a sheet list or a view list needs none; a schedule or a
+      # key schedule left without one is refused.
+      # HISTORY. Version 2: optional, left out "none" - a sheet list or a view
+      # list needs none; a schedule or a key schedule left without one is
+      # refused.
       type: ElementId
       source: request
       optional: true
       absent: none
     - name: fieldNames
       # The columns, by the name Revit shows in the Fields tab, capitals
-      # ignored. Version 2: optional, left out "none" - a key schedule is
-      # usually made with none; any other schedule left with no column is
-      # said in findings.
+      # ignored. Left out it is "none" - a key schedule is usually made with
+      # none; any other schedule left with no column is said in findings.
+      # HISTORY. Version 2: optional, left out "none" - a key schedule is
+      # usually made with none; any other schedule left with no column is said
+      # in findings.
       type: IList<string>
       source: request
       optional: true
@@ -108,44 +113,49 @@ contract:
     - name: scheduleName
       type: string
       source: request
-    # VERSION 2, from CREATE_SHEET_LIST and CREATE_KEY_SCHEDULE. Which schedule:
-    # left out, "schedule" - a category's, version 1 exactly; "sheets" a sheet
-    # list; "views" a view list; "key" a key schedule. VERSION 3: "material
-    # takeoff", "note block", "revision schedule", "keynote legend". Any other
-    # word is refused and nothing is created - guessing would make the wrong
-    # one.
+    # Which schedule: left out, "schedule" - a category's; "sheets" a sheet
+    # list; "views" a view list; "key" a key schedule. "material takeoff",
+    # "note block", "revision schedule", "keynote legend". Any other word is
+    # refused and nothing is created.
+    # HISTORY. VERSION 2, from CREATE_SHEET_LIST and CREATE_KEY_SCHEDULE.
+    # Which schedule: left out, "schedule" - a category's, version 1 exactly;
+    # VERSION 3: Any other word is refused and nothing is created - guessing
+    # would make the wrong one.
     - name: listKind
       type: string
       source: request
       optional: true
       absent: schedule
-    # VERSION 2, from CREATE_SHEET_LIST. A column to sort by, ascending - it
-    # must be one of fieldNames, or findings says it cannot. Left out: "none".
+    # A column to sort by, ascending - it must be one of fieldNames, or
+    # findings says it cannot. Left out: "none".
+    # HISTORY. VERSION 2, from CREATE_SHEET_LIST.
     - name: sortByField
       type: string
       source: request
       optional: true
       absent: none
-    # VERSION 2, from CREATE_KEY_SCHEDULE. A key schedule's key parameter -
-    # "Finish Key". Every key schedule otherwise calls it "Key Name". Left
-    # out: "none", Revit's name stays.
+    # A key schedule's key parameter - "Finish Key". Every key schedule
+    # otherwise calls it "Key Name". Left out: "none", Revit's name stays.
+    # HISTORY. VERSION 2, from CREATE_KEY_SCHEDULE.
     - name: keyParameterName
       type: string
       source: request
       optional: true
       absent: none
-    # VERSION 3. The area scheme an area schedule lists - "Gross Building".
-    # Only with the category Areas and listKind left as schedule; refused
-    # with anything else, and a name no scheme carries is refused listing
-    # the schemes. Left out: "none", a plain CreateSchedule.
+    # The area scheme an area schedule lists - "Gross Building". Only with the
+    # category Areas and listKind left as schedule; refused with anything
+    # else, and a name no scheme carries is refused listing the schemes. Left
+    # out: "none".
+    # HISTORY. VERSION 3. "none", a plain CreateSchedule.
     - name: areaScheme
       type: string
       source: request
       optional: true
       absent: none
-    # VERSION 3. The Generic Annotation family a note block lists - only with
-    # listKind note block, which refuses without it, listing the families a
-    # note block can list. Left out: "none".
+    # The Generic Annotation family a note block lists - only with listKind
+    # note block, which refuses without it, listing the families a note block
+    # can list. Left out: "none".
+    # HISTORY. VERSION 3.
     - name: noteBlockFamily
       type: string
       source: request

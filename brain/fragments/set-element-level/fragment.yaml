@@ -96,33 +96,36 @@ contract:
     - name: newLevel
       type: Level
       source: request
-    # Version 2, from SET_WALL_CONSTRAINTS. A WALL'S TOP level - and since
-    # version 3 a COLUMN'S - its top offset re-solved so it does not move.
-    # Left out, or none, leaves every top alone. Applies to walls and columns
-    # only. A level name is looked up as a level; an id that is not a level
-    # refuses the whole call.
+    # A WALL'S or a COLUMN'S TOP level - its top offset re-solved so it does
+    # not move. Left out, or none, leaves every top alone. Applies to walls
+    # and columns only. A level name is looked up as a level; an id that is
+    # not a level refuses the whole call.
+    # HISTORY. Version 2, from SET_WALL_CONSTRAINTS. A WALL'S TOP level - and
+    # since version 3 a COLUMN'S - its top offset re-solved so it does not
+    # move.
     - name: topLevelId
       type: ElementId
       source: request
       optional: true
       absent: none
-    # Version 2. True leaves every wall's BASE as it is - and since version 3
-    # every column's - so a call can tie the tops alone, on walls or columns
-    # whose bases differ, which one `newLevel` cannot say. Then whatever is
-    # not a wall or a column is left alone too, and named in `notAWall`. Left
-    # out, false.
-    #
-    # WHY A SWITCH AND NOT A SEPARATE BASE LEVEL: an optional id left out and
-    # one given as none bind to the same value, so a `baseLevelId` could not
-    # tell "leave the base alone" from "nothing said" - and `newLevel` is the
-    # base already, for every caller of version 1.
+    # True leaves every wall's and column's BASE as it is, so a call can tie
+    # the tops alone. Then whatever is not a wall or a column is left alone
+    # too, and named in `notAWall`. Left out, false.
+    # HISTORY. Version 2. True leaves every wall's BASE as it is - and since
+    # version 3 every column's - so a call can tie the tops alone, on walls or
+    # columns whose bases differ, which one `newLevel` cannot say. WHY A
+    # SWITCH AND NOT A SEPARATE BASE LEVEL: an optional id left out and one
+    # given as none bind to the same value, so a `baseLevelId` could not tell
+    # "leave the base alone" from "nothing said" - and `newLevel` is the base
+    # already, for every caller of version 1.
     - name: keepWallBase
       type: bool
       source: request
       optional: true
-    # Version 2, from SET_WALL_CONSTRAINTS. A wall whose top is UNCONNECTED is
-    # skipped and named in `unconnectedTop` unless this is true - giving it a
-    # top level is a design change, not a re-host. Left out, false.
+    # A wall whose top is UNCONNECTED is skipped and named in `unconnectedTop`
+    # unless this is true - giving it a top level is a design change, not a
+    # re-host. Left out, false.
+    # HISTORY. Version 2, from SET_WALL_CONSTRAINTS.
     - name: allowUnconnectedToBecomeBound
       type: bool
       source: request

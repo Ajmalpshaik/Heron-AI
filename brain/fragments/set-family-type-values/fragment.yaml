@@ -166,32 +166,36 @@ contract:
     - name: doc
       type: Document
     # The family type to write into - made if the family does not have it.
-    # VERSION 5: "all" (or "every type") for every type of the family, or a
-    # comma list "600 x 600, 625 x 625" of types it HAS - the same values go
-    # into each, in one change. A name that is one type's whole name is that
-    # type, comma or not. A list never makes, renames or deletes a type.
+    # "all" (or "every type") for every type of the family, or a comma list
+    # "600 x 600, 625 x 625" of types it HAS - the same values go into each,
+    # in one change. A name that is one type's whole name is that type, comma
+    # or not. A list never makes, renames or deletes a type.
+    # HISTORY. VERSION 5:
     - name: typeName
       type: string
       source: request
     # Parameter=value pairs, SEMICOLONS between - "Width=600; Depth=600".
-    # Lengths in millimetres, angles in degrees, yes/no as true or false,
-    # a material by its name ("<By Category>" clears it), a URL as typed.
-    # "Type Name=New name" renames the type (version 3). Empty when deleting.
-    # A text value that holds a semicolon goes in double quotes, kept exactly -
-    # Note="70 % ASHRAE; design 81 %"; Width=600 - and \" inside is a quote
-    # (row 5b-1994, the binder's rule for every such list). A TEXT value in
-    # quotes also keeps a space at either end - Keynote=" G4 " - and an
-    # unquoted one is trimmed (version 7, row 5b-2050). So Keynote="   " is
-    # three spaces, no longer a blank: a blank is Keynote= or Keynote="".
+    # Lengths in millimetres, angles in degrees, yes/no as true or false, a
+    # material by its name ("<By Category>" clears it), a URL as typed. "Type
+    # Name=New name" renames the type. Empty when deleting. A text value that
+    # holds a semicolon goes in double quotes, kept exactly - Note="70 %
+    # ASHRAE; design 81 %"; Width=600 - and \" inside is a quote. A TEXT value
+    # in quotes also keeps a space at either end - Keynote=" G4 " - and an
+    # unquoted one is trimmed. A blank is Keynote= or Keynote="".
+    # HISTORY. "Type Name=New name" renames the type (version 3). Width=600 -
+    # and \" inside is a quote (row 5b-1994, the binder's rule for every such
+    # list). G4 " - and an unquoted one is trimmed (version 7, row 5b-2050).
+    # So Keynote=" " is three spaces, no longer a blank: a blank is Keynote=
+    # or Keynote="".
     - name: values
       type: IDictionary<string, string>
       source: request
       optional: true
       absent: ""
     # true DELETES the type `typeName` names, and nothing else is done; the
-    # family's last type is refused. Absent is false - writing, exactly as
-    # version 2 did. `optional: true` is what lets it be left out
-    # (HeronBindingNote.AbsentValue).
+    # family's last type is refused. Left out is false - writing.
+    # HISTORY. Absent is false - writing, exactly as version 2 did. `optional:
+    # true` is what lets it be left out (HeronBindingNote.AbsentValue).
     - name: deleteType
       type: bool
       source: request

@@ -148,26 +148,31 @@ contract:
       source: request
       optional: true
       absent: keep
-    # VERSION 2. replace (every rule goes, the one given takes their place -
-    # version 1), change (one rule's value or match type, the rest kept), add
-    # (a rule beside the others) or remove (one rule out). Left out, replace.
+    # replace (every rule goes, the one given takes their place), change (one
+    # rule's value or match type, the rest kept), add (a rule beside the
+    # others) or remove (one rule out). Left out, replace.
+    # HISTORY. VERSION 2. replace (every rule goes, the one given takes their
+    # place - version 1), change (one rule's value or match type, the rest
+    # kept), add (a rule beside the others) or remove (one rule out).
     - name: filterAction
       type: string
       source: request
       optional: true
       absent: replace
-    # VERSION 2. Which rule to change or remove, counting from 1 in the order
-    # the schedule holds them - REPORT_SCHEDULE_DEFINITION numbers them. Needed
+    # Which rule to change or remove, counting from 1 in the order the
+    # schedule holds them - REPORT_SCHEDULE_DEFINITION numbers them. Needed
     # when two rules use the same column. Left out, 0: picked by the column.
+    # HISTORY. VERSION 2.
     - name: ruleNumber
       type: int
       source: request
       optional: true
       absent: 0
-    # VERSION 2. Several rules in one call: column | match type | value, a
-    # semicolon between rules - "Type Mark | equals | EDH; Level | equals |
-    # ROOF FLOOR". For change, a blank match type or value keeps the rule's
-    # own; for remove, the column alone. Left out, the single rule above.
+    # Several rules in one call: column | match type | value, a semicolon
+    # between rules - "Type Mark | equals | EDH; Level | equals | ROOF FLOOR".
+    # For change, a blank match type or value keeps the rule's own; for
+    # remove, the column alone. Left out, the single rule above.
+    # HISTORY. VERSION 2.
     - name: filterRules
       type: string
       source: request
