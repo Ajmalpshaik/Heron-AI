@@ -9,6 +9,8 @@
 
 ## Group TV - MEP tools: sizes, checks, connections, spaces and zones - BUILT, NOT RUN IN REVIT (2026-12-22)
 
+**Tracked as GitHub issue [#2129](https://github.com/Ajmalpshaik/Heron-AI/issues/2129) since 2026-12-22** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+
 **Why:** wrong or missing answers put right in the duct, pipe, electrical and space tools, and a pipe that could not be resized. [row 5b-2351](../fragment-issues/row-5b-2351.md) says why the electrical tool's plan stands here and not beside the tool.
 
 **What has been checked, and where:** without Revit only, in cloud sessions: every changed tool compiles for each Revit release it claims, and the test suites that name it ran. **Never run in a Revit, and nothing here is a proof.**

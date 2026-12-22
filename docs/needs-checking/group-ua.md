@@ -9,6 +9,8 @@
 
 ## Group UA - on the Windows PC: the guard, Setup, the plugin, Excel and the Companion page - BUILT, NOT RUN ON WINDOWS (2026-12-22)
 
+**Tracked as GitHub issue [#2134](https://github.com/Ajmalpshaik/Heron-AI/issues/2134) since 2026-12-22** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+
 **Why:** changes that only a Windows PC or a browser can show. UA6 and UA8 to UA11 need Revit running with a sample model; none changes it - answer no to the delete in UA6.
 
 **What has been checked, and where:** without Revit only, in cloud sessions: every changed tool compiles for each Revit release it claims, and the test suites that name it ran. **Never run in a Revit, and nothing here is a proof.**

@@ -9,6 +9,8 @@
 
 ## Group TX - the family editor: an element named by its number, small arcs, and labels on a formula - BUILT, NOT RUN IN REVIT (2026-12-22)
 
+**Tracked as GitHub issue [#2131](https://github.com/Ajmalpshaik/Heron-AI/issues/2131) since 2026-12-22** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+
 **Why:** rows 5b-2278, 5b-2284, 5b-2285, 5b-2232, 5b-2238, 5b-2313 and the family-check rows. Until now many family tools took only Revit's long id, though Revit's *Select by ID* shows a number. [row 5b-2351](../fragment-issues/row-5b-2351.md) says why three of these plans stand here.
 
 **What has been checked, and where:** without Revit only, in cloud sessions: every changed tool compiles for each Revit release it claims, and the test suites that name it ran. **Never run in a Revit, and nothing here is a proof.**

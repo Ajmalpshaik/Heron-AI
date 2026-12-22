@@ -9,6 +9,8 @@
 
 ## Group TU - tools that could have lost work: files, whole-model settings and half-made changes - BUILT, NOT RUN IN REVIT (2026-12-22)
 
+**Tracked as GitHub issue [#2128](https://github.com/Ajmalpshaik/Heron-AI/issues/2128) since 2026-12-22** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+
 **Why:** these tools could close a model without saving it, write over a file, turn a setting back on every category, or leave half a change behind a refusal. Found by reading; each now refuses or puts things back. They come first among the tools.
 
 **What has been checked, and where:** without Revit only, in cloud sessions: every changed tool compiles for each Revit release it claims, and the test suites that name it ran. **Never run in a Revit, and nothing here is a proof.**

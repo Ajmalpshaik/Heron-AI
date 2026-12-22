@@ -9,6 +9,8 @@
 
 ## Group TT - safety first: Heron's own buttons, boxes, undo words and reads in Revit, changed in the overnight check - BUILT, NOT RUN IN REVIT (2026-12-22)
 
+**Tracked as GitHub issue [#2127](https://github.com/Ajmalpshaik/Heron-AI/issues/2127) since 2026-12-22** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+
 **Why:** mistakes found by reading Heron's own Revit side on 2026-12-21 and 2026-12-22 and put right: a change told as written after a Discard, an undo offered when nothing moved, a grant that could outlive its keep, and reads that left something out. The six reads whose signed proof this made stale are on [row 5b-2345](../fragment-issues/row-5b-2345.md).
 
 **What has been checked, and where:** without Revit only, in cloud sessions: every changed tool compiles for each Revit release it claims, and the test suites that name it ran. **Never run in a Revit, and nothing here is a proof.**

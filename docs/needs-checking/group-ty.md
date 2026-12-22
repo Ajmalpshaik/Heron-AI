@@ -9,6 +9,8 @@
 
 ## Group TY - exports, structure, models and reports - BUILT, NOT RUN IN REVIT (2026-12-22)
 
+**Tracked as GitHub issue [#2132](https://github.com/Ajmalpshaik/Heron-AI/issues/2132) since 2026-12-22** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+
 **Why:** exports that called an old file new, and reads and making tools whose number was wrong. Exports need the Publish switch.
 
 **What has been checked, and where:** without Revit only, in cloud sessions: every changed tool compiles for each Revit release it claims, and the test suites that name it ran. **Never run in a Revit, and nothing here is a proof.**

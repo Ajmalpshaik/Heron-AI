@@ -9,6 +9,8 @@
 
 ## Group TZ - nine new tools and Navisworks links, never run in Revit - BUILT, NOT RUN IN REVIT (2026-12-22)
 
+**Tracked as GitHub issue [#2133](https://github.com/Ajmalpshaik/Heron-AI/issues/2133) since 2026-12-22** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+
 **Why:** tools a modeller asks for that Heron did not have, built at DRAFT on 2026-12-21 and 2026-12-22. Each has a job file in `tools/jobs/` named for it, dated 2026-12-21 or 2026-12-22, and a test plan beside the tool.
 
 **What has been checked, and where:** without Revit only, in cloud sessions: every changed tool compiles for each Revit release it claims, and the test suites that name it ran. **Never run in a Revit, and nothing here is a proof.**

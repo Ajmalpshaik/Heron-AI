@@ -9,6 +9,8 @@
 
 ## Group TW - sheets, views, schedules, rooms and tags - BUILT, NOT RUN IN REVIT (2026-12-22)
 
+**Tracked as GitHub issue [#2130](https://github.com/Ajmalpshaik/Heron-AI/issues/2130) since 2026-12-22** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+
 **Why:** everyday tools whose answer was short or wrong: a copied sheet with no views, a hidden mark that could never come back, a tag put outside its room.
 
 **What has been checked, and where:** without Revit only, in cloud sessions: every changed tool compiles for each Revit release it claims, and the test suites that name it ran. **Never run in a Revit, and nothing here is a proof.**
