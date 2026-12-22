@@ -1,0 +1,45 @@
+# REPORT_COPY_MONITORED - built 2026-12-21. D-30: the negative case is what
+# catches "succeeded and did nothing".
+#
+# NOT RUN: not one case below has been run in a Revit.
+#
+# THE ARRANGEMENT, a scratch copy with one loaded link: Copy/Monitor > Select
+# Link used to copy two levels, one grid and one column from the link; one more
+# level and one wall drawn by hand and monitoring nothing.
+
+positive:
+  - given: >
+      NOT RUN. the whole model, every value left out, with one wall selected
+    expect: >
+      monitoredCount 4; one line "FROM link <its name>" with 2 Levels, 1 Grid and
+      1 Column by name and id; the hand-drawn level under "NOT monitored"; the
+      selected wall does not narrow it
+
+  - given: >
+      NOT RUN. the monitored column and the hand-drawn wall selected, onlyThese =
+      true
+    expect: >
+      monitoredCount 1, the column; the wall named in notMonitored; looked 2
+
+negative:
+  - given: >
+      NOT RUN. the hand-drawn level alone, onlyThese = true
+    expect: >
+      monitoredCount 0, monitoredIds empty, and the level named as not monitored
+
+  - given: >
+      NOT RUN. linkName = a name no link has
+    expect: >
+      monitoredCount 0, "4 more are monitored from somewhere else" - never an
+      answer that nothing is monitored
+
+  - given: >
+      NOT RUN. onlyThese = true with nothing selected; then a family in front
+    expect: >
+      nothing read, and the answer says why
+
+second_route:
+  - >
+    Revit itself: a monitored element shows the monitor symbol when it is
+    selected, and Collaborate > Coordination Review > Select Link lists what is
+    watched when the link has moved
