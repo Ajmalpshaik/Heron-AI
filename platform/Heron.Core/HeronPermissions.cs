@@ -580,7 +580,7 @@ namespace Heron.Core
 
         // SAVE BEFORE UNPROVEN TOOLS - D-247, OFF at every start by D-248, and
         // gone since D-250 (the owner, 2026-12-21): no switch is held for it, and
-        // an unproven tool's run never waits for a saved model.
+        // no tool's run, whatever its status, waits for a saved model.
 
         /// <summary>
         /// Turns writing on or off, and says what it now is.

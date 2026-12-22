@@ -51,8 +51,8 @@ namespace Heron.Revit.Addin
         /// rename that matched nothing. The group holds no change, so Keep and
         /// Discard would leave the model the same, and a question with no
         /// difference between its answers is one a modeller learns to click
-        /// through. A DRAFT's one run (D-119) is asked whatever it counted:
-        /// its Keep is its proof's positive case.
+        /// through. A tool being tried once (D-119) is asked whatever it
+        /// counted: its Keep is a proof's positive case.
         /// </summary>
         public static bool Asks(int added, int changed, int deleted)
         {
@@ -104,13 +104,16 @@ namespace Heron.Revit.Addin
         public const string DiscardNote = "Put the model back exactly as it was. Nothing is kept.";
 
         /// <summary>
-        /// The question in one line. A DRAFT's one run says it has never been
-        /// proved, because that is the reason it is being asked at all.
+        /// The question in one line. A tool being tried once says so, because
+        /// that is the reason it is being asked at all - NOT "has never been
+        /// proved", which it said until 2026-12-22: a try is asked whatever
+        /// the tool's status (D-249), so a PROVEN tool was called unproven to
+        /// the modeller (row 5b-2302). HeronKeepGrant's lines say the same.
         /// </summary>
-        public static string Headline(string name, bool neverProved)
+        public static string Headline(string name, bool triedOnce)
         {
-            return neverProved
-                ? "'" + Named(name) + "' has never been proved. Keep what it did?"
+            return triedOnce
+                ? "'" + Named(name) + "' is being tried once. Keep what it did?"
                 : "Keep what Heron just did?";
         }
 
@@ -136,7 +139,7 @@ namespace Heron.Revit.Addin
         /// <param name="sendsOut">Is the run a publish - one that may send
         /// something out of the model, an export, a save, a sync? What it sent
         /// while it ran Discard cannot take back.</param>
-        /// <param name="neverProved">A DRAFT's one run (D-119)?</param>
+        /// <param name="triedOnce">A tool being tried once (D-119)?</param>
         /// <param name="redrawn">Was the view redrawn after the change? When it
         /// was not, what is on screen may not show the change, and the box
         /// says so rather than invite a Keep on an old picture.</param>
@@ -147,10 +150,10 @@ namespace Heron.Revit.Addin
         /// row 5b-1824).</param>
         public static string Content(string name, string model, int added, int changed,
                                      int deleted, string onScreen, bool sendsOut,
-                                     bool neverProved, bool redrawn, string waitsForKeep)
+                                     bool triedOnce, bool redrawn, string waitsForKeep)
         {
             var text = "";
-            if (neverProved)
+            if (triedOnce)
             {
                 text = redrawn
                     ? "Heron ran it once, for real, on this model, and the view now shows the "

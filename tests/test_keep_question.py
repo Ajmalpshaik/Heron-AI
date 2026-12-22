@@ -212,7 +212,7 @@ def wiring():
           "and it only asks - it never keeps or rolls back the group itself")
     check(before(ask, "changed.End();", "Isolate("),
           "the collector stops before anything is shown, so showing is not counted as the change")
-    check(re.search(r"if\s*\(\s*!neverProved\s*&&\s*!HeronKeepQuestion\.Asks\(", ask) is not None
+    check(re.search(r"if\s*\(\s*!triedOnce\s*&&\s*!HeronKeepQuestion\.Asks\(", ask) is not None
           and before(ask, "HeronKeepQuestion.Asks(", "box.Show()"),
           "a keep from a chat that Revit counted no change in is not asked - a DRAFT's run always is")
     check("front.Document.Equals(target)" in ask,
@@ -222,13 +222,13 @@ def wiring():
           "the modeller's own selection is saved BEFORE it is replaced (D-60)")
     check(before(ask, "Isolate(", "RefreshActiveView()") and before(ask, "RefreshActiveView()", "box.Show()"),
           "the view is redrawn after the change is isolated, and before the box")
-    check("HeronKeepQuestion.Headline(shown, neverProved)" in ask
+    check("HeronKeepQuestion.Headline(shown, triedOnce)" in ask
           and "HeronKeepQuestion.Content(" in ask,
           "the box's words come from HeronKeepQuestion, which the host proves")
     # ROW 5b-1824: a publish whose save waits for Keep is told so - never that
     # its save "is done already". The box is handed what the run asked the
     # add-in to save after the group, read before the box from the run's ask.
-    check(re.search(r"sendsOut\s*,\s*neverProved\s*,\s*refreshed\s*,\s*waitsForKeep\s*\)", ask)
+    check(re.search(r"sendsOut\s*,\s*triedOnce\s*,\s*refreshed\s*,\s*waitsForKeep\s*\)", ask)
           is not None,
           "the box is told what waits for Keep - the save the run asked for after the group")
     check(re.search(r"private static string AskTheModeller\([^)]*string waitsForKeep", executor)

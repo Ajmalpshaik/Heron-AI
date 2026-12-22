@@ -890,13 +890,13 @@ namespace Heron.Revit.Addin
                 Name = "Ask to Delete",
                 Icon = HeronApplication.KeepNotAskingIcon,
                 Headline = "Stop Revit's Delete box?",
-                What = "Revit stops asking before a delete, and before an unproven tool's first try is kept.",
+                What = "Revit stops asking before a delete, and before a tool being tried once is kept.",
                 Promises = new[]
                 {
                     "The chat asks you in words before any delete.",
                     "Ctrl+Z still undoes each change.",
                 },
-                Caution = "An unproven tool's first try is kept without you looking at it first.",
+                Caution = "What a tool being tried once does is kept without you looking at it first.",
                 Note = "On again whenever Revit starts.",
                 TurnOn = "Stop asking",
                 Decline = "Keep asking",
@@ -920,7 +920,7 @@ namespace Heron.Revit.Addin
                 AllowCancellation = true
             };
             ask.AddCommandLink(TaskDialogCommandLinkId.CommandLink1,
-                asked.TurnOn, "No Delete box, and no box for an unproven tool's first try.");
+                asked.TurnOn, "No Delete box, and no box for a tool being tried once.");
             ask.AddCommandLink(TaskDialogCommandLinkId.CommandLink2,
                 asked.Decline, "Revit goes on asking. Nothing changes.");
             ask.DefaultButton = TaskDialogResult.CommandLink2;
@@ -1024,7 +1024,7 @@ namespace Heron.Revit.Addin
                 {
                     Name = "Ask to Delete",
                     Line = () => HeronPermissions.AsksInRevit()
-                        ? "Revit asks before a delete, and before an unproven tool's first try is kept."
+                        ? "Revit asks before a delete, and before a tool being tried once is kept."
                         : "Off: no Delete box. The chat asks you in words first.",
                     IsOn = HeronPermissions.AsksInRevit,
                     OnIsRisky = false,

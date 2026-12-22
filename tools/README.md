@@ -2935,7 +2935,7 @@ server alone is always NOT MEASURED:** it keeps each call's seconds in memory on
 **Since [D-126](../docs/DECISIONS.md), Revit's own time holds the modeller's Keep box** - since
 [D-138](../docs/DECISIONS.md) only while *Ask to Keep* is on, which is off by default, whatever the
 fragment's status ([D-249](../docs/decisions/D-249.md)), and always for a `try-once` run. The audit's `ms` runs round the whole job, and the *"Keep what Heron just did?"* box -
-or a `try-once` run's `'<fragment>' has never been proved. Keep what it did?` - is answered inside it
+or a `try-once` run's `'<fragment>' is being tried once. Keep what it did?` - is answered inside it
 ([row 5b-1031](../docs/FRAGMENT-ISSUES.md)). `--journal` (repeatable) reads the box from Revit's own
 `journal.NNNN.txt`, UTF-16 LE or latin-1: the `TaskDialog "Keep what Heron just did?"` line it is shown
 on, the `"TaskDialogResult"` line it is answered on and the button text after it, each line at the last

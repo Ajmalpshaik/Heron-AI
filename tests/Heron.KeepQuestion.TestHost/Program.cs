@@ -50,8 +50,13 @@ namespace Heron.KeepQuestion.TestHost
             Check(HeronKeepQuestion.Title.Length > 0, "it has a title");
             Check(HeronKeepQuestion.Headline("CREATE_LEVEL", false) == "Keep what Heron just did?",
                   "a keep from a chat asks plainly");
-            Check(HeronKeepQuestion.Headline("NEW_TOOL", true).Contains("'NEW_TOOL' has never been proved"),
-                  "a DRAFT's one run says it has never been proved - the reason it is asked at all");
+            // "HAS NEVER BEEN PROVED" UNTIL 2026-12-22 (row 5b-2302): a try is
+            // asked whatever the tool's status (D-249), so a PROVEN one was
+            // called unproven. The whole line is pinned, so neither can return.
+            Check(HeronKeepQuestion.Headline("NEW_TOOL", true)
+                      == "'NEW_TOOL' is being tried once. Keep what it did?",
+                  "a tool being tried once says so - the reason it is asked at all - and never "
+                  + "that it was never proved");
             Check(HeronKeepQuestion.KeepLink == "Keep it" && HeronKeepQuestion.DiscardLink == "Discard it",
                   "the two links say Keep it and Discard it");
             Check(HeronKeepQuestion.KeepNote("CREATE_LEVEL").Contains("\"Heron: CREATE_LEVEL\""),
