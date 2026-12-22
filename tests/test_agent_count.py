@@ -189,6 +189,25 @@ def main():
         check(not [a for a in deferred if a in claims],
               "no deferred agent is claimed by a source file as well")
 
+        print("\n7. A retired agent is never listed as work still to do")
+        # The build-step section printed two agents D-199 retired as
+        # "outstanding" while the total below it said 0 left.
+        said = io.StringIO()
+        kept, AC.w = AC.w, said.write
+        try:
+            AC.main()
+        finally:
+            AC.w = kept
+        phase = said.getvalue().split("PHASE 0/1")[1].split("BY A DECISION")[0]
+        retired = [aid for aid, a in agents.items()
+                   if a["retired"] and a["step"] and aid not in claims
+                   and aid not in AC.host_provided()]
+        check(retired, "%d retired agent(s) carry a build step" % len(retired))
+        check(not [aid for aid in retired if aid in phase],
+              "and the build-step section names none of them as outstanding")
+        check("%d retired" % len(retired) in phase,
+              "it counts them as retired")
+
         print()
         if FAILURES:
             print("FAILED  %d check(s)" % len(FAILURES))

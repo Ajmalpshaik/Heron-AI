@@ -784,7 +784,15 @@ def main(argv):
 
     show = None
     if "--list" in argv:
-        show = argv[argv.index("--list") + 1]
+        at = argv.index("--list") + 1
+        # EXIT 2 AND A SENTENCE, NOT A TRACEBACK - check-routing.py's rule for
+        # its own flag that wants a word after it.
+        names = [KEYS.get(i, str(i)) for i in range(1, len(QUESTIONS) + 1)]
+        if at >= len(argv) or argv[at] not in names:
+            sys.stderr.write("--list needs one of: %s. Nothing was listed.\n"
+                             % ", ".join(names))
+            return 2
+        show = argv[at]
         argv = [a for a in argv if a != "--list" and a != show]
 
     wanted = [a for a in argv if a.startswith("FRG-")]
