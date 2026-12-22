@@ -2034,3 +2034,35 @@ Step 6 is finished, and not before. At that point:
 ## Group TS - "Save before unproven tools" is taken out: no Settings row, and no run of any tool waits for a saved model (D-250) - BUILT, NOT RUN IN REVIT (2026-12-21)
 
 **Its own file:** [`needs-checking/group-ts.md`](needs-checking/group-ts.md)
+
+## Group TT - safety first: Heron's own buttons, boxes, undo words and reads in Revit, changed in the overnight check - BUILT, NOT RUN IN REVIT (2026-12-22)
+
+**Its own file:** [`needs-checking/group-tt.md`](needs-checking/group-tt.md)
+
+## Group TU - tools that could have lost work: files, whole-model settings and half-made changes - BUILT, NOT RUN IN REVIT (2026-12-22)
+
+**Its own file:** [`needs-checking/group-tu.md`](needs-checking/group-tu.md)
+
+## Group TV - MEP tools: sizes, checks, connections, spaces and zones - BUILT, NOT RUN IN REVIT (2026-12-22)
+
+**Its own file:** [`needs-checking/group-tv.md`](needs-checking/group-tv.md)
+
+## Group TW - sheets, views, schedules, rooms and tags - BUILT, NOT RUN IN REVIT (2026-12-22)
+
+**Its own file:** [`needs-checking/group-tw.md`](needs-checking/group-tw.md)
+
+## Group TX - the family editor: an element named by its number, small arcs, and labels on a formula - BUILT, NOT RUN IN REVIT (2026-12-22)
+
+**Its own file:** [`needs-checking/group-tx.md`](needs-checking/group-tx.md)
+
+## Group TY - exports, structure, models and reports - BUILT, NOT RUN IN REVIT (2026-12-22)
+
+**Its own file:** [`needs-checking/group-ty.md`](needs-checking/group-ty.md)
+
+## Group TZ - nine new tools and Navisworks links, never run in Revit - BUILT, NOT RUN IN REVIT (2026-12-22)
+
+**Its own file:** [`needs-checking/group-tz.md`](needs-checking/group-tz.md)
+
+## Group UA - on the Windows PC: the guard, Setup, the plugin, Excel and the Companion page - BUILT, NOT RUN ON WINDOWS (2026-12-22)
+
+**Its own file:** [`needs-checking/group-ua.md`](needs-checking/group-ua.md)

@@ -15,7 +15,7 @@ another (D-111).
 designed to, written down once at the start. For HVAC it is four answers, for
 fire protection two, and the module is named for the basis rather than for an
 engine that asks it, so no module name in brain/ is the start of another's
-(tests/test_references.py).
+(the rule tests/test_references.py held until D-198 removed it, 2026-11-24).
 
     python brain/heron_designbasis.py <project-key> [hvac|fire]    what is recorded
 

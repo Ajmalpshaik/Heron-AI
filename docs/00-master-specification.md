@@ -1014,6 +1014,7 @@ If a file is renamed, Heron should still recognize it as the same knowledge obje
 > `heron_rename.py` refuses to rename
 > anything before its identity exists, and `heron_references.py` lists what a rename must update; both
 > are DRAFT and write nothing.
+> **2026-12-22:** both were removed on 2026-11-24 ([D-198](decisions/D-198.md)).
 
 ## 31. Naming & Taxonomy Department
 
@@ -1064,6 +1065,7 @@ The system should maintain a controlled folder architecture.
 > `heron_placement.py`, `heron_cleanup.py`, `heron_migration.py`). In the repository the layout is held
 > by `tools/check-structure.py`, which fails the build ([PROJECT-MAP §B](PROJECT-MAP.md)); it also
 > carries the Architecture Monitor's id.
+> **2026-12-22:** the five modules named above were removed on 2026-11-24 ([D-198](decisions/D-198.md) and [D-199](decisions/D-199.md)).
 
 ## 33. Memory Architecture
 

@@ -940,6 +940,7 @@ The Workspace Architecture Agent controls folders · hierarchy · file placement
 > (`HeronPaths`, `brain/heron_paths.py`), split into product, data and derived ([D-31](DECISIONS.md)). The
 > Workspace Architect and its neighbours (`heron_workspace.py`, `heron_placement.py`, `heron_migration.py`,
 > `heron_cleanup.py`) are `DRAFT`, and no conversation reaches them.
+> **2026-12-22:** all four were removed on 2026-11-24 ([D-198](decisions/D-198.md) and [D-199](decisions/D-199.md)).
 
 ## 41. Naming System
 
@@ -964,6 +965,7 @@ After renaming or moving a file, the **Reference Update Agent** verifies: import
 > wrong, and the test suites on a broken import. The Reference Update Agent itself,
 > `brain/heron_references.py` — five places, and *none found* is not an answer until all five were looked
 > in — is `DRAFT`, and no conversation reaches it.
+> **2026-12-22:** it was removed on 2026-11-24 ([D-198](decisions/D-198.md)).
 
 ## 43. Skill System
 
@@ -1358,6 +1360,7 @@ Unused -> Review Candidate -> Archive
 > archiving is the only removal there is — and is `DRAFT`, reached by no conversation. The registers keep
 > the same rule: a done row is struck through and moved to an archive file, never deleted
 > ([NEEDS-CHECKING](NEEDS-CHECKING.md), `tools/archive-needs-checking.py`).
+> **2026-12-22:** `heron_cleanup.py` was removed on 2026-11-24 ([D-198](decisions/D-198.md)); the rule stands.
 
 ## 65. Multi-User Future
 
