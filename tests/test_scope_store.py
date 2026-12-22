@@ -1417,6 +1417,48 @@ def folders_made_together(S):
             os.environ["HERON_KNOWLEDGE"] = had
         shutil.rmtree(home, ignore_errors=True)
 
+    # ANOTHER CHAT BUILDING FOR LONGER THAN SQLITE'S OWN WAIT, which is 5
+    # seconds: the second chat waits and then writes, and is not told that
+    # Heron could not open what it knows.
+    home = tempfile.mkdtemp(prefix="heron-kn-wait-")
+    had = os.environ.get("HERON_KNOWLEDGE")
+    os.environ["HERON_KNOWLEDGE"] = home
+    try:
+        first = S.Store(S.PROJECT, "tower-wait")
+        second = S.Store(S.PROJECT, "tower-wait")
+        go_on = os.path.join(home, "holding")
+        holder = subprocess.Popen(
+            [sys.executable, "-c",
+             "import io, sqlite3, sys, time\n"
+             "db = sqlite3.connect(sys.argv[1], isolation_level=None)\n"
+             "db.execute('BEGIN IMMEDIATE')\n"
+             "io.open(sys.argv[2], 'w').close()\n"
+             "time.sleep(7)\n"
+             "db.execute('COMMIT')\n", first.path, go_on])
+        try:
+            limit = time.time() + 30
+            while not os.path.exists(go_on) and time.time() < limit:
+                time.sleep(0.05)
+            waited = "it never wrote"
+            try:
+                second.execute("DELETE FROM fragments")
+                second.db.commit()
+                waited = None
+            except Exception as error:
+                waited = "%s: %s" % (type(error).__name__, error)
+        finally:
+            holder.wait(timeout=60)
+            first.close()
+            second.close()
+        check(waited is None, "a chat waits for another chat's build that takes longer than "
+              "5 seconds (%s)" % (waited or "7 seconds waited out"))
+    finally:
+        if had is None:
+            os.environ.pop("HERON_KNOWLEDGE", None)
+        else:
+            os.environ["HERON_KNOWLEDGE"] = had
+        shutil.rmtree(home, ignore_errors=True)
+
     # AND THE REAL THING: three processes started together on one empty
     # folder - three chats' servers - each making the first, cold lookup the
     # way heron_lookup does (heron_brain.lookup), then opening a project

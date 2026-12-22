@@ -367,7 +367,12 @@ class Store(object):
         if folder:
             os.makedirs(folder, exist_ok=True)
 
-        self.db = sqlite3.connect(self.path)
+        # WAIT FOR ANOTHER CHAT'S BUILD, DO NOT GIVE UP ON IT. Two chats that
+        # start together on a new PC both build this store, and the second one
+        # waits for the first. SQLite's own wait is 5 seconds; on a busy PC a
+        # build takes longer, and the second chat was told Heron could not
+        # open what it knows (seen 2026-12-22, tests/test_scope_store.py).
+        self.db = sqlite3.connect(self.path, timeout=60)
         self.db.row_factory = sqlite3.Row
         # THE WALL, under the sentence. execute() refuses ATTACH by name so a
         # person reads why; but `db` is public and the DDL sites use it
