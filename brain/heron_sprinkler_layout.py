@@ -382,6 +382,14 @@ def _room(room, inputs, standard, deflector, recorded):
     if out["asked"]:
         out["status"] = "asked"
         return out
+    # A CEILING NO HIGHER THAN THE DEFLECTOR DISTANCE puts the heads at or below
+    # the floor. The usual cause is a height typed in metres: 3 for 3 m.
+    if deflector is not None and ceiling <= deflector:
+        out.update(status="refused",
+                   why="the ceiling height is %s mm, which is not above the deflector distance "
+                       "(%s mm) - the heads would sit below the level. Give it in millimetres: "
+                       "3 m is 3000." % (FIRE._f(ceiling, 0), FIRE._f(deflector, 0)))
+        return out
     z = None
     if deflector is not None and room["level_mm"] is not None:
         z = room["level_mm"] + ceiling - deflector

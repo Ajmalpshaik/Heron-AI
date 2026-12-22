@@ -101,6 +101,17 @@ def answers(**room):
             "rooms": {"u-office": office}}
 
 
+def test_a_ceiling_height_typed_in_metres_is_refused():
+    # 2026-12-22: 3 for 3 m put the heads below the level, with no refusal.
+    for typed in (3, 2.7, 50):
+        office = [r for r in L.preview(read(), answers(ceiling_mm=typed))["rooms"]
+                  if r["key"] == "u-office"][0]
+        assert office["status"] == "refused" and "millimetres" in office["why"], office
+        assert not office.get("points"), office
+    kept = [r for r in L.preview(read(), answers())["rooms"] if r["key"] == "u-office"][0]
+    assert kept["status"] == "ok", kept
+
+
 def test_the_read_is_format_one():
     try:
         L.read({"format": 2, "spaces": []})
