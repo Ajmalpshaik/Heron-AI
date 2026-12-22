@@ -477,7 +477,7 @@ else
             + "fine, or all.");
 
     parent = doc.OwnerFamily == null ? null : doc.OwnerFamily.FamilyCategory;
-    if (parent == null) problems.Add("This family has no category to draw lines in - SET_FAMILY_CATEGORY first.");
+    if (parent == null) problems.Add("This family has no category to draw lines in - SET_FAMILY_SETTINGS first.");
     else if (wantedName.Length == 0)
         problems.Add("No subcategory was named. Name one, or \"none\" for the family's own category, " + parent.Name
             + ".");
