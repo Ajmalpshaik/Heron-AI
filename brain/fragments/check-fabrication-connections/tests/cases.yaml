@@ -1,0 +1,51 @@
+# CHECK_FABRICATION_CONNECTIONS - built 2026-12-22. D-30: the negative case is
+# what catches "succeeded and did nothing".
+#
+# NOT RUN: not one case below has been run in a Revit.
+#
+# THE ARRANGEMENT: a scratch project with a fabrication configuration and two
+# short runs of fabrication pipework. Run A is laid by Revit, end to end. Run B
+# has one straight joined to a part of another connector type, or one part
+# whose joint was left with a gap.
+
+positive:
+  - given: >
+      NOT RUN. nothing selected
+    expect: >
+      badJointCount at least 1, the joint of run B named with both parts and the
+      reason; jointsChecked is the number of joints counted by eye
+
+  - given: >
+      NOT RUN. the same on Revit 2025 or later
+    expect: >
+      revitWarnings names the same joint. RECORD whether Revit's own check
+      answered at all from a read, or the answer says why it did not
+
+negative:
+  - given: >
+      NOT RUN. run A selected
+    expect: >
+      badJointCount 0 and badJoints empty, with jointsChecked above 0 - a clean
+      run told from an empty one; the free ends counted in openEnds
+
+  - given: >
+      NOT RUN. a design pipe selected
+    expect: >
+      NOTHING WAS CHECKED, the pipe named in notFabrication - never the whole
+      model checked instead
+
+  - given: >
+      NOT RUN. a model with no fabrication part
+    expect: >
+      NOTHING WAS CHECKED, jointsChecked 0
+
+  - given: >
+      NOT RUN. a tap on a straight, and a hanger on it
+    expect: >
+      the tap not reported as a gap or out of line, the hanger in no count
+
+second_route:
+  - >
+    Revit's own check of fabrication connections, run by hand in the same
+    project (2025 and later), its warnings read in Review Warnings - and on an
+    older release the joint of run B looked at with Tab and the Measure tool

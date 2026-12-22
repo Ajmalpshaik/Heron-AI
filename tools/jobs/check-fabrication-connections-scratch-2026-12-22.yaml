@@ -1,0 +1,37 @@
+# The proof plan of check-fabrication-connections version 1
+# (CHECK_FABRICATION_CONNECTIONS, FRG-MEP-108), written 2026-12-22 in a cloud
+# session with NO REVIT. NOT RUN.
+#
+#     python tools/batch-prove.py tools/jobs/check-fabrication-connections-scratch-2026-12-22.yaml --dry-run
+#
+# READ: it changes nothing.
+#
+# BEFORE IT: a scratch copy with a fabrication configuration and two short runs
+# of fabrication pipework, each in a plan of its own. "Heron Run A" is laid end
+# to end by Revit. "Heron Run B" has one bad joint - a gap, or two ends that do
+# not go together.
+#
+# POSITIVE: run B. badJointCount 1, both parts named with the reason.
+#
+# NEGATIVE: run A. badJointCount 0 with jointsChecked above 0.
+#
+# BY HAND, one chat each: nothing selected (the whole model); a design pipe
+# selected (NOTHING WAS CHECKED); a tap and a hanger (neither reported); and on
+# Revit 2025 or later, whether Revit's own check answered from a read.
+
+model: a scratch copy with the two fabrication runs, any release
+
+defaults:
+  setup:
+    - filter-elements-by-category
+    - set-selection
+
+jobs:
+  - fragment: check-fabrication-connections
+    expect: badJoints
+    set:
+      categoryName: "MEP Fabrication Pipework"
+      inViewOnly: "Heron Run B"
+    negative-set:
+      categoryName: "MEP Fabrication Pipework"
+      inViewOnly: "Heron Run A"

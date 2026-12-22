@@ -1,0 +1,132 @@
+heron-agent: HERON-REVIT-SYS-030
+heron-step: 17
+heron-status: DRAFT
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-MEP-108
+semantic-identity: "are the fabrication parts joined properly - bad joints, gaps, parts out of line and open ends"
+kind: action
+domain: revit.mep
+capability: CHECK_FABRICATION_CONNECTIONS
+version: 1
+source: OFFICIAL
+risk: READ
+
+# WHY IT EXISTS - a comment, not `purpose`, because `purpose` is searched.
+# 2026-12-22: "check the fabrication connections" reached REPORT_STRUCTURAL_
+# CONNECTIONS, then CONVERT_TO_FABRICATION, a write. No card called
+# FabricationUtils.ValidateConnectivity.
+#
+# WRITTEN NEW, NOT WIDENED (read in full):
+#   REPORT_CONNECTORS describes every connector of the elements handed in and
+#     grades a placed family's; it reads no fabrication part and does not ask
+#     Revit whether two fabrication ends go together.
+#   REPORT_FABRICATION_SETUP lists services and parts, never a joint.
+#   SELECT_BY_CONNECTION_STATUS finds design runs with a loose end.
+#
+# REVIT'S OWN WHOLE-PROJECT CHECK. Revit 2025 has two. CheckConnectionsForAll
+# FabricationParts "will create reviewable warnings" - it writes, so it is never
+# called here. ValidateConnectionsForAllFabricationParts(false) hands the
+# findings back and is asked not to move any straight; it is used as a second
+# answer beside this card's own, and one Revit will not give from a read is said
+# to be missing, never read as "no faults".
+#
+# READ ONLY - opens no transaction and needs none.
+purpose: >
+  Checks the joints between fabrication parts - the ones handed in, or every one
+  in the model. For each pair of joined ends it asks Revit whether they go
+  together without a coupling, and measures a gap, parts out of line and a
+  change of shape. Each bad joint is listed with both parts and the reason, and
+  ends joined to nothing are counted apart. It says how many joints were looked
+  at, so a clean answer is told from an empty one, and never calls the run
+  compliant. It changes nothing.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    # Fabrication parts to check - a selection or the step before. Left out,
+    # every fabrication part in the model. Anything selected that is not one is
+    # named in `notFabrication`.
+    - name: elements
+      type: IList<Element>
+      optional: true
+  provides:
+    - name: badJoints
+      # ONE STRING, a line per bad joint: both parts and every reason.
+      role: result
+      type: string
+    - name: badJointCount
+      role: result
+      type: int
+    - name: badPartIds
+      # The parts either side of a bad joint, to select.
+      role: result
+      type: IList<ElementId>
+    - name: jointsChecked
+      # Joints Revit answered for. The evidence it looked (D-52).
+      role: accounting
+      type: int
+    - name: openEnds
+      # Parts with an end joined to nothing, and how many - the last piece of a
+      # run has one, so it is counted, never called a fault (D-52).
+      role: accounting
+      type: IList<string>
+    - name: sizesDiffer
+      # Joints whose two ends read different sizes - worth a look, not judged
+      # (D-52).
+      role: accounting
+      type: IList<string>
+    - name: revitWarnings
+      # Revit's own project-wide check, 2025 and later: each warning about these
+      # parts. Empty with a line in `findings` where Revit did not give one
+      # (D-52).
+      role: accounting
+      type: IList<string>
+    - name: notFabrication
+      # Handed in and not a fabrication part, each by name (D-52).
+      role: accounting
+      type: IList<string>
+    - name: unread
+      # Joints Revit would not answer for - in neither count (D-52).
+      role: accounting
+      type: int
+    - name: findings
+      type: IList<string>
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  FabricationUtils.ValidateConnectivity(Document, Connector, Connector) is the
+  same on 2020 to 2027. Its namespace is not one the executor imports, so it is
+  found beside FabricationPart and called by reflection, as
+  CONVERT_TO_FABRICATION does. FabricationConfiguration.ValidateConnectionsFor
+  AllFabricationParts(bool) is 2025 on, behind `#if`; ConnectionValidationInfo
+  and ConnectionValidationWarning are 2020 to 2027 (tools/api-surface --members,
+  2026-12-22). Lengths are feet x 304.8, said in mm. NOT SEEN IN REVIT: whether
+  the 2025 check answers outside a transaction, and whether ValidateConnectivity
+  judges an end joined to a design pipe or a fitting family - such a joint is
+  measured only and said so.
+
+# ROUTING - rows naming this card are in REPORT_FABRICATION_SETUP and
+# CONVERT_TO_FABRICATION.
+#
+#   "check the fabrication connections"            -> here
+#   "are the fabrication parts joined up properly" -> here
+#   "which fabrication services are loaded"        -> REPORT_FABRICATION_SETUP
+#   "what is plugged into this unit"               -> REPORT_CONNECTORS
+#   "which runs have a loose end"                  -> SELECT_BY_CONNECTION_STATUS
+#   "list the structural connections"              -> REPORT_STRUCTURAL_
+#                                                     CONNECTIONS
+#
+# These sentences were written by the agent that made the card on 2026-12-22,
+# not quoted from a modeller.
+utterances:
+  - check the fabrication connections
+  - are the fabrication parts joined up properly
+  - which fabrication joints are bad
+  - are there gaps between these fabrication parts
+  - which fabrication parts have an open end
