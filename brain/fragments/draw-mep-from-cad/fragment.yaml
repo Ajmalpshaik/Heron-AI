@@ -86,8 +86,8 @@ semantic-identity: "turn the duct and pipe linework of a linked CAD background i
 #                it, in millimetres. All runs are drawn flat at that height
 #   defaultSize  the size of a run no hint reaches: 400x300, or Ø150 / d150
 #                for a round duct or a pipe - matching the type's shape
-#   sizes        the size hints the host read off the picture, on ONE line
-#                (a chat value loses its line breaks), ; between them, each
+#   sizes        the size hints the host read off the picture, on ONE line,
+#                ; between them, each
 #                size@x,y in millimetres in Revit's INTERNAL coordinates - the
 #                same numbers runsFound and EXTRACT_CAD_CURVES' listOnly give:
 #                "600x400@12500,30200; Ø150@14000,30200". Left out, none

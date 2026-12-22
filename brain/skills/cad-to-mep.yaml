@@ -141,8 +141,8 @@ purpose: |
        single), the wrong layer, or a spacing range to change; a DOUBTFUL run
        is checked in the picture before drawing.
   5. PLACE THE TAGS. Each tag read in step 2 becomes one size hint,
-     size@x,y in millimetres, all on ONE line with ; between them (a chat
-     value loses its line breaks). A hint only has to be NEARER ITS OWN RUN
+     size@x,y in millimetres, all on ONE line with ; between them.
+     A hint only has to be NEARER ITS OWN RUN
      than any other run - it is given to the one run nearest it, within
      hintReachMm (1500 by default).
      -> no Heron tool yet: the chat works each hint's position out, as

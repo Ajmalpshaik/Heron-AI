@@ -19,7 +19,7 @@ semantic-identity: "make a new drafting view and draw one duct or pipe system on
 # WHY ONE CARD DOES TRACE, LAYOUT AND DRAWING (the owner's design). A traced
 # network handed out through revit_read is no use to a second step: the add-in
 # hands a list back as its count and its first three items, and a chat's values
-# lose their line breaks. So the whole job is one C# script, in one call, one
+# lost their line breaks until 2026-12-22 (row 5b-2226). So the whole job is one C# script, in one call, one
 # undo.
 #
 # HOW IT RELATES TO THE CARDS IT OVERLAPS - none was edited, not even a routing
