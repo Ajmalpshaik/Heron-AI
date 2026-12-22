@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-ELE-010
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,10 +9,20 @@ semantic-identity: "make a floor slab over this area"
 kind: action
 domain: revit.elements
 capability: CREATE_FLOOR
-version: 5
+version: 6
 source: OFFICIAL
 risk: MODIFY
 
+# VERSION 6 (2026-12-22) - A FLOOR COULD NOT BE MADE AT ALL. `heightAboveLevel`
+# left out was `absent: NaN`, and since commit c4eb67e4c (2026-12-21) the
+# add-in refuses every NaN, a card's own default as well as a typed one - while
+# a height that IS given is refused for a floor or roof type. Left out is now
+# -1000000 mm, a real number no ceiling can have (the bound is 100 m), and the
+# C# reads it as "not given". Nothing else moved. Version 5 was PROVEN (the
+# proof below, kept as the record); its C# moved, so DRAFT until it is run.
+# The add-in takes a card's own NaN again from the same change; this card keeps
+# its real number, so it also runs on an add-in not yet updated.
+#
 # VERSION 5 (2026-12-03, FRAGMENT-ISSUES row 5b-1529, issue #919) - A
 # STRUCTURAL FLOOR, ON THE OWNER'S YES ("accept every recommendation ... as
 # written", #919, 2026-12-03: "Yes, add an optional structural input. Default
@@ -159,14 +169,14 @@ contract:
       type: string
       source: request
     # A ceiling's height above its level, in MILLIMETRES - 2700. A ceiling
-    # type needs it; a floor or roof type refuses it. Left out it is NaN, "not
-    # given".
-    # HISTORY. VERSION 3, from CREATE_CEILING.
+    # type needs it; a floor or roof type refuses it. Left out it is -1000000,
+    # "not given".
+    # HISTORY. VERSION 3, from CREATE_CEILING. Left out was NaN until VERSION 6.
     - name: heightAboveLevel
       type: double
       source: request
       optional: true
-      absent: NaN
+      absent: -1000000
     # true makes a STRUCTURAL floor - Revit's Structural box, set by the
     # creation call and read back. Left out is false. A ceiling or roof type
     # refuses it.

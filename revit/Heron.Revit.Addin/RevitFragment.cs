@@ -5791,9 +5791,13 @@ namespace Heron.Revit.Addin
                     bool takesSubcategories = string.Equals((subcategoriesFlag ?? "").Trim(),
                         "true", StringComparison.OrdinalIgnoreCase);
 
-                    string problem;
-                    var given = FromRequest(givenText, type, name, target, selected,
-                                            reading, out problem, takesSubcategories);
+                    // THE CARD'S OWN NaN IS "NOT GIVEN", and only the card's:
+                    // a NaN the caller typed is still refused by FromRequest.
+                    string problem = null;
+                    var given = HeronBindingNote.CardSaysNotGiven(type, defaulted)
+                        ? double.NaN
+                        : FromRequest(givenText, type, name, target, selected,
+                                      reading, out problem, takesSubcategories);
                     if (problem != null) return Json.Error("bad_request_value", problem);
 
                     // D-145: A VALUE THAT IS THE CALLER'S ANSWER TO ONE REVIT

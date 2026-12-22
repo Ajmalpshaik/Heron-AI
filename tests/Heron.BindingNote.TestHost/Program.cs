@@ -232,6 +232,28 @@ namespace Heron.BindingNote.TestHost
             Check(HeronBindingNote.DeclaredAbsent(null, "") == null,
                   "an empty absent: on a need NOT marked optional is still ignored");
 
+            // 2026-12-22: A CARD'S OWN `absent: NaN` IS "NOT GIVEN". Since
+            // 2026-12-21 a NaN is refused as a typed number, and a card's own
+            // default is read the same way - so six tools refused to run with
+            // the value left out. By reflection: on the code before the fix
+            // the rule is missing and these fail as checks.
+            var notGivenRule = typeof(HeronBindingNote).GetMethod("CardSaysNotGiven",
+                BindingFlags.NonPublic | BindingFlags.Static);
+            Check(notGivenRule != null, "the binder has a rule for a card's own absent: NaN");
+            Func<string, string, bool?> notGiven = (type, word) =>
+                notGivenRule == null ? (bool?)null
+                                     : (bool)notGivenRule.Invoke(null, new object[] { type, word });
+            Check(notGiven("double", "NaN") == true,
+                  "a number the card says is NaN when left out is not given");
+            Check(notGiven(" Double ", "NaN") == true, "however the card spells the type");
+            Check(notGiven("double", null) == false,
+                  "a value the caller TYPED is never excused - NaN typed is still refused");
+            Check(notGiven("double", "0") == false, "a card's real number is converted as typed");
+            Check(notGiven("double", "Infinity") == false, "and an infinity on a card is still refused");
+            Check(notGiven("int", "NaN") == false, "a whole number has no NaN");
+            Check(notGiven("string", "NaN") == false, "and a text of NaN is that text");
+            Check(notGiven("IList<double>", "NaN") == false, "a list of numbers is not one number");
+
             // FRAGMENT-ISSUES row 5b-322: WHAT AN UNFILLED ELEMENT LIST BINDS.
             // A card that says nothing selected is a fine answer gets an empty
             // list; every other unfilled need is still refused.
