@@ -277,8 +277,12 @@ def main():
         say()
 
     say("=" * 62)
+    # A decision file with no Status line is named by its own path, and is still
+    # one register's row: counted as a register each, eight of them made 12 of 4.
+    registers = {"DECISIONS.md" if r[3].startswith("docs/decisions/") else r[3]
+                 for r in rows}
     say("%d item(s) waiting on the owner, across %d register(s)."
-          % (seen, len({r[3] for r in rows})))
+          % (seen, len(registers)))
     say()
     say("NOT COVERED HERE, because no register owns them as rows:")
     say("  - open defects in FRAGMENT-ISSUES.md - read section 5")
