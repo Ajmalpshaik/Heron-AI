@@ -495,7 +495,7 @@ purpose: |
         parameter if one is named. An elbow's second end turns on one - never
         on an angled reference plane, which jammed at 90 degrees.
      * It names the line's four planes - "Reference Line <id> End", Start,
-       Flat, Upright - and CREATE_FAMILY_FORMS (PROVEN) takes them
+       Flat, Upright - and CREATE_FAMILY_FORMS (DRAFT) takes them
        as workPlane. Build the hub on End WHILE THE ANGLE IS SQUARE (90 for an
        elbow's end), in the model's own coordinates; it turns with the line.
        ADD_FAMILY_CONNECTOR then goes on the hub with form= and facing=.
@@ -638,7 +638,7 @@ purpose: |
   tools.
   A. Solid Forms - Solid Extrusion, Solid Blend, Solid Revolve, Solid Sweep,
      Solid Swept Blend.
-     -> CREATE_FAMILY_FORMS (PROVEN): a row each, kind=extrusion,
+     -> CREATE_FAMILY_FORMS (DRAFT): a row each, kind=extrusion,
         kind=revolve, kind=blend, kind=sweep or kind=swept blend, solid=true.
      -> EXTRUDE_BETWEEN_PLANES (PROVEN) for a box between planes - it locks
         itself.
@@ -649,11 +649,11 @@ purpose: |
         fixed hexagon per size switched by type.
   B. Void Forms - Void Extrusion, Void Blend, Void Revolve, Void Sweep, Void
      Swept Blend.
-     -> CREATE_FAMILY_FORMS (PROVEN), the same rows with solid=false; a void
+     -> CREATE_FAMILY_FORMS (DRAFT), the same rows with solid=false; a void
         cuts nothing until Stage 6 combines it.
   C. Other Modelling Methods
     * Model Lines -> no Heron tool yet in a 3D family: DRAW_FAMILY_DETAIL_LINES
-      (PROVEN) draws a 2D family's lines and refuses a 3D one. A plan or
+      (DRAFT) draws a 2D family's lines and refuses a 3D one. A plan or
       elevation symbol is DRAW_FAMILY_SYMBOLIC_LINES (Stage 9); a model line
       is drawn by the modeller by hand.
     * Reference Lines -> CREATE_FAMILY_REFERENCE_LINE (PROVEN), in plan (Stage
@@ -689,14 +689,14 @@ purpose: |
       or control.
   11. Use arrays only when repeated geometry requires them.
   12. Use segmented sweeps where appropriate.
-      -> CREATE_FAMILY_FORMS (PROVEN), kind=sweep, its path open corners and
+      -> CREATE_FAMILY_FORMS (DRAFT), kind=sweep, its path open corners and
          arcs "X,Y; X,Y; arc MX,MY X,Y" (the first corner written again for a
          closed ring), its profile drawn about its own origin. A swept blend's
          path is ONE straight piece or ONE arc; a longer one is a sweep.
          A sweep with a loaded profile family is SET_FAMILY_SWEEP_PROFILE
          (DRAFT), by the sweep's id.
   13. Use appropriate sketch and path methods.
-      -> CREATE_FAMILY_FORMS (PROVEN). Its rules:
+      -> CREATE_FAMILY_FORMS (DRAFT). Its rules:
      * IN THE FAMILY'S OWN COORDINATES, NEVER THE PROJECT'S: every point is
        measured from the planes REPORT_FAMILY_TEMPLATE names and the one that
        Defines Origin, as they stand after Stage 2, and each form is drawn
@@ -773,7 +773,7 @@ purpose: |
   10. Lock geometry only where the design intent requires it.
   11. Check joins, intersections and overlaps.
   12. Avoid unnecessary duplicate geometry.
-     -> CREATE_FAMILY_FORMS (PROVEN), ONE call PER GROUP, with each row's
+     -> CREATE_FAMILY_FORMS (DRAFT), ONE call PER GROUP, with each row's
         material named; REPORT_FAMILY_FORMS (PROVEN) reads the group back;
         locks are Stage 5, joins and cuts Stage 6.
      * BUILD IT PART BY PART, NEVER IN ONE CLICK AT THE END (the owner's
@@ -970,7 +970,7 @@ purpose: |
   STAGE 6 - VOIDS AND ARRAYS
   1. Identify all required openings and cut-outs.
   2. Create suitable void forms.
-     -> CREATE_FAMILY_FORMS (PROVEN), solid=false, in Stage 3.
+     -> CREATE_FAMILY_FORMS (DRAFT), solid=false, in Stage 3.
   3. Apply Cut Geometry to the intended solids.
      -> COMBINE_FAMILY_FORMS (DRAFT).
      * A void made through the API cuts NOTHING until it is combined, and the
@@ -986,7 +986,7 @@ purpose: |
        because Revit's API cannot make that cut on any release; the modeller
        cuts it by hand before loading, as HOSTED-FAMILY-CREATION says (row
        5b-1324). An OPENING in a wall- or ceiling-based family's own template
-       wall or ceiling is CREATE_OPENING (PROVEN), in that method.
+       wall or ceiling is CREATE_OPENING (DRAFT), in that method.
   4. Verify that every cut is successful.
   5. Check void behaviour and constraints.
      -> REPORT_FAMILY_FORMS (PROVEN): the cut or join each form is in, and
@@ -1079,7 +1079,7 @@ purpose: |
       it snaps on - seen in a section, 30 to 45 degrees; Always Vertical
       does not fix it (Revit 2024, a gate valve). On a hex end, a polygon
       body or any face that is not a circle: a round 1 mm pad on each End
-      plane - CREATE_FAMILY_FORMS (PROVEN), kind=extrusion, a circle whose
+      plane - CREATE_FAMILY_FORMS (DRAFT), kind=extrusion, a circle whose
       radius LABEL_FAMILY_RADIUS (DRAFT) ties to a "Pad Radius" parameter
       that already carries its formula, "Nominal Diameter / 2" - one call,
       the pad being one circle (Stage 5 item 3) - a twin for the second end,
@@ -1472,7 +1472,7 @@ purpose: |
      NFPA one. Symbolic lines drawn in this family (item 1) are the
      simpler way for a symbol only this family uses.
   1. Add symbolic lines.
-     -> DRAW_FAMILY_SYMBOLIC_LINES (PROVEN) - where a plan must show a SYMBOL
+     -> DRAW_FAMILY_SYMBOLIC_LINES (DRAFT) - where a plan must show a SYMBOL
         rather than the body - a valve's bow tie, a fan's circle and cross -
         on Ref. Level, at the levels the body is hidden at.
   2. Add masking regions where needed.
@@ -1918,7 +1918,7 @@ purpose: |
         default plane colours, Stage 2 item 6, unless the modeller said no).
   8. Build geometry using suitable Revit solid form tools.
      -> CREATE_STARTER_MATERIALS (PROVEN) FIRST, so every form row can name
-        its material; then CREATE_FAMILY_FORMS (PROVEN), ONE CALL PER GROUP,
+        its material; then CREATE_FAMILY_FORMS (DRAFT), ONE CALL PER GROUP,
         material= on the rows, and one line to the modeller after each group.
      * Which way each plane runs (Stage 3 D item 13): Ref. Level, profile X,Y,
        start and end along Z; Center (Front/Back), profile X,Z, along +Y;
@@ -1942,8 +1942,8 @@ purpose: |
   13. Configure materials and visibility.
      -> Stage 9 - small parts at Medium and Fine on their rows.
   14. Add plan symbols, labels and text.
-     -> Stage 9 (DRAW_FAMILY_SYMBOLIC_LINES, ADD_FAMILY_MODEL_TEXT, each
-        PROVEN).
+     -> Stage 9 (DRAW_FAMILY_SYMBOLIC_LINES (DRAFT), ADD_FAMILY_MODEL_TEXT
+        (PROVEN)).
   15. Read back all geometry.
      -> REPORT_FAMILY_FORMS (PROVEN): the number of forms and the overall
         extents against the plan, and against the origin planes (Stage 10 A).

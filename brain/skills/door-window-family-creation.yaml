@@ -81,7 +81,7 @@ purpose: |
     * any other wall-hosted family - a grille, a cabinet - which is
       hosted-family-creation;
     * an opening with no door or window in it - hosted-family-creation's
-      Stage 6, CREATE_OPENING (PROVEN).
+      Stage 6, CREATE_OPENING (DRAFT).
   A CURTAIN WALL DOOR OR WINDOW is a different family, Stage 0 item 5.
 
 
@@ -170,7 +170,7 @@ purpose: |
   1. THE FRAME that follows Width and Height.
      -> EXTRUDE_BETWEEN_PLANES (PROVEN): three boxes - two jambs and a head -
         each between its own planes.
-     * A MOULDED frame section is a CREATE_FAMILY_FORMS (PROVEN) kind=sweep
+     * A MOULDED frame section is a CREATE_FAMILY_FORMS (DRAFT) kind=sweep
        row along the sides and head on the wall's centre plane - but a swept
        path keeps the size it was drawn at unless LOCK_FORM_TO_PLANES holds
        it (Stage 5): flex it before trusting it.
@@ -178,10 +178,10 @@ purpose: |
      -> EXTRUDE_BETWEEN_PLANES (PROVEN), between the frame's inner planes, its
         thickness plane and the floor or sill.
   3. THE GLASS.
-     -> CREATE_FAMILY_FORMS (PROVEN), a thin extrusion, on the Glass
+     -> CREATE_FAMILY_FORMS (DRAFT), a thin extrusion, on the Glass
         subcategory (Stage 4).
   4. Any other form - a curved part included.
-     -> CREATE_FAMILY_FORMS (PROVEN); a round size labelled with
+     -> CREATE_FAMILY_FORMS (DRAFT); a round size labelled with
         LABEL_FAMILY_RADIUS (DRAFT) in Stage 5.
 
   STAGE 4 - OBJECT STYLES AND SUBCATEGORIES
@@ -202,7 +202,7 @@ purpose: |
   family-creation Stage 6 holds for the family's own forms -
   ARRAY_FAMILY_FORMS (DRAFT), COMBINE_FAMILY_FORMS (DRAFT). The wall's
   opening is the template's: never a second one, and never CREATE_OPENING
-  (PROVEN), whose opening is a fixed size and would not follow Width.
+  (DRAFT), whose opening is a fixed size and would not follow Width.
 
   STAGES 7 TO 9 - CONNECTORS, NESTED FAMILIES, MATERIALS AND GRAPHICS
 
@@ -226,7 +226,7 @@ purpose: |
   1. Plan and elevation symbols instead of the 3D leaf.
      -> SET_FAMILY_FORM_VISIBILITY (DRAFT): the 3D leaf and frame usually
         hidden in PLAN.
-     -> DRAW_FAMILY_SYMBOLIC_LINES (PROVEN): the leaf and the SWING ARC on a
+     -> DRAW_FAMILY_SYMBOLIC_LINES (DRAFT): the leaf and the SWING ARC on a
         "Plan Swing" subcategory; in elevation, the opening lines on
         "Elevation Swing". DRAW_FAMILY_FILLED_REGION (DRAFT) for a solid
         fill in plan.

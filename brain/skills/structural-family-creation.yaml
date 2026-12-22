@@ -156,7 +156,7 @@ purpose: |
   family-creation Stage 3 holds, group by group. A structural family adds:
   1. A BEAM'S SECTION - a NEW extrusion, because Heron cannot edit the
      sample's sketch.
-     -> CREATE_FAMILY_FORMS (PROVEN): a kind=extrusion row on a plane facing
+     -> CREATE_FAMILY_FORMS (DRAFT): a kind=extrusion row on a plane facing
         left or right (the section in Y,Z), locked in Stage 5.
   2. The template's SAMPLE extrusion, once the new section reads back.
      -> REPORT_FAMILY_FORMS (PROVEN) for its id; DELETE_ELEMENTS (PROVEN) on
@@ -165,7 +165,7 @@ purpose: |
         which=<its id>", so the yes names Revit's own count, then sent with
         expectedCount= that count, as the delete-by-id method does (Q-105).
   3. A COLUMN.
-     -> EXTRUDE_BETWEEN_PLANES (PROVEN), or a CREATE_FAMILY_FORMS (PROVEN)
+     -> EXTRUDE_BETWEEN_PLANES (PROVEN), or a CREATE_FAMILY_FORMS (DRAFT)
         extrusion in plan, sketched on `Lower Ref. Level`.
      * A REVOLVE DRAWN ABOVE THE UPPER REF. LEVEL RIDES UP WITH THAT LEVEL
        when the column is placed taller - Revit's behaviour, not Heron's,
@@ -217,7 +217,7 @@ purpose: |
      -> LINK_FAMILY_PARAMETER (DRAFT), links Material=<material parameter>.
   2. The 3D form where it should not show at Coarse.
      -> SET_FAMILY_FORM_VISIBILITY (DRAFT); DRAW_FAMILY_SYMBOLIC_LINES
-        (PROVEN), DRAW_FAMILY_FILLED_REGION (DRAFT) for a symbol;
+        (DRAFT), DRAW_FAMILY_FILLED_REGION (DRAFT) for a symbol;
         ADD_FAMILY_FLIP_CONTROL (PROVEN) where it must flip once placed.
 
   STAGES 10 TO 13 - VERIFICATION, FLEX, PROJECT TEST, SAVE

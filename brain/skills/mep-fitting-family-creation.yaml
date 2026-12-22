@@ -95,7 +95,7 @@ purpose: |
 
   THE KIND TABLE
   Part Type, connectors, the routing group that offers it, and its geometry
-  (the forms are CREATE_FAMILY_FORMS (PROVEN) rows unless named):
+  (the forms are CREATE_FAMILY_FORMS (DRAFT) rows unless named):
     Elbow          2  Elbows       pipe: a revolve about the centre-line
                                    radius; rectangular or oval duct: a sweep
                                    of the duct profile along the arc
@@ -244,13 +244,13 @@ purpose: |
         LABEL_FAMILY_DIMENSION (DRAFT).
   STAGE 3 - GEOMETRY CREATION
   1. Straight parts.
-     -> EXTRUDE_BETWEEN_PLANES (PROVEN), or a CREATE_FAMILY_FORMS (PROVEN)
+     -> EXTRUDE_BETWEEN_PLANES (PROVEN), or a CREATE_FAMILY_FORMS (DRAFT)
         extrusion.
      * A socket, a bead or a flange ring is a SEPARATE form, so its end face
        stays flat and on its plane - the face the connector will sit on.
   2. THE ELBOW, WORKED - Ce the centre-to-end and R the centre-line radius,
      both from Stage 1 item 4.
-     -> CREATE_FAMILY_FORMS (PROVEN), a pipe elbow a kind=revolve row.
+     -> CREATE_FAMILY_FORMS (DRAFT), a pipe elbow a kind=revolve row.
        Centre to End = Center Radius * tan(Angle / 2)
        first end face: on a left-right plane at X = Ce, facing +X
        arc centre:     X = Ce, Y = R - the revolve's axis runs through it,
@@ -290,7 +290,7 @@ purpose: |
        is one of its own, 180 degrees less Angle by formula - worked out, not
        run in Revit, so FLEX_FAMILY at the smallest angle shows it.
   3. A RECTANGULAR DUCT ELBOW is the same arc swept.
-     -> CREATE_FAMILY_FORMS (PROVEN), a kind=sweep row: the profile Width by
+     -> CREATE_FAMILY_FORMS (DRAFT), a kind=sweep row: the profile Width by
         Height on the first end face, Width lying IN the plane of the turn
         (along Y) and Height across it (along Z); the path the arc.
      * Its inside face sits at R - Width / 2, so the radius rule keeps R above
@@ -298,7 +298,7 @@ purpose: |
        0.75, Width * 0.75, Center Radius)", or the modeller's minimum - or the
        inside of the bend folds through itself at the widest size.
   4. THE TEE, WORKED.
-     -> CREATE_FAMILY_FORMS (PROVEN): the run one form along X from -Run
+     -> CREATE_FAMILY_FORMS (DRAFT): the run one form along X from -Run
         Centre to End to +Run Centre to End, the branch one along +Y from the
         origin to Branch Centre to End.
      * All three end faces lie on axis planes - left, right and back - so
@@ -306,7 +306,7 @@ purpose: |
        run size and the branch end by the branch size, and its table is keyed
        on both.
   5. THE TRANSITION, WORKED.
-     -> CREATE_FAMILY_FORMS (PROVEN): its two end faces on two left-right
+     -> CREATE_FAMILY_FORMS (DRAFT): its two end faces on two left-right
         planes, Length apart, labelled; a round one a revolve of the cone's
         half-section about the X axis, a rectangular one a blend between the
         two sizes.
@@ -369,7 +369,7 @@ purpose: |
   PLACE_FAMILY_INSTANCES (PROVEN), LOCK_NESTED_FAMILY_TO_PLANES
   (DRAFT), ADD_FAMILY_TYPE_PARAMETER (PROVEN) through revit_change (never a
   by-hand step as the plan - family-creation, the owner's standing rules);
-  SET_FAMILY_FORM_VISIBILITY (DRAFT), DRAW_FAMILY_SYMBOLIC_LINES (PROVEN),
+  SET_FAMILY_FORM_VISIBILITY (DRAFT), DRAW_FAMILY_SYMBOLIC_LINES (DRAFT),
   DRAW_FAMILY_FILLED_REGION (DRAFT), ADD_FAMILY_FLIP_CONTROL (PROVEN) for its
   plan and graphics.
 

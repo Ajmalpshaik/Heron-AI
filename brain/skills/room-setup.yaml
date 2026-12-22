@@ -134,15 +134,16 @@ purpose: |
         `sequence` is the rooms in the order they would be numbered.
   2. The running numbers, after the modeller's yes for that one write - a
      bulk parameter write (Constitution Article 7).
-     -> RENUMBER_SEQUENTIAL (PROVEN)
+     -> RENUMBER_SEQUENTIAL (DRAFT)
         through revit_change with parameterName=Number, the prefix, startAt
         and width, expect_from="order-elements-by-position".
      * existingValues is an INPUT the card does not read for itself: the
        room numbers already taken in the scope the modeller means - this
        level, the whole building. A clash with one of those stops the whole
-       batch before anything is written; left empty, nothing outside the
-       batch is checked, and Stage 4's FIND_DUPLICATE_VALUES is what finds a
-       number used twice.
+       batch before anything is written; left empty, the numbers are
+       written and `heldElsewhere` names each one a room outside the batch
+       already had. FIND_DUPLICATE_VALUES in Stage 4 is the whole-model
+       check.
   3. WHERE THE MODELLER WOULD RATHER TYPE THE NUMBERS THEMSELVES:
 
      -> revit_edit_table with parameters "Number, Name", expect_from naming a
@@ -326,8 +327,8 @@ needs:
   - CREATE_ROOM_SEPARATION_LINES
   - FILTER_ELEMENTS_BY_CATEGORY
   - ORDER_ELEMENTS_BY_POSITION
-  # Stage 3's numbers. PROVEN at version 3 on 2026-11-14; it was DRAFT when
-  # this was written (row 5b-1981).
+  # Stage 3's numbers. PROVEN at version 3 on 2026-11-14 (row 5b-1981);
+  # version 4 (2026-12-22) is DRAFT until it is proved.
   - RENUMBER_SEQUENTIAL
   # The names, by room number - Stage 4.
   - SET_PARAMETER_VALUES_BY_ID

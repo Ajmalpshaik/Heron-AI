@@ -210,7 +210,7 @@ purpose: |
         tool.
      * A slab made this way does NOT follow the mass; say so.
      * An outline with a hole - a courtyard, an atrium - is the outside edge
-       only: CREATE_OPENING (PROVEN) cuts the hole after, from the
+       only: CREATE_OPENING (DRAFT) cuts the hole after, from the
        inner edge the modeller confirms.
   5. ROOF on the top outline.
      -> CREATE_FLOOR (PROVEN - step 4) with a roof type; or Roof by Face by
