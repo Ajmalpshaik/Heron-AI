@@ -7240,7 +7240,7 @@ def heron_gaps(days: int = 0) -> str:
                 "nothing to report. That is not the same as having no gaps - "
                 "it means nobody has asked it for anything.")
 
-    lines = ["%d request(s) between %s and %s, across %d Revit session(s). "
+    lines = ["%d request(s) between %s and %s (UTC dates), across %d Revit session(s). "
              "%d were refused or failed."
              % (found["requests"], found["first"], found["last"],
                 found["sessions"], found["failed"]), ""]
@@ -7348,7 +7348,8 @@ def heron_run_record(run: str = "", offset: int = 0, limit: int = 40,
                             "?" if one["total"] is None else one["total"],
                             one["word"] or one["kind"] or "outcome not recorded"))
         lines.append("")
-        lines.append("Read one with heron_run_record run=<the id>.")
+        lines.append("Read one with heron_run_record run=<the id>. The time in an id is UTC, "
+                     "not this PC's clock.")
         return "\n".join(lines)
 
     record, why = runs.read(run.strip())
