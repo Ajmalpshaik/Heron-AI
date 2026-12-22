@@ -120,3 +120,5 @@ utterances:
   - export the fabrication parts to PCF
   - write a PCF of this spool for the isometrics
   - give me a PCF file of these fabrication pipes
+  # Isogen reads PCF. This reached EXPORT_VIEWS_TO_FBX on 2026-12-22.
+  - send the spool to Isogen

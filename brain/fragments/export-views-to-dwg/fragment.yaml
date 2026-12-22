@@ -131,6 +131,8 @@ compatibility-note: >
 #   "create a view/sheet set with these sheets for DWG export" -> MANAGE_SHEET_SETS
 #                                 - the set first; this exports after. It
 #                                 answered here on both backends. Row 5b-1005
+#   "export the sheets to DGN"   -> EXPORT_VIEWS_TO_CAD_FORMAT - DGN, SAT, DWF,
+#                                   STL, OBJ and STEP (2026-12-22)
 
 utterances:
   - export the views to dwg
