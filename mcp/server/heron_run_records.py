@@ -529,8 +529,8 @@ def change_lines(reply):
         # the reply as it left the add-in, so a value is there as it was sent -
         # a list or a dictionary as its summary, with the text items and the
         # entries the add-in sent beside it - and every changed id whole.
-        lines.append("  record:  heron_run_record run=%s (every id it changed, and each "
-                     "value as the add-in sent it; the time in the id is UTC)" % run)
+        lines.append("  record:  heron_run_record run=%s (time UTC; every changed id, "
+                     "each value as the add-in sent it)" % run)
     return lines
 
 
