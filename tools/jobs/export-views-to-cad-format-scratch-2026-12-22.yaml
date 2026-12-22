@@ -1,0 +1,42 @@
+# The proof plan of export-views-to-cad-format version 1
+# (EXPORT_VIEWS_TO_CAD_FORMAT, FRG-DOC-076), written 2026-12-22 in a cloud
+# session with NO REVIT. NOT RUN.
+#
+#     python tools/batch-prove.py tools/jobs/export-views-to-cad-format-scratch-2026-12-22.yaml --dry-run
+#
+# PUBLISH: IT WILL NOT RUN IN A BATCH. The owner runs the `validate
+# --allow-publish --write` line the dry run prints, with Publish on in Heron's
+# Settings. The rollback does not take the file away - delete it by hand.
+#
+# BEFORE IT: a scratch copy with a 3D view that shows a few walls and pipes. The
+# folder must exist - make it first, empty.
+#
+# POSITIVE: SAT, because every release has it. created names the .sat and it is
+# on the disk.
+#
+# NEGATIVE: a floor plan. created empty, refused saying SAT takes 3D views only.
+#
+# BY HAND, one chat each: the positive again without overwrite (refused, the
+# file's date unmoved), then with overwrite true; step, stl and obj on Revit
+# 2025 or later, a known wall measured in each; dwfx of two sheets (one file);
+# dgn with no setup (refused, the setups listed) and with "default"; step on
+# Revit 2024 (refused, naming 2025).
+
+model: a scratch copy with a 3D view that shows something, any release
+
+defaults:
+  write: true
+
+jobs:
+  - fragment: export-views-to-cad-format
+    expect: created
+    set:
+      views: "{3D}"
+      format: sat
+      folder: "FILL IN an empty folder that exists"
+      fileName: "heron-cad-positive"
+    negative-set:
+      views: "Level 1"
+      format: sat
+      folder: "FILL IN an empty folder that exists"
+      fileName: "heron-cad-negative"
