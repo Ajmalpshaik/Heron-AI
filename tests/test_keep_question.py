@@ -525,8 +525,10 @@ def grant():
     give = NOTE_SUITE.body_of(executor, "private static void GiveTheGrant(")
     check("HeronKeepGrant.Session.Give(" in give, "GiveTheGrant is the one place that gives it")
     check(run.count("GiveTheGrant(") == 1
-          and "if (apply && answered == RestOfJob) GiveTheGrant(client, grantKey, name);" in run,
-          "and Run calls it only when the modeller pressed the third link and the change was kept")
+          and re.search(r"if \(apply && keptNote != null && answered == RestOfJob\)\s*"
+                        r"GiveTheGrant\(client, grantKey, name\);", run) is not None,
+          "and Run calls it only when the modeller pressed the third link and Revit said the "
+          "change was kept - never on a keep it did not confirm")
     check(before(run, "keptNote = KeepAndWatch(group, target, watch,",
                  "GiveTheGrant(client, grantKey, name)"),
           "after the group was kept, never before")

@@ -1496,9 +1496,12 @@ namespace Heron.Revit.Addin
                     groupKept = apply && group.GetStatus() == TransactionStatus.Committed;
 
                     // D-138: THE GRANT IS GIVEN HERE AND NOWHERE ELSE - after the
-                    // modeller pressed the third link in Revit and this change
-                    // was kept. Nothing in the request can reach this line.
-                    if (apply && answered == RestOfJob) GiveTheGrant(client, grantKey, name);
+                    // modeller pressed the third link in Revit and Revit said this
+                    // change was kept: KeepAndWatch's null is a keep nobody
+                    // confirmed, and the rest of a job is not kept unasked on
+                    // it. Nothing in the request can reach this line.
+                    if (apply && keptNote != null && answered == RestOfJob)
+                        GiveTheGrant(client, grantKey, name);
                 }
             }
 
