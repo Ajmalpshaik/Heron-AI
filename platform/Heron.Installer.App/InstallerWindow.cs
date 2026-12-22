@@ -291,7 +291,11 @@ namespace Heron.Installer.App
             // forces them to close the window and start over, and looks like
             // Heron has decided they are finished.
             _install.IsEnabled = _screen.AnythingToOffer;
-            if (_remove != null) _remove.IsEnabled = true;
+
+            // BUT NOT REMOVE AFTER IT WORKED: the screen was read when the
+            // window opened, so a second press asked to remove what had gone.
+            // Installing again puts the button back.
+            if (_remove != null) _remove.IsEnabled = report.Removed == 0 || report.Failed > 0;
         }
 
         // ------------------------------------------------------------ parts
