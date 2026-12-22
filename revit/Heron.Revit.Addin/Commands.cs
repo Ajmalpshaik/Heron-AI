@@ -202,19 +202,11 @@ namespace Heron.Revit.Addin
                 }
 
                 var now = HeronPermissions.SetWriteEnabled(!enabled);
-                HeronApplication.SetWriteIcon(now);
                 HeronApplication.Log("Write permission set to " + now + " from Heron's Settings.");
                 return Result.Succeeded;
             }
             catch (Exception ex)
             {
-                // The picture follows what the SETTING actually is, read back
-                // rather than assumed - the same rule ConnectCommand follows.
-                // A failed save that left the file unchanged must not leave a
-                // button claiming the change happened.
-                try { HeronApplication.SetWriteIcon(HeronPermissions.WriteEnabled()); }
-                catch { /* the icon is the lesser problem; report the real one */ }
-
                 HeronApplication.Log("Write toggle failed: " + ex);
                 // NO FILE IS NAMED (D-166): there is none to change instead,
                 // and naming one is how an AI was once told to turn this on.
@@ -274,9 +266,9 @@ namespace Heron.Revit.Addin
     ///
     /// THE SAME SHAPE, AND IT IS THE SHAPE THAT MATTERS: asks on the way on,
     /// never on the way off; a window that could not be drawn is asked again
-    /// plainly, never taken as an answer; the picture follows the setting
-    /// read back, not the one attempted; NO TRANSACTION and no element - it
-    /// sets a switch held in this Revit's memory (D-166).
+    /// plainly, never taken as an answer; NO TRANSACTION and no element - it
+    /// sets a switch held in this Revit's memory (D-166). Heron's Settings
+    /// reads the setting back and draws it.
     /// </summary>
     internal static class HeronSwitchToggle
     {
@@ -284,7 +276,6 @@ namespace Heron.Revit.Addin
             string name,
             Func<bool> read,
             Func<bool, bool> write,
-            Action<bool> paint,
             Func<HeronSwitchQuestion> question,
             ref string message)
         {
@@ -321,16 +312,11 @@ namespace Heron.Revit.Addin
                 }
 
                 var now = write(!enabled);
-                paint(now);
                 HeronApplication.Log(name + " switch set to " + now + " from Heron's Settings.");
                 return Result.Succeeded;
             }
             catch (Exception ex)
             {
-                // The picture follows what the SETTING is, read back.
-                try { paint(read()); }
-                catch { /* the icon is the lesser problem; report the real one */ }
-
                 HeronApplication.Log(name + " toggle failed: " + ex);
                 message = "Could not change Heron's " + name + " switch, so it is as it was. " +
                           "Revit said: " + ex.Message;
@@ -415,7 +401,6 @@ namespace Heron.Revit.Addin
                 "Admin",
                 HeronPermissions.AdminEnabled,
                 HeronPermissions.SetAdminEnabled,
-                HeronApplication.SetAdminIcon,
                 Question,
                 ref message);
         }
@@ -456,7 +441,6 @@ namespace Heron.Revit.Addin
                 "Publish",
                 HeronPermissions.PublishEnabled,
                 HeronPermissions.SetPublishEnabled,
-                HeronApplication.SetPublishIcon,
                 Question,
                 ref message);
         }
@@ -498,7 +482,7 @@ namespace Heron.Revit.Addin
     /// owner takes a grant back.
     ///
     /// NO TRANSACTION and no element - it edits a file in the user's own data
-    /// folder, and the picture follows the setting written.
+    /// folder, and Heron's Settings draws what was written.
     /// </summary>
     [Transaction(TransactionMode.Manual)]
     [Regeneration(RegenerationOption.Manual)]
@@ -530,15 +514,13 @@ namespace Heron.Revit.Addin
                     HeronApplication.Log(HeronKeepGrant.EndedLine(HeronKeepGrant.EndedSwitch, ended));
 
                 var now = HeronPermissions.SetAsksBeforeKeeping(!asks);
-                HeronApplication.SetAskToKeepIcon(now);
+                HeronApplication.WatchKeepGrant();
                 HeronApplication.Log("Ask to Keep switch set to " + now + " from Heron's Settings.");
                 return Result.Succeeded;
             }
             catch (Exception ex)
             {
-                // The picture follows what the SETTING is, read back.
-                try { HeronApplication.SetAskToKeepIcon(HeronPermissions.AsksBeforeKeeping()); }
-                catch { /* the icon is the lesser problem; report the real one */ }
+                HeronApplication.WatchKeepGrant();
 
                 HeronApplication.Log("Ask to Keep toggle failed: " + ex);
                 message = "Could not change whether Revit asks Keep or Discard, so it is as it " +

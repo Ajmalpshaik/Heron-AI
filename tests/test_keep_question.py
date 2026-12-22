@@ -475,8 +475,15 @@ def switch():
           "a window that could not be drawn is asked again plainly, never taken as an answer")
     check(before(toggle, "HeronKeepGrant.Session.End()", "HeronPermissions.SetAsksBeforeKeeping(!asks)"),
           "flipping it ends a job's grant first - off and on again is how the modeller takes one back")
-    check("HeronApplication.SetAskToKeepIcon(now);" in toggle,
-          "the picture follows the setting written")
+    check(toggle.count("HeronApplication.WatchKeepGrant();") == 2
+          and before(toggle, "HeronPermissions.SetAsksBeforeKeeping(!asks)",
+                     "HeronApplication.WatchKeepGrant();"),
+          "whether a grant is held is looked at again after it, and after a failure")
+    # THE FOUR SWITCHES' RIBBON BUTTONS LEFT WITH D-150: nothing may paint one.
+    check(not re.search(r"\b(?:Write|Admin|Publish|AskToKeep)Button\b|SetWriteIcon|"
+                        r"SetAdminIcon|SetPublishIcon|SetAskToKeepIcon",
+                        application + commands),
+          "and no code is left painting a ribbon button that is not there")
     raw_commands = read(COMMANDS) or ""
     check('"Ask to Keep switch set to "' in raw_commands
           and '"Ask to Keep toggle: offered, declined. Still on."' in raw_commands,
@@ -565,8 +572,15 @@ def grant():
     check("askedAgain" in ask, "a box up despite a grant says why")
     ended = NOTE_SUITE.body_of(executor, "private static void GrantEnded(")
     check("if (HeronKeepGrant.Ends(decided)) GrantEnded(decided, grantedAt);" in under
-          and "HeronApplication.Log(" in ended and "RepaintAskToKeep()" in ended,
-          "a grant another chat or model ended is logged and taken off the ribbon at once")
+          and "HeronApplication.Log(" in ended and "HeronApplication.WatchKeepGrant()" in ended,
+          "a grant another chat or model ended is logged and no longer watched at once")
+    check("HeronApplication.WatchKeepGrant();" in give,
+          "and one just given is watched, so its ten quiet minutes are counted")
+    watch = NOTE_SUITE.body_of(code(APPLICATION), "internal static void WatchKeepGrant(")
+    check(re.search(r"_keepGrantHeld = HeronPermissions\.AsksBeforeKeeping\(\)\s*"
+                    r"&& HeronKeepGrant\.Session\.Active\(DateTime\.UtcNow\);", watch) is not None
+          and "HeronKeepGrant.Session.Give(" not in watch,
+          "watched while the question is on and a grant is held - and looking never gives one")
 
     print("\n11. the reply says it was kept without asking, under the grant given at HH:MM")
     verdict = NOTE_SUITE.body_of(executor, "string WithVerdict(")
@@ -601,11 +615,12 @@ def grant():
           and "application.Idling -= OnIdling;" in application,
           "Idling is watched for the grant's ten minutes, and let go at shutdown")
     idling = NOTE_SUITE.body_of(application, "private static void OnIdling(")
-    check(idling.lstrip("{ \n").startswith("if (!_keepGrantPainted) return;"),
-          "with no grant shown, Idling costs one test of a bool")
+    check(idling.lstrip("{ \n").startswith("if (!_keepGrantHeld) return;"),
+          "with no grant held, Idling costs one test of a bool")
     check(before(idling, "HeronKeepGrant.Session.Active(", "HeronKeepGrant.Session.End()")
-          and "RepaintAskToKeep()" in idling,
-          "past ten minutes it ends the grant and the button stops saying it is held")
+          and "HeronKeepGrant.EndedLine(HeronKeepGrant.EndedIdle, ended)" in idling
+          and "WatchKeepGrant()" in idling,
+          "past ten minutes it ends the grant, logs it and stops watching it")
     closing = NOTE_SUITE.body_of(application, "private static void OnDocumentClosing(")
     check("HeronKeepGrant.Session.HeldFor(RevitOperations.DocumentKey(closing))" in closing
           and "HeronKeepGrant.Session.End()" in closing,

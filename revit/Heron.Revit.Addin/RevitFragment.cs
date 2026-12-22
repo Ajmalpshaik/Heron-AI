@@ -1830,20 +1830,20 @@ namespace Heron.Revit.Addin
         }
 
         /// <summary>
-        /// A grant ended inside a run: logged, and taken off the ribbon at once.
+        /// A grant ended inside a run: logged, and no longer watched.
         /// Nothing when there was none to end.
         /// </summary>
         private static void GrantEnded(string why, string grantedAt)
         {
             if (grantedAt == null) return;
             HeronApplication.Log(HeronKeepGrant.EndedLine(why, grantedAt));
-            HeronApplication.RepaintAskToKeep();
+            HeronApplication.WatchKeepGrant();
         }
 
         /// <summary>
         /// D-138: the modeller pressed the third link and the change was kept,
         /// so this chat's next changes to this model are kept without the box.
-        /// The ribbon says so until the grant ends.
+        /// Heron's Settings says so until the grant ends.
         /// </summary>
         private static void GiveTheGrant(string client, string grantKey, string name)
         {
@@ -1853,7 +1853,7 @@ namespace Heron.Revit.Addin
                     + HeronKeepGrant.Session.GrantedAt + " by the modeller, on '"
                     + RevitDispatcher.Clean(name) + "', to chat " + client + ".");
             }
-            HeronApplication.RepaintAskToKeep();
+            HeronApplication.WatchKeepGrant();
         }
 
         /// <summary>The most ids sent for one list named in `sendIds` (D-158).</summary>
