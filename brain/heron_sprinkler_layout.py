@@ -210,14 +210,6 @@ def spaces_asked(said):
     return ";".join(parts)
 
 
-def heads_by_level(data):
-    """{level: [heads IN its rooms]} - what Apply's read-back compares against."""
-    out = {}
-    for r in rooms(data):
-        out.setdefault(r["level"], []).extend(r["heads"])
-    return out
-
-
 # --- what the page asks -------------------------------------------------------
 
 def hazard_classes(standard):
