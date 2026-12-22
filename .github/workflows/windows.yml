@@ -28,9 +28,8 @@ name: Windows
 # folder, the window, the refusal from inside Claude, the wait for Revit to
 # close. A green run here is not an install and must never be reported as one.
 #
-# THIS IS NOT THE GATES FILE. brain/heron_qa.py parses
-# .github/workflows/gates.yml alone to decide which checks a change needs; it
-# does not read this one, so nothing here invents a gate. Read the long comment
+# THIS IS NOT THE GATES FILE. Which checks a change needs is
+# .github/workflows/gates.yml's; nothing here adds one. Read the long comment
 # at the top of gates.yml before moving any step there.
 #
 # EXIT 3 IS NOT A PASS (tests/README.md). Every suite here must exit 0. This

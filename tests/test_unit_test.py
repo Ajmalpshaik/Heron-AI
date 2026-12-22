@@ -266,8 +266,7 @@ def main():
         for one in FAILURES:
             print("  FAILED  %s" % one)
         return 1
-    print("\nThe sweep runs, and it does not judge. That is "
-          "HERON-DEV-QA-016's.")
+    print("\nThe sweep runs, and it does not judge.")
     return 0
 
 

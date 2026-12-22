@@ -15,30 +15,24 @@ name: Gates
 # feet. That is what proving against a model is for.
 #
 # ----------------------------------------------------------------------------
-# THIS FILE IS READ BY CODE. ADDING A GATE HERE MAKES IT BLOCK A CHANGE.
+# THIS FILE IS THE LIST. ADDING A GATE HERE MAKES IT BLOCK A CHANGE.
 # ----------------------------------------------------------------------------
 #
-# brain/heron_qa.py, required(), parses this file: every place it says the
-# word python followed by a path under tools/ is a check a CHANGE must report
-# before it is accepted. So a step added here is required from that moment,
-# with no edit to that module.
+# (Two modules used to parse this file: one listed the gates a RELEASE needed,
+# removed on 2026-11-24 by D-199, and brain/heron_qa.py the checks a CHANGE
+# needed, removed on 2026-12-22 by D-251. Nothing called either: this job is
+# what decides. The first one's test was also what noticed a gate LEAVING this
+# file, and for a month nothing did.)
 #
-# (A second reader, the one that listed the gates a RELEASE needed, was removed
-# with its test on 2026-11-24 by D-199. Its test was also what noticed a gate
-# LEAVING this file, and for a month nothing did.)
-#
-# tests/test_ci_gates.py PINS THE LIST AGAIN: it names the gates of the first
+# tests/test_ci_gates.py READS THIS FILE AND PINS THE LIST: it names the gates of the first
 # job below, and fails if one leaves it, stops deciding its result, or arrives
 # without being named there. A gate leaving CI must be a test failure rather
 # than a quietly easier merge - so a gate added here is added there, in the
 # same change, and a gate taken away is a decision and not a tidy-up.
 #
-# PROSE IN THIS FILE THAT LOOKS LIKE AN INVOCATION COUNTS, comments included.
-# Spelling one out in a sentence invents a check nobody runs, and every change
-# is then refused for want of its result. Name a checker without the word
-# python in front of it, as this file does everywhere else, and nothing is
-# invented. That looseness is deliberate: an invented gate refuses a change; a
-# MISSED one lets an unchecked change through.
+# IT READS THE STEPS, NOT THE COMMENTS, and a gate counts only when its line is
+# nothing but the gate: piped, forgiven, put behind an `if` or only mentioned in
+# an echo, it reads as missing and that suite goes red.
 
 on:
   push:

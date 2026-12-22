@@ -15,9 +15,8 @@ name: Release
 # A rule written in YAML is a rule no test can reach, and this file is the one
 # place in the repository that cannot be run locally.
 #
-# THIS IS NOT THE GATES FILE, AND A TAG WAITS FOR NO GATE. brain/heron_qa.py
-# parses .github/workflows/gates.yml to decide which checks a change needs; it
-# does not read this one, and nothing here invents a gate. Nor does anything
+# THIS IS NOT THE GATES FILE, AND A TAG WAITS FOR NO GATE. Which checks a
+# change needs is .github/workflows/gates.yml's; nothing here adds one. Nor does anything
 # here ask whether gates.yml was green on the tagged commit - the module that
 # did was removed by D-199 (2026-11-24) - so the person who tags, and who
 # publishes the draft, looks at the Gates run for that commit first.
