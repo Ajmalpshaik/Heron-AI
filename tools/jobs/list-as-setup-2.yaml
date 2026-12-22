@@ -74,10 +74,12 @@ jobs:
     set:
       categoryName: Sections
       inViewOnly: "FloorPlan: M1"
+      view: "FloorPlan: M1"
       onSheetsOnly: true
     negative-set:
       categoryName: Sections
       inViewOnly: "FloorPlan: M1"
+      view: "FloorPlan: M1"
       onSheetsOnly: false
     expect: hidden
     note: >
