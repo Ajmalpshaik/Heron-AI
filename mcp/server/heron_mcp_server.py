@@ -182,7 +182,7 @@ from heron_server_core import (                             # noqa: E402
 # every tool, changes nothing a host is served. Every name is imported, used
 # here or not, so each is still this module's to read, as it was.
 from heron_fragment_values import (                         # noqa: E402,F401
-    _values_array, _ignored_lines, _provides_lines, _card_constants)
+    _values_array, _values_refusal, _ignored_lines, _provides_lines, _card_constants)
 from heron_pinned_model import (                            # noqa: E402,F401
     SESSION_READS, _reads_the_session, SESSION_SWITCHES, _switches_the_session,
     _aim_at_pin, _FRONT_SAID, _pin_and_front,
@@ -1724,6 +1724,9 @@ def _gate_steps(root, steps, dry_run):
         if needs is None:
             return None, None, ("'%s', a step of this change, could not be read with "
                                 "certainty, so nothing has been sent to Revit." % capability)
+        unread = _values_refusal(values)
+        if unread:
+            return None, None, "'%s', a step of this change: %s" % (capability, unread)
         given = _values_array(values)
         undeclared, _takeable = bridge.undeclared_values(given, needs)
         if undeclared:
@@ -1829,6 +1832,13 @@ def revit_change(capability: str = "", values: str = "",
     # that starts within seconds of the last one ending is the same batch of
     # calls, and what it already printed is not printed again.
     started = time.monotonic()
+
+    # A LINE OF `values` THAT CANNOT BE READ IS REFUSED BY NAME, before anything
+    # is looked up or sent - never dropped, which wrote half a note and said it
+    # held (row 5b-2226). The other two doors ask the same.
+    unread = _values_refusal(values)
+    if unread:
+        return _ended("refused", unread)
 
     matched = ""
     if not (capability or "").strip() and (request or "").strip():
@@ -2671,7 +2681,6 @@ def _apply_change(capability, pairs, identity=None, still=None):
     values, through _change - the one body revit_change uses - under the same
     lock every tool call holds. Called from the page's thread, never the
     chat's."""
-    values = NEWLINE.join("%s=%s" % (name, value) for name, value in pairs)
     started, clock = time.strftime("%H:%M:%S"), time.time()
     with _revit_lock:
         # RE-CHECKED ONCE REVIT IS OURS: the chat may have changed the same
@@ -2690,6 +2699,10 @@ def _apply_change(capability, pairs, identity=None, still=None):
         # `_through` - never guessed from the answer's first line.
         out = {}
         try:
+            # Written so that `_values_array` reads each back exactly - several
+            # lines and quote marks too (heron_commands.value_line, row 5b-2226).
+            values = NEWLINE.join(brain.commands().value_line(name, value)
+                                  for name, value in pairs)
             reply = _through(revit_change, reply_out=out, origin="companion")(capability, values)
         except Exception as error:                   # noqa: BLE001 - said on the page
             _note("companion_apply", started, time.time() - clock, error=error)
@@ -3540,6 +3553,10 @@ def revit_read(capability: str = "", values: str = "",
     # D-01 holds: the host decides what the words mean; Heron keeps no
     # glossary (the owner, 2026-11-28), and a word the host is not sure of is
     # host.chat's - looked up, then asked about, never guessed (D-33, D-34).
+    unread = _values_refusal(values)
+    if unread:
+        return _ended("refused", unread)
+
     matched = ""
     if not (capability or "").strip() and (request or "").strip():
         capability, handed_back = _by_words(request, "revit_read", values)
@@ -3786,6 +3803,10 @@ def revit_show(capability: str = "", values: str = "", expect_from: str = "",
     #     touching it - the owner's answer to Q-65, D-124 - so a capability
     #     that takes linkName runs here like any other. Changing anything in a
     #     link is still Article 7's.
+    unread = _values_refusal(values)
+    if unread:
+        return _ended("refused", unread)
+
     matched = ""
     if not (capability or "").strip() and (request or "").strip():
         capability, handed_back = _by_words(request, "revit_show", values)
@@ -4373,6 +4394,9 @@ def revit_offer_settings(capability: str, values: str) -> str:
                 "marked companion: settings, or it takes the selection. Nothing was offered."
                 % capability)
     needs = bridge.fragment_needs(bridge.card_path(_repo_root(), folder, "fragment.yaml"))
+    unread = _values_refusal(values)
+    if unread:
+        return "%s Nothing was offered." % unread
     supplied = _values_array(values)
     undeclared, _takeable = bridge.undeclared_values(supplied, needs or [])
     given = set(v["name"] for v in supplied)
@@ -5967,7 +5991,9 @@ def _contract_lines(capability, separator=True, notes=True):
     if separator:
         out.append("")
         out.append("  A NEWLINE separates one value from the next. A SEMICOLON "
-                   "does not - it belongs to the value it sits inside.")
+                   "does not - it belongs to the value it sits inside. A value of "
+                   "several lines goes in double quotes, closed at the end of its "
+                   "last line.")
     if elsewhere:
         out.append("  %d other need(s) come from the model, the selection or "
                    "the fragment before it. You do not supply those."
@@ -7481,6 +7507,9 @@ def heron_commands(action: str = "list", name: str = "", capability: str = "",
     refusal = bridge.risk_refusal(root, folder)
     if refusal:
         return ("'%s' is not saved as a button: %s\nNothing was saved." % (capability, refusal))
+    unread = _values_refusal(values)
+    if unread:
+        return "%s Nothing was saved." % unread
     needs = bridge.fragment_needs(card)
     # READ OR CHANGE IS THE READ DOOR'S OWN CEILING (heron_tools.door_refusal):
     # what revit_read would take goes through it, everything else through
@@ -7565,7 +7594,11 @@ def _checklist_checks(checks):
         if values is None or values == "":
             check["values"] = []
         elif isinstance(values, str):
-            check["values"] = [{"name": v["name"], "value": v["value"]} for v in _values_array(values)]
+            try:
+                check["values"] = [{"name": v["name"], "value": v["value"]}
+                                   for v in _values_array(values)]
+            except ValueError as why:
+                raise ValueError("Check %d: its values could not be read whole - %s." % (number, why))
         elif isinstance(values, dict):
             check["values"] = [{"name": str(k), "value": _checklist_value(v, number)}
                                for k, v in values.items()]
