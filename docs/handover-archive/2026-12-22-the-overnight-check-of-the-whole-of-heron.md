@@ -47,4 +47,7 @@ session is [session_01XqSwbdEMfwthisnLxfEsoS](https://claude.ai/code/session_01X
    before the merge first.
 2. The Revit runs, Group [TU](../needs-checking/group-tu.md) first: it holds what could have lost work.
 3. The ten agent proofs, on the owner's PC ([#2123](https://github.com/Ajmalpshaik/Heron-AI/issues/2123)).
-4. The files read only in part: `python tools/review-ledger.py` lists them.
+4. **What was not read.** Every live tool, the add-in, the server and the installer were. Most of the Python files
+   in `tests/`, the retired tools, and most of the registers and decisions were not; the job files in
+   `tools/jobs/` were checked by a script. `python tools/review-ledger.py` gives the balance, and lists the files
+   read in part.
