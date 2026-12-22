@@ -74,24 +74,27 @@ contract:
     - name: offsetMm
       type: double
       source: request
-    # VERSION 2, from DIMENSION_WALL_OPENINGS. true also draws an overall
-    # string twice the offset out, first face to last - the two-tier string a
-    # plan uses. It needs an offset: at 0 it is not drawn, and the line says
-    # why. Absent binds false (row 5b-227), version 1 exactly.
+    # true also draws an overall string twice the offset out, first face to
+    # last - the two-tier string a plan uses. It needs an offset: at 0 it is
+    # not drawn, and the line says why. Left out is false.
+    # HISTORY. VERSION 2, from DIMENSION_WALL_OPENINGS: "true also draws
+    # an...". Absent binds false (row 5b-227), version 1 exactly.
     - name: withOverall
       type: bool
       source: request
       optional: true
-    # VERSION 2, from DIMENSION_WALL_OPENINGS. Which side of a WALL the strings
-    # go, direction along, in a plan: right or left of the wall as drawn (its
-    # location line, start to end); outside, away from the rooms - a room or
-    # space found 300 mm clear of one face and not the other; with rooms on
-    # both sides or neither, an Exterior wall type's own exterior face, any
-    # other wall the side farther from the middle of the walls joined to it,
-    # only on a tie its exterior face; inside the opposite. Left out ("keep")
-    # is version 1's placement exactly. Named, only walls are strung; a side
-    # it does not know, with another direction, or outside a plan, is refused
-    # whole and nothing is drawn. DIMENSION_WALL_OPENINGS's blank side was
+    # Which side of a WALL the strings go, direction along, in a plan: right
+    # or left of the wall as drawn (its location line, start to end); outside,
+    # away from the rooms - a room or space found 300 mm clear of one face and
+    # not the other; with rooms on both sides or neither, an Exterior wall
+    # type's own exterior face, any other wall the side farther from the
+    # middle of the walls joined to it, only on a tie its exterior face;
+    # inside the opposite. Left out, they go where direction and offset put
+    # them. Named, only walls are strung; a side it does not know, with
+    # another direction, or outside a plan, is refused whole and nothing is
+    # drawn.
+    # HISTORY. VERSION 2, from DIMENSION_WALL_OPENINGS. Left out ("keep") is
+    # version 1's placement exactly. DIMENSION_WALL_OPENINGS's blank side was
     # right of the wall as drawn - `right` here.
     - name: side
       type: string

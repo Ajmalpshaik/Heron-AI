@@ -165,48 +165,57 @@ contract:
       type: Document
       source: ambient
     - name: includeLinks
-      # D-59. THE MODELLER DECIDES, JOB BY JOB, and absent means host only -
-      # which is what this fragment did before and what its proof measured.
-      # `optional: true` is what lets it be left out: the binder refuses an
-      # absent request need unless it is a bool marked optional, which binds
-      # false (HeronBindingNote.AbsentValue, FRAGMENT-ISSUES row 5b-227).
+      # True looks in the linked models too. THE MODELLER DECIDES, JOB BY JOB;
+      # left out means the open model only.
+      # HISTORY. D-59. THE MODELLER DECIDES, JOB BY JOB, and absent means host
+      # only - which is what this fragment did before and what its proof
+      # measured. `optional: true` is what lets it be left out: the binder
+      # refuses an absent request need unless it is a bool marked optional,
+      # which binds false (HeronBindingNote.AbsentValue, FRAGMENT-ISSUES row
+      # 5b-227).
       type: bool
       source: request
       optional: true
-    # VERSION 7, from CHECK_DATUMS_AGAINST_LINK. Which link placement to
-    # check against: its full name as Manage Links shows it ("Arch.rvt : 1 :
-    # location <Not Shared>"), any part of it ("Arch"), or "only" for the one
-    # placement this model has. A part matching two placements, or none, is
-    # refused with every placement named, never picked. Naming one reads that
-    # link whatever `includeLinks` says. LEFT OUT, NOTHING IS NAMED - not
-    # "only", as it was on the retired card: with `includeLinks` every link
-    # file placed once is checked and a file placed twice is refused until
-    # one copy is named (D-207); without it no link is read (D-59).
+    # Which link placement to check against: its full name as Manage Links
+    # shows it ("Arch.rvt : 1 : location <Not Shared>"), any part of it
+    # ("Arch"), or "only" for the one placement this model has. A part
+    # matching two placements, or none, is refused with every placement named,
+    # never picked. Naming one reads that link whatever `includeLinks` says.
+    # Left out, nothing is named: with `includeLinks` every link file placed
+    # once is checked and a file placed twice is refused until one copy is
+    # named; without it no link is read.
+    # HISTORY. VERSION 7, from CHECK_DATUMS_AGAINST_LINK. LEFT OUT, NOTHING IS
+    # NAMED - not "only", as it was on the retired card: with `includeLinks`
+    # every link file placed once is checked and a file placed twice is
+    # refused until one copy is named (D-207); without it no link is read
+    # (D-59).
     - name: linkName
       type: string
       source: request
       optional: true
       absent: ""
-    # Version 7, from CHECK_DATUMS_AGAINST_LINK. "grids", "levels" or "both"
-    # - what the link check compares. Left out, both. Anything else refuses
-    # the check, never the level heights above it.
+    # "grids", "levels" or "both" - what the link check compares. Left out,
+    # both. Anything else refuses the check, never the level heights above it.
+    # HISTORY. Version 7, from CHECK_DATUMS_AGAINST_LINK.
     - name: datums
       type: string
       source: request
       optional: true
       absent: both
-    # Version 7, from CHECK_DATUMS_AGAINST_LINK. How far apart counts as
-    # aligned, in mm - a grid's distance square to the grid here, a level's
-    # height, an arc's centre and radius - and the "same height" of a linked
-    # level's line in `linkedMatches`. Left out, 0.5. 0 or less is refused.
+    # How far apart counts as aligned, in mm - a grid's distance square to the
+    # grid here, a level's height, an arc's centre and radius - and the "same
+    # height" of a linked level's line in `linkedMatches`. Left out, 0.5. 0 or
+    # less is refused.
+    # HISTORY. Version 7, from CHECK_DATUMS_AGAINST_LINK.
     - name: toleranceMm
       type: double
       source: request
       optional: true
       absent: "0.5"
-    # Version 7, from CHECK_DATUMS_AGAINST_LINK. How far a straight grid may
-    # turn and still be aligned, in degrees. Left out, 0.01 - which moves the
-    # far end of a 60 m grid 10.5 mm. Above 0 and below 90.
+    # How far a straight grid may turn and still be aligned, in degrees. Left
+    # out, 0.01 - which moves the far end of a 60 m grid 10.5 mm. Above 0 and
+    # below 90.
+    # HISTORY. Version 7, from CHECK_DATUMS_AGAINST_LINK.
     - name: angleToleranceDeg
       type: double
       source: request

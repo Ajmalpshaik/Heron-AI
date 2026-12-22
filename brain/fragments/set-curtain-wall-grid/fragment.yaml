@@ -179,15 +179,18 @@ contract:
   needs:
     - name: doc
       type: Document
-    # A curtain wall TYPE BY NAME - "Curtain Wall: Storefront", or "Storefront"
-    # when no other wall type is called that - or, since version 3, a curtain
-    # SYSTEM type: "Curtain System: Heron JM 1500". A STRING, matched in the
-    # fragment among wall types and curtain system types by the add-in's own
-    # rule (D-54) - the name exactly, or "Family: Type" - because the add-in
-    # has no binder for a curtain system type; CREATE_CURTAIN_SYSTEM matches
-    # its own the same way. A bare name both kinds share is refused naming
-    # both; a basic or stacked wall type is refused here, by name. The same
-    # need name as version 2, so its proof's values still bind. NOT
+    # A curtain wall TYPE BY NAME - "Curtain Wall: Storefront", or
+    # "Storefront" when no other wall type is called that - or a curtain
+    # SYSTEM type: "Curtain System: Heron JM 1500". A bare name both kinds
+    # share is refused naming both; a basic or stacked wall type is refused
+    # here, by name.
+    # HISTORY. A curtain wall TYPE BY NAME - "Curtain Wall: Storefront", or
+    # "Storefront" when no other wall type is called that - or, since version
+    # 3, a curtain SYSTEM type: A STRING, matched in the fragment among wall
+    # types and curtain system types by the add-in's own rule (D-54) - the
+    # name exactly, or "Family: Type" - because the add-in has no binder for a
+    # curtain system type; CREATE_CURTAIN_SYSTEM matches its own the same way.
+    # The same need name as version 2, so its proof's values still bind. NOT
     # `wallType`: CREATE_WALL takes that name, and a proof that draws the wall
     # first binds every writing step from one set of values - the two would be
     # forced to be the same type.
@@ -200,29 +203,32 @@ contract:
     # system type, grid 1 layout, grid 1 spacing, grid 2 layout, grid 2
     # spacing. A key left out is left as it was. Layouts: none, fixed
     # distance, maximum spacing, minimum spacing (fixed number is refused -
-    # see the purpose). Spacings: millimetres, digits only.
-    #
-    # VERSION 4: MAY BE LEFT OUT, for a call that sets only mullions. Left out
-    # it is read as ";" - the binder's own reading of an empty table - and the
-    # grid is left exactly as it is; `grid` and `mullions` both left out is
-    # refused, "Nothing was named to change".
+    # see the purpose). Spacings: millimetres, digits only. It may be left out
+    # for a call that sets only mullions, and the grid is left exactly as it
+    # is. `grid` and `mullions` both left out is refused, "Nothing was named
+    # to change".
+    # HISTORY. VERSION 4: MAY BE LEFT OUT, for a call that sets only mullions.
+    # Left out it is read as ";" - the binder's own reading of an empty table
+    # - and the grid is left exactly as it is;
     - name: grid
       type: IDictionary<string, string>
       source: request
       optional: true
       absent: ';'
-    # VERSION 4, from SET_CURTAIN_WALL_MULLIONS - its `mullions`, word for
-    # word. Position=mullion type, SEMICOLONS between - "vertical interior=
+    # Position=mullion type, SEMICOLONS between - "vertical interior=
     # Rectangular Mullion: 50 x 150mm; horizontal border 2=none". Positions:
     # vertical interior, vertical border 1, vertical border 2, horizontal
     # interior, horizontal border 1, horizontal border 2 - and, for a curtain
     # system type, grid 1 interior, grid 1 border 1, grid 1 border 2 and the
     # same three for grid 2. A position left out keeps what it has; "none"
     # takes its mullions off; a blank is refused. A mullion type is "Family:
-    # Type" or the bare type name when unique, compared exactly. A mullion
-    # type's name cannot hold a semicolon - Revit forbids one in any type name
-    # - so the separator never cuts a name in two. Left out (";", an empty
-    # table) the mullions are left exactly as they are.
+    # Type" or the bare type name when unique, compared exactly. Left out, the
+    # mullions are left exactly as they are.
+    # HISTORY. VERSION 4, from SET_CURTAIN_WALL_MULLIONS - its `mullions`,
+    # word for word. A mullion type's name cannot hold a semicolon - Revit
+    # forbids one in any type name - so the separator never cuts a name in
+    # two. Left out (";", an empty table) the mullions are left exactly as
+    # they are.
     - name: mullions
       type: IDictionary<string, string>
       source: request

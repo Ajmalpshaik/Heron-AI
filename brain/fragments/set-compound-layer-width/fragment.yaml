@@ -72,35 +72,41 @@ contract:
       type: int
       source: request
     - name: widthMm
-      # MILLIMETRES. 0 leaves the width as it is (version 2; version 1 refused
-      # it). A negative width is refused.
+      # MILLIMETRES. 0 leaves the width as it is. A negative width is refused.
+      # HISTORY. 0 leaves the width as it is (version 2; version 1 refused
+      # it).
       type: double
       source: request
     - name: material
-      # Version 2. A material's NAME, as the project already holds it. BLANK
-      # LEAVES IT AS IT IS; "<By Category>" or "none" clears it. A name the
-      # project does not hold is refused, naming the closest it does - nothing
-      # is ever made here. A string and not a Material, because a Material
-      # cannot be left blank: an absent or unbindable value stops the call.
-      # VERSION 3: optional - left out it is "keep", read as blank.
+      # A material's NAME, as the project already holds it. BLANK LEAVES IT AS
+      # IT IS; "<By Category>" or "none" clears it. A name the project does
+      # not hold is refused, naming the closest it does. Left out is blank.
+      # HISTORY. Version 2. A name the project does not hold is refused,
+      # naming the closest it does - nothing is ever made here. A string and
+      # not a Material, because a Material cannot be left blank: an absent or
+      # unbindable value stops the call. VERSION 3: optional - left out it is
+      # "keep", read as blank.
       type: string
       source: request
       optional: true
       absent: keep
     - name: layerFunction
-      # Version 2. Structure, Substrate, Thermal/Air Layer (or Insulation),
-      # Finish 1, Finish 2, Membrane Layer or Structural Deck - the dialog's
-      # words or the API's, the [n] optional. BLANK LEAVES IT. With layerIndex
-      # -1 it FINDS the layer and is not written. VERSION 3: optional - left
-      # out it is "keep", read as blank; "keep" typed is read as blank too.
+      # Structure, Substrate, Thermal/Air Layer (or Insulation), Finish 1,
+      # Finish 2, Membrane Layer or Structural Deck - the dialog's words or
+      # the API's, the [n] optional. BLANK LEAVES IT. With layerIndex -1 it
+      # FINDS the layer and is not written. Left out is blank.
+      # HISTORY. Version 2. VERSION 3: optional - left out it is "keep", read
+      # as blank; "keep" typed is read as blank too.
       type: string
       source: request
       optional: true
       absent: keep
     - name: checkOnly
-      # Version 2. Compare the layer with the values given and change nothing.
-      # Absent is false, so a caller of version 1 changes the layer as before
-      # (HeronBindingNote.AbsentValue - only an optional bool may be left out).
+      # Compare the layer with the values given and change nothing. Left out
+      # is false.
+      # HISTORY. Version 2. Absent is false, so a caller of version 1 changes
+      # the layer as before (HeronBindingNote.AbsentValue - only an optional
+      # bool may be left out).
       type: bool
       source: request
       optional: true

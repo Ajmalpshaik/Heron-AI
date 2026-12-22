@@ -230,13 +230,13 @@ contract:
     - name: elements
       type: IList<Element>
     # A parameter's name, Name for the element's own name, Text for what a
-    # text note says, or Family for the loaded family behind what is handed
-    # in (version 8) - one family, renamed everywhere. The text notes of one view: run
-    # FILTER_ELEMENTS_BY_CATEGORY with category=Text Notes and
-    # inViewOnly=<the view> first, then this with
-    # expect_from="filter-elements-by-category". Read the wording first with
-    # READ_ELEMENT_PARAMETERS parameterName=Text, and type the words to
-    # replace exactly as it shows them.
+    # text note says, or Family for the loaded family behind what is handed in
+    # - one family, renamed everywhere. The text notes of one view: run
+    # FILTER_ELEMENTS_BY_CATEGORY with category=Text Notes and inViewOnly=<the
+    # view> first, then this with expect_from="filter-elements-by-category".
+    # Read the wording first with READ_ELEMENT_PARAMETERS parameterName=Text,
+    # and type the words to replace exactly as it shows them.
+    # HISTORY. Family is version 8.
     - name: field
       type: string
       source: request
@@ -244,36 +244,41 @@ contract:
       type: string
       source: request
     # replace: the words to look for. prefix or suffix: the words to add. set
-    # (text notes, and field Family since version 8): the note's whole new
-    # wording, or the family's whole new name. format (text notes
-    # only): what to set, joined with ';', each with its paragraphs - numbers
-    # 2-4; bold 1 - and no word is changed. In a note's words \r ends a
-    # paragraph, \v is a Shift+Enter line break and \\ is one backslash - the
-    # marks READ_ELEMENT_PARAMETERS shows a note in. Each value is one line,
-    # so two paragraphs are typed text=First paragraph\rSecond paragraph
+    # (text notes, and field Family): the note's whole new wording, or the
+    # family's whole new name. format (text notes only): what to set, joined
+    # with ';', each with its paragraphs - numbers 2-4; bold 1 - and no word
+    # is changed. In a note's words \r ends a paragraph, \v is a Shift+Enter
+    # line break and \\ is one backslash - the marks READ_ELEMENT_PARAMETERS
+    # shows a note in. Each value is one line, so two paragraphs are typed
+    # text=First paragraph\rSecond paragraph
+    # HISTORY. set on field Family is version 8.
     - name: text
       type: string
       source: request
     # replace: the words that go in their place, with the same \r, \v and \\
     # marks as text on a text note. format: the paragraphs for an instruction
-    # that names none - 2-11, first, last or all.
-    # VERSION 12: may be left out. Mode set, prefix and suffix do not read it;
-    # format reads it as the paragraphs ("" = every one); mode replace
-    # REFUSES a left-out replacement - write replacement=(nothing) to delete
-    # the matches (an empty value of an optional need is read as left out by
-    # the binder, row 5b-1320, so "typed empty" cannot say it; found in TO3n).
+    # that names none - 2-11, first, last or all. It may be left out. Mode
+    # set, prefix and suffix do not read it; format reads it as the paragraphs
+    # ("" = every one); mode replace REFUSES a left-out replacement - write
+    # replacement=(nothing) to delete the matches.
+    # HISTORY. VERSION 12: may be left out. Mode set, prefix and suffix do not
+    # read it; format reads it as the paragraphs ("" = every one); mode
+    # replace REFUSES a left-out replacement - write replacement=(nothing) to
+    # delete the matches (an empty value of an optional need is read as left
+    # out by the binder, row 5b-1320, so "typed empty" cannot say it; found in
+    # TO3n).
     - name: replacement
       type: string
       source: request
       optional: true
       absent: "(left out)"
-    # VERSION 10 (row 5b-1221, D-145) - only when a LEVEL is renamed: yes
-    # renames the plan and ceiling views that carry its name as well, no the
-    # level alone. Revit asks that question when a level's name is written, and
-    # the add-in gives it this answer for this one job; every other dialog is
-    # still declined. Left out: a run that would rename a level is refused,
-    # NOTHING renamed, naming this input. SET_PARAMETER_VALUES_BY_ID's input of
-    # the same name, the same dialog.
+    # Only when a LEVEL is renamed: yes renames the plan and ceiling views
+    # that carry its name as well, no the level alone. Left out: a run that
+    # would rename a level is refused, NOTHING renamed, naming this input.
+    # HISTORY. VERSION 10 (row 5b-1221, D-145). Revit asks that question when
+    # a level's name is written, and the add-in gives it this answer for this
+    # one job; every other dialog is still declined.
+    # SET_PARAMETER_VALUES_BY_ID's input of the same name, the same dialog.
     - name: renameViews
       type: string
       source: request

@@ -154,15 +154,19 @@ contract:
     - name: views
       type: IList<View>
       source: request
-    # 1 : N as the number N. Optional since version 4: left out it is 0,
-    # which asks for no scale and touches none.
+    # 1 : N as the number N. Left out it is 0, which asks for no scale and
+    # touches none.
+    # HISTORY. Optional since version 4: left out it is 0, which asks for no
+    # scale and touches none.
     - name: scale
       type: int
       source: request
       optional: true
       absent: 0
-    # Coarse, Medium or Fine. Optional since version 4: left out it reads
-    # `keep`, and the detail level is not touched.
+    # Coarse, Medium or Fine. Left out it reads `keep`, and the detail level
+    # is not touched.
+    # HISTORY. Optional since version 4: left out it reads `keep`, and the
+    # detail level is not touched.
     - name: detailLevel
       type: string
       source: request
@@ -172,33 +176,36 @@ contract:
     # Edges, Consistent Colors, Realistic, Realistic with Edges, and Textures
     # (2024 on) - or Revit's own name for a style, such as HLR or FlatColors.
     # Spaces and capitals do not matter. Not Ray Trace: Revit will not let a
-    # tool set it.
-    # Optional since version 4: left out it reads `keep`, untouched.
+    # tool set it. Left out it reads `keep`, untouched.
+    # HISTORY. Optional since version 4: left out it reads `keep`, untouched.
     - name: visualStyle
       type: string
       source: request
       optional: true
       absent: keep
-    # VERSION 4, from SET_VIEW_PHASE. The phase each view shows, by its name
-    # - "New Construction" - resolved to the Phase. One that is not a Phase
-    # in this model is refused before anything is written. Left out it reads
-    # `none`, InvalidElementId: the phase is not touched.
+    # The phase each view shows, by its name - "New Construction" - resolved
+    # to the Phase. One that is not a Phase in this model is refused before
+    # anything is written. Left out it reads `none`: the phase is not touched.
+    # HISTORY. VERSION 4, from SET_VIEW_PHASE. Left out it reads `none`,
+    # InvalidElementId: the phase is not touched.
     - name: phaseId
       type: ElementId
       source: request
       optional: true
       absent: none
-    # VERSION 4, from SET_VIEW_PHASE. The phase filter - "Show Complete" -
-    # checked to be a Phase Filter the same way. Left out: untouched.
+    # The phase filter - "Show Complete" - checked to be a Phase Filter the
+    # same way. Left out: untouched.
+    # HISTORY. VERSION 4, from SET_VIEW_PHASE.
     - name: phaseFilterId
       type: ElementId
       source: request
       optional: true
       absent: none
-    # VERSION 4, from SET_VIEW_RANGE. A plan's top, cut plane and bottom
-    # offsets in millimetres from the level each plane is measured from -
-    # "2300". Each left out reads `keep`, and that plane is not touched. Text,
-    # because the binder has no way to leave a number out.
+    # A plan's top, cut plane and bottom offsets in millimetres from the level
+    # each plane is measured from - "2300". Each left out reads `keep`, and
+    # that plane is not touched.
+    # HISTORY. VERSION 4, from SET_VIEW_RANGE. Text, because the binder has no
+    # way to leave a number out.
     - name: topMm
       type: string
       source: request
@@ -214,10 +221,11 @@ contract:
       source: request
       optional: true
       absent: keep
-    # VERSION 5. Architectural, Structural, Mechanical, Electrical, Plumbing
-    # or Coordination - Revit's own words in the Properties palette, capitals
-    # and spaces ignored. Set on a view, or on a VIEW TEMPLATE, the one
-    # property a template is accepted for here. Left out it reads `keep`.
+    # Architectural, Structural, Mechanical, Electrical, Plumbing or
+    # Coordination - Revit's own words in the Properties palette, capitals and
+    # spaces ignored. Set on a view, or on a VIEW TEMPLATE, the one property a
+    # template is accepted for here. Left out it reads `keep`.
+    # HISTORY. VERSION 5.
     - name: discipline
       type: string
       source: request

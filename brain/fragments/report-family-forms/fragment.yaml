@@ -169,26 +169,30 @@ contract:
   needs:
     - name: doc
       type: Document
-    # "all", or kinds and sides with commas between - "void", "solid, revolve".
-    # VERSION 3 (row 5b-1312): or the forms' ids, the long UniqueIds the form
-    # tools give back, commas between - never mixed with kinds and sides.
-    # VERSION 2 (row 5b-488): may be left out, and is then read as "all" -
-    # every form. `optional: true` with `absent: all` is what lets it be left
-    # out (HeronBindingNote.DeclaredAbsent); the add-in reads the card's
-    # default exactly as a typed "all", and the binding note says "which not
-    # given - "all", the card's own default (optional)". Every call of a
-    # fixed-family build had typed which=all.
-    #
-    # VERSION 4 (2026-11-01): left out it binds "not named" - every form READ,
-    # as "all" reads, and NONE handed on as `elements`. SELECT_FAMILY_FORMS
-    # refused a call naming no form, so that a delete could never reach forms
-    # nobody named; this card read them all (row 5b-488). The safer rule is
-    # kept for what is handed on, and the read stays as the owner had it.
-    # "all" typed names every form and hands every one on.
-    #
-    # VERSION 5 (2026-11-11): also the 2D kinds - "2d", "detail line",
+    # "all", or kinds and sides with commas between - "void", "solid,
+    # revolve". Or the forms' ids, the UniqueIds the form tools give back,
+    # commas between - never mixed with kinds and sides. Left out, every form
+    # is READ and NONE handed on as `elements`. "all" typed names every form
+    # and hands every one on. Also the 2D kinds - "2d", "detail line",
     # "symbolic line", "line", "filled region", "masking region", "region",
-    # "nested" - and 2D elements' UniqueIds among the forms' ids.
+    # "nested" - and 2D elements' UniqueIds.
+    # HISTORY. VERSION 3 (row 5b-1312): or the forms' ids, the long UniqueIds
+    # the form tools give back, commas between - never mixed with kinds and
+    # sides. VERSION 2 (row 5b-488): may be left out, and is then read as
+    # "all" - every form. `optional: true` with `absent: all` is what lets it
+    # be left out (HeronBindingNote.DeclaredAbsent); the add-in reads the
+    # card's default exactly as a typed "all", and the binding note says
+    # "which not given - "all", the card's own default (optional)". Every call
+    # of a fixed-family build had typed which=all. VERSION 4 (2026-11-01):
+    # left out it binds "not named" - every form READ, as "all" reads, and
+    # NONE handed on as `elements`. SELECT_FAMILY_FORMS refused a call naming
+    # no form, so that a delete could never reach forms nobody named; this
+    # card read them all (row 5b-488). The safer rule is kept for what is
+    # handed on, and the read stays as the owner had it. "all" typed names
+    # every form and hands every one on. VERSION 5 (2026-11-11): also the 2D
+    # kinds - "2d", "detail line", "symbolic line", "line", "filled region",
+    # "masking region", "region", "nested" - and 2D elements' UniqueIds among
+    # the forms' ids.
     - name: which
       type: string
       source: request

@@ -66,27 +66,31 @@ contract:
     - name: viewType
       type: string
       source: request
-      # VERSION 3. Read as the Project Browser says it - spaces, hyphens,
-      # capitals and a plural ignored, "3D View" ThreeD, "Reflected Ceiling
-      # Plan" CeilingPlan, "Structural Plan" EngineeringPlan - or as the enum
-      # spells it. "", "any" or "all" is every type. Anything else is refused,
-      # nothing returned (row 5b-1474).
+      # Read as the Project Browser says it - spaces, hyphens, capitals and a
+      # plural ignored, "3D View" ThreeD, "Reflected Ceiling Plan"
+      # CeilingPlan, "Structural Plan" EngineeringPlan - or as the enum spells
+      # it. "", "any" or "all" is every type. Anything else is refused,
+      # nothing returned.
+      # HISTORY. VERSION 3. Anything else is refused, nothing returned (row
+      # 5b-1474).
     - name: nameContains
       type: string
       source: request
-    # VERSION 2, from FIND_UNPLACED_VIEWS. "unplaced" keeps the views on no
-    # sheet, "placed" the ones on a sheet; left out ("any"), both. On a sheet
-    # means a viewport, a schedule placement or a sheet's placed-view list
-    # shows it - a schedule is not placed through a viewport. Anything else is
-    # refused, nothing returned.
+    # "unplaced" keeps the views on no sheet, "placed" the ones on a sheet;
+    # left out ("any"), both. On a sheet means a viewport, a schedule
+    # placement or a sheet's placed-view list shows it - a schedule is not
+    # placed through a viewport. Anything else is refused, nothing returned.
+    # HISTORY. VERSION 2, from FIND_UNPLACED_VIEWS.
     - name: placement
       type: string
       source: request
       optional: true
       absent: any
-    # VERSION 2, from FIND_VIEWS_WITHOUT_TEMPLATE. true keeps only the views
-    # with no view template - sheets, schedules and legends left out, none
-    # takes one - the views on sheets first. Absent binds false (row 5b-227).
+    # true keeps only the views with no view template - sheets, schedules and
+    # legends left out, none takes one - the views on sheets first. Left out
+    # is false.
+    # HISTORY. VERSION 2, from FIND_VIEWS_WITHOUT_TEMPLATE: "true keeps only
+    # the...". Absent binds false (row 5b-227).
     - name: withoutTemplate
       type: bool
       source: request

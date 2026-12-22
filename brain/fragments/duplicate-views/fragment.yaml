@@ -63,34 +63,39 @@ contract:
     - name: elements
       type: IList<Element>
       optional: true
-    # Duplicate, WithDetailing or AsDependent - never a default. Optional
-    # since version 3: left out it reads `none`, no way at all, and every view
-    # handed in is named in notDuplicated and none is made - exactly what an
-    # unrecognised word always did. A template copy needs no option.
+    # Duplicate, WithDetailing or AsDependent - never a default. Left out,
+    # every view handed in is named in notDuplicated and none is made. A
+    # template copy needs no option.
+    # HISTORY. Optional since version 3: left out it reads `none`, no way at
+    # all, and every view handed in is named in notDuplicated and none is made
+    # - exactly what an unrecognised word always did.
     - name: duplicateOption
       type: string
       source: request
       optional: true
       absent: none
-    # VERSION 3, from CREATE_LEGEND_VIEW. The name for the copy when ONE view
-    # is copied, read back; with several copied it is not applied and
-    # RENAME_ELEMENTS is named. Never put on a template copy. Left out:
-    # `none`, Revit's own name.
+    # The name for the copy when ONE view is copied, read back; with several
+    # copied it is not applied and RENAME_ELEMENTS is named. Never put on a
+    # template copy. Left out: `none`, Revit's own name.
+    # HISTORY. VERSION 3, from CREATE_LEGEND_VIEW.
     - name: newName
       type: string
       source: request
       optional: true
       absent: none
-    # VERSION 3, from DUPLICATE_VIEW_TEMPLATE. true copies the view templates
-    # handed in with `elements`, through CopyElements. Left out it is false:
-    # a template handed in is refused, as version 2 refused it.
+    # true copies the view templates handed in with `elements`, through
+    # CopyElements. Left out it is false: a template handed in is refused.
+    # HISTORY. VERSION 3, from DUPLICATE_VIEW_TEMPLATE: "true copies the
+    # view...". Left out it is false: a template handed in is refused, as
+    # version 2 refused it.
     - name: copyTemplates
       type: bool
       source: request
       optional: true
-    # VERSION 3, from DUPLICATE_VIEW_TEMPLATE. A view template to copy, by
-    # name - "Mechanical Plan". One that is not a template in this model is
-    # refused with every template named. Left out: `none`.
+    # A view template to copy, by name - "Mechanical Plan". One that is not a
+    # template in this model is refused with every template named. Left out:
+    # `none`.
+    # HISTORY. VERSION 3, from DUPLICATE_VIEW_TEMPLATE.
     - name: templateName
       type: string
       source: request

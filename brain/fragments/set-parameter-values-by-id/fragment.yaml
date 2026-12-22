@@ -310,61 +310,68 @@ contract:
     # the first row narrows the search (Level=Level 14). Rows are separated by
     # ; and a ; | = or % inside a value is percent-encoded. A key matching no
     # element or several is refused for that row; the others are written.
-    # VERSION 4: types=yes on the first row looks among the TYPES in those
-    # categories - key=Type Name|in=Columns|types=yes;305mm Diameter|Material=
-    # Teak - and a parameter holding another element takes a material or a
-    # level by name, or a family type as Family: Type. VERSION 6: two shared
-    # parameters with one name are told apart by GUID - Equipment Tag
+    # types=yes on the first row looks among the TYPES in those categories -
+    # key=Type Name|in=Columns|types=yes;305mm Diameter|Material= Teak - and a
+    # parameter holding another element takes a material or a level by name,
+    # or a family type as Family: Type. Two shared parameters with one name
+    # are told apart by GUID - Equipment Tag
     # {e133774c-3f62-45f1-a0c6-7e6c6238380b} - as REPORT_PARAMETER_INVENTORY
-    # prints it. VERSION 8: a key with a * names EVERY element or type whose key
-    # matches it, ignoring case - * alone all of them - and the row's values go
-    # onto each, all or nothing for that row: key=Type Name|in=Air Terminals|
+    # prints it. A key with a * names EVERY element or type whose key matches
+    # it, ignoring case - * alone all of them - and the row's values go onto
+    # each, all or nothing for that row: key=Type Name|in=Air Terminals|
     # types=yes|Family Name=KDF Square Diffuser;*|Manufacturer=|URL= clears
     # both on every type of that family. A blank value writes empty text.
+    # HISTORY. types=yes is VERSION 4. VERSION 6: "Two shared parameters
+    # with...". VERSION 8: "A key with a...".
     - name: rows
       type: string
       source: request
       # Version 7: left out it reads "none", no rows - for a run from csvPath.
       optional: true
       absent: none
-    # VERSION 7, from IMPORT_PARAMETER_VALUES: a CSV to read the rows from -
-    # first column the element's id as Revit prints it (EXPORT_PARAMETERS_TO_CSV
-    # writes it as ElementId), then one column per parameter; a UniqueId column,
-    # if the file has one, must name the same element. Left out: "none", rows
-    # only. Given with rows, refused. A CSV goes in the session's scratch
-    # folder, never beside Heron or the model.
+    # A CSV to read the rows from - first column the element's id as Revit
+    # prints it (EXPORT_PARAMETERS_TO_CSV writes it as ElementId), then one
+    # column per parameter; a UniqueId column, if the file has one, must name
+    # the same element. Left out: "none", rows only. Given with rows, refused.
+    # A CSV goes in the session's scratch folder, never beside Heron or the
+    # model.
+    # HISTORY. VERSION 7, from IMPORT_PARAMETER_VALUES: "A CSV to read...".
     - name: csvPath
       type: string
       source: request
       optional: true
       absent: none
-    # VERSION 7, from IMPORT_PARAMETER_VALUES: "skip" or "clear" - what an
-    # EMPTY cell of the CSV means. ASKED, NO DEFAULT: one of the two deletes
-    # what somebody typed, so Heron never picks. Left out ("none") with a CSV,
-    # the run is refused before the file is read.
+    # "skip" or "clear" - what an EMPTY cell of the CSV means. Asked, never
+    # picked: one of the two deletes what somebody typed. Left out ("none")
+    # with a CSV, the run is refused before the file is read.
+    # HISTORY. VERSION 7, from IMPORT_PARAMETER_VALUES: ASKED, NO DEFAULT: one
+    # of the two deletes what somebody typed, so Heron never picks.
     - name: blankCells
       type: string
       source: request
       optional: true
       absent: none
-    # VERSION 3 (5b-610). The ONE face of every element written that stays
-    # where it is: outside - the face looking out of the building - or left,
-    # right, top, bottom, near or far of a named view, as "left of Section 3".
-    # The face is measured off the element before the write and after it, and
-    # the element is moved back by exactly the difference in the same undo
-    # entry; readBack says how far for each. Left out: "none" - version 2's run,
-    # unchanged. Any element, any parameter whose change moves a face.
+    # The ONE face of every element written that stays where it is: outside -
+    # the face looking out of the building - or left, right, top, bottom, near
+    # or far of a named view, as "left of Section 3". The face is measured off
+    # the element before the write and after it, and the element is moved back
+    # by exactly the difference in the same undo entry; readBack says how far
+    # for each. Left out: "none" - not held to any face. Any element, any
+    # parameter whose change moves a face.
+    # HISTORY. VERSION 3 (5b-610). Left out is "none" - version 2's run,
+    # unchanged.
     - name: keepFace
       type: string
       source: request
       optional: true
       absent: none
-    # VERSION 5 (5b-1221, D-145). Only for a LEVEL's name: yes renames the
-    # level and the plan and ceiling views that carry its name, no the level
-    # alone. `dialog:` names the one Revit dialog this answers, for this job
-    # only - HeronDialogRule.CallerAnswer holds which dialogs a caller may
-    # answer and with which words; anything else is refused before the run.
-    # Left out: "none", and a level's name is refused, naming this input.
+    # Only for a LEVEL's name: yes renames the level and the plan and ceiling
+    # views that carry its name, no the level alone. Left out: "none", and a
+    # level's name is refused, naming this input.
+    # HISTORY. VERSION 5 (5b-1221, D-145). `dialog:` names the one Revit
+    # dialog this answers, for this job only - HeronDialogRule.CallerAnswer
+    # holds which dialogs a caller may answer and with which words; anything
+    # else is refused before the run.
     - name: renameViews
       type: string
       source: request

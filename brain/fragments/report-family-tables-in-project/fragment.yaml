@@ -59,34 +59,38 @@ contract:
     - name: app
       type: Application
     # Narrows to families whose NAME contains this. Empty reads every loaded
-    # family, which on a real project is a long job. Version 2: optional - left
-    # out it binds "none", read as empty - and not read with a family in front.
+    # family, which on a real project is a long job. Left out it is empty. Not
+    # read with a family in front.
+    # HISTORY. Version 2: optional - left out it binds "none", read as empty -
+    # and not read with a family in front.
     - name: nameContains
       type: string
       source: request
       optional: true
       absent: none
     # Folder to write one CSV per table into, named <family>__<table>.csv.
-    # Empty reads without writing anything. Version 2: optional, "none" when
-    # left out.
+    # Empty reads without writing anything. Left out is empty.
+    # HISTORY. Version 2: optional, "none" when left out.
     - name: exportFolder
       type: string
       source: request
       optional: true
       absent: none
-    # VERSION 2, from REPORT_FAMILY_SIZE_TABLE: which table is read whole,
-    # when a family holds more than one. Left out it binds "none", read as
-    # empty - the first. A name the family has not got is refused with the
-    # ones it has.
+    # Which table is read whole, when a family holds more than one. Left out,
+    # the first. A name the family has not got is refused with the ones it
+    # has.
+    # HISTORY. VERSION 2, from REPORT_FAMILY_SIZE_TABLE: "Which table is
+    # read...". Left out it binds "none", read as empty - the first.
     - name: tableName
       type: string
       source: request
       optional: true
       absent: none
-    # VERSION 2, from REPORT_FAMILY_SIZE_TABLE: a file path to write the table
-    # read whole to, as CSV. Left out it binds "none" and writes nothing. It
-    # changes NOTHING in the model - and the exported file is the only place
-    # Revit states the header format an import must use.
+    # A file path to write the table read whole to, as CSV. Left out, nothing
+    # is written. It changes NOTHING in the model - and the exported file is
+    # the only place Revit states the header format an import must use.
+    # HISTORY. VERSION 2, from REPORT_FAMILY_SIZE_TABLE: "A file path to...".
+    # Left out it binds "none" and writes nothing.
     - name: exportTo
       type: string
       source: request

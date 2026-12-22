@@ -109,45 +109,53 @@ contract:
     - name: doc
       type: Document
     # The plan the lines are drawn in. Its level decides their height, so a
-    # view with no level of its own is refused. Version 2: left out for AREA
-    # lines, which go in the area plan named; a room or space line with no
-    # view is refused, as before.
+    # view with no level of its own is refused. Left out for AREA lines, which
+    # go in the area plan named; a room or space line with no view is refused.
+    # HISTORY. Version 2: left out for AREA lines, which go in the area plan
+    # named; a room or space line with no view is refused, as before.
     - name: view
       type: View
       source: request
       optional: true
     # A run: consecutive points make the lines. Plan position only - the
-    # view's level decides the height. Millimetres as typed, internal feet
-    # once the add-in has converted them (D-67). Version 2: may be left out
-    # for area lines traced or looped; a room or space line still needs two.
+    # view's level decides the height. Millimetres. May be left out for area
+    # lines traced or looped; a room or space line needs two.
+    # HISTORY. Millimetres as typed, internal feet once the add-in has
+    # converted them (D-67). Version 2: may be left out for area lines traced
+    # or looped; a room or space line still needs two.
     - name: points
       type: IList<XYZ>
       source: request
       optional: true
-    # VERSION 2, REQUIRED: room, space or area. Room separation lines bound
-    # rooms, space separation lines MEP spaces, area boundary lines areas;
-    # never inferred (version 1's asSpace, absent meaning room, is gone).
+    # REQUIRED: room, space or area. Room separation lines bound rooms, space
+    # separation lines MEP spaces, area boundary lines areas; never inferred.
+    # HISTORY. VERSION 2, REQUIRED: room, space or area. Room separation lines
+    # bound rooms, space separation lines MEP spaces, area boundary lines
+    # areas; never inferred (version 1's asSpace, absent meaning room, is
+    # gone).
     - name: lineKind
       type: string
       source: request
-    # VERSION 2, from CREATE_AREA_BOUNDARY_LINES. AREA LINES ONLY: the area
-    # plan they go in, as the Project Browser names it.
+    # AREA LINES ONLY: the area plan they go in, as the Project Browser names
+    # it.
+    # HISTORY. VERSION 2, from CREATE_AREA_BOUNDARY_LINES.
     - name: areaPlanName
       type: string
       source: request
       optional: true
       absent: none
-    # VERSION 2, from CREATE_AREA_BOUNDARY_LINES. AREA LINES ONLY: "inside",
-    # "outside" or "centre" - a line along every straight exterior wall on
-    # the plan's level at that face. Left out traces no walls.
+    # AREA LINES ONLY: "inside", "outside" or "centre" - a line along every
+    # straight exterior wall on the plan's level at that face. Left out traces
+    # no walls.
+    # HISTORY. VERSION 2, from CREATE_AREA_BOUNDARY_LINES.
     - name: traceWalls
       type: string
       source: request
       optional: true
       absent: none
-    # VERSION 2, from CREATE_AREA_BOUNDARY_LINES. AREA LINES ONLY: closed
-    # loops, "x,y; x,y; x,y | x,y; ..." in MILLIMETRES, each closed
-    # automatically. Left out draws no loops.
+    # AREA LINES ONLY: closed loops, "x,y; x,y; x,y | x,y; ..." in
+    # MILLIMETRES, each closed automatically. Left out draws no loops.
+    # HISTORY. VERSION 2, from CREATE_AREA_BOUNDARY_LINES.
     - name: loopsMm
       type: string
       source: request

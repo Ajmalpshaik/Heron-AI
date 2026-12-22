@@ -179,15 +179,17 @@ contract:
   needs:
     - name: doc
       type: Document
-    # VERSION 2. Parameter names, comma separated - "Mark, Type Mark, Fire
-    # Rating, Department". Capitals and extra spaces are forgiven; at most 12,
-    # more refuses the fill part naming the limit. Left out it is "none"
-    # (`absent: none`, HeronBindingNote.DeclaredAbsent), and an empty value is
-    # the same (EmptyMeansAbsent): nothing is counted and fill is null - the
-    # answer version 1 gave, plus that key. So a parameter called "None" cannot
-    # be asked for. "Mark" and "Type Mark" are read through ALL_MODEL_MARK and
-    # ALL_MODEL_TYPE_MARK, READ_ELEMENT_TABLE's rule, so they answer in a Revit
-    # of any language.
+    # Parameter names, comma separated - "Mark, Type Mark, Fire Rating,
+    # Department". Capitals and extra spaces are forgiven; at most 12, more
+    # refuses the fill part naming the limit. Left out it is "none", and
+    # nothing is counted. A parameter called "None" cannot be asked for.
+    # HISTORY. VERSION 2. Left out it is "none" (`absent: none`,
+    # HeronBindingNote.DeclaredAbsent), and an empty value is the same
+    # (EmptyMeansAbsent): nothing is counted and fill is null - the answer
+    # version 1 gave, plus that key. So a parameter called "None" cannot be
+    # asked for. "Mark" and "Type Mark" are read through ALL_MODEL_MARK and
+    # ALL_MODEL_TYPE_MARK, READ_ELEMENT_TABLE's rule, so they answer in a
+    # Revit of any language.
     - name: parameters
       type: string
       source: request

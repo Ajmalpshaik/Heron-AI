@@ -32,17 +32,20 @@ contract:
   needs:
     - name: doc
       type: Document
-    # The word `selected` - everything selected in Revit - or, from version 2,
-    # element ids typed as Revit shows them: digits only, comma separated -
-    # "8453537, 8453556". Each is matched as TEXT in the model being read;
-    # one that names nothing there refuses the whole call, naming it. Typed
-    # ids are taken on a READ only - read `named` before a change uses them.
-    # Since 2026-12-18 (row 5b-2276) the add-in's binder also takes a typed
-    # id written as the long unique id the family form tools print -
-    # "921d522a-...-00001944" - looked up by itself; a number and a unique id
-    # naming one element refuse the call. This card's C# and contract did not
-    # move, so its version and proof stand for this code; binding a unique id
-    # in Revit is owed in NEEDS-CHECKING Group TE (TE4 to TE6b).
+    # The word `selected` - everything selected in Revit - or element ids
+    # typed as Revit shows them: digits only, comma separated - "8453537,
+    # 8453556". Each is matched as TEXT in the model being read; one that
+    # names nothing there refuses the whole call, naming it. Typed ids are
+    # taken on a READ only - read `named` before a change uses them. A long
+    # unique id the family form tools print is taken too; a number and a
+    # unique id naming one element refuse the call.
+    # HISTORY. Typed ids are version 2. Since 2026-12-18 (row 5b-2276) the
+    # add-in's binder also takes a typed id written as the long unique id the
+    # family form tools print - "921d522a-...-00001944" - looked up by itself;
+    # a number and a unique id naming one element refuse the call. This card's
+    # C# and contract did not move, so its version and proof stand for this
+    # code; binding a unique id in Revit is owed in NEEDS-CHECKING Group TE
+    # (TE4 to TE6b).
     - name: elementIds
       type: IList<ElementId>
       source: request

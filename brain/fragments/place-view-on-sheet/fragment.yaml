@@ -119,19 +119,24 @@ contract:
     - name: doc
       type: Document
     - name: sheetId
-      # The sheet, by its NUMBER. Version 2 lets it be left out: when an
-      # oldViewId is named, left out means EVERY sheet the old view is on.
-      # Placing still needs it, and is refused in notDone without one.
+      # The sheet, by its NUMBER. When an oldViewId is named, left out means
+      # EVERY sheet the old view is on. Placing still needs it, and is refused
+      # in notDone without one.
+      # HISTORY. Version 2 lets it be left out: when an oldViewId is named,
+      # left out means EVERY sheet the old view is on.
       type: ElementId
       source: request
       optional: true
       absent: none
     - name: views
-      # Placing: the views to put on the sheet - schedules among them since
-      # version 4, each placed as a schedule is. Replacing: the ONE new view.
-      # Version 3 review fix: OPTIONAL - left out it is an empty list
+      # Placing: the views to put on the sheet, schedules among them.
+      # Replacing: the ONE new view. Left out, the views are taken from
+      # `elements`. Named, they ALWAYS win.
+      # HISTORY. Placing: the views to put on the sheet - schedules among them
+      # since version 4, each placed as a schedule is. Version 3 review fix:
+      # OPTIONAL - left out it is an empty list
       # (HeronBindingNote.AbsentValue's IList<View> case), and the views are
-      # then taken from `elements`. Named, they ALWAYS win.
+      # then taken from `elements`.
       type: IList<View>
       source: request
       optional: true
@@ -144,33 +149,39 @@ contract:
       type: IList<Element>
       optional: true
     - name: at
-      # Version 4: for a VIEW the point is its viewport's CENTRE; for a
-      # SCHEDULE it is the schedule's TOP-LEFT CORNER - it hangs from there.
-      # Placing: the point on the sheet, in mm, for ONE view (version 3);
-      # several views go on a grid and the point is not used - `layout` says
-      # so. Left out, or 0,0,0, one view goes to the middle of the sheet.
-      # Replacing: an offset in mm from where the old view sat - left out,
-      # or 0,0,0, is exactly there.
+      # For a VIEW the point is its viewport's CENTRE; for a SCHEDULE it is
+      # the schedule's TOP-LEFT CORNER - it hangs from there. Placing: the
+      # point on the sheet, in mm, for ONE view; several views go on a grid
+      # and the point is not used - `layout` says so. Left out, or 0,0,0, one
+      # view goes to the middle of the sheet. Replacing: an offset in mm from
+      # where the old view sat - left out, or 0,0,0, is exactly there.
+      # HISTORY. Version 4: "For a VIEW the...". Placing: the point on the
+      # sheet, in mm, for ONE view (version 3); several views go on a grid and
+      # the point is not used - `layout` says so.
       type: XYZ
       source: request
       optional: true
       absent: 0,0,0
     - name: oldViewId
-      # Version 2. The view to take OFF the sheets - the new view goes where it
-      # is. Left out, or none, is the placing job exactly as version 1 did.
+      # The view to take OFF the sheets - the new view goes where it is. Left
+      # out, or none, is the placing job.
+      # HISTORY. Version 2. Left out, or none, is the placing job exactly as
+      # version 1 did.
       type: ElementId
       source: request
       optional: true
       absent: none
-    # VERSION 5. Split each schedule placed: "3" equal segments, or heights in
-    # mm "200, 150", top first. Left out ("none"): no split, version 4.
+    # Split each schedule placed: "3" equal segments, or heights in mm "200,
+    # 150", top first. Left out ("none"): no split.
+    # HISTORY. VERSION 5. Left out ("none"): no split, version 4.
     - name: splitInto
       type: string
       source: request
       optional: true
       absent: none
-    # VERSION 5. Which segment of a split schedule to place: "2" (1 the top
-    # one) or "all" side by side. Left out ("none"): version 4's call.
+    # Which segment of a split schedule to place: "2" (1 the top one) or "all"
+    # side by side. Left out ("none"): no split.
+    # HISTORY. VERSION 5. Left out ("none"): version 4's call.
     - name: segment
       type: string
       source: request

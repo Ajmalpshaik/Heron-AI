@@ -125,50 +125,59 @@ contract:
     - name: elements
       type: IList<Element>
     - name: against
-      # VERSION 4: MAY BE LEFT OUT - "none", an empty set. With no `against`
-      # and includeLinks not set, THIS MODEL is searched (as includeHost),
-      # which is SELECT_TOUCHING's one-element-against-the-model job.
+      # It may be left out. With no `against` and includeLinks not set, THIS
+      # MODEL is searched, as includeHost does.
+      # HISTORY. VERSION 4: MAY BE LEFT OUT - "none", an empty set. With no
+      # `against` and includeLinks not set, THIS MODEL is searched (as
+      # includeHost), which is SELECT_TOUCHING's one-element-against-the-model
+      # job.
       type: ICollection<ElementId>
       source: request
       optional: true
       absent: none
     - name: includeLinks
-      # D-59. THE MODELLER DECIDES, JOB BY JOB, and absent means host only -
-      # which is what this fragment did before and what its proof measured.
-      # `optional: true` is what lets it be left out: the binder refuses an
-      # absent request need unless it is a bool marked optional, which binds
-      # false (HeronBindingNote.AbsentValue, FRAGMENT-ISSUES row 5b-227).
+      # True looks in the linked models too. THE MODELLER DECIDES, JOB BY JOB;
+      # left out means the open model only.
+      # HISTORY. D-59. THE MODELLER DECIDES, JOB BY JOB, and absent means host
+      # only - which is what this fragment did before and what its proof
+      # measured. `optional: true` is what lets it be left out: the binder
+      # refuses an absent request need unless it is a bool marked optional,
+      # which binds false (HeronBindingNote.AbsentValue, FRAGMENT-ISSUES row
+      # 5b-227).
       type: bool
       source: request
       optional: true
-    # VERSION 3. What is looked for in the links and, with includeHost, in
-    # this model. Left out: "building" - version 2's walls, floors, roofs,
-    # ceilings, columns, beams, foundations and stairs. "all" is every model
-    # category but rooms, spaces, areas and link instances. Or names as
-    # Visibility/Graphics shows them, or API names - "Walls, Air Terminals",
-    # OST_Walls - comma separated. One name this model does not know reads
-    # NOTHING and says which. A STRING ON PURPOSE: the binder refuses a blank
-    # IList<BuiltInCategory> and has no word for "all" (row 5b-481's reason).
+    # What is looked for in the links and, with includeHost, in this model.
+    # Left out: "building" - walls, floors, roofs, ceilings, columns, beams,
+    # foundations and stairs. "all" is every model category but rooms, spaces,
+    # areas and link instances. Or names as Visibility/Graphics shows them, or
+    # API names - "Walls, Air Terminals", OST_Walls - comma separated. One
+    # name this model does not know reads NOTHING and says which.
+    # HISTORY. VERSION 3. "building" - version 2's walls, floors, roofs,
+    # ceilings, columns, beams, foundations and stairs. A STRING ON PURPOSE:
+    # the binder refuses a blank IList<BuiltInCategory> and has no word for
+    # "all" (row 5b-481's reason).
     - name: categories
       type: string
       source: request
       optional: true
       absent: building
-    # VERSION 3. true also searches THIS model, with `categories` and the
-    # same solid test, the elements handed in left out. Lines only, in
-    # passedThrough and comparison - `clashes` stays `against`'s. Absent is
-    # false. It exists because `against` takes the selection or nothing.
+    # true also searches THIS model, with `categories` and the same solid
+    # test, the elements handed in left out. Lines only, in passedThrough and
+    # comparison - `clashes` stays `against`'s. Absent is false.
+    # HISTORY. VERSION 3: "true also searches THIS...". It exists because
+    # `against` takes the selection or nothing.
     - name: includeHost
       type: bool
       source: request
       optional: true
-    # VERSION 3. A LENGTH parameter on each element - instance first, then its
-    # type; a Length, or one Revit shows in a length unit, as a duct's Width
-    # (a Duct Size) - compared with the thickness of everything it passes
-    # through.
-    # Left out: "none" - nothing compared. Two parameters by the name read
-    # NOT READ (D-54 s3, 5b-203); one that is not a length is named, never
-    # compared.
+    # A LENGTH parameter on each element - instance first, then its type; a
+    # Length, or one Revit shows in a length unit, as a duct's Width (a Duct
+    # Size) - compared with the thickness of everything it passes through.
+    # Left out: "none" - nothing compared. Two parameters by the name read NOT
+    # READ; one that is not a length is named, never compared.
+    # HISTORY. VERSION 3. Two parameters by the name read NOT READ (D-54 s3,
+    # 5b-203); one that is not a length is named, never compared.
     - name: compareParameter
       type: string
       source: request

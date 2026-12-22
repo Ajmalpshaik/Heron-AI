@@ -179,74 +179,79 @@ contract:
       type: XYZ
       source: request
     - name: toLevels
-      # Version 2. Level names, comma separated, as Revit spells them - case
-      # and extra spaces forgiven - or "A..B" for every level from A to B by
-      # height. BLANK COPIES BY THE OFFSET, as version 1. The order given is the
-      # order of the turn. A name the model does not have refuses the call.
-      # Version 6: LEFT OUT IS BLANK (row 5b-1949) - an offset copy is asked
-      # with `offset` alone.
+      # Level names, comma separated, as Revit spells them - case and extra
+      # spaces forgiven - or "A..B" for every level from A to B by height.
+      # BLANK COPIES BY THE OFFSET. The order given is the order of the turn. A name the model does not have refuses the call. Left out
+      # is blank.
+      # HISTORY. Version 2. Version 6: LEFT OUT IS BLANK (row 5b-1949) - an
+      # offset copy is asked with `offset` alone.
       type: string
       source: request
       optional: true
       absent: ""
     - name: turnDegrees
-      # Version 2. Degrees each level's copy turns more than the one before,
-      # anticlockwise in plan; negative turns clockwise. Blank or 0 is no turn.
-      # Given without toLevels it is refused rather than ignored. Version 6:
-      # left out is blank.
+      # Degrees each level's copy turns more than the one before,
+      # anticlockwise in plan; negative turns clockwise. Blank or 0 is no
+      # turn. Given without toLevels it is refused rather than ignored. Left
+      # out is blank.
+      # HISTORY. Version 2. Left out since version 6.
       type: string
       source: request
       optional: true
       absent: ""
     - name: turnCentreMm
-      # Version 2. The plan point the copies turn about, "x, y" in MILLIMETRES.
-      # Blank is the middle of the originals' box in plan. Version 6: left out
-      # is blank.
+      # The plan point the copies turn about, "x, y" in MILLIMETRES. Blank is
+      # the middle of the originals' box in plan. Left out is blank.
+      # HISTORY. Version 2. Left out since version 6.
       type: string
       source: request
       optional: true
       absent: ""
     - name: toWorkset
-      # Version 3. Which workset the copies go on, in a workshared model.
-      # "source" - each copy on its own original's workset ("same", "own" and
-      # "original" say the same); a user workset's name - every copy on it,
-      # case and extra spaces forgiven, and a name in double quotes is always a
-      # name; "active" - Revit's own way, every copy on the active workset.
-      # A named workset is made the active one for the copy and the active
-      # workset put back after - Revit's own place for copies; "source" gives
-      # each copy its original's Workset value, as SET_ELEMENT_WORKSET writes.
-      # LEFT OUT IS "active": version 2 exactly, no workset read or written.
-      # Anything but "active" in a model that is not workshared, a name it has
-      # no user workset for, or a workset closed in this session, refuses the
-      # call.
+      # Which workset the copies go on, in a workshared model. "source" - each
+      # copy on its own original's workset ("same", "own" and "original" say
+      # the same); a user workset's name - every copy on it, case and extra
+      # spaces forgiven, and a name in double quotes is always a name;
+      # "active" - Revit's own way, every copy on the active workset. Left out
+      # it is "active". Anything but "active" in a model that is not
+      # workshared, a name it has no user workset for, or a workset closed in
+      # this session, refuses the call.
+      # HISTORY. Version 3. A named workset is made the active one for the
+      # copy and the active workset put back after - Revit's own place for
+      # copies; "source" gives each copy its original's Workset value, as
+      # SET_ELEMENT_WORKSET writes. LEFT OUT IS "active": version 2 exactly,
+      # no workset read or written.
       type: string
       source: request
       optional: true
       absent: active
-    # VERSION 4, from ARRAY_ELEMENTS. How many there are AFTERWARDS, the
-    # original included - 8 is the original and 7 copies, as Revit's own array
-    # counts. Left out: 2, one copy, version 3 exactly. 1 or less is refused.
-    # By the offset only; onto levels anything but 2 is refused.
+    # How many there are AFTERWARDS, the original included - 8 is the original
+    # and 7 copies, as Revit's own array counts. Left out: 2, one copy. 1 or
+    # less is refused. By the offset only; onto levels anything but 2 is
+    # refused.
+    # HISTORY. VERSION 4, from ARRAY_ELEMENTS. Left out is version 3 exactly.
     - name: count
       type: int
       source: request
       optional: true
       absent: '2'
-    # VERSION 4. The pitch in MILLIMETRES between one copy and the next. Given,
-    # `offset` is a DIRECTION only - normalised, its length ignored. Left out
-    # ("none"): `offset` is the step itself.
+    # The pitch in MILLIMETRES between one copy and the next. Given, `offset`
+    # is a DIRECTION only - normalised, its length ignored. Left out ("none"):
+    # `offset` is the step itself.
+    # HISTORY. VERSION 4.
     - name: spacingMm
       type: string
       source: request
       optional: true
       absent: none
-    # VERSION 5, from ARRAY_ELEMENTS_RADIAL. Degrees to copy ROUND A POINT -
-    # 360 for a full circle, 90 for a quarter; negative goes clockwise. Given,
-    # `count` positions in all, the original the first, about a vertical axis
-    # through turnCentreMm (required). A full circle divides by the count, a
-    # part sweep by the count less one. More than 360, with toLevels,
-    # turnDegrees, spacingMm or a non-zero offset, or with no centre, refused.
-    # Left out ("none"): version 4 exactly.
+    # Degrees to copy ROUND A POINT - 360 for a full circle, 90 for a quarter;
+    # negative goes clockwise. Given, `count` positions in all, the original
+    # the first, about a vertical axis through turnCentreMm (required). A full
+    # circle divides by the count, a part sweep by the count less one. More
+    # than 360, with toLevels, turnDegrees, spacingMm or a non-zero offset, or
+    # with no centre, refused. Left out it is "none": no turn round a point.
+    # HISTORY. VERSION 5, from ARRAY_ELEMENTS_RADIAL. Left out ("none"):
+    # version 4 exactly.
     - name: sweepDegrees
       type: string
       source: request

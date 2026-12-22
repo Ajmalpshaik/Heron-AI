@@ -224,14 +224,13 @@ contract:
     - name: uidoc
       type: UIDocument
     # Which elements: a category as Revit or the Properties palette names it -
-    # "Duct Connector", "Pipe Connector", "Extrusion", a nested family's name -
-    # or "all". Matched exactly first, case aside; failing that with spaces
+    # "Duct Connector", "Pipe Connector", "Extrusion", a nested family's name
+    # - or "all". Matched exactly first, case aside; failing that with spaces
     # ignored and a plural read as its singular, and refused when that loose
-    # match reaches two different sets of elements.
-    #
-    # VERSION 3: optional - left out it binds "none", not named this way. The
-    # elements are named ONE way a call: `category`, `forms`, or `family`
-    # with `type`; two ways together are refused.
+    # match reaches two different sets of elements. Left out it is "none", not
+    # named this way. The elements are named ONE way a call: `category`,
+    # `forms`, or `family` with `type`; two ways together are refused.
+    # HISTORY. VERSION 3: optional.
     - name: category
       type: string
       source: request
@@ -241,49 +240,57 @@ contract:
     # "Hydronic Supply", "Fire Protection Wet", "Fitting" - or "all". Every
     # classification Revit has is accepted but Undefined. Anything but "all"
     # leaves out every element that is not a connector of that system. A blank
-    # is refused, never read as "all".
-    # VERSION 3: optional, "none" when left out - which, with a category, is
-    # refused as a blank always was; with forms or a nested type it is not
+    # is refused, never read as "all". With forms= or a nested type it is not
     # wanted, and one given there is refused.
+    # HISTORY. VERSION 3: optional, "none" when left out - which, with a
+    # category, is refused as a blank always was; with forms or a nested type
+    # it is not wanted, and one given there is refused.
     - name: system
       type: string
       source: request
       optional: true
       absent: none
-    # VERSION 3, from LINK_FAMILY_FORM_PARAMETER and SET_FAMILY_FORM_MATERIAL:
     # PARTICULAR forms and nested copies, by the ids the form tools or
-    # PLACE_FAMILY_INSTANCES gave back (PLACE_NESTED_FAMILY until 2026-11-01),
-    # commas between - or `selected`, what is
-    # selected in this family's window. Anything that is not a form or a
-    # nested copy refuses the call. Optional, "none" when left out.
-    # VERSION 4: a detail line, a symbolic line, a filled or masking region
-    # and model text are accepted too, by the ids DRAW_FAMILY_DETAIL_LINES,
+    # PLACE_FAMILY_INSTANCES gave back, commas between - or `selected`, what
+    # is selected in this family's window. A detail line, a symbolic line, a
+    # filled or masking region, model text, a text note, a label and a
+    # reference point are accepted too. Anything else refuses the call by
+    # name. Each id is the element id Revit prints, 9659268, or the unique id.
+    # HISTORY. VERSION 3, from LINK_FAMILY_FORM_PARAMETER and
+    # SET_FAMILY_FORM_MATERIAL: PARTICULAR forms and nested copies, by the ids
+    # the form tools or PLACE_FAMILY_INSTANCES gave back (PLACE_NESTED_FAMILY
+    # until 2026-11-01), commas between - or `selected`, what is selected in
+    # this family's window. Anything that is not a form or a nested copy
+    # refuses the call. Optional, "none" when left out. VERSION 4: a detail
+    # line, a symbolic line, a filled or masking region and model text are
+    # accepted too, by the ids DRAW_FAMILY_DETAIL_LINES,
     # DRAW_FAMILY_SYMBOLIC_LINES and DRAW_FAMILY_FILLED_REGION gave back;
     # anything else still refuses the call by name. The name and the binding
-    # are version 3's, so a version 3 caller binds unchanged.
-    # VERSION 6: a reference point too, by the id PLACE_ADAPTIVE_POINTS gave
-    # back - for its Offset ("Offset=Tip Depth") off the plane it is hosted on.
-    # VERSION 7: each id may be the element id Revit prints, a number such as
-    # 9659268 (what REPORT_PARAMETER_INVENTORY and Select by ID show), or the
-    # unique id; digits alone are read as the element id.
-    # VERSION 9: a text note or a label too (any TextElement) - a title
-    # block's text whose Visible follows a Yes/No.
+    # are version 3's, so a version 3 caller binds unchanged. VERSION 6: a
+    # reference point too, by the id PLACE_ADAPTIVE_POINTS gave back - for its
+    # Offset ("Offset=Tip Depth") off the plane it is hosted on. VERSION 7:
+    # each id may be the element id Revit prints, a number such as 9659268
+    # (what REPORT_PARAMETER_INVENTORY and Select by ID show), or the unique
+    # id; digits alone are read as the element id. VERSION 9: a text note or a
+    # label too (any TextElement) - a title block's text whose Visible follows
+    # a Yes/No.
     - name: forms
       type: string
       source: request
       optional: true
       absent: none
-    # VERSION 3, from LINK_NESTED_TYPE_PARAMETER: a nested family's name, as
-    # loaded into this family, for its TYPE parameters. Given with `type`.
-    # Optional, "none" when left out.
+    # A nested family's name, as loaded into this family, for its TYPE
+    # parameters. Given with `type`.
+    # HISTORY. VERSION 3, from LINK_NESTED_TYPE_PARAMETER: "A nested family's
+    # name,...". Optional, "none" when left out.
     - name: family
       type: string
       source: request
       optional: true
       absent: none
-    # VERSION 3, from LINK_NESTED_TYPE_PARAMETER: the nested type whose
-    # parameters are linked. Given with `family`. Optional, "none" when left
-    # out.
+    # The nested type whose parameters are linked. Given with `family`.
+    # HISTORY. VERSION 3, from LINK_NESTED_TYPE_PARAMETER: "The nested type
+    # whose...". Optional, "none" when left out.
     - name: type
       type: string
       source: request
@@ -291,10 +298,11 @@ contract:
       absent: none
     # Element parameter = family parameter, SEMICOLONS between -
     # "Flow=Actual_Supply_Air_Flow". "Flow=none" unlinks. The left name is the
-    # one in Properties, the right one the one in Family Types. VERSION 3: a
-    # form's Material may name a MATERIAL the family holds - "Material=Steel"
-    # SETS it - or "Material=by category" to put it back; a name that is both
-    # a family parameter and a material is refused. "none" still unlinks.
+    # one in Properties, the right one the one in Family Types. A form's
+    # Material may name a MATERIAL the family holds - "Material=Steel" SETS it
+    # - or "Material=by category" to put it back; a name that is both a family
+    # parameter and a material is refused. "none" still unlinks.
+    # HISTORY. VERSION 3: the material by name.
     - name: links
       type: IDictionary<string, string>
       source: request

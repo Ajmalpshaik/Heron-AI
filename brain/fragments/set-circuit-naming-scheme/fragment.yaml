@@ -87,14 +87,19 @@ contract:
       # make only: the circuit parameters in order, separated by ; - "panel;
       # circuit number". Revit's labels, or panel, circuit number (the circuit
       # naming index), load name, start slot (the slot index), circuit type,
-      # load classification, poles, rating, frame, voltage, phase, ways - the
+      # load classification, poles, rating, frame, voltage, phase, ways - or a
+      # project parameter of electrical circuits by its exact name. Where the
+      # word is one of Revit's AND the name of a project parameter bound to
+      # Electrical Circuits (capitals ignored), it is refused and asked:
+      # "revit: phase" for Revit's, "project: Phase" for the project
+      # parameter. Left out on make, refused - never guessed.
+      # HISTORY. Revit's labels, or panel, circuit number (the circuit naming
+      # index), load name, start slot (the slot index), circuit type, load
+      # classification, poles, rating, frame, voltage, phase, ways - the
       # parameters Revit takes in a scheme (row 5b-1660) - or a project
-      # parameter of electrical circuits by its exact name. Where the word is
-      # one of Revit's AND the name of a project parameter bound to Electrical
-      # Circuits (capitals ignored), it is refused and asked: "revit: phase" for
-      # Revit's, "project: Phase" - the exact name, bound to Electrical
-      # Circuits - for the project parameter (row 5b-1739). Left out on make,
-      # refused - never guessed.
+      # parameter of electrical circuits by its exact name. Phase" - the exact
+      # name, bound to Electrical Circuits - for the project parameter (row
+      # 5b-1739).
       type: string
       source: request
       optional: true

@@ -131,9 +131,11 @@ contract:
       type: bool
       source: request
     # true fills `record` - every value with its GUID, the location, the
-    # bounding box and the facing, as one string. Absent is false: the
-    # inventory alone, exactly as version 1. `optional: true` is what lets it
-    # be left out (HeronBindingNote.AbsentValue).
+    # bounding box and the facing, as one string. Left out is false: the
+    # inventory alone.
+    # HISTORY. Absent is false: the inventory alone, exactly as version 1.
+    # `optional: true` is what lets it be left out
+    # (HeronBindingNote.AbsentValue).
     - name: fullRecord
       type: bool
       source: request
@@ -144,38 +146,43 @@ contract:
       type: bool
       source: request
       optional: true
-    # VERSION 3. Element ids as Revit shows them, digits only, comma separated
-    # - "8453537, 8453556". Typed ids decide over the selection. Each is
-    # matched as TEXT against every element's own id in the model looked in,
-    # so no ElementId is built from a number; one that names nothing goes to
-    # `missing` and the rest are described. A STRING ON PURPOSE: the add-in's
-    # typed-id list (row 5b-441) refuses the whole call for one unknown id and
-    # looks only in the host. Left out: "none" - the selection is read.
+    # Element ids as Revit shows them, digits only, comma separated -
+    # "8453537, 8453556". Typed ids decide over the selection. One that names
+    # nothing goes to `missing` and the rest are described. Left out: "none" -
+    # the selection is read.
+    # HISTORY. VERSION 3. Each is matched as TEXT against every element's own
+    # id in the model looked in, so no ElementId is built from a number; one
+    # that names nothing goes to `missing` and the rest are described. A
+    # STRING ON PURPOSE: the add-in's typed-id list (row 5b-441) refuses the
+    # whole call for one unknown id and looks only in the host.
     - name: elementIds
       type: string
       source: request
       optional: true
       absent: none
-    # VERSION 3. The placed link whose OWN ids elementIds are - its id, or any
-    # part of its name ("Structural", "Structural.rvt"). Left out: "host" -
-    # this model. A link not loaded, or words matching two different linked
-    # models, look nothing up and say why. Read only with elementIds.
+    # The placed link whose OWN ids elementIds are - its id, or any part of
+    # its name ("Structural", "Structural.rvt"). Left out: "host" - this
+    # model. A link not loaded, or words matching two different linked models,
+    # look nothing up and say why. Read only with elementIds.
+    # HISTORY. VERSION 3.
     - name: linkName
       type: string
       source: request
       optional: true
       absent: host
-    # VERSION 3. The most characters `record` may hold. Past it, the last line
-    # names every element not written. Below 5000 it is raised to 5000.
+    # The most characters `record` may hold. Past it, the last line names
+    # every element not written. Below 5000 it is raised to 5000.
+    # HISTORY. VERSION 3.
     - name: maxChars
       type: int
       source: request
       optional: true
       absent: 60000
-    # VERSION 3. Comma-separated words; the record keeps a parameter whose
-    # name or built-in name holds any of them, ignoring case - "level, mark,
-    # offset". Left out: "all" - every parameter. The inventory in `findings`
-    # is not filtered.
+    # Comma-separated words; the record keeps a parameter whose name or
+    # built-in name holds any of them, ignoring case - "level, mark, offset".
+    # Left out: "all" - every parameter. The inventory in `findings` is not
+    # filtered.
+    # HISTORY. VERSION 3.
     - name: parameterFilter
       type: string
       source: request
