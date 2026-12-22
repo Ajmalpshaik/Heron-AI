@@ -136,7 +136,8 @@ namespace Heron.Installer.App
                                                releases,
                                                revit.RunningRevits(),
                                                installed,
-                                               files == null ? localBuilds : null);
+                                               files == null ? localBuilds : null,
+                                               revit.CouldNotLook);
 
             // THE CLAUDE TICK IS OFFERED ONLY BY THE SETUP'S ROUTE. That is the
             // installed Heron a modeller keeps; a checkout or an unzipped folder

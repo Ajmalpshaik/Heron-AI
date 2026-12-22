@@ -79,7 +79,37 @@ namespace Heron.Installer
             public bool TimedOut;
         }
 
+        /// <summary>
+        /// One question asked with -Command, whose answer Heron reads - a path
+        /// or JSON. UTF-8 AT BOTH ENDS: Windows PowerShell writes redirected
+        /// output in the console's old code page, so an Addins folder under a
+        /// user name outside ASCII came back damaged and Heron read as
+        /// installed nowhere. The command asks for UTF-8 with no mark in front,
+        /// which would break the JSON, and the streams are read as UTF-8 to
+        /// match - ProcessProgramRunner's rule for Python. A console that
+        /// refuses keeps its page, and an ASCII answer reads the same in both.
+        ///
+        /// ONLY HERE. A script run with -File writes in the console's page, so
+        /// Run below reads it as it always has. Not run on Windows yet.
+        /// </summary>
+        internal static Result Ask(string command, int timeoutSeconds)
+        {
+            return Run(new[]
+            {
+                "-Command",
+                "try { [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding $false } catch { }; "
+                + command
+            }, timeoutSeconds, new UTF8Encoding(false));
+        }
+
         internal static Result Run(IEnumerable<string> arguments, int timeoutSeconds)
+        {
+            return Run(arguments, timeoutSeconds, null);
+        }
+
+        /// <param name="reads">What both streams are read as, or null for the
+        /// console's own page.</param>
+        private static Result Run(IEnumerable<string> arguments, int timeoutSeconds, Encoding reads)
         {
             var start = new ProcessStartInfo
             {
@@ -89,6 +119,12 @@ namespace Heron.Installer
                 UseShellExecute = false,
                 CreateNoWindow = true,
             };
+
+            if (reads != null)
+            {
+                start.StandardOutputEncoding = reads;
+                start.StandardErrorEncoding = reads;
+            }
 
             // -NoProfile so a user's own profile cannot change what Heron's
             // scripts see. -ExecutionPolicy Bypass because the script being
@@ -272,6 +308,41 @@ namespace Heron.Installer
             return answer.Running;
         }
 
+        /// <summary>
+        /// Why nothing could be found out about this PC's Revits, or null when
+        /// it was. AN EMPTY LIST FROM InstalledReleases IS NOT "NO REVIT" WHILE
+        /// THIS HOLDS A SENTENCE: until 2026-12-22 it read so, and
+        /// heron-install --uninstall said Heron was not installed for any
+        /// Revit, exit 0, with the add-ins still there.
+        /// </summary>
+        public string CouldNotLook
+        {
+            get { return Standing() != null ? null : _whyNot; }
+        }
+
+        /// <summary>
+        /// CouldNotLook, or a Revit that is installed whose add-ins folder was
+        /// not found out - InstalledProductsOnDisk reads that as "not
+        /// installed", which is right for a tick box and is not a thing an
+        /// uninstall may say. Null when every folder was found.
+        /// </summary>
+        public string CouldNotLookForHeron
+        {
+            get
+            {
+                if (CouldNotLook != null) return CouldNotLook;
+
+                var without = new List<string>();
+                foreach (var release in Standing().Installed)
+                    if (string.IsNullOrEmpty(AddinsFolder(release))) without.Add(release);
+                return without.Count == 0 ? null
+                    : "Heron could not find out where Revit " + string.Join(", ", without.ToArray())
+                      + " keeps its add-ins, so it cannot tell whether Heron is there.";
+            }
+        }
+
+        private string _whyNot;
+
         private sealed class Answer
         {
             public string[] Installed = new string[0];
@@ -325,6 +396,7 @@ namespace Heron.Installer
             // install for the wrong reason. Caught, the folder is not found
             // out - null, which reads as not installed - and the deploy itself
             // then stops with the list's own sentence, before changing anything.
+            _whyNot = null;
             var command =
                 ". '" + script.Replace("'", "''") + "'; " +
                 "$found = @(Get-InstalledRevit); " +
@@ -333,8 +405,17 @@ namespace Heron.Installer
                 "@{ installed = $found; running = @(Get-RunningRevit); addins = $where } " +
                 "| ConvertTo-Json -Depth 4 -Compress";
 
-            var run = PowerShellRunner.Run(new[] { "-Command", command }, 60);
-            if (!run.Started || run.ExitCode != 0) return null;
+            var run = PowerShellRunner.Ask(command, 60);
+            if (!run.Started || run.ExitCode != 0)
+            {
+                var said = (run.Output ?? "").Trim();
+                _whyNot = "Heron could not find out which Revit is on this PC: Windows PowerShell "
+                        + (!run.Started ? "would not start."
+                           : run.TimedOut ? "did not answer in time."
+                           : "stopped before it answered.")
+                        + (said.Length == 0 || run.TimedOut ? "" : " (" + said + ")");
+                return null;
+            }
 
             try
             {
@@ -364,6 +445,8 @@ namespace Heron.Installer
             }
             catch (JsonException)
             {
+                _whyNot = "Heron could not find out which Revit is on this PC: Windows "
+                        + "PowerShell's answer could not be read.";
                 return null;
             }
         }
@@ -435,7 +518,7 @@ namespace Heron.Installer
                 ". '" + script.Replace("'", "''") + "'; " +
                 "Get-HeronFolder -Name '" + name.Replace("'", "''") + "'";
 
-            var run = PowerShellRunner.Run(new[] { "-Command", command }, 60);
+            var run = PowerShellRunner.Ask(command, 60);
             if (!run.Started)
             {
                 why = "PowerShell could not be started";

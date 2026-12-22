@@ -302,11 +302,16 @@ namespace Heron.Installer
         /// Leaving one tickable costs a refusal after the press - which is
         /// exactly where this stood before, so it is no worse than nothing.
         /// </param>
+        /// <param name="couldNotLook">
+        /// Why the PC's Revits could not be found out, or null when they were.
+        /// Said instead of "No Revit was found", which nobody knows then.
+        /// </param>
         public static InstallerScreen Build(ProductManifest manifest,
                                             IEnumerable<string> installedReleases,
                                             IEnumerable<RunningRevit> openRevits,
                                             IInstalledProducts installed,
-                                            IProductBuilds builds)
+                                            IProductBuilds builds,
+                                            string couldNotLook = null)
         {
             if (manifest == null) throw new ArgumentNullException("manifest");
 
@@ -320,6 +325,7 @@ namespace Heron.Installer
             screen.Releases = choices;
 
             screen.NothingFound = releases.Count > 0 ? null
+                : couldNotLook != null ? couldNotLook + " Nothing was changed - try again."
                 : "No Revit was found on this PC. Heron installs into Revit, so " +
                   "there is nothing for it to install into. Install Revit first, " +
                   "then run this again.";
