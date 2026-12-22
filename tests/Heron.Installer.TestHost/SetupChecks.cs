@@ -100,6 +100,47 @@ namespace Heron.Installer.TestHost
             check(ClaudeCodeEntry.ClientIdIn(null) == null && ClaudeCodeEntry.ClientIdIn("not json") == null,
                   "  and no file, or a damaged one, gives none rather than a guess");
 
+            // ANOTHER PROGRAM HOLDING CLAUDE'S SETTINGS. This runs after the
+            // add-in is in Revit, so a throw here closed the window on an
+            // install that had worked.
+            Console.WriteLine();
+            Console.WriteLine("  a settings file Windows will not open is said, never a crash");
+            var held = Path.Combine(Path.GetTempPath(), "heron-held-" + Guid.NewGuid().ToString("N"));
+            var configured = Environment.GetEnvironmentVariable("CLAUDE_CONFIG_DIR");
+            try
+            {
+                Directory.CreateDirectory(held);
+                Environment.SetEnvironmentVariable("CLAUDE_CONFIG_DIR", held);
+                var settings = ClaudeCodeEntry.SettingsPath();
+                File.WriteAllText(settings, added);
+
+                string left = null, unsaid = null;
+                ClaudeStep step = null;
+                using (new FileStream(settings, FileMode.Open, FileAccess.Read, FileShare.None))
+                {
+                    try
+                    {
+                        left = ClaudeCodeEntry.Withdraw(heron);
+                        step = ClaudeCodeEntry.Apply(heron);
+                    }
+                    catch (Exception e) { unsaid = e.GetType().Name; }
+                }
+                check(unsaid == null, "neither adding nor taking out throws" + (unsaid == null ? "" : ": " + unsaid));
+                check(names(left, new[] { "may still be there", settings, "claude mcp remove" }),
+                      "  taking out names the file and the command that does it by hand");
+                // A Claude open on the machine running this is refused first,
+                // and a developer's note is asked before that. Both are said.
+                check(step != null && !step.Added && names(step.Said, new[] { "NOT added" }),
+                      "  adding says it was NOT added: " + (step == null ? "nothing" : step.Said));
+                check(File.ReadAllText(settings) == added && Directory.GetFiles(held).Length == 1,
+                      "  and the file is as it was, with no second copy beside it");
+            }
+            finally
+            {
+                Environment.SetEnvironmentVariable("CLAUDE_CONFIG_DIR", configured);
+                try { Directory.Delete(held, true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+            }
+
             // A DEVELOPER'S PC - D-167, amended 2026-11-16: "for me only it will
             // from the project". The note is the Python side's; this reads it
             // by the same rule, against folders made here and nowhere else.

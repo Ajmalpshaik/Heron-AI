@@ -1,0 +1,113 @@
+heron-agent: HERON-REVIT-LNK-015
+heron-step: 17
+heron-status: DRAFT
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-DOC-075
+semantic-identity: "which elements are copy-monitored, and from which linked model"
+kind: action
+domain: revit.document
+capability: REPORT_COPY_MONITORED
+version: 1
+source: OFFICIAL
+risk: READ
+
+# WHY IT EXISTS - a comment, not `purpose`, because `purpose` is searched.
+# 2026-12-21: "which elements are copy-monitored, and from which link" reached
+# REPORT_LEVEL_ELEVATIONS by one route and COPY_ELEMENTS_BETWEEN_DOCUMENTS, a
+# write, right behind it.
+#
+# WRITTEN NEW, NOT WIDENED. REPORT_LEVEL_ELEVATIONS lists the copy-monitored
+# LEVELS AND GRIDS because it measures those two against their link - geometry a
+# wall, a column or a light fitting has not got. This answers for every
+# category and measures nothing. That card is PROVEN and stays the one for
+# datums.
+#
+# Setting up a monitor has no call in Revit's API, so no card makes one.
+#
+# READ ONLY - opens no transaction.
+purpose: >
+  Lists every element tied by Copy/Monitor - walls, columns, floors, levels,
+  grids, MEP fixtures - grouped by the link it is monitored from and by
+  category, with the levels and grids that are not monitored. Or only the
+  elements handed in, each named as monitored or not; or only one link.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    # The selection, read only when onlyThese is true.
+    - name: elements
+      type: IList<Element>
+      optional: true
+    # true asks about the elements handed in and nothing else. Left out, the
+    # whole model, whatever is selected.
+    - name: onlyThese
+      type: bool
+      source: request
+      optional: true
+      absent: "false"
+    # One link, by its name or the start of it. Left out, every link and this
+    # model itself.
+    - name: linkName
+      type: string
+      source: request
+      optional: true
+      absent: ""
+  provides:
+    - name: monitored
+      # ONE STRING, a line per link: how many of each category, by name and id.
+      role: result
+      type: string
+    - name: monitoredCount
+      role: result
+      type: int
+    - name: monitoredIds
+      # The same elements, to select.
+      role: result
+      type: IList<ElementId>
+    - name: notMonitored
+      # What was looked at and is not monitored: levels and grids, or each
+      # element handed in. The evidence it looked (D-52).
+      role: accounting
+      type: IList<string>
+    - name: looked
+      role: accounting
+      type: int
+    - name: unread
+      # Elements Revit would not answer for - in neither count (D-52).
+      role: accounting
+      type: int
+    - name: findings
+      type: IList<string>
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. Element.IsMonitoringLinkElement,
+  GetMonitoredLinkElementIds (link instance ids), IsMonitoringLocalElement and
+  GetMonitoredLocalElementIds are 2020 to 2027 with one signature each
+  (tools/api-surface --members, 2026-12-21). NOT SEEN IN REVIT: how long the
+  whole model takes on a large one.
+
+# ROUTING.
+#
+#   "which elements are copy-monitored and from which link" -> here
+#   "is this column copy-monitored"             -> here, onlyThese
+#   "check our grids and levels line up with the linked architect's model"
+#                                               -> REPORT_LEVEL_ELEVATIONS -
+#                                                  measured, datums only
+#   "copy the levels across from the link"      -> COPY_ELEMENTS_BETWEEN_
+#                                                  DOCUMENTS - a write
+#
+# These sentences were written by the agent that made the card on 2026-12-21,
+# not quoted from a modeller.
+utterances:
+  - which elements are copy-monitored and from which link
+  - is this column copy-monitored
+  - what is being monitored from the architect's link
+  - show me everything on Copy/Monitor
+  - which levels and grids are not copy-monitored

@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-SHT-029
 heron-step: 14
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -23,7 +23,16 @@ capability: CREATE_SHEETS
 # Night Rig 1126, Revit 2020, signed by Ajmal PS on his word), which ran typed
 # numbers making placeholder sheets. The copy job's take-back itself was not
 # one of its cases - NEEDS-CHECKING Group RC still asks for it.
-version: 6
+# VERSION 7 (2026-12-21), back to DRAFT - A COPY CAN BRING ITS VIEWS. "make a
+# copy of this sheet with its views" reached this card and every copy came out
+# empty. `copyContents` says what the copy job brings: empty (left out, version
+# 6 exactly), detailing, views, views+detailing, or dependent - Revit's own
+# Duplicate Sheet choices, through ViewSheet.Duplicate (Revit 2022.1 on). An
+# older Revit refuses the four by name and makes nothing. Numbers and a table
+# make sheets exactly as version 6. The proof block below is version 6's, kept
+# as the record; the C# moved, so the card is DRAFT until it is run in Revit
+# (D-30).
+version: 7
 source: OFFICIAL
 risk: MODIFY
 
@@ -66,8 +75,10 @@ purpose: >
   in): each copy on its source's own title block, numbered as the source plus
   `numberSuffix`, named `namePrefix` plus the source's name, every number
   checked before anything is made. A placeholder or a sheet with no title
-  block is not copied. **Neither job copies the views on a sheet** - the new
-  sheets are empty; DUPLICATE_VIEWS and PLACE_VIEW_ON_SHEET do that.
+  block is not copied. **A copy is empty unless `copyContents` says more**
+  (version 7): detailing, views, views+detailing, or dependent views - Revit's
+  own Duplicate Sheet choices, from Revit 2022.1. The answer counts the views on
+  each copy beside its source's.
 
   **VERSION 4 also makes new drawings from rows handed in as one value**
   (CREATE_SHEETS_FROM_TABLE merged in) - written by heron_sheet_list from the
@@ -93,95 +104,113 @@ contract:
     - name: doc
       type: Document
     - name: numbers
-      # The new sheets' numbers. Version 3: optional, and left out it is
-      # "none" - then the sheets handed in are copied instead, when a
-      # numberSuffix is given. Given, the copy job does not run.
-      # Version 4 (D-193): more than 1,000 refuses the call, nothing made; a
-      # number given twice, capitals ignored, makes NEITHER sheet. Given with
-      # a `sheets` table, nothing is made. A list crosses as one
-      # comma-separated value that drops empty entries (RevitFragment.Parts),
-      # so a name with a comma in it, or a blank one, belongs in `sheets`.
+      # The new sheets' numbers, comma separated. Left out it is "none" - then
+      # the sheets handed in are copied instead, when a numberSuffix is given;
+      # given, the copy job does not run. More than 1,000 refuses the call,
+      # nothing made; a number given twice, capitals ignored, makes NEITHER
+      # sheet. Given with a `sheets` table, nothing is made. Empty entries are
+      # dropped, so a name with a comma in it, or a blank one, belongs in
+      # `sheets`.
+      # HISTORY. Optional since version 3; the 1,000 and the twice-given rule are
+      # version 4's (D-193). The list is split by RevitFragment.Parts.
       type: IList<string>
       source: request
       optional: true
       absent: none
     - name: names
-      # The new sheets' names, in the order of `numbers`. Version 3: optional,
-      # left out "none" - Revit names them, reported in namedAs.
+      # The new sheets' names, in the order of `numbers`. Left out it is "none" -
+      # Revit names them, reported in namedAs.
+      # HISTORY. Optional since version 3.
       type: IList<string>
       source: request
       optional: true
       absent: none
     - name: titleBlockName
-      # Version 2: the type name, or "Family: Type" when two title block
-      # families share a type name - a shared name is refused, never guessed.
-      # The word none, said outright, makes sheets with NO title block and sets
-      # noTitleblock; a name not found still refuses and creates nothing.
-      # Version 3: optional, and left out it is "from the source sheets" - the
-      # copy job's own rule. With numbers given and no title block named,
-      # NOTHING is created: the title block still has no default.
-      # Version 4: with a `sheets` table, the title block of every row whose
-      # Title Block cell is empty; left out, every row must name its own, and
-      # one that does not refuses the whole call. Any name not found, in the
-      # table or here, refuses the whole call: nothing is made.
-      # Version 5: with typed numbers, the word placeholder, said outright,
-      # makes placeholder sheets - a number and a name, no title block, no
-      # views (ViewSheet.CreatePlaceholder). Not read in a table's Title Block
-      # cell, where it is a title block name like any other.
+      # The type name, or "Family: Type" when two title block families share a
+      # type name - a shared name is refused, never guessed. The word none, said
+      # outright, makes sheets with NO title block and sets noTitleblock; the word
+      # placeholder, with typed numbers, makes placeholder sheets - a number and a
+      # name, no title block, no views. Any name not found, here or in the table,
+      # refuses the whole call: nothing is made.
+      # Left out it is "from the source sheets", the copy job's own rule. With
+      # numbers given and no title block named, NOTHING is created: the title
+      # block has no default. With a `sheets` table it is the title block of every
+      # row whose Title Block cell is empty; left out, every row must name its
+      # own, and one that does not refuses the whole call.
+      # HISTORY. "Family: Type" is version 2, optional is version 3, the table is
+      # version 4, placeholder is version 5 (ViewSheet.CreatePlaceholder) and is
+      # not read in a table's Title Block cell, where it is a title block name
+      # like any other.
       type: string
       source: request
       optional: true
       absent: from the source sheets
     - name: elements
-      # Version 3, from DUPLICATE_SHEETS. The SOURCE sheets to copy - a
-      # selection or FIND_SHEETS' answer. Read ONLY when no numbers are given;
-      # binds empty when nothing fills it (HeronBindingNote.EmptyWhenAbsent).
+      # The SOURCE sheets to copy - a selection or FIND_SHEETS' answer. Read ONLY
+      # when no numbers are given.
+      # HISTORY. Version 3, from DUPLICATE_SHEETS; binds empty when nothing fills
+      # it (HeronBindingNote.EmptyWhenAbsent).
       type: IList<Element>
       optional: true
     - name: numberSuffix
-      # Version 3. Added to each source's number - "-COPY" makes M-101-COPY.
-      # Left out it is "none", and copying is REFUSED: a copy numbered like
-      # its source clashes with it, and sheets selected while "make a new
-      # sheet" is said must never be copied.
+      # Added to each source's number - "-COPY" makes M-101-COPY. Left out it is
+      # "none", and copying is REFUSED: a copy numbered like its source clashes
+      # with it.
+      # HISTORY. Version 3. Sheets selected while "make a new sheet" is said must
+      # never be copied.
       type: string
       source: request
       optional: true
       absent: none
     - name: namePrefix
-      # Version 3. Put before each source's name - "DRAFT " - kept with its
-      # space. Left out it is "none": the copy takes the source's name.
-      # Version 6: a name Revit refuses takes that copy back (notCreated).
+      # Put before each source's name - "DRAFT " - kept with its space. Left out
+      # it is "none": the copy takes the source's name. A name Revit refuses takes
+      # that copy back (notCreated).
+      # HISTORY. Version 3; the refused name is version 6.
       type: string
       source: request
       optional: true
       absent: none
+    - name: copyContents
+      # The copy job only: what a copy brings with it, as Revit's Duplicate Sheet
+      # asks - empty (the title block alone, and what left out means), detailing
+      # (what is drawn on the sheet itself), views (each view duplicated and
+      # placed), views+detailing, or dependent (each view as a dependent). All but
+      # empty need Revit 2022.1 or later. A word that is none of the five, one
+      # beside `numbers` or `sheets`, or one an older Revit cannot do is refused,
+      # nothing made.
+      # HISTORY. Version 7.
+      type: string
+      source: request
+      optional: true
+      absent: empty
     - name: sheets
-      # Version 4, from CREATE_SHEETS_FROM_TABLE. THE TABLE, ONE VALUE. Rows
-      # separated by ";", cells by "|"; a ";", "|" or "%" inside a cell
-      # written %3B, %7C, %25 (any %XX is decoded, so a double quote may be
-      # %22). First row the headers:
+      # THE TABLE, ONE VALUE. Rows separated by ";", cells by "|"; a ";", "|" or
+      # "%" inside a cell written %3B, %7C, %25 (any %XX is decoded, so a double
+      # quote may be %22). First row the headers:
       #   Sheet Number|Sheet Name|Title Block|Drawn By|Checked By;M-101|Level 1
       #   Plan||AP|JS;M-102|Level 2 Plan||AP|JS
       # Sheet Number (or Number) is required; Sheet Name (or Name) and Title
       # Block are optional; every other header names a parameter. An empty
-      # cell writes nothing - it does not clear a value (D-183). A row's empty
-      # Title Block cell takes titleBlockName; a row with neither refuses the
-      # whole call - THE TITLE BLOCK HAS NO DEFAULT. heron_sheet_list writes
-      # this value from the modeller's spreadsheet. Left out it is "none".
-      # Given with `numbers`, NOTHING is made - which list is meant is the
-      # caller's to say. Given, `numbers`, `names` and `elements` are not read.
+      # cell writes nothing - it does not clear a value. A row's empty Title Block
+      # cell takes titleBlockName; a row with neither refuses the whole call - THE
+      # TITLE BLOCK HAS NO DEFAULT. heron_sheet_list writes this value from the
+      # modeller's spreadsheet. Left out it is "none". Given with `numbers`,
+      # NOTHING is made; given, `numbers`, `names` and `elements` are not read.
+      # HISTORY. Version 4, from CREATE_SHEETS_FROM_TABLE; the empty cell is
+      # D-183. With `numbers` too, which list is meant is the caller's to say.
       type: string
       source: request
       optional: true
       absent: none
     - name: previewOnly
-      # Version 4, from CREATE_SHEETS_FROM_TABLE. true: a table or typed
-      # numbers - every sheet is made in its own sub-transaction and TAKEN
-      # BACK after its read-back; nothing is kept, and `preview` lists every
-      # one as it would be made or not, with its title block and (a table)
-      # the values it would get. Refused with the copy job: nothing is made
-      # (version 6 takes a refused copy back alone, but a copy run is still
-      # not previewed). Absent binds false.
+      # true, with a table or typed numbers: every sheet is made and TAKEN BACK
+      # after its read-back; nothing is kept, and `preview` lists every one as it
+      # would be made or not, with its title block and (a table) the values it
+      # would get. Refused with the copy job: nothing is made. Left out is false.
+      # HISTORY. Version 4, from CREATE_SHEETS_FROM_TABLE: each sheet in its own
+      # sub-transaction. Version 6 takes a refused copy back alone, but a copy run
+      # is still not previewed.
       type: bool
       source: request
       optional: true
@@ -312,7 +341,9 @@ contract:
       # Version 4, from CREATE_SHEETS_FROM_TABLE. A table: what was made, or
       # why nothing was, first; then notes - sheets with no title block, a
       # title block found only after a regeneration. Typed numbers: the
-      # PREVIEW line on a preview, else empty.
+      # PREVIEW line on a preview, else empty. Version 7, a copy that brought
+      # its contents: one line per copy, its views and schedules counted
+      # beside its source's.
       type: IList<string>
 
 # VERSION 6'S PROOF (2026-11-26, Night Rig 1126, Revit 2020), signed by Ajmal
@@ -438,6 +469,12 @@ compatibility-note: >
   ElementId is built from or read as a number, so 2024's 64-bit ids do not
   reach this code.
 
+  Version 7: ViewSheet.Duplicate(SheetDuplicateOption) and
+  ViewSheet.CanBeDuplicated are since Revit 2022.1 (RevitAPI.xml of the 2022
+  to 2027 reference assemblies; absent from 2020 and 2021). Both, and the
+  option's own type, are reached by name, so one source compiles on every
+  release and a Revit without them refuses in words. NOT RUN on any Revit.
+
 # VERSION 2 (2026-11-01) - CREATE_SHEET WAS MERGED INTO THIS CARD on the
 # owner's instruction ("now merge the other duplicates also"), and is
 # DEPRECATED. The same job - a numbered, named sheet on a title block, the
@@ -481,8 +518,8 @@ compatibility-note: >
 # lacked is here now: copies of the sheets handed in (`elements`), each on the
 # source's OWN title block, numbered source + `numberSuffix`, named
 # `namePrefix` + the source's name; a placeholder or a sheet with no title
-# block not copied; in-batch clashes caught; `notDuplicated`. NEITHER copies
-# the views on a sheet - it never did, on purpose.
+# block not copied; in-batch clashes caught; `notDuplicated`. NEITHER copied
+# the views on a sheet - since version 7 `copyContents` does, when asked.
 #
 # THE SAFER RULE IN EACH CONFLICT IS KEPT. That card took an empty suffix and
 # reported every copy as a clash; here no suffix refuses the copy job outright
@@ -575,6 +612,9 @@ utterances:
   - i need another sheet like this one
   - copy the sheet with a new number
   - duplicate the drawing sheet
+  # ADDED 2026-12-21, version 7: the copy job brings the views when asked.
+  - make a copy of this sheet with its views
+  - duplicate the sheet with views and detailing
   - create sheets based on these
   # MOVED 2026-11-21 from CREATE_SHEETS_FROM_TABLE, merged into this card.
   # The owner's own words: docs/48 section 5 item 7 and its section 2 row,

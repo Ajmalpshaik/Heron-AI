@@ -33,9 +33,8 @@ namespace Heron.Core
     /// outright - a pool size stopped being a number worth tuning. Either can
     /// come back when there is something for it to do.
     ///
-    /// Deliberately flat key/value. Step 1 has three settings; a schema would
-    /// be ceremony. When it outgrows this - Phase 1 or 2 - replace it with a
-    /// typed, versioned, migratable config and delete this without regret.
+    /// Deliberately flat key/value: every setting is one short line, and a
+    /// schema would be ceremony.
     /// </summary>
     public sealed class HeronConfig
     {
@@ -99,8 +98,8 @@ namespace Heron.Core
                 // changed elements are shown and a dialog asks Keep or Discard.
                 // OFF by default since D-138 - the owner, 2026-10-18: "make the
                 // box off by default", after it stopped every change of his
-                // jobs. ON is still the safer side, and the Ask to Keep button
-                // on the ribbon turns it on. The owner's alone: read inside the
+                // jobs. ON is still the safer side, and the Ask to Keep switch
+                // in Heron's Settings turns it on. The owner's alone: read inside the
                 // add-in, never sent on a request (Golden Rule 19).
                 { "write.askBeforeKeeping", "false" },
 
@@ -126,8 +125,8 @@ namespace Heron.Core
                 // page changes nothing on its own authority, and every change
                 // it ever sends still needs Changes. Off stops the add-in's
                 // live file and the chat's page, and leaves the chat and the
-                // bridge exactly as they are. The Companion button's arrow on
-                // the ribbon is the switch.
+                // bridge exactly as they are. The Companion switch in Heron's
+                // Settings is the switch.
                 { "companion.enabled", "true" },
 
                 // ROSLYN WARMED WHILE REVIT STARTS (RevitFragment.WarmUp). On
@@ -136,6 +135,12 @@ namespace Heron.Core
                 // fragment's ~4.5 s back on the modeller's first request.
                 { "fragments.warmUp", "true" },
             };
+
+        /// <summary>
+        /// Why the file on disk could not be read, or null when it was read or
+        /// is not there. Kept so Save() can refuse to write over it.
+        /// </summary>
+        private string _notRead;
 
         public static string FilePath { get { return Path.Combine(HeronPaths.Config, FileName); } }
 
@@ -164,8 +169,12 @@ namespace Heron.Core
                     if (Defaults.ContainsKey(key)) config._values[key] = value;
                 }
             }
-            catch (IOException) { }
-            catch (UnauthorizedAccessException) { }
+            // A file that is THERE and would not open - another program had it
+            // for a moment, or Windows refused - still answers with Defaults, so
+            // nothing stops. But these are not the user's settings, and Save()
+            // is told so.
+            catch (IOException ex) { config._notRead = ex.Message; }
+            catch (UnauthorizedAccessException ex) { config._notRead = ex.Message; }
 
             return config;
         }
@@ -173,9 +182,18 @@ namespace Heron.Core
         /// <summary>
         /// Writes the current values. ADMIN-level in the permission model -
         /// this is only ever reached from a deliberate human action.
+        ///
+        /// NEVER OVER A FILE Load() COULD NOT READ. What is in memory then is
+        /// Defaults, and writing them would erase every setting the user has
+        /// because the file was busy at the moment one switch was clicked. It
+        /// throws instead, and both callers already say the setting is as it was.
         /// </summary>
         public void Save()
         {
+            if (_notRead != null)
+                throw new IOException("Heron's settings file could not be read, so it was not "
+                                      + "written over. " + _notRead);
+
             var sb = new StringBuilder();
             sb.AppendLine("# Heron configuration");
             sb.AppendLine("# Owned by you. Never overwritten by an update.");
@@ -215,9 +233,8 @@ namespace Heron.Core
         /// GetInt ten lines up has always done and what this used to get
         /// wrong: it returned the fallback only for null or empty, and read
         /// everything else it did not recognise as FALSE. For every key but
-        /// one that failed safe - write.enabled and bridge.autoConnect both
-        /// default to false, so garbage resolving to false protects the
-        /// model. ui.activityBanner is read with a TRUE fallback, on purpose,
+        /// one that failed safe - bridge.autoConnect defaults to false, as
+        /// write.enabled did while it was in this file (D-166). ui.activityBanner is read with a TRUE fallback, on purpose,
         /// because a Revit frozen with no explanation reads as a crash - so
         /// "on", "enabled" or "True " with a stray character silently turned
         /// off the one thing telling a modeller Revit is working, while the

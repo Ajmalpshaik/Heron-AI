@@ -8,10 +8,17 @@
 // `unresolvedElements` carries the count every time; the sentence naming it is
 // added only when it is above 0, so every other answer reads as version 1's.
 //
+// VERSION 4 (2026-12-21) - THE PRIMARY OPTION IS NOT HIDDEN. Version 3 told the
+// modeller that every option not being edited is "hidden from most views and
+// from every schedule", the PRIMARY one included. Revit shows a set's primary
+// option together with the Main Model; it steps aside only while another option
+// of the same set is being edited, or in a view or schedule whose Design Options
+// setting names another. Only the words changed - every count is version 3's.
+//
 // READ ONLY. Opens no transaction and needs none.
 //
 // A DESIGN OPTION CHANGES WHAT "ALL THE DUCTS" MEANS. Elements inside a
-// non-active option are excluded from most views and from schedules. A count
+// secondary option are left out of most views and schedules. A count
 // that disagrees with the screen, a short schedule, an element that will not
 // delete - same cause, and none of them says so.
 //
@@ -82,9 +89,13 @@ else
             primary ? " [primary]" : "",
             isActive ? " [ACTIVE]" : "",
             held,
-            (!isActive && held > 0)
-                ? ". Those are hidden from most views and from every schedule while this option is not active"
-                : ""));
+            isActive || held == 0 ? ""
+                : primary
+                    ? ". As the primary option it shows with the Main Model - except while another option of "
+                        + "this set is being edited, and in a view or schedule whose Design Options setting names "
+                        + "another"
+                    : ". Those are hidden from most views and schedules while this option is not active - all but "
+                        + "the ones whose Design Options setting names it"));
     }
 
     // VERSION 2 (D-64): said only when an element was passed over.
@@ -93,8 +104,8 @@ else
             + "are in none of the counts above - those counts may be short", unresolvedElements));
 
     findings.Insert(0, string.Format("{0} design option(s). Currently editing: {1}. Elements in a "
-        + "NON-active option are excluded from most views and schedules - that is the usual reason a "
-        + "count disagrees with the screen", optionCount, activeOption));
+        + "SECONDARY option that is not active are left out of most views and schedules - that is the usual "
+        + "reason a count disagrees with the screen. A primary option shows with the Main Model", optionCount, activeOption));
 
     findings.Add("The active option CANNOT be changed from code on any release here, and an element "
         + "cannot be moved into an option from here either - both are read-only in the API. Use the "

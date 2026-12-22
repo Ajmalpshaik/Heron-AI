@@ -87,6 +87,9 @@ COMMAND = re.compile(r"HERON_CLIENT_ID=\S+ python mcp/client/heron_bridge_client
 # FRAGMENT-ISSUES row 5b-400 ("shortest 0.7803686370625"). A stand-in for the
 # model, never a number the fragment holds.
 SHORTEST_MM = "0.7803686370625"
+# Revit 2024's VertexTolerance in millimetres, read back in the Group TP run
+# (tests/test_region_small_arcs.py). The same kind of stand-in.
+VERTEX_MM = "0.1595272235916"
 
 FAILURES = []
 
@@ -258,6 +261,8 @@ namespace HeronFormsRows.Stand
     public class Application
     {
         public double ShortCurveTolerance { get; set; }
+        // VERSION 7 (2026-12-22, row 5b-2313): the arc rule asks for it too.
+        public double VertexTolerance { get; set; }
         public string VersionNumber { get; set; }
     }
 
@@ -276,7 +281,8 @@ namespace HeronFormsRows.Stand
             var doc = new Document
             {
                 IsFamilyDocument = !project,
-                Application = new Application { ShortCurveTolerance = shortestMm / 304.8, VersionNumber = "2024" },
+                Application = new Application { ShortCurveTolerance = shortestMm / 304.8,
+                    VertexTolerance = VERTEX_MM / 304.8, VersionNumber = "2024" },
             };
             if (project) return doc;
             doc.Elements.Add(new Level { Name = "Ref. Level", Elevation = 0, Id = new ElementId(1),
@@ -400,7 +406,7 @@ def build(work, tfm):
         return None
     os.makedirs(work, exist_ok=True)
     with io.open(os.path.join(work, "Program.cs"), "w", encoding="utf-8") as fh:
-        fh.write(STAND_INS + HARNESS.replace("%(snippet)s", snippet))
+        fh.write(STAND_INS.replace("VERTEX_MM", VERTEX_MM) + HARNESS.replace("%(snippet)s", snippet))
     with io.open(os.path.join(work, "HeronFormsRows.csproj"), "w", encoding="utf-8") as fh:
         fh.write(PROJECT % tfm)
     out = os.path.join(work, "out")

@@ -28,7 +28,20 @@ positive:
     expect: >
       zones [ZONE 2], its one space named by number and name, notZones empty
 
+  - given: >
+      VERSION 3 - on Revit 2026 or 2027, a system-zone "Zone East" holding two
+      spaces, nothing selected
+    expect: >
+      it is in `zones` with spaceCounts 2, its line says "a system-zone" and
+      names both spaces. Version 2 did not list it. Write down whether an older
+      zone in the same model is listed once or twice - once is right
+
 negative:
+  - given: >
+      VERSION 3 - an electrical load area selected on Revit 2026 or 2027
+    expect: >
+      in `notZones` - it is the same kind of element and is not an HVAC zone
+
   - given: two MEP spaces and a duct selected, no zone
     expect: >
       zones EMPTY and notZones holds all three - a space is not read as a zone

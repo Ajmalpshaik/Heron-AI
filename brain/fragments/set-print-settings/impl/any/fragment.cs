@@ -19,7 +19,8 @@
 // EVERY ASSIGNMENT IS GUARDED ON ITS OWN.
 //
 // Some drivers throw on a paper size rather than refusing it, and one that
-// throws must not cost the orientation and the fit as well.
+// throws must not cost the orientation and the fit as well. What was not taken
+// is named in `refused`, and a setting that would not hold it is not saved.
 
 var availableSizes = new List<string>();
 var applied = new List<string>();
@@ -38,11 +39,11 @@ if (printManager != null)
         foreach (PaperSize size in printManager.PaperSizes)
         {
             if (size == null) continue;
-            string name = "";
-            try { name = size.Name ?? ""; } catch { }
-            availableSizes.Add(name);
-            if (name.Length > 0 &&
-                string.Equals(name, (paperSizeName ?? "").Trim(), StringComparison.OrdinalIgnoreCase))
+            string sizeName = "";
+            try { sizeName = size.Name ?? ""; } catch { }
+            availableSizes.Add(sizeName);
+            if (sizeName.Length > 0 &&
+                string.Equals(sizeName, (paperSizeName ?? "").Trim(), StringComparison.OrdinalIgnoreCase))
                 wantedSize = size;
         }
     }
@@ -53,7 +54,34 @@ if (printManager != null)
                   "'. What it does have is in availableSizes - the sizes come from the driver, " +
                   "not from Revit.";
 
-    if (refused.Length == 0)
+    // VERSION 2: EVERYTHING ASKED IS CHECKED BEFORE ANYTHING IS SET. Version 1
+    // set the size, the orientation and the fit and only then found the save
+    // name taken, and it set the fit even when nothing had been asked for.
+    string wantedOrientation = (orientation ?? "").Trim().ToLowerInvariant();
+    string name = (saveAsName ?? "").Trim();
+    bool nothingAsked = wantedSize == null && wantedOrientation.Length == 0 && name.Length == 0 && !zoomToFit;
+
+    if (refused.Length == 0 && wantedOrientation.Length > 0
+        && wantedOrientation != "portrait" && wantedOrientation != "landscape")
+        refused = "'" + orientation + "' is not an orientation - say portrait or landscape. Nothing was set.";
+
+    if (refused.Length == 0 && name.Length > 0)
+    {
+        // A name already in use is refused rather than overwritten: quietly
+        // replacing the setting another drawing set prints with is worse than
+        // saying no.
+        foreach (var element in new FilteredElementCollector(doc).OfClass(typeof(PrintSetting)))
+        {
+            string existing = "";
+            try { existing = element.Name ?? ""; } catch { }
+            if (!string.Equals(existing, name, StringComparison.OrdinalIgnoreCase)) continue;
+            refused = "A print setting called '" + name + "' already exists, and overwriting " +
+                      "one another drawing set prints with is not what 'save as' means. Nothing was set.";
+            break;
+        }
+    }
+
+    if (refused.Length == 0 && !nothingAsked)
     {
         PrintSetup setup = null;
         try { setup = printManager.PrintSetup; } catch { }
@@ -68,13 +96,15 @@ if (printManager != null)
             refused = "The current print setting has no parameters to change.";
         else
         {
+            // What the driver would not take, said rather than passed over.
+            var notTaken = new List<string>();
             if (wantedSize != null)
             {
-                try { parameters.PaperSize = wantedSize; applied.Add("paper size"); } catch { }
+                try { parameters.PaperSize = wantedSize; applied.Add("paper size"); }
+                catch (Exception ex) { notTaken.Add("the paper size '" + paperSizeName + "' (" + ex.Message + ")"); }
             }
 
-            string wantedOrientation = (orientation ?? "").Trim().ToLowerInvariant();
-            if (wantedOrientation == "portrait" || wantedOrientation == "landscape")
+            if (wantedOrientation.Length > 0)
             {
                 try
                 {
@@ -83,7 +113,7 @@ if (printManager != null)
                         : PageOrientationType.Landscape;
                     applied.Add("orientation");
                 }
-                catch { }
+                catch (Exception ex) { notTaken.Add("the orientation " + wantedOrientation + " (" + ex.Message + ")"); }
             }
 
             try
@@ -91,40 +121,15 @@ if (printManager != null)
                 parameters.ZoomType = zoomToFit ? ZoomType.FitToPage : ZoomType.Zoom;
                 applied.Add("fit");
             }
-            catch { }
+            catch (Exception ex) { notTaken.Add("the fit (" + ex.Message + ")"); }
 
-            string name = (saveAsName ?? "").Trim();
-            if (name.Length > 0)
+            if (notTaken.Count > 0)
+                refused = "The print driver would not take " + string.Join(", nor ", notTaken) + "."
+                        + (name.Length > 0 ? " '" + name + "' was not saved, because it would not hold what was asked." : "");
+            else if (name.Length > 0)
             {
-                // A name already in use is refused rather than overwritten:
-                // quietly replacing the setting another drawing set prints
-                // with is worse than saying no.
-                bool taken = false;
-                try
-                {
-                    foreach (var element in new FilteredElementCollector(doc)
-                                 .OfClass(typeof(PrintSetting)))
-                    {
-                        if (element == null) continue;
-                        string existing = "";
-                        try { existing = element.Name ?? ""; } catch { }
-                        if (string.Equals(existing, name, StringComparison.OrdinalIgnoreCase))
-                        {
-                            taken = true;
-                            break;
-                        }
-                    }
-                }
-                catch { }
-
-                if (taken)
-                    refused = "A print setting called '" + name + "' already exists, and overwriting " +
-                              "one another drawing set prints with is not what 'save as' means.";
-                else
-                {
-                    try { setup.SaveAs(name); savedAs = name; }
-                    catch { refused = "Revit refused to save the print setting '" + name + "'."; }
-                }
+                try { setup.SaveAs(name); savedAs = name; }
+                catch (Exception ex) { refused = "Revit refused to save the print setting '" + name + "': " + ex.Message; }
             }
         }
     }

@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-VIE-013
 heron-step: 14
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -23,7 +23,11 @@ capability: SET_VIEW_CROP
 # mirrored in heron_fragment.EMPTY_WHEN_ABSENT) - the case added for this card.
 # The proof below was version 1's and no longer described the code; DRAFT at
 # the time, until version 2 is proved.
-version: 2
+# VERSION 3 (2026-12-21): a refused shape leaves the crop as it was. Version 2
+# switched the crop on before asking whether the loop fits and left it on after
+# refusing, so a view with cropping off came back cropped to its old box.
+# The proof below is not version 3's. NOT RUN.
+version: 3
 source: OFFICIAL
 risk: MODIFY
 

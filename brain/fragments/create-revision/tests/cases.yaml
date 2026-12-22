@@ -19,6 +19,12 @@ positive:
       the clouds are drawn against it and appear on the titleblock's revision
       schedule. That composition had no first step before this fragment existed
 
+  # 2026-12-21 (session S10), a contract change only. NOT RUN.
+  - given: a description and a date, issuedBy and issuedTo LEFT OUT
+    expect: >
+      created, not refused as values the caller supplies; issued by and issued
+      to as Revit makes them. With revisionDate left out it is still asked for
+
 negative:
   - given: an empty description
     expect: >

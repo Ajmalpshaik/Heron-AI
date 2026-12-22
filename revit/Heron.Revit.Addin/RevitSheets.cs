@@ -126,7 +126,11 @@ namespace Heron.Revit.Addin
             // Which titleblock family sits on each sheet. Collected per sheet
             // rather than in one sweep, because a titleblock is owned by its
             // sheet and OwnedByView is the question that says so.
+            // BY FAMILY AND TYPE, AND THE FAMILIES COUNTED ON THEIR OWN: one
+            // titleblock family with an A1 type and an A3 type is one border at
+            // two sizes, not the "two titleblock families" this warns about.
             var titleblockUse = new Dictionary<string, int>(StringComparer.Ordinal);
+            var titleblockFamilies = new HashSet<string>(StringComparer.Ordinal);
 
             // Schedules on each sheet, in one pass over the model rather than
             // one per sheet. See ScheduleCountBySheet for why they are counted
@@ -149,13 +153,15 @@ namespace Heron.Revit.Addin
                 if (!schedulesOn.TryGetValue(sheet.Id, out schedules)) schedules = 0;
                 if (!placeholder && views == 0 && schedules == 0) emptySheets++;
 
-                var titleblock = TitleblockOf(doc, sheet);
+                string titleblockFamily;
+                var titleblock = TitleblockOf(doc, sheet, out titleblockFamily);
                 if (titleblock == null)
                 {
                     if (!placeholder) noTitleblock++;
                 }
                 else
                 {
+                    titleblockFamilies.Add(titleblockFamily);
                     int seen;
                     titleblockUse[titleblock] =
                         titleblockUse.TryGetValue(titleblock, out seen) ? seen + 1 : 1;
@@ -207,7 +213,7 @@ namespace Heron.Revit.Addin
                 Json.Num("placeholderSheets", placeholders),
                 Json.Num("sheetsWithNothingOnThem", emptySheets),
                 Json.Num("sheetsWithNoTitleblock", noTitleblock),
-                Json.Num("titleblockFamiliesInUse", titleblockRows.Count),
+                Json.Num("titleblockFamiliesInUse", titleblockFamilies.Count),
                 Json.Num("sheetsCarryingARevision", withRevisions),
                 Json.Num("revisionCount", revisionRows.Count),
                 Json.Num("revisionsIssued", issued),
@@ -216,7 +222,7 @@ namespace Heron.Revit.Addin
                 Json.Str("creationGuid", RevitOperations.CreationGuid(doc)),
                 Json.Bool("modifiedAnything", false),
                 Json.Str("reads", Reads(rows.Count, placeholders, emptySheets,
-                                        noTitleblock, titleblockRows.Count)));
+                                        noTitleblock, titleblockFamilies.Count)));
         }
 
         /// <summary>What the numbers mean, in the words a modeller would use.</summary>
@@ -346,8 +352,8 @@ namespace Heron.Revit.Addin
         }
 
         /// <summary>
-        /// The titleblock family and type on this sheet, or null when there
-        /// is none.
+        /// The titleblock on this sheet as "family : type", with the family's
+        /// own name beside it, or null when there is none.
         ///
         /// A sheet owns its titleblock, so `OwnedByView` is the question that
         /// finds it. More than one is possible and the first is reported -
@@ -355,8 +361,9 @@ namespace Heron.Revit.Addin
         /// on", and the count of DISTINCT families across the set is what
         /// catches the real problem anyway.
         /// </summary>
-        private static string TitleblockOf(Document doc, ViewSheet sheet)
+        private static string TitleblockOf(Document doc, ViewSheet sheet, out string family)
         {
+            family = null;
             try
             {
                 foreach (var element in new FilteredElementCollector(doc, sheet.Id)
@@ -364,8 +371,11 @@ namespace Heron.Revit.Addin
                                             .WhereElementIsNotElementType())
                 {
                     if (element == null) continue;
-                    var type = doc.GetElement(element.GetTypeId());
-                    return type == null ? SafeName(element) : SafeName(type);
+                    var type = doc.GetElement(element.GetTypeId()) as ElementType;
+                    var name = type == null ? SafeName(element) : SafeName(type);
+                    family = type == null || string.IsNullOrEmpty(type.FamilyName)
+                           ? name : type.FamilyName;
+                    return family == name ? name : family + " : " + name;
                 }
             }
             catch (Autodesk.Revit.Exceptions.ApplicationException) { return null; }

@@ -13,8 +13,8 @@ capability: SELECT_BY_INSULATION
 # #1005) - insulation or lining whose host Revit will not give is counted in
 # `unresolvedCoverings`, where version 2 let the duct or pipe under it read as
 # bare; a sentence names it only when it is above 0. It was PROVEN at version
-# 2; that proof stays below as the record, and the card is DRAFT until its
-# NEEDS-CHECKING check runs and is signed (D-30).
+# 2; the C# moved, and the card was DRAFT until its NEEDS-CHECKING check was
+# run and signed (D-30).
 version: 3
 source: OFFICIAL
 risk: READ

@@ -36,8 +36,8 @@ purpose: >
   **CATEGORIES ARE RESOLVED CATEGORIES, NEVER NAMES IN A STRING.** Turning a
   BIM word into a category is its own job and belongs upstream; a fragment that
   accepted "duct accessory" would be guessing at somebody else's vocabulary.
-  Passing none means every category, which is the honest answer to "list the
-  types in this model" and is deliberately allowed.
+  At least one category must be named; a request that names none is refused
+  before anything is read.
 
   **BOTH NAME FILTERS MAY BE LEFT OUT, AND LEFT OUT MEANS NO FILTER** (row
   5b-2079). A category named alone lists every type of that category; empty
@@ -57,26 +57,25 @@ contract:
   needs:
     - name: doc
       type: Document
-    # RESOLVED categories, never BuiltInCategory names in a string.
-    #
-    # AT LEAST ONE IS REQUIRED, AND THIS COMMENT USED TO SAY THE OPPOSITE.
-    # It read "Null or empty means every category" until 2026-09-16, when a
-    # caller believed it and got `bad_request_value: No categories were
-    # named` - a refusal from the BINDER (RevitFragment.cs), which rejects an
-    # empty IList<Category> before this fragment's own code runs. The binder
-    # is right to: guessing a category is how a job runs against the wrong
-    # thing. The comment was the false half. FRAGMENT-ISSUES row 112.
+    # AT LEAST ONE IS REQUIRED: with none named the call is refused.
+    # HISTORY. RESOLVED categories, never BuiltInCategory names in a string.
+    # AT LEAST ONE IS REQUIRED, AND THIS COMMENT USED TO SAY THE OPPOSITE. It
+    # read "Null or empty means every category" until 2026-09-16, when a
+    # caller believed it and got `bad_request_value: No categories were named`
+    # - a refusal from the BINDER (RevitFragment.cs), which rejects an empty
+    # IList<Category> before this fragment's own code runs. The binder is
+    # right to: guessing a category is how a job runs against the wrong thing.
+    # The comment was the false half. FRAGMENT-ISSUES row 112.
     - name: categories
       type: IList<Category>
       source: request
-    #
-    # ROW 5b-2079 (issue #1494, 2026-11-28): `optional: true` and `absent: ""`
-    # on both name filters, the form SAVE_DOCUMENT took in row 5b-2065. With
-    # neither, a filter left out was refused as "a value the CALLER supplies"
-    # (HeronBindingNote.AbsentValue binds no string), so listing every type of
-    # a category meant typing both filters empty. Left out now means no
-    # filter. The run already reads empty text as no filter, so its C# is
-    # unchanged.
+    # Left out now means no filter.
+    # HISTORY. ROW 5b-2079 (issue #1494, 2026-11-28): `optional: true` and
+    # `absent: ""` on both name filters, the form SAVE_DOCUMENT took in row
+    # 5b-2065. With neither, a filter left out was refused as "a value the
+    # CALLER supplies" (HeronBindingNote.AbsentValue binds no string), so
+    # listing every type of a category meant typing both filters empty. The
+    # run already reads empty text as no filter, so its C# is unchanged.
     - name: familyNameContains
       type: string
       source: request
@@ -190,3 +189,8 @@ utterances:
   # SELECT_BY_PARAMETER_VALUE.
   - which title blocks are loaded in the model
   - list the title block types in the project
+  # ADDED 2026-12-22. "what families are loaded" reached
+  # SET_FAMILY_SWEEP_PROFILE, which changes the family, on lexical. Every
+  # family of the model at once is the fixed read `revit_families`; one
+  # category's families and types are here.
+  - what families are loaded

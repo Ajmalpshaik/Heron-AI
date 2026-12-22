@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-FAM-012
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 # PROMOTED 2026-12-12 ON THE OWNER'S WORD, typed in the proving session: "Yes,
 # sign them", raised by his own run of this line. Signed Ajmal PS onto NEEDS-CHECKING
 # Group SW (Revit 2024, session 9524, add-in 0.5.0.0, every proof leg rolled back).
@@ -13,9 +13,14 @@ semantic-identity: "build extrusions, revolves, blends, sweeps and swept blends 
 kind: action
 domain: revit.families
 capability: CREATE_FAMILY_FORMS
-version: 6
+version: 7
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 7 (2026-12-22) - A SMALL ARC IS AN ARC, in a profile and in a path, and
+# back to DRAFT. Version 6 refused a circle under about 0.55 mm radius, which
+# Revit draws (FRAGMENT-ISSUES row 5b-2313, fixed in DRAW_FAMILY_FILLED_REGION
+# first). The proof below is version 6's. NOT RUN.
 
 # VERSION 6 (2026-12-12, row 5b-2256) - A REFERENCE LINE'S OWN PLANE AS THE
 # workPlane, and back to DRAFT. Asked for by Ajmal PS building a threaded
@@ -144,40 +149,52 @@ contract:
     - name: doc
       type: Document
     # The forms, ONE ROW EACH, each row starting kind=extrusion, kind=revolve,
-    # kind=blend, kind=sweep or kind=swept blend and running to the next kind=;
-    # fields are name=value, each running to the next field's name. An
+    # kind=blend, kind=sweep or kind=swept blend and running to the next
+    # kind=; fields are name=value, each running to the next field's name. An
     # extrusion: workPlane=, profile=, startMm=, endMm=, solid=. A revolve:
-    # workPlane=, profile=, axisLine=, startDegrees=, endDegrees=, solid=.
-    # VERSION 3 - a blend: workPlane=, baseProfile=, topProfile= (one loop
-    # each), topMm=, solid=; a sweep: workPlane=, path= (open corners and arcs
-    # "X,Y; X,Y; arc MX,MY X,Y"), profile= (about its own origin), solid=; a
-    # swept blend: workPlane=, path= (one piece), bottomProfile=, topProfile=,
-    # solid= - CREATE_FAMILY_BLEND's, CREATE_FAMILY_SWEEP's and
-    # CREATE_FAMILY_SWEPT_BLEND's own fields. Any row may add material=,
-    # detailLevels= and views=. Written as the single-form tools take them -
-    # profile loops with | between ("circle CX,CY R", "rect X1,Y1 X2,Y2",
-    # "polygon CX,CY R N", corners "X,Y; X,Y; arc MX,MY X,Y"), millimetres in
-    # the plane's own two model coordinates; solid true or false. E.g.
-    # "kind=extrusion workPlane=Ref. Level profile=circle 0,0 150 startMm=0
-    # endMm=500 solid=true kind=revolve workPlane=Center (Front/Back)
-    # profile=0,0; 40,0; 40,80; 0,80 axisLine=0,0 0,100 startDegrees=0
-    # endDegrees=360 solid=false". WHICH WAY A PLANE RUNS, measured 2026-10-11
-    # on Revit 2024 (row 5b-432): on "Center (Front/Back)" a profile is X,Z
-    # and startMm/endMm run along Y toward +Y; on "Center (Left/Right)" a
-    # profile is Y,Z and they run along X toward +X; on a named left-right
-    # plane at X=a a revolve's profile is Y,Z in the model's own Y. Both
-    # Center planes lie at 0 - on a plane elsewhere startMm/endMm count from
-    # that plane by the code, not yet measured. VERSION 6 (offsets measured
-    # 2026-12-12, Group SW5, the line at 90 running +Y): on a reference line's
-    # planes startMm/endMm run along the model's positive axis the plane faces,
-    # as on every plane - End at Y 28.5 with -5..0 gave Y 23.5..28.5, Start at
-    # Y 0 with 0..5 gave Y 0..5, though the line card's workPlanes reply prints
-    # Start as facing (0, -1, 0). Flat runs up, Upright along +X. VERSION 6: workPlane may be a
-    # reference line's plane, "Reference Line <id> End" (or Start, Flat,
-    # Upright), as CREATE_FAMILY_REFERENCE_LINE names it - written the same
-    # way, in the model's coordinates while it faces an axis. OR the full path of a text file in the
-    # temporary folder (%TEMP%\heron-work\...) holding the rows, one per line,
-    # lines starting # ignored - write a long list there once.
+    # workPlane=, profile=, axisLine=, startDegrees=, endDegrees=, solid=. A
+    # blend: workPlane=, baseProfile=, topProfile= (one loop each), topMm=,
+    # solid=; a sweep: workPlane=, path= (open corners and arcs "X,Y; X,Y; arc
+    # MX,MY X,Y"), profile= (about its own origin), solid=; a swept blend:
+    # workPlane=, path= (one piece), bottomProfile=, topProfile=, solid=. Any
+    # row may add material=, detailLevels= and views=. Written as the
+    # single-form tools take them - profile loops with | between ("circle
+    # CX,CY R", "rect X1,Y1 X2,Y2", "polygon CX,CY R N", corners "X,Y; X,Y;
+    # arc MX,MY X,Y"), millimetres in the plane's own two model coordinates;
+    # solid true or false. E.g. "kind=extrusion workPlane=Ref. Level
+    # profile=circle 0,0 150 startMm=0 endMm=500 solid=true kind=revolve
+    # workPlane=Center (Front/Back) profile=0,0; 40,0; 40,80; 0,80
+    # axisLine=0,0 0,100 startDegrees=0 endDegrees=360 solid=false". WHICH WAY
+    # A PLANE RUNS: on "Center (Front/Back)" a profile is X,Z and
+    # startMm/endMm run along Y toward +Y; on "Center (Left/Right)" a profile
+    # is Y,Z and they run along X toward +X; on a named left-right plane at
+    # X=a a revolve's profile is Y,Z in the model's own Y. Both Center planes
+    # lie at 0; on a plane elsewhere startMm/endMm count from that plane.
+    # workPlane may be a reference line's plane, "Reference Line <id> End" (or
+    # Start, Flat, Upright), as CREATE_FAMILY_REFERENCE_LINE names it -
+    # written the same way, in the model's coordinates while it faces an axis.
+    # There startMm/endMm run along the model's positive axis the plane faces.
+    # OR the full path of a text file in the temporary folder
+    # (%TEMP%\heron-work\...) holding the rows, one per line, lines starting #
+    # ignored - write a long list there once.
+    # HISTORY. VERSION 3 - a blend: workPlane=, baseProfile=, topProfile= (one
+    # loop each), topMm=, solid=; a sweep: workPlane=, path= (open corners and
+    # arcs "X,Y; X,Y; arc MX,MY X,Y"), profile= (about its own origin),
+    # solid=; a swept blend: workPlane=, path= (one piece), bottomProfile=,
+    # topProfile=, solid= - CREATE_FAMILY_BLEND's, CREATE_FAMILY_SWEEP's and
+    # CREATE_FAMILY_SWEPT_BLEND's own fields. WHICH WAY A PLANE RUNS, measured
+    # 2026-10-11 on Revit 2024 (row 5b-432): on "Center (Front/Back)" a
+    # profile is X,Z and startMm/endMm run along Y toward +Y; on "Center
+    # (Left/Right)" a profile is Y,Z and they run along X toward +X; on a
+    # named left-right plane at X=a a revolve's profile is Y,Z in the model's
+    # own Y. Both Center planes lie at 0 - on a plane elsewhere startMm/endMm
+    # count from that plane by the code, not yet measured. VERSION 6 (offsets
+    # measured 2026-12-12, Group SW5, the line at 90 running +Y): on a
+    # reference line's planes startMm/endMm run along the model's positive
+    # axis the plane faces, as on every plane - End at Y 28.5 with -5..0 gave
+    # Y 23.5..28.5, Start at Y 0 with 0..5 gave Y 0..5, though the line card's
+    # workPlanes reply prints Start as facing (0, -1, 0). Flat runs up,
+    # Upright along +X. Reference line planes are VERSION 6.
     - name: forms
       type: string
       source: request

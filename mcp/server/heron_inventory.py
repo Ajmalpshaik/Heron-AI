@@ -1069,26 +1069,21 @@ def revit_sheets() -> str:
 @server.tool()
 def revit_rooms() -> str:
     """
-    List the rooms, MEP spaces and areas in the open Revit model, and the two
-    states that cost real time.
+    List the rooms, MEP spaces and areas in the open Revit model, and the three
+    states that leave one with no area.
 
     Rooms are the architect's and SPACES are the engineer's. They are separate
     elements and they go out of step whenever a partition moves and nobody
     presses the button, so both are reported side by side and the difference
     is stated.
 
-    UNPLACED and NOT ENCLOSED are counted separately because they look
-    identical in a schedule - both give zero area - and they are completely
-    different jobs to fix. An unplaced room sits nowhere in the model and still
-    appears in every total; a not-enclosed one is placed and its boundary
-    leaks, which one millimetre of gap will do.
-
-    REDUNDANT rooms - two in one enclosure - are NOT checked. Revit reports
-    those through its Warnings list, and matching a warning by its text would
-    work in English and silently report zero in every other language. The
-    answer says so, so a silence is not read as a clean bill.
-
-    Areas are as Revit prints them, in the project's own units.
+    UNPLACED, NOT ENCLOSED and REDUNDANT are counted separately because all
+    three give zero area and each is a different job to fix. An unplaced room
+    sits nowhere in the model and still appears in every schedule; a
+    not-enclosed one is placed and its boundary leaks, which one millimetre of
+    gap will do; a redundant one stands in an enclosure another room already
+    has, so there is no gap to find. An older Heron add-in in Revit counts the
+    redundant ones as not enclosed, and the answer then says so.
 
     It reads only. Nothing is placed, deleted or re-bounded - all three change
     somebody's area schedule, which on most jobs is a contractual document.
@@ -1115,6 +1110,11 @@ def revit_rooms() -> str:
 
     where = "%s (Revit %s, session %s)" % (reply.get("document"),
                                            session.revit_version, session.pid)
+    return _rooms_said(reply, where)
+
+
+def _rooms_said(reply, where):
+    """revit_rooms' answer in words, from the add-in's list_rooms reply."""
     rooms = reply.get("rooms", 0)
     spaces = reply.get("spaces", 0)
     areas = reply.get("areas", 0)
@@ -1127,19 +1127,28 @@ def revit_rooms() -> str:
     lines = ["%s: %d room(s), %d MEP space(s), %d area(s)."
              % (where, rooms, spaces, areas), ""]
 
-    def state(label, total, unplaced, unbounded):
+    # AN ADD-IN OLDER THAN 2026-12-21 sends no redundant count: it put a redundant
+    # room under "not enclosed" and did not look at areas' enclosure at all. A
+    # missing field is said, never printed as a zero.
+    sorts_redundant = reply.get("roomsRedundant") is not None
+
+    def state(label, total, key):
         if not total:
             return
-        lines.append("  %-12s %4d total   %4d unplaced   %4d not enclosed"
-                     % (label, total, unplaced, unbounded))
+        line = "  %-12s %4d total   %4d unplaced" % (label, total, reply.get(key + "Unplaced", 0))
+        if reply.get(key + "NotEnclosed") is not None:
+            line += "   %4d not enclosed" % reply[key + "NotEnclosed"]
+        if reply.get(key + "Redundant") is not None:
+            line += "   %4d redundant" % reply[key + "Redundant"]
+        lines.append(line)
 
-    state("rooms", rooms, reply.get("roomsUnplaced", 0),
-          reply.get("roomsNotEnclosed", 0))
-    state("MEP spaces", spaces, reply.get("spacesUnplaced", 0),
-          reply.get("spacesNotEnclosed", 0))
-    if areas:
-        lines.append("  %-12s %4d total   %4d unplaced"
-                     % ("areas", areas, reply.get("areasUnplaced", 0)))
+    state("rooms", rooms, "rooms")
+    state("MEP spaces", spaces, "spaces")
+    state("areas", areas, "areas")
+
+    if reply.get("noAreaNotSorted"):
+        lines.append("  %d more are placed, and Revit gave no area or no boundary for them, so "
+                     "Heron cannot say which state they are in." % reply["noAreaNotSorted"])
 
     if rooms and spaces and rooms != spaces:
         lines.append("")
@@ -1157,9 +1166,16 @@ def revit_rooms() -> str:
                             one.get("state")))
 
     lines.append("")
-    lines.append("REDUNDANT rooms are not checked - Revit reports those in its "
-                 "Warnings list. Areas are as Revit prints them, in the project's "
-                 "own units. Nothing was changed.")
+    if sorts_redundant:
+        if any(reply.get(key + "Redundant") for key in ("rooms", "spaces", "areas")):
+            lines.append("Redundant means it stands in an enclosure another one already has, so "
+                         "Revit gives it no area - there is no gap in the walls to find.")
+    else:
+        lines.append("This Revit's Heron add-in is older and does not tell a redundant one (two in "
+                     "one enclosure) from one that is not enclosed, so 'not enclosed' may be "
+                     "either%s." % (", and it does not check whether an area is enclosed"
+                                    if areas else ""))
+    lines.append("Nothing was changed.")
     return "\n".join(lines)
 
 
@@ -2098,6 +2114,9 @@ def _groups_in_category(reply, where):
 
     lines = ["%s: %s of %s %s are inside a group."
              % (where, "{:,}".format(grouped), "{:,}".format(examined), kind)]
+    if assembled:
+        # Said as its own number: one element can be in a group AND an assembly.
+        lines.append("%s of the %s are in an assembly." % ("{:,}".format(assembled), kind))
 
     if worst > 1:
         lines.append("")

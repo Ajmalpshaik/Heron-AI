@@ -28,7 +28,21 @@ positive:
       it back with LIST_CATEGORIES categories="Generic Annotations >
       Signature". The case of 2026-10-28 (5b-1342)
 
+  - given: >
+      VERSION 3 (2026-12-21). NOT RUN. A category Solid in the source and
+      Dash here - set it here with SET_OBJECT_STYLE first - and nameContains
+      its name
+    expect: >
+      it in `changed` with "line pattern Solid", and Solid beside it in Manage
+      > Object Styles. Fails on version 2, which left it dashed and said
+      nothing
+
 negative:
+  - given: >
+      VERSION 3 (2026-12-21). NOT RUN. The same category Solid in BOTH projects
+    expect: >
+      it NOT in `changed` for its pattern - a second run changes nothing
+
   - given: >
       VERSION 2. subcategoryContains "ZZZNOTHINGHERE" with nameContains
       "Generic Annotations"

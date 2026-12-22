@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-SYS-030
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -35,10 +35,14 @@ semantic-identity: "every HVAC zone - the spaces in it, its outdoor air option a
 # DRAFT until NEEDS-CHECKING Group RR is run on a real model (D-30). A read:
 # it still answers through revit_read while DRAFT, and says DRAFT (D-117).
 
+# VERSION 3 (2026-12-21): on Revit 2026 and 2027 the system-zones that hold a
+# list of spaces (GenericZone) are read beside the older zones. They are in
+# another category, so version 2 read none of them. 2020 to 2025 read as version
+# 2. DRAFT until it is run.
 kind: action
 domain: revit.mep
 capability: REPORT_HVAC_ZONES
-version: 2
+version: 3
 source: OFFICIAL
 risk: READ
 
@@ -139,7 +143,9 @@ compatibility-note: >
   ZONE_OUTSIDE_AIR_PER_PERSON_PARAM, ZONE_OUTSIDE_AIR_PER_AREA_PARAM and
   ZONE_OA_RATE_PER_ACH_PARAM compile against every release 2020 to 2027
   (tools/check-fragments-compile.py, 2026-12-03); that option 1 means From Zone
-  is a probe's reading on Revit 2024, owed a look in Group RR.
+  is a probe's reading on Revit 2024, owed a look in Group RR. Version 3 reaches
+  GenericZone.GetSpaceIds (2026 and 2027) and GetDomainData by name; not yet run
+  in Revit.
 
 utterances:
   # The row's own three (5b-224), then this session's. None is a held-out

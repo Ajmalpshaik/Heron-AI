@@ -89,7 +89,7 @@ purpose: >
 
   **OR OUT OF A LINKED MODEL, WITH ITS TRANSFORM (version 2).** With `fromLink`
   the source is a link, and the copies land where the link puts them - and
-  stop tracking it. Version 2 is DRAFT until proved.
+  stop tracking it.
 
   **OR A SEED FAMILY'S LABELS, VIEW TO VIEW (version 3).** View-specific
   elements stay out unless asked: with `labels` true, labels set up once in
@@ -133,35 +133,40 @@ contract:
       source: request
       optional: true
       absent: ""
-    # VERSION 2, from COPY_FROM_LINK: true when the source is a LINK in this
-    # model - sourceDocumentTitle then names the link, the ids are ids in the
-    # link, and the link's own transform places the copies. Left out it binds
-    # false: another open document, never a link.
+    # true when the source is a LINK in this model - sourceDocumentTitle then
+    # names the link, the ids are ids in the link, and the link's own
+    # transform places the copies. Left out it binds false: another open
+    # document, never a link.
+    # HISTORY. VERSION 2, from COPY_FROM_LINK: "true when the source...".
     - name: fromLink
       type: bool
       source: request
       optional: true
-    # VERSION 3, from COPY_LABELS_FROM_FAMILY: true copies LABELS from a seed
-    # family open in this Revit - sourceDocumentTitle names it - into the tag,
-    # annotation or title block family in front, view to view, the same
-    # category only. categories is then empty, "all" or "labels", offsetMm
-    # empty and fromLink false. Left out it binds false: view-specific
-    # elements stay out, version 2 exactly.
+    # true copies LABELS from a seed family open in this Revit -
+    # sourceDocumentTitle names it - into the tag, annotation or title block
+    # family in front, view to view, the same category only. categories is
+    # then empty, "all" or "labels", offsetMm empty and fromLink false. Left
+    # out is false: view-specific elements stay out.
+    # HISTORY. VERSION 3, from COPY_LABELS_FROM_FAMILY: "true copies LABELS
+    # from...". Left out it binds false: view-specific elements stay out,
+    # version 2 exactly.
     - name: labels
       type: bool
       source: request
       optional: true
-    # VERSION 3, label mode. Part of a label's text - or, on 2027, of a
-    # parameter's name, sample, prefix or suffix - "Diameter"; several with
-    # commas between. Left out, "all".
+    # Label mode. Part of a label's text - or, on 2027, of a parameter's name,
+    # sample, prefix or suffix - "Diameter"; several with commas between. Left
+    # out, "all".
+    # HISTORY. VERSION 3: "Label mode....".
     - name: labelContains
       type: string
       source: request
       optional: true
       absent: all
-    # VERSION 3, label mode. "x,y" in millimetres: where the first label
-    # picked - the top left one - lands; the rest keep their spacing. Left
-    # out, "keep": where they are in the seed.
+    # Label mode. "x,y" in millimetres: where the first label picked - the top
+    # left one - lands; the rest keep their spacing. Left out, "keep": where
+    # they are in the seed.
+    # HISTORY. VERSION 3: "Label mode....".
     - name: placeAtMm
       type: string
       source: request

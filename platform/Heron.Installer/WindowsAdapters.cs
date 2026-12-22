@@ -17,26 +17,24 @@ using Microsoft.Win32.SafeHandles;
 namespace Heron.Installer
 {
     /// <summary>
-    /// THE ONLY TWO PLACES THIS ASSEMBLY REACHES WINDOWS, and neither has
-    /// ever been run.
+    /// The one way this assembly starts another program.
     ///
-    /// Both adapters shell out to PowerShell rather than doing the work
+    /// Both of the first adapters shell out to PowerShell rather than doing the work
     /// themselves, and that is R-31 rather than laziness. The two rules they
     /// need - which Revit is installed and open, and how to copy a product
     /// into the Addins folder - are already written and proven in
     /// tools\HeronRevit.ps1 and tools\deploy-addin.ps1. A second copy of
     /// either is two rules, and two rules is one that goes stale.
     ///
-    /// NOT RUNNABLE ON THE MACHINE THIS WAS WRITTEN ON. It is Linux with no
-    /// PowerShell, so not one line below has executed. Everything the engine
-    /// DECIDES is tested against fakes; everything these two DO is owed a run
-    /// on the owner's PC. Saying so here rather than in a note somewhere, so
-    /// the next reader cannot mistake a compile for a proof.
+    /// NOT RUNNABLE WHERE HERON IS DEVELOPED, which is Linux with no
+    /// PowerShell. Everything the engine DECIDES is tested against fakes;
+    /// what these DO has run only on the owner's machines, first on
+    /// 2026-09-21. platform/README.md lists the runs and the rows still owed.
     ///
     /// TWO MORE SINCE 2026-10-17, at the end of this file, for the one-step
     /// install: ProcessProgramRunner runs Python for PythonSetup, through the
     /// same Start below, and WindowsClaudeAppLook reads, never writes, what
-    /// ClaudeAppCopy needs. Neither has run on Windows either.
+    /// ClaudeAppCopy needs. Both ran on the owner's laptop that day - Group EP.
     /// </summary>
     internal static class PowerShellRunner
     {
@@ -81,7 +79,37 @@ namespace Heron.Installer
             public bool TimedOut;
         }
 
+        /// <summary>
+        /// One question asked with -Command, whose answer Heron reads - a path
+        /// or JSON. UTF-8 AT BOTH ENDS: Windows PowerShell writes redirected
+        /// output in the console's old code page, so an Addins folder under a
+        /// user name outside ASCII came back damaged and Heron read as
+        /// installed nowhere. The command asks for UTF-8 with no mark in front,
+        /// which would break the JSON, and the streams are read as UTF-8 to
+        /// match - ProcessProgramRunner's rule for Python. A console that
+        /// refuses keeps its page, and an ASCII answer reads the same in both.
+        ///
+        /// ONLY HERE. A script run with -File writes in the console's page, so
+        /// Run below reads it as it always has. Not run on Windows yet.
+        /// </summary>
+        internal static Result Ask(string command, int timeoutSeconds)
+        {
+            return Run(new[]
+            {
+                "-Command",
+                "try { [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding $false } catch { }; "
+                + command
+            }, timeoutSeconds, new UTF8Encoding(false));
+        }
+
         internal static Result Run(IEnumerable<string> arguments, int timeoutSeconds)
+        {
+            return Run(arguments, timeoutSeconds, null);
+        }
+
+        /// <param name="reads">What both streams are read as, or null for the
+        /// console's own page.</param>
+        private static Result Run(IEnumerable<string> arguments, int timeoutSeconds, Encoding reads)
         {
             var start = new ProcessStartInfo
             {
@@ -91,6 +119,12 @@ namespace Heron.Installer
                 UseShellExecute = false,
                 CreateNoWindow = true,
             };
+
+            if (reads != null)
+            {
+                start.StandardOutputEncoding = reads;
+                start.StandardErrorEncoding = reads;
+            }
 
             // -NoProfile so a user's own profile cannot change what Heron's
             // scripts see. -ExecutionPolicy Bypass because the script being
@@ -228,7 +262,7 @@ namespace Heron.Installer
     /// <summary>
     /// Asks tools\HeronRevit.ps1 which Revit is installed and which is open.
     ///
-    /// NOT RUN - see PowerShellRunner. Needs Windows.
+    /// Needs Windows - see PowerShellRunner for where it has run.
     /// </summary>
     public sealed class PowerShellRevitEnvironment : IRevitEnvironment
     {
@@ -273,6 +307,41 @@ namespace Heron.Installer
 
             return answer.Running;
         }
+
+        /// <summary>
+        /// Why nothing could be found out about this PC's Revits, or null when
+        /// it was. AN EMPTY LIST FROM InstalledReleases IS NOT "NO REVIT" WHILE
+        /// THIS HOLDS A SENTENCE: until 2026-12-22 it read so, and
+        /// heron-install --uninstall said Heron was not installed for any
+        /// Revit, exit 0, with the add-ins still there.
+        /// </summary>
+        public string CouldNotLook
+        {
+            get { return Standing() != null ? null : _whyNot; }
+        }
+
+        /// <summary>
+        /// CouldNotLook, or a Revit that is installed whose add-ins folder was
+        /// not found out - InstalledProductsOnDisk reads that as "not
+        /// installed", which is right for a tick box and is not a thing an
+        /// uninstall may say. Null when every folder was found.
+        /// </summary>
+        public string CouldNotLookForHeron
+        {
+            get
+            {
+                if (CouldNotLook != null) return CouldNotLook;
+
+                var without = new List<string>();
+                foreach (var release in Standing().Installed)
+                    if (string.IsNullOrEmpty(AddinsFolder(release))) without.Add(release);
+                return without.Count == 0 ? null
+                    : "Heron could not find out where Revit " + string.Join(", ", without.ToArray())
+                      + " keeps its add-ins, so it cannot tell whether Heron is there.";
+            }
+        }
+
+        private string _whyNot;
 
         private sealed class Answer
         {
@@ -327,6 +396,7 @@ namespace Heron.Installer
             // install for the wrong reason. Caught, the folder is not found
             // out - null, which reads as not installed - and the deploy itself
             // then stops with the list's own sentence, before changing anything.
+            _whyNot = null;
             var command =
                 ". '" + script.Replace("'", "''") + "'; " +
                 "$found = @(Get-InstalledRevit); " +
@@ -335,8 +405,17 @@ namespace Heron.Installer
                 "@{ installed = $found; running = @(Get-RunningRevit); addins = $where } " +
                 "| ConvertTo-Json -Depth 4 -Compress";
 
-            var run = PowerShellRunner.Run(new[] { "-Command", command }, 60);
-            if (!run.Started || run.ExitCode != 0) return null;
+            var run = PowerShellRunner.Ask(command, 60);
+            if (!run.Started || run.ExitCode != 0)
+            {
+                var said = (run.Output ?? "").Trim();
+                _whyNot = "Heron could not find out which Revit is on this PC: Windows PowerShell "
+                        + (!run.Started ? "would not start."
+                           : run.TimedOut ? "did not answer in time."
+                           : "stopped before it answered.")
+                        + (said.Length == 0 || run.TimedOut ? "" : " (" + said + ")");
+                return null;
+            }
 
             try
             {
@@ -366,6 +445,8 @@ namespace Heron.Installer
             }
             catch (JsonException)
             {
+                _whyNot = "Heron could not find out which Revit is on this PC: Windows "
+                        + "PowerShell's answer could not be read.";
                 return null;
             }
         }
@@ -416,7 +497,7 @@ namespace Heron.Installer
     /// comes from here, never from a special folder resolved in this assembly
     /// (tools/check-structure.py refuses that).
     ///
-    /// NOT RUN - see PowerShellRunner. Needs Windows; NEEDS-CHECKING Group AF.
+    /// Needs Windows - see PowerShellRunner; NEEDS-CHECKING Group AF.
     /// </summary>
     public static class HeronFolderList
     {
@@ -437,7 +518,7 @@ namespace Heron.Installer
                 ". '" + script.Replace("'", "''") + "'; " +
                 "Get-HeronFolder -Name '" + name.Replace("'", "''") + "'";
 
-            var run = PowerShellRunner.Run(new[] { "-Command", command }, 60);
+            var run = PowerShellRunner.Ask(command, 60);
             if (!run.Started)
             {
                 why = "PowerShell could not be started";
@@ -486,9 +567,9 @@ namespace Heron.Installer
     /// HeronPaths.RevitAddins was named here before it existed: until then
     /// the scripts spelled the folder themselves.
     ///
-    /// NOT RUN on Windows. The path is built from APPDATA, which resolves
-    /// anywhere, but nobody has yet looked at whether it matches what Revit
-    /// actually scans on a real machine - AB4 in docs/NEEDS-CHECKING.md.
+    /// The path is built from APPDATA, which resolves anywhere. That it is the
+    /// folder Revit really scans was seen on the owner's PC, 2026-09-21 - row
+    /// AB4 in docs/needs-checking/group-ab.md.
     /// </summary>
     public sealed class InstalledProductsOnDisk : IInstalledProducts
     {
@@ -544,7 +625,7 @@ namespace Heron.Installer
     /// read per product, cached for as long as the window is open: a machine
     /// with three Revits and one product asks the disk once.
     ///
-    /// NOT RUN on Windows - see PowerShellRunner. The path arithmetic is plain
+    /// The path arithmetic is plain
     /// System.IO and runs anywhere, and tests\Heron.Installer.TestHost drives
     /// it against a real temporary folder; whether the folder it names is the
     /// one MSBuild really wrote to on the owner's PC is owed there.
@@ -670,7 +751,7 @@ namespace Heron.Installer
     /// deps.json that .NET 8 and .NET 10 fail without, the verify-what-was-
     /// written step. Each was found by something going wrong once.
     ///
-    /// NOT RUN - see PowerShellRunner. Needs Windows.
+    /// Needs Windows - see PowerShellRunner for where it has run.
     /// </summary>
     public sealed class DeployScriptDeployer : IProductDeployer
     {
@@ -953,9 +1034,8 @@ namespace Heron.Installer
     ///
     /// SameEntry IS RUN ON A WINDOWS CI RUNNER by tests/Heron.Installer.TestHost
     /// (.github/workflows/windows.yml): a folder and a junction to it true, two
-    /// folders false, a missing path null. NOT RUN inside a Store-built Claude,
-    /// nor Copies() and Names() on a real one - NEEDS-CHECKING Group EP runs it
-    /// from inside that Claude and from outside it.
+    /// folders false, a missing path null. The refusal it leads to was seen from
+    /// inside a Store-built Claude on the owner's laptop, 2026-10-17 - row EP4.
     /// </summary>
     public sealed class WindowsClaudeAppLook : IClaudeAppLook
     {

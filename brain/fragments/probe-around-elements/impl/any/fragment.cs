@@ -3,6 +3,15 @@
 // `hits`, `nothingHit`, `noOrigin`, `linksSearched`, `linkedMatches`,
 // `blocked`, `clear`, `notChecked` and `findings` behind.
 //
+// VERSION 4 (2026-12-21) - AN ELEMENT'S OWN BODY NEVER HIDES WHAT IS BEHIND IT.
+// The ray starts inside the element. Versions 1 to 3 asked only for the NEAREST
+// thing on it and dropped the answer when that was the element's own face - so
+// the slab 200 mm above was never looked for and the duct went in `nothingHit`,
+// "nothing there". Everything along the ray is read now, the element itself and
+// its own insulation or lining are passed over, and the nearest of the rest is
+// the answer; the linked ray the same. A distance is said in mm, like every
+// other line here, where the element's own lines said feet.
+//
 // VERSION 3 (2026-11-01) - CHECK_OBSTRUCTIONS MERGED IN, on the owner's
 // instruction ("make sure there is no duplicate tools"). Its job - is anything
 // in the way of THESE POINTS, before anything is placed there - on the same
@@ -197,6 +206,27 @@ if (viewUsable)
     intersector.TargetType = FindReferenceTarget.Element;
 }
 
+// VERSION 4: the nearest thing on a ray that is not the element it starts in.
+// Null when there is none. The element's own insulation or lining is its body
+// too - a duct is not blocked by what it is wrapped in.
+Func<ReferenceIntersector, XYZ, XYZ, ElementId, ReferenceWithContext> nearestOther = (rays, from, unit, own) =>
+{
+    ReferenceWithContext nearestHit = null;
+    var along = rays.Find(from, unit);
+    if (along == null) return null;
+    foreach (var hit in along)
+    {
+        var reference = hit == null ? null : hit.GetReference();
+        if (reference == null || reference.ElementId == ElementId.InvalidElementId) continue;
+        if (reference.ElementId == own) continue;
+        if (nearestHit != null && hit.Proximity >= nearestHit.Proximity) continue;
+        var wrap = doc.GetElement(reference.ElementId) as InsulationLiningBase;
+        if (wrap != null && wrap.HostElementId == own) continue;
+        nearestHit = hit;
+    }
+    return nearestHit;
+};
+
 var elementCount = 0;
 foreach (var element in elements ?? new List<Element>()) if (element != null) elementCount++;
 
@@ -235,7 +265,7 @@ foreach (var element in viewUsable ? (elements ?? new List<Element>()) : new Lis
         {
             try
             {
-                var linkNearest = linkIntersector.FindNearest(origin, unit);
+                var linkNearest = nearestOther(linkIntersector, origin, unit, element.Id);
                 var linkReference = linkNearest == null ? null : linkNearest.GetReference();
                 if (linkReference != null && linkNearest.Proximity <= maxDistance
                     && linkReference.LinkedElementId != ElementId.InvalidElementId)
@@ -256,7 +286,7 @@ foreach (var element in viewUsable ? (elements ?? new List<Element>()) : new Lis
         }
 
         ReferenceWithContext nearest = null;
-        try { nearest = intersector.FindNearest(origin, unit); }
+        try { nearest = nearestOther(intersector, origin, unit, element.Id); }
         catch { continue; }
 
         if (nearest == null) continue;
@@ -272,9 +302,8 @@ foreach (var element in viewUsable ? (elements ?? new List<Element>()) : new Lis
         }
         catch { }
 
-        // Its own geometry is the first thing in the way of a ray that starts
-        // inside it.
-        if (hitId == ElementId.InvalidElementId || hitId == element.Id) continue;
+        // Its own geometry was passed over above.
+        if (hitId == ElementId.InvalidElementId) continue;
 
         var hitElement = doc.GetElement(hitId);
         string what = "(unknown)";
@@ -289,7 +318,7 @@ foreach (var element in viewUsable ? (elements ?? new List<Element>()) : new Lis
 
         found.Add("(" + unit.X.ToString("0.##") + ", " + unit.Y.ToString("0.##") + ", " +
                   unit.Z.ToString("0.##") + ") hits " + what +
-                  " at " + distance.ToString("0.###") + " ft from the element's own point");
+                  " at " + (distance * MillimetresPerFoot).ToString("0") + " mm from the element's own point");
     }
 
     if (found.Count > 0) hits[element.Id] = found;

@@ -119,21 +119,24 @@ contract:
     - name: styleName
       type: string
       source: request
-    # "R,G,B" each 0 to 255; an EMPTY value, or left out (version 4), keeps
-    # black, or the existing colour.
+    # "R,G,B" each 0 to 255; an EMPTY value, or left out, keeps black, or the
+    # existing colour.
+    # HISTORY. Left out since version 4.
     - name: colour
       type: string
       source: request
       optional: true
       absent: ""
-    # 1 to 16; 0, or left out (version 4), keeps 1, or the existing weight.
+    # 1 to 16; 0, or left out, keeps 1, or the existing weight.
+    # HISTORY. Left out since version 4.
     - name: weight
       type: int
       source: request
       optional: true
       absent: "0"
-    # A line pattern by name, or "Solid"; an EMPTY value, or left out
-    # (version 4), keeps Solid, or the existing pattern.
+    # A line pattern by name, or "Solid"; an EMPTY value, or left out, keeps
+    # Solid, or the existing pattern.
+    # HISTORY. Left out since version 4.
     - name: patternName
       type: string
       source: request
@@ -148,16 +151,19 @@ contract:
     # true works on a subcategory of the open FAMILY's own category - Object
     # Styles in the Family Editor - instead of a line style under Lines; its
     # own name, or "none", is the category itself. false, or not said, is a
-    # line style, as version 1. A subcategory the lines are already on exists,
-    # so recolouring it needs updateExisting too.
+    # line style. A subcategory the lines are already on exists, so
+    # recolouring it needs updateExisting too.
+    # HISTORY. false is version 1's line style.
     - name: familyCategory
       type: bool
       source: request
       optional: true
-    # VERSION 3. The category the subcategory goes under, as Object Styles
-    # shows it - "Reference Planes" - or its OST_ name, in a project or a
-    # family; it must take subcategories. "none", or not said, is version 2: a
-    # line style under Lines, or familyCategory's. Not with familyCategory.
+    # The category the subcategory goes under, as Object Styles shows it -
+    # "Reference Planes" - or its OST_ name, in a project or a family; it must
+    # take subcategories. "none", or not said: a line style under Lines, or
+    # familyCategory's. Not with familyCategory.
+    # HISTORY. VERSION 3. "none", or not said, is version 2: a line style
+    # under Lines, or familyCategory's.
     - name: parentCategory
       type: string
       source: request

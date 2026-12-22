@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-SYS-030
 heron-step: 14
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,11 @@ semantic-identity: "put insulation on these ducts or pipes, at a stated thicknes
 kind: action
 domain: revit.mep
 capability: SET_MEP_INSULATION
-version: 2
+# VERSION 3 (2026-12-21): a run whose new insulation Revit refuses keeps the
+# insulation it had. Version 2 deleted the old first and, when Revit would not
+# put the new on, left the run bare and said only "refused". The proof below is
+# version 2's. NOT RUN.
+version: 3
 source: OFFICIAL
 risk: MODIFY
 
@@ -94,6 +98,11 @@ contract:
 # fittings, and a duct type on 5 pipe fittings, refused with Revit's reason;
 # 13 walls refused by name (the test project had no equipment). The proof
 # below is the duct run, signed by Ajmal PS on his standing word.
+
+proof-held: >
+  the proof below is version 2's and is kept as the record. Version 3 keeps the
+  insulation of a run Revit refuses the new insulation on, and has never run in
+  Revit. It is DRAFT until that is seen on a real model (D-30).
 
 proof:
   date: '2026-12-05'

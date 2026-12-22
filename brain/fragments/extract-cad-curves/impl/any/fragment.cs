@@ -7,6 +7,12 @@
 // and with `listOnly` true nothing is drawn, so a drawing's setting-out can be
 // read without a line landing in the model.
 //
+// VERSION 3 (2026-12-21) - A FULL CIRCLE HAS NO ENDS. Version 2 asked every
+// curve for its two ends, and Revit throws on a circle, so one CAD circle ended
+// the whole job. A circle is flat when its axis is upright, is drawn whole, and
+// is listed by centre and radius. Blocks are counted: what is inside one is not
+// read here, and the answer now says so.
+//
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16). Golden Rule 17's preview - run,
 // look, roll back - is how to see the result before keeping it.
 //
@@ -41,6 +47,7 @@ var cap = maxCurves > 0 ? maxCurves : 500;
 var byLayer = new Dictionary<string, List<Curve>>();
 var importsRead = 0;
 var curvedSkipped = 0;
+var blocksNotRead = 0;   // VERSION 3
 
 if (imports != null)
 {
@@ -63,6 +70,8 @@ if (imports != null)
             // where the linework actually sits in this model.
             foreach (GeometryObject item in nested.GetInstanceGeometry())
             {
+                if (item is GeometryInstance) { blocksNotRead++; continue; }
+
                 var style = doc.GetElement(item.GraphicsStyleId) as GraphicsStyle;
                 var layer = "(no layer)";
                 if (style != null && style.GraphicsStyleCategory != null)
@@ -117,6 +126,11 @@ else
             + "approximated - linework that does not match the drawing it came from is worse than "
             + "linework that is missing", curvedSkipped));
 
+    if (blocksNotRead > 0)
+        findings.Add(string.Format("{0} block(s) in the drawing were NOT read, so what is drawn inside "
+            + "them is in none of the counts here. Explode them in the CAD file if that linework is "
+            + "wanted", blocksNotRead));
+
     if (wantedLayers.Count == 0)
     {
         findings.Add("NO LAYER WAS NAMED, so this was a survey and NOTHING was created. Name the "
@@ -135,7 +149,14 @@ else
             foreach (var curve in byLayer[name])
             {
                 total++;
-                if (listed.Count < 200) listed.Add(name + ": " + mm(curve.GetEndPoint(0)) + " to " + mm(curve.GetEndPoint(1)));
+                if (listed.Count >= 200) continue;
+                // VERSION 3: no ends means a full circle.
+                var circle = curve.IsBound ? null : curve as Arc;
+                if (circle != null)
+                    listed.Add(name + ": circle, centre " + mm(circle.Center) + ", radius "
+                        + Math.Round(circle.Radius * 304.8).ToString(invariant));
+                else if (!curve.IsBound) listed.Add(name + ": a line with no ends");
+                else listed.Add(name + ": " + mm(curve.GetEndPoint(0)) + " to " + mm(curve.GetEndPoint(1)));
             }
         }
         coordinates = string.Join(" | ", listed);
@@ -170,9 +191,13 @@ else
         {
             if (created.Count >= cap) break;
 
-            var first = curve.GetEndPoint(0);
-            var second = curve.GetEndPoint(1);
-            if (Math.Abs(first.Z - second.Z) > 1e-6) { notFlat++; continue; }
+            // VERSION 3: a full circle has no ends to compare - its axis says
+            // whether it is flat.
+            var circle = curve.IsBound ? null : curve as Arc;
+            if (circle == null && !curve.IsBound) { notFlat++; continue; }
+            var first = circle != null ? circle.Center : curve.GetEndPoint(0);
+            if (circle != null ? Math.Abs(circle.Normal.Z) < 1 - 1e-9
+                : Math.Abs(first.Z - curve.GetEndPoint(1).Z) > 1e-6) { notFlat++; continue; }
 
             try
             {

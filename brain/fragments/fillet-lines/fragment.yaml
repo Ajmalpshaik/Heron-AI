@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-ELE-010
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,22 @@ semantic-identity: "round the corner between two drafting lines to a radius"
 kind: action
 domain: revit.geometry
 capability: FILLET_LINES
-version: 1
+# VERSION 2 (2026-12-21) - A FILLET THAT FAILS LEAVES THE TWO LINES ALONE.
+#   Version 1 deleted both lines, and when Revit then refused the arc or a
+#   shortened line it only SAID that the transaction must be rolled back. It
+#   did not throw, so nothing rolled it back and the two lines were gone. The
+#   delete and the redraw are now one sub-transaction, undone together.
+#   The redrawn lines and the arc keep the line style the lines had; version 1
+#   put them on Revit's default style.
+#   Detail lines are redrawn in the view they were in, not in the view named.
+#   A model line with a detail line is refused; version 1 turned the model line
+#   into a detail line. So are detail lines from two different views.
+#   A radius is held against the length from the corner to each line's far end,
+#   not the line's whole length, which is longer where the lines cross.
+# Version 1's proof below is kept as the record of what it proved; its C#
+# moved, so the card is DRAFT until version 2 is proved (D-30). NOT RUN IN
+# REVIT.
+version: 2
 source: OFFICIAL
 risk: MODIFY
 
@@ -33,7 +48,9 @@ purpose: >
   to round: no exception, a clean commit, and the original geometry still there
   on re-read. Delete and redraw is reliable where the in-place edit is not, and
   the cost is that anything holding the old ids - a saved set, a tag, a
-  dimension - is holding ids that no longer exist. The new ids are reported.
+  dimension - is holding ids that no longer exist. The new ids are reported,
+  the line style and the view are kept, and if Revit refuses any part of the
+  redraw both lines are put back as they were.
 
   **A radius too large for the lines is refused with the length it would
   need.** The tangent point has to fall on both lines; a radius that pushes it

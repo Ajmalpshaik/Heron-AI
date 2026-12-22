@@ -4,6 +4,12 @@
 //
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16) and does not open one.
 //
+// VERSION 2 (2026-12-21, row 5b-2278, issue #2029) - NAMED BY EITHER ID. A
+// sweep is found by the number Revit's Select by ID and Heron's own reads
+// print, or by its long unique id. Until now only the unique id was read, so a
+// plain number was refused as "not the id of a sweep". What is set, and how it
+// is read back, is unchanged.
+//
 // A SWEEP DRAWN WITH A LOADED PROFILE FAMILY - the sweep's Profile in its
 // Properties, set to a profile family loaded into this one instead of a shape
 // sketched in place: a handrail's section, a skirting, a gasket, a pipe
@@ -63,13 +69,37 @@ else
 
     var tokens = (sweeps ?? "").Split(',').Select(t => t.Trim()).Where(t => t.Length > 0).ToList();
     if (tokens.Count == 0) problems.Add("No sweep was named - its id, commas between.");
+    // VERSION 2 (row 5b-2278, issue #2029): AN ELEMENT BY EITHER ID - the number
+    // Revit's Select by ID and Heron's reads print, or the long unique id. The
+    // number is built the way each release's ElementId takes it.
+    Func<string, Element> elementById = text =>
+    {
+        try
+        {
+            if (!text.All(char.IsDigit)) return doc.GetElement(text);
+#if REVIT2024_OR_GREATER
+            long number;
+            if (long.TryParse(text, System.Globalization.NumberStyles.None,
+                    System.Globalization.CultureInfo.InvariantCulture, out number))
+                return doc.GetElement(new ElementId(number));
+#else
+            int number;
+            if (int.TryParse(text, System.Globalization.NumberStyles.None,
+                    System.Globalization.CultureInfo.InvariantCulture, out number))
+                return doc.GetElement(new ElementId(number));
+#endif
+        }
+        catch (Exception) { }
+        return null;
+    };
     foreach (var token in tokens)
     {
-        var element = doc.GetElement(token);
+        var element = elementById(token);
         if (element is SweptBlend)
             problems.Add("\"" + token + "\" is a swept blend, which has two profiles; only a sweep is set here.");
         else if (!(element is Sweep))
-            problems.Add("\"" + token + "\" is not the id of a sweep in this family.");
+            problems.Add("\"" + token + "\" is not the id of a sweep in this family. Name a sweep by the id Revit "
+                + "prints for it (a number such as 9659268) or by its unique id.");
         else if (!targets.Any(t => t.Id == element.Id)) targets.Add((Sweep)element);
     }
     foreach (var sweep in targets)

@@ -237,24 +237,6 @@ button, input, select { font: inherit; color: inherit; }
 .pill.wait::before { background: transparent; border: 2px solid currentColor; width: 9px; height: 9px; }
 .pill.bad::before { border-radius: 2px; }
 
-/* A window snapped to half a monitor beside Revit: the sidebar keeps only its icons. */
-@media (max-width: 1279px) {
-  :root { --side-w: 76px; }
-  .side { padding-left: 10px; padding-right: 10px; align-items: stretch; }
-  .brand { justify-content: center; padding-left: 0; padding-right: 0; }
-  .brand-text, .side-label, .nav-hint, .nav-state, .privacy, .dock-label, .dock-last, .theme-text { display: none; }
-  .nav-item { grid-template-columns: 1fr; justify-items: center; padding: 11px 6px; }
-  .nav-text { display: none; }
-  .nav-item[aria-current="page"]::before { top: 11px; bottom: 11px; }
-  .dock-toggle { grid-template-columns: 1fr; justify-items: center; padding: 10px 6px; }
-  .dock-toggle > .ico { grid-row: auto; }
-  .theme { justify-content: center; padding: 9px 6px; }
-  .bar, main { padding-left: 20px; padding-right: 20px; }
-  .statusbar .facts { gap: 6px 22px; }
-  .statusbar .facts dd { max-width: 200px; }
-  .dock-panel { width: 420px; }
-}
-
 /* ------------------------------------------------------------ the workspace */
 main { width: 100%; max-width: 1560px; padding: 26px 32px 56px; display: grid; gap: 16px; align-content: start; }
 .ws { display: none; min-width: 0; }
@@ -375,7 +357,7 @@ h2 .ico { color: var(--primary); }
 #table table { border-collapse: separate; border-spacing: 0; font-size: 13px; min-width: 100%; }
 #table th {
   position: sticky; top: 0; z-index: 1;
-  background: var(--head); color: var(--muted); text-align: left; font-weight: 650; font-size: 12px;
+  background: linear-gradient(var(--head), var(--head)) var(--surface); /* solid: rows pass under it */ color: var(--muted); text-align: left; font-weight: 650; font-size: 12px;
   padding: 8px 10px; border-bottom: 1px solid var(--line-strong); white-space: nowrap;
 }
 #table th.edit { color: var(--ink); }
@@ -627,6 +609,7 @@ body.closed .dock { opacity: .55; filter: grayscale(1); }
   background: var(--surface); color: var(--ink); font-size: 12.5px;
 }
 .btn-lite:hover { background: var(--head); }
+.btn-lite:disabled { background: var(--head); color: var(--faint); border-color: var(--line); cursor: default; }
 .paint-own { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); cursor: pointer; }
 .paint-own input[type=color] { width: 30px; height: 26px; padding: 1px; border: 1px solid var(--line-strong); border-radius: 5px; background: var(--field); cursor: pointer; }
 .paint-now { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; color: var(--muted); }
@@ -744,7 +727,8 @@ body.closed .paint { opacity: .55; filter: grayscale(1); }
 :is(#loads, #sprinkler, #layout) .l-scroll { overflow: auto; max-height: 560px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
 :is(#loads, #sprinkler, #layout) .l-table { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 13px; }
 :is(#loads, #sprinkler, #layout) .l-table th {
-  position: sticky; top: 0; z-index: 2; background: var(--head); color: var(--muted);
+  position: sticky; top: 0; z-index: 2; color: var(--muted);
+  background: linear-gradient(var(--head), var(--head)) var(--surface); /* solid: rows pass under it */
   font-weight: 650; font-size: 12px; text-align: left; vertical-align: bottom; white-space: nowrap;
   padding: 7px 10px; border-bottom: 1px solid var(--line-strong);
 }
@@ -947,6 +931,25 @@ body.closed .paint { opacity: .55; filter: grayscale(1); }
 #dashboard .d-fill-table th:nth-child(n+3) { text-align: right; }
 #dashboard .d-since { margin: 0 0 16px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; }
 #dashboard .d-since .d-fill-table td:nth-child(2) { width: auto; }
+/* A window snapped to half a monitor beside Revit: the sidebar keeps only its icons.
+   It stands after the rules it changes: the same weight, so the later one wins. */
+@media (max-width: 1279px) {
+  :root { --side-w: 76px; }
+  .side { padding-left: 10px; padding-right: 10px; align-items: stretch; }
+  .brand { justify-content: center; padding-left: 0; padding-right: 0; }
+  .brand-text, .side-label, .nav-hint, .nav-state, .privacy, .dock-label, .dock-last, .theme-text { display: none; }
+  .nav-item { grid-template-columns: 1fr; justify-items: center; padding: 11px 6px; }
+  .nav-text { display: none; }
+  .nav-item[aria-current="page"]::before { top: 11px; bottom: 11px; }
+  .dock-toggle { grid-template-columns: 1fr; justify-items: center; padding: 10px 6px; }
+  .dock-toggle > .ico { grid-row: auto; }
+  .theme { justify-content: center; padding: 9px 6px; }
+  .bar, main { padding-left: 20px; padding-right: 20px; }
+  .statusbar .facts { gap: 6px 22px; }
+  .statusbar .facts dd { max-width: 200px; }
+  .dock-panel { width: 420px; }
+}
+
 /* Print / PDF: the Model Dashboard alone, without its buttons. */
 @media print {
   body.printing-dashboard .side, body.printing-dashboard .bar, body.printing-dashboard main > *:not(#dashboard) { display: none !important; }
@@ -1101,7 +1104,7 @@ body.closed .paint { opacity: .55; filter: grayscale(1); }
    badge in words beside its colour - never colour alone. */
 #qa [hidden] { display: none !important; }
 #qa .q-tools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 0 0 14px; }
-#qa .q-pick { padding: 6px 8px; border: 1px solid var(--line-strong); border-radius: 7px; background: var(--field); color: var(--ink); font: inherit; font-size: 13px; min-width: 220px; }
+#qa .q-pick { padding: 6px 8px; border: 1px solid var(--line-strong); border-radius: 7px; background: var(--field); color: var(--ink); font: inherit; font-size: 13px; min-width: 220px; max-width: 100%; }
 #qa .q-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px; margin: 0 0 10px; font-size: 12.5px; }
 #qa .q-meta-item { display: inline-flex; gap: 6px; align-items: baseline; min-width: 0; }
 #qa .q-meta-label { color: var(--faint); }
@@ -1113,7 +1116,7 @@ body.closed .paint { opacity: .55; filter: grayscale(1); }
 #qa .q-finding { margin: 0 0 8px; padding: 8px 12px; border: 1px solid var(--line); border-left: 4px solid var(--warn); border-radius: 8px; font-size: 12.5px; color: var(--muted); }
 #qa .q-table { width: 100%; border-collapse: collapse; font-size: 13px; margin: 8px 0 12px; }
 #qa .q-table th { text-align: left; font-size: 11.5px; font-weight: 650; color: var(--faint); padding: 6px 8px; border-bottom: 1px solid var(--line-strong); }
-#qa .q-table td { padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+#qa .q-table td { padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; overflow-wrap: anywhere; }
 #qa .q-table td:first-child { border-left: 4px solid var(--faint); }
 #qa .q-num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 #qa .q-check span { display: block; }

@@ -26,6 +26,16 @@ negative:
   - given: a project in front
     expect: notAFamily true and nothing drawn anywhere
 
+  # VERSION 2 (2026-12-22, row 5b-2313). NOT RUN in any Revit. The first is
+  # refused by version 1; the second must still be refused.
+  - given: VERSION 2 - shapes "circle 0,0 0.4 | path 5,0; arc 5.4,0.4 5.8,0"
+    expect: three arcs drawn and read back, radius 0.4 mm
+
+  - given: VERSION 2 - NEGATIVE. shapes "circle 0,0 0.2"
+    expect: >
+      refused, "0.63 mm long, shorter than Revit's shortest curve", and nothing
+      drawn
+
 second_route:
   - >
       The Ref. Level floor plan in the Family Editor at Coarse, Medium and Fine

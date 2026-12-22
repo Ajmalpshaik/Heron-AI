@@ -100,15 +100,14 @@ purpose: |
   STAGE A - CURTAIN WALL
   Follow the curtain-wall method: heron_method(job="curtain-wall").
   1. Read the type first.
-     -> REPORT_CURTAIN_WALL_TYPE (DRAFT, version 3 - a read, revit_read runs
-        it and says DRAFT).
+     -> REPORT_CURTAIN_WALL_TYPE (PROVEN, a read).
   2. When only this wall must change, copy the type and move the wall onto
      it.
      -> DUPLICATE_TYPE (DRAFT) + CHANGE_ELEMENT_TYPE (PROVEN).
   3. The wall with the curtain type - a curved one is one wall on an arc.
      -> CREATE_WALL (PROVEN).
   4. Its grid and its mullions, on the type.
-     -> SET_CURTAIN_WALL_GRID (PROVEN, version 4).
+     -> SET_CURTAIN_WALL_GRID (PROVEN).
   Then, on THIS wall only:
   5. A bay or a transom the type's spacing does not give, or "divide into N
      equal panels", with a mullion type when the new lines need mullions.
@@ -142,17 +141,16 @@ purpose: |
   1. The curtain system on the mass's faces - its side faces by default, all
      of them or its top only when the modeller says so. The grid and
      mullions come from the CURTAIN SYSTEM TYPE.
-     -> CREATE_CURTAIN_SYSTEM (DRAFT, version 2), through revit_change as a
-        PROVEN one does (D-249); or the modeller uses Revit's own Curtain
-        System by Face on those faces.
+     -> CREATE_CURTAIN_SYSTEM (PROVEN), through revit_change; or the modeller
+        uses Revit's own Curtain System by Face on those faces.
   2. Grid and mullions on the curtain system type, named as Revit writes it:
      its Grid 1 and Grid 2 - a layout and a spacing in millimetres - and its
      Grid 1 and Grid 2 mullions, never vertical and horizontal, because which
      way each grid runs is the face's. Every curtain system of that type
      changes, and the answer says how many.
-     -> SET_CURTAIN_WALL_GRID (PROVEN, version 4).
+     -> SET_CURTAIN_WALL_GRID (PROVEN).
      -> read back, a question that changes nothing: REPORT_CURTAIN_WALL_TYPE
-        (DRAFT, version 3, curtainSystemType) - its Grid 1 and Grid 2
+        (PROVEN, curtainSystemType) - its Grid 1 and Grid 2
         layout, spacing and mullions, and how many curtain systems use it.
      * Proved on Revit 2020 on 2026-11-01 (NEEDS-CHECKING Group JP) as the
        two setters' version 3 and version 2: on a mass's upright faces Grid 1
@@ -175,11 +173,11 @@ purpose: |
   STAGE C - PATTERNED SURFACE
   Inside the conceptual mass (or an in-place mass), in this order.
   1. The surface itself, when it is not built.
-     -> CREATE_CONCEPTUAL_FORM (DRAFT, version 2), through revit_change as a
-        PROVEN one does (D-249); or the modeller makes the form by hand -
-        select the lines, Create Form - as the mass-family-creation method's
-        Stage 0 item 4 says, heron_method(job="mass-family-creation"), whose
-        form tool is this same DRAFT card.
+     -> CREATE_CONCEPTUAL_FORM (PROVEN), through revit_change; or the modeller
+        makes the form by hand - select the lines, Create Form - as the
+        mass-family-creation method's Stage 0 item 4 says,
+        heron_method(job="mass-family-creation"), whose form tool is this same
+        card.
   2. Build the panel FIRST, on the tile pattern the surface will use -
      Rectangle, Rhomboid, Hexagon, Triangle and the rest.
      -> the pattern-based-family-creation method:
@@ -189,22 +187,21 @@ purpose: |
   3. The panel into the mass, then the face divided with the U and V
      divisions the modeller gives, and the panel as its pattern - every cell
      takes one.
-     -> LOAD_FAMILY (PROVEN), then DIVIDE_FAMILY_SURFACE (PROVEN, version 3).
+     -> LOAD_FAMILY (PROVEN), then DIVIDE_FAMILY_SURFACE (PROVEN).
      * DIVIDE_FAMILY_SURFACE makes the grid centred and unrotated and refuses
        a face already divided.
   4. The grid rotated - 45 degrees for a diamond pattern -, offset, cut at
      every level, or its border tiles set.
-     -> SET_DIVIDED_SURFACE_LAYOUT (PROVEN, version 2).
+     -> SET_DIVIDED_SURFACE_LAYOUT (PROVEN).
   5. Verify - the grids and their counts, the rotations, the flip and what
      cuts the surface, read back off it.
-     -> REPORT_DIVIDED_SURFACES (DRAFT, version 4), a read: it runs and says
-        DRAFT, so confirm with a picture - revit_view_image.
+     -> REPORT_DIVIDED_SURFACES (PROVEN), a read; a picture beside it -
+        revit_view_image.
   6. Whether each panel is FLAT enough for one sheet of glass: how far each
      one's corners sit off one plane, in mm, against the limit the modeller
      gives - the limit is the glazier's and the architect's, never Heron's.
-     -> CHECK_PANEL_FLATNESS (DRAFT, version 1), a read on adaptive panels:
-        it runs and says DRAFT. A panel whose corners are not adaptive points
-        is named, never measured.
+     -> CHECK_PANEL_FLATNESS (DRAFT), a read on adaptive panels. A panel whose
+        corners are not adaptive points is named, never measured.
   7. In the project: the mass is placed, and mass floors where it gives
      floors.
      -> CREATE_MASS_FLOORS (PROVEN).
@@ -231,8 +228,8 @@ purpose: |
   4. Its section is a profile swept along a line (a louvre blade, a fin, a
      mullion cap).
      -> the profile-family-creation method builds the profile; the family's
-        sweep takes it with SET_FAMILY_SWEEP_PROFILE (PROVEN).
-     * A band round the edge of a floor slab is CREATE_EDGE_SWEEPS (PROVEN)
+        sweep takes it with SET_FAMILY_SWEEP_PROFILE (DRAFT).
+     * A band round the edge of a floor slab is CREATE_EDGE_SWEEPS (DRAFT)
        with a slab edge type.
   5. A blade that must sit inside a curtain wall's grid is placed AFTER the
      grid is final. Whether it follows a later grid change depends on what
@@ -255,8 +252,8 @@ purpose: |
   3. The parts divided along the grids, levels or reference planes that mark
      the joints - reference planes drawn first where the joints are not on a
      grid or a level.
-     -> DIVIDE_PARTS (DRAFT, version 3), through revit_change as a PROVEN one
-        does (D-249); or the modeller uses Revit's own Divide Parts.
+     -> DIVIDE_PARTS (PROVEN), through revit_change; or the modeller uses
+        Revit's own Divide Parts.
   4. A panel's face thickened or pushed by a distance.
      -> OFFSET_PART_FACES (PROVEN).
      A panel left out.

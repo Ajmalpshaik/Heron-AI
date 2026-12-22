@@ -74,6 +74,7 @@ of the others turns a pull request red just the same ([heron-ship](../.claude/sk
 | [`balance-of-work.py`](balance-of-work.py) | what is left, from the tools that each know part of it; `--write` regenerates the note | when planning the next piece of work |
 | [`check-reachable.py`](check-reachable.py) | code built, tested, and called by nothing but a test | CI's *reports* job; after adding a module |
 | [`check-revit-gate.py`](check-revit-gate.py) | the fourteen Revit questions, per fragment | CI's *reports* job; before arranging a proof |
+| [`sync-method-statuses.py`](sync-method-statuses.py) | the status a job method types beside a capability ([D-237](../docs/decisions/D-237.md)) against its card; `--write` puts the card's word in | after a card is signed or sent back |
 | [`check-declared-questions.py`](check-declared-questions.py) | a fragment or skill that writes, declaring a question | CI's *reports* job; after adding utterances |
 | [`check-brand.py`](check-brand.py) | every colour a window, page, report or the installer shows that the brand palette does not have ([D-149](../docs/decisions/D-149.md)) | before calling a window, icon, page or report done |
 | [`check-risk-crossings.py`](check-risk-crossings.py) | a written-down list of ordinary questions, and any that lands on a write - needs the store | after a card's words change |
@@ -110,7 +111,7 @@ of the others turns a pull request red just the same ([heron-ship](../.claude/sk
 | [`cloud-setup.sh`](cloud-setup.sh) | pasted into a Claude Code cloud environment's setup box | when setting up a cloud environment |
 | [`build-release-assets.py`](build-release-assets.py) | every product for every release, laid out as a release's assets | the Release workflow runs it; by hand to check a build |
 | [`build-setup.py`](build-setup.py) | the modeller's Setup, `HeronSetup-<version>.exe`, from those assets | by hand on Windows with Inno Setup; exit 3 is NOT RUN |
-| [`build-plugin.py`](build-plugin.py) | Heron's chat side as a Claude Code plugin folder, `dist/heron-plugin/` - publishes nothing | by hand to check a build; then `claude plugin validate dist/heron-plugin` |
+| [`build-plugin.py`](build-plugin.py) | Heron's chat side as a Claude Code plugin folder, `dist/heron-plugin/` - publishes nothing | by hand to check a build; then `claude plugin validate dist/heron-plugin`; `--with-evals` for the build with the chat tests |
 | [`publish-plugin.py`](publish-plugin.py) | that built folder as one commit on the `plugin-release` branch, never forced; `--check` holds `.claude-plugin/marketplace.json` to the plugin | the Plugin release workflow runs it; by hand, `--check` or `--stage` |
 | [`heron-backup.py`](heron-backup.py) | the user's own data backed up, drilled and restored | before anything risky on a PC; `drill` to prove the restore |
 
@@ -441,6 +442,11 @@ half that stops the mistake being made.
 
 Needs the .NET SDK (`dotnet-sdk-10.0` on Ubuntu) and no Revit and no Windows. Errors point at the
 fragment's own file and line, not at the generated wrapper.
+
+**It also prints the calls Revit marks OBSOLETE, as a report.** The compiler says so on every run and
+the tool used to throw it away. Each entry names the fragment, the member, the releases and lines, and
+Revit's own words, which usually say what to use instead. An obsolete call compiles and works today and
+may be gone in a later release, so **the exit code does not move**.
 
 **How many fragments last passed it is not written here on purpose.** This line said *"all 32 fragments
 compile on all 8 releases"* until 2026-09-02, by which point the library was well past four times that -
@@ -961,10 +967,10 @@ python tools/api-changes.py                 # all eight, in order
 python tools/api-changes.py 2025 2026       # just that transition
 ```
 
-Produces `tools/api-surface/changes.json`, which
-[`HERON-REVIT-ACI-034`](../brain/heron_apichanges.py) reads. It is the tool and not the agent, because
-it needs the network, a .NET SDK and 264 MB of reference assemblies, and an agent that only answers on a
-machine with all three answers nowhere useful. Same split as `HERON-DEV-NET-006` and `check-compile.py`.
+Produces `tools/api-surface/changes.json`, the committed record to read before writing a Revit member you
+have not compiled. It needs the network, a .NET SDK and 264 MB of reference assemblies; the record needs
+none of them. (`HERON-REVIT-ACI-034`, the agent that read it, was retired on 2026-12-22 by
+[D-251](../docs/decisions/D-251.md): nothing called it, and `check-fragments-compile.py` answers for the library.)
 
 It dumps every public type and member each release ships — via a new `--dump` mode on
 [`api-surface/Program.cs`](api-surface/Program.cs) — and diffs adjacent releases. **Removals are kept in
@@ -1082,7 +1088,8 @@ same registry. Writes `agent-map.html` in the working directory; set `HERON_MAP_
 Filter by tier, filter to the build steps, search by name, ID or description. Colour encodes **cost** —
 T1 quiet, T3 loud — so the expensive agents are visible at a glance.
 
-Because it is generated, the map cannot drift from the registry. Regenerate rather than edit.
+Every figure on it is counted from the registry when it is written, and a retired agent says so and names
+the decision that retired it. Regenerate rather than edit.
 
 ---
 
@@ -1708,6 +1715,10 @@ present tense until 2026-09-22 and both halves had gone**: Q-47 was answered on 
 was wired up, and it is not reported at all any more. The tool has a section for exactly this failure
 in its own `RECORDED` list; its README did not.
 
+**A function used as a value counts as reached** - handed to another call (`sorted(rows, key=by_size)`),
+put in a table, or returned. Until 2026-12-21 only a call counted, and four live functions were reported
+as dead. A name the function binds itself, a local or an argument, is not a use of the function.
+
 ### Why it parses instead of searching, learned three times in one night
 
 A CLI subcommand is reached by name, not by a `foo()` in the source, so a naive check calls every one of
@@ -2223,14 +2234,31 @@ passing, in another tool's section. Each tool's own header says more - this is w
 | [`balance-of-work.py`](balance-of-work.py) | What is left to do, in one place - read back from the tools that each know part of it (`check-gaps`, `owner-queue`, `open-defects`, `agent-count`), every figure beside the command that derives it. `--write` regenerates the note. A report: always exits 0 |
 | [`build-release-assets.py`](build-release-assets.py) | Builds every product for every Revit release, in **Release** configuration only, and lays the results out as a GitHub release's assets - one zip per product per release, named from the manifest. **Nothing in it names a product**: the list is read from `platform/heron-products.json`. Beside them, `heron-project.zip` - the folder a person keeps, with **`HeronInstaller.exe` and `heron-install.exe` at its top**, self-contained, and the scripts they drive. **No release carried an installer until 2026-10-08** ([row 5b-371](../docs/FRAGMENT-ISSUES.md)) |
 | [`build-setup.py`](build-setup.py) | Builds the Setup a modeller downloads ([D-167](../docs/decisions/D-167.md)): stages `heron-project.zip` unzipped with every `<product>-<year>.zip` under `payload\`, then runs Inno Setup on [`platform/Heron.Setup/HeronSetup.iss`](../platform/Heron.Setup/HeronSetup.iss). **The Setup decides nothing** - it opens Heron's branded installer window with `--from` its payload (run silent, `heron-install --from` instead). With no sign command (`--sign`, or `HERON_SIGN_COMMAND`) it is built unsigned and NAMED `-unsigned`, so the two are never confused - signing is NOT RUN until a certificate exists. Needs Windows and Inno Setup 6 to build; exit 3 is NOT RUN, never a pass |
-| [`build-plugin.py`](build-plugin.py) | Builds Heron's chat side as a **Claude Code plugin folder**, `dist/heron-plugin/` ([D-210](../docs/decisions/D-210.md), [the design](../docs/work-notes/plans/claude-code-plugin-2026-11-27.md)): the files `heron-project.zip` ships, through `build-release-assets.py`'s own `workspace_files()` - one list and one walk, so the two cannot drift - less `revit/`, `platform/`, `tests/`, `tools/` and `.claude/`, plus the template in [`platform/Heron.Plugin`](../platform/Heron.Plugin/.claude-plugin/plugin.json): `plugin.json` with its version written from `heron-products.json`'s `manifestVersion`, and `.mcp.json` starting the server from `${CLAUDE_PLUGIN_ROOT}`. The modeller's agent `heron-model-auditor` goes in with its tools renamed to the plugin form. **One skill per job `heron_method` lists** goes in too, generated from `brain/skills` through `heron_skill.load_all()` - never a hand-kept copy of a method. **It publishes nothing** - no marketplace, no release; those are later parts. `check-products.py` fails a built folder whose version differs; `tests/test_build_plugin.py` builds one into a temporary folder and reads it back |
-| [`publish-plugin.py`](publish-plugin.py) | Puts a plugin `build-plugin.py` built on the **`plugin-release` branch** ([D-212](../docs/decisions/D-212.md)), the branch `.claude-plugin/marketplace.json` on `main` sends a modeller's Claude Code to. **[`plugin-release.yml`](../.github/workflows/plugin-release.yml) is the only thing that runs it with `--push`**, when a person publishes a release. The branch is an orphan holding only the built folder; each release is **one commit** on the last, made with git's plumbing - no checkout, no local branch - and pushed with no `+` and no `--force`. It refuses, sending nothing, a tag that is not `v` and the version, a version not new to the branch, and a branch whose newest commit is not its own. Without `--push` it makes the commit and sends nothing; `--stage` lays the branch out beside a marketplace pointing at it, for `claude plugin validate`; `--check` reads the marketplace alone. [`tests/test_plugin_marketplace.py`](../tests/test_plugin_marketplace.py) runs every rule on a throwaway repository |
+| [`build-plugin.py`](build-plugin.py) | Builds Heron's chat side as a **Claude Code plugin folder**, `dist/heron-plugin/` ([D-210](../docs/decisions/D-210.md), [the design](../docs/work-notes/plans/claude-code-plugin-2026-11-27.md)): the files `heron-project.zip` ships, through `build-release-assets.py`'s own `workspace_files()` - one list and one walk, so the two cannot drift - less `revit/`, `platform/`, `tests/`, `tools/` and `.claude/`, plus the template in [`platform/Heron.Plugin`](../platform/Heron.Plugin/.claude-plugin/plugin.json): `plugin.json` with its version written from `heron-products.json`'s `manifestVersion`, and `.mcp.json` starting the server from `${CLAUDE_PLUGIN_ROOT}`. The modeller's agent `heron-model-auditor` goes in with its tools renamed to the plugin form. **One skill per job `heron_method` lists** goes in too, generated from `brain/skills` through `heron_skill.load_all()` - never a hand-kept copy of a method. **A read runs without a question**: `hooks/read-only-tools.json`, and the same names in each skill as `allowed-tools`, are every tool the server labels read-only, written at build time and never typed, less the seven in `STILL_ASKED`; any other tool, and any fault in the hook, is asked as before. `--with-evals` builds `dist/heron-plugin-evals` instead, the same plugin with the chat tests of `platform/Heron.Plugin/evals`; nothing here runs them. **It publishes nothing** - no marketplace, no release; those are later parts. `check-products.py` fails a built folder whose version differs; `tests/test_build_plugin.py` builds one into a temporary folder and reads it back |
+| [`publish-plugin.py`](publish-plugin.py) | Puts a plugin `build-plugin.py` built on the **`plugin-release` branch** ([D-212](../docs/decisions/D-212.md)), the branch `.claude-plugin/marketplace.json` on `main` sends a modeller's Claude Code to. **[`plugin-release.yml`](../.github/workflows/plugin-release.yml) is the only thing that runs it with `--push`**, when a person publishes a release. The branch is an orphan holding only the built folder; each release is **one commit** on the last, made with git's plumbing - no checkout, no local branch - and pushed with no `+` and no `--force`. It refuses, sending nothing, a tag that is not `v` and the version, a version not new to the branch, a folder that holds the chat tests (`evals/`), and a branch whose newest commit is not its own. Without `--push` it makes the commit and sends nothing; `--stage` lays the branch out beside a marketplace pointing at it, for `claude plugin validate`; `--check` reads the marketplace alone. [`tests/test_plugin_marketplace.py`](../tests/test_plugin_marketplace.py) runs every rule on a throwaway repository |
 | [`check-products.py`](check-products.py) | **One of the gates CI decides on.** The product manifest nothing compiles: a duplicate `addInId` (a load failure, not a warning), a `partOf` typo (a tick vanishes from the installer with no error), and a Revit release the repository does not build |
 | [`cloud-setup.sh`](cloud-setup.sh) | Not run from a checkout: **pasted into a Claude Code cloud environment's setup box**. Installs the .NET 10 SDK, `python-is-python3` and the Python packages, gives the session somewhere to keep knowledge, and warms the store and the NuGet cache. It must exit 0, so its last lines name whatever did not arrive; [`test_cloud_setup.py`](../tests/test_cloud_setup.py) runs it in a sandbox against the refusals of 2026-09-22 (row 5b-167). [38](../docs/38-the-cloud-environment.md) says what goes in the other boxes |
 | [`deploy-addin.ps1`](deploy-addin.ps1) | Copies the built add-in and its manifest into the current user's Revit add-ins folder - **no administrator rights** - and refuses an assembly built for another release's runtime. `-Remove` uninstalls, `-Rollback` puts back the install it last replaced. Revit must be closed |
 | [`module-reach.py`](module-reach.py) | Who imports each module in `brain/`, in four buckets, and which ones a conversation can actually reach by following imports from `mcp/`. **It decides nothing**: a report, exit 0 |
 | [`prove-agent.py`](prove-agent.py) | The proof path for an **add-in agent**, which the fragment tools cannot prove: sessions, a tracking run on two models or three (`--third`, for an agent that reads the whole model), a draft, and a person's acceptance **by name**. The machine never signs, and the tool has no write path into `revit/`. `check` reads each signed record against the file it was signed for and exits 1 while one is stale; a `ONE FILE` line names any other file claiming that agent, which the fingerprint does not see ([`brain/agent-proofs/`](../brain/agent-proofs/README.md)) |
 | [`prove-tracking.py`](prove-tracking.py) | [D-53](../docs/DECISIONS.md) tracking for a **fragment**: runs it across several values of one input and shows the declared result following the input - the rows `heron_validate.py` has always judged and nothing had ever produced. `--dry-run` first |
+
+## `sync-method-statuses.py` — the status a method types, put right from the card
+
+```bash
+python tools/sync-method-statuses.py            # report, change nothing
+python tools/sync-method-statuses.py --write    # correct the status words
+```
+
+A method in [`brain/skills/`](../brain/skills/) types `-> CAPABILITY (STATUS)` after each step
+([D-237](../docs/decisions/D-237.md)). Signing a card, or sending it back, leaves that word behind. A `(PROVEN)`
+on a card that is not is refused by `tests/test_skills.py` section 9; a `(DRAFT)` on a card since signed fails
+nothing, by that decision, so nothing listed those (row 5b-2286). This finds both, and exits 0 whatever it finds.
+
+**`--write` changes the status word and nothing else.** It reads what a chat is served - `purpose` and
+`preconditions` - and never a `note` or a comment, which say what was true on a day. A bracket that says more than
+its status - a date, a version, a row - is named too, because a person has to read those words again. Its test is
+[`tests/test_sync_method_statuses.py`](../tests/test_sync_method_statuses.py).
 
 ## `check-declared-questions.py` — does a WRITE claim a QUESTION in writing?
 
@@ -2907,7 +2935,7 @@ server alone is always NOT MEASURED:** it keeps each call's seconds in memory on
 **Since [D-126](../docs/DECISIONS.md), Revit's own time holds the modeller's Keep box** - since
 [D-138](../docs/DECISIONS.md) only while *Ask to Keep* is on, which is off by default, whatever the
 fragment's status ([D-249](../docs/decisions/D-249.md)), and always for a `try-once` run. The audit's `ms` runs round the whole job, and the *"Keep what Heron just did?"* box -
-or a `try-once` run's `'<fragment>' has never been proved. Keep what it did?` - is answered inside it
+or a `try-once` run's `'<fragment>' is being tried once. Keep what it did?` - is answered inside it
 ([row 5b-1031](../docs/FRAGMENT-ISSUES.md)). `--journal` (repeatable) reads the box from Revit's own
 `journal.NNNN.txt`, UTF-16 LE or latin-1: the `TaskDialog "Keep what Heron just did?"` line it is shown
 on, the `"TaskDialogResult"` line it is answered on and the button text after it, each line at the last

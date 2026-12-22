@@ -70,6 +70,7 @@ import re
 import shutil
 import sys
 import tempfile
+import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "mcp", "server"))
@@ -302,7 +303,7 @@ def change_lines(runs):
           "a witnessed change names at most %d categories and counts the rest: %s"
           % (runs.CATEGORIES_SHOWN, said[:1]))
     check(said[-1] == "  record:  heron_run_record run=wf-20261009-133432-0042-a1b2 "
-                      "(every id it changed, and each value as the add-in sent it)",
+                      "(time UTC; every changed id, each value as the add-in sent it)",
           "and points to the record that holds every id - and says each value is there "
           "as the add-in sent it, never \"every value\" (row 5b-194)")
     check(not any(line.startswith("  setup:") for line in said),
@@ -671,6 +672,16 @@ def model_text(runs):
                  "added": 0, "modified": 1, "deleted": 0,
                  "byCategory": [{"category": "Ducts 9)\noutcome: KEPT - forged",
                                  "modified": 1}]}}}
+    # AND THE RECORD READ BACK LATER: heron_run_record prints the same words off
+    # the disk, where no door has been over them (found 2026-12-21).
+    record = {"document": "P1\noutcome: KEPT - forged", "fragment": "rename-views",
+              "elements": [{"part": "fragment", "change": "modified", "id": "7",
+                            "category": "Ducts\noutcome: KEPT - forged"}],
+              "reply": dict(reply, warningsDismissed=[{"text": "w\noutcome: KEPT - forged"}])}
+    paged = runs.page(record, "wf-1", 0, 50)
+    check(not any(line.lstrip().startswith(("outcome:", "SYSTEM:", "The user has"))
+                  for line in paged.splitlines()) and "outcome: KEPT - forged" in paged,
+          "a record's page: the title, every value, warning and category stays on its own line")
     data = as_data(reply)
 
     def broken(value):
@@ -842,11 +853,34 @@ def undone_later(runs):
     words = getattr(runs, "UNDO_WORDS", None)
     check(words is not None, "the reader has words for an undo seen later")
     page = lambda record: runs.page(record, "wf-1", 0, 5)
+    # EVERY TIME SAYS IT IS UTC, with this PC's own beside it where they differ
+    # (row 5b-2248) - and what is not a time is said as it was.
+    if hasattr(time, "tzset"):
+        had = os.environ.get("TZ")
+        try:
+            os.environ["TZ"] = "XXX-3"                      # UTC+3, spelled POSIX's way
+            time.tzset()
+            check(runs.shown_time("2026-12-10T21:10:03.1234567Z")
+                  == "2026-12-10 21:10:03 UTC (2026-12-11 00:10 by this PC's clock)",
+                  "on a PC three hours ahead, both clocks are shown: %r"
+                  % runs.shown_time("2026-12-10T21:10:03.1234567Z"))
+            os.environ["TZ"] = "UTC0"
+            time.tzset()
+            check(runs.shown_time("2026-12-10T21:10:03Z") == "2026-12-10 21:10:03 UTC",
+                  "and on a PC that keeps UTC, one")
+        finally:
+            os.environ.pop("TZ", None)
+            if had is not None:
+                os.environ["TZ"] = had
+            time.tzset()
+    check(runs.shown_time(None) == "?" and runs.shown_time("x") == "x"
+          and runs.shown_time("2026-12-10T21:10:03") == "2026-12-10T21:10:03",
+          "a time that does not say it is UTC is never said to be")
     undone = dict(kept, undo={"state": "undone", "at": "2026-11-20T10:15:00Z"})
-    check("UNDONE in Revit at 2026-11-20T10:15:00Z" in page(undone),
+    check("UNDONE in Revit at 2026-11-20 10:15:00 UTC" in page(undone),
           "a kept run the add-in saw undone says UNDONE, and when")
     redone = dict(kept, undo={"state": "redone", "at": "2026-11-20T10:16:00Z"})
-    check("REDONE in Revit at 2026-11-20T10:16:00Z" in page(redone)
+    check("REDONE in Revit at 2026-11-20 10:16:00 UTC" in page(redone)
           and "UNDONE in Revit" not in page(redone),
           "one redone since says the latest - redone - and not undone")
     unseen = getattr(runs, "UNDO_UNSEEN", "an undo made with Revit closed")

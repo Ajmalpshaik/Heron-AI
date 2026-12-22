@@ -125,72 +125,79 @@ contract:
   needs:
     - name: doc
       type: Document
-    # RESOLVED OBJECTS, never ids - the 2024 ElementId trap (D-05).
+    # A duct system OR a piping system, by its type name. It must go with the
+    # type below: a duct type with a duct system, a pipe type with a piping
+    # system, checked by name before Revit is asked. Cable tray and conduit
+    # carry no system in Revit, so it is left out for those types - and one
+    # named with them is refused. Left out for any other type, that type is
+    # refused by name.
+    # HISTORY. RESOLVED OBJECTS, never ids - the 2024 ElementId trap (D-05).
     # Version 2: a duct system OR a piping system - MEPSystemType, which the
-    # binder resolves as "duct or pipe system type". It must go with the type
-    # below: a duct type with a duct system, a pipe type with a piping system,
-    # checked by name before Revit is asked. Version 1 took a
-    # MechanicalSystemType only.
-    #
-    # Version 3: OPTIONAL. Cable tray and conduit carry no system in Revit, so
-    # it is left out for a cable tray or conduit type - and one named with them
-    # is refused, because it says duct or pipe was meant. Left out for any
-    # other type, that type is refused by name. Absent binds null
-    # (HeronBindingNote.AbsentValue).
+    # binder resolves as "duct or pipe system type". Version 1 took a
+    # MechanicalSystemType only. Version 3: OPTIONAL. Cable tray and conduit
+    # carry no system in Revit, so it is left out for a cable tray or conduit
+    # type - and one named with them is refused, because it says duct or pipe
+    # was meant. Absent binds null (HeronBindingNote.AbsentValue).
     - name: systemType
       type: MEPSystemType
       source: request
       optional: true
-    # A DUCT type or a PIPE type (version 2), or a CABLE TRAY, CONDUIT, FLEX
-    # DUCT or FLEX PIPE type (version 3), and which it is decides what is
-    # drawn - CREATE_ELECTRICAL_RUN's `runType`, CREATE_FLEX_PIPE's
-    # `flexPipeType`. MEPCurveType because the binder resolves that class by name and
-    # both derive from it; anything else is refused by name. Still called
-    # `ductType` so every call written for version 1 runs unchanged - for a
-    # pipe it is the pipe type (CREATE_PIPE's `pipeType`).
+    # A DUCT, PIPE, CABLE TRAY, CONDUIT, FLEX DUCT or FLEX PIPE type, and
+    # which it is decides what is drawn. Anything else is refused by name.
+    # HISTORY. A DUCT type or a PIPE type (version 2), or a CABLE TRAY,
+    # CONDUIT, FLEX DUCT or FLEX PIPE type (version 3), and which it is
+    # decides what is drawn - CREATE_ELECTRICAL_RUN's `runType`,
+    # CREATE_FLEX_PIPE's `flexPipeType`. MEPCurveType because the binder
+    # resolves that class by name and both derive from it; anything else is
+    # refused by name. Still called `ductType` so every call written for
+    # version 1 runs unchanged - for a pipe it is the pipe type (CREATE_PIPE's
+    # `pipeType`).
     - name: ductType
       type: MEPCurveType
       source: request
     - name: level
       type: Level
       source: request
-    # HOW TO WRITE IT (2026-12-01): an optional SIZE, a colon, then the
-    # points - x,y,z in millimetres, separated by ; - and runs separated by | .
-    # The size comes FIRST: WxH for a rectangular duct or tray, d and the
-    # diameter for a round duct, pipe or conduit. Rectangular duct:
-    # `800x200: 0,-280,2943; 0,-1500,2943`. Pipe:
+    # An optional SIZE, a colon, then the points - x,y,z in millimetres,
+    # separated by ; - and runs separated by | . The size comes FIRST: WxH for
+    # a rectangular duct or tray, d and the diameter for a round duct, pipe or
+    # conduit. Rectangular duct: `800x200: 0,-280,2943; 0,-1500,2943`. Pipe:
     # `d20: -625,120,2870; -1200,120,2870`. No size: the points alone, at the
     # type's own size. A size after the points (`...; 0,-1500,2943 @ 800x200`)
     # and a bare number for a pipe (`20: ...`) are refused - write d20.
-    # Millimetres, converted here once (D-20).
+    # HISTORY. HOW TO WRITE IT (2026-12-01). Millimetres, converted here once
+    # (D-20).
     - name: runs
       type: string
       source: request
-    # Version 3, CREATE_FLEX_PIPE's limit, in millimetres. REQUIRED greater
-    # than zero for a flex duct or flex pipe type; a run whose route, measured
-    # along its points, is longer is refused before anything is made. Given for
-    # a rigid type it holds there too. Left out it is 0 - no limit for rigid,
-    # refused for flex.
+    # In millimetres. REQUIRED greater than zero for a flex duct or flex pipe
+    # type; a run whose route, measured along its points, is longer is refused
+    # before anything is made. Given for a rigid type it holds there too. Left
+    # out it is 0 - no limit for rigid, refused for flex.
+    # HISTORY. Version 3, CREATE_FLEX_PIPE's limit, in millimetres.
     - name: maxLengthMm
       type: double
       source: request
       optional: true
       absent: '0'
-    # Version 3, CREATE_ELECTRICAL_RUN's "asked for, never guessed": duct,
-    # pipe, tray, conduit, flex duct or flex pipe. Left out it is `any` and the
-    # type decides; said, it must agree with the type or nothing is drawn. Any
-    # other word is refused, naming the ones it takes.
+    # duct, pipe, tray, conduit, flex duct or flex pipe. Left out it is `any`
+    # and the type decides; said, it must agree with the type or nothing is
+    # drawn. Any other word is refused, naming the ones it takes.
+    # HISTORY. Version 3, CREATE_ELECTRICAL_RUN's "asked for, never guessed":
+    # duct, pipe, tray, conduit, flex duct or flex pipe.
     - name: runKind
       type: string
       source: request
       optional: true
       absent: any
-    # VERSION 4 (2026-12-01). true joins each run's FIRST and LAST point to an
-    # open connector of something already in the model that it lands on -
-    # within 2 mm, same domain, same shape and size within 1 mm, facing within
-    # 5 degrees - and names each joint in `joints`. Left out it is false and
-    # nothing is joined, as version 3. The pieces of one run are never joined
-    # to each other here - that is FIT_MEP_JOINTS.
+    # true joins each run's FIRST and LAST point to an open connector of
+    # something already in the model that it lands on - within 2 mm, same
+    # domain, same shape and size within 1 mm, facing within 5 degrees - and
+    # names each joint in `joints`. Left out it is false and nothing is
+    # joined. The pieces of one run are never joined to each other here - that
+    # is FIT_MEP_JOINTS.
+    # HISTORY. VERSION 4 (2026-12-01). Left out it is false and nothing is
+    # joined, as version 3.
     - name: joinEnds
       type: bool
       source: request

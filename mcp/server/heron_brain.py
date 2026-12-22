@@ -412,7 +412,7 @@ def _reconcile(store):
         # RESTORE FIRST. An empty document table after a deleted store is the
         # case restore() exists for, and refreshing nothing costs nothing.
         INGEST.restore(store)
-        INGEST.refresh(store)
+        done = INGEST.refresh(store)
     except Exception:
         # MARKED ONLY ON SUCCESS, and the first version marked it BEFORE the
         # attempt. One transient failure - a locked database, a file being
@@ -421,6 +421,11 @@ def _reconcile(store):
         # clauses until somebody restarted it. A pass that gives up for good
         # after one bad moment is worse than one that was never wired in,
         # because it looks wired in. Found by a review 2026-09-11.
+        return
+    if done.unreadable:
+        # refresh() REPORTS a document it could not read and goes on to the
+        # next, where it used to raise. The rest are up to date; the one that
+        # was open or locked is still old, so the next request tries again.
         return
     _SYNCED.add(key)
 
@@ -2148,7 +2153,8 @@ def building_loads(takeoff_json, inputs, project=None, project_name=None, save=T
     was worked out from, in one step with that check - a Recalculate overtaken
     by a fresh read of the model is not kept (FRAGMENT-ISSUES 5b-333).
 
-    Returns {"asked", "qa", "result", "takeoff", "said", "saved"}. While
+    Returns {"asked", "qa", "result", "takeoff", "said", "page", "saved"} -
+    `said` for the chat, `page` the short words of the Loads page. While
     anything is asked, nothing is calculated and nothing is kept. One audit
     line, `design.loads`, says how it ended and NEVER carries the inputs.
     """
@@ -2214,6 +2220,7 @@ def building_loads(takeoff_json, inputs, project=None, project_name=None, save=T
     result = saved = None
     if asked:
         said = LOADS.questions_text(asked)
+        page = LOADS.page_text(None, asked)
         status = "missing"
     else:
         result = LOADS.run(takeoff, project_inputs, profiles, overrides, recorded,
@@ -2226,6 +2233,7 @@ def building_loads(takeoff_json, inputs, project=None, project_name=None, save=T
         if last and LOADS.confirmed(last, takeoff):
             result["geometry_confirmed"] = dict(last["geometry_confirmed"])
         said = LOADS.summary_text(result)
+        page = LOADS.page_text(result)
         if not LOADS.confirmed(result, takeoff):
             said += (chr(10) + "The take-off is NOT CONFIRMED yet: the modeller checks it in the "
                      "Companion's 3D view and presses 'The take-off is right' before the "
@@ -2238,11 +2246,14 @@ def building_loads(takeoff_json, inputs, project=None, project_name=None, save=T
                 if not kept:
                     said += ("\nThis run was NOT KEPT: the model was read again while it was "
                              "being worked out, and that newer read is what the page shows.")
+                    page += " This run was NOT KEPT: the model was read again meanwhile."
             except (ValueError, OSError) as why:
                 said += "\nThis run was NOT KEPT: %s" % why
+                page += " This run was NOT KEPT: %s" % why
         elif save:
             said += ("\nThis run was NOT KEPT - Heron does not know which project this is yet "
                      "(D-33).")
+            page += " This run was NOT KEPT - Heron does not know which project this is yet."
     # THE CHECKS THE PAGE SHOWS ARE THE RUN'S OWN: with the modeller's answers
     # and the site, as the report prints them (the second review, N1). With no
     # run yet, the same two, so the site is said while questions are asked.
@@ -2264,8 +2275,9 @@ def building_loads(takeoff_json, inputs, project=None, project_name=None, save=T
                              "refused": counts.get("refused", 0),
                              "qa_fail": sum(1 for f in qa if f["level"] == "FAIL")})
     return {"asked": asked, "qa": qa, "result": result, "takeoff": takeoff, "saved": saved,
-            "said": said, "inputs": {"project": project_inputs, "profiles": profiles,
-                                     "overrides": overrides, "systems": systems},
+            "said": said, "page": page,
+            "inputs": {"project": project_inputs, "profiles": profiles,
+                       "overrides": overrides, "systems": systems},
             # What the Companion's 3D view draws - the same faces, worked out in
             # brain/ (docs/44 s12). Drawn before anything is calculated too, so
             # the geometry can be checked while the questions are answered.
@@ -3127,16 +3139,14 @@ def proof_status(folder):
 
     A CARD THAT SAYS PROVEN AND RECORDS NO PROOF IS STALE, AND SAYS WHICH -
     row 5b-1154. `stale` was `bool(proof) and ...`, so a card edited to
-    PROVEN with no `proof:` block read as fresh, and every caller that
-    refuses on `stale` - the D-117 gate above all - let it through. Nothing
+    PROVEN with no `proof:` block read as fresh, and every reply that says a
+    proof on `stale` said one that was never recorded. Nothing
     recorded is nothing that can be shown to still hold (D-30). `proof` is
     False for that card, so a caller can say "no proof is recorded" where
     "its code has changed since" would be untrue.
 
-    `risk` IS THE CARD'S OWN DECLARED RISK, or None - carried so that the
-    refusal built on this answer can say what comes next for THIS card: a
-    DRAFT's one try takes a card declared MODIFY and no other
-    (heron_bridge_client.unproven_refusal).
+    `risk` IS THE CARD'S OWN DECLARED RISK, or None - what decides which
+    padlock the card's run needs (D-106), whatever its status (D-249).
 
     `proof_held` IS THE CARD'S OWN `proof-held:` REASON, or None - row 5b-1960.
     A card held at DRAFT on purpose says why there, and tools/check-signatures.py
@@ -3184,7 +3194,7 @@ def proof_build(folder, current):
     a proof carried its build, "stale", "unknown" or "current".
 
     A SEPARATE QUESTION FROM `proof_status`, ON PURPOSE. `stale` there is
-    D-30's fingerprint and the D-117 gate refuses on it; this one is asked
+    D-30's fingerprint, which the reply's label is read from; this one is asked
     only after a run, against the Revit that ran it, and its answer is a line
     in the reply - never a refusal (D-174). None when the card cannot be read.
     """

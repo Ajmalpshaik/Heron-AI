@@ -732,6 +732,15 @@ def refusals():
                                 pipes=[{"from": "S", "to": "A", "length_m": 10,
                                         "bore_mm": 26.64}]))
     check(src["status"] == "refused", "a sprinkler named as the source is refused")
+    alone = run("hydraulic", dict(STD, source="S", c_factor=120, min_pressure_bar=0.5,
+                                  safety_margin_bar=0.5,
+                                  nodes=[{"id": "S", "elevation_m": 0},
+                                         {"id": "A", "elevation_m": 3, "k_lpm_bar": 80,
+                                          "min_flow_lpm": 60}],
+                                  pipes=[{"from": "S", "to": "A", "length_m": 10,
+                                          "bore_mm": 26.64}]))
+    check(alone["status"] == "ok" and any("NOT CHECKED" in t for t in checks(alone, "WARN")),
+          "a safety margin given with no supply test is said NOT CHECKED")
     lost = run("hydraulic", dict(STD, source="S", c_factor=120, min_pressure_bar=0.5,
                                  nodes=[{"id": "S", "elevation_m": 0},
                                         {"id": "A", "elevation_m": 3, "k_lpm_bar": 80,
@@ -752,6 +761,12 @@ def refusals():
     pump = run("fire_pump", dict(STD, rated_flow_lpm=2000, rated_pressure_bar=8,
                                  churn_pressure_bar=7, pressure_at_150_bar=5))
     check(pump["status"] == "refused", "a pump curve that rises with flow is refused")
+    pump = run("fire_pump", dict(STD, rated_flow_lpm=2000, rated_pressure_bar=8,
+                                 churn_pressure_bar=10, pressure_at_150_bar=6,
+                                 max_system_pressure_bar=12))
+    check(any("NOT CHECKED" in t for t in checks(pump, "WARN")),
+          "a component rating given without the static suction is said NOT CHECKED, never "
+          "passed over")
     supply = run("water_supply", {"supply_static_bar": 4, "supply_residual_bar": 5,
                                   "supply_test_flow_lpm": 2000, "demand_flow_lpm": 1000,
                                   "demand_pressure_bar": 3})
@@ -1247,6 +1262,16 @@ def layout_any_shape():
     check(got["status"] == "ok" and got["data"]["passed"]
           and len(got["data"]["points"]) == first_number(result(same, "Sprinklers")),
           "a 6 x 4 m rectangle gets as many heads as `sprinkler_layout` gives it")
+    # A room exactly two modules long, anywhere in the model's coordinates: the
+    # heads were rounded to 0.1 mm, measured over the limit, and 4 became 9.
+    for ox, oy in ((0, 0), (12345.678, -9876.543)):
+        got = run("sprinkler_layout_room", dict(
+            STD, branch_angle_deg=0, max_spacing_m=4.0, max_area_m2=16.0,
+            max_wall_distance_m=2.0, min_wall_distance_m=0.1,
+            outline_mm=[[ox, oy], [ox + 8000, oy], [ox + 8000, oy + 8000], [ox, oy + 8000]]))
+        check(got["data"]["passed"] and len(got["data"]["points"]) == 4,
+              "an 8 x 8 m room at 4 m spacing takes 4 heads wherever it stands (%s, %s)"
+              % (ox, oy))
     ell = [[0, 0], [10000, 0], [10000, 4000], [6000, 4000], [6000, 10000], [0, 10000]]
     got = run("sprinkler_layout_room", dict(lim, outline_mm=ell))
     pts = [(p["x_mm"], p["y_mm"]) for p in got["data"]["points"]]

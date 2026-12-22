@@ -27,7 +27,10 @@ semantic-identity: "draw a property line through these points, or from a table o
 kind: action
 domain: revit.geometry
 capability: CREATE_PROPERTY_LINE
-version: 1
+# VERSION 2 (2026-12-21): a table's line and its move to startMm stand or go
+# together. Version 1 left the line in the model behind "NOTHING WAS MADE" when
+# Revit refused the start point.
+version: 2
 source: OFFICIAL
 risk: MODIFY
 

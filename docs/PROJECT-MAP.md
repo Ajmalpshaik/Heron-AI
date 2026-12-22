@@ -423,8 +423,8 @@ the library.**
   (golden `G-12`).
 
 A fragment marked `DRAFT` **is not proven as it stands** — it is new, or its code changed under its
-proof — and `revit_change` refuses it. It may run once on the model in front, behind the same Keep
-or Discard box, when you ask ([D-119](DECISIONS.md), [D-121](DECISIONS.md)). Derive how many are which
+proof. It runs and is kept as a `PROVEN` one is, and the reply says it is not proven, so check the
+result ([D-249](decisions/D-249.md)). Derive how many are which
 rather than believing any number typed here:
 
 ```bash

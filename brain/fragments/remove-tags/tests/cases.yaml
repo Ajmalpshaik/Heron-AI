@@ -9,6 +9,12 @@ positive:
       the other two still there. A tag is view-specific and "remove the tags"
       usually means more than one view
 
+  # VERSION 2 (2026-12-21). NOT RUN.
+  - given: a room tag, a space tag, an area tag and a duct tag, handed in together
+    expect: >
+      four removed, the room, the space, the area and the duct still there.
+      Version 1 removed one and called the other three "Not a tag"
+
   - given: an empty set
     expect: refused, with the reason
 
@@ -20,6 +26,10 @@ negative:
       FIRST CASE TO RUN, and it is the one that matters: a delete that took
       both would be the most damaging thing in this library, and the wrong
       selection would look like a successful run
+
+  # VERSION 2 (2026-12-21). NOT RUN.
+  - given: a ROOM and its room tag, handed in together
+    expect: the tag gone, the room named as not a tag and still in its place
 
   - given: the same, with the report read as a summary count only
     expect: >

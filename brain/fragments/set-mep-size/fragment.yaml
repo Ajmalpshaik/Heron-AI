@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-SYS-030
 heron-step: 14
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,14 @@ semantic-identity: "set the width, height or diameter on these MEP runs"
 kind: action
 domain: revit.mep
 capability: SET_MEP_SIZE
-version: 1
+# VERSION 2 (2026-12-21, row 5b-2235, issue #1994): A PIPE CAN BE RESIZED, and
+# every run that did not take the size says why. Version 1 asked every run for
+# the round DUCT's diameter parameter, which a pipe does not carry, so a DN25
+# steel pipe came back "not applicable". A pipe, a conduit and a cable tray are
+# now asked for their own. `findings` is new: no such size on the run, read-only,
+# Revit's refusal, what a snapped run became, and a pipe segment without the
+# size. The proof below is version 1's, on rectangular ducts. NOT RUN.
+version: 2
 source: OFFICIAL
 risk: MODIFY
 
@@ -62,8 +69,7 @@ contract:
     - name: snapped
       # Runs whose size Revit changed to the nearest one in the type's size
       # table - ask for 77 and it comes out 80, THE SET RETURNS TRUE AND
-      # NOTHING IS THROWN. Carries the ids and what each one became, which is
-      # the only place that says so.
+      # NOTHING IS THROWN. The ids; what each one became is in `findings`.
       role: result
       type: IList<ElementId>
     - name: notApplicable
@@ -78,6 +84,12 @@ contract:
       # "did this come back empty" (D-52).
       role: accounting
       type: IList<ElementId>
+    - name: findings
+      # VERSION 2. One line for each run that is not applicable, refused or
+      # snapped, with the reason or the size Revit holds, and how many were
+      # already that size (D-52).
+      role: accounting
+      type: IList<string>
 
 proof:
   date: '2026-09-13'
@@ -112,7 +124,9 @@ tests: tests/
 compatibility-note: >
   One implementation for every release. The sizes are reached by
   `BuiltInParameter` - `RBS_CURVE_WIDTH_PARAM`, `RBS_CURVE_HEIGHT_PARAM` and
-  `RBS_CURVE_DIAMETER_PARAM` - which are unchanged 2020 to 2027 and, unlike a
+  `RBS_CURVE_DIAMETER_PARAM` for duct, `RBS_PIPE_DIAMETER_PARAM`,
+  `RBS_CONDUIT_DIAMETER_PARAM`, `RBS_CABLETRAY_WIDTH_PARAM` and
+  `RBS_CABLETRAY_HEIGHT_PARAM` - which are unchanged 2020 to 2027 and, unlike a
   name lookup, do not depend on the language Revit is running in. A fragment
   that looked up "Width" by name would work in English and silently find
   nothing on a French install.

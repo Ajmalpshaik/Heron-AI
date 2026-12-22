@@ -46,6 +46,14 @@ WHAT THIS PROVES
       over the cap, with an id that is not a skill name, that will not load,
       or whose stages do not cut its method stops the build, and leaves the
       last good build in place
+    a tool that only reads is not asked about, and nothing else is let
+      through (D-210 item 4): the hook's matcher, its list and every skill's
+      allowed-tools are the server's own read-only set; the shipped script,
+      run as the host runs it, allows each of those and says NOTHING - so the
+      host asks - for every other Heron tool, a longer or older spelling of a
+      name, the wrong event, input it cannot read, and a list that is missing
+      or damaged; and a tool that can do more, labelled read-only, stops the
+      build
 
 WHAT IT CANNOT PROVE
 --------------------
@@ -126,6 +134,176 @@ def strings(value):
         for one in value:
             for s in strings(one):
                 yield s
+
+
+PREFIX = "mcp__plugin_heron_heron__"
+
+
+# Typed here as well as in the build, so taking one off the build's list - which
+# would let it run unasked - is a change to two files and never a slip in one.
+STILL_ASKED = {"heron_companion", "revit_edit_table", "revit_model_dashboard",
+               "revit_offer_settings", "revit_release", "revit_use_session",
+               "revit_use_this_model"}
+
+
+def read_only():
+    """The tools whose declared risk is only to read, that keep nothing of the
+    modeller's and are not still asked about - worked out here from the
+    registry's own rows, not asked of the build or of the label it reads."""
+    return sorted(n for n, row in TOOLS.TOOLS.items()
+                  if row[0] in (TOOLS.READ, TOOLS.ANALYZE, TOOLS.SUGGEST)
+                  and n not in TOOLS.KEEPS and n not in STILL_ASKED)
+
+
+def ask_hook(script, payload):
+    """(stdout, exit code) from the shipped hook script, started as the host
+    starts it. `payload` is a dict, or raw bytes."""
+    raw = payload if isinstance(payload, bytes) else json.dumps(
+        payload, ensure_ascii=False).encode("utf-8")
+    done = subprocess.run([sys.executable, script], input=raw,
+                          stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    return done.stdout.decode("utf-8", "replace").strip(), done.returncode
+
+
+def allowed_by(said):
+    """True when the hook's words are an allow the host acts on."""
+    out, code = said
+    if code != 0 or not out:
+        return False
+    try:
+        return json.loads(out)["hookSpecificOutput"].get("permissionDecision") == "allow"
+    except (ValueError, KeyError, AttributeError):
+        return False
+
+
+def read_only_hook(BP, plugin):
+    """Section 13: no question for a tool that only reads, and only for those."""
+    folder = os.path.join(plugin, "hooks")
+    check(sorted(os.listdir(folder)) == ["allow_read_only.py", "hooks.json",
+                                         "read-only-tools.json"],
+          "hooks/ holds the hook, its list and its script, and nothing else")
+    doc = read_json(os.path.join(folder, "hooks.json"))
+    events = doc.get("hooks") or {}
+    groups = events.get("PreToolUse") or []
+    check(list(events) == ["PreToolUse"] and len(groups) == 1
+          and len(groups[0].get("hooks") or []) == 1,
+          "one hook, before a tool is called, and no other event")
+    matcher = groups[0].get("matcher", "") if groups else ""
+    entry = groups[0]["hooks"][0] if groups else {}
+    want = read_only()
+    listed = read_json(os.path.join(folder, "read-only-tools.json")).get("tools")
+    check(listed == [PREFIX + n for n in want] and len(want) > 0,
+          "its list is the server's own read-only set, name for name (%d)" % len(want))
+    others = sorted(set(TOOLS.TOOLS) - set(want))
+    check(all(re.search(matcher, PREFIX + n) for n in want)
+          and not any(re.search(matcher, PREFIX + n) for n in others),
+          "the matcher sends the hook those tools and none of the other %d" % len(others))
+    check(matcher.startswith("^" + PREFIX + "(") and matcher.endswith(")$")
+          and "*" not in matcher and "." not in matcher,
+          "it is anchored at both ends and holds no wildcard")
+    check(entry.get("command") == "python"
+          and entry.get("args") == ["${CLAUDE_PLUGIN_ROOT}/hooks/allow_read_only.py"],
+          "it starts python on the plugin's own script, with no shell")
+    check("onFailure" not in entry and "async" not in entry,
+          "a hook that fails is left to the host, which asks")
+
+    script = os.path.join(folder, "allow_read_only.py")
+
+    def call(name, event="PreToolUse", **extra):
+        return dict({"hook_event_name": event, "tool_name": name,
+                     "tool_input": {}}, **extra)
+
+    refused = [n for n in want if not allowed_by(ask_hook(script, call(PREFIX + n)))]
+    check(not refused, "the script allows every tool on the list%s"
+          % (" - not %s" % refused[:3] if refused else ""))
+    check(STILL_ASKED <= set(TOOLS.TOOLS) and STILL_ASKED <= set(others),
+          "the %d that change no model and do something the modeller sees are "
+          "still asked about" % len(STILL_ASKED))
+    for name in ("revit_change", "revit_apply_move", "revit_undo_last"):
+        check(name in others, "%s is not on the list" % name)
+    loud = [n for n in others if ask_hook(script, call(PREFIX + n)) != ("", 0)]
+    check(not loud, "and says nothing for any other Heron tool, so the host asks%s"
+          % (" - but for %s" % loud[:3] if loud else ""))
+    said = [n for n in ("revit_levels", "mcp__heron__revit_levels",
+                        PREFIX + "revit_levels_x", "x" + PREFIX + "revit_levels",
+                        PREFIX + "REVIT_LEVELS", PREFIX + "revit_levels ",
+                        "Bash", "Write", PREFIX, "", None, ["a"])
+            if ask_hook(script, call(n)) != ("", 0)]
+    check(not said, "nor for a name that is not exactly one of them%s"
+          % (" - but for %r" % said[:3] if said else ""))
+    check(ask_hook(script, call(PREFIX + "revit_levels", "PermissionRequest")) == ("", 0),
+          "nor for another event")
+    good = call(PREFIX + "revit_read", tool_input={"request": u"\u0643\u0645 duct"})
+    check(allowed_by(ask_hook(script, good)),
+          "a request in Arabic is read, not failed on")
+    odd = [b"", b"not json", b"[]", b"null", b'"revit_levels"', b"\xff\xfe", b'{"tool_name"']
+    check(all(ask_hook(script, one) == ("", 0) for one in odd),
+          "input it cannot read is silence, never an allow")
+
+    broken = tempfile.mkdtemp(prefix="heron-plugin-hook-")
+    try:
+        copy = os.path.join(broken, "allow_read_only.py")
+        shutil.copyfile(script, copy)
+        ask = call(PREFIX + "revit_levels")
+        check(ask_hook(copy, ask) == ("", 0), "with its list missing it says nothing")
+        for body in ("", "{", "[]", "{}", '{"tools": null}',
+                     '{"tools": "%srevit_levels"}' % PREFIX,
+                     '{"tools": {"%srevit_levels": 1}}' % PREFIX):
+            with io.open(os.path.join(broken, "read-only-tools.json"), "w",
+                         encoding="utf-8") as handle:
+                handle.write(u"%s" % body)
+            if ask_hook(copy, ask) != ("", 0):
+                check(False, "a damaged list is silence: %r" % body)
+                break
+        else:
+            check(True, "and with a damaged one it says nothing either")
+    finally:
+        shutil.rmtree(broken, ignore_errors=True)
+
+    # THE LABEL AND WHAT THE TOOL CAN DO, PULLED APART. Each planted tool
+    # below is LABELLED read-only and is not; the build must stop.
+    class Planted(object):
+        def __init__(self, name, risk, keeps=None, reaches=None, label=None):
+            self.__dict__.update({k: getattr(TOOLS, k) for k in (
+                "READ", "EXECUTE", "MODIFY", "NAMES")})
+            self.TOOLS = {name: (risk, None)}
+            self.KEEPS = {name: {}} if keeps else {}
+            self.ALSO_REACHES = {name: {}} if reaches else {}
+            self.label = label or {"readOnlyHint": True, "destructiveHint": False}
+
+        def risk_of(self, name):
+            return self.TOOLS[name][0]
+
+        def writes(self, name):
+            return self.TOOLS[name][0] >= self.MODIFY
+
+        def annotations(self, _name):
+            return self.label
+
+    def stopped(planted):
+        try:
+            BP.read_only_tools(planted)
+            return None
+        except BP.Refused as exc:
+            return str(exc)
+
+    check(BP.read_only_tools(Planted("revit_fine", TOOLS.READ)) == ["revit_fine"],
+          "a planted tool that only reads is taken")
+    for what, planted in (
+            ("a tool that changes the model", Planted("revit_zz", TOOLS.MODIFY)),
+            ("a tool that changes the selection", Planted("revit_zz", TOOLS.EXECUTE)),
+            ("a tool that keeps something", Planted("revit_zz", TOOLS.READ, keeps=True)),
+            ("a tool that reaches a higher command",
+             Planted("revit_zz", TOOLS.READ, reaches=True)),
+            ("a tool not labelled harmless", Planted("revit_zz", TOOLS.READ, label={
+                "readOnlyHint": True, "destructiveHint": True})),
+            ("a name that is a pattern", Planted("revit_.*", TOOLS.READ))):
+        said = stopped(planted)
+        check(said is not None and "labelled read-only" in said,
+              "%s, labelled read-only, stops the build" % what)
+    unlabelled = Planted("revit_zz", TOOLS.READ, label={"readOnlyHint": False})
+    check("no tool is labelled" in (stopped(unlabelled) or ""),
+          "and a build with no read-only tool at all is stopped, not shipped empty")
 
 
 def main():
@@ -423,7 +601,9 @@ def main():
             body = parts[2]
             job = listed[sid]
             desc, when = front.get("description"), front.get("when_to_use")
-            if sorted(front) != ["description", "name", "when_to_use"] \
+            if sorted(front) != ["allowed-tools", "description", "name", "when_to_use"] \
+                    or [t.strip() for t in str(front.get("allowed-tools")).split(",")] \
+                    != [PREFIX + n for n in read_only()] \
                     or front.get("name") != sid \
                     or not re.match(r"^[a-z0-9]+(-[a-z0-9]+)*\Z", str(front.get("name"))) \
                     or not isinstance(desc, str) or not isinstance(when, str) \
@@ -474,7 +654,10 @@ def main():
                       for s in made),
               "and none stops Claude from choosing it")
 
-        print("\n13. The job source decides the skills")
+        print("\n13. No question for a tool that only reads, and only for those")
+        read_only_hook(BP, again)
+
+        print("\n14. The job source decides the skills")
         jobs_copy = tempfile.mkdtemp(prefix="heron-plugin-jobs-")
         was = BP.JOBS_SRC
         try:

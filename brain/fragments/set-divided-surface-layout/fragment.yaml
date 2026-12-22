@@ -72,8 +72,8 @@ capability: SET_DIVIDED_SURFACE_LAYOUT
 # 11 now", beside no grid - the same words as DIVIDE_FAMILY_SURFACE version 2
 # - and the finding says which rule makes which lines is NEEDS-CHECKING
 # BV21's. No write and no check moved. Version 1 was PROVEN (the proof block
-# below, kept as the record of what it proved); its C# moved, so it is DRAFT
-# again until NEEDS-CHECKING Group PB (PB3, PB4) is run (D-30) - on the
+# below, kept as the record of what it proved); its C# moved, so it was DRAFT
+# again until NEEDS-CHECKING Group PB (PB3, PB4) was run (D-30) - on the
 # owner's word that a fragment found wrong may be changed even though it is
 # proven.
 version: 2

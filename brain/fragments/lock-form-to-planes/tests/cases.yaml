@@ -27,7 +27,19 @@ positive:
       and Blade Drop labelled on the planes and flexed (10, 200, 100 and 25),
       and the box read back at each size
 
+  # NAMED BY NUMBER (2026-12-21, issue #2029) - NOT RUN IN REVIT.
+  - given: >
+      the first case above again on a fresh copy, `form` given as the NUMBER
+      Revit's Manage > Select by ID shows for the form, not its unique id
+    expect: the same locks as by the unique id - the version before refused every number
+
 negative:
+  # NAMED BY NUMBER (2026-12-21, issue #2029) - NOT RUN IN REVIT.
+  - given: '`form` = 999999999, a number no element of this family has'
+    expect: >
+      refused naming 999999999 and both kinds of id it takes, and nothing
+      locked
+
   - given: >
       the same box, planes "Blade Off Bottom" / "Blade Off Top" at Z -152.0167
       / -147.9833 - 0.0167 mm off its faces, as a formula left them in the

@@ -126,10 +126,12 @@ contract:
       type: IList<Element>
       optional: true
     # Which button: "add" or "remove" (also "add to system", "remove from
-    # system", "take out"). Version 2: also "add to circuit", "remove from
-    # circuit", and for a circuit only "select panel" (also "move to panel")
-    # and "disconnect" (also "disconnect panel"). Anything else refuses and
+    # system", "take out"). Also "add to circuit", "remove from circuit", and
+    # for a circuit only "select panel" (also "move to panel") and
+    # "disconnect" (also "disconnect panel"). Anything else refuses and
     # changes nothing.
+    # HISTORY. Version 2: also "add to circuit", "remove from circuit", and
+    # for a circuit only "select panel"
     - name: edit
       type: string
       source: request
@@ -141,27 +143,28 @@ contract:
       source: request
       optional: true
       absent: none
-    # VERSION 2, from EDIT_ELECTRICAL_CIRCUIT. The circuit's number as the
-    # panel schedule shows it - "3". Left out, the circuit is the one
-    # selected, or the one a selected device is on. Given, the edit is on a
-    # circuit.
+    # The circuit's number as the panel schedule shows it - "3". Left out, the
+    # circuit is the one selected, or the one a selected device is on. Given,
+    # the edit is on a circuit.
+    # HISTORY. VERSION 2, from EDIT_ELECTRICAL_CIRCUIT.
     - name: circuitNumber
       type: string
       source: request
       optional: true
       absent: none
-    # VERSION 2, from EDIT_ELECTRICAL_CIRCUIT. The panel the circuit is on
-    # NOW, by its Panel Name, to tell circuit 3 on DB-1 from circuit 3 on
-    # DB-2. Never changes a panel.
+    # The panel the circuit is on NOW, by its Panel Name, to tell circuit 3 on
+    # DB-1 from circuit 3 on DB-2. Never changes a panel.
+    # HISTORY. VERSION 2, from EDIT_ELECTRICAL_CIRCUIT.
     - name: circuitPanel
       type: string
       source: request
       optional: true
       absent: none
-    # VERSION 2, from EDIT_ELECTRICAL_CIRCUIT. The panel the sentence names,
-    # by its Panel Name. For "select panel" it is where the circuit goes; for
-    # the other three it can only be the panel the circuit is on now, so it
-    # narrows which circuit is meant and changes no panel.
+    # The panel the sentence names, by its Panel Name. For "select panel" it
+    # is where the circuit goes; for the other three it can only be the panel
+    # the circuit is on now, so it narrows which circuit is meant and changes
+    # no panel.
+    # HISTORY. VERSION 2, from EDIT_ELECTRICAL_CIRCUIT.
     - name: panel
       type: FamilyInstance
       source: request

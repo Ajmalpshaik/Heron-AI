@@ -202,47 +202,58 @@ contract:
       type: bool
       source: request
       optional: true
-    # Version 3. Each line gains the Identity fields that hold anything, the
-    # Graphics tab and the Appearance tab - its asset, who shares it, and a
-    # Generic one's colour, image, glossiness, highlights and transparency -
-    # with the physical and thermal assets as withAssets reads them.
+    # Each line gains the Identity fields that hold anything, the Graphics tab
+    # and the Appearance tab - its asset, who shares it, and a Generic one's
+    # colour, image, glossiness, highlights and transparency - with the
+    # physical and thermal assets as withAssets reads them.
+    # HISTORY. Version 3.
     - name: withAllTabs
       type: bool
       source: request
       optional: true
-    # Version 3. Every appearance asset of Revit's appearance library on this
-    # PC, in libraryAppearances - by Revit's description where it names the
-    # look, most often the asset browser's name, and by Revit's code (version 4).
+    # Every appearance asset of Revit's appearance library on this PC, in
+    # libraryAppearances - by Revit's description where it names the look,
+    # most often the asset browser's name, and by Revit's code.
+    # HISTORY. Version 3. Every appearance asset of Revit's appearance library
+    # on this PC, in libraryAppearances - by Revit's description where it
+    # names the look, most often the asset browser's name, and by Revit's code
+    # (version 4).
     - name: withLibraryAppearances
       type: bool
       source: request
       optional: true
-    # Version 3. Only the names this matches - "ABC_*". Left out, every one.
+    # Only the names this matches - "ABC_*". Left out, every one.
+    # HISTORY. Version 3.
     - name: namePattern
       type: string
       source: request
       optional: true
       absent: all
-    # Version 6 (2026-11-07, FRAGMENT-ISSUES 5b-1466, issue #799 item 4). Only
-    # the library appearances whose name or code it matches - "*grass*", or a
-    # word with no * or ?, which matches anywhere in the name. Given, it lists
-    # the library by itself. Left out it reads "all", and the library is listed
-    # whole as before - namePattern never filtered it, so `namePattern=1.GRASS`
-    # with withLibraryAppearances returned all 1,942 assets (87,931 characters)
-    # on Villa 1, Revit 2024.
+    # Only the library appearances whose name or code it matches - "*grass*",
+    # or a word with no * or ?, which matches anywhere in the name. Given, it
+    # lists the library by itself. Left out it reads "all": with
+    # withLibraryAppearances the whole library is listed, whatever namePattern
+    # says.
+    # HISTORY. Version 6 (2026-11-07, FRAGMENT-ISSUES 5b-1466, issue #799 item
+    # 4). Left out it reads "all", and the library is listed whole as before -
+    # namePattern never filtered it, so `namePattern=1.GRASS` with
+    # withLibraryAppearances returned all 1,942 assets (87,931 characters) on
+    # Villa 1, Revit 2024.
     - name: libraryPattern
       type: string
       source: request
       optional: true
       absent: all
-    # Version 5, from REPORT_MATERIAL_TEXTURES. The image files behind each
-    # listed material's appearance, slot by slot, with whether each is there.
+    # The image files behind each listed material's appearance, slot by slot,
+    # with whether each is there.
+    # HISTORY. Version 5, from REPORT_MATERIAL_TEXTURES.
     - name: withTextures
       type: bool
       source: request
       optional: true
-    # Version 5. Only the texture files that are missing - and the textures
-    # are read for it, withTextures or not. Absent reads false.
+    # Only the texture files that are missing - and the textures are read for
+    # it, withTextures or not. Left out is false.
+    # HISTORY. Version 5. Absent reads false.
     - name: onlyMissing
       type: bool
       source: request

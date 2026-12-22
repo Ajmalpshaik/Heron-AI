@@ -22,7 +22,7 @@ capability: SET_FAMILY_PLANE_REFERENCE
 # became optional (an empty table) so a call may set only subcategories. The
 # identity gained "Subcategory". Back to DRAFT: version 1 was PROVEN on
 # 2026-10-03 (the proof block below, kept as the record of what it proved);
-# its C# moved, so it is DRAFT until NEEDS-CHECKING Group OK is run (D-30).
+# its C# moved, so it was DRAFT until NEEDS-CHECKING Group OK was run (D-30).
 version: 2
 source: OFFICIAL
 risk: MODIFY
@@ -62,31 +62,34 @@ contract:
   needs:
     - name: doc
       type: Document
-    # Plane name = what it becomes, SEMICOLONS between - "Box Left=Left;
-    # Box Right=Right; Insert=Strong Reference, origin". Short forms: strong,
+    # Plane name = what it becomes, SEMICOLONS between - "Box Left=Left; Box
+    # Right=Right; Insert=Strong Reference, origin". Short forms: strong,
     # weak, none. "origin" alone moves the origin and leaves Is Reference.
-    # Version 2: optional - left out it is an empty table (";"), and then
-    # subcategories or otherPlanesSubcategory must ask something.
+    # Left out, subcategories or otherPlanesSubcategory must ask something.
+    # HISTORY. Version 2: optional - left out it is an empty table (";"), and
+    # then subcategories or otherPlanesSubcategory must ask something.
     - name: planes
       type: IDictionary<string, string>
       source: request
       optional: true
       absent: ';'
-    # VERSION 2. Plane name = the subcategory of Reference Planes it goes on,
-    # SEMICOLONS between - "Insert=Secondary References; Box Left=Reference
-    # Planes". "Reference Planes", or "none", is the category itself. The
-    # subcategory must exist (CREATE_LINE_STYLE, parentCategory Reference
-    # Planes). Left out (";", an empty table) no plane is named here.
+    # Plane name = the subcategory of Reference Planes it goes on, SEMICOLONS
+    # between - "Insert=Secondary References; Box Left=Reference Planes".
+    # "Reference Planes", or "none", is the category itself. The subcategory
+    # must exist (CREATE_LINE_STYLE, parentCategory Reference Planes).
+    # HISTORY. VERSION 2. Left out (";", an empty table) no plane is named
+    # here.
     - name: subcategories
       type: IDictionary<string, string>
       source: request
       optional: true
       absent: ';'
-    # VERSION 2. One subcategory of Reference Planes for EVERY plane that is
-    # not an outline or centre plane - one named, or whose Is Reference reads,
-    # Left, Right, Front, Back, Top, Bottom, Center (Left/Right) or Center
+    # One subcategory of Reference Planes for EVERY plane that is not an
+    # outline or centre plane - one named, or whose Is Reference reads, Left,
+    # Right, Front, Back, Top, Bottom, Center (Left/Right) or Center
     # (Front/Back) - and is not named in subcategories. Outline and centre
     # planes are never moved by it. "none", or not said, moves none.
+    # HISTORY. VERSION 2.
     - name: otherPlanesSubcategory
       type: string
       source: request

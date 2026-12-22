@@ -44,7 +44,7 @@ risk: MODIFY
 # Editor ('on the family ""' in version 4's proof) - it now falls back to the
 # document's title without ".rfa", as REPORT_FAMILY_TEMPLATE does. Version 4
 # was PROVEN (the proof block below, kept as the record of what it proved);
-# its C# moved, so it is DRAFT again until NEEDS-CHECKING Group OT is run
+# its C# moved, so it was DRAFT again until NEEDS-CHECKING Group OT was run
 # (D-30) - on the owner's word that a fragment found wrong may be changed
 # even though it is proven.
 
@@ -120,21 +120,22 @@ contract:
       type: Document
     # Setting = value, SEMICOLONS between - "Work Plane-Based=yes;
     # Shared=yes", "Part Type=Elbow", "Profile Usage=Mullion". Yes or no for
-    # Work Plane-Based, Always Vertical, Shared, Room Calculation Point, Cut with
-    # Voids When Loaded, Maintain Annotation Orientation, Rotate with Component,
-    # Keep Text Readable and Enable Cutting in Views; a name from Revit's own
-    # list for Part Type, Profile Usage, Material for Model Behavior and
-    # Section Shape. VERSION 2: "OmniClass Number=23.65.55.14.14" (also
+    # Work Plane-Based, Always Vertical, Shared, Room Calculation Point, Cut
+    # with Voids When Loaded, Maintain Annotation Orientation, Rotate with
+    # Component, Keep Text Readable and Enable Cutting in Views; a name from
+    # Revit's own list for Part Type, Profile Usage, Material for Model
+    # Behavior and Section Shape. Also "OmniClass Number=23.65.55.14.14" (also
     # "OmniClass", "Classification Number", "Classification Code" or
     # "Classification") - a code the classification file files under this
-    # family's category, written with its title; "OmniClass Number=",
-    # "=none" or "=clear" empties it. The add-in's NamedValues keeps an empty
+    # family's category, written with its title; "OmniClass Number=", "=none"
+    # or "=clear" empties it. "Light Source=yes" - yes only, proved by Revit's
+    # lighting API. "Category=Air Terminals" (also "Family Category") - the
+    # category as Revit names it in the Family Category and Parameters dialog,
+    # matched whole and never guessed; written FIRST, whatever order the
+    # settings are given in.
+    # HISTORY. VERSION 2: VERSION 2: The add-in's NamedValues keeps an empty
     # value as "" (RevitFragment.cs), and none and clear are taken either way.
-    # VERSION 3: "Light Source=yes" - yes only, proved by Revit's lighting API.
-    # VERSION 4, from SET_FAMILY_CATEGORY: "Category=Air Terminals" (also
-    # "Family Category") - the category as Revit names it in the Family
-    # Category and Parameters dialog, matched whole and never guessed;
-    # written FIRST, whatever order the settings are given in.
+    # VERSION 3: VERSION 4, from SET_FAMILY_CATEGORY:
     - name: settings
       type: IDictionary<string, string>
       source: request

@@ -77,12 +77,12 @@ purpose: |
        (maxExtendMm); then the end moves - an extrusion's Extrusion Start or
        End, a footprint's gable-end line in sketch edit mode, every line
        keeping its slope - and is read back.
-       -> EXTEND_ROOF_TO_ROOF (PROVEN, version 2).
+       -> EXTEND_ROOF_TO_ROOF (PROVEN).
        The end is flat and goes to its farthest point, so elsewhere it runs
        through the other roof and on under it: the two roofs joined after it
        clean where they overlap, and the part under the other roof stays -
        say so.
-       -> JOIN_GEOMETRY (PROVEN, version 4).
+       -> JOIN_GEOMETRY (PROVEN).
      * Name what each will change and ASK FIRST - run it only on the
        modeller's yes for this one operation, through revit_change. The
        distance EXTEND_ROOF_TO_ROOF measured is said to the modeller before
@@ -115,9 +115,9 @@ purpose: |
 
   EXTEND_ROOF_TO_ROOF is the owner's other way (row 5b-1877, issue #1087):
   measure with a ray where one roof's end would meet the other roof, work out
-  how far to extend it, and extend it there. It was DRAFT until its Revit run
-  (NEEDS-CHECKING Group OY); its card is PROVEN at version 2 now. It does
-  not stay joined: if the other roof moves, the end does not follow.
+  how far to extend it, and extend it there. Its Revit run is NEEDS-CHECKING
+  Group OY. It does not stay joined: if the other roof moves, the end does not
+  follow.
 
   MODEL -> VERIFY -> REPORT -> CONTINUE.
 

@@ -213,7 +213,7 @@ The spec's rule applies at every level: **do not blindly retry the same failed a
 > item 4, [Article 25](../HERON_CONSTITUTION.md)).
 >
 > **Since 2026-11-12 the three doors say which of these it was in one fixed word** - `outcome: REFUSED`,
-> `ROLLED BACK`, `OUTCOME UNKNOWN` and the rest - on a line of the reply and in its structured content
+> `ROLLED BACK`, `OUTCOME UNKNOWN` and the rest - on a line of the reply and in the result's `_meta`
 > (§8.12). The table is still what decides; the word is how a chat reads it without reading sentences.
 
 ---
@@ -468,7 +468,7 @@ all four -> Heron add-in (the gate reads the switches) -> Revit, the model
 | `revit_read` | `READ`, `ANALYZE` | none open; the add-in counts the model before and after ([row 5b-350](fragment-issues/section-5b-rows-326-350.md)) | none | none; the answer says how far it is proven | runs when the chat names its capability or the modeller's exact words match it ([D-249](decisions/D-249.md), §8.5), and says DRAFT |
 | `revit_show` | anything up to `EXECUTE`: the selection, the camera, the active view | none open; counted the same way | none | none | runs when named, and says DRAFT ([D-117](DECISIONS.md#d-117--a-change-is-kept-only-from-a-fragment-whose-proof-still-stands) items 3 and 4) |
 | `revit_change` | `MODIFY`; `PUBLISH` and `ADMIN` each as an operation of its own ([D-106](DECISIONS.md#d-106--admin-and-publish-each-get-a-switch-of-their-own-and-only-the-owner-turns-them-on)) | one named `TransactionGroup`, one undo entry | Changes; and Publish or Admin for those two levels | none - the status is a label; only a card whose file could not be read is refused ([D-249](decisions/D-249.md)) | runs as a `PROVEN` card does: asked Keep or Discard only while *Ask to Keep* is on, and a `PUBLISH` or `ADMIN` one when its switch is on; the reply names it as not proven |
-| `try-once`, command line only | `MODIFY` only | one named `TransactionGroup` | Changes | must be `DRAFT`; once per version kept | its one run, always asked Keep or Discard, on the model in front ([D-119](DECISIONS.md#d-119--a-draft-fragment-may-run-once-on-the-model-in-front-behind-a-keep-or-discard-prompt-in-revit-and-article-11-says-so), D-121) |
+| `try-once`, command line only | `MODIFY` only | one named `TransactionGroup` | Changes | must be `DRAFT`; once per version kept | its one run, always asked Keep or Discard, on the model in front ([D-119](DECISIONS.md#d-119--a-draft-fragment-may-run-once-on-the-model-in-front-behind-a-keep-or-discard-prompt-in-revit-and-article-11-says-so); no save first since [D-250](decisions/D-250.md)) |
 
 The read and show doors also refuse code that writes to disk, and code that opens a transaction of its
 own (§8.9).
@@ -688,7 +688,7 @@ before it searched: measured 1.87 s of a 1.95 s `heron_lookup`, where the search
 What changed, and what did not:
 
 - **`revit_read` and `revit_change` take `request`**, the user's own words, in place of `capability`.
-  They run in that one call **only** when the words are a phrasing a `PROVEN` capability declares (the
+  As built then, they ran in that one call **only** when the words were a phrasing a `PROVEN` capability declares (the
   identity route with its run-unasked permission, `heron_search.may_run_unasked`) **and** every value it
   needs is in `values`. Anything else — a `DRAFT` exact match, a ranked guess, a missing value — sends
   **nothing** to Revit and hands back the candidates, **every one** with what it needs typed. Two more
@@ -1024,12 +1024,13 @@ least the name, description and input schema, and the rest is the host's to pass
   `revit_edit_table`. Considered and not done: none is in ALWAYS_LOADED, so each costs a chat only once a
   search loads it, and each opens a Companion panel and hands it the reply, which a method - a list of
   steps for the chat to run - cannot do. Removing a tool the modeller's chats call is the owner's decision.
-- **Every tool is served with an `outputSchema`**, because each is declared `-> str` -
-  6,343 characters across the list - and each result carries the answer twice, as text and as
-  `structuredContent` (`tests/test_mcp_serves.py`'s `text_of` reads the pair). Whether Claude Code puts
-  either in the model's context was **not measured**. `structured_output=False` would drop both, and it
-  changes the shape of every reply, so it is a question rather than part of this change. Since
-  2026-11-12 the three doors' `structuredContent` carries how the call ended beside the answer (§8.12).
+- **Every tool was served with an `outputSchema`, and every answer twice - changed 2026-12-21.** Each tool
+  is declared `-> str`, so the SDK listed a schema for it - 6,343 characters across the list - and sent
+  each answer as text and again as `structuredContent`. Which copy a host shows its model is measured now:
+  in Claude Code a `heron_lookup` answer reached the model as the structured copy, one escaped line with
+  every line break written `\n`. So the server asks the SDK for the text alone (`structured_output=False`,
+  in `heron_server_core._Labelled`): no output schema is listed, and an answer arrives as the lines Heron
+  laid out. How the call ended is in the result's `_meta` (§8.12).
 - **`host.chat`** - [`tests/test_instructions.py`](../tests/test_instructions.py) already holds its word
   budget, and since 2026-11-28 [`tests/test_tool_sizes.py`](../tests/test_tool_sizes.py) holds its
   characters to what the host delivers (§8.3).
@@ -1311,13 +1312,11 @@ read as success, and *"never ran"* said of an answer that was lost.
   warning, and a hand-back **closes** on the sentence naming the door to call again. Neither assertion
   was edited.
 
-- **And in the structured content, for a host that reads structure.** The SDK already sent every reply
-  twice — as text, and as `structuredContent` `{"result": ...}` (§8.8). For the three doors that object
-  now carries `outcome` beside `result`, read back off the reply's own line (`outcome_of`) so the two
-  cannot disagree. **The listed `outputSchema` is unchanged** — `result`, and nothing forbidding a key
-  beside it: declaring the key would mean a different return type for the tool. The tools a host is
-  listed — names, order, descriptions, input and output schemas, labels — were dumped before and after
-  this change and compared byte for byte.
+- **And in the result's `_meta`, for a host that reads fields.** The same word is `heron/outcome` there,
+  read back off the reply's own line (`outcome_of`) so the two cannot disagree. A host does not show
+  `_meta` to its model, so the line in the text stays the one a chat goes by. From 2026-11-12 to
+  2026-12-21 the word stood beside `result` in the structured content; that second copy of the reply is
+  no longer sent (§8.8). An SDK 1.x result has no `_meta` to carry it, and there the text alone says it.
 
 - **Never `isError`.** The SDK sets that itself, for a tool that raised. A refusal is Heron working; and
   the MCP schema says of the flag only that it lets the model *"see that an error occurred and
@@ -1369,8 +1368,8 @@ has met a real Revit**: which reply the add-in sends for each ending is the C#'s
   build's `undo_last` nor `undo_guarded`: a Revit still running an add-in built before answers
   `unknown_op`, and the chat is told its Heron is older and that nothing was sent. Not run in Revit
   ([Group NU](needs-checking/group-nu.md)).
-- **Which of the two a host shows its model** — the text or the structured content — is still not
-  measured (§8.8). Both carry the word.
+- **Which copy a host shows its model** was measured on 2026-12-21: the structured one, in Claude Code. So
+  only the text is sent now (§8.8), and it carries the word.
 
 ### 8.13 Slash commands for common jobs — MCP prompts, built 2026-11-28
 

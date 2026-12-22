@@ -345,7 +345,7 @@ def check_tools():
     # green. check-products joined the job the same day, having never run
     # anywhere before it (row 5b-77).
     #
-    # THE FIVE ARE STILL NOT SWEPT HERE, AND THAT IS A CHOICE RATHER THAN AN
+    # THE OTHER NINE ARE NOT SWEPT HERE, AND THAT IS A CHOICE RATHER THAN AN
     # OVERSIGHT THIS TIME. check-routing and check-intrusion need a knowledge
     # store and rebuild one when it is stale, which is minutes rather than
     # tenths of a second, and this sweep is already long enough that people

@@ -3,6 +3,14 @@
 //
 // READ ONLY. Opens no transaction and needs none.
 //
+// VERSION 2 (2026-12-21) - AN OVAL DUCT IS NOT A RECTANGLE. It carries a width
+// and a height too, so version 1 gave it width x height: too much area, the
+// velocity a tenth too low on a 600x300, and the duct in `disagrees` as if its
+// size had changed since the system was calculated. Its area is now a flat
+// oval's - straight sides and two half-round ends: (long - short) x short, and
+// a circle of the short side. Asked by the duct TYPE's own shape, because an
+// oval can carry a diameter as well (REPORT_DUCT_WEIGHT's rule).
+//
 // COMPUTED FROM FLOW AND AREA, AND REVIT'S OWN VALUE READ ALONGSIDE IT.
 //
 // This repository's standing rule is that Revit's reported values describe
@@ -19,9 +27,10 @@
 //   so        flow / area is FEET PER SECOND
 //   and       1 ft = 0.3048 m exactly, by definition of the international inch
 //
-// ROUND AND RECTANGULAR NEED DIFFERENT ARITHMETIC and a duct is one or the
-// other. Diameter is tried first because a round duct carries no width or
-// height; anything with neither is named rather than assigned an area.
+// ROUND, OVAL AND RECTANGULAR EACH NEED THEIR OWN ARITHMETIC. The oval is asked
+// for first, by the duct type's shape; then the diameter, because a round duct
+// carries no width or height; anything with neither is named rather than
+// assigned an area.
 //
 // NO FLOW IS NOT ZERO VELOCITY. A duct not yet in a calculated system has no
 // flow, and dividing gives 0.0 - which reads as "well within limits" on the
@@ -59,11 +68,20 @@ foreach (var element in elements)
         continue;
     }
 
-    // Area, in square feet. Round first - a round duct has no width or height.
+    // Area, in square feet.
     var area = 0.0;
 
+    // VERSION 2: is it an oval? The duct type says so outright.
+    var isOval = false;
+    try
+    {
+        var ductType = element.Document.GetElement(element.GetTypeId()) as DuctType;
+        isOval = ductType != null && ductType.Shape == ConnectorProfileType.Oval;
+    }
+    catch (Exception) { isOval = false; }
+
     var diameter = element.get_Parameter(BuiltInParameter.RBS_CURVE_DIAMETER_PARAM);
-    if (diameter != null && diameter.HasValue
+    if (!isOval && diameter != null && diameter.HasValue
         && diameter.StorageType == StorageType.Double && diameter.AsDouble() > 0.0)
     {
         var radius = diameter.AsDouble() / 2.0;
@@ -77,13 +95,17 @@ foreach (var element in elements)
             && width.StorageType == StorageType.Double
             && height.StorageType == StorageType.Double)
         {
-            area = width.AsDouble() * height.AsDouble();
+            var longSide = Math.Max(width.AsDouble(), height.AsDouble());
+            var shortSide = Math.Min(width.AsDouble(), height.AsDouble());
+            area = isOval
+                ? (longSide - shortSide) * shortSide + Math.PI * shortSide * shortSide / 4.0
+                : longSide * shortSide;
         }
     }
 
     if (area <= 0.0)
     {
-        // Neither round nor rectangular, or a size not filled in. Named rather
+        // Neither round, oval nor rectangular, or a size not filled in. Named rather
         // than given an invented area, which would produce a confident number.
         noFlow.Add(element.Id);
         continue;

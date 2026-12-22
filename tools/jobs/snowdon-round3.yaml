@@ -6,7 +6,7 @@ model: Snowdon-scratch_ajmal.al (9,638 elements), Revit 2024, session 29048
 
 defaults:
   setup:
-    - select-by-category-name
+    - filter-elements-by-category
     - set-selection
   set:
     categoryName: Ducts
@@ -43,13 +43,13 @@ jobs:
   - fragment: set-sheet-title-block
     write: true
     keep-chain: true
-    setup: [list-sheets]
+    setup: [find-sheets]
     set: { symbol: "A1 metric" }
     negative-set: { symbol: "A1 metric" }
 
   - fragment: describe-blank-parameters
     keep-chain: true
-    setup: [select-by-category-name, set-selection, read-element-parameters]
+    setup: [filter-elements-by-category, set-selection, read-element-parameters]
     set: { parameterNames: "Comments", parameterName: "Comments" }
     negative-set: { parameterNames: "Comments", parameterName: "ZZZ NO SUCH PARAMETER" }
 

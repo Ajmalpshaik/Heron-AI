@@ -45,9 +45,10 @@ namespace Heron.Installer.Cli
     /// other flag that would choose. Its --list prints the screen's own
     /// confirmation sentence, which the Setup's uninstaller shows first.
     ///
-    /// NOT RUN. It needs Windows, PowerShell and a Revit; this repository is
-    /// developed on Linux. Everything it decides is in Arguments and in the
-    /// engine, both of which run here. See docs/NEEDS-CHECKING.md.
+    /// An install needs Windows, PowerShell and a Revit, so it does not run
+    /// where Heron is developed. Everything it decides is in Arguments and in
+    /// the engine, which are tested there. It has installed on the owner's
+    /// machines - platform/README.md lists the runs, and what is still owed.
     /// </summary>
     internal static class Program
     {
@@ -61,7 +62,8 @@ namespace Heron.Installer.Cli
         private const int SomethingFailed = 2;
 
         /// <summary>
-        /// Could not run: Revit stayed open. Nothing was changed.
+        /// Could not run: Revit stayed open, or - on an uninstall - this PC's
+        /// Revits could not be found out. Nothing was changed.
         ///
         /// THREE IS THE HOUSE CODE FOR "COULD NOT RUN", not a third kind of
         /// failure - tests/README.md, where a suite exiting 3 is waiting on
@@ -108,9 +110,10 @@ namespace Heron.Installer.Cli
             }
             // NARROW, AND THE LIST IS ProductManifest.Load's OWN - D-52, "narrow
             // before you swallow". The first draft had one catch (Exception),
-            // and tests/test_csharp.py went red the same minute: it measures
-            // which kind of handler is commonest in this repository, and one
-            // more broad one tied the count. The suite was not touched.
+            // and tests/test_csharp.py went red the same minute: it measured
+            // which kind of handler was commonest in this repository, and one
+            // more broad one tied the count. The suite was not touched (D-251
+            // retired it later, with the agent it tested).
             //
             //   IOException                 the file is not there, or the read
             //                               failed. FileNotFoundException, which
@@ -252,7 +255,8 @@ namespace Heron.Installer.Cli
                                                releases,
                                                revit.RunningRevits(),
                                                new InstalledProductsOnDisk(revit),
-                                               files == null ? localBuilds : null);
+                                               files == null ? localBuilds : null,
+                                               revit.CouldNotLook);
 
             if (screen.NothingFound != null)
             {
@@ -378,6 +382,19 @@ namespace Heron.Installer.Cli
         private static int Uninstall(Arguments asked, ProductManifest manifest, string root)
         {
             var revit = new PowerShellRevitEnvironment(root);
+
+            // COULD NOT LOOK IS NOT "NOT INSTALLED". Said before anything is
+            // touched, and the Claude entry stays: an add-in may still be there,
+            // and a Heron with no entry is one the chat cannot reach. The
+            // Windows uninstaller asks --list first and stops on any code but 0.
+            if (revit.CouldNotLookForHeron != null)
+            {
+                Console.Error.WriteLine(revit.CouldNotLookForHeron +
+                    " So nothing was removed. Try again, or ask whoever looks after this PC " +
+                    "whether Windows PowerShell is blocked.");
+                return CouldNotRun;
+            }
+
             var releases = revit.InstalledReleases();
             var screen = InstallerScreen.Build(manifest,
                                                releases,

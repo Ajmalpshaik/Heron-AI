@@ -185,6 +185,12 @@ def main():
         reached.add(said.get("refused"))
         check(said.get("refused") == name, "%s is reached" % name)
 
+    # A profile of two kinds against a model with names of only one.
+    half = PVL.validate(first, [{"name": "QA2026-MEP-DUCT-SUPPLY-L01", "kind": "element"}])
+    check(half["validated"] and any("no names of was not checked" in t for t in half["unjudged"])
+          and not any("every kind the profile covers" in t for t in half["unjudged"]),
+          "a kind the second model has no names of is never said to have transferred")
+
     contract = CON.load(os.path.join(ROOT, "brain", "agents",
                                      "HERON-STD-PVL-013.yaml"))
     named = contract.get("failures") or []

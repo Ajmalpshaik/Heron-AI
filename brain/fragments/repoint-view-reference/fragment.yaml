@@ -9,7 +9,7 @@ semantic-identity: "make these section marks open the new views instead of the o
 kind: action
 domain: revit.views
 capability: REPOINT_VIEW_REFERENCE
-version: 1
+version: 2
 source: OFFICIAL
 risk: MODIFY
 
@@ -61,11 +61,15 @@ contract:
       role: accounting
       type: IList<ElementId>
     - name: refused
-      # Why it declined, in the user's words - the evidence it looked and
-      # said no. Never a thing it FOUND, so it must not count toward
-      # "did this come back empty" (D-52).
+      # The marks that did not move - the evidence it looked and said no.
+      # Never a thing it FOUND, so it must not count toward "did this come
+      # back empty" (D-52). Why each did not is in `findings` (version 2).
       role: accounting
       type: IList<ElementId>
+    - name: findings
+      # VERSION 2 (2026-12-21). The counts, then one line per reason a mark was
+      # refused, in Revit's words, with the marks it covers.
+      type: IList<string>
 
 revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 runtime: [net472, net48, net8.0-windows, net10.0-windows]
@@ -74,8 +78,9 @@ tests: tests/
 compatibility-note: >
   One implementation for every release. Both halves - reading which view a
   marker references and changing it - come from the referenceable-view utility,
-  unchanged 2020 to 2027. The target view is checked for being referenceable
-  before anything is attempted, because the call refuses rather than adapts.
+  unchanged 2020 to 2027. The target is checked once for being a view; whether
+  Revit lets a given mark open it is Revit's own answer, mark by mark, and each
+  refusal is said with Revit's words.
 
 # ROUTING - the same rows are in the fragments named here.
 #

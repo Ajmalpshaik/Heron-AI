@@ -52,8 +52,8 @@ WHAT IT DOES NOT COVER, said plainly rather than left to be discovered:
 no Revit is involved, so nothing here says what Revit does with a value that
 gets past a guard; `HeronIdentity.InstallationId` is deliberately untouched
 because reading it writes a file into the user's own DATA folder; and
-`HeronConfig.Load`/`Save` are untouched for the same reason - `GetBool` is
-exercised through a config built in memory.
+`HeronConfig.Load`/`Save` are untouched on Windows for the same reason -
+elsewhere one check runs them against a scratch data folder.
 """
 
 import os

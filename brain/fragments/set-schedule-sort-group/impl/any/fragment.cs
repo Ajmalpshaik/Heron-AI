@@ -40,6 +40,12 @@
 // a grand total being turned off, refuses the WHOLE call - nothing cleared,
 // nothing set - in the same `refused` sentence version 1 uses.
 //
+// VERSION 3 (2026-12-21) - A SORT REVIT REFUSES LEAVES THE OLD ONE THERE. The
+// old rules were cleared before the new were added, and Revit refuses a fifth
+// (its limit is 4), so five columns named took the schedule's own sort away and
+// left the first four, under an answer that said only "refused". Clearing and
+// adding are one SubTransaction now, rolled back on a refusal.
+//
 // ASSUMPTION THE PROOF SETTLES. Revit's reference does not say what a NEW
 // ScheduleSortGroupField holds for ShowFooterTitle, ShowFooterCount and
 // ShowBlankLine. Left out, they are not set, and appliedOrder reads all three
@@ -315,16 +321,20 @@ foreach (var element in elements)
     }
 
     // Report what is being replaced before it goes.
+    var goes = new List<string>();
     foreach (var existing in definition.GetSortGroupFields())
     {
         var field = definition.GetField(existing.FieldId);
-        replacedRules.Add(string.Format("'{0}' was sorted by {1} {2}", schedule.Name,
+        goes.Add(string.Format("'{0}' was sorted by {1} {2}", schedule.Name,
             field == null ? "(a field no longer in the schedule)" : field.GetName(),
             existing.SortOrder == ScheduleSortOrder.Descending ? "descending" : "ascending"));
     }
 
+    // VERSION 3: all of it or none of it - see the header.
+    var swap = new SubTransaction(doc);
     try
     {
+        swap.Start();
         definition.ClearSortGroupFields();
 
         for (var level = 0; level < wantedIds.Count; level++)
@@ -366,13 +376,17 @@ foreach (var element in elements)
             definition.ShowGrandTotalCount = wantGrandCount ?? true;
             if (titleText.Length > 0) definition.GrandTotalTitle = titleText;
         }
+        swap.Commit();
     }
     catch (Exception ex)
     {
-        cannotSortBy.Add(string.Format("'{0}' - Revit refused the sort: {1}",
-            schedule.Name, ex.Message));
+        if (swap.HasStarted() && !swap.HasEnded()) swap.RollBack();
+        cannotSortBy.Add(string.Format("'{0}' - Revit refused the sort: {1} The schedule's own "
+            + "sort was put back", schedule.Name, ex.Message));
         continue;
     }
+    finally { swap.Dispose(); }
+    replacedRules.AddRange(goes);
 
     // Read back. What is reported is what a second read found - every switch
     // of every level, so Revit's defaults for what was left out are recorded.

@@ -52,8 +52,9 @@ PASS_MEANS = ("PASS means the model meets the value checked. Whether it complies
 CHANGED_NOTHING = ("Nothing in the model was changed: each check is a read with no transaction "
                    "open, so there is nothing to undo, keep or discard.")
 
-# Characters XML 1.0 cannot carry: every control character but tab, LF and CR.
-_ILLEGAL = re.compile(u"[\x00-\x08\x0b\x0c\x0e-\x1f￾￿]")
+# Characters XML 1.0 cannot carry: every control character but tab, LF and CR,
+# and half of a pair on its own, which cannot be written as UTF-8 either.
+_ILLEGAL = re.compile(u"[\x00-\x08\x0b\x0c\x0e-\x1f\ud800-\udfff\ufffe\uffff]")
 # Characters a Windows file name cannot hold, and the control characters.
 _UNSAFE_NAME = re.compile(r'[<>:"/\\|?*\x00-\x1f]+')
 
@@ -78,6 +79,24 @@ def _stamp(now, fmt):
     if now is None:
         now = time.localtime()
     return time.strftime(fmt, now)
+
+
+def _why(row):
+    """What the report says beside a result: why it is not a PASS - and, on a
+    PASS too, that its tool is not proven (D-249 item 6)."""
+    return (row.get("why") if row.get("state") != "pass" else row.get("statusSaid")) or ""
+
+
+def _ids_cell(ids):
+    """The failing ids as one cell. Past Excel's limit the list ends at a whole
+    id and says how many are left out - cut anywhere, the last would read as
+    another element's id."""
+    text = ", ".join(ids)
+    if len(text) <= CELL_MAX:
+        return text
+    kept = text[:CELL_MAX - 60].rpartition(", ")[0]
+    left = len(ids) - (kept.count(", ") + 1)
+    return "%s and %d more - too many for one Excel cell" % (kept, left)
 
 
 def _ids(row):
@@ -174,8 +193,8 @@ def html(answer, now=None):
                             row.get("clause") and "Clause " + row["clause"]) if t]
         if tags:
             detail.append('<div class="small">%s</div>' % _esc(" | ".join(tags)))
-        if row.get("why") and state != "pass":
-            detail.append("<div>%s</div>" % _esc(row["why"]))
+        if _why(row):
+            detail.append("<div>%s</div>" % _esc(_why(row)))
         if row.get("advice") and state == "fail":
             detail.append("<div><b>To fix:</b> %s</div>" % _esc(row["advice"]))
         ids = _ids(row)
@@ -312,9 +331,9 @@ def xlsx(answer, now=None):
         checks.append(((row.get("n", ""), row.get("label") or "", row.get("sentence") or "",
                         row.get("capability") or "", row.get("rule") or "", row.get("shown") or "-",
                         row.get("coverageShown") or "", _change(row), row.get("severity") or "",
-                        row.get("clause") or "", row.get("why") or "" if row.get("state") != "pass" else "",
+                        row.get("clause") or "", _why(row),
                         row.get("advice") or "" if row.get("state") == "fail" else "",
-                        len(ids), ", ".join(ids)), False))
+                        len(ids), _ids_cell(ids)), False))
 
     out = io.BytesIO()
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as zf:

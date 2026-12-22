@@ -91,7 +91,7 @@ purpose: |
 
   STAGE 1 - READ, CHECK, ASK, CALCULATE
   1. -> revit_building_loads. It reads every Space's walls, roofs, floors
-     and windows with REPORT_SPACE_ENVELOPE (PROVEN) - nothing in the model
+     and windows with REPORT_SPACE_ENVELOPE (DRAFT) - nothing in the model
      changes - lists what is wrong with the model - a Space not enclosed, a
      window type with no SHGC, no site location - and, while any design
      value is missing, answers with the questions and calculates nothing.

@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-RM-028
 heron-step: 16
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,10 @@ semantic-identity: "fill every enclosed area on this level with rooms, or with s
 kind: action
 domain: revit.rooms
 capability: PLACE_ROOMS
-version: 5
+# VERSION 6 (2026-12-21): an empty value in `names` or `numbers` keeps its place.
+# Versions 3 to 5 dropped it, so "Office,,Store" put Store on the second area.
+# Found reading the code, NOT RUN in Revit; the proof below is version 5's.
+version: 6
 source: OFFICIAL
 risk: MODIFY
 
@@ -115,60 +118,73 @@ contract:
   needs:
     - name: doc
       type: Document
-    # Version 3: may be left out ("none") for AREAS, which go on their area
-    # plan's own level - a level named for them must be that one. Rooms and
-    # spaces with none are refused, as before.
+    # May be left out ("none") for AREAS, which go on their area plan's own
+    # level - a level named for them must be that one. Rooms and spaces with
+    # none are refused.
+    # HISTORY. Version 3: may be left out ("none") for AREAS, which go on
+    # their area plan's own level - a level named for them must be that one.
+    # Rooms and spaces with none are refused, as before.
     - name: levelId
       type: ElementId
       source: request
       optional: true
       absent: none
-    # rooms, spaces or - version 3 - areas. Always said, never inferred.
+    # rooms, spaces or areas. Always said, never inferred.
+    # HISTORY. Areas are version 3's.
     - name: placeKind
       type: string
       source: request
-    # Version 3: may be left out ("none") - an AREA has no phase. Rooms and
-    # spaces with none named are refused, as before.
+    # May be left out ("none") - an AREA has no phase. Rooms and spaces with
+    # none named are refused.
+    # HISTORY. Version 3: may be left out ("none") - an AREA has no phase.
+    # Rooms and spaces with none named are refused, as before.
     - name: phaseId
       type: ElementId
       source: request
       optional: true
       absent: none
-    # SPACES ONLY. Revit needs a plan view to place spaces from and rooms
-    # needs none - see the compatibility note. Ignored when rooms are asked
-    # for, rather than made a separate capability: it is the same job.
-    # Version 2: may be left out ("none") - rooms and spaces at points need
-    # no view, and spaces in every area are still refused without one.
+    # SPACES ONLY. Ignored when rooms are asked for. May be left out ("none")
+    # - rooms and spaces at points need no view; spaces in every area are
+    # refused without one.
+    # HISTORY. Revit needs a plan view to place spaces from and rooms needs
+    # none - see the compatibility note. Ignored when rooms are asked for,
+    # rather than made a separate capability: it is the same job. Version 2:
+    # may be left out ("none") - rooms and spaces at points need no view, and
+    # spaces in every area are still refused without one.
     - name: planViewId
       type: ElementId
       source: request
       optional: true
       absent: none
-    # VERSION 2, from PLACE_ROOM_AT_POINT. Where each room or space goes,
-    # "x,y,z; x,y,z" in MILLIMETRES - only the plan position is used, the
-    # level decides the height. Left out ("none"): every enclosed area of the
-    # level, as version 1. A space at a point needs no plan view.
+    # Where each room or space goes, "x,y,z; x,y,z" in MILLIMETRES - only the
+    # plan position is used, the level decides the height. Left out ("none"):
+    # every enclosed area of the level. A space at a point needs no plan view.
+    # HISTORY. VERSION 2, from PLACE_ROOM_AT_POINT. Left out ("none"): every
+    # enclosed area of the level, as version 1.
     - name: points
       type: string
       source: request
       optional: true
       absent: none
-    # VERSION 3, from PLACE_AREAS. AREAS ONLY: the area plan they go in, as
-    # the Project Browser names it - an area plan, never a floor plan.
+    # AREAS ONLY: the area plan they go in, as the Project Browser names it -
+    # an area plan, never a floor plan.
+    # HISTORY. VERSION 3, from PLACE_AREAS.
     - name: areaPlanName
       type: string
       source: request
       optional: true
       absent: none
-    # VERSION 3, from PLACE_AREAS. AREAS ONLY: names, comma separated, in
-    # point order; left out leaves Revit's. Refused for rooms and spaces.
+    # AREAS ONLY: names, comma separated, in point order; left out leaves
+    # Revit's. Refused for rooms and spaces.
+    # HISTORY. VERSION 3, from PLACE_AREAS.
     - name: names
       type: string
       source: request
       optional: true
       absent: none
-    # VERSION 3, from PLACE_AREAS. AREAS ONLY: numbers, comma separated, in
-    # point order; left out leaves Revit's.
+    # AREAS ONLY: numbers, comma separated, in point order; left out leaves
+    # Revit's.
+    # HISTORY. VERSION 3, from PLACE_AREAS.
     - name: numbers
       type: string
       source: request

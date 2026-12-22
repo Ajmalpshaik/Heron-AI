@@ -292,6 +292,7 @@
 | [D-248](#d-248--nothing-waits-a-tool-made-or-fixed-mid-job-is-used-at-once-from-a-local-tools-folder-and-no-save-is-asked-before-an-unproven-tool-runs) | Nothing waits: a tool made or fixed mid-job is used at once from a local tools folder, and no save is asked before an unproven tool runs | ⏳ Proposed - **the owner reads this back before the pull request that carries it merges** · 2026-12-20 |
 | [D-249](#d-249--a-tools-status-is-a-label-and-gates-nothing-as-in-heron-for-autocad-a-draft-tool-runs-as-a-proven-one-does-behind-the-same-padlocks) | A tool's status is a label and gates nothing, as in Heron for AutoCAD: a DRAFT tool runs as a PROVEN one does, behind the same padlocks | ⏳ Proposed - **the owner reads this back before the pull request that carries it merges** · 2026-12-20 |
 | [D-250](#d-250--save-before-unproven-tools-is-taken-out-no-run-of-any-tool-waits-for-a-saved-model) | Save before unproven tools is taken out: no run of any tool waits for a saved model | ⏳ Proposed - **the owner reads this back before the pull request that carries it merges** · 2026-12-21 |
+| [D-251](#d-251--four-idle-modules-and-the-skill-finder-helper-are-retired-because-claude-or-a-named-check-already-does-their-job-and-the-four-fragment-merges-proposed-with-them-are-not-made) | Four idle modules and the skill-finder helper are retired, because Claude or a named check already does their job, and the four fragment merges proposed with them are not made | ⏳ Proposed - **the owner signs this by merging the pull request that carries it** · 2026-12-22 |
 
 ## Format
 
@@ -2417,3 +2418,13 @@ A DRAFT tool - or one whose proof is older than its code - runs exactly as a PRO
 Heron's Settings loses its *Save before unproven tools* row, and no run of any tool - `revit_change` or `try-once` - waits for a saved model; an unsaved model is only written in Heron's log. The owner, 2026-12-21: *"so you can remove that button also"*. A tool that loops for ever can still cost unsaved work - his to weigh.
 
 **Full record:** [`decisions/D-250.md`](decisions/D-250.md)
+
+## D-251 — Four idle modules and the skill-finder helper are retired, because Claude or a named check already does their job, and the four fragment merges proposed with them are not made
+
+**Status:** Proposed - **the owner signs this by merging the pull request that carries it; he may drop any one commit** · **Date:** 2026-12-22
+**Numbering:** the id `tools/next-id.py` printed free on 2026-12-22, with `origin/main` at `b3176b40` ending at D-250.
+**Follows:** [D-154](decisions/D-154.md) · [D-198](decisions/D-198.md) · [D-199](decisions/D-199.md) · [D-200](decisions/D-200.md)
+
+`heron_qa`, `heron_csharp`, `heron_apichanges` and `heron_packages` were called by nothing but their own suites, and the `skill-finder` helper repeated what Claude Code does by itself; each was one commit and each comes back with one `git revert`. Their register rows stay. `HERON-INS-PKG-012` stays built by the installer, and `heron_supply.judge()`, the approval check for anything from outside, stays. No padlock, gate or question to the modeller is touched. Merges M1 to M4 of the fragment library were read and not made.
+
+**Full record:** [`decisions/D-251.md`](decisions/D-251.md)

@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-ELE-010
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -19,7 +19,12 @@ capability: CREATE_OPENING
 # Asked for in the modeller's words "put a 1200 x 800 opening in this wall at
 # 900 above the floor" - Revit's Opening > Wall. Version 3 sent a wall to the
 # floor-and-roof call. DRAFT until version 4 is proved on a real model.
-version: 4
+# VERSION 5 (2026-12-22): a small arc is an arc in `shape`. Version 4 refused a
+# circle under about 0.55 mm radius, which Revit draws (FRAGMENT-ISSUES row
+# 5b-2313, fixed in DRAW_FAMILY_FILLED_REGION first). Only an opening in a
+# family's own template wall or ceiling reads `shape`; walls, floors and beams
+# are as in version 4. The proof below is version 4's. NOT RUN.
+version: 5
 source: OFFICIAL
 risk: MODIFY
 
@@ -74,45 +79,52 @@ contract:
     - name: doc
       type: Document
     # The wall, floor, roof, ceiling, beam, brace or column to cut through, in
-    # a project. Left out it binds null (version 3): in a family the
-    # template's own wall or ceiling is found; in a project it is refused,
-    # "No host was given", as before. A host named in a family must be the
+    # a project. Left out: in a family the template's own wall or ceiling is
+    # found; in a project it is refused. A host named in a family must be the
     # template's own.
+    # HISTORY. Left out it binds null (version 3): in a family the template's
+    # own wall or ceiling is found; in a project it is refused, "No host was
+    # given", as before.
     - name: host
       type: Element
       source: request
       optional: true
-    # The closed boundary in a project, in the host's plane. Left out it binds
-    # empty (version 3): a family's opening is `shape`; in a project it is
-    # refused, "at least three boundary points", as before. Refused in a
+    # The closed boundary in a project, in the host's plane. Left out: a
+    # family's opening is `shape`; in a project it is refused. Refused in a
     # family when given.
+    # HISTORY. Left out it binds empty (version 3): a family's opening is
+    # `shape`; in a project it is refused, "at least three boundary points",
+    # as before.
     - name: boundary
       type: IList<XYZ>
       source: request
       optional: true
     # true cuts perpendicular to the face (a beam's web), false vertically (a
-    # beam's flanges). Not used in a family or a wall. VERSION 4: optional -
-    # left out it binds false, which is what version 3 asked to be given.
+    # beam's flanges). Not used in a family or a wall. Left out it is false.
+    # HISTORY. VERSION 4: optional - left out it binds false, which is what
+    # version 3 asked to be given.
     - name: perpendicularFace
       type: bool
       source: request
       optional: true
-    # VERSION 3, from CREATE_FAMILY_HOST_OPENING: the opening in a family, ONE
-    # closed loop in millimetres in the template's wall or ceiling's own two
-    # coordinates - "rect -300,600 300,1200" on a wall along X is 600 wide and
-    # 600 high, its sill at 600; "circle 0,0 100" in a ceiling. Left out
-    # ("none"): a project's opening, by host and boundary. Refused in a project.
+    # The opening in a family, ONE closed loop in millimetres in the
+    # template's wall or ceiling's own two coordinates - "rect -300,600
+    # 300,1200" on a wall along X is 600 wide and 600 high, its sill at 600;
+    # "circle 0,0 100" in a ceiling. Left out ("none"): a project's opening,
+    # by host and boundary. Refused in a project.
+    # HISTORY. VERSION 3, from CREATE_FAMILY_HOST_OPENING: "The opening in
+    # a...".
     - name: shape
       type: string
       source: request
       optional: true
       absent: none
-    # VERSION 4: a WALL's rectangular opening in words, in millimetres -
-    # "1200 x 800 at 900" is 1200 wide, 800 high, its sill 900 above the
-    # wall's base level, centred on the wall; "1200 x 800 at 900 along 2500"
-    # puts its centre 2500 from the wall's start. Left out ("none"): a wall's
-    # opening is its boundary corners. Refused with any other host, and in a
-    # family.
+    # A WALL's rectangular opening in words, in millimetres - "1200 x 800 at
+    # 900" is 1200 wide, 800 high, its sill 900 above the wall's base level,
+    # centred on the wall; "1200 x 800 at 900 along 2500" puts its centre 2500
+    # from the wall's start. Left out ("none"): a wall's opening is its
+    # boundary corners. Refused with any other host, and in a family.
+    # HISTORY. VERSION 4: "A WALL's rectangular opening...".
     - name: wallOpening
       type: string
       source: request

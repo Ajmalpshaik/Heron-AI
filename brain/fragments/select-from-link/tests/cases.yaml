@@ -4,8 +4,8 @@ positive:
       the beams in it, and a count matching a schedule opened in the linked
       file itself. Not a count of anything in the host
 
-  - given: the same link with no category list
-    expect: everything in it, a far larger number, and the same link named in the report
+  - given: the same link with structural framing, structural columns and floors
+    expect: the beams and more, a larger number, and the same link named in the report
 
   - given: a link placed with a rotation
     expect: >
@@ -35,6 +35,14 @@ negative:
 
   - given: a link name that matches nothing
     expect: refused, with every link listed
+
+  # Row 121's lesson: a case here asked for the whole link with no category
+  # list, which the binder makes unreachable. An empty list is refused before
+  # this code runs.
+  - given: an empty category list
+    expect: >
+      refused before anything is read - "No categories were named. Separate
+      them with commas" - and nothing returned
 
   - given: a loaded but genuinely empty link
     expect: 0, reported as 0 in a loaded link. That zero is honest

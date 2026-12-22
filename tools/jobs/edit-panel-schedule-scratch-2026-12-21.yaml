@@ -1,0 +1,45 @@
+# The proof plan of edit-panel-schedule version 1 (EDIT_PANEL_SCHEDULE,
+# FRG-MEP-107), written 2026-12-21 in a cloud session with NO REVIT. NOT RUN.
+#
+#     python tools/batch-prove.py tools/jobs/edit-panel-schedule-scratch-2026-12-21.yaml --dry-run
+#     python tools/batch-prove.py tools/jobs/edit-panel-schedule-scratch-2026-12-21.yaml
+#
+# RUN ON A SCRATCH COPY with a panel that has a PANEL SCHEDULE and circuits,
+# never a working model. `write: true` runs both legs inside a transaction group
+# and ROLLS THEM BACK.
+#
+# FILL IN, read off the panel schedule: the panel's Panel Name, the number of
+# one circuit, an EMPTY slot it has room to go to, and a slot another circuit
+# is in.
+#
+# POSITIVE: the circuit moves to the empty slot. changed 1.
+#
+# NEGATIVE: the same circuit onto the slot in use. changed 0, refused names what
+# is there, and nothing moved.
+#
+# BY HAND, one chat each: add a spare to an empty slot, remove it again; "add
+# space" to "all free";"remove spare" on a slot with a circuit (refused); a
+# three-pole circuit to a slot without room (refused or rolled back, no other
+# circuit moved); a panel with no schedule (refused). Once on a one-column and
+# once on a two-column template: how Revit answers for a slot's cells has not
+# been seen on either.
+
+model: a scratch copy with a panel schedule and circuits, any release
+
+defaults:
+  # MODIFY: both legs run inside a transaction group and are ROLLED BACK.
+  write: true
+
+jobs:
+  - fragment: edit-panel-schedule
+    expect: changed
+    set:
+      panelName: "FILL IN the Panel Name"
+      edit: "move"
+      slots: "FILL IN a circuit number"
+      toSlot: "FILL IN an empty slot"
+    negative-set:
+      panelName: "FILL IN the Panel Name"
+      edit: "move"
+      slots: "FILL IN the same circuit number"
+      toSlot: "FILL IN a slot another circuit is in"

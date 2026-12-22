@@ -387,14 +387,15 @@ def section_quoting(folder):
           "each is percent-encoded as UTF-8: %E2%80%99, %24, %5C, %27, %60")
     back = [unquote(row.split("|")[1]) for row in value.split(";")[1:]]
     check(back == awkward, "every name decodes back whole - as Uri.UnescapeDataString does: %r" % (back,))
-    preview, _once = L.draft_commands(value, True)
-    inside = preview.split("--set '", 1)[1].split("' --write", 1)[0]
-    check("'" not in inside and "$" not in inside and "`" not in inside and not inside.endswith("\\"),
-          "the PowerShell argument holds no quote, $, backtick and no trailing backslash")
+    # D-249 ended the command line a DRAFT card's value went on, so what is held
+    # is the value itself, as the chat is handed it.
+    said = [line for line in L.chat_answer(got).splitlines() if line.startswith("sheets=")]
+    check(said == ["sheets=" + value] and "\n" not in value and "\r" not in value,
+          "the value is handed to the chat whole, on one line of its own: %d line(s)" % len(said))
 
 
 def section_size(folder):
-    print("8. a DRAFT command never outgrows a Windows command line (finding 2)")
+    print("8. a long list goes whole through revit_change, whatever the card's status (D-249)")
     path = os.path.join(folder, "big.csv")
     with io.open(path, "w", encoding="utf-8", newline="") as handle:
         handle.write(u"Sheet Number,Sheet Name,Drawn By,Checked By,Discipline,Issue Date\r\n")
@@ -404,18 +405,17 @@ def section_size(folder):
     got = L.read(path)
     value = L.card_value(got)
     draft = L.chat_answer(got, status="DRAFT")
-    check(got["ok"] and len(value) > L.MOST_COMMAND_CHARS, "400 rows: %d characters as one value" % len(value))
-    check(L.draft_commands(value, True) is None and draft.count(value) == 1
+    # 32,767 characters is a Windows command line, which a DRAFT card's value
+    # had to fit until D-249.
+    check(got["ok"] and 32767 < len(value) <= L.MOST_VALUE_CHARS,
+          "400 rows: %d characters as one value" % len(value))
+    check(draft.count(value) == 1 and "revit_change with previewOnly=true first" in draft
           and "not proven yet (D-249)" in draft,
-          "too long for a command line, a DRAFT still gets the whole value once, for revit_change (D-249)")
+          "longer than a command line holds, a DRAFT still gets the whole value once, for revit_change (D-249)")
     proven = L.chat_answer(got, status="PROVEN")
     check(proven.count(value) == 1, "once PROVEN the whole value is given, once")
-    sub = os.path.join(folder, "small-one")
-    os.makedirs(sub)
-    small = L.read(register_xlsx(sub))
-    commands = L.draft_commands(L.card_value(small), True)
-    check(commands is not None and max(len(c) for c in commands) <= L.MOST_COMMAND_CHARS,
-          "a small register's commands are printed, within %d characters" % L.MOST_COMMAND_CHARS)
+    check(not hasattr(L, "draft_commands") and "heron_bridge_client" not in draft + proven,
+          "and no command line is offered for either")
 
     many = os.path.join(folder, "many.csv")
     with io.open(many, "w", encoding="utf-8", newline="") as handle:

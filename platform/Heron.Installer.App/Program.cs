@@ -26,7 +26,8 @@ namespace Heron.Installer.App
     /// install is decided by InstallPlan and done by InstallEngine. A rule
     /// that appears in this file is a rule outside everything that tests it.
     ///
-    /// NOT RUN. WPF, and this repository is developed on Linux.
+    /// WPF, so it runs only on Windows: the owner's PC, first on 2026-09-21 -
+    /// platform/README.md lists the runs.
     /// </summary>
     internal static class Program
     {
@@ -135,7 +136,8 @@ namespace Heron.Installer.App
                                                releases,
                                                revit.RunningRevits(),
                                                installed,
-                                               files == null ? localBuilds : null);
+                                               files == null ? localBuilds : null,
+                                               revit.CouldNotLook);
 
             // THE CLAUDE TICK IS OFFERED ONLY BY THE SETUP'S ROUTE. That is the
             // installed Heron a modeller keeps; a checkout or an unzipped folder

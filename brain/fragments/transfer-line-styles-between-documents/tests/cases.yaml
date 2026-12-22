@@ -44,6 +44,20 @@ negative:
       no pattern work attempted and the style in `created`. Solid here is
       already solid there, and there is no element behind it to carry
 
+  # VERSION 2 (2026-12-21). NOT RUN. Each fails on version 1.
+  - given: >
+      version 2 - two open projects whose titles both contain the
+      sourceDocumentTitle given, neither equal to it
+    expect: >
+      nothing made, and `refused` naming both and asking for the whole title.
+      Version 1 took whichever Revit listed last
+  - given: >
+      version 2 - this project holds a loaded link called "Tower ARC", no
+      project of that title is open, and sourceDocumentTitle is "Tower ARC"
+    expect: >
+      `refused` listing the open projects WITHOUT the link, and nothing made.
+      Version 1 read the line styles out of the link
+
 second_route:
   - >
     open Manage > Additional Settings > Line Styles and read the weight,

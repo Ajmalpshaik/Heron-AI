@@ -77,11 +77,6 @@ namespace Heron.Revit.Addin
         internal const string KeepAskingIcon = "KeepAsking.png";
         internal const string KeepNotAskingIcon = "KeepNotAsking.png";
 
-        // Free this model (D-141): one picture, because the button is an act
-        // and not a state - which chat holds a model changes with every
-        // request, and the log says what each press freed.
-        internal const string FreeModelIcon = "FreeModel.png";
-
         // The Settings button (D-150): a gear in the brand's colours. One
         // picture - the button opens a window and is not itself a state.
         internal const string SettingsIcon = "Settings.png";
@@ -103,34 +98,12 @@ namespace Heron.Revit.Addin
         /// </summary>
         internal static PushButton BridgeButton { get; private set; }
 
-        /// <summary>
-        /// The write-permission button, captured for the same reason the
-        /// bridge button is: its picture IS the state, and the ribbon API
-        /// offers no way to look a button up again.
-        /// </summary>
-        internal static PushButton WriteButton { get; private set; }
+        // Whether a job's grant was held when last looked at. Idling looks at
+        // the grant again only while this is true, so with no grant every
+        // Idling call costs one test of a bool.
+        private static bool _keepGrantHeld;
 
-        /// <summary>
-        /// The Admin and Publish buttons (D-106), captured for the same
-        /// reason as the other two: the picture is the switch, and there is
-        /// no way to look a button up again.
-        /// </summary>
-        internal static PushButton AdminButton { get; private set; }
-
-        internal static PushButton PublishButton { get; private set; }
-
-        /// <summary>
-        /// The Ask to Keep button (D-138), captured for the same reason: its
-        /// picture is the switch - and, while a job's grant is held, says so.
-        /// </summary>
-        internal static PushButton AskToKeepButton { get; private set; }
-
-        // Whether the button was last painted showing a job's grant. Idling
-        // looks at the grant again only while this is true, so with no grant
-        // every Idling call costs one test of a bool.
-        private static bool _keepGrantPainted;
-
-        // How often Idling looks whether a painted grant has run out.
+        // How often Idling looks whether a held grant has run out.
         private static readonly TimeSpan GrantLookInterval = TimeSpan.FromSeconds(15);
         private static readonly Stopwatch SinceGrantLook = Stopwatch.StartNew();
 
@@ -261,8 +234,7 @@ namespace Heron.Revit.Addin
                 };
 
                 // A JOB'S KEEP-WITHOUT-ASKING GRANT RUNS OUT AFTER TEN QUIET
-                // MINUTES (D-138), and the ribbon must stop saying it is held
-                // when it has. Idling is Revit's own thread, as the ribbon needs.
+                // MINUTES (D-138), and is ended - and logged - when it has.
                 application.Idling += OnIdling;
 
                 // THE RUN GUARD (Constitution Article 10): saves, syncs,
@@ -660,44 +632,6 @@ namespace Heron.Revit.Addin
             if (small != null) button.Image = small;
         }
 
-        /// <summary>
-        /// Puts the padlock in step with the write setting. After every
-        /// toggle, and once at startup.
-        ///
-        /// The text changes with the picture. An icon alone is ambiguous to
-        /// somebody who has not met it before - "locked" could as easily mean
-        /// the button is disabled - and the ribbon label is the cheapest place
-        /// to say which way round it is.
-        /// </summary>
-        internal static void SetWriteIcon(bool enabled)
-        {
-            var button = WriteButton;
-            if (button == null) return;
-
-            var loader = new IconLoader(Assembly.GetExecutingAssembly().Location);
-            var fileName = enabled ? WriteUnlockedIcon : WriteLockedIcon;
-
-            var large = loader.LoadLarge(fileName);
-            if (large != null) button.LargeImage = large;
-
-            var small = loader.LoadSmall(fileName);
-            if (small != null) button.Image = small;
-
-            button.ItemText = enabled ? "Changes ON" : "Changes off";
-        }
-
-        /// <summary>
-        /// Puts the Admin button in step with admin.enabled. After every
-        /// toggle, and once at startup - the SETTING, which can read ON while
-        /// Changes is off; the refusal is what explains that case.
-        /// </summary>
-        internal static void SetAdminIcon(bool enabled)
-        {
-            PaintSwitch(AdminButton, enabled, AdminUnlockedIcon, AdminLockedIcon,
-                        enabled ? "Admin ON" : "Admin off");
-        }
-
-        /// <summary>Puts the Publish button in step with publish.enabled. See SetAdminIcon.</summary>
         /// <summary>The Companion button's picture and words (D-109): orange on, grey off.</summary>
         internal static void SetCompanionIcon(bool on)
         {
@@ -705,54 +639,37 @@ namespace Heron.Revit.Addin
                         on ? "Companion" : "Companion off");
         }
 
-        internal static void SetPublishIcon(bool enabled)
-        {
-            PaintSwitch(PublishButton, enabled, PublishUnlockedIcon, PublishLockedIcon,
-                        enabled ? "Publish ON" : "Publish off");
-        }
-
         /// <summary>
-        /// Puts the Ask to Keep button in step with write.askBeforeKeeping and
-        /// with a job's grant (D-138). Three states, read from what they ARE:
-        /// asking, kept without asking by the switch, and kept without asking
-        /// for the rest of one job - the open padlock, and the words say which.
+        /// Notes whether a job's keep-without-asking grant is held (D-138), so
+        /// OnIdling knows whether to look at it again. Called when one is given
+        /// or ended, and by the Ask to Keep switch. A look that fails must never
+        /// become the run's failure. It painted the Ask to Keep button until
+        /// D-150 took that button off the ribbon; Heron's Settings reads the
+        /// switch and the grant itself.
         /// </summary>
-        internal static void SetAskToKeepIcon(bool asks)
-        {
-            var job = asks && HeronKeepGrant.Session.Active(DateTime.UtcNow);
-            _keepGrantPainted = job;
-            PaintSwitch(AskToKeepButton, asks && !job, KeepAskingIcon, KeepNotAskingIcon,
-                        !asks ? "Ask to Keep off" : job ? "Keep: rest of job" : "Ask to Keep ON");
-        }
-
-        /// <summary>
-        /// The same, with the switch read fresh - for a job's grant given or
-        /// ended inside a run, where a picture that failed to change must
-        /// never become the run's failure.
-        /// </summary>
-        internal static void RepaintAskToKeep()
+        internal static void WatchKeepGrant()
         {
             try
             {
-                SetAskToKeepIcon(HeronPermissions.AsksBeforeKeeping());
+                _keepGrantHeld = HeronPermissions.AsksBeforeKeeping()
+                              && HeronKeepGrant.Session.Active(DateTime.UtcNow);
             }
             catch (Exception ex)
             {
-                Log("The Ask to Keep button could not be repainted: " + ex.Message);
+                Log("The keep-the-rest-of-this-job grant could not be looked at: " + ex.Message);
             }
         }
 
         /// <summary>
-        /// Revit's own thread, whenever it is idle. Only while the button shows
-        /// a job's grant, and at most every GrantLookInterval: has the grant
-        /// gone ten minutes with no change? Then it ends here, and the button
-        /// stops saying it is held.
+        /// Revit's own thread, whenever it is idle. Only while a job's grant is
+        /// held, and at most every GrantLookInterval: has the grant gone ten
+        /// minutes with no change? Then it ends here, and the log says so.
         /// </summary>
         private static void OnIdling(object sender, IdlingEventArgs e)
         {
-            // Cheapest test first: with no grant painted, almost every Idling
+            // Cheapest test first: with no grant held, almost every Idling
             // call ends on this line.
-            if (!_keepGrantPainted) return;
+            if (!_keepGrantHeld) return;
             if (SinceGrantLook.Elapsed < GrantLookInterval) return;
             SinceGrantLook.Restart();
 
@@ -761,7 +678,7 @@ namespace Heron.Revit.Addin
                 if (HeronKeepGrant.Session.Active(DateTime.UtcNow)) return;
                 var ended = HeronKeepGrant.Session.End();
                 if (ended != null) Log(HeronKeepGrant.EndedLine(HeronKeepGrant.EndedIdle, ended));
-                RepaintAskToKeep();
+                WatchKeepGrant();
             }
             catch (Exception ex)
             {
@@ -771,9 +688,9 @@ namespace Heron.Revit.Addin
         }
 
         /// <summary>
-        /// One switch button's picture and words - SetWriteIcon's shape, for
-        /// the two switches D-106 added. SetWriteIcon itself is left as it
-        /// was: it has been seen in Revit, and these two have not.
+        /// A button's picture and words for a switch that is on or off - the
+        /// Companion's. The Changes, Admin, Publish and Ask to Keep buttons left
+        /// the ribbon with D-150; Heron's Settings draws those four itself.
         /// </summary>
         private static void PaintSwitch(PushButton button, bool on, string onIcon,
                                         string offIcon, string text)
@@ -847,7 +764,7 @@ namespace Heron.Revit.Addin
                 {
                     var ended = HeronKeepGrant.Session.End();
                     if (ended != null) Log(HeronKeepGrant.EndedLine(HeronKeepGrant.EndedClosed, ended));
-                    RepaintAskToKeep();
+                    WatchKeepGrant();
                 }
             }
             catch (Exception ex)

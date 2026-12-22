@@ -21,7 +21,20 @@
 //
 // THE SIZE WINDOW TRAVELS WITH THE RULE. A rebuilt rule with no criterion
 // covers every size, and a size outside every rule's range gets NO fitting.
-// Criteria stay in internal feet the whole way - no units call is made.
+// Criteria stay in internal feet the whole way - no units call is made. A
+// criterion that cannot be read leaves the whole group alone.
+//
+// VERSION 2 (2026-12-21):
+//   A PIPE TYPE NEVER TAKES A DUCT TYPE'S FITTINGS. Every project has a type
+//   called "Default" or "Standard" for pipes, for ducts and for flex, and
+//   version 1 copied from the first one the search met, whatever it was. The
+//   source is now chosen for EACH target: a type of that name of the target's
+//   own kind, in its own family first ("Round Duct" for a round duct). Two that
+//   fit equally are named and neither is used.
+//   A FAILED REBUILD IS PUT BACK. Version 1 cleared the group and then added the
+//   rules, so one Revit refused left the group empty or half filled. Each group
+//   is rebuilt in its own SubTransaction and rolled back when a rule is refused
+//   or the count does not read back - it is left as it was, and named.
 
 var findings = new List<string>();
 var skipped = new List<string>();
@@ -88,8 +101,8 @@ if (proceed && wantedGroups.Count == 0)
     proceed = false;
 }
 
-// THE SOURCE TYPE, BY NAME.
-MEPCurveType sourceType = null;
+// THE SOURCE TYPES OF THAT NAME - which one is used is decided per target.
+var sourceTypes = new List<MEPCurveType>();
 if (proceed)
 {
     var wantedSource = (sourceTypeName ?? "").Trim();
@@ -109,15 +122,12 @@ if (proceed)
                 var candidate = found as MEPCurveType;
                 if (candidate == null || candidate.Name == null) continue;
                 if (string.Equals(candidate.Name, wantedSource, StringComparison.OrdinalIgnoreCase))
-                {
-                    sourceType = candidate;
-                    break;
-                }
+                    sourceTypes.Add(candidate);
             }
         }
         catch (Exception) { }
 
-        if (sourceType == null)
+        if (sourceTypes.Count == 0)
         {
             findings.Add(string.Format("No pipe or duct type is called '{0}' to copy from.",
                 wantedSource));
@@ -126,18 +136,17 @@ if (proceed)
     }
 }
 
-RoutingPreferenceManager sourceManager = null;
-if (proceed)
+Func<MEPCurveType, RoutingPreferenceManager> managerOf = curveType =>
 {
-    try { sourceManager = sourceType.RoutingPreferenceManager; }
-    catch (Exception) { sourceManager = null; }
+    try { return curveType.RoutingPreferenceManager; }
+    catch (Exception) { return null; }
+};
 
-    if (sourceManager == null)
-    {
-        findings.Add(string.Format("'{0}' has no routing preference manager to copy from.",
-            sourceType.Name));
-        proceed = false;
-    }
+if (proceed && !sourceTypes.Any(each => managerOf(each) != null))
+{
+    findings.Add(string.Format("'{0}' has no routing preference manager to copy from.",
+        sourceTypes[0].Name));
+    proceed = false;
 }
 
 // The targets, deduped to types - two pipes of one type are ONE type.
@@ -157,22 +166,38 @@ if (proceed)
                 + "preferences", element.Name));
             continue;
         }
-        if (type.Id.Equals(sourceType.Id)) continue;   // copying onto itself is nothing
         if (seenTypes.Add(type.Id)) targets.Add(type);
     }
 }
 
 foreach (var target in targets)
 {
-    RoutingPreferenceManager manager = null;
-    try { manager = target.RoutingPreferenceManager; }
-    catch (Exception) { manager = null; }
-
+    var manager = managerOf(target);
     if (manager == null)
     {
         notRoutable.Add(string.Format("'{0}' has no routing preference manager", target.Name));
         continue;
     }
+
+    // WHICH TYPE OF THAT NAME - one of the target's own kind (version 2).
+    var sameKind = sourceTypes.Where(each => each.GetType() == target.GetType()
+        && managerOf(each) != null).ToList();
+    var sameFamily = sameKind.Where(each => string.Equals(each.FamilyName, target.FamilyName,
+        StringComparison.OrdinalIgnoreCase)).ToList();
+    if (sameFamily.Count > 0) sameKind = sameFamily;
+    if (sameKind.Any(each => each.Id.Equals(target.Id))) continue;   // copying onto itself is nothing
+    if (sameKind.Count != 1)
+    {
+        notRoutable.Add(sameKind.Count == 0
+            ? string.Format("'{0}' is a {1} type and no {1} type is called '{2}', so nothing was copied onto it",
+                target.Name, target.FamilyName, sourceTypes[0].Name)
+            : string.Format("'{0}': {1} types called '{2}' fit it equally ({3}), so none was used",
+                target.Name, sameKind.Count, sourceTypes[0].Name,
+                string.Join(", ", sameKind.Select(each => each.FamilyName + " id " + each.Id.ToString()).ToArray())));
+        continue;
+    }
+    var sourceType = sameKind[0];
+    var sourceManager = managerOf(sourceType);
 
     typesTouched++;
     var groupParts = new List<string>();
@@ -234,7 +259,13 @@ foreach (var target in targets)
                     criteria.Add(new PrimarySizeCriterion(size.MinimumSize, size.MaximumSize));
                 }
             }
-            catch (Exception) { }
+            catch (Exception)
+            {
+                skipped.Add(string.Format("'{0}' {1} rule {2} has a size range that could not be read",
+                    sourceType.Name, groupName, i));
+                wholeGroupOk = false;
+                break;
+            }
 
             partIds.Add(rule.MEPPartId);
             descriptions.Add(rule.Description);
@@ -253,9 +284,18 @@ foreach (var target in targets)
             continue;
         }
 
-        // Now, and only now, clear and rebuild.
+        // Now, and only now, clear and rebuild - and put it back whole when any
+        // of it is refused (version 2).
+        SubTransaction step = null;
+        Action putBack = () =>
+        {
+            if (step == null || !step.HasStarted() || step.HasEnded()) return;
+            try { step.RollBack(); } catch (Exception) { }
+        };
         try
         {
+            step = new SubTransaction(doc);
+            step.Start();
             var existing = manager.GetNumberOfRules(group);
             for (var i = existing - 1; i >= 0; i--) manager.RemoveRule(group, i);
 
@@ -268,9 +308,10 @@ foreach (var target in targets)
         }
         catch (Exception error)
         {
-            unverified.Add(string.Format("'{0}' {1} could not be rebuilt: {2}", target.Name,
-                groupName, error.Message));
-            groupParts.Add(string.Format("{0}=FAILED", groupName));
+            putBack();
+            unverified.Add(string.Format("'{0}' {1} could not be rebuilt, so it was left as it was: {2}",
+                target.Name, groupName, error.Message));
+            groupParts.Add(string.Format("{0}=FAILED, left as it was", groupName));
             continue;
         }
 
@@ -281,15 +322,17 @@ foreach (var target in targets)
 
         if (after == partIds.Count)
         {
+            step.Commit();
             groupsCopied++;
             rulesCopied += partIds.Count;
             groupParts.Add(string.Format("{0}={1} rule(s)", groupName, partIds.Count));
         }
         else
         {
-            unverified.Add(string.Format("'{0}' {1} asked for {2} rule(s) and reads back {3}",
-                target.Name, groupName, partIds.Count, after));
-            groupParts.Add(string.Format("{0}=UNVERIFIED", groupName));
+            putBack();
+            unverified.Add(string.Format("'{0}' {1} asked for {2} rule(s) and read back {3}, so it was left "
+                + "as it was", target.Name, groupName, partIds.Count, after));
+            groupParts.Add(string.Format("{0}=UNVERIFIED, left as it was", groupName));
         }
     }
 

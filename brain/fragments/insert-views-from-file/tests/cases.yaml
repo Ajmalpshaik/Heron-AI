@@ -50,6 +50,10 @@ positive:
       whether they are the types in this model (D-228: not yet seen which
       document Revit's ids belong to)
 
+  # 2026-12-21, NOT RUN IN REVIT.
+  - given: a CLOUD model in front (its path reads "BIM 360://..." or "Autodesk Docs://..."), the same file, viewNames "MO Detail"
+    expect: copied as above - never stopped by the front model's own path not being a path on disk
+
 negative:
   - given: Heron MO Insert, the same file, viewNames "Level 1" (a floor plan in it) - the job's negative
     expect: >

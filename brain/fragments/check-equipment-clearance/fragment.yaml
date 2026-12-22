@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-CMP-021
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,15 @@ semantic-identity: "is the maintenance space round this equipment clear"
 kind: filter
 domain: revit.qa
 capability: CHECK_EQUIPMENT_CLEARANCE
-version: 2
+# VERSION 3 (2026-12-21), and back to DRAFT. Three wrong answers: (1) the
+# insulation on the unit's own pipes and ducts was read as blocking it, so a
+# unit on insulated services could only read blocked; (2) a unit turned off the
+# project axes was measured from its world box, up to twice its real size, so
+# things outside the clearance asked for were reported inside it - it is now
+# measured from its own geometry; (3) the number of things inside stopped at 12
+# and was printed as the count. Found reading the code, NOT RUN in Revit; the
+# proof kept below is version 2's (D-30).
+version: 3
 source: OFFICIAL
 risk: READ
 

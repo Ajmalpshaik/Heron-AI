@@ -31,10 +31,14 @@ WHAT IT PROVES
   6. IT READS NOTHING FROM DISK AND CREATES NOTHING.
 
   7. EVERY FAILURE THE CONTRACT DECLARES IS NAMED AND REACHED.
+
+  8. `--library` COMPARES THE REAL LIBRARY, names what two live cards
+     share, and leaves a retired card out.
 """
 
 import io
 import os
+import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -207,6 +211,46 @@ def main():
           "  with neither side naming releases an overlap cannot be ruled "
           "out, so it reads as decisive - a duplicate reported wrongly "
           "costs a conversation and one missed ships two providers")
+
+    print()
+    print("8. --library compares the real library")
+
+    def card(name, capability, said, purpose, status="DRAFT", revit=("2024",)):
+        return {"id": name, "capability": capability, "utterances": list(said),
+                "purpose": purpose, "heron-status": status, "revit": list(revit),
+                "contract": {"needs": DOC, "provides": [{"name": name, "type": "int"}]}}
+    made = [card("bend-pipe", "BEND_PIPE", ["bend the pipe"], "Bends a pipe at an elbow."),
+            card("bend-duct", "BEND_PIPE", ["bend  the PIPE", "bend the duct"],
+                 "Bends a duct at an elbow."),
+            card("bend-later", "BEND_PIPE", ["bend later"], "Bends in the next release.",
+                 revit=("2027",)),
+            card("name-sheet", "NAME_SHEET", ["name the sheet"], "Names a sheet."),
+            card("old-sheet", "NAME_SHEET", ["name the sheet"], "Names a sheet.",
+                 status="DEPRECATED")]
+    seen = DUP.library(made)
+    check(seen["of"] == 4 and "old-sheet" not in seen["cards"],
+          "a retired card is left out")
+    check(seen["capability"] == [("BEND_PIPE", "bend-duct", "bend-pipe")],
+          "two cards with one capability on one release are named, and one on "
+          "another release is not: %r" % (seen["capability"],))
+    check(seen["sentence"] == [("bend the pipe", ["bend-duct", "bend-pipe"])],
+          "one sentence on two cards is named, spacing and capitals ignored: %r"
+          % (seen["sentence"],))
+    check(seen["close"][0][1:] == ("bend-duct", "bend-pipe")
+          and seen["close"][0][0] > seen["close"][1][0],
+          "the pair that says the most of the same words comes first: %r"
+          % (seen["close"][:2],))
+    run = subprocess.run([sys.executable, os.path.join(ROOT, "brain", "heron_duplicates.py"),
+                          "--library", "3"], capture_output=True, text=True,
+                         encoding="utf-8", timeout=300)
+    check(run.returncode == 0 and "live card(s) compared" in run.stdout
+          and "THE 3 CLOSEST PAIRS" in run.stdout,
+          "and run by hand it reports on the cards in this checkout: %s"
+          % (run.stdout.strip().splitlines()[2:3] or run.stderr[-300:]))
+    run = subprocess.run([sys.executable, os.path.join(ROOT, "brain", "heron_duplicates.py"),
+                          "--libary"], capture_output=True, text=True, timeout=300)
+    check(run.returncode == 2 and "usage" in run.stdout,
+          "a flag it does not have is refused, not answered with the sample")
 
     contract = CON.load(os.path.join(ROOT, "brain", "agents",
                                      "HERON-IMP-DUP-007.yaml"))

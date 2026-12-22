@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-FAM-012
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -32,7 +32,11 @@ capability: DRAW_FAMILY_DETAIL_LINES
 # view as "Kind: Name" with its id. Version 2 was PROVEN (the proof block
 # below, kept as the record of what it proved); its C# moved, so it is DRAFT
 # until NEEDS-CHECKING Group RZ is run (D-30).
-version: 3
+#
+# VERSION 4 (2026-12-22): a small arc is an arc. Version 3 refused a circle under
+# about 0.55 mm radius, which Revit draws (FRAGMENT-ISSUES row 5b-2313, fixed in
+# DRAW_FAMILY_FILLED_REGION first). The proof below is version 3's. NOT RUN.
+version: 4
 source: OFFICIAL
 risk: MODIFY
 
@@ -79,11 +83,14 @@ contract:
     - name: doc
       type: Document
     # The family's view, as the Project Browser names it - "Ref. Level". In a
-    # project (version 2) the view a detail line is drawn in, or whose two
-    # coordinates a model line is written in. Left out ("none"): model lines
-    # on a horizontal plane, X,Y; refused for detail lines and in a family.
-    # VERSION 3 (row 5b-1826): when two views share the name, "FloorPlan:
-    # Level 1" or "Floor Plan: Level 1" says which - or the view's element id.
+    # project the view a detail line is drawn in, or whose two coordinates a
+    # model line is written in. Left out ("none"): model lines on a horizontal
+    # plane, X,Y; refused for detail lines and in a family. When two views
+    # share the name, "FloorPlan: Level 1" or "Floor Plan: Level 1" says which
+    # - or the view's element id.
+    # HISTORY. In a project (version 2) the view a detail line is drawn in, or
+    # whose two coordinates a model line is written in. VERSION 3 (row
+    # 5b-1826): when two views share the name, "FloorPlan:
     - name: view
       type: string
       source: request
@@ -94,8 +101,11 @@ contract:
       type: string
       source: request
     # A subcategory of the family's category, made when new, or "none". In a
-    # project (version 2), one of the project's line styles - never made
-    # there, CREATE_LINE_STYLE makes one - or "none" for Revit's default.
+    # project, one of the project's line styles - never made there,
+    # CREATE_LINE_STYLE makes one - or "none" for Revit's default.
+    # HISTORY. In a project (version 2), one of the project's line styles -
+    # never made there, CREATE_LINE_STYLE makes one - or "none" for Revit's
+    # default.
     - name: subcategory
       type: string
       source: request
@@ -104,20 +114,23 @@ contract:
     - name: lockToPlanes
       type: bool
       source: request
-    # VERSION 2, from CREATE_LINE (its asDetail): "detail" - lines in one
-    # view, printed with it - or "model" - real lines in the model, in every
-    # view that sees them. Left out ("auto"): detail in a family, version 1
-    # exactly; REFUSED in a project and asked which, because there is no safe
-    # default. "model" is refused in a family.
+    # "detail" - lines in one view, printed with it - or "model" - real lines
+    # in the model, in every view that sees them. Left out ("auto"): detail in
+    # a family; REFUSED in a project and asked which. "model" is refused in a
+    # family.
+    # HISTORY. VERSION 2, from CREATE_LINE (its asDetail): Left out ("auto"):
+    # detail in a family, version 1 exactly; REFUSED in a project and asked
+    # which, because there is no safe default.
     - name: lineKind
       type: string
       source: request
       optional: true
       absent: auto
-    # VERSION 2. A project's model lines' plane, in millimetres along the
-    # view's direction from the project's origin - on a plan or with no view,
-    # their height. Asked for, never assumed; refused for detail lines. Left
-    # out ("none"): refused for model lines.
+    # A project's model lines' plane, in millimetres along the view's
+    # direction from the project's origin - on a plan or with no view, their
+    # height. Asked for, never assumed; refused for detail lines. Left out
+    # ("none"): refused for model lines.
+    # HISTORY. VERSION 2.
     - name: planeMm
       type: string
       source: request

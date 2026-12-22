@@ -41,11 +41,13 @@ Pure: no Revit, no SDK, no network - tests/test_run_records.py runs all of it
 against records it writes for itself.
 """
 
+import calendar
 import io
 import json
 import os
 import re
 import threading
+import time
 import unicodedata
 
 import heron_bridge_client as bridge
@@ -172,9 +174,9 @@ def recent(folder=None, limit=10, judge=None):
         changes = reply.get("changes") if isinstance(reply.get("changes"), dict) else {}
         found.append({
             "run": run,
-            "fragment": record.get("fragment"),
-            "document": record.get("document"),
-            "at": record.get("at"),
+            "fragment": one_line(record.get("fragment")),
+            "document": one_line(record.get("document")),
+            "at": one_line(record.get("at")),
             "kind": reply.get("verdictKind"),
             "word": judged(record, judge),
             "total": changes.get("total"),
@@ -187,7 +189,9 @@ def entries(record):
     Every line a record can be paged by, in a fixed order: what the fragment
     left, every element it changed, every warning Revit raised and Heron
     dismissed, and the verdict whole. One line each, so offset and limit mean
-    the same thing whatever the record holds.
+    the same thing whatever the record holds - and a value holding a line
+    break is written out (`one_line`), as the three doors do: the record is the
+    model's words read back, and one could otherwise start an `outcome:` line.
     """
     reply = record.get("reply") if isinstance(record.get("reply"), dict) else {}
     lines = []
@@ -243,7 +247,7 @@ def entries(record):
 
     if reply.get("verdict"):
         lines.append("verdict   %s" % reply["verdict"])
-    return lines
+    return [one_line(line) for line in lines]
 
 
 def page(record, run, offset=0, limit=DEFAULT_LIMIT, judge=None):
@@ -270,10 +274,10 @@ def page(record, run, offset=0, limit=DEFAULT_LIMIT, judge=None):
     every = entries(record)
     shown = every[offset:offset + limit]
 
-    lines = ["Run %s: %s in %s, %s - %s." % (
+    lines = [one_line("Run %s: %s in %s, %s - %s." % (
         run, record.get("fragment") or reply.get("ran") or "?",
         record.get("document") or reply.get("document") or "?",
-        record.get("at") or "?", _ended(reply, judged(record, judge)))]
+        shown_time(record.get("at")), _ended(reply, judged(record, judge))))]
     lines.extend(undo_lines(record))
     lines.extend(refusal_lines(reply))
     lines.extend(dialog_lines(reply))
@@ -369,7 +373,7 @@ def undo_lines(record):
         return []
     undo = record.get("undo") if isinstance(record.get("undo"), dict) else {}
     words = UNDO_WORDS.get(undo.get("state"))
-    lines = [words % (undo.get("at") or "?")] if words else []
+    lines = [words % shown_time(undo.get("at"))] if words else []
     lines.append(UNDO_UNSEEN)
     return lines
 
@@ -525,8 +529,8 @@ def change_lines(reply):
         # the reply as it left the add-in, so a value is there as it was sent -
         # a list or a dictionary as its summary, with the text items and the
         # entries the add-in sent beside it - and every changed id whole.
-        lines.append("  record:  heron_run_record run=%s (every id it changed, and each "
-                     "value as the add-in sent it)" % run)
+        lines.append("  record:  heron_run_record run=%s (time UTC; every changed id, "
+                     "each value as the add-in sent it)" % run)
     return lines
 
 
@@ -786,6 +790,26 @@ def _numbered(char):
     number = ord(char)
     return _SPELLED.get(char) or ("\\u%04x" % number if number <= 0xFFFF
                                   else "\\U%08x" % number)
+
+
+def shown_time(at):
+    """
+    A record's time as a person reads it: UTC, said to be, and the same moment
+    by this PC's clock where the two differ. Row 5b-2248: the add-in writes
+    every time in UTC, nothing said so, and a report written from the replies
+    was three hours out against the files beside it. Anything that is not the
+    add-in's own spelling of a time comes back as it was, and nothing as "?".
+    """
+    text = one_line(at) if at else ""
+    try:
+        moment = calendar.timegm(time.strptime(text[:19], "%Y-%m-%dT%H:%M:%S"))
+        here = time.strftime("%Y-%m-%d %H:%M", time.localtime(moment))
+    except (ValueError, OverflowError, OSError):
+        return text or "?"
+    if not text.endswith("Z"):
+        return text
+    utc = text[:19].replace("T", " ")
+    return utc + " UTC" + ("" if here == utc[:16] else " (%s by this PC's clock)" % here)
 
 
 def one_line(value):

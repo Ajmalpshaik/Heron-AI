@@ -153,8 +153,12 @@ status, version, rff_yaml = card_head("report-family-forms")
 check(draft_or_proven_again(status, rff_yaml) and version == 8,
       "report-family-forms is DRAFT at version 8, or PROVEN again on it (read %s %s)" % (status, version))
 status, version, dfdl_yaml = card_head("draw-family-detail-lines")
-check(draft_or_proven_again(status, dfdl_yaml) and version == 3,
-      "draw-family-detail-lines is DRAFT at version 3, or PROVEN again on it (read %s %s)" % (status, version))
+# Version 4 (row 5b-2313) changed only which small arcs are taken; what version 3
+# added is pinned by section 4, so any later version that still carries it passes.
+check(version is not None and version >= 3
+      and (status == "DRAFT" or proven_on_current_proof("draw-family-detail-lines")),
+      "draw-family-detail-lines is DRAFT at version 3 or later, or PROVEN again on a proof of this code "
+      "(read %s %s)" % (status, version))
 
 print("2. LABEL_FAMILY_DIMENSION - a relabel, and a second pair that shares no plane")
 lfd = squash(code_of("label-family-dimension"))

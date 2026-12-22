@@ -1,5 +1,5 @@
 // NOT STANDALONE. Assumes `doc` and `namePrefix` are in scope, and leaves
-// `created`, `alreadyExisted`, `notMade` and `refused` behind.
+// `created`, `alreadyExisted`, `notMade`, `notIsolated` and `refused` behind.
 //
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16).
 //
@@ -33,6 +33,7 @@
 var created = new Dictionary<string, ElementId>();
 var alreadyExisted = new List<string>();
 var notMade = new List<string>();
+var notIsolated = new List<string>();
 string refused = "";
 
 if (!doc.IsWorkshared)
@@ -93,6 +94,8 @@ else
                 continue;
             }
 
+            var notSet = new List<string>();
+            string visibilityRefusal = "";
             string nameRefusal = null;
             try { view.Name = name; }
             catch (Exception failure) { nameRefusal = failure.Message; }
@@ -122,14 +125,23 @@ else
 
             foreach (var other in worksets)
             {
+                // READ BACK, and a workset Revit would not turn on or off is SAID
+                // (version 3): the view would show more than its own workset, or
+                // not even that, and still look like the one asked for.
+                var wanted = other.Id == workset.Id ? WorksetVisibility.Visible : WorksetVisibility.Hidden;
+                bool isSet = false;
                 try
                 {
-                    view.SetWorksetVisibility(
-                        other.Id,
-                        other.Id == workset.Id ? WorksetVisibility.Visible : WorksetVisibility.Hidden);
+                    view.SetWorksetVisibility(other.Id, wanted);
+                    isSet = view.GetWorksetVisibility(other.Id) == wanted;
                 }
-                catch { }
+                catch (Exception failure) { visibilityRefusal = " Revit said: " + failure.Message; }
+                if (!isSet) notSet.Add("\"" + other.Name + "\"");
             }
+            if (notSet.Count > 0)
+                notIsolated.Add(name + ": made, but it does NOT show only its own workset - "
+                              + notSet.Count + " workset(s) could not be set: "
+                              + string.Join(", ", notSet.ToArray()) + "." + visibilityRefusal);
 
             created[workset.Name] = view.Id;
             takenNames.Add(name);

@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-FAM-012
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,10 +9,17 @@ semantic-identity: "put family forms, or detail and symbolic lines already drawn
 kind: action
 domain: revit.families
 capability: SET_FAMILY_FORM_SUBCATEGORY
-version: 2
+version: 3
 source: OFFICIAL
 risk: MODIFY
 
+# VERSION 3 (2026-12-21, row 5b-2278, issue #2029) - A FORM OR LINE BY EITHER
+# ID: the number Revit's Select by ID and Heron's reads print, or the unique
+# id. Only the unique id was read before, so a number named nothing. What is
+# set is unchanged. The proof below is kept as the record of what version 2
+# proved; the C# moved, so the card is DRAFT until this version is proved
+# (D-30). NOT RUN IN REVIT.
+#
 # VERSION 2 (2026-11-11) - DETAIL AND SYMBOLIC LINES TOO, and back to DRAFT.
 # Version 1 was PROVEN on 2026-10-03 (the proof block then below, kept as the
 # record of what it proved: an extrusion put on a new "Insulation", a project
@@ -71,8 +78,9 @@ contract:
       type: Document
     - name: uidoc
       type: UIDocument
-    # The forms, by the ids the form tools gave back, commas between - or
-    # `selected`. Version 2: detail and symbolic lines' ids too.
+    # The forms, by their ids - the numbers Revit prints or the unique ids the
+    # form tools gave back - commas between, or `selected`. Version 2: detail
+    # and symbolic lines' ids too.
     - name: forms
       type: string
       source: request

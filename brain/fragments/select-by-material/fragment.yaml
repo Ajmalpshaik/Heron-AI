@@ -19,14 +19,14 @@ risk: READ
 # LINK_FAMILY_PARAMETER on 2026-11-01 and refused since, so following it led
 # nowhere. It now names LINK_FAMILY_PARAMETER (Material=). Nothing else in the
 # C# moved. Version 4 was PROVEN (the proof block below, kept as the record of
-# what it proved); its implementation's fingerprint moved, so it is DRAFT until
-# NEEDS-CHECKING Group QP, QP7, is run (D-30).
+# what it proved); its implementation's fingerprint moved, so it was DRAFT until
+# NEEDS-CHECKING Group QP, QP7, was run (D-30).
 #
 # VERSION 4 (2026-11-11) - PAINT IS ADDED TO THE MAKE-UP, and back to DRAFT.
 # Version 3 was PROVEN on 2026-10-18 (the proof block below, kept as the record
 # of what it proved: five walls PAINTED with Glass, found with includePaint
-# true and absent with it false). Its C# moved, so it is DRAFT again until
-# NEEDS-CHECKING Group NK, NK2, is run (D-30). FRAGMENT-ISSUES row 5b-393:
+# true and absent with it false). Its C# moved, so it was DRAFT again until
+# NEEDS-CHECKING Group NK, NK2, was run (D-30). FRAGMENT-ISSUES row 5b-393:
 # version 3 made one call, `GetMaterialIds(includePaint)`, and Revit's true
 # answer is the painted materials ALONE - so asking for paint dropped every
 # element made of the material and not painted with it, while the finding said
@@ -37,8 +37,8 @@ risk: READ
 
 purpose: >
   Narrows the model to the elements that use one named material - "which walls
-  are fair-faced block", "everything in galvanised steel" - optionally bounded
-  to a list of categories.
+  are fair-faced block", "everything in galvanised steel" - in the
+  categories named; at least one must be.
 
   **Revit has no material-to-elements lookup, so this is a SCAN and says so.**
   Every element in scope is asked what it is made of; there is no index to

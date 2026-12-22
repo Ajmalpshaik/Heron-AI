@@ -439,7 +439,7 @@ class Part(object):
 # contract. So each level below is a fact about HOW the answer was found - never
 # a score cut at a threshold somebody chose (R-60). The sentence beside it is
 # heron_retrieve's own, unchanged.
-EXACT = "exact"           # the request IS a fragment's declared phrasing
+EXACT = "exact"           # the request IS a declared phrasing or a tool's name
 RECALLED = "recalled"     # this wording led here before - a candidate only
 RANKED = "ranked"         # fusion put one first, by more than a coin toss
 CONTESTED = "contested"   # a coin toss, or no candidate both routes found
@@ -734,7 +734,7 @@ def assemble(store, request, path=None, revit=None, project=None, scope=None,
     offerable = set(row["id"] for row in allowed)
 
     assumed = False
-    hit, _status = SEARCH.short_circuit(store, request)
+    hit, _status = SEARCH.short_circuit(store, request, offerable)
     walled = bool(hit) and hit not in offerable
     if walled:
         hit = None
@@ -768,8 +768,8 @@ def assemble(store, request, path=None, revit=None, project=None, scope=None,
     fragment_id, why = None, ""
     if hit:
         fragment_id = hit
-        why = "the request is this fragment's own declared phrasing - one " \
-              "lookup, no search, no model"
+        why = "the request is this fragment's own declared phrasing or its " \
+              "capability's name - one lookup, no search, no model"
         ctx.confidence["capability"] = _confidence(EXACT, why)
     elif path != CACHED:
         answer = RETRIEVE.find(store, request, revit=revit)
@@ -1236,9 +1236,11 @@ def _generation_parts(ctx, store, fragment_id, revit):
 
     folder = _fragment_dir(store, fragment_id)
     if folder is None:
-        for kind in (NEIGHBOUR, TESTS, API):
+        for kind in (NEIGHBOUR, TESTS):
             ctx.note_refused(kind, "%s is in the store but not on disk in this "
                                    "working tree" % fragment_id)
+        # Not the neighbour's, as above: it is there whether the folder is.
+        _api_part(ctx)
         return
 
     yaml_path = os.path.join(folder, "fragment.yaml")
@@ -1379,6 +1381,18 @@ def main(argv):
               "how much of each part to carry")
         return 2
 
+    # A FLAG WITH NOTHING AFTER IT, OR ONE THERE IS NOT, IS SAID - the first ended
+    # in a traceback and the second was read as words of the question.
+    for i, token in enumerate(argv):
+        if token in ("--revit", "--path", "--depth"):
+            if i + 1 >= len(argv) or argv[i + 1].startswith("--"):
+                print("%s needs a value after it." % token)
+                return 2
+        elif token.startswith("--") and token != "--full":
+            print("'%s' is not an option here. There are --revit, --path, --depth and --full."
+                  % token)
+            return 2
+
     revit = path = None
     full = "--full" in argv
     depth = FULL
@@ -1386,6 +1400,9 @@ def main(argv):
         revit = argv[argv.index("--revit") + 1]
     if "--path" in argv:
         path = argv[argv.index("--path") + 1]
+        if path not in BUDGET:
+            print("'%s' is not a path. There are: %s." % (path, ", ".join(sorted(BUDGET))))
+            return 2
     if "--depth" in argv:
         wanted = argv[argv.index("--depth") + 1]
         by_name = dict((v, k) for k, v in DEPTH_NAMES.items())

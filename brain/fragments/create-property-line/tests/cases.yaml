@@ -43,6 +43,15 @@ negative:
     expect: >
       refused - "N95E" is not a bearing Heron reads - nothing made
 
+  # VERSION 2, added 2026-12-21. NOT RUN.
+  - given: >
+      a good table with a startMm Revit will not take - "99000000000,0", far
+      outside the model's limits
+    expect: >
+      refused in Revit's words, propertyLine null, and NO property line in the
+      site plan. Version 1 said the same and left one at Revit's own start. If
+      Revit takes the point, record that instead
+
   - given: both pointsMm and table
     expect: refused - one or the other - nothing made
 

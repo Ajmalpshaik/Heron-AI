@@ -44,6 +44,17 @@ var findings = new List<string>();
 var lines = new List<string>();
 
 var airTerminalCategory = new ElementId(BuiltInCategory.OST_DuctTerminal);
+var ductFittingCategory = new ElementId(BuiltInCategory.OST_DuctFitting);
+var ductAccessoryCategory = new ElementId(BuiltInCategory.OST_DuctAccessory);
+Func<Element, bool> passesAirThrough = e =>
+{
+    try
+    {
+        return e.Category != null
+            && (e.Category.Id == ductFittingCategory || e.Category.Id == ductAccessoryCategory);
+    }
+    catch { return false; }
+};
 var toRead = new List<Element>();
 if (elements == null || elements.Count == 0)
 {
@@ -163,7 +174,9 @@ foreach (var terminal in toRead)
             var seen = new List<KeyValuePair<ElementId, string>>();
             var said = airSystemOf(partner);
             if (said != null) seen.Add(new KeyValuePair<ElementId, string>(owner.Id, said));
-            if (owner is FamilyInstance)
+            // VERSION 2: a fitting or an accessory, never equipment - a fan coil
+            // rightly has supply on one side and return on the other.
+            if (owner is FamilyInstance && passesAirThrough(owner))
             {
                 foreach (var other in connectorsOf(owner))
                 {

@@ -89,9 +89,13 @@ FIXED = {
     "CREATE_PANEL_SCHEDULES": ["templateName"],
     "CREATE_PIPE_SEGMENT": ["scheduleName", "roughness", "addSizes"],
     "CREATE_RAILING": ["placement", "pathMm"],
-    "CREATE_REVISION_NUMBERING_SEQUENCE": ["numberType", "copyFrom"],
-    "CREATE_REVISION": ["show", "numbering", "issueState"],
-    "CREATE_REVISIONS_FROM_SHEET_DATES": ["issuedBy", "numbering", "issueState"],
+    # Session S10, 2026-12-21: the values of the four revision cards row 5b-2318
+    # did not reach - a rename of a numbering had to send five values typed empty.
+    "CREATE_REVISION_NUMBERING_SEQUENCE": ["numberType", "copyFrom", "minimumDigits",
+                                           "startingNumber", "prefix", "suffix", "customSequence"],
+    "CREATE_REVISION": ["issuedBy", "issuedTo", "show", "numbering", "issueState"],
+    "CREATE_REVISIONS_FROM_SHEET_DATES": ["dateFormat", "issuedBy", "issuedTo", "numbering",
+                                          "issueState"],
     "CREATE_TOPOSOLID": ["boundaryMm", "pointsMm", "cadImport", "cadLayers", "typeName"],
     "CREATE_WALLS_BY_FACE": ["faces", "locationLine"],
     "CREATE_WIRES": ["pointsMm", "wireType", "wiringStyle"],
@@ -104,7 +108,8 @@ FIXED = {
     "EDIT_REVISION": ["confirmCount", "description", "revisionDate", "issuedBy", "issuedTo",
                       "show", "numbering", "issueState"],
     "EDIT_TEXT_VALUES": ["replacement"],
-    "EDIT_REVISION_NUMBERING_SEQUENCE": ["name", "newName"],
+    "EDIT_REVISION_NUMBERING_SEQUENCE": ["name", "newName", "minimumDigits", "startingNumber",
+                                         "prefix", "suffix", "customSequence"],
     "EDIT_SLAB_SHAPE": ["shapeMm"],
     "EXPORT_FAMILIES": ["nameContains"],
     "FIND_LIBRARY_FAMILIES": ["folder"],
@@ -163,6 +168,10 @@ KEPT_REFUSED = {
     ("SET_VIEWPORT_TITLE_LINE", "sheetNumbers"): "empty is every sheet - a whole-model change",
     ("SET_LINK_ROOM_BOUNDING", "linkName"):
         "empty is every Revit link - a change touching linked models (Constitution Art. 7)",
+    ("CREATE_REVISION", "revisionDate"):
+        "a revision with no date prints on a title block, so the date is asked for",
+    ("CREATE_REVISIONS_FROM_SHEET_DATES", "onlyDates"):
+        "blank is every date on every sheet - a whole-model change",
     ("CLOSE_VIEW_TABS", "viewNames"): "empty closes nothing, so a call leaving it out does nothing",
 }
 
@@ -175,7 +184,6 @@ NOT_THE_SHAPE = {
     ("SET_PROJECT_LOCATION", "settings"): "a setting left out or empty, not the value",
     ("SET_PROJECT_UNITS", "settings"): "a unit type left out, not the value",
     ("CHECK_ROOM_MEP_COMPLETENESS", "ruleRoomNames"): "an empty item, not the list",
-    ("EDIT_REVISION_NUMBERING_SEQUENCE", "customSequence"): "empty items are refused",
     ("SELECT_BY_PARAMETER_VALUE", "categories"): "at least one is required",
     ("SELECT_TYPES", "categories"): "at least one is required",
     ("PLACE_HOSTED_FAMILY", "toRoomAt"): "its words say the add-in refuses an empty point list",
@@ -186,7 +194,13 @@ NOT_THE_SHAPE = {
 RECORDED = {}
 
 # The words that say what an empty or left-out value means.
-SAYS_EMPTY = re.compile(r"\bempty\b|left out|leave (?:it|them|this) out|leaving (?:it|them) out"
+#
+# NOT "empty slots", nor "all empty" typed as a value: those name slots of a
+# panel schedule with nothing in them, never a value left empty
+# (EDIT_PANEL_SCHEDULE.slots, 2026-12-22). ONLY those two phrases are passed
+# over; any other "empty" in the same words still counts, and section 5 holds
+# both halves of that.
+SAYS_EMPTY = re.compile(r"(?<!\"all )\bempty\b(?! slots?\b)|left out|leave (?:it|them|this) out|leaving (?:it|them) out"
                         r"|not said|not given|omitt?ed", re.I)
 
 
@@ -301,6 +315,18 @@ def kept_refused(cards):
               "%s.%s is still refused when left out - %s" % (capability, name, why))
 
 
+def the_pattern():
+    print("5. What reads as an empty value, and the two phrases that do not")
+    for words in ("Empty changes nothing.", "an empty value means every slot", "left empty, all slots",
+                  "all empty", "empty: every slot", "Slots by number. Left out, all of them.",
+                  "Every empty slot is filled; empty fills none.",
+                  'Slot numbers, or "all empty". Empty means none.',
+                  "an empty cell", "empty rows", "leave it out", "not given"):
+        check(SAYS_EMPTY.search(words) is not None, "still read as saying it: %s" % words)
+    for words in ('Slot numbers, or "all empty".', "Fills the empty slots.", "the first empty slot"):
+        check(SAYS_EMPTY.search(words) is None, "about a slot, not a value: %s" % words)
+
+
 def the_sweep(cards):
     print("4. No live card says what an empty value means and still refuses it left out")
     named = set(FIXED_KEYS) | set(KEPT_REFUSED) | set(NOT_THE_SHAPE) | set(RECORDED)
@@ -338,6 +364,7 @@ def main():
     every_fixed_need(cards)
     kept_refused(cards)
     the_sweep(cards)
+    the_pattern()
     print()
     if FAILURES:
         print("FAIL - %d check(s)" % len(FAILURES))

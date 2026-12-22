@@ -55,15 +55,19 @@ contract:
       type: Document
     - name: elements
       type: IList<Element>
-    # Version 2: OPTIONAL. Left out when lining up by an edge and a height.
-    # Absent binds null (HeronBindingNote.AbsentValue); with no edge either,
+    # Left out when lining up by an edge and a height. With no edge either,
     # nothing is moved and `refused` says why.
+    # HISTORY. Version 2: OPTIONAL. Absent binds null
+    # (HeronBindingNote.AbsentValue); with no edge either, nothing is moved
+    # and `refused` says why.
     - name: reference
       type: Element
       source: request
       optional: true
-    # Version 2: optional, a switch not said is off - so a call by edge need
-    # not name them. Every version 1 call names them and runs unchanged.
+    # A switch not said is off.
+    # HISTORY. Version 2: optional, a switch not said is off - so a call by
+    # edge need not name them. Every version 1 call names them and runs
+    # unchanged.
     - name: alignX
       type: bool
       source: request
@@ -76,17 +80,23 @@ contract:
       type: bool
       source: request
       optional: true
-    # Version 2, ALIGN_MEP_ELEVATION's `edge`: top, bottom or centre. Left out
-    # it is `none` - align to the reference, as version 1. Any other word is
-    # refused, naming the three (ALIGN_MEP_ELEVATION read it as the centre).
+    # top, bottom or centre. Left out it is `none` - align to the reference.
+    # Any other word is refused, naming the three.
+    # HISTORY. Version 2, ALIGN_MEP_ELEVATION's `edge`: top, bottom or centre.
+    # Left out it is `none` - align to the reference, as version 1. Any other
+    # word is refused, naming the three (ALIGN_MEP_ELEVATION read it as the
+    # centre).
     - name: edge
       type: string
       source: request
       optional: true
       absent: none
-    # Version 2, ALIGN_MEP_ELEVATION's `targetZ`: the height in MILLIMETRES
-    # the edge is put at, divided by 304.8 in the code (D-71). Required with
-    # an edge; left out it is NaN, and an edge with no height is refused.
+    # The height in MILLIMETRES the edge is put at. Required with an edge: an
+    # edge with no height is refused.
+    # HISTORY. Version 2, ALIGN_MEP_ELEVATION's `targetZ`: the height in
+    # MILLIMETRES the edge is put at, divided by 304.8 in the code (D-71).
+    # Required with an edge; left out it is NaN, and an edge with no height is
+    # refused.
     - name: targetZ
       type: double
       source: request

@@ -137,7 +137,8 @@ namespace Heron.Revit.Addin
                 rows = new List<HeronActivity.Row>();
             }
 
-            var key = new System.Text.StringBuilder();
+            // THE DAY IS PART OF IT: past midnight a row's time gains its date.
+            var key = new System.Text.StringBuilder(DateTime.Now.ToString("yyyyMMdd|"));
             foreach (var row in rows) key.Append(row.Run).Append('|');
             if (key.ToString() == _shown) return;
             _shown = key.ToString();
@@ -158,7 +159,8 @@ namespace Heron.Revit.Addin
             name.TextWrapping = TextWrapping.NoWrap;
             box.Children.Add(name);
 
-            var when = row.AtUtc.HasValue ? row.AtUtc.Value.ToLocalTime().ToString("HH:mm") + "  ·  " : "";
+            var when = HeronActivity.When(row, DateTime.Now);
+            if (when.Length > 0) when += "  ·  ";
             var line = HeronWindowStyle.Body(when + row.Document, HeronWindowStyle.TextMuted, 11.5);
             line.TextTrimming = TextTrimming.CharacterEllipsis;
             box.Children.Add(line);
@@ -171,8 +173,7 @@ namespace Heron.Revit.Addin
             var tools = new WrapPanel { Margin = new Thickness(0, 6, 0, 0) };
             if (row.Ids.Count > 0)
             {
-                tools.Children.Add(Tool("Select", "Select this change's " + row.Ids.Count
-                    + " element(s) in Revit. Nothing in the model changes.",
+                tools.Children.Add(Tool("Select", HeronActivity.SelectTip(row),
                     () => HeronActivity.ShowRequest(row, false)));
                 tools.Children.Add(Tool("Zoom", "Select them and zoom the view to them.",
                     () => HeronActivity.ShowRequest(row, true)));

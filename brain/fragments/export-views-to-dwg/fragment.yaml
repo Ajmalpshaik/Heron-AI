@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-EXP-018
 heron-step: 16
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,21 @@ semantic-identity: "export these views or sheets to DWG files in this folder"
 kind: action
 domain: revit.export
 capability: EXPORT_VIEWS_TO_DWG
-version: 1
+# VERSION 2 (2026-12-21) - THREE FAULTS READ OUT OF VERSION 1'S CODE.
+#   Two sheets or views with the same name - sheet names repeat, and a floor
+#   plan and a ceiling plan are both "Level 1" - had the same file name, so the
+#   second overwrote the first in the same run and `created` counted both. Now
+#   names that repeat in one run are told apart: a sheet by its number, any
+#   other view by its kind.
+#   A view Revit will not export - a schedule, a template - threw, and the
+#   whole answer was lost after some files were already written. Now it is
+#   named in `notExported` and the rest are exported.
+#   `created` was filled from Revit's word alone. Now the file is looked for on
+#   disk, and one that was there before counts only if it was rewritten.
+# Version 1's proof below is kept as the record of what it proved; its C#
+# moved, so the card is DRAFT until version 2 is proved (D-30). NOT RUN IN
+# REVIT.
+version: 2
 source: OFFICIAL
 # PUBLISH since D-107 (Q-59, 2026-09-28): it writes files out of the model,
 # so the owner's Publish switch guards it, with Changes. It was MODIFY.
@@ -22,7 +36,9 @@ purpose: >
   different shape.** Every other write here is undoable in Revit. This one puts
   files on a disk, and a name that matches an existing file OVERWRITES it with
   no undo and no warning. So the folder is checked, and files that would be
-  overwritten are reported rather than quietly replaced.
+  overwritten are reported rather than quietly replaced. Two views in one run
+  that share a name get a file each, and one Revit will not export is named
+  with its reason while the rest go out.
 
   **The export setup comes from the project, not from defaults.** Layer mapping,
   line weights and text handling live in a named DWG export setup that the
@@ -57,6 +73,12 @@ contract:
       # Files already in the folder that this would replace - REPORTED RATHER
       # THAN QUIETLY OVERWRITTEN, with no undo behind it. What it did NOT
       # write (D-52).
+      role: accounting
+      type: IList<string>
+    - name: notExported
+      # VERSION 2. Each view with no fresh file on disk afterwards, by name,
+      # with the reason - a schedule, a template, a file held open by another
+      # program. A delivery that failed, never a file it wrote (D-52).
       role: accounting
       type: IList<string>
 
@@ -101,15 +123,16 @@ compatibility-note: >
 #
 #   "export the views to dwg"    -> here
 #   "send these to CAD"          -> here
-#   "export to IFC"              -> NOT here. A different options object and a
-#                                   different deliverable, and nothing in the
-#                                   library does it yet
-#   "print this to pdf"          -> NOT here, same reason
+#   "export to IFC"              -> EXPORT_MODEL_TO_IFC - a different options
+#                                   object and a different deliverable
+#   "print this to pdf"          -> EXPORT_SHEETS_TO_PDF
 #   "put this view on a sheet"   -> PLACE_VIEW_ON_SHEET
 #   "list the sheets"            -> FIND_SHEETS - useful FIRST, to pick which
 #   "create a view/sheet set with these sheets for DWG export" -> MANAGE_SHEET_SETS
 #                                 - the set first; this exports after. It
 #                                 answered here on both backends. Row 5b-1005
+#   "export the sheets to DGN"   -> EXPORT_VIEWS_TO_CAD_FORMAT - DGN, SAT, DWF,
+#                                   STL, OBJ and STEP (2026-12-22)
 
 utterances:
   - export the views to dwg

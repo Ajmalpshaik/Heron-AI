@@ -323,6 +323,18 @@ namespace Heron.Revit.Addin
         public void Register()
         {
             _event = ExternalEvent.Create(this);
+            _registered = this;
+        }
+
+        // The dispatcher this add-in registered, for a Revit event heard outside
+        // a job - a Save As by hand (FrontRenamed). There is one per Revit.
+        private static volatile RevitDispatcher _registered;
+
+        /// <summary>Revit's own thread, from the document-saved-as handler - see NoteFrontAgain.</summary>
+        internal static void FrontRenamed(UIApplication app)
+        {
+            var dispatcher = _registered;
+            if (dispatcher != null) dispatcher.NoteFrontAgain(app);
         }
 
         public string GetName()
@@ -383,11 +395,54 @@ namespace Heron.Revit.Addin
             lock (_modelLock)
             {
                 if (string.Equals(_activeModel, title, StringComparison.Ordinal))
-                {
                     _activeModel = null;
+
+                // THE BRIDGE'S OWN TITLE IS COMPARED ON ITS OWN. The banner's
+                // name is overwritten by whichever model a job ran in, which
+                // may be one behind the front; the bridge's is always the
+                // front's. One comparison for both left the closed model's name
+                // in `info` after a job in another one.
+                if (string.Equals(BridgeActiveModel.Title, title, StringComparison.Ordinal))
+                {
                     BridgeActiveModel.Title = null;
                     BridgeActiveModel.Key = null;
                 }
+            }
+        }
+
+        /// <summary>
+        /// Revit's own thread, as a job ends and after a save: the model in
+        /// front, read again by the name it has NOW.
+        ///
+        /// A SAVE AS RENAMES THE MODEL AND ACTIVATES NO VIEW, so NoteActiveModel
+        /// was never told of it: the bridge's `info` went on giving the old
+        /// name, and the next change was refused once with "Project1 is in
+        /// front in Revit now", about a model no longer open (row 5b-2327).
+        ///
+        /// Read before the job's answer is handed back, so the chat's next
+        /// request already meets the new name. Never throws: a name is not
+        /// worth a job's answer.
+        /// </summary>
+        private void NoteFrontAgain(UIApplication app)
+        {
+            try
+            {
+                var doc = RevitOperations.ActiveDocument(app);
+                var title = doc == null ? null : doc.Title;
+                var key = doc == null ? null : RevitOperations.DocumentKey(doc);
+                lock (_modelLock)
+                {
+                    // The banner's name follows only when it named the front
+                    // model by its old name; a job's own model is left alone.
+                    if (string.Equals(_activeModel, BridgeActiveModel.Title, StringComparison.Ordinal))
+                        _activeModel = string.IsNullOrEmpty(title) ? null : title;
+                    BridgeActiveModel.Title = title;
+                    BridgeActiveModel.Key = string.IsNullOrEmpty(title) ? null : key;
+                }
+            }
+            catch (Exception ex)
+            {
+                _log("Could not read which model is in front: " + ex.Message);
             }
         }
 
@@ -969,6 +1024,12 @@ namespace Heron.Revit.Addin
                     document = Json.ReadString(response, "document");
                     if (!string.IsNullOrEmpty(document))
                         lock (_modelLock) { _activeModel = document; }
+
+                    // AND THE MODEL IN FRONT, BY THE NAME IT HAS NOW - a job
+                    // that saved it under a new one has just renamed it
+                    // (row 5b-2327). After the line above, because a Save As's
+                    // reply names the model as the change was made.
+                    NoteFrontAgain(app);
 
                     // THE HONEST END OF THE WORK, and the reason End is not
                     // called back in Dispatch: this is the moment Revit is

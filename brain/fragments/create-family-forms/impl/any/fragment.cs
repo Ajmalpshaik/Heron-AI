@@ -73,6 +73,10 @@
 // build at a square angle, then flex. Every other workPlane is found exactly
 // as in version 5.
 //
+// VERSION 7 (2026-12-22, row 5b-2313): A SMALL ARC IS AN ARC, in a profile and
+// in a path. Before, a circle under about 0.55 mm radius was refused, which
+// Revit draws. See THE ARC RULE.
+//
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16) and does not open one - so the
 // whole list is ONE entry in the Family Editor's undo list, and one Undo takes
 // every form back (Article 8).
@@ -120,10 +124,13 @@ var built = "";
 var notAFamily = false;
 string refused = null;
 
+// ---- RUN WITHOUT REVIT: begin (tests/test_small_arcs_shapes.py compiles the
+// text between these markers, as it is, with no Revit type in it.)
 var invariant = System.Globalization.CultureInfo.InvariantCulture;
 var ignoreCase = System.Text.RegularExpressions.RegexOptions.IgnoreCase;
 Func<double, string> mm = feet => Math.Round(feet * 304.8, 2).ToString(invariant);
 Func<double, string> plain = value => Math.Round(value, 2).ToString(invariant);
+// ---- RUN WITHOUT REVIT: end
 var halfMillimetre = 0.5 / 304.8;
 // A solid's volume in words: litres to a thousandth from one litre up, cubic
 // millimetres below - a small part never reads 0 L (5b-398).
@@ -150,6 +157,7 @@ Func<ReferencePlane, string> ownName = rp =>
     return string.IsNullOrEmpty(text) ? "" : text;
 };
 
+// ---- RUN WITHOUT REVIT: begin
 Func<string, double?> number = text =>
 {
     double value;
@@ -169,9 +177,70 @@ Func<string, double[]> pair = text =>
 };
 
 var problems = new List<string>();
+// ---- RUN WITHOUT REVIT: end
 // Revit's own shortest curve, in millimetres - a segment shorter is refused by
 // Revit with a message nobody can place, so it is refused here by name.
 var shortest = doc.Application.ShortCurveTolerance * 304.8;
+// VERSION 7: Revit's vertex tolerance, in millimetres - "two points within this
+// distance are considered coincident" (the RevitAPI XML), about 0.16 mm; read
+// from the running Revit, never typed.
+var vertex = doc.Application.VertexTolerance * 304.8;
+
+// ---- RUN WITHOUT REVIT: begin
+// THE ARC RULE (version 7, FRAGMENT-ISSUES 5b-2313). Before, an arc was refused
+// whenever ANY TWO of its three points were closer than Revit's shortest curve
+// (0.78 mm), so a circle under about 0.55 mm radius was "not an arc". Revit's
+// Arc.Create(end0, end1, pointOnArc) refuses points that coincide, an arc it
+// "cannot create" - the three in a line - and a curve shorter than its shortest
+// curve. Those three are refused here, in words, and nothing else: "in a line"
+// is measured as it was before, so no arc an earlier version drew is refused
+// now. DRAW_FAMILY_FILLED_REGION has had the same rule since its version 3, and
+// tests/test_small_arcs_shapes.py holds this text alike in every card with it.
+//
+// The arc's LENGTH, in millimetres, from its three points - the radius of the
+// one circle through them times the angle swept from the start, through the
+// middle point, to the end. NaN when no circle passes through them.
+Func<double[], double> arcLength = s =>
+{
+    var bx = s[3] - s[1]; var by = s[4] - s[2];
+    var cx = s[5] - s[1]; var cy = s[6] - s[2];
+    var d = 2 * (bx * cy - by * cx);
+    if (Math.Abs(d) < 1e-12) return double.NaN;
+    var b2 = bx * bx + by * by;
+    var c2 = cx * cx + cy * cy;
+    var ox = (cy * b2 - by * c2) / d;
+    var oy = (bx * c2 - cx * b2) / d;
+    var radius = Math.Sqrt(ox * ox + oy * oy);
+    Func<double, double> turn = t =>
+    {
+        t = t % (2 * Math.PI);
+        return t < 0 ? t + 2 * Math.PI : t;
+    };
+    var start = Math.Atan2(-oy, -ox);
+    var toEnd = turn(Math.Atan2(cy - oy, cx - ox) - start);
+    var toMiddle = turn(Math.Atan2(by - oy, bx - ox) - start);
+    return radius * (toMiddle < toEnd ? toEnd : 2 * Math.PI - toEnd);
+};
+
+// Why Revit would refuse this arc, in plain words - or null when it would not.
+Func<double[], string> arcRefusal = s =>
+{
+    Func<double, double, double, double, double> apart = (x0, y0, x1, y1) =>
+        Math.Sqrt((x1 - x0) * (x1 - x0) + (y1 - y0) * (y1 - y0));
+    var startToMiddle = apart(s[1], s[2], s[3], s[4]);
+    var middleToEnd = apart(s[3], s[4], s[5], s[6]);
+    var startToEnd = apart(s[1], s[2], s[5], s[6]);
+    if (startToMiddle < vertex || middleToEnd < vertex || startToEnd < vertex)
+        return "two of its three points are closer together than Revit's vertex tolerance, " + plain(vertex)
+            + " mm, so Revit reads them as one point";
+    var crossing = Math.Abs((s[3] - s[1]) * (s[6] - s[2]) - (s[4] - s[2]) * (s[5] - s[1]));
+    var length = arcLength(s);
+    if (crossing < 1e-6 * startToMiddle * startToEnd || double.IsNaN(length))
+        return "its three points are in a line, so it is a straight line, not an arc";
+    if (length < shortest)
+        return "it is " + plain(length) + " mm long, shorter than Revit's shortest curve, " + plain(shortest) + " mm";
+    return null;
+};
 
 // ONE LOOP, as segments {kind, u0, v0, um, vm, u1, v1} in millimetres - kind 0
 // a straight line, 1 an arc through (um, vm). Null, with the reason added to
@@ -306,17 +375,12 @@ Func<string, string, List<double[]>> loopOf = (text, where) =>
         }
         if (s[0] == 1.0)
         {
-            var ux = s[3] - s[1]; var uy = s[4] - s[2];
-            var vx = s[5] - s[1]; var vy = s[6] - s[2];
-            var lu = Math.Sqrt(ux * ux + uy * uy);
-            var lv = Math.Sqrt(vx * vx + vy * vy);
-            var lw = Math.Sqrt(Math.Pow(s[5] - s[3], 2) + Math.Pow(s[6] - s[4], 2));
-            if (lu < shortest || lv < shortest || lw < shortest
-                || Math.Abs(ux * vy - uy * vx) < 1e-6 * lu * lv)
+            var why = arcRefusal(s);
+            if (why != null)
             {
                 problems.Add(where + " has an arc from " + plain(s[1]) + "," + plain(s[2]) + " through "
-                    + plain(s[3]) + "," + plain(s[4]) + " to " + plain(s[5]) + "," + plain(s[6]) + " that is not "
-                    + "an arc - its three points are in a line, or two are in the same place.");
+                    + plain(s[3]) + "," + plain(s[4]) + " to " + plain(s[5]) + "," + plain(s[6]) + " that Revit "
+                    + "would not draw - " + why + ".");
                 return null;
             }
         }
@@ -337,7 +401,14 @@ Func<string, string, List<double[]>> loopOf = (text, where) =>
         var q = ring[(i + 1) % ring.Count];
         area += p[0] * q[1] - q[0] * p[1];
     }
-    if (Math.Abs(area) / 2 < shortest * shortest)
+    // VERSION 7: "no area" is an area under the SMALLER of the loop's widest span
+    // times the vertex tolerance and the square of the shortest curve, 0.61 mm2,
+    // which alone refused a loop of two 0.5 mm semicircles.
+    var span = 0.0;
+    foreach (var p in ring)
+        foreach (var q in ring)
+            span = Math.Max(span, Math.Sqrt((q[0] - p[0]) * (q[0] - p[0]) + (q[1] - p[1]) * (q[1] - p[1])));
+    if (Math.Abs(area) / 2 < Math.Min(vertex * span, shortest * shortest))
     {
         problems.Add(where + " encloses no area - its corners lie on one line.");
         return null;
@@ -404,16 +475,12 @@ Func<string, string, List<double[]>> pathOf = (text, where) =>
         }
         if (s[0] == 1.0)
         {
-            var ux = s[3] - s[1]; var uy = s[4] - s[2];
-            var vx = s[5] - s[1]; var vy = s[6] - s[2];
-            var lu = Math.Sqrt(ux * ux + uy * uy);
-            var lv = Math.Sqrt(vx * vx + vy * vy);
-            var lw = Math.Sqrt(Math.Pow(s[5] - s[3], 2) + Math.Pow(s[6] - s[4], 2));
-            if (lu < shortest || lv < shortest || lw < shortest || Math.Abs(ux * vy - uy * vx) < 1e-6 * lu * lv)
+            var why = arcRefusal(s);
+            if (why != null)
             {
                 problems.Add(where + ": the path's arc from " + plain(s[1]) + "," + plain(s[2]) + " through "
-                    + plain(s[3]) + "," + plain(s[4]) + " to " + plain(s[5]) + "," + plain(s[6]) + " is not an arc - "
-                    + "its three points are in a line, or two are in the same place.");
+                    + plain(s[3]) + "," + plain(s[4]) + " to " + plain(s[5]) + "," + plain(s[6]) + " is not an arc "
+                    + "Revit would draw - " + why + ".");
                 return null;
             }
         }
@@ -428,6 +495,7 @@ Func<string, string, List<double[]>> pathOf = (text, where) =>
     }
     return segments;
 };
+// ---- RUN WITHOUT REVIT: end
 
 // VERSION 4 (row 5b-296, issue #944): HOW NEAR TWO SIDES OF A PROFILE COME,
 // in millimetres, each side a segment {kind, u0, v0, um, vm, u1, v1} as loopOf
@@ -980,15 +1048,12 @@ else
             {
                 var through = pair(bits[1]);
                 var end = pair(bits[2]);
-                var ux = through[0] - start[0]; var uy = through[1] - start[1];
-                var vx = end[0] - start[0]; var vy = end[1] - start[1];
-                var lu = Math.Sqrt(ux * ux + uy * uy);
-                var lv = Math.Sqrt(vx * vx + vy * vy);
-                var lw = Math.Sqrt(Math.Pow(end[0] - through[0], 2) + Math.Pow(end[1] - through[1], 2));
-                if (lu < shortest || lv < shortest || lw < shortest || Math.Abs(ux * vy - uy * vx) < 1e-6 * lu * lv)
-                    problems.Add(where + ": the path's arc is not an arc - its three points are in a line, or two are "
-                        + "in the same place.");
-                else route = new List<double[]> { new[] { 1.0, start[0], start[1], through[0], through[1], end[0], end[1] } };
+                // VERSION 7: the one arc rule, arcRefusal's.
+                var bend = new[] { 1.0, start[0], start[1], through[0], through[1], end[0], end[1] };
+                var why = arcRefusal(bend);
+                if (why != null)
+                    problems.Add(where + ": the path's arc is not an arc Revit would draw - " + why + ".");
+                else route = new List<double[]> { bend };
             }
             else
                 problems.Add(where + ": a swept blend's path is ONE piece - a straight \"X,Y; X,Y\" or an arc \"X,Y; arc "

@@ -22,7 +22,26 @@ positive:
       a shoulder half the model length of the one at 1:100, and the same length
       on paper
 
+  # VERSION 3, added 2026-12-21. NOT RUN IN REVIT.
+  - given: >
+      one tag on a duct lying across the plan whose free end Revit keeps
+      somewhere other than under the shoulder (cornerMovedToEnd 1)
+    expect: >
+      bent 1, refused EMPTY. Version 2's proof has bent 0 and refused 1 for a
+      tag that was bent
+
+  - given: a tag to the RIGHT of an air terminal, leader on
+    expect: >
+      the shoulder pointing left, to the terminal. Version 2 pointed it right
+      for everything that is not a run
+
 negative:
+  # VERSION 3, added 2026-12-21. NOT RUN IN REVIT.
+  - given: a tag that ends in `refused` because Revit would not take the end
+    expect: >
+      its leader end ATTACHED again as it was - or its id in `endsLeftFree`.
+      Version 2 left it free and said nothing
+
   - given: a tag whose leader end is ATTACHED
     expect: >
       the end set to free first and the elbow taking. With it attached Revit

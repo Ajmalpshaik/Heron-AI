@@ -107,8 +107,7 @@ purpose: |
      -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN) with categories the ones asked
         for, comma separated - "Ducts, Duct Accessories, Air Terminals" - and
         inViewOnly the view, so only what that view draws is read. Then
-     -> FIND_UNTAGGED_ELEMENTS (DRAFT, version 2 - room, space and area tags
-        now count, row 5b-213; Group RW owes its re-proof) with view the same view, expect_from
+     -> FIND_UNTAGGED_ELEMENTS (PROVEN) with view the same view, expect_from
         naming the filter: `elements` is the untagged ones and alreadyTagged
         the rest.
      * Say both counts to the modeller before anything is tagged - that is
@@ -210,7 +209,7 @@ purpose: |
         all; offsetRightMm and offsetUpMm on the paper; addLeader true,
         false or keep; and one of orientHorizontal, orientVertical,
         orientModel or orientToHost when the tags are to be turned.
-     -> FORCE_TAG_LEADER_LSHAPE (PROVEN) bends each straight leader into an L,
+     -> FORCE_TAG_LEADER_LSHAPE (DRAFT) bends each straight leader into an L,
         with view and legMm on the paper.
      * Either can put tags back on top of each other: step 3 is read again
        after it.
@@ -236,10 +235,10 @@ purpose: |
 
   STAGE 4 - VERIFY - THE CHECK IS THE PROOF
   7. THE CHECK.
-     -> FIND_UNTAGGED_ELEMENTS (DRAFT) again as step 1 ran it: what is still
+     -> FIND_UNTAGGED_ELEMENTS (PROVEN) again as step 1 ran it: what is still
         untagged is named, with step 2's reason for each kind.
      -> FIND_OVERLAPPING_TAGS (PROVEN) again.
-     -> REPORT_TAGS_AND_TARGETS (PROVEN) with view: orphanTags are tags
+     -> REPORT_TAGS_AND_TARGETS (DRAFT) with view: orphanTags are tags
         pointing at nothing - a deleted element's - and linkedTags the ones
         whose element is inside a linked model, which is normal on a services
         drawing and is said, not treated as a fault.

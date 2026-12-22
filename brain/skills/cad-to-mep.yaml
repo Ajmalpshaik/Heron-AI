@@ -91,7 +91,7 @@ purpose: |
 
   STAGE 1 - UNDERSTAND THE DRAWING
   1. SURVEY THE LAYERS - NOTHING DRAWN.
-     -> EXTRACT_CAD_CURVES (PROVEN, MODIFY risk), with the CAD selected and
+     -> EXTRACT_CAD_CURVES (DRAFT, MODIFY risk), with the CAD selected and
         NO layer named, through revit_change with dry_run=true: it lists
         every layer and how many objects each holds, and creates nothing.
         Layer names are matched exactly, case and all, so every name used
@@ -141,8 +141,8 @@ purpose: |
        single), the wrong layer, or a spacing range to change; a DOUBTFUL run
        is checked in the picture before drawing.
   5. PLACE THE TAGS. Each tag read in step 2 becomes one size hint,
-     size@x,y in millimetres, all on ONE line with ; between them (a chat
-     value loses its line breaks). A hint only has to be NEARER ITS OWN RUN
+     size@x,y in millimetres, all on ONE line with ; between them.
+     A hint only has to be NEARER ITS OWN RUN
      than any other run - it is given to the one run nearest it, within
      hintReachMm (1500 by default).
      -> no Heron tool yet: the chat works each hint's position out, as
@@ -204,7 +204,7 @@ purpose: |
         taps (visualise-a-view's rule: picture a change once it is kept, or
         in a rolled-back run). After Discard there is nothing to picture.
      -> Then SELECT_BY_CONNECTION_STATUS (PROVEN) finds the open ends left,
-        and CONNECT_OPEN_ENDS (PROVEN) joins the runs to equipment and
+        and CONNECT_OPEN_ENDS (DRAFT) joins the runs to equipment and
         terminals already placed.
   8. SAY WHAT WAS DONE, in Revit words.
      -> no Heron tool yet: the report is the chat's, from the answers above.
@@ -228,7 +228,6 @@ purpose: |
     * Always take the coordinates from the CAD, never from the picture.
     * Always copy layer names from the survey, case and all.
     * Never guess a layer's meaning, a tag that cannot be read, or a height.
-    * Never run a DRAFT through any other tool than its own route above.
     * Never retry round a failure Revit raised - its words are the answer.
 
 

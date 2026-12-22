@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-ELE-010
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -35,7 +35,15 @@ capability: EDIT_TOPOSOLID
 # plane, as a split's loops always have. Whether CreateSubDivision cares about
 # the loop's height at all is NOT MEASURED - NEEDS REAL REVIT. Nothing else of
 # that card is left out.
-version: 3
+#
+# VERSION 4 (2026-12-21) - modes excavate and unexcavate count a toposolid, and
+# put it in `resultIds`, only when at least one of the ids given cut it; one that
+# none could cut is named as left as it was. Versions 1 to 3 answered "1
+# toposolid(s) edited" with the terrain unchanged. An id that is not in the model
+# is named, where it was dropped in silence beside one that was found. The other
+# modes are as version 3 had them. DRAFT until version 4 has been run: the proof
+# below is version 3's, in mode simplify.
+version: 4
 source: OFFICIAL
 risk: MODIFY
 
@@ -56,7 +64,8 @@ risk: MODIFY
 #
 # READ BACK: Revit's own excavation check, the split's new toposolids looked
 # up, shape points counted before and after a simplify - a toposolid whose
-# count did not change is named, never counted as edited - smoothing read again,
+# count did not change, or that nothing given could cut (version 4), is named,
+# never counted as edited - smoothing read again,
 # and a subdivision found among the toposolid's subdivisions listed again.
 #
 # ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).

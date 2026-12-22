@@ -221,8 +221,8 @@ def main():
           "for exactly the contracts that are wrong")
     check(verdict in ("BREAKING", "COMPATIBLE", "IDENTICAL"),
           "and a verdict comes back instead of a traceback")
-    check(not CON.compare(malformed, malformed)[1]
-          or True, "comparing it with itself is also survivable")
+    check(CON.compare(malformed, malformed) == ("IDENTICAL", []),
+          "and compared with itself it is IDENTICAL, with nothing to say")
 
     print()
     print("10c. Two more things compare() must not wave through")

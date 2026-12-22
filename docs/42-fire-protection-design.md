@@ -571,8 +571,8 @@ did not come back - what did was Singapore's and EN 12845's - and are not held. 
 - **Skills.** `sprinkler-layout` names capabilities, and this is an MCP tool - the same question F42
   item 4 asks for HVAC. *As built (2026-10-18): HVAC's answer for `space-airflow` - name the reading
   capability in `needs` and the brain-side tool in the steps' words ([41 §15](41-hvac-design.md) item 4) -
-  has not been applied here: `sprinkler-layout` and `sprinkler-piping` name neither `heron_fire` nor
-  `revit_sprinkler_layout`.*
+  had not been applied here. **Since then it is:** `sprinkler-layout`'s steps name `heron_fire` and
+  `revit_sprinkler_layout`, and `sprinkler-piping`'s name `heron_fire`.*
 
 ---
 

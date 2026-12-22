@@ -73,8 +73,8 @@ Every contributed fragment must include:
 - [ ] A declared risk level
 - [ ] No duplicate of an existing fragment (search first — Golden Rule 3)
 
-Contributed fragments enter the lifecycle at `DISCOVERED`. Nothing becomes production knowledge because
-a contributor said it works (Golden Rule 6).
+A contributed fragment enters the library at `DRAFT`. It becomes `PROVEN` on a recorded run a person
+signs ([D-30](docs/DECISIONS.md)), never because a contributor said it works (Golden Rule 6).
 
 ### Bug reports
 

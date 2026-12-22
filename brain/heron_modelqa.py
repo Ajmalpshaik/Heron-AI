@@ -85,6 +85,10 @@ ASPECTS = ("naming", "parameters", "categories", "families", "levels",
 # The five that are naming with a different noun in front. Routed to
 # HERON-STD-NAM-004 rather than checked five more times here.
 BY_NAME = ("families", "levels", "worksets", "views")
+# The one name each of them is handed in as. Written out: taking the "s" off
+# "families" gave "familie", so names handed in as "family" were skipped.
+ONE_OF = {"families": "family", "levels": "level", "worksets": "workset",
+          "views": "view"}
 
 # The one nothing on this side can reach, and why.
 CANNOT = {
@@ -198,8 +202,12 @@ def check(model, profile=None, clauses=None):
     # NAMING, and the four aspects that are naming with a different noun.
     looked = NAM.look(names, clauses=clauses) if names else None
     against = PVL.validate(profile, names) if (profile and names) else None
-    kinds = ([card["kind"] for card in looked["kinds"]]
-             if looked and looked.get("looked") else [])
+    if against is not None and not against.get("validated"):
+        against = None                      # refused, so it compared nothing
+    # NAMES THAT COULD NOT BE READ - one blank, say - skip the naming aspects
+    # with the reason, and leave the others standing.
+    unread = looked.get("why") if looked and not looked.get("looked") else None
+    kinds = [card["kind"] for card in looked["kinds"]] if looked and not unread else []
 
     for aspect in ASPECTS:
         if aspect in CANNOT:
@@ -210,9 +218,14 @@ def check(model, profile=None, clauses=None):
             continue
 
         if aspect == "naming" or aspect in BY_NAME:
-            kind = None if aspect == "naming" else aspect.rstrip("s")
+            kind = None if aspect == "naming" else ONE_OF[aspect]
             here = [k for k in kinds
                     if kind is None or k == kind or k == aspect]
+            if unread:
+                aspects.append({"aspect": aspect, "state": "skipped",
+                                "why": "the names could not be read: %s" % unread})
+                skipped.append(aspect)
+                continue
             if not names or (kind is not None and not here):
                 aspects.append({
                     "aspect": aspect, "state": "skipped",

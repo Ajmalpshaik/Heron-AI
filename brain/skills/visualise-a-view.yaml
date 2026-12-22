@@ -163,7 +163,7 @@ purpose: |
      flat grey, measured on the duct heater on 2026-10-20.
      * Which have none: REPORT_VISUAL_PRESET (stage 0) names the materials on
        what the view shows that have none;
-       -> LIST_MATERIALS (DRAFT, version 8 - a read, it still answers) withAllTabs gives every tab of them, and
+       -> LIST_MATERIALS (DRAFT, a read) withAllTabs gives every tab of them, and
           withLibraryAppearances the appearance names this PC's library
           holds;
        -> REPORT_MATERIAL_TAKEOFF (PROVEN)'s `materials` reads the material
@@ -183,7 +183,7 @@ purpose: |
        -> SET_ELEMENT_MATERIAL (PROVEN) gives it to elements where their
           material lives; a layered wall or floor is
        -> SET_COMPOUND_LAYER_WIDTH (PROVEN)'s, and a family's own forms
-       -> LINK_FAMILY_PARAMETER (DRAFT, version 9)'s (links Material=<it>) in the
+       -> LINK_FAMILY_PARAMETER (DRAFT)'s (links Material=<it>) in the
           Family Editor.
      * What each kind wants, as a visualiser starts: GLASS clear, high
        transparency, a little reflection; METALS glossy and reflective -
@@ -202,7 +202,7 @@ purpose: |
        afternoon, never noon. WHY: at noon the sun is high, shadows are short
        and straight down, and every face looks the same; a lower sun gives
        long shadows that show depth.
-       -> REPORT_LOCATION (PROVEN) reads the site.
+       -> REPORT_LOCATION (DRAFT) reads the site.
        -> SET_PROJECT_LOCATION (PROVEN) sets it for the WHOLE project - an
           Admin change, asked on its own, never as part of this.
        -> SET_SUN_SETTINGS (PROVEN) sets a Still study on a date and time.
@@ -410,8 +410,8 @@ note: >
 
   On 2026-10-20 the material tools were signed PROVEN on Revit 2020
   (NEEDS-CHECKING Group IA) and the rendering tools and this method's own two
-  were DRAFT (Groups IB and IC); every capability it uses is PROVEN on its
-  card since. Rebuilt on 2026-11-28 on the owner's standard for job methods.
+  were DRAFT (Groups IB and IC); the list of uses served beside this method
+  gives each one's status now. Rebuilt on 2026-11-28 on the owner's standard for job methods.
 
   DRAFT until the whole order has been run on the owner's Project1 with the
   four duct heaters (Revit 2020) - framed, given materials with an

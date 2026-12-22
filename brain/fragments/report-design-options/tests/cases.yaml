@@ -7,8 +7,17 @@ positive:
 
   - given: an option holding 40 elements while a different option is active
     expect: >
-      the 40 counted AND the sentence saying they are hidden from most views and
-      every schedule. The count alone does not explain the short schedule
+      the 40 counted AND, for a secondary option, the sentence saying they are
+      hidden from most views and schedules. The count alone does not explain the
+      short schedule
+
+  - given: >
+      VERSION 4 - the PRIMARY option of a set, with elements in it, while nothing
+      is being edited (Main Model)
+    expect: >
+      its line says it shows with the Main Model, and does NOT say its elements
+      are hidden - CHECKED against a plan, where they are drawn. Version 3 called
+      them hidden
 
 negative:
   - given: a project with NO design options
@@ -48,6 +57,12 @@ negative:
       the case above asks), but it is accounting now - the session's state,
       never read as something found. A project with options is judged on
       optionCount above 0
+
+  - given: >
+      VERSION 4, NEGATIVE. a secondary option with elements in it, not active
+    expect: >
+      still said to be hidden from most views and schedules - the primary's words
+      must not reach it
 
 second_route:
   - Manage tab, Design Options - and the status bar, which shows the active one

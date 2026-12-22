@@ -330,6 +330,17 @@ def main():
         pass
 
     no_git()
+    print()
+    print("git answers nothing - the balance is not reported, and not as a pass")
+    kept, RL.state = RL.state, lambda: None
+    try:
+        import argparse
+        nothing = RL.run(argparse.Namespace(mark=None, history=None, next=None,
+                                            stale=False))
+    finally:
+        RL.state = kept
+    check(nothing == RL.COULD_NOT,
+          "it exits %d, could not look (%r)" % (RL.COULD_NOT, nothing))
     readers()
 
     print()

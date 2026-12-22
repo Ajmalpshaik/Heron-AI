@@ -5,6 +5,14 @@
 // usual: the delete and the redraw must be ONE undo step, or a failure halfway
 // leaves two lines gone and no arc.
 //
+// VERSION 2 (2026-12-21) - AND NOW THEY ARE. Version 1 deleted both lines and,
+// if the redraw then failed, only reported it - nothing rolled anything back,
+// so the lines were lost. The two now sit in one SubTransaction. The line style
+// is carried over, detail lines go back into the view they came from, a model
+// line with a detail line is refused, and a radius is held against the length
+// from the corner to each far end, because where two lines cross their whole
+// length is not what is left to cut.
+//
 // THE SOURCE LINES ARE DELETED AND REDRAWN, AND COME BACK WITH NEW IDS. That is
 // not tidiness. Shortening a line in place has been seen to do NOTHING when the
 // two lines already share an endpoint - which is exactly the corner this
@@ -15,7 +23,7 @@
 //
 // DRAFTING LINES ONLY. An MEP corner is rounded by a real elbow fitting whose
 // shape comes from the type's routing preferences, not by an arc at a radius
-// somebody typed - PLACE_MEP_FITTING does that, and this refuses MEP curves by
+// somebody typed - FIT_MEP_JOINTS does that, and this refuses MEP curves by
 // name rather than doing something plausible to them.
 
 const double MillimetresPerFoot = 304.8;
@@ -32,7 +40,7 @@ else if (elements[0] is MEPCurve || elements[1] is MEPCurve)
 {
     findings.Add("These are MEP curves, and an MEP corner is rounded by a real elbow fitting whose "
         + "shape comes from the type's routing preferences - there is no radius to choose. "
-        + "PLACE_MEP_FITTING does that. Nothing changed");
+        + "FIT_MEP_JOINTS does that. Nothing changed");
 }
 else if (radiusMm <= 0)
 {
@@ -50,6 +58,12 @@ else
     var lineA = locationA == null ? null : locationA.Curve as Line;
     var lineB = locationB == null ? null : locationB.Curve as Line;
 
+    // VERSION 2: a detail line belongs to the view it was drawn in, so that is
+    // where it is redrawn; the view named is only used if Revit gives none.
+    var drawIn = view;
+    if (detail && drafting && elements[0].OwnerViewId == elements[1].OwnerViewId)
+        drawIn = (doc.GetElement(elements[0].OwnerViewId) as View) ?? view;
+
     if (!drafting)
     {
         findings.Add("Both elements have to be model lines or detail lines. A curved wall or a "
@@ -60,7 +74,18 @@ else
         findings.Add("Both lines have to be straight - an arc has no direction to cross. Nothing "
             + "changed");
     }
-    else if (detail && view == null)
+    else if ((elements[0] is DetailLine) != (elements[1] is DetailLine))
+    {
+        findings.Add("One of these is a model line and the other a detail line. A detail line is drawn "
+            + "in one view only, so rounding this corner would turn the model line into one, and it "
+            + "would be gone from every other view. Nothing changed");
+    }
+    else if (detail && elements[0].OwnerViewId != elements[1].OwnerViewId)
+    {
+        findings.Add("These two detail lines are in different views, so they have no corner between "
+            + "them. Nothing changed");
+    }
+    else if (detail && drawIn == null)
     {
         findings.Add("Detail lines live in one view, so the view has to be named to redraw them. "
             + "Nothing changed");
@@ -104,14 +129,19 @@ else
                 var radiusFeet = radiusMm / MillimetresPerFoot;
                 var tangentLength = radiusFeet / Math.Tan(angle / 2.0);
 
-                if (tangentLength > lineA.Length || tangentLength > lineB.Length)
+                // VERSION 2: from the corner to each far end - what there is to
+                // cut back. Something has to be left of each line, or there is
+                // nothing to redraw.
+                var available = Math.Min(farA.DistanceTo(cornerPoint), farB.DistanceTo(cornerPoint));
+
+                if (tangentLength > available - doc.Application.ShortCurveTolerance)
                 {
                     findings.Add(string.Format("A {0:0.#} mm radius at this corner needs {1:0} mm of "
-                        + "straight line on each side, and the shorter line is only {2:0} mm. Reduce "
+                        + "straight line on each side, and the shorter side has only {2:0} mm. Reduce "
                         + "the radius. Nothing changed",
                         radiusMm,
                         tangentLength * MillimetresPerFoot,
-                        Math.Min(lineA.Length, lineB.Length) * MillimetresPerFoot));
+                        available * MillimetresPerFoot));
                 }
                 else
                 {
@@ -124,6 +154,7 @@ else
                     var midDirection = ((tangentA - centre).Normalize() + (tangentB - centre).Normalize()).Normalize();
                     var midPoint = centre + midDirection * radiusFeet;
 
+                    var step = new SubTransaction(doc);
                     try
                     {
                         var arc = Arc.Create(tangentA, tangentB, midPoint);
@@ -133,6 +164,12 @@ else
                         var wasA = elements[0].Id;
                         var wasB = elements[1].Id;
 
+                        // VERSION 2: read before the lines are gone.
+                        var styleA = ((CurveElement)elements[0]).LineStyle;
+                        var styleB = ((CurveElement)elements[1]).LineStyle;
+
+                        step.Start();
+
                         // DELETE THEN REDRAW - see the header. Editing in place
                         // silently keeps the old geometry for this exact shape.
                         doc.Delete(wasA);
@@ -140,9 +177,9 @@ else
 
                         if (detail)
                         {
-                            created.Add(doc.Create.NewDetailCurve(view, arc).Id);
-                            created.Add(doc.Create.NewDetailCurve(view, shortenedA).Id);
-                            created.Add(doc.Create.NewDetailCurve(view, shortenedB).Id);
+                            created.Add(doc.Create.NewDetailCurve(drawIn, arc).Id);
+                            created.Add(doc.Create.NewDetailCurve(drawIn, shortenedA).Id);
+                            created.Add(doc.Create.NewDetailCurve(drawIn, shortenedB).Id);
                         }
                         else
                         {
@@ -152,6 +189,13 @@ else
                             created.Add(doc.Create.NewModelCurve(shortenedA, sketch).Id);
                             created.Add(doc.Create.NewModelCurve(shortenedB, sketch).Id);
                         }
+
+                        // The arc takes the first line's style.
+                        var styles = new[] { styleA, styleA, styleB };
+                        for (var i = 0; i < 3; i++)
+                            if (styles[i] != null) ((CurveElement)doc.GetElement(created[i])).LineStyle = styles[i];
+
+                        step.Commit();
 
                         findings.Add(string.Format("Corner rounded with a {0:0.#} mm arc. Ids {1} and "
                             + "{2} were DELETED and redrawn - the arc and both shortened lines are "
@@ -166,9 +210,11 @@ else
                     }
                     catch (Exception ex)
                     {
-                        findings.Add(string.Format("The fillet failed part way: {0}. The caller's "
-                            + "transaction must be rolled back - the two lines may already be "
-                            + "deleted, and that is not a state to leave a drawing in", ex.Message));
+                        // VERSION 2: undone here, so the two lines are still there.
+                        if (step.HasStarted() && !step.HasEnded()) step.RollBack();
+                        created.Clear();
+                        findings.Add(string.Format("Revit refused the fillet: {0} Both lines are as they "
+                            + "were. Nothing changed", ex.Message));
                     }
                 }
             }

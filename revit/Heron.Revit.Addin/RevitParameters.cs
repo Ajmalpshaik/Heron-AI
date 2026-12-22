@@ -18,11 +18,10 @@ namespace Heron.Revit.Addin
     /// Instance, type and shared parameters - read.
     /// HERON-REVIT-PAR-011.
     ///
-    /// ============================ NEVER RUN ============================
-    /// Written on a machine with no Revit. It COMPILES on 2020 through 2027
-    /// and that is the whole of what is known about it. Nothing below has
-    /// been in front of a model.
-    /// ===================================================================
+    /// RUN IN REVIT 2020 on 2026-10-25, for six duct and pipe categories -
+    /// brain/agent-proofs/HERON-REVIT-PAR-011.yaml. CHANGED SINCE, on
+    /// 2026-12-22: any category Revit shows is taken now, and that has not
+    /// been in front of a model. Compiled for 2020 to 2027.
     ///
     /// WHY A MODELLER CARES, IN ONE SENTENCE
     /// --------------------------------------
@@ -98,15 +97,29 @@ namespace Heron.Revit.Addin
         public static string Read(UIApplication app, string category,
                                   string parameter, string expectProject)
         {
-            BuiltInCategory builtIn;
-            var unknown = RevitOperations.ResolveCategory(category, out builtIn);
-            if (unknown != null) return unknown;
-
             var doc = RevitOperations.ActiveDocument(app);
             if (doc == null)
             {
                 return Json.Error("no_document",
                     "No model is open in Revit. Open one and ask again.");
+            }
+
+            // ANY CATEGORY REVIT SHOWS, as select_by_category and isolate take
+            // it (row 5b-1470 b): "read the door parameters" was refused with a
+            // list of duct and pipe words. Asked of the model, so after there
+            // is one. Only a read is wider here - the move tool still takes the
+            // table alone.
+            BuiltInCategory builtIn;
+            var unknown = RevitOperations.ResolveCategory(category, out builtIn);
+            if (unknown != null && string.IsNullOrEmpty(category)) return unknown;
+            if (unknown != null
+                && (!RevitFragment.CategoryByShownName(doc, category, out builtIn)
+                    || builtIn == BuiltInCategory.INVALID))
+            {
+                return Json.Error("unknown_category",
+                    "Heron does not know the category '" + category + "'. Type it as "
+                    + "Visibility/Graphics shows it - Walls, Doors, Mechanical Equipment. "
+                    + "NOTHING was read.");
             }
 
             // THE SAME GUARD select_by_category CARRIES. A reply about the

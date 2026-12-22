@@ -90,6 +90,10 @@ namespace Heron.Revit.Addin
                 var schedule = element as ViewSchedule;
                 if (schedule == null) continue;
                 if (IsTemplate(schedule)) continue;
+                // A TITLEBLOCK'S OWN REVISION TABLE IS NOT A SCHEDULE ANYBODY
+                // MADE: Revit keeps one per titleblock, says it cannot be edited
+                // or placed, and never lists it in the Project Browser.
+                if (IsRevisionTable(schedule)) continue;
                 schedules.Add(schedule);
             }
 
@@ -245,10 +249,10 @@ namespace Heron.Revit.Addin
         /// <summary>
         /// A category as a string key.
         ///
-        /// The id spelled as a string rather than kept as an ElementId,
-        /// because ElementId.IntegerValue is deprecated at 2024 and the
-        /// built-in category enums went 64-bit in the same release. A string
-        /// key has nothing in it for Autodesk to move.
+        /// The category's NAME rather than its ElementId, because
+        /// ElementId.IntegerValue is deprecated at 2024 and the built-in
+        /// category enums went 64-bit in the same release. A string key has
+        /// nothing in it for Autodesk to move.
         /// </summary>
         private static string CategoryKeyOf(Element element)
         {
@@ -335,6 +339,13 @@ namespace Heron.Revit.Addin
         private static bool IsTemplate(ViewSchedule schedule)
         {
             try { return schedule.IsTemplate; }
+            catch (Autodesk.Revit.Exceptions.ApplicationException) { return false; }
+        }
+
+        /// <summary>Is this a titleblock's internal revision table?</summary>
+        private static bool IsRevisionTable(ViewSchedule schedule)
+        {
+            try { return schedule.IsTitleblockRevisionSchedule; }
             catch (Autodesk.Revit.Exceptions.ApplicationException) { return false; }
         }
 

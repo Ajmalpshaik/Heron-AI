@@ -62,12 +62,12 @@ WHAT IT PROVES, when an SDK is installed
      there is one, names an ignored value and a model not in front, and says
      how far the capability is proven.
  10. THE SHORT PATH, `request` IN PLACE OF `capability`. The user's words run
-     in the same call ONLY when they are a phrasing a PROVEN capability
-     declares and nothing it needs is missing. A DRAFT exact match, a ranked
-     guess, and a proven match missing a value each send NOTHING and hand the
-     candidates back with what to type - on both doors. A capability given
-     alongside the words wins. A PROVEN match whose proof is STALE, or whose
-     door would run a different provider than the one matched, sends nothing
+     in the same call ONLY when they are a phrasing a capability
+     declares and nothing it needs is missing - whatever its status, a label
+     since D-249. A ranked guess, and an exact match missing a value, each
+     send NOTHING and hand the candidates back with what to type - on both
+     doors. A capability given alongside the words wins. A match whose door
+     would run a different provider than the one matched sends nothing
      either; and EVERY candidate handed back carries what it needs typed
      (three findings from review on PR #369). The text served is the text
      the tool returned, read once (row 5b-263).
@@ -280,7 +280,8 @@ def blocks_of(result):
 
     And a later 1.x - 1.28.1, measured - hands back a PAIR for a tool whose
     return is annotated `-> str`: that list, and the same answer again as
-    structured content, {"result": ...}. Only the list is content. Read
+    structured content, {"result": ...} - for a server that does not turn
+    that off, as Heron's does since 2026-12-21. Only the list is content. Read
     whole, the pair was flattened as a Python repr, so every reply was read
     twice and without one real newline, and the check that counts a sentence
     failed on a reply that says it once (FRAGMENT-ISSUES row 5b-263).
@@ -460,6 +461,12 @@ async def exercise(server):
     check(declared and served, "both sides produced something to compare")
     check(set(served) == declared,
           "every declared tool is served, and no extra: %d" % len(served))
+    # WHICH HERON THIS IS, told to the host as it connects: "" until 2026-12-21.
+    import heron_bridge_client as CLIENT
+    said = getattr(server, "version", None)
+    check(said is None or said == CLIENT.HERON_VERSION,
+          "the server tells the host its version, %s, where the SDK takes one - found %r"
+          % (CLIENT.HERON_VERSION, said))
     missing = sorted(declared - set(served))
     if missing:
         check(False, "declared but NOT served: %s" % ", ".join(missing))
@@ -582,6 +589,45 @@ async def exercise(server):
           and "zz-no-such-card-233" in drifted,
           "heron_lookup says the store holds a fragment with no card here, "
           "and names it")
+    # A SHOW IS NOT A CHANGE, AND A NEAR-TIE IS SAID AS WHAT TO DO. "zoom to
+    # the selected elements" was told it "CHANGES THE MODEL" until 2026-12-21,
+    # because the warning asked for anything but READ. The brain's answer is
+    # stood in, so the words hold whatever the library ranks today.
+    print()
+    print("  what a lookup says of a show, of a change, and of a near-tie")
+    module = sys.modules["heron_mcp_server"]
+    real = module.brain.lookup
+
+    def answered(risk, note):
+        def lookup(request, **_kw):
+            top = {"capability": "SET_SELECTION", "provider": "x", "status": "PROVEN",
+                   "risk": risk, "why": "words #1"}
+            near = {"capability": "READ_SELECTION", "provider": "y", "status": "PROVEN",
+                    "risk": "READ", "why": "words #2"}
+            return {"request": request, "route": "hybrid", "capability": "SET_SELECTION",
+                    "provider": "x", "risk": risk, "note": note, "autorun": False,
+                    "candidates": [top, near], "excluded": []}
+        return lookup
+
+    tie = ("2 candidate(s); best found by words #1. A COIN TOSS: the top two are 0.4 of one "
+           "fusion rank apart; the shortlist spans 0.4 rank(s)")
+    clear = "2 candidate(s); best found by words #1. the winner is 2.0 rank(s) clear"
+    try:
+        for risk, warned in (("EXECUTE", False), ("ANALYZE", False), ("MODIFY", True),
+                             ("PUBLISH", True), ("NOT_A_RISK", True)):
+            module.brain.lookup = answered(risk, clear)
+            said = text_of(await server.call_tool("heron_lookup", {"request": "x"}))
+            check(("CHANGES THE MODEL" in said) is warned and clear in said,
+                  "a %s answer beside a read is %swarned of as a change"
+                  % (risk, "" if warned else "not "))
+        module.brain.lookup = answered("READ", tie)
+        said = text_of(await server.call_tool("heron_lookup", {"request": "x"}))
+        check("TWO TOOLS FIT ALMOST EQUALLY: SET_SELECTION and READ_SELECTION" in said
+              and "ask them which" in said and "fusion rank" not in said,
+              "a near-tie names both tools and says to ask, with none of the search's "
+              "own measurements")
+    finally:
+        module.brain.lookup = real
     check("heron_scope.py --rebuild" in drifted,
           "and that a rebuild is needed - this store is the suite's own")
 
@@ -2338,8 +2384,8 @@ async def exercise_words(module):
         # EVERY CANDIDATE CARRIES ITS CONTRACT.
         said = await call("revit_read", {"request": "list sheets with no views"})
         check(said == module.revit_read(request="list sheets with no views"),
-              "the reply is read as the tool returned it, once - the SDK's "
-              "structured copy is not read as a second text (row 5b-263)")
+              "the reply is read as the tool returned it, once - no second "
+              "copy of it is read as text (row 5b-263)")
         blocks = said.split("  also close   ")[1:]
         check(blocks and all(("YOU SUPPLY" in b or "asks you for nothing" in b
                               or "could not be read" in b) for b in blocks),
@@ -2610,8 +2656,8 @@ async def exercise_change_report(module):
               "the first kept change of a batch prints the add-in's paragraph whole")
         check("  changed: 2 added (Generic Models 1, Lines 1)" in first,
               "and what Revit says it changed, by category")
-        check("  record:  heron_run_record run=%s (every id it changed, and each value as "
-              "the add-in sent it)" % run in first,
+        check("  record:  heron_run_record run=%s (time UTC; every changed id, each "
+              "value as the add-in sent it)" % run in first,
               "and names the run record that holds every id, and each value as the add-in "
               "sent it (row 5b-194)")
         check("form-1" in first and "shortest" in first and "unchanged" not in first,
@@ -3299,11 +3345,15 @@ async def exercise_single_purpose(module, server, newest):
                   or getattr(result, "structuredContent", None))
     # "...and still carries no `outcome` - it is not a door" until 2026-11-21:
     # revit_health says ANSWERED since row 5b-1945, as an inventory read does.
-    check(isinstance(structured, dict) and structured.get("result") == said
-          and "Ask to Keep" in said and structured.get("outcome") == "ANSWERED",
-          "revit_health: the structured content is the same reply whole, those lines "
-          "included, and its `outcome` is ANSWERED (row 5b-1945) - found %r"
-          % ((structured or {}).get("outcome") if isinstance(structured, dict) else None))
+    # And its place is `_meta` since 2026-12-21, not a structured copy of the
+    # whole reply; an SDK that hands back the blocks alone has the text's line.
+    word = ((getattr(result, "meta", None) or {}).get("heron/outcome")
+            if hasattr(result, "meta") else "ANSWERED")
+    check(structured is None and "Ask to Keep" in said
+          and "\noutcome: ANSWERED" in said and word == "ANSWERED",
+          "revit_health: the reply is sent once, as text, those lines included, and its "
+          "outcome is ANSWERED in the text and in `_meta` (row 5b-1945) - found %r, "
+          "structured %r" % (word, structured))
 
     await settings_said_by_each_revit(module, server, Says)
 
@@ -4462,6 +4512,8 @@ async def exercise_resolve_names_replacement(module):
         "heron_resolve", {"capability": "SET_VIEW_CAMERA"}))
     check("REPLACED BY FRAME_ELEMENTS_IN_CAMERA" in retired,
           "SET_VIEW_CAMERA, retired, says it was replaced by FRAME_ELEMENTS_IN_CAMERA")
+    check("so revit_change refuses it" not in retired.replace("\n", " "),
+          "and never that revit_change refuses it - a status refuses nothing (D-249)")
     live = text_of(await server.call_tool(
         "heron_resolve", {"capability": "FRAME_ELEMENTS_IN_CAMERA"}))
     check("REPLACED BY" not in live,
@@ -5059,7 +5111,7 @@ def main():
         print()
         print("It is still not a host. Nothing here shows Claude Code connected")
         print("over stdio or chose a tool - that is A8 - and nothing here says")
-        print("any fragment WORKS. Every skill and every fragment is DRAFT.")
+        print("any fragment WORKS - only its own recorded proof says that.")
         return 0
     finally:
         if had is None:

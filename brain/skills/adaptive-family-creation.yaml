@@ -87,7 +87,7 @@ purpose: |
      size - a section, a thickness, an inset.
      -> no Heron tool: asked. The click order is the placement order and
         cannot be guessed (D-33).
-  4. CREATE_CONCEPTUAL_FORM (PROVEN, version 3) makes the forms
+  4. CREATE_CONCEPTUAL_FORM (PROVEN) makes the forms
      through revit_change. (Until 2026-12-18 this line called it not
      proved and offered Create Form by hand - stale.)
   5. A family with no file is saved before the first write: family-creation
@@ -109,7 +109,7 @@ purpose: |
         NEEDS-CHECKING BV19.
   4. Each placement point's ORIENTATION - Instance (xyz) by default; Host and
      Loop System is the one panels placed on a surface usually need.
-     -> SET_ADAPTIVE_POINT_ORIENTATION (PROVEN, version 1), once item 1's
+     -> SET_ADAPTIVE_POINT_ORIENTATION (PROVEN), once item 1's
         points exist - all of them or by number (NEEDS-CHECKING JK).
         REPORT_FAMILY_TEMPLATE's pointList reads each point's Orientation
         back (NEEDS-CHECKING JQ), as Properties does.
@@ -122,7 +122,7 @@ purpose: |
 
   STAGE 3 - THE FORMS
   1. A form on those lines.
-     -> CREATE_CONCEPTUAL_FORM (PROVEN, version 3 - Stage 0 item 4): a closed
+     -> CREATE_CONCEPTUAL_FORM (PROVEN - Stage 0 item 4): a closed
         loop and no depth is a SURFACE; a depth pushes it; two or more
         profiles LOFT.
   2. A TWO-POINT BEAM OR STRUT.
@@ -137,7 +137,7 @@ purpose: |
 
   STAGE 4 - MATERIAL, PARAMETERS AND CLASSIFICATION
   1. The material.
-     -> LINK_FAMILY_PARAMETER (DRAFT, version 9), forms= the ids, links Material=<it>
+     -> LINK_FAMILY_PARAMETER (DRAFT), forms= the ids, links Material=<it>
         (family-creation Stage 9 item 4).
   2. What the types choose.
      -> ADD_FAMILY_PARAMETERS (PROVEN, Admin) - family-creation Stage 1.
@@ -164,13 +164,13 @@ purpose: |
 
   STAGE 6 - PROJECT TESTING
   1. Save it first - a load reads the file.
-     -> SAVE_DOCUMENT (PROVEN, version 4, Publish), as family-creation Stage
+     -> SAVE_DOCUMENT (PROVEN, Publish), as family-creation Stage
         13's SAVE RULE says; the modeller's Ctrl+S only where it is refused.
         Its file's time is checked on disk BEFORE the load - the card's
         proof saved another open document, not the family in front.
   2. Load it into a test project (family-creation Stage 12).
      -> ACTIVATE_DOCUMENT (DRAFT), revit_use_this_model; LOAD_FAMILY
-        (PROVEN, version 4) with the .rfa's path.
+        (PROVEN) with the .rfa's path.
   3. Place it by its points, in click order.
      -> the modeller clicks the points in order; or PLACE_ADAPTIVE_COMPONENTS
         (PROVEN), pointsMm "x,y,z; x,y,z" in millimetres, one group per
@@ -180,9 +180,8 @@ purpose: |
   STAGE 7 - FINAL SAVE AND DELIVERY
   family-creation Stage 13: back in the family first (ACTIVATE_DOCUMENT and
   revit_use_this_model), items 6 to 9 and its SAVE RULE - the save checked on
-  disk: REPORT_OPEN_DOCUMENTS (DRAFT, a read) fileTimes, and because it is
-  DRAFT the file's Date modified in File Explorer or the chat's own file
-  tools too.
+  disk: REPORT_OPEN_DOCUMENTS (DRAFT, a read) fileTimes, and the file's Date
+  modified in File Explorer or the chat's own file tools too.
 
 
   4. RULES

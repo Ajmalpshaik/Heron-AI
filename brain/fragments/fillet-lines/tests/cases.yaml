@@ -18,7 +18,33 @@ positive:
       to name them, because anything that referred to the old ones is now
       broken
 
+  # VERSION 2 (2026-12-21) - NOT RUN IN REVIT.
+  - given: >
+      two detail lines on line style "Wide Lines", in a view that is NOT the
+      one named
+    expect: >
+      the arc and both lines in the view the old lines were in, all three on
+      "Wide Lines". Version 1 drew them in the view named, on the default style
+
+  - given: >
+      two lines that CROSS, each 5000 mm with the crossing at its middle, and a
+      radius needing 3000 mm of straight line
+    expect: >
+      refused with 3000 mm needed and 2500 mm available, nothing deleted.
+      Version 1 compared 3000 with 5000 and drew a line running backwards
+
 negative:
+  # VERSION 2 (2026-12-21) - NOT RUN IN REVIT.
+  - given: two model lines that cannot be redrawn - one at 0 and one at 3000 mm
+    expect: >
+      Revit's reason, "Nothing changed", `created` empty, AND BOTH LINES STILL
+      THERE with their old ids. Version 1 had already deleted them
+
+  - given: one model line and one detail line
+    expect: >
+      refused, nothing changed. Version 1 redrew the model line as a detail
+      line, so it vanished from every other view
+
   - given: two model lines that ALREADY share a coincident endpoint
     expect: >
       a real fillet. THIS IS THE FIRST CASE TO RUN, and it is why the lines are
@@ -34,7 +60,7 @@ negative:
 
   - given: two ducts handed in
     expect: >
-      refused by name, pointing at PLACE_MEP_FITTING. Not an arc drawn near
+      refused by name, pointing at FIT_MEP_JOINTS. Not an arc drawn near
       them - an MEP corner is a fitting, and a drafting arc beside a duct looks
       right on a plan and is not in the model
 

@@ -367,7 +367,12 @@ class Store(object):
         if folder:
             os.makedirs(folder, exist_ok=True)
 
-        self.db = sqlite3.connect(self.path)
+        # WAIT FOR ANOTHER CHAT'S BUILD, DO NOT GIVE UP ON IT. Two chats that
+        # start together on a new PC both build this store, and the second one
+        # waits for the first. SQLite's own wait is 5 seconds; on a busy PC a
+        # build takes longer, and the second chat was told Heron could not
+        # open what it knows (seen 2026-12-22, tests/test_scope_store.py).
+        self.db = sqlite3.connect(self.path, timeout=60)
         self.db.row_factory = sqlite3.Row
         # THE WALL, under the sentence. execute() refuses ATTACH by name so a
         # person reads why; but `db` is public and the DDL sites use it
@@ -1410,10 +1415,11 @@ def drift(store, folder=None, walked=None):
     this checkout. Each a sorted list of folder names; both empty when they
     agree.
 
-    FRAGMENT-ISSUES ROW 5b-233. `refresh()` never adds a row and never removes
-    one, so a merged new card, a card this branch added, or a store rebuilt
-    from another checkout leaves the lookup answering from a library that is
-    not the one on disk - and until this, nothing in the lookup said so.
+    FRAGMENT-ISSUES ROW 5b-233. `refresh()` adds and removes rows only in the
+    shared store and only as main's cards do (row 5b-406), so a card this
+    branch added, a private store, or a store rebuilt from another checkout
+    leaves the lookup answering from a library that is not the one on disk -
+    and until this, nothing in the lookup said so.
     tools/check-routing.py makes the same comparison by PARSING every card for
     its id, which a lookup cannot pay for (row 5b-271). This compares FOLDER
     NAMES: the row keeps its card's folder, and the stat walk `refresh()`

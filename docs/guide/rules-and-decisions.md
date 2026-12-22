@@ -64,7 +64,7 @@ explained in [PROJECT-MAP §D](../PROJECT-MAP.md#d-truth-hierarchy--which-source
 | **Proof** | One recorded run against a named real model, with a negative case and a staleness fingerprint. A compile or a passing test is not one *([D-30](../DECISIONS.md))* |
 | **Licence** | Apache 2.0 *([D-08](../DECISIONS.md))* |
 | **Distribution** | Free and **open source** on public GitHub; an app store later, also free *([D-07](../DECISIONS.md))*. An Autodesk App Store listing is kept possible, and nothing is built for it *([D-38](../DECISIONS.md))* |
-| **Repo visibility** | Private until the licence and safety files existed and Phase 0 worked *([D-10](../DECISIONS.md))*. Both are met, and the [home page](../../README.md) says the repository is public so the work is open, not yet to be installed |
+| **Repo visibility** | Private until the licence and safety files existed and Phase 0 worked *([D-10](../DECISIONS.md))*. Both are met: the repository is public, and the [home page](../../README.md) has an early unsigned build to install |
 | **Building on** | The owner's earlier brain and Revit-connector work, upgraded to this architecture |
 
 ## The specification, in four parts

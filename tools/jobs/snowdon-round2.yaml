@@ -4,7 +4,7 @@ model: Snowdon-scratch_ajmal.al (9,638 elements), Revit 2024, session 29048
 
 defaults:
   setup:
-    - select-by-category-name
+    - filter-elements-by-category
     - set-selection
   set:
     categoryName: Ducts

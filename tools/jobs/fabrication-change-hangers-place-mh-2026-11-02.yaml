@@ -25,7 +25,7 @@
 # name, not a failure of the card.
 #
 # THE ARRANGEMENT: the change and the hangers take the fabrication run as
-# `elements`, selected by select-by-category-name and set-selection; the
+# `elements`, selected by filter-elements-by-category and set-selection; the
 # placing takes no selection. Each negative is a different selection or value,
 # not an empty one (fragment-proving, rules 3 and 5): the design duct handed
 # to the change and to the hangers - nothing may change or be hung - and a
@@ -39,7 +39,7 @@ jobs:
     expect: changed
     in: "fabrication-mh"
     write: true
-    setup: [select-by-category-name, set-selection]
+    setup: [filter-elements-by-category, set-selection]
     set:
       categoryName: "MEP Fabrication Ductwork"
       inViewOnly: "FloorPlan: Level 1"
@@ -61,7 +61,7 @@ jobs:
     expect: hangers
     in: "fabrication-mh"
     write: true
-    setup: [select-by-category-name, set-selection]
+    setup: [filter-elements-by-category, set-selection]
     set:
       categoryName: "MEP Fabrication Ductwork"
       inViewOnly: "FloorPlan: Level 1"

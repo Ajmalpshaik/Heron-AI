@@ -1,6 +1,11 @@
 // NOT STANDALONE. Assumes `doc`, `elements`, `exportFolder` and
-// `combinedFileName` are in scope, and leaves `exported`, `notExported` and
-// `folderProblem` behind.
+// `combinedFileName` are in scope, and leaves `exported`, `notExported`,
+// `folderProblem` and `exportProblem` behind.
+//
+// VERSION 2 (2026-12-21) - AN OLD PDF IS NOT A NEW EXPORT. Version 1 counted
+// any file of that name as exported, so the PDF of the last issue came back as
+// this one when Revit wrote nothing. A file that was there before now counts
+// only if this run rewrote it, and `exportProblem` says why there is none.
 //
 // NO TRANSACTION - export is document I/O, not a model edit.
 //
@@ -23,9 +28,13 @@
 var exported = new List<string>();
 var notExported = new List<ElementId>();
 string folderProblem = "";
+string exportProblem = "";
 
 var folder = (exportFolder ?? "").Trim();
 var name = (combinedFileName ?? "").Trim();
+// VERSION 2: Revit adds the ".pdf" itself.
+if (name.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase))
+    name = name.Substring(0, name.Length - 4).Trim();
 
 var sheets = new List<ViewSheet>();
 foreach (var element in elements)
@@ -33,6 +42,7 @@ foreach (var element in elements)
     var sheet = element as ViewSheet;
     // A placeholder carries no titleblock and prints nothing. Reported by id
     // rather than dropped, so a short PDF set is explainable.
+    if (element == null) continue;
     if (sheet == null || sheet.IsPlaceholder) notExported.Add(element.Id);
     else sheets.Add(sheet);
 }
@@ -61,25 +71,45 @@ else if (sheets.Count > 0)
 {
     var options = new PDFExportOptions();
     options.Combine = true;
-    options.FileName = name;
 
     var ids = new List<ElementId>();
     foreach (var sheet in sheets) ids.Add(sheet.Id);
 
-    var expected = System.IO.Path.Combine(folder, name + ".pdf");
-
-    bool threw = false;
+    var expected = "";
+    var wasThere = false;
+    var writtenBefore = DateTime.MinValue;
+    var said = false;
     try
     {
-        doc.Export(folder, ids, options);
+        // Inside the try: a name with a character Revit does not allow throws.
+        options.FileName = name;
+        expected = System.IO.Path.Combine(folder, name + ".pdf");
+        wasThere = System.IO.File.Exists(expected);
+        if (wasThere) writtenBefore = System.IO.File.GetLastWriteTimeUtc(expected);
+        said = doc.Export(folder, ids, options);
     }
-    catch (Exception)
+    catch (Exception ex)
     {
-        threw = true;
+        exportProblem = "Revit refused the export: " + ex.Message;
     }
 
     // THE READ-BACK. A bool - or the absence of an exception - is a claim about
-    // the call. This is the only evidence the set exists.
-    if (!threw && System.IO.File.Exists(expected)) exported.Add(expected);
-    else foreach (var sheet in sheets) notExported.Add(sheet.Id);
+    // the call. A file that is there, and was not before this run or has been
+    // written since, is the only evidence the set exists.
+    var there = expected.Length > 0 && System.IO.File.Exists(expected);
+    if (exportProblem.Length == 0 && there
+        && (!wasThere || System.IO.File.GetLastWriteTimeUtc(expected) != writtenBefore))
+    {
+        exported.Add(expected);
+    }
+    else
+    {
+        if (exportProblem.Length == 0 && !there)
+            exportProblem = (said ? "Revit said it exported" : "Revit exported nothing and gave no reason")
+                + ", and there is no file at " + expected;
+        if (there)
+            exportProblem += (exportProblem.Length == 0 ? "" : ". ") + "The file at " + expected
+                + " is still the OLD one, it was not rewritten. Close it if it is open, and export again";
+        foreach (var sheet in sheets) notExported.Add(sheet.Id);
+    }
 }

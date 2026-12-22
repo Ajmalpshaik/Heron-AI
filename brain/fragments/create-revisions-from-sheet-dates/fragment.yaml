@@ -82,6 +82,11 @@ purpose: >
 # means, and the C# already reads empty as not asked, so a value left out
 # now binds as if typed empty - where the binder refused it as one "the
 # CALLER supplies". impl/ is unchanged.
+#
+# 2026-12-21 (session S10): the same for `dateFormat` and `issuedTo`, the
+# shape of row 5b-2318. `onlyDates` is still refused when left out, on
+# purpose: blank there means every date on every sheet. Contract only; impl/
+# is unchanged. Left-out call not run in Revit yet.
 contract:
   needs:
     - name: doc
@@ -98,6 +103,8 @@ contract:
     - name: dateFormat
       type: string
       source: request
+      optional: true
+      absent: ""
     # Blank acts on every date on the sheets. Otherwise only these, between ;
     # or , - each one date with a written month, each one on a sheet.
     - name: onlyDates
@@ -113,6 +120,8 @@ contract:
     - name: issuedTo
       type: string
       source: request
+      optional: true
+      absent: ""
     # 2022 on, a numbering sequence's name ("Numeric", "Custom"); 2020 and
     # 2021, "numeric", "alphanumeric" or "none". Empty leaves Revit's default.
     - name: numbering

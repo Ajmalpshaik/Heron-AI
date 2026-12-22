@@ -11,8 +11,18 @@
 // and a beam as equals and centres nothing. It is a centre of MASS only where
 // the material is the same, which the finding says rather than implies.
 //
-// COORDINATES STAY IN FEET. A point is handed to another fragment far more often
-// than it is read by a person (D-20).
+// COORDINATES STAY IN FEET in the outputs. A point is handed to another fragment
+// far more often than it is read by a person (D-20). The finding says the
+// combined point in millimetres, because a person reads that.
+//
+// VERSION 2 (2026-12-21) - A PLACED FAMILY'S SOLIDS ARE INSIDE ITS INSTANCE.
+// Version 1 took only the solids at the top of an element's geometry. Revit
+// gives most placed families back as one GeometryInstance with the solids inside
+// it (only an instance that is cut or joined comes back as plain solids), so
+// columns, equipment, fittings and doors were reported as having "no solid
+// geometry and so no centroid at all" and the combined point ignored them.
+// GetInstanceGeometry() hands the solids back where the instance stands, so they
+// need no transform; nested instances are walked the same way.
 
 var centroidOf = new Dictionary<ElementId, XYZ>();
 XYZ combined = null;
@@ -43,13 +53,21 @@ else
         var sumY = 0.0;
         var sumZ = 0.0;
 
-        try
+        Action<GeometryElement> measure = null;
+        measure = geometry =>
         {
-            var geometry = element.get_Geometry(options);
             if (geometry != null)
             {
                 foreach (var item in geometry)
                 {
+                    // VERSION 2: a placed family's solids are one step inside.
+                    var instance = item as GeometryInstance;
+                    if (instance != null)
+                    {
+                        measure(instance.GetInstanceGeometry());
+                        continue;
+                    }
+
                     var solid = item as Solid;
                     if (solid == null) continue;
 
@@ -75,6 +93,11 @@ else
                     volumeHere += volume;
                 }
             }
+        };
+
+        try
+        {
+            measure(element.get_Geometry(options));
         }
         catch
         {
@@ -107,4 +130,10 @@ else
         + "have no centroid at all. The combined point is weighted BY VOLUME, "
         + "which makes it a centre of mass only where the material is the same "
         + "throughout", centroidOf.Count, noSolid.Count));
+
+    // VERSION 2: where it is, said in millimetres - the outputs stay in feet.
+    if (combined != null)
+        findings.Add(string.Format(System.Globalization.CultureInfo.InvariantCulture,
+            "Combined centroid at X {0:0}, Y {1:0}, Z {2:0} mm from the model's internal origin",
+            combined.X * 304.8, combined.Y * 304.8, combined.Z * 304.8));
 }

@@ -48,8 +48,14 @@ it is never a typed path). `python tools/hook-report.py` then shows from evidenc
 every session and how often it refuses. The line is written after the decision is printed, and a diary
 that cannot be written is a missing line — never a refusal.
 
-**A hook the host cancels at its timeout decides nothing, and the edit goes ahead** — the host's rule,
-not this hook's, and one more reason `check-structure.py` still runs before every push.
+**A hook the host cancels at its timeout blocks the edit since 2026-12-22**, by `"onFailure": "block"` in
+`settings.json`. A Claude Code older than 2.1.295 does not know that key: there a timed-out hook still decides
+nothing and the edit goes ahead, one more reason `check-structure.py` runs before every push.
+
+**On a Windows PC with no Git Bash** the host gives the command to PowerShell, which cannot read it. That used
+to mean no guard; it now means every edit and shell command in this folder is refused, and `HERON_GUARD=off`
+cannot help because nothing reads it. Install Git for Windows, or set `"disableAllHooks": true` in your own
+`.claude/settings.local.json` with a text editor. From the host's documentation; not yet seen on a PC.
 
 ## What it does not do
 
@@ -133,6 +139,7 @@ Windows, where a bash hook simply would not run.
 |---|---|
 | **The decision is nested** under `hookSpecificOutput` | A `permissionDecision` at the top level is ignored — *"silently no-ops the block"*. A hook that looks like it works and refuses nothing |
 | **A crash denies** | An unexpected exit with nothing on stdout is read as **permission**, so a failure prints a **deny** rather than dying quietly. An **allow prints nothing** — silence is what the host reads as *no objection*, which is what an allow wants. `tests/test_heron_guard.py` pins both halves |
+| **A guard that cannot start refuses too** (2026-12-22) | *"A crash denies"* is the script's own promise, so it was true only once Python had started: with Python missing the command ended with 127, and the host lets a call through on any exit but 2. Now the command in `settings.json` turns every such failure into exit 2 with a message that says what to check, and `"onFailure": "block"` (Claude Code 2.1.295 or later) makes the host block a guard that timed out or never ran. `HERON_GUARD=off` is read by the command as well as by the script, so it still works when Python is what broke. Section 7 of the test holds it |
 | **Deny-tier, fails closed** | *"A boundary that fails open is not a boundary."* gstack's `careful` is ask-tier and fails the other way, deliberately |
 | **The payload is read as UTF-8 bytes** | Because a crash refuses, anything that crashes the hook for a reason unrelated to the boundary refuses a good edit. On Windows a piped stdin is decoded in the ANSI code page, which has no character for five byte values UTF-8 uses constantly — **an edit carrying Arabic was refused for that**, found 2026-09-23. `tests/test_heron_guard.py` section 4a sends Arabic under that code page |
 | **`HERON_GUARD=off` turns it off** | Not optional for a fail-closed hook. One bad edit away from a repository nobody can work in, and the person who needs the hatch is the one whose tooling is already broken |

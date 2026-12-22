@@ -13,12 +13,26 @@ positive:
       bounding box. That difference is the whole reason this fragment exists, so
       REPORT_BOUNDING_BOX should be run alongside and the two compared
 
+  - given: >
+      VERSION 2 - one placed piece of mechanical equipment, or an uncut structural
+      column: a family instance whose solids are inside its GeometryInstance
+    expect: >
+      one centroid, inside the element, and `noSolid` empty. Version 1 counted it
+      in `noSolid` and said it had no solid geometry. The second finding gives the
+      combined point in millimetres and matches `combined` times 304.8
+
 negative:
   - given: a set of tags and text notes
     expect: >
       all counted in `noSolid`, `centroidOf` empty, `combined` null. Annotation
       has no volume and giving it a bounding-box centre instead would mix two
       different measurements in one answer
+
+  - given: >
+      VERSION 2 - a 2D-only family instance, such as a detail component
+    expect: >
+      still counted in `noSolid` - the instance is opened and holds no solid - and
+      no combined point is given in millimetres when nothing was measured
 
   - given: an unplaced room
     expect: counted in `noSolid`, not reported as a centroid at the origin

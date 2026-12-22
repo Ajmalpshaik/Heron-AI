@@ -6,10 +6,12 @@ positive:
       those 40, and the scanned count equal to the total number of walls. Open
       one wall's type in Revit and read its compound structure to confirm
 
-  - given: the same material with no category list
+  - given: >
+      the same material over Walls, Floors, Structural Columns and Structural
+      Framing together
     expect: >
-      the 40 walls plus any floor, column or beam using it, and a scanned count
-      in the thousands. Every wall from the bounded run must still be present
+      the 40 walls plus any floor, column or beam using it, and a larger
+      scanned count. Every wall from the first run must still be present
 
   - given: a name typed in the wrong case
     expect: found anyway
@@ -72,13 +74,21 @@ negative:
       long and this inconsistently punctuated, a miss is nearly always a
       spelling, and the list is what makes the next attempt right
 
-  - given: a material that exists but nothing uses
+  - given: a material that exists but nothing uses, over a category that has elements
     expect: >
-      0 elements and a scanned count in the thousands. That is the honest zero,
-      and it is the same answer FIND_UNUSED_MATERIALS is built on
+      0 elements and a scanned count above zero. That is the honest zero - and
+      only for the categories named; whether the whole model leaves a material
+      unused is FIND_PURGEABLE_ELEMENTS'
 
   - given: an empty material name
     expect: refused, with the reason
+
+  # Row 121's lesson: a case here asked with no category list, which the
+  # binder makes unreachable. An empty list is refused before this code runs.
+  - given: an empty category list
+    expect: >
+      refused before anything is scanned - "No categories were named. Separate
+      them with commas" - and nothing selected
 
   # D-59, added 2026-09-28 with version 2. NONE OF THESE HAS BEEN RUN.
   - given: includeLinks ABSENT, on a model that HAS loaded links

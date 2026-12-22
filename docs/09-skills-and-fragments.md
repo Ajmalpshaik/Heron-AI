@@ -320,7 +320,7 @@ Side doors
 | **Signed** | `python brain/heron_validate.py accept <slug> --by "Name"` | Writes `proof:` only, reads the file back, and restores it if `heron-status` moved ([D-30](DECISIONS.md#d-30--a-fragment-is-promoted-by-one-recorded-proof-not-by-a-count-of-runs)) |
 | **PROVEN** | A person edits `heron-status:`; `python tools/check-signatures.py`, a CI gate | Fails on a signed `DRAFT` whose code has not changed and was never promoted (`UNUSED`). A signed `DRAFT` whose code changed since is reported `STALE`, not failed; one held on purpose carries `proof-held:` |
 | **Stale** | `python brain/heron_fragment.py`; `tests/test_fragment_store.py`; `revit_change` | A `PROVEN` card whose fingerprint no longer matches fails the first two; `revit_change` still runs it as any card, and the reply says the proof is stale ([D-249](decisions/D-249.md)) |
-| **Try once** | `python mcp/client/heron_bridge_client.py try-once <fragment>` | Anything but a `DRAFT` at risk `MODIFY`; a version already kept; a model that is not the one in front, or not saved ([D-119](DECISIONS.md#d-119--a-draft-fragment-may-run-once-on-the-model-in-front-behind-a-keep-or-discard-prompt-in-revit-and-article-11-says-so), [D-121](DECISIONS.md#d-121--d-84s-cost-is-read-again-a-never-proved-fragment-runs-only-on-a-saved-model-with-nothing-unsaved)) |
+| **Try once** | `python mcp/client/heron_bridge_client.py try-once <fragment>` | Anything but a `DRAFT` at risk `MODIFY`; a version already kept; a model that is not the one in front ([D-119](DECISIONS.md#d-119--a-draft-fragment-may-run-once-on-the-model-in-front-behind-a-keep-or-discard-prompt-in-revit-and-article-11-says-so); an unsaved model is not refused since [D-250](decisions/D-250.md)) |
 | **Another release** | `python tools/batch-prove.py jobs.yaml --release <year>`, then `heron_validate.py accept <slug> --release <year> --by "Name"` | A fragment not `PROVEN` or whose proof is stale; a release the card does not claim, or one already recorded; a run record naming another Revit (`WRONG RELEASE`) ([D-131](DECISIONS.md#d-131--a-proof-on-another-revit-release-is-an-entry-of-proofreleases-and-a-second-route-on-a-proven-fragment-is-written-by-accept-signed)) |
 
 ---
@@ -415,7 +415,9 @@ This is Golden Rule 4 made executable. See [13 — Testing & Quality](13-testing
 > the card claims, and refuses a claimed release with no result rather than counting it as passed.
 > [`heron_buildmatrix.py`](../brain/heron_buildmatrix.py) compares the build matrix, release by release,
 > with the recorded [`regression-matrix.json`](../brain/regression-matrix.json). Both are `DRAFT`, their
-> suites run on test data, and no MCP tool reaches either.
+> suites run on test data, and no MCP tool reaches either. **2026-11-24:** `heron_regression.py` was
+> retired and its code removed by [D-200](decisions/D-200.md), so nothing in Heron does steps 3 to 6 now but the
+> suites and the owner's own runs in Revit.
 
 ---
 

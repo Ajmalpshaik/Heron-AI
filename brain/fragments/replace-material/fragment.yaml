@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-ELE-010
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,11 @@ semantic-identity: "swap this material for that one everywhere these elements us
 kind: action
 domain: revit.elements
 capability: REPLACE_MATERIAL
-version: 1
+# VERSION 2 (2026-12-21): "N TYPE(s) were edited" counts the types something
+# changed on - version 1 counted every type it looked at, and said a type was
+# edited when nothing was - and a wall, floor, roof or ceiling type's own
+# material parameters are swapped beside its layers, as the purpose always said.
+version: 2
 source: OFFICIAL
 risk: MODIFY
 

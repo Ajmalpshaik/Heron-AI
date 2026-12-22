@@ -46,7 +46,7 @@ defaults:
   # defect). Snowdon was brought to the front by hand before this ran.
   in: "Snowdon-scratch_ajmal.al"
   setup:
-    - select-by-category-name
+    - filter-elements-by-category
     - set-selection
   set:
     categoryName: Ducts

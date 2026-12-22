@@ -43,8 +43,7 @@ output:
     type: list
     description: >
       Items something already matches, each with every match and HOW -
-      by capability (decisive, one provider per capability across the
-      library), by signature (HERON-FRG-MRG-004's test, imported, whose
+      by capability (decisive on a release both declare), by signature (HERON-FRG-MRG-004's test, imported, whose
       own finding is that a matching signature is a question) or by name
       (weakest on its own).
   unchecked:
@@ -59,6 +58,11 @@ output:
     description: >
       Items that were really compared and matched nothing, each with
       what it was compared by.
+  complements:
+    type: list
+    description: >
+      Items whose capability somebody already provides, on releases
+      neither shares. The other half of a release matrix, not a repeat.
   why:
     type: string
     description: The four counts.

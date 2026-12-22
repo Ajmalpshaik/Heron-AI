@@ -92,13 +92,18 @@ contract:
       type: View
       source: request
     # WHERE THE NOTE SITS, in MILLIMETRES, as text - "5000,3000" or
-    # "5000,3000,0". TWO NUMBERS (version 3) are x and y with z = 0, and are
-    # taken on a sheet (a title block family's view), in a drafting view or a
+    # "5000,3000,0". TWO NUMBERS are x and y, taken on a sheet (a title block
+    # family's view), in a drafting view or a legend, and in a view that looks
+    # straight down or up; in a section, elevation or callout the third number
+    # is the height and is required.
+    # HISTORY. TWO NUMBERS (version 3) are x and y with z = 0, and are taken
+    # on a sheet (a title block family's view), in a drafting view or a
     # legend, and in a view that looks straight down or up - a plan, a ceiling
     # plan, a detail cut flat - where z does not place a note; in a section,
-    # elevation or callout the third number is the height and is required. Declared as text, not as the XYZ every other
-    # point is (D-67: three millimetre numbers), so this one card can read two -
-    # a note is 2D annotation, and the other cards that take a point are 3D.
+    # elevation or callout the third number is the height and is required.
+    # Declared as text, not as the XYZ every other point is (D-67: three
+    # millimetre numbers), so this one card can read two - a note is 2D
+    # annotation, and the other cards that take a point are 3D.
     - name: at
       type: string
       source: request
@@ -108,15 +113,17 @@ contract:
     - name: textTypeId
       type: ElementId
       source: request
-    # VERSION 2. One list type for every paragraph, or one per paragraph with
-    # commas between. Left out, "None" - version 1's note.
+    # One list type for every paragraph, or one per paragraph with commas
+    # between. Left out, "None".
+    # HISTORY. VERSION 2. Left out, "None" - version 1's note.
     - name: listType
       type: string
       source: request
       optional: true
       absent: None
-    # VERSION 2. The number the first numbered or lettered paragraph takes.
-    # Left out, 1 - Revit's own start.
+    # The number the first numbered or lettered paragraph takes. Left out, 1 -
+    # Revit's own start.
+    # HISTORY. VERSION 2.
     - name: listStartNumber
       type: string
       source: request

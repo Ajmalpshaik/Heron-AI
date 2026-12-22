@@ -383,6 +383,9 @@ def disk_doors(text, cs):
               and writes("System.IO.File.WriteAllText(p, s);") == "File.WriteAllText"
               and writes("using (var w = new StreamWriter(p)) { }") == "new StreamWriter",
               "a SaveAs, a File write and a StreamWriter are each seen")
+        for call in ("document.ExportImage(options);", "document.SaveAsCloudModel(a, b, c, d);",
+                     "File.AppendText(path);", "File.CreateText(path);", "File.OpenWrite(path);"):
+            check(writes(call) is not None, "and so is %s" % call)
         check(writes("// it calls SaveAs(path) after\nvar s = \"File.Delete(\";") is None
               and writes("var v = @\"x.Export(\"\"y\"\")\";") is None,
               "a comment or a string that names one is not one")

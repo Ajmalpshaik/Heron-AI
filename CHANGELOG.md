@@ -11,6 +11,67 @@ today is the same command on `main`, and the [Revit tool catalogue](docs/guide/r
 
 ---
 
+## Not released yet
+
+**What waits for the next release from the overnight check of 2026-12-21 and 2026-12-22.** It is not every
+change since v0.5.0: `git log --first-parent v0.5.0..` lists the rest. The work was done in cloud sessions
+with no Revit, so **nothing below has been run in Revit**; the runs owed are Groups
+[TT](docs/needs-checking/group-tt.md) to [UA](docs/needs-checking/group-ua.md). A tool whose code changed is
+DRAFT again until it is proved again; it still runs in a chat, saying DRAFT
+([D-249](docs/decisions/D-249.md)). What was found and not repaired is in rows 5b-2328 to 5b-2352, each with
+its issue.
+
+### Work that could have been lost or put in the wrong place
+
+- **Compare Models** could close a model somebody had open, without saving it; an open file is now compared
+  as it stands and stays open.
+- **After a Save As Heron itself made**, the next change was refused as if another model were in front.
+- **Set View Crop, Set Schedule Sorting, Set MEP Insulation, Fillet, Copy Routing Preferences and the
+  create tools for beam systems, property lines and pipe segments** left half a change, or took away what was
+  there, when Revit refused. Each now puts back what it found.
+- **Place Accessory on Run** cut a level pipe before it found that an upright valve does not fit. It asks first.
+- **Set View Workset Visibility** hid everything when a workset's name was typed wrongly.
+- **Add Project Parameter** could turn an instance parameter into a type parameter on every category.
+- **Exports to DWG, PDF, NWC and CSV** counted an old file as the new one; two views with one name wrote over
+  each other.
+
+### Answers that were wrong
+
+- **Levels, views, schedules and sheets:** a level holding only ducts or pipes read as empty; sheets counted as
+  views; each titleblock's hidden revision table counted as a schedule; one titleblock family in two sizes
+  counted as two. A redundant room is told apart from one not enclosed, and a cloud link reads as loaded.
+- **Checks on MEP:** a valve's or a unit's own insulation counted as blocking it; air terminals were followed
+  through a fan coil unit; an oval duct's velocity was worked out as a rectangle's.
+- **Loads and sprinklers:** the supply air is sized at the hour of the largest sensible heat, as the report says;
+  a room that fits the spacing exactly no longer gets extra heads. Loads already written into Spaces should
+  be worked out again.
+- **Families:** five wrong verdicts in Check Family Standards; Flex Family names the size that is out and by how
+  much; the family tools that work on one form take the
+  number Revit shows as well as the long id.
+
+### New tools, all DRAFT
+
+- Link display settings (Revit 2024 and later), gbXML export, sheet collections (2025 and later), panel
+  schedules edited, copy/monitored elements reported, views exported to DGN, DWF, STEP, STL, OBJ or SAT, fabrication parts
+  exported to PCF, members added to or taken out of an assembly, fabrication connections checked.
+- A **Navisworks model as a link** (2026 and later), copied sheets that bring their views (2023 and later), and a
+  **fire damper** job method.
+
+### In the chat and in Setup
+
+- **Replies arrive laid out**, a table on its own lines, and a Discard is never told as written.
+- **A tool asked for by its own name is that tool**, never a delete with a similar name.
+- **Run records say UTC** and show this PC's own time beside it.
+- **Setup** says so when Claude's settings file is held by another program, instead of stopping.
+- **Heron's guard refuses when it cannot start.** It let the edit through before.
+
+### Taken out
+
+- Four Python files nothing used - `heron_qa`, `heron_csharp`, `heron_apichanges`, `heron_packages` - and the
+  skill-finder helper ([D-251](docs/decisions/D-251.md), **Proposed**: the owner has not signed it yet).
+
+---
+
 ## v0.5.0 - 2026-12-04
 
 **The release that turns the owner's answers of 2026-12-03 into Heron, signs fresh proofs for 37 tools on

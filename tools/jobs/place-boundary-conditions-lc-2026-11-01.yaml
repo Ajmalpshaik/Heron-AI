@@ -21,7 +21,7 @@ model: "loads-kz scratch project (metric structural template) with B1, C1, C2, S
 defaults:
   write: true
   setup:
-    - select-by-category-name
+    - filter-elements-by-category
     - set-selection
 
 jobs:

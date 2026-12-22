@@ -107,7 +107,7 @@ PC where the Setup's *Add Heron to Claude Code* tick already added Heron, both w
 
 ## 3. Turning on changes
 
-Heron starts with every switch **off**, so it only reads. When you want it to change a model, press
+Heron starts with Changes, Admin and Publish **off**, so it only reads. When you want it to change a model, press
 **Settings** on the Heron tab:
 
 | Switch | Turn it on for |
@@ -116,6 +116,7 @@ Heron starts with every switch **off**, so it only reads. When you want it to ch
 | **Admin** | Project-wide settings, and a new family file |
 | **Publish** | Writing files outside the model - an export, a saved family |
 | **Ask to Keep** | Revit shows each change and asks **Keep** or **Discard** before it stays |
+| **Ask to Delete** | On at every Revit start: Revit asks *Delete N elements?* before anything a change deletes goes. Off, the chat asks you in words instead |
 | **Companion** | The Companion page, which shows what the chat is doing |
 
 Every change is **one entry in Revit's Undo list** - Ctrl+Z takes the whole of it back. Heron never

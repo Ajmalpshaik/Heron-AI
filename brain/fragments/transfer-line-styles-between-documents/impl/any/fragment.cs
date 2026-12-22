@@ -27,6 +27,11 @@
 // NO ElementId IS EVER TURNED INTO AN int - that value changed width at 2024.
 // Ids are compared with ElementId.InvalidElementId and resolved with
 // GetElement, which reads the same on every release.
+//
+// VERSION 2 (2026-12-21) - THE SOURCE IS NEVER A LINK, AND NEVER A GUESS. Same
+// code as TRANSFER_OBJECT_STYLES_BETWEEN_DOCUMENTS version 2 (row 5b-1342).
+// Version 1 took the LAST open project whose title contained the text, without
+// a word when several did, and a loaded link was taken like any open project.
 
 var created = new List<string>();
 var clashed = new List<string>();
@@ -38,22 +43,47 @@ string filterText = (nameContains ?? "").Trim();
 
 Document source = null;
 var openTitles = new List<string>();
+var exact = new List<Document>();
+var partial = new List<Document>();
+Func<string, string> bare = text =>
+{
+    var t = (text ?? "").Trim();
+    return t.EndsWith(".rvt", StringComparison.OrdinalIgnoreCase) ? t.Substring(0, t.Length - 4) : t;
+};
 foreach (Document candidate in app.Documents)
 {
     if (candidate == null || candidate.IsFamilyDocument) continue;
+    // A LINKED model is in app.Documents too, under its own title, and is
+    // never a source here.
+    bool linked = false;
+    try { linked = candidate.IsLinked; } catch { }
+    if (linked) continue;
     string title = "";
     try { title = candidate.Title ?? ""; } catch { }
     openTitles.Add(title);
     if (candidate.Equals(doc)) continue;
-    if (wantedTitle.Length > 0 &&
-        title.IndexOf(wantedTitle, StringComparison.OrdinalIgnoreCase) >= 0)
-        source = candidate;
+    if (wantedTitle.Length == 0) continue;
+    if (bare(title).Equals(bare(wantedTitle), StringComparison.OrdinalIgnoreCase))
+        exact.Add(candidate);
+    else if (title.IndexOf(wantedTitle, StringComparison.OrdinalIgnoreCase) >= 0)
+        partial.Add(candidate);
 }
+if (exact.Count == 1) source = exact[0];
+else if (exact.Count == 0 && partial.Count == 1) source = partial[0];
 
 var sourceLines = source == null ? null : Category.GetCategory(source, BuiltInCategory.OST_Lines);
 var hereLines = Category.GetCategory(doc, BuiltInCategory.OST_Lines);
 
-if (source == null)
+if (source == null && exact.Count + partial.Count > 1)
+{
+    var named = new List<string>();
+    foreach (var d in exact) { try { named.Add(d.Title); } catch { } }
+    foreach (var d in partial) { try { named.Add(d.Title); } catch { } }
+    refused = "'" + sourceDocumentTitle + "' matches " + named.Count + " open projects - " +
+              string.Join(", ", named.ToArray()) + " - and nothing was copied. Give the source's " +
+              "whole title.";
+}
+else if (source == null)
 {
     refused = "No open project matching '" + sourceDocumentTitle + "'. Both projects have to be open " +
               "in the same Revit - open now: " + string.Join(", ", openTitles.ToArray()) + ".";

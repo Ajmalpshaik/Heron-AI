@@ -19,6 +19,13 @@
 // had a lookup table is legitimate, so the manager is created rather than
 // refused - and that is said out loud, because gaining a table is a bigger
 // change than gaining a row.
+//
+// VERSION 2 (2026-12-21) - THE CSV'S FILE NAME IS THE TABLE'S NAME. Revit names
+// the table after the file and takes no other name, so a `tableName` the file
+// does not carry made a SECOND table and left the one meant as it was, while
+// this read that one before and after and answered "'X' imported ... 9 row(s)
+// before, 9 after" (measured 2026-09-16, see tests/cases.yaml). It is refused
+// now, before anything is touched.
 
 var findings = new List<string>();
 var imported = false;
@@ -43,21 +50,34 @@ else if (wantedCsv.Length == 0)
 }
 else
 {
-    // The name Revit will use is the CSV's filename unless one is given.
+    // The name Revit will use is the CSV's filename, whatever is given.
+    var slash = wantedCsv.LastIndexOfAny(new char[] { '\\', '/' });
+    var leaf = slash >= 0 ? wantedCsv.Substring(slash + 1) : wantedCsv;
+    var dot = leaf.LastIndexOf('.');
+    var fileTable = dot > 0 ? leaf.Substring(0, dot) : leaf;
+
     var wantedTable = (tableName ?? "").Trim();
-    if (wantedTable.Length == 0)
-    {
-        var slash = wantedCsv.LastIndexOfAny(new char[] { '\\', '/' });
-        var leaf = slash >= 0 ? wantedCsv.Substring(slash + 1) : wantedCsv;
-        var dot = leaf.LastIndexOf('.');
-        wantedTable = dot > 0 ? leaf.Substring(0, dot) : leaf;
-    }
+    if (wantedTable.EndsWith(".csv", StringComparison.OrdinalIgnoreCase))
+        wantedTable = wantedTable.Substring(0, wantedTable.Length - 4);
+    if (wantedTable.Length == 0) wantedTable = fileTable;
 
     FamilySizeTableManager manager = null;
-    try { manager = FamilySizeTableManager.GetFamilySizeTableManager(doc, doc.OwnerFamily.Id); }
-    catch (Exception) { manager = null; }
+    var nameDiffers = wantedTable != fileTable;
+    if (nameDiffers)
+    {
+        // VERSION 2: see the header.
+        problem = string.Format("Revit names a lookup table after its CSV file, so this file would "
+            + "make or replace the table '{0}', not '{1}'. Rename the file to '{1}.csv', or leave "
+            + "tableName out to write '{0}'.", fileTable, wantedTable);
+        findings.Add(problem + " No table was touched.");
+    }
+    else
+    {
+        try { manager = FamilySizeTableManager.GetFamilySizeTableManager(doc, doc.OwnerFamily.Id); }
+        catch (Exception) { manager = null; }
+    }
 
-    if (manager == null)
+    if (manager == null && !nameDiffers)
     {
         // See the header - a first import is legitimate.
         try

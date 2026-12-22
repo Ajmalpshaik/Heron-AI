@@ -78,7 +78,7 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 
 import heron_flags as FLG                                      # noqa: E402
 
-# D-05's table, as heron_fragment.py and heron_packages.py carry it. An
+# D-05's table, as heron_fragment.py carries it. An
 # unlisted release is an error, never a guess.
 REVIT_VERSIONS = ("2020", "2021", "2022", "2023", "2024", "2025", "2026",
                   "2027")
@@ -259,7 +259,7 @@ def main(argv):
     print("=" * 72)
 
     server = {"name": "heron", "version": "0.4.0", "needs_addin": "0.4",
-              "command": "python mcp/server/heron_server.py"}
+              "command": "python mcp/server/heron_mcp_server.py"}
     signed = {"by": "ajmal", "at": "2026-09-14T12:00Z"}
 
     answer = register(server, addins={"2024": "0.4.0", "2025": "0.4.1"},

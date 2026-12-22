@@ -322,6 +322,19 @@ namespace Heron.Installer.TestHost
                           "and it points at the network rather than at Heron: " + why);
                 }
 
+                // THE CHECKSUM LIST REFUSED, THE PRODUCT NOT. Until 2026-12-21
+                // this said the release "published no checksums.txt" and sent
+                // a modeller behind a firewall looking for another release.
+                release.Forbid(ReleaseAssets.ChecksumsName);
+                using (var download = new ReleaseDownload(release.BaseUrl, work, 30))
+                {
+                    string why;
+                    check(download.Folder(product, "2024", out why) == null,
+                          "a checksum list the network refuses installs nothing");
+                    check(names(why, new[] { ReleaseAssets.ChecksumsName, "firewall", "IT" }),
+                          "and the network is named, not the release: " + why);
+                }
+
                 using (var download = new ReleaseDownload("http://127.0.0.1:1/nothing",
                                                           work, 30))
                 {

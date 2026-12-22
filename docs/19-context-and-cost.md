@@ -112,7 +112,8 @@ Tracked as [Q-30](OPEN-QUESTIONS.md).
 > One provider adapter is built and unused: `heron_provider.py` (DRAFT)
 > talks to a local Ollama on `127.0.0.1` only, nothing in `brain/` or `mcp/server/` imports it, and it
 > has not met a provider ([37](37-the-provider-adapter.md), NEEDS-CHECKING
-> [K3](needs-checking/group-k.md)).
+> [K3](needs-checking/group-k.md)). **2026-11-24:** the router and the adapter were retired and their
+> code removed by [D-198](decisions/D-198.md); which model, and the fallback, are the host's alone.
 
 **[NOTE]** Whatever is chosen, never hard-code model identifiers in agent definitions. Models change
 faster than architectures. Declare *"this needs strong reasoning"*, and resolve it in one place.
@@ -200,8 +201,8 @@ added later. If step 4 is ever reached for *"select all ducts"* after the first 
 >   ([D-01](DECISIONS.md#d-01--execution-host-claude-code-plugin),
 >   [D-58](DECISIONS.md#d-58--heron-measures-what-it-can-see-and-the-cost-meter-belongs-to-the-host)).
 >
-> Step 2 runs in one tool call: the declared words of a PROVEN capability, with every value given
-> ([04 §8.5](04-heron-mcp.md#85-one-request-fewer-turns--built-2026-09-30)). How often a request was
+> Step 2 runs in one tool call: a card's exact declared words, with every value given, whatever
+> its status ([D-249](decisions/D-249.md), [04 §8.5](04-heron-mcp.md#85-one-request-fewer-turns--built-2026-09-30)). How often a request was
 > answered with no model needed is measured by `tools/measure-routes.py`.
 
 The order as it runs, in `find` in [`heron_retrieve.py`](../brain/heron_retrieve.py) and the doors' one-call
@@ -212,7 +213,7 @@ flowchart TD
     W(["<b>The modeller's words</b>, passed on by the host"])
     F["<b>1 · Filter first</b><br/>this Revit release and this scope only<br/>a question is never offered a change — D-128"]
     I{{"2 · Are these a fragment's exact declared words?"}}
-    RUN["<b>Runs in this one call</b> — no model call<br/>only a PROVEN fragment, with every value given"]
+    RUN["<b>Runs in this one call</b> — no model call<br/>any live card, with every value given — D-249"]
     C{{"3 · Were these words resolved before?"}}
     CAND["<b>A candidate, never a decision</b> — D-61"]
     S["<b>4 · Word match and nearness, fused</b><br/>both built in"]
@@ -221,7 +222,7 @@ flowchart TD
     W --> F --> I
     I -->|"yes"| RUN
     I -->|"no"| C
-    RUN -.->|"a DRAFT, or a value missing"| H
+    RUN -.->|"a value missing"| H
     C -->|"yes"| CAND
     C -->|"no"| S
     CAND --> H
@@ -245,8 +246,8 @@ flowchart TD
 The modeller's words, passed on by the host
 1. Filter first: this Revit release and this scope only; a question is never offered a change (D-128)
 2. A fragment's exact declared words?
-     yes -> runs in this one call, no model call - only a PROVEN fragment, with every value given
-            (a DRAFT, or a value missing: back to the host as a candidate)
+     yes -> runs in this one call, no model call - any live card, with every value given (D-249)
+            (a value missing: back to the host as a candidate)
      no  -> 3
 3. These words resolved before?
      yes -> a candidate, never a decision (D-61) -> back to the host
@@ -285,7 +286,7 @@ of phrases recur constantly, so hit rates should be high.
 > A card's parse is kept until its bytes change
 > ([04 §8.5](04-heron-mcp.md#85-one-request-fewer-turns--built-2026-09-30)). The add-in's compile cache
 > is keyed by the fragment's source. The event bus exists as a module,
-> `heron_events.py`, and no cache listens to it.
+> `heron_events.py`, and no cache listens to it. *(Retired 2026-11-24 by [D-198](decisions/D-198.md).)*
 
 ---
 

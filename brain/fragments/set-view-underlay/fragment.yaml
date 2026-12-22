@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-VIE-013
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,12 @@ semantic-identity: "show me the floor below while i work on this plan"
 kind: action
 domain: revit.views
 capability: SET_VIEW_UNDERLAY
-version: 1
+# VERSION 2 (2026-12-22): "turn the underlay off" can be asked. Clearing is both
+# levels null, and version 1's contract demanded both, so the binder refused the
+# call. Both may now be left out, `lookingDown` too (down, Revit's own default),
+# and the top level is read back beside the base. The proof below is version 1's.
+# NOT RUN.
+version: 2
 source: OFFICIAL
 risk: MODIFY
 
@@ -46,18 +51,26 @@ contract:
     - name: views
       type: IList<View>
       source: request
-    # Both null clears the underlay. Passed as objects, never ids, so no
-    # ElementId has to be constructed (D-05).
+    # The lowest level shown, by name. Leave BOTH levels out to turn the underlay
+    # off; one without the other is refused.
+    # HISTORY: passed as objects, never ids, so no ElementId has to be
+    # constructed (D-05).
     - name: baseLevel
       type: Level
       source: request
+      optional: true
+    # The highest level shown, by name - the same level as the base for one floor.
     - name: topLevel
       type: Level
       source: request
-    # true looks down at what is below, false looks up at what is above.
+      optional: true
+    # true looks down at what is below, false looks up at what is above. Left
+    # out, down.
     - name: lookingDown
       type: bool
       source: request
+      optional: true
+      absent: "true"
   provides:
     - name: changed
       role: result

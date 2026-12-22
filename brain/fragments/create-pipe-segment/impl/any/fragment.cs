@@ -28,6 +28,17 @@
 // EVERY SIZE IS MADE usedInSizeLists AND usedInSizing. A size that is neither
 // sits in the table and never reaches the pipe tool, which looks like the
 // segment failed to take.
+//
+// VERSION 2 (2026-12-21):
+//   A NUMBER IS READ WITH A DOT, WHATEVER THE PC'S LANGUAGE. Version 1 read
+//   addSizes and roughness in the machine's own format, and where Windows uses
+//   a comma for decimals the dot is a thousands mark - "22.22x1.14" became a
+//   2222 mm pipe with a 114 mm wall, taken without a word.
+//   "NOTHING was created" IS TRUE. A new schedule is made before the segment,
+//   so when no size was left, or Revit refused the segment or its name, the
+//   schedule - or a segment under Revit's own name - stayed in the project
+//   behind that sentence. It is all in one SubTransaction now, taken back
+//   unless the segment stands, and the counts then say 0.
 
 var findings = new List<string>();
 var alreadyThere = new List<string>();
@@ -165,6 +176,14 @@ ElementId scheduleId = null;
 var scheduleCreated = "";
 var roughnessSet = "";
 
+// Everything made from here on stands or goes together. See version 2 above.
+SubTransaction attempt = null;
+if (proceed)
+{
+    attempt = new SubTransaction(doc);
+    attempt.Start();
+}
+
 if (proceed)
 {
     var wantedSchedule = (scheduleName ?? "").Trim();
@@ -202,6 +221,10 @@ if (proceed)
 }
 
 var sizes = new List<MEPSize>();
+
+// A dot is the decimal mark on every PC. See version 2 above.
+var numberStyle = System.Globalization.NumberStyles.Float;
+var invariant = System.Globalization.CultureInfo.InvariantCulture;
 
 // REPLACE EXISTS BECAUSE A METRIC CATALOG SHARES NO SIZE WITH AN IMPERIAL
 // ONE. Adding EN 12735's 12 mm to a table of imperial ODs makes a segment
@@ -259,8 +282,8 @@ if (proceed && (addSizes ?? "").Trim().Length > 0)
         }
 
         double odMm, wallMm;
-        if (!double.TryParse(parts[0].Trim(), out odMm)
-            || !double.TryParse(parts[1].Trim(), out wallMm))
+        if (!double.TryParse(parts[0].Trim(), numberStyle, invariant, out odMm)
+            || !double.TryParse(parts[1].Trim(), numberStyle, invariant, out wallMm))
         {
             rejected.Add(string.Format("'{0}' has a number that could not be read", entry));
             continue;
@@ -322,7 +345,7 @@ if (proceed)
                 else
                 {
                     double mm;
-                    if (double.TryParse(wantedRoughness, out mm) && mm >= 0)
+                    if (double.TryParse(wantedRoughness, numberStyle, invariant, out mm) && mm >= 0)
                     {
                         made.Roughness = mm / 304.8;
                         roughnessSet = string.Format("{0:0.#####} (as given)", mm);
@@ -348,6 +371,23 @@ if (proceed)
         problem = error.Message;
         findings.Add(string.Format("The segment could not be created: {0}", error.Message));
     }
+}
+
+// NO SEGMENT, NO LEFTOVERS - the schedule made for it goes back too.
+if (attempt != null)
+{
+    if (createdId != null) attempt.Commit();
+    else
+    {
+        if (attempt.HasStarted() && !attempt.HasEnded()) attempt.RollBack();
+        scheduleCreated = "";
+        roughnessSet = "";
+        sizesCopied = 0;
+        sizesAdded = 0;
+        relabelled = 0;
+        sizes.Clear();
+    }
+    attempt.Dispose();
 }
 
 if (createdId != null)

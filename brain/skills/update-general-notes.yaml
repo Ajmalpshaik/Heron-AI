@@ -33,11 +33,6 @@ purpose: |
   as a PROVEN one does - a status is a label (D-249) - and its answer says
   DRAFT.
 
-  WHICH DOOR STEP 4 GOES THROUGH IS EDIT_TEXT_VALUES' STATUS, and the list
-  served after this method says it - never this text. PROVEN there, step 4
-  goes through revit_change. DRAFT there, see IF THE EDIT IS EVER DRAFT AGAIN
-  at the end of the steps.
-
   THE CHAIN NAMES THE LAST RUN. Every run, step 2's read included, becomes
   what the chain carries, so expect_from="filter-elements-by-category" sent
   after step 2 is refused as chain_mismatch. Collect again - step 1 again -
@@ -99,9 +94,8 @@ purpose: |
 
   4. EDIT_TEXT_VALUES, field=Text - THE CHANGE, on notes collected again
      after the read (THE CHAIN NAMES THE LAST RUN, above).
-     -> EDIT_TEXT_VALUES (DRAFT again since version 12, 2026-12-20 - IF THE EDIT IS STILL DRAFT
-        AGAIN, below), field=Text, with one of the two modes that change
-        wording:
+     -> EDIT_TEXT_VALUES (DRAFT - see WHILE A CARD HERE IS DRAFT, below),
+        field=Text, with one of the two modes that change wording:
           replace  text=<the old words, as step 2 showed them>,
                    replacement=<the new words>. Safe across every note of
                    the view: a note without those words is left untouched.
@@ -131,33 +125,19 @@ purpose: |
      * The agreed wording and every list the same is done. Anything else is
        told to the modeller; one Undo in Revit puts the note back, or a list
        that came back wrong is set again with
-       -> EDIT_TEXT_VALUES (DRAFT, version 12) mode format, text="numbers 1-8" for
+       -> EDIT_TEXT_VALUES (DRAFT) mode format, text="numbers 1-8" for
           paragraphs 1 to 8 (FRAGMENT-ISSUES row 5b-737, not run in Revit).
 
-  IF THE EDIT IS EVER DRAFT AGAIN - as both cards were when this method was
-  written, 2026-10-17. A card leaves DRAFT only when Ajmal PS signs its proof:
-  FRAGMENT-ISSUES row 5b-520 (pull request #570) left two proof drafts, and
-  row 5b-737 (#586) widened both cards the same day. Then revit_change still
-  runs step 4, as a PROVEN one (D-249). The command line's try-once is still
-  there too, behind its own Keep or Discard box (D-119), and only when the
-  modeller asks for it (D-122):
-
-
-    python mcp/client/heron_bridge_client.py try-once edit-text-values
-      --set field=Text --set mode=replace --set text=<old> --set replacement=<new>
-
-  On the model in front - no save first unless the owner turned "Save before
-  unproven tools" on (D-121, D-248) - with the view or legend showing, so the
-  modeller sees what changed before choosing. Nothing stays unless they press Keep. A version
-  kept once is not run again, and a kept run is not a proof: the card is
-  PROVEN only when it is signed. TRY-ONCE EDITS WHAT IS SELECTED IN REVIT
-  (read from the code, not yet run): it starts a clean chain and takes no
-  expect_from, so the notes are
-  selected first - for a replace, step 1 again and then SET_SELECTION
-  through revit_show with expect_from="filter-elements-by-category"; for a
-  set, the one note alone - FILTER_ELEMENTS_BY_ID elementIds=<its id from
-  step 2> and then SET_SELECTION with expect_from="filter-elements-by-id",
-  or clicked by the modeller.
+  WHILE A CARD HERE IS DRAFT nothing in the steps changes: revit_change runs
+  it as it runs a PROVEN one (D-249), the wait for a saved model is gone
+  (D-250 ended D-121's), and the answer says DRAFT. A card is PROVEN only when
+  Ajmal PS signs its proof - FRAGMENT-ISSUES row 5b-520 (pull request #570)
+  tells how these two cards were drafted - and a run the modeller keeps is
+  not a proof. The command line's try-once
+  is still there (D-119), for when the modeller asks for it by name. It edits
+  what is SELECTED in Revit (read from the code, not yet run), so the notes
+  are selected first, by the modeller or
+  -> SET_SELECTION (PROVEN) through revit_show, naming the find before it.
 
 
   4. REPORT TO THE MODELLER

@@ -41,12 +41,6 @@ positive:
       which the run reads as no filter - and found is the types whose type
       name carries Damper
 
-  - given: categories null and both name filters empty
-    expect: >
-      every element type in the document, with scanned equal to found. That is
-      the honest answer to "what types are in this model" and the reason null
-      is allowed rather than refused
-
 negative:
   - given: >
       somebody who meant "all the 600x600 diffusers on this drawing" and got
@@ -65,13 +59,16 @@ negative:
       beside a scanned of zero would mean the collector never ran, and the two
       must be tellable apart
 
+  # ROWS 112 and 121. Two cases here said categories left null and expected
+  # every type in the document - a case the binder makes unreachable. An empty
+  # list is refused before this code runs.
   - given: >
-      categories left null on a request that meant one category, on a project
-      template carrying several thousand types
+      categories empty, both name filters empty, on a project template carrying
+      several thousand types
     expect: >
-      the WHOLE type table comes back. This is the failure the reported count
-      exists to make visible - a rename batch aimed at one category reaching
-      everything, with the number as the only warning
+      refused before anything is scanned - "No categories were named. Separate
+      them with commas" - and no type handed on. A rename batch aimed at one
+      category must never reach the whole type table
 
   - given: >
       typeNameContains set to a string that matches nothing, on a category that

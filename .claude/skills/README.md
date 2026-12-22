@@ -16,6 +16,11 @@ no individual, and assume no knowledge of any other project.
 | [heron-session](heron-session/SKILL.md) | **Hooks, not a document.** At every session start, one line: where the branch stands against `origin/main`, how many fragments are PROVEN and DRAFT, and - on any system but Windows - that no Revit can be reached and Heron serves only its library tools. Before a pull request is merged or marked ready, fetches `origin/main` and tells the AI which commits the branch does not have. Before a prompt marked LOCAL, in a cloud container, one line telling the AI to say so and stop. **Advice only — none ever blocks.** Wired from [`../settings.json`](../settings.json) like the guard. Also the diary every Heron hook writes one line per decision to, outside the repository, and `tools/hook-report.py` to read it |
 | [heron-ship](heron-ship/SKILL.md) | **What to run before pushing, in what order, and which failures are the machine rather than the change** — stating a change's intent and its before/after evidence, the four gates you run and **every gate CI's `gates` job decides on** (listed in [`../../.github/workflows/gates.yml`](../../.github/workflows/gates.yml) - no count is typed here), the reports whose findings are questions, the checker whose exit code follows the unfinished list, and the checks that need something this container has not got - a tool, a store or the whole git history |
 
+**`heron-ship` and `fragment-proving` are each a short page with files beside it.** `SKILL.md` holds the order,
+the rules and every *never*, because it is read whole each time the skill loads; the long cases - what was
+measured, what it cost - stand in the files beside it, and `SKILL.md` says when to read each. A new case goes in
+the file beside, its rule in `SKILL.md`.
+
 ## What belongs here
 
 A rule that is **specific to Heron** and would otherwise have to be rediscovered — the kind of thing
@@ -39,7 +44,6 @@ an agent already specified in [the registry](../../docs/28-agent-registry.md):
 
 | Agent | For | Registry |
 |---|---|---|
-| `skill-finder` | Finding which skill applies, and saying when none does | `HERON-RAG-SMT-005`, `HERON-RAG-RNK-006` |
 | `skill-author` | Writing a new skill, once nothing existing covers it | none - `HERON-FRG-CRE-007`, which it once claimed, is `heron-fragment-author` below |
 | `skill-maintainer` | Correcting one that has drifted from the code | `HERON-FRG-EVO-005`, `HERON-FRG-UPD-008` |
 | `skill-recorder` | Capturing what a session learned, before it is lost | `HERON-LRN-EXT-003` |
@@ -54,7 +58,9 @@ they may call. **Every agent file here has a copy for a second host in `.codex/a
 `tests/test_host_agents.py` fails until name, description and body agree - an edit to one is made to
 both, by hand, because nothing generates either.
 
-Finding and selecting a skill is **retrieval** - the read half, and part of RAG. Creating, updating and
+Finding and selecting a skill is **retrieval** - the read half, and part of RAG. **The host does it by itself**: it
+puts every skill's name and description in the chat and opens the one that fits. A `skill-finder` agent did it
+until 2026-12-22, when [D-251](../../docs/decisions/D-251.md) took it out. Creating, updating and
 recording one is the **knowledge lifecycle** - the write half, and not RAG. The vector index belongs to
 the read half only, and is deliberately not built yet: with this few skills, matching on the frontmatter
 description finds the right one exactly, and [Golden Rule 11](../../docs/14-golden-rules.md) keeps the

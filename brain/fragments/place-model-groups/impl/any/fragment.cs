@@ -6,8 +6,13 @@
 // A MODEL GROUP TYPE BY ITS BROWSER NAME. A detail group belongs to a view and
 // is refused by name rather than placed somewhere it cannot be seen.
 //
-// X AND Y ON THE PLAN, Z ABOVE THE LEVEL. The level's elevation is added here,
+// X AND Y ON THE PLAN, Z ABOVE THE LEVEL. The level's height is added here,
 // and each copy's level and offset are READ BACK from Revit afterwards.
+//
+// VERSION 2 (2026-12-21) - THE LEVEL'S HEIGHT IN THE MODEL, ProjectElevation.
+// Version 1 added Level.Elevation, the number the level type shows. Where that
+// is measured from the survey point - a level reading 100000 - every group went
+// in that far above its level.
 
 var placed = new List<Element>();
 var refused = new List<string>();
@@ -56,7 +61,7 @@ else
     {
         index++;
         if (point == null) { refused.Add("Point " + index + " was empty - skipped."); continue; }
-        var at = new XYZ(point.X, point.Y, level.Elevation + point.Z);
+        var at = new XYZ(point.X, point.Y, level.ProjectElevation + point.Z);
         try
         {
             var group = doc.Create.PlaceGroup(at, groupType);

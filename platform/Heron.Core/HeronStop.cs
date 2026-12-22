@@ -15,9 +15,9 @@ namespace Heron.Core
     ///
     /// WHAT IT IS FOR. The user is watching Revit, sees Heron start doing
     /// something they did not mean, and needs it to stop NOW - without
-    /// finding the chat window, composing a sentence, and waiting for a
-    /// model that is mid-operation to come back and read it. The ribbon
-    /// button is in front of them and takes one click.
+    /// waiting for a model that is mid-operation to come back. It was a ribbon
+    /// button first; that went on 2026-09-06 (D-46), and since D-129 the chat's
+    /// own stop sets it (the last paragraph below).
     ///
     /// WHAT IT HONESTLY CANNOT DO. It cannot interrupt a Revit API call that
     /// has already begun. Revit runs the operation on its own thread and does
@@ -34,8 +34,7 @@ namespace Heron.Core
     /// the stop exists for a situation happening right now, and a flag left
     /// on disk from a bad afternoon three weeks ago would surface as Heron
     /// mysteriously refusing to work, with no memory of why. Restarting Revit
-    /// is a bigger, clearer reset than the button, and the user knows they
-    /// did it.
+    /// is a big, clear reset, and the user knows they did it.
     ///
     /// AND THAT DISAGREED WITH docs/21 section 4, whose third requirement was
     /// a stop that "does not quietly resume on the next request or after a

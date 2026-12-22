@@ -3,6 +3,12 @@
 // leaves `created`, `refused`, `unbounded`, `untagged`, `pointsRefused`,
 // `refusedPoints` and `notKept` behind.
 //
+// VERSION 6 (2026-12-21) - AN EMPTY NAME KEEPS ITS PLACE. `names` "Office,,Store"
+// for three areas says "leave the second as Revit has it", as the card
+// promises; versions 3 to 5 dropped the empty value, so Store went on the
+// SECOND area and the third kept Revit's name. The same for `numbers`. Empty
+// values at the END still say nothing.
+//
 // VERSION 5 (2026-12-04) - rows 5b-1363 and 5b-1365: the two findings on
 // spaces placed without tags name TAG_ELEMENTS_IN_VIEW, the live tag tool;
 // they named TAG_ROOMS, retired into it on 2026-11-01. Words only.
@@ -167,12 +173,15 @@ var level = levelId == null || levelId == ElementId.InvalidElementId ? null : do
 var phase = phaseId == null || phaseId == ElementId.InvalidElementId ? null : doc.GetElement(phaseId) as Phase;
 
 // VERSION 3. Names and numbers in point order, for areas; "none" or empty is
-// none, which leaves Revit's.
+// none, which leaves Revit's. VERSION 6: an empty value between two commas is
+// kept, so the values after it stay with their own points.
 Func<string, List<string>> commaList = text =>
 {
     var whole = (text ?? "").Trim();
     if (whole.Length == 0 || string.Equals(whole, "none", StringComparison.OrdinalIgnoreCase)) return new List<string>();
-    return whole.Split(',').Select(each => each.Trim()).Where(each => each.Length > 0).ToList();
+    var each = whole.Split(',').Select(value => value.Trim()).ToList();
+    while (each.Count > 0 && each[each.Count - 1].Length == 0) each.RemoveAt(each.Count - 1);
+    return each;
 };
 var nameList = commaList(names);
 var numberList = commaList(numbers);
@@ -252,14 +261,14 @@ else if (wantAreas)
 
             // Name and number in point order, READ BACK: one that does not
             // read as given undoes the call (below).
-            if (i < nameList.Count)
+            if (i < nameList.Count && nameList[i].Length > 0)
             {
                 var named = made.get_Parameter(BuiltInParameter.ROOM_NAME);
                 if (named != null && !named.IsReadOnly) named.Set(nameList[i]);
                 if (named == null || named.AsString() != nameList[i])
                     wrongLabel.Add(label + " did not take the name '" + nameList[i] + "'");
             }
-            if (i < numberList.Count)
+            if (i < numberList.Count && numberList[i].Length > 0)
             {
                 made.Number = numberList[i];
                 if (made.Number != numberList[i])

@@ -261,23 +261,25 @@ contract:
     - name: level
       type: Level
       source: request
-    # VERSION 3. Millimetres above the level - "900" - or BLANK for version
-    # 2's behaviour: the sill left as Revit placed it, and only read. A string
-    # so that blank can mean "not asked". NOT marked `optional: true`, because
-    # nothing would honour it: the add-in refuses any `source: request` need
-    # that arrives with no value unless it is a bool (FRAGMENT-ISSUES 5b-227
-    # and 5b-252). Send it, blank or not.
+    # Millimetres above the level - "900" - or BLANK: the sill left as Revit
+    # places it. Send it, blank or not.
+    # HISTORY. VERSION 3. Millimetres above the level - "900" - or BLANK for
+    # version 2's behaviour: the sill left as Revit placed it, and only read.
+    # A string so that blank can mean "not asked". NOT marked `optional:
+    # true`, because nothing would honour it: the add-in refuses any `source:
+    # request` need that arrives with no value unless it is a bool
+    # (FRAGMENT-ISSUES 5b-227 and 5b-252).
     - name: sillHeight
       type: string
       source: request
-    # VERSION 4. Degrees, turned anticlockwise in plan from the way the family
-    # is drawn - "90" - for a family in a floor, a ceiling or a roof: one for
-    # every point, or one per point with semicolons between. BLANK places it
-    # with its own X along east and leaves it as Revit puts it. A door, a
-    # window or anything else in a wall turns with its wall, so a rotation
-    # other than 0 for one is refused before anything is placed. A string
-    # like sillHeight, so blank can mean "not asked" - and sent, blank or not,
-    # for the same reason (5b-227, 5b-252).
+    # Degrees, turned anticlockwise in plan from the way the family is drawn -
+    # "90" - for a family in a floor, a ceiling or a roof: one for every
+    # point, or one per point with semicolons between. BLANK places it with
+    # its own X along east and leaves it as Revit puts it. A door, a window or
+    # anything else in a wall turns with its wall, so a rotation other than 0
+    # for one is refused before anything is placed. Send it, blank or not.
+    # HISTORY. VERSION 4. A string like sillHeight, so blank can mean "not
+    # asked" - and sent, blank or not, for the same reason (5b-227, 5b-252).
     - name: rotation
       type: string
       source: request

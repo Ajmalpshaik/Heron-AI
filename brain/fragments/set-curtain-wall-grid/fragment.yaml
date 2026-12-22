@@ -20,7 +20,8 @@ capability: SET_CURTAIN_WALL_GRID
 # pulled "select every wall of type Curtain Wall" here (5b-329).
 # SIGNED 2026-10-06 by Ajmal PS on the run in Project2 below. It read Revit's
 # layout value 1 back as Fixed Distance, both ways; values 3 and 5 - Maximum and
-# Minimum Spacing - have still not been read back by any proof.
+# Minimum Spacing - were read back later, on Revit 2020, on a curtain system
+# type (NEEDS-CHECKING Group JP, JP2).
 # VERSION 3 (2026-10-29, on the owner's yes in the chat that day - "build the
 # three widenings too" - to the facade plan's "Waiting for the owner's word";
 # that plan was retired 2026-12-03 (WN-35), the facade method holds its routes): a CURTAIN SYSTEM TYPE too, the type Curtain
@@ -178,15 +179,18 @@ contract:
   needs:
     - name: doc
       type: Document
-    # A curtain wall TYPE BY NAME - "Curtain Wall: Storefront", or "Storefront"
-    # when no other wall type is called that - or, since version 3, a curtain
-    # SYSTEM type: "Curtain System: Heron JM 1500". A STRING, matched in the
-    # fragment among wall types and curtain system types by the add-in's own
-    # rule (D-54) - the name exactly, or "Family: Type" - because the add-in
-    # has no binder for a curtain system type; CREATE_CURTAIN_SYSTEM matches
-    # its own the same way. A bare name both kinds share is refused naming
-    # both; a basic or stacked wall type is refused here, by name. The same
-    # need name as version 2, so its proof's values still bind. NOT
+    # A curtain wall TYPE BY NAME - "Curtain Wall: Storefront", or
+    # "Storefront" when no other wall type is called that - or a curtain
+    # SYSTEM type: "Curtain System: Heron JM 1500". A bare name both kinds
+    # share is refused naming both; a basic or stacked wall type is refused
+    # here, by name.
+    # HISTORY. A curtain wall TYPE BY NAME - "Curtain Wall: Storefront", or
+    # "Storefront" when no other wall type is called that - or, since version
+    # 3, a curtain SYSTEM type: A STRING, matched in the fragment among wall
+    # types and curtain system types by the add-in's own rule (D-54) - the
+    # name exactly, or "Family: Type" - because the add-in has no binder for a
+    # curtain system type; CREATE_CURTAIN_SYSTEM matches its own the same way.
+    # The same need name as version 2, so its proof's values still bind. NOT
     # `wallType`: CREATE_WALL takes that name, and a proof that draws the wall
     # first binds every writing step from one set of values - the two would be
     # forced to be the same type.
@@ -199,29 +203,32 @@ contract:
     # system type, grid 1 layout, grid 1 spacing, grid 2 layout, grid 2
     # spacing. A key left out is left as it was. Layouts: none, fixed
     # distance, maximum spacing, minimum spacing (fixed number is refused -
-    # see the purpose). Spacings: millimetres, digits only.
-    #
-    # VERSION 4: MAY BE LEFT OUT, for a call that sets only mullions. Left out
-    # it is read as ";" - the binder's own reading of an empty table - and the
-    # grid is left exactly as it is; `grid` and `mullions` both left out is
-    # refused, "Nothing was named to change".
+    # see the purpose). Spacings: millimetres, digits only. It may be left out
+    # for a call that sets only mullions, and the grid is left exactly as it
+    # is. `grid` and `mullions` both left out is refused, "Nothing was named
+    # to change".
+    # HISTORY. VERSION 4: MAY BE LEFT OUT, for a call that sets only mullions.
+    # Left out it is read as ";" - the binder's own reading of an empty table
+    # - and the grid is left exactly as it is;
     - name: grid
       type: IDictionary<string, string>
       source: request
       optional: true
       absent: ';'
-    # VERSION 4, from SET_CURTAIN_WALL_MULLIONS - its `mullions`, word for
-    # word. Position=mullion type, SEMICOLONS between - "vertical interior=
+    # Position=mullion type, SEMICOLONS between - "vertical interior=
     # Rectangular Mullion: 50 x 150mm; horizontal border 2=none". Positions:
     # vertical interior, vertical border 1, vertical border 2, horizontal
     # interior, horizontal border 1, horizontal border 2 - and, for a curtain
     # system type, grid 1 interior, grid 1 border 1, grid 1 border 2 and the
     # same three for grid 2. A position left out keeps what it has; "none"
     # takes its mullions off; a blank is refused. A mullion type is "Family:
-    # Type" or the bare type name when unique, compared exactly. A mullion
-    # type's name cannot hold a semicolon - Revit forbids one in any type name
-    # - so the separator never cuts a name in two. Left out (";", an empty
-    # table) the mullions are left exactly as they are.
+    # Type" or the bare type name when unique, compared exactly. Left out, the
+    # mullions are left exactly as they are.
+    # HISTORY. VERSION 4, from SET_CURTAIN_WALL_MULLIONS - its `mullions`,
+    # word for word. A mullion type's name cannot hold a semicolon - Revit
+    # forbids one in any type name - so the separator never cuts a name in
+    # two. Left out (";", an empty table) the mullions are left exactly as
+    # they are.
     - name: mullions
       type: IDictionary<string, string>
       source: request
@@ -444,18 +451,11 @@ compatibility-note: >
 #                                             The curtain system itself is
 #                                             CREATE_CURTAIN_SYSTEM's
 #   "what is the grid spacing on this
-#    curtain system"                       -> NOT HERE - a question never lands
-#                                             on a write (D-86). Nothing reads a
-#                                             curtain system type's settings yet:
-#                                             REPORT_CURTAIN_WALL_TYPE reads a
-#                                             wall type and refuses this name.
-#                                             MEASURED 2026-10-29 on the cloud's
-#                                             trained backend: it reaches that
-#                                             reader, by a tie with this card.
-#                                             The fix is a reader of a curtain
-#                                             system type - REPORT_CURTAIN_WALL_TYPE
-#                                             widened, the owner's word, as it is
-#                                             PROVEN (NEEDS-CHECKING JP17)
+#    curtain system"                       -> REPORT_CURTAIN_WALL_TYPE, which
+#                                             reads a curtain system type too
+#                                             since its version 3
+#                                             (`curtainSystemType`) - a question
+#                                             never lands on a write (D-86)
 #   "change the mullions on this curtain
 #    wall", "set the mullions on this
 #    curtain wall type", "put 50 x 150
@@ -470,10 +470,10 @@ compatibility-note: >
 #                                             (DRAFT at the time,
 #                                             until Group JP)
 #   "which mullions are on this curtain
-#    system"                               -> NOT HERE - a question never lands
-#                                             on a write (D-86). Nothing reads a
-#                                             curtain system type's positions yet
-#                                             (NEEDS-CHECKING JP17)
+#    system"                               -> REPORT_CURTAIN_WALL_TYPE, its
+#                                             `curtainSystemType` (version 3) - a
+#                                             question never lands on a write
+#                                             (D-86)
 #   "change the mullions on just this wall" -> DUPLICATE_TYPE first, then
 #                                             CHANGE_ELEMENT_TYPE, then here on
 #                                             the copy

@@ -8,7 +8,6 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.IO.Compression;
 using System.Net;
 using System.Net.Http;
 using System.Text;
@@ -136,7 +135,7 @@ namespace Heron.Installer
             byte[] bytes = Get(ReleaseAssets.ManifestName, out why);
             if (bytes == null) return null;
 
-            var bad = ReleaseAssets.WhyNotTrusted(ReleaseAssets.ManifestName, bytes, Checksums());
+            var bad = WhyNotTrusted(ReleaseAssets.ManifestName, bytes);
             if (bad != null) { why = bad; return null; }
 
             try
@@ -179,7 +178,7 @@ namespace Heron.Installer
 
             // BEFORE A BYTE IS WRITTEN. The check happens on what is in
             // memory, so a file that fails it never exists on the disk.
-            var bad = ReleaseAssets.WhyNotTrusted(name, bytes, Checksums());
+            var bad = WhyNotTrusted(name, bytes);
             if (bad != null) { why = bad; return null; }
 
             var into = Path.Combine(_workFolder, product.Id + "-" + release);
@@ -222,19 +221,25 @@ namespace Heron.Installer
         }
 
         /// <summary>
-        /// Unzip, and refuse an entry that would write outside the folder.
+        /// Null when the bytes may be used, else the sentence to show.
         ///
-        /// A ZIP ENTRY IS A NAME SOMEBODY ELSE CHOSE. `..\..\Windows\System32`
-        /// is a legal name in the format, and an extractor that joins it to a
-        /// destination writes exactly there. It is old, it is well known, and
-        /// it is still how archives are used to overwrite files nobody offered
-        /// - so the destination is resolved and checked rather than trusted.
-        ///
-        /// THE WHOLE ENTRY IS REFUSED, NOT SKIPPED. A zip carrying one is not
-        /// a Heron release with a mistake in it; it is a file that should not
-        /// be unpacked at all, and taking the other 74 entries from it would
-        /// be deciding that most of a suspect archive is fine.
+        /// A CHECKSUM LIST THAT COULD NOT BE FETCHED IS NOT ONE THE RELEASE
+        /// DOES NOT HAVE. Until 2026-12-21 both read "this release published no
+        /// checksums.txt", which sent a modeller behind a company firewall
+        /// looking for a different release when the network was the cause (R-14).
+        /// Only a release that answers "not there" gets that sentence. Nothing
+        /// is installed either way.
         /// </summary>
+        private string WhyNotTrusted(string name, byte[] bytes)
+        {
+            var checksums = Checksums();
+            if (_checksumsProblem != null &&
+                _checksumsProblem != ReleaseAssets.WhyNotFetched(FetchProblem.NotFound,
+                                                                 ReleaseAssets.ChecksumsName, null))
+                return _checksumsProblem;
+
+            return ReleaseAssets.WhyNotTrusted(name, bytes, checksums);
+        }
 
         /// <summary>
         /// checksums.txt, fetched once.

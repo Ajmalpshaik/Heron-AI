@@ -877,16 +877,31 @@ def section_keep_box_flags(folder):
     draft = write_journal(os.path.join(folder, "journal.0003.txt"), [
         stamp("15:01:00.000", "C") + "  started recording journal file",
         stamp("15:01:01.000"),
-        "' 0:< TaskDialog \"'Invented Fragment' has never been proved. Keep what it did?\"",
+        "' 0:< TaskDialog \"'Invented Fragment' is being tried once. Keep what it did?\"",
         stamp("15:01:04.000"),
+        "Jrn.Data  _",
+        "        \"TaskDialogResult\"  , \"'Invented Fragment' is being tried once. "
+        "Keep what it did?\" ,  _",
+        '        "Discard it"',
+    ], encoding="utf-16-le")
+    # A JOURNAL FROM BEFORE 2026-12-22 holds the box's older words (row 5b-2302),
+    # and its box is still counted.
+    older = write_journal(os.path.join(folder, "journal.0004.txt"), [
+        stamp("15:02:00.000", "C") + "  started recording journal file",
+        stamp("15:02:01.000"),
+        "' 0:< TaskDialog \"'Invented Fragment' has never been proved. Keep what it did?\"",
+        stamp("15:02:04.000"),
         "Jrn.Data  _",
         "        \"TaskDialogResult\"  , \"'Invented Fragment' has never been proved. "
         "Keep what it did?\" ,  _",
         '        "Discard it"',
-    ], encoding="utf-16-le")
+    ])
+    _, r = as_json([transcript, "--audit", trail, "--journal", journal, "--journal", older])
+    check(value(r, "keep_boxes_in_journal") == 5,
+          "a journal written before the box's words changed: its box is still read")
     _, r = as_json([transcript, "--audit", trail, "--journal", journal, "--journal", draft])
     check(value(r, "keep_boxes_in_journal") == 5,
-          "two journals, no offset: 5 boxes in the whole of both - a DRAFT's box read too, from "
+          "two journals, no offset: 5 boxes in the whole of both - the box of a tool being tried once read too, from "
           "UTF-16 LE with no byte-order mark")
     entry = quantity(r, "keep_boxes")
     check(entry.get("status") == "NOT MEASURED"
@@ -934,10 +949,12 @@ def section_keep_box_words():
     check(re.search(r"^KEEPS = \(KEEP_LINK, KEEP_REST_LINK\)$", tool, re.MULTILINE) is not None
           and 'b["button"] not in KEEPS' in tool,
           "and an answer of either link is counted as kept, never as a Discard")
-    draft = re.search(r'^KEEP_HEADLINE_DRAFT = r"(.*)"$', tool, re.MULTILINE)
-    check(draft is not None and r"has never been proved\. Keep what it did\?" in draft.group(1)
-          and "' has never been proved. Keep what it did?\"" in added,
-          "and the DRAFT headline the tool reads is the add-in's wording")
+    tried = re.search(r'^KEEP_HEADLINE_TRY = r"(.*)"$', tool, re.MULTILINE)
+    check(tried is not None
+          and re.fullmatch(tried.group(1), "'X' is being tried once. Keep what it did?") is not None
+          and "' is being tried once. Keep what it did?\"" in added
+          and "' has never been proved. Keep what it did?" not in added,
+          "and the headline the tool reads for a tool being tried once is the add-in's wording")
 
 
 def main():

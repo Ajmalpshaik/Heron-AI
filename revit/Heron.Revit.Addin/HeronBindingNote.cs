@@ -151,6 +151,11 @@ namespace Heron.Revit.Addin
             // these two spellings, and only when the card marks them.
             if (wanted == "WallType") return "null";
             if (wanted == "CurtainSystemType") return "null";
+            // 2026-12-22: A LEVEL MARKED OPTIONAL BINDS NULL - SET_VIEW_UNDERLAY
+            // reads both its levels null as "clear the underlay", and "turn the
+            // underlay off" could not be asked while the binder refused them.
+            // Only this spelling, and only when the card marks it.
+            if (wanted == "Level") return "null";
             // 2026-11-01: CREATE_OPENING's family half (see above).
             if (wanted == "IList<XYZ>") return "new List<XYZ>()";
             return null;

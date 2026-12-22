@@ -54,6 +54,14 @@ positive:
       schedule reading AA, BB, CC as before; the unissued one now DD.
       Version 2 refused it
 
+  # 2026-12-21 (session S10), a contract change only. NOT RUN.
+  - given: >
+      2022 or later, name=Custom, newName=Alphabetic, and minimumDigits,
+      startingNumber, prefix, suffix and customSequence LEFT OUT
+    expect: >
+      not refused as values the caller supplies; renamed, and every setting
+      as it was - the same answer as the five typed empty
+
 negative:
   - given: >
       Revit 2020, Project2, name=Alphanumeric, customSequence=AA, BB, CC, AA -

@@ -29,7 +29,7 @@ See docs/29-metadata-standard.md
    | 1 | every linked model is loaded | `notLoaded == 0` | 0 | **PASS** | |
    | 2 | no room is left unenclosed | `unenclosed == 0` | 2 | **FAIL** | unenclosed read 2; the rule is unenclosed == 0. **Select in Revit** |
    | 3 | every sleeve is sized | `failures == 0` | 0 | **NO DATA** | 37 element(s) of 43 looked at had no data to check ('unreadable') |
-   | 4 | every duct is on a system | ... | - | **NOT RUN** | DUCT_CHECK is DRAFT - no recorded proof stands behind it |
+   | 4 | every duct is on a system | ... | - | **NOT RUN** | Heron has nothing called DUCT_CHECK, so nothing was sent |
 
    *(An invented example.)* Then the counts - how many meet the value checked, how many do not, how many
    could not be decided for missing data, how many were not run - and **beside them the coverage**:
@@ -102,8 +102,10 @@ as before. **The same limits hold when a checklist is read** - a file made by ha
 PC never went through the save, so one whose sentence or labels break them is listed as one that could not
 be read ([row 5b-1618](fragment-issues/row-5b-1618.md)).
 
-**Not checked when saved, and asked on every run:** whether the capability is PROVEN, which model, whether
-Revit is there. A proof can go stale between saving and running ([D-30](DECISIONS.md)).
+**Not checked when saved, and asked on every run:** how far the capability is proven, which model, whether
+Revit is there. A proof can go stale between saving and running ([D-30](DECISIONS.md)). **A capability that is
+not PROVEN still runs** ([D-249](decisions/D-249.md), 2026-12-21): its row says so - *not proven yet, so weigh
+this result* - a PASS included. Until then such a check was NOT RUN.
 
 **How a fragment declares its outputs.** `contract.provides` on its card - each a `name`, a `type` and a
 `role` (`result` or `accounting`). A rule may use what `RevitFragment.Describe` sends as a number: `int`,
@@ -124,9 +126,11 @@ Companion keep working around it.
 python brain/heron_checklists.py --fragments
 ```
 
-It lists every PROVEN capability with a proof that still describes its code, declared READ or ANALYZE, with
-at least one output that reads as a number - each with the outputs a rule can use, the outputs that hold
-element ids, and what it takes from the selection. Its last line counts them.
+It lists every capability that is live - declared READ or ANALYZE, with at least one output that reads as a
+number - each with the outputs a rule can use, the outputs that hold element ids, and what it takes from the
+selection. One that is not PROVEN, or whose code changed since its proof, is listed with its status beside
+it: it runs as a check since [D-249](decisions/D-249.md), and its row in the report says so. Its last line
+counts them.
 
 The starter uses three of them, chosen because each **collects its own elements** - none reads the
 selection - and has both a count and an ids output:
@@ -144,8 +148,7 @@ and every one of its request values must be given; **not yet saved or run as a c
 ids in `overlapping`, per view), `REPORT_TAGS_AND_TARGETS` (`orphanTags`, per view).
 
 **A check that reads the selection.** A fragment whose card takes `elements` (or `devices`, `fixtures`...)
-from no request value - `FIND_DUPLICATE_ELEMENTS`, `FIND_DUPLICATE_VALUES`, `FIND_CLASHES`, each while its
-card is PROVEN, which `--fragments` above lists and this sentence does not - runs on what is
+from no request value - `FIND_DUPLICATE_ELEMENTS`, `FIND_DUPLICATE_VALUES`, `FIND_CLASHES` - runs on what is
 selected in Revit at that moment: the read starts with the chain reset. It can be saved; the chat says so,
 and the page marks it *reads the selection in Revit*.
 
@@ -157,7 +160,8 @@ heron_checklist run  /  Companion QA Checklist: Run
   binding.resolve()  -- not connected: every check NOT RUN, nothing sent
         |
   for each check, in order (heron_checklists.run):
-        PROVEN and fresh?  (bridge.proof_of)  -- no: NOT RUN, nothing sent
+        PROVEN and fresh?  (bridge.proof_of)  -- no: it runs, and its row says so (D-249)
+                                              -- could not be read: NOT RUN, nothing sent
         under _revit_lock, for THIS read only:
             still the model the first check read?  (_moved_since)
             revit_read's own body, via _through   -- no transaction, the pin, the count
@@ -247,7 +251,7 @@ List, show, save and delete touch only the modeller's own files.
 | **PASS** | `tests/test_companion.py`'s QA Checklist group - data and hooks only, one run at a time, Select with the panel's ids by the dashboard's route, every route behind the pairing on a real server |
 | **PASS** | `tests/test_checklist_extends.py` - [D-179](decisions/D-179.md): a project list saved over an office list, every refusal in words with nothing kept, the office list read again at each run - changed, deleted, an override no longer matching - the fingerprint, a hand-edited file of the wrong shape, and the wiring of both runs. Seen to fail before the code was written |
 | **PASS** | `tests/test_checklist_report.py` - [D-178](decisions/D-178.md): a real run's PASS, FAIL, NO DATA and NOT RUN written to the page and the workbook; the modeller's words escaped and never a formula; every part of the workbook well-formed XML; nothing fetched, no script; a second report a new file, the first untouched; and `report` wired to the chat's run. Seen to fail before the code was written |
-| **NEEDS REAL REVIT** | [group MV](needs-checking/group-mv.md) - a starter run on a real model, a FAIL with Select, a DRAFT check NOT RUN, a run with Revit closed, the page's Run beside a chat |
+| **NEEDS REAL REVIT** | [group MV](needs-checking/group-mv.md) - a starter run on a real model, a FAIL with Select, a DRAFT check (which runs and says so since [D-249](decisions/D-249.md)), a run with Revit closed, the page's Run beside a chat |
 | **NEEDS REAL REVIT** | [group NV](needs-checking/group-nv.md) NV18 to NV20 - NO DATA and the coverage line on a real model ([D-165](decisions/D-165.md)) |
 
 ## 7. Not built - each waits on the owner

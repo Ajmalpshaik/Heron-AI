@@ -13,6 +13,16 @@
 //   .dgn                    a CAD link, likewise
 //   .rcp .rcs               a point cloud (VERSION 2, 2026-11-02): its type
 //                           made, then one instance, origin to origin
+//   .nwc .nwd               a Navisworks coordination model (VERSION 4,
+//                           2026-12-22), Revit 2026 and later
+//
+// A COORDINATION MODEL, LIKE A POINT CLOUD, IS LINKED WHEN ITS FILE IS NAMED,
+// never gathered from a folder - an NWC beside the drawings is usually this
+// model's own export. Revit gave tools a way to link one in 2026; before that
+// it is refused by release and Revit's own command named. The calls live in a
+// namespace the executor does not import, so they are found beside Document
+// and called by reflection; on an earlier release they are simply not there.
+// Revit does not say whether one is loaded, so the answer does not either.
 //
 // A POINT CLOUD IS LINKED WHEN ITS FILE IS NAMED. A folder still gathers only
 // .rvt, .dwg, .dxf and .dgn files, exactly as version 1 did, so a folder
@@ -62,6 +72,13 @@
 // documents of that file are already open in this Revit before it is linked
 // - row 5b-1121 found thirteen open after rolled-back link runs, and the link
 // then kept answered null.
+//
+// A LINK REVIT WILL NOT PLACE TAKES ITS TYPE AWAY WITH IT (2026-12-21). The
+// type is made first and the instance second. By shared coordinates Revit may
+// refuse the instance when the two files share none; the type then stayed in
+// Manage Links with nothing placed, and the next try, origin to origin, was
+// answered "already linked". The type just made is now deleted, and one that
+// cannot be is said.
 //
 // RELEASES (tools/api-surface --members, 2026-11-02): PointCloudType.Create(
 // Document, string, string), PointCloudType.GetPath and FoundStatus,
@@ -122,6 +139,37 @@ foreach (var element in new FilteredElementCollector(doc).WhereElementIsElementT
     catch { }
 }
 
+// VERSION 4: Revit's calls for coordination models. Null before Revit 2026.
+var revitNames = typeof(Document).Namespace + ".ExternalData.";
+var coordination = typeof(Document).Assembly.GetType(revitNames + "CoordinationModelLinkUtils");
+Func<Element, object> coordinationData = type =>
+{
+    try
+    {
+        return coordination.GetMethod("GetCoordinationModelTypeData", new[] { typeof(Document), typeof(ElementType) })
+            .Invoke(null, new object[] { doc, type });
+    }
+    catch (Exception) { return null; }
+};
+Func<object, string, string> linkFact = (data, what) =>
+{
+    try
+    {
+        var value = data.GetType().GetProperty(what).GetValue(data, null);
+        return value is double ? ((double)value).ToString("0.#") : (value as string) ?? "";
+    }
+    catch (Exception) { return ""; }
+};
+if (coordination != null)
+    foreach (var element in new FilteredElementCollector(doc).OfCategory(BuiltInCategory.OST_Coordination_Model).WhereElementIsElementType())
+    {
+        var data = coordinationData(element);
+        var source = data == null ? "" : linkFact(data, "SourcePath");
+        // A model from Autodesk Docs has a web address here, not a file.
+        if (source == "" || source.StartsWith("http", StringComparison.OrdinalIgnoreCase)) continue;
+        try { present.Add(System.IO.Path.GetFileName(source)); } catch (ArgumentException) { }
+    }
+
 View cadView = null;
 var wantedView = (viewName ?? "").Trim();
 foreach (var element in new FilteredElementCollector(doc).OfClass(typeof(ViewPlan)))
@@ -181,8 +229,21 @@ foreach (var file in files)
             catch { }
             var result = RevitLinkType.Create(doc, ModelPathUtils.ConvertUserVisiblePathToModelPath(file), new RevitLinkOptions(false));
             try { loadResult = result.LoadResult.ToString(); } catch { }
-            var instance = RevitLinkInstance.Create(doc, result.ElementId, place);
-            made = instance.Id;
+            try
+            {
+                var instance = RevitLinkInstance.Create(doc, result.ElementId, place);
+                made = instance.Id;
+            }
+            catch (Exception refusal)
+            {
+                var cleared = false;
+                try { doc.Delete(result.ElementId); cleared = doc.GetElement(result.ElementId) == null; } catch (Exception) { }
+                lines.Add(name + ": Revit would not place the link "
+                    + (place == ImportPlacement.Shared ? "by shared coordinates" : "origin to origin") + " - " + refusal.Message
+                    + (cleared ? " Nothing of it was left in Manage Links."
+                        : " It is still listed in Manage Links with nothing placed - remove it there before trying again."));
+                continue;
+            }
         }
         else if (ext == ".dwg" || ext == ".dxf" || ext == ".dgn")
         {
@@ -227,6 +288,30 @@ foreach (var file in files)
                     throw;
                 }
             }
+        }
+        else if (ext == ".nwc" || ext == ".nwd")
+        {
+            if (coordination == null)
+            {
+                lines.Add(name + ": a Navisworks model is not linked here on Revit " + doc.Application.VersionNumber
+                    + " - Revit let tools do that from 2026. Use Revit's own Insert > Coordination Model.");
+                continue;
+            }
+            var optionsType = coordination.Assembly.GetType(revitNames + "CoordinationModelLinkOptions");
+            var placings = coordination.Assembly.GetType(revitNames + "CoordinationModelPositioning");
+            var link = coordination.GetMethod("LinkCoordinationModelFromLocalPath", new[] { typeof(Document), typeof(string), optionsType });
+            var options = Activator.CreateInstance(optionsType);
+            optionsType.GetProperty("Positioning").SetValue(options,
+                Enum.Parse(placings, place == ImportPlacement.Shared ? "BySharedCoordinates" : "OriginToInternalOrigin"), null);
+            Element model = null;
+            try { model = link.Invoke(null, new object[] { doc, file, options }) as Element; }
+            catch (System.Reflection.TargetInvocationException wrapped)
+            {
+                lines.Add(name + ": Revit refused - " + (wrapped.InnerException ?? wrapped).Message);
+                continue;
+            }
+            if (model == null) { lines.Add(name + ": Revit returned no link."); continue; }
+            made = model.Id;
         }
         else if (ext == ".ifc") { lines.Add(name + ": an IFC file is not linked here - Revit links an IFC through its IFC add-in (Insert > Link IFC), which first writes a Revit file from it."); continue; }
         else { lines.Add(name + ": not a Revit or CAD file this links."); continue; }
@@ -296,6 +381,13 @@ foreach (var file in files)
                 }
             }
             catch { }
+        }
+        if (ext == ".nwc" || ext == ".nwd")
+        {
+            var data = coordinationData(doc.GetElement(back.GetTypeId()));
+            var size = data == null ? "" : linkFact(data, "FileSize");
+            status = ", a Navisworks coordination model" + (size == "" ? "" : ", " + size + " MB")
+                + ". Revit does not say whether it loaded, so look at it in a 3D view";
         }
         lines.Add(name + ": linked, " + (place == ImportPlacement.Shared ? "by shared coordinates" : "origin to origin") + status + ".");
     }

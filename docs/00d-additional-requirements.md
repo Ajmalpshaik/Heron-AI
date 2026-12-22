@@ -980,7 +980,9 @@ A **Heron Marketplace** for Skills · Fragments · Agents · MCP tools · BIM pa
 > ([D-44](DECISIONS.md)). **2026-11-20:** since 2026-11-15 [`heron_fragment.py`](../brain/heron_fragment.py),
 > which the served tools load, imports it for §38's trust ladder alone (`TRUST_LADDER = SUPPLY.TRUST`); its
 > approval check, `judge()`, is still called only by `heron_packages.py`, which no tool reaches
-> (`python tools/module-reach.py --list`).
+> (`python tools/module-reach.py --list`). **2026-12-22:** `heron_packages.py` was retired by
+> [D-251](decisions/D-251.md), as nothing installs a package from outside; `judge()` stays, held by
+> `tests/test_supply.py`, for the day something does.
 
 ## 38. Trust Levels
 

@@ -484,9 +484,9 @@ namespace Heron.Core
         }
 
         /// <summary>
-        /// The word on the ribbon button for a level's own switch. Admin and
-        /// Publish are both the level's name and the button's label, on
-        /// purpose: the refusal, the button and the setting all say one word.
+        /// The word in Heron's Settings for a level's own switch. Admin and
+        /// Publish are both the level's name and the switch's label, on
+        /// purpose: the refusal and the switch say one word.
         /// </summary>
         private static string SwitchName(HeronRisk risk)
         {
@@ -580,7 +580,7 @@ namespace Heron.Core
 
         // SAVE BEFORE UNPROVEN TOOLS - D-247, OFF at every start by D-248, and
         // gone since D-250 (the owner, 2026-12-21): no switch is held for it, and
-        // an unproven tool's run never waits for a saved model.
+        // no tool's run, whatever its status, waits for a saved model.
 
         /// <summary>
         /// Turns writing on or off, and says what it now is.

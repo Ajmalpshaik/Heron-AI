@@ -432,6 +432,7 @@ namespace Heron.Revit.Addin
             // AND WATCHED, like every write job: a move adds nothing, but its
             // rollback must not take the last kept job's elements with it any
             // more than a fragment's may. RevitFragment.RollBackAndCheck.
+            string kept;
             using (var watch = RevitFragment.Watch(doc, name, name))
             using (var group = new TransactionGroup(doc, name))
             {
@@ -507,7 +508,10 @@ namespace Heron.Revit.Addin
                     // verified to have moved, wholly or partly. A move that
                     // shifted none is not offered to `undo_own` - and one that
                     // did is offered to this chat alone (Q-88).
-                    RevitFragment.KeepAndWatch(group, doc, watch, reallyMoved + partly, true, chat);
+                    //
+                    // NULL IS REVIT NOT REPORTING THE GROUP KEPT, and then the
+                    // move is not answered as made, below the group (2026-12-21).
+                    kept = RevitFragment.KeepAndWatch(group, doc, watch, reallyMoved + partly, true, chat);
                 }
                 catch (Exception ex)
                 {
@@ -534,6 +538,17 @@ namespace Heron.Revit.Addin
             }
 
             lock (PreviewLock) { _pending = null; }
+
+            // The preview above is spent either way: a second go at it could move
+            // the same elements twice.
+            if (kept == null)
+            {
+                RevitDispatcher.NoteRollback(false, false);
+                return Failed(workflow, preview, handler,
+                    "The move ran, and Revit did not report it as kept when Heron closed "
+                    + "its undo entry - so the model may hold it or not. Look at the model, "
+                    + "and at Revit's Undo list, before trusting it or asking again.");
+            }
 
             // After the group is assimilated, never inside it: a redraw is not
             // part of the change and must not be able to affect whether the

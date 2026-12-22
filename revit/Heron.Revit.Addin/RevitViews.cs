@@ -91,13 +91,23 @@ namespace Heron.Revit.Addin
 
             var views = new List<View>();
             var templates = new List<View>();
+            var sheets = 0;
             foreach (var element in new FilteredElementCollector(doc)
                                         .OfClass(typeof(View))
                                         .WhereElementIsNotElementType())
             {
                 var view = element as View;
                 if (view == null) continue;
-                if (IsTemplate(view)) templates.Add(view);
+                if (IsTemplate(view)) { templates.Add(view); continue; }
+
+                // A SHEET IS A VIEW TO REVIT AND NOT TO A MODELLER, and it goes
+                // on no sheet and takes no template - counted here until
+                // 2026-12-21, every sheet of the job was one more "view on no
+                // sheet" and "view with no template". The browsers and the
+                // titleblock's own revision table are Revit's, not views
+                // anybody made. FIND_UNPLACED_VIEWS leaves the same ones out.
+                if (view is ViewSheet) sheets++;
+                else if (IsRevitsOwn(view)) continue;
                 else views.Add(view);
             }
 
@@ -174,6 +184,7 @@ namespace Heron.Revit.Addin
                 Json.Arr("viewsByType", typeRows),
                 Json.Arr("templates", templateRows),
                 Json.Num("viewCount", views.Count),
+                Json.Num("sheetsNotCounted", sheets),
                 Json.Num("templateCount", templates.Count),
                 Json.Num("viewsWithNoTemplate", noTemplate),
                 Json.Num("viewsOnNoSheet", notPlaced),
@@ -263,6 +274,29 @@ namespace Heron.Revit.Addin
         private static bool IsTemplate(View view)
         {
             try { return view.IsTemplate; }
+            catch (Autodesk.Revit.Exceptions.ApplicationException) { return false; }
+        }
+
+        /// <summary>
+        /// Is this one of the views Revit keeps for itself - the two browsers,
+        /// an internal view, a titleblock's revision table? Unread is "no", so
+        /// a view that will not answer is counted rather than lost.
+        /// </summary>
+        private static bool IsRevitsOwn(View view)
+        {
+            try
+            {
+                switch (view.ViewType)
+                {
+                    case ViewType.ProjectBrowser:
+                    case ViewType.SystemBrowser:
+                    case ViewType.Internal:
+                    case ViewType.Undefined:
+                        return true;
+                }
+                var schedule = view as ViewSchedule;
+                return schedule != null && schedule.IsTitleblockRevisionSchedule;
+            }
             catch (Autodesk.Revit.Exceptions.ApplicationException) { return false; }
         }
 

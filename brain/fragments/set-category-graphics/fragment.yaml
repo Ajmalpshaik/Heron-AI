@@ -63,11 +63,12 @@ contract:
     - name: view
       type: View
       source: request
-    # Top-level categories only: a sub-category's name is refused. Revit
-    # 2020 takes an override on a sub-category and reads back nothing
-    # (measured 2026-10-13, FRAGMENT-ISSUES 5b-453). Version 1 counted the
-    # call, so it would have reported a change that is not there; version 2
-    # reads it back and would refuse it in words, but the binder still hands
+    # Top-level categories only: a sub-category's name is refused.
+    # SET_CATEGORY_VISIBILITY takes sub-categories.
+    # HISTORY. Revit 2020 takes an override on a sub-category and reads back
+    # nothing (measured 2026-10-13, FRAGMENT-ISSUES 5b-453). Version 1 counted
+    # the call, so it would have reported a change that is not there; version
+    # 2 reads it back and would refuse it in words, but the binder still hands
     # this card top-level categories only - whether a later release keeps a
     # sub-category's override is NEEDS-CHECKING DV4. SET_CATEGORY_VISIBILITY
     # takes sub-categories; it reads its change back.
@@ -77,12 +78,14 @@ contract:
     - name: overrides
       type: OverrideGraphicSettings
       source: request
-    # Version 3, from SET_CATEGORY_SOLID_FILL. true stamps Revit's solid fill
-    # on the surface, and on the cut where the category is ever cut, so the
-    # colours read as a wash on paper. Not given means off - version 2's
-    # behaviour exactly: a surface colour ALONE never stamps a fill. On with
-    # an empty `overrides` stamps the fill alone, because the switch is an
-    # explicit ask.
+    # true stamps Revit's solid fill on the surface, and on the cut where the
+    # category is ever cut, so the colours read as a wash on paper. Not given
+    # means off: a surface colour ALONE never stamps a fill. On with an empty
+    # `overrides` stamps the fill alone.
+    # HISTORY. Version 3, from SET_CATEGORY_SOLID_FILL: "true stamps Revit's
+    # solid...". Not given means off - version 2's behaviour exactly: a
+    # surface colour ALONE never stamps a fill. On with an empty `overrides`
+    # stamps the fill alone, because the switch is an explicit ask.
     - name: solidFill
       type: bool
       source: request

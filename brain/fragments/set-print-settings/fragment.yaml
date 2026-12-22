@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-SHT-029
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,12 @@ semantic-identity: "set the paper size and orientation and save it as a print se
 kind: action
 domain: revit.sheets
 capability: SET_PRINT_SETTINGS
-version: 1
+# VERSION 2 (2026-12-21): nothing asked, nothing changed. Version 1 set the fit
+# on every call, the one that only lists the paper sizes included, and it set
+# the paper before it found the save name taken. A name in use and an unknown
+# orientation are now refused first, and what the print driver will not take is
+# named. The proof below is version 1's. NOT RUN.
+version: 2
 source: OFFICIAL
 risk: MODIFY
 
@@ -41,13 +46,12 @@ purpose: >
 # `saveAsName`. The words beside each say what an empty value means, and the
 # C# already reads empty as not asked, so a value left out now binds as if
 # typed empty - where the binder refused it as one "the CALLER supplies".
-# impl/ is unchanged.
 contract:
   needs:
     - name: doc
       type: Document
-    # Exactly as the driver names it. Empty lists what is available and
-    # changes nothing.
+    # Exactly as the driver names it. Empty leaves the paper size alone; empty
+    # with no orientation, no fit and no save name only lists what is available.
     - name: paperSizeName
       type: string
       source: request

@@ -26,6 +26,7 @@ Two pairs were already held together and four declarations were not:
     tools/check-api-surface.py   typed separately, nothing compared it
     brain/heron_fragment.py      typed separately, nothing compared it
     brain/heron_packages.py      typed separately, nothing compared it
+                                 (the file went with D-251)
     mcp/server/heron_register.py typed separately, and tests/test_register.py
                                  pinned it against THE SAME LITERAL TYPED
                                  AGAIN - a test agreeing only with itself
@@ -37,7 +38,7 @@ third time this repository has answered a two-copies problem this way:
 
 `tools/check-package.py` records the duplication in a comment and says
 merging the declarations "belongs in its own review". That is still true -
-five working modules is not a change to make in passing - so this holds
+several working modules is not a change to make in passing - so this holds
 them together rather than merging them, and the failure message says which
 file to edit.
 
@@ -48,7 +49,7 @@ somebody notices.
 WHAT IT DOES NOT COVER
 -----------------------
 `tests/` is excluded. A suite may legitimately use three releases as a
-fixture - `tests/test_regression.py` does - and a fixture is not a claim
+fixture - `tests/test_regression.py` did, until D-200 - and a fixture is not a claim
 about what Heron supports.
 
 A subset declared in a MODULE is a different thing and would fail here. If
@@ -134,9 +135,17 @@ def main():
     # somebody reformats a list onto one line per year, say - this suite
     # would pass having compared nothing, which is the failure it exists to
     # prevent in other files.
-    check(len(found) >= 4,
-          "enough to be comparing something - a sweep that finds nothing "
-          "passes perfectly and means the opposite")
+    #
+    # THE FILES ARE NAMED, NOT COUNTED. This asked for four, and there were
+    # four until D-251 retired brain/heron_packages.py and its copy with it.
+    # A lower count would let the sweep lose one of the three left and still
+    # pass; a name cannot.
+    where = set(rel for rel, _line, _name, _years in found)
+    for must in ("brain/heron_dotnet.py", "brain/heron_fragment.py",
+                 "mcp/server/heron_register.py"):
+        check(must in where,
+              "%s is found - a sweep that finds nothing passes perfectly and "
+              "means the opposite" % must)
 
     print("\nEvery one of them is the supported list")
     for rel, line, name, years in found:

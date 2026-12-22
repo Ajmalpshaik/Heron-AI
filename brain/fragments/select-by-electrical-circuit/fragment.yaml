@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-SYS-030
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -16,7 +16,17 @@ capability: SELECT_BY_ELECTRICAL_CIRCUIT
 # and only when it is above 0. It was PROVEN at version 3; that proof stays
 # below as the record, and the card is DRAFT until its NEEDS-CHECKING check
 # runs and is signed (D-30).
-version: 4
+# VERSION 5 (2026-12-21) - "LIGHTING" FINDS LIGHTING CIRCUITS. Revit has no
+# lighting kind of circuit - a light is on a PowerCircuit - so the kind
+# "lighting", which this card has always promised, matched nothing in any
+# model. It now means a power circuit with at least one lighting fixture among
+# its loads, and the answer says so and counts what else shares the circuit. A
+# kind is also compared without spaces and hyphens, so "fire alarm" and "nurse
+# call" match. Every other kind, a name and "none" answer as version 4 did. The
+# proof below is kept as the record of what version 4 proved ("none" and
+# "power"); the C# moved, so the card is DRAFT until this version is proved
+# (D-30). NOT RUN IN REVIT.
+version: 5
 source: OFFICIAL
 risk: READ
 
@@ -48,7 +58,9 @@ purpose: >
 
   **The kind is matched as text against the enumeration's own name**, so
   "power" finds `PowerCircuit`. That is what a modeller types, and the
-  alternative is asking them to know the API's spelling.
+  alternative is asking them to know the API's spelling. Revit has no lighting
+  kind, so "lighting" is a power circuit with a lighting fixture on it, and the
+  answer says so (version 5).
 
   **LINKED MODELS ARE READ ONLY WHEN ASKED FOR (version 2, D-59).** With
   `includeLinks` absent this answers for this model alone, exactly as
@@ -79,9 +91,10 @@ contract:
     - name: doc
       type: Document
     - name: circuitKind
-      # power, lighting, data and the rest, matched as text against the
-      # enumeration's name - or "none" (or "unassigned"), version 3: what no
-      # circuit carries.
+      # power, data, fire alarm and the rest, matched as text against the
+      # enumeration's name, spaces and hyphens aside - or "lighting", version
+      # 5: power circuits with a lighting fixture on them - or "none" (or
+      # "unassigned"), version 3: what no circuit carries.
       type: string
       source: request
     - name: circuitName
@@ -127,7 +140,8 @@ contract:
       # VERSION 4 (D-64). Circuits, in this model and any link read, whose
       # loads Revit would not give, so an element on one may read as on no
       # circuit. Always carried; a sentence in `findings` names it only on the
-      # on-no-circuit answer and only when it is above 0.
+      # on-no-circuit answer and - version 5 - the lighting one, and only when
+      # it is above 0.
       role: accounting
       type: int
 

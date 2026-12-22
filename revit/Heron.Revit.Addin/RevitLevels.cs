@@ -355,8 +355,11 @@ namespace Heron.Revit.Addin
         /// Asked through the PARAMETERS rather than a property, because the
         /// parameter that carries it differs by what the element is: a wall
         /// answers on one, a family instance on another, an element scheduled
-        /// by level on a third. Asking all three in turn is how an answer
-        /// covers ducts and walls and equipment rather than one of them.
+        /// by level on a third - and a duct, pipe, tray or conduit on
+        /// RBS_START_LEVEL_PARAM alone. That one was missing until 2026-12-21,
+        /// so a level holding nothing but MEP runs was reported as having
+        /// nothing on it. The same order SELECT_BY_LEVEL asks in, then a
+        /// wall's, a stair's and a roof's own.
         ///
         /// UniqueId and never the integer: ElementId.IntegerValue is
         /// deprecated at 2024 and throws above 32 bits.
@@ -368,7 +371,11 @@ namespace Heron.Revit.Addin
                 BuiltInParameter.FAMILY_LEVEL_PARAM,
                 BuiltInParameter.SCHEDULE_LEVEL_PARAM,
                 BuiltInParameter.LEVEL_PARAM,
+                BuiltInParameter.INSTANCE_REFERENCE_LEVEL_PARAM,
+                BuiltInParameter.RBS_START_LEVEL_PARAM,   // MEP runs. Never drop this one.
                 BuiltInParameter.WALL_BASE_CONSTRAINT,
+                BuiltInParameter.STAIRS_BASE_LEVEL_PARAM,
+                BuiltInParameter.ROOF_BASE_LEVEL_PARAM,
             };
 
             foreach (var which in wanted)

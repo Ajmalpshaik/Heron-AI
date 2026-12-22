@@ -85,7 +85,6 @@ GRANT = os.path.join(ADDIN, "HeronKeepGrant.cs")
 APPLICATION = os.path.join(ADDIN, "HeronApplication.cs")
 COMMANDS = os.path.join(ADDIN, "Commands.cs")
 DISPATCHER = os.path.join(ADDIN, "RevitDispatcher.cs")
-ICON = os.path.join(ADDIN, "Resources", "FreeModel.png")
 REGISTRY = os.path.join(ROOT, "platform", "Heron.Core", "HeronOperationRegistry.cs")
 CONFIG_CS = os.path.join(ROOT, "platform", "Heron.Core", "HeronConfig.cs")
 LEASE = os.path.join(ROOT, "platform", "Heron.Core", "HeronLease.cs")
@@ -243,6 +242,33 @@ def envelope():
             check(said.get("op") == "release_models" and said.get("conversation") == conversation,
                   "its own conversation hands back with release_models, for itself alone")
             check(not asked, "and forgets the Revits it handed back to")
+
+            # THE LEASE IT HAD GIVEN UP. Every request but ping, info, release
+            # and stop claims the lease, so handing the models back AFTER the
+            # command's own `release` leased Revit again, for five minutes, to
+            # a process that was ending.
+            def ops(release_first):
+                """The operations sent, in order, by one command and its end."""
+                class _Each(_Pipe):
+                    def write(self, data):
+                        _Pipe.write(self, data)
+                        self._answer += b'{"ok": true, "released": true}\n'
+                pipe = _Each()
+                pipe._answer = b""
+                one._handle, one._connect = pipe, lambda timeout: pipe
+                one.request("list_levels")
+                if release_first:
+                    one.release()
+                hand_back()
+                return [json.loads(line).get("op")
+                        for line in pipe.written.decode("utf-8").splitlines()]
+            found = ops(True)
+            check(found == ["list_levels", "release", "release_models", "release"],
+                  "a command that gave its lease up does not end holding it - %r" % found)
+            found = ops(False)
+            check(found == ["list_levels", "release_models"],
+                  "and one that kept its lease - the chat's own - does not give it up - %r"
+                  % found)
         finally:
             os.environ.pop("HERON_CONVERSATION_ID", None)
             if saved is not None:
@@ -523,6 +549,21 @@ def wiring():
     forget = NOTE_SUITE.body_of(code(DISPATCHER), "public void ForgetActiveModel(")
     check("BridgeActiveModel.Key = null" in forget,
           "a closing model in front leaves no key behind")
+    check("string.Equals(BridgeActiveModel.Title, title" in forget,
+          "asked of the bridge's own title, not of the banner's - a job in another model "
+          "changes the banner's (row 5b-2327)")
+    execute = NOTE_SUITE.body_of(code(DISPATCHER), "public void Execute(")
+    again = NOTE_SUITE.body_of(code(DISPATCHER), "private void NoteFrontAgain(")
+    check(0 <= execute.find("RevitOperations.Run(app, job.Request)")
+          < execute.find("NoteFrontAgain(app)")
+          and "BridgeActiveModel.Title = title;" in again and "DocumentKey(doc)" in again,
+          "and a job that renamed the front model by a Save As leaves its NEW name and key "
+          "with the bridge (row 5b-2327, issue #2109)")
+    undo = code(os.path.join(ROOT, "revit", "Heron.Revit.Addin", "RevitUndo.cs"))
+    check("Renamed(" in NOTE_SUITE.body_of(undo, "private static void OnSavedAs(")
+          and "RevitDispatcher.FrontRenamed(" in NOTE_SUITE.body_of(
+              undo, "private static void Renamed("),
+          "as does the modeller's own Save As by hand")
 
     print("\n8. Free this model in the Heron button's menu (D-150)")
     raw_app = read(APPLICATION)

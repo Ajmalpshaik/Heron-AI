@@ -17,6 +17,11 @@
 // tag it replaced, and a quiet one, because the tag still shows the right
 // name.
 //
+// AND THE SAMPLING CAN MISS (version 2, 2026-12-21): a corridor narrower than the
+// grid's step holds no sample. The room's own placed point - inside it by
+// definition - is taken then, and with none of those either the tag is refused
+// where it stands, never sent to a centroid known to be outside.
+//
 // THE BOX CENTRE IS NOT A SUBSTITUTE FOR THE CENTROID.
 //
 // They agree on a rectangle and disagree on everything else, and the
@@ -171,7 +176,19 @@ foreach (var element in elements)
                 }
             }
 
-            if (best != null) { target = best; sampled = true; }
+            if (best == null)
+            {
+                try
+                {
+                    var placed = room.Location as LocationPoint;
+                    if (placed != null && placed.Point != null) best = placed.Point;
+                }
+                catch { }
+            }
+
+            if (best == null) { refused.Add(tag.Id); continue; }
+            target = best;
+            sampled = true;
         }
     }
 

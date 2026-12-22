@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-SCH-026
 heron-step: 14
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,16 @@ semantic-identity: "write these schedules out as text files, and check the file 
 kind: action
 domain: revit.schedules
 capability: EXPORT_SCHEDULE_TO_CSV
-version: 1
+# VERSION 2 (2026-12-21) - AN OLD FILE IS NOT A NEW EXPORT. Version 1 asked
+# only whether a file of that name was on disk. Last week's file, open in
+# Excel, refused the export, was still there, and was reported as `written`
+# with this week's row count. Now a file that was there before counts only if
+# this run rewrote it. Two schedules whose names clean to one file name - "A/B"
+# and "A:B" - get a file each, and a schedule handed in twice (placed on two
+# sheets) is written once. Version 1's proof below is kept as the record of
+# what it proved; its C# moved, so the card is DRAFT until version 2 is proved
+# (D-30). NOT RUN IN REVIT.
+version: 2
 source: OFFICIAL
 risk: PUBLISH
 
@@ -38,10 +47,10 @@ purpose: >
   So the row count written is REPORTED, and `REPORT_SCHEDULE_DEFINITION` is
   named as the fragment that says why it is what it is.
 
-  **THE DELIMITER IS A STATED INPUT.** A comma is the default and is wrong in
-  every region whose decimal separator is a comma - the file opens as one
-  column. Tab is the safe answer when that is in doubt, and it is the caller's
-  call rather than a silent default that produces a plausible, useless file.
+  **THE DELIMITER IS A STATED INPUT.** A comma is wrong in every region whose
+  decimal separator is a comma - the file opens as one column. Tab is the safe
+  answer when that is in doubt, so an empty value and a word it does not know
+  both give a tab.
 
   **NO TRANSACTION, AND NONE IS NEEDED** - export is document I/O, not a model
   edit.
@@ -63,8 +72,9 @@ contract:
       role: result
       type: IList<string>
     - name: missingAfterExport
-      # Paths that were not on disk when it read back - a file it failed to
-      # deliver. `written` is what it wrote (D-52).
+      # Paths that were not on disk when it read back, or that still held the
+      # file from before (version 2) - a file it failed to deliver. `written`
+      # is what it wrote (D-52).
       role: accounting
       type: IList<string>
     - name: refused

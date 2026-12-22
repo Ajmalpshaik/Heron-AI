@@ -1,7 +1,6 @@
-# NOTE 2026-12-09 (rows 5b-2208, 5b-2212; a cloud session, no Revit - nothing here was run): its jobs use the DEPRECATED setup step
-# select-by-categories (FILTER_ELEMENTS_BY_CATEGORY replaces it); `--dry-run --release 2024` REFUSES them, and without
-# --release the cards read ALREADY, which hides that. There is no replacement file: group JO's Ready to run (2026-12-09) block gives each row's `validate` line with
-# filter-elements-by-category.
+# NOTE 2026-12-21 (a cloud session, no Revit - nothing here was run): the retired setup step select-by-categories was changed to its
+# successor filter-elements-by-category, so the jobs read as runnable again. The cards are PROVEN, so a
+# run needs `--release <year>`; group JO's Ready to run (2026-12-09) block also gives each row's `validate` line.
 #
 # NEEDS-CHECKING Group JO - the massing tools built 2026-10-28: REPORT_MASSES,
 # SET_MASS_FLOOR_USAGE, REMOVE_MASS_FLOORS and CREATE_WALLS_BY_FACE.
@@ -21,9 +20,9 @@
 # needs mass A with no walls on it yet, and every write is rolled back, so each
 # job starts from JO1's arrangement.
 #
-# select-by-categories takes the whole model with no inViewOnly. It is the
+# filter-elements-by-category takes the whole model with no inViewOnly. It is the
 # arrangement, not what is judged - the answer's binding note must read
-# "elements from select-by-categories (2)" on the positive legs and "(1)" on
+# "elements from filter-elements-by-category (2)" on the positive legs and "(1)" on
 # the negatives, or the run proves nothing.
 
 model: JO Massing (scratch project, Metric architectural template), Revit 2020
@@ -46,7 +45,7 @@ jobs:
     write: true                        # rolled back
     keep-chain: true
     in: JO Massing
-    setup: [select-by-categories]
+    setup: [filter-elements-by-category]
     setup-set: {categories: Mass}
     negative-setup-set: {categories: Walls}
     set: {usage: "Level 1=Retail; Level 2..Level 4=Office"}
@@ -61,7 +60,7 @@ jobs:
     write: true                        # rolled back
     keep-chain: true
     in: JO Massing
-    setup: [select-by-categories]
+    setup: [filter-elements-by-category]
     setup-set: {categories: Mass}
     negative-setup-set: {categories: Walls}
     set: {levelNames: "Level 4"}
@@ -75,7 +74,7 @@ jobs:
     write: true                        # rolled back
     keep-chain: true
     in: JO Massing
-    setup: [select-by-categories]
+    setup: [filter-elements-by-category]
     setup-set: {categories: Mass}
     negative-setup-set: {categories: Walls}
     set: {wallType: "Generic - 200mm"}

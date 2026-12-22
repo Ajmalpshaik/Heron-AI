@@ -153,6 +153,32 @@ namespace Heron.Revit.Addin
         }
 
         /// <summary>
+        /// When a change was made, as the pane says it: the clock time for
+        /// today's, the date as well for any other day. The records are kept
+        /// for days (HeronPaths.Runs), so "14:05" alone made a change of last
+        /// week read as one made this afternoon. "" when the record has no time.
+        /// </summary>
+        internal static string When(Row row, DateTime now)
+        {
+            if (row == null || !row.AtUtc.HasValue) return "";
+            var at = row.AtUtc.Value.ToLocalTime();
+            return at.ToString(at.Date == now.Date ? "HH:mm" : "d MMM yyyy HH:mm",
+                               CultureInfo.InvariantCulture);
+        }
+
+        /// <summary>
+        /// What Select says it will pick. Past MostIds the button sends the
+        /// first of them only, and says so - never "this change's 500".
+        /// </summary>
+        internal static string SelectTip(Row row)
+        {
+            var some = row.IdsTotal > row.Ids.Count
+                ? "Select the first " + row.Ids.Count + " of this change's " + row.IdsTotal
+                : "Select this change's " + row.Ids.Count;
+            return some + " element(s) in Revit. Nothing in the model changes.";
+        }
+
+        /// <summary>
         /// The one row that may offer Undo: the NEWEST change, only when it was
         /// kept. Whether it is still the top of Revit's undo list is the
         /// add-in's undo guard's to say when Undo is pressed (D-157) - this only

@@ -1,0 +1,59 @@
+# SET_SHEET_COLLECTION - built 2026-12-21. D-30: the negative case is what
+# catches "succeeded and did nothing".
+#
+# NOT RUN: not one case below has been run in a Revit.
+#
+# THE ARRANGEMENT, Revit 2025, a scratch project: sheets A101, A102 and A103
+# directly under Sheets, and a collection "Issued" that already holds another
+# sheet numbered A103.
+
+positive:
+  - given: >
+      NOT RUN. A101 and A102 selected, collectionName = Tender
+    expect: >
+      sheetsMoved 2, collectionMade "Tender", each line "was in no collection,
+      now in 'Tender'"; the Project Browser shows both under Tender
+
+  - given: >
+      NOT RUN. the same call again after it was kept
+    expect: >
+      sheetsMoved 0, both in alreadySo, collectionMade empty
+
+  - given: >
+      NOT RUN. A101 selected, collectionName = none
+    expect: >
+      sheetsMoved 1, "was in 'Tender', now in no collection", and the browser
+      shows it directly under Sheets again
+
+negative:
+  - given: >
+      NOT RUN. A103 selected, collectionName = Issued
+    expect: >
+      sheetsMoved 0, refused naming the sheet in Issued that has that number,
+      and A103 still directly under Sheets
+
+  - given: >
+      NOT RUN. A103 and three walls selected, collectionName = Issued
+    expect: >
+      notASheet 3, A103 refused, nothing moved
+
+  - given: >
+      NOT RUN. nothing selected, or only walls, collectionName = New One
+    expect: >
+      refused, and NO collection "New One" in the browser
+
+  - given: >
+      NOT RUN. A101 selected, collectionName left blank
+    expect: >
+      refused; the sheet stays where it is - a blank is never read as "none"
+
+  - given: >
+      NOT RUN, Revit 2024. "put these sheets in a sheet collection"
+    expect: >
+      the tool is not offered: the answer says it is for Revit 2025 and later,
+      and no print set is saved instead
+
+second_route:
+  - >
+    the Project Browser itself, and the Sheet Collection parameter in each
+    sheet's Properties

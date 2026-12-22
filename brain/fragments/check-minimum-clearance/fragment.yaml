@@ -146,12 +146,14 @@ contract:
       type: IList<Element>
       binds: elements
     - name: against
-      # VERSION 6 (row 135, issue #917): THE SECOND SET BY IDS, taken exactly
-      # as FIND_CLASHES takes its `against` - the selection. Given, its
-      # elements are the second set and `targets` is not read; an id not in
-      # this model is counted in `findings`, never a reason to measure the one
-      # set against itself. Left out it reads "none" - an empty set - and the
-      # second set is `targets`, as in version 5.
+      # THE SECOND SET BY IDS - the selection. Given, its elements are the
+      # second set and `targets` is not read; an id not in this model is
+      # counted in `findings`, never a reason to measure the one set against
+      # itself. Left out, the second set is `targets`.
+      # HISTORY. VERSION 6 (row 135, issue #917): THE SECOND SET BY IDS, taken
+      # exactly as FIND_CLASHES takes its `against` - the selection. Left out
+      # it reads "none" - an empty set - and the second set is `targets`, as
+      # in version 5.
       type: ICollection<ElementId>
       source: request
       optional: true
@@ -166,26 +168,30 @@ contract:
       type: bool
       source: request
     - name: assumeThicknessMm
-      # VERSION 3, from CHECK_INSULATION_CLEARANCE: millimetres of lagging
-      # assumed on every element that carries NO insulation in the model - how
-      # a run is checked against what it is GOING to be lagged with. Every row
-      # it touches says ASSUMED. Above 0 it counts insulation even with
-      # includeInsulation false, and says so. Left out it binds 0: none.
+      # Millimetres of lagging assumed on every element that carries NO
+      # insulation in the model - how a run is checked against what it is
+      # GOING to be lagged with. Every row it touches says ASSUMED. Above 0 it
+      # counts insulation even with includeInsulation false, and says so. Left
+      # out it binds 0: none.
+      # HISTORY. VERSION 3, from CHECK_INSULATION_CLEARANCE: "Millimetres of
+      # lagging assumed...".
       type: double
       source: request
       optional: true
       absent: 0
     - name: ignoreConnected
-      # VERSION 3, from CHECK_INSULATION_CLEARANCE: pass over a pair joined by
-      # a connector - a duct and the fitting on its end are at zero clearance
-      # by construction. Left out it binds false.
+      # Pass over a pair joined by a connector - a duct and the fitting on its
+      # end are at zero clearance by construction. Left out it binds false.
+      # HISTORY. VERSION 3, from CHECK_INSULATION_CLEARANCE: "Pass over a
+      # pair...".
       type: bool
       source: request
       optional: true
     - name: maxRows
-      # VERSION 3, from CHECK_INSULATION_CLEARANCE: how many pair rows
-      # `findings` lists; the counts are complete whatever this is. Left out
-      # it binds 50.
+      # How many pair rows `findings` lists; the counts are complete whatever
+      # this is. Left out it binds 50.
+      # HISTORY. VERSION 3, from CHECK_INSULATION_CLEARANCE: "How many pair
+      # rows...".
       type: int
       source: request
       optional: true
@@ -194,28 +200,36 @@ contract:
       type: Document
       source: ambient
     - name: includeLinks
-      # D-59. THE MODELLER DECIDES, JOB BY JOB, and absent means host only -
-      # which is what this fragment did before and what its proof measured.
-      # `optional: true` is what lets it be left out: the binder refuses an
-      # absent request need unless it is a bool marked optional, which binds
-      # false (HeronBindingNote.AbsentValue, FRAGMENT-ISSUES row 5b-227).
+      # True looks in the linked models too. THE MODELLER DECIDES, JOB BY JOB;
+      # left out means the open model only.
+      # HISTORY. D-59. THE MODELLER DECIDES, JOB BY JOB, and absent means host
+      # only - which is what this fragment did before and what its proof
+      # measured. `optional: true` is what lets it be left out: the binder
+      # refuses an absent request need unless it is a bool marked optional,
+      # which binds false (HeronBindingNote.AbsentValue, FRAGMENT-ISSUES row
+      # 5b-227).
       type: bool
       source: request
       optional: true
     - name: stackedOnly
-      # VERSION 5, from CHECK_VERTICAL_CLEARANCE: only pairs one above the
-      # other in plan, and only the vertical gap between them - the bottom of
-      # the upper box to the top of the lower. Each row says which is on top.
-      # Left out it binds false: every pair, the straight-line gap.
+      # Only pairs one above the other in plan, and only the vertical gap
+      # between them - the bottom of the upper box to the top of the lower.
+      # Each row says which is on top. Left out it binds false: every pair,
+      # the straight-line gap.
+      # HISTORY. VERSION 5, from CHECK_VERTICAL_CLEARANCE: "Only pairs one
+      # above...".
       type: bool
       source: request
       optional: true
     - name: overlapAs
-      # VERSION 5, D-208 - how a pair that OVERLAPS is reported, the owner's
-      # choice: "clash" (or "depth") - CLASH with the depth of the overlap in
-      # `overlapsMm`, too close whatever clearance was asked; "zero" (or "0")
-      # - a 0 mm gap judged against the clearance, as version 4 did. Left out
-      # it binds "clash". Any other word measures nothing and says so.
+      # How a pair that OVERLAPS is reported: "clash" (or "depth") - CLASH
+      # with the depth of the overlap in `overlapsMm`, too close whatever
+      # clearance was asked; "zero" (or "0") - a 0 mm gap judged against the
+      # clearance. Left out it binds "clash". Any other word measures nothing
+      # and says so.
+      # HISTORY. VERSION 5, D-208 - how a pair that OVERLAPS is reported, the
+      # owner's choice: (or "0") - a 0 mm gap judged against the clearance, as
+      # version 4 did.
       type: string
       source: request
       optional: true

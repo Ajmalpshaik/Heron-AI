@@ -683,6 +683,17 @@ def test_audit_reading_says_what_it_cannot_say():
                                  "error": "needs_request_values"}) + "\n")
             fh.write(json.dumps({"op": "count_elements", "ok": True}) + "\n")
             fh.write("{truncated\n")        # an append-only log, read mid-write
+        newer = os.path.join(workspace, "audit-202610.jsonl")
+        with io.open(newer, "w", encoding="utf-8") as fh:
+            fh.write(json.dumps({"op": "run_fragment_write", "ok": False,
+                                 "fragment": "create-sheets",
+                                 "error": "failed"}) + "\n")
+        named = HV.summarise_audit(HV.read_audit([path, newer]))
+        check(named["by_fragment"] == {"create-sheets": 1}
+              and named["attributable_to_a_fragment"] == 1
+              and named["failed"] == 2,
+              "a failure whose line names its fragment is counted against it, "
+              "and the one that names none is not")
 
         summary = HV.summarise_audit(HV.read_audit([path]))
         check(summary["entries"] == 3, "a truncated last line costs one line, not the file")
@@ -690,8 +701,8 @@ def test_audit_reading_says_what_it_cannot_say():
         check(summary["by_error"].get("needs_request_values") == 1,
               "failures are grouped by what Revit actually said")
         check(summary["attributable_to_a_fragment"] == 0,
-              "AND IT SAYS PLAINLY that no failure can be tied to a fragment - "
-              "the add-in records the operation, not which fragment ran")
+              "AND IT SAYS PLAINLY that no failure in an older log, whose "
+              "lines name no fragment, can be tied to one")
     finally:
         shutil.rmtree(workspace)
 

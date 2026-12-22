@@ -32,5 +32,22 @@ negative:
       reported as not having changed, and NOT counted in `changed`. The
       read-back is what catches it; the call itself returns quite happily
 
+  # VERSION 2 (2026-12-22). NOT RUN in any Revit. Version 1 refused the first
+  # before anything ran, naming both levels as the caller's to give.
+  - given: VERSION 2 - a plan with Level 1 showing as its underlay, only `views` given
+    expect: >
+      changed 1, "had the underlay cleared", and Properties reading Underlay
+      Base Level None
+
+  - given: VERSION 2 - NEGATIVE. The same plan, baseLevel "Level 1" and no topLevel
+    expect: >
+      changed 0, the reason named - both levels or neither - and the underlay
+      as it was
+
+  - given: VERSION 2 - baseLevel "Level 1", topLevel "Level 2", lookingDown left out
+    expect: >
+      changed 1, "looking down", and Properties reading Level 1, Level 2 and
+      Look down
+
 second_route:
   - the view's own Properties palette in Revit, read after the run

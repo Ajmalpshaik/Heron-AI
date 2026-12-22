@@ -149,15 +149,15 @@ purpose: |
        carried and compared by GUID first, then by name - never by name
        alone.
   2. What Revit deletes with them.
-     -> REPORT_ELEMENT_DEPENDENCIES (PROVEN, a read): it runs through
-        revit_read and says DRAFT; Stage 10's dry run of DELETE_ELEMENTS
-        gives Revit's own count, and that is the count asked on. Revit's own dependents - tags, hosted elements, an
-        in-place family's parts - and, since its version 2 (row 5b-1990),
-        every dimension IN EVERY VIEW that measures to them or to a
+     -> REPORT_ELEMENT_DEPENDENCIES (PROVEN, a read), through revit_read;
+        Stage 10's dry run of DELETE_ELEMENTS gives Revit's own count, and
+        that is the count asked on. Revit's own dependents - tags, hosted
+        elements, an in-place family's parts - and, since its version 2 (row
+        5b-1990), every dimension IN EVERY VIEW that measures to them or to a
         dependent, one line each in `dimensionLines`: its view, DELETED (too
         few references left) or CUT (a string that stays, changed).
-        `goesTotal` is what Revit lists one element at a time - the delete
-        can take more (row 5b-2061).
+        `goesTotal` is what Revit lists one element at a time - the delete can
+        take more (row 5b-2061).
      * Keep it all - Stages 9 and 10 name it. It cannot see a reference from a
        linked model, nor what a delete changes in a view itself.
 
@@ -245,7 +245,7 @@ purpose: |
      level line; for a face-hosted one its Schedule Level), or one they name.
      -> no Heron tool: worked out from Stage 1's record.
   2. Place it, by how the NEW family is hosted.
-     -> LEVEL OR WORK PLANE: PLACE_FAMILY_INSTANCES (PROVEN, version 10), symbol= the
+     -> LEVEL OR WORK PLANE: PLACE_FAMILY_INSTANCES (PROVEN), symbol= the
         type, points= in millimetres in the model's own coordinates (Z is the
         height in the model, not above the level) and level=. It reads each
         one back.
@@ -273,12 +273,11 @@ purpose: |
      Level, or Offset from Host - so its centre stands at the old one's.
      -> SET_PARAMETER_VALUES_BY_ID (PROVEN).
   5. THEN THE PLAN: read it back, and move that one alone by what is left.
-     -> MOVE_ELEMENTS (DRAFT, version 10): offset= what is left, "x, y, 0" in
+     -> MOVE_ELEMENTS (DRAFT): offset= what is left, "x, y, 0" in
         millimetres, expect_from="filter-elements-by-id where elementIds=<its
-        id>", once per copy. It is DRAFT, and it runs the same as a proven
-        tool (D-249); or give the modeller the offset to move it with Revit's
-        Move. `partly` or
-        `blocked` means a host or a constraint held it - say so.
+        id>", once per copy. Or give the modeller the offset to move it with
+        Revit's Move. `partly` or `blocked` means a host or a constraint held
+        it - say so.
   6. THEN THE TURN, each one alone.
      -> FILTER_ELEMENTS_BY_ID (PROVEN), elementIds= that unit's id - digits,
         as it was printed - and read `named`: it must be the new family's
@@ -295,7 +294,7 @@ purpose: |
        unit by a spot ONLY IT occupies - SELECT_IN_REGION (PROVEN) on a small
        box inside it that nothing else touches - and use
        expect_from="select-in-region where minMm=<that box>" instead.
-     -> For equipment, REPORT_CONNECTORS (DRAFT, version 6) on it says which way its
+     -> For equipment, REPORT_CONNECTORS (DRAFT) on it says which way its
         connectors point; they should face the pipes found in Stage 3.
   7. THEN THE WORKSET AND THE PHASE. A copy and a placement land on the
      ACTIVE workset, not the old one's.
@@ -402,13 +401,12 @@ purpose: |
   version 1 of the dependencies card never read a dimension outside Revit's
   own list.
   1. Read what goes, again, fresh.
-     -> REPORT_ELEMENT_DEPENDENCIES (PROVEN, a read) on the old ones: it runs
-        and says DRAFT. It names what goes and every dimension cut; item 2's
-        dry run counts it.
+     -> REPORT_ELEMENT_DEPENDENCIES (PROVEN, a read) on the old ones. It names
+        what goes and every dimension cut; item 2's dry run counts it.
   2. Try the delete and put it back - Revit's own count, before the yes
      (Q-105, the owner's answer of 2026-12-03).
      -> SELECT_BY_PARAMETER_VALUE (PROVEN), fresh, of the OLD name in Stage
-        0's categories; then DELETE_ELEMENTS (DRAFT, version 7, row 5b-2263) through revit_change
+        0's categories; then DELETE_ELEMENTS (PROVEN) through revit_change
         with dry_run=true and expect_from="select-by-parameter-value where
         matchText=<old family>". Revit deletes them, Heron reads what went,
         and Revit puts it all back - nothing is kept and no box is shown.
@@ -426,7 +424,7 @@ purpose: |
   4. Delete.
      -> SELECT_BY_PARAMETER_VALUE (PROVEN), fresh, of the OLD name in Stage
         0's categories - expect_from names the ONE call that ran last, and
-        that was the dry run; then DELETE_ELEMENTS (DRAFT, version 7, row 5b-2263), expectedCount=
+        that was the dry run; then DELETE_ELEMENTS (PROVEN), expectedCount=
         the dry run's `deleted` count and expect_from="select-by-parameter-value
         where matchText=<old family>" - never without the expect_from,
         which deletes whatever is selected in the window.

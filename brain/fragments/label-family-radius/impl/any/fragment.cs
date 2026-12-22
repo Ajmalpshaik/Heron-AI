@@ -2,6 +2,25 @@
 // are in scope; leaves `labelled`, `valueMm`, `notAFamily`, `refused` and
 // `findings` behind.
 //
+// VERSION 9 (2026-12-21, FRAGMENT-ISSUES 5b-2284, 5b-2238 and 5b-2278; issues
+// #2036, #1993, #2029).
+//   A PARAMETER WITH A FORMULA. Revit takes one as a label only when the size
+//   drawn is exactly what the formula gives, and no value can be typed into
+//   it, so it took four tools: clear the formula, type the present size in,
+//   label, put the formula back. This does the four itself. The form's present
+//   size is read; when the formula gives another, the formula is kept and
+//   cleared, the parameter set to the size as drawn, the label made and read
+//   back as always - then the formula goes back, and the formula, its value,
+//   every dimension on the parameter and the circle are read again. For an
+//   extrusion whose circles are all ONE size, and a 2D arc, the size may
+//   differ by any amount: there is no doubt which circle is meant. On every
+//   other form, and an extrusion of several sizes, only a difference within
+//   half a millimetre is taken up - 196.6 drawn, 196.5625 given - and beyond
+//   it the call is refused with the four steps, because the value is how the
+//   size meant is told from the others.
+//   A FORM BY EITHER ID - the number Revit prints or the unique id.
+// Not run in Revit when written.
+//
 // VERSION 8 (2026-12-18, FRAGMENT-ISSUES 5b-2274) - A PARAMETER THAT IS NOT A
 // LENGTH IS REFUSED BY ITS KIND'S NAME. Seen 2026-12-03 on Revit 2024 building
 // a fan coil unit family: "Condensate_Drain_Diameter" was refused as "not a
@@ -231,6 +250,12 @@ GenericForm target = null;
 CurveElement line2d = null;
 Arc lineArc = null;
 View lineView = null;
+// VERSION 9: the parameter's formula, empty when it has none; what it gave
+// before anything was touched; whether it is set aside just now.
+var formulaKept = "";
+var formulaGives = 0.0;
+var formulaAside = false;
+var sizeDrawn = 0.0;
 // Said in the answer when the view had to be a ceiling plan.
 string lineViewNote = null;
 FamilyParameter parameter = null;
@@ -432,8 +457,33 @@ else
     else if (said.Length == 0) problems.Add("No form was named.");
     else
     {
-        chosen = doc.GetElement(said);
-        if (chosen == null) problems.Add("No element in this family has the id \"" + said + "\".");
+        // VERSION 9 (row 5b-2278, issue #2029): AN ELEMENT BY EITHER ID - the number
+        // Revit's Select by ID and Heron's reads print, or the long unique id. The
+        // number is built the way each release's ElementId takes it.
+        Func<string, Element> elementById = text =>
+        {
+            try
+            {
+                if (!text.All(char.IsDigit)) return doc.GetElement(text);
+#if REVIT2024_OR_GREATER
+                long number;
+                if (long.TryParse(text, System.Globalization.NumberStyles.None,
+                        System.Globalization.CultureInfo.InvariantCulture, out number))
+                    return doc.GetElement(new ElementId(number));
+#else
+                int number;
+                if (int.TryParse(text, System.Globalization.NumberStyles.None,
+                        System.Globalization.CultureInfo.InvariantCulture, out number))
+                    return doc.GetElement(new ElementId(number));
+#endif
+            }
+            catch (Exception) { }
+            return null;
+        };
+        chosen = elementById(said);
+        if (chosen == null) problems.Add("No element in this family has the id \"" + said + "\". Name the form or the arc "
+            + "by the id Revit prints for it (a number such as 9659268) or by its unique id - the tool that made it gives "
+            + "one back.");
     }
     if (chosen != null && (chosen is DetailCurve || chosen is SymbolicCurve))
         line2d = (CurveElement)chosen;
@@ -465,7 +515,13 @@ else
     else
     {
         var holds = fm.CurrentType.AsDouble(parameter);
-        if (!holds.HasValue || holds.Value <= 0)
+        if (parameter.IsDeterminedByFormula) formulaKept = parameter.Formula ?? "";
+        if (formulaKept.Length > 0 && holds.HasValue) formulaGives = holds.Value;
+        if (formulaKept.Length > 0 && (!holds.HasValue || holds.Value <= 0))
+            problems.Add("\"" + wantedParameter + "\" has a formula (= " + formulaKept + ") that gives "
+                + (holds.HasValue ? mm(holds.Value) + " mm" : "no value") + " in type \"" + fm.CurrentType.Name + "\", and a "
+                + "round form cannot be that size. Change what the formula is worked out from first.");
+        else if (!holds.HasValue || holds.Value <= 0)
             problems.Add("\"" + wantedParameter + "\" holds " + (holds.HasValue ? mm(holds.Value) + " mm" : "no value")
                 + " in type \"" + fm.CurrentType.Name + "\". Set it to the form's " + (diameter ? "diameter" : "radius")
                 + " first with SET_FAMILY_TYPE_VALUES - a label moves the circle to the parameter's value.");
@@ -493,6 +549,33 @@ else
         return views.FirstOrDefault(v => axisOf(v.ViewDirection) == facing
             && (facing == 2 ? v.ViewType == ViewType.FloorPlan : v.ViewType == ViewType.Elevation));
     };
+
+    // VERSION 9: what to do when no size matches - a value cannot be typed into
+    // a parameter with a formula.
+    var setFirst = formulaKept.Length == 0 ? "set the parameter to one of those first"
+        : "\"" + (parameter == null ? "" : parameter.Definition.Name) + "\" has a formula (= " + formulaKept + "), so clear it "
+            + "(SET_FAMILY_FORMULA with the formula left empty), set the parameter to the size meant "
+            + "(SET_FAMILY_TYPE_VALUES), label, and put the formula back with SET_FAMILY_FORMULA";
+
+    // VERSION 9 - ONE SIZE AND A FORMULA THAT GIVES ANOTHER. With every circle
+    // of the extrusion one size, or a single 2D arc, there is no doubt which
+    // size is meant, so it is looked for as drawn; the formula brings it to its
+    // own value once it is put back.
+    if (problems.Count == 0 && formulaKept.Length > 0)
+    {
+        var drawnSizes = new List<double>();
+        if (line2d != null)
+        {
+            var only = line2d.GeometryCurve as Arc;
+            if (only != null) drawnSizes.Add(only.Radius);
+        }
+        else if (target is Extrusion)
+            foreach (CurveArray loop in ((Extrusion)target).Sketch.Profile)
+                foreach (Curve curve in loop)
+                    if (curve is Arc) drawnSizes.Add(((Arc)curve).Radius);
+        if (drawnSizes.Count > 0 && drawnSizes.All(s => Math.Abs(s - drawnSizes[0]) <= halfMillimetre))
+            wanted = drawnSizes[0];
+    }
 
     // VERSION 6 - A 2D ARC: a detail or symbolic line, labelled in its own view.
     if (problems.Count == 0 && line2d != null)
@@ -606,8 +689,7 @@ else
                 + (diameter ? " (a diameter of " + mm(wanted * 2) + " mm)" : "") + " on a plane a plan or an "
                 + "elevation of this family looks at. "
                 + (found.Count == 0 ? "Its sketch has no arcs at all."
-                    : "Its sketch's arcs have radii of " + string.Join(", ", found) + " mm - set the parameter to one "
-                        + "of those first."));
+                    : "Its sketch's arcs have radii of " + string.Join(", ", found) + " mm - " + setFirst + "."));
         }
     }
 
@@ -696,7 +778,7 @@ else
                         : "Nothing in the revolve's profile is " + mm(wanted) + " mm in size: no circle of that radius, no "
                             + "circle centred that far from the axis, no line alongside the axis that far from it. ")
                     + (sizes.Count == 0 ? "The profile has no circle and no line alongside the axis."
-                        : "In the profile, " + string.Join("; ", sizes) + " - set the parameter to one of those first."));
+                        : "In the profile, " + string.Join("; ", sizes) + " - " + setFirst + "."));
             }
             else if (kinds > 1)
                 problems.Add(mm(wanted) + " mm is more than one size of this revolve - "
@@ -886,7 +968,7 @@ else
                     : "Nothing in the swept blend is " + mm(wanted) + " mm in size: not its path's radius, no profile "
                         + "circle's radius, no profile circle centred that far off the path's plane. ")
                 + (sizes.Count == 0 ? "Its path is not an arc and its profiles have no circles."
-                    : "In it, " + string.Join("; ", sizes) + " - set the parameter to one of those first."));
+                    : "In it, " + string.Join("; ", sizes) + " - " + setFirst + "."));
         }
         else if (kinds > 1)
             problems.Add(mm(wanted) + " mm is more than one size of this swept blend - "
@@ -1076,6 +1158,40 @@ else
             + "on it would fight the first as soon as anything moves.");
 
     if (problems.Count > 0) refused = "Nothing was labelled. " + string.Join(" ", problems);
+}
+
+// ---------------------------------------------------------------------------
+// VERSION 9 - A FORMULA SET ASIDE WHILE THE SIZE AS DRAWN IS LABELLED
+// ---------------------------------------------------------------------------
+
+if (refused == null && formulaKept.Length > 0)
+{
+    // The size as drawn, whichever kind it is. One this parameter already
+    // labels follows the formula now, so there is nothing to set aside for it.
+    var drawnRadius = 0.0;
+    if (line2d != null) drawnRadius = lineArc.Radius;
+    else if (blend == null && arc != null) drawnRadius = onThisCircle == null ? arc.Radius : 0;
+    else if (blend == null && along != null) drawnRadius = already == null ? along.Length : 0;
+    else if (pathArc != null) drawnRadius = pathAlready == null ? pathArc.Radius : 0;
+    else if (circles.Count > 0) drawnRadius = circles.All(c => c.Item3) ? 0 : circles.First(c => !c.Item3).Item1.Radius;
+    else if (risers.Count > 0 && riseAlready == null)
+        drawnRadius = Math.Abs(pathNormal.DotProduct(risers[0].Item1.Center - blend.PathSketch.SketchPlane.GetPlane().Origin));
+    sizeDrawn = diameter ? drawnRadius * 2 : drawnRadius;
+
+    if (sizeDrawn > 0 && Math.Abs(sizeDrawn - formulaGives) > 1e-9)
+    {
+        try
+        {
+            doc.FamilyManager.SetFormula(parameter, null);
+            doc.FamilyManager.Set(parameter, sizeDrawn);
+            formulaAside = true;
+        }
+        catch (Exception ex)
+        {
+            throw new InvalidOperationException("Revit would not set the formula of \"" + parameter.Definition.Name + "\" (= "
+                + formulaKept + ") aside to label the size as drawn: " + ex.Message + " NOTHING from this call was kept.");
+        }
+    }
 }
 
 // ---------------------------------------------------------------------------
@@ -1534,6 +1650,72 @@ if (refused == null && blend != null)
     findings.Add(labelled);
     findings.Add("The dimensions are in the sketches, where Edit Swept Blend shows them. FLEX_FAMILY with \"" + name
         + "\" at two different sizes is what shows the form following.");
+}
+
+// ---------------------------------------------------------------------------
+// VERSION 9 - THE FORMULA PUT BACK, AND EVERYTHING ON IT READ AGAIN
+// ---------------------------------------------------------------------------
+
+if (refused == null && formulaAside)
+{
+    var driving = parameter.Definition.Name;
+    try
+    {
+        doc.FamilyManager.SetFormula(parameter, formulaKept);
+        doc.Regenerate();
+    }
+    catch (Exception ex)
+    {
+        throw new InvalidOperationException("The size was labelled with \"" + driving + "\", and Revit would not take its "
+            + "formula (= " + formulaKept + ") back: " + ex.Message + " NOTHING from this call was kept.");
+    }
+
+    var formulaNow = parameter.IsDeterminedByFormula ? parameter.Formula ?? "" : "";
+    var givesNow = doc.FamilyManager.CurrentType.AsDouble(parameter);
+    if (formulaNow.Length == 0 || !givesNow.HasValue || Math.Abs(givesNow.Value - formulaGives) > 1e-6)
+        throw new InvalidOperationException("The formula of \"" + driving + "\" (= " + formulaKept + ") was put back and reads "
+            + (formulaNow.Length == 0 ? "empty" : "\"" + formulaNow + "\"") + ", giving "
+            + (givesNow.HasValue ? mm(givesNow.Value) + " mm" : "nothing") + " where it gave " + mm(formulaGives)
+            + " mm. NOTHING from this call was kept.");
+
+    var onParameter = labelledWith(parameter);
+    if (onParameter.Count == 0)
+        throw new InvalidOperationException("With its formula back, no dimension carries \"" + driving + "\". NOTHING from this "
+            + "call was kept.");
+    foreach (var d in onParameter)
+    {
+        var readsNow = d.Value;
+        if (!readsNow.HasValue || Math.Abs(readsNow.Value - givesNow.Value) > halfMillimetre)
+            throw new InvalidOperationException("With its formula back, \"" + driving + "\" gives " + mm(givesNow.Value)
+                + " mm and a dimension it labels reads " + (readsNow.HasValue ? mm(readsNow.Value) + " mm" : "nothing")
+                + ". NOTHING from this call was kept.");
+    }
+
+    // THE CIRCLE ITSELF, where one can be read again plainly.
+    var radiusGiven = diameter ? givesNow.Value / 2 : givesNow.Value;
+    var radiiNow = new List<double>();
+    if (line2d != null)
+    {
+        var arcAfter = line2d.GeometryCurve as Arc;
+        if (arcAfter != null) radiiNow.Add(arcAfter.Radius);
+    }
+    else if (target is Extrusion)
+        foreach (CurveArray loop in ((Extrusion)target).Sketch.Profile)
+            foreach (Curve curve in loop)
+                if (curve is Arc) radiiNow.Add(((Arc)curve).Radius);
+    if ((line2d != null || target is Extrusion) && !radiiNow.Any(r => Math.Abs(r - radiusGiven) <= halfMillimetre))
+        throw new InvalidOperationException("With its formula back, \"" + driving + "\" gives a radius of " + mm(radiusGiven)
+            + " mm and the circle reads " + (radiiNow.Count == 0 ? "none" : string.Join(", ", radiiNow.Select(r => mm(r)).Distinct()))
+            + " mm. NOTHING from this call was kept.");
+
+    Func<double, string> fine = feet => Math.Round(feet * 304.8, 4).ToString(invariant);
+    valueMm = Math.Round(givesNow.Value * 304.8, 2);
+    var formulaSaid = "\"" + driving + "\" has a formula (= " + formulaNow + ") giving " + fine(givesNow.Value)
+        + " mm, and the size was drawn at " + fine(sizeDrawn) + " mm. Revit labels with such a parameter only when the two "
+        + "agree, so the formula was cleared, the size labelled as drawn, and the formula put back: it now reads "
+        + fine(givesNow.Value) + " mm.";
+    labelled += " " + formulaSaid;
+    findings.Add(formulaSaid);
 }
 
 if (refused != null) findings.Add(refused);

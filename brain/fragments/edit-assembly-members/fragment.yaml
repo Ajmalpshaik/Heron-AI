@@ -1,0 +1,117 @@
+heron-agent: HERON-REVIT-GRP-033
+heron-step: 17
+heron-status: DRAFT
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-ELE-185
+semantic-identity: "add these elements to an assembly already made, or take them out of it - Edit Assembly"
+kind: action
+domain: revit.elements
+capability: EDIT_ASSEMBLY_MEMBERS
+version: 1
+source: OFFICIAL
+risk: MODIFY
+
+# WHY IT EXISTS - a comment, not `purpose`, because `purpose` is searched.
+# 2026-12-22: "add these pipes to the assembly" reached CREATE_ASSEMBLY, which
+# makes a second assembly, and "take this valve out of the assembly" a card that
+# selects members. No card called AssemblyInstance.AddMemberIds.
+#
+# WRITTEN NEW, NOT A MODE OF CREATE_ASSEMBLY (read in full), for two reasons.
+#   IT RUNS THE OTHER WAY ROUND. That card opens its own transactions, because
+#     Revit gives a new assembly its type only when the one that made it is
+#     committed. Changing an assembly that is there needs none of that, and a
+#     card that opens its own cannot be dry-run as a step of another job.
+#   IT IS PROVEN, and any change under its impl/ puts that proof out of date.
+#
+# NOT DONE HERE: taking an assembly apart (every member out is refused, and
+# Disassemble named), making one, and its views and sheets.
+#
+# ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
+purpose: >
+  Adds elements to an assembly that is already in the model, or takes members
+  out of it - Edit Assembly in the ribbon. The assembly is the one named, the
+  one selected with the elements, or, for taking out, the one they are in. An
+  element in another assembly is named and left where it is. Revit is asked
+  whether it takes the elements before anything changes, and the members are
+  read back afterwards.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    # The elements to add or take out. An assembly selected with them says which
+    # assembly is meant.
+    - name: elements
+      type: IList<Element>
+    # "add" or "remove".
+    - name: action
+      type: string
+      source: request
+    # The assembly's name, when it is not selected with the elements. Two
+    # assemblies can share one name; then the one meant has to be selected.
+    - name: assemblyName
+      type: string
+      source: request
+      optional: true
+      absent: ""
+  provides:
+    - name: changed
+      # Elements added, or taken out, read back off the assembly.
+      role: result
+      type: int
+    - name: changedIds
+      role: result
+      type: IList<ElementId>
+    - name: assemblyId
+      # The assembly that was changed. The evidence it looked (D-52).
+      role: accounting
+      type: ElementId
+    - name: memberCount
+      # How many members it has now - what is there, never what was done (D-52).
+      role: accounting
+      type: int
+    - name: leftOut
+      # Each element handed in and not changed, by name, with the reason (D-52).
+      role: accounting
+      type: IList<string>
+    - name: refused
+      # Why nothing was changed, in the modeller's words. Null when it was.
+      # `refusal` so the reply prints it every time (D-52, row 5b-1505).
+      role: refusal
+      type: string
+    - name: findings
+      type: IList<string>
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. AssemblyInstance.AddMemberIds,
+  RemoveMemberIds, GetMemberIds, AssemblyTypeName, AreElementsValidForAssembly
+  (given the assembly's id) and CanRemoveElementsFromAssembly, and
+  Element.AssemblyInstanceId, are the same on 2020 to 2027 (tools/api-surface
+  --members, 2026-12-22). NOT SEEN IN REVIT: what the assembly is called after
+  a change when others shared its name - Revit gives matching assemblies one
+  type, and one that no longer matches may be given a name of its own once the
+  change is kept - and what happens to its views.
+
+# ROUTING - a row naming this card is in CREATE_ASSEMBLY.
+#
+#   "add these pipes to the assembly"           -> here
+#   "take this valve out of the assembly"       -> here
+#   "make an assembly of this pipe spool"       -> CREATE_ASSEMBLY
+#   "make the shop drawings for this assembly"  -> CREATE_ASSEMBLY_VIEWS
+#   "select what is in this assembly"           -> SELECT_GROUP_MEMBERS
+#   "ungroup these"                             -> UNGROUP_ELEMENTS - a group is
+#                                                  not an assembly
+#
+# These sentences were written by the agent that made the card on 2026-12-22,
+# not quoted from a modeller.
+utterances:
+  - add these pipes to the assembly
+  - take this valve out of the assembly
+  - remove these elements from assembly Spool 01
+  - put this elbow into the assembly Spool 01 as well

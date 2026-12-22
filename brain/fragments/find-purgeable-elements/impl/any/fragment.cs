@@ -14,7 +14,9 @@
 // about what counts as used:
 //
 //   categories   category names, comma separated, to look in; EMPTY looks
-//                in every category, as Purge Unused does
+//                in every category, as Purge Unused does. VERSION 4: and the
+//                kinds of element that have no category, by the word this
+//                card's own reply groups them under - "Family" (row 5b-2265)
 //
 // The elements are handed on: DELETE_ELEMENTS removes them, after the
 // modeller has seen the list. Purge is a ladder - removing a type can leave
@@ -58,18 +60,34 @@ string refusal = null;
 
 var wanted = new HashSet<string>((categories ?? "").Split(',').Select(t => t.Trim().ToLowerInvariant()).Where(t => t != ""));
 var scope = new HashSet<ElementId>();
+// VERSION 4 (row 5b-2265): the words that are a KIND of element, not a category
+// - "Family" - and the words that are neither.
+var kinds = new HashSet<string>();
+var notReadWords = new List<string>();
 if (wanted.Count > 0)
 {
+    var categoryWords = new HashSet<string>();
     foreach (Category category in doc.Settings.Categories)
-        if (wanted.Contains(category.Name.ToLowerInvariant())) scope.Add(category.Id);
+        if (wanted.Contains(category.Name.ToLowerInvariant()))
+        {
+            scope.Add(category.Id);
+            categoryWords.Add(category.Name.ToLowerInvariant());
+        }
     // Version 3: a kind of report that is no category of its own.
     var reportWords = new[] { "groups", "images", "templates", "view templates", "filters", "view filters" };
-    if (scope.Count == 0 && !wanted.Any(w => reportWords.Contains(w)))
+    foreach (var word in wanted)
+    {
+        if (categoryWords.Contains(word) || reportWords.Contains(word)) continue;
+        var kind = typeof(Element).Assembly.GetType(typeof(Element).Namespace + "." + word, false, true);
+        if (kind != null && typeof(Element).IsAssignableFrom(kind)) kinds.Add(word);
+        else notReadWords.Add(word);
+    }
+    if (scope.Count == 0 && kinds.Count == 0 && !wanted.Any(w => reportWords.Contains(w)))
         refusal = "No category here is named " + string.Join(", ", wanted) + ".";
 }
 // Version 3: only report words named, and no category - Revit's list is NOT
 // asked, because an empty scope would ask it for every category.
-var onlyReports = refusal == null && wanted.Count > 0 && scope.Count == 0;
+var onlyReports = refusal == null && wanted.Count > 0 && scope.Count == 0 && kinds.Count == 0;
 
 // Revit 2024 and later only - see the header. Null on 2020-2023.
 var unusedList = typeof(Document).GetMethod("GetUnusedElements", new[] { typeof(ISet<ElementId>) });
@@ -378,7 +396,10 @@ else if (refusal == null && unusedList != null)
     // ---- Revit's own list, 2024 and later ---------------------------------
     route = "Revit's own unused-element list (Revit 2024 and later)";
 
-    var unused = unusedList.Invoke(doc, new object[] { scope }) as IEnumerable<ElementId>;
+    // VERSION 4: a kind has no category to ask Revit for, so with one named the
+    // whole list is asked and narrowed below.
+    var askFor = kinds.Count > 0 ? new HashSet<ElementId>() : scope;
+    var unused = unusedList.Invoke(doc, new object[] { askFor }) as IEnumerable<ElementId>;
     var unusedIds = new HashSet<ElementId>();
     if (unused != null)
         foreach (var id in unused) if (id != null) unusedIds.Add(id);
@@ -390,6 +411,10 @@ else if (refusal == null && unusedList != null)
     {
         var element = doc.GetElement(id);
         if (element == null) continue;
+        if (kinds.Count > 0 && !(element.Category != null ? scope.Contains(element.Category.Id)
+                                                          : kinds.Contains(element.GetType().Name.ToLowerInvariant())))
+            continue;
+
         // VERSION 3: a check above found it IN USE - never handed on.
         if (inUseHere.Contains(id))
         {
@@ -473,7 +498,8 @@ else if (refusal == null)
     foreach (var family in new FilteredElementCollector(doc).OfClass(typeof(Family)).Cast<Family>())
     {
         if (family == null) continue;
-        if (scope.Count > 0)
+        // VERSION 4: "Family" named is every family, whatever its category.
+        if (!kinds.Contains("family") && (scope.Count > 0 || kinds.Count > 0))
         {
             Category familyCategory = null;
             try { familyCategory = family.FamilyCategory; } catch (Exception) { familyCategory = null; }
@@ -506,6 +532,9 @@ else if (refusal == null)
 }
 
 var byCategory = string.Join(", ", counts.OrderByDescending(p => p.Value).Select(p => p.Key + " " + p.Value));
+if (refusal == null && notReadWords.Count > 0)
+    findings.Add("NOT LOOKED FOR, because nothing here is named that: " + string.Join(", ", notReadWords) + ".");
+
 if (refusal != null)
 {
     findings.Add(refusal);

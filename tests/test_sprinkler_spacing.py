@@ -342,6 +342,40 @@ def test_a_bad_section_refuses_that_section_only():
     assert r["water"]["status"] == "refused" and r["spacing"]["status"] in ("refused", "not read")
 
 
+def test_a_section_that_could_not_be_read_is_said_on_the_sheet():
+    # The whole sheet crashed on a refused fire water section, and a spacing that
+    # was never checked left no word of it on the page (2026-12-21).
+    import heron_sprinkler_report as REPORT
+    r = R.run(NET.net(), dict(RUN.given(operating=["401", "402"]), water="not a map",
+                              spacing=["nor", "this"]))
+    page = REPORT.html(r, NET.net())
+    assert "Not worked out: the fire water inputs could not be read" in page
+    assert "Spacing in each Space" in page and "Not checked: " in page
+    assert "could not be read" in WATER.summary_line(r["water"])
+
+
+def test_a_space_to_check_by_eye_has_its_figures_on_the_sheet():
+    import heron_sprinkler_report as REPORT
+    n = office()
+    n["spaces"][0]["separation_edges"] = 1
+    got = spacing(n)
+    label = got["spaces"][0]["label"]
+    assert got["spaces"][0]["status"] == "check"
+    assert "<p class='lead'>%s</p>" % label in REPORT.spacing_html(got)
+
+
+def test_the_chat_line_says_what_was_refused_and_a_flow_test_that_fails():
+    r = solved()
+    r["inputs"]["criteria"].update(supply_static_bar=3.0, supply_residual_bar=2.0,
+                                   supply_test_flow_lpm=1000)
+    w = WATER.run(r, {"include": {"standpipe": True}, "simultaneous": {"standpipe": True},
+                      "standpipe": STANDPIPE}, QCDD)
+    assert "the flow test FAILS" in WATER.summary_line(w), WATER.summary_line(w)
+    bad = WATER.run(solved(), {"include": {"standpipe": True}, "simultaneous": {
+        "standpipe": True}, "standpipe": dict(STANDPIPE, standpipes=-1)}, QCDD)
+    assert bad["status"] == "refused" and "refused, so not in it" in WATER.summary_line(bad)
+
+
 def test_a_space_name_is_escaped_on_the_sheet():
     import heron_sprinkler_report as REPORT
     n = office()

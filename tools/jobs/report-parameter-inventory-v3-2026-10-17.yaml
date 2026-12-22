@@ -30,7 +30,7 @@ jobs:
     expect: parameterNames
     keep-chain: true
     setup:
-      - select-by-categories
+      - filter-elements-by-category
     setup-set:
       categories: "Ducts, Pipes, Walls, Mechanical Equipment, Duct Tags, Air Terminals"
       inViewOnly: "FloorPlan: M1"

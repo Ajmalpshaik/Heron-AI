@@ -94,6 +94,15 @@ negative:
     expect: >
       created 2, each with a size read back (unbounded empty), named Office
       and Store and numbered A1 and A2 in that order - read in Properties
+  # VERSION 6 (2026-12-21). NOT RUN.
+  - given: >
+      placeKind area, three points in three enclosed regions, names
+      "Office,,Store", numbers left out
+    expect: >
+      created 3 - the first Office, the THIRD Store, the second under the name
+      Revit gave it. Version 5 named the second one Store
+  - given: placeKind area, two points, names "Office, Store," - a comma at the end
+    expect: created 2, named Office and Store - an empty value at the end says nothing
   - given: placeKind area, one point outside every area boundary
     expect: created 1 and the same id in `unbounded` - placed with no size
   - given: placeKind area, areaPlanName of a FLOOR plan, not an area plan

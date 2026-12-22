@@ -17,15 +17,13 @@ risk: MODIFY
 # "6900=6901" as well as "6900 > 6901". On 2026-12-17 (Revit 2024, a gate
 # valve family build) links=6900=6901 was refused as not a pair, and only the
 # ">" form worked. An entry holding ">" splits on it as before; one with none
-# splits on a single "=". The refusal shows both forms. Version 10's proof
-# below is kept as its record; the C# moved, so DRAFT until NEEDS-CHECKING
-# Group TE runs.
+# splits on a single "=". The refusal shows both forms. The C#
+# moved, so the card was DRAFT until NEEDS-CHECKING Group TE was run.
 
 # VERSION 10 (2026-12-04) - rows 5b-1363 and 5b-1365: one refusal names
 # ADD_FAMILY_PARAMETERS, the live card that adds a shared parameter, where it
 # named the retired ADD_FAMILY_SHARED_PARAMETERS. Words of the C# only; the
-# card's own words are unchanged. DRAFT until run on Revit 2020 (Group IR,
-# IR20, beside IR19, which now asks version 10).
+# card's own words are unchanged. Its check is Group IR's IR20, beside IR19.
 
 purpose: >
   Edits a connector that is ALREADY in the family open in the Family Editor -
@@ -73,7 +71,7 @@ purpose: >
   "powerFactorState=Lagging". A KEY ANOTHER DOMAIN'S CONNECTOR HAS NOT GOT
   IS REFUSED naming the connector and its domain - Allow Slope Adjustments
   asked of a duct connector changes nothing. Version 4 was proved on Revit
-  2020 on 2026-10-24 (the proof below).
+  2020 on 2026-10-24.
 
   **VERSION 5 (2026-11-11): THE SHAPE, AND A REFERENCE PLANE TO HOST ON**
   (FRAGMENT-ISSUES rows 5b-1566 and 5b-1567). "shape=Round", Rectangular or
@@ -95,8 +93,8 @@ purpose: >
   it is put back where it sat and pointing the way it pointed, read back. It
   is NOT locked to planes there (row 5b-1568). Version 5 was PROVED on
   Revit 2020 on 2026-11-12 (Group NO, NO1 - the shape and its size; NO2,
-  NO3, NO7 and NO8 held as well, row 5b-1577), signed by Ajmal PS; its proof
-  replaced version 4's below. The work-plane host is NOT in that proof - it
+  NO3, NO7 and NO8 held as well, row 5b-1577), signed by Ajmal PS.
+  The work-plane host is NOT in that proof - it
   needs Revit 2023 or later. RUN ON REVIT 2024 the same day, rolled back
   (NO4, NO5, row 5b-1578): Revit took a reference plane's reference, the
   connector was put back where it sat, and with it hosted the box could be
@@ -111,8 +109,8 @@ purpose: >
   connector's, a duct connector's as before, in the check, the write and
   the read-back alike; and with lossMethod in the same call the pressure
   is looked up after the loss method is written. An electrical connector
-  is refused, naming its domain. Pressure Drop in pascals. DRAFT until run
-  on Revit 2020 (Group IR, IR16); version 5's proof below is the record.
+  is refused, naming its domain. Pressure Drop in pascals. Its check on
+  Revit 2020 is Group IR's IR16, run 2026-12-02.
 
   **VERSION 7 (2026-12-01): FLOW CONFIGURATION "FIXTURE UNITS" ON A PIPE
   CONNECTOR** (row 5b-2112). "flowConfiguration=Fixture Units" was refused
@@ -123,7 +121,7 @@ purpose: >
   read-back and the connector's row all say Fixture Units. A duct
   connector has no Fixture Units and is refused with its own list. Version
   7 was PROVED on Revit 2020 on 2026-12-02 (Group IR, IR16 and IR17), signed
-  by Ajmal PS; its proof below is the record.
+  by Ajmal PS.
 
   **VERSION 8 (2026-12-03): EVERY SETTING THAT CHANGED IS LISTED** (row
   5b-2131). On that run, "flowConfiguration=Fixture Units" on a Sanitary
@@ -133,13 +131,13 @@ purpose: >
   not asked of that connector is added to `changed`, marked "not asked;
   Revit changed it itself in this call". A Flow Configuration typed as
   "Demand" is answered as asked AND as set - askedFlowConfiguration Demand,
-  flowConfigurationSet Fixture Units, and a finding saying both. DRAFT
-  until run on Revit 2020 (Group IR, IR18).
+  flowConfigurationSet Fixture Units, and a finding saying both. Its
+  check on Revit 2020 is Group IR's IR18.
 
   **VERSION 9 (2026-12-04)** (row 5b-2157): on a pipe connector,
   lossCoefficient is looked up as a pipe connector's own field, and after a
-  lossMethod given in the same call. DRAFT until run on Revit 2020 (Group
-  IR, IR19); version 8's proof below is the record.
+  lossMethod given in the same call. Its check on Revit 2020 is Group IR's
+  IR19.
 
   **A CONNECTOR'S VALUES ARE SET BY ID HERE** (row 5b-1569). A connector is
   named by the id REPORT_FAMILY_CONNECTORS prints, or its UniqueId;
@@ -449,9 +447,10 @@ compatibility-note: >
   DUT_DECIMAL_DEGREES / DUT_LITERS_PER_SECOND (to 2021) by the same
   reflection as the voltage's, and a new family parameter for an angle or a
   flow is filed under PG_GEOMETRY / GroupTypeId.Geometry or PG_MECHANICAL /
-  GroupTypeId.Mechanical the same way. Which domains' connectors carry
-  Utility, and whether a pipe connector's Allow Slope Adjustments box is the
-  element's own parameter, is what Group IR measures; not yet run in Revit.
+  GroupTypeId.Mechanical the same way. A pipe connector's Allow Slope
+  Adjustments box was ticked this way on Revit 2020 on 2026-10-24 and read
+  ticked in Properties (Group IR, IR2 and IR3). Which domains' connectors
+  carry Utility is Group IR's to measure.
   Version 5 adds `ConnectorElement.Shape` (get only, 2020 to 2027 - no
   setter on any release), the built-in parameter MEP_PROFILE_TYPE_PARAM
   ("Shape" in the 2020 and 2027 RevitAPI.xml), the enum ConnectorProfileType
@@ -472,8 +471,9 @@ compatibility-note: >
   and Shape follows it to 0, 2 and 1 (ConnectorProfileType's numbers). The
   card reads CONNECTOR_PROFILE_TYPE first and MEP_PROFILE_TYPE_PARAM only
   where a release has not got it. With that, NO1-NO3, NO7 and NO8 held on
-  Revit 2020, rolled back. ChangeHostReference on a reference plane is still
-  unmeasured - Group NO's NO4-NO6, Revit 2024.
+  Revit 2020, rolled back. ChangeHostReference took a reference
+  plane's reference on Revit 2024 the same day, rolled back (NO4 and NO5, row
+  5b-1578).
   Version 6 adds the built-in parameters RBS_PIPE_PRESSUREDROP_PARAM and
   RBS_DUCT_PRESSURE_DROP beside RBS_PRESSURE_DROP - the three the Revit
   2020 RevitAPI.xml labels "Pressure Drop" (Nice3point.Revit.Api.RevitAPI
@@ -489,8 +489,8 @@ compatibility-note: >
   Table, Specific Loss and Coefficient; the duct ones Not Defined, Specific
   Loss and Coefficient (tools/api-surface --members, 2026-12-01). MEASURED
   2026-12-01, Revit 2020 (row 5b-2111): a family pipe connector has NO
-  RBS_PRESSURE_DROP. Which parameter it does carry, and whether it is
-  writable at Specific Loss, is what IR16 measures.
+  RBS_PRESSURE_DROP. It carries RBS_PIPE_PRESSUREDROP_PARAM, and it was
+  written at Specific Loss on Revit 2020 on 2026-12-02 (IR16).
   Version 9 adds the built-in parameter RBS_PIPE_FITTING_LOSS_KFACTOR_PARAM
   ("K Coefficient" in the Revit 2020 RevitAPI.xml) beside
   RBS_LOSS_COEFFICIENT ("Loss Coefficient"); both present 2020 to 2027

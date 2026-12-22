@@ -89,6 +89,31 @@ positive:
   - given: a run whose LAST point lands on an open duct end of an existing duct of the same size, facing it
     expect: joined 1 at the last point - an existing run's free end counts as well as equipment
 
+  # VERSION 7 (2026-12-20), a round flex on a rectangular end through a
+  # transition. Measured on a scratch copy of Flex Ends Test (Revit 2024,
+  # session 5652), never a job's model: a 200x200 "Radius Elbows / Taps" duct
+  # end facing +Y at z 3950, an open d200 slot diffuser neck at z 2911. All
+  # runs rolled back. Its negative is the last case under `negative:`. (These
+  # four stood among the second routes until 2026-12-21.)
+  - given: >
+      one flex duct run, d200, maxLengthMm 6000, joinEnds true - first point
+      on the open end of a 200x200 rectangular duct, last point on an open
+      d200 air terminal neck about 1 m lower
+    expect: >
+      joined 2, endsOpen empty; `transitions` names ONE transition - measured
+      "M_Rectangular to Round Transition - Angle : 45 Degree", 200x200 to d200,
+      the same family the duct type's Multi Shape Transition Rectangular to
+      Round routing rule names (read back in the answer); the duct end moved
+      0 mm and the flex end 50 mm; `flexEnds` says both ends line up
+
+  - given: the same run with 25 mm Duct Wrap insulation on the rectangular duct
+    expect: joined 2, the same transition, measured the same
+
+  - given: the same run drawn the other way, neck first, rectangular end last
+    expect: >
+      joined 2, endsOpen empty, the transition on the LAST point, both flex
+      ends line up - measured the same
+
 negative:
   - given: one run of twenty with a point written 3075;-2100 instead of x,y,z
     expect: >
@@ -229,38 +254,15 @@ negative:
       says each end is aimed from its first or last segment and lines up -
       a vertical drop faces (0,0,1) at the top and (0,0,-1) at the bottom
 
-second_route:
-  - CREATE_DUCT once per run followed by SET_MEP_SIZE per size, over the same points - the ducts are the same, segment for segment. CREATE_DUCT is DEPRECATED since 2026-11-01 and offered by nothing, so this route is Revit's own Duct tool over the same points
-  - select the new duct in Revit and read Length in the properties palette - it must match the distance between the points asked for
-  - Revit's own Cable Tray, Conduit, Flex Duct and Flex Pipe tools drawn between the same points, and the two compared - Length in the Properties palette agreeing with lengthMm
-  - after joinEnds, select the new duct in Revit and use Select Connected (Tab) - the equipment it was joined to highlights; or the unit's connector reads Connected in its tooltip
-
-  # VERSION 7 (2026-12-20), a round flex on a rectangular end through a
-  # transition. Measured on a scratch copy of Flex Ends Test (Revit 2024,
-  # session 5652), never the QPDC model: a 200x200 "Radius Elbows / Taps" duct
-  # end facing +Y at z 3950, an open d200 slot diffuser neck at z 2911. All
-  # runs rolled back.
-  - given: >
-      one flex duct run, d200, maxLengthMm 6000, joinEnds true - first point
-      on the open end of a 200x200 rectangular duct, last point on an open
-      d200 air terminal neck about 1 m lower
-    expect: >
-      joined 2, endsOpen empty; `transitions` names ONE transition - measured
-      "M_Rectangular to Round Transition - Angle : 45 Degree", 200x200 to d200,
-      the same family the duct type's Multi Shape Transition Rectangular to
-      Round routing rule names (read back in the answer); the duct end moved
-      0 mm and the flex end 50 mm; `flexEnds` says both ends line up
-
-  - given: the same run with 25 mm Duct Wrap insulation on the rectangular duct (QPDC's drops are insulated)
-    expect: joined 2, the same transition, measured the same
-
-  - given: the same run drawn the other way, neck first, rectangular end last
-    expect: >
-      joined 2, endsOpen empty, the transition on the LAST point, both flex
-      ends line up - measured the same
-
+  # VERSION 7 (2026-12-20), the negative of its three positive cases.
   - given: a RIGID round d200 duct from the same rectangular end (the negative)
     expect: >
       joined 0, `transitions` empty, the first point left open as "976103 is
       200x200 and this is d200 - a size or shape change is a fitting, not a
       joint" - version 7 touches flex duct only
+
+second_route:
+  - CREATE_DUCT once per run followed by SET_MEP_SIZE per size, over the same points - the ducts are the same, segment for segment. CREATE_DUCT is DEPRECATED since 2026-11-01 and offered by nothing, so this route is Revit's own Duct tool over the same points
+  - select the new duct in Revit and read Length in the properties palette - it must match the distance between the points asked for
+  - Revit's own Cable Tray, Conduit, Flex Duct and Flex Pipe tools drawn between the same points, and the two compared - Length in the Properties palette agreeing with lengthMm
+  - after joinEnds, select the new duct in Revit and use Select Connected (Tab) - the equipment it was joined to highlights; or the unit's connector reads Connected in its tooltip

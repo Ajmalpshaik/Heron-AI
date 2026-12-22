@@ -28,8 +28,9 @@
         "hooks": [
           {
             "type": "command",
-            "command": "d=\"$(git rev-parse --show-toplevel 2>/dev/null)\"; [ -f \"$d/.claude/skills/heron-guard/bin/heron_guard.py\" ] || d=\"$CLAUDE_PROJECT_DIR\"; f=\"$d/.claude/skills/heron-guard/bin/heron_guard.py\"; if [ -f \"$f\" ]; then python \"$f\"; else echo \"Heron's boundary guard refused this edit: its script, .claude/skills/heron-guard/bin/heron_guard.py, was not found here, and the guard fails closed. Open the session in the Heron folder.\" >&2; exit 2; fi",
+            "command": "d=\"$(git rev-parse --show-toplevel 2>/dev/null)\"; [ -f \"$d/.claude/skills/heron-guard/bin/heron_guard.py\" ] || d=\"$CLAUDE_PROJECT_DIR\"; f=\"$d/.claude/skills/heron-guard/bin/heron_guard.py\"; if [ -f \"$f\" ]; then p=python; command -v python >/dev/null 2>&1 || p=python3; \"$p\" \"$f\"; c=$?; [ \"$c\" = 0 ] && exit 0; case \"$HERON_GUARD\" in [oO][fF][fF]|0|[fF][aA][lL][sS][eE]) exit 0;; esac; echo \"Heron's boundary guard could not run: Python did not start, or stopped with an error (code $c). So this edit or command was REFUSED, because nothing had checked it. Tell the person at this PC: open a new terminal and type python --version. If no version comes back, install or repair Python 3 (on Windows tick 'Add python.exe to PATH'), then start Claude Code again. To work without the guard until then, the person can start Claude Code with the environment variable HERON_GUARD set to off.\" >&2; exit 2; else echo \"Heron's boundary guard refused this edit: its script, .claude/skills/heron-guard/bin/heron_guard.py, was not found here, and the guard fails closed. Open the session in the Heron folder.\" >&2; exit 2; fi",
             "timeout": 30,
+            "onFailure": "block",
             "statusMessage": "Checking Heron's guard..."
           }
         ]

@@ -1014,6 +1014,7 @@ If a file is renamed, Heron should still recognize it as the same knowledge obje
 > `heron_rename.py` refuses to rename
 > anything before its identity exists, and `heron_references.py` lists what a rename must update; both
 > are DRAFT and write nothing.
+> **2026-12-22:** both were removed on 2026-11-24 ([D-198](decisions/D-198.md)).
 
 ## 31. Naming & Taxonomy Department
 
@@ -1032,7 +1033,8 @@ Naming should be predictable and searchable.
 > **As built (2026-10-18):** `brain/heron_naming.py` generates and checks a name — six parts, lower
 > case, hyphenated, the version last ([D-79](DECISIONS.md)). `heron_rename.py`, `heron_taxonomy.py`,
 > `heron_keywords.py` and `heron_references.py` are the other rows; all are DRAFT and none is reached
-> by a tool. The Metadata Agent is folded into `tools/check-metadata.py`, which CI runs
+> by a tool. **2026-11-24:** all five were removed ([D-198](decisions/D-198.md)) - nothing in Heron
+> called them. The Metadata Agent is folded into `tools/check-metadata.py`, which CI runs
 > ([D-78](DECISIONS.md)). The words a modeller says for a capability are the card's `utterances`,
 > written by hand and checked for routing in CI (`tools/check-routing.py`).
 
@@ -1063,6 +1065,7 @@ The system should maintain a controlled folder architecture.
 > `heron_placement.py`, `heron_cleanup.py`, `heron_migration.py`). In the repository the layout is held
 > by `tools/check-structure.py`, which fails the build ([PROJECT-MAP §B](PROJECT-MAP.md)); it also
 > carries the Architecture Monitor's id.
+> **2026-12-22:** the five modules named above were removed on 2026-11-24 ([D-198](decisions/D-198.md) and [D-199](decisions/D-199.md)).
 
 ## 33. Memory Architecture
 
@@ -2021,8 +2024,8 @@ The user should be able to say: *"Install this capability."* The Package Manager
 > `platform/heron-products.json` ([D-93](DECISIONS.md)) and ticked per Revit tab in the installer
 > ([D-89](DECISIONS.md)); Heron's Python packages are pinned in `requirements-lock.txt`; the two optional
 > search add-ons are installed by hand ([WHAT-TO-INSTALL](WHAT-TO-INSTALL.md)). The Package Manager's
-> resolver, `brain/heron_packages.py`, is DRAFT: it works out an install order and refuses to guess one
-> ([06 §10](06-heron-platform.md)). OCR, document and image analysis, speech, GraphRAG and other BIM
+> resolver, `brain/heron_packages.py`, was DRAFT: it worked out an install order and refused to guess one
+> ([06 §10](06-heron-platform.md)); [D-251](decisions/D-251.md) retired it on 2026-12-22, as nothing called it. OCR, document and image analysis, speech, GraphRAG and other BIM
 > platforms are not built. One provider adapter, a local Ollama, is built and nothing uses it
 > ([37](37-the-provider-adapter.md)).
 

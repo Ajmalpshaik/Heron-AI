@@ -91,8 +91,7 @@ the repository.
 
 ## Supported versions
 
-One release exists: [v0.1.0](https://github.com/Ajmalpshaik/Heron-AI/releases/tag/v0.1.0), an early,
-unsigned build published so a teammate could install Heron
-([WHAT-TO-INSTALL](docs/WHAT-TO-INSTALL.md)). Heron is not yet announced, and **no version is under a
-support commitment**: a fix lands on `main`, and reaches a modeller with whichever release follows it.
+Every release so far is an early, unsigned build ([the release page](https://github.com/Ajmalpshaik/Heron-AI/releases),
+[CHANGELOG](CHANGELOG.md)). **No version is under a support commitment**: a fix lands on `main`, and
+reaches a modeller with whichever release follows it, so use the latest one.
 This section will list supported versions once that changes.

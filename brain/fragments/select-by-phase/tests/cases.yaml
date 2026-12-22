@@ -24,11 +24,18 @@ positive:
       `linkedMatches`; a link without that phase says so and lists its own
 
 negative:
-  - given: no category list, so the sweep covers levels, grids, views and sheets
+  # Row 121's lesson: this case and the next were one, asked with no category
+  # list and expecting a whole-model sweep, which the binder makes unreachable.
+  - given: categories Levels, Grids and Sheets, which carry no phase
     expect: >
-      withoutPhasing in the hundreds or thousands and NAMED in the report. THIS
-      IS THE FIRST CASE TO RUN. If it comes back 0 the phase read is silently
+      0 elements, withoutPhasing above zero and NAMED in the report. THIS IS
+      THE FIRST CASE TO RUN. If it comes back 0 the phase read is silently
       failing and every answer above is a coincidence
+
+  - given: an empty category list
+    expect: >
+      refused before anything is scanned - "No categories were named. Separate
+      them with commas" - and nothing selected
 
   - given: a phase name that does not exist in the model
     expect: >

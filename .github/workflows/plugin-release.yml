@@ -17,8 +17,8 @@ name: Plugin release
 # a rule no test can reach (release.yml says the same), and
 # tests/test_plugin_marketplace.py runs those rules on a throwaway repository.
 #
-# THIS IS NOT THE GATES FILE, and it adds no gate. brain/heron_qa.py reads
-# .github/workflows/gates.yml, not this.
+# THIS IS NOT THE GATES FILE, and it adds no gate. The gates are
+# .github/workflows/gates.yml's, not this one's.
 
 on:
   # PUBLISHED, NOT TAGGED. release.yml makes a DRAFT on a `v*` tag, and a

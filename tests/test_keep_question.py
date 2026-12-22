@@ -212,7 +212,7 @@ def wiring():
           "and it only asks - it never keeps or rolls back the group itself")
     check(before(ask, "changed.End();", "Isolate("),
           "the collector stops before anything is shown, so showing is not counted as the change")
-    check(re.search(r"if\s*\(\s*!neverProved\s*&&\s*!HeronKeepQuestion\.Asks\(", ask) is not None
+    check(re.search(r"if\s*\(\s*!triedOnce\s*&&\s*!HeronKeepQuestion\.Asks\(", ask) is not None
           and before(ask, "HeronKeepQuestion.Asks(", "box.Show()"),
           "a keep from a chat that Revit counted no change in is not asked - a DRAFT's run always is")
     check("front.Document.Equals(target)" in ask,
@@ -222,13 +222,13 @@ def wiring():
           "the modeller's own selection is saved BEFORE it is replaced (D-60)")
     check(before(ask, "Isolate(", "RefreshActiveView()") and before(ask, "RefreshActiveView()", "box.Show()"),
           "the view is redrawn after the change is isolated, and before the box")
-    check("HeronKeepQuestion.Headline(shown, neverProved)" in ask
+    check("HeronKeepQuestion.Headline(shown, triedOnce)" in ask
           and "HeronKeepQuestion.Content(" in ask,
           "the box's words come from HeronKeepQuestion, which the host proves")
     # ROW 5b-1824: a publish whose save waits for Keep is told so - never that
     # its save "is done already". The box is handed what the run asked the
     # add-in to save after the group, read before the box from the run's ask.
-    check(re.search(r"sendsOut\s*,\s*neverProved\s*,\s*refreshed\s*,\s*waitsForKeep\s*\)", ask)
+    check(re.search(r"sendsOut\s*,\s*triedOnce\s*,\s*refreshed\s*,\s*waitsForKeep\s*\)", ask)
           is not None,
           "the box is told what waits for Keep - the save the run asked for after the group")
     check(re.search(r"private static string AskTheModeller\([^)]*string waitsForKeep", executor)
@@ -475,8 +475,15 @@ def switch():
           "a window that could not be drawn is asked again plainly, never taken as an answer")
     check(before(toggle, "HeronKeepGrant.Session.End()", "HeronPermissions.SetAsksBeforeKeeping(!asks)"),
           "flipping it ends a job's grant first - off and on again is how the modeller takes one back")
-    check("HeronApplication.SetAskToKeepIcon(now);" in toggle,
-          "the picture follows the setting written")
+    check(toggle.count("HeronApplication.WatchKeepGrant();") == 2
+          and before(toggle, "HeronPermissions.SetAsksBeforeKeeping(!asks)",
+                     "HeronApplication.WatchKeepGrant();"),
+          "whether a grant is held is looked at again after it, and after a failure")
+    # THE FOUR SWITCHES' RIBBON BUTTONS LEFT WITH D-150: nothing may paint one.
+    check(not re.search(r"\b(?:Write|Admin|Publish|AskToKeep)Button\b|SetWriteIcon|"
+                        r"SetAdminIcon|SetPublishIcon|SetAskToKeepIcon",
+                        application + commands),
+          "and no code is left painting a ribbon button that is not there")
     raw_commands = read(COMMANDS) or ""
     check('"Ask to Keep switch set to "' in raw_commands
           and '"Ask to Keep toggle: offered, declined. Still on."' in raw_commands,
@@ -525,8 +532,10 @@ def grant():
     give = NOTE_SUITE.body_of(executor, "private static void GiveTheGrant(")
     check("HeronKeepGrant.Session.Give(" in give, "GiveTheGrant is the one place that gives it")
     check(run.count("GiveTheGrant(") == 1
-          and "if (apply && answered == RestOfJob) GiveTheGrant(client, grantKey, name);" in run,
-          "and Run calls it only when the modeller pressed the third link and the change was kept")
+          and re.search(r"if \(apply && keptNote != null && answered == RestOfJob\)\s*"
+                        r"GiveTheGrant\(client, grantKey, name\);", run) is not None,
+          "and Run calls it only when the modeller pressed the third link and Revit said the "
+          "change was kept - never on a keep it did not confirm")
     check(before(run, "keptNote = KeepAndWatch(group, target, watch,",
                  "GiveTheGrant(client, grantKey, name)"),
           "after the group was kept, never before")
@@ -563,8 +572,15 @@ def grant():
     check("askedAgain" in ask, "a box up despite a grant says why")
     ended = NOTE_SUITE.body_of(executor, "private static void GrantEnded(")
     check("if (HeronKeepGrant.Ends(decided)) GrantEnded(decided, grantedAt);" in under
-          and "HeronApplication.Log(" in ended and "RepaintAskToKeep()" in ended,
-          "a grant another chat or model ended is logged and taken off the ribbon at once")
+          and "HeronApplication.Log(" in ended and "HeronApplication.WatchKeepGrant()" in ended,
+          "a grant another chat or model ended is logged and no longer watched at once")
+    check("HeronApplication.WatchKeepGrant();" in give,
+          "and one just given is watched, so its ten quiet minutes are counted")
+    watch = NOTE_SUITE.body_of(code(APPLICATION), "internal static void WatchKeepGrant(")
+    check(re.search(r"_keepGrantHeld = HeronPermissions\.AsksBeforeKeeping\(\)\s*"
+                    r"&& HeronKeepGrant\.Session\.Active\(DateTime\.UtcNow\);", watch) is not None
+          and "HeronKeepGrant.Session.Give(" not in watch,
+          "watched while the question is on and a grant is held - and looking never gives one")
 
     print("\n11. the reply says it was kept without asking, under the grant given at HH:MM")
     verdict = NOTE_SUITE.body_of(executor, "string WithVerdict(")
@@ -599,11 +615,12 @@ def grant():
           and "application.Idling -= OnIdling;" in application,
           "Idling is watched for the grant's ten minutes, and let go at shutdown")
     idling = NOTE_SUITE.body_of(application, "private static void OnIdling(")
-    check(idling.lstrip("{ \n").startswith("if (!_keepGrantPainted) return;"),
-          "with no grant shown, Idling costs one test of a bool")
+    check(idling.lstrip("{ \n").startswith("if (!_keepGrantHeld) return;"),
+          "with no grant held, Idling costs one test of a bool")
     check(before(idling, "HeronKeepGrant.Session.Active(", "HeronKeepGrant.Session.End()")
-          and "RepaintAskToKeep()" in idling,
-          "past ten minutes it ends the grant and the button stops saying it is held")
+          and "HeronKeepGrant.EndedLine(HeronKeepGrant.EndedIdle, ended)" in idling
+          and "WatchKeepGrant()" in idling,
+          "past ten minutes it ends the grant, logs it and stops watching it")
     closing = NOTE_SUITE.body_of(application, "private static void OnDocumentClosing(")
     check("HeronKeepGrant.Session.HeldFor(RevitOperations.DocumentKey(closing))" in closing
           and "HeronKeepGrant.Session.End()" in closing,

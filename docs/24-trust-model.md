@@ -269,5 +269,5 @@ of rows**.
 
 > **As built (2026-10-18):** the Companion ([D-108](DECISIONS.md)) is a local viewer, so DNS rebinding
 > against it is now Heron's surface - answered by the `Host` check and the rest of
-> [40 §11](40-heron-companion.md). The provider adapter ([37](37-the-provider-adapter.md)) talks only to
-> `127.0.0.1` and nothing served uses it yet.
+> [40 §11](40-heron-companion.md). The provider adapter ([37](37-the-provider-adapter.md)) talked only to
+> `127.0.0.1`; it was retired on 2026-11-24 by [D-198](decisions/D-198.md) and is no longer in the tree.

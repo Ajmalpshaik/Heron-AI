@@ -74,12 +74,13 @@ contract:
       source: request
     - name: categories
       # The WHOLE new list - it replaces what each filter holds - or BLANK to
-      # keep the categories each filter has. TEXT since version 2, read into
-      # categories by the fragment in the add-in binder's order (OST_ name,
-      # the name Visibility/Graphics shows, the OST_ name without its prefix):
-      # the binder refuses a blank IList<BuiltInCategory> before the fragment
-      # runs, so a typed list could not be left blank. Callers type exactly
-      # what they typed before.
+      # keep the categories each filter has. By the name Visibility/Graphics
+      # shows, or the OST_ name.
+      # HISTORY. TEXT since version 2, read into categories by the fragment in
+      # the add-in binder's order (OST_ name, the name Visibility/Graphics
+      # shows, the OST_ name without its prefix): the binder refuses a blank
+      # IList<BuiltInCategory> before the fragment runs, so a typed list could
+      # not be left blank. Callers type exactly what they typed before.
       type: IList<string>
       source: request
     - name: newName
@@ -93,18 +94,21 @@ contract:
       type: string
       source: request
     - name: matchValue
-      # The new rule's value with its operator in front, as
+      # The new rule's value with its operator in front, as CREATE_VIEW_FILTER
+      # takes it: equals, does not equal, contains, does not contain, begins
+      # with, does not begin with, ends with, does not end with ("does not
+      # contain ABC_MEC"). None means equals. BLANK keeps the rule as it is.
+      # "has no value" or "is blank" alone - no text after it - catches the
+      # elements whose parameter holds no value. The new rule REPLACES every
+      # condition the filter had, AND or OR. With parameterName blank the
+      # filter's rule must be one condition on one parameter, else the
+      # parameter has to be named. A name in filterNames that is no rule-based
+      # filter stops a new rule or name for all of them.
+      # HISTORY. The new rule's value with its operator in front, as
       # CREATE_VIEW_FILTER takes it (CREATE_VIEW_FILTERS_BY_RULE version 2,
       # merged into it 2026-11-01, took it the same way): equals, does not
       # equal, contains, does not contain, begins with, does not begin with,
-      # ends with, does not end with ("does not contain ABC_MEC"). None means
-      # equals. BLANK keeps the rule as it is. VERSION 3: "has no value" or
-      # "is blank" alone - no text after it - catches the elements whose
-      # parameter holds no value.
-      # The new rule REPLACES every condition the filter had, AND or OR. With
-      # parameterName blank the filter's rule must be one condition on one
-      # parameter, else the parameter has to be named. A name in filterNames
-      # that is no rule-based filter stops a new rule or name for all of them.
+      # ends with, does not end with ("does not contain ABC_MEC"). VERSION 3:
       type: string
       source: request
   provides:

@@ -22,9 +22,9 @@ nothing. So this layer exists first and answers on its own wherever it can.
 
 THREE ROUTES, AND ask() SAYS WHICH ONE ANSWERED
 -----------------------------------------------
-  identity   the request IS a fragment's canonical phrasing. One lookup, no
-             search, no model call. The 400th "select all ducts" should cost
-             what the 1st did minus the thinking
+  identity   the request IS a fragment's canonical phrasing, or a capability's
+             own name. One lookup, no search, no model call. The 400th "select
+             all ducts" should cost what the 1st did minus the thinking
   cache      this exact wording was resolved before. Also one lookup - it is
              what the user actually says, rather than what the fragment is
              called
@@ -35,9 +35,9 @@ remember" is the question anybody debugging this will ask first.
 
 ONLY THE IDENTITY ROUTE MAY RUN WITHOUT ASKING
 ----------------------------------------------
-And only on a PROVEN or PRODUCTION fragment. A DRAFT fragment matching a
-sentence exactly is still a fragment nobody has watched work - executing it
-because the words lined up would make the lifecycle decorative. The cache
+And only on a card still in the library - RUNNABLE_UNASKED, every status
+before DEPRECATED. It was PROVEN and PRODUCTION alone until D-249, which made
+a status a label that gates nothing. The cache
 returns a CANDIDATE, never a decision: it records what was resolved before,
 including what a human accepted, and replaying that silently would let one
 accepted guess harden into a habit.
@@ -647,16 +647,101 @@ def may_run_unasked(fid, index_status, root=None):
                    "so it is offered, not run" % (fid, index_status))
 
 
-def short_circuit(store, text):
-    """Route 1. The request IS a fragment's canonical phrasing.
+def as_capability(text):
+    """`text` spelt as a capability's name would be, or None when no name can
+    be spelt that way. "add family connector", "Add_Family_Connector" and
+    "ADD_FAMILY_CONNECTOR" are one name; one word alone is never read as one."""
+    name = re.sub(r"[\s_-]+", "_", normalise(text)).strip("_").upper()
+    return name if "_" in name and FRAG.CAPABILITY_PATTERN.match(name) else None
+
+
+def by_name(store, text, keep=None):
+    """(fragment_id, status) of the live card whose CAPABILITY this text names,
+    or (None, None).
+
+    FRAGMENT-ISSUES ROW 5b-2240. A name was ranked like any sentence, by the
+    words it shares: ADD_FAMILY_CONNECTOR and SET_FAMILY_CONNECTOR_ROLES both
+    answered REMOVE_FAMILY_CONNECTOR, a delete, and 62 of the 631 live names
+    written exactly reached some other tool (measured 2026-12-21). `keep` is
+    the caller's eligible ids: of two cards that provide one capability, one
+    offered here comes first.
+    """
+    name = as_capability(text)
+    if name is None:
+        return None, None
+    rows = [dict(r) for r in store.execute(
+        "SELECT id, status, folder FROM fragments WHERE capability = ?",
+        (name,)).fetchall()]
+    rows = [r for r in rows if (r["status"] or "").upper() not in RETIRED_FRAGMENTS]
+    if not rows:
+        return None, None
+    if len(rows) > 1:
+        import heron_capability as CAP       # it imports this module
+        rows = CAP.order_providers(rows)
+    offered = [r for r in rows if keep is None or r["id"] in keep]
+    row = (offered or rows)[0]
+    return row["id"], row["status"]
+
+
+_SUPERSEDED_BY = re.compile(r"^\s+superseded-by:\s*['\"]?([A-Z][A-Z0-9_]*)",
+                            re.MULTILINE)
+
+
+def merged_into(store, text, keep=None):
+    """(old name, new name, fragment_id, status) when this text names a RETIRED
+    capability and its card says which one took the job, else None.
+
+    The other half of row 5b-2240: a retired name reached whatever shared its
+    words - SELECT_BY_NUMERIC_PARAMETER answered REMOVE_PROJECT_PARAMETER -
+    while its own card says `superseded-by:`. OFFERED, NEVER RUN: the caller
+    named another tool, whose values this one may not take. And only when it is
+    written as a name, with its underscores: "set view scale" is what somebody
+    says, and stays a sentence, ranked like any other.
+    """
+    old = name = as_capability(text) if "_" in (text or "") else None
+    seen = set()
+    while name and name not in seen:
+        seen.add(name)
+        fid, status = by_name(store, name, keep)
+        if fid:
+            return (old, name, fid, status) if name != old else None
+        row = store.execute("SELECT folder FROM fragments WHERE capability = ?",
+                            (name,)).fetchone()
+        if not row:
+            return None
+        try:
+            with io.open(os.path.join(ROOT, row["folder"], "fragment.yaml"),
+                         encoding="utf-8") as handle:
+                found = _SUPERSEDED_BY.search(handle.read())
+        except (IOError, OSError, UnicodeDecodeError):
+            return None
+        name = found.group(1) if found else None
+    return None
+
+
+def merged_note(moved):
+    """What a reader is told about merged_into()'s answer."""
+    old, new, _fid, status = moved
+    return ("%s was merged into %s (%s), so that is the one offered. It is not "
+            "run on the old name - check the values it takes" % (old, new, status))
+
+
+def short_circuit(store, text, keep=None):
+    """Route 1. The request IS a fragment's canonical phrasing, or a live
+    capability's own name (by_name, where `keep` is explained).
 
     Returns (fragment_id, status) or (None, None). No search runs, and nothing
     is asked of a model - docs/05 s4: the common case should cost one lookup.
+
+    A DECLARED PHRASE IS READ FIRST, so a card that declares another's name in
+    plain words keeps them; none does today.
     """
     row = store.execute(
         "SELECT fragment_id FROM identities WHERE phrase = ?",
         (normalise(text),)).fetchone()
-    if not row or row["fragment_id"] == "__ambiguous__":
+    if not row:
+        return by_name(store, text, keep)
+    if row["fragment_id"] == "__ambiguous__":
         # Ambiguous is a miss on purpose. Two fragments answering to one
         # sentence means the short circuit has no right answer, and picking
         # one would be the confident-wrong failure this layer exists to avoid.
@@ -1096,6 +1181,10 @@ def ask(store, text, limit=5):
         # authority, and a PERMISSION may not be read from the cache alone.
         allowed, told = may_run_unasked(fid, status)
         return Answer("identity", fid, autorun=allowed, note=told)
+
+    moved = merged_into(store, text)
+    if moved:
+        return Answer("identity", moved[2], note=merged_note(moved))
 
     fid, hits = recall(store, text)
     if fid:

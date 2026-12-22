@@ -81,7 +81,7 @@ purpose: |
     * any other wall-hosted family - a grille, a cabinet - which is
       hosted-family-creation;
     * an opening with no door or window in it - hosted-family-creation's
-      Stage 6, CREATE_OPENING (PROVEN).
+      Stage 6, CREATE_OPENING (DRAFT).
   A CURTAIN WALL DOOR OR WINDOW is a different family, Stage 0 item 5.
 
 
@@ -134,7 +134,7 @@ purpose: |
         once).
   2. Add the sizes the template has not got.
      -> REPORT_SHARED_PARAMETER_FILE (PROVEN) first; ADD_FAMILY_PARAMETERS
-        (DRAFT until Group TC, Admin): Frame Width, Frame Depth, Leaf Thickness and the sash
+        (PROVEN, Admin): Frame Width, Frame Depth, Leaf Thickness and the sash
         sizes as TYPE lengths. Width, Height, Rough Width and Rough Height are
         already there.
      -> SET_FAMILY_TYPE_VALUES (PROVEN): every value before any label.
@@ -148,7 +148,7 @@ purpose: |
      window's head and sill.
      -> CREATE_REFERENCE_PLANES (PROVEN); SET_FAMILY_PLANE_REFERENCE (PROVEN),
         Heron's default gray for every plane the build adds;
-        LABEL_FAMILY_DIMENSION (PROVEN, version 5).
+        LABEL_FAMILY_DIMENSION (DRAFT).
      * Width or Height wanted as INSTANCE parameters: they are built in to
        the category and cannot be switched, so an instance length holding the
        same value takes over the template's dimension -
@@ -156,8 +156,12 @@ purpose: |
        A frame width on both sides carries one parameter on each pair of
        planes that shares no plane - no formula copy.
   2. A swing ANGLE that rotates the leaf.
-     -> no Heron tool yet: a reference line's planes have no documented call
-        (docs/43 §9); the leaf is drawn at one position.
+     -> CREATE_FAMILY_REFERENCE_LINE (PROVEN): the hinge its start, on two
+        crossing planes, its angle an Angle parameter; the leaf is a form on
+        the line's own planes, drawn while it is square (family-creation
+        Stage 2 item 3). It was proved on an elbow's hub, not on a leaf: flex
+        the angle and look, and where the leaf does not follow, it is drawn
+        at one position and that is said.
   3. Wall Closure planes.
      -> no Heron tool yet: set by the modeller on a plane's Properties.
 
@@ -166,7 +170,7 @@ purpose: |
   1. THE FRAME that follows Width and Height.
      -> EXTRUDE_BETWEEN_PLANES (PROVEN): three boxes - two jambs and a head -
         each between its own planes.
-     * A MOULDED frame section is a CREATE_FAMILY_FORMS (PROVEN) kind=sweep
+     * A MOULDED frame section is a CREATE_FAMILY_FORMS (DRAFT) kind=sweep
        row along the sides and head on the wall's centre plane - but a swept
        path keeps the size it was drawn at unless LOCK_FORM_TO_PLANES holds
        it (Stage 5): flex it before trusting it.
@@ -174,21 +178,21 @@ purpose: |
      -> EXTRUDE_BETWEEN_PLANES (PROVEN), between the frame's inner planes, its
         thickness plane and the floor or sill.
   3. THE GLASS.
-     -> CREATE_FAMILY_FORMS (PROVEN), a thin extrusion, on the Glass
+     -> CREATE_FAMILY_FORMS (DRAFT), a thin extrusion, on the Glass
         subcategory (Stage 4).
   4. Any other form - a curved part included.
-     -> CREATE_FAMILY_FORMS (PROVEN); a round size labelled with
-        LABEL_FAMILY_RADIUS (PROVEN, version 8) in Stage 5.
+     -> CREATE_FAMILY_FORMS (DRAFT); a round size labelled with
+        LABEL_FAMILY_RADIUS (DRAFT) in Stage 5.
 
   STAGE 4 - OBJECT STYLES AND SUBCATEGORIES
   family-creation Stage 4 holds. A door or window adds:
   1. Put each form on Revit's own door and window subcategories.
-     -> SET_FAMILY_FORM_SUBCATEGORY (PROVEN): Frame/Mullion, Panel or Glass.
+     -> SET_FAMILY_FORM_SUBCATEGORY (DRAFT): Frame/Mullion, Panel or Glass.
 
   STAGE 5 - DIMENSIONS AND PARAMETRIC CONTROL
   family-creation Stage 5 holds. A door or window adds:
   1. Lock every face that a plane moves - and the swept frame's path.
-     -> LOCK_FORM_TO_PLANES (PROVEN); a curtain panel's forms to the
+     -> LOCK_FORM_TO_PLANES (DRAFT); a curtain panel's forms to the
         template's four planes.
   2. Re-lock the template's opening sketch to the Rough planes.
      -> no Heron tool yet: Revit's API cannot lock an opening's sketch, so it
@@ -196,39 +200,38 @@ purpose: |
 
   STAGE 6 - VOIDS AND ARRAYS
   family-creation Stage 6 holds for the family's own forms -
-  ARRAY_FAMILY_FORMS (PROVEN), COMBINE_FAMILY_FORMS (PROVEN). The wall's
+  ARRAY_FAMILY_FORMS (DRAFT), COMBINE_FAMILY_FORMS (DRAFT). The wall's
   opening is the template's: never a second one, and never CREATE_OPENING
-  (PROVEN), whose opening is a fixed size and would not follow Width.
+  (DRAFT), whose opening is a fixed size and would not follow Width.
 
   STAGES 7 TO 9 - CONNECTORS, NESTED FAMILIES, MATERIALS AND GRAPHICS
 
   STAGE 7 - MEP CONNECTORS
   family-creation Stage 7, unchanged, where it applies: ADD_FAMILY_CONNECTOR
-  (DRAFT, version 11); an electrical connector's sizeParameters given EMPTY.
+  (DRAFT); an electrical connector's sizeParameters given EMPTY.
 
   STAGE 8 - NESTED FAMILIES
   family-creation Stage 8 holds. A door adds:
   1. A LEAF THAT SWAPS - glazed, solid, louvred.
-     -> PLACE_FAMILY_INSTANCES (PROVEN, version 10), the leaf nested in the door family;
-        LOCK_NESTED_FAMILY_TO_PLANES (PROVEN); LINK_FAMILY_PARAMETER (DRAFT, version 9)
+     -> PLACE_FAMILY_INSTANCES (PROVEN), the leaf nested in the door family;
+        LOCK_NESTED_FAMILY_TO_PLANES (DRAFT); LINK_FAMILY_PARAMETER (DRAFT)
         for its sizes.
-     -> ADD_FAMILY_TYPE_PARAMETER (DRAFT), so each type chooses its leaf: it
-        runs through revit_change as a PROVEN one does (D-249) - never a
-        by-hand step as the plan (family-creation, the owner's standing
-        rules).
+     -> ADD_FAMILY_TYPE_PARAMETER (PROVEN), so each type chooses its leaf,
+        through revit_change - never a by-hand step as the plan
+        (family-creation, the owner's standing rules).
      * Hardware is usually nested too.
 
   STAGE 9 - MATERIALS AND GRAPHICS
   family-creation Stage 9 holds. A door or window adds:
   1. Plan and elevation symbols instead of the 3D leaf.
-     -> SET_FAMILY_FORM_VISIBILITY (PROVEN): the 3D leaf and frame usually
+     -> SET_FAMILY_FORM_VISIBILITY (DRAFT): the 3D leaf and frame usually
         hidden in PLAN.
-     -> DRAW_FAMILY_SYMBOLIC_LINES (PROVEN): the leaf and the SWING ARC on a
+     -> DRAW_FAMILY_SYMBOLIC_LINES (DRAFT): the leaf and the SWING ARC on a
         "Plan Swing" subcategory; in elevation, the opening lines on
         "Elevation Swing". DRAW_FAMILY_FILLED_REGION (DRAFT) for a solid
         fill in plan.
   2. Materials.
-     -> LINK_FAMILY_PARAMETER (DRAFT, version 9): each form's Material to a material
+     -> LINK_FAMILY_PARAMETER (DRAFT): each form's Material to a material
         parameter.
   3. A flip control in the floor plan.
      -> ADD_FAMILY_FLIP_CONTROL (PROVEN). Autodesk's remark: a single arrow
@@ -328,6 +331,8 @@ needs:
   - SET_FAMILY_TYPE_VALUES
   - SET_FAMILY_FORMULA
   - CREATE_REFERENCE_PLANES
+  # Only for a leaf that swings with an angle - Stage 2 item 2.
+  - CREATE_FAMILY_REFERENCE_LINE
   - LABEL_FAMILY_DIMENSION
   # CREATE_FAMILY_SWEEP was listed here until 2026-11-01, when it was merged into CREATE_FAMILY_FORMS.
   - EXTRUDE_BETWEEN_PLANES
@@ -369,6 +374,12 @@ needs:
   # The proof, and never skipped.
   - FLEX_FAMILY
   - LOAD_FAMILY
+
+# Served with its status and never offers this method: a tool a stage uses
+# along the way (heron_skill.methods_for, row 5b-2090). Added 2026-12-21; the
+# card is of 2026-12-12 (row 5b-2256), later than this method.
+not-offered-by:
+  - CREATE_FAMILY_REFERENCE_LINE
 
 preconditions:
   - a family document is open in the Family Editor, started by the modeller from a Door, Window or curtain wall door or window template - or made by CREATE_FAMILY_DOCUMENT from the template and the .rfa path the modeller names; Heron never picks a template or a path itself

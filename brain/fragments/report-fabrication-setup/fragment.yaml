@@ -177,6 +177,10 @@ compatibility-note: >
 #                                                                a placeholder to a
 #                                                                design duct, not to
 #                                                                fabrication
+#   "check the fabrication connections"                       -> CHECK_FABRICATION_CONNECTIONS -
+#                                                                a read (2026-12-22)
+#   "export the fabrication parts to PCF"                     -> EXPORT_FABRICATION_TO_PCF
+#                                                                (2026-12-22)
 utterances:
   - which fabrication configuration and services are loaded
   - list the fabrication services and their buttons

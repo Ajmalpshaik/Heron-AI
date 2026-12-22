@@ -13,7 +13,7 @@
 # "R1". S1's span direction is read first (KL2) - the positive's angle must
 # differ from it, or the run is "already there" and proves nothing.
 #
-# The floors are collected by SELECT_BY_CATEGORY_NAME with Floors in
+# The floors are collected by FILTER_ELEMENTS_BY_CATEGORY with Floors in
 # "FloorPlan: Level 1" - S1 and N2 - and SET_SELECTION, as Group KF does. The
 # negative leg is the SAME call with Walls: a different set, not an empty one
 # (fragment-proving, rules 3 and 5). Where the model differs, the job file
@@ -21,7 +21,7 @@
 
 positive:
   - given: >
-      the floors of Level 1 (S1 and N2) from SELECT_BY_CATEGORY_NAME with
+      the floors of Level 1 (S1 and N2) from FILTER_ELEMENTS_BY_CATEGORY with
       Floors and SET_SELECTION, along "grid 1", angleDegrees left out
     expect: >
       changed 1 - S1; spanDegrees 30; S1 in changedIds; N2 in notStructural,
@@ -46,7 +46,7 @@ positive:
 
 negative:
   - given: >
-      the walls of Level 1 instead - SELECT_BY_CATEGORY_NAME with Walls - with
+      the walls of Level 1 instead - FILTER_ELEMENTS_BY_CATEGORY with Walls - with
       the same along "grid 1"
     expect: >
       changed 0, changedIds empty, W1 in notFloors. No span direction changed

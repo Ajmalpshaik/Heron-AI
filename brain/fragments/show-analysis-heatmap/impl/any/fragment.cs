@@ -165,7 +165,12 @@ if (manager != null)
         }
 
         // AND THE STEP THAT MAKES IT VISIBLE. Without this the data is all
-        // stored and the view shows nothing at all.
+        // stored and the view shows nothing at all. VERSION 2 (2026-12-21): so
+        // it is read back, and a view that did not take it - its template holds
+        // the setting, most often - is said in `refused`. Version 1 passed over
+        // it in silence and still gave `painted` as if the colours were showing.
+        var styleTaken = false;
+        var styleWhy = "";
         try
         {
             ElementId styleId = ElementId.InvalidElementId;
@@ -186,9 +191,24 @@ if (manager != null)
             if (styleId != ElementId.InvalidElementId)
             {
                 var parameter = view.get_Parameter(BuiltInParameter.VIEW_ANALYSIS_DISPLAY_STYLE);
-                if (parameter != null && !parameter.IsReadOnly) parameter.Set(styleId);
+                if (parameter == null)
+                    styleWhy = "the view has no Analysis Display Style setting";
+                else
+                {
+                    if (parameter.IsReadOnly)
+                        styleWhy = "the view's Analysis Display Style is locked, usually by its view template";
+                    else
+                        parameter.Set(styleId);
+                    styleTaken = styleId.Equals(parameter.AsElementId());
+                }
             }
+            else styleWhy = "no display style called '" + schemaName + "' could be made";
         }
-        catch { }
+        catch (Exception error) { styleWhy = error.Message; }
+
+        if (!styleTaken && painted > 0)
+            refused = "The values were stored on " + painted + " element(s), but the view was not set to "
+                + "show them" + (styleWhy.Length > 0 ? " - " + styleWhy : "") + ". Set Analysis Display "
+                + "Style in the view's Properties to '" + schemaName + "', or no colour and no legend appear.";
     }
 }

@@ -15,7 +15,7 @@ positive:
       found is 0 and scanned is 0, with no error. A model that never had one is
       a real answer
 
-  - given: the result passed to RENAME_ELEMENTS
+  - given: the result passed to EDIT_TEXT_VALUES with field Name
     expect: >
       the scope boxes rename like any other element. That is the whole point of
       returning elements rather than names - nothing here could reach a scope

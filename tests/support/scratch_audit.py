@@ -16,8 +16,8 @@ row 5b-1070.
     scratch_audit.plant(data=True)   # and HERON_DATA - see below
 
 Not a suite: check-gaps runs tests/test_*.py, and this is what they import.
-In a folder of its own because every .py directly in tests/ is a suite -
-brain/heron_naming.py observes that and test_naming.py holds it.
+In a folder of its own because every .py directly in tests/ is a suite, named
+test_* - the sweep, brain/heron_unit_test.py, runs only those.
 
 WHY IT EXISTS. Opening a knowledge store writes knowledge.refresh and
 knowledge.restore lines through brain/heron_audit.py into

@@ -1034,6 +1034,7 @@ The Naming Agent understands: What is this? What does it do? Which domain? Which
 > A generated name is six parts, lower case, hyphenated, with the version last ([D-79](DECISIONS.md)).
 > Identity is never the filename: a fragment's is its `id:`, and a project's store is named by the
 > model's own id. Renaming waits until identity exists (`heron_rename.py`).
+> **2026-11-24:** both modules were removed ([D-198](decisions/D-198.md)) - nothing in Heron called them.
 
 ## 37. Folder Architecture Intelligence
 
@@ -1051,6 +1052,7 @@ Depending on permissions, Heron may automatically correct misplaced files.
 > (`HERON-WSP-REP-004`, DRAFT): a dry run by default, with no setting that flips it, and never a move
 > across the product, data and derived line. `heron_workspace.py` sees the
 > department's plans together. Nothing moves a file automatically.
+> **2026-12-22:** `heron_workspace.py` and `heron_repair.py` were removed on 2026-11-24 ([D-198](decisions/D-198.md)).
 
 ## 38. GitHub Intelligence
 
@@ -1191,8 +1193,10 @@ Determines correct API, namespace, method, version changes, deprecated APIs, alt
 > DRAFT) knows no Revit API of its own. It frames the question for the host - which releases, what each
 > stopped shipping, what transaction the operation needs - and refuses an answer that names a member a
 > requested release removed. The record of API changes is
-> [`heron_apichanges.py`](../brain/heron_apichanges.py). Writing a novel operation is the host's
-> (`HERON-DEV-RAP-007`, [D-80](DECISIONS.md)). No MCP tool reaches either.
+> `heron_apichanges.py`. Writing a novel operation is the host's
+> (`HERON-DEV-RAP-007`, [D-80](DECISIONS.md)). No MCP tool reaches either. **2026-12-22:**
+> `heron_apichanges.py` was retired and its code removed by [D-251](decisions/D-251.md); the record is
+> `tools/api-surface/changes.json`, which [`tools/api-changes.py`](../tools/api-changes.py) writes.
 
 ## 47. Code Review Agent
 
@@ -1465,6 +1469,7 @@ Unused -> Candidate for Archive -> Review -> Archive
 > artefact nobody watched is *unobserved*, and it is left alone. The library is files in git, so a
 > retired card is never lost ([20 §10](20-knowledge-trust-and-conflict.md)). Temporary data has a scope
 > of its own, `temporary`.
+> **2026-12-22:** `heron_cleanup.py` was removed on 2026-11-24 ([D-198](decisions/D-198.md)); the rule to archive and never delete stands.
 
 ## 62. Knowledge Quality Score
 
@@ -1744,6 +1749,7 @@ Old data should not simply be discarded.
 > `heron_migration.py` refuses a workspace that does not record its schema
 > version, and `heron_update.py` refuses a migration with no backup; both are
 > DRAFT.
+> **2026-12-22:** both were removed on 2026-11-24 ([D-198](decisions/D-198.md) and [D-199](decisions/D-199.md)).
 
 ## 80. Final End-to-End Example
 

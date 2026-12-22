@@ -213,9 +213,8 @@ purpose: |
        0 decimal places", or the family started again from the Metric
        template; the modeller chooses.
      * A report with no units line, or one it could not read:
-       REPORT_PROJECT_UNITS (DRAFT) is the read: revit_read runs it and says
-       DRAFT, so confirm what it says - the modeller reads Manage, Project
-       Units, Length.
+       REPORT_PROJECT_UNITS (DRAFT) is the read, through revit_read; confirm
+       what it says - the modeller reads Manage, Project Units, Length.
   4. Check the origin and reference levels.
      -> REPORT_FAMILY_TEMPLATE (PROVEN): every plane and level, where each
         sits, what it faces, its Is Reference and Defines Origin.
@@ -228,9 +227,9 @@ purpose: |
         the modeller types - never a path Heron makes up; or the modeller's
         Ctrl+S.
      * Whether it has a file: REPORT_OPEN_DOCUMENTS (DRAFT) names a family
-       NEVER SAVED; it runs through revit_read and says DRAFT, so confirm it -
-       the modeller says whether the family has a file, or File Explorer shows
-       the .rfa. A family made by CREATE_FAMILY_DOCUMENT already has its file.
+       NEVER SAVED, through revit_read; confirm it - the modeller says whether
+       the family has a file, or File Explorer shows the .rfa. A family made
+       by CREATE_FAMILY_DOCUMENT already has its file.
      * A large build in a family with no file is saved BEFORE the first
        write, never only at the end: closed with no file, it is lost with
        every form in it.
@@ -441,7 +440,7 @@ purpose: |
        result, so item 10 comes first.
   14. Check formulas for circular dependencies and invalid values.
      -> SET_FAMILY_FORMULA (DRAFT) hands back Revit's own refusal and keeps
-        nothing; REPORT_FAMILY_PARAMETERS (PROVEN) reads every value back.
+        nothing; REPORT_FAMILY_PARAMETERS (DRAFT) reads every value back.
   Do not create unnecessary parameters.
      -> DELETE_FAMILY_PARAMETERS (PROVEN) takes out one that nothing uses.
 
@@ -489,14 +488,14 @@ purpose: |
        front-back planes, height planes. One plane for every face whose
        position a parameter drives.
   3. Create reference lines where needed.
-     -> CREATE_FAMILY_REFERENCE_LINE (PROVEN, row 5b-2256): a line in the
+     -> CREATE_FAMILY_REFERENCE_LINE (PROVEN): a line in the
         plan from a start on two crossing planes (the origin when left out),
         its start locked to both, its angle to a named plane labelled with an
         Angle parameter that already holds it, and its length with a Length
         parameter if one is named. An elbow's second end turns on one - never
         on an angled reference plane, which jammed at 90 degrees.
      * It names the line's four planes - "Reference Line <id> End", Start,
-       Flat, Upright - and CREATE_FAMILY_FORMS (PROVEN, version 6) takes them
+       Flat, Upright - and CREATE_FAMILY_FORMS (DRAFT) takes them
        as workPlane. Build the hub on End WHILE THE ANGLE IS SQUARE (90 for an
        elbow's end), in the model's own coordinates; it turns with the line.
        ADD_FAMILY_CONNECTOR then goes on the hub with form= and facing=.
@@ -581,23 +580,18 @@ purpose: |
        subcategory yet.
   7. Add dimensions between reference planes.
   8. Label dimensions with appropriate parameters.
-     -> LABEL_FAMILY_DIMENSION (PROVEN, version 5), for items 7 and 8 in one call.
-     * LABEL_FAMILY_DIMENSION is PROVEN again at version 4 (a relabel, and
-       one parameter on a second pair of planes, row 5b-1482): it runs
-       through revit_change. The status this line once gave - refused, label
-       by hand - was stale (2026-12-18); the list served after this method
-       is the one to read.
-       A size the template already labels - a window's Width - is given an
-       instance parameter with relabelExisting=true, not a second
-       dimension; a second pair of planes sharing no plane with the first
-       may carry the same parameter, so no formula copy is needed.
+     -> LABEL_FAMILY_DIMENSION (DRAFT), for items 7 and 8 in one call.
+     * A size the template already labels - a window's Width - is given an
+       instance parameter with relabelExisting=true, not a second dimension; a
+       second pair of planes sharing no plane with the first may carry the
+       same parameter, so no formula copy is needed.
      * Every straight size, with the family's centre plane for left-right
        and front-back - which also adds the EQ dimension, so the shape stays
        centred on its insertion point - and from Ref. Level for a height.
        The values are in first (Stage 1 item 11).
   9. Establish angular and radial references where required.
      -> CREATE_REFERENCE_PLANES (PROVEN) with axis=angle, and
-        LABEL_FAMILY_DIMENSION (PROVEN, version 5) with an Angle parameter.
+        LABEL_FAMILY_DIMENSION (DRAFT) with an Angle parameter.
      * A sloped plane: each entry of `planes` is Name=degrees, not
        millimetres - a vertical plane drawn in the floor plan, its line
        turned that many degrees from the left-right line towards the back -
@@ -644,7 +638,7 @@ purpose: |
   tools.
   A. Solid Forms - Solid Extrusion, Solid Blend, Solid Revolve, Solid Sweep,
      Solid Swept Blend.
-     -> CREATE_FAMILY_FORMS (PROVEN): a row each, kind=extrusion,
+     -> CREATE_FAMILY_FORMS (DRAFT): a row each, kind=extrusion,
         kind=revolve, kind=blend, kind=sweep or kind=swept blend, solid=true.
      -> EXTRUDE_BETWEEN_PLANES (PROVEN) for a box between planes - it locks
         itself.
@@ -655,18 +649,19 @@ purpose: |
         fixed hexagon per size switched by type.
   B. Void Forms - Void Extrusion, Void Blend, Void Revolve, Void Sweep, Void
      Swept Blend.
-     -> CREATE_FAMILY_FORMS (PROVEN), the same rows with solid=false; a void
+     -> CREATE_FAMILY_FORMS (DRAFT), the same rows with solid=false; a void
         cuts nothing until Stage 6 combines it.
   C. Other Modelling Methods
     * Model Lines -> no Heron tool yet in a 3D family: DRAW_FAMILY_DETAIL_LINES
-      (PROVEN) draws a 2D family's lines and refuses a 3D one. A plan or
+      (DRAFT) draws a 2D family's lines and refuses a 3D one. A plan or
       elevation symbol is DRAW_FAMILY_SYMBOLIC_LINES (Stage 9); a model line
       is drawn by the modeller by hand.
-    * Reference Lines -> no Heron tool yet (Stage 2 item 3).
+    * Reference Lines -> CREATE_FAMILY_REFERENCE_LINE (PROVEN), in plan (Stage
+      2 item 3).
     * Reference Planes -> CREATE_REFERENCE_PLANES (PROVEN).
     * Nested Families -> Stage 8.
     * Adaptive Components -> ADAPTIVE-FAMILY-CREATION, a method of its own.
-    * Arrays -> ARRAY_FAMILY_FORMS (PROVEN), Stage 6.
+    * Arrays -> ARRAY_FAMILY_FORMS (DRAFT), Stage 6.
     * Repeated Components -> one extrusion of many loops (D below), an array
       (Stage 6), or a nested family arrayed (Stage 6).
     * Appropriate supported freeform geometry -> CREATE_FAMILY_FREEFORM_SOLID
@@ -694,14 +689,14 @@ purpose: |
       or control.
   11. Use arrays only when repeated geometry requires them.
   12. Use segmented sweeps where appropriate.
-      -> CREATE_FAMILY_FORMS (PROVEN), kind=sweep, its path open corners and
+      -> CREATE_FAMILY_FORMS (DRAFT), kind=sweep, its path open corners and
          arcs "X,Y; X,Y; arc MX,MY X,Y" (the first corner written again for a
          closed ring), its profile drawn about its own origin. A swept blend's
          path is ONE straight piece or ONE arc; a longer one is a sweep.
          A sweep with a loaded profile family is SET_FAMILY_SWEEP_PROFILE
-         (PROVEN), by the sweep's id.
+         (DRAFT), by the sweep's id.
   13. Use appropriate sketch and path methods.
-      -> CREATE_FAMILY_FORMS (PROVEN). Its rules:
+      -> CREATE_FAMILY_FORMS (DRAFT). Its rules:
      * IN THE FAMILY'S OWN COORDINATES, NEVER THE PROJECT'S: every point is
        measured from the planes REPORT_FAMILY_TEMPLATE names and the one that
        Defines Origin, as they stand after Stage 2, and each form is drawn
@@ -778,7 +773,7 @@ purpose: |
   10. Lock geometry only where the design intent requires it.
   11. Check joins, intersections and overlaps.
   12. Avoid unnecessary duplicate geometry.
-     -> CREATE_FAMILY_FORMS (PROVEN), ONE call PER GROUP, with each row's
+     -> CREATE_FAMILY_FORMS (DRAFT), ONE call PER GROUP, with each row's
         material named; REPORT_FAMILY_FORMS (PROVEN) reads the group back;
         locks are Stage 5, joins and cuts Stage 6.
      * BUILD IT PART BY PART, NEVER IN ONE CLICK AT THE END (the owner's
@@ -906,7 +901,7 @@ purpose: |
   1. Identify logical geometry groups.
   2. Create appropriate family subcategories when required.
   3. Assign geometry to the correct subcategory.
-     -> SET_FAMILY_FORM_SUBCATEGORY (PROVEN), making the subcategory if it
+     -> SET_FAMILY_FORM_SUBCATEGORY (DRAFT), making the subcategory if it
         is new - the insulation on its own subcategory, for example.
   4. Apply suitable line graphics.
      -> CREATE_LINE_STYLE (PROVEN), familyCategory true.
@@ -916,12 +911,20 @@ purpose: |
 
   STAGE 5 - DIMENSIONS AND PARAMETRIC CONTROL
   1. Label required linear dimensions.
-     -> LABEL_FAMILY_DIMENSION (PROVEN, version 5), done in Stage 2.
+     -> LABEL_FAMILY_DIMENSION (DRAFT), done in Stage 2.
   2. Label angular dimensions where applicable.
-     -> LABEL_FAMILY_DIMENSION (PROVEN, version 5), an Angle parameter (Stage 2 item 9).
+     -> LABEL_FAMILY_DIMENSION (DRAFT), an Angle parameter (Stage 2 item 9).
   3. Label radial and diameter dimensions where applicable.
-     -> LABEL_FAMILY_RADIUS (PROVEN, version 8), the parameter holding the size first,
-        as in Stage 1 item 11.
+     -> LABEL_FAMILY_RADIUS (DRAFT). A parameter with NO formula holds the
+        circle's size first, as in Stage 1 item 11.
+     * A PARAMETER WITH A FORMULA ("Cap Radius = Nominal Diameter / 2") is
+       labelled in that one call, the formula kept, for an extrusion whose
+       circles are all one size and for a 2D arc: the circle then follows
+       the formula, and the answer says from what size to what. On any other
+       form only half a millimetre is taken up that way; beyond it the card
+       refuses and names four steps: SET_FAMILY_FORMULA (DRAFT) with an empty
+       formula, SET_FAMILY_TYPE_VALUES (PROVEN) with the size as drawn, the
+       label, then the formula back (row 5b-2284; not run in Revit).
      * It labels the form's SKETCH, where Edit Extrusion shows it, never the
        finished round edge: Revit accepts a label on the edge and the circle
        ignores it (row 5b-305), while a label in the sketch drove the form.
@@ -933,26 +936,25 @@ purpose: |
        label FIRST: a centre locked on a circle with no size label stretches
        it as it moves.
   4. Associate parameters with appropriate geometry.
-     -> LINK_FAMILY_PARAMETER (DRAFT, version 9), forms= the form's id, where the size
+     -> LINK_FAMILY_PARAMETER (DRAFT), forms= the form's id, where the size
         is the form's OWN field rather than a plane: an extrusion's end to a
         length, a revolve's end angle to an angle - a bend whose angle the
         types choose. Never both a link and a lock on one face.
   5. Check dimensional relationships.
   6. Verify formulas.
-     -> REPORT_FAMILY_PARAMETERS (PROVEN): every value the current type
+     -> REPORT_FAMILY_PARAMETERS (DRAFT): every value the current type
         sets.
   7. Check equality constraints where needed.
-     -> LABEL_FAMILY_DIMENSION (PROVEN, version 5) adds the EQ dimension when the
+     -> LABEL_FAMILY_DIMENSION (DRAFT) adds the EQ dimension when the
         centre plane is named (Stage 2 item 8). An EQ anywhere else: no
         Heron tool yet - the modeller adds it by hand.
   8. Check alignment constraints.
   9. Check locked geometry.
-     -> LOCK_FORM_TO_PLANES (PROVEN) for every form that is not a box from
+     -> LOCK_FORM_TO_PLANES (DRAFT) for every form that is not a box from
         EXTRUDE_BETWEEN_PLANES - each flat face that lies on a plane a
         parameter moves. A face not locked stays where it was drawn when its
         plane moves, and looks parametric until the first flex.
-     -> LOCK_FORM_SKETCH_TO_PLANES (PROVEN - version 2, 2026-12-12, Group SV
-        on Revit 2024, signed Ajmal PS) for a SWEEP: lock its PATH lines
+     -> LOCK_FORM_SKETCH_TO_PLANES (DRAFT) for a SWEEP: lock its PATH lines
         and never its faces - a sweep with its faces locked failed every
         later size change ("Can't create sweep", Revit 2020); whether one END
         face of an open sweep can be locked safely is not measured. For a
@@ -968,9 +970,9 @@ purpose: |
   STAGE 6 - VOIDS AND ARRAYS
   1. Identify all required openings and cut-outs.
   2. Create suitable void forms.
-     -> CREATE_FAMILY_FORMS (PROVEN), solid=false, in Stage 3.
+     -> CREATE_FAMILY_FORMS (DRAFT), solid=false, in Stage 3.
   3. Apply Cut Geometry to the intended solids.
-     -> COMBINE_FAMILY_FORMS (PROVEN).
+     -> COMBINE_FAMILY_FORMS (DRAFT).
      * A void made through the API cuts NOTHING until it is combined, and the
        cut is measured. Solids that should read as one piece are joined the
        same way.
@@ -984,7 +986,7 @@ purpose: |
        because Revit's API cannot make that cut on any release; the modeller
        cuts it by hand before loading, as HOSTED-FAMILY-CREATION says (row
        5b-1324). An OPENING in a wall- or ceiling-based family's own template
-       wall or ceiling is CREATE_OPENING (PROVEN), in that method.
+       wall or ceiling is CREATE_OPENING (DRAFT), in that method.
   4. Verify that every cut is successful.
   5. Check void behaviour and constraints.
      -> REPORT_FAMILY_FORMS (PROVEN): the cut or join each form is in, and
@@ -992,7 +994,7 @@ purpose: |
   6. Create required arrays.
   7. Set array counts and spacing.
   8. Associate array controls with parameters where required.
-     -> ARRAY_FAMILY_FORMS (PROVEN): ONE form made in Stage 3, its count an
+     -> ARRAY_FAMILY_FORMS (DRAFT): ONE form made in Stage 3, its count an
         Integer parameter given its value in Stage 1, its step an axis and a
         distance.
      * ARRAY ONLY A FORM SKETCHED ON A PLANE NO PARAMETER MOVES - Ref.
@@ -1064,12 +1066,12 @@ purpose: |
      ring's Visible driven by formula.
   STAGE 7 - MEP CONNECTORS
   For MEP families, identify every required connector.
-  * SET_FAMILY_CONNECTOR_ROLES (PROVEN, version 11 - links= takes "6900=6901"
-    as well as "Inlet > Outlet", row 5b-2277) runs through revit_change, DRAFT
-    or PROVEN alike (rule k, D-249) - flow, direction, links, primary, shape
-    and loss are still never handed to the modeller as a by-hand step. A
-    connector value a family parameter should drive - Pressure Drop, Flow,
-    Voltage - is tied with LINK_FAMILY_PARAMETER (DRAFT, version 9).
+  * SET_FAMILY_CONNECTOR_ROLES (PROVEN) runs through revit_change - its links=
+    takes "6900=6901" as well as "Inlet > Outlet" (row 5b-2277) - flow,
+    direction, links, primary, shape and loss are still never handed to the
+    modeller as a by-hand step. A connector value a family parameter should
+    drive - Pressure Drop, Flow, Voltage - is tied with LINK_FAMILY_PARAMETER
+    (DRAFT).
   * HERON'S CONNECTOR DEFAULTS (the owner's rules, 2026-12-18):
     - A PIPE OR DUCT CONNECTOR SITS ON A ROUND FACE ON ITS END PLANE. A
       connector on or near hexagonal or other polygon geometry takes that
@@ -1077,16 +1079,14 @@ purpose: |
       it snaps on - seen in a section, 30 to 45 degrees; Always Vertical
       does not fix it (Revit 2024, a gate valve). On a hex end, a polygon
       body or any face that is not a circle: a round 1 mm pad on each End
-      plane - CREATE_FAMILY_FORMS (PROVEN), kind=extrusion, a circle whose
-      radius LABEL_FAMILY_RADIUS (PROVEN, version 8) ties to a "Pad Radius" parameter
-      once SET_FAMILY_TYPE_VALUES (PROVEN) has given it the pad's present
-      radius, THEN SET_FAMILY_FORMULA
-      (DRAFT) gives it "Nominal Diameter / 2" (a formula first is refused -
-      the label card's recipe, row 5b-2284) (a twin for the second end), its Visible
-      linked to a hidden Yes/No, its material the body's - and the
-      connector on the pad (form= the pad's id). ADD_FAMILY_CONNECTOR does
-      not yet warn when the face is not round (its card says so): check it
-      here. Then test it on a pipe in a NEW project, with a section (Stage
+      plane - CREATE_FAMILY_FORMS (DRAFT), kind=extrusion, a circle whose
+      radius LABEL_FAMILY_RADIUS (DRAFT) ties to a "Pad Radius" parameter
+      that already carries its formula, "Nominal Diameter / 2" - one call,
+      the pad being one circle (Stage 5 item 3) - a twin for the second end,
+      its Visible linked to a hidden Yes/No, its material the body's - and the
+      connector on the pad (form= the pad's id). ADD_FAMILY_CONNECTOR
+      warns when the face's outer edge is not a circle (version 12, row
+      5b-2285): read its answer. Then test it on a pipe in a NEW project, with a section (Stage
       12).
     - LINKED CONNECTORS PASS FLOW ONLY WHEN BOTH ARE GLOBAL (item 15).
       Fittings, in-line valves, dampers and pumps: Global and linked.
@@ -1138,7 +1138,7 @@ purpose: |
        - and name the connector by that end plane: a ring face is measured by
        its opening and the port centred in it.
   3. Place connectors on appropriate faces where possible.
-     -> ADD_FAMILY_CONNECTOR (PROVEN, version 11): form= the id of the form whose face
+     -> ADD_FAMILY_CONNECTOR (DRAFT): form= the id of the form whose face
         takes it and facing= the way it points (up, down, left, right, front,
         back), with facePlane LEFT OUT - the form's outermost flat face that
         way is the one (version 10) - or facePlane the plane its face lies
@@ -1157,17 +1157,17 @@ purpose: |
      * An ELECTRICAL connector has no size: its sizeParameters is given EMPTY
        (the word none was refused on 2026-11-28).
   4. Use suitable work planes when required.
-     -> SET_FAMILY_CONNECTOR_ROLES (DRAFT, version 11), host=<reference plane>, moves a
+     -> SET_FAMILY_CONNECTOR_ROLES (PROVEN), host=<reference plane>, moves a
         connector already made onto a reference plane with no solid face
         under it, so the solid it was made on can go - Revit 2023 and later
         only. On Revit 2020 to 2022 no Heron tool puts a connector on a
         reference plane: use a thin solid with Visible off, or the modeller
         places it on the work plane by hand.
   5. Set connector shape.
-     -> SET_FAMILY_CONNECTOR_ROLES (DRAFT, version 11), shape=Round, Rectangular or
+     -> SET_FAMILY_CONNECTOR_ROLES (PROVEN), shape=Round, Rectangular or
         Oval on a duct connector - in the same call as its sizeParameters.
   6. Set connector dimensions.
-     -> ADD_FAMILY_CONNECTOR (PROVEN, version 11), sizeParameters: two for a rectangular
+     -> ADD_FAMILY_CONNECTOR (DRAFT), sizeParameters: two for a rectangular
         duct port (width first, then height), one for a round duct or a pipe.
      * Each is a Length parameter, or a Duct Size parameter for a duct port
        and a Pipe Size one for a pipe port - no extra Length parameter made
@@ -1177,14 +1177,14 @@ purpose: |
        centred; on a whole face never - a port that will not fit is refused
        and nothing is kept.
   7. Set system classification.
-     -> ADD_FAMILY_CONNECTOR (PROVEN, version 11) system=; SET_FAMILY_CONNECTOR_ROLES
-        (DRAFT, version 11) system= to change it.
+     -> ADD_FAMILY_CONNECTOR (DRAFT) system=; SET_FAMILY_CONNECTOR_ROLES
+        (PROVEN) system= to change it.
   8. Set flow direction.
   9. Set flow configuration where applicable.
-     -> SET_FAMILY_CONNECTOR_ROLES (DRAFT, version 11): flowDirection, flowConfiguration,
+     -> SET_FAMILY_CONNECTOR_ROLES (PROVEN): flowDirection, flowConfiguration,
         presetFlow (a value or a [family parameter]).
   10. Set appropriate connector parameters.
-     -> SET_FAMILY_CONNECTOR_ROLES (DRAFT, version 11).
+     -> SET_FAMILY_CONNECTOR_ROLES (PROVEN).
      * An ELECTRICAL connector is made with Revit's defaults and no load;
        this gives it its Voltage, Number of Poles, Apparent Load and Power
        Factor - "voltage=400 V; poles=3; apparentLoad=1.5 kVA;
@@ -1195,18 +1195,18 @@ purpose: |
        the pipework drawn from them can be given a fall:
        "allowSlopeAdjustments=yes" on each - a pipe connector's box only.
   11. Configure primary connectors where required.
-     -> SET_FAMILY_CONNECTOR_ROLES (DRAFT, version 11), primary=.
+     -> SET_FAMILY_CONNECTOR_ROLES (PROVEN), primary=.
   12. Check connector orientation.
   13. Check connector elevation and alignment.
      -> REPORT_FAMILY_CONNECTORS (PROVEN): where each sits and points;
-        SET_FAMILY_CONNECTOR_ROLES (DRAFT, version 11) flip=true turns one round.
+        SET_FAMILY_CONNECTOR_ROLES (PROVEN) flip=true turns one round.
   14. Associate connector dimensions with family parameters where
       appropriate.
-     -> ADD_FAMILY_CONNECTOR (PROVEN, version 11) ties them as it makes the connector and
-        reads the size back; SET_FAMILY_CONNECTOR_ROLES (DRAFT, version 11)
+     -> ADD_FAMILY_CONNECTOR (DRAFT) ties them as it makes the connector and
+        reads the size back; SET_FAMILY_CONNECTOR_ROLES (PROVEN)
         sizeParameters changes them.
   15. Configure connector relationships where required.
-     -> SET_FAMILY_CONNECTOR_ROLES (DRAFT, version 11), links= "Inlet > Outlet" - a
+     -> SET_FAMILY_CONNECTOR_ROLES (PROVEN), links= "Inlet > Outlet" - a
         linked pair passes a system through a coil, a pump or a valve body,
         and only when both are Global ("system=Global" in the same call).
   Connector verification
@@ -1286,9 +1286,8 @@ purpose: |
           or, run from the host in front, saves it and gives `openNext`:
           ACTIVATE_DOCUMENT (DRAFT) with that path opens it. An answer lost
           while a window opens is never repeated: check what is open first -
-          REPORT_OPEN_DOCUMENTS (DRAFT) is that read; it runs and says
-          DRAFT, so confirm it - the modeller says which windows are open
-          (row 5b-361).
+          REPORT_OPEN_DOCUMENTS (DRAFT) is that read; confirm it - the
+          modeller says which windows are open (row 5b-361).
        c. These stages build the part in its own window, with
           SET_FAMILY_SETTINGS "Work Plane-Based=yes" so it nests on every
           release; its material parameters are INSTANCE ones (Stage 9 item
@@ -1313,12 +1312,12 @@ purpose: |
           point, then count the host's elements of that category against the
           number placed - a stray copy is found by the count (row 5b-350).
   4. Place it at the correct location.
-     -> PLACE_FAMILY_INSTANCES (PROVEN, version 10), nested in the family being edited,
+     -> PLACE_FAMILY_INSTANCES (PROVEN), nested in the family being edited,
         on the plane it sits on - workPlane= a reference plane, or the level.
         A Work Plane-Based family is placed on every release, a level-based
         one only from Revit 2024.
   5. Set orientation and alignment.
-     -> LOCK_NESTED_FAMILY_TO_PLANES (PROVEN), by its own Left, Right, Front,
+     -> LOCK_NESTED_FAMILY_TO_PLANES (DRAFT), by its own Left, Right, Front,
         Back, Top, Bottom or centres. A DETAIL ITEM nested in a plan - a
         diffuser's flow arrows - is locked in the plan it is drawn in, to
         planes seen edge-on there; one placed by PLACE_FAMILY_INSTANCES
@@ -1327,20 +1326,19 @@ purpose: |
         came in facing inward or upside down - its plane's normal points the
         wrong way - never a rotation (row 5b-1335).
   6. Associate required parameters.
-     -> LINK_FAMILY_PARAMETER (DRAFT, version 9): family= and type= for its type's
+     -> LINK_FAMILY_PARAMETER (DRAFT): family= and type= for its type's
         sizes, and again for its instance's.
-     -> ADD_FAMILY_TYPE_PARAMETER (DRAFT) where the family's types choose the
+     -> ADD_FAMILY_TYPE_PARAMETER (PROVEN) where the family's types choose the
         nested part's TYPE - the 5 kW or the 7 kW motor - and to swap a
-        sweep's loaded profile. It runs through revit_change as a PROVEN one
-        does (the last precondition, D-249) - never handed to the modeller as
-        the plan (section 0 k).
+        sweep's loaded profile. It runs through revit_change - never handed to
+        the modeller as the plan (section 0 k).
      * BASE PARAMETERS LINKED DOWN: every host parameter that sizes a part
        is linked to that part's own parameter here, and each part's
        material parameter to the host's (Stage 9 item 5).
   7. Configure Shared behaviour only when required.
      -> SET_FAMILY_SETTINGS (PROVEN), in the nested family's own window.
   8. Configure visibility.
-     -> LINK_FAMILY_PARAMETER (DRAFT, version 9), its Visible to a Yes/No parameter.
+     -> LINK_FAMILY_PARAMETER (DRAFT), its Visible to a Yes/No parameter.
   9. Check nested family category and hosting behaviour.
      -> REPORT_FAMILY_TEMPLATE (PROVEN), in the nested family's own window.
   10. Verify nested family geometry and placement.
@@ -1393,7 +1391,7 @@ purpose: |
   1. Identify required materials.
      -> no Heron tool: from Stage 0's list.
   2. Use existing office materials where available.
-     -> LIST_MATERIALS (DRAFT, version 8 - a read, it still answers) - in a family, the materials the family
+     -> LIST_MATERIALS (DRAFT, a read) - in a family, the materials the family
         itself holds. Bringing a material in from another file: no Heron
         tool yet for a family (TRANSFER_MATERIALS_BETWEEN_DOCUMENTS is
         project to project).
@@ -1420,7 +1418,7 @@ purpose: |
        those colours read through. A product that IS red - a fire cabinet,
        an extinguisher - carries its own paint material.
   4. Assign materials to appropriate geometry.
-     -> LINK_FAMILY_PARAMETER (DRAFT, version 9), forms= the ids, links
+     -> LINK_FAMILY_PARAMETER (DRAFT), forms= the ids, links
         Material=<parameter or material> - once per material, naming every
         form that takes it.
   5. Use material parameters where required.
@@ -1450,11 +1448,11 @@ purpose: |
   6. Configure section visibility.
   7. Configure 3D visibility.
   8. Configure detail-level behaviour.
-     -> SET_FAMILY_FORM_VISIBILITY (PROVEN): at which detail levels, and in
+     -> SET_FAMILY_FORM_VISIBILITY (DRAFT): at which detail levels, and in
         which kinds of project view, a form or a symbolic line shows - the
         body hidden in a coarse plan, for example; or detailLevels= and
         views= on its CREATE_FAMILY_FORMS row.
-     * A part only some types have: LINK_FAMILY_PARAMETER (DRAFT, version 9), forms=
+     * A part only some types have: LINK_FAMILY_PARAMETER (DRAFT), forms=
        its id, its Visible to that Yes/No parameter.
      * EVERY PART HAS ITS DETAIL LEVELS (section 0 h), as the form plan
        gave them: the body at Coarse, Medium and Fine, small parts - bolts,
@@ -1468,13 +1466,13 @@ purpose: |
      DETAIL-FAMILY-CREATION in its own window and saved in
      "01_Nested_Families" - LOAD_FAMILY (PROVEN) into this family,
      PLACE_FAMILY_INSTANCES (PROVEN) on Ref. Level, LOCK_NESTED_FAMILY_TO_PLANES
-     (PROVEN) in that plan, shown at the levels the modeller chose, and the
-     3D hidden in plan with SET_FAMILY_FORM_VISIBILITY (PROVEN). A fire
+     (DRAFT) in that plan, shown at the levels the modeller chose, and the
+     3D hidden in plan with SET_FAMILY_FORM_VISIBILITY (DRAFT). A fire
      item gets one without asking: the drawing's legend symbol, else the
      NFPA one. Symbolic lines drawn in this family (item 1) are the
      simpler way for a symbol only this family uses.
   1. Add symbolic lines.
-     -> DRAW_FAMILY_SYMBOLIC_LINES (PROVEN) - where a plan must show a SYMBOL
+     -> DRAW_FAMILY_SYMBOLIC_LINES (DRAFT) - where a plan must show a SYMBOL
         rather than the body - a valve's bow tie, a fan's circle and cross -
         on Ref. Level, at the levels the body is hidden at.
   2. Add masking regions where needed.
@@ -1490,7 +1488,7 @@ purpose: |
         named plane at a point in that plane's own two model coordinates,
         its height, depth and material on the row, so it stays editable text.
   5. Configure visibility of annotations.
-     -> SET_FAMILY_FORM_VISIBILITY (PROVEN), for symbolic lines too.
+     -> SET_FAMILY_FORM_VISIBILITY (DRAFT), for symbolic lines too.
   6. Check plan symbols and representations.
      -> revit_view_image of the family's plan (Stage 10 E).
      * A family that must flip once placed: ADD_FAMILY_FLIP_CONTROL (PROVEN).
@@ -1567,7 +1565,7 @@ purpose: |
   5. Check formulas.
   6. Check dimension labels.
   7. Check nested parameter associations.
-     -> REPORT_FAMILY_PARAMETERS (PROVEN) for items 1 to 5; that a label
+     -> REPORT_FAMILY_PARAMETERS (DRAFT) for items 1 to 5; that a label
         still drives its size is shown by Stage 11; REPORT_FAMILY_FORMS
         (PROVEN) which=nested for item 7.
   C. Reference verification
@@ -1578,8 +1576,9 @@ purpose: |
   5. Check alignment and locking.
   6. Check family origin.
      -> REPORT_FAMILY_TEMPLATE (PROVEN) for the planes, their Is Reference
-        and the origin; reference lines are not built by Heron (Stage 2 item
-        3); dimensions, constraints and locks are shown by Stage 11.
+        and the origin. A reference line: what CREATE_FAMILY_REFERENCE_LINE
+        read back when it made it (Stage 2 item 3), and Stage 11 turning it;
+        dimensions, constraints and locks are shown by Stage 11 too.
   D. Connector verification
   Verify every connector individually.
      -> REPORT_FAMILY_CONNECTORS (PROVEN), against Stage 7's list.
@@ -1649,9 +1648,9 @@ purpose: |
      -> REPORT_FAMILY_CONNECTORS (PROVEN) names the parameter behind each
         connector's size, flow and loss ("width <- Supply Air Width", "preset
         flow <- ..."); a value with "no parameter" behind it that a
-        parameter holds is LINKED with LINK_FAMILY_PARAMETER (DRAFT, version 9) - a
+        parameter holds is LINKED with LINK_FAMILY_PARAMETER (DRAFT) - a
         supply air-flow parameter to the supply connector's Flow, a pressure
-        drop to its loss. REPORT_FAMILY_PARAMETERS (PROVEN) lists every
+        drop to its loss. REPORT_FAMILY_PARAMETERS (DRAFT) lists every
         parameter, its formula and value; REPORT_FAMILY_FORMS (PROVEN)
         which=nested gives each nested part's linked parameters. A label,
         a Visible or a Material that should follow a parameter and does not
@@ -1660,11 +1659,11 @@ purpose: |
      -> In the host AND in every nested part this build changed, before
         that file is saved: a parameter the build made that drives nothing -
         DELETE_FAMILY_PARAMETERS (PROVEN); a plane or form the build made
-        and no longer uses - DELETE_ELEMENTS (DRAFT, version 7, row 5b-2263) by the ids
+        and no longer uses - DELETE_ELEMENTS (PROVEN) by the ids
         the build's own tools gave back, tried first with dry_run=true and
         expect_from naming the tool that made them, then sent with
         expectedCount= the dry run's `deleted` count (Q-105, as the
-        delete-by-id method does); then FIND_PURGEABLE_ELEMENTS (PROVEN) for unused materials and
+        delete-by-id method does); then FIND_PURGEABLE_ELEMENTS (DRAFT) for unused materials and
         types - never a nested part, which reads as unused there.
      * THE YES FOR IT WAS GIVEN AT STAGE 0'S GATE (Stage 0 item 7, D-245,
        proposed): the build does not stop again to ask in words. Revit's own
@@ -1709,7 +1708,7 @@ purpose: |
         the geometry back - every solid and every nested family - and puts
         everything back. The connectors at another size:
         SET_FAMILY_TYPE_VALUES (PROVEN) to that size, REPORT_FAMILY_CONNECTORS
-        (DRAFT), then the real values back.
+        (PROVEN), then the real values back.
      * Last, at sizes that are really different and not square - the only
        step that PROVES the family follows. "The calls did not fail" is not
        the proof; the geometry read back at another size is.
@@ -1747,7 +1746,7 @@ purpose: |
         Publish) after each reload.
   2. Check placement behaviour.
   3. Check hosting behaviour.
-     -> PLACE_FAMILY_INSTANCES (PROVEN, version 10) for a level- or work-plane-based
+     -> PLACE_FAMILY_INSTANCES (PROVEN) for a level- or work-plane-based
         family; PLACE_HOSTED_FAMILY (PROVEN) into a wall, floor, ceiling or
         roof; PLACE_FAMILY_ON_FACE (PROVEN) for a face-based one;
         PLACE_LINE_BASED_FAMILY (PROVEN) for a line-based one. Moving or
@@ -1770,16 +1769,16 @@ purpose: |
      joined to a real pipe or duct of its size (section 0 q); an in-line
      accessory also seen in a SECTION across the pipe, where a roll about
      the pipe axis shows (Stage 7).
-     -> CREATE_MEP_RUNS (DRAFT since 2026-12-20, version 7 - flex ends aimed, round flex on a rectangular end through a transition; proof owed) draws a duct or pipe run from the connector's
+     -> CREATE_MEP_RUNS (PROVEN) draws a duct or pipe run from the connector's
         point, size first: `800x200: 0,-280,2943; 0,-1500,2943` or
         `d20: -625,120,2870; -1200,120,2870`. With joinEnds=true it joins the
         run's end to the connector it lands on and names the joint - one
         call, no select step (2026-12-01, Revit 2020: a run drawn there
         without it is NOT joined; say what it did);
-        REPORT_CONNECTORS (DRAFT, version 6) grades every joint on the placed family -
+        REPORT_CONNECTORS (DRAFT) grades every joint on the placed family -
         what is really plugged in, size, shape and domain; TRACE_CONNECTIVITY
-        (PROVEN) walks the system; CONNECT_OPEN_ENDS (PROVEN) joins an end
-        that touches but is not joined.
+        (PROVEN) walks the system; CONNECT_OPEN_ENDS (DRAFT) joins an end that
+        touches but is not joined.
   9. Check scheduling parameters where applicable.
      -> CREATE_SCHEDULE (PROVEN) with the shared fields, then
         READ_SCHEDULE_CONTENTS (PROVEN): the rows as Revit prints them.
@@ -1787,7 +1786,7 @@ purpose: |
      -> READ_MODEL_WARNINGS (PROVEN), grouped by message, with the elements
         that cause each.
   11. Verify that the family behaves correctly in the project.
-     -> CHECK_FAMILY_STANDARDS (PROVEN) audits the families the project uses
+     -> CHECK_FAMILY_STANDARDS (DRAFT) audits the families the project uses
         against the naming pattern, the required parameters and
         mustHaveConnectors the modeller gives - there is no universal pattern
         (D-33); it reads connectors through a placed instance, so place one
@@ -1806,8 +1805,8 @@ purpose: |
   2. Check family name.
   3. Check type names.
   4. Check parameter naming.
-     -> Stage 12 item 11's CHECK_FAMILY_STANDARDS (PROVEN) for the names
-        against the modeller's pattern; REPORT_FAMILY_PARAMETERS (PROVEN) and
+     -> Stage 12 item 11's CHECK_FAMILY_STANDARDS (DRAFT) for the names
+        against the modeller's pattern; REPORT_FAMILY_PARAMETERS (DRAFT) and
         REPORT_FAMILY_TYPE_CATALOG (PROVEN) list the parameters and types;
         SET_FAMILY_TYPE_VALUES renames a type. Renaming the family's file once
         it has one: no Heron tool - the modeller does it.
@@ -1818,7 +1817,7 @@ purpose: |
      -> the path the family was made or saved at (CREATE_FAMILY_DOCUMENT's
         savePath, SAVE_DOCUMENT's saveAskedTo); FIND_LIBRARY_FAMILIES
         (PROVEN) finds it by name in the folder.
-     * Lightweight: FIND_PURGEABLE_ELEMENTS (PROVEN) lists what the family
+     * Lightweight: FIND_PURGEABLE_ELEMENTS (DRAFT) lists what the family
        holds unused - but a family nested in another reads as unused, so a
        nested part is never purged from that list. What THIS build made and
        left unused was removed at Stage 10 F under the GATE's yes; anything
@@ -1833,10 +1832,10 @@ purpose: |
      -> REPORT_OPEN_DOCUMENTS (DRAFT): `fileTimes` must give the .rfa a time
         of now with no [unsaved changes], and `staleFileCount` 0; "the file on
         disk is from ... - everything since is not saved" means the save did
-        not reach the disk. It runs and says DRAFT, so the file's time is
-        confirmed another way too: the modeller reads Date modified in File
-        Explorer, or the chat reads the .rfa's modified time with its own file
-        tools where it can see the PC's disk.
+        not reach the disk. The file's time is confirmed another way too: the
+        modeller reads Date modified in File Explorer, or the chat reads the
+        .rfa's modified time with its own file tools where it can see the PC's
+        disk.
   10. Report completed checks.
   11. Report unresolved issues.
   12. Report any assumptions approved by the modeller.
@@ -1858,8 +1857,8 @@ purpose: |
   Never claim that a family is saved without checking the actual file.
     * SAVE_DOCUMENT saves the family Heron works in, in ONE call, once its
       change is kept (D-171); a family never saved goes to the saveAsPath the
-      modeller types. Its card is PROVEN; its proof run saved another open
-      document, not the family in front.
+      modeller types. Its proof run saved another open document, not the
+      family in front.
     * Its reply is Revit's own read-back: "SAVED ... the file on disk holds it
       now" is written only when Revit reads the family as having no unsaved
       changes after the save; "still reads as having unsaved changes - look
@@ -1890,7 +1889,8 @@ purpose: |
   2. Collect all supplied dimensions.
      -> Stage 0 items 6 to 11 - first where the sizes come from (a
         submittal, the maker's data on the internet, or typical sizes from
-        the pictures - asked, item 6), then the one list, its groups, its
+        the pictures - in item 6's order, the internet used without asking,
+        section 0 c), then the one list, its groups, its
         connectors and their sizes; typical proportions marked typical, and
         the build as detailed as the pictures whatever the source.
   3. Save the family.
@@ -1918,7 +1918,7 @@ purpose: |
         default plane colours, Stage 2 item 6, unless the modeller said no).
   8. Build geometry using suitable Revit solid form tools.
      -> CREATE_STARTER_MATERIALS (PROVEN) FIRST, so every form row can name
-        its material; then CREATE_FAMILY_FORMS (PROVEN), ONE CALL PER GROUP,
+        its material; then CREATE_FAMILY_FORMS (DRAFT), ONE CALL PER GROUP,
         material= on the rows, and one line to the modeller after each group.
      * Which way each plane runs (Stage 3 D item 13): Ref. Level, profile X,Y,
        start and end along Z; Center (Front/Back), profile X,Z, along +Y;
@@ -1927,14 +1927,14 @@ purpose: |
        EXTRUDED end, never a revolve's - and set a flange back off it
        (Stage 7 item 2).
   9. Create required voids and arrays.
-     -> Stage 6 (COMBINE_FAMILY_FORMS, ARRAY_FAMILY_FORMS, each PROVEN).
+     -> Stage 6 (COMBINE_FAMILY_FORMS, ARRAY_FAMILY_FORMS, each DRAFT).
   10. Add nested components if required.
      -> Stage 8.
   11. Add MEP connectors if applicable.
-     -> ADD_FAMILY_CONNECTOR (PROVEN, version 11), with form= the spigot's id and
+     -> ADD_FAMILY_CONNECTOR (DRAFT), with form= the spigot's id and
         facing= the way it points, facePlane left out (Stage 7 items 2 and
         3); an electrical connector's sizeParameters
-        given EMPTY. Then SET_FAMILY_CONNECTOR_ROLES (DRAFT, version 11): flow direction,
+        given EMPTY. Then SET_FAMILY_CONNECTOR_ROLES (PROVEN): flow direction,
         links, Allow Slope Adjustments, and an electrical connector's values
         (Stage 7).
   12. Configure Object Styles and Subcategories.
@@ -1942,8 +1942,8 @@ purpose: |
   13. Configure materials and visibility.
      -> Stage 9 - small parts at Medium and Fine on their rows.
   14. Add plan symbols, labels and text.
-     -> Stage 9 (DRAW_FAMILY_SYMBOLIC_LINES, ADD_FAMILY_MODEL_TEXT, each
-        PROVEN).
+     -> Stage 9 (DRAW_FAMILY_SYMBOLIC_LINES (DRAFT), ADD_FAMILY_MODEL_TEXT
+        (PROVEN)).
   15. Read back all geometry.
      -> REPORT_FAMILY_FORMS (PROVEN): the number of forms and the overall
         extents against the plan, and against the origin planes (Stage 10 A).

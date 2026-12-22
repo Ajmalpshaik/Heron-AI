@@ -399,8 +399,7 @@ TOOLS = {
     # reads the .xlsx or .csv the modeller names - a file on their own PC -
     # and hands back the rows and the `sheets` value CREATE_SHEETS takes
     # (CREATE_SHEETS_FROM_TABLE's until it was merged there, 2026-11-21). It
-    # reaches no Revit and writes nothing; making the sheets is revit_change
-    # (or, while that card is DRAFT, the command line and try-once).
+    # reaches no Revit and writes nothing; making the sheets is revit_change.
     "heron_sheet_list":         (READ,    None),
 
     # The Companion's editable table (docs/40 section 8). ANALYZE through
@@ -470,7 +469,7 @@ COMPANION_ACTIONS = {
     # view's graphics - COLOR_BY_PARAMETER or RESET_GRAPHIC_OVERRIDES on what
     # FILTER_ELEMENTS_BY_CATEGORY found with inViewOnly (SELECT_VISIBLE_IN_VIEW
     # until 2026-11-01), through revit_change's own body. MODIFY,
-    # exactly revit_change's level and operation; both PROVEN (D-117).
+    # exactly revit_change's level and operation.
     "companion_dashboard_colour":        (MODIFY, "run_fragment_write"),
     "companion_dashboard_clear_colours": (MODIFY, "run_fragment_write"),
 }
@@ -904,8 +903,9 @@ def dry_run_refusal(declared, needs, capability):
 # another assembly is not seen - the same limit HeronSourceScan states for the
 # add-in's transaction check.
 _DISK_WRITE = re.compile(
-    r"\.(SaveAs|Save|SaveAsFamily|Export|Print|SubmitPrint|SynchronizeWithCentral)\s*\("
-    r"|\bFile\.(Write\w*|AppendAll\w*|Copy|Move|Delete|Create|Replace)\s*\("
+    r"\.(SaveAs|Save|SaveAsFamily|SaveAsCloudModel|Export|ExportImage|Print|SubmitPrint"
+    r"|SynchronizeWithCentral)\s*\("
+    r"|\bFile\.(Write\w*|Append\w*|Copy|Move|Delete|Create\w*|OpenWrite|Replace)\s*\("
     r"|\bDirectory\.(CreateDirectory|Delete|Move)\s*\("
     r"|\bnew\s+(?:System\.IO\.)?(StreamWriter|FileStream)\s*\(")
 

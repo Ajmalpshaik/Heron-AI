@@ -65,7 +65,30 @@ positive:
       their parameters" with the angle label counted among them, no NOT HELD,
       and no "mm" said of the angle anywhere
 
+  # VERSION 6, added 2026-12-21 - rows 5b-2242 and 5b-2246, issue #1992. NOT
+  # RUN IN REVIT.
+  - given: >
+      a family with a revolved or round solid whose sketch radius is labelled
+      "Port Radius", in type 1; trials "Port Radius=20 | Port Radius=25"
+    expect: >
+      restored true. Version 5 could roll this back as "is not where it was"
+      over a difference far under 0.01 mm
+
 negative:
+  # VERSION 6, added 2026-12-21 - row 5b-2254. NOT RUN IN REVIT.
+  - given: 'trials "Width=400; Width=500; Width=600"'
+    expect: >
+      refused before any trial, naming Width as given twice and showing the
+      pipe. Version 5 ran one trial at 400 whose line named all three
+
+  # VERSION 6 - row 5b-2246. NOT RUN IN REVIT.
+  - given: >
+      a trial whose value makes a formula's result impossible part-way, such
+      as a Depth smaller than a fixed Recess Depth
+    expect: >
+      the call fails, nothing kept, and the message names the parameter and the
+      value Revit refused - not "invalid value" alone
+
   # VERSION 4, added 2026-12-04 - row 5b-2160. NOT RUN - Group QP, QP10.
   - given: >
       the same family; trials "Supply_Air_Width=abc", then a Text parameter

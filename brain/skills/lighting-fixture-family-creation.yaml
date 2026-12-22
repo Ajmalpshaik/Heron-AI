@@ -128,19 +128,19 @@ purpose: |
         once).
   3. The body's parameters, values and formulas.
      -> REPORT_SHARED_PARAMETER_FILE (PROVEN) first; ADD_FAMILY_PARAMETERS
-        (DRAFT until Group TC, Admin); SET_FAMILY_TYPE_VALUES (PROVEN); SET_FAMILY_FORMULA
+        (PROVEN, Admin); SET_FAMILY_TYPE_VALUES (PROVEN); SET_FAMILY_FORMULA
         (DRAFT).
 
   STAGES 2 TO 6 - THE BODY
   family-creation Stages 2 to 6 hold - planes, labels, forms locked to
   planes, subcategories, voids - with THE OPENING THE LIGHT LEAVES BY.
      -> CREATE_REFERENCE_PLANES (PROVEN), SET_FAMILY_PLANE_REFERENCE
-        (PROVEN), LABEL_FAMILY_DIMENSION (PROVEN, version 5); EXTRUDE_BETWEEN_PLANES
-        (PROVEN), CREATE_FAMILY_FORMS (PROVEN), LOCK_FORM_TO_PLANES (PROVEN),
-        LABEL_FAMILY_RADIUS (PROVEN, version 8); SET_FAMILY_FORM_SUBCATEGORY (PROVEN);
-        COMBINE_FAMILY_FORMS (PROVEN), ARRAY_FAMILY_FORMS (PROVEN).
+        (PROVEN), LABEL_FAMILY_DIMENSION (DRAFT); EXTRUDE_BETWEEN_PLANES
+        (PROVEN), CREATE_FAMILY_FORMS (DRAFT), LOCK_FORM_TO_PLANES (DRAFT),
+        LABEL_FAMILY_RADIUS (DRAFT); SET_FAMILY_FORM_SUBCATEGORY (DRAFT);
+        COMBINE_FAMILY_FORMS (DRAFT), ARRAY_FAMILY_FORMS (DRAFT).
      * A recessed fixture's cut in the ceiling is hosted-family-creation
-       Stage 6: CREATE_OPENING (PROVEN) for a fixed size; a void the
+       Stage 6: CREATE_OPENING (DRAFT) for a fixed size; a void the
        modeller cuts by hand where it must resize.
 
   STAGES 7 TO 9 - POWER, NESTED FIXTURES, LIGHT SOURCE AND GRAPHICS
@@ -148,26 +148,26 @@ purpose: |
   STAGE 7 - MEP CONNECTORS: THE POWER
   family-creation Stage 7 holds. A light adds:
   1. The power connector, on the face the supply enters by.
-     -> ADD_FAMILY_CONNECTOR (PROVEN, version 11), a power system ("Power Balanced", as
+     -> ADD_FAMILY_CONNECTOR (DRAFT), a power system ("Power Balanced", as
         Revit names it), its sizeParameters given EMPTY.
   2. Its Voltage, Load Classification and Apparent Load, so the types carry
      them.
-     -> SET_FAMILY_CONNECTOR_ROLES (DRAFT, version 11): Voltage and Apparent Load each a
+     -> SET_FAMILY_CONNECTOR_ROLES (PROVEN): Voltage and Apparent Load each a
         value the modeller gave and/or a family parameter in square brackets -
         "voltage=230 V [Voltage]" - a shared one where a project must
         schedule it; Load Classification is a classification's name in the
         family, set as a value only.
-     -> or LINK_FAMILY_PARAMETER (DRAFT, version 9), linking the connector's own
+     -> or LINK_FAMILY_PARAMETER (DRAFT), linking the connector's own
         parameters to family parameters already made.
 
   STAGE 8 - NESTED FAMILIES
   family-creation Stage 8 holds. A light adds:
   1. ONE LIGHT SOURCE PER FAMILY: more lights are nested fixtures.
-     -> PLACE_FAMILY_INSTANCES (PROVEN, version 10), in the fixture family;
-        LOCK_NESTED_FAMILY_TO_PLANES (PROVEN); ADD_FAMILY_TYPE_PARAMETER
-        (DRAFT) where the types choose a nested fixture's type - it runs
-        through revit_change as a PROVEN one does (D-249) - never a by-hand
-        step as the plan (family-creation, the owner's standing rules).
+     -> PLACE_FAMILY_INSTANCES (PROVEN), in the fixture family;
+        LOCK_NESTED_FAMILY_TO_PLANES (DRAFT); ADD_FAMILY_TYPE_PARAMETER
+        (PROVEN) where the types choose a nested fixture's type, through
+        revit_change - never a by-hand step as the plan (family-creation, the
+        owner's standing rules).
 
   STAGE 9 - MATERIALS AND GRAPHICS, AND THE LIGHT SOURCE
   family-creation Stage 9 holds. A light adds:
@@ -195,9 +195,9 @@ purpose: |
      * It reads back what Type Properties shows, and reports every light
        value.
      * A shape size or angle that must DIFFER by type is linked to a family
-       type parameter first - LINK_FAMILY_PARAMETER (DRAFT, version 9) naming the Light
+       type parameter first - LINK_FAMILY_PARAMETER (DRAFT) naming the Light
        Source element - then set per type with SET_FAMILY_TYPE_VALUES
-       (DRAFT).
+       (PROVEN).
      * NEEDS-CHECKING Group IK (issue #981) is still owed on a real family:
        until it runs, item 1, the move and aim of item 2 and the wattage of
        item 3 each fail safe - nothing kept, the reason said - where Revit
@@ -213,11 +213,11 @@ purpose: |
         5b-1299).
   B. PLAN SYMBOL, VISIBILITY AND MATERIALS
   1. The plan symbol, and the body hidden where the symbol stands for it.
-     -> DRAW_FAMILY_SYMBOLIC_LINES (PROVEN), SET_FAMILY_FORM_VISIBILITY
-        (PROVEN), DRAW_FAMILY_FILLED_REGION (DRAFT), ADD_FAMILY_FLIP_CONTROL
+     -> DRAW_FAMILY_SYMBOLIC_LINES (DRAFT), SET_FAMILY_FORM_VISIBILITY
+        (DRAFT), DRAW_FAMILY_FILLED_REGION (DRAFT), ADD_FAMILY_FLIP_CONTROL
         (PROVEN) where it must flip once placed.
   2. The body's and the diffuser's materials.
-     -> LINK_FAMILY_PARAMETER (DRAFT, version 9), links Material=<parameter or
+     -> LINK_FAMILY_PARAMETER (DRAFT), links Material=<parameter or
         material>.
 
   STAGES 10 TO 13 - VERIFICATION, FLEX, PROJECT TEST, SAVE
@@ -239,7 +239,7 @@ purpose: |
   1. Load it into a scratch test project and place it on its host.
      -> LOAD_FAMILY (PROVEN); PLACE_HOSTED_FAMILY (PROVEN) or
         PLACE_FAMILY_ON_FACE (PROVEN) for a hosted fixture,
-        PLACE_FAMILY_INSTANCES (PROVEN, version 10) for a free-standing one; or the
+        PLACE_FAMILY_INSTANCES (PROVEN) for a free-standing one; or the
         modeller places it by hand.
   2. Check the light: it renders, or shows in a lighting analysis.
      -> revit_view_image of a Realistic view (family-creation Stage 12 item
@@ -248,7 +248,7 @@ purpose: |
      -> CREATE_MEP_SYSTEM (PROVEN): its circuitType power, a circuit from the
         placed fixture on the `panel` the modeller names - never a panel
         Heron picks - reading back its number and panel; then
-        REPORT_CONNECTORS (DRAFT, version 6) reads the joint, as family-creation Stage
+        REPORT_CONNECTORS (DRAFT) reads the joint, as family-creation Stage
         12 item 8.
 
   STAGE 13 - FINAL SAVE AND DELIVERY

@@ -10,7 +10,7 @@
 The suite sweep - every tests/test_*.py, and WHY each one that failed did.
 
     python brain/heron_unit_test.py
-    python brain/heron_unit_test.py --suites test_docs_guard.py test_qa.py
+    python brain/heron_unit_test.py --suites test_docs_guard.py test_ci_gates.py
     python brain/heron_unit_test.py --timeout 120
     python brain/heron_unit_test.py --jobs 4      four suites at a time
     python brain/heron_unit_test.py --json        the whole result, for a caller
@@ -65,18 +65,18 @@ The ship skill states this as a rule and had no tool for it: "what matters
 is that the failures do not share a reason, because a lump total is how a
 real regression hides."
 
-IT RUNS. HERON-DEV-QA-016 JUDGES
-----------------------------------
-That gate's row is "final gate before approval, NEVER THE IMPLEMENTER",
-and it runs nothing on purpose. This is the other half of that seam: it
-produces results and forms no opinion about whether they are good enough
-to merge. `passed` here means no suite failed - not that the change is
-acceptable, which is the gate's answer and not this one's.
+IT RUNS. IT DOES NOT JUDGE
+----------------------------
+It produces results and forms no opinion about whether they are good
+enough to merge. `passed` here means no suite failed - not that the change
+is acceptable: that is the answer of CI's jobs and of the person who
+merges. (HERON-DEV-QA-016 was the agent for it until 2026-12-22, when D-251
+retired it because nothing called it.)
 
 WHAT IT DOES NOT DO
 ---------------------
 **It does not decide what CI requires.** gates.yml is the definition of
-required and HERON-DEV-QA-016 parses it. This runs what is on disk, which
+required. This runs what is on disk, which
 is a larger set on purpose: a suite that exists and that CI does not run
 is still a suite whose failure is worth seeing.
 
@@ -113,7 +113,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # non-zero is a failure. See the docstring.
 WAITING = 3
 
-# The four refusals that happen BEFORE any suite runs. Their answer carries
+# The refusals that happen BEFORE any suite runs. Their answer carries
 # no `ok`, `waiting` or `failed` to read, so a caller has to be able to tell
 # them apart before it indexes anything - and they are exit 2, which is
 # neither a pass nor a test failure.
@@ -280,8 +280,8 @@ def sweep(named=None, timeout=None, root=None, python=None, jobs=1):
             "a WAITING suite is unproven, not passed. %d of %d could not run "
             "on this machine and prove nothing either way."
             % (len(waiting), len(found)),
-            "whether the change is acceptable is HERON-DEV-QA-016's answer. "
-            "This one only says which suites ran and what they said.",
+            "whether the change is acceptable is for CI's jobs and the person "
+            "who merges it. This one only says which suites ran and what they said.",
         ],
     }
 

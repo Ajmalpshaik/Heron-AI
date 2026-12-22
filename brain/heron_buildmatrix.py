@@ -35,7 +35,7 @@ ACCEPTED". This is that matrix, and until now nothing held it.
 WHY THE FILE IS NOT CALLED AFTER THE AGENT
 -------------------------------------------
 tools/new-agent.py derived `heron_regression_test.py` from the row's name,
-and tests/test_references.py rejected it: **no module name in brain/ may be
+and tests/test_references.py (removed on 2026-11-24, D-198) rejected it: **no module name in brain/ may be
 a prefix of another**, and `heron_regression.py` (HERON-FRG-REG-006, the
 fragment one) already existed. That rule is not cosmetic - the rename and
 search this repository does over module names cannot tell a whole name from

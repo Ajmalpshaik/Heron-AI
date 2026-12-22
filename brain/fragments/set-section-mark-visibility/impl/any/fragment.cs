@@ -75,6 +75,19 @@ try
                  .OfCategory(BuiltInCategory.OST_Viewers)
                  .WhereElementIsNotElementType())
         markers.Add(element);
+
+    // VERSION 2 (2026-12-21): AND THE MARKS HIDDEN IN THIS VIEW. A collector over
+    // a view gives only what the view shows, so version 1 never saw a hidden
+    // mark: the reset below had nothing to unhide and no mark ever came back.
+    var inView = new HashSet<ElementId>(markers.Select(m => m.Id));
+    foreach (var element in new FilteredElementCollector(doc)
+                 .OfCategory(BuiltInCategory.OST_Viewers)
+                 .WhereElementIsNotElementType())
+    {
+        bool hiddenHere = false;
+        try { hiddenHere = element.IsHidden(view); } catch { }
+        if (hiddenHere && inView.Add(element.Id)) markers.Add(element);
+    }
 }
 catch { refused = "The marks in '" + view.Name + "' could not be read."; }
 
@@ -120,7 +133,13 @@ if (refused.Length == 0)
 
         if (toHide.Count > 0)
         {
-            try { view.HideElements(toHide); hidden = toHide.Count; }
+            try
+            {
+                view.HideElements(toHide);
+                hidden = toHide.Count;
+                // Unhidden by the reset and hidden again here is not shown.
+                shown = toShow.Count(id => !toHide.Contains(id));
+            }
             catch { refused = "Revit refused to hide the marks in '" + view.Name + "'."; }
         }
     }

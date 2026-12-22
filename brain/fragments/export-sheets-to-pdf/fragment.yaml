@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-EXP-018
 heron-step: 14
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,14 +9,24 @@ semantic-identity: "write these sheets out as PDF, and check the file is really 
 kind: action
 domain: revit.sheets
 capability: EXPORT_SHEETS_TO_PDF
-version: 1
+# VERSION 2 (2026-12-21) - AN OLD PDF IS NOT A NEW EXPORT. Version 1 asked only
+# whether a file of that name was on disk after a call that did not throw, and
+# dropped both the call's own no and the reason of one that threw. A PDF left
+# from last issue came back as this one. Now a file that was there before
+# counts only if this run rewrote it, and `exportProblem` carries the reason. A
+# file name Revit will not take is a refusal rather than a crash, and one typed
+# with ".pdf" on the end is taken without it. The purpose also said "or one per
+# sheet", which this card has never done. Version 1's proof below is kept as
+# the record of what it proved; its C# moved, so the card is DRAFT until
+# version 2 is proved (D-30). NOT RUN IN REVIT.
+version: 2
 source: OFFICIAL
 risk: PUBLISH
 
 purpose: >
-  Exports sheets to PDF - one combined file or one per sheet - and reports the
-  paths that ACTUALLY EXIST ON DISK afterwards, the same read-back
-  EXPORT_VIEWS_TO_DWG uses and for the same reason.
+  Exports sheets to PDF as one combined file, and reports the path that
+  ACTUALLY EXISTS ON DISK afterwards, the same read-back EXPORT_VIEWS_TO_DWG
+  uses and for the same reason. One PDF per sheet is one run for each sheet.
 
   ASKING A PRINTER WAS DELIBERATELY NOT RE-AUTHORED, and that is the most
   important line here. The older way to reach a PDF is to drive a virtual
@@ -59,6 +69,12 @@ contract:
     - name: folderProblem
       # What was wrong with the folder asked for. A refusal, never a file it
       # wrote (D-52).
+      role: accounting
+      type: string
+    - name: exportProblem
+      # VERSION 2. Why Revit wrote no new PDF, in its own words where it gave
+      # any - or that the file there is still the old one. Empty when it wrote
+      # one (D-52).
       role: accounting
       type: string
 

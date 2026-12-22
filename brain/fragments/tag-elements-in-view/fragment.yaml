@@ -119,73 +119,78 @@ contract:
       source: request
     - name: tagTypeHintId
       # The tag type to TRY FIRST for its own category, by type name; the
-      # project's default, then the first loaded, for the rest. Version 6
-      # review fix: OPTIONAL, and left out it is `none` - no hint - so a plain
-      # "tag these" names nothing it does not mean. TAG_ELEMENTS' call took no
-      # hint at all; until this, every call here had to type `none`.
+      # project's default, then the first loaded, for the rest. Left out it is
+      # `none` - no hint.
+      # HISTORY. Version 6 review fix: OPTIONAL, and left out it is `none` -
+      # no hint - so a plain "tag these" names nothing it does not mean.
+      # TAG_ELEMENTS' call took no hint at all; until this, every call here
+      # had to type `none`.
       type: ElementId
       source: request
       optional: true
       absent: none
-    # Version 6, from TAG_ELEMENTS. ONE EXACT tag type, by its type name, used
-    # on EVERY element whatever its category - a Multi-Category tag, or one
-    # family chosen by hand - with no map, no default and no hint. With it, an
-    # element is skipped only when it already has a tag OF THIS TYPE in the
-    # view. Not given (none) is version 5: the hint, then the project's
-    # default, per category. Revit places a tag of the wrong category without
-    # a word and it prints blank, so naming one is the caller's choice; a type
-    # that is not a tag at all is refused for every element.
-    #
-    # Version 7: for a ROOM, a SPACE or a ZONE the type named must be a Room
-    # Tags, Space Tags or Zone Tags type respectively - one of another kind
-    # is REFUSED for that element, never placed on it. Not named, a room
-    # takes the hint when it is a room tag type, else the PROJECT'S DEFAULT
-    # room tag - and with neither, no tag: never the first one loaded.
+    # ONE EXACT tag type, by its type name, used on EVERY element whatever its
+    # category - a Multi-Category tag, or one family chosen by hand - with no
+    # map, no default and no hint. With it, an element is skipped only when it
+    # already has a tag OF THIS TYPE in the view. Left out (none): the hint,
+    # then the project's default, per category. Revit places a tag of the
+    # wrong category without a word and it prints blank, so naming one is the
+    # caller's choice; a type that is not a tag at all is refused for every
+    # element. For a ROOM, a SPACE or a ZONE the type named must be a Room
+    # Tags, Space Tags or Zone Tags type respectively - one of another kind is
+    # REFUSED for that element, never placed on it. Not named, a room takes
+    # the hint when it is a room tag type, else the PROJECT'S DEFAULT room tag
+    # - and with neither, no tag: never the first one loaded.
+    # HISTORY. Version 6, from TAG_ELEMENTS. Not given (none) is version 5:
+    # the hint, then the project's default, per category. Version 7: "For a
+    # ROOM, a...".
     - name: tagTypeId
       type: ElementId
       source: request
       optional: true
       absent: none
     - name: leader
-      # none | straight, and `none` is the default ON PURPOSE - addLeader
-      # false, the head on the element's own point. Until version 5 an MEP
-      # element's head went to XYZ.Zero instead, the project origin, and that
-      # is where Revit put it (5b-452).
-      #
-      # `L` IS ACCEPTED BUT MEANS `straight` HERE. This fragment does not bend
+      # none | straight. Left out it is `none` - no leader, the head on the
+      # element's own point. `L` IS ACCEPTED BUT MEANS `straight` HERE. Ask
+      # for a leader here, then bend it with FORCE_TAG_LEADER_LSHAPE.
+      # HISTORY. none | straight, and `none` is the default ON PURPOSE -
+      # addLeader false, the head on the element's own point. Until version 5
+      # an MEP element's head went to XYZ.Zero instead, the project origin,
+      # and that is where Revit put it (5b-452). This fragment does not bend
       # anything: FORCE_TAG_LEADER_LSHAPE (FRG-VIEW-088) owns that, because a
       # bend needs LeaderEndCondition.Free set first and an elbow read back
       # afterwards, and neither belongs in a tagging fragment. Ask for a
-      # leader here, then bend it there.
-      #
-      # Version 6 review fix: OPTIONAL, left out it is `none` - the default
-      # this comment already gave it, now one the caller need not type.
+      # leader here, then bend it there. Version 6 review fix: OPTIONAL, left
+      # out it is `none` - the default this comment already gave it, now one
+      # the caller need not type.
       type: string
       source: request
       optional: true
       absent: none
     - name: minLengthMm
       # MODEL MILLIMETRES - the run's own length, NOT a length on the paper.
-      # The exception among the millimetre values here, and deliberately so:
-      # "do not tag anything under half a metre" is a fact about the duct and
-      # must not change meaning when the view scale does. It is therefore the
-      # one value NOT multiplied by the scale.
-      #
       # 0, the default, tags everything. A run shorter than this is reported
-      # in `tooShort` rather than dropped in silence. Version 6 review fix:
-      # OPTIONAL, left out it is 0.
+      # in `tooShort` rather than dropped in silence.
+      # HISTORY. The exception among the millimetre values here, and
+      # deliberately so: "do not tag anything under half a metre" is a fact
+      # about the duct and must not change meaning when the view scale does.
+      # It is therefore the one value NOT multiplied by the scale. Version 6
+      # review fix: OPTIONAL, left out it is 0.
       type: double
       source: request
       optional: true
       absent: 0
     - name: leaderOffsetMm
-      # PAPER MILLIMETRES, multiplied by the view scale - the house idiom, and
-      # the thing version 2 of this fragment got wrong. An unscaled 3000 mm is
-      # 60 mm on the sheet at 1:50, which ran the leaders across the drawing.
-      # Converted here with no units API call, deliberately, because UnitUtils
-      # splits at 2021 and this range starts at 2020. Unset arrives as 0 and a
-      # zero offset puts the head on what it points at, so 0 falls back to 8.
-      # Version 6 review fix: OPTIONAL, left out it is 0 - that same 8.
+      # PAPER MILLIMETRES, multiplied by the view scale: 8 is 8 mm on the
+      # sheet. Left out, or 0, it is 8.
+      # HISTORY. PAPER MILLIMETRES, multiplied by the view scale - the house
+      # idiom, and the thing version 2 of this fragment got wrong. An unscaled
+      # 3000 mm is 60 mm on the sheet at 1:50, which ran the leaders across
+      # the drawing. Converted here with no units API call, deliberately,
+      # because UnitUtils splits at 2021 and this range starts at 2020. Unset
+      # arrives as 0 and a zero offset puts the head on what it points at, so
+      # 0 falls back to 8. Version 6 review fix: OPTIONAL, left out it is 0 -
+      # that same 8.
       type: double
       source: request
       optional: true

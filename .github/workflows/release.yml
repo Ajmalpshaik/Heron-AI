@@ -15,10 +15,11 @@ name: Release
 # A rule written in YAML is a rule no test can reach, and this file is the one
 # place in the repository that cannot be run locally.
 #
-# THIS IS NOT THE GATES FILE. brain/heron_tag.py and brain/heron_qa.py parse
-# .github/workflows/gates.yml to decide which checks block a release; they do
-# not read this one, and nothing here invents a gate. See the long comment at
-# the top of gates.yml before adding any step that says "python tools/check-".
+# THIS IS NOT THE GATES FILE, AND A TAG WAITS FOR NO GATE. Which checks a
+# change needs is .github/workflows/gates.yml's; nothing here adds one. Nor does anything
+# here ask whether gates.yml was green on the tagged commit - the module that
+# did was removed by D-199 (2026-11-24) - so the person who tags, and who
+# publishes the draft, looks at the Gates run for that commit first.
 #
 # NOTHING HERE IS SIGNED. Stage 8 is code signing, it is deliberately last,
 # and until it is done a downloaded HeronInstaller.exe meets SmartScreen with

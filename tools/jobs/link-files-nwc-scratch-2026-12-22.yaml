@@ -1,0 +1,39 @@
+# The proof plan of link-files version 4 (LINK_FILES, FRG-DOC-043): a Navisworks
+# coordination model, written 2026-12-22 in a cloud session with NO REVIT. NOT
+# RUN.
+#
+#     python tools/batch-prove.py tools/jobs/link-files-nwc-scratch-2026-12-22.yaml --dry-run
+#
+# REVIT 2026 OR 2027. Version 4 changes nothing for a Revit model, a drawing or a
+# point cloud, whose own runs are still owed as version 3 left them.
+#
+# BEFORE IT: a scratch project, and a small .nwc of the owner's own - never a
+# client's. Fill in the two paths.
+#
+# POSITIVE: the .nwc named. linked 1, linkedIds one coordination model, Manage
+# Links lists it, and a 3D view shows it where Revit's own Insert >
+# Coordination Model puts the same file.
+#
+# NEGATIVE: a path to an .nwc that is not there. linked 0, the path named.
+#
+# BY HAND, one chat each: placement shared; the same file named twice (one model,
+# the second time "already linked"); a folder holding an .nwc beside a .dwg (only
+# the .dwg); and the same .nwc on Revit 2025 or earlier (linked 0, the line
+# naming Revit 2026 and Insert > Coordination Model).
+
+model: a scratch project, Revit 2026 or later
+
+defaults:
+  write: true
+
+jobs:
+  - fragment: link-files
+    expect: linkedIds
+    set:
+      paths: "FILL IN the full path of the small .nwc"
+      placement: origin
+      viewName: ""
+    negative-set:
+      paths: "FILL IN the full path of an .nwc that is not there"
+      placement: origin
+      viewName: ""

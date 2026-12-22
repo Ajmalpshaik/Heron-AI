@@ -87,7 +87,9 @@ if (refused.Length == 0)
     try { fullPath = System.IO.Path.GetFullPath(path); } catch (Exception) { fullPath = path; }
     var herePath = "";
     try { herePath = doc.PathName ?? ""; } catch (Exception) { herePath = ""; }
-    if (herePath.Length > 0 && string.Equals(System.IO.Path.GetFullPath(herePath), fullPath, StringComparison.OrdinalIgnoreCase))
+    // A cloud model's path is not a disk path, and GetFullPath may refuse it.
+    try { if (herePath.Length > 0) herePath = System.IO.Path.GetFullPath(herePath); } catch (Exception) { }
+    if (herePath.Length > 0 && string.Equals(herePath, fullPath, StringComparison.OrdinalIgnoreCase))
         refused = "\"" + path + "\" is the model in front. NOTHING WAS COPIED.";
 }
 

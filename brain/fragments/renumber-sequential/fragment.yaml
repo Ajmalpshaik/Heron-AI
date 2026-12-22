@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-PAR-011
 heron-step: 14
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -16,7 +16,15 @@ capability: RENUMBER_SEQUENTIAL
 # "Office 01" to "Office 14" took two passes. Version 3 adds an optional
 # `width`: the number zero-padded to that many digits, never cut; left out, 0,
 # the bare number, exactly as version 2. NEEDS-CHECKING Group MR owes it (MR8).
-version: 3
+#
+# VERSION 4 (2026-12-22): a number another element already holds is SAID.
+# Version 3 could write one in silence: with `existingValues` empty nothing
+# outside the batch was looked at, and a number the batch itself held was taken
+# off the list whole, though a door outside held it too. Now the list is
+# counted, and the new output `heldElsewhere` names every number written that an
+# element of the same category outside the batch already had, and which element.
+# The proof below is version 3's. NOT RUN.
+version: 4
 source: OFFICIAL
 risk: MODIFY
 
@@ -37,9 +45,10 @@ purpose: >
 
   **It checks for collisions BEFORE writing anything.** Revit will happily give
   two doors the same number and say nothing; the drawing then looks finished and
-  is wrong. Every intended value is compared against what the rest of the model
-  already holds, and a clash stops the whole batch rather than producing a
-  half-renumbered set nobody can unpick.
+  is wrong. Every intended value is compared against the numbers given as already
+  taken, and a clash stops the whole batch rather than producing a
+  half-renumbered set nobody can unpick. A number written that an element outside
+  the batch already had is named in `heldElsewhere`, with that element.
 
   **A NAME TWO PARAMETERS SHARE GETS NO NUMBER.** A shared or project parameter
   can be bound beside a built-in one of the same name, and Revit's lookup by name
@@ -52,6 +61,8 @@ purpose: >
 
 contract:
   needs:
+    - name: doc
+      type: Document
     - name: elements
       type: IList<Element>
     - name: parameterName
@@ -93,9 +104,15 @@ contract:
       role: accounting
       type: IList<ElementId>
     - name: collisions
-      # Intended numbers already held elsewhere in the model, CHECKED BEFORE
-      # WRITING ANYTHING so a clash stops the batch instead of leaving a half-
+      # Intended numbers named in existingValues, CHECKED BEFORE WRITING
+      # ANYTHING so a clash stops the batch instead of leaving a half-
       # renumbered set nobody can unpick. Never a renumber it made (D-52).
+      role: accounting
+      type: IList<string>
+    - name: heldElsewhere
+      # VERSION 4. Every number written that an element of the same category
+      # outside the batch already had, with both elements named. A warning
+      # about what was written, never a thing it made (D-52).
       role: accounting
       type: IList<string>
     - name: widthRefused

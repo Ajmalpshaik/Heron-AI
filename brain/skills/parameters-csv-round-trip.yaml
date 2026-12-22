@@ -34,23 +34,18 @@ purpose: |
   nothing here is tried round it.
 
   WHAT HAS RUN IN REVIT, AND WHAT HAS NOT. The export, EXPORT_PARAMETERS_TO_CSV,
-  is DRAFT at version 3 (2026-12-01, a Level column read as
-  READ_ELEMENT_PARAMETERS reads it, and `written` - the values written - its
-  result): its proof was version 1's, run on Revit 2024 with its files counted
-  off disk. revit_change runs step 2 all the same, as a PROVEN one (D-249),
-  and its answer says DRAFT - say so to the modeller before step 0's
-  questions. The return,
-  SET_PARAMETER_VALUES_BY_ID, is PROVEN at version 11 (2026-11-24, Revit
-  2024) - but that proof, like every one before it, ran rows BY KEY; no run
-  of it from a csvPath is on record. The card the file route was merged in
-  from was proved on a CSV on 2026-10-21, but under another rule - it wrote
-  every row it could, where this one writes all or nothing - so that proof
-  does not describe this route. NEEDS REAL REVIT: NEEDS-CHECKING Group NJ
-  (NJ5 and NJ14 for a blank skipped, NJ13 for the small file of step 4
-  brought back), FRAGMENT-ISSUES row 5b-1527. Say so to the modeller before
-  step 6 on a model that matters, and offer a saved scratch copy first. The
-  comparison of step 4 reads two files and nothing else, and was tested off
-  Revit only (tests/test_sheet_compare.py).
+  was proved at version 3 on 2026-12-03, Revit 2024. The return,
+  SET_PARAMETER_VALUES_BY_ID, was proved at version 11 on 2026-11-24, Revit
+  2024 - but that proof, like every one before it, ran rows BY KEY; no run of
+  it from a csvPath is on record. The card the file route was merged in from
+  was proved on a CSV on 2026-10-21, but under another rule - it wrote every
+  row it could, where this one writes all or nothing - so that proof does not
+  describe this route. NEEDS REAL REVIT: NEEDS-CHECKING Group NJ (NJ5 and NJ14
+  for a blank skipped, NJ13 for the small file of step 4 brought back),
+  FRAGMENT-ISSUES row 5b-1527. Say so to the modeller before step 6 on a model
+  that matters, and offer a saved scratch copy first. The comparison of step 4
+  reads two files and nothing else, and was tested off Revit only
+  (tests/test_sheet_compare.py).
 
   THE MODEL. The export and the return go to the model this chat is pinned
   to - never the one that happens to be in front; revit_use_this_model moves
@@ -142,8 +137,7 @@ purpose: |
 
   STAGE 2 - THE EXPORT - A FILE IS WRITTEN, NOTHING IN THE MODEL CHANGES
   2. Write the file.
-     -> EXPORT_PARAMETERS_TO_CSV (DRAFT - version 2, 2026-11-20; its proof was
-        version 1's; it runs as a PROVEN one, D-249), through revit_change,
+     -> EXPORT_PARAMETERS_TO_CSV (PROVEN), through revit_change,
         with parameterNames the columns and csvPath the path from step 0. Its
         elements are the ones selected in Revit, or with expect_from the ones
         an earlier find left - FILTER_ELEMENTS_BY_CATEGORY for a category.
@@ -250,10 +244,8 @@ purpose: |
        model. revit_change with dry_run=true runs a change and rolls it
        back, and its answer shows old -> new values for the elements it
        changed, up to a limit it names when it is reached (D-155, D-156;
-       built, not run in Revit - Groups NS, NT) - BUT ONLY FOR A CARD
-       revit_change RUNS AT ALL: while this step's card is DRAFT, a dry run
-       of it is refused exactly as the write is. Where it can be had it is a
-       count for the chat, never the modeller's yes.
+       built, not run in Revit - Groups NS, NT). It is a count for the chat,
+       never the modeller's yes.
      * WHETHER REVIT ASKS BEFORE IT KEEPS THE CHANGE IS THE OWNER'S SWITCH,
        Ask to Keep, AND IT IS OFF ON A PC AS INSTALLED (D-138). revit_health
        says which way it is set for that Revit, read from Revit itself
@@ -279,11 +271,11 @@ purpose: |
        holds and how many cells on how many elements - the comparison's
        count, which `written` should match afterwards - and that blanks are
        skipped.
-     -> SET_PARAMETER_VALUES_BY_ID (PROVEN - see WHAT HAS RUN: no csvPath
-        run is on record), through revit_change, with csvPath the small
-        file's full path and blankCells=skip only: `rows` left out (both
-        given is refused), and no expect_from - the file's rows alone name
-        the elements, and what is selected in Revit is never read.
+     -> SET_PARAMETER_VALUES_BY_ID (PROVEN) - see WHAT HAS RUN: no csvPath run
+        is on record - through revit_change, with csvPath the small file's
+        full path and blankCells=skip only: `rows` left out (both given is
+        refused), and no expect_from - the file's rows alone name the
+        elements, and what is selected in Revit is never read.
      * WHAT STOPS THE WHOLE FILE, each named in `stale` and `rowFindings`
        with its row: an id that names no element here - an element deleted
        since the export reads the same way, as the wrong model's file; an id
@@ -500,9 +492,7 @@ note: >
   on record); the paragraph on versions 8 to 10 each waiting DRAFT is
   replaced by that. Version 11 turns a tick box given another word down while
   the rows are checked, before anything is written, and a value Revit still
-  turns down is refused, never thrown (row 5b-2017) - step 6 says so. The
-  export is still DRAFT at version 2, so step 2 is refused until it is run
-  again, and the purpose now says so before step 0.
+  turns down is refused, never thrown (row 5b-2017) - step 6 says so.
 
   DRAFT until the whole order has been run on a saved scratch copy and the
   values read back: NEEDS-CHECKING Group NJ.

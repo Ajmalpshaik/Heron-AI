@@ -200,8 +200,8 @@ def validate(profile, names):
                 "NOTHING in the second model takes the profile's shape. "
                 "That is a finding about the PROFILE, not %d failures: "
                 "%s against %s%s. PROPOSALS F30 - a delivered model "
-                "prefixes every name with its own job number, and the "
-                "profile carries it."
+                "prefixes every name with its own job number, and either "
+                "model may carry one."
                 % (len(here), wanted, card["theirDominant"],
                    ", and the profile's first %d segment%s are a CANDIDATE "
                    "job number - named, never stripped"
@@ -252,8 +252,8 @@ def validate(profile, names):
              % (len(transferred), "" if len(transferred) == 1 else "S",
                 ", ".join(card["kind"] for card in transferred))
              if transferred else
-             "every kind the profile covers had at least one name matching "
-             "it here, so the profile transferred."),
+             "every kind checked had at least one name matching the profile "
+             "here. A kind this model has no names of was not checked."),
             ("A CANDIDATE JOB NUMBER IS NAMED AND NEVER STRIPPED: %s. "
              "Deciding which segment is the project is PROPOSALS F30's "
              "open question, and removing one that turns out to be part of "

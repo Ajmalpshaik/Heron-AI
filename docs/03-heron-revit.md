@@ -434,6 +434,8 @@ requires level 4 (`PRODUCTION`).
 > - in Heron's Settings window since 2026-11-07, [D-150](decisions/D-150.md) - **off by default**. Off, a change is kept at once as one undo entry, as D-99 recorded.
 > On, one click can keep the rest of a job without asking
 > ([D-138](DECISIONS.md#d-138--the-keep-or-discard-question-gets-a-switch-on-the-ribbon-and-its-box-can-keep-the-rest-of-one-job-without-asking)).
+> A change that deletes is asked with its own *Delete N elements?* box while *Ask to Delete* is on, its
+> state at every Revit start ([D-142](decisions/D-142.md), [D-197](decisions/D-197.md)).
 > A fragment's status gates nothing: a DRAFT's change is asked or kept exactly as a PROVEN one's ([D-249](decisions/D-249.md)). A publish is asked whenever Ask to Keep is on, even under a job's
 > grant, and with the switch off it is kept at once like any other change (`askToKeep` and
 > `UnderTheGrant` in [`RevitFragment.cs`](../revit/Heron.Revit.Addin/RevitFragment.cs)). The move tools keep their own preview

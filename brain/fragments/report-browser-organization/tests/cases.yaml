@@ -7,6 +7,19 @@ positive:
       and Type" (as the parameters are named), and hiddenByFilter counting
       the views that are not HVAC
 
+  - given: >
+      VERSION 3 - an organisation that sorts by a parameter only some views carry
+      (Sheet Number, or a parameter of plans alone), where the first view in the
+      list does not carry it
+    expect: >
+      "sorted by" and the parameter's NAME, as the organisation's Edit dialog
+      shows it. Version 2 printed "(parameter -1005166)"
+  - given: VERSION 3 - the same project on Revit 2026 or 2027
+    expect: >
+      the same folders and sorting as Revit 2024 gave, read by the parameter
+      path - and a folder that groups by another element's parameter named with
+      "(through ...)"
+
 negative:
   - given: a project left on the default "all" organisation with no filter
     expect: >
@@ -19,6 +32,12 @@ negative:
       the same organisation lines and first finding as version 1's,
       unresolvedItems written down (0 expected) and no "would not say whether
       the organisation's filter hides them" sentence while it is 0
+
+  - given: >
+      VERSION 3, NEGATIVE. an organisation with no folders (a flat list)
+    expect: >
+      "folders (none - a flat list)" on every release - an empty path must not
+      be written as a folder
 
 second_route:
   - View > User Interface > Browser Organization, the organisation's Edit dialog read beside it

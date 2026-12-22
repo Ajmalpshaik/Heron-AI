@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-IMP-019
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,13 @@ semantic-identity: "the layer list of each CAD file linked or imported into this
 kind: action
 domain: revit.document
 capability: LIST_CAD_LAYER_NAMES
-version: 2
+# VERSION 3 (2026-12-21) - A FULL CIRCLE ON THE LAYER. A CAD circle has no two
+# ends, and version 2 asked every arc for them: one circle on a layer named
+# stopped the read with an error. It is now listed by its centre and radius.
+# Blocks are counted and said, for the same reason EXTRACT_CAD_CURVES v3 says
+# them. Version 2's proof below is kept as the record of what it proved; its C#
+# moved, so the card is DRAFT until version 3 is proved. NOT RUN IN REVIT.
+version: 3
 source: OFFICIAL
 risk: READ
 
@@ -92,8 +98,9 @@ contract:
       type: string
     - name: segmentCount
       # Version 2: every straight segment found on the named layers, listed
-      # or not. Arcs give their two ends; splines and ellipses are counted in
-      # the findings, never approximated.
+      # or not. Arcs give their two ends, a full circle its centre and radius
+      # (version 3); splines and ellipses are counted in the findings, never
+      # approximated.
       role: result
       type: int
     - name: skippedImports

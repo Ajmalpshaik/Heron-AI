@@ -6,7 +6,19 @@ positive:
       two new group instances, each read back on Level 1 with offset 0, each
       holding the same three members as the type
 
+  # VERSION 2 (2026-12-21). NOT RUN.
+  - given: >
+      the same group and points on a level whose type's Elevation Base is
+      Survey Point, the survey point 100000 mm below the project origin
+    expect: >
+      each group read back on that level with offset 0, sitting on it in a
+      section. Version 1 put them 100000 mm above it
+
 negative:
+  # VERSION 2 (2026-12-21). NOT RUN.
+  - given: the same call on a level whose Elevation Base is Project Base Point, z 500
+    expect: offset 500, exactly as version 1 - only a survey-based level changed
+
   - given: a group type name that matches no model group
     expect: >
       NOTHING PLACED - refused, the model group types that exist listed. THIS

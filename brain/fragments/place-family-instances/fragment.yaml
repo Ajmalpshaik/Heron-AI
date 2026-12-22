@@ -253,49 +253,58 @@ contract:
     - name: level
       type: Level
       source: request
-    # VERSION 4, from PLACE_STRUCTURAL_FAMILY. "column", "footing" or
-    # "non-structural". Left out ("none"): non-structural, version 3 exactly -
-    # but a Structural Columns or Structural Foundations family is then
-    # refused and asked which. "beam" and "brace" are refused: a point gives
-    # them no line.
+    # "column", "footing" or "non-structural". Left out ("none"):
+    # non-structural - but a Structural Columns or Structural Foundations
+    # family is then refused and asked which. "beam" and "brace" are refused:
+    # a point gives them no line.
+    # HISTORY. VERSION 4, from PLACE_STRUCTURAL_FAMILY. Left out ("none"):
+    # non-structural, version 3 exactly - but a Structural Columns or
+    # Structural Foundations family is then refused and asked which.
     - name: structuralType
       type: string
       source: request
       optional: true
       absent: none
-    # VERSION 4. A column's top level, by its whole name exactly. Left out
-    # ("none"): the top as Revit placed it, and the answer says so. Columns
-    # only - a Structural Columns family asked as a column or, since version
-    # 6, a Columns (architectural) family with no structural type said.
+    # A column's top level, by its whole name exactly. Left out ("none"): the
+    # top as Revit placed it, and the answer says so. Columns only - a
+    # Structural Columns family asked as a column, or a Columns
+    # (architectural) family with no structural type said.
+    # HISTORY. VERSION 4. Columns only - a Structural Columns family asked as
+    # a column or, since version 6, a Columns (architectural) family with no
+    # structural type said.
     - name: topLevelName
       type: string
       source: request
       optional: true
       absent: none
-    # VERSION 4. Millimetres above (negative, below) the top level. Left out
-    # ("none"): 0. Refused without a top level.
+    # Millimetres above (negative, below) the top level. Left out ("none"): 0.
+    # Refused without a top level.
+    # HISTORY. VERSION 4.
     - name: topOffset
       type: string
       source: request
       optional: true
       absent: none
-    # VERSION 5, from PLACE_NESTED_FAMILY (its `host`): in the FAMILY being
-    # edited, the reference plane - or level - a Work Plane-Based nested
-    # family sits on, by name, "Center (Front/Back)". Left out ("none"): on
-    # `level`, "Ref. Level". Every point must lie on it. Refused in a project,
-    # where a family goes on its level. VERSION 10: or a reference line's own
-    # plane, "Reference Line <id> End" (or Start, Flat, Upright), as
-    # CREATE_FAMILY_REFERENCE_LINE names it - the family then turns with the line.
+    # In the FAMILY being edited, the reference plane - or level - a Work
+    # Plane-Based nested family sits on, by name, "Center (Front/Back)". Left
+    # out ("none"): on `level`, "Ref. Level". Every point must lie on it.
+    # Refused in a project, where a family goes on its level. Or a reference
+    # line's own plane, "Reference Line <id> End" (or Start, Flat, Upright),
+    # as CREATE_FAMILY_REFERENCE_LINE names it - the family then turns with
+    # the line.
+    # HISTORY. VERSION 5, from PLACE_NESTED_FAMILY (its `host`). VERSION 10:
+    # "Or a reference line's...".
     - name: workPlane
       type: string
       source: request
       optional: true
       absent: none
-    # VERSION 6 (row 5b-1706). Degrees to turn every instance placed, about a
-    # vertical axis through its own insertion point - positive anticlockwise
-    # seen from above, negative clockwise, as Revit's Rotate turns. Left out
-    # ("none"): as Revit places it, version 5 exactly. Read back by each
-    # one's facing. Refused in the family being edited.
+    # Degrees to turn every instance placed, about a vertical axis through its
+    # own insertion point - positive anticlockwise seen from above, negative
+    # clockwise, as Revit's Rotate turns. Left out ("none"): as Revit places
+    # it. Read back by each one's facing. Refused in the family being edited.
+    # HISTORY. VERSION 6 (row 5b-1706). Left out ("none"): as Revit places it,
+    # version 5 exactly.
     - name: rotationDegrees
       type: string
       source: request

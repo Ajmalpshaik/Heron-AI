@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-FAM-012
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 # PROMOTED 2026-12-19 ON AJMAL PS'S STANDING WORD (signing in his name, 2026-12-03;
 # "you can make it proven in this chat", 2026-12-19): version 5 proved on Revit 2024,
 # session 48708, add-in 0.5.0.0, scratch copy of rme_basic_sample_family - both legs
@@ -78,7 +78,19 @@ capability: LABEL_FAMILY_DIMENSION
 # Whether Revit takes that kind on a dimension is Group TD1's probe, owed;
 # the words are true either way. What is labelled is unchanged; no need or
 # output was added or removed. Written with no Revit running: nothing here has run.
-version: 5
+#
+# VERSION 6 (2026-12-21, row 5b-2232, issue #1993) - A PARAMETER WITH A FORMULA
+# IS NAMED AS ONE, and back to DRAFT. Seen on Revit 2024 building fire-fighting
+# families: a label with a formula-driven parameter failed unless the planes
+# already sat at the formula's value, and nothing said that was why - the
+# refusal sent the modeller to type a value into a parameter no value can be
+# typed into. Every such refusal now gives the formula, what it gives, how far
+# apart the planes are and the two ways on; so does Revit's own refusal when
+# the two are within half a millimetre and not equal. What is labelled is
+# unchanged; no need or output was added. The proof below is kept as the record
+# of what version 5 proved; the C# moved, so the card is DRAFT until this
+# version is proved (D-30). NOT RUN IN REVIT.
+version: 6
 source: OFFICIAL
 risk: MODIFY
 
@@ -96,7 +108,8 @@ purpose: >
   each other and the skeleton is gone - reported from an earlier family build.
   So the distance is measured and compared with the parameter first, and a
   difference of more than half a millimetre refuses the call with both numbers,
-  naming SET_FAMILY_TYPE_VALUES.
+  naming SET_FAMILY_TYPE_VALUES - or, for a parameter with a formula, which no
+  value can be typed into, the formula, what it gives, and the way on.
 
   **ONE LABEL PER PAIR OF PLANES, AND A PARAMETER ON A SECOND PAIR ONLY IF
   IT SHARES NO PLANE.** A pair of planes that a labelled dimension already
@@ -202,12 +215,14 @@ contract:
     - name: toPlane
       type: string
       source: request
-    # The length parameter that will drive the distance - "Width". VERSION 3:
-    # or an ANGLE parameter - "Arrow Angle" - and the two planes are then two
-    # reference planes that meet, labelled with an angular dimension. Which
-    # one is read from the parameter's own kind, so no need was added.
-    # VERSION 4: may be left out - only with relabelExisting, where it CLEARS
-    # the label; any other call naming none is refused as before.
+    # The length parameter that will drive the distance - "Width". Or an ANGLE
+    # parameter - "Arrow Angle" - and the two planes are then two reference
+    # planes that meet, labelled with an angular dimension. May be left out
+    # only with relabelExisting, where it CLEARS the label.
+    # HISTORY. VERSION 3. Which one is read from the parameter's own kind, so
+    # no need was added. VERSION 4: may be left out - only with
+    # relabelExisting, where it CLEARS the label; any other call naming none
+    # is refused as before.
     - name: parameterName
       type: string
       source: request
@@ -220,20 +235,25 @@ contract:
       source: request
       optional: true
       absent: ""
-    # Version 2. true pins a FREE end - one held by nothing - before the label
-    # goes on, so a flex moves the other end; left out, nothing is pinned and
-    # the free end is only named (Article 7). With both ends free, the
-    # fromPlane is the one pinned. Nothing is pinned, and the findings say
-    # why, when the other end is a level, pinned or the origin (the free end
-    # is then the only one a flex can move) or a centre plane's EQ is asked.
+    # true pins a FREE end - one held by nothing - before the label goes on,
+    # so a flex moves the other end; left out, nothing is pinned and the free
+    # end is only named. With both ends free, the fromPlane is the one pinned.
+    # Nothing is pinned, and the findings say why, when the other end is a
+    # level, pinned or the origin (the free end is then the only one a flex
+    # can move) or a centre plane's EQ is asked.
+    # HISTORY. Version 2. true pins a FREE end - one held by nothing - before
+    # the label goes on, so a flex moves the other end; left out, nothing is
+    # pinned and the free end is only named (Article 7).
     - name: pinFreeEnd
       type: bool
       source: request
       optional: true
-    # VERSION 4. true changes the label of the ONE labelled dimension that
-    # measures exactly fromPlane to toPlane, instead of drawing a new one -
-    # to parameterName, or cleared when parameterName is empty. A distance
-    # only. Left out, a new dimension is drawn and labelled as before.
+    # true changes the label of the ONE labelled dimension that measures
+    # exactly fromPlane to toPlane, instead of drawing a new one - to
+    # parameterName, or cleared when parameterName is empty. A distance only.
+    # Left out, a new dimension is drawn and labelled.
+    # HISTORY. VERSION 4: "true changes the label...". Left out, a new
+    # dimension is drawn and labelled as before.
     - name: relabelExisting
       type: bool
       source: request

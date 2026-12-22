@@ -10,16 +10,10 @@ positive:
       If they do not, some element refused to report its pin state and that is
       worth knowing
 
-  - given: a linked model in a file with links, asked pinned with no category
-    expect: the link present in the answer, and the unbounded caution reported
+  - given: a model with a pinned Revit link, asked pinned over RVT Links
+    expect: the link present in the answer - Revit pins it on insert
 
 negative:
-  - given: unpinned asked over the whole model with no category list
-    expect: >
-      a count in the thousands AND the sentence saying that is not a finding.
-      THIS IS THE FIRST CASE TO RUN. A bare number here reads as a discovery
-      when it is just the size of the model
-
   - given: a pinned GROUP whose members are not individually pinned
     expect: >
       the group instance returned and its members NOT returned. Pinning a group
@@ -28,13 +22,17 @@ negative:
 
   - given: a category in which nothing at all is pinned
     expect: >
-      0 elements and a scanned count above zero. The scan size is the only
-      thing separating an honest empty answer from a filter that never ran
+      0 elements and a scanned count above zero. THIS IS THE FIRST CASE TO
+      RUN. The scan size is the only thing separating an honest empty answer
+      from a filter that never ran
 
-  - given: an empty category list
+  # Row 121's lesson: two cases here asked over the whole model with no
+  # category list, which the binder makes unreachable. An empty list is
+  # refused before this code runs.
+  - given: an empty category list, pinned or unpinned
     expect: >
-      treated as every category, and the unbounded caution reported. Not
-      refused - the whole-model question is legitimate, it just needs saying
+      refused before anything is scanned - "No categories were named. Separate
+      them with commas" - and nothing selected
 
   - given: >
       VERSION 2, NEGATIVE. the categories version 1 was proved on, pinned then

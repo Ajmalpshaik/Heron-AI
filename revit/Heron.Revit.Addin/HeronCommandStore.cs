@@ -40,10 +40,10 @@ namespace Heron.Revit.Addin
     ///
     /// IT TOUCHES NO REVIT API, and that is the design rather than a
     /// convenience: every check a change goes through - the fragment's own
-    /// status, D-117's PROVEN rule, the switches, the pin - lives in the
-    /// Python door, and the runner calls that door's own body. A second copy
-    /// of those rules in C# would drift. The run reaches Revit the same way a
-    /// chat's does: over the pipe, through the gate, behind Keep or Discard.
+    /// status, the switches, the pin - lives in the Python door, and the
+    /// runner calls that door's own body. A second copy of those rules in C#
+    /// would drift. The run reaches Revit the same way a chat's does: over the
+    /// pipe, through the gate, asking Keep or Discard when Ask to Keep is on.
     /// </summary>
     internal static class HeronCommandStore
     {

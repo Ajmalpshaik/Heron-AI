@@ -202,19 +202,24 @@ def run():
 
     runnable = server._cannot_run()
 
-    # The executor exists. Saying otherwise sends the host away from something
-    # it can actually do - and the opposite error is worse still, so the
-    # sentence has to keep the WRITE caution while dropping the read one.
-    if "no way to reach Revit" in runnable and "WRITES" not in runnable:
+    # BOTH HALVES EXIST NOW, and the sentence says so: a read runs through
+    # revit_read, and what WRITES through revit_change while Changes is on.
+    # Until 2026-12-21 this file still asked only for the word WRITES, and its
+    # own message said the write path did not exist - so the served sentence
+    # could have gone back to saying that and passed.
+    if "no way to reach Revit" in runnable or "cannot reach Revit" in runnable:
         failures.append(
-            "the served sentence still says a fragment cannot reach Revit at "
-            "all. The read executor exists; only the write path does not")
-
-    if "WRITES" not in runnable:
-        failures.append(
-            "the served sentence no longer warns that a fragment which WRITES "
-            "still cannot reach Revit - that caution is still true and a plan "
-            "built without it fails at its last step")
+            "the served sentence says a fragment cannot reach Revit. Reads "
+            "and changes both do - the host is sent away from work Heron does")
+    for word, why in (
+            ("revit_read", "where a read runs"),
+            ("WRITES", "that a fragment which writes is treated apart"),
+            ("revit_change", "the one door a change goes through"),
+            ("Changes", "the switch a change needs, which only the modeller "
+                        "turns on")):
+        if word not in runnable:
+            failures.append("the served sentence no longer says %s - it has no "
+                            "%r in it" % (why, word))
 
     print("What the tools say about Heron")
     print("  on disk   %d PROVEN of %d" % (proven, total))

@@ -20,6 +20,8 @@
   let shownKey = null;
   let selected = null;
   let focusSpace = null;
+  let shownRead = null;     // which read of which model is drawn
+  let newRead = true;       // the next faces are of another read: look at all of them
   const cam = { yaw: 35, pitch: 32, dist: 30, target: [0, 0, 0] };
   const show = { levels: {}, roofs: true, floors: true, partitions: false, openings: true,
                  xray: false, labels: true };
@@ -429,11 +431,10 @@
       if (!res.ok) return;
       const got = (await res.json()).view;
       if (!got) { root.hidden = true; return; }
-      const first = !view;
       view = got;
       if (!canvas) mount();
       prepare();
-      if (first) fit();
+      if (newRead) { fit(); newRead = false; }
       controls();
       root.hidden = false;
       redraw();
@@ -442,8 +443,16 @@
 
   window.HeronLoads3D = {
     // Called by companion.js whenever the Loads panel shows a different run.
-    update(container, key) {
+    // The camera, the Space picked and the levels hidden stay through a Recalculate;
+    // another read (`read`) starts afresh, or its building would be out of sight.
+    update(container, key, read) {
       root = container;
+      if (read !== shownRead) {
+        shownRead = read;
+        newRead = true;
+        focusSpace = selected = null;
+        show.levels = {};
+      }
       if (key === shownKey) return;
       shownKey = key;
       if (!key) { root.hidden = true; return; }

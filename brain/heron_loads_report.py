@@ -88,6 +88,11 @@ def _n(v, places=0):
     return ("%." + str(places) + "f") % float(v)
 
 
+def _people(v):
+    """A count of people without the noise of its arithmetic: 12, 7.35."""
+    return "-" if v is None else ("%.2f" % float(v)).rstrip("0").rstrip(".")
+
+
 def _table(head, rows, numeric=()):
     out = ["<table><tr>%s</tr>" % "".join("<th>%s</th>" % _e(h) for h in head)]
     for r in rows:
@@ -279,8 +284,9 @@ def html(result, standards=None, takeoff=None, project_name=None):
                         numeric=(1, 2, 4, 6, 7)))
     parts.append("<p class='note'>The rooms' block is the largest hour-by-hour sum of the Spaces' "
                  "own cooling loads. With the outdoor air at the coil adds each Space's outdoor "
-                 "air, hour by hour. The sum of peaks adds each Space's own peak - what each "
-                 "Space's supply air is worked out from. None of them selects plant: an hourly "
+                 "air, hour by hour. The sum of peaks adds each Space's own peak, at its own "
+                 "hour. Each Space's supply air is worked out from its own largest sensible "
+                 "load. None of them selects plant: an hourly "
                  "method does (see the method notes).</p>")
 
     parts.append("<h2>The engine's own checks</h2>")
@@ -380,7 +386,7 @@ def _air_systems(air):
         out.append(_table(("Space", "m2", "people", "Rp L/s per person", "Ra L/s per m2",
                            "Vbz L/s", "Ez", "Voz L/s", "exhaust L/s", "outdoor air L/s",
                            "set by", "rates from"),
-                          [(v["space"], _n(v["area_m2"], 1), v["people"], _n(v["rp"], 2),
+                          [(v["space"], _n(v["area_m2"], 1), _people(v["people"]), _n(v["rp"], 2),
                             _n(v["ra"], 2), _n(v["vbz_ls"], 1), _n(v["ez"], 2),
                             _n(v["voz_ls"], 1), _n(v["exhaust_ls"], 1),
                             _n(v["outdoor_air_ls"], 1), v["set_by"], v["rates_source"])
@@ -447,7 +453,7 @@ def ventilation_csv(result):
     rows = []
     for s in ((result.get("air_systems") or {}).get("systems")) or []:
         for v in s.get("ventilation") or []:
-            rows.append([s["name"], v["space"], _n(v["area_m2"], 2), v["people"],
+            rows.append([s["name"], v["space"], _n(v["area_m2"], 2), _people(v["people"]),
                          _n(v["rp"], 2), _n(v["ra"], 2), _n(v["vbz_ls"], 2), _n(v["ez"], 2),
                          _n(v["voz_ls"], 2),
                          "" if v["exhaust_ls"] is None else _n(v["exhaust_ls"], 2),
@@ -502,6 +508,15 @@ def pdf(html_path, pdf_path, search=None):
                None)
     if exe is None:
         return False, "no Edge or Chrome found - the HTML page is the report"
+    # AN EARLIER PDF OF THE SAME NAME IS TAKEN AWAY FIRST. Left there, a print
+    # that failed would still find a file and call the old sheet the new one.
+    if os.path.exists(pdf_path):
+        try:
+            os.remove(pdf_path)
+        except OSError as why:
+            return False, ("the earlier PDF %s could not be replaced - close it where it is "
+                           "open (%s) - the HTML page is the report"
+                           % (os.path.basename(pdf_path), why))
     command = [exe, "--headless", "--disable-gpu", "--no-pdf-header-footer",
                "--print-to-pdf=" + os.path.abspath(pdf_path),
                pathlib.Path(os.path.abspath(html_path)).as_uri()]
@@ -530,16 +545,18 @@ def write(folder, takeoff, result, standards=None, search=None, project_name=Non
              "takeoff_csv": os.path.join(folder, stem + "-takeoff.csv")}
     with io.open(paths["html"], "w", encoding="utf-8") as fh:
         fh.write(html(result, standards, takeoff, project_name))
-    with io.open(paths["csv"], "w", encoding="utf-8", newline="") as fh:
+    # utf-8-sig: without its mark Excel on Windows opens a CSV as ANSI, and a
+    # Space named in Arabic, or with an accent, comes out as broken letters.
+    with io.open(paths["csv"], "w", encoding="utf-8-sig", newline="") as fh:
         fh.write(csv_text(result))
-    with io.open(paths["takeoff_csv"], "w", encoding="utf-8", newline="") as fh:
+    with io.open(paths["takeoff_csv"], "w", encoding="utf-8-sig", newline="") as fh:
         fh.write(takeoff_csv(takeoff))
     if ((result.get("air_systems") or {}).get("systems")):
         paths["systems_csv"] = os.path.join(folder, stem + "-systems.csv")
         paths["ventilation_csv"] = os.path.join(folder, stem + "-ventilation.csv")
-        with io.open(paths["systems_csv"], "w", encoding="utf-8", newline="") as fh:
+        with io.open(paths["systems_csv"], "w", encoding="utf-8-sig", newline="") as fh:
             fh.write(systems_csv(result))
-        with io.open(paths["ventilation_csv"], "w", encoding="utf-8", newline="") as fh:
+        with io.open(paths["ventilation_csv"], "w", encoding="utf-8-sig", newline="") as fh:
             fh.write(ventilation_csv(result))
     files = "%s CSV files" % ("four" if "systems_csv" in paths else "two")
     pdf_path = os.path.join(folder, stem + ".pdf")

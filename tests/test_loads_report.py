@@ -136,6 +136,46 @@ def test_write_leaves_three_files_and_says_where():
         shutil.rmtree(tmp, ignore_errors=True)
 
 
+def test_a_failed_print_never_passes_an_old_pdf_off_as_the_new_one():
+    tmp = tempfile.mkdtemp(prefix="heron-report-")
+    try:
+        html_path, pdf_path = os.path.join(tmp, "r.html"), os.path.join(tmp, "r.pdf")
+        with open(html_path, "w", encoding="utf-8") as fh:
+            fh.write("<p>new</p>")
+        with open(pdf_path, "w") as fh:
+            fh.write("old")
+        # A program that prints nothing and says it did.
+        real = R.subprocess.run
+        R.subprocess.run = lambda *a, **k: type("Done", (), {"returncode": 0})()
+        try:
+            ok, said = R.pdf(html_path, pdf_path, search=[sys.executable])
+        finally:
+            R.subprocess.run = real
+        assert ok is False and "without a PDF" in said, said
+        assert not os.path.exists(pdf_path)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def test_a_csv_opens_in_excel_with_its_names_whole():
+    tmp = tempfile.mkdtemp(prefix="heron-report-")
+    try:
+        d = _copy.deepcopy(ROOM)
+        d["spaces"][0]["name"] = u"\u0645\u0643\u062a\u0628"
+        t = T.read(d)
+        got = R.write(tmp, t, B.run(t, PROJECT, {"Office": OFFICE}),
+                      search=[os.path.join(tmp, "none.exe")])
+        for key in ("csv", "takeoff_csv"):
+            with open(got[key], "rb") as fh:
+                assert fh.read(3) == b"\xef\xbb\xbf", key
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def test_people_are_printed_without_the_noise_of_the_arithmetic():
+    assert R._people(0.1 * 3) == "0.3" and R._people(12.0) == "12" and R._people(None) == "-"
+
+
 def test_a_page_for_each_air_system_every_value_with_its_source():
     # docs/44 s13: the unit serving each group of Spaces, on a page of its own.
     t = T.read(ROOM)

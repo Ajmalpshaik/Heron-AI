@@ -19,10 +19,11 @@ namespace Heron.Revit.Addin
     /// `isolate_temporary`, `hide_temporary` and `reset_temporary`, all
     /// EXECUTE in the tool registry.
     ///
-    /// ============================ NEVER RUN ============================
-    /// Written on a machine with no Revit. It COMPILES on 2020 through 2027
-    /// and that is the whole of what is known about it. NEEDS-CHECKING group
-    /// ES is where it stops being a claim.
+    /// ========================== RUN, IN PART ===========================
+    /// Isolate, hide and reset have each answered in Revit; what the screen,
+    /// the Undo list and a sheet then do is still owed. NEEDS-CHECKING Groups
+    /// ES and QI hold what was seen and what was not. This banner said NEVER
+    /// RUN until 2026-12-21.
     /// ===================================================================
     ///
     /// WHY THIS IS FIXED CODE AND NOT A FRAGMENT
@@ -70,8 +71,9 @@ namespace Heron.Revit.Addin
         /// for a picture. A number is matched in the model by the typed-id
         /// rule (RevitFragment.ElementsWithTypedIds), a UniqueId by Revit's own
         /// Document.GetElement(string), so no ElementId is ever built from a
-        /// number. `category` is the BIM words `select_by_category` takes, from
-        /// the one table both use.
+        /// number. `category` is what `select_by_category` takes: the duct and
+        /// pipe words of the one table both use, else any category by the name
+        /// Revit shows.
         ///
         /// A TEMPORARY ISOLATE ALREADY ON IS REPLACED, AND THE ANSWER SAYS SO.
         /// "Isolate these" means show these and nothing else; adding them to
@@ -119,7 +121,6 @@ namespace Heron.Revit.Addin
             var words = (category ?? "").Trim();
             var verb = hide ? "hide" : "isolate";
             var done = hide ? "hidden" : "isolated";
-
 
             // ONE OR THE OTHER. Both given is two different requests - these
             // elements, or everything of that kind - and picking one is a
@@ -238,9 +239,21 @@ namespace Heron.Revit.Addin
                     var name = part.Trim();
                     if (name.Length == 0) continue;
 
+                    // ANY CATEGORY REVIT SHOWS, as select_by_category takes it
+                    // (5b-1470 b): "isolate the walls" was refused with a list
+                    // of duct and pipe words while "select the walls" worked.
+                    // What is shown is all that changes, so the wider word is
+                    // safe here; the move tool still takes the table alone.
                     BuiltInCategory builtIn;
-                    var unknown = RevitOperations.ResolveCategory(name, out builtIn);
-                    if (unknown != null) return unknown;
+                    if (RevitOperations.ResolveCategory(name, out builtIn) != null
+                        && (!RevitFragment.CategoryByShownName(doc, name, out builtIn)
+                            || builtIn == BuiltInCategory.INVALID))
+                    {
+                        return Json.Error("unknown_category",
+                            "Heron does not know the category '" + name + "'. Type it as "
+                            + "Visibility/Graphics shows it - Walls, Doors, Mechanical Equipment. "
+                            + "NOTHING was " + done + ".");
+                    }
 
                     var found = Category.GetCategory(doc, builtIn);
                     if (found == null)

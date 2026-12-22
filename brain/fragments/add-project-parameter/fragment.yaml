@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-PAR-011
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,10 +9,21 @@ semantic-identity: "add a new project parameter to these categories"
 kind: action
 domain: revit.parameters
 capability: ADD_PROJECT_PARAMETER
-version: 3
+version: 4
 source: OFFICIAL
 risk: ADMIN
 
+# VERSION 4 (2026-12-21) - A PARAMETER ALREADY BOUND THE OTHER WAY, INSTANCE OR
+# TYPE, IS REFUSED, and back to DRAFT. `BindingMap.ReInsert` puts ONE new
+# binding in place of the one there, so asking for a type parameter on Pipes
+# where the same parameter is an instance one on Ducts made it a type one on
+# both - every value typed on a duct gone - while the answer said the categories
+# it already had were "KEPT rather than replaced". Now it is refused before
+# anything changes, and the finding names the categories and the way round. Also:
+# Revit's own words on a failed bind, not .NET's "Exception has been thrown by
+# the target of an invocation". Found reading the code, NOT RUN in Revit; the
+# proof block below is an earlier version's (D-30).
+#
 # VERSION 3 (2026-11-11) - A FILE OR A PARAMETER THAT IS NOT THERE IS REFUSED
 # UNLESS IT WAS ASKED FOR, and back to DRAFT. Version 2 was PROVEN on
 # 2026-11-02 (the proof block below, kept as the record of what it proved - an
@@ -100,23 +111,24 @@ contract:
     - name: instanceBinding
       type: bool
       source: request
-    # VERSION 3. true makes a NEW PARAMETER - and the group to hold it - in a
-    # shared parameter file that is ALREADY THERE, when the file's group does
-    # not hold the name. It never makes a file: a path with no file is refused
+    # true makes a NEW PARAMETER - and the group to hold it - in a shared
+    # parameter file that is ALREADY THERE, when the file's group does not
+    # hold the name. It never makes a file: a path with no file is refused
     # whatever this says. Left out is false - a name the file does not hold is
     # then refused, and nothing is written. Say true only when the modeller
     # asked for a NEW parameter. What it writes into the file, Undo does not
     # take back.
+    # HISTORY. VERSION 3: "true makes a NEW...".
     - name: createMissing
       type: bool
       source: request
       optional: true
-    # VERSION 3. true makes a NEW SHARED PARAMETER FILE at the path when no
-    # file is there, and the parameter in it. Left out is false - a path with
-    # no file is refused, because a mistyped path is more likely than a
-    # missing file. Say true ONLY when the modeller asked, in words, for a new
-    # shared parameter file at that path. A file on disk is not removed by
-    # Undo.
+    # true makes a NEW SHARED PARAMETER FILE at the path when no file is
+    # there, and the parameter in it. Left out is false - a path with no file
+    # is refused, because a mistyped path is more likely than a missing file.
+    # Say true ONLY when the modeller asked, in words, for a new shared
+    # parameter file at that path. A file on disk is not removed by Undo.
+    # HISTORY. VERSION 3: "true makes a NEW...".
     - name: createFile
       type: bool
       source: request

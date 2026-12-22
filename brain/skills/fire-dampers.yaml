@@ -1,0 +1,260 @@
+heron-status: DRAFT
+heron-step: 17
+heron-since: 0.1.0
+heron-layer: brain
+
+id: fire-dampers
+name: Fire dampers where ducts cross fire rated walls
+domain: revit.hvac
+# Heron wrote this one. D-66: a unit that ships with Heron says where it
+# came from, so an IMPORTED one that says nothing stands out.
+source: OFFICIAL
+
+risk: MODIFY
+
+# THE SHAPE OF THIS METHOD: the owner's standard for a Heron job method, in
+# the compact form sprinkler-piping's gives it - objective, when to use, an
+# information gate, stages with a Heron tool named on every step, verify,
+# report, the rules.
+purpose: |
+  HOW TO READ IT. "-> CAPABILITY (STATUS)" after a step is the Heron
+  capability that does it, and its card's status when this was written; the
+  list of uses served after this method gives each one's status now, and that
+  list wins. A read goes through revit_read, a change through revit_change,
+  and a picture through revit_view_image, which is a tool and not a
+  capability. "-> no Heron tool yet:" is a step Heron cannot do - it says
+  what the modeller does by hand, or what is asked. A DRAFT capability runs as
+  a PROVEN one does - a status is a label (D-249) - and its answer says DRAFT.
+
+  THE MODEL. Every change goes to the model this chat is pinned to - never
+  the one that happens to be in front; revit_use_this_model moves the chat.
+  Each change call is ONE entry in Revit's undo list, named after it, and
+  Revit's Undo takes it back - never a second change to reverse the first.
+  Whether Revit asks Keep or Discard first is the owner's Ask to Keep
+  switch, off as installed (D-138): revit_health says which way it is set -
+  with it off, each change is kept at once. Say which it will be before the
+  first change.
+
+
+  1. OBJECTIVE
+
+  Find every place a duct passes through a wall that has a fire rating, show
+  the modeller that list, and after the yes put a fire damper into the duct
+  at each place on it - then prove each damper is at its wall and joined at
+  both ends.
+
+
+  2. WHEN TO USE - AND WHEN NOT
+
+  Use it when the ducts and the walls are both modelled, the walls carry
+  their rating, and the modeller asks for dampers at the fire walls.
+  Not this method:
+    * ONE damper in ONE duct the modeller points at: PLACE_ACCESSORY_ON_RUN
+      alone.
+    * The holes in the walls: PROPOSE_MEP_OPENINGS lists them and
+      CREATE_OPENING cuts them, a job of its own. A damper is not a hole.
+    * WHETHER a wall needs a damper, or which damper is right for its rating:
+      the fire engineer's word. This method follows what the walls say in
+      the model and what the modeller says, and calls nothing compliant.
+
+
+  3. STAGES
+
+  STAGE 0 - INFORMATION GATE
+  0. Know before anything is read or placed. Ask what is not said, in one
+     message.
+     -> no Heron tool yet: these are the modeller's answers.
+     * WHICH DUCTS: a system, a level, the selection, or all of them.
+     * WHICH RATINGS get a damper: every wall with a rating, or only from a
+       value up. The value is text somebody typed ("2 HR", "120/120/120"),
+       so the values are read first and the modeller picks from them.
+     * WHICH DAMPER: the family and type - one for round ducts and one for
+       rectangular when both cross. Never picked for the modeller.
+     * WHERE IN THE WALL: the damper centred in the wall, or how far off its
+       centre and to which side.
+     * THE GAP round the duct for the opening size in the list, in mm. It
+       changes the hole size in the list and nothing about the damper; it is
+       asked because it is never assumed (D-33).
+
+  STAGE 1 - FIND THE CROSSINGS. Nothing is changed.
+  1. See whether the walls are in this model or in a link, and that the link
+     is loaded.
+     -> LIST_LINKED_MODELS (PROVEN).
+  2. Find where the ducts pass through walls.
+     -> PROPOSE_MEP_OPENINGS (PROVEN), the ducts as `elements`, `hosts` typed
+        as the category Walls, `allowanceMm` the gap given, and `includeLinks`
+        true when the walls are in a link. It creates nothing.
+     * Each line of `proposals` gives the wall's id, the duct's id, the
+       duct's size as a hole and the crossing's centre in X, Y, Z mm; the
+       walls are in `hostIds`.
+     * A crossing in a link is a line of `linkedMatches`, and that line gives
+       the wall's Fire Rating beside it. The wall's id there is its id IN THE
+       LINK.
+     * Anything in `unmeasured` was not checked. It goes in the list as NOT
+       CHECKED, never as clear.
+     * A flex duct, an elbow or a tee inside the wall is not a straight duct
+       with a crossing on it. Look at the picture of step 5 for those.
+  3. Read the rating of each of this model's walls.
+     -> READ_ELEMENT_PARAMETERS (PROVEN), `parameterName` Fire Rating, on the
+        walls of `hostIds`. It answers a wall's value, blank, or not there.
+     * RATED means a value is there and the modeller chose that value. A wall
+       that is blank gets NO damper, and is counted and said: blank can mean
+       "not rated" or "nobody filled it in", and only the modeller knows
+       which. In a link the same goes for "not set" and "NOT READ".
+  4. Find the crossings that have a fire damper already.
+     -> SELECT_BY_PARAMETER_VALUE (PROVEN), on Duct Accessories, for the words
+        this project's fire dampers carry in their family or type name; then
+     -> REPORT_CONNECTORS (DRAFT) on what it found - each damper's two ends,
+        with their positions. A damper whose ends are at a crossing's wall
+        does that crossing already; it is left alone and said.
+     * Sweep the ducts for loose ends now as well (step 11's call), so step
+       11 can tell an end this job left from one that was loose before it.
+
+  STAGE 2 - SHOW THE LIST, AND WAIT
+  5. Show the crossings in a picture, the rated walls and the ducts in view.
+     -> revit_view_image of the plan of that level.
+  6. Give the list and wait for the yes. One line for each crossing: the
+     level, the wall and its rating, the duct and its size, and what will be
+     done there. Then the counts: dampers to place, crossings of a wall with
+     no rating (none placed), already done, not checked.
+     -> no Heron tool yet: the list is the chat's, from the answers above.
+     * NOTHING IS PLACED BEFORE THE YES, and only what is on the list is
+       placed after it. The modeller may take lines off or say a blank wall
+       is rated; the list is said again with the change.
+
+  STAGE 3 - PLACE THE DAMPERS
+  7. See that the damper type is in the model.
+     -> SELECT_TYPES (PROVEN), on Duct Accessories, by the family and type
+        name given. Not there: LOAD_FAMILY (PROVEN) with the file the
+        modeller names - never one picked for him.
+  8. For each duct on the list, read where its two ends are.
+     -> REPORT_CONNECTORS (DRAFT), on the duct: each end's position in mm.
+     * The place along the duct is a FRACTION from its start: the distance
+       from the start to the crossing, divided by the duct's length. No tool
+       says which end is the start, so work it from one end, place ONE
+       damper, and check it (step 10) before the next. At the wrong end:
+       Revit's Undo, then 1 minus that fraction.
+     * A fraction of 0 or less, or 1 or more, is off the duct: read the ends
+       again. The card would quietly use the middle.
+  9. Put the damper in.
+     -> PLACE_ACCESSORY_ON_RUN (DRAFT), ONE duct as `elements`, the damper's
+        "Family: Type" as `accessorySymbol`, the fraction as `positionAlong`.
+        Dry run first, then the run.
+     * ONE CALL FOR EACH CROSSING: the fraction is one number for the whole
+       call, so two ducts in one call would both get it.
+     * A DUCT THAT CROSSES TWO WALLS is cut in two by the first damper, and
+       its id stays with one half. Read the ends again (step 8) on both
+       halves before the second, never reuse the first fraction.
+     * `refused` names a duct with a tap on it, or too short for the damper,
+       and `refusedWhy` says which. Tell the modeller; he moves the tap or
+       places that one by hand. Never retry round it at another place.
+     * `leftSevered`, `notJoined`, `notTurned`, `notSized` and `notTrimmed`
+       are each a fault at that damper. Say it, and stop before the next one
+       if `leftSevered` or `notJoined` has anything in it - the duct is cut.
+
+  STAGE 4 - VERIFY
+  10. After the first damper, and after the last, read each damper's ends.
+      -> REPORT_CONNECTORS (DRAFT), on the ids in `placed`. The middle of the
+         two ends is at the crossing's centre from step 2, or off it by what
+         the modeller asked; both ends are joined, at the duct's size.
+  11. Sweep the ducts for loose ends.
+      -> SELECT_BY_CONNECTION_STATUS (PROVEN), on Ducts, Duct Fittings and
+         Duct Accessories, `wantOpenEnds` true. A loose end that was not there before this job is
+         the damper's.
+  12. Join an end left free, then sweep again.
+      -> CONNECT_OPEN_ENDS (DRAFT), on the ends step 11 found at a damper.
+  13. Look at it.
+      -> revit_view_image of the plan and of a section through one wall, and
+         LOOK: the damper sits in the wall, along the duct, at the duct's
+         size, and no short piece or reducer appeared beside it.
+  14. Only when asked: can each damper be reached?
+      -> CHECK_VALVE_ACCESSIBILITY (DRAFT), the dampers as `accessories`,
+         with the working space and the reach height the modeller gives.
+
+  STAGE 5 - REPORT
+  15. Say what was done, in Revit words.
+      -> no Heron tool yet: the report is the chat's, from the answers above.
+
+
+  4. REPORT TO THE MODELLER
+
+  The crossings found; the dampers placed, with their ids; the crossings left
+  with none and why - no rating on the wall, a damper there already, taken off
+  the list, refused; what was not checked; any end left loose; and what was
+  looked at in the picture. What the modeller checks in Revit: a section at
+  each rated wall. Say that the rating is what the walls say in the model and
+  not a fire engineer's check. End with COMPLETED only when every damper on
+  the list is at its wall and joined at both ends; otherwise PARTIALLY
+  COMPLETED or FAILED, with the reason.
+
+
+  5. ALWAYS / NEVER
+
+    * Always show the list, and place nothing before the yes.
+    * Never put a damper at a wall with no rating, or call a blank rating
+      "not fire rated". Say it is blank.
+    * Never pick the damper, the rating or the place in the wall for the
+      modeller.
+    * One duct and one crossing in each call, and the first one checked
+      before the second.
+    * Never call the ducts, the walls or the model compliant.
+
+
+  6. CORE PRINCIPLE
+
+  LIST -> YES -> PLACE ONE -> CHECK -> CONTINUE. A crossing is done when its
+  damper is at the wall and joined at both ends, and has been looked at -
+  the call not failing is not the check.
+
+# The words a modeller would say. Written, not heard: no job has used this
+# method yet.
+utterances:
+  - put fire dampers where the ducts cross fire walls
+  - add fire dampers at the fire rated walls
+  - place a fire damper at every fire wall crossing
+  - which ducts cross a fire rated wall and need a fire damper
+
+# CAPABILITIES, never fragment ids - in the order the stages use them.
+needs:
+  - LIST_LINKED_MODELS
+  - PROPOSE_MEP_OPENINGS
+  - READ_ELEMENT_PARAMETERS
+  - SELECT_BY_PARAMETER_VALUE
+  - REPORT_CONNECTORS
+  - SELECT_TYPES
+  # Only when the damper is not in the model yet.
+  - LOAD_FAMILY
+  - PLACE_ACCESSORY_ON_RUN
+  - SELECT_BY_CONNECTION_STATUS
+  # Only when the sweep finds an end the damper left loose.
+  - CONNECT_OPEN_ENDS
+  # Only when the modeller asks whether the dampers can be reached.
+  - CHECK_VALVE_ACCESSIBILITY
+
+# Used along the way, so a request for any of these is not offered this
+# method through it (row 5b-2090).
+not-offered-by:
+  - LIST_LINKED_MODELS
+  - READ_ELEMENT_PARAMETERS
+  - SELECT_BY_PARAMETER_VALUE
+  - REPORT_CONNECTORS
+  - SELECT_TYPES
+  - LOAD_FAMILY
+  - SELECT_BY_CONNECTION_STATUS
+  - CONNECT_OPEN_ENDS
+
+preconditions:
+  - the ducts are modelled as real ducts through the walls, and the walls carry a Fire Rating in this model or in a loaded link
+  - the damper's family and type, the ratings that get one, and its place in the wall have been said by the modeller - none is assumed
+  - the list of crossings has been shown and the modeller has said yes before the first damper is placed
+  - one of PLACE_ACCESSORY_ON_RUN's refusals is a duct with a tap on it - the modeller knows that crossing is done by hand
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+
+note: >
+  Written 2026-12-21 in a cloud session, from the cards as they stand that
+  day. NOT RUN in Revit: no model has been through it. The parts were there -
+  PROPOSE_MEP_OPENINGS finds the crossings, a wall's Fire Rating says which
+  matter, PLACE_ACCESSORY_ON_RUN puts the damper in - and nothing joined
+  them. What a run must show first: which end of a duct the fraction is
+  measured from, and that a wall with no rating is given no damper.
