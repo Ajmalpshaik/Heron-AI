@@ -213,6 +213,12 @@ contract:
 # word, 2026-12-05 ("make proven"). Earlier history: row 5b-2095 (issue #1545),
 # row 5b-2096 (his decision on OU21).
 
+proof-held: >
+  the proof below is version 5's and is kept as the record. Version 6 reads a
+  height left out as -1000000 instead of NaN, so its C# moved. It is DRAFT until
+  a floor with the height left out, and a ceiling with one given, are run in
+  Revit - FRAGMENT-ISSUES row 5b-2353, issue #2137 (D-30).
+
 proof:
   date: '2026-12-04'
   by: Ajmal PS

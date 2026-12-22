@@ -654,7 +654,7 @@ Other ways to ask: *"add a curved extrusion roof from 0 to 12000 mm, rise 2000"*
 
 ### Create floor
 
-**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet.
+**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 5's and is kept as the record. Version 6 reads a height left out as -1000000 instead of NaN, so its C# moved. It is DRAFT until a floor with the height left out, and a ceiling with one given, are run in Revit - FRAGMENT-ISSUES row 5b-2353, issue #2137 (D-30).
 
 **What it does:** make a floor slab over this area.
 
