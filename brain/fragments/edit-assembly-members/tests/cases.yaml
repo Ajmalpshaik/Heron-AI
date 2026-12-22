@@ -1,0 +1,57 @@
+# EDIT_ASSEMBLY_MEMBERS - built 2026-12-22. D-30: the negative case is what
+# catches "succeeded and did nothing".
+#
+# NOT RUN: not one case below has been run in a Revit.
+#
+# THE ARRANGEMENT: a scratch project with an assembly "Heron Spool A" of three
+# pipes made with Create Assembly and KEPT, a second assembly "Heron Spool B" of
+# two others, and two loose pipes.
+
+positive:
+  - given: >
+      NOT RUN. the two loose pipes, action = add, assemblyName = Heron Spool A
+    expect: >
+      changed 2, memberCount 5; Edit Assembly shows five; one Undo puts both
+      back out
+
+  - given: >
+      NOT RUN. one pipe inside Heron Spool A picked with Tab, action = remove, no
+      name given
+    expect: >
+      changed 1, memberCount one less; the pipe is still in the model and in no
+      assembly
+
+  - given: >
+      NOT RUN. a copy of Heron Spool A made with Copy, so two share the name; one
+      of them selected with a loose pipe, action = add
+    expect: >
+      only the selected one gains it; the answer says another of that name was
+      not changed. RECORD what Revit then calls the changed one, and whether its
+      views are still there
+
+negative:
+  - given: >
+      NOT RUN. a pipe of Heron Spool B, action = add, assemblyName = Heron Spool A
+    expect: >
+      changed 0, refused, naming Heron Spool B; both assemblies as they were
+
+  - given: >
+      NOT RUN. every member of Heron Spool B, action = remove
+    expect: >
+      refused, naming Disassemble; the assembly still has its two members
+
+  - given: >
+      NOT RUN. a text note; a pipe in a model group; action = add
+    expect: >
+      each named in leftOut, nothing changed
+
+  - given: >
+      NOT RUN. two assemblies of one name and that name given, none selected; a
+      name no assembly has; only the assembly itself selected with remove
+    expect: >
+      each refused in words, nothing changed
+
+second_route:
+  - >
+    the assembly selected in Revit and Edit Assembly pressed - the members shown
+    are memberCount
