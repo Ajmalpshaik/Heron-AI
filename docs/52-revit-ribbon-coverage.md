@@ -13,8 +13,8 @@ See docs/29-metadata-standard.md
 > the live cards in `brain/fragments`. The first picture, of 2026-11-01 (WN-29, issue
 > [#1007](https://github.com/Ajmalpshaik/Heron-AI/issues/1007)), had gone out of date: most of what it
 > called missing has been built since. It is kept in this file's git history. On 2026-12-22 the lines
-> were put right for five tools built that week: link display, sheet collections, panel schedule slots, gbXML
-> and monitored elements.
+> were put right for the tools built that week: link display, sheet collections, panel schedule slots, gbXML,
+> the other CAD exports, PCF and fabrication joints, assembly members, Navisworks links and monitored elements.
 >
 > **Nothing here is a build list, and nothing here is proven by being listed.** A card named below means
 > a tool exists for that job. Whether it has been proven is the card's own `heron-status`, which no line
@@ -38,11 +38,8 @@ on every category and are not repeated on each line.
 Read off the tables below, in the order the library research of 2026-12-21 gave them. None is promised.
 
 - HVAC zones on Revit 2027, through the call that replaced the old one
-- Exports: DGN, SAT, DWF, STL, OBJ, STEP
 - The preferred junction of a duct or pipe type, tap or tee
-- A Navisworks coordination model as a link (2026 and later)
-- Fabrication: export to PCF, check the connections, load a configuration
-- Members added to or taken from an assembly
+- Fabrication: load a configuration
 - Trim or extend one or many elements to a boundary
 - Reference sections and callouts; Create Similar; free-form rebar; a new pipe fluid
 
@@ -133,7 +130,7 @@ Contours, Link Topography · every line below that says *no call found*.
 |---|---|---|
 | Link Revit, Link CAD, Point Cloud | `LINK_FILES` | - |
 | Link IFC | none | The modeller's own click, Insert > Link IFC; `LINK_FILES` names the file and says so |
-| Coordination Model | none | **Possible from Revit 2026**: `ExternalData.CoordinationModelLinkUtils`. Not built |
+| Coordination Model | `LINK_FILES` | A Navisworks file (`.nwc`, `.nwd`), **from Revit 2026** |
 | Link Topography, DWF Markup, Decal | none | No call found |
 | Manage Links | `LIST_LINKED_MODELS`, `RELOAD_LINKS`, `SET_LINK_ROOM_BOUNDING`, `REPORT_EXTERNAL_REFERENCES`, `CHECK_LINK_COORDINATES` | - |
 | Import CAD | `IMPORT_CAD`, `EXTRACT_CAD_CURVES`, `CONVERT_CAD_TO_DIRECTSHAPE`, `LIST_CAD_LAYER_NAMES` | - |
@@ -165,7 +162,7 @@ Contours, Link Topography · every line below that says *no call found*.
 | Beam justification, end extension, cutback | `SET_FRAMING_JUSTIFICATION`, `REPORT_FRAMING_JUSTIFICATION`, `SET_FRAMING_END_EXTENSION` | - |
 | Attach column top or base | `ATTACH_COLUMNS` | - |
 | Cope, end joins | `COPE_FRAMING`, `DISALLOW_JOIN` | - |
-| Parts, Assembly | `CREATE_PARTS`, `DIVIDE_PARTS`, `MERGE_PARTS`, `CREATE_ASSEMBLY`, `CREATE_ASSEMBLY_VIEWS` | Adding to or taking from an assembly already made is not built; `AssemblyInstance.AddMemberIds` allows it |
+| Parts, Assembly | `CREATE_PARTS`, `DIVIDE_PARTS`, `MERGE_PARTS`, `CREATE_ASSEMBLY`, `EDIT_ASSEMBLY_MEMBERS`, `CREATE_ASSEMBLY_VIEWS` | - |
 
 ### Steel and Precast
 
@@ -218,7 +215,7 @@ Contours, Link Topography · every line below that says *no call found*.
 | Fabrication Settings: load a configuration or services | none | `REPORT_FABRICATION_SETUP` reads them. `FabricationConfiguration.SetConfiguration` and `LoadServices` allow the change |
 | Design to Fabrication | `CONVERT_TO_FABRICATION` | - |
 | Optimize Lengths, Change Service or Size, Hangers | `OPTIMIZE_FABRICATION_LENGTHS`, `CHANGE_FABRICATION_SERVICE_SIZE`, `ADD_FABRICATION_HANGERS` | - |
-| Export to PCF, check the connections | none | `FabricationUtils.ExportToPCF` and `ValidateConnectivity` allow it on every release |
+| Export to PCF, check the connections | `EXPORT_FABRICATION_TO_PCF`, `CHECK_FABRICATION_CONNECTIONS` | - |
 | Multi-point Routing | none | No call found |
 
 ### Plumbing and piping
@@ -393,8 +390,8 @@ Contours, Link Topography · every line below that says *no call found*.
 |---|---|---|
 | PDF, DWG, IFC, NWC, FBX, image | `EXPORT_SHEETS_TO_PDF`, `EXPORT_VIEWS_TO_DWG`, `EXPORT_MODEL_TO_IFC`, `EXPORT_MODEL_TO_NWC`, `EXPORT_VIEWS_TO_FBX`, `EXPORT_VIEW_IMAGE` | PDF from Revit 2022 |
 | Export setups, print settings, sheet sets | `LIST_EXPORT_SETUPS`, `MANAGE_EXPORT_SETUPS`, `SET_EXPORT_SETUP_OPTIONS`, `SET_PRINT_SETTINGS`, `LIST_PAPER_SIZES`, `MANAGE_SHEET_SETS` | - |
-| DGN, SAT, DWF | none | **Possible on every release** through `Document.Export`. Not built |
-| STL, OBJ, STEP | none | **Possible** through `Document.Export`: STL from 2021, OBJ from 2022, STEP from 2025. Not built |
+| DGN, SAT, DWF | `EXPORT_VIEWS_TO_CAD_FORMAT` | - |
+| STL, OBJ, STEP | `EXPORT_VIEWS_TO_CAD_FORMAT` | STL from 2021, OBJ from 2022, STEP from 2025 |
 | gbXML | `EXPORT_MODEL_TO_GBXML` | From an energy model already in the project |
 
 ## Sources for the structural lines
