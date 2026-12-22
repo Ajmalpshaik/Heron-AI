@@ -163,7 +163,7 @@ def read(path):
 def without_comments(text):
     """The C# with its comments taken out and its strings KEPT.
 
-    One scanner, for the reason brain/heron_apichanges.unquoted gives: a `//`
+    One scanner rather than two expressions, because each contains the other: a `//`
     inside a string is not a comment, and a quote inside a comment opens
     nothing. Strings stay because several rules here are about what a
     string says - a scale written as text, a refusal that names the number,

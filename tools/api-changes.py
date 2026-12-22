@@ -12,12 +12,11 @@ What each Revit release stopped shipping. The evidence, not the answer.
     python tools/api-changes.py                 all eight, in order
     python tools/api-changes.py 2025 2026        just that transition
 
-This produces `tools/api-surface/changes.json`, which
-`HERON-REVIT-ACI-034` reads. It is a tool and not that agent: it needs
-the network, 264 MB of reference assemblies and a .NET SDK, and an agent
-that can only answer on a machine with all three answers nowhere useful.
-The split is the one `HERON-DEV-NET-006` and `tools/check-compile.py`
-already use.
+This produces `tools/api-surface/changes.json`, the committed record to
+read before writing a Revit member you have not compiled. The tool needs
+the network, 264 MB of reference assemblies and a .NET SDK; the record
+needs none of them. `HERON-REVIT-ACI-034`, the agent that read it, was
+retired on 2026-12-22 (D-251): nothing called it.
 
 WHY THE DIGEST IS COMMITTED AND THE SURFACES ARE NOT
 ------------------------------------------------------
@@ -35,7 +34,7 @@ on.
 
 WHAT THIS CANNOT SEE, AND THE REGISTER ASKS FOR IT
 ----------------------------------------------------
-docs/28 gives `HERON-REVIT-ACI-034` "deprecated and renamed APIs,
+docs/28 gave `HERON-REVIT-ACI-034` "deprecated and renamed APIs,
 changed methods, parameters, units, namespaces, and SILENT BEHAVIOURAL
 CHANGES". Reading two assemblies finds a member that is gone. It cannot
 find:
@@ -243,8 +242,9 @@ def main(argv):
     # 2027 - and read the absence as "2027 removed nothing", reporting
     # every fragment clear.
     #
-    # Both halves are fixed: that agent now refuses a release it has no
-    # evidence for, and this keeps the transitions it did not recompute.
+    # Both halves were fixed: that agent refused a release it had no
+    # evidence for (it was retired by D-251), and this keeps the
+    # transitions it did not recompute.
     # Found by a review, not by either file's own suite.
     keep = []
     refreshed = set((one["from"], one["to"]) for one in found)

@@ -85,8 +85,7 @@ HOST_PROVIDED = {
     "HERON-DEV-GEN-004":  "the host writes the code, as it wrote every line "
                           "in this repository",
     "HERON-DEV-RAP-007":  "the host holds the Revit API knowledge; "
-                          "heron_dotnet.py and heron_csharp.py hold the "
-                          "checkable half",
+                          "heron_dotnet.py holds the checkable half",
 }
 
 

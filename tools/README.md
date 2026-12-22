@@ -967,10 +967,10 @@ python tools/api-changes.py                 # all eight, in order
 python tools/api-changes.py 2025 2026       # just that transition
 ```
 
-Produces `tools/api-surface/changes.json`, which
-[`HERON-REVIT-ACI-034`](../brain/heron_apichanges.py) reads. It is the tool and not the agent, because
-it needs the network, a .NET SDK and 264 MB of reference assemblies, and an agent that only answers on a
-machine with all three answers nowhere useful. Same split as `HERON-DEV-NET-006` and `check-compile.py`.
+Produces `tools/api-surface/changes.json`, the committed record to read before writing a Revit member you
+have not compiled. It needs the network, a .NET SDK and 264 MB of reference assemblies; the record needs
+none of them. (`HERON-REVIT-ACI-034`, the agent that read it, was retired on 2026-12-22 by
+[D-251](../docs/decisions/D-251.md): nothing called it, and `check-fragments-compile.py` answers for the library.)
 
 It dumps every public type and member each release ships — via a new `--dump` mode on
 [`api-surface/Program.cs`](api-surface/Program.cs) — and diffs adjacent releases. **Removals are kept in

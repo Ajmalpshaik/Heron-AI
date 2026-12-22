@@ -12,15 +12,13 @@ A digest that cannot be read is not an empty one.
     python tests/test_api_digest.py
 
 `tools/api-changes.py` writes `tools/api-surface/changes.json`, the
-committed evidence `HERON-REVIT-ACI-034` reads to say which members a Revit
-release stopped shipping. Measured 2026-09-22, it was the LAST tool in
+committed record of which members a Revit release stopped shipping. Measured 2026-09-22, it was the LAST tool in
 `tools/` that nothing runs - no suite directly, none through another tool,
 and not CI.
 
-`tests/test_api_changes.py` is the suite for the AGENT that reads the
-digest. This is the suite for the tool that writes it, which is a different
-subject: that one asks whether the evidence catches a real breakage, this
-one asks whether the evidence is whole.
+This is the suite for the tool that writes the digest: it asks whether the
+evidence is whole. (The agent that read it, HERON-REVIT-ACI-034, and its
+suite were retired by D-251.)
 
 THE DEFECT IT WAS WRITTEN FOR. The file carries a comment about a real
 failure already fixed once:

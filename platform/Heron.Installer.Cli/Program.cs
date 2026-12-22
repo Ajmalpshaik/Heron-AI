@@ -109,9 +109,10 @@ namespace Heron.Installer.Cli
             }
             // NARROW, AND THE LIST IS ProductManifest.Load's OWN - D-52, "narrow
             // before you swallow". The first draft had one catch (Exception),
-            // and tests/test_csharp.py went red the same minute: it measures
-            // which kind of handler is commonest in this repository, and one
-            // more broad one tied the count. The suite was not touched.
+            // and tests/test_csharp.py went red the same minute: it measured
+            // which kind of handler was commonest in this repository, and one
+            // more broad one tied the count. The suite was not touched (D-251
+            // retired it later, with the agent it tested).
             //
             //   IOException                 the file is not there, or the read
             //                               failed. FileNotFoundException, which
