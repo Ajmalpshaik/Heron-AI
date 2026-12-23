@@ -51,6 +51,8 @@
   <ItemGroup>
     <Compile Include="..\..\revit\Heron.Revit.Addin\HeronRollbackWitness.cs"
              Link="HeronRollbackWitness.cs" />
+    <Compile Include="..\..\revit\Heron.Revit.Addin\HeronTrial.cs"
+             Link="HeronTrial.cs" />
     <Compile Include="..\..\revit\Heron.Revit.Addin\HeronReadBack.cs"
              Link="HeronReadBack.cs" />
     <Compile Include="..\..\revit\Heron.Bridge\Json.cs"

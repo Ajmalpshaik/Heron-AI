@@ -425,6 +425,45 @@ def wiring():
                            text) is not None,
               "%s says \"rolled back completely\" only on the checked answer" % name)
 
+    print("\n4a. the whole model is compared, and a run that may be taken back is not "
+          "committed over a deleted view (row 5b-2354)")
+    watching = body_of(code, "HeronRollbackWitness.Watch Watch(")
+    check("ReadModel(" in watching,
+          "Watch, which every group opens first, reads every element id in the model")
+    check(watching.count("ReadModel(") == 2,
+          "and says it was not read when the watch could not start")
+    check("ModelIds(" in helper,
+          "and RollBackAndCheck reads them again after the rollback")
+    check("NotCompared = true" in helper,
+          "a check that failed is never the answer that it held")
+    at = code.find("using (var transaction = new Transaction(target, label))")
+    own = block_after(code, at) if at >= 0 else ""
+    commit = own.find("transaction.Commit()")
+    ahead = own[:commit] if commit >= 0 else ""
+    check("HeronRunGuard.Policy.Refuses" in ahead and "HeronDialogWatch.Refused" in ahead,
+          "a run the guard or a Revit dialog already stopped is taken back BEFORE its commit")
+    check("TrialGate(" in ahead,
+          "and so is one that deleted a view, a type or a family and may still be taken back")
+    check(re.search(r"if\s*\(\s*!\s*notCommitted\s*&&\s*transaction\.Commit\(\)", own) is not None,
+          "a run taken back is not committed after it")
+    step = body_of(code, "string RunSetupSteps(") or ""
+    kept_step = step.find("stepTransaction.Commit()")
+    asked_step = step.find("AnyGone(target, definitions)")
+    check(0 <= asked_step < kept_step and "!settled &&" in step[:kept_step]
+          and "HeronDialogWatch.Refused" in step[:kept_step],
+          "and so is an arrangement step's, before the step is committed")
+    check("if (notCommitted) changedIds = null;" in code,
+          "a run taken back unfinished never says what it did or did not change")
+    check(re.search(r"if\s*\(definitionsGone > 0\)\s*RevitUndo\.Doubt\(target,", code) is not None,
+          "and Heron's own Undo is not offered for a kept one")
+    keep_at = code.find("if (apply) keptNote = KeepAndWatch(")
+    never = code.find("if (notCommitted) apply = false;")
+    check(0 <= never < keep_at
+          and re.search(r"\bapply\s*=(?!=)", code[never + len("if (notCommitted) apply = false;"):keep_at]) is None,
+          "and can never be reported kept")
+    check("rolledBack.Gone" in (raw or "") and "rolledBack.Compared" in (raw or ""),
+          "the reply carries how many were compared and how many are gone")
+
     print("\n4b. no other file opens a transaction group unwatched")
     base = os.path.join(ROOT, "revit")
     openers = []

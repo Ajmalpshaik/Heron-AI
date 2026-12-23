@@ -876,6 +876,11 @@ namespace Heron.Revit.Addin
             // path, which keeps what it changes on purpose and says so.
             ReadFootprint counted = null;
 
+            // ROW 5b-2354: how many views, types and families the run deleted,
+            // and whether it was taken back before its commit because of them.
+            var definitionsGone = 0;
+            var notCommitted = false;
+
             // D-192: the job ran with no group open in its model - the verdict
             // is OutsideVerdict's, not WithVerdict's.
             var ranOutside = false;
@@ -1056,6 +1061,14 @@ namespace Heron.Revit.Addin
                 // once, outside D-142's second run. See RevitFragmentLinks.cs.
                 var linksBefore = LinkIds(target);
 
+                // ROW 5b-2354: EVERY ELEMENT IN THE MODEL, by id, and which of
+                // them are views, types and families. The first is what the
+                // rollback check compares with after a rollback; the second is
+                // what must not be deleted in a committed trial. Read once,
+                // outside D-142's second run: the first is rolled back to it.
+                var modelBefore = ModelIds(target);
+                var definitions = Definitions(target);
+
                 // WHERE A CONFIRMED DELETE IS RUN AGAIN - D-142. The whole run,
                 // setup steps and all, is what was measured and shown, so the
                 // whole run is what is made again, from its own new group: one
@@ -1066,7 +1079,7 @@ namespace Heron.Revit.Addin
                 // since is never blamed on this job's rollback, and every
                 // element this job adds is counted as Revit reports it. See
                 // HeronRollbackWitness.
-                using (var watch = Watch(target, name, label))
+                using (var watch = Watch(target, name, label, modelBefore))
                 using (var group = new TransactionGroup(target, label))
                 using (var changed = new RevitChangedSet(app.Application, target, label))
                 {
@@ -1083,6 +1096,40 @@ namespace Heron.Revit.Addin
                     // too: Keep keeps them. The `using` takes the handler off
                     // however this block ends.
                     changed.Begin();
+
+                    // WHAT IT CHANGED, READ BEFORE THE MODELLER IS ASKED, and
+                    // before Assimilate or the rollback, while every element it
+                    // added still exists to be asked its category. Describe stops
+                    // the listening as the question does, so the transaction that
+                    // shows the change on screen is never counted as part of it,
+                    // and the report is sealed. Called once: after the commit, or
+                    // for a run taken back before it, just before that.
+                    //
+                    // D-156: AND WHAT THEY HOLD NOW, read at the same moment and
+                    // for the same reason. A run that keeps reads only the
+                    // elements whose "before" it holds; one that rolls back reads
+                    // the first MostRead Revit named, and reads them again after.
+                    //
+                    // ROW 5b-1903, D-196: AND WHAT THE CARD WAS HANDED - so a
+                    // pinned duct a move left where it was is said, kept or rolled
+                    // back. Only its bound needs, never the selection: a selection
+                    // the card was not given is not what it was asked to change.
+                    // One more than MostRead, so the reply can say when there were
+                    // more than were checked.
+                    Action look = () =>
+                    {
+                        described = changed.Describe();
+                        changedIds = IdTexts(changed.Changed);
+                        // Nobody was told what a run taken back unfinished only
+                        // changed, so nothing is said of it, nor of what it left.
+                        if (notCommitted) changedIds = null;
+                        readAfter = RevitReadBack.Read(target, changed.Changed, HeronReadBack.MostRead,
+                                                       RevitReadBack.Keys(readBefore));
+                        handedIds = RevitReadBack.HandedTo(globals.__heron.Values, null, HeronReadBack.MostRead + 1);
+                        handedPresent = RevitReadBack.Present(target, handedIds);
+                    };
+                    notCommitted = false;
+                    definitionsGone = 0;
 
                     // SETUP THAT HAS TO CHANGE THE MODEL, inside this group.
                     //
@@ -1108,8 +1155,12 @@ namespace Heron.Revit.Addin
                     // ONLY ON THE WRITE PATH. A read run has no group to put
                     // them in, and a setup step that writes has no business on
                     // a path whose whole guarantee is that Revit refuses it.
+                    // ROW 5b-2354: may what this run commits still be taken back?
+                    var deleteBox = HeronTrial.DeleteBox(asksInRevit, askToKeep);
+                    var settled = HeronTrial.Settled(apply || asking, asking, deleteBox, confirmed != null);
                     var setupError = RunSetupSteps(request, globals, target, uidoc,
-                                                   client, supplied, group, watch, label, said);
+                                                   client, supplied, group, watch, label, said,
+                                                   definitions, settled);
                     if (setupError != null) return setupError;
 
                     // NOW the fragment can be given what the setup just made.
@@ -1208,6 +1259,11 @@ namespace Heron.Revit.Addin
                             return Stopped(name, after)
                                 ?? HeronRollbackWitness.Told(threw, after.Unsaid());
                         }
+
+                        // ROW 5b-2354: IT COMMITS FOR ITSELF, so Heron cannot take
+                        // it back first. Counted, so Ctrl+Z is not promised; the
+                        // compare after a rollback says what did not come back.
+                        definitionsGone = CountGone(target, definitions);
                     }
                     else
                     using (var transaction = new Transaction(target, label))
@@ -1240,6 +1296,42 @@ namespace Heron.Revit.Addin
                                 ?? HeronRollbackWitness.Told(threw, after.Unsaid());
                         }
 
+                        // ROW 5b-2354: A RUN ALREADY REFUSED IS NOT COMMITTED TO
+                        // BE ROLLED BACK. Revit empties its undo list when some
+                        // deletes are committed, and a rollback after that brings
+                        // nothing back. On 2026-12-22 a purge a Revit dialog had
+                        // stopped was committed first, and its undo went with it.
+                        // The same two looks stand after the commit, for what the
+                        // commit itself raises.
+                        if (HeronRunGuard.Policy != null && HeronRunGuard.Policy.Refuses)
+                        {
+                            SafeRollBack(transaction);
+                            return Guarded(null, RollBackAndCheck(group, target, watch).Account());
+                        }
+                        if (HeronDialogWatch.Refused)
+                        {
+                            SafeRollBack(transaction);
+                            return Stopped(name, RollBackAndCheck(group, target, watch));
+                        }
+
+                        // AND NEITHER IS A TRIAL THAT DELETED A VIEW, A TYPE OR A
+                        // FAMILY - a dry run, or a run measured for the Delete box.
+                        // See HeronTrial.
+                        var refused = TrialGate(target, name, risk, request, apply || asking, asking,
+                                                deleteBox, confirmed,
+                                                definitions, modelBefore, linksBefore, changed,
+                                                out definitionsGone, out notCommitted);
+                        if (refused != null)
+                        {
+                            SafeRollBack(transaction);
+                            return refused(RollBackAndCheck(group, target, watch).Account());
+                        }
+                        if (notCommitted)
+                        {
+                            look();
+                            SafeRollBack(transaction);
+                        }
+
                         // NOT COMMITTED MEANS DISCIPLINE ROLLED IT BACK, almost
                         // always: Revit posted something that was not a plain
                         // warning. `said` holds Revit's words for it, and the
@@ -1254,7 +1346,7 @@ namespace Heron.Revit.Addin
                         // for, still standing on this branch. A write setup
                         // step committed inside this group before the fragment
                         // ran, so the group's rollback is what undoes it.
-                        if (transaction.Commit() != TransactionStatus.Committed)
+                        if (!notCommitted && transaction.Commit() != TransactionStatus.Committed)
                         {
                             var notKept = Json.Error("operation_failed",
                                 RefusedBy("'" + name + "' ran, and Revit would not keep it.",
@@ -1288,31 +1380,8 @@ namespace Heron.Revit.Addin
                     if (HeronDialogWatch.Refused)
                         return Stopped(name, RollBackAndCheck(group, target, watch));
 
-                    // WHAT IT CHANGED, READ NOW - before the modeller is asked,
-                    // and before Assimilate or the rollback, while every
-                    // element it added still exists to be asked its category.
-                    // Describe stops the listening as the question does, so the
-                    // transaction that shows the change on screen is never
-                    // counted as part of it, and the report is sealed.
-                    described = changed.Describe();
-
-                    // D-156: AND WHAT THEY HOLD NOW, read at the same moment and
-                    // for the same reason - before the box, Assimilate or the
-                    // rollback. A run that keeps reads only the elements whose
-                    // "before" it holds; one that rolls back reads the first
-                    // MostRead Revit named, and reads them again after.
-                    changedIds = IdTexts(changed.Changed);
-                    readAfter = RevitReadBack.Read(target, changed.Changed, HeronReadBack.MostRead,
-                                                   RevitReadBack.Keys(readBefore));
-
-                    // ROW 5b-1903, D-196: AND WHAT THE CARD WAS HANDED, at the same
-                    // moment - so a pinned duct a move left where it was is said,
-                    // kept or rolled back. Only its bound needs, never the
-                    // selection: a selection the card was not given is not what it
-                    // was asked to change. One more than MostRead, so the reply can
-                    // say when there were more than were checked.
-                    handedIds = RevitReadBack.HandedTo(globals.__heron.Values, null, HeronReadBack.MostRead + 1);
-                    handedPresent = RevitReadBack.Present(target, handedIds);
+                    // WHAT IT CHANGED, READ NOW - see `look` above.
+                    if (!notCommitted) look();
 
                     // ROW 5b-1904: A RUN REVIT COUNTED DELETING A LINK is rolled
                     // back and refused, by Revit's count as D-142 counts - before
@@ -1336,10 +1405,16 @@ namespace Heron.Revit.Addin
                     // The run is rolled back and what it deletes is shown; on
                     // Delete the same run is made again and kept only if it
                     // deletes the same set. See DeleteGate.
+                    // With Ask to Keep on alone, a run that deletes a view, a
+                    // type or a family is asked in this box too (HeronTrial). And
+                    // a run made again after Delete is always compared with what
+                    // was shown, whatever it deleted this time.
                     bool deleteAgain;
+                    var asksFirst = asksInRevit || confirmed != null || (askToKeep && definitionsGone > 0);
                     var deleteRefused = DeleteGate(app, target, name, request, apply || asking,
-                                                   asksInRevit, sendsOut, changed, described,
-                                                   footprint, group, watch, ref confirmed,
+                                                   asksFirst, sendsOut, changed, described,
+                                                   footprint, group, watch, definitionsGone > 0,
+                                                   ref confirmed,
                                                    out deleteAgain, out deletedUnasked,
                                                    out deleteAhead);
                     if (deleteRefused != null) return deleteRefused;
@@ -1439,6 +1514,11 @@ namespace Heron.Revit.Addin
                         apply = false;
                         keptNothing = true;
                     }
+
+                    // A RUN TAKEN BACK BEFORE ITS COMMIT IS NEVER KEPT: nothing
+                    // of it is in the model. No path above leads here with
+                    // `apply` set; this is so none ever can.
+                    if (notCommitted) apply = false;
 
                     // AND AGAIN AFTER THE BOX: showing the change on screen
                     // commits a transaction of its own, and a Revit dialog met
@@ -1543,8 +1623,19 @@ namespace Heron.Revit.Addin
                                       nothingToAsk,
                                       answered != null && answered != Keep && answered != RestOfJob
                                           ? answered : null,
-                                      selectionRestored, keptUnderGrant, keptNothing, described,
+                                      selectionRestored,
+                                      notCommitted ? HeronTrial.NotFinished
+                                          : apply && definitionsGone > 0 ? HeronTrial.MayNotUndo : "",
+                                      keptUnderGrant, keptNothing, described,
                                       outsideTheGroup);
+
+            // ROW 5b-2354: NOT WHEN REVIT MAY HAVE EMPTIED ITS UNDO LIST - Undo
+            // would then find nothing of this change, or another one.
+            if (apply)
+            {
+                if (definitionsGone > 0) RevitUndo.Doubt(target, "that change deleted a view, a type or a "
+                    + "family, and Revit can empty its undo list when it does");
+            }
 
             // D-157: WHETHER HERON CAN STILL UNDO WHAT IT JUST KEPT, as the
             // guard holds it now - a field, for the chat's one line.
@@ -1583,9 +1674,14 @@ namespace Heron.Revit.Addin
                                         rolledBack != null && rolledBack.Held, answered);
             // D-197: WHAT ASK TO DELETE OFF LET THROUGH, said on the reply - a
             // delete Revit did not ask about, and a DRAFT's run nobody looked at.
-            if (deletedUnasked > 0 && apply) verdict = WithDeleteUnasked(verdict, deletedUnasked);
-            if (deleteAhead != null && !apply)
-                verdict = WithDeleteAhead(verdict, target, deleteAhead, asksInRevit);
+            if (deletedUnasked > 0 && apply) verdict = WithDeleteUnasked(verdict, deletedUnasked,
+                                                                              definitionsGone > 0);
+            // ONLY WHEN THEY ARE BACK (row 5b-2354): a rollback that did not
+            // hold is the verdict's to say, and "kept, this would delete" - or
+            // "made and removed by the change itself" - is not true of it.
+            if (deleteAhead != null && !apply && rolledBack != null && rolledBack.Held)
+                verdict = WithDeleteAhead(verdict, target, deleteAhead,
+                    HeronTrial.DeleteBox(asksInRevit, definitionsGone > 0 && HeronPermissions.AsksBeforeKeeping()));
             if (keptUnasked) verdict = WithUnasked(verdict, apply && groupKept);
             if (keptUnderGrant != null) return WithGrant(verdict, keptUnderGrant);
             return answered != null ? WithAnswer(verdict, answered, refreshed) : verdict;
@@ -2322,7 +2418,8 @@ namespace Heron.Revit.Addin
                                             TransactionGroup group,
                                             HeronRollbackWitness.Watch watch,
                                             string label,
-                                            HeronFailureNote said)
+                                            HeronFailureNote said,
+                                            IList<ElementId> definitions, bool settled)
         {
             var steps = Json.ReadObjectArray(request, "setup");
             if (steps == null || steps.Count == 0) return null;
@@ -2452,6 +2549,28 @@ namespace Heron.Revit.Addin
                         return HeronRollbackWitness.Told(Json.Error("setup_refused",
                             "The step '" + stepName + "' did not do its work (" + notDone
                             + "), so nothing in this request was kept and no later step ran. "
+                            + after.Account()), after.Unsaid());
+                    }
+
+                    // ROW 5b-2354: NOT COMMITTED TO BE ROLLED BACK, as for the
+                    // fragment's own transaction in Run.
+                    if (HeronRunGuard.Policy != null && HeronRunGuard.Policy.Refuses)
+                    {
+                        SafeRollBack(stepTransaction);
+                        return Guarded(null, RollBackAndCheck(group, target, watch).Account());
+                    }
+                    if (HeronDialogWatch.Refused)
+                    {
+                        SafeRollBack(stepTransaction);
+                        return Stopped(stepName, RollBackAndCheck(group, target, watch));
+                    }
+                    if (!settled && AnyGone(target, definitions))
+                    {
+                        SafeRollBack(stepTransaction);
+                        var after = RollBackAndCheck(group, target, watch);
+                        return HeronRollbackWitness.Told(Json.Error("setup_refused",
+                            "The step '" + stepName + "' was not finished: " + HeronTrial.StepCannotBeTried
+                            + ". Nothing in this request was kept and no later step ran. "
                             + after.Account()), after.Unsaid());
                     }
 
@@ -3498,9 +3617,12 @@ namespace Heron.Revit.Addin
         /// kept. tests/test_rollback_witness.py fails a file that opens a
         /// group and rolls it back any other way.
         ///
-        /// SafeRollBack answers Revit's status. Then two things are looked for
+        /// SafeRollBack answers Revit's status. Then these are looked for
         /// again, because section 1c showed that status and the model can
         /// disagree (HeronRollbackWitness has the reasoning):
+        ///
+        ///   what WAS THERE before  the whole model, by id: any not there now,
+        ///                          and it did not hold (row 5b-2354)
         ///
         ///   what THIS job added    any still standing, and it did not hold
         ///   what THIS job changed  of what it was handed or selected, any
@@ -3535,12 +3657,17 @@ namespace Heron.Revit.Addin
             HeronRollbackWitness.Outcome after;
             try
             {
-                after = Witness.RolledBack(watch, reported, Resolver(doc), Reader(doc));
+                after = Witness.RolledBack(watch, reported, Resolver(doc), Reader(doc), () =>
+                {
+                    var now = ModelIds(doc);
+                    return now == null ? null : now.Keys;
+                });
             }
             catch (Exception ex)
             {
                 HeronApplication.Log("Rollback check could not run: " + ex.Message);
-                after = new HeronRollbackWitness.Outcome(reported);
+                // A check that did not run is not a check that passed.
+                after = new HeronRollbackWitness.Outcome(reported) { NotCompared = true };
             }
 
             // D-157: A ROLLBACK THAT DID NOT HOLD, OR THAT TOOK KEPT WORK WITH
@@ -4402,8 +4529,8 @@ namespace Heron.Revit.Addin
                                           HeronRollbackWitness.Outcome rolledBack,
                                           string keptNote, HeronFailureNote said,
                                           bool nothingToAsk, string notKept,
-                                          bool selectionRestored, string keptUnderGrant,
-                                          bool keptNothing,
+                                          bool selectionRestored, string deletedKinds,
+                                          string keptUnderGrant, bool keptNothing,
                                           HeronChangeReport.Described changed,
                                           string outsideTheGroup)
         {
@@ -4606,6 +4733,14 @@ namespace Heron.Revit.Addin
                         + "Send it again with apply to keep it.";
                 kind = "rolledBack";
             }
+            else if (rolledBack != null && rolledBack.Reported && !rolledBack.Stands)
+            {
+                // ROW 5b-2354: Revit said rolled back, nothing was seen to stand,
+                // and the model could not be compared - so nobody can say.
+                verdict = "THE ROLLBACK COULD NOT BE CHECKED. '" + name + "' ran for real. "
+                        + rolledBack.ModelSentence();
+                kind = "notConfirmed";
+            }
             else if (rolledBack != null && rolledBack.Reported)
             {
                 // THE TWO WITNESSES DISAGREE, which is section 1c caught in the
@@ -4613,8 +4748,8 @@ namespace Heron.Revit.Addin
                 verdict = "THE ROLLBACK DID NOT HOLD. '" + name + "' ran for real and Revit "
                         + "reported the transaction group rolled back, but "
                         + rolledBack.WhatStands("the model") + " - so THE MODEL STILL "
-                        + "HOLDS PART OF THIS CHANGE. Check the thing that was written before "
-                        + "trusting anything here, and do not save until you have.";
+                        + "HOLDS PART OF THIS CHANGE. " + rolledBack.UndoMayNot()
+                        + "Check the thing that was written before trusting anything here, and do not save until you have.";
                 kind = "notHeld";
             }
             else
@@ -4639,6 +4774,14 @@ namespace Heron.Revit.Addin
                 verdict += " " + also;
                 // THIS RUN'S OWN NEWS, so the short form carries it as well.
                 if (brief != null) brief += " " + also;
+            }
+
+            // ROW 5b-2354: a trial taken back unfinished, or a keep Ctrl+Z may
+            // not undo - because it deleted a view, a type or a family.
+            if (!string.IsNullOrEmpty(deletedKinds))
+            {
+                verdict += " " + deletedKinds;
+                if (brief != null) brief += " " + deletedKinds;
             }
 
             // WHAT REVIT RAISED AND HERON DISMISSED, on the verdict itself -
@@ -4706,7 +4849,12 @@ namespace Heron.Revit.Addin
                     // and how many of those still did not read as before.
                     Json.Num("changed", rolledBack.Changed),
                     Json.Num("changedChecked", rolledBack.ChangedChecked),
-                    Json.Num("changedStanding", rolledBack.ChangedStanding));
+                    Json.Num("changedStanding", rolledBack.ChangedStanding),
+                    // Row 5b-2354: every element in the model before the job,
+                    // and how many of those are not in it now.
+                    Json.Num("compared", rolledBack.Compared),
+                    Json.Num("gone", rolledBack.Gone),
+                    Json.Bool("notCompared", rolledBack.NotCompared));
             }
 
             return answer.Substring(0, answer.Length - 1)
@@ -4932,20 +5080,33 @@ namespace Heron.Revit.Addin
         /// they stand now, and arm the listener for what this job adds. Opened
         /// just before the group starts, disposed when the job's request ends.
         /// </summary>
-        internal static HeronRollbackWitness.Watch Watch(Document doc, string job, string label)
+        internal static HeronRollbackWitness.Watch Watch(Document doc, string job, string label,
+                                                         Dictionary<string, ElementId> model)
         {
             try
             {
-                return Witness.Begin(WitnessKey(doc), job, label, Resolver(doc));
+                var watch = Witness.Begin(WitnessKey(doc), job, label, Resolver(doc));
+                // Row 5b-2354: what the rollback is compared with. Null, a model
+                // that could not be listed, is remembered as that.
+                watch.ReadModel(() => model == null ? null : model.Keys);
+                return watch;
             }
             catch (Exception ex)
             {
-                // A job is never refused for want of a witness: unwatched is
-                // what every job was before, and the reply says nothing it
-                // did not check.
+                // A job is never refused for want of a witness - but nothing was
+                // listed to compare with, so its rollback is never called held
+                // (row 5b-2354).
                 HeronApplication.Log("Rollback watch could not start: " + ex.Message);
-                return Witness.Begin(null, job, label, null);
+                var unwatched = Witness.Begin(null, job, label, null);
+                unwatched.ReadModel(null);
+                return unwatched;
             }
+        }
+
+        /// <summary>The same, listing the model itself - RevitWrite's move and RevitCapture's picture.</summary>
+        internal static HeronRollbackWitness.Watch Watch(Document doc, string job, string label)
+        {
+            return Watch(doc, job, label, ModelIds(doc));
         }
 
         /// <summary>

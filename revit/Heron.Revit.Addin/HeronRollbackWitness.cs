@@ -55,6 +55,14 @@ namespace Heron.Revit.Addin
     /// not seen, so this too can WITHDRAW "nothing was kept" and never
     /// stands in for one.
     ///
+    /// AND WHAT IT DELETED, SINCE 2026-12-23 - row 5b-2354: a dry run of a
+    /// delete reported rolled back with 106 elements gone. Neither look above
+    /// could see it: nothing was added, and an element that no longer reads
+    /// was passed over. So every element id in the model is listed before the
+    /// job (ReadModel) and compared after its rollback. This one is not a
+    /// sample, and here "could not be read" withdraws the claim: the question
+    /// is whether everything is back, and nobody can say.
+    ///
     /// AN ID THAT COULD NOT BE ASKED ABOUT IS NEITHER. Whether an id resolves
     /// is a question the caller answers with true, false or null, and null is
     /// counted as neither lost nor standing: a sentence here is said on what
@@ -82,6 +90,9 @@ namespace Heron.Revit.Addin
         /// week must not keep a list for every model it ever wrote to.
         /// </summary>
         internal const int MaxDocuments = 16;
+
+        /// <summary>How many of the elements that did not come back are named by id.</summary>
+        internal const int GoneNamed = 10;
 
         /// <summary>The last kept job in one document.</summary>
         private sealed class Kept
@@ -279,6 +290,23 @@ namespace Heron.Revit.Addin
             }
 
             /// <summary>
+            /// Every element in the model before the job, by id - row 5b-2354.
+            /// Null when nobody asked (ReadModel never called) or when it could
+            /// not be read, which ModelUnread tells apart.
+            /// </summary>
+            internal ICollection<string> ModelBefore { get; private set; }
+
+            /// <summary>The model's elements were asked for and could not be read.</summary>
+            internal bool ModelUnread { get; private set; }
+
+            /// <summary>List the model, before the group starts. Never throws.</summary>
+            internal void ReadModel(Func<ICollection<string>> ids)
+            {
+                ModelBefore = List(ids);
+                ModelUnread = ModelBefore == null;
+            }
+
+            /// <summary>
             /// The same elements read again with the job's work still in the
             /// model, just before the rollback: what differs from ReadBefore is
             /// what the job changed. Once per watch, and never after the first
@@ -398,8 +426,13 @@ namespace Heron.Revit.Addin
         /// with `read` - for the values the job changed (Watch.ReadDuring).
         /// Said once: a second call for the same watch returns the first answer.
         /// </summary>
+        /// <param name="modelNow">Every element id in the model now, compared
+        /// with Watch.ReadModel's - row 5b-2354. An id that was there before the
+        /// job and is not there now did not come back, whatever took it. One
+        /// that could not be read, before or now, is NotCompared: not held.</param>
         internal Outcome RolledBack(Watch watch, bool reported, Func<string, bool?> resolves,
-                                    Func<string, HeronReadBack.Values> read = null)
+                                    Func<string, HeronReadBack.Values> read = null,
+                                    Func<ICollection<string>> modelNow = null)
         {
             if (watch == null) return new Outcome(reported);
             if (watch.Ended != null) return watch.Ended;
@@ -457,6 +490,26 @@ namespace Heron.Revit.Addin
                     }
                     outcome.ChangedStanding++;
                     break;
+                }
+            }
+
+            if (watch.ModelUnread)
+            {
+                outcome.NotCompared = true;
+            }
+            else if (watch.ModelBefore != null)
+            {
+                var now = List(modelNow);
+                if (now == null) outcome.NotCompared = true;
+                else
+                {
+                    outcome.Compared = watch.ModelBefore.Count;
+                    foreach (var id in watch.ModelBefore)
+                    {
+                        if (now.Contains(id)) continue;
+                        outcome.Gone++;
+                        if (outcome.GoneIds.Count < GoneNamed) outcome.GoneIds.Add(id);
+                    }
                 }
             }
 
@@ -565,6 +618,14 @@ namespace Heron.Revit.Addin
             catch (Exception) { return null; }
         }
 
+        // AND THE WHOLE MODEL: null is "not read", never "empty".
+        private static ICollection<string> List(Func<ICollection<string>> ids)
+        {
+            if (ids == null) return null;
+            try { return ids(); }
+            catch (Exception) { return null; }
+        }
+
         private void Trim()
         {
             while (_kept.Count > MaxDocuments)
@@ -665,6 +726,14 @@ namespace Heron.Revit.Addin
             internal int ChangedChecked;  // of those, how many were read again after
             internal int ChangedStanding; // of those, how many still do not read as before
 
+            // THE WHOLE MODEL, row 5b-2354: how many elements it held before the
+            // job, how many of those are not in it now, the first of them by
+            // id - and whether it could not be compared at all.
+            internal int Compared;
+            internal int Gone;
+            internal readonly List<string> GoneIds = new List<string>();
+            internal bool NotCompared;
+
             // THE FIRST VALUE THAT DID NOT COME BACK, for the sentence: the
             // element's category, the value's name, and what it read before the
             // job and reads now - null for a value that was not there.
@@ -675,14 +744,19 @@ namespace Heron.Revit.Addin
 
             /// <summary>
             /// Revit confirmed the rollback, nothing the job added is still
-            /// standing, and every value it changed that was read back reads as
+            /// standing, every element that was in the model before it is there
+            /// again, and every value it changed that was read back reads as
             /// before. Only what was handed or selected is read back, so this is
-            /// the most a rollback can be shown to have done - never more.
+            /// the most a rollback can be shown to have done - never more. A
+            /// model that should have been compared and was not is not held.
             /// </summary>
-            internal bool Held { get { return Reported && Standing == 0 && ChangedStanding == 0; } }
+            internal bool Held
+            {
+                get { return Reported && Standing == 0 && ChangedStanding == 0 && Gone == 0 && !NotCompared; }
+            }
 
-            /// <summary>Anything of the job seen still in the model, added or changed.</summary>
-            internal bool Stands { get { return Standing > 0 || ChangedStanding > 0; } }
+            /// <summary>Anything of the job seen still in the model: added, changed or deleted.</summary>
+            internal bool Stands { get { return Standing > 0 || ChangedStanding > 0 || Gone > 0; } }
 
             /// <summary>
             /// What the rollback left, in one sentence. Said on what was
@@ -695,20 +769,28 @@ namespace Heron.Revit.Addin
                 {
                     var none = Checked == 0 ? "" : " - and " + NoneStanding();
                     if (ChangedChecked > 0)
-                        none += (Checked == 0 ? " - and " : ", and ") + ChangedReturned();
+                        none += (none.Length == 0 ? " - and " : ", and ") + ChangedReturned();
+                    if (Compared > 0)
+                        none += (none.Length == 0 ? " - and " : ", and ") + AllBack();
                     return "Revit confirmed the rollback, so the model is exactly as it was" + none + ".";
                 }
+
+                if (Reported && !Stands)
+                    return "Revit reported the rollback, but Heron could not compare the model with what it "
+                         + "held before this run, so it cannot say the rollback held. Check what it would "
+                         + "have changed before trusting anything here, and do not save until you have.";
 
                 if (Reported)
                 {
                     return "Revit reported the rollback, but " + WhatStands("the model")
-                         + ", so THE ROLLBACK DID NOT HOLD. Check what it would have changed "
+                         + ", so THE ROLLBACK DID NOT HOLD. " + UndoMayNot()
+                         + "Check what it would have changed "
                          + "before trusting anything here, and do not save until you have.";
                 }
 
                 return "Revit did NOT confirm the rollback, so THE MODEL MAY STILL HOLD PART OF THIS "
                      + "JOB" + (Stands ? " - " + WhatStands("it") : "")
-                     + ". Check what it would have changed before trusting anything here, and do "
+                     + ". " + UndoMayNot() + "Check what it would have changed before trusting anything here, and do "
                      + "not save until you have.";
             }
 
@@ -721,8 +803,38 @@ namespace Heron.Revit.Addin
             {
                 var added = Standing > 0 ? SomeStanding() + " still in " + place : "";
                 var changed = ChangedStanding > 0 ? ChangedStill() : "";
-                if (added.Length > 0 && changed.Length > 0) return added + ", and " + changed;
-                return added + changed;
+                var said = added.Length > 0 && changed.Length > 0 ? added + ", and " + changed : added + changed;
+                if (Gone == 0) return said;
+                return said.Length > 0 ? said + ", and " + SomeGone() : SomeGone();
+            }
+
+            /// <summary>
+            /// "106 elements that were in the model before this run are not in
+            /// it now (ids 1, 2, ...)". Only meaningful when Gone is above 0.
+            /// </summary>
+            internal string SomeGone()
+            {
+                return (Gone == 1 ? "one element that was" : Elements(Gone) + " that were")
+                     + " in the model before this run " + (Gone == 1 ? "is" : "are") + " not in it now ("
+                     + (Gone == 1 ? "id " : "ids ") + string.Join(", ", GoneIds)
+                     + (Gone > GoneIds.Count ? ", ..." : "") + ")";
+            }
+
+            /// <summary>
+            /// What a modeller must know before reaching for Ctrl+Z, "" when
+            /// nothing is gone: Revit empties its undo list at some deletes.
+            /// </summary>
+            internal string UndoMayNot()
+            {
+                return Gone == 0 ? "" : "Undo may not bring them back, so do not save or synchronise: closing "
+                     + "the model without saving goes back to its last save. ";
+            }
+
+            /// <summary>"all 500 elements that were in it before are still there".</summary>
+            internal string AllBack()
+            {
+                return Compared == 1 ? "the one element that was in it before is still there"
+                                     : "all " + Elements(Compared) + " that were in it before are still there";
             }
 
             /// <summary>WhatStands as a sentence of its own, "" when nothing was seen.</summary>

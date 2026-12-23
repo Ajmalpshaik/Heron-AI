@@ -497,6 +497,158 @@ namespace Heron.RollbackWitness.TestHost
             }
         }
 
+        private static ICollection<string> Ids(int first, int count)
+        {
+            var ids = new HashSet<string>(StringComparer.Ordinal);
+            for (var n = 0; n < count; n++) ids.Add(Id(first + n));
+            return ids;
+        }
+
+        /// <summary>
+        /// Row 5b-2354: a dry run of a delete that Revit called rolled back,
+        /// with 106 elements gone from the model. The whole model is compared
+        /// now - every element id before the job, and again after the rollback.
+        /// </summary>
+        private static void Gone()
+        {
+            Console.WriteLine();
+            Console.WriteLine("An element a rollback did not bring back is said");
+            HeronRollbackWitness.Outcome outcome;
+
+            // 25. THE FAULT AS IT HAPPENED: 18 views deleted, 106 elements gone
+            // with them, nothing added and nothing changed that was read - and
+            // Revit's own answer was "rolled back".
+            var witness = new HeronRollbackWitness();
+            var model = new Model();
+            var before = Ids(1, 500);
+            using (var job = Job(witness, model, "delete-elements"))
+            {
+                job.ReadModel(() => before);
+                outcome = witness.RolledBack(job, true, model.Resolves, null, () => Ids(107, 394));
+            }
+            Check(outcome.Reported && !outcome.Held && outcome.Stands && outcome.Gone == 106
+                  && outcome.Compared == 500,
+                  "Revit's \"rolled back\" with 106 elements gone is NOT a rollback that held ("
+                  + outcome.Gone + " gone of " + outcome.Compared + ")");
+            Check(outcome.ModelSentence().Contains("106 elements that were in the model before this run are not in it now")
+                  && outcome.ModelSentence().Contains("THE ROLLBACK DID NOT HOLD")
+                  && outcome.ModelSentence().Contains("Undo may not bring them back")
+                  && outcome.ModelSentence().Contains("do not save or synchronise"),
+                  "and says how many, that Undo may not help, and what not to do: \"" + outcome.ModelSentence() + "\"");
+            Check(outcome.ModelSentence().Contains("(ids " + Id(1) + ", " + Id(2)) && outcome.GoneIds.Count == 10,
+                  "naming the first ten by id");
+            Check(!outcome.ModelSentence().Contains("exactly as it was"),
+                  "and never that the model is as it was");
+            Check(outcome.Unsaid() == outcome.ModelSentence(), "a refusal that said nothing carries it too");
+
+            // 26. ALL BACK holds, and the sentence says the whole model was compared.
+            witness = new HeronRollbackWitness();
+            using (var job = Job(witness, model, "delete-elements"))
+            {
+                job.ReadModel(() => before);
+                outcome = witness.RolledBack(job, true, model.Resolves, null, () => Ids(1, 500));
+            }
+            Check(outcome.Held && !outcome.Stands && outcome.Gone == 0 && outcome.Unsaid() == "",
+                  "every element back is a rollback that held");
+            Check(outcome.ModelSentence() == "Revit confirmed the rollback, so the model is exactly as it was"
+                      + " - and all 500 elements that were in it before are still there.",
+                  "\"" + outcome.ModelSentence() + "\"");
+
+            // 27. AS MANY, BUT NOT THE SAME ONES: a count alone calls this clean.
+            witness = new HeronRollbackWitness();
+            using (var job = Job(witness, model, "delete-elements"))
+            {
+                job.ReadModel(() => before);
+                outcome = witness.RolledBack(job, true, model.Resolves, null, () => Ids(2, 500));
+            }
+            Check(!outcome.Held && outcome.Gone == 1, "one gone and another there instead is still one gone");
+            Check(outcome.ModelSentence().Contains("one element that was in the model before this run is not in it now (id "
+                      + Id(1) + ")"),
+                  "\"" + outcome.ModelSentence() + "\"");
+
+            // 28. NOT COMPARED IS NOT HELD - before or after, thrown or null.
+            foreach (var how in new[] { "before", "after", "after threw" })
+            {
+                witness = new HeronRollbackWitness();
+                using (var job = Job(witness, model, "delete-elements"))
+                {
+                    var which = how;
+                    job.ReadModel(() => which == "before" ? null : before);
+                    outcome = witness.RolledBack(job, true, model.Resolves, null, () =>
+                    {
+                        if (which == "after threw") throw new InvalidOperationException("no");
+                        return which == "after" ? null : before;
+                    });
+                }
+                Check(!outcome.Held && outcome.NotCompared && !outcome.Stands,
+                      "a model that could not be read " + how + " is never called rolled back");
+                Check(outcome.ModelSentence().Contains("could not compare the model")
+                      && !outcome.ModelSentence().Contains("exactly as it was"),
+                      "and it says why");
+            }
+
+            // 29. AND WITH WHAT ELSE STOOD: one clause each.
+            witness = new HeronRollbackWitness();
+            model = new Model();
+            using (var job = Job(witness, model, "rebuild"))
+            {
+                job.ReadModel(() => before);
+                model.Add(job, 900, 2);
+                outcome = witness.RolledBack(job, true, model.Resolves, null, () => Ids(3, 498));
+            }
+            Check(!outcome.Held && outcome.Standing == 2 && outcome.Gone == 2
+                  && outcome.ModelSentence().Contains("2 of the 2 elements this run added are still in the model, and 2 elements that were"),
+                  "\"" + outcome.ModelSentence() + "\"");
+        }
+
+        /// <summary>
+        /// Row 5b-2354: whether a run that deleted a view, a type or a family
+        /// may be committed at all. Revit can empty its undo list at that
+        /// commit, and a rollback after it brings nothing back.
+        /// </summary>
+        private static void Trials()
+        {
+            Console.WriteLine();
+            Console.WriteLine("A run that may still be taken back is not committed over a deleted view");
+
+            Check(HeronTrial.Decide(0, false, false, true, false) == HeronTrial.Next.Commit
+                  && HeronTrial.Decide(0, true, false, true, false) == HeronTrial.Next.Commit,
+                  "nothing of the kind deleted: committed as every run is");
+            Check(HeronTrial.Decide(18, false, false, false, false) == HeronTrial.Next.TakeBack
+                  && HeronTrial.Decide(1, false, false, true, false) == HeronTrial.Next.TakeBack,
+                  "a dry run that deletes a view is never committed, whatever the switches");
+            Check(HeronTrial.Decide(18, true, false, true, false) == HeronTrial.Next.TakeBack,
+                  "a keep that the Delete box asks about first is not committed to measure it");
+            Check(HeronTrial.Decide(18, true, false, true, true) == HeronTrial.Next.Commit,
+                  "the second run, after Delete was pressed, is");
+            Check(HeronTrial.Decide(18, true, false, false, false) == HeronTrial.Next.Commit,
+                  "a keep nobody is asked about is");
+            Check(HeronTrial.Decide(18, true, true, true, false) == HeronTrial.Next.CannotDiscard
+                  && HeronTrial.Decide(18, true, true, true, true) == HeronTrial.Next.CannotDiscard,
+                  "a DRAFT's run still to be asked Keep or Discard is refused: Discard could not work");
+            Check(HeronTrial.DeleteBox(true, false) && HeronTrial.DeleteBox(false, true)
+                  && !HeronTrial.DeleteBox(false, false),
+                  "with Ask to Keep on and Ask to Delete off, it is asked in the Delete box, before anything goes");
+
+            Check(HeronTrial.Settled(true, false, false, false) && HeronTrial.Settled(true, false, true, true)
+                  && HeronTrial.Settled(true, true, false, false),
+                  "a keep nobody is asked about, or already said yes to, is settled");
+            Check(!HeronTrial.Settled(false, false, false, false) && !HeronTrial.Settled(true, false, true, false)
+                  && !HeronTrial.Settled(true, true, true, false) && !HeronTrial.Settled(true, true, true, true),
+                  "a dry run, a run still to be asked and a DRAFT's are not");
+            Check(HeronTrial.CountDiffers(107, 106).Contains("107") && HeronTrial.CountDiffers(107, 106).Contains("106"),
+                  "a commit that deleted another number than was shown says both");
+
+            var before = new HashSet<string>(StringComparer.Ordinal) { "1", "2", "3", "4" };
+            var after = new HashSet<string>(StringComparer.Ordinal) { "1", "4", "9" };
+            var gone = HeronTrial.NotIn(before, after);
+            var made = HeronTrial.NotIn(after, before);
+            Check(gone.Count == 2 && gone.Contains("2") && gone.Contains("3") && made.Count == 1 && made[0] == "9",
+                  "what went and what came is read off the model itself");
+            Check(HeronTrial.NotFinished.Contains("not counted") && HeronTrial.CannotDiscard("delete-elements").Contains("Nothing was deleted"),
+                  "and both sentences say what they must");
+        }
+
         private static int Main()
         {
             Console.WriteLine("A rollback never takes earlier kept work with it silently");
@@ -870,6 +1022,8 @@ namespace Heron.RollbackWitness.TestHost
                   "and no reply is never invented into one");
 
             Changes();
+            Gone();
+            Trials();
 
             Console.WriteLine();
             if (Failures.Count > 0)

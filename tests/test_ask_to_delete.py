@@ -128,7 +128,7 @@ def main():
     check(re.search(r'Json\.Bool\("deleteAsked", false\)', gate) is not None
           and '"deletedUnasked"' in gate and '"deleteAsking"' in gate,
           "the reply says deleteAsked false, how many, and the sentence the chat prints first")
-    check("WithDeleteUnasked(verdict, deletedUnasked)" in executor,
+    check("WithDeleteUnasked(verdict, deletedUnasked," in executor,
           "Run puts those fields on a kept reply")
 
     section("4. Off, a DRAFT's one run is kept with no box, and the reply says nobody was asked")
