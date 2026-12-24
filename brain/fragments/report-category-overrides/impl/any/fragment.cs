@@ -7,12 +7,13 @@
 //
 // VERSION 8 (2026-12-24, row 5b-2357) - THE SHORT ANSWER SAYS WHAT IT DOES NOT
 // LIST. It looks at the categories this model draws in the view, and an
-// override on any other category acts on the LINKED models. A view that
+// override on any other category still acts on a LINK that draws it. A view that
 // coloured the linked steel green answered "nothing is overridden at CATEGORY
 // level here" and "one absent from the drawing cannot be why it looks wrong" -
-// both false of a link. Every other row of the view's Visibility/Graphics is
-// asked now, and one that carries an override comes back in
-// `notDrawnOverrideList`. `overrideList` and `overriddenCategories` are
+// both false of a link. Every other top-level category of the view's
+// Visibility/Graphics is asked now, and one that carries an override comes back
+// in `notDrawnOverrideList`. Whether a link draws it is NOT checked, and the
+// answer does not claim it. Sub-categories stay with `allCategories`. `overrideList` and `overriddenCategories` are
 // unchanged: they stay what this model draws.
 //
 // VERSION 7 (2026-12-21) - THE SHORT ANSWER READS EVERY OVERRIDE A CATEGORY CAN
@@ -226,7 +227,7 @@ else
 
     overrideList = string.Join("  ||  ", lines);
 
-    // VERSION 8: every other row of this view's Visibility/Graphics. A category
+    // VERSION 8: every other category of this view's Visibility/Graphics. One
     // that is no row there cannot be overridden by anybody, so it is not asked.
     var notDrawn = new List<string>();
     var notDrawnNotRead = 0;
@@ -250,8 +251,7 @@ else
         : string.Format(" {0} more would not give their override, so are NOT READ.", notDrawnNotRead);
     if (notDrawn.Count > 0)
         notDrawnOverrideList = string.Format("{0} more category(ies) are overridden in '{1}' that this model draws "
-            + "nothing of there. The override acts on the LINKED models, and on anything of this model drawn there "
-            + "later.{2}\n  ", notDrawn.Count, view.Name, notReadWords) + string.Join("\n  ", notDrawn);
+            + "nothing of there. Where a LINKED model draws one, this is what colours it.{2}\n  ", notDrawn.Count, view.Name, notReadWords) + string.Join("\n  ", notDrawn);
     else if (notDrawnNotRead > 0)
         notDrawnOverrideList = string.Format("Of the categories this model draws nothing of in '{0}', none that was "
             + "read is overridden.{1}", view.Name, notReadWords);
@@ -259,16 +259,20 @@ else
     findings.Insert(0, string.Format("{0} of {1} category(ies) present in '{2}' carry an override. Only "
         + "categories WITH elements of this model in the view are counted here{3}",
         overriddenCategories.Count, checkedCount, view.Name, notDrawn.Count == 0 ? ""
-            : string.Format(" - {0} more are overridden and act on linked models, in notDrawnOverrideList",
+            : string.Format(" - {0} more are overridden that only a linked model can be showing, in notDrawnOverrideList",
                 notDrawn.Count)));
 
     if (overriddenCategories.Count == 0)
     {
-        findings.Add(notDrawn.Count == 0
+        findings.Add(notDrawn.Count == 0 && notDrawnNotRead > 0
+            ? string.Format("no category that was READ is overridden here - {0} would not give their override, so "
+                + "whether they carry one is not known", notDrawnNotRead)
+            : notDrawn.Count == 0
             ? "nothing is overridden at CATEGORY level here. If something still looks wrong, it "
                 + "is a per-element override (READ_GRAPHIC_OVERRIDES), a view filter, or the view template"
             : string.Format("nothing THIS MODEL draws here is overridden at CATEGORY level. {0} other category(ies) "
-                + "are, which is what colours a linked model - see notDrawnOverrideList", notDrawn.Count));
+                + "are, and where a linked model draws one it is coloured by it - see notDrawnOverrideList",
+                notDrawn.Count));
         // VERSION 5 (D-64): ON THE EMPTY ANSWER ONLY, what was not looked at.
         if (skippedCategories > 0)
             findings.Add(string.Format("{0} more category(ies) drawn in '{1}' would not give their overrides, so "

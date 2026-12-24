@@ -54,7 +54,7 @@ capability: REPORT_CATEGORY_OVERRIDES
 # nothing was overridden. Back to DRAFT until it is run.
 # VERSION 8 (2026-12-24, row 5b-2357): `notDrawnOverrideList` names every other
 # category overridden in the view - the ones this model draws nothing of, whose
-# override acts on the linked models. Until version 7 the short answer said
+# override colours a linked model that draws them. Until version 7 the short answer said
 # "nothing is overridden" of a view that coloured its linked steel.
 # `overrideList` and `overriddenCategories` are unchanged. DRAFT until it is run.
 version: 8
@@ -82,7 +82,7 @@ purpose: >
 
   **IT LISTS THE CATEGORIES THIS MODEL DRAWS IN THE VIEW FIRST, and any other
   overridden one apart** (version 8), in `notDrawnOverrideList` - an override on
-  a category this model draws nothing of is what colours the linked models. A
+  a category this model draws nothing of still colours a link that draws it. A
   category with no override is never listed: a model has hundreds.
 
   **THIS IS THE OTHER HALF OF THE GRAYOUT QUESTION.** An element that is grey
@@ -149,8 +149,8 @@ contract:
       type: string
     - name: notDrawnOverrideList
       # VERSION 8 (row 5b-2357). Every category overridden in the view that
-      # this model draws NOTHING of there - the override acts on the linked
-      # models. ONE STRING: a heading line, then "Structural Framing: line
+      # this model draws NOTHING of there - where a link draws one, this colours
+      # it; whether a link does is not checked. ONE STRING: a heading line, then "Structural Framing: line
       # RGB(...)" a line, in `overrideList`'s words. On every call. Empty when
       # there is none; a row Revit would not read is counted, never "none".
       role: result

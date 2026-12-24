@@ -38,7 +38,7 @@ positive:
       has none
     expect: >
       `notDrawnOverrideList` names Structural Framing with its colour, and the
-      findings say the override acts on a linked model. `overrideList` does not
+      findings say where to read the ones only a link can be showing. `overrideList` does not
       name it. Version 7 said nothing is overridden at category level
 
   # VERSION 2 - allCategories true.

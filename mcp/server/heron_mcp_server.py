@@ -3429,6 +3429,9 @@ def _load_settings(kind):
     text = ("Loaded %d %s from the active view '%s'. Nothing in the model was changed."
             % (len(cards), what, view) if cards else
             "The active view '%s' has no %s. Nothing in the model was changed." % (view, what))
+    if kind == "categories" and provides.get("notDrawnOverrideList"):
+        text += (" Categories this model draws nothing of there are not loaded: "
+                 + provides["notDrawnOverrideList"].split("\n")[0])
     _note("companion_load", started, time.time() - clock, reply=text, outcome=out.get("ended"))
     return text, cards
 

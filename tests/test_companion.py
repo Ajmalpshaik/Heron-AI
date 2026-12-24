@@ -1070,6 +1070,10 @@ def test_load_from_revit():
           "a line with its place, categories and rule gives the same table")
     ten = numbered.replace("  1. ", "  10. ")
     check(hc.filter_cards("{3D}", ten) == cards, "and so does the tenth filter")
+    feet = numbered.replace("'Supply Air' - ", "'Duct 0' - 6'' - ", 1)
+    named = hc.filter_cards("{3D}", feet)
+    check(len(named) == 1 and dict(named[0][1])["filter"] == "Duct 0' - 6'",
+          "a name holding a quote and a dash is kept whole")
     with open(os.path.join(ROOT, "mcp", "server", "heron_mcp_server.py"), encoding="utf-8") as handle:
         server = handle.read()
     loading = server[server.find("def _load_settings("):server.find("def _status_label(")]

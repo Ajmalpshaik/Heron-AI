@@ -570,11 +570,13 @@ if (asked.Count > 0)
         // VERSION 7 (row 5b-2356): A VIEW TEMPLATE MAY BE NAMED. Its filters are
         // the ones every view that follows it draws with, and version 6 said
         // "No view called" of it - so a template no view follows could not be
-        // read at all. A template and a view of one name are BOTH read, by the
-        // rule above. "*" stays what it was: every real view.
+        // read at all. A VIEW OF THE SAME NAME COMES FIRST, so a view is answered
+        // as it always was; "View template: X" names the template whatever the
+        // views are called. "*" stays what it was: every real view.
+        var viewAnswered = matched.Count > 0;
         if (!everyView)
             foreach (var template in templates)
-                if (string.Equals(template.Name, name, StringComparison.OrdinalIgnoreCase)
+                if ((!viewAnswered && string.Equals(template.Name, name, StringComparison.OrdinalIgnoreCase))
                     || string.Equals("View template: " + template.Name, name, StringComparison.OrdinalIgnoreCase))
                     matched.Add(template);
 
