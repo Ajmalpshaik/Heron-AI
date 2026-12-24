@@ -468,7 +468,9 @@ def filter_cards(view, text):
     filter: [(capability, [(name, value)])]."""
     cards = []
     for line in (text or "").splitlines():
-        m = re.match(r"^  '(.+)' - (.*)\.$", line)
+        # "  1. 'Supply Air' - ..." since the reader's version 3: the number is
+        # the filter's place in the dialog. It has none before that.
+        m = re.match(r"^  (?:[0-9]+\. )?'(.+?)' - (.*)\.$", line)
         if not m or m.group(2).startswith("could not be read"):
             continue
         name, parts = m.group(1), m.group(2).split("; ")

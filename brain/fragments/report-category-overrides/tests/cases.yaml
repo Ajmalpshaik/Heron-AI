@@ -32,6 +32,15 @@ positive:
       surface background pattern ..." - and both in `overriddenCategories`.
       Version 6 listed neither and said nothing is overridden at category level
 
+  - given: >
+      VERSION 8 (row 5b-2357) - allCategories left out, on a view that colours
+      Structural Framing where every beam is in a LINKED model and this model
+      has none
+    expect: >
+      `notDrawnOverrideList` names Structural Framing with its colour, and the
+      findings say the override acts on a linked model. `overrideList` does not
+      name it. Version 7 said nothing is overridden at category level
+
   # VERSION 2 - allCategories true.
   - given: >
       allCategories true on a view that overrides a category the HOST has none

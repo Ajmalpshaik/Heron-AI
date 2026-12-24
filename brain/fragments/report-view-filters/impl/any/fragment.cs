@@ -567,6 +567,17 @@ if (asked.Count > 0)
                 matched.Add(view);
         }
 
+        // VERSION 7 (row 5b-2356): A VIEW TEMPLATE MAY BE NAMED. Its filters are
+        // the ones every view that follows it draws with, and version 6 said
+        // "No view called" of it - so a template no view follows could not be
+        // read at all. A template and a view of one name are BOTH read, by the
+        // rule above. "*" stays what it was: every real view.
+        if (!everyView)
+            foreach (var template in templates)
+                if (string.Equals(template.Name, name, StringComparison.OrdinalIgnoreCase)
+                    || string.Equals("View template: " + template.Name, name, StringComparison.OrdinalIgnoreCase))
+                    matched.Add(template);
+
         // NOTHING FOUND LEAVES filterSettings EMPTY and says why in findings,
         // so an answer with nothing in it reads as empty rather than as a
         // sentence - the same rule for a missing view, a view with no filter
@@ -580,21 +591,22 @@ if (asked.Count > 0)
                     : string.Format("No view read has a filter on it - and {0} view(s) were passed over because "
                         + "Revit would not give their filter list, so whether they carry one is not known.",
                         skippedViews))
-                : string.Format("No view called '{0}' - type it as the Project Browser shows it, or as "
-                    + "'FloorPlan: {0}'. Nothing was read for it.", name));
+                : string.Format("No view or view template called '{0}' - type it as the Project Browser shows it, "
+                    + "or as 'FloorPlan: {0}'. Nothing was read for it.", name));
             continue;
         }
 
         foreach (var view in matched)
         {
+            var what = view.IsTemplate ? "View template" : "View";
             // A VIEW THAT TAKES NO OVERRIDE AT ALL (version 3) is said to be
             // one - "0 filters" on a schedule is true and useless.
             var overridesAllowed = true;
             try { overridesAllowed = view.AreGraphicsOverridesAllowed(); } catch { }
             if (!overridesAllowed)
             {
-                readNotes.Add(string.Format("View '{0}' ({1}) does not accept graphic overrides at all, so no filter "
-                    + "can apply there - not the same as a view with no filters.", view.Name, view.ViewType));
+                readNotes.Add(string.Format("{2} '{0}' ({1}) does not accept graphic overrides at all, so no filter "
+                    + "can apply there - not the same as a view with no filters.", view.Name, view.ViewType, what));
                 continue;
             }
 
@@ -602,14 +614,14 @@ if (asked.Count > 0)
             try { onView = view.GetFilters(); }
             catch (Exception ex)
             {
-                readNotes.Add(string.Format("View '{0}' ({1}) cannot carry filters: {2}",
-                    view.Name, view.ViewType, ex.Message));
+                readNotes.Add(string.Format("{3} '{0}' ({1}) cannot carry filters: {2}",
+                    view.Name, view.ViewType, ex.Message, what));
                 continue;
             }
 
             if (onView.Count == 0)
             {
-                readNotes.Add(string.Format("View '{0}' ({1}) carries no filters.", view.Name, view.ViewType));
+                readNotes.Add(string.Format("{2} '{0}' ({1}) carries no filters.", view.Name, view.ViewType, what));
                 continue;
             }
 
@@ -630,23 +642,47 @@ if (asked.Count > 0)
             var shown = ordered.Where(fid => kept(doc.GetElement(fid) as FilterElement)).ToList();
             var brief = detailWord == "brief" || (detailWord == "auto" && shown.Count > FullUpTo);
 
-            var head = string.Format("View '{0}' ({1}): {2} filter(s){4}, {3}. Where two filters set the same thing "
-                + "on the same element, the one HIGHER in this list wins. 'catches' counts host elements this view "
-                + "draws - a filter also acts on linked models drawn By Host View, which are not counted.",
+            var head = string.Format("{5} '{0}' ({1}): {2} filter(s){4}, {3}. Where two filters set the same thing "
+                + "on the same element, the one HIGHER in this list wins. {6}",
                 view.Name, view.ViewType, onView.Count,
                 orderKnown ? "in the order Visibility/Graphics lists them"
                     : "in the order Revit returns them - this release cannot give the dialog's order",
                 narrowing.Count == 0 ? "" : string.Format(" - showing the {0}{1}, each with its place in the whole list",
-                    shown.Count, narrowText));
+                    shown.Count, narrowText), what,
+                view.IsTemplate
+                    ? "A template draws nothing itself, so what each filter catches is read on a view that follows it."
+                    : "'catches' counts host elements this view draws - a filter also acts on linked models drawn By "
+                        + "Host View, which are not counted.");
             if (brief)
                 head += string.Format(" Each filter in ONE SHORT LINE ({0}) - ask with detail full for its lines, "
                     + "patterns and colours.", detailWord == "brief" ? "detail brief" : "more than " + FullUpTo);
+
+            // VERSION 7: whether the views that follow this template take its
+            // filters, and how many follow it.
+            if (view.IsTemplate)
+            {
+                int following;
+                followers.TryGetValue(view.Id, out following);
+                head += string.Format(" {0} view(s) follow it.", following);
+                try
+                {
+                    if (new HashSet<ElementId>(view.GetNonControlledTemplateParameterIds())
+                        .Contains(new ElementId(BuiltInParameter.VIS_GRAPHICS_FILTERS)))
+                        head += " Its V/G Overrides Filters box is UNTICKED, so a view that follows it keeps its own "
+                            + "filters and none of these reach it.";
+                }
+                catch (Exception thrown)
+                {
+                    head += " Whether it controls the filters of the views that follow it could not be read - Revit "
+                        + "says: " + (thrown.InnerException ?? thrown).Message;
+                }
+            }
 
             // A TEMPLATE THAT OWNS THE FILTERS is what makes a filter change
             // "not stick", so it is said once, at the top of the view.
             try
             {
-                if (view.ViewTemplateId != ElementId.InvalidElementId)
+                if (!view.IsTemplate && view.ViewTemplateId != ElementId.InvalidElementId)
                 {
                     // VERSION 5 (row 5b-1854): the include list is read FROM
                     // THE TEMPLATE. Revit's reference says it is the parameters
@@ -759,6 +795,7 @@ if (asked.Count > 0)
                         try
                         {
                             if (categoryIds.Count == 0) parts.Insert(2, "catches 0 - it has no categories");
+                            else if (view.IsTemplate) parts.Insert(2, "catches not counted - a template draws nothing");
                             else
                             {
                                 var caught = new FilteredElementCollector(doc, view.Id)
@@ -792,14 +829,17 @@ if (asked.Count > 0)
                     else if (asSet != null)
                     {
                         var members = asSet.GetElementIds();
-                        if (drawnHere == null)
+                        if (drawnHere == null && !view.IsTemplate)
                         {
                             drawnHere = new HashSet<ElementId>();
                             try { foreach (var drawnId in new FilteredElementCollector(doc, view.Id).ToElementIds()) drawnHere.Add(drawnId); }
                             catch (Exception) { }
                         }
-                        parts.Insert(0, string.Format("a saved set of {0} element(s); catches {1} host element(s) drawn here",
-                            members.Count, members.Count(member => drawnHere.Contains(member))));
+                        parts.Insert(0, view.IsTemplate
+                            ? string.Format("a saved set of {0} element(s); catches not counted - a template draws nothing",
+                                members.Count)
+                            : string.Format("a saved set of {0} element(s); catches {1} host element(s) drawn here",
+                                members.Count, members.Count(member => drawnHere.Contains(member))));
                     }
                     else if (asSet != null)
                         foreach (var memberId in asSet.GetElementIds())

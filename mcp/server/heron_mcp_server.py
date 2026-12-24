@@ -3402,6 +3402,10 @@ def _load_settings(kind):
         values = ("viewName=%s: %s" % (views.get("activeViewType"), view)
                   if kind == "filters" and views.get("activeViewType") else
                   ("viewName=%s" % view if kind == "filters" else "view=%s" % view))
+        if kind == "filters":
+            # EVERY LINE IN FULL: past 25 filters the reader answers in short
+            # lines, which carry no colour, and each table would say "none".
+            values += "\ndetail=full"
         said = _through(revit_read, reply_out=out, origin="companion")(reader, values)
         reply = out.get("reply")
         if not isinstance(reply, dict) or not reply.get("ok"):
