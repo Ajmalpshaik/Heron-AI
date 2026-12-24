@@ -1074,8 +1074,7 @@ def test_load_from_revit():
     named = hc.filter_cards("{3D}", feet)
     check(len(named) == 1 and dict(named[0][1])["filter"] == "Duct 0' - 6'",
           "a name holding a quote and a dash is kept whole")
-    with open(os.path.join(ROOT, "mcp", "server", "heron_mcp_server.py"), encoding="utf-8") as handle:
-        server = handle.read()
+    server = tools.server_text()
     loading = server[server.find("def _load_settings("):server.find("def _status_label(")]
     check("detail=full" in loading,
           "Load asks for every line in full - past 25 filters the short lines carry no colours")
