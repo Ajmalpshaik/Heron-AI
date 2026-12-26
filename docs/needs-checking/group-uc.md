@@ -8,6 +8,8 @@
 
 ## Group UC - everything the 2026-12-26 round changed that a real Revit must show, most dangerous first - BUILT, NOT RUN IN REVIT (2026-12-26)
 
+**Tracked as GitHub issue [#2259](https://github.com/Ajmalpshaik/Heron-AI/issues/2259) since 2026-12-26** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+
 **Why:** the round repaired what [the overnight check](../handover-archive/2026-12-22-the-overnight-check-of-the-whole-of-heron.md)
 and the working sessions had filed, in many tools and in the add-in. The changelog's *Repaired on 2026-12-26* says it in plain words.
 
