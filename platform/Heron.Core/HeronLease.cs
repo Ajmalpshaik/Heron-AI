@@ -26,6 +26,19 @@ namespace Heron.Core
 
         /// <summary>The refusal, in the user's terms.</summary>
         public string Message;
+
+        /// <summary>
+        /// On a refusal: how long ago the other chat took this Revit, and how
+        /// long ago it last asked for anything. What tells it from the other
+        /// chats somebody has open (issue #2182) without naming it: the lease
+        /// knows only a client id, which can hold a person's or a PC's name and
+        /// is never shown.
+        /// </summary>
+        public double HeldSeconds;
+        public double QuietSeconds;
+
+        /// <summary>On a refusal: that chat's job is waiting for an answer in Revit.</summary>
+        public bool Waiting;
     }
 
     /// <summary>
@@ -232,6 +245,11 @@ namespace Heron.Core
         private string _holder;
         private DateTime _expiresUtc;
 
+        // When _holder took it, and when it last asked for anything - said in a
+        // refusal, and used for nothing else.
+        private DateTime _takenUtc;
+        private DateTime _usedUtc;
+
         // How many jobs are waiting for the modeller on _holder's lease now -
         // 0 or 1 in practice, Revit's thread running one job at a time.
         private int _holds;
@@ -298,7 +316,8 @@ namespace Heron.Core
                 if (_holder == null || _holder == clientId)
                 {
                     var fresh = _holder == null;
-                    if (fresh) _term++;
+                    if (fresh) { _term++; _takenUtc = nowUtc; }
+                    _usedUtc = nowUtc;
                     _holder = clientId;
                     _expiresUtc = nowUtc + lifetime;
                     return new LeaseDecision
@@ -309,6 +328,10 @@ namespace Heron.Core
                         Fresh = fresh,
                     };
                 }
+
+                var held = Math.Max(0, (nowUtc - _takenUtc).TotalSeconds);
+                var quiet = Math.Max(0, (nowUtc - _usedUtc).TotalSeconds);
+                var which = "That chat took it " + Ago(held) + " and last used it " + Ago(quiet) + ".";
 
                 if (_holds > 0)
                 {
@@ -321,9 +344,12 @@ namespace Heron.Core
                         Granted = false,
                         Holder = _holder,
                         SecondsRemaining = lifetime.TotalSeconds,
+                        HeldSeconds = held,
+                        QuietSeconds = quiet,
+                        Waiting = true,
                         Message = "This Revit is in use by another chat, so Heron has refused rather " +
-                                  "than taking it over mid-job. Nothing was sent to Revit.\n" +
-                                  "That chat's job is waiting for an answer in Revit - a box to " +
+                                  "than taking it over mid-job. Nothing was sent to Revit.\n" + which +
+                                  " Its job is waiting for an answer in Revit - a box to " +
                                   "answer, or a click - so it frees up about " +
                                   Math.Ceiling(lifetime.TotalSeconds / 60.0) +
                                   " minute(s) after that is answered with no more activity there, " +
@@ -339,16 +365,28 @@ namespace Heron.Core
                     Granted = false,
                     Holder = _holder,
                     SecondsRemaining = left,
+                    HeldSeconds = held,
+                    QuietSeconds = quiet,
                     // Says what is happening, who to, and when it clears. The
                     // old behaviour said nothing at all - the other chat simply
                     // stopped working.
                     Message = "This Revit is in use by another chat, so Heron has refused rather " +
-                              "than taking it over mid-job. Nothing was sent to Revit.\n" +
-                              "It frees up after about " + Math.Ceiling(left / 60.0) +
+                              "than taking it over mid-job. Nothing was sent to Revit.\n" + which +
+                              " It frees up after about " + Math.Ceiling(left / 60.0) +
                               " minute(s) without activity there, or immediately if that chat " +
                               "disconnects from the Heron button.",
                 };
             }
+        }
+
+        /// <summary>"3 minutes ago", as somebody would say it.</summary>
+        private static string Ago(double seconds)
+        {
+            var minutes = (long)(seconds / 60.0);
+            if (minutes < 1) return "less than a minute ago";
+            if (minutes < 60) return minutes + (minutes == 1 ? " minute ago" : " minutes ago");
+            var hours = minutes / 60;
+            return hours + (hours == 1 ? " hour ago" : " hours ago");
         }
 
         /// <summary>
@@ -424,6 +462,8 @@ namespace Heron.Core
         {
             _holder = null;
             _expiresUtc = DateTime.MinValue;
+            _takenUtc = DateTime.MinValue;
+            _usedUtc = DateTime.MinValue;
             _holds = 0;
         }
     }
