@@ -120,7 +120,7 @@ descriptions) go at the end of this table when it merges.
 
 Each was PROVEN and is DRAFT since its code moved. A DRAFT tool still runs ([D-249](../decisions/D-249.md)); it has no proof of its
 present version. The list comes from git, not from a report:
-`git diff -G'^heron-status:' --name-only 27cfe871e e87c4c2ef -- 'brain/fragments/*/fragment.yaml'`. With `a449135d0` in
+`git diff -G'^heron-status:' --name-only 27cfe871e eabfa8c82 -- 'brain/fragments/*/fragment.yaml'`. With `a449135d0` in
 place of `27cfe871e` it gives the first part alone.
 
 **Merged after `a449135d0`:** `ASSIGN_LOCATION_DATA` version 5, `COMPARE_ELEMENTS` version 4, `FILTER_ELEMENTS_BY_CATEGORY` version 8, `FILTER_ELEMENTS_IN_ROOM` version 4, `FIND_CLASHES` version 5, `FIND_DUPLICATE_ELEMENTS` version 2, `FIND_LIBRARY_FAMILIES` version 2, `FIND_VIEWS_SHOWING_ELEMENT` version 2, `LIST_GRIDS` version 5, `LIST_LINKED_MODELS` version 4, `MEASURE_CEILING_HEIGHT` version 4, `MEASURE_PERIMETER` version 2, `ORDER_ELEMENTS_BY_POSITION` version 2, `PLACE_ADAPTIVE_COMPONENTS` version 2, `READ_CEILING_GRID` version 2, `READ_MODEL_WARNINGS` version 3, `REPORT_WALL_JOIN_TYPE` version 2, `SELECT_BY_PARAMETER_VALUE` version 6, `SELECT_BY_WORKSET` version 2, `SELECT_IN_REGION` version 3.
