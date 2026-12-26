@@ -1,8 +1,8 @@
 # The proof plan for READ_VIEW_SCALE (read-view-scale, FRG-VIEW-120),
 # FRAGMENT-ISSUES row 146. Written 2026-10-09 and NOT RUN - the owner runs it.
 #
-#     python tools/batch-prove.py tools/jobs/read-view-scale-project1-2026-10-09.yaml --dry-run
-#     python tools/batch-prove.py tools/jobs/read-view-scale-project1-2026-10-09.yaml
+#     python tools/batch-prove.py tools/jobs/archive/read-view-scale-project1-2026-10-09.yaml --dry-run
+#     python tools/batch-prove.py tools/jobs/archive/read-view-scale-project1-2026-10-09.yaml
 #
 # READ ONLY. No transaction is opened and nothing is written, so it may run on
 # the working file. ZERO SETUP: `views` is typed; nothing is selected or chained.
@@ -28,7 +28,7 @@
 # before the fragment ran - which proves nothing. "Air Terminal Schedule" is a
 # schedule this model is recorded as holding: FIND_SCHEDULES with nameContains
 # "Air Terminal Schedule" found that one schedule on 2026-09-27 (NEEDS-CHECKING
-# Group AT; tools/jobs/set-schedule-field-totals-project1-2026-09-27.yaml).
+# Group AT; tools/jobs/archive/set-schedule-field-totals-project1-2026-09-27.yaml).
 # That search matched part of a name, so if this run stops with "No view
 # called", read the schedule's exact name off the Project Browser and put it
 # here - the dry run below cannot tell (it checks a negative is arranged, not

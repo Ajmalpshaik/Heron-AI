@@ -68,7 +68,7 @@ Draws a revision cloud around a set of elements in one view, tagged to a revisio
 2. Select what it works on in Revit (elements) - or name it in the same request, and Heron finds it first.
 3. Turn **Changes** on in Heron's **Settings** (Heron tab).
 4. In a Claude chat, ask in your own words, for example *"put a revision cloud around this"*. Say the values under **You say** in the same sentence.
-5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"cloud this change"* · *"add a revision cloud"*
 
@@ -80,7 +80,7 @@ Other ways to ask: *"cloud this change"* · *"add a revision cloud"*
 
 **What it does:** a viewport sits off-centre on its sheet - move it to the middle of the title block.
 
-Moves the one viewport on each sheet so that its box sits in the centre of the sheet's title block, and says where each one was and where it went, in millimetres on the paper. **THE TARGET IS THE CENTRE OF THE TITLE BLOCK'S EXTENTS ON THE SHEET** - the whole title block, title strip included, which is the paper. A sheet's own outline is not the paper. **MEASURED BEFORE IT MOVES, READ BACK AFTER.** A viewport already within half a millimetre of the centre is named in `alreadyCentred` and not touched, so a second run moves nothing - which is also the read-back. A move counts in `centred` only when Revit reads the new centre back at the target. A move that does not read back is PUT BACK where it was and named in `refused`, never left moved under a refusal; if even that cannot be read back, the run stops and nothing on any sheet is kept. **THE BOX IS WHAT IS CENTRED, AND THE BOX IS NOT ONLY THE PLAN.** A viewport's box takes in the view's annotation - elevation markers, tags, a visible crop region - so a marker out to one side pulls the drawing off the centre by half its distance. Nothing is hidden or cropped to make up for it. The box's size is reported beside the title block's, so a lopsided box shows in the answer rather than on the print. **SKIPPED AND NAMED, NEVER GUESSED.** A sheet with two viewports is `ambiguous` - which one is the plan is not answerable here. A sheet with no title block, or with two, has no single paper to centre on. A sheet with no viewport has nothing to centre. Each is named in its own list and nothing on it moves. **VERSION 2 CAN LINE THE SHEETS UP TO A MASTER instead** - the plan in the same place on every sheet, so it does not jump as the set is paged through. Name the master sheet and each viewport goes to the master's viewport centre. A sheet at another scale is skipped and named, and so is one whose title block sits at another origin: the centre is measured on the sheet, not the paper, and its title block is never moved. ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16), so a drawing set is one undo entry.
+Moves the one viewport on each sheet so that its box sits in the centre of the sheet's title block, and says where each one was and where it went, in millimetres on the paper. **THE TARGET IS THE CENTRE OF THE TITLE BLOCK'S EXTENTS ON THE SHEET** - the whole title block, title strip included, which is the paper. A sheet's own outline is not the paper. **MEASURED BEFORE IT MOVES, READ BACK AFTER.** A viewport already within half a millimetre of the centre is named in `alreadyCentred` and not touched, so a second run moves nothing - which is also the read-back. A move counts in `centred` only when Revit reads the new centre back at the target. A move that does not read back is PUT BACK where it was and named in `refused`, never left moved under a refusal; if even that cannot be read back, the run stops and nothing on any sheet is kept. **THE BOX IS WHAT IS CENTRED, AND THE BOX IS NOT ONLY THE PLAN.** A viewport's box takes in the view's annotation - elevation markers, tags, a visible crop region - so a marker out to one side pulls the drawing off the centre by half its distance. Nothing is hidden or cropped to make up for it. The box's size is reported beside the title block's, so a lopsided box shows in the answer rather than on the print. **SKIPPED AND NAMED, NEVER GUESSED.** A sheet with two viewports is `ambiguous` - which one is the plan is not answerable here. A sheet with no title block, or with two, has no single paper to centre on. A sheet with no viewport has nothing to centre. Each is named in its own list and nothing on it moves. **VERSION 2 CAN LINE THE SHEETS UP TO A MASTER instead** - the plan in the same place on every sheet, so it does not jump as the set is paged through. Name the master sheet and each viewport goes to the master's viewport centre. A sheet at another scale is skipped and named, and so is one whose title block sits at another origin: the centre is measured on the sheet, not the paper, and its title block is never moved. **ONLY THE SHEETS SELECTED.** To put the plan in the same place on every sheet, select every sheet first. ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16), so a drawing set is one undo entry.
 
 | | |
 |---|---|
@@ -99,7 +99,7 @@ Moves the one viewport on each sheet so that its box sits in the centre of the s
 2. Select what it works on in Revit (elements) - or name it in the same request, and Heron finds it first.
 3. Turn **Changes** on in Heron's **Settings** (Heron tab).
 4. In a Claude chat, ask in your own words, for example *"centre the view on the sheet"*. Say the values under **You say** in the same sentence.
-5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"move the viewport to the middle of the sheet"* · *"the plan is off to the side, centre it"*
 
@@ -156,7 +156,7 @@ Creates a revision in the project and fills in its description, date, issued by,
 1. Open the model in Revit and connect Heron: press **Heron** on the Heron tab, so its heron turns orange.
 2. Turn **Changes** on in Heron's **Settings** (Heron tab).
 3. In a Claude chat, ask in your own words, for example *"add a revision"*. Say the values under **You say** in the same sentence.
-4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"create a revision"* · *"add a revision to the project"*
 
@@ -185,7 +185,7 @@ Makes a new revision numbering sequence - New and Duplicate in Sheet Issues/Revi
 1. Open the model in Revit and connect Heron: press **Heron** on the Heron tab, so its heron turns orange.
 2. Turn **Changes** on in Heron's **Settings** (Heron tab).
 3. In a Claude chat, ask in your own words, for example *"make an alphabetic sequence"*. Say the values under **You say** in the same sentence.
-4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"create a new revision numbering sequence"* · *"duplicate the numbering sequence"*
 
@@ -214,7 +214,7 @@ Makes one revision for each distinct date typed in a text note on a sheet, and a
 1. Open the model in Revit and connect Heron: press **Heron** on the Heron tab, so its heron turns orange.
 2. Turn **Changes** on in Heron's **Settings** (Heron tab).
 3. In a Claude chat, ask in your own words, for example *"now do one thing with this date - create revisions, the revision description is IFI - issued for information"*. Say the values under **You say** in the same sentence.
-4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"create revisions for the dates on the sheets"*
 
@@ -245,7 +245,7 @@ Creates sheets with the numbers and names given, on a chosen title block. **A SH
 2. Select what it works on in Revit (elements) - or name it in the same request, and Heron finds it first.
 3. Turn **Changes** on in Heron's **Settings** (Heron tab).
 4. In a Claude chat, ask in your own words, for example *"create some sheets"*. Say the values under **You say** in the same sentence.
-5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"add new sheets"* · *"make a sheet for each level"*
 
@@ -276,7 +276,7 @@ Deletes one project revision - the Delete button of the revisions dialog - and o
 2. Select what it works on in Revit (elements) - or name it in the same request, and Heron finds it first.
 3. Turn **Changes** on in Heron's **Settings** (Heron tab).
 4. In a Claude chat, ask in your own words, for example *"delete that revision"*. Say the values under **You say** in the same sentence.
-5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"remove the revision from the project"* · *"get rid of revision 3"*
 
@@ -305,7 +305,7 @@ Deletes one revision numbering sequence - the Delete button under Customize Numb
 1. Open the model in Revit and connect Heron: press **Heron** on the Heron tab, so its heron turns orange.
 2. Turn **Changes** on in Heron's **Settings** (Heron tab).
 3. In a Claude chat, ask in your own words, for example *"delete the numbering sequence"*. Say the values under **You say** in the same sentence.
-4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"remove the revision numbering sequence"*
 
@@ -336,7 +336,7 @@ Changes one existing project revision - its description, date, issued to, issued
 2. Select what it works on in Revit (elements) - or name it in the same request, and Heron finds it first.
 3. Turn **Changes** on in Heron's **Settings** (Heron tab).
 4. In a Claude chat, ask in your own words, for example *"change the revision description"*. Say the values under **You say** in the same sentence.
-5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"fix the revision date"* · *"mark the revision as issued"*
 
@@ -367,7 +367,7 @@ Moves revision clouds from one revision to another - only the clouds handed in, 
 2. Select what it works on in Revit (elements) - or name it in the same request, and Heron finds it first.
 3. Turn **Changes** on in Heron's **Settings** (Heron tab).
 4. In a Claude chat, ask in your own words, for example *"move the clouds on these sheets to today's revision"*. Say the values under **You say** in the same sentence.
-5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"change the revision of these clouds"* · *"reassign these revision clouds to another revision"*
 
@@ -396,7 +396,7 @@ Changes one revision numbering sequence - the Edit button in Sheet Issues/Revisi
 1. Open the model in Revit and connect Heron: press **Heron** on the Heron tab, so its heron turns orange.
 2. Turn **Changes** on in Heron's **Settings** (Heron tab).
 3. In a Claude chat, ask in your own words, for example *"rename the numbering"*. Say the values under **You say** in the same sentence.
-4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"change the revision numbering prefix"* · *"edit the numbering sequence"*
 
@@ -427,7 +427,7 @@ Exports sheets to PDF as one combined file, and reports the path that ACTUALLY E
 2. Select what it works on in Revit (elements) - or name it in the same request, and Heron finds it first.
 3. Turn **Changes and Publish** on in Heron's **Settings** (Heron tab).
 4. In a Claude chat, ask in your own words, for example *"export these sheets to pdf"*. Say the values under **You say** in the same sentence.
-5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply. Ctrl+Z never takes back a save, a sync or an exported file.
 
 Other ways to ask: *"make a pdf of the drawings"* · *"i need a pdf set"*
 
@@ -624,7 +624,7 @@ Creates, renames or deletes the named sheet sets that appear in Revit's print an
 2. Select what it works on in Revit (elements) - or name it in the same request, and Heron finds it first.
 3. Turn **Changes** on in Heron's **Settings** (Heron tab).
 4. In a Claude chat, ask in your own words, for example *"save these sheets as a named set"*. Say the values under **You say** in the same sentence.
-5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"make a print set"* · *"create a view/sheet set with these sheets for DWG export"*
 
@@ -655,7 +655,7 @@ Merges one revision into the revision above it or below it - the Merge Up and Me
 2. Select what it works on in Revit (elements) - or name it in the same request, and Heron finds it first.
 3. Turn **Changes** on in Heron's **Settings** (Heron tab).
 4. In a Claude chat, ask in your own words, for example *"merge revision 2 down"*. Say the values under **You say** in the same sentence.
-5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"combine two revisions"* · *"merge this revision into the previous one"*
 
@@ -686,7 +686,7 @@ Moves one revision up or down the project's revision sequence - the Move Up and 
 2. Select what it works on in Revit (elements) - or name it in the same request, and Heron finds it first.
 3. Turn **Changes** on in Heron's **Settings** (Heron tab).
 4. In a Claude chat, ask in your own words, for example *"move revision 2 up"*. Say the values under **You say** in the same sentence.
-5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"move the revision down in the list"* · *"reorder the revisions"*
 
@@ -771,7 +771,7 @@ Sets the paper size, orientation and fit, and saves them as a named print settin
 1. Open the model in Revit and connect Heron: press **Heron** on the Heron tab, so its heron turns orange.
 2. Turn **Changes** on in Heron's **Settings** (Heron tab).
 3. In a Claude chat, ask in your own words, for example *"set the paper size for printing"*. Say the values under **You say** in the same sentence.
-4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"save this as a print setting"* · *"print settings for A1 landscape"*
 
@@ -800,7 +800,7 @@ Sets the two project-wide revision settings in Sheet Issues/Revisions: the Numbe
 1. Open the model in Revit and connect Heron: press **Heron** on the Heron tab, so its heron turns orange.
 2. Turn **Changes** on in Heron's **Settings** (Heron tab).
 3. In a Claude chat, ask in your own words, for example *"number revisions per project"*. Say the values under **You say** in the same sentence.
-4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"number revisions per sheet"* · *"set the cloud arc length"*
 
@@ -831,7 +831,7 @@ Puts the sheets handed in into a sheet collection - the grouping Revit 2025 adde
 2. Select what it works on in Revit (elements) - or name it in the same request, and Heron finds it first.
 3. Turn **Changes** on in Heron's **Settings** (Heron tab).
 4. In a Claude chat, ask in your own words, for example *"put these sheets in a sheet collection"*. Say the values under **You say** in the same sentence.
-5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"move these sheets to the Tender sheet collection"* · *"make a sheet collection for these sheets"*
 
@@ -862,7 +862,7 @@ Attaches a revision to sheets, detaches it, or SWAPS it for another - the revisi
 2. Select what it works on in Revit (elements) - or name it in the same request, and Heron finds it first.
 3. Turn **Changes** on in Heron's **Settings** (Heron tab).
 4. In a Claude chat, ask in your own words, for example *"put that revision on these sheets"*. Say the values under **You say** in the same sentence.
-5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"add the revision to the drawing list"* · *"take that revision off these sheets"*
 
@@ -893,7 +893,7 @@ Changes the title block on a set of sheets to one given type - the whole drawing
 2. Select what it works on in Revit (elements) - or name it in the same request, and Heron finds it first.
 3. Turn **Changes** on in Heron's **Settings** (Heron tab).
 4. In a Claude chat, ask in your own words, for example *"change the title block on these sheets"*. Say the values under **You say** in the same sentence.
-5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"swap the title block for a different one"* · *"put the new border on all the sheets"*
 
@@ -922,6 +922,6 @@ Sets the length of the viewport title lines on chosen sheets or every sheet - on
 1. Open the model in Revit and connect Heron: press **Heron** on the Heron tab, so its heron turns orange.
 2. Turn **Changes** on in Heron's **Settings** (Heron tab).
 3. In a Claude chat, ask in your own words, for example *"make the viewport title lines 80 mm on every sheet"*. Say the values under **You say** in the same sentence.
-4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"fit the title lines to the view titles"* · *"shorten the title lines on sheet M-101"*

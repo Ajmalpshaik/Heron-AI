@@ -96,7 +96,25 @@ positive:
       its connected end is named under LOOK AT THESE EXTRAS FIRST, and the same
       extra is named again among those Revit would not say all of
 
+  # VERSION 3 (2026-12-26, row 5b-2372). NOT RUN in Revit.
+  - given: >
+      (version 3) two alike pipes on one line, the younger with insulation and a
+      tag, neither connected
+    expect: >
+      the older one in `elements` and the younger KEPT. Swap them by connecting
+      the older at one end: the younger is the extra then, and LOOK AT THESE
+      EXTRAS FIRST names its insulation and its tag, and no centre line
+
 negative:
+  # VERSION 3 (2026-12-26, row 5b-2372). NOT RUN in Revit.
+  - given: >
+      (version 3) two alike pipes on one line, neither connected, tagged nor
+      hosted on - and the same with two ducts, two flex ducts and two flex pipes
+    expect: >
+      one extra of each pair, the older KEPT, and NO line that begins LOOK AT
+      THESE EXTRAS FIRST. Version 2 said "1 hosted or dependent (Center Line)" of
+      every one, a line Revit makes itself (seen in Revit 2024)
+
   # VERSION 2 (2026-12-26, row 5b-2342). NOT RUN in Revit. Each of these is a
   # pair version 1 handed on as "delete one".
   - given: (version 2) two pipes of one type and size crossing at their middles, a plus sign

@@ -146,10 +146,6 @@ def _face_u(t, face, kind, counted):
     return None, "", True
 
 
-def _sub(a, b):
-    return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]
-
-
 def _unit(v):
     n = math.sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2])
     return [v[0] / n, v[1] / n, v[2] / n] if n > 1e-12 else None

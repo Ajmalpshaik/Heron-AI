@@ -152,8 +152,16 @@ def main():
           "a need filled from the selection asks the modeller to select")
     check("**offset** - a number" in s and "left out means *0*" in s,
           "a typed need shows its type and what leaving it out means")
+    kept = "Revit may not bring back a deleted view, type or family"
+    check("Ctrl+Z takes it back. " + kept in s and "never takes back a save" not in s,
+          "PROVEN change: Ctrl+Z, and what Revit may not bring back with it (row 5b-2371)")
+    with open(os.path.join(ROOT, "docs", "guide", "how-heron-works.md"), encoding="utf-8") as handle:
+        check(kept in handle.read(), "in the words of the guide's own page")
+    steps = tool.steps_of(dict(by["PROVEN_CHANGE"], risk="PUBLISH"))
+    check(kept in steps[-1] and "never takes back a save, a sync or an exported file" in steps[-1],
+          "a tool that writes files: Ctrl+Z does not take a file, a save or a sync back")
     s = section(page, "PROVEN_ADMIN")
-    check("Turn **Changes and Admin** on" in s, "ADMIN asks for Admin as well")
+    check("Turn **Changes and Admin** on" in s and kept in s, "ADMIN asks for Admin as well")
     s = section(page, "DRAFT_CHANGE")
     check(by["DRAFT_CHANGE"]["usable"] and "runs in a chat as a proved tool does" in s
           and "(D-249)" in s and "How to use it" in s,

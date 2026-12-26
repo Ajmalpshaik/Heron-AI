@@ -2,8 +2,8 @@
 # FRG-SHT-033), written 2026-10-17 - NEEDS-CHECKING Group FB, rows FB1 to FB4.
 # NOT RUN.
 #
-#     python tools/batch-prove.py tools/jobs/find-sheets-by-revision-or-number-2026-10-17.yaml --dry-run
-#     python tools/batch-prove.py tools/jobs/find-sheets-by-revision-or-number-2026-10-17.yaml
+#     python tools/batch-prove.py tools/jobs/archive/find-sheets-by-revision-or-number-2026-10-17.yaml --dry-run
+#     python tools/batch-prove.py tools/jobs/archive/find-sheets-by-revision-or-number-2026-10-17.yaml
 #
 # READ: it opens no transaction and changes nothing. It needs no selection.
 #

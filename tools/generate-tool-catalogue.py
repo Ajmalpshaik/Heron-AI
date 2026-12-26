@@ -427,9 +427,14 @@ def steps_of(e):
         ask += ". Say the values under **You say** in the same sentence"
     steps.append(ask + ".")
     if switch:
-        steps.append("Heron makes the change as **one entry in Revit's Undo list**. With "
-                     "**Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z "
-                     "takes it back.")
+        # The guide's own words, docs/guide/how-heron-works.md (row 5b-2371, D-252).
+        last = ("Heron makes the change as **one entry in Revit's Undo list**. With "
+                "**Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z "
+                "takes it back. Revit may not bring back a deleted view, type or "
+                "family; Heron says so in its reply.")
+        if e["risk"] == "PUBLISH":
+            last += " Ctrl+Z never takes back a save, a sync or an exported file."
+        steps.append(last)
     elif e["risk"] == SHOW_CEILING:
         steps.append("Revit shows the result. Nothing in the model changes.")
     else:

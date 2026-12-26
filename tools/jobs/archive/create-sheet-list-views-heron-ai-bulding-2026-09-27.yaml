@@ -1,8 +1,8 @@
 # The re-proof of create-sheet-list (CREATE_SHEET_LIST, FRG-SHT-011) at
 # version 2, which added `listKind` - NEEDS-CHECKING Group AZ, row AZ1.
 #
-#     python tools/batch-prove.py tools/jobs/create-sheet-list-views-heron-ai-bulding-2026-09-27.yaml --dry-run
-#     python tools/batch-prove.py tools/jobs/create-sheet-list-views-heron-ai-bulding-2026-09-27.yaml
+#     python tools/batch-prove.py tools/jobs/archive/create-sheet-list-views-heron-ai-bulding-2026-09-27.yaml --dry-run
+#     python tools/batch-prove.py tools/jobs/archive/create-sheet-list-views-heron-ai-bulding-2026-09-27.yaml
 #
 # RUN ON A TEST COPY OF "heron ai bulding", never the working file.
 # `write: true` runs both legs inside a transaction group and ROLLS THEM BACK,
