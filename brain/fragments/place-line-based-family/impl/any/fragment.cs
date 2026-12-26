@@ -29,7 +29,7 @@ if (!understood)
     findings.Add(string.Format(
         "'{0}' is not a line-based structural type. Say beam, brace or column - "
         + "a footing and anything non-structural are placed at a POINT, which is "
-        + "PLACE_STRUCTURAL_FAMILY", structuralType ?? "(nothing)"));
+        + "PLACE_FAMILY_INSTANCES", structuralType ?? "(nothing)"));
 }
 else if (curves == null || curves.Count == 0)
 {

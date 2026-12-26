@@ -73,7 +73,7 @@ RULES = {
     "create-toposolid": (2, ["level.ProjectElevation"], ["level.Elevation"], []),
     "create-wall": (4, ["catch (Exception notBuilt)", "notBuilt.Message"],
                     ["catch { refused++; }"], []),
-    "place-line-based-family": (2, ["catch (Exception notPlaced)", "notPlaced.Message"], [], []),
+    "place-line-based-family": (2, ["catch (Exception notPlaced)", "notPlaced.Message"], ["PLACE_STRUCTURAL_FAMILY"], []),
     "cope-framing": (2, ["Revit gives it no box", "Revit would not cope it", "it does not read back"],
                      ["if (box == null) continue;"], []),
     "merge-parts": (2, ["testFailed = ex.Message", "made no merged part", "!parts.Contains(element.Id)"], [], []),

@@ -19,7 +19,7 @@ negative:
   - given: structuralType "diffuser"
     expect: >
       refused BY NAME, nothing placed, and the message pointing at
-      PLACE_STRUCTURAL_FAMILY. Not a silent fallback to UnknownFraming
+      PLACE_FAMILY_INSTANCES. Not a silent fallback to UnknownFraming
 
   - given: a family type that is point-based, not line-based
     expect: >
