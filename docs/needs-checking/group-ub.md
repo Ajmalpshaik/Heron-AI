@@ -8,7 +8,9 @@
 
 ## Group UB - a dry run that deletes views, types or families leaves them in the model (D-252) - BUILT, NOT RUN IN REVIT (2026-12-23)
 
-**Not tracked as a GitHub issue yet** - that waits for the owner's word. Every result stays in this file.
+**Tracked as GitHub issue [#2201](https://github.com/Ajmalpshaik/Heron-AI/issues/2201) since 2026-12-26** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+
+A delete that a Revit box stops is issue [#2202](https://github.com/Ajmalpshaik/Heron-AI/issues/2202): the same cause.
 
 **Why:** [row 5b-2354](../fragment-issues/row-5b-2354.md): a dry run said *rolled back* with 106 elements gone.
 
@@ -23,7 +25,7 @@ before each step. After each step search the newest journal for `FLUSH-ed`.
 
 | ID | Do this | Pass looks like |
 |---|---|---|
-| **UB1** | **An ordinary dry run still holds.** Dry run `delete-elements` on the 5 ducts | Rolled back, *all N elements that were in it before are still there*; the ducts are there; no `FLUSH-ed` line |
+| **UB1** | **An ordinary dry run still holds.** Dry run `delete-elements` on the 5 ducts | Rolled back, *all N elements that were in the model before are still there*; the ducts are there; no `FLUSH-ed` line |
 | **UB2** | **The fault.** Dry run `delete-elements` on a floor plan, the section, the schedule, the sheet and a view template | Rolled back, and it says it was taken back before it was finished; the count it would delete is given; all of them open and the views still use the template; the element count is the same; **no `FLUSH-ed` line** |
 | **UB3** | **Types and families.** Dry run a purge, then a dry run `delete-elements` on one loaded family | As UB2, for types and families |
 | **UB4** | **The Delete box.** *Ask to Delete* on. Send the UB2 delete to keep; press *Do not delete*. Send it again and press *Delete* | First: nothing gone, no `FLUSH-ed` line. Second: exactly what the box listed is gone, kept, and neither the box nor the reply promises Ctrl+Z, and the reply does not say *Revit then counted* another number |
