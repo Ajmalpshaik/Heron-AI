@@ -522,7 +522,31 @@ def _seconds(limit):
     return "%d second%s" % (whole, "" if whole == 1 else "s")
 
 
-def no_answer_in_time(limit, wrote):
+#: What an operation that may be asked again does, for the few that do more
+#: than read. Said when its answer did not come. ONLY WORDS: what is sent again
+#: is still `request`'s `idempotent`, and nothing here is read for that.
+_ASKING_AGAIN = dict.fromkeys(("isolate_temporary", "hide_temporary", "reset_temporary"),
+    "It only changes what a view shows for now and nothing in the model's data, so look at that "
+    "view, and it may be asked again")
+_ASKING_AGAIN.update({
+    "select_by_category": "It only changes what is selected in Revit, so it may be asked again",
+    "release_models": "It only frees models this chat was holding, and frees nothing twice, so "
+                      "it may be asked again",
+    "release": "It only ends this chat's hold on that Revit, so it may be asked again",
+    "stop_session": "It only stops Heron in that Revit and closes no model, so it may be asked "
+                    "again",
+    "run_fragment_show": "It may have changed what Revit has on screen or selected, or which "
+                         "model is in front, and it opens no transaction in the model: look at "
+                         "Revit first, and then it may be asked again",
+})
+
+
+def _asking_again(op):
+    """Why `op` may be asked again, in the modeller's words, with no full stop."""
+    return _ASKING_AGAIN.get(op, "It only reads, so it may be asked again")
+
+
+def no_answer_in_time(limit, wrote, op=""):
     """
     The answer `request` gives when its own time limit ended the wait (issue
     #2152): the same codes a lost answer has - `unknown_outcome` for a change,
@@ -542,11 +566,11 @@ def no_answer_in_time(limit, wrote):
                                    "before trying again - repeating it could do the work "
                                    "twice.")}
     return {"ok": False, "error": "answer_lost",
-            "message": said + ("Whether the request ran is not known from here. It only reads, "
-                               "so it may be asked again once Revit is free.")}
+            "message": said + ("Whether the request ran is not known from here. %s once Revit "
+                               "is free." % _asking_again(op))}
 
 
-def lost_reply(sent):
+def lost_reply(sent, op=""):
     """
     The answer `request` gives for a READ that was sent and whose answer never
     came - after it has been sent `sent` times (FRAGMENT-ISSUES 5b-1167 (b)).
@@ -564,10 +588,38 @@ def lost_reply(sent):
     """
     return {"ok": False, "error": "answer_lost",
             "message": ("The request reached Revit - it was sent %d time%s - and no "
-                        "answer came back, so whether it ran is not known from here. It "
-                        "only reads, so it may be asked again; if Revit is busy, wait "
-                        "for it first."
-                        % (sent, "" if sent == 1 else "s"))}
+                        "answer came back, so whether it ran is not known from here. "
+                        "%s; if Revit is busy, wait for it first."
+                        % (sent, "" if sent == 1 else "s", _asking_again(op)))}
+
+
+def on_undo_list(reply, sent_out=False):
+    """
+    True when a kept reply SHOWS that this job put something on Revit's undo
+    list - and False when it shows none, or does not say.
+
+    "PRESS CTRL+Z" IS AN INSTRUCTION, and said after a job that made no entry it
+    takes back whatever the modeller did before it. So it is given on what the
+    add-in reports and on nothing else: its undo guard saying the job is on top
+    (`undoState`), or Revit's own change report counting something in it. A job
+    that ran outside the model it was aimed at (D-192) made no entry there.
+
+    `sent_out` is a Publish job. Only the guard is believed for one: a sync
+    empties the undo list after the changes it counted.
+    """
+    if not isinstance(reply, dict) or reply.get("ranOutsideTheModel") is True:
+        return False
+    if reply.get("verdictKind") not in (None, "kept") or reply.get("undoState") == "nothing":
+        return False
+    if reply.get("undoState") == "onTop":
+        return True
+    changes = reply.get("changes")
+    if sent_out or not isinstance(changes, dict) or changes.get("witnessed") is not True:
+        return False
+    try:
+        return float(changes.get("total") or 0) > 0
+    except (TypeError, ValueError):
+        return False
 
 
 #: The answers `request` writes ITSELF, in place of one it could not use or
@@ -1027,7 +1079,7 @@ class Bridge(object):
 
             if isinstance(line, _NoAnswerInTime):
                 self._abandon(handle)
-                return no_answer_in_time(response_timeout, wrote=not idempotent)
+                return no_answer_in_time(response_timeout, wrote=not idempotent, op=op)
 
             if line is None:
                 self.close()
@@ -1074,7 +1126,7 @@ class Bridge(object):
         # A READ THAT LEFT AND NEVER GOT ITS ANSWER IS NOT "NEVER REACHED"
         # (5b-1167 (b)) - that is what None says, and only what it says now.
         if sent_and_lost:
-            return lost_reply(sent_and_lost)
+            return lost_reply(sent_and_lost, op)
         return None
 
 

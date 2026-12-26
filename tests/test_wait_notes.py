@@ -187,6 +187,14 @@ def a_frozen_revit():
             check((got or {}).get("sent") == 1, "sent once, never again: %s" % (got or {}).get("sent"))
 
 
+class Drops(Pipe):
+    """Takes the request, and lets the connection go after `seconds`."""
+
+    def read(self, _size):
+        time.sleep(self.seconds)
+        return b""
+
+
 def heard():
     calls = []
 
@@ -282,14 +290,31 @@ def main():
           "and is still answer_lost, which may be asked again: %s" % (reply or {}).get("error"))
 
     print()
+    print("  what a request that does more than read is told (review of PR #2236)")
+    for op, says in (("run_fragment_read", "It only reads"),
+                     ("isolate_temporary", "what a view shows for now"),
+                     ("hide_temporary", "what a view shows for now"),
+                     ("reset_temporary", "what a view shows for now"),
+                     ("select_by_category", "what is selected in Revit"),
+                     ("release_models", "frees models this chat was holding"),
+                     ("release", "this chat's hold on that Revit"),
+                     ("stop_session", "stops Heron in that Revit"),
+                     ("run_fragment_show", "may have changed what Revit has on screen")):
+        pipe = Pipe(None)
+        reply = StandIn(pipe).request(op, response_timeout=2 * EVERY_S) or {}
+        late = reply.get("message") or ""
+        lost = Drops(0.0)
+        gone = (StandIn(lost).request(op, response_timeout=5.0) or {}).get("message") or ""
+        for how, said in (("no answer in time", late), ("the answer lost", gone)):
+            check(says in said and "asked again" in said
+                  and ("only reads" in said) is (op == "run_fragment_read"),
+                  "%s, %s: it is told what it does - %r" % (op, how, said[-150:]))
+        check(reply.get("error") == "answer_lost" and len(pipe.sent) == 1
+              and len(lost.sent) == bridge.RETRY_ATTEMPTS,
+              "and its code and what is sent again are as they were")
+
+    print()
     print("  a read whose connection drops late")
-
-    class Drops(Pipe):
-        """Takes the request, and lets the connection go after `seconds`."""
-
-        def read(self, _size):
-            time.sleep(self.seconds)
-            return b""
 
     limit = 1.0
     pipe = Drops(0.7)
