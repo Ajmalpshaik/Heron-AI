@@ -610,11 +610,6 @@ def _renamed(d, number, name):
 def test_the_number_is_printed_once_beside_revits_own_name():
     # Revit's own Name of a Space ends with its number, and the read keeps it
     # so: "101 Plant Room 2 101" is what every line said until 2026-12-26.
-    assert T.space_label({"number": "101", "name": "Plant Room 2 101"}) == "101 Plant Room 2"
-    assert T.space_label({"number": "1", "name": "Office 01"}) == "1 Office 01"
-    assert T.space_label({"number": "101", "name": "101"}) == "101"
-    assert T.space_label({"number": "", "name": "Store"}) == "Store"
-    assert T.space_label({"number": None, "name": None}) == ""
     # the take-off's own lines, and the element nobody found anything beyond
     unplaced = _renamed(copy(), "101", "Plant Room 2 101")
     unplaced["spaces"][0]["placed"] = False
@@ -638,6 +633,11 @@ def test_the_number_is_printed_once_beside_revits_own_name():
     import heron_loads_systems as S
     assert S._label({"id": 1, "number": "101", "name": "Plant Room 2 101"}) == "101 Plant Room 2"
     assert S._label({"id": 7, "number": "", "name": ""}) == "7"
+    assert T.space_label({"number": "101", "name": "Plant Room 2 101"}) == "101 Plant Room 2"
+    assert T.space_label({"number": "1", "name": "Office 01"}) == "1 Office 01"
+    assert T.space_label({"number": "101", "name": "101"}) == "101"
+    assert T.space_label({"number": "", "name": "Store"}) == "Store"
+    assert T.space_label({"number": None, "name": None}) == ""
     # AND NOBODY'S SAVED PROFILE MOVES: the key is read from Revit's own name
     assert B.profile_key({"name": "Plant Room 2 101", "number": "101"}) == "Plant Room 2"
 
