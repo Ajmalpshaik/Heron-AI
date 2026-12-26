@@ -81,7 +81,7 @@ contract:
       type: int
       source: request
       optional: true
-      absent: '0'
+      absent: '50'
   provides:
     - name: findings
       type: IList<string>

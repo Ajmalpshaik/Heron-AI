@@ -323,10 +323,10 @@ def bounding_box():
     slug = "report-bounding-box"
     frag = FRAGMENT.load(os.path.join(ROOT, "brain", "fragments", slug))
     need = [n for n in frag.needs() if n.get("name") == "maxRows"][0]
-    check(FRAGMENT.need_may_be_absent(need) and FRAGMENT.need_absent_text(need) == "0",
-          "%s: maxRows may be left out, and is then read as 0" % slug)
+    check(FRAGMENT.need_may_be_absent(need) and FRAGMENT.need_absent_text(need) == "50",
+          "%s: maxRows may be left out, and is then read as 50" % slug)
     check("var cap = maxRows > 0 ? maxRows : 50;" in code_of(slug),
-          "%s: and 0 lists 50" % slug)
+          "%s: and 0 still lists 50" % slug)
 
 
 def main():
