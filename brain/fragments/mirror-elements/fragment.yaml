@@ -9,10 +9,14 @@ semantic-identity: "mirror these elements across a vertical plane"
 kind: action
 domain: revit.geometry
 capability: MIRROR_ELEMENTS
-version: 2
+version: 3
 source: OFFICIAL
 risk: MODIFY
 
+# VERSION 3 (2026-12-26) - Two points at the same place are refused in words:
+# `findings` is new and says the mirror line needs two different points. Version
+# 2 answered `degenerate` true and nothing else (row 5b-2375, issue #2267).
+#
 # VERSION 2 (2026-12-26) - An in-place mirror is read back: `mirrored` counts
 # only what stands at the reflected place. `notMirrored` and `notChecked` are
 # new. Version 1 counted every element handed in (row 5b-2341). A mirror as a
@@ -70,11 +74,16 @@ contract:
       # to mirror across. A refusal, never a mirror it made (D-52).
       role: accounting
       type: bool
+    - name: findings
+      # VERSION 3. Why nothing was mirrored, in words, when `degenerate` is true.
+      # Empty otherwise.
+      type: IList<string>
 
 proof-held: >
   the proof below is version 1's and is kept as the record. Version 2 reads an
-  in-place mirror back, so its C# moved. It is DRAFT until a mirror in place, a
-  mirror as a copy and a pinned element are run in Revit (D-30).
+  in-place mirror back and version 3 says a refusal in words, so its C# moved.
+  It is DRAFT until a mirror in place, a mirror as a copy, a pinned element and
+  two equal points are run in Revit on version 3 (D-30).
 
 proof:
   date: '2026-09-10'

@@ -283,13 +283,21 @@ namespace Heron.Revit.Addin
             // families as new files (FRAGMENT-ISSUES 5b-1091). What the code
             // calls is what tells the two apart; see HeronRunPolicy.Reads.
             HeronRunGuard.Code(source);
+            var presses = HeronRunGuard.PressesHeron(name, source);
+            if (presses != null) return presses;
             var stepsToRead = Json.ReadObjectArray(request, "setup");
             if (stepsToRead != null)
             {
                 foreach (var stepToRead in stepsToRead)
                 {
                     string stepCode;
-                    if (stepToRead.TryGetValue("source", out stepCode)) HeronRunGuard.Code(stepCode);
+                    if (!stepToRead.TryGetValue("source", out stepCode)) continue;
+                    HeronRunGuard.Code(stepCode);
+
+                    string stepIs;
+                    if (!stepToRead.TryGetValue("name", out stepIs)) stepIs = "setup";
+                    presses = HeronRunGuard.PressesHeron(stepIs, stepCode);
+                    if (presses != null) return presses;
                 }
             }
 
@@ -3632,6 +3640,16 @@ namespace Heron.Revit.Addin
             }
             catch (Exception failure)
             {
+                // THE TOOL'S OWN REFUSAL, in its own words (issue #2266) - only
+                // when the exception carries the mark HeronStackGuard put on
+                // the tool's own throw. The code stays `fragment_threw`: the
+                // rollback, the outcome line and an older chat side all go by
+                // it, and all of it is as true of a refusal. What it was is
+                // the field beside it.
+                var refused = HeronToolRefusal.Words(failure);
+                if (refused != null)
+                    return Json.Error("fragment_threw", "'" + name + "' refused: " + refused, RefusedByTool);
+
                 // A fragment that throws is a finding, not a crash. The message
                 // is Revit's own and is far more use than "it failed".
                 return Json.Error("fragment_threw",
@@ -4632,6 +4650,12 @@ namespace Heron.Revit.Addin
         /// audit line too, because what counts faults reads that.
         /// </summary>
         private static readonly string RefusedByRevit = Json.Bool("refusedByRevit", true);
+
+        /// <summary>
+        /// THE TOOL ITSELF SAID NO, beside `fragment_threw` (issue #2266) - never
+        /// written for a fault. See HeronToolRefusal for what makes it certain.
+        /// </summary>
+        private static readonly string RefusedByTool = Json.Bool("refusedByTool", true);
 
         /// <summary>
         /// Nobody can say who refused it: Revit did not report the keep, or its

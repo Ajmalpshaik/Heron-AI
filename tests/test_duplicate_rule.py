@@ -65,6 +65,16 @@ WIRING = (
      "ends Revit would not give are said to be unread"),
     ("wouldNotRead[index] = ex.Message.Trim(); return new[] { joined, double.MaxValue, 0.0 };",
      "what Revit would not say goes with it is said to be unread"),
+    ("BuiltInCategory.OST_PipeCurvesCenterLine, BuiltInCategory.OST_PipeFittingCenterLine, "
+     "BuiltInCategory.OST_FlexPipeCurvesCenterLine, BuiltInCategory.OST_DuctCurvesCenterLine, "
+     "BuiltInCategory.OST_DuctFittingCenterLine, BuiltInCategory.OST_FlexDuctCurvesCenterLine, "
+     "}.Select(own => new ElementId(own).ToString()));",
+     "the centre lines Revit draws in pipes, ducts, flex and fittings are known by category (row 5b-2372)"),
+    ("if (each is IndependentTag || each is SpatialElementTag) tags++; "
+     "else goesToo.Add(new[] { each.Category.Id.ToString(), each.Category.Name });",
+     "a tag is counted as a tag, and the rest with its category's id"),
+    ("var others = namesToLose(goesToo, revitsOwnLines);",
+     "and only what is not Revit's own centre line is something to lose"),
 )
 
 HOST = r"""
@@ -258,6 +268,14 @@ public static class Program
         var heavy = new List<int[]>();
         for (var n = 0; n < 20000; n += 2) heavy.Add(new[] { n, n + 1 });
         Check(toAsk(heavy, i => 0.0, 1000).Count == 1000, "of 20,000 elements in pairs 1,000 are asked, not 20,000");
+
+        // REVIT'S OWN CENTRE LINE is nothing to lose (row 5b-2372); a hosted
+        // thing is, and one whose name only reads the same is too.
+        var ownLines = new HashSet<string> { "-7001", "-7002" };
+        Check(namesToLose(new[] { new[] { "-7001", "Center Line" } }, ownLines).Count == 0,
+              "a pipe with nothing but Revit's own centre line has nothing to lose");
+        Check(namesToLose(new[] { new[] { "-7001", "Center Line" }, new[] { "-8", "Pipe Insulations" }, new[] { "-9", "Center Line" } }, ownLines)
+              .SequenceEqual(new[] { "Pipe Insulations", "Center Line" }), "what else goes with it is still named, by its category and not its name");
 
         // Something to lose, not told, and not looked at are three answers.
         // Extras 1 to 30: 1 and 2 have a tag, Revit refuses 3 to 5, 6 to 30 are past the limit.

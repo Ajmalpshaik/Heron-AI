@@ -5,6 +5,7 @@
 // Heron-Layer:  platform
 // See docs/29-metadata-standard.md
 
+using System;
 using System.Text;
 using System.Text.RegularExpressions;
 
@@ -63,6 +64,21 @@ namespace Heron.Core
         /// </summary>
         public static string CodeOnly(string source)
         {
+            return Blanked(source, false);
+        }
+
+        /// <summary>
+        /// The source with its comments alone replaced by spaces, every string
+        /// left as it is and nothing moved - for a scan that must read what a
+        /// string says, and must not take a remark for code.
+        /// </summary>
+        public static string WithoutComments(string source)
+        {
+            return Blanked(source, true);
+        }
+
+        private static string Blanked(string source, bool keepStrings)
+        {
             if (string.IsNullOrEmpty(source)) return source ?? "";
 
             var code = new StringBuilder(source.Length);
@@ -93,6 +109,7 @@ namespace Heron.Core
 
                 // A STRING: its prefix ($, @, or both) and its body blanked.
                 var start = i;
+                var written = code.Length;
                 var verbatim = false;
                 while (i < source.Length && (source[i] == '$' || source[i] == '@'))
                 {
@@ -122,6 +139,7 @@ namespace Heron.Core
                         code.Append(source[i] == '\n' ? '\n' : ' ');
                         i++;
                     }
+                    if (keepStrings) Restore(code, written, source, start, i);
                     continue;
                 }
                 i = start;
@@ -137,6 +155,7 @@ namespace Heron.Core
                         i++;
                     }
                     if (i < source.Length && source[i] == '\'') { code.Append(' '); i++; }
+                    if (keepStrings) Restore(code, written, source, start, i);
                     continue;
                 }
 
@@ -144,6 +163,12 @@ namespace Heron.Core
                 i++;
             }
             return code.ToString();
+        }
+
+        private static void Restore(StringBuilder code, int written, string source, int start, int end)
+        {
+            code.Length = written;
+            code.Append(source, start, Math.Min(end, source.Length) - start);
         }
     }
 }

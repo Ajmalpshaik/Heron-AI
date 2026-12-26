@@ -1,7 +1,7 @@
 # Can this model be given a lid at all. 2026-09-19.
 #
-#     python tools/batch-prove.py tools/jobs/test-projject-roof-2026-09-19.yaml --dry-run --session 36216
-#     python tools/batch-prove.py tools/jobs/test-projject-roof-2026-09-19.yaml --session 36216
+#     python tools/batch-prove.py tools/jobs/archive/test-projject-roof-2026-09-19.yaml --dry-run --session 36216
+#     python tools/batch-prove.py tools/jobs/archive/test-projject-roof-2026-09-19.yaml --session 36216
 #
 # --session 36216 IS NOT OPTIONAL. It is the only Revit connected right now,
 # and a job file carrying a stale session id is a MODIFY batch aimed at

@@ -2,8 +2,8 @@
 # written 2026-10-15 for FRAGMENT-ISSUES row 5b-480 - NEEDS-CHECKING Group ED,
 # row ED2. NOT RUN on the arranged model below.
 #
-#     python tools/batch-prove.py tools/jobs/audit-view-filters-every-filter-2026-10-15.yaml --dry-run
-#     python tools/batch-prove.py tools/jobs/audit-view-filters-every-filter-2026-10-15.yaml
+#     python tools/batch-prove.py tools/jobs/archive/audit-view-filters-every-filter-2026-10-15.yaml --dry-run
+#     python tools/batch-prove.py tools/jobs/archive/audit-view-filters-every-filter-2026-10-15.yaml
 #
 # WHAT VERSION 2 CHANGED. `everyFilter` true leaves `filterList`: every filter
 # on the view in priority order, each with Enable Filter (2021 and later),

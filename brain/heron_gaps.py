@@ -184,6 +184,144 @@ CORRECT_REFUSALS = {
         "asked to delete a Revit link, which Heron does not do from a chat",
     "undo_refused":
         "asked to undo when Heron's change was no longer the last one",
+    # EVERY OTHER REFUSAL THE ADD-IN SENDS, since 2026-12-26. Until then most of
+    # its codes were in no list, and a rightly refused request read as one nobody
+    # had looked at.
+    # tests/test_gaps.py reads the codes out of the C# and fails on the next one.
+    # A REQUEST THAT COULD NOT BE CARRIED OUT AS IT WAS ASKED - the name, the side,
+    # the ids or the values did not say one thing that is there.
+    "ambiguous_view":
+        "more than one view has the name it was given, and picking one would be a guess",
+    "no_such_view":
+        "no view in that model has the name it was given",
+    "no_such_elements":
+        "none of the element ids it was given is in the model",
+    "bad_side":
+        "the side it was asked to look from is not one there is",
+    "side_without_elements":
+        "a side was given with no elements to turn a view round",
+    "both_given":
+        "two different things to picture were asked for at once",
+    "ambiguous_request":
+        "element ids and a category were both given, which are two requests",
+    "bad_distance":
+        "the distance it was given could not be read",
+    "bad_ids":
+        "the element ids it was given could not be read",
+    "bad_region":
+        "the region it was given could not be read",
+    "no_category":
+        "no category was given",
+    "no_distance":
+        "no distance was given",
+    "zero_distance":
+        "asked to move by nothing at all",
+    "request_too_long":
+        "the request was longer than Heron reads in one go",
+    "picture_too_large":
+        "the picture was larger than can be handed to the chat - a smaller one fits",
+    "reply_too_large":
+        "the answer was larger than can be handed to the chat - asking for less fits",
+    # WHAT IS CARRIED FROM ONE TOOL TO THE NEXT was not what this one expects.
+    # Binding it anyway is how a job acts on elements nobody chose.
+    "chain_empty":
+        "it works on what an earlier tool found, and nothing was carried to it",
+    "chain_mismatch":
+        "what was carried to it was left by a different tool",
+    "chain_inputs_differ":
+        "what was carried to it was found with other values than it was asked for",
+    "chain_taken_back":
+        "what was carried to it was left by a run that was taken back",
+    "chain_contradiction":
+        "it was asked to clear what is carried and to work from it, both at once",
+    # NOTHING THERE TO DO IT TO, or Revit has no way to do it in that view.
+    "no_view":
+        "Revit had no view in front to work in",
+    "no_view_to_move_in":
+        "nothing was selected, and the view in front cannot list elements",
+    "not_a_plan":
+        "a region is pictured from a plan, an elevation or a section",
+    "not_printable":
+        "that view is a template, or a kind Revit cannot make a picture of",
+    "not_this_view":
+        "the view in front has no temporary hide or isolate",
+    "cannot_copy_plan":
+        "Revit will not copy that plan, and Heron pictures a region from a copy only",
+    "no_isometric_type":
+        "the model has no 3D view type to picture elements from",
+    "nothing_selected_to_move":
+        "nothing selected was of the kind it was asked to move",
+    "nothing_to_move":
+        "there was nothing there to move",
+    "nothing_to_frame":
+        "none of those elements has a size a view can be framed round",
+    "nothing_to_hide":
+        "nothing was named to hide",
+    "nothing_to_isolate":
+        "nothing was named to isolate",
+    "nothing_to_show":
+        "none of the change's elements is in the model any more",
+    # THE MODELLER'S OWN WORD, or a limit Heron keeps for him.
+    "no_preview":
+        "there was nothing waiting to be approved",
+    "wrong_preview":
+        "the approval was not for the change Heron was holding",
+    "ask_needs_change_path":
+        "Keep or Discard is offered for a change to the model only",
+    "ask_needs_model_in_front":
+        "the model was not the one in front, so the change could not be seen before "
+        "keeping it",
+    "waits_on_change_path":
+        "a tool that waits for a click was asked for as a change",
+    "awaiting_click":
+        "the modeller had not clicked in Revit yet when Heron stopped waiting",
+    "awaiting_close_answer":
+        "the modeller had not answered the box about closing a model yet when Heron "
+        "stopped waiting",
+    "awaiting_delete_answer":
+        "the modeller had not answered the delete box yet when Heron stopped waiting",
+    "awaiting_modeller":
+        "the modeller had not chosen Keep or Discard yet when Heron stopped waiting",
+    "still_running":
+        "Revit was still working when Heron stopped waiting - how it ended is on a line "
+        "of its own",
+    "delete_cannot_discard":
+        "it would have deleted something a Discard may not bring back",
+    "delete_in_publish":
+        "an export, save or sync that also deletes cannot be shown to the modeller "
+        "first",
+    "delete_set_changed":
+        "it would have deleted other elements than the modeller was shown",
+    "delete_too_late":
+        "the delete box was answered after Heron had stopped waiting",
+    "link_delete_rolled_back":
+        "it would have deleted a Revit link, which Heron does not do from a chat",
+    "document_other_file":
+        "the file in front was another copy of the approved model",
+    "dialog_refused":
+        "Revit asked something part way, and Heron does not answer for the modeller",
+    "run_guard":
+        "it tried to save, export or start a file, which its kind of job may not",
+    "posts_heron_command":
+        "it would have pressed one of Heron's own buttons, which only a person presses",
+    "setup_refused":
+        "a step of the change found the model was not as expected, so none of it was "
+        "kept",
+    # NOTHING WAS SENT, or not to that Revit.
+    "not_ready":
+        "Heron had not finished starting in Revit",
+    "unauthorized":
+        "that Revit had been started again since the chat last spoke to it",
+    "undo_pending":
+        "Revit had not run the last Undo yet",
+    "pane_only":
+        "only the button on Heron's Activity pane sends that",
+    "stop_unnamed":
+        "a stop that did not say which Revit it was for",
+    "stop_wrong_session":
+        "a stop meant for another Revit",
+    "revit_busy_keep_box_open":
+        "Revit was showing a Keep or Discard box, and nothing is sent behind it",
 }
 
 #: What a row is judged as when its line says Revit itself refused the change
@@ -192,6 +330,12 @@ BY_REVIT = "refused_by_revit"
 CORRECT_REFUSALS[BY_REVIT] = (
     "Revit itself would not keep the change, so it was rolled back - the model's rules, "
     "not a fault in Heron")
+
+#: And when the tool itself refused, in its own words (issue #2266). Its code is
+#: `fragment_threw`, the one a crash carries.
+BY_TOOL = "refused_by_tool"
+CORRECT_REFUSALS[BY_TOOL] = (
+    "the tool itself said no and gave its reason, and nothing was kept - not a crash")
 
 #: And when it says nobody refused it: something went wrong part way.
 WENT_WRONG = "went_wrong_part_way"
@@ -212,6 +356,24 @@ DEFECTS = {
         "the tool opens a Revit transaction its card does not say it opens",
     "ran_too_long":
         "the tool ran past Heron's time limit and was stopped",
+    "handler_failed":
+        "something in Heron itself broke while the request was being answered",
+    "raise_failed":
+        "the request could not be handed to Revit, so nothing ran",
+    "script_options":
+        "Heron could not set up its C# compiler, so no tool could run",
+    "no_source":
+        "the request reached Revit without the tool's C# - a fault in what sent it",
+    "setup_no_source":
+        "a setup step reached Revit without its C# - a fault in what sent it",
+    "read_changed_model":
+        "a tool that says it only reads changed the model",
+    "changed_outside_group":
+        "a tool changed the model it said it would leave alone",
+    "changed_other_model":
+        "a tool changed another open model, which Heron cannot take back",
+    "unknown_category":
+        "asked for a category Heron does not know yet",
 }
 
 # NEITHER A GAP NOR A REFUSAL HERON CHOSE, and the trail cannot say which
@@ -221,11 +383,45 @@ DEFECTS = {
 # as a gap it sent somebody to fix a tool that had rolled back as it should;
 # counted as a correct refusal it would hide a real fault. So it stands on a
 # line of its own - FOR A LINE THAT DOES NOT SAY. The add-in writes `refusedBy`
-# since 2026-12-26, "revit" or "nobody", and `judged_as` reads it.
+# since 2026-12-26, "revit", "tool" or "nobody", and `judged_as` reads it.
 UNSURE = {
     "operation_failed":
         "the job stopped in Revit - Revit may have refused to keep the change, or "
         "Heron may have gone wrong; the record does not say which",
+    # The same doubt under other names: Heron asked Revit for something and it
+    # did not happen, or could not be checked.
+    "move_failed":
+        "a move was undone part way - Revit may have refused it, or Heron may have gone "
+        "wrong",
+    "hide_failed":
+        "the temporary hide did not take - Revit may have refused it, or Heron may have "
+        "gone wrong",
+    "isolate_failed":
+        "the temporary isolate did not take - Revit may have refused it, or Heron may "
+        "have gone wrong",
+    "reset_failed":
+        "the temporary hide or isolate did not end - Revit may have refused, or Heron "
+        "may have gone wrong",
+    "capture_failed":
+        "the picture was not made - Revit may have refused it, or Heron may have gone "
+        "wrong",
+    # Its two causes are of two kinds: nothing was selected, which is a correct
+    # no, or the step does not compile, which is a fault.
+    "setup_failed":
+        "a step that prepares the change did not run - it was not given what it needs, "
+        "or it did not compile; the record does not say which",
+    "worksets_unreadable":
+        "the worksets could not be listed - Revit may have refused, or Heron may have "
+        "gone wrong",
+    "read_unverified":
+        "the model was closed before Heron could check that a read had left it alone",
+    "dialog_unconfirmed":
+        "Revit asked something part way, and did not confirm that the change was undone",
+    "delete_not_measured":
+        "what it would delete could not be counted, so nothing was kept",
+    "delete_not_shown":
+        "what it would delete was counted, and Revit did not confirm that the count was "
+        "undone",
 }
 
 
@@ -411,6 +607,8 @@ def judged_as(row):
     by = row.get("refusedBy")
     if by == "revit":
         return BY_REVIT
+    if by == "tool":
+        return BY_TOOL
     if by == "nobody" and code in UNSURE:
         return WENT_WRONG
     return code

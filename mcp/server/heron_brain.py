@@ -186,16 +186,6 @@ _STORE_HOLDING = threading.Event()
 STORE_HOLD_WAIT_S = 5
 
 
-def _on_main_branch(root):
-    """True when `root` is a checkout of branch main, or has no git at all.
-
-    heron_scope.on_main_branch()'s answer. It was written here and moved
-    there on 2026-10-09, so that the rule below has one home the store
-    checkers in tools/ can reach too (row 5b-233).
-    """
-    return _brain()[0].on_main_branch(root)
-
-
 def _store_warm_allowed():
     """May the store be prepared before anybody asks? See _PREPARING above.
 

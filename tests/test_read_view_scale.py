@@ -99,7 +99,7 @@ palette, that a sheet and a perspective are told apart in Revit, which
 parameter a template's include list carries for View Scale (and on 2027
 whether it is one of the two that release adds), and what Revit's view title
 prints are NEEDS REAL REVIT - the proof plan is
-tools/jobs/read-view-scale-project1-2026-10-09.yaml. A green run here means
+tools/jobs/archive/read-view-scale-project1-2026-10-09.yaml. A green run here means
 the rules are written, not that they have been seen to work.
 """
 

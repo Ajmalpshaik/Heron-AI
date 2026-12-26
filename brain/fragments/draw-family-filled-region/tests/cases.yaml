@@ -103,6 +103,20 @@ negative:
       version 3 refused it; the second refused, nothing drawn - "its three
       points are in a line"
 
+  # VERSION 5 (2026-12-26, 5b-2360) - a last corner taken to the first is said.
+  # NOT RUN in any Revit. Version 4 drew the first the same and said nothing.
+  - given: VERSION 5. shapes "0,0; 100,0; 100,50; 0,50; 0.5,0"
+    expect: >
+      DRAWN, 1 loop and 300 mm of boundary, and a finding: "Its last end was
+      written at 0.5,0, 0.5 mm from the first corner ... so it was taken to the
+      first corner"
+  - given: VERSION 5. the same with the last corner 0,0, then with it left out
+    expect: the same region each time, and NOTHING said about a last end
+  - given: VERSION 5. shapes "0,0; 100,0; 0.5,0"
+    expect: >
+      refused, nothing drawn - 2 sides, and after it that the last end was taken
+      to the first corner
+
 second_route:
   - >
       The Family Editor: select the region and read its type in Properties;

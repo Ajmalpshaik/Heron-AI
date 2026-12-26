@@ -5,7 +5,9 @@ heron-since: 0.1.0
 heron-layer: brain
 
 id: FRG-MEP-067
-semantic-identity: "create a new panel schedule view for each distribution board that has none yet"
+# "These" since 2026-12-26 (row 5b-2370): "for each distribution board that has
+# none yet" ran at once on the boards selected and on no other.
+semantic-identity: "create a new panel schedule view for these distribution boards, one for a board that has none yet"
 kind: action
 domain: revit.mep
 capability: CREATE_PANEL_SCHEDULES

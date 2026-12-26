@@ -614,6 +614,20 @@ def outside_stands():
           and "Revit itself" not in analyse(dict(refusal, refusedByRevit="yes"), writes=True).reason,
           "one that does not say - an older add-in, or a fault in Heron - reads as before")
 
+    # ISSUE #2266: and `fragment_threw` is what a tool's own refusal answers.
+    refusal = {"ok": False, "error": "fragment_threw", "message": "'find-x' refused: 600 mm is too far."}
+    for writes in (True, False):
+        plain = analyse(refusal, writes=writes)
+        tool = analyse(dict(refusal, refusedByTool=True), writes=writes)
+        check("the tool itself refused" in tool.reason and "threw" not in tool.reason
+              and getattr(tool, "refused_by_tool", None) is True
+              and (tool.outcome, tool.next_step, tool.message)
+              == (plain.outcome, plain.next_step, plain.message),
+              "a tool's own refusal says so in its reason, and ends exactly as it did before")
+        check("threw" in plain.reason and getattr(plain, "refused_by_tool", "absent") is None
+              and "threw" in analyse(dict(refusal, refusedByTool="yes"), writes=writes).reason,
+              "one that does not say - an older add-in, or a crash - reads as a crash")
+
     word, says = ended(dict(stopped, rolledBack=True, rollbackReported=True))
     check(word == "ROLLED BACK" and says is not None and says == held_words
           and "still stands" in says and "rollback held" in says

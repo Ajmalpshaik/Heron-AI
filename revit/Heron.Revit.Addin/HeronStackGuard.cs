@@ -6,6 +6,8 @@
 // See docs/29-metadata-standard.md
 
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -79,6 +81,26 @@ namespace Heron.Revit.Addin
     /// entry check. What stays unchecked is what stays unguarded above - an
     /// expression-bodied lambda, and so every LINQ query - and a loop made
     /// with goto, which no fragment writes today.
+    ///
+    /// AND IT MARKS A TOOL'S OWN REFUSAL, since 2026-12-26 (issue #2266). A
+    /// tool that stops on purpose throws InvalidOperationException with plain
+    /// words, and .NET and Revit throw the same type of their own accord, so
+    /// once it is caught nothing on it says which it was. Here it can be
+    /// said for certain, because here is where the tool's own text is: the
+    /// one `throw new InvalidOperationException("...")` that the tool wrote
+    /// is given a mark in the exception's own Data, and nothing else is.
+    /// HeronToolRefusal reads it. WITHOUT THE MARK IT IS A FAULT, so whatever
+    /// this misses is told as a crash and never the other way about - see
+    /// Refusals for what it leaves unmarked on purpose.
+    ///
+    /// AND IT CHECKS A RIBBON COMMAND'S NAME AS IT IS USED (issue #2254). A
+    /// tool may post any button's command but Heron's own, and a name kept in
+    /// a variable is only known while the tool runs - so every name handed to
+    /// RevitCommandId.LookupCommandId goes through one plain expression first,
+    /// which stops the tool when it is Heron's and hands on any other name as
+    /// it was. HeronOwnButtons.PressesHeron reads the text this makes, before
+    /// anything is compiled: a call it finds without the check is refused, so
+    /// a tool this could not rewrite does not get past.
     /// </summary>
     internal sealed class HeronStackGuard : CSharpSyntaxRewriter
     {
@@ -97,6 +119,65 @@ namespace Heron.Revit.Addin
         /// </summary>
         private const string ClockText =
             "global::Heron.Revit.Addin.HeronRunClock.Check();";
+
+        /// <summary>
+        /// The mark, as the initializer of the exception the tool makes. The
+        /// type thrown is unchanged, so a tool's own catch still meets it, and
+        /// a `throw;` further out still carries it. The key is
+        /// HeronToolRefusal.Key: this file is built into Heron.Scripting too,
+        /// which links no third file, so tests/Heron.StackGuard.TestHost holds
+        /// the two together.
+        /// </summary>
+        private const string MarkText =
+            "new object() { Data = { [\"Heron.ToolRefusal\"] = true } }";
+
+        /// <summary>
+        /// The check on a ribbon command's name, with the name to follow in
+        /// brackets. Everything in it is written in full, so it needs no using
+        /// and no reference a tool has not got, and what it throws carries the
+        /// mark above: the tool is refused, it did not crash. The same text as
+        /// HeronOwnButtons.CheckedName, and OwnText the same as its OwnMark -
+        /// tests/Heron.StackGuard.TestHost puts the two classes together.
+        /// </summary>
+        private const string CheckText =
+            "((global::System.Func<string, string>)(heronName => heronName != null"
+            + " && heronName.IndexOf(\"Heron\", global::System.StringComparison.OrdinalIgnoreCase) >= 0"
+            + " ? throw new global::System.InvalidOperationException(\"This tool would press one of"
+            + " Heron's own ribbon buttons, and only a person presses those.\")"
+            + " { Data = { [\"Heron.ToolRefusal\"] = true } } : heronName))";
+
+        private const string Finds = "LookupCommandId";
+
+        /// <summary>Put after the word where it is the tool's own name for something, or in code this release leaves out.</summary>
+        private const string OwnText = "/*Heron: not Revit's*/";
+
+        private readonly HashSet<int> _refusals;   // where each one starts
+        private readonly bool _finds;              // the word is in the tool at all
+        private readonly bool _namesItsOwn;        // the tool declares something by that name
+        private readonly HashSet<string> _revits = new HashSet<string>(StringComparer.Ordinal) { "RevitCommandId" };
+        private readonly bool _bareIsRevits;
+
+        private HeronStackGuard(SyntaxNode root)
+        {
+            _refusals = Refusals.In(root);
+            var words = root.DescendantTokens().Where(IsFinds).ToList();
+            _finds = words.Count > 0 || root.ToFullString().Contains(Finds);
+            _namesItsOwn = words.Any(Declares);
+            if (!_namesItsOwn) return;
+
+            foreach (var one in root.DescendantNodes().OfType<UsingDirectiveSyntax>())
+            {
+                if (one.Name == null || !one.Name.ToString().EndsWith("RevitCommandId", StringComparison.Ordinal)) continue;
+                if (one.Alias != null) _revits.Add(one.Alias.Name.Identifier.ValueText);
+                if (one.StaticKeyword.IsKind(SyntaxKind.StaticKeyword)) _bareIsRevits = true;
+            }
+        }
+
+        private static InitializerExpressionSyntax Mark()
+        {
+            return ((ObjectCreationExpressionSyntax)SyntaxFactory.ParseExpression(MarkText))
+                .Initializer.WithLeadingTrivia().WithTrailingTrivia();
+        }
 
         private static StatementSyntax Guard()
         {
@@ -135,7 +216,8 @@ namespace Heron.Revit.Addin
                 if (tree.GetDiagnostics().GetEnumerator().MoveNext())
                     return source;
 
-                var rewritten = new HeronStackGuard().Visit(tree.GetRoot());
+                var root = tree.GetRoot();
+                var rewritten = new HeronStackGuard(root).Visit(root);
                 return rewritten == null ? source : rewritten.ToFullString();
             }
             catch (Exception)
@@ -286,6 +368,461 @@ namespace Heron.Revit.Addin
         {
             var visited = (DoStatementSyntax)base.VisitDoStatement(node);
             return visited.WithStatement(Checked(visited.Statement));
+        }
+
+        // ---- the tool's own refusal, marked (issue #2266)
+
+        public override SyntaxNode VisitObjectCreationExpression(
+            ObjectCreationExpressionSyntax node)
+        {
+            var visited = (ObjectCreationExpressionSyntax)
+                base.VisitObjectCreationExpression(node);
+            if (!_refusals.Contains(node.SpanStart)) return visited;
+
+            // The line ending after the closing bracket, if there is one, goes
+            // after the mark: nothing moves line.
+            var arguments = visited.ArgumentList;
+            return visited
+                .WithArgumentList(arguments.WithTrailingTrivia())
+                .WithInitializer(Mark().WithTrailingTrivia(arguments.GetTrailingTrivia()));
+        }
+
+        // ---- the name of a ribbon button's command (issue #2254)
+
+        private static bool IsFinds(SyntaxToken token)
+        {
+            return token.IsKind(SyntaxKind.IdentifierToken) && token.ValueText == Finds;
+        }
+
+        /// <summary>A method, a variable, a parameter, a member the tool itself gives this name.</summary>
+        private static bool Declares(SyntaxToken token)
+        {
+            var name = token.Parent as IdentifierNameSyntax;
+            return name == null || name.Parent is NameColonSyntax || name.Parent is NameEqualsSyntax;
+        }
+
+        /// <summary>
+        /// Whether this is Revit's call. IT IS, UNLESS THE TOOL SAYS OTHERWISE -
+        /// by declaring the name itself, or by using it as Revit's cannot be.
+        /// </summary>
+        private bool IsRevits(IdentifierNameSyntax name)
+        {
+            if (Declares(name.Identifier) || name.Parent is MemberBindingExpressionSyntax) return false;
+
+            var member = name.Parent as MemberAccessExpressionSyntax;
+            if (member != null && member.Name != name) member = null;
+            var whole = Outside(member ?? (ExpressionSyntax)name);
+            var assigned = whole.Parent as AssignmentExpressionSyntax;
+            if (assigned != null && assigned.Left == whole) return false;
+            var call = whole.Parent as InvocationExpressionSyntax;
+            if (call != null && call.Expression == whole
+                && (call.ArgumentList.Arguments.Count != 1
+                    || !call.ArgumentList.Arguments[0].RefKindKeyword.IsKind(SyntaxKind.None))) return false;
+
+            if (!_namesItsOwn) return true;
+            if (member == null) return _bareIsRevits;
+            var on = member.Expression.DescendantNodesAndSelf().OfType<SimpleNameSyntax>().LastOrDefault();
+            return on != null && _revits.Contains(on.Identifier.ValueText);
+        }
+
+        private static ExpressionSyntax Outside(ExpressionSyntax expression)
+        {
+            while (expression.Parent is ParenthesizedExpressionSyntax) expression = (ExpressionSyntax)expression.Parent;
+            return expression;
+        }
+
+        /// <summary>The name an expression is, or ends in, when that is the call's.</summary>
+        private static IdentifierNameSyntax FindsIn(ExpressionSyntax expression)
+        {
+            while (expression is ParenthesizedExpressionSyntax)
+                expression = ((ParenthesizedExpressionSyntax)expression).Expression;
+            var member = expression as MemberAccessExpressionSyntax;
+            var name = (member == null ? expression : member.Name) as IdentifierNameSyntax;
+            return name != null && IsFinds(name.Identifier) ? name : null;
+        }
+
+        /// <summary>`name` put through the check. Its comments and line endings stay round it.</summary>
+        private static ExpressionSyntax CheckedName(ExpressionSyntax name)
+        {
+            return SyntaxFactory.InvocationExpression(
+                    SyntaxFactory.ParseExpression(CheckText).WithLeadingTrivia(name.GetLeadingTrivia()),
+                    SyntaxFactory.ArgumentList(SyntaxFactory.SingletonSeparatedList(
+                        SyntaxFactory.Argument(name.WithLeadingTrivia()))));
+        }
+
+        public override SyntaxNode VisitInvocationExpression(InvocationExpressionSyntax node)
+        {
+            var visited = (InvocationExpressionSyntax)base.VisitInvocationExpression(node);
+            if (!_finds) return visited;
+            var name = FindsIn(node.Expression);
+            if (name == null || !IsRevits(name)) return visited;
+
+            var given = visited.ArgumentList.Arguments[0];
+            return visited.WithArgumentList(visited.ArgumentList.WithArguments(
+                SyntaxFactory.SingletonSeparatedList(given.WithExpression(CheckedName(given.Expression)))));
+        }
+
+        /// <summary>
+        /// The call handed on as it is - `names.Select(RevitCommandId.LookupCommandId)` -
+        /// becomes a lambda that checks and then makes the same call. Not inside
+        /// `nameof`, where a lambda cannot stand: that one stays without the
+        /// check, and so is refused.
+        /// </summary>
+        private SyntaxNode HandedOn(ExpressionSyntax node, SyntaxNode visited)
+        {
+            if (!_finds) return visited;
+            var name = FindsIn(node);
+            if (name == null || !IsRevits(name)) return visited;
+            var whole = Outside(node);
+            var call = whole.Parent as InvocationExpressionSyntax;
+            if (call != null && call.Expression == whole) return visited;
+            var asked = whole.Parent is ArgumentSyntax ? whole.Parent.Parent.Parent as InvocationExpressionSyntax : null;
+            if (asked != null && asked.Expression.ToString() == "nameof") return visited;
+
+            var lambda = SyntaxFactory.ParseExpression("((string heronGiven) => heronCall(" + CheckText + "(heronGiven)))");
+            var stands = lambda.DescendantNodes().OfType<IdentifierNameSyntax>()
+                .First(n => n.Identifier.ValueText == "heronCall");
+            return lambda.ReplaceNode(stands, visited.WithoutTrivia())
+                .WithLeadingTrivia(visited.GetLeadingTrivia()).WithTrailingTrivia(visited.GetTrailingTrivia());
+        }
+
+        public override SyntaxNode VisitMemberAccessExpression(MemberAccessExpressionSyntax node)
+        {
+            return HandedOn(node, base.VisitMemberAccessExpression(node));
+        }
+
+        public override SyntaxNode VisitIdentifierName(IdentifierNameSyntax node)
+        {
+            var visited = base.VisitIdentifierName(node);
+            var member = node.Parent as MemberAccessExpressionSyntax;
+            return member != null && member.Name == node ? visited : HandedOn(node, visited);
+        }
+
+        public override SyntaxToken VisitToken(SyntaxToken token)
+        {
+            var visited = base.VisitToken(token);
+            if (!_finds || !IsFinds(token)) return visited;
+            var name = token.Parent as IdentifierNameSyntax;
+            if (name != null && IsRevits(name)) return visited;
+            return visited.WithTrailingTrivia(visited.TrailingTrivia.Insert(0, SyntaxFactory.Comment(OwnText)));
+        }
+
+        /// <summary>The `#if` branch this release leaves out is not compiled, so it finds nothing.</summary>
+        public override SyntaxTrivia VisitTrivia(SyntaxTrivia trivia)
+        {
+            return _finds && trivia.IsKind(SyntaxKind.DisabledTextTrivia)
+                ? SyntaxFactory.DisabledText(trivia.ToFullString().Replace(Finds, Finds + OwnText))
+                : base.VisitTrivia(trivia);
+        }
+
+        /// <summary>
+        /// Which `throw new InvalidOperationException("...")` in a tool are
+        /// certainly the tool's own decision to stop.
+        ///
+        /// ONLY WHAT IS CERTAIN. A tool that catches a crash and throws a
+        /// sentence of its own over it - "Revit refused this: " and whatever
+        /// it caught - must not make a crash read as a refusal, so these are
+        /// left unmarked and stay a fault:
+        ///
+        ///   - one thrown inside a catch, or in a helper a catch calls;
+        ///   - one whose sentence holds anything that came from a caught
+        ///     exception, however many names it went through;
+        ///   - one whose sentence, or a question round it, reads something a
+        ///     catch set, however many names on - "it failed" kept in a flag
+        ///     and thrown further down, or left standing after `if (fine) return;`
+        ///   - one with an inner exception, no sentence, or an initializer of
+        ///     its own.
+        ///
+        /// Names are matched as names, whatever their scope, which can only
+        /// leave more unmarked. What it cannot see is a tool that swallows a
+        /// crash in an empty catch and later stops over what is then missing:
+        /// nothing in the tool says so.
+        /// </summary>
+        private sealed class Refusals
+        {
+            private static readonly HashSet<string> Fills = new HashSet<string>(StringComparer.Ordinal)
+            {
+                "Add", "AddRange", "Append", "AppendLine", "AppendFormat", "Insert",
+                "Enqueue", "Push", "UnionWith",
+            };
+
+            private readonly SyntaxNode _root;
+
+            // Holds something of a caught exception; set by a catch; called from one.
+            private readonly HashSet<string> _carries = new HashSet<string>(StringComparer.Ordinal);
+            private readonly HashSet<string> _set = new HashSet<string>(StringComparer.Ordinal);
+            private readonly HashSet<string> _called = new HashSet<string>(StringComparer.Ordinal);
+
+            private Refusals(SyntaxNode root)
+            {
+                _root = root;
+            }
+
+            internal static HashSet<int> In(SyntaxNode root)
+            {
+                var own = new HashSet<int>();
+                var made = root.DescendantNodes().OfType<ObjectCreationExpressionSyntax>()
+                    .Where(IsPlainThrow).ToList();
+                if (made.Count == 0) return own;
+
+                var reads = new Refusals(root);
+                reads.ReadCatches();
+                foreach (var one in made)
+                    if (reads.IsOwn(one)) own.Add(one.SpanStart);
+                return own;
+            }
+
+            /// <summary>`throw new InvalidOperationException(one argument)`, and nothing more.</summary>
+            private static bool IsPlainThrow(ObjectCreationExpressionSyntax made)
+            {
+                if (!(made.Parent is ThrowStatementSyntax || made.Parent is ThrowExpressionSyntax)) return false;
+                if (made.Initializer != null || made.ArgumentList == null
+                    || made.ArgumentList.Arguments.Count != 1) return false;
+                var type = string.Concat(made.Type.DescendantTokens().Select(t => t.Text));
+                return type == "InvalidOperationException" || type == "System.InvalidOperationException"
+                    || type == "global::System.InvalidOperationException";
+            }
+
+            private bool IsOwn(ObjectCreationExpressionSyntax made)
+            {
+                var sentence = made.ArgumentList;
+                if (Names(sentence, _carries) || Names(sentence, _set)) return false;
+
+                foreach (var above in made.Ancestors())
+                {
+                    if (above is CatchClauseSyntax) return false;
+                    var function = NameOf(above);
+                    if (function != null && _called.Contains(function)) return false;
+                    if (Reads(QuestionOf(above)) || LeftBefore(above)) return false;
+                }
+                return true;
+            }
+
+            private bool Reads(SyntaxNode asked)
+            {
+                return asked != null && (Names(asked, _set) || Names(asked, _carries));
+            }
+
+            /// <summary>What decides whether the inside of this node runs, or null.</summary>
+            private static SyntaxNode QuestionOf(SyntaxNode node)
+            {
+                var asks = node as IfStatementSyntax;
+                if (asks != null) return asks.Condition;
+                var either = node as ConditionalExpressionSyntax;
+                if (either != null) return either.Condition;
+                var orElse = node as BinaryExpressionSyntax;
+                if (orElse != null) return orElse.Left;
+                var goesOn = node as WhileStatementSyntax;
+                if (goesOn != null) return goesOn.Condition;
+                var counts = node as ForStatementSyntax;
+                if (counts != null) return counts.Condition;
+                var each = node as ForEachStatementSyntax;
+                if (each != null) return each.Expression;
+                var picks = node as SwitchStatementSyntax;
+                if (picks != null) return picks.Expression;
+                var picked = node as SwitchExpressionSyntax;
+                return picked == null ? null : picked.GoverningExpression;
+            }
+
+            /// <summary>An `if` before this one, over something a catch set, that leaves: what follows it answers it.</summary>
+            private bool LeftBefore(SyntaxNode node)
+            {
+                if (!(node is StatementSyntax || node is GlobalStatementSyntax) || node.Parent == null) return false;
+                foreach (var before in node.Parent.ChildNodes())
+                {
+                    if (before == node) return false;
+                    var global = before as GlobalStatementSyntax;
+                    var asks = (global == null ? before : global.Statement) as IfStatementSyntax;
+                    if (asks != null && Reads(asks.Condition) && asks.DescendantNodes().Any(n =>
+                            n is ReturnStatementSyntax || n is BreakStatementSyntax
+                            || n is ContinueStatementSyntax || n is GotoStatementSyntax)) return true;
+                }
+                return false;
+            }
+
+            private void ReadCatches()
+            {
+                var catches = _root.DescendantNodes().OfType<CatchClauseSyntax>().ToList();
+                foreach (var one in catches)
+                {
+                    if (one.Declaration != null && one.Declaration.Identifier.ValueText.Length > 0)
+                        _carries.Add(one.Declaration.Identifier.ValueText);
+                    foreach (var node in one.DescendantNodes())
+                    {
+                        Filled(node, _set);
+                        var call = node as InvocationExpressionSyntax;
+                        var called = call == null ? null : call.Expression as IdentifierNameSyntax;
+                        if (called != null) _called.Add(called.Identifier.ValueText);
+                    }
+                }
+                // A helper handed the exception itself.
+                foreach (var parameter in _root.DescendantNodes().OfType<ParameterSyntax>())
+                    if (parameter.Type != null
+                        && parameter.Type.ToString().TrimEnd('?').EndsWith("Exception", StringComparison.Ordinal))
+                        _carries.Add(parameter.Identifier.ValueText);
+
+                // Followed until nothing new turns up: a helper's helper, and a
+                // name filled from a name.
+                int before;
+                do
+                {
+                    before = _carries.Count + _set.Count + _called.Count;
+                    foreach (var node in _root.DescendantNodes())
+                    {
+                        Follow(node, _carries);
+                        FollowFlag(node);
+                    }
+                }
+                while (_carries.Count + _set.Count + _called.Count > before);
+            }
+
+            /// <summary>
+            /// A flag under another name: `var stop = broke;`, `ok = ok &amp;&amp; !broke;`.
+            /// Not a value worked out from one - a count a catch added to, a
+            /// list it filled - which goes on being the tool's own business.
+            /// </summary>
+            private void FollowFlag(SyntaxNode node)
+            {
+                var declared = node as VariableDeclaratorSyntax;
+                var assigned = node as AssignmentExpressionSyntax;
+                var value = declared != null ? (declared.Initializer == null ? null : declared.Initializer.Value)
+                          : assigned != null ? assigned.Right : null;
+                if (value == null || !Names(value, _set)) return;
+                if (value.DescendantNodesAndSelf().Any(n => n is InvocationExpressionSyntax
+                        || n is ObjectCreationExpressionSyntax || n is AnonymousFunctionExpressionSyntax)) return;
+                if (declared != null) _set.Add(declared.Identifier.ValueText);
+                else Filled(assigned, _set);
+            }
+
+            private void Follow(SyntaxNode node, HashSet<string> names)
+            {
+                var declared = node as VariableDeclaratorSyntax;
+                if (declared != null)
+                {
+                    if (declared.Initializer != null && !(declared.Initializer.Value is AnonymousFunctionExpressionSyntax)
+                        && Names(declared.Initializer, names))
+                        names.Add(declared.Identifier.ValueText);
+                    return;
+                }
+                var each = node as ForEachStatementSyntax;
+                if (each != null)
+                {
+                    if (Names(each.Expression, names)) names.Add(each.Identifier.ValueText);
+                    return;
+                }
+                var assigned = node as AssignmentExpressionSyntax;
+                if (assigned != null)
+                {
+                    if (!(assigned.Right is AnonymousFunctionExpressionSyntax) && Names(assigned.Right, names))
+                        Filled(assigned, names);
+                    return;
+                }
+
+                var call = node as InvocationExpressionSyntax;
+                if (call == null) return;
+                if (Names(call.ArgumentList, names)) Filled(call, names);
+                var name = call.Expression as IdentifierNameSyntax;
+                if (name == null) return;
+
+                var helper = name.Identifier.ValueText;
+                if (call.Ancestors().Any(a => { var f = NameOf(a); return f != null && _called.Contains(f); }))
+                    _called.Add(helper);
+                for (var i = 0; i < call.ArgumentList.Arguments.Count; i++)
+                    if (Names(call.ArgumentList.Arguments[i], names))
+                        foreach (var function in _root.DescendantNodes().Where(f => NameOf(f) == helper))
+                        {
+                            var parameters = ParametersOf(function);
+                            if (i < parameters.Count) names.Add(parameters[i]);
+                        }
+            }
+
+            /// <summary>The name a node puts something into, if it does.</summary>
+            private static void Filled(SyntaxNode node, HashSet<string> into)
+            {
+                ExpressionSyntax target = null;
+                var assigned = node as AssignmentExpressionSyntax;
+                var before = node as PrefixUnaryExpressionSyntax;
+                var after = node as PostfixUnaryExpressionSyntax;
+                var argument = node as ArgumentSyntax;
+                var call = node as InvocationExpressionSyntax;
+                if (assigned != null) target = assigned.Left;
+                else if (before != null && (before.IsKind(SyntaxKind.PreIncrementExpression)
+                                            || before.IsKind(SyntaxKind.PreDecrementExpression)))
+                    target = before.Operand;
+                else if (after != null && (after.IsKind(SyntaxKind.PostIncrementExpression)
+                                           || after.IsKind(SyntaxKind.PostDecrementExpression)))
+                    target = after.Operand;
+                else if (argument != null && !argument.RefKindKeyword.IsKind(SyntaxKind.None))
+                    target = argument.Expression;
+                else if (call != null)
+                {
+                    var on = call.Expression as MemberAccessExpressionSyntax;
+                    if (on != null && Fills.Contains(on.Name.Identifier.ValueText)) target = on.Expression;
+                }
+
+                var tuple = target as TupleExpressionSyntax;
+                if (tuple != null)
+                {
+                    foreach (var part in tuple.Arguments) Add(part.Expression, into);
+                    return;
+                }
+                Add(target, into);
+            }
+
+            private static void Add(ExpressionSyntax target, HashSet<string> into)
+            {
+                while (target != null)
+                {
+                    var name = target as IdentifierNameSyntax;
+                    if (name != null) { into.Add(name.Identifier.ValueText); return; }
+                    var member = target as MemberAccessExpressionSyntax;
+                    var item = target as ElementAccessExpressionSyntax;
+                    target = member != null ? member.Expression : item != null ? item.Expression : null;
+                }
+            }
+
+            /// <summary>Whether a node reads one of these names - as a name, not as a member of another.</summary>
+            private static bool Names(SyntaxNode node, HashSet<string> names)
+            {
+                return names.Count > 0 && node.DescendantNodesAndSelf().OfType<IdentifierNameSyntax>().Any(name =>
+                {
+                    var member = name.Parent as MemberAccessExpressionSyntax;
+                    return (member == null || member.Name != name) && names.Contains(name.Identifier.ValueText);
+                });
+            }
+
+            /// <summary>The name a function goes by - a local function, a method, or a lambda kept in a variable.</summary>
+            private static string NameOf(SyntaxNode node)
+            {
+                var local = node as LocalFunctionStatementSyntax;
+                if (local != null) return local.Identifier.ValueText;
+                var method = node as MethodDeclarationSyntax;
+                if (method != null) return method.Identifier.ValueText;
+                if (!(node is AnonymousFunctionExpressionSyntax)) return null;
+
+                var holder = node.Parent;
+                while (holder is ParenthesizedExpressionSyntax || holder is CastExpressionSyntax)
+                    holder = holder.Parent;
+                var assigned = holder as AssignmentExpressionSyntax;
+                var name = assigned == null ? null : assigned.Left as IdentifierNameSyntax;
+                if (name != null) return name.Identifier.ValueText;
+                var declared = holder is EqualsValueClauseSyntax ? holder.Parent as VariableDeclaratorSyntax : null;
+                return declared == null ? null : declared.Identifier.ValueText;
+            }
+
+            private static List<string> ParametersOf(SyntaxNode function)
+            {
+                var local = function as LocalFunctionStatementSyntax;
+                var method = function as MethodDeclarationSyntax;
+                var many = function as ParenthesizedLambdaExpressionSyntax;
+                var one = function as SimpleLambdaExpressionSyntax;
+                var old = function as AnonymousMethodExpressionSyntax;
+                if (one != null) return new List<string> { one.Parameter.Identifier.ValueText };
+                var list = local != null ? local.ParameterList : method != null ? method.ParameterList
+                         : many != null ? many.ParameterList : old != null ? old.ParameterList : null;
+                return list == null ? new List<string>()
+                     : list.Parameters.Select(p => p.Identifier.ValueText).ToList();
+            }
         }
     }
 }

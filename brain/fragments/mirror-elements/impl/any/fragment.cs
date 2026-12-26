@@ -1,6 +1,6 @@
 // NOT STANDALONE. Assumes `doc`, `elements`, `planeFrom`, `planeTo` and
 // `asCopy` are in scope; leaves `copies`, `mirrored`, `degenerate`,
-// `notMirrored` and `notChecked` behind.
+// `notMirrored`, `notChecked` and `findings` behind.
 //
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16). Points are internal FEET.
 //
@@ -28,12 +28,16 @@
 // `mirrored`; one standing elsewhere - a connected duct Revit re-fitted - is
 // in `notMirrored`. One with neither, a floor or a roof, cannot be told this way
 // and is in `notChecked`, never counted.
+//
+// VERSION 3 (row 5b-2375, issue #2267) - `degenerate` IS SAID IN WORDS TOO.
+// Version 2 answered two equal points with "degenerate true" and nothing else.
 
 var copies = new List<ElementId>();
 var mirrored = 0;
 var degenerate = false;
 var notMirrored = new List<ElementId>();
 var notChecked = new List<ElementId>();
+var findings = new List<string>();
 
 var along = planeTo - planeFrom;
 
@@ -44,6 +48,10 @@ var flat = new XYZ(along.X, along.Y, 0);
 if (flat.GetLength() < (1.0 / 304.8))
 {
     degenerate = true;
+    findings.Add("NOTHING WAS MIRRORED. The mirror line needs two different points, and in plan the two given are "
+        + "less than 1 mm apart" + (Math.Abs(along.Z) < (1.0 / 304.8) ? "" : " - one is above the other, and the "
+        + "mirror line is drawn in plan, so a height makes no difference") + ". Give a second point somewhere else "
+        + "along the line to mirror about.");
 }
 else
 {

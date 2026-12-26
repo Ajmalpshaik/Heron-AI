@@ -1147,9 +1147,12 @@ namespace Heron.Revit.Addin
                             // tell it from a line of before 2026-12-26, which has no
                             // such field; absent where nobody can say (a keep Revit
                             // did not confirm, a list of its that could not be
-                            // read), and on every other code.
+                            // read), and on every other code. "tool" when the tool
+                            // itself said no in its own words, which is no crash
+                            // (issue #2266).
                             new KeyValuePair<string, string>("refusedBy",
-                                Json.HasKey(response, "refusedByRevit") ? "revit"
+                                Json.HasKey(response, "refusedByTool") ? "tool"
+                                    : Json.HasKey(response, "refusedByRevit") ? "revit"
                                     : Json.ReadString(response, "error") == "operation_failed"
                                       && !Json.HasKey(response, "refuserUnknown") ? "nobody" : null),
                             new KeyValuePair<string, string>("fragment",
@@ -1521,6 +1524,8 @@ namespace Heron.Revit.Addin
                 if (did == "undo_sent") return "Undo sent - Revit runs it next";
                 if (did == "undo_checked") return "Checked - nothing was sent";
             }
+            // A TOOL THAT SAID NO DID NOT FAIL (issue #2266): why is in the chat.
+            if (Json.HasKey(response, "refusedByTool")) return "The tool refused - see the chat";
             return Explain(failure);
         }
 
@@ -1580,6 +1585,7 @@ namespace Heron.Revit.Addin
                 // chat's sentence, and a glance line cannot carry the doubt.
                 case "ran_too_long":    return "Ran too long - Heron stopped it";
                 case "stopped_mid_run": return "Stopped part way";
+                case "posts_heron_command": return "Refused - it would press Heron's own button";
                 case "run_guard":       return "Refused - it tried to save, export or start a file";
                 case "changed_other_model": return "It changed another model - look at it";
                 case "permission_withdrawn": return "Switched off while running - not kept";

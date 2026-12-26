@@ -63,3 +63,8 @@ Ask to Delete OFF, the saved scratch project in front. `python mcp/client/heron_
 
 ### PR6 - the OFF line, and only then
 Ask to Delete OFF. Chat: *"Run revit_health, then heron_diagnose."* Turn it ON, ask the same. **Pass:** off - both print *"Ask to Delete is OFF in this Revit right now ..."*; on - neither prints an Ask to Delete line.
+
+**What `refresh-view` shows, noted 2026-12-26** (moved here from a work note retired that day; nothing was run): its
+effect exists only on screen - a tag showing the new value - so PR5 above proves the switch and never the card. The
+card's own cases are in
+[`brain/fragments/refresh-view/tests/cases.yaml`](../../brain/fragments/refresh-view/tests/cases.yaml), read by hand.

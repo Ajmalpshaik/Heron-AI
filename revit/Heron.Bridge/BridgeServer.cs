@@ -910,7 +910,9 @@ namespace Heron.Bridge
                     Json.Bool("askToKeep", HeronPermissions.AsksBeforeKeeping()),
                     // AND WHETHER REVIT SHOWS ITS DELETE BOX AND A DRAFT'S
                     // KEEP OR DISCARD - the Ask to Delete switch (D-197), held
-                    // in this Revit's memory, on at every start. Said so a chat
+                    // in this Revit's memory, on at every start - and off again
+                    // if the modeller left it off with Remember my switches on
+                    // and pressed Heron (D-253). Said so a chat
                     // knows before a delete that Revit will NOT ask, and asks
                     // the modeller in words first (Article 7). Said, never
                     // set, never decided by - as askToKeep above. Optional.

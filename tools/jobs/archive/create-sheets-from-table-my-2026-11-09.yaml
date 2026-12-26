@@ -7,8 +7,8 @@
 # `sheets` input. Group MY's checks moved to NEEDS-CHECKING Group OZ, whose
 # job file is tools/jobs/create-sheets-oz-2026-11-21.yaml - run that one.
 #
-#     python tools/batch-prove.py tools/jobs/create-sheets-from-table-my-2026-11-09.yaml --dry-run
-#     python tools/batch-prove.py tools/jobs/create-sheets-from-table-my-2026-11-09.yaml
+#     python tools/batch-prove.py tools/jobs/archive/create-sheets-from-table-my-2026-11-09.yaml --dry-run
+#     python tools/batch-prove.py tools/jobs/archive/create-sheets-from-table-my-2026-11-09.yaml
 #
 # THE MODEL is a SAVED scratch copy of Project1, Revit 2020 - the project
 # CREATE_SHEETS was first proved on - never a working model. MY1 records the

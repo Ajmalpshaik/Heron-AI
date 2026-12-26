@@ -198,7 +198,7 @@ ask the owner and add it to the table first.
   [D-163](../../../docs/decisions/D-163.md)) as text rows; Settings, the window that holds
   Changes, Admin, Publish, Ask to Keep, Ask to Delete ([D-197](../../../docs/decisions/D-197.md)) and - since
   D-150 was amended on 2026-11-08 - the Companion's
-  on/off, each state as its own button; and Companion, one push button. A new switch goes in Settings,
+  on/off, and *Remember my switches* ([D-253](../../../docs/decisions/D-253.md), Proposed), each state as its own button; and Companion, one push button. A new switch goes in Settings,
   not on the ribbon. Hover texts are one short sentence.
 - **Accent (orange) is the highlight, never the danger.** A padlock that is open - Heron may change the
   model - is Error. Closed and safe is Ink, Mist or a quiet shade. A state icon keeps its meaning when it
@@ -230,7 +230,14 @@ dialogs that is always allowed.
 Settings, on at every Revit start. Turned off, Revit shows neither Heron's Delete box nor a `try-once` run's Keep
 or Discard, and the chat's yes in words, asked before the call, is the confirmation. A switch that turns a
 safety box off is safe ON: it asks on the way off, never on the way on, and is held in Revit's memory, never
-in a file a program could write.
+in `heron.config`.
+
+**And every switch starts on its safe side, with one way back,
+[D-253](../../../docs/decisions/D-253.md) (Proposed):** a modeller who turned on *Remember my switches* gets
+Changes, Admin, Publish and Ask to Delete as he left them - only at his own press of the Heron button, and only
+in a Revit where no chat has had anything run. They are kept in one file sealed by Windows for him. Never write
+in a window, a hover text or a page that a switch is *always* off after a start, and never bring one back from
+anywhere else.
 
 **A read-only button never confirms and never announces success.** No "Done", no "Connected". If the
 user needs to see the result, show it in a status line, a list, or the log.
