@@ -37,7 +37,8 @@ risk: READ
 
 purpose: >
   Reports, for each wall handed in, what meets it at each end and whether that
-  join is a butt, a miter or a square off - and changes nothing.
+  join is a butt, a miter or a square off, or that joining is disallowed at
+  that end - and changes nothing.
 
 contract:
   needs:
@@ -112,3 +113,7 @@ compatibility-note: >
 
 utterances:
   - what join type is at this wall corner
+  # ADDED 2026-12-26 (session WORDS): the question reached DISALLOW_JOIN, a
+  # write, once that card named wall ends.
+  - which wall ends have their join disallowed
+  - is joining allowed at the ends of this wall

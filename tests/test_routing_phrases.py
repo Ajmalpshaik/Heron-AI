@@ -272,15 +272,21 @@ CHANGES = [
      "issue #2147: answered LIST_CATEGORIES"),
     ("switch off category Duct Accessories in view template", "SET_CATEGORY_VISIBILITY",
      "issue #2162: answered REPORT_CATEGORY_OVERRIDES"),
+    ("turn off visibility of a filter in view template", "APPLY_VIEW_FILTER",
+     "issue #2162: answered COMPARE_VIEW_TEMPLATES"),
     ("draw walls along lines with a wall type and level", "CREATE_WALL",
      "issue #2180: answered ADD_CURTAIN_GRID_LINES"),
-    ("copy a door from one wall to another wall", "PLACE_HOSTED_FAMILY",
-     "issue #2200: answered SELECT_BY_HOST"),
     ("set a family type value, Type Comments", "SET_FAMILY_TYPE_VALUES",
      "issue #2210: answered SELECT_BY_PARAMETER_VALUE"),
 ]
 
+_WORDS = "2026-12-26: a read on main b508d5c6, a write once the write beside it was reworded"
 QUESTIONS = [
+    ("is the furniture category showing in this template", _WORDS),
+    ("which categories does this view template hide", _WORDS),
+    ("what is the type comment of this family type", _WORDS),
+    ("is this wall end allowed to join", _WORDS),
+    ("is the join at this wall end disallowed", _WORDS),
     ("which filled region types has this family got",
      "5b-2316: a question about filled region types answered COPY_FILLED_REGION_TYPE or "
      "DRAW_FAMILY_FILLED_REGION on main 178c3e41, lexical - 4 of 4"),
@@ -425,6 +431,13 @@ READS = [
     ("list the wall types in the model", "SELECT_TYPES"),
     ("list the stair types", "SELECT_TYPES"),
     ("list the floor types and their layers", "REPORT_COMPOUND_STRUCTURE"),
+    # 2026-12-26, found by the review of that wording: these reached their read on
+    # main b508d5c6 and the WRITE beside it once the writes named templates, types
+    # and categories.
+    ("which categories are turned off in this view template", "REPORT_CATEGORY_OVERRIDES"),
+    ("is this filter visible in the view template", "REPORT_VIEW_FILTERS"),
+    ("what is the preferred junction type of this duct type", "REPORT_ROUTING_PREFERENCES"),
+    ("can I delete every element of this category safely", "REPORT_ELEMENT_DEPENDENCIES"),
 ]
 
 NO_TOOL = []

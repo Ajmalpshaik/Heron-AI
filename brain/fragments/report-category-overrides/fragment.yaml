@@ -5,7 +5,7 @@ heron-since: 0.1.0
 heron-layer: brain
 
 id: FRG-VIEW-051
-semantic-identity: "which categories are overridden or switched off in this view"
+semantic-identity: "which categories are overridden, hidden or switched off in this view or view template"
 kind: filter
 domain: revit.views
 capability: REPORT_CATEGORY_OVERRIDES
@@ -68,10 +68,10 @@ source: OFFICIAL
 risk: READ
 
 purpose: >
-  Lists which CATEGORIES carry a graphic override in one view - the reverse
-  lookup for `SET_CATEGORY_GRAPHICS`, which only ever sets - and, since
-  version 3, which categories are switched off in it, the read half of
-  `SET_CATEGORY_VISIBILITY`. Read-only.
+  Lists which CATEGORIES carry a graphic override in one view or view template -
+  the reverse lookup for `SET_CATEGORY_GRAPHICS`, which only ever sets - and,
+  since version 3, which categories are switched off, so whether a category is
+  showing or hidden in it: the read half of `SET_CATEGORY_VISIBILITY`. Read-only.
 
   **`READ_GRAPHIC_OVERRIDES` CANNOT ANSWER THIS, AND SAYS SO IN ITS OWN
   PURPOSE** - it reads the PER-ELEMENT override only. Yet *"what category
@@ -386,3 +386,8 @@ utterances:
   - what did somebody switch off
   - list the hidden categories
   - what is switched off in this view
+  # ADDED 2026-12-26 (session WORDS): these questions reached
+  # SET_CATEGORY_VISIBILITY, a write, once that card named view templates.
+  - which categories are off in the view template
+  - is this category on or off in this template
+  - is a category showing or hidden in this view

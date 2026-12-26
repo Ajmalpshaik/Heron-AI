@@ -144,7 +144,6 @@ utterances:
   # Visibility/Graphics reached REPORT_CATEGORY_OVERRIDES.
   - turn off the levels category in this view
   - switch off an annotation category in visibility graphics
-  # ADDED 2026-12-26 (issue #2162). `view` is found by name and a view template
-  # is a view, so the template itself can be named. Not run in Revit.
-  - switch a category off in the view template
-  - turn off this category in a template
+  # 2026-12-26 (issue #2162): the identity names view templates. `view` is found
+  # by name and a view template is a view. Not run in Revit. No line for it here:
+  # each one tried took a question about a template, or a filter's, to this write.

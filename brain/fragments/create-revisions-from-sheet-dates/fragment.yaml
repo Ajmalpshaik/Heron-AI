@@ -13,7 +13,7 @@ version: 1
 source: OFFICIAL
 risk: MODIFY
 
-# WHY THIS EXISTS. 2026-10-10, Revit 2020, model 4355-BHVD-3D-50C10-BL001A (19
+# WHY THIS EXISTS. 2026-10-10, Revit 2020, a real project model (19
 # sheets). LIST_DATES_ON_SHEETS found 7 dates on 15 sheets, and the modeller
 # said: "now do one thing with this date - create revisions, the revision
 # description is IFI - issued for information", then asked "in all the sheet you
@@ -311,7 +311,7 @@ compatibility-note: >
 # each sentence above reaches the card it names. NEEDS-CHECKING Group CZ.
 
 # WHERE THE SENTENCE CAME FROM. The modeller's own, dictated 2026-10-10 in
-# Revit 2020 with model 4355-BHVD-3D-50C10-BL001A open, straight after
+# Revit 2020 with that model open, straight after
 # LIST_DATES_ON_SHEETS had listed the dates ("IFI Dash" is how dictation wrote
 # the hyphen). His follow-up question is not declared: answering it does not
 # need this write (D-86).

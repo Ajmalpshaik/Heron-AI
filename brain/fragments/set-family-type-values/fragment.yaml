@@ -438,4 +438,4 @@ utterances:
   - set the keynote of this type
   # ADDED 2026-12-26 (issue #2210): a type's text values, not only its sizes.
   - set a type parameter's value in this family type
-  - fill in the type comments of the family type
+  - fill in the type comments
