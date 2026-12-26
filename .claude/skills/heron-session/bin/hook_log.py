@@ -23,7 +23,7 @@ somebody's impression of a week.
 
 It is also the evidence for the reason these hooks moved to
 .claude/settings.json at all: the guard used to run only in a session that had
-loaded its skill (docs/work-notes/plans/earlier-brain/01-findings.md, H2). A
+loaded its skill (finding H2 of a retired work note; git history). A
 log with the guard's decisions in every session is what "runs everywhere" looks
 like when it is true.
 

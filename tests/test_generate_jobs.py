@@ -1161,7 +1161,7 @@ def test_the_generated_file_is_runnable_once_the_blanks_are_filled():
 
     text, counts, jobs, blocked = generated()
     if not jobs:                                             # pragma: no cover
-        check(True, "nothing to emit today, so nothing to check")
+        print("  NOT CHECKED: nothing to emit today, so there is no file to read back")
         return
 
     found, _ = HF.load_all()

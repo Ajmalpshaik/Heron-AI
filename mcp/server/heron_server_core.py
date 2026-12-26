@@ -511,9 +511,9 @@ OUTCOMES = (
      "it ran, and what follows is its answer; this door keeps nothing in the "
      "model",
      "revit_read or revit_show ran to its end and answered. Neither opens a "
-     "transaction, so Heron kept nothing. At revit_show not when an EXECUTE "
-     "capability itself said no and did nothing - that is REFUSED (row "
-     "5b-2281). And revit_undo_last's check_only: "
+     "transaction, so Heron kept nothing. Not when the capability itself said "
+     "no and found or did nothing - that is REFUSED (rows 5b-2281, 5b-2373). "
+     "And revit_undo_last's check_only: "
      "it answered whether Undo would be sent, and sent nothing."),
     (NOT_ANSWERED,
      "it stopped before it answered, and Heron had no transaction open to keep "
@@ -532,7 +532,8 @@ OUTCOMES = (
      "5b-1635) - or, at revit_show, an EXECUTE capability whose every result "
      "is empty and whose own `refused` or `problem` gave the reason, with no "
      "flag of its raised (D-168's reading, carried to that door by row "
-     "5b-2281)."),
+     "5b-2281) - or a capability that reads whose every result is empty and "
+     "whose own `refused` says why it did not answer (row 5b-2373)."),
     (NOT_RUN,
      "nothing ran in Revit and nothing needs undoing; choose or fix what the "
      "reply names, then ask again",
@@ -703,6 +704,20 @@ def kept_nothing(reply, provides):
         if key in reply and number(reply.get(key)) != 0:
             return None
 
+    return _by_its_results(reply, provides)
+
+
+def _by_its_results(reply, provides):
+    """
+    REFUSED, NOTHING_CHANGED or None, read off the card's own results alone -
+    the part of D-168's reading that needs no change report, so
+    `kept_nothing` and `read_refusal` cannot read one card two ways (row
+    5b-2373).
+
+    None when the card declares no `role: result`, one did not come back, one
+    holds something, or a value could not be judged. Else every result reads
+    zero, and the card's own `refused` decides: something in it is REFUSED.
+    """
     declared = [d for d in provides if isinstance(d, dict) and d.get("name")]
     roles = dict((d["name"], d.get("role")) for d in declared)
     results = set(n for n, role in roles.items() if role == "result")
@@ -789,6 +804,49 @@ def shown_refusal(reply, provides):
     except Exception:                                   # noqa: BLE001 - ANSWERED stands
         return None
     return reasons[0]
+
+
+def read_refusal(reply, provides):
+    """
+    The reason a capability that READS gave for not answering what was asked,
+    or None - row 5b-2373 (issue #2265). SELECT_BY_PARAMETER_VALUE given a
+    match word it does not know said "NOTHING was scanned" in its `refused`,
+    `found 0` beside it, under a line that said ANSWERED - and a chat goes by
+    that line, so "0 found" could be passed on as the answer.
+
+    THE RULE IS revit_change's, `_by_its_results`: every declared result came
+    back and reads zero, and the card's own `refused` holds something. Two
+    things more, because in a read `refused` can stand beside a real answer,
+    and in doubt the word stays ANSWERED:
+
+      * `refused` is declared TEXT - the card's sentence about the request.
+        A LIST or a count is what it passed over on the way (a family Revit
+        would not open), and finding none among the rest is an answer. The
+        same line heron_checklists._declined draws;
+      * no result that is a flag reads anything but false: a raised one is a
+        finding, and `looks_empty` counts a flag as nothing.
+
+    A flag that is NOT a result does not stand in the way, as it does in
+    `shown_refusal`: a read does nothing a flag could report, and the card
+    this was found on sends `scannedWholeModel true` with its refusal.
+
+    `problem` is not read: no card that reads declares one, and a rule for a
+    name nothing uses would be a guess.
+    """
+    if not isinstance(reply, dict) or not isinstance(provides, list):
+        return None
+    if _by_its_results(reply, provides) != REFUSED:
+        return None
+    values = reply["provides"]
+    declared = [d for d in provides if isinstance(d, dict) and d.get("name")]
+    kinds = dict((d["name"], str(d.get("type") or "").strip().lower()) for d in declared)
+    if kinds.get("refused") != "string":
+        return None
+    if any(str(values.get(d["name"])).strip().lower() != "false" for d in declared
+           if d.get("role") == "result" and kinds[d["name"]] == "bool"):
+        return None
+    said = str(values.get("refused") or "").strip()
+    return said if said.lower() not in ("", "none", "null", "(null)") else None
 
 
 def outcome_of(text):

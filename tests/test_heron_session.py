@@ -82,7 +82,6 @@ SKILL = os.path.join(ROOT, ".claude", "skills", "heron-session")
 BIN = os.path.join(SKILL, "bin")
 MOVED = os.path.join(BIN, "main_moved.py")
 LINE = os.path.join(BIN, "session_line.py")
-DIARY = os.path.join(BIN, "hook_log.py")
 LOCAL = os.path.join(BIN, "local_only.py")
 SETTINGS = os.path.join(ROOT, ".claude", "settings.json")
 

@@ -942,6 +942,9 @@ def exercise_store_wait(module):
     check(said.startswith("the answer to this") and "another Heron chat" in said and "13 s" in said
           and "reading its own tools" in said and "nothing to do with Revit" in said,
           "the line under the answer, both waits in one count: %r" % said[-230:])
+    # NO WORD OF WHEN (row 5b-2368): a lookup also waits for this hours into a chat.
+    check("chat starts" not in said and not re.search(r"\bstart", module.brain.GETTING_READY),
+          "and it never says the chat is only starting: %r" % module.brain.GETTING_READY)
     check(says(None, lambda: "the answer") == "the answer", "and no such line when nothing waited")
     check(getattr(store._TELL, "to", None) is None, "nobody is told once the call has ended")
 

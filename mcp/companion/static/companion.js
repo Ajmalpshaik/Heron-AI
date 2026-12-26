@@ -1082,6 +1082,18 @@ function el(tag, cls, text) {
 
 function fixed(v, places) { return v == null || v === "" ? "—" : Number(v).toFixed(places); }
 
+// A Space as "101 Office" - its number once. Revit's own name ends with the number
+// ("Office 101"), so only that ending is left out, as space_label in
+// brain/heron_takeoff.py does for the reports; the two rules are one, and
+// tests/test_building_loads.py holds them together.
+function spaceLabel(s) {
+  const number = String(s.number || "").trim();
+  let name = String(s.name || "").trim();
+  if (number && (name === number || name.endsWith(" " + number)))
+    name = name.slice(0, -number.length).trimEnd();
+  return (number + " " + name).trim();
+}
+
 // A number as the brain gave it, its thousands grouped - formatting only, never arithmetic.
 function num(v, places) {
   if (v == null || v === "" || isNaN(Number(v))) return "—";
@@ -1432,7 +1444,7 @@ function loadsResults(L, project, profiles, overrides) {
     const tr = el("tr", s.status === "ok" ? null : "off");
     // The Space's name opens it alone in the 3D view, every other ghosted.
     const name = el("td", "l-space");
-    const go = el("button", "linkish", ((s.number || "") + " " + (s.name || "")).trim());
+    const go = el("button", "linkish", spaceLabel(s));
     go.type = "button";
     go.title = "Show this Space alone in the 3D view";
     go.addEventListener("click", () => { tabGo("loads", "3d"); if (window.HeronLoads3D) window.HeronLoads3D.focus(String(s.id)); });
@@ -1443,7 +1455,7 @@ function loadsResults(L, project, profiles, overrides) {
     edit.type = "button";
     edit.append(icon(ICONS.edit));
     edit.title = "Change this Space's own values - kept for this Space only";
-    edit.setAttribute("aria-label", "Change the own values of " + ((s.number || "") + " " + (s.name || "")).trim());
+    edit.setAttribute("aria-label", "Change the own values of " + spaceLabel(s));
     const own = el("tr", "own");
     own.hidden = !overrides[sid];
     const ownCell = el("td");

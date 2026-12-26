@@ -183,8 +183,7 @@ def build(takeoff, result=None, answers=None):
     t = TAKEOFF.read(takeoff)
     north = t.site.get("project_to_true_north_deg")
     rows = dict((str(s.get("id")), s) for s in (result or {}).get("spaces") or [])
-    names = dict((str(s.get("id")), ("%s %s" % (s.get("number") or "", s.get("name") or "")).strip())
-                 for s in t.spaces)
+    names = dict((str(s.get("id")), TAKEOFF.space_label(s)) for s in t.spaces)
 
     # Loads per floor area, from the run's own numbers, for the two load modes.
     density = {}

@@ -146,8 +146,15 @@ saves, syncs or exports on its own. More: [What keeps the model safe](safety.md)
 ## 5. Updating
 
 **Run the newer Setup over the old one.** There is no separate update step: an install replaces what
-is there ([D-94](../DECISIONS.md)). Close Revit and Claude, double-click the new
-`HeronSetup-<version>-unsigned.exe`, press **Install**. Your Heron settings and history stay.
+is there ([D-94](../DECISIONS.md)).
+
+1. **Close Revit.**
+2. **Close every Claude chat** - quit the Claude app itself, not only its window, and any terminal
+   running Claude Code. A chat left open goes on running the old Heron, and an old one working beside
+   the new one can leave what Heron searches listed twice.
+3. Double-click the new `HeronSetup-<version>-unsigned.exe` and press **Install**.
+
+Your Heron settings and history stay.
 
 ---
 

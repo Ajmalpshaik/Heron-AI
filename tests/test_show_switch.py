@@ -27,11 +27,14 @@ Seen on Revit 2024 on 2026-12-17, two faults in one tool:
      Group TG), and gives its reason in `problem` on every road that ends not
      activated; the show door reads that as the capability's own no, REFUSED.
 
+A READ THAT REFUSED WHAT WAS ASKED (row 5b-2373) is held here too, at both
+doors, because one card must never say two words at two of them.
+
 The real tool function is called, against a stand-in Revit that answers from
 a script and remembers what it was asked, as tests/test_outcome_line.py does.
 No pipe is opened and no Revit on this PC is reached (live_revit_guard).
 
-Sections 1, 2 and 4 need no SDK. Section 3 calls the server, which cannot be
+Sections 1 and 2 need no SDK. The rest call the server, which cannot be
 imported without the MCP SDK: without it this exits 3, which check-gaps reads
 as WAITING - never a pass.
 """
@@ -309,20 +312,115 @@ def the_door(module):
     check(stated(said) == "ANSWERED" and "NOTHING WAS DONE" not in (said or ""),
           "NEGATIVE: a switch that happened is never read as a no (said %r)" % stated(said))
 
-    # NEGATIVE: the rule is for an EXECUTE card. A READ card's own `refused`,
-    # every result zero, is an answer at revit_show, as it is at revit_read.
-    said, _asked = run("CHECK_REBAR_AGAINST_SPEC", "",
-                       {"ok": True, "ran": "check-rebar-against-spec", "bound": "all as given",
-                        "document": CLOSED["document"], "documentPath": CLOSED["documentPath"],
-                        "projectKey": "key-closed", "wasActiveDocument": True,
-                        "elementsCounted": 10,
-                        "provides": {"meets": "0", "doesNotMeet": "0", "notChecked": "0",
-                                     "report": "", "notHosts": "0 item(s)",
-                                     "refused": "no spec given",
-                                     "findings": "1 item(s) [no spec given]"}})
-    check(stated(said) != "REFUSED" and "NOTHING WAS DONE" not in (said or ""),
-          "NEGATIVE: a READ card's own refused at revit_show is not read as REFUSED "
-          "(said %r)" % stated(said))
+    a_reads_own_no(module)
+
+
+def read_reply(ran, provides):
+    return {"ok": True, "ran": ran, "bound": "all as given",
+            "document": CLOSED["document"], "documentPath": CLOSED["documentPath"],
+            "projectKey": "key-closed", "wasActiveDocument": True,
+            "elementsCounted": 10, "provides": provides}
+
+
+def a_reads_own_no(module):
+    """
+    Row 5b-2373: SELECT_BY_PARAMETER_VALUE given a match word it does not know
+    scanned nothing and said so, under a line that said ANSWERED.
+
+    A READ CARD READS THE SAME AT BOTH DOORS. Until that row revit_read said
+    ANSWERED of it and this suite held revit_show to the same word; both say
+    REFUSED now, so the pair is what is checked.
+    """
+    print()
+    print("3b. A read that refused what was asked, at revit_read and revit_show")
+    pinned = module.pinned
+
+    def at(door, capability, values, provides, ran):
+        revit = StandIn(read_reply(ran, provides))
+        module.binding.resolve = lambda: revit
+        pinned.forget()
+        pinned.check(dict(CLOSED))
+        out = {}
+        said = module._through(getattr(module, door), reply_out=out)(capability, values)
+        how = out.get("how")
+        return module.word_said(door, out.get("ended"), how)[0], said, out
+
+    word = ("matchMode 'exactly' is not a way of matching this knows, so NOTHING was "
+            "scanned.")
+    # `scannedWholeModel` is true as the card really sends it: no category was given.
+    selected = {"elements": "0 item(s)", "matchedFamilies": "0 entry(ies)", "found": "0",
+                "withoutParameter": "0", "ambiguous": "0", "linksSearched": "0",
+                "linkedMatches": "0 item(s)", "notNumeric": "0",
+                "scannedWholeModel": "True", "refused": word,
+                "findings": "1 item(s) [%s]" % word[:60]}
+    values = "parameterName=Comments" + chr(10) + "matchText=L1" + chr(10) + "matchMode=exactly"
+    rebar = {"meets": "0", "doesNotMeet": "0", "notChecked": "0", "report": "",
+             "notHosts": "0 item(s)", "refused": "'x' is not a cover. Nothing was checked",
+             "findings": "1 item(s) [x]"}
+    for door in ("revit_read", "revit_show"):
+        ended, said, out = at(door, "SELECT_BY_PARAMETER_VALUE", values, selected,
+                              "select-by-parameter-value")
+        check(ended == "REFUSED" and out.get("ended") == "refused",
+              "%s: nothing found and the card's own reason says REFUSED (said %r)"
+              % (door, ended))
+        check("NO ANSWER - SELECT_BY_PARAMETER_VALUE said no: matchMode 'exactly'" in said
+              and "found" in said,
+              "%s: the reason is said first, and the counts are still printed" % door)
+        ended, said, _out = at(door, "CHECK_REBAR_AGAINST_SPEC", "", rebar,
+                               "check-rebar-against-spec")
+        check(ended == "REFUSED" and "NOTHING WAS DONE" not in said,
+              "%s: another card that reads is read the same way (said %r)" % (door, ended))
+
+        # NEGATIVES - in doubt it is an answer.
+        ended, said, _out = at(door, "SELECT_BY_PARAMETER_VALUE", values,
+                               dict(selected, refused=""), "select-by-parameter-value")
+        check(ended == "ANSWERED" and "NO ANSWER" not in said,
+              "NEGATIVE %s: 0 found and nothing refused is an answer (said %r)" % (door, ended))
+        ended, said, _out = at(door, "SELECT_BY_PARAMETER_VALUE", values,
+                               dict(selected, elements="2 item(s) [A, B]", found="2",
+                                    refused="3 were passed over"),
+                               "select-by-parameter-value")
+        check(ended == "ANSWERED" and "NO ANSWER" not in said,
+              "NEGATIVE %s: found some and passed over others is an answer (said %r)"
+              % (door, ended))
+
+
+def the_reads_rule(core):
+    print()
+    print("5. The rule a read's own no is read by")
+    rule = getattr(core, "read_refusal", None)
+    check(rule is not None, "heron_server_core has a read_refusal to ask")
+    if rule is None:
+        return
+
+    def card(kind="string", flag=None):
+        out = [{"name": "found", "role": "result", "type": "int"},
+               {"name": "refused", "role": "accounting", "type": kind},
+               {"name": "scannedAll", "role": "accounting", "type": "bool"}]
+        return out + ([{"name": flag, "role": "result", "type": "bool"}] if flag else [])
+
+    def reply(found="0", refused="no such name", **more):
+        return {"provides": dict({"found": found, "refused": refused,
+                                  "scannedAll": "True"}, **more)}
+
+    check(rule(reply(), card()) == "no such name",
+          "nothing found and a reason given: the reason")
+    check(rule(reply(found="4"), card()) is None, "NEGATIVE: something found")
+    for nothing in ("", "(null)", "none", "0", "0 item(s)"):
+        check(rule(reply(refused=nothing), card()) is None,
+              "NEGATIVE: %r is no reason" % nothing)
+    check(rule(reply(refused="2 item(s) [A: not editable, B: not editable]"),
+               card("IList<string>")) is None,
+          "NEGATIVE: a LIST of what was passed over is not a no to the question")
+    check(rule(reply(refused="3"), card("int")) is None, "NEGATIVE: nor is a count")
+    check(rule(reply(atRisk="True"), card(flag="atRisk")) is None,
+          "NEGATIVE: a flag that is a RESULT and is raised is a finding")
+    check(rule(reply(atRisk="False"), card(flag="atRisk")) == "no such name",
+          "and one that is down is not")
+    check(rule({"provides": {"refused": "x"}}, card()) is None,
+          "NEGATIVE: a declared result that did not come back - nothing is assumed")
+    check(rule(None, card()) is None and rule(reply(), None) is None,
+          "NEGATIVE: no reply or no card - nothing is assumed")
 
 
 # ------------------------------------------------------------------ 4
@@ -429,6 +527,7 @@ def main():
             core = sys.modules[type(module.server).__module__]
             the_door(module)
             the_rule(core)
+            the_reads_rule(core)
         guard.stop()
         print()
         check(not guard.touched(), "the Revit running on this PC was never reached")
@@ -455,7 +554,8 @@ def main():
         for failure in FAILURES:
             print("  - %s" % failure[:200])
         return 1
-    print("PASS    a switch is aimed at no model, and a switch that did nothing says REFUSED")
+    print("PASS    a switch is aimed at no model; a switch that did nothing, and a read that "
+          "refused, say REFUSED")
     return 0
 
 
