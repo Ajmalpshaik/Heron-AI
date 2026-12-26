@@ -260,6 +260,9 @@ def two_revits(pc, seal):
     writer.communicate()
     check(pc.revit("saved") == ["Nothing"],
           seal + "and the other does not write the file back")
+    pc.revit("press:changes+", "remember:on")
+    check(pc.revit("between", "saved") == ["- | -", "Kept changes=on admin=on publish=on askToDelete=on"],
+          seal + "two Revits save two switches at the same moment, and both are kept: they take turns")
 
 
 CASES = (("1. Off for everybody until they turn it on", off_by_default),

@@ -128,6 +128,19 @@ namespace Heron.SwitchMemory.TestHost
                         return pressed + " | " + (got.ToArray().SequenceEqual(old) ? "read whole" : "read torn");
                     }
 
+                // One Revit saves a press of Admin, and at the moment between its read
+                // and its write another saves a press of Publish.
+                case "between":
+                    var quiet = HeronRememberedSwitches.Of(true, false, false, true);
+                    string theirs = null;
+                    var other = new Thread(() => theirs = _memory.Changed(
+                        quiet, HeronRememberedSwitches.Of(true, false, true, true)));
+                    var meanwhile = new MeanwhileSeal(_seal, () => { other.Start(); other.Join(400); });
+                    var ours = new HeronSwitchMemory(_file, meanwhile).Changed(
+                        quiet, HeronRememberedSwitches.Of(true, true, false, true));
+                    other.Join();
+                    return (ours ?? "-") + " | " + (theirs ?? "-");
+
                 // Two Revits at once: many presses, and somebody reading.
                 case "many":
                     return Many(int.Parse(rest));
@@ -209,6 +222,30 @@ namespace Heron.SwitchMemory.TestHost
                     lines[at] = _name + "=" + _value;
                 }
                 return _real.Close(Encoding.UTF8.GetBytes(string.Join("\n", lines)), purpose);
+            }
+
+            public HeronSealAnswer Open(byte[] closed, byte[] purpose, out byte[] plain)
+            {
+                return _real.Open(closed, purpose, out plain);
+            }
+        }
+
+        /// <summary>The real seal, with something else happening just before it closes.</summary>
+        private sealed class MeanwhileSeal : IHeronSeal
+        {
+            private readonly IHeronSeal _real;
+            private readonly Action _first;
+
+            internal MeanwhileSeal(IHeronSeal real, Action first)
+            {
+                _real = real;
+                _first = first;
+            }
+
+            public byte[] Close(byte[] plain, byte[] purpose)
+            {
+                _first();
+                return _real.Close(plain, purpose);
             }
 
             public HeronSealAnswer Open(byte[] closed, byte[] purpose, out byte[] plain)
