@@ -221,10 +221,17 @@ namespace Heron.Revit.Addin
         /// <summary>The Delete link's second line: what happens, and what Ctrl+Z will be called.</summary>
         /// <param name="name">The fragment.</param>
         /// <param name="mayNotUndo">It deletes a view, a type or a family - row 5b-2354.</param>
-        public static string DeleteNote(string name, bool mayNotUndo = false)
+        /// <param name="comparedAfter">The first run was measured after Revit had made
+        /// it, not before - what it deleted was not known until then - so the
+        /// second is compared only then too, and nothing stops it earlier.</param>
+        public static string DeleteNote(string name, bool mayNotUndo = false, bool comparedAfter = false)
         {
             return "Heron runs '" + Named(name) + "' again and keeps it as one undo step, \"Heron: "
-                 + Named(name) + "\" - " + (mayNotUndo
+                 + Named(name) + "\" - " + (mayNotUndo && comparedAfter
+                     ? "but Ctrl+Z may NOT put them back: a view, a type or a family goes with them. "
+                       + "If that run deletes anything other than what is listed here, Heron takes it "
+                       + "back, but Revit may not bring everything back - the reply says what it found."
+                     : mayNotUndo
                      // Compared before the commit, and never rolled back after it.
                      ? "but Ctrl+Z may NOT put them back: there is a view, a type or a family among "
                        + "them. If that run is about to delete anything else, it is stopped before "
@@ -592,17 +599,28 @@ namespace Heron.Revit.Addin
                  + "Ask again when Revit is not busy.";
         }
 
+        /// <summary>
+        /// Said in the refusals below in place of "nothing was deleted" when
+        /// the rollback did not hold. The account of what it left follows, and
+        /// until 2026-12-26 the two contradicted each other in one reply.
+        /// </summary>
+        public const string TakenBackInDoubt =
+            "Heron asked Revit to take that run back, AND THAT CANNOT BE RELIED ON. ";
+
         /// <summary>The refusal when the second run would delete a different set than the one shown.</summary>
-        public static string SetChanged(string name, Difference how, string rolledBack)
+        /// <param name="held">Did the rollback hold? Only then is "nothing was deleted" said.</param>
+        public static string SetChanged(string name, Difference how, string rolledBack, bool held = true)
         {
             return "The modeller pressed Delete for the " + Count(how.Shown) + " shown, and when '"
                  + Named(name) + "' ran again to keep it, it would have deleted " + Count(how.Now)
                  + " - " + how.Missing.ToString(CultureInfo.InvariantCulture) + " of those shown not "
                  + "among them and " + how.Extra.ToString(CultureInfo.InvariantCulture) + " not shown "
-                 + "that were - so NOTHING WAS DELETED and that run was rolled back too. "
+                 + (held ? "that were - so NOTHING WAS DELETED and that run was rolled back too. "
+                         : "that were. " + TakenBackInDoubt)
                  + (string.IsNullOrEmpty(rolledBack) ? "" : rolledBack + " ")
-                 + "Something in the model changed between the two runs. Ask again to see a "
-                 + "fresh list.";
+                 + (held ? "Something in the model changed between the two runs. Ask again to see a "
+                           + "fresh list."
+                         : "Put the model right first, then ask again to see a fresh list.");
         }
 
         /// <summary>
@@ -610,24 +628,46 @@ namespace Heron.Revit.Addin
         /// and the model holds fewer elements than before: something was
         /// deleted that the box cannot list.
         /// </summary>
-        public static string NotMeasured(string name, string rolledBack)
+        /// <param name="held">Did the rollback hold? Only then is "nothing was kept" said.</param>
+        public static string NotMeasured(string name, string rolledBack, bool held = true)
         {
             return "'" + Named(name) + "' ran, and Revit's own report of what it changed did not "
-                 + "reach Heron, while the model now holds fewer elements than before it ran - so "
-                 + "it deleted something Heron cannot show the modeller first. NOTHING WAS KEPT. "
+                 + "reach Heron, while the model " + (held ? "now holds" : "held")
+                 + " fewer elements than before it ran - so "
+                 + "it deleted something Heron cannot show the modeller first. "
+                 + (held ? "NOTHING WAS KEPT. " : TakenBackInDoubt)
                  + (string.IsNullOrEmpty(rolledBack) ? "" : rolledBack + " ")
-                 + "Nothing is deleted from the model without the delete box (D-142).";
+                 + (held ? "Nothing is deleted from the model without the delete box (D-142)."
+                         : "Put the model right before asking again.");
+        }
+
+        /// <summary>
+        /// The refusal for a run Revit counted deleting a link in (row
+        /// 5b-1904), rolled back before anything is kept. "The change was
+        /// rolled back" only when it held.
+        /// </summary>
+        public static string LinkDeleted(string name, int count, string rolledBack, bool held = true)
+        {
+            var s = count == 1 ? "" : "s";
+            return "'" + Named(name) + "' would delete " + count.ToString(CultureInfo.InvariantCulture)
+                 + " Revit link type" + s + " or placement" + s
+                 + ", and Heron does not delete a link from a chat yet (row 5b-1904). "
+                 + (held ? "The change was rolled back. " : TakenBackInDoubt)
+                 + "Whether a rolled-back link delete loads the link again is not "
+                 + "checked yet (NEEDS-CHECKING OS13), so open Manage Links and check it is still "
+                 + "loaded." + (string.IsNullOrEmpty(rolledBack) ? "" : " " + rolledBack);
         }
 
         /// <summary>
         /// The refusal for an export or a save that also deletes elements:
         /// showing them first would mean running the export twice.
         /// </summary>
-        public static string InPublish(string name, string rolledBack)
+        /// <param name="held">Did the rollback hold? Only then is "nothing was kept" said.</param>
+        public static string InPublish(string name, string rolledBack, bool held = true)
         {
             return "'" + Named(name) + "' is an export, a save or a sync that also deletes elements "
                  + "from the model. What it deletes cannot be shown first without sending it out "
-                 + "twice, so NOTHING WAS KEPT in the model. "
+                 + (held ? "twice, so NOTHING WAS KEPT in the model. " : "twice. " + TakenBackInDoubt)
                  + (string.IsNullOrEmpty(rolledBack) ? "" : rolledBack + " ")
                  + "What it sent out of the model during that run - an exported file, a save, a "
                  + "sync - is done already, and may not hold those elements.";

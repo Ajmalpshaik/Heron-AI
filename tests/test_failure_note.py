@@ -446,6 +446,38 @@ def wiring():
           "and hands them to the note with the count, not the count alone")
     check(re.search(r"CouldNotDismiss\([^;]*batch\[i\]\.Ids", pre) is not None,
           "a warning Revit will not let go of takes its ids to the refusal")
+
+    # ISSUE #2174: AND WHAT THEY ARE, for a failure that stops the job.
+    print("\n3f. a refusal says what it names, and that Revit refused it (issues #2174, #2188)")
+    check(re.search(r"severity == \(int\)FailureSeverity\.Warning\)\s*return new HeronFailureNote\.Posted\("
+                    r"severity, text, elements, named\);", reader) is not None
+          and "GetAdditionalElementIds()" in reader,
+          "one that stops the job is read for the elements Revit names beside the failing ones too - "
+          "and a warning, of which there can be thousands, is not")
+    shown = body_of(pre, "static void WhatTheyAre(")
+    check("ListedAs(doc, id)" in shown and "NameOf(doc, id)" in shown
+          and "Take(HeronFailureNote.IdsQuoted)" in shown,
+          "by category and name, for no more than the sentence prints")
+    whole = read(EXECUTOR) or ""
+    trial = read(os.path.join(ADDIN, "RevitFragmentTrial.cs")) or ""
+    refusals = re.findall(r"RefusedBy\((?:(?!;).)*?RollBackAndCheck\(group, target, watch\)\),\s*WhoRefused\(said\)\);",
+                          whole, re.S)
+    check(len(refusals) == 2 and 'Json.Bool("refusedByRevit", true)' in whole
+          and "return said.ListUnread ? RefuserUnknown : RefusedByRevit;" in whole
+          and re.search(r"NotRegenerated\((?:(?!;).)*RefusedByRevit\);", trial, re.S) is not None
+          and re.search(r"NotRegenerated\((?:(?!;).)*RefusedByRevit\);", whole, re.S) is not None,
+          "every change Revit would not take says refusedByRevit beside its code - and one whose list "
+          "of what went wrong could not be read says that nobody knows")
+    check("HandedTo(globals.__heron.Values, null, MostGiven + 1)" in whole
+          and "given.Take(MostGiven).ToList() : given, cut)" in whole,
+          "a run given more elements than are looked for is known to have been given more")
+    told = read(DISPATCHER) or ""
+    check("refusedByRevit" not in told[told.find('_log("Operation failed: "'):][:400]
+          and re.search(r'Json\.HasKey\(response, "refusedByRevit"\) \? "revit"\s*: '
+                        r'Json\.ReadString\(response, "error"\) == "operation_failed"\s*'
+                        r'&& !Json\.HasKey\(response, "refuserUnknown"\) \? "nobody" : null', told) is not None,
+          "a fault in Heron never does, and the audit line carries the difference - 'nobody' for it, "
+          "so it is told from a line written before there was a field")
     check(re.search(r"listed\.Add\(\s*HeronFailureNote\.Listed\(\s*one\s*\)\s*\)", verdict) is not None
           and "Json.Num(\"elements\"" not in (body_of(raw or "", "string WithVerdict(") or ""),
           "the reply's warningsDismissed entries are written by HeronFailureNote.Listed, "
