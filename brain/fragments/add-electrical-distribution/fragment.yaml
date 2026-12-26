@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-SYS-030
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -48,11 +48,15 @@ semantic-identity: "add a voltage type or a distribution system to the project's
 # same undo entry and refused, saying what Revit read. COMPILED, NOT RUN IN
 # ANY REVIT (NEEDS-CHECKING Group NX).
 #
+# VERSION 3 (2026-12-26) - THE COUNT BEFORE IS READ WHEN A RUN IS REFUSED TOO.
+# FRAGMENT-ISSUES row 5b-2341, issue #2121: only the count after was, so a
+# refusal answered "0 before, 8 after" with nothing added.
+#
 # ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
 kind: action
 domain: revit.mep
 capability: ADD_ELECTRICAL_DISTRIBUTION
-version: 2
+version: 3
 source: OFFICIAL
 risk: MODIFY
 
@@ -152,6 +156,12 @@ contract:
       type: IList<string>
     - name: findings
       type: IList<string>
+
+proof-held: >
+  the proof below is version 2's and is kept as the record. Version 3 reads the
+  list before a refused run as well as after it, so its C# moved. It is DRAFT
+  until version 2's cases and the refused count are run in Revit -
+  FRAGMENT-ISSUES row 5b-2341, issue #2121 (D-30).
 
 proof:
   date: '2026-11-14'

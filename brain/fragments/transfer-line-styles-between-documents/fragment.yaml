@@ -16,7 +16,13 @@ capability: TRANSFER_LINE_STYLES_BETWEEN_DOCUMENTS
 # TRANSFER_OBJECT_STYLES_BETWEEN_DOCUMENTS only; this is the same code). An
 # exact title wins, one partial match is taken, several refuse by name. The
 # proof below is version 1's. NOT RUN.
-version: 2
+# VERSION 3 (2026-12-26) - A REFUSAL IS NOT A NAME CLASH (issue #2121). A
+# style Revit would not make was listed in `clashed` by its bare name, which
+# reads as already here. It is listed there still, saying it is NOT a name
+# clash and giving Revit's own words. And a weight or a colour Revit would not
+# set is named in `weakened`; it was swallowed, and the style reported as
+# made. NOT RUN.
+version: 3
 source: OFFICIAL
 risk: MODIFY
 
@@ -77,12 +83,14 @@ contract:
       type: IList<string>
     - name: clashed
       # Names already in this project, left EXACTLY AS THEY WERE. Given and
-      # not acted on, never a style it created (D-52).
+      # not acted on, never a style it created (D-52). Also one Revit refused
+      # to make, which says it is NOT a name clash and why (version 3).
       role: accounting
       type: IList<string>
     - name: weakened
       # Styles that WERE created but left solid because the source pattern
-      # could not be brought across. NAMED IN WEAKENED RATHER THAN REPORTED AS
+      # could not be brought across, or without the source's weight or colour
+      # (version 3). NAMED IN WEAKENED RATHER THAN REPORTED AS
       # CREATED - a real thing made, and made short.
       role: result
       type: IList<string>

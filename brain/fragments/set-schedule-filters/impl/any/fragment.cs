@@ -365,6 +365,11 @@ foreach (var ask in asks)
 
 // ---- Each schedule. --------------------------------------------------------
 
+// A schedule handed in twice - itself and its placement on a sheet, or two
+// placements - is filtered and counted once: action "add"
+// wrote its rule a second time (2026-12-26, issue #2121).
+var done = new HashSet<ElementId>();
+
 foreach (var element in elements)
 {
     if (requestUnusable) break;
@@ -374,6 +379,7 @@ foreach (var element in elements)
     var schedule = scheduleBehind(element);
     if (schedule == null) continue;
     schedulesSeen++;
+    if (!done.Add(schedule.Id)) continue;
 
     ScheduleDefinition definition;
     try { definition = schedule.Definition; }

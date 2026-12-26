@@ -42,7 +42,11 @@ store on Windows, so such a suite plants this too. It stays opt-in because
 on Linux data_home() is None with nothing planted, and a suite written to
 see "no home" there would see one.
 
-RESTORED AT EXIT. Both variables go back to what they were - unset if they
+HERON_LOCAL_TOOLS, "off" UNLESS IT IS ALREADY SET (issue #2197). A suite that
+starts brain/heron_scope.py --rebuild, and loads no Heron module itself, had a
+store built with the tools this PC alone has in use.
+
+RESTORED AT EXIT. Every variable goes back to what they were - unset if they
 were unset - and the folder is removed.
 
 tests/test_audit_planted.py holds every suite that names HERON_KNOWLEDGE to
@@ -61,7 +65,7 @@ _folder = []
 
 def plant(data=False):
     """HERON_AUDIT, and with `data` HERON_DATA, at one scratch folder until
-    this process ends. Returns the folder.
+    this process ends, and no local tool of this PC's. Returns the folder.
 
     A second call never makes a second folder: it adds HERON_DATA if asked
     and puts back a value the suite has since changed."""
@@ -72,6 +76,8 @@ def plant(data=False):
     _set("HERON_AUDIT", os.path.join(root, "audit"))
     if data or "HERON_DATA" in _before:
         _set("HERON_DATA", os.path.join(root, "home"))
+    if not (os.environ.get("HERON_LOCAL_TOOLS") or "").strip():
+        _set("HERON_LOCAL_TOOLS", "off")
     return root
 
 

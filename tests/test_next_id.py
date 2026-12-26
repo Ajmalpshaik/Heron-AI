@@ -741,6 +741,51 @@ def section_12(home):
     check(all((snapshot(where), git(where, "status", "--porcelain")) == states[where]
               for where in states),
           "every worktree's files and git status are what they were before the run")
+    # ISSUE #2198: every register file of every worktree was opened, 347 of a
+    # 388 second run. Counted, never timed: what is opened is what changed.
+    opened, real_open = [], open
+
+    def counting(path, *args, **kwargs):
+        opened.append(str(path).replace(os.sep, "/"))
+        return real_open(path, *args, **kwargs)
+    NI.open = counting
+    try:
+        again = ask(work, gh=FakeGh(missing=True))
+    finally:
+        del NI.open
+    under = lambda where: [path for path in opened if os.path.normcase(
+        os.path.realpath(path)).startswith(key(where) + os.sep)]
+    check(not under(pushed),
+          "a worktree with nothing changed has no register file opened (%d were)"
+          % len(under(pushed)))
+    check(sorted(os.path.basename(path) for path in under(spaced))
+          == ["NEEDS-CHECKING.md", "group-bd.md", "section-5b-rows-026-050.md"],
+          "and one with two files edited and one new has those three opened, no more: %d"
+          % len(under(spaced)))
+    # The two checks above fail on a tool that opens every file. This one
+    # guards the answer, whatever is opened: git is made unable to say what
+    # changed, so every file is read from disk as it always was, and the two
+    # ways of reading must agree.
+    real_changed = getattr(NI, "changed_paths", None)
+    if real_changed is not None:
+        def cannot_say(folder):
+            raise NI.CouldNot("made not to answer")
+        del opened[:]
+        NI.changed_paths, NI.open = cannot_say, counting
+        try:
+            whole = ask(work, gh=FakeGh(missing=True))
+        finally:
+            NI.changed_paths = real_changed
+            del NI.open
+        check(len(under(pushed)) > 3 and whole.get("registers") == again.get("registers"),
+              "and the answer is the one every file read from disk gives (%d opened "
+              "in the unchanged worktree that way)" % len(under(pushed)))
+    os.remove(os.path.join(other, *rows_file.split("/")))
+    got = ask(work, gh=FakeGh(missing=True))
+    check("5b-70" not in got.get("registers", {}).get("5b", {}).get("held_twice", {})
+          and "worktree " + by_path.get(key(other), {}).get("path", other)
+          not in got.get("registers", {}).get("5b", {}).get("holds", {}),
+          "a register file deleted from a worktree holds no row there")
     gh = FakeGh(out=pull_line(21, "claude/merging", git(work, "rev-parse", "origin/claude/merging"),
                               "acme/heron"))
     got = ask(work, gh=gh, github="acme/heron")
@@ -755,6 +800,27 @@ def section_12(home):
     check(got.get("worktrees") is None
           and "5b-70" not in str(got.get("registers", {}).get("5b", {}).get("holds")),
           "--no-worktrees leaves the working files unread")
+    # A session commits a new row just before its worktree's status is asked,
+    # after `git worktree list` gave its HEAD: clean, beside the older commit.
+    real_git, late = NI.git, []
+
+    def commits_first(where, args, *more, **kw):
+        if args[0] == "status" and not late and same(where, pushed):
+            late.append(commit(pushed, {rows_file: rows + "| **95** | committed "
+                                        "while this ran | open |\n"}, "a late row"))
+        return real_git(where, args, *more, **kw)
+    same = lambda one, other: key(str(one)) == key(other)
+    NI.git = commits_first
+    try:
+        got = ask(work, gh=FakeGh(missing=True))
+    finally:
+        NI.git = real_git
+    if not late:                # a tool that asks no status has no such gap
+        commit(pushed, {rows_file: rows + "| **95** | committed | open |\n"}, "a late row")
+        got = ask(work, gh=FakeGh(missing=True))
+    check(got.get("registers", {}).get("5b", {}).get("next") == "5b-96",
+          "a row committed while the run was going is held, and not offered again "
+          "(next is %s)" % got.get("registers", {}).get("5b", {}).get("next"))
 
 
 def section_13(home):

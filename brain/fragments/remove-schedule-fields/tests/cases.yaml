@@ -50,3 +50,21 @@ second_route:
     Revit's own schedule Properties - Fields tab, Remove; and the Formatting tab
     for Hidden field. Those two tabs are the two modes this fragment has, and
     are what the result is checked against
+
+# VERSION 2 (issue #2121). NOT RUN in Revit.
+positive_version_2:
+  - given: >
+      one schedule placed on two sheets, both placements selected, and a
+      column with no rule on it
+    expect: >
+      schedulesSeen 2, removed 1, notPresent EMPTY. Version 1 removed it once
+      and then reported the same column as not there
+
+negative_version_2:
+  - given: >
+      removeDependentRules, and a column with a filter on it that Revit
+      refuses to remove
+    expect: >
+      removed 0, rulesRemoved 0, refusedInUse giving Revit's words and the
+      rules left with it, and the filter STILL on the Filter tab. Version 1
+      took the filter away and answered refused

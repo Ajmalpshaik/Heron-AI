@@ -51,12 +51,19 @@ capability: EDIT_TEXT_VALUES
 # matches nothing changing nothing.
 #
 # VERSION 9, BACK TO DRAFT ON 2026-11-07 (FRAGMENT-ISSUES row 5b-1475), and
-# PROVEN AGAIN ON 2026-11-08 - version 9's proof is in git history. On the
-# owner's model 4355-BHVD-3D-60A10-BL007A (Revit 2020) version 8 renamed four
+# PROVEN AGAIN ON 2026-11-08 - version 9's proof is in git history. In
+# a real project (Revit 2020) version 8 renamed four
 # section views correctly and answered changed 0, unverified 4: the replace
 # left a leading space, Revit kept the name without it, and the read-back
 # compared exactly. A name is now planned and read back trimmed.
-version: 12
+# VERSION 13 (2026-12-26) - TYPES OF DIFFERENT FAMILIES MAY TAKE ONE NAME
+# (issue #2185). Revit asks that a type's name is free within its family only,
+# yet a batch giving one new name to a type in each of two loadable families
+# was refused as a clash. A family's types are checked against that family's
+# types only; two types of ONE family, and every other kind of element, are
+# checked together as before. And an element given twice is edited once. NOT
+# RUN.
+version: 13
 source: OFFICIAL
 risk: MODIFY
 

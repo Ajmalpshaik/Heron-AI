@@ -291,3 +291,10 @@ negative_colour:
       written 0, refused "'2' is not one of the choices Revit shows" as in
       version 9's proof - version 10 leaves a list parameter alone, and a
       number is still not taken for a choice (issue #919)
+
+# VERSION 11 (issue #2121). NOT RUN in Revit.
+positive_version_11:
+  - given: >
+      three walls with one of them handed in twice, parameterName Comments
+    expect: >
+      written 3. Version 10 said 4

@@ -16,7 +16,11 @@ capability: TRANSFER_MATERIALS_BETWEEN_DOCUMENTS
 # TRANSFER_OBJECT_STYLES_BETWEEN_DOCUMENTS only; this is the same code). An
 # exact title wins, one partial match is taken, several refuse by name. The
 # proof below is version 1's. NOT RUN.
-version: 2
+# VERSION 3 (2026-12-26) - A REFUSAL IS NOT A NAME CLASH (issue #2121). A
+# material Revit would not copy was listed in `clashed` by its bare name,
+# which reads as already here. It is listed there still, saying it is NOT a
+# name clash and giving Revit's own words. NOT RUN.
+version: 3
 source: OFFICIAL
 risk: MODIFY
 
@@ -76,7 +80,8 @@ contract:
       type: IList<string>
     - name: clashed
       # Names already in this project, which is left alone. Given and not
-      # acted on, never a material it copied (D-52).
+      # acted on, never a material it copied (D-52). Also one Revit refused
+      # to copy, which says it is NOT a name clash and why (version 3).
       role: accounting
       type: IList<string>
     - name: weakened

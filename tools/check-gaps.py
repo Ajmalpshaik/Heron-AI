@@ -65,6 +65,10 @@ def child_env():
     from import, so it is the environment as it is then (row 5b-1642)."""
     env = dict(os.environ)
     env["PYTHONIOENCODING"] = "utf-8"
+    # And none of this PC's local tools (issue #2197): brain/heron_buildmatrix.py
+    # is no suite or tool, so nothing else keeps them from it.
+    if not (env.get("HERON_LOCAL_TOOLS") or "").strip():
+        env["HERON_LOCAL_TOOLS"] = "off"
     return env
 
 # A suite exits 3 when it could not run for want of an optional

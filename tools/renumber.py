@@ -429,14 +429,14 @@ def shown(ref):
 
 def why_renumbered(root, old, base, base_commit):
     """Why OLD was given up: BASE had it, or which other branches hold it."""
-    cache = {}
-    if old.value in NI.ids_at(root, base_commit, cache)["D"]:
+    trees = NI.Trees(root)
+    if old.value in trees.ids_at(base_commit)["D"]:
         return ", because `%s` had given %s to another decision first" % (shown(base), old.show)
     holders = []
     for name, sha in NI.branches(root, base.partition("/")[0]):
         if name == base or is_ancestor(root, sha):
             continue          # main, and this branch's own pushed copy
-        if old.value in NI.ids_at(root, sha, cache)["D"]:
+        if old.value in trees.ids_at(sha)["D"]:
             holders.append(shown(name))
     if holders:
         return ", because %s hold%s %s too" % (" and ".join(holders),
@@ -578,7 +578,7 @@ def plan(root, old_typed, new_typed, base="origin/main"):
                        "of it is in what the branch added since %s. Its uses are "
                        "references to %s's, and renaming them would point them away "
                        "from it." % (old.show, mb[:8], base))
-    if new.value in NI.ids_at(root, base_commit, {})[new.kind]:
+    if new.value in NI.Trees(root).ids_at(base_commit)[new.kind]:
         raise CouldNot("%s already has %s - take the id `--next` prints" % (base, new.show))
     if new.value in defined(new.kind, checkout_texts(root)):
         raise CouldNot("this checkout already has %s - take the id `--next` prints"

@@ -9,7 +9,11 @@ semantic-identity: "rename a user workset"
 kind: action
 domain: revit.document
 capability: RENAME_WORKSET
-version: 2
+# VERSION 3 (2026-12-26) - THE NAME IS READ BACK (issue #2121). `renamed` was
+# true because nothing threw, and an absence of exception is not evidence. The
+# worksets are read again after the rename, and `renamed` is what that read
+# found; a name that did not take is said in `refused`. NOT RUN.
+version: 3
 source: OFFICIAL
 risk: MODIFY
 

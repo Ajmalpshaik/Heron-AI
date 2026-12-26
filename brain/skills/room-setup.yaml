@@ -162,7 +162,7 @@ purpose: |
   1. For the write: read the modeller the list, each number and the name it
      gets, and get their yes for this one write - a bulk parameter write
      (Article 7). Then the names exactly as the modeller gave them.
-     -> SET_PARAMETER_VALUES_BY_ID (PROVEN) with rows keyed on
+     -> SET_PARAMETER_VALUES_BY_ID (DRAFT) with rows keyed on
         the number -
         "key=Number|in=Rooms;101|Name=Lift Lobby;102|Name=Staircase 1".
      * A number that matches no room, or several, is refused for that row

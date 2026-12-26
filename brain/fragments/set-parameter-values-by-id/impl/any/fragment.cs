@@ -44,6 +44,14 @@
 //   A key that is some element's whole value is still that one key, star and
 //   all, exactly as before.
 //
+//   VERSION 12 (2026-12-26, issues #2161, #2192 and #2121): THE KEYED WAY SAYS
+//   WHAT IT DID. `applied` and `readBack` were filled for id rows only, so a
+//   keyed run that wrote printed `applied false` and `readBack 0` beside its
+//   own `written`. And `written` counted a row before reading it back; now a
+//   row counts only when every value on it reads back as asked, by the id rows'
+//   rule, and one that does not is in `valuesRejected` and named. Both ways, a
+//   type's name and a list value are refused WITH THE TOOL THAT TAKES THEM.
+//
 // BY ID: TWO PASSES, AND THE FIRST WRITES NOTHING. Every row is checked
 // against the model before any row is written - still there, the same
 // element, the parameter there once, writable, and still holding the value
@@ -273,7 +281,7 @@ var unticked = new[] { "no", "false", "off", "0", "unticked" };
 // row is written, in the same words for an id row, a CSV cell and a keyed row.
 // Until then '-1' reached the write, Revit would not take it, and the run
 // THREW: on Revit 2020, 2026-11-24, six shared Yes/No sheet parameters in a
-// CSV on 4355-BHVD-3D-60P00-BL003A ended `fragment_threw` - the right words,
+// CSV on a real project ended `fragment_threw` - the right words,
 // nothing kept, but the shape of a crash.
 Func<Parameter, string, string, string> yesNoAsks = (p, name, value) =>
 {
@@ -384,6 +392,33 @@ Func<Element, string, Parameter> theOne = (element, parameterName) =>
         writable = candidate;
     }
     return writable;
+};
+
+// VERSION 12 (issue #2192): a refusal says what WOULD work, where a tool of
+// Heron's does. Two kinds, each told from the parameter and never from the
+// word typed: a type's own name, which every type holds read-only and
+// EDIT_TEXT_VALUES renames; and a list - a whole number Revit shows as a word,
+// a wall type's Function - which only WRITE_ELEMENT_PARAMETERS sets by that
+// word. Empty for anything else.
+Func<Element, string, string> whatWorks = (element, name) =>
+{
+    var one = theOne(element, name) ?? parametersCalled(element, name).FirstOrDefault();
+    if (one == null) return "";
+    if (one.IsReadOnly)
+    {
+        var definition = one.Definition as InternalDefinition;
+        return element is ElementType && definition != null
+            && (definition.BuiltInParameter == BuiltInParameter.ALL_MODEL_TYPE_NAME
+                || definition.BuiltInParameter == BuiltInParameter.SYMBOL_NAME_PARAM)
+            ? " here - EDIT_TEXT_VALUES with field Name renames a type" : "";
+    }
+    if (one.StorageType != StorageType.Integer || isYesNo(one)) return "";
+    string shown = null;
+    try { shown = one.AsValueString(); } catch { shown = null; }
+    int number;
+    if (string.IsNullOrEmpty(shown) || int.TryParse(shown.Trim(), out number)) return "";
+    return " - it is a list, now '" + shown + "', and WRITE_ELEMENT_PARAMETERS sets it by the word "
+         + "Properties shows, or names the choices";
 };
 
 
@@ -1381,10 +1416,10 @@ foreach (var raw in (keyed ? "" : (rows ?? "")).Split(';'))
         var matches = parametersCalled(element, name);
         var target = matches.Count > 0 ? theOne(element, name) : null;
         if (matches.Count == 0) why = "it no longer has a parameter called " + name;
+        else if (matches.All(m => m.IsReadOnly)) why = name + " is read-only" + whatWorks(element, name);
         else if (target == null)
             why = "two parameters on it are called " + name + " and more than one can be written"
                 + " - name the one meant as " + namedAs(element, name);
-        else if (target.IsReadOnly) why = name + " is read-only";
         else if (target.StorageType == StorageType.None)
             why = name + " holds a reference to another element, which cannot be typed as text";
         else if (target.StorageType == StorageType.ElementId
@@ -1500,7 +1535,8 @@ else
                 turnedDown.Add(Tuple.Create(step.Item1, step.Item2,
                     revitSaid != null
                         ? revitSaid + " (Revit, writing '" + want + "' for " + step.Item2 + ")"
-                        : "Revit would not take '" + want + "' for " + step.Item2));
+                        : "Revit would not take '" + want + "' for " + step.Item2
+                            + whatWorks(step.Item1, step.Item2)));
         }
         if (turnedDown.Count == 0) attempt.Commit();
         else attempt.RollBack();
@@ -1778,10 +1814,10 @@ if (keyed)
         var matches = parametersCalled(element, name);
         var target = matches.Count > 0 ? theOne(element, name) : null;
         if (matches.Count == 0) return "it has no parameter called " + name;
+        if (matches.All(m => m.IsReadOnly)) return name + " is read-only" + whatWorks(element, name);
         if (target == null)
             return "two parameters on it are called " + name + " and more than one can be written"
                  + " - name the one meant as " + namedAs(element, name);
-        if (target.IsReadOnly) return name + " is read-only";
         if (target.StorageType == StorageType.None)
             return name + " holds a reference to another element, which cannot be typed as text";
         if (groupLocked(element, target))
@@ -2020,7 +2056,8 @@ if (keyed)
                         }
                         if (!ok)
                         {
-                            turnedDown = "Revit would not take '" + asked + "' for " + pair.Item1;
+                            turnedDown = "Revit would not take '" + asked + "' for " + pair.Item1
+                                       + whatWorks(element, pair.Item1);
                             break;
                         }
                     }
@@ -2046,11 +2083,6 @@ if (keyed)
             continue;
         }
         done.AddRange(rowGroup);
-        if (patternKeys.Contains(keyRows.Key))
-            findings.Add("'" + keyRows.Key + "' named " + rowGroup.Count + " " + (wantTypes ? "type(s)" : "element(s)")
-                         + " in " + where + ", and all " + rowGroup.Count + " were written: "
-                         + string.Join(", ", rowGroup.Take(10).Select(r => described(r.Item2)).ToArray())
-                         + (rowGroup.Count > 10 ? " and " + (rowGroup.Count - 10) + " more" : "") + ".");
     }
 
     // ------------------------------------------------------- read back
@@ -2066,9 +2098,16 @@ if (keyed)
         var notKept = faceKeeper.Keep(done.Select(row => row.Item2));
         if (notKept != null) throw new InvalidOperationException("Nothing was kept. " + notKept);
     }
+    // VERSION 12: a row is written when EVERY value on it reads back as asked -
+    // the id rows' rule (text exactly, a tick box by its 1 or 0, a reference by
+    // its id; a number is Revit's own parse, and its read-back is there to see).
+    // One that does not is still IN THE MODEL, so it is counted and named as
+    // that: neither written as asked nor refused.
+    var asAsked = new List<Tuple<string, Element, List<Tuple<string, string>>>>();
+    var storedOther = new List<string>();
     foreach (var row in done)
     {
-        written++;
+        var rowDiffers = false;
         foreach (var pair in row.Item3)
         {
             var again = theOne(row.Item2, pair.Item1);
@@ -2081,14 +2120,48 @@ if (keyed)
                          + esc("value") + ": " + esc(now) + ", "
                          + esc("raw") + ": " + esc(nowRaw)
                          + (faceKeeper == null ? "" : faceKeeper.Json(row.Item2)) + "}");
-            if (again != null && again.StorageType == StorageType.String && (now ?? "") != (pair.Item2 ?? ""))
-                findings.Add(row.Item1 + ": " + pair.Item1 + " reads back '" + now + "', not '" + pair.Item2 + "'");
+            var differs = false;
             ElementId idWanted;
-            if (idAsked.TryGetValue(row.Item2.Id + "|" + pair.Item1, out idWanted)
-                && (again == null || !idWanted.Equals(again.AsElementId())))
-                findings.Add(row.Item1 + ": " + pair.Item1 + " reads back '" + now + "', not '" + pair.Item2 + "'");
+            if (again == null) differs = true;
+            else if (idAsked.TryGetValue(row.Item2.Id + "|" + pair.Item1, out idWanted))
+                differs = !idWanted.Equals(again.AsElementId());
+            else if (isYesNo(again))
+            {
+                var said = same(pair.Item2).ToLowerInvariant();
+                differs = again.AsInteger() != (Array.IndexOf(ticked, said) >= 0 ? 1 : 0);
+            }
+            else if (again.StorageType == StorageType.String)
+                differs = (again.AsString() ?? "") != (pair.Item2 ?? "");
+            if (differs)
+            {
+                rowDiffers = true;
+                valuesRejected++;
+                findings.Add(row.Item1 + ": " + pair.Item1 + " was written, but "
+                             + (again == null ? "cannot be read back" : "Revit holds '" + now + "'")
+                             + ", not the '" + pair.Item2 + "' asked for (id " + row.Item2.Id + ")");
+            }
         }
+        if (rowDiffers) { storedOther.Add(described(row.Item2)); continue; }
+        written++;
+        asAsked.Add(row);
     }
+    foreach (var keyRows in done.Where(r => patternKeys.Contains(r.Item1)).GroupBy(r => r.Item1))
+    {
+        var rowGroup = asAsked.Where(r => r.Item1 == keyRows.Key).ToList();
+        findings.Add("'" + keyRows.Key + "' named " + keyRows.Count() + " " + (wantTypes ? "type(s)" : "element(s)")
+                     + " in " + where + ", and " + (rowGroup.Count == keyRows.Count() ? "all " : "ONLY ")
+                     + rowGroup.Count + " were written" + (rowGroup.Count == keyRows.Count() ? "" : " as asked") + ": "
+                     + string.Join(", ", rowGroup.Take(10).Select(r => described(r.Item2)).ToArray())
+                     + (rowGroup.Count > 10 ? " and " + (rowGroup.Count - 10) + " more" : "") + ".");
+    }
+    // The answer's own `applied` and `readBack`, as the id rows fill them.
+    applied = done.Count > 0;
+    readBack.AddRange(keyedReadBack);
+    if (storedOther.Count > 0)
+        findings.Insert(0, storedOther.Count + " written, but Revit stored something else: "
+                           + string.Join(", ", storedOther.Take(10).ToArray())
+                           + (storedOther.Count > 10 ? " and " + (storedOther.Count - 10) + " more" : "")
+                           + ". They hold that value now; readBack gives asked and held.");
 
     if (problem != null)
         findings.Insert(0, "Nothing was written. " + problem);
@@ -2099,8 +2172,9 @@ if (keyed)
         findings.Add("No rows were given after the key row, so nothing was written.");
 
     resultJson = "{" + esc("format") + ": 2, "
-               + esc("applied") + ": " + (written > 0 ? "true" : "false") + ", "
+               + esc("applied") + ": " + (applied ? "true" : "false") + ", "
                + esc("written") + ": " + written + ", "
+               + esc("storedOther") + ": " + storedOther.Count + ", "
                + esc("key") + ": " + esc(keyName) + ", "
                + esc("types") + ": " + (wantTypes ? "true" : "false") + ", "
                + esc("in") + ": [" + string.Join(", ", categoryNames.Select(n => esc(n)).ToArray()) + "], "

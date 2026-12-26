@@ -2251,8 +2251,8 @@ def the_page_labels_what_the_body_said(stage, picked):
     # checks silently needed that card PROVEN: version 10 (row 5b-1526, D-182)
     # put it back to DRAFT, every Apply was refused by D-117 before anything
     # was sent, and the label was never exercised. So the card's REAL status is
-    # checked first - a writer whose proof does not stand is refused through
-    # the table too, and Revit is sent nothing - and for the labels below its
+    # checked first - since D-249 a writer whose proof does not stand runs
+    # through the table as a proved one does - and for the labels below its
     # proof is stood in, as Revit is, so they run whatever the card's status.
     writer = "set-parameter-values-by-id"
     real = module.brain.proof_status(writer)
@@ -2260,9 +2260,9 @@ def the_page_labels_what_the_body_said(stage, picked):
     if real is None or real.get("status") not in keepable or real.get("stale"):
         got = line_of("companion_table_apply", dict(KEPT),
                       lambda: module._apply_table([["1", "Comments", "a", "b"]]))
-        check(got == "refused" and not stage.revit.asked,
-              "the table's writer is %s, its proof not standing: the table's Apply is "
-              "refused and Revit is sent nothing (D-117) - found %r, %d sent"
+        check(got == "ok" and len(stage.revit.asked) == 1,
+              "the table's writer is %s, its proof not standing: the table's Apply runs "
+              "as a proved one's does, sent once (D-249) - found %r, %d sent"
               % ((real or {}).get("status"), got, len(stage.revit.asked)))
     real_status = module.brain.proof_status
 

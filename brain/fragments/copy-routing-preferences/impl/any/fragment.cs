@@ -35,6 +35,13 @@
 //   rules, so one Revit refused left the group empty or half filled. Each group
 //   is rebuilt in its own SubTransaction and rolled back when a rule is refused
 //   or the count does not read back - it is left as it was, and named.
+//
+// VERSION 3 (2026-12-26, row 5b-2341):
+//   THE PREFERRED JUNCTION GOES WITH THE JUNCTIONS. Tee or Tap is not one of the
+//   rules - it is a setting of its own beside them - so version 2 copied every tee
+//   and tap and left the target choosing the other kind. It is set in the same
+//   SubTransaction and read back, so it and the rules are copied together or not
+//   at all.
 
 var findings = new List<string>();
 var skipped = new List<string>();
@@ -284,6 +291,19 @@ foreach (var target in targets)
             continue;
         }
 
+        // TEE OR TAP - read before anything is cleared (version 3). One that will
+        // not be read is named, and the target keeps its own.
+        PreferredJunctionType? wantedJunction = null;
+        if (group == RoutingPreferenceRuleGroupType.Junctions)
+        {
+            try { wantedJunction = sourceManager.PreferredJunctionType; }
+            catch (Exception error)
+            {
+                skipped.Add(string.Format("'{0}' preferred junction, tee or tap, could not be read, so '{1}' "
+                    + "keeps its own: {2}", sourceType.Name, target.Name, error.Message));
+            }
+        }
+
         // Now, and only now, clear and rebuild - and put it back whole when any
         // of it is refused (version 2).
         SubTransaction step = null;
@@ -305,6 +325,9 @@ foreach (var target in targets)
                 foreach (var criterion in criteriaPerRule[i]) rebuilt.AddCriterion(criterion);
                 manager.AddRule(group, rebuilt);
             }
+
+            if (wantedJunction != null && manager.PreferredJunctionType != wantedJunction.Value)
+                manager.PreferredJunctionType = wantedJunction.Value;
         }
         catch (Exception error)
         {
@@ -320,18 +343,30 @@ foreach (var target in targets)
         try { after = manager.GetNumberOfRules(group); }
         catch (Exception) { after = -1; }
 
-        if (after == partIds.Count)
+        var junctionHeld = true;
+        if (wantedJunction != null)
+        {
+            try { junctionHeld = manager.PreferredJunctionType == wantedJunction.Value; }
+            catch (Exception) { junctionHeld = false; }
+        }
+
+        if (after == partIds.Count && junctionHeld)
         {
             step.Commit();
             groupsCopied++;
             rulesCopied += partIds.Count;
-            groupParts.Add(string.Format("{0}={1} rule(s)", groupName, partIds.Count));
+            groupParts.Add(string.Format("{0}={1} rule(s){2}", groupName, partIds.Count,
+                wantedJunction == null ? "" : ", " + wantedJunction.Value + " preferred"));
         }
         else
         {
             putBack();
-            unverified.Add(string.Format("'{0}' {1} asked for {2} rule(s) and read back {3}, so it was left "
-                + "as it was", target.Name, groupName, partIds.Count, after));
+            if (!junctionHeld)
+                unverified.Add(string.Format("'{0}' would not take {1} as its preferred junction, so {2} was "
+                    + "left as it was", target.Name, wantedJunction.Value, groupName));
+            else
+                unverified.Add(string.Format("'{0}' {1} asked for {2} rule(s) and read back {3}, so it was left "
+                    + "as it was", target.Name, groupName, partIds.Count, after));
             groupParts.Add(string.Format("{0}=UNVERIFIED, left as it was", groupName));
         }
     }

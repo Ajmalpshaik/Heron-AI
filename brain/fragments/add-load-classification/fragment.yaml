@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-SYS-030
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -32,11 +32,17 @@ semantic-identity: "add a load classification or a demand factor to the project 
 # different demand loads. A demand factor named for a load classification is
 # matched exactly; one differing only in capitals is named, never taken.
 #
+# VERSION 2 (2026-12-26) - THE COUNT BEFORE IS READ WHEN A RUN IS REFUSED TOO.
+# FRAGMENT-ISSUES row 5b-2341, issue #2121: only the count after was, so a
+# refusal answered "0 before, 10 after" with nothing added. And an item Revit
+# would not finish is taken out again, where it stayed under a line saying it
+# was not added.
+#
 # ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
 kind: action
 domain: revit.mep
 capability: ADD_LOAD_CLASSIFICATION
-version: 1
+version: 2
 source: OFFICIAL
 risk: MODIFY
 
@@ -115,6 +121,13 @@ contract:
       type: IList<string>
     - name: findings
       type: IList<string>
+
+proof-held: >
+  the proof below is version 1's and is kept as the record. Version 2 reads the
+  list before a refused run as well as after it, and takes out an item Revit
+  would not finish, so its C# moved. It is DRAFT until version 1's cases and the
+  refused count are run in Revit - FRAGMENT-ISSUES row 5b-2341, issue #2121
+  (D-30).
 
 proof:
   date: '2026-11-13'

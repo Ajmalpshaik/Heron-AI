@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-SYS-030
 heron-step: 15
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,7 @@ semantic-identity: "make a new duct or pipe system type"
 kind: action
 domain: revit.mep
 capability: CREATE_MEP_SYSTEM_TYPE
-version: 2
+version: 3
 source: OFFICIAL
 risk: MODIFY
 
@@ -21,6 +21,10 @@ risk: MODIFY
 # words unchanged; `refused` carries only real refusals. Version 1 was PROVEN
 # (the proof block below, kept as the record of what it proved); its C#
 # moved, so it is DRAFT again until NEEDS-CHECKING Group SG is run (D-30).
+#
+# VERSION 3 (2026-12-26) - THE SHARED ABBREVIATION IS A WARNING IN `note`, not a
+# refusal. FRAGMENT-ISSUES row 5b-2334, issue #2119: it was set as asked, and
+# the line saying another type has it too still stood in `refused`.
 
 purpose: >
   Makes a new duct or pipe SYSTEM type - Supply Air, Chilled Water Return,
@@ -74,7 +78,8 @@ contract:
     - name: note
       # Something worth knowing about a type that WAS made: what it was
       # copied from and the classification it inherited, which cannot be
-      # changed afterwards. Never a refusal, never a finding. Null when
+      # changed afterwards - and, version 3, that its abbreviation is another
+      # system type's too. Never a refusal, never a finding. Null when
       # nothing was made (row 120).
       role: accounting
       type: string
@@ -85,6 +90,12 @@ contract:
       # 5b-1505): the reply prints it every time it repeats in a batch.
       role: refusal
       type: IList<string>
+
+proof-held: >
+  the proof below is version 2's and is kept as the record. Version 3 moved the
+  shared abbreviation line from `refused` to `note`, so its C# moved. It is DRAFT
+  until version 2's cases and the shared abbreviation case are run in Revit -
+  FRAGMENT-ISSUES row 5b-2334, issue #2119 (D-30).
 
 proof:
   date: '2026-12-04'

@@ -32,6 +32,12 @@
 // code as TRANSFER_OBJECT_STYLES_BETWEEN_DOCUMENTS version 2 (row 5b-1342).
 // Version 1 took the LAST open project whose title contained the text, without
 // a word when several did, and a loaded link was taken like any open project.
+//
+// VERSION 3 (2026-12-26, issue #2121) - A REFUSAL IS NOT A NAME CLASH. A style
+// Revit would not make was listed in `clashed` by its bare name, which reads as
+// "already here". It is still listed there, now saying it is not a clash and
+// giving Revit's own words. And a weight or a colour Revit would not
+// set is named in `weakened`: version 2 swallowed it and called the style made.
 
 var created = new List<string>();
 var clashed = new List<string>();
@@ -160,12 +166,15 @@ else
                     continue;
                 }
 
+                // VERSION 3: what did not come across, for `weakened`.
+                var lost = new List<string>();
+
                 try
                 {
                     int weight = one.GetLineWeight(GraphicsStyleType.Projection) ?? 1;
                     made.SetLineWeight(weight, GraphicsStyleType.Projection);
                 }
-                catch { }
+                catch (Exception ex) { lost.Add("its line weight was not set: " + ex.Message); }
 
                 try
                 {
@@ -173,7 +182,7 @@ else
                     if (colour != null && colour.IsValid)
                         made.LineColor = new Color(colour.Red, colour.Green, colour.Blue);
                 }
-                catch { }
+                catch (Exception ex) { lost.Add("its colour was not set: " + ex.Message); }
 
                 // The pattern. A built-in one - solid - has no LinePatternElement
                 // behind it in the source, so GetElement returns null and there is
@@ -231,17 +240,23 @@ else
                     // Made, named right, and drawing solid when it should not be.
                     // Reported apart from `created` because this is precisely what
                     // gets found on an issued sheet rather than here.
-                    weakened.Add(name + " (pattern '" + patternName + "' could not be brought over - " +
-                                 "the style is here and draws SOLID)");
+                    lost.Add("pattern '" + patternName + "' could not be brought over - " +
+                             "the style is here and draws SOLID");
+                }
+
+                if (lost.Count > 0)
+                {
+                    weakened.Add(name + " (" + string.Join("; ", lost.ToArray()) + ")");
                 }
                 else
                 {
                     created.Add(name);
                 }
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                clashed.Add(name);
+                // VERSION 3: a refusal is not a name clash - see the header.
+                clashed.Add(name + " (NOT a name clash - Revit refused it: " + ex.Message + ")");
             }
         }
     }
