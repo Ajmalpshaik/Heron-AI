@@ -231,6 +231,8 @@ namespace Heron.StackGuard.TestHost
 
             RunClock();
             Console.WriteLine();
+            KeptScripts();
+            Console.WriteLine();
 
             Refusals(sources);
             Console.WriteLine();
@@ -814,6 +816,67 @@ namespace Heron.StackGuard.TestHost
                 return true;
             }
             return false;
+        }
+
+        // ------------------------------------------------------------------
+        // What is kept of a compiled script (row 5b-1110). Heron keeps every
+        // one for the Revit session, and a Roslyn Script holds its whole
+        // compilation - 75 to 180 MB each against Revit's API.
+        // ------------------------------------------------------------------
+
+        private static void KeptScripts()
+        {
+            Console.WriteLine("A compiled script is kept without its compilation, and answers the same (5b-1110)");
+
+            foreach (var code in new[]
+            {
+                "var a = 1; string b = null; var c = new System.Collections.Generic.List<string> { \"x\" }; bool d = c.Count == 1;",
+                "var done = \"early\"; int never = 7; if (done.Length > 0) return done; never = 8;",
+                "int n = 0; foreach (var x in new[] { 1, 2, 3 }) { n += x; } Func<int> later = () => n; n = 9;",
+                "int Twice(int v) { return v * 2; } class Row { public int Id = 4; } var t = Twice(new Row().Id); const int k = 3;",
+                "var (left, right) = (1, \"two\"); object _own = left; var @event = 5; dynamic any = 6;",
+                "using (var held = new System.IO.MemoryStream()) { held.WriteByte(1); } var after = true; { var inner = 1; }",
+                "return 5;",
+            })
+            {
+                var references = HeronFragmentReferences.With();
+                var kept = HeronScriptEngine.Compile(code, Referencing(references), typeof(StandInGlobals), new List<string>());
+                var whole = CSharpScript.Create<object>(code, (ScriptOptions)Referencing(references), typeof(StandInGlobals));
+                Check(kept != null, "compiles: " + code);
+                if (kept == null) continue;
+                Check(HeronScriptEngine.EntryOf(whole) != null, "this compiler's own method is found, so nothing falls back");
+                var expected = Said(HeronScriptEngine.RunHeld(whole, new StandInGlobals()));
+                var got = Said(HeronScriptEngine.Run(kept, new StandInGlobals()));
+                Check(got == expected, "leaves the same variables, in the same order: " + got
+                                       + (got == expected ? "" : " - and not " + expected));
+                Check(Said(HeronScriptEngine.Run(kept, new StandInGlobals())) == expected, "and the same when it is run again");
+            }
+
+            object compiled;
+            var script = LetGo(out compiled);
+            for (var i = 0; i < 3; i++) { GC.Collect(); GC.WaitForPendingFinalizers(); }
+            Check(!script.IsAlive, "once it has run, the compilation is let go while the script is still held");
+            Check(Said(HeronScriptEngine.Run(compiled, new StandInGlobals())) == "n=1;twice=System.Func`1[System.Int32];",
+                  "and it still runs");
+
+            Console.WriteLine("  seven shapes of script compared with Roslyn's own run of them");
+            Check(HeronScriptEngine.EntryOf(new object()) == null, "a compiler without that method gives none, and never throws");
+        }
+
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        private static WeakReference LetGo(out object compiled)
+        {
+            compiled = HeronScriptEngine.Compile("int n = 1; Func<int> twice = () => n * 2;",
+                Referencing(HeronFragmentReferences.With()), typeof(StandInGlobals), new List<string>());
+            var held = compiled.GetType().GetField("_script", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(compiled);
+            var compilation = new WeakReference(((Script<object>)held).GetCompilation());
+            HeronScriptEngine.Run(compiled, new StandInGlobals());
+            return compilation;
+        }
+
+        private static string Said(IList<KeyValuePair<string, Func<object>>> left)
+        {
+            return string.Concat(left.Select(v => v.Key + "=" + (v.Value() ?? "null") + ";"));
         }
 
         private static List<string> CompiledWith(string code, Assembly[] references, string[] imports)

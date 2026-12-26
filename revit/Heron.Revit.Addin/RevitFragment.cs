@@ -1802,10 +1802,11 @@ namespace Heron.Revit.Addin
         /// <summary>
         /// ONE LINE IN THE ADD-IN LOG WHEN A FRAGMENT JOB ENDS - FRAGMENT-ISSUES
         /// 5b row 1110. A long proving run on Revit 2020 grew about 0.27 GB a
-        /// job until Revit ran out of memory, and what holds it was never found.
-        /// The candidate is the compiled scripts: Compiled keeps every one for
-        /// the Revit session, and on .NET Framework an assembly is never
-        /// unloaded. This line puts the two numbers side by side for every job
+        /// job until Revit ran out of memory. 1,529 jobs that compiled a tool added
+        /// 208 to 235 MB each and jobs that compiled nothing added none; what held
+        /// it was each script's compilation, let go since (HeronScriptEngine.Ready).
+        /// Compiled still keeps every script for the Revit session, and on .NET
+        /// Framework an assembly is never unloaded. This line puts the two numbers side by side for every job
         /// - how many compiled scripts Heron holds, how many this job added,
         /// and Revit's committed memory before and after - so the log of the
         /// next long run says whether memory grows with the compiles or without
@@ -6128,8 +6129,8 @@ namespace Heron.Revit.Addin
                             if (absent != null)
                             {
                                 bound.Add(name);
-                                lines.Append(type).Append(" ").Append(name)
-                                     .Append(" = ").Append(absent).Append(";\n");
+                                globals.__heron.Remove(name);   // an earlier step's of the same name
+                                lines.Append(HeronBindingNote.Line(type, name, absent));
                                 how.Add(name + absentHow + absent + " (optional)");
                                 continue;
                             }
@@ -6201,9 +6202,8 @@ namespace Heron.Revit.Addin
                     globals.__heron[name] = given;
                     bound.Add(name);
 
-                    lines.Append(type).Append(" ").Append(name)
-                         .Append(" = (").Append(type).Append(")__heron[\"")
-                         .Append(name).Append("\"];\n");
+                    lines.Append(HeronBindingNote.Line(type, name,
+                                                       HeronBindingNote.AbsentValue(type, optional)));
 
                     how.Add(defaulted != null
                         ? name + absentHow + "\"" + defaulted + "\", the card's own default (optional)"
@@ -6304,6 +6304,10 @@ namespace Heron.Revit.Addin
                            + " as 'created'";
                 }
 
+                string optionalWord;
+                need.TryGetValue("optional", out optionalWord);
+                var emptyWord = HeronBindingNote.EmptyWhenAbsent(type, optionalWord);
+
                 if (value == null)
                 {
                     // AN ELEMENT LIST THE CARD MARKS OPTIONAL BINDS EMPTY - a
@@ -6312,14 +6316,11 @@ namespace Heron.Revit.Addin
                     // with nothing selected). Asked only now, after the chain,
                     // the selection and a creator's output, so it never wins
                     // over a real value. See HeronBindingNote.EmptyWhenAbsent.
-                    string optionalWord;
-                    need.TryGetValue("optional", out optionalWord);
-                    var empty = HeronBindingNote.EmptyWhenAbsent(type, optionalWord);
-                    if (empty != null)
+                    if (emptyWord != null)
                     {
                         bound.Add(name);
-                        lines.Append(type).Append(" ").Append(name)
-                             .Append(" = ").Append(empty).Append(";\n");
+                        globals.__heron.Remove(name);   // an earlier step's of the same name
+                        lines.Append(HeronBindingNote.Line(type, name, emptyWord));
                         how.Add(name + " not given - none (optional)");
                         continue;
                     }
@@ -6380,9 +6381,7 @@ namespace Heron.Revit.Addin
 
                     globals.__heron[name] = fromLink;
                     bound.Add(name);
-                    lines.Append(type).Append(" ").Append(name)
-                         .Append(" = (").Append(type).Append(")__heron[\"")
-                         .Append(name).Append("\"];\n");
+                    lines.Append(HeronBindingNote.Line(type, name, emptyWord));
                     linkedPlacement = placement.GetTotalTransform();
                     linkedFrom = placedAs;
                     how.Add(name + " " + origin + ", read in the linked model " + placedAs
@@ -6400,9 +6399,7 @@ namespace Heron.Revit.Addin
                 globals.__heron[name] = shaped;
                 bound.Add(name);
 
-                lines.Append(type).Append(" ").Append(name)
-                     .Append(" = (").Append(type).Append(")__heron[\"")
-                     .Append(name).Append("\"];\n");
+                lines.Append(HeronBindingNote.Line(type, name, emptyWord));
 
                 // `value` is what was CARRIED and `shaped` is what survived
                 // the revival. Passing both is what lets the note say "2 of

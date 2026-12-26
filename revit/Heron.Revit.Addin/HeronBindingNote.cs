@@ -247,6 +247,27 @@ namespace Heron.Revit.Addin
         }
 
         /// <summary>
+        /// The one generated line a need is bound by. `absent` is the literal
+        /// for a need that was left out, from AbsentValue or EmptyWhenAbsent, or
+        /// null when it cannot be.
+        ///
+        /// THE SAME LINE GIVEN OR NOT, because a compiled tool is kept by its
+        /// whole text (row 5b-1110). An optional need used to be bound by its
+        /// value when it was given and by the literal when it was not, so one
+        /// tool asked both ways was compiled twice - a third of a second to two
+        /// seconds of Revit's time for the same code. The caller takes the name
+        /// out of `__heron` when nothing was given.
+        /// </summary>
+        internal static string Line(string type, string name, string absent)
+        {
+            var given = "(" + type + ")__heron[\"" + name + "\"]";
+            return type + " " + name + " = "
+                 + (absent == null ? given
+                                   : "__heron.ContainsKey(\"" + name + "\") ? " + given + " : " + absent)
+                 + ";\n";
+        }
+
+        /// <summary>
         /// What an element list the MODEL would fill binds to when nothing
         /// fills it - no chain, no selection, no creator's output - or null
         /// to refuse it as needs_unbound, as before.
