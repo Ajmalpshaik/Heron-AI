@@ -265,17 +265,32 @@ def main():
 
         print()
         print("6. What --all does is what --all is documented to do")
-        place = build()
-        plain = run(place)[1]
+        # "and say so when nothing is being wasted": a sentence of its own where
+        # signatures are STALE and none is unused, and never where one is.
+        says = re.sub(r"\s*#\s*", " ", (re.search(
+            r"--all\s+(#.+(?:\n\s+#.+)*)", tool.__doc__ or "") or [None, ""])[1]).strip()
+        check(says == "and say so when nothing is being wasted",
+              "the usage line documents --all - it says %r" % says)
+        wasted = "Nothing is being wasted."
+
+        def moved(place, slugs):
+            for name in os.listdir(os.path.join(place, slugs[0], "impl", "any")):
+                if name.endswith(".cs"):
+                    with io.open(os.path.join(place, slugs[0], "impl", "any", name), "a",
+                                 encoding="utf-8") as f:
+                        f.write("\n// changed after it was signed\n")
+        def draft(place, slugs):
+            edit(place, slugs[0], "heron-status: PROVEN", "heron-status: DRAFT")
+        place = build(draft, after=moved)
+        code, plain = run(place)
         both = run(place, ["--all"])[1]
-        promise = re.search(r"--all\s+#\s*(.+)", tool.__doc__ or "")
-        check(promise is not None, "the usage line documents --all")
-        if promise:
-            says = promise.group(1).strip()
-            listed = [one.slug for one in signed[:2] if one.slug in both]
-            check(("what is fine" not in says) or len(listed) == 2,
-                  "it promises %r, so either it lists them or it does not "
-                  "promise to - it listed %d of 2" % (says, len(listed)))
+        check(code == 0 and "STALE" in plain and first in plain,
+              "a signature gone stale is named and fails nothing - it exits %r" % code)
+        check(wasted in both and wasted not in plain,
+              "and --all alone says nothing is being wasted")
+        code, both = run(build(draft), ["--all"])
+        check(code == 1 and wasted not in both,
+              "NEGATIVE: with a signature unused, --all never says so - it exits %r" % code)
 
     finally:
         F.FRAGMENTS_DIR = was
