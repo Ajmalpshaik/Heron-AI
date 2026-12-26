@@ -39,7 +39,9 @@ What Revit itself refuses, and in which words on which release. The words used
 here are the ones issue #2149 quotes, and the shape the newer .NET gives the
 same message. A pass is NOT a proof: NEEDS REAL REVIT.
 
-IT EXITS 3 WHEN .NET IS ABSENT, and that is NOT a pass (tests/README.md).
+IT EXITS 3 WHEN .NET IS ABSENT, or cannot build here for a reason that is not
+the C# (no package source, a full disk, a held file), and that is NOT a pass
+(tests/README.md).
 """
 
 import io
@@ -325,6 +327,19 @@ PROJECT = """<Project Sdk="Microsoft.NET.Sdk">
 # newer .NET gives the same message on 2025 and later.
 OLD_WORDS = "ElementId cannot be deleted.\r\nParameter name: elementId"
 NEW_WORDS = "ElementId cannot be deleted. (Parameter 'elementId')"
+# MADE UP, not seen: the same message as a Revit in another language may give
+# it. Only the code's own name for the value is the same.
+FRENCH_WORDS = "Impossible de supprimer cet identifiant.\r\nNom du param\u00e8tre : elementId"
+FAILURE_WORDS = "The document is in failure mode."
+
+
+class CouldNotBuild(Exception):
+    """.NET could not build here, and said nothing against the C#."""
+
+
+def against_the_code(built):
+    """Did the build fail on the C# - a CSnnnn error - rather than on this PC?"""
+    return re.search(r"\bCS\d{4}\b", "\n".join(l for l in built.splitlines() if "warning CS" not in l)) is not None
 
 
 def element(number, kind="Element", name=None, category="Views", takes=(), refuses=None, nothing=False):
@@ -347,6 +362,15 @@ def case(model, ask, count=-1, front=None, family=False, unreadable=False):
             "frontUnreadable": unreadable}
 
 
+# Every name the card declares at its top level is a line of every reply, so a new
+# one is a new line for the modeller: these are version 7's, and no more.
+TOP_LEVEL = """
+askedFor deleted refused refusedWhy refusedReasons alreadyWent attachedBefore detachedWalls
+wallsNote deletedWhat deletedByCategory readBeforeDelete askedIds askedForms hostBoxes isAttached
+candidates countChecked deleteNow alsoWent
+""".split()
+
+
 CASES = {
     "issue": case(four_views(), (1, 2, 3, 4), front=1),
     "count met": case(four_views(), (1, 2, 3, 4), count=13, front=1),
@@ -366,8 +390,21 @@ CASES = {
                                  count=2, family=True),
     "family front": case([element(1, "View", "Front", refuses=OLD_WORDS), element(3)], (1, 3), front=1,
                          family=True),
-    "family other words": case([element(1, refuses="The document is in failure mode."), element(2, nothing=True),
+    "family other words": case([element(1, refuses=FAILURE_WORDS), element(2, nothing=True),
                                 element(3)], (1, 2, 3, 99), family=True),
+    "front, removes nothing": case([element(1, "View", "Front", nothing=True), element(2)], (1, 2), front=1),
+    "front, other words": case([element(1, "View", "Front", refuses=FAILURE_WORDS), element(2)], (1, 2), front=1),
+    "front, in French": case(four_views(FRENCH_WORDS), (1, 2, 3, 4), front=1),
+    "family, in French": case([element(1, "Asset", "Default", None, refuses=FRENCH_WORDS), element(2)], (1, 2),
+                              family=True),
+    "family, went later": case([element(1, refuses=OLD_WORDS), element(2, takes=[1]), element(3)], (1, 2, 3),
+                               family=True),
+    "front, went later": case([element(1, "View", "Front", refuses=OLD_WORDS), element(2, takes=[1])], (1, 2),
+                              front=1),
+    "front goes, count differs": case(four_views(), (2, 3, 4), count=5, front=2),
+    "asked twice": case([element(1, takes=[3]), element(2), element(3)], (1, 1, 2)),
+    "nothing handed in": case([element(1)], ()),
+    "nothing, a count": case([element(1)], (), count=1),
     "removes nothing": case([element(1, nothing=True), element(2)], (1, 2)),
     "own words": case([element(1, refuses="The document is in failure mode:\r\n  an operation has failed."),
                        element(2)], (1, 2)),
@@ -390,8 +427,11 @@ def run_card(card, cases, tfm, work):
     built = subprocess.run(["dotnet", "build", work, "-o", out, "--nologo", "-v", "q"],
                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     if built.returncode != 0:
-        for line in (built.stdout or b"").decode("utf-8", "replace").splitlines()[-25:]:
+        words = (built.stdout or b"").decode("utf-8", "replace")
+        for line in words.splitlines()[-25:]:
             print("    %s" % line)
+        if not against_the_code(words):
+            raise CouldNotBuild()
         return None
     ran = subprocess.run(["dotnet", os.path.join(out, "HeronDelete.dll"), os.path.join(work, "cases.json")],
                          stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
@@ -425,14 +465,25 @@ def main():
     work = tempfile.mkdtemp(prefix="heron-delete-reply-")
     try:
         said = run_card(FRAGMENT, CASES, tfm, work)
+    except CouldNotBuild:
+        print("  NOT RUN - .NET could not build here, and named no error in the C#.")
+        return COULD_NOT_RUN
     finally:
         shutil.rmtree(work, ignore_errors=True)
     if not check(said is not None, "the card's C# builds and answers every case (%s)" % tfm):
         return 1
     for label, answer in said.items():
         check("threw" not in answer, "%s: it does not throw%s" % (label, answer.get("threw", "")[:300]))
+    check(against_the_code("fragment.cs(9,1): error CS0103: no such name")
+          and not against_the_code("error NU1301: no package source\nfragment.cs(9,1): warning CS0168: not used"),
+          "a build that failed on the C# is told from one this PC could not do")
     if FAILURES:
         return 1
+
+    declared = re.findall(r"^(?!return\b|using\b|throw\b)[A-Za-z][\w<>,\[\] ]*? (\w+) = ",
+                          io.open(FRAGMENT, encoding="utf-8").read(), re.M)
+    check(sorted(declared) == sorted(TOP_LEVEL), "no reply gains a line: no new name at the card's top level%s"
+          % "".join(" " + name for name in sorted(set(declared) - set(TOP_LEVEL))))
 
     print("\nWhat goes, and what is refused")
     issue = said["issue"]
@@ -443,9 +494,11 @@ def main():
     check(differs["deleted"] == [] and len(differs["left"]) == 14
           and differs["refused"] == ["1", "2", "3", "4"] and differs["alsoWent"] == 0,
           "a count that differs deletes nothing and refuses every id asked for")
-    check(differs["refusedWhy"].startswith("STOPPED BEFORE THE DELETE - NOTHING HAS BEEN DELETED.")
-          and "with expectedCount=13" in differs["refusedWhy"],
-          "and its words still open with STOPPED and give the count to ask again with")
+    elsewhere = said["front goes, count differs"]
+    check(all(one["refusedWhy"].startswith("STOPPED BEFORE THE DELETE - NOTHING HAS BEEN DELETED.")
+              for one in (differs, elsewhere)), "and its words still open with STOPPED")
+    check(elsewhere["refusedWhy"].endswith("ask again, with expectedCount=13"),
+          "and give the count to ask again with, when no active view was left out of it")
     met = said["count met"]
     check(set(met["deleted"]) == everything and "13" in met["countChecked"],
           "a count that is met deletes exactly the same")
@@ -455,11 +508,29 @@ def main():
           and differs["sent"] == ["trial", "1", "2", "3", "4", "put back"],
           "Revit is asked for the same deletes, in the same order, as version 7")
 
+    check([label for label in CASES if said[label]["alreadyWent"]] == ["one took another", "asked twice"]
+          and said["one took another"]["alreadyWent"] == ["2"] and said["asked twice"]["alreadyWent"] == ["1"],
+          "one that went with another, or was asked for twice, is in alreadyWent - and nothing else is")
+    twice = said["asked twice"]
+    check(twice["deleted"] == ["1", "3", "2"] and twice["refused"] == [] and twice["refusedWhy"] == "",
+          "one asked for twice goes once and is not refused")
+    for label in ("nothing handed in", "nothing, a count"):
+        none = said[label]
+        check(none["deleted"] == [] and none["left"] == ["1"] and none["alsoWent"] == 0 and none["askedFor"] == 0
+              and none["refusedWhy"].startswith("STOPPED") == (label == "nothing, a count"),
+              "%s: nothing goes" % label)
+    later = said["family, went later"]
+    check(later["refused"] == ["1"] and sorted(later["deleted"]) == ["1", "2", "3"],
+          "one refused at its turn that goes with a later one is in both, as in version 7")
+
     print("\nalsoWent (issue #2144)")
     check(issue["alsoWent"] == 10, "4 asked for, 1 refused, 13 gone: alsoWent is 10 (read %s)" % issue["alsoWent"])
     for label, answer in said.items():
-        check(answer["alsoWent"] == also_said(answer),
-              "%s: alsoWent %s is the sentence's own number, %s" % (label, answer["alsoWent"], also_said(answer)))
+        # Counted here from the ids themselves, not from the rows both numbers come from.
+        more = len(set(answer["deleted"]) - set(str(n) for n in CASES[label]["ask"]))
+        check(answer["alsoWent"] == more and also_said(answer) == more,
+              "%s: %d went that nobody asked for - alsoWent %s, the sentence %s"
+              % (label, more, answer["alsoWent"], also_said(answer)))
 
     print("\nThe active view (issue #2149)")
     for label in ("issue", "count met"):
@@ -467,8 +538,23 @@ def main():
         check("active view" in why and "pen another view first" in why,
               "%s: it says it is the active view, and to open another view first" % label)
         check("ElementId cannot be deleted" in why, "%s: and what Revit said is kept beside it" % label)
-    check("active view" in differs["refusedWhy"] and "pen another view first" in differs["refusedWhy"],
-          "a count that differs says it too")
+    check("1 is the active view" in differs["refusedWhy"] and "may be why" in differs["refusedWhy"]
+          and "open another view" in differs["refusedWhy"], "a count that differs says it too, as what may be why")
+    check("expectedCount=" not in differs["refusedWhy"] and "do not ask again with 13" in differs["refusedWhy"]
+          and "count again" in differs["refusedWhy"],
+          "and does not offer 13, counted without that view, to ask again with")
+    check("active view" not in elsewhere["refusedWhy"], "an active view Revit would take is not spoken of")
+    sure = "Revit does not delete that one"
+    check(all(sure in said[label]["refusedWhy"] for label in ("issue", "count met", "front, in French")),
+          "it is given as the reason where Revit said this one cannot be deleted, in another language too")
+    for label, words in (("front, removes nothing", "Revit removed nothing"),
+                         ("front, other words", "The document is in failure mode")):
+        why = said[label]["refusedWhy"]
+        check(sure not in why and "also the active view" in why and "may be why" in why
+              and 0 <= why.find(words) < why.find("active view"),
+              "%s: Revit's words come first, and the view is only what may be why" % label)
+    check("active view" not in said["front, went later"]["refusedWhy"],
+          "nothing is said of the view when it went after all, with a later one")
     for label in ("not in front", "front unreadable", "all refused"):
         why = said[label]["refusedWhy"]
         check("active view" not in why and "ElementId cannot be deleted" in why,
@@ -477,6 +563,9 @@ def main():
     print("\nRevit's words, made readable")
     for label, answer in said.items():
         check(not raw(answer["refusedWhy"]), "%s: no line break and no parameter name" % label)
+    check("identifiant" in said["front, in French"]["refusedWhy"]
+          and "param\u00e8tre" not in said["front, in French"]["refusedWhy"],
+          "another language's words are kept, without its line for the parameter")
     check("The document is in failure mode: an operation has failed" in said["own words"]["refusedWhy"],
           "a message of two lines is said whole, on one")
     check("Element not found in this Document" in said["gone since"]["refusedWhy"],
@@ -488,12 +577,13 @@ def main():
 
     print("\nA family (row 5b-2298)")
     rule = "family's template"
-    for label in ("family", "a form"):
+    for label in ("family", "a form", "family, in French"):
         why = said[label]["refusedWhy"]
         check(why.count(rule) == 1 and "may be why" in why,
               "%s: Revit's rule for what came with the template is said once, as what may be why" % label)
-    check(all(rule not in said[label]["refusedWhy"] for label in ("family other words", "family count differs")),
-          "and not where Revit said something else, or its words were not read")
+    check(all(rule not in said[label]["refusedWhy"] for label in ("family other words", "family count differs",
+                                                                "family, went later")),
+          "and not for one that went after all, nor where Revit said something else, or its words were not read")
     check('AppearanceAssetElement "Glass"' in said["family"]["refusedWhy"],
           "an element with no category is named by its kind")
     check(all(rule not in said[label]["refusedWhy"] for label in ("issue", "all refused", "family front")),

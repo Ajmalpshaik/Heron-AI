@@ -14,7 +14,7 @@ source: OFFICIAL
 risk: MODIFY
 
 # VERSION 8 (2026-12-26) - THE REPLY AFTER A REFUSAL, IN PLAIN WORDS AND WITH
-# THE RIGHT COUNT, and back to DRAFT. What is deleted, and every stop, is
+# THE RIGHT COUNT, and back to DRAFT. What is deleted, and when it stops, is
 # version 7's. (1) FRAGMENT-ISSUES row 5b-2333 (issue #2144), Revit 2024: 4
 # views asked for, 1 refused, 13 deleted, and `alsoWent 9` beside the
 # sentence's "Also went 10" - each refused id was taken off the count. Now it
@@ -22,13 +22,16 @@ risk: MODIFY
 # Issue #2149: that refused view was the active one, and the reply gave
 # Revit's raw error. Now each refused id is named by category and name, the
 # active view is said to be the active view, with what to do, and Revit's
-# words stand beside it on one line, less the code's name for the value. Any
-# other refusal has Revit's words alone: no reason is claimed that is not
-# known. (3) Row 5b-2298: where Revit answers "cannot be deleted" in a family,
-# its own documented rule - what came with the family's template file is not
-# deleted - is said once, as what MAY be why. Whether it is why, for that
-# row's 17 items, is still not known. Run in tests/test_delete_reply.py on a
-# stand-in model; NOT RUN IN REVIT.
+# words stand beside it on one line, less the code's name for the value. It is
+# given as THE reason only where Revit said this one cannot be deleted, else
+# as what may be why; any other refusal has Revit's words alone. A stop of the
+# count check with that view in it says its own count left the view out, and
+# does not offer that count to ask again with. (3) Row 5b-2298: where Revit
+# answers that an element still in the family cannot be deleted, its own
+# documented rule - what came with the family's template file is not deleted -
+# is said once, as what MAY be why. Whether it is why, for that row's 17
+# items, is still not known. Run in tests/test_delete_reply.py on a stand-in
+# model; NOT RUN IN REVIT.
 #
 # VERSION 7 (2026-12-18) - ONE ASKED FOR THAT WENT WITH AN EARLIER ONE IS NOT
 # REFUSED, and back to DRAFT. FRAGMENT-ISSUES row 5b-2263, Revit 2024, Ajmal

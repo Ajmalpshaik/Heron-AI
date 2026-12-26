@@ -270,8 +270,16 @@ negative:
       VERSION 8. The same four views, expectedCount one more than Revit takes
     expect: >
       stopped as version 5 - nothing deleted, all four in refused, alsoWent 0 -
-      and after its own words refusedWhy says which one is the active view and
-      to open another view first
+      and refusedWhy says which one is the active view, that its count was
+      taken without it and is not the one to ask again with, and to open
+      another view and count again. It does not say "with expectedCount="
+  - given: >
+      VERSION 8. The view in front handed in where Revit refuses for another
+      reason - no arrangement known; on the stand-in, "Revit removed nothing"
+      and a failure message
+    expect: >
+      Revit's words first, then that it is also the active view, which MAY be
+      why - never given as the reason
   - given: >
       VERSION 8. A family made from a template; one element that came with the
       template, which Revit refuses, and one plain reference plane drawn since
