@@ -41,9 +41,9 @@ below is trusted. Its rows are not repeated here. Each tool's full cases are in 
 | **UC13** | **Transfer tools** (views, materials, line styles, view filters, object styles) between two scratch projects: a legend with contents; a clash; object styles where the source has no material | The legend arrives with its contents; the missing material is said and the one here is kept. **Must refuse or stay silent:** a refused item says *NOT a name clash* with Revit's words, and no empty view is left. |
 | | *Remember my switches (D-253, Proposed)* | |
 | **UC14** | Never open Settings, start Revit, press **Heron** | Changes, Admin and Publish off, Ask to Delete on, no new message. |
-| **UC15** | Turn *Remember my switches* on, turn Changes on, restart Revit, press **Heron** before any chat | Changes is on; the hover text and Bridge Status say so; no box. |
+| **UC15** | Turn *Remember my switches* on, turn Changes on, restart Revit, press **Heron** before any chat | The question that turns the row on says *Nothing comes back in a Revit where a chat has already worked*. Changes is on; the hover text and Bridge Status say so; no box. |
 | **UC16** | The same set-up, but connect from Bridge Status, or with `autoConnect` on, and do not press the ribbon | The switches are as after any start. **Must refuse or stay silent:** nothing comes back. |
-| **UC17** | Connect from Bridge Status, let a chat read something, then press **Heron** off and on | Heron says why nothing came back. **Must refuse or stay silent:** nothing comes back. |
+| **UC17** | Connect from Bridge Status, let a chat read something, then press **Heron** off and on | Heron says why nothing came back, and *Set them again in Heron's Settings*. **Must refuse or stay silent:** nothing comes back. |
 | **UC18** | Turn Changes off after it came back | The hover text and Bridge Status stop naming it at once, and it stays off in the next Revit. |
 | **UC19** | Two Revits open: turn Admin on in one, then the row off in the other | The next Revit brings nothing back. |
 | **UC20** | On a test PC only: Admin held off by the Windows policy after it was saved on; then lift the policy | It stays off, and stays off after the policy is lifted. **Must refuse or stay silent:** Admin never comes back by itself. |
@@ -106,7 +106,7 @@ below is trusted. Its rows are not repeated here. Each tool's full cases are in 
 | **UC69** | **`python tools/heron-ready.py --check`** on a PC with an installed add-in (#2207) | Each Revit's add-in build is named, and older, newer or cannot be told is said. |
 
 **Places kept:** the checks of pull request [#2247](https://github.com/Ajmalpshaik/Heron-AI/pull/2247) (plain words and card
-descriptions) and of the small Settings points still to come go at the end of this table when they merge.
+descriptions) go at the end of this table when it merges.
 
 ### Cards to prove again
 

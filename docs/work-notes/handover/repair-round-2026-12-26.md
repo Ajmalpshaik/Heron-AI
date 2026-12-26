@@ -1,8 +1,8 @@
 # The repair round of 2026-12-26 - what is still open
 
 > **Active.** Working from it: the session that runs the round, and whoever takes the open part after it.
-> **Closed when** pull requests [#2247](https://github.com/Ajmalpshaik/Heron-AI/pull/2247) and
-> [#2248](https://github.com/Ajmalpshaik/Heron-AI/pull/2248) are merged and their lines are in the changelog and in Group UC, the new
+> **Closed when** pull request [#2247](https://github.com/Ajmalpshaik/Heron-AI/pull/2247)
+> is merged and its lines are in the changelog and in Group UC, the new
 > add-in is installed on the owner's PC, and [Group UC](../../needs-checking/group-uc.md) has been run or belongs to its issue alone.
 > Then this file is deleted: everything lasting is already in the places named below.
 
@@ -20,7 +20,7 @@ request and an independent review, and merged them one after another. No Revit w
 | New findings | rows [5b-2359](../../fragment-issues/row-5b-2359.md) to [5b-2369](../../fragment-issues/row-5b-2369.md), each with its issue |
 | Two decisions, both Proposed | [D-252](../../decisions/D-252.md) and [D-253](../../decisions/D-253.md) |
 
-**Order from here:** merge the two open parts, test the merged main again, the owner closes Revit, **ask him before the
+**Order from here:** merge the open part, test the merged main again, the owner closes Revit, **ask him before the
 install**, install, then Group UB and Group UC with him on Revit 2024 and then 2020 - a sample or a scratch model, never a job.
 
 **Held on branches, not lost:** `session/REPORTS2-held-20261226` (`REPORT_EXTERNAL_REFERENCES`) and `session/READS-held-20261226`

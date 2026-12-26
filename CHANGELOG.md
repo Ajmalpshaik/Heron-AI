@@ -42,7 +42,8 @@ DRAFT again and still runs.
 
 - **Remember my switches**, a new switch, off until you turn it on. Then Changes, Admin, Publish and Ask to Delete come back as
   you left them when you press **Heron** on the ribbon. Nothing comes back by itself when Revit starts, or in a Revit where a
-  chat has already worked ([D-253](docs/decisions/D-253.md), Proposed).
+  chat has already worked, and the question that turns it on says so ([D-253](docs/decisions/D-253.md), Proposed). If Heron
+  had to forget them while no window was open, Settings says it once.
 - **The Settings window** is grouped, works from the keyboard, follows a light Revit (2024 and later) and fits a small
   screen. Bridge Status and the Heron button's hover text say which of these switches are on.
 
@@ -110,11 +111,11 @@ DRAFT again and still runs.
 **For whoever builds Heron**
 
 - **`heron-ready`** says which add-in build each Revit has and whether it is older than the folder; the installer says when Windows
-  will not open a build folder; a failed signing puts the card back.
+  will not open a build folder; a failed signing puts the card back. **heron-guard** also protects the whole Heron
+  folder in AppData, and lets more lines pass that only read.
 
-*Two parts of this round were still open when this was written: plain words that find the right tool, with truer tool
-descriptions ([#2247](https://github.com/Ajmalpshaik/Heron-AI/pull/2247)), and small points on Remember my switches
-([#2248](https://github.com/Ajmalpshaik/Heron-AI/pull/2248)). Their lines go here when they merge.*
+*One part of this round was still open when this was written: plain words that find the right tool, with truer tool
+descriptions ([#2247](https://github.com/Ajmalpshaik/Heron-AI/pull/2247)). Its lines go here when it merges.*
 
 ### View filters and colours (2026-12-24, not run in Revit yet)
 
