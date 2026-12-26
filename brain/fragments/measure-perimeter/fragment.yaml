@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-RM-028
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,9 +9,14 @@ semantic-identity: "how far is it round the edge of this"
 kind: filter
 domain: revit.geometry
 capability: MEASURE_PERIMETER
-version: 1
+version: 2
 source: OFFICIAL
 risk: READ
+
+# VERSION 2 (2026-12-26) - THE HOLES ARE THOSE OF THE FACE THAT WAS MEASURED.
+# FRAGMENT-ISSUES row 5b-2342, issue #2122: one shaft through a slab counted
+# twice, top and bottom. An element whose shape Revit would not give is in
+# `notRead` and said, never taken for one with no flat face.
 
 purpose: >
   Measures the perimeter of each element given - the distance round its boundary -
@@ -33,7 +38,7 @@ purpose: >
   **EVERYTHING ELSE IS MEASURED FROM ITS FOOTPRINT.** For a floor, a ceiling or a
   filled region the perimeter is the length round the largest horizontal face,
   and holes in it are NOT added - somebody asking for the perimeter of a slab
-  wants the outside, and the count of faces skipped says how many there were.
+  wants the outside, and the count of holes skipped says how many there were.
 
   ASSUMES NOTHING ABOUT TRANSACTIONS - it opens none and needs none.
 
@@ -54,12 +59,25 @@ contract:
       role: result
       type: double
     - name: unmeasurable
-      # No perimeter parameter and no horizontal face to walk. Given and
-      # unusable, never a thing it measured (D-52).
+      # No perimeter parameter and no horizontal face to walk, and since
+      # version 2 also those in `notRead`. Given and unusable, never a thing it
+      # measured (D-52).
+      role: accounting
+      type: IList<ElementId>
+    - name: notRead
+      # VERSION 2. The ones among `unmeasurable` whose shape Revit would not
+      # give - they may well have a perimeter. The total is without them
+      # (D-64).
       role: accounting
       type: IList<ElementId>
     - name: findings
       type: IList<string>
+
+proof-held: >
+  the proof below is version 1's and is kept as the record. Version 2 counts the
+  holes of the measured face alone and names what Revit would not give, so its
+  C# moved. It is DRAFT until version 1's cases and a slab with one shaft are run
+  in Revit - FRAGMENT-ISSUES row 5b-2342, issue #2122 (D-30).
 
 proof:
   date: '2026-09-19'

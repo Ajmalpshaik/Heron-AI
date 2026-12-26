@@ -61,7 +61,7 @@ purpose: |
 
   STAGE 1 - FIND
   1. Find the elements.
-     -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN), with `categories`, `levelId`
+     -> FILTER_ELEMENTS_BY_CATEGORY (DRAFT), with `categories`, `levelId`
         or `inViewOnly` as asked; `resolvedTo` says which categories the
         words were read as, `found` how many.
 

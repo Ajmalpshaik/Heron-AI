@@ -1,5 +1,12 @@
 // NOT STANDALONE. Assumes `doc` and `elements` are in scope; leaves
-// `perimeterOf`, `totalMm`, `unmeasurable` and `findings`.
+// `perimeterOf`, `totalMm`, `unmeasurable`, `notRead` and `findings`.
+//
+// VERSION 2 (2026-12-26, row 5b-2342, issue #2122) - THE HOLES ARE THOSE OF THE
+// FACE THAT WAS MEASURED. Version 1 added the holes of every horizontal face,
+// so one shaft through a slab was counted twice, top and bottom. And an element
+// whose shape Revit would not give is NOT READ, never "no horizontal face": a
+// shape that stopped half-way is not measured either, because its largest face
+// may be among those not given.
 //
 // A READ. It opens no transaction and needs none.
 //
@@ -20,6 +27,7 @@ const double MillimetresPerFoot = 304.8;
 var perimeterOf = new Dictionary<ElementId, double>();
 var totalMm = 0.0;
 var unmeasurable = new List<ElementId>();
+var notRead = new List<ElementId>();
 var findings = new List<string>();
 
 var holesSkipped = 0;
@@ -58,6 +66,7 @@ else
         // EVERYTHING ELSE: round the largest horizontal face.
         double best = 0;
         var holesHere = 0;
+        var refused = false;
 
         try
         {
@@ -89,18 +98,27 @@ else
                             foreach (var curve in loop) round += curve.Length;
                             if (round > longest) longest = round;
                         }
-                        if (loops.Count > 1) holesHere += loops.Count - 1;
-
-                        if (longest > best) best = longest;
+                        // Its own holes, never another face's.
+                        if (longest > best)
+                        {
+                            best = longest;
+                            holesHere = loops.Count - 1;
+                        }
                     }
                 }
             }
         }
-        catch
+        catch (Exception)
         {
+            refused = true;
         }
 
-        if (best > 0)
+        if (refused)
+        {
+            notRead.Add(element.Id);
+            unmeasurable.Add(element.Id);
+        }
+        else if (best > 0)
         {
             var mm = best * MillimetresPerFoot;
             perimeterOf[element.Id] = mm;
@@ -118,7 +136,17 @@ else
         "{0} measured - {1} from Revit's own room perimeter, {2} round their "
         + "largest horizontal face - totalling {3:F0} mm. {4} had no perimeter "
         + "parameter and no horizontal face",
-        perimeterOf.Count, fromParameter, fromGeometry, totalMm, unmeasurable.Count));
+        perimeterOf.Count, fromParameter, fromGeometry, totalMm,
+        unmeasurable.Count - notRead.Count));
+
+    if (notRead.Count > 0)
+    {
+        findings.Add(string.Format(
+            "{0} element(s) NOT READ - Revit would not give their shape, so the "
+            + "total is without them: {1}{2}", notRead.Count,
+            string.Join(", ", notRead.Take(20).Select(id => id.ToString())),
+            notRead.Count > 20 ? " and " + (notRead.Count - 20) + " more" : ""));
+    }
 
     if (holesSkipped > 0)
     {

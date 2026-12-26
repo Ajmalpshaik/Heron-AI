@@ -114,20 +114,21 @@ purpose: |
         page. A part it could not read is said, never shown as zero.
   2. THE WARNINGS: grouped by what the warning says, errors first, with the
      elements that cause each.
-     -> READ_MODEL_WARNINGS (PROVEN). An empty answer under errorsOnly or
+     -> READ_MODEL_WARNINGS (DRAFT). An empty answer under errorsOnly or
         descriptionContains is not a clean model - it is that filter finding
         nothing.
   3. PLACED TWICE: for the categories the modeller names.
-     -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN), then FIND_DUPLICATE_ELEMENTS
-        (PROVEN) with the toleranceMm they give, expect_from naming the
-        filter. Same type AND same place; its `elements` are the extras, one
-        of each cluster kept. `noPoint` are elements it could not place and
-        did not judge.
-     * TYPE AND PLACE ARE ALL IT COMPARES. It reads no phase and no design
-       option: an element demolished in one phase and its replacement in the
-       next, or the same element in two design options, share a type and a
-       point and come back as an "extra" - and neither is a duplicate. So
-       this list is what to LOOK at, never what to delete.
+     -> FILTER_ELEMENTS_BY_CATEGORY (DRAFT), then FIND_DUPLICATE_ELEMENTS
+        (DRAFT) with the toleranceMm they give, expect_from naming the
+        filter. Same type, same place AND the same thing - shape, size, turn,
+        level, host, phase and design option; its `elements` are the extras,
+        one of each cluster kept, and `findings` says which.
+     * NO EXTRAS IS NOT "NO DUPLICATES" WHILE ANYTHING WAS LEFT OUT. Say the
+       counts of `noPoint` (it could not place them) and `notCompared` (they
+       share a point with another and could not be judged), and the pairs
+       `findings` names as different or as part of a group or a family.
+     * It does not compare Mark, comments or other typed values. So this list
+       is what to LOOK at, never what to delete.
   4. THE PROJECT'S OWN RULES: the name patterns and the required parameters
      the modeller gives.
      -> CHECK_MODEL_STANDARDS (PROVEN). A section with no rule answers NOT
@@ -177,11 +178,12 @@ purpose: |
        box is shown. Its `deleted` count, by category in `deletedByCategory`,
        is what the delete really takes; anything beyond the extras is named
        by id from its `deletedWhat`.
-     * Read the modeller the list - not the total - and say plainly what
-       step 3 does not know: which of each pair is kept, and whether the two
-       are in different phases or different design options. On a model with
-       more than one phase in use, or with design options, the modeller says
-       which extras really are duplicates; the rest stay.
+     * Read the modeller the list - not the total - with the id `findings`
+       says is KEPT, first of all the extras it says to LOOK AT FIRST (they
+       have connected ends, hosted elements or tags of their own), and say
+       plainly what step 3 does not know: their Mark, comments and other
+       typed values. The modeller says which extras really are duplicates;
+       the rest stay.
      * Then their yes for THIS delete, naming what goes, and how many - the
        dry run's count (Constitution Article 7). A yes for the audit, or for an earlier
        delete, is not a yes for this one.
@@ -212,7 +214,7 @@ purpose: |
 
   STAGE 4 - SLIGHTLY OFF AXIS
   8. Only when the warnings named it.
-     -> READ_MODEL_WARNINGS (PROVEN) with descriptionContains the warning's
+     -> READ_MODEL_WARNINGS (DRAFT) with descriptionContains the warning's
         own words, then STRAIGHTEN_OFF_AXIS_LINES (PROVEN), through
         revit_change, with the snapDegrees and maxOffDegrees the modeller
         gives, expect_from naming that read. `tooFarOff` and
@@ -247,7 +249,7 @@ purpose: |
   10. Steps 2, 3 and 5 once more, each beside what it said in the audit:
       which warnings went, which stayed, how many extras and unused elements
       are left. The calls not failing is not the proof.
-      -> READ_MODEL_WARNINGS (PROVEN), FIND_DUPLICATE_ELEMENTS (PROVEN),
+      -> READ_MODEL_WARNINGS (DRAFT), FIND_DUPLICATE_ELEMENTS (DRAFT),
          FIND_PURGEABLE_ELEMENTS (DRAFT), as in the audit.
       * One Undo in Revit puts one change back - never a second change to
         reverse the first.

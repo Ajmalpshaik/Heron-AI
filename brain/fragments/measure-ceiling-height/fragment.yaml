@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-RM-028
 heron-step: 14
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,9 +9,17 @@ semantic-identity: "how much clear height there is under the ceiling in each roo
 kind: action
 domain: revit.geometry
 capability: MEASURE_CEILING_HEIGHT
-version: 3
+version: 4
 source: OFFICIAL
 risk: READ
+
+# VERSION 4 (2026-12-26) - ONE CEILING OVER SEVERAL ROOMS, AND WHAT WAS NOT READ.
+# FRAGMENT-ISSUES row 5b-2342, issue #2122: `heights` and `coverage` hold one
+# figure per ceiling, so a ceiling over three rooms kept the last room's and
+# nothing said so. They still do; `findings` now gives each room's own figures
+# under such a ceiling. And a ceiling with no height, no level or no extent was
+# measured at its level or skipped; it is in `ceilingsNotRead` and said, and a
+# room with no extent is in `roomsWithoutExtent`.
 
 # VERSION 3 (2026-11-11) - A ROOM THAT STOPS SHORT OF ITS CEILING IS NAMED, and
 # back to DRAFT. Version 2 was PROVEN on 2026-10-18 (the proof block below,
@@ -174,8 +182,21 @@ contract:
       # VERSION 3 (row 5b-1128). One sentence for each room or space in
       # `limitBelowCeiling`: its name, how high its upper limit is above its
       # floor, how many ceilings lie over it above that and the lowest one's
-      # height. Empty when no room stops short.
+      # height. VERSION 4 adds, in millimetres, each room's own clear height and
+      # coverage under a ceiling that lies over several of the rooms, and the
+      # ceilings and rooms not measured. Empty when none of these is so.
       type: IList<string>
+    - name: ceilingsNotRead
+      # VERSION 4. This model's ceilings Revit gives no extent, no level or no
+      # height above the level for, so they were not measured. A room under one
+      # can read as having no ceiling (D-64).
+      role: accounting
+      type: IList<ElementId>
+    - name: roomsWithoutExtent
+      # VERSION 4. The rooms and spaces of `noCeiling` that Revit gives no
+      # extent for - one that is not placed. Nothing was looked for over them.
+      role: accounting
+      type: IList<ElementId>
     - name: linksSearched
       # D-59's second field, and the one that does the work: how many
       # linked DOCUMENTS were actually read - a file placed twice is one.
@@ -190,6 +211,13 @@ contract:
       # up in THIS model (FRAGMENT-ISSUES row 75).
       role: accounting
       type: IList<string>
+
+proof-held: >
+  the proof below is version 3's and is kept as the record. Version 4 gives each
+  room's own height under a ceiling that several share and says what it could not
+  measure, so its C# moved. It is DRAFT until version 3's cases, and the
+  shared ceiling, are run in Revit on version 4 - FRAGMENT-ISSUES row 5b-2342,
+  issue #2122 (D-30).
 
 proof:
   date: '2026-11-13'

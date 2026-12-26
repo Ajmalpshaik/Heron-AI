@@ -61,7 +61,7 @@ purpose: |
 
   STAGE 1 - FIND WHAT IS CHECKED
   1. Find the elements of those categories.
-     -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN): its `found` says how many of
+     -> FILTER_ELEMENTS_BY_CATEGORY (DRAFT): its `found` says how many of
         each; a category at 0 is said, never passed over.
 
   STAGE 2 - THE LOOSE ENDS
@@ -83,7 +83,7 @@ purpose: |
   3. Walk the WHOLE set as networks, and check the joins by geometry as a
      second route. Step 2 left only the open-ended part, so step 1's find
      runs again first.
-     -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN), as in step 1, then
+     -> FILTER_ELEMENTS_BY_CATEGORY (DRAFT), as in step 1, then
         TRACE_CONNECTIVITY (PROVEN) straight after it, with no `start` and
         expect_from naming that find:
         islandCount, each network's size, `sourceless` for networks with no

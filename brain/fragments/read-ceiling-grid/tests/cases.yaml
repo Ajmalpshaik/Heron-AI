@@ -12,6 +12,10 @@ positive:
       the two spacings DIFFER and are the right way round. A fragment that read
       only one grid would report a square grid and be plausibly wrong
 
+  # VERSION 2 (2026-12-26, row 5b-2341). NOT RUN in Revit.
+  - given: (version 2) the first ceiling again
+    expect: the same spacings, and findings empty
+
 negative:
   - given: a ceiling whose material has a DRAFTING pattern, not a model one
     expect: >
@@ -34,6 +38,17 @@ negative:
       store where the grid starts. If this ever comes back false without a
       person having supplied an intersection, the flag has stopped meaning
       anything
+
+  # VERSION 2 (2026-12-26, row 5b-2341). NOT RUN in Revit.
+  - given: (version 2) no ceiling handed in
+    expect: >
+      found FALSE and findings saying no ceiling was handed in. Version 1 stopped
+      with an error
+
+  - given: (version 2) the ceiling with no surface pattern again
+    expect: >
+      found FALSE and findings saying it shows no grid - never "NOT READ", which
+      is only for a ceiling Revit would not give
 
 second_route:
   - open the ceiling type's material in Revit and read the surface pattern by hand

@@ -139,7 +139,7 @@ purpose: |
        a category is not dropped quietly to make the rest work.
 
   3. THE ELEMENTS THE VALUES ARE READ FROM.
-     -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN) with categories the ones asked
+     -> FILTER_ELEMENTS_BY_CATEGORY (DRAFT) with categories the ones asked
         for, comma separated - "Ducts, Duct Fittings, Duct Accessories" - and
         inViewOnly the view. For the whole project's values, leave
         inViewOnly out.
@@ -181,7 +181,7 @@ purpose: |
           empty: a value there refuses the whole call.
 
   5. DOES EVERY FILTER CATCH WHAT IT SHOULD - READ, and it is the proof.
-     -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN), step 3's filter again, then
+     -> FILTER_ELEMENTS_BY_CATEGORY (DRAFT), step 3's filter again, then
         TEST_VIEW_FILTER_MATCH (PROVEN) with filterName one filter, expect_from
         naming that filter: `matched`, and outOfScope for elements the
         filter could never catch - the pair of calls once for each filter

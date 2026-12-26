@@ -104,7 +104,7 @@ purpose: |
 
   STAGE 1 - WHAT IS MISSING, AND THE TAGS
   1. WHAT IS THERE, AND WHAT IS MISSING - READ, NOTHING CHANGED.
-     -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN) with categories the ones asked
+     -> FILTER_ELEMENTS_BY_CATEGORY (DRAFT) with categories the ones asked
         for, comma separated - "Ducts, Duct Accessories, Air Terminals" - and
         inViewOnly the view, so only what that view draws is read. Then
      -> FIND_UNTAGGED_ELEMENTS (PROVEN) with view the same view, expect_from
@@ -158,7 +158,7 @@ purpose: |
      * With pairs 0, step 4 is skipped.
   4. MOVE THEM APART, when step 3 found any. Collect the tags first: the
      overlap read's ids do not travel to the next step, so
-     -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN) with `categories` - not
+     -> FILTER_ELEMENTS_BY_CATEGORY (DRAFT) with `categories` - not
         categoryName, which takes one - EVERY tag category step 3 named, comma
         separated - "Duct Tags, Air Terminal Tags" - and inViewOnly the view,
         in ONE call: a tag of one category printing on a tag of another is seen

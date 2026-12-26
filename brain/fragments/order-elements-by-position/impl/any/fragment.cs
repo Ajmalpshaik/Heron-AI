@@ -22,6 +22,14 @@
 // element with a location point by that point, one with a location line by
 // the line's middle, anything else by the middle of its box. One with none of
 // those is left out and named.
+//
+// VERSION 2 (2026-12-26, row 5b-2342, issue #2122) - ROWS ARE FOUND FROM THE
+// ELEMENTS. Version 1 cut the plan at every whole rowMm from the model's
+// origin, so two elements 5 mm apart either side of a cut were two rows and the
+// numbering jumped. Now the first element from the top (from the left, for
+// "columns") starts a row, and the next row starts at the first one rowMm or
+// more away from it. A full circle, which has no middle to its line, is placed
+// by its centre; version 1 stopped on it.
 
 const double MmPerFoot = 304.8;
 var ordered = new List<Element>();
@@ -65,7 +73,9 @@ if (refusal == null)
             var point = element.Location as LocationPoint;
             var line = element.Location as LocationCurve;
             if (point != null) at = point.Point;
-            else if (line != null) at = line.Curve.Evaluate(0.5, true);
+            else if (line != null && line.Curve.IsBound) at = line.Curve.Evaluate(0.5, true);
+            else if (line != null && line.Curve is Arc) at = ((Arc)line.Curve).Center;
+            else if (line != null && line.Curve is Ellipse) at = ((Ellipse)line.Curve).Center;
             else
             {
                 var box = element.get_BoundingBox(null);
@@ -83,14 +93,34 @@ if (refusal == null)
     }
 
     IEnumerable<Tuple<Element, XYZ, double>> sorted;
-    Func<double, double> row = v => Math.Floor(v / band);
+    // Which row each value is in, the values handed in with the first row's
+    // first - see VERSION 2 above. Exactly rowMm apart is two rows.
+    Func<IEnumerable<double>, Dictionary<double, int>> rowsOf = values =>
+    {
+        var rowNumber = new Dictionary<double, int>();
+        var current = -1;
+        var startsAt = 0.0;
+        foreach (var value in values)
+        {
+            if (rowNumber.ContainsKey(value)) continue;
+            if (current < 0 || Math.Abs(value - startsAt) >= band - 1e-6) { current++; startsAt = value; }
+            rowNumber[value] = current;
+        }
+        return rowNumber;
+    };
+    var rowDown = rowsOf(placedAt.Select(t => t.Item2.Y).OrderByDescending(v => v));
+    var columnAcross = rowsOf(placedAt.Select(t => t.Item2.X).OrderBy(v => v));
+    // For "level", the rows of each level by itself.
+    var rowOnLevel = new Dictionary<double, Dictionary<double, int>>();
+    foreach (var storey in placedAt.GroupBy(t => t.Item3))
+        rowOnLevel[storey.Key] = rowsOf(storey.Select(t => t.Item2.Y).OrderByDescending(v => v));
     if (how == "left to right") sorted = placedAt.OrderBy(t => t.Item2.X).ThenByDescending(t => t.Item2.Y);
     else if (how == "right to left") sorted = placedAt.OrderByDescending(t => t.Item2.X).ThenByDescending(t => t.Item2.Y);
     else if (how == "top to bottom") sorted = placedAt.OrderByDescending(t => t.Item2.Y).ThenBy(t => t.Item2.X);
     else if (how == "bottom to top") sorted = placedAt.OrderBy(t => t.Item2.Y).ThenBy(t => t.Item2.X);
-    else if (how == "reading") sorted = placedAt.OrderByDescending(t => row(t.Item2.Y)).ThenBy(t => t.Item2.X);
-    else if (how == "columns") sorted = placedAt.OrderBy(t => row(t.Item2.X)).ThenByDescending(t => t.Item2.Y);
-    else if (how == "level") sorted = placedAt.OrderBy(t => t.Item3).ThenByDescending(t => row(t.Item2.Y)).ThenBy(t => t.Item2.X);
+    else if (how == "reading") sorted = placedAt.OrderBy(t => rowDown[t.Item2.Y]).ThenBy(t => t.Item2.X);
+    else if (how == "columns") sorted = placedAt.OrderBy(t => columnAcross[t.Item2.X]).ThenByDescending(t => t.Item2.Y);
+    else if (how == "level") sorted = placedAt.OrderBy(t => t.Item3).ThenBy(t => rowOnLevel[t.Item3][t.Item2.Y]).ThenBy(t => t.Item2.X);
     else if (path != null)
         sorted = placedAt.OrderBy(t => { var hit = path.Project(t.Item2); return hit != null ? hit.Parameter : double.MaxValue; });
     else

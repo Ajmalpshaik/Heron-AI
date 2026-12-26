@@ -16,6 +16,10 @@ positive:
       only the ducts and pipes, and the scanned count LOWER than the
       unrestricted sweep - proof the category bound was applied and not ignored
 
+  # VERSION 2 (2026-12-26, row 5b-2342). NOT RUN in Revit.
+  - given: (version 2) the first case again
+    expect: the same elements and scanned count, and notRead empty
+
 negative:
   - given: a model that is NOT workshared
     expect: >
@@ -35,6 +39,12 @@ negative:
 
   - given: an empty or blank workset name
     expect: refused, with the reason
+
+  # VERSION 2 (2026-12-26, row 5b-2342). NOT RUN in Revit.
+  - given: (version 2) an element among the categories that Revit gives no workset for
+    expect: >
+      it is in notRead with its id in findings, never taken for one on another
+      workset. Version 1 said nothing
 
 second_route: >
   Revit's own Manage then Worksets dialog, which shows each workset, and a

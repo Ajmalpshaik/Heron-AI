@@ -14,6 +14,12 @@
 //
 // A FREE END IS ORDINARY. It is counted in `freeEnds`, and an end where
 // joining is disallowed says so, so neither reads as a failed lookup.
+//
+// VERSION 2 (2026-12-26, row 5b-2342, issue #2122) - TWO WALLS THAT MEET AT
+// BOTH ENDS HAVE TWO CORNERS. Two curved walls closing a ring have the same
+// walls at each corner, and version 1, keyed by the walls alone, told the first
+// and dropped the second. The wall that told a corner now tells its other end
+// too; only ANOTHER wall at the same corner is passed over.
 
 var joins = new List<string>();
 var freeEnds = 0;
@@ -35,7 +41,10 @@ if (elements == null || elements.Count == 0)
 }
 else
 {
-    var seen = new HashSet<string>();
+    // The walls at a corner -> the wall that told it; and which of its ends.
+    var toldBy = new Dictionary<string, ElementId>();
+    var told = new HashSet<string>();
+    var allowedNotRead = 0;
     var notWalls = 0;
     var walls = 0;
     var disallowed = 0;
@@ -53,7 +62,8 @@ else
         {
             var side = end == 0 ? "start" : "end";
             var allowed = true;
-            try { allowed = WallUtils.IsWallJoinAllowedAtEnd(wall, end); } catch { }
+            var allowedRead = true;
+            try { allowed = WallUtils.IsWallJoinAllowedAtEnd(wall, end); } catch { allowedRead = false; }
 
             var atJoin = new List<Element>();
             try
@@ -72,6 +82,7 @@ else
             if (atJoin.Count == 0)
             {
                 freeEnds++;
+                if (!allowedRead) allowedNotRead++;
                 if (!allowed)
                 {
                     disallowed++;
@@ -82,7 +93,10 @@ else
 
             var key = string.Join("|", atJoin.Select(o => o.Id.ToString())
                 .Concat(new[] { wall.Id.ToString() }).OrderBy(s => s, StringComparer.Ordinal));
-            if (!seen.Add(key)) continue;
+            ElementId teller;
+            if (toldBy.TryGetValue(key, out teller) && teller != wall.Id) continue;
+            toldBy[key] = wall.Id;
+            if (!told.Add(key + "/" + end)) continue;
 
             string type;
             try { type = say(line.get_JoinType(end)); }
@@ -99,6 +113,9 @@ else
     if (disallowed > 0)
         findings.Add(string.Format("{0} end(s) have joining disallowed - the Disallow Join tool allows it again",
             disallowed));
+    if (allowedNotRead > 0)
+        findings.Add(string.Format("{0} end(s) that meet nothing would not say whether joining is allowed there",
+            allowedNotRead));
     if (notWalls > 0)
         findings.Add(string.Format("{0} element(s) handed in are not walls drawn along a line and were not read",
             notWalls));
