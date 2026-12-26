@@ -517,11 +517,14 @@ def wiring():
           and not re.search(r"DeleteBox\([^;]*goneInAll", code),
           "and that number never decides whether the Delete box asks: asking after the commit would "
           "roll back a delete Revit may not bring back")
-    for promise in ("HeronTrial.MayNotUndo", "WithUnasked(verdict, apply && groupKept,",
-                    "WithDeleteUnasked(verdict, deletedUnasked,", "new HeronTrial.After("):
+    for promise in ("HeronTrial.MayNotUndo", "WithDeleteUnasked(verdict, deletedUnasked,", "new HeronTrial.After("):
         said_at = code.rfind(promise) if promise != "HeronTrial.MayNotUndo" else code.find(promise)
         check("goneInAll > 0" in code[max(0, said_at - 60):said_at + 260],
               "the sentence made at %s reads the number counted after the commit" % promise)
+    check("WithUnasked(verdict, apply && groupKept, accountOfIt)" in code
+          and "SaveAfterTheGroup(verdict, globals.__heron, app, target, name, risk, sendsOut, apply, accountOfIt,"
+          in " ".join(code.split()),
+          "and a try kept unasked, and a save, both read that same account of the change")
     check(re.search(r"definitions\s*==\s*null\s*\?\s*HeronTrial\.NotListed\(", step) is not None,
           "a step refused because the list could not be read never says that it deletes a view")
 

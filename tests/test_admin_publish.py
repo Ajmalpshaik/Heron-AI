@@ -481,7 +481,7 @@ def outside_verdict():
           and '"run_fragment_admin"' in which and "wantsNoTransaction ?" in which,
           "the add-in names what a rollback cannot take back: a Publish run, an Admin run, "
           "and a card declaring noTransactionOpen")
-    check(re.search(r"WithVerdict\([^;]*described,\s*outsideTheGroup\)", raw) is not None,
+    check(re.search(r"WithVerdict\([^;]*described,\s*outsideTheGroup(,\s*\w+)?\)", raw) is not None,
           "and hands it to the verdict")
     verdict = raw[raw.find("private static string WithVerdict("):]
     verdict = verdict[:verdict.find("private static ", 10)]

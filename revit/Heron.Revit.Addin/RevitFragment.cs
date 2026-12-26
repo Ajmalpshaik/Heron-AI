@@ -1706,11 +1706,10 @@ namespace Heron.Revit.Addin
             // window (row 5b-1824), which the fragment no longer does in the
             // run. Its own block on the reply says what it did; the two lines
             // below only add fields to it.
+            var accountOfIt = new HeronTrial.After(groupKept, described != null && described.Witnessed,
+                                             described == null ? 0 : described.Total, goneInAll > 0);
             verdict = SaveAfterTheGroup(verdict, globals.__heron, app, target, name, risk,
-                                        sendsOut, apply,
-                                        new HeronTrial.After(groupKept,
-                                            described != null && described.Witnessed,
-                                            described == null ? 0 : described.Total, goneInAll > 0),
+                                        sendsOut, apply, accountOfIt,
                                         rolledBack != null && rolledBack.Held, answered);
             // D-197: WHAT ASK TO DELETE OFF LET THROUGH, said on the reply - a
             // delete Revit did not ask about, and a DRAFT's run nobody looked at.
@@ -1722,7 +1721,7 @@ namespace Heron.Revit.Addin
             if (deleteAhead != null && !apply && rolledBack != null && rolledBack.Held)
                 verdict = WithDeleteAhead(verdict, target, deleteAhead,
                     HeronTrial.DeleteBox(asksInRevit, definitionsGone > 0 && HeronPermissions.AsksBeforeKeeping()));
-            if (keptUnasked) verdict = WithUnasked(verdict, apply && groupKept, goneInAll > 0);
+            if (keptUnasked) verdict = WithUnasked(verdict, apply && groupKept, accountOfIt);
             if (keptUnderGrant != null) return WithGrant(verdict, keptUnderGrant);
             return answered != null ? WithAnswer(verdict, answered, refreshed) : verdict;
         }
@@ -1734,7 +1733,7 @@ namespace Heron.Revit.Addin
         /// client never read it as the modeller's Keep (D-119's positive case
         /// was a person who had seen the result; here nobody had).
         /// </summary>
-        private static string WithUnasked(string answer, bool kept, bool mayNotUndo)
+        private static string WithUnasked(string answer, bool kept, HeronTrial.After after)
         {
             if (string.IsNullOrEmpty(answer) || !answer.EndsWith("}", StringComparison.Ordinal))
                 return answer;
@@ -1743,7 +1742,7 @@ namespace Heron.Revit.Addin
                 ? "Revit did not ask: Ask to Delete is off in Heron's Settings, so this "
                   + "try of the tool was KEPT without the Keep or Discard box. Nobody has looked at "
                   + "it in Revit yet - check it there. "
-                  + (mayNotUndo ? HeronTrial.MayNotUndo : "Ctrl+Z takes it back as one step.")
+                  + after.Itself()       // a try that changed nothing is offered no Ctrl+Z
                 : "Revit did not ask: Ask to Delete is off in Heron's Settings. Nothing was kept.";
 
             return answer.Substring(0, answer.Length - 1)
