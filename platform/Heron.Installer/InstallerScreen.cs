@@ -334,13 +334,77 @@ namespace Heron.Installer
 
             screen.NothingFound = releases.Count > 0 ? null
                 : couldNotLook != null ? couldNotLook + " Nothing was changed - try again."
-                : "No Revit was found on this PC. Heron installs into Revit, so " +
-                  "there is nothing for it to install into. Install Revit first, " +
-                  "then run this again.";
+                : "No Revit was found on this PC. Heron looked in Autodesk's own record " +
+                  "of installed Revits and in Program Files, under Autodesk. Heron " +
+                  "installs into Revit, so there is nothing for it to install into. " +
+                  "Install Revit first, then run this again.";
 
             screen.Products = Rows(manifest, releases, installed);
             screen.CloseRevitFirst = Warning(openRevits);
             return screen;
+        }
+
+        private bool _changing;
+        private bool _onlyRemoving;
+
+        /// <summary>
+        /// A run has begun to change this PC - the engine's OnStarting. From
+        /// here until RunEnded, closing the window stops it part-way.
+        ///
+        /// NOT FROM THE PRESS. Until Revit is closed the engine has touched
+        /// nothing, so a window that is only waiting closes freely.
+        /// </summary>
+        public void RunStarted(bool onlyRemoving)
+        {
+            _changing = true;
+            _onlyRemoving = onlyRemoving;
+        }
+
+        /// <summary>The run is over, everything after the engine included.</summary>
+        public void RunEnded()
+        {
+            _changing = false;
+        }
+
+        /// <summary>
+        /// Said once the files are being changed, in place of the waiting line,
+        /// which would still say that nothing has been changed yet.
+        /// </summary>
+        public string WorkingLine
+        {
+            get { return _onlyRemoving ? "Taking Heron out of Revit ..." : "Putting Heron into Revit ..."; }
+        }
+
+        /// <summary>
+        /// What to ask before the window closes, or null when it may simply
+        /// close - row 5b-2379. Closed in the middle, the program ended at once:
+        /// Heron could be in one Revit year and not the next, with no report.
+        ///
+        /// ONE QUESTION, AND YES CLOSES IT. It says what really happens, which
+        /// is not an undo.
+        /// </summary>
+        public string StopQuestion
+        {
+            get
+            {
+                if (!_changing) return null;
+                return (_onlyRemoving ? "Heron is still being removed. " : "Heron is still being installed. ") +
+                       "Stop now?" + Environment.NewLine + Environment.NewLine +
+                       "The step running now may still finish. The steps after it will not run, and " +
+                       "nothing is put back. To finish later, open this window again.";
+            }
+        }
+
+        /// <summary>
+        /// Where the top of the window goes so that all of it is on the screen:
+        /// unmoved when it fits where it is, lifted when its lower end is past
+        /// the edge, and never above the top - row 5b-2379. The window grows
+        /// downward as its report does, and its buttons are at the bottom.
+        /// </summary>
+        public static double TopInside(double top, double height, double screenTop, double screenBottom)
+        {
+            if (top + height > screenBottom) top = screenBottom - height;
+            return top < screenTop ? screenTop : top;
         }
 
         /// <summary>

@@ -164,7 +164,9 @@ namespace Heron.Installer.App
                         products, releases, removals, python, claude, handover != null);
             };
 
-            return new Application().Run(window);
+            var app = new Application();
+            app.SessionEnding += delegate { window.WindowsIsEnding(); };
+            return app.Run(window);
         }
 
         /// <summary>
@@ -202,6 +204,24 @@ namespace Heron.Installer.App
             engine.OnWaiting = delegate (string why)
             {
                 window.Dispatcher.Invoke(delegate { window.Waiting(why); });
+            };
+
+            // FROM HERE CLOSING THE WINDOW ASKS FIRST - row 5b-2379. Until the
+            // engine says this, it has changed nothing. Closed in that very
+            // moment, the run must not begin behind a window that has gone:
+            // this thread stops here and ends with the program.
+            engine.OnStarting = delegate
+            {
+                var open = false;
+                try
+                {
+                    window.Dispatcher.Invoke(delegate { open = window.Started(products.Count == 0); });
+                }
+                catch (System.Threading.Tasks.TaskCanceledException)
+                {
+                    // The window's thread has shut down already: closed.
+                }
+                if (!open) Thread.Sleep(Timeout.Infinite);
             };
 
             // R-27, WN-52: one line in Heron's audit log per product put in,
@@ -267,6 +287,8 @@ namespace Heron.Installer.App
                                        "stay until you remove Heron AI in Settings > Apps > Installed apps.");
                     });
                 }
+
+                window.Dispatcher.Invoke(delegate { window.Finished(); });
             });
             worker.IsBackground = true;
             worker.Start();

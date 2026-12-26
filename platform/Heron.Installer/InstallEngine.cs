@@ -169,6 +169,14 @@ namespace Heron.Installer
         /// </summary>
         public Action<string> OnWaiting { get; set; }
 
+        /// <summary>
+        /// Told once, when no Revit is in the way any more and just before the
+        /// first file is touched - never when there is nothing to do or the wait
+        /// was given up. Until it comes a run can be stopped with nothing
+        /// changed; after it, not.
+        /// </summary>
+        public Action OnStarting { get; set; }
+
         /// <summary>Called between checks. The real caller sleeps; a test does not.</summary>
         public Action Pause { get; set; }
 
@@ -243,6 +251,8 @@ namespace Heron.Installer
                 report.AbandonedBecause = blocked;
                 return report;
             }
+
+            if (OnStarting != null) OnStarting();
 
             foreach (var step in going) report._results.Add(Perform(step, true));
             foreach (var step in plan.Steps) report._results.Add(Perform(step, false));
