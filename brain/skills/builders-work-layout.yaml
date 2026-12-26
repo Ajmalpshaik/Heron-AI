@@ -105,7 +105,7 @@ purpose: |
 
   STAGE 1 - THE PLAN'S LOOK
   1. THE PLAN'S LOOK, on ONE layout plan.
-     -> SET_CATEGORY_VISIBILITY (PROVEN): every model category on, then off
+     -> SET_CATEGORY_VISIBILITY (DRAFT): every model category on, then off
         the ones the modeller names - on the first layout ducts, duct
         accessories, air terminals, cable trays, electrical items and
         mechanical equipment.

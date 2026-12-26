@@ -215,7 +215,7 @@ purpose: |
         together; it changes nothing. No Heron tool measures a deviation
         from the points.
   2. What was built, per level.
-     -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN) then COUNT_ELEMENTS (DRAFT, a read).
+     -> FILTER_ELEMENTS_BY_CATEGORY (DRAFT) then COUNT_ELEMENTS (DRAFT, a read).
   3. Anything Revit warns about.
      -> READ_MODEL_WARNINGS (DRAFT).
   4. Report what was not captured with the model, never filled in.

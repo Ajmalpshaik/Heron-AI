@@ -8,6 +8,11 @@
 // default direction; the marker is turned about its own point until that view
 // looks along the wall's normal, and the view's direction is READ BACK - a
 // view that does not face the wall square is reported, not assumed.
+//
+// VERSION 2 (2026-12-26, row 5b-2331, issue #2119): the marker's height is the
+// level's PROJECT elevation. `Level.Elevation` is measured from whatever the
+// level type's Elevation Base says, so on a model whose levels read from the
+// survey point the marker went as far off as the two are apart.
 
 View created = null;
 Element marker = null;
@@ -61,7 +66,7 @@ else
         var flat = new XYZ(normal.X, normal.Y, 0).Normalize();
         var mid = line.Evaluate(0.5, true);
         var reach = target.Width / 2.0 + offsetMm / mm;
-        var height = planView.GenLevel != null ? planView.GenLevel.Elevation : mid.Z;
+        var height = planView.GenLevel != null ? planView.GenLevel.ProjectElevation : mid.Z;
         var origin = new XYZ(mid.X + flat.X * reach, mid.Y + flat.Y * reach, height);
         var looking = flat.Negate();                            // from the marker toward the wall
 

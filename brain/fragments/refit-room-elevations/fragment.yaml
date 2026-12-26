@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-RM-028
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,11 @@ semantic-identity: "fit the interior elevations to the room again after it chang
 kind: action
 domain: revit.views
 capability: REFIT_ROOM_ELEVATIONS
-version: 2
+# VERSION 3 (2026-12-26, FRAGMENT-ISSUES row 5b-2341, issue #2121): the far clip
+# in the report is the one the view holds, read back, and one that could not be
+# set is said. Version 2 printed the number it had asked for. The proof below is
+# version 2's; the C# moved, so DRAFT until run.
+version: 3
 source: OFFICIAL
 risk: MODIFY
 
@@ -69,6 +73,12 @@ contract:
       type: string
     - name: findings
       type: IList<string>
+
+proof-held: >
+  the proof below is version 2's and is kept as the record. Version 3 reads the far
+  clip back, so its C# moved. It is DRAFT until a room with interior elevations
+  is refitted, and one whose view template holds the far clip, in Revit -
+  FRAGMENT-ISSUES row 5b-2341, issue #2121 (D-30).
 
 proof:
   date: '2026-11-20'

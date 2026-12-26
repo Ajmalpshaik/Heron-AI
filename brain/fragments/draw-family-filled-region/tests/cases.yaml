@@ -94,6 +94,15 @@ negative:
   - given: VERSION 3. shapes "circle 0,0 0.2"
     expect: refused, nothing drawn - each half 0.63 mm, shorter than the shortest curve
 
+  # VERSION 4 (5b-2339) - the same shape 0.1 mm high is drawn, dead flat is not.
+  - given: >
+      VERSION 4. shapes "0,0; arc 500,0.1 1000,0; 1000,500; 0,500" - an arc 1 m
+      across and 0.1 mm high - then the same with "arc 500,0 1000,0"
+    expect: >
+      the first DRAWN and read back with its loop, as version 2 drew it and
+      version 3 refused it; the second refused, nothing drawn - "its three
+      points are in a line"
+
 second_route:
   - >
       The Family Editor: select the region and read its type in Properties;

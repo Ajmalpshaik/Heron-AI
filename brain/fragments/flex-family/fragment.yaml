@@ -9,10 +9,22 @@ semantic-identity: "flex the family through these sizes, read the geometry back,
 kind: action
 domain: revit.families
 capability: FLEX_FAMILY
-version: 6
+version: 7
 source: OFFICIAL
 risk: MODIFY
 
+# VERSION 7 (2026-12-26) - TWO MORE FAULTS OF ISSUE #1992, still DRAFT.
+#   Row 5b-2249: Revit solves the family at every value written, so a trial
+#   that is right as a whole - a shorter body with a smaller groove - was
+#   refused at the first value. A refused value is put off and tried again after
+#   the trial's others; only what is still refused then ends the call, with its
+#   name, its value and what was already in.
+#   Row 5b-2250: trial 2 was written over trial 1, so a value of trial 1's could
+#   refuse one of trial 2's, though the purpose below says each trial starts
+#   from the family as it was. The family's own values are put back before every
+#   trial after the first. Where Revit will not put them back, the trial is
+#   written over the last one, as before, and its line says so.
+# NOT RUN IN REVIT.
 # VERSION 6 (2026-12-21) - THREE FAULTS OF ISSUE #1992, and back to DRAFT.
 #   Row 5b-2254: "A=100; A=150; A=200" - no pipe between - ran as one trial,
 #   used the first value and dropped the others while its line named all three.

@@ -71,13 +71,13 @@ purpose: |
         answer; a section with no rule answers NOT CHECKED, never zero.
   2. "No system name" on MEP elements: which are on no system - the System
      Name a modeller calls blank.
-     -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN) for the MEP categories, then
+     -> FILTER_ELEMENTS_BY_CATEGORY (DRAFT) for the MEP categories, then
         READ_MEP_SYSTEM (DRAFT), expect_from naming the find: `noSystem`.
         An element with no system is a finding, not a blank.
 
   STAGE 2 - ANY OTHER PARAMETER
   3. Collect the elements.
-     -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN): `found`, and `resolvedTo` -
+     -> FILTER_ELEMENTS_BY_CATEGORY (DRAFT): `found`, and `resolvedTo` -
         the categories the words were read as.
   4. Read the parameter's value off each.
      -> READ_ELEMENT_PARAMETERS (PROVEN), expect_from naming the find, with

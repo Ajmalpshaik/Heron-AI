@@ -30,6 +30,13 @@ negative:
       the category names in `refused`, nothing changed, and NO exception. "That
       view has a template" is an answer somebody can act on
 
+  - given: >
+      VERSION 2 (row 5b-2338). A category Revit accepts the switch for and does
+      not hold - it reads back the way it was, not the way asked
+    expect: >
+      its name in `refused` with how it reads now, never in alreadyThatWay. No
+      ordinary view is known to do this: if none can be made, say NOT RUN
+
   - given: a category Revit does not allow to be controlled in this view
     expect: >
       its NAME in `notControllable`. By name, not by count - "three could not be

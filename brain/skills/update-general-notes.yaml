@@ -66,7 +66,7 @@ purpose: |
      -> no Heron tool yet: the modeller's answers; nothing is guessed.
 
   1. FILTER_ELEMENTS_BY_CATEGORY - COLLECT THE NOTES.
-     -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN) through revit_read,
+     -> FILTER_ELEMENTS_BY_CATEGORY (DRAFT) through revit_read,
         inViewOnly=<the view or legend, by its name in the Project Browser>,
         category=Text Notes - since its version 5.
      * Measured 2026-10-17 on a scratch copy of Autodesk's rst_basic sample,
@@ -117,7 +117,7 @@ purpose: |
        5b-215): include the word after the space as well.
 
   5. READ AGAIN, AND LOOK - the proof.
-     -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN) and READ_ELEMENT_PARAMETERS
+     -> FILTER_ELEMENTS_BY_CATEGORY (DRAFT) and READ_ELEMENT_PARAMETERS
         (PROVEN) - steps 1 and 2 again - and compare each paragraph's list
         type with what step 2 showed before.
      * revit_view_image of the view or legend, and LOOK: the numbering and

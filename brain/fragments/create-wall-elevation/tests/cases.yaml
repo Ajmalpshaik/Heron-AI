@@ -9,6 +9,14 @@ positive:
   - given: the same wall, side interior
     expect: the marker on the other side, its view looking at the interior face
 
+  - given: >
+      VERSION 2 (row 5b-2331). a model whose level type has Elevation Base =
+      Survey Point and the survey point 10 m below the project base point; the
+      same call on a wall of Level 1
+    expect: >
+      the marker at Level 1 itself and the elevation showing the wall. Version 1
+      put the marker 10 m above the level
+
 negative:
   - given: a curved wall
     expect: >

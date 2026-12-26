@@ -218,7 +218,7 @@ purpose: |
 
   STAGE 3 - EACH SPACE'S TOP
   5. WHERE EACH SPACE STOPS AT THE TOP, one level at a time.
-     -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN) with category=Spaces and levelId
+     -> FILTER_ELEMENTS_BY_CATEGORY (DRAFT) with category=Spaces and levelId
         that level; its count is said to the modeller with the top those spaces
         would get, and their yes for THAT write comes before the next call -
         it rewrites two parameters on every space of the level, a bulk
@@ -262,7 +262,7 @@ purpose: |
 
   STAGE 5 - TAG THE SPACES
   7. TAG THE SPACES, one plan at a time.
-     -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN) with category=Spaces and levelId
+     -> FILTER_ELEMENTS_BY_CATEGORY (DRAFT) with category=Spaces and levelId
         the plan's level, then TAG_ELEMENTS_IN_VIEW (PROVEN) with view that
         plan, expect_from naming the filter.
      * A space takes a SPACE tag: tagTypeId the type the modeller named, or
@@ -288,7 +288,7 @@ purpose: |
        the modeller's: by hand in Architecture > Room & Area > Area and
        Volume Computations, or SET_AREA_VOLUME_COMPUTATIONS (PROVEN), a change
        of its own behind the owner's Admin switch (D-106).
-     -> Then FILTER_ELEMENTS_BY_CATEGORY (PROVEN) with category=Spaces and
+     -> Then FILTER_ELEMENTS_BY_CATEGORY (DRAFT) with category=Spaces and
         REPORT_ROOM_SPACE_DATA with expect_from naming it: every
         space's number, name, level, area and volume; `unplaced` and
         `unenclosed` named apart; volumeNotComputed for a space with an area

@@ -74,7 +74,29 @@ positive:
       restored true. Version 5 could roll this back as "is not where it was"
       over a difference far under 0.01 mm
 
+  # VERSION 7, added 2026-12-26 - rows 5b-2249 and 5b-2250, issue #1992. NOT
+  # RUN IN REVIT.
+  - given: >
+      a scratch family with "End To End" 200, "Groove" 50 and a Length "Half" by
+      the formula "End To End / 2 - Groove", which sizes a solid and so cannot
+      be 0 or less; one trial "End To End=80; Groove=20"
+    expect: >
+      the trial runs and holds, Half reading 20. Version 6 wrote End To End
+      first, met Half at -10 and refused the trial
+  - given: >
+      the same family; trials "Groove=90 | End To End=120" - the second good
+      with Groove at its own 50, refused with trial 1's 90
+    expect: >
+      both trials run, trial 2 saying nothing about trial 1, and the family back
+      as it was
+
 negative:
+  # VERSION 7, added 2026-12-26 - row 5b-2249. NOT RUN IN REVIT.
+  - given: the same family; one trial "End To End=80; Groove=90" - Half would be -50
+    expect: >
+      the call fails, nothing kept, naming End To End at 80 mm as refused and
+      Groove at 90 mm as already in - tried again last, not refused on sight
+
   # VERSION 6, added 2026-12-21 - row 5b-2254. NOT RUN IN REVIT.
   - given: 'trials "Width=400; Width=500; Width=600"'
     expect: >

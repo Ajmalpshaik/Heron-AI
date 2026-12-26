@@ -40,7 +40,8 @@ NEEDS-CHECKING Group TP (2026-12-20); other releases are still owed.
 WHAT IT HOLDS
 -------------
   1. The task's loops: the 0.5 mm two-semicircle loop and "circle ... 0.4" are
-     ACCEPTED (both refused by version 2), the 0.6 mm loop still is.
+     ACCEPTED (both refused by version 2), the 0.6 mm loop still is - and so
+     is a very shallow arc version 2 drew, which version 3 refused.
   2. An arc shorter than the shortest curve, an arc about 0.3 mm long, three
      points in a line, two points on top of each other, a 0.2 mm circle, a
      side shorter than the shortest curve and a flat loop are REFUSED, each
@@ -81,6 +82,8 @@ LOOPS = [
     ("task circle of radius 0.4 mm", "circle 1070,100 0.4", True, ""),
     ("a 0.5 mm semicircle closed by a 1 mm line",
      "1060,100; arc 1060.5,100.5 1061,100", True, ""),
+    ("a shallow arc, 1 m across and 0.1 mm high, version 2 drew (row 5b-2339)",
+     "0,0; arc 500,0.1 1000,0; 1000,500; 0,500", True, ""),
     ("an ordinary rectangle", "rect -300,-50 300,50", True, ""),
     ("a long thin wedge version 2 drew (0.75 mm2)", "0,0; 5,0; 2.5,0.3", True, ""),
     ("an arc 0.63 mm long (radius 0.2 semicircles)",

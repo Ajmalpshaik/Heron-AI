@@ -128,7 +128,7 @@ purpose: |
   One level at a time.
   1. The rooms of that level in the order the modeller gave, read to the
      modeller.
-     -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN) with category=Rooms and that
+     -> FILTER_ELEMENTS_BY_CATEGORY (DRAFT) with category=Rooms and that
         levelId, then ORDER_ELEMENTS_BY_POSITION (DRAFT) with the order the
         modeller gave and rowMm, expect_from naming the filter: its
         `sequence` is the rooms in the order they would be numbered.
@@ -175,7 +175,7 @@ purpose: |
   STAGE 5 - TAG THEM
   One level at a time.
   1. The rooms of that level tagged in its plan.
-     -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN) with category=Rooms and that
+     -> FILTER_ELEMENTS_BY_CATEGORY (DRAFT) with category=Rooms and that
         levelId, then TAG_ELEMENTS_IN_VIEW (PROVEN) with view that
         level's plan - "FloorPlan: Level 1" when a ceiling plan shares the
         name - and tagTypeId the room tag type the modeller named,
@@ -193,7 +193,7 @@ purpose: |
   Only when asked for.
   1. The rooms of that level, then a floor or a ceiling in each, the shape of
      the room.
-     -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN) for that level's rooms, then
+     -> FILTER_ELEMENTS_BY_CATEGORY (DRAFT) for that level's rooms, then
         CREATE_FROM_ROOM_BOUNDARIES (DRAFT), expect_from naming the
         filter, through revit_change. CREATE_FLOOR (DRAFT) draws one floor or
         ceiling from an outline. Or the modeller places them with Revit's own

@@ -72,7 +72,7 @@ purpose: |
         (Group CD, CD9) - say so beside the count.
   2. The elements that belong to no level at all - they arrive with no
      storey, and most viewers do not show them.
-     -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN), with `withoutLevel` and the
+     -> FILTER_ELEMENTS_BY_CATEGORY (DRAFT), with `withoutLevel` and the
         model categories (given alone, it reads every model category).
 
   STAGE 2 - IDENTITY AND CLASS
@@ -90,7 +90,7 @@ purpose: |
      anything else whose IFC class is blank (a proxy), and for elements set
      not to export, which leave the file with no sign.
      -> For EACH of the two parameters, one chain of its own:
-        FILTER_ELEMENTS_BY_CATEGORY (PROVEN), then READ_ELEMENT_PARAMETERS
+        FILTER_ELEMENTS_BY_CATEGORY (DRAFT), then READ_ELEMENT_PARAMETERS
         (PROVEN) with `parameterName` that one parameter, then
         GROUP_AND_COUNT (PROVEN) on what was read - each expect_from naming
         the call straight before it, because expect_from names only the one
@@ -110,7 +110,7 @@ purpose: |
         CHECKED, never zero.
   7. MEP pieces on no system, and runs cut off from their source - they lose
      their system grouping in the file.
-     -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN) for the MEP categories, then
+     -> FILTER_ELEMENTS_BY_CATEGORY (DRAFT) for the MEP categories, then
         READ_MEP_SYSTEM (DRAFT): `noSystem`; then the same find again and
         TRACE_CONNECTIVITY (PROVEN) with no start element - the whole set
         split into its networks - `islandCount` and `sourceless`. Each

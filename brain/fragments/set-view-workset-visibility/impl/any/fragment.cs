@@ -1,5 +1,5 @@
-// NOT STANDALONE. Assumes `doc`, `view`, `visibleWorksetNames` and
-// `hideAllOthers` are in scope; leaves `shown`, `hidden`, `notFound` and
+// NOT STANDALONE. Assumes `doc`, `view`, `visibleWorksetNames`,
+// `hideAllOthers` and `state` are in scope; leaves `shown`, `hidden`, `notFound` and
 // `refused` behind.
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16).
 //
@@ -18,6 +18,12 @@
 // MODEL, NOTHING IS HIDDEN. Version 1 pushed every workset to Hidden before it
 // looked at whether a name had matched, so one mistyped name emptied the view.
 //
+// VERSION 3 (2026-12-26, row 5b-2338, issue #2121): `state` - THE NAMED
+// WORKSETS CAN BE HIDDEN. "Hide the architect workset on this plan" could only
+// be done by naming every other workset, and leaving one out hid it too. `state`
+// hidden pushes the named ones to Hidden and touches no other. Left out it is
+// `visible`, and everything below is version 2's.
+//
 // ON A MODEL THAT IS NOT WORKSHARED there are no user worksets to set. Reported,
 // not thrown - the question does not apply rather than the view being wrong.
 
@@ -26,7 +32,20 @@ var hidden = 0;
 var notFound = new List<string>();
 var refused = new List<string>();
 
-if (!doc.IsWorkshared)
+var stateWord = (state ?? "").Trim().ToLowerInvariant();
+var toHide = stateWord == "hidden" || stateWord == "hide" || stateWord == "off";
+var toShow = stateWord == "" || stateWord == "visible" || stateWord == "show" || stateWord == "on";
+
+if (!toHide && !toShow)
+{
+    refused.Add(string.Format("state '{0}' is neither visible nor hidden. Nothing was changed", state));
+}
+else if (toHide && hideAllOthers)
+{
+    refused.Add("state hidden AND hideAllOthers would hide every workset. Set hideAllOthers false to hide only the "
+        + "ones named. Nothing was changed");
+}
+else if (!doc.IsWorkshared)
 {
     refused.Add("this model is not workshared - it has no user worksets, so there is nothing to "
         + "turn on or off. Nothing was changed");
@@ -85,7 +104,12 @@ else
 
         try
         {
-            if (isWanted)
+            if (isWanted && toHide)
+            {
+                view.SetWorksetVisibility(workset.Id, WorksetVisibility.Hidden);
+                hidden++;
+            }
+            else if (isWanted)
             {
                 view.SetWorksetVisibility(workset.Id, WorksetVisibility.Visible);
                 shown++;

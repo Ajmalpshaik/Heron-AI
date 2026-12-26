@@ -118,7 +118,7 @@ purpose: |
         descriptionContains is not a clean model - it is that filter finding
         nothing.
   3. PLACED TWICE: for the categories the modeller names.
-     -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN), then FIND_DUPLICATE_ELEMENTS
+     -> FILTER_ELEMENTS_BY_CATEGORY (DRAFT), then FIND_DUPLICATE_ELEMENTS
         (DRAFT) with the toleranceMm they give, expect_from naming the
         filter. Same type AND same place; its `elements` are the extras, one
         of each cluster kept. `noPoint` are elements it could not place and

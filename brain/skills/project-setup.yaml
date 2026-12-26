@@ -178,7 +178,7 @@ purpose: |
      out against.
      -> LIST_GRIDS (DRAFT).
   4. Pin the levels and grids, when the modeller wants them pinned.
-     -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN) with category=Levels, then
+     -> FILTER_ELEMENTS_BY_CATEGORY (DRAFT) with category=Levels, then
         category=Grids, each followed by SET_PIN_STATE (PROVEN) with
         pinned=true, expect_from naming that filter.
   Report: levels and grids made, each beside what was asked; any skipped.

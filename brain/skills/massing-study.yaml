@@ -216,7 +216,7 @@ purpose: |
      -> CREATE_FLOOR (DRAFT - step 4) with a roof type; or Roof by Face by
         hand - no API makes one.
   6. HIDE THE MASSES, never delete them while walls hang on their faces.
-     -> SET_CATEGORY_VISIBILITY (PROVEN) turns Mass off in the views that are
+     -> SET_CATEGORY_VISIBILITY (DRAFT) turns Mass off in the views that are
         drawings.
   Report: walls, curtain systems, slabs and roof made, and what was done by
   hand.
@@ -225,7 +225,7 @@ purpose: |
   1. Masses, mass floors per mass, gross floor area by use, walls and
      curtain systems made, slabs made - each read back, each against Stage
      0's table.
-     -> REPORT_MASSES (PROVEN); FILTER_ELEMENTS_BY_CATEGORY (PROVEN) then
+     -> REPORT_MASSES (PROVEN); FILTER_ELEMENTS_BY_CATEGORY (DRAFT) then
         COUNT_ELEMENTS (DRAFT, a read) for the walls, curtain systems and floors.
   2. Look at it.
      -> revit_view_image of the 3D view.

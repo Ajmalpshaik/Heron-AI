@@ -138,7 +138,7 @@ purpose: |
   1. THE HOSTS: the modeller's selection, or a filter. Count them and say the
      number before Stage 3. One element type at a time, each with its own
      row of the table.
-     -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN) with inViewOnly the view he
+     -> FILTER_ELEMENTS_BY_CATEGORY (DRAFT) with inViewOnly the view he
         names and category - or several in categories - Structural Columns,
         Structural Framing, Structural Foundations, Floors or Walls.
   2. KEEP OR DISCARD - say which it will be, before item 3 and Stage 3.
@@ -237,7 +237,7 @@ purpose: |
   3. To see the bars: unobscured in a view, and solid in a 3D view on Revit
      2020 to 2023 (later releases draw rebar solid at Fine detail); the
      Structural Rebar category on or off in a view.
-     -> SET_REBAR_VIEW_STATE (PROVEN); SET_CATEGORY_VISIBILITY (PROVEN).
+     -> SET_REBAR_VIEW_STATE (PROVEN); SET_CATEGORY_VISIBILITY (DRAFT).
   4. Look at them.
      -> revit_view_image of that view, which changes nothing.
   Report: the final report below.

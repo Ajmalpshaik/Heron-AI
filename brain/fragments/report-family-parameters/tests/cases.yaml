@@ -39,7 +39,23 @@ positive:
       Family Types dialog shows. Untick Flag and ask again: Flag No, Derived
       Yes
 
+  # Version 5, 2026-12-26, issue #2155. NOT RUN IN REVIT.
+  - given: >
+      a family where Kit Number (Number) reads 1 and the Yes/No Is Kit, formula
+      "Kit Number > 0.5", still shows unticked in Family Types, with a Length
+      Body using Is Kit
+    expect: >
+      Is Kit's row ending "OLD VALUE, see the findings", Body's "MAY BE OLD,
+      worked out from Is Kit", and the finding saying what to do. After a size
+      is changed and put back: Is Kit Yes and neither word anywhere
+
 negative:
+  # Version 5, 2026-12-26, issue #2155. NOT RUN IN REVIT.
+  - given: >
+      a family whose Yes/No parameters all agree with their formulas, one of them
+      "Width > 300 mm"
+    expect: no "OLD" anywhere - a formula with a unit in it is left alone
+
   # Row 5b-351, added 2026-11-11 with version 2; RUN 2026-11-13 by NK4 (Revit
   # 2024, "Heron Flag Test"): Count printed <blank>, row 5b-1629. CHANGED with
   # version 3 - its old second half, "a whole number Revit gives no string for

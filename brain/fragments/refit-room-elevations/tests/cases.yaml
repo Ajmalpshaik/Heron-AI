@@ -35,6 +35,13 @@ negative:
       refitted; name the one room to refit it"; with roomNumbers 101 the same
       marker is refitted to room 101
 
+  - given: >
+      VERSION 3 (row 5b-2341). an elevation whose view template controls Far
+      Clipping
+    expect: >
+      its crop refitted and its line saying "far clip NOT SET" with the number
+      Properties shows. Version 2 printed the number it had asked for
+
 second_route:
   - each elevation opened beside the plan, the crop edges on the walls
   - one Ctrl+Z puts every crop back in a single step (Golden Rule 16)

@@ -665,7 +665,7 @@ purpose: |
     * Repeated Components -> one extrusion of many loops (D below), an array
       (Stage 6), or a nested family arrayed (Stage 6).
     * Appropriate supported freeform geometry -> CREATE_FAMILY_FREEFORM_SOLID
-      (PROVEN): a smooth shape none of the forms makes in one piece - a coil,
+      (DRAFT): a smooth shape none of the forms makes in one piece - a coil,
       an organic body. It is a FIXED shape that no plane or parameter moves
       and no lock or label reaches, so say that before using it.
     * Imported geometry as reference only, when necessary -> IMPORT_CAD
@@ -1629,7 +1629,7 @@ purpose: |
        no Heron tool yet makes a family section: the elevations and the 3D
        view stand, or the modeller cuts one by hand.
      * TO SEE IT AT THE ANGLE OF THE MODELLER'S PHOTO: FRAME_ELEMENTS_IN_CAMERA
-       (PROVEN) through revit_change - never SET_VIEW_CAMERA, retired into
+       (DRAFT) through revit_change - never SET_VIEW_CAMERA, retired into
        it and refused. It never turns View 1: View 1 is isometric and it
        refuses an isometric view, so it makes a NEW perspective view -
        viewName "Photo angle", expect_from "report-family-forms" for the

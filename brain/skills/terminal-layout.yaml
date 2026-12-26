@@ -83,7 +83,7 @@ purpose: |
   2. What is in it already - terminals placed before.
      -> FILTER_ELEMENTS_IN_ROOM (DRAFT), a read, with the room; a terminal in
         the ceiling void counts in the room below (D-234); and
-        FILTER_ELEMENTS_BY_CATEGORY (PROVEN) for Air Terminals when the whole
+        FILTER_ELEMENTS_BY_CATEGORY (DRAFT) for Air Terminals when the whole
         level is asked. A room that already has terminals is said before more
         are placed.
 

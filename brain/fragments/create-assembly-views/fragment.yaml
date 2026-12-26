@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-GRP-033
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,11 @@ semantic-identity: "make the shop drawing views for this assembly"
 kind: action
 domain: revit.views
 capability: CREATE_ASSEMBLY_VIEWS
-version: 1
+# VERSION 2 (2026-12-26, FRAGMENT-ISSUES row 5b-2341, issue #2121): `findings`
+# says why an assembly, a view, a part list or a takeoff was not made; version 1
+# gave an id alone, or nothing. What is made did not move. The proof below is
+# version 1's; the C# moved, so DRAFT until run.
+version: 2
 source: OFFICIAL
 risk: MODIFY
 
@@ -75,6 +79,17 @@ contract:
       # "did this come back empty" (D-52).
       role: accounting
       type: IList<ElementId>
+    - name: findings
+      # VERSION 2. Why each refused assembly, view, part list or takeoff was
+      # not made, in Revit's own words. Empty when everything asked was made.
+      role: accounting
+      type: IList<string>
+
+proof-held: >
+  the proof below is version 1's and is kept as the record. Version 2 gives the
+  reason for each view that was not made, so its C# moved. It is DRAFT until a
+  finished assembly, and a second run on the same one, are run in Revit -
+  FRAGMENT-ISSUES row 5b-2341, issue #2121 (D-30).
 
 proof:
   date: '2026-11-16'
