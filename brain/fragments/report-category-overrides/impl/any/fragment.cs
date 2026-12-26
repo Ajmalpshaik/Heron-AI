@@ -109,6 +109,26 @@ var notDrawnOverrideList = "";
 var drawsElements = !view.IsTemplate && FilteredElementCollector.IsViewValidForElementIteration(doc, view.Id);
 var drawsNothing = view.IsTemplate ? "a view template, which draws no elements itself" : "a view that draws no elements";
 
+// A template holds a tab's settings even where its Include box is unticked, and
+// they then do nothing on the views that follow it. Empty when the tab is
+// included, or `view` is not a template.
+Func<BuiltInParameter, string> notIncludedNote = slot =>
+{
+    if (!view.IsTemplate) return "";
+    var tab = slot == BuiltInParameter.VIS_GRAPHICS_MODEL ? "Model" : "Annotation";
+    try
+    {
+        return !new HashSet<ElementId>(view.GetNonControlledTemplateParameterIds()).Contains(new ElementId(slot)) ? ""
+            : string.Format("{0} tab NOT included: what it sets does nothing on the views that follow '{1}' - its "
+                + "Include box is not ticked in the template", tab, view.Name);
+    }
+    catch (Exception thrown)
+    {
+        return string.Format("{0} tab: whether the template includes it could not be read - Revit says: {1}", tab,
+            (thrown.InnerException ?? thrown).Message);
+    }
+};
+
 if (!view.AreGraphicsOverridesAllowed())
 {
     findings.Add(string.Format("view '{0}' ({1}) does not accept graphic overrides at all",
@@ -294,6 +314,14 @@ else
             : string.Format(" - {0} more are overridden that only a linked model can be showing, in notDrawnOverrideList",
                 notDrawn.Count)));
 
+    // Next to the count, so nobody reads a setting that does nothing as one
+    // that works.
+    foreach (var slot in new[] { BuiltInParameter.VIS_GRAPHICS_ANNOTATION, BuiltInParameter.VIS_GRAPHICS_MODEL })
+    {
+        var note = notIncludedNote(slot);
+        if (note.Length > 0) findings.Insert(1, note);
+    }
+
     if (overriddenCategories.Count == 0)
     {
         findings.Add(notDrawn.Count == 0 && notDrawnNotRead > 0
@@ -443,7 +471,12 @@ if (allCategories && view.AreGraphicsOverridesAllowed())
     {
         try
         {
-            if (view.IsTemplate || view.ViewTemplateId == ElementId.InvalidElementId) return "";
+            if (view.IsTemplate)
+            {
+                var own = notIncludedNote(slot);
+                return own.Length == 0 ? "" : " " + own;
+            }
+            if (view.ViewTemplateId == ElementId.InvalidElementId) return "";
             // VERSION 4 (row 5b-1854): the include list is read FROM THE
             // TEMPLATE - Revit's reference: the parameters "not marked as
             // included when this view is used as a template". Version 3 read
