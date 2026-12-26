@@ -52,6 +52,14 @@ negative:
       that link's line says Revit STOPPED giving them and others in it were NOT
       asked - never a plain "0 asked", which reads as a link with no rooms
 
+  - given: >
+      (version 5) one level Revit will not give, and an element on the storey
+      above a room, in plan of it
+    expect: >
+      NOT written, named, and `refused` saying the levels were not all given.
+      Version 4 took the level after that one for the top of the storey and
+      wrote the room below onto it
+
   - given: a ceiling-mounted diffuser sitting above the room's upper limit
     expect: >
       its room STILL found. THIS IS THE FIRST CASE TO RUN. The room test needs a

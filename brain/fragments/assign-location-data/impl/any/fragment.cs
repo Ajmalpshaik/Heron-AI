@@ -117,9 +117,15 @@ if (string.Equals(levelTarget, "none", StringComparison.OrdinalIgnoreCase)) leve
 
 // The levels that are STOREYS in one document - Building Story ticked - so a
 // "ceiling" or slab level between two floors does not cut a storey short. A
-// document with none ticked (or none Revit can read) gives every level, and the
-// short storey is then the honest failure: named, never written to another
-// floor. REPORT_LEVEL_ELEVATIONS reads the same tick.
+// document with none ticked gives every level, and the short storey is then the
+// honest failure: named, never written to another floor. REPORT_LEVEL_ELEVATIONS
+// reads the same tick.
+//
+// VERSION 5: ALL OF THEM OR NONE. One level or one tick Revit will not give, and
+// the storey below it would run on to the level after - an element of the floor
+// above would be written the room below. With none, no storey top is known, so
+// only what is INSIDE a container is written, and `refused` says so.
+var levelsNotRead = new List<string>();
 Func<Document, List<Level>> storeyLevelsIn = (inDoc) =>
 {
     var every = new List<Level>();
@@ -129,12 +135,15 @@ Func<Document, List<Level>> storeyLevelsIn = (inDoc) =>
         foreach (var level in new FilteredElementCollector(inDoc).OfClass(typeof(Level)).Cast<Level>())
         {
             every.Add(level);
-            Parameter flag = null;
-            try { flag = level.get_Parameter(BuiltInParameter.LEVEL_IS_BUILDING_STORY); } catch (Exception) { flag = null; }
+            var flag = level.get_Parameter(BuiltInParameter.LEVEL_IS_BUILDING_STORY);
             if (flag != null && flag.HasValue && flag.AsInteger() == 1) storeys.Add(level);
         }
     }
-    catch (Exception) { }
+    catch (Exception)
+    {
+        levelsNotRead.Add(inDoc.Title);
+        return new List<Level>();
+    }
     return storeys.Count > 0 ? storeys : every;
 };
 
@@ -453,8 +462,9 @@ else
                 }
                 else if (spatialStorey[i].Item1 < 0)
                 {
-                    why = "that " + label.ToLower() + " has no storey level above its own, so the top of its storey "
-                        + "is not known";
+                    why = "that " + label.ToLower() + (levelsNotRead.Count > 0
+                        ? "'s storey levels may not have been read" : " has no storey level above its own")
+                        + ", so the top of its storey is not known";
                     rank = 2;
                 }
                 else if (local.Z >= Math.Max(baseZ + spatialStorey[i].Item1, box.Max.Z) - tolerance)
@@ -661,6 +671,12 @@ if (skippedContainers > 0)
 {
     refused.Add(string.Format("{0} {1}(S) in this model are UNPLACED or UNENCLOSED and were not asked",
         skippedContainers, label));
+}
+if (levelsNotRead.Count > 0)
+{
+    refused.Add(string.Format("Revit would NOT give every level of {0}, so where its storeys end is not known. "
+        + "Only elements INSIDE one of its {1}S were given it; one in the ceiling void above was NOT written",
+        string.Join(", ", levelsNotRead.ToArray()), label));
 }
 if (containersNotRead > 0)
 {

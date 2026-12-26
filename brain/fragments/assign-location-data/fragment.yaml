@@ -67,7 +67,9 @@ capability: ASSIGN_LOCATION_DATA
 # VERSION 5 (2026-12-26) - WHAT WAS NOT ASKED IS SAID. FRAGMENT-ISSUES row
 # 5b-2342, issue #2122: an element with no position was passed over with no word;
 # a link whose rooms would not read counted as 0 asked; a room whose extent Revit
-# refused was called unplaced. What is WRITTEN has not changed.
+# refused was called unplaced. What is WRITTEN has not changed, but for one case:
+# where Revit will not give every level, no storey top is known, so an element
+# above a room is not written and is named - it could get another storey's room.
 version: 5
 source: OFFICIAL
 risk: MODIFY
