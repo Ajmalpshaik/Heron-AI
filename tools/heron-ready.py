@@ -624,7 +624,11 @@ def addin_builds(addins, releases, root=ROOT):
 
     A NOTE, NEVER A FIX. Heron still works with another build - a message may
     be worded differently, a new operation be missing - and HeronInstaller.exe
-    reads this tool's exit code to say whether an install worked."""
+    reads this tool's exit code to say whether an install worked.
+
+    AN UPDATE IS ADVISED ONLY WHERE THE CODE WAS SEEN TO DIFFER. An installed
+    Heron folder has no git history, so there it can never be told, and "to
+    update it" was said straight after installing."""
     held = {}
     for release in releases:
         build = addin_build(os.path.join(addins.replace("*", release), "Heron",
@@ -646,8 +650,8 @@ def addin_builds(addins, releases, root=ROOT):
             say(NOTE, where + "build %s is %s this folder's add-in code"
                 % (short, "OLDER than" if which == "older" else "NOT"), UPDATE_ADDIN)
         else:
-            say(NOTE, where + "build %s - this folder cannot tell whether that is "
-                              "its own add-in code" % short, UPDATE_ADDIN)
+            say(NOTE, where + "build %s. Whether that is this folder's own add-in "
+                              "code cannot be told here" % short)
 
 
 def revit_side():

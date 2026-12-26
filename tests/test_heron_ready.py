@@ -479,8 +479,19 @@ def installed_builds(work):
                        ("0.5.0+" + "1" * 40, "names a commit the folder does not hold")):
         install("2026", build)
         got = said("2026")
-        check("cannot tell" in got and "OLDER" not in got and "is NOT" not in got,
-              "a build that %s cannot be told, never called different: %s" % (why, got))
+        check("cannot be told" in got and "OLDER" not in got and "is NOT" not in got
+              and "To update it" not in got,
+              "a build that %s cannot be told, never called different, and no update "
+              "is advised: %s" % (why, got))
+    # An installed Heron folder: no .git, and in no other repository.
+    history, root = root, os.path.join(work, "an-installed-heron")
+    os.makedirs(root)
+    install("2026", "0.5.0+" + second)
+    got = said("2026")
+    check("Revit 2026: build 0.5.0+%s" % second[:9] in got and "To update it" not in got
+          and "HeronInstaller" not in got and not tool.MISSING,
+          "a folder with no git history names the build and advises no update: %s" % got)
+    root = history
     install("2027", "0.5.0+" + aside)
     with open(os.path.join(addins.replace("*", "2027"), "Heron",
                            "Heron.Revit.Addin.dll"), "wb") as fh:
