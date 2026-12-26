@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-SYS-030
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,9 +9,15 @@ semantic-identity: "what are this model's Energy Settings - which building type,
 kind: action
 domain: revit.mep
 capability: REPORT_ENERGY_SETTINGS
-version: 1
+version: 2
 source: OFFICIAL
 risk: READ
+
+# VERSION 2 (2026-12-26) - A FAILED COUNT IS NOT 0. The spaces, surfaces and
+# openings of an energy analytical model printed 0 when Revit would not count
+# them, and a failed look for the model was followed by 'holds no energy
+# analytical model'. Each is now said to be not read, and named in `notRead`.
+# FRAGMENT-ISSUES row 5b-2340, issue #2122.
 
 # WHY IT EXISTS - a comment, not `purpose`, because `purpose` is searched.
 # 2026-11-02: asked for as a ribbon gap - "Energy settings (Analyze > Energy
@@ -71,8 +77,20 @@ contract:
       # How many settings were read - a count of what it FOUND.
       role: result
       type: int
+    - name: notRead
+      # What Revit would not read of the energy analytical model - the model, or
+      # its spaces, surfaces or openings. While the model is in it,
+      # `energyModelExists` false is not "there is none". Empty when all answered.
+      role: accounting
+      type: IList<string>
     - name: findings
       type: IList<string>
+
+proof-held: >
+  the proof below is version 1's and is kept as the record. Version 2 moved the
+  C#: a count of the energy analytical model that failed says NOT READ, never 0.
+  It is DRAFT until version 1's cases are run again in Revit on version 2 -
+  FRAGMENT-ISSUES row 5b-2340, issue #2122 (D-30).
 
 proof:
   date: '2026-11-14'
