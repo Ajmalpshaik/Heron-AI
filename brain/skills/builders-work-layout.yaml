@@ -222,7 +222,7 @@ purpose: |
      -> revit_view_image of the view after each string: `measured` is what
         Revit measured, and a string through a tag is moved by the modeller.
   7. TAGS.
-     -> For openings in this model: SELECT_BY_PARAMETER_VALUE (PROVEN) with
+     -> For openings in this model: SELECT_BY_PARAMETER_VALUE (DRAFT) with
         parameterName the shared parameter, matchText "Openings", matchMode
         contains and categories Generic Models, then TAG_ELEMENTS_IN_VIEW
         (PROVEN) in that view with tagTypeId the tag type the modeller names

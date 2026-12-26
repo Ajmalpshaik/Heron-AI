@@ -2,14 +2,20 @@
 // `includeTypeParameters`, `categories`, `includeLinks`, `exactMatch`,
 // `compareValue`, `compareValueMax` and `tolerance` are in scope; leaves
 // `elements`, `withoutParameter`, `ambiguous`, `findings`, `linksSearched`,
-// `linkedMatches`, `notNumeric`, `matchedFamilies`, `scannedWholeModel` and
-// `found` behind.
+// `linkedMatches`, `notNumeric`, `matchedFamilies`, `scannedWholeModel`,
+// `found` and `refused` behind.
+//
+// VERSION 6 (2026-12-26) - A REQUEST THIS CANNOT MATCH IS REFUSED, NOT THROWN.
+// An unknown matchMode, two answers to one question, or a numeric mode with no
+// number threw, and a throw is what Heron counts as a tool that crashed. The
+// same sentences are now in `refused` and in `findings`, and nothing is scanned
+// - no element, no link.
 //
 // VERSION 5 (2026-11-24, FRAGMENT-ISSUES 5b-2016) - ONE OF TWO PARAMETERS OF
 // ONE NAME, NAMED BY ITS SECOND NAME. Every sheet carries "Sheet Number" twice
 // (the sheet's own, built-in SHEET_NUMBER, and the read-only
 // VIEWER_SHEET_NUMBER a view carries), so the rule below refused all 15
-// sheets of 4355-BHVD-3D-60P00-BL003A on Revit 2020, rightly - and
+// sheets of a real model on Revit 2020, rightly - and
 // "Sheet Number {SHEET_NUMBER}" answered "NOTHING carries it". Now
 // SET_PARAMETER_VALUES_BY_ID's version 9 form is read here too: "Name
 // {BUILT_IN_NAME}" is the ONE built-in Revit's API calls that, and "Name
@@ -151,21 +157,24 @@ if (mode == "=" || mode == "==") mode = "eq";
 if (mode == "!=" || mode == "<>") mode = "ne";
 var knownModes = new List<string> { "contains", "equals", "begins", "ends", "notcontains", "notequals" };
 var numericModes = new List<string> { "gt", "gte", "lt", "lte", "between", "eq", "ne" };
+// Version 6: the FIRST reason nothing can be matched, or "" - each check below
+// is skipped once one has said no.
+string refused = "";
 if (!knownModes.Contains(mode) && !numericModes.Contains(mode))
-    throw new InvalidOperationException("matchMode '" + matchMode.Trim() + "' is not a way of matching "
+    refused = "matchMode '" + matchMode.Trim() + "' is not a way of matching "
         + "this knows, so NOTHING was scanned. Use contains, equals (or exact, is), begins, ends, "
-        + "notcontains or notequals for text, or gt, gte, lt, lte, between, eq or ne for a number");
+        + "notcontains or notequals for text, or gt, gte, lt, lte, between, eq or ne for a number";
 bool numeric = numericModes.Contains(mode);
 
 // SELECT_BY_FAMILY's exactMatch is equals. Beside a mode that is neither
 // equals nor contains it is two answers to one question, and refused.
-if (exactMatch)
+if (exactMatch && refused.Length == 0)
 {
     if (mode == "contains" || mode == "equals") mode = "equals";
     else
-        throw new InvalidOperationException("exactMatch was asked with matchMode '" + matchMode.Trim()
+        refused = "exactMatch was asked with matchMode '" + matchMode.Trim()
             + "' - two different ways of matching, so NOTHING was scanned. exactMatch is equals; "
-            + "leave one of them out");
+            + "leave one of them out";
 }
 
 // THE NUMBER, IN REVIT'S INTERNAL UNIT. Checked before anything is scanned.
@@ -174,17 +183,18 @@ double typedNumber;
 bool typedIsNumber = double.TryParse((matchText ?? "").Trim(), System.Globalization.NumberStyles.Float,
     System.Globalization.CultureInfo.InvariantCulture, out typedNumber);
 if (numeric && double.IsNaN(lowValue) && typedIsNumber) lowValue = typedNumber;
-else if (numeric && typedIsNumber && Math.Abs(typedNumber - compareValue) > 1e-12)
-    throw new InvalidOperationException(string.Format("compareValue {0} and matchText '{1}' are two "
-        + "different numbers, so NOTHING was scanned. Give one", compareValue, matchText.Trim()));
-if (numeric && double.IsNaN(lowValue))
-    throw new InvalidOperationException("matchMode '" + mode + "' compares a number and none was given, "
+else if (refused.Length == 0 && numeric && typedIsNumber && Math.Abs(typedNumber - compareValue) > 1e-12)
+    refused = string.Format("compareValue {0} and matchText '{1}' are two "
+        + "different numbers, so NOTHING was scanned. Give one", compareValue, matchText.Trim());
+if (refused.Length == 0 && numeric && double.IsNaN(lowValue))
+    refused = "matchMode '" + mode + "' compares a number and none was given, "
         + "so NOTHING was scanned. Give compareValue in Revit's internal unit - a length in feet, so "
-        + "500 mm is 500/304.8 = 1.6404");
-if (numeric && mode == "between" && (double.IsNaN(compareValueMax) || compareValueMax <= lowValue))
-    throw new InvalidOperationException(string.Format("A 'between' needs compareValueMax above the lower "
+        + "500 mm is 500/304.8 = 1.6404";
+if (refused.Length == 0 && numeric && mode == "between"
+    && (double.IsNaN(compareValueMax) || compareValueMax <= lowValue))
+    refused = string.Format("A 'between' needs compareValueMax above the lower "
         + "bound - {0} to {1} is not a range, so NOTHING was scanned", lowValue,
-        double.IsNaN(compareValueMax) ? "(none given)" : compareValueMax.ToString()));
+        double.IsNaN(compareValueMax) ? "(none given)" : compareValueMax.ToString());
 var slack = tolerance <= 0 || double.IsNaN(tolerance) ? 1.0 / MillimetresPerFoot : tolerance;
 
 // ---- D-59: which links, only when asked for --------------------------------
@@ -202,7 +212,9 @@ var linkTypes = new List<ElementId>();
 var linkDocs = new List<Document>();
 var linkPlacements = new List<List<RevitLinkInstance>>();
 
-if (includeLinks)
+if (includeLinks && refused.Length > 0)
+    linkBlocked = "Links NOT read: the request was refused - see refused";
+else if (includeLinks)
 {
     foreach (var instance in new FilteredElementCollector(doc)
         .OfClass(typeof(RevitLinkInstance)).Cast<RevitLinkInstance>())
@@ -238,7 +250,11 @@ bool namingFamily = string.Equals(wantName, "Family and Type", StringComparison.
     || string.Equals(wantName, "Family", StringComparison.OrdinalIgnoreCase)
     || string.Equals(wantName, "Type", StringComparison.OrdinalIgnoreCase);
 
-if (wantName.Length == 0)
+if (refused.Length > 0)
+{
+    findings.Add(refused);
+}
+else if (wantName.Length == 0)
 {
     findings.Add("No parameter was named - say which parameter to match, or Family, Type or "
         + "'Family and Type'");

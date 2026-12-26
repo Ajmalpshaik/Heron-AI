@@ -102,7 +102,7 @@ purpose: |
        "not rated" or "nobody filled it in", and only the modeller knows
        which. In a link the same goes for "not set" and "NOT READ".
   4. Find the crossings that have a fire damper already.
-     -> SELECT_BY_PARAMETER_VALUE (PROVEN), on Duct Accessories, for the words
+     -> SELECT_BY_PARAMETER_VALUE (DRAFT), on Duct Accessories, for the words
         this project's fire dampers carry in their family or type name; then
      -> REPORT_CONNECTORS (DRAFT) on what it found - each damper's two ends,
         with their positions. A damper whose ends are at a crossing's wall

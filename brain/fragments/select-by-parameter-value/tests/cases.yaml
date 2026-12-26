@@ -180,6 +180,19 @@ negative:
       ambiguous 0 - that parameter alone is read, whatever it holds on a sheet
       (not known before the run; recorded as found)
 
+  # VERSION 6 (2026-12-26). NOT RUN. Every "REFUSED before anything is scanned"
+  # above was an exception until now, and Heron counted each as a tool that
+  # crashed. The same words, as an answer.
+  - given: >
+      parameterName Mark, matchText "A", matchMode "exactly", categories Doors,
+      includeLinks true, on a model with doors marked A1 and A2 and a loaded link
+    expect: >
+      the call ends as a read that answered, not as a failure: `refused` says
+      'exactly' is not a way of matching this knows and names the six text modes
+      and the seven numeric ones, found 0, elements empty, linksSearched 0 and
+      the first line of linkedMatches "Links NOT read: the request was refused".
+      The same call with matchMode contains leaves `refused` empty and finds both
+
 positive_braced_name:
   - given: QF2 (i) - parameterName "Sheet Number {SHEET_NUMBER}", matchMode equals, matchText one sheet's number, categories Sheets
     expect: exactly that one sheet selected; ambiguous 0

@@ -94,7 +94,7 @@ purpose: |
   never guessed: the old family or families, their CATEGORY, the new family
   and its type, and whether every old one goes or only some.
   1. Find the old ones.
-     -> SELECT_BY_PARAMETER_VALUE (PROVEN): parameterName=Family,
+     -> SELECT_BY_PARAMETER_VALUE (DRAFT): parameterName=Family,
         matchMode=contains, includeTypeParameters=false, categories= the old
         family's CATEGORY, and matchText= the old family.
      * AT LEAST ONE CATEGORY IS NAMED: an empty list is refused before
@@ -164,7 +164,7 @@ purpose: |
   STAGE 2 - READ THE NEW TYPE, AND AGREE THE MAP WITH THE MODELLER
   Before anything is placed.
   1. Read one new one.
-     -> SELECT_BY_PARAMETER_VALUE (PROVEN), parameterName=Family, matchText=
+     -> SELECT_BY_PARAMETER_VALUE (DRAFT), parameterName=Family, matchText=
         the new family, exactMatch=true, categories= the new family's
         category; then REPORT_PARAMETER_INVENTORY (PROVEN) as Stage 1. Where
         none is placed, place ONE as Stage 6 says and read that - nothing
@@ -214,7 +214,7 @@ purpose: |
   STAGE 4 - LOAD THE LOADABLE FAMILY
   1. Look first whether it is already loaded, and whether any of it is
      already placed.
-     -> SELECT_BY_PARAMETER_VALUE (PROVEN), parameterName=Family, matchText=
+     -> SELECT_BY_PARAMETER_VALUE (DRAFT), parameterName=Family, matchText=
         the new family, exactMatch=true and categories= its category, as
         Stage 0; one placed is the source Stage 6's copy route needs.
   2. Load it.
@@ -405,7 +405,7 @@ purpose: |
         what goes and every dimension cut; item 2's dry run counts it.
   2. Try the delete and put it back - Revit's own count, before the yes
      (Q-105, the owner's answer of 2026-12-03).
-     -> SELECT_BY_PARAMETER_VALUE (PROVEN), fresh, of the OLD name in Stage
+     -> SELECT_BY_PARAMETER_VALUE (DRAFT), fresh, of the OLD name in Stage
         0's categories; then DELETE_ELEMENTS (DRAFT) through revit_change
         with dry_run=true and expect_from="select-by-parameter-value where
         matchText=<old family>". Revit deletes them, Heron reads what went,
@@ -422,7 +422,7 @@ purpose: |
         `goesTotal`, the extras are named by category and id. Any
         `dimensionsUnread` is said too: those were not checked.
   4. Delete.
-     -> SELECT_BY_PARAMETER_VALUE (PROVEN), fresh, of the OLD name in Stage
+     -> SELECT_BY_PARAMETER_VALUE (DRAFT), fresh, of the OLD name in Stage
         0's categories - expect_from names the ONE call that ran last, and
         that was the dry run; then DELETE_ELEMENTS (DRAFT), expectedCount=
         the dry run's `deleted` count and expect_from="select-by-parameter-value
