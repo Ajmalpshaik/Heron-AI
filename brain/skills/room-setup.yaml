@@ -112,7 +112,7 @@ purpose: |
 
   STAGE 2 - THE ONES THAT DID NOT ENCLOSE
   1. Find them.
-     -> SELECT_UNENCLOSED_ROOMS (PROVEN) with includeRooms or
+     -> SELECT_UNENCLOSED_ROOMS (DRAFT) with includeRooms or
         includeSpaces: `unplaced` were never put in the model; `unenclosed`
         were placed where the boundary does not close - a gap, a wall that
         is not room bounding, an open archway.
@@ -209,7 +209,7 @@ purpose: |
   STAGE 7 - VERIFICATION: THE CHECK
   The check is the proof - the calls not failing is not.
   1. The rooms again, and Stage 2 again.
-     -> revit_rooms; SELECT_UNENCLOSED_ROOMS (PROVEN).
+     -> revit_rooms; SELECT_UNENCLOSED_ROOMS (DRAFT).
   2. Each room's number, name, level and area as a schedule would print
      them.
      -> REPORT_ROOM_SPACE_DATA (PROVEN), expect_from naming a
