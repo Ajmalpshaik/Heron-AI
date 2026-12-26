@@ -96,7 +96,10 @@ class StandIn(object):
             "REPORT_SPACE_ENVELOPE": {"ok": True, "provides": {"takeoffJson": takeoff_json}},
             "FILTER_ELEMENTS_BY_CATEGORY": {"ok": True,
                                             "provides": {"elements": "2 item(s) [a, b]"}},
-            "SET_AIR_TERMINAL_FLOW": {"ok": True, "provides": flows},
+            # With Revit's own count, which is what says it is on the undo list.
+            "SET_AIR_TERMINAL_FLOW": {"ok": True, "provides": flows,
+                                      "changes": {"events": 1, "unreadable": 0,
+                                                  "witnessed": True, "total": 3}},
             # The read-back of the diffusers' airflow per Space. The server
             # asked REPORT_SPACE_AIRFLOW until it was merged into
             # READ_SPACE_LOADS on 2026-11-01.
@@ -306,6 +309,13 @@ def main():
         check("is already in the model" in said
               and "One new entry in Revit's undo list, holding the Space values and the "
               "diffusers" in said, "it says the schedule is there, and counts ONE undo entry")
+
+        _revit, got = finalize(server, {"changed": "2"}, [B.SCHEDULE_NAME],
+                               also={"SET_AIR_TERMINAL_FLOW": {"changes": None}})
+        said = got.get("said") or ""
+        check("One new entry in Revit's undo list" not in said
+              and "look there before pressing Ctrl+Z" in said,
+              "an answer with no change report claims no undo entry")
 
         print()
         print("Each diffuser not written, with the reason Revit gave")

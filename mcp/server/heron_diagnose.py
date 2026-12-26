@@ -251,21 +251,38 @@ def _history(components, notes):
     recent = found.get("recent") or {}
     day, today, lately = recent.get("day"), recent.get("defects", 0),         recent.get("requests", 0)
 
+    # A job that stopped in Revit is not CALLED Heron's fault - the trail does
+    # not say whether Revit refused the change (issue #2188) - and it never
+    # reads as healthy either: the same code is what a crash in Heron leaves.
+    stopped = sum(row["count"] for row in found.get("unsure") or [])
+    lately_stopped = recent.get("unsure", 0)
+    also = (". %d stopped in Revit on earlier days - the gap report says more"
+            % stopped if stopped else "")
+
     if today:
         components.append(_component(
             "history", HEALTH.WARNING,
             "%d of %d request(s) on %s failed for a reason Heron should have "
-            "handled. Ask for the gap report to see which" % (today, lately, day)))
+            "handled%s. Ask for the gap report to see which"
+            % (today, lately, day,
+               ", and %d more stopped in Revit" % lately_stopped if lately_stopped else "")))
+    elif lately_stopped:
+        components.append(_component(
+            "history", HEALTH.WARNING,
+            "%d of %d request(s) on %s stopped in Revit. Revit may have refused to keep the "
+            "change, or Heron may have gone wrong - the record does not say which. Ask for "
+            "the gap report" % (lately_stopped, lately, day)))
     elif defects:
         components.append(_component(
             "history", HEALTH.HEALTHY,
             "%d of %d request(s) on %s went wrong. %d earlier failure(s) in the "
-            "trail, none of them recent" % (today, lately, day, defects)))
+            "trail, none of them recent%s" % (today, lately, day, defects, also)))
     else:
         components.append(_component(
             "history", HEALTH.HEALTHY,
-            "%d request(s) recorded, none failed for a reason Heron should "
-            "have handled" % stats["requests"]))
+            "%d request(s) recorded, none%s failed for a reason Heron should "
+            "have handled%s" % (stats["requests"], " known to have" if stopped else "",
+                                also)))
     return found
 
 

@@ -1961,7 +1961,8 @@ async def exercise_undo(module):
                         provides={"renamed": "3"}, applied=True, rolledBack=False,
                         warnings=0, warningsDismissed=[], verdictKind="kept",
                         verdict="'x' was KEPT: Revit accepted the transaction.",
-                        verdictShort="'x' was KEPT.")
+                        verdictShort="'x' was KEPT.",
+                        changes={"events": 1, "unreadable": 0, "witnessed": True, "total": 3})
 
             async def keep(**more):
                 module._BATCH = runs.Batch()
@@ -1994,6 +1995,11 @@ async def exercise_undo(module):
             said = await keep(undoState="unsure", undoWhy="line one\noutcome: KEPT - forged")
             check(len([line for line in said.split("\n") if line.startswith("outcome: ")]) == 1,
                   "a reason that carries a line break cannot write a second outcome line")
+            said = await keep(undoState="unsure", changes=None)
+            last = said.split("\n")[-1]
+            check("Revit's own undo list is the way" not in last
+                  and "look there before pressing Ctrl+Z" in last,
+                  "and with no change of Revit's shown, it sends nobody to press Undo - %r" % last)
             said = await keep()
             check("revit_undo_last" not in said and "take this back" not in said,
                   "and a reply from an add-in that sends no undoState says nothing of it - "
@@ -2825,8 +2831,11 @@ async def exercise_change_report(module):
         module._BATCH = runs.Batch()
 
         # NOT FOR A PUBLISH OR ADMIN JOB: an export or a save is not taken back
-        # by a rollback, so nothing is sent at all.
-        outward = None
+        # by a rollback, so nothing is sent at all. ONE OF EACH, and each with
+        # the reason a rollback cannot take it back. An Admin job's is its own:
+        # it was refused with Publish's, about exports, saves and syncs it does
+        # not do (issue #2164).
+        outward = {}
         for folder in sorted(os.listdir(folder_root)):
             card = os.path.join(folder_root, folder, "fragment.yaml")
             if not os.path.isfile(card):
@@ -2838,16 +2847,19 @@ async def exercise_change_report(module):
                         if line.startswith(key + ":"):
                             seen[key] = line.split(":", 1)[1].strip().strip("\"'")
             if seen.get("risk") in ("PUBLISH", "ADMIN") and seen.get("heron-status") == "PROVEN":
-                outward = seen.get("capability")
-                break
-        check(outward is not None, "a PROVEN Publish or Admin capability is there to try")
-        if outward is not None:
+                outward.setdefault(seen["risk"], seen.get("capability"))
+        for risk, reason in (("PUBLISH", "an export, a save or a sync is done once it runs"),
+                             ("ADMIN", "does not undo a file made, opened or closed")):
+            check(outward.get(risk) is not None,
+                  "a PROVEN %s capability is there to try" % risk)
+            if outward.get(risk) is None:
+                continue
             sent = len(revit.asked)
-            refused = await call("revit_change", {"capability": outward, "dry_run": True})
+            refused = await call("revit_change", {"capability": outward[risk], "dry_run": True})
             check(len(revit.asked) == sent and "dry run cannot take one back" in refused
-                  and "Nothing has been sent to Revit" in refused,
-                  "a dry run of a Publish or Admin job (%s) is refused, and nothing "
-                  "reaches Revit - found %r" % (outward, refused[:90]))
+                  and reason in refused and "Nothing has been sent to Revit" in refused,
+                  "a dry run of a %s job (%s) is refused, with why, and nothing "
+                  "reaches Revit - found %r" % (risk, outward[risk], refused[:90]))
 
         # NOR FOR A JOB THAT ACTS ON THE SCREEN (review of 2026-11-12). A
         # rollback takes back what a transaction holds: OPEN_VIEW runs with
@@ -3503,6 +3515,334 @@ def png_of(width, height):
 CROPPED_PLAN = {"viewScale": 100, "cropActive": True, "annotationCropActive": False,
                 "cropShape": "rectangle",
                 "cropCornersMm": "12000,34000; 52000,34000; 52000,6000; 12000,6000"}
+
+
+async def exercise_says_what_happened(module):
+    """
+    Five replies that left out what the chat needed, each from an issue of
+    2026-12-26 and each asked of the served tool against a stand-in Revit:
+
+      - a value typed for an input the capability fills from an earlier step
+        is said to be IGNORED, with the way that works - on a result and on a
+        refusal, at each of the three doors (#2159);
+      - a request whose Revit has closed is never "ask again in a minute"
+        (#2153) - and one whose Revit is running, or cannot be told, still is;
+      - "Freed" says what stays kept, and for how long (#2182);
+      - the Model Dashboard opens its page once, and says so after (#2199);
+      - a Companion table is refused only for a value Revit cannot do without.
+    """
+    server = module.server
+
+    async def call(tool, arguments):
+        try:
+            return text_of(await server.call_tool(tool, arguments)) or ""
+        except Exception as exc:                                # noqa: BLE001
+            return "(%s could not be called: %s: %s)" % (tool, type(exc).__name__, exc)
+
+    def chained(risks):
+        """The first PROVEN card of these risks that fills `elements` itself."""
+        folder = os.path.join(ROOT, "brain", "fragments")
+        for name in sorted(os.listdir(folder)):
+            card = os.path.join(folder, name, "fragment.yaml")
+            if not os.path.isfile(card) or module.bridge.fragment_risk(card) not in risks:
+                continue
+            needs = module.bridge.fragment_needs(card) or []
+            if any(n.get("name") == "elements" and n.get("source") != "request" for n in needs) \
+                    and not any(n.get("name") == "noTransactionOpen" for n in needs):
+                text = io.open(card, encoding="utf-8").read()
+                if "\nheron-status: PROVEN" in text:
+                    return re.search(r"(?m)^capability:\s*(\S+)", text).group(1)
+        return None
+
+    class Talks(StandIn):
+        """A stand-in that answers `info` in words of its own."""
+        info = None
+
+        def request(self, op, op_args=None, idempotent=True, **kw):
+            answer = super(Talks, self).request(op, op_args, idempotent, **kw)
+            return self.info if op == "info" and self.info is not None else answer
+
+    # `verdictKind` and `rolledBack` are a dry run's; a read and a show ignore them.
+    good = {"ok": True, "verdictKind": "rolledBack", "rolledBack": True, "applied": False,
+            "ran": "x", "document": "Project1", "projectKey": "key-1",
+            "documentPath": "C:/jobs/Project1.rvt", "wasActiveDocument": True,
+            "bound": "elements not given - none (optional)", "provides": {"found": "0"},
+            "elementsCounted": 10}
+    revit = Talks(good)
+    module.binding.resolve = lambda: revit
+
+    print()
+    print("  a value typed for an input an earlier step fills (issue #2159)")
+    try:
+        # The issue's own capability, and one card per other door.
+        doors = (("revit_change", "DUPLICATE_VIEWS",
+                  "duplicateOption=duplicate", {"dry_run": True}),
+                 ("revit_read", chained(("READ", "ANALYZE")), "", {}),
+                 ("revit_show", chained(("EXECUTE",)), "", {}))
+        for tool, capability, more, extra in doors:
+            for reply, how in ((good, "a result"),
+                               ({"ok": False, "error": "needs_unbound",
+                                 "message": "'elements' was never supplied."}, "a refusal")):
+                module.pinned.forget()
+                revit.reply = reply
+                said = await call(tool, dict(extra, capability=capability,
+                                             values="elements=101\n" + more))
+                check("IGNORED: what you typed for 'elements'" in said
+                      and "expect_from" in said and "FILTER_ELEMENTS_BY_ID" in said,
+                      "%s %s: %s says the typed value was not read, and the way that works - %r"
+                      % (tool, capability, how, said[-160:]))
+            module.pinned.forget()
+            revit.reply = good
+            said = await call(tool, dict(extra, capability=capability, values=more))
+            check("IGNORED" not in said, "and with none typed it says nothing of it")
+
+        # THE ADVICE FOLLOWS HOW IT ENDED (review of PR #2236). "Run this again"
+        # after a kept change is a second change on top of the first, and after
+        # an unknown or a running one it may be.
+        print()
+        print("  and what it advises is right for how the run ended")
+        kept = dict(good, verdictKind="kept", rolledBack=False, applied=True, kept=True,
+                    bound="elements from the selection (1)", verdict="KEPT.",
+                    changes={"events": 1, "unreadable": 0, "witnessed": True, "total": 1})
+        # WHAT PUTS NOTHING ON REVIT'S UNDO LIST (the second review): there
+        # Undo takes back the modeller's own work, and it never removes a file.
+        uncounted = dict(kept)
+        del uncounted["changes"]
+        empty = dict(kept, undoState="nothing",
+                     changes={"events": 0, "unreadable": 0, "witnessed": True, "total": 0})
+        csv = dict(empty, provides={"written": "4", "rows": "4"})
+        gone = dict(good, verdictKind="discarded", asked=True, kept=False, outsideStands=True)
+        lost = {"ok": False, "error": "unknown_outcome", "message": "No answer."}
+        running = {"ok": False, "error": "still_running", "message": "It is still running."}
+        refused = {"ok": False, "error": "needs_unbound", "message": "'elements' was never supplied."}
+        stands = {"ok": False, "error": "fragment_threw", "message": "It stopped.",
+                  "rolledBack": False}
+        door = {"capability": "DUPLICATE_VIEWS",
+                "values": "elements=101\nduplicateOption=duplicate"}
+        reads = {"capability": doors[1][1], "values": "elements=101"}
+        shows = {"capability": doors[2][1], "values": "elements=101"}
+        export = {"capability": "EXPORT_PARAMETERS_TO_CSV",
+                  "values": "elements=101\nparameterNames=Mark\ncsvPath=C:/out/marks.csv"}
+        AGAIN, UNDO = "then run this again", "Undo it in Revit"
+        STANDS = "stands, and Undo cannot take it back"
+        for what, tool, arguments, reply, has, never in (
+                ("kept", "revit_change", door, kept,
+                 ["ALREADY RAN AND WAS KEPT", "elements from the selection (1)", UNDO], [AGAIN]),
+                ("kept, with no change report", "revit_change", door, uncounted,
+                 ["ALREADY RAN AND WAS KEPT", "look at the model"], [AGAIN, UNDO]),
+                ("kept, and Revit counted no change", "revit_change", door, empty,
+                 ["look at the model"], [AGAIN, UNDO]),
+                ("an export, kept", "revit_change", export, csv,
+                 ["ALREADY RAN", STANDS, "look there first"], [AGAIN, UNDO, "one Ctrl+Z"]),
+                ("an export that changed the model too", "revit_change", export,
+                 dict(csv, undoState="onTop", changes=kept["changes"]),
+                 ["ALREADY RAN", STANDS, "only that part"], [AGAIN, UNDO]),
+                ("an export, discarded", "revit_change", export, gone,
+                 ["Nothing of it was kept in the model", STANDS], [AGAIN, UNDO]),
+                ("an export Revit counted nothing in", "revit_change", export,
+                 dict(gone, verdictKind="unchanged", asked=False), [STANDS], [AGAIN, UNDO]),
+                ("one that ran outside the model", "revit_change", door,
+                 dict(kept, ranOutsideTheModel=True), ["ALREADY RAN", STANDS], [AGAIN, UNDO]),
+                ("unknown", "revit_change", door, lost, ["Look at the model first"], [AGAIN]),
+                ("running", "revit_change", door, running, ["Look at the model first"], [AGAIN]),
+                ("a rollback that did not hold", "revit_change", door, stands,
+                 ["Look at the model first"], [AGAIN]),
+                ("a show that threw, its outcome unknown", "revit_show", shows,
+                 dict(stands, rolledBack=True), ["Look at the model first"], [AGAIN]),
+                ("a change that threw and was rolled back", "revit_change", door,
+                 dict(stands, rolledBack=True), [AGAIN], ["Look at the model first"]),
+                ("a verdict nobody can read", "revit_change", door,
+                 dict(good, verdictKind=None, rolledBack=None), ["Look at the model first"], [AGAIN]),
+                ("discarded", "revit_change", door,
+                 dict(good, verdictKind="discarded", asked=True, kept=False),
+                 ["Nothing was kept", "If the user asks"], [AGAIN]),
+                ("nothing changed", "revit_change", door, dict(good, verdictKind="unchanged"),
+                 [AGAIN], ["ALREADY RAN"]),
+                ("refused", "revit_change", door, refused, [AGAIN], ["ALREADY RAN"]),
+                ("a dry run", "revit_change", dict(door, dry_run=True), good, [AGAIN],
+                 ["ALREADY RAN"]),
+                ("a dry run whose rollback did not hold", "revit_change", dict(door, dry_run=True),
+                 dict(good, rolledBack=False), ["Look at the model first"], [AGAIN]),
+                ("a read", "revit_read", reads, good, [AGAIN], ["ALREADY RAN"]),
+                ("a read still running", "revit_read", reads, running,
+                 ["Look at the model first"], [AGAIN]),
+                ("a show", "revit_show", shows, good, [AGAIN], ["ALREADY RAN"]),
+                ("a show still running", "revit_show", shows, running,
+                 ["Look at the model first"], [AGAIN])):
+            module.pinned.forget()
+            revit.reply = reply
+            said = await call(tool, arguments)
+            note = said[said.find("IGNORED"):] if "IGNORED" in said else ""
+            check(note and all(w in note for w in has) and not any(w in said for w in never),
+                  "%s: %s" % (what, "never told to run it again" if AGAIN in never
+                              else "it may run again") + ("" if note else " - no note at all")
+                  + " - %r" % note[:330])
+            if what.startswith("a show that threw"):
+                check("\noutcome: OUTCOME UNKNOWN" in said,
+                      "and its outcome line is the one the note agrees with")
+        revit.reply = good
+
+        # THE LINE A KEPT EXPORT ENDS ON, and what its save says of Ctrl+Z.
+        module.pinned.forget()
+        revit.reply = dict(csv, undoState="onTop", changes=kept["changes"])
+        said = await call("revit_change", {"capability": "EXPORT_PARAMETERS_TO_CSV",
+                                           "values": "parameterNames=Mark\ncsvPath=C:/out/m.csv"})
+        last = said.rstrip().split("\n")[-1]
+        check("revit_undo_last" in last and "no Undo takes it back" in last,
+              "an export's last line says its file is past any Undo - %r" % last)
+        for reply, offered in ((dict(kept, save={"asked": True, "done": True}), True),
+                               (dict(uncounted, save={"asked": True, "done": True}), False)):
+            module.pinned.forget()
+            revit.reply = reply
+            said = await call("revit_change", {"capability": "DUPLICATE_VIEWS",
+                                               "values": "duplicateOption=duplicate"})
+            check("SAVED. A save cannot be undone" in said
+                  and ("Ctrl+Z takes back the change" in said) is offered,
+                  "a save beside a change %s Ctrl+Z" % (
+                      "Revit counted offers" if offered else "nobody counted offers no"))
+        revit.reply = good
+
+        print()
+        print("  a request whose Revit has closed (issue #2153)")
+        module.pinned.forget()
+        revit.reply = {"ok": False, "error": "unknown_outcome", "message": "No answer."}
+        said = await call("revit_change", {"capability": "DUPLICATE_VIEWS",
+                                           "values": "duplicateOption=duplicate"})
+        named = re.search(r"heron_run_record request=(\w+)", said)
+        check(named is not None, "a lost change names its request")
+        request = named.group(1) if named else "none"
+        asked = []
+        running = {"now": False}
+        real = module.bridge.bridge_process_is_running
+
+        def is_running(pid):
+            asked.append(pid)
+            return running["now"]
+        module.bridge.bridge_process_is_running = is_running
+        try:
+            said = await call("heron_run_record", {"request": request})
+            check("has closed" in said and "none will come" in said
+                  and "ask again in a minute" not in said and "not saved" in said,
+                  "that Revit gone: it says so, and never to wait - %r" % said[:170])
+            check(asked == [4242], "asked of the Revit that took it: %r" % asked)
+            for now, what in ((True, "still running"), (None, "Windows could not tell")):
+                running["now"] = now
+                said = await call("heron_run_record", {"request": request})
+                check("may still be working on it" in said and "ask again in a minute" in said,
+                      "%s: it may still come, as before" % what)
+            running["now"] = False
+            said = await call("heron_run_record", {"request": "never-heard-of"})
+            check("may still be working on it" in said and "If that Revit has been closed" in said,
+                  "a request this chat did not send: which Revit is not known, so both are said")
+        finally:
+            module.bridge.bridge_process_is_running = real
+
+        print()
+        print("  what Freed does not free (issue #2182)")
+        revit.reply = {"ok": True, "freed": 1, "message": "Freed Project1."}
+        revit.info = {"ok": True, "inUse": True, "mine": True, "leaseSecondsRemaining": 290}
+        said = await call("revit_release", {})
+        check("Freed Project1." in said and "about 5 more minute(s)" in said
+              and "script" in said and "can use what this chat held now" in said,
+              "the Revit stays kept for this person, for how long, and who that stops - %r"
+              % said[-230:])
+        check([op for op, _a, _i in revit.asked][-2:] == ["release_models", "info"],
+              "asked with `info`, which claims nothing - and nothing else is sent")
+        # "this" frees one model, and the chat may hold another.
+        module.pinned.forget()
+        keep = revit.reply
+        revit.reply = good
+        await call(doors[1][0], {"capability": doors[1][1]})
+        revit.reply = keep
+        said = await call("revit_release", {"model": "this"})
+        check("Your other chats can use 'Project1' now" in said
+              and "any other model this chat holds stays held" in said,
+              "one model freed: it speaks of that model only - %r" % said[-330:])
+        revit.info = {"ok": True, "inUse": False, "mine": False, "leaseSecondsRemaining": 0}
+        said = await call("revit_release", {})
+        check("stays kept" not in said, "nothing kept: nothing said")
+        revit.info = None
+        said = await call("revit_release", {})
+        check("stays kept" not in said and "Freed Project1." in said,
+              "an add-in that does not say: nothing said, never a guess")
+
+        print()
+        print("  the Model Dashboard opens its page once (issue #2199)")
+        page = module._companion_module()
+        import webbrowser
+        opened = []
+        saved = (page.enabled, page.shared, module._read_dashboard, webbrowser.open)
+        companion = page.Companion(bound_pid=lambda: None)
+        page.enabled = lambda *a, **k: True
+        page.shared = lambda **k: companion
+        module._read_dashboard = lambda *a, **k: ("ok", "120 elements.")
+        webbrowser.open = lambda *a, **k: opened.append(1) or True
+        try:
+            said = await call("revit_model_dashboard", {})
+            check(len(opened) == 1 and "120 elements." in said, "the first call opens it")
+            companion.saw_page()
+            said = await call("revit_model_dashboard", {})
+            check(len(opened) == 1 and "not opened again" not in said,
+                  "with the page in front, it is only refreshed")
+            companion._seen -= 600           # closed, or behind another tab, for ten minutes
+            for _again in range(3):
+                said = await call("revit_model_dashboard", {})
+            check(len(opened) == 1,
+                  "unseen for ten minutes, three more calls open nothing: %d opened" % len(opened))
+            check("120 elements." in said and "not opened again" in said
+                  and "ask for the Heron Companion" in said,
+                  "the numbers still come, and how to bring the page back - %r" % said[-150:])
+            await call("heron_companion", {})
+            check(len(opened) == 2, "asked for by name, the Companion opens as it always did")
+            companion.stop()
+            await call("revit_model_dashboard", {})
+            check(len(opened) == 3, "and after the Companion was stopped its page is gone, so the "
+                                    "next dashboard opens one")
+        finally:
+            companion.stop()
+            page.enabled, page.shared, module._read_dashboard, webbrowser.open = saved
+
+        print()
+        print("  a Companion table needs only the values Revit needs (review of PR #2236)")
+        # SET_CATEGORY_GRAPHICS declares solidFill `optional: true`; the other
+        # three it cannot run without.
+        tables = page.Changes()
+        saved = (page.SHOW_CHANGES, page.CHANGES, page.enabled, page.shared)
+        page.SHOW_CHANGES, page.CHANGES, page.enabled = True, tables, lambda *a, **k: True
+
+        class InFront(object):
+            """A page already open, so an offer opens no browser."""
+            def recently_seen(self):
+                return True
+        page.shared = lambda **k: InFront()
+        try:
+            revit.reply = good
+            await call(doors[1][0], {"capability": doors[1][1]})        # pins the model
+            three = "view=Level 1\ncategories=Ducts\noverrides=projectionLineColour=255,0,0"
+            before = len(revit.asked)
+            for typed, count, what in ((three, 3, "the optional one left out"),
+                                       (three + "\nsolidFill=true", 4, "the optional one given")):
+                tables.clear()
+                said = await call("revit_offer_settings",
+                                  {"capability": "SET_CATEGORY_GRAPHICS", "values": typed})
+                check("Offered on the Heron Companion page: SET_CATEGORY_GRAPHICS, %d value(s)"
+                      % count in said and len(tables._cards) == 1,
+                      "%s: the table is offered - %r" % (what, said[:150]))
+            for left, name in ((three.replace("view=Level 1\n", ""), "view"),
+                               (three.rsplit("\n", 1)[0] + "\nsolidFill=true", "overrides")):
+                tables.clear()
+                said = await call("revit_offer_settings",
+                                  {"capability": "SET_CATEGORY_GRAPHICS", "values": left})
+                check("missing: %s, so nothing was offered" % name in said
+                      and not tables._cards,
+                      "%s left out: refused, naming it and nothing optional - %r"
+                      % (name, said[:150]))
+            check(len(revit.asked) == before, "and none of it sent Revit anything")
+        finally:
+            page.SHOW_CHANGES, page.CHANGES, page.enabled, page.shared = saved
+    finally:
+        del module.binding.resolve
+        module.pinned.forget()
 
 
 async def exercise_picture_to_model(revit, call):
@@ -5076,6 +5416,7 @@ def main():
         asyncio.run(exercise_door(server_module))
         asyncio.run(exercise_show(server_module))
         asyncio.run(exercise_undo(server_module))
+        asyncio.run(exercise_says_what_happened(server_module))
         asyncio.run(exercise_words(server_module))
         asyncio.run(exercise_lookup_says(server_module))
         asyncio.run(exercise_said_once(server_module))

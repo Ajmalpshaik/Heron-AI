@@ -827,8 +827,9 @@ def dry_run_refusal(declared, needs, capability):
     WHAT REVIT'S TRANSACTIONS HOLD AND NOTHING ELSE. So a dry run is only
     for a job whose whole effect is inside the add-in's transaction group:
 
-      PUBLISH, ADMIN   an export, a save or a sync is done once it runs.
+      PUBLISH          an export, a save or a sync is done once it runs.
                        D-155 item 3, and the sentence it gave.
+      ADMIN            refused by the same item, in words of its own (#2164).
       EXECUTE          it acts on the screen or the session - a view opened,
                        a tab closed, another document brought to the front -
                        and OPEN_FAMILY_FOR_EDITING, declared EXECUTE, saves a
@@ -866,8 +867,19 @@ def dry_run_refusal(declared, needs, capability):
         return ("'%s' does not say what risk it carries in a form Heron can read, so "
                 "Heron cannot tell whether a rollback takes back all it does. Nothing "
                 "has been sent to Revit." % capability)
+    if level > PUBLISH:
+        # AN ADMIN JOB GETS ITS OWN REASON (issue #2164). It shared Publish's -
+        # "an export, a save or a sync" - and most Admin jobs are none of those:
+        # a project parameter added stays in the model, and its kept run says
+        # Undo takes it back. D-155 item 3 refuses it either way.
+        return ("'%s' is an Admin job - it sets up the whole project, or makes, opens or "
+                "closes a file - and a dry run cannot take one back for certain: rolling the "
+                "model back does not undo a file made, opened or closed, so Heron does not "
+                "try any Admin job that way. To look before you change, ask through "
+                "revit_read for what the project has now. Nothing has been sent to Revit."
+                % capability)
     if level > MODIFY:
-        return ("'%s' is a Publish or Admin job, and a dry run cannot take one "
+        return ("'%s' is a Publish job, and a dry run cannot take one "
                 "back - an export, a save or a sync is done once it runs, and "
                 "rolling the model back does not undo it. Nothing has been "
                 "sent to Revit." % capability)

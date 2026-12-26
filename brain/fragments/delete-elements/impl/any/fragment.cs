@@ -134,6 +134,32 @@
 //   `refused`; `deletedByCategory` says how many. Read from `deleted`, never
 //   from Revit's message text. The count check is unchanged - its trial
 //   already steps over these (wouldGoSeen). Nothing else moves.
+//
+// VERSION 8 (2026-12-26) - THE REPLY AFTER A REFUSAL, IN PLAIN WORDS AND WITH
+// THE RIGHT COUNT. What is deleted, and when it stops, is version 7's.
+//
+//   `alsoWent` (row 5b-2333, issue #2144). Revit 2024: 4 views asked for, 1
+//   refused, 13 deleted - and `alsoWent 9` beside the sentence's "Also went
+//   10". It was everything deleted less everything ASKED FOR, so each refused
+//   id came off it. Now it counts the deleted ids nobody asked for, from the
+//   same rows as the sentence, so the two cannot differ.
+//
+//   THE ACTIVE VIEW (issue #2149). That refused view was the one in front, and
+//   the reply gave Revit's raw error only. Now each refused id is named by its
+//   category and name; one that is this model's active view is said to be, and
+//   what to do; and Revit's words are kept beside it on one line, without the
+//   code's own name for the value. NO REASON IS CLAIMED THAT IS NOT KNOWN: it
+//   is given as THE reason only where Revit said this one cannot be deleted,
+//   else as what may be why; and for any other refusal Revit's words stand
+//   alone. When the count check stops a delete with the active view in it, its
+//   own count left that view out, so that count is not offered to ask with.
+//
+//   A FAMILY (row 5b-2298). 17 of 21 purgeable items in a family were refused,
+//   "ElementId cannot be deleted" - why is not known. Revit's reference for
+//   Document.Delete, on every release 2020 to 2027, gives one reason: in a
+//   family, the elements that came with its template file cannot be deleted by
+//   it. So where Revit answers "cannot be deleted" in a family, that rule is
+//   said once, as what MAY be why - never that it is.
 
 var askedFor = elements.Count;
 var deleted = new List<ElementId>();
@@ -311,10 +337,24 @@ if (expectedCount >= 0)
             .ThenBy(pair => pair.Key, StringComparer.OrdinalIgnoreCase)
             .Select(pair => pair.Key + " " + pair.Value)
             .ToArray());
+
+        // VERSION 8: the active view is among the refused. The count above was
+        // taken without it, so with another view open it may be too low: it is
+        // not offered to ask again with. What Revit said is not read in the
+        // trial, so this is what MAY be why it was refused.
+        ElementId inFront = null;
+        try { inFront = doc.ActiveView == null ? null : doc.ActiveView.Id; } catch (Exception) { inFront = null; }
+        var countAgain = inFront != null && wouldRefuse.Contains(inFront.ToString()) && !wouldGoSeen.Contains(inFront);
+
         refusedWhy = string.Format(
             "STOPPED BEFORE THE DELETE - NOTHING HAS BEEN DELETED. The yes named {0} element(s); Revit's "
             + "own delete of the {1} asked for takes {2}{3}. {4} more than the {1} asked for would go{5}.{6} "
-            + "Name what really goes to the modeller and ask again, with expectedCount={2}",
+            + (countAgain
+                ? "{7} is the active view - the one in front in this model - and that may be why Revit refused "
+                  + "it. {2} was counted without it, and with another view open this delete may take more, so "
+                  + "do not ask again with {2}: open another view, count again with a dry run, and name what "
+                  + "that says to the modeller"
+                : "Name what really goes to the modeller and ask again, with expectedCount={2}"),
             expectedCount, askedIds.Count, wouldGo.Count,
             byCategory.Length > 0 ? " - by category: " + byCategory : "",
             alsoIds.Count,
@@ -322,7 +362,8 @@ if (expectedCount >= 0)
             wouldRefuse.Count > 0
                 ? " " + wouldRefuse.Count + " asked for would NOT go - Revit refused them: "
                   + string.Join(", ", wouldRefuse.ToArray()) + "."
-                : "");
+                : "",
+            inFront);
     }
     else
     {
@@ -481,16 +522,81 @@ foreach (var id in deleteNow)
     }
 }
 
-// VERSION 6: what Revit said for each id it would not delete. The loop runs
-// only when the count check did not stop, so this never replaces its words.
-if (refusedReasons.Count > 0) refusedWhy = "Revit would not delete " + refusedReasons.Count + " of the "
-    + askedFor + " asked for - each id with what Revit said: " + string.Join("; ", refusedReasons.ToArray()) + ".";
+// VERSION 8: WHAT IS SAID OF A REFUSAL. The loop above added one reason per id
+// it refused, in the same order as `refused`, each starting "<id>: ". Here each
+// is made readable. A stop has no reasons, so its words are left alone.
+if (refusedReasons.Count > 0)
+{
+    var mayBeTemplate = false;
+    ElementId activeView = null;
+    try { activeView = doc.ActiveView == null ? null : doc.ActiveView.Id; } catch (Exception) { activeView = null; }
 
-// What went beyond what was named. Never below zero: an element can be taken
-// as a dependent of an earlier deletion and then be missing when its own turn
-// comes, so the two counts are not guaranteed to be ordered.
-var alsoWent = deleted.Count - askedFor;
-if (alsoWent < 0) alsoWent = 0;
+    for (var at = 0; at < refusedReasons.Count; at++)
+    {
+        var refusedId = refused[at];
+        var said = refusedReasons[at].Substring((refusedId + ": ").Length);
+
+        // Read by id, and only now: refused at its turn, it may have gone since
+        // with another one asked for. Nothing is said of why then.
+        Element still = null;
+        var what = "";
+        try
+        {
+            still = doc.GetElement(refusedId);
+            if (still != null)
+                what = " (" + (still.Category != null ? still.Category.Name : still.GetType().Name)
+                    + (string.IsNullOrEmpty(still.Name) ? "" : " \"" + still.Name + "\"") + ")";
+        }
+        catch (Exception) { what = ""; }
+
+        // DID REVIT SAY "THIS ONE CANNOT BE DELETED"? Its reference gives two
+        // reasons for refusing the id it was handed: not in the document, or
+        // cannot be deleted. This one IS in the document. A refusal of the id
+        // names the value, elementId, and that name is the code's own, the same
+        // in every language of Revit - so it is asked beside the English words.
+        var cannotGo = still != null
+            && (System.Text.RegularExpressions.Regex.IsMatch(said, @"\belementId\b")
+                || said.IndexOf("cannot be deleted", StringComparison.OrdinalIgnoreCase) >= 0);
+
+        // Revit's own words on one line, less that name: "\r\nParameter name:
+        // elementId", and " (Parameter 'elementId')" on the newer .NET - the
+        // word for "parameter" in any language.
+        said = System.Text.RegularExpressions.Regex.Replace(
+            said, @"\s*(Parameter name:\s*\S+|\(Parameter '[^']*'\))", "");
+        said = System.Text.RegularExpressions.Regex.Replace(
+            said, @"\s*([\r\n]+[^\r\n]*\belementId\s*$|\([^()]*'elementId'\))", "");
+        said = System.Text.RegularExpressions.Regex.Replace(said, @"\belementId\b\s*", "");
+        said = System.Text.RegularExpressions.Regex.Replace(said, @"\s+", " ").Trim().TrimEnd('.');
+        if (said.Length == 0) said = "Revit gave no reason";
+
+        var isActiveView = still != null && activeView != null && refusedId.Equals(activeView);
+        if (cannotGo && !isActiveView) mayBeTemplate = doc.IsFamilyDocument;
+
+        refusedReasons[at] = refusedId + what + ": "
+            + (isActiveView && cannotGo
+                ? "it is the active view - the one in front in this model - and Revit does not delete that one. "
+                  + "Open another view first, then ask again. What Revit said: "
+                : "")
+            + said
+            + (isActiveView && !cannotGo
+                ? ". It is also the active view - the one in front in this model - which may be why: open "
+                  + "another view first, then ask again"
+                : "");
+    }
+
+    // VERSION 6: what Revit said for each id it would not delete. The loop runs
+    // only when the count check did not stop, so this never replaces its words.
+    if (refusedReasons.Count > 0) refusedWhy = "Revit would not delete " + refusedReasons.Count + " of the "
+        + askedFor + " asked for - each id with what Revit said: " + string.Join("; ", refusedReasons.ToArray()) + ".";
+    if (mayBeTemplate)
+        refusedWhy += " In a family, Revit does not delete what came with the family's template file. That may "
+            + "be why it said an element cannot be deleted here; Heron cannot read where an element came from.";
+}
+
+// What went beyond what was named: the deleted ids nobody asked for. One row is
+// kept for every deleted id, and the sentence below counts these same rows.
+// Never deleted less asked for (version 7): a refused id is not one that went.
+var alsoWent = readBeforeDelete.Count(row => row[1] != "asked");
 
 // ---- VERSION 3: THE SENTENCE - what was asked for and what also went -------
 if (readBeforeDelete.Count > 0)

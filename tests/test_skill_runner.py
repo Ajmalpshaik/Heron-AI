@@ -315,6 +315,22 @@ def section_3(skill, library):
         check(code == 1 and "changed" in message,
               "a skill or step changed since the run is not signed: %s" % message)
 
+        # LINE ENDINGS ARE NOT A CHANGE (row 5b-2348). The same skill checked
+        # out with the other endings is the skill that was proved.
+        texts = {}
+        for name, ending in (("lf", b"\n"), ("crlf", b"\r\n")):
+            texts[name] = os.path.join(work, name + ".yaml")
+            with io.open(texts[name], "wb") as fh:
+                fh.write(before.replace(b"\r\n", b"\n").replace(b"\n", ending))
+        prints = [PROOF.fingerprint(type("Copy", (), {"path": texts[n]}), [])
+                  for n in ("lf", "crlf")]
+        check(prints[0] == prints[1],
+              "the same skill with Windows line endings keeps its proof %r" % prints)
+        with io.open(texts["lf"], "ab") as fh:
+            fh.write(b"# changed\n")
+        check(PROOF.fingerprint(type("Copy", (), {"path": texts["lf"]}), []) != prints[0],
+              "and one line more is still a change")
+
         PROOF.write_draft(skill.id, body)
         code, message = PROOF.accept(skill.id, "A Person", skills=skills, library=library)
         signed = os.path.join(PROOF.PROOFS_DIR, "%s.yaml" % skill.id)
