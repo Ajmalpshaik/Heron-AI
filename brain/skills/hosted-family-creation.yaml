@@ -270,7 +270,7 @@ purpose: |
      -> LOAD_FAMILY (PROVEN), with the saved .rfa's path.
   2. Place it on TWO hosts of DIFFERENT THICKNESS - two walls, or two
      ceilings.
-     -> PLACE_HOSTED_FAMILY (PROVEN) into a wall, floor, ceiling or roof;
+     -> PLACE_HOSTED_FAMILY (DRAFT) into a wall, floor, ceiling or roof;
         PLACE_FAMILY_ON_FACE (PROVEN) for a face-based one, searchLinks on for
         a linked face; or the modeller places it by hand.
   3. Check the cut and the side on each host.
