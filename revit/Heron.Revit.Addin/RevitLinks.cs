@@ -63,14 +63,11 @@ namespace Heron.Revit.Addin
         /// mirrored wing - and "how many links are there" has two right
         /// answers depending on which is meant, so both are given.
         /// </summary>
-        public static string List(UIApplication app)
+        public static string List(UIApplication app, string request)
         {
-            var doc = RevitOperations.ActiveDocument(app);
-            if (doc == null)
-            {
-                return Json.Error("no_document",
-                    "No model is open in Revit. Open one and ask again.");
-            }
+            string refusal;
+            var doc = RevitPinnedModel.ToRead(app, request, out refusal);
+            if (doc == null) return refusal;
 
             // Placements first, keyed by the type they place, so each type's
             // record can say how many times it appears without a second pass.

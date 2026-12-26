@@ -1607,8 +1607,8 @@ namespace Heron.Revit.Addin
                 case "document_other_file": return "Another file is in front - ask again";
                 case "link_delete_refused": return "A link is not deleted from a chat - nothing deleted";
                 case "link_delete_rolled_back": return "A link delete was rolled back - check Manage Links";
-                case "no_such_document":
-                case "document_not_in_front": return "That model is not open here";
+                case "no_such_document": return "That model is not open here";
+                case "document_not_in_front": return "Bring that model to the front first";
                 case "read_only":       return "That model is read-only";
                 case "nothing_to_move": return "Nothing to move";
                 case "no_such_view":

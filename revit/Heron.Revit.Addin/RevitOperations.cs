@@ -143,8 +143,7 @@ namespace Heron.Revit.Addin
                     return CountElements(app);
 
                 case "select_by_category":
-                    return SelectByCategory(app, Json.ReadString(request, "category"),
-                                            Json.ReadString(request, "expectProject"));
+                    return SelectByCategory(app, Json.ReadString(request, "category"), request);
 
                 // D-28's executor. Reads only: it opens no transaction, so
                 // Revit refuses a change - not always completely (row
@@ -157,14 +156,14 @@ namespace Heron.Revit.Addin
                 // links is in one place a reviewer can read end to end.
                 // Read-only - it opens no transaction and loads no link.
                 case "list_links":
-                    return RevitLinks.List(app);
+                    return RevitLinks.List(app, request);
 
                 // Phases and design options. HERON-REVIT-PHS-032, and its
                 // own file for the same reason: both of them change what
                 // "all ducts" means, and every number it gives is COUNTED
                 // rather than reasoned about. Read-only.
                 case "list_phases":
-                    return RevitPhases.List(app);
+                    return RevitPhases.List(app, request);
 
                 // Duct and pipe systems, and the elements on none of them.
                 // HERON-REVIT-SYS-030, its own file for the same reason
@@ -173,7 +172,7 @@ namespace Heron.Revit.Addin
                 // COUNTS rather than judging - the end of a run is an open
                 // connector and is supposed to be. Read-only.
                 case "list_systems":
-                    return RevitSystems.List(app);
+                    return RevitSystems.List(app, request);
 
                 // Instance, type and shared parameters. HERON-REVIT-PAR-011,
                 // its own file for the same reason as the three above: the
@@ -185,7 +184,7 @@ namespace Heron.Revit.Addin
                     return RevitParameters.Read(app,
                                                 Json.ReadString(request, "category"),
                                                 Json.ReadString(request, "parameter"),
-                                                Json.ReadString(request, "expectProject"));
+                                                request);
 
                 // Groups and assemblies. HERON-REVIT-GRP-033, and it is the
                 // pre-flight for the write path already in this file: a move
@@ -195,8 +194,7 @@ namespace Heron.Revit.Addin
                 // being a guess, and stops being afterwards. Read-only.
                 case "list_groups":
                     return RevitGroups.List(app,
-                                            Json.ReadString(request, "category"),
-                                            Json.ReadString(request, "expectProject"));
+                                            Json.ReadString(request, "category"), request);
 
                 // Levels and grids. HERON-REVIT-LVL-027, its own file for the
                 // same reason as the four above: everything else in the model
@@ -205,7 +203,7 @@ namespace Heron.Revit.Addin
                 // it, names that sort out of order - are decided in one place
                 // a reviewer can read end to end. Read-only.
                 case "list_levels":
-                    return RevitLevels.List(app);
+                    return RevitLevels.List(app, request);
 
                 // Worksets, ownership and checkout. HERON-REVIT-WRK-014, and
                 // its own file because the row's last sentence - "ownership
@@ -215,7 +213,7 @@ namespace Heron.Revit.Addin
                 // stated, because asking the central model is one round trip
                 // per element on Revit's own thread. Read-only.
                 case "list_worksets":
-                    return RevitWorksets.List(app);
+                    return RevitWorksets.List(app, request);
 
                 // Views, templates and what a view is showing THROUGH.
                 // HERON-REVIT-VIE-013. A count taken in a view has been
@@ -223,7 +221,7 @@ namespace Heron.Revit.Addin
                 // crop before anybody sees it - the other half of the
                 // argument list_phases makes. Read-only.
                 case "list_views":
-                    return RevitViews.List(app);
+                    return RevitViews.List(app, request);
 
                 // Sheets, numbering, titleblocks and revisions.
                 // HERON-REVIT-SHT-029, which OWNS sheets - VIE-013's row
@@ -231,7 +229,7 @@ namespace Heron.Revit.Addin
                 // The sheets are the deliverable, and a numbered blank one is
                 // invisible in the Project Browser until it prints. Read-only.
                 case "list_sheets":
-                    return RevitSheets.List(app);
+                    return RevitSheets.List(app, request);
 
                 // Rooms, MEP spaces and areas. HERON-REVIT-RM-028. Rooms are
                 // the architect's and spaces are the engineer's, and they go
@@ -240,7 +238,7 @@ namespace Heron.Revit.Addin
                 // separately because they look identical in a schedule and are
                 // different jobs to fix. Read-only.
                 case "list_rooms":
-                    return RevitRooms.List(app);
+                    return RevitRooms.List(app, request);
 
                 // Schedules. HERON-REVIT-SCH-026 - "the way BIM people
                 // actually extract data", and the answer that leaves the
@@ -250,7 +248,7 @@ namespace Heron.Revit.Addin
                 // numbers together are the answer. Read-only; the ROWS are
                 // the export agent's job, at PUBLISH risk.
                 case "list_schedules":
-                    return RevitSchedules.List(app);
+                    return RevitSchedules.List(app, request);
 
                 // Families, types and placement. HERON-REVIT-FAM-012, and the
                 // row's word "loading" is exactly what it will NOT do: a
@@ -260,7 +258,7 @@ namespace Heron.Revit.Addin
                 // instances are reported separately, because "how many of
                 // these are there" has two answers in Revit. Read-only.
                 case "list_families":
-                    return RevitFamilies.List(app);
+                    return RevitFamilies.List(app, request);
 
                 // Export READINESS. HERON-REVIT-EXP-018, the one row here at
                 // PUBLISH risk - and nothing leaves the model. Once a file has
@@ -271,7 +269,7 @@ namespace Heron.Revit.Addin
                 // needs a destination, an overwrite decision and a person who
                 // meant it, and those rails do not exist yet.
                 case "check_export":
-                    return RevitExport.Check(app);
+                    return RevitExport.Check(app, request);
 
                 // What has been brought in from outside. HERON-REVIT-IMP-019.
                 // LINKED and IMPORTED are counted separately because confusing
@@ -280,7 +278,7 @@ namespace Heron.Revit.Addin
                 // styles permanently - and deleting it does not remove them.
                 // The two look identical in the drawing area. Read-only.
                 case "list_imports":
-                    return RevitImports.List(app);
+                    return RevitImports.List(app, request);
 
                 // Dimensions, tags, text and keynotes. HERON-REVIT-DIM-031.
                 // The thing it exists to find is an OVERRIDDEN dimension - one
@@ -289,7 +287,7 @@ namespace Heron.Revit.Addin
                 // looks correct, and gets built. Nothing in Revit lists them.
                 // Read-only.
                 case "list_annotation":
-                    return RevitAnnotation.List(app);
+                    return RevitAnnotation.List(app, request);
 
                 // A picture of one view, for the chat to look at what it did.
                 // D-123, and its own file because it is the one Analyze
@@ -639,8 +637,17 @@ namespace Heron.Revit.Addin
         /// make the pin unobtainable.
         /// </summary>
         private static string SelectByCategory(UIApplication app, string category,
-                                               string expectProject)
+                                               string request)
         {
+            // A SELECTION BELONGS TO THE WINDOW IN FRONT, so the pinned model
+            // must be the one there - asked FIRST, before a category is looked
+            // up in the wrong model and long before SetElementIds (row
+            // 5b-2389). Refused, never answered by switching windows: what the
+            // modeller has in front, and what is selected in it, are theirs.
+            var notInFront = RevitPinnedModel.NotInFront(app, request, "selected",
+                                                         HeronPicture.BehindSelection);
+            if (notInFront != null) return notInFront;
+
             // SEVERAL CATEGORIES, COMMA SEPARATED - "pipes, pipe fittings".
             //
             // WHY THIS IS HERE AND NOT IN A FRAGMENT. `select-by-categories`
@@ -733,18 +740,10 @@ namespace Heron.Revit.Addin
                     "No model is open in Revit. Open one and ask again.");
             }
 
-            if (!string.IsNullOrEmpty(expectProject))
-            {
-                var here = ProjectKey(doc);
-                if (here != expectProject)
-                {
-                    return Json.Error("wrong_document",
-                        "This chat has been working on another model, and the "
-                        + "one in front of Revit now is \"" + doc.Title
-                        + "\". NOTHING was selected. Say so explicitly if you "
-                        + "meant to change model.");
-                }
-            }
+            // AND ITS PROJECT ID (`expectProject`), all a chat older than the
+            // names sends.
+            var otherProject = RevitPinnedModel.OtherProject(app, doc, request, "selected");
+            if (otherProject != null) return otherProject;
 
             // ONE COLLECTOR PER CATEGORY, UNIONED. An element cannot be in two
             // Revit categories, so the union needs no de-duplication - but the

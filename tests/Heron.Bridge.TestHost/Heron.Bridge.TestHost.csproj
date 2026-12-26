@@ -21,6 +21,13 @@
     <AssemblyName>Heron.Bridge.TestHost</AssemblyName>
   </PropertyGroup>
 
+  <!-- WHICH OPEN MODEL A REQUEST IS ABOUT (row 5b-2389), by source, so the
+       stand-in answers by the add-in's own rule. It names no Autodesk type. -->
+  <ItemGroup>
+    <Compile Include="..\..\revit\Heron.Revit.Addin\HeronPicture.cs"
+             Link="HeronPicture.cs" />
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\..\revit\Heron.Bridge\Heron.Bridge.csproj" />
   </ItemGroup>

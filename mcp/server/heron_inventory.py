@@ -43,6 +43,12 @@ from heron_pinned_model import _aim_at_pin                  # noqa: E402
 from heron_install import install_line                      # noqa: E402
 
 
+# A model behind another has no view on the screen, and the add-in gives none
+# (row 5b-2389). Said, because the lines about the active view are then missing.
+NOT_IN_FRONT = ("This model is open but not the one in front in Revit, so it has no active "
+                "view to describe: the view on the screen is another model's.")
+
+
 @server.tool()
 def revit_phases() -> str:
     """
@@ -72,7 +78,7 @@ def revit_phases() -> str:
     except NotBound as unbound:
         return _ended("refused", str(unbound))
 
-    reply = session.request("list_phases")
+    reply = session.request("list_phases", op_args=_aim_at_pin({}))
     session.close()
     _ended_by_reply("revit_phases", reply)
 
@@ -119,6 +125,8 @@ def revit_phases() -> str:
         lines.append("%s elements are in the main model, carrying no option at all."
                      % "{:,}".format(reply.get("inMainModel", 0)))
 
+    if reply.get("wasActiveDocument") is False:
+        lines += ["", NOT_IN_FRONT]
     view, phase, filtered = (reply.get("activeView"), reply.get("viewPhase"),
                              reply.get("viewPhaseFilter"))
     if view:
@@ -160,7 +168,7 @@ def revit_levels() -> str:
     except NotBound as unbound:
         return _ended("refused", str(unbound))
 
-    reply = session.request("list_levels")
+    reply = session.request("list_levels", op_args=_aim_at_pin({}))
     session.close()
     _ended_by_reply("revit_levels", reply)
 
@@ -275,7 +283,7 @@ def revit_worksets() -> str:
     except NotBound as unbound:
         return _ended("refused", str(unbound))
 
-    reply = session.request("list_worksets")
+    reply = session.request("list_worksets", op_args=_aim_at_pin({}))
     session.close()
     _ended_by_reply("revit_worksets", reply)
 
@@ -420,7 +428,7 @@ def revit_views() -> str:
     except NotBound as unbound:
         return _ended("refused", str(unbound))
 
-    reply = session.request("list_views")
+    reply = session.request("list_views", op_args=_aim_at_pin({}))
     session.close()
     _ended_by_reply("revit_views", reply)
 
@@ -450,6 +458,8 @@ def revit_views() -> str:
                                      "{:,}".format(kind.get("views", 0))))
 
     active = reply.get("activeView")
+    if reply.get("wasActiveDocument") is False:
+        lines += ["", NOT_IN_FRONT]
     if active:
         lines.append("")
         lines.append("Active view %s" % view_named(active, reply.get("activeViewType"),
@@ -1023,7 +1033,7 @@ def revit_sheets() -> str:
     except NotBound as unbound:
         return _ended("refused", str(unbound))
 
-    reply = session.request("list_sheets")
+    reply = session.request("list_sheets", op_args=_aim_at_pin({}))
     session.close()
     _ended_by_reply("revit_sheets", reply)
 
@@ -1136,7 +1146,7 @@ def revit_rooms() -> str:
     except NotBound as unbound:
         return _ended("refused", str(unbound))
 
-    reply = session.request("list_rooms")
+    reply = session.request("list_rooms", op_args=_aim_at_pin({}))
     session.close()
     _ended_by_reply("revit_rooms", reply)
 
@@ -1248,7 +1258,7 @@ def revit_schedules() -> str:
     except NotBound as unbound:
         return _ended("refused", str(unbound))
 
-    reply = session.request("list_schedules")
+    reply = session.request("list_schedules", op_args=_aim_at_pin({}))
     session.close()
     _ended_by_reply("revit_schedules", reply)
 
@@ -1333,7 +1343,7 @@ def revit_families() -> str:
     except NotBound as unbound:
         return _ended("refused", str(unbound))
 
-    reply = session.request("list_families")
+    reply = session.request("list_families", op_args=_aim_at_pin({}))
     session.close()
     _ended_by_reply("revit_families", reply)
 
@@ -1469,7 +1479,7 @@ def revit_export_check() -> str:
     except NotBound as unbound:
         return _ended("refused", str(unbound))
 
-    reply = session.request("check_export")
+    reply = session.request("check_export", op_args=_aim_at_pin({}))
     session.close()
     _ended_by_reply("revit_export_check", reply)
 
@@ -1542,7 +1552,7 @@ def revit_imports() -> str:
     except NotBound as unbound:
         return _ended("refused", str(unbound))
 
-    reply = session.request("list_imports")
+    reply = session.request("list_imports", op_args=_aim_at_pin({}))
     session.close()
     _ended_by_reply("revit_imports", reply)
 
@@ -1641,7 +1651,7 @@ def revit_annotation() -> str:
     except NotBound as unbound:
         return _ended("refused", str(unbound))
 
-    reply = session.request("list_annotation")
+    reply = session.request("list_annotation", op_args=_aim_at_pin({}))
     session.close()
     _ended_by_reply("revit_annotation", reply)
 
@@ -1802,7 +1812,7 @@ def revit_systems() -> str:
     except NotBound as unbound:
         return _ended("refused", str(unbound))
 
-    reply = session.request("list_systems")
+    reply = session.request("list_systems", op_args=_aim_at_pin({}))
     session.close()
     _ended_by_reply("revit_systems", reply)
 
@@ -1859,9 +1869,8 @@ def revit_parameters(category: str = "ducts", parameter: str = "") -> str:
     # still hand back a completeness report for the wrong building, and a
     # report from the wrong model reads exactly like one from the right model.
     reply = session.request("read_parameters",
-                            op_args={"category": category,
-                                     "parameter": parameter or "",
-                                     "expectProject": pinned.project_information_id or ""})
+                            op_args=_aim_at_pin({"category": category,
+                                                 "parameter": parameter or ""}))
     session.close()
     _ended_by_reply("revit_parameters", reply)
 
@@ -2061,8 +2070,7 @@ def revit_groups(category: str = "") -> str:
         return _ended("refused", str(unbound))
 
     reply = session.request("list_groups",
-                            op_args={"category": category or "",
-                                     "expectProject": pinned.project_information_id or ""})
+                            op_args=_aim_at_pin({"category": category or ""}))
     session.close()
     _ended_by_reply("revit_groups", reply)
 

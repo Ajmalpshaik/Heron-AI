@@ -27,7 +27,8 @@ of it, and its own record of answers.
 
 NOT RUN, AND NO TOOL HERE. revit_health, revit_change, revit_read, revit_show,
 revit_undo_last and the knowledge and calculation tools call these, and all of
-them stay in heron_mcp_server.py, which imports this file near its top. A file
+them stay in heron_mcp_server.py, which imports this file near its top. The
+inventory reads take _aim_at_pin alone (row 5b-2389). A file
 that holds no tool registers nothing, so where it is imported changes nothing a
 host is served (heron_tools.served_order).
 
@@ -89,9 +90,17 @@ def _switches_the_session(capability):
 
 def _aim_at_pin(args):
     """
-    Put the pinned model's identity on a fragment request, in place.
+    Put the pinned model's identity on a request, in place, and hand it back.
 
-    ONE COPY, FOR BOTH DOORS. revit_change and revit_read send the same three
+    ONE COPY, FOR EVERY REQUEST ABOUT THE PINNED MODEL: the doors, the picture,
+    and since row 5b-2389 the list reads and Select by Category, which asked for
+    the model in front until then. An add-in older than that reads the front
+    whatever is named here, so every caller still puts its reply to
+    pinned.check(). A request about the window in front is NOT put through this:
+    revit_health, revit_use_this_model, and the two that ask which view is on
+    the screen.
+
+    WRITTEN FOR THE DOORS. revit_change and revit_read send the same three
     keys because `RevitFragment.Run` is one method for both, and reads the
     same three whichever door was used. The reasons are below, as they were
     written for revit_change - on the WRITE path "too late" means committed,
@@ -164,6 +173,7 @@ def _aim_at_pin(args):
         args["document"] = pinned.title
         if pinned.document_path:
             args["documentPath"] = pinned.document_path
+    return args
 
 
 # THE PAIRS OF MODELS THIS CHAT HAS ALREADY BEEN TOLD ABOUT - issue #1031. A
