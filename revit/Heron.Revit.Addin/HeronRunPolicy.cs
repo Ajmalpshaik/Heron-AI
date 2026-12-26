@@ -475,7 +475,6 @@ namespace Heron.Revit.Addin
         internal IList<Seen> StoppedActs { get { return _stopped; } }
         internal IList<string> RefusedDocuments { get { return _refusedDocuments; } }
         internal IList<Elsewhere> ChangesElsewhere { get { return _elsewhere; } }
-        internal IList<string> ClosedDocuments { get { return _closed; } }
 
         /// <summary>
         /// Did the job do anything it may not? If so it is refused, and on the

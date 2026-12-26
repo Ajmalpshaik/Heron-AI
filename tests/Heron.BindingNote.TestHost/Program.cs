@@ -257,6 +257,12 @@ namespace Heron.BindingNote.TestHost
             // FRAGMENT-ISSUES row 5b-322: WHAT AN UNFILLED ELEMENT LIST BINDS.
             // A card that says nothing selected is a fine answer gets an empty
             // list; every other unfilled need is still refused.
+            // Row 5b-1110: one line whether an optional need is given or not.
+            Check(HeronBindingNote.Line("double", "size", null) == "double size = (double)__heron[\"size\"];\n",
+                  "a need that cannot be left out is bound by its value, as it always was");
+            Check(HeronBindingNote.Line("View", "view", HeronBindingNote.AbsentValue("View", "true"))
+                      == "View view = __heron.ContainsKey(\"view\") ? (View)__heron[\"view\"] : null;\n",
+                  "one that can takes the value when it is there, and the card's own meaning when it is not");
             Check(HeronBindingNote.EmptyWhenAbsent("IList<Element>", "true") == "new List<Element>()",
                   "an element list marked optional binds an empty list");
             Check(HeronBindingNote.EmptyWhenAbsent("IList< Element >", " True ") == "new List<Element>()",
