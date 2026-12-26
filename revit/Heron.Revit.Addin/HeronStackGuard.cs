@@ -714,7 +714,7 @@ namespace Heron.Revit.Addin
                 int before;
                 do
                 {
-                    before = _carries.Count + _set.Count + _called.Count;
+                    before = _carries.Count + _set.Count + _called.Count + _tells.Count;
                     foreach (var node in _root.DescendantNodes())
                     {
                         Follow(node, _carries);
@@ -722,7 +722,7 @@ namespace Heron.Revit.Addin
                         HandsBack(node);
                     }
                 }
-                while (_carries.Count + _set.Count + _called.Count > before);
+                while (_carries.Count + _set.Count + _called.Count + _tells.Count > before);
             }
 
             /// <summary>

@@ -684,6 +684,10 @@ namespace Heron.StackGuard.TestHost
             Faults("the same, through a second helper", crash
                    + "string read() { try { return s.Length.ToString(); } catch (Exception ex) { return \"no: \" + ex.Message; } } "
                    + "string told() => read(); throw new InvalidOperationException(told());");
+            Faults("the same, the second helper written first and the first one's name used already", crash
+                   + "string told() => read(); string read() { try { return s.Length.ToString(); } "
+                   + "catch (Exception ex) { var read = ex.Message; return read; } } "
+                   + "throw new InvalidOperationException(told());");
 
             // UNGUARDED, IT IS A FAULT: what the guard could not rewrite is
             // never called a refusal.
