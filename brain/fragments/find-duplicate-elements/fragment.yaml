@@ -9,9 +9,16 @@ semantic-identity: "which of these are the same thing placed twice in the same s
 kind: filter
 domain: revit.qa
 capability: FIND_DUPLICATE_ELEMENTS
-version: 2
+version: 3
 source: OFFICIAL
 risk: READ
+
+# VERSION 3 (2026-12-26) - REVIT'S OWN CENTRE LINE IS NOTHING TO LOSE.
+# FRAGMENT-ISSUES row 5b-2372, issue #2264: Revit draws a centre line in every
+# pipe, duct and flex and in their fittings, and version 2 counted it as
+# something the extra had to lose, so the warning was said of every pipe. Those
+# six categories are left out now, by category and not by name. A connected end,
+# a tag, insulation and anything hosted on the element are named as before.
 
 # VERSION 2 (2026-12-26) - THE MIDDLE OF THE CURVE, NOT OF ITS TWO ENDS.
 # FRAGMENT-ISSUES row 5b-2342, issue #2122: version 1 placed a curve half-way
@@ -92,8 +99,9 @@ proof-held: >
   the proof below is version 1's and is kept as the record. Version 2 compares
   the thing itself and not its point alone, so its C# moved - and that proof's
   positive case, 306 tees gathered by a tolerance of 99,999 mm, is one version 2
-  must not repeat. It is DRAFT until the cases are run in Revit on version 2 -
-  FRAGMENT-ISSUES row 5b-2342, issue #2122 (D-30).
+  must not repeat. Version 3 leaves Revit's own centre lines out of what an extra
+  has to lose. It is DRAFT until the cases are run in Revit on version 3 -
+  FRAGMENT-ISSUES rows 5b-2342 and 5b-2372, issues #2122 and #2264 (D-30).
 
 proof:
   date: '2026-09-08'

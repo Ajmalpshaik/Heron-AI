@@ -60,6 +60,13 @@
 // a ring share that point, so they read as duplicates of each other. A full
 // circle or ellipse is placed by its centre; a closed curve of another kind
 // goes to `noPoint`.
+//
+// VERSION 3 (2026-12-26, row 5b-2372, issue #2264) - REVIT'S OWN CENTRE LINE IS
+// NOTHING TO LOSE. Revit draws one in every pipe, duct and flex, and in their
+// fittings, and hands it back as something that goes with the element. Version 2
+// counted it, so every extra pipe was said to have "1 hosted or dependent (Center
+// Line)" and the warning said nothing. A connected end, a tag and what is hosted
+// on the element are named as before.
 
 // "The same place" ends somewhere: past this every element of a type would be
 // asked about every other, and none of the answers would mean a duplicate.
@@ -272,6 +279,13 @@ Func<string, string> areaSchemeWord = scheme =>
         throw new InvalidOperationException("it is an area boundary line, and Revit does not say of which area scheme");
     return "area scheme|" + scheme;
 };
+
+// The category names of what an element really has to lose, of the things
+// hosted on it or deleted with it: {category id, category name}. What Revit
+// makes itself is left out by its category's ID - the name is written in the
+// language that Revit runs in.
+Func<IEnumerable<string[]>, HashSet<string>, List<string>> namesToLose = (things, revitsOwn) =>
+    things.Where(thing => !revitsOwn.Contains(thing[0])).Select(thing => thing[1]).ToList();
 
 // What to say of the extras before anything is deleted: the ones that have
 // something to lose, the ones Revit would not tell of, and the ones past the
@@ -622,6 +636,13 @@ var partLines = new List<string>();
 Dictionary<ElementId, List<ElementId>> hostedOn = null;
 string hostsRefused = null;
 var toLose = new Dictionary<int, string>();
+// The centre lines Revit draws itself. Each name is in the API of 2020 to 2027.
+var revitsOwnLines = new HashSet<string>(new[]
+{
+    BuiltInCategory.OST_PipeCurvesCenterLine, BuiltInCategory.OST_PipeFittingCenterLine,
+    BuiltInCategory.OST_FlexPipeCurvesCenterLine, BuiltInCategory.OST_DuctCurvesCenterLine,
+    BuiltInCategory.OST_DuctFittingCenterLine, BuiltInCategory.OST_FlexDuctCurvesCenterLine,
+}.Select(own => new ElementId(own).ToString()));
 var wouldNotRead = new Dictionary<int, string>();
 var alikePairs = new List<int[]>();
 HashSet<int> asking = null;
@@ -686,7 +707,7 @@ Func<int, double[]> worthOf = index =>
         ids.Remove(element.Id);
 
         var tags = 0;
-        var others = new List<string>();
+        var goesToo = new List<string[]>();
         foreach (var each in ids.Select(id => doc.GetElement(id)))
         {
             if (each == null || each.Category == null || each.Category.CategoryType == CategoryType.Internal
@@ -695,8 +716,9 @@ Func<int, double[]> worthOf = index =>
             if (each is Panel || each is Mullion || each is CurtainGridLine
                 || (within != null && within.SuperComponent != null)) continue;
             if (each is IndependentTag || each is SpatialElementTag) tags++;
-            else others.Add(each.Category.Name);
+            else goesToo.Add(new[] { each.Category.Id.ToString(), each.Category.Name });
         }
+        var others = namesToLose(goesToo, revitsOwnLines);
 
         var says = new List<string>();
         if (joined > 0) says.Add(joined + " connected end(s)");
