@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-RM-028
 heron-step: 14
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,9 +9,17 @@ semantic-identity: "which of these elements are inside this room"
 kind: filter
 domain: revit.elements
 capability: FILTER_ELEMENTS_IN_ROOM
-version: 3
+version: 4
 source: OFFICIAL
 risk: READ
+
+# VERSION 4 (2026-12-26) - NOT TESTED IS NOT "OUTSIDE". FRAGMENT-ISSUES row
+# 5b-2342, issue #2122: an element whose ceiling-void test Revit refused was put
+# in `outside`; it is in `noPoint` now. And a full circle, which has no middle to
+# ask for, stopped the whole filter; it goes by its centre, as a full ellipse does.
+# And where Revit would not give the room's own floor, level or storey, the
+# storey was taken to have no top and elements of the storeys above came in: what
+# the room's volume leaves out is in `noPoint` then, and `findings` says so.
 
 # VERSION 3 (2026-12-03, rows 5b-175 and 5b-1857, issue #923) - AN ELEMENT IN
 # THE CEILING VOID IS IN THE ROOM BELOW IT, the owner's rule accepted on #923
@@ -94,7 +102,8 @@ contract:
       type: IList<ElementId>
     - name: noPoint
       # Elements with no point to test, so it could not be judged inside or
-      # out. The evidence it looked, never a thing it found (D-52).
+      # out - or, since version 4, one Revit refused to test. The evidence it
+      # looked, never a thing it found (D-52).
       role: accounting
       type: IList<ElementId>
     - name: doorsAndWindows
@@ -112,6 +121,18 @@ contract:
       # (D-52); they are also in `elements`.
       role: accounting
       type: IList<ElementId>
+    - name: findings
+      # VERSION 4. Empty when the room read whole. Else that it is not placed,
+      # or what of it Revit would not give and how many elements that leaves
+      # neither inside nor outside.
+      type: IList<string>
+
+proof-held: >
+  the proof below is version 3's and is kept as the record. Version 4 judges a
+  full circle by its centre and keeps an element Revit would not test out of
+  `outside`, so its C# moved. It is DRAFT until version 3's cases, and a full
+  circle, are run in Revit on version 4 - FRAGMENT-ISSUES row 5b-2342, issue
+  #2122 (D-30).
 
 proof:
   date: '2026-12-03'

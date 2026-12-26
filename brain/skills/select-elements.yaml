@@ -62,7 +62,7 @@ purpose: |
 
   STAGE 1 - FIND
   1. Find the elements, one find per request. Pick the one that fits:
-     -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN) for a category, or several in
+     -> FILTER_ELEMENTS_BY_CATEGORY (DRAFT) for a category, or several in
         `categories` - one step answers both "all the ducts" and "all the
         ductwork". `resolvedTo` says which Revit categories the words were
         read as.

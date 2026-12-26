@@ -1,5 +1,10 @@
 // NOT STANDALONE. Assumes `doc` and `ceiling` are in scope; leaves `spacingX`,
-// `spacingY`, `anchor`, `anchorIsGuessed` and `found` behind.
+// `spacingY`, `anchor`, `anchorIsGuessed`, `found` and `findings` behind.
+//
+// VERSION 2 (2026-12-26, row 5b-2341, issue #2121) - A CEILING REVIT CANNOT
+// GIVE NO LONGER STOPS IT. No ceiling handed in, or one whose materials or
+// pattern Revit refuses, comes back with `found` false and `findings` saying
+// why - and "NOT READ" is never said the same way as "has no grid".
 //
 // Spacings are in internal FEET.
 //
@@ -31,6 +36,7 @@ var spacingY = 0.0;
 var anchor = XYZ.Zero;
 var anchorIsGuessed = true;
 var found = false;
+var findings = new List<string>();
 
 // Sanity bounds, in feet. A real ceiling tile is between these; a misread
 // pattern is not.
@@ -39,42 +45,75 @@ var largest = 10000.0 / 304.8;
 
 FillPattern surfacePattern = null;
 
-foreach (var materialId in ceiling.GetMaterialIds(false))
+if (ceiling == null)
 {
-    var material = doc.GetElement(materialId) as Material;
-    if (material == null) continue;
-
-    var patternElement = doc.GetElement(material.SurfaceForegroundPatternId)
-                         as FillPatternElement;
-    if (patternElement == null) continue;
-
-    var pattern = patternElement.GetFillPattern();
-    if (pattern == null) continue;
-
-    // Drafting patterns measure paper, not the building. See the note above.
-    if (pattern.Target != FillPatternTarget.Model) continue;
-
-    surfacePattern = pattern;
-    break;
+    findings.Add("No ceiling was handed in, so no grid was read");
 }
-
-if (surfacePattern != null)
+else
 {
-    var grids = surfacePattern.GetFillGrids();
-    if (grids != null && grids.Count > 0)
+    try
     {
-        var first = grids[0].Offset;
-        // A one-directional pattern is stripes, not tiles. Treated as square
-        // rather than refused: the spacing that IS known is still the spacing.
-        var second = grids.Count > 1 ? grids[1].Offset : first;
-
-        if (first >= smallest && first <= largest &&
-            second >= smallest && second <= largest)
+        foreach (var materialId in ceiling.GetMaterialIds(false))
         {
-            spacingX = first;
-            spacingY = second;
-            found = true;
+            var material = doc.GetElement(materialId) as Material;
+            if (material == null) continue;
+
+            var patternElement = doc.GetElement(material.SurfaceForegroundPatternId)
+                                 as FillPatternElement;
+            if (patternElement == null) continue;
+
+            var pattern = patternElement.GetFillPattern();
+            if (pattern == null) continue;
+
+            // Drafting patterns measure paper, not the building. See the note above.
+            if (pattern.Target != FillPatternTarget.Model) continue;
+
+            surfacePattern = pattern;
+            break;
         }
+
+        if (surfacePattern == null)
+        {
+            findings.Add("This ceiling shows no grid: none of its materials has a MODEL surface pattern. "
+                + "A drafting pattern measures paper and is not a tile size");
+        }
+        else
+        {
+            var grids = surfacePattern.GetFillGrids();
+            if (grids != null && grids.Count > 0)
+            {
+                var first = grids[0].Offset;
+                // A one-directional pattern is stripes, not tiles. Treated as square
+                // rather than refused: the spacing that IS known is still the spacing.
+                var second = grids.Count > 1 ? grids[1].Offset : first;
+
+                if (first >= smallest && first <= largest &&
+                    second >= smallest && second <= largest)
+                {
+                    spacingX = first;
+                    spacingY = second;
+                    found = true;
+                }
+                else
+                {
+                    findings.Add(string.Format("Its surface pattern repeats every {0:0.#} by {1:0.#} mm, which "
+                        + "is not a tile size (15 mm to 10 m), so it was not used",
+                        first * 304.8, second * 304.8));
+                }
+            }
+            else
+            {
+                findings.Add("Its surface pattern is a solid fill, with no lines to read a tile size from");
+            }
+        }
+    }
+    catch (Exception ex)
+    {
+        found = false;
+        spacingX = 0.0;
+        spacingY = 0.0;
+        findings.Add("NOT READ - Revit would not give this ceiling's material or surface pattern: "
+            + ex.Message + ". That does not mean it has no grid");
     }
 }
 
@@ -87,5 +126,7 @@ if (found)
     // and is reported as one.
     var box = ceiling.get_BoundingBox(null);
     if (box != null) anchor = new XYZ(box.Min.X, box.Min.Y, box.Min.Z);
+    else findings.Add("Revit gave no extent for this ceiling, so `anchor` is the model's origin and not one "
+        + "of its corners - pick a grid point by hand");
     anchorIsGuessed = true;
 }

@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-ELE-010
 heron-step: 14
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,9 +9,13 @@ semantic-identity: "the tile size of this ceiling, and where its grid starts"
 kind: action
 domain: revit.geometry
 capability: READ_CEILING_GRID
-version: 1
+version: 2
 source: OFFICIAL
 risk: READ
+
+# VERSION 2 (2026-12-26) - A CEILING REVIT CANNOT GIVE NO LONGER STOPS IT.
+# FRAGMENT-ISSUES row 5b-2341, issue #2121: `findings` says why there is no
+# grid, and "NOT READ" is never said the same way as "has no grid".
 
 purpose: >
   Reads a ceiling's real tile size out of its surface pattern - never assuming
@@ -63,6 +67,16 @@ contract:
       # looked, never a spacing it found (D-52).
       role: accounting
       type: bool
+    - name: findings
+      # VERSION 2. Why `found` is false, or that Revit gave no extent and the
+      # anchor is no corner of the ceiling. Empty when the grid was read.
+      type: IList<string>
+
+proof-held: >
+  the proof below is version 1's and is kept as the record. Version 2 says why no
+  grid was read instead of stopping, so its C# moved. It is DRAFT until version
+  1's cases are run again in Revit on version 2 - FRAGMENT-ISSUES row 5b-2341,
+  issue #2121 (D-30).
 
 proof:
   date: '2026-10-18'

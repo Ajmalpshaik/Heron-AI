@@ -1270,7 +1270,7 @@ purpose: |
      * The part files go in a "01_Nested_Families" folder beside the host's
        .rfa (section 0 p), the path said in Stage 0's list.
   2. Check whether an existing office family can be reused.
-     -> FIND_LIBRARY_FAMILIES (PROVEN), in the library folders the modeller
+     -> FIND_LIBRARY_FAMILIES (DRAFT), in the library folders the modeller
         names.
   3. Create or load the required nested family.
      -> LOAD_FAMILY (PROVEN) for one that has a file.
@@ -1783,7 +1783,7 @@ purpose: |
      -> CREATE_SCHEDULE (PROVEN) with the shared fields, then
         READ_SCHEDULE_CONTENTS (PROVEN): the rows as Revit prints them.
   10. Check project warnings and errors caused by the family.
-     -> READ_MODEL_WARNINGS (PROVEN), grouped by message, with the elements
+     -> READ_MODEL_WARNINGS (DRAFT), grouped by message, with the elements
         that cause each.
   11. Verify that the family behaves correctly in the project.
      -> CHECK_FAMILY_STANDARDS (DRAFT) audits the families the project uses
@@ -1816,7 +1816,7 @@ purpose: |
   5. Check file location.
      -> the path the family was made or saved at (CREATE_FAMILY_DOCUMENT's
         savePath, SAVE_DOCUMENT's saveAskedTo); FIND_LIBRARY_FAMILIES
-        (PROVEN) finds it by name in the folder.
+        (DRAFT) finds it by name in the folder.
      * Lightweight: FIND_PURGEABLE_ELEMENTS (DRAFT) lists what the family
        holds unused - but a family nested in another reads as unused, so a
        nested part is never purged from that list. What THIS build made and

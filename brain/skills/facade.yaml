@@ -116,7 +116,7 @@ purpose: |
   6. Spandrels, solid or louvred panels by row or column.
      -> SET_CURTAIN_PANEL_TYPE (PROVEN).
      * One panel picked on screen, or a door in one panel: SELECT_IN_REGION
-       (PROVEN) on that panel, then CHANGE_ELEMENT_TYPE (DRAFT) - the
+       (DRAFT) on that panel, then CHANGE_ELEMENT_TYPE (DRAFT) - the
        building-shell method's curtain-wall door, its Stage 6.
   7. A grid line taken away, or segments of it taken out or put back.
      -> EDIT_CURTAIN_GRID_SEGMENTS (DRAFT).
@@ -157,7 +157,7 @@ purpose: |
        ran upright and Grid 2 level - read it off each answer, never assume
        it.
   3. A panel that differs.
-     -> SELECT_IN_REGION (PROVEN) on that panel, then CHANGE_ELEMENT_TYPE
+     -> SELECT_IN_REGION (DRAFT) on that panel, then CHANGE_ELEMENT_TYPE
         (DRAFT) to a curtain panel type.
      * SET_CURTAIN_PANEL_TYPE works on curtain WALLS only and refuses a
        curtain system; a panel on a curtain system changed this way has not
@@ -239,7 +239,7 @@ purpose: |
         with revit_view_image.
   6. Verify - the pieces counted against the number asked for, and looked
      at.
-     -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN) then COUNT_ELEMENTS (DRAFT, a read);
+     -> FILTER_ELEMENTS_BY_CATEGORY (DRAFT) then COUNT_ELEMENTS (DRAFT, a read);
         revit_view_image.
   Report: the family, how many placed, their spacing.
 
@@ -266,7 +266,7 @@ purpose: |
   6. A colour or a material on one face only.
      -> PAINT_FACES (DRAFT).
   7. Verify - the parts counted, and looked at.
-     -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN) then COUNT_ELEMENTS (DRAFT, a read);
+     -> FILTER_ELEMENTS_BY_CATEGORY (DRAFT) then COUNT_ELEMENTS (DRAFT, a read);
         revit_view_image.
   Report: the parts and joints, what was offset, excluded or merged, the
   bands.

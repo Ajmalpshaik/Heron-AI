@@ -83,7 +83,29 @@ positive:
       75), and with a link asked for this model is not searched unless
       includeHost is set
 
+  # VERSION 5 (2026-12-26, row 5b-2342). NOT RUN in Revit.
+  - given: (version 5) the pipe through a wall and a floor again, `against` left out
+    expect: >
+      the same two in `elements`, and searchRefused and hostSearchRefused EMPTY
+
 negative:
+  # VERSION 5 (2026-12-26, row 5b-2342). NOT RUN in Revit.
+  - given: >
+      (version 5) an element whose solid Revit refuses to search with - a very
+      small or self-touching imported shape is the first to try - includeHost
+      and includeLinks true
+    expect: >
+      counted NOT tested and named, in passedThrough and in the link's own line;
+      in searchRefused when nothing was hit. Never under "through nothing", and
+      no finding says nothing in this model OVERLAPS it. Version 4 said both
+
+  - given: >
+      (version 5) the same with compareParameter Wall Width, on an opening that
+      passes through a wall of that width here while one link's search is refused
+    expect: >
+      `comparison` counts it as searched ONLY IN PART and names it, never in
+      "agree". One that differs from what was found is still in mismatched
+
   - given: >
       VERSION 4. Two ducts joined by a real elbow at a shared connector, one
       selected, `against` left out, categories "all"

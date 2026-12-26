@@ -79,7 +79,7 @@ purpose: |
   STAGE 1 - FIND THE CROSSINGS. Nothing is changed.
   1. See whether the walls are in this model or in a link, and that the link
      is loaded.
-     -> LIST_LINKED_MODELS (PROVEN).
+     -> LIST_LINKED_MODELS (DRAFT).
   2. Find where the ducts pass through walls.
      -> PROPOSE_MEP_OPENINGS (PROVEN), the ducts as `elements`, `hosts` typed
         as the category Walls, `allowanceMm` the gap given, and `includeLinks`

@@ -91,7 +91,7 @@ purpose: |
 
   STAGE 0 - INFORMATION GATE
   0. THE LINKS, AND WHAT IS WANTED.
-     -> LIST_LINKED_MODELS (PROVEN): which models are linked, each one's
+     -> LIST_LINKED_MODELS (DRAFT): which models are linked, each one's
         name as step 6 types it, and whether it is loaded. An opening in a
         link that is not loaded cannot be dimensioned or found.
      * Ask every value the steps name, once: the categories to hide, the
@@ -275,7 +275,7 @@ purpose: |
 
   STAGE 7 - VERIFY, AND REPORT
   9. THE CHECK.
-     -> READ_MODEL_WARNINGS (PROVEN) for anything the job added.
+     -> READ_MODEL_WARNINGS (DRAFT) for anything the job added.
      -> revit_view_image of one plan and one section, and the modeller looks
         at them in Revit. The calls not failing is not the check.
   10. SAY WHAT WAS DONE, in Revit words.

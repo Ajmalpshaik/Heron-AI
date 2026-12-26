@@ -90,7 +90,7 @@ purpose: |
      -> REPORT_OPEN_DOCUMENTS (DRAFT), through revit_read: the projects open,
         each with its file, or NEVER SAVED.
   2. Check the shell is not already there.
-     -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN) then COUNT_ELEMENTS (DRAFT, a read):
+     -> FILTER_ELEMENTS_BY_CATEGORY (DRAFT) then COUNT_ELEMENTS (DRAFT, a read):
         walls, floors and rooms already on each level. A second run lays a
         second set of walls over the first and Revit only warns about it.
   3. Collect every size, type and name for THIS request, in one list asked
@@ -159,7 +159,7 @@ purpose: |
      -> CREATE_GRIDS (PROVEN).
   3. Verify: count the levels and grids against the plan.
      -> revit_levels, the levels and grids with their heights; LIST_GRIDS
-        (PROVEN) reads the grid names and spacing back.
+        (DRAFT) reads the grid names and spacing back.
   Report: levels and grids made, each against the plan; any name skipped.
 
   STAGE 2 - WALLS
@@ -201,7 +201,7 @@ purpose: |
        nothing moves when it is tied: heightChanged must be empty and
        unconnectedTop too.
   4. Verify: the walls on each level counted, and their length.
-     -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN) levelId= that level,
+     -> FILTER_ELEMENTS_BY_CATEGORY (DRAFT) levelId= that level,
         categories=Walls, then COUNT_ELEMENTS (DRAFT, a read); MEASURE_RUN_QUANTITIES
         (PROVEN) for the total length against the plan's.
   Report: walls made per level, the length against the plan, any tied top
@@ -224,7 +224,7 @@ purpose: |
   2. A TYPICAL STOREY IS DRAWN ONCE AND COPIED, when floors repeat - a tower,
      or upper floors that match. Draw one storey's walls, curtain walls and
      slab (Stages 2 and 3 item 1), then copy them up.
-     -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN), levelId= that level,
+     -> FILTER_ELEMENTS_BY_CATEGORY (DRAFT), levelId= that level,
         categories=Walls, Floors; then COPY_ELEMENTS (PROVEN) with
         expect_from naming that filter, offset=0,0,0 and toLevels= the levels
         to repeat on - "Level 2..Roof" is every level from Level 2 to Roof by
@@ -257,7 +257,7 @@ purpose: |
        only between consecutive points; the slab's boundary closes itself.
      * On 2026-10-19 the calls went in batches of 6 at once and none was lost.
   4. Verify: slabs counted per level; every copy's line read.
-     -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN) categories=Floors, then
+     -> FILTER_ELEMENTS_BY_CATEGORY (DRAFT) categories=Floors, then
         COUNT_ELEMENTS (DRAFT, a read).
   5. Save - the first milestone (Stage 0 item 4's check).
   Report: slabs per level, the storeys copied and to which levels, the save.
@@ -303,7 +303,7 @@ purpose: |
      U and one each side of a straight run; not measured on 2021 to 2027.
      -> CREATE_STAIRS's own answer names them - `railings`, their ids, and
         one finding with their count and type (its card, version 3 on); then
-        FILTER_ELEMENTS_BY_CATEGORY (PROVEN), category=OST_StairsRailing - the
+        FILTER_ELEMENTS_BY_CATEGORY (DRAFT), category=OST_StairsRailing - the
         API name, which the add-in takes exactly as typed - to count them.
      * "Railings" was read as a different category, OST_Railings, and
        answered 0 for two railings that day in it and in SELECT_IN_REGION
@@ -332,7 +332,7 @@ purpose: |
   2. A DOOR IN A CURTAIN WALL is not placed: it takes the place of one panel,
      once the curtain wall is up (the curtain-wall method).
      -> LOAD_FAMILY (PROVEN) the curtain-wall door family when its
-        type is not in the model; SELECT_IN_REGION (PROVEN) with
+        type is not in the model; SELECT_IN_REGION (DRAFT) with
         categories=Curtain Panels, on a box inside that one panel only; then
         CHANGE_ELEMENT_TYPE (DRAFT) of that panel to the door type, with
         expect_from naming that select.
@@ -340,7 +340,7 @@ purpose: |
        nothing unpinned, and the door took the whole panel's size - so the
        grid lines decide the door's width and height.
   3. Verify: doors and windows counted per level.
-     -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN) then COUNT_ELEMENTS (DRAFT, a read).
+     -> FILTER_ELEMENTS_BY_CATEGORY (DRAFT) then COUNT_ELEMENTS (DRAFT, a read).
      * A door counted is not a door in its wall: the wall it went into is
        smaller by the opening, and that is the check that it is hosted.
        -> no Heron tool yet reads the opening off the wall: look at the plan
@@ -376,7 +376,7 @@ purpose: |
      * A second run lays a second finish over the first: count the finish
        type's walls before running it again.
   3. Verify: ceilings counted per level; finishes counted per room.
-     -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN) then COUNT_ELEMENTS (DRAFT, a read).
+     -> FILTER_ELEMENTS_BY_CATEGORY (DRAFT) then COUNT_ELEMENTS (DRAFT, a read).
   Report: ceilings per level and height, finishes per room, or what the
   modeller did by hand.
 
@@ -451,7 +451,7 @@ purpose: |
        leaves with no geometry undoes the whole layout (FRAGMENT-ISSUES
        5b-1201).
   2. Verify: the beams counted against the plan.
-     -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN) then COUNT_ELEMENTS (DRAFT, a read).
+     -> FILTER_ELEMENTS_BY_CATEGORY (DRAFT) then COUNT_ELEMENTS (DRAFT, a read).
   Report: beams placed per level.
 
   STAGE 11 - COLOURS
@@ -486,7 +486,7 @@ purpose: |
        DUPLICATE_TYPE first, as above, when only some should.
   4. A COLOUR ON CHOSEN FACES OR BANDS - a white strip under a window on a
      wall of one type: paint.
-     -> SELECT_IN_REGION (PROVEN) in a thin band of height - one band and one
+     -> SELECT_IN_REGION (DRAFT) in a thin band of height - one band and one
         category at a time - then PAINT_FACES (DRAFT) on what it finds.
      * One band at a time, so the band that picks up a white strip under a
        window does not pick up the glass above it.
@@ -512,7 +512,7 @@ purpose: |
   1. Count, on each level against the plan's own numbers: walls, floors,
      rooms, stairs, doors, windows and ceilings - and the families and beams
      Stages 9 and 10 placed.
-     -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN) then COUNT_ELEMENTS
+     -> FILTER_ELEMENTS_BY_CATEGORY (DRAFT) then COUNT_ELEMENTS
         (DRAFT, a read); the railings with the filter as in Stage 5 item 2.
   2. The total length of wall against the plan's.
      -> MEASURE_RUN_QUANTITIES (PROVEN), a read, so nothing is
@@ -520,7 +520,7 @@ purpose: |
         measure.
   3. Anything the shell added that Revit warns about - walls that overlap, a
      piece slightly off axis, rooms in one region.
-     -> READ_MODEL_WARNINGS (PROVEN).
+     -> READ_MODEL_WARNINGS (DRAFT).
   4. Look at it: a picture of the 3D view, and of each plan where a part
      was counted short.
      -> revit_view_image, which changes nothing.

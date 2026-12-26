@@ -72,15 +72,16 @@ purpose: |
         (Group CD, CD9) - say so beside the count.
   2. The elements that belong to no level at all - they arrive with no
      storey, and most viewers do not show them.
-     -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN), with `withoutLevel` and the
+     -> FILTER_ELEMENTS_BY_CATEGORY (DRAFT), with `withoutLevel` and the
         model categories (given alone, it reads every model category).
 
   STAGE 2 - IDENTITY AND CLASS
   3. Two elements in one place are two objects in the file, and both are
      counted downstream.
-     -> FIND_DUPLICATE_ELEMENTS (PROVEN): same type AND same place; its
-        `elements` are the extras. It reads no phase or design option, so
-        what it lists is to LOOK at.
+     -> FIND_DUPLICATE_ELEMENTS (DRAFT): same type, same place and the same
+        thing; its `elements` are the extras, to LOOK at. Never say "no
+        duplicates" while `notCompared` or `noPoint` holds anything - those
+        were not judged; say how many.
   4. The IFC identity parameter (Revit's own "IfcGUID"), ONLY when the model
      has it. Copy and paste carries a stored value with it, and two objects
      with one identity overwrite each other in whatever reads the file.
@@ -90,7 +91,7 @@ purpose: |
      anything else whose IFC class is blank (a proxy), and for elements set
      not to export, which leave the file with no sign.
      -> For EACH of the two parameters, one chain of its own:
-        FILTER_ELEMENTS_BY_CATEGORY (PROVEN), then READ_ELEMENT_PARAMETERS
+        FILTER_ELEMENTS_BY_CATEGORY (DRAFT), then READ_ELEMENT_PARAMETERS
         (PROVEN) with `parameterName` that one parameter, then
         GROUP_AND_COUNT (PROVEN) on what was read - each expect_from naming
         the call straight before it, because expect_from names only the one
@@ -110,7 +111,7 @@ purpose: |
         CHECKED, never zero.
   7. MEP pieces on no system, and runs cut off from their source - they lose
      their system grouping in the file.
-     -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN) for the MEP categories, then
+     -> FILTER_ELEMENTS_BY_CATEGORY (DRAFT) for the MEP categories, then
         READ_MEP_SYSTEM (DRAFT): `noSystem`; then the same find again and
         TRACE_CONNECTIVITY (PROVEN) with no start element - the whole set
         split into its networks - `islandCount` and `sourceless`. Each

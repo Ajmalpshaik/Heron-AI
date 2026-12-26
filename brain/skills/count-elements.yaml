@@ -63,7 +63,7 @@ purpose: |
 
   STAGE 1 - FIND
   1. Find the elements of those categories.
-     -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN), with `categories` (or
+     -> FILTER_ELEMENTS_BY_CATEGORY (DRAFT), with `categories` (or
         `categoryName` for the words as said), `levelId` for one level,
         `inViewOnly` for one view, `includeLinks` only when asked.
         `resolvedTo` says which Revit categories the words were read as -
@@ -83,7 +83,7 @@ purpose: |
      against the words: the category spelt as the modeller meant, the
      level or view the right one, and - for one level - `unresolvedLevel`,
      how many had no level found at all, not the whole of what was found.
-     -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN): its `resolvedTo`,
+     -> FILTER_ELEMENTS_BY_CATEGORY (DRAFT): its `resolvedTo`,
         `perCategory` and `unresolvedLevel` are this check.
      * Where the number will be acted on, offer to put them on screen - the
        select-elements method.

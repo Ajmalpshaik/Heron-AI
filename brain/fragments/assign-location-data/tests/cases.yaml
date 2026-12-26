@@ -39,7 +39,27 @@ positive:
       using ROOMS - name 1, number 1, level 0 ...") in `findings`. Version 3
       put that summary in `refused`, so every success answered "refused 1"
 
+  # VERSION 5 (2026-12-26, row 5b-2342). NOT RUN in Revit.
+  - given: (version 5) the version 4 case above, and one element with no point and no extent added
+    expect: >
+      the first element written as before; the other in `noPosition` and said in
+      `refused`, nothing written on it. Version 4 passed over it in silence
+
 negative:
+  # VERSION 5 (2026-12-26, row 5b-2342). NOT RUN in Revit.
+  - given: (version 5) includeLinks true on a link whose rooms Revit stops giving part way
+    expect: >
+      that link's line says Revit STOPPED giving them and others in it were NOT
+      asked - never a plain "0 asked", which reads as a link with no rooms
+
+  - given: >
+      (version 5) one level Revit will not give, and an element on the storey
+      above a room, in plan of it
+    expect: >
+      NOT written, named, and `refused` saying the levels were not all given.
+      Version 4 took the level after that one for the top of the storey and
+      wrote the room below onto it
+
   - given: a ceiling-mounted diffuser sitting above the room's upper limit
     expect: >
       its room STILL found. THIS IS THE FIRST CASE TO RUN. The room test needs a

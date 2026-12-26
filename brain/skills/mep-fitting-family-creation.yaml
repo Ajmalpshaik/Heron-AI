@@ -141,7 +141,7 @@ purpose: |
   3. LEARN FROM REVIT'S OWN FITTING OF THE SAME KIND, BEFORE BUILDING - one
      Revit ships, or one the modeller's office trusts: an elbow for an elbow,
      a tap for a tap.
-     -> FIND_LIBRARY_FAMILIES (PROVEN) finds its file in the library folders
+     -> FIND_LIBRARY_FAMILIES (DRAFT) finds its file in the library folders
         the modeller names; ACTIVATE_DOCUMENT (DRAFT) with that path opens it
         in front, and revit_use_this_model puts the chat on it - or the
         modeller opens it. Nothing in it is changed or saved. Then four reads:

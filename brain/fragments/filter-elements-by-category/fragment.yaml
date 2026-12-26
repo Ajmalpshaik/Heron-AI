@@ -3,7 +3,7 @@
 # one home and this repository has been bitten by the alternative.
 heron-agent: HERON-REVIT-CMP-021
 heron-step: 7
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -15,7 +15,7 @@ kind: filter
 domain: revit.elements
 capability: FILTER_ELEMENTS_BY_CATEGORY
 # VERSION 7 (2026-11-16) - ONLY WHAT THIS SECTION CUTS; it went back to DRAFT and was proved again on 2026-11-16.
-# FRAGMENT-ISSUES row 5b-1736 (Sruthina, Revit 2024, model `villa 2`,
+# FRAGMENT-ISSUES row 5b-1736 (asked on a small house model, Revit 2024,
 # Ajmalpshaik/Heron-AI#854 item g): `inViewOnly` on a section hands on every
 # element the section SHOWS, beyond the cut as well as cut, so
 # TAG_ELEMENTS_IN_VIEW tagged both and the cut ones were found by hand.
@@ -86,7 +86,13 @@ capability: FILTER_ELEMENTS_BY_CATEGORY
 # 3's proof below was still the record and still did not describe the code; the
 # card stayed DRAFT at the time, until version 6 is proved on a real model
 # (D-30).
-version: 7
+#
+# VERSION 8 (2026-12-26) - A READ REVIT REFUSED IS NOT "NONE". FRAGMENT-ISSUES
+# row 5b-2342, issue #2122: a link whose elements would not read answered 0, and
+# one whose category list would not read was said to lack the category. Both are
+# said now, and so is an element of this model that would not say its level -
+# which is no longer in the `withoutLevel` answer.
+version: 8
 source: OFFICIAL
 risk: READ
 
@@ -326,7 +332,15 @@ contract:
       # VERSION 5, the four merged cards' sentences: how many of how many, on
       # which level or in which view, the warning when no category bounded the
       # read, and that why something is missing is DIAGNOSE_VISIBILITY's.
+      # VERSION 8 adds how many would not say their level or their kind.
       type: IList<string>
+
+proof-held: >
+  the proof below is version 7's and is kept as the record. Version 8 says what
+  Revit would not give, here and in a link, so its C# moved. It is DRAFT until
+  version 7's cases are run again in Revit on version 8, one of them with a link
+  - FRAGMENT-ISSUES row 5b-2342, issue #2122 (D-30).
+
 proof:
   date: '2026-11-16'
   by: Ajmal PS
@@ -547,7 +561,7 @@ compatibility-note: >
 utterances:
   # ADDED 2026-11-16, version 7 (row 5b-1736) - the field's own question.
   - select only what this section cuts
-  # ADDED 2026-11-07, issue #799 routing table (Villa 1, Revit 2024): "select
+  # ADDED 2026-11-07, issue #799 routing table (a house model, Revit 2024): "select
   # all windows and doors in the model" ranked SELECT_BY_DESIGN_OPTION first;
   # this card, with categories Windows, Doors, did the job.
   - select all windows and doors in the model
