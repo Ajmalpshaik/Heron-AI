@@ -297,7 +297,7 @@ def card_case():
 
 
 def sealed_case():
-    """The switches a modeller asked Heron to remember (D-253): any write to
+    """The switches Heron keeps for a modeller (D-253, D-254): any write to
     their file is refused, whatever is in it, and looking at it is not."""
     import heron_guard as GUARD
     paths = io.open(os.path.join(ROOT, "platform", "Heron.Core",
