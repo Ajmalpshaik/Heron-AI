@@ -1,6 +1,11 @@
 // NOT STANDALONE. Assumes `doc` and `trials` are in scope; leaves `allHeld`,
 // `trialResults`, `restored`, `notAFamily`, `refused` and `findings` behind.
 //
+// VERSION 7 (2026-12-26, rows 5b-2249 and 5b-2250, issue #1992). A value Revit
+// refuses before the trial's others are in is tried again after them, so a size
+// that is right as a whole is not refused part-way; and every trial after the
+// first starts from the family's own values, put back first.
+//
 // VERSION 6 (2026-12-21, issue #1992). Row 5b-2254: a name given twice in one
 // trial is refused - "A=100; A=150; A=200" was one trial at 100 whose line named
 // all three. Row 5b-2242: where a solid stands is held to 0.01 mm, as every
@@ -47,7 +52,8 @@
 // naming the trial, because at commit it would be lost or kept silently.
 //
 // EACH TRIAL STARTS FROM THE ORIGINAL VALUES plus only what it names, so the
-// trials do not leak into one another.
+// trials do not leak into one another. From version 7 the family is put back
+// before each trial after the first; before, a trial was written over the last.
 //
 // A SOLID IS FOLLOWED BY ITS OWN ID - except an ARRAY'S MEMBER THAT REVIT
 // REMADE (version 2, 5b-373). When an array's count changes, Revit remakes its
@@ -508,30 +514,87 @@ if (refused == null)
          Tuple<bool, int, int, string>> compareForms = (before, after) =>
         compareBoxes(before.Item2, after.Item2, before.Item7, after.Item7, false);
 
+    // ---- RUN WITHOUT REVIT: begin (tests/test_flex_order.py compiles the text
+    // between these markers, as it is, with no Revit type in it.)
+    // VERSION 7 (row 5b-2249): REVIT SOLVES THE FAMILY AT EVERY VALUE WRITTEN, and
+    // has no call that takes several at once - so a size it refuses before the
+    // others are in may be fine after them. Every value is written in turn; one
+    // refused is put off and tried again after the rest, for as long as a round
+    // gets at least one more in. `write` gives null when a value is in, or why it
+    // is not. Back come the ones in, in the order they went in, the ones still
+    // refused, and the first refusal of the last round.
+    Func<int, Func<int, string>, Tuple<List<int>, List<int>, string>> writeInTurn = (count, write) =>
+    {
+        var wrote = new List<int>();
+        var waiting = Enumerable.Range(0, count).ToList();
+        while (waiting.Count > 0)
+        {
+            var still = new List<int>();
+            var first = "";
+            foreach (var at in waiting)
+            {
+                var why = write(at);
+                if (why == null) { wrote.Add(at); continue; }
+                if (still.Count == 0) first = why;
+                still.Add(at);
+            }
+            if (still.Count == waiting.Count) return Tuple.Create(wrote, still, first);
+            waiting = still;
+        }
+        return Tuple.Create(wrote, waiting, "");
+    };
+    // ---- RUN WITHOUT REVIT: end
+
     // Writes every touched parameter: the trial's value where it names one,
-    // the original everywhere else.
+    // the original everywhere else. Each value goes in a SubTransaction of its
+    // own, so a refused one leaves nothing half solved behind it.
+    var cannotTake = " That size is one the family cannot take.";
+    var closing = cannotTake;
     Action<List<Tuple<FamilyParameter, object, string>>> apply = trial =>
     {
-        foreach (var entry in touched)
+        closing = cannotTake;
+        var entries = touched.ToList();
+        Func<int, string> nameAndValue = at =>
         {
-            var named = trial == null ? null : trial.FirstOrDefault(t => t.Item1.Id == entry.Value.Id);
-            var value = named != null ? named.Item2 : originals[entry.Key];
-            // VERSION 6 (row 5b-2246): Revit solves the family at every value
-            // written, and its refusal names no parameter.
+            var parameter = entries[at].Value;
+            var named = trial == null ? null : trial.FirstOrDefault(t => t.Item1.Id == parameter.Id);
+            var value = named != null ? named.Item2 : originals[entries[at].Key];
+            var kind = kindOf(parameter);
+            return "\"" + parameter.Definition.Name + "\" at " + (kind == "length" ? mm((double)value) + " mm"
+                    : kind == "angle" ? degrees((double)value) + " degrees" : Convert.ToString(value, invariant))
+                + (named == null ? " (its own value, put back)" : "");
+        };
+        var went = writeInTurn(entries.Count, at =>
+        {
+            var parameter = entries[at].Value;
+            var named = trial == null ? null : trial.FirstOrDefault(t => t.Item1.Id == parameter.Id);
+            var value = named != null ? named.Item2 : originals[entries[at].Key];
+            var one = new SubTransaction(doc);
+            one.Start();
             try
             {
-                if (value is double) fm.Set(entry.Value, (double)value);
-                else fm.Set(entry.Value, (int)value);
+                if (value is double) fm.Set(parameter, (double)value);
+                else fm.Set(parameter, (int)value);
+                one.Commit();
+                return null;
             }
             catch (Exception ex)
             {
-                var kind = kindOf(entry.Value);
-                throw new InvalidOperationException("Revit refused \"" + entry.Value.Definition.Name + "\" at "
-                    + (kind == "length" ? mm((double)value) + " mm" : kind == "angle" ? degrees((double)value) + " degrees"
-                        : Convert.ToString(value, invariant))
-                    + (named == null ? " (its own value, put back)" : "") + ": " + ex.Message, ex);
+                if (one.HasStarted() && !one.HasEnded()) one.RollBack();
+                return ex.Message;
             }
-        }
+        });
+        if (went.Item2.Count == 0) return;
+        // VERSION 6 (row 5b-2246): the refusal names the parameter and the value,
+        // which Revit's own words do not. VERSION 7: and what was in before it.
+        if (went.Item2.Count > 1)
+            closing = " Revit solves the family at each value written, and these refuse one another whichever goes "
+                + "first - so this is a size the family cannot take, or one it cannot reach a value at a time. Type "
+                + "them all in Family Types and press Apply once to tell which.";
+        throw new InvalidOperationException("Revit refused " + nameAndValue(went.Item2[0]) + ": " + went.Item3
+            + (went.Item2.Count > 1 ? " Also refused: " + string.Join(", ", went.Item2.Skip(1).Select(nameAndValue)) + "."
+                : "")
+            + (went.Item1.Count > 0 ? " Already in: " + string.Join(", ", went.Item1.Select(nameAndValue)) + "." : ""));
     };
 
     var start = measure();
@@ -545,15 +608,40 @@ if (refused == null)
         number++;
         var said = string.Join(", ", trial.Select(t => t.Item3));
 
+        // VERSION 7 (row 5b-2250): BACK TO THE FAMILY'S OWN VALUES BEFORE THE NEXT
+        // TRIAL, as the card says. Version 6 wrote trial 2 over trial 1, so a
+        // value of trial 1's still in place could refuse one of trial 2's. Where
+        // Revit will not put them back first, the trial is written over the one
+        // before it, as in version 6, and its line says so.
+        var over = "";
+        if (number > 1)
+        {
+            var between = new SubTransaction(doc);
+            between.Start();
+            try
+            {
+                apply(null);
+                doc.Regenerate();
+                between.Commit();
+            }
+            catch (Exception ex)
+            {
+                if (between.HasStarted() && !between.HasEnded()) between.RollBack();
+                over = " (written over trial " + (number - 1) + ", because Revit would not put the family's own values "
+                    + "back first: " + ex.Message + ")";
+            }
+        }
+
         try
         {
             apply(trial);
+            closing = cannotTake;
             doc.Regenerate();
         }
         catch (Exception ex)
         {
-            throw new InvalidOperationException("Trial " + number + " (" + said + ") broke the family: "
-                + ex.Message + " That size is one the family cannot take. NOTHING from this flex was kept. "
+            throw new InvalidOperationException("Trial " + number + " (" + said + ") broke the family" + over
+                + ": " + ex.Message + closing + " NOTHING from this flex was kept. "
                 + (trialResults.Count > 0 ? "Before it: " + string.Join(" / ", trialResults) : ""));
         }
 
@@ -565,7 +653,7 @@ if (refused == null)
         // dismisses, or as an error that rolls everything back at commit and
         // loses which trial it was - so it is thrown HERE, naming the trial.
         if (now.Item3.Count > 0)
-            throw new InvalidOperationException("Trial " + number + " (" + said + ") could not be solved: "
+            throw new InvalidOperationException("Trial " + number + " (" + said + ") could not be solved" + over + ": "
                 + string.Join("; ", now.Item3) + ". That size is one the family cannot take. NOTHING from "
                 + "this flex was kept. " + (trialResults.Count > 0 ? "Before it: " + string.Join(" / ", trialResults) : ""));
 
@@ -593,7 +681,7 @@ if (refused == null)
         if (misses.Count > 0) every = false;
 
         var nestedUnion = unionOf(nowNested);
-        trialResults.Add("Trial " + number + " (" + said + "): " + describe(now.Item1) + " across "
+        trialResults.Add("Trial " + number + " (" + said + ")" + over + ": " + describe(now.Item1) + " across "
             + now.Item2.Count + " solid(s)"
             + (anyNested ? " and " + nestedFamilies(nowNested.Count)
                 + (nestedUnion == null ? "" : " (together " + sizeOf(nestedUnion) + ")") : "")

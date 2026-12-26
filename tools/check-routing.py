@@ -105,9 +105,13 @@ DRAFT, where this catches it. `retired_names_in_messages()` reads the string
 literals only - no modeller reads a comment.
 """
 
+import contextlib
+import hashlib
 import os
 import re
+import sqlite3
 import sys
+import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "brain"))
@@ -325,6 +329,59 @@ def rung(level):
     return LADDER.index(level) if level in LADDER else -1
 
 
+#: How long a check waits for another one's build before it says so and stops.
+#: A build is seconds, or a minute on a busy PC.
+WAIT_FOR_BUILD_S = 600
+
+
+def _begin(turn):
+    """True once `turn` holds the lock, False while another process does."""
+    try:
+        turn.execute("BEGIN EXCLUSIVE")
+        return True
+    except sqlite3.OperationalError as exc:
+        if "locked" not in str(exc):
+            raise
+        return False
+
+
+@contextlib.contextmanager
+def one_build_at_a_time(folder, wait=None):
+    """True while this process alone may build the store in `folder`; False
+    when another check still held it after `wait` seconds.
+
+    Issue #2217: two checks started together on one empty folder each cleared
+    the rows the other was writing, and the second then found a store that did
+    not match a rebuild it had just finished. The wait is SQLite's own, on a
+    file in the temporary folder named for `folder`: Windows and Linux both let
+    go of it when a check is stopped half-way, so no run is held by a dead one.
+    Where that file cannot be made at all, a check goes on without a turn, as
+    every check did before, and says so."""
+    wait = WAIT_FOR_BUILD_S if wait is None else wait
+    name = hashlib.sha256(os.path.normcase(os.path.realpath(folder))
+                          .encode("utf-8", "replace")).hexdigest()[:16]
+    turn = None
+    try:
+        try:
+            turn = sqlite3.connect(os.path.join(tempfile.gettempdir(),
+                                                "heron-store-build-%s.lock" % name),
+                                   timeout=0, isolation_level=None)
+            mine = _begin(turn)
+            if not mine:
+                sys.stderr.write("  (another check is building the store at %s - "
+                                 "waiting for it)\n" % folder)
+                turn.execute("PRAGMA busy_timeout = %d" % int(wait * 1000))
+                mine = _begin(turn)
+        except (sqlite3.Error, OSError) as exc:
+            sys.stderr.write("  (two checks at once cannot be kept apart here - %s. "
+                             "Run them one after the other)\n" % exc)
+            mine = True
+        yield mine
+    finally:
+        if turn is not None:
+            turn.close()
+
+
 def store_for_this_tree(what):
     """The GLOBAL store, holding exactly this working tree's library - or None,
     having said why on stdout or stderr, and the caller exits 2.
@@ -382,6 +439,23 @@ def store_for_this_tree(what):
             "Point HERON_KNOWLEDGE at a scratch folder - an empty one is enough -\n"
             "and run this again.\n" % (SCOPE.knowledge_dir(), refused))
         return None
+
+    if SCOPE.knowledge_dir() is None:
+        return _matched_store(what)
+    with one_build_at_a_time(SCOPE.knowledge_dir()) as mine:
+        if mine:
+            return _matched_store(what)
+    sys.stderr.write(
+        "NOT RUN: another check is still building the knowledge store at %s.\n"
+        "This is not a %s, and nothing is wrong with the library. Run this\n"
+        "again when the other check has finished.\n" % (SCOPE.knowledge_dir(), what))
+    return None
+
+
+def _matched_store(what):
+    """store_for_this_tree()'s look, rebuild and second look, with no other
+    check building the same store meanwhile."""
+    import heron_scope as SCOPE
 
     # The stores are DERIVED (Golden Rule 11), so an empty one is a fresh machine
     # rather than damage, and a checker should run on a fresh machine without a

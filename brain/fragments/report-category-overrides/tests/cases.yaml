@@ -96,7 +96,33 @@ positive:
       plan, which nothing had measured. A zero is a pass and leaves the NOT
       READ path itself not run - the proof says so in its words
 
+  - given: >
+      VERSION 9 (issue #2184). `view` a VIEW TEMPLATE that overrides Walls and
+      Ducts, allCategories true
+    expect: >
+      Walls and Ducts in overriddenCategories and overrideList, the first
+      finding saying it is a view template and draws no elements itself,
+      elementOverrideList starting "Does not apply", and the model section
+      saying the 'in view' counts do not apply. Version 8 stopped with Revit's
+      "viewId is not valid for element iteration"
+
+  - given: >
+      VERSION 9. the same template with the Include box of V/G Overrides Model
+      unticked, then ticked again
+    expect: >
+      unticked: Walls and Ducts still listed, with "Model tab NOT included: what
+      it sets does nothing on the views that follow" in the findings and on the
+      model section, and a view that follows it not coloured. Ticked: no such
+      line, and that view coloured
+
 negative:
+  - given: >
+      VERSION 9. `view` a view template with NOTHING overridden at category
+      level, allCategories left out
+    expect: >
+      the plain zero, overrideList empty, no Revit error - never every row of
+      its Visibility/Graphics listed
+
   - given: a view with NOTHING overridden at category level
     expect: >
       a plain zero, NOT every category in the view, and `overrideList` empty.

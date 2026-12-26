@@ -224,6 +224,15 @@ negative:
   - given: rules "Ducts | same-service" with minRunMm 100000
     expect: dimensioned 0, every duct in skipped as shorter than 100000 mm (or vertical)
 
+  - given: >
+      VERSION 2 (row 5b-2335). three plans of some 20 grids and 20 walls each,
+      rules "Ducts | grids, walls | both | 3000", and the same call a second
+      time with skipDimensioned true
+    expect: >
+      every plan has its line in perView both times and the run never stops with
+      "the iterator cannot proceed"; the second time dimensioned 0 - never a
+      second set of strings
+
 second_route:
   - >
     select each new dimension in the plan and read its value and its two (or

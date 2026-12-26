@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-RM-028
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,14 @@ semantic-identity: "set where these rooms or spaces stop at the top - a level an
 kind: action
 domain: revit.rooms
 capability: SET_ROOM_LIMITS
-version: 1
+# VERSION 2 (2026-12-26) - BOTH OR NEITHER, and back to DRAFT (issue #2121).
+# Version 1 set the level, then the offset, and looked at neither answer: an
+# offset Revit would not take left the room on the new level with its old
+# offset, its top moved by the distance between the levels, under an answer
+# that said refused. The pair is one step per room now and is taken back
+# whole; a room whose values do not stick gets its old level and offset back;
+# `findings` says why, room by room; a room given twice counts once.
+version: 2
 source: OFFICIAL
 risk: MODIFY
 
@@ -83,12 +90,18 @@ contract:
       role: accounting
       type: IList<ElementId>
     - name: refused
-      # Read-only, no base level, or the values did not stick. Named, never
-      # counted (D-52).
+      # Read-only, no base level, or the values did not stick - left with, or
+      # given back, its old level and offset. Named, never counted (D-52).
       role: accounting
       type: IList<ElementId>
     - name: findings
       type: IList<string>
+
+proof-held: >
+  the proof below is version 1's and is kept as the record. Version 2 writes the
+  level and the offset together or not at all, so its C# moved. It is DRAFT until
+  a room is given a new top, and a refused one is seen to keep its old level and
+  offset, in Revit - issue #2121 (D-30).
 
 proof:
   date: '2026-10-18'

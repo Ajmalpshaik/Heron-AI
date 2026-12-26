@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-ELE-010
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,9 +9,14 @@ semantic-identity: "lay bars across a path on this slab or wall"
 kind: action
 domain: revit.elements
 capability: PLACE_PATH_REINFORCEMENT
-version: 1
+version: 2
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 2 (2026-12-26) - When no value of Face reads as the face asked, the
+# value Revit set is put back, as the finding always said; version 1 left the
+# last one it had tried. A path that could not be removed after a refusal is no
+# longer said to be removed (row 5b-2341).
 
 # WHY IT IS BUILT THIS WAY - comments, not `purpose`, because `purpose` is
 # searched and long text pulls other sentences here.
@@ -102,6 +107,11 @@ contract:
       type: string
     - name: findings
       type: IList<string>
+
+proof-held: >
+  the proof below is version 1's and is kept as the record. Version 2 puts Face
+  back when it cannot be set as asked, so its C# moved. It is DRAFT until a path
+  with a face given and one refused are run in Revit (D-30).
 
 proof:
   date: '2026-10-22'

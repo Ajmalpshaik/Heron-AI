@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-VIE-013
 heron-step: 16
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,11 @@ semantic-identity: "make the floor or ceiling plan for this level"
 kind: action
 domain: revit.views
 capability: CREATE_PLAN_VIEW
-version: 2
+# VERSION 3 (2026-12-26, FRAGMENT-ISSUES row 5b-2334 part 2): "area plan" and
+# "site plan" are refused, naming CREATE_AREA_PLAN for the first. Version 2 made
+# a FLOOR PLAN of both, because each says "plan". A plain "plan" still makes a
+# floor plan. The proof below is version 2's; the C# moved, so DRAFT until run.
+version: 3
 source: OFFICIAL
 risk: MODIFY
 
@@ -52,7 +56,8 @@ contract:
     - name: levelId
       type: ElementId
       source: request
-    # "floor", "ceiling" (or "rcp") or, from version 2, "structural".
+    # "floor", "ceiling" (or "rcp") or, from version 2, "structural". An area
+    # plan (CREATE_AREA_PLAN makes it) and a site plan are refused.
     - name: planKind
       type: string
       source: request
@@ -79,6 +84,12 @@ contract:
 # hold is lifted on his word, 2026-12-08, answered in the proving session:
 # "Yes, make it PROVEN" on RV3 and RV4(b), RV4(a) written down as not
 # arrangeable.
+
+proof-held: >
+  the proof below is version 2's and is kept as the record. Version 3 refuses an
+  area plan and a site plan, so its C# moved. It is DRAFT until "floor plan",
+  "area plan" and "site plan" are each asked in Revit - FRAGMENT-ISSUES row
+  5b-2334 (D-30).
 
 proof:
   date: '2026-12-04'

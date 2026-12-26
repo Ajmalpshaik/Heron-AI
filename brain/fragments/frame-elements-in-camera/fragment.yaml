@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-VIE-013
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,12 @@ semantic-identity: "make a perspective camera view that frames these elements, f
 kind: action
 domain: revit.views
 capability: FRAME_ELEMENTS_IN_CAMERA
-version: 8
+# VERSION 9 (2026-12-26, FRAGMENT-ISSUES row 5b-2341, issue #2121): when Revit
+# refuses the camera part-way, what was already set is taken back, so "NOTHING
+# WAS CHANGED" and "NOTHING WAS MADE" are true. Version 8 left the view turned,
+# or a new view under Revit's own name. A run that works is version 8's. The
+# proof below is version 8's; the C# moved, so DRAFT until run.
+version: 9
 # VERSION 8, 2026-11-20 - row 5b-1870. Version 6's stray-few pass compared the
 # bottom level with the NEXT one only; on Revit 2020's sample house the next
 # one up ('Level 1 Living Rm.', 1 wall) is a stray too, so 'Foundation' (1
@@ -474,6 +479,13 @@ contract:
 # DRAFT at the time, until Group IM proves version 4 (D-30). An exterior call
 # whose window holds its elements still takes the road this proof ran; a new
 # view now also gets its phase (row 5b-1307).
+proof-held: >
+  the proof below is version 8's and is kept as the record. Version 9 takes a
+  part-done camera back when Revit refuses, so its C# moved. It is DRAFT until
+  one selection is framed in a new view and in one that is there, and a view name
+  Revit refuses is asked, in Revit - FRAGMENT-ISSUES row 5b-2341, issue #2121
+  (D-30).
+
 proof:
   date: '2026-11-26'
   by: Ajmal PS

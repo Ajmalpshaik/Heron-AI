@@ -9,7 +9,7 @@ semantic-identity: "what parameters this open family has, and what the current t
 kind: action
 domain: revit.families
 capability: REPORT_FAMILY_PARAMETERS
-version: 4
+version: 5
 source: OFFICIAL
 risk: READ
 
@@ -44,6 +44,13 @@ risk: READ
 # proved. Versions 1 to 3 took an id parameter with "material" in its NAME, so
 # one called "Body Finish" was missed and the finding then said the family does
 # not take its material from a parameter. COMPILED, NOT RUN IN ANY REVIT.
+#
+# VERSION 5 (2026-12-26, issue #2155) - A VALUE REVIT HAS NOT WORKED OUT AGAIN
+# IS SAID, still DRAFT. A Yes/No holding the old answer of its formula reads
+# "OLD VALUE", what is worked out from it "MAY BE OLD", and a finding says what
+# to do. Only a formula of one Number or Integer parameter, one sign and one
+# plain number is judged; any other is left alone. COMPILED, NOT RUN IN ANY
+# REVIT.
 
 purpose: >
   Lists the parameters of the family open for editing - name, storage type,

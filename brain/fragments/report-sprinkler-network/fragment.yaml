@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-SYS-030
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -14,9 +14,14 @@ capability: REPORT_SPRINKLER_NETWORK
 # counted in `skippedConnectors`, where version 2 left it out of the network
 # without a word; a sentence names it only when it is above 0, and the JSON is
 # unchanged. Still DRAFT (D-30).
-version: 3
+version: 4
 source: OFFICIAL
 risk: READ
+
+# VERSION 4 (2026-12-26) - THE ROOM NUMBER IS SAID ONCE. Revit's Name for a
+# Space holds its number too, so a head's space read '101 Office 101'. The
+# JSON's `space` is now '101 Office' and a Space's `name` 'Office'.
+# FRAGMENT-ISSUES row 5b-2340, issue #2122.
 
 # VERSION 2 (2026-11-21, FRAGMENT-ISSUES row 5b-1910, GitHub issue #1126) - A
 # SPRINKLER'S LEVEL IS ASKED THE WAY FILTER_ELEMENTS_BY_CATEGORY ASKS IT, and
@@ -117,6 +122,11 @@ contract:
       # only when it is above 0.
       role: accounting
       type: int
+
+proof-held: >
+  the proof below is version 3's and is kept as the record. Version 4 moved the
+  C#: a Space's number is said once. It is DRAFT until version 3's cases are run
+  again in Revit on version 4 - FRAGMENT-ISSUES row 5b-2340, issue #2122 (D-30).
 
 proof:
   date: '2026-11-26'

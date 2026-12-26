@@ -28,6 +28,9 @@ WHAT IT PROVES, on any machine, because it hides `dotnet` itself:
   4. `tools/check-compile.py` says the same for the same cause - row 5b-1183.
      It printed "FAIL  no .NET SDK on this machine" and exited 1, the one of
      the three compile tools that still read like a failure.
+  5. In both tools --help prints the help and an unknown flag is refused, and
+     nothing is built (issue #2205). Asked with no `dotnet`, so the code
+     before the fix, which began every release, reads as exit 3 here.
 """
 
 import importlib.util
@@ -130,6 +133,19 @@ def main():
         code, said = compile_without_dotnet("1999")
         check(code == 2 and "1999" in said,
               "an unknown release is still refused first, exit 2 (got %s)" % code)
+
+        print()
+        print("5. --help is help, and an unknown flag is refused (issue #2205)")
+        for name, ask in (("check-compile.py", compile_without_dotnet),
+                          ("check-api-surface.py", without_dotnet)):
+            for flag in ("--help", "-h"):
+                code, said = ask(flag)
+                check(code == 0 and "python tools/%s" % name in said,
+                      "%s %s prints how to use it, exit 0 (got %s)" % (name, flag, code))
+            code, said = ask("--anything", "2020")
+            check(code == 2 and "--anything" in said,
+                  "%s refuses a flag it does not have, naming it, exit 2 (got %s)"
+                  % (name, code))
     finally:
         os.rmdir(empty)
     evidence.run = lambda cmd, timeout=1800: (3, "NOT RUN - no .NET SDK")

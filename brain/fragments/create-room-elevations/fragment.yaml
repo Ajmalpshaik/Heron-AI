@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-VIE-013
 heron-step: 15
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,12 @@ semantic-identity: "make interior elevations looking out from inside a room"
 kind: action
 domain: revit.views
 capability: CREATE_ROOM_ELEVATIONS
-version: 3
+# VERSION 4 (2026-12-26, FRAGMENT-ISSUES row 5b-2341, issue #2121): an elevation
+# marker with no view on it is no longer left behind. slotCount below 1 is
+# refused before anything is placed, and when Revit refuses every slot the
+# marker is taken back. The proof below is version 3's; the C# moved, so DRAFT
+# until run.
+version: 4
 source: OFFICIAL
 risk: MODIFY
 
@@ -116,6 +121,12 @@ contract:
       # 5b-1505): the reply prints it every time it repeats in a batch.
       role: refusal
       type: IList<string>
+
+proof-held: >
+  the proof below is version 3's and is kept as the record. Version 4 leaves no
+  empty marker behind, so its C# moved. It is DRAFT until a room with four
+  elevations, and slotCount 0 in the same room, are each run in Revit -
+  FRAGMENT-ISSUES row 5b-2341, issue #2121 (D-30).
 
 proof:
   date: '2026-12-04'

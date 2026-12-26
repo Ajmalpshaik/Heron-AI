@@ -12,9 +12,16 @@ capability: REPORT_SPACE_ENVELOPE
 # VERSION 2 (2026-12-21): on Revit 2026 and 2027 a Space's zone is also looked
 # for among the system-zones (GenericZone), where Space.Zone names none or only
 # the Default zone. 2020 to 2025 read as version 1. DRAFT until it is run.
-version: 2
+version: 3
 source: OFFICIAL
 risk: READ
+
+# VERSION 3 (2026-12-26) - THE ROOM NUMBER IS SAID ONCE IN THE FINDINGS.
+# Revit's Name for a Space holds its number too, so a finding said 'Space 101
+# Office 101'. takeoffJson is unchanged on purpose: the loads take the number
+# off the end of its `name` to match a Space to its profile, and a name
+# without one, 'Plant Room 2', would lose its own 2. FRAGMENT-ISSUES row
+# 5b-2340, issue #2122.
 
 purpose: >
   Reads the take-off a building's heating and cooling loads are calculated

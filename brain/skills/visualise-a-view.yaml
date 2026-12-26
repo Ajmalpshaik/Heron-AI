@@ -87,7 +87,7 @@ purpose: |
 
   STAGE 1 - THE CAMERA
   1. A good picture starts with where the eye stands.
-     -> FRAME_ELEMENTS_IN_CAMERA (PROVEN) sets the whole camera in one call
+     -> FRAME_ELEMENTS_IN_CAMERA (DRAFT) sets the whole camera in one call
         from a named SHOT on the selection - the building's walls, a room, a
         unit - and each shot's starting values are on its card (version 3,
         D-33). Pick the shot from the modeller's words, and pass only what
@@ -166,7 +166,7 @@ purpose: |
        -> LIST_MATERIALS (DRAFT, a read) withAllTabs gives every tab of them, and
           withLibraryAppearances the appearance names this PC's library
           holds;
-       -> REPORT_MATERIAL_TAKEOFF (PROVEN)'s `materials` reads the material
+       -> REPORT_MATERIAL_TAKEOFF (DRAFT)'s `materials` reads the material
           of a selection.
      * Give each an appearance:
        -> SET_MATERIAL_APPEARANCE (PROVEN): a library asset by its exact

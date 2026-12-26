@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-ELE-010
 heron-step: 14
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,9 +9,15 @@ semantic-identity: "move each element until it meets whatever is in the directio
 kind: action
 domain: revit.geometry
 capability: MOVE_TO_RAY_HIT
-version: 1
+version: 2
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 2 (2026-12-26) - AN ELEMENT ALREADY ON ITS SURFACE STAYS THERE.
+# FRAGMENT-ISSUES row 5b-2337, issue #2120: a surface at distance 0 was dropped,
+# so a second run sent a terminal on its ceiling through to the slab above. It
+# is left alone and named in `alreadyThere`. What it is leaving - the floor
+# under it, sent up - is still passed over.
 
 purpose: >
   Fires one ray out of each element and moves it to whatever the ray meets,
@@ -50,6 +56,11 @@ contract:
     - name: snapped
       role: result
       type: int
+    - name: alreadyThere
+      # Already where the ray and the offset put it, so not moved and not
+      # counted in `snapped` (D-52).
+      role: accounting
+      type: IList<ElementId>
     - name: noHit
       # Elements whose ray met nothing within range, so it could not be
       # snapped. The evidence it looked, never a thing it found (D-52).
@@ -61,6 +72,16 @@ contract:
       # (D-52).
       role: accounting
       type: IList<ElementId>
+    - name: findings
+      # The elements on a surface with only one face, where reached and leaving
+      # look the same (version 2).
+      type: IList<string>
+
+proof-held: >
+  the proof below is version 1's and is kept as the record. Version 2 stops at a
+  surface the element is already on, so its C# moved. It is DRAFT until version
+  1's cases, the second run and the floor case are run in Revit -
+  FRAGMENT-ISSUES row 5b-2337, issue #2120 (D-30).
 
 proof:
   date: '2026-09-13'

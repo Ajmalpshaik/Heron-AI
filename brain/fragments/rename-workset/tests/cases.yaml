@@ -37,3 +37,12 @@ negative:
 
 second_route:
   - Collaborate tab, Worksets - the table shows every name
+
+# VERSION 3 (issue #2121). NOT RUN in Revit.
+positive_version_3:
+  - given: >
+      a workset renamed to a free name
+    expect: >
+      renamed true, refused null, and Collaborate, Worksets shows the new
+      name. `renamed` false here would mean the read-back sees the old name
+      inside the same transaction - stop, and record it

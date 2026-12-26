@@ -4,6 +4,10 @@
 # reads only.
 
 positive:
+  - given: a Space numbered 101 and named Office (version 2)
+    expect: >
+      its row in layoutJson has number "101" and name "Office", and a finding about it says "101 Office" - the number once
+
   - given: one L-shaped office Space selected, spaces "*"
     expect: >
       layoutJson is format 1 with one space; its outline drawn over the plan

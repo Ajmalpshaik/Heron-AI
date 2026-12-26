@@ -124,7 +124,11 @@ if (refused == null)
         // The outline is drawn flat at the level - Revit wants a horizontal
         // sketch - and its corner heights join the interior points, so the
         // surface still passes through every height given.
-        var z = level.Elevation;
+        // VERSION 2 (row 5b-2331): the level's real height in the project.
+        // Level.Elevation follows the level type's Elevation Base, so on a
+        // level measured from the Survey Point it is another number and the
+        // ground landed that far off.
+        var z = level.ProjectElevation;
         var loop = new CurveLoop();
         for (var i = 0; i < boundary.Count; i++)
         {

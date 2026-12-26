@@ -63,6 +63,7 @@ if (refusal == null)
             continue;
         }
 
+        var bubbles = 0;
         foreach (var end in wantedEnds)
         {
             bool bubble = false;
@@ -79,6 +80,7 @@ if (refusal == null)
                 }
                 continue;
             }
+            bubbles++;
             Leader existing = null;
             try { existing = datum.GetLeader(end, view); } catch { }
             if (existing != null) { alreadyHad++; continue; }
@@ -92,6 +94,11 @@ if (refusal == null)
                 lines.Add(label + ": Revit refused the elbow - " + ex.Message);
             }
         }
+        // VERSION 2 (row 5b-2341): with no bubble at either end it was left out
+        // of every count and nothing said so.
+        if (bubbles == 0 && which != "start" && which != "end")
+            lines.Add(label + ": no bubble shown at either end in this view, and Revit puts an elbow "
+                + "only where the bubble shows.");
     }
 
     doc.Regenerate();

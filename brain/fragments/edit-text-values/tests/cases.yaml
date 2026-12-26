@@ -372,7 +372,7 @@ negative:
       Sections-1" to "-4", and `nameNote` saying 4 names would have started
       with a space Revit does not keep. Version 8 answered changed 0,
       unverified 4 with all four renamed (2026-11-07,
-      4355-BHVD-3D-60A10-BL007A, Revit 2020)
+      a real project, Revit 2020)
       Second route: the four names in the Project Browser, and READ_ELEMENT_PARAMETERS
       parameterName View Name on the four
 
@@ -414,3 +414,32 @@ second_route:
   - >
     open a schedule of that parameter in Revit before and after - the column is
     the second route, and it is what a person would actually check
+
+# VERSION 13 (issue #2185). NOT RUN in Revit.
+positive_version_13:
+  - given: >
+      two types, each called "Type A", in two different loadable families;
+      field Name, mode replace, text "Type A", replacement "Standard"
+    expect: >
+      changed 2, collisions EMPTY, and both types read "Standard". Version 12
+      refused both as planned for one name
+
+  - given: >
+      one element handed in twice, field Comments holding "A", mode replace,
+      text "A", replacement "AB"
+    expect: >
+      changed 1 and the value reads "AB", not "ABB"
+
+  - given: >
+      one level handed in twice; field Name, mode replace, renameViews left out
+    expect: >
+      REFUSED asking for renameViews, saying 1 level would be renamed and
+      listing it once. Version 12 said 2 and listed it twice
+
+negative_version_13:
+  - given: >
+      two types of ONE family, "Pump" and "Pump old"; field Name, mode
+      replace, text " old", replacement (nothing)
+    expect: >
+      REFUSED, NOTHING WAS RENAMED, `collisions` naming the type that holds
+      "Pump" already

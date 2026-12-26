@@ -57,7 +57,13 @@ capability: REPORT_CATEGORY_OVERRIDES
 # override colours a linked model that draws them. Until version 7 the short answer said
 # "nothing is overridden" of a view that coloured its linked steel.
 # `overrideList` and `overriddenCategories` are unchanged. DRAFT until it is run.
-version: 8
+#
+# VERSION 9 (2026-12-26, issue #2184): a VIEW TEMPLATE named in `view` is read.
+# Version 8 stopped with Revit's own error, because it walked the elements the
+# view draws and a template draws none. Of a template every row of its
+# Visibility/Graphics is looked at, and the parts counted from drawn elements
+# say they do not apply. A view is read as before. DRAFT until it is run.
+version: 9
 source: OFFICIAL
 risk: READ
 
@@ -216,6 +222,12 @@ contract:
 # which version 2 still answers exactly the same way, but the implementation
 # changed and the fingerprint below no longer matches it. NEEDS-CHECKING Group
 # ED is the run that replaces it.
+proof-held: >
+  the proof below is version 1's and is kept as the record; no version since has
+  been run. Version 9 also reads a view template named in `view`. It is DRAFT
+  until a template that overrides a category, and the view that follows it, are
+  each read in Revit - issue #2184 (D-30).
+
 proof:
   date: '2026-12-03'
   by: Ajmal PS

@@ -6,6 +6,15 @@ positive:
       a toposolid read back, sloping 1.5 m across with a 2.5 m hump in the
       middle
 
+  - given: >
+      VERSION 2 (row 5b-2331) - a project whose survey point stands 100 m below its
+      internal origin, Level 1 of a type with Elevation Base Survey Point, and the first
+      case's outline
+    expect: >
+      the toposolid at the same project height as on a level of Elevation Base Project
+      Base Point: its bottom corners at Level 1 in a section. Version 1 drew the outline
+      100 m off. NOT RUN
+
 negative:
   - given: boundaryMm with two points
     expect: >

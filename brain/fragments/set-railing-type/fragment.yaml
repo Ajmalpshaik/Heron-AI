@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-ELE-010
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,9 +9,14 @@ semantic-identity: "set up a railing type - its top rail, handrail, heights and 
 kind: action
 domain: revit.elements
 capability: SET_RAILING_TYPE
-version: 3
+version: 4
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 4 (2026-12-26) - When Revit stops with an error on one value, what was
+# set before it, and the copy made for `duplicateAs`, are taken back; version 3
+# left them (row 5b-2341). A value Revit took and that reads back otherwise is
+# still kept and said to be NOT AS ASKED, as in version 3.
 
 # WHY IT IS BUILT THIS WAY - comments, not `purpose`, because `purpose` is
 # searched and long text pulls other sentences here.
@@ -122,6 +127,11 @@ contract:
       type: string
     - name: findings
       type: IList<string>
+
+proof-held: >
+  the proof below is version 3's and is kept as the record. Version 4 takes
+  everything back when Revit refuses one value, so its C# moved. It is DRAFT
+  until one type set and one refused are run in Revit (D-30).
 
 proof:
   date: '2026-11-14'

@@ -68,7 +68,7 @@ purpose: |
        -> SHAPE_WALL_TOPS_TO_ROOF (PROVEN).
        Or the wall tops attached to the roof as Attach Top/Base does (Revit
        2025 on).
-       -> ATTACH_WALLS (PROVEN).
+       -> ATTACH_WALLS (DRAFT).
      * Where ONE ROOF has to meet ANOTHER and the roof to extend is a roof by
        extrusion - or, from Revit 2022, a roof by footprint whose gable end
        (a line that defines no slope) faces the other roof: rays cast from

@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-SYS-030
 heron-step: 14
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -16,9 +16,16 @@ capability: REPORT_MEP_PRESSURE_DROP
 # when that system passed one over. It was PROVEN at version 2; that proof
 # stays below as the record, and the card is DRAFT until its NEEDS-CHECKING
 # check runs and is signed (D-30).
-version: 3
+version: 4
 source: OFFICIAL
 risk: READ
+
+# VERSION 4 (2026-12-26) - A READ THAT FAILED IS NOT A ZERO. A section whose
+# figures Revit would not give was a row of zeros and was not counted, a
+# system whose section count failed was called UNCALCULATED, and a critical
+# path that failed was a loss of 0. Each is now said and counted, in a link
+# too. An answer where everything was read is word for word version 3's.
+# FRAGMENT-ISSUES row 5b-2340, issue #2122.
 
 purpose: >
   Reads the pressure loss Revit has ALREADY CALCULATED for each duct or pipe
@@ -89,6 +96,12 @@ contract:
       source: request
       optional: true
   provides:
+    - name: systemsNotRead
+      # VERSION 4. Systems whose section count Revit would not give, named with
+      # its reason. Not `uncalculated`, which is Revit saying there is nothing
+      # calculated. Empty when every system answered.
+      role: accounting
+      type: IList<string>
     - name: findings
       type: IList<string>
     - name: systemsCalculated
@@ -121,11 +134,18 @@ contract:
       type: IList<string>
     - name: skippedSections
       # VERSION 3 (D-64). Sections of this model's calculated systems that
-      # Revit would not give by their index, so they are in neither the rows
+      # Revit would not give by their index, or (version 4) whose figures it
+      # would not give, so they are in neither the rows
       # nor the critical-path total. Always carried; a line under the system
       # names it only when that system passed one over.
       role: accounting
       type: int
+
+proof-held: >
+  the proof below is version 3's and is kept as the record. Version 4 moved the
+  C#: a section, a system or a critical path that would not be read is said and
+  counted, never a zero. It is DRAFT until version 3's cases are run again in
+  Revit on version 4 - FRAGMENT-ISSUES row 5b-2340, issue #2122 (D-30).
 
 proof:
   date: '2026-11-26'

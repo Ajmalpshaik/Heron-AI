@@ -92,7 +92,7 @@ purpose: |
      FAIL.
      -> revit_sprinkler_layout, with the rooms selected in Revit and the
         modeller's answers in `inputs`: it reads the rooms
-        (REPORT_SPRINKLER_LAYOUT_SPACES, PROVEN, which changes nothing),
+        (REPORT_SPRINKLER_LAYOUT_SPACES, DRAFT, which changes nothing),
         lays each out and opens the Sprinkler Layout panel in the Heron
         Companion. A room whose layout fails, that already has heads, or that
         is bounded by separation lines is shown and NOT placed. Placing is

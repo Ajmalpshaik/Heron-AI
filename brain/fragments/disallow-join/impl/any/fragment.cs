@@ -1,6 +1,6 @@
 // NOT STANDALONE. Assumes `doc`, `elements`, `whichEnd` and `allowJoin` are in
-// scope, and leaves `changed`, `wasPinned`, `unsupported` and `refused`
-// behind.
+// scope, and leaves `changed`, `wasPinned`, `unsupported`, `refused` and
+// `refusedWhy` behind.
 //
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16).
 //
@@ -30,19 +30,28 @@
 //
 // Each end is asked afterwards whether the join is allowed, and only a state
 // that actually matches what was asked for counts as changed.
+//
+// VERSION 2 (row 5b-2341) - AN END IT DOES NOT KNOW IS REFUSED. Any other word
+// was taken as both ends, so "left" changed the far corner too. Empty is still
+// both, as it was. Every id in `refused` has its reason in `refusedWhy`, and a
+// pin that would not go back on is said there too.
 
 int changed = 0;
 var wasPinned = new List<ElementId>();
 var unsupported = new List<ElementId>();
 var refused = new List<ElementId>();
 
+var reasons = new List<string>();
 string ends = (whichEnd ?? "").Trim().ToLowerInvariant();
+bool knownEnd = ends == "" || ends == "both" || ends == "both ends" || ends == "start" || ends == "end";
+if (!knownEnd) reasons.Add("\"" + whichEnd + "\" is not start, end or both, so NOTHING WAS CHANGED");
 bool doStart = ends != "end";
 bool doFinish = ends != "start";
 
 foreach (var element in elements)
 {
     if (element == null) continue;
+    if (!knownEnd) { refused.Add(element.Id); continue; }
 
     var wall = element as Wall;
     var framing = element as FamilyInstance;
@@ -65,10 +74,20 @@ foreach (var element in elements)
     {
         wasPinned.Add(element.Id);
         try { element.Pinned = false; }
-        catch { refused.Add(element.Id); continue; }
+        catch (Exception ex)
+        {
+            refused.Add(element.Id);
+            reasons.Add(element.Id + ": it is pinned and Revit would not unpin it - " + ex.Message);
+            continue;
+        }
     }
 
     bool everyEndTook = true;
+    Action<int, string> endFailed = (end, why) =>
+    {
+        everyEndTook = false;
+        reasons.Add(element.Id + " at its " + (end == 0 ? "start" : "end") + ": " + why);
+    };
 
     for (int end = 0; end <= 1; end++)
     {
@@ -88,7 +107,7 @@ foreach (var element in elements)
                 else StructuralFramingUtils.DisallowJoinAtEnd(framing, end);
             }
         }
-        catch { everyEndTook = false; continue; }
+        catch (Exception ex) { endFailed(end, "Revit refused - " + ex.Message); continue; }
 
         // What the model says now, not what was asked for.
         bool allowedNow = true;
@@ -98,18 +117,21 @@ foreach (var element in elements)
                 ? WallUtils.IsWallJoinAllowedAtEnd(wall, end)
                 : StructuralFramingUtils.IsJoinAllowedAtEnd(framing, end);
         }
-        catch { everyEndTook = false; continue; }
+        catch (Exception ex) { endFailed(end, "the join could not be read back - " + ex.Message); continue; }
 
-        if (allowedNow != allowJoin) everyEndTook = false;
+        if (allowedNow != allowJoin) endFailed(end, "Revit took the change and the join still reads as it was");
     }
 
     // Back as it was found. A pin is somebody's decision and this is not the
     // fragment that revisits it.
     if (pinned)
     {
-        try { element.Pinned = true; } catch { }
+        try { element.Pinned = true; }
+        catch (Exception ex) { reasons.Add(element.Id + ": it was pinned before and Revit would not pin it again - " + ex.Message); }
     }
 
     if (everyEndTook) changed++;
     else refused.Add(element.Id);
 }
+
+var refusedWhy = string.Join("  ||  ", reasons);

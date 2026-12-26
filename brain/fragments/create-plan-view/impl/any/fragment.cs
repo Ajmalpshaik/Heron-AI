@@ -20,6 +20,12 @@
 // template has none. It is asked before floor, because "structural plan"
 // also says "plan". A floor or ceiling kind runs as version 1.
 //
+// VERSION 3 (2026-12-26, row 5b-2334, issue #2119) - AN AREA PLAN AND A SITE
+// PLAN ARE REFUSED, NOT MADE AS A FLOOR PLAN. Both say "plan", and "plan" alone
+// is read as a floor plan. An area plan is another tool's, CREATE_AREA_PLAN;
+// Revit has no site plan kind at all - its own Site view is a floor plan. A
+// kind that also says floor, ceiling or structural is read as before.
+//
 // THIS DOES NOT CHECK WHETHER A PLAN ALREADY EXISTS. Revit's own Plan Views
 // dialog hides levels that already have one, which reads like a rule and is
 // not: the API creates a second happily, and a second plan on a level is a
@@ -36,7 +42,22 @@ var wantStructural = kind.Contains("structur");
 var wantCeiling = !wantStructural && (kind.Contains("ceiling") || kind.Contains("rcp"));
 var wantFloor = !wantStructural && (kind.Contains("floor") || kind.Contains("plan") && !wantCeiling);
 
-if (!wantCeiling && !wantFloor && !wantStructural)
+// VERSION 3: said with no other kind beside it.
+var saysAKind = wantStructural || wantCeiling || kind.Contains("floor");
+var wantArea = !saysAKind && kind.Contains("area");
+var wantSite = !saysAKind && !wantArea && kind.Contains("site");
+
+if (wantArea)
+{
+    refused = "an area plan is made from an area scheme, and CREATE_AREA_PLAN makes it. This makes a floor plan, a "
+            + "reflected ceiling plan or a structural plan, so nothing was made";
+}
+else if (wantSite)
+{
+    refused = "Revit has no site plan kind of its own - its Site view is a floor plan with a wide view range. Say "
+            + "\"floor plan\" for the level the site is on. Nothing was made";
+}
+else if (!wantCeiling && !wantFloor && !wantStructural)
 {
     refused = "say which plan - a floor plan, a reflected ceiling plan or a structural plan. "
             + "They are different drawings and an RCP looks upward";

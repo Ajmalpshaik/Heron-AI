@@ -40,5 +40,13 @@ negative:
       refused, naming the railing types there are; nothing changed;
       changedTypeId "(null)" - version 3's result is empty when refused
 
+  - given: >
+      VERSION 4 (row 5b-2341) - a railing type with no handrail, duplicateAs "ABC
+      Guard", topRailHeightMm 1100, handrailHeightMm 900
+    expect: >
+      refused - the type has no handrail to set a height on - NOTHING WAS CHANGED, and
+      no type named "ABC Guard" in the model. Version 3 left the copy with its top rail
+      at 1100. NOT RUN
+
 second_route:
   - Revit's Type Properties of the new type - Top Rail and Handrail 1

@@ -5,6 +5,10 @@
 // sentence saying what the new type was copied from and that its
 // classification cannot change is a NOTE, not a refusal - a run that worked
 // must not read as refused (Article 27). Its words are unchanged.
+//
+// VERSION 3 (2026-12-26, row 5b-2334): an abbreviation another system type
+// already has is SET, so the warning about it is in `note` too. It stood in
+// `refused`, and a type made exactly as asked read as refused.
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16).
 //
 // THERE IS NO CREATE CALL FOR A SYSTEM TYPE ON ANY RELEASE - checked against the
@@ -91,6 +95,7 @@ else
             try { classification = parent.SystemClassification.ToString(); }
             catch { classification = "(unreadable)"; }
 
+            string clashNote = null;
             if (copy != null && !string.IsNullOrWhiteSpace(abbreviation))
             {
                 var clash = false;
@@ -103,23 +108,26 @@ else
                     }
                 }
 
-                try { copy.Abbreviation = abbreviation; }
+                var abbreviationSet = false;
+                try { copy.Abbreviation = abbreviation; abbreviationSet = true; }
                 catch (Exception ex)
                 {
                     refused.Add(string.Format("the abbreviation could not be set - {0}", ex.Message));
                 }
 
-                if (clash)
+                // Set as asked, so this is a warning and never a refusal (version 3).
+                if (clash && abbreviationSet)
                 {
-                    refused.Add(string.Format("'{0}' is ALREADY the abbreviation of another system type. "
-                        + "Revit accepts that without complaint and the two then tag identically on "
-                        + "every drawing", abbreviation));
+                    clashNote = string.Format("'{0}' was set, and it is ALREADY the abbreviation of another "
+                        + "system type. Revit accepts that without complaint and the two then tag "
+                        + "identically on every drawing", abbreviation);
                 }
             }
 
             note = string.Format("'{0}' was copied from '{1}' and is classified {2}. That "
                 + "classification came from the parent and CANNOT be changed - if it is wrong, delete "
                 + "this and copy from a type of the right kind", newName, parent.Name, classification);
+            if (clashNote != null) note += ". " + clashNote;
         }
         catch (Exception ex)
         {

@@ -2502,8 +2502,10 @@ come from `gh api repos/OWNER/NAME/pulls?state=open` - the REST call, because `g
 Claude Code cloud session refuses that (HTTP 403, measured) - with the repository named, never inferred from a
 folder: one whose head is a branch already read labels that branch with its number, and one from a fork is
 fetched as `refs/pull/N/head`. The worktrees come from `git worktree list --porcelain`, each path read as the
-rest of its line, spaces and all, and their register files are read **from disk, saved or not, committed or
-not** - the row a session on the same PC has typed and not pushed. No gh, a gh not logged in, a remote that is
+rest of its line, spaces and all, and their register files are read **as they are there, saved or not,
+committed or not** - the row a session on the same PC has typed and not pushed. Only the files `git status`
+says differ from that worktree's HEAD are opened: opening them all took minutes on a PC with many worktrees
+(issue #2198). No gh, a gh not logged in, a remote that is
 not github.com, or a worktree whose folder is gone is **said in the report**, never guessed past, and never
 changes the exit code.
 

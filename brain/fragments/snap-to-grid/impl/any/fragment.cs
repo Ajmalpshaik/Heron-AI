@@ -1,5 +1,6 @@
 // NOT STANDALONE. Assumes `doc`, `elements`, `anchor`, `spacingX` and
-// `spacingY` are in scope; leaves `snapped`, `notPointBased` and `blocked`.
+// `spacingY` are in scope; leaves `snapped`, `notPointBased`, `blocked` and
+// `problem`.
 //
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16). Distances are internal FEET.
 //
@@ -29,10 +30,13 @@ var snapped = 0;
 var notPointBased = new List<ElementId>();
 var blocked = new List<ElementId>();
 
+string problem = null;
+
 var tolerance = 1.0 / 304.8;   // one millimetre, in feet
 
 // A grid with no spacing has no cells to snap to. Refused rather than divided
-// by: it would be a division by zero on every element.
+// by: it would be a division by zero on every element. VERSION 2 (row 5b-2341)
+// says so in `problem`; version 1 changed nothing and gave no reason.
 if (spacingX > tolerance && spacingY > tolerance)
 {
     foreach (var element in elements)
@@ -71,4 +75,11 @@ if (spacingX > tolerance && spacingY > tolerance)
         if (now == null || now.Point.DistanceTo(at) < tolerance) blocked.Add(element.Id);
         else snapped++;
     }
+}
+else
+{
+    problem = string.Format(System.Globalization.CultureInfo.InvariantCulture,
+        "The grid spacing must be more than 1 mm each way, and {0:0.###} by {1:0.###} mm was given, so "
+        + "NOTHING WAS MOVED. Give the tile size, 600 by 600.",
+        spacingX * MillimetresPerFoot, spacingY * MillimetresPerFoot);
 }

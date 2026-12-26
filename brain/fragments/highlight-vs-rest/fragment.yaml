@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-VIE-013
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,11 @@ semantic-identity: "grey everything back and bring these forward"
 kind: action
 domain: revit.views
 capability: HIGHLIGHT_VS_REST
-version: 1
+# VERSION 2 (2026-12-26, FRAGMENT-ISSUES row 5b-2338, issue #2121): handed
+# elements the view does not draw, it changes nothing and says so - version 1
+# greyed the whole view. The answer also says an override an element already had
+# is replaced. The proof below is version 1's; the C# moved, so DRAFT until run.
+version: 2
 source: OFFICIAL
 risk: MODIFY
 
@@ -71,6 +75,12 @@ contract:
       type: int
     - name: findings
       type: IList<string>
+
+proof-held: >
+  the proof below is version 1's and is kept as the record. Version 2 changes
+  nothing when none of the elements is in the view, so its C# moved. It is DRAFT
+  until a run with elements in the view, and one with none of them in it, are
+  made in Revit - FRAGMENT-ISSUES row 5b-2338, issue #2121 (D-30).
 
 proof:
   date: '2026-09-13'

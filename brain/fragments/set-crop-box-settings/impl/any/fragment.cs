@@ -1,5 +1,6 @@
 // NOT STANDALONE. Assumes `doc`, `views`, `cropActive`, `cropVisible` and
-// `annotationCrop` are in scope; leaves `changed` and `refused` behind.
+// `annotationCrop` are in scope; leaves `changed`, `refused` and `findings`
+// behind.
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16).
 //
 // THE ANNOTATION CROP IS THE HALF NOTHING ELSE COVERS AND THE ONE THAT SPOILS
@@ -17,9 +18,15 @@
 // THE ANNOTATION CROP DOES NOTHING WHILE CROPPING IS OFF - Revit ignores it. It
 // is still set if asked, and the report says so, because silence there reads as
 // the call having failed.
+//
+// VERSION 2 (2026-12-26, rows 5b-2338 and 5b-2341, issue #2121) - THAT REPORT IS
+// IN `findings`. It was in `refused`, which says a thing was NOT done, of a
+// setting that was. And a view handed in twice is set and counted once.
 
 var changed = 0;
 var refused = new List<string>();
+var findings = new List<string>();
+var seenViews = new HashSet<ElementId>();
 
 Func<string, int> wanted = flag =>
 {
@@ -48,6 +55,7 @@ else
     foreach (var view in views)
     {
         if (view == null || !view.IsValidObject) continue;
+        if (!seenViews.Add(view.Id)) continue;
 
         if (view.IsTemplate)
         {
@@ -96,7 +104,7 @@ else
                     var croppingOn = wantCrop == 1 || (wantCrop == -1 && view.CropBoxActive);
                     if (wantAnnotation == 1 && !croppingOn)
                     {
-                        refused.Add(string.Format("'{0}': the annotation crop was set, but cropping is "
+                        findings.Add(string.Format("'{0}': the annotation crop was set, but cropping is "
                             + "OFF on this view so Revit ignores it. Turn cropping on for it to bite",
                             view.Name));
                     }

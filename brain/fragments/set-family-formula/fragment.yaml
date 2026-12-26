@@ -53,7 +53,16 @@ capability: SET_FAMILY_FORMULA
 # afterwards, holds one; 0 on a clear, a refusal or nothing to do. `cleared`
 # stays the clear path's result. FRAGMENT-ISSUES row 5b-2009, issue #1322.
 # Nothing else changed.
-version: 5
+#
+# VERSION 6 (2026-12-26, issues #2155 and #2156), still DRAFT. A YES/NO STILL
+# HOLDING THE OLD ANSWER of its formula is said first in `findings`, with what
+# uses it - seen on Revit 2024, "Kit Number > 0.5" reading No beside a Kit
+# Number of 1. Only a formula of one Number or Integer parameter, one sign and
+# one plain number is judged; it is said, never put right here. And A REFUSED
+# size_lookup says what its table and column are beside the parameter, where
+# version 5 spoke of names and loops only. What is set, and how, is unchanged.
+# COMPILED, NOT RUN IN ANY REVIT.
+version: 6
 source: OFFICIAL
 risk: MODIFY
 

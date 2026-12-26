@@ -1,4 +1,11 @@
 positive:
+  # Issue #2183, 2026-12-26. NOT RUN.
+  - given: 60 elements selected and maxRows left out
+    expect: >
+      it runs; 50 rows listed, "10 more measured but not listed" said, and the
+      COMBINED box over all 60 - the same answer as maxRows 50. Asking for
+      maxRows is the failure
+
   - given: one 400 x 250 duct running along project X
     expect: >
       a box roughly 250 mm deep and 400 wide plus insulation - measured against

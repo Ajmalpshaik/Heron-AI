@@ -84,6 +84,11 @@ WHAT IT PROVES
       retrieval never offers. The successor is followed along `superseded-by`
       to a live card; a retired card's own rows are its record and not read.
 
+  19. TWO CHECKS STARTED TOGETHER ON ONE EMPTY STORE BUILD IT ONCE. Issue
+      #2217: each cleared the rows the other was writing, and the second
+      exited 2 saying the library was at fault. It waits now, and one that
+      waits too long says another check is building.
+
 WHAT IT DOES NOT PROVE
   Anything about the routing result itself. That part of the checker is a
   REPORT - it exits 0 whatever collisions it finds, because a collision is a
@@ -103,8 +108,10 @@ import io
 import os
 import re
 import shutil
+import subprocess
 import sys
 import tempfile
+import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "brain"))
@@ -289,6 +296,114 @@ def _guarded_run(env, source=_UNSET, on_main=None, refusal=None):
             else:
                 os.environ[key] = value
     return code, said.getvalue()
+
+
+# Another check, stopped in the middle of its build: the store cleared and two
+# rows back, which is what a second reader sees while rebuild() is running.
+# It says where it is by making a file, and goes on 5 seconds later.
+OTHER_CHECK = """
+import contextlib, importlib.util, io, os, sys, time
+root, home = sys.argv[1:3]
+sys.path.insert(0, os.path.join(root, "brain"))
+spec = importlib.util.spec_from_file_location(
+    "other_check", os.path.join(root, "tools", "check-routing.py"))
+CR = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(CR)
+import heron_fragment as FRAG
+import heron_scope as SCOPE
+whole = SCOPE.rebuild
+def half_then_whole():
+    store = SCOPE.open_scope(SCOPE.GLOBAL)
+    store.execute("DELETE FROM fragments")
+    for frag in list(FRAG.load_all()[0].values())[:2]:
+        store.put_fragment(frag)
+    store.close()
+    open(os.path.join(home, "half"), "w").close()
+    time.sleep(5)
+    return whole()
+SCOPE.rebuild = half_then_whole
+store = CR.store_for_this_tree("test")
+sys.exit(0 if store is not None else 2)
+"""
+
+
+def two_checks_at_once():
+    """Issue #2217, with the overlap planted rather than hoped for."""
+    print("19. TWO CHECKS ON ONE EMPTY STORE BUILD IT ONCE (issue #2217)")
+    import heron_scope as SCOPE
+    home = tempfile.mkdtemp(prefix="heron-cr-")
+    was = os.environ.get("HERON_KNOWLEDGE")
+    os.environ["HERON_KNOWLEDGE"] = home
+    whole, built = SCOPE.rebuild, []
+
+    def counted(*args, **kw):
+        built.append(1)
+        return whole(*args, **kw)
+
+    try:
+        other = subprocess.Popen([sys.executable, "-c", OTHER_CHECK, ROOT, home],
+                                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        try:
+            end = time.time() + 120
+            while (not os.path.exists(os.path.join(home, "half"))
+                   and other.poll() is None and time.time() < end):
+                time.sleep(0.05)
+            check(os.path.exists(os.path.join(home, "half")),
+                  "the other check is half-way through its build")
+            SCOPE.rebuild = counted
+            with _Captured() as heard, contextlib.redirect_stdout(io.StringIO()) as said:
+                store = CR.store_for_this_tree("test of two at once")
+            held = store.count() if store is not None else 0
+            if store is not None:
+                store.close()
+        finally:
+            SCOPE.rebuild = whole
+            try:
+                told = other.communicate(timeout=300)[0].decode("utf-8", "replace")
+            except subprocess.TimeoutExpired:
+                other.kill()
+                told = other.communicate()[0].decode("utf-8", "replace") + " (stopped after 300 s)"
+        check(not built, "the second waits for that build, and starts none of its "
+              "own over it (%d started)" % len(built))
+        check("another check is building" in heard.text(), "and says it is waiting")
+        check(held == len(CR.ids_on_disk()), "and then has every card (%d of %d) %s"
+              % (held, len(CR.ids_on_disk()), said.getvalue().strip()))
+        check(other.returncode == 0, "and the first finishes too (exit %s) %s"
+              % (other.returncode, told.strip()[-200:]))
+
+        alone = getattr(CR, "one_build_at_a_time", None)
+        check(alone is not None, "a check can hold the build for itself")
+        if alone is not None:
+            limit, CR.WAIT_FOR_BUILD_S = CR.WAIT_FOR_BUILD_S, 0.2
+            try:
+                with alone(home) as mine, _Captured() as heard:
+                    store = CR.store_for_this_tree("test of two at once")
+            finally:
+                CR.WAIT_FOR_BUILD_S = limit
+            check(mine and store is None, "one that waited its time out answers nothing")
+            check("another check is still building" in heard.text()
+                  and "Run this\nagain" in heard.text(),
+                  "and says so and what to do, never that the library is wrong")
+            with alone(home, wait=0) as mine:
+                check(mine, "and the build is free again once the first lets go")
+            real_temp, went = tempfile.gettempdir, None
+            tempfile.gettempdir = lambda: os.path.join(home, "no such folder")
+            try:
+                with alone(home) as mine, _Captured() as heard:
+                    went = mine
+            except Exception as raised:          # noqa: BLE001 - that IS the check
+                went = "raised %s" % type(raised).__name__
+            finally:
+                tempfile.gettempdir = real_temp
+            check(went is True, "with nowhere to keep the lock a check still runs, as "
+                  "it did before there was one (%s)" % went)
+    finally:
+        if was is None:
+            os.environ.pop("HERON_KNOWLEDGE", None)
+        else:
+            os.environ["HERON_KNOWLEDGE"] = was
+        shutil.rmtree(home, ignore_errors=True)
+    print()
 
 
 def main():
@@ -1381,6 +1496,8 @@ def main():
         check(here == [], "and no card in this library that is not PROVEN names "
               "a retired capability in a message - got %r" % (here,))
     print()
+
+    two_checks_at_once()
 
     if FAILURES:
         print("FAILED - %d check(s):" % len(FAILURES))

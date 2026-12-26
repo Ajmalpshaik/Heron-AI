@@ -149,7 +149,7 @@ purpose: |
         REPORT_FAMILY_CONNECTORS (PROVEN) - how many connectors, where each
         sits, which way it points, its system, which is primary, each one's
         Angle and the parameters sizing it; REPORT_FAMILY_TABLES_IN_PROJECT
-        (PROVEN) - the table's columns and units; REPORT_FAMILY_FORMS
+        (DRAFT) - the table's columns and units; REPORT_FAMILY_FORMS
         (PROVEN).
      * Where this method and that family disagree on a point marked UNSURE in
        docs/43 §10 - how many connectors a tap has, a lateral's branch Angle -
@@ -205,7 +205,7 @@ purpose: |
      -> WRITE_FAMILY_SIZE_TABLE (DRAFT) imports the modeller's CSV - headers
         "Name##LENGTH##MILLIMETERS", the unit word Revit's own; a reducing
         fitting is keyed on BOTH sizes, one row per pair it is made in - and
-        REPORT_FAMILY_TABLES_IN_PROJECT (PROVEN) reads it back.
+        REPORT_FAMILY_TABLES_IN_PROJECT (DRAFT) reads it back.
      -> SET_FAMILY_FORMULA (DRAFT): size_lookup(Lookup Table Name, "Column",
         default, Nominal Diameter) for each size the table drives - the
         outside diameter, the socket length, the centre-to-end.
@@ -394,7 +394,7 @@ purpose: |
      -> CHECK_FAMILY_SIZE_TABLES (PROVEN): every size_lookup finds its table,
         its column and a row. A key that is an instance parameter - a
         fitting's Nominal Diameter - is reported ROWS NOT CHECKED, so
-        REPORT_FAMILY_TABLES_IN_PROJECT (PROVEN) is read against the sizes the
+        REPORT_FAMILY_TABLES_IN_PROJECT (DRAFT) is read against the sizes the
         modeller's pipe or duct segment comes in, and the sizes with no row
         are listed: those fall to the default.
   3. Read the forms back and look at it.
@@ -439,7 +439,7 @@ purpose: |
         open, and REPORT_CONNECTORS (DRAFT) on a placed fitting shows its
         sizes taken from the run.
   4. A project already holding many fittings.
-     -> REPORT_FAMILY_TABLES_IN_PROJECT (PROVEN) reads every fitting's table
+     -> REPORT_FAMILY_TABLES_IN_PROJECT (DRAFT) reads every fitting's table
         in one pass; FIT_MEP_JOINTS (PROVEN) fits the joints a run was drawn
         without.
   5. BY HAND, BECAUSE NO HERON TOOL SETS IT - each said at this stage, never
@@ -454,7 +454,7 @@ purpose: |
   family-creation Stage 13 holds, its SAVE RULE above all: SAVE_DOCUMENT
   (PROVEN, Publish), then the file's time checked - and saved BEFORE Stage
   12's load, which reads the file. Many types: REPORT_FAMILY_TYPE_CATALOG
-  (PROVEN).
+  (DRAFT).
 
   WHEN A FITTING FAILS IN A RUN
   The symptom, its usual cause, and the read that shows it:
