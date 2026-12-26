@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-EXP-018
 heron-step: 14
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,9 +9,15 @@ semantic-identity: "how much of each material is in these elements"
 kind: action
 domain: revit.document
 capability: REPORT_MATERIAL_TAKEOFF
-version: 4
+version: 5
 source: OFFICIAL
 risk: READ
+
+# VERSION 5 (2026-12-26) - AN UNKNOWN WAY TO GROUP IS SAID. Any word but
+# category or type was grouped by material in silence. It still is, and the
+# finding now says so and names the three ways. A material, area or volume
+# Revit would not give is also said, in `notRead`, and no longer read as 0 or
+# as no material. FRAGMENT-ISSUES row 5b-2340, issue #2122.
 
 # VERSION 4 (2026-11-11) - A FACTOR NAME TWO PARAMETERS SHARE IS NEVER READ,
 # and back to DRAFT. Version 3 was PROVEN on 2026-11-02 (the proof block
@@ -103,7 +109,8 @@ contract:
       source: request
       optional: true
       absent: none
-    # VERSION 3. "material", "category" or "type"; left out, material.
+    # VERSION 3. "material", "category" or "type"; left out, material. VERSION
+    # 5: any other word is still grouped by material, and the finding says so.
     - name: groupBy
       type: string
       source: request
@@ -190,10 +197,22 @@ contract:
       # (D-52). Counted only when a factor was named.
       role: accounting
       type: int
+    - name: notRead
+      # VERSION 5. Elements with a material, an area or a volume Revit would not
+      # give. In neither `noMaterial` nor `elementsWithNoMaterial`, and the
+      # totals may be short of them; `findings` says the first.
+      role: accounting
+      type: IList<ElementId>
     - name: findings
       # VERSION 3. The totals in words - the carbon, the materials with no
       # factor, and what was taken off.
       type: IList<string>
+
+proof-held: >
+  the proof below is version 4's and is kept as the record. Version 5 moved the
+  C#: an unknown word to group by is said, and so is a material, area or volume
+  that would not be read. It is DRAFT until version 4's cases are run again in
+  Revit on version 5 - FRAGMENT-ISSUES row 5b-2340, issue #2122 (D-30).
 
 proof:
   date: '2026-11-13'
