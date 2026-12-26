@@ -66,7 +66,8 @@ contract:
     - name: bothOut
       # A joint with two connectors both pushing out. THE CONTRADICTION THIS
       # FRAGMENT EXISTS TO FIND - it matches the bookkeeping shape and is the
-      # ANSWER. A `both*` name is a question, not a verdict.
+      # ANSWER. A `both*` name is a question, not a verdict. A second joint
+      # between the same two elements says it is another one (version 2).
       role: result
       type: IList<string>
     - name: bothIn

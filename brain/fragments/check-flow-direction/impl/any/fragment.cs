@@ -43,6 +43,11 @@ int bidirectionalSkipped = 0;
 // connector visits, and not pairs of elements.
 var seen = new HashSet<string>();
 
+// One line for each bad joint. A second joint between the same two elements is
+// told from the first, so it does not read as one joint listed twice.
+Action<List<string>, string> name = (list, pair) =>
+    list.Add(list.Contains(pair) ? pair + " (another joint between the same two)" : pair);
+
 Func<Element, ConnectorSet> connectorsOf = element =>
 {
     try
@@ -101,8 +106,8 @@ foreach (var element in elements)
 
             jointsChecked++;
 
-            if (mine == FlowDirectionType.Out && theirs == FlowDirectionType.Out) bothOut.Add(key);
-            else if (mine == FlowDirectionType.In && theirs == FlowDirectionType.In) bothIn.Add(key);
+            if (mine == FlowDirectionType.Out && theirs == FlowDirectionType.Out) name(bothOut, key);
+            else if (mine == FlowDirectionType.In && theirs == FlowDirectionType.In) name(bothIn, key);
         }
     }
 }
