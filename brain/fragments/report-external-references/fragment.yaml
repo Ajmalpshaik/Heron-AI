@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-EXP-018
 heron-step: 14
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,10 @@ semantic-identity: "every file this model needs, and whether Revit can find it r
 kind: action
 domain: revit.document
 capability: REPORT_EXTERNAL_REFERENCES
-version: 1
+# Version 2 (2026-12-26, row 5b-2340) changed impl/: a file Revit would not
+# read is named in `notRead` with Revit's own words. It was passed over, so a
+# list short by one read as the whole list.
+version: 2
 source: OFFICIAL
 risk: READ
 
@@ -86,6 +89,23 @@ contract:
       # anybody has to go looking for a file.
       role: result
       type: IList<ElementId>
+    - name: notRead
+      # Each external file, or one fact about it, that Revit would not give, by
+      # id, name and Revit's own words. Not a missing file: nobody knows yet.
+      role: accounting
+      type: IList<string>
+    - name: stateNotRead
+      # How many of those could not be asked whether they are loaded or found,
+      # so `unloaded` and `unresolved` are short by up to this many. A path or a
+      # kind that would not read is not one of them.
+      role: accounting
+      type: int
+
+proof-held: >
+  the proof below is version 1's and is kept as the record. Version 2 moved the
+  C#: what Revit would not read is named and counted. It is DRAFT until
+  version 1's cases and the unread one in tests/cases.yaml are run in Revit on
+  version 2 (row 5b-2340, D-30).
 
 proof:
   date: '2026-09-13'

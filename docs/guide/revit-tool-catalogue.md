@@ -6,7 +6,7 @@
 
 **Every tool Heron has for Revit, by job** - what each one does, how you reach it, what it needs, what you get, and on which Revit releases it is built and proved. It is written by a script from Heron's own tool cards, so no count or status on these pages is typed by a person.
 
-Heron holds **640 live tools**: **401 are proved**, and 239 are not proved yet but run in a chat as a proved one does - a status is a label (D-249). 138 retired tools are left out - each one's card names the tool that replaced it.
+Heron holds **640 live tools**: **400 are proved**, and 240 are not proved yet but run in a chat as a proved one does - a status is a label (D-249). 138 retired tools are left out - each one's card names the tool that replaced it.
 
 ## How you reach a tool
 
@@ -74,7 +74,7 @@ Heron starts with every switch off, so it only reads until you turn **Changes** 
 | [Rooms, spaces and areas](tool-catalogue/rooms.md) | 10 | 7 | 3 | 0 |
 | [Schedules](tool-catalogue/schedules.md) | 12 | 8 | 4 | 0 |
 | [Sheets and title blocks](tool-catalogue/sheets.md) | 30 | 24 | 6 | 0 |
-| [The project and its settings](tool-catalogue/project.md) | 46 | 23 | 23 | 0 |
+| [The project and its settings](tool-catalogue/project.md) | 46 | 22 | 24 | 0 |
 | [Views and visibility](tool-catalogue/views.md) | 91 | 56 | 35 | 0 |
 
 ## Keeping this page true
