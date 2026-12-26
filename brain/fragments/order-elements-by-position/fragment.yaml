@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-ELE-010
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,9 +9,15 @@ semantic-identity: "put these in order by where they are - left to right, readin
 kind: filter
 domain: revit.selection
 capability: ORDER_ELEMENTS_BY_POSITION
-version: 1
+version: 2
 source: OFFICIAL
 risk: READ
+
+# VERSION 2 (2026-12-26) - ROWS ARE FOUND FROM THE ELEMENTS. FRAGMENT-ISSUES row
+# 5b-2342, issue #2122: version 1 cut the plan at every whole rowMm from the
+# model's origin, so two lights 5 mm apart could be two rows and the numbering
+# jumped. A row starts at its first element now. A full circle is placed by its
+# centre; version 1 stopped on it.
 
 # WHY IT IS BUILT THIS WAY - comments, not `purpose`, because `purpose` is
 # searched and long text pulls other sentences here.
@@ -45,7 +51,7 @@ contract:
     - name: order
       type: string
       source: request
-    # Rows closer than this are one row; 0 means 1000.
+    # Closer than this to the first element of a row is that row; 0 means 1000.
     - name: rowMm
       type: double
       source: request
@@ -70,6 +76,12 @@ contract:
       # still describes the code and the card stays PROVEN.
       role: accounting
       type: IList<ElementId>
+
+proof-held: >
+  the proof below is version 1's and is kept as the record. Version 2 finds the
+  rows from the elements, so its C# moved. It is DRAFT until version 1's cases
+  and the version 2 cases are run in Revit - FRAGMENT-ISSUES row 5b-2342, issue
+  #2122 (D-30).
 
 proof:
   date: '2026-10-18'

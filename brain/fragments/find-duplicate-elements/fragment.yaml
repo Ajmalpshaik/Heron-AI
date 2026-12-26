@@ -1,6 +1,6 @@
 heron-agent: HERON-QA-BIM-011
 heron-step: 15
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,9 +9,30 @@ semantic-identity: "which of these are the same thing placed twice in the same s
 kind: filter
 domain: revit.qa
 capability: FIND_DUPLICATE_ELEMENTS
-version: 1
+version: 2
 source: OFFICIAL
 risk: READ
+
+# VERSION 2 (2026-12-26) - THE MIDDLE OF THE CURVE, NOT OF ITS TWO ENDS.
+# FRAGMENT-ISSUES row 5b-2342, issue #2122: version 1 placed a curve half-way
+# between its ends. A full circle has none, so one stopped the whole check; and
+# the two halves of a ring share that point, so they read as one thing twice. A
+# full circle or ellipse is placed by its centre.
+#
+# AND ONE TYPE AT ONE POINT IS NOT YET ONE THING TWICE. Version 1 asked nothing
+# more, so two pipes crossing at their middles, a long and a short one with the
+# same middle, and the title blocks of two sheets were "duplicates" - in the
+# list people delete from. The line (either way round), size, turn, flips,
+# level, host, phase, design option, view, line style and system are compared
+# now, and of a wall where its body stands and what sits in it. A pair that
+# differs is said in `findings`; `notCompared` names what Revit would not give.
+# Every pair is asked, not only those with the first in a cell.
+#
+# A PART OF SOMETHING IS NEVER HANDED ON - a nested family, a member of a group,
+# an assembly or a stacked wall - only named. THE ONE KEPT is the one with most
+# to lose (connected ends, what is hosted on it, tags), else the oldest, and an
+# extra that has any of those is named first of all. OVER 500 MM IS REFUSED: it
+# is no longer one place, and it asks everything about everything.
 
 purpose: >
   Finds elements of the same type sitting at the same place, and hands back the
@@ -51,6 +72,20 @@ contract:
       # duplicate. The evidence it looked, never a thing it found (D-52).
       role: accounting
       type: IList<ElementId>
+    - name: notCompared
+      # VERSION 2. Elements that share a point with another of their type, and
+      # what tells the two apart was not read - a group's turn, what a tag
+      # tags, a wall's edited profile, an extent Revit would not give. Never
+      # handed on as extras, and said in `findings` (D-52, D-64).
+      role: accounting
+      type: IList<ElementId>
+
+proof-held: >
+  the proof below is version 1's and is kept as the record. Version 2 compares
+  the thing itself and not its point alone, so its C# moved - and that proof's
+  positive case, 306 tees gathered by a tolerance of 99,999 mm, is one version 2
+  must not repeat. It is DRAFT until the cases are run in Revit on version 2 -
+  FRAGMENT-ISSUES row 5b-2342, issue #2122 (D-30).
 
 proof:
   date: '2026-09-08'
@@ -88,7 +123,8 @@ compatibility-note: >
 # one can be 50 mm out and is still a duplicate; two legitimately close
 # sprinklers on a tight grid can be 100 mm apart and are not. There is no value
 # that is right without knowing the job, and picking one silently decides
-# whether real elements end up in a list somebody deletes from.
+# whether real elements end up in a list somebody deletes from. The most it
+# takes is 500 mm.
 
 # ROUTING - repeated in FIND_CLASHES and DELETE_ELEMENTS.
 #

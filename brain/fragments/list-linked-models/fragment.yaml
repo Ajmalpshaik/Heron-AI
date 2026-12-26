@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-LNK-015
 heron-step: 14
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -14,7 +14,12 @@ capability: LIST_LINKED_MODELS
 # `skippedPlacements`, not dropped, and named on the empty answer only. Its C#
 # moved, so it stays DRAFT until NEEDS-CHECKING Group PK runs, after Group OQ
 # (D-30).
-version: 3
+# VERSION 4 (2026-12-26) - A NAVISWORKS MODEL IS NOT LEFT OUT IN SILENCE.
+# FRAGMENT-ISSUES row 5b-2342, issue #2122: Revit links one as a coordination
+# model, which is not a Revit link, so this list never held it and never said so.
+# `coordinationModels` says it every time: how many, or that this Revit gives no
+# way to ask. And a link that refuses its document no longer stops the list.
+version: 4
 source: OFFICIAL
 risk: READ
 
@@ -87,6 +92,20 @@ contract:
       # the empty answer, when no file is listed.
       role: accounting
       type: int
+    - name: coordinationModels
+      # VERSION 4. The Navisworks files linked as coordination models, as text:
+      # "none", or how many are placed with name and id, or "NOT READ" and why -
+      # Revit before 2026.3 gives no way to list them. Never "none" when it
+      # could not ask. They are not Revit links and are not in `elements`.
+      role: accounting
+      type: string
+
+proof-held: >
+  the proof below is version 3's and is kept as the record. Version 4 says what
+  it knows of coordination models and lists a link that refuses its document, so
+  its C# moved. It is DRAFT until version 3's cases, and a Navisworks model on
+  Revit 2026.3 or later, are run in Revit on version 4 - FRAGMENT-ISSUES row
+  5b-2342, issue #2122 (D-30).
 
 proof:
   date: '2026-11-26'
@@ -126,6 +145,10 @@ compatibility-note: >
 
   No ElementId is built from an int, so 2024's 64-bit ids do not reach this
   code.
+
+  Version 4 looks up `CoordinationModelLinkUtils.GetAllCoordinationModelInstanceIds`
+  by name: it is new in 2026.3, so 2020 to 2026.2 have nothing to call and the
+  answer there is NOT READ.
 
 # THIS IS READ-ONLY BY DESIGN, and the agent that owns it says so: the Revit
 # Link Agent "never modifies a link's source". Loading, unloading and reloading
