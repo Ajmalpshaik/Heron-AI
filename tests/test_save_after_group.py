@@ -257,7 +257,8 @@ def addin_section():
           "the save is asked for AFTER the group's block has closed and every "
           "refusal has returned")
     tail = run_code[call_at:call_at + 600] if call_at >= 0 else ""
-    check("groupKept" in tail and "sendsOut" in tail,
+    check("sendsOut, apply, accountOfIt," in tail
+          and "var accountOfIt = new HeronTrial.After(groupKept," in run_code[threw_at:call_at],
           "and is handed whether the group was kept and whether this is a Publish job")
     check(at(run_code, "WithVerdict(answer") >= 0 and call_at > at(run_code, "WithVerdict(answer"),
           "after the reply is built - so the reply names the model as the change "
