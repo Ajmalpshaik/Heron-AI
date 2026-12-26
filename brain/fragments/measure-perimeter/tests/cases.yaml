@@ -29,6 +29,12 @@ negative:
       counted in `unmeasurable`, not measured as zero. An unplaced room has no
       boundary at all and a zero would read as a very small room
 
+  # VERSION 2 (2026-12-26, row 5b-2342). NOT RUN in Revit.
+  - given: (version 2) one floor with ONE shaft right through it
+    expect: >
+      the same outside perimeter and "1 hole(s)". Version 1 said 2, the shaft's
+      edge on the top face and again on the underside. `notRead` empty
+
 second_route:
   - >
       a room schedule with the Perimeter field added, read straight off the sheet,
