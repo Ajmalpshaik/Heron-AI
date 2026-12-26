@@ -425,6 +425,93 @@ def wiring():
                            text) is not None,
               "%s says \"rolled back completely\" only on the checked answer" % name)
 
+    print("\n4a. the whole model is compared, and a run that may be taken back is not "
+          "committed over a deleted view (row 5b-2354)")
+    watching = body_of(code, "HeronRollbackWitness.Watch Watch(")
+    check("ReadModel(" in watching,
+          "Watch, which every group opens first, reads every element id in the model")
+    check(watching.count("ReadModel(") == 2,
+          "and says it was not read when the watch could not start")
+    check("ModelIds(" in helper,
+          "and RollBackAndCheck reads them again after the rollback")
+    check("NotCompared = true" in helper,
+          "a check that failed is never the answer that it held")
+    at = code.find("using (var transaction = new Transaction(target, label))")
+    own = block_after(code, at) if at >= 0 else ""
+    commit = own.find("transaction.Commit()")
+    ahead = own[:commit] if commit >= 0 else ""
+    check("HeronRunGuard.Policy.Refuses" in ahead and "HeronDialogWatch.Refused" in ahead,
+          "a run the guard or a Revit dialog already stopped is taken back BEFORE its commit")
+    check("TrialGate(" in ahead,
+          "and so is one that deleted a view, a type or a family and may still be taken back")
+    check(re.search(r"if\s*\(\s*!\s*notCommitted\s*&&\s*transaction\.Commit\(\)", own) is not None,
+          "a run taken back is not committed after it")
+    step = body_of(code, "string RunSetupSteps(") or ""
+    kept_step = step.find("stepTransaction.Commit()")
+    asked_step = step.find("AnyGone(target, definitions)")
+    check(0 <= asked_step < kept_step and "!settled &&" in step[:kept_step]
+          and "HeronDialogWatch.Refused" in step[:kept_step],
+          "and so is an arrangement step's, before the step is committed")
+    trial = code_only(read(os.path.join(ROOT, "revit", "Heron.Revit.Addin", "RevitFragmentTrial.cs")) or "")
+    gate = body_of(trial, "Func<string, string> TrialGate(") or ""
+    check(0 <= gate.find("Regenerated(target)") < gate.find("CountGone(target, definitions)"),
+          "the model is regenerated BEFORE anything is counted: a view Revit removes only then is "
+          "seen before the commit, not after it")
+    check(0 <= step.find("Regenerated(target)") < asked_step,
+          "and in an arrangement step too")
+    check("doc.Regenerate()" in (body_of(trial, "string Regenerated(") or "")
+          and "catch" in (body_of(trial, "string Regenerated(") or "")
+          and re.search(r"if\s*\(unfinished != null\s*&&\s*\(!settled\s*\|\|\s*confirmed != null\)\)\s*"
+                        r"return account =>", gate) is not None,
+          "a model Revit will not regenerate is refused through the caller's own rollback, never "
+          "thrown out of the gate and never committed on trial")
+    gated = own[own.find("TrialGate("):commit]
+    check(re.search(r"if\s*\(refused != null\)\s*\{\s*SafeRollBack\(transaction\);\s*"
+                    r"return refused\(RollBackAndCheck\(group", gated) is not None,
+          "whose refusal closes the transaction first and the group after it")
+    settled_at = step.find("Regenerated(target)")
+    check(re.search(r"if\s*\(unfinished != null\)\s*\{\s*SafeRollBack\(stepTransaction\);\s*"
+                    r"var after = RollBackAndCheck\(group[^;]*;\s*return[^;]*NotRegenerated\(",
+                    step[settled_at:kept_step]) is not None,
+          "and an arrangement step's does the same")
+    check("if (notCommitted) changedIds = null;" in code,
+          "a run taken back unfinished never says what it did or did not change")
+    check(re.search(r"if\s*\(definitionsGone > 0\)\s*RevitUndo\.Doubt\(target,", code) is not None,
+          "and Heron's own Undo is not offered for a kept one")
+    keep_at = code.find("if (apply) keptNote = KeepAndWatch(")
+    never = code.find("if (notCommitted) apply = false;")
+    check(0 <= never < keep_at
+          and re.search(r"\bapply\s*=(?!=)", code[never + len("if (notCommitted) apply = false;"):keep_at]) is None,
+          "and can never be reported kept")
+    check("rolledBack.Gone" in (raw or "") and "rolledBack.Compared" in (raw or ""),
+          "the reply carries how many were compared and how many are gone")
+    check(verdict.count(".AllBack(") == 2 and "rolledBack.Compared > 0" in verdict,
+          "and a dry run that held says so in words: every element that was there still is")
+    after_steps = code[code.find("if (setupError != null) return setupError;"):]
+    check(re.search(r"if\s*\(bindAfterSetup\)\s*"
+                    r"definitions\s*=\s*Both\(definitions,\s*Definitions\(target\)\);",
+                    after_steps[:after_steps.find("TrialGate(")]) is not None,
+          "ANY run with setup steps, kept or not, also watches the views, types and families those "
+          "steps made")
+    step_kept = step[kept_step:]
+    check(re.search(r"if\s*\(!settled\)\s*definitions\s*=\s*Both\(definitions,\s*"
+                    r"Definitions\(target\)\);", step_kept) is not None,
+          "and so does the next step")
+    again_at = code.find("runAgain:")
+    check(0 <= again_at < code.find("var definitions = definitionsBefore;", again_at)
+          < code.find("if (setupError != null) return setupError;"),
+          "and D-142's second run starts from the first list, not from what the first run made")
+    check(re.search(r"if\s*\(keeping\s*&&\s*going\.Count == 0\)\s*return account =>[^;]*"
+                    r"HeronTrial\.MadeHere\(", gate) is not None,
+          "a keep that deletes only what its own steps made is refused: the Delete box has nothing "
+          "to show, and it could never be kept after it")
+    check(re.search(r"if\s*\(settled\)\s*definitionsGone\s*=\s*CountGone\(target, definitions\);",
+                    own[commit:]) is not None,
+          "a run nobody will take back is counted once more AFTER its commit, so Ctrl+Z is not "
+          "promised for a view that went only then")
+    check(re.search(r"definitions\s*==\s*null\s*\?\s*HeronTrial\.NotListed\(", step) is not None,
+          "a step refused because the list could not be read never says that it deletes a view")
+
     print("\n4b. no other file opens a transaction group unwatched")
     base = os.path.join(ROOT, "revit")
     openers = []

@@ -2066,3 +2066,7 @@ Step 6 is finished, and not before. At that point:
 ## Group UA - on the Windows PC: the guard, Setup, the plugin, Excel and the Companion page - BUILT, NOT RUN ON WINDOWS (2026-12-22)
 
 **Its own file:** [`needs-checking/group-ua.md`](needs-checking/group-ua.md)
+
+## Group UB - a dry run that deletes views, types or families leaves them in the model (D-252) - BUILT, NOT RUN IN REVIT (2026-12-23)
+
+**Its own file:** [`needs-checking/group-ub.md`](needs-checking/group-ub.md)
