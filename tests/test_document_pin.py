@@ -55,6 +55,7 @@ ones is not a fix - it is the wrong building, changed silently.
 
 import io
 import os
+import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -98,6 +99,208 @@ LOADS_TEST = {"ok": True, "document": "Heron loads test",
               "creationGuid": "c95db604-0abd-4bc5-9ebd-3ece37b3ce52"}
 PROJECT2 = {"ok": True, "document": "Project2", "projectKey": TEMPLATE_UID,
             "creationGuid": "e66f36a9-173f-46c8-bdca-d5787b826308"}
+
+
+ADDIN = os.path.join(ROOT, "revit", "Heron.Revit.Addin")
+
+# THE READERS OF ROW 5b-2377 AND HOW MANY REPLIES EACH BUILDS: each read the
+# model in front and sent its title and ids without the file's path. `selected`
+# is Select by Category's own field, in the file that also counts.
+READERS = (("RevitAnnotation.cs", 1), ("RevitExport.cs", 1), ("RevitFamilies.cs", 1),
+           ("RevitGroups.cs", 2), ("RevitImports.cs", 1), ("RevitLevels.cs", 1),
+           ("RevitLinks.cs", 1), ("RevitParameters.cs", 2), ("RevitPhases.cs", 1),
+           ("RevitRooms.cs", 2), ("RevitSchedules.cs", 2), ("RevitSheets.cs", 2),
+           ("RevitSystems.cs", 1), ("RevitViews.cs", 1), ("RevitWorksets.cs", 2))
+IDENTITY = ("document", "documentPath", "projectKey", "creationGuid")
+
+# Not a reply a chat is answered with, so it carries the title alone: the
+# Activity pane's own Select and Zoom, which no pin ever reads.
+PANE_ONLY = ("RevitShowElements.cs",)
+
+_TOKEN = re.compile(r'//[^\n]*|/\*.*?\*/|@"(?:[^"]|"")*"|"(?:\\.|[^"\\\n])*"|'
+                    r"'(?:\\.|[^'\\\n])+'|[(){}]", re.S)
+_SENT = re.compile(r'Json\.Str\("(\w+)"')
+_SHARED = re.compile(r"(?<!\w)(?:RevitOperations\.)?Identity\(\w+\)")
+
+
+def cs_groups(text):
+    """
+    [(start, end)] of every bracketed group in a C# file, round or curly, with
+    the brackets inside its strings and comments left out of the count.
+    """
+    groups, unclosed = [], []
+    for token in _TOKEN.finditer(text):
+        mark = token.group()
+        if mark in ("(", "{"):
+            unclosed.append(token.start())
+        elif mark in (")", "}") and unclosed:
+            groups.append((unclosed.pop(), token.end()))
+    return groups
+
+
+def replies_in(text):
+    """
+    The identity fields of every reply built in `text`, as [(fields, whole)]:
+    the innermost group round each `document`, `projectKey` or `creationGuid`
+    written out, and round each use of the shared helper, which is reported as
+    the single field "Identity". Two marks in one reply are one reply.
+    """
+    plain = re.sub(r"(?m)//[^\n]*", lambda m: " " * len(m.group()), text)
+    groups = cs_groups(text)
+    marks = [m.start() for m in re.finditer(
+        r'Json\.Str\("(?:projectKey|creationGuid)"|Json\.Str\("document",\s*doc\.Title\)', plain)]
+    marks += [m.start() for m in _SHARED.finditer(plain)
+              if "static string" not in plain[max(0, m.start() - 40):m.start()]]
+    found = {}
+    for mark in marks:
+        around = [g for g in groups if g[0] < mark < g[1]]
+        if around:
+            found[min(around, key=lambda g: g[1] - g[0])] = True
+    out = []
+    for start, end in sorted(found):
+        whole = plain[start:end]
+        fields = set(_SENT.findall(whole)) & set(IDENTITY)
+        if _SHARED.search(whole):
+            fields.add("Identity")
+        out.append((fields, whole))
+    return out
+
+
+def shared_fields(operations):
+    """The fields RevitOperations.Identity writes, or none when there is no such helper."""
+    at = operations.find("static string Identity(Document ")
+    if at < 0:
+        return set()
+    body = operations[at:operations.find("\n        }", at)]
+    return set(_SENT.findall(body)) & set(IDENTITY)
+
+
+def readers_send_the_path():
+    """
+    Row 5b-2377, issue #2274: a list read from ANOTHER open file of the same
+    name passed as the pinned model's, because fifteen readers and Select by
+    Category sent the title and two ids and never the file's path. A project on
+    Revit 2020 to 2023 has no id of its own and shares its other id with every
+    model of its template; a family has neither on any release. There the title
+    was all the pin had to compare.
+
+    Each reader's reply is built here from the fields ITS SOURCE sends, and put
+    to the pin itself - so a reader that forgets the path fails by name.
+    """
+    texts = dict((name, io.open(os.path.join(ADDIN, name), encoding="utf-8").read())
+                 for name in sorted(os.listdir(ADDIN)) if name.endswith(".cs"))
+    shared = shared_fields(texts["RevitOperations.cs"])
+
+    print()
+    print("Every list reader names the file it read (5b-2377)")
+    check(shared == set(IDENTITY),
+          "RevitOperations.Identity gives the four fields that say which model answered "
+          "(it gives %s)" % (", ".join(sorted(shared)) or "none - there is no such helper"))
+
+    asked = []
+    for name, wanted in READERS:
+        replies = replies_in(texts[name])
+        check(len(replies) == wanted, "%s builds %d reply(ies) that name the model (found %d)"
+              % (name, wanted, len(replies)))
+        asked += [("%s, reply %d" % (name, n + 1), fields)
+                  for n, (fields, _whole) in enumerate(replies)]
+    select = [fields for fields, whole in replies_in(texts["RevitOperations.cs"])
+              if 'Json.Num("selected"' in whole]
+    check(len(select) == 1, "RevitOperations.cs has the one Select by Category reply")
+    asked += [("RevitOperations.cs, Select by Category", fields) for fields in select]
+
+    # THE TABLE OF THE FINDING. One file and another of the same name, as the
+    # add-in describes them where no id of the model's own exists.
+    def model(path, project, guid=None, title="Tower"):
+        return {"document": title, "documentPath": path, "projectKey": project,
+                "creationGuid": guid}
+
+    here, there = r"C:\jobs\Tower.rvt", r"C:\backup\Tower.rvt"
+    family, copy = r"C:\fam\Panel.rfa", r"C:\old\Panel.rfa"
+    refused = (
+        ("Revit 2020 to 2023, another file of the same name and template",
+         model(here, TEMPLATE_UID), model(there, TEMPLATE_UID)),
+        ("a family, another file of the same name",
+         model(family, None, title="Panel"), model(copy, None, title="Panel")),
+        ("Revit 2020 to 2023, the same name from another template",
+         model(here, TEMPLATE_UID), model(there, UID)),
+        ("Revit 2024 and later, two models of one name",
+         model(here, TEMPLATE_UID, MODEL),
+         model(there, TEMPLATE_UID, LOADS_TEST["creationGuid"])))
+    accepted = (
+        ("the pinned file itself", model(here, TEMPLATE_UID), model(here, TEMPLATE_UID)),
+        ("the pinned family itself",
+         model(family, None, title="Panel"), model(family, None, title="Panel")),
+        ("a model never saved, or a detached copy - no path on either side",
+         model(None, TEMPLATE_UID), model(None, TEMPLATE_UID)),
+        ("a model pinned before its first save, and saved by hand under that name",
+         model(None, TEMPLATE_UID), model(here, TEMPLATE_UID)),
+        ("a cloud model, whose path is the cloud's",
+         model("BIM 360://Job/Tower.rvt", TEMPLATE_UID),
+         model("BIM 360://Job/Tower.rvt", TEMPLATE_UID)),
+        ("Revit 2024 and later, saved under a new name by hand",
+         model(here, TEMPLATE_UID, MODEL),
+         model(r"C:\jobs\Tower v2.rvt", TEMPLATE_UID, MODEL, "Tower v2")),
+        ("Revit 2024 and later, a central model and its local copy",
+         model(r"S:\central\Tower.rvt", TEMPLATE_UID, MODEL),
+         model(r"C:\local\Tower_user.rvt", TEMPLATE_UID, MODEL, "Tower_user")),
+        ("the same file, its path written with other capitals",
+         model(here, TEMPLATE_UID), model(here.swapcase(), TEMPLATE_UID)))
+
+    for where, fields in asked:
+        fields = (fields - set(["Identity"])) | (shared if "Identity" in fields else set())
+        wrong = []
+        for rows, wants_refusal in ((refused, True), (accepted, False)):
+            for what, first, then in rows:
+                # Both ways a chat begins: from the count, which has always
+                # sent all four fields, and from this very reader.
+                for began, pinned_by in (("the count", IDENTITY), ("this reader", fields)):
+                    pin = DocumentPin()
+                    pin.check(dict((k, first[k]) for k in pinned_by))
+                    said = pin.check(dict((k, then[k]) for k in fields))
+                    if (said is not None) != wants_refusal:
+                        wrong.append("%s (pinned by %s) was %s" % (
+                            what, began, "refused" if said else "ACCEPTED"))
+        check(not wrong, "%s: another file is refused and the chat's own is not%s"
+              % (where, "" if not wrong else " - " + "; ".join(wrong)))
+
+    print()
+    print("And no reply in the add-in may name a model without its file")
+    for name, text in sorted(texts.items()):
+        if name in PANE_ONLY:
+            continue
+        bare = [sorted(fields) for fields, _whole in replies_in(text)
+                if "Identity" not in fields and "documentPath" not in fields]
+        if bare or replies_in(text):
+            check(not bare, "%s sends documentPath in every reply that names the model%s"
+                  % (name, "" if not bare else " - %d reply(ies) send only %s"
+                     % (len(bare), "; ".join(", ".join(one) for one in bare))))
+
+    # THE CHECK ABOVE READS TEXT, so it is shown here to see what it is for.
+    lacking = ('return Json.Ok(Json.Str("note", "a ) in a text"), // and ( here\n'
+               'Json.Str("document", doc.Title), Json.Str("creationGuid", guid));')
+    check([sorted(f) for f, _w in replies_in(lacking)] == [["creationGuid", "document"]],
+          "a new reader that leaves the path out is seen, whatever brackets its words hold")
+
+    print()
+    print("What a match on the model's own id does to the path the pin holds")
+    pin = DocumentPin()
+    pin.check(model(here, TEMPLATE_UID, MODEL))
+    pin.check(model(there, TEMPLATE_UID, MODEL))
+    check(pin.document_path == here,
+          "two copies of one model share that id, so the path the chat was pointed at "
+          "stays - a change is aimed by it, and never slides to the copy in front (D-74)")
+
+    print()
+    print("A Save As by hand, same name, another folder, cannot be told from another file")
+    pin = DocumentPin()
+    pin.check(model(here, TEMPLATE_UID))
+    check("use this model" in (pin.check(model(there, TEMPLATE_UID)) or ""),
+          "where the model has no id of its own it is refused, and the refusal says how "
+          "the modeller moves the chat")
+    pin.repin(model(there, TEMPLATE_UID))
+    check(pin.check(model(there, TEMPLATE_UID)) is None and pin.document_path == there,
+          "and 'use this model' moves it, onto the new file")
 
 
 def main():
@@ -578,6 +781,8 @@ def main():
           "CreationGuid reads Document.CreationGUID by reflection - it "
           "arrived at Revit 2024, so a direct call would not compile for "
           "2020 to 2023 (the revit-version-support skill's table)")
+
+    readers_send_the_path()
 
     # ---------------------------------------------------------------
     print()

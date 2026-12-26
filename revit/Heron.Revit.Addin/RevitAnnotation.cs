@@ -167,9 +167,7 @@ namespace Heron.Revit.Addin
                   + "tagsWithNoHost: orphaned tags of all four kinds"),
                 Json.Num("textNotes", textNotes),
                 Json.Num("keynotes", keynotes),
-                Json.Str("document", doc.Title),
-                Json.Str("projectKey", RevitOperations.ProjectKey(doc)),
-                Json.Str("creationGuid", RevitOperations.CreationGuid(doc)),
+                RevitOperations.Identity(doc),
                 Json.Bool("modifiedAnything", false),
                 Json.Str("reads", Reads(dimensions, overridden, allTags,
                                         orphanTags, textNotes)));

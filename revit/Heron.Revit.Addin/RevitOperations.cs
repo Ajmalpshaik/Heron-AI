@@ -531,10 +531,7 @@ namespace Heron.Revit.Addin
 
             return Json.Ok(
                 Json.Num("count", count),
-                Json.Str("document", doc.Title),
-                Json.Str("documentPath", string.IsNullOrEmpty(doc.PathName) ? null : doc.PathName),
-                Json.Str("projectKey", ProjectKey(doc)),
-                Json.Str("creationGuid", CreationGuid(doc)),
+                Identity(doc),
                 Json.Bool("unsaved", doc.IsModified),
                 Json.Str("counts", "placed elements, excluding types"));
         }
@@ -774,10 +771,38 @@ namespace Heron.Revit.Addin
                 Json.Str("category", category.Trim()),
                 Json.Str("breakdown", string.Join(", ", breakdown.ToArray())),
                 Json.Num("categories", wanted.Count),
-                Json.Str("document", doc.Title),
-                Json.Str("projectKey", ProjectKey(doc)),
-                Json.Str("creationGuid", CreationGuid(doc)),
+                Identity(doc),
                 Json.Str("scope", "the whole model, not just the active view"));
+        }
+
+        /// <summary>
+        /// WHICH MODEL A REPLY IS ABOUT: the four fields the server's document
+        /// pin compares, written once - the title, the file's path, and the
+        /// two ids below. Every reader's reply takes them from here, so the
+        /// next reader cannot leave one out.
+        ///
+        /// Fifteen list readers and Select by Category sent the title and the
+        /// ids and never the path (row 5b-2377). A project on Revit 2020 to
+        /// 2023 has no CreationGUID and shares its other id with every model of
+        /// its template, and a family has neither on any release - so a list
+        /// read from a second open file of the same name passed as the pinned
+        /// model's.
+        ///
+        /// THE PATH IS NULL for a model never saved and for a detached copy,
+        /// and the pin then compares the title, as it did. A path Revit will
+        /// not give is sent as null too: it must not cost the modeller the
+        /// answer.
+        /// </summary>
+        internal static string Identity(Document doc)
+        {
+            string path = null;
+            try { path = doc.PathName; } catch (Exception) { path = null; }
+
+            return string.Join(", ",
+                Json.Str("document", doc.Title),
+                Json.Str("documentPath", string.IsNullOrEmpty(path) ? null : path),
+                Json.Str("projectKey", ProjectKey(doc)),
+                Json.Str("creationGuid", CreationGuid(doc)));
         }
 
         /// <summary>
