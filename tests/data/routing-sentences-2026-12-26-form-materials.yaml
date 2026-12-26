@@ -29,7 +29,7 @@ groups:
   - list the voids in this family with their ids
   - which forms are joined in this family
 - group: 'stays: setting a material on a form is a change'
-  expect: want SET_FAMILY_FORM_MATERIAL
+  expect: want LINK_FAMILY_PARAMETER
   sentences:
   - set the material of these forms to steel
   - give this extrusion the body material

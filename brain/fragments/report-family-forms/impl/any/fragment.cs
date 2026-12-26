@@ -5,7 +5,7 @@
 // VERSION 9 (2026-12-26, GitHub issue #2210) - EACH SOLID'S MATERIAL. "Which
 // material does each form in this family have" had no answer: a line gave the
 // subcategory and never the material. Now a solid's line says it after the
-// volume, as SET_FAMILY_FORM_MATERIAL reads it back: the material's name, "By
+// volume, as LINK_FAMILY_PARAMETER reads it back: the material's name, "By
 // Category" when none is set, and the family parameter it is linked to - its
 // value then is the current type's. A void has none to show and says nothing.
 //

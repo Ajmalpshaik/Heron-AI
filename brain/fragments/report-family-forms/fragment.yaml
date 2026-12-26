@@ -401,7 +401,7 @@ compatibility-note: >
   `LocationPoint.Rotation` and `FamilyInstance.Mirrored`, the same 2020
   through 2027 (read 2026-11-11). Version 9 adds
   `BuiltInParameter.MATERIAL_ID_PARAM` and `Material`, as
-  SET_FAMILY_FORM_MATERIAL reads them. One implementation, no #if.
+  LINK_FAMILY_PARAMETER reads them. One implementation, no #if.
 
 # ROUTING - see SET_FAMILY_SETTINGS for the whole family-building table.
 #
@@ -422,7 +422,7 @@ compatibility-note: >
 #   "which forms are made of steel"              -> SELECT_BY_MATERIAL
 #   "which material does each form in this
 #    family have"                                -> here (version 9, #2210)
-#   "set the material of these forms"            -> SET_FAMILY_FORM_MATERIAL, a
+#   "set the material of these forms"            -> LINK_FAMILY_PARAMETER, a
 #                                                   change
 #   "what is locked to the planes in this family" -> here (version 5), the
 #                                                   2D side with its locks -
