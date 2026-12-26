@@ -9,6 +9,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text.Json;
+using System.Threading;
 using Heron.Installer;
 
 namespace Heron.Installer.TestHost
@@ -103,6 +104,56 @@ namespace Heron.Installer.TestHost
             return e.TryGetProperty(name, out v) && v.ValueKind == JsonValueKind.String ? v.GetString() : null;
         }
 
+        /// <summary>
+        /// The installer waits for the lock HeronAppend takes - row 5b-2346. The
+        /// name is worked out here on its own, from HeronAppend's own words -
+        /// FNV-1a, 64 bit, over the path in capitals - so a change to either
+        /// side's name fails here and not on a PC with a Revit writing.
+        /// </summary>
+        private static void Turns(Action<bool, string> check, string folder, DateTime now,
+                                  Func<InstallReport> one)
+        {
+            var sub = Path.Combine(folder, "turns");
+            var file = InstallAudit.FileIn(sub, now);
+            var report = one();
+
+            var hash = 14695981039346656037UL;
+            foreach (var c in file.ToUpperInvariant())
+                unchecked
+                {
+                    hash = (hash ^ (byte)(c & 0xFF)) * 1099511628211UL;
+                    hash = (hash ^ (byte)(c >> 8)) * 1099511628211UL;
+                }
+            using (var gate = new Mutex(false, "Global\\Heron.Append." + hash.ToString("x16")))
+            {
+                gate.WaitOne();
+                var writer = new Thread(delegate () { new InstallAudit(sub, null).Record(report, now); });
+                writer.Start();
+                var wrote = writer.Join(400);
+                var early = File.Exists(file) && new FileInfo(file).Length > 0;
+                gate.ReleaseMutex();
+                writer.Join();
+                check(!wrote && !early,
+                      "while an add-in holds the log's lock, the installer waits its turn");
+                check(File.Exists(file) && Lines(file).Count == 1 && report.AuditNote == null,
+                      "and writes its line when the lock is let go");
+            }
+
+            // BUSY FOR A MOMENT, held as another program may hold it: tried
+            // again, not lost.
+            var busy = one();
+            using (var held = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.Read))
+            {
+                var writer = new Thread(delegate () { new InstallAudit(sub, null).Record(busy, now); });
+                writer.Start();
+                Thread.Sleep(30);
+                held.Dispose();
+                writer.Join();
+            }
+            check(Lines(file).Count == 2 && busy.AuditNote == null,
+                  "a log another program holds for a moment is tried again, and the line is not lost");
+        }
+
         internal static void Run(Action<bool, string> check, Func<string, string[], bool> names)
         {
             Console.WriteLine();
@@ -163,6 +214,13 @@ namespace Heron.Installer.TestHost
                       "a product that did not go in is written ok: false - the log never claims it");
                 check(fresh.HasValue && fresh.Value.GetProperty("ok").ValueKind == JsonValueKind.True,
                       "and one that did, ok: true");
+
+                Turns(check, folder, now, delegate ()
+                {
+                    var quiet = new InstallEngine(new NoRevitOpen(), new Deployer(null));
+                    quiet.Pause = delegate { };
+                    return quiet.Install(manifest, new[] { "piece-one" }, new[] { "2025" });
+                });
 
                 // A REMOVAL, into the same file: appended, never replacing.
                 var screen = InstallerScreen.Build(manifest, new[] { "2024" }, null, new There("piece-one@2024"), null);

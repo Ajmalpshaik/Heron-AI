@@ -161,6 +161,14 @@ namespace Heron.Installer
         /// nobody looks - a sentence.
         /// </summary>
         string BuildCommand(HeronProduct product, string release);
+
+        /// <summary>
+        /// Why this product's builds could not be looked for, in plain words,
+        /// or null when they were. HasBuild answers false for both, and "there
+        /// is no build" is not something anybody knows when the folder would
+        /// not open - row 5b-2346.
+        /// </summary>
+        string CouldNotRead(HeronProduct product) { return null; }
     }
 
     /// <summary>
@@ -536,6 +544,22 @@ namespace Heron.Installer
 
             choice.CanBeTicked = false;
             choice.Chosen = false;
+
+            // COULD NOT LOOK IS NOT "THERE IS NOTHING" (row 5b-2346). The box
+            // is grey as it was; what changes is the sentence, which told a
+            // modeller to build again what may be sitting there already.
+            foreach (var product in missing)
+            {
+                var unread = builds.CouldNotRead(product);
+                if (string.IsNullOrEmpty(unread)) continue;
+                choice.WhyNot =
+                    "Heron could not read its build folder on this PC, so it cannot say " +
+                    "whether there is anything to install for Revit " + release + ". " + unread +
+                    " Make sure your Windows user may open that folder, then open this " +
+                    "window again.";
+                return choice;
+            }
+
             choice.WhyNot =
                 "Nothing has been built for Revit " + release + " on this PC, so " +
                 "there is nothing to install into it. Ticking it would only get " +

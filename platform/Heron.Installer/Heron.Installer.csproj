@@ -61,4 +61,14 @@
     <HeronTfm>net8.0</HeronTfm>
   </PropertyGroup>
 
+  <!--
+    ONE FILE OF HERON.CORE, BY SOURCE - never the assembly, for the reasons
+    above. HeronAppend.cs is System only: the lock and the retry every writer
+    of the audit log goes through. A second copy of the lock's name here would
+    be two locks the day one of them changed (row 5b-2346).
+  -->
+  <ItemGroup>
+    <Compile Include="..\Heron.Core\HeronAppend.cs" Link="HeronAppend.cs" />
+  </ItemGroup>
+
 </Project>
