@@ -9,6 +9,10 @@
 # The neighbours are the tools that set, find by, or schedule a material, and
 # the ones beside a family's forms: none of them may move.
 #
+# ONE EXPECTATION PUT RIGHT 2026-12-27, no sentence: "setting a material on a
+# form" named SET_FAMILY_FORM_MATERIAL, which is retired and is never handed out;
+# LINK_FAMILY_PARAMETER holds its work. Both sentences are misses either way.
+#
 # Read by tools/score-routing.py --sentences. Never reworded to buy back a rank.
 groups:
 - group: 'issue 2210'
