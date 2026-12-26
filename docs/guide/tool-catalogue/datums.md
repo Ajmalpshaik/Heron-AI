@@ -48,7 +48,7 @@ Adds the elbow - Add Elbow - to the heads of grids and levels in one view, at ev
 2. Select what it works on in Revit (elements) - or name it in the same request, and Heron finds it first.
 3. Turn **Changes** on in Heron's **Settings** (Heron tab).
 4. In a Claude chat, ask in your own words, for example *"add elbows to the grid heads in this view"*. Say the values under **You say** in the same sentence.
-5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"jog the level heads in this elevation"* · *"add a leader to the grid bubbles so they do not clash"*
 
@@ -77,7 +77,7 @@ Sets out a whole column grid from a start point and a list of bay dimensions - b
 1. Open the model in Revit and connect Heron: press **Heron** on the Heron tab, so its heron turns orange.
 2. Turn **Changes** on in Heron's **Settings** (Heron tab).
 3. In a Claude chat, ask in your own words, for example *"make a grid series across the building"*. Say the values under **You say** in the same sentence.
-4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"set out the grid at 6000 bays"* · *"put in the whole column grid"*
 
@@ -106,7 +106,7 @@ Creates levels at the elevations given - one level or many - and reports what ea
 1. Open the model in Revit and connect Heron: press **Heron** on the Heron tab, so its heron turns orange.
 2. Turn **Changes** on in Heron's **Settings** (Heron tab).
 3. In a Claude chat, ask in your own words, for example *"add more levels"*. Say the values under **You say** in the same sentence.
-4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"create the floor levels"* · *"add four more floors"*
 
@@ -164,9 +164,9 @@ Stretches grids and levels to span the whole model, so every grid of the same di
 2. Select what it works on in Revit (elements) - or name it in the same request, and Heron finds it first.
 3. Turn **Changes** on in Heron's **Settings** (Heron tab).
 4. In a Claude chat, ask in your own words, for example *"the grids only go half way"*.
-5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
-Other ways to ask: *"maximize the grids to the whole model"* · *"make all the grids end in the same place"*
+Other ways to ask: *"maximize the grids to the whole model"* · *"make these grids end in the same place"*
 
 <a id="propose-levels-from-point-cloud"></a>
 
@@ -279,7 +279,7 @@ Shows, hides or flips the bubble - the head carrying the grid or level name - on
 2. Select what it works on in Revit (elements) - or name it in the same request, and Heron finds it first.
 3. Turn **Changes** on in Heron's **Settings** (Heron tab).
 4. In a Claude chat, ask in your own words, for example *"the grid bubbles are on the wrong side"*. Say the values under **You say** in the same sentence.
-5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"flip the bubbles"* · *"turn the level heads on"*
 
@@ -310,6 +310,6 @@ Reads whether each grid or level end is on its shared 3D extent or on a view-spe
 2. Select what it works on in Revit (elements) - or name it in the same request, and Heron finds it first.
 3. Turn **Changes** on in Heron's **Settings** (Heron tab).
 4. In a Claude chat, ask in your own words, for example *"make this grid 2d in this view"*. Say the values under **You say** in the same sentence.
-5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"change the grid from 3d to 2d"* · *"set this level back to 3d"*

@@ -129,7 +129,7 @@ Adds named columns to every schedule handed in, and separates THREE OUTCOMES the
 2. Select what it works on in Revit (elements) - or name it in the same request, and Heron finds it first.
 3. Turn **Changes** on in Heron's **Settings** (Heron tab).
 4. In a Claude chat, ask in your own words, for example *"add a column to the schedule"*. Say the values under **You say** in the same sentence.
-5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"put comments in the schedule"* · *"add these fields to the schedule"*
 
@@ -160,7 +160,7 @@ Places a spot elevation on each element in one view - the annotation that puts a
 2. Select what it works on in Revit (elements) - or name it in the same request, and Heron finds it first.
 3. Turn **Changes** on in Heron's **Settings** (Heron tab).
 4. In a Claude chat, ask in your own words, for example *"put the levels on the drawing"*. Say the values under **You say** in the same sentence.
-5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"add spot levels to these"* · *"annotate the slab level"*
 
@@ -189,7 +189,7 @@ Colour-fills plans the way Revit's own Color Fill does it: sets the views' Color
 1. Open the model in Revit and connect Heron: press **Heron** on the Heron tab, so its heron turns orange.
 2. Turn **Changes** on in Heron's **Settings** (Heron tab).
 3. In a Claude chat, ask in your own words, for example *"add a colour fill legend"*. Say the values under **You say** in the same sentence.
-4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"colour the rooms by name"* · *"colour fill the spaces"*
 
@@ -218,7 +218,7 @@ Adds a filter to a view or a view template and sets its whole row on the Visibil
 1. Open the model in Revit and connect Heron: press **Heron** on the Heron tab, so its heron turns orange.
 2. Turn **Changes** on in Heron's **Settings** (Heron tab).
 3. In a Claude chat, ask in your own words, for example *"apply the filter"*. Say the values under **You say** in the same sentence.
-4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"put that filter on this view"* · *"apply the filter to this view"*
 
@@ -247,7 +247,7 @@ Applies one view template to a set of views. The office's standard, applied the 
 1. Open the model in Revit and connect Heron: press **Heron** on the Heron tab, so its heron turns orange.
 2. Turn **Changes** on in Heron's **Settings** (Heron tab).
 3. In a Claude chat, ask in your own words, for example *"apply the view template"*. Say the values under **You say** in the same sentence.
-4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"put the standard template on these views"* · *"set the view template"*
 
@@ -276,7 +276,7 @@ Gives a view one of Heron's visual presets - Exterior Day, Exterior Dusk, Interi
 1. Open the model in Revit and connect Heron: press **Heron** on the Heron tab, so its heron turns orange.
 2. Turn **Changes** on in Heron's **Settings** (Heron tab).
 3. In a Claude chat, ask in your own words, for example *"make this view look good with the exterior day preset"*. Say the values under **You say** in the same sentence.
-4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"give this 3D view the equipment close-up look for the duct heater"* · *"apply the clay look to this view"*
 
@@ -307,7 +307,7 @@ Puts a named Scope Box onto views - the view's own Scope Box property - or clear
 2. Select what it works on in Revit (elements) - or name it in the same request, and Heron finds it first.
 3. Turn **Changes** on in Heron's **Settings** (Heron tab).
 4. In a Claude chat, ask in your own words, for example *"set the scope box on these views"*. Say the values under **You say** in the same sentence.
-5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"put all these plans on the same scope box"* · *"take the scope box off this view"*
 
@@ -366,7 +366,7 @@ Gives every distinct value of one parameter its own colour in one view - colour 
 2. Select what it works on in Revit (elements) - or name it in the same request, and Heron finds it first.
 3. Turn **Changes** on in Heron's **Settings** (Heron tab).
 4. In a Claude chat, ask in your own words, for example *"colour code by system"*. Say the values under **You say** in the same sentence.
-5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"give every system its own colour"* · *"colour these by level"*
 
@@ -423,7 +423,7 @@ Copies the whole Graphic Display Options dialog of one view - or of a view templ
 1. Open the model in Revit and connect Heron: press **Heron** on the Heron tab, so its heron turns orange.
 2. Turn **Changes** on in Heron's **Settings** (Heron tab).
 3. In a Claude chat, ask in your own words, for example *"copy the graphic display options from Level 1 to the other floor plans"*. Say the values under **You say** in the same sentence.
-4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"turn on cast shadows in these views the same as Level 1"* · *"match the shadows and lighting of this view in the other views"*
 
@@ -452,7 +452,7 @@ Copies the filters from one view onto other views - each filter WITH the overrid
 1. Open the model in Revit and connect Heron: press **Heron** on the Heron tab, so its heron turns orange.
 2. Turn **Changes** on in Heron's **Settings** (Heron tab).
 3. In a Claude chat, ask in your own words, for example *"copy the view filters from this view to the other views"*. Say the values under **You say** in the same sentence.
-4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"put the same filters on the rest of the plans"* · *"match the filter settings on these views"*
 
@@ -481,7 +481,7 @@ Creates a fresh 3D view. The coordination view somebody makes to look at one pro
 1. Open the model in Revit and connect Heron: press **Heron** on the Heron tab, so its heron turns orange.
 2. Turn **Changes** on in Heron's **Settings** (Heron tab).
 3. In a Claude chat, ask in your own words, for example *"make a new 3d view"*. Say the values under **You say** in the same sentence.
-4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"create a 3d view"* · *"I need a fresh 3d view"*
 
@@ -510,7 +510,7 @@ Creates an area plan view for one level - the Gross Building or the Rentable pla
 1. Open the model in Revit and connect Heron: press **Heron** on the Heron tab, so its heron turns orange.
 2. Turn **Changes** on in Heron's **Settings** (Heron tab).
 3. In a Claude chat, ask in your own words, for example *"make the gross building area plan for level 1"*. Say the values under **You say** in the same sentence.
-4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"create an area plan for this level"* · *"add a rentable area plan for level 2"*
 
@@ -541,7 +541,7 @@ Turns each assembly into its own set of shop-drawing views: a 3D orthographic, d
 2. Select what it works on in Revit (elements) - or name it in the same request, and Heron finds it first.
 3. Turn **Changes** on in Heron's **Settings** (Heron tab).
 4. In a Claude chat, ask in your own words, for example *"make the shop drawing views for this assembly"*. Say the values under **You say** in the same sentence.
-5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"create the assembly views"* · *"i need the fabrication drawings for these"*
 
@@ -570,7 +570,7 @@ Draws a callout over a rectangle of a parent view and makes the enlarged view it
 1. Open the model in Revit and connect Heron: press **Heron** on the Heron tab, so its heron turns orange.
 2. Turn **Changes** on in Heron's **Settings** (Heron tab).
 3. In a Claude chat, ask in your own words, for example *"create a callout"*. Say the values under **You say** in the same sentence.
-4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"enlarge this bit"* · *"I need a detail of this corner"*
 
@@ -599,7 +599,7 @@ Creates a drafting view - a sheet-ready view with no model in it, for a standard
 1. Open the model in Revit and connect Heron: press **Heron** on the Heron tab, so its heron turns orange.
 2. Turn **Changes** on in Heron's **Settings** (Heron tab).
 3. In a Claude chat, ask in your own words, for example *"make a drafting view"*. Say the values under **You say** in the same sentence.
-4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"I need a detail view"* · *"create an empty view for a detail"*
 
@@ -628,7 +628,7 @@ Creates a fill pattern - parallel lines at an angle and spacing, or a crosshatch
 1. Open the model in Revit and connect Heron: press **Heron** on the Heron tab, so its heron turns orange.
 2. Turn **Changes** on in Heron's **Settings** (Heron tab).
 3. In a Claude chat, ask in your own words, for example *"make a 45 degree hatch pattern"*. Say the values under **You say** in the same sentence.
-4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"create a 600 mm square tile fill pattern"* · *"add a crosshatch drafting pattern at 3 mm"*
 
@@ -657,7 +657,7 @@ Creates a line pattern - Manage > Additional Settings > Line Patterns - from das
 1. Open the model in Revit and connect Heron: press **Heron** on the Heron tab, so its heron turns orange.
 2. Turn **Changes** on in Heron's **Settings** (Heron tab).
 3. In a Claude chat, ask in your own words, for example *"make a dash dot line pattern"*. Say the values under **You say** in the same sentence.
-4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"create a line pattern with 6 mm dashes and 2 mm gaps"* · *"add a new line pattern called centre line"*
 
@@ -686,7 +686,7 @@ Creates a line style - Manage > Additional Settings > Line Styles - with a colou
 1. Open the model in Revit and connect Heron: press **Heron** on the Heron tab, so its heron turns orange.
 2. Turn **Changes** on in Heron's **Settings** (Heron tab).
 3. In a Claude chat, ask in your own words, for example *"make a red dashed line style"*. Say the values under **You say** in the same sentence.
-4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"create a line style called Heron Setout, weight 3, blue"* · *"change the colour of the demolition line style to red"*
 
@@ -715,7 +715,7 @@ Creates a floor plan, a reflected ceiling plan or (version 2) a structural plan 
 1. Open the model in Revit and connect Heron: press **Heron** on the Heron tab, so its heron turns orange.
 2. Turn **Changes** on in Heron's **Settings** (Heron tab).
 3. In a Claude chat, ask in your own words, for example *"make the plan for this level"*. Say the values under **You say** in the same sentence.
-4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"create the floor plan"* · *"add the ceiling plan"*
 
@@ -744,7 +744,7 @@ Puts an elevation marker inside a room and creates up to four interior elevation
 1. Open the model in Revit and connect Heron: press **Heron** on the Heron tab, so its heron turns orange.
 2. Turn **Changes** on in Heron's **Settings** (Heron tab).
 3. In a Claude chat, ask in your own words, for example *"make elevations inside each room"*. Say the values under **You say** in the same sentence.
-4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"I need interior elevations of this toilet"* · *"put an elevation marker in this room"*
 
@@ -775,7 +775,7 @@ Creates a new section view cut through a set of elements, sized to contain them 
 2. Select what it works on in Revit (elements) - or name it in the same request, and Heron finds it first.
 3. Turn **Changes** on in Heron's **Settings** (Heron tab).
 4. In a Claude chat, ask in your own words, for example *"create a section through this"*. Say the values under **You say** in the same sentence.
-5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"make a section here"* · *"cut a section through this"*
 
@@ -806,7 +806,7 @@ Creates a filter that tests one parameter - or several, all or any of them (vers
 2. Select what it works on in Revit (elements) - or name it in the same request, and Heron finds it first.
 3. Turn **Changes** on in Heron's **Settings** (Heron tab).
 4. In a Claude chat, ask in your own words, for example *"colour by system"*. Say the values under **You say** in the same sentence.
-5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"add a filter to the view"* · *"make the supply ducts blue"*
 
@@ -835,7 +835,7 @@ Captures a view's current settings - its scale, detail level, discipline, phase,
 1. Open the model in Revit and connect Heron: press **Heron** on the Heron tab, so its heron turns orange.
 2. Turn **Changes** on in Heron's **Settings** (Heron tab).
 3. In a Claude chat, ask in your own words, for example *"save this view's settings as a view template"*. Say the values under **You say** in the same sentence.
-4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"create a view template from this view"* · *"make a template out of this plan"*
 
@@ -864,7 +864,7 @@ Places an elevation marker in front of one straight wall, turned so its view loo
 1. Open the model in Revit and connect Heron: press **Heron** on the Heron tab, so its heron turns orange.
 2. Turn **Changes** on in Heron's **Settings** (Heron tab).
 3. In a Claude chat, ask in your own words, for example *"make an elevation of this wall"*. Say the values under **You say** in the same sentence.
-4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"create an elevation looking at this wall from outside"* · *"elevate the north facade wall"*
 
@@ -893,7 +893,7 @@ Creates one isometric 3D view per user workset, each showing only its own workse
 1. Open the model in Revit and connect Heron: press **Heron** on the Heron tab, so its heron turns orange.
 2. Turn **Changes** on in Heron's **Settings** (Heron tab).
 3. In a Claude chat, ask in your own words, for example *"a 3d view for each workset"*. Say the values under **You say** in the same sentence.
-4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"i want to see what is on each workset"* · *"make workset views for coordination"*
 
@@ -954,7 +954,7 @@ Draws one dimension string per element through every face of it that faces one w
 2. Select what it works on in Revit (elements) - or name it in the same request, and Heron finds it first.
 3. Turn **Changes** on in Heron's **Settings** (Heron tab).
 4. In a Claude chat, ask in your own words, for example *"dimension the layers of this wall"*. Say the values under **You say** in the same sentence.
-5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"dimension the floor layers in this section"* · *"dimension the sills and heads in this elevation"*
 
@@ -987,7 +987,7 @@ Revit is asked FIRST whether each view can be duplicated that particular way, be
 2. Select what it works on in Revit (elements) - or name it in the same request, and Heron finds it first.
 3. Turn **Changes** on in Heron's **Settings** (Heron tab).
 4. In a Claude chat, ask in your own words, for example *"duplicate these views"*. Say the values under **You say** in the same sentence.
-5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"make a copy of this plan"* · *"copy these views with detailing"*
 
@@ -1134,7 +1134,7 @@ Makes or re-aims a perspective camera view so the selected elements fill it - fr
 2. Select what it works on in Revit (elements) - or name it in the same request, and Heron finds it first.
 3. Turn **Changes** on in Heron's **Settings** (Heron tab).
 4. In a Claude chat, ask in your own words, for example *"turn a 3D view into a perspective camera view at eye level"*. Say the values under **You say** in the same sentence.
-5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"make a close-up perspective of this duct heater"* · *"frame the selected equipment in a camera view from the north-east"*
 
@@ -1165,7 +1165,7 @@ Makes the elements given disappear from one view - a set of ducts, terminals, fi
 2. Select what it works on in Revit (elements) - or name it in the same request, and Heron finds it first.
 3. Turn **Changes** on in Heron's **Settings** (Heron tab).
 4. In a Claude chat, ask in your own words, for example *"hide these"*. Say the values under **You say** in the same sentence.
-5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"get rid of them in this view"* · *"I do not want to see the ceilings here"*
 
@@ -1196,7 +1196,7 @@ Greys everything else in the view and gives the elements handed in a colour of t
 2. Select what it works on in Revit (elements) - or name it in the same request, and Heron finds it first.
 3. Turn **Changes** on in Heron's **Settings** (Heron tab).
 4. In a Claude chat, ask in your own words, for example *"grey everything except the ducts"*. Say the values under **You say** in the same sentence.
-5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"do the grayout"* · *"bring these forward and dim the rest"*
 
@@ -1225,7 +1225,7 @@ Revit's Insert > Insert from File for a Revit file on disk that is not open. Ins
 1. Open the model in Revit and connect Heron: press **Heron** on the Heron tab, so its heron turns orange.
 2. Turn **Changes** on in Heron's **Settings** (Heron tab).
 3. In a Claude chat, ask in your own words, for example *"insert views from file"*. Say the values under **You say** in the same sentence.
-4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"insert 2D elements from file"*
 
@@ -1256,7 +1256,7 @@ Shows only the given elements in one view and hides everything else - Revit's Te
 2. Select what it works on in Revit (elements) - or name it in the same request, and Heron finds it first.
 3. Turn **Changes** on in Heron's **Settings** (Heron tab).
 4. In a Claude chat, ask in your own words, for example *"show me just these"*. Say the values under **You say** in the same sentence.
-5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"isolate them"* · *"hide everything else"*
 
@@ -1285,7 +1285,7 @@ Moves a section's, detail's or elevation's cut plane forward or back along the w
 1. Open the model in Revit and connect Heron: press **Heron** on the Heron tab, so its heron turns orange.
 2. Turn **Changes** on in Heron's **Settings** (Heron tab).
 3. In a Claude chat, ask in your own words, for example *"move section 3 forward 500 mm"*. Say the values under **You say** in the same sentence.
-4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"push this elevation back so it cuts through the wall"* · *"shift the section line 1 metre"*
 
@@ -1372,7 +1372,7 @@ Applies a prepared OverrideGraphicSettings to elements in one view, and reports 
 2. Select what it works on in Revit (elements) - or name it in the same request, and Heron finds it first.
 3. Turn **Changes** on in Heron's **Settings** (Heron tab).
 4. In a Claude chat, ask in your own words, for example *"bring the services forward"*. Say the values under **You say** in the same sentence.
-5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"make the architecture faint"* · *"override the colour in this view"*
 
@@ -1401,7 +1401,7 @@ Fills a legend view with a symbol legend - one legend component for each door, w
 1. Open the model in Revit and connect Heron: press **Heron** on the Heron tab, so its heron turns orange.
 2. Turn **Changes** on in Heron's **Settings** (Heron tab).
 3. In a Claude chat, ask in your own words, for example *"make a symbol legend of the doors and windows"*. Say the values under **You say** in the same sentence.
-4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"add the plumbing fixtures to the legend"*
 
@@ -1432,7 +1432,7 @@ Places views onto a sheet as viewports. The last step of drawing production, and
 2. Select what it works on in Revit (elements) - or name it in the same request, and Heron finds it first.
 3. Turn **Changes** on in Heron's **Settings** (Heron tab).
 4. In a Claude chat, ask in your own words, for example *"put this view on a sheet"*. Say the values under **You say** in the same sentence.
-5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"place the plans on sheet a-101"* · *"put these views on a sheet"*
 
@@ -1519,7 +1519,7 @@ Refits a room's interior elevations to the room as it is now - crop width and he
 1. Open the model in Revit and connect Heron: press **Heron** on the Heron tab, so its heron turns orange.
 2. Turn **Changes** on in Heron's **Settings** (Heron tab).
 3. In a Claude chat, ask in your own words, for example *"refit the interior elevations of room 101"*. Say the values under **You say** in the same sentence.
-4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"the room got bigger, fit its elevations again"* · *"update the interior elevation crops to the rooms"*
 
@@ -1547,7 +1547,7 @@ Regenerates the document and redraws the active view, so what is on screen match
 1. Open the model in Revit and connect Heron: press **Heron** on the Heron tab, so its heron turns orange.
 2. Turn **Changes** on in Heron's **Settings** (Heron tab).
 3. In a Claude chat, ask in your own words, for example *"refresh the view"*.
-4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"the screen has not updated"* · *"redraw the drawing"*
 
@@ -1577,9 +1577,9 @@ Deletes tag annotations - and only the tags. It is the undo TAG_ELEMENTS_IN_VIEW
 2. Select what it works on in Revit (elements) - or name it in the same request, and Heron finds it first.
 3. Turn **Changes** on in Heron's **Settings** (Heron tab).
 4. In a Claude chat, ask in your own words, for example *"take these tags off the drawing"*.
-5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
-Other ways to ask: *"remove the tags from this view"* · *"untag these elements"*
+Other ways to ask: *"remove these tags from this view"* · *"untag these elements"*
 
 <a id="remove-view-filter"></a>
 
@@ -1606,7 +1606,7 @@ Takes a filter off a view - or, when asked, deletes it from the project entirely
 1. Open the model in Revit and connect Heron: press **Heron** on the Heron tab, so its heron turns orange.
 2. Turn **Changes** on in Heron's **Settings** (Heron tab).
 3. In a Claude chat, ask in your own words, for example *"take that filter off the view"*. Say the values under **You say** in the same sentence.
-4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"remove the filters from this plan"* · *"delete this filter from the project"*
 
@@ -1635,7 +1635,7 @@ Detaches the view template from a set of views. The settings the template was ho
 1. Open the model in Revit and connect Heron: press **Heron** on the Heron tab, so its heron turns orange.
 2. Turn **Changes** on in Heron's **Settings** (Heron tab).
 3. In a Claude chat, ask in your own words, for example *"remove the view template from this view"*. Say the values under **You say** in the same sentence.
-4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"take the template off these views"* · *"detach the view template"*
 
@@ -1664,7 +1664,7 @@ Moves one filter up or down a view's filter list - the order Visibility/Graphics
 1. Open the model in Revit and connect Heron: press **Heron** on the Heron tab, so its heron turns orange.
 2. Turn **Changes** on in Heron's **Settings** (Heron tab).
 3. In a Claude chat, ask in your own words, for example *"move this filter to the top"*. Say the values under **You say** in the same sentence.
-4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"put filter X first"* · *"move the access door filter above the supply air filter"*
 
@@ -1695,7 +1695,7 @@ Re-points section marks, callout bubbles and elevation marks at a different view
 2. Select what it works on in Revit (elements) - or name it in the same request, and Heron finds it first.
 3. Turn **Changes** on in Heron's **Settings** (Heron tab).
 4. In a Claude chat, ask in your own words, for example *"point these section marks at the new view"*. Say the values under **You say** in the same sentence.
-5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"the marks still open the old views"* · *"re-point the callouts after duplicating the sheets"*
 
@@ -2062,7 +2062,7 @@ Clears the per-element colour, fill, halftone and line overrides on the given el
 2. Select what it works on in Revit (elements) - or name it in the same request, and Heron finds it first.
 3. Turn **Changes** on in Heron's **Settings** (Heron tab).
 4. In a Claude chat, ask in your own words, for example *"put it back how it was"*. Say the values under **You say** in the same sentence.
-5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"clear the overrides"* · *"undo the grayout"*
 
@@ -2091,7 +2091,7 @@ Clears the category-level graphic overrides across a whole view in one pass - ev
 1. Open the model in Revit and connect Heron: press **Heron** on the Heron tab, so its heron turns orange.
 2. Turn **Changes** on in Heron's **Settings** (Heron tab).
 3. In a Claude chat, ask in your own words, for example *"put this view back to normal"*. Say the values under **You say** in the same sentence.
-4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"undo the greyout on this view"* · *"clear every category override in the view"*
 
@@ -2120,7 +2120,7 @@ Applies a graphic override to entire CATEGORIES in one view rather than to a lis
 1. Open the model in Revit and connect Heron: press **Heron** on the Heron tab, so its heron turns orange.
 2. Turn **Changes** on in Heron's **Settings** (Heron tab).
 3. In a Claude chat, ask in your own words, for example *"grey the whole background"*. Say the values under **You say** in the same sentence.
-4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"make all the architecture faint"* · *"halftone the structure"*
 
@@ -2149,7 +2149,7 @@ Turns entire categories on or off in one view - the visibility column in Visibil
 1. Open the model in Revit and connect Heron: press **Heron** on the Heron tab, so its heron turns orange.
 2. Turn **Changes** on in Heron's **Settings** (Heron tab).
 3. In a Claude chat, ask in your own words, for example *"turn off the rebar in this view"*. Say the values under **You say** in the same sentence.
-4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"switch the ceilings off"* · *"I do not want to see furniture here"*
 
@@ -2178,7 +2178,7 @@ Switches three crop flags across many views at once - cropping on or off, the cr
 1. Open the model in Revit and connect Heron: press **Heron** on the Heron tab, so its heron turns orange.
 2. Turn **Changes** on in Heron's **Settings** (Heron tab).
 3. In a Claude chat, ask in your own words, for example *"turn the crop on for all these views"*. Say the values under **You say** in the same sentence.
-4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"the tags are printing outside the crop"* · *"hide the crop boundary lines"*
 
@@ -2207,7 +2207,7 @@ Sets "View Template applied to new views" on a view type, so every NEW view made
 1. Open the model in Revit and connect Heron: press **Heron** on the Heron tab, so its heron turns orange.
 2. Turn **Changes** on in Heron's **Settings** (Heron tab).
 3. In a Claude chat, ask in your own words, for example *"new floor plans should start with the Mechanical Plan view template"*. Say the values under **You say** in the same sentence.
-4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"change which view template new views get"* · *"the view template applied to new views of this type"*
 
@@ -2236,7 +2236,7 @@ Sets the Graphic Display Options of a view - sun and shadow intensity, silhouett
 1. Open the model in Revit and connect Heron: press **Heron** on the Heron tab, so its heron turns orange.
 2. Turn **Changes** on in Heron's **Settings** (Heron tab).
 3. In a Claude chat, ask in your own words, for example *"switch on sketchy lines with a jitter of 5 in this view"*. Say the values under **You say** in the same sentence.
-4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"turn the sun intensity up to 80 and the shadow intensity to 40 in this view"* · *"show silhouette edges in the 3D view"*
 
@@ -2265,7 +2265,7 @@ Sets how a linked Revit file is displayed in the views or view templates named -
 1. Open the model in Revit and connect Heron: press **Heron** on the Heron tab, so its heron turns orange.
 2. Turn **Changes** on in Heron's **Settings** (Heron tab).
 3. In a Claude chat, ask in your own words, for example *"show the architect's link by linked view in this plan"*. Say the values under **You say** in the same sentence.
-4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"set the link to by linked view using their coordination plan"* · *"put the link back to by host view in these views"*
 
@@ -2294,7 +2294,7 @@ Sets the Rendering dialog of a 3D view to new values - quality, output resolutio
 1. Open the model in Revit and connect Heron: press **Heron** on the Heron tab, so its heron turns orange.
 2. Turn **Changes** on in Heron's **Settings** (Heron tab).
 3. In a Claude chat, ask in your own words, for example *"set the render quality of this 3D view to best"*. Say the values under **You say** in the same sentence.
-4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"render this view at 300 dpi for printing"* · *"make the rendering lighting interior with sun and artificial lights"*
 
@@ -2323,7 +2323,7 @@ Shows only the section and elevation marks whose view is actually on a sheet, an
 1. Open the model in Revit and connect Heron: press **Heron** on the Heron tab, so its heron turns orange.
 2. Turn **Changes** on in Heron's **Settings** (Heron tab).
 3. In a Claude chat, ask in your own words, for example *"hide the section marks that are not on sheets"*. Say the values under **You say** in the same sentence.
-4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"the plan is covered in section marks"* · *"tidy the section marks before i issue"*
 
@@ -2352,7 +2352,7 @@ Sets the Sun Settings of a view - a still, single-day, multi-day or lighting stu
 1. Open the model in Revit and connect Heron: press **Heron** on the Heron tab, so its heron turns orange.
 2. Turn **Changes** on in Heron's **Settings** (Heron tab).
 3. In a Claude chat, ask in your own words, for example *"set the sun for this view to 21 June at 10 am"*. Say the values under **You say** in the same sentence.
-4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"make a single day solar study from sunrise to sunset every hour"* · *"apply the summer solstice sun preset to this 3D view"*
 
@@ -2384,7 +2384,7 @@ Sets a view's crop region to enclose the given elements, with a margin, and swit
 2. Select what it works on in Revit (elements) - or name it in the same request, and Heron finds it first.
 3. Turn **Changes** on in Heron's **Settings** (Heron tab).
 4. In a Claude chat, ask in your own words, for example *"crop the view to this"*. Say the values under **You say** in the same sentence.
-5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"crop the view around these"* · *"set the crop region"*
 
@@ -2413,7 +2413,7 @@ Edits rule-based view filters already in the project - renames one, changes its 
 1. Open the model in Revit and connect Heron: press **Heron** on the Heron tab, so its heron turns orange.
 2. Turn **Changes** on in Heron's **Settings** (Heron tab).
 3. In a Claude chat, ask in your own words, for example *"take the Duct Systems category off these view filters"*. Say the values under **You say** in the same sentence.
-4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"change the categories of these view filters"* · *"add duct insulation and lining to those filters"*
 
@@ -2442,7 +2442,7 @@ Sets or changes the scale, detail level, visual style, phase, phase filter, disc
 1. Open the model in Revit and connect Heron: press **Heron** on the Heron tab, so its heron turns orange.
 2. Turn **Changes** on in Heron's **Settings** (Heron tab).
 3. In a Claude chat, ask in your own words, for example *"set these views to 1 to 100"*. Say the values under **You say** in the same sentence.
-4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"make these views fine detail"* · *"put these views on shaded"*
 
@@ -2473,7 +2473,7 @@ Sets a 3D view's section box to enclose the given elements, with a margin. The h
 2. Select what it works on in Revit (elements) - or name it in the same request, and Heron finds it first.
 3. Turn **Changes** on in Heron's **Settings** (Heron tab).
 4. In a Claude chat, ask in your own words, for example *"put a section box around this"*. Say the values under **You say** in the same sentence.
-5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"box these up so I can see them"* · *"box these up"*
 
@@ -2502,7 +2502,7 @@ Changes which settings a view template includes. A setting the template includes
 1. Open the model in Revit and connect Heron: press **Heron** on the Heron tab, so its heron turns orange.
 2. Turn **Changes** on in Heron's **Settings** (Heron tab).
 3. In a Claude chat, ask in your own words, for example *"let this view control its own scale instead of the template"*. Say the values under **You say** in the same sentence.
-4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"let this view set its own scale"* · *"the scale is greyed out, unlock it"*
 
@@ -2531,7 +2531,7 @@ Sets - or clears - the underlay on plan views: the ghosted level shown behind th
 1. Open the model in Revit and connect Heron: press **Heron** on the Heron tab, so its heron turns orange.
 2. Turn **Changes** on in Heron's **Settings** (Heron tab).
 3. In a Claude chat, ask in your own words, for example *"show me the floor below"*. Say the values under **You say** in the same sentence.
-4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"set the underlay on this plan"* · *"turn the underlay off"*
 
@@ -2560,7 +2560,7 @@ Sets the work plane of one view - the view named, or the view in front - to a le
 1. Open the model in Revit and connect Heron: press **Heron** on the Heron tab, so its heron turns orange.
 2. Turn **Changes** on in Heron's **Settings** (Heron tab).
 3. In a Claude chat, ask in your own words, for example *"set the work plane to Level 2"*. Say the values under **You say** in the same sentence.
-4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"set the work plane to reference plane Ceiling Datum"* · *"show the work plane in this view"*
 
@@ -2589,7 +2589,7 @@ Turns worksets on and off in ONE view - the Worksets tab of Visibility/Graphics,
 1. Open the model in Revit and connect Heron: press **Heron** on the Heron tab, so its heron turns orange.
 2. Turn **Changes** on in Heron's **Settings** (Heron tab).
 3. In a Claude chat, ask in your own words, for example *"turn off this workset in this view"*. Say the values under **You say** in the same sentence.
-4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"show only the mechanical workset here"* · *"hide the architect workset on this plan"*
 
@@ -2621,7 +2621,7 @@ Paints a gradient over the model from a number per element - pipes by pressure d
 2. Select what it works on in Revit (elements) - or name it in the same request, and Heron finds it first.
 3. Turn **Changes** on in Heron's **Settings** (Heron tab).
 4. In a Claude chat, ask in your own words, for example *"colour the model by velocity"*. Say the values under **You say** in the same sentence.
-5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"show a heatmap of the airflow"* · *"paint the pipes by pressure drop"*
 
@@ -2652,7 +2652,7 @@ Undoes a hide. HIDE_ELEMENTS and ISOLATE_ELEMENTS could both take things off a v
 2. Select what it works on in Revit (elements) - or name it in the same request, and Heron finds it first.
 3. Turn **Changes** on in Heron's **Settings** (Heron tab).
 4. In a Claude chat, ask in your own words, for example *"unhide these"*. Say the values under **You say** in the same sentence.
-5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"show them again"* · *"bring back what I hid"*
 
@@ -2683,7 +2683,7 @@ Tags a MIXED set of elements in one view - ducts get a duct tag, doors a door ta
 2. Select what it works on in Revit (elements) - or name it in the same request, and Heron finds it first.
 3. Turn **Changes** on in Heron's **Settings** (Heron tab).
 4. In a Claude chat, ask in your own words, for example *"tag these elements"*. Say the values under **You say** in the same sentence.
-5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"tag everything in this view"* · *"put tags on the ducts and pipes"*
 
@@ -2742,7 +2742,7 @@ Copies view filters from another OPEN project into this one - *"bring the filter
 1. Open the model in Revit and connect Heron: press **Heron** on the Heron tab, so its heron turns orange.
 2. Turn **Changes** on in Heron's **Settings** (Heron tab).
 3. In a Claude chat, ask in your own words, for example *"bring the view filters over from the template"*. Say the values under **You say** in the same sentence.
-4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"copy the filters from the other project"* · *"transfer the view filters from that model"*
 
@@ -2771,6 +2771,6 @@ Copies schedules, legends, drafting views or view templates from another open pr
 1. Open the model in Revit and connect Heron: press **Heron** on the Heron tab, so its heron turns orange.
 2. Turn **Changes** on in Heron's **Settings** (Heron tab).
 3. In a Claude chat, ask in your own words, for example *"bring the standard schedules over from the template"*. Say the values under **You say** in the same sentence.
-4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"copy the legends from the other project"* · *"transfer the drafting views"*

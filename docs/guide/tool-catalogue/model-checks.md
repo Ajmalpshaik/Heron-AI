@@ -604,7 +604,7 @@ Other ways to ask: *"find zero length lines"* · *"detect tiny lines nobody can 
 
 ### Find duplicate elements
 
-**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 1's and is kept as the record. Version 2 compares the thing itself and not its point alone, so its C# moved - and that proof's positive case, 306 tees gathered by a tolerance of 99,999 mm, is one version 2 must not repeat. It is DRAFT until the cases are run in Revit on version 2 - FRAGMENT-ISSUES row 5b-2342, issue #2122 (D-30).
+**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 1's and is kept as the record. Version 2 compares the thing itself and not its point alone, so its C# moved - and that proof's positive case, 306 tees gathered by a tolerance of 99,999 mm, is one version 2 must not repeat. Version 3 leaves Revit's own centre lines out of what an extra has to lose. It is DRAFT until the cases are run in Revit on version 3 - FRAGMENT-ISSUES rows 5b-2342 and 5b-2372, issues #2122 and #2264 (D-30).
 
 **What it does:** which of these are the same thing placed twice in the same spot.
 

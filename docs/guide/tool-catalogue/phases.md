@@ -39,7 +39,7 @@ Makes a new phase filter - Manage, Phasing, Phase Filters, New - under the name 
 1. Open the model in Revit and connect Heron: press **Heron** on the Heron tab, so its heron turns orange.
 2. Turn **Changes** on in Heron's **Settings** (Heron tab).
 3. In a Claude chat, ask in your own words, for example *"create a phase filter called As-Built"*. Say the values under **You say** in the same sentence.
-4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"make a new phase filter"* · *"add a phase filter that hides demolished"*
 
@@ -98,6 +98,6 @@ Moves elements onto a different created-phase, or sets when they are demolished.
 2. Select what it works on in Revit (elements) - or name it in the same request, and Heron finds it first.
 3. Turn **Changes** on in Heron's **Settings** (Heron tab).
 4. In a Claude chat, ask in your own words, for example *"set the phase"*. Say the values under **You say** in the same sentence.
-5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"move these to New Construction"* · *"change the phase on these"*

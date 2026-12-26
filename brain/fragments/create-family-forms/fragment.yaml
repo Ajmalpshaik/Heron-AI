@@ -13,9 +13,15 @@ semantic-identity: "build extrusions, revolves, blends, sweeps and swept blends 
 kind: action
 domain: revit.families
 capability: CREATE_FAMILY_FORMS
-version: 7
+version: 8
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 8 (2026-12-26) - A LAST CORNER TAKEN TO THE FIRST IS SAID, still DRAFT
+# (FRAGMENT-ISSUES row 5b-2360, issue #2250). In a profile and in a path, a last
+# corner nearer the first than Revit's shortest curve was moved onto it without
+# a word. The same form is built; `findings`, and any refusal, now say where it
+# was written and how far off. NOT RUN in any Revit.
 
 # VERSION 7 (2026-12-22) - A SMALL ARC IS AN ARC, in a profile and in a path, and
 # back to DRAFT. Version 6 refused a circle under about 0.55 mm radius, which

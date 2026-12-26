@@ -639,9 +639,11 @@ utterances:
   - a close-up camera of this duct heater
   # Version 3 - the owner's own words, declared because the routing table
   # claims them.
-  - cinematic camera on the left side of this building
+  # Two of them say "the selected building" since 2026-12-26 (row 5b-2370): the
+  # camera frames what is selected, and "this building" ran at once on that.
+  - cinematic camera on the left side of the selected building
   - low angle hero shot
-  - bird's eye view of the building
+  - bird's eye view of the selected building
   - two point perspective at eye level
   - wide angle camera
   - camera height 1.6 m

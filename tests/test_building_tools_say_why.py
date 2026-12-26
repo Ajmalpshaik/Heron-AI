@@ -103,8 +103,11 @@ RULES = {
                           ["newLevel.Elevation", "oldLevel.Elevation", "newTop.Elevation"], ["refusedWhy"]),
     "place-hosted-family": (6, ["the wall there is CURVED"], [], []),
     "flip-elements": (5, ["nothingAsked", "NOTHING WAS CHANGED"], [], ["problem"]),
-    "mirror-elements": (2, ["notMirrored.Add(", "notChecked.Add("], ["mirrored = ids.Count"],
-                        ["notMirrored", "notChecked"]),
+    "mirror-elements": (3, ["notMirrored.Add(", "notChecked.Add(",
+                            # row 5b-2375: said beside `degenerate`, which stays.
+                            'degenerate = true; findings.Add("NOTHING WAS MIRRORED. The mirror line needs two '
+                            'different points'], ["mirrored = ids.Count"],
+                        ["notMirrored", "notChecked", "findings"]),
     "replace-material": (3, ["layersChanged += took;", "sameMaterial"], ["layersChanged += touched;"], []),
     "set-element-phase": (2, ["refusedWhy", "ex.Message"], [], ["refusedWhy"]),
     "add-datum-leaders": (2, ["no bubble shown at either end"], [], []),

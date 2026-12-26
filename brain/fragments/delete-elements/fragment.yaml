@@ -121,6 +121,9 @@ purpose: >
   categories just found by a filter. The most destructive thing in this library, and the one
   whose honest reporting matters most.
 
+  **ONLY WHAT IS HANDED IN.** To delete all the walls in the model, or the
+  dimension in this family, find them or select them first.
+
   **NEVER COUNT ON A PIN TO STOP THIS.** On Revit 2020 to 2025 a pinned
   element is deleted with no warning; on 2026 and later Revit may refuse it
   until it is unpinned. That is Revit's own reference for this delete, and this
@@ -459,7 +462,9 @@ utterances:
   # "dimension" three times: a dimension is an element, and a family
   # parameter is not. Measured with
   # tests/data/routing-sentences-2026-12-04-delete-dimension.yaml.
-  - delete the dimension in this family
+  # Since 2026-12-26 the first one points (row 5b-2370): "the dimension in this
+  # family" ran on whatever was selected, a dimension or not.
+  - delete the selected dimension in this family
   - delete this dimension
   - remove these dimensions
   # ADDED 2026-12-26 (issue #2147). NEVER declare a sentence that names a scope

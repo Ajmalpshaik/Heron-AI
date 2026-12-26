@@ -87,7 +87,8 @@ compatibility-note: >
 # ROUTING - repeated in TAG_ELEMENTS, TAG_ELEMENTS_IN_VIEW and DELETE_ELEMENTS.
 #
 #   "take these tags off"            -> here
-#   "remove the tags from this view" -> here
+#   "remove the tags from this view" -> here, once the view's tags are selected:
+#                                       it removes the selected tags and no other
 #   "untag these elements"           -> here. It deletes the TAG, and the thing
 #                                       tagged is untouched
 #   "tag these ducts"                -> TAG_ELEMENTS_IN_VIEW - the other direction
@@ -101,7 +102,10 @@ compatibility-note: >
 
 utterances:
   - take these tags off the drawing
-  - remove the tags from this view
+  # These two POINT since 2026-12-26 (row 5b-2370). "Remove the tags from this
+  # view" and "clean up the tags" ran at once on the selected tags and left the
+  # rest of the view its own. tests/test_routing_phrases.py section 9 holds it.
+  - remove these tags from this view
   - untag these elements
   - delete these tags
-  - clean up the tags
+  - clean up these tags

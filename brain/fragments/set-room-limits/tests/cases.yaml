@@ -37,11 +37,17 @@ positive_version_2:
     expect: >
       changed 1, not 2; the room reads the new level and offset
 
+# A HUGE OFFSET IS NOT A REFUSAL. This case once asked for 99999999 mm and
+# expected Revit to turn it down. On 2026-12-26 Revit 2024 TOOK 99999999 mm and
+# 99999999999999 mm: KEPT, changed 1. No value is known that Revit itself turns
+# down here, so putting a room back after such a refusal is NOT RUN, and the
+# case below does not stand for it.
 negative_version_2:
   - given: >
-      a room asked for another level with a limitOffset Revit will not take -
-      one beyond the largest length Revit allows, such as 99999999
+      a room on Level 2 with a Base Offset of 0, its Upper Limit Level 2 and its
+      Limit Offset 3700, asked for Level 1 - the level below - and a limitOffset
+      of 0
     expect: >
-      changed 0, the room in `refused`, and a finding saying it was left as it
-      was and why. Its Upper Limit in Properties is the OLD level. Version 1
-      left it on the new level with its old offset
+      changed 0 and the room in `topBelowFloor`: the top would be at Level 1,
+      under the room's own floor, so nothing is written. In Properties the Upper
+      Limit is still Level 2 and the Limit Offset still 3700
