@@ -114,8 +114,8 @@ namespace Heron.Installer.TestHost
                 var settings = ClaudeCodeEntry.SettingsPath();
                 File.WriteAllText(settings, added);
 
-                string left = null, unsaid = null;
-                ClaudeStep step = null;
+                string unsaid = null;
+                ClaudeStep step = null, left = null;
                 using (new FileStream(settings, FileMode.Open, FileAccess.Read, FileShare.None))
                 {
                     try
@@ -126,7 +126,8 @@ namespace Heron.Installer.TestHost
                     catch (Exception e) { unsaid = e.GetType().Name; }
                 }
                 check(unsaid == null, "neither adding nor taking out throws" + (unsaid == null ? "" : ": " + unsaid));
-                check(names(left, new[] { "may still be there", settings, "claude mcp remove" }),
+                check(left != null && left.Left &&
+                      names(left.Said, new[] { "may still be there", settings, "claude mcp remove" }),
                       "  taking out names the file and the command that does it by hand");
                 // A Claude open on the machine running this is refused first,
                 // and a developer's note is asked before that. Both are said.
@@ -140,6 +141,23 @@ namespace Heron.Installer.TestHost
                 Environment.SetEnvironmentVariable("CLAUDE_CONFIG_DIR", configured);
                 try { Directory.Delete(held, true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
             }
+
+            // CLAUDE OPEN AT AN UNINSTALL - row 5b-2378. The rule is given the
+            // file's text and a count, so this never reads anybody's real
+            // settings or their running programs.
+            Console.WriteLine();
+            Console.WriteLine("  an uninstall asks for Claude to be closed, and only when Heron's entry is there");
+            var close = ClaudeCodeEntry.InTheWay(added, heron, 2);
+            check(names(close, new[] { "Close Claude first", "Nothing was changed", ClaudeCodeEntry.ByHand }),
+                  "Heron's entry and an open Claude: close it, or the one command that does it by hand");
+            check(ClaudeCodeEntry.InTheWay(added, heron, 0) == null, "  Claude closed: not in the way");
+            check(ClaudeCodeEntry.InTheWay(Theirs, heron, 2) == null,
+                  "  no Heron entry: nobody is asked to close anything");
+            check(ClaudeCodeEntry.InTheWay(added, other, 2) == null, "  another folder's entry: the same");
+            check(ClaudeCodeEntry.InTheWay("{ not json", heron, 2) == null,
+                  "  a damaged settings file never stops an uninstall");
+            check(ClaudeCodeEntry.InTheWay(gone, heron, 2) == null,
+                  "  and once the entry is taken out by hand, an open Claude stops nothing");
 
             // A DEVELOPER'S PC - D-167, amended 2026-11-16: "for me only it will
             // from the project". The note is the Python side's; this reads it
@@ -226,8 +244,14 @@ namespace Heron.Installer.TestHost
             check(claude.Problem == null && claude.AddToClaude, "--add-to-claude alone is read");
             var claudeInstall = Heron.Installer.Cli.Arguments.Read(new[] { "--add-to-claude", "--from", "x" });
             check(claudeInstall.Problem != null, "  and beside an install it is refused");
-            check(names(Heron.Installer.Cli.Arguments.Usage(), new[] { "--uninstall", "--add-to-claude" }),
-                  "the help names both");
+            var asks = Heron.Installer.Cli.Arguments.Read(new[] { "--check-claude" });
+            check(asks.Problem == null && asks.CheckClaude && !asks.Uninstall, "--check-claude alone is read");
+            foreach (var beside in new[] { "--uninstall", "--list", "--add-to-claude", "--no-python" })
+                check(names(Heron.Installer.Cli.Arguments.Read(new[] { "--check-claude", beside }).Problem,
+                            new[] { "--check-claude", "used alone" }),
+                      "  and refused beside " + beside);
+            check(names(Heron.Installer.Cli.Arguments.Usage(), new[] { "--uninstall", "--add-to-claude", "--check-claude" }),
+                  "the help names all three");
         }
     }
 }

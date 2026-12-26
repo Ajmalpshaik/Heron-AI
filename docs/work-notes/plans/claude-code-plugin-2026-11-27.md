@@ -4,7 +4,7 @@
 > [Constitution](../../../HERON_CONSTITUTION.md), the [Golden Rules](../../14-golden-rules.md) or
 > [DECISIONS.md](../../DECISIONS.md), **those win and this note is out of date.**
 > **Status:** **Design; part 1 and the job skills built 2026-11-28** - the build script, the folder it makes and a
-> skill per job, nothing published ([section 10](#10-read-and-built-on-2026-11-28)). Written 2026-11-27. **Owner:** Ajmal PS.
+> skill per job, nothing published then ([section 10](#10-read-and-built-on-2026-11-28)); published since on the `plugin-release` branch, 0.4.0 on 2026-12-01 and 0.5.0 on 2026-12-04. Written 2026-11-27. **Owner:** Ajmal PS.
 > **Not the same word as [`plugin-extension/`](plugin-extension/README.md)**, which is about Heron's
 > *Revit* products (tabs). This note is about a **Claude Code** plugin: the package Claude Code installs.
 > **Retires** when the owner says no, or when it is built and its PC checks are run.
@@ -239,7 +239,7 @@ command only where that copy of Heron carries it (`shipped_tool()` in `heron_bra
   `C:\Users\<20-character name>\.claude\plugins\cache\heron\heron\0.3.0\` (70) that is **184 of Windows' 260**. The
   marketplace's name is assumed to be `heron`; a longer one is a re-measure - the test prints it every run.
 - **Not built:** hooks (section 5), slash commands, allow rules, Setup's tick. The marketplace file and the
-  release workflow are part 8 (section 11). **Nothing is published.**
+  release workflow are part 8 (section 11). **Nothing was published then** (since: 0.4.0 on 2026-12-01 and 0.5.0 on 2026-12-04, on `plugin-release`).
 - **2026-12-22, built since:** a hook that lets a tool that only reads run without a question - every tool the
   server labels read-only, less the seven `tools/build-plugin.py` names in `STILL_ASKED`, which wait for the owner.
   Setup's tick is still not built. Not yet seen working on a Windows PC.

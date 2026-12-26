@@ -559,13 +559,11 @@ def main():
             blank = CONTEXT.assemble(store, "zzqx qqzv vvxz", revit="2024",
                                      path=CONTEXT.SIMPLE)
             said = getattr(blank, "confidence", {}).get("capability", {})
-            if said.get("level") == getattr(CONTEXT, "NO_MATCH", "none"):
-                check(any("capability" in line
-                          for line in getattr(blank, "missing", [])),
-                      "nothing matched: the capability is named as missing")
-            else:
-                check(True, "(the nonsense words still matched something - "
-                            "the level says %r, not NONE)" % said.get("level"))
+            check(said.get("level") == getattr(CONTEXT, "NO_MATCH", "none"),
+                  "words nothing in the library holds match nothing - the level says %r"
+                  % said.get("level"))
+            check(any("capability" in line for line in getattr(blank, "missing", [])),
+                  "and the capability is named as missing")
 
             # A CUT part is missing too: the host is carrying less than all of it.
             shallow = CONTEXT.assemble(store, "make a new duct type",

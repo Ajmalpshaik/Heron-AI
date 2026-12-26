@@ -33,6 +33,8 @@
 *.pdf
 *.docx
 *.doc
+# Git ignores case on Windows, so *.doc also matched the source folder Heron.Doc.
+!revit/Heron.Doc/
 *.xlsx
 *.xls
 *.pptx

@@ -42,6 +42,7 @@ import math
 
 import heron_fire as FIRE
 import heron_sprinkler_takeoff as TAKEOFF
+from heron_takeoff import space_label
 
 FORMAT = 1
 LIMITS = ("max_spacing_m", "max_area_m2", "max_wall_distance_m", "min_spacing_m",
@@ -104,7 +105,7 @@ def spaces(n):
 
 
 def label(space):
-    return ("%s %s" % (space.get("number") or "", space.get("name") or "")).strip() or space["id"]
+    return space_label(space) or space["id"]
 
 
 def branch_angle(n, space, graph=None):

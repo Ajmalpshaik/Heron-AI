@@ -279,15 +279,6 @@ def stand_in_encoder():
     return "test-stand-in", embed
 
 
-def index_both(store, **source):
-    """SEARCH.index and EMBED.index on `store`, passing `source` through when
-    given. (written, skipped) of each, or the exception either raised."""
-    try:
-        return SEARCH.index(store, **source), EMBED.index(store, **source)
-    except Exception as exc:                     # noqa: BLE001 - named by the check
-        return exc
-
-
 def rebuild(**kwargs):
     """S.rebuild(**kwargs) - its (count, problems), or the exception it raised,
     so a refusal and a crash are both a value a check can read."""

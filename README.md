@@ -121,8 +121,9 @@ no Revit add-in, and Heron answers only in a Claude Code chat opened in the Hero
 5. **Open Revit** and press **Heron** on the Heron tab. Then open Claude, **Code**, **This computer**,
    and ask, for example, *"total duct length by size"*.
 
-**To update:** run the newer Setup over the old one. **To remove it:** Settings › Apps › Installed
-apps › Heron AI › Uninstall. Your own Heron settings and history stay.
+**To update:** close Revit and every Claude chat, then run the newer Setup over the old one. **To
+remove it:** Settings › Apps › Installed apps › Heron AI › Uninstall. Your own Heron settings and
+history stay.
 
 **What has been checked, and what has not** (the release notes say the same, for that exact file):
 
