@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-ELE-010
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -27,9 +27,13 @@ semantic-identity: "what kind of join is at the ends of these walls - butt, mite
 kind: filter
 domain: revit.elements
 capability: REPORT_WALL_JOIN_TYPE
-version: 1
+version: 2
 source: OFFICIAL
 risk: READ
+
+# VERSION 2 (2026-12-26) - TWO WALLS THAT MEET AT BOTH ENDS HAVE TWO CORNERS.
+# FRAGMENT-ISSUES row 5b-2342, issue #2122: version 1 told one corner per set of
+# walls, so the second corner of two curved walls closing a ring was dropped.
 
 purpose: >
   Reports, for each wall handed in, what meets it at each end and whether that
@@ -52,6 +56,12 @@ contract:
       type: int
     - name: findings
       type: IList<string>
+
+proof-held: >
+  the proof below is version 1's and is kept as the record. Version 2 tells both
+  corners of two walls that meet at both ends, so its C# moved. It is DRAFT until
+  version 1's cases and that one are run in Revit - FRAGMENT-ISSUES row 5b-2342,
+  issue #2122 (D-30).
 
 proof:
   date: '2026-11-13'
