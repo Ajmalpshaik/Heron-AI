@@ -18,6 +18,9 @@ positive:
 
 negative:
   # VERSION 2, added 2026-12-26 (row 5b-2341). NOT RUN.
+  - given: anchorEnd left empty and slopeRatio 0
+    expect: refused, sloped 0, and `findings` NOT saying the lower end was held
+
   - given: >
       a free-ended drain, slopeRatio 100, anchorEnd "downstream"
     expect: >

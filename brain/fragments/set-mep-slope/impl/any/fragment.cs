@@ -66,10 +66,11 @@ var anchor = (anchorEnd ?? "").Trim().ToLowerInvariant();
 
 // ---- What was asked, before anything is touched -----------------------------
 var asked = true;
+var endNotNamed = false;
 if (anchor.Length == 0)
 {
     anchor = "low";
-    findings.Add("No end to hold was named, so the lower end of each run was held");
+    endNotNamed = true;
 }
 else if (anchor != "start" && anchor != "end" && anchor != "low" && anchor != "high")
 {
@@ -223,8 +224,15 @@ foreach (var element in elements)
 
         // Revit's own report of the result, rendered its way. Read, never
         // written - see the header.
-        var slopeParameter = element.get_Parameter(BuiltInParameter.RBS_PIPE_SLOPE);
-        var reads = slopeParameter == null ? "no slope parameter" : (slopeParameter.AsValueString() ?? "unreadable");
+        // The run is done by now, so a slope that will not read is said here and
+        // never puts the run in `refused` as well.
+        var reads = "unreadable";
+        try
+        {
+            var slopeParameter = element.get_Parameter(BuiltInParameter.RBS_PIPE_SLOPE);
+            reads = slopeParameter == null ? "no slope parameter" : (slopeParameter.AsValueString() ?? "unreadable");
+        }
+        catch (Exception) { }
 
         findings.Add(string.Format(
             "{0}  - run {1:0} mm, end moved {2:0} mm, Revit now reads {3}{4}",
@@ -240,3 +248,6 @@ foreach (var element in elements)
         refused.Add(string.Format("{0}: {1}", element.Id, ex.Message));
     }
 }
+
+if (endNotNamed && sloped > 0)
+    findings.Insert(0, "No end to hold was named, so the lower end of each run was held");
