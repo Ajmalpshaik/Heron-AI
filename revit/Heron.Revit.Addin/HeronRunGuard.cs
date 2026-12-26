@@ -208,11 +208,13 @@ namespace Heron.Revit.Addin
         /// <summary>
         /// The refusal for a piece of the job's C# that would press one of
         /// Heron's own buttons, or null (issue #2254). `what` names the piece.
-        /// HeronRunPolicy.PressesHeron decides, whatever the job's level.
+        /// HeronOwnButtons.PressesHeron decides, whatever the job's level.
         /// </summary>
         internal static string PressesHeron(string what, string code)
         {
-            var why = HeronRunPolicy.PressesHeron(code);
+            // The guard as Compile() runs it, on the release's own branches.
+            var why = HeronOwnButtons.PressesHeron(code,
+                text => HeronScriptHost.Guard(HeronFragmentSymbols.Prepend(text)));
             return why == null ? null : Json.Error("posts_heron_command",
                 "'" + what + "' " + why + ". Nothing was run.");
         }

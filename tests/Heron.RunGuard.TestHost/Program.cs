@@ -470,15 +470,15 @@ namespace Heron.RunGuard.TestHost
 
         // ----------------------------------------------- Heron's own buttons
         //
-        // Issue #2254. Asked by reflection for the reason above: before the
-        // question existed this host must still build, and fail in words.
+        // Issue #2254. WITH NO GUARD: this host has no C# compiler, so the policy is given
+        // the tool as it was written - what it reads when the guard could not
+        // rewrite one. tests/Heron.StackGuard.TestHost has both, and runs the
+        // names a tool keeps in a variable.
 
-        /// <summary>The refusal; "" when it is not refused; null when nothing can be asked.</summary>
+        /// <summary>The refusal, or "" when it is not refused.</summary>
         private static string Presses(string code)
         {
-            var asks = typeof(HeronRunPolicy).GetMethod("PressesHeron", Members);
-            if (asks == null) return null;
-            return (string)asks.Invoke(null, new object[] { code }) ?? "";
+            return HeronOwnButtons.PressesHeron(code, text => text) ?? "";
         }
 
         private static void Refused(string code, string what)
@@ -505,7 +505,7 @@ namespace Heron.RunGuard.TestHost
             Refused("var c = RevitCommandId.LookupCommandId(\"CustomCtrl_%CustomCtrl_%Her\" + \"on%AI Bridge%HeronConnect\");",
                     "its name in two pieces");
             Refused("var c = RevitCommandId.LookupCommandId(\"CustomCtrl_%\\u0048eron%x\");", "its name with a letter written as a code");
-            Refused("var c = RevitCommandId.LookupCommandId(commandName);", "a name read from a value, which could be Heron's");
+            Refused("var c = RevitCommandId.LookupCommandId(commandName);", "a name read from a value, with no guard to check it");
             Refused("Func<string, RevitCommandId> f = RevitCommandId.LookupCommandId; f(n);", "the call kept and used later");
             Refused("typeof(RevitCommandId).GetMethod(\"LookupCommandId\").Invoke(null, given);", "the call reached by its name");
             Refused("var s = $\"{RevitCommandId.LookupCommandId(n)}\";", "the call inside a sentence");

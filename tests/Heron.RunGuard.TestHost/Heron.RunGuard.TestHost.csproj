@@ -44,6 +44,8 @@
   <ItemGroup>
     <Compile Include="..\..\revit\Heron.Revit.Addin\HeronRunPolicy.cs"
              Link="HeronRunPolicy.cs" />
+    <Compile Include="..\..\revit\Heron.Revit.Addin\HeronOwnButtons.cs"
+             Link="HeronOwnButtons.cs" />
     <Compile Include="..\..\revit\Heron.Bridge\Json.cs"
              Link="Json.cs" />
   </ItemGroup>

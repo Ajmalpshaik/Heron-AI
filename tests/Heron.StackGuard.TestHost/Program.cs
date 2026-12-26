@@ -23,6 +23,18 @@ using Heron.Revit.Addin;
 
 namespace Heron.StackGuard.TestHost
 {
+    /// <summary>Stands in for Revit's class of the same name, and writes down what it was asked for.</summary>
+    public sealed class RevitCommandId
+    {
+        internal static readonly List<string> Asked = new List<string>();
+
+        public static RevitCommandId LookupCommandId(string name)
+        {
+            Asked.Add(name ?? "(null)");
+            return new RevitCommandId();
+        }
+    }
+
     /// <summary>
     /// Runs HeronStackGuard over the WHOLE fragment library and checks the
     /// three things that decide whether it is safe to deploy.
@@ -221,6 +233,9 @@ namespace Heron.StackGuard.TestHost
             Console.WriteLine();
 
             Refusals(sources);
+            Console.WriteLine();
+
+            Presses();
             Console.WriteLine();
 
             References();
@@ -603,6 +618,18 @@ namespace Heron.StackGuard.TestHost
             Faults("a flag the catch set, asked further down", crash
                    + "var broke = false; try { var n = s.Length; } catch (Exception) { broke = true; } "
                    + "if (broke) throw new InvalidOperationException(" + own + ");");
+            Faults("the same flag, under another name", crash
+                   + "var broke = false; try { var n = s.Length; } catch (Exception) { broke = true; } "
+                   + "var stop = broke; if (stop) throw new InvalidOperationException(" + own + ");");
+            Faults("the same flag, asked with ?:", crash
+                   + "var broke = false; try { var n = s.Length; } catch (Exception) { broke = true; } "
+                   + "var x = broke ? throw new InvalidOperationException(" + own + ") : 1;");
+            Faults("a name the catch emptied, asked with ??", crash
+                   + "string found = \"a\"; try { var n = s.Length; } catch (Exception) { found = null; } "
+                   + "var x = found ?? throw new InvalidOperationException(" + own + ");");
+            Faults("what is left when the good answer has returned", crash
+                   + "Action go = () => { var fine = true; try { var n = s.Length; } catch (Exception) { fine = false; } "
+                   + "if (fine) return; throw new InvalidOperationException(" + own + "); }; go();");
             Faults("a helper the catch calls", crash
                    + "Action stop = () => { throw new InvalidOperationException(" + own + "); }; "
                    + "try { var n = s.Length; } catch (Exception) { stop(); }");
@@ -638,6 +665,117 @@ namespace Heron.StackGuard.TestHost
                   "the library's own refusals are marked - " + marked + " of " + thrown);
             Console.WriteLine("  " + marked + " of the library's " + thrown + " throws are marked as refusals, in "
                               + tools + " tools; the rest stay faults");
+        }
+
+        // ------------------------------------------------------------------
+        // Heron's own ribbon button, posted by a tool (issue #2254). The two
+        // halves together, as RevitFragment puts them: HeronOwnButtons reads
+        // what the guard made and refuses what it could not check, and what
+        // it lets through is RUN, on a stand-in for Revit's class.
+        // ------------------------------------------------------------------
+
+        private const string HeronsButton = "CustomCtrl_%CustomCtrl_%Heron%AI Bridge%HeronConnect";
+
+        private static void Presses()
+        {
+            Console.WriteLine("A ribbon command's name, checked as the tool uses it");
+            const string revits = "var id = \"ID_VIEW_ZOOM_FIT\"; ";
+            const string herons = "var id = \"" + HeronsButton + "\"; ";
+
+            Finds("Revit's own, written in the call", "RevitCommandId.LookupCommandId(\"ID_VIEW_ZOOM_FIT\");", "ID_VIEW_ZOOM_FIT");
+            Finds("Revit's own, kept in a variable", revits + "RevitCommandId.LookupCommandId(id);", "ID_VIEW_ZOOM_FIT");
+            Finds("another add-in's, joined together",
+                  "var tab = \"Other Tab\"; RevitCommandId.LookupCommandId(\"CustomCtrl_%CustomCtrl_%\" + tab + \"%Tools%Go\");",
+                  "CustomCtrl_%CustomCtrl_%Other Tab%Tools%Go");
+            Finds("another add-in's, put in a sentence",
+                  "var tab = \"Other Tab\"; RevitCommandId.LookupCommandId($\"CustomCtrl_%CustomCtrl_%{tab}%Tools%Go\");",
+                  "CustomCtrl_%CustomCtrl_%Other Tab%Tools%Go");
+            Finds("the argument by its name, over three lines, with a remark",
+                  revits + "RevitCommandId . LookupCommandId(\n    name: id // the button\n);", "ID_VIEW_ZOOM_FIT");
+            Finds("no name at all, which Revit answers itself", "string id = null; RevitCommandId.LookupCommandId(id);", "(null)");
+            Finds("the call handed to Select", "var all = new[] { \"ID_A\", \"ID_B\" }.Select(RevitCommandId.LookupCommandId).ToList();", "ID_A, ID_B");
+            Finds("the call kept and used later", revits + "Func<string, RevitCommandId> f = RevitCommandId.LookupCommandId; f(id);", "ID_VIEW_ZOOM_FIT");
+            Finds("the call kept with var", revits + "var f = RevitCommandId.LookupCommandId; f(id);", "ID_VIEW_ZOOM_FIT");
+            Finds("the call kept as another kind", revits + "Converter<string, RevitCommandId> f = RevitCommandId.LookupCommandId; f(id);", "ID_VIEW_ZOOM_FIT");
+            Finds("the call inside a sentence", revits + "var said = $\"{RevitCommandId.LookupCommandId(id)}\";", "ID_VIEW_ZOOM_FIT");
+            Finds("the class under another name", "using R = Heron.StackGuard.TestHost.RevitCommandId; " + revits + "R.LookupCommandId(id);", "ID_VIEW_ZOOM_FIT");
+            Finds("a helper of the tool's own with the same name",
+                  revits + "RevitCommandId LookupCommandId(string n) { return RevitCommandId.LookupCommandId(n); } LookupCommandId(id);", "ID_VIEW_ZOOM_FIT");
+            Finds("one that takes a number", "int LookupCommandId(int n) { return n; } var seven = LookupCommandId(7);", "");
+            Finds("the branch another release would take",
+                  revits + "\n#if NOT_THIS_ONE\nRevitCommandId.LookupCommandId(other);\n#else\nRevitCommandId.LookupCommandId(id);\n#endif\n", "ID_VIEW_ZOOM_FIT");
+            Finds("a remark that names it", "// RevitCommandId.LookupCommandId(x)\nvar a = 1; /* LookupCommandId */", "");
+
+            Stops("Heron's, kept in a variable", herons + "RevitCommandId.LookupCommandId(id);");
+            Stops("Heron's, in small letters", herons + "RevitCommandId.LookupCommandId(id.ToLowerInvariant());");
+            Stops("Heron's, in two pieces", "RevitCommandId.LookupCommandId(\"CustomCtrl_%CustomCtrl_%Her\" + \"on%AI Bridge%HeronConnect\");");
+            Stops("Heron's, put in a sentence", "var tab = \"Heron\"; RevitCommandId.LookupCommandId($\"CustomCtrl_%CustomCtrl_%{tab}%AI Bridge%HeronConnect\");");
+            Stops("Heron's, with a letter written as a code", "RevitCommandId.LookupCommandId(\"CustomCtrl_%\\u0048eron%x\");");
+            Stops("Heron's, through Select", herons + "var all = new[] { id }.Select(RevitCommandId.LookupCommandId).ToList();");
+            Stops("Heron's, through a call kept for later", herons + "Func<string, RevitCommandId> f = RevitCommandId.LookupCommandId; f(id);");
+            Stops("Heron's, inside a sentence", herons + "var said = $\"{RevitCommandId.LookupCommandId(id)}\";");
+            Stops("Heron's, with the class under another name", "using R = Heron.StackGuard.TestHost.RevitCommandId; " + herons + "R.LookupCommandId(id);");
+            Stops("Heron's, with the class not named", "using static Heron.StackGuard.TestHost.RevitCommandId; " + herons + "LookupCommandId(id);");
+            Stops("Heron's, through a helper of the tool's own",
+                  herons + "RevitCommandId LookupCommandId(string n) { return RevitCommandId.LookupCommandId(n); } LookupCommandId(id);");
+            Stops("Heron's, with the class not named and the name declared elsewhere",
+                  "using static Heron.StackGuard.TestHost.RevitCommandId; " + herons
+                  + "Action a = () => { var x = new { LookupCommandId = 1 }; }; LookupCommandId(id);");
+            Stops("Heron's, with the call's own name written in codes", herons + "RevitCommandId.Lookup\\u0043ommandId(id);");
+
+            NotRun("Heron's, written in the call", "RevitCommandId.LookupCommandId(\"" + HeronsButton + "\");");
+            NotRun("the call reached by its name", "typeof(RevitCommandId).GetMethod(\"LookupCommandId\").Invoke(null, new object[] { \"x\" });");
+            NotRun("the same through nameof", "typeof(RevitCommandId).GetMethod(nameof(RevitCommandId.LookupCommandId));");
+            NotRun("the same, with the guard's own remark written in",
+                   "typeof(RevitCommandId).GetMethod(nameof(RevitCommandId.LookupCommandId" + HeronOwnButtons.OwnMark + "));");
+
+            // WHAT THE GUARD COULD NOT REWRITE is not taken on trust.
+            Check(HeronOwnButtons.PressesHeron("RevitCommandId.LookupCommandId(id);", code => code) != null,
+                  "a name nobody checked is refused when the guard did not rewrite the tool");
+            const string lines = "var a = 1;\nvar c = RevitCommandId.LookupCommandId(\n  a > 0\n    ? \"x\"\n    : \"y\");\nvar d = 2;";
+            Check(CountLines(HeronStackGuard.Apply(lines)) == CountLines(lines)
+                  && HeronStackGuard.Apply(lines).EndsWith("\nvar d = 2;", StringComparison.Ordinal),
+                  "and the check moves no line");
+        }
+
+        private static string Asked(string code)
+        {
+            return HeronOwnButtons.PressesHeron(code, HeronStackGuard.Apply);
+        }
+
+        private static string Found(string code, out bool threw, out string words)
+        {
+            RevitCommandId.Asked.Clear();
+            threw = Thrown(code.StartsWith("using ", StringComparison.Ordinal)
+                           ? "using Heron.StackGuard.TestHost; " + code
+                           : "using Heron.StackGuard.TestHost;\n" + code, true, out words);
+            return string.Join(", ", RevitCommandId.Asked);
+        }
+
+        private static void Finds(string what, string code, string names)
+        {
+            var why = Asked(code);
+            bool threw;
+            string words;
+            var found = Found(code, out threw, out words);
+            Check(why == null && !threw && found == names,
+                  "runs: " + what + " - " + (why ?? (threw ? "it threw " + words : "it asked for " + found)));
+        }
+
+        private static void Stops(string what, string code)
+        {
+            var why = Asked(code);
+            bool threw;
+            string words;
+            var found = Found(code, out threw, out words);
+            Check(why == null && threw && words != null && words.Contains("only a person presses") && found == "",
+                  "stopped as it runs, in words: " + what + " - "
+                  + (why ?? (!threw ? "it asked for " + found : words ?? "it read as a fault")));
+        }
+
+        private static void NotRun(string what, string code)
+        {
+            Check(Asked(code) != null, "refused without running: " + what);
         }
 
         private static void Refuses(string what, string code)

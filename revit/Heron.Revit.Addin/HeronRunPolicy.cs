@@ -9,7 +9,6 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
-using System.Text.RegularExpressions;
 using Heron.Bridge;
 using Heron.Core;
 
@@ -295,67 +294,6 @@ namespace Heron.Revit.Addin
             {
                 if (code.IndexOf(starter, StringComparison.Ordinal) >= 0) _startsDocuments = true;
             }
-        }
-
-        // The one call that finds a ribbon button's command by its name, and
-        // that name when it is written there in plain characters: no escape, no
-        // `$`, nothing joined to it. LookupPostableCommandId is another word -
-        // it finds Revit's own commands from a fixed list, and is not touched.
-        private static readonly Regex FindsCommand = new Regex(
-            @"\bLookupCommandId\b(?:\s*\(\s*@?""(?<name>[A-Za-z0-9_%.,:;&/()\- ]+)""\s*\))?",
-            RegexOptions.CultureInvariant);
-
-        // Heron's own classes, called by name: `Heron.Revit...`, `global::Heron`,
-        // or a `using X = Heron;` that would let the rest be written without it.
-        private static readonly Regex NamesHeron = new Regex(
-            @"\bHeron\s*(?:\.\s*(?:Revit|Core|Bridge)\b|;)|\bglobal\s*::\s*@?Heron\b",
-            RegexOptions.CultureInvariant);
-
-        /// <summary>
-        /// Why this C# may not run because it would press one of Heron's own
-        /// buttons, or null when it would not (issue #2254).
-        ///
-        /// WHAT IT KEEPS. The Heron button and Settings are the modeller's own
-        /// hand: what they turn on and bring back is given to a press and to
-        /// nothing else (Golden Rule 19, D-253). Revit lets code post a ribbon
-        /// button's command, UIApplication.PostCommand, and the button cannot
-        /// tell that from a press. Until this, a chat's job could post it; the
-        /// press then brought nothing back in that Revit (D-253 item 3), and
-        /// still pressed the button.
-        ///
-        /// ASKED OF THE C# BEFORE ANY OF IT RUNS, and at every level, Publish
-        /// and Admin too: no level of work needs Heron's own button, and a
-        /// posted command runs after the job has ended, when nothing is armed.
-        ///
-        /// NOT KNOWN IS REFUSED. A command's name that is put together, or read
-        /// from a value, cannot be told from Heron's own, so it must be written
-        /// in the call as plain text. So must no string name the call, which is
-        /// how it is reached by reflection. And Heron's own command classes are
-        /// public because Revit needs them to be, so naming Heron's namespace in
-        /// a tool is refused with it. What it does not see is what no reading of
-        /// the source can: a name built up letter by letter and reached by
-        /// reflection. D-253's own rule stands behind it.
-        /// </summary>
-        internal static string PressesHeron(string code)
-        {
-            if (string.IsNullOrEmpty(code)) return null;
-            var said = HeronSourceScan.WithoutComments(code);
-
-            foreach (Match found in FindsCommand.Matches(said))
-            {
-                var name = found.Groups["name"];
-                if (!name.Success)
-                    return "finds a ribbon button's command, and Heron cannot read which one: the "
-                         + "command's name is not written in the call as plain text. It could be one of "
-                         + "Heron's own buttons, which only a person presses";
-                if (name.Value.IndexOf("Heron", StringComparison.OrdinalIgnoreCase) >= 0)
-                    return "would press one of Heron's own ribbon buttons, and only a person presses those";
-            }
-
-            return NamesHeron.IsMatch(HeronSourceScan.CodeOnly(code))
-                ? "uses Heron's own classes, which hold its buttons and its switches, and only a "
-                  + "person works those"
-                : null;
         }
 
         /// <summary>
