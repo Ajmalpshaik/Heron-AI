@@ -770,7 +770,7 @@ if (clusters > 0)
 {
     findings.Add(string.Format(
         "{0} cluster(s), {1} extra element(s). ONE of each cluster is kept and is NOT "
-        + "in this list - the one with most to lose, else the oldest - because deleting "
+        + "in this list - the one with most to lose or one Revit would not tell of, else the oldest - because deleting "
         + "all of them would remove the real element along with its copy", clusters, extras.Count));
 }
 findings.AddRange(clusterLines);
