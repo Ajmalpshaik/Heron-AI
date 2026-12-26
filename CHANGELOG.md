@@ -114,8 +114,15 @@ DRAFT again and still runs.
   will not open a build folder; a failed signing puts the card back. **heron-guard** also protects the whole Heron
   folder in AppData, and lets more lines pass that only read.
 
-*One part of this round was still open when this was written: plain words that find the right tool, with truer tool
-descriptions ([#2247](https://github.com/Ajmalpshaik/Heron-AI/pull/2247)). Its lines go here when it merges.*
+**Plain words, and what a tool says about itself**
+
+- **A plain sentence finds the right tool more often.** Some still do not, and those stay on the open list.
+- **A pinned element is not safe from Heron's delete, and the chat is told to say so before your yes.** By Revit's own
+  reference it is deleted without a warning on Revit 2020 to 2025, and may be refused on 2026 and later. The delete, dependency
+  and duplicate tools now say what is true.
+- **Create HVAC Zone** says that it makes nothing on Revit 2027, and why.
+- **Find Duplicates** asks what goes with an element of 1,000 at the most, and says which it did not look at. Two area
+  boundary lines are compared by their area scheme.
 
 ### View filters and colours (2026-12-24, not run in Revit yet)
 
