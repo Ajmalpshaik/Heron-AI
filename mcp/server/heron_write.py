@@ -36,7 +36,13 @@ Neither is sufficient alone. The add-in cannot know whether a person read the
 sentence; the chat cannot know whether the model has changed underneath it.
 """
 
+import os
 import re
+import sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "client"))
+
+import heron_bridge_client as bridge          # noqa: E402
 
 # --------------------------------------------------------------------- units
 
@@ -282,14 +288,30 @@ _UNDO_LINES = {
               "%s. Revit's own undo list is the way.",
 }
 
+# The unsure line's ending when the reply does not show the job on that list
+# (bridge.on_undo_list): the modeller is sent to look, never to press.
+_UNDO_LIST_IS_THE_WAY = "Revit's own undo list is the way."
+_LOOK_AT_THE_UNDO_LIST = ("This reply does not show anything of it on Revit's undo list: look "
+                          "there before pressing Ctrl+Z, which could take back earlier work.")
+
+# AND UNDER ANY OF THEM AFTER A PUBLISH JOB: "take this back" is of the model.
+_SENT_OUT_STANDS = ("What this job wrote outside the model - a file, a save or a sync - stands: "
+                    "no Undo takes it back.")
+
 # What the unsure line says when the add-in gives no reason of its own.
 _UNDO_UNSURE = "Heron missed something in this model"
 
 
-def undo_line(reply):
+def undo_line(reply, sent_out=False):
     """The line a KEPT reply ends on, saying whether Heron can still undo the
     change and naming the tool that does - or None when the add-in did not say
-    (an add-in from before D-157's field). Pure, so the suites call it."""
+    (an add-in from before D-157's field). `sent_out` is a Publish job, whose
+    file, save or sync no Undo reaches. Pure, so the suites call it."""
+    line = _undo_state_line(reply, sent_out)
+    return "%s %s" % (line, _SENT_OUT_STANDS) if line and sent_out else line
+
+
+def _undo_state_line(reply, sent_out):
     if not isinstance(reply, dict):
         return None
     line = _UNDO_LINES.get(reply.get("undoState"))
@@ -299,6 +321,8 @@ def undo_line(reply):
     # said as what it is and not as "Heron missed something". One line:
     # the reason is the add-in's text, and nothing in it may start another.
     why = " ".join(str(reply.get("undoWhy") or "").split()).rstrip(".")
+    if not bridge.on_undo_list(reply, sent_out):
+        line = line.replace(_UNDO_LIST_IS_THE_WAY, _LOOK_AT_THE_UNDO_LIST)
     return line % (why or _UNDO_UNSURE)
 
 
@@ -783,12 +807,18 @@ def after_save(pin, reply):
     return reply, lines
 
 
-# THE ADD-IN'S SENTENCE FOR A KEPT CHANGE BESIDE A SAVE - RevitFragmentSave.cs,
-# ChangeState(true), word for word. tests/test_save_after_group.py reads it out
-# of that file, so the two cannot drift apart unnoticed.
+# THE ADD-IN'S SENTENCE FOR A KEPT CHANGE BESIDE A SAVE - HeronTrial.cs,
+# After.Itself(), word for word, which says it only of a run Revit counted a
+# change in. An add-in from before 2026-12-26 said it of every kept run
+# (RevitFragmentSave.cs, ChangeState). tests/test_save_after_group.py reads it
+# out of that file, so the two cannot drift apart unnoticed.
 KEPT_CHANGE_SENTENCE = "The change itself was kept - one Ctrl+Z in Revit undoes it."
 NO_UNDO_SENTENCE = ("Nothing in the model changed in this run, so there is nothing to undo - "
                     "do not press Ctrl+Z for it.")
+# And the add-in's when Revit's own report of the run did not reach it: the door
+# may still know that nothing was done, and then it is not left beside that.
+NOT_TOLD_SENTENCE = ("Revit did not tell Heron whether this run changed anything in the model, so "
+                     "look at Revit's Undo list before you press Ctrl+Z.")
 
 
 def no_undo_after_empty_keep(word, lines):
@@ -805,7 +835,34 @@ def no_undo_after_empty_keep(word, lines):
     """
     if word not in ("NOTHING CHANGED", "REFUSED"):
         return lines
-    return [line.replace(KEPT_CHANGE_SENTENCE, NO_UNDO_SENTENCE) for line in lines]
+    return [line.replace(KEPT_CHANGE_SENTENCE, NO_UNDO_SENTENCE)
+                .replace(NOT_TOLD_SENTENCE, NO_UNDO_SENTENCE) for line in lines]
+
+
+# WHAT ELSE A SAVE'S LINE SAYS OF CTRL+Z, each with what it becomes when the
+# reply does not show the run on Revit's undo list. The first and the last are
+# the add-in's (HeronTrial.cs, After), word for word, and
+# tests/test_save_after_group.py reads them out of that file. The one between
+# is what an add-in from before 2026-12-26 sends, and stays for as long as one
+# may be installed.
+NOT_SHOWN_TO_UNDO = (
+    (KEPT_CHANGE_SENTENCE,
+     "The change itself was kept, but this reply does not show anything of it on Revit's undo "
+     "list - look there before pressing Ctrl+Z."),
+    ("Ctrl+Z takes back the change, never the save, and ", ""),
+    (": Ctrl+Z takes back the change, never the save.", "."),
+)
+
+
+def no_undo_not_shown(shown, lines):
+    """What the save did, with no Ctrl+Z offered unless `shown` - the reply shows
+    the run on Revit's undo list (bridge.on_undo_list). Pressed for a run that
+    made no entry, it takes back the modeller's own earlier work."""
+    if shown:
+        return lines
+    for was, now in NOT_SHOWN_TO_UNDO:
+        lines = [line.replace(was, now) for line in lines]
+    return lines
 
 
 # ---------------------------------------------------------------- approval

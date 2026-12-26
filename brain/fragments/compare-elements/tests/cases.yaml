@@ -39,7 +39,27 @@ positive:
       the same category) and counted in identicalCount, never in `differing`.
       The five walls in `ambiguous` for Comments alone
 
+  # VERSION 4 (2026-12-26, row 5b-2342). NOT RUN in Revit.
+  - given: (version 4) ten walls of one type selected, the tenth with a different Mark
+    expect: >
+      comparedCount 8, and a finding that says ONLY THE FIRST 8 of 10 were
+      compared and gives the ids of the other two - so the tenth's Mark is not
+      taken for the same as the rest. Version 3 said nothing
+
 negative:
+  # VERSION 4 (2026-12-26, row 5b-2342). NOT RUN in Revit.
+  - given: (version 4) a parameter whose value Revit refuses to give on two of the elements
+    expect: >
+      a finding naming it and the elements as NOT READ - not in differing, and
+      not counted in identicalCount. Version 3 read both as (empty) and counted
+      them identical
+
+  - given: (version 4) two walls, and Revit refuses to give the type of one
+    expect: >
+      a finding that TYPE PARAMETERS WERE NOT COMPARED, naming that wall, and no
+      " [type]" row at all. Version 3 read its type's values as "not on this
+      element", so each one looked like a difference
+
   - given: two ducts drawn at the same size, whose internal feet differ in noise
     expect: >
       that parameter counted as IDENTICAL, not as a difference. Comparing raw

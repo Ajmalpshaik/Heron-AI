@@ -365,8 +365,17 @@ namespace Heron.Bridge
 
                 // Serve on its own task so the loop can stand the next instance
                 // up immediately - a third chat preempts just as fast as this one.
+                //
+                // ON A THREAD THAT IS NOT THIS LOOP'S - row 5b-2293's last cause.
+                // Called plainly, ServeAsync ran HERE up to its first real wait, and
+                // a request already there when it started left nothing to wait for:
+                // the whole job ran in this loop, and no newer chat was served, not
+                // even with "in use by another chat", until Revit had finished it.
+                // Where that job was itself waiting for the newer chat, as the
+                // suite's is, both waited until the host's life ended - and that end
+                // was the "Connection reset by peer" the CI runners showed.
                 var served = accepted;
-                var ignored = ServeAsync(served, token).ContinueWith(delegate
+                var ignored = Task.Run(() => ServeAsync(served, token)).ContinueWith(delegate
                 {
                     Dispose(served.Pipe);
                     lock (_pipeLock)
@@ -998,7 +1007,13 @@ namespace Heron.Bridge
             var lease = HeronLease.Claim(Json.ReadString(request, "client"));
             if (!lease.Granted)
             {
-                return Json.Error("session_in_use", lease.Message);
+                // THE NUMBERS TOO, under the names `info` uses for its own, so a
+                // chat can say them its own way (issue #2182). Never the client id.
+                return Json.Error("session_in_use", lease.Message,
+                    Json.Num("leaseSecondsRemaining", (long)lease.SecondsRemaining),
+                    Json.Num("leaseHeldSeconds", (long)lease.HeldSeconds),
+                    Json.Num("leaseQuietSeconds", (long)lease.QuietSeconds),
+                    Json.Bool("leaseWaitingForModeller", lease.Waiting));
             }
 
             var handler = RequestHandler;

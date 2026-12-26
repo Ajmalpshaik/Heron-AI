@@ -10,10 +10,27 @@ positive:
     expect: >
       the room due north of the middle first, then east, south, west
 
+  # VERSION 2 (2026-12-26, row 5b-2342). NOT RUN in Revit.
+  - given: >
+      (version 2) four lights, at X 0, 1500, 3000 and 4500 and at Y 1995, 2005,
+      1995 and 2005 from the model's origin, order "reading", rowMm 1000
+    expect: >
+      ONE row, left to right by X. Version 1 cut the plan at Y 2000 and gave the
+      second and the fourth first, then the other two
+
+  - given: '(version 2) two walls and a full-circle model line between them, order "left to right"'
+    expect: >
+      the circle in its place by its centre. Version 1 stopped on it and gave no
+      order at all
+
 negative:
   - given: 'the same doors, order "sideways"'
     expect: >
       refused, naming the orders there are; nothing handed on
+
+  # VERSION 2 (2026-12-26, row 5b-2342). NOT RUN in Revit.
+  - given: '(version 2) two rows of lights exactly 1000 apart, order "reading", rowMm 1000'
+    expect: still TWO rows, the top one first
 
 second_route:
   - the plan itself, read by eye in the order asked

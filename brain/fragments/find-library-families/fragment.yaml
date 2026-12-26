@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-FAM-012
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,9 +9,13 @@ semantic-identity: "find the family file for this in the library folders"
 kind: action
 domain: revit.families
 capability: FIND_LIBRARY_FAMILIES
-version: 1
+version: 2
 source: OFFICIAL
 risk: READ
+
+# VERSION 2 (2026-12-26) - EACH FOLDER ONCE, AND ONE THAT WOULD NOT OPEN IS
+# SAID. FRAGMENT-ISSUES row 5b-2342, issue #2122: with a library folder and one
+# inside it both set in Places, every family in the inner one came back twice.
 
 # WHY IT IS BUILT THIS WAY - comments, not `purpose`, because `purpose` is
 # searched and long text pulls other sentences here.
@@ -59,8 +63,19 @@ contract:
     - name: foldersSearched
       role: accounting
       type: IList<string>
+    - name: foldersNotOpened
+      # VERSION 2. Folders Windows would not open, so a family in one of them is
+      # not in `files` (D-64).
+      role: accounting
+      type: IList<string>
     - name: findings
       type: IList<string>
+
+proof-held: >
+  the proof below is version 1's and is kept as the record. Version 2 looks in
+  each folder once and names one that would not open, so its C# moved. It is
+  DRAFT until version 1's cases are run again in Revit on version 2 -
+  FRAGMENT-ISSUES row 5b-2342, issue #2122 (D-30).
 
 proof:
   date: '2026-10-18'

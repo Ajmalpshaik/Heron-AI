@@ -1,5 +1,9 @@
 // NOT STANDALONE. Assumes `doc`, `worksetName` and `categories` are in scope;
-// leaves `elements`, `scanned` and `findings` behind.
+// leaves `elements`, `scanned`, `notRead` and `findings` behind.
+//
+// VERSION 2 (2026-12-26, row 5b-2342, issue #2122): an element that would not
+// say its workset is in `notRead` and said, never taken for one that is on
+// another workset.
 //
 // A FILE THAT IS NOT WORKSHARED IS NOT AN EMPTY WORKSET. Both return zero
 // elements and they mean opposite things - "nothing is on that workset" versus
@@ -19,6 +23,7 @@
 
 var elements = new List<Element>();
 var scanned = 0;
+var notRead = new List<ElementId>();
 var findings = new List<string>();
 
 if (!doc.IsWorkshared)
@@ -65,7 +70,8 @@ else
             catch
             {
                 // An element that refuses to report a workset is not a match and
-                // is not a failure of the sweep. It is still counted as scanned.
+                // does not stop the sweep. It is counted as scanned, and said.
+                notRead.Add(element.Id);
             }
         }
 
@@ -77,5 +83,12 @@ else
             categories == null || categories.Count == 0
                 ? ", across every category"
                 : string.Format(", within {0} category/categories", categories.Count)));
+
+        if (notRead.Count > 0)
+            findings.Add(string.Format("{0} element(s) would NOT say which workset they are on, so they are "
+                + "not in that number and may belong in it: {1}{2}",
+                notRead.Count,
+                string.Join(", ", notRead.Take(20).Select(id => id.ToString()).ToArray()),
+                notRead.Count > 20 ? " and " + (notRead.Count - 20) + " more" : ""));
     }
 }

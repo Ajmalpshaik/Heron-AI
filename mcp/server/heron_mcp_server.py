@@ -135,6 +135,7 @@ from heron_write import (BadDistance, describe_vertical,   # noqa: E402
                          undo_line, undo_sent_elsewhere)
 from heron_write import after_save                  # noqa: E402 - Q-69
 from heron_write import no_undo_after_empty_keep    # noqa: E402 - row 5b-2289
+from heron_write import no_undo_not_shown           # noqa: E402 - review of PR #2236
 from heron_write import after_close                 # noqa: E402 - D-230
 from heron_failure import analyse, explain          # noqa: E402
 from heron_failure import RUNNING as RUNNING_OUTCOME   # noqa: E402
@@ -182,7 +183,9 @@ from heron_server_core import (                             # noqa: E402
 # every tool, changes nothing a host is served. Every name is imported, used
 # here or not, so each is still this module's to read, as it was.
 from heron_fragment_values import (                         # noqa: E402,F401
-    _values_array, _values_refusal, _ignored_lines, _provides_lines, _card_constants)
+    _values_array, _values_refusal, _ignored_lines, _never_read_lines,
+    RUN_AGAIN, RUN_DISCARDED, RUN_KEPT, RUN_LEFT_OUTSIDE, RUN_SENT_OUT, RUN_UNKNOWN,
+    _provides_lines, _card_constants)
 from heron_pinned_model import (                            # noqa: E402,F401
     SESSION_READS, _reads_the_session, SESSION_SWITCHES, _switches_the_session,
     _aim_at_pin, _FRONT_SAID, _pin_and_front,
@@ -1149,9 +1152,14 @@ def revit_apply_move() -> str:
                      % "{:,}".format(reply.get("warnings")))
 
     lines.append("")
-    if reply.get("moved") or reply.get("partly") or reply.get("unverified"):
+    if reply.get("moved") or reply.get("partly"):
         lines.append("One Ctrl+Z in Revit puts this back - it is a single undo step called "
                      "\"%s\"." % reply.get("undoEntry"))
+    elif reply.get("unverified"):
+        # NOT KNOWN TO HAVE MOVED, so not known to be on Revit's undo list.
+        lines.append("Whether anything moved is not known. If \"%s\" is at the top of Revit's "
+                     "undo list, one Ctrl+Z takes it back; if it is not, Ctrl+Z would take back "
+                     "earlier work." % reply.get("undoEntry"))
     else:
         # NOTHING MOVED, SO CTRL+Z MAY TAKE BACK THE MODELLER'S OWN LAST WORK:
         # Revit need not have made an entry for this at all.
@@ -2027,6 +2035,8 @@ def revit_change(capability: str = "", values: str = "",
     # caller relying on today's behaviour, and the confusing part was never the
     # drop, it was the silence.
     undeclared, takeable = bridge.undeclared_values(_values_array(values), needs)
+    # NOR A VALUE TYPED FOR AN INPUT ONLY A CHAIN OR THE SELECTION FILLS (#2159).
+    never_read = bridge.values_for_chain_needs(_values_array(values), needs)
 
     # D-195: THE STEPS A SERVER JOB RUNS FIRST, each gated exactly as this
     # card was above - as if it were sent alone - and the highest operation of
@@ -2169,8 +2179,10 @@ def revit_change(capability: str = "", values: str = "",
                          and failure.outcome not in (UNKNOWN_OUTCOME, RUNNING_OUTCOME))
 
     if failure is not None:
+        _took_request(failure, args.get("requestId"), getattr(session, "pid", None))
         return (_ended(_failure_ended(failure), explain(failure))
                 + _what_to_type(failure, capability)
+                + _never_read_after(failure, never_read, needs, "revit_change")
                 + (elsewhere if failure.code == "write_disabled" else "")
                 + _late_answer(failure, args.get("requestId")))
 
@@ -2267,6 +2279,26 @@ def revit_change(capability: str = "", values: str = "",
     # than before it, because the dangerous case is not the refusal - it is
     # the clean success that changed nothing by the name you typed.
     lines.extend(_ignored_lines(undeclared, takeable))
+    # A PUBLISH JOB'S FILE, SAVE OR SYNC IS PAST ANY UNDO, and Undo is offered
+    # only for a run the reply shows on Revit's undo list (review of PR #2236).
+    sent_out = operation == "run_fragment_publish"
+    undoable = not dry_run and bridge.on_undo_list(reply, sent_out)
+    if never_read:
+        # HOW IT ENDED DECIDES WHAT IS ADVISED: a kept change told to "run this
+        # again" would be made twice (review of PR #2236).
+        came_to = _change_outcome(reply)
+        if came_to == KEPT and not dry_run:
+            how = (RUN_SENT_OUT if reply.get("ranOutsideTheModel") is True
+                   else RUN_AGAIN if kept_nothing(
+                       reply, (brain.fragment_contract(folder) or {}).get("provides"))
+                   else RUN_SENT_OUT if sent_out else RUN_KEPT)
+        elif came_to == ROLLED_BACK and reply.get("outsideStands") is True:
+            how = RUN_LEFT_OUTSIDE
+        elif came_to == ROLLED_BACK:
+            how = RUN_DISCARDED if reply.get("asked") and not dry_run else RUN_AGAIN
+        else:
+            how = RUN_UNKNOWN
+        lines.extend(_never_read_lines(never_read, needs, how, bound, undoable))
 
     # WHAT IT ACTUALLY DID, AND IT USED TO BE PRINTED NOWHERE.
     #
@@ -2348,6 +2380,7 @@ def revit_change(capability: str = "", values: str = "",
     # add-in's own words, a Discard's included - except its "one Ctrl+Z undoes
     # it" after a keep the door called NOTHING CHANGED or REFUSED (row 5b-2289).
     saved = no_undo_after_empty_keep(empty, saved)
+    saved = no_undo_not_shown(undoable, saved)
     lines.extend(saved)
     # D-230: what the close after the run did, in the add-in's words.
     lines.extend(after_close(reply))
@@ -2462,7 +2495,7 @@ def revit_change(capability: str = "", values: str = "",
     # line, last, from what the add-in's undo guard held straight after the
     # keep (`undoState`). An add-in from before the field sends none, and
     # nothing is said - not guessed.
-    can_undo = undo_line(reply) if ended == KEPT else None
+    can_undo = undo_line(reply, sent_out) if ended == KEPT else None
     if can_undo:
         lines.append("")
         lines.append(can_undo)
@@ -2484,6 +2517,38 @@ def _new_request_id():
     """D-161: a change request's own name - random, sixteen characters. One
     function, so a suite that calls a door twice can pin it."""
     return uuid.uuid4().hex[:16]
+
+
+def _never_read_after(failure, names, needs, door):
+    """`_never_read_lines` under a reply that is a failure. A job that may have
+    run, may still be running, or left work standing is never told to run again:
+    the word is the one `door` prints on the reply's outcome line (`word_said`),
+    which is not always `_failure_outcome`'s - revit_show opens nothing to roll
+    back, so a run that threw there is OUTCOME UNKNOWN."""
+    again = (failure.outcome not in (UNKNOWN_OUTCOME, RUNNING_OUTCOME)
+             and word_said(door, None, _failure_outcome(failure))[0] != UNKNOWN
+             and not failure.outside_stands and not failure.ran_outside)
+    said = _never_read_lines(names, needs, RUN_AGAIN if again else RUN_UNKNOWN)
+    return "\n".join([""] + said) if said else ""
+
+
+#: WHICH REVIT TOOK A REQUEST WHOSE ANSWER HAS NOT COME (issue #2153): its
+#: request name -> that Revit's process id. In this chat's memory only, newest
+#: kept - so heron_run_record can say "that Revit has closed" of a job it knows,
+#: and says nothing of one it does not.
+_TOOK_REQUEST = {}
+_TOOK_REQUEST_KEEPS = 50
+
+
+def _took_request(failure, request_id, pid):
+    """Note the Revit a change went to, when its answer is still owed."""
+    if not request_id or not pid or failure is None \
+            or failure.outcome not in (UNKNOWN_OUTCOME, RUNNING_OUTCOME):
+        return
+    _TOOK_REQUEST.pop(request_id, None)
+    _TOOK_REQUEST[request_id] = pid
+    for oldest in list(_TOOK_REQUEST)[:-_TOOK_REQUEST_KEEPS]:
+        _TOOK_REQUEST.pop(oldest, None)
 
 
 def _late_answer(failure, request_id):
@@ -3036,14 +3101,15 @@ def _sprinkler_layout_place(data, result, inputs, level, identity):
         after, why = _read_layout_rooms(sent["rooms"])
     if after is None:
         said = ("%d head(s) were sent to level %s, but the rooms could not be read back "
-                "(%s) - check them in Revit; its undo list has the placing." % (
-                    sent["count"], level, why))
+                "(%s) - check them in Revit%s." % (
+                    sent["count"], level, why,
+                    "; its undo list has the placing" if bridge.on_undo_list(reply) else ""))
         _note("companion_sprinkler_layout_place", started, time.time() - clock, reply=said,
               outcome=out.get("ended"))
         return {"ok": True, "said": said, "placed": {"sent": sent["count"], "read_back": None}}
     back = LAYOUT.read_back(before, after, sent, result, inputs)
-    said = "Placed on level %s as one undo entry. %s%s" % (
-        level, back["text"],
+    said = "Placed on level %s%s. %s%s" % (
+        level, " as one undo entry" if bridge.on_undo_list(reply) else "", back["text"],
         (" Revit could not place %s of them." % failed) if failed not in (None, 0, "0") else "")
     _note("companion_sprinkler_layout_place", started, time.time() - clock, reply=said,
           outcome=out.get("ended"))
@@ -3350,6 +3416,9 @@ def _loads_finalize(takeoff, result, identity):
         entries -= 1
         said.append("Every value was already in the model, so Revit's undo list has no new "
                     "entry%s." % (" but the schedule's" if entries else ""))
+    elif not bridge.on_undo_list(answer):
+        said.append("Revit's answer does not show a new entry in its undo list for %s: look "
+                    "there before pressing Ctrl+Z." % held_in)
     else:
         said.append("One new entry in Revit's undo list, holding %s%s." % (
             held_in, "" if entries == 1
@@ -3653,6 +3722,8 @@ def revit_read(capability: str = "", values: str = "",
     # A NAME NOTHING DECLARES IS NAMED, NOT DROPPED IN SILENCE - row 71's rule,
     # called from the client exactly as revit_change calls it.
     undeclared, takeable = bridge.undeclared_values(_values_array(values), needs)
+    # NOR A VALUE TYPED FOR AN INPUT ONLY A CHAIN OR THE SELECTION FILLS (#2159).
+    never_read = bridge.values_for_chain_needs(_values_array(values), needs)
 
     # Q-89: NOTHING A RUN THAT WAS TAKEN BACK LEFT IS READ - revit_change's rule.
     taken_back = _TAKEN_BACK.refusal(expect_from)
@@ -3735,7 +3806,8 @@ def revit_read(capability: str = "", values: str = "",
     if failure is not None:
         return (_ended(_failure_ended(failure), explain(failure))
                 + _counted_after_stop(failure)
-                + _what_to_type(failure, capability))
+                + _what_to_type(failure, capability)
+                + _never_read_after(failure, never_read, needs, "revit_read"))
 
     # WHAT CAME FROM THE MODEL IS DATA, AT THIS DOOR AS AT THE OTHER TWO
     # (heron_run_records.as_data, row 5b-1596). From here on every text in the
@@ -3774,6 +3846,7 @@ def revit_read(capability: str = "", values: str = "",
         lines.append("  inputs: %s" % bound)
 
     lines.extend(_ignored_lines(undeclared, takeable))
+    lines.extend(_never_read_lines(never_read, needs))
 
     # EVERY NUMBER THE CARD GIVES A UNIT FOR, IN mm, m2 OR m3 (row 5b-1158).
     left = _provides_lines(reply.get("provides"), reply.get("providesEntries"), reply.get("providesItems"),
@@ -3906,6 +3979,8 @@ def revit_show(capability: str = "", values: str = "", expect_from: str = "",
     # A NAME NOTHING DECLARES IS NAMED, NOT DROPPED IN SILENCE - row 71's rule,
     # called from the client exactly as both other doors call it.
     undeclared, takeable = bridge.undeclared_values(_values_array(values), needs)
+    # NOR A VALUE TYPED FOR AN INPUT ONLY A CHAIN OR THE SELECTION FILLS (#2159).
+    never_read = bridge.values_for_chain_needs(_values_array(values), needs)
 
     # Q-89: NOTHING A RUN THAT WAS TAKEN BACK LEFT IS SHOWN - revit_change's rule.
     taken_back = _TAKEN_BACK.refusal(expect_from)
@@ -3966,7 +4041,8 @@ def revit_show(capability: str = "", values: str = "", expect_from: str = "",
     failure = analyse(reply, writes=tools.writes("revit_show"))
     if failure is not None:
         return (_ended(_failure_ended(failure), explain(failure))
-                + _what_to_type(failure, capability))
+                + _what_to_type(failure, capability)
+                + _never_read_after(failure, never_read, needs, "revit_show"))
 
     # WHAT CAME FROM THE MODEL IS DATA, AT THIS DOOR AS AT THE OTHER TWO
     # (heron_run_records.as_data, row 5b-1596). From here on every text in the
@@ -4045,6 +4121,7 @@ def revit_show(capability: str = "", values: str = "", expect_from: str = "",
         lines.append("  inputs: %s" % bound)
 
     lines.extend(_ignored_lines(undeclared, takeable))
+    lines.extend(_never_read_lines(never_read, needs))
 
     # EVERY NUMBER THE CARD GIVES A UNIT FOR, IN mm, m2 OR m3 (row 5b-1158).
     left = _provides_lines(reply.get("provides"), reply.get("providesEntries"), reply.get("providesItems"),
@@ -4438,10 +4515,11 @@ def revit_offer_settings(capability: str, values: str) -> str:
         return "%s Nothing was offered." % unread
     supplied = _values_array(values)
     undeclared, _takeable = bridge.undeclared_values(supplied, needs or [])
-    given = set(v["name"] for v in supplied)
-    missing = [n.get("name") for n in (needs or []) if n.get("source") == "request"
-               and n.get("name") not in given]
-    if needs is None or undeclared or not supplied or missing:
+    # ONLY WHAT REVIT WOULD REFUSE WITHOUT: an input the card lets a caller
+    # leave out is no reason to refuse the table (review of PR #2236). None is
+    # a contract that could not be read, which is refused as before.
+    missing = _missing_values(folder, values)
+    if needs is None or missing is None or undeclared or not supplied or missing:
         return ("Those values do not fit '%s'%s, so nothing was offered. heron_resolve "
                 "names the values it takes."
                 % (capability, (" - not taken: %s" % ", ".join(undeclared)) if undeclared
@@ -4945,7 +5023,16 @@ def revit_model_dashboard(parameters: str = "", board: str = "", view3d: bool = 
         ended3d, said3d = _read_view3d(companion_page, ctx=ctx)
         said = "%s\n%s" % (said, said3d if ended3d == "ok" else "The 3D view was not made: " + said3d)
     _ended("ok")
-    _open_companion(companion_page)
+    # OPENED ONCE, THEN ONLY REFRESHED (issue #2199). The numbers are in this
+    # answer already, so a page the modeller closed, or left behind another
+    # tab, is not put in front of them again on every call.
+    companion = companion_page.shared(bound_pid=_companion_revit)
+    if not companion.recently_seen():
+        if companion.page_was_opened():
+            said += ("\nThe Companion page was opened earlier, so it was not opened again. If "
+                     "it is closed, ask for the Heron Companion to bring it back.")
+        else:
+            _open_companion(companion_page)
     return said
 
 
@@ -5312,6 +5399,15 @@ def revit_release(model: str = "all") -> str:
         return _ended("refused", str(unbound))
 
     reply = session.request("release_models", op_args=args or None)
+    # WHAT "FREED" DOES NOT COVER (issue #2182). It frees the MODEL for the
+    # person's other chats. The Revit itself stays kept for this person for a
+    # few minutes (D-22, D-141), and this very request renewed that - so a
+    # script started under another name was refused right after "Freed", with
+    # nothing saying why. Revit is asked, by the one question that claims
+    # nothing, and an add-in that does not say adds nothing here.
+    kept, mine, seconds = (None, None, 0)
+    if reply and reply.get("ok"):
+        kept, mine, seconds = bridge.lease_state(session)
     session.close()
     _ended_by_reply("revit_release", reply)
 
@@ -5320,8 +5416,17 @@ def revit_release(model: str = "all") -> str:
                 "frees itself after a few quiet minutes." % (session.revit_version, session.pid))
     if not reply.get("ok"):
         return reply.get("message") or reply.get("error") or "The request was refused."
-    return "%s (Revit %s, session %s)" % (reply.get("message") or "Done.",
+    said = "%s (Revit %s, session %s)" % (reply.get("message") or "Done.",
                                           session.revit_version, session.pid)
+    if kept and mine:
+        # ONLY OF WHAT WAS FREED: with "this", the chat may hold another model.
+        freed = ("Your other chats can use '%s' now; any other model this chat holds stays "
+                 "held" % runs.one_line(pinned.title) if which == "this"
+                 else "Your other chats can use what this chat held now")
+        said += ("\nThis Revit itself stays kept for you for about %d more minute(s) without "
+                 "activity. %s. A script or another program that runs Heron under its own "
+                 "name may be refused until then." % (max(1, (seconds + 59) // 60), freed))
+    return said
 
 
 # ---------------------------------------------------------------------------
@@ -6008,6 +6113,13 @@ def _contract_lines(capability, separator=True, notes=True):
     wide = max(len(n) for n, _k, _h in asked)
     wide_kind = max(len(k) for _n, k, _h in asked)
     said = HF.need_notes(card) if notes else {}
+    # In a modeller's words: the comment is the card's own, and part of it is
+    # written for whoever keeps the card (issue #2215).
+    try:
+        from heron_plain_notes import plain_note
+        said = dict((name, plain_note(text)) for name, text in said.items())
+    except ImportError:
+        pass        # an older brain/ beside this file: the notes as written
 
     out = ["", '  YOU SUPPLY THESE %d value(s), one "name=value" per LINE:'
                 % len(asked)]
@@ -7265,10 +7377,21 @@ def heron_gaps(days: int = 0) -> str:
         lines.append("Things Heron could not do - these are the real gaps:")
         for row in result["defects"]:
             lines.append("  %4d x  %s" % (row["count"], row["says"]))
+    elif result.get("unsure") or result["unclassified"]:
+        lines.append("Nothing is known to have failed for a reason Heron should "
+                     "have handled.")
     else:
         lines.append("Nothing failed for a reason Heron should have handled. "
                      "Every failure below was a refusal it was right to make.")
     lines.append("")
+
+    # ON A LINE OF ITS OWN (issue #2188): a change Revit would not keep was
+    # listed above as one of "the real gaps".
+    if result.get("unsure"):
+        lines.append("Stopped in Revit - a refused change or a fault in Heron, not known which:")
+        for row in result["unsure"]:
+            lines.append("  %4d x  %s" % (row["count"], row["says"]))
+        lines.append("")
 
     if result["refusals"]:
         lines.append("Things Heron declined on purpose - do NOT build for these:")
@@ -7345,9 +7468,24 @@ def heron_run_record(run: str = "", offset: int = 0, limit: int = 40,
     if (request or "").strip() and not (run or "").strip():
         run = runs.record_for(request.strip()) or ""
         if not run:
+            # A REVIT THAT HAS CLOSED WRITES NO MORE RECORDS (issue #2153), so
+            # "ask again in a minute" was a wait for nothing. Said only when
+            # Windows says that process is gone - never when it could not tell.
+            took = _TOOK_REQUEST.get(request.strip())
+            if took and bridge.bridge_process_is_running(took) is False:
+                # Read once more: it may have written the record as it closed.
+                run = runs.record_for(request.strip()) or ""
+                if not run:
+                    return ("No record answers request %s, and none will come: the Revit that "
+                            "took it has closed. Anything not saved in that Revit is lost. "
+                            "Open the model and look at it before trying the change again."
+                            % request.strip())
+        if not run:
             return ("No record answers request %s yet. Revit may still be working on it, or "
                     "it ended before it changed anything a record holds. Look at the model, "
-                    "and ask again in a minute before trying the change again."
+                    "and ask again in a minute before trying the change again. If that Revit "
+                    "has been closed since, no record will come, and anything not saved in it "
+                    "is lost."
                     % request.strip())
     if not (run or "").strip():
         found = runs.recent(judge=_record_word)

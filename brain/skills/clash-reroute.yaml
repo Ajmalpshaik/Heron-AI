@@ -74,7 +74,7 @@ purpose: |
 
   STAGE 1 - FIND THE CLASH AND WHERE IT IS
   1. Find what the run hits.
-     -> FIND_CLASHES (PROVEN), with the run as `elements` and the
+     -> FIND_CLASHES (DRAFT), with the run as `elements` and the
         obstruction or its category as `against` - includeLinks only when
         the beam is in a linked model and the modeller says so (D-59).
         `clashes` says what hits what.
@@ -106,7 +106,7 @@ purpose: |
   STAGE 4 - VERIFY
   5. Check the moved stretch is clear: the space it moved into is the usual
      place for a second clash.
-     -> FIND_CLASHES (PROVEN) again on the moved stretch, before it is kept
+     -> FIND_CLASHES (DRAFT) again on the moved stretch, before it is kept
         as the fix.
   6. Check the run is one again, end to end.
      -> TRACE_CONNECTIVITY (PROVEN) from the run: it reaches both far ends,

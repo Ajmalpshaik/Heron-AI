@@ -143,15 +143,12 @@ namespace Heron.Revit.Addin
         /// plainly, because whether the rollback reloaded it is the very thing
         /// not known.
         /// </summary>
-        internal static string LinkDeletedRefusal(string name, int count, string account)
+        internal static string LinkDeletedRefusal(string name, int count,
+                                                  HeronRollbackWitness.Outcome after)
         {
             return Json.Error("link_delete_rolled_back",
-                "'" + RevitDispatcher.Clean(name) + "' would delete " + count + " Revit link type" +
-                (count == 1 ? "" : "s") + " or placement" + (count == 1 ? "" : "s") +
-                ", and Heron does not delete a link from a chat yet (row 5b-1904). The change " +
-                "was rolled back. Whether a rolled-back link delete loads the link again is not " +
-                "checked yet (NEEDS-CHECKING OS13), so open Manage Links and check it is still " +
-                "loaded." + (string.IsNullOrEmpty(account) ? "" : " " + account));
+                HeronDeleteQuestion.LinkDeleted(RevitDispatcher.Clean(name), count,
+                                                after.Account(), after.Held));
         }
     }
 }

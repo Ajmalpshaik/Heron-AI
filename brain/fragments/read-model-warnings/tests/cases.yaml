@@ -29,6 +29,13 @@ positive:
       only those warnings' elements, the first `findings` line naming the
       phrase, and the other kinds of warning absent from the rows
 
+  # VERSION 3 (2026-12-26, issue #2176). NOT RUN in Revit.
+  - given: (version 3) two pairs of overlapping walls, four walls in two warnings
+    expect: >
+      two `warningLines`, each naming its OWN two walls by type and id - the pair
+      the Review Warnings dialog shows. Version 2 gave four walls and "x2", and
+      nobody could tell which overlap which
+
 negative:
   - given: >
       a warning naming an element that was deleted, whose id no longer resolves
@@ -61,6 +68,21 @@ negative:
     expect: >
       0 elements and findings saying "This model has no warnings at all" and
       that an empty answer is not a clean model - version 1 said nothing
+
+  # VERSION 3 (2026-12-26, issue #2176). NOT RUN in Revit.
+  - given: (version 3) one wall named by two warnings
+    expect: >
+      it is on BOTH lines of `warningLines` and still ONCE in `elements`
+
+  - given: (version 3) a phrase no warning holds
+    expect: >
+      `warningLines` empty, with the finding that the model may still have others
+
+  - given: (version 3) a model with 300 warnings, one of them naming 40 elements
+    expect: >
+      100 `warningLines` and a finding that 200 are NOT in it; `matched` 300 and
+      every element in `elements`. The line of the 40 names five, gives the id
+      of fifteen more and says "and 20 more"
 
 second_route:
   - Revit's own Manage > Review Warnings dialog, and its exported HTML report, counted against the same model

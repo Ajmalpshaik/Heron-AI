@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-CMP-021
 heron-step: 14
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,9 +9,14 @@ semantic-identity: "what is actually different between these two elements"
 kind: action
 domain: revit.qa
 capability: COMPARE_ELEMENTS
-version: 3
+version: 4
 source: OFFICIAL
 risk: READ
+
+# VERSION 4 (2026-12-26) - WHAT WAS NOT COMPARED IS SAID. FRAGMENT-ISSUES row
+# 5b-2342, issue #2122: only the first eight elements are compared, and version 3
+# left that to be worked out from a count. And a value Revit would not give read
+# as "(empty)", so two failed reads were counted identical.
 
 # VERSION 2 (2026-11-11) - A NAME TWO PARAMETERS SHARE IS NEVER READ, and back
 # to DRAFT. Version 1 was PROVEN on 2026-09-09 (the proof block below, kept as
@@ -94,8 +99,9 @@ contract:
       role: accounting
       type: int
     - name: comparedCount
-      # How many parameters were compared at all. A count of what was LOOKED
-      # AT, never a difference it found (D-52).
+      # How many ELEMENTS were compared - the first eight at most (corrected in
+      # version 4; this said parameters). A count of what was LOOKED AT, never
+      # a difference it found (D-52).
       role: accounting
       type: int
     - name: ambiguous
@@ -111,13 +117,21 @@ contract:
     - name: findings
       # VERSION 2. One sentence for each name that was NOT READ - carried
       # twice on a compared element, or one Revit would not count - naming
-      # the elements. Empty when every name was read.
+      # the elements. VERSION 4 adds the elements past the eighth, which were
+      # not compared, and each name whose value Revit would not give. Empty
+      # when every element was compared and every name read.
       type: IList<string>
     - name: tooFewToCompare
       # That fewer than two elements arrived, so there was nothing to compare.
       # The evidence it looked and declined (D-52).
       role: accounting
       type: bool
+
+proof-held: >
+  the proof below is version 3's and is kept as the record. Version 4 names the
+  elements it did not compare and the values it could not read, so its C# moved.
+  It is DRAFT until version 3's cases, and a selection of ten, are run in Revit
+  on version 4 - FRAGMENT-ISSUES row 5b-2342, issue #2122 (D-30).
 
 proof:
   date: '2026-11-14'

@@ -342,6 +342,30 @@ def main():
           "with the point spelled out rather than left to the reader")
 
     print()
+    print("2b. A job that stopped in Revit never reads as healthy (issue #2188)")
+    import heron_brain
+    real = heron_brain.gaps
+    code = [{"code": "operation_failed", "count": 2, "says": "-"}]
+    told = {}
+    try:
+        for when, stopped in (("today", 2), ("earlier", 0), ("never", 0)):
+            heron_brain.gaps = lambda *a, **k: {
+                "found": {"requests": 9}, "defects": [], "unsure": [] if when == "never" else code,
+                "recent": {"day": "2026-12-26", "requests": 9, "defects": 0, "unsure": stopped}}
+            seen = []
+            DIAG._history(seen, [])
+            told[when] = (seen[0].state, seen[0].detail) if seen else (None, "")
+    finally:
+        heron_brain.gaps = real
+    check(told["today"][0] == HEALTH.WARNING and "does not say which" in told["today"][1],
+          "on the newest day it is a warning, for a crash in Heron leaves the same code: %s %s"
+          % told["today"])
+    check(told["earlier"][0] == HEALTH.HEALTHY and "2 stopped in Revit" in told["earlier"][1],
+          "on an earlier day it is said, as history: %s %s" % told["earlier"])
+    check(told["never"][0] == HEALTH.HEALTHY and "stopped" not in told["never"][1],
+          "and with none, nothing is said of it")
+
+    print()
     print("3. The rollup is the worst component")
 
     def one_failure(components, notes):

@@ -453,16 +453,19 @@ def wiring():
           and "HeronDialogWatch.Refused" in step[:kept_step],
           "and so is an arrangement step's, before the step is committed")
     trial = code_only(read(os.path.join(ROOT, "revit", "Heron.Revit.Addin", "RevitFragmentTrial.cs")) or "")
-    gate = body_of(trial, "Func<string, string> TrialGate(") or ""
-    check(0 <= gate.find("Regenerated(target)") < gate.find("CountGone(target, definitions)"),
-          "the model is regenerated BEFORE anything is counted: a view Revit removes only then is "
-          "seen before the commit, not after it")
+    gate = body_of(trial, "Func<HeronRollbackWitness.Outcome, string> TrialGate(") or ""
+    # THE ORDER ITSELF - regenerate, then count, then refuse - is run by the host
+    # (FirstLooks). Here: that the gate hands Revit's two answers to it.
+    check(re.search(r"HeronTrial\.FirstLook\(\(\) => Regenerated\(target\),\s*"
+                    r"\(\) => CountGone\(target, definitions\),", gate) is not None
+          and gate.count("Regenerated(target)") == 1 and gate.count("CountGone(") == 1,
+          "the gate counts nothing of its own: what went is counted by the rule the host runs, "
+          "after the model is regenerated")
     check(0 <= step.find("Regenerated(target)") < asked_step,
           "and in an arrangement step too")
     check("doc.Regenerate()" in (body_of(trial, "string Regenerated(") or "")
           and "catch" in (body_of(trial, "string Regenerated(") or "")
-          and re.search(r"if\s*\(unfinished != null\s*&&\s*\(!settled\s*\|\|\s*confirmed != null\)\)\s*"
-                        r"return account =>", gate) is not None,
+          and re.search(r"if\s*\(stop == HeronTrial\.Stop\.NotRegenerated\)\s*return after =>", gate) is not None,
           "a model Revit will not regenerate is refused through the caller's own rollback, never "
           "thrown out of the gate and never committed on trial")
     gated = own[own.find("TrialGate("):commit]
@@ -476,7 +479,7 @@ def wiring():
           "and an arrangement step's does the same")
     check("if (notCommitted) changedIds = null;" in code,
           "a run taken back unfinished never says what it did or did not change")
-    check(re.search(r"if\s*\(definitionsGone > 0\)\s*RevitUndo\.Doubt\(target,", code) is not None,
+    check(re.search(r"if\s*\(goneInAll > 0\)\s*RevitUndo\.Doubt\(target,", code) is not None,
           "and Heron's own Undo is not offered for a kept one")
     keep_at = code.find("if (apply) keptNote = KeepAndWatch(")
     never = code.find("if (notCommitted) apply = false;")
@@ -501,14 +504,27 @@ def wiring():
     check(0 <= again_at < code.find("var definitions = definitionsBefore;", again_at)
           < code.find("if (setupError != null) return setupError;"),
           "and D-142's second run starts from the first list, not from what the first run made")
-    check(re.search(r"if\s*\(keeping\s*&&\s*going\.Count == 0\)\s*return account =>[^;]*"
+    check(re.search(r"if\s*\(HeronTrial\.OnlyMadeHere\(keeping, going\.Count\)\)\s*return after =>[^;]*"
                     r"HeronTrial\.MadeHere\(", gate) is not None,
           "a keep that deletes only what its own steps made is refused: the Delete box has nothing "
           "to show, and it could never be kept after it")
-    check(re.search(r"if\s*\(settled\)\s*definitionsGone\s*=\s*CountGone\(target, definitions\);",
-                    own[commit:]) is not None,
-          "a run nobody will take back is counted once more AFTER its commit, so Ctrl+Z is not "
-          "promised for a view that went only then")
+    check(re.search(r"^\s*goneInAll\s*=\s*notCommitted\s*\?\s*definitionsGone\s*:\s*"
+                    r"CountGone\(target, definitions\);", own[commit:], re.M) is not None,
+          "EVERY run is counted once more AFTER its commit, so Ctrl+Z is not promised for a view "
+          "that went only then - with Ask to Keep on and Ask to Delete off too")
+    check("definitionsGone = CountGone(" not in own[commit:]
+          and not re.search(r"asksFirst\s*=[^;]*goneInAll", code)
+          and not re.search(r"DeleteBox\([^;]*goneInAll", code),
+          "and that number never decides whether the Delete box asks: asking after the commit would "
+          "roll back a delete Revit may not bring back")
+    for promise in ("HeronTrial.MayNotUndo", "WithDeleteUnasked(verdict, deletedUnasked,", "new HeronTrial.After("):
+        said_at = code.rfind(promise) if promise != "HeronTrial.MayNotUndo" else code.find(promise)
+        check("goneInAll > 0" in code[max(0, said_at - 60):said_at + 260],
+              "the sentence made at %s reads the number counted after the commit" % promise)
+    check("WithUnasked(verdict, apply && groupKept, accountOfIt)" in code
+          and "SaveAfterTheGroup(verdict, globals.__heron, app, target, name, risk, sendsOut, apply, accountOfIt,"
+          in " ".join(code.split()),
+          "and a try kept unasked, and a save, both read that same account of the change")
     check(re.search(r"definitions\s*==\s*null\s*\?\s*HeronTrial\.NotListed\(", step) is not None,
           "a step refused because the list could not be read never says that it deletes a view")
 

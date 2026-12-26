@@ -103,7 +103,7 @@ purpose: |
      and said.
      -> REPORT_PROJECT_INFORMATION (PROVEN); revit_levels for the levels and
         grids already there; LIST_WORKSETS (PROVEN) - which also says whether
-        the model is workshared at all; LIST_LINKED_MODELS (PROVEN);
+        the model is workshared at all; LIST_LINKED_MODELS (DRAFT);
         REPORT_LOCATION (DRAFT).
   4. Collect every value, asked for once: Project Information, the file to
      link and how it is placed, where the coordinates come from, each
@@ -134,7 +134,7 @@ purpose: |
         (Article 7). Or the modeller links it with Revit's own Insert > Link
         Revit.
   2. Verify: the link is there and LOADED.
-     -> LIST_LINKED_MODELS (PROVEN).
+     -> LIST_LINKED_MODELS (DRAFT).
   3. Pin it, when the modeller wants it pinned.
      -> SET_PIN_STATE (PROVEN) with pinned=true,
         expect_from="list-linked-models".
@@ -176,9 +176,9 @@ purpose: |
   3. Verify: the grid names in drawing order and the spacing between
      neighbours read back; with includeLinks, the linked model's grids to set
      out against.
-     -> LIST_GRIDS (PROVEN).
+     -> LIST_GRIDS (DRAFT).
   4. Pin the levels and grids, when the modeller wants them pinned.
-     -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN) with category=Levels, then
+     -> FILTER_ELEMENTS_BY_CATEGORY (DRAFT) with category=Levels, then
         category=Grids, each followed by SET_PIN_STATE (PROVEN) with
         pinned=true, expect_from naming that filter.
   Report: levels and grids made, each beside what was asked; any skipped.
@@ -200,10 +200,10 @@ purpose: |
   The check is the proof - the calls not failing is not.
   1. Stage 0 item 3's reads again, each beside what was asked for.
      -> REPORT_PROJECT_INFORMATION (PROVEN); revit_levels and LIST_GRIDS
-        (PROVEN); LIST_WORKSETS (PROVEN); LIST_LINKED_MODELS (PROVEN) with
+        (DRAFT); LIST_WORKSETS (PROVEN); LIST_LINKED_MODELS (DRAFT) with
         CHECK_LINK_COORDINATES (PROVEN, a read); REPORT_LOCATION (DRAFT).
   2. Anything the set-up added that Revit warns about.
-     -> READ_MODEL_WARNINGS (PROVEN).
+     -> READ_MODEL_WARNINGS (DRAFT).
   3. The save, checked by the file's time (Stage 0 item 2).
   Report: the final report below.
 

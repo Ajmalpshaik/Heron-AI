@@ -1,5 +1,15 @@
 // NOT STANDALONE. Assumes `doc` is in scope; leaves `elements`, `findings`,
-// `notLoaded`, `summary` and `skippedPlacements` behind.
+// `notLoaded`, `summary`, `skippedPlacements` and `coordinationModels` behind.
+//
+// VERSION 4 (2026-12-26, row 5b-2342, issue #2122) - A NAVISWORKS MODEL IS NOT
+// LEFT OUT IN SILENCE. Revit links one as a coordination model, which is not a
+// Revit link and never reaches the collector below. Revit 2026.3 and later can
+// be asked for them, by CoordinationModelLinkUtils in the Revit API; it is
+// looked up by name because 2026.0 to 2026.2 have no such class, and a call
+// written straight in would stop the whole answer there. `coordinationModels`
+// says every time how many there are, or that this Revit gives no way to ask.
+// AND A LINK THAT REFUSES ITS DOCUMENT NO LONGER STOPS THE LIST: its row says
+// Revit would not say, and it stays in `notLoaded` - nothing in it can be read.
 //
 // VERSION 3 (2026-11-21, D-64, row 5b-1909, work-note item WN-7 of issue
 // #1005) - A PLACEMENT WITH NO LINK TYPE IS COUNTED, NOT DROPPED. Version 2
@@ -55,6 +65,7 @@ var skippedPlacements = 0;
 var placements = new Dictionary<ElementId, int>();
 var loaded = new Dictionary<ElementId, bool>();
 var order = new List<ElementId>();
+var refusedToSay = new HashSet<ElementId>();    // version 4
 // VERSION 2: what each placement is, under its file.
 var pinnedCount = new Dictionary<ElementId, int>();
 var placementLines = new Dictionary<ElementId, List<string>>();
@@ -115,7 +126,8 @@ foreach (var instance in new FilteredElementCollector(doc)
     // itself is perfectly available, and reporting the file unloaded because
     // one placement was quiet would send somebody looking for a missing file
     // that is not missing.
-    if (instance.GetLinkDocument() != null) loaded[typeId] = true;
+    try { if (instance.GetLinkDocument() != null) loaded[typeId] = true; }
+    catch (Exception) { refusedToSay.Add(typeId); }
 }
 
 foreach (var typeId in order)
@@ -129,6 +141,9 @@ foreach (var typeId in order)
 
     var isLoaded = loaded[typeId];
     if (!isLoaded) notLoaded.Add(typeId);
+    var loadedText = isLoaded ? "loaded"
+        : refusedToSay.Contains(typeId) ? "Revit would NOT say whether it is loaded, nothing in it can be read"
+        : "NOT LOADED, nothing in it can be read";
 
     var count = placements[typeId];
 
@@ -165,7 +180,7 @@ foreach (var typeId in order)
     var pinnedHere = pinnedCount[typeId];
     findings.Add(string.Format("{0}  - {1}, placed {2} time{3}; path {4}; Room Bounding {5}; {6}; pinned {7} of {2}",
                                name,
-                               isLoaded ? "loaded" : "NOT LOADED, nothing in it can be read",
+                               loadedText,
                                count,
                                count == 1 ? "" : "s",
                                pathType,
@@ -174,7 +189,7 @@ foreach (var typeId in order)
                                pinnedHere));
 
     var block = new List<string>();
-    block.Add(name + " - " + (isLoaded ? "loaded" : "NOT LOADED, nothing in it can be read")
+    block.Add(name + " - " + loadedText
         + ", placed " + count + " time" + (count == 1 ? "" : "s") + ".");
     block.Add("  Path type: " + pathType + (savedPath == null ? " (the saved path could not be read)" : " - saved as " + savedPath));
     block.Add("  Room Bounding: " + roomBounding + ". Reference type: " + reference
@@ -189,3 +204,49 @@ if (order.Count == 0 && skippedPlacements > 0)
     findings.Add(skippedPlacements + " link placement(s) are in this model but Revit gives no link type for "
         + "them, so no file is listed for them. They are still among the placements handed back, so they can be "
         + "selected and looked at.");
+
+// VERSION 4: the coordination models - Navisworks files - which are not Revit
+// links. Read by name; see the header. NOT READ IS NEVER "NONE": a Revit with
+// no way to ask, and one that refuses, both say so.
+var coordinationModels = "";
+try
+{
+    var coordination = typeof(Document).Assembly
+        .GetType(typeof(Document).Namespace + ".ExternalData.CoordinationModelLinkUtils");
+    var allOfThem = coordination == null ? null
+        : coordination.GetMethod("GetAllCoordinationModelInstanceIds", new[] { typeof(Document) });
+    if (allOfThem == null)
+    {
+        coordinationModels = "NOT READ - this Revit gives no way to list them (2026.3 is the first that does)";
+    }
+    else
+    {
+        var found = ((System.Collections.IEnumerable)allOfThem.Invoke(null, new object[] { doc }))
+            .Cast<ElementId>().ToList();
+        var called = new List<string>();
+        foreach (var id in found.Take(50))
+        {
+            var placed = doc.GetElement(id);
+            called.Add((placed == null ? "" : "'" + placed.Name + "' ") + "(id " + id + ")");
+        }
+        coordinationModels = found.Count == 0 ? "none"
+            : found.Count + " placed: " + string.Join(", ", called.ToArray())
+                + (found.Count > 50 ? " and " + (found.Count - 50) + " more" : "");
+        if (found.Count > 0)
+            findings.Add("ALSO LINKED as coordination models (Navisworks files), which are not Revit links, so "
+                + "they are not listed above and not handed on: " + coordinationModels + ".");
+    }
+}
+catch (Exception ex)
+{
+    // Called by name, so Revit's own words are one level down.
+    coordinationModels = "NOT READ - Revit refused: "
+        + (ex.InnerException == null ? ex.Message : ex.InnerException.Message);
+}
+// A sentence too, or somebody takes the list - an empty one above all - for all
+// that is linked.
+if (coordinationModels.StartsWith("NOT READ - Revit refused", StringComparison.Ordinal))
+    findings.Add("Linked Navisworks files were " + coordinationModels + ". Manage Links shows them.");
+else if (coordinationModels.StartsWith("NOT READ", StringComparison.Ordinal))
+    findings.Add("Linked Navisworks files are not in this list - this Revit cannot be asked for them; Manage "
+        + "Links shows them.");
