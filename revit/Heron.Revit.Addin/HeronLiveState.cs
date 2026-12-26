@@ -70,7 +70,7 @@ namespace Heron.Revit.Addin
         private const int IdCap = 200;
 
         /// <summary>
-        /// THE SELECTION IS NOT WATCHED (Ajmal PS, 2026-10-04, docs/40 s21.6).
+        /// THE SELECTION IS NOT WATCHED (the owner, 2026-10-04, docs/40 s21.6).
         /// The Companion no longer shows what is selected, so Idling no longer
         /// reads it and the file carries "selection": null. The code that reads
         /// it is kept below, whole, for when it is wanted again: set this true.

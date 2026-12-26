@@ -10,7 +10,6 @@ using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Reflection;
-using System.Windows.Media.Imaging;
 using Autodesk.Revit.DB.Events;
 using Autodesk.Revit.UI;
 using Autodesk.Revit.UI.Events;
@@ -39,7 +38,7 @@ namespace Heron.Revit.Addin
         //
         // D-37 settled that the product is called Heron AI and said the name
         // "stays in the ribbon tab". D-85 narrows that one sentence on
-        // Ajmal's instruction, 2026-09-20: the TAB reads "Heron", and the
+        // the owner's instruction, 2026-09-20: the TAB reads "Heron", and the
         // "AI" moves onto the panel that actually carries it - the bridge is
         // the thing an AI talks through, and nothing else on this tab is.
         //
@@ -566,7 +565,7 @@ namespace Heron.Revit.Addin
             // picture is the switch's state, orange on and grey off. The switch
             // itself lives in Settings with the other four - the arrow that
             // held it is gone. It shows and never changes the model, so it
-            // asks for no confirmation - unlike the three padlocks.
+            // asks for no confirmation - unlike Changes, Admin and Publish.
             var companionOpen = new PushButtonData(
                 "HeronCompanionOpen",
                 "Companion",
@@ -577,7 +576,7 @@ namespace Heron.Revit.Addin
             CompanionButton = panel.AddItem(companionOpen) as PushButton;
             SetCompanionIcon(HeronLiveState.Enabled);
 
-            // NO EMERGENCY STOP BUTTON - removed on Ajmal's instruction,
+            // NO EMERGENCY STOP BUTTON - removed on the owner's instruction,
             // 2026-09-06 (D-46 in docs/DECISIONS.md). The switch behind it
             // survives on purpose: HeronStop and both gates that read it are
             // untouched, and EmergencyStopCommand is still a working command
