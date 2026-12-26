@@ -7325,10 +7325,21 @@ def heron_gaps(days: int = 0) -> str:
         lines.append("Things Heron could not do - these are the real gaps:")
         for row in result["defects"]:
             lines.append("  %4d x  %s" % (row["count"], row["says"]))
+    elif result.get("unsure") or result["unclassified"]:
+        lines.append("Nothing is known to have failed for a reason Heron should "
+                     "have handled.")
     else:
         lines.append("Nothing failed for a reason Heron should have handled. "
                      "Every failure below was a refusal it was right to make.")
     lines.append("")
+
+    # ON A LINE OF ITS OWN (issue #2188): a change Revit would not keep was
+    # listed above as one of "the real gaps".
+    if result.get("unsure"):
+        lines.append("Stopped in Revit, and nothing was kept - not known to be gaps:")
+        for row in result["unsure"]:
+            lines.append("  %4d x  %s" % (row["count"], row["says"]))
+        lines.append("")
 
     if result["refusals"]:
         lines.append("Things Heron declined on purpose - do NOT build for these:")

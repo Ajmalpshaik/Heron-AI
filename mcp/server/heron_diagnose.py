@@ -251,6 +251,12 @@ def _history(components, notes):
     recent = found.get("recent") or {}
     day, today, lately = recent.get("day"), recent.get("defects", 0),         recent.get("requests", 0)
 
+    # A job that stopped in Revit is said, and never called Heron's fault: the
+    # trail does not say whether Revit refused the change (issue #2188).
+    stopped = sum(row["count"] for row in found.get("unsure") or [])
+    also = (". %d stopped in Revit and kept nothing - the gap report says more"
+            % stopped if stopped else "")
+
     if today:
         components.append(_component(
             "history", HEALTH.WARNING,
@@ -260,12 +266,13 @@ def _history(components, notes):
         components.append(_component(
             "history", HEALTH.HEALTHY,
             "%d of %d request(s) on %s went wrong. %d earlier failure(s) in the "
-            "trail, none of them recent" % (today, lately, day, defects)))
+            "trail, none of them recent%s" % (today, lately, day, defects, also)))
     else:
         components.append(_component(
             "history", HEALTH.HEALTHY,
-            "%d request(s) recorded, none failed for a reason Heron should "
-            "have handled" % stats["requests"]))
+            "%d request(s) recorded, none%s failed for a reason Heron should "
+            "have handled%s" % (stats["requests"], " known to have" if stopped else "",
+                                also)))
     return found
 
 
