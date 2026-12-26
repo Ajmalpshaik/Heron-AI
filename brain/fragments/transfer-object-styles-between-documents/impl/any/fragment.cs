@@ -50,6 +50,13 @@
 // LinePatternElement: it is a built-in id, the same in every project, that
 // GetElement answers with null. Version 2 looked for the element only, so a
 // category that is solid in the source stayed dashed here, and nothing said so.
+//
+// VERSION 4 (2026-12-26, issue #2121) - WHAT WAS NOT CARRIED IS SAID. A weight,
+// colour, pattern or material Revit refused to set was swallowed and the
+// category read as done; it is named in `weakened` with Revit's words. And a
+// category with NO material in the source, over one that has a material here,
+// is named in `skipped`: its material is kept, because clearing one is not
+// something this was asked to do.
 
 var changed = new List<string>();
 var created = new List<string>();
@@ -138,11 +145,20 @@ else
 
     var copyOptions = new CopyPasteOptions();
 
+    // VERSION 4: a setting Revit turned down while it was being WRITTEN is named
+    // in `weakened`. One that merely cannot be read has nothing to carry.
+    Action<string, string, Exception> notCarried = (label, setting, ex) =>
+    {
+        if (setting.Length > 0)
+            weakened.Add(label + " (" + setting + " not carried over - Revit refused: " + ex.Message + ")");
+    };
+
     // Applies one source category's settings onto one here, and reports only
     // what actually moved. Returns the "what moved" text, or "" for no change.
     Func<Category, Category, string, string> applyTo = (from, onto, label) =>
     {
         var moved = new List<string>();
+        string trying = "";
 
         try
         {
@@ -150,16 +166,18 @@ else
             int? ontoWeight = onto.GetLineWeight(GraphicsStyleType.Projection);
             if (fromWeight.HasValue && fromWeight != ontoWeight)
             {
+                trying = "projection weight";
                 onto.SetLineWeight(fromWeight.Value, GraphicsStyleType.Projection);
                 moved.Add("projection weight " +
                           (ontoWeight.HasValue ? ontoWeight.Value.ToString() : "-") +
                           " to " + fromWeight.Value.ToString());
             }
         }
-        catch { }
+        catch (Exception ex) { notCarried(label, trying, ex); }
 
         // Cut weight only where the category can be cut. Asking elsewhere
         // returns nothing useful on any release.
+        trying = "";
         try
         {
             bool cuttable = false;
@@ -170,6 +188,7 @@ else
                 int? ontoCut = onto.GetLineWeight(GraphicsStyleType.Cut);
                 if (fromCut.HasValue && fromCut != ontoCut)
                 {
+                    trying = "cut weight";
                     onto.SetLineWeight(fromCut.Value, GraphicsStyleType.Cut);
                     moved.Add("cut weight " +
                               (ontoCut.HasValue ? ontoCut.Value.ToString() : "-") +
@@ -177,8 +196,9 @@ else
                 }
             }
         }
-        catch { }
+        catch (Exception ex) { notCarried(label, trying, ex); }
 
+        trying = "";
         try
         {
             var fromColour = from.LineColor;
@@ -190,12 +210,14 @@ else
                             ontoColour.Blue != fromColour.Blue);
             if (differs)
             {
+                trying = "colour";
                 onto.LineColor = new Color(fromColour.Red, fromColour.Green, fromColour.Blue);
                 moved.Add("colour");
             }
         }
-        catch { }
+        catch (Exception ex) { notCarried(label, trying, ex); }
 
+        trying = "";
         try
         {
             var fromPatternId = from.GetLinePatternId(GraphicsStyleType.Projection);
@@ -206,6 +228,7 @@ else
             {
                 if (ontoPatternId != solidPatternId)
                 {
+                    trying = "line pattern Solid";
                     onto.SetLinePatternId(solidPatternId, GraphicsStyleType.Projection);
                     moved.Add("line pattern Solid");
                 }
@@ -217,6 +240,7 @@ else
                 {
                     string patternName = "";
                     try { patternName = fromPattern.Name ?? ""; } catch { }
+                    trying = "line pattern '" + patternName + "'";
 
                     ElementId here = ElementId.InvalidElementId;
                     if (patternName.Length > 0 && patternsHere.ContainsKey(patternName))
@@ -240,7 +264,12 @@ else
                         }
                     }
 
-                    if (here != ElementId.InvalidElementId && here != ontoPatternId)
+                    if (here == ElementId.InvalidElementId)
+                    {
+                        weakened.Add(label + " (" + trying + " could not be brought over - " +
+                                     "the category keeps the pattern it had)");
+                    }
+                    else if (here != ontoPatternId)
                     {
                         onto.SetLinePatternId(here, GraphicsStyleType.Projection);
                         moved.Add("line pattern " + patternName);
@@ -248,12 +277,22 @@ else
                 }
             }
         }
-        catch { }
+        catch (Exception ex) { notCarried(label, trying, ex); }
 
+        trying = "";
         try
         {
             var fromMaterial = from.Material;
-            if (fromMaterial != null)
+            if (fromMaterial == null)
+            {
+                // VERSION 4: a difference that stays. Clearing the material here
+                // is not something anybody asked for, so it is said, not done.
+                var kept = onto.Material;
+                if (kept != null)
+                    skipped.Add(label + " (has no material in the source - the category keeps '" +
+                                 kept.Name + "' here)");
+            }
+            else
             {
                 string materialName = "";
                 try { materialName = fromMaterial.Name ?? ""; } catch { }
@@ -267,6 +306,7 @@ else
                         catch { }
                         if (ontoMaterialName != materialName)
                         {
+                            trying = "material '" + materialName + "'";
                             onto.Material = materialsHere[materialName];
                             moved.Add("material " + materialName);
                         }
@@ -283,7 +323,7 @@ else
                 }
             }
         }
-        catch { }
+        catch (Exception ex) { notCarried(label, trying, ex); }
 
         return moved.Count == 0 ? "" : string.Join(", ", moved.ToArray());
     };

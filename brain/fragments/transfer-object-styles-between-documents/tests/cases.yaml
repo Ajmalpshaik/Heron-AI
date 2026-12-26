@@ -97,3 +97,18 @@ second_route:
     and pattern columns. Then look at a section: object styles are what cut
     lines are drawn with, and a wrong cut weight shows there long before
     anybody reads the table
+
+# VERSION 4 (issue #2121). NOT RUN in Revit.
+positive_version_4:
+  - given: >
+      a category with no material in the source project and one here
+    expect: >
+      `skipped` names it and the material it keeps, and Object Styles here
+      still shows that material. Version 3 said nothing
+
+negative_version_4:
+  - given: >
+      a setting Revit refuses to change on one category
+    expect: >
+      that category in `weakened` with the setting and Revit's words; the
+      other settings and categories go through

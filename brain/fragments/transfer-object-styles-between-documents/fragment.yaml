@@ -29,7 +29,12 @@ capability: TRANSFER_OBJECT_STYLES_BETWEEN_DOCUMENTS
 # found no element behind it, left this project's dashed pattern in place and
 # said nothing in `changed` or `weakened`. SET_OBJECT_STYLE writes the same id.
 # The proof below is version 2's. NOT RUN.
-version: 3
+# VERSION 4 (2026-12-26) - WHAT WAS NOT CARRIED IS SAID (issue #2121). A
+# weight, colour, pattern or material Revit refused to set was swallowed and
+# the category read as done; it is named in `weakened` with Revit's words. A
+# category with no material in the source, over one that has a material here,
+# is named in `skipped`; its material is kept, as before. NOT RUN.
+version: 4
 source: OFFICIAL
 risk: MODIFY
 
@@ -107,14 +112,15 @@ contract:
       role: result
       type: IList<string>
     - name: skipped
-      # What it passed over. The evidence it looked, never a thing it
+      # What it passed over - and, since version 4, a category that keeps its
+      # material because the source has none. The evidence it looked, never a thing it
       # FOUND - so it must not count toward "did this come back empty"
       # (D-52).
       role: accounting
       type: IList<string>
     - name: weakened
-      # Categories that kept their old material because the source's is not in
-      # this project. Named here saying which material is missing and to run
+      # Categories that kept an old setting: one Revit refused to change, or a
+      # material because the source's is not in this project. Named here saying which material is missing and to run
       # the materials transfer first.
       role: result
       type: IList<string>
