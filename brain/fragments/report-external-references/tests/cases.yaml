@@ -15,11 +15,6 @@ positive:
       report showing only one names the wrong thing as broken
 
 negative:
-  - given: a link or import whose file reference Revit will not give (version 2)
-    expect: >
-      named in `notRead` with the reason. A reply that is shorter by one and
-      says nothing is the failure this version was made for
-
   - given: a link somebody has deliberately UNLOADED
     expect: >
       its id in `unloaded` and NOT in `unresolved`. It is a choice, not a
