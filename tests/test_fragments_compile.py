@@ -48,7 +48,6 @@ import importlib.util
 import io
 import json
 import os
-import re
 import shutil
 import sys
 import tempfile
@@ -181,23 +180,28 @@ def main():
             # read from the tool that owns it, and the check is that the
             # harness declares every name on it and no others, which is
             # tighter than naming one.
-            # A name only a later release has stands under that release's own
-            # #if (row 5b-2352): taken out here, and checked on its own below.
-            later = getattr(tool, "USINGS_FROM", {})
-            always = re.sub(r"(?ms)^#if .*?^#endif\n", "", text)
-            declared = [l for l in always.split("\n") if l.startswith("using ")]
+            declared = [l for l in text.split("\n") if l.startswith("using ")]
             check(bool(tool.USINGS) and len(declared) == len(tool.USINGS),
                   "the harness declares every namespace USINGS names and no "
                   "others - %d using lines for %d names"
                   % (len(declared), len(tool.USINGS)))
             check(all(("using %s;" % u) in text for u in tool.USINGS),
                   "and each one of them by name")
-            check(bool(later) and all(
-                      "#if %s\n%s#endif\n" % (symbol, "".join(
-                          "using %s;\n" % name for name in later[symbol])) in text
-                      for symbol in later),
-                  "and what only a later release has is imported under that "
-                  "release's #if, so an older one still compiles")
+            # ROW 5b-2352: a part only some APIs have is asked of the compiler,
+            # never assumed from the year.
+            parts = getattr(tool, "USINGS_WHERE_THERE", [])
+            asked = getattr(tool, "not_there", lambda out, names: None)
+            check(len(parts) == 2 and not any(p in text for p in parts),
+                  "a part only some APIs have is left out unless it was found")
+            check(bool(parts) and "using %s;\n" % parts[0]
+                  in tool.harness(found[0], parts[:1])[0],
+                  "and is imported when it was")
+            said = ("C:/x/Probe_1.cs(1,24): error CS0234: The type or namespace name "
+                    "'B' does not exist in the namespace 'A' (are you missing ...)")
+            check(asked(said, ["A.A", "A.B"]) == ["A.B"],
+                  "a part the compiler cannot find is the only one left out")
+            check(asked("error NU1301: Unable to load the service index", ["A.A"]) == [],
+                  "and a build that failed for another reason takes nothing out")
             check(SNIPPET.strip() in text, "the snippet is in there whole")
             check("FRG_TEST_001" in safe,
                   "the wrapper carries the id, so an error in it can be "

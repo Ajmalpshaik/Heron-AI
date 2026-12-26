@@ -55,39 +55,23 @@ def gate_namespaces():
     return re.findall(r'"([^"]+)"', block.group(1))
 
 
-def gate_later():
-    """What the gate imports on some releases only: {symbol: [namespace]}."""
+def gate_where_there():
+    """What the gate imports only where the API has it."""
     text = io.open(GATE, encoding="utf-8").read()
-    block = re.search(r"^USINGS_FROM\s*=\s*\{(.*?)^\}", text, re.S | re.M)
-    if not block:
-        return {}
-    return dict((symbol, re.findall(r'"([^"]+)"', names)) for symbol, names in
-                re.findall(r'"(\w+)":\s*\[(.*?)\]', block.group(1), re.S))
+    block = re.search(r"^USINGS_WHERE_THERE\s*=\s*\[(.*?)^\]", text, re.S | re.M)
+    return re.findall(r'"([^"]+)"', block.group(1)) if block else []
 
 
-# A name only a later release has, under that release's symbol (row 5b-2352).
-CONDITIONAL = re.compile(r"^#if (\w+)[ \t]*\n(.*?)^#endif", re.S | re.M)
-
-
-def executor_block():
-    """The text of the executor's list, or None."""
+def executor_list(name):
+    """One of the executor's lists, or None."""
     text = io.open(EXECUTOR, encoding="utf-8").read()
-    block = re.search(r"Namespaces\s*=\s*\{(.*?)\};", text, re.S)
-    return block.group(1) if block else None
+    block = re.search(r"\b%s\s*=\s*\{(.*?)\};" % name, text, re.S)
+    return re.findall(r'"([^"]+)"', block.group(1)) if block else None
 
 
 def executor_namespaces():
     """The list the in-process executor hands to Roslyn on every release."""
-    block = executor_block()
-    if block is None:
-        return None
-    return re.findall(r'"([^"]+)"', CONDITIONAL.sub("", block))
-
-
-def executor_later():
-    """What the executor hands over on some releases only."""
-    return dict((symbol, re.findall(r'"([^"]+)"', names))
-                for symbol, names in CONDITIONAL.findall(executor_block() or ""))
+    return executor_list("Always")
 
 
 def run():
@@ -136,26 +120,29 @@ def run():
                 "same namespaces, different order. Not a fault, but the two "
                 "lists are meant to diff cleanly - reorder one to match")
 
-    # THE NAMES ONLY SOME RELEASES HAVE, BY SYMBOL (row 5b-2352). An import that
-    # names nothing fails every fragment on that release, so which release a
-    # name is for must be the same on both sides, not only the name.
-    later, theirs = gate_later(), executor_later()
-    if later != theirs:
+    # THE PARTS ONLY SOME APIS HAVE (row 5b-2352). An import that names nothing
+    # fails every fragment, and a year does not say whether a part is there - so
+    # both sides hold the same names, and both ask the API itself.
+    gated, theirs = gate_where_there(), executor_list("WhereThere") or []
+    if gated != theirs:
         failures.append(
-            "the names only some releases import differ: the gate has %r, the "
-            "executor has %r" % (later, theirs))
-    # THE PARTS ROW 5b-2352 ASKED FOR, by their last word - the vendor's own
-    # namespace is not typed outside revit/ (tools/check-structure.py).
-    last = [n.rsplit(".", 1)[-1] for n in executor or []]
-    if "Fabrication" not in last:
-        failures.append("the fabrication part is not imported on every release")
-    if "ExternalData" in last:
-        failures.append(
-            "ExternalData is imported on every release, and none before Revit "
-            "2026 has it: every fragment would fail to compile there")
-    if [n.rsplit(".", 1)[-1] for n in theirs.get("REVIT2026_OR_GREATER", [])] \
-            != ["ExternalData"]:
-        failures.append("ExternalData is not imported from Revit 2026 on")
+            "the names imported only where the API has them differ: the gate has "
+            "%r, the executor has %r" % (gated, theirs))
+    # By their last word - the vendor's own namespace is not typed outside
+    # revit/ (tools/check-structure.py).
+    if [n.rsplit(".", 1)[-1] for n in theirs] != ["Fabrication", "ExternalData"]:
+        failures.append("the fabrication and coordination-model parts are not "
+                        "imported where the API has them")
+    text = io.open(EXECUTOR, encoding="utf-8").read()
+    if "#if" in text or not re.search(
+            r"Namespaces\s*=\s*HeronNamespaces\.With\(Always, WhereThere, "
+            r"typeof\([\w.]+\.Document\)\.Assembly\);", text):
+        failures.append("the executor does not ask the loaded API which parts it "
+                        "has - a year is not proof")
+    elif text.index("Namespaces =") \
+            < text.index("WhereThere ="):
+        failures.append("Namespaces is set before the lists it reads: static "
+                        "fields are set in the order they are written")
 
     print("Fragment imports - gate against executor")
     if gate:

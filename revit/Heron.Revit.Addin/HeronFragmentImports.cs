@@ -39,10 +39,10 @@ namespace Heron.Revit.Addin
     public static class HeronFragmentImports
     {
         /// <summary>
-        /// In the same order as the gate's own list, so a diff between the two
-        /// reads as a diff rather than as a reordering.
+        /// On every release. In the same order as the gate's own list, so a diff
+        /// between the two reads as a diff rather than as a reordering.
         /// </summary>
-        public static readonly string[] Namespaces =
+        private static readonly string[] Always =
         {
             "System",
             "System.Collections.Generic",
@@ -77,19 +77,30 @@ namespace Heron.Revit.Addin
             // and only the static factory in this namespace makes one
             // (PROPOSE_LEVELS_FROM_POINT_CLOUD, 2026-11-25).
             "Autodesk.Revit.DB.PointClouds",
+        };
 
+        /// <summary>
+        /// Only where the RevitAPI that is loaded has a public type in it (row
+        /// 5b-2352). An import that names nothing is a compile error in EVERY
+        /// fragment, and a year is no proof that a part is there. The gate holds
+        /// the same names and asks the compiler the same question.
+        /// </summary>
+        private static readonly string[] WhereThere =
+        {
             // Fabrication - the fabrication parts and the settings they are
-            // made from. On every release 2020 to 2027 (row 5b-2352).
+            // made from.
             "Autodesk.Revit.DB.Fabrication",
 
-            // Coordination models linked into a project. REVIT 2026 ON: no
-            // older release has a type there, and an import that names nothing
-            // is a compile error in EVERY fragment, not only in one that uses
-            // it. The gate holds this name in its own list of the same
-            // release, and tests/test_fragment_imports.py compares the two.
-#if REVIT2026_OR_GREATER
+            // Coordination models linked into a project. Seen in the API of
+            // 2026 and 2027, and in none before.
             "Autodesk.Revit.DB.ExternalData",
-#endif
         };
+
+        /// <summary>
+        /// What the executor hands the compiler, asked of the loaded RevitAPI
+        /// once. AFTER the two lists: static fields are set in the order written.
+        /// </summary>
+        public static readonly string[] Namespaces =
+            HeronNamespaces.With(Always, WhereThere, typeof(Autodesk.Revit.DB.Document).Assembly);
     }
 }
