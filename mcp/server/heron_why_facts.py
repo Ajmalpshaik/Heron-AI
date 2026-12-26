@@ -113,7 +113,8 @@ def _why_facts(asked):
     # only word there is is the Revit's - remembered by revit_health, never
     # asked here: heron_why sends nothing to Revit (PROPOSALS F1), and the
     # answer says how old the word is. With none heard, every switch is
-    # judged off - the way each Revit starts - and the answer says that was
+    # judged off - the way each Revit starts, whatever a press of the Heron
+    # button has brought back since (D-253) - and the answer says that was
     # assumed, not said. (Until D-166 this read this PC's heron.config, and a
     # Revit's word only where revit_health found its file differed.)
     heard = _heard_from(release, announced)
@@ -186,7 +187,9 @@ def _why_switches_line(facts):
     if heard is None:
         return ("%s - assumed, not said: no Revit of this release has told this chat's "
                 "revit_health what it holds. Each Revit holds them in memory, off "
-                "whenever it starts (D-166), and revit_health asks it" % named)
+                "whenever it starts (D-166) until the modeller turns them on, or brings "
+                "them back with the Heron button and Remember my switches on (D-253); "
+                "revit_health asks it" % named)
     who = "Revit %s (session %s)" % (heard["release"], heard["pid"])
     return ("%s - as %s said it holds them, when revit_health asked it %s; held in "
             "its memory (D-166), so a switch pressed since then is not seen here"

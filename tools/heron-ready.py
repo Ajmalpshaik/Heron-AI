@@ -44,8 +44,9 @@ INSTALLS NOTHING - pulling a runtime onto a machine unasked is what a careful
 user and a corporate laptop are both right to refuse (Q-39) - so a missing
 package is named with its command. It never touches a Revit setting: Changes,
 Admin and Publish are the owner's switches in Heron's Settings window, held in
-Revit's memory and off whenever Revit starts (D-166), so this cannot read them
-and says so; Ask to Keep it only reads from heron.config.
+Revit's memory and off whenever Revit starts (D-166) - with *Remember my
+switches* on, his press of the Heron button brings them back (D-253) - so this
+cannot read them and says so; Ask to Keep it only reads from heron.config.
 
 THE STORE IS BUILT ONLY WHERE A CHAT'S OWN START-UP WOULD BUILD IT - a private
 store, an install with no git, or the main checkout on branch main
@@ -681,8 +682,9 @@ def revit_side():
         return
     values = CONFIG.load()
     # CHANGES, ADMIN AND PUBLISH ARE HELD IN REVIT SINCE D-166, off whenever it
-    # starts and turned on only in its Settings window - so this file cannot
-    # say which way they are, and this check does not pretend to.
+    # starts and turned on in its Settings window, or brought back by his press
+    # of the Heron button (D-253) - so this file cannot say which way they are,
+    # and this check does not pretend to.
     for label, needed in (("Changes", "any change to a model or family"),
                           ("Admin", "a NEW family file"),
                           ("Publish", "saving the family")):
@@ -700,7 +702,10 @@ def revit_side():
           "Admin and")
     print("         Publish start off every time Revit starts; turn on what the job "
           "needs before")
-    print("         you ask - a refusal costs a turn.")
+    print("         you ask - a refusal costs a turn. With Remember my switches on, "
+          "pressing")
+    print("         Heron brings them back as you left them, if no chat has worked in "
+          "that Revit yet.")
 
 
 #: The oldest Claude Code that gives a chat all of Heron's rules. Claude Code's
