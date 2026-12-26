@@ -55,8 +55,10 @@ namespace Heron.Revit.Addin
         internal string ChangesOff { get; set; }
 
         /// <summary>
-        /// A muted line under the rest. Kept for the plain fallback's sake;
-        /// the short window does not draw it.
+        /// One more sentence, for the plain box that asks when this window
+        /// cannot draw. THE WINDOW NEVER SHOWS IT, and of the plain boxes only
+        /// Ask to Delete's and Remember my switches' do - so what the modeller
+        /// must know before he answers goes in Caution, never here.
         /// </summary>
         internal string Note { get; set; }
 
@@ -146,10 +148,9 @@ namespace Heron.Revit.Addin
             var body = new StackPanel();
             body.Children.Add(Question());
             body.Children.Add(Lines());
-            body.Children.Add(Footer());
 
             _shell = HeronWindowStyle.Build(
-                _question.Name, CardWidth, body, HeronWindowStyle.WarnColour,
+                _question.Name, CardWidth, body, Footer(), HeronWindowStyle.WarnColour,
                 delegate { Decide(false); },
                 _log);
         }

@@ -557,10 +557,10 @@ namespace Heron.Revit.Addin
 
                 // PIPES, ADDED 2026-09-16 UNDER THE RULE ABOVE - tried against
                 // a real model first, not added because it looked obvious.
-                // `select-by-category-name` was run against
-                // 4355-BHVD-3D-50C10-BL001A (26,589 elements, Revit 2020) in
-                // view {3D - ajmal.al} and returned 120 elements with
-                // `resolvedTo: Pipes` and 0 near misses.
+                // `select-by-category-name` was run against a project model
+                // of 26,589 elements in Revit 2020, in a 3D view, and
+                // returned 120 elements with `resolvedTo: Pipes` and 0 near
+                // misses.
                 //
                 // IT WAS THE INCONSISTENCY THAT MADE THIS URGENT rather than
                 // the missing feature: the FRAGMENTS resolve categories a

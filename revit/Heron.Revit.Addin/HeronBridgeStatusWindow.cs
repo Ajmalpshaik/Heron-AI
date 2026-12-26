@@ -11,9 +11,7 @@ using System.Diagnostics;
 using System.Text;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Documents;
 using System.Windows.Input;
-using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Effects;
 using System.Windows.Shapes;
@@ -70,6 +68,12 @@ namespace Heron.Revit.Addin
         public bool WriteEnabled { get; set; }
 
         /// <summary>
+        /// The sentence that says the PC's policy holds Changes off, or null
+        /// while nothing does - then Settings can turn it on.
+        /// </summary>
+        public string WriteHeldOff { get; set; }
+
+        /// <summary>
         /// Which of Changes, Admin and Publish are on now, that Ask to Delete
         /// is off, and which came back at the press on the ribbon (D-253) - the
         /// whole text, or null when there is nothing to say.
@@ -89,7 +93,7 @@ namespace Heron.Revit.Addin
     /// under five lines that only matter on the day something is wrong.
     ///
     /// So this window is built around ONE answer, stated large, with the
-    /// evidence underneath it for that day. Asked for by Ajmal, 2026-09-20.
+    /// evidence underneath it for that day. Asked for by the owner, 2026-09-20.
     ///
     /// MODAL, AND THEREFORE SAFE. It is shown from inside an IExternalCommand,
     /// so it runs in the API context and blocks Revit while it is up. That is
@@ -108,7 +112,7 @@ namespace Heron.Revit.Addin
     ///
     /// NO SUCCESS POPUP, anywhere. Connecting from this window changes the
     /// window - the lamp, the headline, the list - and says nothing else.
-    /// Copying to the clipboard writes one line into the footer that clears
+    /// Copying to the clipboard writes one line over the buttons that clears
     /// itself. A dialog that has been dismissed tells nobody anything; a
     /// window still showing the right state tells everybody.
     ///
@@ -120,7 +124,7 @@ namespace Heron.Revit.Addin
     {
         // ------------------------------------------------------------------
         // The palette, the chrome and the buttons all come from
-        // HeronWindowStyle, which exists so that the two Heron windows cannot
+        // HeronWindowStyle, which exists so that no two Heron windows can
         // drift into two different darks. These are aliases so the drawing
         // code below reads as it always did.
         // ------------------------------------------------------------------
@@ -184,10 +188,9 @@ namespace Heron.Revit.Addin
         /// window ends up confidently describing a session that has moved on.
         ///
         /// <paramref name="toggle"/> connects or disconnects and is allowed to
-        /// throw. The message lands in the footer rather than in a second
+        /// throw. The message lands over the buttons rather than in a second
         /// dialog stacked on top of this one.
-        /// </summary>
-        /// <summary>
+        ///
         /// FALSE means nothing was shown, and the caller must answer the
         /// question some other way. A person who pressed Bridge Status and
         /// got no window at all has been told nothing - and would reasonably
@@ -254,15 +257,16 @@ namespace Heron.Revit.Addin
             body.Children.Add(BuildState());
             body.Children.Add(BuildWriteCard());
             body.Children.Add(BuildDetails());
-            body.Children.Add(BuildFooter());
 
-            // The card, the chrome, the drag, Esc and Revit as the owner all
-            // come from HeronWindowStyle. What is left here is the only part
-            // that is about BRIDGES rather than about windows.
+            // The card, the chrome, the drag, Esc, Revit as the owner and a
+            // height the screen can hold all come from HeronWindowStyle. What
+            // is left here is the only part that is about BRIDGES rather than
+            // about windows.
             _shell = HeronWindowStyle.Build(
-                "Bridge Status", CardWidth, body, StateColour(_status.State),
+                "Bridge Status", CardWidth, body, BuildFooter(), StateColour(_status.State),
                 Close, _log);
         }
+
         private UIElement BuildState()
         {
             _lampGlow = new DropShadowEffect
@@ -387,17 +391,16 @@ namespace Heron.Revit.Addin
 
         private UIElement BuildFooter()
         {
-            _note = new TextBlock
-            {
-                FontFamily = new FontFamily(BodyFont),
-                FontSize = 12,
-                Foreground = new SolidColorBrush(TextMuted),
-                VerticalAlignment = VerticalAlignment.Center,
-                TextTrimming = TextTrimming.CharacterEllipsis,
-                Margin = new Thickness(8, 0, 0, 0),
-            };
+            // A LINE OF ITS OWN OVER THE BUTTONS, and it wraps (row 5b-2381).
+            // Beside Copy details it had about twenty characters before the
+            // buttons cut it off, and "Could not change the connection: ..."
+            // was cut off before its reason.
+            _note = HeronWindowStyle.Body("", TextMuted, 12);
+            _note.Margin = new Thickness(10, 0, 0, 10);
+            _note.Visibility = Visibility.Collapsed;
 
             var copy = HeronWindowStyle.FlatButton("Copy details", 12.5);
+            copy.HorizontalAlignment = HorizontalAlignment.Left;
             copy.Click += delegate { CopyDetails(); };
 
             _secondary = HeronWindowStyle.GhostButton(string.Empty);
@@ -416,37 +419,14 @@ namespace Heron.Revit.Addin
             buttons.Children.Add(_secondary);
             buttons.Children.Add(_primary);
 
-            // A DockPanel rather than a StackPanel: a StackPanel hands its
-            // last child all the width it asks for, so the note would size to
-            // its text and trim nothing. Filling the remainder is what makes
-            // the trim happen.
-            var left = new DockPanel
-            {
-                LastChildFill = true,
-                VerticalAlignment = VerticalAlignment.Center,
-            };
-            DockPanel.SetDock(copy, Dock.Left);
-            left.Children.Add(copy);
-            left.Children.Add(_note);
-
-            // TWO COLUMNS, not two children overlaid on one. A Grid cell
-            // holds both at full width, so a long failure message in the note
-            // would run straight under the buttons and be read as far as the
-            // word it collided with. The star column clips it instead, which
-            // is what TextTrimming has been asking for all along.
             var row = new Grid();
-            row.ColumnDefinitions.Add(new ColumnDefinition
-            {
-                Width = new GridLength(1, GridUnitType.Star),
-            });
-            row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-
-            Grid.SetColumn(left, 0);
-            Grid.SetColumn(buttons, 1);
-            row.Children.Add(left);
+            row.Children.Add(copy);
             row.Children.Add(buttons);
 
-            return HeronWindowStyle.Footer(row);
+            var stack = new StackPanel();
+            stack.Children.Add(_note);
+            stack.Children.Add(row);
+            return HeronWindowStyle.Footer(stack);
         }
 
         // ==================================================================
@@ -531,7 +511,8 @@ namespace Heron.Revit.Addin
             _writeExplain.Text = on
                 ? "Heron may move, edit and create elements when you ask it to. Every change is "
                   + "one Ctrl+Z, and Ask to Keep in Settings shows each one first when it is on."
-                : "Heron can read this model and nothing else. Changes in Settings turns it on.";
+                : "Heron can read this model and nothing else. "
+                  + (_status.WriteHeldOff ?? "Changes in Settings turns it on.");
 
             _writeCard.BorderBrush = new SolidColorBrush(
                 on ? Color.FromArgb(0x59, colour.R, colour.G, colour.B)
@@ -641,9 +622,9 @@ namespace Heron.Revit.Addin
             }
             catch (Exception ex)
             {
-                // In the footer, not in a second dialog on top of this one.
+                // Over the buttons, not in a second dialog on top of this one.
                 // The user is already looking here.
-                Note("Could not change the connection: " + ex.Message, DangerColour);
+                Failed("Could not change the connection: " + ex.Message);
                 _log("Bridge Status toggle failed: " + ex);
 
                 try
@@ -656,6 +637,10 @@ namespace Heron.Revit.Addin
                     _log("Bridge Status could not re-read the bridge: " + readError.Message);
                 }
             }
+
+            // Connected says more than not connected, so the window grew or
+            // shrank just now.
+            _shell.FitToScreen();
         }
 
         private void CopyDetails()
@@ -686,11 +671,11 @@ namespace Heron.Revit.Addin
                 // the clipboard open returns CLIPBRD_E_CANT_OPEN, and an
                 // unhandled one would take the window down over a convenience.
                 Clipboard.SetText(text.ToString());
-                Note("Copied. Paste it wherever you are reporting this.", TextMuted);
+                Copied("Copied. Paste it wherever you are reporting this.");
             }
             catch (Exception ex)
             {
-                Note("Windows would not let Heron use the clipboard just now.", DangerColour);
+                Failed("Windows would not let Heron use the clipboard just now.");
                 _log("Bridge Status could not copy to the clipboard: " + ex.Message);
             }
         }
@@ -719,7 +704,7 @@ namespace Heron.Revit.Addin
             }
             catch (Exception ex)
             {
-                Note("Could not open that folder. The path is above.", DangerColour);
+                Failed("Could not open that folder. The path is above.");
                 _log("Bridge Status could not open the log folder: " + ex.Message);
             }
         }
@@ -732,6 +717,9 @@ namespace Heron.Revit.Addin
         private void Invoke(Action action)
         {
             if (action == null) return;
+
+            // The next press is what takes an old message away.
+            Say(string.Empty, TextMuted);
             try { action(); }
             catch (Exception ex) { _log("Bridge Status action failed: " + ex); }
         }
@@ -762,22 +750,41 @@ namespace Heron.Revit.Addin
         }
 
         /// <summary>
-        /// One line in the footer that clears itself. This is the "status line
-        /// instead of a popup" rule with the smallest surface it can have: it
-        /// never blocks, never needs dismissing, and is gone before it becomes
-        /// clutter.
+        /// A message over the buttons. This is the "status line instead of a
+        /// popup" rule with the smallest surface it can have: it never blocks
+        /// and never needs dismissing. No words, no line.
         /// </summary>
-        private void Note(string text, Color colour)
+        private void Say(string text, Color colour)
         {
+            StopNoteTimer();
             _note.Text = text;
             _note.Foreground = new SolidColorBrush(colour);
+            _note.Visibility = string.IsNullOrEmpty(text) ? Visibility.Collapsed : Visibility.Visible;
+            _shell.FitToScreen();
+        }
 
-            StopNoteTimer();
+        /// <summary>
+        /// Why something did not happen. IT STAYS until the next press: gone by
+        /// itself after six seconds, it took the reason for the failure with it.
+        /// </summary>
+        private void Failed(string text)
+        {
+            Say(text, DangerColour);
+        }
+
+        /// <summary>
+        /// Good news clears itself, before it becomes clutter. Its place is
+        /// kept, though: a line closing by itself would move the buttons under
+        /// a hand already on its way to one.
+        /// </summary>
+        private void Copied(string text)
+        {
+            Say(text, TextMuted);
             _noteTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(6) };
             _noteTimer.Tick += delegate
             {
                 StopNoteTimer();
-                _note.Text = string.Empty;
+                _note.Visibility = Visibility.Hidden;
             };
             _noteTimer.Start();
         }
@@ -788,7 +795,6 @@ namespace Heron.Revit.Addin
             _noteTimer.Stop();
             _noteTimer = null;
         }
-
 
         /// <summary>
         /// One line of the session list: a label, and a value in Consolas.

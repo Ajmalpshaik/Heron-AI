@@ -23,6 +23,9 @@
 ;
 ;   - the uninstaller shows heron-install's own sentence naming every product
 ;     and release before anything goes, and heron-install does the removing;
+;   - it asks for Claude to be closed when Heron's entry is in Claude Code,
+;     and when a Revit could not be cleared it stops with this folder and
+;     itself still here, so it can be run again (row 5b-2378);
 ;   - a Heron Installer window left open from the folder stops both Setup and
 ;     uninstall before a file is touched - its exe is in that folder.
 ;
@@ -244,13 +247,15 @@ end;
 { heron-install, hidden, with everything it says captured. Its exit code is
   returned: 0 did what was asked, 1 refused before touching anything, 2 ran and
   something failed, 3 could not run because Revit stayed open. -1 means it
-  could not be started at all. }
-function RunHeronInstall(const Params: String; var Said: String): Integer;
+  could not be started at all. Said is all of it; Warned is only what came on
+  its error stream, which a person must be shown whatever the code is. }
+function RunHeronInstall(const Params: String; var Said, Warned: String): Integer;
 var
   Output: TExecOutput;
-  Code: Integer;
+  Code, I: Integer;
 begin
   Said := '';
+  Warned := '';
   if not ExecAndCaptureOutput(ExpandConstant('{app}\heron-install.exe'), Params,
                               ExpandConstant('{app}'), SW_HIDE, ewWaitUntilTerminated,
                               Code, Output) then
@@ -260,6 +265,8 @@ begin
     exit;
   end;
   Said := LinesOf(Output);
+  for I := 0 to GetArrayLength(Output.StdErr) - 1 do
+    Warned := Warned + Output.StdErr[I] + #13#10;
   Result := Code;
 end;
 
@@ -356,27 +363,28 @@ end;
   Heron's folder. --no-check: the Setup carries its own payload. }
 procedure CurStepChanged(CurStep: TSetupStep);
 var
-  Said, ClaudeSaid, Report: String;
+  Said, ClaudeSaid, Warned, Report: String;
   Code: Integer;
 begin
   if CurStep <> ssPostInstall then exit;
   if not WizardSilent then exit;
 
-  Code := RunHeronInstall('--from "' + ExpandConstant('{app}\payload') + '" --no-check', Said);
+  Code := RunHeronInstall('--from "' + ExpandConstant('{app}\payload') + '" --no-check', Said, Warned);
   ClaudeSaid := '';
   if Code = 0 then
-    RunHeronInstall('--add-to-claude', ClaudeSaid);
+    RunHeronInstall('--add-to-claude', ClaudeSaid, Warned);
 
   Report := 'heron-install exit code ' + IntToStr(Code) + #13#10 + #13#10 + Said;
   if ClaudeSaid <> '' then Report := Report + #13#10 + 'Claude Code:' + #13#10 + ClaudeSaid;
   SaveStringToFile(ExpandConstant('{app}\setup-report.txt'), Report, False);
 end;
 
-{ Before anything is removed: no Revit open, and the modeller has read what
-  will go - heron-install's own sentence, naming every product and release. }
+{ Before anything is removed: no Revit open, no Claude holding Heron's entry,
+  and the modeller has read what will go - heron-install's own sentence, naming
+  every product and release. }
 function InitializeUninstall(): Boolean;
 var
-  Open, Said: String;
+  Open, Said, Warned: String;
 begin
   Result := True;
 
@@ -396,7 +404,22 @@ begin
     exit;
   end;
 
-  if RunHeronInstall('--uninstall --list', Said) <> 0 then
+  { CLAUDE, ASKED OF heron-install AND NEVER LOOKED FOR HERE: it matters only
+    when Heron's entry is in Claude Code, and only heron-install reads that
+    (row 5b-2378). 3 is its answer for "close Claude first"; anything else is
+    not a reason to stop. Silent, there is nobody to close it, so the uninstall
+    goes on and says at its end what was left. }
+  if RunHeronInstall('--check-claude', Said, Warned) = 3 then
+    if UninstallSilent then
+      Log(Said)
+    else
+    begin
+      SuppressibleMsgBox(Said, mbInformation, MB_OK, IDOK);
+      Result := False;
+      exit;
+    end;
+
+  if RunHeronInstall('--uninstall --list', Said, Warned) <> 0 then
   begin
     { NO LINE MAY START WITH #13 - Inno Setup's preprocessor reads a line
       beginning with # as one of its own directives (found by its compiler,
@@ -412,12 +435,40 @@ begin
       Result := False;
 end;
 
+{ THE ADD-INS COME OFF FIRST, AND THIS IS THE LAST POINT WHERE STOPPING KEEPS
+  EVERYTHING. Inno Setup's help for Abort lists the functions it ends Uninstall
+  from, and CurUninstallStepChanged(usUninstall) is one of them; it "does not
+  display an error message", so the words here are the only ones. Its source
+  (6.7.3, Setup.Uninstall.pas) calls this step immediately before the call that
+  deletes the folder and the Installed apps entry. Read 2026-12-26, NOT RUN.
+  Until then a Revit that could not be cleared kept its Heron tab while the
+  folder, and the one thing that could remove it, were deleted (row 5b-2378). }
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
 var
-  Said: String;
+  Said, Warned: String;
 begin
   if CurUninstallStep <> usUninstall then exit;
-  if RunHeronInstall('--uninstall', Said) <> 0 then
-    SuppressibleMsgBox('Not everything of Heron came out of Revit. Heron''s report:' + #13#10 + #13#10 +
-                       Said, mbError, MB_OK, IDOK);
+
+  if RunHeronInstall('--uninstall', Said, Warned) <> 0 then
+  begin
+    Log(Said);
+    SuppressibleMsgBox('Heron AI is still on this PC: not everything of it came out of Revit. Its folder and ' +
+                       'this uninstaller were kept, so you can try again.' + #13#10 + #13#10 +
+                       'Close Revit, then uninstall Heron AI from Installed apps once more. If it stops ' +
+                       'here again, run Heron''s Setup first and then uninstall.' + #13#10 + #13#10 +
+                       'Heron''s report:' + #13#10 + #13#10 + Said, mbError, MB_OK, IDOK);
+    Abort;
+  end;
+
+  { DONE, BUT WITH SOMETHING LEFT FOR THE PERSON - Claude opened after it was
+    asked for, or its settings would not open. Shown now: the next step deletes
+    the program that could say it. }
+  if Warned <> '' then
+  begin
+    Log(Warned);
+    { Silent, the work is done and nobody is there to press OK. }
+    if not UninstallSilent then
+      SuppressibleMsgBox('Heron came out of Revit. One thing is left for you:' + #13#10 + #13#10 + Warned,
+                         mbInformation, MB_OK, IDOK);
+  end;
 end;

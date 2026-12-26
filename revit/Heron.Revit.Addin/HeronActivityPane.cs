@@ -100,12 +100,10 @@ namespace Heron.Revit.Addin
             _root.Children.Add(top);
 
             var area = new Grid { Margin = new Thickness(Edge - 6, 0, Edge - 6, 0) };
-            area.Children.Add(new ScrollViewer
-            {
-                VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
-                HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
-                Content = _rows,
-            });
+
+            // A Tab stop of its own: a row with nothing to select has no button,
+            // and the arrow keys must still bring it into sight.
+            area.Children.Add(HeronWindowStyle.Scroller(_rows, HeronWindowStyle.EdgeColour, _log));
             _empty.FontFamily = new FontFamily(HeronWindowStyle.BodyFont);
             _empty.FontSize = 12;
             _empty.Foreground = new SolidColorBrush(HeronWindowStyle.TextMuted);

@@ -458,6 +458,49 @@ namespace Heron.Installer.TestHost
                   "and deployed exactly once, after the wait");
 
             Console.WriteLine();
+            Console.WriteLine("CLOSING THE WINDOW ASKS ONLY WHILE FILES ARE CHANGING - row 5b-2379");
+            // The screen as the window drives it: OnStarting starts the
+            // question, RunEnded ends it. What each moment would ask is kept.
+            var wouldAsk = new List<string>();
+            var watched = InstallerScreen.Build(manifest, new[] { "2024" }, null, null, null);
+            Check(watched.StopQuestion == null, "an open window nobody has pressed closes freely");
+            var starts = 0;
+            var watching = new InstallEngine(
+                new FakeRevit(new[] { "2024" }, Open("2024"), Open("2024"), Open()),
+                new FakeDeployer((p, r) => { wouldAsk.Add(watched.StopQuestion); return DeployOutcome.Ok("installed"); }))
+            {
+                OnWaiting = m => wouldAsk.Add(watched.StopQuestion),
+                OnStarting = () => { starts++; watched.RunStarted(false); },
+                Pause = () => { },
+            };
+            watching.Install(manifest, new[] { "piece-one" }, new[] { "2024" });
+            Check(wouldAsk.Count == 3 && wouldAsk[0] == null && wouldAsk[1] == null,
+                  "while it only waits for Revit there is no question - nothing has been changed");
+            Check(starts == 1 && Names(wouldAsk[2], "still being installed", "Stop now?", "nothing is put back"),
+                  "from the first file on there is one, and it says what stopping does: " + wouldAsk[2]);
+            Check(Names(watched.WorkingLine, "into Revit"), "  and the waiting line is replaced");
+            watched.RunEnded();
+            Check(watched.StopQuestion == null, "  and once the run is over it closes freely again");
+            watched.RunStarted(true);
+            Check(Names(watched.StopQuestion, "still being removed") && Names(watched.WorkingLine, "out of Revit"),
+                  "  and a removal is called a removal");
+            var startedAnyway = 0;
+            new InstallEngine(new FakeRevit(new[] { "2024" }, Open("2024")),
+                              new FakeDeployer((p, r) => DeployOutcome.Ok("x")),
+                              new WaitPolicy { MaxChecks = 2 })
+            { Pause = () => { }, OnStarting = () => startedAnyway++ }
+                .Install(manifest, new[] { "piece-one" }, new[] { "2024" });
+            Check(startedAnyway == 0, "a wait that was given up never started anything");
+
+            Console.WriteLine();
+            Console.WriteLine("THE WINDOW STAYS ON ITS SCREEN - row 5b-2379");
+            Check(InstallerScreen.TopInside(200, 500, 0, 1040) == 200, "one that fits is not moved");
+            Check(InstallerScreen.TopInside(300, 900, 0, 1040) == 140, "one past the lower edge is lifted by just that much");
+            Check(InstallerScreen.TopInside(300, 1040, 0, 1040) == 0, "one as tall as the screen starts at its top");
+            Check(InstallerScreen.TopInside(300, 2000, 40, 1040) == 40, "and its top is never above the screen");
+            Check(InstallerScreen.TopInside(-900, 500, -1080, 0) == -900, "a second screen above the first is not the first");
+
+            Console.WriteLine();
             Console.WriteLine("A Revit whose release cannot be read blocks everything");
             var murky = new InstallEngine(new FakeRevit(new[] { "2024" }, Unknown()),
                                           new FakeDeployer((p, r) => DeployOutcome.Ok("x")),
@@ -739,7 +782,8 @@ namespace Heron.Installer.TestHost
             Console.WriteLine("No Revit at all is a sentence, not an empty window");
             var bare = InstallerScreen.Build(screenManifest, new string[0], null, null, null);
             Check(bare.Releases.Count == 0 && !bare.AnythingToOffer, "nothing can be offered");
-            Check(Names(bare.NothingFound, "No Revit was found", "Install Revit first"),
+            Check(Names(bare.NothingFound, "No Revit was found", "Install Revit first",
+                        "own record", "Program Files"),
                   "and it says so, and what to do: " + bare.NothingFound);
 
             Console.WriteLine();
