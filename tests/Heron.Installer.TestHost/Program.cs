@@ -245,6 +245,17 @@ namespace Heron.Installer.TestHost
             }
         }
 
+        /// <summary>
+        /// Whether Windows really keeps this account out of FOLDER, asked of
+        /// Windows and not of the code under test. An administrator's elevated
+        /// process, as a build server's is, opens a denied folder all the same.
+        /// </summary>
+        private static bool Closed(string folder)
+        {
+            try { Directory.GetFileSystemEntries(folder); return false; }
+            catch (UnauthorizedAccessException) { return true; }
+        }
+
         /// <summary>A PC whose build folder Windows will not open.</summary>
         private sealed class UnreadableBuilds : IProductBuilds
         {
@@ -893,10 +904,14 @@ namespace Heron.Installer.TestHost
                         try
                         {
                             var denied = new BuildsOnDisk(sandbox, "Release");
-                            Check(!denied.HasBuild(two, "2024")
-                                  && Names(SaidUnread(denied, two), "Windows said", shut),
-                                  "a build folder Windows will not open is told, by name: "
-                                  + SaidUnread(denied, two));
+                            if (Closed(shut))
+                                Check(!denied.HasBuild(two, "2024")
+                                      && Names(SaidUnread(denied, two), "Windows said", shut),
+                                      "a build folder Windows will not open is told, by name: "
+                                      + SaidUnread(denied, two));
+                            else
+                                Console.WriteLine("  NOT RUN  a folder Windows will not open: this "
+                                                  + "account opens one it is denied");
                             Check(denied.HasBuild(one, "2024") && SaidUnread(denied, one) == null,
                                   "and another product's builds are read as before");
                         }
