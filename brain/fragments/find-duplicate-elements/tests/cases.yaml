@@ -73,6 +73,22 @@ positive:
       one extra, and it is named under LOOK AT THESE EXTRAS FIRST with its
       doors. The doors are not duplicates of each other - each has its own host
 
+  # VERSION 2, the same day. NOT RUN in Revit.
+  - given: >
+      (version 2) an area boundary line drawn twice in one area plan
+    expect: >
+      one extra. If `notCompared` names both instead, with "Revit does not say
+      of which area scheme", nothing told the scheme and neither is an extra -
+      write down which
+
+  - given: >
+      (version 2) more than 1,000 alike pairs of unconnected diffusers, some of
+      the younger ones tagged
+    expect: >
+      Revit answers without a long wait, and `findings` says NOT LOOKED AT with
+      how many extras, the limit of 1000, and that the oldest of those is kept.
+      The pairs that were looked at still keep the tagged one
+
 negative:
   # VERSION 2 (2026-12-26, row 5b-2342). NOT RUN in Revit. Each of these is a
   # pair version 1 handed on as "delete one".
@@ -109,6 +125,19 @@ negative:
     expect: >
       nothing in `elements`, and the pairs said with "another phase" and
       "another area scheme". Two of one phase, or of one scheme, still count
+
+  - given: >
+      (version 2) the area boundary lines of two area plans on one level, one
+      Gross Building and one Rentable, drawn at the same place
+    expect: >
+      NOTHING in `elements`: the pairs are said with "another area scheme" - or
+      "another view" - or both lines are in `notCompared`
+
+  - given: >
+      (version 2) an extra of which Revit refuses to say what depends on it
+    expect: >
+      it is under LOOK AT THESE TOO, "not known", and is NOT counted in the line
+      of extras that HAVE THINGS OF THEIR OWN TO LOSE
 
   - given: (version 2) two text notes of one type at one point, reading 2.7 and 3.0
     expect: nothing in `elements`; if they reach the check, said with "another text"

@@ -35,6 +35,11 @@
 // hosted on it, then tags - and else the oldest, so the answer does not hang
 // on the order handed in. Every extra was compared with that one.
 //
+// WHAT GOES WITH AN ELEMENT is Revit's slowest question here, so it is asked
+// only of an extra, or where it decides which one is kept, and of MostAsked
+// elements at the most. Past that the oldest of the equally connected is kept,
+// and `findings` says which extras were not looked at.
+//
 // GROUPED ON A ROUNDED CELL, NOT ALL AGAINST ALL. Comparing every element
 // with every other is fine for fifty and unusable for five thousand, which is
 // the size a whole-floor check actually is. Only what shares a cell of the
@@ -63,6 +68,10 @@ if (!(toleranceMm <= MostMm))
     throw new InvalidOperationException("toleranceMm " + toleranceMm + " is too wide for \"the same place\", so "
         + "NOTHING was checked. " + MostMm + " mm is the most: 5 finds a copy on top of another, 50 one that was nudged.");
 var tolerance = toleranceMm / 304.8;
+
+// How many elements are asked what goes with them when they are deleted. Set so
+// thousands of copies cannot hold Revit for minutes; not timed in Revit yet.
+const int MostAsked = 1000;
 
 var findings = new List<string>();
 var noPoint = new List<ElementId>();
@@ -222,6 +231,60 @@ Func<IList<string>, IList<double[]>, double, Func<int, int, string>, Func<int, d
     }
     return groups;
 };
+
+// Which elements to ask what goes with them. `pairs` are the ones found alike,
+// `ends` how many connected ends one has. Of the elements that hang together
+// the one with the most ends is kept whatever the answer, so it is not asked
+// when no other has as many. Those that hang together are asked all or none -
+// half of them asked would keep one for having been asked. Oldest first, and
+// `most` elements in all.
+Func<IList<int[]>, Func<int, double>, int, HashSet<int>> toAsk = (pairs, ends, most) =>
+{
+    var next = new Dictionary<int, List<int>>();
+    foreach (var pair in pairs)
+        foreach (var way in new[] { pair, new[] { pair[1], pair[0] } })
+        {
+            if (!next.ContainsKey(way[0])) next[way[0]] = new List<int>();
+            next[way[0]].Add(way[1]);
+        }
+    var asked = new HashSet<int>();
+    var seen = new HashSet<int>();
+    foreach (var first in next.Keys.OrderBy(i => i))
+    {
+        if (!seen.Add(first)) continue;
+        var together = new List<int> { first };
+        for (var n = 0; n < together.Count; n++)
+            foreach (var other in next[together[n]])
+                if (seen.Add(other)) together.Add(other);
+        var top = together.Max(i => ends(i));
+        var alone = together.Count(i => ends(i) == top) == 1;
+        var wanted = together.Where(i => !alone || ends(i) != top).ToList();
+        if (asked.Count + wanted.Count <= most) asked.UnionWith(wanted);
+    }
+    return asked;
+};
+
+// What to say of the extras before anything is deleted: the ones that have
+// something to lose, the ones Revit would not tell of, and the ones past the
+// limit - three different answers, so never one count.
+Func<IList<string>, IList<string>, IList<string>, int, List<string>> lossSaid = (loses, unread, notAsked, most) =>
+{
+    Func<IList<string>, string> listed = ids => "id " + string.Join("; id ", ids.Take(20).ToArray())
+        + (ids.Count > 20 ? "; and " + (ids.Count - 20) + " more" : "");
+    var said = new List<string>();
+    if (loses.Count > 0)
+        said.Add("LOOK AT THESE EXTRAS FIRST, BEFORE ANYTHING IS DELETED - " + loses.Count
+            + " of them HAVE THINGS OF THEIR OWN TO LOSE: " + listed(loses));
+    if (unread.Count > 0)
+        said.Add("LOOK AT THESE TOO - of " + unread.Count + " extra(s) Revit WOULD NOT SAY what is joined to them or "
+            + "hosted on them, so whether they have something to lose is not known: " + listed(unread));
+    if (notAsked.Count > 0)
+        said.Add("NOT LOOKED AT for " + notAsked.Count + " extra(s): their tags and what else goes with them when they are "
+            + "deleted. That is asked of " + most + " elements at the most, and more than that have a copy here. Of these "
+            + "the one with the most connected ends or hosted families is kept, else the oldest. Check fewer at a time - "
+            + "one category, or one level - to have them looked at: " + listed(notAsked));
+    return said;
+};
 // ---- RULE END
 
 var candidates = new List<Element>();
@@ -376,6 +439,23 @@ Func<int, Tuple<string[], Dictionary<string, double[][]>>> readOne = index =>
         words.Add("flip|" + family.HandFlipped + family.FacingFlipped + family.Mirrored);
     }
 
+    // AN AREA BOUNDARY LINE BELONGS TO AN AREA SCHEME, and the plans of two
+    // schemes hold lines at the very same place. The scheme is that of the area
+    // plan that owns the line, or the one the line itself names; with neither it
+    // is not compared. A room or space separation line has no such thing: its
+    // level, phase and category are compared like any other's.
+    if (element.Category != null && element.Category.Id.Equals(new ElementId(BuiltInCategory.OST_AreaSchemeLines)))
+    {
+        var ownerPlan = doc.GetElement(element.OwnerViewId) as ViewPlan;
+        var scheme = ownerPlan == null ? null : ownerPlan.AreaScheme;
+        var named = element.get_Parameter(BuiltInParameter.AREA_SCHEME_ID);
+        if (scheme == null && named != null && named.StorageType == StorageType.ElementId)
+            scheme = doc.GetElement(named.AsElementId()) as AreaScheme;
+        if (scheme == null)
+            throw new InvalidOperationException("it is an area boundary line, and Revit does not say of which area scheme");
+        words.Add("area scheme|" + scheme.Id);
+    }
+
     var drawn = element as CurveElement;
     if (drawn != null) words.Add("line style|" + (drawn.LineStyle == null ? "none" : drawn.LineStyle.Id.ToString()));
 
@@ -520,8 +600,17 @@ var partLines = new List<string>();
 Dictionary<ElementId, List<ElementId>> hostedOn = null;
 string hostsRefused = null;
 var toLose = new Dictionary<int, string>();
-Func<int, double[]> worthOf = index =>
+var wouldNotRead = new Dictionary<int, string>();
+var alikePairs = new List<int[]>();
+HashSet<int> asking = null;
+
+// Its connected ends - quick, so asked of every one with a copy. When Revit
+// refuses, more than any other has, so that one is kept.
+var endsKnown = new Dictionary<int, double>();
+Func<int, double> endsOf = index =>
 {
+    double known;
+    if (endsKnown.TryGetValue(index, out known)) return known;
     var element = candidates[index];
     try
     {
@@ -532,11 +621,27 @@ Func<int, double[]> worthOf = index =>
         if (asRun != null) manager = asRun.ConnectorManager;
         else if (asPart != null) manager = asPart.ConnectorManager;
         else if (asFamily != null && asFamily.MEPModel != null) manager = asFamily.MEPModel.ConnectorManager;
-        var joined = 0;
         if (manager != null)
             foreach (Connector each in manager.Connectors)
-                if (each.ConnectorType != ConnectorType.Logical && each.IsConnected) joined++;
-
+                if (each.ConnectorType != ConnectorType.Logical && each.IsConnected) known++;
+    }
+    catch (Exception ex)
+    {
+        wouldNotRead[index] = ex.Message.Trim();
+        known = double.MaxValue;
+    }
+    endsKnown[index] = known;
+    return known;
+};
+Func<int, double[]> worthOf = index =>
+{
+    var element = candidates[index];
+    // Every pair is known by now: `grouped` asks this last.
+    if (asking == null) asking = toAsk(alikePairs, endsOf, MostAsked);
+    var joined = endsOf(index);
+    if (wouldNotRead.ContainsKey(index)) return new[] { joined, 0.0, 0.0 };
+    try
+    {
         if (hostedOn == null)
         {
             hostedOn = new Dictionary<ElementId, List<ElementId>>();
@@ -553,7 +658,8 @@ Func<int, double[]> worthOf = index =>
         }
         // Refused once is refused for all: half a list would pass for "nothing".
         if (hostsRefused != null) throw new InvalidOperationException(hostsRefused);
-        var ids = new HashSet<ElementId>(element.GetDependentElements(null));
+        var ids = new HashSet<ElementId>();
+        if (asking.Contains(index)) ids.UnionWith(element.GetDependentElements(null));
         if (hostedOn.ContainsKey(element.Id)) ids.UnionWith(hostedOn[element.Id]);
         ids.Remove(element.Id);
 
@@ -580,8 +686,9 @@ Func<int, double[]> worthOf = index =>
     }
     catch (Exception ex)
     {
-        toLose[index] = "what is joined to it or hosted on it would not read: " + ex.Message.Trim();
-        return new[] { double.MaxValue, 0.0, 0.0 };
+        // Before one with as many connected ends, never before one with more.
+        wouldNotRead[index] = ex.Message.Trim();
+        return new[] { joined, double.MaxValue, 0.0 };
     }
 };
 var clustersFound = grouped(kindOf, placeOf, tolerance, (i, j) =>
@@ -606,6 +713,7 @@ var clustersFound = grouped(kindOf, placeOf, tolerance, (i, j) =>
         if (samePlaceLines.Count < 20)
             samePlaceLines.Add(candidates[i].Id + " and " + candidates[j].Id + " (" + why + ")");
     }
+    else alikePairs.Add(new[] { i, j });
     return why;
 }, worthOf);
 
@@ -613,11 +721,18 @@ var extras = new List<Element>();
 var clusters = clustersFound.Count;
 var clusterLines = new List<string>();
 var lookFirst = new List<string>();
+var lossUnread = new List<string>();
+var lossNotAsked = new List<string>();
 foreach (var cluster in clustersFound)
 {
     var kept = candidates[cluster[0]];
     extras.AddRange(cluster.Skip(1).Select(i => candidates[i]));
-    lookFirst.AddRange(cluster.Skip(1).Where(i => toLose.ContainsKey(i)).Select(i => candidates[i].Id + " (" + toLose[i] + ")"));
+    foreach (var i in cluster.Skip(1))
+    {
+        if (toLose.ContainsKey(i)) lookFirst.Add(candidates[i].Id + " (" + toLose[i] + ")");
+        if (wouldNotRead.ContainsKey(i)) lossUnread.Add(candidates[i].Id + " (" + wouldNotRead[i] + ")");
+        else if (!asking.Contains(i)) lossNotAsked.Add(candidates[i].Id.ToString());
+    }
     var type = doc.GetElement(kept.GetTypeId());
 
     clusterLines.Add(string.Format(
@@ -631,10 +746,7 @@ foreach (var cluster in clustersFound)
 }
 
 // What must not be missed stands first: a long reply is cut at its end.
-if (lookFirst.Count > 0)
-    findings.Add(string.Format("LOOK AT THESE EXTRAS FIRST, BEFORE ANYTHING IS DELETED - {0} of them HAVE THINGS OF "
-        + "THEIR OWN TO LOSE: id {1}{2}", lookFirst.Count, string.Join("; id ", lookFirst.Take(20).ToArray()),
-        lookFirst.Count > 20 ? "; and " + (lookFirst.Count - 20) + " more" : ""));
+findings.AddRange(lossSaid(lookFirst, lossUnread, lossNotAsked, MostAsked));
 if (partsOnly > 0)
     findings.Add(string.Format("{0} pair(s) are alike, but one or both are PART OF a family, group, assembly or stacked "
         + "wall, so they are not in this list - look at what they are part of: id {1}{2}", partsOnly,

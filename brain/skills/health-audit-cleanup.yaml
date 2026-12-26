@@ -180,7 +180,8 @@ purpose: |
        by id from its `deletedWhat`.
      * Read the modeller the list - not the total - with the id `findings`
        says is KEPT, first of all the extras it says to LOOK AT FIRST (they
-       have connected ends, hosted elements or tags of their own), and say
+       have connected ends, hosted elements or tags of their own), then any
+       it says Revit would not tell of or were NOT LOOKED AT, and say
        plainly what step 3 does not know: their Mark, comments and other
        typed values. The modeller says which extras really are duplicates;
        the rest stay.
@@ -285,9 +286,9 @@ purpose: |
 
   6. NOT HERE
 
-  Telling a true duplicate from a phase or design-option twin - step 3
-  compares type and place alone, and step 7 puts that judgement to the
-  modeller. A fix for every kind of warning: this method repairs two kinds -
+  Deciding for the modeller which extras go. Step 3 compares more than type
+  and place - level, phase, design option, size, turn and view among them - and
+  says each pair it set apart; step 7 still puts the rest to the modeller. A fix for every kind of warning: this method repairs two kinds -
   identical instances, and slightly off axis; every other kind is read, with
   its elements, and its repair is a separate change the modeller asks for.
   Renaming what step 4 names is a separate change too. Purging on Revit 2020
@@ -417,8 +418,7 @@ note: >
   in stages. Its rules - the order of the changes, the purge rung by rung,
   and that the library has no one-call purge, the owner's decision - were in
   this note only, which heron_method never served; they are in the purpose
-  now, under section 6. Corrected then from the cards: REPORT_MODEL_DASHBOARD
-  and DELETE_ELEMENTS are PROVEN at version 5, not DRAFT; DELETE_ELEMENTS'
+  now, under section 6. Corrected then from the cards: DELETE_ELEMENTS'
   version 4 checks a count the yes named before anything goes, so steps 7 and
   9 give it `expectedCount`; the Delete box is not shown while the owner's
   Ask to Delete switch is off (D-197, amending D-142); and Heron can save the

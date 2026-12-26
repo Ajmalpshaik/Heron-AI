@@ -204,6 +204,38 @@ public static class Program
               && kept(new[] { 0.0, 0.0, 0.0 }, new[] { bare, bare, new[] { 1.0, 0.0, 0.0 } }, (i, j) => i == 0 && j == 2 ? "another size" : "") == "2,1",
               "an extra is one that was found alike with the one KEPT");
 
+        // AREA BOUNDARY LINES of two area schemes stand at the very same place.
+        Func<string, Tuple<string[], Dictionary<string, double[][]>>> border = scheme =>
+        {
+            var made = thing(line(3000, 0), 0, null);
+            return Tuple.Create(made.Item1.Concat(new[] { "area scheme|" + scheme }).ToArray(), made.Item2);
+        };
+        same("two area boundary lines of one scheme are one twice", border("7"), border("7"));
+        differ("two area boundary lines of two schemes", border("7"), border("8"));
+
+        // WHAT GOES WITH AN ELEMENT is asked of no more than is needed.
+        Func<int[][], double[], int, string> asks = (pairs, ends, most) =>
+            string.Join(",", toAsk(pairs, i => ends[i], most).OrderBy(i => i).Select(i => i.ToString()).ToArray());
+        var two = new[] { new[] { 0, 1 }, new[] { 2, 3 } };
+        Check(asks(two, new[] { 0.0, 0.0, 0.0, 0.0 }, 10) == "0,1,2,3", "of alike ones with as many connected ends, each is asked");
+        Check(asks(two, new[] { 0.0, 2.0, 0.0, 0.0 }, 10) == "0,2,3", "the only one with the most connected ends is kept anyway, so it is not asked");
+        Check(asks(two, new[] { 0.0, 0.0, 0.0, 0.0 }, 3) == "0,1", "at the limit those that hang together are asked all or none");
+        Check(asks(new[] { new[] { 0, 1 }, new[] { 1, 2 }, new[] { 3, 4 } }, new[] { 0.0, 0.0, 0.0, 0.0, 0.0 }, 2) == "3,4",
+              "a chain counts as one, and one too long does not hold up the next");
+        var heavy = new List<int[]>();
+        for (var n = 0; n < 20000; n += 2) heavy.Add(new[] { n, n + 1 });
+        Check(toAsk(heavy, i => 0.0, 1000).Count == 1000, "of 20,000 elements in pairs 1,000 are asked, not 20,000");
+
+        // Something to lose, not told, and not looked at are three answers.
+        Func<int, List<string>> ids = count => Enumerable.Range(1, count).Select(i => "" + i).ToList();
+        Check(lossSaid(ids(0), ids(0), ids(0), 1000).Count == 0, "with nothing to say of the extras, nothing is said");
+        var said = lossSaid(ids(3), ids(2), ids(25), 1000);
+        Check(said.Count == 3 && said[0].Contains(" 3 of them HAVE THINGS OF THEIR OWN TO LOSE")
+              && !said[1].Contains("HAVE THINGS") && said[1].Contains(" 2 extra(s)") && said[1].Contains("not known"),
+              "an extra Revit would not tell of is never counted as one with things to lose");
+        Check(said.Count == 3 && said[2].Contains("NOT LOOKED AT for 25 extra(s)") && said[2].Contains(" 1000 ") && said[2].EndsWith("and 5 more"),
+              "and past the limit it says how many were not looked at, and the limit");
+
         // Place: the tolerance, a cell's edge, another kind, a tolerance of 0.
         Func<double, double, string, int> apart = (x, tolerance, kind) =>
             grouped(new[] { "a", kind }, new[] { P(4.9, 0, 0), P(4.9 + x, 0, 0) }, tolerance / 304.8, (i, j) => "", i => new[] { 0.0 }).Count;
@@ -246,6 +278,16 @@ def main():
         return 1
     if "tellsApart(one, other" not in code.split("RULE END")[1] or "Autodesk" in rule.group(1):
         print("  FAIL  the fragment does not use its rule, or the rule is no longer numbers only")
+        return 1
+
+    for name, what in (("toAsk", "asks every element with a copy what goes with it, however many there are"),
+                       ("lossSaid", "counts an extra Revit would not tell of as one with things to lose")):
+        if name + " = " not in rule.group(1) or name + "(" not in code.split("RULE END")[1]:
+            print("  FAIL  the fragment " + what)
+            return 1
+    # What the numbers cannot hold: the read that fills the word for the scheme.
+    if "OST_AreaSchemeLines" not in code or '"area scheme|" + scheme.Id' not in code:
+        print("  FAIL  two area boundary lines of two area schemes read as one line twice")
         return 1
 
     try:
