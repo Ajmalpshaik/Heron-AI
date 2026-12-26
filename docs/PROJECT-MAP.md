@@ -232,8 +232,9 @@ Both let `tools/` name it, because a checker has to be able to name what it chec
 the four you run locally and the rest [`heron-ship`](../.claude/skills/heron-ship/SKILL.md) names.
 Beside it:
 
-- `windows.yml` — the installer's Windows half, on a Windows runner with no Revit, for a pull request
-  that touches it or `mcp/`;
+- `windows.yml` — the installer's Windows half, and what only a Windows can show of Heron itself (its
+  windows drawn, the remembered switches' seal), on a Windows runner with no Revit, for a pull request
+  that touches one of them or `mcp/`;
 - `weekly.yml` — did the outside world break the build while nobody pushed;
 - `release.yml` — builds a release's assets;
 - `plugin-release.yml` — when a person publishes a release, adds its plugin to the `plugin-release` branch, one commit, never forced; on a pull request that touches the plugin, rehearses and sends nothing ([D-212](decisions/D-212.md)).

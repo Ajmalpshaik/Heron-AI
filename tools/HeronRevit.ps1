@@ -236,6 +236,107 @@ function Get-RevitAddinsFolder {
     return (Get-HeronFolder -Name RevitAddins -Fill @{ release = $RevitVersion })
 }
 
+function Get-HeronLeftover {
+    <#
+    .SYNOPSIS
+        What an unfinished removal left of one product in one Revit release, or
+        nothing. READ ONLY - row 5b-2387.
+    .DESCRIPTION
+        A removal takes the .addin file first and the folder after it, so a file
+        something holds open leaves a folder Revit never looks in, and a look
+        for a whole install says Heron is not there. This is the other look. The
+        installer asks it before an uninstall (WindowsAdapters.cs), and
+        deploy-addin.ps1 -Remove deletes what it names and nothing else.
+
+        ONLY THIS PRODUCT'S OWN FOLDER, IN THE FOLDER REVIT SCANS, AND ONLY
+        FILES KNOWN TO BE HERON'S. The Addins folder is Autodesk's and holds
+        other people's add-ins, and a folder called Heron with no .addin beside
+        it is no proof of anything. A file is Heron's when it is
+
+          called Heron.<something>.dll, .pdb or .json, or
+          of a kind Heron ships AND the same bytes as the copy the removal kept
+          before it began (HeronPaths.InstallBackup). Every removal keeps that
+          copy first, so what a half-finished one left is always in it.
+
+        Everything else is returned under Others, to be named and left alone.
+        An empty folder counts only when such a copy was kept.
+
+        A LONE .addin COUNTS TOO, when it names this product's assembly and the
+        assembly is gone: that one makes Revit complain at every start.
+    .OUTPUTS
+        Nothing when the product is whole or not there at all; else one object:
+        Folder, Files (full paths), Others (names inside the folder), Manifest
+        (the lone .addin's path, or $null).
+    #>
+    param(
+        [Parameter(Mandatory = $true)][string] $RevitVersion,
+        [Parameter(Mandatory = $true)][string] $Folder,
+        [Parameter(Mandatory = $true)][string] $Addin,
+        [Parameter(Mandatory = $true)][string] $Assembly
+    )
+
+    $addins   = Get-RevitAddinsFolder -RevitVersion $RevitVersion
+    $dir      = Join-Path $addins $Folder
+    $manifest = Join-Path $addins $Addin
+
+    $hasManifest = Test-Path -LiteralPath $manifest -PathType Leaf
+    if ($hasManifest -and (Test-Path -LiteralPath (Join-Path $dir $Assembly) -PathType Leaf)) { return }
+
+    $lone = $null
+    if ($hasManifest) {
+        $points = "<Assembly>$Folder\$Assembly</Assembly>"
+        if ((Get-Content -LiteralPath $manifest -Raw -ErrorAction SilentlyContinue) -like "*$points*") { $lone = $manifest }
+    }
+
+    $files  = @()
+    $others = @()
+    $empty  = $false
+    $item   = Get-Item -LiteralPath $dir -Force -ErrorAction SilentlyContinue
+    # A link to somewhere else is somebody's own arrangement, never followed.
+    if ($item -and $item.PSIsContainer -and -not ($item.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+        $kept = Get-HeronFolder -Name InstallBackup -Fill @{ release = $RevitVersion; folder = $Folder }
+        # replaced.json is written last, so without it the copy is not whole.
+        $keptWhole = Test-Path -LiteralPath (Join-Path $kept "replaced.json") -PathType Leaf
+        $keptDir   = Join-Path $kept $Folder
+
+        foreach ($file in @(Get-ChildItem -LiteralPath $item.FullName -Recurse -File -Force -ErrorAction SilentlyContinue)) {
+            $inside = $file.FullName.Substring($item.FullName.Length).TrimStart('\')
+            $ours   = $inside -match '^Heron\.[^\\]*\.(dll|pdb|json)$'
+            if (-not $ours -and $keptWhole -and $inside -match '^([^\\]+\.(dll|pdb|json)|Resources\\[^\\]+\.png)$') {
+                $same = Join-Path $keptDir $inside
+                if ((Test-Path -LiteralPath $same -PathType Leaf) -and (Get-Item -LiteralPath $same -Force).Length -eq $file.Length) {
+                    # ONE THAT CANNOT EVEN BE READ is held shut by a program: it
+                    # stays Heron's by name and size, and the delete then says so.
+                    $here = Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256 -ErrorAction SilentlyContinue
+                    $ours = (-not $here) -or ($here.Hash -eq (Get-FileHash -LiteralPath $same -Algorithm SHA256).Hash)
+                }
+            }
+            if ($ours) { $files += $file.FullName } else { $others += $inside }
+        }
+        $empty = $keptWhole -and $files.Count -eq 0 -and $others.Count -eq 0
+    }
+
+    if (-not $lone -and $files.Count -eq 0 -and -not $empty) { return }
+
+    [pscustomobject]@{ Folder = $dir; Files = $files; Others = $others; Manifest = $lone }
+}
+
+function Get-HeronLeftoverProduct {
+    <#
+    .SYNOPSIS
+        The ids of the products an unfinished removal left something of in one
+        Revit release - Get-HeronLeftover, asked of every product in
+        platform\heron-products.json that has a folder.
+    #>
+    param([Parameter(Mandatory = $true)][string] $RevitVersion)
+
+    $listPath = Join-Path (Split-Path -Parent $PSScriptRoot) "platform\heron-products.json"
+    foreach ($one in @((Get-Content -LiteralPath $listPath -Raw | ConvertFrom-Json).products)) {
+        if (-not $one.folder) { continue }
+        if (Get-HeronLeftover -RevitVersion $RevitVersion -Folder $one.folder -Addin $one.addin -Assembly $one.assembly) { $one.id }
+    }
+}
+
 function Get-RevitAllUserAddinsFolders {
     <#
     .SYNOPSIS

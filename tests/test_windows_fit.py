@@ -12,6 +12,7 @@ says why something did not happen.
 
     python tests/test_windows_fit.py
     python tests/test_windows_fit.py --pictures <folder>    keep the pictures
+    python tests/test_windows_fit.py --must-run    could not draw = failed
 
 WHAT IT PROVES
   1. IT FITS (row 5b-2381). Bridge Status, Settings and a switch's question,
@@ -38,7 +39,9 @@ WHAT IT CANNOT SEE: the windows inside Revit, on a monitor that is really at
 200 per cent, or a ring as the Tab key moves it. Those need a real Revit.
 
 OFF WINDOWS, or with no .NET SDK, only section 0 runs - it reads the source -
-and the rest is reported NOT RUN by name. --source <folder> points it at
+and the rest is reported NOT RUN by name. With --must-run that is a failure: the
+Windows job of .github/workflows/windows.yml passes it (row 5b-2388), and section
+0 holds that job to running this and to starting when a window changes. --source <folder> points it at
 another copy of the add-in's source: on the windows as they were on
 2026-12-26 every section fails.
 """
@@ -100,6 +103,24 @@ def wiring(source):
           "and so is Bridge Status, for Changes")
 
 
+def on_github():
+    """The Windows job draws them, and starts when one of them changes - row 5b-2388."""
+    with io.open(os.path.join(ROOT, ".github", "workflows", "windows.yml"), encoding="utf-8") as handle:
+        job = "\n".join(line for line in handle.read().split("\n") if not line.lstrip().startswith("#"))
+    check("python tests/test_windows_fit.py --must-run" in job,
+          "GitHub's Windows job draws the windows, and could-not-draw fails it")
+    check("python tests/test_switch_memory.py" in job, "  beside the test of the remembered switches")
+    check("python tests/test_leftover_removal.py --must-run" in job, "  and the one of a removal that got stuck")
+    starts = [re.escape(p).replace(r"\*\*", ".*").replace(r"\*", "[^/]*") for p in re.findall(r"^\s+- '([^']+)'$", job, re.M)]
+    with io.open(os.path.join(HOST, "Heron.Banner.TestHost.csproj"), encoding="utf-8-sig") as handle:
+        linked = re.findall(r'<Compile Include="([^"]+\.cs)"', handle.read())
+    drawn_from = [name.replace("$(HeronAddinSource)", "revit/Heron.Revit.Addin/").replace("..\\..\\", "").replace("\\", "/")
+                  for name in linked]
+    missed = [name for name in drawn_from if not any(re.match(p + "$", name) for p in starts)]
+    check(drawn_from and not missed, "  and it starts when any file they are drawn from changes%s"
+          % (" - not for " + ", ".join(missed) if missed else ""))
+
+
 def drawn(source, pictures):
     work = tempfile.mkdtemp(prefix="heron-windows-")
     try:
@@ -142,6 +163,7 @@ def option(name):
 def main():
     source = option("--source") or os.path.join(ROOT, "revit", "Heron.Revit.Addin")
     wiring(source)
+    on_github()
     print()
     print("1-5. the windows, laid out on small and large screens")
     waiting = None
@@ -153,6 +175,8 @@ def main():
         waiting = "this machine has no .NET desktop runtime to draw a window with"
     if waiting:
         print("  NOT RUN - %s. Sections 1 to 5 checked NOTHING here." % waiting)
+        if "--must-run" in sys.argv:
+            check(False, "the windows are drawn - --must-run was asked for, and NOT RUN is not a pass")
     else:
         drawn(source, option("--pictures"))
 

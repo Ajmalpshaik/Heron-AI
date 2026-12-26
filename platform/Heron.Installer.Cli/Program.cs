@@ -101,6 +101,11 @@ namespace Heron.Installer.Cli
                 return Refused;
             }
 
+            // BEFORE THE PRODUCT LIST IS READ, because there is none: the Setup
+            // asks this from a temporary folder holding nothing but this program.
+            if (asked.BeforeUpdate != null)
+                return SayInTheWay(ClaudeCodeEntry.InTheWayOfUpdate(asked.BeforeUpdate), "an update");
+
             var root = RepositoryRoot();
 
             ProductManifest manifest;
@@ -373,8 +378,13 @@ namespace Heron.Installer.Cli
         /// </summary>
         private static int CheckClaude(string root)
         {
-            var close = ClaudeCodeEntry.InTheWay(root);
-            Console.Out.WriteLine(close ?? "Claude is not in the way of an uninstall.");
+            return SayInTheWay(ClaudeCodeEntry.InTheWay(root), "an uninstall");
+        }
+
+        /// <summary>--check-claude and --before-update answer alike: the sentence, then 3 or 0.</summary>
+        private static int SayInTheWay(string close, string of)
+        {
+            Console.Out.WriteLine(close ?? "Claude is not in the way of " + of + ".");
             return close == null ? Done : CouldNotRun;
         }
 
@@ -409,7 +419,7 @@ namespace Heron.Installer.Cli
             var screen = InstallerScreen.Build(manifest,
                                                releases,
                                                revit.RunningRevits(),
-                                               new InstalledProductsOnDisk(revit),
+                                               new InstalledOrLeftBehind(new InstalledProductsOnDisk(revit), revit),
                                                null);
             var removals = screen.ToRemove(new string[0]);
             var told = InstallerScreen.WhatWillBeRemoved(removals);
@@ -430,7 +440,8 @@ namespace Heron.Installer.Cli
             {
                 Console.Out.WriteLine(told);
 
-                var engine = new InstallEngine(revit, new DeployScriptDeployer(root));
+                var engine = new InstallEngine(revit, new DeployScriptDeployer(root),
+                                               asked.NoWait ? new WaitPolicy { MaxChecks = 1 } : new WaitPolicy());
                 engine.Pause = delegate { Thread.Sleep(1000); };
                 var last = "";
                 engine.OnWaiting = delegate (string waiting)
@@ -864,7 +875,7 @@ namespace Heron.Installer.Cli
         private static string ToldRemoved(InstallReport report)
         {
             var n = Environment.NewLine;
-            if (report.Abandoned) return "Nothing was removed. " + report.AbandonedBecause;
+            if (report.Abandoned) return report.AbandonedBecause;
 
             var said = "";
             foreach (var result in report.Results)
@@ -877,6 +888,7 @@ namespace Heron.Installer.Cli
             {
                 if (!result.Succeeded) continue;
                 said += "removed " + result.ProductName + " from Revit " + result.Release + n;
+                if (result.LeftInPlace != null) said += "        " + result.LeftInPlace + n;
             }
 
             said += n + report.Removed + " removed, " + report.Failed + " failed.";

@@ -154,9 +154,21 @@ def main():
     # ASKED BEFORE AN UNINSTALL, SO IT MAY ONLY LOOK - row 5b-2378.
     found = re.search(r"private static int CheckClaude\(.*?(?=\n        (?:///|private static))", plain, re.S)
     look = found.group(0) if found else ""
-    check("ClaudeCodeEntry.InTheWay(root)" in look and "Withdraw" not in look and "Apply" not in look
-          and "Done : CouldNotRun" in look,
+    found = re.search(r"private static int SayInTheWay\(.*?(?=\n        (?:///|private static))", plain, re.S)
+    answer = found.group(0) if found else ""
+    check("ClaudeCodeEntry.InTheWay(root)" in look and "Withdraw" not in look + answer
+          and "Apply" not in look + answer and "SayInTheWay(" in look and "Done : CouldNotRun" in answer,
           "--check-claude only asks, and answers 3 when Claude must be closed first")
+    # THE SETUP ASKS FROM A TEMPORARY FOLDER, where there is no product list to
+    # read - row 5b-2385. After it, this would answer 1 and nobody be asked.
+    update_at = plain.find("return SayInTheWay(ClaudeCodeEntry.InTheWayOfUpdate(asked.BeforeUpdate)")
+    check(-1 < update_at < plain.find("RepositoryRoot()"),
+          "--before-update answers the same way, before any Heron folder is looked for")
+    check("new InstalledOrLeftBehind(new InstalledProductsOnDisk(revit), revit)" in uninstall
+          and "InstalledOrLeftBehind" not in outside,
+          "an uninstall also takes what an unfinished one left, and nothing else asks that - row 5b-2387")
+    check("asked.NoWait ? new WaitPolicy { MaxChecks = 1 } : new WaitPolicy()" in uninstall,
+          "--no-wait looks for Revit once; without it an uninstall waits as before - row 5b-2386")
 
     print()
     print("  it holds no rules")

@@ -264,7 +264,7 @@ namespace Heron.Installer
     ///
     /// Needs Windows - see PowerShellRunner for where it has run.
     /// </summary>
-    public sealed class PowerShellRevitEnvironment : IRevitEnvironment
+    public sealed class PowerShellRevitEnvironment : IRevitEnvironment, ILeftBehind
     {
         private readonly string _repoRoot;
 
@@ -289,6 +289,14 @@ namespace Heron.Installer
 
             string folder;
             return answer.Addins.TryGetValue(release, out folder) ? folder : null;
+        }
+
+        /// <summary>Whether an unfinished removal left something - the script's answer, row 5b-2387.</summary>
+        public bool IsLeftBehind(HeronProduct product, string release)
+        {
+            var answer = Standing();
+            return product != null && !string.IsNullOrEmpty(release) && answer != null
+                   && answer.Left.Contains(product.Id + "@" + release);
         }
 
         public IReadOnlyList<RunningRevit> RunningRevits()
@@ -348,6 +356,7 @@ namespace Heron.Installer
             public string[] Installed = new string[0];
             public RunningRevit[] Running = new RunningRevit[0];
             public Dictionary<string, string> Addins = new Dictionary<string, string>(StringComparer.Ordinal);
+            public HashSet<string> Left = new HashSet<string>(StringComparer.Ordinal);
         }
 
         /// <summary>
@@ -369,11 +378,11 @@ namespace Heron.Installer
 
         private Answer Standing()
         {
-            if (_standing == null) _standing = Look();
+            if (_standing == null) _standing = Look(true);
             return _standing;
         }
 
-        private Answer Look()
+        private Answer Look(bool standing = false)
         {
             var script = Path.Combine(_repoRoot, "tools", "HeronRevit.ps1");
 
@@ -396,13 +405,22 @@ namespace Heron.Installer
             // install for the wrong reason. Caught, the folder is not found
             // out - null, which reads as not installed - and the deploy itself
             // then stops with the list's own sentence, before changing anything.
+            //
+            // WHAT AN UNFINISHED REMOVAL LEFT is asked only the once, with the
+            // rest that stands still: it reads the files it finds, and the wait
+            // for Revit asks this question every second. Not found out reads as
+            // nothing left, which is what every uninstall assumed before.
             _whyNot = null;
+            var leftovers = standing
+                ? "foreach ($r in $found) { try { foreach ($p in @(Get-HeronLeftoverProduct -RevitVersion $r)) { $left += ($p + '@' + $r) } } catch { } }; "
+                : "";
             var command =
                 ". '" + script.Replace("'", "''") + "'; " +
                 "$found = @(Get-InstalledRevit); " +
                 "$where = @{}; " +
                 "foreach ($r in $found) { try { $where[$r] = (Get-RevitAddinsFolder -RevitVersion $r) } catch { } }; " +
-                "@{ installed = $found; running = @(Get-RunningRevit); addins = $where } " +
+                "$left = @(); " + leftovers +
+                "@{ installed = $found; running = @(Get-RunningRevit); addins = $where; left = $left } " +
                 "| ConvertTo-Json -Depth 4 -Compress";
 
             var run = PowerShellRunner.Ask(command, 60);
@@ -439,6 +457,10 @@ namespace Heron.Installer
                             if (entry.Value.ValueKind == JsonValueKind.String)
                                 answer.Addins[entry.Name] = entry.Value.GetString();
                     }
+
+                    JsonElement left;
+                    if (doc.RootElement.TryGetProperty("left", out left))
+                        foreach (var one in Releases(left)) answer.Left.Add(one);
 
                     return answer;
                 }
@@ -918,9 +940,28 @@ namespace Heron.Installer
                     ". " + LastMeaningfulLine(run.Output));
             }
 
-            return DeployOutcome.Ok(
+            var done = DeployOutcome.Ok(
                 "'" + product.Name + "' removed from Revit " + release +
                 ". Restart Revit to unload it.");
+            done.LeftInPlace = LeftInPlace(run.Output);
+            if (done.LeftInPlace != null) done.Message += " " + done.LeftInPlace;
+            return done;
+        }
+
+        /// <summary>
+        /// The script's line naming what it found in Heron's folder that is not
+        /// Heron's and left there, or null - row 5b-2387. Public for the tests.
+        /// </summary>
+        public static string LeftInPlace(string output)
+        {
+            return LineStarting(output, "Left in place, not Heron's:");
+        }
+
+        private static string LineStarting(string output, string first)
+        {
+            foreach (var line in (output ?? "").Replace("\r", "").Split('\n'))
+                if (line.StartsWith(first, StringComparison.Ordinal)) return line.Trim();
+            return null;
         }
 
         /// <summary>
@@ -964,6 +1005,13 @@ namespace Heron.Installer
                        "Build it, then press Install.";
             if (output.Contains("Close it and run this again"))
                 return "That Revit is open. Close it, then press Install again.";
+
+            // A REMOVAL THAT COULD NOT FINISH says why on one line of its own -
+            // row 5b-2387. The error under it is folded at the width of a
+            // window, so its last line is only the end of a sentence.
+            const string NotFinished = "Not finished: ";
+            var stopped = LineStarting(output, NotFinished);
+            if (stopped != null) return stopped.Substring(NotFinished.Length);
 
             var lines = output.Replace("\r", "").Split('\n');
             for (var i = lines.Length - 1; i >= 0; i--)
