@@ -651,7 +651,7 @@ def main():
                   and "warmed(" not in io.open(BRAIN.__file__, encoding="utf-8").read(),
                   "and nothing waits for an encoder any more (D-203)")
 
-            on_main = getattr(BRAIN, "_on_main_branch", None)
+            on_main = getattr(BRAIN._brain()[0], "on_main_branch", None)
             check(on_main is not None, "the branch is read without running git")
             if on_main is not None:
                 tree = tempfile.mkdtemp(prefix="heron-head-")
