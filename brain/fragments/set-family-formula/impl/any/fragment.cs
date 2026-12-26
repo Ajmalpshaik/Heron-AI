@@ -173,18 +173,41 @@ Func<string, Dictionary<string, string>, List<string>> whoUses = (name, formulas
     }
     return users;
 };
+
+// What to put after a parameter's value: that it is old, that it may be, or nothing.
+Func<string, List<Tuple<string, string, List<string>>>, string> ageOf = (name, old) =>
+{
+    if (old.Any(o => o.Item1 == name)) return " - OLD VALUE, see the findings";
+    var from = old.Where(o => o.Item3.Contains(name)).Select(o => o.Item1).ToList();
+    return from.Count > 0 ? " - MAY BE OLD, worked out from " + string.Join(", ", from) : "";
+};
+
+// Not looked at is not the same as nothing old, so it is said.
+Func<List<string>, string> unreadSaid = unread =>
+    "NOT CHECKED for an old value, because Revit would not give what the check needs: " + string.Join(", ", unread)
+        + ". Look at them in Family Types.";
 // ---- RUN WITHOUT REVIT: end
 
 // Each Yes/No the current type holds the old answer of: its name, what is wrong
-// in words, and the parameters worked out from it.
-Func<FamilyManager, List<Tuple<string, string, List<string>>>> oldValues = manager =>
+// in words, and the parameters worked out from it. One that could not be looked at
+// goes into `unread`, and nothing here throws: a check never undoes what was asked.
+Func<FamilyManager, List<string>, List<Tuple<string, string, List<string>>>> oldValues = (manager, unread) =>
 {
     var old = new List<Tuple<string, string, List<string>>>();
-    var type = manager.CurrentType;
-    if (type == null) return old;
     var byName = new Dictionary<string, FamilyParameter>();
-    foreach (FamilyParameter p in manager.Parameters)
-        if (p != null && p.Definition != null && !string.IsNullOrEmpty(p.Definition.Name)) byName[p.Definition.Name] = p;
+    FamilyType type = null;
+    try
+    {
+        type = manager.CurrentType;
+        if (type == null) return old;
+        foreach (FamilyParameter p in manager.Parameters)
+            if (p != null && p.Definition != null && !string.IsNullOrEmpty(p.Definition.Name)) byName[p.Definition.Name] = p;
+    }
+    catch (Exception)
+    {
+        unread.Add("every Yes/No of this family");
+        return old;
+    }
     foreach (var entry in byName)
     {
         try
@@ -196,12 +219,14 @@ Func<FamilyManager, List<Tuple<string, string, List<string>>>> oldValues = manag
             // Only a plain Number or Integer: a length's number is in the units
             // the project shows, and which those are is not read here.
             var kind = kindWord(driver.Definition, "GetDataType", "ParameterType");
+            if (kind.Length == 0) { unread.Add(entry.Key); continue; }
             var whole = driver.StorageType == StorageType.Integer && kind == "integer";
             if (!whole && !(driver.StorageType == StorageType.Double && kind == "number")) continue;
             var value = whole ? type.AsInteger(driver) : type.AsDouble(driver);
             var holds = type.AsInteger(entry.Value);
-            var gives = value.HasValue ? testGives(test, value.Value, whole) : null;
-            if (!holds.HasValue || !gives.HasValue || gives.Value == (holds.Value != 0)) continue;
+            if (!value.HasValue || !holds.HasValue) { unread.Add(entry.Key); continue; }
+            var gives = testGives(test, value.Value, whole);
+            if (!gives.HasValue || gives.Value == (holds.Value != 0)) continue;
             var users = whoUses(entry.Key, byName.ToDictionary(b => b.Key, b => b.Value.Formula));
             old.Add(Tuple.Create(entry.Key, "OLD VALUE: \"" + entry.Key + "\" still reads "
                 + (holds.Value != 0 ? "Yes" : "No") + ", and its formula \"" + entry.Value.Formula + "\" gives "
@@ -210,7 +235,7 @@ Func<FamilyManager, List<Tuple<string, string, List<string>>>> oldValues = manag
                 + "out again" + (users.Count > 0 ? ", so what uses it may be old too: " + string.Join(", ", users) : "")
                 + ". In Family Types change one size, Apply, put it back and Apply; then read the values again.", users));
         }
-        catch (Exception) { }
+        catch (Exception) { unread.Add(entry.Key); }
     }
     return old;
 };
@@ -332,8 +357,8 @@ if (refused == null && !nothingToDo && target != null)
     //
     // VERSION 6 (issue #2156): and a refused size_lookup is looked into - whether
     // the family holds that table and that column, and what kind the column is.
-    // Read after the rollback, only to add to the words; what cannot be read adds
-    // nothing.
+    // Read after the rollback, only to add to the words; what cannot be read is
+    // said to be so.
     Func<string> aboutLookups = () =>
     {
         var said = "";
@@ -345,7 +370,12 @@ if (refused == null && !nothingToDo && target != null)
                 if (!lookup[0].StartsWith("\""))
                 {
                     var naming = fm.get_Parameter(lookup[0]);
-                    if (naming == null || naming.StorageType != StorageType.String) continue;
+                    if (naming == null || naming.StorageType != StorageType.String)
+                    {
+                        said += " Its size table was not looked at: no Text parameter of this family is called \""
+                            + lookup[0] + "\".";
+                        continue;
+                    }
                     table = fm.CurrentType.AsString(naming) ?? "";
                 }
                 var tables = FamilySizeTableManager.GetFamilySizeTableManager(doc, doc.OwnerFamily.Id);
@@ -369,7 +399,10 @@ if (refused == null && !nothingToDo && target != null)
                         System.Text.RegularExpressions.Regex.IsMatch(wantedFormula, @"^\s*size_lookup\s*\([^()]*\)\s*$",
                             System.Text.RegularExpressions.RegexOptions.IgnoreCase));
             }
-            catch (Exception) { }
+            catch (Exception)
+            {
+                said += " The size table and its column \"" + lookup[1] + "\" could not be read, so they were not checked.";
+            }
         }
         return said;
     };
@@ -404,6 +437,11 @@ if (refused == null && !nothingToDo && target != null)
     // afterwards. The request alone never makes it 1.
     formulaSet = wantedFormula.Length > 0 && formulaNow.Length > 0 ? 1 : 0;
 
+    // VERSION 6 (issue #2155): an old value is said, first, never put right here:
+    // a formula nobody asked about is not this call's to set again.
+    var unread = new List<string>();
+    var old = oldValues(fm, unread);
+
     if (wantedFormula.Length == 0)
     {
         findings.Add(cleared
@@ -417,7 +455,7 @@ if (refused == null && !nothingToDo && target != null)
     {
         findings.Add("\"" + wantedName + "\" = " + formulaNow + ", read back from the family. In the "
             + "current type \"" + fm.CurrentType.Name + "\" it gives "
-            + (valueNow.Length > 0 ? valueNow : "no value Revit would show") + "."
+            + (valueNow.Length > 0 ? valueNow : "no value Revit would show") + ageOf(wantedName, old) + "."
             + (had.Length > 0 ? " It replaced the formula \"" + had + "\"." : ""));
 
         if (!string.Equals(formulaNow.Replace(" ", ""), wantedFormula.Replace(" ", ""),
@@ -426,11 +464,9 @@ if (refused == null && !nothingToDo && target != null)
                 + "typed. That is Revit tidying it; the value above is what it gives.");
     }
 
-    // VERSION 6 (issue #2155): an old value is said, first, never put right here:
-    // a formula nobody asked about is not this call's to set again.
     // One finding, however many: a list is cut short in an answer.
-    var old = oldValues(fm);
     if (old.Count > 0) findings.Insert(0, string.Join("  ||  ", old.Select(o => o.Item2)));
+    if (unread.Count > 0) findings.Add(unreadSaid(unread));
 }
 
 // ON A REFUSAL, what the parameter HAS is still the answer: its formula and

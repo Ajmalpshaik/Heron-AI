@@ -43,6 +43,14 @@ positive:
       two left as they were. Version 3 failed both calls on Revit's refusal
 
 negative:
+  # VERSION 4 (5b-2337), 2026-12-26 - NOT RUN IN REVIT.
+  - given: >
+      a form with a LOCKED DIMENSION from the plane "Body Top" to its bottom face
+      and nothing locking its top face, which lies on "Body Top"; planes "Body Top"
+    expect: >
+      the top face locked, or the call refused in Revit's own words - never
+      "Already locked" for a face that is not
+
   # NAMED BY NUMBER (2026-12-21, issue #2029) - NOT RUN IN REVIT.
   - given: '`form` = 999999999, a number no element of this family has'
     expect: >

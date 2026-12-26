@@ -19,9 +19,10 @@ capability: LOCK_FORM_TO_PLANES
 # VERSION 4 (2026-12-26, row 5b-2337, issue #2120) - A LOCK ALREADY THERE IS LEFT,
 # still DRAFT. Revit refuses a second lock on the same face and plane, and that
 # refusal ended the whole call, so one new plane could not be added to a locked
-# form. A face Revit refuses is now left as it was, and said, when the form
-# already holds a lock to that plane for it; every other refusal still ends the
-# call with nothing kept. NOT RUN IN REVIT.
+# form. A face an old lock names is now left as it was, and said. Where Revit
+# refuses a face and a lock to that plane names no face there, it is said with
+# Revit's words that it is not known; every other refusal still ends the call with
+# nothing kept. NOT RUN IN REVIT.
 version: 4
 source: OFFICIAL
 risk: MODIFY
@@ -52,7 +53,8 @@ purpose: >
   **ALL OR NOTHING, READ BACK.** After the locks the form's extent must not
   have moved - a lock never moves what it locks - and any refusal from Revit
   fails the call with nothing kept. A lock already there is left as it was, and
-  said. Locked is not yet proved to FOLLOW:
+  said; where that cannot be told, Revit's words are. Locked is not yet proved to
+  FOLLOW:
   FLEX_FAMILY moves the planes and reads the form back.
 
   ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).

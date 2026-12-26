@@ -55,6 +55,14 @@ HEADERS = [
 ]
 
 
+# (imported, rows before, rows after, the answer's first line)
+HEADLINES = [
+    (True, 9, 12, "imported; 9 row(s) before, 12 after"),
+    (False, 9, 9, "NOTHING was imported; the table still has its 9 row(s)"),
+    (False, 0, 0, "NOTHING was imported; no table was changed"),
+]
+
+
 def main():
     print("WRITE_FAMILY_SIZE_TABLE: its columns, and a refused import (issue #2156)")
     text = REGION.read(CS)
@@ -67,11 +75,17 @@ def main():
     refused, back = code.find("if (!ok)"), code.find("whole.RollBack()", code.find("if (!ok)"))
     check(0 < start < make and 0 < refused < back < code.find("imported = true;")
           and "whole.Commit();" in code, "a refused import is rolled back, with the manager made for it")
+    check("headline = " in blocks[0] and "findings.Insert(0, headline(imported, rowsBefore, rowsAfter));" in code
+          and refused < code.find("rowsAfter = rowsBefore;") < code.find("imported = true;"),
+          "a refused import leaves the rows there were, in the count and in the first line")
     if not REGION.failures:
         lines = ["using System;", "using System.Collections.Generic;", "using System.Linq;"] + blocks
         for index, (_, line, _, _) in enumerate(HEADERS):
             lines.append("{ var got = headerColumns(%s); Console.WriteLine(\"RUN|%d|\" + string.Join(\" \", got.Select(c => "
                          "string.Join(\"/\", c))) + \"|\" + otherSaid(got)); }" % (REGION.quoted(line), index))
+        for index, (done, before, after, _) in enumerate(HEADLINES):
+            lines.append("Console.WriteLine(\"HEAD|%d|\" + headline(%s, %d, %d));"
+                         % (index, "true" if done else "false", before, after))
         out, why = REGION.run("\n".join(lines) + "\n")
         if out is None:
             print("NOT RUN - %s. NOT RUN is not a pass (tests/README.md)." % why)
@@ -80,6 +94,8 @@ def main():
         if not answers:
             check(False, "the marked text compiles and runs on its own")
             print("\n".join(out))
+        for index, (_, _, _, words) in enumerate(HEADLINES if answers else []):
+            check("HEAD|%d|%s" % (index, words) in out, "the first line reads \"%s\"" % words)
         for index, (name, _, columns, said) in enumerate(HEADERS if answers else []):
             got = answers.get(index, ["", ""])
             right = got[0] == columns and (got[1].startswith(said) if said else got[1] == "")

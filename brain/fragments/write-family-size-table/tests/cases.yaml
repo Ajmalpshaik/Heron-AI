@@ -33,6 +33,12 @@ positive:
       the header a plain number needs, the second with none
 
 negative:
+  # VERSION 3 (2026-12-26). NOT RUN IN REVIT.
+  - given: a family whose table holds 9 rows, and a CSV of the same name with a header Revit cannot parse
+    expect: >
+      imported false, rowsBefore 9 and rowsAfter 9, "NOTHING was imported; the
+      table still has its 9 row(s)" - version 2 said 0 after
+
   # VERSION 3 (2026-12-26). NOT RUN IN REVIT. Version 2 left the manager behind.
   - given: >
       a family that has never had a lookup table, and a CSV whose header Revit

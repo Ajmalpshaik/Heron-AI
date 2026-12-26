@@ -44,14 +44,20 @@ SPEC.loader.exec_module(REGION)
 CS = os.path.join(REGION.ROOT, "brain", "fragments", "lock-form-to-planes", "impl", "any", "fragment.cs")
 check = REGION.check
 
-# (what it holds, faces on the plane - "" locked now, a word refused - locks there before,
-#  wanted: locked, already there, the real refusal, its words)
+# (what it holds, faces on the plane as f0, f1... - "" locked now, a word refused -
+#  what the locks there before name, wanted: locked, already there, not known, the
+#  real refusal, its words)
 WANTED = [
-    ("a new face on a new plane is locked", ["", ""], 0, "0,1", "", "-1", ""),
-    ("a face locked before is left, and nothing is refused", ["no"], 1, "", "0", "-1", ""),
-    ("of two faces side by side the new one is locked and the old one left", ["", "no"], 1, "0", "1", "-1", ""),
-    ("a refusal with no lock behind it still ends the call", ["", "no"], 0, "0", "", "1", "no"),
-    ("two refused with one lock between them still end the call", ["first", "second"], 1, "", "", "0", "first"),
+    ("a new face on a new plane is locked", ["", ""], [], "0,1", "", "", "-1", ""),
+    ("a face a lock names is left, and Revit is not asked", ["asked"], ["f0"], "", "0", "", "-1", ""),
+    ("of two faces side by side the new one is locked and the old one left", ["", "asked"], ["f1"],
+     "0", "1", "", "-1", ""),
+    ("a refusal with no lock behind it still ends the call", ["", "no"], [], "0", "", "", "1", "no"),
+    ("a refusal beside a lock that names the other face still ends the call", ["asked", "no"], ["f0"],
+     "", "0", "", "1", "no"),
+    ("a refusal where a lock names no face is not known, never called locked", ["no"], ["line"],
+     "", "", "0", "-1", "no"),
+    ("two refused with one such lock still end the call", ["first", "second"], ["line"], "", "", "", "0", "first"),
 ]
 
 
@@ -61,16 +67,27 @@ def main():
     code = re.sub(r"//[^\n]*", "", text)
     blocks = REGION.marked(text)
     check(len(blocks) == 1 and "lockEach" in blocks[0], "the deciding step is marked RUN WITHOUT REVIT")
-    check("lockEach(on.Count, locksBetween(p.Item1.Id)" in code, "every face's lock is made through it")
+    check("lockEach(texts, locksBetween(p.Item1.Id)" in code, "every face's lock is made through it")
     check(re.search(r"one\.Start\(\);\s*try\s*\{\s*var alignment = doc\.FamilyCreate\.NewAlignment", code) is not None
           and "one.RollBack()" in code, "each lock is tried in a SubTransaction of its own, rolled back when refused")
+    check("d.References.Size != 2" in code and "Math.Abs(apart.Value) > exactly" in code
+          and "held.Add(ofForm.ConvertToStableRepresentation(doc))" in code,
+          "a locked dimension to another face is not read as a lock")
+    second = code.find("foreach (var p in wantedPlanes)", code.find("lockEach ="))
+    check(0 < second < code.find("if (on.Count == 0)", second) < code.find("lockEach(texts", second),
+          "a face that has left its plane by the time it is locked ends the call")
+    check("unsure.Count > 0 ? \"Nothing new was locked.\"" in code and "Revit said: " in code,
+          "a lock that cannot be told is said to be so, in Revit's words")
     if not REGION.failures:
         lines = ["using System;", "using System.Collections.Generic;", "using System.Linq;"] + blocks
-        for index, (_, faces, there, _, _, _, _) in enumerate(WANTED):
-            lines.append("{ var faces = new[] { %s }; var got = lockEach(faces.Length, %d, at => faces[at] == \"\" ? null "
-                         ": faces[at]); Console.WriteLine(\"RUN|%d|\" + string.Join(\",\", got.Item1) + \"|\" + "
-                         "string.Join(\",\", got.Item2) + \"|\" + got.Item3 + \"|\" + got.Item4); }"
-                         % (", ".join(REGION.quoted(face) for face in faces), there, index))
+        for index, (_, faces, held, _, _, _, _, _) in enumerate(WANTED):
+            lines.append("{ var faces = new[] { %s }; var got = lockEach(faces.Select((f, i) => \"f\" + i).ToList(), "
+                         "new List<string> { %s }, at => faces[at] == \"\" ? null : faces[at]); "
+                         "Console.WriteLine(\"RUN|%d|\" + string.Join(\",\", got.Item1) + \"|\" + string.Join(\",\", "
+                         "got.Item2) + \"|\" + string.Join(\",\", got.Item3) + \"|\" + got.Item4 + \"|\" + (got.Item4 >= 0 ? "
+                         "got.Item5[got.Item4] : string.Join(\",\", got.Item3.Select(i => got.Item5[i])))); }"
+                         % (", ".join(REGION.quoted(face) for face in faces),
+                            ", ".join(REGION.quoted(lock) for lock in held), index))
         out, why = REGION.run("\n".join(lines) + "\n")
         if out is None:
             print("NOT RUN - %s. NOT RUN is not a pass (tests/README.md)." % why)

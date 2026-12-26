@@ -191,18 +191,41 @@ Func<string, Dictionary<string, string>, List<string>> whoUses = (name, formulas
     }
     return users;
 };
+
+// What to put after a parameter's value: that it is old, that it may be, or nothing.
+Func<string, List<Tuple<string, string, List<string>>>, string> ageOf = (name, old) =>
+{
+    if (old.Any(o => o.Item1 == name)) return " - OLD VALUE, see the findings";
+    var from = old.Where(o => o.Item3.Contains(name)).Select(o => o.Item1).ToList();
+    return from.Count > 0 ? " - MAY BE OLD, worked out from " + string.Join(", ", from) : "";
+};
+
+// Not looked at is not the same as nothing old, so it is said.
+Func<List<string>, string> unreadSaid = unread =>
+    "NOT CHECKED for an old value, because Revit would not give what the check needs: " + string.Join(", ", unread)
+        + ". Look at them in Family Types.";
 // ---- RUN WITHOUT REVIT: end
 
 // Each Yes/No the current type holds the old answer of: its name, what is wrong
-// in words, and the parameters worked out from it.
-Func<FamilyManager, List<Tuple<string, string, List<string>>>> oldValues = manager =>
+// in words, and the parameters worked out from it. One that could not be looked at
+// goes into `unread`, and nothing here throws: a check never undoes what was asked.
+Func<FamilyManager, List<string>, List<Tuple<string, string, List<string>>>> oldValues = (manager, unread) =>
 {
     var old = new List<Tuple<string, string, List<string>>>();
-    var type = manager.CurrentType;
-    if (type == null) return old;
     var byName = new Dictionary<string, FamilyParameter>();
-    foreach (FamilyParameter p in manager.Parameters)
-        if (p != null && p.Definition != null && !string.IsNullOrEmpty(p.Definition.Name)) byName[p.Definition.Name] = p;
+    FamilyType type = null;
+    try
+    {
+        type = manager.CurrentType;
+        if (type == null) return old;
+        foreach (FamilyParameter p in manager.Parameters)
+            if (p != null && p.Definition != null && !string.IsNullOrEmpty(p.Definition.Name)) byName[p.Definition.Name] = p;
+    }
+    catch (Exception)
+    {
+        unread.Add("every Yes/No of this family");
+        return old;
+    }
     foreach (var entry in byName)
     {
         try
@@ -214,12 +237,14 @@ Func<FamilyManager, List<Tuple<string, string, List<string>>>> oldValues = manag
             // Only a plain Number or Integer: a length's number is in the units
             // the project shows, and which those are is not read here.
             var kind = kindWord(driver.Definition, "GetDataType", "ParameterType");
+            if (kind.Length == 0) { unread.Add(entry.Key); continue; }
             var whole = driver.StorageType == StorageType.Integer && kind == "integer";
             if (!whole && !(driver.StorageType == StorageType.Double && kind == "number")) continue;
             var value = whole ? type.AsInteger(driver) : type.AsDouble(driver);
             var holds = type.AsInteger(entry.Value);
-            var gives = value.HasValue ? testGives(test, value.Value, whole) : null;
-            if (!holds.HasValue || !gives.HasValue || gives.Value == (holds.Value != 0)) continue;
+            if (!value.HasValue || !holds.HasValue) { unread.Add(entry.Key); continue; }
+            var gives = testGives(test, value.Value, whole);
+            if (!gives.HasValue || gives.Value == (holds.Value != 0)) continue;
             var users = whoUses(entry.Key, byName.ToDictionary(b => b.Key, b => b.Value.Formula));
             old.Add(Tuple.Create(entry.Key, "OLD VALUE: \"" + entry.Key + "\" still reads "
                 + (holds.Value != 0 ? "Yes" : "No") + ", and its formula \"" + entry.Value.Formula + "\" gives "
@@ -228,7 +253,7 @@ Func<FamilyManager, List<Tuple<string, string, List<string>>>> oldValues = manag
                 + "out again" + (users.Count > 0 ? ", so what uses it may be old too: " + string.Join(", ", users) : "")
                 + ". In Family Types change one size, Apply, put it back and Apply; then read the values again.", users));
         }
-        catch (Exception) { }
+        catch (Exception) { unread.Add(entry.Key); }
     }
     return old;
 };
@@ -285,9 +310,8 @@ else
 
         // VERSION 5 (issue #2155): the values Revit has not worked out again, over
         // every parameter - a name filter must not hide why a value is wrong.
-        var old = new List<Tuple<string, string, List<string>>>();
-        try { old = oldValues(manager); }
-        catch (Exception) { }
+        var unread = new List<string>();
+        var old = oldValues(manager, unread);
 
         foreach (var parameter in parameters)
         {
@@ -356,13 +380,9 @@ else
                 catch (Exception) { value = "?"; }
             }
 
-            var from = old.Where(o => o.Item3.Contains(name)).Select(o => o.Item1).ToList();
-            var age = old.Any(o => o.Item1 == name) ? " - OLD VALUE, see the findings"
-                : from.Count > 0 ? " - MAY BE OLD, worked out from " + string.Join(", ", from) : "";
-
             rows.Add(string.Format("{0} [{1}/{2}] = {3}{4}{5}", name, storage, scope,
                 value.Length == 0 ? "<blank>" : value,
-                formula.Length == 0 ? "" : string.Format(" (formula: {0})", formula), age));
+                formula.Length == 0 ? "" : string.Format(" (formula: {0})", formula), ageOf(name, old)));
 
             // THE MATERIAL PARAMETERS, CALLED OUT. They are the usual reason
             // for asking, and finding them in a list of forty is the work.
@@ -401,6 +421,7 @@ else
             findings.Add(string.Format("{0} material parameter(s): {1}", materialRows.Count,
                 materialParameters));
         }
+        if (unread.Count > 0) findings.Add(unreadSaid(unread));
     }
 }
 

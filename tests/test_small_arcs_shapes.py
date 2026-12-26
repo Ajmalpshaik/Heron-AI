@@ -136,6 +136,16 @@ def inside_try(text, at):
     return False
 
 
+# Where a loop's last piece ends, and what closing it back to 0,0 must do: how many
+# pieces then, where the last one ends, and what is said of it.
+CLOSINGS = [
+    ("an end far off is closed by a side", "5, 0", "2/0,0", None),
+    ("an end already there is left, with nothing said", "0, 0", "1/0,0", None),
+    ("an end half a millimetre off is taken there, and that is said", "0.5, 0", "1/0,0",
+     "0.5 mm from the first corner - too near for a side between them"),
+]
+
+
 def freeform_program(blocks):
     lines = ["using System;", "using System.Collections.Generic;", "using System.Linq;",
              "var shortest = %s; var vertex = %s;" % (REGION.SHORTEST, REGION.VERTEX)]
@@ -143,6 +153,11 @@ def freeform_program(blocks):
     for index, (_, call, _, _) in enumerate(FREEFORM_RUNS):
         lines.append("{ string why = %s; Console.WriteLine(\"FREE|%d|\" + (why == null ? \"ACCEPTED|\" : "
                      "\"REFUSED|\" + why)); }" % (call, index))
+    for index, (_, end, _, _) in enumerate(CLOSINGS):
+        lines.append("{ var at = new double[] { %s }; var sides = new List<double[]> { new[] { 1.0, 0, 0, 0.3, 0.4, at[0], "
+                     "at[1] } }; var said = closeLoop(sides, at, new[] { 0.0, 0.0 }); var last = sides[sides.Count - 1]; "
+                     "Console.WriteLine(\"CLOSE|%d|\" + sides.Count + \"/\" + last[5] + \",\" + last[6] + \"|\" + said); }"
+                     % (end, index))
     return "\n".join(lines) + "\n"
 
 
@@ -157,11 +172,15 @@ def freeform(blocks):
         for line in out[1:]:
             print("        " + line)
         return True
-    answers = {}
+    answers, closings = {}, {}
     for line in out:
         parts = line.split("|", 3)
-        if len(parts) == 4 and parts[0] == "FREE":
-            answers[int(parts[1])] = parts[2:]
+        if len(parts) == 4 and parts[0] in ("FREE", "CLOSE"):
+            (answers if parts[0] == "FREE" else closings)[int(parts[1])] = parts[2:]
+    for index, (name, _, wanted, words) in enumerate(CLOSINGS):
+        got = closings.get(index, ["NO ANSWER", ""])
+        right = got[0] == wanted and (got[1] == "" if words is None else words in got[1])
+        check(right, "6. %s: %s%s" % (FREEFORM, name, "" if right else " - got %r" % (got,)))
     for index, (name, _, accepted, words) in enumerate(FREEFORM_RUNS):
         got = answers.get(index, ["NO ANSWER", ""])
         right = got[0] == ("ACCEPTED" if accepted else "REFUSED") and words in got[1]
@@ -220,6 +239,9 @@ def main():
     check("var why = arcRefusal(s);" in free and "var why = pathArcRefusal(at, through, end);" in free
           and "noArea(areas[i], spans[i])" in free,
           "5. %s: its loops, its path and its area check use the rule" % FREEFORM)
+    check("closeLoop = " in free_blocks[-1] and "closed = closeLoop(segments, at, first);" in free
+          and free.count(" + closed);") == 4 and "movedEnds.Add(label + \":\" + closed);" in free,
+          "6. %s: a loop's end taken to its first corner is said, in the answer and in a refusal" % FREEFORM)
 
     if not failures and not freeform(free_blocks):
         print("NOT RUN is not a pass (tests/README.md).")

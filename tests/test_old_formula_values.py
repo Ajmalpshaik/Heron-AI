@@ -67,6 +67,50 @@ enum Old { Invalid, Number, YesNo, UT_Length, UT_Undefined }
 class Before { public Old ParameterType { get; set; } }
 """
 
+# A make-believe family for the reading itself, which is not marked: it names
+# Revit's types, and these stand in for them.
+FAMILY = """
+enum StorageType { Integer, Double, String }
+class Def { public string Name; public string Kind;
+    public ForgeId GetDataType() { return new ForgeId { TypeId = Kind }; } }
+class FamilyParameter { public Def Definition; public string Formula; public StorageType StorageType; public double? Holds; public bool Throws; }
+class FamilyType {
+    double? Read(FamilyParameter p) { if (p.Throws) throw new Exception("no"); return p.Holds; }
+    public int? AsInteger(FamilyParameter p) { return (int?)Read(p); }
+    public double? AsDouble(FamilyParameter p) { return Read(p); } }
+class FamilyManager { public bool Throws; public List<FamilyParameter> All = new List<FamilyParameter>();
+    public FamilyType CurrentType { get { return new FamilyType(); } }
+    public List<FamilyParameter> Parameters { get { if (Throws) throw new Exception("no"); return All; } }
+    public FamilyManager Add(string name, string kind, double? holds, string formula, bool throws = false) {
+        All.Add(new FamilyParameter { Definition = new Def { Name = name, Kind = "autodesk.spec:spec." + kind + "-1.0.0" },
+            StorageType = kind == "number" ? StorageType.Double : StorageType.Integer, Holds = holds, Formula = formula,
+            Throws = throws });
+        return this; } }
+"""
+READ_HELPERS = """
+Func<FamilyParameter, bool> isYesNo = p => p.Definition.Kind.Contains("bool");
+Func<FamilyManager, string> looked = manager =>
+{
+    var unread = new List<string>();
+    var old = oldValues(manager, unread);
+    return string.Join(",", old.Select(o => o.Item1)) + "/" + string.Join(",", unread);
+};
+Func<double?, double?, bool, FamilyManager> kit = (number, tick, throws) => new FamilyManager()
+    .Add("Kit Number", "number", number, null, throws).Add("Is Kit", "bool", tick, "Kit Number > 0.5");
+var stale = new List<Tuple<string, string, List<string>>> { Tuple.Create("Is Kit", "", new List<string> { "Body" }) };
+"""
+READS = [
+    ("an old Yes/No is found", "looked(kit(1, 0, false))", "Is Kit/"),
+    ("a right one is not", "looked(kit(1, 1, false))", "/"),
+    ("one Revit throws on is said to be unchecked", "looked(kit(1, 0, true))", "/Is Kit"),
+    ("one with no value is said to be unchecked", "looked(kit(null, 0, false))", "/Is Kit"),
+    ("a listing that throws is said, and does not throw", "looked(new FamilyManager { Throws = true })",
+     "/every Yes/No of this family"),
+    ("the value set is marked when it is the old one", 'ageOf("Is Kit", stale)', " - OLD VALUE, see the findings"),
+    ("and when it was worked out from the old one", 'ageOf("Body", stale)', " - MAY BE OLD, worked out from Is Kit"),
+    ("and not when it was not", '"[" + ageOf("Hood", stale) + "]"', "[]"),
+]
+
 # (what it holds, the C# asked, what it must say)
 RUNS = [
     ("a number over its limit", 'gives("Kit Number > 0.5", 1, false)', "Kit Number/Yes"),
@@ -116,11 +160,20 @@ LOOKUPS = [
 ]
 
 
-def run(blocks, asked):
-    lines = ["using System;", "using System.Collections.Generic;", "using System.Linq;"] + blocks + [HELPERS]
+def reading(text):
+    """The reading of the family, as it stands in the card."""
+    start = text.find("Func<FamilyManager, List<string>, List<Tuple<")
+    return "" if start < 0 else text[start:text.find("    return old;\n};\n", text.find("foreach (var entry", start))
+                                     + len("    return old;\n};\n")]
+
+
+def run(blocks, asked, text):
+    helpers = READ_HELPERS.split("Func<FamilyManager, string>", 1)
+    lines = (["using System;", "using System.Collections.Generic;", "using System.Linq;"] + blocks
+             + [HELPERS, helpers[0], reading(text), "Func<FamilyManager, string>" + helpers[1]])
     for index, row in enumerate(asked):
         lines.append('Console.WriteLine("RUN|%d|" + (%s));' % (index, row[1]))
-    out, why = REGION.run("\n".join(lines) + "\n" + TYPES)
+    out, why = REGION.run("\n".join(lines) + "\n" + TYPES + FAMILY)
     if out is None:
         print("NOT RUN - %s. NOT RUN is not a pass (tests/README.md)." % why)
         return None
@@ -145,11 +198,17 @@ def main():
               "%s: the old value rule is marked RUN WITHOUT REVIT" % folder)
 
     code = dict((folder, re.sub(r"//[^\n]*", "", text)) for folder, text in texts.items())
-    check("var old = oldValues(fm);" in code[SET] and "findings.Insert(0, string.Join(" in code[SET],
+    check("var old = oldValues(fm, unread);" in code[SET] and "findings.Insert(0, string.Join(" in code[SET],
           "%s: an old value is said first in the findings" % SET)
-    check("old = oldValues(manager);" in code[REPORT] and "OLD VALUE, see the findings" in code[REPORT]
+    check("old = oldValues(manager, unread);" in code[REPORT] and "ageOf(name, old)" in code[REPORT]
           and "if (old.Count > 0) findings.Add(string.Join(" in code[REPORT],
           "%s: an old value is said beside the value and in the findings" % REPORT)
+    check("+ ageOf(wantedName, old) + " in code[SET], "%s: the value it gives is marked when it is old" % SET)
+    for folder in (SET, REPORT):
+        check("if (unread.Count > 0) findings.Add(unreadSaid(unread));" in code[folder],
+              "%s: a value that could not be checked is said" % folder)
+    check("could not be read, so they were not checked." in code[SET],
+          "%s: a size table that could not be read is said" % SET)
     check(len(re.findall(r"\.SetFormula\(", code[SET])) == 1,
           "%s: no formula but the one asked for is ever set" % SET)
     check("+ aboutLookups()" in code[SET] and code[SET].find("RollBack()") < code[SET].find("+ aboutLookups()"),
@@ -160,14 +219,17 @@ def main():
         def whole(folder):
             text = texts[folder]
             start = text.find("// THE OLD VALUE RULE")
-            return text[start:text.find("    return old;\n};\n", start)]
+            return text[start:text.find("    return old;\n};\n", text.find("foreach (var entry", start))]
         check(whole(SET) == whole(REPORT), "THE OLD VALUE RULE reads alike in both cards")
-        answers = run(blocks[SET], RUNS + LOOKUPS)
+        answers = run(blocks[SET], RUNS + LOOKUPS + READS, texts[SET])
         if answers is None:
             return 3
         for index, row in enumerate(RUNS):
             got = answers.get(index)
             check(got == row[2], "#2155: %s%s" % (row[0], "" if got == row[2] else " - got %r" % (got,)))
+        for index, (name, _, wanted) in enumerate(READS, len(RUNS) + len(LOOKUPS)):
+            got = answers.get(index)
+            check(got == wanted, "#2155: %s%s" % (name, "" if got == wanted else " - got %r" % (got,)))
         for index, (name, _, words, also) in enumerate(LOOKUPS, len(RUNS)):
             got = answers.get(index, "")
             right = got == words if also is None else (

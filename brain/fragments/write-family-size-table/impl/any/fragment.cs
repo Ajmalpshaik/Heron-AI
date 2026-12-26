@@ -63,6 +63,11 @@ Func<List<string[]>, string> otherSaid = columns =>
         + "refuses the size_lookup of a Number parameter in it (seen on Revit 2024): head a plain number \"" + other[0]
         + "##NUMBER##GENERAL\", a length ##LENGTH##MILLIMETERS, an angle ##ANGLE##DEGREES, and import again.";
 };
+
+// The answer's first line. A refused import changed no row, and says so.
+Func<bool, int, int, string> headline = (done, before, after) =>
+    done ? "imported; " + before + " row(s) before, " + after + " after"
+        : "NOTHING was imported; " + (before > 0 ? "the table still has its " + before + " row(s)" : "no table was changed");
 // ---- RUN WITHOUT REVIT: end
 
 if (!doc.IsFamilyDocument)
@@ -181,6 +186,8 @@ else
             findings.Add(string.Format("The import was REFUSED and {0}: {1}",
                 tableCreated ? "the family still has no lookup table" : "the table is unchanged", problem));
             tableCreated = false;
+            // Rolled back, so what was there before is there now.
+            rowsAfter = rowsBefore;
         }
         else
         {
@@ -223,10 +230,12 @@ else
                 var other = otherSaid(headerColumns(System.IO.File.ReadLines(wantedCsv).FirstOrDefault()));
                 if (other.Length > 0) findings.Add(other);
             }
-            catch (Exception) { }
+            catch (Exception)
+            {
+                findings.Add("The CSV's first line could not be read again, so its column types were not checked.");
+            }
         }
     }
 }
 
-findings.Insert(0, string.Format("{0}; {1} row(s) before, {2} after",
-    imported ? "imported" : "NOTHING was imported", rowsBefore, rowsAfter));
+findings.Insert(0, headline(imported, rowsBefore, rowsAfter));
