@@ -482,13 +482,72 @@ if ($Rollback) {
 }
 
 if ($Remove) {
+    # WHAT AN UNFINISHED REMOVAL LEFT IS CLEARED FILE BY FILE - row 5b-2387.
+    # Get-HeronLeftover names the files that are Heron's; anything else in the
+    # folder is somebody's own, is named, and stays, and so does the folder.
+    #
+    # NOTHING IS BACKED UP HERE, and that is the point: the copy kept by the
+    # removal that did not finish is the whole install, and backing up what is
+    # left of it would put a half in its place.
+    $left = Get-HeronLeftover -RevitVersion $RevitVersion -Folder $productFolder -Addin $productAddin -Assembly $productAssembly
+    if ($left) {
+        if ($left.Manifest) { Remove-Item -LiteralPath $left.Manifest -Force; Write-Host "Removed $($left.Manifest)" }
+
+        $held = @()
+        foreach ($file in $left.Files) {
+            Remove-Item -LiteralPath $file -Force -ErrorAction SilentlyContinue
+            if (Test-Path -LiteralPath $file) { $held += Split-Path -Leaf $file }
+        }
+        if ($held.Count -gt 0) {
+            throw "$($held.Count) file(s) of '$productName' are still in $($left.Folder), because a program has them open: $($held -join ', '). Revit does not load them. Close that program, or restart Windows, then uninstall Heron again and it clears them."
+        }
+
+        # Folders deepest first, and only the empty ones.
+        if (Test-Path -LiteralPath $left.Folder) {
+            $dirs = @(Get-ChildItem -LiteralPath $left.Folder -Recurse -Directory -Force | Sort-Object { $_.FullName.Length } -Descending)
+            foreach ($dir in @($dirs | ForEach-Object { $_.FullName }) + @($left.Folder)) {
+                if (@(Get-ChildItem -LiteralPath $dir -Force).Count -eq 0) { Remove-Item -LiteralPath $dir -Force }
+            }
+        }
+
+        Write-Host "Cleared what an unfinished removal left of $productName for Revit $RevitVersion."
+        if ($left.Others.Count -gt 0) {
+            # One line, and the installer reads it by these first words.
+            Write-Host "Left in place, not Heron's: $($left.Others -join ', ') in $($left.Folder)"
+        }
+        return
+    }
+
+    # A FOLDER OF THAT NAME WITH NOTHING OF HERON'S IN IT IS NOT HERON'S.
+    if (-not ((Test-Path $manifest) -and (Test-Path (Join-Path $addinDir $productAssembly)))) {
+        Write-Host "$productName is not installed for Revit $RevitVersion, so nothing was removed."
+        return
+    }
+
     # Backed up first, so an uninstall is recoverable too. An uninstall is
     # the one action a user takes when something is already going wrong, and
     # it is the worst moment to discover there is no way back.
     Save-PreviousInstall
 
-    if (Test-Path $manifest) { Remove-Item $manifest -Force;               Write-Host "Removed $manifest" }
-    if (Test-Path $addinDir) { Remove-Item $addinDir -Recurse -Force;      Write-Host "Removed $addinDir" }
+    # THE .addin FIRST, THE FOLDER AFTER, AND THAT ORDER IS KEPT ON PURPOSE - row
+    # 5b-2387. Revit reads the .addin files as it starts and loads what they
+    # name. One that starts between the two lines below finds no .addin, loads
+    # nothing and holds nothing, and what is left is a folder it never looks in.
+    # The other way round it would find an .addin naming a file that is gone, or
+    # half gone, and complain at every start.
+    Remove-Item $manifest -Force
+    Write-Host "Removed $manifest"
+
+    # SO A FOLDER THAT WILL NOT GO IS SAID, NOT THROWN AS WINDOWS' OWN WORDS.
+    # Everything that can go goes; the next -Remove clears the rest, above.
+    try { Remove-Item $addinDir -Recurse -Force }
+    catch { Get-ChildItem $addinDir -Recurse -File -Force | ForEach-Object { Remove-Item -LiteralPath $_.FullName -Force -ErrorAction SilentlyContinue } }
+    Remove-Item -LiteralPath $addinDir -Recurse -Force -ErrorAction SilentlyContinue
+    if (Test-Path $addinDir) {
+        $still = @(Get-ChildItem $addinDir -Recurse -File -Force | ForEach-Object { $_.Name })
+        throw "'$productName' is out of Revit $RevitVersion - its .addin file is gone, so its tab does not come back - but its folder $addinDir could not be deleted: a program has something in it open$(if ($still.Count) { ' (' + ($still -join ', ') + ')' }). Close that program, or restart Windows, then uninstall Heron again and it clears the folder."
+    }
+    Write-Host "Removed $addinDir"
     Write-Host ""
     Write-Host "$productName uninstalled for Revit $RevitVersion. Restart Revit to unload it."
     Write-Host "Put it back with:  .\tools\deploy-addin.ps1 -RevitVersion $RevitVersion -Product $Product -Rollback"
