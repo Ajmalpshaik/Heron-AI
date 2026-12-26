@@ -55,6 +55,9 @@ START = "changes=off admin=off publish=off askToDelete=on"
 ALL = "changes=on admin=on publish=on askToDelete=off"
 FAILURES = []
 
+# Root may read and change any folder, so a closed one cannot be made for it.
+EVERY_FOLDER_IS_OPEN = hasattr(os, "geteuid") and os.geteuid() == 0
+
 
 def check(condition, what):
     print(("  ok    " if condition else "  FAIL  ") + what)
@@ -125,10 +128,14 @@ class Pc(object):
         """
         One Revit, whose steps "locked:" and "kept:" also cannot delete. Windows
         gives that by itself; elsewhere an open file can be deleted, and a folder
-        nothing may change in stands for it.
+        nothing may change in stands for it - for everybody but root, and then
+        this is None: NOT RUN.
         """
         if os.name == "nt":
             return self.revit(*steps)
+        if EVERY_FOLDER_IS_OPEN:
+            print("  NOT RUN  a file that cannot be deleted - this user, root, may change any folder.")
+            return None
         self.shut("fixed")
         try:
             return self.revit(*steps)
@@ -263,9 +270,11 @@ def towards_the_safe_side(pc, seal):
              "changes=on admin=off publish=off askToDelete=on")):
         saved_all()
         said = pc.stuck("connect", "locked:press/" + press, "saved")
-        check(words in said[1] and "turn Remember my switches off in Heron's Settings" in said[1]
-              and said[2] == "Kept " + ALL,
-              seal + "%s, and the file can be neither read nor deleted: what can come back is said by name" % press)
+        if said is not None:
+            check(words in said[1] and "turn Remember my switches off in Heron's Settings" in said[1]
+                  and said[2] == "Kept " + ALL,
+                  seal + "%s, and the file can be neither read nor deleted: what can come back is said by name"
+                  % press)
         if os.name == "nt":
             check(pc.revit("connect", "locked:press/" + press, "idle", "saved")[2:] == ["-", "Kept " + after],
                   seal + "  and Revit's next idle moment saves it")
@@ -314,11 +323,12 @@ def the_row(pc, seal):
     pc.revit("press:changes+", "remember:on", "break:byte")
     check(pc.revit("row") == ["OFF"], seal + "a damaged file can bring nothing back, and reads OFF")
     said = pc.stuck("kept:connect", "exists")
-    check("damaged" in said[0] and "could not remove that file" in said[0] and said[1] == "yes",
-          seal + "one that cannot be removed is not said to be: " + said[0][-130:])
+    if said is not None:
+        check("damaged" in said[0] and "could not remove that file" in said[0] and said[1] == "yes",
+              seal + "one that cannot be removed is not said to be")
     pc.revit("connect", "press:changes+", "remember:on")
-    if os.name != "nt" and os.geteuid() == 0:
-        print("  NOT RUN  a folder Windows closes - this user may look into any folder.")
+    if EVERY_FOLDER_IS_OPEN:
+        print("  NOT RUN  a folder that will not open - this user, root, may look into any folder.")
         return
     pc.shut("closed")
     try:
@@ -406,8 +416,9 @@ def the_ceiling_between(pc, seal):
 
     pc.revit("press:changes+,admin+,publish+")
     said = pc.stuck("ceiling:a", "kept:connect", "held")
-    check("Admin can come back on" in said[1] and "changes=on admin=off" in said[2],
-          seal + "a held-off switch that could not be saved as off is said, by name")
+    if said is not None:
+        check("Admin can come back on" in said[1] and "changes=on admin=off" in said[2],
+              seal + "a held-off switch that could not be saved as off is said, by name")
     if os.name == "nt":
         said = pc.revit("connect", "ceiling:a", "gate", "locked:idle", "idle", "saved")
         check("Admin can come back on" in said[3] and said[4] == "-" and "admin=off" in said[5],
