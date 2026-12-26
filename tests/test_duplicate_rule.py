@@ -41,6 +41,26 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FRAGMENT = os.path.join(ROOT, "brain", "fragments", "find-duplicate-elements", "impl", "any", "fragment.cs")
 COULD_NOT_RUN = 3
 
+WIRING = (
+    ("if (asking == null) asking = toAsk(alikePairs, endsOf, MostAsked);",
+     "the ones to ask are chosen from the pairs found alike, up to the limit"),
+    ("if (asking.Contains(index)) ids.UnionWith(element.GetDependentElements(null));",
+     "only the ones chosen are asked what goes with them"),
+    ("else alikePairs.Add(new[] { i, j });", "every pair found alike is counted for the limit"),
+    ("if (element.Category != null && element.Category.Id.Equals(new ElementId(BuiltInCategory.OST_AreaSchemeLines))) {",
+     "an area boundary line, and no other, is asked for its area scheme"),
+    ("words.Add(areaSchemeWord(scheme == null ? null : scheme.Id.ToString()));",
+     "the area scheme is compared, and none known is refused"),
+    ("var extraOnes = clustersFound.SelectMany(cluster => cluster.Skip(1)).ToList();",
+     "every extra, and not the one kept, is spoken of"),
+    ("findings.AddRange(lossSaid(extraOnes, i => candidates[i].Id.ToString(), toLose, wouldNotRead, endsOf, asking, MostAsked));",
+     "what the extras have to lose is said, from what was read"),
+    ("catch (Exception ex) { wouldNotRead[index] = ex.Message.Trim(); known = double.MaxValue; }",
+     "ends Revit would not give are said to be unread"),
+    ("wouldNotRead[index] = ex.Message.Trim(); return new[] { joined, double.MaxValue, 0.0 };",
+     "what Revit would not say goes with it is said to be unread"),
+)
+
 HOST = r"""
 using System;
 using System.Collections.Generic;
@@ -213,6 +233,13 @@ public static class Program
         same("two area boundary lines of one scheme are one twice", border("7"), border("7"));
         differ("two area boundary lines of two schemes", border("7"), border("8"));
 
+        Func<string, bool> refusesScheme = scheme =>
+        {
+            try { areaSchemeWord(scheme); return false; } catch (InvalidOperationException) { return true; }
+        };
+        Check(areaSchemeWord("7") == "area scheme|7" && refusesScheme(null) && refusesScheme(""),
+              "an area boundary line of no known scheme is refused, not called alike");
+
         // WHAT GOES WITH AN ELEMENT is asked of no more than is needed.
         Func<int[][], double[], int, string> asks = (pairs, ends, most) =>
             string.Join(",", toAsk(pairs, i => ends[i], most).OrderBy(i => i).Select(i => i.ToString()).ToArray());
@@ -227,12 +254,24 @@ public static class Program
         Check(toAsk(heavy, i => 0.0, 1000).Count == 1000, "of 20,000 elements in pairs 1,000 are asked, not 20,000");
 
         // Something to lose, not told, and not looked at are three answers.
-        Func<int, List<string>> ids = count => Enumerable.Range(1, count).Select(i => "" + i).ToList();
-        Check(lossSaid(ids(0), ids(0), ids(0), 1000).Count == 0, "with nothing to say of the extras, nothing is said");
-        var said = lossSaid(ids(3), ids(2), ids(25), 1000);
-        Check(said.Count == 3 && said[0].Contains(" 3 of them HAVE THINGS OF THEIR OWN TO LOSE")
-              && !said[1].Contains("HAVE THINGS") && said[1].Contains(" 2 extra(s)") && said[1].Contains("not known"),
-              "an extra Revit would not tell of is never counted as one with things to lose");
+        // Extras 1 to 30: 1 and 2 have a tag, Revit refuses 3 to 5, 6 to 30 are past the limit.
+        var tagged = new Dictionary<int, string> { { 1, "1 tag(s)" }, { 2, "1 tag(s)" } };
+        var refusedOnes = new Dictionary<int, string> { { 3, "no" }, { 4, "no" }, { 5, "no" } };
+        var nothingKnown = new Dictionary<int, string>();
+        // 4 has two ends that were read; the ends of 5 would not read at all.
+        Func<int, double> endsRead = i => i == 4 ? 2.0 : i == 5 ? double.MaxValue : 0.0;
+        Func<int, string> idOf = i => "" + (100 + i);
+        var firstFive = new HashSet<int> { 1, 2, 3, 4, 5 };
+        Check(lossSaid(new[] { 1, 2 }, idOf, nothingKnown, nothingKnown, endsRead, firstFive, 1000).Count == 0,
+              "with nothing to say of the extras, nothing is said");
+        var said = lossSaid(Enumerable.Range(1, 30).ToList(), idOf, tagged, refusedOnes, endsRead, firstFive, 1000);
+        Check(said.Count == 3, "something to lose, not told and not looked at are three sentences");
+        Check(said.Count == 3 && said[0].Contains(" 3 of them HAVE THINGS OF THEIR OWN TO LOSE") && !said[0].Contains("id 103")
+              && !said[0].Contains("id 105"), "an extra Revit would not tell of is not counted as one with things to lose");
+        Check(said.Count == 3 && said[0].Contains("id 104 (2 connected end(s)"),
+              "but one whose connected ends were read is, with those ends");
+        Check(said.Count == 3 && !said[1].Contains("HAVE THINGS") && said[1].Contains(" 3 extra(s)") && said[1].Contains("not known")
+              && said[1].Contains("id 103 (no); id 104 (no); id 105 (no)"), "and all Revit would not tell of are named as that");
         Check(said.Count == 3 && said[2].Contains("NOT LOOKED AT for 25 extra(s)") && said[2].Contains(" 1000 ") && said[2].EndsWith("and 5 more"),
               "and past the limit it says how many were not looked at, and the limit");
 
@@ -280,14 +319,16 @@ def main():
         print("  FAIL  the fragment does not use its rule, or the rule is no longer numbers only")
         return 1
 
-    for name, what in (("toAsk", "asks every element with a copy what goes with it, however many there are"),
-                       ("lossSaid", "counts an extra Revit would not tell of as one with things to lose")):
-        if name + " = " not in rule.group(1) or name + "(" not in code.split("RULE END")[1]:
-            print("  FAIL  the fragment " + what)
-            return 1
-    # What the numbers cannot hold: the read that fills the word for the scheme.
-    if "OST_AreaSchemeLines" not in code or '"area scheme|" + scheme.Id' not in code:
-        print("  FAIL  two area boundary lines of two area schemes read as one line twice")
+    # WHAT CANNOT BE RUN HERE, because Revit fills it: the lines that join the
+    # rule to Revit, whole statements and never a word of one, read with the
+    # comments out. A line reworded on purpose is changed here too.
+    joins = re.sub(r"\s+", " ", re.sub(r"//.*", "", code.split("RULE END")[1]))
+    missing = [what for line, what in WIRING if joins.count(line) != 1]
+    if joins.count("GetDependentElements(null)") != 1:
+        missing.append("what goes with an element is asked in one place only")
+    for what in missing:
+        print("  FAIL  the fragment no longer holds: " + what)
+    if missing:
         return 1
 
     try:

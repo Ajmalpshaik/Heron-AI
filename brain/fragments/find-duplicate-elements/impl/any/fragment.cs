@@ -264,11 +264,35 @@ Func<IList<int[]>, Func<int, double>, int, HashSet<int>> toAsk = (pairs, ends, m
     return asked;
 };
 
+// The word for the area scheme of an area boundary line. With none it throws,
+// and the line is NOT COMPARED: two lines that both say "none" would be alike.
+Func<string, string> areaSchemeWord = scheme =>
+{
+    if (string.IsNullOrEmpty(scheme))
+        throw new InvalidOperationException("it is an area boundary line, and Revit does not say of which area scheme");
+    return "area scheme|" + scheme;
+};
+
 // What to say of the extras before anything is deleted: the ones that have
 // something to lose, the ones Revit would not tell of, and the ones past the
-// limit - three different answers, so never one count.
-Func<IList<string>, IList<string>, IList<string>, int, List<string>> lossSaid = (loses, unread, notAsked, most) =>
+// limit - three different answers, so never one count. `lossOf` and `refusedOf`
+// hold what is known of each, `ends` its connected ends, `asked` the ones asked
+// what goes with them. One whose ends were read before Revit refused the rest
+// has those ends to lose, and is not known: it is on both lists.
+Func<IList<int>, Func<int, string>, IDictionary<int, string>, IDictionary<int, string>, Func<int, double>, HashSet<int>, int, List<string>>
+    lossSaid = (ones, idOf, lossOf, refusedOf, ends, asked, most) =>
 {
+    var loses = new List<string>();
+    var unread = new List<string>();
+    var notAsked = new List<string>();
+    foreach (var i in ones)
+    {
+        if (lossOf.ContainsKey(i)) loses.Add(idOf(i) + " (" + lossOf[i] + ")");
+        else if (refusedOf.ContainsKey(i) && ends(i) > 0 && ends(i) < double.MaxValue)
+            loses.Add(idOf(i) + " (" + ends(i) + " connected end(s), and more Revit would not say)");
+        if (refusedOf.ContainsKey(i)) unread.Add(idOf(i) + " (" + refusedOf[i] + ")");
+        else if (!asked.Contains(i)) notAsked.Add(idOf(i));
+    }
     Func<IList<string>, string> listed = ids => "id " + string.Join("; id ", ids.Take(20).ToArray())
         + (ids.Count > 20 ? "; and " + (ids.Count - 20) + " more" : "");
     var said = new List<string>();
@@ -276,8 +300,8 @@ Func<IList<string>, IList<string>, IList<string>, int, List<string>> lossSaid = 
         said.Add("LOOK AT THESE EXTRAS FIRST, BEFORE ANYTHING IS DELETED - " + loses.Count
             + " of them HAVE THINGS OF THEIR OWN TO LOSE: " + listed(loses));
     if (unread.Count > 0)
-        said.Add("LOOK AT THESE TOO - of " + unread.Count + " extra(s) Revit WOULD NOT SAY what is joined to them or "
-            + "hosted on them, so whether they have something to lose is not known: " + listed(unread));
+        said.Add("LOOK AT THESE TOO - of " + unread.Count + " extra(s) Revit WOULD NOT SAY all that is joined to "
+            + "them or hosted on them, so whether they have more to lose is not known: " + listed(unread));
     if (notAsked.Count > 0)
         said.Add("NOT LOOKED AT for " + notAsked.Count + " extra(s): their tags and what else goes with them when they are "
             + "deleted. That is asked of " + most + " elements at the most, and more than that have a copy here. Of these "
@@ -451,9 +475,7 @@ Func<int, Tuple<string[], Dictionary<string, double[][]>>> readOne = index =>
         var named = element.get_Parameter(BuiltInParameter.AREA_SCHEME_ID);
         if (scheme == null && named != null && named.StorageType == StorageType.ElementId)
             scheme = doc.GetElement(named.AsElementId()) as AreaScheme;
-        if (scheme == null)
-            throw new InvalidOperationException("it is an area boundary line, and Revit does not say of which area scheme");
-        words.Add("area scheme|" + scheme.Id);
+        words.Add(areaSchemeWord(scheme == null ? null : scheme.Id.ToString()));
     }
 
     var drawn = element as CurveElement;
@@ -720,19 +742,11 @@ var clustersFound = grouped(kindOf, placeOf, tolerance, (i, j) =>
 var extras = new List<Element>();
 var clusters = clustersFound.Count;
 var clusterLines = new List<string>();
-var lookFirst = new List<string>();
-var lossUnread = new List<string>();
-var lossNotAsked = new List<string>();
+var extraOnes = clustersFound.SelectMany(cluster => cluster.Skip(1)).ToList();
 foreach (var cluster in clustersFound)
 {
     var kept = candidates[cluster[0]];
     extras.AddRange(cluster.Skip(1).Select(i => candidates[i]));
-    foreach (var i in cluster.Skip(1))
-    {
-        if (toLose.ContainsKey(i)) lookFirst.Add(candidates[i].Id + " (" + toLose[i] + ")");
-        if (wouldNotRead.ContainsKey(i)) lossUnread.Add(candidates[i].Id + " (" + wouldNotRead[i] + ")");
-        else if (!asking.Contains(i)) lossNotAsked.Add(candidates[i].Id.ToString());
-    }
     var type = doc.GetElement(kept.GetTypeId());
 
     clusterLines.Add(string.Format(
@@ -746,7 +760,7 @@ foreach (var cluster in clustersFound)
 }
 
 // What must not be missed stands first: a long reply is cut at its end.
-findings.AddRange(lossSaid(lookFirst, lossUnread, lossNotAsked, MostAsked));
+findings.AddRange(lossSaid(extraOnes, i => candidates[i].Id.ToString(), toLose, wouldNotRead, endsOf, asking, MostAsked));
 if (partsOnly > 0)
     findings.Add(string.Format("{0} pair(s) are alike, but one or both are PART OF a family, group, assembly or stacked "
         + "wall, so they are not in this list - look at what they are part of: id {1}{2}", partsOnly,
