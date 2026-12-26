@@ -48,6 +48,16 @@ negative:
     expect: >
       it is in noPoint, never in outside - not tested is not "not in this room"
 
+  - given: >
+      (version 4) a room whose level Revit will not give, and an air terminal in
+      plan of it two storeys up
+    expect: >
+      it is in noPoint and findings says the storey is not known. Version 3 took
+      the storey to have no top and put it in elements
+
+  - given: (version 4) a room that is in the schedule and not placed, and any elements
+    expect: elements empty, all of them in outside, and findings saying the room is not placed
+
   # VERSION 3. NOT RUN - Group SC.
   - given: >
       the same room, and an air terminal in plan of it on the storey ABOVE -

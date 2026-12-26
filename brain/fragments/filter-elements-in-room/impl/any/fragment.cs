@@ -1,6 +1,6 @@
 // NOT STANDALONE. Assumes `room` and `elements` are in scope; leaves
-// `elements`, `outside`, `noPoint`, `doorsAndWindows` and `inCeilingVoid`
-// behind.
+// `elements`, `outside`, `noPoint`, `doorsAndWindows`, `inCeilingVoid` and
+// `findings` behind.
 //
 // READ ONLY. Opens no transaction and needs none.
 //
@@ -56,7 +56,10 @@
 // VERSION 4 (2026-12-26, row 5b-2342, issue #2122): a full circle has no middle
 // to its line and version 3 stopped on it, so one such element lost the whole
 // answer; it is placed by its centre now. And an element whose ceiling-void test
-// Revit refuses is in `noPoint` - not known - never `outside`.
+// Revit refuses is in `noPoint` - not known - never `outside`. The same where
+// the room's own floor, level or storey would not read: version 3 then took the
+// storey to have no top, and elements of the storeys above came in. `findings`
+// says it, and says of a room that is not placed why everything is outside.
 
 var inside = new List<Element>();
 var outside = new List<ElementId>();
@@ -91,8 +94,14 @@ if (asRoom != null)
 // storey level up and the box's top, -1 when no storey level is above it.
 var inCeilingVoid = new List<ElementId>();
 var tolerance = 1.0 / 304.8;
+// VERSION 4: what of these Revit would not give. With one missing, the floor or
+// the top of the storey is not known, and "no top" would take in the storeys
+// above - so what the room's own volume leaves out is NOT KNOWN, not outside.
+var findings = new List<string>();
+var voidNotRead = new List<string>();
 BoundingBoxXYZ roomBox = null;
-try { roomBox = room.get_BoundingBox(null); } catch (Exception) { roomBox = null; }
+try { roomBox = room.get_BoundingBox(null); }
+catch (Exception) { roomBox = null; voidNotRead.Add("extent"); }
 double floorZ = roomBox != null ? roomBox.Min.Z : 0.0;
 var floorKnown = roomBox != null;
 try
@@ -100,11 +109,15 @@ try
     var roomAt = room.Location as LocationPoint;
     if (roomAt != null && roomAt.Point != null) { floorZ = roomAt.Point.Z; floorKnown = true; }
 }
-catch (Exception) { }
+catch (Exception) { voidNotRead.Add("floor height"); }
+if (!floorKnown && voidNotRead.Count == 0)
+    findings.Add("This room or space is NOT PLACED - it has no extent and no location - so nothing can be in it, "
+        + "and that is why everything handed in is outside.");
 double storeyTop = -1.0;      // a height above floorZ; -1: no top
 try
 {
     var ownLevel = room.Level;
+    if (ownLevel == null && floorKnown) voidNotRead.Add("level");
     if (ownLevel != null)
     {
         var every = new List<double>();
@@ -112,8 +125,8 @@ try
         foreach (var level in new FilteredElementCollector(room.Document).OfClass(typeof(Level)).Cast<Level>())
         {
             every.Add(level.ProjectElevation);
-            Parameter flag = null;
-            try { flag = level.get_Parameter(BuiltInParameter.LEVEL_IS_BUILDING_STORY); } catch (Exception) { flag = null; }
+            // One level's tick refused leaves the storey unknown: the catch below.
+            var flag = level.get_Parameter(BuiltInParameter.LEVEL_IS_BUILDING_STORY);
             if (flag != null && flag.HasValue && flag.AsInteger() == 1) storeys.Add(level.ProjectElevation);
         }
         var at = ownLevel.ProjectElevation;
@@ -127,7 +140,8 @@ try
         }
     }
 }
-catch (Exception) { storeyTop = -1.0; }
+catch (Exception) { storeyTop = -1.0; voidNotRead.Add("storey levels"); }
+var leftUnknown = 0;
 
 var doorsCategory = new ElementId(BuiltInCategory.OST_Doors);
 var windowsCategory = new ElementId(BuiltInCategory.OST_Windows);
@@ -235,6 +249,14 @@ foreach (var element in elements)
         continue;
     }
 
+    // VERSION 4: the storey is not known, so neither is the void above the room.
+    if (!within && voidNotRead.Count > 0)
+    {
+        noPoint.Add(element.Id);
+        leftUnknown++;
+        continue;
+    }
+
     // VERSION 3: IN THE CEILING VOID OF THIS ROOM - in plan of it, at or above
     // its floor and below the top of its storey.
     if (!within && floorKnown)
@@ -271,5 +293,10 @@ foreach (var element in elements)
         doorsAndWindows.Add(openingLabel + ": judged by its point, " + (within ? "inside" : "outside") + " - "
             + byPointBecause);
 }
+
+if (leftUnknown > 0)
+    findings.Add(string.Format("Revit would NOT give this room's {0}, so where its storey ends is not known. "
+        + "{1} element(s) outside the room's own volume may be in the ceiling void above it: they are in `noPoint`, "
+        + "neither inside nor outside.", string.Join(" and ", voidNotRead.ToArray()), leftUnknown));
 
 elements = inside;
