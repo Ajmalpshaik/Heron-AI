@@ -563,7 +563,7 @@ namespace Heron.Revit.Addin
             // THE COMPANION (D-108, D-109) - ONE PUSH BUTTON since 2026-11-08
             // (D-150's amendment). It opens the chat's page in the browser; its
             // picture is the switch's state, orange on and grey off. The switch
-            // itself lives in Settings with the other four - the arrow that
+            // itself lives in Settings with the others - the arrow that
             // held it is gone. It shows and never changes the model, so it
             // asks for no confirmation - unlike Changes, Admin and Publish.
             var companionOpen = new PushButtonData(

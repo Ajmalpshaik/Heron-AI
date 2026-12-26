@@ -149,6 +149,8 @@ def main():
         waiting = "a window can only be laid out on Windows"
     elif NOTE._tfm() is None:
         waiting = "no .NET SDK and runtime meet on this machine"
+    elif int(NOTE._tfm()[3:-2]) not in NOTE._majors(NOTE._asked("--list-runtimes"), "Microsoft.WindowsDesktop.App"):
+        waiting = "this machine has no .NET desktop runtime to draw a window with"
     if waiting:
         print("  NOT RUN - %s. Sections 1 to 5 checked NOTHING here." % waiting)
     else:
