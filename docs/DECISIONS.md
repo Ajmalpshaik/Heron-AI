@@ -294,6 +294,7 @@
 | [D-250](#d-250--save-before-unproven-tools-is-taken-out-no-run-of-any-tool-waits-for-a-saved-model) | Save before unproven tools is taken out: no run of any tool waits for a saved model | ⏳ Proposed - **the owner reads this back before the pull request that carries it merges** · 2026-12-21 |
 | [D-251](#d-251--four-idle-modules-and-the-skill-finder-helper-are-retired-because-claude-or-a-named-check-already-does-their-job-and-the-four-fragment-merges-proposed-with-them-are-not-made) | Four idle modules and the skill-finder helper are retired, because Claude or a named check already does their job, and the four fragment merges proposed with them are not made | ⏳ Proposed - **the owner signs this by merging the pull request that carries it** · 2026-12-22 |
 | [D-252](#d-252--a-trial-that-deletes-a-view-a-type-or-a-family-is-taken-back-before-it-is-finished-and-every-rollback-is-checked-against-the-whole-model) | A trial that deletes a view, a type or a family is taken back before it is finished, and every rollback is checked against the whole model | ⏳ Proposed - **the owner signs this by merging the pull request that carries it** · 2026-12-23 |
+| [D-253](#d-253--remember-my-switches-a-modeller-may-ask-heron-to-bring-changes-admin-publish-and-ask-to-delete-back-at-his-own-press-of-the-heron-button) | Remember my switches: a modeller may ask Heron to bring Changes, Admin, Publish and Ask to Delete back at his own press of the Heron button | ⏳ Proposed - **the owner signs this by merging the pull request that carries it** · 2026-12-26 |
 
 ## Format
 
@@ -2439,3 +2440,13 @@ Heron's Settings loses its *Save before unproven tools* row, and no run of any t
 A dry run said *rolled back* with 106 elements gone: Revit empties its undo list when some deletes are committed, and the rollback after it brings nothing back. Every rollback is now compared with the whole model by element id, and a trial that deleted a view, a type or a family is taken back before its commit. With *Ask to Keep* on alone such a change is asked about in the Delete box; a DRAFT's one run of it, with *Ask to Delete* on, is refused, because Discard could not be promised. It follows that a publish job that deletes one is refused where it went to Keep or Discard before. Not run in Revit yet.
 
 **Full record:** [`decisions/D-252.md`](decisions/D-252.md)
+
+## D-253 — Remember my switches: a modeller may ask Heron to bring Changes, Admin, Publish and Ask to Delete back at his own press of the Heron button
+
+**Status:** Proposed - **the owner signs this by merging the pull request that carries it** · **Date:** 2026-12-26
+**Numbering:** no local or fetched branch held D-253 on 2026-12-26, with `origin/main` at `a449135d0` ending at D-252.
+**Supersedes in part, once accepted, and only for a modeller who turned the row on:** [D-166](decisions/D-166.md) item 2 · [D-197](decisions/D-197.md) item 1
+
+Heron's Settings gets one more row, *Remember my switches*, OFF for everybody until they turn it on there. While it is on, Heron saves the four switches Revit forgets in one file sealed by Windows for that user, and gives them back when the modeller's own press of the Heron button on the ribbon connects Revit - never at Revit's start, never from a chat, a setting or a file that changed, and never in a Revit where a chat has already had anything run - and says which ones came back. An administrator's ceiling still wins. The owner, 2026-12-26: *"Your connect click brings back all four; off for other users until they choose it"*. He was told that a harmful program on his PC could fake the saved state.
+
+**Full record:** [`decisions/D-253.md`](decisions/D-253.md)

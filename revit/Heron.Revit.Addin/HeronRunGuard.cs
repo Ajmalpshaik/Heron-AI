@@ -148,6 +148,11 @@ namespace Heron.Revit.Addin
         /// </summary>
         internal static void Arm(UIApplication app, string operation, string chat)
         {
+            // FIRST, AND FOR EVERY JOB: a chat works in this Revit now, so no
+            // later press of the Heron button brings remembered switches back
+            // here (D-253). This is Revit's one thread, so no press is half way.
+            HeronPermissions.ChatRan(operation);
+
             Forget();
             _chat = chat;
 

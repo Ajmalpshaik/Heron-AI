@@ -28,8 +28,10 @@ is nothing to talk to yet" is a WARNING that says which button to press.
 
 WRITING BEING ENABLED IS A WARNING. A Revit that lets Heron change its model is
 the most consequential state this file can report, so it is said every time -
-said, not argued against. The modeller turned Changes on in Heron's Settings,
-and it is off again whenever Revit starts (D-166).
+said, not argued against. The modeller turned Changes on, and a Revit always
+starts with it off (D-166) - until his own press of the Heron button brings it
+back, when he asked Heron to remember his switches (D-253). So no sentence here
+says that it goes off by itself for good, or where alone it can come on.
 
 WHAT EACH TOOL WAS PROVEN ON IS ITS OWN CARD'S TO SAY. Until 2026-12-21 the line
 said the move, measured once on free ducts (D3), was the only change measured
@@ -188,8 +190,7 @@ def assess(live=None, starting=None, mismatched=None, config_problems=None,
             "Changes is ON %s, so Heron can change its model. Each change is one entry in "
             "Revit's Undo list. The move was measured in Revit 2024 (D3 in "
             "NEEDS-CHECKING.md); what any other tool was proven on is in its own card. When "
-            "you do not want changes, turn Changes off in Heron's Settings in Revit - it is "
-            "off again whenever Revit starts"
+            "you do not want changes, turn Changes off in Heron's Settings in Revit"
             % (writing_said_by or "in a connected Revit")))
     elif writing is False:
         components.append(Component(
@@ -199,8 +200,8 @@ def assess(live=None, starting=None, mismatched=None, config_problems=None,
     else:
         components.append(Component(
             "write gate", HEALTHY,
-            "held in each Revit, off whenever it starts - turned on only in Heron's "
-            "Settings in Revit (D-166); no connected Revit said which way it is set"))
+            "held in each Revit, off whenever it starts, and only the modeller turns it on - "
+            "Heron's Settings in Revit shows which way it is (D-166); no connected Revit said"))
 
     return Health(components)
 
@@ -289,7 +290,7 @@ def switches_line(state):
     """
     The line for what one Revit said of Changes, Admin and Publish (D-166) -
     what heron_bridge_client.switches_state returned. Only the modeller turns
-    one on, in Heron's Settings in Revit, and the line says so: the reader is
+    one on, and the line says so, with where in Heron's Settings: the reader is
     often the AI, and it must learn where the switch is, not how to flip it.
     """
     if isinstance(state, dict) and all(state.get(k) is True or state.get(k) is False
@@ -302,8 +303,7 @@ def switches_line(state):
         line = ("%s in this Revit right now. Only the modeller turns one on, in Heron's "
                 "Settings in Revit (Heron > AI Bridge > Settings) - one row each, Changes at "
                 "the top, then Admin, then Publish; the button beside it reads OFF, and "
-                "pressing it asks Turn on - and all three are off again whenever Revit "
-                "starts." % said)
+                "pressing it asks Turn on. A Revit always starts with all three off." % said)
         locked = [name for name, key in (("Changes", "changes"), ("Admin", "admin"),
                                          ("Publish", "publish"))
                   if key in (state.get("locked") or [])]
