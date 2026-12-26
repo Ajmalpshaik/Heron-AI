@@ -411,7 +411,7 @@ purpose: |
      path's start - rect X1,Y1 X2,Y2 for a flat ribbon - and path="spline
      X,Y,Z; X,Y,Z; ..." through the part's points IN PROJECT COORDINATES: the
      same millimetres and origin as the walls, Z the height in the model.
-     -> CREATE_FAMILY_FREEFORM_SOLID (PROVEN), kind=sweep,
+     -> CREATE_FAMILY_FREEFORM_SOLID (DRAFT), kind=sweep,
         solid=true.
      * The family goes in at 0,0,0 (item 5), so its X,Y,Z are the project's.
      * A path that runs into itself is refused by name.

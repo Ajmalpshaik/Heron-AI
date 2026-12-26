@@ -174,7 +174,7 @@ purpose: |
        column placed 13700 mm tall, while an extrusion at the same height on
        Lower Ref. Level stayed.
      * So draw a capital, a ring or a cap as an extrusion or sweep sketched on
-       Lower Ref. Level, or as CREATE_FAMILY_FREEFORM_SOLID (PROVEN) shapes,
+       Lower Ref. Level, or as CREATE_FAMILY_FREEFORM_SOLID (DRAFT) shapes,
        or have the modeller move Upper Ref. Level by hand to the real height
        first (family-creation Stage 3 D item 13 has the whole of it).
 
