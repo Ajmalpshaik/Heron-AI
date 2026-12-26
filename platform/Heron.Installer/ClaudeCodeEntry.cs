@@ -24,6 +24,12 @@ namespace Heron.Installer
         /// <summary>True when nothing was tried because a Claude was running.</summary>
         public bool ClaudeWasOpen { get; internal set; }
 
+        /// <summary>
+        /// True when an uninstall left Heron's entry behind, or may have. `Said`
+        /// then names what the person does about it, so it must reach them.
+        /// </summary>
+        public bool Left { get; internal set; }
+
         public string Said { get; internal set; }
     }
 
@@ -314,10 +320,59 @@ namespace Heron.Installer
         }
 
         /// <summary>
-        /// Take Heron out of Claude Code, if it points here. The sentence to
-        /// show. A file Windows will not open is said, as in Apply.
+        /// What a person types to take the entry out themselves - Claude Code's
+        /// own command, so it works while Claude is open too.
         /// </summary>
-        public static string Withdraw(string heronFolder)
+        public const string ByHand = "claude mcp remove " + ServerName + " -s user";
+
+        /// <summary>
+        /// Asked before an uninstall: the sentence when Claude must be closed
+        /// first, or null when it is not in the way - row 5b-2378. Reads only.
+        ///
+        /// ONLY WHEN HERON'S ENTRY IS THERE. Somebody who never ticked it has
+        /// nothing to lose, and is not asked to close anything. A settings file
+        /// that will not open is not in the way either: Withdraw says it after.
+        /// </summary>
+        public static string InTheWay(string heronFolder)
+        {
+            try
+            {
+                var path = SettingsPath();
+                return File.Exists(path)
+                    ? InTheWay(File.ReadAllText(path), heronFolder, RunningClaudes())
+                    : null;
+            }
+            catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
+            {
+                return null;
+            }
+        }
+
+        /// <summary>The rule itself, given the file's text and how many Claudes run.</summary>
+        public static string InTheWay(string json, string heronFolder, int runningClaudes)
+        {
+            if (runningClaudes <= 0) return null;
+
+            bool removed;
+            string why;
+            Remove(json, heronFolder, out removed, out why);
+            if (!removed) return null;
+
+            return "Close Claude first. Heron's entry in Claude Code can only be taken out while Claude " +
+                   "is closed, and Heron never closes Claude for you - a chat may be working." +
+                   Environment.NewLine + Environment.NewLine +
+                   "Close every Claude window, and Claude's icon by the clock if it is there, then try " +
+                   "again. Nothing was changed." + Environment.NewLine + Environment.NewLine +
+                   "If you cannot close it, take the entry out yourself in a terminal, then try again:" +
+                   Environment.NewLine + "    " + ByHand;
+        }
+
+        /// <summary>
+        /// Take Heron out of Claude Code, if it points here. Null when there
+        /// was nothing of Heron's to take. A file Windows will not open is
+        /// said, as in Apply.
+        /// </summary>
+        public static ClaudeStep Withdraw(string heronFolder)
         {
             try
             {
@@ -325,13 +380,19 @@ namespace Heron.Installer
             }
             catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
             {
-                return "Heron's entry in Claude Code may still be there: Windows would not let Heron read or " +
-                       "write Claude's settings, " + SettingsPath() + " (" + e.Message + "). Remove the " +
-                       "entry with: claude mcp remove " + ServerName + " -s user";
+                return LeftBehind(
+                    "Heron's entry in Claude Code may still be there: Windows would not let Heron read or " +
+                    "write Claude's settings, " + SettingsPath() + " (" + e.Message + "). Remove the " +
+                    "entry with: " + ByHand);
             }
         }
 
-        private static string TakenOut(string heronFolder)
+        private static ClaudeStep LeftBehind(string said)
+        {
+            return new ClaudeStep { Left = true, Said = said };
+        }
+
+        private static ClaudeStep TakenOut(string heronFolder)
         {
             var path = SettingsPath();
             if (!File.Exists(path)) return null;
@@ -340,19 +401,26 @@ namespace Heron.Installer
             string why;
             var before = File.ReadAllText(path);
             var after = Remove(before, heronFolder, out removed, out why);
-            if (after == null) return "Heron's entry in Claude Code was left: " + why;
+            if (after == null)
+                return LeftBehind("Heron's entry in Claude Code was left, if it has one: " + why +
+                                  " Remove the entry with: " + ByHand);
             if (!removed) return null;
 
             if (RunningClaudes() > 0)
             {
-                return "Heron's entry in Claude Code was left, because Claude is open. Close it and " +
-                       "remove the entry with: claude mcp remove " + ServerName + " -s user";
+                return LeftBehind(
+                    "Heron's entry in Claude Code was left, because Claude is open. Until it is taken " +
+                    "out, every new chat looks for a Heron that is gone. Remove the entry, in a " +
+                    "terminal, with: " + ByHand);
             }
 
             var backup = Backup(path);
             Replace(path, after);
-            return "Heron was taken out of Claude Code. Claude's settings as they were are kept at " +
-                   backup + ".";
+            return new ClaudeStep
+            {
+                Said = "Heron was taken out of Claude Code. Claude's settings as they were are kept at " +
+                       backup + ".",
+            };
         }
 
         // -----------------------------------------------------------------

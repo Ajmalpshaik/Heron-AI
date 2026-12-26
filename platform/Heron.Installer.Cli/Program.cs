@@ -110,10 +110,7 @@ namespace Heron.Installer.Cli
             }
             // NARROW, AND THE LIST IS ProductManifest.Load's OWN - D-52, "narrow
             // before you swallow". The first draft had one catch (Exception),
-            // and tests/test_csharp.py went red the same minute: it measured
-            // which kind of handler was commonest in this repository, and one
-            // more broad one tied the count. The suite was not touched (D-251
-            // retired it later, with the agent it tested).
+            // which hides a fault in Heron's own code behind a tidy sentence.
             //
             //   IOException                 the file is not there, or the read
             //                               failed. FileNotFoundException, which
@@ -156,15 +153,16 @@ namespace Heron.Installer.Cli
             // --list changes nothing, so it still lists, and says the same at
             // its end.
             var insideClaude = ClaudeAppCopy.Inside(new WindowsClaudeAppLook());
-            if (insideClaude && !asked.ListOnly)
+            if (insideClaude && !asked.ListOnly && !asked.CheckClaude)
             {
                 Console.Error.WriteLine(ClaudeAppCopy.Refusal);
                 return Refused;
             }
 
-            // TWO ACTIONS OF THEIR OWN - D-167. Each is used alone (Arguments
-            // refuses either beside a flag that would install or choose), so
+            // THREE ACTIONS OF THEIR OWN - D-167. Each is used alone (Arguments
+            // refuses each beside a flag that would install or choose), so
             // each ends here rather than threading through the install below.
+            if (asked.CheckClaude) return CheckClaude(root);
             if (asked.AddToClaude) return AddToClaude(root);
             if (asked.Uninstall) return Uninstall(asked, manifest, root);
 
@@ -369,6 +367,18 @@ namespace Heron.Installer.Cli
         }
 
         /// <summary>
+        /// --check-claude: ClaudeCodeEntry's answer, printed. It reads and
+        /// changes nothing. "Could not run, nothing changed", the house 3, when
+        /// Claude has to be closed first.
+        /// </summary>
+        private static int CheckClaude(string root)
+        {
+            var close = ClaudeCodeEntry.InTheWay(root);
+            Console.Out.WriteLine(close ?? "Claude is not in the way of an uninstall.");
+            return close == null ? Done : CouldNotRun;
+        }
+
+        /// <summary>
         /// --uninstall: every Heron product off every Revit release it is on,
         /// then Heron's entry out of Claude Code if it points at this folder.
         ///
@@ -450,8 +460,13 @@ namespace Heron.Installer.Cli
             // an entry taken away from one is a Heron the chat cannot reach.
             if (!report.Abandoned && report.Failed == 0)
             {
+                // LEFT BEHIND GOES TO THE ERROR STREAM, the exit code staying 0:
+                // the add-ins are off, which is what was asked. The Setup's
+                // uninstaller shows whatever arrives there (row 5b-2378) -
+                // until then this sentence was printed to nobody and the
+                // program folder deleted under the entry.
                 var claude = ClaudeCodeEntry.Withdraw(root);
-                if (claude != null) Console.Out.WriteLine(claude);
+                if (claude != null) (claude.Left ? Console.Error : Console.Out).WriteLine(claude.Said);
             }
 
             if (report.Abandoned) return CouldNotRun;
@@ -531,9 +546,8 @@ namespace Heron.Installer.Cli
             //
             // It caught Exception and argued for it: the install is finished,
             // so any fault in fetching news must lose to the install having
-            // worked. tests/test_csharp.py went red on the handler balance -
-            // the fourth time on this branch - and reading ReleaseDownload
-            // showed the argument was false as well as over-broad.
+            // worked. Reading ReleaseDownload showed the argument was false
+            // as well as over-broad.
             //
             // Manifest(out why) does not throw for a network failure. Get()
             // maps every one of them to a FetchProblem and returns null with a

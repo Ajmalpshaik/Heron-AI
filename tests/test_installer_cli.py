@@ -151,6 +151,13 @@ def main():
     check("--uninstall takes every Heron product off every Revit it is on, so it" in args,
           "Arguments refuses --uninstall beside any flag that would choose")
 
+    # ASKED BEFORE AN UNINSTALL, SO IT MAY ONLY LOOK - row 5b-2378.
+    found = re.search(r"private static int CheckClaude\(.*?(?=\n        (?:///|private static))", plain, re.S)
+    look = found.group(0) if found else ""
+    check("ClaudeCodeEntry.InTheWay(root)" in look and "Withdraw" not in look and "Apply" not in look
+          and "Done : CouldNotRun" in look,
+          "--check-claude only asks, and answers 3 when Claude must be closed first")
+
     print()
     print("  it holds no rules")
     check("InstallerScreen.Build" in entry,

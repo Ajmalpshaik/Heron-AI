@@ -7,9 +7,12 @@
 
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
+using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 
@@ -59,6 +62,9 @@ namespace Heron.Installer.App
         private readonly Button _remove;      // null unless drawn - see OnRemove
         private readonly TextBlock _report;
         private readonly TextBlock _closeRevitFirst;
+        private readonly ScrollViewer _scroll;
+        private bool _closed;
+        private bool _windowsIsEnding;
 
         /// <summary>
         /// Raised when Install is pressed, with what to install, where, and
@@ -100,7 +106,7 @@ namespace Heron.Installer.App
             FontFamily = new FontFamily("Segoe UI");
             Icon = Picture("Heron.ico");
 
-            var page = new StackPanel { Margin = new Thickness(22, 16, 22, 20) };
+            var page = new StackPanel { Margin = new Thickness(22, 16, 22, 0) };
             page.Children.Add(Masthead(version));
 
             page.Children.Add(Heading("Revit versions found on this PC"));
@@ -195,7 +201,7 @@ namespace Heron.Installer.App
             {
                 Orientation = Orientation.Horizontal,
                 HorizontalAlignment = HorizontalAlignment.Right,
-                Margin = new Thickness(0, 18, 0, 0),
+                Margin = new Thickness(22, 18, 22, 20),
             };
 
             // REMOVE HERON, quiet like Close - only with no tick boxes, and
@@ -219,13 +225,133 @@ namespace Heron.Installer.App
 
             buttons.Children.Add(_install);
             buttons.Children.Add(close);
-            page.Children.Add(buttons);
 
-            Content = new ScrollViewer
+            // THE BUTTONS STAY PUT AND THE PAGE SCROLLS ABOVE THEM - row
+            // 5b-2379. Inside the page, a report longer than the screen took
+            // Close and Install down with it.
+            _scroll = new ScrollViewer
             {
                 VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
                 Content = page,
             };
+            var frame = new DockPanel();
+            DockPanel.SetDock(buttons, Dock.Bottom);
+            frame.Children.Add(buttons);
+            frame.Children.Add(_scroll);
+            Content = frame;
+
+            Loaded += delegate { KeepInside(); };
+            SizeChanged += delegate { KeepInside(); };
+            Closed += delegate { _closed = true; };
+        }
+
+        /// <summary>
+        /// The engine is about to touch the first file - its OnStarting. False
+        /// when the window has already gone: he closed it while it was waiting,
+        /// so the run must not begin.
+        /// </summary>
+        public bool Started(bool onlyRemoving)
+        {
+            if (_closed) return false;
+            _screen.RunStarted(onlyRemoving);
+            _report.Text = _screen.WorkingLine;
+            return true;
+        }
+
+        /// <summary>Everything the press asked for is over, the report included.</summary>
+        public void Finished()
+        {
+            _screen.RunEnded();
+        }
+
+        /// <summary>
+        /// Windows is shutting down or signing out. No question then: nobody
+        /// may be there, and a window that waits for an answer holds Windows up.
+        /// </summary>
+        public void WindowsIsEnding()
+        {
+            _windowsIsEnding = true;
+        }
+
+        /// <summary>
+        /// ONE QUESTION BEFORE A RUN IS CUT SHORT - Close, the X and Alt+F4
+        /// alike. Whether there is one, and its words, are InstallerScreen's;
+        /// while the window only waits for Revit there is none. Yes closes it.
+        /// </summary>
+        protected override void OnClosing(CancelEventArgs e)
+        {
+            var question = _windowsIsEnding ? null : _screen.StopQuestion;
+            if (question != null)
+            {
+                e.Cancel = MessageBox.Show(this, question, "Heron Installer",
+                                           MessageBoxButton.YesNo,
+                                           MessageBoxImage.Warning,
+                                           MessageBoxResult.No) != MessageBoxResult.Yes;
+            }
+            base.OnClosing(e);
+        }
+
+        // ------------------------------------------------------------ screen
+
+        /// <summary>
+        /// Never taller than the screen it is on, and all of it on that screen.
+        /// It was placed once and then grew downward with its report, so the
+        /// buttons could end past the edge - row 5b-2379. Where the top goes is
+        /// InstallerScreen.TopInside's; this reads the screen and moves it.
+        /// </summary>
+        private void KeepInside()
+        {
+            if (!IsLoaded || WindowState != WindowState.Normal) return;
+            var work = WorkArea();
+            if (MaxHeight != work.Height) MaxHeight = work.Height;
+            var top = InstallerScreen.TopInside(Top, Math.Min(ActualHeight, work.Height),
+                                                work.Top, work.Bottom);
+            if (top != Top) Top = top;
+        }
+
+        [StructLayout(LayoutKind.Sequential)]
+        private struct Box
+        {
+            public int Left, Top, Right, Bottom;
+        }
+
+        [StructLayout(LayoutKind.Sequential)]
+        private struct MonitorInfo
+        {
+            public int Size;
+            public Box All;
+            public Box Work;
+            public int Flags;
+        }
+
+        [DllImport("user32.dll")]
+        private static extern IntPtr MonitorFromWindow(IntPtr window, int otherwise);
+
+        [DllImport("user32.dll", EntryPoint = "GetMonitorInfoW")]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        private static extern bool GetMonitorInfo(IntPtr monitor, ref MonitorInfo screen);
+
+        /// <summary>
+        /// The part of the screen THIS window is on that no taskbar covers, in
+        /// the window's own units - 200 per cent halves it. The main screen's
+        /// when Windows will not say. The add-in's Settings window reads it the
+        /// same way; this project may not reference the add-in.
+        /// </summary>
+        private Rect WorkArea()
+        {
+            const int Nearest = 2;                               // MONITOR_DEFAULTTONEAREST
+            var handle = new WindowInteropHelper(this).Handle;
+            var source = PresentationSource.FromVisual(this);
+            if (handle == IntPtr.Zero || source == null || source.CompositionTarget == null)
+                return SystemParameters.WorkArea;
+
+            var screen = new MonitorInfo { Size = Marshal.SizeOf(typeof(MonitorInfo)) };
+            if (!GetMonitorInfo(MonitorFromWindow(handle, Nearest), ref screen))
+                return SystemParameters.WorkArea;
+
+            var toUnits = source.CompositionTarget.TransformFromDevice;
+            return new Rect(toUnits.Transform(new Point(screen.Work.Left, screen.Work.Top)),
+                            toUnits.Transform(new Point(screen.Work.Right, screen.Work.Bottom)));
         }
 
         /// <summary>
@@ -262,6 +388,7 @@ namespace Heron.Installer.App
             _report.Text = string.IsNullOrEmpty(_report.Text)
                 ? line
                 : _report.Text + Environment.NewLine + Environment.NewLine + line;
+            _scroll.ScrollToEnd();
         }
 
         /// <summary>
@@ -284,6 +411,10 @@ namespace Heron.Installer.App
             _report.Text = lines.Count == 0
                 ? "Nothing was installed."
                 : string.Join(Environment.NewLine, lines.ToArray());
+
+            // THE REPORT IS THE LAST THING ON THE PAGE, so on a page longer
+            // than the screen it is the part that would be out of sight.
+            _scroll.ScrollToEnd();
 
             // PUT THE BUTTON BACK. An install that failed - a bad download,
             // a folder something still had open - is one the user should be

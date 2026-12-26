@@ -160,9 +160,16 @@ Your Heron settings and history stay.
 
 ## 6. Removing Heron
 
-**Settings › Apps › Installed apps › Heron AI › Uninstall**, with Revit closed. It first names every
-Revit year Heron is in and asks; then it takes the add-in out of each one, removes Heron's folder and
+**Settings › Apps › Installed apps › Heron AI › Uninstall**, with Revit and Claude closed. It first names
+every Revit year Heron is in and asks; then it takes the add-in out of each one, removes Heron's folder and
 the Claude Code entry it added. Your own Heron settings and history (`%USERPROFILE%\.heron`) stay.
+
+- **It says *"Close Claude first"*.** Claude keeps its settings in use, so Heron's entry can only come out
+  while Claude is closed. Close it and uninstall again; nothing was changed. If you cannot close it, run
+  `claude mcp remove heron -s user` in a terminal, then uninstall.
+- **It says *"Heron AI is still on this PC"*.** One Revit year could not be cleared, so Heron's folder and
+  the uninstaller stay. Close Revit and uninstall again. If it stops at the same place, run Heron's Setup
+  first, then uninstall.
 
 **Heron Installer › Remove Heron** takes Heron out of Revit only, and leaves the folder and the Claude
 Code entry until you uninstall from Installed apps.
