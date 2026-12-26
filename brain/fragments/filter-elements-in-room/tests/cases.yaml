@@ -34,7 +34,20 @@ positive:
       every accessory in plan of the space counted in it, the same ones
       COUNT_BY_SPATIAL_CONTAINER puts in that space
 
+  # VERSION 4 (2026-12-26, row 5b-2342). NOT RUN in Revit.
+  - given: >
+      (version 4) three air terminals and a full circle model line in one room,
+      and a second full circle outside it
+    expect: >
+      the terminals and the first circle in elements, the second in outside.
+      Version 3 stopped on the circle and gave no answer at all
+
 negative:
+  # VERSION 4 (2026-12-26, row 5b-2342). NOT RUN in Revit.
+  - given: (version 4) an element whose test at the room's mid-height Revit refuses
+    expect: >
+      it is in noPoint, never in outside - not tested is not "not in this room"
+
   # VERSION 3. NOT RUN - Group SC.
   - given: >
       the same room, and an air terminal in plan of it on the storey ABOVE -

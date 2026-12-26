@@ -52,6 +52,11 @@
 // phase cannot be read; a room in another model; a From and To Revit will not
 // give - the door or window keeps the point test, and its line says why.
 // Every other element keeps the point test.
+//
+// VERSION 4 (2026-12-26, row 5b-2342, issue #2122): a full circle has no middle
+// to its line and version 3 stopped on it, so one such element lost the whole
+// answer; it is placed by its centre now. And an element whose ceiling-void test
+// Revit refuses is in `noPoint` - not known - never `outside`.
 
 var inside = new List<Element>();
 var outside = new List<ElementId>();
@@ -202,7 +207,9 @@ foreach (var element in elements)
         var atCurve = element.Location as LocationCurve;
         if (atCurve != null && atCurve.Curve != null)
         {
-            point = atCurve.Curve.Evaluate(0.5, true);
+            if (atCurve.Curve.IsBound) point = atCurve.Curve.Evaluate(0.5, true);
+            else if (atCurve.Curve is Arc) point = ((Arc)atCurve.Curve).Center;
+            else if (atCurve.Curve is Ellipse) point = ((Ellipse)atCurve.Curve).Center;
         }
     }
 
@@ -249,7 +256,7 @@ foreach (var element in elements)
                     inPlan = asRoom != null ? asRoom.IsPointInRoom(atFloor) : asSpace.IsPointInSpace(atFloor);
                 }
             }
-            catch (Exception) { inPlan = false; }
+            catch (Exception) { noPoint.Add(element.Id); continue; }
             if (inPlan)
             {
                 within = true;
