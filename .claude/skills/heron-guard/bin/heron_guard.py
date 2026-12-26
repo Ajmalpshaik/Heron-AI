@@ -154,6 +154,7 @@ the Heron folder on the modeller's own PC loads it, and the switch rules are for
 that session as much as for a developer's.
 """
 
+import fnmatch
 import json
 import os
 import re
@@ -422,12 +423,16 @@ def switch_check(payload):
 SEALED_NAME = "heron-switches.sealed"
 # The ways a line says %LOCALAPPDATA%, and that a path ends where it stands.
 _LOCAL = (r"(?:appdata/local|(?:[$%!]\{?|env:)localappdata[%!}]*|localapplicationdata\)*)")
-_ENDS = r"/?\.?(?=$|[\s;|&)}*?,>])"
+_ENDS = r"/?\.?(?=$|[\s;|&)}*?,>{])"
 NAMES_SEALED = re.compile(
     r"heron-switches(?:\.sealed|\.?[*?])|/heron/state(?![\w-])|" + _LOCAL + "/heron" + _ENDS, re.I)
 # Heron put INTO the folder above it - `cp -r kept/Heron ~/AppData/Local/` -
-# names both in one command. A variable being set is no place.
+# names both in one command; `cd ~/AppData/Local && rm -rf Heron` in two, where
+# only Heron as a word of its own counts. A variable being set is no place.
 _ABOVE_IT = re.compile(_LOCAL + _ENDS + r"(?!\s*=[^=])", re.I)
+_HERON = re.compile(r"(?<![\w-])heron(?![\w-])", re.I)
+# A pattern for what is in that folder: ~/AppData/Local/Her*
+_PATTERN = re.compile(_LOCAL + r"/([^\s/;|&)},>]*[*?\[][^\s/;|&)},>]*)", re.I)
 _QUOTING = re.compile("[\"'`^]")
 _SLASHES = re.compile(r"[\\/]+(?:\.[\\/]+)*")
 # NOTHING HERE CAN WRITE, DELETE OR RUN ANOTHER PROGRAM, whatever its options -
@@ -481,8 +486,10 @@ def names_sealed(line):
     read with its quotes out and its slashes made one, as a shell reads them.
     """
     line = _SLASHES.sub("/", _QUOTING.sub("", line))
-    return bool(NAMES_SEALED.search(line)) or any(
-        "heron" in one.lower() and _ABOVE_IT.search(one) for one in re.split(r"[|;&\r\n]+", line))
+    return (bool(NAMES_SEALED.search(line))
+            or bool(_HERON.search(line) and _ABOVE_IT.search(line))
+            or any("heron" in one.lower() and _ABOVE_IT.search(one) for one in re.split(r"[|;&\r\n]+", line))
+            or any(fnmatch.fnmatchcase("heron", one.lower()) for one in _PATTERN.findall(line)))
 
 
 def _commands(line, shell):

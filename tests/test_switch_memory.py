@@ -669,6 +669,15 @@ def what_cannot():
     first = [line.strip() for line in arm.splitlines() if line.strip().endswith(";")][:1]
     check(first == ["HeronPermissions.ChatRan(operation);"],
           "and every job a chat has run is counted first of all, before any of its code: %s" % first)
+    dispatcher = code(read(os.path.join(ADDIN, "RevitDispatcher.cs")))
+    order = [dispatcher.find(one) for one in ('"unknown_op", HeronOperationRegistry.Unknown(op)', "_modellerBeingAsked) == 1",
+                                              "_queue.Enqueue(job)", "HeronRunGuard.Arm(")]
+    counts = [os.path.basename(path) for path in sources(os.path.join(ROOT, "revit"), ".cs")
+              if "HeronPermissions.ChatRan(" in code(read(path))]
+    check(-1 not in order and order == sorted(order) and dispatcher.count("HeronRunGuard.Arm(") == 1
+          and counts == ["HeronRunGuard.cs"],
+          "and only there: a name Heron does not know, and a change sent while a box is open, are refused before "
+          "the queue and do not count (D-253 item 3): %s %s" % (order, counts))
 
 
 def what_is_said():
