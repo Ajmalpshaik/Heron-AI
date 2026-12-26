@@ -10,14 +10,13 @@ an independent review, and they are merged one after another. The round's pull r
 `session-20261226`, which says at any time what is in main and what is open:
 `gh pr list --label session-20261226 --state all`.
 
-**In main, when this was written on 2026-12-26:** #2232 to #2248, #2260, #2268 to #2270, #2280, #2281 and #2283 to #2285. #2282 is in main
+**In main, when this was written on 2026-12-27:** #2232 to #2248, #2260, #2268 to #2270, #2280, #2281, #2283 to #2285 and #2287. #2282 is in main
 too and does not carry the label.
 
 **Running then, each on its branch `session/<name>-20261226`**
 
 | Part | What | Where |
 |---|---|---|
-| LEFT | small leftovers, retired jobs archived | [#2287](https://github.com/Ajmalpshaik/Heron-AI/pull/2287) |
 | READERS | a list read from another open file of the same name is refused | [#2286](https://github.com/Ajmalpshaik/Heron-AI/pull/2286) |
 | ENGINE | how the add-in counts, waits and names what stopped a job | no pull request yet |
 | CARDS5 | the rest of [row 5b-2360](../../fragment-issues/row-5b-2360.md) | no pull request yet |
