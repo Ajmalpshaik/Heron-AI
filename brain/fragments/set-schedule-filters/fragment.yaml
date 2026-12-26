@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-SCH-026
 heron-step: 14
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,11 @@ semantic-identity: "filter this schedule down to the rows that match, without to
 kind: action
 domain: revit.schedules
 capability: SET_SCHEDULE_FILTERS
-version: 2
+# VERSION 3 (2026-12-26) - A SCHEDULE GIVEN TWICE IS FILTERED ONCE, and back
+# to DRAFT (issue #2121). Itself and its placement on a sheet, or two
+# placements, were worked through twice: the count said two, and filterAction
+# add put the same rule on the schedule a second time.
+version: 3
 source: OFFICIAL
 risk: MODIFY
 
@@ -218,6 +222,12 @@ contract:
       # the write, numbered, on one line. Empty when nothing was written.
       role: result
       type: string
+
+proof-held: >
+  the proof below is version 2's and is kept as the record. Version 3 works
+  through a schedule once however often it is handed in, so its C# moved. It is
+  DRAFT until an add on a schedule placed on two sheets is seen to leave one new
+  rule in Revit - issue #2121 (D-30).
 
 proof:
   date: '2026-10-22'
