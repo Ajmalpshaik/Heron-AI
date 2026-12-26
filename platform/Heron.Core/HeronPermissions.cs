@@ -6,6 +6,7 @@
 // See docs/29-metadata-standard.md
 
 using System;
+using System.Collections.Generic;
 
 namespace Heron.Core
 {
@@ -112,7 +113,10 @@ namespace Heron.Core
     ///     the Settings window's own commands call, after a person pressed ON
     ///     and answered the question;
     ///   - all three are OFF whenever Revit starts, because a static field
-    ///     starts false - the owner's choice, D-166 item 2;
+    ///     starts false - the owner's choice, D-166 item 2. Since D-253 a
+    ///     modeller may turn on "Remember my switches" there, and then the
+    ///     press on the ribbon that connects Heron brings them back
+    ///     (BringBack below). They are off until that press;
     ///   - each Revit holds its own: Changes on in 2024 is not on in 2027;
     ///   - no request sets one, and no file does. HeronConfig does not declare
     ///     the three keys, so a line naming one is ignored as unknown;
@@ -165,6 +169,14 @@ namespace Heron.Core
         private static bool _changes;
         private static bool _admin;
         private static bool _publish;
+
+        // SETTLED IN THIS REVIT - D-253. True once the modeller pressed the
+        // switch here, or a press of the Heron button brought it back. What a
+        // person set in this Revit is never overwritten by what was saved.
+        private static bool _changesSettled;
+        private static bool _adminSettled;
+        private static bool _publishSettled;
+        private static bool _asksSettled;
 
         /// <summary>
         /// THE ADMINISTRATOR'S CEILING - D-166 layer 3. Who may turn each
@@ -553,7 +565,9 @@ namespace Heron.Core
         /// Whether Revit shows its own two boxes - D-197, the Ask to Delete
         /// switch in Heron's Settings: D-142's "Delete N elements?" before a
         /// kept change that deletes, and D-119's Keep or Discard before a DRAFT
-        /// fragment's one run is kept. ON whenever Revit starts.
+        /// fragment's one run is kept. ON whenever Revit starts; since D-253
+        /// it goes back off at the modeller's own press of the Heron button
+        /// when he left it off with Remember my switches on.
         ///
         /// OFF, NEITHER BOX IS SHOWN: a kept change that deletes is kept as it
         /// ran, and a DRAFT's one run is kept with nobody asked. The chat's
@@ -575,6 +589,7 @@ namespace Heron.Core
         public static bool SetAsksInRevit(bool asks)
         {
             lock (SwitchLock) _asksInRevit = asks;
+            lock (SwitchLock) _asksSettled = true;
             return asks;
         }
 
@@ -602,6 +617,7 @@ namespace Heron.Core
             // Held off by the administrator's ceiling, ON is not taken.
             if (enabled && !CurrentPolicy().AllowsChanges) enabled = false;
             lock (SwitchLock) _changes = enabled;
+            lock (SwitchLock) _changesSettled = true;
             return enabled;
         }
 
@@ -613,6 +629,7 @@ namespace Heron.Core
         {
             if (enabled && !CurrentPolicy().AllowsAdmin) enabled = false;
             lock (SwitchLock) _admin = enabled;
+            lock (SwitchLock) _adminSettled = true;
             return enabled;
         }
 
@@ -624,7 +641,61 @@ namespace Heron.Core
         {
             if (enabled && !CurrentPolicy().AllowsPublish) enabled = false;
             lock (SwitchLock) _publish = enabled;
+            lock (SwitchLock) _publishSettled = true;
             return enabled;
+        }
+
+        /// <summary>
+        /// The four switches Revit forgets, as this Revit holds them now, with
+        /// the administrator's ceiling already applied - what "Remember my
+        /// switches" saves (D-253). Ask to Keep and the Companion are in
+        /// heron.config and need no remembering.
+        /// </summary>
+        public static HeronRememberedSwitches Remembered()
+        {
+            var now = Switches();
+            return HeronRememberedSwitches.Of(now.Changes, now.Admin, now.Publish, AsksInRevit());
+        }
+
+        /// <summary>
+        /// Gives this Revit the switches a modeller asked Heron to remember -
+        /// D-253 - and says which of them moved.
+        ///
+        /// REACHED ONLY FROM HeronSwitchMemory.BringBack, which only
+        /// ConnectCommand calls: the modeller's own press on the ribbon. Never
+        /// at start-up, never from the wire, a chat or a file that changed
+        /// (Golden Rule 19).
+        ///
+        /// THREE THINGS IT NEVER DOES. It never turns on what the
+        /// administrator's ceiling holds off. It never touches a switch the
+        /// modeller already set in this Revit, on or off. And it never turns a
+        /// switch OFF that is on, or Ask to Delete ON that is off - an
+        /// untouched switch is on its safe side already.
+        ///
+        /// ONE LOOK AT THE CEILING, ONE LOCK, so no request sees half of it.
+        /// </summary>
+        internal static HeronSwitchesBack BringBack(HeronRememberedSwitches saved)
+        {
+            var back = new HeronSwitchesBack();
+            if (saved == null) return back;
+
+            var policy = CurrentPolicy();
+            lock (SwitchLock)
+            {
+                if (saved.Changes && !policy.AllowsChanges) back.Held.Add("Changes");
+                else if (saved.Changes && !_changesSettled) { _changes = true; back.On.Add("Changes"); }
+
+                if (saved.Admin && !policy.AllowsAdmin) back.Held.Add("Admin");
+                else if (saved.Admin && !_adminSettled) { _admin = true; back.On.Add("Admin"); }
+
+                if (saved.Publish && !policy.AllowsPublish) back.Held.Add("Publish");
+                else if (saved.Publish && !_publishSettled) { _publish = true; back.On.Add("Publish"); }
+
+                if (!saved.AsksToDelete && !_asksSettled) { _asksInRevit = false; back.AskToDeleteOff = true; }
+
+                _changesSettled = _adminSettled = _publishSettled = _asksSettled = true;
+            }
+            return back;
         }
 
         /// <summary>
@@ -654,6 +725,40 @@ namespace Heron.Core
             config.Set(key, enabled ? "true" : "false");
             config.Save();
             return enabled;
+        }
+    }
+
+    /// <summary>
+    /// What HeronPermissions.BringBack did, and the sentence that says so.
+    /// The sentence is a safety control, not a courtesy: it is how a modeller
+    /// notices a switch come on that he never left on (D-253).
+    /// </summary>
+    internal sealed class HeronSwitchesBack
+    {
+        internal readonly List<string> On = new List<string>();
+        internal readonly List<string> Held = new List<string>();
+        internal bool AskToDeleteOff;
+
+        /// <summary>Null when nothing moved and nothing was held off.</summary>
+        internal string Sentence()
+        {
+            var said = new List<string>();
+            if (On.Count > 0)
+                said.Add("Turned on, as you left " + (On.Count == 1 ? "it" : "them") + ": " + And(On) + ".");
+            if (AskToDeleteOff)
+                said.Add("Ask to Delete is off, as you left it, so Revit shows no Delete box.");
+            if (Held.Count > 0)
+                said.Add(And(Held) + (Held.Count == 1 ? " stays" : " stay") + " off: held off on this PC "
+                         + "by a Windows policy, whatever was saved.");
+            return said.Count == 0 ? null : string.Join(" ", said);
+        }
+
+        private static string And(IList<string> names)
+        {
+            var text = names[0];
+            for (var i = 1; i < names.Count; i++)
+                text += (i == names.Count - 1 ? " and " : ", ") + names[i];
+            return text;
         }
     }
 

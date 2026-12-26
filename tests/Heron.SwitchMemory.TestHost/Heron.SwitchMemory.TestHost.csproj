@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Runs "Remember my switches" (D-253) as a Revit would: one process is one
+    Revit, so "off when Revit starts" is a fresh process and not a reset hook.
+
+    A project reference on Heron.Core, as Heron.Kernel.TestHost has and for its
+    reason: the kernel references no Revit, so the honest thing is to run the
+    assembly the add-in loads.
+
+    Every file it touches is one it is handed on its command line, in a
+    temporary folder. It never asks HeronPaths for a file and never reads the
+    signed-in user's own.
+
+        Run by tests/test_switch_memory.py, which builds it.
+  -->
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>$(HeronTfm)</TargetFramework>
+    <RootNamespace>Heron.SwitchMemory.TestHost</RootNamespace>
+    <AssemblyName>Heron.SwitchMemory.TestHost</AssemblyName>
+    <LangVersion>latest</LangVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\platform\Heron.Core\Heron.Core.csproj" />
+  </ItemGroup>
+
+</Project>

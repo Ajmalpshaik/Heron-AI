@@ -192,6 +192,25 @@ namespace Heron.Core
         public static string Runs { get { return Ensure(Path.Combine(Derived, "runs")); } }
 
         /// <summary>
+        /// DERIVED - the switches a modeller asked Heron to remember, sealed for
+        /// his Windows user (HeronSwitchMemory, D-253). There only while
+        /// Remember my switches is on.
+        ///
+        /// DERIVED, NOT DATA, for two reasons. DATA roams: a permission given
+        /// on one PC must not arrive on another. And deleting DERIVED must
+        /// always be a valid recovery - here it only turns the memory off, so
+        /// each Revit starts with its switches as if it had never been on.
+        ///
+        /// THE FOLDER IS NOT MADE BY ASKING. Heron looks here at every press
+        /// of its button, and somebody who never turned the memory on gets no
+        /// new folder for it. The write makes it.
+        /// </summary>
+        public static string RememberedSwitches
+        {
+            get { return Path.Combine(Derived, "state", "heron-switches.sealed"); }
+        }
+
+        /// <summary>
         /// PRODUCT - where Revit scans for add-in manifests, for one release:
         /// %APPDATA%\Autodesk\Revit\Addins\&lt;release&gt;. Heron's add-in folder and
         /// its .addin manifest are installed inside it.
