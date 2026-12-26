@@ -719,7 +719,7 @@ utterances:
   - select all air terminals
   - pick all the diffusers and grilles in the model
   - highlight every duct fitting
-  # ADDED 2026-12-27 (issue #956, row 5b-2174): picking air terminals reached
+  # ADDED 2026-12-27 (issue #956, row 5b-1924): picking air terminals reached
   # SET_AIR_TERMINAL_FLOW, a write, whose own words said "air terminal" twice.
   - pick every air terminal
   - highlight all the supply air terminals

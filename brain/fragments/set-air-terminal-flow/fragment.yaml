@@ -162,7 +162,7 @@ compatibility-note: >
 #   "size the ducts from the flows"                -> AUTO_SIZE_MEP
 
 utterances:
-  # SHORTENED 2026-12-27 (issue #956, row 5b-2174): "air terminal" in both lines
+  # SHORTENED 2026-12-27 (issue #956, row 5b-1924): "air terminal" in both lines
   # brought "pick all the air terminals" here, a write. The longer sentences
   # still reach this card, measured.
   - set the flow on these terminals
