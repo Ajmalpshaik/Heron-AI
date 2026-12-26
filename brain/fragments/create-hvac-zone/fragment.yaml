@@ -29,14 +29,13 @@ purpose: >
   Creates an HVAC Zone on a level and adds existing MEP Spaces to it - the
   grouping layer above Spaces that the load and airflow work depends on.
 
-  **REVIT 2027 REMOVES THIS FROM THE API ALTOGETHER, AND THE FRAGMENT SAYS SO
-  RATHER THAN FAILING TO COMPILE.** Both the zone-creation call and
-  `Zone.AddSpaces` are gone from 2027's own assembly - checked there, not
-  assumed. So both are reached BY NAME, which keeps ONE source compiling on all
-  eight releases, working on 2020 through 2026, and reporting a plain reason on
-  2027 where the only route left is the Revit interface. Naming either call
-  directly would break the 2027 build, and a try/catch does not help: it never
-  gets to run.
+  **ON REVIT 2027 THIS MAKES NOTHING AND SAYS SO.** Both the zone-creation call
+  it uses and `Zone.AddSpaces` are gone from 2027's own assembly - checked
+  there, not assumed. So both are reached BY NAME, which keeps ONE source
+  compiling on all eight releases, working on 2020 through 2026, and reporting a
+  plain reason on 2027. Revit 2027 has a newer call that makes a zone from
+  spaces; it needs a zone type, which this does not ask for, so it is not used
+  here, and on 2027 the zone is made by hand in Revit.
 
   **A SPACE CAN BELONG TO ONLY ONE ZONE, AND REVIT MOVES IT WITHOUT ASKING.** A
   space already in another zone silently LEAVES that zone when added here. That

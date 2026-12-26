@@ -487,7 +487,7 @@ note: >
 
   Rewritten 2026-11-28 on the owner's standard for a job method, and served
   in stages, the step numbers 0 to 7 kept. Corrected then from the cards: the
-  return, SET_PARAMETER_VALUES_BY_ID, is PROVEN at version 11 (proof
+  return, SET_PARAMETER_VALUES_BY_ID, was proved at version 11 (proof
   2026-11-24, Revit 2024, by key - `csvMode false` - so still no csvPath run
   on record); the paragraph on versions 8 to 10 each waiting DRAFT is
   replaced by that. Version 11 turns a tick box given another word down while

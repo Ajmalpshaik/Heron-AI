@@ -18,7 +18,7 @@ semantic-identity: "cut one element with another, or take the cut away again - R
 # CREATE_OPENING - none of which cuts one project element with another.
 #
 # LOOK-ALIKES, KEPT SEPARATE (heron-duplicate-checker's method, 2026-11-02):
-#   JOIN_GEOMETRY (DRAFT)      Join Geometry - two elements share their overlap
+#   JOIN_GEOMETRY              Join Geometry - two elements share their overlap
 #                              and one gives way. A cut takes one element's
 #                              shape out of another and is a different Revit
 #                              command with a different utility; widening the
@@ -26,8 +26,8 @@ semantic-identity: "cut one element with another, or take the cut away again - R
 #   COMBINE_FAMILY_FORMS       the Family Editor's Cut and Join, by a
 #     (PROVEN)                 combination. This one is the project's - the
 #                              solid-cut utility refuses an ordinary family.
-#   COPE_FRAMING (PROVEN)      the steel coping cut of a beam end by columns.
-#   CREATE_OPENING (DRAFT)     makes a new opening element; this one cuts with
+#   COPE_FRAMING               the steel coping cut of a beam end by columns.
+#   CREATE_OPENING             makes a new opening element; this one cuts with
 #                              an element already there.
 #
 # WHICH ELEMENT CUTS WHICH IS NEVER GUESSED. The cutter is `cutter`, named the

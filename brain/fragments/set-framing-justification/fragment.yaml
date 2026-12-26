@@ -30,7 +30,7 @@ semantic-identity: "beam and brace justification - where structural framing sits
 #     (PROVEN)                 cannot read a choice back in Revit's words, nor
 #                              pick Start / End or the uniform value by the
 #                              member's own yz Justification.
-#   SET_ELEMENT_LEVEL (PROVEN) moves an element to another reference level
+#   SET_ELEMENT_LEVEL          moves an element to another reference level
 #                              without moving it; this sets the offsets from
 #                              the level it already has.
 #

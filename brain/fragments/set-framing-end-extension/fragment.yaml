@@ -22,9 +22,9 @@ semantic-identity: "set how far these beams extend past, or stop short of, their
 #                              if the modeller names it - it cannot choose the
 #                              end from what the beam meets, and the modeller's
 #                              words name an end and a column, not a parameter.
-#   COPE_FRAMING (PROVEN)      the coping cut round a column or beam - a cut in
+#   COPE_FRAMING               the coping cut round a column or beam - a cut in
 #                              the beam's shape, not its length.
-#   DISALLOW_JOIN (PROVEN)     whether a beam end joins at all. Never touched
+#   DISALLOW_JOIN              whether a beam end joins at all. Never touched
 #                              here: a cutback at an end that is not joined is
 #                              refused in words, not made possible.
 #   TRIM_EXTEND_ELEMENTS       moves the location line's ends to meet; this

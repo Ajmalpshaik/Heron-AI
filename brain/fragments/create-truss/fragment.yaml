@@ -17,7 +17,7 @@ semantic-identity: "place a truss of a named type along each of these lines on a
 # CREATE_GRID, ADD_DATUM_LEADERS, CREATE_EDGE_SWEEPS and PLACE_HOSTED_FAMILY
 # behind them. None makes a truss.
 #
-# A NEW CAPABILITY, NOT A WIDENING. PLACE_LINE_BASED_FAMILY is PROVEN and lays
+# A NEW CAPABILITY, NOT A WIDENING. PLACE_LINE_BASED_FAMILY lays
 # a beam or a brace along a line with NewFamilyInstance and a StructuralType; a
 # truss is not a family instance - it is made by Truss.Create on a sketch plane
 # and owns the chord and web members it generates - so widening that card would

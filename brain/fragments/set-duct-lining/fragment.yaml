@@ -25,8 +25,8 @@ semantic-identity: "add, change or remove the internal lining of these ducts, du
 # insulation-only and replaces by delete-and-create; widening it to lining
 # would change its job and make its proof stale, and nothing here touches it.
 #
-# A NEW CAPABILITY, NOT A WIDENING. SET_MEP_INSULATION (PROVEN) and
-# REMOVE_MEP_INSULATION (DRAFT) act on insulation only and each says so; a
+# A NEW CAPABILITY, NOT A WIDENING. SET_MEP_INSULATION and
+# REMOVE_MEP_INSULATION act on insulation only and each says so; a
 # lining handed to the remove is named and left. This is the lining job they
 # both point at.
 #

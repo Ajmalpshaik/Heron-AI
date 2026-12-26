@@ -20,7 +20,7 @@ semantic-identity: "change these fabrication parts to another loaded service, or
 # CONVERT_TO_FABRICATION turns DESIGN ducts and pipes into fabrication parts
 # of a service; this changes parts that are ALREADY fabrication to another
 # service - Revit keeps the two apart, Design to Fabrication and Change
-# Service, by different calls. SET_MEP_SIZE (PROVEN) sets a design duct's or
+# Service, by different calls. SET_MEP_SIZE sets a design duct's or
 # pipe's Width, Height or Diameter parameter, which Revit snaps to the type's
 # size table; a fabrication straight has no such parameter and takes a size
 # only from its service, through Revit's network change. AUTO_SIZE_MEP sizes

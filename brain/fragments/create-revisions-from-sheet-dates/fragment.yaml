@@ -26,7 +26,7 @@ risk: MODIFY
 #
 # NEW, NOT WIDENED, AND THAT WAS WEIGHED - the three nearest each do one step:
 #
-#   LIST_DATES_ON_SHEETS (DRAFT, READ) finds the dates. Making it write would
+#   LIST_DATES_ON_SHEETS (a READ) finds the dates. Making it write would
 #   raise a read to MODIFY, so "what dates are on the sheets" would need the
 #   Changes switch and land in the Undo list.
 #   CREATE_REVISION makes ONE revision from typed values, and its contract -
