@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-DIM-031
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -169,7 +169,12 @@ semantic-identity: "dimension every duct, pipe, cable tray and conduit run in se
 kind: action
 domain: revit.annotation
 capability: DIMENSION_VIEWS_BY_RULES
-version: 1
+# VERSION 2 (2026-12-26, FRAGMENT-ISSUES row 5b-2335): each list of elements is
+# copied before its loop, because dimensions are made and deleted inside one and
+# Revit may stop a walk of its live list there. Whether version 1 was ever
+# stopped was not seen. The proof below is version 1's; the C# moved, so DRAFT
+# until run.
+version: 2
 source: OFFICIAL
 risk: MODIFY
 
@@ -285,6 +290,12 @@ contract:
       type: string
     - name: findings
       type: IList<string>
+
+proof-held: >
+  the proof below is version 1's and is kept as the record. Version 2 copies each
+  list of elements before its loop, so its C# moved. It is DRAFT until several
+  plans with some 20 grids and 20 walls are dimensioned in one call in Revit -
+  FRAGMENT-ISSUES row 5b-2335 (D-30).
 
 proof:
   date: '2026-11-16'

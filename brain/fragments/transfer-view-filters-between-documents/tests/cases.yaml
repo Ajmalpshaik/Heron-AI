@@ -60,3 +60,13 @@ second_route:
     name being present is not proof: put it on a view and check it actually
     selects something. A filter that matches nothing looks identical to one
     that works, in every list that names it
+
+# VERSION 3 (issue #2121). NOT RUN in Revit.
+negative_version_3:
+  - given: >
+      a filter the other project has and this one does not, which Revit
+      refuses to copy
+    expect: >
+      listed in `clashed` as "<name> (NOT a name clash - Revit refused it:
+      ...)" with Revit's words; the rest go through. Version 2 gave the bare
+      name, which reads as already here

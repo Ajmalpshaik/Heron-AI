@@ -227,10 +227,15 @@ else
     var wrongCategory = 0;
     // VERSION 3: why each element Revit refused was refused, in the order met.
     var reasons = new List<string>();
+    var replacements = new List<string>();
+    var alreadyGone = 0;
 
     foreach (var element in elements)
     {
         if (element == null) continue;
+        // VERSION 4: one that an earlier change in this run replaced - the same
+        // panel given twice - can no longer be read, not even its id.
+        if (!element.IsValidObject) { alreadyGone++; continue; }
 
         // FROM A SOURCE: the source is already itself, and another category
         // cannot take its type (version 2, MATCH_ELEMENT_TYPE's rules).
@@ -270,9 +275,14 @@ else
             continue;
         }
 
+        // VERSION 4 (row 5b-2341): Revit may answer with a NEW element - a curtain
+        // panel given a wall type is replaced - and the old one is then invalid.
+        // Version 3 read the type off the old one, which threw and ended the run.
+        var id = element.Id;
+        ElementId replacedBy;
         try
         {
-            element.ChangeTypeId(wantedTypeId);
+            replacedBy = element.ChangeTypeId(wantedTypeId);
         }
         catch (Exception ex)
         {
@@ -281,11 +291,24 @@ else
             continue;
         }
 
-        if (element.GetTypeId() == wantedTypeId) changed++;
+        var isNew = replacedBy != null && replacedBy != ElementId.InvalidElementId && replacedBy != id;
+        var now = isNew ? doc.GetElement(replacedBy) : element;
+        var tookIt = false;
+        try { tookIt = now != null && now.IsValidObject && now.GetTypeId() == wantedTypeId; }
+        catch (Exception) { tookIt = false; }
+
+        if (tookIt)
+        {
+            changed++;
+            if (isNew) replacements.Add(id + " is now " + replacedBy);
+        }
         else
         {
-            refused.Add(element.Id);
-            reasons.Add(whyRefused(element, null));
+            refused.Add(id);
+            reasons.Add(isNew || !element.IsValidObject
+                ? string.Format("{0}: Revit replaced it{1} and the new element does not read the type asked for",
+                    id, isNew ? " with " + replacedBy : "")
+                : whyRefused(element, null));
         }
     }
 
@@ -297,6 +320,14 @@ else
         alreadyThatType, refused.Count,
         (wrongCategory == 0 ? "" : string.Format(" - {0} of them of a different category from the source",
             wrongCategory)) + (refused.Count == 0 ? "" : ". Each refusal and its reason follows")));
+
+    if (alreadyGone > 0)
+        findings.Add(string.Format("{0} of those given were already gone when their turn came - an earlier "
+            + "change in this run had replaced them", alreadyGone));
+    if (replacements.Count > 0)
+        findings.Add(string.Format("Revit REPLACED {0} of them with a new element, so their ids changed: {1}{2}",
+            replacements.Count, string.Join(", ", replacements.Take(20)),
+            replacements.Count > 20 ? " and " + (replacements.Count - 20) + " more" : ""));
 
     // VERSION 3: every refusal by Revit, with its reason - the first 20 in
     // full, the rest counted, so one big batch cannot bury the summary.

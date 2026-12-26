@@ -33,5 +33,14 @@ negative:
       counted in `notStraight`, not compared. Collinearity means nothing for
       them, and guessing would put real geometry on a delete list
 
+  - given: >
+      VERSION 2 (row 5b-2338). two lines of one style crossing at their middles
+      about 5 degrees apart, toleranceMm 25
+    expect: NOT reported. Version 1 called them doubles
+
+  - given: VERSION 2. one line and one arc, each handed in twice
+    expect: >
+      the line not reported as its own double, and the arc once in `notStraight`
+
 second_route:
   - the same view printed before and after one duplicate is removed by hand, compared for weight

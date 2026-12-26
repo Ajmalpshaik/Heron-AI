@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-DOC-004
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -51,7 +51,11 @@ semantic-identity: "import a PDF page or a picture into a view - Insert > Import
 kind: action
 domain: revit.document
 capability: IMPORT_IMAGE
-version: 1
+# VERSION 2 (2026-12-26, FRAGMENT-ISSUES row 5b-2341, issue #2121): everything
+# the answer says is read BEFORE the image is kept, so a late failure takes the
+# image back and "NOTHING WAS IMPORTED" is true. Version 1 kept it first. The
+# proof below is version 1's; the C# moved, so DRAFT until run.
+version: 2
 source: OFFICIAL
 risk: MODIFY
 
@@ -141,6 +145,12 @@ contract:
       type: string
     - name: findings
       type: IList<string>
+
+proof-held: >
+  the proof below is version 1's and is kept as the record. Version 2 keeps the
+  image last, so its C# moved. It is DRAFT until one page of a PDF is placed in a
+  plan, and the same page asked into a 3D view, in Revit - FRAGMENT-ISSUES row
+  5b-2341, issue #2121 (D-30).
 
 proof:
   date: '2026-11-14'

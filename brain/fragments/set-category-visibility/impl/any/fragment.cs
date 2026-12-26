@@ -25,6 +25,12 @@
 // and reported rather than thrown, because "that view has a template" is an
 // answer, and a stack trace is not.
 
+// VERSION 2 (2026-12-26, row 5b-2338, issue #2121) - THE READ-BACK IS COMPARED
+// WITH WHAT WAS ASKED. Version 1 compared it with what was there before, so a
+// category Revit took the switch for and did not hold counted as "already that
+// way" - the one answer that says there is nothing to look into. It is refused
+// by name now.
+
 var changed = 0;
 var alreadyThatWay = 0;
 var notControllable = new List<string>();
@@ -60,7 +66,11 @@ foreach (var category in categories)
         var was = view.GetCategoryHidden(category.Id);
         view.SetCategoryHidden(category.Id, !visible);
 
-        if (view.GetCategoryHidden(category.Id) != was) changed++;
+        var after = view.GetCategoryHidden(category.Id);
+        if (after != !visible)
+            refused.Add(category.Name + " - Revit took the switch and did not hold it; it is still "
+                + (after ? "hidden" : "shown"));
+        else if (after != was) changed++;
         else alreadyThatWay++;
     }
     catch

@@ -38,6 +38,12 @@ PC starts where the old one is. This holds the three things it promises:
      tool's section 2 in this process, with the platform given and the
      imports faked - so it runs here, and says nothing of a real Windows pip.
 
+  8. The build of each installed add-in is named, and one that is not this
+     folder's add-in code is said to be older, newer or not it, with how to
+     update it - never "different" when it could not be told, and never moving
+     the exit code (row 5b-2358). Asked with made-up add-in files and a small
+     made-up repository.
+
 Every run points HERON_KNOWLEDGE at a scratch folder, so the shared store on
 the machine running this is never touched (row 5b-233).
 
@@ -392,6 +398,109 @@ def claude_too_old():
     del tool.MISSING[:]
 
 
+def installed_builds(work):
+    """Section 8: made-up add-ins beside a made-up Heron folder's history."""
+    tool = load_tool()
+    if getattr(tool, "addin_builds", None) is None:
+        check(False, "the build of an installed add-in is read and compared")
+        return
+    root = os.path.join(work, "a-heron-folder")
+    code = os.path.join(root, "revit", "Heron.Revit.Addin")
+    os.makedirs(code)
+
+    def git(*args):
+        done = subprocess.run(["git", "-C", root, "-c", "user.name=Someone",
+                               "-c", "user.email=someone@example.com",
+                               "-c", "commit.gpgsign=false"] + list(args),
+                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        said = done.stdout.decode("utf-8", "replace").strip()
+        if done.returncode:
+            raise RuntimeError("git %s: %s" % (" ".join(args), said))
+        return said
+
+    def commit(rel, text):
+        with io.open(os.path.join(root, *rel.split("/")), "w", encoding="utf-8") as fh:
+            fh.write(text)
+        git("add", "--", rel)
+        git("commit", "-q", "-m", "one step")
+        return git("rev-parse", "HEAD")
+
+    git("init", "-q")
+    first = commit("revit/Heron.Revit.Addin/One.cs", "one")
+    second = commit("revit/Heron.Revit.Addin/One.cs", "two")
+    commit("README.md", "words only")
+    commit("revit/Heron.Revit.Addin/README.md", "words only")
+
+    addins = os.path.join(work, "Addins", "*")
+
+    def install(release, build):
+        at = os.path.join(addins.replace("*", release), "Heron")
+        os.makedirs(at, exist_ok=True)
+        with open(os.path.join(at, "Heron.Revit.Addin.dll"), "wb") as fh:
+            fh.write(b"MZ of a made-up add-in" + b"\0" * 9)
+            if build is not None:
+                fh.write("ProductVersion\0\0".encode("utf-16-le")
+                         + (build + "\0").encode("utf-16-le") + b"\0" * 40)
+
+    def said(*releases):
+        del tool.MISSING[:]
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            tool.addin_builds(addins, list(releases), root)
+        return " ".join(out.getvalue().split())
+
+    install("2020", "0.5.0+" + first)
+    got = said("2020")
+    check("Revit 2020: build 0.5.0+%s is OLDER" % first[:9] in got,
+          "an add-in built before the folder's add-in code changed is OLDER, by "
+          "release and build: %s" % got)
+    check("HeronInstaller.exe" in got and "close Revit" in got and "setup.ps1" in got,
+          "and how to update it is said")
+    check(not tool.MISSING, "and it moves no exit code")
+
+    install("2024", "0.5.0+" + second)
+    got = said("2020", "2024")
+    check("Revit 2024: build 0.5.0+%s, the same add-in code" % second[:9] in got
+          and "Revit 2020: build 0.5.0+%s is OLDER" % first[:9] in got,
+          "one built before only words changed is the same code, and each build "
+          "has its own line: %s" % got)
+
+    git("checkout", "-q", "--detach", first)
+    got = said("2024")
+    check("is NEWER" in got and "Bring the Heron folder up to date" in got
+          and "HeronInstaller" not in got,
+          "one newer than the folder says the folder is behind: %s" % got)
+    aside = commit("revit/Heron.Revit.Addin/One.cs", "another way")
+    got = said("2024")
+    check("is NOT this folder's add-in code" in got and "HeronInstaller.exe" in got,
+          "one from another branch is NOT it: %s" % got)
+
+    for build, why in (("0.5.0", "names no commit"),
+                       ("0.5.0+" + "1" * 40, "names a commit the folder does not hold")):
+        install("2026", build)
+        got = said("2026")
+        check("cannot be told" in got and "OLDER" not in got and "is NOT" not in got
+              and "To update it" not in got,
+              "a build that %s cannot be told, never called different, and no update "
+              "is advised: %s" % (why, got))
+    # An installed Heron folder: no .git, and in no other repository.
+    history, root = root, os.path.join(work, "an-installed-heron")
+    os.makedirs(root)
+    install("2026", "0.5.0+" + second)
+    got = said("2026")
+    check("Revit 2026: build 0.5.0+%s" % second[:9] in got and "To update it" not in got
+          and "HeronInstaller" not in got and not tool.MISSING,
+          "a folder with no git history names the build and advises no update: %s" % got)
+    root = history
+    install("2027", "0.5.0+" + aside)
+    with open(os.path.join(addins.replace("*", "2027"), "Heron",
+                           "Heron.Revit.Addin.dll"), "wb") as fh:
+        fh.write(b"not an add-in")
+    got = said("2027", "2025")
+    check("Revit 2027, 2025: which build it is could not be read" in got,
+          "a file that names no build, and one that is not there, say so: %s" % got)
+
+
 def main():
     if not os.path.exists(TOOL):
         check(False, "tools/heron-ready.py exists")
@@ -549,6 +658,10 @@ def main():
         print("7. A Claude Code too old to give a chat all of Heron's rules is a FIX "
               "(row 5b-2081)")
         claude_too_old()
+
+        print()
+        print("8. The installed add-in's build is named beside this folder's (row 5b-2358)")
+        installed_builds(work)
     finally:
         shutil.rmtree(work, ignore_errors=True)
 

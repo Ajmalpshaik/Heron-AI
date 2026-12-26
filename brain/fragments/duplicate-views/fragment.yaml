@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-VIE-013
 heron-step: 14
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,12 @@ semantic-identity: "make copies of these views, plain or with the detailing, or 
 kind: action
 domain: revit.views
 capability: DUPLICATE_VIEWS
-version: 3
+# VERSION 4 (2026-12-26, issue #2166) - THE TOOL IT NAMES FOR A RENAME IS ONE
+# THAT EXISTS. Two findings sent the modeller to RENAME_ELEMENTS, merged into
+# EDIT_TEXT_VALUES on 2026-11-01 and DEPRECATED since; both now name
+# EDIT_TEXT_VALUES, field Name. Words only - what is copied and how did not
+# move. The proof below is version 3's; the C# moved, so DRAFT until run.
+version: 4
 source: OFFICIAL
 risk: MODIFY
 
@@ -75,7 +80,7 @@ contract:
       optional: true
       absent: none
     # The name for the copy when ONE view is copied, read back; with several
-    # copied it is not applied and RENAME_ELEMENTS is named. Never put on a
+    # copied it is not applied and EDIT_TEXT_VALUES is named. Never put on a
     # template copy. Left out: `none`, Revit's own name.
     # HISTORY. VERSION 3, from CREATE_LEGEND_VIEW.
     - name: newName
@@ -121,7 +126,7 @@ contract:
       type: IList<string>
     - name: templateCopyIds
       # VERSION 3, from DUPLICATE_VIEW_TEMPLATE. Each view template copied,
-      # for RENAME_ELEMENTS to take after the commit.
+      # for EDIT_TEXT_VALUES to take after the commit.
       role: result
       type: IList<ElementId>
     - name: copyName
@@ -134,6 +139,12 @@ contract:
       # VERSION 3. A summary line, then the template refusals, the name read
       # back or refused, a legend's note, and the first-legend sentence.
       type: IList<string>
+
+proof-held: >
+  the proof below is version 3's and is kept as the record. Version 4 changes
+  two sentences of the answer, so its C# moved. It is DRAFT until several views
+  copied with one new name, and a view template, are each copied in Revit and
+  the finding names EDIT_TEXT_VALUES - issue #2166 (D-30).
 
 proof:
   date: '2026-11-02'

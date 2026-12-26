@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-CMP-021
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,9 +9,13 @@ semantic-identity: "which of the openings already cut are now wrong"
 kind: filter
 domain: revit.qa
 capability: AUDIT_MEP_OPENINGS
-version: 2
+version: 3
 source: OFFICIAL
 risk: READ
+
+# VERSION 3 (2026-12-26) - EVERY SERVICE THROUGH AN OPENING IS COUNTED.
+# FRAGMENT-ISSUES row 5b-2342, issue #2122: the count stopped at the seventh, so
+# twelve through one hole read as 7. Six are named, all are counted.
 
 purpose: >
   Audits the openings already in the model against the MEP that is in it now.
@@ -116,6 +120,12 @@ contract:
       # value (D-54 s3, FRAGMENT-ISSUES 5b-203).
       role: accounting
       type: IList<string>
+
+proof-held: >
+  the proof below is version 2's and is kept as the record. Version 3 counts
+  every service through an opening, so its C# moved. It is DRAFT until version
+  2's cases and an opening with more than six services are run in Revit -
+  FRAGMENT-ISSUES row 5b-2342, issue #2122 (D-30).
 
 proof:
   date: '2026-10-22'

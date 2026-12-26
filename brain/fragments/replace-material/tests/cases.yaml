@@ -61,5 +61,12 @@ negative:
       SetCompoundStructure calls are ever removed as redundant. The layers that
       come back are copies, and that is the trap this fragment is built around
 
+  - given: >
+      VERSION 3 (row 5b-2341) - findMaterial and replaceMaterial the same material, on
+      walls that carry it
+    expect: >
+      layersChanged 0, parametersChanged 0 and a finding that there is nothing to
+      change. Version 2 counted every layer and parameter as changed. NOT RUN
+
 second_route:
   - Revit's own type dialog for one changed type, and Manage then Purge Unused to see whether the old material is finally gone

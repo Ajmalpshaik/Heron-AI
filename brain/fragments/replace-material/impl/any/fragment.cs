@@ -95,10 +95,14 @@ var skipFamilies = new[] { "Curtain Wall", "Sloped Glazing", "Basic Ceiling" };
 var refusals = 0;
 // VERSION 2: types something was changed ON - not the types looked at.
 var typesEdited = 0;
+// VERSION 3: a material replaced by itself is nothing to do. Version 2 counted
+// every layer and parameter holding it as changed.
+var sameMaterial = findMaterial.Id == replaceMaterial.Id;
 
 foreach (var element in elements)
 {
     if (element == null) continue;
+    if (sameMaterial) break;
 
     var typeElement = doc.GetElement(element.GetTypeId());
     var firstLook = typeElement != null && !alreadyDone(typeElement);
@@ -128,11 +132,13 @@ foreach (var element in elements)
                     // - the structure has to go back onto the type.
                     var layers = structure.GetLayers();
                     var touched = 0;
+                    var asked = new List<int>();
                     for (var i = 0; i < layers.Count; i++)
                     {
                         if (layers[i].MaterialId != findMaterial.Id) continue;
                         layers[i].MaterialId = replaceMaterial.Id;
                         touched++;
+                        asked.Add(i);
                     }
 
                     if (touched > 0)
@@ -146,10 +152,14 @@ foreach (var element in elements)
                         foreach (var layer in after)
                             if (layer.MaterialId == replaceMaterial.Id) stuck++;
 
-                        layersChanged += touched;
-                        typeChanged = true;
+                        // VERSION 3 (row 5b-2341): counted from the read-back, layer by
+                        // layer. Version 2 counted the layers asked for.
+                        var took = asked.Count(i => i < after.Count && after[i].MaterialId == replaceMaterial.Id);
+                        layersChanged += took;
+                        if (took > 0) typeChanged = true;
                         findings.Add(string.Format("'{0}': {1} layer(s) changed, {2} now carry '{3}'",
-                            typeElement.Name, touched, stuck, replaceMaterial.Name));
+                            typeElement.Name, took, stuck, replaceMaterial.Name)
+                            + (took == touched ? "" : string.Format(" - {0} more did NOT take", touched - took)));
                     }
                 }
             }
@@ -223,7 +233,10 @@ foreach (var element in elements)
     if (typeChanged) typesEdited++;
 }
 
-findings.Add(string.Format(
+if (sameMaterial)
+    findings.Add(string.Format("'{0}' is both the material to find and the one to put in its place, so there is "
+        + "nothing to change. NOTHING WAS CHANGED", findMaterial.Name));
+else findings.Add(string.Format(
     "'{0}' replaced by '{1}': {2} layer(s) and {3} parameter(s) changed; {4} type(s) looked at",
     findMaterial.Name, replaceMaterial.Name, layersChanged, parametersChanged, typesTouched.Count));
 

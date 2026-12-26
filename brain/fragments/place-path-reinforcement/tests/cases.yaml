@@ -18,6 +18,14 @@ negative:
     expect: >
       placed 0, refused - a path is one run, end to end
 
+  - given: >
+      VERSION 2 (row 5b-2341) - a Revit whose Face values read in another language than
+      the word given, so neither reads as it
+    expect: >
+      the path placed with its Face as Revit first set it, the finding saying so and
+      `readBackWrong` naming the face. Version 1 left the last value it had tried. NOT
+      RUN
+
 second_route:
   - select the path reinforcement and read Bar Spacing, Primary Bar - Type, Primary Bar - Length and Face in Properties
   - one Ctrl+Z takes it back (Golden Rule 16)

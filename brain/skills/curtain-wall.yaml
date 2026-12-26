@@ -56,10 +56,10 @@ purpose: |
      the copy. When the modeller says every wall of the type should change,
      this step is skipped - and the answer from step 4 says how many walls
      that was.
-     -> DUPLICATE_TYPE (DRAFT), then CHANGE_ELEMENT_TYPE (PROVEN).
+     -> DUPLICATE_TYPE (DRAFT), then CHANGE_ELEMENT_TYPE (DRAFT).
   3. Draw the wall with the curtain wall type, along the modeller's points
      and at their height, when the wall is not drawn yet.
-     -> CREATE_WALL (PROVEN).
+     -> CREATE_WALL (DRAFT).
      * A CURVED curtain wall is one wall on an arc: `arc MX,MY X,Y` in the
        points - a point it passes through, then where it ends - and a round
        one is two arcs. Never a run of short straight walls, which reads as
@@ -103,10 +103,10 @@ purpose: |
   - Panels by row, column or floor line - spandrels in the bottom row, a
     louvre panel in column 2.
     -> SET_CURTAIN_PANEL_TYPE (PROVEN). One panel picked on screen is
-       CHANGE_ELEMENT_TYPE's (PROVEN).
+       CHANGE_ELEMENT_TYPE's (DRAFT).
   - A grid line taken away, or one or more of its segments taken out - or
     put back - Revit's Add/Remove Segments.
-    -> EDIT_CURTAIN_GRID_SEGMENTS (PROVEN).
+    -> EDIT_CURTAIN_GRID_SEGMENTS (DRAFT).
   - A grid line moved, or the one a mullion sits on, along the wall or up it.
     -> MOVE_CURTAIN_GRID_LINE (PROVEN).
   - Make Continuous or Break at Join on the mullions picked.

@@ -21,7 +21,21 @@ positive:
     expect: >
       every cloud in the project, all four, in sheet order
 
+  - given: >
+      VERSION 2 (row 5b-2338). a floor plan and a ceiling plan both called
+      "Level 2", each with a cloud; views "Level 2", then views "Floor Plan:
+      Level 2", then "FloorPlan: Level 2"
+    expect: >
+      first: both views used, and the finding offering one of them by its own
+      type. Second and third: the floor plan's cloud only. Version 1 answered
+      "No view called" to the second, the spelling it had just offered
+
 negative:
+  - given: >
+      VERSION 2. views "Section: Level 2" where no section has that name
+    expect: >
+      "No view called 'Section: Level 2'", nothing listed - never the floor plan
+
   - given: sheets "S2", revision "Seq. A"
     expect: >
       ONLY S2's own cloud - none of S1's Seq. A clouds, which the same revision

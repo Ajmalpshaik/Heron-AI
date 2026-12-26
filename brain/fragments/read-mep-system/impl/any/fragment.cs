@@ -1,5 +1,5 @@
 // NOT STANDALONE. Assumes `elements` is in scope; leaves `systemName`,
-// `systemType` and `noSystem` behind.
+// `systemType`, `systemAbbreviation` and `noSystem` behind.
 //
 // READ ONLY. Opens no transaction and needs none.
 //
@@ -14,12 +14,17 @@
 // systems, which is precisely what somebody is checking when they ask whether
 // these are "all on the same system".
 //
+// THE ABBREVIATION IS READ TOO (version 2, row 5b-2342). The card has always
+// promised it and nothing gave it. It is the element's own "System Abbreviation",
+// as the Properties palette shows it. One with none is left out, never blank.
+//
 // READ AS STRINGS. `AsValueString` gives the displayed text for a parameter
 // stored as an ElementId, so nothing here handles an id at all - which keeps
 // the fragment clear of 2024's move to 64-bit ElementId and of the units API.
 
 var systemName = new Dictionary<ElementId, string>();
 var systemType = new Dictionary<ElementId, string>();
+var systemAbbreviation = new Dictionary<ElementId, string>();
 var noSystem = new List<ElementId>();
 
 foreach (var element in elements)
@@ -42,6 +47,10 @@ foreach (var element in elements)
     }
 
     systemName[element.Id] = name;
+
+    var shortForm = element.get_Parameter(BuiltInParameter.RBS_DUCT_PIPE_SYSTEM_ABBREVIATION_PARAM);
+    var abbreviation = shortForm != null && shortForm.HasValue ? shortForm.AsString() : null;
+    if (!string.IsNullOrEmpty(abbreviation)) systemAbbreviation[element.Id] = abbreviation;
 
     // The classification first - it is present on more element kinds - then
     // the duct system type as the more specific answer where it exists.

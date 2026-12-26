@@ -16,7 +16,12 @@ capability: TRANSFER_VIEWS_BETWEEN_DOCUMENTS
 # TRANSFER_OBJECT_STYLES_BETWEEN_DOCUMENTS only; this is the same code). An
 # exact title wins, one partial match is taken, several refuse by name. The
 # proof below is version 1's. NOT RUN.
-version: 2
+#
+# VERSION 3 (2026-12-26, FRAGMENT-ISSUES row 5b-2341, issue #2121): a legend or
+# drafting view whose contents Revit refuses is taken back, not left here empty
+# under the right name, and one whose contents could not be read is no longer
+# counted as copied. NOT RUN.
+version: 3
 source: OFFICIAL
 risk: MODIFY
 
@@ -86,8 +91,10 @@ contract:
       role: result
       type: IList<string>
     - name: clashed
-      # Views whose name is already here, named rather than overwritten. Never
-      # a view it copied (D-52).
+      # Views whose name is already here, named rather than overwritten, and,
+      # since version 3, a legend or drafting view whose contents would not
+      # come, with Revit's words - it is not left here empty. Never a view it
+      # copied (D-52).
       role: accounting
       type: IList<string>
     - name: weakened
@@ -102,6 +109,13 @@ contract:
       # "did this come back empty" (D-52).
       role: accounting
       type: string
+
+proof-held: >
+  the proof below is version 1's and is kept as the record. Version 2 never takes
+  a linked model or a guess as the source, and version 3 leaves no empty view
+  behind. It is DRAFT until a legend is brought over with its contents, and one
+  whose contents clash is refused with nothing left, in Revit - FRAGMENT-ISSUES
+  row 5b-2341, issue #2121 (D-30).
 
 proof:
   date: '2026-09-14'

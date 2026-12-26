@@ -12,7 +12,20 @@ positive:
       the named ones turned on and the rest left alone, with the warning that
       they are on Use Global Setting
 
+  - given: >
+      VERSION 3 (row 5b-2338). visibleWorksetNames "Architect", hideAllOthers
+      false, state hidden
+    expect: >
+      hidden 1, shown 0, that one row Hidden in the view's Visibility/Graphics,
+      Worksets tab, and every other row exactly as it was
+
 negative:
+  - given: VERSION 3. the same names with state hidden and hideAllOthers TRUE
+    expect: refused, saying it would hide every workset, and nothing changed
+
+  - given: VERSION 3. state "maybe"
+    expect: refused by that word, nothing changed
+
   - given: a model that is NOT workshared
     expect: >
       refused saying so, and NOTHING changed. THIS IS THE FIRST CASE TO RUN. A

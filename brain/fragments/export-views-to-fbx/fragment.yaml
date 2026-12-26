@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-EXP-018
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,11 @@ semantic-identity: "export the 3d view for the visualisation people"
 kind: action
 domain: revit.export
 capability: EXPORT_VIEWS_TO_FBX
-version: 1
+# VERSION 2 (2026-12-26, FRAGMENT-ISSUES row 5b-2341, issue #2121): a refused
+# export carries Revit's own message beside the usual causes. What is exported
+# did not move. The proof below is version 1's; the C# moved, so DRAFT until
+# run.
+version: 2
 source: OFFICIAL
 risk: PUBLISH
 
@@ -64,6 +68,12 @@ contract:
       # "did this come back empty" (D-52).
       role: accounting
       type: string
+
+proof-held: >
+  the proof below is version 1's and is kept as the record. Version 2 adds Revit's
+  own message to a refusal, so its C# moved. It is DRAFT until a 3D view is
+  exported to a folder that is there, and to one that is not, in Revit -
+  FRAGMENT-ISSUES row 5b-2341, issue #2121 (D-30).
 
 proof:
   date: '2026-09-11'

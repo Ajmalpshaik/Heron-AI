@@ -1,7 +1,7 @@
 // NOT STANDALONE. Assumes `elements`, `flipHand`, `flipFacing`,
 // `fromToRoomOnly` and `flipWorkPlane` are in scope; leaves `flipped`,
 // `cannotFlip`, `notFamilyInstance`, `roomsSwapped`, `roomsLeft`,
-// `workPlaneFlips` and `cannotFlipWorkPlane` behind.
+// `workPlaneFlips`, `cannotFlipWorkPlane` and `problem` behind.
 //
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16).
 //
@@ -68,6 +68,11 @@
 // phase tried. FlipFromToRoom is not bound to a phase; the read-back after it
 // is on the same phase. A door whose Phase Created cannot be read is read on
 // the last phase, as before, and the line says so.
+//
+// VERSION 5 (issue #2158) - EACH OF THE FOUR MAY BE LEFT OUT, AND LEFT OUT IS
+// FALSE. `flipHand` and `flipFacing` had to be typed even when only the work
+// plane or the rooms were asked for. With none of the four true nothing was
+// asked: `problem` says so, and no instance is named as one that cannot flip.
 
 var flipped = 0;
 var cannotFlip = new List<ElementId>();
@@ -86,6 +91,12 @@ var planeOnly = new List<bool>();                        // nothing else flipped
 Func<FamilyInstance, string> partOf = fi => string.Format("{0} {1} ('{2}')",
     fi.Symbol == null ? "Instance" : fi.Symbol.FamilyName, fi.Id, fi.Name);
 
+string problem = null;
+var nothingAsked = !flipHand && !flipFacing && !fromToRoomOnly && !flipWorkPlane;
+if (nothingAsked)
+    problem = "No flip was asked for, so NOTHING WAS CHANGED. Say which: flipHand, flipFacing, "
+        + "flipWorkPlane, or fromToRoomOnly to set doors' From and To Room without flipping them.";
+
 var toCheck = new List<FamilyInstance>();
 var doorCategory = new ElementId(BuiltInCategory.OST_Doors);
 var windowCategory = new ElementId(BuiltInCategory.OST_Windows);
@@ -95,6 +106,7 @@ Func<FamilyInstance, string> labelOf = fi =>
 
 foreach (var element in elements)
 {
+    if (nothingAsked) break;
     var instance = element as FamilyInstance;
     if (instance == null)
     {

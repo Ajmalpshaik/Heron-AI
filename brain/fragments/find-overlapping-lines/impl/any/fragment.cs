@@ -27,6 +27,15 @@
 // styles are usually deliberate - a grid line and a hidden line - and calling
 // them duplicates would have somebody delete a drawing convention.
 //
+// VERSION 2 (2026-12-26, row 5b-2338, issue #2121) - THE DIRECTION HAS A ROUNDING
+// OF ITS OWN. Version 1 rounded it by the DISTANCE tolerance, a length used as
+// an angle: at 25 mm two lines about 5 degrees apart fell in one group and
+// read as doubles. It is a fixed 0.001 now, about 0.06 degrees, whatever
+// toleranceMm is; the offset still takes toleranceMm. Two smaller ones with it:
+// a zero with a minus sign - a level line drawn right-to-left has one - prints
+// "-0.000" from Revit 2025 on and made a group of its own, so the minus is
+// dropped; and a line handed in twice is not its own double.
+//
 // ONLY STRAIGHT LINES. Collinearity means nothing for an arc, and pretending
 // otherwise puts real geometry on a delete list.
 
@@ -36,6 +45,10 @@ var notStraight = new List<ElementId>();
 
 var tolerance = toleranceMm / 304.8;
 var round = Math.Max(tolerance, 1e-9);
+const double DirectionStep = 0.001;                 // about 0.06 degrees
+
+// Adding 0.0 turns a minus zero into a plain one.
+Func<double, double, double> snapped = (value, step) => Math.Round(value / step) * step + 0.0;
 
 // key -> the lines on that infinite line, as (id, start, end, height)
 var groups = new Dictionary<string, List<ElementId>>();
@@ -43,9 +56,12 @@ var starts = new Dictionary<ElementId, double>();
 var ends = new Dictionary<ElementId, double>();
 var heights = new Dictionary<ElementId, double>();
 
+// Everything handed in counts once, an arc too.
+var seen = new HashSet<ElementId>();
+
 foreach (var element in elements)
 {
-    if (element == null) continue;
+    if (element == null || !seen.Add(element.Id)) continue;
 
     var location = element.Location as LocationCurve;
     var line = location == null ? null : location.Curve as Line;
@@ -81,8 +97,7 @@ foreach (var element in elements)
     catch { }
 
     var key = string.Format("{0:0.000}|{1:0.000}|{2:0.###}|{3}",
-        Math.Round(dx / round) * round, Math.Round(dy / round) * round,
-        Math.Round(offset / round) * round, styleName);
+        snapped(dx, DirectionStep), snapped(dy, DirectionStep), snapped(offset, round), styleName);
 
     if (!groups.ContainsKey(key)) groups[key] = new List<ElementId>();
     groups[key].Add(element.Id);

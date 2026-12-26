@@ -131,7 +131,12 @@ foreach (var element in elements ?? new List<Element>())
     {
         try { itsGrid = asWall.CurtainGrid; } catch (Exception) { itsGrid = null; }
     }
-    if (asWall != null && itsGrid != null) { curtainWalls.Add(asWall); continue; }
+    if (asWall != null && itsGrid != null)
+    {
+        // VERSION 2 (row 5b-2341): one wall handed in twice is one wall.
+        if (!curtainWalls.Any(w => w.Id == asWall.Id)) curtainWalls.Add(asWall);
+        continue;
+    }
 
     string named = "";
     try { named = element.Name; } catch (Exception) { named = ""; }
@@ -468,6 +473,12 @@ if (refused.Length == 0)
         try { skippedNow = line.SkippedSegmentCurves; } catch (Exception) { skippedNow = null; }
         var curves = new List<Curve>();
         var points = new List<double>();
+        // VERSION 2 (row 5b-2341): two points inside one segment name it once.
+        // Version 1 counted it twice, asked Revit for it twice, and could take
+        // two points on one segment for "every segment" of the line.
+        Func<Curve, bool> already = curve => curves.Any(c =>
+            c.GetEndPoint(0).IsAlmostEqualTo(curve.GetEndPoint(0))
+            && c.GetEndPoint(1).IsAlmostEqualTo(curve.GetEndPoint(1)));
 
         if (mode == 0 && wholeLine)
         {
@@ -500,7 +511,10 @@ if (refused.Length == 0)
                 }
                 if (mode == 0)
                 {
-                    if (inExisting == 1) { curves.Add(existingHit); points.Add(mm); }
+                    if (inExisting == 1)
+                    {
+                        if (!already(existingHit)) { curves.Add(existingHit); points.Add(mm); }
+                    }
                     else if (inSkipped == 1) nothingToDo.Add(string.Format("the segment of {0} at {1} mm is "
                         + "already taken out", where, sayMm(mm)));
                     else
@@ -515,7 +529,10 @@ if (refused.Length == 0)
                 }
                 else
                 {
-                    if (inSkipped == 1) { curves.Add(skippedHit); points.Add(mm); }
+                    if (inSkipped == 1)
+                    {
+                        if (!already(skippedHit)) { curves.Add(skippedHit); points.Add(mm); }
+                    }
                     else if (inExisting == 1) nothingToDo.Add(string.Format("the segment of {0} at {1} mm is "
                         + "already there", where, sayMm(mm)));
                     else

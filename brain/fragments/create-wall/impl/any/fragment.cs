@@ -46,6 +46,11 @@
 // millimetres. The add-in converts an XYZ at the boundary and cannot convert a
 // bare double - nothing in a contract says which doubles are lengths - so the
 // conversion belongs here, once, before the value is used for anything.
+//
+// VERSION 4 (row 5b-2341): A REFUSED WALL SAYS WHY. Version 3 counted it and
+// dropped what Revit said. One finding per reason now, naming where each wall
+// it is about would have run.
+
 const double MillimetresPerFoot = 304.8;
 height = height / MillimetresPerFoot;
 baseOffset = baseOffset / MillimetresPerFoot;
@@ -200,6 +205,14 @@ else if (double.IsNaN(baseOffset) || double.IsInfinity(baseOffset) || Math.Abs(b
 else
 {
     var curved = 0;
+    var reasons = new List<string>();
+    var wallsFor = new Dictionary<string, List<string>>();
+    Action<XYZ, XYZ, string> refuse = (from, to, why) =>
+    {
+        refused++;
+        if (!wallsFor.ContainsKey(why)) { wallsFor[why] = new List<string>(); reasons.Add(why); }
+        wallsFor[why].Add(mm(from.X) + "," + mm(from.Y) + " to " + mm(to.X) + "," + mm(to.Y));
+    };
     for (var i = 0; i + 1 < corners.Count; i++)
     {
         var a = corners[i];
@@ -232,11 +245,11 @@ else
                 var read = wall.get_Parameter(BuiltInParameter.WALL_BASE_OFFSET);
                 if (read != null) offsetsReadMm.Add(Math.Round(read.AsDouble() * MillimetresPerFoot, 1));
             }
-            else refused++;
+            else refuse(a, b, "Revit built nothing and gave no reason");
         }
-        catch
+        catch (Exception notBuilt)
         {
-            refused++;
+            refuse(a, b, "Revit said: " + notBuilt.Message);
         }
     }
 
@@ -245,6 +258,10 @@ else
         + "skipped as too short. NOTHING has been joined - two walls meeting at a corner are not joined "
         + "to each other by this",
         created.Count, level.Name, height * 304.8, refused, tooShort));
+    foreach (var why in reasons)
+        findings.Add(string.Format("{0} refused, {1} mm: {2}", wallsFor[why].Count,
+            string.Join("; ", wallsFor[why].Take(5))
+                + (wallsFor[why].Count > 5 ? "; and " + (wallsFor[why].Count - 5) + " more" : ""), why));
     if (arcs > 0)
         findings.Add(string.Format("{0} of them follow an arc, through the point given for it. A curved "
             + "wall's Length in Properties is measured along its arc", curved));

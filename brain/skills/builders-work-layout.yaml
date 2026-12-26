@@ -105,7 +105,7 @@ purpose: |
 
   STAGE 1 - THE PLAN'S LOOK
   1. THE PLAN'S LOOK, on ONE layout plan.
-     -> SET_CATEGORY_VISIBILITY (PROVEN): every model category on, then off
+     -> SET_CATEGORY_VISIBILITY (DRAFT): every model category on, then off
         the ones the modeller names - on the first layout ducts, duct
         accessories, air terminals, cable trays, electrical items and
         mechanical equipment.
@@ -187,7 +187,7 @@ purpose: |
         Its last step names every tag and dimension a delete takes, as step 8
         does here.
   5. THE OPENING DEPTH.
-     -> SET_PARAMETER_VALUES_BY_ID (PROVEN) with
+     -> SET_PARAMETER_VALUES_BY_ID (DRAFT) with
         keepFace=outside: the depth parameter the modeller names ("Wall
         Width") set to the depth they give, with the OUTSIDE face of the wall
         kept where it is - one row per opening, by id

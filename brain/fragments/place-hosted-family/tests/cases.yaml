@@ -324,6 +324,16 @@ negative:
       window's in a wall, and a door or window turns with its wall. MEASURED
       for the sill on the roof
 
+  - given: >
+      VERSION 6 (issue #2172) - a wall drawn along a clear arc on the level, a door
+      type, and a point on that wall's line
+    expect: >
+      nothing placed; `noWall` says "the wall there is CURVED (wall <id>), and this
+      places only into straight walls", and the summary reads "0 with no wall there, 1
+      on a CURVED wall". Version 5 said "1 with no wall there". A point clear of every
+      wall in the same call still reads "no wall on this level passes through it". NOT
+      RUN
+
 second_route:
   - >
       VERSION 4. Revit's own Architecture > Window with M_Skylight-Flat, in a

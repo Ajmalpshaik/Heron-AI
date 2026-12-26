@@ -12,6 +12,20 @@ negative:
       attached 0 and noTarget naming both - nothing attached to something far
       away
 
+  - given: >
+      VERSION 2 (row 5b-2341) - detach true on two walls, one attached at its top to a
+      roof and one attached to nothing
+    expect: >
+      attached 1 - the wall that was attached - and `report` saying nothing is attached
+      at the top of the other. Version 1 said 2. NOT RUN
+
+  - given: >
+      VERSION 2 (row 5b-2341) - detach true on a wall with two targets at its top, one
+      of which Revit refuses to free
+    expect: >
+      the wall still attached to BOTH, not counted, and `report` with Revit's reason and
+      that nothing was taken off. Version 1 left it off the first. NOT RUN
+
 second_route:
   - a section through the walls - the tops follow the roof; Edit Profile is not involved
   - one Ctrl+Z detaches them all in a single step (Golden Rule 16)

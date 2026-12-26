@@ -106,7 +106,8 @@ reasons - which never changes the exit code.
 
 Worktrees: `git worktree list --porcelain`, read line by line - a path holds
 spaces ("Heron Ai") and is everything after `worktree `. Each worktree's
-register files are read FROM DISK, saved or not, committed or not.
+register files are read AS THEY ARE THERE, saved or not, committed or not: the
+ones `git status` says differ from its HEAD from disk, the rest from that HEAD.
 
 WHAT IT DOES NOT DO
 -------------------
@@ -151,6 +152,8 @@ everyone else - which is the case for pushing early, not a defect this can fix.
 """
 
 import argparse
+import concurrent.futures
+import functools
 import json
 import os
 import re
@@ -173,6 +176,9 @@ FENCE = "`" * 3
 DASHES = chr(0x2014) + chr(0x2013) + "-"
 
 GIT_TIMEOUT = 300
+# How many git commands run at once. Each one is mostly a wait for a new
+# process, and there are several for every branch and worktree (issue #2198).
+AT_ONCE = 8
 
 
 class CouldNot(Exception):
@@ -198,6 +204,16 @@ def git(root, args, data=None):
         raise CouldNot("git %s failed: %s"
                        % (" ".join(args[:2]), said[-1] if said else "no message"))
     return done.stdout
+
+
+def side_by_side(work, items):
+    """[work(item) for item in items], AT_ONCE at a time, in the items' order.
+    An error from any one of them is raised, as the plain loop would."""
+    items = list(items)
+    if len(items) < 2:
+        return [work(item) for item in items]
+    with concurrent.futures.ThreadPoolExecutor(AT_ONCE) as pool:
+        return list(pool.map(work, items))
 
 
 def run_gh(args, root):
@@ -387,18 +403,29 @@ PATHS = ["docs/NEEDS-CHECKING.md", "docs/needs-checking", "docs/needs-checking-a
          "docs/DECISIONS.md", "docs/decisions"]
 
 
+@functools.lru_cache(maxsize=None)
+def ids_in_one(path, text):
+    """((register key, its ids), ...) in one file. Kept, because most branches
+    and worktrees hold most files exactly as main does."""
+    found = []
+    for reg in REGISTERS:
+        for pattern, read, named in reg.sources:
+            m = pattern.match(path)
+            if not m:
+                continue
+            ids = set(read(text))
+            if named is not None:
+                ids.add(named(m.group(1)))
+            found.append((reg.key, frozenset(ids)))
+    return tuple(found)
+
+
 def ids_in(files):
     """{register key: set of ids} in FILES, an iterable of (path, text)."""
     found = {reg.key: set() for reg in REGISTERS}
     for path, text in files:
-        for reg in REGISTERS:
-            for pattern, read, named in reg.sources:
-                m = pattern.match(path)
-                if not m:
-                    continue
-                found[reg.key] |= read(text)
-                if named is not None:
-                    found[reg.key].add(named(m.group(1)))
+        for key, ids in ids_in_one(path, text):
+            found[key] |= ids
     return found
 
 
@@ -495,18 +522,32 @@ def read_blobs(root, shas):
     return texts
 
 
-def texts_at(root, commit, cache):
-    """[(path, text)] of every register file at COMMIT. CACHE holds blobs
-    already read, since most branches share most files with main."""
-    listed = files_at(root, commit)
-    missing = [sha for _, sha in listed if sha not in cache]
-    cache.update(read_blobs(root, missing))
-    return [(path, cache[sha]) for path, sha in listed]
+class Trees(object):
+    """The register files of any commit: each commit listed once and each blob
+    read once, since most branches share most files with main."""
 
+    def __init__(self, root):
+        self.root, self.listed, self.blobs, self.ids = root, {}, {}, {}
 
-def ids_at(root, commit, cache):
-    """{register key: set of ids} at COMMIT."""
-    return ids_in(texts_at(root, commit, cache))
+    def load(self, commits):
+        """List COMMITS side by side, and read what is new through one git."""
+        new = sorted(set(commits) - set(self.listed) - {None})
+        lists = side_by_side(lambda commit: files_at(self.root, commit), new)
+        self.blobs.update(read_blobs(self.root, [
+            sha for files in lists for _, sha in files if sha not in self.blobs]))
+        self.listed.update(zip(new, lists))
+
+    def texts_at(self, commit):
+        """[(path, text)] of every register file at COMMIT."""
+        if commit not in self.listed:
+            self.load([commit])
+        return [(path, self.blobs[sha]) for path, sha in self.listed[commit]]
+
+    def ids_at(self, commit):
+        """{register key: set of ids} at COMMIT."""
+        if commit not in self.ids:
+            self.ids[commit] = ids_in(self.texts_at(commit))
+        return self.ids[commit]
 
 
 # --------------------------------------------------------------------------
@@ -660,6 +701,46 @@ def merge_head(folder):
         return None
 
 
+def changed_paths(folder):
+    """Every register file in the worktree at FOLDER that is not what its HEAD
+    holds - edited, staged, brought by a merge, new or deleted - as a set."""
+    out = git(folder, ["status", "--porcelain", "-z", "--no-renames",
+                       "--untracked-files=all", "--"] + PATHS)
+    return {entry[3:] for entry in out.decode("utf-8", "replace").split(chr(0)) if entry}
+
+
+def worktree_texts(folder, listed_head, trees):
+    """([(path, text)] of every register file in the worktree at FOLDER, saved
+    or not, committed or not; the commit its HEAD was at).
+
+    ONLY WHAT DIFFERS FROM ITS HEAD IS OPENED (issue #2198). Every file of
+    every worktree was, and on a PC with 44 worktrees that was 66,861 files:
+    347 of the run's 388 seconds, measured 2026-12-26. `git status` compares
+    each file's size and time with what git last saw, so it names the few that
+    changed, and the rest are HEAD's, which are read once for all of them.
+    Without a HEAD, or where git cannot say, every file is read as before.
+
+    HEAD IS READ AFTER THE STATUS, NEVER BEFORE. LISTED_HEAD is what
+    `git worktree list` said earlier; a session that commits a new row between
+    the two leaves a clean status beside the older commit, and its number was
+    offered again. Read after, HEAD holds whatever the status no longer names."""
+    if not listed_head:
+        return list(files_on_disk(folder)), listed_head
+    try:
+        changed = changed_paths(folder)
+        head = git(folder, ["rev-parse", "--verify", "-q", "HEAD^{commit}"]).decode().strip()
+        held = trees.texts_at(head)
+    except CouldNot:
+        return list(files_on_disk(folder)), listed_head
+    found = [(path, text) for path, text in held if path not in changed]
+    for path in sorted(changed):
+        full = os.path.join(folder, *path.split("/"))
+        if os.path.isfile(full):
+            with open(full, "rb") as handle:
+                found.append((path, handle.read().decode("utf-8", "replace")))
+    return found, head
+
+
 def files_on_disk(folder):
     """(path, text) of every register file under FOLDER, as it is on disk."""
     for rel in PATHS:
@@ -692,11 +773,12 @@ class Holder(object):
     """One piece of work that may hold ids: a branch, this checkout's HEAD, a
     pull request read on its own, or a worktree's working files. OWNER is the
     work it belongs to - a branch name - so a branch, its pull request and the
-    worktree it is checked out in are one piece of work, never three."""
+    worktree it is checked out in are one piece of work, never three. TEXTS is
+    a worktree's own files, as they were when its ids were read."""
 
-    def __init__(self, name, owner, commit, ids=None, merging=None, folder=None):
+    def __init__(self, name, owner, commit, ids=None, merging=None, texts=None):
         self.name, self.owner, self.commit, self.ids = name, owner, commit, ids
-        self.merging, self.folder = merging, folder
+        self.merging, self.texts = merging, texts
         self.adds, self.compared_with = None, None
 
 
@@ -714,25 +796,16 @@ def answer(root, remote="origin", base="main", fetched=True, gh=run_gh, github=N
                        % (base_name, "the fetch did not bring one" if fetched
                           else "run without --no-fetch"))
 
-    cache, at_commit, at_entries = {}, {}, {}
-
-    def ids_of(commit):
-        if commit not in at_commit:
-            at_commit[commit] = ids_at(root, commit, cache)
-        return at_commit[commit]
+    trees_at, at_entries = Trees(root), {}
+    ids_of = trees_at.ids_at
 
     def entries_of(one):
-        """ONE's entries - a worktree's from its files on disk, anything else's
+        """ONE's entries - a worktree's from its own files, anything else's
         from its commit - read only when one of its ids needs comparing."""
-        key = ("folder", one.folder) if one.folder else one.commit
+        key = one.commit if one.texts is None else one.name
         if key not in at_entries:
-            try:
-                at_entries[key] = entries_in(files_on_disk(one.folder) if one.folder
-                                             else texts_at(root, one.commit, cache))
-            except OSError:
-                # A worktree's file gone since its ids were read: nothing to
-                # compare, so nothing is let off TAKEN ON MAIN.
-                at_entries[key] = {reg.key: {} for reg in REGISTERS}
+            at_entries[key] = entries_in(trees_at.texts_at(one.commit)
+                                         if one.texts is None else one.texts)
         return at_entries[key]
 
     prefix = remote + "/"
@@ -744,6 +817,7 @@ def answer(root, remote="origin", base="main", fetched=True, gh=run_gh, github=N
     head = head_commit(root)
     if head is not None and head not in {sha for _, sha in refs}:
         holders.append(Holder("HEAD", mine, head))
+    trees_at.load(one.commit for one in holders)
     for one in holders:
         one.ids = ids_of(one.commit)
 
@@ -788,19 +862,24 @@ def answer(root, remote="origin", base="main", fetched=True, gh=run_gh, github=N
             issues["read"], issues["count"] = True, len(listed)
             named = issue_ids(listed)
 
-    trees = read_worktrees(root, mine, holders) if worktrees else None
+    trees = read_worktrees(root, mine, holders, trees_at) if worktrees else None
 
     # What each piece of work adds: the ids at its head less those where it
     # left main. Main itself adds nothing.
+    heads = sorted({one.commit for one in holders if one.commit}
+                   | {one.merging for one in holders if one.merging})
+    left_main = dict(zip(heads, side_by_side(
+        lambda commit: merge_base(root, commit, base_commit), heads)))
+    trees_at.load(left_main.values())
     for one in holders:
         if one.name == base_name:
             one.adds = {reg.key: set() for reg in REGISTERS}
             continue
-        start = merge_base(root, one.commit, base_commit) if one.commit else None
+        start = left_main.get(one.commit)
         one.compared_with = "merge-base" if start else "main"
         before = ids_of(start or base_commit)
         if one.merging:
-            also = ids_of(merge_base(root, one.merging, base_commit) or base_commit)
+            also = ids_of(left_main.get(one.merging) or base_commit)
             before = {reg.key: before[reg.key] | also[reg.key] for reg in REGISTERS}
         one.adds = {reg.key: one.ids[reg.key] - before[reg.key] for reg in REGISTERS}
 
@@ -945,9 +1024,9 @@ def read_pull(root, remote, pr, repo, holders, ids_of):
     return entry
 
 
-def read_worktrees(root, mine, holders):
-    """Every worktree of this repository, read from disk; each one read is a
-    holder of its own."""
+def read_worktrees(root, mine, holders, trees_at):
+    """Every worktree of this repository, read as its files are now; each one
+    read is a holder of its own."""
     trees = []
     try:
         listed = parse_worktrees(git(root, ["worktree", "list", "--porcelain"])
@@ -956,6 +1035,21 @@ def read_worktrees(root, mine, holders):
     except CouldNot as exc:
         return [{"path": None, "branch": None, "this_checkout": False, "read": False,
                  "why_not": "git worktree list did not answer: %s" % exc}]
+    here = [wt for wt in listed
+            if not wt["bare"] and not wt["prunable"] and os.path.isdir(wt["path"])]
+    try:
+        trees_at.load(wt["head"] for wt in here)
+    except CouldNot:
+        pass            # one git cannot list: worktree_texts reads that one from disk
+
+    def look(wt):
+        """(its files, its HEAD, the commit it is merging), or (the OSError
+        met, None, None)."""
+        try:
+            return worktree_texts(wt["path"], wt["head"], trees_at) + (merge_head(wt["path"]),)
+        except OSError as exc:
+            return exc, None, None
+    looked = dict(zip((wt["path"] for wt in here), side_by_side(look, here)))
     for wt in listed:
         this = same_folder(wt["path"], top)
         entry = {"path": wt["path"], "branch": wt["branch"], "this_checkout": this,
@@ -964,17 +1058,16 @@ def read_worktrees(root, mine, holders):
         if wt["bare"]:
             entry["why_not"] = "a bare repository has no working files"
             continue
-        if wt["prunable"] or not os.path.isdir(wt["path"]):
+        if wt["path"] not in looked:
             entry["why_not"] = "its folder is gone"
             continue
-        try:
-            ids = ids_in(files_on_disk(wt["path"]))
-        except OSError as exc:
-            entry["why_not"] = "its files could not be read: %s" % exc
+        texts, head, merging = looked[wt["path"]]
+        if isinstance(texts, OSError):
+            entry["why_not"] = "its files could not be read: %s" % texts
             continue
         owner = wt["branch"] or (mine if this else "worktree " + wt["path"])
-        holders.append(Holder("worktree " + wt["path"], owner, wt["head"], ids,
-                              merging=merge_head(wt["path"]), folder=wt["path"]))
+        holders.append(Holder("worktree " + wt["path"], owner, head, ids_in(texts),
+                              merging=merging, texts=texts))
         entry["read"] = True
     return trees
 

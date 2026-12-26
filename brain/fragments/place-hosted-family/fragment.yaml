@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-ELE-010
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -26,9 +26,14 @@ capability: PLACE_HOSTED_FAMILY
 # run, statement for statement. Version 4 was PROVEN (the proof block below,
 # kept as the record of what it proved); its C# moved, so it is DRAFT until
 # NEEDS-CHECKING Group OU is run (D-30).
-version: 5
+version: 6
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 6 (2026-12-26) - A CURVED WALL IS SAID TO BE CURVED (issue #2172). A
+# point on one answered "no wall there". It is still not placed into: the
+# point's line names the wall, and the summary counts it apart. With no curved
+# wall at any point the reply is version 5's, word for word.
 
 # THE TOP OF THIS PURPOSE IS WHAT THE SEARCH READS (FRAGMENT-ISSUES 5b-319).
 # The trained search model reads only the first 512 word-pieces of a card -
@@ -293,7 +298,9 @@ contract:
       role: accounting
       type: int
     - name: noWall
-      # Points no wall on the level passes through. Given and unusable (D-52).
+      # Points no STRAIGHT wall on the level passes through. Since version 6 a
+      # point on a curved wall is here with that wall named. Given and
+      # unusable (D-52).
       role: accounting
       type: IList<string>
     - name: twoWalls
@@ -419,6 +426,12 @@ contract:
       type: string
     - name: findings
       type: IList<string>
+
+proof-held: >
+  the proof below is version 5's and is kept as the record. Version 6 says when
+  the wall at a point is curved, so its C# moved. It is DRAFT until a door in a
+  straight wall and one asked for in a curved wall are run in Revit - issue
+  #2172 (D-30).
 
 proof:
   date: '2026-11-26'

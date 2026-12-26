@@ -64,3 +64,13 @@ second_route:
     switch the view to Realistic. Shaded is not the check: a material missing
     its appearance asset renders flat and shades correctly, which is exactly
     why this is found late and by somebody else
+
+# VERSION 3 (issue #2121). NOT RUN in Revit.
+negative_version_3:
+  - given: >
+      a material the other project has and this one does not, which Revit
+      refuses to copy
+    expect: >
+      listed in `clashed` as "<name> (NOT a name clash - Revit refused it:
+      ...)" with Revit's words; the rest go through. Version 2 gave the bare
+      name, which reads as already here

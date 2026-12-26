@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-VIE-013
 heron-step: 14
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,12 @@ semantic-identity: "put this whole view's category graphics back to normal witho
 kind: action
 domain: revit.views
 capability: RESET_VIEW_GRAPHICS
-version: 1
+# VERSION 2 (2026-12-26, FRAGMENT-ISSUES row 5b-2338, issue #2121): an override
+# on a SUB-category survives this, and version 1 did not look. They are counted
+# and named in `stillOverriding`, not cleared. A filter's override is asked in
+# every slot. What is cleared did not move. The proof below is version 1's; the
+# C# moved, so DRAFT until run.
+version: 2
 source: OFFICIAL
 risk: MODIFY
 
@@ -77,11 +82,17 @@ contract:
       type: IList<string>
     - name: stillOverriding
       # What is STILL colouring the view - overrides on individual elements,
-      # and overrides carried by the view's filters, both of which survive
-      # this untouched. IT DOES NOT MAKE THE VIEW NORMAL, AND SAYING SO IS THE
-      # POINT.
+      # on sub-categories (counted and named since version 2), and carried by
+      # the view's filters, all of which survive this untouched. IT DOES NOT
+      # MAKE THE VIEW NORMAL, AND SAYING SO IS THE POINT.
       role: result
       type: IList<string>
+
+proof-held: >
+  the proof below is version 1's and is kept as the record. Version 2 also counts
+  the sub-categories that still carry an override, so its C# moved. It is DRAFT
+  until a view with one overridden sub-category, and one with none, are each
+  reset in Revit - FRAGMENT-ISSUES row 5b-2338, issue #2121 (D-30).
 
 proof:
   date: '2026-09-13'

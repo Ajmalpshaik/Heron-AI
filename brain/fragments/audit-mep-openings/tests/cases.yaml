@@ -1,4 +1,10 @@
 positive:
+  # VERSION 3, added 2026-12-26 (row 5b-2342). NOT RUN.
+  - given: >
+      one opening with twelve pipes through it
+    expect: >
+      "12 services share it", six named and "and 6 more". Version 2 read 7
+
   - given: fifty openings cut for ducts, after the ducts were re-routed
     expect: >
       the moved ones listed STALE and the rest OK - CHECKED by opening one
@@ -24,6 +30,12 @@ positive:
       checked by picking the wall in the link with Tab
 
 negative:
+  # VERSION 3, added 2026-12-26 (row 5b-2342). NOT RUN.
+  - given: >
+      one opening with exactly six pipes through it
+    expect: >
+      "6 services share it", all six named and nothing about more
+
   - given: openings gathered by the usual route, which returns mostly cut VOIDS
     expect: >
       every one of them audited. THIS IS THE FIRST CASE TO RUN. A cut void has

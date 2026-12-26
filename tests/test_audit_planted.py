@@ -183,6 +183,7 @@ CHILD = textwrap.dedent(r"""
     seen = {"data_before": heron_paths.data_home()}
     folder = scratch_audit.plant()
     seen["folder"] = folder
+    seen["local_tools"] = os.environ.get("HERON_LOCAL_TOOLS")
     seen["audit"] = heron_gaps.brain_audit_dir()
     seen["trail"] = heron_gaps.audit_dir()
     seen["wrote"] = heron_audit.record("knowledge.refresh", True,
@@ -200,6 +201,11 @@ CHILD = textwrap.dedent(r"""
         seen["audit_back"] = os.environ.get("HERON_AUDIT")
         seen["data_back"] = os.environ.get("HERON_DATA")
         seen["folder_left"] = os.path.exists(folder)
+        seen["local_back"] = os.environ.get("HERON_LOCAL_TOOLS")
+        os.environ["HERON_LOCAL_TOOLS"] = "a folder asked for"
+        scratch_audit.plant()
+        seen["local_kept"] = os.environ.get("HERON_LOCAL_TOOLS")
+        scratch_audit.restore()
     print(json.dumps(seen))
 """)
 
@@ -208,6 +214,7 @@ def run_child(sentinel, how):
     env = dict(os.environ, HERON_DATA=sentinel, PYTHONUTF8="1",
                HERON_KNOWLEDGE=os.path.join(sentinel, "private"))
     env.pop("HERON_AUDIT", None)
+    env.pop("HERON_LOCAL_TOOLS", None)
     done = subprocess.run([sys.executable, "-c", CHILD, SUPPORT, BRAIN, how],
                           env=env, capture_output=True, encoding="utf-8",
                           errors="replace", timeout=120)
@@ -250,6 +257,11 @@ def section_2():
     check(seen["audit_back"] is None and seen["data_back"] == sentinel,
           "restore() puts both back: HERON_AUDIT unset, HERON_DATA as it was")
     check(seen["folder_left"] is False, "and removes the scratch folder")
+    check(seen["local_tools"] == "off" and seen["local_back"] is None,
+          "what a suite starts reads none of this PC's local tools (issue #2197), and "
+          "that is put back too (%s, then %s)" % (seen["local_tools"], seen["local_back"]))
+    check(seen["local_kept"] == "a folder asked for",
+          "a HERON_LOCAL_TOOLS already set is left as it is")
 
     seen, done = run_child(sentinel, "exit")
     check(seen is not None and not os.path.exists(seen["folder"]),

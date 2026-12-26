@@ -20,8 +20,9 @@ positive:
 negative:
   - given: a spacing of zero
     expect: >
-      nothing moved, nothing reported snapped. It is a division by zero on every
-      element, so it is refused rather than attempted
+      nothing moved, nothing reported snapped, and `problem` says the spacing
+      must be more than 1 mm - version 2 (row 5b-2341). It is a division by zero
+      on every element, so it is refused rather than attempted
 
   - given: elements inside a REVIT GROUP
     expect: >

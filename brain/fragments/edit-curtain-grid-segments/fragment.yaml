@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-ELE-010
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,9 +9,13 @@ semantic-identity: "remove a grid line from this one curtain wall, or take out o
 kind: action
 domain: revit.elements
 capability: EDIT_CURTAIN_GRID_SEGMENTS
-version: 1
+version: 2
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 2 (2026-12-26) - Two points inside one segment name it once, and one
+# wall handed in twice is one wall. Version 1 counted the segment twice, and
+# could take two points on it for every segment of the line (row 5b-2341).
 
 # VERSION 1 (2026-11-24) - written in a cloud session with no Revit, for
 # WN-11 in GitHub issue #1005 (the facade note's "a grid line REMOVED, or one
@@ -136,6 +140,11 @@ contract:
       type: string
     - name: findings
       type: IList<string>
+
+proof-held: >
+  the proof below is version 1's and is kept as the record. Version 2 takes two
+  points in one segment as one, so its C# moved. It is DRAFT until that and one
+  ordinary segment are run in Revit (D-30).
 
 proof:
   date: '2026-11-26'

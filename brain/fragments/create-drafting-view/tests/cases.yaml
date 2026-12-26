@@ -2,6 +2,13 @@ positive:
   - given: name "DET-01 Duct Hanger", scale 5
     expect: an empty drafting view at 1:5, ready to draw the detail in and to place on a sheet
 
+  - given: >
+      VERSION 2 (row 5b-2341). name "Level 1", which a floor plan has and no
+      drafting view has, scale 5
+    expect: >
+      the drafting view "Level 1" made - or, if Revit refuses the name, Revit's
+      own words and NO new view in the browser. Version 1 refused it itself
+
 negative:
   - given: no scale given
     expect: >
@@ -9,7 +16,7 @@ negative:
       empty and has nothing to take one from, so Revit's default is whatever it
       happens to be - and a detail drawn at 1:100 and issued at 1:5 is a redraw
 
-  - given: a view of that name already existing
+  - given: a DRAFTING view of that name already existing
     expect: >
       refused before creation. Revit creates the view and then refuses the name,
       leaving an unnamed view in the browser

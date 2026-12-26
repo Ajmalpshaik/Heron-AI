@@ -15,6 +15,12 @@
 // A filter's name is shared with the rule-based view filters, so a view filter
 // of that name is refused too, by name, rather than left to Revit's error.
 //
+// VERSION 3 (2026-12-26, issue #2121) - WHAT IS COUNTED IS WHAT THE SET HOLDS.
+// "replace" counted an element handed in twice as two, and a write Revit
+// refused still answered with the count it had hoped for. An element counts
+// once, a refused write changes 0 and gives Revit's own words, and a "create"
+// whose contents Revit refuses leaves no empty set of that name behind.
+//
 // `filterId` - the set's id, for the one created and for an existing set
 // edited. `findings` - what was done, in words.
 //
@@ -102,22 +108,42 @@ if (refused.Length == 0 && operation == "create")
     // CREATE_SELECTION_FILTER's job: a new set, its contents read back.
     var ids = new List<ElementId>();
     foreach (var element in elements) if (element != null && !ids.Contains(element.Id)) ids.Add(element.Id);
+    var made = new SubTransaction(doc);
     try
     {
+        made.Start();
         set = SelectionFilterElement.Create(doc, wanted);
         set.SetElementIds(ids);
-        filterId = set.Id;
-        var held = set.GetElementIds();
-        setSize = held == null ? 0 : held.Count;
-        changed = setSize;
-        findings.Add(string.Format("'{0}' was created and holds {1} element(s){2}. It is applied "
-            + "to NO view - deciding where it shows is a separate job", wanted, setSize,
-            setSize == ids.Count ? "" : string.Format(" - {0} were handed in, so Revit kept {1} "
-                + "of them", ids.Count, setSize)));
+        made.Commit();
     }
     catch (Exception ex)
     {
+        if (made.HasStarted() && !made.HasEnded()) made.RollBack();
+        set = null;   // rolled back, so it names nothing
         refused = "Revit refused to create the set '" + wanted + "': " + ex.Message;
+    }
+    finally { made.Dispose(); }
+
+    // Read back OUTSIDE that try: from here the set exists, and a read that
+    // fails must not be told as a set that was refused.
+    if (refused.Length == 0)
+    {
+        filterId = set.Id;
+        try
+        {
+            setSize = set.GetElementIds().Count;
+            findings.Add(string.Format("'{0}' was created and holds {1} element(s){2}. It is applied "
+                + "to NO view - deciding where it shows is a separate job", wanted, setSize,
+                setSize == ids.Count ? "" : string.Format(" - {0} were handed in, so Revit kept {1} "
+                    + "of them", ids.Count, setSize)));
+        }
+        catch (Exception ex)
+        {
+            setSize = ids.Count;
+            findings.Add(string.Format("'{0}' was created with {1} element(s) handed in, but its "
+                + "contents could not be read back: {2}", wanted, ids.Count, ex.Message));
+        }
+        changed = setSize;
     }
 }
 else if (refused.Length == 0)
@@ -130,7 +156,7 @@ else if (refused.Length == 0)
             doc.Delete(set.Id);
             deleted = true;
         }
-        catch { refused = "Revit refused to delete the set '" + wanted + "'."; }
+        catch (Exception ex) { refused = "Revit refused to delete the set '" + wanted + "': " + ex.Message; }
     }
     else
     {
@@ -146,7 +172,9 @@ else if (refused.Length == 0)
         }
 
         var wantedIds = new List<ElementId>();
-        foreach (var element in elements) if (element != null) wantedIds.Add(element.Id);
+        var once = new HashSet<ElementId>();
+        foreach (var element in elements)
+            if (element != null && once.Add(element.Id)) wantedIds.Add(element.Id);
 
         var next = new List<ElementId>();
 
@@ -175,13 +203,21 @@ else if (refused.Length == 0)
             }
         }
 
-        try
+        try { set.SetElementIds(next); }
+        catch (Exception ex)
         {
-            set.SetElementIds(next);
-            // Read it back: the count the model holds, not the list just sent.
-            setSize = set.GetElementIds().Count;
+            refused = "Revit refused to write the set '" + wanted + "': " + ex.Message;
+            changed = 0;
         }
-        catch { refused = "Revit refused to write the set '" + wanted + "'."; }
+        // Read it back either way: the count the model holds, not the list just
+        // sent - and after a refusal, what the set still holds.
+        try { setSize = set.GetElementIds().Count; }
+        catch (Exception ex)
+        {
+            setSize = refused.Length > 0 ? current.Count : next.Count;
+            findings.Add("The set's contents could not be read back: " + ex.Message);
+        }
+        if (refused.Length > 0) refused += string.Format(" - it still holds {0} element(s)", setSize);
     }
 }
 

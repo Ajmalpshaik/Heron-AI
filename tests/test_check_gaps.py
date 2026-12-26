@@ -273,6 +273,20 @@ def main():
     reports(tool)
 
     print()
+    print("8. What it starts reads none of this PC's local tools (issue #2197)")
+    asked = os.environ.pop("HERON_LOCAL_TOOLS", None)
+    try:
+        given = tool.child_env().get("HERON_LOCAL_TOOLS")
+        os.environ["HERON_LOCAL_TOOLS"] = "a folder asked for"
+        kept = tool.child_env().get("HERON_LOCAL_TOOLS")
+    finally:
+        os.environ.pop("HERON_LOCAL_TOOLS", None)
+        if asked is not None:
+            os.environ["HERON_LOCAL_TOOLS"] = asked
+    check(given == "off", "with none set, they are off for it (%s)" % given)
+    check(kept == "a folder asked for", "and a folder set by hand is passed on")
+
+    print()
     if FAILURES:
         print("FAILED - %d check(s):" % len(FAILURES))
         for line in FAILURES:

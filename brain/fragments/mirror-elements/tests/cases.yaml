@@ -28,6 +28,13 @@ negative:
   - given: an empty element list
     expect: nothing mirrored, no copies, reported as nothing to do
 
+  - given: >
+      VERSION 2 (row 5b-2341) - asCopy false on 6 diffusers, one duct of a connected run
+      without its fittings, and a floor
+    expect: >
+      mirrored 6; the duct in `notMirrored` if Revit re-fitted it; the floor in
+      `notChecked`. Version 1 said mirrored 8 without looking. NOT RUN
+
 second_route:
   - measure one element's distance to the axis before and after - equal on both sides
   - one Ctrl+Z puts it back in a single step (Golden Rule 16)

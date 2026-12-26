@@ -185,6 +185,9 @@ if (refused.Length == 0)
         var faceParameter = param(made, host is Wall ? BuiltInParameter.PATH_REIN_FACE_WALL : BuiltInParameter.PATH_REIN_FACE_SLAB);
         if (faceParameter != null && !faceParameter.IsReadOnly && faceParameter.StorageType == StorageType.Integer)
         {
+            // VERSION 2 (row 5b-2341): what Revit set, put back when neither value reads
+            // as the face asked. Version 1 left the last one tried and called it Revit's.
+            var wasFace = faceParameter.AsInteger();
             var kept = false;
             foreach (var value in new[] { 0, 1 })
             {
@@ -192,6 +195,7 @@ if (refused.Length == 0)
                 var shown = (faceParameter.AsValueString() ?? "").ToLowerInvariant();
                 if (shown.Contains(faceWord)) { kept = true; break; }
             }
+            if (!kept) faceParameter.Set(wasFace);
             if (!kept) findings.Add("No value of the path's Face reads '" + faceWord + "' in this Revit, so the face is as Revit set it.");
         }
         doc.Regenerate();
@@ -203,11 +207,13 @@ if (refused.Length == 0)
     }
     if (failure != null)
     {
+        var after = ". Nothing was placed";
         if (made != null && made.IsValidObject)
         {
-            try { doc.Delete(made.Id); } catch (Exception) { }
+            try { doc.Delete(made.Id); after = ". It was removed again"; }
+            catch (Exception notGone) { after = ". IT COULD NOT BE REMOVED - id " + made.Id + " is still in the model: " + notGone.Message; }
         }
-        refused = "Revit refused the path reinforcement: " + failure + ". It was removed again";
+        refused = "Revit refused the path reinforcement: " + failure + after;
     }
     else
     {

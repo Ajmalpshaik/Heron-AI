@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-ELE-010
 heron-step: 14
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -26,9 +26,14 @@ capability: FLIP_ELEMENTS
 # and its line says so. FlipFromToRoom is not bound to a phase. Version 3 was
 # PROVEN (the proof block below, kept as the record); its C# moved, so it is
 # DRAFT until the NEEDS-CHECKING run of this version (D-30).
-version: 4
+version: 5
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 5 (2026-12-26) - HAND AND FACING MAY BE LEFT OUT (issue #2158). A flip
+# of the work plane alone was refused until flipHand and flipFacing were typed
+# too. Left out they are false now; with none of the four true nothing is
+# changed and the new `problem` says so. A call that gave them runs as before.
 
 purpose: >
   Flips the hand or facing of family instances - a door swinging the wrong way,
@@ -108,12 +113,16 @@ contract:
   needs:
     - name: elements
       type: IList<Element>
+    # VERSION 5 (issue #2158). Both may be left out and bind false, as the two
+    # below do, so a flip of the work plane alone asks for nothing else.
     - name: flipHand
       type: bool
       source: request
+      optional: true
     - name: flipFacing
       type: bool
       source: request
+      optional: true
     - name: fromToRoomOnly
       # VERSION 2. Set: flip nothing, and set the From and To Room of every
       # door handed in to the rooms either side of its swing. Absent binds
@@ -166,6 +175,11 @@ contract:
       # let flip its work plane - left as it was, never forced (D-52).
       role: accounting
       type: IList<string>
+    - name: problem
+      # VERSION 5. That none of the four was asked for, so nothing was changed.
+      # Null when one was (D-52).
+      role: accounting
+      type: string
 
 # WRITTEN ABOVE AN EARLIER PROOF, since replaced by the `proof:` block below -
 # read that block's own date and fingerprint, not this comment, for what ran.
@@ -173,6 +187,12 @@ contract:
 # fingerprint no longer described the code and the card was DRAFT at the
 # time, until NEEDS-CHECKING Group JB proves version 3 (D-30). Version 2's
 # code is still the path every call that leaves flipWorkPlane out takes.
+proof-held: >
+  the proof below is version 4's and is kept as the record. Version 5 lets hand
+  and facing be left out and refuses a call that asks for nothing, so its C#
+  moved. It is DRAFT until a work plane flip alone, a hand flip and an empty call
+  are run in Revit - issue #2158 (D-30).
+
 proof:
   date: '2026-11-26'
   by: Ajmal PS

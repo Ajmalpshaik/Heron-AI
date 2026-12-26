@@ -237,7 +237,7 @@ purpose: |
      -> LOAD_FAMILY (PROVEN), with the saved .rfa's path.
   2. A beam placed between two supports must stretch with them and read its
      Cut Length.
-     -> PLACE_LINE_BASED_FAMILY (PROVEN), its structural type - beam or brace
+     -> PLACE_LINE_BASED_FAMILY (DRAFT), its structural type - beam or brace
         - asked for and never assumed; Cut Length read with
         REPORT_PARAMETER_INVENTORY as family-creation Stage 12 item 7.
   3. A column placed between two levels must follow both.
