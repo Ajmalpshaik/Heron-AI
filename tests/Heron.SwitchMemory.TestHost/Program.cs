@@ -90,9 +90,34 @@ namespace Heron.SwitchMemory.TestHost
                     return (back.Said ?? "-") + " | " + (back.Problem ?? "-");
 
                 case "ceiling":
+                    if (rest == "unreadable")
+                    {
+                        HeronPermissions.Policy = () => HeronPolicy.Unreadable;
+                        return "could not be read";
+                    }
                     HeronPermissions.Policy = () => HeronPolicy.Of(
                         rest.IndexOf('c') < 0, rest.IndexOf('a') < 0, rest.IndexOf('p') < 0);
                     return "holds off " + (rest.Length == 0 ? "nothing" : rest);
+
+                // A request from a chat asks the gate, on another thread; then Revit is idle.
+                case "gate":
+                    var asked = new Thread(() => HeronPermissions.Switches());
+                    asked.Start();
+                    asked.Join();
+                    return "-";
+                case "idle":
+                    return _memory.SaveOwed() ?? "-";
+
+                // HeronRunGuard.Arm, as it says each job is about to run.
+                case "job":
+                    HeronPermissions.ChatRan(rest);
+                    return "-";
+
+                // What Bridge Status and the button's hover text say, and what the row reads.
+                case "now":
+                    return HeronPermissions.NowSentence() ?? "-";
+                case "row":
+                    return HeronSwitchMemory.MayWork(_memory.Look().State) ? "ON" : "OFF";
 
                 // A file made as Heron makes one, with one thing about it wrong.
                 case "forge":
@@ -109,10 +134,20 @@ namespace Heron.SwitchMemory.TestHost
                     File.WriteAllBytes(_file, bytes);
                     return "-";
 
-                // Another program has it open and lets nobody in, for one step.
+                // Another program has it open for one step, and lets nobody in;
+                // "unread" lets nobody read it and does let it be deleted;
+                // "kept" lets it be read and neither replaced nor deleted.
                 case "locked":
-                    using (new FileStream(_file, FileMode.Open, FileAccess.Read, FileShare.None))
+                case "unread":
+                case "kept":
+                    using (new FileStream(_file, FileMode.Open, FileAccess.Read,
+                                          word == "locked" ? FileShare.None
+                                          : word == "unread" ? FileShare.Delete : FileShare.Read))
                         return Step(rest.Replace('/', ':'));
+
+                // Another Revit has the turn, and keeps it, for one step.
+                case "busy":
+                    return Busy(rest.Replace('/', ':'));
 
                 // Another Revit has it open to read, as Look does, while this one saves.
                 case "read":
@@ -127,6 +162,15 @@ namespace Heron.SwitchMemory.TestHost
                         open.CopyTo(got);
                         return pressed + " | " + (got.ToArray().SequenceEqual(old) ? "read whole" : "read torn");
                     }
+
+                // One Revit saves a press, and between its read and its write another
+                // turns the row off without waiting for a turn.
+                case "overtaken":
+                    var steady = HeronPermissions.Remembered();
+                    var gone = new MeanwhileSeal(_seal, () => File.Delete(_file));
+                    return new HeronSwitchMemory(_file, gone).Changed(
+                        steady, HeronRememberedSwitches.Of(steady.Changes, !steady.Admin, steady.Publish,
+                                                           steady.AsksToDelete)) ?? "-";
 
                 // One Revit saves a press of Admin, and at the moment between its read
                 // and its write another saves a press of Publish.
@@ -155,6 +199,31 @@ namespace Heron.SwitchMemory.TestHost
                 default:
                     throw new ArgumentException("no such step: " + step);
             }
+        }
+
+        private static string Busy(string step)
+        {
+            // The lock's own name, taken out of the memory, so that this holds
+            // the one it waits for and not one spelled again here.
+            var gate = typeof(HeronSwitchMemory).GetMethod(
+                "Gate", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+            var held = new ManualResetEvent(false);
+            var over = new ManualResetEvent(false);
+            var other = new Thread(() =>
+            {
+                using (var theirs = (Mutex)gate.Invoke(_memory, null))
+                {
+                    theirs.WaitOne();
+                    held.Set();
+                    over.WaitOne();
+                    theirs.ReleaseMutex();
+                }
+            });
+            other.Start();
+            held.WaitOne();
+            var clock = Stopwatch.StartNew();
+            try { return Step(step) + " | " + (clock.ElapsedMilliseconds > 1000 ? "waited" : "at once"); }
+            finally { over.Set(); other.Join(); }
         }
 
         private static string Many(int times)

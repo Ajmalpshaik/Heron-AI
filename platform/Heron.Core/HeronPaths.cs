@@ -205,7 +205,7 @@ namespace Heron.Core
         /// of its button, and somebody who never turned the memory on gets no
         /// new folder for it. The write makes it.
         /// </summary>
-        public static string RememberedSwitches
+        internal static string RememberedSwitches
         {
             get { return Path.Combine(Derived, "state", "heron-switches.sealed"); }
         }

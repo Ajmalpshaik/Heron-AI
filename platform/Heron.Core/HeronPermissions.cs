@@ -118,8 +118,8 @@ namespace Heron.Core
     ///     press on the ribbon that connects Heron brings them back
     ///     (BringBack below). They are off until that press;
     ///   - each Revit holds its own: Changes on in 2024 is not on in 2027;
-    ///   - no request sets one, and no file does. HeronConfig does not declare
-    ///     the three keys, so a line naming one is ignored as unknown;
+    ///   - no request sets one, and no settings file does. HeronConfig does not
+    ///     declare the three keys, so a line naming one is ignored as unknown;
     ///   - no refusal names a file, only Settings.
     ///
     /// WHAT THIS DOES NOT STOP, from D-166: a program that drives Revit's own
@@ -170,13 +170,29 @@ namespace Heron.Core
         private static bool _admin;
         private static bool _publish;
 
-        // SETTLED IN THIS REVIT - D-253. True once the modeller pressed the
-        // switch here, or a press of the Heron button brought it back. What a
-        // person set in this Revit is never overwritten by what was saved.
-        private static bool _changesSettled;
-        private static bool _adminSettled;
-        private static bool _publishSettled;
-        private static bool _asksSettled;
+        // SETTLED IN THIS REVIT - D-253: the switches the modeller pressed here,
+        // or a press of the Heron button brought back. What a person set in this
+        // Revit is never overwritten by what was saved.
+        private static HeronSwitchSet _settled;
+
+        // WHAT NowSentence SAYS ABOUT THEM - D-253: brought back and not pressed
+        // since; saved on but held off at that press; and a press that brought
+        // nothing back because a chat had worked here first.
+        private static HeronSwitchSet _broughtBack;
+        private static HeronSwitchSet _heldAtPress;
+        private static bool _chatFirst;
+
+        // A CHAT HAS HAD SOMETHING RUN IN THIS REVIT - D-253. One way: nothing
+        // sets it back but a new Revit. See ChatRan.
+        private static volatile bool _chatWorked;
+
+        // THE SAFE SIDE IS OWED TO THE SAVED FILE - D-253: switches that went to
+        // their safe side here, or that a ceiling holds off, and that the file
+        // may still have the other way. HeronSwitchMemory pays them. _heldSeen
+        // is which ones the ceiling held at the last look, so that a ceiling
+        // that stands is owed once and not at every request.
+        private static volatile HeronSwitchSet _owed;
+        private static HeronSwitchSet _heldSeen;
 
         /// <summary>
         /// THE ADMINISTRATOR'S CEILING - D-166 layer 3. Who may turn each
@@ -250,6 +266,18 @@ namespace Heron.Core
                 if (!policy.AllowsChanges) _changes = false;
                 if (!policy.AllowsAdmin) _admin = false;
                 if (!policy.AllowsPublish) _publish = false;
+
+                // AND IT IS OWED TO WHAT WAS SAVED (D-253), wherever it is
+                // seen. Only noted here: this runs in the gate, on any thread
+                // and for everybody, and is no place to open a file. A policy
+                // nobody could read says nothing about what was allowed, so it
+                // holds the switches off now and changes nothing that is saved.
+                if (!ReferenceEquals(policy, HeronPolicy.Unreadable))
+                {
+                    var held = HeldBy(policy);
+                    _owed |= held & ~_heldSeen;
+                    _heldSeen = held;
+                }
                 return HeronSwitches.Of(_changes, _admin, _publish,
                                         !policy.AllowsChanges, !policy.AllowsAdmin,
                                         !policy.AllowsPublish);
@@ -400,7 +428,7 @@ namespace Heron.Core
                 return name + " is on, but Changes is off, and " + name + " only works " +
                        "while Changes is on as well - so nothing was sent to Revit. To " +
                        "allow it, the modeller turns on Changes in Heron's Settings in Revit " +
-                       "(Heron > AI Bridge > Settings). " + WhereInSettings + " " + OnlyThere +
+                       "(Heron > AI Bridge > Settings). " + WhereInSettings + " " + OnlyThem +
                        " It takes effect straight away.";
             }
 
@@ -415,9 +443,9 @@ namespace Heron.Core
                   "(Heron > AI Bridge > Settings).";
 
             return "That would " + what + ". Heron's " + name + " switch is off, so " +
-                   "nothing was sent to Revit. " + name + " is off whenever Revit starts and " +
-                   "stays off until the modeller turns it on - it is their decision, not " +
-                   "Heron's. To allow it, " + way + " " + WhereInSettings + " " + OnlyThere +
+                   "nothing was sent to Revit. A Revit always starts with " + name + " off, and " +
+                   "only the modeller turns it on - it is their decision, not " +
+                   "Heron's. To allow it, " + way + " " + WhereInSettings + " " + OnlyThem +
                    " It takes effect " +
                    "straight away, and turning " + name + " off again stops it just as quickly.";
         }
@@ -437,10 +465,12 @@ namespace Heron.Core
 
         /// <summary>
         /// What every refusal says about who may turn a switch on - D-166.
-        /// Said to the AI as much as to the modeller, because the AI reads it.
+        /// Said to the AI as much as to the modeller, because the AI reads it -
+        /// so it says who, and names nothing of what D-253 remembers. True with
+        /// Remember my switches on and off.
         /// </summary>
-        private const string OnlyThere =
-            "Only the modeller can, there: no file, setting or request turns it on.";
+        private const string OnlyThem =
+            "Only the modeller can: no chat, no request and no settings file turns it on.";
 
         /// <summary>
         /// WHERE IN THE WINDOW - row 5b-2019. On Revit 2024 the modeller,
@@ -489,9 +519,9 @@ namespace Heron.Core
                    // "or set write.enabled = true in" heron.config's path - which the
                    // AI reading this refusal could do without the modeller.
                    "the modeller turns on Changes in Heron's Settings in Revit (Heron > AI " +
-                   "Bridge > Settings). " + WhereInSettings + " " + OnlyThere +
-                   " It takes effect straight away, and " +
-                   "it is off again whenever Revit starts. Turning it off stops Heron " +
+                   "Bridge > Settings). " + WhereInSettings + " " + OnlyThem +
+                   " It takes effect straight away. " +
+                   "A Revit always starts with it off. Turning it off stops Heron " +
                    "changing anything again, just as immediately.";
         }
 
@@ -589,7 +619,7 @@ namespace Heron.Core
         public static bool SetAsksInRevit(bool asks)
         {
             lock (SwitchLock) _asksInRevit = asks;
-            lock (SwitchLock) _asksSettled = true;
+            Pressed(HeronSwitchSet.AskToDelete);
             return asks;
         }
 
@@ -617,7 +647,7 @@ namespace Heron.Core
             // Held off by the administrator's ceiling, ON is not taken.
             if (enabled && !CurrentPolicy().AllowsChanges) enabled = false;
             lock (SwitchLock) _changes = enabled;
-            lock (SwitchLock) _changesSettled = true;
+            Pressed(HeronSwitchSet.Changes);
             return enabled;
         }
 
@@ -629,7 +659,7 @@ namespace Heron.Core
         {
             if (enabled && !CurrentPolicy().AllowsAdmin) enabled = false;
             lock (SwitchLock) _admin = enabled;
-            lock (SwitchLock) _adminSettled = true;
+            Pressed(HeronSwitchSet.Admin);
             return enabled;
         }
 
@@ -641,8 +671,20 @@ namespace Heron.Core
         {
             if (enabled && !CurrentPolicy().AllowsPublish) enabled = false;
             lock (SwitchLock) _publish = enabled;
-            lock (SwitchLock) _publishSettled = true;
+            Pressed(HeronSwitchSet.Publish);
             return enabled;
+        }
+
+        /// <summary>A person set this switch here, so nothing older is said of it or put over it.</summary>
+        private static void Pressed(HeronSwitchSet one)
+        {
+            lock (SwitchLock)
+            {
+                _settled |= one;
+                _broughtBack &= ~one;
+                _heldAtPress &= ~one;
+                _chatFirst = false;
+            }
         }
 
         /// <summary>
@@ -651,10 +693,37 @@ namespace Heron.Core
         /// switches" saves (D-253). Ask to Keep and the Companion are in
         /// heron.config and need no remembering.
         /// </summary>
-        public static HeronRememberedSwitches Remembered()
+        internal static HeronRememberedSwitches Remembered()
         {
             var now = Switches();
             return HeronRememberedSwitches.Of(now.Changes, now.Admin, now.Publish, AsksInRevit());
+        }
+
+        // THE OPERATIONS THAT DO NOT COUNT AS A CHAT WORKING - D-253. Health and
+        // status, handing back and stopping, and the Activity pane's own two
+        // buttons, which are the modeller's click. All of them Heron's own fixed
+        // C#. ANYTHING ELSE COUNTS, a name nobody declared included.
+        private static readonly HashSet<string> OnlyAsks = new HashSet<string>(StringComparer.Ordinal)
+        {
+            "ping", "info", "release", "release_models", "stop", "stop_session",
+            "undo_own_check", "undo_check", "undo_guarded",
+            "show_elements", "undo_from_pane",
+        };
+
+        /// <summary>
+        /// A job is about to run on Revit's thread - said by HeronRunGuard.Arm,
+        /// for every job, before any of its code does.
+        ///
+        /// WHY - D-253. Revit lets code post a ribbon button's command
+        /// (UIApplication.PostCommand), and the button then cannot tell that
+        /// from a press. So once a chat has had anything run in this Revit,
+        /// a later press of the Heron button brings nothing back here, whoever
+        /// pressed it: BringBack below refuses, and says so. Start Revit and
+        /// press Heron, and no chat can have run anything yet.
+        /// </summary>
+        internal static void ChatRan(string operation)
+        {
+            if (operation == null || !OnlyAsks.Contains(operation)) _chatWorked = true;
         }
 
         /// <summary>
@@ -666,36 +735,143 @@ namespace Heron.Core
         /// at start-up, never from the wire, a chat or a file that changed
         /// (Golden Rule 19).
         ///
-        /// THREE THINGS IT NEVER DOES. It never turns on what the
+        /// FOUR THINGS IT NEVER DOES. It brings nothing back once a chat has had
+        /// something run in this Revit (ChatRan). It never turns on what the
         /// administrator's ceiling holds off. It never touches a switch the
         /// modeller already set in this Revit, on or off. And it never turns a
         /// switch OFF that is on, or Ask to Delete ON that is off - an
         /// untouched switch is on its safe side already.
         ///
         /// ONE LOOK AT THE CEILING, ONE LOCK, so no request sees half of it.
+        /// TRUE when there is something to say of it - NowSentence says it.
         /// </summary>
-        internal static HeronSwitchesBack BringBack(HeronRememberedSwitches saved)
+        internal static bool BringBack(HeronRememberedSwitches saved)
         {
-            var back = new HeronSwitchesBack();
-            if (saved == null) return back;
+            if (saved == null) return false;
 
             var policy = CurrentPolicy();
             lock (SwitchLock)
             {
-                if (saved.Changes && !policy.AllowsChanges) back.Held.Add("Changes");
-                else if (saved.Changes && !_changesSettled) { _changes = true; back.On.Add("Changes"); }
+                var wanted = saved.Risky();
+                if (_chatWorked)
+                {
+                    if ((wanted & ~_settled) == HeronSwitchSet.None) return false;
+                    _chatFirst = true;
+                    return true;
+                }
 
-                if (saved.Admin && !policy.AllowsAdmin) back.Held.Add("Admin");
-                else if (saved.Admin && !_adminSettled) { _admin = true; back.On.Add("Admin"); }
+                var held = HeldBy(policy);
+                var back = wanted & ~held & ~_settled;
+                if ((back & HeronSwitchSet.Changes) != 0) _changes = true;
+                if ((back & HeronSwitchSet.Admin) != 0) _admin = true;
+                if ((back & HeronSwitchSet.Publish) != 0) _publish = true;
+                if ((back & HeronSwitchSet.AskToDelete) != 0) _asksInRevit = false;
+                _broughtBack |= back;
+                _heldAtPress = wanted & held;
 
-                if (saved.Publish && !policy.AllowsPublish) back.Held.Add("Publish");
-                else if (saved.Publish && !_publishSettled) { _publish = true; back.On.Add("Publish"); }
-
-                if (!saved.AsksToDelete && !_asksSettled) { _asksInRevit = false; back.AskToDeleteOff = true; }
-
-                _changesSettled = _adminSettled = _publishSettled = _asksSettled = true;
+                // HELD OFF BY A POLICY, so saved as off from now on. By one that
+                // could not be read: neither saved nor settled, so the next
+                // press may bring it back when Windows answers.
+                if (!ReferenceEquals(policy, HeronPolicy.Unreadable))
+                {
+                    _owed |= _heldAtPress;
+                    _settled = HeronSwitchSet.All;
+                }
+                else
+                {
+                    _settled |= HeronSwitchSet.All & ~_heldAtPress;
+                }
+                return (back | _heldAtPress) != HeronSwitchSet.None;
             }
-            return back;
+        }
+
+        /// <summary>
+        /// Which switches are on their risky side NOW, in words, for the places
+        /// that say this Revit is connected - and null when none is. After a
+        /// press that brought some back, it says which (D-253).
+        ///
+        /// A SAFETY CONTROL, NOT A COURTESY: it is how a modeller notices a
+        /// switch on that he never left on. So it is made from the switches
+        /// each time it is asked for, and never kept.
+        /// </summary>
+        internal static string NowSentence()
+        {
+            var policy = CurrentPolicy();
+            var now = Remembered().Risky();
+            var said = new List<string>();
+            lock (SwitchLock)
+            {
+                var on = now & ~HeronSwitchSet.AskToDelete;
+                var back = on & _broughtBack;
+                if (on != HeronSwitchSet.None)
+                {
+                    said.Add("On now" + (back == on ? ", as you left " + ItOrThem(on) : "") + ": " + Names(on) + ".");
+                    if (back != on && back != HeronSwitchSet.None)
+                        said.Add("Brought back, as you left " + ItOrThem(back) + ": " + Names(back) + ".");
+                }
+                if ((now & HeronSwitchSet.AskToDelete) != 0)
+                    said.Add("Ask to Delete is off"
+                             + ((_broughtBack & HeronSwitchSet.AskToDelete) != 0 ? ", as you left it" : "")
+                             + ", so Revit shows no Delete box.");
+
+                var held = _heldAtPress & HeldBy(policy);
+                if (held != HeronSwitchSet.None)
+                    said.Add(Names(held) + (One(held) ? " stays" : " stay") + " off: "
+                             + (ReferenceEquals(policy, HeronPolicy.Unreadable)
+                                 ? "Heron could not read this PC's Windows policy just now. What you saved is kept."
+                                 : "held off on this PC by a Windows policy, whatever was saved."));
+                if (_chatFirst)
+                    said.Add("Your saved switches did not come back, because a chat has already worked in this "
+                             + "Revit. Turn them on in Heron's Settings.");
+            }
+            return said.Count == 0 ? null : string.Join(" ", said);
+        }
+
+        /// <summary>The switches whose safe side the saved file may still lack - D-253. See _owed.</summary>
+        internal static HeronSwitchSet OwedSafe
+        {
+            get { return _owed; }
+        }
+
+        /// <summary>A press moved these: the ones made safer are owed, the ones turned the other way no longer are.</summary>
+        internal static void OweSafe(HeronSwitchSet safer, HeronSwitchSet riskier)
+        {
+            lock (SwitchLock) _owed = (_owed & ~riskier) | safer;
+        }
+
+        /// <summary>The file has these on their safe side now, or there is no file.</summary>
+        internal static void PaidSafe(HeronSwitchSet paid)
+        {
+            lock (SwitchLock) _owed &= ~paid;
+        }
+
+        private static HeronSwitchSet HeldBy(HeronPolicy policy)
+        {
+            return (policy.AllowsChanges ? HeronSwitchSet.None : HeronSwitchSet.Changes)
+                   | (policy.AllowsAdmin ? HeronSwitchSet.None : HeronSwitchSet.Admin)
+                   | (policy.AllowsPublish ? HeronSwitchSet.None : HeronSwitchSet.Publish);
+        }
+
+        private static bool One(HeronSwitchSet set)
+        {
+            return (set & (set - 1)) == 0;
+        }
+
+        private static string ItOrThem(HeronSwitchSet set)
+        {
+            return One(set) ? "it" : "them";
+        }
+
+        /// <summary>"Changes", "Changes and Admin", "Changes, Admin and Publish".</summary>
+        internal static string Names(HeronSwitchSet set)
+        {
+            var names = new List<string>();
+            if ((set & HeronSwitchSet.Changes) != 0) names.Add("Changes");
+            if ((set & HeronSwitchSet.Admin) != 0) names.Add("Admin");
+            if ((set & HeronSwitchSet.Publish) != 0) names.Add("Publish");
+            if ((set & HeronSwitchSet.AskToDelete) != 0) names.Add("Ask to Delete");
+            if (names.Count < 2) return string.Concat(names);
+            return string.Join(", ", names.GetRange(0, names.Count - 1)) + " and " + names[names.Count - 1];
         }
 
         /// <summary>
@@ -729,37 +905,19 @@ namespace Heron.Core
     }
 
     /// <summary>
-    /// What HeronPermissions.BringBack did, and the sentence that says so.
-    /// The sentence is a safety control, not a courtesy: it is how a modeller
-    /// notices a switch come on that he never left on (D-253).
+    /// Some of the four switches "Remember my switches" keeps (D-253). In each
+    /// place it is used, the ones on their RISKY side, or the ones owed the safe
+    /// one: Changes, Admin and Publish on, or Ask to Delete off.
     /// </summary>
-    internal sealed class HeronSwitchesBack
+    [Flags]
+    internal enum HeronSwitchSet
     {
-        internal readonly List<string> On = new List<string>();
-        internal readonly List<string> Held = new List<string>();
-        internal bool AskToDeleteOff;
-
-        /// <summary>Null when nothing moved and nothing was held off.</summary>
-        internal string Sentence()
-        {
-            var said = new List<string>();
-            if (On.Count > 0)
-                said.Add("Turned on, as you left " + (On.Count == 1 ? "it" : "them") + ": " + And(On) + ".");
-            if (AskToDeleteOff)
-                said.Add("Ask to Delete is off, as you left it, so Revit shows no Delete box.");
-            if (Held.Count > 0)
-                said.Add(And(Held) + (Held.Count == 1 ? " stays" : " stay") + " off: held off on this PC "
-                         + "by a Windows policy, whatever was saved.");
-            return said.Count == 0 ? null : string.Join(" ", said);
-        }
-
-        private static string And(IList<string> names)
-        {
-            var text = names[0];
-            for (var i = 1; i < names.Count; i++)
-                text += (i == names.Count - 1 ? " and " : ", ") + names[i];
-            return text;
-        }
+        None = 0,
+        Changes = 1,
+        Admin = 2,
+        Publish = 4,
+        AskToDelete = 8,
+        All = 15,
     }
 
     /// <summary>

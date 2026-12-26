@@ -107,6 +107,10 @@ namespace Heron.Revit.Addin
         private static readonly TimeSpan GrantLookInterval = TimeSpan.FromSeconds(15);
         private static readonly Stopwatch SinceGrantLook = Stopwatch.StartNew();
 
+        // When Idling last tried to give the remembered switches the safe side
+        // they are owed (D-253). Not started until it has tried once.
+        private static readonly Stopwatch SinceOwedTry = new Stopwatch();
+
         internal static PushButton CompanionButton { get; private set; }
 
         /// <summary>
@@ -407,6 +411,11 @@ namespace Heron.Revit.Addin
 
                 Dispatcher = null;
 
+                // The last chance here for a switch a policy holds off to be
+                // saved as off (D-253). Nothing at all when nothing is saved.
+                HeronPermissions.Switches();
+                HeronRemember.SaveOwed();
+
                 // Before the bridge, so a request arriving mid-shutdown cannot
                 // raise a banner onto a dispatcher that is going away.
                 if (Banner != null)
@@ -639,9 +648,11 @@ namespace Heron.Revit.Addin
         private static string BridgeHover;
 
         /// <summary>
-        /// The Heron button's hover text, with what its last press brought back
-        /// under it (D-253) - read where the modeller's mouse already is, and no
-        /// box to close. Its fault costs the words, never the press.
+        /// The Heron button's hover text, with which switches are on under it
+        /// while Heron is connected, and which of them came back (D-253) - read
+        /// where the modeller's mouse already is, and no box to close. Written
+        /// again whenever one of them moves. Its fault costs the words, never
+        /// the press.
         /// </summary>
         internal static void SetBridgeHover()
         {
@@ -649,8 +660,8 @@ namespace Heron.Revit.Addin
             if (button == null || string.IsNullOrEmpty(BridgeHover)) return;
             try
             {
-                var back = HeronRemember.BroughtBack;
-                button.ToolTip = back == null ? BridgeHover : BridgeHover + "\n\n" + back;
+                var now = Bridge != null && Bridge.IsRunning ? HeronRemember.Now() : null;
+                button.ToolTip = now == null ? BridgeHover : BridgeHover + "\n\n" + now;
             }
             catch (Exception ex)
             {
@@ -693,6 +704,16 @@ namespace Heron.Revit.Addin
         /// </summary>
         private static void OnIdling(object sender, IdlingEventArgs e)
         {
+            // What the remembered switches are owed (D-253) - for almost
+            // everybody nothing, and one test of a field. SaveOwed throws
+            // nothing, and a try that failed is not made again at once.
+            if (HeronPermissions.OwedSafe != HeronSwitchSet.None
+                && (!SinceOwedTry.IsRunning || SinceOwedTry.Elapsed >= GrantLookInterval))
+            {
+                SinceOwedTry.Restart();
+                HeronRemember.SaveOwed();
+            }
+
             // Cheapest test first: with no grant held, almost every Idling
             // call ends on this line.
             if (!_keepGrantHeld) return;

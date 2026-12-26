@@ -18,8 +18,12 @@ namespace Heron.Core
     /// What Changes, Admin, Publish and Ask to Delete say at one moment - the
     /// four switches Revit forgets when it closes, and the four "Remember my
     /// switches" keeps (D-253). Immutable, like HeronSwitches.
+    ///
+    /// INTERNAL, LIKE EVERYTHING IN THIS FILE: the C# of a tool runs in the same
+    /// Revit, and what the kernel shows to everybody is shown to it. The add-in
+    /// is let in by name in Heron.Core.csproj.
     /// </summary>
-    public sealed class HeronRememberedSwitches
+    internal sealed class HeronRememberedSwitches
     {
         private HeronRememberedSwitches(bool changes, bool admin, bool publish, bool asksToDelete)
         {
@@ -60,13 +64,30 @@ namespace Heron.Core
 
         internal bool Same(HeronRememberedSwitches other)
         {
-            return other != null && Changes == other.Changes && Admin == other.Admin
-                   && Publish == other.Publish && AsksToDelete == other.AsksToDelete;
+            return other != null && Risky() == other.Risky();
+        }
+
+        /// <summary>The ones on their risky side: Changes, Admin or Publish on, Ask to Delete off.</summary>
+        internal HeronSwitchSet Risky()
+        {
+            return (Changes ? HeronSwitchSet.Changes : HeronSwitchSet.None)
+                   | (Admin ? HeronSwitchSet.Admin : HeronSwitchSet.None)
+                   | (Publish ? HeronSwitchSet.Publish : HeronSwitchSet.None)
+                   | (AsksToDelete ? HeronSwitchSet.None : HeronSwitchSet.AskToDelete);
+        }
+
+        /// <summary>This one, with these switches on their safe side.</summary>
+        internal HeronRememberedSwitches Safe(HeronSwitchSet these)
+        {
+            return Of(Changes && (these & HeronSwitchSet.Changes) == 0,
+                      Admin && (these & HeronSwitchSet.Admin) == 0,
+                      Publish && (these & HeronSwitchSet.Publish) == 0,
+                      AsksToDelete || (these & HeronSwitchSet.AskToDelete) != 0);
         }
     }
 
     /// <summary>What a seal answered when it was asked to open something.</summary>
-    public enum HeronSealAnswer
+    internal enum HeronSealAnswer
     {
         /// <summary>Opened, and it is what was sealed, byte for byte.</summary>
         Opened,
@@ -83,7 +104,7 @@ namespace Heron.Core
     /// test can run the rules above it on a machine with no Windows; Heron
     /// itself uses HeronUserSeal and nothing else.
     /// </summary>
-    public interface IHeronSeal
+    internal interface IHeronSeal
     {
         /// <summary>The sealed bytes, or null when it could not be done.</summary>
         byte[] Close(byte[] plain, byte[] purpose);
@@ -108,7 +129,7 @@ namespace Heron.Core
     /// WHAT IT DOES NOT: a program running as the modeller can ask Windows the
     /// same question. D-253 says so, and the owner was told.
     /// </summary>
-    public sealed class HeronUserSeal : IHeronSeal
+    internal sealed class HeronUserSeal : IHeronSeal
     {
         // CRYPTPROTECT_UI_FORBIDDEN: never a Windows box over Revit.
         private const int NoWindow = 0x1;
@@ -210,7 +231,7 @@ namespace Heron.Core
     }
 
     /// <summary>What was found where the saved switches would be.</summary>
-    public enum HeronMemoryState
+    internal enum HeronMemoryState
     {
         /// <summary>No file: Remember my switches is off. The default, and silent.</summary>
         Nothing,
@@ -232,7 +253,7 @@ namespace Heron.Core
     }
 
     /// <summary>One look at the saved switches. Switches is null unless State is Kept.</summary>
-    public sealed class HeronMemoryRead
+    internal sealed class HeronMemoryRead
     {
         internal HeronMemoryRead(HeronMemoryState state, HeronRememberedSwitches switches)
         {
@@ -245,7 +266,7 @@ namespace Heron.Core
     }
 
     /// <summary>What a press of the Heron button brought back, in words. Either may be null.</summary>
-    public sealed class HeronBroughtBack
+    internal sealed class HeronBroughtBack
     {
         internal HeronBroughtBack(string said, string problem)
         {
@@ -253,10 +274,13 @@ namespace Heron.Core
             Problem = problem;
         }
 
-        /// <summary>Which switches came back, and which one an administrator holds off.</summary>
+        /// <summary>For the log: what HeronPermissions.NowSentence said after the press.</summary>
         public string Said { get; private set; }
 
-        /// <summary>Why nothing could be brought back - said once, never for a missing file.</summary>
+        /// <summary>
+        /// Why nothing could be brought back - said once, never for a missing
+        /// file - or that a switch held off could not be saved as off.
+        /// </summary>
         public string Problem { get; private set; }
     }
 
@@ -275,7 +299,17 @@ namespace Heron.Core
     /// Delete on; the press on the ribbon that connects Heron puts them back as
     /// they were left. Never the start of Revit, never bridge.autoConnect,
     /// never the bridge, a chat, a saved command or a file that changed -
-    /// BringBack has one caller, ConnectCommand, and a test counts it.
+    /// BringBack has one caller, ConnectCommand, and a test counts it. And
+    /// not even that press once a chat has had something run in that Revit
+    /// (HeronPermissions.ChatRan), because code can post the button's command.
+    ///
+    /// TOWARDS THE SAFE SIDE IS NEVER LOST. A switch turned to its safe side,
+    /// or held off by a ceiling, is owed to the file (HeronPermissions.OwedSafe)
+    /// until the file has it: when it cannot be saved the file is forgotten,
+    /// and when not even that can be done the modeller is told what can come
+    /// back, and Heron tries again while that Revit is open.
+    ///
+    /// ONE FILE FOR EVERY REVIT of this user on this PC, whichever release.
     ///
     /// WHAT THE FILE IS BOUND TO: this Windows user (the seal), this purpose
     /// (the seal's), this layout (the version line), and the PC and place it
@@ -289,16 +323,16 @@ namespace Heron.Core
     ///
     /// NOTHING HERE THROWS. A fault costs the memory, never the connection.
     /// </summary>
-    public sealed class HeronSwitchMemory
+    internal sealed class HeronSwitchMemory
     {
         /// <summary>The one layout this build writes and reads.</summary>
-        public const int Version = 1;
+        internal const int Version = 1;
 
         private const string Heading = "heron-switches";
         private const int MostBytes = 64 * 1024;
         private const int Attempts = 6;
         private const int PauseMs = 25;
-        private const int MutexWaitMs = 2000;
+        private const int TurnWaitMs = 2000;
 
         private static readonly byte[] Purpose =
             Encoding.UTF8.GetBytes("Heron AI - the switches a modeller asked Heron to remember (D-253)");
@@ -311,7 +345,7 @@ namespace Heron.Core
         private readonly IHeronSeal _seal;
 
         /// <summary>For a test: any file, any seal. Heron itself uses OnThisPc.</summary>
-        public HeronSwitchMemory(string path, IHeronSeal seal)
+        internal HeronSwitchMemory(string path, IHeronSeal seal)
         {
             if (string.IsNullOrEmpty(path)) throw new ArgumentException("A path is needed.", "path");
             if (seal == null) throw new ArgumentNullException("seal");
@@ -320,21 +354,49 @@ namespace Heron.Core
         }
 
         /// <summary>The memory Heron uses: the path manager's file, Windows' own seal.</summary>
-        public static HeronSwitchMemory OnThisPc()
+        internal static HeronSwitchMemory OnThisPc()
         {
             return new HeronSwitchMemory(HeronPaths.RememberedSwitches, new HeronUserSeal());
         }
 
-        /// <summary>Whether Remember my switches is on, read fresh. See the class.</summary>
-        public bool IsOn { get { return Look().State == HeronMemoryState.Kept; } }
+        /// <summary>
+        /// Whether what was found may still give a switch back, here or in
+        /// another Revit - what the row in Settings reads ON for. NOT only a
+        /// file that opened: a row that read OFF over one Windows would not
+        /// open just now would hide it, and leave no way to remove it.
+        /// </summary>
+        internal static bool MayWork(HeronMemoryState state)
+        {
+            return state == HeronMemoryState.Kept || state == HeronMemoryState.NotReadable
+                   || state == HeronMemoryState.OtherVersion;
+        }
+
+        /// <summary>
+        /// Whether the file is there: TRUE, FALSE, or null when Windows would
+        /// not say. File.Exists answers "no" to a folder it may not look into,
+        /// and "no" is the one answer that must be sure.
+        /// </summary>
+        private bool? There()
+        {
+            if (File.Exists(_path)) return true;
+            try
+            {
+                File.GetAttributes(_path);
+                return true;
+            }
+            catch (FileNotFoundException) { return false; }
+            catch (DirectoryNotFoundException) { return false; }
+            catch (IOException) { return null; }
+            catch (UnauthorizedAccessException) { return null; }
+        }
 
         /// <summary>What is saved now.</summary>
-        public HeronMemoryRead Look()
+        internal HeronMemoryRead Look()
         {
             byte[] closed;
             try
             {
-                if (!File.Exists(_path)) return Found(HeronMemoryState.Nothing);
+                if (There() == false) return Found(HeronMemoryState.Nothing);
                 closed = ReadAll();
             }
             catch (FileNotFoundException) { return Found(HeronMemoryState.Nothing); }
@@ -355,27 +417,31 @@ namespace Heron.Core
         /// Turns Remember my switches on, by saving what the four say now.
         /// Null when it is on; otherwise why it is not, for the window to show.
         /// </summary>
-        public string TurnOn(HeronRememberedSwitches now)
+        internal string TurnOn(HeronRememberedSwitches now)
         {
             if (now == null) throw new ArgumentNullException("now");
             string why = null;
-            var held = Alone(delegate { why = Write(now); });
-            if (held && why == null) return null;
+            var held = Alone(TurnWaitMs, delegate { why = Write(now, false); });
+            if (held && why == null)
+            {
+                HeronPermissions.PaidSafe(HeronSwitchSet.All);
+                return null;
+            }
             return "Heron could not save your switches, so Remember my switches is still off. "
-                   + (held ? why : Busy);
+                   + (held ? why : Busy + " Try again in a moment.");
         }
 
         /// <summary>
         /// Turns Remember my switches off: the saved file goes, now. Null when
         /// it is gone; otherwise why it is still there.
         /// </summary>
-        public string TurnOff()
+        internal string TurnOff()
         {
-            string why = null;
-            var held = Alone(delegate { why = Remove(); });
-            if (held && why == null) return null;
-            return "Heron could not remove your saved switches, so Remember my switches is still on "
-                   + "and they come back when you connect Heron. " + (held ? why : Busy);
+            if (There() == false) return null;
+            var why = Forget();
+            return why == null ? null
+                : "Heron could not remove your saved switches, so Remember my switches is still on and "
+                  + "they can come back when you press Heron to connect. " + why;
         }
 
         /// <summary>
@@ -383,39 +449,105 @@ namespace Heron.Core
         /// moved. Null when there was nothing to do or it was saved; otherwise
         /// the sentence for the window.
         ///
-        /// A SAVE THAT FAILS FORGETS. Left alone, the old file would bring
-        /// back a switch the modeller has just turned off. So it is removed,
-        /// and he is told.
+        /// NO FILE, NO LOCK, NOTHING AT ALL: for somebody who never turned the
+        /// row on, a press is what it was before D-253.
         /// </summary>
-        public string Changed(HeronRememberedSwitches before, HeronRememberedSwitches after)
+        internal string Changed(HeronRememberedSwitches before, HeronRememberedSwitches after)
         {
-            if (before == null || after == null || before.Same(after)) return null;
+            if (before == null || after == null) return null;
+            HeronPermissions.OweSafe(before.Risky() & ~after.Risky(), after.Risky() & ~before.Risky());
+            if (before.Same(after) && HeronPermissions.OwedSafe == HeronSwitchSet.None) return null;
+            return Save(before, after, TurnWaitMs);
+        }
+
+        /// <summary>
+        /// Gives the file the safe side it is still owed - a ceiling that was
+        /// seen, or a press that could not be saved. Null when nothing is owed
+        /// any more; otherwise the sentence that says what can come back.
+        ///
+        /// ON REVIT'S THREAD, and with no wait for a turn: it is asked while
+        /// Revit is idle, and asked again later when it did not go.
+        /// </summary>
+        internal string SaveOwed()
+        {
+            return HeronPermissions.OwedSafe == HeronSwitchSet.None ? null : Save(null, null, 0);
+        }
+
+        /// <summary>One turn at the file: the press, and with it whatever is owed.</summary>
+        private string Save(HeronRememberedSwitches before, HeronRememberedSwitches after, int waitMs)
+        {
+            var owed = HeronPermissions.OwedSafe;
+            if (There() == false)
+            {
+                HeronPermissions.PaidSafe(owed);
+                return null;
+            }
 
             string said = null;
-            var held = Alone(delegate
-            {
-                var saved = Look();
-                if (saved.State == HeronMemoryState.NotReadable)
-                {
-                    said = "This change was not saved for next time: Windows would not let Heron read "
-                           + "your saved switches just now. They are as they were - press the switch "
-                           + "again, or turn Remember my switches off.";
-                    return;
-                }
-                if (saved.State != HeronMemoryState.Kept) return;   // it is off
-
-                var next = saved.Switches.Moved(before, after);
-                if (next.Same(saved.Switches)) return;
-                var why = Write(next);
-                if (why == null) return;
-                said = Remove() == null
-                    ? "This change could not be saved for next time, so Heron forgot your saved "
-                      + "switches and Remember my switches is off. " + why
-                    : "This change could not be saved for next time, and the switches saved before "
-                      + "it are still there. " + why;
-            });
-            return held ? said : "This change was not saved for next time. " + Busy;
+            if (Alone(waitMs, delegate { said = SaveInTurn(before, after, owed); })) return said;
+            if (owed == HeronSwitchSet.None) return NotSaved + Busy;
+            return waitMs == 0 ? Left(owed, Busy) : ForgetInstead(owed, Busy);
         }
+
+        private string SaveInTurn(HeronRememberedSwitches before, HeronRememberedSwitches after,
+                                  HeronSwitchSet owed)
+        {
+            var saved = Look();
+            string why;
+            switch (saved.State)
+            {
+                case HeronMemoryState.Kept:
+                    var next = before == null ? saved.Switches : saved.Switches.Moved(before, after);
+                    next = next.Safe(owed);
+                    why = next.Same(saved.Switches) ? null : Write(next, true);
+                    if (why == null)
+                    {
+                        HeronPermissions.PaidSafe(owed);
+                        return null;
+                    }
+                    break;
+                case HeronMemoryState.NotReadable:
+                    why = "Windows would not let Heron read what it saved before.";
+                    break;
+                case HeronMemoryState.OtherVersion:
+                    why = "Another version of Heron saved the last ones.";
+                    break;
+                default:
+                    // Nothing there, or nothing that can ever give a switch back.
+                    HeronPermissions.PaidSafe(owed);
+                    return null;
+            }
+            return owed == HeronSwitchSet.None ? NotSaved + why : ForgetInstead(owed, why);
+        }
+
+        /// <summary>
+        /// The safe side could not be saved, so what was saved goes: left
+        /// alone, it would bring back a switch the modeller has turned off, or
+        /// one his administrator holds off.
+        /// </summary>
+        private string ForgetInstead(HeronSwitchSet owed, string why)
+        {
+            var still = Remove();
+            if (still != null) return Left(owed, why + " " + still);
+            HeronPermissions.PaidSafe(HeronSwitchSet.All);
+            return "Heron could not save this for next time, so it forgot your saved switches, and "
+                   + "Remember my switches is off now. " + why;
+        }
+
+        /// <summary>Neither saved nor forgotten: what can still come back, and how to stop it.</summary>
+        private static string Left(HeronSwitchSet owed, string why)
+        {
+            var on = owed & ~HeronSwitchSet.AskToDelete;
+            var can = on == HeronSwitchSet.None ? "" : HeronPermissions.Names(on) + " can come back on";
+            if ((owed & HeronSwitchSet.AskToDelete) != 0)
+                can += (can.Length == 0 ? "" : ", and ") + "Ask to Delete can go off again";
+            return "Heron could not save this for next time, and could not remove what it saved before. So "
+                   + can + " in the next Revit you connect by pressing Heron. To stop that, turn Remember my "
+                   + "switches off in Heron's Settings. Heron also tries again while this Revit is open. " + why;
+        }
+
+        private const string NotSaved =
+            "This change was not saved for next time. What was saved before is as it was. ";
 
         /// <summary>
         /// Gives the saved switches back to this Revit.
@@ -425,9 +557,10 @@ namespace Heron.Core
         ///
         /// A switch an administrator holds off does not come back, and is
         /// saved as off from now on - D-166's rule that lifting a policy turns
-        /// nothing on by itself.
+        /// nothing on by itself. One held off by a policy nobody could read is
+        /// not saved: that says nothing about what is allowed.
         /// </summary>
-        public HeronBroughtBack BringBack()
+        internal HeronBroughtBack BringBack()
         {
             var saved = Look();
             switch (saved.State)
@@ -440,21 +573,10 @@ namespace Heron.Core
                     return new HeronBroughtBack(null, Problem(saved.State));
             }
 
-            var back = HeronPermissions.BringBack(saved.Switches);
-            if (back.Held.Count > 0)
-            {
-                Alone(delegate
-                {
-                    var now = Look();
-                    if (now.State != HeronMemoryState.Kept) return;
-                    Write(HeronRememberedSwitches.Of(
-                        now.Switches.Changes && !back.Held.Contains("Changes"),
-                        now.Switches.Admin && !back.Held.Contains("Admin"),
-                        now.Switches.Publish && !back.Held.Contains("Publish"),
-                        now.Switches.AsksToDelete));
-                });
-            }
-            return new HeronBroughtBack(back.Sentence(), null);
+            var something = HeronPermissions.BringBack(saved.Switches);
+            var notSaved = HeronPermissions.OwedSafe == HeronSwitchSet.None
+                ? null : Save(null, null, TurnWaitMs);
+            return new HeronBroughtBack(something ? HeronPermissions.NowSentence() : null, notSaved);
         }
 
         /// <summary>
@@ -468,12 +590,14 @@ namespace Heron.Core
             string why;
             if (state == HeronMemoryState.Damaged || state == HeronMemoryState.Elsewhere)
             {
-                Alone(delegate { Remove(); });
                 why = state == HeronMemoryState.Damaged
                     ? "The saved file is damaged, or Heron did not make it for you."
                     : "The saved file was made for another PC, user or folder.";
-                why += " Remember my switches is off now. To use it again, set your switches in "
-                       + "Heron's Settings and turn it on.";
+                var still = Forget();
+                why += " Remember my switches is off. To use it again, set your switches in Heron's "
+                       + "Settings and turn it on."
+                       + (still == null ? "" : " Heron could not remove that file, so you will hear this "
+                                               + "again until it can. " + still);
             }
             else
             {
@@ -488,8 +612,20 @@ namespace Heron.Core
                    + "nothing on. Changes, Admin and Publish start off and Ask to Delete starts on. " + why;
         }
 
-        private const string Busy =
-            "Another Revit was using the saved file - try again in a moment.";
+        private const string Busy = "Another Revit was using the saved file.";
+
+        /// <summary>
+        /// Takes the file away, in turn if a turn comes and without one if it
+        /// does not: a Revit half through a save never puts back a file that
+        /// has gone (Write). Null when it is gone.
+        /// </summary>
+        private string Forget()
+        {
+            string why = null;
+            if (!Alone(TurnWaitMs, delegate { why = Remove(); })) why = Remove();
+            if (why == null) HeronPermissions.PaidSafe(HeronSwitchSet.All);
+            return why;
+        }
 
         private static HeronMemoryRead Found(HeronMemoryState state)
         {
@@ -600,8 +736,15 @@ namespace Heron.Core
             }
         }
 
-        /// <summary>Written beside, then put in place. Null when it is there; otherwise why not.</summary>
-        private string Write(HeronRememberedSwitches switches)
+        /// <summary>
+        /// Written beside, then put in place. Null when it is there; otherwise
+        /// why not.
+        ///
+        /// OVER A FILE THAT IS THERE, unless the row is being turned on: a save
+        /// that finds it gone was overtaken by somebody turning the row off,
+        /// and must not bring the file back. That is no fault, so null.
+        /// </summary>
+        private string Write(HeronRememberedSwitches switches, bool onlyOverOneThere)
         {
             var closed = _seal.Close(Encoding.UTF8.GetBytes(Text(switches)), Purpose);
             if (closed == null || closed.Length == 0)
@@ -623,9 +766,14 @@ namespace Heron.Core
                 {
                     try
                     {
-                        if (File.Exists(_path)) File.Replace(beside, _path, null);
+                        if (onlyOverOneThere || File.Exists(_path)) File.Replace(beside, _path, null);
                         else File.Move(beside, _path);
                         return null;
+                    }
+                    catch (FileNotFoundException)
+                    {
+                        if (onlyOverOneThere && There() == false) return null;
+                        if (attempt >= Attempts) throw;
                     }
                     catch (IOException)
                     {
@@ -643,7 +791,10 @@ namespace Heron.Core
             finally { Discard(beside); }
         }
 
-        /// <summary>Takes the saved file away, and any half-made one beside it. Null when gone.</summary>
+        /// <summary>
+        /// Takes the saved file away, and any half-made one beside it. Null
+        /// when it was LOOKED FOR AFTERWARDS and is gone; otherwise why not.
+        /// </summary>
         private string Remove()
         {
             try
@@ -654,12 +805,18 @@ namespace Heron.Core
                     foreach (var left in Directory.GetFiles(folder, Path.GetFileName(_path) + ".*.tmp"))
                         Discard(left);
                 }
+            }
+            catch (IOException) { }                      // the file itself is what matters
+            catch (UnauthorizedAccessException) { }
+            try
+            {
                 for (var attempt = 1; ; attempt++)
                 {
                     try
                     {
-                        if (File.Exists(_path)) File.Delete(_path);
-                        return null;
+                        File.Delete(_path);
+                        if (There() == false) return null;
+                        if (attempt >= Attempts) return "Windows would not say that the saved file is gone.";
                     }
                     catch (DirectoryNotFoundException) { return null; }
                     catch (IOException)
@@ -692,14 +849,14 @@ namespace Heron.Core
         /// the file, another turn Remember off, and the first write it back.
         /// The same named lock as HeronAppend's, for the same reason.
         /// </summary>
-        private bool Alone(Action work)
+        private bool Alone(int waitMs, Action work)
         {
             Mutex gate = null;
             var held = false;
             try
             {
                 gate = Gate();
-                try { held = gate.WaitOne(MutexWaitMs, false); }
+                try { held = gate.WaitOne(waitMs, false); }
                 catch (AbandonedMutexException) { held = true; }   // that Revit is gone; the turn is ours
                 if (!held) return false;
                 work();

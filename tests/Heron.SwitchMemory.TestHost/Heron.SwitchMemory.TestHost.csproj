@@ -4,9 +4,9 @@
     Runs "Remember my switches" (D-253) as a Revit would: one process is one
     Revit, so "off when Revit starts" is a fresh process and not a reset hook.
 
-    A project reference on Heron.Core, as Heron.Kernel.TestHost has and for its
-    reason: the kernel references no Revit, so the honest thing is to run the
-    assembly the add-in loads.
+    The kernel's own source files, linked, as Heron.RunGuard.TestHost links the
+    add-in's: what this runs is internal to Heron.Core on purpose, and a test's
+    name in the product's list of friends would be one name too many there.
 
     Every file it touches is one it is handed on its command line, in a
     temporary folder. It never asks HeronPaths for a file and never reads the
@@ -24,7 +24,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\platform\Heron.Core\Heron.Core.csproj" />
+    <Compile Include="..\..\platform\Heron.Core\*.cs" LinkBase="Heron.Core" />
   </ItemGroup>
 
 </Project>

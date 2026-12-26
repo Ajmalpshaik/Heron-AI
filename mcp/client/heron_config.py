@@ -55,7 +55,7 @@ DEFAULTS = {
     "revit.askTimeoutSeconds": "300",
     # NOT HERE SINCE D-166 (2026-11-16): write.enabled, admin.enabled and
     # publish.enabled. Changes, Admin and Publish are held in Revit's memory,
-    # set only in Heron's Settings window and off whenever Revit starts, and
+    # turned on only by the modeller in Revit and off whenever Revit starts, and
     # this side learns them from the add-in's `info` reply -
     # heron_bridge_client.switches_state - never from this file. Left out of
     # the closed set on both sides, so a line naming one is ignored.

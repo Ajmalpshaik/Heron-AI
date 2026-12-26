@@ -1045,8 +1045,8 @@ namespace Heron.Kernel.TestHost
                   "Modify with Changes off is refused in the words it always was");
             Check(!modifySaid.Contains("heron.config") && !modifySaid.Contains(" = true")
                   && modifySaid.Contains("Heron > AI Bridge > Settings")
-                  && modifySaid.Contains("off again whenever Revit starts"),
-                  "except the way on: Settings only, and off again at every start - D-166");
+                  && modifySaid.Contains("A Revit always starts with it off"),
+                  "except the way on: the modeller's, and off when Revit starts - D-166, D-253");
 
             // WHERE IN THE WINDOW - row 5b-2019: the modeller could not find
             // Changes in Settings, and the chat had to read the add-in's C#.
