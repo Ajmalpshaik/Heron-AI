@@ -68,8 +68,12 @@ WIRING = (
     ("BuiltInCategory.OST_PipeCurvesCenterLine, BuiltInCategory.OST_PipeFittingCenterLine, "
      "BuiltInCategory.OST_FlexPipeCurvesCenterLine, BuiltInCategory.OST_DuctCurvesCenterLine, "
      "BuiltInCategory.OST_DuctFittingCenterLine, BuiltInCategory.OST_FlexDuctCurvesCenterLine, "
+     "BuiltInCategory.OST_CableTrayCenterLine, BuiltInCategory.OST_CableTrayFittingCenterLine, "
+     "BuiltInCategory.OST_ConduitCenterLine, BuiltInCategory.OST_ConduitFittingCenterLine, "
+     "BuiltInCategory.OST_FabricationPipeworkCenterLine, BuiltInCategory.OST_FabricationDuctworkCenterLine, "
+     "BuiltInCategory.OST_FabricationContainmentCenterLine, "
      "}.Select(own => new ElementId(own).ToString()));",
-     "the centre lines Revit draws in pipes, ducts, flex and fittings are known by category (row 5b-2372)"),
+     "the centre lines Revit draws in pipe, duct, flex, tray, conduit and fabrication parts are known by category (row 5b-2372)"),
     ("if (each is IndependentTag || each is SpatialElementTag) tags++; "
      "else goesToo.Add(new[] { each.Category.Id.ToString(), each.Category.Name });",
      "a tag is counted as a tag, and the rest with its category's id"),

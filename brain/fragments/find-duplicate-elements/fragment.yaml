@@ -9,9 +9,15 @@ semantic-identity: "which of these are the same thing placed twice in the same s
 kind: filter
 domain: revit.qa
 capability: FIND_DUPLICATE_ELEMENTS
-version: 3
+version: 4
 source: OFFICIAL
 risk: READ
+
+# VERSION 4 (2026-12-26) - CABLE TRAY, CONDUIT AND FABRICATION PARTS TOO. Their
+# centre lines have categories of their own, seven of them, and version 3 left
+# out only the six of pipe, duct and flex. Every name is in the API of 2020 to
+# 2027. Row 5b-2372. That Revit hands these lines over as it does a pipe's has
+# not been seen in Revit; where it does not, nothing changes.
 
 # VERSION 3 (2026-12-26) - REVIT'S OWN CENTRE LINE IS NOTHING TO LOSE.
 # FRAGMENT-ISSUES row 5b-2372, issue #2264: Revit draws a centre line in every
@@ -99,8 +105,8 @@ proof-held: >
   the proof below is version 1's and is kept as the record. Version 2 compares
   the thing itself and not its point alone, so its C# moved - and that proof's
   positive case, 306 tees gathered by a tolerance of 99,999 mm, is one version 2
-  must not repeat. Version 3 leaves Revit's own centre lines out of what an extra
-  has to lose. It is DRAFT until the cases are run in Revit on version 3 -
+  must not repeat. Versions 3 and 4 leave Revit's own centre lines out of what an
+  extra has to lose. It is DRAFT until the cases are run in Revit on version 4 -
   FRAGMENT-ISSUES rows 5b-2342 and 5b-2372, issues #2122 and #2264 (D-30).
 
 proof:
