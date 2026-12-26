@@ -20,6 +20,15 @@
 // flagging them fills the report with pairs nobody can act on - after which
 // nobody reads it. Counted, so their absence from the findings is visible.
 //
+// TWO ELEMENTS CAN BE JOINED TWICE (version 2, row 5b-2342). A bypass fitting, or
+// two spools of equipment side by side, meet at two pairs of connectors. Version 1
+// knew a joint by its two ELEMENTS, so it read the first and never the second -
+// and the second is where a backwards flow could stand. A joint is known by its
+// two CONNECTORS now. The text reported is still the two element ids.
+//
+// A SYSTEM IS NOT A JOINT. A connector's references hold the duct or pipe system
+// it belongs to beside what it touches; that one is passed over.
+//
 // READING Direction THROWS on a connector whose domain has no flow - an
 // electrical one - so it is guarded per CONNECTOR. A guard per element would
 // lose a whole mixed set over one cable tray.
@@ -30,7 +39,8 @@ int jointsChecked = 0;
 int bidirectionalSkipped = 0;
 
 // Each joint is two connectors and would otherwise be seen twice, once from
-// each side. Keyed on the pair so the count is joints and not connector visits.
+// each side. Keyed on the pair of CONNECTORS, so the count is joints - not
+// connector visits, and not pairs of elements.
 var seen = new HashSet<string>();
 
 Func<Element, ConnectorSet> connectorsOf = element =>
@@ -68,6 +78,7 @@ foreach (var element in elements)
         {
             if (other == null || other.Owner == null) continue;
             if (other.Owner.Id == element.Id) continue;
+            if (other.Owner is MEPSystem) continue;
 
             FlowDirectionType theirs;
             try { theirs = other.Direction; } catch { continue; }
@@ -77,7 +88,10 @@ foreach (var element in elements)
             string a = element.Id.ToString();
             string b = other.Owner.Id.ToString();
             string key = string.CompareOrdinal(a, b) <= 0 ? a + " | " + b : b + " | " + a;
-            if (!seen.Add(key)) continue;
+            string mineEnd = a + "/" + connector.Id;
+            string theirEnd = b + "/" + other.Id;
+            if (!seen.Add(string.CompareOrdinal(mineEnd, theirEnd) <= 0
+                ? mineEnd + " | " + theirEnd : theirEnd + " | " + mineEnd)) continue;
 
             if (mine == FlowDirectionType.Bidirectional || theirs == FlowDirectionType.Bidirectional)
             {

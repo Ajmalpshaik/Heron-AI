@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-SYS-030
 heron-step: 14
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,9 +9,15 @@ semantic-identity: "joints where the flow contradicts itself - two outs meeting,
 kind: action
 domain: revit.mep
 capability: CHECK_FLOW_DIRECTION
-version: 1
+version: 2
 source: OFFICIAL
 risk: READ
+
+# VERSION 2 (2026-12-26) - TWO ELEMENTS JOINED TWICE ARE TWO JOINTS.
+# FRAGMENT-ISSUES row 5b-2342, issue #2122: a joint was known by its two
+# elements, so the second joint between the same two was never read. It is known
+# by its two connectors now, and the system a connector belongs to is not taken
+# for a joint.
 
 purpose: >
   Checks that the flow through a system agrees with itself. Every joined pair of
@@ -78,6 +84,12 @@ contract:
       # be judged. The evidence it looked, never a fault it found (D-52).
       role: accounting
       type: int
+
+proof-held: >
+  the proof below is version 1's and is kept as the record. Version 2 reads every
+  joint between the same two elements, so its C# moved and its counts can be
+  higher. It is DRAFT until version 1's cases and the double joint are run in
+  Revit - FRAGMENT-ISSUES row 5b-2342, issue #2122 (D-30).
 
 proof:
   date: '2026-09-10'
