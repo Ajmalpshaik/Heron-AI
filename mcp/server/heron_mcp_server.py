@@ -6476,96 +6476,95 @@ def heron_resolve(capability: str, ctx: _Context = None) -> str:
     same lines. Use it for a capability named some other way, or for the
     risk, releases and providers.
     """
-    return _saying_waits(ctx, _resolved, capability)
+    def looked():
+        # "IT TOUCHES NOTHING" UNTIL 2026-11-11 (FRAGMENT-ISSUES 5b-1165), and it
+        # does: heron_brain.resolve records a want for a capability no fragment
+        # provides on any release, in the knowledge store every chat on the
+        # machine reads unless HERON_KNOWLEDGE names another. The write is by
+        # decision (D-63); the sentence was the defect. Whatever the host typed is
+        # what is noted, a typo included; whether a name close to nothing Heron
+        # knows should be noted at all is the gap report's question, the owner's.
+        revit, how = _revit_version()
 
+        try:
+            found = brain.resolve(capability, revit=revit)
+        except brain.BrainUnavailable as why:
+            return str(why)
 
-def _resolved(capability):
-    # "IT TOUCHES NOTHING" UNTIL 2026-11-11 (FRAGMENT-ISSUES 5b-1165), and it
-    # does: heron_brain.resolve records a want for a capability no fragment
-    # provides on any release, in the knowledge store every chat on the
-    # machine reads unless HERON_KNOWLEDGE names another. The write is by
-    # decision (D-63); the sentence was the defect. Whatever the host typed is
-    # what is noted, a typo included; whether a name close to nothing Heron
-    # knows should be noted at all is the gap report's question, the owner's.
-    revit, how = _revit_version()
+        where = ("" if revit is None
+                 else " on Revit %s (%s)" % (revit, how))
 
-    try:
-        found = brain.resolve(capability, revit=revit)
-    except brain.BrainUnavailable as why:
-        return str(why)
+        if not found["providers"]:
+            if found.get("blocked_by_version"):
+                # The distinction the whole wall exists for. "Nobody can do that"
+                # and "nobody can do that HERE" send a user in opposite directions.
+                return ("Heron knows %s, and nothing that provides it works%s.\n"
+                        "Those providers exist - they are declared for other Revit "
+                        "releases, and Heron will not offer one outside the "
+                        "releases it declares. A fragment applied to the wrong "
+                        "release does not announce itself: it runs, it half-works, "
+                        "and it is found later by somebody measuring something."
+                        % (capability, where))
+            # THE NAME ASKED FOR IS NOTED AS WANTED (D-63, row 5b-1511): until
+            # 2026-11-19 this said Heron kept no list of missing things, in the
+            # same call that had just written the name to one -
+            # heron_brain.resolve calls heron_capability.want on exactly this
+            # branch, for a name no card declares (`known` false).
+            noted = ("" if found.get("known") else
+                     "Heron has noted %s as wanted (D-63), so its gap report shows that "
+                     "somebody asked for it.\n" % capability)
+            return ("Nothing provides %s.\n"
+                    "That absence IS the gap.\n"
+                    "%s"
+                    "Run heron_capabilities to see which jobs are waiting on it."
+                    % (capability, noted))
 
-    where = ("" if revit is None
-             else " on Revit %s (%s)" % (revit, how))
+        lines = ["%s%s" % (capability, where),
+                 "  risk       %s   (the highest any provider carries, worked out "
+                 "rather than declared)" % found["risk"],
+                 "  area       %s" % found["domain"],
+                 "  Revit      %s   (releases EVERY provider supports, not any)"
+                 % (", ".join(found["revit"]) or "none in common"),
+                 "  best state %s" % found["status"],
+                 "",
+                 "  %d provider(s), most trusted first:" % len(found["providers"])]
+        for p in found["providers"]:
+            lines.append("    %-14s %-11s %s" % (p["id"], p["status"], p["kind"]))
 
-    if not found["providers"]:
-        if found.get("blocked_by_version"):
-            # The distinction the whole wall exists for. "Nobody can do that"
-            # and "nobody can do that HERE" send a user in opposite directions.
-            return ("Heron knows %s, and nothing that provides it works%s.\n"
-                    "Those providers exist - they are declared for other Revit "
-                    "releases, and Heron will not offer one outside the "
-                    "releases it declares. A fragment applied to the wrong "
-                    "release does not announce itself: it runs, it half-works, "
-                    "and it is found later by somebody measuring something."
-                    % (capability, where))
-        # THE NAME ASKED FOR IS NOTED AS WANTED (D-63, row 5b-1511): until
-        # 2026-11-19 this said Heron kept no list of missing things, in the
-        # same call that had just written the name to one -
-        # heron_brain.resolve calls heron_capability.want on exactly this
-        # branch, for a name no card declares (`known` false).
-        noted = ("" if found.get("known") else
-                 "Heron has noted %s as wanted (D-63), so its gap report shows that "
-                 "somebody asked for it.\n" % capability)
-        return ("Nothing provides %s.\n"
-                "That absence IS the gap.\n"
-                "%s"
-                "Run heron_capabilities to see which jobs are waiting on it."
-                % (capability, noted))
+        # A RETIRED CAPABILITY SAYS WHAT REPLACED IT (issue #1032) - see
+        # _replaced_by, which answers None for one any live card provides.
+        heir = _replaced_by(capability)
+        if heir:
+            lines.append("")
+            # NOT "REVIT_CHANGE REFUSES IT", which this said until 2026-12-21: a
+            # status gates nothing since D-249, so a retired card still runs when
+            # it is named - and the new one is the one to name.
+            lines.append("  REPLACED BY %s - this capability is retired and is not kept up "
+                         "any more. Ask heron_resolve for %s and use that instead."
+                         % (heir, heir))
 
-    lines = ["%s%s" % (capability, where),
-             "  risk       %s   (the highest any provider carries, worked out "
-             "rather than declared)" % found["risk"],
-             "  area       %s" % found["domain"],
-             "  Revit      %s   (releases EVERY provider supports, not any)"
-             % (", ".join(found["revit"]) or "none in common"),
-             "  best state %s" % found["status"],
-             "",
-             "  %d provider(s), most trusted first:" % len(found["providers"])]
-    for p in found["providers"]:
-        lines.append("    %-14s %-11s %s" % (p["id"], p["status"], p["kind"]))
+        if revit is None:
+            # WHY THERE IS NO RELEASE, IN `how`'s OWN WORDS, as heron_lookup says
+            # it. This line was typed "No Revit is connected" and never read
+            # `how` - so off Windows, where no Revit can be reached at all
+            # (D-132), it told a chat that none was connected, which sends it
+            # looking for one (FRAGMENT-ISSUES 5b-1506). And on Windows it said
+            # the same with two Revits open and none chosen, or the chosen one
+            # closed: row 130's sentence, repaired in the lookup and left here.
+            said = how or session.NOTHING_CONNECTED
+            lines.append("")
+            lines.append("%s%s, so the version filter did not run and this is "
+                         "every provider rather than the ones that would work on "
+                         "your release." % (said[:1].upper(), said[1:]))
 
-    # A RETIRED CAPABILITY SAYS WHAT REPLACED IT (issue #1032) - see
-    # _replaced_by, which answers None for one any live card provides.
-    heir = _replaced_by(capability)
-    if heir:
+        lines.extend(_contract_lines(capability))
+
         lines.append("")
-        # NOT "REVIT_CHANGE REFUSES IT", which this said until 2026-12-21: a
-        # status gates nothing since D-249, so a retired card still runs when
-        # it is named - and the new one is the one to name.
-        lines.append("  REPLACED BY %s - this capability is retired and is not kept up "
-                     "any more. Ask heron_resolve for %s and use that instead."
-                     % (heir, heir))
+        lines.append(_doors_in_short() if _said_before("doors") else _cannot_run())
+        lines.append(_not_proven(short=_said_before("proved")))
+        return "\n".join(lines)
 
-    if revit is None:
-        # WHY THERE IS NO RELEASE, IN `how`'s OWN WORDS, as heron_lookup says
-        # it. This line was typed "No Revit is connected" and never read
-        # `how` - so off Windows, where no Revit can be reached at all
-        # (D-132), it told a chat that none was connected, which sends it
-        # looking for one (FRAGMENT-ISSUES 5b-1506). And on Windows it said
-        # the same with two Revits open and none chosen, or the chosen one
-        # closed: row 130's sentence, repaired in the lookup and left here.
-        said = how or session.NOTHING_CONNECTED
-        lines.append("")
-        lines.append("%s%s, so the version filter did not run and this is "
-                     "every provider rather than the ones that would work on "
-                     "your release." % (said[:1].upper(), said[1:]))
-
-    lines.extend(_contract_lines(capability))
-
-    lines.append("")
-    lines.append(_doors_in_short() if _said_before("doors") else _cannot_run())
-    lines.append(_not_proven(short=_said_before("proved")))
-    return "\n".join(lines)
+    return _saying_waits(ctx, looked)
 
 
 # WHY HERON CANNOT DO SOMETHING - PROPOSALS F1, decided 2026-11-15 on the
