@@ -459,6 +459,14 @@ def ahead():
     check("mayNotUndo" in NOTE_SUITE.body_of(gate_code, "private static string WithDeleteUnasked(")
           and "DeleteNote(shown, mayNotUndo)" in gate_code,
           "neither the box nor the reply promises Ctrl+Z for them (row 5b-2354)")
+    settled_gate = NOTE_SUITE.body_of(gate_code, "private static string DeleteGate(")
+    settled_at = settled_gate.find("if (confirmed.Settled)")
+    settled_block = settled_gate[settled_at:settled_gate.find("RollBackAndCheck(", settled_at)]
+    check(settled_at >= 0
+          and "HeronTrial.DeletedUnshown(confirmed.Ids, now, watch.ModelBefore)" in settled_block
+          and "return null;" in settled_block,
+          "what Revit deleted beyond the box while it finished is named on the reply, and kept: a "
+          "rollback after that commit may bring nothing back (row 5b-2354)")
     # The words are string literals, and code() strips those: read them raw.
     gate_text, words_text = read(GATE), read(WORDS)
     ahead_body = NOTE_SUITE.body_of(gate_code, "private static string WithDeleteAhead(")

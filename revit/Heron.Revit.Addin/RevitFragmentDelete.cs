@@ -88,14 +88,14 @@ namespace Heron.Revit.Addin
             /// </summary>
             internal bool Settled { get; set; }
 
-            /// <summary>HeronTrial.CountDiffers, when Revit's count at the commit was another.</summary>
-            internal string Differed { get; set; }
+            /// <summary>HeronTrial.DeletedUnshown, when Revit deleted more at the commit.</summary>
+            internal string Unshown { get; set; }
 
             /// <summary>The reply's delete fields, with the modeller's Delete.</summary>
             internal string OnReply(string answer)
             {
                 return DeleteFields(answer, Total, Selected, HeronDeleteQuestion.Deleted,
-                                    Differed == null ? Asking : Asking + " " + Differed);
+                                    Unshown == null ? Asking : Asking + " " + Unshown);
             }
         }
 
@@ -108,7 +108,9 @@ namespace Heron.Revit.Addin
         ///
         ///   not keeping                carry on - nothing is kept to delete
         ///   second run, same set       carry on, and keep it
-        ///   second run, other set      roll back, refuse: delete_set_changed
+        ///   second run, other set      roll back, refuse: delete_set_changed -
+        ///                              but one compared before its commit is
+        ///                              kept, and what went on top is named
         ///   nothing counted deleted    carry on - unless Revit's report never
         ///                              arrived and the model holds fewer
         ///                              elements: delete_not_measured
@@ -174,7 +176,7 @@ namespace Heron.Revit.Addin
                     HeronApplication.Log("Delete box: '" + RevitDispatcher.Clean(name) + "' matched what "
                         + "was shown before its commit; Revit counted " + how.Now + " deleted at it, "
                         + how.Shown + " were shown (row 5b-2354).");
-                    confirmed.Differed = HeronTrial.CountDiffers(how.Now, how.Shown);
+                    confirmed.Unshown = HeronTrial.DeletedUnshown(confirmed.Ids, now, watch.ModelBefore);
                     return null;
                 }
 

@@ -7,6 +7,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Heron.Bridge;
 using Heron.Revit.Addin;
 
@@ -636,8 +637,25 @@ namespace Heron.RollbackWitness.TestHost
             Check(!HeronTrial.Settled(false, false, false, false) && !HeronTrial.Settled(true, false, true, false)
                   && !HeronTrial.Settled(true, true, true, false) && !HeronTrial.Settled(true, true, true, true),
                   "a dry run, a run still to be asked and a DRAFT's are not");
-            Check(HeronTrial.CountDiffers(107, 106).Contains("107") && HeronTrial.CountDiffers(107, 106).Contains("106"),
-                  "a commit that deleted another number than was shown says both");
+            // DELETED WHILE REVIT FINISHED, after the box was answered: kept, and
+            // named as what it is. What the run made itself was never the model's.
+            var had = new HashSet<string>(StringComparer.Ordinal) { "1", "2", "3", "4" };
+            var shown = new HashSet<string>(StringComparer.Ordinal) { "1", "2" };
+            var said = HeronTrial.DeletedUnshown(shown, new[] { "1", "2", "4", "9" }, had);
+            Check(said.StartsWith("DELETED AND NOT SHOWN IN THE BOX: 1 more element", StringComparison.Ordinal)
+                  && said.Contains("(id 4)") && !said.Contains("9") && said.Contains("Ctrl+Z may not bring"),
+                  "what the commit deleted beyond the box is named by id: \"" + said + "\"");
+            var many = Enumerable.Range(100, 14).Select(i => i.ToString()).ToList();
+            said = HeronTrial.DeletedUnshown(shown, shown.Concat(many), new HashSet<string>(many));
+            Check(said.Contains("14 more elements") && said.Contains("(ids 100, 101") && said.Contains("109, and 4 more)")
+                  && !said.Contains("110"),
+                  "at most ten ids, and the rest counted: \"" + said + "\"");
+            Check(HeronTrial.DeletedUnshown(shown, new[] { "1", "2", "9" }, had) == null
+                  && HeronTrial.DeletedUnshown(shown, new[] { "1" }, had) == null,
+                  "nothing is said for one the run made itself, or for one that did not go");
+            said = HeronTrial.DeletedUnshown(shown, new[] { "1", "2", "9" }, null);
+            Check(said != null && said.Contains("(id 9)"),
+                  "with no list of what the model held, every one is named rather than none");
 
             var unfinished = HeronTrial.NotRegenerated("delete-elements", "Regeneration failed.");
             Check(unfinished.Contains("'delete-elements'") && unfinished.Contains("Regeneration failed.")
@@ -650,6 +668,8 @@ namespace Heron.RollbackWitness.TestHost
             var made = HeronTrial.NotIn(after, before);
             Check(gone.Count == 2 && gone.Contains("2") && gone.Contains("3") && made.Count == 1 && made[0] == "9",
                   "what went and what came is read off the model itself");
+            Check(HeronTrial.NotFinished.Contains("can delete or add more while it finishes"),
+                  "a dry run's count is what had gone by then, and says Revit can delete more");
             Check(HeronTrial.NotFinished.Contains("not counted") && HeronTrial.CannotDiscard("delete-elements").Contains("Nothing was deleted"),
                   "and both sentences say what they must");
         }

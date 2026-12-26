@@ -225,9 +225,13 @@ namespace Heron.Revit.Addin
         {
             return "Heron runs '" + Named(name) + "' again and keeps it as one undo step, \"Heron: "
                  + Named(name) + "\" - " + (mayNotUndo
-                     ? "but Ctrl+Z may NOT put them back: there is a view, a type or a family among them"
-                     : "Ctrl+Z puts them back") + ". If that run would delete anything "
-                 + "other than what is listed here, nothing is deleted.";
+                     // Compared before the commit, and never rolled back after it.
+                     ? "but Ctrl+Z may NOT put them back: there is a view, a type or a family among "
+                       + "them. If that run is about to delete anything else, it is stopped before "
+                       + "anything goes. What Revit deletes on top while it finishes stays deleted, and "
+                       + "the reply names it."
+                     : "Ctrl+Z puts them back. If that run would delete anything other than what is "
+                       + "listed here, nothing is deleted.");
         }
 
         /// <summary>

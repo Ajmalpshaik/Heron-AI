@@ -67,15 +67,31 @@ namespace Heron.Revit.Addin
         }
 
         /// <summary>
-        /// Said on a kept run whose commit deleted another number than the
-        /// modeller was shown: it matched before the commit, and Revit deleted
-        /// more, or put some back, while finishing. Kept, because a rollback
-        /// after that commit may bring nothing back.
+        /// What Revit deleted at the commit of a confirmed run that the box did
+        /// not list - it matched the box before the commit. Kept, because a
+        /// rollback after that commit may bring nothing back, so it is named
+        /// plainly instead. By id: it is gone, and nothing else of it was read.
+        /// Null when nothing more went. An element the run made itself was not
+        /// in the model, so it is not one of them.
         /// </summary>
-        internal static string CountDiffers(int now, int shown)
+        /// <param name="shown">The ids the box listed.</param>
+        /// <param name="now">The ids Revit counted deleted.</param>
+        /// <param name="before">Every id in the model before the run; null when unread.</param>
+        internal static string DeletedUnshown(ICollection<string> shown, IEnumerable<string> now,
+                                              ICollection<string> before)
         {
-            return "Before it was finished it deleted exactly what was shown. Revit then counted " + now
-                 + " deleted, not the " + shown + " shown, so look at the model.";
+            var more = NotIn(now, shown);
+            if (before != null) more.RemoveAll(id => !before.Contains(id));
+            if (more.Count == 0) return null;
+
+            var named = more.Count > HeronRollbackWitness.GoneNamed
+                ? more.GetRange(0, HeronRollbackWitness.GoneNamed) : more;
+            return "DELETED AND NOT SHOWN IN THE BOX: " + more.Count + " more "
+                 + (more.Count == 1 ? "element (id " : "elements (ids ") + string.Join(", ", named)
+                 + (more.Count > named.Count ? ", and " + (more.Count - named.Count) + " more" : "")
+                 + "). Revit deleted " + (more.Count == 1 ? "it" : "them") + " while it finished the "
+                 + "change, after the modeller's Delete, and Ctrl+Z may not bring "
+                 + (more.Count == 1 ? "it" : "them") + " back. Look at the model before you save it.";
         }
 
         /// <summary>An arrangement step that deletes one, in a run that may be taken back.</summary>
@@ -120,9 +136,10 @@ namespace Heron.Revit.Addin
         /// <summary>What a trial taken back before its commit did not see.</summary>
         internal const string NotFinished =
             "It deletes a view, a type or a family, which Revit may not be able to bring back once the "
-            + "change is finished, so Heron took it back before finishing it. What it deletes and adds "
-            + "is counted; elements it only changes are not counted, and a warning Revit gives while "
-            + "finishing was not seen.";
+            + "change is finished, so Heron took it back before finishing it. What it had deleted and "
+            + "added by then is counted, and Revit can delete or add more while it finishes a change. "
+            + "Elements it only changes are not counted, and a warning Revit gives while finishing was "
+            + "not seen.";
 
         /// <summary>Said of a KEPT run of this kind, beside the undo rule.</summary>
         internal const string MayNotUndo =
