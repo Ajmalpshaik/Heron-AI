@@ -1007,7 +1007,7 @@ namespace Heron.Revit.Addin
                             // ROW 5b-1991: the person-wait is over with the
                             // job, so a change sent from now on is queued again.
                             if (job.AskedModeller) Interlocked.Exchange(ref _modellerBeingAsked, 0);
-                            _waitedOn = null;
+                            if (job.AskedModeller) _waitedOn = null;
 
                             // The box is answered or the job is over: the
                             // banner comes back to say how it ended (D-126).
