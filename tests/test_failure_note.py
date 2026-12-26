@@ -446,6 +446,30 @@ def wiring():
           "and hands them to the note with the count, not the count alone")
     check(re.search(r"CouldNotDismiss\([^;]*batch\[i\]\.Ids", pre) is not None,
           "a warning Revit will not let go of takes its ids to the refusal")
+
+    # ISSUE #2174: AND WHAT THEY ARE, for a failure that stops the job.
+    print("\n3f. a refusal says what it names, and that Revit refused it (issues #2174, #2188)")
+    check(re.search(r"severity == \(int\)FailureSeverity\.Warning\)\s*return new HeronFailureNote\.Posted\("
+                    r"severity, text, elements, named\);", reader) is not None
+          and "GetAdditionalElementIds()" in reader,
+          "one that stops the job is read for the elements Revit names beside the failing ones too - "
+          "and a warning, of which there can be thousands, is not")
+    shown = body_of(pre, "static void WhatTheyAre(")
+    check("ListedAs(doc, id)" in shown and "NameOf(doc, id)" in shown
+          and "Take(HeronFailureNote.IdsQuoted)" in shown,
+          "by category and name, for no more than the sentence prints")
+    whole = read(EXECUTOR) or ""
+    trial = read(os.path.join(ADDIN, "RevitFragmentTrial.cs")) or ""
+    refusals = re.findall(r"RefusedBy\((?:(?!;).)*?RollBackAndCheck\(group, target, watch\)\),\s*RefusedByRevit\);",
+                          whole, re.S)
+    check(len(refusals) == 2 and 'Json.Bool("refusedByRevit", true)' in whole
+          and re.search(r"NotRegenerated\((?:(?!;).)*RefusedByRevit\);", trial, re.S) is not None
+          and re.search(r"NotRegenerated\((?:(?!;).)*RefusedByRevit\);", whole, re.S) is not None,
+          "every change Revit would not take says refusedByRevit beside its code")
+    told = read(DISPATCHER) or ""
+    check("refusedByRevit" not in told[told.find('_log("Operation failed: "'):][:400]
+          and 'Json.HasKey(response, "refusedByRevit") ? "revit" : null' in told,
+          "a fault in Heron never does, and the audit line carries the difference")
     check(re.search(r"listed\.Add\(\s*HeronFailureNote\.Listed\(\s*one\s*\)\s*\)", verdict) is not None
           and "Json.Num(\"elements\"" not in (body_of(raw or "", "string WithVerdict(") or ""),
           "the reply's warningsDismissed entries are written by HeronFailureNote.Listed, "

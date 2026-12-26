@@ -206,8 +206,9 @@ namespace Heron.DialogNote.TestHost
 
             var silent = new HeronDialogNote();
             silent.Add("Dialog_Plain", "dialog", null, Cancel, true);
-            Check(Has(silent.RefusedSentence(), "a dialog with no text"),
-                  "a dialog that carries no words is named as such, never quoted empty");
+            Check(Has(silent.RefusedSentence(), "a dialog whose words Revit did not give Heron")
+                  && !Has(silent.RefusedSentence(), "no text") && !Has(silent.RefusedSentence(), "\"\""),
+                  "a dialog whose words did not arrive is said so (issue #2203) - never that it had none, never quoted empty");
 
             var noisy = new HeronDialogNote();
             noisy.Add("x", "task dialog", "  one\ttwo\n\nthree\u0007  ", Cancel, true);
@@ -233,6 +234,31 @@ namespace Heron.DialogNote.TestHost
             var unsure = later.Refusal("'load-family'", HeronDialogNote.Outcome.RollbackUnconfirmed);
             var kept = later.Refusal("This job", HeronDialogNote.Outcome.NotUndone);
             var outside = later.Refusal("'export-families'", HeronDialogNote.Outcome.OutsideOnly);
+            // ROW 5b-2296: opening a model Revit asked a question about answered
+            // "stopped" and nothing else, though the tool had seen it open.
+            var saw = new List<KeyValuePair<string, string>>
+            {
+                new KeyValuePair<string, string>("opened", "1"),
+                new KeyValuePair<string, string>("problem", "in front\nnow"),
+            };
+            var both = HeronDialogNote.WithCardAnswer(read, "{\"ran\": \"x\"}", saw, "it broke");
+            var bothSaid = Json.ReadString(both, "message");
+            Check(Json.ReadString(both, "error") == "dialog_refused"
+                  && bothSaid.StartsWith(Json.ReadString(read, "message"), StringComparison.Ordinal)
+                  && Has(bothSaid, "may be only part of its answer - opened: 1; problem: in front now.")
+                  && bothSaid.EndsWith("The tool then ended with: it broke", StringComparison.Ordinal)
+                  && Has(both, "\"cardAnswer\": {\"ran\": \"x\"}") && !Json.HasKey(both, "ran"),
+                  "a stopped read keeps what the tool had read, after the dialog, and is still a refusal: \"" + bothSaid + "\"");
+            Check(HeronDialogNote.WithCardAnswer(read, null, null, null) == read,
+                  "and reads as it did when there was nothing to keep");
+            var lots = new List<KeyValuePair<string, string>>();
+            for (var i = 0; i < HeronDialogNote.ValuesSaid + 3; i++)
+                lots.Add(new KeyValuePair<string, string>("v" + i, "1"));
+            Check(Has(Json.ReadString(HeronDialogNote.WithCardAnswer(read, null, lots, null), "message"), "; and 3 more."),
+                  "a long answer names the first " + HeronDialogNote.ValuesSaid + " and counts the rest");
+            Check(Has(Json.ReadString(kept, "message"), "try Undo in Revit; if Undo does not bring everything back")
+                  && Has(Json.ReadString(kept, "message"), "close the model without saving"),
+                  "a job nothing undid: Undo is tried, never promised, and the way back without it is said");
 
             Check(Json.ReadString(read, "error") == "dialog_refused"
                   && Has(Json.ReadString(read, "message"), "nothing in the model was changed"),

@@ -79,17 +79,32 @@ namespace Heron.Revit.Addin
             internal readonly int Elements;
             internal readonly IList<string> Ids;
 
+            /// <summary>What Revit named BESIDE the failing elements - its own second
+            /// list, where the wall behind a grid's constraint is (issue #2174).</summary>
+            internal readonly IList<string> Beside;
+
+            /// <summary>What each id is - Grids "A" - for those that were read.</summary>
+            internal readonly IDictionary<string, string> Names;
+
             internal Posted(int severity, string text, int elements)
                 : this(severity, text, elements, null)
             {
             }
 
             internal Posted(int severity, string text, int elements, IList<string> ids)
+                : this(severity, text, elements, ids, null, null)
+            {
+            }
+
+            internal Posted(int severity, string text, int elements, IList<string> ids,
+                            IList<string> beside, IDictionary<string, string> names)
             {
                 Severity = severity;
                 Text = text;
                 Elements = elements;
                 Ids = ids;
+                Beside = beside;
+                Names = names;
             }
         }
 
@@ -110,6 +125,14 @@ namespace Heron.Revit.Addin
             internal int Times;
             internal int Elements;
             internal readonly List<string> Ids = new List<string>();
+            internal readonly List<string> Beside = new List<string>();
+            internal readonly Dictionary<string, string> Names =
+                new Dictionary<string, string>(System.StringComparer.Ordinal);
+
+            // Which ids are in the lists already, so a long list is not searched
+            // through once for every id added to it.
+            internal readonly HashSet<string> Known = new HashSet<string>(System.StringComparer.Ordinal);
+            internal readonly HashSet<string> KnownBeside = new HashSet<string>(System.StringComparer.Ordinal);
         }
 
         /// <summary>
@@ -138,6 +161,12 @@ namespace Heron.Revit.Addin
 
         private readonly List<Said> _dismissed = new List<Said>();
         private readonly List<Said> _refused = new List<Said>();
+
+        // Each kind by its step and words, beside the list that keeps the order.
+        private readonly Dictionary<string, Said> _dismissedKinds =
+            new Dictionary<string, Said>(System.StringComparer.Ordinal);
+        private readonly Dictionary<string, Said> _refusedKinds =
+            new Dictionary<string, Said>(System.StringComparer.Ordinal);
 
         /// <summary>Every warning dismissed, repeats included.</summary>
         internal int DismissedCount { get; private set; }
@@ -174,15 +203,14 @@ namespace Heron.Revit.Addin
                 foreach (var one in batch)
                 {
                     if (one.Severity == warning) continue;
-                    Add(_refused, step, one.Text, one.Elements, one.Ids);
-                    RefusedCount++;
+                    AddRefused(step, one.Text, one.Elements, one.Ids, one.Beside, one.Names);
                 }
                 return true;
             }
 
             foreach (var one in batch)
             {
-                Add(_dismissed, step, one.Text, one.Elements, one.Ids);
+                Add(_dismissed, _dismissedKinds, step, one.Text, one.Elements, one.Ids);
                 DismissedCount++;
             }
             return false;
@@ -214,22 +242,22 @@ namespace Heron.Revit.Addin
                                       IList<string> ids, string why)
         {
             var words = Words(text);
-            for (var i = 0; i < _dismissed.Count; i++)
+            Said said;
+            if (_dismissedKinds.TryGetValue(Key(step, words), out said))
             {
-                var said = _dismissed[i];
-                if (said.Step != step || said.Text != words) continue;
-
                 said.Times--;
                 said.Elements = System.Math.Max(0, said.Elements - System.Math.Max(0, elements));
                 DismissedCount--;
-                if (said.Times <= 0) _dismissed.RemoveAt(i);
-                break;
+                if (said.Times <= 0)
+                {
+                    _dismissed.Remove(said);
+                    _dismissedKinds.Remove(Key(step, words));
+                }
             }
 
-            Add(_refused, step,
+            AddRefused(step,
                 "a warning Heron could not dismiss: " + words +
-                (string.IsNullOrEmpty(why) ? "" : " (" + why.Trim() + ")"), elements, ids);
-            RefusedCount++;
+                (string.IsNullOrEmpty(why) ? "" : " (" + why.Trim() + ")"), elements, ids, null, null);
         }
 
         /// <summary>
@@ -239,9 +267,49 @@ namespace Heron.Revit.Addin
         /// </summary>
         internal void Unreadable(string step, string why)
         {
-            Add(_refused, step,
-                "Revit's list of what went wrong could not be read (" + Words(why) + ")", 0, null);
+            AddRefused(step,
+                "Revit's list of what went wrong could not be read (" + Words(why) + ")", 0, null, null, null);
+        }
+
+        private void AddRefused(string step, string text, int elements, IList<string> ids,
+                                IList<string> beside, IDictionary<string, string> names)
+        {
+            var kind = Add(_refused, _refusedKinds, step, text, elements, ids);
+            Take(beside, kind.Beside, kind.KnownBeside);
+            if (names != null)
+                foreach (var pair in names)
+                    if (!string.IsNullOrEmpty(pair.Value)) kind.Names[pair.Key.Trim()] = pair.Value.Trim();
             RefusedCount++;
+        }
+
+        /// <summary>
+        /// WHICH OF WHAT THE RUN WAS GIVEN REVIT NAMES (issue #2174). Seven wall
+        /// heights set from a table were refused together, and the answer named
+        /// two grid lines: nobody could tell which wall. When Revit names one the
+        /// run was given, this says which; when it does not, it says that and how
+        /// to find it. Never a guess: "" when the run was given none or one, and
+        /// when nothing was refused.
+        /// </summary>
+        /// <param name="given">The ids the run was handed, as Revit prints them.</param>
+        internal string GivenSentence(ICollection<string> given)
+        {
+            if (RefusedCount == 0 || given == null || given.Count < 2) return "";
+            var handed = new HashSet<string>(given, System.StringComparer.Ordinal);
+            var found = new List<string>();
+            var known = new HashSet<string>(System.StringComparer.Ordinal);
+            var names = new Dictionary<string, string>(System.StringComparer.Ordinal);
+            foreach (var kind in _refused)
+            {
+                foreach (var list in new[] { kind.Ids, kind.Beside })
+                    foreach (var id in list)
+                        if (handed.Contains(id) && known.Add(id)) found.Add(id);
+                foreach (var pair in kind.Names) names[pair.Key] = pair.Value;
+            }
+            if (found.Count > 0)
+                return "Of the " + Count(given.Count, "element", "elements") + " this run was given, Revit names "
+                     + Named(found, names) + ".";
+            return "Revit does not say which of the " + Count(given.Count, "element", "elements")
+                 + " this run was given caused it: run it again for a few at a time to find the one.";
         }
 
         /// <summary>
@@ -296,37 +364,41 @@ namespace Heron.Revit.Addin
 
         // ------------------------------------------------------------ helpers
 
-        private static void Add(List<Said> into, string step, string text, int elements,
-                                IList<string> ids)
+        private static string Key(string step, string words)
+        {
+            return step == null ? "-" + words : "+" + step + "\n" + words;
+        }
+
+        private static Said Add(List<Said> into, Dictionary<string, Said> kinds,
+                                string step, string text, int elements, IList<string> ids)
         {
             var words = Words(text);
             var count = elements < 0 ? 0 : elements;
-            Said kind = null;
-            foreach (var said in into)
-            {
-                if (said.Step == step && said.Text == words)
-                {
-                    kind = said;
-                    break;
-                }
-            }
-
-            if (kind == null)
+            Said kind;
+            if (!kinds.TryGetValue(Key(step, words), out kind))
             {
                 kind = new Said { Step = step, Text = words };
                 into.Add(kind);
+                kinds[Key(step, words)] = kind;
             }
             kind.Times++;
             kind.Elements += count;
+            Take(ids, kind.Ids, kind.Known);
+            return kind;
+        }
 
-            // EACH ID ONCE, IN THE ORDER FIRST NAMED (row 5b-1889). A blank id
-            // is not one: it would print as a gap in the list.
+        /// <summary>
+        /// EACH ID ONCE, IN THE ORDER FIRST NAMED (row 5b-1889). A blank id is
+        /// not one: it would print as a gap in the list.
+        /// </summary>
+        private static void Take(IList<string> ids, List<string> into, HashSet<string> known)
+        {
             if (ids == null) return;
             foreach (var id in ids)
             {
                 var trimmed = id == null ? "" : id.Trim();
-                if (trimmed.Length == 0 || kind.Ids.Contains(trimmed)) continue;
-                kind.Ids.Add(trimmed);
+                if (trimmed.Length == 0 || !known.Add(trimmed)) continue;
+                into.Add(trimmed);
             }
         }
 
@@ -347,13 +419,19 @@ namespace Heron.Revit.Addin
         /// <summary>
         /// "element ids 1001, 1002" - the first `IdsQuoted`, then how many
         /// more (row 5b-1889). Empty when none was read, so the quote is
-        /// exactly what it was.
+        /// exactly what it was. An id that was read says what it is: "element
+        /// id 1001 - Grids "A"" (issue #2174: a bare id says nothing).
         /// </summary>
-        private static string Named(List<string> ids)
+        private static string Named(List<string> ids, IDictionary<string, string> names)
         {
             if (ids == null || ids.Count == 0) return "";
             var shown = new List<string>();
-            for (var i = 0; i < ids.Count && i < IdsQuoted; i++) shown.Add(ids[i]);
+            for (var i = 0; i < ids.Count && i < IdsQuoted; i++)
+            {
+                string name = null;
+                if (names != null) names.TryGetValue(ids[i], out name);
+                shown.Add(string.IsNullOrEmpty(name) ? ids[i] : ids[i] + " - " + name);
+            }
             var left = ids.Count - shown.Count;
             return (ids.Count == 1 ? "element id " : "element ids ")
                  + string.Join(", ", shown.ToArray())
@@ -376,11 +454,13 @@ namespace Heron.Revit.Addin
             for (var i = 0; i < said.Count && i < limit; i++)
             {
                 var entry = said[i];
-                var detail = new List<string>(4);
+                var detail = new List<string>(5);
                 if (entry.Times > 1) detail.Add(Count(entry.Times, "time", "times"));
                 if (entry.Elements > 0) detail.Add(Count(entry.Elements, "element", "elements"));
-                var named = Named(entry.Ids);
+                var named = Named(entry.Ids, entry.Names);
                 if (named.Length > 0) detail.Add(named);
+                var beside = Named(entry.Beside, entry.Names);
+                if (beside.Length > 0) detail.Add("Revit names beside it " + beside);
                 if (entry.Step != null) detail.Add("in setup step '" + entry.Step + "'");
 
                 var text = new StringBuilder("\"").Append(entry.Text).Append('"');

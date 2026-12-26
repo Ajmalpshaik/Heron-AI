@@ -461,6 +461,59 @@ namespace Heron.FailureNote.TestHost
                                     + "\"elements\": 2, \"step\": null, \"elementIds\": [\"1\", \"2\"]}]"),
                   "the reply carries the ids inside warningsDismissed, and its count as before");
 
+            // WHAT THE ELEMENTS ARE, AND WHICH ONE CAUSED IT (issue #2174). Seven
+            // heights from a table were refused together, naming two bare ids.
+            Console.WriteLine();
+            Console.WriteLine("13. a refusal says what each element is, and which of those given it names");
+            note = new HeronFailureNote();
+            note.RollsBack(null, Batch(new HeronFailureNote.Posted(Error, "Constraints are not satisfied.", 2,
+                new List<string> { "71", "72" }, new List<string> { "905" },
+                new Dictionary<string, string> { { "71", "Grids \"A\"" }, { "905", "Walls \"Wall 1\"" } })), Warning);
+            Check(note.RefusedSentence() == "Revit would not let it through: \"Constraints are not satisfied.\" "
+                      + "(2 elements, element ids 71 - Grids \"A\", 72, Revit names beside it element id 905 - Walls \"Wall 1\").",
+                  "each id with its category and name, and the ones Revit names beside them: \"" + note.RefusedSentence() + "\"");
+            Check(note.GivenSentence(new[] { "901", "902", "905" })
+                      == "Of the 3 elements this run was given, Revit names element id 905 - Walls \"Wall 1\".",
+                  "the one the run was given is picked out: \"" + note.GivenSentence(new[] { "901", "902", "905" }) + "\"");
+            Check(note.GivenSentence(new[] { "901", "902" })
+                      == "Revit does not say which of the 2 elements this run was given caused it: "
+                         + "run it again for a few at a time to find the one.",
+                  "and when none of them is named it says that, and how to find it - never a guess");
+            Check(note.GivenSentence(null) == "" && note.GivenSentence(new[] { "905" }) == ""
+                  && new HeronFailureNote().GivenSentence(new[] { "1", "2" }) == "",
+                  "nothing is added for a run given one element or none, or when nothing was refused");
+
+            // MANY THOUSANDS OF WARNINGS (row 5b-2344). Measured here, not
+            // assumed: a list searched for each id grows with the square of it.
+            Console.WriteLine();
+            Console.WriteLine("14. a job of many thousands of warnings is noted in moments");
+            var storm = new List<HeronFailureNote.Posted>();
+            for (var i = 0; i < 40000; i++)
+                storm.Add(Named(Warning, i % 2 == 0 ? "Elements overlap." : "Warning kind " + i,
+                                (i * 2).ToString(CultureInfo.InvariantCulture),
+                                (i * 2 + 1).ToString(CultureInfo.InvariantCulture)));
+            note = new HeronFailureNote();
+            var clock = System.Diagnostics.Stopwatch.StartNew();
+            note.RollsBack(null, storm, Warning);
+            clock.Stop();
+            Check(note.DismissedCount == 40000 && note.Dismissed.Count == 20001
+                  && note.Dismissed[0].Ids.Count == 40000,
+                  "40,000 warnings of 20,001 kinds, every one counted and every id kept");
+            Check(clock.ElapsedMilliseconds < 3000,
+                  "in " + clock.ElapsedMilliseconds + " ms, under three seconds");
+
+            // TWO ENTRIES THAT PRINT THE SAME (row 5b-2344): both are sent.
+            Console.WriteLine();
+            Console.WriteLine("15. two entries of one name are both sent, told apart");
+            var taken = new HashSet<string>();
+            Check(Json.FreshKey(taken, "Level 1", "11") == "Level 1"
+                  && Json.FreshKey(taken, "Level 1", "12") == "Level 1 [id 12]"
+                  && Json.FreshKey(taken, "Level 1", null) == "Level 1 (2)"
+                  && Json.FreshKey(taken, "Level 1", null) == "Level 1 (3)"
+                  && Json.FreshKey(taken, "Level 1", "12") == "Level 1 [id 12] (2)"
+                  && Json.FreshKey(taken, "Level 2", "13") == "Level 2" && taken.Count == 6,
+                  "the first keeps its name, the next is told by its id, or numbered: " + string.Join(", ", taken));
+
             Console.WriteLine();
             if (Failures.Count > 0)
             {
