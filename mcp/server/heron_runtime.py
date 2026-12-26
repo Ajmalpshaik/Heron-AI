@@ -109,11 +109,6 @@ class Capability(object):
     def __repr__(self):
         return "<%s %s>" % (self.name, self.verdict)
 
-    def as_dict(self):
-        return {"capability": self.name, "verdict": self.verdict,
-                "detail": self.detail, "risk": self.risk,
-                "provider": self.provider}
-
 
 class Snapshot(object):
     """Every capability asked about, plus the environment it was asked in."""
@@ -121,13 +116,6 @@ class Snapshot(object):
     def __init__(self, environment, capabilities):
         self.environment = environment
         self.capabilities = capabilities
-
-    def by_verdict(self, verdict):
-        return [c for c in self.capabilities if c.verdict == verdict]
-
-    def as_dict(self):
-        return {"environment": self.environment,
-                "capabilities": [c.as_dict() for c in self.capabilities]}
 
     def describe(self):
         lines = ["Environment:"]
