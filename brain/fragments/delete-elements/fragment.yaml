@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-ELE-010
 heron-step: 14
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,10 +9,26 @@ semantic-identity: "delete these elements from the model"
 kind: action
 domain: revit.elements
 capability: DELETE_ELEMENTS
-version: 7
+version: 8
 source: OFFICIAL
 risk: MODIFY
 
+# VERSION 8 (2026-12-26) - THE REPLY AFTER A REFUSAL, IN PLAIN WORDS AND WITH
+# THE RIGHT COUNT, and back to DRAFT. What is deleted, and every stop, is
+# version 7's. (1) FRAGMENT-ISSUES row 5b-2333 (issue #2144), Revit 2024: 4
+# views asked for, 1 refused, 13 deleted, and `alsoWent 9` beside the
+# sentence's "Also went 10" - each refused id was taken off the count. Now it
+# counts the deleted ids nobody asked for, from the sentence's own rows. (2)
+# Issue #2149: that refused view was the active one, and the reply gave
+# Revit's raw error. Now each refused id is named by category and name, the
+# active view is said to be the active view, with what to do, and Revit's
+# words stand beside it on one line, less the code's name for the value. Any
+# other refusal has Revit's words alone: no reason is claimed that is not
+# known. (3) Row 5b-2298: in a family, Revit's own documented rule - what came
+# with the family's template file is not deleted - is said once after the
+# refusals. Read in tests/test_delete_reply.py on a stand-in model; NOT RUN IN
+# REVIT.
+#
 # VERSION 7 (2026-12-18) - ONE ASKED FOR THAT WENT WITH AN EARLIER ONE IS NOT
 # REFUSED, and back to DRAFT. FRAGMENT-ISSUES row 5b-2263, Revit 2024, Ajmal
 # PS's purge of a test project from the metric MEP template (the list from
@@ -183,9 +199,11 @@ contract:
       role: accounting
       type: int
     - name: alsoWent
-      # How many MORE went than were asked for. DELETING ONE ELEMENT CAN
+      # How many went that nobody asked for. DELETING ONE ELEMENT CAN
       # DELETE OTHERS AND REVIT WILL NOT WARN FIRST - a wall takes its hosted
       # doors and windows. The finding this fragment exists to surface.
+      # Version 8 (row 5b-2333): the same number as deletedByCategory's "Also
+      # went" - a refused id is no longer taken off it.
       role: result
       type: int
     - name: refused
@@ -204,8 +222,11 @@ contract:
       # could not start, so the count could not be checked. Nothing was
       # deleted. Version 6 (row 5b-2140): when it did not stop, each id
       # Revit would not delete, with what Revit said - its own message, or
-      # that it removed nothing - so a refusal is never a bare id. Empty
-      # when nothing was refused (D-52).
+      # that it removed nothing - so a refusal is never a bare id. Version 8
+      # (issue #2149, row 5b-2298): each id with its category and name, the
+      # active view said to be that, with what to do, and in a family Revit's
+      # rule for what came with its template file. Empty when nothing was
+      # refused (D-52).
       role: accounting
       type: string
     - name: attachedBefore
@@ -259,6 +280,13 @@ contract:
       # after the family. Deleted, so in `deleted`; never in `refused`.
       role: accounting
       type: IList<ElementId>
+
+proof-held: >
+  the proof below is version 7's and is kept as the record. Version 8 changes
+  what the reply says after a refusal - the count of what also went, the active
+  view named, Revit's words made readable, and Revit's rule for a family - so its
+  C# moved. It is DRAFT until those are run in Revit: the active view with other
+  views, and a refused element in a family - issues #2144 and #2149 (D-30).
 
 proof:
   date: '2026-12-19'
@@ -361,6 +389,10 @@ compatibility-note: >
   adds no API member: it changes only how the stop is answered. Version 6
   adds no API member: it keeps `Exception.Message`, plain .NET, beside each
   refused id. Version 7 adds no API member: it reads its own `deleted` list.
+  Version 8 reads `Document.ActiveView` and `Document.IsFamilyDocument`, on
+  every release 2020 to 2027. The rule it says for a family - elements that
+  came with its template file are not deleted by `Document.Delete` - is in
+  Revit's API reference for all eight, read 2026-12-26.
 
 # ROUTING - repeated in HIDE_ELEMENTS, which is what is usually meant.
 #
