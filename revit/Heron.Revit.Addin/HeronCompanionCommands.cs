@@ -153,7 +153,7 @@ namespace Heron.Revit.Addin
     ///
     /// RUN FROM THE SETTINGS WINDOW since 2026-11-08 (D-150's amendment) - the
     /// arrow under the Companion button that used to hold it is gone. The
-    /// window calls this command as it calls the four padlocks' own, so the
+    /// window calls this command as it calls every other switch's own, so the
     /// switch, the file and the button's picture are one code path.
     /// </summary>
     [Transaction(TransactionMode.Manual)]

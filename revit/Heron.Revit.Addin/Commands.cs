@@ -392,7 +392,7 @@ namespace Heron.Revit.Addin
                     // It names what becomes possible rather than asking "are
                     // you sure" about nothing in particular.
                     //
-                    // A WINDOW SINCE 2026-09-20, asked for by Ajmal in the
+                    // A WINDOW SINCE 2026-09-20, asked for by the owner in the
                     // same breath as Bridge Status. What changed and why is
                     // written up on HeronChangesWindow; the short version is
                     // that the sentence which matters - Heron will be able to
@@ -963,6 +963,7 @@ namespace Heron.Revit.Addin
                 // memory since D-166), so caching it here would be a second
                 // answer to a question that is only allowed one.
                 WriteEnabled = HeronPermissions.WriteEnabled(),
+                WriteHeldOff = HeronPermissions.Switches().ChangesLocked ? HeronSwitchToggle.HeldOffLine : null,
 
                 // Which switches are on, and which came back (D-253). Read
                 // fresh for the reason above.
@@ -1306,6 +1307,7 @@ namespace Heron.Revit.Addin
                     Line = () => HeronPermissions.Switches().ChangesLocked
                         ? HeronSwitchToggle.HeldOffLine
                         : "Lets Heron change your model when you ask.",
+                    HeldOff = () => HeronPermissions.Switches().ChangesLocked ? HeronSwitchToggle.HeldOffLine : null,
                     IsOn = HeronPermissions.WriteEnabled,
                     OnIsRisky = true,
                     Icon = () => HeronPermissions.WriteEnabled()
@@ -1319,6 +1321,7 @@ namespace Heron.Revit.Addin
                     Line = () => HeronPermissions.Switches().AdminLocked
                         ? HeronSwitchToggle.HeldOffLine
                         : "Lets Heron add parameters, worksets and new families.",
+                    HeldOff = () => HeronPermissions.Switches().AdminLocked ? HeronSwitchToggle.HeldOffLine : null,
                     IsOn = HeronPermissions.AdminEnabled,
                     OnIsRisky = true,
                     Icon = () => HeronPermissions.AdminEnabled()
@@ -1332,6 +1335,7 @@ namespace Heron.Revit.Addin
                     Line = () => HeronPermissions.Switches().PublishLocked
                         ? HeronSwitchToggle.HeldOffLine
                         : "Lets Heron export, print, save and sync with central.",
+                    HeldOff = () => HeronPermissions.Switches().PublishLocked ? HeronSwitchToggle.HeldOffLine : null,
                     IsOn = HeronPermissions.PublishEnabled,
                     OnIsRisky = true,
                     Icon = () => HeronPermissions.PublishEnabled()
@@ -1491,7 +1495,7 @@ namespace Heron.Revit.Addin
                 HeronStop.Resume();
                 TaskDialog.Show("Heron",
                     "Heron can work again.\n\n" +
-                    "It will still ask you to approve anything that changes the model.");
+                    "It can change a model only while Changes is on in Heron's Settings.");
                 return Result.Succeeded;
             }
 
