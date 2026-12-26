@@ -224,8 +224,9 @@ negative:
     expect: >
       the reference plane is deleted; 146 is in refused, and refusedWhy reads
       "Revit would not delete 1 of the 2 asked for - each id with what Revit
-      said: 146: <Revit's own message>." - the message written down word for
-      word. The dimension is still in the family
+      said: 146 (<its category> "<its name>"): <Revit's own message>." - since
+      version 8 on one line, without "Parameter name", and followed by what may
+      be why in a family. The dimension is still in the family
   - given: >
       VERSION 6 negative. Two plain reference planes Revit deletes, nothing
       refused
@@ -250,6 +251,55 @@ negative:
       VERSION 7 negative. Two plain reference planes, neither taking the other
     expect: >
       both deleted, alreadyWent 0 item(s), and no "already gone" sentence
+
+  # VERSION 8 - THE REPLY AFTER A REFUSAL (issues #2144 and #2149, row 5b-2298).
+  # NOT RUN IN REVIT; tests/test_delete_reply.py runs the same cases on a
+  # stand-in model, and all but the last two FAIL there on version 7. Seen on
+  # version 7, Revit 2024, 2026-12-23: 4 views asked for, 1 refused, 13 deleted
+  # - alsoWent 9 beside "Also went 10", and the refusal in Revit's raw words.
+  - given: >
+      VERSION 8. A project, a floor plan open and in front; that plan and three
+      other plans handed in together, expectedCount left out
+    expect: >
+      the three others go, the plan in front stays and is in refused; alsoWent
+      is the SAME number as "Also went N" in deletedByCategory; refusedWhy
+      names the plan by category and name, says it is the active view and to
+      open another view first, and keeps "ElementId cannot be deleted" with no
+      line break and no "Parameter name"
+  - given: >
+      VERSION 8. The same four views, expectedCount one more than Revit takes
+    expect: >
+      stopped as version 5 - nothing deleted, all four in refused, alsoWent 0 -
+      and refusedWhy says which one is the active view, that its count was
+      taken without it and is not the one to ask again with, and to open
+      another view and count again. It does not say "with expectedCount="
+  - given: >
+      VERSION 8. The view in front handed in where Revit refuses for another
+      reason - no arrangement known; on the stand-in, "Revit removed nothing"
+      and a failure message
+    expect: >
+      Revit's words first, then that it is also the active view, which MAY be
+      why - never given as the reason
+  - given: >
+      VERSION 8. A family made from a template; one element that came with the
+      template, which Revit refuses, and one plain reference plane drawn since
+    expect: >
+      the plane goes; the other is in refused, named by its category (or its
+      kind, where it has none) and name, with Revit's words. Where those are
+      "cannot be deleted", refusedWhy ends once with Revit's rule for a family
+      as what MAY be why - never that this element DID come from the template,
+      which is not read
+  - given: >
+      VERSION 8 negative. A project; an element Revit refuses that is not a view
+    expect: >
+      refusedWhy has Revit's words and nothing about the active view or a
+      family's template: a reason that is not known is never claimed
+  - given: >
+      VERSION 8 negative. The same three plans with the fourth, not in front, all of
+      which Revit deletes
+    expect: >
+      all four deleted, refused 0 item(s), refusedWhy EMPTY, and alsoWent the
+      same number as the sentence's
 
 second_route:
   - Revit's own undo stack: one Ctrl+Z must put back exactly what `deleted` listed

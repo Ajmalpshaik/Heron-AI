@@ -191,8 +191,6 @@ DEFECTS = {
         "the fragment would not build when it was asked to run",
     "fragment_threw":
         "the fragment ran and crashed",
-    "operation_failed":
-        "the operation threw out of the handler",
     "not_implemented":
         "declared in the registry with no handler behind it - a fault in Heron",
     "bad_contract":
@@ -201,6 +199,19 @@ DEFECTS = {
         "the tool opens a Revit transaction its card does not say it opens",
     "ran_too_long":
         "the tool ran past Heron's time limit and was stopped",
+}
+
+# NEITHER A GAP NOR A REFUSAL HERON CHOSE, and the trail cannot say which
+# (issue #2188). The add-in answers `operation_failed` both when Revit would
+# not keep a change - walls that cannot stay joined - and when something in
+# Heron went wrong part way, and the audit line keeps the code alone. Counted
+# as a gap it sent somebody to fix a tool that had rolled back as it should;
+# counted as a correct refusal it would hide a real fault. So it stands on a
+# line of its own.
+UNSURE = {
+    "operation_failed":
+        "the job stopped in Revit - Revit may have refused to keep the change, or "
+        "Heron may have gone wrong; the record does not say which",
 }
 
 
@@ -386,6 +397,7 @@ def analyse(entries):
 
     defects = collections.Counter()
     refusals = collections.Counter()
+    unsure = collections.Counter()
     unclassified = collections.Counter()
     for row in failed:
         code = str(row.get("error") or "(none)")
@@ -393,6 +405,8 @@ def analyse(entries):
             defects[code] += 1
         elif code in CORRECT_REFUSALS:
             refusals[code] += 1
+        elif code in UNSURE:
+            unsure[code] += 1
         else:
             unclassified[code] += 1
 
@@ -436,7 +450,8 @@ def analyse(entries):
     # warns about a problem that no longer exists, and a warning that cries
     # wolf is one people stop reading - which costs more than never having
     # warned at all.
-    by_day = collections.defaultdict(lambda: {"requests": 0, "defects": 0})
+    by_day = collections.defaultdict(lambda: {"requests": 0, "defects": 0,
+                                               "unsure": 0})
     for row in entries:
         day = str(row.get("at", ""))[:10]
         if not day:
@@ -445,9 +460,12 @@ def analyse(entries):
         bucket["requests"] += 1
         if str(row.get("error") or "") in DEFECTS:
             bucket["defects"] += 1
+        elif str(row.get("error") or "") in UNSURE:
+            bucket["unsure"] += 1
 
     newest = max(by_day) if by_day else None
-    recent = dict(by_day.get(newest, {"requests": 0, "defects": 0})) if newest else         {"requests": 0, "defects": 0}
+    nothing = {"requests": 0, "defects": 0, "unsure": 0}
+    recent = dict(by_day.get(newest, nothing)) if newest else nothing
     recent["day"] = newest
 
     return {
@@ -457,6 +475,7 @@ def analyse(entries):
         "recent": recent,
         "defects": defects,
         "refusals": refusals,
+        "unsure": unsure,
         "unclassified": unclassified,
         "per_fragment": dict(per_fragment),
         "per_op": dict(per_op),
@@ -540,7 +559,9 @@ def report(found, gaps, skipped=0, out=None):
     write("THINGS HERON COULD NOT DO  (defects - these are the gaps)\n")
     write("-" * 66 + "\n")
     if not found["defects"]:
-        write("  None. Every failure was a refusal Heron was right to make.\n")
+        write("  None known.%s\n" % (
+            "" if found["unsure"] or found["unclassified"] else
+            " Every failure was a refusal Heron was right to make."))
     for code, count in found["defects"].most_common():
         write("  %5d x  %-20s %s\n" % (count, code, DEFECTS[code]))
     write("\n")
@@ -552,6 +573,13 @@ def report(found, gaps, skipped=0, out=None):
     for code, count in found["refusals"].most_common():
         write("  %5d x  %-20s %s\n" % (count, code, CORRECT_REFUSALS[code]))
     write("\n")
+
+    if found["unsure"]:
+        write("STOPPED IN REVIT  (a refused change or a fault in Heron - not known which)\n")
+        write("-" * 66 + "\n")
+        for code, count in found["unsure"].most_common():
+            write("  %5d x  %-20s %s\n" % (count, code, UNSURE[code]))
+        write("\n")
 
     if found["unclassified"]:
         write("FAILURES THIS REPORT CANNOT CLASSIFY\n")

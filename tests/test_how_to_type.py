@@ -869,6 +869,45 @@ def main():
         check(bare and not any("polygon CX,CY R N" in line for line in bare),
               "and a runner-up in a candidate list is listed without notes")
 
+    # ISSUE #2215. The note is the card's own comment, and part of it is for
+    # whoever keeps the card: SELECT_BY_MATERIAL's refusal told a modeller
+    # what "the binder" does, with a decision number and a register row.
+    try:
+        from heron_plain_notes import plain_note
+    except ImportError:
+        plain_note = None
+    if space is not None:
+        block = "\n".join(contract_lines(space, "SELECT_BY_MATERIAL"))
+        check("True looks in the linked models too. Left out means the open "
+              "model only." in block,
+              "SELECT_BY_MATERIAL's `includeLinks` is said in plain words")
+        check("the binder" not in block and "D-59" not in block
+              and "5b-227" not in block and "HeronBindingNote" not in block,
+              "and nothing written for Heron's developers is under it")
+    tidy = plain_note or (lambda text: text)
+    for wrote, wanted in (
+            ('"X,Y; X,Y" from the origin. Feet by / 304.8 (D-20).',
+             '"X,Y; X,Y" from the origin. Feet by / 304.8.'),
+            ("Set it to flip them. `optional: true` is what lets it be left "
+             "out (HeronBindingNote.AbsentValue).",
+             "Set it to flip them. It may be left out."),
+            ('Two marks, "D-12, D-14", one per door (upper case).',
+             'Two marks, "D-12, D-14", one per door (upper case).')):
+        check(tidy(wrote) == wanted, "%r is shown as %r" % (wrote, tidy(wrote)))
+    left, changed = [], 0
+    for folder in sorted(os.listdir(os.path.join(ROOT, "brain", "fragments"))):
+        card = os.path.join(ROOT, "brain", "fragments", folder, "fragment.yaml")
+        for name, text in (notes_of(card) if notes_of is not None
+                           and os.path.isfile(card) else {}).items():
+            shown = tidy(text)
+            changed += shown != text
+            if "HeronBindingNote" in shown or "`optional: true`" in shown \
+                    or not shown.strip():
+                left.append("%s.%s" % (folder, name))
+    check(not left, "no card's note shown to a modeller says how the add-in "
+          "binds a value, and none is emptied: %d note(s) made plain, left: %s"
+          % (changed, ", ".join(left[:8]) or "none"))
+
     for door in ("revit_change", "revit_read", "revit_show"):
         body = re.search(r"\ndef %s\(.*?\n(?=\S)" % door, server, re.S)
         check(body is not None

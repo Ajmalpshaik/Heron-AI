@@ -3013,6 +3013,7 @@ def gaps(days=None):
         "defects": explain(found["defects"], GAPS.DEFECTS),
         "recent": found.get("recent") or {},
         "refusals": explain(found["refusals"], GAPS.CORRECT_REFUSALS),
+        "unsure": explain(found["unsure"], GAPS.UNSURE),
         "unclassified": [{"code": code, "count": count}
                          for code, count in found["unclassified"].most_common()],
     }

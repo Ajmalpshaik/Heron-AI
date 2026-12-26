@@ -23,12 +23,20 @@ caller that passes none waits exactly as before. And nothing about the wait
 goes down the pipe: one request is one line, as it was - a heartbeat would be
 a protocol change, PROTOCOL_VERSION and all.
 
+AND THE LIMIT ENDS THE WAIT (issue #2152), on a REAL Windows pipe whose far end
+reads the request and never answers - a Revit that froze. A stand-in object
+cannot show this one: what held the chat was Windows, where closing a pipe
+another thread is reading waits for that read. Run in a child process with a
+clock of its own, so a wait that never ends fails here instead of hanging the
+suite. Off Windows that part is NOT RUN and says so; the rest runs.
+
 The server's half - that a host which sent a progressToken is told, and one
 that sent none is not - is tests/test_mcp_stdio.py's, over real stdio.
 """
 
 import json
 import os
+import subprocess
 import sys
 import threading
 import time
@@ -87,6 +95,104 @@ class StandIn(bridge.Bridge):
 
     def _connect(self, timeout):
         return self.pipe
+
+
+# What a frozen Revit is made of: a real pipe, served by this same child, that
+# takes the request (or does not even do that) and lets go long after the
+# limit. Nothing of Revit's is opened: the name is the child's own.
+LIMIT_S = 1.5
+LETS_GO_S = 20.0
+FROZEN = r"""
+import json, os, sys, threading, time, _winapi
+sys.path.insert(0, sys.argv[1])
+import heron_bridge_client as bridge
+takes, idempotent, limit, lets_go = (sys.argv[2] == "takes", sys.argv[3] == "read",
+                                     float(sys.argv[4]), float(sys.argv[5]))
+name = "heron-frozen-stand-in-%d" % os.getpid()
+taken = []
+def serve():
+    while True:
+        end = _winapi.CreateNamedPipe("\\\\.\\pipe\\" + name, 3, 0, 255, 4096, 4096, 0, 0)
+        ready.set()
+        try:
+            _winapi.ConnectNamedPipe(end, False)
+        except OSError:
+            pass
+        threading.Thread(target=hold, args=(end,), daemon=True).start()
+def hold(end):
+    if takes:
+        got = b""
+        while not got.endswith(b"\n"):
+            got += _winapi.ReadFile(end, 65536)[0]
+        taken.append(len(got))
+    time.sleep(lets_go)
+    _winapi.CloseHandle(end)
+ready = threading.Event()
+threading.Thread(target=serve, daemon=True).start()
+ready.wait(5)
+session = bridge.Bridge({"pid": None, "pipeName": name, "token": "stand-in"}, None)
+started = time.time()
+reply = session.request("run_fragment", timeout=5.0, response_timeout=limit,
+                        op_args={"source": "x" * 40000}, idempotent=idempotent)
+print(json.dumps({"took": time.time() - started, "reply": reply, "sent": len(taken)}))
+"""
+
+
+def frozen(takes, kind):
+    """What one request to a frozen Revit came to, or None when the child had
+    to be stopped: {"took", "reply", "sent"} and how long the child lived."""
+    began = time.time()
+    try:
+        done = subprocess.run(
+            [sys.executable, "-c", FROZEN, os.path.join(ROOT, "mcp", "client"),
+             "takes" if takes else "does-not-take", kind, str(LIMIT_S), str(LETS_GO_S)],
+            stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=4 * LETS_GO_S)
+    except subprocess.TimeoutExpired:
+        return None, time.time() - began
+    try:
+        return json.loads(done.stdout.decode("utf-8")), time.time() - began
+    except ValueError:
+        print(done.stderr.decode("utf-8", "replace")[-600:])
+        return None, time.time() - began
+
+
+def a_frozen_revit():
+    print()
+    print("  a Revit that froze - a real pipe, and the limit ends the wait (issue #2152)")
+    if os.name != "nt":
+        print("  NOT RUN off Windows: it is Windows that makes the close wait for the read")
+        return
+    # Half the time the pipe is held is far above any slow PC and far below
+    # the wait the fault made.
+    soon = LETS_GO_S / 2
+    for takes, kind, what in ((True, "change", "a change Revit took and never answered"),
+                              (True, "read", "a read Revit took and never answered"),
+                              (False, "change", "a request Revit never even took")):
+        got, lived = frozen(takes, kind)
+        took = got["took"] if got else lived
+        reply = (got or {}).get("reply") or {}
+        said = reply.get("message") or ""
+        check(got is not None and LIMIT_S * 0.9 <= took < soon,
+              "%s: it came back at its limit of %.1f s, not when Revit let go at %d (%.1f s)"
+              % (what, LIMIT_S, LETS_GO_S, took))
+        check(reply.get("error") == ("unknown_outcome" if kind == "change" else "answer_lost"),
+              "as %s" % reply.get("error"))
+        check("has not answered in 2 seconds" in said and "Look at Revit" in said
+              and "pipe" not in said.lower(),
+              "saying Revit has not answered, and to look at Revit: %s" % said[:110])
+        if kind == "change":
+            check("Check the model before trying again" in said,
+                  "and to check the model before trying a change again")
+        if takes:
+            check((got or {}).get("sent") == 1, "sent once, never again: %s" % (got or {}).get("sent"))
+
+
+class Drops(Pipe):
+    """Takes the request, and lets the connection go after `seconds`."""
+
+    def read(self, _size):
+        time.sleep(self.seconds)
+        return b""
 
 
 def heard():
@@ -170,6 +276,68 @@ def main():
           % (took, deadline))
     check(all(at <= started + deadline + EVERY_S for at, _ in calls),
           "and is never told the wait goes on past the deadline (%d calls)" % len(calls))
+
+    print()
+    print("  a read that hits the limit")
+    pipe = Pipe(None)
+    started = time.time()
+    reply = StandIn(pipe).request("run_fragment_read", response_timeout=deadline)
+    took = time.time() - started
+    check(len(pipe.sent) == 1 and took < deadline + 1.0,
+          "is not sent again to wait the whole limit twice more: sent %d time(s), %.2f s of %.2f"
+          % (len(pipe.sent), took, deadline))
+    check(isinstance(reply, dict) and reply.get("error") == "answer_lost",
+          "and is still answer_lost, which may be asked again: %s" % (reply or {}).get("error"))
+
+    print()
+    print("  what a request that does more than read is told (review of PR #2236)")
+    for op, says in (("run_fragment_read", "It only reads"),
+                     ("isolate_temporary", "what a view shows for now"),
+                     ("hide_temporary", "what a view shows for now"),
+                     ("reset_temporary", "what a view shows for now"),
+                     ("select_by_category", "what is selected in Revit"),
+                     ("release_models", "frees models this chat was holding"),
+                     ("release", "this chat's hold on that Revit"),
+                     ("stop_session", "stops Heron in that Revit"),
+                     ("run_fragment_show", "may have changed what Revit has on screen")):
+        pipe = Pipe(None)
+        reply = StandIn(pipe).request(op, response_timeout=2 * EVERY_S) or {}
+        late = reply.get("message") or ""
+        lost = Drops(0.0)
+        gone = (StandIn(lost).request(op, response_timeout=5.0) or {}).get("message") or ""
+        for how, said in (("no answer in time", late), ("the answer lost", gone)):
+            check(says in said and "asked again" in said
+                  and ("only reads" in said) is (op == "run_fragment_read"),
+                  "%s, %s: it is told what it does - %r" % (op, how, said[-150:]))
+        check(reply.get("error") == "answer_lost" and len(pipe.sent) == 1
+              and len(lost.sent) == bridge.RETRY_ATTEMPTS,
+              "and its code and what is sent again are as they were")
+
+    print()
+    print("  a read whose connection drops late")
+
+    limit = 1.0
+    pipe = Drops(0.7)
+    started = time.time()
+    reply = StandIn(pipe).request("run_fragment_read", response_timeout=limit)
+    took = time.time() - started
+    check(len(pipe.sent) == 2 and took < limit + 0.3,
+          "is sent again for what is left of the limit, not for a new one: sent %d time(s), "
+          "%.2f s of %.2f" % (len(pipe.sent), took, limit))
+    check(isinstance(reply, dict) and reply.get("error") == "answer_lost",
+          "and is answer_lost: %s" % (reply or {}).get("error"))
+    pipe = Drops(0.0)
+    reply = StandIn(pipe).request("run_fragment_read", response_timeout=5.0)
+    check(len(pipe.sent) == bridge.RETRY_ATTEMPTS,
+          "one that drops at once is still tried %d times: %d"
+          % (bridge.RETRY_ATTEMPTS, len(pipe.sent)))
+    pipe = Drops(0.0)
+    reply = StandIn(pipe).request("run_fragment_write", response_timeout=5.0, idempotent=False)
+    check(len(pipe.sent) == 1 and (reply or {}).get("error") == "unknown_outcome",
+          "and a change that drops is never sent again: sent %d time(s), %s"
+          % (len(pipe.sent), (reply or {}).get("error")))
+
+    a_frozen_revit()
 
     print()
     if FAILURES:

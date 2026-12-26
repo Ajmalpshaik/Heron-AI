@@ -260,6 +260,91 @@ def _ignored_lines(undeclared, takeable):
     ]
 
 
+#: How a run ended, for the advice `_never_read_lines` gives. Only a run that
+#: left the model as it was may be sent again.
+RUN_AGAIN, RUN_KEPT, RUN_DISCARDED, RUN_UNKNOWN = "again", "kept", "discarded", "unknown"
+
+#: AND THE TWO WHOSE WORK IS OUTSIDE THE MODEL, where no Undo reaches: a job
+#: that wrote a file, saved or synced and was kept, and one whose part inside
+#: the model was taken back while the rest stands.
+RUN_SENT_OUT, RUN_LEFT_OUTSIDE = "sent out", "left outside"
+
+_STANDS = ("What it did outside the model - a file written, a save or a sync, a document made, "
+           "opened or closed - stands, and Undo cannot take it back. Its results in this reply, "
+           "or the folder it was given, say where: look there first, and send nothing more "
+           "until the user has.")
+
+
+def _never_read_lines(names, needs, ended=RUN_AGAIN, inputs=None, undo=False):
+    """
+    What the reply says about a value typed for an input the capability never
+    reads one for (issue #2159, row 5b-2004's rule at the chat's three doors).
+
+    `elements` typed to DUPLICATE_VIEWS IS a name its card declares, so
+    `_ignored_lines` had nothing to say - and Heron fills that input from an
+    earlier step or the selection, never from what was typed. The reply then
+    read "elements not given" about a value the chat had just given.
+    `bridge.values_for_chain_needs` decides WHICH names; this is how it is said,
+    with the way that does work. On a refusal as well as on a result, because a
+    required input ends as "never supplied" there.
+
+    `ended` DECIDES THE ADVICE, and "run this again" is only for a run that
+    left the model as it was - a read, a dry run, a refusal, a change that
+    changed nothing. A KEPT change already ran on what `inputs` names (the
+    add-in's own `bound`), so a second run is a second change on top of it;
+    one whose ending is not known may have run, and may still be running; and
+    a Discard is the modeller's no, so nothing is offered to send again.
+
+    `undo` IS WHETHER THE REPLY SHOWS THE JOB ON REVIT'S UNDO LIST
+    (bridge.on_undo_list). Undo is advised only then: anywhere else it takes
+    back the modeller's own earlier work, and it never removes a file.
+    """
+    if not names:
+        return []
+    kinds = dict((need.get("name"), (need.get("type") or "").replace(" ", ""))
+                 for need in needs or [] if need)
+    lists = [name for name in names if kinds.get(name) in
+             ("IList<Element>", "List<Element>", "ICollection<Element>", "IEnumerable<Element>")]
+    own = [name for name in names if name not in lists]
+    lines = [""]
+    if lists:
+        lines.extend([
+            "  IGNORED: what you typed for '%s' was not read. This capability takes %s only "
+            "from an earlier step, or from what is selected in Revit."
+            % ("', '".join(lists), "it" if len(lists) == 1 else "them")])
+        find = ("ind them first through revit_read - a FIND_ capability by name, or "
+                "FILTER_ELEMENTS_BY_ID with elementIds=<ids> - ")
+        on = " - %s" % inputs if inputs else ""
+        if ended == RUN_KEPT:
+            lines.append(
+                "  THE CHANGE ALREADY RAN AND WAS KEPT, on what Heron had instead%s. Check "
+                "that those are the elements that were meant. %s" % (
+                    on, "If they are not, Undo it in Revit before anything else is sent." if undo
+                    else "This reply does not show anything of it on Revit's undo list, and "
+                         "Undo could take back the user's own earlier work: look at the model "
+                         "and at that list first, and send nothing more until then."))
+        elif ended == RUN_SENT_OUT:
+            lines.append("  THIS JOB ALREADY RAN, on what Heron had instead%s. %s%s" % (
+                on, _STANDS, " It changed the model too: that part, and only that part, is on "
+                             "Revit's undo list." if undo else ""))
+        elif ended == RUN_LEFT_OUTSIDE:
+            lines.append("  Nothing of it was kept in the model, but it ran, on what Heron had "
+                         "instead%s. %s" % (on, _STANDS))
+        elif ended == RUN_UNKNOWN:
+            lines.append(
+                "  If it ran, it was on an earlier step's elements or on the selection, not on "
+                "what was typed. Look at the model first; send nothing more until that is known.")
+        elif ended == RUN_DISCARDED:
+            lines.append("  Nothing was kept. If the user asks for it another time, f" + find
+                         + "and name that step in expect_from.")
+        else:
+            lines.append("  F" + find + "then run this again with expect_from naming that step.")
+    if own:
+        lines.append("  IGNORED: what you typed for '%s' was not read. Heron fills %s itself."
+                     % ("', '".join(own), "it" if len(own) == 1 else "them"))
+    return lines
+
+
 def _provides_lines(provides, entries=None, items=None, constants=None, units=None,
                     unprinted=False):
     """
