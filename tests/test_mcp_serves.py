@@ -2825,8 +2825,10 @@ async def exercise_change_report(module):
         module._BATCH = runs.Batch()
 
         # NOT FOR A PUBLISH OR ADMIN JOB: an export or a save is not taken back
-        # by a rollback, so nothing is sent at all.
-        outward = None
+        # by a rollback, so nothing is sent at all. ONE OF EACH, and each with
+        # its own reason: an Admin job was refused with Publish's, about
+        # exports, saves and syncs it does not do (issue #2164).
+        outward = {}
         for folder in sorted(os.listdir(folder_root)):
             card = os.path.join(folder_root, folder, "fragment.yaml")
             if not os.path.isfile(card):
@@ -2838,16 +2840,19 @@ async def exercise_change_report(module):
                         if line.startswith(key + ":"):
                             seen[key] = line.split(":", 1)[1].strip().strip("\"'")
             if seen.get("risk") in ("PUBLISH", "ADMIN") and seen.get("heron-status") == "PROVEN":
-                outward = seen.get("capability")
-                break
-        check(outward is not None, "a PROVEN Publish or Admin capability is there to try")
-        if outward is not None:
+                outward.setdefault(seen["risk"], seen.get("capability"))
+        for risk, reason in (("PUBLISH", "dry run cannot take one back"),
+                             ("ADMIN", "does not try an Admin job as a dry run")):
+            check(outward.get(risk) is not None,
+                  "a PROVEN %s capability is there to try" % risk)
+            if outward.get(risk) is None:
+                continue
             sent = len(revit.asked)
-            refused = await call("revit_change", {"capability": outward, "dry_run": True})
-            check(len(revit.asked) == sent and "dry run cannot take one back" in refused
+            refused = await call("revit_change", {"capability": outward[risk], "dry_run": True})
+            check(len(revit.asked) == sent and reason in refused
                   and "Nothing has been sent to Revit" in refused,
-                  "a dry run of a Publish or Admin job (%s) is refused, and nothing "
-                  "reaches Revit - found %r" % (outward, refused[:90]))
+                  "a dry run of a %s job (%s) is refused in its own words, and nothing "
+                  "reaches Revit - found %r" % (risk, outward[risk], refused[:90]))
 
         # NOR FOR A JOB THAT ACTS ON THE SCREEN (review of 2026-11-12). A
         # rollback takes back what a transaction holds: OPEN_VIEW runs with
