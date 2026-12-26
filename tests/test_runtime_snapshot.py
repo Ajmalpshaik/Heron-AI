@@ -216,6 +216,16 @@ def in_revit_words():
           and "Revit is right" in plain[1] and "settings file" not in plain[1],
           "with no Revit's word, it says the switch was taken as off, as Revit starts, "
           "and names no settings file (D-166) - found %r" % (plain[1][:120],))
+    # ISSUE #2263: off is how it STARTS. A press of the Heron button can have
+    # brought it back since (D-253), with nobody having opened Settings.
+    check("Remember my switches" in plain[1] and "press of the Heron button" in plain[1]
+          and "Remember my switches" not in heard[1],
+          "and that a press of the Heron button may have brought it back - said only of a guess")
+    from heron_why_facts import _why_switches_line
+    line = _why_switches_line({"heard": None, "switches": {
+        "write_enabled": False, "admin_enabled": False, "publish_enabled": False}})
+    check("assumed, not said" in line and "Remember my switches" in line and "revit_health asks it" in line,
+          "and so does the line that says whose word the switches were - found %r" % line)
 
 
 def main():
