@@ -601,7 +601,13 @@ def dry_run_floor(text):
     check(refusal("MODIFY", None, "X") is not None,
           "and so is a card whose needs cannot be read")
     check("dry run cannot take one back" in (refusal("PUBLISH", plain, "X") or ""),
-          "a Publish or Admin job keeps the sentence D-155 gave it")
+          "a Publish job keeps the sentence D-155 gave it")
+    said = refusal("ADMIN", plain, "ADD_PROJECT_PARAMETER") or ""
+    check("export" not in said and "sync" not in said and "Admin job" in said,
+          "an Admin job is refused for being one, never for an export, a save or a sync it "
+          "does not do (issue #2164): %s" % said[:110])
+    check("revit_read" in said,
+          "and is told how to look before changing")
     check(all("revit_show" not in (refusal(word, plain, "X") or "")
               for word in ("EXECUTE", "PUBLISH", "ADMIN")),
           "the rule names no other door - which door runs an EXECUTE card is the "
