@@ -18,7 +18,7 @@ too and does not carry the label.
 | Part | What | Where |
 |---|---|---|
 | READERS | a list read from another open file of the same name is refused | [#2286](https://github.com/Ajmalpshaik/Heron-AI/pull/2286) |
-| ENGINE | how the add-in counts, waits and names what stopped a job | no pull request yet |
+| ENGINE | what the chat is told while Revit waits for a person, and how a typed list is counted | no pull request yet |
 | CARDS5 | the rest of [row 5b-2360](../../fragment-issues/row-5b-2360.md) | no pull request yet |
 | REMEMBER | the switches always kept, its decision D-254 | [#2288](https://github.com/Ajmalpshaik/Heron-AI/pull/2288), a draft that **waits for the owner** |
 
