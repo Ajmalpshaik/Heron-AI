@@ -291,6 +291,14 @@ def readers_send_the_path():
           "two copies of one model share that id, so the path the chat was pointed at "
           "stays - a change is aimed by it, and never slides to the copy in front (D-74)")
 
+    pin = DocumentPin()
+    pin.check(model(here, TEMPLATE_UID, MODEL))
+    renamed = pin.check(model(r"C:\jobs\Tower v2.rvt", TEMPLATE_UID, MODEL, "Tower v2"))
+    check(renamed is None and pin.title == "Tower v2" and pin.document_path == here,
+          "so after a Save As by hand the answer is shown, under the new name, while a "
+          "change is still aimed at the file the chat was pointed at - the add-in refuses "
+          "it, that file being closed, until the modeller says 'use this model'")
+
     print()
     print("A Save As by hand, same name, another folder, cannot be told from another file")
     pin = DocumentPin()
