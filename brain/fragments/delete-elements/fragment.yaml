@@ -491,3 +491,9 @@ utterances:
   # must point - these, this, them, it, selected - and "in this view" does not
   # point. It lets "delete these ducts on level 2" by, so do not write that.
   - erase these elements
+  # ADDED 2026-12-27 (session WORDS2): "delete all the ducts in the model"
+  # showed SELECT_FROM_LINK first and "delete the dimension in this family"
+  # DELETE_FAMILY_PARAMETERS. Neither may be declared: they name a scope, so
+  # they are shown and never run by themselves. These two point.
+  - delete these ducts
+  - delete the dimension selected from this family

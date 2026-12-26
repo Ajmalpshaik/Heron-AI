@@ -25,16 +25,16 @@ purpose: >
   and its Limit Offset from that level - together, in one undo.
 
   **NOTHING ELSE COULD TIE A ROOM'S TOP TO A LEVEL.** WRITE_ELEMENT_PARAMETERS
-  refuses a parameter that stores an element id, deliberately, because "Level 2"
-  as text is a name and not a level. So a room's height could be changed by its
+  refuses a parameter that stores an element id, deliberately, because a level
+  typed as text means nothing. So a room's height could be changed by its
   offset but never measured from the level above. Here the level arrives
   resolved by name - refused if two levels share it - and is written as that
   level.
 
   **BOTH ARE SET TOGETHER, BECAUSE EITHER ALONE MOVES THE TOP.** Change the level
   and keep the offset and the top jumps by the distance between the levels. On
-  2026-09-24, in Project1, one room's Upper Limit was moved to Level 2 by hand
-  with its offset left at +3700, and its top went 3700 mm above Level 2, through
+  2026-09-24, in Project1, one room's Upper Limit was moved up by hand
+  with its offset left at +3700, and its top went 3700 mm above it, through
   the slab. The caller names the level and the offset, and the top they make is
   worked out before anything is written.
 
@@ -155,7 +155,10 @@ utterances:
   - set the room upper limit to the level above
   - make the rooms go up to the slab soffit
   - set the space height to the ceiling
-  - tie the room tops to level 2
+  # REWORDED 2026-12-27, row 5b-2220 (issue #956): "level 2" stood here and three
+  # times in the purpose, so "what are the room names on level 2", a question,
+  # reached this write. "tie the room tops to level 2" still does, measured.
+  - tie the room tops to the storey above
   - change the upper limit of these rooms
   # ADDED 2026-09-25 (FRAGMENT-ISSUES 5b-223). The routing table above claims
   # these two, and the index never reads a comment: they reached

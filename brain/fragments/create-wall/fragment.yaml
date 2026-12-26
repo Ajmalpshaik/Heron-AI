@@ -294,3 +294,6 @@ utterances:
   - draw walls along lines
   - create several walls of one wall type
   - draw walls from coordinates on this level
+  # ADDED 2026-12-27 (issue #2180): many walls from a list of lines still
+  # reached ADD_CURTAIN_GRID_LINES.
+  - create many walls in one go from a list of lines

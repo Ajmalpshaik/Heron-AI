@@ -5,7 +5,7 @@ heron-since: 0.1.0
 heron-layer: brain
 
 id: FRG-PAR-033
-semantic-identity: "delete these family parameters from the family being edited, when nothing uses them - a dimension label taken off first only when asked"
+semantic-identity: "delete these family parameters from the family being edited, when nothing uses them - one used as a label only when asked"
 
 # A NEW CAPABILITY, NOT A REMOVE MODE ON ADD_FAMILY_PARAMETERS, and why:
 # ADD_FAMILY_PARAMETERS (FRG-PAR-022) is PROVEN, and its contract NEEDS a kind,
@@ -221,6 +221,10 @@ utterances:
   - delete these family parameters
   - remove the unused parameters Cap R Start and Body Material from the family
   - delete a leftover family parameter
-  - delete this parameter even though it labels a dimension
-  - remove the label from the dimension and delete the parameter
+  # REWORDED 2026-12-27 (session WORDS2): "dimension" stood in the identity and
+  # in three of these lines, so "delete the dimension in this family" showed
+  # this card, which deletes a parameter and never a dimension. The two older
+  # sentences still reach here, measured.
+  - delete this parameter even though it is a label
+  - take its label off and remove the parameter
   - unlabel the dimension and delete the Frame Thickness 2 parameter

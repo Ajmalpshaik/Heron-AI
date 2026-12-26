@@ -174,3 +174,6 @@ utterances:
   - disallow the join at one end of the wall
   - switch off the join at the end of this wall
   - stop walls joining at their ends
+  # ADDED 2026-12-27 (issue #2180): "disallow join at a wall end" still
+  # reached REPORT_WALL_JOIN_TYPE, which reads and changes nothing.
+  - disallow join at the end of this wall

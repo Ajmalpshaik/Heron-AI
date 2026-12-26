@@ -117,3 +117,6 @@ utterances:
   # write, once that card named wall ends.
   - which wall ends have their join disallowed
   - is joining allowed at the ends of this wall
+  # ADDED 2026-12-27 (session WORDS2): DISALLOW_JOIN's new line of that day
+  # took "can this wall end join its neighbour", a question; this keeps it.
+  - can these wall ends join
