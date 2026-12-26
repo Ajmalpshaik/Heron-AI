@@ -414,3 +414,26 @@ second_route:
   - >
     open a schedule of that parameter in Revit before and after - the column is
     the second route, and it is what a person would actually check
+
+# VERSION 13 (issue #2185). NOT RUN in Revit.
+positive_version_13:
+  - given: >
+      two types, each called "Type A", in two different loadable families;
+      field Name, mode replace, text "Type A", replacement "Standard"
+    expect: >
+      changed 2, collisions EMPTY, and both types read "Standard". Version 12
+      refused both as planned for one name
+
+  - given: >
+      one element handed in twice, field Comments holding "A", mode replace,
+      text "A", replacement "AB"
+    expect: >
+      changed 1 and the value reads "AB", not "ABB"
+
+negative_version_13:
+  - given: >
+      two types of ONE family, "Pump" and "Pump old"; field Name, mode
+      replace, text " old", replacement (nothing)
+    expect: >
+      REFUSED, NOTHING WAS RENAMED, `collisions` naming the type that holds
+      "Pump" already

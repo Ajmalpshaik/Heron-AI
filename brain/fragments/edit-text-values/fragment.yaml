@@ -56,7 +56,14 @@ capability: EDIT_TEXT_VALUES
 # section views correctly and answered changed 0, unverified 4: the replace
 # left a leading space, Revit kept the name without it, and the read-back
 # compared exactly. A name is now planned and read back trimmed.
-version: 12
+# VERSION 13 (2026-12-26) - TYPES OF DIFFERENT FAMILIES MAY TAKE ONE NAME
+# (issue #2185). Revit asks that a type's name is free within its family only,
+# yet a batch giving one new name to a type in each of two loadable families
+# was refused as a clash. A family's types are checked against that family's
+# types only; two types of ONE family, and every other kind of element, are
+# checked together as before. And an element given twice is edited once. NOT
+# RUN.
+version: 13
 source: OFFICIAL
 risk: MODIFY
 

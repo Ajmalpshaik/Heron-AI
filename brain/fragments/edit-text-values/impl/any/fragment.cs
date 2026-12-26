@@ -5,6 +5,15 @@
 // `notMatched`, `familyRename`, `nameNote` (version 9) and `levelNote`
 // (version 10) behind.
 //
+// VERSION 13 (2026-12-26, issue #2185) - TYPES OF DIFFERENT FAMILIES MAY TAKE
+// ONE NAME. Two loadable families may each hold a type called "Standard" -
+// Revit asks only that a name is free WITHIN its family - yet a batch giving
+// one new name to a type in each was refused as a clash. A family's types are
+// checked against that family's types only; every other name in the batch is
+// checked together, as before. And an element handed in twice is edited once:
+// it was called a clash with itself, and a replace whose new words hold the old
+// ones ran on it twice.
+//
 // VERSION 12 (2026-12-20, FRAGMENT-ISSUES row 5b-2317) - `replacement` MAY BE
 // LEFT OUT. Mode set, prefix and suffix never read it, yet a call without one was
 // refused as a value the caller supplies. The card now declares it optional with
@@ -614,7 +623,8 @@ Func<string, string> transform = current =>
 //   1. every element's new name is worked out with the same `transform` the
 //      write uses, so the plan and the write cannot disagree
 //   2. the new names are checked AGAINST EACH OTHER - two the same, whatever
-//      kind of element, is a clash (RENAME_ELEMENTS' rule)
+//      kind of element, is a clash (RENAME_ELEMENTS' rule), except types of
+//      two different loadable families, which may share a name (version 13)
 //   3. each is checked AGAINST THE MODEL - a name already held by another
 //      element of the same kind: any view or view template for a view, the
 //      same family for a loadable family's type, the same class and category
@@ -818,9 +828,10 @@ if (refused == null && editingName)
         return e.GetType().FullName + " " + (e.Category == null ? "-" : e.Category.Id.ToString());
     };
 
+    var planOnce = new HashSet<ElementId>();
     foreach (var element in elements)
     {
-        if (element == null) continue;
+        if (element == null || !planOnce.Add(element.Id)) continue;
         string was = null;
         try { was = element.Name; } catch { was = null; }
         if (string.IsNullOrEmpty(was)) continue;
@@ -833,17 +844,21 @@ if (refused == null && editingName)
             continue;
         }
 
+        string kind;
+        try { kind = kindOf(element); } catch { kind = element.GetType().FullName + " -"; }
+
+        // VERSION 13: a loadable family's types share names with that family's
+        // types only; everything else in the batch shares one list.
+        var among = (kind.StartsWith("family ", StringComparison.Ordinal) ? kind : "") + "|" + wanted;
         ElementId already;
-        if (plannedName.TryGetValue(wanted, out already))
+        if (plannedName.TryGetValue(among, out already))
         {
             collisions.Add(string.Format("'{0}' - planned for both id {1} and id {2}",
                 wanted, already, element.Id));
             continue;
         }
-        plannedName[wanted] = element.Id;
+        plannedName[among] = element.Id;
 
-        string kind;
-        try { kind = kindOf(element); } catch { kind = element.GetType().FullName + " -"; }
         if (!kinds.ContainsKey(kind))
         {
             kinds[kind] = element;
@@ -983,6 +998,7 @@ if (refused == null && editingName)
     }
 }
 
+var editOnce = new HashSet<ElementId>();
 foreach (var element in elements)
 {
     // An unworkable request stops here rather than reporting on each element
@@ -990,7 +1006,7 @@ foreach (var element in elements)
     // of identical non-answers is what made this hard to see. Field Family
     // (version 8) was done whole, above.
     if (refused != null || editingFamily) break;
-    if (element == null) continue;
+    if (element == null || !editOnce.Add(element.Id)) continue;
     handed++;
 
     string current = null;
