@@ -78,5 +78,11 @@ negative:
     expect: >
       `warningLines` empty, with the finding that the model may still have others
 
+  - given: (version 3) a model with 300 warnings, one of them naming 40 elements
+    expect: >
+      100 `warningLines` and a finding that 200 are NOT in it; `matched` 300 and
+      every element in `elements`. The line of the 40 names five, gives the id
+      of fifteen more and says "and 20 more"
+
 second_route:
   - Revit's own Manage > Review Warnings dialog, and its exported HTML report, counted against the same model

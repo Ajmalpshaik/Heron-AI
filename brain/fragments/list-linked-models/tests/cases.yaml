@@ -44,7 +44,13 @@ negative:
       model linked but no way to list it
     expect: >
       coordinationModels "NOT READ - this Revit gives no way to list them", and
-      a finding that says so and names Manage Links. NEVER "none"
+      one short finding that says so and names Manage Links. NEVER "none"
+
+  # VERSION 4 (2026-12-26, row 5b-2342). NOT RUN in Revit.
+  - given: (version 4) a project with no Revit link at all on Revit 2024
+    expect: >
+      coordinationModels "NOT READ - this Revit gives no way to list them", still
+      never "none", and NO finding about Navisworks files
 
   # VERSION 4 (2026-12-26, row 5b-2342). NOT RUN in Revit.
   - given: (version 4) Revit 2026.3 or later, a project with no coordination model

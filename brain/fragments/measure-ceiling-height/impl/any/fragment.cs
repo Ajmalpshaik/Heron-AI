@@ -103,6 +103,7 @@ var limitBelowCeiling = new List<ElementId>();
 var findings = new List<string>();
 // VERSION 4 - see the header.
 var ceilingsNotRead = new List<ElementId>();
+var refusedHere = 0;
 var roomsWithoutExtent = new List<ElementId>();
 var roomsUnder = new Dictionary<ElementId, List<string>>();
 
@@ -133,6 +134,7 @@ foreach (var ceiling in allCeilings)
     double aboveLevel = 0.0;
     double levelElevation = 0.0;
     var readable = false;
+    var refusedIt = false;
     try
     {
         box = ceiling.get_BoundingBox(null);
@@ -145,8 +147,8 @@ foreach (var ceiling in allCeilings)
             readable = true;
         }
     }
-    catch (Exception) { readable = false; }
-    if (!readable) { ceilingsNotRead.Add(ceiling.Id); continue; }
+    catch (Exception) { readable = false; refusedIt = true; }
+    if (!readable) { ceilingsNotRead.Add(ceiling.Id); if (refusedIt) refusedHere++; continue; }
 
     boxOf[ceiling.Id] = box;
     undersideOf[ceiling.Id] = levelElevation + aboveLevel;
@@ -203,16 +205,27 @@ foreach (var element in elements)
         }
 
         over.Add(pair.Key);
-        heights[pair.Key] = underside - roomFloor;
 
         double overlap = wide * deep;
         double roomArea = (roomBox.Max.X - roomBox.Min.X) * (roomBox.Max.Y - roomBox.Min.Y);
-        coverage[pair.Key] = roomArea > 0.0 ? overlap / roomArea * 100.0 : 0.0;
+        double covered = roomArea > 0.0 ? overlap / roomArea * 100.0 : 0.0;
 
-        List<string> under;
-        if (!roomsUnder.TryGetValue(pair.Key, out under)) roomsUnder[pair.Key] = under = new List<string>();
-        under.Add(string.Format("'{0}' (id {1}) {2:0} mm, {3:0}%", roomNameHere, element.Id,
-            heights[pair.Key] * 304.8, coverage[pair.Key]));
+        // VERSION 4: a room beside the ceiling, whose box only touches its edge,
+        // reads 0% - it is not one the ceiling lies over, and its floor does not
+        // take the place of a room's that is.
+        var touchesOnly = covered < 0.5;
+        if (!touchesOnly || !heights.ContainsKey(pair.Key))
+        {
+            heights[pair.Key] = underside - roomFloor;
+            coverage[pair.Key] = covered;
+        }
+        if (!touchesOnly)
+        {
+            List<string> under;
+            if (!roomsUnder.TryGetValue(pair.Key, out under)) roomsUnder[pair.Key] = under = new List<string>();
+            under.Add(string.Format("'{0}' (id {1}) {2:0} mm, {3:0}%", roomNameHere, element.Id,
+                (underside - roomFloor) * 304.8, covered));
+        }
 
         if (overlap > bestOverlap) { bestOverlap = overlap; best = pair.Key; }
     }
@@ -240,7 +253,7 @@ foreach (var element in elements)
 
     ceilingsOver[element.Id] = over;
     mainCeiling[element.Id] = best;
-    mainHeight[element.Id] = heights[best];
+    mainHeight[element.Id] = undersideOf[best] - roomFloor;
 }
 
 // VERSION 4: a ceiling over several rooms, each room's own figures.
@@ -255,10 +268,12 @@ if (shared.Count > 50)
         + "for fewer rooms at a time", shared.Count - 50));
 
 if (ceilingsNotRead.Count > 0)
-    findings.Add(string.Format("{0} ceiling(s) of this model were NOT MEASURED - Revit gives no extent, no "
-        + "level or no height above the level for them: {1}{2}. A room under one can read as having no ceiling",
+    findings.Add(string.Format("{0} ceiling(s) of this model were NOT MEASURED: {1}{2}. They have no height above "
+        + "a level to read, which is normal for an in-place ceiling or one made from a family - measure those in a "
+        + "section{3}. A room under one can read as having no ceiling",
         ceilingsNotRead.Count, string.Join(", ", ceilingsNotRead.Take(20).Select(id => id.ToString())),
-        ceilingsNotRead.Count > 20 ? " and " + (ceilingsNotRead.Count - 20) + " more" : ""));
+        ceilingsNotRead.Count > 20 ? " and " + (ceilingsNotRead.Count - 20) + " more" : "",
+        refusedHere > 0 ? "; " + refusedHere + " of them Revit REFUSED to read" : ""));
 if (roomsWithoutExtent.Count > 0)
     findings.Add(string.Format("{0} room(s) or space(s) were NOT MEASURED - Revit gives no extent for them, as "
         + "for one that is not placed: {1}{2}. They are in `noCeiling`, which does not mean they have none",
@@ -400,7 +415,8 @@ for (var i = 0; i < linkDocs.Count; i++)
     linkedMatches.Add(string.Format("{0}: {1}{2}{3}", linked.Title,
         ceilingsRefused ? "its ceilings were NOT READ - Revit would not give them"
             : count + " ceiling placement(s) read",
-        notReadHere > 0 ? string.Format("; {0} NOT read - no extent, no level or no height above the level",
+        notReadHere > 0 ? string.Format("; {0} NOT read - no height above a level, normal for an in-place "
+            + "or family ceiling",
             notReadHere) : "",
         placementsNotRead > 0 ? string.Format("; {0} placement(s) of the link would not say where they are and "
             + "were NOT read", placementsNotRead) : ""));

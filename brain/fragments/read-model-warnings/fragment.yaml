@@ -90,10 +90,12 @@ contract:
       role: accounting
       type: int
     - name: warningLines
-      # VERSION 3 (issue #2176). One line per matched warning: its severity and
-      # text, then each element it names - category, name and id, the first 20.
-      # Errors first, then the commonest text, as in `findings`. The answer to
-      # "which elements are in which warning", so a RESULT.
+      # VERSION 3 (issue #2176). One line per matched warning: its severity, its
+      # text (the first 160 characters - whole in `findings`), then the elements
+      # it names: category, name and id for five, the id alone up to twenty, and
+      # how many more. Errors first, then the commonest text, as in `findings`.
+      # The first 100 warnings; `findings` says how many are not listed. The
+      # answer to "which elements are in which warning", so a RESULT.
       role: result
       type: IList<string>
 
