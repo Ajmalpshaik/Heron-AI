@@ -1,0 +1,45 @@
+# ROUTING SENTENCES FROZEN 2026-12-26, BEFORE THE CARD WAS EDITED - for GitHub
+# issue #2210: "which material does each form in this family have" had no tool
+# that answered it. REPORT_FAMILY_FORMS version 9 gives each form's material.
+#
+# routing-sentences-2026-12-26-words.yaml holds two of these as not-a-write,
+# because no tool answered them that morning; it is a frozen record and is left
+# as it is. Here they are wants.
+#
+# The neighbours are the tools that set, find by, or schedule a material, and
+# the ones beside a family's forms: none of them may move.
+#
+# Read by tools/score-routing.py --sentences. Never reworded to buy back a rank.
+groups:
+- group: 'issue 2210'
+  sentences:
+  - say: which material does each form in this family have
+    expect: want REPORT_FAMILY_FORMS
+- group: 'plain: a form and its material, a question'
+  expect: want REPORT_FAMILY_FORMS
+  sentences:
+  - what material is on each extrusion in this family
+  - list the forms of the family with their materials
+  - are any forms in this family still by category
+  - what is each solid in this family made of
+- group: 'stays: this card'
+  expect: want REPORT_FAMILY_FORMS
+  sentences:
+  - what forms are in this family
+  - list the voids in this family with their ids
+  - which forms are joined in this family
+- group: 'stays: setting a material on a form is a change'
+  expect: want SET_FAMILY_FORM_MATERIAL
+  sentences:
+  - set the material of these forms to steel
+  - give this extrusion the body material
+- group: 'stays: other questions about a material'
+  sentences:
+  - say: select everything made of concrete
+    expect: want SELECT_BY_MATERIAL
+  - say: which forms are made of steel
+    expect: want SELECT_BY_MATERIAL
+  - say: what parameters does this family have
+    expect: want REPORT_FAMILY_PARAMETERS
+  - say: list the materials in this model
+    expect: neutral

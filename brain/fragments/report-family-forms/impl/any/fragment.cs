@@ -2,6 +2,13 @@
 // `formList`, `combinationList`, `scanned`, `notAFamily`, `elements`,
 // `twoDCount`, `twoDList`, `refused` and `findings` behind.
 //
+// VERSION 9 (2026-12-26, GitHub issue #2210) - EACH SOLID'S MATERIAL. "Which
+// material does each form in this family have" had no answer: a line gave the
+// subcategory and never the material. Now a solid's line says it after the
+// volume, as SET_FAMILY_FORM_MATERIAL reads it back: the material's name, "By
+// Category" when none is set, and the family parameter it is linked to - its
+// value then is the current type's. A void has none to show and says nothing.
+//
 // VERSION 8 (2026-12-03, FRAGMENT-ISSUES 5b-295, issue #920) - A CUT OR JOINED
 // SOLID DOES NOT READ "0 L". Measured 2026-10-02, Revit 2024: a minibus body
 // cut by a void with COMBINE_FAMILY_FORMS - which itself measured 33288.157 L
@@ -78,8 +85,8 @@
 //
 // EVERY FORM IN THE FAMILY OPEN IN THE FAMILY EDITOR, with the id a later step
 // names it by: what kind it is, solid or void, the plane its sketch is on, its
-// extent and a solid's volume, its subcategory, where it shows, and the join or
-// cut it belongs to. The question asked before locking, labelling, cutting or
+// extent and a solid's volume and material, its subcategory, where it shows, and
+// the join or cut it belongs to. The question asked before locking, labelling, cutting or
 // hiding anything - and the only way to name a form made by hand, which no form
 // tool gave an id for.
 //
@@ -354,6 +361,27 @@ else
                 + (kinds.Count == 0 ? "no plan or elevation" : string.Join(", ", kinds));
         }
 
+        // VERSION 9 (#2210): the material, and what it is linked to.
+        var material = "";
+        if (f.IsSolid)
+        {
+            try
+            {
+                var field = f.get_Parameter(BuiltInParameter.MATERIAL_ID_PARAM);
+                if (field == null) material = ", no Material field";
+                else
+                {
+                    var setId = field.AsElementId();
+                    var none = setId == null || setId == ElementId.InvalidElementId;
+                    var set = none ? null : doc.GetElement(setId) as Material;
+                    var link = doc.FamilyManager.GetAssociatedFamilyParameter(field);
+                    material = ", material " + (none ? "By Category" : set == null ? "not read" : set.Name)
+                        + (link == null ? "" : " (linked to " + link.Definition.Name + ")");
+                }
+            }
+            catch (Exception) { material = ", material not read"; }
+        }
+
         var inJoin = new List<string>();
         foreach (GeomCombination one in f.Combinations) inJoin.Add(one.UniqueId);
 
@@ -364,6 +392,7 @@ else
                     ? ", no volume read on the form itself - it is in a join or cut, and the volume is listed "
                       + "with that join or cut"
                     : ", " + Math.Round(volume * 28.316846592, 3).ToString(invariant) + " L")
+            + material
             + ", subcategory " + (f.Subcategory == null ? "(the family's own)" : f.Subcategory.Name)
             + (shows.Length > 0 ? ", " + shows : "")
             + (inJoin.Count > 0 ? ", in " + string.Join(" and ", inJoin) : ""));
