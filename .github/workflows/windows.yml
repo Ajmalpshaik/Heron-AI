@@ -75,6 +75,7 @@ on:
       - 'tests/Heron.SwitchMemory.TestHost/**'
       - 'platform/Heron.Core/HeronSwitchMemory.cs'
       - 'platform/Heron.Core/HeronPermissions.cs'
+      - 'revit/Heron.Revit.Addin/Commands.cs'
       - 'tests/test_leftover_removal.py'
       - 'tools/deploy-addin.ps1'
       - 'tools/HeronRevit.ps1'
@@ -366,5 +367,33 @@ jobs:
           # Exit 0 with nothing said is not an answer to --help.
           if ! grep -q '^heron-install - install Heron' "$RUNNER_TEMP/help.txt"; then
             echo "::error::heron-install --help exited 0 but did not print its usage."
+            exit 1
+          fi
+
+      # AS THE SETUP ASKS IT BEFORE AN UPDATE (HeronSetup.iss,
+      # ClaudeAllowsUpdate; row 5b-2385): the program alone in a folder, with no
+      # Heron beside it. Both answers, with a pretend Claude - a copy of ping
+      # under that name - and a settings file made here.
+      - name: heron-install --before-update answers on its own, 0 and then 3
+        run: |
+          alone="$RUNNER_TEMP/alone"; mkdir -p "$alone" "$RUNNER_TEMP/claude-settings"
+          cp "$RUNNER_TEMP/installers/heron-install.exe" "$alone/"
+          export CLAUDE_CONFIG_DIR="$RUNNER_TEMP/claude-settings"
+          heron='C:\Pretend\Heron AI'
+          echo '{"mcpServers":{"heron":{"command":"python","args":["C:\\Pretend\\Heron AI\\mcp\\server\\heron_mcp_server.py"]}}}' > "$CLAUDE_CONFIG_DIR/.claude.json"
+
+          ask() { code=0; "$alone/heron-install.exe" --before-update "$1" || code=$?; }
+          ask "$heron"
+          if [ "$code" -ne 0 ]; then echo "::error::No Claude is open, and it answered $code."; exit 1; fi
+
+          cp "$(cygpath -S)/PING.EXE" "$RUNNER_TEMP/claude.exe"
+          "$RUNNER_TEMP/claude.exe" -n 60 127.0.0.1 > /dev/null &
+          sleep 2
+          ask "$heron"
+          first=$code
+          ask 'C:\Pretend\Another'
+          kill $! 2>/dev/null || true
+          if [ "$first" -ne 3 ] || [ "$code" -ne 0 ]; then
+            echo "::error::With Claude open it answered $first (3 wanted), and for a folder Claude does not use $code (0 wanted)."
             exit 1
           fi

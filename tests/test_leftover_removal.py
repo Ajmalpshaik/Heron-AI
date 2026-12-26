@@ -126,7 +126,12 @@ class Pc(object):
     def run(self, *args):
         done = subprocess.run([self.powershell, "-NoProfile", "-ExecutionPolicy", "Bypass"] + list(args),
                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=180)
-        return done.returncode, " ".join(done.stdout.decode("utf-8", "replace").split())
+        self.lines = [line.strip() for line in done.stdout.decode("utf-8", "replace").splitlines()]
+        return done.returncode, " ".join(" ".join(self.lines).split())
+
+    def why(self):
+        """What the installer shows of a removal that stopped: one line, whole."""
+        return ([line for line in self.lines if line.startswith("Not finished: ")] or [""])[0]
 
     def ask(self, command):
         return self.run("-Command", ". '%s'; %s" % (self.shared, command))[1]
@@ -167,8 +172,9 @@ def cases(powershell):
             code, said = pc.remove()
         check(code != 0, "a file held open: the removal says it did not finish")
         check(not os.path.exists(pc.addin), "  the .addin went first, so Revit loads nothing")
-        check("its tab does not come back" in said and "System.Memory.dll" in said,
-              "  and it says so in plain words, naming the file still open")
+        check("its tab does not come back" in pc.why() and "System.Memory.dll" in pc.why()
+              and pc.why().endswith("uninstall Heron again and it clears the folder."),
+              "  and it says so in plain words, naming the file still open, whole and on one line")
         check(files_in(pc.heron) == ["System.Memory.dll"], "  everything that could go is gone")
         check(pc.left() == "heron-bridge", "the next uninstall is told there is something left")
         code, said = pc.remove()
@@ -182,7 +188,8 @@ def cases(powershell):
         pc.install(manifest=False, only=["Heron.Core.dll", "System.Memory.dll"])
         with open(os.path.join(pc.heron, "Heron.Core.dll"), "rb"):
             code, said = pc.remove()
-        check(code != 0 and "a program has them open: Heron.Core.dll" in said, "it names the file and stops")
+        check(code != 0 and "a program has them open: Heron.Core.dll" in pc.why()
+              and pc.why().endswith("uninstall Heron again and it clears them."), "it names the file and stops")
         check(files_in(pc.heron) == ["Heron.Core.dll"], "  having cleared the rest")
 
     print()

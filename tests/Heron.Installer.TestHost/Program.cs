@@ -836,6 +836,35 @@ namespace Heron.Installer.TestHost
                 Check(blocked.CouldNotLookForHeron == blocked.CouldNotLook,
                       "and an uninstall is told the same");
             }
+            else
+            {
+                // THE QUESTION AND ITS ANSWER THROUGH REAL WINDOWS POWERSHELL, on
+                // a pretend tools\HeronRevit.ps1 - row 5b-2387. The real script's
+                // side is tests/test_leftover_removal.py.
+                var pretend = Path.Combine(Path.GetTempPath(), "heron-left " + Guid.NewGuid().ToString("N"));
+                try
+                {
+                    Directory.CreateDirectory(Path.Combine(pretend, "tools"));
+                    File.WriteAllText(Path.Combine(pretend, "tools", "HeronRevit.ps1"),
+                        "function Get-InstalledRevit { '2021'; '2024'; '2025' }\n" +
+                        "function Get-RunningRevit { @() }\n" +
+                        "function Get-RevitAddinsFolder { param($RevitVersion) \"X:\\$RevitVersion\" }\n" +
+                        "function Get-HeronLeftoverProduct { param($RevitVersion) if ($RevitVersion -eq '2021') { throw 'no' } " +
+                        "if ($RevitVersion -eq '2024') { 'piece-two' } }\n");
+                    var asked = new PowerShellRevitEnvironment(pretend);
+                    Check(asked.IsLeftBehind(manifest.Find("piece-two"), "2024"),
+                          "what an unfinished removal left is asked through PowerShell and read back" +
+                          (asked.CouldNotLook == null ? "" : ": " + asked.CouldNotLook));
+                    Check(!asked.IsLeftBehind(manifest.Find("piece-one"), "2024")
+                          && !asked.IsLeftBehind(manifest.Find("piece-two"), "2025")
+                          && !asked.IsLeftBehind(manifest.Find("piece-two"), "2021") && asked.InstalledReleases().Count == 3,
+                          "  for that product and that Revit alone, and one that cannot be asked spoils no other");
+                }
+                finally
+                {
+                    try { Directory.Delete(pretend, true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+                }
+            }
 
             Console.WriteLine();
             Console.WriteLine("Close Revit first is said BEFORE Install, not after it fails");
@@ -1283,6 +1312,14 @@ namespace Heron.Installer.TestHost
             var unknownRefusal = "Something new went wrong here.\n  dotnet build x\n";
             Check(DeployScriptDeployer.PlainReason(unknownRefusal) == "Something new went wrong here.",
                   "an unknown refusal gives its own line, not the command under it");
+            // AS POWERSHELL REALLY PRINTS IT, folded - row 5b-2387.
+            var folded = "Removed C:\\a\\Heron.addin\r\nNot finished: 'X' is out of Revit 2024, but a program has b.dll open. " +
+                         "Close that program, then uninstall Heron again and it clears the folder.\r\n" +
+                         "'X' is not fully removed. The line above says why.\r\nAt C:\\a\\deploy-addin.ps1:548 char:9\r\n" +
+                         "+         throw\r\n    + FullyQualifiedErrorId : 'X' is not fully rem\r\n   oved. The line above says why.\r\n";
+            Check(DeployScriptDeployer.PlainReason(folded) == "'X' is out of Revit 2024, but a program has b.dll open. " +
+                  "Close that program, then uninstall Heron again and it clears the folder.",
+                  "a removal that could not finish is told whole: " + DeployScriptDeployer.PlainReason(folded));
             Check(DeployScriptDeployer.PlainReason("") == "It stopped without saying why.",
                   "and an empty one says so");
 

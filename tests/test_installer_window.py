@@ -552,6 +552,8 @@ def main():
     first_at = allows.find("if not FileExists(ExpandConstant('{app}\\mcp\\server\\heron_mcp_server.py')) then exit;")
     out_at = allows.find("ExtractTemporaryFile('heron-install.exe');")
     ask_at = allows.find("RunHeronInstallIn(ExpandConstant('{tmp}'), '--before-update \"' + ExpandConstant('{app}') + '\"'")
+    check(os.path.exists(os.path.join(ROOT, "mcp", "server", "heron_mcp_server.py")),
+          "the file an installed Heron is known by is one Heron has")
     check(-1 < first_at < out_at, "a first install, with no Heron in the folder, asks nothing")
     check(-1 < out_at < ask_at and "= 3 do" in allows[ask_at:],
           "the heron-install in THIS Setup is asked, never the older one it replaces")

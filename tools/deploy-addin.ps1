@@ -489,6 +489,10 @@ if ($Remove) {
     # NOTHING IS BACKED UP HERE, and that is the point: the copy kept by the
     # removal that did not finish is the whole install, and backing up what is
     # left of it would put a half in its place.
+    #
+    # WHY IT DID NOT FINISH IS WRITTEN ON ONE LINE OF ITS OWN, "Not finished: ",
+    # before the throw. PowerShell folds an error at the width of a window, and
+    # the installer showed a person only the last piece of it. It reads that line.
     $left = Get-HeronLeftover -RevitVersion $RevitVersion -Folder $productFolder -Addin $productAddin -Assembly $productAssembly
     if ($left) {
         if ($left.Manifest) { Remove-Item -LiteralPath $left.Manifest -Force; Write-Host "Removed $($left.Manifest)" }
@@ -499,7 +503,8 @@ if ($Remove) {
             if (Test-Path -LiteralPath $file) { $held += Split-Path -Leaf $file }
         }
         if ($held.Count -gt 0) {
-            throw "$($held.Count) file(s) of '$productName' are still in $($left.Folder), because a program has them open: $($held -join ', '). Revit does not load them. Close that program, or restart Windows, then uninstall Heron again and it clears them."
+            Write-Host "Not finished: $($held.Count) file(s) of '$productName' are still in $($left.Folder), because a program has them open: $($held -join ', '). Revit does not load them. Close that program, or restart Windows, then uninstall Heron again and it clears them."
+            throw "'$productName' is not fully removed. The line above says why."
         }
 
         # Folders deepest first, and only the empty ones.
@@ -545,7 +550,8 @@ if ($Remove) {
     Remove-Item -LiteralPath $addinDir -Recurse -Force -ErrorAction SilentlyContinue
     if (Test-Path $addinDir) {
         $still = @(Get-ChildItem $addinDir -Recurse -File -Force | ForEach-Object { $_.Name })
-        throw "'$productName' is out of Revit $RevitVersion - its .addin file is gone, so its tab does not come back - but its folder $addinDir could not be deleted: a program has something in it open$(if ($still.Count) { ' (' + ($still -join ', ') + ')' }). Close that program, or restart Windows, then uninstall Heron again and it clears the folder."
+        Write-Host "Not finished: '$productName' is out of Revit $RevitVersion - its .addin file is gone, so its tab does not come back - but its folder $addinDir could not be deleted: a program has something in it open$(if ($still.Count) { ' (' + ($still -join ', ') + ')' }). Close that program, or restart Windows, then uninstall Heron again and it clears the folder."
+        throw "'$productName' is not fully removed. The line above says why."
     }
     Write-Host "Removed $addinDir"
     Write-Host ""
