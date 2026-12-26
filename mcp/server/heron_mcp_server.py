@@ -2176,7 +2176,7 @@ def revit_change(capability: str = "", values: str = "",
         _took_request(failure, args.get("requestId"), getattr(session, "pid", None))
         return (_ended(_failure_ended(failure), explain(failure))
                 + _what_to_type(failure, capability)
-                + _never_read_after(failure, never_read, needs)
+                + _never_read_after(failure, never_read, needs, "revit_change")
                 + (elsewhere if failure.code == "write_disabled" else "")
                 + _late_answer(failure, args.get("requestId")))
 
@@ -2504,12 +2504,14 @@ def _new_request_id():
     return uuid.uuid4().hex[:16]
 
 
-def _never_read_after(failure, names, needs):
+def _never_read_after(failure, names, needs, door):
     """`_never_read_lines` under a reply that is a failure. A job that may have
     run, may still be running, or left work standing is never told to run again:
-    the word is `_failure_outcome`'s, the one the reply's outcome line says."""
+    the word is the one `door` prints on the reply's outcome line (`word_said`),
+    which is not always `_failure_outcome`'s - revit_show opens nothing to roll
+    back, so a run that threw there is OUTCOME UNKNOWN."""
     again = (failure.outcome not in (UNKNOWN_OUTCOME, RUNNING_OUTCOME)
-             and _failure_outcome(failure) != UNKNOWN
+             and word_said(door, None, _failure_outcome(failure))[0] != UNKNOWN
              and not failure.outside_stands and not failure.ran_outside)
     said = _never_read_lines(names, needs, RUN_AGAIN if again else RUN_UNKNOWN)
     return "\n".join([""] + said) if said else ""
@@ -3786,7 +3788,7 @@ def revit_read(capability: str = "", values: str = "",
         return (_ended(_failure_ended(failure), explain(failure))
                 + _counted_after_stop(failure)
                 + _what_to_type(failure, capability)
-                + _never_read_after(failure, never_read, needs))
+                + _never_read_after(failure, never_read, needs, "revit_read"))
 
     # WHAT CAME FROM THE MODEL IS DATA, AT THIS DOOR AS AT THE OTHER TWO
     # (heron_run_records.as_data, row 5b-1596). From here on every text in the
@@ -4021,7 +4023,7 @@ def revit_show(capability: str = "", values: str = "", expect_from: str = "",
     if failure is not None:
         return (_ended(_failure_ended(failure), explain(failure))
                 + _what_to_type(failure, capability)
-                + _never_read_after(failure, never_read, needs))
+                + _never_read_after(failure, never_read, needs, "revit_show"))
 
     # WHAT CAME FROM THE MODEL IS DATA, AT THIS DOOR AS AT THE OTHER TWO
     # (heron_run_records.as_data, row 5b-1596). From here on every text in the

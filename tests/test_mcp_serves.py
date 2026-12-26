@@ -3647,6 +3647,10 @@ async def exercise_says_what_happened(module):
         print("  a request whose Revit has closed (issue #2153)")
         module.pinned.forget()
         revit.reply = {"ok": False, "error": "unknown_outcome", "message": "No answer."}
+                ("a show that threw, its outcome unknown", "revit_show", shows,
+                 dict(stands, rolledBack=True), ["Look at the model first"], [AGAIN]),
+                ("a change that threw and was rolled back", "revit_change", door,
+                 dict(stands, rolledBack=True), [AGAIN], ["Look at the model first"]),
         said = await call("revit_change", {"capability": "DUPLICATE_VIEWS",
                                            "values": "duplicateOption=duplicate"})
         named = re.search(r"heron_run_record request=(\w+)", said)
@@ -3673,6 +3677,29 @@ async def exercise_says_what_happened(module):
                       "%s: it may still come, as before" % what)
             running["now"] = False
             said = await call("heron_run_record", {"request": "never-heard-of"})
+            if what.startswith("a show that threw"):
+                check("\noutcome: OUTCOME UNKNOWN" in said,
+                      "and its outcome line is the one the note agrees with")
+        revit.reply = good
+
+        # THE LINE A KEPT EXPORT ENDS ON, and what its save says of Ctrl+Z.
+        module.pinned.forget()
+        revit.reply = dict(csv, undoState="onTop", changes=kept["changes"])
+        said = await call("revit_change", {"capability": "EXPORT_PARAMETERS_TO_CSV",
+                                           "values": "parameterNames=Mark\ncsvPath=C:/out/m.csv"})
+        last = said.rstrip().split("\n")[-1]
+        check("revit_undo_last" in last and "no Undo takes it back" in last,
+              "an export's last line says its file is past any Undo - %r" % last)
+        for reply, offered in ((dict(kept, save={"asked": True, "done": True}), True),
+                               (dict(uncounted, save={"asked": True, "done": True}), False)):
+            module.pinned.forget()
+            revit.reply = reply
+            said = await call("revit_change", {"capability": "DUPLICATE_VIEWS",
+                                               "values": "duplicateOption=duplicate"})
+            check("SAVED. A save cannot be undone" in said
+                  and ("Ctrl+Z takes back the change" in said) is offered,
+                  "a save beside a change %s Ctrl+Z" % (
+                      "Revit counted offers" if offered else "nobody counted offers no"))
             check("may still be working on it" in said and "If that Revit has been closed" in said,
                   "a request this chat did not send: which Revit is not known, so both are said")
         finally:
