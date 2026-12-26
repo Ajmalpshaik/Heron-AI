@@ -36,7 +36,12 @@ capability: DRAW_FAMILY_DETAIL_LINES
 # VERSION 4 (2026-12-22): a small arc is an arc. Version 3 refused a circle under
 # about 0.55 mm radius, which Revit draws (FRAGMENT-ISSUES row 5b-2313, fixed in
 # DRAW_FAMILY_FILLED_REGION first). The proof below is version 3's. NOT RUN.
-version: 4
+#
+# VERSION 5 (2026-12-26): a last corner taken to the first is said (row 5b-2360).
+# One nearer the first than Revit's shortest curve was moved onto it without a
+# word. The same lines are drawn; `findings`, and any refusal, say where it was
+# written and how far off. NOT RUN in any Revit.
+version: 5
 source: OFFICIAL
 risk: MODIFY
 

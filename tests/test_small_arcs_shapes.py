@@ -48,8 +48,9 @@ WHAT IT HOLDS
   5. CREATE_FAMILY_FREEFORM_SOLID, whose loop reader makes Revit's own curves
      and so cannot be run here, has its rule run: on an arc in a loop, on a
      path's arc lying any way in space, and on what counts as no area.
-  7. CREATE_FAMILY_FORMS (a loop and a path) and the filled region card say it
-     when they take a last corner onto the first, with the distance, in the
+  7. CREATE_FAMILY_FORMS (a loop and a path), the filled region card,
+     CREATE_OPENING, DRAW_FAMILY_DETAIL_LINES and DRAW_FAMILY_SYMBOLIC_LINES say
+     it when they take a last corner onto the first, with the distance, in the
      answer and in a refusal (row 5b-2360). An end already there, or far off,
      says nothing.
 
@@ -152,7 +153,9 @@ CLOSINGS = [
 
 TAKEN = "0.5 mm from the first corner - too near for a side between them"
 # The cards whose own readers are run on a last corner: (folder, readers).
-ENDS_IN = [("create-family-forms", ("loopOf", "pathOf")), (FILLED, ("loopOf",))]
+ENDS_IN = [("create-family-forms", ("loopOf", "pathOf")), (FILLED, ("loopOf",)),
+           ("create-opening", ("loopOf",)), ("draw-family-detail-lines", ("loopOf",)),
+           ("draw-family-symbolic-lines", ("loopOf",))]
 # (reader, name, text, accepted?, how many pieces, words that must be said or None)
 ENDS = [
     ("loopOf", "a last corner half a millimetre off", "0,0; 100,0; 100,50; 0,50; 0.5,0", True, 4, TAKEN),
