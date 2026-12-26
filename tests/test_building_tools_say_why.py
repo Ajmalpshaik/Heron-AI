@@ -85,9 +85,11 @@ RULES = {
                          "attempt.RollBack(); throw;", "Nothing was taken off this wall"],
                      ["RemoveAttachment(id)"], []),
     "create-property-line": (3, [], [], []),
-    "set-railing-type": (4, ["new SubTransaction(doc)", "attempt.RollBack()", "attempt.Commit()"],
+    # What each does with a refused value is RUN in tests/test_railing_all_or_nothing.py.
+    "set-railing-type": (5, ["new SubTransaction(doc)", "attempt.RollBack()", "attempt.Commit()"],
                          ["Anything set before the refusal"], []),
-    "edit-railing": (2, ["new SubTransaction(doc)", "attempt.RollBack()", "attempt.Commit()"], [], []),
+    "edit-railing": (3, ["new SubTransaction(doc)", "attempt.RollBack()", "attempt.Commit()"],
+                     ["+ (wrong.Count > 0 ?"], []),
     "edit-curtain-grid-segments": (2, ["if (!already(existingHit))", "if (!already(skippedHit))",
                                        "!curtainWalls.Any(w => w.Id == asWall.Id)"], [], []),
     "create-from-room-boundaries": (4, ["if (!seen.Add(room.Id)) continue;"], [], []),

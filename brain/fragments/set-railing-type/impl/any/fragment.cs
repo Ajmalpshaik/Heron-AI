@@ -45,6 +45,7 @@
 // ASKED; InvalidElementId when refused, or when anything read back otherwise
 // (the report then says NOT AS ASKED). The same shape as SET_TEXT_TYPE's and
 // SET_DIMENSION_TYPE's `changedTypeId`. Nothing it does to the model changed.
+// Since version 5 a type that read back otherwise is put back as it was.
 
 const double MmPerFoot = 304.8;
 RailingType railingType = null;
@@ -81,30 +82,37 @@ else if (newName == "" && topRail == null && handrail == null && side == "" && t
 
 if (refusal == null)
 {
-    // VERSION 4 (row 5b-2341): when Revit stops with an error, what was set before
-    // it is taken back; version 3 kept it - a half-changed type, or a copy. A value
-    // Revit took and that reads back otherwise is still kept and said, as before.
+    // VERSION 5 (row 5b-2341): ONE REFUSED VALUE PUTS THE TYPE BACK WHOLE, and a copy
+    // is not left - a value Revit stops at, and since version 5 one that reads back
+    // otherwise, which version 4 kept and called NOT AS ASKED. Never half a change
+    // (Constitution, Article 8). `trying` is the value being set, for an error of
+    // Revit's that names none.
+    var wrong = new List<string>();
+    var trying = "the change";
     using (var attempt = new SubTransaction(doc))
     {
     attempt.Start();
     try
     {
+        if (newName != "") trying = "the copy \"" + newName + "\"";
         railingType = newName == "" ? start : start.Duplicate(newName) as RailingType;
         var position = side == "left" ? HandRailPosition.Left : side == "right" ? HandRailPosition.Right
             : side == "both" ? HandRailPosition.LeftAndRight : HandRailPosition.None;
-        if (topRail != null) railingType.TopRailType = topRail.Id;
-        if (topRailHeightMm > 0) railingType.TopRailHeight = topRailHeightMm / MmPerFoot;
-        if (handrail != null) railingType.PrimaryHandrailType = handrail.Id;
-        if (side != "") railingType.PrimaryHandRailPosition = position;
+        if (topRail != null) { trying = "the top rail type \"" + topRail.Name + "\""; railingType.TopRailType = topRail.Id; }
+        if (topRailHeightMm > 0) { trying = "the top rail height " + topRailHeightMm + " mm"; railingType.TopRailHeight = topRailHeightMm / MmPerFoot; }
+        if (handrail != null) { trying = "the handrail type \"" + handrail.Name + "\""; railingType.PrimaryHandrailType = handrail.Id; }
+        if (side != "") { trying = "the handrail side " + side; railingType.PrimaryHandRailPosition = position; }
         var handType = doc.GetElement(railingType.PrimaryHandrailType) as HandRailType;
         var sharing = 0;
         if (handrailHeightMm > 0)
         {
+            trying = "the handrail height " + handrailHeightMm + " mm";
             if (handType == null) throw new InvalidOperationException("the railing type has no handrail to set a height on");
             handType.Height = handrailHeightMm / MmPerFoot;
             sharing = new FilteredElementCollector(doc).OfClass(typeof(RailingType)).Cast<RailingType>()
                 .Count(t => t.Id != railingType.Id && t.PrimaryHandrailType == handType.Id);
         }
+        trying = "the values together";
         doc.Regenerate();
 
         // The handrail as the type now holds it (version 2) - see the header.
@@ -119,33 +127,40 @@ if (refusal == null)
         }
 
         // Read back.
-        var wrong = new List<string>();
         if (topRail != null && railingType.TopRailType != topRail.Id) wrong.Add("the top rail reads another type");
         if (topRailHeightMm > 0 && Math.Abs(railingType.TopRailHeight * MmPerFoot - topRailHeightMm) > 0.5) wrong.Add("the top rail height reads " + Math.Round(railingType.TopRailHeight * MmPerFoot) + " mm");
         if (handrail != null && railingType.PrimaryHandrailType != handrail.Id) wrong.Add("the handrail reads another type");
-        if (side != "" && sideUnread != null) wrong.Add("the handrail side could not be read back");
+        if (side != "" && sideUnread != null) wrong.Add("the handrail side could not be read back - " + sideUnread.Trim().TrimEnd('.'));
         else if (side != "" && sideNow != position) wrong.Add(hasHandrail ? "the handrail side reads " + sideNow : "the type has no handrail to put on a side");
-        if (handrailHeightMm > 0 && heightUnread != null) wrong.Add("the handrail height could not be read back");
+        if (handrailHeightMm > 0 && heightUnread != null) wrong.Add("the handrail height could not be read back - " + heightUnread.Trim().TrimEnd('.'));
         else if (handrailHeightMm > 0 && Math.Abs(handHeightNowMm - handrailHeightMm) > 0.5) wrong.Add("the handrail height reads " + Math.Round(handHeightNowMm) + " mm");
 
+        if (wrong.Count == 0)
+        {
         var topName = doc.GetElement(railingType.TopRailType) != null ? doc.GetElement(railingType.TopRailType).Name : "none";
         var handName = doc.GetElement(railingType.PrimaryHandrailType) != null ? doc.GetElement(railingType.PrimaryHandrailType).Name : "none";
         lines.Add((newName != "" ? "Copied \"" + start.Name + "\" as \"" + railingType.Name + "\"; " : "\"" + railingType.Name + "\": ")
             + "top rail " + topName + " at " + Math.Round(railingType.TopRailHeight * MmPerFoot) + " mm, handrail " + handName
             + (!hasHandrail ? "" : " " + (sideUnread != null ? "(Revit would not give its side - " + sideUnread + ")" : sideNow.ToString())
                 + " at " + (heightUnread != null ? "(Revit would not give its height - " + heightUnread + ")" : Math.Round(handHeightNowMm) + " mm"))
-            + (wrong.Count > 0 ? " - NOT AS ASKED: " + string.Join("; ", wrong) : ", read back as asked") + ".");
+            + ", read back as asked.");
         if (sharing > 0) lines.Add("The handrail height is the handrail type \"" + handType.Name + "\"'s, and " + sharing + " other railing type(s) share it and changed with it.");
         var users = new FilteredElementCollector(doc).OfClass(typeof(Railing)).Count(e => e.GetTypeId() == railingType.Id);
         lines.Add(users + " railing(s) are of this type and changed with it.");
-        if (wrong.Count == 0) changedTypeId = railingType.Id;
         attempt.Commit();
+        changedTypeId = railingType.Id;
+        }
     }
     catch (Exception ex)
     {
+        wrong.Add("Revit refused " + trying + " - " + ex.Message.Trim().TrimEnd('.'));
+    }
+    if (wrong.Count > 0)
+    {
         if (attempt.HasStarted() && !attempt.HasEnded()) attempt.RollBack();
         lines.Clear();
-        refusal = "Revit refused - " + ex.Message.Trim().TrimEnd('.') + ". NOTHING WAS CHANGED.";
+        refusal = "\"" + start.Name + "\" - NOT AS ASKED: " + string.Join("; ", wrong) + ". NOTHING WAS CHANGED"
+            + (newName != "" ? ", and no copy is left." : ".");
         railingType = null;
         changedTypeId = ElementId.InvalidElementId;
     }
