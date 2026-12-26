@@ -271,10 +271,10 @@ purpose: |
      and it almost always means two walls do not meet.
      -> SELECT_UNENCLOSED_ROOMS (PROVEN) must return none.
   3. Tie each room's top to the level above, when the rooms must reach it.
-     -> SET_ROOM_LIMITS (PROVEN).
+     -> SET_ROOM_LIMITS (DRAFT).
   4. Name them, in ONE call keyed on Number - never a find and a write per
      room.
-     -> SET_PARAMETER_VALUES_BY_ID (PROVEN) -
+     -> SET_PARAMETER_VALUES_BY_ID (DRAFT) -
         key=Number|in=Rooms|Level=<level>;1|Name=Lift Lobby;2|Name=...
   Report: rooms placed per level, none unenclosed (or each one named), names
   written.

@@ -223,7 +223,7 @@ purpose: |
         would get, and their yes for THAT write comes before the next call -
         it rewrites two parameters on every space of the level, a bulk
         parameter write (Article 7).
-     -> Then the filter again and, straight after it, SET_ROOM_LIMITS (PROVEN)
+     -> Then the filter again and, straight after it, SET_ROOM_LIMITS (DRAFT)
         with upperLevel the level the modeller gave and limitOffset in
         millimetres from it - negative is below it, -300 for the underside
         of a 300 mm slab - expect_from naming the filter. It answers

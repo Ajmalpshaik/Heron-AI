@@ -271,7 +271,7 @@ purpose: |
        hand.
   4. THEN THE HEIGHT, by the new one's own height parameter - Elevation from
      Level, or Offset from Host - so its centre stands at the old one's.
-     -> SET_PARAMETER_VALUES_BY_ID (PROVEN).
+     -> SET_PARAMETER_VALUES_BY_ID (DRAFT).
   5. THEN THE PLAN: read it back, and move that one alone by what is left.
      -> MOVE_ELEMENTS (DRAFT): offset= what is left, "x, y, 0" in
         millimetres, expect_from="filter-elements-by-id where elementIds=<its
@@ -313,11 +313,11 @@ purpose: |
   STAGE 7 - CARRY THE VALUES
   The map from Stage 2, nothing else.
   1. A few values.
-     -> SET_PARAMETER_VALUES_BY_ID (PROVEN), rows id|uniqueId|parameter|was|
+     -> SET_PARAMETER_VALUES_BY_ID (DRAFT), rows id|uniqueId|parameter|was|
         new, one per new element and parameter, the unique ids and the values
         held now from the new ones' record: all or nothing, read back.
   2. Many values.
-     -> SET_PARAMETER_VALUES_BY_ID (PROVEN), csvPath= a CSV whose first
+     -> SET_PARAMETER_VALUES_BY_ID (DRAFT), csvPath= a CSV whose first
         column is the NEW element's id and whose other columns are the
         parameter names, blankCells=skip - the rows alone name the elements,
         so the CSV holds only the new ones' ids (read off Stage 6's record,
@@ -326,10 +326,10 @@ purpose: |
      * A CSV goes in the session's scratch folder, or %TEMP%\heron-work -
        never beside Heron or the model.
   3. A TYPE's value.
-     -> SET_PARAMETER_VALUES_BY_ID (PROVEN), naming the type's own id in its
+     -> SET_PARAMETER_VALUES_BY_ID (DRAFT), naming the type's own id in its
         row - every unit of that type changes - so ask first.
   4. A name the element carries twice.
-     -> SET_PARAMETER_VALUES_BY_ID (PROVEN). Both forms find a parameter by
+     -> SET_PARAMETER_VALUES_BY_ID (DRAFT). Both forms find a parameter by
         NAME first, and REFUSE a name the element carries twice, which is
         right. A SHARED parameter is then named by its GUID - in a row, or as
         a CSV column's heading - as "<name> {<its GUID>}", the GUID the NEW
