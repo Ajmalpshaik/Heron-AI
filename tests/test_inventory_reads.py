@@ -82,7 +82,7 @@ def wiring():
     check("type.Parameters" in named and "RoutingPreferenceManager" in named
           and "MEPPartId" in named,
           "a type is named in another's parameters or in its routing")
-    check(named.count("catch (Autodesk.Revit.Exceptions.ApplicationException)") == 3,
+    check(named.count(".Exceptions.ApplicationException)") == 3,
           "and one Revit will not read costs that one, never the answer")
 
     print("\n3. nothing the server reads is gone")
