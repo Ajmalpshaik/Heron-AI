@@ -1,7 +1,16 @@
-// NOT STANDALONE. Assumes `doc`, `zoneName`, `level`, `phase` and `elements` are
-// in scope; leaves `zone`, `added`, `movedFromAnotherZone`, `refused` and
-// `findings` behind.
+// NOT STANDALONE. Assumes `doc`, `zoneName`, `level`, `phase`, `elements` and
+// `zoneType` are in scope; leaves `zone`, `added`, `movedFromAnotherZone`,
+// `refused` and `findings` behind.
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16).
+//
+// VERSION 4 (2026-12-27, row 5b-2334). REVIT 2027 MAKES A ZONE TOO. It made
+// nothing there: Revit 2027's own call makes a zone of a zone TYPE, and no input
+// named one. `zoneType` does. Its call takes all the spaces at once, so a space
+// it would turn away - on another level or phase, or not a Space - is left out
+// and named first. What is in the new zone, and what left another one, is READ
+// BACK. No zone type given, or a name the project has not got: nothing is made
+// and the types there are named. A type is never made or picked here.
+// Revit 2020 to 2026 is version 3's to the letter.
 //
 // VERSION 3 (2026-12-26, row 5b-2334). THE DEFAULT ZONE IS NOT ANOTHER ZONE. Every
 // space no zone was given sits in the project's own Default zone, so version 2
@@ -10,14 +19,13 @@
 // `findings`: "33 space(s) added" stood in `refused`, so a run that worked read as
 // refused.
 //
-// REVIT 2027 REMOVES THE TWO CALLS THIS USES. Checked against 2027's own
-// assembly, not assumed: the creation factory has no zone method left, and
-// Zone.AddSpaces is gone from the Zone class - while Zone itself, Zone.Spaces
-// and Zone.Area remain. Naming either vanished call directly would break the
-// 2027 BUILD, and a try/catch does not help because it never runs. So both are
-// reached BY NAME, resolved once here. One source, eight releases, and a plain
-// reason on 2027. Its newer call, Analysis.GenericZone.CreateSpaceBased, needs a
-// zone type that no input here names, so it is not used.
+// REVIT 2027 REMOVES THE TWO CALLS THE OLDER RELEASES USE. Checked against
+// 2027's own assembly, not assumed: the creation factory has no zone method
+// left, and Zone.AddSpaces is gone from the Zone class - while Zone itself,
+// Zone.Spaces and Zone.Area remain. Naming either vanished call directly would
+// break the 2027 BUILD, and a try/catch does not help because it never runs. So
+// both are reached BY NAME, resolved once here; 2027's own call,
+// GenericZone.CreateSpaceBased, stands under its own #if.
 //
 // A SPACE BELONGS TO ONE ZONE AND REVIT MOVES IT WITHOUT ASKING. A space already
 // in another zone silently leaves it. Reported per space, because the damage is
@@ -50,9 +58,132 @@ var newZoneMethod = creationFactory.GetType().GetMethod("NewZone",
 
 if (newZoneMethod == null)
 {
-    refused.Add("this Revit version has removed the call this tool makes a zone with, and the newer call "
-        + "is not used here. The zone has to be made through the Revit interface, under Analyze, "
-        + "Spaces and Zones. Nothing was changed");
+#if REVIT2027_OR_GREATER
+    var newName = (zoneName ?? "").Trim();
+    var askedType = (zoneType ?? "").Trim();
+    var askedPhase = phase as Phase;
+
+    // Only a type whose zones are made of spaces. The other kind is drawn.
+    var spaceTypes = new FilteredElementCollector(doc).OfClass(typeof(SystemZoneElementType))
+        .Cast<SystemZoneElementType>()
+        .Where(t => t.GeometricDefinition == ZoneGeometricDefinition.Spaces)
+        .OrderBy(t => t.Name, StringComparer.OrdinalIgnoreCase).ToList();
+    var typeList = spaceTypes.Count == 0
+        ? "This project has no zone type that is made of spaces: make one in Revit first"
+        : "The zone types made of spaces here: "
+            + string.Join(", ", spaceTypes.Take(20).Select(t => "\"" + t.Name + "\"").ToArray())
+            + (spaceTypes.Count > 20 ? ", … and " + (spaceTypes.Count - 20) + " more" : "");
+    var chosen = spaceTypes.Where(t => string.Equals((t.Name ?? "").Trim(), askedType,
+        StringComparison.OrdinalIgnoreCase)).ToList();
+
+    // Every zone in the project, of both kinds: the names, and which spaces the
+    // space-made ones hold now.
+    var systemZones = new FilteredElementCollector(doc).OfClass(typeof(GenericZone)).Cast<GenericZone>()
+        .Where(z => z.GetDomainData() is SystemZoneData).ToList();
+    var sameName = systemZones.Cast<Element>()
+        .Concat(new FilteredElementCollector(doc).OfCategory(BuiltInCategory.OST_HVAC_Zones)
+            .WhereElementIsNotElementType())
+        .FirstOrDefault(z => string.Equals((z.Name ?? "").Trim(), newName, StringComparison.OrdinalIgnoreCase));
+
+    if (newName.Length == 0)
+        refused.Add("Revit 2027 makes no zone without a name. Nothing was changed");
+    else if (sameName != null)
+        refused.Add(string.Format("There is already an HVAC zone called '{0}' (id {1}), so no zone was made and "
+            + "no space was moved. Nothing was changed. Ask again with a name no zone has", sameName.Name, sameName.Id));
+    else if (askedPhase == null)
+        refused.Add("the phase of the spaces is needed, and what was given is not one. Nothing was changed");
+    else if (askedType.Length == 0)
+        refused.Add("On Revit 2027 a zone is made of a zone type, and none was named in zoneType. " + typeList
+            + ". Nothing was changed");
+    else if (chosen.Count != 1)
+        refused.Add(string.Format("{0} called '{1}'. {2}. Nothing was changed", chosen.Count == 0
+            ? "There is no zone type made of spaces" : "There is more than one zone type", askedType, typeList));
+    else
+    {
+        // The call takes every space at once and turns all of them away for one
+        // bad one, so each is looked at first.
+        var going = new HashSet<ElementId>();
+        foreach (var element in elements)
+        {
+            var space = element as Space;
+            if (space == null)
+            {
+                refused.Add(string.Format("{0} (id {1}) is not a Space - a room is not a space, and only a "
+                    + "space can go in a zone", element.Name, element.Id));
+                continue;
+            }
+            if (space.LevelId != level.Id)
+            {
+                refused.Add(string.Format("{0} (id {1}) was left out - it is not on {2}, and a zone's spaces "
+                    + "are all on its level", space.Name, space.Id, level.Name));
+                continue;
+            }
+            var itsPhase = space.get_Parameter(BuiltInParameter.ROOM_PHASE);
+            if (itsPhase != null && itsPhase.AsElementId() != askedPhase.Id)
+            {
+                refused.Add(string.Format("{0} (id {1}) was left out - it is not in the phase {2}",
+                    space.Name, space.Id, askedPhase.Name));
+                continue;
+            }
+            going.Add(space.Id);
+        }
+
+        if (going.Count == 0)
+            refused.Add("None of what was given can go in the zone, so no zone was made. Nothing was changed");
+        else
+        {
+            var heldBefore = systemZones.Where(z => z.GeometricDefinition == ZoneGeometricDefinition.Spaces)
+                .Select(z => new { Zone = z, Ids = z.GetSpaceIds().Where(id => going.Contains(id)).ToList() })
+                .Where(h => h.Ids.Count > 0).ToList();
+            GenericZone made = null;
+            try
+            {
+                made = GenericZone.CreateSpaceBased(doc, chosen[0].Id, newName, SystemZoneData.Create(),
+                    level.Id, going);
+            }
+            catch (Exception ex)
+            {
+                refused.Add(string.Format("could not create the zone - {0}. Nothing was changed", ex.Message));
+            }
+
+            if (made != null)
+            {
+                doc.Regenerate();
+                zone = made;
+                var inIt = new HashSet<ElementId>(made.GetSpaceIds());
+                added = going.Count(id => inIt.Contains(id));
+                foreach (var id in going.Where(one => !inIt.Contains(one)))
+                    refused.Add(string.Format("{0} (id {1}) is NOT in the new zone, though Revit said nothing",
+                        doc.GetElement(id).Name, id));
+
+                // Read back, never assumed: does the old zone still hold it?
+                var inBoth = 0;
+                foreach (var held in heldBefore)
+                {
+                    var still = new HashSet<ElementId>(held.Zone.GetSpaceIds());
+                    foreach (var id in held.Ids)
+                    {
+                        if (still.Contains(id)) inBoth++;
+                        else movedFromAnotherZone.Add(string.Format("{0} (id {1}) LEFT zone '{2}'",
+                            doc.GetElement(id).Name, id, held.Zone.Name));
+                    }
+                }
+
+                findings.Add(string.Format("{0} space(s) added to '{1}', of the zone type '{2}'",
+                    added, made.Name, chosen[0].Name));
+                if (movedFromAnotherZone.Count > 0)
+                    findings.Add(string.Format("{0} space(s) were TAKEN OUT of another zone to be put in this one",
+                        movedFromAnotherZone.Count));
+                if (inBoth > 0)
+                    findings.Add(string.Format("{0} time(s) a space of this zone is still in another zone as well",
+                        inBoth));
+            }
+        }
+    }
+#else
+    refused.Add("this Revit has no call this tool can make a zone with. The zone has to be made through the "
+        + "Revit interface, under Analyze, Spaces and Zones. Nothing was changed");
+#endif
 }
 else
 {
@@ -181,6 +312,8 @@ else
             findings.Insert(0, string.Format("{0} space(s) added. The zone's AREA reads zero until Revit "
                 + "recomputes it - do not report that zero as the answer; ask again in a later call",
                 added));
+            if (!string.IsNullOrWhiteSpace(zoneType))
+                findings.Add("zoneType was not used: only Revit 2027 makes a zone of a zone type");
         }
     }
 }
