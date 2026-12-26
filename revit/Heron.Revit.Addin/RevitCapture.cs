@@ -411,13 +411,14 @@ namespace Heron.Revit.Addin
                     if (element == null || element is ElementType) { missing.Add(id); continue; }
                     if (!framed.Exists(e => e.Id.Equals(element.Id))) framed.Add(element);
                 }
-                if (missing.Count > 0)
+                if (framed.Count == 0)
                 {
                     return Json.Error("no_such_elements",
-                        missing.Count + " of the " + (typed.Count + unique.Count) + " id(s) name no "
-                        + "placed element in \"" + doc.Title + "\": "
-                        + string.Join(", ", missing.ToArray()) + ". Nothing was pictured.");
+                        "None of the " + missing.Count + " id(s) names a placed element in \""
+                        + doc.Title + "\": " + string.Join(", ", missing.ToArray())
+                        + ". Nothing was pictured.");
                 }
+                Skipped(missing, left);
 
                 // A DATUM OR A LINK RUNS THE WIDTH OF THE BUILDING, so it is
                 // left out of the region and named. Annotation is kept: in a
@@ -712,7 +713,7 @@ namespace Heron.Revit.Addin
         ///
         /// A SHEET ALSO ANSWERS TO ITS NUMBER, AND ANY VIEW TO ITS ELEMENT ID
         /// (row 5b-2015), read only when no view carries the text as its name.
-        /// On Revit 2020, 2026-11-24, three sheets of 4355-BHVD-3D-60P00-BL003A
+        /// On Revit 2020, 2026-11-24, three sheets of one model
         /// were all "Unnamed", and the refusal offered "DrawingSheet: Unnamed"
         /// three times - none of them usable. Sheets are listed by number now,
         /// "Sheet A101 - Unnamed", which is read back. The binder's OneView
@@ -847,11 +848,11 @@ namespace Heron.Revit.Addin
                 if (!framed.Exists(e => e.Id.Equals(element.Id))) framed.Add(element);
             }
 
-            if (missing.Count > 0)
+            if (framed.Count == 0)
             {
                 return Json.Error("no_such_elements",
-                    missing.Count + " of the " + (typed.Count + unique.Count) + " id(s) name no "
-                    + "placed element in \"" + doc.Title + "\": " + string.Join(", ", missing.ToArray())
+                    "None of the " + missing.Count + " id(s) names a placed element in \""
+                    + doc.Title + "\": " + string.Join(", ", missing.ToArray())
                     + ". An id belongs to one model, or one family, and is gone once its element "
                     + "is deleted. Nothing was pictured.");
             }
@@ -860,6 +861,7 @@ namespace Heron.Revit.Addin
             // TAKEN OUT - each one taken out is named, so a picture that shows
             // fewer things than were asked for says why.
             var left = new List<string>();
+            Skipped(missing, left);
             XYZ low = null, high = null;
             var shown = 0;
             var inFrame = new List<ElementId>();
@@ -1054,6 +1056,18 @@ namespace Heron.Revit.Addin
             foreach (var c in text)
                 if (c < '0' || c > '9') return false;
             return text.Length > 0;
+        }
+
+        /// <summary>
+        /// Name in LEFT each id that names no placed element, and picture the
+        /// rest (row 5b-2245): one deleted element among forty refused the
+        /// whole picture. Nothing is skipped unsaid, and a list where NO id
+        /// names one is still refused.
+        /// </summary>
+        private static void Skipped(List<string> missing, List<string> left)
+        {
+            foreach (var id in missing)
+                left.Add(id + " names no placed element in this model and was skipped");
         }
 
         /// <summary>

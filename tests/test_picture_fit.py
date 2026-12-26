@@ -144,6 +144,18 @@ def wiring():
     check(re.search(r"try\s*\{\s*view\.HideElements\(ids\);\s*\}\s*catch", reach) is not None,
           "and a hide Revit refuses costs the hide, never the picture")
 
+    print("\n2b. row 5b-2245: an id that names no element is skipped and named")
+    for name in ("OfElements", "OfRegion"):
+        way = NOTE.body_of(raw, "static string %s(" % name)
+        at = way.find('"no_such_elements"')
+        gate = way.rfind("if (", 0, at) if at >= 0 else -1
+        check(gate >= 0 and way[gate:].startswith("if (framed.Count == 0)"),
+              "%s refuses only when no id names an element" % name)
+        check("Skipped(missing, left);" in way, "and %s names each id it skipped" % name)
+    skipped = NOTE.body_of(raw, "static void Skipped(")
+    check("left.Add(id +" in skipped and "was skipped" in skipped,
+          "a skipped id goes into what the reply says was left out")
+
     print("\n3. the reply carries what the server reads")
     for key in ("pictureWidth", "pictureHeight", "fittedOn", "refitFailed", "hiddenCrossing"):
         check('"%s"' % key in raw, "the reply writes `%s`" % key)
