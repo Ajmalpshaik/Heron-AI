@@ -26,7 +26,7 @@ WHAT IS PROVED HERE, ON SCRATCH FOLDERS
   5. `use` copies the card, sets it to DRAFT, stamps it, and refuses a card
      that fails the card check and a run from the main folder itself.
   6. HERON_LOCAL_TOOLS=off turns every local tool off.
-  7. A test, a check or a generator reads none of this PC's local tools, and
+  7. A test, a check or a guide generator reads none of this PC's local tools, and
      nor does what it starts; a proving tool, the readiness check and anything
      run from another folder still do (issue #2197). Asked of a small made-up
      checkout and home, with HERON_LOCAL_TOOLS not set at all.
@@ -282,7 +282,7 @@ def main():
             got = told(where)
             check(got == ["none", "none"], "%s and what it starts read no local "
                   "tool (%s)" % (where, got))
-        for where in ("tools/batch-prove.py", "tools/heron-ready.py",
+        for where in ("tools/batch-prove.py", "tools/generate-jobs.py", "tools/heron-ready.py",
                       "mcp/server/a_chat.py", "elsewhere/tests/mine.py"):
             got = told(where)
             check(got == [kept, kept], "%s reads them as a chat does (%s)" % (where, got))

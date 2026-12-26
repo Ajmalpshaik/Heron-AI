@@ -40,7 +40,9 @@ should stop now.
 A TEST, A CHECK OR A GENERATOR NEVER READS THEM (issue #2197). What it says is
 about this folder's cards, and a tool one PC has in use turned suites red and
 was written into the generated guide. So a program in tests/ or tools/ gets
-none, and neither does anything it starts - but for the few in AS_A_CHAT.
+none once this module is loaded in it, and nor does anything it starts after
+that - but for the few in AS_A_CHAT. A suite that starts a Heron program and
+never loads this itself gets the same from tests/support/scratch_audit.plant().
 
 THE LOCAL FOLDER IS DATA, OUTSIDE GIT. The main Heron folder is never written
 (D-189), so its `pull --ff-only` (D-213) is never stopped by a local tool.
@@ -74,7 +76,9 @@ BROKEN = "broken"
 OFF = "off"
 #: The programs in tools/ that do read local tools: they run a card in Revit,
 #: or say what a chat on this PC gets, so they must read what a chat reads.
-AS_A_CHAT = ("batch-prove.py", "heron-ready.py", "prove-agent.py",
+#: generate-jobs.py writes the job batch-prove.py then runs on the same PC, so
+#: the input names it writes must be those of the card that will run.
+AS_A_CHAT = ("batch-prove.py", "generate-jobs.py", "heron-ready.py", "prove-agent.py",
              "prove-skill.py", "prove-tracking.py", "run-skill.py")
 
 
