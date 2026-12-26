@@ -94,3 +94,12 @@ second_route:
     Revit's own schedule Properties - Sorting/Grouping tab, plus the Itemize
     every instance tick at its foot. That tab is exactly this fragment's inputs
     and is what the result is checked against
+
+# VERSION 4 (issue #2121). NOT RUN in Revit.
+positive_version_4:
+  - given: >
+      one schedule placed on two sheets, both placements selected, sorted by
+      Level
+    expect: >
+      sorted 1 and appliedOrder once; replacedRules names only the sort that
+      was there before. Version 3 said 2, and named its own sort as replaced

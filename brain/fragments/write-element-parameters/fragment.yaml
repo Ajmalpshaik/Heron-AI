@@ -9,7 +9,10 @@ semantic-identity: "write one parameter value onto these elements"
 kind: action
 domain: revit.parameters
 capability: WRITE_ELEMENT_PARAMETERS
-version: 10
+# VERSION 11 (2026-12-26) - AN ELEMENT GIVEN TWICE IS WRITTEN AND COUNTED ONCE
+# (issue #2121). `written` counted it twice, so it could say more elements
+# than there are. NOT RUN.
+version: 11
 source: OFFICIAL
 risk: MODIFY
 

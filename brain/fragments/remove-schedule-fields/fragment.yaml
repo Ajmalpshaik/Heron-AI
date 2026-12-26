@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-SCH-026
 heron-step: 14
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,14 @@ semantic-identity: "take these columns out of the schedule, or hide them and kee
 kind: action
 domain: revit.schedules
 capability: REMOVE_SCHEDULE_FIELDS
-version: 1
+# VERSION 2 (2026-12-26) - THE RULES AND THE COLUMN GO TOGETHER OR NOT AT ALL,
+# and back to DRAFT (issue #2121). With removeDependentRules, version 1 took
+# the filter and sort rules out first and then asked for the column, so a
+# column Revit would not remove left the schedule without its filter, listing
+# everything, while the answer said refused. Each column is one step now,
+# taken back whole, and rulesRemoved counts a rule only once its column is
+# gone. A schedule given twice is done once.
+version: 2
 source: OFFICIAL
 risk: MODIFY
 
@@ -100,6 +107,12 @@ contract:
       # "did this come back empty" (D-52).
       role: accounting
       type: string
+
+proof-held: >
+  the proof below is version 1's, a column hidden, and is kept as the record.
+  Version 2 takes a column and the rules on it out in one step, so its C# moved.
+  It is DRAFT until a column with a filter on it is removed with its rule in
+  Revit, and one still in use is refused with its rule kept - issue #2121 (D-30).
 
 proof:
   date: '2026-09-09'

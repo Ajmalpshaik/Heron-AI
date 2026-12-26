@@ -109,7 +109,7 @@ purpose: |
 
   STAGE 3 - FINALIZE, ON THE MODELLER'S CLICK
   3. FINALIZE, on the modeller's click in the panel - never from the chat:
-     -> SET_PARAMETER_VALUES_BY_ID (PROVEN) writes Design Cooling Load,
+     -> SET_PARAMETER_VALUES_BY_ID (DRAFT) writes Design Cooling Load,
         Design Heating Load and Specified Supply Airflow on each calculated
         Space - refused whole if any Space changed since it was read.
      -> SET_AIR_TERMINAL_FLOW (PROVEN) then splits each Space's flow across

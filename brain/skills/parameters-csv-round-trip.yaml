@@ -271,7 +271,7 @@ purpose: |
        holds and how many cells on how many elements - the comparison's
        count, which `written` should match afterwards - and that blanks are
        skipped.
-     -> SET_PARAMETER_VALUES_BY_ID (PROVEN) - see WHAT HAS RUN: no csvPath run
+     -> SET_PARAMETER_VALUES_BY_ID (DRAFT) - see WHAT HAS RUN: no csvPath run
         is on record - through revit_change, with csvPath the small file's
         full path and blankCells=skip only: `rows` left out (both given is
         refused), and no expect_from - the file's rows alone name the
@@ -305,7 +305,7 @@ purpose: |
   STAGE 6 - VERIFY, AND SAY WHAT CAME BACK
   7. Read the return's answer against the comparison's count, in Revit
      words.
-     -> SET_PARAMETER_VALUES_BY_ID (PROVEN)'s own answer, read back by Revit
+     -> SET_PARAMETER_VALUES_BY_ID (DRAFT)'s own answer, read back by Revit
         after the write:
      * `written` is the number of CELLS written and read back as asked -
        against the comparison's count, not a count of values the model did
