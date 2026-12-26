@@ -111,6 +111,7 @@ namespace Heron.Revit.Addin
 
         private readonly IList<HeronSetting> _settings;
         private readonly Func<string> _note;
+        private readonly string _word;
         private readonly IconLoader _icons;
         private readonly Look _look;
         private readonly Action<string> _log;
@@ -126,10 +127,12 @@ namespace Heron.Revit.Addin
         private Func<Window, Rect> _screen = WorkArea;
 
         private HeronSettingsWindow(
-            IList<HeronSetting> settings, Func<string> note, IconLoader icons, bool light, Action<string> log)
+            IList<HeronSetting> settings, Func<string> note, string word, IconLoader icons, bool light,
+            Action<string> log)
         {
             _settings = settings;
             _note = note;
+            _word = word;
             _icons = icons;
             _look = light ? Look.Light : Look.Dark;
             _log = log ?? delegate { };
@@ -140,14 +143,17 @@ namespace Heron.Revit.Addin
         /// shown at all, so the caller can say so some other way.
         ///
         /// <paramref name="note"/> is the line under the rows, asked again after
-        /// every press. <paramref name="light"/> draws it on the brand's light
-        /// background, for a Revit that is light itself.
+        /// every press. <paramref name="word"/> is something the modeller has
+        /// not been told yet: it stands in the notice until the first press.
+        /// Null for nothing. <paramref name="light"/> draws the window on the
+        /// brand's light background, for a Revit that is light itself.
         /// </summary>
         internal static bool Show(
-            IList<HeronSetting> settings, Func<string> note, IconLoader icons, bool light, Action<string> log)
+            IList<HeronSetting> settings, Func<string> note, string word, IconLoader icons, bool light,
+            Action<string> log)
         {
             if (settings == null) return false;
-            var window = new HeronSettingsWindow(settings, note, icons, light, log);
+            var window = new HeronSettingsWindow(settings, note, word, icons, light, log);
             try
             {
                 window.Build();
@@ -177,6 +183,7 @@ namespace Heron.Revit.Addin
                 _log);
 
             Dress(_shell.Window.Content as DependencyObject, body);
+            Say(_word, HeronWindowStyle.WarnColour);
             Refresh();
 
             // THE SCREEN IS KNOWN ONCE WINDOWS HAS MADE THE WINDOW, and its
@@ -461,10 +468,7 @@ namespace Heron.Revit.Addin
                 _log("Settings: " + setting.Name + " pressed; still " + (before.Value ? "on" : "off") + ".");
             }
 
-            _noticeText.Text = notice ?? "";
-            _noticeSign.Foreground = Brush(colour);
-            _notice.BorderBrush = Brush(colour);
-            _notice.Visibility = string.IsNullOrEmpty(notice) ? Visibility.Collapsed : Visibility.Visible;
+            Say(notice, colour);
 
             // Every row again, from the settings read back - one answer can
             // change another switch's line.
@@ -475,6 +479,14 @@ namespace Heron.Revit.Addin
         // ------------------------------------------------------------------
         // The notice and the footer, which never scroll out of sight
         // ------------------------------------------------------------------
+
+        private void Say(string notice, Color colour)
+        {
+            _noticeText.Text = notice ?? "";
+            _noticeSign.Foreground = Brush(colour);
+            _notice.BorderBrush = Brush(colour);
+            _notice.Visibility = string.IsNullOrEmpty(notice) ? Visibility.Collapsed : Visibility.Visible;
+        }
 
         private UIElement Notice()
         {

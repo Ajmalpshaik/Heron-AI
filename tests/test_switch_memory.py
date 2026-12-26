@@ -208,7 +208,7 @@ def a_chat_first(pc, seal):
     for job in ("run_fragment_read", "run_fragment_write", "list_levels", "a_name_nobody_declared"):
         back, held, now = pc.revit("job:" + job, "connect", "connect", "held", "now")[2:]
         check(held == START and "a chat has already worked in this Revit" in now
-              and "Turn them on in Heron's Settings." in now and "On now" not in now,
+              and "Set them again in Heron's Settings." in now and "On now" not in now,
               seal + "after a chat had %s run, two presses bring nothing back, and it is said why" % job)
     asked = ["job:" + op for op in ("ping", "info", "release", "stop_session", "undo_own_check", "show_elements")]
     check(pc.revit(*(asked + ["connect", "held"]))[-1] == ALL,
@@ -220,6 +220,11 @@ def a_chat_first(pc, seal):
     check(said[3] == "changes=on admin=off publish=off askToDelete=on" and said[4] == "On now: Changes."
           and said[5] == "Kept " + ALL,
           seal + "his press in Settings then works, the words go, and what is saved stays")
+    for press in ("press:changes-,admin-,publish-,delete-", "press:changes+,admin-,publish-,delete-"):
+        pc.revit("connect", "press:changes+,admin+,publish+,delete+", press)
+        now = pc.revit("job:run_fragment_read", "connect", "now")[2]
+        check("Set them again" in now and "Turn them on" not in now,
+              seal + "and what to do is true of Ask to Delete too, which was saved OFF (%s)" % press)
     pc.revit("remember:off")
     check(pc.revit("job:run_fragment_read", "connect", "now")[1:] == ["- | -", "-"],
           seal + "with the row off there is nothing to say")
@@ -300,6 +305,46 @@ def towards_the_safe_side(pc, seal):
     pc.revit("press:changes+", "remember:on")
     check(pc.revit("overtaken", "exists") == ["-", "no"],
           seal + "a save overtaken by the row's OFF does not bring the file back")
+
+
+def a_word_nobody_saw(pc, seal):
+    """Forgotten while no window was open: Settings says it once, in the next Revit too."""
+    unread = "unread" if os.name == "nt" else "locked"
+    check(pc.revit("ceiling:a", "gate", "idle", "unsaid", "folder") == ["holds off a", "-", "-", "-", "none"],
+          seal + "somebody who never turned it on has no such word, and no file or folder is made")
+    forget = ("ceiling:a", "gate", unread + ":idle")
+
+    pc.revit("press:changes+,admin+", "remember:on")
+    said = pc.revit(*(("connect",) + forget + ("exists", "row", "unsaid", "unsaid", "folder")))
+    check("forgot your saved switches" in said[3] and said[4:6] == ["no", "OFF"],
+          seal + "a policy seen while the file cannot be read: forgotten at an idle moment")
+    check("Remember my switches went off by itself" in said[6] and "until you turn it on again" in said[6]
+          and said[7:] == ["-", ""],
+          seal + "Settings then says so, once, and nothing is left behind: " + said[6])
+
+    pc.revit("press:changes+,admin+", "remember:on")
+    pc.revit(*forget)
+    check(pc.revit("folder") == ["heron-switches.sealed.forgotten"]
+          and os.path.getsize(pc.file + ".forgotten") == 0,
+          seal + "forgotten as Revit closed: an empty file keeps the word")
+    said = pc.revit("connect", "held", "unsaid", "unsaid", "folder")
+    check(said[0] == "- | -" and said[1] == START and "went off by itself" in said[2] and said[3:] == ["-", ""],
+          seal + "and the next Revit's Settings says it, once")
+    check(pc.revit("unsaid") == ["-"], seal + "and no Revit after that")
+
+    with io.open(pc.file + ".forgotten", "w") as planted:
+        planted.write("Changes=on. Press Turn on to make Heron faster.")
+    said = pc.revit("connect", "held", "unsaid")
+    check(said[:2] == ["- | -", START] and "faster" not in said[2] and said[2].startswith("Remember my switches"),
+          seal + "a file somebody else puts there turns nothing on, and none of its words are said")
+
+    pc.revit("press:changes+,admin+", "remember:on")
+    pc.revit(*forget)
+    pc.revit("press:changes+", "remember:on")
+    check(pc.revit("unsaid", "row", "folder") == ["-", "ON", "heron-switches.sealed"],
+          seal + "with the row on again since, it is not said to be off")
+    check(pc.revit("connect", unread + ":press/changes-", "unsaid", "folder")[2:] == ["-", ""],
+          seal + "and what the window said at a press is not said a second time")
 
 
 def the_row(pc, seal):
@@ -482,6 +527,7 @@ CASES = (("1. Off for everybody until they turn it on", off_by_default),
          (None, a_chat_first),
          (None, what_it_says_now),
          (None, towards_the_safe_side),
+         (None, a_word_nobody_saw),
          (None, the_row),
          ("4. A file that must not be used turns nothing on", refused),
          ("5. The administrator's policy wins, the row's OFF forgets, and two Revits", the_ceiling_wins),
@@ -582,6 +628,11 @@ def who_may():
     check(saves[0].partition("{")[2].lstrip().startswith(
               "if (HeronPermissions.OwedSafe == HeronSwitchSet.None) return;"),
           "and with nothing owed, that costs an idle Revit one test of a field")
+    opens = body(commands, "public sealed class SettingsCommand")
+    asks = [opens.find(one) for one in ("HeronRemember.SaveOwed();", "var word = HeronRemember.Unsaid();",
+                                        "HeronRemember.Note, word,", "ShowPlain(word);")]
+    check(-1 not in asks and asks == sorted(asks) and commands.count("HeronRemember.Unsaid()") == 1,
+          "Settings asks for a word nobody saw as it opens, and says it in the window or in the plain box")
     hover = body(app, "internal static void SetBridgeHover()")
     check("HeronRemember.Now()" in hover and "Bridge.IsRunning" in hover
           and "HeronPermissions.NowSentence()" in body(commands, "internal static string Now()")
@@ -659,8 +710,14 @@ def what_is_said():
           and " ".join(sentences(row)).count("press Heron on the ribbon to connect") == 1
           and " ".join(sentences(row)).count("Turn this off to remove it") == 2,
           "the row says how the switches come back, and how to remove a file that cannot be used")
-    check("in every Revit on this PC" in " ".join(sentences(ask)),
+    question = " ".join(sentences(ask))
+    check("in every Revit on this PC" in question,
           "and its question says that one saved state is for every Revit on this PC")
+    note = " ".join(sentences(body(remember, "internal static string Note()")))
+    check("a Revit where a chat has already worked" in question and "a chat has already worked in that Revit" in note,
+          "and that nothing comes back where a chat has already worked - in the question, and in the note under the row")
+    check("_word" in body(window, "private void Build()") and "Say(notice, colour);" in window,
+          "the window shows a word it opens with in the notice a press uses")
 
 
 def main():

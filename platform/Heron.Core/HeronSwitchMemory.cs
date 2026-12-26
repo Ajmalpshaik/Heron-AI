@@ -341,6 +341,15 @@ namespace Heron.Core
         // the file where it is, and must not be told again at every press.
         private static int _told;
 
+        // A FORGET NOBODY SAW: made while Revit was idle, or closing. It leaves
+        // an empty file beside where the saved one was, so that Settings says it
+        // once - in the next Revit too. NOTHING IS EVER READ FROM IT: the words
+        // are Heron's own, whoever put it there. _unsaid is for a folder in
+        // which even that could not be made.
+        private const string WordEnds = ".forgotten";
+        private static volatile bool _unsaid;
+        private bool _forgot;
+
         private readonly string _path;
         private readonly IHeronSeal _seal;
 
@@ -470,7 +479,34 @@ namespace Heron.Core
         /// </summary>
         internal string SaveOwed()
         {
-            return HeronPermissions.OwedSafe == HeronSwitchSet.None ? null : Save(null, null, 0);
+            if (HeronPermissions.OwedSafe == HeronSwitchSet.None) return null;
+            _forgot = false;
+            var said = Save(null, null, 0);
+
+            // No window is open to say it in, so a word is left for Settings.
+            if (_forgot)
+            {
+                try { File.WriteAllBytes(_path + WordEnds, new byte[0]); }
+                catch (IOException) { _unsaid = true; }
+                catch (UnauthorizedAccessException) { _unsaid = true; }
+            }
+            return said;
+        }
+
+        /// <summary>
+        /// That the row went off by itself while nobody could see it, for
+        /// Heron's Settings to say as it opens. ONCE: asking takes the word
+        /// away. Null when there is none, or when the row is on again since.
+        /// </summary>
+        internal string Unsaid()
+        {
+            var word = _path + WordEnds;
+            if (!_unsaid && !File.Exists(word)) return null;
+            _unsaid = false;
+            Discard(word);
+            return There() != false ? null
+                : "Remember my switches went off by itself: Heron could not save one of your switches, so it "
+                  + "forgot them all. Nothing comes back until you turn it on again. Heron's log says why.";
         }
 
         /// <summary>One turn at the file: the press, and with it whatever is owed.</summary>
@@ -529,6 +565,7 @@ namespace Heron.Core
         {
             var still = Remove();
             if (still != null) return Left(owed, why + " " + still);
+            _forgot = true;
             HeronPermissions.PaidSafe(HeronSwitchSet.All);
             return "Heron could not save this for next time, so it forgot your saved switches, and "
                    + "Remember my switches is off now. " + why;
