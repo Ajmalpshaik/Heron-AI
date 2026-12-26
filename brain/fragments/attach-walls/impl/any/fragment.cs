@@ -17,7 +17,10 @@
 //
 // REVIT 2025 opened wall attachment to code; the card declares 2025 on.
 //
-// detach true removes every attachment at that end instead.
+// detach true removes every attachment at that end instead. VERSION 2 (row
+// 5b-2341): a wall with nothing attached there is named and not counted;
+// version 1 counted it as detached. Only the end asked is freed: a target that
+// also holds the wall's other end was taken off both.
 //
 // READ BACK: the wall's attachments at that end are read again after a
 // regeneration, and only a wall now attached to its target counts.
@@ -58,7 +61,14 @@ if (refusal == null)
         {
             try
             {
-                foreach (var id in wall.GetAttachmentIds(location).ToList()) wall.RemoveAttachment(id);
+                var held = wall.GetAttachmentIds(location).ToList();
+                if (held.Count == 0)
+                {
+                    lines.Add("wall " + wall.Id + ": nothing is attached at its "
+                        + (location == AttachmentLocation.Top ? "top" : "base") + ", so there was nothing to take off.");
+                    continue;
+                }
+                foreach (var id in held) wall.RemoveAttachment(id, location);
                 tried.Add(Tuple.Create(wall, ElementId.InvalidElementId));
             }
             catch (Exception ex) { lines.Add("wall " + wall.Id + ": Revit refused - " + ex.Message); }
