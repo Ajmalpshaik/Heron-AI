@@ -311,7 +311,9 @@ namespace Heron.Revit.Addin
         /// crop off, its crop box set round the region in the box's own axes.
         /// The copy is made inside the same always-rolled-back group as the
         /// elements way's 3D view, so it is gone before the answer is sent.
-        /// Never run in Revit: NEEDS-CHECKING Group OD.
+        /// Regions were pictured in Revit 2024 in December 2026, and came back
+        /// stretched (issues #2169, #2209); HidePastCrop is the answer to that
+        /// and has not been run: NEEDS-CHECKING Group OD.
         /// </summary>
         private static string OfRegion(UIDocument uiDoc, Document doc, string name,
                                        string aroundText, int width, bool clamped)
@@ -529,9 +531,10 @@ namespace Heron.Revit.Addin
                         doc.Regenerate();
                         step = "hiding in the copy what is drawn past the crop";
                         try { HidePastCrop(doc, copy, asked, left); }
-                        catch (Autodesk.Revit.Exceptions.ApplicationException ex)
+                        catch (Exception ex)
                         {
-                            // It costs the hiding and is said; the picture is still taken.
+                            // WHATEVER IT IS, it costs the hiding and is said: the
+                            // region was pictured before anything was hidden in it.
                             left.Add("not all that is drawn past the region's edges could be hidden ("
                                      + ex.Message + "), so the picture may be wider or taller than the region");
                         }
@@ -701,19 +704,21 @@ namespace Heron.Revit.Addin
 
             var past = new List<ElementId>();
             var named = new Dictionary<string, string>(StringComparer.Ordinal);
-            var datumIds = new List<ElementId>();
+            var datumIds = new List<KeyValuePair<ElementId, string>>();
             var linked = false;
             foreach (var element in new FilteredElementCollector(doc, copy.Id)
                                         .WhereElementIsNotElementType())
             {
                 if (element is RevitLinkInstance) { linked = true; continue; }
-                var category = element.Category;
+                Category category = null;
+                try { category = element.Category; }
+                catch (Autodesk.Revit.Exceptions.InvalidOperationException) { category = null; }
                 if (category == null) continue;
                 var key = category.Id.ToString();
                 if (datums.Contains(key))
                 {
                     named[element.Id.ToString()] = category.Name;
-                    datumIds.Add(element.Id);
+                    datumIds.Add(new KeyValuePair<ElementId, string>(element.Id, key));
                     continue;
                 }
 
@@ -754,10 +759,10 @@ namespace Heron.Revit.Addin
 
             var hidden = new Dictionary<string, int>(StringComparer.Ordinal);
             var still = new Dictionary<string, int>(StringComparer.Ordinal);
-            foreach (var id in datumIds)
+            foreach (var datum in datumIds)
             {
-                if (refused.Contains(doc.GetElement(id).Category.Id.ToString())) past.Add(id);
-                else Count(hidden, named[id.ToString()]);
+                if (refused.Contains(datum.Value)) past.Add(datum.Key);
+                else Count(hidden, named[datum.Key.ToString()]);
             }
 
             var able = new List<ElementId>();

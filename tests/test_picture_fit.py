@@ -174,6 +174,9 @@ def wiring():
     commits = region.find("transaction.Commit()")
     check(0 <= cropped < drawn < hides < region.find("doc.Regenerate();", hides) < commits,
           "the copy is cropped, drawn, cleared of what passes the crop, and drawn again")
+    check(re.search(r"try\s*\{\s*HidePastCrop\([^}]*\}\s*catch \(Exception ex\)\s*\{\s*left\.Add\(",
+                    region) is not None,
+          "a throw there costs the hiding and is said, never the picture")
     past = NOTE.body_of(code, "static void HidePastCrop(")
     check("SetCategoryHidden(id, true)" in past and "HeronPicture.ReachesOut(cropLow, cropHigh" in past
           and "Hide(copy, able)" in past,
