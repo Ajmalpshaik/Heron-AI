@@ -18,6 +18,12 @@ positive:
       decision is "can I delete this", and only the names answer it
 
 negative:
+  - given: a project where a pipe segment, or the list of segments, cannot be read (version 2)
+    expect: >
+      no schedule in `unused` and none said to be removable - each with no user
+      found is marked [USE NOT READ], and `notRead` names what failed. A
+      schedule called UNUSED here is the failure this version was made for
+
   - given: nameContains "ZZZNOTASCHEDULE"
     expect: >
       scheduleCount 0, scheduleList empty, `scanned` NON-ZERO and a finding

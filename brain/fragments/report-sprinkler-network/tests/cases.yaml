@@ -3,6 +3,10 @@
 # domestic water system beside it. Every case reads only.
 
 positive:
+  - given: a Space numbered 101 and named Office (version 4)
+    expect: >
+      every head in it has space "101 Office" in networkJson, and the Space's own row has number "101" and name "Office" - the number once
+
   - given: one wet sprinkler system selected (a pipe of it), systemName "*"
     expect: >
       networkJson is format 1 with that system chosen; elementCount equals the

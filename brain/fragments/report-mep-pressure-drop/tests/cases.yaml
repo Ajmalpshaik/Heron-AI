@@ -26,6 +26,12 @@ positive:
       checked against that system's properties opened in the link
 
 negative:
+  - given: a system one of whose sections Revit gives with no readable figures (version 4)
+    expect: >
+      no row of zeros for it; skippedSections counts it, the line under the
+      system says the total may be short, and its criticalPathTotals line says
+      so too
+
   - given: a duct run with one open end
     expect: >
       named in uncalculated as UNCALCULATED, with the reason, and NOT shown as a

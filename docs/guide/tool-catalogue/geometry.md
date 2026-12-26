@@ -780,7 +780,7 @@ The extent each element occupies - its size and its lowest corner, in mm - plus 
 | **Kind** | Answers a question (`READ`) |
 | **Reached by** | asking in a Claude chat |
 | **Works on** | what is selected in Revit: elements |
-| **You say** | **max rows** - a whole number - digits only - 250, not 250mm |
+| **You say** | **max rows** - a whole number - digits only - 250, not 250mm; optional, left out means *50* |
 | **You get** | findings, measured, combined size mm |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | 2020 |

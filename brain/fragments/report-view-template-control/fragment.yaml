@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-VIE-013
 heron-step: 14
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,9 +9,15 @@ semantic-identity: "why is this view setting greyed out - which template control
 kind: filter
 domain: revit.views
 capability: REPORT_VIEW_TEMPLATE_CONTROL
-version: 1
+version: 2
 source: OFFICIAL
 risk: READ
+
+# VERSION 2 (2026-12-26) - A FAILED READ OF WHAT A TEMPLATE LEAVES FREE IS
+# SAID. It was taken as 'leaves nothing free', so every setting read as held.
+# It is now said to be not read and counted in `templatesNotRead`; and a
+# setting with no name stays in the number, as cases.yaml already asked.
+# FRAGMENT-ISSUES row 5b-2340, issue #2122.
 
 purpose: >
   For each view, says which view template it follows and which of its settings
@@ -52,6 +58,11 @@ contract:
       type: IList<View>
       source: request
   provides:
+    - name: templatesNotRead
+      # Templates whose settings Revit would not give. Nothing is said to be held
+      # by one of these. The same template followed by two views counts twice.
+      role: accounting
+      type: int
     - name: findings
       type: IList<string>
     - name: controlledParameters
@@ -67,6 +78,12 @@ contract:
       # it looked, not a controlled parameter it found.
       role: accounting
       type: int
+
+proof-held: >
+  the proof below is version 1's and is kept as the record. Version 2 moved the
+  C#: a failed read of what a template leaves free is said, and a setting with
+  no name stays in the number. It is DRAFT until version 1's cases are run again
+  in Revit on version 2 - FRAGMENT-ISSUES row 5b-2340, issue #2122 (D-30).
 
 proof:
   date: '2026-09-08'

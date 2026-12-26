@@ -16,6 +16,11 @@ positive:
       most of what actually holds a model together
 
 negative:
+  - given: a model with a constraint in it that is not a dimension (version 4)
+    expect: >
+      `notADimension` counts it. An element in `unconstrained` with that count
+      above 0 is not proven free, and the reply must not read as if it were
+
   - given: >
       AN ELEMENT WITH NO DEPENDENTS AT ALL THAT IS LOCKED TO THREE OTHERS
     expect: >

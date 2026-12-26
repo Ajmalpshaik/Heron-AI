@@ -183,6 +183,26 @@ try
 }
 catch { findings.Add("The sprinklers already in the model could not be read - no room is laid out."); }
 
+// THE NAME WITHOUT ITS NUMBER (version 2). Revit's own Name for a room or a Space is its name
+// AND its number, "Office 101", so written beside the number it said the number
+// twice. The name alone is its own parameter.
+Func<SpatialElement, string> nameAlone = one =>
+{
+    try
+    {
+        var p = one.get_Parameter(BuiltInParameter.ROOM_NAME);
+        if (p != null && p.HasValue) return p.AsString() ?? "";
+    }
+    catch { }
+    // The parameter would not answer: Revit's own Name, number and all.
+    return null;
+};
+Func<SpatialElement, string> labelOf = one =>
+{
+    var alone = nameAlone(one);
+    return (alone == null ? one.Name ?? "" : (one.Number ?? "") + " " + alone).Trim();
+};
+
 // ---- the rooms ---------------------------------------------------------------
 
 var json = new System.Text.StringBuilder("{" + esc("format") + ":1");
@@ -193,7 +213,7 @@ json.Append("," + esc("spaces") + ":[");
 var firstRoom = true;
 foreach (var s in rooms)
 {
-    var label = ((s.Number ?? "") + " " + (s.Name ?? "")).Trim();
+    var label = labelOf(s);
     double area = 0.0;
     try { area = s.Area; } catch { }
     if (s.Location == null || area <= 0.0)
@@ -287,7 +307,7 @@ foreach (var s in rooms)
         .Append("," + esc("element_id") + ":").Append(esc(s.Id.ToString()))
         .Append("," + esc("kind") + ":").Append(esc(s is Space ? "space" : "room"))
         .Append("," + esc("number") + ":").Append(esc(s.Number))
-        .Append("," + esc("name") + ":").Append(esc(s.Name))
+        .Append("," + esc("name") + ":").Append(esc(nameAlone(s) ?? s.Name))
         .Append("," + esc("level") + ":").Append(esc(level == null ? null : level.Name))
         .Append("," + esc("level_elevation_m") + ":").Append(metresOrNull(elevation))
         .Append("," + esc("level_project_elevation_m") + ":").Append(metresOrNull(projectElevation))

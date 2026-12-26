@@ -1,7 +1,7 @@
 // NOT STANDALONE. Assumes `doc`, `elements`, `sizeBandsMm`, `thicknessMm` and
 // `densityKgPerM3` are in scope, and leaves `sheetAreas`, `weights`,
-// `bandUsed`, `shapeInferred`, `unsized`, `outsideBands`, `areaDifference` and
-// `areaChecked` behind.
+// `bandUsed`, `shapeInferred`, `unsized`, `outsideBands`, `areaDifference`,
+// `areaChecked` and `flexDuct` behind.
 //
 // READ ONLY. Opens no transaction and needs none.
 //
@@ -14,6 +14,10 @@
 // is asked first: it states Round, Rectangular or Oval outright. The parameter
 // pattern is only the fallback for a duct with no readable type, and every one
 // that needed it is named, because that is where this goes wrong.
+//
+// FLEX DUCT IS NOT SHEET METAL (version 2). It is a round thing with a diameter
+// and a length, so version 1 gave it a gauge band and a weight in steel. It is
+// listed in `flexDuct` and has no area and no weight here.
 //
 // AN OVAL PERIMETER HAS NO CLOSED FORM.
 //
@@ -39,6 +43,7 @@ var bandUsed = new Dictionary<ElementId, string>();
 var shapeInferred = new List<ElementId>();
 var unsized = new List<ElementId>();
 var outsideBands = new List<ElementId>();
+var flexDuct = new List<ElementId>();
 double areaDifference = 0;
 int areaChecked = 0;
 
@@ -59,6 +64,7 @@ double revitArea = 0;
 foreach (var element in elements)
 {
     if (element == null) continue;
+    if (element is FlexDuct) { flexDuct.Add(element.Id); continue; }
 
     double width = 0, height = 0, diameter = 0, length = 0;
     try

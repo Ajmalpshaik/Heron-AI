@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-VIE-013
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,9 +9,15 @@ semantic-identity: "what view does this section mark actually open"
 kind: action
 domain: revit.views
 capability: REPORT_VIEW_REFERENCES
-version: 1
+version: 2
 source: OFFICIAL
 risk: READ
+
+# VERSION 2 (2026-12-26) - A FAILED READ IS NOT 'REFERENCES NOTHING'. A mark
+# Revit would not read, or whose view this document does not give, was listed
+# beside the elements that are no reference at all, and a sheet number that
+# would not be read as 'not on a sheet'. Each is now in `notRead`.
+# FRAGMENT-ISSUES row 5b-2340, issue #2122.
 
 purpose: >
   For each section mark, callout bubble or elevation mark, reports WHICH VIEW
@@ -56,6 +62,19 @@ contract:
       # Handed in and not a view reference at all - a duct is not a section
       # mark. A count of what could not be answered about.
       role: accounting
+    - name: notRead
+      # What Revit would not read, each with the element's id and Revit's own
+      # words - which view a mark references, that view itself, its name, or
+      # whether it is on a sheet. Never in `referencesNothing` or `notOnASheet`.
+      type: IList<string>
+      role: accounting
+
+proof-held: >
+  the proof below is version 1's and is kept as the record. Version 2 moved the
+  C#: a mark that would not be read is in `notRead`, not in `referencesNothing`.
+  It is DRAFT until version 1's cases are run again in Revit on version 2 -
+  above all that an element that is no reference still lands in
+  `referencesNothing` - FRAGMENT-ISSUES row 5b-2340, issue #2122 (D-30).
 
 proof:
   date: '2026-09-08'

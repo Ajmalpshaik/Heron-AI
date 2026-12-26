@@ -1,4 +1,10 @@
 positive:
+  # Version 3, 2026-12-26. NOT RUN. Version 2 printed 1 and 0.
+  - given: a global of kind Yes/No that is ticked, and one that is not
+    expect: >
+      Yes and No, as Manage, Global Parameters shows a tick or none - and a
+      global of kind Integer at 1 still reads 1
+
   - given: an architectural model with "Corridor Width" driving eight dimensions
     expect: >
       that parameter named, its value in mm as well as feet, and the count of
@@ -21,6 +27,11 @@ positive:
       difference between an input and an output
 
 negative:
+  - given: a global parameter whose labelled dimensions Revit will not give (version 3)
+    expect: >
+      its line says which dimensions it drives could not be read. "Attached to no
+      dimension, so editing it moves nothing" is the failure
+
   - given: a FAMILY document, or a project template that disallows them
     expect: >
       allowed false and the reason said plainly. THIS IS THE FIRST CASE TO RUN.

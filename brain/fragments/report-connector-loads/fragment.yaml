@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-SYS-030
 heron-step: 14
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,9 +9,15 @@ semantic-identity: "the engineering values Revit's system calculation actually r
 kind: action
 domain: revit.mep
 capability: REPORT_CONNECTOR_LOADS
-version: 1
+version: 2
 source: OFFICIAL
 risk: READ
+
+# VERSION 2 (2026-12-26) - EVERY FIGURE HAS ITS UNIT BESIDE IT. `loads` holds
+# Revit's internal numbers - a flow in cubic feet a second - and nothing said
+# so. It is unchanged; `figures` is the same reading in words, flow and
+# pressure in the project's own units. FRAGMENT-ISSUES row 5b-2340, issue
+# #2122.
 
 purpose: >
   Reads what each element's connectors are CARRYING - assigned flow, demand,
@@ -50,8 +56,16 @@ contract:
       type: IList<Element>
   provides:
     - name: loads
+      # Revit's INTERNAL units, with no conversion: flow and demand in ft3/s,
+      # pressure drop in kg/(ft.s2). `figures` is the same with units said.
       role: result
       type: IDictionary<ElementId, IDictionary<string, double>>
+    - name: figures
+      # The reading of `loads` in words, one line per element, a unit beside
+      # every figure: "connector 0: Flow 25.0 L/s (0.882867 ft3/s in Revit's own
+      # units), ...". What a person is shown; `loads` is for a calculation.
+      role: result
+      type: IDictionary<ElementId, string>
     - name: unset
       # Connectors carrying a zero that IS a hole in the model - a fixture
       # nobody gave a demand to. The half of the split this fragment exists to
@@ -69,6 +83,13 @@ contract:
       # other half of the split, and never a finding (D-52).
       role: accounting
       type: IList<ElementId>
+
+proof-held: >
+  the proof below is version 1's and is kept as the record. Version 2 moved the
+  C#: `figures` gives every value with its unit beside it. It is DRAFT until
+  version 1's cases are run again in Revit on version 2, and one figure is read
+  against the Properties palette - FRAGMENT-ISSUES row 5b-2340, issue #2122
+  (D-30).
 
 proof:
   date: '2026-09-07'

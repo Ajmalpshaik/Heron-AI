@@ -476,7 +476,7 @@ purpose: |
        wait in NEEDS-CHECKING Group DU (FRAGMENT-ISSUES 5b-449).
   3. A COLOUR ON A TYPE WITH NO LAYERS - a mullion, a fin, a panel: the
      material those elements use swapped for the one made in item 1.
-     -> REPORT_MATERIAL_TAKEOFF (PROVEN), its `materials`, on one of them -
+     -> REPORT_MATERIAL_TAKEOFF (DRAFT), its `materials`, on one of them -
         read the name first; then REPLACE_MATERIAL (DRAFT), handed those
         elements, with findMaterial= that name exactly and replaceMaterial=
         the new one.

@@ -1,5 +1,6 @@
 // NOT STANDALONE. Assumes `doc` and `views` are in scope; leaves `findings`,
-// `controlledParameters`, `withTemplate` and `withoutTemplate` behind.
+// `controlledParameters`, `withTemplate`, `withoutTemplate` and
+// `templatesNotRead` behind.
 //
 // READS ONLY. No transaction, nothing changed.
 //
@@ -18,6 +19,12 @@
 // ElementId gives the same display name Revit shows in Properties, on every
 // release, with no reflection.
 //
+// WHAT IT LEAVES FREE NOT READ IS NOT "HOLDS EVERYTHING" (version 2). Held is
+// what a template can control less what it leaves free, so when Revit will not
+// give the second list the first is not an answer. It is said to be not read and
+// counted in `templatesNotRead`. And a setting Revit gives no name for is still
+// in the number, and said to have none.
+//
 // A TEMPLATE PASSED IN DIRECTLY IS ANSWERED, NOT REFUSED. "What does this
 // template control" is the same question one step earlier.
 
@@ -25,6 +32,7 @@ var findings = new List<string>();
 var controlledParameters = new List<string>();
 var withTemplate = 0;
 var withoutTemplate = 0;
+var templatesNotRead = 0;
 
 // The template's parameter ids named off its own parameter set. Nothing here
 // converts an id to a number.
@@ -64,6 +72,15 @@ Func<View, ICollection<ElementId>, List<string>> nameThem = (owner, ids) =>
     return names;
 };
 
+// The names, and how many have none. The number beside them counts both.
+Func<List<string>, int, string> said = (names, all) =>
+{
+    var text = string.Join(", ", names.ToArray());
+    var unnamed = all - names.Count;
+    if (unnamed <= 0) return text;
+    return text + (names.Count == 0 ? "" : ", and ") + unnamed + " that Revit gives no name for";
+};
+
 // Both halves of one template, read once. Called for a template passed in
 // directly and for the template a view is following.
 Action<View, string> describeTemplate = (template, prefix) =>
@@ -75,10 +92,18 @@ Action<View, string> describeTemplate = (template, prefix) =>
     {
         findings.Add(string.Format("{0}the template '{1}' will not say what it can control: {2}",
             prefix, template.Name, ex.Message));
+        templatesNotRead++;
         return;
     }
     try { notIncluded = template.GetNonControlledTemplateParameterIds(); }
-    catch (Exception) { notIncluded = new List<ElementId>(); }
+    catch (Exception ex)
+    {
+        findings.Add(string.Format("{0}which settings '{1}' HOLDS COULD NOT BE READ: {2}. It can control {3} "
+            + "setting(s), and Revit would not say which of them it leaves free", prefix, template.Name,
+            ex.Message, mayControl.Count));
+        templatesNotRead++;
+        return;
+    }
 
     var excluded = new HashSet<ElementId>(notIncluded ?? new List<ElementId>());
     var locked = new List<ElementId>();
@@ -89,6 +114,7 @@ Action<View, string> describeTemplate = (template, prefix) =>
 
     var lockedNames = nameThem(template, locked);
     var freeNames = nameThem(template, notIncluded);
+    var freeCount = notIncluded == null ? 0 : notIncluded.Count;
 
     foreach (var name in lockedNames)
     {
@@ -96,13 +122,13 @@ Action<View, string> describeTemplate = (template, prefix) =>
     }
 
     findings.Add(string.Format("{0}'{1}' HOLDS {2} setting(s): {3}", prefix, template.Name,
-        lockedNames.Count,
-        lockedNames.Count == 0 ? "none - it is applied and controls nothing"
-                               : string.Join(", ", lockedNames.ToArray())));
+        locked.Count,
+        locked.Count == 0 ? "none - it is applied and controls nothing"
+                               : said(lockedNames, locked.Count)));
     findings.Add(string.Format("{0}'{1}' LEAVES FREE {2} setting(s): {3}", prefix, template.Name,
-        freeNames.Count,
-        freeNames.Count == 0 ? "none - everything it can control, it controls"
-                             : string.Join(", ", freeNames.ToArray())));
+        freeCount,
+        freeCount == 0 ? "none - everything it can control, it controls"
+                             : said(freeNames, freeCount)));
 };
 
 foreach (var view in views)

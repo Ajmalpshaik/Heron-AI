@@ -7,6 +7,13 @@
 # it instead (second_route).
 
 positive:
+  - given: a model where a category filter counts more flex ducts than the dashboard (version 6)
+    expect: >
+      the Flex Ducts row keeps its count, and noExtent's Flex Ducts row is the
+      difference - 85 and 19 where FILTER_ELEMENTS_BY_CATEGORY says 104 - with a
+      line in findings saying so. If the two do not add up to the filter's count,
+      something else leaves them out and issue #2150 is still open
+
   - given: >
       a project open and in front - Snowdon Towers Sample HVAC.rvt, a fresh
       copy - nothing selected, with Project1 (a second, unrelated project) open
@@ -144,6 +151,11 @@ positive:
       them among the elements on no level. Version 4 counted them on no level
 
 negative:
+  - given: a model where every counted category's elements have an extent (version 6)
+    expect: >
+      noExtent [] and no "Not in those numbers" line - materials and systems,
+      which have none by nature, are not reported as left out
+
   # VERSION 4 - no subcategory to name.
   - given: >
       a new project from the default template holding one wall and no model

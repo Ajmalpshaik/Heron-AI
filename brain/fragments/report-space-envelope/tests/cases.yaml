@@ -3,6 +3,10 @@
 # office, "heron ai bulding", 15 Spaces, 5 zones). Every case reads only.
 
 positive:
+  - given: a Space numbered 101 and named Office (version 3)
+    expect: >
+      a finding about it says "Space 101 Office" - the number once. takeoffJson still gives its name as Revit does, "Office 101", which the loads read
+
   - given: the L-shaped office with 15 MEP Spaces, nothing selected
     expect: >
       spaces 15; takeoffJson is format 1 with 15 Spaces. A corner office has

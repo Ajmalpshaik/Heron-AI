@@ -1,5 +1,5 @@
-// NOT STANDALONE. Assumes `doc` is in scope; leaves `findings`, `globalCount`
-// and `allowed` behind.
+// NOT STANDALONE. Assumes `doc` is in scope; leaves `findings`, `globalCount`,
+// `allowed` and `notRead` behind.
 //
 // READ ONLY. Opens no transaction and needs none.
 //
@@ -19,9 +19,15 @@
 // number as feet and millimetres, so a 45 degree angle read "0.7854 ft (239.4
 // mm)" and a plain number 5 read "5 ft (1524 mm)". A length reads as before; any
 // other number is formatted by Revit in the project's units for what it is.
+//
+// A YES/NO SAYS YES OR NO, AND A READ THAT FAILED SAYS SO (version 3). Revit keeps
+// a Yes/No as 1 or 0, and that is what was printed. And a failed look at what a
+// parameter drives read as "drives 0 dimension(s) ... editing it moves nothing",
+// which invites an edit that moves the model.
 
 var findings = new List<string>();
 var globalCount = 0;
+var notRead = new List<string>();
 
 var allowed = GlobalParametersManager.AreGlobalParametersAllowed(doc);
 
@@ -43,7 +49,12 @@ else
     foreach (var id in ids)
     {
         var parameter = doc.GetElement(id) as GlobalParameter;
-        if (parameter == null) continue;
+        if (parameter == null)
+        {
+            notRead.Add(string.Format("global parameter id {0}", id));
+            findings.Add(string.Format("id {0}: Revit lists a global parameter and will not give it - NOT READ", id));
+            continue;
+        }
 
         var value = "(unreadable)";
         try
@@ -82,7 +93,21 @@ else
                         : shown;
             }
             else if (asString != null) value = "\"" + asString.Value + "\"";
-            else if (asInt != null) value = asInt.Value.ToString();
+            else if (asInt != null)
+            {
+                value = asInt.Value.ToString();
+                try
+                {
+                    var definition = parameter.GetDefinition();
+#if REVIT2020 || REVIT2021
+                    var isYesNo = definition.ParameterType == ParameterType.YesNo;
+#else
+                    var isYesNo = definition.GetDataType() == SpecTypeId.Boolean.YesNo;
+#endif
+                    if (isYesNo) value = asInt.Value != 0 ? "Yes" : "No";
+                }
+                catch { value += " (a whole number, or a Yes/No held as 1 or 0 - which could not be read)"; }
+            }
             else if (asId != null)
             {
                 var pointed = doc.GetElement(asId.Value);
@@ -90,6 +115,7 @@ else
             }
         }
         catch { }
+        if (value == "(unreadable)") notRead.Add(string.Format("the value of '{0}'", parameter.Name));
 
         var how = "typed in";
         try
@@ -104,15 +130,28 @@ else
                 how = string.IsNullOrEmpty(formula) ? "driven by a formula" : "= " + formula;
             }
         }
-        catch { }
+        catch
+        {
+            how = "whether it is typed in, a formula or reporting COULD NOT BE READ";
+            notRead.Add(string.Format("how '{0}' is set", parameter.Name));
+        }
 
         var drives = 0;
+        var drivesWhy = "";
         try
         {
             var labelled = parameter.GetLabeledDimensions();
             if (labelled != null) drives = labelled.Count;
         }
-        catch { }
+        catch (Exception ex) { drivesWhy = ex.Message.Length == 0 ? "no reason given" : ex.Message; }
+
+        if (drivesWhy.Length > 0)
+        {
+            notRead.Add(string.Format("what '{0}' drives", parameter.Name));
+            findings.Add(string.Format("'{0}' = {1}  - {2}  - which dimensions it drives COULD NOT BE READ ({3}), so "
+                + "editing it may move the model", parameter.Name, value, how, drivesWhy));
+            continue;
+        }
 
         findings.Add(string.Format("'{0}' = {1}  - {2}  - drives {3} dimension(s){4}",
             parameter.Name, value, how, drives,
