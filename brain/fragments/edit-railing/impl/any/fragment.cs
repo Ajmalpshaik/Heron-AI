@@ -75,8 +75,10 @@ if (refusal == null)
         if (railing == null) { if (element != null) lines.Add(element.Id + ": not a railing."); continue; }
         var done = new List<string>();
         var wrong = new List<string>();
-        // VERSION 2 (row 5b-2341): one railing is edited whole or not at all.
-        // Version 1 kept what had been set before Revit refused the next step.
+        // VERSION 2 (row 5b-2341): when Revit stops with an error part-way, what was
+        // set on this railing before it is taken back; version 1 kept it. A part
+        // Revit says beforehand it will not take - a path, a host, a reset - is
+        // still left out and named, and the other parts are kept, as before.
         using (var attempt = new SubTransaction(doc))
         {
         attempt.Start();

@@ -81,8 +81,9 @@ else if (newName == "" && topRail == null && handrail == null && side == "" && t
 
 if (refusal == null)
 {
-    // VERSION 4 (row 5b-2341): all of it or none of it. Version 3 kept what had
-    // been set before Revit refused the next value - a half-changed type, or a copy.
+    // VERSION 4 (row 5b-2341): when Revit stops with an error, what was set before
+    // it is taken back; version 3 kept it - a half-changed type, or a copy. A value
+    // Revit took and that reads back otherwise is still kept and said, as before.
     using (var attempt = new SubTransaction(doc))
     {
     attempt.Start();

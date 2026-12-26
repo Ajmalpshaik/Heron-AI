@@ -1,6 +1,6 @@
 // NOT STANDALONE. Assumes `doc`, `view`, `elements`, `measureTo` and
 // `offsetMm` are in scope, and leaves `created`, `values`, `disagreed`,
-// `notRectangular`, `noReference`, `notARoom` and `problem` behind.
+// `notRectangular`, `noReference`, `notARoom`, `problem` and `refusedWhy` behind.
 //
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16). A plan of rooms, one undo.
 //
@@ -48,6 +48,7 @@ string mode = (measureTo ?? "").Trim().ToLowerInvariant();
 bool wantCentre = mode == "centre" || mode == "center";
 bool wantOutside = mode == "outside";
 string problem = null;
+var refusedWhy = "";
 bool knownMode = wantCentre || wantOutside || mode == "inside" || mode == "finish" || mode == "";
 if (!knownMode) problem = "\"" + measureTo + "\" is not inside, outside or centre, so NOTHING WAS DIMENSIONED.";
 
@@ -229,7 +230,7 @@ foreach (var element in elements)
         }
         catch (Exception ex)
         {
-            if (problem == null) problem = "Revit would not dimension at least one room, the first being " + room.Id + ": " + ex.Message;
+            refusedWhy += (refusedWhy == "" ? "" : "  ||  ") + room.Id + ": Revit would not dimension it - " + ex.Message;
         }
 
         if (dimension == null) { noneThere(); return; }

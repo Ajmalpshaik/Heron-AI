@@ -13,9 +13,10 @@ version: 2
 source: OFFICIAL
 risk: MODIFY
 
-# VERSION 2 (2026-12-26) - One railing is edited whole or not at all: when Revit
-# refuses a step, what was already set on that railing is taken back. Version 1
-# left it (row 5b-2341).
+# VERSION 2 (2026-12-26) - When Revit stops with an error part-way, what was
+# already set on that railing is taken back; version 1 left it (row 5b-2341). A
+# path, host or reset Revit says beforehand it will not take is still left out
+# and named in `report`, with the other parts kept, as in version 1.
 
 # WHY IT IS BUILT THIS WAY - comments, not `purpose`, because `purpose` is
 # searched and long text pulls other sentences here.

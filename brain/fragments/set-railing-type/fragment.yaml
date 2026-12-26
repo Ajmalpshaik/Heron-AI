@@ -13,9 +13,10 @@ version: 4
 source: OFFICIAL
 risk: MODIFY
 
-# VERSION 4 (2026-12-26) - All of it or none of it: when Revit refuses one
-# value, what was set before it, and the copy made for `duplicateAs`, are taken
-# back. Version 3 left them (row 5b-2341).
+# VERSION 4 (2026-12-26) - When Revit stops with an error on one value, what was
+# set before it, and the copy made for `duplicateAs`, are taken back; version 3
+# left them (row 5b-2341). A value Revit took and that reads back otherwise is
+# still kept and said to be NOT AS ASKED, as in version 3.
 
 # WHY IT IS BUILT THIS WAY - comments, not `purpose`, because `purpose` is
 # searched and long text pulls other sentences here.

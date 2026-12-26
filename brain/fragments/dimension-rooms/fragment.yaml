@@ -15,8 +15,9 @@ risk: MODIFY
 
 # VERSION 2 (2026-12-26) - A word that is not inside, outside or centre is
 # refused; version 1 measured inside for any of them. "finish" and an empty
-# value still mean inside. `problem` is new and carries Revit's reason too, and
-# a room is named once in `noReference` (row 5b-2341).
+# value still mean inside. `problem` is new and says so; `refusedWhy` is new and
+# gives Revit's reason for a room it would not dimension. A room is named once
+# in `noReference` (row 5b-2341).
 
 purpose: >
   Draws real Revit dimensions across each room - its overall width and depth,
@@ -105,9 +106,13 @@ contract:
       role: accounting
       type: IList<ElementId>
     - name: problem
-      # VERSION 2. Why a room, or the whole call, was not dimensioned: a word
-      # that is not inside, outside or centre, or Revit's own reason. Null when
-      # nothing stopped it (D-52).
+      # VERSION 2. That `measureTo` is not inside, outside or centre, so nothing
+      # was dimensioned. Null when the word is known (D-52).
+      role: accounting
+      type: string
+    - name: refusedWhy
+      # VERSION 2. Room by room, Revit's own reason for a dimension it would
+      # not make - "  ||  " between them. Empty when there is none (D-52).
       role: accounting
       type: string
 

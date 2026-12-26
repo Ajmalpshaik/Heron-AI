@@ -102,7 +102,7 @@ RULES = {
     "replace-material": (3, ["layersChanged += took;", "sameMaterial"], ["layersChanged += touched;"], []),
     "set-element-phase": (2, ["refusedWhy", "ex.Message"], [], ["refusedWhy"]),
     "add-datum-leaders": (2, ["no bubble shown at either end"], [], []),
-    "dimension-rooms": (2, ["knownMode", "mode == \"finish\""], [], ["problem"]),
+    "dimension-rooms": (2, ["knownMode", "mode == \"finish\"", "refusedWhy +="], [], ["problem", "refusedWhy"]),
 }
 
 for name in sorted(RULES):

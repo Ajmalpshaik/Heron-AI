@@ -57,6 +57,12 @@ negative:
       nothing dimensioned and `problem` saying it is not inside, outside or centre.
       Version 1 drew the inside sizes. NOT RUN
 
+  - given: >
+      version 2 (row 5b-2341) - two rooms and a view Revit will not dimension one of them in
+    expect: >
+      the other room dimensioned, the first in `noReference`, and Revit's reason beside
+      its id in `refusedWhy`. `problem` empty, because the call was not stopped. NOT RUN
+
 second_route:
   - >
     measure the same room in Revit with the Measure tool, or read its area and
