@@ -19,7 +19,7 @@ Every issue has a ready prompt that points here. Its kind is in its title: **Fix
 
 **A REVIT RUN issue** - on the owner's Windows PC, with the [`fragment-proving`](../../.claude/skills/fragment-proving/SKILL.md) skill:
 
-4. Bring the checkout up to date with `main` and run `python tools/heron-ready.py`, so Revit loads the current add-in. Read the NEEDS-CHECKING item the row names. Run the check through Heron's own tools on a **scratch copy** of a model - never a live project - with a positive case and a negative case; the owner presses Keep or Discard. Ask the owner before signing anything in his name.
+4. Bring the checkout up to date with `main` and run `python tools/heron-ready.py`: it says which add-in build each Revit has, and it installs none. Where that build is older than the checkout, ask the owner to close Revit, then update it with `HeronInstaller.exe`, or `tools/setup.ps1` when building from source. Read the NEEDS-CHECKING item the row names. Run the check through Heron's own tools on a **scratch copy** of a model - never a live project - with a positive case and a negative case; the owner presses Keep or Discard. Ask the owner before signing anything in his name.
 5. Write what came back into the row and its NEEDS-CHECKING item - Revit release, model, date. Passed: the state begins `CLOSED <date> - run on Revit <release>, <model>`, keeping everything after `Was:`, and the row is ticked. Failed: the row keeps `MOVED TO ISSUE #N` and says what failed.
 
 **A DECISION issue** - the owner answers in the issue's comments, one line a row:

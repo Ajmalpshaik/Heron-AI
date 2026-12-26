@@ -120,7 +120,8 @@ Heron starts with Changes, Admin and Publish **off**, so it only reads. When you
 | **Companion** | The Companion page, which shows what the chat is doing |
 | **Remember my switches** | Off until you turn it on. Then Heron keeps Changes, Admin, Publish and Ask to Delete as you leave them - one set for every Revit on this PC - and brings them back when you press **Heron** on the ribbon to connect. Press it before you ask a chat for anything: once a chat has worked in that Revit, nothing comes back there and you set them again in Settings |
 
-Every change is **one entry in Revit's Undo list** - Ctrl+Z takes the whole of it back. Heron never
+Every change is **one entry in Revit's Undo list** - Ctrl+Z takes the whole of it back.
+Revit may not bring back a deleted view, type or family; Heron says so in that reply. Heron never
 saves, syncs or exports on its own. More: [What keeps the model safe](safety.md).
 
 ---

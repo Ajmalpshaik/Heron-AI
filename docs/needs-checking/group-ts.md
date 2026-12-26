@@ -24,7 +24,7 @@ a scratch copy - never a working model.
 
 | ID | Do this | Pass looks like |
 |---|---|---|
-| **TS1** | **The row is gone.** Open Heron > AI Bridge > Settings | Six rows: Changes, Admin, Publish, Ask to Keep, Ask to Delete, Companion - no *Save before unproven tools*. The Settings button's tooltip names the same six |
+| **TS1** | **The row is gone.** Open Heron > AI Bridge > Settings | Seven rows: Changes, Admin, Publish, Ask to Keep, Ask to Delete, Companion, Remember my switches (since [PR #2245](https://github.com/Ajmalpshaik/Heron-AI/pull/2245)) - no *Save before unproven tools*. The Settings button's tooltip names the same seven |
 | **TS2** | **No save asked, by `try-once`.** On a scratch copy with unsaved changes, `try-once` an unproven MODIFY tool | It runs behind its own Keep or Discard box - no `ask_needs_saved_model` refusal; Heron's log has *"Running an unproven tool on '...' with unsaved changes."*. Discard leaves the copy as it was |
 | **TS3** | **Negative: the other refusals stand.** The same `try-once` with that copy NOT the model in front | Refused `ask_needs_model_in_front`, nothing run |
 

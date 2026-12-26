@@ -178,6 +178,7 @@ You type; Claude Code asks Heron which tool fits; Heron runs it inside Revit in 
 
 Heron only reads until **Changes** is on ([D-19](docs/DECISIONS.md)). Revit asks **Keep or Discard**
 first while **Ask to Keep** is on ([D-126](docs/DECISIONS.md)), and Ctrl+Z takes the whole change back.
+One exception: Revit may not bring back a deleted view, type or family, and Heron says so in that reply.
 A tool's status - `DRAFT` or `PROVEN` - is a label and changes none of this
 ([D-249](docs/decisions/D-249.md)).
 → [What keeps the model safe](docs/guide/safety.md)

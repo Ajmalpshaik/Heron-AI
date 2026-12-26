@@ -2070,3 +2070,7 @@ Step 6 is finished, and not before. At that point:
 ## Group UB - a dry run that deletes views, types or families leaves them in the model (D-252) - BUILT, NOT RUN IN REVIT (2026-12-23)
 
 **Its own file:** [`needs-checking/group-ub.md`](needs-checking/group-ub.md)
+
+## Group UC - everything the 2026-12-26 round changed that a real Revit must show, most dangerous first - BUILT, NOT RUN IN REVIT (2026-12-26)
+
+**Its own file:** [`needs-checking/group-uc.md`](needs-checking/group-uc.md)
