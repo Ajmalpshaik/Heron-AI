@@ -18,6 +18,14 @@ positive:
       Level -1800 mm; in a section it has not moved - the same answer version 3
       gave, because the parameters it writes are its own
 
+  - given: >
+      VERSION 5 (issue #2186) - a floor on Level 1 (0) with Height Offset From Level
+      150, newLevel Level 2 (3000)
+    expect: >
+      moved 1, refused empty, refusedWhy empty. Level reads Level 2 and Height Offset
+      From Level -2850, and in a section the floor has not moved. Version 4 refused it
+      with no reason. NOT RUN
+
 negative:
   - given: the same duct with the offset left at 2800 instead of recomputed
     expect: >
@@ -138,6 +146,15 @@ negative:
       first parameter get_Parameter returned - here an "Offset from Host" whose
       Set says true and keeps nothing - so its answer depended on parameters
       the element does not carry
+
+  - given: >
+      VERSION 5 (issue #2186) - a floor inside a model group, and a hosted sprinkler or
+      work plane-based family, newLevel Level 2
+    expect: >
+      both in `refused`, nothing on either changed, and `refusedWhy` names each id with
+      its reason - no level that can be written for the floor in the group, Schedule
+      Level only for the family. An id in `refused` with no sentence is the failure. NOT
+      RUN
 
 second_route:
   - A spot elevation on the element before and after; and a schedule grouped by Level for the data side

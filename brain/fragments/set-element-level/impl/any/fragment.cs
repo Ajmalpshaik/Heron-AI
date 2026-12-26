@@ -1,7 +1,7 @@
 // NOT STANDALONE. Assumes `doc`, `elements`, `newLevel`, `topLevelId`,
 // `keepWallBase` and `allowUnconnectedToBecomeBound` are in scope; leaves
 // `moved`, `alreadyThere`, `heightChanged`, `refused`, `unconnectedTop`,
-// `notAWall`, `notApplicable`, `problem` and `columnReport` behind.
+// `notAWall`, `notApplicable`, `problem`, `columnReport` and `refusedWhy` behind.
 //
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16).
 //
@@ -89,6 +89,21 @@
 //   rule, row 5b-335). An offset that does not read back as written is not
 //   taken: what was written is put back and the element refused. A wall is
 //   read as version 3 read it.
+//
+// VERSION 5 (issue #2186) - A FLOOR, AND A REASON FOR EVERY REFUSAL.
+//
+//   A floor keeps its level in Level and its height in Height Offset From
+//   Level, and neither was in the lists below, so every floor was refused. Its
+//   own pair is used for a floor alone, never mixed with another kind's, and
+//   the same read-back and put-back apply. COPY_ELEMENTS writes the same pair.
+//
+//   Most refusals added an id to `refused` and said nothing. `refusedWhy` now
+//   says why, one sentence per reason with the ids it is about.
+//
+//   Heights are read as `ProjectElevation`. `Elevation` follows each level
+//   type's Elevation Base, so between a level measured from the Project Base
+//   Point and one from the Survey Point the difference was not the real one,
+//   and the element moved while the read-back said it had not.
 
 var moved = 0;
 var alreadyThere = 0;
@@ -99,6 +114,18 @@ var notAWall = new List<ElementId>();
 string notApplicable = null;
 string problem = null;
 var columnReport = "";
+var refusedWhy = "";
+
+// One sentence per reason, with the ids it is about: forty floors refused for
+// one reason are one line, not forty.
+var whyInOrder = new List<string>();
+var whyIds = new Dictionary<string, List<string>>();
+Action<Element, string> refuse = (element, why) =>
+{
+    refused.Add(element.Id);
+    if (!whyIds.ContainsKey(why)) { whyIds[why] = new List<string>(); whyInOrder.Add(why); }
+    whyIds[why].Add(element.Id.ToString());
+};
 
 var levelParameters = new BuiltInParameter[]
 {
@@ -113,6 +140,10 @@ var offsetParameters = new BuiltInParameter[]
     BuiltInParameter.INSTANCE_FREE_HOST_OFFSET_PARAM,
 };
 
+// VERSION 5 (issue #2186): a floor's own Level and Height Offset From Level.
+var floorLevel = new BuiltInParameter[] { BuiltInParameter.LEVEL_PARAM };
+var floorOffset = new BuiltInParameter[] { BuiltInParameter.FLOOR_HEIGHTABOVELEVEL_PARAM };
+
 // Within a tenth of a millimetre, in internal feet: far below anything a
 // modeller can draw and far above rounding noise.
 const double SameHeight = 0.0003;
@@ -125,11 +156,11 @@ if (newLevel == null || (wantTop && newTop == null))
 {
     // A level that is not a level fails every element identically. Refused
     // once, by name, rather than forty identical rows in a report.
-    foreach (var element in elements) if (element != null) refused.Add(element.Id);
     problem = newLevel == null
         ? "No level was given, so NOTHING WAS CHANGED."
         : "The top level given is not a level, so NOTHING WAS CHANGED - it would fail every wall "
           + "the same way. Name a level for the walls' tops, or none to leave them alone.";
+    foreach (var element in elements) if (element != null) refuse(element, problem);
 }
 else
 {
@@ -159,7 +190,7 @@ else
     {
         if (id == null || id == ElementId.InvalidElementId) return 0;
         var level = doc.GetElement(id) as Level;
-        return level == null ? 0 : level.Elevation;
+        return level == null ? 0 : level.ProjectElevation;
     };
 
     // VERSION 4 (row 5b-342): what the element really carries, read off its
@@ -208,6 +239,8 @@ else
     };
 
     var wallsWithNothingAsked = 0;
+    Func<Element, string> kindOf = element =>
+        element.Category == null ? element.GetType().Name : element.Category.Name;
 
     foreach (var element in elements)
     {
@@ -247,7 +280,8 @@ else
                             || baseOffset == null || baseOffset.IsReadOnly))
                 || (doTop && (topConstraint == null || topConstraint.IsReadOnly)))
             {
-                refused.Add(wall.Id);
+                refuse(wall, "Revit holds the wall's base or top constraint read-only - inside a group, or "
+                    + "a wall whose level is set by something else. Nothing on it was changed");
                 continue;
             }
 
@@ -262,6 +296,7 @@ else
             var wasTopOffset = topOffsetWasWritable ? wasTopOffsetParameter.AsDouble() : 0;
 
             bool baseWritten = false, topWritten = false, failed = false;
+            string wallError = null;
 
             if (doBase)
             {
@@ -270,9 +305,9 @@ else
                     baseWritten = true;
                     baseConstraint.Set(newLevel.Id);
                     // Re-solve so the wall stays where it was.
-                    baseOffset.Set(was[0] - newLevel.Elevation);
+                    baseOffset.Set(was[0] - newLevel.ProjectElevation);
                 }
-                catch { failed = true; }
+                catch (Exception notTaken) { failed = true; wallError = notTaken.Message; }
             }
 
             if (doTop && !failed)
@@ -293,10 +328,14 @@ else
                     topConstraint.Set(topLevelId);
 
                     var topOffset = wall.get_Parameter(BuiltInParameter.WALL_TOP_OFFSET);
-                    if (topOffset == null || topOffset.IsReadOnly) failed = true;
-                    else topOffset.Set(was[1] - newTop.Elevation);
+                    if (topOffset == null || topOffset.IsReadOnly)
+                    {
+                        failed = true;
+                        wallError = "its Top Offset is read-only once the top level is set";
+                    }
+                    else topOffset.Set(was[1] - newTop.ProjectElevation);
                 }
-                catch { failed = true; }
+                catch (Exception notTaken) { failed = true; wallError = notTaken.Message; }
             }
 
             if (failed)
@@ -322,7 +361,7 @@ else
                     try { baseConstraint.Set(wasBaseId); } catch { }
                     try { baseOffset.Set(wasBaseOffset); } catch { }
                 }
-                refused.Add(wall.Id);
+                refuse(wall, "Revit would not take it - " + wallError + ". What was written was put back");
                 if (wallMoved(wall, was)) heightChanged.Add(wall.Id);
                 continue;
             }
@@ -414,7 +453,7 @@ else
             }
             if (attachedTo != null)
             {
-                refused.Add(element.Id);
+                refuse(element, attachedTo + ". Nothing on it was changed");
                 say(attachedTo + ". Nothing on it was changed");
                 continue;
             }
@@ -422,7 +461,7 @@ else
             if ((columnDoBase && (columnBase.IsReadOnly || baseOffsetParameter == null || baseOffsetParameter.IsReadOnly))
                 || (columnDoTop && (columnTop.IsReadOnly || topOffsetParameter == null || topOffsetParameter.IsReadOnly)))
             {
-                refused.Add(element.Id);
+                refuse(element, "Revit holds the level or offset it would need as read-only. Nothing on it was changed");
                 say("Revit holds the level or offset it would need as read-only. Nothing on it was changed");
                 continue;
             }
@@ -435,7 +474,7 @@ else
             // old top, or a top set below an old base, is a column Revit may
             // refuse. Each offset is re-solved at once, so the column does not
             // move between the two.
-            var topFirst = columnDoTop && newTop != null && newTop.Elevation > elevationOf(wasTopLevel);
+            var topFirst = columnDoTop && newTop != null && newTop.ProjectElevation > elevationOf(wasTopLevel);
             for (var step = 0; step < 2 && !columnFailed; step++)
             {
                 var doingTop = topFirst ? step == 0 : step == 1;
@@ -445,13 +484,13 @@ else
                     {
                         columnTopWritten = true;
                         columnTop.Set(topLevelId);
-                        topOffsetParameter.Set(wasColumnTop - newTop.Elevation);
+                        topOffsetParameter.Set(wasColumnTop - newTop.ProjectElevation);
                     }
                     else if (!doingTop && columnDoBase)
                     {
                         columnBaseWritten = true;
                         columnBase.Set(newLevel.Id);
-                        baseOffsetParameter.Set(wasColumnBase - newLevel.Elevation);
+                        baseOffsetParameter.Set(wasColumnBase - newLevel.ProjectElevation);
                     }
                 }
                 catch (Exception notTaken)
@@ -481,7 +520,7 @@ else
                     try { columnBase.Set(wasBaseLevel); } catch { }
                     try { baseOffsetParameter.Set(wasColumnBaseOffset); } catch { }
                 }
-                refused.Add(element.Id);
+                refuse(element, "Revit would not take it - " + columnError + ". What was written was put back");
                 if (columnMoved()) heightChanged.Add(element.Id);
                 say("Revit would not take it - " + columnError + ". What was written was put back");
                 continue;
@@ -513,9 +552,12 @@ else
         // a level - a writable one that holds none is passed over and the next
         // asked; if none holds a level, the first writable one is kept, so the
         // element is refused below as on no level, as version 3 refused it.
+        // VERSION 5 (issue #2186): a floor has a pair of its own, and only that
+        // pair is asked for it - its Level with any other offset is a jump.
+        bool isFloor = element is Floor;
         Parameter levelParameter = null;
         Parameter levelParameterEmpty = null;
-        foreach (var which in levelParameters)
+        foreach (var which in isFloor ? floorLevel : levelParameters)
         {
             var candidate = ownOne(own, which);
             if (candidate == null || candidate.IsReadOnly) continue;
@@ -541,21 +583,26 @@ else
         // really drop by it, while the arithmetic read-back below said moved.
         // Version 3 refused such an element by accident, off an empty phantom
         // Level; version 4 refuses it on purpose, and writes nothing.
-        if (levelParameter != null)
+        if (levelParameter != null && !isFloor)
         {
             var levelDefinition = levelParameter.Definition as InternalDefinition;
             if (levelDefinition == null
                 || (levelDefinition.BuiltInParameter != BuiltInParameter.RBS_START_LEVEL_PARAM
                     && levelDefinition.BuiltInParameter != BuiltInParameter.FAMILY_LEVEL_PARAM))
             {
-                refused.Add(element.Id);
+                refuse(element, "its only level is its Schedule Level, which holds no height - it sits on a "
+                    + "work plane or a host, and its offset is measured from that. Changing the Schedule "
+                    + "Level in Properties changes schedules only and moves nothing");
                 continue;
             }
         }
 
         if (levelParameter == null)
         {
-            refused.Add(element.Id);
+            refuse(element, string.Format("{0}: it has no level of its own that can be written - it takes "
+                + "its level from a host, Revit holds it read-only (inside a group), or it is a kind this "
+                + "does not do. This does walls, columns, floors, ducts, pipes and other MEP runs, and "
+                + "family instances placed on a level", kindOf(element)));
             continue;
         }
 
@@ -569,12 +616,13 @@ else
         var oldLevel = element.Document.GetElement(oldLevelId) as Level;
         if (oldLevel == null)
         {
-            refused.Add(element.Id);
+            refuse(element, kindOf(element) + ": it is on no level now, so there is no height to hold. Give "
+                + "it a level in Properties first");
             continue;
         }
 
         Parameter offsetParameter = null;
-        foreach (var which in offsetParameters)
+        foreach (var which in isFloor ? floorOffset : offsetParameters)
         {
             // VERSION 4 (row 5b-342): its OWN offset only. get_Parameter
             // answered a diffuser on a level's plane with an "Offset from
@@ -590,25 +638,27 @@ else
         {
             // No offset to correct means no way to hold the height. Refused rather
             // than changing the level and letting it jump.
-            refused.Add(element.Id);
+            refuse(element, kindOf(element) + ": it has no height offset that can be written, so its height "
+                + "could not be held and it would jump by the difference between the levels");
             continue;
         }
 
         var oldOffset = offsetParameter.AsDouble();
-        var wasAbsolute = oldLevel.Elevation + oldOffset;
+        var wasAbsolute = oldLevel.ProjectElevation + oldOffset;
 
         bool took = true;
+        string notTook = null;
         try
         {
             levelParameter.Set(newLevel.Id);
-            offsetParameter.Set(wasAbsolute - newLevel.Elevation);
+            offsetParameter.Set(wasAbsolute - newLevel.ProjectElevation);
         }
-        catch (Exception) { took = false; }
+        catch (Exception notTaken) { took = false; notTook = notTaken.Message; }
 
         if (took && levelParameter.AsElementId() != newLevel.Id) took = false;
         // VERSION 4 (row 5b-342): a Set that says true and keeps nothing is not
         // a write - the offset must read back as written.
-        if (took && Math.Abs(offsetParameter.AsDouble() - (wasAbsolute - newLevel.Elevation)) > SameHeight)
+        if (took && Math.Abs(offsetParameter.AsDouble() - (wasAbsolute - newLevel.ProjectElevation)) > SameHeight)
             took = false;
 
         if (!took)
@@ -619,11 +669,13 @@ else
             // element by the difference between the two levels.
             try { if (levelParameter.AsElementId() != oldLevelId) levelParameter.Set(oldLevelId); } catch { }
             try { offsetParameter.Set(oldOffset); } catch { }
-            refused.Add(element.Id);
+            refuse(element, kindOf(element) + ": " + (notTook == null
+                ? "Revit took the write and kept the old level or offset, so the change did not happen"
+                : "Revit would not take it - " + notTook) + ". What was written was put back");
 
             var nowLevel = element.Document.GetElement(levelParameter.AsElementId()) as Level;
             if (nowLevel == null
-                || Math.Abs(nowLevel.Elevation + offsetParameter.AsDouble() - wasAbsolute) > SameHeight)
+                || Math.Abs(nowLevel.ProjectElevation + offsetParameter.AsDouble() - wasAbsolute) > SameHeight)
                 heightChanged.Add(element.Id);
             continue;
         }
@@ -631,7 +683,7 @@ else
         moved++;
 
         // The check this fragment is for.
-        var nowAbsolute = newLevel.Elevation + offsetParameter.AsDouble();
+        var nowAbsolute = newLevel.ProjectElevation + offsetParameter.AsDouble();
         if (Math.Abs(nowAbsolute - wasAbsolute) > SameHeight) heightChanged.Add(element.Id);
     }
 
@@ -650,4 +702,13 @@ else
         problem = string.Format("{0} wall(s) or column(s) were left alone: the base was kept and no "
             + "top level was given, so nothing was asked of them.", wallsWithNothingAsked);
     }
+}
+
+// VERSION 5 (issue #2186): why, for everything in `refused`.
+foreach (var why in whyInOrder)
+{
+    var ids = whyIds[why];
+    refusedWhy += (refusedWhy.Length == 0 ? "" : "  ||  ")
+        + ids.Count + " element(s) [" + string.Join(", ", ids.Take(10))
+        + (ids.Count > 10 ? " and " + (ids.Count - 10) + " more" : "") + "] - " + why;
 }
