@@ -5326,9 +5326,9 @@ async def exercise_why(module):
             # ISSUE #2263: assumed off, and what can have brought it back since
             # (D-253). The words of the line that says whose word it was, not
             # of the reason above it.
-            check("brings them back with the Heron button and Remember my switches on"
+            check("brings them back as they were left with the Heron button"
                   in " ".join(unheard.split()),
-                  "and that the Heron button may have brought them back since (D-253)")
+                  "and that the Heron button may have brought them back since (D-253, D-254)")
         finally:
             heard.pop(4242, None)
             switches()

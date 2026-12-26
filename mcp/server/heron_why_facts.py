@@ -188,7 +188,7 @@ def _why_switches_line(facts):
         return ("%s - assumed, not said: no Revit of this release has told this chat's "
                 "revit_health what it holds. Each Revit holds them in memory, off "
                 "whenever it starts (D-166) until the modeller turns them on, or brings "
-                "them back with the Heron button and Remember my switches on (D-253); "
+                "them back as they were left with the Heron button (D-253, D-254); "
                 "revit_health asks it" % named)
     who = "Revit %s (session %s)" % (heard["release"], heard["pid"])
     return ("%s - as %s said it holds them, when revit_health asked it %s; held in "

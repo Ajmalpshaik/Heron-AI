@@ -911,8 +911,8 @@ namespace Heron.Bridge
                     // AND WHETHER REVIT SHOWS ITS DELETE BOX AND A DRAFT'S
                     // KEEP OR DISCARD - the Ask to Delete switch (D-197), held
                     // in this Revit's memory, on at every start - and off again
-                    // if the modeller left it off with Remember my switches on
-                    // and pressed Heron (D-253). Said so a chat
+                    // if the modeller left it off and pressed Heron (D-253,
+                    // D-254). Said so a chat
                     // knows before a delete that Revit will NOT ask, and asks
                     // the modeller in words first (Article 7). Said, never
                     // set, never decided by - as askToKeep above. Optional.

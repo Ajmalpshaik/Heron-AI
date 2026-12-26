@@ -355,7 +355,7 @@ def in_revit_words(cap, rows=None, release=None, how=None, no_revit_here=False,
                    (session 4242)" - as revit_health last heard it (Q-70);
                    None when no Revit has said, and they were judged off, the
                    way every Revit starts. They are held in Revit's memory
-                   (D-166), and what *Remember my switches* saves (D-253) is
+                   (D-166), and what Heron saves of them (D-253, D-254) is
                    sealed and never read here, so there is no other word
     """
     name = cap.name
@@ -420,9 +420,9 @@ def in_revit_words(cap, rows=None, release=None, how=None, no_revit_here=False,
                   "change, so if it answers differently now, Revit is right."
                   % said_by if said_by else
                   "No Revit has told this chat which way it is set, so it is "
-                  "taken as off, the way every Revit starts. With Remember my "
-                  "switches on, a press of the Heron button may have brought it "
-                  "back; revit_health asks Revit what it holds, and if Revit "
+                  "taken as off, the way every Revit starts. Your own "
+                  "press of the Heron button may have brought it back since, as "
+                  "you left it; revit_health asks Revit what it holds, and if Revit "
                   "answers differently, Revit is right.")
         return ("%s %s, which needs %s on, and %s is off - so Heron refuses it "
                 "before anything reaches Revit."

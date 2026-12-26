@@ -218,8 +218,8 @@ def in_revit_words():
           "and names no settings file (D-166) - found %r" % (plain[1][:120],))
     # ISSUE #2263: off is how it STARTS. A press of the Heron button can have
     # brought it back since (D-253), with nobody having opened Settings.
-    check("Remember my switches" in plain[1] and "press of the Heron button" in plain[1]
-          and "Remember my switches" not in heard[1],
+    check("press of the Heron button" in plain[1] and "Remember my switches" not in plain[1]
+          and "press of the Heron button" not in heard[1],
           "and that a press of the Heron button may have brought it back - said only of a guess")
 
 

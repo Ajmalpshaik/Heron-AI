@@ -44,8 +44,8 @@ INSTALLS NOTHING - pulling a runtime onto a machine unasked is what a careful
 user and a corporate laptop are both right to refuse (Q-39) - so a missing
 package is named with its command. It never touches a Revit setting: Changes,
 Admin and Publish are the owner's switches in Heron's Settings window, held in
-Revit's memory and off whenever Revit starts (D-166) - with *Remember my
-switches* on, his press of the Heron button brings them back (D-253) - so this
+Revit's memory and off whenever Revit starts (D-166), until his press of the
+Heron button brings them back as he left them (D-253, D-254) - so this
 cannot read them and says so; Ask to Keep it only reads from heron.config.
 
 THE STORE IS BUILT ONLY WHERE A CHAT'S OWN START-UP WOULD BUILD IT - a private
@@ -702,9 +702,9 @@ def revit_side():
           "Admin and")
     print("         Publish start off every time Revit starts; turn on what the job "
           "needs before")
-    print("         you ask - a refusal costs a turn. With Remember my switches on, "
-          "pressing")
-    print("         Heron brings them back as you left them, if no chat has worked in "
+    print("         you ask - a refusal costs a turn. Pressing Heron on the "
+          "ribbon")
+    print("         brings them back as you left them, if no chat has worked in "
           "that Revit yet.")
 
 

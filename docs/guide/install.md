@@ -169,6 +169,10 @@ Your Heron settings and history stay.
 every Revit year Heron is in and asks; then it takes the add-in out of each one, removes Heron's folder and
 the Claude Code entry it added. Your own Heron settings and history (`%USERPROFILE%\.heron`) stay.
 
+**So do your saved switches.** Install Heron again and your first press of **Heron** on the ribbon brings Changes,
+Admin, Publish and Ask to Delete back as you left them. If you want none of that, turn Changes, Admin and Publish
+off and Ask to Delete on before you uninstall.
+
 - **It says *"Close Claude first"*.** Claude keeps its settings in use, so Heron's entry can only come out
   while Claude is closed. Close it and uninstall again; nothing was changed. If you cannot close it, run
   `claude mcp remove heron -s user` in a terminal, then uninstall.

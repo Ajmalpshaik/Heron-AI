@@ -200,8 +200,9 @@ def assess(live=None, starting=None, mismatched=None, config_problems=None,
     else:
         components.append(Component(
             "write gate", HEALTHY,
-            "held in each Revit, off whenever it starts, and only the modeller turns it on - "
-            "Heron's Settings in Revit shows which way it is (D-166); no connected Revit said"))
+            "held in each Revit, off whenever it starts, and only the modeller turns it on, or "
+            "brings it back as he left it with the Heron button (D-253, D-254) - Heron's "
+            "Settings in Revit shows which way it is (D-166); no connected Revit said"))
 
     return Health(components)
 
@@ -381,8 +382,9 @@ def ask_to_delete_line(asks):
 # NOT CHANGES, ADMIN OR PUBLISH. Q-70 first stated those three here, on a line
 # printed under every Revit as read from the file it named, and compared the
 # chat's copy of them with Revit's. Since D-166 (2026-11-16) Revit holds them
-# in memory, set only in Heron's Settings and off whenever it starts, and no
-# file decides them - so switches_line above states them, from Revit's own
+# in memory, set only in Heron's Settings and off whenever it starts, until
+# the modeller's press of the Heron button brings them back (D-253, D-254), and
+# no line in heron.config decides them - so switches_line above states them, from Revit's own
 # word, no message about them names the file, and nothing here compares or
 # mentions them. What is left in the file - Ask to Keep, the Companion, the
 # waiting times - is what this compares, and with one file there is nothing
