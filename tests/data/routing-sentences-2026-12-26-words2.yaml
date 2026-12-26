@@ -321,3 +321,13 @@ groups:
     expect: want READ_SPACE_LOADS
   - say: count the doors on each level
     expect: neutral
+- group: 'stays: lines that may be taken off a card'
+  sentences:
+  - say: tie the room tops to level 2
+    expect: want SET_ROOM_LIMITS
+  - say: tie the tops of these rooms to level 4
+    expect: want SET_ROOM_LIMITS
+  - say: delete this parameter even though it labels a dimension
+    expect: want DELETE_FAMILY_PARAMETERS
+  - say: remove the label from the dimension and delete the parameter
+    expect: want DELETE_FAMILY_PARAMETERS
