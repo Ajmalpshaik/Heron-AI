@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-RM-028
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,9 +9,14 @@ semantic-identity: "find the rooms that are not enclosed or were never placed"
 kind: filter
 domain: revit.selection
 capability: SELECT_UNENCLOSED_ROOMS
-version: 3
+version: 4
 source: OFFICIAL
 risk: READ
+
+# VERSION 4 (2026-12-26) - NOT READ IS NOT A FAULT. FRAGMENT-ISSUES row 5b-2342,
+# issue #2122: a room whose area or place Revit would not give came back as never
+# placed, and people delete those. It is in `notRead` now and said; a link that
+# would not open, or stopped giving its rooms, is said too.
 
 purpose: >
   Sweeps the model for Rooms and MEP Spaces that are not doing their job -
@@ -115,6 +120,21 @@ contract:
       # up in THIS model (FRAGMENT-ISSUES row 75).
       role: accounting
       type: IList<string>
+    - name: notRead
+      # VERSION 4. Swept, and Revit would not give their area or their place -
+      # in neither fault list, and they may belong in one (D-64).
+      role: accounting
+      type: IList<ElementId>
+    - name: findings
+      # VERSION 4. One sentence naming the ones in `notRead`. Empty when every
+      # room, space and area asked for was read.
+      type: IList<string>
+
+proof-held: >
+  the proof below is version 3's and is kept as the record. Version 4 keeps a
+  room Revit would not read out of the two fault lists, so its C# moved. It is
+  DRAFT until version 3's cases are run again in Revit on version 4 -
+  FRAGMENT-ISSUES row 5b-2342, issue #2122 (D-30).
 
 proof:
   date: '2026-10-18'
