@@ -31,6 +31,17 @@
 //
 //   AN END THAT WOULD MOVE FURTHER THAN ASKED. The guard against a typed ratio.
 //
+// AN UNKNOWN WORD IS NEVER TAKEN AS "low" (version 2, row 5b-2341). Version 1 held
+// the lower end for any word it did not know, so "downstream" or a typing slip
+// moved the wrong end with nothing said. The four words are asked for, and
+// anything else stops the run before a pipe is touched. So does a ratio that is
+// not above 0 - a negative one falls the other way - and a limit that is not a
+// number, which no move is ever past. An empty value is still "low", and is said.
+//
+// A RUN THAT DID NOT LAND IS PUT BACK. Each run is written in a SubTransaction,
+// and one that is refused, or does not read back where it was sent, is as it was
+// before - never left part-way with the word "refused" beside it.
+//
 // EVERY WRITE IS READ BACK. Revit has more than one way to accept a write and
 // do nothing with it - a constraint, a pinned neighbour, a group - and every
 // one of them returns normally. The end is re-measured against where it was
@@ -51,7 +62,33 @@ var refused = new List<string>();
 var mmPerFoot = 304.8;
 var maxEndMove = maxEndMoveMm / mmPerFoot;
 var shortest = doc.Application.ShortCurveTolerance;
-var anchor = (anchorEnd ?? "low").Trim().ToLower();
+var anchor = (anchorEnd ?? "").Trim().ToLowerInvariant();
+
+// ---- What was asked, before anything is touched -----------------------------
+var asked = true;
+if (anchor.Length == 0)
+{
+    anchor = "low";
+    findings.Add("No end to hold was named, so the lower end of each run was held");
+}
+else if (anchor != "start" && anchor != "end" && anchor != "low" && anchor != "high")
+{
+    refused.Add(string.Format("'{0}' is not an end to hold - it is start, end, low or high. "
+        + "NOTHING WAS SLOPED", anchorEnd));
+    asked = false;
+}
+if (!(slopeRatio > 0) || double.IsInfinity(slopeRatio))
+{
+    refused.Add(string.Format("A fall of 1 in {0} cannot be set - the ratio is a number above 0, "
+        + "100 for 1 in 100. NOTHING WAS SLOPED", slopeRatio));
+    asked = false;
+}
+if (double.IsNaN(maxEndMoveMm))
+{
+    refused.Add("The limit on how far an end may move is not a number, so it would stop nothing. "
+        + "NOTHING WAS SLOPED");
+    asked = false;
+}
 
 // A run's connectors live in a different place depending on what it is.
 Func<Element, ConnectorManager> managerOf = e =>
@@ -84,6 +121,7 @@ Func<Element, XYZ, bool> endIsConnected = (e, point) =>
 
 foreach (var element in elements)
 {
+    if (!asked) break;
     if (element == null) continue;
 
     if (element.GroupId != null && element.GroupId != ElementId.InvalidElementId)
@@ -150,15 +188,20 @@ foreach (var element in elements)
 
     var target = new XYZ(movingEnd.X, movingEnd.Y, targetZ);
 
+    // Put back whole when the write is refused or does not land (version 2).
+    var step = new SubTransaction(doc);
     try
     {
+        step.Start();
         location.Curve = Line.CreateBound(fixedEnd, target);
 
         // READ IT BACK. This is the whole fragment.
         var after = (element.Location as LocationCurve);
         if (after == null || after.Curve == null)
         {
-            refused.Add(string.Format("{0}: lost its curve after the write", element.Id));
+            step.RollBack();
+            refused.Add(string.Format("{0}: lost its curve after the write, so it was put back as it was",
+                element.Id));
             continue;
         }
 
@@ -166,13 +209,16 @@ foreach (var element in elements)
                            after.Curve.GetEndPoint(1).DistanceTo(target));
         if (off * mmPerFoot > 1.0)
         {
+            step.RollBack();
             refused.Add(string.Format(
                 "{0}: the write was accepted and the run did NOT move - still {1:0} mm from where it "
-                + "was sent. A constraint, a group or a pinned neighbour is holding it",
+                + "was sent, so it was put back as it was. A constraint, a group or a pinned neighbour "
+                + "is holding it",
                 element.Id, off * mmPerFoot));
             continue;
         }
 
+        step.Commit();
         sloped++;
 
         // Revit's own report of the result, rendered its way. Read, never
@@ -187,6 +233,10 @@ foreach (var element in elements)
     }
     catch (Exception ex)
     {
+        if (step.HasStarted() && !step.HasEnded())
+        {
+            try { step.RollBack(); } catch (Exception) { }
+        }
         refused.Add(string.Format("{0}: {1}", element.Id, ex.Message));
     }
 }
