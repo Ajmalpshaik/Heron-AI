@@ -1,7 +1,15 @@
 // NOT STANDALONE. Assumes `doc`, `systemNameContains` and `includeLinks` are in
 // scope; leaves `findings`, `systemsCalculated`, `uncalculated`,
-// `criticalPathTotals`, `linksSearched`, `linkedMatches` and `skippedSections`
-// behind.
+// `criticalPathTotals`, `linksSearched`, `linkedMatches`, `skippedSections` and
+// `systemsNotRead` behind.
+//
+// VERSION 4 (2026-12-26, FRAGMENT-ISSUES row 5b-2340) - A READ THAT FAILED IS NOT
+// A ZERO. A section Revit gave but whose figures it would not was a row of
+// zeros, and its loss was missing from the total with nothing said: it is now
+// counted with the sections not read. A system whose section count could not be
+// read was called UNCALCULATED: it is now in `systemsNotRead`. And a critical
+// path that could not be read is said, not shown as a loss of 0. The same in a
+// link. Nothing changes in an answer where everything was read.
 //
 // VERSION 3 (2026-11-24, D-64, row 5b-1909, work-note item WN-7 of issue
 // #1005) - A SECTION THAT WILL NOT READ IS COUNTED. Version 2 passed over a
@@ -49,6 +57,8 @@ var criticalPathTotals = new List<string>();
 // VERSION 3 (D-64): host-model sections passed over because Revit would not
 // give them.
 var skippedSections = 0;
+// VERSION 4: systems whose section count Revit would not give, named.
+var systemsNotRead = new List<string>();
 
 // ---- D-59: which links, only when asked for --------------------------------
 
@@ -56,6 +66,7 @@ var linksSearched = 0;
 var linkedMatches = new List<string>();
 var linkedTotal = 0;
 var nestedLinks = 0;
+var nestedNotRead = 0;
 
 // One entry per link FILE, keyed by link type - a file placed twice is one
 // model placed twice, and counting placements would report a job with four
@@ -92,7 +103,7 @@ if (includeLinks)
             nestedLinks += new FilteredElementCollector(linked)
                 .OfClass(typeof(RevitLinkInstance)).GetElementCount();
         }
-        catch (Exception) { }
+        catch (Exception) { nestedNotRead++; }
     }
 }
 
@@ -127,7 +138,12 @@ foreach (var system in systems)
 
     var sectionCount = 0;
     try { sectionCount = mech != null ? mech.SectionsCount : (pipe != null ? pipe.SectionsCount : 0); }
-    catch (Exception) { sectionCount = 0; }
+    catch (Exception ex)
+    {
+        systemsNotRead.Add(string.Format("'{0}' - NOT READ. Revit would not say how many sections it has: {1}. "
+            + "That is not the same as uncalculated, and not no pressure loss", name, ex.Message));
+        continue;
+    }
 
     if (sectionCount == 0)
     {
@@ -140,6 +156,7 @@ foreach (var system in systems)
 
     // The critical path, as section NUMBERS.
     var criticalNumbers = new HashSet<int>();
+    var criticalWhy = "";
     try
     {
         var path = mech != null
@@ -147,7 +164,7 @@ foreach (var system in systems)
             : pipe.GetCriticalPathSectionNumbers();
         if (path != null) foreach (var n in path) criticalNumbers.Add(n);
     }
-    catch (Exception) { }
+    catch (Exception ex) { criticalWhy = ex.Message.Length == 0 ? "no reason given" : ex.Message; }
 
     findings.Add(string.Format("'{0}' - {1} section(s):", name, sectionCount));
 
@@ -181,7 +198,7 @@ foreach (var system in systems)
             loss = section.TotalPressureLoss;
             friction = section.Friction;
         }
-        catch (Exception) { }
+        catch (Exception) { unreadHere++; continue; }
 
         var onCritical = criticalNumbers.Contains(number);
         if (onCritical) { criticalLoss += loss; criticalSeen++; }
@@ -193,9 +210,13 @@ foreach (var system in systems)
     }
 
     // Critical path first - it is what sizes the plant.
-    findings.Add(string.Format("    CRITICAL PATH: {0} section(s), total pressure loss {1:0.####} "
-        + "(Revit internal units, NOT converted). This is what the fan or pump has to overcome",
-        criticalSeen, criticalLoss));
+    if (criticalWhy.Length > 0)
+        findings.Add("    CRITICAL PATH: COULD NOT BE READ - " + criticalWhy + ". The rows below are this "
+            + "system's sections, with none marked");
+    else
+        findings.Add(string.Format("    CRITICAL PATH: {0} section(s), total pressure loss {1:0.####} "
+            + "(Revit internal units, NOT converted). This is what the fan or pump has to overcome",
+            criticalSeen, criticalLoss));
 
     // VERSION 3 (D-64): said only under a system that passed a section over.
     if (unreadHere > 0)
@@ -205,7 +226,7 @@ foreach (var system in systems)
             + "rows below nor the critical-path total above - that total may be short", unreadHere, sectionCount));
     }
 
-    if (criticalSeen == 0)
+    if (criticalSeen == 0 && criticalWhy.Length == 0)
     {
         findings.Add("    no critical path reported for this system - it is sectioned but Revit "
             + "names no index run, which usually means it is not fully connected end to end");
@@ -213,7 +234,10 @@ foreach (var system in systems)
 
     foreach (var row in rows) findings.Add(row);
 
-    criticalPathTotals.Add(string.Format("{0} = {1:0.####} (internal units)", name, criticalLoss));
+    criticalPathTotals.Add(criticalWhy.Length > 0
+        ? string.Format("{0} = NOT READ ({1})", name, criticalWhy)
+        : string.Format("{0} = {1:0.####} (internal units)", name, criticalLoss)
+            + (unreadHere == 0 ? "" : string.Format(" - may be short, {0} section(s) not read", unreadHere)));
     systemsCalculated++;
 }
 
@@ -223,10 +247,13 @@ if (uncalculated.Count > 0)
         + "find the break and CONNECT_OPEN_ENDS to close it", uncalculated.Count));
 }
 
-findings.Insert(0, string.Format("{0} system(s) with hydraulics calculated, {1} uncalculated. "
+findings.AddRange(systemsNotRead);
+
+findings.Insert(0, string.Format("{0} system(s) with hydraulics calculated, {1} uncalculated{2}. "
     + "Pressure and friction are in REVIT'S INTERNAL UNITS and are not converted - compare against "
     + "the system's own properties in Revit, where the same figures appear formatted",
-    systemsCalculated, uncalculated.Count));
+    systemsCalculated, uncalculated.Count,
+    systemsNotRead.Count == 0 ? "" : string.Format(", {0} that could not be read", systemsNotRead.Count)));
 
 // ---- D-59: the same read, in each link -------------------------------------
 
@@ -234,6 +261,7 @@ for (var i = 0; i < linkDocs.Count; i++)
 {
     var linked = linkDocs[i];
     var linkSystems = new List<MEPSystem>();
+    var linkListWhy = "";
     try
     {
         foreach (var element in new FilteredElementCollector(linked)
@@ -249,10 +277,11 @@ for (var i = 0; i < linkDocs.Count; i++)
             if (system != null) linkSystems.Add(system);
         }
     }
-    catch (Exception) { }
+    catch (Exception ex) { linkListWhy = ex.Message.Length == 0 ? "no reason given" : ex.Message; }
 
     var linkCalculated = 0;
     var linkUncalculated = 0;
+    var linkNotRead = 0;
     var rows = new List<string>();
     foreach (var system in linkSystems)
     {
@@ -265,40 +294,48 @@ for (var i = 0; i < linkDocs.Count; i++)
         var pipe = system as PipingSystem;
         var sectionCount = 0;
         try { sectionCount = mech != null ? mech.SectionsCount : (pipe != null ? pipe.SectionsCount : 0); }
-        catch (Exception) { sectionCount = 0; }
+        catch (Exception) { linkNotRead++; continue; }
         if (sectionCount == 0) { linkUncalculated++; continue; }
 
         var criticalNumbers = new HashSet<int>();
+        var criticalWhy = "";
         try
         {
             var path = mech != null ? mech.GetCriticalPathSectionNumbers() : pipe.GetCriticalPathSectionNumbers();
             if (path != null) foreach (var n in path) criticalNumbers.Add(n);
         }
-        catch (Exception) { }
+        catch (Exception ex) { criticalWhy = ex.Message.Length == 0 ? "no reason given" : ex.Message; }
 
         // BY INDEX, as above.
         var criticalLoss = 0.0;
+        var linkUnread = 0;
         for (var index = 0; index < sectionCount; index++)
         {
             try
             {
                 var section = mech != null ? mech.GetSectionByIndex(index) : pipe.GetSectionByIndex(index);
-                if (section != null && criticalNumbers.Contains(section.Number))
+                if (section == null) linkUnread++;
+                else if (criticalNumbers.Contains(section.Number))
                     criticalLoss += section.TotalPressureLoss;
             }
-            catch (Exception) { }
+            catch (Exception) { linkUnread++; }
         }
 
         linkCalculated++;
-        rows.Add(string.Format("  {0} - '{1}' critical path {2:0.####} (internal units){3}",
-            linked.Title, name, criticalLoss,
-            criticalNumbers.Count == 0 ? " - no critical path reported" : ""));
+        rows.Add(criticalWhy.Length > 0
+            ? string.Format("  {0} - '{1}' critical path NOT READ ({2})", linked.Title, name, criticalWhy)
+            : string.Format("  {0} - '{1}' critical path {2:0.####} (internal units){3}{4}",
+                linked.Title, name, criticalLoss,
+                criticalNumbers.Count == 0 ? " - no critical path reported" : "",
+                linkUnread == 0 ? "" : string.Format(" - may be short, {0} section(s) not read", linkUnread)));
     }
 
     linksSearched++;
     linkedTotal += linkCalculated;
-    linkedMatches.Add(string.Format("{0}: {1} system(s) calculated, {2} UNCALCULATED",
-        linked.Title, linkCalculated, linkUncalculated));
+    linkedMatches.Add(string.Format("{0}: {1} system(s) calculated, {2} UNCALCULATED{3}{4}",
+        linked.Title, linkCalculated, linkUncalculated,
+        linkNotRead == 0 ? "" : string.Format(", {0} that could not be read", linkNotRead),
+        linkListWhy.Length == 0 ? "" : " - its list of systems COULD NOT ALL BE READ: " + linkListWhy));
     linkedMatches.AddRange(rows);
 }
 
@@ -317,6 +354,10 @@ else
 if (includeLinks && nestedLinks > 0)
     linkedMatches.Add(string.Format("{0} link placement(s) nested inside those links were NOT "
         + "read", nestedLinks));
+
+if (nestedNotRead > 0)
+    linkedMatches.Add(string.Format("Links nested inside {0} of those links could not be counted, and were "
+        + "NOT read", nestedNotRead));
 
 if (linksSearched > 0)
     linkedMatches.Add("What a link holds is reported here as text only - nothing from a link "
