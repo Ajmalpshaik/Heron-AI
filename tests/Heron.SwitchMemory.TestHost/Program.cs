@@ -114,6 +114,20 @@ namespace Heron.SwitchMemory.TestHost
                     using (new FileStream(_file, FileMode.Open, FileAccess.Read, FileShare.None))
                         return Step(rest.Replace('/', ':'));
 
+                // Another Revit has it open to read, as Look does, while this one saves.
+                case "read":
+                    var old = File.ReadAllBytes(_file);
+                    using (var open = new FileStream(_file, FileMode.Open, FileAccess.Read,
+                                                     FileShare.ReadWrite | FileShare.Delete, 1))   // no buffer
+                    {
+                        var first = open.ReadByte();
+                        var pressed = Step(rest.Replace('/', ':'));
+                        var got = new MemoryStream();
+                        got.WriteByte((byte)first);
+                        open.CopyTo(got);
+                        return pressed + " | " + (got.ToArray().SequenceEqual(old) ? "read whole" : "read torn");
+                    }
+
                 // Two Revits at once: many presses, and somebody reading.
                 case "many":
                     return Many(int.Parse(rest));

@@ -252,6 +252,9 @@ def two_revits(pc, seal):
     check((first, pc.revit("saved")[0]) == ("Kept changes=on admin=off publish=off askToDelete=on",
                                             "Kept changes=on admin=on publish=off askToDelete=on"),
           seal + "the last press wins")
+    check(pc.revit("read:press/publish+", "saved") == ["- | read whole",
+                                                       "Kept changes=on admin=on publish=on askToDelete=on"],
+          seal + "one Revit saves while another is half through reading, and that one still reads the old file whole")
     writer = pc.start("connect", "many:80")
     check(pc.revit("remember:off") == ["-"], seal + "one Revit turns the row off while the other is saving")
     writer.communicate()
