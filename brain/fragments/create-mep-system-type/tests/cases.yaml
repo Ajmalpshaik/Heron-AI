@@ -9,6 +9,13 @@ positive:
     expect: it set, and appearing in system names and tags
 
 negative:
+  # VERSION 3, added 2026-12-26 (row 5b-2334). NOT RUN.
+  - given: >
+      a new type whose abbreviation another system type already has
+    expect: >
+      the type made, `refused` EMPTY, and `note` saying what it was copied from
+      AND that the abbreviation is another system type's too
+
   - given: copying a RETURN type to make a supply
     expect: >
       created, AND the classification reported with the warning that it cannot be
