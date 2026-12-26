@@ -151,7 +151,7 @@ earlier copy put back would open. So the hook refuses the write by the file's na
 Settings, which says what it does. The refusal sends the AI there, and never names the hatch.
 
 **A command that names the file in some other text is refused as well** - a commit message or a script typed
-into a shell heredoc, as this rule's own session found. Write such text with the editor.
+into a shell heredoc. The part of the command that carries it is no plain look. Write such text with the editor.
 
 **A tripwire, not a lock**, like the second rule, and with the same holes: a script written first and then run, a
 tool the matcher in `settings.json` does not name (Desktop Commander's `move_file` is one), a host that does not
