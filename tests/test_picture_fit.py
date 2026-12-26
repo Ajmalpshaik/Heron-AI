@@ -141,8 +141,18 @@ def wiring():
           "it passes over every category that is not a model one")
     check("HeronPicture.ReachesOut(" in reach and "CanBeHidden(view)" in reach,
           "HeronPicture decides what reaches out, and only what Revit can hide is hidden")
-    check(re.search(r"try\s*\{\s*view\.HideElements\(ids\);\s*\}\s*catch", reach) is not None,
-          "and a hide Revit refuses costs the hide, never the picture")
+    hide = NOTE.body_of(code, "static List<ElementId> Hide(")
+    check("Hide(view, ids)" in reach
+          and re.search(r"try\s*\{\s*view\.HideElements\(ids\);[^}]*\}\s*catch", hide) is not None
+          and re.search(r"foreach[^}]*try\s*\{\s*view\.HideElements\(new List<ElementId> \{ id \}\);"
+                        r"[^}]*\}\s*catch", hide) is not None,
+          "and a hide Revit refuses costs that one element, never the rest or the picture")
+    check("left.Add(still" in reach,
+          "one that reaches out and is still drawn is named (issue #2208)")
+    check(re.search(r"Margin\(Math\.Max\([^;]*doc\.IsFamilyDocument\)", elements) is not None
+          and "Margin(span, doc.IsFamilyDocument)" in NOTE.body_of(code, "static string OfRegion(")
+          and "HeronPicture.MarginMm(" in code,
+          "the space round the frame is HeronPicture's, and less in a family (issue #2208)")
 
     print("\n2b. row 5b-2245: an id that names no element is skipped and named")
     for name in ("OfElements", "OfRegion"):

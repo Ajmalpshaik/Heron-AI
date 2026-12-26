@@ -161,6 +161,18 @@ namespace Heron.Picture.TestHost
                   && !HeronPicture.ReachesOut(low, high, new[] { double.NaN, 1.0, 1.0 }, new[] { 50.0, 1.0, 1.0 }, tolerance),
                   "an extent not given, short, or not a number never reaches out - the element is left as it was");
 
+            // 3b. THE SPACE ROUND THE FRAME (issue #2208), in mm.
+            Check(HeronPicture.MarginMm(1000, false) == 304.8 && HeronPicture.MarginMm(3048, false) == 304.8
+                  && HeronPicture.MarginMm(20000, false) == 2000,
+                  "a project keeps a foot or a tenth, whichever is more - as it was");
+            Check(HeronPicture.MarginMm(100, true) == 10 && HeronPicture.MarginMm(780, true) == 78
+                  && HeronPicture.MarginMm(12, true) == 10,
+                  "a family keeps a tenth, and never less than 10 mm");
+            var reach = 100 + HeronPicture.MarginMm(100, true);
+            Check(HeronPicture.ReachesOut(new[] { -10.0, -10.0, -10.0 }, new[] { reach, reach, reach },
+                                          new[] { 0.0, 0.0, 90.0 }, new[] { 400.0, 100.0, 95.0 }, tolerance),
+                  "so a 400 mm plate beside a 100 mm bracket reaches out, where a foot held it whole");
+
             // 4. A SCALE FITTED TO THE FRAME (row 5b-2099). The field report's
             // 780 mm pump in its frame, a small bracket, a whole building.
             Check(HeronPicture.FitScale(1390) == 10,

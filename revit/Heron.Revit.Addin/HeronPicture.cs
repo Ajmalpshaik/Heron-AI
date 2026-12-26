@@ -197,6 +197,22 @@ namespace Heron.Revit.Addin
             return false;
         }
 
+        /// <summary>
+        /// The space left round a frame LONGESTMM long, in mm: a tenth of it,
+        /// and never less than one foot in a project or 10 mm in a family.
+        ///
+        /// A FAMILY'S PARTS ARE SMALL (issue #2208). With a foot on every side
+        /// round a 100 mm bracket, the frame was 710 mm and held the whole of a
+        /// small family - each other part wholly inside, so nothing reached out
+        /// and nothing was hidden, and the picture was the family and not the
+        /// parts asked for. A project's margin is as it was.
+        /// </summary>
+        internal static double MarginMm(double longestMm, bool family)
+        {
+            var least = family ? 10.0 : 304.8;
+            return Math.Max(least, 0.10 * longestMm);
+        }
+
         // ------------------------------------------------- row 5b-2099
 
         /// <summary>

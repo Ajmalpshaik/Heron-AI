@@ -125,12 +125,15 @@ namespace Heron.Revit.Addin
         private const int LargestPicture = 3750000;
 
         /// <summary>
-        /// The space round the elements, as a share of the box's longest side,
-        /// and never less than one foot (internal units). Without a margin the
-        /// section box cuts through the very faces the picture is meant to show.
+        /// The space round a frame LONGEST feet long, in feet. Without a margin
+        /// the section box cuts through the very faces the picture is meant to
+        /// show. HeronPicture decides, and is proved without Revit: at least a
+        /// foot in a project, far less in a family (issue #2208).
         /// </summary>
-        private const double MarginShare = 0.10;
-        private const double SmallestMargin = 1.0;
+        private static double Margin(double longest, bool family)
+        {
+            return HeronPicture.MarginMm(longest * MmPerFoot, family) / MmPerFoot;
+        }
 
         /// <summary>
         /// How far below the framed elements' top a floor, ceiling or roof may
@@ -457,7 +460,7 @@ namespace Heron.Revit.Addin
             // a section's takes the height in too, since it is drawn upright.
             var span = Math.Max(high.X - low.X, high.Y - low.Y);
             if (!plan) span = Math.Max(span, high.Z - low.Z);
-            var margin = Math.Max(SmallestMargin, MarginShare * span);
+            var margin = Margin(span, doc.IsFamilyDocument);
             var planName = view.Name;
             var fitScale = 0;
 
@@ -897,8 +900,8 @@ namespace Heron.Revit.Addin
                     + "Name an existing view instead. Nothing was pictured.");
             }
 
-            var margin = Math.Max(SmallestMargin, MarginShare * Math.Max(high.X - low.X,
-                                  Math.Max(high.Y - low.Y, high.Z - low.Z)));
+            var margin = Margin(Math.Max(high.X - low.X, Math.Max(high.Y - low.Y, high.Z - low.Z)),
+                                doc.IsFamilyDocument);
             var section = new BoundingBoxXYZ();
             section.Min = new XYZ(low.X - margin, low.Y - margin, low.Z - margin);
             section.Max = new XYZ(high.X + margin, high.Y + margin, high.Z + margin);
@@ -949,7 +952,7 @@ namespace Heron.Revit.Addin
                             // IN A FAMILY, WHAT REACHES OUT OF THE BOX (row
                             // 5b-1890): a context slab crossing it was the
                             // frame, not the parts asked for. Hidden and named.
-                            crossing = HideReachingOut(doc, view, section, framed);
+                            crossing = HideReachingOut(doc, view, section, framed, left);
                             if (crossing != null) doc.Regenerate();
                         }
 
@@ -1391,19 +1394,23 @@ namespace Heron.Revit.Addin
         ///
         /// FROM THE VIEW'S OWN COLLECTOR, crossed with the box, so an element
         /// the view does not show is never named. Connectors are Prepare's; a
-        /// category that is not a model one is hidden by category already. An
-        /// element Revit will not hide is passed over; a hide Revit refuses
-        /// costs the hide, never the picture, and names nothing.
+        /// category that is not a model one is hidden by category already.
+        ///
+        /// ONE REVIT WILL NOT HIDE COSTS ITSELF AND IS SAID (issue #2208). One
+        /// refused element used to leave every one of them in the picture, and
+        /// the answer said nothing - so the whole family came back under the
+        /// words for a few parts. The rest are hidden now, and each still drawn
+        /// is named in LEFT.
         /// </summary>
         private static string HideReachingOut(Document doc, View3D view, BoundingBoxXYZ section,
-                                              List<Element> framed)
+                                              List<Element> framed, List<string> left)
         {
             var inBox = new BoundingBoxIntersectsFilter(new Outline(section.Min, section.Max));
             var boxLow = new[] { section.Min.X, section.Min.Y, section.Min.Z };
             var boxHigh = new[] { section.Max.X, section.Max.Y, section.Max.Z };
 
             var ids = new List<ElementId>();
-            var named = new List<string>();
+            var names = new Dictionary<string, string>(StringComparer.Ordinal);
             foreach (var element in new FilteredElementCollector(doc, view.Id)
                          .WhereElementIsNotElementType().WherePasses(inBox))
             {
@@ -1422,17 +1429,54 @@ namespace Heron.Revit.Addin
                 if (!HeronPicture.ReachesOut(boxLow, boxHigh, new[] { low.X, low.Y, low.Z },
                                              new[] { high.X, high.Y, high.Z }, Touching))
                     continue;
-                if (!element.CanBeHidden(view)) continue;
 
-                ids.Add(element.Id);
-                named.Add(element.Id + " (" + (category == null ? "form" : category.Name) + ")");
+                names[element.Id.ToString()] = element.Id + " ("
+                    + (category == null ? "form" : category.Name) + ")";
+                if (element.CanBeHidden(view)) ids.Add(element.Id);
             }
-            if (ids.Count == 0) return null;
+            if (names.Count == 0) return null;
 
-            try { view.HideElements(ids); }
-            catch (Autodesk.Revit.Exceptions.ArgumentException) { return null; }
-            catch (Autodesk.Revit.Exceptions.InvalidOperationException) { return null; }
-            return string.Join("; ", named.ToArray());
+            var named = new List<string>();
+            foreach (var id in Hide(view, ids))
+            {
+                named.Add(names[id.ToString()]);
+                names.Remove(id.ToString());
+            }
+            foreach (var still in names.Values)
+                left.Add(still + " was not asked for and reaches out of the frame, but Revit would "
+                       + "not hide it, so the picture may show more than was asked for");
+            return named.Count == 0 ? null : string.Join("; ", named.ToArray());
+        }
+
+        /// <summary>
+        /// Hide IDS in VIEW - a view Heron made for this picture, never one of
+        /// the modeller's - and answer the ones hidden. In one call; Revit takes
+        /// or refuses a list whole, so a refused list is tried one by one, and
+        /// an element refused then costs itself, never the picture.
+        /// </summary>
+        private static List<ElementId> Hide(View view, List<ElementId> ids)
+        {
+            var hidden = new List<ElementId>();
+            if (ids.Count == 0) return hidden;
+            try
+            {
+                view.HideElements(ids);
+                return ids;
+            }
+            catch (Autodesk.Revit.Exceptions.ArgumentException) { }
+            catch (Autodesk.Revit.Exceptions.InvalidOperationException) { }
+
+            foreach (var id in ids)
+            {
+                try
+                {
+                    view.HideElements(new List<ElementId> { id });
+                    hidden.Add(id);
+                }
+                catch (Autodesk.Revit.Exceptions.ArgumentException) { }
+                catch (Autodesk.Revit.Exceptions.InvalidOperationException) { }
+            }
+            return hidden;
         }
 
         // -------------------------------------------------- the export itself
