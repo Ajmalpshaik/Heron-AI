@@ -741,6 +741,34 @@ def section_12(home):
     check(all((snapshot(where), git(where, "status", "--porcelain")) == states[where]
               for where in states),
           "every worktree's files and git status are what they were before the run")
+    # ISSUE #2198: every register file of every worktree was opened, 347 of a
+    # 388 second run. Counted, never timed: what is opened is what changed.
+    opened, real_open = [], open
+
+    def counting(path, *args, **kwargs):
+        opened.append(str(path).replace(os.sep, "/"))
+        return real_open(path, *args, **kwargs)
+    NI.open = counting
+    try:
+        again = ask(work, gh=FakeGh(missing=True))
+    finally:
+        del NI.open
+    under = lambda where: [path for path in opened if os.path.normcase(
+        os.path.realpath(path)).startswith(key(where) + os.sep)]
+    check(not under(pushed),
+          "a worktree with nothing changed has no register file opened (%d were)"
+          % len(under(pushed)))
+    check(sorted(os.path.basename(path) for path in under(spaced))
+          == ["NEEDS-CHECKING.md", "group-bd.md", "section-5b-rows-026-050.md"],
+          "and one with two files edited and one new has those three opened, no more: %d"
+          % len(under(spaced)))
+    check(again.get("registers") == regs, "and the answer is the same")
+    os.remove(os.path.join(other, *rows_file.split("/")))
+    got = ask(work, gh=FakeGh(missing=True))
+    check("5b-70" not in got.get("registers", {}).get("5b", {}).get("held_twice", {})
+          and "worktree " + by_path.get(key(other), {}).get("path", other)
+          not in got.get("registers", {}).get("5b", {}).get("holds", {}),
+          "a register file deleted from a worktree holds no row there")
     gh = FakeGh(out=pull_line(21, "claude/merging", git(work, "rev-parse", "origin/claude/merging"),
                               "acme/heron"))
     got = ask(work, gh=gh, github="acme/heron")
