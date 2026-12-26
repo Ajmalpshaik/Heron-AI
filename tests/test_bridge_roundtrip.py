@@ -507,6 +507,101 @@ def lease_held_while_waiting(pipe_name, host, failures):
         shutil.rmtree(scratch, ignore_errors=True)
 
 
+def a_long_job_never_holds_the_door(failures):
+    """
+    A NEWER CHAT IS SERVED WHILE A JOB RUNS, HOWEVER FAST THAT JOB'S REQUEST
+    CAME - row 5b-2293, its last cause.
+
+    The bridge served each connection from its own listening loop, up to the
+    first moment it had to wait. A request already there when the serving
+    began left nothing to wait for, so the whole job ran in that loop and
+    nobody else was served until it ended. In the check above the job was
+    waiting for chat B and chat B for the job, until the host's own life ran
+    out and its socket went: "Connection reset by peer", 2 runs in 1,389 on
+    the CI runners, each 45 s long.
+
+    HOW IT IS MADE TO HAPPEN: connections are queued with their requests
+    already written, so the bridge comes to each late. Tried several times,
+    because which of them it finds ready is the machine's to say. No clock is
+    judged but one generous wait: the newer chat must be answered BEFORE the
+    job is let go, which on the old code never came.
+    """
+    import shutil
+    import tempfile
+
+    print("A long job never keeps a newer chat waiting to be served (row 5b-2293):")
+    scratch = tempfile.mkdtemp(prefix="heron-roundtrip-door-")
+    proc, pipe_name, token = _started(REVIT_VERSION, "150")
+    tries, held = 25, 0
+    try:
+        if not pipe_name or not token:
+            failures.append("the host for the long-job check never reported its pipe")
+            return
+        host = HostLines(proc.stdout)
+        ping = (json.dumps({"op": "ping", "token": token}) + "\n").encode("utf-8")
+        for turn in range(tries):
+            let_go = os.path.join(scratch, "answered-%d" % turn)
+            mark = host.mark()
+            opened, answers = [], []
+            try:
+                for _ in range(3):
+                    quick = connect(pipe_name)
+                    opened.append(quick)
+                    try:
+                        quick.write(ping)
+                    except OSError:
+                        pass                    # already displaced by the next: not the point here
+                job = connect(pipe_name)
+                opened.append(job)
+                job.write((json.dumps({"op": "test_awaiting_modeller", "ms": "60000",
+                                       "until": let_go, "token": token,
+                                       "client": CLIENT}) + "\n").encode("utf-8"))
+                if not host.wait_for("test_awaiting_modeller: holding", mark):
+                    failures.append("the host never said the long job had started")
+                    return
+
+                def newer():
+                    try:
+                        chat = connect(pipe_name)
+                        opened.append(chat)
+                        chat.write(ping)
+                        answers.append(_read_answer(chat))
+                    except Exception as exc:                # noqa: BLE001 - said below
+                        answers.append("%s: %s" % (type(exc).__name__, exc))
+
+                asking = threading.Thread(target=newer)
+                asking.daemon = True
+                asking.start()
+                asking.join(6.0)
+                served = bool(answers) and isinstance(answers[0], dict) and answers[0].get("ok")
+                open(let_go, "w").close()                   # only now may the job end
+                asking.join(10.0)
+                if not served:
+                    held += 1
+                    break
+            finally:
+                if not os.path.exists(let_go):
+                    open(let_go, "w").close()
+                for one in opened:
+                    try:
+                        one.close()
+                    except OSError:
+                        pass
+        if held:
+            failures.append("while a long job ran, a newer chat was not served until it ended "
+                            "(try %d of %d)" % (turn + 1, tries))
+        else:
+            print("  PASS  the newer chat was answered before the job ended, %d times of %d"
+                  % (tries, tries))
+    finally:
+        proc.terminate()
+        try:
+            proc.wait(timeout=5)
+        except Exception:
+            proc.kill()
+        shutil.rmtree(scratch, ignore_errors=True)
+
+
 def ask_to_keep_said(failures):
     """
     `info` says what the owner's Ask to Keep switch is, read at the moment of
@@ -1092,7 +1187,13 @@ def main():
         too_large_is_refused(pipe_name, failures)
 
     except Exception as exc:
-        failures.append("%s: %s" % (type(exc).__name__, exc))
+        # WHERE, NOT ONLY WHAT: "Connection reset by peer" alone named none of
+        # the forty checks, and the cause was looked for in the wrong one.
+        import traceback
+        where = [step for step in traceback.extract_tb(exc.__traceback__)
+                 if os.path.basename(step[0]) == os.path.basename(__file__)]
+        failures.append("%s: %s (at line %s)" % (
+            type(exc).__name__, exc, ", ".join(str(step[1]) for step in where) or "not known"))
     finally:
         if handle:
             try:
@@ -1170,6 +1271,8 @@ def main():
         except Exception:
             cycled.kill()
 
+    a_long_job_never_holds_the_door(failures)
+    print()
     ask_to_keep_said(failures)
 
     print()

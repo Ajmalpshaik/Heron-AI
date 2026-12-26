@@ -5,13 +5,13 @@ on:
 permissions:
   contents: read
 jobs:
-  stress:
+  door:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        hog: [0, 2, 6]
+        bridge: [old, new]
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v7
@@ -20,6 +20,8 @@ jobs:
         with: {dotnet-version: '10.0.x'}
       - run: python -m pip install --quiet pyyaml
       - run: |
-          $(python -c "import importlib.util as u; s=u.spec_from_file_location('r','tests/test_bridge_roundtrip.py'); m=u.module_from_spec(s); s.loader.exec_module(m); print(m.BUILD_HINT)")
-          python diag.py one
-          python diag.py all ${{ matrix.hog }} 12
+          if [ "${{ matrix.bridge }}" = new ]; then cp diagnew/BridgeServer.cs revit/Heron.Bridge/; cp diagnew/HeronLease.cs platform/Heron.Core/; fi
+          rm -rf diagnew
+          $(python -c "import importlib.util as u; s=u.spec_from_file_location('r','tests/test_bridge_roundtrip.py'); m=u.module_from_spec(s); s.loader.exec_module(m); print(m.BUILD_HINT)") > b.txt 2>&1 || tail -30 b.txt
+          python door.py 6
+          python stress.py ${{ matrix.bridge == 'new' && 14 || 3 }}
