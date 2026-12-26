@@ -63,8 +63,10 @@ positive:
 
   - given: >
       (version 2) two areas of one scheme at one point, and a room with a second
-      one of its phase in the same walls, which Revit calls redundant
-    expect: one extra of each pair, although an area has no extent to compare
+      one of its phase at the same point, which Revit calls redundant
+    expect: >
+      one extra of each pair, although an area has no extent to compare. With no
+      extent the two points must agree within 1 mm, whatever the tolerance
 
   - given: (version 2) two alike walls on one line, each with the same two doors in the same places
     expect: >

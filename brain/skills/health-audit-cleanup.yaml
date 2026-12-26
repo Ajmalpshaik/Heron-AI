@@ -178,11 +178,12 @@ purpose: |
        box is shown. Its `deleted` count, by category in `deletedByCategory`,
        is what the delete really takes; anything beyond the extras is named
        by id from its `deletedWhat`.
-     * Read the modeller the list - not the total - and say plainly what
-       step 3 does not know: which of each pair is kept, and whether the two
-       are in different phases or different design options. On a model with
-       more than one phase in use, or with design options, the modeller says
-       which extras really are duplicates; the rest stay.
+     * Read the modeller the list - not the total - with the id `findings`
+       says is KEPT, first of all the extras it says to LOOK AT FIRST (they
+       have connected ends, hosted elements or tags of their own), and say
+       plainly what step 3 does not know: their Mark, comments and other
+       typed values. The modeller says which extras really are duplicates;
+       the rest stay.
      * Then their yes for THIS delete, naming what goes, and how many - the
        dry run's count (Constitution Article 7). A yes for the audit, or for an earlier
        delete, is not a yes for this one.

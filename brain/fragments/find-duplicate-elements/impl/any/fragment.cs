@@ -518,6 +518,7 @@ var partLines = new List<string>();
 // Its own nested parts, panels and mullions are itself. A face-based family is
 // not deleted with its host, so the hosts are read too - once, for all.
 Dictionary<ElementId, List<ElementId>> hostedOn = null;
+string hostsRefused = null;
 var toLose = new Dictionary<int, string>();
 Func<int, double[]> worthOf = index =>
 {
@@ -538,15 +539,20 @@ Func<int, double[]> worthOf = index =>
 
         if (hostedOn == null)
         {
-            var read = new Dictionary<ElementId, List<ElementId>>();
-            foreach (var each in new FilteredElementCollector(doc).OfClass(typeof(FamilyInstance)).Cast<FamilyInstance>())
+            hostedOn = new Dictionary<ElementId, List<ElementId>>();
+            try
             {
-                if (each.Host == null) continue;
-                if (!read.ContainsKey(each.Host.Id)) read[each.Host.Id] = new List<ElementId>();
-                read[each.Host.Id].Add(each.Id);
+                foreach (var each in new FilteredElementCollector(doc).OfClass(typeof(FamilyInstance)).Cast<FamilyInstance>())
+                {
+                    if (each.Host == null) continue;
+                    if (!hostedOn.ContainsKey(each.Host.Id)) hostedOn[each.Host.Id] = new List<ElementId>();
+                    hostedOn[each.Host.Id].Add(each.Id);
+                }
             }
-            hostedOn = read;
+            catch (Exception ex) { hostsRefused = ex.Message; }
         }
+        // Refused once is refused for all: half a list would pass for "nothing".
+        if (hostsRefused != null) throw new InvalidOperationException(hostsRefused);
         var ids = new HashSet<ElementId>(element.GetDependentElements(null));
         if (hostedOn.ContainsKey(element.Id)) ids.UnionWith(hostedOn[element.Id]);
         ids.Remove(element.Id);
