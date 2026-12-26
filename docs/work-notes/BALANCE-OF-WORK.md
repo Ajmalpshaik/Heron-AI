@@ -7,7 +7,7 @@
 
 # The balance of work
 
-> **GENERATED 2026-12-26 22:42 by `python tools/balance-of-work.py --write`.**
+> **GENERATED 2026-12-26 22:48 by `python tools/balance-of-work.py --write`.**
 > **If that stamp is not today, this page is history and not a work list.** Every figure
 > below was read back out of the tool that owns it, and each row names the command that
 > derives it. Nothing here is typed by hand, so where this page and a register disagree,
@@ -87,7 +87,7 @@ and the reason is the second column — read it before deleting one.
 | `plans/windows-setup-2026-11-16.md` | Active - built 2026-11-16, and the releases from v0.2.0 carry the Setup, unsigned |
 | `plans/claude-code-plugin-2026-11-27.md` | Yes on 2026-11-28 ([D-210](../decisions/D-210.md)); part 1 built - `tools/build-plugin.py` and its folder; published on the `plugin-release` branch as 0.4.0 (2026-12-01) and 0.5.0 (2026-12-04) |
 | `handover/repair-round-2026-12-26.md` | Active |
-| `plans/draft-proving-2026-12-15.md` | Overtaken in part; kept until one line has a home |
+| `plans/draft-proving-2026-12-15.md` | Overtaken in part; kept until its lines have a home |
 
 ---
 
