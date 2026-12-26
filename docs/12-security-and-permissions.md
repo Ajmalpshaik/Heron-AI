@@ -123,8 +123,9 @@ lists every tool with its level.
 > `HeronPermissions` holds them in this Revit's memory, set only by pressing ON in Heron's Settings window,
 > and all three are **off whenever Revit starts**; each Revit holds its own, and its `info` reply says which
 > are on. **For a modeller who turned on *Remember my switches*** ([D-253](decisions/D-253.md), Proposed), they
-> and Ask to Delete come back as he left them when he connects Heron with its ribbon button, from a file sealed
-> for his Windows user - never at the start itself, and never past the ceiling below. A line naming one in `heron.config` is ignored, like any key Heron does not declare, and no
+> and Ask to Delete come back as he left them when he presses Heron on the ribbon to connect, from one file sealed
+> for his Windows user - never at the start itself, never in a Revit where a chat has already had anything run, and
+> never past the ceiling below. A line naming one in `heron.config` is ignored, like any key Heron does not declare, and no
 > refusal names the file any more - only Settings. Ask to Keep is still in `heron.config`. Layer 1 of
 > D-166, the heron-guard hook, refuses a write or command that would turn one on in the file. Layer 3 is
 > an administrator's ceiling: `HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Heron`, DWORDs `AllowChanges`,
