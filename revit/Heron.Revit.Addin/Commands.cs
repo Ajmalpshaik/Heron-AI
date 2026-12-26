@@ -178,6 +178,20 @@ namespace Heron.Revit.Addin
         }
 
         /// <summary>
+        /// That Heron forgot what was saved while no window was open to say so -
+        /// for Settings, as it opens, and once. Null when there is no such word.
+        /// </summary>
+        internal static string Unsaid()
+        {
+            try { return HeronSwitchMemory.OnThisPc().Unsaid(); }
+            catch (Exception ex)
+            {
+                HeronApplication.Log(Name + ": whether it went off by itself could not be read: " + ex.Message);
+                return null;
+            }
+        }
+
+        /// <summary>
         /// After a press in Settings: saves whichever of the four moved, when
         /// it is on. Null when all is well; otherwise the sentence for the
         /// window.
@@ -1186,6 +1200,7 @@ namespace Heron.Revit.Addin
                 Promises = new[]
                 {
                     "Only the Heron button on the ribbon brings them back.",
+                    "Nothing comes back in a Revit where a chat has already worked.",
                     "Heron says which ones came back.",
                 },
                 Caution = "A harmful program on this PC could fake what is saved.",
@@ -1247,11 +1262,12 @@ namespace Heron.Revit.Addin
             // and what is saved follows it (D-253).
             HeronPermissions.Switches();
             HeronRemember.SaveOwed();
+            var word = HeronRemember.Unsaid();
 
             var icons = new IconLoader(System.Reflection.Assembly.GetExecutingAssembly().Location);
             var shown = HeronSettingsWindow.Show(
-                Settings(), HeronRemember.Note, icons, RevitIsLight(), HeronApplication.Log);
-            if (!shown) ShowPlain();
+                Settings(), HeronRemember.Note, word, icons, RevitIsLight(), HeronApplication.Log);
+            if (!shown) ShowPlain(word);
             return Result.Succeeded;
         }
 
@@ -1423,7 +1439,7 @@ namespace Heron.Revit.Addin
             return result == Result.Failed ? (message ?? "That switch could not be changed.") : notSaved;
         }
 
-        private static void ShowPlain()
+        private static void ShowPlain(string word)
         {
             var lines = "";
             foreach (var setting in Settings())
@@ -1433,7 +1449,7 @@ namespace Heron.Revit.Addin
                 lines += setting.Name + ":  " + (on ? "ON" : "off") + "\n";
             }
             TaskDialog.Show("Heron - Settings",
-                "The Settings window could not open.\n\n" + lines + "\n" +
+                "The Settings window could not open.\n\n" + (word == null ? "" : word + "\n\n") + lines + "\n" +
                 "Changes, Admin, Publish and Ask to Delete are held in this Revit only. " +
                 HeronRemember.Note() + " Those two are also in " + HeronConfig.FilePath + ".");
         }
