@@ -32,7 +32,7 @@
 #   breakdown that reads only one of them reports a confident partial answer.
 #   Group by Size, which both carry as text, or read both kinds and say so.
 #   STAGE 1 - FIND 1. Find the elements. -> FILTER_ELEMENTS_BY_CATEGORY
-#   (PROVEN), with `categories`, `levelId` or `inViewOnly` as asked;
+#   (DRAFT), with `categories`, `levelId` or `inViewOnly` as asked;
 #   `resolvedTo` says which categories the words were read as, `found` how
 #   many. STAGE 2 - READ THE SIZE 2. Read the value grouped by, off every
 #   element found. -> READ_ELEMENT_PARAMETERS (PROVEN), expect_from naming the
@@ -85,12 +85,11 @@
 #     python tools/batch-prove.py <this file> --dry-run
 #     python tools/batch-prove.py <this file>
 #
-# READ THIS BEFORE RUNNING IT: 4 of the 4 step(s) below are fragments already
+# READ THIS BEFORE RUNNING IT: 3 of the 4 step(s) below are fragments already
 # at PROVEN or PRODUCTION, and batch-prove refuses those - it reports ALREADY
 # and sends nothing to Revit. There is deliberately no flag to override that.
 # So this file is a PLAN a person reads, and only the steps not listed here
 # will actually run.
-#   ALREADY  filter-elements-by-category    PROVEN
 #   ALREADY  group-and-count                PROVEN
 #   ALREADY  measure-run-quantities         PROVEN
 #   ALREADY  read-element-parameters        PROVEN
