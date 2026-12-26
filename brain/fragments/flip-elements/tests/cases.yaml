@@ -51,6 +51,13 @@ positive:
       "on phase 'Working Drawings'" - the door's own Phase Created - and
       REPORT_DOOR_ROOM_LINKS on 'Working Drawings' agrees afterwards. NOT RUN
 
+  - given: >
+      version 5 (issue #2158) - a work-plane-based nested part, flipWorkPlane true and
+      NOTHING else given
+    expect: >
+      it runs without asking for flipHand or flipFacing: flipped = 1 and one line in
+      `workPlaneFlips`. Version 4 refused the call. NOT RUN
+
 negative:
   - given: >
       version 4 (row 5b-1881) - the same model, a door with no room on either
@@ -72,10 +79,13 @@ negative:
       the wrong selection and the other is a family limitation, and they need
       different answers
 
-  - given: both flipHand and flipFacing false
+  - given: >
+      flipHand and flipFacing false or left out, and neither of the other two
+      given - version 5 (issue #2158)
     expect: >
-      flipped = 0 and everything in `cannotFlip` - asking for no flip at all
-      changes nothing, and must not report success
+      flipped = 0, nothing in `cannotFlip`, and `problem` says no flip was asked
+      for and nothing was changed - asking for no flip must not report success,
+      nor say a family cannot flip
 
   - given: >
       version 2 - a door with no room on either side, flipFacing true (Group HT2)

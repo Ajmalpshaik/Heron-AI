@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-ELE-010
 heron-step: 14
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,9 +9,14 @@ semantic-identity: "mirror these elements across a vertical plane"
 kind: action
 domain: revit.geometry
 capability: MIRROR_ELEMENTS
-version: 1
+version: 2
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 2 (2026-12-26) - An in-place mirror is read back: `mirrored` counts
+# only what stands at the reflected place. `notMirrored` and `notChecked` are
+# new. Version 1 counted every element handed in (row 5b-2341). A mirror as a
+# copy is unchanged.
 
 purpose: >
   Mirrors elements across a vertical plane drawn through two points in plan -
@@ -50,11 +55,26 @@ contract:
     - name: mirrored
       role: result
       type: int
+    - name: notMirrored
+      # VERSION 2. Mirrored in place, and not standing at the reflected place
+      # when read back. Named, never counted as right (D-52).
+      role: accounting
+      type: IList<ElementId>
+    - name: notChecked
+      # VERSION 2. No point or line of its own to read - a floor, a ceiling - so
+      # it is not known whether it was mirrored. Named, never counted (D-52).
+      role: accounting
+      type: IList<ElementId>
     - name: degenerate
       # That the two points given do not define a plane, so there was nothing
       # to mirror across. A refusal, never a mirror it made (D-52).
       role: accounting
       type: bool
+
+proof-held: >
+  the proof below is version 1's and is kept as the record. Version 2 reads an
+  in-place mirror back, so its C# moved. It is DRAFT until a mirror in place, a
+  mirror as a copy and a pinned element are run in Revit (D-30).
 
 proof:
   date: '2026-09-10'

@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-CMP-021
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,9 +9,16 @@ semantic-identity: "the whole model at a glance - elements by category, level an
 kind: action
 domain: revit.qa
 capability: REPORT_MODEL_DASHBOARD
-version: 5
+version: 6
 source: OFFICIAL
 risk: READ
+
+# VERSION 6 (2026-12-26) - WHAT IT LEAVES OUT IS COUNTED AND SAID. An element
+# with no extent - nothing to draw - was in no number here and nothing said
+# so, so Flex Ducts read 85 where a category filter found 104 in one model.
+# The numbers keep their rule; `noExtent` in the JSON and a line of findings
+# give what was left out. NOT CHECKED in Revit that this is what those 19
+# were. FRAGMENT-ISSUES issue #2150.
 
 # WHY IT EXISTS - a comment, not `purpose`, because `purpose` is searched.
 # Asked for by the owner, Ajmal PS, on 2026-11-01: a Model Dashboard panel in
@@ -112,6 +119,11 @@ purpose: >
 #                 is "<subcategory> (<parent>)" and `sampleIds` its first 5
 #                 element ids (a subcategory row only). A subcategory is a row
 #                 of its own and is not counted as a category
+#   noExtent      VERSION 6 (issue #2150). [{name, instances}] - elements of
+#                 the categories above that Revit gives no extent, most first.
+#                 They are in NO other number here; a category filter counts
+#                 them, so its count is this one plus the category's instances.
+#                 [] when there are none, null when the elements were not read
 #   levels        [{name, elevationMm, instances}] - every level, bottom to top
 #                 by project elevation; elevationMm is the level's Elevation as
 #                 its Properties show it, from its own Elevation Base
@@ -240,6 +252,12 @@ contract:
     - name: findings
       role: accounting
       type: string
+
+proof-held: >
+  the proof below is version 5's and is kept as the record. Version 6 moved the
+  C#: what has no extent is counted in `noExtent` and said. It is DRAFT until
+  version 5's cases, and a model whose flex ducts a category filter counts
+  higher, are run in Revit on version 6 - issue #2150 (D-30).
 
 proof:
   date: '2026-11-24'

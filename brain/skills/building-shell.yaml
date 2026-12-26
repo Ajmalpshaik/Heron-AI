@@ -77,7 +77,7 @@ purpose: |
       room-setup method.
     * Levels, grids, coordinates and worksets for a new project - the
       project-setup method, run before this one.
-    * The ground: CREATE_TOPOSOLID (PROVEN) makes terrain on Revit 2024 and
+    * The ground: CREATE_TOPOSOLID (DRAFT) makes terrain on Revit 2024 and
       later only; on an older release nothing in the library builds it, and
       on 2026-10-13 the garden and the deck were drawn as floors.
 
@@ -179,7 +179,7 @@ purpose: |
        does.
   2. Draw the walls, one run of points per wall line, on its level, at the
      height from that level to the one above.
-     -> CREATE_WALL (PROVEN).
+     -> CREATE_WALL (DRAFT).
      * A wall that starts part-way up a storey - a crown post, a parapet on a
        terrace slab - takes baseOffset, millimetres above its level, and its
        height is measured from there. Never drawn on the level and moved: a
@@ -193,7 +193,7 @@ purpose: |
        than about 1 degree off it: Revit's "slightly off axis" warning fired
        even at 0.5 degrees, and READ_MODEL_WARNINGS at Stage 12 lists each one.
   3. Tie each wall's top to the level above, one call per storey.
-     -> SET_ELEMENT_LEVEL (PROVEN): newLevel= the walls' own
+     -> SET_ELEMENT_LEVEL (DRAFT): newLevel= the walls' own
         level, so their bases stay as they are, topLevelId= the level above,
         and allowUnconnectedToBecomeBound=true.
      * A wall drawn at a typed height does not follow when the level above is
@@ -211,7 +211,7 @@ purpose: |
   1. One slab per floor, drawn to the OUTSIDE faces of the outside walls -
      not to their centrelines, which leaves the slab half a wall short all
      the way round.
-     -> CREATE_FLOOR (PROVEN), through revit_change; or the modeller draws it
+     -> CREATE_FLOOR (DRAFT), through revit_change; or the modeller draws it
         with Revit's own Floor tool.
      * A curved edge is written the same way, `arc MX,MY X,Y`; the outside
        face of a curved wall is an arc on the same centre, half the wall's
@@ -245,7 +245,7 @@ purpose: |
   3. FLOORS THAT CHANGE - a tower that turns AND tapers, swells or bulges:
      COPY_ELEMENTS turns a copy but never scales it, so every storey is drawn
      on its own.
-     -> CREATE_WALL (PROVEN) and CREATE_FLOOR (PROVEN - Stage 3, step 1), one of
+     -> CREATE_WALL (DRAFT) and CREATE_FLOOR (DRAFT - Stage 3, step 1), one of
         each per level.
      * Work out each storey's CREATE_WALL points and CREATE_FLOOR boundary
        with a small script in the session's scratch folder - %TEMP%\heron-work
@@ -325,7 +325,7 @@ purpose: |
   1. The doors and windows, after the rooms, because each door is turned
      toward the room it opens into: for every one, a point on its wall's
      line, a point inside that room and a point at its hinge jamb.
-     -> PLACE_HOSTED_FAMILY (PROVEN).
+     -> PLACE_HOSTED_FAMILY (DRAFT).
      * It finds the wall AT the point, so a door never ends up standing on
        its own - right in plan and cutting nothing - and it refuses a point
        with no wall or with two.
@@ -334,7 +334,7 @@ purpose: |
      -> LOAD_FAMILY (PROVEN) the curtain-wall door family when its
         type is not in the model; SELECT_IN_REGION (PROVEN) with
         categories=Curtain Panels, on a box inside that one panel only; then
-        CHANGE_ELEMENT_TYPE (PROVEN) of that panel to the door type, with
+        CHANGE_ELEMENT_TYPE (DRAFT) of that panel to the door type, with
         expect_from naming that select.
      * On 2026-10-13 this worked on a wall whose grid is on its type, with
        nothing unpinned, and the door took the whole panel's size - so the
@@ -353,8 +353,8 @@ purpose: |
      Rooms at different ceiling heights - a corridor higher than the rooms
      off it - are separate calls, one per height; or one call per height
      with rooms= the numbers or names at that height.
-     -> CREATE_FROM_ROOM_BOUNDARIES (PROVEN) with a ceiling type, through
-        revit_change. Or, on Revit 2022 and later, CREATE_FLOOR (PROVEN -
+     -> CREATE_FROM_ROOM_BOUNDARIES (DRAFT) with a ceiling type, through
+        revit_change. Or, on Revit 2022 and later, CREATE_FLOOR (DRAFT -
         Stage 3) with a CEILING type draws one ceiling from an outline the
         modeller gives, at a height above the level - its holes are not cut;
         on Revit 2020 and 2021 no tool makes a ceiling from code, so the
@@ -364,7 +364,7 @@ purpose: |
      cladding - after the doors and windows (Stage 6), because the finish
      leaves a gap at each door and is built round each window it finds in
      the wall.
-     -> CREATE_FROM_ROOM_BOUNDARIES (PROVEN) with a WALL type, through
+     -> CREATE_FROM_ROOM_BOUNDARIES (DRAFT) with a WALL type, through
         revit_change; or the modeller draws the finish walls by hand.
      * heightAboveLevel is the top of the finish above the room's floor,
        baseOffset where it starts (100 for a skirting; left out, 0),
@@ -382,7 +382,7 @@ purpose: |
 
   STAGE 8 - ROOF
   1. A flat roof on the top level, from the outline of the outside walls.
-     -> CREATE_FLOOR (PROVEN - Stage 3, step 1) with a ROOF type: it takes
+     -> CREATE_FLOOR (DRAFT - Stage 3, step 1) with a ROOF type: it takes
         its level as an input, so which view is open does not decide where
         it goes.
   2. Only when the roof is pitched: a gable slopes the two long eaves and
@@ -443,7 +443,7 @@ purpose: |
   1. One line per beam, from its start to its end, on its level, in the beam
      type the modeller names, with structuralType=Beam - asked, never
      assumed.
-     -> PLACE_LINE_BASED_FAMILY (PROVEN), through revit_change.
+     -> PLACE_LINE_BASED_FAMILY (DRAFT), through revit_change.
      * NEVER A POINT PLACEMENT for a beam - PLACE_FAMILY_INSTANCES places at
        POINTS, and on 2026-10-19 the beams the structural one made had no
        length. It refuses a beam, a brace or a Structural Framing family
@@ -470,13 +470,13 @@ purpose: |
      * With a layer given by its index, leave layerFunction blank: given
        there, it is written onto the layer.
      * It changes every element of that type, so DUPLICATE_TYPE (DRAFT)
-       first and CHANGE_ELEMENT_TYPE (PROVEN) the walls that should change
+       first and CHANGE_ELEMENT_TYPE (DRAFT) the walls that should change
        onto the copy.
      * Which release its proof ran on is on its card; the other releases
        wait in NEEDS-CHECKING Group DU (FRAGMENT-ISSUES 5b-449).
   3. A COLOUR ON A TYPE WITH NO LAYERS - a mullion, a fin, a panel: the
      material those elements use swapped for the one made in item 1.
-     -> REPORT_MATERIAL_TAKEOFF (PROVEN), its `materials`, on one of them -
+     -> REPORT_MATERIAL_TAKEOFF (DRAFT), its `materials`, on one of them -
         read the name first; then REPLACE_MATERIAL (DRAFT), handed those
         elements, with findMaterial= that name exactly and replaceMaterial=
         the new one.
@@ -487,7 +487,7 @@ purpose: |
   4. A COLOUR ON CHOSEN FACES OR BANDS - a white strip under a window on a
      wall of one type: paint.
      -> SELECT_IN_REGION (PROVEN) in a thin band of height - one band and one
-        category at a time - then PAINT_FACES (PROVEN) on what it finds.
+        category at a time - then PAINT_FACES (DRAFT) on what it finds.
      * One band at a time, so the band that picks up a white strip under a
        window does not pick up the glass above it.
      * In each band paint the walls first and the curtain walls after: a

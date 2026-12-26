@@ -1322,7 +1322,7 @@ purpose: |
         diffuser's flow arrows - is locked in the plan it is drawn in, to
         planes seen edge-on there; one placed by PLACE_FAMILY_INSTANCES
         belongs to no view and is locked in the plan of its level.
-     -> FLIP_ELEMENTS (PROVEN), flipWorkPlane=true, for a nested part that
+     -> FLIP_ELEMENTS (DRAFT), flipWorkPlane=true, for a nested part that
         came in facing inward or upside down - its plane's normal points the
         wrong way - never a rotation (row 5b-1335).
   6. Associate required parameters.
@@ -1747,14 +1747,14 @@ purpose: |
   2. Check placement behaviour.
   3. Check hosting behaviour.
      -> PLACE_FAMILY_INSTANCES (PROVEN) for a level- or work-plane-based
-        family; PLACE_HOSTED_FAMILY (PROVEN) into a wall, floor, ceiling or
+        family; PLACE_HOSTED_FAMILY (DRAFT) into a wall, floor, ceiling or
         roof; PLACE_FAMILY_ON_FACE (PROVEN) for a face-based one;
-        PLACE_LINE_BASED_FAMILY (PROVEN) for a line-based one. Moving or
+        PLACE_LINE_BASED_FAMILY (DRAFT) for a line-based one. Moving or
         changing the host by hand and watching the family follow: no Heron
         tool yet - say what was seen.
   4. Check orientation.
      -> revit_view_image with elements= the placed instance;
-        FLIP_ELEMENTS (PROVEN) tries its flip controls;
+        FLIP_ELEMENTS (DRAFT) tries its flip controls;
         REPORT_MIRRORED_INSTANCES (PROVEN) says which are mirrored or flipped.
   5. Check visibility in different views.
      -> OPEN_VIEW (PROVEN), SET_VIEW_PROPERTIES (PROVEN) detailLevel Coarse,
@@ -1800,14 +1800,14 @@ purpose: |
   before any item below reads or changes the family.
   1. Create a type catalogue when the family has many types and requires
      one.
-     -> REPORT_FAMILY_TYPE_CATALOG (PROVEN): the text, saved beside the .rfa
+     -> REPORT_FAMILY_TYPE_CATALOG (DRAFT): the text, saved beside the .rfa
         with its name and .txt, so a project loads only the types it picks.
   2. Check family name.
   3. Check type names.
   4. Check parameter naming.
      -> Stage 12 item 11's CHECK_FAMILY_STANDARDS (DRAFT) for the names
         against the modeller's pattern; REPORT_FAMILY_PARAMETERS (DRAFT) and
-        REPORT_FAMILY_TYPE_CATALOG (PROVEN) list the parameters and types;
+        REPORT_FAMILY_TYPE_CATALOG (DRAFT) list the parameters and types;
         SET_FAMILY_TYPE_VALUES renames a type. Renaming the family's file once
         it has one: no Heron tool - the modeller does it.
      * THE MODELLER'S NAMING WINS (section 0 s): the job's own convention

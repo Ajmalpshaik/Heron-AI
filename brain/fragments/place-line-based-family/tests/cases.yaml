@@ -19,12 +19,19 @@ negative:
   - given: structuralType "diffuser"
     expect: >
       refused BY NAME, nothing placed, and the message pointing at
-      PLACE_STRUCTURAL_FAMILY. Not a silent fallback to UnknownFraming
+      PLACE_FAMILY_INSTANCES. Not a silent fallback to UnknownFraming
 
   - given: a family type that is point-based, not line-based
     expect: >
       counted in `failed` rather than throwing the whole run away. Revit refuses
       the curve overload for a point-based family and that refusal is per curve
+
+  - given: >
+      VERSION 2 (row 5b-2341) - three lines, the second one Revit cannot place this
+      family along, and structuralType beam
+    expect: >
+      placed 2, failed 1, and a finding "Line 2: Revit refused: ..." in Revit's own
+      words. Version 1 gave the count alone. NOT RUN
 
 second_route:
   - >

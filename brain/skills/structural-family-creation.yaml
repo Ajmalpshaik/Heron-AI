@@ -132,7 +132,7 @@ purpose: |
   3. A whole steel range.
      -> WRITE_FAMILY_SIZE_TABLE (DRAFT) from the modeller's CSV, with
         SET_FAMILY_FORMULA (DRAFT) size_lookup for each size; or one type per
-        line of a type catalogue (REPORT_FAMILY_TYPE_CATALOG (PROVEN), Stage
+        line of a type catalogue (REPORT_FAMILY_TYPE_CATALOG (DRAFT), Stage
         13).
   4. The structural settings.
      -> SET_FAMILY_SETTINGS (PROVEN): "Material for Model Behavior=Steel" (or
@@ -237,7 +237,7 @@ purpose: |
      -> LOAD_FAMILY (PROVEN), with the saved .rfa's path.
   2. A beam placed between two supports must stretch with them and read its
      Cut Length.
-     -> PLACE_LINE_BASED_FAMILY (PROVEN), its structural type - beam or brace
+     -> PLACE_LINE_BASED_FAMILY (DRAFT), its structural type - beam or brace
         - asked for and never assumed; Cut Length read with
         REPORT_PARAMETER_INVENTORY as family-creation Stage 12 item 7.
   3. A column placed between two levels must follow both.
@@ -250,7 +250,7 @@ purpose: |
   STAGE 13 - FINAL SAVE AND DELIVERY
   family-creation Stage 13 holds, its SAVE RULE above all: SAVE_DOCUMENT
   (PROVEN, Publish), then the file's time checked. A steel range in one
-  family: REPORT_FAMILY_TYPE_CATALOG (PROVEN).
+  family: REPORT_FAMILY_TYPE_CATALOG (DRAFT).
 
 
   4. ALWAYS / NEVER

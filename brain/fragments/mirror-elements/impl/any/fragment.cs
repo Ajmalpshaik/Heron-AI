@@ -1,5 +1,6 @@
 // NOT STANDALONE. Assumes `doc`, `elements`, `planeFrom`, `planeTo` and
-// `asCopy` are in scope; leaves `copies`, `mirrored` and `degenerate` behind.
+// `asCopy` are in scope; leaves `copies`, `mirrored`, `degenerate`,
+// `notMirrored` and `notChecked` behind.
 //
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16). Points are internal FEET.
 //
@@ -20,10 +21,19 @@
 // TWO POINTS AT THE SAME PLACE DEFINE NO PLANE. Revit would throw; this reports
 // `degenerate` and changes nothing, because "your axis has no length" is an
 // answer somebody can act on and an exception is not.
+//
+// VERSION 2 (row 5b-2341) - AN IN-PLACE MIRROR IS READ BACK. Version 1 counted
+// every element handed in. Each one's point, or the two ends of its line, is
+// read before and after: only one standing at the reflected place is counted in
+// `mirrored`; one standing elsewhere - a connected duct Revit re-fitted - is
+// in `notMirrored`. One with neither, a floor or a roof, cannot be told this way
+// and is in `notChecked`, never counted.
 
 var copies = new List<ElementId>();
 var mirrored = 0;
 var degenerate = false;
+var notMirrored = new List<ElementId>();
+var notChecked = new List<ElementId>();
 
 var along = planeTo - planeFrom;
 
@@ -44,7 +54,7 @@ else
     var ids = new List<ElementId>();
     foreach (var element in elements)
     {
-        if (element != null) ids.Add(element.Id);
+        if (element != null && !ids.Contains(element.Id)) ids.Add(element.Id);
     }
 
     if (ids.Count > 0)
@@ -60,8 +70,44 @@ else
         }
         else
         {
+            // Where a thing stands: its point, or the two ends of its line.
+            Func<ElementId, List<XYZ>> standsAt = id =>
+            {
+                var at = new List<XYZ>();
+                try
+                {
+                    var location = doc.GetElement(id).Location;
+                    var asPoint = location as LocationPoint;
+                    var asCurve = location as LocationCurve;
+                    if (asPoint != null) at.Add(asPoint.Point);
+                    else if (asCurve != null && asCurve.Curve.IsBound)
+                    {
+                        at.Add(asCurve.Curve.GetEndPoint(0));
+                        at.Add(asCurve.Curve.GetEndPoint(1));
+                    }
+                }
+                catch { at.Clear(); }
+                return at;
+            };
+            Func<XYZ, XYZ> reflected = p => p - 2 * normal.DotProduct(p - planeFrom) * normal;
+
+            var before = new Dictionary<ElementId, List<XYZ>>();
+            foreach (var id in ids) before[id] = standsAt(id);
+
             ElementTransformUtils.MirrorElements(doc, ids, plane, false);
-            mirrored = ids.Count;
+            doc.Regenerate();
+
+            const double SamePlace = 1.0 / 304.8;        // one millimetre, in feet
+            foreach (var id in ids)
+            {
+                var was = before[id];
+                var now = standsAt(id);
+                if (was.Count == 0 || now.Count != was.Count) { notChecked.Add(id); continue; }
+                // A line's two ends may come back in either order.
+                var asExpected = was.All(p => now.Any(q => q.DistanceTo(reflected(p)) < SamePlace));
+                if (asExpected) mirrored++;
+                else notMirrored.Add(id);
+            }
         }
     }
 }
