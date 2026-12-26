@@ -123,6 +123,9 @@ before every deploy command. `HERON_CLIENT_ID=heron-pc` on every bridge call.
 
 #### What AA9 actually found: the execution policy, not the download mark
 
+Pictures of that sitting, after the downloaded copy was put in: [the Heron Doc tab](../proof/AA9-downloaded-zip-heron-doc-tab.png)
+and [its button answering](../proof/AA9-downloaded-zip-button-runs.png).
+
 **A DOWNLOADED COPY OF HERON CANNOT BE INSTALLED BY HAND.** Not on this machine and not on any machine
 left at the Windows default for a developer. `Get-ExecutionPolicy -List` gives `CurrentUser =
 RemoteSigned`, which runs a script written locally and **refuses one that came from the internet unless

@@ -296,6 +296,25 @@ def executor():
                     read(EXECUTOR) or "") is not None,
           "and every setup step's code as well - a starter in a step counts")
 
+    # ISSUE #2254: HERON'S OWN BUTTON IS NOT A JOB'S TO PRESS. The policy's answer
+    # is a refusal only when it is returned, for the tool and for each step, and
+    # before anything is compiled - at every level, so not behind `writing`.
+    asked = run.find("var presses = HeronRunGuard.PressesHeron(name, source);")
+    check(0 <= asked < run.find("Compile(") and asked < run.find("RunSetupSteps(")
+          and run[asked:].split(";", 2)[1].strip() == "if (presses != null) return presses",
+          "a tool that would press Heron's own button is refused before it is compiled")
+    check(re.search(r'ReadObjectArray\(request, "setup"\)[\s\S]{0,700}'
+                    r"presses = HeronRunGuard\.PressesHeron\(stepIs, stepCode\);\s*"
+                    r"if \(presses != null\) return presses;", read(EXECUTOR) or "") is not None,
+          "and so is one whose setup step would")
+    refusal = block(strip(read(GUARD) or ""), "static string PressesHeron(")
+    guarded = block(strip(read(GUARD) or ""), "static string Guarded(")
+    check("HeronOwnButtons.PressesHeron(code, Guarded)" in refusal
+          and "return HeronScriptHost.Guard(HeronFragmentSymbols.Prepend(code));" in guarded
+          and "catch (Exception) { return code; }" in guarded and "_policy" not in refusal
+          and "Risk" not in refusal and "StandsAside" not in refusal,
+          "whatever the job's level, and with no guard armed as well")
+
     keep = code.find("KeepAndWatch(group")
     check(keep > 0, "the write path still keeps its group, through KeepAndWatch")
     # FROM THE GROUP'S START TO ITS KEEP, NOT A FIXED 2500 CHARACTERS BEFORE IT.

@@ -242,19 +242,6 @@ def uncovered(agent_id, source):
             if os.path.abspath(path) != here]
 
 
-def uncovered_gap(agent_id, source):
-    """The gap line a draft carries for the files above, or None."""
-    rest = uncovered(agent_id, source)
-    if not rest:
-        return None
-    return ("THE FINGERPRINT COVERS ONE FILE: %s. %s also claim%s this agent, "
-            "and a change there will not make this proof read stale. If the "
-            "operation run here is in one of them, this proof is watching the "
-            "wrong file"
-            % (os.path.relpath(source, ROOT).replace(os.sep, "/"),
-               ", ".join(rest), "s" if len(rest) == 1 else ""))
-
-
 def signed_source(agent_id, body):
     """The file a recorded proof was signed for, or None.
 

@@ -104,6 +104,13 @@ namespace Heron.Installer.Cli
         public bool AddToClaude { get; private set; }
 
         /// <summary>
+        /// Say whether Claude has to be closed before an uninstall, and do
+        /// nothing else - row 5b-2378. Exit 3 when it does, 0 when it is not in
+        /// the way. The Setup's uninstaller asks it before anything goes.
+        /// </summary>
+        public bool CheckClaude { get; private set; }
+
+        /// <summary>
         /// Why the line cannot be acted on, or null when it can.
         ///
         /// Plain English, and it says what to do next - docs/14. "Error" is
@@ -153,6 +160,10 @@ namespace Heron.Installer.Cli
 
                     case "--add-to-claude":
                         read.AddToClaude = true;
+                        break;
+
+                    case "--check-claude":
+                        read.CheckClaude = true;
                         break;
 
                     case "--source":
@@ -218,6 +229,14 @@ namespace Heron.Installer.Cli
             {
                 read.Problem = "--add-to-claude adds Heron to Claude Code and installs nothing, so it " +
                                "is used alone. Install first, then run heron-install --add-to-claude.";
+            }
+
+            // IT ONLY LOOKS, so anything beside it would be ignored - and a line
+            // that is half-ignored is one whose exit code means nothing.
+            if (read.Problem == null && read.CheckClaude && args.Length > 1)
+            {
+                read.Problem = "--check-claude only says whether Claude must be closed before Heron is " +
+                               "uninstalled, so it is used alone.";
             }
 
             return read;
@@ -304,6 +323,8 @@ namespace Heron.Installer.Cli
                 "                      with --list it says what would go and changes nothing." + n +
                 "  --add-to-claude     Add Heron to Claude Code for your user, so /mcp lists it" + n +
                 "                      in any folder. Installs nothing. Close Claude first." + n +
+                "  --check-claude      Say whether Claude must be closed before an uninstall, and" + n +
+                "                      change nothing: 3 when it must, 0 when it need not." + n +
                 "  --help              This." + n +
                 n +
                 "Close Revit before installing. If it is open, heron-install says which" + n +

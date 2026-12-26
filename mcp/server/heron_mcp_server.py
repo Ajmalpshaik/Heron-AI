@@ -172,8 +172,8 @@ from heron_server_core import (                             # noqa: E402
 # says where the label it gives `_ended` is not a word by itself. The table,
 # and the line a reply carries the word on, are the core's.
 from heron_server_core import (                             # noqa: E402
-    ANSWERED, _change_outcome, _failure_outcome, KEPT, kept_nothing, shown_refusal,
-    NOT_ANSWERED,
+    ANSWERED, _change_outcome, _failure_outcome, KEPT, kept_nothing,
+    NOT_ANSWERED, NOTHING_CHANGED, read_refusal, shown_refusal,
     NOT_RUN, _outcome, REFUSED, ROLLED_BACK, ROLLED_BACK_AS_ASKED, _sent,
     STILL_RUNNING, UNKNOWN, word_said)
 # HELPERS THAT LIVE IN FILES OF THEIR OWN, AND HOLD NO TOOL (2026-11-24): what
@@ -202,6 +202,15 @@ def _ctx_reply(reply):
     out = getattr(_ctx, "reply_out", None)
     if out is not None:
         out["reply"] = reply
+
+
+def _ctx_said_no(why):
+    """`_through`'s caller told that the READ ran and the capability itself said
+    no (row 5b-2373) - which "refused" alone does not say apart from a door's
+    refusal, where nothing was read."""
+    out = getattr(_ctx, "reply_out", None)
+    if out is not None:
+        out["said_no"] = why
 
 
 def _from_chat():
@@ -2436,19 +2445,24 @@ def revit_change(capability: str = "", values: str = "",
     # word, and measured against a run Revit no longer holds, while the kept
     # run's own values, the ones that describe what is in the model, were
     # left out. A kept run after a dry run prints whole.
+    declared = brain.refusal_names(folder)
     if dry_run:
         _BATCH.forget(capability)
         shown, same = reply.get("provides"), []
     else:
-        shown, same = runs.shown_values(reply, capability, _BATCH,
-                                        brain.refusal_names(folder))
+        shown, same = runs.shown_values(reply, capability, _BATCH, declared)
     # AND WHAT THE CARD'S OWN SCRIPT SET ONCE FROM LITERALS IS NAMED, NOT
     # PRINTED (row 5b-2113): read from the script this door sent.
     fixed = _card_constants(source, bridge.card_path(root, folder,
                                                  "fragment.yaml"))
+    # AND A LONG DICTIONARY STOPS AT ITS FIRST ENTRIES, only where this reply
+    # names the run record that holds them all, and never a refusal (row 5b-2267).
+    record = reply.get("run") if runs.is_run_id(reply.get("run")) else None
+    refusals = [name for name in shown or () if runs.names_refusal(name, declared)]
     # EVERY NUMBER THE CARD GIVES A UNIT FOR, IN mm, m2 OR m3 (row 5b-1158).
     lines.extend(_provides_lines(shown, reply.get("providesEntries"), reply.get("providesItems"),
-                                 fixed, brain.result_units(folder))
+                                 fixed, brain.result_units(folder), record=record,
+                                 whole=refusals)
                  or ([""] if same else []))
     lines.extend(runs.unchanged_line(same))
 
@@ -2861,7 +2875,11 @@ def _apply_change(capability, pairs, identity=None, still=None):
     """The Companion's Apply: the same capability again, with the modeller's
     values, through _change - the one body revit_change uses - under the same
     lock every tool call holds. Called from the page's thread, never the
-    chat's."""
+    chat's.
+
+    (what it said, how it ended for the table: "ok" only when the change is in
+    the model). A Discard answers "ran in ..." too, so the table's own reading
+    of the first line kept values Revit no longer holds (row 5b-2348)."""
     started, clock = time.strftime("%H:%M:%S"), time.time()
     with _revit_lock:
         # RE-CHECKED ONCE REVIT IS OURS: the chat may have changed the same
@@ -2871,11 +2889,11 @@ def _apply_change(capability, pairs, identity=None, still=None):
             said = ("The chat changed this while your Apply was waiting, so this table is "
                     "out of date. Nothing was sent to Revit - use the newer table.")
             _note("companion_apply", started, 0, reply=said, outcome="refused")
-            return said
+            return said, "refused"
         moved = _moved_since(identity)
         if moved:
             _note("companion_apply", started, 0, reply=moved, outcome="refused")
-            return moved
+            return moved, "refused"
         # HOW IT ENDED IS THE BODY'S OWN LABEL (row 5b-403), handed back by
         # `_through` - never guessed from the answer's first line.
         out = {}
@@ -2887,10 +2905,12 @@ def _apply_change(capability, pairs, identity=None, still=None):
             reply = _through(revit_change, reply_out=out, origin="companion")(capability, values)
         except Exception as error:                   # noqa: BLE001 - said on the page
             _note("companion_apply", started, time.time() - clock, error=error)
-            return "Heron could not run it: %s" % error
+            return "Heron could not run it: %s" % error, "failed"
     _note("companion_apply", started, time.time() - clock, reply=reply,
           outcome=out.get("ended"))
-    return reply
+    word = word_said("revit_change", out.get("ended"), out.get("how"))[0]
+    return reply, ("ok" if word in (KEPT, NOTHING_CHANGED) else
+                   "refused" if _surely_not_done(out) else "failed")
 
 
 # The longest `rows=` Finalize's one request may carry, once encoded. The
@@ -3944,6 +3964,15 @@ def revit_read(capability: str = "", values: str = "",
         lines.append("  It reads every model open in this Revit, whichever one this chat "
                      "is working on; the model this chat is pinned to is unchanged.")
 
+    # THE CAPABILITY'S OWN NO, SAID FIRST AND AS ITS WORD (row 5b-2373): a read
+    # that found nothing because it refused what was asked is not "0 found".
+    # The server's own jobs read the reply themselves, so they are told too
+    # (`_checklist_ask` shows the reason on its row).
+    said_no = read_refusal(reply, (brain.fragment_contract(folder) or {}).get("provides"))
+    if said_no:
+        lines.append("  NO ANSWER - %s said no: %s" % (capability, said_no))
+        _ctx_said_no(said_no)
+
     # THE PINNED MODEL NEED NOT BE THE ONE ON SCREEN - that is what aiming at
     # the pin means - and an answer about a window nobody is looking at is
     # true and easy to misread. Said only when it happened.
@@ -3986,6 +4015,9 @@ def revit_read(capability: str = "", values: str = "",
                      "transaction open. This add-in does not count the model around a "
                      "read, so that is not measured - update it (FRAGMENT-ISSUES row "
                      "5b-350).")
+    if said_no:
+        _outcome(REFUSED)
+        return _ended("refused", "\n".join(lines))
     _outcome(ANSWERED)
     return _ended("ok", "\n".join(lines))
 
@@ -4212,13 +4244,15 @@ def revit_show(capability: str = "", values: str = "", expect_from: str = "",
     # whose every result is empty, and whose card gave its reason in `refused`
     # or `problem`, did nothing - REFUSED, as D-168 reads it at revit_change,
     # never ANSWERED, which read as a switch that had happened.
-    # AN EXECUTE CARD ONLY: a READ or ANALYZE card sent here reads its own
-    # `refused` exactly as revit_read does, so one run never says two words
-    # at two doors.
-    said_no = (shown_refusal(reply, (brain.fragment_contract(folder) or {}).get("provides"))
-               if tools.level_named(declared) == tools.EXECUTE else None)
+    # THAT RULE FOR AN EXECUTE CARD ONLY: a READ or ANALYZE card sent here is
+    # read by revit_read's own (`read_refusal`, row 5b-2373), so one run never
+    # says two words at two doors.
+    acts = tools.level_named(declared) == tools.EXECUTE
+    said_no = (shown_refusal if acts else read_refusal)(
+        reply, (brain.fragment_contract(folder) or {}).get("provides"))
     if said_no:
-        lines.append("  NOTHING WAS DONE - %s said no: %s" % (capability, said_no))
+        lines.append("  %s - %s said no: %s" % ("NOTHING WAS DONE" if acts else "NO ANSWER",
+                                                capability, said_no))
 
     # A SELECTION OR A ZOOM IN A WINDOW NOBODY IS LOOKING AT is true and
     # invisible - the one way this door can look as if it did nothing.
@@ -8006,7 +8040,11 @@ def _checklist_ask(origin="chat", ctx=None):
             finally:
                 _ctx.send_ids = []
             reply = out.get("reply")
-            if out.get("ended") != "ok" or not isinstance(reply, dict) or not reply.get("ok"):
+            # A TOOL THAT READ AND SAID NO ITSELF still sent its reply: its row
+            # says NO DATA and what it declined (`refusals`, below), not that it
+            # was never run (row 5b-2373).
+            if ((out.get("ended") != "ok" and not out.get("said_no"))
+                    or not isinstance(reply, dict) or not reply.get("ok")):
                 lines = [line.strip() for line in str(said or "").splitlines() if line.strip()]
                 return ended(out.get("ended"), {"ran": False, "why": " ".join(lines[:2])[:400]
                                                 or "Revit did not answer."}, out.get("how"))

@@ -354,8 +354,9 @@ def in_revit_words(cap, rows=None, release=None, how=None, no_revit_here=False,
     said_by        the Revit whose word the switches were - "Revit 2024
                    (session 4242)" - as revit_health last heard it (Q-70);
                    None when no Revit has said, and they were judged off, the
-                   way every Revit starts. Since D-166 they are held in Revit's
-                   memory and in no file, so there is no other word to give
+                   way every Revit starts. They are held in Revit's memory
+                   (D-166), and what *Remember my switches* saves (D-253) is
+                   sealed and never read here, so there is no other word
     """
     name = cap.name
     written_for = ", ".join(releases_of(rows)) or "no release"
@@ -410,15 +411,19 @@ def in_revit_words(cap, rows=None, release=None, how=None, no_revit_here=False,
         # WHOSE WORD THE SWITCH WAS (Q-70, D-166). The Revit's own, as
         # revit_health last heard it, or none at all: since D-166 the switches
         # are held in Revit's memory, so no file on this PC says them (until
-        # then this sentence named this PC's settings file).
+        # then this sentence named this PC's settings file). JUDGED OFF IS A
+        # GUESS, and since D-253 it can be a wrong one with nobody having
+        # touched Settings: the modeller's press of the Heron button may have
+        # brought them back.
         source = ("That is what %s said it has, the last time revit_health "
                   "asked it; Revit looks at its switches again before every "
                   "change, so if it answers differently now, Revit is right."
                   % said_by if said_by else
                   "No Revit has told this chat which way it is set, so it is "
-                  "taken as off, the way every Revit starts; revit_health asks "
-                  "Revit what it holds, and if Revit answers differently, "
-                  "Revit is right.")
+                  "taken as off, the way every Revit starts. With Remember my "
+                  "switches on, a press of the Heron button may have brought it "
+                  "back; revit_health asks Revit what it holds, and if Revit "
+                  "answers differently, Revit is right.")
         return ("%s %s, which needs %s on, and %s is off - so Heron refuses it "
                 "before anything reaches Revit."
                 % (name, WHAT_IT_DOES[level], _switch_phrase(needs), off),

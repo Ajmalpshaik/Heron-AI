@@ -41,7 +41,7 @@ the commit you started on:
 ```bash
 WORK="$(mktemp -d)"
 git worktree add --detach "$WORK/base-wt" HEAD
-python tools/score-routing.py --sentences "$WORK/s.yaml" --tree "$WORK/base-wt" --backend lexical --shortlists --out "$WORK/base.json"
+python tools/score-routing.py --sentences "$WORK/s.yaml" --tree "$WORK/base-wt" --backend lexical --out "$WORK/base.json"
 ```
 
 A set written after the edit measures the edit's own words back ([heron-ship §3a](../skills/heron-ship/SKILL.md)).

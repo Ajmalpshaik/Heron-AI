@@ -49,6 +49,20 @@ what they said as `setup-report.txt` in the folder. **NOT RUN on the real Setup*
 Its uninstaller runs `heron-install --uninstall --list`, shows that sentence naming every product and
 release, and on **Yes** runs `heron-install --uninstall`, before Windows removes the folder.
 
+**When something stays behind, the person is told** (2026-12-26, NOT RUN on the real Setup):
+
+- **Claude open, and Heron's entry in Claude Code:** `heron-install --check-claude` answers 3, and the
+  uninstaller shows its words and stops with nothing changed, as it does for Revit. With no Heron entry
+  nobody is asked. A silent uninstall goes on, because nobody is there to close it.
+- **The entry had to be left all the same** - Claude opened in between, or its settings would not open:
+  `heron-install` writes that on its error stream, its exit code still 0, and the uninstaller shows it (silent, it only writes it in its log).
+- **`heron-install --uninstall` did not answer 0:** the uninstaller says so and calls `Abort`, so the program
+  folder, the uninstaller and the Installed apps row all stay and it can be run again. Inno Setup's help on
+  [Abort](https://jrsoftware.org/ishelp/topic_isxfunc_abort.htm) names
+  `CurUninstallStepChanged(usUninstall)` as a place where it ends Uninstall, and the uninstaller then
+  [exits with a code other than 0](https://jrsoftware.org/ishelp/topic_uninstexitcodes.htm), which is how a
+  managed PC knows it was not done.
+
 **Two checks look like rules and are only doors:** the uninstaller refuses while Revit is open, and both
 the Setup and the uninstaller refuse while a Heron Installer is open from the folder - its exe is in the
 folder they replace or remove. *Close Revit first* is the window's own line, and the engine waits by

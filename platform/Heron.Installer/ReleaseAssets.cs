@@ -27,8 +27,7 @@ namespace Heron.Installer
     /// IT AGREES WITH tools/build-release-assets.py OR THE WHOLE THING IS
     /// USELESS. That tool names the assets and writes the checksums; this
     /// reads them back. Two spellings of one name is a download that 404s
-    /// forever, so tests/test_release_download.py holds the two together
-    /// rather than trusting them to stay in step.
+    /// forever.
     /// </summary>
     public static class ReleaseAssets
     {

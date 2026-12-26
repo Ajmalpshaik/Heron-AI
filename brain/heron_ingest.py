@@ -395,17 +395,6 @@ class Chunk(object):
         self.parent_key = parent_key
         self.key = key
 
-    def indexed_text(self):
-        """What retrieval will embed: the heading path, then the chunk. R-66.
-
-        Kept as a method rather than a stored column so the two can never
-        drift apart - the path is derived from the hierarchy, and a second
-        copy of a derived thing is a cache that goes stale.
-        """
-        if not self.heading_path:
-            return self.text
-        return "%s\n%s" % (self.heading_path, self.text)
-
     def __repr__(self):
         return "<chunk %s d%d %s %d chars>" % (
             self.locator or "-", self.depth, self.split_by, len(self.text))
@@ -1756,8 +1745,6 @@ def sharing_warning(store):
 # the tool never searches the modeller's folders. A Revit model or family is
 # refused before anything else, as ingest() refuses it (D-26). No scope is
 # refused too - a missing scope is never the global one (_flag's lesson).
-
-ADD_OUTCOMES = ("ASK", "ADDED", "REFUSED")
 
 
 def _refused(text):

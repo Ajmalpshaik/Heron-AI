@@ -23,7 +23,7 @@ both gitignored, so an empty folder means nothing has been run *on this machine*
 ## A run the modeller kept
 
 `runs/<fragment>.once.json` is different from the rest: it is a DRAFT's **one run on the modeller's own
-saved model**, through `heron_bridge_client.py try-once`, where Revit showed the result and asked **Keep
+model**, through `heron_bridge_client.py try-once`, where Revit showed the result and asked **Keep
 or Discard** ([D-119](../../docs/DECISIONS.md)). A kept one is the positive case of the proof
 ([D-120](../../docs/DECISIONS.md)): the bridge client's `validate <fragment> --write --kept` runs only the negative, rolled back,
 and writes the ordinary `runs/<fragment>.json` with the kept run in the positive's place. `heron_validate.py`'s `draft` and

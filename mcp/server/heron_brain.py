@@ -172,8 +172,10 @@ def _audit():
 # lookup does the work, as it always did.
 _PREPARING = threading.RLock()
 
-#: What a lookup that waits for it is told it waits for.
-GETTING_READY = "Heron was still reading its own tools, as it does when a chat starts"
+#: What a lookup that waits for it is told it waits for. No word of WHEN: a
+#: lookup meets this at a chat's start and also hours into it, behind another
+#: lookup that is reading changed cards (row 5b-2368).
+GETTING_READY = "Heron was still reading its own tools"
 _STORE_WARM = [None]
 
 # SET BY THE WARM-UP THREAD ONCE IT HOLDS _PREPARING (row 5b-1522), so that

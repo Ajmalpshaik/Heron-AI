@@ -194,6 +194,23 @@ def tool(home):
               and sorted(rows[0]["ids"]) == ["501", "502"],
               "a dictionary keyed by id arrives whole: Select in Revit is offered")
 
+        # A CHECK WHOSE TOOL SAID NO ITSELF (row 5b-2373): revit_read calls it
+        # REFUSED, and the row still says NO DATA with the tool's own reason -
+        # it ran, so never "was not run".
+        said = body("save", name="Datums", checks=json.dumps([
+            {"sentence": "grids match the link", "capability": "CHECK_DATUMS_AGAINST_LINK",
+             "rule": "failures == 0"}]))
+        check(said.startswith("Saved 'Datums'"), "a datums list is saved - %r" % said[:120])
+        S.pinned.forget()
+        revit.reply = reply_with(failures="0", failingIds="0 item(s)", elements="0 item(s)",
+                                 refused="This model has no Revit links, so there is nothing to "
+                                         "check its grids and levels against.")
+        rows = S._run_checklist(S.brain.checklists().find("Datums"))["rows"]
+        check(rows[0]["state"] == "missing" and "declined: This model has no Revit links"
+              in rows[0]["why"],
+              "a check whose tool said no is NO DATA with its reason - found %r, %r"
+              % (rows[0]["state"], rows[0]["why"][:120]))
+
         # THE REVIEW OF #866 (rows 5b-1614, 5b-1620), through the server.
         # A missing total beside the ids is never complete: no Select.
         S.pinned.forget()

@@ -38,22 +38,93 @@
     person who has it open, always.
 #>
 
+function Get-AutodeskRevitRecord {
+    <#
+    .SYNOPSIS
+        Autodesk's own record of where each Revit release was installed -
+        one Release and Folder per Revit that is really there. READ ONLY.
+    .DESCRIPTION
+        Revit's installer writes the folder it used into the registry, under
+        SOFTWARE\Autodesk\Revit\<year>\<product>, as InstallationLocation.
+        That is the one place that knows a Revit put on another drive, which
+        the look under Program Files never finds (row 5b-2380).
+
+        NO YEAR AND NO PRODUCT CODE IS TYPED HERE (D-05): every four-digit key
+        is read, and every product under it that names a folder. The product
+        key carries a language, so spelling one out would find one country's
+        Revit.
+
+        A RECORD IS BELIEVED ONLY WHEN Revit.exe IS IN THE FOLDER. An uninstall
+        can leave the record behind. Revit LT is passed over: it loads no
+        add-ins.
+
+        A registry that cannot be read is no record, never an error - the look
+        under Program Files still stands.
+    .PARAMETER Revit
+        The SOFTWARE\Autodesk\Revit key, already open. Left out, the real one
+        is opened for reading; a test hands in one of its own.
+    #>
+    param($Revit)
+
+    $records = @()
+    try {
+        if ($null -eq $Revit) {
+            # The 64-bit view by name: Revit is 64-bit only, and a 32-bit
+            # PowerShell would be shown a different SOFTWARE.
+            $machine = [Microsoft.Win32.RegistryKey]::OpenBaseKey(
+                [Microsoft.Win32.RegistryHive]::LocalMachine, [Microsoft.Win32.RegistryView]::Registry64)
+            $Revit = $machine.OpenSubKey("SOFTWARE\Autodesk\Revit", $false)
+        }
+        if ($null -eq $Revit) { return @() }
+
+        foreach ($year in @($Revit.GetSubKeyNames())) {
+            if ($year -notmatch '^\d{4}$') { continue }
+            $release = $Revit.OpenSubKey($year)
+            if ($null -eq $release) { continue }
+
+            foreach ($name in @($release.GetSubKeyNames())) {
+                # One product at a time: a folder on a drive that is gone, or
+                # a value that is no path, loses that record and no other.
+                try {
+                    $product = $release.OpenSubKey($name)
+                    if ($null -eq $product) { continue }
+                    $folder = [string]$product.GetValue("InstallationLocation")
+                    if (-not $folder) { continue }
+                    if ([string]$product.GetValue("ProductName") -match '\bLT\b') { continue }
+                    # .NET's own calls, because Join-Path stops on a drive
+                    # letter this PC does not have.
+                    if (-not [IO.File]::Exists([IO.Path]::Combine($folder, "Revit.exe"))) { continue }
+                    $records += [PSCustomObject]@{ Release = $year; Folder = $folder }
+                } catch { continue }
+            }
+        }
+    } catch { }
+    return @($records)
+}
+
 function Get-InstalledRevit {
     <#
     .SYNOPSIS
         Every Revit release installed on this machine, oldest first.
     .DESCRIPTION
-        Discovered from disk, never from a fixed list of years - a hardcoded
-        upper bound makes the next Revit release invisible to Heron's own
-        installer, and D-05 promises 2020 to latest, permanently.
-    #>
-    $autodesk = Join-Path ${env:ProgramFiles} "Autodesk"
-    if (-not (Test-Path $autodesk)) { return @() }
+        Discovered, never from a fixed list of years - a hardcoded upper bound
+        makes the next Revit release invisible to Heron's own installer, and
+        D-05 promises 2020 to latest, permanently.
 
-    return @(Get-ChildItem -Path $autodesk -Directory -ErrorAction SilentlyContinue |
-        Where-Object { $_.Name -match '^Revit (\d{4})$' -and (Test-Path (Join-Path $_.FullName "Revit.exe")) } |
-        ForEach-Object { $_.Name.Substring(6) } |
-        Sort-Object)
+        TWO LOOKS, and a release found by either is installed: Autodesk's own
+        record, which knows a Revit on another drive, and the folders under
+        Program Files, which stand when the record is missing.
+    #>
+    $found = @(Get-AutodeskRevitRecord | ForEach-Object { $_.Release })
+
+    $autodesk = Join-Path ${env:ProgramFiles} "Autodesk"
+    if (Test-Path $autodesk) {
+        $found += @(Get-ChildItem -Path $autodesk -Directory -ErrorAction SilentlyContinue |
+            Where-Object { $_.Name -match '^Revit (\d{4})$' -and (Test-Path (Join-Path $_.FullName "Revit.exe")) } |
+            ForEach-Object { $_.Name.Substring(6) })
+    }
+
+    return @($found | Sort-Object -Unique)
 }
 
 function Get-HeronFolder {
@@ -207,8 +278,11 @@ function Get-RunningRevit {
         Every Revit currently open, with the release each one is.
     .DESCRIPTION
         Version comes from the executable path, which is the only thing that
-        reliably distinguishes one running Revit from another. Where it
-        cannot be read - a process this account cannot query - Version is
+        reliably distinguishes one running Revit from another: the release
+        Autodesk's own record gives for that folder, and otherwise the year
+        written in the path. The record is asked first, because a Revit on
+        another drive can sit in a folder that names no year, or the wrong
+        one. Where it cannot be read - a process this account cannot query - Version is
         $null, and callers must treat that as "unproven", never as "safe".
 
         Matches the process named exactly Revit, so the worksharing monitor
@@ -216,12 +290,20 @@ function Get-RunningRevit {
         add-in.
     #>
     $found = @()
+    $records = $null
     foreach ($proc in @(Get-Process -Name "Revit" -ErrorAction SilentlyContinue)) {
         $path = $null
         try { $path = $proc.Path } catch { $path = $null }
 
         $version = $null
-        if ($path -and $path -match 'Revit[ _]?(\d{4})') { $version = $matches[1] }
+        if ($path) {
+            if ($null -eq $records) { $records = @(Get-AutodeskRevitRecord) }
+            $folder = [IO.Path]::GetDirectoryName($path)
+            foreach ($record in $records) {
+                if ($record.Folder.TrimEnd('\', '/') -ieq $folder) { $version = $record.Release; break }
+            }
+            if (-not $version -and $path -match 'Revit[ _]?(\d{4})') { $version = $matches[1] }
+        }
 
         $found += [PSCustomObject]@{
             Version   = $version

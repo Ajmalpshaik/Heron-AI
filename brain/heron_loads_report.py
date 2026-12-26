@@ -250,7 +250,7 @@ def html(result, standards=None, takeoff=None, project_name=None):
     rows = []
     for s in r.get("spaces") or []:
         sh = s.get("shown") or {}
-        rows.append(("%s %s" % (s.get("number") or "", s.get("name") or ""), s.get("zone") or "-",
+        rows.append((TAKEOFF.space_label(s), s.get("zone") or "-",
                      _n(s.get("area_m2"), 1), _n(sh.get("sensible_w")), _n(sh.get("latent_w")),
                      _n(sh.get("total_w")), _n(sh.get("w_per_m2"), 1), _n(sh.get("tr"), 2),
                      _n(sh.get("heating_w")), _n(sh.get("supply_ls"), 1),
@@ -264,8 +264,8 @@ def html(result, standards=None, takeoff=None, project_name=None):
     for s in r.get("spaces") or []:
         if s["status"] != "ok":
             continue
-        parts.append("<p><b>%s %s</b> - %s</p>" % (_e(s.get("number")), _e(s.get("name")),
-                                                  _e((s.get("shown") or {}).get("peak"))))
+        parts.append("<p><b>%s</b> - %s</p>" % (_e(TAKEOFF.space_label(s)),
+                                               _e((s.get("shown") or {}).get("peak"))))
         parts.append(_table(("component", "sensible W", "latent W"),
                             [(c["name"], _n(c["sensible_w"]), _n(c["latent_w"]))
                              for c in s["cooling"]["components"]], numeric=(1, 2)))
@@ -290,12 +290,12 @@ def html(result, standards=None, takeoff=None, project_name=None):
                  "method does (see the method notes).</p>")
 
     parts.append("<h2>The engine's own checks</h2>")
-    checked = [("%s %s" % (s.get("number") or "", s.get("name") or ""), level, text)
+    checked = [(TAKEOFF.space_label(s), level, text)
                for s in r.get("spaces") or [] for level, text in s.get("checks") or []]
     parts.append(_table(("Space", "level", "check"), checked) if checked else "<p>None.</p>")
 
     parts.append("<h2>Spaces refused or left out</h2>")
-    off = [("%s %s" % (s.get("number") or "", s.get("name") or ""), s["status"],
+    off = [(TAKEOFF.space_label(s), s["status"],
             "; ".join(s.get("why") or [])) for s in r.get("spaces") or [] if s["status"] != "ok"]
     parts.append(_table(("Space", "status", "why"), off) if off else "<p>None.</p>")
 
@@ -360,8 +360,7 @@ def _air_systems(air):
         out.append(_asked_table(asked))
     for s in systems:
         out.append("<section class='system'>")
-        spaces = ", ".join(("%s %s" % (x.get("number") or "", x.get("name") or "")).strip()
-                           for x in s.get("spaces") or [])
+        spaces = ", ".join(TAKEOFF.space_label(x) for x in s.get("spaces") or [])
         out.append("<h2>Air system: %s</h2>" % _e(s["name"]))
         out.append("<p class='sub'>Serves %s - %s m2. Grouped by %s.</p>"
                    % (_e(spaces or "no Space"), _n(s.get("area_m2"), 1), _e(s["grouped_by"])))

@@ -280,7 +280,6 @@ for p in ['./README.md', './docs/README.md']:
 out("\n")
 
 # actual counts
-q_answered = len(re.findall(r'### \S+ (Q-\d+[a-z]?)', oq_text))
 answered_section = oq_text.split('## Answered')
 n_answered = len(re.findall(r'### ', answered_section[1])) if len(answered_section) > 1 else 0
 articles = len(re.findall(r'^\*\*(\d+[a-c]?)\.', allsrc.get('./HERON_CONSTITUTION.md', ''), re.M))
