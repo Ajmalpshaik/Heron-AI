@@ -964,7 +964,7 @@ Other ways to ask: *"dimension the floor layers in this section"* · *"dimension
 
 **DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 3's and is kept as the record. Version 4 changes two sentences of the answer, so its C# moved. It is DRAFT until several views copied with one new name, and a view template, are each copied in Revit and the finding names EDIT_TEXT_VALUES - issue #2166 (D-30).
 
-**What it does:** duplicate these views - a plan, section, 3D view or legend - plain, with the detailing, or as dependents, and name the copy; or copy a view template when asked.
+**What it does:** make copies of these views, plain or with the detailing, or as dependents - a legend under a new name, or a view template when asked.
 
 Duplicates every view handed in - a plan, a section, a 3D view, a legend - one of three ways, and hands back the ids of what was made so the next fragment can rename them, apply a template to them or place them on sheets. THE THREE WAYS ARE NOT INTERCHANGEABLE and the caller must choose: Duplicate the view alone. Annotation and detail items are NOT copied WithDetailing the view and everything drawn on it AsDependent a dependent view that stays tied to its parent's crop
 

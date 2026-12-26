@@ -5,7 +5,7 @@ heron-since: 0.1.0
 heron-layer: brain
 
 id: FRG-VIEW-029
-semantic-identity: "duplicate these views - a plan, section, 3D view or legend - plain, with the detailing, or as dependents, and name the copy; or copy a view template when asked"
+semantic-identity: "make copies of these views, plain or with the detailing, or as dependents - a legend under a new name, or a view template when asked"
 kind: action
 domain: revit.views
 capability: DUPLICATE_VIEWS
