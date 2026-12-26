@@ -66,6 +66,8 @@ its issue.
 
 ### In the chat and in Setup
 
+- **Create Floor and five other tools** refused to run when a value they do not need was left out. They take
+  it as not given again ([row 5b-2353](docs/fragment-issues/row-5b-2353.md)); found on a real job, 2026-12-22.
 - **Replies arrive laid out**, a table on its own lines, and a Discard is never told as written.
 - **A tool asked for by its own name is that tool**, never a delete with a similar name.
 - **Run records say UTC** and show this PC's own time beside it.

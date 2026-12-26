@@ -195,7 +195,7 @@ purpose: |
      the room.
      -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN) for that level's rooms, then
         CREATE_FROM_ROOM_BOUNDARIES (PROVEN), expect_from naming the
-        filter, through revit_change. CREATE_FLOOR (PROVEN) draws one floor or
+        filter, through revit_change. CREATE_FLOOR (DRAFT) draws one floor or
         ceiling from an outline. Or the modeller places them with Revit's own
         Floor and Ceiling tools.
      * The hostType decides what is made - a floor type makes floors, a

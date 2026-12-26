@@ -211,7 +211,7 @@ purpose: |
   1. One slab per floor, drawn to the OUTSIDE faces of the outside walls -
      not to their centrelines, which leaves the slab half a wall short all
      the way round.
-     -> CREATE_FLOOR (PROVEN), through revit_change; or the modeller draws it
+     -> CREATE_FLOOR (DRAFT), through revit_change; or the modeller draws it
         with Revit's own Floor tool.
      * A curved edge is written the same way, `arc MX,MY X,Y`; the outside
        face of a curved wall is an arc on the same centre, half the wall's
@@ -245,7 +245,7 @@ purpose: |
   3. FLOORS THAT CHANGE - a tower that turns AND tapers, swells or bulges:
      COPY_ELEMENTS turns a copy but never scales it, so every storey is drawn
      on its own.
-     -> CREATE_WALL (PROVEN) and CREATE_FLOOR (PROVEN - Stage 3, step 1), one of
+     -> CREATE_WALL (PROVEN) and CREATE_FLOOR (DRAFT - Stage 3, step 1), one of
         each per level.
      * Work out each storey's CREATE_WALL points and CREATE_FLOOR boundary
        with a small script in the session's scratch folder - %TEMP%\heron-work
@@ -354,7 +354,7 @@ purpose: |
      off it - are separate calls, one per height; or one call per height
      with rooms= the numbers or names at that height.
      -> CREATE_FROM_ROOM_BOUNDARIES (PROVEN) with a ceiling type, through
-        revit_change. Or, on Revit 2022 and later, CREATE_FLOOR (PROVEN -
+        revit_change. Or, on Revit 2022 and later, CREATE_FLOOR (DRAFT -
         Stage 3) with a CEILING type draws one ceiling from an outline the
         modeller gives, at a height above the level - its holes are not cut;
         on Revit 2020 and 2021 no tool makes a ceiling from code, so the
@@ -382,7 +382,7 @@ purpose: |
 
   STAGE 8 - ROOF
   1. A flat roof on the top level, from the outline of the outside walls.
-     -> CREATE_FLOOR (PROVEN - Stage 3, step 1) with a ROOF type: it takes
+     -> CREATE_FLOOR (DRAFT - Stage 3, step 1) with a ROOF type: it takes
         its level as an input, so which view is open does not decide where
         it goes.
   2. Only when the roof is pitched: a gable slopes the two long eaves and

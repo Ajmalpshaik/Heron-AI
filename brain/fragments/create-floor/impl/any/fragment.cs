@@ -259,9 +259,10 @@ var ceilingClass = typeof(Element).Assembly.GetType(typeof(Document).Namespace +
 var ceilingCreate = ceilingClass == null ? null : ceilingClass.GetMethod("Create",
     new[] { typeof(Document), typeof(IList<CurveLoop>), typeof(ElementId), typeof(ElementId) });
 
-// A CEILING'S HEIGHT ABOVE ITS LEVEL, MILLIMETRES IN (D-71), feet inside. NaN
-// is "not given" - the card's `absent:` - and only a ceiling takes one.
-var heightAsked = !double.IsNaN(heightAboveLevel);
+// A CEILING'S HEIGHT ABOVE ITS LEVEL, MILLIMETRES IN (D-71), feet inside.
+// -1000000 is "not given" - the card's `absent:` - and only a ceiling takes one.
+// It was NaN until version 6: the add-in refuses a NaN, the card's own included.
+var heightAsked = !double.IsNaN(heightAboveLevel) && heightAboveLevel > -999999.0;
 var heightFeet = heightAsked ? heightAboveLevel / MillimetresPerFoot : 0.0;
 
 // ---- the floor, the ceiling or the roof ----------------------------------------

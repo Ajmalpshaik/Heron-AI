@@ -186,10 +186,10 @@ purpose: |
 
   STAGE 7 - SLABS AND ROOF
   1. One slab per floor to the outside faces of the outside walls.
-     -> CREATE_FLOOR (PROVEN), through revit_change; or the modeller draws the
+     -> CREATE_FLOOR (DRAFT), through revit_change; or the modeller draws the
         slab with Revit's own Floor tool.
   2. The roof, with a roof type.
-     -> CREATE_FLOOR (PROVEN - step 1) with a roof type.
+     -> CREATE_FLOOR (DRAFT - step 1) with a roof type.
   3. Where it is pitched, the pitch MEASURED in a section through the roof
      points - never assumed.
      -> SLOPE_ROOF_EDGES (PROVEN).
