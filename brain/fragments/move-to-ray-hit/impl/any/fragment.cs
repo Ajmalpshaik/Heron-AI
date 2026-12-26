@@ -1,6 +1,6 @@
 // NOT STANDALONE. Assumes `doc`, `view3d`, `elements`, `direction`,
-// `maxDistance` and `offsetAlongRay` are in scope; leaves `snapped`, `noHit`
-// and `notPointBased` behind.
+// `maxDistance` and `offsetAlongRay` are in scope; leaves `snapped`,
+// `alreadyThere`, `noHit` and `notPointBased` behind.
 //
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16). Distances are internal FEET.
 //
@@ -33,6 +33,18 @@
 // "nothing found" while sitting inside the answer. The pattern that works is
 // find them all, drop the self-hits, then take the nearest of what is left.
 //
+// AN ELEMENT ALREADY ON ITS SURFACE STAYS THERE (version 2, row 5b-2337). Run
+// twice, the ceiling is at distance 0 - or a hair behind the start, by rounding -
+// and version 1 dropped it and went on to the next surface above. The ray now
+// starts 1 mm behind the insertion point, so a surface at the point is met.
+//
+// BUT THE SURFACE IT STANDS ON IS AT 0 AS WELL. A terminal modelled at floor
+// level and sent UP touches the floor's top face, and taking that for "already
+// there" would stop it ever going up. So a surface at 0 counts only when what it
+// belongs to is AHEAD: a second ray is sent the other way, and something met
+// again back there is being left, not reached. A level, a grid, a reference plane
+// and a mesh have no back to find, so at 0 they are passed over as before.
+//
 // THE ELEMENT LANDS BY ITS INSERTION POINT, not by its top face. A family whose
 // insertion point is its centre will look half-buried in the slab it just
 // snapped to. That is what `offsetAlongRay` is for - negative pulls it back
@@ -47,6 +59,7 @@ maxDistance = maxDistance / MillimetresPerFoot;
 offsetAlongRay = offsetAlongRay / MillimetresPerFoot;
 
 var snapped = 0;
+var alreadyThere = new List<ElementId>();
 var noHit = new List<ElementId>();
 var notPointBased = new List<ElementId>();
 
@@ -54,6 +67,36 @@ var unit = direction.Normalize();
 
 var intersector = new ReferenceIntersector(view3d);
 intersector.FindReferencesInRevitLinks = true;
+
+// How far either side of the insertion point still counts as being on it.
+var touch = 1.0 / MillimetresPerFoot;
+
+// The same thing met twice - in a link, the same element of the same placement.
+Func<Reference, Reference, bool> sameThing = (one, other) =>
+    one.ElementId == other.ElementId && one.LinkedElementId == other.LinkedElementId;
+
+// Is what this reference belongs to in front of the point, and not behind it?
+Func<XYZ, Reference, bool> isAhead = (point, met) =>
+{
+    if (met.ElementReferenceType != ElementReferenceType.REFERENCE_TYPE_SURFACE) return false;
+    var owner = doc.GetElement(met.ElementId);
+    if (owner is DatumPlane || owner is ReferencePlane) return false;
+    var link = owner as RevitLinkInstance;
+    if (link != null)
+    {
+        var linked = link.GetLinkDocument();
+        var inLink = linked == null ? null : linked.GetElement(met.LinkedElementId);
+        if (inLink == null || inLink is DatumPlane || inLink is ReferencePlane) return false;
+    }
+    var behindIt = intersector.Find(point.Add(unit.Multiply(touch)), unit.Negate());
+    if (behindIt == null) return true;
+    foreach (var back in behindIt)
+    {
+        var behind = back.GetReference();
+        if (behind != null && sameThing(behind, met) && back.Proximity - touch > touch) return false;
+    }
+    return true;
+};
 
 foreach (var element in elements)
 {
@@ -68,7 +111,9 @@ foreach (var element in elements)
 
     var from = placed.Point;
 
-    var hits = intersector.Find(from, unit);
+    // From 1 mm behind, so a surface at the point itself is met. Every distance
+    // below is still measured from the insertion point.
+    var hits = intersector.Find(from.Subtract(unit.Multiply(touch)), unit);
     if (hits == null || hits.Count == 0)
     {
         noHit.Add(element.Id);
@@ -85,8 +130,10 @@ foreach (var element in elements)
         if (reference == null) continue;
         if (reference.ElementId == element.Id) continue;
 
-        var away = hit.Proximity;
-        if (away <= 0 || away > maxDistance) continue;
+        var away = hit.Proximity - touch;
+        if (away > maxDistance) continue;
+        // At the point, or up to 1 mm behind it: reached, or being left?
+        if (away <= 0 && !isAhead(from, reference)) continue;
         if (!found || away < best) { best = away; found = true; }
     }
 
@@ -97,6 +144,14 @@ foreach (var element in elements)
     }
 
     var travel = best + offsetAlongRay;
+
+    // Nothing to move, and a move of zero is not a move.
+    if (Math.Abs(travel) < 1e-6)
+    {
+        alreadyThere.Add(element.Id);
+        continue;
+    }
+
     ElementTransformUtils.MoveElement(doc, element.Id, unit.Multiply(travel));
     snapped++;
 }

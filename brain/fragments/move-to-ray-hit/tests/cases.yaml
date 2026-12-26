@@ -1,6 +1,19 @@
 # D-30: the negative case is what catches "succeeded and did nothing".
 
 positive:
+  # VERSION 2, added 2026-12-26 (row 5b-2337). NOT RUN.
+  - given: >
+      the ceiling run done TWICE on the same terminals, offsetAlongRay 0, with a
+      slab above the ceiling
+    expect: >
+      the second run moves nothing: snapped 0 and every terminal in
+      `alreadyThere`. Version 1 sent them up to the slab
+
+  - given: >
+      the same twice with offsetAlongRay -50
+    expect: >
+      the second run moves nothing and names them in `alreadyThere`
+
   - given: >
       air terminals at one height under THREE ceilings at DIFFERENT heights,
       direction up, in a 3D view showing everything
@@ -17,6 +30,14 @@ positive:
       zero offset looks like on most families
 
 negative:
+  # VERSION 2, added 2026-12-26 (row 5b-2337). NOT RUN.
+  - given: >
+      a terminal whose insertion point is exactly on the FLOOR's top face, sent UP
+      under a ceiling - with the floor in this model, and again in a link
+    expect: >
+      it goes up to the ceiling, as in version 1. The floor is what it is
+      leaving, so it must never read as already there
+
   - given: >
       THE SAME MODEL, in a 3D view with the ceiling category HIDDEN
     expect: >
