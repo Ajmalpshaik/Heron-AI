@@ -31,9 +31,9 @@ purpose: >
   modeller changes later: System Classification (Global and Fitting too),
   Flow Direction, Flow Configuration, Loss Method with its coefficient or
   pressure drop, Description, the family parameters driving its size, which
-  way it points (a flip), which connector is PRIMARY and which pairs are
-  LINKED - and, from version 3, an ELECTRICAL connector's Voltage, Number of
-  Poles, Apparent Load, Power Factor and Load Classification.
+  way it points (a flip), which connector is the PRIMARY connector and which
+  two connectors are LINKED - and, from version 3, an ELECTRICAL connector's
+  Voltage, Number of Poles, Apparent Load, Power Factor and Load Classification.
 
   **`settings` IS ONE VALUE** - "system=Global; flowDirection=In; flip=true" -
   holding only what should change, for every connector `connectors` names.
@@ -580,6 +580,3 @@ utterances:
   # ADDED 2026-11-11 (row 5b-1569): claimed by this card's routing table and,
   # undeclared, reached LINK_FAMILY_PARAMETER on the model backend.
   - set this connector's parameter by its id
-  # ADDED 2026-12-26 (issue #2154).
-  - link two connectors to each other
-  - change which connector is the primary one

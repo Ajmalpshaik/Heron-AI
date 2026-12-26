@@ -283,6 +283,3 @@ utterances:
   - copy a template to make a new one
   - duplicate this template
   - make a variant of this template
-  # ADDED 2026-12-26 (issue #2162).
-  - duplicate a view and give the copy a name
-  - make a second copy of this section view

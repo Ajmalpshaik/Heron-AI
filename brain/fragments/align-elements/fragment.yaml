@@ -17,7 +17,8 @@ purpose: >
   Moves elements so they share one reference element's position along whichever
   axes are asked for - *"get these diffusers on the same line"*, *"line the
   equipment up with that one"*. Each axis is chosen separately, so aligning in X
-  leaves every element's own Y and Z alone.
+  leaves every element's own Y and Z alone, and aligning in Z puts them all at
+  the same height.
 
   **It aligns each element's own position point, which for a duct or pipe is
   its MIDPOINT, not an end.** Two runs of different lengths aligned this way
@@ -220,6 +221,3 @@ utterances:
   - align the tops
   - set them all to the same underside
   - level these up
-  # ADDED 2026-12-26: with the status sentence out of the purpose, "put all
-  # these at the same height" had moved to MOVE_ELEMENTS.
-  - bring them all to one height

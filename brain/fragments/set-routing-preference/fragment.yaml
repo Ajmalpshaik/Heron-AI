@@ -461,7 +461,3 @@ utterances:
   - remove a rule from the routing preferences
   - move the routing preference rule to the top
   - set the preferred junction type to tap
-  # ADDED 2026-12-26 (issue #2219): taps or tees, in the modeller's words.
-  - use taps instead of tees
-  - make this pipe type use tees
-  - change the preferred junction type from tees to taps
