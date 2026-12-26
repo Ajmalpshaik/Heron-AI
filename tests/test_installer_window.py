@@ -549,10 +549,11 @@ def main():
     print()
     print("AN UPDATE ASKS FOR CLAUDE TO BE CLOSED, BEFORE A FILE IS COPIED - row 5b-2385")
     allows = body("ClaudeAllowsUpdate")
-    first_at = allows.find("if not FileExists(ExpandConstant('{app}\\mcp\\server\\heron_mcp_server.py')) then exit;")
+    known_by = re.search(r"if not FileExists\(ExpandConstant\('\{app\}\\([^']+)'\)\) then exit;", allows)
+    first_at = known_by.start() if known_by else -1
     out_at = allows.find("ExtractTemporaryFile('heron-install.exe');")
     ask_at = allows.find("RunHeronInstallIn(ExpandConstant('{tmp}'), '--before-update \"' + ExpandConstant('{app}') + '\"'")
-    check(os.path.exists(os.path.join(ROOT, "mcp", "server", "heron_mcp_server.py")),
+    check(known_by is not None and os.path.isfile(os.path.join(ROOT, *known_by.group(1).split("\\"))),
           "the file an installed Heron is known by is one Heron has")
     check(-1 < first_at < out_at, "a first install, with no Heron in the folder, asks nothing")
     check(-1 < out_at < ask_at and "= 3 do" in allows[ask_at:],
