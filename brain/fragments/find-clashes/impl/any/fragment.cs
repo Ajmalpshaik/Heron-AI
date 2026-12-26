@@ -146,6 +146,15 @@
 // A TAG ON A LINKED ELEMENT IS NOT READ HERE. Reading a tag's TagText on a
 // linked element threw "An internal error has occurred" on Revit 2020 while
 // the real job was probed; anything added here that reads one wants a guard.
+//
+// ===========================================================================
+// VERSION 5 (2026-12-26, row 5b-2342, issue #2122) - A SEARCH REVIT REFUSED IS
+// NOT "THROUGH NOTHING". Only `against`'s own test was held to that. The search
+// of this model and the search of each link stepped over a refusal in silence,
+// and the element was then counted as passing through nothing. It is counted
+// NOT tested now, its line says where, and so do `findings` and
+// `linkedMatches`. A hit found beside a refusal is still a hit.
+// ===========================================================================
 
 var clashes = new Dictionary<ElementId, ICollection<ElementId>>();
 var clashing = 0;
@@ -229,6 +238,8 @@ var linksSearched = 0;
 var linkedMatches = new List<string>();
 var linkedTotal = 0;
 var nestedLinks = 0;
+var linksRefused = 0;
+var nestedNotRead = 0;
 
 // One entry per link FILE, keyed by link type - a file placed twice is one
 // model placed twice, and counting placements would report a job with four
@@ -253,7 +264,7 @@ if (includeLinks)
         // LOADED IS ESTABLISHED BY ASKING FOR THE DOCUMENT, never by a status.
         Document linked = null;
         try { linked = instance.GetLinkDocument(); }
-        catch (Exception) { linked = null; }
+        catch (Exception) { linksRefused++; continue; }
         if (linked == null) continue;
 
         linkTypes.Add(typeId);
@@ -265,7 +276,7 @@ if (includeLinks)
             nestedLinks += new FilteredElementCollector(linked)
                 .OfClass(typeof(RevitLinkInstance)).GetElementCount();
         }
-        catch (Exception) { }
+        catch (Exception) { nestedNotRead++; }
     }
 }
 
@@ -822,6 +833,7 @@ var lookFilter = anyCategory || lookFor.Count == 0 ? null : new ElementMulticate
 // Per link: how many elements hit it, how many hits, and version 2's lines.
 var linkHitElements = new int[linkDocs.Count];
 var linkHits = new int[linkDocs.Count];
+var linkRefusedOn = new int[linkDocs.Count];    // version 5
 var linkLines = new List<List<string>>();
 for (var i = 0; i < linkDocs.Count; i++) linkLines.Add(new List<string>());
 
@@ -831,6 +843,8 @@ var through = 0;
 var throughNothing = new List<ElementId>();
 var notTested = new List<ElementId>();
 var refusedAgainst = new List<ElementId>();
+var searchRefused = new List<ElementId>();      // version 5: a refused search and no hit
+var hostSearchRefused = new List<ElementId>();  // version 5: refused in this model, hit or not
 var elementLines = new List<string>();
 
 // The comparison's tally.
@@ -889,6 +903,7 @@ foreach (var element in places.Count > 0 ? elements : new List<Element>())
     // Each hit: where, its words, and its thickness for the comparison.
     var hitTexts = new List<string>();
     var hitThickness = new List<Tuple<string, double>>();
+    var refusedIn = new List<string>();
 
     // THIS MODEL: `against`'s clashes first, then the search includeHost asks for.
     var hostSeen = new HashSet<ElementId>();
@@ -912,8 +927,12 @@ foreach (var element in places.Count > 0 ? elements : new List<Element>())
                     if (hostSeen.Add(found.Id)) hostHits.Add(found);
                 }
             }
-            catch (Exception) { }
+            catch (Exception)
+            {
+                if (!refusedIn.Contains("this model")) refusedIn.Add("this model");
+            }
         }
+        if (refusedIn.Count > 0) hostSearchRefused.Add(element.Id);
     }
     foreach (var found in hostHits)
     {
@@ -932,6 +951,7 @@ foreach (var element in places.Count > 0 ? elements : new List<Element>())
         var linked = linkDocs[i];
         var seen = new HashSet<ElementId>();
         var named = new List<string>();
+        var placementRefused = false;
         foreach (var placement in linkPlacements[i])
         {
             try
@@ -960,8 +980,9 @@ foreach (var element in places.Count > 0 ? elements : new List<Element>())
                     }
                 }
             }
-            catch (Exception) { }
+            catch (Exception) { placementRefused = true; }
         }
+        if (placementRefused) { linkRefusedOn[i]++; refusedIn.Add("the link " + linked.Title); }
         if (named.Count == 0) continue;
         linkHitElements[i]++;
         linkHits[i] += named.Count;
@@ -976,9 +997,13 @@ foreach (var element in places.Count > 0 ? elements : new List<Element>())
         : value.Item2 == null ? string.Format(", {0} {1:0} mm", parameterWord, value.Item1 * mm)
         : string.Format(", {0} {1}", parameterWord, value.Item2);
 
+    // VERSION 5: a search Revit refused leaves the element not tested there.
+    if (refusedIn.Count > 0) tested = false;
+
     if (hitTexts.Count == 0)
     {
         if (tested) throughNothing.Add(element.Id);
+        else if (refusedIn.Count > 0) searchRefused.Add(element.Id);
         else if (refusedThere) refusedAgainst.Add(element.Id);
         else notTested.Add(element.Id);
     }
@@ -989,7 +1014,9 @@ foreach (var element in places.Count > 0 ? elements : new List<Element>())
             elementLines.Add(string.Format("  element {0} '{1}'{2}: {3} - {4}{5}", element.Id,
                 typeNameOf(element), valueText, hitTexts.Count, string.Join("; ", hitTexts.ToArray()),
                 (partly ? " - it has no solid and no box, so the links and this model were NOT searched with it"
-                : "") + (refusedThere ? " - and Revit refused its test against `against`" : "")));
+                : "") + (refusedThere ? " - and Revit refused its test against `against`" : "")
+                + (refusedIn.Count > 0 ? " - and Revit refused part of the search in "
+                    + string.Join(" and ", refusedIn.ToArray()) + ", so there may be more" : "")));
     }
 
     // THE COMPARISON. A failure to read is counted by its reason, a hit with
@@ -1033,6 +1060,9 @@ for (var i = 0; i < (searchLinks ? linkDocs.Count : 0); i++)
         linkDocs[i].Title, linkHitElements[i], done.Count, lookingFor, linkHits[i],
         linkHitElements[i] > 50 ? "; the first 50 are named" : ""));
     linkedMatches.AddRange(linkLines[i]);
+    if (linkRefusedOn[i] > 0)
+        linkedMatches.Add(string.Format("{0}: Revit REFUSED all or part of the search for {1} element(s) - "
+            + "they are not clear of it", linkDocs[i].Title, linkRefusedOn[i]));
 }
 
 if (linksSearched > 0 && byBox > 0)
@@ -1050,7 +1080,9 @@ if (!includeLinks)
 else if (linkBlocked.Length > 0)
     linkedMatches.Insert(0, linkBlocked);
 else if (linksSearched == 0)
-    linkedMatches.Insert(0, "Links asked for, NONE loaded - host only");
+    linkedMatches.Insert(0, linksRefused > 0
+        ? "Links asked for, NONE read - host only"
+        : "Links asked for, NONE loaded - host only");
 else
     linkedMatches.Insert(0, string.Format("{0} link(s) read: {1} element(s) clash with linked {2}, NOT selected",
         linksSearched, linkedTotal, buildingOnly ? "building elements" : lookingFor));
@@ -1058,6 +1090,12 @@ else
 if (includeLinks && nestedLinks > 0)
     linkedMatches.Add(string.Format("{0} link placement(s) nested inside those links were NOT "
         + "read", nestedLinks));
+if (linksRefused > 0)
+    linkedMatches.Add(string.Format("{0} link placement(s) would NOT give their model and were not "
+        + "searched - nothing is clear of them", linksRefused));
+if (nestedNotRead > 0)
+    linkedMatches.Add(string.Format("{0} of those links would not say whether others are nested inside them",
+        nestedNotRead));
 
 if (linksSearched > 0)
     linkedMatches.Add("Linked elements are counted here, never selected - the next step would "
@@ -1075,7 +1113,7 @@ else
     passedThrough.Add(string.Format("{0} element(s) looked at in {1}, for {2}: {3} pass through something, "
         + "{4} through nothing, {5} NOT tested{6}. Linked elements are text, never selected",
         done.Count, string.Join(" and ", places.ToArray()), lookingFor, through, throughNothing.Count,
-        notTested.Count + refusedAgainst.Count, byBox > 0 ? string.Format("; {0} tested by their bounding box, their hits marked "
+        notTested.Count + refusedAgainst.Count + searchRefused.Count, byBox > 0 ? string.Format("; {0} tested by their bounding box, their hits marked "
         + "(box)", byBox) : ""));
     passedThrough.AddRange(elementLines);
     if (through > elementLines.Count)
@@ -1091,6 +1129,10 @@ else
         passedThrough.Add("  NOT tested - Revit refused its test against `against` (findings says why) and "
             + "nothing else was hit: element " + string.Join(", ", refusedAgainst.Take(50)
             .Select(id => id.ToString()).ToArray()) + (refusedAgainst.Count > 50 ? " and more" : ""));
+    if (searchRefused.Count > 0)
+        passedThrough.Add("  NOT tested - Revit refused all or part of the search and nothing was hit: element "
+            + string.Join(", ", searchRefused.Take(50).Select(id => id.ToString()).ToArray())
+            + (searchRefused.Count > 50 ? " and more" : ""));
 }
 
 // ---- version 3: the comparison ------------------------------------------------
@@ -1108,7 +1150,7 @@ else
         + "{1} element(s) differ, {2} agree, {3} pass through nothing it could be compared with, {4} could "
         + "not be read, {5} NOT tested. Equal is within Revit's own vertex tolerance ({6:0.##} mm)",
         parameterWord, mismatched.Count, agree, nothingToCompare, notRead,
-        notTested.Count + refusedAgainst.Count, vertexTolerance * mm));
+        notTested.Count + refusedAgainst.Count + searchRefused.Count, vertexTolerance * mm));
     comparison.AddRange(mismatchLines);
     if (mismatched.Count > 0 && mismatchLines.Count >= 100)
         comparison.Add("  the first 100 differences are named");
@@ -1142,7 +1184,14 @@ else if (places.Count == 0 || linkBlocked.Length > 0)
         + "element is clear; none was tested");
 }
 
-if (touching.Count == 0 && (searchHost || againstGiven) && linkBlocked.Length == 0)
+if (hostSearchRefused.Count > 0)
+    findings.Add(string.Format("Revit REFUSED all or part of the search of this model for {0} element(s), so "
+        + "they are NOT clear of it: {1}{2}", hostSearchRefused.Count,
+        string.Join(", ", hostSearchRefused.Take(20).Select(id => id.ToString()).ToArray()),
+        hostSearchRefused.Count > 20 ? " and more" : ""));
+
+if (touching.Count == 0 && (searchHost || againstGiven) && linkBlocked.Length == 0
+    && hostSearchRefused.Count == 0)
     findings.Add("Nothing in this model OVERLAPS them. That is not the same as nothing being related: two "
         + "runs joined at a connector meet face to face and share no volume, so a correctly connected duct "
         + "returns nothing here. TRACE_CONNECTIVITY answers 'what is connected to this'");

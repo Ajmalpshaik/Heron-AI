@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-ELE-010
 heron-step: 14
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -35,7 +35,11 @@ capability: FIND_CLASHES
 # NOT CARRIED: nothing. The proof below was version 3's and no longer
 # described the code; DRAFT at the time, until version 4 is proved on a real
 # model (D-30).
-version: 4
+# VERSION 5 (2026-12-26) - A SEARCH REVIT REFUSED IS NOT "THROUGH NOTHING".
+# FRAGMENT-ISSUES row 5b-2342, issue #2122: when Revit refused the search of this
+# model or of a link for an element, version 4 stepped over it and counted the
+# element as passing through nothing. It is counted NOT tested now and named.
+version: 5
 source: OFFICIAL
 risk: READ
 
@@ -248,6 +252,23 @@ contract:
       # or ISOLATE can act on them. Never a linked element (row 75).
       role: result
       type: IList<Element>
+    - name: searchRefused
+      # VERSION 5. Nothing was hit, and Revit refused all or part of the search
+      # of this model or of a link - so NOT tested, never "through nothing"
+      # (D-64). `passedThrough` names them.
+      role: accounting
+      type: IList<ElementId>
+    - name: hostSearchRefused
+      # VERSION 5. Revit refused all or part of the search of THIS model for
+      # them, whether or not something was hit - so `elements` may be short.
+      role: accounting
+      type: IList<ElementId>
+
+proof-held: >
+  the proof below is version 4's and is kept as the record. Version 5 counts a
+  search Revit refused as not tested, so its C# moved. It is DRAFT until version
+  4's cases are run again in Revit on version 5 - FRAGMENT-ISSUES row 5b-2342,
+  issue #2122 (D-30).
 
 proof:
   date: '2026-11-02'
