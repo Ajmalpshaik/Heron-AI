@@ -639,6 +639,11 @@ namespace Heron.RollbackWitness.TestHost
             Check(HeronTrial.CountDiffers(107, 106).Contains("107") && HeronTrial.CountDiffers(107, 106).Contains("106"),
                   "a commit that deleted another number than was shown says both");
 
+            var unfinished = HeronTrial.NotRegenerated("delete-elements", "Regeneration failed.");
+            Check(unfinished.Contains("'delete-elements'") && unfinished.Contains("Regeneration failed.")
+                  && unfinished.Contains("before it was finished"),
+                  "a change Revit cannot regenerate says so in Revit's words: \"" + unfinished + "\"");
+
             var before = new HashSet<string>(StringComparer.Ordinal) { "1", "2", "3", "4" };
             var after = new HashSet<string>(StringComparer.Ordinal) { "1", "4", "9" };
             var gone = HeronTrial.NotIn(before, after);

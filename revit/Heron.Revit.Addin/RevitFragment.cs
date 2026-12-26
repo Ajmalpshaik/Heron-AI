@@ -1361,6 +1361,11 @@ namespace Heron.Revit.Addin
                                           said, RollBackAndCheck(group, target, watch)));
                             return Guarded(notKept, null) ?? notKept;
                         }
+
+                        // COUNTED AGAIN for a run nobody will take back: Revit can
+                        // delete more at the commit, and Ctrl+Z must not be promised
+                        // for a view that went then either.
+                        if (settled) definitionsGone = CountGone(target, definitions);
                     }
 
                     // THE LAST LOOK BEFORE ANYTHING IS KEPT: the run guard,
@@ -2572,6 +2577,16 @@ namespace Heron.Revit.Addin
                     {
                         SafeRollBack(stepTransaction);
                         return Stopped(stepName, RollBackAndCheck(group, target, watch));
+                    }
+                    // REGENERATED FIRST, for the reason TrialGate does it.
+                    var unfinished = settled ? null : Regenerated(target);
+                    if (unfinished != null)
+                    {
+                        SafeRollBack(stepTransaction);
+                        var after = RollBackAndCheck(group, target, watch);
+                        return Json.Error("setup_failed",
+                            HeronTrial.NotRegenerated(RevitDispatcher.Clean(stepName), unfinished)
+                            + " The fragment under test never ran. " + after.Account());
                     }
                     if (!settled && AnyGone(target, definitions))
                     {

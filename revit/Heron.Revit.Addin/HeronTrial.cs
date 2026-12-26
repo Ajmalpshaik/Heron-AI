@@ -90,6 +90,14 @@ namespace Heron.Revit.Addin
                  + "' deletes something Revit cannot bring back. It was taken back before it was finished.";
         }
 
+        /// <summary>Revit could not regenerate the change, so what it deletes is not known.</summary>
+        internal static string NotRegenerated(string name, string why)
+        {
+            return "Revit could not work out the whole result of '" + name + "' (it said: " + why
+                 + "), so Heron could not tell whether that deletes something Revit cannot bring back. "
+                 + "It was taken back before it was finished.";
+        }
+
         /// <summary>
         /// Whether such a run is asked in the Delete box: with Ask to Delete on,
         /// and with Ask to Keep on alone - its Keep or Discard box comes after

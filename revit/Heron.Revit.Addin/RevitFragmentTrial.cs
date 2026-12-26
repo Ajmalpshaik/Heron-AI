@@ -83,6 +83,25 @@ namespace Heron.Revit.Addin
         }
 
         /// <summary>
+        /// Regenerate inside the open transaction. Null when Revit did it,
+        /// otherwise its words for why not. Never throws: the caller holds a
+        /// transaction and a group, and closes both.
+        /// </summary>
+        private static string Regenerated(Document doc)
+        {
+            try
+            {
+                doc.Regenerate();
+                return null;
+            }
+            catch (Exception ex)
+            {
+                HeronApplication.Log("Could not regenerate before a commit: " + ex.Message);
+                return string.IsNullOrEmpty(ex.Message) ? ex.GetType().Name : ex.Message;
+            }
+        }
+
+        /// <summary>
         /// The last look before the run's transaction is committed. Null to
         /// carry on, with `takeBack` saying whether it is taken back
         /// uncommitted; otherwise the refusal, given the rollback's account -
@@ -98,9 +117,19 @@ namespace Heron.Revit.Addin
                                                       out int gone, out bool takeBack)
         {
             takeBack = false;
+            var settled = HeronTrial.Settled(keeping, asking, deleteBox, confirmed != null);
+
+            // WHAT FOLLOWS FROM THE CHANGE, done now rather than at the commit,
+            // and BEFORE anything is counted: Revit removes some elements only
+            // when it regenerates. A model it will not regenerate is not
+            // committed on trial. One nobody will take back goes on to its
+            // commit, where Revit says why in its own words.
+            var unfinished = Regenerated(target);
             gone = CountGone(target, definitions);
-            if ((definitions == null || before == null)
-                && !HeronTrial.Settled(keeping, asking, deleteBox, confirmed != null))
+            if (unfinished != null && (!settled || confirmed != null))
+                return account => Json.Error("operation_failed",
+                    HeronTrial.NotRegenerated(RevitDispatcher.Clean(name), unfinished) + " " + account);
+            if ((definitions == null || before == null) && !settled)
                 return account => Json.Error("delete_not_measured",
                     HeronTrial.NotListed(RevitDispatcher.Clean(name)) + " " + account);
             if (gone == 0) return null;
@@ -115,12 +144,6 @@ namespace Heron.Revit.Addin
             var off = keeping && next == HeronTrial.Next.Commit ? WhyNotKept(name, risk) : null;
             if (off != null)
                 return account => Json.Error("permission_withdrawn", string.Concat(off, " ", account));
-
-            // WHAT FOLLOWS FROM THE DELETE, done now rather than at the commit,
-            // so it is in the list. A model Revit will not regenerate says so
-            // at its commit, and a trial is taken back either way.
-            try { target.Regenerate(); }
-            catch (Exception ex) { HeronApplication.Log("Could not regenerate a trial: " + ex.Message); }
 
             var now = ModelIds(target);
             if (now == null || before == null)
