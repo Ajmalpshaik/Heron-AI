@@ -278,12 +278,6 @@ def test_a_confirmation_holds_for_that_takeoff_only():
 
 # --- the review's findings, each reproduced before it was fixed --------------
 
-def unknown_roof():
-    d = copy()
-    d["spaces"][0]["faces"][1]["beyond"] = "unknown"           # the roof, element 12
-    return d
-
-
 def test_review_c1_a_face_nobody_can_see_beyond_is_asked_per_element():
     d = two_offices([1.0, 0.0, 0.0])
     for s in d["spaces"]:

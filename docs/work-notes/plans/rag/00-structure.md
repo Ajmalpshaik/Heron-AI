@@ -643,7 +643,7 @@ flowchart TD
     E["<b>edges</b> — the graph, finds what never says the word<br/>over DOCUMENTS only. The same route over the fragment<br/>graph was measured at six settings and lost every one<br/><i>NEW, CONDITIONAL</i>"]
 
     FU["<b>FUSION by reciprocal rank</b><br/>the third route gets NO WEIGHT until it is measured<br/><i>already built</i>"]
-    RR["<b>[3.5] the RE-RANKER re-reads the top 20</b><br/>absent = slower to be right, never broken<br/><i>OPTIONAL · the seam is built, heron_rerank.py, R-41 PART</i>"]
+    RR["<b>[3.5] the RE-RANKER re-reads the top 20</b><br/>absent = slower to be right, never broken<br/><i>REMOVED 2026-11-26, D-201 · R-41 WITHDRAWN</i>"]
     CK["<b>[3.3] the CHUNK, with its PARENT available</b><br/><i>decided in the chunker</i>"]
     CP["<b>[3.6] the CONTEXT PACKET</b> — heron_context.py<br/>the parts, at a depth, each saying what it lost<br/>+ the CITATION, which opens · + the CONFIDENCE, and what was tied<br/>+ the CHUNK each claim came from<br/>+ what is MISSING — or a refusal by name"]
     HO["<b>the HOST writes the answer the user reads</b><br/><i>D-01 · NEVER the brain</i>"]

@@ -14,7 +14,7 @@ See docs/29-metadata-standard.md
 > [#1007](https://github.com/Ajmalpshaik/Heron-AI/issues/1007)), had gone out of date: most of what it
 > called missing has been built since. It is kept in this file's git history. On 2026-12-22 the lines
 > were put right for the tools built that week: link display, sheet collections, panel schedule slots, gbXML,
-> the other CAD exports, PCF and fabrication joints, assembly members, Navisworks links and monitored elements.
+> the other CAD exports, PCF and fabrication joints, assembly members, Navisworks links and monitored elements. On 2026-12-26 the preferred junction was taken off the missing list.
 >
 > **Nothing here is a build list, and nothing here is proven by being listed.** A card named below means
 > a tool exists for that job. Whether it has been proven is the card's own `heron-status`, which no line
@@ -38,7 +38,6 @@ on every category and are not repeated on each line.
 Read off the tables below, in the order the library research of 2026-12-21 gave them. None is promised.
 
 - HVAC zones on Revit 2027, through the call that replaced the old one
-- The preferred junction of a duct or pipe type, tap or tee
 - Fabrication: load a configuration
 - Trim or extend one or many elements to a boundary
 - Reference sections and callouts; Create Similar; free-form rebar; a new pipe fluid
@@ -198,7 +197,7 @@ Contours, Link Topography · every line below that says *no call found*.
 | Mechanical Equipment | `PLACE_FAMILY_INSTANCES`, `REPORT_CONNECTORS`, `CHECK_EQUIPMENT_CLEARANCE` | - |
 | Mechanical Settings | `SET_MECHANICAL_SETTINGS`, `REPORT_MECHANICAL_SETTINGS`, `EDIT_MEP_SIZES`, `REPORT_DUCT_CONDUIT_SIZES` | - |
 | Duct Sizing | `AUTO_SIZE_MEP`, `SET_MEP_SIZE` | By velocity only. No friction or static-regain method |
-| Routing Preferences | `SET_ROUTING_PREFERENCE`, `REPORT_ROUTING_PREFERENCES`, `COPY_ROUTING_PREFERENCES` | Setting the preferred junction, tap or tee, is not built; `RoutingPreferenceManager.PreferredJunctionType` allows it |
+| Routing Preferences | `SET_ROUTING_PREFERENCE`, `REPORT_ROUTING_PREFERENCES`, `COPY_ROUTING_PREFERENCES` | `SET_ROUTING_PREFERENCE` (`mode: junction`) also sets the preferred junction, tee or tap |
 | Justification | `SET_MEP_JUSTIFICATION`, `ALIGN_ELEMENTS` | - |
 | Generate Layout | none | No call found |
 | Duct System: create, add, remove | `CREATE_MEP_SYSTEM`, `EDIT_MEP_SYSTEM`, `CREATE_MEP_SYSTEM_TYPE`, `SET_MEP_SYSTEM_TYPE` | - |
