@@ -1,15 +1,17 @@
 ---
 name: heron-guard
-description: Refuses, at the moment it is proposed, an edit that would put the Revit vendor namespace outside revit/ - and, since D-166, a write or shell command that would turn on Changes, Admin or Publish in heron.config or write Heron's registry policy - and, since D-228, a hand edit that writes a card's proof or raises its heron-status to PROVEN with no proof under it. Wired from .claude/settings.json so it runs in every session opened in this folder. Deny-tier, fails closed, and disabled with HERON_GUARD=off. The boundary rule is for developing Heron and is not part of what a modeller installs; the switch rule guards any Claude Code session opened here, a modeller's included.
+description: Refuses, at the moment it is proposed, an edit that would put the Revit vendor namespace outside revit/ - and, since D-166, a write or shell command that would turn on Changes, Admin or Publish in heron.config or write Heron's registry policy - and, since D-228, a hand edit that writes a card's proof or raises its heron-status to PROVEN with no proof under it - and, since D-253, any write to the sealed file in which Heron remembers a modeller's switches. Wired from .claude/settings.json so it runs in every session opened in this folder. Deny-tier, fails closed, and disabled with HERON_GUARD=off. The boundary rule is for developing Heron and is not part of what a modeller installs; the switch rules guard any Claude Code session opened here, a modeller's included.
 allowed-tools:
   - Read
 ---
 
 # Heron Guard — the adapter boundary, before the edit lands
 
-**Three rules, each checked at the moment it can still be cheap** - the adapter boundary, below, since
-2026-11-16 the owner's switches ([the second rule](#the-second-rule--the-owners-switches-d-166)), and since
-2026-12-03 a card's status and proof ([the third rule](#the-third-rule--a-cards-status-and-proof-d-228)).
+**Four rules, each checked at the moment it can still be cheap** - the adapter boundary, below, since
+2026-11-16 the owner's switches ([the second rule](#the-second-rule--the-owners-switches-d-166)), since
+2026-12-03 a card's status and proof ([the third rule](#the-third-rule--a-cards-status-and-proof-d-228)), and
+since 2026-12-26 the file Heron remembers the switches in
+([the fourth rule](#the-fourth-rule--the-remembered-switches-d-253)).
 [`tools/check-structure.py`](../../../tools/check-structure.py) already refuses the Revit vendor
 namespace outside `revit/` (and `tools/`, whose scripts talk about the code rather than being it - both
 let it through there) — [docs/16 §4](../../../docs/16-version-support-strategy.md), the boundary
@@ -65,9 +67,10 @@ cannot help because nothing reads it. Install Git for Windows, or set `"disableA
 - **It does not reach a model, a fragment, or a user.** Hooks are the **host's** mechanism and
   [D-01](../../../docs/DECISIONS.md) gives the host orchestration. **This is for developing Heron. It is
   not part of what a modeller installs**, and it must never be mistaken for one.
-- **It checks three things**, and no more. Not metadata headers, not links, not counts. A hook with false
+- **It checks four things**, and no more. Not metadata headers, not links, not counts. A hook with false
   positives is a hook somebody turns off, and then the boundary is gone along with the noise. It said
-  *"one thing"* until the second rule landed, 2026-11-16, and *"two"* until the third, 2026-12-03.
+  *"one thing"* until the second rule landed, 2026-11-16, *"two"* until the third, 2026-12-03, and *"three"*
+  until the fourth, 2026-12-26.
 
 ## The second rule — the owner's switches, D-166
 
@@ -75,7 +78,10 @@ cannot help because nothing reads it. Install Git for Windows, or set `"disableA
 [F45](../../../docs/proposals/f45.md). Changes, Admin and Publish were `write.enabled`, `admin.enabled` and
 `publish.enabled` in `%APPDATA%\Heron\config\heron.config` - a file every program running as the
 modeller can write. **Since D-166's layer 2 (built 2026-11-16) they are held in Revit's memory**, set only
-by a click in Heron's Settings window and off at every Revit start (`HeronPermissions.cs`); `HeronConfig`
+by a click in Heron's Settings window and off at every Revit start (`HeronPermissions.cs`) - since
+[D-253](../../../docs/decisions/D-253.md) a modeller who turned on *Remember my switches* gets them back at
+his own press of the Heron button, from the file [the fourth rule](#the-fourth-rule--the-remembered-switches-d-253)
+guards; `HeronConfig`
 no longer declares the three keys, so a line naming one is ignored and dropped on the next save. The
 hook still refuses the attempt - against an add-in built before that, and because an AI trying it is the
 thing to see. So the hook also refuses:
@@ -127,6 +133,45 @@ with the editor, or spell the status in parts, as `tests/test_heron_guard.py` se
 **A tripwire, not a lock**, like the second rule: a script written first and run, or a host that does not load
 this repository's settings, passes it. The lock is the proof's fingerprint, which marks a proof stale the moment its
 code changes (D-30); since D-249 no run reads it as a gate. Section 11 of `tests/test_heron_guard.py` holds it. Not yet seen on the owner's Windows PC.
+
+## The fourth rule — the remembered switches, D-253
+
+[D-253](../../../docs/decisions/D-253.md). *Remember my switches* in Heron's Settings is off until a modeller
+turns it on. While it is on, Heron keeps Changes, Admin, Publish and Ask to Delete in one file,
+`heron-switches.sealed` in the `state` folder under `%LOCALAPPDATA%\Heron`, sealed by Windows for that user
+(`HeronSwitchMemory.cs`). **The seal does not stop a program that runs as him, and a chat's shell is one:** an
+earlier copy put back would open. So the hook refuses the write by the file's name.
+
+| Refused | Allowed |
+|---|---|
+| A `Write`, `Edit`, `MultiEdit`, `write_file` or `edit_block` whose target has that name - **whatever the text**, since nobody can read what is in it | Any file that only **mentions** it: this page, a test, the C# that writes it |
+| A command line that names the file or its folder, unless **every command in the line** is on a short list that can only read. So `cp`, `rm`, `Copy-Item`, `python -c` are refused, and so are `ls <file> \| xargs rm` and `Get-Item <file> \| Remove-Item`, where the command that deletes never says the name | A line of `ls`, `cat`, `grep`, `rg`, `git grep`, `git log`, `Test-Path`, `Get-Item`, `Select-Object` and the like, piped into each other |
+| A line that cannot be read for certain: something sent to a file with `>`, an open quote, a `#` comment, a command inside double quotes, a here-document | A `\|` or a bracket **inside** quotes, which is text: `grep 'a\|<name>' x.md` |
+
+The list is `_LOOKS` in the script. Nothing on it can write, delete or run another program, whatever its options - which
+is why `find`, `sed`, `sort`, `less` and `xargs` are not on it. `git` and `rg` can, so their ways of doing it
+(`--output`, `-O`, `--ext-diff`, `--textconv`, `--pre`) are refused. `Bash` and `PowerShell` lines are read as that shell reads
+them; a tool that names no shell has to pass as Bash, as PowerShell and as cmd.
+
+**Deleting it is refused too**, though it only turns the memory off: the modeller does that with the row in
+Settings, which says what it does. The refusal sends the AI there, and never names the hatch.
+
+**A command that names the file in some other text is refused as well** - a commit message or a script typed
+into a shell heredoc. Write such text with the editor.
+
+**A guard that reads words can never be whole**, and this one is a tripwire, not a lock. What it leaves open:
+
+- a name put together out of pieces, kept in a variable or matched by a pattern that does not spell it
+  (`cp kept.bin h*` from inside the folder, `$p + '.sealed'`, two `cd` one after the other);
+- a script or a program written first and then run, and a program whose own settings make it run another;
+- a tool the matcher in `settings.json` does not name - Desktop Commander's `move_file` is one;
+- a host that does not load this repository's settings;
+- a tool of Heron's: its C# runs inside Revit, where no hook is.
+
+What stands behind it is in D-253: the switches come back only at a press of the Heron button in a Revit where no
+chat has had anything run yet, Heron says which ones, and an administrator's policy still wins.
+Section 9a of `tests/test_heron_guard.py` holds it. Seen on a real host once, 2026-12-26: it refused this
+session's own shell line that carried those test cases as text.
 
 ## How it behaves, and why each choice was made
 

@@ -116,8 +116,9 @@ Heron starts with Changes, Admin and Publish **off**, so it only reads. When you
 | **Admin** | Project-wide settings, and a new family file |
 | **Publish** | Writing files outside the model - an export, a saved family |
 | **Ask to Keep** | Revit shows each change and asks **Keep** or **Discard** before it stays |
-| **Ask to Delete** | On at every Revit start: Revit asks *Delete N elements?* before anything a change deletes goes. Off, the chat asks you in words instead |
+| **Ask to Delete** | On when Revit starts: Revit asks *Delete N elements?* before anything a change deletes goes. Off, the chat asks you in words instead |
 | **Companion** | The Companion page, which shows what the chat is doing |
+| **Remember my switches** | Off until you turn it on. Then Heron keeps Changes, Admin, Publish and Ask to Delete as you leave them - one set for every Revit on this PC - and brings them back when you press **Heron** on the ribbon to connect. Press it before you ask a chat for anything: once a chat has worked in that Revit, nothing comes back there and you turn them on in Settings |
 
 Every change is **one entry in Revit's Undo list** - Ctrl+Z takes the whole of it back. Heron never
 saves, syncs or exports on its own. More: [What keeps the model safe](safety.md).

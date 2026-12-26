@@ -68,6 +68,13 @@ namespace Heron.Revit.Addin
 
         /// <summary>Whether Heron may change the model right now - Changes, in Settings (D-150).</summary>
         public bool WriteEnabled { get; set; }
+
+        /// <summary>
+        /// Which of Changes, Admin and Publish are on now, that Ask to Delete
+        /// is off, and which came back at the press on the ribbon (D-253) - the
+        /// whole text, or null when there is nothing to say.
+        /// </summary>
+        public string SwitchesNow { get; set; }
     }
 
     /// <summary>
@@ -144,6 +151,7 @@ namespace Heron.Revit.Addin
         private DropShadowEffect _lampGlow;
         private TextBlock _headline;
         private TextBlock _explain;
+        private TextBlock _switches;
         private Border _writeCard;
         private Border _writeChip;
         private TextBlock _writeChipText;
@@ -299,8 +307,14 @@ namespace Heron.Revit.Addin
             };
 
             var stack = new StackPanel { Margin = new Thickness(Gutter, 20, Gutter, 0) };
+            // A SWITCH THAT CAME ON BY ITSELF IS SAID AT FULL STRENGTH - D-253.
+            // It is how the modeller notices one he never left on.
+            _switches = HeronWindowStyle.Body("", TextPrimary, 13);
+            _switches.Margin = new Thickness(0, 8, 0, 0);
+
             stack.Children.Add(line);
             stack.Children.Add(_explain);
+            stack.Children.Add(_switches);
             return stack;
         }
 
@@ -480,6 +494,10 @@ namespace Heron.Revit.Addin
                         + "The log that says why is in the folder below.";
                     break;
             }
+
+            var now = _status.State == HeronBridgeState.Connected ? _status.SwitchesNow : null;
+            _switches.Text = now ?? "";
+            _switches.Visibility = string.IsNullOrEmpty(now) ? Visibility.Collapsed : Visibility.Visible;
 
             // HIDDEN WHEN NOTHING IS RUNNING. The setting is still whatever
             // it is, so "OFF" would not be a lie - but the sentence under it

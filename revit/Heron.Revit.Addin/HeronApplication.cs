@@ -107,6 +107,10 @@ namespace Heron.Revit.Addin
         private static readonly TimeSpan GrantLookInterval = TimeSpan.FromSeconds(15);
         private static readonly Stopwatch SinceGrantLook = Stopwatch.StartNew();
 
+        // When Idling last tried to give the remembered switches the safe side
+        // they are owed (D-253). Not started until it has tried once.
+        private static readonly Stopwatch SinceOwedTry = new Stopwatch();
+
         internal static PushButton CompanionButton { get; private set; }
 
         /// <summary>
@@ -236,6 +240,10 @@ namespace Heron.Revit.Addin
                 // A JOB'S KEEP-WITHOUT-ASKING GRANT RUNS OUT AFTER TEN QUIET
                 // MINUTES (D-138), and is ended - and logged - when it has.
                 application.Idling += OnIdling;
+
+                // And a remembered switch whose safe side is not saved yet is
+                // saved there when Revit has a quiet moment (D-253).
+                application.Idling += OnIdlingOwed;
 
                 // THE RUN GUARD (Constitution Article 10): saves, syncs,
                 // exports and prints, new and opened documents, and changes
@@ -398,6 +406,7 @@ namespace Heron.Revit.Addin
                 application.ControlledApplication.DocumentClosing -= OnDocumentClosing;
                 BridgeActiveModel.HoldOf = null;
                 application.Idling -= OnIdling;
+                application.Idling -= OnIdlingOwed;
                 HeronRunGuard.Detach(application);
                 RevitFragment.StopListening(application.ControlledApplication);
                 application.ControlledApplication.DocumentSynchronizedWithCentral -= OnSynchronized;
@@ -406,6 +415,11 @@ namespace Heron.Revit.Addin
                 HeronLiveState.Detach(application);
 
                 Dispatcher = null;
+
+                // The last chance here for a switch a policy holds off to be
+                // saved as off (D-253). Nothing at all when nothing is saved.
+                HeronPermissions.Switches();
+                HeronRemember.SaveOwed();
 
                 // Before the bridge, so a request arriving mid-shutdown cannot
                 // raise a banner onto a dispatcher that is going away.
@@ -448,6 +462,7 @@ namespace Heron.Revit.Addin
             // Hover texts are one short sentence each - the owner's word of
             // 2026-11-07 (D-150): simple, understandable, no detail.
             toggle.ToolTip = "Connect Heron to this Revit. Orange heron: connected. Click again to disconnect.";
+            BridgeHover = toggle.ToolTip;
 
             // No "\n" in this label, unlike the others: it is a row in a list
             // now, not a ribbon button, and the wrap it used to force there
@@ -534,7 +549,7 @@ namespace Heron.Revit.Addin
                 "Settings",
                 assemblyPath,
                 typeof(SettingsCommand).FullName);
-            settings.ToolTip = "Turn Heron's switches on or off: Changes, Admin, Publish, Ask to Keep, Ask to Delete, Companion.";
+            settings.ToolTip = "Turn Heron's switches on or off: Changes, Admin, Publish, Ask to Keep, Ask to Delete, Companion, Remember my switches.";
 
             var settingsButton = panel.AddItem(settings) as PushButton;
             if (settingsButton != null)
@@ -630,6 +645,33 @@ namespace Heron.Revit.Addin
 
             var small = loader.LoadSmall(fileName);
             if (small != null) button.Image = small;
+
+            SetBridgeHover();
+        }
+
+        // What the Heron button says when the mouse rests on it.
+        private static string BridgeHover;
+
+        /// <summary>
+        /// The Heron button's hover text, with which switches are on under it
+        /// while Heron is connected, and which of them came back (D-253) - read
+        /// where the modeller's mouse already is, and no box to close. Written
+        /// again whenever one of them moves. Its fault costs the words, never
+        /// the press.
+        /// </summary>
+        internal static void SetBridgeHover()
+        {
+            var button = BridgeButton;
+            if (button == null || string.IsNullOrEmpty(BridgeHover)) return;
+            try
+            {
+                var now = Bridge != null && Bridge.IsRunning ? HeronRemember.Now() : null;
+                button.ToolTip = now == null ? BridgeHover : BridgeHover + "\n\n" + now;
+            }
+            catch (Exception ex)
+            {
+                Log("The Heron button's hover text could not be set: " + ex.Message);
+            }
         }
 
         /// <summary>The Companion button's picture and words (D-109): orange on, grey off.</summary>
@@ -685,6 +727,22 @@ namespace Heron.Revit.Addin
                 // Idling is Revit's own thread: nothing may escape it.
                 Log("The keep-the-rest-of-this-job grant could not be checked: " + ex.Message);
             }
+        }
+
+        /// <summary>
+        /// Revit's own thread, whenever it is idle: gives the remembered
+        /// switches the safe side they are owed (D-253). Its own handler, so
+        /// that the grant's above stays the one test it is. Owed nothing, as
+        /// almost everybody always is, this ends on its first line too.
+        /// SaveOwed throws nothing, and a try that failed is not made again at
+        /// once.
+        /// </summary>
+        private static void OnIdlingOwed(object sender, IdlingEventArgs e)
+        {
+            if (HeronPermissions.OwedSafe == HeronSwitchSet.None) return;
+            if (SinceOwedTry.IsRunning && SinceOwedTry.Elapsed < GrantLookInterval) return;
+            SinceOwedTry.Restart();
+            HeronRemember.SaveOwed();
         }
 
         /// <summary>
