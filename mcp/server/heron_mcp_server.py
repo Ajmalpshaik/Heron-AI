@@ -3217,8 +3217,8 @@ def _loads_finalize(takeoff, result, identity):
         split = HVAC.run("terminal_flows", {"flow_ls": s["supply_ls"],
                                             "terminal_ids": [str(t) for t in s["terminals"]]})
         if split["status"] != "ok" or not split.get("csv"):
-            notes.append("Space %s %s: its diffusers' flows were not worked out - %s"
-                        % (s.get("number") or "", s.get("name") or "",
+            notes.append("Space %s: its diffusers' flows were not worked out - %s"
+                        % (TAKEOFF.space_label(s) or s.get("id"),
                            "; ".join(split.get("refused") or [m["input"] for m in
                                                                split.get("missing") or []])))
             continue
