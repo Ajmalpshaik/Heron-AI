@@ -388,6 +388,6 @@ utterances:
   - what is switched off in this view
   # ADDED 2026-12-26 (session WORDS): these questions reached
   # SET_CATEGORY_VISIBILITY, a write, once that card named view templates.
-  - which categories are off in the view template
+  - what categories are hidden in the view template
   - is this category on or off in this template
   - is a category showing or hidden in this view
