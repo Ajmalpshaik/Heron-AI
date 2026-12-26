@@ -6068,6 +6068,13 @@ def _contract_lines(capability, separator=True, notes=True):
     wide = max(len(n) for n, _k, _h in asked)
     wide_kind = max(len(k) for _n, k, _h in asked)
     said = HF.need_notes(card) if notes else {}
+    # In a modeller's words: the comment is the card's own, and part of it is
+    # written for whoever keeps the card (issue #2215).
+    try:
+        from heron_plain_notes import plain_note
+        said = dict((name, plain_note(text)) for name, text in said.items())
+    except ImportError:
+        pass        # an older brain/ beside this file: the notes as written
 
     out = ["", '  YOU SUPPLY THESE %d value(s), one "name=value" per LINE:'
                 % len(asked)]
