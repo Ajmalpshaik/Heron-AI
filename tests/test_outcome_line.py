@@ -164,6 +164,7 @@ WHAT IT DOES NOT
 """
 
 import io
+import json
 import os
 import re
 import sys
@@ -1611,6 +1612,20 @@ def a_long_dictionary_stops_where_the_record_holds_it(stage):
     check(why in short and printed(short, 900000, 150) == 150 and "Walls 2213" in short
           and "2213 entry(ies)" in short,
           "what was refused and what went by category are printed whole")
+    # AND THE LINE IS TRUE: the reply, kept as the add-in keeps it, is read back
+    # through heron_run_record - the last element deleted is on its last pages.
+    with io.open(module.runs.record_path(run), "w", encoding="utf-8") as f:
+        json.dump({"run": run, "fragment": "delete-elements", "document": reply["document"],
+                   "reply": reply}, f)
+    pages, offset = [], 0
+    while offset is not None and len(pages) < 40:
+        pages.append(module.heron_run_record(run=run, offset=offset, limit=200))
+        more = re.search(r"More: heron_run_record run=\S+ offset=(\d+)", pages[-1])
+        offset = int(more.group(1)) if more else None
+    read_back = "\n".join(pages)
+    missing = [k for k in went if "entry     deletedWhat  %s: " % k not in read_back]
+    check(not missing, "every one is in the run record, read a page at a time - %d missing of "
+          "%d, over %d page(s)" % (len(missing), len(went), len(pages)))
     check(len(reply["providesEntries"]["deletedWhat"]) == 2213,
           "and the reply's own entries are not touched")
     whole, _reply = said()

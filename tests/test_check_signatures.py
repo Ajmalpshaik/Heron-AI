@@ -274,11 +274,11 @@ def main():
         wasted = "Nothing is being wasted."
 
         def moved(place, slugs):
-            for name in os.listdir(os.path.join(place, slugs[0], "impl", "any")):
-                if name.endswith(".cs"):
-                    with io.open(os.path.join(place, slugs[0], "impl", "any", name), "a",
-                                 encoding="utf-8") as f:
-                        f.write("\n// changed after it was signed\n")
+            for folder, _dirs, names in os.walk(os.path.join(place, slugs[0], "impl")):
+                for name in names:
+                    if name.endswith(".cs"):
+                        with io.open(os.path.join(folder, name), "a", encoding="utf-8") as f:
+                            f.write("\n// changed after it was signed\n")
         def draft(place, slugs):
             edit(place, slugs[0], "heron-status: PROVEN", "heron-status: DRAFT")
         place = build(draft, after=moved)
