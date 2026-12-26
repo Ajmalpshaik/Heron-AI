@@ -115,7 +115,6 @@ over a same-named directory, verified rather than assumed. Do not "fix" this by
 renaming the folder.
 """
 
-import functools
 import io
 import os
 import re
@@ -279,35 +278,32 @@ WAITING_ON_STORE = ("Waiting for another Heron chat, or another program on this 
                     "writing to what Heron knows - %d s so far. Revit is not involved.")
 
 
-def _says_store_wait(tool):
-    """A lookup that says when it waited for another program to finish writing:
-    a note while it waits, where the host takes one, and a line under the answer."""
-    @functools.wraps(tool)
-    def said(*args, **kwargs):
-        waited = []
-        ctx = kwargs.get("ctx")
+def _saying_waits(ctx, look, *args):
+    """What `look` answers, saying when it waited for another program to finish
+    writing: a note while it waits, where the host takes one, and a line under
+    the answer."""
+    waited = []
 
-        def note(seconds):
-            waited.append(seconds)
-            if _progress_token(ctx) is not None:
-                anyio.from_thread.run(ctx.report_progress, round(seconds, 1), None,
-                                      WAITING_ON_STORE % seconds)
+    def note(seconds):
+        waited.append(seconds)
+        if _progress_token(ctx) is not None:
+            anyio.from_thread.run(ctx.report_progress, round(seconds, 1), None,
+                                  WAITING_ON_STORE % seconds)
 
-        try:
-            store = brain._brain()[0]
-        except brain.BrainUnavailable:
-            return tool(*args, **kwargs)       # which says it in its own words
-        before = store.tell_waits(note)
-        try:
-            answer = tool(*args, **kwargs)
-        finally:
-            store.tell_waits(before)
-        if waited:
-            answer += ("\n\n  This took longer because another Heron chat, or another program on "
-                       "this PC, was writing to what Heron knows - over %d s of waiting, "
-                       "and nothing to do with Revit." % waited[-1])
-        return answer
-    return said
+    try:
+        store = brain._brain()[0]
+    except brain.BrainUnavailable:
+        return look(*args)                     # which says it in its own words
+    before = store.tell_waits(note)
+    try:
+        answer = look(*args)
+    finally:
+        store.tell_waits(before)
+    if waited:
+        answer += ("\n\n  This took longer because another Heron chat, or another program on "
+                   "this PC, was writing to what Heron knows - over %d s of waiting, "
+                   "and nothing to do with Revit." % waited[-1])
+    return answer
 
 
 def _progress_token(ctx):
@@ -5781,7 +5777,6 @@ def _revit_version():
 
 
 @server.tool()
-@_says_store_wait
 def heron_capabilities(ctx: _Context = None) -> str:
     """
     List what Heron knows how to do - the jobs it can be asked for, what each
@@ -5792,6 +5787,10 @@ def heron_capabilities(ctx: _Context = None) -> str:
     sprinklers?", "do you know how to trace a system?". Reads only files that
     shipped with Heron; it never touches the model and needs no Revit.
     """
+    return _saying_waits(ctx, _the_catalogue)
+
+
+def _the_catalogue():
     try:
         found = brain.catalogue()
     except brain.BrainUnavailable as why:
@@ -6456,7 +6455,6 @@ def _held_words(held):
 
 
 @server.tool()
-@_says_store_wait
 def heron_resolve(capability: str, ctx: _Context = None) -> str:
     """
     Ask who can do one named capability - and WHAT TO TYPE to run it.
@@ -6478,6 +6476,10 @@ def heron_resolve(capability: str, ctx: _Context = None) -> str:
     same lines. Use it for a capability named some other way, or for the
     risk, releases and providers.
     """
+    return _saying_waits(ctx, _resolved, capability)
+
+
+def _resolved(capability):
     # "IT TOUCHES NOTHING" UNTIL 2026-11-11 (FRAGMENT-ISSUES 5b-1165), and it
     # does: heron_brain.resolve records a want for a capability no fragment
     # provides on any release, in the knowledge store every chat on the
@@ -6684,7 +6686,6 @@ def _how_close(found):
 
 
 @server.tool()
-@_says_store_wait
 def heron_lookup(request: str, question: bool = False, ctx: _Context = None) -> str:
     """
     Which capability serves a request in the user's words, cleaned as
@@ -6698,6 +6699,10 @@ def heron_lookup(request: str, question: bool = False, ctx: _Context = None) -> 
 
     revit_read or revit_change with `request` does this lookup itself.
     """
+    return _saying_waits(ctx, _looked_up, request, question)
+
+
+def _looked_up(request, question):
     # A plan never depends on which fragment happens to serve it today, which is
     # why the answer names a capability and never a fragment id. No heron_resolve
     # is needed in between: the values each candidate needs are in the answer.

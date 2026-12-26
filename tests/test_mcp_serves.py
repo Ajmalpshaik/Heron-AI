@@ -922,21 +922,21 @@ def exercise_store_wait(module):
     """Issue #2181: a lookup held up by another program's writing says so."""
     print()
     print("  a lookup that waits for another program's writing says so (#2181)")
-    says = getattr(module, "_says_store_wait", None)
-    check(says is not None, "the lookup tools are wrapped to say it")
+    says = getattr(module, "_saying_waits", None)
+    check(says is not None, "the lookup tools have a way to say it")
     if says is None:
         return
     store = module.brain._brain()[0]
 
-    def slow(ctx=None):
+    def slow(asked):
         store._tell(3.2)
         store._tell(8.4)
-        return "the answer"
+        return "the answer to " + asked
 
-    said = says(slow)()
-    check(said.startswith("the answer") and "another Heron chat" in said and "over 8 s" in said
+    said = says(None, slow, "this")
+    check(said.startswith("the answer to this") and "another Heron chat" in said and "over 8 s" in said
           and "nothing to do with Revit" in said, "the line under the answer: %r" % said[-150:])
-    check(says(lambda ctx=None: "the answer")() == "the answer", "and no such line when nothing waited")
+    check(says(None, lambda: "the answer") == "the answer", "and no such line when nothing waited")
     check(getattr(store._TELL, "say", None) is None, "nobody is told once the call has ended")
     manager = getattr(module.server, "_tool_manager", None)
     for name in ("heron_lookup", "heron_resolve", "heron_capabilities"):
