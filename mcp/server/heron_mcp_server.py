@@ -279,7 +279,9 @@ WAITING_ON_STORE = "Waiting, %d s so far: %s. Revit is not involved."
 
 def _saying_waits(ctx, look, *args):
     """What `look` answers, saying when it waited for the store and for whom: a
-    note while it waits, where the host takes one, and a line under the answer."""
+    note while it waits, where the host takes one, and a line under the answer when
+    it was another program. This server's own start is said meanwhile only: a
+    chat's first lookup meets it, and its answer ends as every answer does."""
     reasons = []
 
     def note(seconds, why):
@@ -299,7 +301,7 @@ def _saying_waits(ctx, look, *args):
         seconds = store.waited()
     finally:
         store.tell_waits(before)
-    if reasons:
+    if store.ANOTHER_WRITES in reasons:
         answer += ("\n\n  This took longer because %s - %d s of waiting, and nothing to do "
                    "with Revit." % (", and ".join(reasons), round(seconds)))
     return answer

@@ -988,9 +988,17 @@ def exercise_store_wait(module):
     threading.Timer(0.5, done.set).start()
     try:
         began = time.monotonic()
-        said = says(None, lambda: Slow().__enter__())
-        check("reading its own tools" in said and time.monotonic() - began >= 0.3,
-              "a lookup behind the server's own start says that it waits for it: %r" % said[-120:])
+        del sent[:]
+
+        async def behind():
+            return await anyio.to_thread.run_sync(lambda: says(Asked(), lambda: Slow().__enter__()))
+
+        said = anyio.run(behind)
+        check(sent and "reading its own tools" in sent[0][1] and time.monotonic() - began >= 0.3,
+              "a lookup behind the server's own start says meanwhile that it waits for it: %r" % sent[:1])
+        # Every chat's first lookup may meet this one. The answer ends as it
+        # always does: its closing paragraphs are its last lines.
+        check(said == "opened", "and nothing is added under its answer: %r" % said[-120:])
     finally:
         store.SAY_AFTER_S = kept
         done.set()
