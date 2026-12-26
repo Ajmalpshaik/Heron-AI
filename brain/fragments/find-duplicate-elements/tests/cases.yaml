@@ -89,6 +89,13 @@ positive:
       how many extras, the limit of 1000, and that the oldest of those is kept.
       The pairs that were looked at still keep the tagged one
 
+  - given: >
+      (version 2) an extra with a connected end, of which Revit will not say
+      what else would go with it
+    expect: >
+      its connected end is named under LOOK AT THESE EXTRAS FIRST, and the same
+      extra is named again among those Revit would not say all of
+
 negative:
   # VERSION 2 (2026-12-26, row 5b-2342). NOT RUN in Revit. Each of these is a
   # pair version 1 handed on as "delete one".

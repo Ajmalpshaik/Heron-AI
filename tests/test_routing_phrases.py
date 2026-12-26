@@ -576,7 +576,8 @@ SCOPE_ALLOWED = [
             "delete these elements from the model", "delete them from the model",
             "take these out of the model"],
         "MAXIMIZE_DATUM_EXTENTS": [
-            "maximize the grids to the whole model", "extend the levels across the building"],
+            "maximize the grids to the whole model", "extend the levels across the building",
+            "the grids only go half way, make them all reach the same line"],
         "RUN_HEATING_COOLING_LOADS": [
             "run Revit's heating and cooling loads analysis on this model with its "
             "own Energy Settings, and give the loads report and each space's "
@@ -667,7 +668,6 @@ SCOPE_ALLOWED = [
             "cinematic camera on the left side of this building",
             "bird's eye view of the building"],
         "MAXIMIZE_DATUM_EXTENTS": [
-            "the grids only go half way, make them all reach the same line",
             "make all the grids end in the same place",
             "the grids are all different lengths"],
         "SHAPE_WALL_TOPS_TO_ROOF": [

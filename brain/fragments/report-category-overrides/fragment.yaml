@@ -5,7 +5,7 @@ heron-since: 0.1.0
 heron-layer: brain
 
 id: FRG-VIEW-051
-semantic-identity: "which categories are overridden, hidden or switched off in this view or view template"
+semantic-identity: "which categories are overridden or switched off in this view or view template"
 kind: filter
 domain: revit.views
 capability: REPORT_CATEGORY_OVERRIDES

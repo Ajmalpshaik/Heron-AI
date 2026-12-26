@@ -2597,3 +2597,4 @@ utterances:
   - is the filter visible or hidden in the view template
   - is this filter ticked in this view
   - which filters are switched off in this view
+  - which filters are switched off
