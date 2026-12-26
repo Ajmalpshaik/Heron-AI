@@ -188,6 +188,10 @@ PROJECTS = [
     # tests/test_run_guard.py builds and runs it.
     "tests/Heron.RunGuard.TestHost/Heron.RunGuard.TestHost.csproj",
     "tests/Heron.StackGuard.TestHost/Heron.StackGuard.TestHost.csproj",
+    # Remember my switches (D-253) - what is saved, what a press of the ribbon
+    # gives back, and every file it must not use; tests/test_switch_memory.py
+    # builds and runs it.
+    "tests/Heron.SwitchMemory.TestHost/Heron.SwitchMemory.TestHost.csproj",
     # Whether Heron's last kept change is still the top of Revit's undo list
     # (D-157), linked by source like the rollback witness;
     # tests/test_undo_last.py builds and runs it.

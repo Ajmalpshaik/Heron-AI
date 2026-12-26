@@ -448,6 +448,7 @@ namespace Heron.Revit.Addin
             // Hover texts are one short sentence each - the owner's word of
             // 2026-11-07 (D-150): simple, understandable, no detail.
             toggle.ToolTip = "Connect Heron to this Revit. Orange heron: connected. Click again to disconnect.";
+            BridgeHover = toggle.ToolTip;
 
             // No "\n" in this label, unlike the others: it is a row in a list
             // now, not a ribbon button, and the wrap it used to force there
@@ -630,6 +631,31 @@ namespace Heron.Revit.Addin
 
             var small = loader.LoadSmall(fileName);
             if (small != null) button.Image = small;
+
+            SetBridgeHover();
+        }
+
+        // What the Heron button says when the mouse rests on it.
+        private static string BridgeHover;
+
+        /// <summary>
+        /// The Heron button's hover text, with what its last press brought back
+        /// under it (D-253) - read where the modeller's mouse already is, and no
+        /// box to close. Its fault costs the words, never the press.
+        /// </summary>
+        internal static void SetBridgeHover()
+        {
+            var button = BridgeButton;
+            if (button == null || string.IsNullOrEmpty(BridgeHover)) return;
+            try
+            {
+                var back = HeronRemember.BroughtBack;
+                button.ToolTip = back == null ? BridgeHover : BridgeHover + "\n\n" + back;
+            }
+            catch (Exception ex)
+            {
+                Log("The Heron button's hover text could not be set: " + ex.Message);
+            }
         }
 
         /// <summary>The Companion button's picture and words (D-109): orange on, grey off.</summary>

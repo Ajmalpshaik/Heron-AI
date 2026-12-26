@@ -370,8 +370,8 @@ def what_is_said():
     check(not fixed, "no sentence says a switch goes back at each start without asking the row first: %s"
           % (fixed or "none"))
     start = body(commands, "internal static class HeronRemember")
-    check(start.count("IsOn()") >= 2 and "press Heron" in start,
-          "the sentences about the next start are asked of the row, and name the press")
+    check(start.count("IsOn()") >= 3 and start.count("ribbon") >= 3,
+          "the sentences about the next start are asked of the row, and name the ribbon button")
 
 
 def main():

@@ -375,7 +375,7 @@ namespace Heron.Core
             var held = Alone(delegate { why = Remove(); });
             if (held && why == null) return null;
             return "Heron could not remove your saved switches, so Remember my switches is still on "
-                   + "and they come back when you press Heron. " + (held ? why : Busy);
+                   + "and they come back when you connect Heron. " + (held ? why : Busy);
         }
 
         /// <summary>
@@ -482,7 +482,7 @@ namespace Heron.Core
                     ? "They were saved by another version of Heron, and that file is left as it is. "
                       + "Set your switches in Heron's Settings."
                     : "Windows would not let Heron read the saved file just now, and it is left as it "
-                      + "is. Disconnect and press Heron again, or set your switches in Heron's Settings.";
+                      + "is. Disconnect Heron and connect it again, or set your switches in Heron's Settings.";
             }
             return "Heron is connected, but it could not bring your saved switches back, so it turned "
                    + "nothing on. Changes, Admin and Publish start off and Ask to Delete starts on. " + why;

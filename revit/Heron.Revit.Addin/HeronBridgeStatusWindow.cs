@@ -68,6 +68,12 @@ namespace Heron.Revit.Addin
 
         /// <summary>Whether Heron may change the model right now - Changes, in Settings (D-150).</summary>
         public bool WriteEnabled { get; set; }
+
+        /// <summary>
+        /// What the press on the ribbon that connected this Revit brought back
+        /// (D-253) - the whole sentence, or null when it brought nothing back.
+        /// </summary>
+        public string BroughtBack { get; set; }
     }
 
     /// <summary>
@@ -144,6 +150,7 @@ namespace Heron.Revit.Addin
         private DropShadowEffect _lampGlow;
         private TextBlock _headline;
         private TextBlock _explain;
+        private TextBlock _back;
         private Border _writeCard;
         private Border _writeChip;
         private TextBlock _writeChipText;
@@ -299,8 +306,14 @@ namespace Heron.Revit.Addin
             };
 
             var stack = new StackPanel { Margin = new Thickness(Gutter, 20, Gutter, 0) };
+            // A SWITCH THAT CAME ON BY ITSELF IS SAID AT FULL STRENGTH - D-253.
+            // It is how the modeller notices one he never left on.
+            _back = HeronWindowStyle.Body("", TextPrimary, 13);
+            _back.Margin = new Thickness(0, 8, 0, 0);
+
             stack.Children.Add(line);
             stack.Children.Add(_explain);
+            stack.Children.Add(_back);
             return stack;
         }
 
@@ -480,6 +493,10 @@ namespace Heron.Revit.Addin
                         + "The log that says why is in the folder below.";
                     break;
             }
+
+            var back = _status.State == HeronBridgeState.Connected ? _status.BroughtBack : null;
+            _back.Text = string.IsNullOrEmpty(back) ? "" : "When you pressed Heron: " + back;
+            _back.Visibility = string.IsNullOrEmpty(back) ? Visibility.Collapsed : Visibility.Visible;
 
             // HIDDEN WHEN NOTHING IS RUNNING. The setting is still whatever
             // it is, so "OFF" would not be a lie - but the sentence under it
