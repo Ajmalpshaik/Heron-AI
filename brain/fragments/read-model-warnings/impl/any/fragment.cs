@@ -1,6 +1,14 @@
 // NOT STANDALONE. Assumes `doc`, `errorsOnly` and `descriptionContains` are in
-// scope; leaves `elements`, `findings`, `warningCount`, `notInThisModel`,
-// `matched` and `unresolved` behind.
+// scope; leaves `elements`, `findings`, `warningLines`, `warningCount`,
+// `notInThisModel`, `matched` and `unresolved` behind.
+//
+// VERSION 3 (2026-12-26, issue #2176) - EACH WARNING WITH ITS OWN ELEMENTS.
+// `findings` groups warnings by their text and `elements` is one flat list, so
+// nobody could tell which two walls overlap. `warningLines` is one line per
+// matched warning: its text, then each element it names as Revit shows it, with
+// its id - the ids to paste into Select by ID. Errors first, then the
+// commonest text, as in `findings`. An id that is no element here is said on
+// the line of the warning that holds it.
 //
 // VERSION 2 (2026-11-01) - SELECT_WITH_WARNINGS MERGED IN, AND WHAT IT HAD
 // THAT VERSION 1 LACKED:
@@ -59,6 +67,9 @@ var seen = new HashSet<ElementId>();
 var counts = new Dictionary<string, int>();
 var order = new List<string>();
 var worst = new Dictionary<string, FailureSeverity>();
+// Version 3: the lines of each text, in the order Revit gives its warnings.
+var linesOf = new Dictionary<string, List<string>>();
+const int NamedPerWarning = 20;
 
 if (warnings != null)
 {
@@ -79,6 +90,7 @@ if (warnings != null)
             counts[text] = 0;
             worst[text] = warning.GetSeverity();
             order.Add(text);
+            linesOf[text] = new List<string>();
         }
         counts[text] = counts[text] + 1;
 
@@ -88,18 +100,39 @@ if (warnings != null)
         if (warning.GetSeverity() == FailureSeverity.Error) worst[text] = FailureSeverity.Error;
 
         var failing = warning.GetFailingElements();
-        if (failing == null) continue;
+        var named = new List<string>();
 
-        foreach (var id in failing)
+        if (failing != null)
         {
-            if (id == null || id == ElementId.InvalidElementId) continue;
-            if (!seen.Add(id)) continue;
+            foreach (var id in failing)
+            {
+                if (id == null || id == ElementId.InvalidElementId) continue;
+                var element = doc.GetElement(id);
 
-            var element = doc.GetElement(id);
-            if (element == null) { notInThisModel.Add(id); continue; }
+                // Before the "once" test: a wall in two warnings is on both lines.
+                // A name Revit will not give must not cost the whole answer.
+                var called = "";
+                try
+                {
+                    if (element != null)
+                        called = (element.Category == null ? "" : element.Category.Name + " ")
+                            + "'" + element.Name + "' ";
+                }
+                catch (Exception) { called = "(name NOT READ) "; }
+                named.Add(element == null ? "id " + id + " - no element of this model"
+                    : called + "(id " + id + ")");
 
-            elements.Add(element);
+                if (!seen.Add(id)) continue;
+                if (element == null) { notInThisModel.Add(id); continue; }
+
+                elements.Add(element);
+            }
         }
+
+        linesOf[text].Add((warning.GetSeverity() == FailureSeverity.Error ? "ERROR: " : "warning: ") + text
+            + " | " + (named.Count == 0 ? "names no element"
+                : string.Join("; ", named.Take(NamedPerWarning).ToArray())
+                    + (named.Count > NamedPerWarning ? "; and " + (named.Count - NamedPerWarning) + " more" : "")));
     }
 }
 
@@ -120,6 +153,9 @@ foreach (var text in order)
                                counts[text],
                                text));
 }
+
+var warningLines = new List<string>();
+foreach (var text in order) warningLines.AddRange(linesOf[text]);
 
 // ---- version 2: SELECT_WITH_WARNINGS' sentences ----------------------------
 
