@@ -65,6 +65,21 @@ negative:
   - given: (version 2) a wall demolished in one phase and its new one of the same type in the next
     expect: nothing in `elements`, and the pair said with "another phase"
 
+  - given: >
+      (version 2) one space of each of two phases, placed automatically in the
+      same walls, and one area of each of two area schemes at one point
+    expect: >
+      nothing in `elements`, and the pairs said with "another phase" and
+      "another area scheme". Two of one phase, or of one scheme, still count
+
+  - given: (version 2) two text notes of one type at one point, reading 2.7 and 3.0
+    expect: nothing in `elements`; if they reach the check, said with "another text"
+
+  - given: (version 2) two room tags of one type at one point in one view
+    expect: >
+      both in `notCompared` - what each one tags is not read - and nothing in
+      `elements`
+
   - given: (version 2) two copies of one group on top of each other
     expect: >
       both ids in `notCompared` - Revit gives no turn for a group - said in

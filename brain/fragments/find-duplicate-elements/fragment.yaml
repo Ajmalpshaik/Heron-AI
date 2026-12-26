@@ -67,8 +67,8 @@ contract:
       type: IList<ElementId>
     - name: notCompared
       # VERSION 2. Elements that share a point with another of their type, and
-      # Revit would not give what tells the two apart - a group's turn, an
-      # extent. Never handed on as extras, and said in `findings` (D-52, D-64).
+      # what tells the two apart was not read - a group's turn, what a tag
+      # tags, an extent Revit would not give. Never handed on as extras, and said in `findings` (D-52, D-64).
       role: accounting
       type: IList<ElementId>
 

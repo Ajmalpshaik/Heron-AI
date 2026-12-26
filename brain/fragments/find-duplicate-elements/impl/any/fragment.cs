@@ -222,6 +222,23 @@ Func<int, Tuple<string[], Dictionary<string, double[][]>>> readOne = index =>
         { "section", new double[0][] },
     };
 
+    // A room or space keeps its phase in a parameter of its own, and an area
+    // belongs to a scheme: the room of another phase, or the area of another
+    // scheme, stands at the very same point.
+    if (element is SpatialElement)
+    {
+        var roomPhase = element.get_Parameter(BuiltInParameter.ROOM_PHASE);
+        words.Add("phase|" + (roomPhase == null ? "none" : roomPhase.AsElementId().ToString()));
+        var area = element as Area;
+        words.Add("area scheme|" + (area == null ? "none" : area.AreaScheme.Id.ToString()));
+    }
+
+    // Two notes, or two tags, may fill one box and say another thing.
+    var note = element as TextElement;
+    if (note != null) words.Add("text|" + note.Text);
+    if (element is IndependentTag || element is SpatialElementTag)
+        throw new InvalidOperationException("it is a tag, and what it tags is not compared");
+
     var alongCurve = element.Location as LocationCurve;
     if (alongCurve != null)
     {

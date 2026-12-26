@@ -197,6 +197,11 @@ def duplicates():
     circle_by_its_centre(slug, code)
     check("GetEndPoint(0) + curve.GetEndPoint(1)" not in code and "curve.Evaluate(0.5, true)" in code,
           "%s: the two halves of a ring do not share a middle" % slug)
+    check("BuiltInParameter.ROOM_PHASE" in code and "area.AreaScheme.Id" in code,
+          "%s: a room of another phase, or an area of another scheme, is another thing" % slug)
+    check('words.Add("text|" + note.Text)' in code
+          and "if (element is IndependentTag || element is SpatialElementTag) throw" in code,
+          "%s: notes are told apart by what they say, and tags are not compared" % slug)
 
 
 def comparing():
