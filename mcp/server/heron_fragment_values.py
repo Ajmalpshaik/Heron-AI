@@ -346,7 +346,7 @@ def _never_read_lines(names, needs, ended=RUN_AGAIN, inputs=None, undo=False):
 
 
 def _provides_lines(provides, entries=None, items=None, constants=None, units=None,
-                    unprinted=False):
+                    unprinted=False, record=None, whole=()):
     """
     What a fragment left behind, one aligned line each - both doors, one copy.
 
@@ -438,6 +438,17 @@ def _provides_lines(provides, entries=None, items=None, constants=None, units=No
     fragment` asks it, so it hides exactly the names the chat hides. The rule
     stays inside this function because it is lifted and run alone by
     tests/test_read_door.py and tests/test_change_reporting.py.
+
+    A LONG DICTIONARY STOPS AT 100 ENTRIES WHERE A RUN RECORD HOLDS THEM ALL,
+    SINCE 2026-12-26 (row 5b-2267, issue #2022). Deleting 2,213 elements on
+    Revit 2024 answered with about 165,000 characters, an id a line, and the
+    outcome and what was refused were lost in it. `record` is the run id
+    revit_change's reply named: with it, the first 100 entries are printed and
+    the line under them says how many more there are and how to read them. 100
+    is also the most the add-in sends of a list. The names in `whole` - the
+    card's refusals - are never stopped, and nothing is stopped without
+    `record`: a read leaves no record, so its reply is the only copy (row
+    5b-1341). Only the printing stops; the reply's values are not touched.
     """
     if not isinstance(provides, dict) or not provides:
         return ([], []) if unprinted else []
@@ -666,6 +677,7 @@ def _provides_lines(provides, entries=None, items=None, constants=None, units=No
 
     lines = [""]
     parted = []
+    whole_names = set(str(one) for one in whole or ())
     if data:
         width = max(len(str(name)) for name in data)
         for name in sorted(data):
@@ -689,14 +701,23 @@ def _provides_lines(provides, entries=None, items=None, constants=None, units=No
             sent = arrived(name) if size else None
             if not sent:
                 continue
-            coded = [key for key in sent if is_code(sent[key])]
-            for key in sent:
+            first = list(sent)
+            if record and str(name) not in whole_names:
+                first = first[:100]
+            coded = [key for key in first if is_code(sent[key])]
+            for key in first:
                 if key not in coded:
                     lines.append("    %s: %s" % (key, sent[key]))
             if coded:
                 lines.append("    %s: each holds code rather than data - not printed."
                              % ", ".join(str(key) for key in coded))
-            if size > len(sent):
+            if len(first) < len(sent):
+                lines.append("    ... and %d more: the first %d of %d are shown - %s in the run "
+                             "record: heron_run_record run=%s"
+                             % (size - len(first), len(first), size,
+                                "every one is" if size <= len(sent)
+                                else "the first %d are" % len(sent), record))
+            elif size > len(sent):
                 lines.append("    ... and %d more: the first %d of %d are shown. "
                              "Read fewer at a time to see every one."
                              % (size - len(sent), len(sent), size))

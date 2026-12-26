@@ -1571,6 +1571,73 @@ def nothing_taken_back_is_handed_on(stage, picked):
               "its own words are the reply - found %r" % (door, stated(said)))
 
 
+def a_long_dictionary_stops_where_the_record_holds_it(stage):
+    """Row 5b-2267 (issue #2022): a delete of 2,213 elements printed every id
+    on its own line, and its outcome and what it refused were lost in them."""
+    print()
+    print("3g. A long dictionary stops at 100 where a run record holds it all")
+    module = stage.module
+    if module._fragment_for("DELETE_ELEMENTS") is None:
+        check(False, "the library still has DELETE_ELEMENTS")
+        return
+    run = "wf-20261218-101112-0042-a1b2"
+    went = dict((str(700000 + k), "Walls: Generic 200") for k in range(2213))
+    why = "; ".join("%d: is a view that is open" % (900000 + k) for k in range(150))
+    held = dict((str(900000 + k), "is a view that is open") for k in range(150))
+    values = {"deleted": "2213 item(s) [700000, 700001, 700002, ...]", "askedFor": "2363",
+              "alsoWent": "0", "refused": "150 item(s) [900000, 900001, 900002, ...]",
+              "refusedWhy": why, "deletedWhat": "2213 entry(ies)",
+              "refusedEach": "150 entry(ies)", "deletedByCategory": "Walls 2213"}
+
+    def said(door="revit_change", **more):
+        reply = dict(KEPT, ran="delete-elements", provides=dict(values),
+                     providesEntries={"deletedWhat": dict(went), "refusedEach": dict(held)})
+        reply.update(more)
+        stage.fresh(reply, MODEL)
+        text = getattr(module, door)(capability="DELETE_ELEMENTS")
+        return text, reply
+
+    def printed(text, first, count):
+        return sum(1 for k in range(count) if "    %d: " % (first + k) in text)
+
+    short, reply = said(run=run)
+    check(stated(short) == "KEPT" and printed(short, 700000, 2213) == 100,
+          "100 of the 2,213 are printed - found %d, outcome %r"
+          % (printed(short, 700000, 2213), stated(short)))
+    check(("... and 2113 more: the first 100 of 2213 are shown - every one is in the run "
+           "record: heron_run_record run=%s" % run) in short,
+          "and the line under them says how many more, and where every one is")
+    check(len(short) < 40000, "the reply is short enough to read: %d characters" % len(short))
+    check(why in short and printed(short, 900000, 150) == 150 and "Walls 2213" in short
+          and "2213 entry(ies)" in short,
+          "what was refused and what went by category are printed whole")
+    check(len(reply["providesEntries"]["deletedWhat"]) == 2213,
+          "and the reply's own entries are not touched")
+    whole, _reply = said()
+    check(printed(whole, 700000, 2213) == 2213 and "every one is in the run record" not in whole,
+          "NEGATIVE: with no run record named, every one is printed - found %d"
+          % printed(whole, 700000, 2213))
+    whole, _reply = said(run="../elsewhere")
+    check(printed(whole, 700000, 2213) == 2213,
+          "NEGATIVE: a name that is no run record's stops nothing")
+
+    def lines(provides, entries, record):
+        try:
+            return module._provides_lines(provides, entries, record=record)
+        except TypeError:                          # no `record` to be told of
+            return module._provides_lines(provides, entries)
+
+    hundred = dict((str(k), "x") for k in range(100))
+    check(not any("more" in one for one in lines({"a": "100 entry(ies)"}, {"a": hundred},
+                                                 run)),
+          "NEGATIVE: exactly 100 is printed whole, with no such line")
+    older = lines({"a": "300 entry(ies)"}, {"a": dict((str(k), "x") for k in range(120))}, run)
+    check(any("... and 200 more: the first 100 of 300 are shown - the first 120 are in the run "
+              "record" in one for one in older),
+          "a dictionary the add-in itself cut never says every one is in the record - %r"
+          % older[-1])
+
+
 def every_path_one_line(cases, replies, core):
     print()
     print("4. Every path: exactly one line, the second, its word in the table")
@@ -2252,6 +2319,20 @@ def the_page_labels_what_the_body_said(stage, picked):
         mine = [i for i in activity.since(before) if i.get("tool") == action]
         return mine[-1].get("outcome") if len(mine) == 1 else "(%d lines)" % len(mine)
 
+    # AND WHAT THE TABLE IS TOLD (row 5b-2348): "ok" only when the change is in
+    # the model - a Discard answers "ran in ..." as a kept change does.
+    change = picked["change"]
+    for reply, want, what in ((KEPT, "ok", "kept"), (DISCARDED, "refused", "discarded"),
+                              (DISCARD_UNCONFIRMED, "failed", "a Discard Revit did not confirm"),
+                              (None, "failed", "no answer")):
+        told = []
+        line_of("companion_apply", dict(reply) if reply else None,
+                lambda: told.append(module._apply_change(change, [("unused", "1")])))
+        got = told[0] if told else None
+        check(isinstance(got, tuple) and len(got) == 2 and got[1] == want,
+              "%s: the table is told %r - found %r"
+              % (what, want, got[1] if isinstance(got, tuple) else type(got).__name__))
+
     # THE TABLE'S WRITER IS ONE FIXED CARD, SET_PARAMETER_VALUES_BY_ID, and
     # its own status is not this section's claim. Until 2026-11-20 these
     # checks silently needed that card PROVEN: version 10 (row 5b-1526, D-182)
@@ -2837,6 +2918,7 @@ def main():
         model_text_is_data(stage, picked)
         the_dry_runs_small_print(stage, picked)
         nothing_taken_back_is_handed_on(stage, picked)
+        a_long_dictionary_stops_where_the_record_holds_it(stage)
         every_path_one_line(cases, replies, core)
         additive(stage, cases, replies, core)
         the_panel_says_it_too(stage, cases, replies, core)

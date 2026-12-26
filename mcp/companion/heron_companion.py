@@ -289,7 +289,8 @@ class Changes(object):
         self._lock = threading.Lock()
         self._cards = []
         self._next = 0
-        #: Set by the MCP server: (capability, [(name, value)]) -> answer text.
+        #: Set by the MCP server: (capability, [(name, value)]) -> (answer text,
+        #: how it ended: ok, refused or failed), or the answer text alone.
         self.apply_hook = None
         #: Set by the MCP server: kind -> (answer text, [(capability, pairs)]).
         #: The page's Load from Revit - it READS the active view and nothing more.
@@ -387,7 +388,12 @@ class Changes(object):
             with self._lock:
                 return any(c["id"] == card_id for c in self._cards)
         reply = hook(card["capability"], pairs, card.get("identity"), still)
-        outcome = Activity.outcome(reply)
+        # HOW IT ENDED IS THE HOOK'S TO SAY: a Discard answers "ran in ..." as a
+        # kept change does, and a table that then kept the values showed what
+        # Revit does not hold (row 5b-2348). Guessed only when it did not say.
+        reply, outcome = reply if isinstance(reply, tuple) else (reply, None)
+        if outcome not in Activity.OUTCOMES:
+            outcome = Activity.outcome(reply)
         with self._lock:
             for c in self._cards:
                 if c["id"] == card_id:

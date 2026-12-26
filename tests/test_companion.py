@@ -812,6 +812,21 @@ def test_changes():
     check(changes.cards()[0]["rows"][2]["value"].startswith("projection-line-colour=0,0,255"),
           "and the table keeps the values that were applied")
     check(changes.apply(999, blue)["ok"] is False, "a table that is gone cannot be applied")
+    # A DISCARD (row 5b-2348) opens "ran in ..." as a kept change does; the hook
+    # says how it ended, and the table keeps the values Revit holds.
+    ran = "SET_CATEGORY_GRAPHICS ran in Project1." + chr(10) + "NOTHING WAS KEPT."
+    for ended, kept in (("refused", False), ("failed", False), ("ok", True)):
+        changes.apply_hook = (lambda capability, pairs, identity=None, still=None, how=ended:
+                              (ran, how))
+        before = [r["value"] for r in changes.cards()[0]["rows"]]
+        red = [dict(v) for v in same]
+        red[2]["value"] = "projection-line-colour=9,9,9"
+        result = changes.apply(card["id"], red)
+        now = [r["value"] for r in changes.cards()[0]["rows"]]
+        check((now != before) is kept and result["outcome"] == ended
+              and str(result["reply"]).startswith("SET_CATEGORY_GRAPHICS ran in"),
+              "an Apply that ended %r %s the values sent, and its answer is text - outcome %r"
+              % (ended, "keeps" if kept else "does not keep", result["outcome"]))
 
     many = hc.Changes()
     for name, rgb in (("Exhaust Air", "139,69,19"), ("Return Air", "255,0,255"),
