@@ -307,3 +307,32 @@ negative_yes_no:
     expect: >
       NOTHING written; stale names the id and "Revit would not take 'abc'";
       the reply is not fragment_threw
+
+# VERSION 12 (issues #2161, #2192 and #2121). NOT RUN in Revit.
+positive_version_12:
+  - given: >
+      key=Number|in=Rooms and two rows, each giving a new Name
+    expect: >
+      written 2, applied TRUE and readBack 2 item(s) beside resultJson, which
+      says applied true. Version 11 printed applied false and readBack 0 for
+      the same run
+
+negative_version_12:
+  - given: >
+      key=Type Name|in=Walls|types=yes, one row giving a new Type Name
+    expect: >
+      refused "Type Name is read-only here - EDIT_TEXT_VALUES with field Name
+      renames a type - not written"; written 0, applied false, readBack 0
+
+  - given: >
+      key=Type Name|in=Walls|types=yes, one row giving Function=Interior
+    expect: >
+      refused "Revit would not take 'Interior' for Function - it is a list,
+      now '...', and WRITE_ELEMENT_PARAMETERS sets it by the word Properties
+      shows, or names the choices"; Function as it was
+
+  - given: >
+      a keyed row whose text value Revit changes as it stores it
+    expect: >
+      written 0, valuesRejected 1, and a finding giving what it reads back.
+      Version 11 counted the row as written
