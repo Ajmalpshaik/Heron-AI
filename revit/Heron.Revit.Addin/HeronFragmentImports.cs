@@ -77,6 +77,19 @@ namespace Heron.Revit.Addin
             // and only the static factory in this namespace makes one
             // (PROPOSE_LEVELS_FROM_POINT_CLOUD, 2026-11-25).
             "Autodesk.Revit.DB.PointClouds",
+
+            // Fabrication - the fabrication parts and the settings they are
+            // made from. On every release 2020 to 2027 (row 5b-2352).
+            "Autodesk.Revit.DB.Fabrication",
+
+            // Coordination models linked into a project. REVIT 2026 ON: no
+            // older release has a type there, and an import that names nothing
+            // is a compile error in EVERY fragment, not only in one that uses
+            // it. The gate holds this name in its own list of the same
+            // release, and tests/test_fragment_imports.py compares the two.
+#if REVIT2026_OR_GREATER
+            "Autodesk.Revit.DB.ExternalData",
+#endif
         };
     }
 }

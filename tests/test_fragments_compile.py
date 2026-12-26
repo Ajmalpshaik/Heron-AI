@@ -48,6 +48,7 @@ import importlib.util
 import io
 import json
 import os
+import re
 import shutil
 import sys
 import tempfile
@@ -180,13 +181,23 @@ def main():
             # read from the tool that owns it, and the check is that the
             # harness declares every name on it and no others, which is
             # tighter than naming one.
-            declared = [l for l in text.split("\n") if l.startswith("using ")]
+            # A name only a later release has stands under that release's own
+            # #if (row 5b-2352): taken out here, and checked on its own below.
+            later = getattr(tool, "USINGS_FROM", {})
+            always = re.sub(r"(?ms)^#if .*?^#endif\n", "", text)
+            declared = [l for l in always.split("\n") if l.startswith("using ")]
             check(bool(tool.USINGS) and len(declared) == len(tool.USINGS),
                   "the harness declares every namespace USINGS names and no "
                   "others - %d using lines for %d names"
                   % (len(declared), len(tool.USINGS)))
             check(all(("using %s;" % u) in text for u in tool.USINGS),
                   "and each one of them by name")
+            check(bool(later) and all(
+                      "#if %s\n%s#endif\n" % (symbol, "".join(
+                          "using %s;\n" % name for name in later[symbol])) in text
+                      for symbol in later),
+                  "and what only a later release has is imported under that "
+                  "release's #if, so an older one still compiles")
             check(SNIPPET.strip() in text, "the snippet is in there whole")
             check("FRG_TEST_001" in safe,
                   "the wrapper carries the id, so an error in it can be "
