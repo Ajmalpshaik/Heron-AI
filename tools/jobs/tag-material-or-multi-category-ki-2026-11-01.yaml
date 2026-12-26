@@ -13,7 +13,7 @@
 # THE ARRANGEMENT: FILTER_ELEMENTS_BY_CATEGORY collects from the whole model -
 # the walls of Level 1 for the positive, the rooms of Level 1 for the
 # negative: a different set, not an empty one. `keep-chain` because `elements`
-# comes only from the chain, as in tag-rooms-project1-2026-09-24.yaml.
+# comes only from the chain, as in archive/tag-rooms-project1-2026-09-24.yaml.
 #
 # THE TAG TYPES' NAMES ARE NOT KNOWN. KI1 runs this card with tagType left
 # out, which places nothing and lists both kinds; write the material tag type

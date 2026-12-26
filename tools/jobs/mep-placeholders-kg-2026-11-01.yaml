@@ -8,7 +8,7 @@
 # saved) in Revit 2020 - the model the MEP batches of 2026-10-18 ran on, where
 # Supply Air, "Rectangular Duct: Default", Domestic Cold Water and Level 1 are
 # known (tools/jobs/revit2020-scratch-round4-2026-10-18.yaml and
-# create-flex-pipe-2026-10-14.yaml). Never a working model.
+# archive/create-flex-pipe-2026-10-14.yaml). Never a working model.
 #
 # CREATE: no selection. The negative is the same values with the same point
 # twice - nothing drawn, tooShort 1, no exception - the negative CREATE_DUCT

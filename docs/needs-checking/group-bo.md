@@ -11,7 +11,7 @@
 
 **Tracked as GitHub issue [#976](https://github.com/Ajmalpshaik/Heron-AI/issues/976) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
-**Card names, read 2026-12-09 (a cloud session, no Revit):** `set-family-form-material` is DEPRECATED - merged into `LINK_FAMILY_PARAMETER` (PROVEN) on 2026-11-01, as its `deprecated:` block says. A form's Material is now `LINK_FAMILY_PARAMETER` with `forms=` the ids and `Material=` the parameter, a material, or `by category`. BO's checks below are still owed, to be run on that card; the old job file `tools/jobs/family-form-material-2026-10-01.yaml` is retired and a dry run refuses it.
+**Card names, read 2026-12-09 (a cloud session, no Revit):** `set-family-form-material` is DEPRECATED - merged into `LINK_FAMILY_PARAMETER` (PROVEN) on 2026-11-01, as its `deprecated:` block says. A form's Material is now `LINK_FAMILY_PARAMETER` with `forms=` the ids and `Material=` the parameter, a material, or `by category`. BO's checks below are still owed, to be run on that card; the old job file `tools/jobs/archive/family-form-material-2026-10-01.yaml` is retired and a dry run refuses it.
 
 **The owner's PC, Revit 2024 first, then 2020.** One new tool, added the same day as Groups BL to BN because
 the `family-creation` skill's own NOT YET line named materials, and nothing could give the body and the neck
@@ -24,7 +24,7 @@ set to one material, or put back to <By Category>.
 (`tools/check-fragments-compile.py`, 2026-10-01), and every Revit call it makes reads the same 2020 to 2027.
 A parameter's kind is read by reflection - `SpecTypeId.Reference.Material` from 2022, `ParameterType.Material`
 before it, gone from 2023 - so **2020 is a different path, not a repeat**. **It has not met a model**, and it
-is `DRAFT`. The proof plan is [`tools/jobs/family-form-material-2026-10-01.yaml`](../../tools/jobs/family-form-material-2026-10-01.yaml).
+is `DRAFT`. The proof plan is [`tools/jobs/archive/family-form-material-2026-10-01.yaml`](../../tools/jobs/archive/family-form-material-2026-10-01.yaml).
 
 | # | Check | Expected |
 |---|---|---|

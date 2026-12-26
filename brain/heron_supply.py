@@ -266,8 +266,8 @@ def judge(package, register=None, approvers=None, measured=None):
                 "returned": True, "missing": missing}
 
     # DEPENDENCIES. Each one is another package arriving from outside.
-    unknown = [str(name).strip() for name in (package.get("depends") or [])
-               if _outside(register, name) is None]
+    depends = [str(name).strip() for name in (package.get("depends") or [])]
+    unknown = [name for name in depends if _outside(register, name) is None]
     if unknown:
         return {"install": False, "refused": "DEPENDENCY_UNKNOWN",
                 "why": "%s depends on %s, which nothing outside vouches "
@@ -278,13 +278,35 @@ def judge(package, register=None, approvers=None, measured=None):
                 "proposal": "each dependency goes through this same gate, "
                             "or the package does not."}
 
+    # AND BEING IN THE REGISTER IS NOT BEING APPROVED (row 5b-2348). The
+    # sentence above was only a sentence: a dependency with an entry and no
+    # approval in it went through. So each one is put through THIS function -
+    # one copy of the gate - on its register entry. Its bytes were not handed
+    # in, so the recorded hash stands in for the measured one: an entry with
+    # no hash is refused, and that nothing was measured is said below.
+    unapproved = []
+    for name in depends:
+        gate = judge({"id": name, "version": "as registered"},
+                     register=register, approvers=approvers,
+                     measured=_outside(register, name).get("hash"))
+        if not gate["install"]:
+            unapproved.append("%s (%s: %s)" % (name, gate["refused"],
+                                               gate["why"]))
+    if unapproved:
+        return {"install": False, "refused": "DEPENDENCY_UNKNOWN",
+                "why": "%s depends on something the register names and does "
+                       "not vouch for: %s"
+                       % (package_id, "; ".join(unapproved)),
+                "proposal": "each dependency goes through this same gate, "
+                            "or the package does not."}
+
     return {
         "install": True, "id": package_id, "version": version,
         "trust": vouched, "approved_by": by,
         "first_run": "SANDBOX",
         "why": "%s %s is in the register at %s, unmodified, approved by %s "
                "with a proof carrying a negative case, and every dependency "
-               "is vouched for too."
+               "is approved in the register too."
                % (package_id, version, vouched, by),
         "unjudged": [
             "GOLDEN RULE 18 STILL APPLIES: a newly installed package does "
@@ -299,7 +321,11 @@ def judge(package, register=None, approvers=None, measured=None):
             "the hash was MEASURED elsewhere and compared here. This agent "
             "never sees the bytes, so 'unmodified' means the two strings it "
             "was given agree - no stronger claim than that.",
-        ] + (["%s calls itself %r, which is not on docs/00d s38's ladder at "
+        ] + (["the BYTES of what it depends on (%s) were not measured here: "
+              "each was checked on its register entry alone, and goes through "
+              "this gate itself when it arrives." % ", ".join(depends)]
+             if depends else [])
+        + (["%s calls itself %r, which is not on docs/00d s38's ladder at "
               "all. It changed nothing - the register's %s is the answer "
               "either way - and it is recorded rather than dropped."
               % (package_id, claimed, vouched)] if unreadable else []),

@@ -14,6 +14,13 @@ was every file no check names: a dry run says why a job in one is refused, and n
 **One rule of the live card to know:** it takes ONE way of naming a category, so a job whose own card takes
 `category` or `categories` gives the chain its `categoryName` in `setup-set:` and `negative-setup-set:`.
 
+**[`archive/`](archive/) holds the files in which EVERY job proves a retired card**, moved there on 2026-12-26 (row
+[5b-2350](../../docs/fragment-issues/row-5b-2350.md)). `batch-prove` refuses each of their jobs and names the card
+to use instead; they are kept as the record of their round. A new file that comes to that state goes there too, with
+whatever names it. **What stays here though a dry run refuses it:** a retired card's job in a file that also holds a
+live card's job (the file is one round's record, and is not split), a job whose set-up step is the retired one (only
+the step's name is old), and a job with a blank for the modeller's own value (filled when that round is run).
+
 ## The files of 2026-12-09 (J8) - owed Revit checks of issues #983, #984 and #985
 
 Written in a cloud session with **no Revit; NOT RUN.** Each answers rows of one NEEDS-CHECKING group; that
@@ -387,7 +394,7 @@ DRAFT cards whose group's own job file still matches the card. Nothing new was w
 | `adjust-analytical-elements` | MG | [`analytical-elements-mg-revit2024-2026-11-14.yaml`](analytical-elements-mg-revit2024-2026-11-14.yaml) |
 | `assign-location-data` | ON | [`assign-location-data-v3-on-2026-11-19.yaml`](assign-location-data-v3-on-2026-11-19.yaml) |
 | `change-fabrication-service-size` | MH | [`fabrication-change-hangers-place-mh-2026-11-02.yaml`](fabrication-change-hangers-place-mh-2026-11-02.yaml) |
-| `check-datums-against-link` | OJ | [`check-datums-against-link-oj-2026-11-17.yaml`](check-datums-against-link-oj-2026-11-17.yaml) |
+| `check-datums-against-link` | OJ | [`check-datums-against-link-oj-2026-11-17.yaml`](archive/check-datums-against-link-oj-2026-11-17.yaml) |
 | `connect-into-main` | LP | [`flex-and-connect-into-lp-2026-11-02.yaml`](flex-and-connect-into-lp-2026-11-02.yaml) |
 | `convert-to-fabrication` | LO | [`fabrication-setup-and-convert-lo-2026-11-02.yaml`](fabrication-setup-and-convert-lo-2026-11-02.yaml) |
 | `create-arc-length-dimension` | MA | [`create-arc-length-dimension-ma-2026-11-02.yaml`](create-arc-length-dimension-ma-2026-11-02.yaml) |

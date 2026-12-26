@@ -4231,6 +4231,20 @@ async def exercise_view_image(module):
         check("fitted on its height: 194 x 1000 px" in said
               and "longest side is the width asked" in said,
               "and one line says it was taller than wide, with its size: %r" % said)
+        check("give its parts as `elements`" in said,
+              "a tall VIEW is told its parts can be given as elements: %r" % said)
+        # NOT WHAT WAS JUST DONE (issue #2208): a tall picture of elements was
+        # told to "give its parts as `elements`".
+        for shown, ids in ((3, "310, 312, 313"), (1, "310")):
+            revit.reply = dict(PICTURE_REPLY, mode="elements", view="{3D}",
+                               viewType="ThreeD", pixelWidth=1000, shown=shown,
+                               fittedOn="height", pictureWidth=194, pictureHeight=1000)
+            said, images = await call({"elements": ids, "width": 1000})
+            check(len(images) == 1 and "picture an elevation" in said
+                  and "give its parts as `elements`" not in said
+                  and ("give fewer of them as `elements`" in said) == (shown > 1),
+                  "a tall picture of %d element(s) is not told to give elements again: %r"
+                  % (shown, said))
         revit.reply = dict(PICTURE_REPLY, view="View 1", viewType="ThreeD", pixelWidth=1000,
                            fittedOn="width", pictureWidth=1000, pictureHeight=5159,
                            refitFailed="the view cannot be exported")

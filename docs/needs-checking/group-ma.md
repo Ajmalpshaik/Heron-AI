@@ -71,3 +71,8 @@ Written by J8 in a cloud session, no Revit. **Nothing here is run.** The card is
    - select W1: *"Add an arc length dimension to this wall using dimension type Linear - 3mm Arial."* - PASS: refused as a linear type, the arc length types listed.
    - select W1 and L1 together: the first sentence - PASS: refused, nothing drawn.
 5. **MA4 - kept, your eyes.** Level 1 in front, the project saved. Type: *"Add an arc length dimension to the arc detail line L1 in Level 1."* Press **Keep**. Then Annotate > Arc Length, pick L1 by hand. PASS: both read 3141.6 mm. FAIL: they differ - write both here.
+
+**What the two arc cards wait on, noted 2026-12-26** (moved here from a work note retired that day; nothing was run):
+`create-arc-length-dimension` and `create-radial-dimension` (the second is [Group A](group-a.md)'s, on this group's
+scratch model) both need the arc's id, and the scratch model's name. Both are blanks in
+[`tools/jobs/draft-night-z-fill-in-2026-12-03.yaml`](../../tools/jobs/draft-night-z-fill-in-2026-12-03.yaml).

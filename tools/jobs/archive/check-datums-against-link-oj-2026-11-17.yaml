@@ -3,8 +3,8 @@
 # within a tolerance - written 2026-11-17, NEEDS-CHECKING Group OJ, row OJ1.
 # NOT RUN - written in a cloud session with no Revit.
 #
-#     python tools/batch-prove.py tools/jobs/check-datums-against-link-oj-2026-11-17.yaml --dry-run
-#     python tools/batch-prove.py tools/jobs/check-datums-against-link-oj-2026-11-17.yaml
+#     python tools/batch-prove.py tools/jobs/archive/check-datums-against-link-oj-2026-11-17.yaml --dry-run
+#     python tools/batch-prove.py tools/jobs/archive/check-datums-against-link-oj-2026-11-17.yaml
 #
 # READ: nothing is changed, so no transaction and no write switch.
 #

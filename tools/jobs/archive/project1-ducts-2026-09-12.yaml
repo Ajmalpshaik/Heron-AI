@@ -1,7 +1,7 @@
 # Ajmal's pick, 2026-09-12. Arranged for the model he had open.
 #
-#     python tools/batch-prove.py tools/jobs/project1-ducts-2026-09-12.yaml --dry-run
-#     python tools/batch-prove.py tools/jobs/project1-ducts-2026-09-12.yaml
+#     python tools/batch-prove.py tools/jobs/archive/project1-ducts-2026-09-12.yaml --dry-run
+#     python tools/batch-prove.py tools/jobs/archive/project1-ducts-2026-09-12.yaml
 #
 # HE ASKED FOR FOUR. `disallow-join` is NOT here, and the reason is rule 2.
 # Its purpose line says it turns end-joining off "for walls and structural

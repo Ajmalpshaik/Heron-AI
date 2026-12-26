@@ -26,7 +26,7 @@ sketch or a picture of the thing:
 reference assemblies of all eight, with Autodesk's own XML remarks, the same day: the five creation calls
 have the same signature from 2020 to 2027. **None has met a model.** Every one is `DRAFT`, and each
 `tests/cases.yaml` names the negative case its proof owes. The proof plan is
-[`tools/jobs/family-forms-2026-10-01.yaml`](../../tools/jobs/family-forms-2026-10-01.yaml), and its dry run
+[`tools/jobs/archive/family-forms-2026-10-01.yaml`](../../tools/jobs/archive/family-forms-2026-10-01.yaml), and its dry run
 says all five would run as written.
 
 > **2026-10-18 - where these tools stand now, read off disk.** *None has met a model* and *every one is

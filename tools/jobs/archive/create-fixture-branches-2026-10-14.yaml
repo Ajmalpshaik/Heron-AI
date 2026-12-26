@@ -2,8 +2,8 @@
 # written 2026-10-14 in the gap pass - NEEDS-CHECKING Group EC, row EC4. NOT
 # RUN - written in a cloud session with no Revit.
 #
-#     python tools/batch-prove.py tools/jobs/create-fixture-branches-2026-10-14.yaml --dry-run
-#     python tools/batch-prove.py tools/jobs/create-fixture-branches-2026-10-14.yaml
+#     python tools/batch-prove.py tools/jobs/archive/create-fixture-branches-2026-10-14.yaml --dry-run
+#     python tools/batch-prove.py tools/jobs/archive/create-fixture-branches-2026-10-14.yaml
 #
 # MODIFY: both legs run inside a transaction group and are ROLLED BACK.
 #
