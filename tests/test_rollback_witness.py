@@ -505,6 +505,10 @@ def wiring():
                     r"HeronTrial\.MadeHere\(", gate) is not None,
           "a keep that deletes only what its own steps made is refused: the Delete box has nothing "
           "to show, and it could never be kept after it")
+    check(re.search(r"if\s*\(settled\)\s*definitionsGone\s*=\s*CountGone\(target, definitions\);",
+                    own[commit:]) is not None,
+          "a run nobody will take back is counted once more AFTER its commit, so Ctrl+Z is not "
+          "promised for a view that went only then")
     check(re.search(r"definitions\s*==\s*null\s*\?\s*HeronTrial\.NotListed\(", step) is not None,
           "a step refused because the list could not be read never says that it deletes a view")
 

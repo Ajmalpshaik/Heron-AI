@@ -39,6 +39,9 @@ its issue.
 - **A dry run that deleted views really deleted them**, and said it had rolled back. Revit cannot undo some
   deletes once they are finished, so Heron now takes such a trial back before finishing it, and compares the
   whole model after every rollback (row 5b-2354, 2026-12-23, [Group UB](docs/needs-checking/group-ub.md)).
+  With *Ask to Keep* on alone, a change that deletes a view, a type or a family is asked about in the Delete box,
+  and an export that deletes one is refused. If Revit deletes more than that box listed while it finishes, the
+  reply names it.
 - **Place Accessory on Run** cut a level pipe before it found that an upright valve does not fit. It asks first.
 - **Set View Workset Visibility** hid everything when a workset's name was typed wrongly.
 - **Add Project Parameter** could turn an instance parameter into a type parameter on every category.

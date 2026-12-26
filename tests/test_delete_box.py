@@ -467,6 +467,10 @@ def ahead():
           and "return null;" in settled_block,
           "what Revit deleted beyond the box while it finished is named on the reply, and kept: a "
           "rollback after that commit may bring nothing back (row 5b-2354)")
+    replied = NOTE_SUITE.body_of(gate_code, "internal string OnReply(")
+    check(re.search(r"Unshown == null \? Asking : Asking \+ [^;]*\+ Unshown\)", replied) is not None
+          and "answer = confirmed.OnReply(answer);" in run,
+          "and that sentence is in the reply's delete fields, which the chat prints first")
     # The words are string literals, and code() strips those: read them raw.
     gate_text, words_text = read(GATE), read(WORDS)
     ahead_body = NOTE_SUITE.body_of(gate_code, "private static string WithDeleteAhead(")
