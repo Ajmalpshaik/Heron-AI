@@ -560,13 +560,23 @@ def server_section():
     check(hide is not None, "heron_write has no_undo_not_shown at all")
     if hide is not None:
         theirs = [was for was, _now in WRITE.NOT_SHOWN_TO_UNDO]
-        check(all(was in save_source for was in theirs),
-              "each of the add-in's sentences it changes is in RevitFragmentSave.cs, word for word")
+        written = "\n".join(line for line in trial_source.splitlines()
+                            if not line.strip().startswith("//"))
+        said_now = re.findall(r'"([^"\n]*(?:undoes it|takes back the change)[^"\n]*)"', written)
+        check(len(said_now) == 2 and [theirs[0], theirs[-1]] == said_now,
+              "the first and the last it changes are the two sentences the add-in now has that offer "
+              "Ctrl+Z, word for word - a third one written there is caught here: %r" % said_now)
+        # AND WHAT AN OLDER INSTALLED ADD-IN STILL SENDS, kept as it was sent.
+        check(theirs[1:-1] == ["Ctrl+Z takes back the change, never the save, and ",
+                               ": Ctrl+Z takes back the change, never the save."],
+              "the two an add-in from before 2026-12-26 sends are still changed")
         lines = ["SAVED. " + kept_sentence, "Ctrl+Z takes back the change, never the save, and x",
-                 "SAVED AS y: Ctrl+Z takes back the change, never the save."]
+                 "SAVED AS y: Ctrl+Z takes back the change, never the save.",
+                 "A SAVE CANNOT BE UNDONE. Ctrl+Z takes back the change, never the save."]
         check(hide(True, list(lines)) == lines, "a run shown there keeps the add-in's words")
         text = "\n".join(hide(False, list(lines)))
-        check("one Ctrl+Z" not in text and "takes back" not in text and "SAVED AS y." in text,
+        check("one Ctrl+Z" not in text and "takes back the change" not in text and "SAVED AS y." in text
+              and text.endswith("A SAVE CANNOT BE UNDONE. Ctrl+Z never takes back a save."),
               "one not shown there is offered no Ctrl+Z - %r" % text)
     shown_at = at(body, "no_undo_not_shown(undoable, saved)")
     check(at(body, "no_undo_after_empty_keep(empty, saved)") < shown_at

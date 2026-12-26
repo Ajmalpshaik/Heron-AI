@@ -1664,7 +1664,7 @@ namespace Heron.Revit.Addin
                                       notCommitted ? HeronTrial.NotFinished
                                           : apply && goneInAll > 0 ? HeronTrial.MayNotUndo : "",
                                       keptUnderGrant, keptNothing, described,
-                                      outsideTheGroup);
+                                      outsideTheGroup, sendsOut);
 
             // ROW 5b-2354: NOT WHEN REVIT MAY HAVE EMPTIED ITS UNDO LIST - Undo
             // would then find nothing of this change, or another one.
@@ -3886,7 +3886,7 @@ namespace Heron.Revit.Addin
                 "'" + name + "' ran, and Revit did not report the change as kept when Heron "
                 + "closed its undo entry - so the model may hold all of it, part of it or none. "
                 + "Look at the model, and at Revit's Undo list, before trusting it or sending "
-                + "this again.");
+                + "this again.", Json.Bool("keepUnconfirmed", true));
         }
 
         /// <summary>
@@ -4692,7 +4692,7 @@ namespace Heron.Revit.Addin
                                           bool selectionRestored, string deletedKinds,
                                           string keptUnderGrant, bool keptNothing,
                                           HeronChangeReport.Described changed,
-                                          string outsideTheGroup)
+                                          string outsideTheGroup, bool sendsOut)
         {
             if (string.IsNullOrEmpty(answer) || !answer.EndsWith("}", StringComparison.Ordinal))
                 return answer;
@@ -4778,10 +4778,15 @@ namespace Heron.Revit.Addin
                       + "of zero"
                     : "anything a setup step did was kept in the same group and is not "
                       + "counted here, so counts of zero";
+                // A JOB THAT ALSO WORKS OUTSIDE THE MODEL HAS A RULE OF ITS OWN:
+                // "anything was written" is true of a file, and no undo step holds one.
+                var undoRule = outsideTheGroup == null ? UndoRule
+                    : HeronTrial.UndoRuleOutside(changed != null && changed.Witnessed,
+                                                 changed == null ? 0 : changed.Total, sendsOut);
                 verdict = "'" + name + "' was KEPT: Revit accepted the transaction rather than "
                         + "rolling it back. THE COUNTS ABOVE ARE WHAT THIS FRAGMENT DID and "
                         + "nothing more - " + setupCounted + " do not by themselves mean "
-                        + "the model is untouched. " + UndoRule;
+                        + "the model is untouched. " + undoRule;
                 kind = "kept";
 
                 // THE SAME VERDICT IN ONE SENTENCE AND THE UNDO RULE WHOLE, for
@@ -4793,7 +4798,7 @@ namespace Heron.Revit.Addin
                 // nothing, a modeller undoes whatever came before. Only this
                 // case has a short form - a rollback, and above all one that
                 // did not report success, is printed whole every time.
-                brief = "'" + name + "' was KEPT. " + UndoRule;
+                brief = "'" + name + "' was KEPT. " + undoRule;
 
                 // D-126: KEPT WITH NOBODY ASKED BECAUSE REVIT COUNTED NO CHANGE,
                 // said first rather than left for the reader to infer. Who

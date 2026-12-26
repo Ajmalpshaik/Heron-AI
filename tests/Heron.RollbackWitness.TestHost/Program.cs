@@ -754,6 +754,20 @@ namespace Heron.RollbackWitness.TestHost
             Check(unheard.Itself().Contains("look at Revit's Undo list") && !unheard.Itself().Contains("undoes it")
                   && unheard.BesideTheSave() == "Ctrl+Z never takes back a save.",
                   "nor when Revit's own report never came: \"" + unheard.Itself() + "\"");
+            // THE UNDO RULE OF A KEPT EXPORT, SAVE OR SYNC: advised only for what
+            // is on Revit's undo list, and never for the file.
+            const string never = "A file it wrote, a save or a sync is never taken back by Ctrl+Z.";
+            var sent = HeronTrial.UndoRuleOutside(true, 0, true);
+            Check(sent.Contains("no new undo entry and Ctrl+Z would undo whatever you did before this")
+                  && !sent.Contains("one undo step") && sent.EndsWith(never, StringComparison.Ordinal),
+                  "a kept export that changed nothing in the model is offered no undo step: \"" + sent + "\"");
+            Check(HeronTrial.UndoRuleOutside(false, 0, true).StartsWith("Revit did not tell Heron", StringComparison.Ordinal)
+                  && HeronTrial.UndoRuleOutside(false, 5, false).Contains("look at Revit's Undo list before you press"),
+                  "one Revit's report did not reach is sent to the Undo list, whatever was counted");
+            Check(HeronTrial.UndoRuleOutside(true, 3, true) == "What it changed IN THE MODEL is one undo step, unless it "
+                      + "also synchronised: a sync empties Revit's Undo list. " + never
+                  && HeronTrial.UndoRuleOutside(true, 3, false) == "What it changed IN THE MODEL is one undo step. " + never,
+                  "and one that did change it is told which part Ctrl+Z takes back");
             var old = HeronTrial.OlderOnDisk("Tower", "C:\\f\\Tower.rvt", "2023");
             Check(!old.Contains("already holds") && !old.Contains("NOTHING TO SAVE")
                   && old.Contains("still in the Revit 2023 format") && old.Contains("File > Save As")

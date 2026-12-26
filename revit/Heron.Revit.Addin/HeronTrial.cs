@@ -252,6 +252,28 @@ namespace Heron.Revit.Addin
         }
 
         /// <summary>
+        /// THE UNDO RULE OF A KEPT JOB THAT ALSO WORKS OUTSIDE THE MODEL - an
+        /// export, a save, a sync. "IF anything was written, all of it is ONE undo
+        /// step" was said of one: it had written a file, and nothing in the model,
+        /// so Ctrl+Z took back what the modeller did before it.
+        /// </summary>
+        /// <param name="counted">Did Revit's own report of the job arrive, read whole?</param>
+        /// <param name="changed">How many elements it counted.</param>
+        /// <param name="sendsOut">A Publish job: it may sync, which empties the undo list.</param>
+        internal static string UndoRuleOutside(bool counted, int changed, bool sendsOut)
+        {
+            const string never = " A file it wrote, a save or a sync is never taken back by Ctrl+Z.";
+            if (!counted)
+                return "Revit did not tell Heron whether this job changed anything in the model, so look at "
+                     + "Revit's Undo list before you press Ctrl+Z." + never;
+            if (changed == 0)
+                return "Revit counted nothing changed in the model, so there is no new undo entry and Ctrl+Z "
+                     + "would undo whatever you did before this." + never;
+            return "What it changed IN THE MODEL is one undo step"
+                 + (sendsOut ? ", unless it also synchronised: a sync empties Revit's Undo list" : "") + "." + never;
+        }
+
+        /// <summary>
         /// WHAT CTRL+Z IS WORTH after a change, for the sentences of the save
         /// that follows it (RevitFragmentSave). Until 2026-12-26 a save said
         /// "one Ctrl+Z undoes it" of a run that changed nothing - so Ctrl+Z
