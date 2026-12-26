@@ -145,19 +145,33 @@ earlier copy put back would open. So the hook refuses the write by the file's na
 | Refused | Allowed |
 |---|---|
 | A `Write`, `Edit`, `MultiEdit`, `write_file` or `edit_block` whose target has that name - **whatever the text**, since nobody can read what is in it | Any file that only **mentions** it: this page, a test, the C# that writes it |
-| A command in which any part that names the file or its folder is not a plain look - `cp`, `mv`, `rm`, `>`, `Copy-Item`, `[IO.File]::WriteAllBytes`, `python -c`, a variable given its name, and **any verb the list does not know** | `ls`, `cat`, `Test-Path`, `Get-Item`, `grep`, `git grep` and the like |
+| A command line that names the file or its folder, unless **every command in the line** is on a short list that can only read. So `cp`, `rm`, `Copy-Item`, `python -c` are refused, and so are `ls <file> \| xargs rm` and `Get-Item <file> \| Remove-Item`, where the command that deletes never says the name | A line of `ls`, `cat`, `grep`, `rg`, `git grep`, `git log`, `Test-Path`, `Get-Item`, `Select-Object` and the like, piped into each other |
+| A line that cannot be read for certain: something sent to a file with `>`, an open quote, a `#` comment, a command inside double quotes, a here-document | A `\|` or a bracket **inside** quotes, which is text: `grep 'a\|<name>' x.md` |
+
+The list is `_LOOKS` in the script. Nothing on it can write, delete or run another program, whatever its options - which
+is why `find`, `sed`, `sort`, `less` and `xargs` are not on it. `git` and `rg` can, so their ways of doing it
+(`--output`, `-O`, `--ext-diff`, `--textconv`, `--pre`) are refused. `Bash` and `PowerShell` lines are read as that shell reads
+them; a tool that names no shell has to pass as Bash, as PowerShell and as cmd.
 
 **Deleting it is refused too**, though it only turns the memory off: the modeller does that with the row in
 Settings, which says what it does. The refusal sends the AI there, and never names the hatch.
 
 **A command that names the file in some other text is refused as well** - a commit message or a script typed
-into a shell heredoc. The part of the command that carries it is no plain look. Write such text with the editor.
+into a shell heredoc. Write such text with the editor.
 
-**A tripwire, not a lock**, like the second rule, and with the same holes: a script written first and then run, a
-tool the matcher in `settings.json` does not name (Desktop Commander's `move_file` is one), a host that does not
-load this repository's settings. What stands behind it is in D-253: the switches come back only at the
-modeller's own press on the ribbon, that press says which ones, and an administrator's policy still wins.
-Section 9a of `tests/test_heron_guard.py` holds it. Not yet seen on a real host.
+**A guard that reads words can never be whole**, and this one is a tripwire, not a lock. What it leaves open:
+
+- a name put together out of pieces, kept in a variable or matched by a pattern that does not spell it
+  (`cp kept.bin h*` from inside the folder, `$p + '.sealed'`, two `cd` one after the other);
+- a script or a program written first and then run, and a program whose own settings make it run another;
+- a tool the matcher in `settings.json` does not name - Desktop Commander's `move_file` is one;
+- a host that does not load this repository's settings;
+- a tool of Heron's: its C# runs inside Revit, where no hook is.
+
+What stands behind it is in D-253: the switches come back only at a press of the Heron button in a Revit where no
+chat has had anything run yet, Heron says which ones, and an administrator's policy still wins.
+Section 9a of `tests/test_heron_guard.py` holds it. Seen on a real host once, 2026-12-26: it refused this
+session's own shell line that carried those test cases as text.
 
 ## How it behaves, and why each choice was made
 

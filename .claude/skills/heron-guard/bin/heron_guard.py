@@ -404,53 +404,163 @@ def switch_check(payload):
 #
 #   REFUSED  a file tool whose target has that name, whatever the text - there
 #            is no safe side to a file nobody can read;
-#            a command that names it, or its folder, unless every part that does
-#            is a plain look: an unknown verb is refused, not guessed at.
-#   ALLOWED  looking at it, and any file that only MENTIONS it.
+#            a command line that names it, or its folder, unless EVERY command
+#            in the line is on a short list that can only read - whichever of
+#            them does the naming, because a pipe or a later command reaches the
+#            file without saying its name;
+#            and a line this cannot read for certain: an open quote, a comment,
+#            a command inside double quotes, a here-document, anything sent to a
+#            file.
+#   ALLOWED  such a look, and any file that only MENTIONS it.
+#
+# A GUARD ON WORDS IS NEVER WHOLE. It reads what the line says: not a name put
+# together out of pieces, not a script written first, not what another program
+# does. The skill's page says what is left.
 #
 # DELETING IT IS REFUSED TOO, though it turns the memory off and that is the
 # safe side: the modeller's own row in Settings does it, and says so.
 SEALED_NAME = "heron-switches.sealed"
 NAMES_SEALED = re.compile(
     r"heron-switches(?:\.sealed|\.?[*?])|[\\/]heron[\\/]+state(?![\w-])", re.I)
+# NOTHING HERE CAN WRITE, DELETE OR RUN ANOTHER PROGRAM, whatever its options -
+# so not find, sed, sort, less or xargs. git and rg can, and _only_looks holds
+# them to the ways that cannot.
 _LOOKS = frozenset((
-    "cat type head tail more less ls dir stat file wc grep egrep fgrep rg findstr find "
-    "cmp fc diff sha256sum md5sum test [ [[ echo printf where git "
-    "get-content gc get-item gi get-childitem gci test-path get-filehash select-string sls "
-    "resolve-path write-output write-host").split())
+    "cat type head tail more ls dir stat wc grep egrep fgrep rg findstr cmp diff "
+    "sha256sum md5sum echo printf cd pwd git "
+    "get-content gc get-item gi get-childitem gci test-path get-filehash get-acl "
+    "select-string sls resolve-path join-path split-path write-output write-host "
+    "select-object select format-list fl format-table ft measure-object measure "
+    "out-string").split())
+# Bash's alone: in PowerShell a [ opens a .NET type, which can do anything.
+_BASH_LOOKS = frozenset("test [ [[".split())
 _GIT_LOOKS = frozenset("grep log show diff status ls-files blame check-ignore".split())
-# Words that stand before a command and are not one.
-_BEFORE = frozenset("if elseif then do else while until not ! time sudo command".split())
-# Taken out before a command is cut into its parts: a variable's braces, and an
-# error stream sent nowhere, are not parts.
+# Words that stand before a command, or close one, and are not one.
+_AROUND = frozenset("if elif elseif then else fi not !".split())
+# Taken out before a line is read: a variable's braces, and a stream sent
+# nowhere, are not commands.
 _VARIABLE = re.compile(r"\$\{[\w:]+\}|\$\w+:\w+")
-_NOWHERE = re.compile(r"[0-9&*]?>>?\s*(?:/dev/null|\$null|nul)\b|[0-9]>&[0-9]", re.I)
-_PARTS = re.compile(r"[|;&\n(){}`]")
+_NOWHERE = re.compile(
+    r"(?:[0-9&*]?>>?\s*(?:/dev/null|\$null|nul)|[0-9]>&[0-9])(?=[\s;|&)}]|$)", re.I)
+# PowerShell reads these as quotes, and nothing else does.
+_ODD_QUOTES = re.compile("[\u2018-\u201f]")
+
+# What each shell calls a quote, and what takes the meaning out of the next
+# character. A tool that is neither Bash nor PowerShell could hand its line to
+# any of the three, so it has to pass as all of them.
+_SHELLS = {
+    "bash": ("'\"", "\\"),
+    "powershell": ("'\"", "`"),
+    "cmd": ("\"", "^"),
+}
 
 SEALED_REASON = (
     "D-253: this would write, copy, move or delete the file in which Heron "
     "remembers the modeller's own switches (%s). Only Heron writes it, inside "
     "Revit, when the modeller presses a switch in Heron's Settings (Heron > AI "
     "Bridge > Settings). So ask the modeller to do it there, and nothing else.\n\n"
-    "Looking at it with a plain reading command is allowed.")
+    "Looking at it is allowed: a line whose every command only reads - ls, cat, "
+    "grep, git grep, Test-Path, Get-Item - and that sends nothing to a file.")
 
 
-def _only_looks(part):
-    """Whether one part of a command, which names the sealed file, only looks."""
-    words = part.replace('"', " ").replace("'", " ").split()
-    while words and words[0].lower() in _BEFORE:
+def _commands(line, shell):
+    """
+    The commands in a line, each a list of its words, cut where THAT shell cuts
+    them - so a | inside quotes is part of a word. None when it cannot be read
+    for certain, and None is refused.
+    """
+    quotes, escape = _SHELLS[shell]
+    commands, words, word = [], [], None
+    quote, at = "", 0
+    while at < len(line):
+        one, after = line[at], line[at + 1:at + 2]
+        if quote:
+            if one == quote:
+                quote = ""
+            elif quote == '"' and one == escape and shell != "cmd":
+                word += after
+                at += 1
+            elif shell == "cmd" and one in "\r\n":
+                return None                       # cmd ends the quote here
+            elif quote == '"' and shell != "cmd" and (
+                    (one == "$" and after == "(") or (one == "`" and shell == "bash")):
+                return None                       # a command inside the text
+            else:
+                word += one
+        elif one in quotes:
+            if at and line[at - 1] in "$@":
+                return None                       # $'..', $"..", a here-string
+            quote, word = one, word or ""
+        elif one == escape:
+            if after not in ("\r", "\n"):
+                word = (word or "") + after
+            at += 1
+        elif one in ">#" or (one == "<" and (after == "<" or shell == "powershell")):
+            return None                           # written to a file, a comment, a here-document
+        elif one.isspace() and one not in " \t\r\n":
+            return None                           # a space no shell here agrees on
+        elif one in "|;&\r\n(){}" or (one == "`" and shell == "bash"):
+            if word is not None:
+                words.append(word)
+            commands.append(words)
+            words, word = [], None
+        elif one.isspace():
+            if word is not None:
+                words.append(word)
+            word = None
+        else:
+            word = (word or "") + one
+        at += 1
+    if quote:
+        return None
+    if word is not None:
+        words.append(word)
+    commands.append(words)
+    return commands
+
+
+def _only_looks(words, shell):
+    """Whether one command, given as its words, can only read."""
+    while words and words[0].lower() in _AROUND:
         words = words[1:]
     if not words:
-        return False
-    verb = name_of(words[0])
+        return True
+    # A BARE NAME: ./ls or C:\\x\\grep.exe is a file somebody put there.
+    verb = words[0].lower()
     verb = verb[:-4] if verb.endswith(".exe") else verb
-    if verb not in _LOOKS or ">" in part:
+    rest = words[1:]
+    if shell == "bash" and verb in _BASH_LOOKS:
+        return True
+    if verb not in _LOOKS or "--%" in rest:
         return False
-    rest = [word.lower() for word in words[1:]]
+    if verb == "cd":
+        # Standing in its folder, the next command would not have to name it.
+        return not NAMES_SEALED.search(" ".join(rest) + "/")
+    if verb == "rg":
+        return not any(word.startswith(("--pre", "--host")) for word in rest)
     if verb == "git":
-        return bool(rest) and rest[0] in _GIT_LOOKS
-    if verb == "find":
-        return not any(word.startswith(("-delete", "-exec", "-ok", "-fprint", "-fls")) for word in rest)
+        while rest and rest[0] in ("-C", "--no-pager"):
+            rest = rest[2 if rest[0] == "-C" else 1:]
+        # --output writes; -O, --open-files-in-pager, --ext-diff and --textconv
+        # run another program. git takes a long option cut short.
+        return bool(rest) and rest[0] in _GIT_LOOKS and not any(
+            word.startswith(("--ext", "--textc"))
+            or (word.startswith("--o") and word not in ("--oneline", "--only-matching"))
+            or (word.startswith("-") and not word.startswith("--") and "O" in word)
+            for word in rest[1:])
+    return True
+
+
+def _looks_only(line, tool_name):
+    """Whether every command in the line can only read, in each shell that may be handed it."""
+    if _ODD_QUOTES.search(line):
+        return False
+    plain = _NOWHERE.sub(" ", _VARIABLE.sub("VAR", line))
+    known = {"Bash": ("bash",), "PowerShell": ("powershell",)}
+    for shell in known.get(tool_name, tuple(sorted(_SHELLS))):
+        commands = _commands(plain, shell)
+        if commands is None or not all(_only_looks(words, shell) for words in commands):
+            return False
     return True
 
 
@@ -465,11 +575,8 @@ def sealed_check(payload):
         return "deny", SEALED_REASON % target
 
     command = command_of(tool_input)
-    if command and NAMES_SEALED.search(command):
-        plain = _NOWHERE.sub(" ", _VARIABLE.sub("VAR", command))
-        for part in _PARTS.split(plain):
-            if NAMES_SEALED.search(part) and not _only_looks(part):
-                return "deny", SEALED_REASON % "named in this command"
+    if command and NAMES_SEALED.search(command) and not _looks_only(command, payload.get("tool_name")):
+        return "deny", SEALED_REASON % "named in this command"
 
     return "allow", ""
 
