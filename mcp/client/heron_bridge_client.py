@@ -982,16 +982,24 @@ class Bridge(object):
         # (b)). One is enough to make "never reached" untrue, whatever the
         # later attempts did.
         sent_and_lost = 0
+        # A READ SENT AGAIN GETS WHAT IS LEFT OF ITS LIMIT, never a new one:
+        # three connections dropped late were three whole limits. Set when the
+        # first answer is lost; until then nothing has been waited for.
+        ends = None
 
         for attempt in range(1, RETRY_ATTEMPTS + 1):
             if attempt > 1:
                 # Backoff, so a bridge that is mid-restart is given time to come
                 # back rather than hammered while it does.
-                time.sleep(RETRY_BACKOFF_S * (2 ** (attempt - 2)))
+                pause = RETRY_BACKOFF_S * (2 ** (attempt - 2))
+                if ends is not None and ends - time.time() <= pause:
+                    break
+                time.sleep(pause)
 
             handle = getattr(self, "_handle", None)
             if handle is None:
-                handle = self._connect(timeout)
+                handle = self._connect(timeout if ends is None else
+                                       min(timeout, max(0.0, ends - time.time())))
                 if handle is None and getattr(self, "_wrong_server", None):
                     # D-162: opened, refused, nothing sent - not worth a retry.
                     return {"ok": False, "error": "wrong_server", "message": self._wrong_server}
@@ -1002,8 +1010,10 @@ class Bridge(object):
             # ONE LIMIT FOR THE WHOLE WAIT: what sending used is not there to
             # be waited again for the answer.
             started = time.time()
+            limit = (response_timeout if ends is None
+                     else max(0.0, ends - started))
             try:
-                went = self._write(handle, payload, response_timeout)
+                went = self._write(handle, payload, limit)
             except (OSError, ValueError):
                 # The write failed, so the request never left this machine.
                 # Always safe to try again, whatever the operation was.
@@ -1013,7 +1023,7 @@ class Bridge(object):
             line = _NoAnswerInTime()
             if went:
                 line = self._read_line(
-                    handle, max(0.0, response_timeout - (time.time() - started)), on_wait)
+                    handle, max(0.0, limit - (time.time() - started)), on_wait)
 
             if isinstance(line, _NoAnswerInTime):
                 self._abandon(handle)
@@ -1039,6 +1049,8 @@ class Bridge(object):
                                         "before trying again - repeating it could do the work "
                                         "twice.")}
                 sent_and_lost += 1
+                if ends is None:
+                    ends = started + response_timeout
                 continue
 
             if isinstance(line, _OverLimit):

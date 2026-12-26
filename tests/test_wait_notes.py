@@ -281,6 +281,37 @@ def main():
     check(isinstance(reply, dict) and reply.get("error") == "answer_lost",
           "and is still answer_lost, which may be asked again: %s" % (reply or {}).get("error"))
 
+    print()
+    print("  a read whose connection drops late")
+
+    class Drops(Pipe):
+        """Takes the request, and lets the connection go after `seconds`."""
+
+        def read(self, _size):
+            time.sleep(self.seconds)
+            return b""
+
+    limit = 1.0
+    pipe = Drops(0.7)
+    started = time.time()
+    reply = StandIn(pipe).request("run_fragment_read", response_timeout=limit)
+    took = time.time() - started
+    check(len(pipe.sent) == 2 and took < limit + 0.3,
+          "is sent again for what is left of the limit, not for a new one: sent %d time(s), "
+          "%.2f s of %.2f" % (len(pipe.sent), took, limit))
+    check(isinstance(reply, dict) and reply.get("error") == "answer_lost",
+          "and is answer_lost: %s" % (reply or {}).get("error"))
+    pipe = Drops(0.0)
+    reply = StandIn(pipe).request("run_fragment_read", response_timeout=5.0)
+    check(len(pipe.sent) == bridge.RETRY_ATTEMPTS,
+          "one that drops at once is still tried %d times: %d"
+          % (bridge.RETRY_ATTEMPTS, len(pipe.sent)))
+    pipe = Drops(0.0)
+    reply = StandIn(pipe).request("run_fragment_write", response_timeout=5.0, idempotent=False)
+    check(len(pipe.sent) == 1 and (reply or {}).get("error") == "unknown_outcome",
+          "and a change that drops is never sent again: sent %d time(s), %s"
+          % (len(pipe.sent), (reply or {}).get("error")))
+
     a_frozen_revit()
 
     print()
