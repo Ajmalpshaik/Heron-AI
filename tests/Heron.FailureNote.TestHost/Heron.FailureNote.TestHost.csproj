@@ -48,6 +48,9 @@
   <ItemGroup>
     <Compile Include="..\..\revit\Heron.Revit.Addin\HeronFailureNote.cs"
              Link="HeronFailureNote.cs" />
+    <!-- Issues #2174, #2175: the elements a table names, and their rows. -->
+    <Compile Include="..\..\revit\Heron.Revit.Addin\HeronTableRows.cs"
+             Link="HeronTableRows.cs" />
     <Compile Include="..\..\revit\Heron.Bridge\Json.cs"
              Link="Json.cs" />
   </ItemGroup>

@@ -118,6 +118,113 @@ namespace Heron.Revit.Addin
         }
 
         /// <summary>
+        /// The elements this run's table names - HeronTableRows. Only for a card
+        /// that declares both `rows` and `csvPath`: elsewhere a csvPath may be a
+        /// file the tool writes, or one with no ids in it. Never null.
+        /// </summary>
+        private static HeronTableRows NamedInTable(IEnumerable<Dictionary<string, string>> needs,
+                                                   IDictionary<string, string> supplied)
+        {
+            string rows = null, path = null;
+            var both = 0;
+            foreach (var need in needs ?? new Dictionary<string, string>[0])
+            {
+                string name, type, source;
+                if (!Fields(need, out name, out type, out source) || source != "request") continue;
+                if (name == "rows") both |= 1;
+                if (name == "csvPath") both |= 2;
+            }
+            if (both == 3 && supplied != null)
+            {
+                supplied.TryGetValue("rows", out rows);
+                supplied.TryGetValue("csvPath", out path);
+            }
+            // As File.ReadAllText opens it, which is what the tool calls.
+            return HeronTableRows.Read(rows, path, file => new System.IO.StreamReader(file));
+        }
+
+        /// <summary>
+        /// The ones of these ids that are in the model. Looked up in the list of
+        /// the model's own ids, so no id is made from a number and a cell that is
+        /// not one is passed over.
+        /// </summary>
+        private static IEnumerable<ElementId> IdsInModel(IEnumerable<string> ids,
+                                                      IDictionary<string, ElementId> model)
+        {
+            if (model == null) yield break;
+            foreach (var text in ids)
+            {
+                ElementId id;
+                if (model.TryGetValue(text, out id)) yield return id;
+            }
+        }
+
+        /// <summary>Which given element each of what Revit named belongs to, and what those are.</summary>
+        private sealed class Owners
+        {
+            internal readonly Dictionary<string, string> Of = new Dictionary<string, string>(StringComparer.Ordinal);
+            internal readonly Dictionary<string, string> Names = new Dictionary<string, string>(StringComparer.Ordinal);
+        }
+
+        /// <summary>The longest Heron looks for them, in milliseconds. Only after a refusal.</summary>
+        internal const int OwnersBudget = 500;
+
+        /// <summary>
+        /// WHOSE THE NAMED ELEMENTS ARE (issue #2174). Seven walls were given and
+        /// Revit named two curtain grid lines, which are nobody's to a reader.
+        /// Each given element is asked for its dependents, and a wall for its
+        /// curtain grid's lines, until all are found or the time is up. What is
+        /// not found is not said. Never throws.
+        /// </summary>
+        private static Owners OwnersOf(Document doc, List<string> named, IEnumerable<string> given,
+                                       IDictionary<string, ElementId> model)
+        {
+            var found = new Owners();
+            if (named.Count == 0) return found;
+            try
+            {
+                var texts = new HashSet<string>(named, StringComparer.Ordinal);
+                var clock = System.Diagnostics.Stopwatch.StartNew();
+                foreach (var id in IdsInModel(given, model))
+                {
+                    if (found.Of.Count == texts.Count || clock.ElapsedMilliseconds > OwnersBudget) break;
+                    var one = doc.GetElement(id);
+                    if (one == null || CarriesTheModel(one)) continue;
+                    var hangs = new List<ElementId>();
+                    try { hangs.AddRange(one.GetDependentElements(null)); }
+                    catch (Exception) { }             // an element Revit will not answer that for
+                    try
+                    {
+                        var wall = one as Wall;
+                        var grid = wall == null ? null : wall.CurtainGrid;
+                        if (grid != null)
+                        {
+                            hangs.AddRange(grid.GetUGridLineIds());
+                            hangs.AddRange(grid.GetVGridLineIds());
+                        }
+                    }
+                    catch (Exception) { }
+                    var owner = id.ToString();
+                    foreach (var hung in hangs)
+                    {
+                        var text = hung.ToString();
+                        if (text == owner || !texts.Contains(text) || found.Of.ContainsKey(text)) continue;
+                        found.Of[text] = owner;
+                        if (found.Names.ContainsKey(owner)) continue;
+                        var called = NameOf(doc, id);
+                        found.Names[owner] = RevitDispatcher.Clean(ListedAs(doc, id)
+                            + (string.IsNullOrEmpty(called) ? "" : " \"" + called + "\""));
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                HeronApplication.Log("Could not look for what Revit's refusal names: " + ex.Message);
+            }
+            return found;
+        }
+
+        /// <summary>
         /// One whose dependents can be most of a model - a level, a view, a type,
         /// a family, a phase, a material. Revit answers that in one call the clock
         /// cannot stop, so it is not asked.

@@ -97,6 +97,77 @@ namespace Heron.FailureNote.TestHost
             return value.HasValue ? value.Value.ToString(CultureInfo.InvariantCulture) : "null";
         }
 
+        private static HeronTableRows Csv(string text)
+        {
+            return HeronTableRows.Read("none", " C:/walls.csv ", path =>
+            {
+                Check(path == "C:/walls.csv", "the path is trimmed, as the tool trims it");
+                return new System.IO.StringReader(text);
+            });
+        }
+
+        /// <summary>
+        /// Issues #2174 and #2175: the walls came in a CSV, which is a text, so
+        /// the run counted as given nothing and the answer named no wall and no row.
+        /// </summary>
+        private static void NamedInATable()
+        {
+            Console.WriteLine();
+            Console.WriteLine("13b. a table's elements are given too, each with its row (issues #2174, #2175)");
+            var file = Csv("\uFEFFElementId,Unconnected Height,Comments\r\n901,3000,\r\n902,3000,\"two\nlines, and a \"\"quote\"\"\"\r\n"
+                           + "\r\n ,,\r\n\"905\",2400,\r\n902,2500,x");
+            Check(string.Join(",", file.Ids) == "901,902,905" && !file.More,
+                  "each id once, in the file's order, the heading left out - " + string.Join(",", file.Ids));
+            Check(file.RowOf("901") == "row 2 of the file" && file.RowOf("905") == "row 6 of the file"
+                  && file.RowOf("902") == "rows 3, 7 of the file" && file.RowOf("71") == "" && file.RowOf(null) == "",
+                  "a row is the spreadsheet's own number: the heading is row 1, an empty row counts, and a line end "
+                  + "inside a cell does not - " + file.RowOf("901") + ", " + file.RowOf("902") + ", " + file.RowOf("905"));
+
+            var note = new HeronFailureNote();
+            note.RollsBack(null, Batch(new HeronFailureNote.Posted(Error, "Manually placed curtain grid lines are outside.", 2,
+                new List<string> { "71", "72" }, null, new Dictionary<string, string> { { "71", "Curtain Wall Grids" } })), Warning);
+            Check(string.Join(",", note.Unowned(file.Ids)) == "71,72",
+                  "what Revit names that the run was not given is what is looked for");
+            var says = note.GivenSentence(file.Ids, false, file.RowOf,
+                new Dictionary<string, string> { { "71", "905" }, { "72", "905" } },
+                new Dictionary<string, string> { { "905", "Walls \"Curtain Wall 1\"" } });
+            Check(says == "Of the 3 elements this run was given, what Revit names belongs to element id "
+                          + "905 - Walls \"Curtain Wall 1\", row 6 of the file.",
+                  "THE ISSUE'S OWN CASE: the wall and its row, where Revit named two grid lines - \"" + says + "\"");
+            Check(note.GivenSentence(file.Ids, false, file.RowOf, new Dictionary<string, string>(), null)
+                      .StartsWith("Revit does not say which of the 3 elements", StringComparison.Ordinal),
+                  "and with no owner found it is not guessed");
+
+            var direct = new HeronFailureNote();
+            direct.RollsBack(null, Batch(new HeronFailureNote.Posted(Error, "Too low.", 1,
+                new List<string> { "902" }, null, null)), Warning);
+            Check(direct.GivenSentence(file.Ids, false, file.RowOf)
+                      == "Of the 3 elements this run was given, Revit names element id 902, rows 3, 7 of the file."
+                  && direct.Unowned(file.Ids).Count == 0,
+                  "one Revit names itself has its rows too, and nothing is looked for");
+
+            Func<string, System.IO.TextReader> never = path => { throw new System.IO.IOException("held by Excel"); };
+            var rows = HeronTableRows.Read("901|u|Mark|a|b;902|u|Mark|a|b%3Bc; ;901|u|Comments||x", "none", never);
+            Check(string.Join(",", rows.Ids) == "901,902" && rows.RowOf("901") == "rows 1, 3 of the table",
+                  "the same for rows sent as text - " + rows.RowOf("901"));
+            Check(HeronTableRows.Read("key=Mark|in=Walls;A1|Comments|x", null, never).Ids.Count == 0,
+                  "rows found by a value name no ids, and none is made up");
+            Check(HeronTableRows.Read("none", "C:/gone.csv", never).Ids.Count == 0
+                  && HeronTableRows.Read(null, " NONE ", never).Ids.Count == 0
+                  && HeronTableRows.Read("901|u|a|b|c", "C:/walls.csv", never).Ids.Count == 0,
+                  "a file that cannot be read, none, and both at once give nothing - and never throw");
+
+            var many = new System.Text.StringBuilder("Id,Mark\n");
+            for (var i = 0; i < 30000; i++) many.Append(i + 1000).Append(",x\n");
+            var clock = System.Diagnostics.Stopwatch.StartNew();
+            var big = Csv(many.ToString());
+            Check(big.More && big.Ids.Count == HeronTableRows.MostRows && clock.ElapsedMilliseconds < 2000,
+                  "thirty thousand rows are read to " + big.Ids.Count + " and said to be more - "
+                  + clock.ElapsedMilliseconds + " ms");
+            var wide = Csv("Id,Mark\n901," + new string('x', HeronTableRows.MostText + 10) + "\n902,y");
+            Check(wide.More && !wide.Ids.Contains("902"), "and so is a file with one enormous cell");
+        }
+
         private static int Main()
         {
             Console.WriteLine("A fragment write never leaves a failure to Revit's own handling");
@@ -496,6 +567,8 @@ namespace Heron.FailureNote.TestHost
             Check(note.GivenSentence(null) == "" && note.GivenSentence(new[] { "905" }) == ""
                   && new HeronFailureNote().GivenSentence(new[] { "1", "2" }) == "",
                   "nothing is added for a run given one element or none, or when nothing was refused");
+
+            NamedInATable();
 
             // MANY THOUSANDS OF WARNINGS (row 5b-2344). Measured here, not
             // assumed: a list searched for each id grows with the square of it.
