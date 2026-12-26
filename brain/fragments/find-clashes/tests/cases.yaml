@@ -98,6 +98,14 @@ negative:
       counted NOT tested and named, in passedThrough and in the link's own line;
       in searchRefused when nothing was hit. Never under "through nothing", and
       no finding says nothing in this model OVERLAPS it. Version 4 said both
+
+  - given: >
+      (version 5) the same with compareParameter Wall Width, on an opening that
+      passes through a wall of that width here while one link's search is refused
+    expect: >
+      `comparison` counts it as searched ONLY IN PART and names it, never in
+      "agree". One that differs from what was found is still in mismatched
+
   - given: >
       VERSION 4. Two ducts joined by a real elbow at a shared connector, one
       selected, `against` left out, categories "all"

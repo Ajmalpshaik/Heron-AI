@@ -56,6 +56,9 @@ foreach (var view in new FilteredElementCollector(doc)
     ICollection<ElementId> contains;
     try
     {
+        // A view that draws no elements - Revit's own answer to that - shows
+        // none, and is not one that would not answer.
+        if (!FilteredElementCollector.IsViewValidForElementIteration(doc, view.Id)) continue;
         contains = new FilteredElementCollector(doc, view.Id).ToElementIds();
     }
     catch (Exception)
@@ -93,6 +96,11 @@ if (viewsNotRead.Count > 0)
         + string.Join(", ", notReadNames.Take(20).ToArray())
         + (viewsNotRead.Count > 20 ? " and " + (viewsNotRead.Count - 20) + " more" : "")
         + ". An element may be shown there too - look at them before you change or delete it.");
+    // Not in `nowhere`: that is the list somebody deletes from.
     if (nowhere.Count > 0)
-        findings.Add(nowhere.Count + " element(s) are in no view that WAS read - that is not \"shown nowhere\".");
+        findings.Add(nowhere.Count + " element(s) are in no view that WAS read - that is not \"shown nowhere\", so "
+            + "they are not in `nowhere`: "
+            + string.Join(", ", nowhere.Take(50).Select(id => id.ToString()).ToArray())
+            + (nowhere.Count > 50 ? " and " + (nowhere.Count - 50) + " more" : "") + ".");
+    nowhere.Clear();
 }

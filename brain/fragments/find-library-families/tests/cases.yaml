@@ -25,5 +25,10 @@ negative:
       the rest still searched, and the sub-folder in foldersNotOpened and named
       in findings. Version 1 said nothing
 
+  - given: (version 2) the folder given is itself one this Windows user may not open
+    expect: >
+      it is in foldersNotOpened and named as one that would NOT open, never "No
+      folder at" it. A path with nothing at it still says "No folder at"
+
 second_route:
   - Windows Explorer search in the same folder for the same words

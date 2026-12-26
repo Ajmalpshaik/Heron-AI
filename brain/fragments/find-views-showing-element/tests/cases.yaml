@@ -29,8 +29,13 @@ negative:
       (version 2) an element shown only in a view Revit will not list the
       elements of
     expect: >
-      it is in nowhere, that view is in viewsNotRead, and findings names the view
-      and says this is NOT "shown nowhere". Version 1 said nothing
+      nowhere EMPTY, that view in viewsNotRead, and findings naming the view and
+      the element, as NOT "shown nowhere". Version 1 put it in nowhere
+
+  - given: (version 2) a model with schedules, legends and drafting views that all print
+    expect: >
+      viewsNotRead EMPTY. If an ordinary kind of printable view turns up there,
+      Revit normally refuses it and this card must leave that kind out
 
 second_route:
   - Try deleting the element in Revit - it warns about elements on sheets, though only sometimes and only for some categories

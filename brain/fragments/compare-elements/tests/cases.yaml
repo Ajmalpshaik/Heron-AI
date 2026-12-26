@@ -54,6 +54,12 @@ negative:
       not counted in identicalCount. Version 3 read both as (empty) and counted
       them identical
 
+  - given: (version 4) two walls, and Revit refuses to give the type of one
+    expect: >
+      a finding that TYPE PARAMETERS WERE NOT COMPARED, naming that wall, and no
+      " [type]" row at all. Version 3 read its type's values as "not on this
+      element", so each one looked like a difference
+
   - given: two ducts drawn at the same size, whose internal feet differ in noise
     expect: >
       that parameter counted as IDENTICAL, not as a difference. Comparing raw

@@ -46,7 +46,21 @@ else
     var lookedIn = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
     foreach (var root in roots.Distinct())
     {
-        if (!System.IO.Directory.Exists(root)) { findings.Add("No folder at " + root + "."); continue; }
+        if (!System.IO.Directory.Exists(root))
+        {
+            // Windows says "no" here also of a folder this user may not see and
+            // of a drive that is not connected. Asked again, it says which.
+            var missing = true;
+            try { System.IO.File.GetAttributes(root); }
+            catch (System.IO.FileNotFoundException) { }
+            catch (System.IO.DirectoryNotFoundException) { }
+            catch (ArgumentException) { }
+            catch (NotSupportedException) { }
+            catch (Exception) { missing = false; }
+            if (missing) findings.Add("No folder at " + root + ".");
+            else foldersNotOpened.Add(root);
+            continue;
+        }
         foldersSearched.Add(root);
         var pending = new Stack<string>();
         pending.Push(root);

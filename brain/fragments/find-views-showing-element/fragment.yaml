@@ -49,13 +49,14 @@ contract:
       type: IDictionary<ElementId, ICollection<ElementId>>
     - name: nowhere
       type: IList<ElementId>
-      # Elements that were looked at and appear in no view THAT WAS READ - see
-      # `viewsNotRead`. Not a finding about views - a count of what was handed
-      # in and had nothing to report.
+      # Elements that were looked at and appear in no view. Not a finding about
+      # views - a count of what was handed in and had nothing to report. Since
+      # version 2 it is EMPTY when a view would not answer (`viewsNotRead`):
+      # `findings` names those elements then, as not known.
       role: accounting
     - name: viewsNotRead
       # VERSION 2. Views Revit would not list the elements of. Empty when every
-      # view answered; when it is not, `nowhere` is not "shown nowhere" (D-64).
+      # view answered (D-64). A view that draws no elements at all is not one.
       type: IList<ElementId>
       role: accounting
     - name: findings

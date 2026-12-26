@@ -162,12 +162,23 @@ if (!tooFewToCompare)
         }
     };
 
+    // VERSION 4: a type Revit will not give is not a type without parameters. One
+    // refused, and no type parameter is compared - and that is said.
+    var typeOf = new Dictionary<ElementId, Element>();
+    var typeNotRead = new List<string>();
+    foreach (var element in comparing)
+    {
+        try { typeOf[element.Id] = doc.GetElement(element.GetTypeId()); }
+        catch { typeNotRead.Add(element.Id.ToString()); }
+    }
+    if (typeNotRead.Count > 0)
+        findings.Add("TYPE PARAMETERS WERE NOT COMPARED: Revit would not give the type of "
+            + string.Join(", ", typeNotRead) + ". Only what is on the elements themselves was");
+
     foreach (var element in comparing)
     {
         collectNames(element, false);
-        Element elementType = null;
-        try { elementType = doc.GetElement(element.GetTypeId()); } catch { }
-        collectNames(elementType, true);
+        if (typeNotRead.Count == 0) collectNames(typeOf[element.Id], true);
     }
 
     foreach (var name in names)
@@ -182,12 +193,7 @@ if (!tooFewToCompare)
         var uncountedOn = new List<ElementId>();
         foreach (var element in comparing)
         {
-            Element source = element;
-            if (fromType)
-            {
-                source = null;
-                try { source = doc.GetElement(element.GetTypeId()); } catch { }
-            }
+            Element source = fromType ? typeOf[element.Id] : element;
 
             Parameter found = null;
             if (source != null)

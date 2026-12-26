@@ -152,8 +152,10 @@
 // NOT "THROUGH NOTHING". Only `against`'s own test was held to that. The search
 // of this model and the search of each link stepped over a refusal in silence,
 // and the element was then counted as passing through nothing. It is counted
-// NOT tested now, its line says where, and so do `findings` and
-// `linkedMatches`. A hit found beside a refusal is still a hit.
+// NOT tested now and its line says where; `findings` says it of this model and
+// `linkedMatches` of a link. A hit found beside a refusal is still a hit, and
+// one that differs still differs - but an element searched only in part is
+// never counted as agreeing.
 // ===========================================================================
 
 var clashes = new Dictionary<ElementId, ICollection<ElementId>>();
@@ -849,6 +851,7 @@ var elementLines = new List<string>();
 
 // The comparison's tally.
 var agree = 0;
+var comparedInPart = new List<ElementId>();     // version 5: no difference found, and not all of it searched
 var compareFailures = new Dictionary<string, List<ElementId>>();
 var nothingToCompare = 0;
 var hitsUnmeasured = 0;
@@ -1033,7 +1036,11 @@ foreach (var element in places.Count > 0 ? elements : new List<Element>())
     }
     var measuredHits = hitThickness.Where(h => h.Item2 > 0).ToList();
     hitsUnmeasured += hitThickness.Count - measuredHits.Count;
-    if (measuredHits.Count == 0) { nothingToCompare++; continue; }
+    if (measuredHits.Count == 0)
+    {
+        if (tested) nothingToCompare++; else comparedInPart.Add(element.Id);
+        continue;
+    }
 
     var differs = false;
     foreach (var hit in measuredHits)
@@ -1047,6 +1054,7 @@ foreach (var element in places.Count > 0 ? elements : new List<Element>())
                 Math.Abs(gap) * mm, gap > 0 ? "MORE" : "LESS", hit.Item1));
     }
     if (differs) mismatched.Add(element.Id);
+    else if (!tested) comparedInPart.Add(element.Id);
     else agree++;
 }
 
@@ -1151,6 +1159,11 @@ else
         + "not be read, {5} NOT tested. Equal is within Revit's own vertex tolerance ({6:0.##} mm)",
         parameterWord, mismatched.Count, agree, nothingToCompare, notRead,
         notTested.Count + refusedAgainst.Count + searchRefused.Count, vertexTolerance * mm));
+    if (comparedInPart.Count > 0)
+        comparison.Add(string.Format("  {0} more were searched ONLY IN PART and nothing found there differs, which "
+            + "is not the same as agreeing: {1}{2}", comparedInPart.Count,
+            string.Join(", ", comparedInPart.Take(20).Select(id => id.ToString()).ToArray()),
+            comparedInPart.Count > 20 ? " and more" : ""));
     comparison.AddRange(mismatchLines);
     if (mismatched.Count > 0 && mismatchLines.Count >= 100)
         comparison.Add("  the first 100 differences are named");

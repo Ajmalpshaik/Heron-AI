@@ -431,7 +431,7 @@ utterances:
   - which of these clash
   # ADDED 2026-10-17 with version 3 (row 5b-760). The first is the job's own
   # shape; the second is what each opening passes through, any category; the
-  # third is the owner's own words on 4355-BHVD-3D-21P60-ST001I, which reached
+  # third is the owner's own words on a real structural model, which reached
   # CREATE_OPENING - a write - on his PC's backend (the trained model with the
   # re-ranker), measured on main 5fce1f2.
   - check the cut-out wall width against the walls
