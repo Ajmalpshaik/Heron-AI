@@ -69,6 +69,9 @@
              Link="HeronStop.cs" />
     <Compile Include="..\..\revit\Heron.Revit.Addin\HeronFragmentReferences.cs"
              Link="HeronFragmentReferences.cs" />
+    <!-- Row 5b-2352: which imports a script gets, asked of the assembly. -->
+    <Compile Include="..\..\revit\Heron.Revit.Addin\HeronNamespaces.cs"
+             Link="HeronNamespaces.cs" />
     <Compile Include="..\..\revit\Heron.Revit.Addin\HeronScriptEngine.cs"
              Link="HeronScriptEngine.cs" />
   </ItemGroup>

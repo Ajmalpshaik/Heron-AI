@@ -643,6 +643,10 @@ namespace Heron.Installer
         private readonly Dictionary<string, List<string>> _found =
             new Dictionary<string, List<string>>(StringComparer.Ordinal);
 
+        /// <summary>What Windows said about a project's bin it would not let this read.</summary>
+        private readonly Dictionary<string, string> _unread =
+            new Dictionary<string, string>(StringComparer.Ordinal);
+
         public BuildsOnDisk(string repoRoot, string configuration)
         {
             if (string.IsNullOrEmpty(repoRoot)) throw new ArgumentNullException("repoRoot");
@@ -667,6 +671,16 @@ namespace Heron.Installer
             }
 
             return false;
+        }
+
+        public string CouldNotRead(HeronProduct product)
+        {
+            var project = ProjectOf(product);
+            if (project == null) return null;
+
+            string why;
+            Builds(project, product.Assembly);
+            return _unread.TryGetValue(project, out why) ? why : null;
         }
 
         public string BuildCommand(HeronProduct product, string release)
@@ -710,17 +724,16 @@ namespace Heron.Installer
                 if (Directory.Exists(bin))
                     found.AddRange(Directory.GetFiles(bin, assembly, SearchOption.AllDirectories));
             }
-            catch (Exception)
+            catch (Exception ex)
             {
                 // COULD NOT LOOK IS NOT "THERE IS NOTHING". A folder this
                 // account may not read, or a path Windows thinks is too long,
-                // must not grey a release that is perfectly installable - see
-                // the note on InstallerScreen.Build's `builds` parameter for
-                // which way round to be wrong. An empty list here reads as no
-                // build, so the list is left empty ONLY when the folder really
-                // is: anything thrown is swallowed into the same empty answer
-                // and the deploy script stays the thing that decides.
+                // gives an empty list, and HasBuild answers no from it as it
+                // always has - so which files an install uses does not move.
+                // WHY is kept and said by CouldNotRead: until 2026-12-26 the
+                // window said "Nothing has been built" here (row 5b-2346).
                 found.Clear();
+                _unread[project] = "Windows said: " + ex.Message;
             }
 
             _found[project] = found;

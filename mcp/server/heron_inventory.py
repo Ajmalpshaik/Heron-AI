@@ -257,9 +257,9 @@ def revit_worksets() -> str:
     in the same voice as anything else.
 
     Ownership is a SAMPLE, never a survey, and the answer always says how big
-    the sample was. Asking the central model who owns an element costs one
-    round trip per element on Revit's own thread, so sweeping a real job would
-    freeze the model for whoever is working in it.
+    the sample was: up to 2,000 elements spread over the model, all of them in
+    a small one. It is what this Revit last heard from the central model, so
+    what a colleague took a moment ago may still read as free.
 
     If the model is not workshared it says so, which is a different answer
     from an empty list.
@@ -346,7 +346,9 @@ def revit_worksets() -> str:
     sampled = reply.get("ownershipSampled", 0)
     of_total = reply.get("ownershipOf", 0)
     lines.append("")
-    lines.append("Ownership, sampled over %s of %s element(s):"
+    lines.append(("Ownership, read for all %s element(s):" % "{:,}".format(of_total))
+                 if sampled >= of_total else
+                 "Ownership, sampled over %s of %s element(s):"
                  % ("{:,}".format(sampled), "{:,}".format(of_total)))
     lines.append("  free                %s" % "{:,}".format(reply.get("freeInSample", 0)))
     lines.append("  owned by you        %s" % "{:,}".format(reply.get("ownedByMeInSample", 0)))
@@ -355,6 +357,18 @@ def revit_worksets() -> str:
     if not_known:
         lines.append("  not known           %s   (different from free, and only "
                      "one of the two is safe to act on)" % "{:,}".format(not_known))
+
+    # NOBODY IN A SAMPLE IS NOT NOBODY (row 5b-2344), and the zero above reads
+    # like nobody unless it is said here, where the modeller sees it.
+    if sampled < of_total and not reply.get("ownedByOthersInSample"):
+        lines.append("  %s IN THE SAMPLE. The other %s element(s) "
+                     "were not asked, so this does not say nobody has anything checked "
+                     "out."
+                     % ("Nobody else is known to own anything, and who owns %s is not known,"
+                        % "{:,}".format(not_known) if not_known else "Nobody else owns anything",
+                        "{:,}".format(of_total - sampled)))
+    lines.append("  This is what this Revit last heard from the central model, so what a "
+                 "colleague took a moment ago may still read as free.")
 
     owners = reply.get("ownersInSample") or []
     if owners:
@@ -618,6 +632,7 @@ def _picture_to_model(reply, picture):
         return said
 
     scale = reply.get("viewScale")
+    unsure = reply.get("placesUnsure")
     return ("Model position from this picture (%splan, crop on, annotation crop off): its "
             "corners are, in mm from Revit's internal origin, top-left %s,%s, top-right "
             "%s,%s, bottom-right %s,%s, bottom-left %s,%s. Measure the tag's position as a "
@@ -629,7 +644,9 @@ def _picture_to_model(reply, picture):
             % ("1:%s " % scale if scale else "",
                _mm_text(x0, 1), _mm_text(y0, 1), _mm_text(x1, 1), _mm_text(y1, 1),
                _mm_text(x2, 1), _mm_text(y2, 1), _mm_text(x3, 1), _mm_text(y3, 1),
-               formula(x0, right[0], down[0]), formula(y0, right[1], down[1])))
+               formula(x0, right[0], down[0]), formula(y0, right[1], down[1]))
+            + (" IT MAY NOT HOLD for this picture: %s. Check one place you know before "
+               "using it." % unsure if unsure else ""))
 
 
 #: `around` with `elements` - refused before Revit is asked (row 5b-1710).
@@ -637,6 +654,13 @@ REGION_WITH_ELEMENTS = (
     "Give `around` OR `elements`, not both: `around` pictures a region of a plan, an "
     "elevation or a section, `elements` pictures elements in a temporary 3D view. Nothing "
     "has been sent to Revit.")
+
+#: The add-in sent a region and did not say it kept the picture to it - it is
+#: older than this server (issues #2169, #2209).
+REGION_NOT_KEPT = (
+    "The add-in in Revit is older than this server: a grid, level or mark that runs past "
+    "the region is drawn whole, and may stretch the picture. Restart Revit once Heron is "
+    "updated.")
 
 #: `side` turns the temporary 3D view of `elements`, and nothing else makes one
 #: (row 5b-2099) - refused before Revit is asked, never quietly ignored.
@@ -743,7 +767,9 @@ def revit_view_image(view: str = "", elements: str = "", width: int = 1280,
       (plan only) a box "x1,y1;x2,y2" in mm from the internal origin -
       pictured from a temporary copy cropped to it. A family's Front framed
       on its forms: view "Front", around their ids. Not with `elements`.
+      Grids past its edges: the answer says how they are drawn.
 
+    Ids that name nothing are named.
     In a family a temporary view gets a scale fitted to its frame, so edges
     stay thin. `width`: 320 to 2400 px (default 1280), the longest side.
 
@@ -855,6 +881,12 @@ def revit_view_image(view: str = "", elements: str = "", width: int = 1280,
         lines = ["A picture of %s in %s, %s."
                  % (view_named(reply.get("view"), reply.get("viewType"), reply.get("viewId"),
                                reply.get("sheetNumber")), where, across(reply))]
+    # WHAT IS DRAWN OTHERWISE THAN IN THE VIEW (issues #2169, #2208, #2209):
+    # the add-in's own sentences, under no heading that could turn them round.
+    if reply.get("pictureNotes"):
+        lines.append(reply.get("pictureNotes"))
+    elif reply.get("mode") == "region" and not reply.get("keptToRegion"):
+        lines.append(REGION_NOT_KEPT)
     if reply.get("widthClamped"):
         lines.append("The width asked for was outside 320 to 2400 px, so %s was used."
                      % reply.get("pixelWidth"))
@@ -1337,9 +1369,18 @@ def revit_families() -> str:
     findings = []
     if reply.get("typesNothingUses"):
         findings.append(
-            "%s type(s) are placed nowhere. Each is carried in the file for ever "
-            "and appears in every type selector."
-            % "{:,}".format(reply["typesNothingUses"]))
+            "%s type(s) are placed nowhere%s. Each is carried in the file for ever "
+            "and appears in every type selector. A few uses cannot be seen from here - "
+            "a profile inside a wall's layers is one - so let Revit's Purge Unused have "
+            "the last word before one is deleted."
+            % ("{:,}".format(reply["typesNothingUses"]),
+               " and no other type names them" if "typesOnlyOtherTypesUse" in reply else ""))
+    if reply.get("typesOnlyOtherTypesUse"):
+        findings.append(
+            "%s more are placed nowhere but another type names them - a stair's run, a "
+            "duct type's elbow - so they are not counted above. The type that names one "
+            "may be placed nowhere itself."
+            % "{:,}".format(reply["typesOnlyOtherTypesUse"]))
     if reply.get("inPlaceFamilies"):
         findings.append(
             "%d family/families are IN-PLACE - reusable nowhere, cannot be "

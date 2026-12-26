@@ -62,7 +62,10 @@ import importlib.util
 import io
 import os
 import re
+import shutil
+import subprocess
 import sys
+import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SETUP = os.path.join(ROOT, "tools", "setup.ps1")
@@ -177,6 +180,45 @@ def defined(body):
 TYPED_PATH = re.compile(r"(?:python|dotnet build|& )\s+([A-Za-z][\w.\\/-]*[\w])")
 
 
+def installed_search():
+    """Get-InstalledRevit run on folders of this test's own, never the PC's.
+
+    setup.ps1 itself is never run: only the function, with ProgramFiles pointed
+    at a temporary folder in the child alone - and set there by the command,
+    because Windows puts the real one back in every process it starts.
+    """
+    shell = shutil.which("powershell") or shutil.which("pwsh")
+    if os.name != "nt" or shell is None:
+        print("  NOT RUN  Get-InstalledRevit itself - no Windows PowerShell here")
+        return
+    where = tempfile.mkdtemp(prefix="heron-setup-")
+    try:
+        def look():
+            # Only paths this test made go into the command.
+            command = ("$ErrorActionPreference = 'Stop'; $env:ProgramFiles = '%s'; . '%s'; "
+                       "$found = @(Get-InstalledRevit); \"$($found.Count):$($found -join ',')\""
+                       % (where.replace("'", "''"), HELPERS.replace("'", "''")))
+            ran = subprocess.run([shell, "-NoProfile", "-ExecutionPolicy", "Bypass",
+                                  "-Command", command],
+                                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=120)
+            return ran.stdout.decode("utf-8", "replace").strip()
+
+        check(look() == "0:", "no Autodesk folder is no Revit, and no error")
+        for name, exe in (("Revit 2027", True), ("Revit 2020", True), ("Revit 2024", False),
+                          ("Revit 2024 old", True), ("Navisworks 2024", True)):
+            folder = os.path.join(where, "Autodesk", name)
+            os.makedirs(folder)
+            if exe:
+                io.open(os.path.join(folder, "Revit.exe"), "w").close()
+        said = look()
+        check(said == "2:2020,2027",
+              "it finds each 'Revit <year>' that has a Revit.exe, oldest first: %s" % said)
+        shutil.rmtree(os.path.join(where, "Autodesk", "Revit 2020"))
+        check(look() == "1:2027", "and one Revit is still a list of one")
+    finally:
+        shutil.rmtree(where, ignore_errors=True)
+
+
 def main():
     print(__doc__.strip().splitlines()[0])
     print()
@@ -249,10 +291,11 @@ def main():
     print("4. It discovers the Revits rather than carrying a list of years")
     print("   AJ Tools' L3: a hardcoded version list installed nothing on three")
     print("   releases while the document advertised them.")
-    check(re.search(r"Get-ChildItem[^\n]*\$autodesk", body) is not None
-          or "Get-ChildItem -Path $autodesk" in body,
+    # In HeronRevit.ps1 since 2026-12-26 (row 5b-2346); section 7 holds setup to it.
+    search = function_body(text(HELPERS), "Get-InstalledRevit") or ""
+    check("Get-ChildItem -Path $autodesk" in search,
           "it lists what is installed under Autodesk")
-    check(re.search(r"'\^Revit \(\\d\{4\}\)\$'", body) is not None,
+    check(re.search(r"'\^Revit \(\\d\{4\}\)\$'", search) is not None,
           "and matches any four-digit year rather than named ones")
     # A year in a comment or in an example a user reads is fine and often
     # necessary. A year in EXECUTABLE code is a list that goes stale, so the
@@ -348,7 +391,15 @@ def main():
           "Python outside it" % span)
 
     print()
-    print("7. It carries the five-field header docs/29 asks of every source file")
+    print("7. One search for the installed Revits, HeronRevit.ps1's (row 5b-2346)")
+    check("$found = @(Get-InstalledRevit)" in body and "Get-ChildItem -Path $autodesk" not in body,
+          "setup asks Get-InstalledRevit and keeps no search of its own")
+    check(0 <= body.find('"HeronRevit.ps1")') < body.find("Get-InstalledRevit"),
+          "after HeronRevit.ps1 is read in")
+    installed_search()
+
+    print()
+    print("8. It carries the five-field header docs/29 asks of every source file")
     head = body.splitlines()[:8]
     for field in ("Heron-Agent", "Heron-Step", "Heron-Status", "Heron-Since",
                   "Heron-Layer"):

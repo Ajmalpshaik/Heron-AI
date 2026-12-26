@@ -219,6 +219,50 @@ namespace Heron.Installer.TestHost
             }
         }
 
+        /// <summary>What the disk reader says of a folder it could not read; asked by name, so an older reader is told apart rather than not compiled.</summary>
+        private static string SaidUnread(BuildsOnDisk builds, HeronProduct product)
+        {
+            var asked = typeof(BuildsOnDisk).GetMethod("CouldNotRead");
+            return asked == null ? null : (string)asked.Invoke(builds, new object[] { product });
+        }
+
+        /// <summary>
+        /// FOLDER held open and shared with nobody, so Windows refuses everyone
+        /// else who would list it - an administrator too, whom a denied right
+        /// does not stop: a build server's process opened such a folder all the
+        /// same (2026-12-26). No right is changed, and the hold ends with the
+        /// handle, also when this process does.
+        /// </summary>
+        private static Microsoft.Win32.SafeHandles.SafeFileHandle HoldFolder(string folder)
+        {
+            const uint read = 0x80000000, openExisting = 3, aFolder = 0x02000000;
+            return CreateFileW(folder, read, 0, IntPtr.Zero, openExisting, aFolder, IntPtr.Zero);
+        }
+
+        [System.Runtime.InteropServices.DllImport("kernel32.dll", SetLastError = true,
+            CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
+        private static extern Microsoft.Win32.SafeHandles.SafeFileHandle CreateFileW(
+            string name, uint access, uint share, IntPtr security, uint how, uint flags, IntPtr template);
+
+        /// <summary>
+        /// Whether Windows really will not list FOLDER, asked of Windows and
+        /// not of the code under test.
+        /// </summary>
+        private static bool Closed(string folder)
+        {
+            try { Directory.GetFileSystemEntries(folder); return false; }
+            catch (UnauthorizedAccessException) { return true; }
+            catch (IOException) { return true; }
+        }
+
+        /// <summary>A PC whose build folder Windows will not open.</summary>
+        private sealed class UnreadableBuilds : IProductBuilds
+        {
+            public bool HasBuild(HeronProduct product, string release) { return false; }
+            public string BuildCommand(HeronProduct product, string release) { return "dotnet build x"; }
+            public string CouldNotRead(HeronProduct product) { return "Windows said: Access to the path is denied."; }
+        }
+
         /// <summary>
         /// Named product-and-release pairs that have a build, and nothing
         /// else. The same shape as FakeInstalled above, and for the same
@@ -644,6 +688,17 @@ namespace Heron.Installer.TestHost
                   "while the one that can be installed is still chosen");
 
             Console.WriteLine();
+            Console.WriteLine("A BUILD FOLDER THAT WOULD NOT OPEN IS SAID, never called 'not built' - row 5b-2346");
+            var unread = InstallerScreen.Build(screenManifest, new[] { "2024" }, null, null,
+                                               new UnreadableBuilds()).Releases[0];
+            Check(Names(unread.WhyNot, "could not read", "2024", "Access to the path is denied"),
+                  "the reason says it could not be read, and what Windows said: " + unread.WhyNot);
+            Check(!Names(unread.WhyNot, "Nothing has been built") && !Names(unread.WhyNot, "dotnet build"),
+                  "and it does not say nothing was built, or ask for a build that may be there");
+            Check(!unread.CanBeTicked && !unread.Chosen,
+                  "the box is grey as it was - only the sentence changed");
+
+            Console.WriteLine();
             Console.WriteLine("ONE product with a build is enough to keep a release offered");
             // piece-two supports 2024 only, so on a 2024 PC both products are
             // candidates. A build for either means an install for that release
@@ -832,6 +887,33 @@ namespace Heron.Installer.TestHost
                     Path.Combine(sandbox, "not-a-checkout"), "Release");
                 Check(!nowhere.HasBuild(one, "2024"),
                       "a root with no revit folder answers no, rather than throwing");
+                Check(SaidUnread(nowhere, one) == null && SaidUnread(release, two) == null
+                      && SaidUnread(release, one) == null,
+                      "and a folder that is not there, or was read, is not called unreadable");
+
+                // ONE FOLDER UNDER bin THAT WINDOWS WILL NOT LIST - row 5b-2346.
+                // The lock is Windows' own, so only Windows is asked.
+                if (OperatingSystem.IsWindows())
+                {
+                    Lay(sandbox, "Two", "x64", "Release", "2024", "Two.dll");
+                    var shut = Path.Combine(sandbox, "revit", "Two", "bin", "x64");
+                    using (HoldFolder(shut))
+                    {
+                        var denied = new BuildsOnDisk(sandbox, "Release");
+                        if (Closed(shut))
+                            Check(!denied.HasBuild(two, "2024")
+                                  && Names(SaidUnread(denied, two), "Windows said", shut),
+                                  "a build folder Windows will not open is told, by name: "
+                                  + SaidUnread(denied, two));
+                        else
+                            Console.WriteLine("  NOT RUN  a build folder Windows will not open: "
+                                              + "Windows still listed the one this test holds");
+                        Check(denied.HasBuild(one, "2024") && SaidUnread(denied, one) == null,
+                              "and another product's builds are read as before");
+                    }
+                    Check(!Closed(shut), "and the folder opens again once it is let go");
+                }
+                else Console.WriteLine("  NOT RUN  a build folder Windows will not open: this is not Windows");
             }
             finally
             {

@@ -66,6 +66,173 @@ namespace Heron.Picture.TestHost
             return "(" + v[0].ToString("0.###") + ", " + v[1].ToString("0.###") + ", " + v[2].ToString("0.###") + ")";
         }
 
+        /// <summary>What the worksets and families reads count by - row 5b-2344.</summary>
+        private static void Reads()
+        {
+            var all = HeronReadRules.Evenly(5, 250);
+            Check(string.Join(",", all) == "0,1,2,3,4", "a model that fits is asked whole, each element once");
+            var spread = HeronReadRules.Evenly(100000, 2000);
+            var steps = true;
+            for (var i = 1; i < spread.Length; i++) steps &= spread[i] - spread[i - 1] == 50;
+            Check(spread.Length == 2000 && spread[0] == 0 && spread[1999] == 99950 && steps,
+                  "a larger one is asked at places spread evenly, to its end and never only its start");
+            var uneven = HeronReadRules.Evenly(2001, 2000);
+            var rising = uneven.Length == 2000 && uneven[1999] < 2001;
+            for (var i = 1; i < uneven.Length; i++) rising &= uneven[i] > uneven[i - 1];
+            Check(rising, "one more than fits: no element twice, none past the end");
+            Check(HeronReadRules.Evenly(2000000000, 2000)[1999] == 1999000000,
+                  "a very large count does not wrap round");
+            Check(HeronReadRules.Evenly(0, 10).Length == 0 && HeronReadRules.Evenly(10, 0).Length == 0,
+                  "nothing to ask, nothing asked");
+
+            Check(HeronReadRules.FamilyKey("Doors", "Standard") != HeronReadRules.FamilyKey("Windows", "Standard")
+                  && HeronReadRules.FamilyKey("Doors", "Standard") == HeronReadRules.FamilyKey("Doors", "Standard")
+                  && HeronReadRules.FamilyKey(null, "Standard") != HeronReadRules.FamilyKey("Doors", "Standard"),
+                  "two families of one name in two categories are two, and one is one");
+            Check(HeronReadRules.Unused(0, false), "a type placed nowhere that no type names is unused");
+            Check(!HeronReadRules.Unused(0, true) && !HeronReadRules.Unused(3, false),
+                  "one another type names is not, and neither is one that is placed");
+        }
+
+        // Issues #2169 and #2209: what a region's picture does with a line that
+        // runs past the crop, and what it says of it.
+        private static void KeptToTheCrop()
+        {
+            var low = new[] { 0.0, 0.0 };
+            var high = new[] { 10.0, 6.0 };
+            double from, to;
+
+            Check(HeronPicture.Clip(low, high, new[] { 2.0, 1.0 }, new[] { 2.0, 5.0 }, 0.01, out from, out to)
+                  == HeronPicture.Reach.Inside, "a grid wholly inside the region is left alone");
+            Check(HeronPicture.Clip(low, high, new[] { 0.0, 3.0 }, new[] { 10.005, 3.0 }, 0.01, out from, out to)
+                  == HeronPicture.Reach.Inside, "and one that ends on the edge, give or take a rounding");
+            Check(HeronPicture.Clip(low, high, new[] { 4.0, -6.0 }, new[] { 4.0, 18.0 }, 0.01, out from, out to)
+                  == HeronPicture.Reach.Crosses && Math.Abs(from - 0.25) < 1e-9 && Math.Abs(to - 0.5) < 1e-9,
+                  "a grid across the region is drawn from edge to edge - got " + from + " to " + to);
+            Check(HeronPicture.Clip(low, high, new[] { 4.0, 3.0 }, new[] { 4.0, 9.0 }, 0.01, out from, out to)
+                  == HeronPicture.Reach.Crosses && from == 0 && Math.Abs(to - 0.5) < 1e-9,
+                  "one that ends inside keeps that end");
+            Check(HeronPicture.Clip(low, high, new[] { -4.0, 0.0 }, new[] { 12.0, 8.0 }, 0.01, out from, out to)
+                  == HeronPicture.Reach.Crosses && Math.Abs(from - 0.25) < 1e-9 && Math.Abs(to - 0.75) < 1e-9,
+                  "a slanting one is cut where it leaves");
+            Check(HeronPicture.Clip(low, high, new[] { 12.0, -6.0 }, new[] { 12.0, 18.0 }, 0.01, out from, out to)
+                  == HeronPicture.Reach.Outside, "one beside the region is outside it");
+            Check(HeronPicture.Clip(low, high, new[] { -9.0, 0.0 }, new[] { 0.0, 9.0 }, 0.01, out from, out to)
+                  == HeronPicture.Reach.Outside, "and so is a slanting one that passes its corner");
+
+            Check(HeronPicture.BoxReach(low, high, new[] { 2.0, 1.0 }, new[] { 9.0, 6.005 }, 0.01)
+                  == HeronPicture.Reach.Inside, "an arc grid whose box lies inside is left alone");
+            Check(HeronPicture.BoxReach(low, high, new[] { 2.0, 1.0 }, new[] { 9.0, 8.0 }, 0.01)
+                  == HeronPicture.Reach.Crosses, "one whose box reaches past the edge is not");
+            Check(HeronPicture.BoxReach(low, high, new[] { 2.0, 7.0 }, new[] { 9.0, 8.0 }, 0.01)
+                  == HeronPicture.Reach.Outside, "and one beside the region is outside it");
+
+            Check(HeronPicture.SameShape(Header(1200, 785), 1410, 922), "a picture of the region's shape is kept");
+            Check(!HeronPicture.SameShape(Header(377, 1200), 1410, 922),
+                  "the 377 x 1200 px picture of a 1410 x 922 mm region is seen to be stretched");
+            Check(HeronPicture.SameShape(new byte[0], 1410, 922), "one whose size cannot be read is not judged");
+
+            var tally = new Dictionary<string, List<string>>
+            {
+                { "Grids", new List<string> { "3", "4", "B" } },
+                { "Dimensions", new List<string> { null, null } },
+                { "Levels", new List<string> { "Level 1" } },
+            };
+            Check(HeronPicture.Counted(tally) == "Dimensions (2); Grids 3, 4 and B; Levels Level 1",
+                  "grids and levels are named, the rest counted - got " + HeronPicture.Counted(tally));
+            var many = new List<string>();
+            for (var i = 1; i <= 15; i++) many.Add(i.ToString());
+            Check(HeronPicture.Counted(new Dictionary<string, List<string>> { { "Grids", many } })
+                      .EndsWith("11, 12 and 3 more"), "and a long list says how many more");
+        }
+
+        // The shared model's rule, and the words that go with the picture sent.
+        private static void WhatARegionSays()
+        {
+            Check(!HeronRegionNotes.MayWriteDatums(true), "no grid of a shared model is written to for a picture");
+            Check(!HeronRegionNotes.MayWriteDatums(null), "nor when Revit will not say whether it is shared");
+            Check(HeronRegionNotes.MayWriteDatums(false), "one of a model that is not shared may be");
+
+            var shared = new HeronRegionNotes(true);
+            shared.Crossing.Put("Grids", "3");
+            shared.Crossing.Put("Grids", "B");
+            var text = string.Join(" ", shared.Sentences());
+            Check(text.Contains("Crossing this region and not drawn: Grids 3 and B.")
+                  && text.Contains("This is a shared model") && text.Contains("borrow"),
+                  "in a shared model the grids are named, and why they are not drawn is said - got " + text);
+            var own = new HeronRegionNotes(false);
+            own.Crossing.Put("Grids", "3");
+            Check(!string.Join(" ", own.Sentences()).Contains("shared"), "elsewhere that reason is not given");
+            Check(new HeronRegionNotes(true).Sentences().Count == 0, "and a picture nothing crosses says nothing");
+
+            // THE SECOND GO: said only of a picture taken after it.
+            var notes = Region();
+            notes.Later(new List<string> { "Grids" }, Of("Levels", "L1"), new HeronRegionNotes.Tally());
+            notes.SecondFailed = "no room on the disk";
+            text = string.Join(" ", notes.Sentences());
+            Check(!text.Contains("In this region and not drawn") && !text.Contains("without a bubble")
+                  && text.Contains("edges: Grids 3; Reference Planes (1).") && text.Contains("no room on the disk"),
+                  "a second picture that failed leaves the first one's words - got " + text);
+            notes.SecondIsSent();
+            text = string.Join(" ", notes.Sentences());
+            Check(text.Contains("In this region and not drawn: Grids 5 and 3.")
+                  && text.Contains("Drawn without a bubble: Levels L1.")
+                  && text.Contains("edges: Reference Planes (1).") && !text.Contains("no room on the disk"),
+                  "once it is sent its own words are said, and a shortened reference plane is still named - got " + text);
+            var threw = Region();
+            threw.SecondFailed = "refused";
+            threw.SecondIsSent();
+            Check(string.Join(" ", threw.Sentences()).Contains("refused"),
+                  "a second go that changed nothing is still said to have failed");
+            var linked = new HeronRegionNotes(false) { Linked = true };
+            linked.Later(new List<string> { "Grids" }, new HeronRegionNotes.Tally(), new HeronRegionNotes.Tally());
+            linked.SecondIsSent();
+            Check(string.Join(" ", linked.Sentences()).Contains("A linked model's grids and levels are not drawn"),
+                  "a link's grids are said to be gone when the model had none of its own there");
+
+            var stays = new HeronRegionNotes(false);
+            stays.BubbleStays.Put("Grids", "7");
+            text = string.Join(" ", stays.Sentences());
+            Check(text.Contains("Still with a bubble, as Revit would not hide it: Grids 7.")
+                  && !text.Contains("without a bubble"), "a bubble Revit would not hide is not said to be gone");
+
+            Check(new HeronRegionNotes(false).PlacesUnsure() == null, "nothing is said against a clean picture's places");
+            Check((linked.PlacesUnsure() ?? "").Contains("linked model"), "a link drawn makes its places unsure");
+            var sizeless = new HeronRegionNotes(false);
+            sizeless.NoBox.Put("Text Notes", null);
+            Check((sizeless.PlacesUnsure() ?? "").Contains("Text Notes (1)"), "and so does what has no size");
+        }
+
+        private static HeronRegionNotes Region()
+        {
+            var notes = new HeronRegionNotes(false);
+            notes.Inside.Put("Grids", "5");
+            notes.Inside.Put("Levels", "L1");
+            notes.Shortened.Put("Grids", "3");
+            notes.Shortened.Put("Reference Planes", null);
+            return notes;
+        }
+
+        private static HeronRegionNotes.Tally Of(string category, string name)
+        {
+            var tally = new HeronRegionNotes.Tally();
+            tally.Put(category, name);
+            return tally;
+        }
+
+        private static byte[] Header(int wide, int high)
+        {
+            var png = new byte[33];
+            new byte[] { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 13, 0x49, 0x48, 0x44, 0x52 }
+                .CopyTo(png, 0);
+            for (var i = 0; i < 4; i++)
+            {
+                png[16 + i] = (byte)(wide >> (24 - 8 * i));
+                png[20 + i] = (byte)(high >> (24 - 8 * i));
+            }
+            return png;
+        }
+
         private static int Main()
         {
             Console.WriteLine("A picture's longest side is the width asked, and a family's frame is its parts");
@@ -132,6 +299,18 @@ namespace Heron.Picture.TestHost
                   && !HeronPicture.ReachesOut(low, high, new[] { 1.0, 1.0 }, high, tolerance)
                   && !HeronPicture.ReachesOut(low, high, new[] { double.NaN, 1.0, 1.0 }, new[] { 50.0, 1.0, 1.0 }, tolerance),
                   "an extent not given, short, or not a number never reaches out - the element is left as it was");
+
+            // 3b. THE SPACE ROUND THE FRAME (issue #2208), in mm.
+            Check(HeronPicture.MarginMm(1000, false) == 304.8 && HeronPicture.MarginMm(3048, false) == 304.8
+                  && HeronPicture.MarginMm(20000, false) == 2000,
+                  "a project keeps a foot or a tenth, whichever is more - as it was");
+            Check(HeronPicture.MarginMm(100, true) == 10 && HeronPicture.MarginMm(780, true) == 78
+                  && HeronPicture.MarginMm(12, true) == 10,
+                  "a family keeps a tenth, and never less than 10 mm");
+            var reach = 100 + HeronPicture.MarginMm(100, true);
+            Check(HeronPicture.ReachesOut(new[] { -10.0, -10.0, -10.0 }, new[] { reach, reach, reach },
+                                          new[] { 0.0, 0.0, 90.0 }, new[] { 400.0, 100.0, 95.0 }, tolerance),
+                  "so a 400 mm plate beside a 100 mm bracket reaches out, where a foot held it whole");
 
             // 4. A SCALE FITTED TO THE FRAME (row 5b-2099). The field report's
             // 780 mm pump in its frame, a small bracket, a whole building.
@@ -231,6 +410,10 @@ namespace Heron.Picture.TestHost
             Check(said.Contains("\"TB_A0_Sheet\"") && said.Contains("\"Tower-HVAC-M3D_R00\"")
                   && said.Contains("NOTHING was pictured") && said.Contains("Bring \"TB_A0_Sheet\" to the front"),
                   "the refusal names both models, says nothing was pictured, and says how to fix it");
+
+            Reads();
+            KeptToTheCrop();
+            WhatARegionSays();
 
             Console.WriteLine();
             if (Failures.Count > 0)

@@ -141,11 +141,119 @@ def wiring():
           "it passes over every category that is not a model one")
     check("HeronPicture.ReachesOut(" in reach and "CanBeHidden(view)" in reach,
           "HeronPicture decides what reaches out, and only what Revit can hide is hidden")
-    check(re.search(r"try\s*\{\s*view\.HideElements\(ids\);\s*\}\s*catch", reach) is not None,
-          "and a hide Revit refuses costs the hide, never the picture")
+    hide = NOTE.body_of(code, "static List<ElementId> Hide(")
+    check("Hide(view, ids)" in reach
+          and re.search(r"try\s*\{\s*view\.HideElements\(ids\);[^}]*\}\s*catch", hide) is not None
+          and re.search(r"foreach[^}]*try\s*\{\s*view\.HideElements\(new List<ElementId> \{ id \}\);"
+                        r"[^}]*\}\s*catch", hide) is not None,
+          "and a hide Revit refuses costs that one element, never the rest or the picture")
+    check("notes.Add(" in reach and "left.Add(" not in reach,
+          "one that reaches out and is still drawn is named (issue #2208)")
+    check(re.search(r"Margin\(Math\.Max\([^;]*doc\.IsFamilyDocument\)", elements) is not None
+          and "Margin(span, doc.IsFamilyDocument)" in NOTE.body_of(code, "static string OfRegion(")
+          and "HeronPicture.MarginMm(" in code,
+          "the space round the frame is HeronPicture's, and less in a family (issue #2208)")
+
+    print("\n2b. row 5b-2245: an id that names no element is skipped and named")
+    for name in ("OfElements", "OfRegion"):
+        way = NOTE.body_of(raw, "static string %s(" % name)
+        at = way.find('"no_such_elements"')
+        gate = way.rfind("if (", 0, at) if at >= 0 else -1
+        check(gate >= 0 and way[gate:].startswith("if (framed.Count == 0)"),
+              "%s refuses only when no id names an element" % name)
+        check("Skipped(missing, left);" in way, "and %s names each id it skipped" % name)
+    skipped = NOTE.body_of(raw, "static void Skipped(")
+    check("left.Add(id +" in skipped and "was skipped" in skipped,
+          "a skipped id goes into what the reply says was left out")
+
+    print("\n2c. issues #2169 and #2209: nothing drawn past the crop stretches a region")
+    region = NOTE.body_of(code, "static string OfRegion(")
+    cropped = region.find("CropTo(copy,")
+    drawn = region.find("doc.Regenerate();", cropped)
+    keeps = region.find("KeepToCrop(doc, copy, asked, past);")
+    commits = region.find("transaction.Commit()")
+    check(0 <= cropped < drawn < keeps < region.find("doc.Regenerate();", keeps) < commits,
+          "the copy is cropped, drawn, kept to the crop, and drawn again")
+    check(re.search(r"try\s*\{\s*KeepToCrop\([^}]*\}\s*catch \(Exception ex\)\s*\{\s*past\.Said\.Add\(",
+                    region) is not None,
+          "a throw there costs the tidying and is said, never the picture")
+    kept = NOTE.body_of(code, "static void KeepToCrop(")
+    check("Shorten(plane, copy," in kept and "HeronPicture.BoxReach(cropLow, cropHigh" in kept
+          and "Hide(copy, able)" in kept and "SetCategoryHidden" not in kept,
+          "each grid, level and note is judged by itself, and no category goes whole")
+    check(re.search(r"Reach\.Inside\)\s*\{\s*past\.Whole\.Add\(plane\);\s*"
+                    r"Put\(past\.Inside, element\);\s*continue;", kept) is not None,
+          "one that lies wholly inside the region is left alone")
+    check(re.search(r"if \(!plane\.CanBeVisibleInView\(copy\)\) continue;", kept) is not None
+          and re.search(r"if \(reach != HeronPicture\.Reach\.Unknown\)\s*\{[^}]*crossing\)\.Add\([^}]*"
+                        r"continue;\s*\}\s*\}", kept) is not None,
+          "one that is no straight line is judged by its box, and never said to cross unmeasured")
+    short = NOTE.body_of(code, "Reach Shorten(")
+    check("HeronPicture.Clip(" in NOTE.body_of(code, "Reach ReachOf(") and "ReachOf(" in short and "SetCurveInView(DatumExtentType.ViewSpecific, copy," in short
+          and "SetCurveInView(DatumExtentType.Model" not in short,
+          "one that crosses is shortened in this view alone, never in the model")
+    check("asked.Exists(" in kept and "past.NoBox" in kept and "past.Still" in kept
+          and "past.Crossing" in kept,
+          "what was asked for stays; what is not drawn, would not go or has no size is noted")
+    # NOT ONE DATUM OF A SHARED MODEL: every call that writes to one stands
+    # after the rule, in one of two methods, and nowhere else in the file.
+    bubbles = NOTE.body_of(code, "static void HideBubbles(")
+    writers = r"\.(?:SetDatumExtentType|SetCurveInView|HideBubbleInView|ShowBubbleInView|SetVerticalExtents|" \
+              r"Maximize3DExtents|SetLeader|AddLeader|PropagateToViews)\("
+    for name, body, rule in (("Shorten", short, "if (!past.DatumsMayBeWritten) return reach;"),
+                             ("HideBubbles", bubbles, "if (!past.DatumsMayBeWritten) return;")):
+        first = re.search(writers, body)
+        check(first is not None and 0 <= body.find(rule) < first.start(),
+              "%s writes to no grid or level of a shared model" % name)
+    check(len(re.findall(writers, code)) == len(re.findall(writers, short + bubbles)) == 3,
+          "and nothing else in the file writes to one")
+    check("base(Workshared(doc))" in code and "return doc.IsWorkshared;" in code,
+          "and whether it is shared is asked of the model")
+    notes_code = NOTE.read(os.path.join(ROOT, "revit", "Heron.Revit.Addin", "HeronRegionNotes.cs")) or ""
+    said = NOTE.body_of(notes_code, "List<string> Sentences(")
+    check("Crossing this region and not drawn: " in said and "HeronPicture.Counted(Crossing)" in said,
+          "a grid that crosses and is not drawn is named in the reply")
+    again = NOTE.body_of(code, "static byte[] KeptToRegion(")
+    shape = again.find("HeronPicture.SameShape(")
+    check(0 <= shape < again.find("ClearLinked(") and re.search(
+              r"catch \(Exception ex\)\s*\{\s*past\.SecondFailed = ex\.Message;", again) is not None,
+          "grids go by category only when the picture came back stretched, and a throw there "
+          "keeps the first picture")
+    check(re.search(r"if \(again != null\)\s*\{\s*past\.SecondIsSent\(\);\s*return again;", again) is not None
+          and re.search(r"if \(past != null\) past\.SecondIsSent\(\);", exported) is not None
+          and code.count("SecondIsSent()") == 2 and "past.Later(" in NOTE.body_of(code, "static bool ClearLinked("),
+          "what the second go hid is said only of a picture taken after it")
+    for name, body in (("KeepToCrop", kept), ("Shorten", short)):
+        check(bool(body) and "uiDoc" not in body and re.search(r"\bview\b", body) is None,
+              "%s is given the copy alone, never the view in front" % name)
+    check(re.search(r"else if \(past != null\) picture = KeptToRegion\(", exported) is not None
+          and "past: past" in region and "past:" not in elements
+          and code.count("past: past") == 1,
+          "and only a region's picture, which is of the copy, is tidied that way")
+
+    print("\n2d. the modeller's own view is never set: every write is on what Heron made")
+    owned = {"OfRegion": "copy", "OfView": None, "KeepToCrop": "copy", "ClearLinked": "copy", "CropTo": "copy"}
+    writes = (r"\b(\w+)\.(?:CropBox|CropBoxActive|Scale|ViewTemplateId|DetailLevel|DisplayStyle)"
+              r"\s*=[^=]|\b(\w+)\.(?:HideElements|UnhideElements|SetCategoryHidden|IsolateElements\w*)\(")
+    returns = {"CropTo": "void", "KeepToCrop": "void", "ClearLinked": "bool"}
+    for name, made in sorted(owned.items()):
+        body = NOTE.body_of(code, "static %s %s(" % (returns.get(name, "string"), name))
+        on = set(a or b for a, b in re.findall(writes, body))
+        check(bool(body) and on <= {made}, "%s sets nothing on the view in front %s"
+              % (name, sorted(on - {made}) or ""))
+    check(re.search(r"\bActiveView\s*=[^=]|SetElementIds|RequestViewChange|ShowElements", code) is None,
+          "no picture moves the active view or the selection")
+    for name in ("OfRegion", "OfElements"):
+        way = NOTE.body_of(code, "static string %s(" % name)
+        threw = way.rfind("catch (Exception ex)")
+        check(threw >= 0 and "RollBackAndCheck(group, doc, watch)" in way[threw:]
+              and "using (var group = new TransactionGroup(" in way,
+              "%s rolls its group back when something throws" % name)
+    check(re.search(r"finally\s*\{[^}]*RollBackAndCheck\(group, doc, watch\)", exported) is not None,
+          "and so does the export, on every path")
 
     print("\n3. the reply carries what the server reads")
-    for key in ("pictureWidth", "pictureHeight", "fittedOn", "refitFailed", "hiddenCrossing"):
+    for key in ("keptToRegion", "placesUnsure", "pictureNotes", "pictureWidth", "pictureHeight", "fittedOn", "refitFailed", "hiddenCrossing"):
         check('"%s"' % key in raw, "the reply writes `%s`" % key)
 
     print("\n4. row 5b-2099: a fitted scale in a family, a framed elevation, a side")
