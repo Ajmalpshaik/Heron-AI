@@ -29,6 +29,13 @@ positive:
     expect: >
       an open property line; report "..., open - no area ..."
 
+  - given: >
+      VERSION 3 (row 5b-2341) - a closed table whose bearings are written N45°30'E,
+      S44°30'E, S45°30'W and N44°30'W, 20000 each
+    expect: >
+      the property line made, each bearing in the report as typed. Version 2 refused the
+      first one. NOT RUN
+
 negative:
   - given: >
       pointsMm "0,0; 40000,25000; 40000,0; 0,25000; 0,0" (the same four
