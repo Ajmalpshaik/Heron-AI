@@ -243,11 +243,10 @@ catch (Exception ex)
     coordinationModels = "NOT READ - Revit refused: "
         + (ex.InnerException == null ? ex.Message : ex.InnerException.Message);
 }
-// A sentence too, where somebody would take the list for all there is: a model
-// with a link in it, or a Revit that can be asked and refused. A model with no
-// link, on a Revit with no way to ask, has it in `coordinationModels` alone.
+// A sentence too, or somebody takes the list - an empty one above all - for all
+// that is linked.
 if (coordinationModels.StartsWith("NOT READ - Revit refused", StringComparison.Ordinal))
     findings.Add("Linked Navisworks files were " + coordinationModels + ". Manage Links shows them.");
-else if (elements.Count > 0 && coordinationModels.StartsWith("NOT READ", StringComparison.Ordinal))
+else if (coordinationModels.StartsWith("NOT READ", StringComparison.Ordinal))
     findings.Add("Linked Navisworks files are not in this list - this Revit cannot be asked for them; Manage "
         + "Links shows them.");
