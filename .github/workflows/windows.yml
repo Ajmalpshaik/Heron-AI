@@ -9,7 +9,7 @@ name: Windows
 # lists what that owes on Windows. The part of it that needs no Revit and no
 # person runs here, on a real Windows, every time one of those files changes.
 #
-# THREE JOBS, AND WHAT EACH MEASURES:
+# FOUR JOBS, AND WHAT EACH MEASURES:
 #
 #   lock         EP7's measurable half. pip installs the lock with
 #                --require-hashes into the user folder on Python 3.12 and on
@@ -22,6 +22,10 @@ name: Windows
 #   executables  HeronInstaller.exe and heron-install.exe published on Windows
 #                by build-release-assets' own build_installers, and
 #                heron-install --help exits 0.
+#   seen         what only a Windows can show of Heron itself (rows 5b-2388,
+#                5b-2367 and 5b-2387): its windows drawn on a small screen, the
+#                remembered switches under Windows' own seal, and a removal
+#                that meets a file held open, in a scratch folder.
 #
 # WHAT IT CANNOT MEASURE. No Revit, no person, no Store-built Claude. EP1 to
 # EP6 and EP8 stay with the owner's PC: an install into a real Revit's add-ins
@@ -53,6 +57,27 @@ on:
       # to what is measured here, and nothing else runs them on Windows.
       - 'tests/Heron.Installer.TestHost/**'
       - 'tests/test_installer_engine.py'
+      # The `seen` job's three suites and what each one runs. NOT the whole
+      # add-in: most of it needs Revit, and every line here starts all four
+      # jobs. tests/test_windows_fit.py fails when a window it draws is
+      # missing from this list.
+      - 'tests/test_windows_fit.py'
+      - 'tests/Heron.Banner.TestHost/**'
+      - 'revit/Heron.Revit.Addin/Heron*Window.cs'
+      - 'revit/Heron.Revit.Addin/HeronActivityBanner.cs'
+      - 'revit/Heron.Revit.Addin/HeronWindowStyle.cs'
+      - 'revit/Heron.Revit.Addin/HeronCommandsPane.cs'
+      - 'revit/Heron.Revit.Addin/HeronCommandStore.cs'
+      - 'revit/Heron.Revit.Addin/IconLoader.cs'
+      - 'revit/Heron.Bridge/Json.cs'
+      - 'platform/Heron.Core/HeronPaths.cs'
+      - 'tests/test_switch_memory.py'
+      - 'tests/Heron.SwitchMemory.TestHost/**'
+      - 'platform/Heron.Core/HeronSwitchMemory.cs'
+      - 'platform/Heron.Core/HeronPermissions.cs'
+      - 'tests/test_leftover_removal.py'
+      - 'tools/deploy-addin.ps1'
+      - 'tools/HeronRevit.ps1'
       - '.github/workflows/windows.yml'
   workflow_dispatch:
 
@@ -237,6 +262,45 @@ jobs:
             status=1
           fi
           exit "$status"
+
+  seen:
+    name: Heron's windows, its remembered switches and a stuck removal, on Windows
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+
+      # The SDK brings the desktop runtime the windows are drawn with.
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+
+      # --must-run: elsewhere this suite says NOT RUN and exits 0, because the
+      # Linux sweep runs its reading half. Here that is a failure.
+      - name: tests/test_windows_fit.py - the windows are drawn, or this fails
+        run: python tests/test_windows_fit.py --must-run
+
+      # Exit 3 is this suite's NOT RUN, and any code but 0 fails the step.
+      - name: tests/test_switch_memory.py - with Windows' own seal
+        run: |
+          python tests/test_switch_memory.py > "$RUNNER_TEMP/switches.raw" 2>&1 || {
+            code=$?
+            cat "$RUNNER_TEMP/switches.raw"
+            echo "::error::test_switch_memory.py exited $code. 3 is NOT RUN, which is not a pass."
+            exit 1
+          }
+          cat "$RUNNER_TEMP/switches.raw"
+          if grep -q 'NOT RUN' "$RUNNER_TEMP/switches.raw"; then
+            echo "::error::The suite left Windows' own seal out on a Windows machine."
+            exit 1
+          fi
+
+      - name: tests/test_leftover_removal.py - the real script, in a scratch folder
+        run: python tests/test_leftover_removal.py --must-run
 
   executables:
     name: The installers publish on Windows, and heron-install answers --help
