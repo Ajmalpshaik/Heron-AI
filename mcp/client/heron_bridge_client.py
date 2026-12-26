@@ -447,6 +447,13 @@ class _OverLimit(object):
         self.arrived = arrived
 
 
+class _NoAnswerInTime(object):
+    """What `_read_line` hands back when the time limit passed with no answer
+    (issue #2152) - not None, which is a connection that ended without one.
+    The two part ways for a read: a dropped connection is asked again, and a
+    Revit that is not answering is not made to be waited for three times."""
+
+
 def _megabytes(count):
     """A byte count as a modeller reads one: "16.0 MB"."""
     return "%.1f MB" % (count / (1024.0 * 1024.0))
@@ -507,6 +514,36 @@ def unreadable_reply(size):
                         "did. The request was sent; whether it ran is not known from "
                         "here, and sending it again could run it a second time."
                         % (size, "" if size == 1 else "s"))}
+
+
+def _seconds(limit):
+    """A time limit as a modeller reads one: "90 seconds"."""
+    whole = max(1, int(round(limit)))
+    return "%d second%s" % (whole, "" if whole == 1 else "s")
+
+
+def no_answer_in_time(limit, wrote):
+    """
+    The answer `request` gives when its own time limit ended the wait (issue
+    #2152): the same codes a lost answer has - `unknown_outcome` for a change,
+    `answer_lost` for a read - because the same thing is known, that the
+    request was sent and nobody can say from here whether it ran.
+
+    THE SENTENCE IS ITS OWN, because what the modeller does next differs: the
+    answer was not lost on the way, Revit has not given one, and the reason is
+    on the screen in front of them. Never sent again for either: a change could
+    be done twice, and a read would only wait the whole limit again.
+    """
+    said = ("Revit has not answered in %s, so Heron stopped waiting. Look at Revit: it may "
+            "still be working, or a box there may be waiting for an answer. " % _seconds(limit))
+    if wrote:
+        return {"ok": False, "error": "unknown_outcome",
+                "message": said + ("Heron cannot tell whether the change ran. Check the model "
+                                   "before trying again - repeating it could do the work "
+                                   "twice.")}
+    return {"ok": False, "error": "answer_lost",
+            "message": said + ("Whether the request ran is not known from here. It only reads, "
+                               "so it may be asked again once Revit is free.")}
 
 
 def lost_reply(sent):
@@ -594,6 +631,41 @@ def server_pid(handle):
         return int(pid.value) if ok and pid.value else None
     except Exception:                                    # noqa: BLE001 - "could not ask"
         return None
+
+
+#: HOW LONG A CANCELLED READ OR WRITE IS GIVEN TO LET GO before Heron stops
+#: caring. Windows ends one at once; this only bounds the wait if it does not.
+CANCEL_WAIT_S = 2.0
+
+
+def _let_go(handle, worker):
+    """
+    End the read or write `worker` is stuck in on this pipe (issue #2152).
+
+    CLOSING THE HANDLE DOES NOT DO IT, and closing it was the whole plan: on
+    Windows, closing a file another thread is reading WAITS for that read. So
+    the time limit passed, `request` closed the handle, and the close sat until
+    Revit itself went away - 22 minutes for a limit of eight. CancelIoEx ends
+    the read, and then the close is free.
+
+    Asked again until the thread is out, because a cancel that lands between
+    two reads ends nothing. Never raises: off Windows, or where Windows says
+    no, the thread is left behind - it is a daemon and holds nothing open.
+    """
+    if os.name != "nt":
+        return
+    try:
+        import ctypes
+        import msvcrt
+        from ctypes import wintypes
+        raw = wintypes.HANDLE(msvcrt.get_osfhandle(handle.fileno()))
+        cancel = ctypes.windll.kernel32.CancelIoEx
+        until = time.time() + CANCEL_WAIT_S
+        while worker.is_alive() and time.time() < until:
+            cancel(raw, None)
+            worker.join(0.05)
+    except Exception:                                    # noqa: BLE001 - see docstring
+        return
 
 
 def server_mismatch(expected_pid, served_by):
@@ -705,6 +777,57 @@ class Bridge(object):
             except OSError:
                 pass
 
+    def _abandon(self, handle):
+        """
+        Drop a connection whose time limit has passed, without waiting for it.
+
+        The close runs on a thread of its own: with the read ended (`_let_go`)
+        it is over at once, and if Windows could not end the read the close
+        waits for Revit there, where nobody is waiting for the close.
+        """
+        self._handle = None
+
+        def closing():
+            try:
+                handle.close()
+            except (OSError, ValueError):
+                pass
+
+        closer = threading.Thread(target=closing)
+        closer.daemon = True
+        closer.start()
+        closer.join(0.5)
+
+    def _write(self, handle, payload, timeout):
+        """
+        Send one request line. True when it went, False when the time limit
+        passed with Revit not taking it - it is then ended, and the caller
+        abandons the handle. A write that FAILED raises, as it always did.
+
+        ON A THREAD WITH A LIMIT, LIKE THE READ (issue #2152). A pipe holds a
+        few thousand bytes and a request carries the tool's whole code, so a
+        write to a Revit that has stopped entirely waits for it - with no limit
+        at all until 2026-12-26.
+        """
+        failed = []
+
+        def writer():
+            try:
+                handle.write(payload)
+            except Exception as why:                   # noqa: BLE001 - raised below
+                failed.append(why)
+
+        worker = threading.Thread(target=writer)
+        worker.daemon = True
+        worker.start()
+        worker.join(timeout)
+        if worker.is_alive():
+            _let_go(handle, worker)
+            return False
+        if failed:
+            raise failed[0]
+        return True
+
     def _connect(self, timeout):
         """Open the pipe, retrying while the bridge finishes standing up."""
         deadline = time.time() + timeout
@@ -727,15 +850,16 @@ class Bridge(object):
 
     def _read_line(self, handle, timeout, on_wait=None):
         """
-        One newline-terminated response, or None if it never arrives - or an
+        One newline-terminated response, or None if the connection ended
+        without one, or `_NoAnswerInTime` when `timeout` passed first - or an
         `_OverLimit` when more than REPLY_LIMIT_BYTES arrived with no newline
         (5b-1167). Reading stops there, so the rest of that line is still in
         the pipe: the caller must close the handle, never reuse it.
 
         The read runs on a helper thread because a pipe handle cannot be given a
-        deadline of its own here. On timeout the caller closes the handle, which
-        unblocks the thread - it is a daemon, so it can never hold the process
-        open either way.
+        deadline of its own here. On timeout the read is ended here, by
+        `_let_go`, and the caller abandons the handle. The thread is a daemon,
+        so it can never hold the process open either way.
 
         `on_wait`, when given, is called every WAIT_NOTE_S with the seconds
         waited so far, from THIS thread - the one that sent the request - and
@@ -782,7 +906,12 @@ class Bridge(object):
                     except Exception:                  # noqa: BLE001 - see docstring
                         on_wait = None
         if worker.is_alive():
-            return None            # still waiting; the caller closes the handle
+            _let_go(handle, worker)
+            # AN ANSWER THAT ARRIVED WHILE THE WAIT WAS BEING ENDED IS AN
+            # ANSWER, and only a whole one is: half a line is what the cancel cut.
+            line = None if worker.is_alive() else result.get("line")
+            if not (line and line.endswith(b"\n")):
+                return _NoAnswerInTime()
         if result.get("over"):
             return _OverLimit(result["over"])
         return result.get("line") or None
@@ -813,7 +942,9 @@ class Bridge(object):
         the model and `idempotent` defaults to True - though a read that ran
         may still have used up what the chain carried (row 5b-273), which is
         why a read whose every answer was lost says it was sent rather than
-        coming back None. Step 6 writes MUST pass False - repeating
+        coming back None. A read that hit its TIME LIMIT is not sent again at
+        all (issue #2152): the limit is the caller's whole wait, and three of
+        them in a row was three times what it asked for. Step 6 writes MUST pass False - repeating
         a move because the answer went missing would move the same ducts twice,
         and "it looked like it failed" is exactly how that happens.
 
@@ -868,15 +999,25 @@ class Bridge(object):
                     continue          # never opened; nothing was sent
                 self._handle = handle
 
+            # ONE LIMIT FOR THE WHOLE WAIT: what sending used is not there to
+            # be waited again for the answer.
+            started = time.time()
             try:
-                handle.write(payload)
+                went = self._write(handle, payload, response_timeout)
             except (OSError, ValueError):
                 # The write failed, so the request never left this machine.
                 # Always safe to try again, whatever the operation was.
                 self.close()
                 continue
 
-            line = self._read_line(handle, response_timeout, on_wait)
+            line = _NoAnswerInTime()
+            if went:
+                line = self._read_line(
+                    handle, max(0.0, response_timeout - (time.time() - started)), on_wait)
+
+            if isinstance(line, _NoAnswerInTime):
+                self._abandon(handle)
+                return no_answer_in_time(response_timeout, wrote=not idempotent)
 
             if line is None:
                 self.close()
