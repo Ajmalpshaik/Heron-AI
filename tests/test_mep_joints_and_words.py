@@ -22,7 +22,7 @@ word was not known; a wire style nobody has was drawn as an arc.
 
 Nothing here runs Revit. What a tap's connector does when it is let go, or what
 a ray meets at distance 0, is each card's proof, owed. What this holds is each
-rule the change makes, so that undoing one reads FAIL. 49 of the 50 checks failed
+rule the change makes, so that undoing one reads FAIL. 56 of the 57 checks failed
 on the code before the change (main, 2026-12-26); the other holds something that
 must not change, the text CHECK_FLOW_DIRECTION reports.
 """
@@ -116,6 +116,8 @@ def disconnect():
                    "if (mine.IsValidObject && other.IsValidObject && mine.IsConnectedTo(other))",
                    "disconnected++;"),
           "%s: a break is read back before it is counted" % slug)
+    check("element as FabricationPart" in code,
+          "%s: a fabrication part's own connectors are read" % slug)
     check("no connectors were found on it" in code and "it is joined to nothing" in code,
           "%s: an element with nothing to disconnect is named" % slug)
 
@@ -153,9 +155,14 @@ def ray_hit():
     declares(slug, "alreadyThere", "accounting")
     check("if (away <= 0 || away > maxDistance) continue;" not in code,
           "%s: a surface at distance 0 is not dropped unasked" % slug)
-    check("if (away <= 0 && !isAhead(from, reference)) continue;" in code
-          and "unit.Negate()" in code,
-          "%s: and one it is leaving, like the floor under it, still is" % slug)
+    check("if (away <= OnIt)" in code and "if (side < 0) continue;" in code
+          and "unit.Negate()" in code and "away <= 0 " not in code,
+          "%s: and one it is leaving, like the floor under it, still is - rounding allowed for" % slug)
+    check("Math.Abs(travel) < OnIt" in code,
+          "%s: on it is the same distance where it is asked and where the move is made" % slug)
+    check("findings" in outputs(slug) and "if (bestSide == 0) oneFace.Add(element.Id);" in code
+          and "gives only one face" in code,
+          "%s: a surface with one face, which could be either, is said" % slug)
     check(in_order(code, "alreadyThere.Add(element.Id); continue;",
                    "ElementTransformUtils.MoveElement(", "snapped++;"),
           "%s: a move of nothing is not made and not counted" % slug)
@@ -175,6 +182,12 @@ def slope():
           "%s: and nothing is moved when one of them is" % slug)
     check('if (anchor.Length == 0) { anchor = "low";' in code,
           "%s: an empty value still holds the lower end" % slug)
+    check(in_order(code, "foreach (var element in elements)", "if (endNotNamed && sloped > 0)",
+                   "No end to hold was named"),
+          "%s: and that is said only when a run was sloped" % slug)
+    after = code.split("step.Commit();")[-1].split("findings.Add(string.Format(")[0]
+    check("try {" in after and "catch (Exception)" in after and "get_Parameter" in after,
+          "%s: a slope that will not read back does not make a done run refused too" % slug)
     check(code.count("step.RollBack();") == 3 and code.count("step.Commit();") == 1,
           "%s: a run that did not land is put back as it was" % slug)
 
@@ -186,6 +199,9 @@ def wires():
     check('style == "" || style == "arc" || style == "chamfer" || style == "straight"' in code
           and in_order(code, "else if (!styleKnown) refusal =", "Wire.Create("),
           "%s: an unknown wiring style is refused before a wire is drawn" % slug)
+    check("it is arc or chamfer (straight is chamfer)" in code
+          and "straight" in text_of(slug, "fragment.yaml").split("- name: wiringStyle")[0][-300:],
+          "%s: the refusal and the card name every word it takes" % slug)
     check("points != null && points.Count == 1" in code,
           "%s: one point alone is said not to have been used" % slug)
 
@@ -231,8 +247,11 @@ def flow_direction():
           "%s: a joint is known by its two connectors, not its two elements" % slug)
     check("if (other.Owner is MEPSystem) continue;" in code,
           "%s: the system a connector belongs to is not a joint" % slug)
-    check("bothOut.Add(key);" in code and "bothIn.Add(key);" in code,
+    check('string key = string.CompareOrdinal(a, b) <= 0 ? a + " | " + b' in code,
           "%s: what is reported is still the two element ids" % slug)
+    check("name(bothOut, key);" in code and "name(bothIn, key);" in code
+          and "another joint between the same two" in code,
+          "%s: a second bad joint between the same two is told from the first" % slug)
 
 
 def mep_system():
