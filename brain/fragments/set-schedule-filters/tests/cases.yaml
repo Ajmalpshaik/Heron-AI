@@ -115,3 +115,12 @@ second_route:
   - >
     For hiding things in a DRAWING rather than a table, Visibility/Graphics or a
     view filter - a schedule filter affects neither
+
+# VERSION 3 (issue #2121). NOT RUN in Revit.
+positive_version_3:
+  - given: >
+      one schedule placed on two sheets, both placements selected,
+      filterAction add with one rule
+    expect: >
+      ONE new rule on the Filter tab, the schedule counted once, rulesBefore
+      and rulesAfter one line each. Version 2 added the same rule twice

@@ -26,6 +26,15 @@
 //
 // EVERY ONE IS READ BACK after one regeneration. A room whose level or offset
 // did not stick is named in `refused`, never counted.
+//
+// VERSION 2 (2026-12-26, issue #2121) - BOTH OR NEITHER. Version 1 set the
+// level and then the offset with no look at what either Set answered, so an
+// offset Revit would not take left the room on the new level with its OLD
+// offset - the very jump the paragraph above is about - under an answer that
+// said "refused". The pair is one SubTransaction per room now, rolled back when
+// either is turned down, and a room whose values do not stick is given its old
+// level and offset back. `findings` says why for each room. A room handed in
+// twice is written and counted once.
 
 // MILLIMETRES IN, FEET INSIDE (D-71). The add-in converts an XYZ at the
 // boundary and cannot convert a bare double, so the conversion happens here,
@@ -51,10 +60,15 @@ if (upperLevel == null)
 else
 {
     var top = upperLevel.ProjectElevation + limitOffset;
+    var seen = new HashSet<ElementId>();
+    var reasons = new List<string>();
+    // What each room held before it was written, to put back if it must be.
+    var before = new Dictionary<ElementId, Tuple<ElementId, double>>();
 
     foreach (var element in elements)
     {
         if (element == null) continue;
+        if (!seen.Add(element.Id)) continue;
 
         var category = element.Category;
         if (category == null || (category.Id != roomsCategory && category.Id != spacesCategory))
@@ -69,6 +83,8 @@ else
             || levelParameter.IsReadOnly || offsetParameter.IsReadOnly)
         {
             refused.Add(element.Id);
+            reasons.Add(string.Format("{0} has no Upper Limit and Limit Offset that can be written",
+                element.Id));
             continue;
         }
 
@@ -83,6 +99,8 @@ else
         if (baseLevel == null)
         {
             refused.Add(element.Id);
+            reasons.Add(string.Format("{0} has no level of its own, so where its floor is cannot be read",
+                element.Id));
             continue;
         }
 
@@ -103,15 +121,33 @@ else
             continue;
         }
 
-        try
+        var held = Tuple.Create(levelParameter.AsElementId(), offsetParameter.AsDouble());
+        string turnedDown = null;
+        using (var pair = new SubTransaction(doc))
         {
-            levelParameter.Set(upperLevel.Id);
-            offsetParameter.Set(limitOffset);
+            pair.Start();
+            try
+            {
+                if (!levelParameter.Set(upperLevel.Id))
+                    turnedDown = "Revit would not take the level";
+                else if (!offsetParameter.Set(limitOffset))
+                    turnedDown = "Revit would not take the offset";
+            }
+            catch (Exception ex) { turnedDown = "Revit refused: " + ex.Message; }
+
+            if (turnedDown == null) pair.Commit();
+            else pair.RollBack();
+        }
+
+        if (turnedDown == null)
+        {
+            before[element.Id] = held;
             pending.Add(element);
         }
-        catch
+        else
         {
             refused.Add(element.Id);
+            reasons.Add(string.Format("{0} was left as it was - {1}", element.Id, turnedDown));
         }
     }
 
@@ -119,16 +155,45 @@ else
     {
         doc.Regenerate();
 
+        Func<Element, ElementId, double, bool> holds = (e, level, offset) =>
+        {
+            var levelNow = e.get_Parameter(BuiltInParameter.ROOM_UPPER_LEVEL);
+            var offsetNow = e.get_Parameter(BuiltInParameter.ROOM_UPPER_OFFSET);
+            return levelNow != null && offsetNow != null
+                && levelNow.AsElementId() == level
+                && Math.Abs(offsetNow.AsDouble() - offset) < 1e-9;
+        };
+
+        var unstuck = new List<Element>();
         foreach (var element in pending)
         {
-            var levelNow = element.get_Parameter(BuiltInParameter.ROOM_UPPER_LEVEL);
-            var offsetNow = element.get_Parameter(BuiltInParameter.ROOM_UPPER_OFFSET);
-            if (levelNow != null && offsetNow != null
-                && levelNow.AsElementId() == upperLevel.Id
-                && Math.Abs(offsetNow.AsDouble() - limitOffset) < 1e-9)
-                changed++;
-            else
+            if (holds(element, upperLevel.Id, limitOffset)) changed++;
+            else unstuck.Add(element);
+        }
+
+        // One that did not stick may still hold half of what was asked, so
+        // both of its old values go back and it is read once more.
+        if (unstuck.Count > 0)
+        {
+            foreach (var element in unstuck)
+            {
                 refused.Add(element.Id);
+                try
+                {
+                    element.get_Parameter(BuiltInParameter.ROOM_UPPER_LEVEL).Set(before[element.Id].Item1);
+                    element.get_Parameter(BuiltInParameter.ROOM_UPPER_OFFSET).Set(before[element.Id].Item2);
+                }
+                catch { }
+            }
+            doc.Regenerate();
+            foreach (var element in unstuck)
+            {
+                var old = before[element.Id];
+                reasons.Add(string.Format(holds(element, old.Item1, old.Item2)
+                    ? "{0} did not keep the new top, so its old level and offset were put back"
+                    : "{0} did not keep the new top AND ITS OLD ONE COULD NOT BE PUT BACK - look at "
+                        + "its Upper Limit and Limit Offset, and Undo if they are wrong", element.Id));
+            }
         }
     }
 
@@ -138,4 +203,5 @@ else
         + "alone, {7} refused",
         changed, upperLevel.Name, limitOffset * MillimetresPerFoot, top * MillimetresPerFoot,
         alreadyRight.Count, notSpatial.Count, topBelowFloor.Count, refused.Count));
+    findings.AddRange(reasons);
 }

@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-PHS-032
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,9 +9,13 @@ semantic-identity: "put these elements on a different phase"
 kind: action
 domain: revit.phases
 capability: SET_ELEMENT_PHASE
-version: 1
+version: 2
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 2 (2026-12-26) - An element Revit throws on no longer ends the run,
+# the phase is read back, and `refusedWhy` is new: a reason for every id in
+# `refused` (row 5b-2341).
 
 purpose: >
   Moves elements onto a different created-phase, or sets when they are
@@ -66,6 +70,16 @@ contract:
       # (D-52).
       role: accounting
       type: IList<ElementId>
+    - name: refusedWhy
+      # VERSION 2. The reason for every id in `refused`, "  ||  " between them.
+      # Empty when nothing was refused (D-52).
+      role: accounting
+      type: string
+
+proof-held: >
+  the proof below is version 1's and is kept as the record. Version 2 carries on
+  past an element Revit throws on and gives the reason, so its C# moved. It is
+  DRAFT until one changed and one refused are run in Revit (D-30).
 
 proof:
   date: '2026-09-13'

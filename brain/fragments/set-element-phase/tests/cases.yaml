@@ -31,5 +31,13 @@ negative:
       it reached SET_ELEMENT_WORKSET - a write, to the wrong property, that
       reports success. That is the failure this fragment exists to end
 
+  - given: >
+      VERSION 2 (row 5b-2341) - ten walls and one element whose Phase Created is later
+      than the phase asked as Phase Demolished
+    expect: >
+      the walls changed, the one in `refused` with Revit's own words in `refusedWhy`,
+      and the run not ended by it. Version 1 stopped at the first one Revit threw on.
+      NOT RUN
+
 second_route:
   - Revit's own Properties palette with the Phase Created and Phase Demolished fields read back on the same elements

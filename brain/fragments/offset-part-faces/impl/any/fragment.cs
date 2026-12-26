@@ -10,6 +10,9 @@
 //
 // READ BACK: each face's offset is read again, and only one reading as asked
 // counts.
+//
+// VERSION 2 (row 5b-2341): a part with no geometry, and a face Revit refused or
+// did not keep, were passed over in silence. Each has a line now.
 
 const double MmPerFoot = 304.8;
 var offsetCount = 0;
@@ -31,8 +34,13 @@ if (refusal == null)
         var part = element as Part;
         if (part == null) { if (element != null) lines.Add(element.Id + ": not a part."); continue; }
         var count = 0;
+        var wantedFaces = 0;
+        var fixedFaces = 0;
+        var kept = 0;
+        var refusedFaces = 0;
+        var reasons = new List<string>();
         var geometry = part.get_Geometry(options);
-        if (geometry == null) continue;
+        if (geometry == null) { lines.Add("part " + part.Id + ": Revit gives no geometry for it, so it has no face to move."); continue; }
         foreach (var item in geometry)
         {
             var solid = item as Solid;
@@ -49,17 +57,22 @@ if (refusal == null)
                 var wanted = which == "all" || (which == "top" && n.Z > 0.99) || (which == "bottom" && n.Z < -0.99)
                     || (which == "vertical" && Math.Abs(n.Z) < 0.01);
                 if (!wanted) continue;
+                wantedFaces++;
                 try
                 {
-                    if (!part.CanOffsetFace(face)) continue;
+                    if (!part.CanOffsetFace(face)) { fixedFaces++; continue; }
                     part.SetFaceOffset(face, distance);
                     if (Math.Abs(part.GetFaceOffset(face) - distance) < 1e-6) count++;
+                    else kept++;
                 }
-                catch { }
+                catch (Exception ex) { if (!reasons.Contains(ex.Message)) reasons.Add(ex.Message); refusedFaces++; }
             }
         }
         if (count > 0) { offsetCount += count; partsTouched.Add(part.Id); }
         else lines.Add("part " + part.Id + ": no " + which + " face Revit lets move.");
+        if (refusedFaces > 0) lines.Add("part " + part.Id + ": Revit refused " + refusedFaces + " " + which + " face(s) - " + string.Join(" / ", reasons));
+        if (kept > 0) lines.Add("part " + part.Id + ": " + kept + " " + which + " face(s) did not read back at the offset asked, so they are not counted.");
+        if (count > 0 && fixedFaces > 0) lines.Add("part " + part.Id + ": " + fixedFaces + " of " + wantedFaces + " " + which + " face(s) are ones Revit does not let move.");
     }
     findings.Add(offsetCount + " " + which + " face(s) offset " + offsetMm + " mm on " + partsTouched.Count + " part(s), read back.");
 }

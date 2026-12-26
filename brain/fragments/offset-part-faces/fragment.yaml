@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-ELE-010
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,9 +9,13 @@ semantic-identity: "push the top, bottom or side faces of these parts out or in"
 kind: action
 domain: revit.elements
 capability: OFFSET_PART_FACES
-version: 1
+version: 2
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 2 (2026-12-26) - A part with no geometry, a face Revit refused and an
+# offset that did not read back are said in `report`; version 1 dropped them
+# (row 5b-2341).
 
 # WHY IT IS BUILT THIS WAY - comments, not `purpose`, because `purpose` is
 # searched and long text pulls other sentences here.
@@ -51,6 +55,11 @@ contract:
       type: string
     - name: findings
       type: IList<string>
+
+proof-held: >
+  the proof below is version 1's and is kept as the record. Version 2 gives a
+  line to every part it could not offset, so its C# moved. It is DRAFT until one
+  face offset and one refused are run in Revit (D-30).
 
 proof:
   date: '2026-10-18'

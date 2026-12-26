@@ -25,6 +25,11 @@
 // code as TRANSFER_OBJECT_STYLES_BETWEEN_DOCUMENTS version 2 (row 5b-1342).
 // Version 1 took the LAST open project whose title contained the text, without
 // a word when several did, and a loaded link was taken like any open project.
+//
+// VERSION 3 (2026-12-26, issue #2121) - A REFUSAL IS NOT A NAME CLASH. A material
+// Revit would not copy was listed in `clashed` by its bare name, which reads as
+// "already here". It is still listed there, now saying it is not a clash and
+// giving Revit's own words.
 
 var copied = new List<string>();
 var clashed = new List<string>();
@@ -205,9 +210,10 @@ else
                     copied.Add(name);
                 }
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                clashed.Add(name);
+                // VERSION 3: a refusal is not a name clash - see the header.
+                clashed.Add(name + " (NOT a name clash - Revit refused it: " + ex.Message + ")");
             }
         }
     }

@@ -19,6 +19,19 @@ negative:
     expect: >
       painted 0 - exterior and interior belong to walls - and nothing changed
 
+  - given: >
+      VERSION 2 (row 5b-2341) - remove true, faces all, on a wall with one painted face
+    expect: >
+      painted 1 - the face that had paint. Version 1 counted every face of the wall as
+      cleared. NOT RUN
+
+  - given: >
+      VERSION 2 (row 5b-2341) - an element Revit will not paint, a material and faces
+      all
+    expect: >
+      painted 0 and `report` carrying Revit's own reason, not only the count in
+      `notPainted`. NOT RUN
+
 second_route:
   - a 3D view with Realistic style, the painted faces seen; Modify > Paint's own Remove Paint undoes one by hand
   - one Ctrl+Z takes every face back in a single step (Golden Rule 16)

@@ -10,6 +10,9 @@
 //
 // A cut already there is counted, not made twice. READ BACK: each beam's coping
 // list is read again, and only a cutter now on it counts.
+//
+// VERSION 2 (row 5b-2341): a beam with no box, a cope Revit turned down and one
+// that did not read back were passed over in silence. Each has a line now.
 
 var coped = 0;
 var copedIds = new List<ElementId>();
@@ -29,7 +32,7 @@ foreach (var element in elements)
         continue;
     }
     var box = beam.get_BoundingBox(null);
-    if (box == null) continue;
+    if (box == null) { lines.Add("beam " + beam.Id + ": Revit gives it no box in the model, so what it meets could not be found."); continue; }
     var filter = new BoundingBoxIntersectsFilter(new Outline(box.Min, box.Max));
     var before = new HashSet<ElementId>(beam.GetCopingIds());
     var asked = new List<ElementId>();
@@ -41,6 +44,7 @@ foreach (var element in elements)
         try
         {
             if (beam.AddCoping((FamilyInstance)candidate)) asked.Add(candidate.Id);
+            else lines.Add("beam " + beam.Id + " by " + candidate.Id + ": Revit would not cope it - it gave no reason.");
         }
         catch (Exception ex) { lines.Add("beam " + beam.Id + " by " + candidate.Id + ": Revit refused - " + ex.Message); }
     }
@@ -48,6 +52,8 @@ foreach (var element in elements)
     var after = new HashSet<ElementId>(beam.GetCopingIds());
     var took = asked.Count(id => after.Contains(id));
     coped += took;
+    foreach (var id in asked)
+        if (!after.Contains(id)) lines.Add("beam " + beam.Id + " by " + id + ": Revit took the cope and it does not read back, so it is not counted.");
     if (took > 0)
     {
         copedIds.Add(beam.Id);
