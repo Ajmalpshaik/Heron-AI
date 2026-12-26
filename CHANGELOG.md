@@ -21,6 +21,101 @@ DRAFT again until it is proved again; it still runs in a chat, saying DRAFT
 ([D-249](docs/decisions/D-249.md)). What was found and not repaired is in rows 5b-2328 to 5b-2352, each with
 its issue.
 
+### Repaired on 2026-12-26 (not run in Revit yet)
+
+A round of repairs to faults that people and earlier checks had filed. **None of it has run in Revit**; the runs owed are
+[Group UC](docs/needs-checking/group-uc.md) and, first, [Group UB](docs/needs-checking/group-ub.md). A tool whose code moved is
+DRAFT again and still runs.
+
+**Deleting**
+
+- **Find Duplicates** no longer calls two different things copies because they share a type and a middle point. It never
+  hands on a part of a family, group, assembly or stacked wall. It says which one is kept, warns first about an extra that has
+  connections, hosted elements or tags, and refuses a tolerance over 500 mm.
+- **Delete Elements** counts what else went rightly, also when Revit refuses some of what you asked for. A view that is in
+  front is named, with *open another view first*, and each refused element comes with Revit's reason in plain words.
+- **After a change that deletes a view, a type or a family**, Heron no longer promises that Ctrl+Z brings everything back. It
+  offers Ctrl+Z only when something changed in the model, never for an export, a save or a sync.
+- **What a change deleted, and which elements Revit refused**, are named by category and name, and kept in the run record.
+
+**Settings**
+
+- **Remember my switches**, a new switch, off until you turn it on. Then Changes, Admin, Publish and Ask to Delete come back as
+  you left them when you press **Heron** on the ribbon. Nothing comes back by itself when Revit starts, or in a Revit where a
+  chat has already worked ([D-253](docs/decisions/D-253.md), Proposed).
+- **The Settings window** is grouped, works from the keyboard, follows a light Revit (2024 and later) and fits a small
+  screen. Bridge Status and the Heron button's hover text say which of these switches are on.
+
+**In the chat**
+
+- **When Revit freezes**, the chat comes back at its time limit. When Revit was closed during a job, Heron says no result will
+  come. A long job no longer keeps other chats waiting; they are told since when Revit is busy and how long is left.
+- **When a Revit box stops a job**, Heron still shows what the tool had read. A stopped change leaves a run record.
+- **A value a tool cannot use** is said, and Heron never advises running a change again after it was made.
+- **A model or family opened from an older release** is no longer called saved while its file is still the old one.
+- **Listing what Heron can do** takes seconds instead of close to a minute, a chat answers while another one is
+  writing, and two chats started together no longer fill the search list twice.
+- **The gap report** no longer counts a change Revit refused as a fault in Heron, and the Model Dashboard opens its page once.
+- **Heron stays quick** on models that raise many thousands of warnings.
+
+**Pictures and views**
+
+- **A picture of a region** has the shape of that region, and grids and levels stop at its edges. In a shared model Heron never
+  touches your grids or levels: those that cross the region are left out and named. With a linked model in the picture, Heron
+  warns that places in mm read off it may not hold.
+- **A picture of parts of a family** shows those parts, and one wrong id no longer stops a picture.
+- **Highlight, reset graphics, category switches, worksets, crop, drafting views, plan views, wall elevations and room
+  elevations** do what they say or say what they left; an area or site plan is refused instead of becoming a floor plan.
+- **Room elevations, assembly views, copied views and imported images** leave nothing empty behind when Revit refuses.
+- **Report View Filters** no longer calls a filter that hides elements empty, and **Report Category Overrides** reads view templates.
+
+**Making and changing**
+
+- **Walls, beams, parts, railings, curtain grids, mirrors and materials:** Heron says why Revit refused, and counts only
+  what really changed. A railing edit that Revit stops with an error is taken back.
+- **Set Element Level** moves floors too; **Create Toposolid** uses the level's real height; **Flip Elements** can flip a work plane
+  alone; a door in a curved wall is told that the wall is curved; **Create Property Line** reads bearings such as N45°30'E.
+- **An adaptive component** that Revit refuses is no longer left in the model.
+
+**Data and schedules**
+
+- **Set Parameter Values By Id** says it wrote when it wrote by key, and names a value Revit stored differently. **Edit Text Values**
+  can give types in different loadable families the same name.
+- **Room limits, schedule fields, schedule filters and sorting, saved sets and workset names** change completely or stay as they
+  were, and count each thing once.
+- **The transfer tools** say what Revit refused and what was not carried over, instead of calling it a name clash.
+
+**MEP**
+
+- **Disconnect** sees a branch tapped into the side of a main and fabrication parts, and checks that each joint is really open.
+- **Slope, wires and routing preferences:** an unknown word or ratio is refused, and the Tee or Tap choice is copied too.
+- **Moving up to a ceiling twice** no longer goes on to the next surface. The flow and openings checks count every joint and service.
+
+**Families**
+
+- **A formula** that leaves a Yes/No on its old answer is told, with the sizes worked out from it. A size table names the
+  column that is wrong, and a refused import leaves nothing behind.
+- **Freeform and filled region tools** draw the small and very flat arcs Revit can draw. Testing sizes no longer depends on the
+  order they were typed in, and locking a form again adds only what is missing.
+
+**Reading and reports**
+
+- **What could not be read is said, never shown as 0 or none**: pipe schedules, room limits, templates, pressure drop,
+  energy, clashes, warnings, linked models, grids, worksets, ceilings, family tables and more. A QA check says NO DATA there.
+- **Ceiling height** gives each room under one ceiling its own height; the **room filter** no longer takes in the storey above.
+- **Loads** come with their unit, flex duct is no longer weighed as sheet metal, and most reports say a room's number once.
+- **The dashboard** says how many elements have nothing to draw.
+- **Groups, worksets and unused types** are read for every category and the whole model, and say when they are only a sample.
+
+**For whoever builds Heron**
+
+- **`heron-ready`** says which add-in build each Revit has and whether it is older than the folder; the installer says when Windows
+  will not open a build folder; a failed signing puts the card back.
+
+*Two parts of this round were still open when this was written: plain words that find the right tool, with truer tool
+descriptions ([#2247](https://github.com/Ajmalpshaik/Heron-AI/pull/2247)), and small points on Remember my switches
+([#2248](https://github.com/Ajmalpshaik/Heron-AI/pull/2248)). Their lines go here when they merge.*
+
 ### View filters and colours (2026-12-24, not run in Revit yet)
 
 - **Report View Filters** reads a view template by its name, and says how many views follow it.

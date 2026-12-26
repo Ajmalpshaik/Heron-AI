@@ -95,6 +95,8 @@ wording.~~ **Mode** must be granted. ~~Conflating the two would let a user talk 
 > ~~They are set in that window or in `heron.config` and read~~ **Since [D-166](decisions/D-166.md)
 > (2026-11-16) Changes, Admin and Publish are set only in that window and held in this Revit's memory, off
 > whenever Revit starts; Ask to Keep is still kept in `heron.config` ([row 5b-1895](fragment-issues/row-5b-1895.md)).
+> With *Remember my switches* on, the three and Ask to Delete come back as they were left when the modeller presses Heron
+> on the ribbon ([D-253](decisions/D-253.md), Proposed; off by default).
 > All four are read** inside the add-in, never from a request, so
 > no text a chat sends can raise them ([Golden Rule 19](14-golden-rules.md)). There is no generic
 > execute capability: an `ADMIN` fragment from the library runs only while the Admin switch is on

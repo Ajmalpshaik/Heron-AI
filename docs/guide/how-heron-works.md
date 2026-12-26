@@ -91,7 +91,7 @@ Heron Platform        install, update, config, switches - under all of them
 5. With **Ask to Keep** on, Revit shows the change and asks **Keep or Discard**; Discard, Esc or closing
    the box rolls it back ([D-126](../DECISIONS.md)). With it off — the default — the change is kept at
    once ([D-138](../DECISIONS.md)).
-6. Either way the change is **one** entry in Revit's Undo list, named *"Heron: …"*. Ctrl+Z takes it back.
+6. Either way the change is **one** entry in Revit's Undo list, named *"Heron: …"*. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in that reply.
 
 What decides whether step 3 may run at all — the switches, never the tool's status — is on
 [What keeps the model safe](safety.md).
