@@ -274,21 +274,20 @@ WAITING_FOR_CLICK = ("Waiting for you to click in Revit - %d s so far. Revit's "
 
 # WHAT A LOOKUP IS TOLD WHILE ANOTHER PROGRAM WRITES TO HERON'S STORE (issue
 # #2181). Nothing of it is Revit's, and saying so stops a modeller looking there.
-WAITING_ON_STORE = ("Waiting for another Heron chat, or another program on this PC, to finish "
-                    "writing to what Heron knows - %d s so far. Revit is not involved.")
+WAITING_ON_STORE = "Waiting, %d s so far: %s. Revit is not involved."
 
 
 def _saying_waits(ctx, look, *args):
-    """What `look` answers, saying when it waited for another program to finish
-    writing: a note while it waits, where the host takes one, and a line under
-    the answer."""
-    waited = []
+    """What `look` answers, saying when it waited for the store and for whom: a
+    note while it waits, where the host takes one, and a line under the answer."""
+    reasons = []
 
-    def note(seconds):
-        waited.append(seconds)
+    def note(seconds, why):
+        if why not in reasons:
+            reasons.append(why)
         if _progress_token(ctx) is not None:
             anyio.from_thread.run(ctx.report_progress, round(seconds, 1), None,
-                                  WAITING_ON_STORE % seconds)
+                                  WAITING_ON_STORE % (seconds, why.replace(" was ", " is ", 1)))
 
     try:
         store = brain._brain()[0]
@@ -297,12 +296,12 @@ def _saying_waits(ctx, look, *args):
     before = store.tell_waits(note)
     try:
         answer = look(*args)
+        seconds = store.waited()
     finally:
         store.tell_waits(before)
-    if waited:
-        answer += ("\n\n  This took longer because another Heron chat, or another program on "
-                   "this PC, was writing to what Heron knows - over %d s of waiting, "
-                   "and nothing to do with Revit." % waited[-1])
+    if reasons:
+        answer += ("\n\n  This took longer because %s - %d s of waiting, and nothing to do "
+                   "with Revit." % (", and ".join(reasons), round(seconds)))
     return answer
 
 
@@ -1385,6 +1384,32 @@ def _blank_values(folder, values):
             if n.get("type") == "string" and HF.need_source(n) == "request"
             and not HF.need_may_be_absent(n) and n.get("name") not in given
             and _BLANK_IS_READ.search(notes.get(n.get("name")) or "")]
+
+
+def _with_blanks(folder, values):
+    """(what to send, the blanks filled in) - the ONE place a door takes them
+    from, so what `_missing_values` lets by is what is sent."""
+    blank = _blank_values(folder, values)
+    return _values_array(values) + [{"name": name, "value": ""} for name in blank], blank
+
+
+def _blank_lines(folder, blank):
+    """What the answer covers when `blank` was left out, in the card's own words.
+
+    An answer for EVERY view read like an answer for the one asked about, and
+    the next step would have acted on all of them."""
+    if not blank:
+        return []
+    import heron_fragment as HF
+    notes = HF.need_notes(bridge.card_path(_repo_root(), folder, "fragment.yaml"))
+    lines = ["  NOTHING WAS GIVEN for %s, so this answer is not narrowed by %s:"
+             % (", ".join(blank), "it" if len(blank) == 1 else "them")]
+    for name in blank:
+        said = [part for part in re.split(r"(?<=[.;])\s+", notes.get(name) or "")
+                if _BLANK_IS_READ.search(part)]
+        lines.append("    %s - %s" % (name, said[0].rstrip(".;") if said else "blank"))
+    lines.append("    Say so to the user before a next step acts on all of it.")
+    return lines
 
 
 def _missing_values(folder, values):
@@ -3837,8 +3862,7 @@ def revit_read(capability: str = "", values: str = "",
     if wanted:
         args["sendIds"] = ",".join(wanted)
 
-    blank = _blank_values(folder, values)
-    supplied = _values_array(values) + [{"name": name, "value": ""} for name in blank]
+    supplied, blank = _with_blanks(folder, values)
     if supplied:
         args["values"] = supplied
 
@@ -3926,8 +3950,7 @@ def revit_read(capability: str = "", values: str = "",
     if bound:
         lines.append("  inputs: %s" % bound)
 
-    if blank:
-        lines.append("  left blank, as its own help allows: %s" % ", ".join(blank))
+    lines.extend(_blank_lines(folder, blank))
     lines.extend(_ignored_lines(undeclared, takeable))
     lines.extend(_never_read_lines(never_read, needs))
 
@@ -4087,7 +4110,7 @@ def revit_show(capability: str = "", values: str = "", expect_from: str = "",
     if not session_switch:
         _aim_at_pin(args)
 
-    supplied = _values_array(values)
+    supplied, blank = _with_blanks(folder, values)
     if supplied:
         args["values"] = supplied
 
@@ -4203,6 +4226,7 @@ def revit_show(capability: str = "", values: str = "", expect_from: str = "",
     if bound:
         lines.append("  inputs: %s" % bound)
 
+    lines.extend(_blank_lines(folder, blank))
     lines.extend(_ignored_lines(undeclared, takeable))
     lines.extend(_never_read_lines(never_read, needs))
 
@@ -7488,7 +7512,7 @@ def heron_gaps(days: int = 0) -> str:
         lines.append("")
 
     if result["refusals"]:
-        lines.append("Things Heron declined on purpose - do NOT build for these:")
+        lines.append("Things Heron or Revit refused - do NOT build for these:")
         for row in result["refusals"]:
             lines.append("  %4d x  %s" % (row["count"], row["says"]))
         lines.append("")

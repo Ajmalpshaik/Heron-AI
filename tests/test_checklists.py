@@ -643,7 +643,10 @@ def unread_outputs_are_the_cards_own(frags):
         given = dict((p.get("name"), p) for p in card.provides()) if card else {}
         check(card is not None and all(Q.output_kind((given.get(n) or {}).get("type")) for n in over),
               "%s leaves %s, each a count" % (capability, ", ".join(over)))
-        if output in given:
+        if output not in given:
+            print("  NOT CHECKED - %s on this checkout does not give '%s' yet, so its counts "
+                  "are read as they always were" % (capability, output))
+        else:
             check(Q.output_kind(given[output].get("type")) is not None
                   and FRAGMENT.provide_role(given[output]) == "accounting",
                   "%s's '%s' is a count of what it could not read" % (capability, output))

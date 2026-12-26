@@ -931,13 +931,68 @@ def exercise_store_wait(module):
     def slow(asked):
         store._tell(3.2)
         store._tell(8.4)
+        store._waited(9.0)
+        store._tell(3.1, module.brain.GETTING_READY)
+        store._waited(4.0)
         return "the answer to " + asked
 
     said = says(None, slow, "this")
-    check(said.startswith("the answer to this") and "another Heron chat" in said and "over 8 s" in said
-          and "nothing to do with Revit" in said, "the line under the answer: %r" % said[-150:])
+    check(said.startswith("the answer to this") and "another Heron chat" in said and "13 s" in said
+          and "reading its own tools" in said and "nothing to do with Revit" in said,
+          "the line under the answer, both waits in one count: %r" % said[-230:])
     check(says(None, lambda: "the answer") == "the answer", "and no such line when nothing waited")
-    check(getattr(store._TELL, "say", None) is None, "nobody is told once the call has ended")
+    check(getattr(store._TELL, "to", None) is None, "nobody is told once the call has ended")
+
+    # A HOST THAT ASKED FOR PROGRESS, stood in for: the notes really go out,
+    # from the worker thread a tool runs on, and each is higher than the last.
+    import anyio
+    sent = []
+
+    class Asked(object):
+        class request_context(object):
+            meta = {"progress_token": "t"}
+
+        async def report_progress(self, progress, total=None, message=None):
+            sent.append((progress, message))
+
+    async def call():
+        return await anyio.to_thread.run_sync(lambda: says(Asked(), slow, "this"))
+
+    anyio.run(call)
+    check([p for p, _m in sent] == [3.2, 8.4, 12.1],
+          "one clock for the call, so its progress only rises: %r" % [p for p, _m in sent])
+    check(len(sent) == 3 and all("Revit is not involved" in m for _p, m in sent)
+          and "another Heron chat" in sent[0][1] and "reading its own tools" in sent[2][1],
+          "and each note says what is waited for: %r" % (sent[-1:],))
+
+    # QUEUED BEHIND THIS SERVER'S OWN START (warm_store holds the same lock).
+    import threading
+    import time
+    kept, store.SAY_AFTER_S = store.SAY_AFTER_S, 0.1
+    ready, done = threading.Event(), threading.Event()
+
+    def warming():
+        with module.brain._PREPARING:
+            ready.set()
+            done.wait(5)
+
+    class Slow(module.brain._Open):
+        def _prepare(self):
+            return "opened"
+
+    starts = threading.Thread(target=warming)
+    starts.start()
+    ready.wait(5)
+    threading.Timer(0.5, done.set).start()
+    try:
+        began = time.monotonic()
+        said = says(None, lambda: Slow().__enter__())
+        check("reading its own tools" in said and time.monotonic() - began >= 0.3,
+              "a lookup behind the server's own start says that it waits for it: %r" % said[-120:])
+    finally:
+        store.SAY_AFTER_S = kept
+        done.set()
+        starts.join(5)
     manager = getattr(module.server, "_tool_manager", None)
     for name in ("heron_lookup", "heron_resolve", "heron_capabilities"):
         tool = manager.get_tool(name) if manager is not None else None
@@ -1351,15 +1406,17 @@ async def exercise_door(module):
         said = await ask(server, {"capability": "FIND_VIEWS"})
         check(sent() == {"viewType": "", "nameContains": ""},
               "FIND_VIEWS with no value given sends both as blank, as its card allows - found %r" % sent())
-        check("left blank, as its own help allows: viewType, nameContains" in said,
-              "and the answer says which values were left blank")
+        check("NOTHING WAS GIVEN for viewType, nameContains, so this answer is not narrowed by them" in said
+              and '"any" or "all" is every type' in said and '"" is every name' in said
+              and "before a next step acts on all of it" in said,
+              "and the answer says it is for every view, in the card's own words")
         revit.asked[:] = []
         said = await ask(server, {"capability": "FIND_VIEWS", "values": "nameContains=Plan"})
-        check(sent() == {"nameContains": "Plan", "viewType": ""} and "allows: viewType" in said,
+        check(sent() == {"nameContains": "Plan", "viewType": ""} and "NOTHING WAS GIVEN for viewType, so" in said,
               "a value that was given is sent as given - found %r" % sent())
         revit.asked[:] = []
         said = await ask(server, {"capability": "FIND_VIEWS", "values": "nameContain=Plan"})
-        check("viewType" not in sent() and "nameContains" not in sent() and "left blank" not in said,
+        check("viewType" not in sent() and "nameContains" not in sent() and "NOTHING WAS GIVEN" not in said,
               "a slip in a value's name fills nothing in, so the add-in still refuses it - found %r" % sent())
         revit.asked[:] = []
         await ask(server, {"capability": "SELECT_BY_WORKSET"})
