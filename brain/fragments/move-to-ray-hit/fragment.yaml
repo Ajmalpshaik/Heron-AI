@@ -72,6 +72,10 @@ contract:
       # (D-52).
       role: accounting
       type: IList<ElementId>
+    - name: findings
+      # The elements on a surface with only one face, where reached and leaving
+      # look the same (version 2).
+      type: IList<string>
 
 proof-held: >
   the proof below is version 1's and is kept as the record. Version 2 stops at a

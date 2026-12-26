@@ -1,6 +1,6 @@
 // NOT STANDALONE. Assumes `doc`, `view3d`, `elements`, `direction`,
 // `maxDistance` and `offsetAlongRay` are in scope; leaves `snapped`,
-// `alreadyThere`, `noHit` and `notPointBased` behind.
+// `alreadyThere`, `noHit`, `notPointBased` and `findings` behind.
 //
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16). Distances are internal FEET.
 //
@@ -43,7 +43,13 @@
 // there" would stop it ever going up. So a surface at 0 counts only when what it
 // belongs to is AHEAD: a second ray is sent the other way, and something met
 // again back there is being left, not reached. A level, a grid, a reference plane
-// and a mesh have no back to find, so at 0 they are passed over as before.
+// and a mesh are not asked: at 0 they are passed over, as before. "At 0" allows
+// for rounding, on both sides of it.
+//
+// A SURFACE WITH ONLY ONE FACE CANNOT BE TOLD. With nothing behind the point and
+// nothing further ahead, being on it and leaving it look the same - a ceiling
+// type with no thickness may be one. It is taken as reached, because the other
+// guess moves the element past it, and `findings` names the element and says so.
 //
 // THE ELEMENT LANDS BY ITS INSERTION POINT, not by its top face. A family whose
 // insertion point is its centre will look half-buried in the slab it just
@@ -62,6 +68,8 @@ var snapped = 0;
 var alreadyThere = new List<ElementId>();
 var noHit = new List<ElementId>();
 var notPointBased = new List<ElementId>();
+var oneFace = new List<ElementId>();
+var findings = new List<string>();
 
 var unit = direction.Normalize();
 
@@ -71,31 +79,39 @@ intersector.FindReferencesInRevitLinks = true;
 // How far either side of the insertion point still counts as being on it.
 var touch = 1.0 / MillimetresPerFoot;
 
+// And how much of a distance is only rounding, in feet.
+const double OnIt = 1e-6;
+
 // The same thing met twice - in a link, the same element of the same placement.
 Func<Reference, Reference, bool> sameThing = (one, other) =>
     one.ElementId == other.ElementId && one.LinkedElementId == other.LinkedElementId;
 
-// Is what this reference belongs to in front of the point, and not behind it?
-Func<XYZ, Reference, bool> isAhead = (point, met) =>
+// Where what this reference belongs to is, from a point on it: 1 is ahead, so it
+// is reached; -1 is behind, so it is being left; 0 has one face and cannot be told.
+Func<XYZ, Reference, IList<ReferenceWithContext>, int> sideOf = (point, met, ahead) =>
 {
-    if (met.ElementReferenceType != ElementReferenceType.REFERENCE_TYPE_SURFACE) return false;
+    if (met.ElementReferenceType != ElementReferenceType.REFERENCE_TYPE_SURFACE) return -1;
     var owner = doc.GetElement(met.ElementId);
-    if (owner is DatumPlane || owner is ReferencePlane) return false;
+    if (owner is DatumPlane) return -1;
     var link = owner as RevitLinkInstance;
     if (link != null)
     {
         var linked = link.GetLinkDocument();
         var inLink = linked == null ? null : linked.GetElement(met.LinkedElementId);
-        if (inLink == null || inLink is DatumPlane || inLink is ReferencePlane) return false;
+        if (inLink == null || inLink is DatumPlane) return -1;
     }
     var behindIt = intersector.Find(point.Add(unit.Multiply(touch)), unit.Negate());
-    if (behindIt == null) return true;
-    foreach (var back in behindIt)
+    foreach (var back in behindIt ?? new List<ReferenceWithContext>())
     {
         var behind = back.GetReference();
-        if (behind != null && sameThing(behind, met) && back.Proximity - touch > touch) return false;
+        if (behind != null && sameThing(behind, met) && back.Proximity - touch > touch) return -1;
     }
-    return true;
+    foreach (var on in ahead)
+    {
+        var further = on.GetReference();
+        if (further != null && sameThing(further, met) && on.Proximity - touch > touch) return 1;
+    }
+    return 0;
 };
 
 foreach (var element in elements)
@@ -123,6 +139,7 @@ foreach (var element in elements)
     // Drop the self-hits and keep the nearest of the rest. Both halves matter:
     // without the drop, every element snaps to itself and moves nothing.
     var best = 0.0;
+    var bestSide = 1;
     var found = false;
     foreach (var hit in hits)
     {
@@ -133,8 +150,13 @@ foreach (var element in elements)
         var away = hit.Proximity - touch;
         if (away > maxDistance) continue;
         // At the point, or up to 1 mm behind it: reached, or being left?
-        if (away <= 0 && !isAhead(from, reference)) continue;
-        if (!found || away < best) { best = away; found = true; }
+        var side = 1;
+        if (away <= OnIt)
+        {
+            side = sideOf(from, reference, hits);
+            if (side < 0) continue;
+        }
+        if (!found || away < best) { best = away; bestSide = side; found = true; }
     }
 
     if (!found)
@@ -143,10 +165,12 @@ foreach (var element in elements)
         continue;
     }
 
+    if (bestSide == 0) oneFace.Add(element.Id);
+
     var travel = best + offsetAlongRay;
 
     // Nothing to move, and a move of zero is not a move.
-    if (Math.Abs(travel) < 1e-6)
+    if (Math.Abs(travel) < OnIt)
     {
         alreadyThere.Add(element.Id);
         continue;
@@ -154,4 +178,12 @@ foreach (var element in elements)
 
     ElementTransformUtils.MoveElement(doc, element.Id, unit.Multiply(travel));
     snapped++;
+}
+
+if (oneFace.Count > 0)
+{
+    findings.Add(string.Format("{0} element(s) stand on a surface that gives only one face, so whether they "
+        + "had reached it or were leaving it cannot be told: {1}. It was taken as reached. If they were "
+        + "to go AWAY from it, move them clear of it first and run this again",
+        oneFace.Count, string.Join(", ", oneFace.Select(id => id.ToString()).ToArray())));
 }

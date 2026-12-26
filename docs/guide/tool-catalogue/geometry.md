@@ -515,7 +515,7 @@ Fires one ray out of each element and moves it to whatever the ray meets, plus a
 | **Reached by** | asking in a Claude chat |
 | **Works on** | what is selected in Revit: elements |
 | **You say** | **view3d** - a 3D view BY NAME - "{3D}". A plan or a section is refused: the fragment casts a ray through the view<br>**direction** - a point - MILLIMETRES, "x,y,z"<br>**max distance** - a number - digits only - 250 or 250.5, not 250mm<br>**offset along ray** - a number - digits only - 250 or 250.5, not 250mm |
-| **You get** | snapped |
+| **You get** | snapped, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | none |
 | **Capability** | `MOVE_TO_RAY_HIT` |

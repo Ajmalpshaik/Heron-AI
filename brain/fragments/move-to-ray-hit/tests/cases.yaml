@@ -32,6 +32,14 @@ positive:
 negative:
   # VERSION 2, added 2026-12-26 (row 5b-2337). NOT RUN.
   - given: >
+      terminals on the underside of a ceiling type with NO thickness, sent UP,
+      and the same ones sent DOWN to a floor
+    expect: >
+      RECORD WHAT HAPPENS. If Revit gives that ceiling one face, both runs leave
+      them where they are and `findings` names each and says why. If it gives
+      two, the first leaves them and the second takes them to the floor
+
+  - given: >
       a terminal whose insertion point is exactly on the FLOOR's top face, sent UP
       under a ceiling - with the floor in this model, and again in a link
     expect: >
