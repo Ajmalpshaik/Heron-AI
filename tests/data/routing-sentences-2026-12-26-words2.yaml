@@ -335,3 +335,11 @@ groups:
     expect: want DISALLOW_JOIN
   - say: pair the two connectors of this coil family
     expect: want SET_FAMILY_CONNECTOR_ROLES
+  - say: is room bounding turned on for this link
+    expect: want LIST_LINKED_MODELS
+  - say: update the air terminal flow
+    expect: want SET_AIR_TERMINAL_FLOW
+  - say: set the flow on these air terminals
+    expect: want SET_AIR_TERMINAL_FLOW
+  - say: change the wall location line to core face exterior or core centerline
+    expect: want WRITE_ELEMENT_PARAMETERS
