@@ -26,6 +26,10 @@ WHAT IS PROVED HERE, ON SCRATCH FOLDERS
   5. `use` copies the card, sets it to DRAFT, stamps it, and refuses a card
      that fails the card check and a run from the main folder itself.
   6. HERON_LOCAL_TOOLS=off turns every local tool off.
+  7. A test, a check or a guide generator reads none of this PC's local tools, and
+     nor does what it starts; a proving tool, the readiness check and anything
+     run from another folder still do (issue #2197). Asked of a small made-up
+     checkout and home, with HERON_LOCAL_TOOLS not set at all.
 
 None of it proves a chat on the owner's PC then runs the tool in Revit. The
 PR says what the PC owes.
@@ -35,6 +39,7 @@ import io
 import json
 import os
 import shutil
+import subprocess
 import sys
 import tempfile
 
@@ -87,6 +92,37 @@ def status_of(folder):
 def append(path, text):
     with io.open(path, "a", encoding="utf-8", newline="") as fh:
         fh.write(text)
+
+
+#: One program: where it would read local tools, then the same asked by a
+#: program it starts from another folder - a chat's server, say.
+ASKS = """
+import os, subprocess, sys
+sys.path.insert(0, os.path.join(%r, "brain"))
+import heron_local_tools as LOCAL
+print(LOCAL.local_root() or "none")
+if len(sys.argv) > 1:
+    sys.stdout.flush()
+    subprocess.call([sys.executable, sys.argv[1]])
+"""
+
+
+def asked_from(root, home, where, chosen=None):
+    """[what root/where is told, what the program it starts is told]."""
+    env = dict(os.environ, HERON_DATA=home, PYTHONDONTWRITEBYTECODE="1")
+    env.pop("HERON_LOCAL_TOOLS", None)
+    if chosen:
+        env["HERON_LOCAL_TOOLS"] = chosen
+    for rel in (where, "mcp/server/serves.py"):
+        path = os.path.join(root, *rel.split("/"))
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with io.open(path, "w", encoding="utf-8") as fh:
+            fh.write(ASKS % root)
+    done = subprocess.run([sys.executable, os.path.join(root, *where.split("/")),
+                           os.path.join(root, "mcp", "server", "serves.py")],
+                          env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                          timeout=120)
+    return done.stdout.decode("utf-8", "replace").split("\n")[:2]
 
 
 def main():
@@ -231,6 +267,28 @@ def main():
         os.environ["HERON_LOCAL_TOOLS"] = "off"
         check(LOCAL.local_root() is None and new not in LOCAL.card_names(main_cards),
               "off: no local tool is read")
+
+        section("7. A test, a check or a generator reads this folder's cards alone")
+        root, home = os.path.join(scratch, "copy"), os.path.join(scratch, "home")
+        shutil.copytree(os.path.join(ROOT, "brain"), os.path.join(root, "brain"),
+                        ignore=lambda _at, names: [n for n in names if not n.endswith(".py")])
+        kept = os.path.join(home, LOCAL.FOLDER)
+
+        def told(where, chosen=None):
+            return [line.strip() for line in asked_from(root, home, where, chosen)]
+
+        for where in ("tests/test_anything.py", "tools/check-anything.py",
+                      "tools/generate-anything.py"):
+            got = told(where)
+            check(got == ["none", "none"], "%s and what it starts read no local "
+                  "tool (%s)" % (where, got))
+        for where in ("tools/batch-prove.py", "tools/generate-jobs.py", "tools/heron-ready.py",
+                      "mcp/server/a_chat.py", "elsewhere/tests/mine.py"):
+            got = told(where)
+            check(got == [kept, kept], "%s reads them as a chat does (%s)" % (where, got))
+        got = told("tests/test_anything.py", chosen=local)
+        check(got == [local, local], "a folder asked for by name is always the one "
+              "read (%s)" % got)
     finally:
         if old_env is None:
             os.environ.pop("HERON_LOCAL_TOOLS", None)

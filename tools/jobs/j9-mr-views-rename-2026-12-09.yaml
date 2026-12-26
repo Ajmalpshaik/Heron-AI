@@ -5,6 +5,11 @@
 #   edit-text-values     EDIT_TEXT_VALUES                   version 10, PROVEN (2026-11-24, Night Rig 1124, Revit 2024)
 #   renumber-sequential  RENUMBER_SEQUENTIAL                version 3,  PROVEN (2026-11-14, P1102 STR, Revit 2020)
 #
+# THOSE ARE THE CARDS ON 2026-12-09, AND TWO HAVE MOVED (read again 2026-12-26): edit-text-values is
+# version 12, DRAFT, and renumber-sequential is version 4, DRAFT. With `--release`, batch-prove answers
+# a DRAFT card NOT PROVEN and sends nothing, so only find-views still runs as written below. A new
+# version is proved first with no `--release`. The card itself always says its status today.
+#
 # WHY ONE FILE, RUN TWICE. All three cards are PROVEN, so batch-prove refuses each as ALREADY on the
 # release its proof was taken on. Each runs only with `--release` for a release its proof does not
 # record (D-131): --release 2020 runs edit-text-values alone (find-views and renumber-sequential say

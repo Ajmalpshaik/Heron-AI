@@ -37,6 +37,13 @@ local copy steps aside by itself and main's card is used. Nothing is deleted
 and nobody has to remember to clean up; `remove` is there for a copy that
 should stop now.
 
+A TEST, A CHECK OR A GENERATOR NEVER READS THEM (issue #2197). What it says is
+about this folder's cards, and a tool one PC has in use turned suites red and
+was written into the generated guide. So a program in tests/ or tools/ gets
+none once this module is loaded in it, and nor does anything it starts after
+that - but for the few in AS_A_CHAT. A suite that starts a Heron program and
+never loads this itself gets the same from tests/support/scratch_audit.plant().
+
 THE LOCAL FOLDER IS DATA, OUTSIDE GIT. The main Heron folder is never written
 (D-189), so its `pull --ff-only` (D-213) is never stopped by a local tool.
 HERON_LOCAL_TOOLS overrides where it is - which the tests use. With no Heron
@@ -67,6 +74,30 @@ BROKEN = "broken"
 #: HERON_LOCAL_TOOLS set to this turns local tools off - for a gate that must
 #: see the checkout's cards and nothing else.
 OFF = "off"
+#: The programs in tools/ that do read local tools: they run a card in Revit,
+#: or say what a chat on this PC gets, so they must read what a chat reads.
+#: generate-jobs.py writes the job batch-prove.py then runs on the same PC, so
+#: the input names it writes must be those of the card that will run.
+AS_A_CHAT = ("batch-prove.py", "generate-jobs.py", "heron-ready.py", "prove-agent.py",
+             "prove-skill.py", "prove-tracking.py", "run-skill.py")
+
+
+def reads_checkout_alone(program, root=ROOT):
+    """True when `program`, the file Python was started with, is one of this
+    checkout's tests or tools that must see its cards and nothing else."""
+    if not program:
+        return False
+    folder, name = os.path.split(os.path.realpath(program))
+    top = os.path.realpath(root)
+    here = [os.path.normcase(os.path.join(top, one)) for one in ("tests", "tools")]
+    return os.path.normcase(folder) in here and name.lower() not in AS_A_CHAT
+
+
+# SAID IN THE ENVIRONMENT, ONCE, so a server or a tool that program starts reads
+# the same cards it does. HERON_LOCAL_TOOLS already set is left as it is.
+if (not (os.environ.get("HERON_LOCAL_TOOLS") or "").strip()
+        and reads_checkout_alone(getattr(sys.modules.get("__main__"), "__file__", None))):
+    os.environ["HERON_LOCAL_TOOLS"] = OFF
 
 
 def _brain_on_path():

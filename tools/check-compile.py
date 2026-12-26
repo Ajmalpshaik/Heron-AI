@@ -157,7 +157,18 @@ def build(project, version):
 
 
 def main():
-    wanted = [a for a in sys.argv[1:] if not a.startswith("-")] or ALL_VERSIONS
+    # HELP IS PRINTED AND AN UNKNOWN FLAG IS REFUSED (issue #2205). A word
+    # starting with a dash was dropped, the list of releases was then empty,
+    # and empty means all of them - so --help began a build of every release.
+    if "-h" in sys.argv[1:] or "--help" in sys.argv[1:]:
+        print(__doc__.strip())
+        return 0
+    flags = [a for a in sys.argv[1:] if a.startswith("-")]
+    if flags:
+        print("This takes Revit releases and no flag but --help: %s" % ", ".join(flags))
+        print("Nothing was built.")
+        return 2
+    wanted = sys.argv[1:] or ALL_VERSIONS
     unknown = [v for v in wanted if v not in ALL_VERSIONS]
     if unknown:
         print("Heron does not know these releases: %s" % ", ".join(unknown))
