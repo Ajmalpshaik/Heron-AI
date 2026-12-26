@@ -278,6 +278,19 @@ CHANGES = [
      "issue #2180: answered ADD_CURTAIN_GRID_LINES"),
     ("set a family type value, Type Comments", "SET_FAMILY_TYPE_VALUES",
      "issue #2210: answered SELECT_BY_PARAMETER_VALUE"),
+    # 2026-12-27, frozen before a card was reworded in
+    # tests/data/routing-sentences-2026-12-26-words2.yaml. Each answer below is
+    # main ec8a8059's, on the lexical backend.
+    ("delete all the ducts in the model", "DELETE_ELEMENTS",
+     "issue #2147: answered SELECT_FROM_LINK - shown, never run by itself"),
+    ("copy a door from one wall to another wall", "PLACE_HOSTED_FAMILY",
+     "issue #2200: answered SELECT_BY_HOST"),
+    ("create many walls at once from a list of lines with different wall types", "CREATE_WALL",
+     "issue #2180: answered ADD_CURTAIN_GRID_LINES"),
+    ("change the room key value of these rooms to Office Type B", "WRITE_ELEMENT_PARAMETERS",
+     "5b-2188: answered REPORT_DOOR_ROOM_LINKS"),
+    ("change this wall's location line from wall centerline to core centerline",
+     "WRITE_ELEMENT_PARAMETERS", "5b-2188: answered REPORT_COMPOUND_STRUCTURE"),
 ]
 
 _WORDS = "2026-12-26: a read on main b508d5c6, a write once the write beside it was reworded"
@@ -438,6 +451,23 @@ READS = [
     ("is this filter visible in the view template", "REPORT_VIEW_FILTERS"),
     ("what is the preferred junction type of this duct type", "REPORT_ROUTING_PREFERENCES"),
     ("can I delete every element of this category safely", "REPORT_ELEMENT_DEPENDENCIES"),
+    # 2026-12-27, the same frozen list as the last rows of CHANGES. On main
+    # ec8a8059 each of these answered a WRITE, but for the two that start with
+    # "list", which answered a read that cannot say.
+    ("count mechanical equipment by family and type", "GROUP_AND_COUNT"),
+    ("pick all the air terminals", "FILTER_ELEMENTS_BY_CATEGORY"),
+    ("select every air terminal in the model", "FILTER_ELEMENTS_BY_CATEGORY"),
+    ("is revision 4 numeric or alphanumeric", "LIST_REVISIONS"),
+    ("do the walls of the linked model bound our rooms", "LIST_LINKED_MODELS"),
+    ("what function does this wall have, exterior or interior", "READ_ELEMENT_PARAMETERS"),
+    ("what is the preferred junction of this duct type", "REPORT_ROUTING_PREFERENCES"),
+    ("what are the room names on level 2", "REPORT_ROOM_SPACE_DATA"),
+    ("this element cannot be deleted or moved in a BIM 360 model - find out why",
+     "REPORT_ELEMENT_OWNERSHIP"),
+    ("list all views with their names and templates", "FIND_VIEWS"),
+    ("list the wall types with their thickness", "REPORT_COMPOUND_STRUCTURE"),
+    # Right on main too, and held: SET_ROUTING_PREFERENCE's new words took it.
+    ("does this pipe type use tees or taps", "REPORT_ROUTING_PREFERENCES"),
 ]
 
 NO_TOOL = []
