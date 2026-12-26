@@ -51,6 +51,12 @@ negative:
       `disagreed`. A multi-segment string has no single value, which is not an
       error
 
+  - given: >
+      VERSION 2 (row 5b-2341) - two rooms and measureTo "centreline"
+    expect: >
+      nothing dimensioned and `problem` saying it is not inside, outside or centre.
+      Version 1 drew the inside sizes. NOT RUN
+
 second_route:
   - >
     measure the same room in Revit with the Measure tool, or read its area and

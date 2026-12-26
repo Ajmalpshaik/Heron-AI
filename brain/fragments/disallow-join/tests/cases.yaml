@@ -43,6 +43,12 @@ negative:
       the same state and no error. The second run finds the ends already as
       asked, which is not a failure
 
+  - given: >
+      VERSION 2 (row 5b-2341) - two walls and whichEnd "left"
+    expect: >
+      changed 0, both in `refused`, `refusedWhy` saying "left" is not start, end or
+      both, and neither corner touched. Version 1 changed both ends. NOT RUN
+
 second_route:
   - >
     right-click the wall end in Revit and read whether Disallow Join is ticked,
