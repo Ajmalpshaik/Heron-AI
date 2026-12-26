@@ -178,13 +178,17 @@ def wiring():
                     region) is not None,
           "a throw there costs the tidying and is said, never the picture")
     kept = NOTE.body_of(code, "static void KeepToCrop(")
-    check("Shorten(plane, copy," in kept and "HeronPicture.ReachesOut(cropLow, cropHigh" in kept
+    check("Shorten(plane, copy," in kept and "HeronPicture.BoxReach(cropLow, cropHigh" in kept
           and "Hide(copy, able)" in kept and "SetCategoryHidden" not in kept,
           "each grid, level and note is judged by itself, and no category goes whole")
     check(re.search(r"Reach\.Inside\)\s*\{\s*past\.Whole\.Add\(plane\);\s*continue;", kept) is not None,
           "one that lies wholly inside the region is left alone")
+    check(re.search(r"if \(!plane\.CanBeVisibleInView\(copy\)\) continue;", kept) is not None
+          and re.search(r"if \(reach != HeronPicture\.Reach\.Unknown\)\s*\{[^}]*crossing\)\.Add\([^}]*"
+                        r"continue;\s*\}\s*\}", kept) is not None,
+          "one that is no straight line is judged by its box, and never said to cross unmeasured")
     short = NOTE.body_of(code, "Reach Shorten(")
-    check("HeronPicture.Clip(" in short and "SetCurveInView(DatumExtentType.ViewSpecific, copy," in short
+    check("HeronPicture.Clip(" in NOTE.body_of(code, "Reach ReachOf(") and "ReachOf(" in short and "SetCurveInView(DatumExtentType.ViewSpecific, copy," in short
           and "SetCurveInView(DatumExtentType.Model" not in short,
           "one that crosses is shortened in this view alone, never in the model")
     check("asked.Exists(" in kept and "past.NoBox" in kept and "past.Still" in kept

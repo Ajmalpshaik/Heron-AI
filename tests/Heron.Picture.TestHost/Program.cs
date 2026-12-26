@@ -120,6 +120,13 @@ namespace Heron.Picture.TestHost
             Check(HeronPicture.Clip(low, high, new[] { -9.0, 0.0 }, new[] { 0.0, 9.0 }, 0.01, out from, out to)
                   == HeronPicture.Reach.Outside, "and so is a slanting one that passes its corner");
 
+            Check(HeronPicture.BoxReach(low, high, new[] { 2.0, 1.0 }, new[] { 9.0, 6.005 }, 0.01)
+                  == HeronPicture.Reach.Inside, "an arc grid whose box lies inside is left alone");
+            Check(HeronPicture.BoxReach(low, high, new[] { 2.0, 1.0 }, new[] { 9.0, 8.0 }, 0.01)
+                  == HeronPicture.Reach.Crosses, "one whose box reaches past the edge is not");
+            Check(HeronPicture.BoxReach(low, high, new[] { 2.0, 7.0 }, new[] { 9.0, 8.0 }, 0.01)
+                  == HeronPicture.Reach.Outside, "and one beside the region is outside it");
+
             Check(HeronPicture.SameShape(Header(1200, 785), 1410, 922), "a picture of the region's shape is kept");
             Check(!HeronPicture.SameShape(Header(377, 1200), 1410, 922),
                   "the 377 x 1200 px picture of a 1410 x 922 mm region is seen to be stretched");

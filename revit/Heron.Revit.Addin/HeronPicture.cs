@@ -217,7 +217,24 @@ namespace Heron.Revit.Addin
         // ------------------------------------------ issues #2169 and #2209
 
         /// <summary>Where a line lies against a crop.</summary>
-        internal enum Reach { Inside, Crosses, Outside }
+        internal enum Reach { Unknown, Inside, Crosses, Outside }
+
+        /// <summary>
+        /// The same of a box, for what is no single straight line: a dimension,
+        /// a mark, an arc grid. Its corners may reach where the thing itself does
+        /// not, so Crosses is only "reaches past the edge" here.
+        /// </summary>
+        internal static Reach BoxReach(double[] low, double[] high, double[] boxLow, double[] boxHigh,
+                                       double tolerance)
+        {
+            var inside = true;
+            for (var axis = 0; axis < 2; axis++)
+            {
+                if (boxHigh[axis] < low[axis] || boxLow[axis] > high[axis]) return Reach.Outside;
+                if (boxLow[axis] < low[axis] - tolerance || boxHigh[axis] > high[axis] + tolerance) inside = false;
+            }
+            return inside ? Reach.Inside : Reach.Crosses;
+        }
 
         /// <summary>
         /// Where the line A to B lies against the crop LOW to HIGH, x and y of

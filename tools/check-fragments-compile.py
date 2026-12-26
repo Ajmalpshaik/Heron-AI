@@ -469,6 +469,8 @@ def build(version, fragments, keep):
     os.makedirs(where)
 
     also = there(version)
+    print("  %s  the API has, beside the usual imports: %s"
+          % (version, ", ".join(n.rsplit(".", 1)[-1] for n in also) or "none of the others"))
     by_file, safe_names = {}, {}
     for fragment in want:
         text, safe = harness(fragment, also)

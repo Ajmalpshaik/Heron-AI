@@ -80,12 +80,19 @@ def printed(tool, reply, *asked):
         def close(self):
             pass
 
-    kept = server.binding.resolve, server.pinned.check
+    class Picture(object):
+        """In the SDK's place, which this test may run without."""
+
+        def __init__(self, **_named):
+            pass
+
+    kept = server.binding.resolve, server.pinned.check, server._Image
     server.binding.resolve, server.pinned.check = Session, lambda _reply: None
+    server._Image = Picture
     try:
         out = getattr(server, tool)(*asked)
     finally:
-        server.binding.resolve, server.pinned.check = kept
+        server.binding.resolve, server.pinned.check, server._Image = kept
     return " ".join(str(part) for part in out) if isinstance(out, list) else out
 
 

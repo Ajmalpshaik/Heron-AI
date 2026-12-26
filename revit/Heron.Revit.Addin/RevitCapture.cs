@@ -740,7 +740,7 @@ namespace Heron.Revit.Addin
         /// bubbles, which stand outside the line's ends, are hidden. One Revit
         /// will not shorten is hidden and named. One lying wholly inside is left
         /// alone, and so is everything else that does. HeronPicture.Clip and
-        /// ReachesOut decide, in the crop's own X and Y, proved without Revit.
+        /// BoxReach decide, in the crop's own X and Y, proved without Revit.
         ///
         /// A LINKED MODEL'S GRIDS cannot be shortened from here. They are left
         /// in the first picture, and only if that is stretched does ClearLinked
@@ -782,6 +782,9 @@ namespace Heron.Revit.Addin
                 var plane = element as DatumPlane;
                 if (plane != null)
                 {
+                    // One this view cannot show is not drawn, so there is nothing
+                    // to take away and nothing to say.
+                    if (!plane.CanBeVisibleInView(copy)) continue;
                     bool read;
                     var reach = Shorten(plane, copy, toCrop, cropLow, cropHigh, out read);
                     if (read && reach == HeronPicture.Reach.Inside) { past.Whole.Add(plane); continue; }
@@ -791,9 +794,14 @@ namespace Heron.Revit.Addin
                         Put(past.Shortened, element);
                         continue;
                     }
-                    (reach == HeronPicture.Reach.Outside ? beside : crossing).Add(element.Id.ToString());
-                    hide.Add(element);
-                    continue;
+                    if (reach != HeronPicture.Reach.Unknown)
+                    {
+                        (reach == HeronPicture.Reach.Outside ? beside : crossing).Add(element.Id.ToString());
+                        hide.Add(element);
+                        continue;
+                    }
+                    // UNKNOWN: judged by its box below, like anything else, so one
+                    // that lies inside stays and none is said to cross unmeasured.
                 }
 
                 // The copy's own frame is one of these marks, named as the copy.
@@ -811,13 +819,15 @@ namespace Heron.Revit.Addin
                 low = null;
                 high = null;
                 Grow(inCrop, ref low, ref high);
-                if (HeronPicture.ReachesOut(cropLow, cropHigh, new[] { low.X, low.Y, 0.0 },
-                                            new[] { high.X, high.Y, 0.0 }, Touching))
+                var lies = HeronPicture.BoxReach(cropLow, cropHigh, new[] { low.X, low.Y },
+                                                 new[] { high.X, high.Y }, Touching);
+                if (lies == HeronPicture.Reach.Inside)
                 {
-                    hide.Add(element);
-                    if (high.X < cropLow[0] || low.X > cropHigh[0] || high.Y < cropLow[1] || low.Y > cropHigh[1])
-                        beside.Add(element.Id.ToString());
+                    if (plane != null) past.Whole.Add(plane);
+                    continue;
                 }
+                hide.Add(element);
+                if (lies == HeronPicture.Reach.Outside) beside.Add(element.Id.ToString());
             }
 
             var able = new List<ElementId>();
@@ -834,43 +844,38 @@ namespace Heron.Revit.Addin
 
         /// <summary>
         /// Set DATUM's extent in COPY alone to the part of its line inside the
-        /// crop, when it runs past it, and answer where it lies. READ is false
-        /// when Revit would not say or would not take the shorter line - an arc,
-        /// a grid of several lines - and nothing is claimed of it then.
+        /// crop, when it runs past it, and answer where it lies: Unknown when it
+        /// is no single straight line - an arc, a grid of several - or Revit
+        /// would not say. READ is false too when it crosses and Revit would not
+        /// take the shorter line.
         /// </summary>
         private static HeronPicture.Reach Shorten(DatumPlane datum, View copy, Transform toCrop,
                                                   double[] cropLow, double[] cropHigh, out bool read)
         {
             read = false;
-            var reach = HeronPicture.Reach.Crosses;
+            var reach = HeronPicture.Reach.Unknown;
             try
             {
-                if (!datum.CanBeVisibleInView(copy)) return reach;
                 var ends = new[] { DatumEnds.End0, DatumEnds.End1 };
                 var type = DatumExtentType.Model;
                 foreach (var end in ends)
                     if (datum.GetDatumExtentTypeInView(end, copy) == DatumExtentType.ViewSpecific)
                         type = DatumExtentType.ViewSpecific;
 
-                var curves = datum.GetCurvesInView(type, copy);
-                var line = curves == null || curves.Count != 1 ? null : curves[0] as Line;
-                if (line == null || !line.IsBound) return reach;
+                double from, to;
+                var line = LineOf(datum, type, copy);
+                reach = ReachOf(line, toCrop, cropLow, cropHigh, out from, out to);
+                if (reach != HeronPicture.Reach.Crosses) { read = true; return reach; }
 
+                // The line is asked again once it is this view's own: Revit takes
+                // a shorter one only where it lies on the one it has there.
+                foreach (var end in ends) datum.SetDatumExtentType(end, copy, DatumExtentType.ViewSpecific);
+                line = LineOf(datum, DatumExtentType.ViewSpecific, copy);
+                if (ReachOf(line, toCrop, cropLow, cropHigh, out from, out to) != HeronPicture.Reach.Crosses)
+                    return reach;
                 var first = line.GetEndPoint(0);
                 var along = line.GetEndPoint(1).Subtract(first);
-                var p = toCrop.OfPoint(first);
-                var q = toCrop.OfPoint(first.Add(along));
-                double from, to;
-                reach = HeronPicture.Clip(cropLow, cropHigh, new[] { p.X, p.Y }, new[] { q.X, q.Y },
-                                          Touching, out from, out to);
-                if (reach != HeronPicture.Reach.Crosses)
-                {
-                    read = true;
-                    return reach;
-                }
-
                 var inside = Line.CreateBound(first.Add(along.Multiply(from)), first.Add(along.Multiply(to)));
-                foreach (var end in ends) datum.SetDatumExtentType(end, copy, DatumExtentType.ViewSpecific);
                 if (!datum.IsCurveValidInView(DatumExtentType.ViewSpecific, copy, inside)) return reach;
                 datum.SetCurveInView(DatumExtentType.ViewSpecific, copy, inside);
                 HideBubbles(datum, copy);
@@ -878,6 +883,26 @@ namespace Heron.Revit.Addin
                 return reach;
             }
             catch (Autodesk.Revit.Exceptions.ApplicationException) { return reach; }
+        }
+
+        /// <summary>The one straight line DATUM is drawn as in COPY, or null: an arc, or several.</summary>
+        private static Line LineOf(DatumPlane datum, DatumExtentType type, View copy)
+        {
+            var curves = datum.GetCurvesInView(type, copy);
+            var line = curves == null || curves.Count != 1 ? null : curves[0] as Line;
+            return line != null && line.IsBound ? line : null;
+        }
+
+        private static HeronPicture.Reach ReachOf(Line line, Transform toCrop, double[] cropLow,
+                                                  double[] cropHigh, out double from, out double to)
+        {
+            from = 0;
+            to = 1;
+            if (line == null) return HeronPicture.Reach.Unknown;
+            var p = toCrop.OfPoint(line.GetEndPoint(0));
+            var q = toCrop.OfPoint(line.GetEndPoint(1));
+            return HeronPicture.Clip(cropLow, cropHigh, new[] { p.X, p.Y }, new[] { q.X, q.Y },
+                                     Touching, out from, out to);
         }
 
         /// <summary>DATUM's bubbles hidden in COPY, and whether one was. A reference plane has none.</summary>
