@@ -23,7 +23,10 @@ positive:
 
 negative:
   - given: VERSION 2. A view with no sub-category overridden
-    expect: no sentence about sub-categories in stillOverriding
+    expect: >
+      no sentence about sub-categories in stillOverriding - and no
+      "sub-category read(s) failed" for rows Revit simply does not let anybody
+      override. If that sentence comes, those rows must be left out of the count
 
   - given: >
       a view whose colour came from overrides on individual ELEMENTS, not from
