@@ -24,10 +24,11 @@ risk: MODIFY
 # active view is said to be the active view, with what to do, and Revit's
 # words stand beside it on one line, less the code's name for the value. Any
 # other refusal has Revit's words alone: no reason is claimed that is not
-# known. (3) Row 5b-2298: in a family, Revit's own documented rule - what came
-# with the family's template file is not deleted - is said once after the
-# refusals. Read in tests/test_delete_reply.py on a stand-in model; NOT RUN IN
-# REVIT.
+# known. (3) Row 5b-2298: where Revit answers "cannot be deleted" in a family,
+# its own documented rule - what came with the family's template file is not
+# deleted - is said once, as what MAY be why. Whether it is why, for that
+# row's 17 items, is still not known. Run in tests/test_delete_reply.py on a
+# stand-in model; NOT RUN IN REVIT.
 #
 # VERSION 7 (2026-12-18) - ONE ASKED FOR THAT WENT WITH AN EARLIER ONE IS NOT
 # REFUSED, and back to DRAFT. FRAGMENT-ISSUES row 5b-2263, Revit 2024, Ajmal
@@ -225,8 +226,8 @@ contract:
       # that it removed nothing - so a refusal is never a bare id. Version 8
       # (issue #2149, row 5b-2298): each id with its category and name, the
       # active view said to be that, with what to do, and in a family Revit's
-      # rule for what came with its template file. Empty when nothing was
-      # refused (D-52).
+      # rule for what came with its template file, as what may be why. Empty
+      # when nothing was refused (D-52).
       role: accounting
       type: string
     - name: attachedBefore
@@ -284,7 +285,7 @@ contract:
 proof-held: >
   the proof below is version 7's and is kept as the record. Version 8 changes
   what the reply says after a refusal - the count of what also went, the active
-  view named, Revit's words made readable, and Revit's rule for a family - so its
+  view named, Revit's words made readable, and what may be why in a family - so its
   C# moved. It is DRAFT until those are run in Revit: the active view with other
   views, and a refused element in a family - issues #2144 and #2149 (D-30).
 

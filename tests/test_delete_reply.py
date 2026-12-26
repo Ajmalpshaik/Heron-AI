@@ -20,8 +20,9 @@ Two faults of one reply, issues #2144 (row 5b-2333) and #2149. Asked to delete
 `alsoWent 9` beside "Also went 10", because the refused view was taken off the
 count of what also went; and it gave Revit's raw error, line break, parameter
 name and all, without saying the refused view was the active one. And row
-5b-2298: 17 refusals in a family, with nothing said about the rule Revit's own
-documentation gives for them.
+5b-2298: 17 refusals in a family, "cannot be deleted", with nothing said about the
+one reason Revit's own documentation gives for that. Whether it IS the reason for
+those 17 is not known here.
 
 HOW
 ---
@@ -365,6 +366,8 @@ CASES = {
                                  count=2, family=True),
     "family front": case([element(1, "View", "Front", refuses=OLD_WORDS), element(3)], (1, 3), front=1,
                          family=True),
+    "family other words": case([element(1, refuses="The document is in failure mode."), element(2, nothing=True),
+                                element(3)], (1, 2, 3, 99), family=True),
     "removes nothing": case([element(1, nothing=True), element(2)], (1, 2)),
     "own words": case([element(1, refuses="The document is in failure mode:\r\n  an operation has failed."),
                        element(2)], (1, 2)),
@@ -485,9 +488,12 @@ def main():
 
     print("\nA family (row 5b-2298)")
     rule = "family's template"
-    for label in ("family", "a form", "family count differs"):
-        check(said[label]["refusedWhy"].count(rule) == 1,
-              "%s: Revit's rule for what came with the template is said, once" % label)
+    for label in ("family", "a form"):
+        why = said[label]["refusedWhy"]
+        check(why.count(rule) == 1 and "may be why" in why,
+              "%s: Revit's rule for what came with the template is said once, as what may be why" % label)
+    check(all(rule not in said[label]["refusedWhy"] for label in ("family other words", "family count differs")),
+          "and not where Revit said something else, or its words were not read")
     check('AppearanceAssetElement "Glass"' in said["family"]["refusedWhy"],
           "an element with no category is named by its kind")
     check(all(rule not in said[label]["refusedWhy"] for label in ("issue", "all refused", "family front")),

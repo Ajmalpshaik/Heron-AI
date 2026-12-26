@@ -152,10 +152,11 @@
 //   for any other refusal Revit's words stand alone.
 //
 //   A FAMILY (row 5b-2298). 17 of 21 purgeable items in a family were refused,
-//   "ElementId cannot be deleted". Revit's reference for Document.Delete, on
-//   every release 2020 to 2027, says that in a family the elements that came
-//   with its template file cannot be deleted by it. That rule is said once
-//   after the refusals of a family, with no claim about which of them it is.
+//   "ElementId cannot be deleted" - why is not known. Revit's reference for
+//   Document.Delete, on every release 2020 to 2027, gives one reason: in a
+//   family, the elements that came with its template file cannot be deleted by
+//   it. So where Revit answers "cannot be deleted" in a family, that rule is
+//   said once, as what MAY be why - never that it is.
 
 var askedFor = elements.Count;
 var deleted = new List<ElementId>();
@@ -512,6 +513,7 @@ foreach (var id in deleteNow)
 if (refusedReasons.Count > 0 || (refusedWhy.Length > 0 && wouldNotGo.Count > 0))
 {
     var aboutRefused = "";
+    var mayBeTemplate = false;
     ElementId activeView = null;
     try { activeView = doc.ActiveView == null ? null : doc.ActiveView.Id; } catch (Exception) { activeView = null; }
     const string isActive = "it is the active view - the one in front in this model - and Revit does not "
@@ -541,17 +543,18 @@ if (refusedReasons.Count > 0 || (refusedWhy.Length > 0 && wouldNotGo.Count > 0))
         }
         catch (Exception) { what = ""; }
 
-        refusedReasons[at] = refusedId + what + ": "
-            + (activeView != null && refusedId.Equals(activeView) ? isActive + ". What Revit said: " : "") + said;
+        var isActiveView = activeView != null && refusedId.Equals(activeView);
+        if (!isActiveView && said.IndexOf("cannot be deleted", StringComparison.OrdinalIgnoreCase) >= 0)
+            mayBeTemplate = doc.IsFamilyDocument;
+        refusedReasons[at] = refusedId + what + ": " + (isActiveView ? isActive + ". What Revit said: " : "") + said;
     }
 
     // refusedReasons is empty when the count check stopped the delete.
-    var refusedIds = refusedReasons.Count > 0 ? refused : wouldNotGo;
-    if (refusedReasons.Count == 0 && activeView != null && refusedIds.Contains(activeView))
+    if (refusedReasons.Count == 0 && activeView != null && wouldNotGo.Contains(activeView))
         aboutRefused = " About " + activeView + ": " + isActive + ".";
-    if (doc.IsFamilyDocument && refusedIds.Any(refusedId => activeView == null || !refusedId.Equals(activeView)))
-        aboutRefused += " In a family, Revit does not delete what came with the family's template file; "
-            + "Heron cannot read which of these did.";
+    if (mayBeTemplate)
+        aboutRefused = " In a family, Revit does not delete what came with the family's template file. That may "
+            + "be why it said an element cannot be deleted here; Heron cannot read where an element came from.";
 
     // VERSION 6: what Revit said for each id it would not delete. The loop runs
     // only when the count check did not stop, so this never replaces its words.

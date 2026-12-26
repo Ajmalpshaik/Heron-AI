@@ -225,8 +225,8 @@ negative:
       the reference plane is deleted; 146 is in refused, and refusedWhy reads
       "Revit would not delete 1 of the 2 asked for - each id with what Revit
       said: 146 (<its category> "<its name>"): <Revit's own message>." - since
-      version 8 on one line, without "Parameter name", and followed by Revit's
-      rule for a family. The dimension is still in the family
+      version 8 on one line, without "Parameter name", and followed by what may
+      be why in a family. The dimension is still in the family
   - given: >
       VERSION 6 negative. Two plain reference planes Revit deletes, nothing
       refused
@@ -277,9 +277,10 @@ negative:
       template, which Revit refuses, and one plain reference plane drawn since
     expect: >
       the plane goes; the other is in refused, named by its category (or its
-      kind, where it has none) and name, with Revit's words, and refusedWhy
-      ends with Revit's rule for a family once - never that this element DID
-      come from the template, which is not read
+      kind, where it has none) and name, with Revit's words. Where those are
+      "cannot be deleted", refusedWhy ends once with Revit's rule for a family
+      as what MAY be why - never that this element DID come from the template,
+      which is not read
   - given: >
       VERSION 8 negative. A project; an element Revit refuses that is not a view
     expect: >
