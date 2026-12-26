@@ -45,13 +45,13 @@ Changes, Admin and Publish on, both *Ask* switches off, the add-in built from ma
 
 | ID | Result | Left |
 |---|---|---|
-| **UB1** | **PASS.** With `expectedCount` 5 it stopped and named 15; with 15 it deleted 15 and rolled back. 3,996 elements before and after, every id still there | the workshared model |
-| **UB2** | not run: no workshared model at hand | all of it |
-| **UB3** | **PASS.** 328 unused families: 659 elements would go, one refused in Revit's own words, rolled back, all there | the workshared model |
-| **UB6** | **Part.** A created wall, a changed wall type, a renamed type and a written sheet value: each said the rollback held | a move; a wall with doors; the workshared model |
-| **UB7** | **PASS.** A section, a schedule, a ceiling plan and two templates in use: 29 would go, *took it back before finishing it*, all there, the views still follow their templates. A sheet alone: 15 would go, the same | - |
-| **UB9** | **Part.** One text written on 22 sheets, as a dry run and kept with both *Ask* switches off: an ordinary change, not a view delete | a title block with a revision schedule; *Ask to Delete* on; the control |
-| **UB11** | **Part.** A mirror Revit refused, as a dry run: the reply gave Revit's words, *Element is reversed*, and the two walls; all there | the same sent to keep |
+| UB1 | **PASS.** With `expectedCount` 5 it stopped and named 15; with 15 it deleted 15 and rolled back. 3,996 elements before and after, every id still there | the workshared model |
+| UB2 | not run: no workshared model at hand | all of it |
+| UB3 | **PASS.** 328 unused families: 659 elements would go, one refused in Revit's own words, rolled back, all there | the workshared model |
+| UB6 | **PASS.** A created wall, a changed wall type, a renamed type, a written sheet value, a moved duct and a wall with a door (it named the door that goes too): each said the rollback held | the workshared model |
+| UB7 | **PASS.** A section, a schedule, a ceiling plan and two templates in use: 29 would go, *took it back before finishing it*, all there, the views still follow their templates. A sheet alone: 15 would go, the same | - |
+| UB9 | **Part.** One text written on 22 sheets, as a dry run and kept with both *Ask* switches off: an ordinary change, not a view delete | a title block with a revision schedule; *Ask to Delete* on; the control |
+| UB11 | **PASS.** A mirror of joined walls that Revit refused, as a dry run and sent to keep with both *Ask* switches off: the same reply both times, with Revit's words, *Element is reversed*, and the wall; all there | the workshared model |
 
 UB4, UB5, UB8 and UB10 were not run. **UB4 and UB5 need a person at the box.**
 
