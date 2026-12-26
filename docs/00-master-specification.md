@@ -1333,7 +1333,7 @@ Release
 > |---|---|
 > | Requirement, Architecture | the change states its intent first, and is judged against it afterwards: `tools/check-change.py` ([D-68](DECISIONS.md)) |
 > | Implementation, Review | a developer session in Claude Code, then a pull request |
-> | Build, Test | CI: [`gates.yml`](../.github/workflows/gates.yml) compiles every Revit release and runs the gates and the tests; `windows.yml` runs the installer's tests on a Windows runner |
+> | Build, Test | CI: [`gates.yml`](../.github/workflows/gates.yml) compiles every Revit release and runs the gates and the tests; `windows.yml` runs the installer's tests, and draws Heron's windows, on a Windows runner |
 > | Revit Test | `tools/batch-prove.py` against a named real model on the owner's PC — never in CI ([13 §3](13-testing-and-quality.md)) |
 > | QA, Approval | a person signs the proof ([D-30](DECISIONS.md)); what is still owed a real Revit is [NEEDS-CHECKING](NEEDS-CHECKING.md) |
 > | Release | [`release.yml`](../.github/workflows/release.yml) on a `v*` tag; unsigned so far |
