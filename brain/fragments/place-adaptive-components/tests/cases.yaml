@@ -15,5 +15,17 @@ negative:
     expect: >
       refused as not an adaptive family; nothing placed
 
+  # VERSION 2 (row 5b-2341). NOT RUN.
+  - given: >
+      a two-point adaptive family and two groups, the first on ordinary points,
+      the second with a point beyond what Revit takes -
+      pointsMm "0,0,0; 3000,0,0 | 0,0,0; 100000000000,0,0"
+    expect: >
+      if Revit refuses the second group: placed 1, the report says group 2 of 2
+      was refused with Revit's own reason, and the model holds exactly ONE more
+      instance of the family than before - select all instances and count. On
+      version 1 it held two. If Revit takes the far point after all, another
+      point it refuses has to be found first - this case then proves nothing
+
 second_route:
   - Revit's placement of the same family, clicking the same points

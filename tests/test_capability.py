@@ -22,6 +22,7 @@ WHAT IT PROVES - and the first two are the build order's own acceptance test
 
 import os
 import shutil
+import sqlite3
 import sys
 import tempfile
 
@@ -301,6 +302,54 @@ def main():
                   "then version 2, then the card with no version, and the "
                   "DRAFT last whatever its version - trust first (%s)"
                   % ", ".join(order))
+
+            print()
+            print("8b. The cards are read once for a call, not once a capability")
+            # heron_capabilities asked for every capability and each ask walked
+            # every card: 42 of its 45 seconds on the owner's PC.
+            walks, walk = [], SEARCH._disk_signature
+
+            def counted(root=None):
+                walks.append(1)
+                return walk(root)
+
+            SEARCH._disk_signature = counted
+            try:
+                one_call = SCOPE.open_scope(SCOPE.GLOBAL)
+                try:
+                    names = sorted(set(r["capability"] for r in one_call.fragments()))[:25]
+                    found = [CAP.resolve(one_call, n) for n in names]
+                finally:
+                    one_call.close()
+                check(len(found) == 25 and all(found) and len(walks) == 1,
+                      "25 capabilities asked for in one call: the cards walked %d time(s)" % len(walks))
+                next_call = SCOPE.open_scope(SCOPE.GLOBAL)
+                try:
+                    CAP.resolve(next_call, names[0])
+                finally:
+                    next_call.close()
+                check(len(walks) == 2, "and the next call reads them again (%d)" % len(walks))
+            finally:
+                SEARCH._disk_signature = walk
+
+            print()
+            print("8c. A lookup with nothing new to write waits for no writer (#2181)")
+            CAP.rebuild(store)
+            writer = sqlite3.connect(store.path, timeout=1)
+            waiting = SCOPE.open_scope(SCOPE.GLOBAL)
+            try:
+                waiting.db.execute("PRAGMA busy_timeout = 200")
+                writer.execute("BEGIN IMMEDIATE")
+                try:
+                    said = "%d capabilities" % CAP.rebuild(waiting)
+                except sqlite3.OperationalError as why:
+                    said = str(why)
+                check(said.endswith("capabilities"),
+                      "opened and answered while another program is writing: %s" % said)
+            finally:
+                writer.rollback()
+                writer.close()
+                waiting.close()
 
             print()
             print("9. The revit_ doors choose the provider resolve chooses "

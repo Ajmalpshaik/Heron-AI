@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-ELE-010
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,11 @@ semantic-identity: "place this adaptive component on these points, or on the nod
 kind: action
 domain: revit.geometry
 capability: PLACE_ADAPTIVE_COMPONENTS
-version: 1
+# Version 2 (2026-12-26, row 5b-2341) changed impl/: an instance Revit refuses
+# half-way - made, then a point it would not take - is rolled back alone. It
+# used to stay in the model, in no count and with no id. The line names the
+# group and gives Revit's own reason.
+version: 2
 source: OFFICIAL
 risk: MODIFY
 
@@ -77,6 +81,12 @@ contract:
       type: string
     - name: findings
       type: IList<string>
+
+proof-held: >
+  the proof below is version 1's and is kept as the record. Version 2 moved the
+  C#: an instance Revit refuses half-way is rolled back alone. It is DRAFT until
+  version 1's cases and the refused one in tests/cases.yaml are run in Revit on
+  version 2 (row 5b-2341, D-30).
 
 proof:
   date: '2026-11-02'

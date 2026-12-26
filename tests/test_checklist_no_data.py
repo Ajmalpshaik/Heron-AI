@@ -31,6 +31,11 @@ WHAT IT PROVES
      whose coverage output is not text is listed as one that could not be read.
   5. NO DATA IS NEVER A CHANGE: against the last run it is NOT COMPARED, never
      FIXED or NEW.
+  6. THE STARTER'S OWN CHECKS: "no room is left unplaced" is NO DATA while the
+     card says it could not read a room or a file, a fault it did find stays a
+     FAIL, and a card that gives no such output is judged as before.
+  7. A TOOL THAT DECLINED - a word it does not know, a sheet set that is not
+     there - left its counts at 0: NO DATA in its own words, never a pass on 0.
 
 Each section runs inside its own guard and reads the answer through .get, so
 on the code from before D-165 every check fails by name rather than one
@@ -270,10 +275,65 @@ def history(home):
           "a state this Heron does not know is not compared either - only PASS and FAIL are")
 
 
+def starter_not_read():
+    print("6. the starter's checks when the card says something was not read")
+    checks = [dict(c, **dict(zip(("output", "op", "target"), Q.parse_rule(c["rule"]))))
+              for c in Q.starter()["checks"]]
+    rooms = [c for c in checks if c["capability"] == "SELECT_UNENCLOSED_ROOMS"]
+    files = [c for c in checks if c["capability"] == "REPORT_EXTERNAL_REFERENCES"]
+    check(len(rooms) == 3 and len(files) == 2, "the starter's five checks are the ones judged here")
+    none = {"elements": "0 item(s)", "unplaced": "0 item(s)", "unenclosed": "0 item(s)",
+            "roomsChecked": "12", "unloaded": "0 item(s)", "unresolved": "0 item(s)"}
+
+    def states(over, which=checks):
+        return [Q.judge(1, c, {"ran": True, "provides": dict(none, **over)})["state"] for c in which]
+
+    check(states({}) == ["pass"] * 5, "a card with no such output is judged as before")
+    check(states({"notRead": "0 item(s)", "stateNotRead": "0"}) == ["pass"] * 5, "nothing unread: each passes")
+    got = states({"notRead": "2 item(s) [7, 8]", "stateNotRead": "2"})
+    check(got == ["missing"] * 5, "two not read: NO DATA on all five - found %s" % got)
+    check(states({"notRead": "2 item(s) [a, b]", "stateNotRead": "0"}, files) == ["pass"] * 2,
+          "a file whose path alone could not be read still has its state judged")
+    row = Q.judge(1, rooms[0], {"ran": True, "provides": dict(none, notRead="2 item(s) [7, 8]")})
+    check("2 element(s) had no data to check ('notRead')" in row["why"]
+          and row["coverageShown"] == "2 element(s) with no data", "and the row says how many")
+    row = Q.judge(1, rooms[0], {"ran": True, "provides": dict(none, unplaced="1 item(s) [9]",
+                                                              notRead="2 item(s) [7, 8]")})
+    check(row["state"] == "fail", "a room that is unplaced stays a FAIL beside two not read")
+    other = dict(rooms[0], output="roomsChecked", op=">=", target=1)
+    row = Q.judge(1, other, {"ran": True, "provides": dict(none, notRead="2 item(s) [7, 8]")})
+    check(row["state"] == "pass", "a rule on how many were looked at is not held back by it")
+    own = dict(rooms[0], missing="roomsNotRead")
+    row = Q.judge(1, own, {"ran": True, "provides": dict(none, roomsNotRead="0", notRead="2 item(s) [7, 8]")})
+    check(row["state"] == "pass", "a check that names its own `missing` output keeps it")
+
+
+def declined():
+    print("7. a tool that declined is never 'none found'")
+    one = {"sentence": "no sheet of the set is empty", "capability": "CHECK_SHEET_SETS_BY_PARAMETER",
+           "values": [], "output": "empty", "op": "==", "target": 0}
+
+    def judged(check_, refusals=("refused",), **provides):
+        return Q.judge(1, check_, {"ran": True, "provides": provides, "refusals": list(refusals)})
+
+    said = "No sheet or view has a parameter called 'Sheet Sett'."
+    row = judged(one, empty="0 item(s)", refused=said)
+    check(row["state"] == "missing" and said in row["why"], "0 beside a refusal is NO DATA, saying it")
+    row = judged(dict(one, op=">=", target=1), empty="0", refused=said)
+    check(row["state"] == "missing", "and a 0 that would fail the rule is not a FAIL either")
+    row = judged(one, empty="3 item(s) [1, 2, 3]", refused=said)
+    check(row["state"] == "fail" and said in row["why"], "a fault found stays a FAIL, and says it too")
+    for nothing in ("", "  ", "(null)", None, "0 item(s)", "2 item(s) [a, b]", "0"):
+        row = judged(one, empty="0", refused=nothing)
+        check(row["state"] == "pass", "%r is no refusal in words" % (nothing,))
+    row = judged(one, refusals=(), empty="0", findings=said)
+    check(row["state"] == "pass", "and only an output the server names as a refusal is read as one")
+
+
 def main():
     home = tempfile.mkdtemp(prefix="heron-nodata-")
     try:
-        for part in (all_data, some_missing, all_missing):
+        for part in (all_data, some_missing, all_missing, starter_not_read, declined):
             try:
                 part()
             except Exception as why:                 # noqa: BLE001 - one failure, not a traceback

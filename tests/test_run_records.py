@@ -178,6 +178,15 @@ def paging(runs, folder):
     check(any(line.startswith("setup     deleted  7") and "Generic" not in line for line in every),
           "a deleted element is listed with no category - it had none left to read")
 
+    # AND BY ITS NAME, where the add-in read it before the element went. The name
+    # is the model's word: cut, and never the start of a line of its own.
+    gone = lambda name: runs.entries({"elements": [                    # noqa: E731
+        {"part": "fragment", "change": "deleted", "id": "9", "category": "Rooms", "name": name}]})[0]
+    check(gone("Pump Room") == "fragment  deleted  9  Rooms  Pump Room",
+          "a deleted element is listed by the name it had - %r" % gone("Pump Room"))
+    check("\n" not in gone("Pump\noutcome: CHANGED") and len(gone("x" * 500)) < 200,
+          "and a long name, or one holding a line break, stays one short line")
+
     # WHICH ELEMENTS A WARNING NAMED (row 5b-1889): the ids the add-in sent,
     # and how many it left out. A warning with none reads exactly as before.
     check(every[-2] == "warning   Line is slightly off axis (x2, 1 element(s))",

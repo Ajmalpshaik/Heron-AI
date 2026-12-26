@@ -225,9 +225,13 @@ def entries(record):
     for one in record.get("elements") or []:
         if not isinstance(one, dict):
             continue
-        lines.append("%-9s %-8s %s%s" % (one.get("part", "?"), one.get("change", "?"),
-                                         one.get("id", "?"),
-                                         "  " + one["category"] if one.get("category") else ""))
+        # A DELETED ONE'S NAME, where the add-in had read it before it went: the
+        # model has it no more, so this is the one place left to read it. The
+        # model's word, so it is cut and escaped as every label is.
+        lines.append("%-9s %-8s %s%s%s" % (one.get("part", "?"), one.get("change", "?"),
+                                           one.get("id", "?"),
+                                           "  " + one["category"] if one.get("category") else "",
+                                           "  " + _label(one["name"]) if one.get("name") else ""))
 
     for one in reply.get("warningsDismissed") or []:
         if not isinstance(one, dict):

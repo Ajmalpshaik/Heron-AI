@@ -187,7 +187,7 @@ purpose: |
 
   STAGE 6 - ISSUED, AND VERIFIED
   10. THE ISSUED TICK, only when the modeller says the issue has gone out.
-      -> SELECT_BY_PARAMETER_VALUE (PROVEN) on the Revisions category, by
+      -> SELECT_BY_PARAMETER_VALUE (DRAFT) on the Revisions category, by
          Revision Sequence, finds the ONE revision; then
       -> EDIT_REVISION (PROVEN) with issueState=issue and every other field
          left empty, expect_from naming that find. It locks the revision;

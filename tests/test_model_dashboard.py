@@ -409,6 +409,49 @@ def test_duplicate_marks_board_keeps_only_marks_shared():
     assert not [r for r in other["look"] if r["key"].startswith("duplicates:")]
 
 
+LEFT_OUT = [{"name": "Flex Ducts", "instances": 19}, {"name": "Doors", "instances": 2}]
+COMPLETE = {"parameters": ["Mark"], "rows": [
+    {"category": "Ducts", "parameter": "Mark", "populated": 600, "empty": 0, "absent": 0,
+     "doubled": 0, "emptyIds": []},
+    {"category": "Flex Ducts", "parameter": "Mark", "populated": 85, "empty": 0, "absent": 0,
+     "doubled": 0, "emptyIds": []}]}
+
+
+def test_elements_with_no_extent_are_never_counted_as_checked():
+    # The read's version 6 names what Revit gives no extent, and that it is in
+    # no other number (issue #2150). The board said "none found" over them.
+    got = built(noLevel=0, noExtent=LEFT_OUT, fill=COMPLETE)
+    level = row(got, "no-level")
+    assert level["state"] != "ok" and "Flex Ducts 19" in level["why"], level
+    empty = row(got, "fill:Mark")
+    assert empty["state"] != "ok" and "21 elements" in empty["why"], empty
+    kept = dict((r["category"], r) for r in got["fill"]["parameters"][0]["rows"])
+    assert kept["Ducts"]["state"] == "ok" and kept["Flex Ducts"]["state"] != "ok", kept
+    assert "21 more with no extent" in tile(got, "elements")["note"]
+    assert any("Flex Ducts 19, Doors 2" in n for n in got["notRead"]), got["notRead"]
+    assert "Not read: elements: 21 elements" in got["said"], got["said"]
+    marks = D.dashboard(sample(breakdowns=MARKS, noExtent=[
+        {"name": "Windows", "instances": 4}]), board_key="marks")["dashboard"]
+    windows = row(marks, "duplicates:marks-windows")
+    assert windows["state"] != "ok" and "Windows 4" in windows["why"], windows
+    # A count above nought keeps its number and says the rest.
+    some = row(built(noExtent=LEFT_OUT), "no-level")
+    assert some["state"] == "look" and some["count"] == 10 and "Flex Ducts 19" in some["why"]
+    # The read's own "could not be read" caveat is the same hole.
+    short = row(built(noLevel=0, notRead=["elements: 3 element(s) could not be read"]), "no-level")
+    assert short["state"] != "ok" and "3 element(s) could not be read" in short["why"], short
+
+
+def test_no_word_of_extent_where_the_read_gave_none():
+    # An older read has no such list, [] says there are none, null is not read.
+    before = built(noLevel=0, fill=COMPLETE)
+    assert row(before, "no-level")["state"] == "ok" and before["notRead"] == []
+    for told in ([], None):
+        got = built(noLevel=0, fill=COMPLETE, noExtent=told)
+        assert got["look"] == before["look"] and got["tiles"] == before["tiles"]
+        assert got["notRead"] == [] and got["fill"] == before["fill"]
+
+
 def test_imports_only_the_standard_library():
     allowed = set(getattr(sys, "stdlib_module_names", ())) or {"json"}
     tree = ast.parse(open(os.path.join(ROOT, "brain", "heron_model_dashboard.py")).read())

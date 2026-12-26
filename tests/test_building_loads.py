@@ -602,6 +602,46 @@ def test_5b333_the_chat_answer_names_every_space_not_calculated():
     assert "openings of 25.00 m2 are larger than the 20.00 m2 face" in said, said   # both reasons
 
 
+def _renamed(d, number, name):
+    d["spaces"][0].update(number=number, name=name)
+    return d
+
+
+def test_the_number_is_printed_once_beside_revits_own_name():
+    # Revit's own Name of a Space ends with its number, and the read keeps it
+    # so: "101 Plant Room 2 101" is what every line said until 2026-12-26.
+    # the take-off's own lines, and the element nobody found anything beyond
+    unplaced = _renamed(copy(), "101", "Plant Room 2 101")
+    unplaced["spaces"][0]["placed"] = False
+    said = " ".join(f["text"] for f in T.qa(T.read(unplaced)))
+    assert "Space 101 Plant Room 2 is not placed" in said, said
+    open_end = _renamed(copy(), "101", "Plant Room 2 101")
+    open_end["spaces"][0]["faces"][1]["beyond"] = "unknown"
+    asked = T.unknowns(T.read(open_end))
+    assert [e["spaces"] for e in asked.values()] == [["101 Plant Room 2"]], asked
+    # the summary: the name once, and its own "Space ...: " still taken off
+    refused = _renamed(copy(), "101", "Plant Room 2 101")
+    refused["spaces"][0]["faces"][0]["openings"][0]["area_m2"] = 14.0
+    said = B.summary_text(B.run(T.read(refused), PROJECT, {"Office": OFFICE}))
+    line = [w for w in said.splitlines() if w.startswith("Refused - ")]
+    assert line and line[0].startswith("Refused - 101 Plant Room 2: "), said
+    assert "Plant Room 2 101" not in said and line[0].count("101") == 1, line
+    # what was written, read back, and an air system's Spaces
+    back = B.read_back([("1", "u1", "Design Cooling Load", "0.00 W", "0.00 W")],
+                       _renamed(copy(), "101", "Plant Room 2 101"))
+    assert back[0]["space"] == "101 Plant Room 2", back
+    import heron_loads_systems as S
+    assert S._label({"id": 1, "number": "101", "name": "Plant Room 2 101"}) == "101 Plant Room 2"
+    assert S._label({"id": 7, "number": "", "name": ""}) == "7"
+    assert T.space_label({"number": "101", "name": "Plant Room 2 101"}) == "101 Plant Room 2"
+    assert T.space_label({"number": "1", "name": "Office 01"}) == "1 Office 01"
+    assert T.space_label({"number": "101", "name": "101"}) == "101"
+    assert T.space_label({"number": "", "name": "Store"}) == "Store"
+    assert T.space_label({"number": None, "name": None}) == ""
+    # AND NOBODY'S SAVED PROFILE MOVES: the key is read from Revit's own name
+    assert B.profile_key({"name": "Plant Room 2 101", "number": "101"}) == "Plant Room 2"
+
+
 # --- the seam and the tool (Task 5) - through heron_brain, which needs no MCP SDK
 
 def _brain():
