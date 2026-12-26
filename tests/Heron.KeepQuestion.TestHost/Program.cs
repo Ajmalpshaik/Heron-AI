@@ -44,8 +44,88 @@ namespace Heron.KeepQuestion.TestHost
             if (!condition) Failures.Add(what);
         }
 
+        /// <summary>
+        /// Row 5b-2376: the chat was told NOTHING IS DELETED while a delete the
+        /// modeller had said yes to was still being kept.
+        /// </summary>
+        private static void WhatACallerIsTold()
+        {
+            Console.WriteLine("0. what a caller that stops waiting is told (row 5b-2376)");
+            var wait = new HeronPersonWait();
+            Check(wait.Now == HeronPersonWait.Reply.StillRunning, "a job nobody was asked about is still running");
+
+            wait.DeleteBoxUp();
+            Check(wait.Now == HeronPersonWait.Reply.DeleteBox, "the delete box is up");
+            wait.Answered(true);
+            Check(wait.Now == HeronPersonWait.Reply.DeleteAnswered,
+                  "Delete pressed in time: a yes being carried out - the box is no longer open");
+            wait.KeepBoxUp();
+            Check(wait.Now == HeronPersonWait.Reply.KeepBox,
+                  "and a Keep or Discard box after that Delete is the box that is open");
+            wait.Answered(true);
+            Check(wait.Now == HeronPersonWait.Reply.KeepAnswered, "Keep pressed: that yes is being carried out");
+
+            foreach (var up in new Action<HeronPersonWait>[]
+                     { w => w.DeleteBoxUp(), w => w.CloseBoxUp(), w => w.KeepBoxUp() })
+            {
+                var no = new HeronPersonWait();
+                up(no);
+                no.Answered(false);
+                Check(no.Now == HeronPersonWait.Reply.StillRunning,
+                      "a box answered no, too late or not at all leaves a job that is still running");
+            }
+
+            var close = new HeronPersonWait();
+            close.CloseBoxUp();
+            Check(close.Now == HeronPersonWait.Reply.CloseBox, "the close box is up");
+            close.Answered(true);
+            Check(close.Now == HeronPersonWait.Reply.CloseAnswered,
+                  "Close without saving pressed in time: a yes being carried out");
+
+            var click = new HeronPersonWait();
+            click.ClickAwaited();
+            Check(click.Now == HeronPersonWait.Reply.Click, "Revit's pick is waited for");
+            click.KeepBoxUp();
+            Check(click.Now == HeronPersonWait.Reply.KeepBox, "and a box after it is what is open");
+            var none = new HeronPersonWait();
+            none.Answered(true);
+            Check(none.Now == HeronPersonWait.Reply.StillRunning, "a yes with no box up is no box's yes");
+
+            foreach (HeronPersonWait.Reply reply in Enum.GetValues(typeof(HeronPersonWait.Reply)))
+            {
+                var said = HeronPersonWait.Words(reply, "60");
+                if (reply == HeronPersonWait.Reply.Click || reply == HeronPersonWait.Reply.KeepBox)
+                {
+                    Check(said == null, reply + ": its words are the dispatcher's");
+                    continue;
+                }
+                Check(!string.IsNullOrEmpty(said), reply + ": has words");
+                Check((said.IndexOf("NOTHING IS DELETED", StringComparison.OrdinalIgnoreCase) >= 0)
+                          == (reply == HeronPersonWait.Reply.DeleteBox),
+                      reply + ": nothing is deleted is said of an open delete box and of nothing else");
+                Check((said.IndexOf("NOTHING IS CLOSED", StringComparison.OrdinalIgnoreCase) >= 0)
+                          == (reply == HeronPersonWait.Reply.CloseBox),
+                      reply + ": nothing is closed is said of an open close box and of nothing else");
+                var yes = reply == HeronPersonWait.Reply.DeleteAnswered
+                       || reply == HeronPersonWait.Reply.CloseAnswered
+                       || reply == HeronPersonWait.Reply.KeepAnswered;
+                Check(said.Contains("NOT KNOWN YET whether") == yes,
+                      reply + ": a yes being carried out says how it ended is not known - never that it is done");
+                if (yes || reply == HeronPersonWait.Reply.StillRunning)
+                    Check(said.IndexOf("do not repeat the request", StringComparison.OrdinalIgnoreCase) >= 0
+                              && !said.Contains("ask again"),
+                          reply + ": it is not to be asked again");
+            }
+            Check(HeronPersonWait.Words(HeronPersonWait.Reply.StillRunning, "60")
+                      == "Revit started the request but has not finished within 60 seconds. "
+                       + "It is still working; do not repeat the request.",
+                  "a job with no box says what it always said");
+            Console.WriteLine();
+        }
+
         private static int Main()
         {
+            WhatACallerIsTold();
             Console.WriteLine("1. one box, two doors");
             Check(HeronKeepQuestion.Title.Length > 0, "it has a title");
             Check(HeronKeepQuestion.Headline("CREATE_LEVEL", false) == "Keep what Heron just did?",

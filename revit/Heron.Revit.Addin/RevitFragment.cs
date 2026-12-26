@@ -2391,6 +2391,10 @@ namespace Heron.Revit.Addin
                 result = TaskDialogResult.Cancel;
             }
 
+            // The box is gone, whatever was pressed (row 5b-2376).
+            RevitDispatcher.ModellerAnswered(result == TaskDialogResult.CommandLink1
+                || (offerRest && result == TaskDialogResult.CommandLink3));
+
             if (isolatedIn != null)
             {
                 InItsOwnTransaction(target, "Heron: stop showing the change",
@@ -6819,7 +6823,7 @@ namespace Heron.Revit.Addin
 
         /// <summary>
         /// THE SHEET TEXT NAMES BY ITS NUMBER, or null - row 5b-2015. Three
-        /// sheets of 4355-BHVD-3D-60P00-BL003A are all called "Unnamed", so on
+        /// sheets of a real model are all called "Unnamed", so on
         /// Revit 2020, 2026-11-24, a name could not tell them apart and the
         /// refusal offered "DrawingSheet: Unnamed" three times. A sheet number
         /// is unique in a model, so it is what names a sheet: "A101", "Sheet
