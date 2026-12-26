@@ -117,8 +117,8 @@ write = between(cs, "set.SetElementIds(next)", "if (refused.Length > 0) findings
 check("changed = 0;" in write and "ex.Message" in write,
       "11. a write Revit refuses changed nothing, and gives Revit's words")
 check(in_order(cs, "made.Start()", "SelectionFilterElement.Create(doc, wanted)", "set.SetElementIds(ids)",
-               "made.Commit()", "made.RollBack()"),
-      "12. a create whose contents are refused leaves no empty set")
+               "made.Commit()", "made.RollBack()", "set = null;"),
+      "12. a create whose contents are refused leaves no empty set, and names none")
 
 print("RENAME_WORKSET - the name is read back (#2121)")
 cs = code("rename-workset")

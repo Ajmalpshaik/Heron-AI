@@ -127,6 +127,7 @@ if (refused.Length == 0 && operation == "create")
     catch (Exception ex)
     {
         if (made.HasStarted() && !made.HasEnded()) made.RollBack();
+        set = null;   // rolled back, so it names nothing
         refused = "Revit refused to create the set '" + wanted + "': " + ex.Message;
     }
     finally { made.Dispose(); }
