@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-VIE-013
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -46,7 +46,13 @@ capability: REPORT_VIEW_FILTERS
 # give is counted in `skippedViews`, and the empty answer says so instead of
 # "No view in this model has a filter on it." Its C# moved, so it stays DRAFT
 # until NEEDS-CHECKING Group PK runs (D-30).
-version: 6
+# VERSION 7 (2026-12-24, row 5b-2356): `viewName` takes a VIEW TEMPLATE by its
+# name as well. Version 6 said "No view called" of one, so the filters of a
+# template no view follows could not be read. What a filter catches is not
+# counted there - a template draws nothing - and the heading says how many views
+# follow it and whether its filters reach them. A view is answered as before.
+# Its C# moved, so DRAFT until it is run (D-30).
+version: 7
 source: OFFICIAL
 risk: READ
 
@@ -57,7 +63,8 @@ purpose: >
   **Name a view and its whole Filters tab comes back** (version 2, 2026-09-28,
   FRAGMENT-ISSUES 5b-248). `viewName` takes a view as the Project Browser shows
   it or as Heron prints it (`FloorPlan: Level 1`), several separated by
-  semicolons, or `*` for every view carrying a filter. For each filter on it,
+  semicolons, or `*` for every view carrying a filter - and, since version 7, a
+  view template by its name. For each filter on it,
   `filterSettings` reads back the row of Visibility/Graphics: Enable Filter,
   Visibility, projection lines (pattern, colour, weight), surface foreground and
   background patterns (pattern, colour, Visible tick), transparency, cut lines,
@@ -99,8 +106,8 @@ contract:
   needs:
     - name: doc
       type: Document
-    # A view, several separated by semicolons, or * - or BLANK for the
-    # project-wide report alone.
+    # A view or a view template, several separated by semicolons, or * for
+    # every real view - or BLANK for the project-wide report alone.
     - name: viewName
       type: string
       source: request
@@ -183,6 +190,12 @@ contract:
       # carried; it changes the sentence only on the empty answer.
       role: accounting
       type: int
+
+proof-held: >
+  the proof below is version 6's and is kept as the record. Version 7 also reads
+  a view template named in `viewName`, so its C# moved. It is DRAFT until a view
+  template, a view and a name that is neither are each read in Revit -
+  FRAGMENT-ISSUES row 5b-2356 (D-30).
 
 proof:
   date: '2026-11-26'

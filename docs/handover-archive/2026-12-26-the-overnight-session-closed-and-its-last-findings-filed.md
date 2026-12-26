@@ -37,6 +37,7 @@ None of the fourteen has a register row yet; each issue says so.
 **TO DO**
 
 1. The owner's five questions on [#2135](https://github.com/Ajmalpshaik/Heron-AI/issues/2135).
-2. On the owner's PC: the Heron folder brought up to date and the add-in installed again, then
+2. On the owner's PC: the Heron folder brought up to date. The add-in there already has the repair, by
+   [the other note of this day](2026-12-26-folder-updated-add-in-installed-one-gap-recorded.md). Then
    [#2137](https://github.com/Ajmalpshaik/Heron-AI/issues/2137) - the other five tools run once each with the value left out.
 3. The Revit runs, [#2128](https://github.com/Ajmalpshaik/Heron-AI/issues/2128) first: it holds what could have lost work.

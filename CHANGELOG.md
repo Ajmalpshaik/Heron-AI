@@ -21,6 +21,13 @@ DRAFT again until it is proved again; it still runs in a chat, saying DRAFT
 ([D-249](docs/decisions/D-249.md)). What was found and not repaired is in rows 5b-2328 to 5b-2352, each with
 its issue.
 
+### View filters and colours (2026-12-24, not run in Revit yet)
+
+- **Report View Filters** reads a view template by its name, and says how many views follow it.
+- **Report Category Overrides** names the colours that act on a linked model. It used to say nothing was
+  overridden.
+- **The Companion page's Load button** for filters said every view had none. It loads them now.
+
 ### Work that could have been lost or put in the wrong place
 
 - **Compare Models** could close a model somebody had open, without saving it; an open file is now compared
