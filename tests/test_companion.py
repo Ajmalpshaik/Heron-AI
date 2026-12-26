@@ -1001,7 +1001,7 @@ def test_tables():
     check("if still is not None and not still():" in server
           and 'if v["name"] in taken]' in server,
           "a card the chat replaced while Apply waited is refused; a typo never becomes a row")
-    check("if pinned.check(reply):" in server and "missing = [" in server,
+    check("if pinned.check(reply):" in server and "missing = _missing_values(folder, values)" in offer,
           "a table read from another model is never opened; a card lacking an input is never offered")
 
 
