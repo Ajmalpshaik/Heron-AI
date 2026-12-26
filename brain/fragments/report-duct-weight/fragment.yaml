@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-SYS-030
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,9 +9,14 @@ semantic-identity: "how many kilos of sheet metal is in this ductwork"
 kind: action
 domain: revit.mep
 capability: REPORT_DUCT_WEIGHT
-version: 1
+version: 2
 source: OFFICIAL
 risk: READ
+
+# VERSION 2 (2026-12-26) - FLEX DUCT IS NOT WEIGHED AS SHEET METAL. It has a
+# diameter and a length, so it was given a gauge and a weight in steel. It is
+# now listed in `flexDuct` with no area and no weight. FRAGMENT-ISSUES row
+# 5b-2340, issue #2122.
 
 purpose: >
   Turns ductwork into a sheet-metal weight: the developed sheet area of each
@@ -117,6 +122,17 @@ contract:
       # How many had their sheet area worked out. A work counter.
       role: accounting
       type: int
+    - name: flexDuct
+      # Flex duct among what was handed in. It is not sheet metal, so it has no
+      # area, no band and no weight here - left out and said, never weighed.
+      role: accounting
+      type: IList<ElementId>
+
+proof-held: >
+  the proof below is version 1's and is kept as the record. Version 2 moved the
+  C#: flex duct is listed in `flexDuct` and never weighed. It is DRAFT until
+  version 1's cases, and one with a flex duct among rigid ones, are run in Revit
+  on version 2 - FRAGMENT-ISSUES row 5b-2340, issue #2122 (D-30).
 
 proof:
   date: '2026-09-08'

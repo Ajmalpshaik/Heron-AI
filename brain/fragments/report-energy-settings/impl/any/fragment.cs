@@ -1,5 +1,5 @@
 // NOT STANDALONE. Assumes `doc` is in scope; leaves `energySettings`,
-// `energyModelExists`, `settingsRead` and `findings` behind.
+// `energyModelExists`, `settingsRead`, `notRead` and `findings` behind.
 //
 // READS ONLY. No transaction is opened and nothing is set.
 //
@@ -19,6 +19,9 @@
 // for it. The glazing percentage is printed as a percent, its form asked of
 // Revit's own range check (see SET_ENERGY_SETTINGS).
 //
+// A COUNT THAT FAILED IS "not read", NEVER 0, and a failed look for the energy
+// analytical model is not "holds none" (version 2). `notRead` names each.
+//
 // NOT READ, and the answer says so: the location (REPORT_LOCATION reads it),
 // the building operating schedule, HVAC system, outdoor
 // air and the shade / sill / skylight targets (obsolete in Revit 2027).
@@ -27,6 +30,7 @@ var findings = new List<string>();
 var energySettings = "";
 var energyModelExists = false;
 var settingsRead = 0;
+var notRead = new List<string>();
 var culture = System.Globalization.CultureInfo.InvariantCulture;
 
 Func<double, string> mm = feet => Math.Round(feet * 304.8, 2).ToString("0.##", culture) + " mm";
@@ -95,20 +99,29 @@ else
         findings.Add(doc.Title + " has no Energy Settings.");
 
     EnergyAnalysisDetailModel main = null;
+    var mainFailed = false;
     try { main = EnergyAnalysisDetailModel.GetMainEnergyAnalysisDetailModel(doc); }
-    catch (Exception ex) { findings.Add("Revit would not say whether there is an energy analytical model: " + ex.Message); }
+    catch (Exception ex) { mainFailed = true; notRead.Add("the energy analytical model"); findings.Add("Revit would not say whether there is an energy analytical model: " + ex.Message); }
     if (main != null)
     {
         energyModelExists = true;
-        int spaces = 0, surfaces = 0, openings = 0;
-        try { spaces = main.GetAnalyticalSpaces().Count; } catch (Exception) { }
-        try { surfaces = main.GetAnalyticalSurfaces().Count; } catch (Exception) { }
-        try { openings = main.GetAnalyticalOpenings().Count; } catch (Exception) { }
+        Func<string, Func<int>, string> counted = (what, count) =>
+        {
+            try { return count().ToString(culture) + " " + what; }
+            catch (Exception ex)
+            {
+                notRead.Add("how many " + what + ": " + ex.Message);
+                return what + " NOT READ";
+            }
+        };
+        var spaces = counted("analytical space(s)", () => main.GetAnalyticalSpaces().Count);
+        var surfaces = counted("surface(s)", () => main.GetAnalyticalSurfaces().Count);
+        var openings = counted("opening(s)", () => main.GetAnalyticalOpenings().Count);
         findings.Add("This model holds an energy analytical model (id " + main.Id + ", " + words(main.Tier) + "): "
-            + spaces + " analytical space(s), " + surfaces + " surface(s), " + openings + " opening(s). It was made with "
+            + spaces + ", " + surfaces + ", " + openings + ". It was made with "
             + "the settings of its day - a later change to Energy Settings does not rebuild it.");
     }
-    else
+    else if (!mainFailed)
         findings.Add("This model holds no energy analytical model (Analyze > Create Energy Model has not been run, or "
             + "it was removed).");
 }

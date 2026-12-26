@@ -26,6 +26,11 @@ positive:
       shape was guessed, and that guess is where this goes wrong
 
 negative:
+  - given: a flex duct among rigid ducts, bands and thickness supplied (version 2)
+    expect: >
+      its id in `flexDuct`, and in none of `weights`, `sheetAreas` or `bandUsed`.
+      A weight for it is a length of flexible duct priced as steel
+
   - given: an OVAL duct, which carries width, height AND diameter
     expect: >
       an oval perimeter, not a round one. If the area comes out as pi x

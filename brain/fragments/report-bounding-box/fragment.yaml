@@ -71,9 +71,17 @@ contract:
       type: Document
     - name: elements
       type: IList<Element>
+    # How many elements are listed one by one. Left out, or 0, it is 50 -
+    # `findings` says how many more were measured, and the combined size always
+    # covers every one of them.
+    # HISTORY. 2026-12-26, issue #2183: optional. The C# always read 0 as 50;
+    # the card did not say it could be left out, so a call without it was
+    # refused before Revit was asked.
     - name: maxRows
       type: int
       source: request
+      optional: true
+      absent: '50'
   provides:
     - name: findings
       type: IList<string>

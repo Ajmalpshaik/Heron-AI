@@ -1,6 +1,6 @@
 // NOT STANDALONE. Assumes `elements` and `doc` are in scope, and leaves
-// `constrainedBy`, `lockedTo`, `unconstrained`, `constraintsScanned` and
-// `unresolvedConstraints` behind.
+// `constrainedBy`, `lockedTo`, `unconstrained`, `constraintsScanned`,
+// `unresolvedConstraints` and `notADimension` behind.
 //
 // VERSION 2 (2026-11-24, D-64, row 5b-1909, work-note item WN-7 of issue
 // #1005) - A CONSTRAINT THAT WILL NOT SAY WHAT IT HOLDS IS COUNTED. Version 1
@@ -17,6 +17,13 @@
 // entry(ies)" - an echo of the input, never empty, and D-30's empty leg could
 // not be shown. The lists are built as before and only the ones with anything
 // in them are handed back; a free element is in `unconstrained`, as it was.
+//
+// VERSION 4 (2026-12-26, row 5b-2340, issue #2122) - A CONSTRAINT THAT IS NOT A
+// DIMENSION IS COUNTED. This reads what a constraint holds off a dimension's
+// references. One of any other kind was scanned and passed over without a word,
+// so an element it holds could be listed in `unconstrained`. `notADimension`
+// carries the count. And a constraint ONE of whose references would not read is
+// now in `unresolvedConstraints` too, beside the ones with no references at all.
 //
 // READ ONLY. Opens no transaction and unlocks nothing - see the last note.
 //
@@ -47,6 +54,8 @@ var unconstrained = new List<ElementId>();
 int constraintsScanned = 0;
 // VERSION 2 (D-64): constraints whose references Revit would not give.
 var unresolvedConstraints = 0;
+// VERSION 4: constraints of a kind this does not read.
+var notADimension = 0;
 
 var wanted = new HashSet<ElementId>();
 foreach (var element in elements)
@@ -68,13 +77,14 @@ foreach (var constraint in new FilteredElementCollector(doc)
     // Both a locked dimension and an alignment are a Dimension underneath, so
     // one cast covers the pair.
     var dimension = constraint as Dimension;
-    if (dimension == null) continue;
+    if (dimension == null) { notADimension++; continue; }
 
     ReferenceArray references = null;
     try { references = dimension.References; } catch { }
     if (references == null) { unresolvedConstraints++; continue; }
 
     var touched = new List<ElementId>();
+    var oneFailed = false;
     foreach (Reference reference in references)
     {
         if (reference == null) continue;
@@ -83,8 +93,9 @@ foreach (var constraint in new FilteredElementCollector(doc)
             var id = reference.ElementId;
             if (id != ElementId.InvalidElementId && !touched.Contains(id)) touched.Add(id);
         }
-        catch { }
+        catch { oneFailed = true; }
     }
+    if (oneFailed) unresolvedConstraints++;
 
     // Every element of interest on this constraint learns about the constraint
     // AND about the others on the far end of it.

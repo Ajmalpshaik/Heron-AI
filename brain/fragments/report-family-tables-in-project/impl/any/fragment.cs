@@ -2,7 +2,15 @@
 // `tableName` and `exportTo` are in scope; leaves `familiesRead`,
 // `tablesFound`, `summary`, `noTable`, `refused`, `scanned`, `leftOpen`,
 // `tableNames`, `columnHeaders`, `rows`, `rowCount`, `columnCount`,
-// `exportedTo`, `notAFamily` and `findings` behind.
+// `exportedTo`, `notAFamily`, `tablesNotRead`, `notClosed` and `findings` behind.
+//
+// VERSION 3 (2026-12-26, FRAGMENT-ISSUES row 5b-2340) - A READ THAT FAILED IS SAID.
+// A table that would not open printed "(-1 rows)", a family whose tables would not
+// read was said to have NO TABLE, and one this could not CLOSE was said to have
+// been already open. They are now "(rows not read)", `tablesNotRead` and
+// `notClosed`. And a family window is closed only when it is certain this opened
+// it: if Revit will not say what was open before, or what a window is called,
+// it is left open and said so.
 //
 // READ ONLY of the model. Opens no transaction and needs none. From a project
 // it DOES open each family document to look inside it, and closes every one
@@ -55,6 +63,8 @@ var tablesFound = 0;
 var scanned = 0;
 var summary = "";
 var leftOpen = new List<string>();
+var tablesNotRead = new List<string>();
+var notClosed = new List<string>();
 
 // VERSION 2, from REPORT_FAMILY_SIZE_TABLE - one table, whole.
 var tableNames = "";
@@ -83,6 +93,10 @@ if (folder.Length > 0 && !folder.EndsWith("\\") && !folder.EndsWith("/")) folder
 var wantedTable = given(tableName);
 var wantedPath = given(exportTo);
 
+// Why the last look at a family's tables failed; empty when it did not.
+var tablesWhy = "";
+Func<Exception, string> why = ex => string.IsNullOrEmpty(ex.Message) ? ex.GetType().Name : ex.Message;
+
 // EVERY TABLE OF ONE FAMILY'S MANAGER, by name.
 Func<FamilySizeTableManager, List<string>> namesIn = manager =>
 {
@@ -91,7 +105,7 @@ Func<FamilySizeTableManager, List<string>> namesIn = manager =>
     {
         foreach (var one in manager.GetAllSizeTableNames()) found.Add(one);
     }
-    catch (Exception) { }
+    catch (Exception ex) { tablesWhy = why(ex); }
     return found;
 };
 
@@ -143,7 +157,7 @@ Action<FamilySizeTableManager, List<string>, string> readWhole = (manager, names
             var column = table.GetColumnHeader(c);
             if (column != null) header = column.Name;
         }
-        catch (Exception) { }
+        catch (Exception) { header = string.Format("col{0} (name not read)", c); }
         headers.Add(header.Length == 0 ? string.Format("col{0}", c) : header);
     }
     columnHeaders = string.Join(" | ", headers.ToArray());
@@ -199,7 +213,9 @@ Func<FamilySizeTableManager, List<string>, string, string> countAll = (manager, 
         catch (Exception) { tableRows = -1; }
 
         tablesFound++;
-        parts.Add(string.Format("{0}({1} rows)", oneTable, tableRows));
+        parts.Add(tableRows < 0
+            ? string.Format("{0}(rows not read)", oneTable)
+            : string.Format("{0}({1} rows)", oneTable, tableRows));
 
         if (folder.Length > 0)
         {
@@ -227,10 +243,15 @@ if (doc.IsFamilyDocument)
 
     FamilySizeTableManager manager = null;
     try { manager = FamilySizeTableManager.GetFamilySizeTableManager(doc, doc.OwnerFamily.Id); }
-    catch (Exception) { manager = null; }
+    catch (Exception ex) { manager = null; tablesWhy = why(ex); }
 
     var names = manager == null ? new List<string>() : namesIn(manager);
-    if (names.Count == 0)
+    if (tablesWhy.Length > 0) tablesNotRead.Add(string.Format("{0}: {1}", title, tablesWhy));
+    if (names.Count == 0 && tablesWhy.Length > 0)
+    {
+        summaryRows.Add(string.Format("{0}: TABLES NOT READ", title));
+    }
+    else if (names.Count == 0)
     {
         // A family with no table takes its dimensions from its own
         // parameters - so a size that will not appear is not a table problem
@@ -259,6 +280,8 @@ else
     // window a person has open - so the refusal cannot be relied on, and the
     // fragment has to remember what it found.
     var wasOpenBefore = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+    // Version 3: with this list not whole, no window is known to be this one's.
+    var openNotRead = false;
     try
     {
         foreach (Document open in app.Documents)
@@ -267,7 +290,7 @@ else
                 wasOpenBefore.Add(open.Title);
         }
     }
-    catch (Exception) { }
+    catch (Exception) { openNotRead = true; }
 
     var families = new List<Family>();
     try
@@ -278,7 +301,7 @@ else
             if (family != null) families.Add(family);
         }
     }
-    catch (Exception) { }
+    catch (Exception ex) { tablesNotRead.Add("the list of this project's loaded families: " + why(ex)); }
 
     scanned = families.Count;
 
@@ -329,15 +352,22 @@ else
 
             familiesRead++;
 
+            tablesWhy = "";
             FamilySizeTableManager manager = null;
             try
             {
                 manager = FamilySizeTableManager.GetFamilySizeTableManager(
                     familyDocument, familyDocument.OwnerFamily.Id);
             }
-            catch (Exception) { manager = null; }
+            catch (Exception ex) { manager = null; tablesWhy = why(ex); }
 
             var names = manager == null ? new List<string>() : namesIn(manager);
+            if (tablesWhy.Length > 0) tablesNotRead.Add(string.Format("{0}: {1}", name, tablesWhy));
+            if (names.Count == 0 && tablesWhy.Length > 0)
+            {
+                summaryRows.Add(string.Format("{0}: TABLES NOT READ", name));
+                continue;
+            }
             if (names.Count == 0)
             {
                 noTable.Add(name);
@@ -361,10 +391,14 @@ else
             {
                 leftOpen.Add(title);
             }
+            else if (openNotRead || title.Length == 0)
+            {
+                notClosed.Add(name + " - Revit would not say whether it was open before");
+            }
             else
             {
                 try { familyDocument.Close(false); }
-                catch (Exception) { leftOpen.Add(title.Length > 0 ? title : name); }
+                catch (Exception ex) { notClosed.Add(title + " - " + why(ex)); }
             }
         }
     }
@@ -379,8 +413,23 @@ if (leftOpen.Count > 0)
         leftOpen.Count, string.Join(", ", leftOpen.ToArray())));
 }
 
+if (notClosed.Count > 0)
+{
+    findings.Add(string.Format("{0} family(ies) COULD NOT BE CLOSED and are still open: {1}. Nothing in them was "
+        + "changed here. One that was not open before can be closed without saving.",
+        notClosed.Count, string.Join(", ", notClosed.ToArray())));
+}
+
+if (tablesNotRead.Count > 0)
+{
+    findings.Add(string.Format("LOOKUP TABLES NOT READ, which is not the same as having none: {0}",
+        string.Join("; ", tablesNotRead.ToArray())));
+}
+
 findings.Insert(0, doc.IsFamilyDocument
     ? string.Format("family '{0}' in front; {1} table(s); {2} row(s) read", doc.Title, tablesFound, rowCount)
     : string.Format("{0} family(ies) read of {1} scanned; {2} table(s) found, {3} "
         + "family(ies) carry none, {4} refused to open, {5} left open as found",
-        familiesRead, scanned, tablesFound, noTable.Count, refused.Count, leftOpen.Count));
+        familiesRead, scanned, tablesFound, noTable.Count, refused.Count, leftOpen.Count)
+        + (tablesNotRead.Count == 0 ? "" : string.Format(", {0} whose tables could not be read", tablesNotRead.Count))
+        + (notClosed.Count == 0 ? "" : string.Format(", {0} that could not be closed", notClosed.Count)));

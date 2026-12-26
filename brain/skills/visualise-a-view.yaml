@@ -166,7 +166,7 @@ purpose: |
        -> LIST_MATERIALS (DRAFT, a read) withAllTabs gives every tab of them, and
           withLibraryAppearances the appearance names this PC's library
           holds;
-       -> REPORT_MATERIAL_TAKEOFF (PROVEN)'s `materials` reads the material
+       -> REPORT_MATERIAL_TAKEOFF (DRAFT)'s `materials` reads the material
           of a selection.
      * Give each an appearance:
        -> SET_MATERIAL_APPEARANCE (PROVEN): a library asset by its exact

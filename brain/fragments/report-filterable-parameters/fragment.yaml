@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-VIE-013
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,9 +9,15 @@ semantic-identity: "which parameters can I actually build a view filter on for t
 kind: action
 domain: revit.views
 capability: REPORT_FILTERABLE_PARAMETERS
-version: 1
+version: 2
 source: OFFICIAL
 risk: READ
+
+# VERSION 2 (2026-12-26) - A FAILED COUNT IS NOT 0. A category whose
+# parameters Revit would not count said 0, a failed look for the common ones
+# said there are none, and a failed list of filterable categories called every
+# category filterable. `notRead` names each, and a count that failed is left
+# out. FRAGMENT-ISSUES row 5b-2340, issue #2122.
 
 purpose: >
   Asked before a view filter is built: which of these categories can be
@@ -67,6 +73,18 @@ contract:
       # exception naming none of them.
       role: result
       type: IList<ElementId>
+    - name: notRead
+      # Each question Revit would not answer, in words. A category counted here
+      # has no entry in `perCategory`; while the common ones are here an empty
+      # `commonParameters` is not an answer. Empty when everything answered.
+      role: accounting
+      type: IList<string>
+
+proof-held: >
+  the proof below is version 1's and is kept as the record. Version 2 moved the
+  C#: a count or a list Revit would not give is named in `notRead`, never 0. It
+  is DRAFT until version 1's cases are run again in Revit on version 2 -
+  FRAGMENT-ISSUES row 5b-2340, issue #2122 (D-30).
 
 proof:
   date: '2026-09-13'

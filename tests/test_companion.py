@@ -1060,6 +1060,25 @@ def test_load_from_revit():
     check(values["solidFill"] == "" and values["keepOtherSettings"] == "true",
           "solidFill blank - 'true' made every Apply refuse (2026-09-30) - and other settings kept")
 
+    # SINCE VERSION 3 EACH LINE CARRIES ITS PLACE - "  1. 'Supply Air' - ..." -
+    # and its categories, rule and catch first. The reader still wanted the
+    # quote straight after the spaces, so every Load of filters found none and
+    # said the view had no filter (2026-12-24, row 5b-2355).
+    numbered = said.replace("  'Supply Air' - ", "  1. 'Supply Air' - categories (1): Ducts; rule: "
+                            "System Type equals \"Supply Air\"; catches 4 host element(s) drawn here; ")
+    check(numbered != said and hc.filter_cards("{3D}", numbered) == cards,
+          "a line with its place, categories and rule gives the same table")
+    ten = numbered.replace("  1. ", "  10. ")
+    check(hc.filter_cards("{3D}", ten) == cards, "and so does the tenth filter")
+    feet = numbered.replace("'Supply Air' - ", "'Duct 0' - 6'' - ", 1)
+    named = hc.filter_cards("{3D}", feet)
+    check(len(named) == 1 and dict(named[0][1])["filter"] == "Duct 0' - 6'",
+          "a name holding a quote and a dash is kept whole")
+    server = tools.server_text()
+    loading = server[server.find("def _load_settings("):server.find("def _status_label(")]
+    check("detail=full" in loading,
+          "Load asks for every line in full - past 25 filters the short lines carry no colours")
+
     listed = ("Walls: line RGB(255,179,186), cut line RGB(255,179,186), surface RGB(255,179,186), "
               "surface pattern <Solid fill>  ||  Ceilings: line RGB(0,0,255), 30% transparent")
     cards = hc.category_cards("{3D}", listed)

@@ -234,6 +234,26 @@ var levelParameterOrder = new[]
     BuiltInParameter.INSTANCE_REFERENCE_LEVEL_PARAM,
     BuiltInParameter.RBS_START_LEVEL_PARAM,   // MEP curves. Never drop this one.
 };
+// THE NAME WITHOUT ITS NUMBER (version 4). Revit's own Name for a Space is its name
+// AND its number, "Office 101", so written beside the number it said the number
+// twice. The name alone is its own parameter.
+Func<SpatialElement, string> nameAlone = one =>
+{
+    try
+    {
+        var p = one.get_Parameter(BuiltInParameter.ROOM_NAME);
+        if (p != null && p.HasValue) return p.AsString() ?? "";
+    }
+    catch { }
+    // The parameter would not answer: Revit's own Name, number and all.
+    return null;
+};
+Func<SpatialElement, string> labelOf = one =>
+{
+    var alone = nameAlone(one);
+    return (alone == null ? one.Name ?? "" : (one.Number ?? "") + " " + alone).Trim();
+};
+
 Func<Element, ElementId> levelIdOf = element =>
 {
     try
@@ -432,7 +452,7 @@ foreach (var element in elements)
             }
             if (s != null)
             {
-                space = (s.Number + " " + s.Name).Trim();
+                space = labelOf(s);
                 spaceId = s.Id.ToString();
                 headSpaces[spaceId] = s;
             }
@@ -572,7 +592,7 @@ foreach (var pair in headSpaces)
         }
     }
     catch { points = 0; }
-    if (points < 3) findings.Add("The outline of Space " + (s.Number + " " + s.Name).Trim() + " could not be read - its heads are not checked for spacing.");
+    if (points < 3) findings.Add("The outline of Space " + labelOf(s) + " could not be read - its heads are not checked for spacing.");
     double? area = null;
     try
     {
@@ -586,7 +606,7 @@ foreach (var pair in headSpaces)
     firstSpace = false;
     json.Append("{" + esc("id") + ":").Append(esc(pair.Key))
         .Append("," + esc("number") + ":").Append(esc(s.Number))
-        .Append("," + esc("name") + ":").Append(esc(s.Name))
+        .Append("," + esc("name") + ":").Append(esc(nameAlone(s) ?? s.Name))
         .Append("," + esc("level") + ":").Append(esc(levelName))
         .Append("," + esc("area_m2") + ":").Append(numOrNull(area))
         .Append("," + esc("outline") + ":").Append(points >= 3 ? "[" + outline.ToString() + "]" : "null")

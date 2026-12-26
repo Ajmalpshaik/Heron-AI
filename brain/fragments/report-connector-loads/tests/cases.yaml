@@ -1,6 +1,12 @@
 # D-30: the negative case is what catches "succeeded and did nothing".
 
 positive:
+  - given: an air terminal carrying 25 L/s, in a project whose air flow is shown in L/s (version 2)
+    expect: >
+      `figures` says 25 L/s for it, as the Properties palette does, with 0.882867
+      ft3/s beside it as Revit's own unit; `loads` still holds 0.882867 as
+      version 1 left it
+
   - given: air terminals with flows assigned
     expect: >
       a flow per terminal matching Revit's own properties palette for that

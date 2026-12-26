@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-RM-028
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -33,9 +33,15 @@ semantic-identity: "the top of these rooms or spaces - their Upper Limit and Lim
 kind: action
 domain: revit.rooms
 capability: REPORT_ROOM_LIMITS
-version: 1
+version: 2
 source: OFFICIAL
 risk: READ
+
+# VERSION 2 (2026-12-26) - A FAILED READ IS SAID, NOT TOLD AS NO SLAB OR AS 0.
+# A failed look for the slab above read as 'no floor or roof of this model
+# over it', and an Upper Limit or offset that would not be read counted as 0.
+# Each now goes in `slabNotRead` or `topNotRead`. The room number is also no
+# longer said twice. FRAGMENT-ISSUES row 5b-2340, issue #2122.
 
 purpose: >
   Says where rooms and MEP spaces stop at the top, and whether that top
@@ -86,8 +92,24 @@ contract:
     - name: notSpatial
       role: accounting
       type: IList<ElementId>
+    - name: topNotRead
+      # A room whose level, Upper Limit, Base Offset or Limit Offset Revit would
+      # not read - its line names which. Never worked out from a 0.
+      role: accounting
+      type: IList<ElementId>
+    - name: slabNotRead
+      # A room whose slab above could not be read. NOT a room with no slab over
+      # it, which is `noSlabAbove`.
+      role: accounting
+      type: IList<ElementId>
     - name: findings
       type: IList<string>
+
+proof-held: >
+  the proof below is version 1's and is kept as the record. Version 2 moved the
+  C#: a limit or a slab that would not be read is said, and the room number is
+  said once. It is DRAFT until version 1's cases are run again in Revit on
+  version 2 - FRAGMENT-ISSUES row 5b-2340, issue #2122 (D-30).
 
 proof:
   date: '2026-12-03'

@@ -52,7 +52,12 @@ capability: REPORT_CATEGORY_OVERRIDES
 # category overridden only by its cut line weight, a line pattern, a background
 # fill, a detail level or an unticked Visible was not listed, and the answer said
 # nothing was overridden. Back to DRAFT until it is run.
-version: 7
+# VERSION 8 (2026-12-24, row 5b-2357): `notDrawnOverrideList` names every other
+# category overridden in the view - the ones this model draws nothing of, whose
+# override colours a linked model that draws them. Until version 7 the short answer said
+# "nothing is overridden" of a view that coloured its linked steel.
+# `overrideList` and `overriddenCategories` are unchanged. DRAFT until it is run.
+version: 8
 source: OFFICIAL
 risk: READ
 
@@ -75,10 +80,10 @@ purpose: >
   actually set. The other way round is a signal: a tick that reads FALSE was
   unticked by somebody, and is named (version 7).
 
-  **IT LOOKS AT THE CATEGORIES PRESENT IN THE VIEW, not at every category in the
-  document.** A model has hundreds; a drawing shows a few dozen. Scanning them
-  all produces a report nobody reads, and the ones absent from the view cannot
-  be why it looks wrong.
+  **IT LISTS THE CATEGORIES THIS MODEL DRAWS IN THE VIEW FIRST, and any other
+  overridden one apart** (version 8), in `notDrawnOverrideList` - an override on
+  a category this model draws nothing of still colours a link that draws it. A
+  category with no override is never listed: a model has hundreds.
 
   **THIS IS THE OTHER HALF OF THE GRAYOUT QUESTION.** An element that is grey
   with no per-element override is grey because its CATEGORY is - and until this
@@ -140,6 +145,14 @@ contract:
       # RGB(0,255,0), surface RGB..." and so did the same colours with no
       # pattern at all. `findings` carries the same lines and is kept - it is
       # the prose every proof record quotes. Empty when nothing is overridden.
+      role: result
+      type: string
+    - name: notDrawnOverrideList
+      # VERSION 8 (row 5b-2357). Every category overridden in the view that
+      # this model draws NOTHING of there - where a link draws one, this colours
+      # it; whether a link does is not checked. ONE STRING: a heading line, then "Structural Framing: line
+      # RGB(...)" a line, in `overrideList`'s words. On every call. Empty when
+      # there is none; a row Revit would not read is counted, never "none".
       role: result
       type: string
     # VERSION 2 - the four below are empty unless `allCategories` is true. Each

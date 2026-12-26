@@ -23,6 +23,12 @@ positive:
       and the first finding naming "Family1"; never ".txt" alone or `""`
 
 negative:
+  - given: any family with a Yes/No parameter (version 3)
+    expect: >
+      the finding on Yes/No and whole numbers says they have not been checked,
+      in words, and shows no check id - a number from Heron's own list means
+      nothing to a modeller
+
   # VERSION 2 (row 5b-304). A saved family keeps its own path.
   - given: the same family saved as Heron Catalog Test.rfa
     expect: >

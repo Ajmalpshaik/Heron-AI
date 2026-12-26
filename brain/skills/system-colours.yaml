@@ -118,7 +118,7 @@ purpose: |
 
   STAGE 1 - WHAT IS THERE ALREADY - READ, NOTHING CHANGED
   1. WHAT IS ALREADY THERE - READ, NOTHING CHANGED.
-     -> REPORT_VIEW_FILTERS (PROVEN) with viewName the view: every filter in
+     -> REPORT_VIEW_FILTERS (DRAFT) with viewName the view: every filter in
         the project, the ones on this view with their settings, and
         templateOwned - true or false, with a line in `findings` naming the
         view and its template.
@@ -130,7 +130,7 @@ purpose: |
      * A filter the project already has for one of these values is said
        too, before a near-copy of it is made.
   2. WHICH PARAMETERS A FILTER MAY TEST - READ.
-     -> REPORT_FILTERABLE_PARAMETERS (PROVEN) with categoryIds the categories
+     -> REPORT_FILTERABLE_PARAMETERS (DRAFT) with categoryIds the categories
         asked for: commonParameters is what a filter over ALL of them together
         may test, and unfilterableCategories the ones that take no filter at
         all.
@@ -186,7 +186,7 @@ purpose: |
         naming that filter: `matched`, and outOfScope for elements the
         filter could never catch - the pair of calls once for each filter
         looked at.
-     -> REPORT_VIEW_FILTERS (PROVEN) with viewName the view again: disabled,
+     -> REPORT_VIEW_FILTERS (DRAFT) with viewName the view again: disabled,
         hidden, blankOverride and nothingToActOn each name a filter that is on
         the view and drawing nothing, and why.
      -> revit_view_image of the view, and LOOK: every value in its own

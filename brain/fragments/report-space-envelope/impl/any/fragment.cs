@@ -359,6 +359,28 @@ var windowsCategory = new ElementId(BuiltInCategory.OST_Windows);
 var doorsCategory = new ElementId(BuiltInCategory.OST_Doors);
 var options = new SpatialElementBoundaryOptions();
 options.SpatialElementBoundaryLocation = SpatialElementBoundaryLocation.Finish;
+// THE NAME WITHOUT ITS NUMBER (version 3). Revit's own Name for a Space is its name
+// AND its number, "Office 101", so written beside the number it said the number
+// twice. The name alone is its own parameter.
+// The JSON's `name` below stays Revit's own: heron_building_loads takes the number
+// off its end to find the Space's profile, and "Plant Room 2" would lose its 2.
+Func<SpatialElement, string> nameAlone = one =>
+{
+    try
+    {
+        var p = one.get_Parameter(BuiltInParameter.ROOM_NAME);
+        if (p != null && p.HasValue) return p.AsString() ?? "";
+    }
+    catch { }
+    // The parameter would not answer: Revit's own Name, number and all.
+    return null;
+};
+Func<SpatialElement, string> labelOf = one =>
+{
+    var alone = nameAlone(one);
+    return (alone == null ? one.Name ?? "" : (one.Number ?? "") + " " + alone).Trim();
+};
+
 var calculator = new SpatialElementGeometryCalculator(doc, options);
 var spaceRows = new List<string>();
 
@@ -368,7 +390,7 @@ foreach (var element in new FilteredElementCollector(doc).OfCategory(BuiltInCate
     var space = element as Space;
     if (space == null) continue;
     spaces++;
-    var label = string.Format("{0} {1}", space.Number ?? "", space.Name ?? "").Trim();
+    var label = labelOf(space);
 
     double area = 0.0, volume = 0.0, height = 0.0;
     try { area = space.Area; } catch { }

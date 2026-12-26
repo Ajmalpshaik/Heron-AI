@@ -23,6 +23,12 @@ positive:
       library described and Revit does not do
 
 negative:
+  - given: a template whose list of settings left free cannot be read (version 2)
+    expect: >
+      a finding saying which settings it HOLDS could not be read, counted in
+      templatesNotRead, and nothing from it in controlledParameters. EVERY
+      setting named as held here is the failure this version was made for
+
   - given: a view with no template applied
     expect: >
       counted in withoutTemplate and reported as having no template - NOT

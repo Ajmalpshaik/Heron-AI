@@ -12,9 +12,14 @@ capability: REPORT_GLOBAL_PARAMETERS
 # VERSION 2 (2026-12-21): a global that is not a length is shown in its own unit.
 # Version 1 wrote an angle, an area or a plain number as feet and millimetres.
 # The proof below is version 1's, on a length. NOT RUN.
-version: 2
+version: 3
 source: OFFICIAL
 risk: READ
+
+# VERSION 3 (2026-12-26) - A YES/NO SAYS YES OR NO, not 1 or 0, and a read
+# that failed says so. A failed look at what a parameter drives read as
+# 'drives 0 dimension(s), editing it moves nothing'; it now says it could not
+# be read, and `notRead` names it. FRAGMENT-ISSUES row 5b-2340, issue #2122.
 
 purpose: >
   Lists every GLOBAL parameter in the project - its value, whether a formula
@@ -54,6 +59,11 @@ contract:
     - name: doc
       type: Document
   provides:
+    - name: notRead
+      # VERSION 3. What Revit would not read, in words - a whole parameter, its
+      # value, how it is set, or what it drives. Empty when everything answered.
+      role: accounting
+      type: IList<string>
     - name: findings
       type: IList<string>
     - name: globalCount

@@ -39,6 +39,15 @@ positive:
       it were in front, and the family closed again afterwards
 
 negative:
+  - given: a family with a lookup table that Revit names and will not open (version 3)
+    expect: >
+      "(rows not read)" beside that table in `summary` - never "(-1 rows)"
+
+  - given: a family document this opened and Revit will not close (version 3)
+    expect: >
+      named in `notClosed` with the reason, and NOT in `leftOpen`, whose finding
+      says ALREADY OPEN
+
   - given: nameContains "ZZZNOTAFAMILY"
     expect: >
       familiesRead 0 with `scanned` NON-ZERO. The value-driven negative - an

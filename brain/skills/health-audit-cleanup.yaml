@@ -109,7 +109,7 @@ purpose: |
   1. THE OVERVIEW: elements by category, level and workset, warnings by
      kind, views on no sheet and with no template, empty sheets, families
      and groups with nothing placed, links, CAD files, rooms not placed.
-     -> REPORT_MODEL_DASHBOARD (PROVEN), through revit_read - or the tool
+     -> REPORT_MODEL_DASHBOARD (DRAFT), through revit_read - or the tool
         revit_model_dashboard, which puts the same read on the Companion's
         page. A part it could not read is said, never shown as zero.
   2. THE WARNINGS: grouped by what the warning says, errors first, with the
