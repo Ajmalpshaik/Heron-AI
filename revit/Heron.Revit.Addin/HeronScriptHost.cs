@@ -18,7 +18,7 @@ namespace Heron.Revit.Addin
     /// <summary>
     /// The one door between the add-in and the C# compiler, and the ONLY place
     /// the compiler's Revit-version branch lives (docs/16's adapter rule).
-    /// RevitFragment calls these six members and names no Roslyn type.
+    /// RevitFragment calls these seven members and names no Roslyn type.
     ///
     /// THE DEFECT IT REPAIRS - FRAGMENT-ISSUES row 5b-575, measured 2026-10-17
     /// on the owner's laptop. On a .NET Revit (2025, 2026, 2027) every add-in
@@ -138,6 +138,19 @@ namespace Heron.Revit.Addin
 #endif
         }
 
+        /// <summary>
+        /// A line for the log, once in a Revit session, when a compiled script
+        /// had to be kept whole - else null. HeronScriptEngine.KeptWhole.
+        /// </summary>
+        public static string KeptWhole()
+        {
+#if REVIT2025_OR_GREATER
+            return Engine.Get().KeptWhole();
+#else
+            return HeronScriptEngine.KeptWhole();
+#endif
+        }
+
         /// <summary>"Microsoft.CodeAnalysis.CSharp 4.8.0.0 from C:\...\Heron\..." - for the log.</summary>
         public static string Compiler()
         {
@@ -178,6 +191,7 @@ namespace Heron.Revit.Addin
             public Func<object, object, IList<KeyValuePair<string, Func<object>>>> Run;
             public Func<string, string> Guard;
             public Func<string> Compiler;
+            public Func<string> KeptWhole;
 
             private static readonly object Gate = new object();
             private static Engine bound;
@@ -239,6 +253,7 @@ namespace Heron.Revit.Addin
                     Run = Bind<Func<object, object, IList<KeyValuePair<string, Func<object>>>>>(type, "Run"),
                     Guard = Bind<Func<string, string>>(type, "Guard"),
                     Compiler = Bind<Func<string>>(type, "Compiler"),
+                    KeptWhole = Bind<Func<string>>(type, "KeptWhole"),
                 };
             }
 

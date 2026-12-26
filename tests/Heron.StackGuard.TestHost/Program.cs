@@ -885,6 +885,38 @@ namespace Heron.StackGuard.TestHost
 
             Console.WriteLine("  seven shapes of script compared with Roslyn's own run of them");
             Check(HeronScriptEngine.EntryOf(new object()) == null, "a compiler without that method gives none, and never throws");
+            KeptWholeIsSaid();
+        }
+
+        /// <summary>
+        /// The fallback itself, RUN: a compiler without the method keeps the
+        /// whole script, answers the same, and says so once. Asked by
+        /// REFLECTION, so this host builds on the code as it stood and each
+        /// check there FAILS rather than the build crashing (heron-ship 2a).
+        /// </summary>
+        private static void KeptWholeIsSaid()
+        {
+            const BindingFlags flags = BindingFlags.Static | BindingFlags.NonPublic;
+            var asked = typeof(HeronScriptEngine).GetField("_executor", flags);
+            var said = typeof(HeronScriptEngine).GetMethod("KeptWhole", flags);
+            Check(asked != null && said != null, "the engine can say that a script was kept whole");
+            if (asked == null || said == null) return;
+            Check(said.Invoke(null, null) == null, "with Heron's own compiler there is nothing to say");
+
+            var real = asked.GetValue(null);
+            asked.SetValue(null, "NoSuchMethod");
+            try
+            {
+                Func<string> run = () => Said(HeronScriptEngine.Run(HeronScriptEngine.Compile("int n = 3; var s = \"x\";",
+                    Referencing(HeronFragmentReferences.With()), typeof(StandInGlobals), new List<string>()), new StandInGlobals()));
+                Check(run() == "n=3;s=x;", "a compiler without the method still runs a tool, with the same answer");
+                Check(run() == "n=3;s=x;", "and the next one");
+                var words = said.Invoke(null, null) as string;
+                Check(words != null && words.Contains("no method named NoSuchMethod") && words.Contains("Microsoft.CodeAnalysis.CSharp")
+                      && words.IndexOf('\n') < 0, "it is said in one line, with the reason and the compiler: " + words);
+                Check(said.Invoke(null, null) == null, "and once only, however many tools are kept whole");
+            }
+            finally { asked.SetValue(null, real); }
         }
 
         [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]

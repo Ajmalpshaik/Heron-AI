@@ -336,6 +336,11 @@ def addin_section():
     check(held is not None,
           "and the run clock is held around the script, for a labelled card only - an "
           "unmarked card's script runs on the clock it always had")
+    ran, over = read_path.find("threw = RunScript("), read_path.find("RevitDispatcher.ClickOver();")
+    heard = read_path.find("heard = readChanges.Describe();")
+    check(0 <= ran < over < heard and "if (waitsForPerson) RevitDispatcher.ClickOver();" in read_path,
+          "and the moment that script has returned the dispatcher is told the pick is over, before "
+          "anything is read back - a caller that stops waiting then is not told to click")
     check(executor.count("HeronRunClock.Pause()") == 1,
           "the one pause in the executor is that one: the write path's scripts are never held")
 
@@ -349,6 +354,9 @@ def addin_section():
     check("job.Person.ClickAwaited()" in click and "WaitForThePerson();" in click,
           "AwaitingClick marks the job and asks for the Keep or Discard box's own hold - the "
           "longer wait, and the banner out of the way")
+    ended = body_of(dispatcher, "internal static void ClickOver()", "\n        }")
+    check("job.Person.ClickOver()" in ended and "WaitForThePerson" not in ended,
+          "ClickOver moves the job's own state and asks for no further wait")
     dispatch = body_of(dispatcher, "public string Dispatch(string request)", "\n        private string AnswerStop")
     check("job.AskedModeller && job.WaitForFinish(_askTimeout)" in dispatch,
           "the dispatcher still gives a job that asked the modeller revit.askTimeoutSeconds more")
@@ -475,8 +483,16 @@ def one_box_section():
     guard = dispatch[max(0, refused - 200):refused + 900] if refused >= 0 else ""
     check("HeronOperationRegistry.Writes(op)" in guard,
           "only a change is refused - a read is left to the busy wait")
-    check('Json.Error("revit_busy"' in guard and "NOT sent" in guard,
-          "the refusal is revit_busy and says the change was not sent")
+    waits = read(os.path.join(ROOT, "revit", "Heron.Revit.Addin", "HeronPersonWait.cs"))
+    busy_words = body_of(waits, "internal static string Busy(Reply reply)", "\n        }")
+    check('Json.Error("revit_busy", HeronPersonWait.Busy(' in guard and "NOT sent" in busy_words,
+          "the refusal is revit_busy and says the change was not sent - in HeronPersonWait's "
+          "words, which tests/Heron.KeepQuestion.TestHost runs for every state")
+    check("_waitedOn" in guard and "job.Person" in awaiting and "_waitedOn = " in awaiting
+          and awaiting.find("_waitedOn = ") < awaiting.find("Interlocked.Exchange(ref %s, 1)" % flag),
+          "by what the job in Revit waits for NOW, set before the flag that lets it be read")
+    check('open ? "revit_busy_keep_box_open" : "revit_busy"' in guard,
+          "and the log says a box was open only when one was")
 
     busy = FAIL.analyse({"ok": False, "error": "revit_busy", "message": "m"}, writes=True)
     check(busy is not None and busy.outcome == FAIL.NEVER_RAN and busy.touched_the_model is False,

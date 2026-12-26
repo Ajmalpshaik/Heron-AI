@@ -188,14 +188,20 @@ namespace Heron.Revit.Addin
         // listener thread. This is a count, readable from any thread.
         private int _jobsInRevit;
 
-        // WHETHER THE JOB IN REVIT IS WAITING FOR THE MODELLER NOW - a Keep or
-        // Discard box, a delete or close box, or a pick (row 5b-1991). 1 from
+        // WHETHER THE JOB IN REVIT HAS ASKED THE MODELLER - a Keep or Discard
+        // box, a delete or close box, or a pick (row 5b-1991). 1 from
         // AwaitingModeller until that job ends, 0 otherwise. Read by Dispatch
         // on a listener thread, which must not ask Revit, so a second change
         // sent while the box is up is refused at once rather than queued
         // behind it. Static because AwaitingModeller is: there is one Revit
         // thread, and one job on it.
         private static int _modellerBeingAsked;
+
+        // AND WHAT THAT JOB WAITS FOR NOW, for the words of that refusal: once
+        // the box is answered or the pick is over there is no box to answer.
+        // Set before the flag above is raised and cleared after it is lowered,
+        // so it may be read as null and never as another job's.
+        private static volatile HeronPersonWait _waitedOn;
 
         public RevitDispatcher(Action<string> log, string session, HeronActivityBanner banner)
         {
@@ -270,6 +276,7 @@ namespace Heron.Revit.Addin
             {
                 job.MarkAskedModeller();
                 job.HoldLease();
+                _waitedOn = job.Person;
                 Interlocked.Exchange(ref _modellerBeingAsked, 1);
             }
 
@@ -321,6 +328,20 @@ namespace Heron.Revit.Addin
             var job = _running;
             if (job != null) job.Person.ClickAwaited();
             WaitForThePerson();
+        }
+
+        /// <summary>
+        /// Revit's own thread: the pick is over, by a click or by Esc. From
+        /// here a caller that stops waiting is told the job is still running,
+        /// never to click or to press Esc - the rule of row 5b-2376, what is
+        /// open NOW. Told as the card's script returns: Revit does not say that
+        /// its pick ended, so a card that went on working after the click would
+        /// still be told as waiting for one. The one card that picks does not.
+        /// </summary>
+        internal static void ClickOver()
+        {
+            var job = _running;
+            if (job != null) job.Person.ClickOver();
         }
 
         /// <summary>
@@ -579,16 +600,17 @@ namespace Heron.Revit.Addin
             // behind it would either wait out the busy timeout or, if Revit
             // ran it, put a second box over the first. Nothing is sent, so it
             // is `revit_busy` - NEVER_RAN, the chat sends it again once the
-            // box is answered. Only a change: a read changes nothing and is
-            // left to the busy wait as before.
+            // box is answered. Refused until that job ENDS, not only while the
+            // box is up; the words say which of the two it is. Only a change:
+            // a read changes nothing and is left to the busy wait as before.
             if (HeronOperationRegistry.Writes(op) && Volatile.Read(ref _modellerBeingAsked) == 1)
             {
-                RecordRefusal(HeronIdentity.NewWorkflowId(), request, "revit_busy_keep_box_open");
-                return Json.Error("revit_busy",
-                    "Revit is showing you a box for an earlier request (Keep or Discard, or a " +
-                    "pick), so this change was NOT sent and nothing of it ran. Answer that box " +
-                    "first, then send this change again. Send changes one at a time, each after " +
-                    "the last one's answer.");
+                var waitedOn = _waitedOn;
+                var now = waitedOn == null ? HeronPersonWait.Reply.StillRunning : waitedOn.Now;
+                var open = HeronPersonWait.Open(now);
+                RecordRefusal(HeronIdentity.NewWorkflowId(), request,
+                              open ? "revit_busy_keep_box_open" : "revit_busy");
+                return Json.Error("revit_busy", HeronPersonWait.Busy(now));
             }
 
             var raiser = _event;
@@ -985,6 +1007,7 @@ namespace Heron.Revit.Addin
                             // ROW 5b-1991: the person-wait is over with the
                             // job, so a change sent from now on is queued again.
                             if (job.AskedModeller) Interlocked.Exchange(ref _modellerBeingAsked, 0);
+                            if (job.AskedModeller) _waitedOn = null;
 
                             // The box is answered or the job is over: the
                             // banner comes back to say how it ended (D-126).
