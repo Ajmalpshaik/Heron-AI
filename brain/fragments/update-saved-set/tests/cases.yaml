@@ -77,3 +77,17 @@ second_route:
   - >
     open Manage - Selection Sets in Revit and read the set, or select it from
     there. Revit's own dialog is the second route
+
+# VERSION 3 (issue #2121). NOT RUN in Revit.
+positive_version_3:
+  - given: >
+      mode "replace" with three elements, one of them handed in twice
+    expect: >
+      changed 3 and setSize 3. Version 2 said changed 4
+
+negative_version_3:
+  - given: >
+      a write Revit refuses - the set borrowed by another user of a workshared
+      model
+    expect: >
+      changed 0, refused giving Revit's own words, the set as it was

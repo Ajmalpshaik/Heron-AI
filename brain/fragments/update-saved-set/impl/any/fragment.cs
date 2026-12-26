@@ -15,6 +15,12 @@
 // A filter's name is shared with the rule-based view filters, so a view filter
 // of that name is refused too, by name, rather than left to Revit's error.
 //
+// VERSION 3 (2026-12-26, issue #2121) - WHAT IS COUNTED IS WHAT THE SET HOLDS.
+// "replace" counted an element handed in twice as two, and a write Revit
+// refused still answered with the count it had hoped for. An element counts
+// once, a refused write changes 0 and gives Revit's own words, and a "create"
+// whose contents Revit refuses leaves no empty set of that name behind.
+//
 // `filterId` - the set's id, for the one created and for an existing set
 // edited. `findings` - what was done, in words.
 //
@@ -102,10 +108,13 @@ if (refused.Length == 0 && operation == "create")
     // CREATE_SELECTION_FILTER's job: a new set, its contents read back.
     var ids = new List<ElementId>();
     foreach (var element in elements) if (element != null && !ids.Contains(element.Id)) ids.Add(element.Id);
+    var made = new SubTransaction(doc);
     try
     {
+        made.Start();
         set = SelectionFilterElement.Create(doc, wanted);
         set.SetElementIds(ids);
+        made.Commit();
         filterId = set.Id;
         var held = set.GetElementIds();
         setSize = held == null ? 0 : held.Count;
@@ -117,8 +126,10 @@ if (refused.Length == 0 && operation == "create")
     }
     catch (Exception ex)
     {
+        if (made.HasStarted() && !made.HasEnded()) made.RollBack();
         refused = "Revit refused to create the set '" + wanted + "': " + ex.Message;
     }
+    finally { made.Dispose(); }
 }
 else if (refused.Length == 0)
 {
@@ -130,7 +141,7 @@ else if (refused.Length == 0)
             doc.Delete(set.Id);
             deleted = true;
         }
-        catch { refused = "Revit refused to delete the set '" + wanted + "'."; }
+        catch (Exception ex) { refused = "Revit refused to delete the set '" + wanted + "': " + ex.Message; }
     }
     else
     {
@@ -146,7 +157,9 @@ else if (refused.Length == 0)
         }
 
         var wantedIds = new List<ElementId>();
-        foreach (var element in elements) if (element != null) wantedIds.Add(element.Id);
+        var once = new HashSet<ElementId>();
+        foreach (var element in elements)
+            if (element != null && once.Add(element.Id)) wantedIds.Add(element.Id);
 
         var next = new List<ElementId>();
 
@@ -181,7 +194,11 @@ else if (refused.Length == 0)
             // Read it back: the count the model holds, not the list just sent.
             setSize = set.GetElementIds().Count;
         }
-        catch { refused = "Revit refused to write the set '" + wanted + "'."; }
+        catch (Exception ex)
+        {
+            refused = "Revit refused to write the set '" + wanted + "': " + ex.Message;
+            changed = 0;
+        }
     }
 }
 
