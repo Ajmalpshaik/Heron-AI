@@ -352,6 +352,7 @@ namespace Heron.Revit.Addin
 
             XYZ low = null, high = null;
             var left = new List<string>();
+            var asked = new List<Element>();
             var shown = 0;
             string regionSaid;
 
@@ -444,6 +445,7 @@ namespace Heron.Revit.Addin
                     }
                     if (why != null) { left.Add(element.Id + " " + why); continue; }
                     Grow(box, ref low, ref high);
+                    asked.Add(element);
                     shown++;
                 }
                 if (shown == 0)
@@ -524,6 +526,15 @@ namespace Heron.Revit.Addin
                             fitScale = FitScale(copy, span + 2 * margin);
                         }
                         step = "regenerating the cropped copy";
+                        doc.Regenerate();
+                        step = "hiding in the copy what is drawn past the crop";
+                        try { HidePastCrop(doc, copy, asked, left); }
+                        catch (Autodesk.Revit.Exceptions.ApplicationException ex)
+                        {
+                            // It costs the hiding and is said; the picture is still taken.
+                            left.Add("not all that is drawn past the region's edges could be hidden ("
+                                     + ex.Message + "), so the picture may be wider or taller than the region");
+                        }
                         doc.Regenerate();
 
                         if (transaction.Commit() != TransactionStatus.Committed)
@@ -640,6 +651,150 @@ namespace Heron.Revit.Addin
             box.Min = new XYZ(minX - margin, minY - margin, current.Min.Z);
             box.Max = new XYZ(maxX + margin, maxY + margin, current.Max.Z);
             copy.CropBox = box;
+        }
+
+        /// <summary>
+        /// Hide in COPY what Revit draws past its crop, and say in LEFT what was
+        /// hidden, by category and number - never one of ASKED.
+        ///
+        /// WHY (issues #2169 and #2209). CropTo turns the annotation crop off,
+        /// so the crop cuts the model and nothing else: a grid's bubble, a
+        /// level line, a section mark or a long dimension is drawn past it, and
+        /// FitToPage fits the picture to all that is drawn. A region 3 m wide
+        /// came back a tall, mostly empty strip, and a family's forms a few
+        /// pixels beside its level line. That this is the whole cause is read
+        /// from the code and not seen: no Revit has run it.
+        ///
+        /// DATUMS BY CATEGORY - grids, levels, reference planes, base points,
+        /// scope boxes - so a linked model's go with them; by element where
+        /// Revit will not hide the category. ANNOTATION ONE BY ONE, and only
+        /// what reaches past the crop: a tag inside the region is a place and
+        /// stays. HeronPicture.ReachesOut decides, in the crop's own X and Y.
+        /// The annotation crop stays off, since the picture-to-model line needs
+        /// the picture's edges to be the crop's (row 5b-1481).
+        ///
+        /// ON THE COPY ONLY, inside the group that is rolled back, so the view
+        /// the modeller looks at keeps its grids, its crop and its template. The
+        /// copy's own template is taken off because it can refuse a hide; Revit
+        /// leaves the view looking as the template had it.
+        /// </summary>
+        private static void HidePastCrop(Document doc, View copy, List<Element> asked,
+                                         List<string> left)
+        {
+            try
+            {
+                if (copy.ViewTemplateId != ElementId.InvalidElementId)
+                    copy.ViewTemplateId = ElementId.InvalidElementId;
+            }
+            catch (Autodesk.Revit.Exceptions.ArgumentException) { }
+            catch (Autodesk.Revit.Exceptions.InvalidOperationException) { }
+
+            // What is drawn, read before anything is hidden: a hidden element is
+            // no longer in the view's own collector.
+            var datums = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var datum in Datums) datums.Add(new ElementId(datum).ToString());
+            var viewers = new ElementId(BuiltInCategory.OST_Viewers).ToString();
+            var crop = copy.CropBox;
+            var toCrop = (crop.Transform ?? Transform.Identity).Inverse;
+            var cropLow = new[] { crop.Min.X, crop.Min.Y, 0.0 };
+            var cropHigh = new[] { crop.Max.X, crop.Max.Y, 0.0 };
+
+            var past = new List<ElementId>();
+            var named = new Dictionary<string, string>(StringComparer.Ordinal);
+            var datumIds = new List<ElementId>();
+            var linked = false;
+            foreach (var element in new FilteredElementCollector(doc, copy.Id)
+                                        .WhereElementIsNotElementType())
+            {
+                if (element is RevitLinkInstance) { linked = true; continue; }
+                var category = element.Category;
+                if (category == null) continue;
+                var key = category.Id.ToString();
+                if (datums.Contains(key))
+                {
+                    named[element.Id.ToString()] = category.Name;
+                    datumIds.Add(element.Id);
+                    continue;
+                }
+
+                // The copy's own frame is one of these marks, named as the copy.
+                if (key == viewers ? element.Name == copy.Name
+                                   : category.CategoryType != CategoryType.Annotation) continue;
+                if (asked.Exists(e => e.Id.Equals(element.Id))) continue;
+
+                var box = element.get_BoundingBox(copy);
+                if (box == null) continue;
+                XYZ low = null, high = null;
+                Grow(box, ref low, ref high);
+                var inCrop = new BoundingBoxXYZ { Transform = toCrop, Min = low, Max = high };
+                low = null;
+                high = null;
+                Grow(inCrop, ref low, ref high);
+                if (!HeronPicture.ReachesOut(cropLow, cropHigh, new[] { low.X, low.Y, 0.0 },
+                                             new[] { high.X, high.Y, 0.0 }, Touching))
+                    continue;
+                named[element.Id.ToString()] = category.Name;
+                past.Add(element.Id);
+            }
+
+            var refused = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var datum in Datums)
+            {
+                var id = new ElementId(datum);
+                try
+                {
+                    if (copy.GetCategoryHidden(id)) continue;
+                    if (copy.CanCategoryBeHidden(id)) copy.SetCategoryHidden(id, true);
+                    if (copy.GetCategoryHidden(id)) continue;
+                }
+                catch (Autodesk.Revit.Exceptions.ArgumentException) { }
+                catch (Autodesk.Revit.Exceptions.InvalidOperationException) { }
+                refused.Add(id.ToString());
+            }
+
+            var hidden = new Dictionary<string, int>(StringComparer.Ordinal);
+            var still = new Dictionary<string, int>(StringComparer.Ordinal);
+            foreach (var id in datumIds)
+            {
+                if (refused.Contains(doc.GetElement(id).Category.Id.ToString())) past.Add(id);
+                else Count(hidden, named[id.ToString()]);
+            }
+
+            var able = new List<ElementId>();
+            foreach (var id in past)
+                if (doc.GetElement(id).CanBeHidden(copy)) able.Add(id);
+            var gone = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var id in Hide(copy, able)) gone.Add(id.ToString());
+            foreach (var id in past)
+                Count(gone.Contains(id.ToString()) ? hidden : still, named[id.ToString()]);
+
+            linked = linked && !refused.Contains(new ElementId(BuiltInCategory.OST_Grids).ToString())
+                            && !refused.Contains(new ElementId(BuiltInCategory.OST_Levels).ToString());
+            if (hidden.Count > 0)
+                left.Add("not drawn, so that the picture keeps to the region: " + Counted(hidden)
+                         + (linked ? ", and a linked model's grids and levels" : ""));
+            else if (linked)
+                left.Add("a linked model's grids and levels are not drawn");
+            if (still.Count > 0)
+                left.Add("still drawn past the region's edges, as Revit would not hide them, so "
+                         + "the picture may be wider or taller than the region: " + Counted(still));
+        }
+
+        private static void Count(Dictionary<string, int> counts, string name)
+        {
+            int before;
+            counts.TryGetValue(name, out before);
+            counts[name] = before + 1;
+        }
+
+        /// <summary>"Grids (4), Levels (1)" - by name, so two pictures read the same.</summary>
+        private static string Counted(Dictionary<string, int> counts)
+        {
+            var said = new List<string>();
+            foreach (var one in counts)
+                said.Add(one.Key + " (" + one.Value.ToString(CultureInfo.InvariantCulture) + ")");
+            said.Sort(StringComparer.Ordinal);
+            return string.Join(", ", said.ToArray());
         }
 
         // ------------------------------------------------------- a named view

@@ -166,6 +166,44 @@ def wiring():
     check("left.Add(id +" in skipped and "was skipped" in skipped,
           "a skipped id goes into what the reply says was left out")
 
+    print("\n2c. issues #2169 and #2209: nothing drawn past the crop stretches a region")
+    region = NOTE.body_of(code, "static string OfRegion(")
+    cropped = region.find("CropTo(copy,")
+    drawn = region.find("doc.Regenerate();", cropped)
+    hides = region.find("HidePastCrop(doc, copy, asked, left);")
+    commits = region.find("transaction.Commit()")
+    check(0 <= cropped < drawn < hides < region.find("doc.Regenerate();", hides) < commits,
+          "the copy is cropped, drawn, cleared of what passes the crop, and drawn again")
+    past = NOTE.body_of(code, "static void HidePastCrop(")
+    check("SetCategoryHidden(id, true)" in past and "HeronPicture.ReachesOut(cropLow, cropHigh" in past
+          and "Hide(copy, able)" in past,
+          "datums go by category, annotation only where it reaches past the crop")
+    check("asked.Exists(" in past and past.count("left.Add(") == 3 and "Counted(still)" in past,
+          "what was asked for stays, and what was hidden, or would not be, is said")
+    check(bool(past) and "uiDoc" not in past and re.search(r"\bview\b", past) is None,
+          "and it is given the copy alone, never the view in front")
+
+    print("\n2d. the modeller's own view is never set: every write is on what Heron made")
+    owned = {"OfRegion": "copy", "OfView": None, "HidePastCrop": "copy", "CropTo": "copy"}
+    writes = (r"\b(\w+)\.(?:CropBox|CropBoxActive|Scale|ViewTemplateId|DetailLevel|DisplayStyle)"
+              r"\s*=[^=]|\b(\w+)\.(?:HideElements|UnhideElements|SetCategoryHidden|IsolateElements\w*)\(")
+    for name, made in sorted(owned.items()):
+        body = NOTE.body_of(code, "static %s %s(" % ("void" if name in ("CropTo", "HidePastCrop")
+                                                     else "string", name))
+        on = set(a or b for a, b in re.findall(writes, body))
+        check(bool(body) and on <= {made}, "%s sets nothing on the view in front %s"
+              % (name, sorted(on - {made}) or ""))
+    check(re.search(r"\bActiveView\s*=[^=]|SetElementIds|RequestViewChange|ShowElements", code) is None,
+          "no picture moves the active view or the selection")
+    for name in ("OfRegion", "OfElements"):
+        way = NOTE.body_of(code, "static string %s(" % name)
+        threw = way.rfind("catch (Exception ex)")
+        check(threw >= 0 and "RollBackAndCheck(group, doc, watch)" in way[threw:]
+              and "using (var group = new TransactionGroup(" in way,
+              "%s rolls its group back when something throws" % name)
+    check(re.search(r"finally\s*\{[^}]*RollBackAndCheck\(group, doc, watch\)", exported) is not None,
+          "and so does the export, on every path")
+
     print("\n3. the reply carries what the server reads")
     for key in ("pictureWidth", "pictureHeight", "fittedOn", "refitFailed", "hiddenCrossing"):
         check('"%s"' % key in raw, "the reply writes `%s`" % key)
