@@ -762,7 +762,24 @@ def section_12(home):
           == ["NEEDS-CHECKING.md", "group-bd.md", "section-5b-rows-026-050.md"],
           "and one with two files edited and one new has those three opened, no more: %d"
           % len(under(spaced)))
-    check(again.get("registers") == regs, "and the answer is the same")
+    # The two checks above fail on a tool that opens every file. This one
+    # guards the answer, whatever is opened: git is made unable to say what
+    # changed, so every file is read from disk as it always was, and the two
+    # ways of reading must agree.
+    real_changed = getattr(NI, "changed_paths", None)
+    if real_changed is not None:
+        def cannot_say(folder):
+            raise NI.CouldNot("made not to answer")
+        del opened[:]
+        NI.changed_paths, NI.open = cannot_say, counting
+        try:
+            whole = ask(work, gh=FakeGh(missing=True))
+        finally:
+            NI.changed_paths = real_changed
+            del NI.open
+        check(len(under(pushed)) > 3 and whole.get("registers") == again.get("registers"),
+              "and the answer is the one every file read from disk gives (%d opened "
+              "in the unchanged worktree that way)" % len(under(pushed)))
     os.remove(os.path.join(other, *rows_file.split("/")))
     got = ask(work, gh=FakeGh(missing=True))
     check("5b-70" not in got.get("registers", {}).get("5b", {}).get("held_twice", {})
@@ -783,6 +800,27 @@ def section_12(home):
     check(got.get("worktrees") is None
           and "5b-70" not in str(got.get("registers", {}).get("5b", {}).get("holds")),
           "--no-worktrees leaves the working files unread")
+    # A session commits a new row just before its worktree's status is asked,
+    # after `git worktree list` gave its HEAD: clean, beside the older commit.
+    real_git, late = NI.git, []
+
+    def commits_first(where, args, *more, **kw):
+        if args[0] == "status" and not late and same(where, pushed):
+            late.append(commit(pushed, {rows_file: rows + "| **95** | committed "
+                                        "while this ran | open |\n"}, "a late row"))
+        return real_git(where, args, *more, **kw)
+    same = lambda one, other: key(str(one)) == key(other)
+    NI.git = commits_first
+    try:
+        got = ask(work, gh=FakeGh(missing=True))
+    finally:
+        NI.git = real_git
+    if not late:                # a tool that asks no status has no such gap
+        commit(pushed, {rows_file: rows + "| **95** | committed | open |\n"}, "a late row")
+        got = ask(work, gh=FakeGh(missing=True))
+    check(got.get("registers", {}).get("5b", {}).get("next") == "5b-96",
+          "a row committed while the run was going is held, and not offered again "
+          "(next is %s)" % got.get("registers", {}).get("5b", {}).get("next"))
 
 
 def section_13(home):

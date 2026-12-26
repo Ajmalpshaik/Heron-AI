@@ -709,30 +709,36 @@ def changed_paths(folder):
     return {entry[3:] for entry in out.decode("utf-8", "replace").split(chr(0)) if entry}
 
 
-def worktree_texts(folder, head, trees):
-    """[(path, text)] of every register file in the worktree at FOLDER, saved
-    or not, committed or not.
+def worktree_texts(folder, listed_head, trees):
+    """([(path, text)] of every register file in the worktree at FOLDER, saved
+    or not, committed or not; the commit its HEAD was at).
 
     ONLY WHAT DIFFERS FROM ITS HEAD IS OPENED (issue #2198). Every file of
     every worktree was, and on a PC with 44 worktrees that was 66,861 files:
     347 of the run's 388 seconds, measured 2026-12-26. `git status` compares
     each file's size and time with what git last saw, so it names the few that
     changed, and the rest are HEAD's, which are read once for all of them.
-    Without a HEAD, or where git cannot say, every file is read as before."""
-    if not head:
-        return list(files_on_disk(folder))
+    Without a HEAD, or where git cannot say, every file is read as before.
+
+    HEAD IS READ AFTER THE STATUS, NEVER BEFORE. LISTED_HEAD is what
+    `git worktree list` said earlier; a session that commits a new row between
+    the two leaves a clean status beside the older commit, and its number was
+    offered again. Read after, HEAD holds whatever the status no longer names."""
+    if not listed_head:
+        return list(files_on_disk(folder)), listed_head
     try:
         changed = changed_paths(folder)
+        head = git(folder, ["rev-parse", "--verify", "-q", "HEAD^{commit}"]).decode().strip()
         held = trees.texts_at(head)
     except CouldNot:
-        return list(files_on_disk(folder))
+        return list(files_on_disk(folder)), listed_head
     found = [(path, text) for path, text in held if path not in changed]
     for path in sorted(changed):
         full = os.path.join(folder, *path.split("/"))
         if os.path.isfile(full):
             with open(full, "rb") as handle:
                 found.append((path, handle.read().decode("utf-8", "replace")))
-    return found
+    return found, head
 
 
 def files_on_disk(folder):
@@ -1037,11 +1043,12 @@ def read_worktrees(root, mine, holders, trees_at):
         pass            # one git cannot list: worktree_texts reads that one from disk
 
     def look(wt):
-        """(its files, the commit it is merging), or (the OSError met, None)."""
+        """(its files, its HEAD, the commit it is merging), or (the OSError
+        met, None, None)."""
         try:
-            return worktree_texts(wt["path"], wt["head"], trees_at), merge_head(wt["path"])
+            return worktree_texts(wt["path"], wt["head"], trees_at) + (merge_head(wt["path"]),)
         except OSError as exc:
-            return exc, None
+            return exc, None, None
     looked = dict(zip((wt["path"] for wt in here), side_by_side(look, here)))
     for wt in listed:
         this = same_folder(wt["path"], top)
@@ -1054,12 +1061,12 @@ def read_worktrees(root, mine, holders, trees_at):
         if wt["path"] not in looked:
             entry["why_not"] = "its folder is gone"
             continue
-        texts, merging = looked[wt["path"]]
+        texts, head, merging = looked[wt["path"]]
         if isinstance(texts, OSError):
             entry["why_not"] = "its files could not be read: %s" % texts
             continue
         owner = wt["branch"] or (mine if this else "worktree " + wt["path"])
-        holders.append(Holder("worktree " + wt["path"], owner, wt["head"], ids_in(texts),
+        holders.append(Holder("worktree " + wt["path"], owner, head, ids_in(texts),
                               merging=merging, texts=texts))
         entry["read"] = True
     return trees
