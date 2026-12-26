@@ -15,7 +15,20 @@ positive:
       caught. A curve-based element is placed by its midpoint, and two
       coincident ducts share one
 
+  # VERSION 2 (2026-12-26, row 5b-2342). NOT RUN in Revit.
+  - given: (version 2) a full circle detail line copied onto itself, beside other lines
+    expect: >
+      one extra, the circle, and the rest judged. Version 1 stopped on the
+      circle, so nothing at all was checked
+
 negative:
+  # VERSION 2 (2026-12-26, row 5b-2342). NOT RUN in Revit.
+  - given: (version 2) a round wall drawn as two half circles of the same type
+    expect: >
+      NOT reported. Each half has its own middle, one either side of the ring.
+      Version 1 used the point between the ends, which both halves share, and
+      listed half of the wall as an extra
+
   - given: two DIFFERENT diffuser types at the same point
     expect: >
       NOT reported. That is a design clash - a real coordination problem - and

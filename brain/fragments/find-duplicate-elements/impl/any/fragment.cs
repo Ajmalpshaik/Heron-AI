@@ -28,6 +28,13 @@
 // A CURVE-BASED ELEMENT IS PLACED BY ITS MIDPOINT. Two identical ducts on top
 // of each other share a midpoint; two ducts merely meeting end to end do not,
 // which is right - they are a run, not a duplicate.
+//
+// VERSION 2 (2026-12-26, row 5b-2342, issue #2122) - THE MIDDLE OF THE CURVE,
+// NOT OF ITS TWO ENDS. Version 1 took the point half-way between the ends: a
+// full circle has none, so one stopped the whole check, and the two halves of
+// a ring share that point, so they read as duplicates of each other. A full
+// circle or ellipse is placed by its centre; a closed curve of another kind
+// goes to `noPoint`.
 
 var tolerance = toleranceMm / 304.8;
 
@@ -56,7 +63,9 @@ foreach (var element in elements)
         if (asCurve != null && asCurve.Curve != null)
         {
             var curve = asCurve.Curve;
-            point = (curve.GetEndPoint(0) + curve.GetEndPoint(1)) / 2.0;
+            if (curve.IsBound) point = curve.Evaluate(0.5, true);
+            else if (curve is Arc) point = ((Arc)curve).Center;
+            else if (curve is Ellipse) point = ((Ellipse)curve).Center;
         }
     }
 

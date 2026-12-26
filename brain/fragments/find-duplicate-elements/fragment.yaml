@@ -1,6 +1,6 @@
 heron-agent: HERON-QA-BIM-011
 heron-step: 15
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,9 +9,15 @@ semantic-identity: "which of these are the same thing placed twice in the same s
 kind: filter
 domain: revit.qa
 capability: FIND_DUPLICATE_ELEMENTS
-version: 1
+version: 2
 source: OFFICIAL
 risk: READ
+
+# VERSION 2 (2026-12-26) - THE MIDDLE OF THE CURVE, NOT OF ITS TWO ENDS.
+# FRAGMENT-ISSUES row 5b-2342, issue #2122: version 1 placed a curve half-way
+# between its ends. A full circle has none, so one stopped the whole check; and
+# the two halves of a ring share that point, so they read as one thing twice. A
+# full circle or ellipse is placed by its centre.
 
 purpose: >
   Finds elements of the same type sitting at the same place, and hands back the
@@ -51,6 +57,12 @@ contract:
       # duplicate. The evidence it looked, never a thing it found (D-52).
       role: accounting
       type: IList<ElementId>
+
+proof-held: >
+  the proof below is version 1's and is kept as the record. Version 2 places a
+  curve by its own middle, so its C# moved. It is DRAFT until version 1's cases,
+  and the two halves of a ring, are run in Revit on version 2 - FRAGMENT-ISSUES
+  row 5b-2342, issue #2122 (D-30).
 
 proof:
   date: '2026-09-08'
