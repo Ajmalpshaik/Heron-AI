@@ -197,9 +197,7 @@ namespace Heron.Revit.Addin
                 Json.Num("onNoLevel", onNoLevel),
                 Json.Bool("namesSortOutOfOrder", OutOfOrder(levels)),
                 Json.Str("activeView", view == null ? null : SafeName(view)),
-                Json.Str("document", doc.Title),
-                Json.Str("projectKey", RevitOperations.ProjectKey(doc)),
-                Json.Str("creationGuid", RevitOperations.CreationGuid(doc)),
+                RevitOperations.Identity(doc),
                 Json.Bool("modifiedAnything", false),
                 Json.Str("reads", Reads(levelRows.Count, sharing, empty,
                                         repeatedGrids, OutOfOrder(levels))));

@@ -204,9 +204,7 @@ namespace Heron.Revit.Addin
                          : TextOfParameter(active, BuiltInParameter.VIEW_DETAIL_LEVEL)),
                 Json.Num("activeViewFilters", active == null ? 0 : FilterCount(active)),
                 Json.Bool("activeViewCropped", active != null && IsCropped(active)),
-                Json.Str("document", doc.Title),
-                Json.Str("projectKey", RevitOperations.ProjectKey(doc)),
-                Json.Str("creationGuid", RevitOperations.CreationGuid(doc)),
+                RevitOperations.Identity(doc),
                 Json.Bool("modifiedAnything", false),
                 Json.Str("reads", Reads(views.Count, noTemplate, notPlaced,
                                         unusedTemplates, active)));

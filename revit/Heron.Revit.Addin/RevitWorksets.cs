@@ -105,9 +105,7 @@ namespace Heron.Revit.Addin
                     Json.Arr("worksets", new List<string>()),
                     Json.Num("worksetCount", 0),
                     Json.Bool("workshared", false),
-                    Json.Str("document", doc.Title),
-                    Json.Str("projectKey", RevitOperations.ProjectKey(doc)),
-                    Json.Str("creationGuid", RevitOperations.CreationGuid(doc)),
+                    RevitOperations.Identity(doc),
                     Json.Bool("modifiedAnything", false),
                     Json.Str("reads",
                         "This model is not workshared, so worksets, ownership "
@@ -244,9 +242,7 @@ namespace Heron.Revit.Addin
                 Json.Num("ownedByOthersInSample", theirs),
                 Json.Num("ownershipNotKnownInSample", unknown),
                 Json.Str("user", me),
-                Json.Str("document", doc.Title),
-                Json.Str("projectKey", RevitOperations.ProjectKey(doc)),
-                Json.Str("creationGuid", RevitOperations.CreationGuid(doc)),
+                RevitOperations.Identity(doc),
                 Json.Bool("modifiedAnything", false),
                 Json.Str("reads", Reads(rows.Count, closed, sampled.Length,
                                         placed, theirs, unknown)));

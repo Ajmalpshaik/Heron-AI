@@ -510,6 +510,20 @@ class DocumentPin(object):
                 return field
         return None
 
+    @staticmethod
+    def _same(field, held, seen):
+        """
+        Do two values of one identity field name the same thing?
+
+        A PATH IS COMPARED WITHOUT ITS CAPITALS, as Windows does and as the
+        add-in does when it looks for the pinned file (RevitFragment.Run). A
+        file closed and opened again through a path typed another way is the
+        same file; two files in two folders still differ.
+        """
+        if field == "documentPath":
+            return held.lower() == seen.lower()
+        return held == seen
+
     def check(self, reply, did=None, unsent=None):
         """
         Pin on first sight; afterwards, refuse a different document.
@@ -583,7 +597,7 @@ class DocumentPin(object):
             # a refusal nobody could act on is worse than none.
             return None
 
-        if field is not None and not other_id and self._seen[field] == seen[field]:
+        if field is not None and not other_id and self._same(field, self._seen[field], seen[field]):
             self._title = title             # a save can rename it; same document
 
             # WHAT A MATCH MAY TEACH THE PIN. Matching on a project key or a
@@ -713,7 +727,7 @@ class DocumentPin(object):
             return None
         before = self.identity_of(reply)
         field = self._common(before)
-        if field is None or self._seen.get(field) != before.get(field):
+        if field is None or not self._same(field, self._seen[field], before[field]):
             return None
         was_id, now_id = self._seen.get("projectKey"), before.get("projectKey")
         if was_id and now_id and was_id != now_id:
