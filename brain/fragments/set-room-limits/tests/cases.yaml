@@ -29,3 +29,19 @@ second_route:
   - >
       Revit's own Properties palette: select a room, read Upper Limit and Limit
       Offset, and compare with this fragment's read-back
+
+# VERSION 2 (issue #2121). NOT RUN in Revit.
+positive_version_2:
+  - given: >
+      the same room handed in twice in one list, with a new level and offset
+    expect: >
+      changed 1, not 2; the room reads the new level and offset
+
+negative_version_2:
+  - given: >
+      a room asked for another level with a limitOffset Revit will not take -
+      one beyond the largest length Revit allows, such as 99999999
+    expect: >
+      changed 0, the room in `refused`, and a finding saying it was left as it
+      was and why. Its Upper Limit in Properties is the OLD level. Version 1
+      left it on the new level with its old offset
