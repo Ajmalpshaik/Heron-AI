@@ -76,6 +76,9 @@ namespace Heron.Revit.Addin
             _report = new HeronChangeReport(label);
         }
 
+        /// <summary>What each element was before the run, for the ones it deletes. Null: not read.</summary>
+        public IDictionary<string, HeronChangeReport.Was> WasBefore { get; set; }
+
         /// <summary>Added and still there at the end of the run.</summary>
         public ICollection<ElementId> Added { get { return _added; } }
 
@@ -139,7 +142,7 @@ namespace Heron.Revit.Addin
                     _deleted.Add(pair.Value);
             }
             End();
-            return _report.Describe(CategoryOf);
+            return _report.Describe(CategoryOf, WasBefore);
         }
 
         /// <summary>Tried was told: what the run only modified was never reported.</summary>

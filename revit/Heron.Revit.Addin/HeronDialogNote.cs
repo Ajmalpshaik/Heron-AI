@@ -404,7 +404,12 @@ namespace Heron.Revit.Addin
             foreach (var met in stopped)
             {
                 var text = new StringBuilder();
-                text.Append(met.Message.Length == 0 ? "a " + met.Kind + " with no text" : "\"" + met.Message + "\"");
+                // NOT "WITH NO TEXT" (issue #2203): Revit hands over the words of a task
+                // dialog and a message box alone. A warning window had words the
+                // modeller could read, and the reply said it had none.
+                text.Append(met.Message.Length == 0
+                    ? "a " + met.Kind + " whose words Revit did not give Heron, so they are not known here"
+                    : "\"" + met.Message + "\"");
                 text.Append(" (").Append(met.Kind);
                 text.Append(met.Id.Length == 0 ? ", no id" : ", id " + met.Id);
                 text.Append(met.Answer == 0
@@ -431,8 +436,11 @@ namespace Heron.Revit.Addin
             switch (outcome)
             {
                 case Outcome.ReadOnly:
-                    told += " This job only reads, and Heron counted the model before and after "
-                          + "it, so nothing in the model was changed.";
+                    // NOT "ONLY READS": opening a model, showing a view and
+                    // selecting come this way too, and they stand (row 5b-2296).
+                    told += " This job does not change the model, and Heron counted the model before "
+                          + "and after it, so nothing in the model was changed. A model it had opened, "
+                          + "or a view or a selection it had shown, stays as it is.";
                     break;
                 case Outcome.ReadUncounted:
                     told += " This job is not one that changes the model, so nothing in it should "
@@ -455,8 +463,11 @@ namespace Heron.Revit.Addin
                     break;
                 default:
                     told += " The job had already finished and nothing undid it, so WHATEVER IT DID "
-                          + "MAY STILL BE IN THE MODEL. Check it before saving, and use Undo if it did "
-                          + "something you did not want.";
+                          + "MAY STILL BE IN THE MODEL. Check it before saving. To take it back, open "
+                          + "Revit's Undo list first and undo it only if this job is at the top: "
+                          + "otherwise Undo takes back your own earlier work. If that does not bring "
+                          + "everything back, you can close the model without saving, but then "
+                          + "everything you have not saved since the last save is lost too.";
                     break;
             }
 
@@ -470,6 +481,48 @@ namespace Heron.Revit.Addin
                 || outcome == Outcome.RolledBack || outcome == Outcome.OutsideOnly
                 ? Json.Error("dialog_refused", told)
                 : Json.Error("dialog_unconfirmed", told);
+        }
+
+        /// <summary>How many of the tool's own values the sentence below names.</summary>
+        internal const int ValuesSaid = 12;
+
+        /// <summary>
+        /// The refusal, with WHAT THE TOOL ITSELF HAD READ after it - row
+        /// 5b-2296. A declined dialog replaced the whole answer: opening a model
+        /// Revit asked a question about answered "stopped" and nothing else,
+        /// though the tool had seen the model open. The dialog comes first and
+        /// it stays a refusal; the rest is said to be perhaps only part, because
+        /// the tool ran on past a question nobody answered.
+        ///
+        /// In the message, which every chat side prints, and whole as
+        /// `cardAnswer`, for one that reads it. Never under the names an answer
+        /// uses, so a stopped job's values are never taken for one.
+        /// </summary>
+        /// <param name="refusal">Refusal's own reply.</param>
+        /// <param name="answer">The tool's answer as Report writes it, or null.</param>
+        /// <param name="values">Its plain values by name, or null.</param>
+        /// <param name="threw">What the tool threw, or null.</param>
+        internal static string WithCardAnswer(string refusal, string answer,
+                                              IList<KeyValuePair<string, string>> values, string threw)
+        {
+            var code = Json.ReadString(refusal, "error");
+            var message = Json.ReadString(refusal, "message");
+            if (code == null || message == null || Json.Error(code, message) != refusal) return refusal;
+
+            var read = new List<string>();
+            if (values != null)
+                for (var i = 0; i < values.Count && i < ValuesSaid; i++)
+                    read.Add(values[i].Key + ": " + Words(values[i].Value));
+            if (read.Count > 0)
+            {
+                message += " WHAT THE TOOL ITSELF HAD READ, which may be only part of its answer - "
+                    + string.Join("; ", read)
+                    + (values.Count > read.Count
+                        ? "; and " + (values.Count - read.Count).ToString(CultureInfo.InvariantCulture) + " more" : "")
+                    + ".";
+            }
+            if (!string.IsNullOrEmpty(threw)) message += " The tool then ended with: " + threw;
+            return Json.Error(code, message, string.IsNullOrEmpty(answer) ? null : "\"cardAnswer\": " + answer);
         }
 
         /// <summary>

@@ -7,6 +7,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using Heron.Bridge;
 
 namespace Heron.Revit.Addin
@@ -50,8 +51,9 @@ namespace Heron.Revit.Addin
     /// CATEGORIES ARE READ ONCE, AFTER THE WORK AND BEFORE THE GROUP CLOSES,
     /// through the callback Describe is given - never inside the event, which
     /// Revit raises while it is still finishing the transaction. A deleted
-    /// element has no category left to read, so it is counted and never
-    /// categorised.
+    /// element has no category left to read, so what it was is only known when
+    /// it was read BEFORE the run - Describe's `wasBefore`, issue #2175: "23
+    /// deleted" beside a parameter write, with nothing to say what they were.
     /// </summary>
     internal sealed class HeronChangeReport
     {
@@ -60,6 +62,23 @@ namespace Heron.Revit.Addin
 
         /// <summary>The category an element with none - or none Revit would say - is counted under.</summary>
         internal const string NoCategory = "(no category)";
+
+        /// <summary>How many deleted elements DeletedSays names one by one.</summary>
+        internal const int NamedOnes = 15;
+
+        /// <summary>What an element was, read before the run that deleted it.</summary>
+        internal struct Was
+        {
+            /// <summary>As the delete box lists it: "Doors", "(no category) Sketch".</summary>
+            internal readonly string Listed;
+            internal readonly string Name;
+
+            internal Was(string listed, string name)
+            {
+                Listed = string.IsNullOrEmpty(listed) ? NoCategory : listed;
+                Name = name;
+            }
+        }
 
         internal const string FragmentPart = "fragment";
         internal const string SetupPart = "setup";
@@ -159,9 +178,16 @@ namespace Heron.Revit.Addin
         /// </summary>
         internal Described Describe(Func<string, string> categoryOf)
         {
+            return Describe(categoryOf, null);
+        }
+
+        /// <param name="wasBefore">What a DELETED element was, by id, from before
+        /// the run; an element it does not hold is said to be not known.</param>
+        internal Described Describe(Func<string, string> categoryOf, IDictionary<string, Was> wasBefore)
+        {
             _sealed = true;
-            return new Described(Events, Unreadable,
-                                 _fragment.Read(categoryOf), _setup.Read(categoryOf));
+            return new Described(Events, Unreadable, _fragment.Read(categoryOf, wasBefore),
+                                 _setup.Read(categoryOf, wasBefore));
         }
 
         // -------------------------------------------------------------------
@@ -213,7 +239,7 @@ namespace Heron.Revit.Addin
                 Deleted(id);
             }
 
-            internal Counted Read(Func<string, string> categoryOf)
+            internal Counted Read(Func<string, string> categoryOf, IDictionary<string, Was> wasBefore)
             {
                 var counted = new Counted();
                 foreach (var id in _order)
@@ -223,7 +249,10 @@ namespace Heron.Revit.Addin
 
                     if (state == "deleted")
                     {
-                        counted.Elements.Add(new Element(id, state, null));
+                        Was was;
+                        counted.Elements.Add(wasBefore != null && wasBefore.TryGetValue(id, out was)
+                            ? new Element(id, state, was.Listed, was.Name)
+                            : new Element(id, state, null));
                         counted.Deleted++;
                         continue;
                     }
@@ -244,18 +273,23 @@ namespace Heron.Revit.Addin
             }
         }
 
-        /// <summary>One element and what happened to it. Category is null for a deleted one.</summary>
+        /// <summary>
+        /// One element and what happened to it. Category is null for a deleted
+        /// one nobody read before the run, and Name is read for those alone.
+        /// </summary>
         internal struct Element
         {
             internal readonly string Id;
             internal readonly string Change;
             internal readonly string Category;
+            internal readonly string Name;
 
-            internal Element(string id, string change, string category)
+            internal Element(string id, string change, string category, string name = null)
             {
                 Id = id;
                 Change = change;
                 Category = category;
+                Name = name;
             }
         }
 
@@ -278,7 +312,7 @@ namespace Heron.Revit.Addin
                 var tally = new Dictionary<string, int[]>(StringComparer.Ordinal);
                 foreach (var one in Elements)
                 {
-                    if (one.Category == null) continue;
+                    if (one.Category == null || one.Change == "deleted") continue;
                     int[] pair;
                     if (!tally.TryGetValue(one.Category, out pair))
                     {
@@ -368,6 +402,61 @@ namespace Heron.Revit.Addin
             }
 
             /// <summary>
+            /// WHAT WENT, in one sentence - issues #2175 and #2031: how many of
+            /// what, the first ones by name and id, and how many Heron cannot
+            /// name because they were not read before the change. "" when
+            /// nothing was deleted.
+            /// </summary>
+            internal string DeletedSays()
+            {
+                var tally = new SortedDictionary<string, int>(StringComparer.Ordinal);
+                var named = new List<string>();
+                var bare = new List<string>();
+                var known = 0;
+                foreach (var part in new[] { Fragment, Setup })
+                {
+                    foreach (var one in part.Elements)
+                    {
+                        if (one.Change != "deleted") continue;
+                        if (one.Category == null) { bare.Add(one.Id); continue; }
+                        known++;
+                        int had;
+                        tally[one.Category] = tally.TryGetValue(one.Category, out had) ? had + 1 : 1;
+                        if (named.Count < NamedOnes)
+                            named.Add(one.Category + (string.IsNullOrEmpty(one.Name) ? "" : " \"" + one.Name + "\"")
+                                      + " (id " + one.Id + ")");
+                    }
+                }
+
+                var says = "";
+                if (known > 0)
+                {
+                    var rows = new List<KeyValuePair<string, int>>(tally);
+                    rows.Sort((a, b) => b.Value != a.Value ? b.Value.CompareTo(a.Value)
+                                                           : string.CompareOrdinal(a.Key, b.Key));
+                    var kinds = new List<string>();
+                    foreach (var row in rows)
+                        kinds.Add(row.Value.ToString(CultureInfo.InvariantCulture) + " " + row.Key);
+                    says = "What went: " + string.Join(", ", kinds) + ". By name: " + string.Join("; ", named)
+                         + (known > named.Count
+                             ? "; and " + (known - named.Count).ToString(CultureInfo.InvariantCulture) + " more" : "")
+                         + ".";
+                }
+                if (bare.Count > 0)
+                {
+                    var some = bare.GetRange(0, Math.Min(NamedOnes, bare.Count));
+                    says += (says.Length > 0 ? " " : "") + "Heron cannot name "
+                         + (known > 0 ? "the other " : "") + bare.Count.ToString(CultureInfo.InvariantCulture)
+                         + ", because it had not read " + (bare.Count == 1 ? "it" : "them")
+                         + " before the change: id " + string.Join(", ", some)
+                         + (bare.Count > some.Count
+                             ? " and " + (bare.Count - some.Count).ToString(CultureInfo.InvariantCulture) + " more" : "")
+                         + ".";
+                }
+                return says;
+            }
+
+            /// <summary>
             /// The reply's fields, already written: the short `changes` object
             /// and the three whole-job numbers beside it, which the dispatcher
             /// reads with Json.ReadLong for the audit line - it reads only the
@@ -411,7 +500,8 @@ namespace Heron.Revit.Addin
                     items.Add(Json.Obj(Json.Str("part", part),
                                        Json.Str("change", one.Change),
                                        Json.Str("id", one.Id),
-                                       one.Category == null ? null : Json.Str("category", one.Category)));
+                                       one.Category == null ? null : Json.Str("category", one.Category),
+                                       string.IsNullOrEmpty(one.Name) ? null : Json.Str("name", one.Name)));
                 }
             }
 

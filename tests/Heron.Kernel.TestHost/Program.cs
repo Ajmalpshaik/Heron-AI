@@ -1419,7 +1419,26 @@ namespace Heron.Kernel.TestHost
             Check(!plainRefusal.Granted && plainRefusal.Message != null
                   && plainRefusal.Message.Contains("It frees up after about 4 minute(s) without activity there")
                   && !plainRefusal.Message.Contains("waiting for an answer"),
-                  "with no job waiting, another chat's refusal reads as it always did");
+                  "with no job waiting, another chat's refusal says when it frees up, as it always did");
+
+            // ISSUE #2182: AND WHICH CHAT, by what the lease knows and may say -
+            // when it took this Revit and when it last asked. Never its id.
+            claim(ordinary, "chat-a", at(s(200)));
+            var told = claim(ordinary, "chat-b", at(s(290))).Message ?? "";
+            Check(told.Contains("That chat took it 4 minutes ago and last used it 1 minute ago.")
+                  && !told.Contains("chat-a"),
+                  "and tells that chat from the others somebody has open, without its id: \"" + told + "\"");
+            var boxed = fresh();
+            claim(boxed, "chat-a", t0);
+            hold(boxed, "chat-a", at(s(10)));
+            var box = claim(boxed, "chat-b", at(s(130)));
+            Check((box.Message ?? "").Contains("That chat took it 2 minutes ago and last used it 2 minutes ago. Its job "
+                      + "is waiting for an answer in Revit") && box.Waiting && !claim(ordinary, "chat-b", at(s(291))).Waiting,
+                  "while its job waits for an answer in Revit as well - and the reply says which of the two it is");
+            var next = claim(ordinary, "chat-b", at(s(200) + life));
+            var after = claim(ordinary, "chat-a", at(s(230) + life)).Message ?? "";
+            Check(next.Granted && after.Contains("took it less than a minute ago"),
+                  "and a new holder is counted from when IT took the Revit");
         }
 
         // ------------------------------------------------------------------

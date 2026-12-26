@@ -240,6 +240,39 @@ namespace Heron.ChangeReport.TestHost
                   + string.Join("; ", said));
             Check(described.Fragment.Deleted == 1,
                   "and the deleted one is still counted");
+
+            // ISSUES #2175 AND #2031: "23 deleted" and nothing to say what.
+            Check(described.DeletedSays() == "Heron cannot name 1, because it had not read it before the change: id 6.",
+                  "one nobody read before the run is said to be unknown, with its id: \"" + described.DeletedSays() + "\"");
+            var was = new Dictionary<string, HeronChangeReport.Was>
+            {
+                { "6", new HeronChangeReport.Was("Doors", "Single") },
+                { "7", new HeronChangeReport.Was("(no category) Sketch", null) },
+                { "8", new HeronChangeReport.Was("Doors", "Double") },
+            };
+            var named = new HeronChangeReport(Label);
+            named.Committed(Names(Label), None, Ids("5"), Ids("7", "6", "8", "9"));
+            var went = named.Describe(id => "Walls", was);
+            Check(went.DeletedSays() == "What went: 2 Doors, 1 (no category) Sketch. By name: (no category) Sketch (id 7); "
+                      + "Doors \"Single\" (id 6); Doors \"Double\" (id 8). Heron cannot name the other 1, because it had "
+                      + "not read it before the change: id 9.",
+                  "and what was read is said: how many of what, then each by name and id: \"" + went.DeletedSays() + "\"");
+            Check(went.Fragment.ByCategory().Count == 1 && went.Fragment.ByCategory()[0].Key == "Walls",
+                  "a deleted one's category never counts as a change to that category");
+            Check(went.ElementsField().Contains("\"category\": \"Doors\", \"name\": \"Single\""),
+                  "and the run record keeps its category and name");
+            var many = new HeronChangeReport(Label);
+            var ids = new List<string>();
+            for (var i = 0; i < 40; i++)
+            {
+                ids.Add("x" + i);
+                was["x" + i] = new HeronChangeReport.Was("Sketch Lines", null);
+            }
+            many.Committed(Names(Label), None, None, ids);
+            var lots = many.Describe(null, was).DeletedSays();
+            Check(lots.StartsWith("What went: 40 Sketch Lines. ", StringComparison.Ordinal) && lots.EndsWith("; and 25 more.", StringComparison.Ordinal),
+                  "a long list names the first " + HeronChangeReport.NamedOnes + " and counts the rest");
+            Check(new HeronChangeReport(Label).Describe(null, was).DeletedSays() == "", "and nothing deleted says nothing");
         }
 
         // ------------------------------------------------------------------

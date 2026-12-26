@@ -595,6 +595,25 @@ def outside_stands():
           and getattr(failure, "ran_outside", "absent") is None,
           "outsideStands is read off the reply")
 
+    # A PICTURE OF ELEMENTS: a newer add-in skips an id that names nothing and
+    # refuses when none is left, an older one refuses at the first. The code does
+    # not say which, so the reason is true of both.
+    why = analyse({"ok": False, "error": "no_such_elements", "message": "No."}, writes=False).reason
+    check("none of those ids" in why and "older Heron" in why and "at least one" in why,
+          "a picture refused for its ids is told in words true of both add-ins - %r" % why)
+
+    # ISSUE #2188: `operation_failed` is what a crash in Heron answers as well.
+    refusal = {"ok": False, "error": "operation_failed", "message": "Revit would not keep it."}
+    plain = analyse(refusal, writes=True)
+    revit = analyse(dict(refusal, refusedByRevit=True), writes=True)
+    check("Revit itself" in revit.reason and getattr(revit, "refused_by_revit", None) is True
+          and (revit.outcome, revit.next_step, revit.message)
+          == (plain.outcome, plain.next_step, plain.message),
+          "a change Revit refused says so in its reason, and ends exactly as it did before")
+    check("Revit itself" not in plain.reason and getattr(plain, "refused_by_revit", "absent") is None
+          and "Revit itself" not in analyse(dict(refusal, refusedByRevit="yes"), writes=True).reason,
+          "one that does not say - an older add-in, or a fault in Heron - reads as before")
+
     word, says = ended(dict(stopped, rolledBack=True, rollbackReported=True))
     check(word == "ROLLED BACK" and says is not None and says == held_words
           and "still stands" in says and "rollback held" in says
