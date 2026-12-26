@@ -154,6 +154,7 @@ the Heron folder on the modeller's own PC loads it, and the switch rules are for
 that session as much as for a developer's.
 """
 
+import fnmatch
 import json
 import os
 import re
@@ -404,10 +405,10 @@ def switch_check(payload):
 #
 #   REFUSED  a file tool whose target has that name, whatever the text - there
 #            is no safe side to a file nobody can read;
-#            a command line that names it, or its folder, unless EVERY command
-#            in the line is on a short list that can only read - whichever of
-#            them does the naming, because a pipe or a later command reaches the
-#            file without saying its name;
+#            a command line that names it, its folder, or the whole Heron folder
+#            it is in, unless EVERY command in the line is on a short list that
+#            can only read - whichever of them does the naming, because a pipe or
+#            a later command reaches the file without saying its name;
 #            and a line this cannot read for certain: an open quote, a comment,
 #            a command inside double quotes, a here-document, anything sent to a
 #            file.
@@ -420,23 +421,39 @@ def switch_check(payload):
 # DELETING IT IS REFUSED TOO, though it turns the memory off and that is the
 # safe side: the modeller's own row in Settings does it, and says so.
 SEALED_NAME = "heron-switches.sealed"
+# The ways a line says %LOCALAPPDATA%, and that a path ends where it stands.
+_LOCAL = (r"(?:appdata/local|(?:[$%!]\{?|env:)localappdata[%!}]*|localapplicationdata\)*)")
+_ENDS = r"/?\.?(?=$|[\s;|&)}*?,>{])"
 NAMES_SEALED = re.compile(
-    r"heron-switches(?:\.sealed|\.?[*?])|[\\/]heron[\\/]+state(?![\w-])", re.I)
+    r"heron-switches(?:\.sealed|\.?[*?])|/heron/state(?![\w-])|" + _LOCAL + "/heron" + _ENDS, re.I)
+# Heron put INTO the folder above it - `cp -r kept/Heron ~/AppData/Local/` -
+# names both in one command; `cd ~/AppData/Local && rm -rf Heron` in two, where
+# only Heron as a word of its own counts. A variable being set is no place.
+_ABOVE_IT = re.compile(_LOCAL + _ENDS + r"(?!\s*=[^=])", re.I)
+_HERON = re.compile(r"(?<![\w-])heron(?![\w-])", re.I)
+# A pattern for what is in that folder: ~/AppData/Local/Her*
+_PATTERN = re.compile(_LOCAL + r"/([^\s/;|&)},>]*[*?\[][^\s/;|&)},>]*)", re.I)
+_QUOTING = re.compile("[\"'`^]")
+_SLASHES = re.compile(r"[\\/]+(?:\.[\\/]+)*")
 # NOTHING HERE CAN WRITE, DELETE OR RUN ANOTHER PROGRAM, whatever its options -
-# so not find, sed, sort, less or xargs. git and rg can, and _only_looks holds
+# so not sed, less or xargs. git, rg, find and sort can, and _only_looks holds
 # them to the ways that cannot.
 _LOOKS = frozenset((
-    "cat type head tail more ls dir stat wc grep egrep fgrep rg findstr cmp diff "
-    "sha256sum md5sum echo printf cd pwd git "
+    "cat type head tail more ls dir du stat wc grep egrep fgrep rg findstr cmp diff "
+    "sha256sum md5sum echo printf cd pwd git find sort "
     "get-content gc get-item gi get-childitem gci test-path get-filehash get-acl "
     "select-string sls resolve-path join-path split-path write-output write-host "
-    "select-object select format-list fl format-table ft measure-object measure "
-    "out-string").split())
+    "select-object select sort-object where-object where "
+    "format-list fl format-table ft measure-object measure out-string").split())
 # Bash's alone: in PowerShell a [ opens a .NET type, which can do anything.
-_BASH_LOOKS = frozenset("test [ [[".split())
+_BASH_LOOKS = frozenset("test [ [[ true".split())
 _GIT_LOOKS = frozenset("grep log show diff status ls-files blame check-ignore".split())
+_FIND_DOES = ("-delete", "-exec", "-ok", "-fprint", "-fls")
+# What a Where-Object asks: $_.Name -like 'x'.
+_ASKED = re.compile(r"\$(?:_|psitem)(?:\.\w+)*$", re.I)
+_ASKS = re.compile(r"-[ci]?(?:eq|ne|gt|ge|lt|le|(?:not)?(?:like|match|contains|in))$", re.I)
 # Words that stand before a command, or close one, and are not one.
-_AROUND = frozenset("if elif elseif then else fi not !".split())
+_AROUND = frozenset("if elif elseif then else fi do done not !".split())
 # Taken out before a line is read: a variable's braces, and a stream sent
 # nowhere, are not commands.
 _VARIABLE = re.compile(r"\$\{[\w:]+\}|\$\w+:\w+")
@@ -455,12 +472,24 @@ _SHELLS = {
 }
 
 SEALED_REASON = (
-    "D-253: this would write, copy, move or delete the file in which Heron "
+    "D-253: this could write, copy, move or delete the file in which Heron "
     "remembers the modeller's own switches (%s). Only Heron writes it, inside "
     "Revit, when the modeller presses a switch in Heron's Settings (Heron > AI "
     "Bridge > Settings). So ask the modeller to do it there, and nothing else.\n\n"
     "Looking at it is allowed: a line whose every command only reads - ls, cat, "
     "grep, git grep, Test-Path, Get-Item - and that sends nothing to a file.")
+
+
+def names_sealed(line):
+    """
+    Whether a line names the file, its folder, or the Heron folder they are in -
+    read with its quotes out and its slashes made one, as a shell reads them.
+    """
+    line = _SLASHES.sub("/", _QUOTING.sub("", line))
+    return (bool(NAMES_SEALED.search(line))
+            or bool(_HERON.search(line) and _ABOVE_IT.search(line))
+            or any("heron" in one.lower() and _ABOVE_IT.search(one) for one in re.split(r"[|;&\r\n]+", line))
+            or any(fnmatch.fnmatchcase("heron", one.lower()) for one in _PATTERN.findall(line)))
 
 
 def _commands(line, shell):
@@ -519,6 +548,18 @@ def _commands(line, shell):
     return commands
 
 
+def _only_asks(words):
+    """
+    Whether these are only comparisons, joined by -and or -or. Never a call:
+    its bracket has cut the words, so what is left of one starts with a $ or a
+    type, or is no comparison.
+    """
+    return len(words) % 4 == 3 and all(
+        (_ASKED.match(word), _ASKS.match(word), not word.startswith(("$", "[")),
+         word.lower() in ("-and", "-or"))[at % 4]
+        for at, word in enumerate(words))
+
+
 def _only_looks(words, shell):
     """Whether one command, given as its words, can only read."""
     while words and words[0].lower() in _AROUND:
@@ -531,11 +572,26 @@ def _only_looks(words, shell):
     rest = words[1:]
     if shell == "bash" and verb in _BASH_LOOKS:
         return True
+    if shell == "bash" and verb == "for":
+        # for NAME in WORDS: only a variable is set - to no word that could
+        # become an option, further on.
+        return rest[1:2] in ([], ["in"]) and not any(word.startswith("-") for word in rest[2:])
+    if shell == "powershell" and (verb == "?" or _only_asks(words)):
+        return True
     if verb not in _LOOKS or "--%" in rest:
         return False
     if verb == "cd":
-        # Standing in its folder, the next command would not have to name it.
-        return not NAMES_SEALED.search(" ".join(rest) + "/")
+        # Standing in its folder, the next command would not have to name it. A
+        # variable was taken out of the line before this, and may be the place.
+        return not names_sealed(" ".join(rest).replace("VAR", "appdata/local"))
+    if verb == "find":
+        return not any(word.startswith(_FIND_DOES) for word in rest)
+    if verb == "sort" and (shell != "powershell" or words[0].lower() != "sort"):
+        # -o writes, and so does Windows' own /o; --compress-program runs one.
+        # In PowerShell the bare word is Sort-Object, which can do neither.
+        return not any(word.lower().startswith(("--o", "--co", "/o"))
+                       or (word.startswith("-") and not word.startswith("--") and "o" in word)
+                       for word in rest)
     if verb == "rg":
         return not any(word.startswith(("--pre", "--host")) for word in rest)
     if verb == "git":
@@ -558,6 +614,8 @@ def _looks_only(line, tool_name):
     plain = _NOWHERE.sub(" ", _VARIABLE.sub("VAR", line))
     known = {"Bash": ("bash",), "PowerShell": ("powershell",)}
     for shell in known.get(tool_name, tuple(sorted(_SHELLS))):
+        if shell == "powershell" and re.search(r"&\s*\$", plain):
+            return False                          # runs whatever the variable says
         commands = _commands(plain, shell)
         if commands is None or not all(_only_looks(words, shell) for words in commands):
             return False
@@ -575,8 +633,8 @@ def sealed_check(payload):
         return "deny", SEALED_REASON % target
 
     command = command_of(tool_input)
-    if command and NAMES_SEALED.search(command) and not _looks_only(command, payload.get("tool_name")):
-        return "deny", SEALED_REASON % "named in this command"
+    if command and names_sealed(command) and not _looks_only(command, payload.get("tool_name")):
+        return "deny", SEALED_REASON % "this command names it, or a folder it is in"
 
     return "allow", ""
 

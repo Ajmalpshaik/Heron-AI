@@ -822,7 +822,7 @@ namespace Heron.Core
                                  : "held off on this PC by a Windows policy, whatever was saved."));
                 if (_chatFirst)
                     said.Add("Your saved switches did not come back, because a chat has already worked in this "
-                             + "Revit. Turn them on in Heron's Settings.");
+                             + "Revit. Set them again in Heron's Settings.");
             }
             return said.Count == 0 ? null : string.Join(" ", said);
         }
