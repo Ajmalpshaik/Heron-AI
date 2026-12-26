@@ -23,7 +23,22 @@ positive:
       the link's count in `linkedMatches`, checked against the same box
       drawn in the link opened on its own
 
+  # VERSION 3 (2026-12-26, issue #2194). NOT RUN in Revit.
+  - given: >
+      (version 3) a 500 x 500 x 500 mm box, exact true, includeLinks true, on a
+      model with a big link placed at an angle - run on version 2 and version 3
+    expect: >
+      the same `elements`, withoutGeometry and count per link from both, and
+      the time each took written down. Version 2 opened the geometry of every
+      element of the categories in the link
+
 negative:
+  # VERSION 3 (2026-12-26, issue #2194). NOT RUN in Revit.
+  - given: (version 3) exact true, a wall whose face lies exactly on the side of the box
+    expect: >
+      the same answer as version 2, whichever that is. The nearby-first step
+      looks a hair past the box, so it never drops what the exact test keeps
+
   - given: >
       a drainage pipe at 1 in 100 running diagonally past the corner of the box,
       tested both ways

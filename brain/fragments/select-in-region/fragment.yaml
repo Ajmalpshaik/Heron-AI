@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-ELE-010
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,9 +9,16 @@ semantic-identity: "everything inside this box of space"
 kind: filter
 domain: revit.selection
 capability: SELECT_IN_REGION
-version: 2
+version: 3
 source: OFFICIAL
 risk: READ
+
+# VERSION 3 (2026-12-26) - THE EXACT TEST LOOKS NEARBY FIRST. Issue #2194: the
+# solid test opened the geometry of every element of the categories, so a small
+# box asked of a big linked model was slow. Only elements whose bounding box
+# reaches the volume are given to it now. An element's box holds all its
+# geometry, so the answer is meant to be the same. A link Revit would not open
+# or look inside is said.
 
 purpose: >
   Narrows the model to the elements that TOUCH a rectangular volume given by
@@ -120,6 +127,12 @@ contract:
       # up in THIS model (FRAGMENT-ISSUES row 75).
       role: accounting
       type: IList<string>
+
+proof-held: >
+  the proof below is version 2's and is kept as the record. Version 3 narrows by
+  bounding box before the exact test, so its C# moved. It is DRAFT until version
+  2's cases, and the exact test on this model and on a turned link, are run in
+  Revit on version 3 with the same answers - issue #2194 (D-30).
 
 proof:
   date: '2026-10-18'
