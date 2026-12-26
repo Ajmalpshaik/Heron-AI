@@ -162,9 +162,7 @@ namespace Heron.Revit.Addin
                                                       BuiltInParameter.VIEW_PHASE)),
                 Json.Str("viewPhaseFilter", NameOfParameter(doc, view,
                                                             BuiltInParameter.VIEW_PHASE_FILTER)),
-                Json.Str("document", doc.Title),
-                Json.Str("projectKey", RevitOperations.ProjectKey(doc)),
-                Json.Str("creationGuid", RevitOperations.CreationGuid(doc)),
+                RevitOperations.Identity(doc),
                 Json.Bool("modifiedAnything", false),
                 Json.Str("reads",
                     phaseRows.Count <= 1 && optionRows.Count == 0

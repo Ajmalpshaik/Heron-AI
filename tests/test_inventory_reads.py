@@ -220,6 +220,11 @@ def wiring():
                        ("revit_phases", "RevitPhases.cs")):
         wanted = read_by_server(tool)
         sent = set(re.findall(r'Json\.\w+\("(\w+)"', source(name)))
+        # The fields that name the model come from one shared helper since row
+        # 5b-2377, so they are read out of it - and only where it is used.
+        if "RevitOperations.Identity(doc)" in NOTE.code_only(source(name)):
+            sent |= set(re.findall(r'Json\.\w+\("(\w+)"', NOTE.body_of(
+                source("RevitOperations.cs"), "static string Identity(")))
         # What every reply carries, written by the bridge and not by the file.
         lost = sorted(wanted - sent - {"ok", "error", "message", "code"})
         check(len(wanted) > 3 and not lost, "%s: all %d fields are still sent %s"
