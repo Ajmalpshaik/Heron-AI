@@ -70,10 +70,8 @@ purpose: >
   matches are counted per link, with the families hit, in `linkedMatches`.
   **NOTHING FROM A LINK IS EVER SELECTED OR CARRIED** - `elements` stays this model's own; the chain
   revives ids against this model, and a linked id that happens to be in
-  use here binds an unrelated element (FRAGMENT-ISSUES row 75). Links
-  nested inside a link are not read, and are counted in the answer. This
-  is version 2; version 1's proof no longer describes the code, and the
-  fragment is DRAFT until it is proved again.
+  use here binds an unrelated element. Links nested inside a link are not
+  read, and are counted in the answer.
 
 contract:
   needs:
@@ -85,16 +83,18 @@ contract:
     - name: exactMatch
       type: bool
       source: request
-    # Empty means the whole model - see the purpose. NOT REACHABLE, and it
-    # never was: the binder refuses an empty list ("No categories were
+    # At least one category: a call that names none is refused.
+    # HISTORY. The purpose says empty means the whole model. NOT REACHABLE, and
+    # it never was: the binder refuses an empty list ("No categories were
     # named"), and this card's proof ran with Furniture. Kept as the record;
     # the rule today is SELECT_BY_PARAMETER_VALUE's, row 5b-1997.
     - name: categories
       type: IList<BuiltInCategory>
       source: request
     - name: includeLinks
-      # D-59. THE MODELLER DECIDES, JOB BY JOB, and absent means host only -
-      # which is what this fragment did before and what its proof measured.
+      # Read the loaded links too. Left out, this model only.
+      # HISTORY. D-59. THE MODELLER DECIDES, JOB BY JOB, and absent means host
+      # only - which is what this fragment did before and what its proof measured.
       # `optional: true` is what lets it be left out: the binder refuses an
       # absent request need unless it is a bool marked optional, which binds
       # false (HeronBindingNote.AbsentValue, FRAGMENT-ISSUES row 5b-227).

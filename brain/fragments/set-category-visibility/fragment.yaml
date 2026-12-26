@@ -5,7 +5,7 @@ heron-since: 0.1.0
 heron-layer: brain
 
 id: FRG-VIEW-004
-semantic-identity: "turn whole categories on or off in one view"
+semantic-identity: "turn whole categories on or off in one view or view template"
 kind: action
 domain: revit.views
 capability: SET_CATEGORY_VISIBILITY
@@ -43,10 +43,11 @@ contract:
       source: request
     # A sub-category too, as "Parent: Sub" - "Rooms: Interior Fill", "Walls:
     # Common Edges" - or bare when one category alone has it; "Interior Fill"
-    # (Areas, HVAC Zones, Rooms) is refused naming all three. `subcategories:
-    # true` is what lets the add-in's binder look below the top level
-    # (FRAGMENT-ISSUES 5b-448); this code is unchanged, because Revit's
-    # SetCategoryHidden takes a sub-category's id as it takes a category's.
+    # (Areas, HVAC Zones, Rooms) is refused naming all three.
+    # HISTORY. `subcategories: true` is what lets the add-in's binder look below
+    # the top level (FRAGMENT-ISSUES 5b-448); this code is unchanged, because
+    # Revit's SetCategoryHidden takes a sub-category's id as it takes a
+    # category's.
     - name: categories
       type: IList<Category>
       source: request
@@ -143,3 +144,7 @@ utterances:
   # Visibility/Graphics reached REPORT_CATEGORY_OVERRIDES.
   - turn off the levels category in this view
   - switch off an annotation category in visibility graphics
+  # ADDED 2026-12-26 (issue #2162). `view` is found by name and a view template
+  # is a view, so the template itself can be named. Not run in Revit.
+  - switch a category off in the view template
+  - turn off this category in a template
