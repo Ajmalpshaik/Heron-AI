@@ -8,9 +8,9 @@
 # See docs/29-metadata-standard.md
 
 """
-Remember my switches - D-253: off for everybody until they turn it on in
-Heron's Settings, and given back only by the modeller's own press of the Heron
-button on the ribbon.
+The switches Heron keeps - D-253 and D-254: saved for everybody at their own
+press in Heron's Settings and at nothing else, and given back only by the
+modeller's own press of the Heron button on the ribbon.
 
     python tests/test_switch_memory.py
 
@@ -28,6 +28,10 @@ this suite has one user, so that refusal is checked by its name alone.
 
 Sections 6 to 8 read the C# and the Python as text: who may bring switches back,
 what no settings file and no chat can do, and what each sentence says.
+
+THE FILE OF AN EARLIER VERSION is spelled out in the host, step "old": its lines
+and the words it is sealed for. That case passes on the code before D-254 too,
+because it holds what must NOT change.
 
 Exits 3 - NOT RUN, never a pass - with no .NET here.
 """
@@ -111,6 +115,10 @@ class Pc(object):
             answers += ["(no answer) " + said.strip()[-300:]] * (len(steps) - len(answers))
         return answers
 
+    def saves(self, presses):
+        """What is saved is these presses and nothing before them: one Revit, starting with no file."""
+        return self.revit("wipe", "press:" + presses)
+
     def shut(self, how):
         """Its folder: "fixed" - nothing in it can change; "closed" - nor be looked at; "open" again."""
         folder = os.path.dirname(self.file)
@@ -158,25 +166,53 @@ def on_a_pc(dll, seal, name, case):
         pc.done()
 
 
-def off_by_default(pc, seal):
+def nothing_until_a_press(pc, seal):
     held, saved, back, after, folder = pc.revit("held", "saved", "connect", "held", "folder")
     check(held == START and saved == "Nothing",
           seal + "a Revit that starts holds all three off and Ask to Delete on, and nothing is saved")
     check(back == "- | -" and after == START and folder == "none",
           seal + "pressing Heron then brings nothing back, says nothing, and makes no folder")
-    presses = pc.revit("press:changes+,admin+", "held", "exists")
-    check(presses == ["-", "changes=on admin=on publish=off askToDelete=on", "no"],
-          seal + "and with the row off, turning switches on saves nothing")
-    check(pc.revit("connect", "held") == ["- | -", START],
-          seal + "so the next Revit has them off again after the press - as it always was")
+    check(pc.revit("ceiling:a", "gate", "idle", "press:admin-", "gate", "idle", "folder")[-1] == "none",
+          seal + "nor does an idle Revit, a policy, or a press that moved nothing")
+    check(pc.revit("press:changes-", "press:delete+", "folder") == ["-", "-", "none"],
+          seal + "nor a press that leaves all four where every Revit starts: there is nothing to bring back")
+
+
+def the_first_press(pc, seal):
+    """No file yet: his press makes it, from the state every Revit starts in, with only that switch moved."""
+    check(pc.revit("press:admin+", "saved") == ["-", "Kept changes=off admin=on publish=off askToDelete=on"],
+          seal + "the first press in Settings is saved, with nothing to turn on first")
+    said = pc.revit("held", "connect", "held")
+    check(said[0] == START and said[2] == "changes=off admin=on publish=off askToDelete=on",
+          seal + "the next Revit starts with it off, and the press on the ribbon brings it back")
+    pc.saves("changes+,admin+,publish+,delete-")
+    said = pc.revit("connect", "held", "wipe", "press:publish-", "folder", "press:publish+", "saved")
+    check(said[1] == ALL and said[4] == "" and said[6] == "Kept changes=off admin=off publish=on askToDelete=on",
+          seal + "with the file gone, a press saves that switch alone and never all that is on in this Revit")
+    pc.revit("wipe")
+    said = pc.revit("between", "saved")
+    check(said == ["- | -", "Kept changes=off admin=on publish=on askToDelete=on"],
+          seal + "two Revits make their first press at the same moment, and both are kept: %s" % said)
+    for step, state in (("break:byte", "Damaged"), ("forge:pc=ANOTHER-PC", "Elsewhere")):
+        pc.saves("changes+,admin+,publish+")
+        said = pc.revit(step, "saved", "press:admin+", "saved")
+        check(said[1] == state and said[2:] == ["-", "Kept changes=off admin=on publish=off askToDelete=on"],
+              seal + "a press writes a good file over one that can never be used (%s): %s" % (state, said[3]))
+
+
+def an_older_file(pc, seal):
+    """One saved before D-254, spelled out in the host: read as it is, and written the same way."""
+    check(pc.revit("old", "saved") == ["-", "Kept " + ALL], seal + "a file saved by an earlier Heron opens as it is")
+    check(pc.revit("held", "connect", "held")[0::2] == [START, ALL], seal + "and the press on the ribbon uses it")
+    check(pc.revit("press:admin+", "press:admin-", "saved")[2]
+          == "Kept changes=on admin=off publish=on askToDelete=off", seal + "and the next press is saved in it")
 
 
 def saved_and_back(pc, seal):
-    first = pc.revit("press:changes+,admin+", "remember:on", "saved", "press:publish+",
-                     "press:delete-", "saved")
-    check(first[1] == "-" and first[2] == "Kept changes=on admin=on publish=off askToDelete=on",
-          seal + "turning the row on saves the four as they are at that moment")
-    check(first[5] == "Kept " + ALL, seal + "and every press after it is saved")
+    first = pc.revit("press:changes+,admin+", "saved", "press:publish+", "press:delete-", "saved")
+    check(first[0] == "-" and first[1] == "Kept changes=on admin=on publish=off askToDelete=on",
+          seal + "what he presses is saved")
+    check(first[4] == "Kept " + ALL, seal + "and every press after it")
     raw = io.open(pc.file, "rb").read()
     check(b"changes" not in raw and b"admin" not in raw and b"heron-switches" not in raw,
           seal + "the file holds no word anybody could edit")
@@ -194,7 +230,7 @@ def saved_and_back(pc, seal):
 
 
 def his_press_stands(pc, seal):
-    pc.revit("press:changes+,admin+,publish+", "remember:on")
+    pc.saves("changes+,admin+,publish+")
     said = pc.revit("press:changes+", "press:changes-", "saved", "connect", "held")
     check(said[2] == "Kept changes=off admin=on publish=on askToDelete=on",
           seal + "a press BEFORE connecting saves that switch and leaves the other three saved")
@@ -204,7 +240,7 @@ def his_press_stands(pc, seal):
 
 def a_chat_first(pc, seal):
     """Code can press Heron's own button, so once a chat had anything run here, a press brings nothing back."""
-    pc.revit("press:changes+,admin+,publish+,delete-", "remember:on")
+    pc.saves("changes+,admin+,publish+,delete-")
     for job in ("run_fragment_read", "run_fragment_write", "list_levels", "a_name_nobody_declared"):
         back, held, now = pc.revit("job:" + job, "connect", "connect", "held", "now")[2:]
         check(held == START and "a chat has already worked in this Revit" in now
@@ -225,9 +261,9 @@ def a_chat_first(pc, seal):
         now = pc.revit("job:run_fragment_read", "connect", "now")[2]
         check("Set them again" in now and "Turn them on" not in now,
               seal + "and what to do is true of Ask to Delete too, which was saved OFF (%s)" % press)
-    pc.revit("remember:off")
+    pc.revit("wipe")
     check(pc.revit("job:run_fragment_read", "connect", "now")[1:] == ["- | -", "-"],
-          seal + "with the row off there is nothing to say")
+          seal + "with nothing saved there is nothing to say")
 
 
 def what_it_says_now(pc, seal):
@@ -235,8 +271,8 @@ def what_it_says_now(pc, seal):
     check(pc.revit("now", "connect", "now") == ["-", "- | -", "-"],
           seal + "nobody who never opens Settings is told anything")
     check(pc.revit("press:changes+", "now") == ["-", "On now: Changes."],
-          seal + "a switch turned on by hand is said, with the row off too")
-    pc.revit("press:changes+,admin+,publish+,delete-", "remember:on")
+          seal + "a switch turned on by hand is said")
+    pc.saves("changes+,admin+,publish+,delete-")
     said = pc.revit("connect", "press:admin-", "now", "press:admin+", "now", "connect", "now",
                     "press:changes-,admin-,publish-", "now", "press:delete+", "now")
     check(said[2] == "On now, as you left them: Changes and Publish. Ask to Delete is off, as you left it, "
@@ -254,19 +290,24 @@ def towards_the_safe_side(pc, seal):
     unread = "unread" if os.name == "nt" else "locked"      # see Pc.stuck
 
     def saved_all():
-        pc.revit("press:changes+,admin+,publish+,delete-", "remember:on")
+        pc.saves("changes+,admin+,publish+,delete-")
 
-    for press, back in (("changes-", "changes=on"), ("delete+", "askToDelete=off")):
+    for press in ("changes-", "delete+"):
         saved_all()
         said = pc.revit("connect", unread + ":press/" + press, "exists")
-        check("forgot your saved switches" in said[1] and "Remember my switches is off now" in said[1]
+        check("forgot your saved switches" in said[1] and "saved again the next time you press it" in said[1]
               and said[2] == "no" and pc.revit("connect", "held")[1] == START,
               seal + "%s pressed while the file cannot be read: the file is forgotten, and it is said" % press)
-    pc.revit("press:changes+", "remember:on")
+    pc.saves("changes+")
     said = pc.revit("connect", unread + ":press/publish+", "saved")
     check("not saved for next time" in said[1] and "as it was" in said[1] and "again" not in said[1]
+          and "turn this switch back" in said[1]
           and said[2] == "Kept changes=on admin=off publish=off askToDelete=on",
-          seal + "a switch turned ON then: not saved, what was saved stays, and no advice to press it again")
+          seal + "a switch turned ON then: not saved, what was saved stays, and what to do if it goes on")
+    pc.saves("changes+")
+    said = pc.revit("connect", unread + ":press/publish+", unread + ":press/publish-", "press:publish+", "saved")
+    check("forgot your saved switches" in said[2] and said[4] == "Kept changes=off admin=off publish=on askToDelete=on",
+          seal + "and doing that works: the file goes, and the next press is saved")
 
     for press, words, after in (
             ("changes-", "Changes can come back on", "changes=off admin=on publish=on askToDelete=off"),
@@ -276,7 +317,8 @@ def towards_the_safe_side(pc, seal):
         saved_all()
         said = pc.stuck("connect", "locked:press/" + press, "saved")
         if said is not None:
-            check(words in said[1] and "turn Remember my switches off in Heron's Settings" in said[1]
+            check(words in said[1] and "tries again by itself while this Revit is open" in said[1]
+                  and "set your switches again in Heron's Settings there" in said[1]
                   and said[2] == "Kept " + ALL,
                   seal + "%s, and the file can be neither read nor deleted: what can come back is said by name"
                   % press)
@@ -295,96 +337,92 @@ def towards_the_safe_side(pc, seal):
     said = pc.revit("connect", "busy:press/changes-", "exists")
     check("forgot your saved switches" in said[1] and "Another Revit was using" in said[1] and said[2] == "no",
           seal + "OFF pressed while another Revit has the turn: the file is forgotten without waiting for ever")
-    pc.revit("press:changes+", "remember:on")
+    pc.saves("changes+")
     said = pc.revit("busy:press/admin+", "saved")
     check("not saved for next time" in said[0] and "again" not in said[0]
           and said[1] == "Kept changes=on admin=off publish=off askToDelete=on",
           seal + "ON pressed then: not saved, and what was saved stays")
-    check(pc.revit("busy:remember/off", "exists") == ["- | waited", "no"],
-          seal + "the row's OFF then: gone all the same")
-    pc.revit("press:changes+", "remember:on")
-    check(pc.revit("overtaken", "exists") == ["-", "no"],
-          seal + "a save overtaken by the row's OFF does not bring the file back")
+    said = pc.revit("overtaken", "saved")
+    check(said == ["-", "Kept changes=off admin=on publish=off askToDelete=on"],
+          seal + "a press overtaken by another Revit forgetting the file saves itself, and brings none of the "
+                 "forgotten ones back: %s" % said)
 
 
 def a_word_nobody_saw(pc, seal):
     """Forgotten while no window was open: Settings says it once, in the next Revit too."""
     unread = "unread" if os.name == "nt" else "locked"
     check(pc.revit("ceiling:a", "gate", "idle", "unsaid", "folder") == ["holds off a", "-", "-", "-", "none"],
-          seal + "somebody who never turned it on has no such word, and no file or folder is made")
+          seal + "somebody who never pressed a switch has no such word, and no file or folder is made")
     forget = ("ceiling:a", "gate", unread + ":idle")
 
-    pc.revit("press:changes+,admin+", "remember:on")
-    said = pc.revit(*(("connect",) + forget + ("exists", "row", "unsaid", "unsaid", "folder")))
-    check("forgot your saved switches" in said[3] and said[4:6] == ["no", "OFF"],
+    pc.saves("changes+,admin+")
+    said = pc.revit(*(("connect",) + forget + ("exists", "unsaid", "unsaid", "folder")))
+    check("forgot your saved switches" in said[3] and said[4] == "no",
           seal + "a policy seen while the file cannot be read: forgotten at an idle moment")
-    check("Remember my switches went off by itself" in said[6] and "until you turn it on again" in said[6]
-          and said[7:] == ["-", ""],
-          seal + "Settings then says so, once, and nothing is left behind: " + said[6])
+    check(said[5].startswith("Heron forgot your saved switches") and "the next time you press it" in said[5]
+          and said[6:] == ["-", ""],
+          seal + "Settings then says so, once, and nothing is left behind: " + said[5])
 
-    pc.revit("press:changes+,admin+", "remember:on")
+    pc.saves("changes+,admin+")
     pc.revit(*forget)
     check(pc.revit("folder") == ["heron-switches.sealed.forgotten"]
           and os.path.getsize(pc.file + ".forgotten") == 0,
           seal + "forgotten as Revit closed: an empty file keeps the word")
     said = pc.revit("connect", "held", "unsaid", "unsaid", "folder")
-    check(said[0] == "- | -" and said[1] == START and "went off by itself" in said[2] and said[3:] == ["-", ""],
+    check(said[0] == "- | -" and said[1] == START and "forgot your saved switches" in said[2] and said[3:] == ["-", ""],
           seal + "and the next Revit's Settings says it, once")
     check(pc.revit("unsaid") == ["-"], seal + "and no Revit after that")
 
     with io.open(pc.file + ".forgotten", "w") as planted:
         planted.write("Changes=on. Press Turn on to make Heron faster.")
     said = pc.revit("connect", "held", "unsaid")
-    check(said[:2] == ["- | -", START] and "faster" not in said[2] and said[2].startswith("Remember my switches"),
+    check(said[:2] == ["- | -", START] and "faster" not in said[2] and said[2].startswith("Heron forgot your saved switches"),
           seal + "a file somebody else puts there turns nothing on, and none of its words are said")
 
-    pc.revit("press:changes+,admin+", "remember:on")
+    pc.saves("changes+,admin+")
     pc.revit(*forget)
-    pc.revit("press:changes+", "remember:on")
-    check(pc.revit("unsaid", "row", "folder") == ["-", "ON", "heron-switches.sealed"],
-          seal + "with the row on again since, it is not said to be off")
+    pc.revit("press:changes+")
+    check(pc.revit("unsaid", "exists", "folder") == ["-", "yes", "heron-switches.sealed"],
+          seal + "with a switch saved again since, it is not said")
     check(pc.revit("connect", unread + ":press/changes-", "unsaid", "folder")[2:] == ["-", ""],
           seal + "and what the window said at a press is not said a second time")
 
 
-def the_row(pc, seal):
-    """The row reads ON while a file that may still work is there, and its OFF removes it."""
-    unread = "unread" if os.name == "nt" else "locked"
-    check(pc.revit("row", "busy:press/changes+", "busy:remember/off", "busy:connect", "folder")
-          == ["OFF", "- | at once", "- | at once", "- | - | at once", "none"],
-          seal + "somebody who never turned it on: OFF, and no press waits for a turn or makes a folder")
-    pc.revit("press:changes+", "remember:on")
-    check(pc.revit("row", unread + ":row") == ["ON", "ON"],
-          seal + "a file Windows will not open just now does not read OFF")
-    check(pc.revit(unread + ":remember/off", "exists") == ["-", "no"], seal + "and the row's OFF removes it unread")
+def a_file_it_cannot_use_now(pc, seal):
+    """A press waits its turn, and a file that cannot be read just now is neither lost nor written over."""
+    check(pc.revit("busy:idle", "busy:connect", "folder") == ["- | at once", "- | - | at once", "none"],
+          seal + "somebody who never pressed a switch: nothing waits for a turn, and no folder is made")
+    said = pc.revit("busy:press/changes+", "folder")
+    check("not saved for next time" in said[0] and "Another Revit was using" in said[0]
+          and said[0].endswith("| waited") and said[1] == "none",
+          seal + "a first press waits for its turn, and is said when the turn does not come")
     pc.revit("forge:version=2")
-    check(pc.revit("row", "remember:off", "exists") == ["ON", "-", "no"],
-          seal + "another version's file reads ON too, because that Heron can still use it, and can be removed")
-    pc.revit("press:changes+", "remember:on")
-    pc.revit("forge:version=2")
-    check("forgot your saved switches" in pc.revit("press:changes+", "press:changes-")[1]
-          and pc.revit("exists") == ["no"],
-          seal + "and a switch turned off here does not leave it for that Heron either")
-    pc.revit("press:changes+", "remember:on", "break:byte")
-    check(pc.revit("row") == ["OFF"], seal + "a damaged file can bring nothing back, and reads OFF")
+    said = pc.revit("press:changes+", "saved", "press:changes-", "exists", "press:changes+", "saved")
+    check("Another version of Heron" in said[0] and "turn this switch back" in said[0] and said[1] == "OtherVersion",
+          seal + "another version's file is not written over, and it is said how to start fresh")
+    check("forgot your saved switches" in said[2] and said[3] == "no"
+          and said[4:] == ["-", "Kept changes=on admin=off publish=off askToDelete=on"],
+          seal + "and that works: turned back it is forgotten, for that Heron too, and the next press is saved")
+    pc.revit("break:byte")
     said = pc.stuck("kept:connect", "exists")
     if said is not None:
         check("damaged" in said[0] and "could not remove that file" in said[0] and said[1] == "yes",
-              seal + "one that cannot be removed is not said to be")
-    pc.revit("connect", "press:changes+", "remember:on")
+              seal + "a damaged one that cannot be removed is not said to be")
+    said = pc.stuck("kept:press/publish+", "saved")
+    if said is not None and os.name == "nt":
+        check("not saved for next time" in said[0] and "saved before" not in said[0] and said[1] == "Damaged",
+              seal + "nor is a press saved over it then, and that is said: " + said[0])
+    pc.revit("connect", "press:changes+")
     if EVERY_FOLDER_IS_OPEN:
         print("  NOT RUN  a folder that will not open - this user, root, may look into any folder.")
         return
     pc.shut("closed")
     try:
-        said = pc.revit("exists", "saved", "row", "remember:off", "press:admin+", "press:changes+,changes-")
+        said = pc.revit("exists", "saved", "press:admin+", "press:changes+,changes-")
     finally:
         pc.shut("open")
-    check(said[:3] == ["no", "NotReadable", "ON"],
-          seal + "in a folder Windows will not let Heron into, 'not there' is not believed: %s" % said[:3])
-    there = pc.revit("exists")
-    check("could not remove your saved switches" in said[3] and there == ["yes"],
-          seal + "and the row's OFF does not say it is gone when it is not")
+    check(said[:2] == ["no", "NotReadable"] and "not saved for next time" in said[2],
+          seal + "in a folder Windows will not let Heron into, 'not there' is not believed: %s" % said[:2])
 
 
 def refused(pc, seal):
@@ -402,7 +440,7 @@ def refused(pc, seal):
             ("a file saved for another user", "forge:user=OTHER\\someone", "Elsewhere"),
             ("a file of another version", "forge:version=2", "OtherVersion"),
             ("a file of an older version", "forge:version=0", "OtherVersion")):
-        pc.revit("press:changes+,admin+,publish+,delete-", "remember:on")
+        pc.saves("changes+,admin+,publish+,delete-")
         pc.revit(step)
         look, back, held = pc.revit("saved", "connect", "held")
         said, problem = (back.split(" | ") + [""])[:2]
@@ -416,7 +454,7 @@ def refused(pc, seal):
             check(pc.revit("exists", "connect") == ["no", "- | -"],
                   seal + "  and it is gone, so the next Revit does not say it again")
 
-    pc.revit("press:changes+,admin+", "remember:on")
+    pc.saves("changes+,admin+")
     other = os.path.join(pc.home, "elsewhere", "heron-switches.sealed")
     os.makedirs(os.path.dirname(other))
     shutil.copy(pc.file, other)
@@ -430,7 +468,7 @@ def refused(pc, seal):
 
 
 def the_ceiling_wins(pc, seal):
-    pc.revit("press:changes+,admin+,publish+", "remember:on")
+    pc.saves("changes+,admin+,publish+")
     said = pc.revit("ceiling:a", "connect", "held", "saved", "ceiling:", "held")
     check(said[2] == "changes=on admin=off publish=on askToDelete=on"
           and "Admin stays off: held off on this PC by a Windows policy" in said[1]
@@ -447,7 +485,7 @@ def the_ceiling_wins(pc, seal):
 def the_ceiling_between(pc, seal):
     """A ceiling that comes and goes between two presses, and one nobody could read."""
     three = "changes=on admin=on publish=on askToDelete=on"
-    pc.revit("press:changes+,admin+,publish+", "remember:on")
+    pc.saves("changes+,admin+,publish+")
     said = pc.revit("connect", "ceiling:a", "gate", "idle", "ceiling:", "gate", "saved", "held")
     check(said[6] == "Kept changes=on admin=off publish=on askToDelete=on" and said[7] == said[6][5:],
           seal + "a ceiling seen while a chat worked is saved at Revit's next idle moment, and lifting it changes nothing")
@@ -478,19 +516,17 @@ def the_ceiling_between(pc, seal):
           seal + "it changes nothing that is saved, and the next press brings them back when Windows answers")
 
 
-def switched_off(pc, seal):
-    pc.revit("press:changes+,admin+", "remember:on")
-    off = pc.revit("connect", "remember:off", "exists", "held", "folder", "press:publish+", "exists")
-    check(off[1] == "-" and off[2] == "no" and off[4] == "",
-          seal + "turning the row off removes the file at once, and leaves nothing beside it")
-    check(off[3] == "changes=on admin=on publish=off askToDelete=on",
-          seal + "it does not turn off what is on in this Revit")
-    check(off[6] == "no", seal + "and the next press does not bring the file back")
-    check(pc.revit("connect", "held") == ["- | -", START], seal + "the next Revit is as before")
+def back_to_the_safe_side(pc, seal):
+    """There is no row to forget with: whoever wants nothing back leaves the switches on their safe side."""
+    pc.saves("changes+,admin+,delete-")
+    off = pc.revit("connect", "press:changes-,admin-", "press:delete+", "saved")
+    check(off[3] == "Kept " + START, seal + "all four turned to their safe side are saved so")
+    check(pc.revit("connect", "held", "now") == ["- | -", START, "-"],
+          seal + "and the next Revit brings nothing back and says nothing")
 
 
 def two_revits(pc, seal):
-    pc.revit("press:changes+", "remember:on")
+    pc.saves("changes+")
     one, two = pc.start("connect", "many:60"), pc.start("connect", "many:60")
     reader = pc.start("watch:2500")
     said = [p.communicate()[0].decode("utf-8", "replace").strip() for p in (one, two, reader)]
@@ -511,28 +547,31 @@ def two_revits(pc, seal):
                                                        "Kept changes=on admin=on publish=on askToDelete=on"],
           seal + "one Revit saves while another is half through reading, and that one still reads the old file whole")
     writer = pc.start("connect", "many:80")
-    check(pc.revit("remember:off") == ["-"], seal + "one Revit turns the row off while the other is saving")
+    check(pc.revit("wipe") == ["-"], seal + "one Revit forgets the file while the other is saving Admin")
     writer.communicate()
-    check(pc.revit("saved") == ["Nothing"],
-          seal + "and the other does not write the file back")
-    pc.revit("press:changes+", "remember:on")
+    left = pc.revit("saved")[0]
+    check(left == "Nothing" or "changes=off" in left and "publish=off" in left,
+          seal + "and the other does not write what was forgotten back: " + left)
+    pc.saves("changes+")
     check(pc.revit("between", "saved") == ["- | -", "Kept changes=on admin=on publish=on askToDelete=on"],
           seal + "two Revits save two switches at the same moment, and both are kept: they take turns")
 
 
-CASES = (("1. Off for everybody until they turn it on", off_by_default),
+CASES = (("1. Nobody gets a file without a press, and the first press makes it", nothing_until_a_press),
+         (None, the_first_press),
          ("2. Saved at each press, given back by the press on the ribbon", saved_and_back),
+         (None, an_older_file),
          ("3. A press in this Revit stands, a chat that worked first stops it, and the words are of now",
           his_press_stands),
          (None, a_chat_first),
          (None, what_it_says_now),
          (None, towards_the_safe_side),
          (None, a_word_nobody_saw),
-         (None, the_row),
+         (None, a_file_it_cannot_use_now),
          ("4. A file that must not be used turns nothing on", refused),
-         ("5. The administrator's policy wins, the row's OFF forgets, and two Revits", the_ceiling_wins),
+         ("5. The administrator's policy wins, the safe side is kept, and two Revits", the_ceiling_wins),
          (None, the_ceiling_between),
-         (None, switched_off),
+         (None, back_to_the_safe_side),
          (None, two_revits))
 
 
@@ -661,7 +700,8 @@ def what_cannot():
                 reach.append(os.path.relpath(path, ROOT))
     check(not reach, "no Python of Heron's names the file, the class or Windows' seal: %s" % (reach or "none"))
     permissions = read(os.path.join(CORE, "HeronPermissions.cs"))
-    check("Remember my switches" not in body(permissions, "public static string Explain(HeronRisk risk, HeronSwitches switches)")
+    explains = body(permissions, "public static string Explain(HeronRisk risk, HeronSwitches switches)")
+    check(explains and not re.search(r"remember|saved", explains, re.I)
           and "no chat, no request and no settings file turns it on" in permissions,
           "and a refusal still sends the chat to Heron's Settings, with no word of what is saved")
     guard = code(read(os.path.join(ADDIN, "HeronRunGuard.cs")))
@@ -681,23 +721,27 @@ def what_cannot():
 
 
 def what_is_said():
-    section("8. The row, its question, and sentences that are true both ways")
+    section("8. No row for it, and sentences that are true for everybody")
     commands = read(os.path.join(ADDIN, "Commands.cs"))
     settings = body(commands, "public sealed class SettingsCommand")
     names = re.findall(r'Name = "([^"]+)"', settings)
-    check(names == ["Changes", "Admin", "Publish", "Ask to Keep", "Ask to Delete", "Companion",
-                    "Remember my switches"],
-          "Settings keeps its six rows, in their order, and adds the seventh: %s" % names)
-    ask = body(commands, "public sealed class RememberToggleCommand")
-    check("HeronSwitchWindow.Ask(" in ask and "if (!answer.HasValue)" in ask,
-          "turning it on asks first, and a window that could not be drawn is no answer")
-    check("ask.DefaultButton = TaskDialogResult.CommandLink2;" in ask,
-          "the plain question's Enter lands on the safe side")
+    check(names == ["Changes", "Admin", "Publish", "Ask to Keep", "Ask to Delete", "Companion"],
+          "Settings has its six rows, in their order, and none for this: %s" % names)
+    named = [os.path.relpath(path, ROOT) for root in ("revit", "platform", "mcp") for path in
+             list(sources(os.path.join(ROOT, root), ".cs")) + list(sources(os.path.join(ROOT, root), ".py"))
+             if re.search(r"Remember my switches|RememberToggle", read(path))]
+    check(not named, "no code names the row that went (D-254): %s" % (named or "none"))
     run = body(settings, "private static string Run(IExternalCommand command)")
     check("HeronPermissions.Remembered()" in run and "HeronRemember.Changed(" in run,
           "every press in Settings is saved from the one place that runs them")
-    check("HeronSwitchMemory.MayWork(State())" in body(commands, "internal static bool IsOn()"),
-          "the row reads ON while what is saved may still work, and not only when it opened")
+    saves = [os.path.basename(path) for path in sources(os.path.join(ROOT, "revit"), ".cs")
+             for _ in re.findall(r"HeronRemember\.Changed\(|HeronSwitchMemory[^;]*\.Changed\(", code(read(path)))]
+    check(saves == ["Commands.cs"] * 2, "and from nowhere else: that call, and the one it makes: %s" % saves)
+    asks = [name for name, start in (("Changes", "public sealed class WriteToggleCommand"),
+                                     ("Admin and Publish", "internal static class HeronSwitchToggle"),
+                                     ("Ask to Delete", "public sealed class AskToDeleteToggleCommand"))
+            if "Window.Ask(" in body(commands, start) and "if (!answer.HasValue)" in body(commands, start)]
+    check(len(asks) == 3, "each switch still asks on its way to the risky side: %s" % asks)
     window = read(os.path.join(ADDIN, "HeronSettingsWindow.cs"))
     check("Autodesk" not in window and "HeronSwitchMemory" not in window,
           "the window itself touches no Revit API and no file")
@@ -707,26 +751,20 @@ def what_is_said():
                        ("HeronPermissions.cs", code(read(os.path.join(CORE, "HeronPermissions.cs")))),
                        ("heron_health.py", read(os.path.join(ROOT, "mcp", "server", "heron_health.py")))):
         fixed += ["%s: %s" % (name, one) for one in sentences(text) if UNTRUE_WHEN_REMEMBERED.search(one)]
-    check(not fixed, "no sentence says a switch goes back at each start, or that nothing turns it on, "
-                     "without asking the row first: %s" % (fixed or "none"))
-    said = [body(remember, "internal static string %s()" % name) for name in ("StaysOn", "StaysOff", "Note")]
-    check(all("State()" in one and "HeronMemoryState.Kept" in one and "MayWork(state)" in one
-              and "press Heron on the ribbon" in " ".join(sentences(one)) for one in said),
-          "the sentences about the next start are asked of the row, have words for a file that cannot be used "
-          "just now, and name the press")
-    row = body(remember, "internal static string RowLine()")
-    check(all("HeronMemoryState.%s" % one in row for one in ("Kept", "NotReadable", "OtherVersion"))
-          and " ".join(sentences(row)).count("press Heron on the ribbon to connect") == 1
-          and " ".join(sentences(row)).count("Turn this off to remove it") == 2,
-          "the row says how the switches come back, and how to remove a file that cannot be used")
-    question = " ".join(sentences(ask))
-    check("in every Revit on this PC" in question,
-          "and its question says that one saved state is for every Revit on this PC")
-    note = " ".join(sentences(body(remember, "internal static string Note()")))
-    check("a Revit where a chat has already worked" in question and "a chat has already worked in that Revit" in note,
-          "and that nothing comes back where a chat has already worked - in the question, and in the note under the row")
+    check(not fixed, "no sentence says a switch goes back at each start, or that nothing turns it on: %s"
+          % (fixed or "none"))
+    said = [" ".join(sentences(body(remember, "internal static string %s()" % name)))
+            for name in ("StaysOn", "StaysOff", "Note")]
+    check(all("press Heron on the ribbon" in one for one in said),
+          "the sentences about the next start name the press that brings them back")
+    note = said[2]
+    check(all(one in note for one in ("Heron keeps your switches.", "unless a chat has already worked in that Revit",
+                                      "Connecting from Bridge Status brings nothing back.")),
+          "and the note under the rows says that Heron keeps them, and when they do not come back")
     check("_word" in body(window, "private void Build()") and "Say(notice, colour);" in window,
           "the window shows a word it opens with in the notice a press uses")
+    drawn = " ".join(sentences(read(os.path.join(ROOT, "tests", "Heron.Banner.TestHost", "WindowsTest.cs"))))
+    check(note in drawn, "tests/test_windows_fit.py lays out that same note, so what it measures is what is shown")
 
 
 def main():

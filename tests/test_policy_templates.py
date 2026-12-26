@@ -103,7 +103,7 @@ def main():
     # ISSUE #2263, D-253: IT must not read that a switch is always off after a
     # start, or it leaves a ceiling unset that it would have wanted.
     said = [strings.get("Heron_Help", "")] + [strings.get(n + "_Help", "") for n in names]
-    check(all("Remember my switches" in one and "Heron button" in one for one in said)
+    check(all("Heron button" in one and "Remember my switches" not in one for one in said)
           and "only by a click" not in said[0],
           "and each says the one way a switch comes back after a start (D-253)")
 

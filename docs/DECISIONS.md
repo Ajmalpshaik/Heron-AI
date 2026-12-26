@@ -295,6 +295,7 @@
 | [D-251](#d-251--four-idle-modules-and-the-skill-finder-helper-are-retired-because-claude-or-a-named-check-already-does-their-job-and-the-four-fragment-merges-proposed-with-them-are-not-made) | Four idle modules and the skill-finder helper are retired, because Claude or a named check already does their job, and the four fragment merges proposed with them are not made | ⏳ Proposed - **the owner signs this by merging the pull request that carries it** · 2026-12-22 |
 | [D-252](#d-252--a-trial-that-deletes-a-view-a-type-or-a-family-is-taken-back-before-it-is-finished-and-every-rollback-is-checked-against-the-whole-model) | A trial that deletes a view, a type or a family is taken back before it is finished, and every rollback is checked against the whole model | ⏳ Proposed - **the owner signs this by merging the pull request that carries it** · 2026-12-23 |
 | [D-253](#d-253--remember-my-switches-a-modeller-may-ask-heron-to-bring-changes-admin-publish-and-ask-to-delete-back-at-his-own-press-of-the-heron-button) | Remember my switches: a modeller may ask Heron to bring Changes, Admin, Publish and Ask to Delete back at his own press of the Heron button | ⏳ Proposed - **the owner signs this by merging the pull request that carries it** · 2026-12-26 |
+| [D-254](#d-254--heron-always-keeps-changes-admin-publish-and-ask-to-delete-as-the-modeller-leaves-them-for-everybody-and-the-row-remember-my-switches-goes) | Heron always keeps Changes, Admin, Publish and Ask to Delete as the modeller leaves them, for everybody, and the row "Remember my switches" goes | ⏳ Proposed - **waits for the owner's answer: for every user, or only by choice** · 2026-12-26 |
 
 ## Format
 
@@ -2450,3 +2451,13 @@ A dry run said *rolled back* with 106 elements gone: Revit empties its undo list
 Heron's Settings gets one more row, *Remember my switches*, OFF for everybody until they turn it on there. While it is on, Heron saves the four switches Revit forgets in one file sealed by Windows for that user, and gives them back when the modeller's own press of the Heron button on the ribbon connects Revit - never at Revit's start, never from a chat, a setting or a file that changed, and never in a Revit where a chat has already had anything run - and says which ones came back. An administrator's ceiling still wins. The owner, 2026-12-26: *"Your connect click brings back all four; off for other users until they choose it"*. He was told that a harmful program on his PC could fake the saved state.
 
 **Full record:** [`decisions/D-253.md`](decisions/D-253.md)
+
+## D-254 — Heron always keeps Changes, Admin, Publish and Ask to Delete as the modeller leaves them, for everybody, and the row "Remember my switches" goes
+
+**Status:** Proposed - **waits for the owner's answer to one question; the pull request that carries it stays a draft until then** · **Date:** 2026-12-26
+**Numbering:** the id `tools/next-id.py` printed free on 2026-12-26, with `origin/main` at `9616c8594` ending at D-253.
+**Supersedes in part, once accepted:** [D-253](decisions/D-253.md) items 1, 2, 5 and 7 · and with it, for every modeller who presses one of the four, [D-166](decisions/D-166.md) item 2 · [D-197](decisions/D-197.md) item 1
+
+The row D-253 put in Heron's Settings goes, and Heron always keeps the four switches. The modeller's own press of one of them in Settings saves it, and makes the file when there is none, from the state every Revit starts in; nothing else does. Nothing turns on when Revit starts: they still come back only at his press of the Heron button on the ribbon, never once a chat has worked in that Revit, never past an administrator's ceiling. The owner, 2026-12-26, spoken, relayed by the parent session; for the owner to confirm: *"Always remember that UI settings. Okay, no need that switch."* **It turns saving on for every user, against his choice of the same day, "off for other users until they choose it" - whether that is meant is the question.**
+
+**Full record:** [`decisions/D-254.md`](decisions/D-254.md)

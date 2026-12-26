@@ -81,8 +81,28 @@ namespace Heron.SwitchMemory.TestHost
                         }
                     }
                     return _memory.Changed(before, HeronPermissions.Remembered()) ?? "-";
-                case "remember":
-                    return (rest == "on" ? _memory.TurnOn(HeronPermissions.Remembered()) : _memory.TurnOff()) ?? "-";
+
+                // The saved file goes, as another Revit forgets it: without a turn.
+                case "wipe":
+                    if (File.Exists(_file)) File.Delete(_file);
+                    return "-";
+
+                // A file saved before D-254, spelled here in full: its nine lines
+                // and the words it is sealed for. The memory's own are not asked,
+                // so a letter changed there is a file that no longer opens.
+                case "old":
+                    Directory.CreateDirectory(Path.GetDirectoryName(_file));
+                    File.WriteAllBytes(_file, _seal.Close(
+                        Encoding.UTF8.GetBytes(string.Join("\n", new[]
+                        {
+                            "heron-switches", "version=1", "pc=" + Environment.MachineName,
+                            "user=" + Environment.UserDomainName + "\\" + Environment.UserName,
+                            "place=" + Path.GetFullPath(_file).ToUpperInvariant(),
+                            "changes=on", "admin=on", "publish=on", "askToDelete=off",
+                        })),
+                        Encoding.UTF8.GetBytes(
+                            "Heron AI - the switches a modeller asked Heron to remember (D-253)")));
+                    return "-";
 
                 // The press on the ribbon that connects Heron.
                 case "connect":
@@ -117,17 +137,17 @@ namespace Heron.SwitchMemory.TestHost
                     HeronPermissions.ChatRan(rest);
                     return "-";
 
-                // What Bridge Status and the button's hover text say, and what the row reads.
+                // What Bridge Status and the button's hover text say.
                 case "now":
                     return HeronPermissions.NowSentence() ?? "-";
-                case "row":
-                    return HeronSwitchMemory.MayWork(_memory.Look().State) ? "ON" : "OFF";
 
                 // A file made as Heron makes one, with one thing about it wrong.
                 case "forge":
                     var cut = rest.IndexOf('=') < 0 ? new[] { rest, "" } : rest.Split(new[] { '=' }, 2);
                     var wrong = new WrongSeal(_seal, cut[0], cut[1]);
-                    return new HeronSwitchMemory(_file, wrong).TurnOn(
+                    if (File.Exists(_file)) File.Delete(_file);
+                    return new HeronSwitchMemory(_file, wrong).Changed(
+                        HeronRememberedSwitches.Of(false, false, false, true),
                         HeronRememberedSwitches.Of(true, true, true, false)) ?? "-";
                 case "break":
                     var bytes = File.ReadAllBytes(_file);
@@ -168,7 +188,7 @@ namespace Heron.SwitchMemory.TestHost
                     }
 
                 // One Revit saves a press, and between its read and its write another
-                // turns the row off without waiting for a turn.
+                // forgets the file without waiting for a turn.
                 case "overtaken":
                     var steady = HeronPermissions.Remembered();
                     var gone = new MeanwhileSeal(_seal, () => File.Delete(_file));
