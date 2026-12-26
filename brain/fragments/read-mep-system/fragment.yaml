@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-SYS-030
 heron-step: 14
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,9 +9,12 @@ semantic-identity: "what system are these on - name, type and abbreviation"
 kind: action
 domain: revit.mep
 capability: READ_MEP_SYSTEM
-version: 1
+version: 2
 source: OFFICIAL
 risk: READ
+
+# VERSION 2 (2026-12-26) - THE ABBREVIATION IS READ. FRAGMENT-ISSUES row
+# 5b-2342, issue #2122: this card has always promised it and no output gave it.
 
 purpose: >
   The system each element belongs to: the system name, the system type, and the
@@ -39,12 +42,23 @@ contract:
     - name: systemType
       role: result
       type: IDictionary<ElementId, string>
+    - name: systemAbbreviation
+      # The element's own "System Abbreviation", as the Properties palette shows
+      # it. One with none is left out, never blank (version 2).
+      role: result
+      type: IDictionary<ElementId, string>
     - name: noSystem
       # Elements on no system. D-52'S OWN WORKED EXAMPLE: `noSystem: 16` does
       # not mean sixteen systems, it means sixteen were examined and none had
       # one.
       role: accounting
       type: IList<ElementId>
+
+proof-held: >
+  the proof below is version 1's and is kept as the record. Version 2 also reads
+  the system abbreviation, so its C# moved. It is DRAFT until version 1's cases
+  are run again and one abbreviation is read against the Properties palette -
+  FRAGMENT-ISSUES row 5b-2342, issue #2122 (D-30).
 
 proof:
   date: '2026-09-07'
@@ -69,8 +83,8 @@ tests: tests/
 
 compatibility-note: >
   One implementation for every release. `RBS_SYSTEM_NAME_PARAM`,
-  `RBS_SYSTEM_CLASSIFICATION_PARAM` and `RBS_DUCT_SYSTEM_TYPE_PARAM` are
-  unchanged 2020 to 2027, and the values are read as STRINGS through
+  `RBS_SYSTEM_CLASSIFICATION_PARAM`, `RBS_DUCT_SYSTEM_TYPE_PARAM` and
+  `RBS_DUCT_PIPE_SYSTEM_ABBREVIATION_PARAM` are unchanged 2020 to 2027, and the values are read as STRINGS through
   `AsValueString` where they are not stored as text - which avoids reaching
   for an ElementId and keeps this clear of 2024's 64-bit change.
 
