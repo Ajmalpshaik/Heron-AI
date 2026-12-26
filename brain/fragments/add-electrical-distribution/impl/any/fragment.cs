@@ -33,6 +33,10 @@
 // asked is removed again in the same undo entry and the answer says what
 // Revit read - nothing is kept on a unit nobody confirmed.
 //
+// VERSION 3 (row 5b-2341) - THE COUNT BEFORE IS READ EVEN WHEN THE RUN IS
+// REFUSED. It was read only when nothing was refused, and the count after always,
+// so a refusal answered "0 before, 8 after" as if eight had been added.
+//
 // RELEASES. ElectricalSetting.GetElectricalSettings, VoltageTypes,
 // DistributionSysTypes, AddVoltageType(string, double, double, double) and
 // AddDistributionSysType(string, ElectricalPhase, ElectricalPhaseConfiguration,
@@ -102,8 +106,8 @@ if (settings == null && refused.Count == 0)
 if (double.IsNaN(volts) || volts <= 0)
     refused.Add("volts must be a voltage above 0 - " + (isDistribution ? "the line-to-line voltage" : "the voltage's actual value") + ".");
 
-if (refused.Count == 0) readLists();
-if (refused.Count == 0) before.AddRange(listNow());
+// Read whatever was refused: what is here does not depend on what was asked.
+if (settings != null && (isVoltage || isDistribution)) { readLists(); before.AddRange(listNow()); }
 
 // A name already present, in any capitals, is skipped and named.
 Func<IEnumerable<string>, string, string> nameTaken = (existing, wanted) =>

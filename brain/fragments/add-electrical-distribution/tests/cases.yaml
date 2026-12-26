@@ -62,6 +62,14 @@ positive:
       record it in the group
 
 negative:
+  # VERSION 3, added 2026-12-26 (row 5b-2341). NOT RUN.
+  - given: >
+      add distribution on a voltage the project does not have, in a project with
+      distribution systems
+    expect: >
+      added 0, and `before` and `after` the SAME list. Version 2 left `before`
+      empty and read 0 before
+
   - given: >
       add voltage, volts 999, name - the exact name of a voltage type the
       template already has (from the arrangement)
