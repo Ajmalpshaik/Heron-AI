@@ -2432,10 +2432,10 @@ Heron's Settings loses its *Save before unproven tools* row, and no run of any t
 
 ## D-252 — A trial that deletes a view, a type or a family is taken back before it is finished, and every rollback is checked against the whole model
 
-**Status:** Proposed - **the owner signs this by merging the pull request that carries it** · **Date:** 2026-12-23
+**Status:** Proposed - **the owner signs this by merging the pull request that carries it** · **Date:** 2026-12-23 · points 3 and 4 put to the owner and accepted 2026-12-26, see the full record
 **Numbering:** no branch, worktree or open pull request held D-252 on 2026-12-23, with `origin/main` at `8f747020d` ending at D-251.
 **Follows:** [D-55](decisions/D-55.md) · [D-155](decisions/D-155.md) · [D-142](decisions/D-142.md) · [D-126](decisions/D-126.md) · [D-119](decisions/D-119.md)
 
-A dry run said *rolled back* with 106 elements gone: Revit empties its undo list when some deletes are committed, and the rollback after it brings nothing back. Every rollback is now compared with the whole model by element id, and a trial that deleted a view, a type or a family is taken back before its commit. With *Ask to Keep* on alone such a change is asked about in the Delete box; a DRAFT's one run of it, with *Ask to Delete* on, is refused, because Discard could not be promised. Not run in Revit yet.
+A dry run said *rolled back* with 106 elements gone: Revit empties its undo list when some deletes are committed, and the rollback after it brings nothing back. Every rollback is now compared with the whole model by element id, and a trial that deleted a view, a type or a family is taken back before its commit. With *Ask to Keep* on alone such a change is asked about in the Delete box; a DRAFT's one run of it, with *Ask to Delete* on, is refused, because Discard could not be promised. It follows that a publish job that deletes one is refused where it went to Keep or Discard before. Not run in Revit yet.
 
 **Full record:** [`decisions/D-252.md`](decisions/D-252.md)
