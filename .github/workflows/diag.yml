@@ -1,0 +1,25 @@
+name: Diag roundtrip reset (throwaway, not for merge)
+on:
+  push:
+    branches: ['diag/roundtrip-reset-20261226']
+permissions:
+  contents: read
+jobs:
+  stress:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        hog: [0, 2, 6]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v7
+        with: {python-version: '3.11'}
+      - uses: actions/setup-dotnet@v6
+        with: {dotnet-version: '10.0.x'}
+      - run: python -m pip install --quiet pyyaml
+      - run: |
+          $(python -c "import importlib.util as u; s=u.spec_from_file_location('r','tests/test_bridge_roundtrip.py'); m=u.module_from_spec(s); s.loader.exec_module(m); print(m.BUILD_HINT)")
+          python diag.py one
+          python diag.py all ${{ matrix.hog }} 12
