@@ -14,10 +14,8 @@
 // are read before and after, and its components are counted against the parts
 // that went in.
 //
-// REACHED BY REFLECTION. FabricationUtils lives in a namespace the executor
-// does not import, so it is found beside FabricationPart, as
-// CONVERT_TO_FABRICATION finds the converter. Revit's own refusal arrives
-// wrapped by the reflection call, so it is unwrapped before it is quoted.
+// NAMED DIRECTLY since version 2 (row 5b-2352): FabricationUtils is in the
+// Fabrication part of Revit's API, which the executor now imports.
 
 string created = null;
 string refused = null;
@@ -85,16 +83,6 @@ else
             + "be overwritten.";
 }
 
-System.Reflection.MethodInfo export = null;
-if (refused == null)
-{
-    var utilities = typeof(FabricationPart).Assembly.GetType(typeof(FabricationPart).Namespace + ".Fabrication.FabricationUtils");
-    if (utilities != null)
-        export = utilities.GetMethod("ExportToPCF", new[] { typeof(Document), typeof(IList<ElementId>), typeof(string) });
-    if (export == null)
-        refused = "This Revit has no PCF export where Revit 2020 to 2027 keep it. Nothing was written.";
-}
-
 if (refused == null)
 {
     partsSent = ids.Count;
@@ -104,8 +92,7 @@ if (refused == null)
     var sizeBefore = existedBefore ? before.Length : -1L;
 
     string why = null;
-    try { export.Invoke(null, new object[] { doc, ids, full }); }
-    catch (System.Reflection.TargetInvocationException wrapped) { why = (wrapped.InnerException ?? wrapped).Message; }
+    try { FabricationUtils.ExportToPCF(doc, ids, full); }
     catch (Exception ex) { why = ex.Message; }
 
     var after = new System.IO.FileInfo(full);

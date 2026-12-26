@@ -21,6 +21,13 @@ positive:
       revitWarnings names the same joint. RECORD whether Revit's own check
       answered at all from a read, or the answer says why it did not
 
+  - given: >
+      NOT RUN. VERSION 2 (row 5b-2352) - run B on the oldest and the newest Revit
+      there is
+    expect: >
+      the tool starts and names the joint on both - it names Revit's own check
+      directly now - and no joint is said to be "measured only"
+
 negative:
   - given: >
       NOT RUN. run A selected

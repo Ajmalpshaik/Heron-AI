@@ -247,6 +247,25 @@ namespace Heron.Revit.Addin
         internal static void AwaitingModeller()
         {
             var job = _running;
+            if (job != null) job.Person.KeepBoxUp();
+            WaitForThePerson();
+        }
+
+        /// <summary>
+        /// Revit's own thread: the box that was up is gone. `yes` only when the
+        /// press is acted on. From here a caller that stops waiting is not told
+        /// the box is open - row 5b-2376, HeronPersonWait.
+        /// </summary>
+        internal static void ModellerAnswered(bool yes)
+        {
+            var job = _running;
+            if (job != null) job.Person.Answered(yes);
+        }
+
+        /// <summary>What every wait for a person needs - see AwaitingModeller.</summary>
+        private static void WaitForThePerson()
+        {
+            var job = _running;
             if (job != null)
             {
                 job.MarkAskedModeller();
@@ -270,8 +289,8 @@ namespace Heron.Revit.Addin
         internal static void AwaitingDeleteAnswer()
         {
             var job = _running;
-            if (job != null) job.MarkAskedToDelete();
-            AwaitingModeller();
+            if (job != null) job.Person.DeleteBoxUp();
+            WaitForThePerson();
         }
 
         /// <summary>
@@ -283,8 +302,8 @@ namespace Heron.Revit.Addin
         internal static void AwaitingCloseAnswer()
         {
             var job = _running;
-            if (job != null) job.MarkAskedToClose();
-            AwaitingModeller();
+            if (job != null) job.Person.CloseBoxUp();
+            WaitForThePerson();
         }
 
         /// <summary>
@@ -300,8 +319,8 @@ namespace Heron.Revit.Addin
         internal static void AwaitingClick()
         {
             var job = _running;
-            if (job != null) job.MarkAwaitingClick();
-            AwaitingModeller();
+            if (job != null) job.Person.ClickAwaited();
+            WaitForThePerson();
         }
 
         /// <summary>
@@ -676,30 +695,29 @@ namespace Heron.Revit.Addin
             // D-142: from here no Delete in the box is kept - see AnswerBy.
             if (!finished) job.CallerGone();
 
-            if (!finished && job.AskedToDelete)
+            // WHAT THE JOB WAITS FOR NOW, read once and after CallerGone - never
+            // whether a box was ever shown (row 5b-2376): once Delete has been
+            // pressed in time, the delete can still be kept.
+            var waiting = job.Person.Now;
+            var seconds = _operationTimeout.TotalSeconds.ToString(CultureInfo.InvariantCulture);
+
+            if (!finished && waiting == HeronPersonWait.Reply.DeleteBox)
             {
                 // THE DELETE BOX IS STILL OPEN, and it decides nothing any
                 // more: whatever the modeller presses there, nothing is deleted.
                 RecordRefusal(job.WorkflowId, request, "awaiting_delete_answer");
-                return Json.Error("awaiting_delete_answer",
-                    "Revit is still showing you the box asking whether to delete these elements, " +
-                    "and Heron has stopped waiting for the answer. NOTHING IS DELETED now, whatever " +
-                    "you press there. Close the box, and ask again if you still want them deleted.");
+                return Json.Error("awaiting_delete_answer", HeronPersonWait.Words(waiting, seconds));
             }
 
-            if (!finished && job.AskedToClose)
+            if (!finished && waiting == HeronPersonWait.Reply.CloseBox)
             {
                 // D-230: THE CLOSE BOX IS STILL OPEN, and it decides nothing any
                 // more - a Close pressed after Heron stopped waiting closes nothing.
                 RecordRefusal(job.WorkflowId, request, "awaiting_close_answer");
-                return Json.Error("awaiting_close_answer",
-                    "Revit is still showing you the box asking whether to close that test model " +
-                    "without saving, and Heron has stopped waiting for the answer. NOTHING IS " +
-                    "CLOSED now, whatever you press there. Close the box, and ask again if you " +
-                    "still want it closed.");
+                return Json.Error("awaiting_close_answer", HeronPersonWait.Words(waiting, seconds));
             }
 
-            if (!finished && job.AwaitingClick)
+            if (!finished && waiting == HeronPersonWait.Reply.Click)
             {
                 // REVIT IS STILL IN ITS PICK, waiting for a click or Esc (Q-86),
                 // and the caller stops waiting. The pick goes on: a click made
@@ -714,7 +732,7 @@ namespace Heron.Revit.Addin
                     "ask again while Revit is still waiting.");
             }
 
-            if (!finished && job.AskedModeller)
+            if (!finished && waiting == HeronPersonWait.Reply.KeepBox)
             {
                 // The box is still open in Revit, and it still decides. This
                 // caller stops waiting; whatever the modeller presses stands,
@@ -760,11 +778,13 @@ namespace Heron.Revit.Addin
                 //
                 // WITH THE RUN'S WORKFLOW ID, as awaiting_modeller's: when the
                 // job ends, RunRecord writes its record under it (5b row 1159).
+                //
+                // AND SO IS A YES BEING CARRIED OUT - Delete, Close or Keep
+                // pressed in time (row 5b-2376). The same code, so a chat side
+                // of any age waits and does not ask again; the words say which
+                // press it was, and that how it ended is not known yet.
                 RecordRefusal(job.WorkflowId, request, "still_running");
-                return Json.Error("still_running",
-                    "Revit started the request but has not finished within " +
-                    _operationTimeout.TotalSeconds.ToString(CultureInfo.InvariantCulture) +
-                    " seconds. It is still working; do not repeat the request.",
+                return Json.Error("still_running", HeronPersonWait.Words(waiting, seconds),
                     Json.Str("workflow", job.WorkflowId));
             }
 
@@ -1620,9 +1640,6 @@ namespace Heron.Revit.Addin
             private int _state = Queued;
             private int _bannerEnded;
             private int _askedModeller;
-            private int _askedToDelete;
-            private int _askedToClose;
-            private int _awaitingClick;
             private int _callerGone;
             private long _answerBy;
             private long _leaseHold;
@@ -1721,20 +1738,11 @@ namespace Heron.Revit.Addin
 
             public bool AskedModeller { get { return Volatile.Read(ref _askedModeller) == 1; } }
 
-            /// <summary>D-142: the box up is the delete box, not Keep or Discard.</summary>
-            public void MarkAskedToDelete() { Interlocked.Exchange(ref _askedToDelete, 1); }
-
-            public bool AskedToDelete { get { return Volatile.Read(ref _askedToDelete) == 1; } }
-
-            /// <summary>D-230: the box up is the close box, not Keep or Discard.</summary>
-            public void MarkAskedToClose() { Interlocked.Exchange(ref _askedToClose, 1); }
-
-            public bool AskedToClose { get { return Volatile.Read(ref _askedToClose) == 1; } }
-
-            /// <summary>Q-86: the wait is Revit's pick, for a click, not a box.</summary>
-            public void MarkAwaitingClick() { Interlocked.Exchange(ref _awaitingClick, 1); }
-
-            public bool AwaitingClick { get { return Volatile.Read(ref _awaitingClick) == 1; } }
+            /// <summary>
+            /// Which box is up now, or which yes is being carried out. Moved on
+            /// Revit's thread, read on the listener thread (row 5b-2376).
+            /// </summary>
+            public readonly HeronPersonWait Person = new HeronPersonWait();
 
             /// <summary>
             /// Row 5b-1745, on Revit's thread: the job waits for the modeller,

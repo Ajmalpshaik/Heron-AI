@@ -56,11 +56,6 @@ if (handedIn == 0)
         inScope.Add(part.Id);
     }
 
-System.Reflection.MethodInfo validate = null;
-var utilities = typeof(FabricationPart).Assembly.GetType(typeof(FabricationPart).Namespace + ".Fabrication.FabricationUtils");
-if (utilities != null)
-    validate = utilities.GetMethod("ValidateConnectivity", new[] { typeof(Document), typeof(Connector), typeof(Connector) });
-
 // ---- each end, and what is on it ---------------------------------------------
 Func<Connector, bool> physical = c => ((int)c.ConnectorType & (int)ConnectorType.Physical) != 0;
 Func<Connector, string> size = c =>
@@ -113,18 +108,19 @@ foreach (var part in parts)
 
             var reasons = new List<string>();
             var answered = false;
-            if (other.Owner is FabricationPart && validate != null)
+            if (other.Owner is FabricationPart)
             {
+                // Named directly since version 2 (row 5b-2352).
                 try
                 {
                     answered = true;
-                    if (!(bool)validate.Invoke(null, new object[] { doc, end, other }))
+                    if (!FabricationUtils.ValidateConnectivity(doc, end, other))
                         reasons.Add("Revit says these two ends do not go together without a coupling");
                 }
-                catch (System.Reflection.TargetInvocationException wrapped)
+                catch (Exception ex)
                 {
                     answered = false;
-                    revitError = (wrapped.InnerException ?? wrapped).Message;
+                    revitError = ex.Message;
                 }
             }
 

@@ -113,9 +113,7 @@ namespace Heron.Revit.Addin
                 return Json.Ok(
                     Json.Arr("sheets", new List<string>()),
                     Json.Num("sheetCount", 0),
-                    Json.Str("document", doc.Title),
-                    Json.Str("projectKey", RevitOperations.ProjectKey(doc)),
-                    Json.Str("creationGuid", RevitOperations.CreationGuid(doc)),
+                    RevitOperations.Identity(doc),
                     Json.Bool("modifiedAnything", false),
                     Json.Str("reads",
                         "This model has no sheets. Normal for a working model "
@@ -217,9 +215,7 @@ namespace Heron.Revit.Addin
                 Json.Num("sheetsCarryingARevision", withRevisions),
                 Json.Num("revisionCount", revisionRows.Count),
                 Json.Num("revisionsIssued", issued),
-                Json.Str("document", doc.Title),
-                Json.Str("projectKey", RevitOperations.ProjectKey(doc)),
-                Json.Str("creationGuid", RevitOperations.CreationGuid(doc)),
+                RevitOperations.Identity(doc),
                 Json.Bool("modifiedAnything", false),
                 Json.Str("reads", Reads(rows.Count, placeholders, emptySheets,
                                         noTitleblock, titleblockFamilies.Count)));

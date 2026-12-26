@@ -211,9 +211,7 @@ namespace Heron.Revit.Addin
                 Json.Num("familiesWithManyTypesAndFewPlacements", lopsided),
                 Json.Num("manyTypesThreshold", ManyTypes),
                 Json.Num("fewPlacementsThreshold", FewPlacements),
-                Json.Str("document", doc.Title),
-                Json.Str("projectKey", RevitOperations.ProjectKey(doc)),
-                Json.Str("creationGuid", RevitOperations.CreationGuid(doc)),
+                RevitOperations.Identity(doc),
                 Json.Bool("modifiedAnything", false),
                 Json.Str("reads", Reads(rows.Count, typeCount, unusedTypes, onlyOtherTypes,
                                         placedTotal, inPlace, lopsided)));

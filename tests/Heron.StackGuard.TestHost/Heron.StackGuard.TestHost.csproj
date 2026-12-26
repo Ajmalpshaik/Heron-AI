@@ -67,6 +67,9 @@
              Link="HeronRunClock.cs" />
     <Compile Include="..\..\platform\Heron.Core\HeronStop.cs"
              Link="HeronStop.cs" />
+    <!-- Row 5b-1110: the one generated line an input is bound by, run here. -->
+    <Compile Include="..\..\revit\Heron.Revit.Addin\HeronBindingNote.cs"
+             Link="HeronBindingNote.cs" />
     <Compile Include="..\..\revit\Heron.Revit.Addin\HeronFragmentReferences.cs"
              Link="HeronFragmentReferences.cs" />
     <!-- Row 5b-2352: which imports a script gets, asked of the assembly. -->

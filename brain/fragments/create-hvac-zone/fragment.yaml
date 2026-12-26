@@ -21,7 +21,12 @@ capability: CREATE_HVAC_ZONE
 # zone was given sits in the project's own Default zone, so version 2 said it
 # was TAKEN OUT of a zone; and "33 space(s) added" stood in `refused`. Both
 # lines are in `findings` now, and the Default zone is left out.
-version: 3
+#
+# VERSION 4 (2026-12-27) - REVIT 2027 MAKES A ZONE TOO. It made none there: its
+# call needs a zone type, and no input named one (row 5b-2334, the part left).
+# `zoneType` names it, and may be left out: Revit 2020 to 2026 needs none and
+# does what version 3 did.
+version: 4
 source: OFFICIAL
 risk: MODIFY
 
@@ -29,13 +34,12 @@ purpose: >
   Creates an HVAC Zone on a level and adds existing MEP Spaces to it - the
   grouping layer above Spaces that the load and airflow work depends on.
 
-  **ON REVIT 2027 THIS MAKES NOTHING AND SAYS SO.** Both the zone-creation call
-  it uses and `Zone.AddSpaces` are gone from 2027's own assembly - checked
-  there, not assumed. So both are reached BY NAME, which keeps ONE source
-  compiling on all eight releases, working on 2020 through 2026, and reporting a
-  plain reason on 2027. Revit 2027 has a newer call that makes a zone from
-  spaces; it needs a zone type, which this does not ask for, so it is not used
-  here, and on 2027 the zone is made by hand in Revit.
+  **ON REVIT 2027 IT NEEDS `zoneType`,** a zone type the project already has.
+  Both the zone-creation call the older releases use and `Zone.AddSpaces` are
+  gone from 2027's own assembly - checked there, not assumed; its own call makes
+  a zone of a type and a set of spaces. Left out, or a name the project has not
+  got, nothing is made and the types there are named. No type is ever made or
+  picked here.
 
   **A SPACE CAN BELONG TO ONLY ONE ZONE, AND REVIT MOVES IT WITHOUT ASKING.** A
   space already in another zone silently LEAVES that zone when added here. That
@@ -67,6 +71,14 @@ contract:
       source: request
     - name: elements
       type: IList<Element>
+    - name: zoneType
+      # REVIT 2027 ONLY (version 4): the zone type the new zone is made of, by
+      # its name in the project. Left out there, nothing is made and the answer
+      # names the ones it can be. Not used before 2027.
+      type: string
+      source: request
+      optional: true
+      absent: ""
   provides:
     - name: zone
       role: result
@@ -78,7 +90,8 @@ contract:
       # A SPACE CAN BELONG TO ONLY ONE ZONE, AND REVIT MOVES IT WITHOUT ASKING
       # - these spaces silently LEFT another zone when they were added here. A
       # consequence of what it did, which the caller has to know. The
-      # project's own Default zone is not one (version 3).
+      # project's own Default zone is not one (version 3). On 2027 it is read
+      # back from the zones that held them (version 4).
       role: result
       type: IList<string>
     - name: refused
@@ -92,8 +105,9 @@ contract:
 
 proof-held: >
   the proof below is version 2's and is kept as the record. Version 3 leaves the
-  Default zone out and says what was done in `findings`, so its C# moved. It is
-  DRAFT until version 2's cases and the two Default zone cases are run in Revit -
+  Default zone out and says what was done in `findings`, and version 4 makes a
+  zone on Revit 2027, so its C# moved. It is DRAFT until version 2's cases, the
+  two Default zone cases and the Revit 2027 cases are run in Revit -
   FRAGMENT-ISSUES row 5b-2334, issue #2119 (D-30).
 
 proof:
@@ -133,15 +147,15 @@ runtime: [net472, net48, net8.0-windows, net10.0-windows]
 tests: tests/
 
 compatibility-note: >
-  ONE implementation, and the only fragment here whose capability a release
-  REMOVES. Read off 2027's own reference assembly: the creation factory has no
-  zone method left, and `Zone.AddSpaces` and `RemoveSpaces` are gone from the
-  `Zone` class - while `Zone` itself, `Zone.Spaces` and `Zone.Area` remain. Both
-  vanished calls are therefore invoked by name through reflection, resolved once
-  at the top. On 2027 the lookup returns nothing and the fragment reports that
-  it cannot make the zone there and that the Revit interface can. 2027 has a
-  newer route, `Analysis.GenericZone.CreateSpaceBased` (also in 2026), which
-  this does not use: it needs a zone TYPE that no input here names.
+  ONE implementation, two routes. Read off 2027's own reference assembly: the
+  creation factory has no zone method left, and `Zone.AddSpaces` and
+  `RemoveSpaces` are gone from the `Zone` class - while `Zone` itself,
+  `Zone.Spaces` and `Zone.Area` remain. Both vanished calls are therefore invoked
+  by name through reflection, resolved once at the top. On 2027 the lookup
+  returns nothing, and under `#if REVIT2027_OR_GREATER` the zone is made with
+  `GenericZone.CreateSpaceBased` and `SystemZoneData.Create`, of a
+  `SystemZoneElementType` whose `GeometricDefinition` is `Spaces` (all in the
+  2026 and 2027 API; 2026 still has the older calls, so it keeps them).
   `Zone.IsDefaultZone` is present 2020 to 2026 and gone in 2027, so it is read
   by name. `Zone` lives in the mechanical namespace, which the wrapper imports.
 

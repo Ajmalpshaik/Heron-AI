@@ -293,7 +293,15 @@ namespace Heron.Revit.Addin
         /// </summary>
         /// <param name="given">The ids the run was handed, as Revit prints them.</param>
         /// <param name="more">Was the run given more than these? Then the number is not the whole.</param>
-        internal string GivenSentence(ICollection<string> given, bool more = false)
+        /// <param name="rowOf">The row of a table an id is on, "" for none (HeronTableRows.RowOf).</param>
+        /// <param name="owners">The given elements that what Revit names belongs to - EVERY one, or
+        /// none: a curtain grid line names no wall. Used only when Revit names none it was given.</param>
+        /// <param name="ownsAll">Do they account for everything Revit names?</param>
+        /// <param name="ownerNames">What each of those given elements is, by id.</param>
+        internal string GivenSentence(ICollection<string> given, bool more = false,
+                                      System.Func<string, string> rowOf = null,
+                                      ICollection<string> owners = null, bool ownsAll = true,
+                                      IDictionary<string, string> ownerNames = null)
         {
             if (RefusedCount == 0 || given == null || given.Count < 2) return "";
             var handed = new HashSet<string>(given, System.StringComparer.Ordinal);
@@ -309,7 +317,10 @@ namespace Heron.Revit.Addin
             }
             var many = (more ? "more than " : "") + Count(given.Count, "element", "elements") + " this run was given";
             if (found.Count > 0)
-                return "Of the " + many + ", Revit names " + Named(found, names) + ".";
+                return "Of the " + many + ", Revit names " + Named(found, names, rowOf) + ".";
+            if (!more && owners != null && owners.Count > 0)
+                return "Of the " + many + ", " + (ownsAll ? "" : "some of ") + "what Revit names belongs to "
+                     + Named(new List<string>(owners), ownerNames, rowOf) + ".";
             const string again = ": run it again for a few at a time to find the one.";
             if (ListUnread)
                 return "Heron could not read which elements Revit named, so it cannot say which of the "
@@ -319,6 +330,27 @@ namespace Heron.Revit.Addin
                      + " this run was given in what Revit names, and none of them is there. The run was given "
                      + "more than that" + again;
             return "Revit does not say which of the " + many + " caused it" + again;
+        }
+
+        /// <summary>
+        /// The elements Revit named in what it refused that the run was NOT
+        /// given - when it named none it was given. Empty otherwise: then the
+        /// one is already known, and nothing has to be looked for.
+        /// </summary>
+        internal List<string> Unowned(ICollection<string> given)
+        {
+            var asked = new List<string>();
+            if (given == null || given.Count < 2) return asked;
+            var handed = new HashSet<string>(given, System.StringComparer.Ordinal);
+            var known = new HashSet<string>(System.StringComparer.Ordinal);
+            foreach (var kind in _refused)
+                foreach (var list in new[] { kind.Ids, kind.Beside })
+                    foreach (var id in list)
+                    {
+                        if (handed.Contains(id)) return new List<string>();
+                        if (known.Add(id)) asked.Add(id);
+                    }
+            return asked;
         }
 
         /// <summary>Was there a time Revit's list of what went wrong could not be read?
@@ -435,7 +467,8 @@ namespace Heron.Revit.Addin
         /// exactly what it was. An id that was read says what it is: "element
         /// id 1001 - Grids "A"" (issue #2174: a bare id says nothing).
         /// </summary>
-        private static string Named(List<string> ids, IDictionary<string, string> names)
+        private static string Named(List<string> ids, IDictionary<string, string> names,
+                                    System.Func<string, string> rowOf = null)
         {
             if (ids == null || ids.Count == 0) return "";
             var shown = new List<string>();
@@ -443,7 +476,9 @@ namespace Heron.Revit.Addin
             {
                 string name = null;
                 if (names != null) names.TryGetValue(ids[i], out name);
-                shown.Add(string.IsNullOrEmpty(name) ? ids[i] : ids[i] + " - " + name);
+                var row = rowOf == null ? "" : rowOf(ids[i]);
+                shown.Add((string.IsNullOrEmpty(name) ? ids[i] : ids[i] + " - " + name)
+                          + (string.IsNullOrEmpty(row) ? "" : ", " + row));
             }
             var left = ids.Count - shown.Count;
             return (ids.Count == 1 ? "element id " : "element ids ")

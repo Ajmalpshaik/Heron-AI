@@ -930,6 +930,26 @@ def _suite(handed, block):
           "the card's default as a typed value" % ("ok  " if declares else "FAIL"))
     asks = asks and declares
 
+    # ROW 5b-1110: an optional need given and the same one left out were two
+    # texts, so one tool was compiled twice. Every need goes through one line.
+    loose = text.count('.Append(" = (").Append(type).Append(")__heron[')
+    lines = re.findall(r"lines\.Append\(HeronBindingNote\.Line\(type, name,\s*"
+                       r"(HeronBindingNote\.AbsentValue\(type, optional\)|\w+)\)\);", text)
+    same = (loose == 0 and sorted(lines) == ["HeronBindingNote.AbsentValue(type, optional)", "absent",
+                                             "emptyWord", "emptyWord", "emptyWord"])
+    gone = text.count("globals.__heron.Remove(name);")
+    print("  %s  an optional need is bound by one line, given or not" % ("ok  " if same else "FAIL"))
+    print("  %s  and one left out takes nothing an earlier step was given" % ("ok  " if gone == 2 else "FAIL"))
+    # THE STEPS FIRST: they bind into the same store, so a bind before them would
+    # let a step take away, or leave behind, a value of this tool's own.
+    steps = text.find("var setupError = RunSetupSteps(request")
+    late = text.find("if (bindAfterSetup || confirmed != null)")
+    first = (text.count("RunSetupSteps(request,") == 1 and 0 < steps < late
+             and "var bindAfterSetup = writing && setupSteps != null && setupSteps.Count > 0;" in text
+             and re.search(r"if \(!bindAfterSetup\)\s*\{\s*var early = bindAndCompile\(\);", text) is not None)
+    print("  %s  and a tool with setup steps is bound after every one of them" % ("ok  " if first else "FAIL"))
+    asks = asks and same and gone == 2 and first
+
     # And row 5b-322's: the host proves what EmptyWhenAbsent answers, and only
     # this can see that the binder asks it before refusing an unfilled list.
     empties = "HeronBindingNote.EmptyWhenAbsent(type, optionalWord)" in text

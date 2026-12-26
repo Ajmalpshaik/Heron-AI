@@ -116,6 +116,20 @@ negative:
       refused, "0.63 mm long, shorter than Revit's shortest curve", and nothing
       cut
 
+  # VERSION 6 (2026-12-26, row 5b-2360). NOT RUN in any Revit. Version 5 cut the
+  # first the same and said nothing of the corner it moved.
+  - given: VERSION 6 - the same family, shape "0,600; 300,600; 300,1200; 0,1200; 0.5,600"
+    expect: >
+      the opening cut, 300 x 600 mm, read back, and a finding naming the shape:
+      "Its last end was written at 0.5,600, 0.5 mm from the first corner ... so
+      it was taken to the first corner". With the last corner left out: the same
+      opening and nothing said about a last end
+
+  - given: VERSION 6 - NEGATIVE. The same family, shape "0,600; 300,600; 0.5,600"
+    expect: >
+      refused as having 2 sides, and after it that the last end was taken to the
+      first corner; nothing cut
+
 second_route:
   - >
       Version 4: Revit's own Architecture > Opening > Wall drawn by hand beside

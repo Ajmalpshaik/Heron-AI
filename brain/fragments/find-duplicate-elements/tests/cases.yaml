@@ -115,6 +115,14 @@ negative:
       THESE EXTRAS FIRST. Version 2 said "1 hosted or dependent (Center Line)" of
       every one, a line Revit makes itself (seen in Revit 2024)
 
+  # VERSION 4 (2026-12-26, row 5b-2372). NOT RUN in Revit.
+  - given: >
+      (version 4) the same with two cable trays, two conduits, a tray and a
+      conduit fitting, and two fabrication pipes, ducts and containment parts
+    expect: >
+      one extra of each pair, the older KEPT, and no line that begins LOOK AT
+      THESE EXTRAS FIRST names a centre line
+
   # VERSION 2 (2026-12-26, row 5b-2342). NOT RUN in Revit. Each of these is a
   # pair version 1 handed on as "delete one".
   - given: (version 2) two pipes of one type and size crossing at their middles, a plus sign

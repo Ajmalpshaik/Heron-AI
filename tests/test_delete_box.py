@@ -264,8 +264,18 @@ def wiring():
     dispatch = NOTE_SUITE.body_of(dispatcher, "public string Dispatch(string request)")
     check(before(dispatch, "job.AnswerBy(", "_queue.Enqueue(job)"),
           "the last moment a Delete is kept is set before Revit can take the job")
-    check(before(dispatch, "if (!finished) job.CallerGone();", "job.AskedToDelete"),
+    check(before(dispatch, "if (!finished) job.CallerGone();", "waiting = job.Person.Now;"),
           "and a caller that stops waiting ends it at once")
+    # ROW 5b-2376: nothing cleared "the delete box was shown", so a caller that
+    # stopped waiting during the second run heard NOTHING IS DELETED while the
+    # delete was being kept. The states and words are run by the host.
+    check(before(ask, "result = box.Show();",
+                 "RevitDispatcher.ModellerAnswered(answer == HeronDeleteQuestion.Deleted);")
+          and before(ask, "RevitDispatcher.ModellerAnswered(", "var restored = putBack();"),
+          "the moment the box is gone the dispatcher is told, and only a Delete in time is a yes")
+    check(re.search(r"waiting == HeronPersonWait\.Reply\.DeleteBox\)", dispatch) is not None
+          and "AskedToDelete" not in dispatcher,
+          "nothing is deleted is answered only while the box is open now, never because it was once")
     check('"awaiting_delete_answer"' in read(DISPATCHER),
           "a caller that stops waiting on the delete box is told nothing is deleted")
 

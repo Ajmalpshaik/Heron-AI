@@ -44,12 +44,17 @@ WHAT IT PROVES
      answer on issue #913, 2026-12-03). Every agent wholly in the add-in
      reads its state from tools/prove-agent.py's proof_state and not from
      its header, and one whose header says DRAFT reads PROVEN while a
-     current signed proof stands.
+     current signed proof stands. Whether any proof in the repository is
+     current today is a fact about the day - each goes old when its file
+     changes - so the rule is held on a scratch copy, both ways, and on the
+     repository's own proofs whenever one is current.
 """
 
 import io
 import os
+import shutil
 import sys
+import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "brain"))
@@ -63,6 +68,61 @@ def check(condition, what):
     print("  %-5s %s" % ("ok" if condition else "FAIL", what))
     if not condition:
         FAILURES.append(what)
+
+
+def proof_decides(agent_id, agents, claims, host, deals):
+    """
+    The rule of row 5b-1340 on a proof this suite arranges, so it is held on
+    the days when no proof in the repository is current.
+
+    ON A SCRATCH COPY. prove-agent.py is pointed at a folder that holds a copy
+    of the agent's own files and one signed record, whose fingerprint is that
+    tool's own - so what is asked is the real reading of a proof, and nothing
+    is written in the repository. Three states of one agent, its DRAFT header
+    the same in all three.
+    """
+    prover = REG._PROOFS[0]
+    was = prover.ROOT, prover.PROOFS
+    home = tempfile.mkdtemp(prefix="heron-agent-proof-")
+
+    def state():
+        return (REG.record(agent_id, agents, claims, host, deals) or {}).get("state")
+
+    try:
+        for rel in claims[agent_id]:
+            copy = os.path.join(home, *rel.split("/"))
+            if not os.path.isdir(os.path.dirname(copy)):
+                os.makedirs(os.path.dirname(copy))
+            shutil.copyfile(os.path.join(ROOT, *rel.split("/")), copy)
+        prover.ROOT = home
+        prover.PROOFS = os.path.join(home, "brain", "agent-proofs")
+        os.makedirs(prover.PROOFS)
+
+        def sign(by):
+            mark, files = prover.fingerprint_all(agent_id)
+            with io.open(prover.proof_path(agent_id), "w", encoding="utf-8") as out:
+                out.write(prover.as_yaml({"agent": agent_id, "by": by,
+                                          "date": "2026-01-01", "sources": files,
+                                          "fingerprint": mark}))
+
+        sign("A Modeller")
+        check(state() == "PROVEN",
+              "arranged on a scratch copy: %s, whose header says DRAFT, reads "
+              "PROVEN with a current signed proof (it read %s)" % (agent_id, state()))
+        sign("")
+        check(state() == "DRAFT",
+              "with the same proof and nobody's name on it, it reads DRAFT "
+              "(it read %s)" % state())
+        sign("A Modeller")
+        first = os.path.join(home, *prover.fingerprint_all(agent_id)[1][0].split("/"))
+        with io.open(first, "a", encoding="utf-8") as out:
+            out.write(u"// changed after the proof was signed\n")
+        check(state() == "DRAFT",
+              "and once its file changes the signed proof is old and it no "
+              "longer reads PROVEN (it read %s)" % state())
+    finally:
+        prover.ROOT, prover.PROOFS = was
+        shutil.rmtree(home, ignore_errors=True)
 
 
 def main():
@@ -242,11 +302,21 @@ def main():
               != tool(a)["state"]]
     check(tool is not None and not differ,
           "and its state is exactly what prove-agent.py reads off the proof")
-    promoted = [a for a in addin if rows[a].get("state") == "PROVEN"
-                and REG.header_of(rows[a]["files"][0]).get("status") == "DRAFT"]
-    check(promoted, "an agent whose header says DRAFT reads PROVEN while its "
-                    "current signed proof stands (%d, e.g. %s)"
-          % (len(promoted), ", ".join(promoted[:2])))
+    drafts = [a for a in addin
+              if REG.header_of(rows[a]["files"][0]).get("status") == "DRAFT"]
+    current = [a for a in drafts if tool and tool(a)["state"] == "PROVEN"]
+    if current:
+        promoted = [a for a in current if rows[a].get("state") == "PROVEN"]
+        check(promoted == current,
+              "an agent whose header says DRAFT reads PROVEN while its "
+              "current signed proof stands (%d, e.g. %s)"
+              % (len(promoted), ", ".join(promoted[:2])))
+    else:
+        print("  note  no signed proof in the repository is current today, so "
+              "only the scratch copy below holds the rule")
+    check(drafts, "an add-in agent with a DRAFT header is there to arrange")
+    if drafts and tool:
+        proof_decides(drafts[0], agents, claims, host, deals)
 
     print()
     if FAILURES:

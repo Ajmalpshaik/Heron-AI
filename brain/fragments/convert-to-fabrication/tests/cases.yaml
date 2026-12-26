@@ -37,6 +37,13 @@ positive:
       refused to convert the pipework to \"...\" - ..." with Revit's words,
       and still pipes - one side refused never stops the other
 
+  - given: >
+      VERSION 2 (row 5b-2352) - the first case above on the oldest and the newest
+      Revit there is
+    expect: >
+      the tool starts and answers as above on both - it names Revit's converter
+      directly now. NOT RUN
+
 negative:
   - given: >
       W and PH selected with D1; service the ductwork service
