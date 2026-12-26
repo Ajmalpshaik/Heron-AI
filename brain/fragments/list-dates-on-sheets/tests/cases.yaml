@@ -1,7 +1,7 @@
 # NONE OF THESE HAS BEEN RUN. Written 2026-10-10 with version 1, for
 # NEEDS-CHECKING Group CY. The arrangement is the two scratch projects in
-# tools/jobs/list-dates-on-sheets-2026-10-10.yaml, open together; it is never
-# made in one of the owner's working models.
+# tools/jobs/archive/list-dates-on-sheets-2026-10-10.yaml, open together; it
+# is never made in one of the owner's working models.
 #
 # D-30: the negative case is what catches "succeeded and did nothing" - and
 # here, above all, "read every view when it was asked for the sheets", which

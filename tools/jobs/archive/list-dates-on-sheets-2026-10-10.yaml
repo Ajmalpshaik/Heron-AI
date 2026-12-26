@@ -3,8 +3,8 @@
 #
 #   list-dates-on-sheets   LIST_DATES_ON_SHEETS   FRG-SHT-028   new, version 1
 #
-#     python tools/batch-prove.py tools/jobs/list-dates-on-sheets-2026-10-10.yaml --dry-run
-#     python tools/batch-prove.py tools/jobs/list-dates-on-sheets-2026-10-10.yaml
+#     python tools/batch-prove.py tools/jobs/archive/list-dates-on-sheets-2026-10-10.yaml --dry-run
+#     python tools/batch-prove.py tools/jobs/archive/list-dates-on-sheets-2026-10-10.yaml
 #
 # NEVER ON ONE OF THE OWNER'S WORKING MODELS. The arrangement is two scratch
 # projects, made by hand before the run, saved once under the titles below so

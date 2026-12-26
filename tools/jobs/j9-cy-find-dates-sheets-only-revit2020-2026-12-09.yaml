@@ -14,7 +14,7 @@
 # MORNING-RUN NOTE
 #   Models        : two SCRATCH projects made by hand in Revit 2020 from its own default template (a 2024
 #                   file does not open in 2020), saved under exactly these titles and left OPEN TOGETHER -
-#                   CY1 and CY2 in group-cy.md, the same recipe as tools/jobs/list-dates-on-sheets-2026-10-10.yaml:
+#                   CY1 and CY2 in group-cy.md, the same recipe as tools/jobs/archive/list-dates-on-sheets-2026-10-10.yaml:
 #                     "Heron Sheet Dates"        sheets S-01 to S-04 with a title block. Typed ON the sheets
 #                                                (each SHEET the open view): S-01 "ISSUED 09 SEP 2026" and
 #                                                "REV A 22 Jul 2025"; S-02 "22/JUL/25" and "15 MAY 2026";

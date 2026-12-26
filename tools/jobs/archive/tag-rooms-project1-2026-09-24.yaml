@@ -1,8 +1,8 @@
 # The first proof of tag-rooms (TAG_ROOMS, FRG-VIEW-108), 2026-09-24 -
 # NEEDS-CHECKING Group AO.
 #
-#     python tools/batch-prove.py tools/jobs/tag-rooms-project1-2026-09-24.yaml --dry-run
-#     python tools/batch-prove.py tools/jobs/tag-rooms-project1-2026-09-24.yaml
+#     python tools/batch-prove.py tools/jobs/archive/tag-rooms-project1-2026-09-24.yaml --dry-run
+#     python tools/batch-prove.py tools/jobs/archive/tag-rooms-project1-2026-09-24.yaml
 #
 # RUN ON A TEST COPY OF Project1, never the working file. `write: true` runs
 # both legs inside a transaction group and ROLLS THEM BACK, so nothing should be

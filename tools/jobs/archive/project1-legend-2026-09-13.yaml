@@ -1,6 +1,6 @@
 # create-legend-view, on the active model. 2026-09-13.
 #
-#     python tools/batch-prove.py tools/jobs/project1-legend-2026-09-13.yaml
+#     python tools/batch-prove.py tools/jobs/archive/project1-legend-2026-09-13.yaml
 #
 # THE SAME SHAPE THAT WORKED FOR create-view-template-from-view an hour ago,
 # and it works for the same reason. FRAGMENT-ISSUES row 24 found that a sheet

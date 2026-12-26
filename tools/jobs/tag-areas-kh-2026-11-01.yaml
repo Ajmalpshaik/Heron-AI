@@ -17,7 +17,7 @@
 # THE ARRANGEMENT: FILTER_ELEMENTS_BY_CATEGORY collects from the whole model -
 # Areas on Level 1 for the positive, Walls on Level 1 for the negative: a
 # different set, not an empty one. `keep-chain` because `elements` comes only
-# from the chain, as in tag-rooms-project1-2026-09-24.yaml.
+# from the chain, as in archive/tag-rooms-project1-2026-09-24.yaml.
 #
 # THE TAG TYPE'S NAME IS NOT KNOWN. KH2 runs this card with tagType left out,
 # which places nothing and lists the area tag types; write the one it lists

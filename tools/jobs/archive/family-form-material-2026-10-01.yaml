@@ -7,8 +7,8 @@
 # The proof of set-family-form-material (SET_FAMILY_FORM_MATERIAL,
 # FRG-PAR-028) - NEEDS-CHECKING Group BO, row BO1.
 #
-#     python tools/batch-prove.py tools/jobs/family-form-material-2026-10-01.yaml --dry-run
-#     python tools/batch-prove.py tools/jobs/family-form-material-2026-10-01.yaml
+#     python tools/batch-prove.py tools/jobs/archive/family-form-material-2026-10-01.yaml --dry-run
+#     python tools/batch-prove.py tools/jobs/archive/family-form-material-2026-10-01.yaml
 #
 # THE ARRANGEMENT IS MADE ONCE: the family "Heron Family Constraints Test" from
 # Group BM's job file, with one thing added by hand in Family Types - a MATERIAL

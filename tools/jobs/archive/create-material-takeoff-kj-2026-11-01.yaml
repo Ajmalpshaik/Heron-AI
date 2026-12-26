@@ -7,8 +7,8 @@
 # tools/jobs/schedule-settings-kinds-scratch-2026-11-01.yaml. Kept as the
 # record of what this card's proof would have run.
 #
-#     python tools/batch-prove.py tools/jobs/create-material-takeoff-kj-2026-11-01.yaml --dry-run
-#     python tools/batch-prove.py tools/jobs/create-material-takeoff-kj-2026-11-01.yaml
+#     python tools/batch-prove.py tools/jobs/archive/create-material-takeoff-kj-2026-11-01.yaml --dry-run
+#     python tools/batch-prove.py tools/jobs/archive/create-material-takeoff-kj-2026-11-01.yaml
 #
 # THE MODEL is "test projject" in Revit 2024 - where CREATE_SCHEDULE was proved
 # on 2026-09-13. Never a working model. KJ1 confirms it has at least one Basic
