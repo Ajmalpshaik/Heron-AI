@@ -129,6 +129,31 @@ def main():
               and "threw out of the handler" not in told.getvalue(),
               "and the report says plainly that the record cannot tell which")
 
+        # SINCE 2026-12-26 THE ADD-IN WRITES WHO REFUSED IT.
+        line = (u'{"at":"2026-12-27T10:00:0%d","op":"run_fragment_write","ok":false,'
+                u'"fragment":"move-elements","error":"%s"%s,"ms":3}')
+        trail(workspace, [
+            line % (0, "operation_failed", u',"refusedBy":"revit"'),
+            line % (1, "setup_failed", u',"refusedBy":"revit"'),
+            line % (2, "operation_failed", u',"refusedBy":"nobody"'),
+            line % (3, "operation_failed", u""),
+            line % (4, "operation_failed", u',"refusedBy":"a word from later"'),
+        ])
+        entries, _ = GAPS.read(workspace)
+        found = GAPS.analyse(entries)
+        revit, broke = getattr(GAPS, "BY_REVIT", "-"), getattr(GAPS, "WENT_WRONG", "-")
+        check(found["refusals"].get(revit) == 2 and revit not in found["defects"],
+              "a change Revit refused, and an arrangement step it refused, are correct refusals")
+        check(found["defects"].get(broke) == 1 and found["recent"]["defects"] == 1,
+              "one that broke with nobody refusing it is a real fault, on its day as well")
+        check(found["unsure"].get("operation_failed") == 2 and found["recent"]["unsure"] == 2,
+              "a line that does not say, or says a word this file does not know, reads as before")
+        told = io.StringIO()
+        GAPS.report(found, [], out=told)
+        check("Revit itself would not keep the change" in told.getvalue()
+              and "it was not Revit refusing the change" in told.getvalue(),
+              "and the report says each in its own words")
+
         print()
         print("4. An unknown error code is surfaced, not assumed harmless")
         trail(workspace, [

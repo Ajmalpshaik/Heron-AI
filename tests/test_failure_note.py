@@ -468,8 +468,11 @@ def wiring():
           "every change Revit would not take says refusedByRevit beside its code")
     told = read(DISPATCHER) or ""
     check("refusedByRevit" not in told[told.find('_log("Operation failed: "'):][:400]
-          and 'Json.HasKey(response, "refusedByRevit") ? "revit" : null' in told,
-          "a fault in Heron never does, and the audit line carries the difference")
+          and re.search(r'Json\.HasKey\(response, "refusedByRevit"\) \? "revit"\s*: '
+                        r'Json\.ReadString\(response, "error"\) == "operation_failed"\s*'
+                        r'&& !Json\.HasKey\(response, "keepUnconfirmed"\) \? "nobody" : null', told) is not None,
+          "a fault in Heron never does, and the audit line carries the difference - 'nobody' for it, "
+          "so it is told from a line written before there was a field")
     check(re.search(r"listed\.Add\(\s*HeronFailureNote\.Listed\(\s*one\s*\)\s*\)", verdict) is not None
           and "Json.Num(\"elements\"" not in (body_of(raw or "", "string WithVerdict(") or ""),
           "the reply's warningsDismissed entries are written by HeronFailureNote.Listed, "

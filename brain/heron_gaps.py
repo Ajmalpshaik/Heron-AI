@@ -186,7 +186,20 @@ CORRECT_REFUSALS = {
         "asked to undo when Heron's change was no longer the last one",
 }
 
+#: What a row is judged as when its line says Revit itself refused the change
+#: (`refusedBy`, issue #2188) - whichever code it carries.
+BY_REVIT = "refused_by_revit"
+CORRECT_REFUSALS[BY_REVIT] = (
+    "Revit itself would not keep the change, so it was rolled back - the model's rules, "
+    "not a fault in Heron")
+
+#: And when it says nobody refused it: something went wrong part way.
+WENT_WRONG = "went_wrong_part_way"
+
 DEFECTS = {
+    WENT_WRONG:
+        "the job broke part way, and it was not Revit refusing the change - a fault in "
+        "Heron or in the tool",
     "compile_failed":
         "the fragment would not build when it was asked to run",
     "fragment_threw":
@@ -207,7 +220,8 @@ DEFECTS = {
 # Heron went wrong part way, and the audit line keeps the code alone. Counted
 # as a gap it sent somebody to fix a tool that had rolled back as it should;
 # counted as a correct refusal it would hide a real fault. So it stands on a
-# line of its own.
+# line of its own - FOR A LINE THAT DOES NOT SAY. The add-in writes `refusedBy`
+# since 2026-12-26, "revit" or "nobody", and `judged_as` reads it.
 UNSURE = {
     "operation_failed":
         "the job stopped in Revit - Revit may have refused to keep the change, or "
@@ -387,6 +401,21 @@ def since(entries, days):
     return [r for r in entries if str(r.get("at", ""))[:10] >= first]
 
 
+def judged_as(row):
+    """
+    The code a failed row is counted under: its own, unless the add-in wrote who
+    refused it (issue #2188). A row without that field, or with a word this file
+    does not know, is counted as it always was.
+    """
+    code = str(row.get("error") or "(none)")
+    by = row.get("refusedBy")
+    if by == "revit":
+        return BY_REVIT
+    if by == "nobody" and code in UNSURE:
+        return WENT_WRONG
+    return code
+
+
 def analyse(entries):
     """
     The findings, as data. Printing is somebody else's job so that the MCP
@@ -400,7 +429,7 @@ def analyse(entries):
     unsure = collections.Counter()
     unclassified = collections.Counter()
     for row in failed:
-        code = str(row.get("error") or "(none)")
+        code = judged_as(row)
         if code in DEFECTS:
             defects[code] += 1
         elif code in CORRECT_REFUSALS:
@@ -458,9 +487,10 @@ def analyse(entries):
             continue
         bucket = by_day[day]
         bucket["requests"] += 1
-        if str(row.get("error") or "") in DEFECTS:
+        judged = "" if row.get("ok") else judged_as(row)
+        if judged in DEFECTS:
             bucket["defects"] += 1
-        elif str(row.get("error") or "") in UNSURE:
+        elif judged in UNSURE:
             bucket["unsure"] += 1
 
     newest = max(by_day) if by_day else None

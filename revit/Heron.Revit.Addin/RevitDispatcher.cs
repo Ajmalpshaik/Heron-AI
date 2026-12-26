@@ -1142,10 +1142,15 @@ namespace Heron.Revit.Addin
                             new KeyValuePair<string, string>("document", document),
                             new KeyValuePair<string, string>("error", Json.ReadString(response, "error")),
                             // A CHANGE REVIT WOULD NOT TAKE IS NOT A FAULT IN HERON,
-                            // and both say `operation_failed` (issue #2188). Absent
-                            // on everything else, never "heron".
+                            // and both say `operation_failed` (issue #2188). "nobody"
+                            // when that code is NOT Revit's refusal, so the reader can
+                            // tell it from a line of before 2026-12-26, which has no
+                            // such field; absent for a keep Revit did not confirm,
+                            // where nobody can say, and on every other code.
                             new KeyValuePair<string, string>("refusedBy",
-                                Json.HasKey(response, "refusedByRevit") ? "revit" : null),
+                                Json.HasKey(response, "refusedByRevit") ? "revit"
+                                    : Json.ReadString(response, "error") == "operation_failed"
+                                      && !Json.HasKey(response, "keepUnconfirmed") ? "nobody" : null),
                             new KeyValuePair<string, string>("fragment",
                                 fragmentRun ? Json.ReadString(job.Request, "name") : null),
                         },
