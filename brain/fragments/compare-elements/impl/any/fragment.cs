@@ -61,6 +61,12 @@
 // version 2 says it. The reading is its own step, `builtInTwinsAgree`, asked
 // before the refusal and only of a name counted twice; the refusal itself
 // fills in no value (tests/test_same_name_guard.py checks 5 and 7).
+//
+// VERSION 4 (2026-12-26, row 5b-2342, issue #2122) - WHAT WAS NOT COMPARED IS
+// SAID. Only the first eight elements are compared, and version 3 left the rest
+// to be worked out from a count; `findings` now names them. And a value Revit
+// would not give read "(empty)", so two failed reads were "identical": such a
+// parameter is NOT READ, neither identical nor differing.
 
 var differing = new Dictionary<string, IList<string>>();
 int identicalCount = 0;
@@ -68,14 +74,21 @@ var ambiguous = new List<ElementId>();
 var findings = new List<string>();
 
 // Eight columns is where a side-by-side stops being readable. The rest are not
-// dropped silently - comparedCount says how many were actually looked at, so
-// the gap against elements.Count is visible.
+// dropped silently - comparedCount says how many were actually looked at, and
+// `findings` says which were not (version 4).
 var comparing = elements.Take(8).ToList();
 int comparedCount = comparing.Count;
 bool tooFewToCompare = comparedCount < 2;
+if (elements.Count > comparedCount)
+    findings.Add(string.Format("ONLY THE FIRST {0} of {1} elements were compared. NOT compared: {2}{3}. "
+        + "Nothing here is said about them - ask again with those",
+        comparedCount, elements.Count,
+        string.Join(", ", elements.Skip(comparedCount).Take(20).Where(e => e != null).Select(e => e.Id.ToString())),
+        elements.Count - comparedCount > 20 ? " and " + (elements.Count - comparedCount - 20) + " more" : ""));
 
 const string Absent = "(not on this element)";
 const string Empty = "(empty)";
+const string Unread = "(NOT READ)";
 const string TypeMarker = " [type]";
 
 Func<Parameter, string> readValue = p =>
@@ -103,7 +116,7 @@ Func<Parameter, string> readValue = p =>
                 text = target == null ? Empty : target.Name;
             }
         }
-        catch { }
+        catch { return Unread; }
     }
 
     return string.IsNullOrEmpty(text) ? Empty : text;
@@ -191,7 +204,7 @@ if (!tooFewToCompare)
                 if (sameName > 1) { twiceOn.Add(element.Id); continue; }
                 if (sameName < 0) { uncountedOn.Add(element.Id); continue; }
 
-                try { found = source.LookupParameter(lookFor); } catch { }
+                try { found = source.LookupParameter(lookFor); } catch { row.Add(Unread); continue; }
             }
             row.Add(readValue(found));
         }
@@ -211,6 +224,15 @@ if (!tooFewToCompare)
             findings.Add(string.Format("'{0}' was NOT READ on {1}: Revit would not say how many parameters "
                 + "carry that name there, so none was picked. It is counted neither as identical nor as "
                 + "differing", name, string.Join(", ", uncountedOn.Select(id => id.ToString()))));
+            continue;
+        }
+
+        // Every element has its place in `row` here, so the two line up.
+        var unreadOn = comparing.Where((e, i) => row[i] == Unread).Select(e => e.Id.ToString()).ToList();
+        if (unreadOn.Count > 0)
+        {
+            findings.Add(string.Format("'{0}' was NOT READ on {1}: Revit would not give its value there. It is "
+                + "counted neither as identical nor as differing", name, string.Join(", ", unreadOn)));
             continue;
         }
 
