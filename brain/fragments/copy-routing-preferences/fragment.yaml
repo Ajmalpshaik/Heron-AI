@@ -15,7 +15,13 @@ capability: COPY_ROUTING_PREFERENCES
 # group Revit will not rebuild is put back as it was, where version 1 had already
 # cleared it. The C# moved, so DRAFT until it is run again (D-30); version 1's
 # proof below is kept as the record.
-version: 2
+#
+# VERSION 3 (2026-12-26) - TEE OR TAP GOES WITH THE JUNCTIONS. FRAGMENT-ISSUES
+# row 5b-2341, issue #2121: the preferred junction type is a setting beside the
+# rules, so version 2 copied every tee and tap and left the target choosing the
+# other kind. It is copied with the Junctions group and read back; both or
+# neither. Still DRAFT, not run in Revit.
+version: 3
 source: OFFICIAL
 risk: MODIFY
 
@@ -116,8 +122,8 @@ contract:
       role: accounting
       type: IList<string>
     - name: unverified
-      # Groups Revit would not rebuild, or whose rule count did not read back
-      # as asked for. Each is left as it was (version 2) and never counted as
+      # Groups Revit would not rebuild, or whose rule count - or, version 3,
+      # preferred junction - did not read back as asked for. Each is left as it was (version 2) and never counted as
       # copied.
       role: accounting
       type: IList<string>
@@ -169,7 +175,8 @@ compatibility-note: >
   `PrimarySizeCriterion(double, double)` were confirmed present on the 2020
   assembly and in the 2027 metadata on 2026-09-15, and
   `tools/api-surface/changes.json` records no change to the routing API across
-  the eight releases.
+  the eight releases. `PreferredJunctionType` (version 3) is read and set on
+  every release too.
 
   Sizes never leave Revit's internal feet - a criterion is read off one rule
   and handed to another - so no units call is made and the 2021 units move is

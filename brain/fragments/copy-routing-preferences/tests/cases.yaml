@@ -5,6 +5,14 @@
 # run that will not close.
 
 positive:
+  # VERSION 3, added 2026-12-26 (row 5b-2341). NOT RUN.
+  - given: >
+      a source type whose Preferred Junction Type is Tap, a target on Tee, groups
+      empty
+    expect: >
+      the target reads Tap in its Routing Preferences dialog, and `summary` says
+      "Tap preferred" beside Junctions
+
   - given: >
       a target whose Junctions holds ONE generic tee, a source whose Junctions
       holds a full tee AND a reduced tee, groups empty
@@ -32,6 +40,12 @@ positive:
       search met first
 
 negative:
+  # VERSION 3, added 2026-12-26 (row 5b-2341). NOT RUN.
+  - given: >
+      the same, groups "Elbows"
+    expect: >
+      the target still on Tee - only the Junctions group carries it
+
   # VERSION 2, added 2026-12-21. NOT RUN.
   - given: >
       a pipe type as the target, sourceTypeName the name of a DUCT type that no
