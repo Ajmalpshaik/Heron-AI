@@ -144,7 +144,7 @@ var problems = new List<string>();
 // in that order, and nothing stricter: a semicircle of radius 0.5 mm is 1.57
 // mm long, and Revit draws it.
 //
-// VERSION 4 (2026-12-26, row 5b-2339, issue #2120): "in a line" is measured as
+// VERSION 4 (2026-12-26, row 5b-2339, issue #2121): "in a line" is measured as
 // version 2 measured it. Version 3 asked how far the middle point lies off the
 // line, so a very flat arc - 1 m across, 0.1 mm high - that version 2 drew was
 // refused. tests/test_small_arcs_shapes.py holds this text alike in every card

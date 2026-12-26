@@ -40,7 +40,7 @@ capability: DRAW_FAMILY_FILLED_REGION
 # 2026-11-02 (the proof block below, kept as the record of what it proved);
 # its C# moved, so it is DRAFT until NEEDS-CHECKING Group TP is run (D-30).
 #
-# VERSION 4 (2026-12-26, FRAGMENT-ISSUES 5b-2339, issue #2120) - A VERY FLAT ARC
+# VERSION 4 (2026-12-26, FRAGMENT-ISSUES 5b-2339, issue #2121) - A VERY FLAT ARC
 # IS DRAWN AGAIN, still DRAFT. Version 3 called three points "in a line" when the
 # middle one lay within 0.16 mm of the line through the ends, so an arc 1 m
 # across and 0.1 mm high, which version 2 drew, was refused. "In a line" is

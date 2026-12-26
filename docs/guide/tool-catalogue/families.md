@@ -391,7 +391,7 @@ Other ways to ask: *"make these extrusions and revolves in one call"* · *"creat
 
 ### Create family freeform solid
 
-**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 2's and is kept as the record. Version 3 takes a small arc Revit would draw, in a loop and in a sweep's path, so its C# moved. It is DRAFT until a loop and a path with an arc of 0.4 mm radius are run in Revit, with an arc too short refused - FRAGMENT-ISSUES row 5b-2339, issue #2120 (D-30).
+**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 2's and is kept as the record. Version 3 takes a small arc Revit would draw, in a loop and in a sweep's path, so its C# moved. It is DRAFT until a loop and a path with an arc of 0.4 mm radius are run in Revit, with an arc too short refused - FRAGMENT-ISSUES row 5b-2339, issue #2121 (D-30).
 
 **What it does:** loft through sections or sweep along a 3D path as one smooth, fixed freeform form in a family, solid or void.
 

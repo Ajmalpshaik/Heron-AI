@@ -8,7 +8,7 @@
 // modeller following the answer was refused. It now names LINK_FAMILY_PARAMETER.
 // Nothing else changed.
 //
-// VERSION 3 (2026-12-26, row 5b-2339, issue #2120): A SMALL ARC IS AN ARC, in a
+// VERSION 3 (2026-12-26, row 5b-2339, issue #2121): A SMALL ARC IS AN ARC, in a
 // loop and in a sweep's path. Before, an arc with any two of its three points
 // closer than Revit's shortest curve was refused, which Revit draws. See THE
 // ARC RULE. The area under which a loop "encloses no area" went down with it.

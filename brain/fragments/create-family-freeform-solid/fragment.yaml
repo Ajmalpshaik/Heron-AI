@@ -19,7 +19,7 @@ capability: CREATE_FAMILY_FREEFORM_SOLID
 # implementation's fingerprint moved, so it is DRAFT until NEEDS-CHECKING
 # Group QP is run (D-30).
 #
-# VERSION 3 (2026-12-26, FRAGMENT-ISSUES 5b-2339, issue #2120) - A SMALL ARC IS
+# VERSION 3 (2026-12-26, FRAGMENT-ISSUES 5b-2339, issue #2121) - A SMALL ARC IS
 # AN ARC, and back to DRAFT. An arc with any two of its three points closer than
 # Revit's shortest curve (0.78 mm) was refused as "not an arc", in a loop and in
 # a sweep's path, though Revit draws it - a semicircle of radius 0.4 mm is 1.26
@@ -141,7 +141,7 @@ proof-held: >
   small arc Revit would draw, in a loop and in a sweep's path, so its C# moved.
   It is DRAFT until a loop and a path with an arc of 0.4 mm radius are run in
   Revit, with an arc too short refused - FRAGMENT-ISSUES row 5b-2339, issue
-  #2120 (D-30).
+  #2121 (D-30).
 
 proof:
   date: '2026-11-26'
