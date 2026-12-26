@@ -81,7 +81,7 @@ purpose: |
      -> revit_rooms; revit_levels; revit_phases.
   3. WHEN THE WALLS ARE IN A LINKED MODEL - the usual case for an MEP model -
      rooms and spaces stop at them only while that link is Room Bounding.
-     -> LIST_LINKED_MODELS (PROVEN) reads whether each link's type
+     -> LIST_LINKED_MODELS (DRAFT) reads whether each link's type
         is Room Bounding; SET_LINK_ROOM_BOUNDING (PROVEN) with
         linkName and roomBounding on, through revit_change; or the modeller
         ticks Room Bounding in the link's Type Properties.
@@ -129,7 +129,7 @@ purpose: |
   1. The rooms of that level in the order the modeller gave, read to the
      modeller.
      -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN) with category=Rooms and that
-        levelId, then ORDER_ELEMENTS_BY_POSITION (PROVEN) with the order the
+        levelId, then ORDER_ELEMENTS_BY_POSITION (DRAFT) with the order the
         modeller gave and rowMm, expect_from naming the filter: its
         `sequence` is the rooms in the order they would be numbered.
   2. The running numbers, after the modeller's yes for that one write - a
@@ -215,7 +215,7 @@ purpose: |
      -> REPORT_ROOM_SPACE_DATA (PROVEN), expect_from naming a
         filter of the rooms.
   3. Two rooms in one enclosed region is a warning Revit raises itself.
-     -> READ_MODEL_WARNINGS (PROVEN).
+     -> READ_MODEL_WARNINGS (DRAFT).
   Report: the final report below.
 
   WORKSHARED MODELS. A room, a tag or a wall another person owns is skipped

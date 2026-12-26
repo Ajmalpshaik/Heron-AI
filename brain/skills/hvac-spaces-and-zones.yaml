@@ -124,7 +124,7 @@ purpose: |
        risk, behind the owner's Publish switch, and it cannot be undone.
        Nothing is saved unasked (Article 10).
   1. WHAT IS THERE - READ, NOTHING CHANGED.
-     -> LIST_LINKED_MODELS (PROVEN) for the links by name and whether each is
+     -> LIST_LINKED_MODELS (DRAFT) for the links by name and whether each is
         loaded
         - one row for each linked FILE, with how many times it is placed:
         notLoaded names the ones that are not, and a link that is not loaded

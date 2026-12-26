@@ -153,7 +153,7 @@ purpose: |
      -> FIND_VIEWS (PROVEN) again for the plans by level and by type, and
         with withoutTemplate for any plan no template holds.
      * revit_views for a view on no sheet and what governs each.
-     -> READ_MODEL_WARNINGS (PROVEN) for anything the views added.
+     -> READ_MODEL_WARNINGS (DRAFT) for anything the views added.
      * revit_view_image of one plan and one dependent, and LOOK: the crop
        held to its scope box, the template's look on it.
      -> OPEN_VIEW (PROVEN) through revit_show puts one on screen for the

@@ -159,7 +159,7 @@ purpose: |
      -> CREATE_GRIDS (PROVEN).
   3. Verify: count the levels and grids against the plan.
      -> revit_levels, the levels and grids with their heights; LIST_GRIDS
-        (PROVEN) reads the grid names and spacing back.
+        (DRAFT) reads the grid names and spacing back.
   Report: levels and grids made, each against the plan; any name skipped.
 
   STAGE 2 - WALLS
@@ -332,7 +332,7 @@ purpose: |
   2. A DOOR IN A CURTAIN WALL is not placed: it takes the place of one panel,
      once the curtain wall is up (the curtain-wall method).
      -> LOAD_FAMILY (PROVEN) the curtain-wall door family when its
-        type is not in the model; SELECT_IN_REGION (PROVEN) with
+        type is not in the model; SELECT_IN_REGION (DRAFT) with
         categories=Curtain Panels, on a box inside that one panel only; then
         CHANGE_ELEMENT_TYPE (DRAFT) of that panel to the door type, with
         expect_from naming that select.
@@ -486,7 +486,7 @@ purpose: |
        DUPLICATE_TYPE first, as above, when only some should.
   4. A COLOUR ON CHOSEN FACES OR BANDS - a white strip under a window on a
      wall of one type: paint.
-     -> SELECT_IN_REGION (PROVEN) in a thin band of height - one band and one
+     -> SELECT_IN_REGION (DRAFT) in a thin band of height - one band and one
         category at a time - then PAINT_FACES (DRAFT) on what it finds.
      * One band at a time, so the band that picks up a white strip under a
        window does not pick up the glass above it.
@@ -520,7 +520,7 @@ purpose: |
         measure.
   3. Anything the shell added that Revit warns about - walls that overlap, a
      piece slightly off axis, rooms in one region.
-     -> READ_MODEL_WARNINGS (PROVEN).
+     -> READ_MODEL_WARNINGS (DRAFT).
   4. Look at it: a picture of the 3D view, and of each plan where a part
      was counted short.
      -> revit_view_image, which changes nothing.

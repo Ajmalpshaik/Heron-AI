@@ -78,7 +78,7 @@ purpose: |
   STAGE 2 - IDENTITY AND CLASS
   3. Two elements in one place are two objects in the file, and both are
      counted downstream.
-     -> FIND_DUPLICATE_ELEMENTS (PROVEN): same type AND same place; its
+     -> FIND_DUPLICATE_ELEMENTS (DRAFT): same type AND same place; its
         `elements` are the extras. It reads no phase or design option, so
         what it lists is to LOOK at.
   4. The IFC identity parameter (Revit's own "IfcGUID"), ONLY when the model
