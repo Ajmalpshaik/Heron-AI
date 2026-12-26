@@ -2826,8 +2826,9 @@ async def exercise_change_report(module):
 
         # NOT FOR A PUBLISH OR ADMIN JOB: an export or a save is not taken back
         # by a rollback, so nothing is sent at all. ONE OF EACH, and each with
-        # its own reason: an Admin job was refused with Publish's, about
-        # exports, saves and syncs it does not do (issue #2164).
+        # the reason a rollback cannot take it back. An Admin job's is its own:
+        # it was refused with Publish's, about exports, saves and syncs it does
+        # not do (issue #2164).
         outward = {}
         for folder in sorted(os.listdir(folder_root)):
             card = os.path.join(folder_root, folder, "fragment.yaml")
@@ -2841,17 +2842,17 @@ async def exercise_change_report(module):
                             seen[key] = line.split(":", 1)[1].strip().strip("\"'")
             if seen.get("risk") in ("PUBLISH", "ADMIN") and seen.get("heron-status") == "PROVEN":
                 outward.setdefault(seen["risk"], seen.get("capability"))
-        for risk, reason in (("PUBLISH", "dry run cannot take one back"),
-                             ("ADMIN", "does not try an Admin job as a dry run")):
+        for risk, reason in (("PUBLISH", "an export, a save or a sync is done once it runs"),
+                             ("ADMIN", "does not undo a file made, opened or closed")):
             check(outward.get(risk) is not None,
                   "a PROVEN %s capability is there to try" % risk)
             if outward.get(risk) is None:
                 continue
             sent = len(revit.asked)
             refused = await call("revit_change", {"capability": outward[risk], "dry_run": True})
-            check(len(revit.asked) == sent and reason in refused
-                  and "Nothing has been sent to Revit" in refused,
-                  "a dry run of a %s job (%s) is refused in its own words, and nothing "
+            check(len(revit.asked) == sent and "dry run cannot take one back" in refused
+                  and reason in refused and "Nothing has been sent to Revit" in refused,
+                  "a dry run of a %s job (%s) is refused, with why, and nothing "
                   "reaches Revit - found %r" % (risk, outward[risk], refused[:90]))
 
         # NOR FOR A JOB THAT ACTS ON THE SCREEN (review of 2026-11-12). A
@@ -3554,7 +3555,9 @@ async def exercise_says_what_happened(module):
             answer = super(Talks, self).request(op, op_args, idempotent, **kw)
             return self.info if op == "info" and self.info is not None else answer
 
-    good = {"ok": True, "ran": "x", "document": "Project1", "projectKey": "key-1",
+    # `verdictKind` and `rolledBack` are a dry run's; a read and a show ignore them.
+    good = {"ok": True, "verdictKind": "rolledBack", "rolledBack": True, "applied": False,
+            "ran": "x", "document": "Project1", "projectKey": "key-1",
             "documentPath": "C:/jobs/Project1.rvt", "wasActiveDocument": True,
             "bound": "elements not given - none (optional)", "provides": {"found": "0"},
             "elementsCounted": 10}
@@ -3585,6 +3588,59 @@ async def exercise_says_what_happened(module):
             revit.reply = good
             said = await call(tool, dict(extra, capability=capability, values=more))
             check("IGNORED" not in said, "and with none typed it says nothing of it")
+
+        # THE ADVICE FOLLOWS HOW IT ENDED (review of PR #2236). "Run this again"
+        # after a kept change is a second change on top of the first, and after
+        # an unknown or a running one it may be.
+        print()
+        print("  and what it advises is right for how the run ended")
+        kept = dict(good, verdictKind="kept", rolledBack=False, applied=True, kept=True,
+                    bound="elements from the selection (1)", changes={"added": 1, "total": 1},
+                    added=[7], verdict="KEPT.")
+        lost = {"ok": False, "error": "unknown_outcome", "message": "No answer."}
+        running = {"ok": False, "error": "still_running", "message": "It is still running."}
+        refused = {"ok": False, "error": "needs_unbound", "message": "'elements' was never supplied."}
+        stands = {"ok": False, "error": "fragment_threw", "message": "It stopped.",
+                  "rolledBack": False}
+        door = {"capability": "DUPLICATE_VIEWS",
+                "values": "elements=101\nduplicateOption=duplicate"}
+        reads = {"capability": doors[1][1], "values": "elements=101"}
+        shows = {"capability": doors[2][1], "values": "elements=101"}
+        AGAIN = "then run this again"
+        for what, tool, arguments, reply, has, never in (
+                ("kept", "revit_change", door, kept,
+                 ["ALREADY RAN AND WAS KEPT", "elements from the selection (1)", "Undo"], [AGAIN]),
+                ("unknown", "revit_change", door, lost, ["Look at the model first"], [AGAIN]),
+                ("running", "revit_change", door, running, ["Look at the model first"], [AGAIN]),
+                ("a rollback that did not hold", "revit_change", door, stands,
+                 ["Look at the model first"], [AGAIN]),
+                ("a verdict nobody can read", "revit_change", door,
+                 dict(good, verdictKind=None, rolledBack=None), ["Look at the model first"], [AGAIN]),
+                ("discarded", "revit_change", door,
+                 dict(good, verdictKind="discarded", asked=True, kept=False),
+                 ["Nothing was kept", "If the user asks"], [AGAIN]),
+                ("nothing changed", "revit_change", door, dict(good, verdictKind="unchanged"),
+                 [AGAIN], ["ALREADY RAN"]),
+                ("refused", "revit_change", door, refused, [AGAIN], ["ALREADY RAN"]),
+                ("a dry run", "revit_change", dict(door, dry_run=True), good, [AGAIN],
+                 ["ALREADY RAN"]),
+                ("a dry run whose rollback did not hold", "revit_change", dict(door, dry_run=True),
+                 dict(good, rolledBack=False), ["Look at the model first"], [AGAIN]),
+                ("a read", "revit_read", reads, good, [AGAIN], ["ALREADY RAN"]),
+                ("a read still running", "revit_read", reads, running,
+                 ["Look at the model first"], [AGAIN]),
+                ("a show", "revit_show", shows, good, [AGAIN], ["ALREADY RAN"]),
+                ("a show still running", "revit_show", shows, running,
+                 ["Look at the model first"], [AGAIN])):
+            module.pinned.forget()
+            revit.reply = reply
+            said = await call(tool, arguments)
+            note = said[said.find("IGNORED"):] if "IGNORED" in said else ""
+            check(note and all(w in note for w in has) and not any(w in said for w in never),
+                  "%s: %s" % (what, "never told to run it again" if AGAIN in never
+                              else "it may run again") + ("" if note else " - no note at all")
+                  + " - %r" % note[:330])
+        revit.reply = good
 
         print()
         print("  a request whose Revit has closed (issue #2153)")
@@ -3627,11 +3683,21 @@ async def exercise_says_what_happened(module):
         revit.info = {"ok": True, "inUse": True, "mine": True, "leaseSecondsRemaining": 290}
         said = await call("revit_release", {})
         check("Freed Project1." in said and "about 5 more minute(s)" in said
-              and "script" in said and "Your other chats can use it now" in said,
+              and "script" in said and "can use what this chat held now" in said,
               "the Revit stays kept for this person, for how long, and who that stops - %r"
               % said[-230:])
         check([op for op, _a, _i in revit.asked][-2:] == ["release_models", "info"],
               "asked with `info`, which claims nothing - and nothing else is sent")
+        # "this" frees one model, and the chat may hold another.
+        module.pinned.forget()
+        keep = revit.reply
+        revit.reply = good
+        await call(doors[1][0], {"capability": doors[1][1]})
+        revit.reply = keep
+        said = await call("revit_release", {"model": "this"})
+        check("Your other chats can use 'Project1' now" in said
+              and "any other model this chat holds stays held" in said,
+              "one model freed: it speaks of that model only - %r" % said[-330:])
         revit.info = {"ok": True, "inUse": False, "mine": False, "leaseSecondsRemaining": 0}
         said = await call("revit_release", {})
         check("stays kept" not in said, "nothing kept: nothing said")

@@ -260,7 +260,12 @@ def _ignored_lines(undeclared, takeable):
     ]
 
 
-def _never_read_lines(names, needs):
+#: How a run ended, for the advice `_never_read_lines` gives. Only a run that
+#: left the model as it was may be sent again.
+RUN_AGAIN, RUN_KEPT, RUN_DISCARDED, RUN_UNKNOWN = "again", "kept", "discarded", "unknown"
+
+
+def _never_read_lines(names, needs, ended=RUN_AGAIN, inputs=None):
     """
     What the reply says about a value typed for an input the capability never
     reads one for (issue #2159, row 5b-2004's rule at the chat's three doors).
@@ -272,6 +277,13 @@ def _never_read_lines(names, needs):
     `bridge.values_for_chain_needs` decides WHICH names; this is how it is said,
     with the way that does work. On a refusal as well as on a result, because a
     required input ends as "never supplied" there.
+
+    `ended` DECIDES THE ADVICE, and "run this again" is only for a run that
+    left the model as it was - a read, a dry run, a refusal, a change that
+    changed nothing. A KEPT change already ran on what `inputs` names (the
+    add-in's own `bound`), so a second run is a second change on top of it;
+    one whose ending is not known may have run, and may still be running; and
+    a Discard is the modeller's no, so nothing is offered to send again.
     """
     if not names:
         return []
@@ -285,10 +297,23 @@ def _never_read_lines(names, needs):
         lines.extend([
             "  IGNORED: what you typed for '%s' was not read. This capability takes %s only "
             "from an earlier step, or from what is selected in Revit."
-            % ("', '".join(lists), "it" if len(lists) == 1 else "them"),
-            "  Find them first through revit_read - a FIND_ capability by name, or "
-            "FILTER_ELEMENTS_BY_ID with elementIds=<ids> - then run this again with "
-            "expect_from naming that step."])
+            % ("', '".join(lists), "it" if len(lists) == 1 else "them")])
+        find = ("ind them first through revit_read - a FIND_ capability by name, or "
+                "FILTER_ELEMENTS_BY_ID with elementIds=<ids> - ")
+        if ended == RUN_KEPT:
+            lines.append(
+                "  THE CHANGE ALREADY RAN AND WAS KEPT, on what Heron had instead%s. Check "
+                "that those are the elements that were meant. If they are not, Undo it in "
+                "Revit before anything else is sent." % (" - %s" % inputs if inputs else ""))
+        elif ended == RUN_UNKNOWN:
+            lines.append(
+                "  If it ran, it was on an earlier step's elements or on the selection, not on "
+                "what was typed. Look at the model first; send nothing more until that is known.")
+        elif ended == RUN_DISCARDED:
+            lines.append("  Nothing was kept. If the user asks for it another time, f" + find
+                         + "and name that step in expect_from.")
+        else:
+            lines.append("  F" + find + "then run this again with expect_from naming that step.")
     if own:
         lines.append("  IGNORED: what you typed for '%s' was not read. Heron fills %s itself."
                      % ("', '".join(own), "it" if len(own) == 1 else "them"))

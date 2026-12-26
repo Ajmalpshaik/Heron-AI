@@ -873,9 +873,11 @@ def dry_run_refusal(declared, needs, capability):
         # a project parameter added stays in the model, and its kept run says
         # Undo takes it back. D-155 item 3 refuses it either way.
         return ("'%s' is an Admin job - it sets up the whole project, or makes, opens or "
-                "closes a file - and Heron does not try an Admin job as a dry run. To look "
-                "before you change, ask through revit_read for what the project has now. "
-                "Nothing has been sent to Revit." % capability)
+                "closes a file - and a dry run cannot take one back for certain: rolling the "
+                "model back does not undo a file made, opened or closed, so Heron does not "
+                "try any Admin job that way. To look before you change, ask through "
+                "revit_read for what the project has now. Nothing has been sent to Revit."
+                % capability)
     if level > MODIFY:
         return ("'%s' is a Publish job, and a dry run cannot take one "
                 "back - an export, a save or a sync is done once it runs, and "

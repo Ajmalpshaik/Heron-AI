@@ -183,6 +183,7 @@ from heron_server_core import (                             # noqa: E402
 # here or not, so each is still this module's to read, as it was.
 from heron_fragment_values import (                         # noqa: E402,F401
     _values_array, _values_refusal, _ignored_lines, _never_read_lines,
+    RUN_AGAIN, RUN_DISCARDED, RUN_KEPT, RUN_UNKNOWN,
     _provides_lines, _card_constants)
 from heron_pinned_model import (                            # noqa: E402,F401
     SESSION_READS, _reads_the_session, SESSION_SWITCHES, _switches_the_session,
@@ -2029,8 +2030,7 @@ def revit_change(capability: str = "", values: str = "",
     # drop, it was the silence.
     undeclared, takeable = bridge.undeclared_values(_values_array(values), needs)
     # NOR A VALUE TYPED FOR AN INPUT ONLY A CHAIN OR THE SELECTION FILLS (#2159).
-    never_read = _never_read_lines(
-        bridge.values_for_chain_needs(_values_array(values), needs), needs)
+    never_read = bridge.values_for_chain_needs(_values_array(values), needs)
 
     # D-195: THE STEPS A SERVER JOB RUNS FIRST, each gated exactly as this
     # card was above - as if it were sent alone - and the highest operation of
@@ -2176,7 +2176,7 @@ def revit_change(capability: str = "", values: str = "",
         _took_request(failure, args.get("requestId"), getattr(session, "pid", None))
         return (_ended(_failure_ended(failure), explain(failure))
                 + _what_to_type(failure, capability)
-                + "\n".join([""] + never_read if never_read else [])
+                + _never_read_after(failure, never_read, needs)
                 + (elsewhere if failure.code == "write_disabled" else "")
                 + _late_answer(failure, args.get("requestId")))
 
@@ -2273,7 +2273,18 @@ def revit_change(capability: str = "", values: str = "",
     # than before it, because the dangerous case is not the refusal - it is
     # the clean success that changed nothing by the name you typed.
     lines.extend(_ignored_lines(undeclared, takeable))
-    lines.extend(never_read)
+    if never_read:
+        # HOW IT ENDED DECIDES WHAT IS ADVISED: a kept change told to "run this
+        # again" would be made twice (review of PR #2236).
+        came_to = _change_outcome(reply)
+        if came_to == KEPT and not dry_run:
+            how = (RUN_AGAIN if kept_nothing(
+                reply, (brain.fragment_contract(folder) or {}).get("provides")) else RUN_KEPT)
+        elif came_to == ROLLED_BACK:
+            how = RUN_DISCARDED if reply.get("asked") and not dry_run else RUN_AGAIN
+        else:
+            how = RUN_UNKNOWN
+        lines.extend(_never_read_lines(never_read, needs, how, bound))
 
     # WHAT IT ACTUALLY DID, AND IT USED TO BE PRINTED NOWHERE.
     #
@@ -2491,6 +2502,17 @@ def _new_request_id():
     """D-161: a change request's own name - random, sixteen characters. One
     function, so a suite that calls a door twice can pin it."""
     return uuid.uuid4().hex[:16]
+
+
+def _never_read_after(failure, names, needs):
+    """`_never_read_lines` under a reply that is a failure. A job that may have
+    run, may still be running, or left work standing is never told to run again:
+    the word is `_failure_outcome`'s, the one the reply's outcome line says."""
+    again = (failure.outcome not in (UNKNOWN_OUTCOME, RUNNING_OUTCOME)
+             and _failure_outcome(failure) != UNKNOWN
+             and not failure.outside_stands and not failure.ran_outside)
+    said = _never_read_lines(names, needs, RUN_AGAIN if again else RUN_UNKNOWN)
+    return "\n".join([""] + said) if said else ""
 
 
 #: WHICH REVIT TOOK A REQUEST WHOSE ANSWER HAS NOT COME (issue #2153): its
@@ -3680,8 +3702,7 @@ def revit_read(capability: str = "", values: str = "",
     # called from the client exactly as revit_change calls it.
     undeclared, takeable = bridge.undeclared_values(_values_array(values), needs)
     # NOR A VALUE TYPED FOR AN INPUT ONLY A CHAIN OR THE SELECTION FILLS (#2159).
-    never_read = _never_read_lines(
-        bridge.values_for_chain_needs(_values_array(values), needs), needs)
+    never_read = bridge.values_for_chain_needs(_values_array(values), needs)
 
     # Q-89: NOTHING A RUN THAT WAS TAKEN BACK LEFT IS READ - revit_change's rule.
     taken_back = _TAKEN_BACK.refusal(expect_from)
@@ -3765,7 +3786,7 @@ def revit_read(capability: str = "", values: str = "",
         return (_ended(_failure_ended(failure), explain(failure))
                 + _counted_after_stop(failure)
                 + _what_to_type(failure, capability)
-                + "\n".join([""] + never_read if never_read else []))
+                + _never_read_after(failure, never_read, needs))
 
     # WHAT CAME FROM THE MODEL IS DATA, AT THIS DOOR AS AT THE OTHER TWO
     # (heron_run_records.as_data, row 5b-1596). From here on every text in the
@@ -3804,7 +3825,7 @@ def revit_read(capability: str = "", values: str = "",
         lines.append("  inputs: %s" % bound)
 
     lines.extend(_ignored_lines(undeclared, takeable))
-    lines.extend(never_read)
+    lines.extend(_never_read_lines(never_read, needs))
 
     # EVERY NUMBER THE CARD GIVES A UNIT FOR, IN mm, m2 OR m3 (row 5b-1158).
     left = _provides_lines(reply.get("provides"), reply.get("providesEntries"), reply.get("providesItems"),
@@ -3938,8 +3959,7 @@ def revit_show(capability: str = "", values: str = "", expect_from: str = "",
     # called from the client exactly as both other doors call it.
     undeclared, takeable = bridge.undeclared_values(_values_array(values), needs)
     # NOR A VALUE TYPED FOR AN INPUT ONLY A CHAIN OR THE SELECTION FILLS (#2159).
-    never_read = _never_read_lines(
-        bridge.values_for_chain_needs(_values_array(values), needs), needs)
+    never_read = bridge.values_for_chain_needs(_values_array(values), needs)
 
     # Q-89: NOTHING A RUN THAT WAS TAKEN BACK LEFT IS SHOWN - revit_change's rule.
     taken_back = _TAKEN_BACK.refusal(expect_from)
@@ -4001,7 +4021,7 @@ def revit_show(capability: str = "", values: str = "", expect_from: str = "",
     if failure is not None:
         return (_ended(_failure_ended(failure), explain(failure))
                 + _what_to_type(failure, capability)
-                + "\n".join([""] + never_read if never_read else []))
+                + _never_read_after(failure, never_read, needs))
 
     # WHAT CAME FROM THE MODEL IS DATA, AT THIS DOOR AS AT THE OTHER TWO
     # (heron_run_records.as_data, row 5b-1596). From here on every text in the
@@ -4080,7 +4100,7 @@ def revit_show(capability: str = "", values: str = "", expect_from: str = "",
         lines.append("  inputs: %s" % bound)
 
     lines.extend(_ignored_lines(undeclared, takeable))
-    lines.extend(never_read)
+    lines.extend(_never_read_lines(never_read, needs))
 
     # EVERY NUMBER THE CARD GIVES A UNIT FOR, IN mm, m2 OR m3 (row 5b-1158).
     left = _provides_lines(reply.get("provides"), reply.get("providesEntries"), reply.get("providesItems"),
@@ -5377,10 +5397,13 @@ def revit_release(model: str = "all") -> str:
     said = "%s (Revit %s, session %s)" % (reply.get("message") or "Done.",
                                           session.revit_version, session.pid)
     if kept and mine:
+        # ONLY OF WHAT WAS FREED: with "this", the chat may hold another model.
+        freed = ("Your other chats can use '%s' now; any other model this chat holds stays "
+                 "held" % runs.one_line(pinned.title) if which == "this"
+                 else "Your other chats can use what this chat held now")
         said += ("\nThis Revit itself stays kept for you for about %d more minute(s) without "
-                 "activity. Your other chats can use it now; a script or another program that "
-                 "runs Heron under its own name may be refused until then."
-                 % max(1, (seconds + 59) // 60))
+                 "activity. %s. A script or another program that runs Heron under its own "
+                 "name may be refused until then." % (max(1, (seconds + 59) // 60), freed))
     return said
 
 
@@ -7343,7 +7366,7 @@ def heron_gaps(days: int = 0) -> str:
     # ON A LINE OF ITS OWN (issue #2188): a change Revit would not keep was
     # listed above as one of "the real gaps".
     if result.get("unsure"):
-        lines.append("Stopped in Revit, and nothing was kept - not known to be gaps:")
+        lines.append("Stopped in Revit - a refused change or a fault in Heron, not known which:")
         for row in result["unsure"]:
             lines.append("  %4d x  %s" % (row["count"], row["says"]))
         lines.append("")
