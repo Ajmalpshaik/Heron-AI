@@ -15,7 +15,13 @@ capability: WRITE_FAMILY_SIZE_TABLE
 # "'X' imported from ... 9 row(s) before, 9 after" with the count of the
 # untouched one - measured 2026-09-16 (tests/cases.yaml), and never repaired.
 # The proof below is version 1's. NOT RUN.
-version: 2
+#
+# VERSION 3 (2026-12-26, issue #2156), still DRAFT. A column headed ##OTHER## is
+# named in `findings` with the header a number needs: Revit takes it without a
+# word and later refuses the formula that looks a number up in it. And a refused
+# import is rolled back with the table manager made for it, where version 2 left
+# an empty one in the family. COMPILED, NOT RUN IN ANY REVIT.
+version: 3
 source: OFFICIAL
 risk: MODIFY
 
@@ -64,7 +70,9 @@ contract:
     - name: doc
       type: Document
     # The CSV to import. Its first column is the unnamed key; the rest read
-    # `Name##type##unit`. Export the existing table first and edit that.
+    # `Name##type##unit`: ##LENGTH##MILLIMETERS for a length, ##NUMBER##GENERAL
+    # for a plain number, ##OTHER## for text only. Export the existing table
+    # first and edit that.
     - name: csvPath
       type: string
       source: request

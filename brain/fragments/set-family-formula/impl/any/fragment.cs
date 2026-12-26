@@ -42,6 +42,10 @@
 // `formulaSet` is 1 when a formula was asked for, Revit took it, and the
 // family READ BACK afterwards holds a formula on that parameter; 0 on a clear,
 // a refusal or nothing to do. Nothing else changed.
+//
+// VERSION 6 (2026-12-26, issues #2155 and #2156): A YES/NO REVIT HAS NOT WORKED
+// OUT AGAIN IS SAID, with what uses it, and A REFUSED size_lookup SAYS WHAT ITS
+// COLUMN IS beside the parameter. What is set, and how, is unchanged.
 
 var findings = new List<string>();
 var formulaNow = "";
@@ -94,6 +98,173 @@ Func<FamilyParameter, bool> isYesNo = p =>
         return false;
     }
 };
+
+// ---- RUN WITHOUT REVIT: begin (tests/test_old_formula_values.py compiles the
+// text between these markers, as it is, with no Revit type in it.)
+// THE OLD VALUE RULE (issue #2155; the same text in SET_FAMILY_FORMULA and
+// REPORT_FAMILY_PARAMETERS). Seen on Revit 2024: a Yes/No with the formula "Kit
+// Number > 0.5" still read No after a formula had made Kit Number 1, and every
+// formula using it was worked out from that No. Revit gives no sign of it, so
+// the one shape that can be worked out here with certainty is: a parameter, <, >
+// or =, and a plain number. Any other formula is left alone, never guessed at.
+//
+// What kind of value a parameter or a column holds, as one word - "number",
+// "length", "integer" - or "" where Revit names none. From 2022 a kind is an id,
+// "autodesk.spec.aec:length-2.0.0"; before it is a name, "Length" or "UT_Length".
+Func<object, string, string, string> kindWord = (owner, method, property) =>
+{
+    try
+    {
+        object kind = null;
+        var asks = owner.GetType().GetMethod(method, System.Type.EmptyTypes);
+        if (asks != null) kind = asks.Invoke(owner, null);
+        else
+        {
+            var holds = owner.GetType().GetProperty(property);
+            kind = holds == null ? null : holds.GetValue(owner, null);
+        }
+        if (kind == null) return "";
+        var id = kind.GetType().GetProperty("TypeId");
+        var text = (id == null ? kind.ToString() : id.GetValue(kind, null) as string) ?? "";
+        text = text.Substring(text.LastIndexOf(':') + 1).Split('-')[0];
+        if (text.StartsWith("spec.")) text = text.Substring(5);
+        if (text.StartsWith("UT_")) text = text.Substring(3);
+        text = text.Replace("_", "").ToLowerInvariant();
+        return text == "undefined" || text == "invalid" || text == "custom" ? "" : text == "int64" ? "integer"
+            : text == "bool" || text == "yesno" ? "yes/no" : text;
+    }
+    catch (Exception) { return ""; }
+};
+
+// "Kit Number > 0.5" as its name, its sign and its number - or null.
+Func<string, Tuple<string, string, double>> simpleTest = text =>
+{
+    var found = System.Text.RegularExpressions.Regex.Match(text ?? "", @"^\s*(.+?)\s*([<>=])\s*(-?\d+(?:\.\d+)?)\s*$");
+    return !found.Success ? null : Tuple.Create(found.Groups[1].Value, found.Groups[2].Value,
+        double.Parse(found.Groups[3].Value, System.Globalization.CultureInfo.InvariantCulture));
+};
+
+// What that test gives for a value - or null where it is too close to say, or
+// asks whether a number that is not whole is equal to one.
+Func<Tuple<string, string, double>, double, bool, bool?> testGives = (test, value, whole) =>
+{
+    if (test.Item2 == "=") return whole ? value == test.Item3 : (bool?)null;
+    if (!whole && Math.Abs(value - test.Item3) < 1e-9) return null;
+    return test.Item2 == ">" ? value > test.Item3 : value < test.Item3;
+};
+
+// Every parameter whose formula uses this one, itself or through another. Names
+// are bare in a formula and may hold one another - "Is Kit" in "Is Kit Tall" - so
+// the longest name that fits is the one read, and quoted text is none.
+Func<string, Dictionary<string, string>, List<string>> whoUses = (name, formulas) =>
+{
+    var any = new System.Text.RegularExpressions.Regex(@"(?<!\w)(?:" + string.Join("|", formulas.Keys
+        .OrderByDescending(k => k.Length).Select(System.Text.RegularExpressions.Regex.Escape)) + @")(?!\w)");
+    var reads = formulas.ToDictionary(f => f.Key, f => new HashSet<string>(any.Matches(
+            System.Text.RegularExpressions.Regex.Replace(f.Value ?? "", "\"[^\"]*\"", "\"\""))
+        .Cast<System.Text.RegularExpressions.Match>().Select(m => m.Value)));
+    var users = new List<string>();
+    var ask = new Queue<string>(new[] { name });
+    while (ask.Count > 0)
+    {
+        var next = ask.Dequeue();
+        foreach (var other in formulas.Keys)
+            if (other != name && !users.Contains(other) && reads[other].Contains(next)) { users.Add(other); ask.Enqueue(other); }
+    }
+    return users;
+};
+
+// What to put after a parameter's value: that it is old, that it may be, or nothing.
+Func<string, List<Tuple<string, string, List<string>>>, string> ageOf = (name, old) =>
+{
+    if (old.Any(o => o.Item1 == name)) return " - OLD VALUE, see the findings";
+    var from = old.Where(o => o.Item3.Contains(name)).Select(o => o.Item1).ToList();
+    return from.Count > 0 ? " - MAY BE OLD, worked out from " + string.Join(", ", from) : "";
+};
+
+// Not looked at is not the same as nothing old, so it is said.
+Func<List<string>, string> unreadSaid = unread =>
+    "NOT CHECKED for an old value, because Revit would not give what the check needs: " + string.Join(", ", unread)
+        + ". Look at them in Family Types.";
+// ---- RUN WITHOUT REVIT: end
+
+// Each Yes/No the current type holds the old answer of: its name, what is wrong
+// in words, and the parameters worked out from it. One that could not be looked at
+// goes into `unread`, and nothing here throws: a check never undoes what was asked.
+Func<FamilyManager, List<string>, List<Tuple<string, string, List<string>>>> oldValues = (manager, unread) =>
+{
+    var old = new List<Tuple<string, string, List<string>>>();
+    var byName = new Dictionary<string, FamilyParameter>();
+    FamilyType type = null;
+    try
+    {
+        type = manager.CurrentType;
+        if (type == null) return old;
+        foreach (FamilyParameter p in manager.Parameters)
+            if (p != null && p.Definition != null && !string.IsNullOrEmpty(p.Definition.Name)) byName[p.Definition.Name] = p;
+    }
+    catch (Exception)
+    {
+        unread.Add("every Yes/No of this family");
+        return old;
+    }
+    foreach (var entry in byName)
+    {
+        try
+        {
+            var test = string.IsNullOrEmpty(entry.Value.Formula) || !isYesNo(entry.Value) ? null
+                : simpleTest(entry.Value.Formula);
+            FamilyParameter driver;
+            if (test == null || !byName.TryGetValue(test.Item1, out driver)) continue;
+            // Only a plain Number or Integer: a length's number is in the units
+            // the project shows, and which those are is not read here.
+            var kind = kindWord(driver.Definition, "GetDataType", "ParameterType");
+            if (kind.Length == 0) { unread.Add(entry.Key); continue; }
+            var whole = driver.StorageType == StorageType.Integer && kind == "integer";
+            if (!whole && !(driver.StorageType == StorageType.Double && kind == "number")) continue;
+            var value = whole ? type.AsInteger(driver) : type.AsDouble(driver);
+            var holds = type.AsInteger(entry.Value);
+            if (!value.HasValue || !holds.HasValue) { unread.Add(entry.Key); continue; }
+            var gives = testGives(test, value.Value, whole);
+            if (!gives.HasValue || gives.Value == (holds.Value != 0)) continue;
+            var users = whoUses(entry.Key, byName.ToDictionary(b => b.Key, b => b.Value.Formula));
+            old.Add(Tuple.Create(entry.Key, "OLD VALUE: \"" + entry.Key + "\" still reads "
+                + (holds.Value != 0 ? "Yes" : "No") + ", and its formula \"" + entry.Value.Formula + "\" gives "
+                + (gives.Value ? "Yes" : "No") + " with \"" + test.Item1 + "\" at "
+                + value.Value.ToString(System.Globalization.CultureInfo.InvariantCulture) + ". Revit has not worked it "
+                + "out again" + (users.Count > 0 ? ", so what uses it may be old too: " + string.Join(", ", users) : "")
+                + ". In Family Types change one size, Apply, put it back and Apply; then read the values again.", users));
+        }
+        catch (Exception) { unread.Add(entry.Key); }
+    }
+    return old;
+};
+
+// ---- RUN WITHOUT REVIT: begin
+// VERSION 6 (issue #2156): each size_lookup in a formula, as the table it names -
+// a parameter's name, or a text in quotes - and the column it reads.
+Func<string, List<string[]>> lookups = text =>
+    System.Text.RegularExpressions.Regex.Matches(text ?? "", @"size_lookup\s*\(\s*(""[^""]*""|[^,;""]+?)\s*[,;]\s*""([^""]*)""",
+            System.Text.RegularExpressions.RegexOptions.IgnoreCase).Cast<System.Text.RegularExpressions.Match>()
+        .Select(m => new[] { m.Groups[1].Value, m.Groups[2].Value }).ToList();
+
+// What a refused lookup's column is, beside the parameter it was for. The two are
+// called different only where that is certain; `alone` is a formula that is the
+// lookup and nothing else, so the column's value is the parameter's.
+Func<string, string, string, string, string, bool, string> columnSaid = (table, column, holds, parameter, wants, alone) =>
+{
+    var headers = new Dictionary<string, string> { { "number", "##NUMBER##GENERAL" }, { "length", "##LENGTH##MILLIMETERS" },
+        { "angle", "##ANGLE##DEGREES" } };
+    var said = " The column \"" + column + "\" of the size table \"" + table + "\" is "
+        + (holds.Length == 0 ? "of no kind Revit names, as one headed ##OTHER## is" : "typed " + holds) + ", and \""
+        + parameter + "\" is " + (wants.Length == 0 ? "of a kind not read" : "typed " + wants) + ".";
+    if (alone && headers.ContainsKey(wants) && (holds.Length == 0 || holds == "string" || holds == "text" || headers.ContainsKey(holds))
+        && holds != wants)
+        said += " THEY DO NOT MATCH, the likely reason for the refusal: head the column \"" + column
+            + headers[wants] + "\" in the CSV and import the table again.";
+    return said;
+};
+// ---- RUN WITHOUT REVIT: end
 
 // WHAT THE PARAMETER HOLDS IN A TYPE, read by its kind. Empty only when the
 // type holds no value for it at all.
@@ -183,6 +354,58 @@ if (refused == null && !nothingToDo && target != null)
     // formula - a loop through the parameter it sets, a name it cannot find - it
     // is rolled back and Revit's words come back through `refused`, so nothing
     // is kept and the call still ends normally.
+    //
+    // VERSION 6 (issue #2156): and a refused size_lookup is looked into - whether
+    // the family holds that table and that column, and what kind the column is.
+    // Read after the rollback, only to add to the words; what cannot be read is
+    // said to be so.
+    Func<string> aboutLookups = () =>
+    {
+        var said = "";
+        foreach (var lookup in lookups(wantedFormula))
+        {
+            try
+            {
+                var table = lookup[0].Trim('"');
+                if (!lookup[0].StartsWith("\""))
+                {
+                    var naming = fm.get_Parameter(lookup[0]);
+                    if (naming == null || naming.StorageType != StorageType.String)
+                    {
+                        said += " Its size table was not looked at: no Text parameter of this family is called \""
+                            + lookup[0] + "\".";
+                        continue;
+                    }
+                    table = fm.CurrentType.AsString(naming) ?? "";
+                }
+                var tables = FamilySizeTableManager.GetFamilySizeTableManager(doc, doc.OwnerFamily.Id);
+                var names = tables == null ? new List<string>() : tables.GetAllSizeTableNames().ToList();
+                var held = names.FirstOrDefault(n => string.Equals(n, table, StringComparison.OrdinalIgnoreCase));
+                if (held == null)
+                {
+                    said += " This family holds no size table called \"" + table + "\" - it holds "
+                        + (names.Count == 0 ? "none" : string.Join(", ", names)) + ". WRITE_FAMILY_SIZE_TABLE imports one.";
+                    continue;
+                }
+                var sizes = tables.GetSizeTable(held);
+                var columns = Enumerable.Range(0, sizes.NumberOfColumns).Select(i => sizes.GetColumnHeader(i)).ToList();
+                var column = columns.FirstOrDefault(c => string.Equals(c.Name, lookup[1], StringComparison.OrdinalIgnoreCase));
+                if (column == null)
+                    said += " The size table \"" + table + "\" has no column \"" + lookup[1] + "\" - it has "
+                        + string.Join(", ", columns.Select(c => c.Name).Where(n => !string.IsNullOrEmpty(n))) + ".";
+                else
+                    said += columnSaid(table, column.Name, kindWord(column, "GetSpecTypeId", "UnitType"), wantedName,
+                        kindWord(fm.get_Parameter(wantedName).Definition, "GetDataType", "ParameterType"),
+                        System.Text.RegularExpressions.Regex.IsMatch(wantedFormula, @"^\s*size_lookup\s*\([^()]*\)\s*$",
+                            System.Text.RegularExpressions.RegexOptions.IgnoreCase));
+            }
+            catch (Exception)
+            {
+                said += " The size table and its column \"" + lookup[1] + "\" could not be read, so they were not checked.";
+            }
+        }
+        return said;
+    };
     var trial = new SubTransaction(doc);
     try
     {
@@ -196,7 +419,8 @@ if (refused == null && !nothingToDo && target != null)
         try { if (trial.HasStarted() && !trial.HasEnded()) trial.RollBack(); } catch (Exception) { }
         refused = "Revit refused the formula \"" + wantedFormula + "\" on \"" + wantedName + "\": "
             + ex.Message + " Names are written bare, spaces and all; a unit may follow a number (60 mm); "
-            + "and a formula cannot use the parameter it sets, directly or through another. Nothing was kept.";
+            + "and a formula cannot use the parameter it sets, directly or through another." + aboutLookups()
+            + " Nothing was kept.";
     }
 }
 
@@ -213,6 +437,11 @@ if (refused == null && !nothingToDo && target != null)
     // afterwards. The request alone never makes it 1.
     formulaSet = wantedFormula.Length > 0 && formulaNow.Length > 0 ? 1 : 0;
 
+    // VERSION 6 (issue #2155): an old value is said, first, never put right here:
+    // a formula nobody asked about is not this call's to set again.
+    var unread = new List<string>();
+    var old = oldValues(fm, unread);
+
     if (wantedFormula.Length == 0)
     {
         findings.Add(cleared
@@ -226,7 +455,7 @@ if (refused == null && !nothingToDo && target != null)
     {
         findings.Add("\"" + wantedName + "\" = " + formulaNow + ", read back from the family. In the "
             + "current type \"" + fm.CurrentType.Name + "\" it gives "
-            + (valueNow.Length > 0 ? valueNow : "no value Revit would show") + "."
+            + (valueNow.Length > 0 ? valueNow : "no value Revit would show") + ageOf(wantedName, old) + "."
             + (had.Length > 0 ? " It replaced the formula \"" + had + "\"." : ""));
 
         if (!string.Equals(formulaNow.Replace(" ", ""), wantedFormula.Replace(" ", ""),
@@ -234,6 +463,10 @@ if (refused == null && !nothingToDo && target != null)
             findings.Add("Revit holds the formula as \"" + formulaNow + "\", not exactly as it was "
                 + "typed. That is Revit tidying it; the value above is what it gives.");
     }
+
+    // One finding, however many: a list is cut short in an answer.
+    if (old.Count > 0) findings.Insert(0, string.Join("  ||  ", old.Select(o => o.Item2)));
+    if (unread.Count > 0) findings.Add(unreadSaid(unread));
 }
 
 // ON A REFUSAL, what the parameter HAS is still the answer: its formula and

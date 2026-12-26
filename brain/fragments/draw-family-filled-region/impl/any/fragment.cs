@@ -144,10 +144,15 @@ var problems = new List<string>();
 // in that order, and nothing stricter: a semicircle of radius 0.5 mm is 1.57
 // mm long, and Revit draws it.
 //
+// VERSION 4 (2026-12-26, row 5b-2339, issue #2121): "in a line" is measured as
+// version 2 measured it. Version 3 asked how far the middle point lies off the
+// line, so a very flat arc - 1 m across, 0.1 mm high - that version 2 drew was
+// refused. tests/test_small_arcs_shapes.py holds this text alike in every card
+// with it.
+//
 // The arc's LENGTH, in millimetres, from its three points - the radius of the
 // one circle through them times the angle swept from the start, through the
-// middle point, to the end. NaN when no circle passes through them (in a line).
-// Worked from the start point, so a shape far from the origin keeps its digits.
+// middle point, to the end. NaN when no circle passes through them.
 Func<double[], double> arcLength = s =>
 {
     var bx = s[3] - s[1]; var by = s[4] - s[2];
@@ -181,12 +186,10 @@ Func<double[], string> arcRefusal = s =>
     if (startToMiddle < vertex || middleToEnd < vertex || startToEnd < vertex)
         return "two of its three points are closer together than Revit's vertex tolerance, " + plain(vertex)
             + " mm, so Revit reads them as one point";
-    // The middle point's distance from the line through the two ends.
-    var offLine = Math.Abs((s[3] - s[1]) * (s[6] - s[2]) - (s[4] - s[2]) * (s[5] - s[1])) / startToEnd;
+    var crossing = Math.Abs((s[3] - s[1]) * (s[6] - s[2]) - (s[4] - s[2]) * (s[5] - s[1]));
     var length = arcLength(s);
-    if (offLine < vertex || double.IsNaN(length))
-        return "its three points are in a line - the middle one is within Revit's vertex tolerance, " + plain(vertex)
-            + " mm, of the line through the ends - so it is a straight line, not an arc";
+    if (crossing < 1e-6 * startToMiddle * startToEnd || double.IsNaN(length))
+        return "its three points are in a line, so it is a straight line, not an arc";
     if (length < shortest)
         return "it is " + plain(length) + " mm long, shorter than Revit's shortest curve, " + plain(shortest) + " mm";
     return null;

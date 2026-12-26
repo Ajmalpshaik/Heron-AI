@@ -43,7 +43,30 @@ positive:
       the formula is set and read back - the no-type refusal was about the type,
       not the formula
 
+  # VERSION 6 (2026-12-26, issue #2155). NOT RUN IN REVIT.
+  - given: >
+      a scratch family, a type, Kit Number (Number, instance, 0), Is Kit (Yes/No,
+      instance) with the formula "Kit Number > 0.5", and a Length Body with
+      "if(Is Kit, 100 mm, 200 mm)"; then Kit Number given the formula "1"
+    expect: >
+      formulaSet 1 and, IF Family Types still shows Is Kit unticked, the first
+      finding "OLD VALUE: "Is Kit" still reads No ..." naming Body. If Revit
+      ticked it, no such finding. Record which, and what Body reads
+
 negative:
+  # VERSION 6 (2026-12-26, issue #2156). NOT RUN IN REVIT.
+  - given: >
+      a scratch family holding a size table "Kit Table" whose CSV has a column
+      headed KIT##OTHER##, a Number Kit Number and a Text Lookup Table Name set to
+      Kit Table; parameterName "Kit Number", formula 'size_lookup(Lookup Table
+      Name, "KIT", 1, Nominal Diameter)'; then the same with "KIX" for "KIT"
+    expect: >
+      both refused, nothing kept - the first saying column "KIT" is of no kind
+      Revit names and Kit Number is typed number, THEY DO NOT MATCH, head it
+      KIT##NUMBER##GENERAL; the second that the table has no column "KIX", with
+      the ones it has. With the header put right and imported again, the first
+      formula goes in
+
   # VERSION 4: the set path's negative - the count stays 0.
   - given: parameterName "Heron No Such Parameter 1124", formula "Height / 5"
     expect: >

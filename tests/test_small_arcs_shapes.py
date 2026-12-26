@@ -7,9 +7,10 @@
 # See docs/29-metadata-standard.md
 
 """
-The four other live cards that read a typed shape take a small arc Revit would
-draw, as DRAW_FAMILY_FILLED_REGION has since its version 3 - RUN, not read: each
-card's own shape reader is compiled and run as it stands in the fragment.
+The other live cards that read a typed shape take a small arc Revit would draw,
+as DRAW_FAMILY_FILLED_REGION has since its version 3 - RUN, not read: each
+card's own shape reader, or its arc rule, is compiled and run as it stands in
+the fragment.
 
     python tests/test_small_arcs_shapes.py
 
@@ -25,6 +26,11 @@ live cards - DRAW_FAMILY_SYMBOLIC_LINES, DRAW_FAMILY_DETAIL_LINES,
 CREATE_FAMILY_FORMS and CREATE_OPENING - and was wrong in all of them until
 2026-12-22. (Six retired cards hold it too; they run nowhere.)
 
+Row 5b-2339 found the two left over: CREATE_FAMILY_FREEFORM_SOLID still held
+the old test, in a loop and in a sweep's path, and the filled region card's
+version 3 refused a very shallow arc its version 2 drew. Both have the one rule
+since 2026-12-26.
+
 HOW IT RUNS WITHOUT REVIT
 -------------------------
 As tests/test_region_small_arcs.py does, and with that suite's own runner and
@@ -37,8 +43,11 @@ WHAT IT HOLDS
      accepts or refuses too - and an open line or a path says the same.
   2. A very shallow arc the older versions drew (1 m across, 0.1 mm high) is
      still accepted: nothing they drew is refused now.
-  3. THE ARC RULE reads alike in all four, so one is never mended alone.
+  3. THE ARC RULE reads alike in all six, so one is never mended alone.
   4. The old test is in none of them, and every arc is made inside a try.
+  5. CREATE_FAMILY_FREEFORM_SOLID, whose loop reader makes Revit's own curves
+     and so cannot be run here, has its rule run: on an arc in a loop, on a
+     path's arc lying any way in space, and on what counts as no area.
 
 WHAT IT CANNOT SAY: whether Revit takes the shape. NOT RUN in any Revit.
 """
@@ -77,6 +86,30 @@ OPEN = [
     ("two points in the same place", "0,0; arc 0,0 10,0", False, "vertex tolerance"),
 ]
 
+FREEFORM = "create-family-freeform-solid"
+FILLED = "draw-family-filled-region"
+
+# (name, C# that gives "" when accepted or the refusal, accepted?, words)
+FREEFORM_RUNS = [
+    ("a loop's semicircle of radius 0.4 mm", "arcRefusal(new[] { 1.0, 0, 0, 0.4, 0.4, 0.8, 0 })", True, ""),
+    ("a loop's shallow arc, 1 m across and 0.1 mm high",
+     "arcRefusal(new[] { 1.0, 0, 0, 500, 0.1, 1000, 0 })", True, ""),
+    ("a loop's three points in a line", "arcRefusal(new[] { 1.0, 0, 0, 5, 0, 10, 0 })", False, "in a line"),
+    ("a path's semicircle of radius 0.4 mm, standing up",
+     "pathArcRefusal(new[] { 5.0, 5, 5 }, new[] { 5.0, 5.4, 5.4 }, new[] { 5.0, 5.8, 5 })", True, ""),
+    ("a path's ordinary bend", "pathArcRefusal(new[] { 500.0, 0, 0 }, new[] { 641.42, 0, 58.58 }, "
+     "new[] { 700.0, 0, 200 })", True, ""),
+    ("a path's arc 0.63 mm long, on a slope", "pathArcRefusal(new[] { 0.0, 0, 0 }, new[] { 0.12, 0.16, 0.2 }, "
+     "new[] { 0.24, 0.32, 0 })", False, "shorter than Revit's shortest curve"),
+    ("a path's three points in a line", "pathArcRefusal(new[] { 0.0, 0, 0 }, new[] { 1.0, 1, 1 }, "
+     "new[] { 3.0, 3, 3 })", False, "in a line"),
+    ("a path's arc that ends where it starts", "pathArcRefusal(new[] { 1.0, 2, 3 }, new[] { 9.0, 2, 3 }, "
+     "new[] { 1.0, 2, 3 })", False, "vertex tolerance"),
+    ("the area of a circle of radius 0.4 mm", "noArea(0.5027, 1.1314) ? \"no area\" : null", True, ""),
+    ("the area of three points on a line", "noArea(0.0, 20) ? \"no area\" : null", False, "no area"),
+    ("a long thin wedge version 2 drew (0.75 mm2)", "noArea(0.75, 5) ? \"no area\" : null", True, ""),
+]
+
 check = REGION.check
 failures = REGION.failures
 
@@ -103,6 +136,59 @@ def inside_try(text, at):
     return False
 
 
+# Where a loop's last piece ends, and what closing it back to 0,0 must do: how many
+# pieces then, where the last one ends, and what is said of it.
+CLOSINGS = [
+    ("an end far off is closed by a side", "5, 0", "2/0,0", None),
+    ("an end already there is left, with nothing said", "0, 0", "1/0,0", None),
+    ("an end half a millimetre off is taken there, and that is said", "0.5, 0", "1/0,0",
+     "0.5 mm from the first corner - too near for a side between them"),
+]
+
+
+def freeform_program(blocks):
+    lines = ["using System;", "using System.Collections.Generic;", "using System.Linq;",
+             "var shortest = %s; var vertex = %s;" % (REGION.SHORTEST, REGION.VERTEX)]
+    lines.extend(blocks)
+    for index, (_, call, _, _) in enumerate(FREEFORM_RUNS):
+        lines.append("{ string why = %s; Console.WriteLine(\"FREE|%d|\" + (why == null ? \"ACCEPTED|\" : "
+                     "\"REFUSED|\" + why)); }" % (call, index))
+    for index, (_, end, _, _) in enumerate(CLOSINGS):
+        lines.append("{ var at = new double[] { %s }; var sides = new List<double[]> { new[] { 1.0, 0, 0, 0.3, 0.4, at[0], "
+                     "at[1] } }; var said = closeLoop(sides, at, new[] { 0.0, 0.0 }); var last = sides[sides.Count - 1]; "
+                     "Console.WriteLine(\"CLOSE|%d|\" + sides.Count + \"/\" + last[5] + \",\" + last[6] + \"|\" + said); }"
+                     % (end, index))
+    return "\n".join(lines) + "\n"
+
+
+def freeform(blocks):
+    """The freeform card's own rule, run. False when it could not run."""
+    out, why = REGION.run(freeform_program(blocks))
+    if out is None:
+        print("NOT RUN - %s." % why)
+        return False
+    if out and out[0] == "BUILD-FAILED":
+        check(False, "5. %s: the marked text compiles and runs on its own" % FREEFORM)
+        for line in out[1:]:
+            print("        " + line)
+        return True
+    answers, closings = {}, {}
+    for line in out:
+        parts = line.split("|", 3)
+        if len(parts) == 4 and parts[0] in ("FREE", "CLOSE"):
+            (answers if parts[0] == "FREE" else closings)[int(parts[1])] = parts[2:]
+    for index, (name, _, wanted, words) in enumerate(CLOSINGS):
+        got = closings.get(index, ["NO ANSWER", ""])
+        right = got[0] == wanted and (got[1] == "" if words is None else words in got[1])
+        check(right, "6. %s: %s%s" % (FREEFORM, name, "" if right else " - got %r" % (got,)))
+    for index, (name, _, accepted, words) in enumerate(FREEFORM_RUNS):
+        got = answers.get(index, ["NO ANSWER", ""])
+        right = got[0] == ("ACCEPTED" if accepted else "REFUSED") and words in got[1]
+        check(right, "5. %s: %s - %s%s" % (FREEFORM, name, "accepted" if accepted else "refused",
+              "" if right else " - but it said %s %s" % (got[0], got[1])))
+    return True
+
+
 def program(cards):
     lines = ["using System;", "using System.Collections.Generic;", "using System.Linq;"]
     for number, (folder, opened, blocks) in enumerate(cards):
@@ -123,7 +209,7 @@ def program(cards):
 
 
 def main():
-    print("Small arcs in the four other live cards that read a shape (row 5b-2313)")
+    print("Small arcs in the other live cards that read a shape (rows 5b-2313 and 5b-2339)")
     cards, rules = [], {}
     for folder, opened in CARDS:
         text = REGION.read(os.path.join(FRAGMENTS, folder, "impl", "any", "fragment.cs"))
@@ -137,9 +223,29 @@ def main():
                 if not inside_try(text, at.start())]
         check("Arc.Create(a, b" in text and not bare, "4. %s: an arc is made inside a try" % folder)
         cards.append((folder, opened, blocks))
-    check(all(rules.values()) and len(set(rules.values())) == 1,
-          "3. THE ARC RULE reads alike in all four cards")
+    for folder in (FILLED, FREEFORM):
+        rules[folder] = rule(REGION.read(os.path.join(FRAGMENTS, folder, "impl", "any", "fragment.cs")))
+    first = rules[CARDS[0][0]]
+    for folder in rules:
+        check(first is not None and rules[folder] == first,
+              "3. THE ARC RULE in %s reads as in every other card" % folder)
 
+    free = REGION.read(os.path.join(FRAGMENTS, FREEFORM, "impl", "any", "fragment.cs"))
+    free_blocks = REGION.marked(free)
+    check(len(free_blocks) == 2 and "pathArcRefusal" in free_blocks[1] and "noArea" in free_blocks[1],
+          "5. %s: its rule is marked RUN WITHOUT REVIT, in two blocks" % FREEFORM)
+    check("lw < shortest" not in free and "apart(at, through) < shortest" not in free,
+          "4. %s: no arc is refused for two points closer than the shortest curve" % FREEFORM)
+    check("var why = arcRefusal(s);" in free and "var why = pathArcRefusal(at, through, end);" in free
+          and "noArea(areas[i], spans[i])" in free,
+          "5. %s: its loops, its path and its area check use the rule" % FREEFORM)
+    check("closeLoop = " in free_blocks[-1] and "closed = closeLoop(segments, at, first);" in free
+          and free.count(" + closed);") == 4 and "movedEnds.Add(label + \":\" + closed);" in free,
+          "6. %s: a loop's end taken to its first corner is said, in the answer and in a refusal" % FREEFORM)
+
+    if not failures and not freeform(free_blocks):
+        print("NOT RUN is not a pass (tests/README.md).")
+        return 3
     out, why = REGION.run(program(cards)) if not failures else (["NOT TRIED"], None)
     if out is None:
         print()
