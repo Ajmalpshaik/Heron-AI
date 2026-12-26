@@ -22,9 +22,11 @@
 //
 // A DELETION THAT REVIT REFUSES DOES NOT ABANDON THE BATCH. Some elements
 // cannot be deleted - a member of an unmodifiable group, an element owned by
-// another user. NOT a pinned one: Revit's reference for Document.Delete says
-// "Pinned elements will be deleted with no warnings", and this code does not ask
-// whether anything is pinned. Each id is submitted so a refusal is recorded
+// another user. A PINNED ONE DEPENDS ON THE RELEASE: for the one-id Delete called
+// here, Revit's reference says "Pinned elements will be deleted with no warnings"
+// from 2020 to 2025, and from 2026 "If pinned elements cannot be deleted before
+// being unpinned, an exception will be thrown". This code does not ask whether
+// anything is pinned. Each id is submitted so a refusal is recorded
 // and stepped over. Slower than one bulk call and worth it: a batch that throws
 // at the eleventh of two hundred has already deleted ten and reports nothing.
 //

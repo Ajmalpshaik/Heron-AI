@@ -121,10 +121,12 @@ purpose: >
   categories just found by a filter. The most destructive thing in this library, and the one
   whose honest reporting matters most.
 
-  **A PIN DOES NOT PROTECT AN ELEMENT FROM THIS.** Revit's own reference for
-  this delete says pinned elements are deleted with no warning, and this card
-  does not ask whether anything is pinned. So when something in the list may be
-  pinned, tell the modeller before the yes; SELECT_BY_PIN_STATE says which are.
+  **NEVER COUNT ON A PIN TO STOP THIS.** On Revit 2020 to 2025 a pinned
+  element is deleted with no warning; on 2026 and later Revit may refuse it
+  until it is unpinned. That is Revit's own reference for this delete, and this
+  card does not ask whether anything is pinned. So when something in the list
+  may be pinned, tell the modeller before the yes; SELECT_BY_PIN_STATE says
+  which are.
 
   **Deleting one element can delete others, and Revit will not warn first.**
   A wall takes its hosted doors and windows. A duct run takes its fittings and
@@ -194,7 +196,8 @@ contract:
       # Left out (-1), no check: the delete runs as version 3 did. A given 0
       # is a count like any other - the yes named nothing - and stops the
       # delete if Revit would take anything. A PINNED element in the list is
-      # deleted too, with no warning: say so to the modeller before the yes.
+      # deleted too with no warning on Revit 2020 to 2025, and may be refused
+      # from 2026: say so to the modeller before the yes.
       type: int
       source: request
       optional: true

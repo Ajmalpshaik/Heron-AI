@@ -78,12 +78,19 @@ negative:
       have already gone, reporting nothing at all
 
   # Corrected 2026-12-26: this file used a pinned element as the one Revit
-  # refuses. Its reference for Document.Delete says "Pinned elements will be
-  # deleted with no warnings." NOT RUN in Revit.
-  - given: a wall that is PINNED, with nothing hosted on it
+  # refuses. Its reference for the one-id Document.Delete says "Pinned elements
+  # will be deleted with no warnings" for 2020 to 2025, and for 2026 and 2027
+  # "If pinned elements cannot be deleted before being unpinned, an exception
+  # will be thrown." NOT RUN in Revit.
+  - given: on Revit 2020 to 2025, a wall that is PINNED, with nothing hosted on it
     expect: >
       the wall is in deleted and refused is empty: a pin does not protect an
       element from this delete, and no warning about the pin is given
+
+  - given: on Revit 2026 or later, the same PINNED wall
+    expect: >
+      either it is in deleted, or it is in refused with Revit's own words in
+      refusedWhy - write down which. Never missing from both
 
   - given: an element Revit accepts and removes nothing for - Delete returns an empty set
     expect: >
