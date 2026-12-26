@@ -1,6 +1,7 @@
 // NOT STANDALONE. Assumes `doc` and `elements` are in scope, and leaves
 // `upperLimits`, `limitOffsetsMm`, `gapsMm`, `reachesSlab`, `stopsShort`,
-// `throughSlab`, `noSlabAbove`, `unplaced`, `notSpatial` and `findings` behind.
+// `throughSlab`, `noSlabAbove`, `unplaced`, `notSpatial`, `topNotRead`,
+// `slabNotRead` and `findings` behind.
 //
 // READ ONLY. Opens no transaction and needs none. SET_ROOM_LIMITS is the write
 // that moves a room's top; this only says where each one is.
@@ -24,6 +25,12 @@
 // Below it by more: stops short, with the gap. Above it by more: set through
 // the slab, with how far. Nothing over the point in this model: no slab above.
 // Every distance is said in millimetres above the room's own floor.
+//
+// A READ THAT FAILED IS NONE OF THE FOUR (version 2). A limit or an offset Revit
+// would not give was taken as 0, and a slab it would not give as no slab at all.
+// Now the room goes in `topNotRead` or `slabNotRead`, by name; and where a slab
+// was found but another over the point could not be read, the line says a lower
+// one may be missing.
 
 const double MillimetresPerFoot = 304.8;
 const double Tolerance = 5.0 / MillimetresPerFoot;
@@ -40,6 +47,8 @@ var throughSlab = new List<ElementId>();
 var noSlabAbove = new List<ElementId>();
 var unplaced = new List<ElementId>();
 var notSpatial = new List<ElementId>();
+var topNotRead = new List<ElementId>();
+var slabNotRead = new List<ElementId>();
 var findings = new List<string>();
 var lines = new List<string>();
 
@@ -60,10 +69,13 @@ foreach (var element in elements ?? new List<Element>())
         continue;
     }
 
-    var label = element.Name;
+    // Revit's own Name for a room is its name AND its number, so the name is
+    // read from its parameter - or the number is said twice.
     var number = element.get_Parameter(BuiltInParameter.ROOM_NUMBER);
-    if (number != null && !string.IsNullOrEmpty(number.AsString()))
-        label = number.AsString() + " " + label;
+    var nameOnly = element.get_Parameter(BuiltInParameter.ROOM_NAME);
+    var label = element.Name;
+    if (nameOnly != null && !string.IsNullOrEmpty(nameOnly.AsString()))
+        label = ((number == null ? "" : number.AsString() ?? "") + " " + nameOnly.AsString()).Trim();
 
     var spatial = element as SpatialElement;
     var located = element.Location as LocationPoint;
@@ -79,20 +91,22 @@ foreach (var element in elements ?? new List<Element>())
     Level upperLevel = null;
     double baseOffset = 0;
     double limitOffset = 0;
+    var unread = new List<string>();
     try { baseLevel = doc.GetElement(element.get_Parameter(BuiltInParameter.ROOM_LEVEL_ID).AsElementId()) as Level; }
     catch { }
+    if (baseLevel == null) unread.Add("level");
     try { upperLevel = doc.GetElement(element.get_Parameter(BuiltInParameter.ROOM_UPPER_LEVEL).AsElementId()) as Level; }
-    catch { }
+    catch { unread.Add("Upper Limit"); }
     try { baseOffset = element.get_Parameter(BuiltInParameter.ROOM_LOWER_OFFSET).AsDouble(); }
-    catch { }
+    catch { unread.Add("Base Offset"); }
     try { limitOffset = element.get_Parameter(BuiltInParameter.ROOM_UPPER_OFFSET).AsDouble(); }
-    catch { }
+    catch { unread.Add("Limit Offset"); }
 
-    if (baseLevel == null)
+    if (unread.Count > 0)
     {
-        unplaced.Add(element.Id);
-        lines.Add(string.Format("{0} (id {1}): its level could not be read, so its top could not be worked out",
-            label, element.Id));
+        topNotRead.Add(element.Id);
+        lines.Add(string.Format("{0} (id {1}): its {2} could not be read, so its top could not be worked out",
+            label, element.Id, string.Join(" and its ", unread.ToArray())));
         continue;
     }
 
@@ -111,6 +125,10 @@ foreach (var element in elements ?? new List<Element>())
     var end = floorZ + SearchHeight;
     double underside = double.MaxValue;
     Element slab = null;
+    // What of the slabs over this point would not be read, and Revit's words
+    // for the first.
+    var slabsFailed = 0;
+    var slabWhy = "";
     try
     {
         var box = new Outline(new XYZ(x - Reach, y - Reach, start), new XYZ(x + Reach, y + Reach, end));
@@ -122,6 +140,9 @@ foreach (var element in elements ?? new List<Element>())
 
         foreach (var candidate in candidates)
         {
+            var failedHere = "";
+            try
+            {
             var pending = new Stack<GeometryElement>();
             var geometry = candidate.get_Geometry(geometryOptions);
             if (geometry != null) pending.Push(geometry);
@@ -134,7 +155,7 @@ foreach (var element in elements ?? new List<Element>())
                     {
                         SolidCurveIntersection cut = null;
                         try { cut = solid.IntersectWithCurve(upward, cutOptions); }
-                        catch { }
+                        catch (Exception ex) { failedHere = ex.Message; }
                         if (cut == null) continue;
                         for (var i = 0; i < cut.SegmentCount; i++)
                         {
@@ -159,12 +180,31 @@ foreach (var element in elements ?? new List<Element>())
                     }
                 }
             }
+            }
+            catch (Exception ex) { failedHere = ex.Message; }
+            if (failedHere.Length > 0)
+            {
+                slabsFailed++;
+                if (slabWhy.Length == 0) slabWhy = string.Format("id {0}: {1}", candidate.Id, failedHere);
+            }
         }
     }
-    catch { }
+    catch (Exception ex)
+    {
+        slabsFailed++;
+        if (slabWhy.Length == 0) slabWhy = ex.Message;
+    }
 
     var limitText = string.Format("{0} {1:+0;-0;0} mm, a top {2:0} mm above its floor",
         topLevel.Name, limitOffset * MillimetresPerFoot, (top - floorZ) * MillimetresPerFoot);
+
+    if (slab == null && slabsFailed > 0)
+    {
+        slabNotRead.Add(element.Id);
+        lines.Add(string.Format("{0} (id {1}): Upper Limit {2}; the slab above it COULD NOT BE READ ({3}) - "
+            + "this is not a room with no slab over it", label, element.Id, limitText, slabWhy));
+        continue;
+    }
 
     if (slab == null)
     {
@@ -179,6 +219,9 @@ foreach (var element in elements ?? new List<Element>())
     var slabText = string.Format("{0} '{1}' (id {2}), its underside {3:0} mm above the floor",
         slab.Category != null ? slab.Category.Name : "slab", slab.Name, slab.Id,
         (underside - floorZ) * MillimetresPerFoot);
+    if (slabsFailed > 0)
+        slabText += string.Format(" - {0} other floor or roof over it could not be read ({1}), so a lower one "
+            + "may be missing here", slabsFailed, slabWhy);
 
     if (Math.Abs(gap) <= Tolerance)
     {
@@ -203,7 +246,11 @@ foreach (var element in elements ?? new List<Element>())
 findings.Add(string.Format(
     "{0} rooms or spaces read: {1} reach the underside of the slab above (within 5 mm), {2} stop short of it, "
     + "{3} are set above it, {4} have no floor or roof of this model over them, {5} are not placed or not "
-    + "enclosed, {6} are not rooms or spaces. Nothing was changed",
-    reachesSlab.Count + stopsShort.Count + throughSlab.Count + noSlabAbove.Count + unplaced.Count,
-    reachesSlab.Count, stopsShort.Count, throughSlab.Count, noSlabAbove.Count, unplaced.Count, notSpatial.Count));
+    + "enclosed, {6} are not rooms or spaces{7}. Nothing was changed",
+    reachesSlab.Count + stopsShort.Count + throughSlab.Count + noSlabAbove.Count + unplaced.Count
+        + topNotRead.Count + slabNotRead.Count,
+    reachesSlab.Count, stopsShort.Count, throughSlab.Count, noSlabAbove.Count, unplaced.Count, notSpatial.Count,
+    topNotRead.Count + slabNotRead.Count == 0 ? "" : string.Format(
+        ", {0} have a level, limit or offset that could not be read, {1} have a slab above that could not be read",
+        topNotRead.Count, slabNotRead.Count)));
 findings.AddRange(lines);

@@ -1,6 +1,14 @@
 // NOT STANDALONE. Assumes `doc`, `parameters` and `breakdowns` are in scope, and
 // leaves `dashboardJson`, `elementTotal`, `sectionsNotRead` and `findings` behind.
 //
+// VERSION 6 (2026-12-26, issue #2150) - WHAT HAS NO EXTENT IS COUNTED AND SAID. A
+// model element Revit gives no extent - nothing to draw - was left out of every
+// number here with nothing said, so Flex Ducts read 85 where a category filter
+// found 104 in the same model. Every number keeps its rule. `noExtent` now gives
+// how many were left out of each category that is counted, and a line says so.
+// From the code this is the one silent way out of the count that is not shared with
+// the filter; that it is what those 19 were is NOT CHECKED in Revit.
+//
 // VERSION 5 (2026-11-20, FRAGMENT-ISSUES row 5b-342) - an element's level asks
 // FILTER_ELEMENTS_BY_CATEGORY's level parameters in order and passes over one
 // that holds no level, so a diffuser on a level's plane is no longer counted on
@@ -227,7 +235,7 @@ var sectionsNotRead = 0;
         + (isWorkshared ? ", workshared" : ""));
 
     // Every part, "null" until it has been read.
-    string elementTotalJson = "null", categoriesJson = "null", levelsJson = "null", noLevelJson = "null",
+    string elementTotalJson = "null", categoriesJson = "null", noExtentJson = "null", levelsJson = "null", noLevelJson = "null",
            worksetsJson = "null", warningsJson = "null", viewsJson = "null", sheetsJson = "null",
            familiesJson = "null", groupsJson = "null", linksJson = "null", cadJson = "null",
            roomsJson = "null", spacesJson = "null", fillJson = "null";
@@ -445,6 +453,8 @@ var sectionsNotRead = 0;
         var topOf = new Dictionary<ElementId, ElementId>();
         var subcategoryIds = new Dictionary<ElementId, List<string>>();
         const int subcategorySample = 5;
+        // VERSION 6: model elements with no extent, by category - left out below.
+        var noExtentCount = new Dictionary<ElementId, int>();
         var levelOf = new Dictionary<ElementId, Level>();
         var onLevel = new Dictionary<ElementId, int>();
         // KEYED BY THE WorksetId ITSELF, as COPY_ELEMENTS keys its worksets -
@@ -805,7 +815,11 @@ var sectionsNotRead = 0;
                     if (element is Level || element.ViewSpecific) continue;
                     var category = element.Category;
                     if (category == null || category.CategoryType != CategoryType.Model) continue;
-                    if (element.get_BoundingBox(null) == null) continue;
+                    if (element.get_BoundingBox(null) == null)
+                    {
+                        noExtentCount[category.Id] = (noExtentCount.ContainsKey(category.Id) ? noExtentCount[category.Id] : 0) + 1;
+                        continue;
+                    }
 
                     // EVERYTHING IS READ BEFORE ANYTHING IS COUNTED, so an
                     // element that throws half-way leaves no half a count.
@@ -933,6 +947,23 @@ var sectionsNotRead = 0;
                     + string.Join(", ", subRows.Take(10).Select(id => categoryName[id] + " "
                         + whole(categoryCount[id])).ToArray())
                     + (subRows.Count > 10 ? " and " + whole(subRows.Count - 10) + " more" : "")));
+
+            // VERSION 6 (issue #2150). ONLY IN A CATEGORY THAT IS COUNTED. A
+            // material, a sketch plane and a system have no extent by nature and
+            // are no part of these numbers; a flex duct beside 85 others is.
+            var leftOut = noExtentCount.Keys.Where(id => categoryCount.ContainsKey(id))
+                .OrderByDescending(id => noExtentCount[id])
+                .ThenBy(id => categoryName[id] ?? "", StringComparer.OrdinalIgnoreCase)
+                .ToList();
+            noExtentJson = "[" + string.Join(",", leftOut.Select(id => "{" + esc("name") + ":" + esc(categoryName[id])
+                + "," + esc("instances") + ":" + whole(noExtentCount[id]) + "}").ToArray()) + "]";
+            if (leftOut.Count > 0)
+                lines.Add("Not in those numbers: " + whole(leftOut.Sum(id => noExtentCount[id]))
+                    + " element(s) of the same categories that Revit gives no extent, so nothing to draw - "
+                    + string.Join(", ", leftOut.Take(10).Select(id => categoryName[id] + " "
+                        + whole(noExtentCount[id])).ToArray())
+                    + (leftOut.Count > 10 ? " and " + whole(leftOut.Count - 10) + " more categories" : "")
+                    + ". A category filter counts them too");
 
             // "types" is how many types the counted elements of the category
             // USE - not how many are loaded; the families part has those.
@@ -1617,6 +1648,7 @@ var sectionsNotRead = 0;
         + "," + esc("model") + ":" + modelJson
         + "," + esc("elementTotal") + ":" + elementTotalJson
         + "," + esc("categories") + ":" + categoriesJson
+        + "," + esc("noExtent") + ":" + noExtentJson
         + "," + esc("levels") + ":" + levelsJson
         + "," + esc("noLevel") + ":" + noLevelJson
         + "," + esc("worksets") + ":" + worksetsJson

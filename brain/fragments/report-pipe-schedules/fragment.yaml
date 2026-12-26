@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-SYS-030
 heron-step: 14
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,9 +9,15 @@ semantic-identity: "which pipe schedules this project has, and which segments ar
 kind: action
 domain: revit.mep
 capability: REPORT_PIPE_SCHEDULES
-version: 1
+version: 2
 source: OFFICIAL
 risk: READ
+
+# VERSION 2 (2026-12-26) - A FAILED READ OF THE SEGMENTS NO LONGER CALLS A
+# SCHEDULE UNUSED. It said 'it can be removed' of a schedule in use whenever
+# the segments could not be read. `unused` now holds a schedule only when
+# every segment answered; `notRead` names what did not. FRAGMENT-ISSUES row
+# 5b-2340, issue #2122.
 
 purpose: >
   Lists every pipe schedule in the project and names the segments using each
@@ -76,8 +82,21 @@ contract:
       # thing found (D-52).
       role: accounting
       type: int
+    - name: notRead
+      # What Revit would not read - the schedules, the segments, or one segment -
+      # each with Revit's own words. While a segment is in it, a schedule with no
+      # user found is marked [USE NOT READ] and is NOT in `unused`. Empty when
+      # everything answered.
+      role: accounting
+      type: IList<string>
     - name: findings
       type: IList<string>
+
+proof-held: >
+  the proof below is version 1's and is kept as the record. Version 2 moved the
+  C#: a schedule is called unused only when every segment was read. It is DRAFT
+  until version 1's two cases are run again in Revit on version 2 -
+  FRAGMENT-ISSUES row 5b-2340, issue #2122 (D-30).
 
 proof:
   date: '2026-09-16'

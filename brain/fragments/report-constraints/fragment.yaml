@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-CMP-021
 heron-step: 14
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -25,9 +25,15 @@ capability: REPORT_CONSTRAINTS
 # unconstrained. It was PROVEN at version 1; that proof stays below as the
 # record, and the card is DRAFT until its NEEDS-CHECKING check runs and is
 # signed (D-30).
-version: 3
+version: 4
 source: OFFICIAL
 risk: READ
+
+# VERSION 4 (2026-12-26) - A CONSTRAINT THAT IS NOT A DIMENSION IS COUNTED. It
+# was passed over without a word, so an element it holds read as held by
+# nothing. `notADimension` carries the count, and one reference that will not
+# read now counts its constraint as unresolved. FRAGMENT-ISSUES row 5b-2340,
+# issue #2122.
 
 purpose: >
   What is locking each element in place - the locked dimensions and alignments
@@ -93,11 +99,24 @@ contract:
       role: accounting
       type: int
     - name: unresolvedConstraints
-      # VERSION 2 (D-64). Constraints whose references Revit would not give,
+      # VERSION 2 (D-64). Constraints whose references Revit would not give -
+      # all of them, or since version 4 any one -
       # so what they hold is not known - above 0, an element in
       # `unconstrained` may be held by one of them. Always carried.
       role: accounting
       type: int
+    - name: notADimension
+      # VERSION 4. Constraints that are not a dimension, so what they hold was not
+      # read - above 0, an element in `unconstrained` may be held by one of them.
+      # Always carried.
+      role: accounting
+      type: int
+
+proof-held: >
+  the proof below is version 3's and is kept as the record. Version 4 moved the
+  C#: a constraint that is not a dimension is counted in `notADimension`. It is
+  DRAFT until version 3's cases are run again in Revit on version 4 -
+  FRAGMENT-ISSUES row 5b-2340, issue #2122 (D-30).
 
 proof:
   date: '2026-12-04'

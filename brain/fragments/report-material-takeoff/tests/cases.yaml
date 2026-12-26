@@ -42,6 +42,12 @@ positive:
       must not turn down a name that occurs once
 
 negative:
+  - given: a factorParameter that exists and groupBy "level" (version 5)
+    expect: >
+      the carbon grouped by material as before, and a finding saying "level" is
+      not a way to group here and naming material, category and type. The same
+      answer with nothing said is the failure this version was made for
+
   # VERSION 3 - the carbon negative; fails on version 2, which had no noFactor.
   - given: VERSION 3. The same floors with the Carbon Factor parameter cleared
     expect: >

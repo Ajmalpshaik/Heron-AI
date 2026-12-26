@@ -22,6 +22,11 @@ positive:
       dialog shows beside the one read
 
 negative:
+  - given: a model whose energy analytical model will not be looked up or counted (version 2)
+    expect: >
+      "NOT READ" beside each count that failed, and no sentence saying the model
+      holds none. A 0 there is the failure this version was made for
+
   - given: >
       the same project with building type set to "school or university" and
       ground plane to Level 2 by SET_ENERGY_SETTINGS, as a rolled-back setup

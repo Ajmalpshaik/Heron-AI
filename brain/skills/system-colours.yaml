@@ -130,7 +130,7 @@ purpose: |
      * A filter the project already has for one of these values is said
        too, before a near-copy of it is made.
   2. WHICH PARAMETERS A FILTER MAY TEST - READ.
-     -> REPORT_FILTERABLE_PARAMETERS (PROVEN) with categoryIds the categories
+     -> REPORT_FILTERABLE_PARAMETERS (DRAFT) with categoryIds the categories
         asked for: commonParameters is what a filter over ALL of them together
         may test, and unfilterableCategories the ones that take no filter at
         all.

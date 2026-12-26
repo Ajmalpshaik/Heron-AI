@@ -1,8 +1,14 @@
 // NOT STANDALONE. Assumes `elements`, `doc`, `factorParameter`, `groupBy` and
 // `top` are in scope, and leaves `areas`, `volumes`, `paintedMaterials`,
 // `elementsWithNoMaterial`, `materials`, `noMaterial`, `volumeM3`, `areaM2`,
-// `carbon`, `totalKg`, `noFactor`, `ambiguous`, `noVolume` and `findings`
-// behind.
+// `carbon`, `totalKg`, `noFactor`, `ambiguous`, `noVolume`, `notRead` and
+// `findings` behind.
+//
+// VERSION 5 (2026-12-26, FRAGMENT-ISSUES row 5b-2340) - AN UNKNOWN WAY TO GROUP IS
+// SAID. "by level" was grouped by material with nothing said; it still is, and the
+// finding now says so and names the three ways there are. And a material, an area
+// or a volume Revit would not give was 0 or "no material" in silence: the element
+// is now in `notRead`, with a finding that the totals may be short.
 //
 // VERSION 3 (2026-11-01) - REPORT_EMBODIED_CARBON MERGED IN. Given
 // `factorParameter` - a Number parameter on each MATERIAL holding kgCO2e per
@@ -87,12 +93,21 @@ var noFactor = new List<string>();
 var ambiguous = new List<ElementId>();
 var ambiguousNames = new List<string>();
 var noVolume = 0;
+// VERSION 5: elements with a material, an area or a volume Revit would not give.
+var notRead = new List<ElementId>();
+var notReadWhy = "";
 var totalKg = 0.0;
 var carbon = "";
 var factorName = (factorParameter ?? "").Trim();
 var withCarbon = factorName.Length > 0 && !string.Equals(factorName, "none", StringComparison.OrdinalIgnoreCase);
 var by = (groupBy ?? "").Trim().ToLowerInvariant();
-if (by != "category" && by != "type") by = "material";
+if (by != "category" && by != "type")
+{
+    if (by.Length > 0 && by != "material")
+        findings.Add("\"" + groupBy.Trim() + "\" is not a way to group here, so material was used. The ways are "
+            + "material, category and type.");
+    by = "material";
+}
 var shown = top <= 0 ? 20 : top;
 var factors = new Dictionary<ElementId, double?>();
 Func<ElementId, double?> factorOf = id =>
@@ -144,11 +159,12 @@ foreach (var element in elements)
     if (element == null) continue;
     if (!seen.Add(element.Id)) continue;
     bool anything = false;
+    var failed = "";
     var names = new List<string>();
 
     // Geometry and compound structure. Area AND volume both apply.
     ICollection<ElementId> geometric = null;
-    try { geometric = element.GetMaterialIds(false); } catch { }
+    try { geometric = element.GetMaterialIds(false); } catch (Exception ex) { failed = "its materials - " + ex.Message; }
     var anyVolume = false;
 
     if (geometric != null)
@@ -160,8 +176,10 @@ foreach (var element in elements)
             if (!names.Contains(material.Name)) names.Add(material.Name);
 
             double area = 0.0, volume = 0.0;
-            try { area = element.GetMaterialArea(materialId, false); } catch { }
-            try { volume = element.GetMaterialVolume(materialId); } catch { }
+            try { area = element.GetMaterialArea(materialId, false); }
+            catch (Exception ex) { failed = "the area of " + material.Name + " - " + ex.Message; }
+            try { volume = element.GetMaterialVolume(materialId); }
+            catch (Exception ex) { failed = "the volume of " + material.Name + " - " + ex.Message; }
 
             if (area > 0.0 || volume > 0.0) anything = true;
             addTo(material.Name, area, areas);
@@ -189,7 +207,7 @@ foreach (var element in elements)
 
     // Paint. The SAME flag must go to the area call, and there is no volume.
     ICollection<ElementId> painted = null;
-    try { painted = element.GetMaterialIds(true); } catch { }
+    try { painted = element.GetMaterialIds(true); } catch (Exception ex) { failed = "its painted materials - " + ex.Message; }
 
     if (painted != null)
     {
@@ -200,7 +218,8 @@ foreach (var element in elements)
             if (!names.Contains(material.Name)) names.Add(material.Name);
 
             double area = 0.0;
-            try { area = element.GetMaterialArea(materialId, true); } catch { }
+            try { area = element.GetMaterialArea(materialId, true); }
+            catch (Exception ex) { failed = "the painted area of " + material.Name + " - " + ex.Message; }
             if (area <= 0.0) continue;
 
             anything = true;
@@ -209,10 +228,16 @@ foreach (var element in elements)
         }
     }
 
-    if (withCarbon && !anyVolume) noVolume++;
-    if (!anything) elementsWithNoMaterial.Add(element.Id);
-    if (names.Count == 0) noMaterial.Add(element.Id);
-    else materials[element.Id] = names;
+    // A read that failed is not "no material" and not "no volume".
+    if (failed.Length > 0)
+    {
+        notRead.Add(element.Id);
+        if (notReadWhy.Length == 0) notReadWhy = "id " + element.Id + ", " + failed;
+    }
+    if (withCarbon && !anyVolume && failed.Length == 0) noVolume++;
+    if (!anything && failed.Length == 0) elementsWithNoMaterial.Add(element.Id);
+    if (names.Count == 0 && failed.Length == 0) noMaterial.Add(element.Id);
+    else if (names.Count > 0) materials[element.Id] = names;
 }
 
 // Beside the internal units, never instead of them (D-20, arithmetic only).
@@ -244,5 +269,8 @@ if (withCarbon)
     if (noVolume > 0)
         findings.Add(noVolume + " element(s) have no material volume - a line, an annotation, a painted face - and add nothing.");
 }
+if (notRead.Count > 0)
+    findings.Add(notRead.Count + " element(s) had a material, an area or a volume that COULD NOT BE READ, so every "
+        + "total here may be short of them - first: " + notReadWhy + ".");
 findings.Add(string.Format("{0} material(s) taken off {1} element(s), {2} painted; {3} element(s) carry no material",
     materials.Values.SelectMany(n => n).Distinct().Count(), seen.Count, paintedMaterials.Count, noMaterial.Count));
