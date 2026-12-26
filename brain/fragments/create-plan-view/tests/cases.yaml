@@ -26,6 +26,12 @@ negative:
       plan view type, so there is nothing to create one from" - never a floor
       plan made in its place
 
+  - given: VERSION 3 (row 5b-2334). planKind "area plan", then "site plan"
+    expect: >
+      created (null) both times and no new view in the Project Browser: the
+      first refused naming CREATE_AREA_PLAN, the second saying Revit has no site
+      plan kind. Version 2 made a floor plan of each
+
   - given: planKind left empty
     expect: >
       refused, asking which. Defaulting to a floor plan would hand an MEP
