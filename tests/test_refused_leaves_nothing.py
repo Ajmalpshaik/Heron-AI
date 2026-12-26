@@ -19,8 +19,10 @@ a point Revit would not take left the instance in the model, uncounted. And
 SELECT_BY_PARAMETER_VALUE threw on a matchMode it does not know, which Heron
 counts as a tool that crashed.
 
-Nothing here runs Revit, so nothing here says a card WORKS: each is DRAFT until
-it is run. Every check but the last FAILS on the code before it.
+IT READS THE ORDER OF WORDS IN THE C#, AND NOTHING MORE. No Revit runs here, so
+no check here says that a component is really taken back or that a refusal is
+really answered: only a run in Revit does, and each card is DRAFT until it is
+run. Every check but the last FAILS on the code before it.
 """
 
 import os
@@ -73,8 +75,10 @@ check(in_order(loop, "number++", '"group " + number'), "and the line says which 
 print("SELECT_BY_PARAMETER_VALUE - what it cannot match is refused, never thrown")
 cs = code("select-by-parameter-value")
 check(not re.search(r"\bthrow\b", cs), "no throw is left in it")
-check(len(re.findall(r"^\s*refused = ", cs, re.M)) == 5, "each of the five reasons is put in `refused`")
-check(in_order(cs, "if (refused.Length > 0)", "findings.Add(refused);", "else if (wantName.Length == 0)",
+check(len(re.findall(r"^\s*refused = ", cs, re.M)) == 8, "each of the eight reasons is put in `refused`")
+check("NOTHING was scanned" not in cs[cs.find("findings.Add(refused);"):],
+      "and no other branch says that nothing was scanned with `refused` left empty")
+check(in_order(cs, "if (refused.Length > 0)", "findings.Add(refused);", "else",
                "new FilteredElementCollector(doc).WhereElementIsNotElementType()"),
       "a refusal is said in findings and nothing is scanned after it")
 check(in_order(cs, "if (includeLinks && refused.Length > 0)", "linkBlocked =", "else if (includeLinks)"),

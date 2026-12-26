@@ -195,6 +195,21 @@ if (refused.Length == 0 && numeric && mode == "between"
     refused = string.Format("A 'between' needs compareValueMax above the lower "
         + "bound - {0} to {1} is not a range, so NOTHING was scanned", lowValue,
         double.IsNaN(compareValueMax) ? "(none given)" : compareValueMax.ToString());
+
+bool namingFamily = string.Equals(wantName, "Family and Type", StringComparison.OrdinalIgnoreCase)
+    || string.Equals(wantName, "Family", StringComparison.OrdinalIgnoreCase)
+    || string.Equals(wantName, "Type", StringComparison.OrdinalIgnoreCase);
+if (refused.Length == 0 && wantName.Length == 0)
+    refused = "No parameter was named, so NOTHING was scanned - say which parameter to match, or Family, "
+        + "Type or 'Family and Type'";
+if (refused.Length == 0 && namingFamily && numeric)
+    refused = string.Format("'{0}' is a name, and '{1}' compares a number - NOTHING was scanned. Use "
+        + "contains or equals for a name", wantName, mode);
+// SELECT_BY_FAMILY's rule: no name to look for matches nothing. "contains ''"
+// would select every element that has a family.
+if (refused.Length == 0 && namingFamily && needle.Trim().Length == 0)
+    refused = string.Format("No {0} name was given to look for, so NOTHING was scanned - a blank would "
+        + "match every element that has one", wantName.ToLowerInvariant());
 var slack = tolerance <= 0 || double.IsNaN(tolerance) ? 1.0 / MillimetresPerFoot : tolerance;
 
 // ---- D-59: which links, only when asked for --------------------------------
@@ -246,30 +261,9 @@ else if (includeLinks)
     }
 }
 
-bool namingFamily = string.Equals(wantName, "Family and Type", StringComparison.OrdinalIgnoreCase)
-    || string.Equals(wantName, "Family", StringComparison.OrdinalIgnoreCase)
-    || string.Equals(wantName, "Type", StringComparison.OrdinalIgnoreCase);
-
 if (refused.Length > 0)
 {
     findings.Add(refused);
-}
-else if (wantName.Length == 0)
-{
-    findings.Add("No parameter was named - say which parameter to match, or Family, Type or "
-        + "'Family and Type'");
-}
-else if (namingFamily && numeric)
-{
-    findings.Add(string.Format("'{0}' is a name, and '{1}' compares a number - NOTHING was scanned. Use "
-        + "contains or equals for a name", wantName, mode));
-}
-else if (namingFamily && needle.Trim().Length == 0)
-{
-    // SELECT_BY_FAMILY's rule: no name to look for matches nothing. "contains
-    // ''" would select every element that has a family.
-    findings.Add(string.Format("No {0} name was given to look for, so NOTHING was scanned - a blank would "
-        + "match every element that has one", wantName.ToLowerInvariant()));
 }
 else
 {
