@@ -334,6 +334,17 @@ def rung(level):
 WAIT_FOR_BUILD_S = 600
 
 
+def _begin(turn):
+    """True once `turn` holds the lock, False while another process does."""
+    try:
+        turn.execute("BEGIN EXCLUSIVE")
+        return True
+    except sqlite3.OperationalError as exc:
+        if "locked" not in str(exc):
+            raise
+        return False
+
+
 @contextlib.contextmanager
 def one_build_at_a_time(folder, wait=None):
     """True while this process alone may build the store in `folder`; False
@@ -343,33 +354,32 @@ def one_build_at_a_time(folder, wait=None):
     the rows the other was writing, and the second then found a store that did
     not match a rebuild it had just finished. The wait is SQLite's own, on a
     file in the temporary folder named for `folder`: Windows and Linux both let
-    go of it when a check is stopped half-way, so no run is held by a dead one."""
+    go of it when a check is stopped half-way, so no run is held by a dead one.
+    Where that file cannot be made at all, a check goes on without a turn, as
+    every check did before, and says so."""
     wait = WAIT_FOR_BUILD_S if wait is None else wait
     name = hashlib.sha256(os.path.normcase(os.path.realpath(folder))
                           .encode("utf-8", "replace")).hexdigest()[:16]
-    turn = sqlite3.connect(os.path.join(tempfile.gettempdir(),
-                                        "heron-store-build-%s.lock" % name),
-                           timeout=0, isolation_level=None)
-    mine = False
+    turn = None
     try:
         try:
-            turn.execute("BEGIN EXCLUSIVE")
+            turn = sqlite3.connect(os.path.join(tempfile.gettempdir(),
+                                                "heron-store-build-%s.lock" % name),
+                                   timeout=0, isolation_level=None)
+            mine = _begin(turn)
+            if not mine:
+                sys.stderr.write("  (another check is building the store at %s - "
+                                 "waiting for it)\n" % folder)
+                turn.execute("PRAGMA busy_timeout = %d" % int(wait * 1000))
+                mine = _begin(turn)
+        except (sqlite3.Error, OSError) as exc:
+            sys.stderr.write("  (two checks at once cannot be kept apart here - %s. "
+                             "Run them one after the other)\n" % exc)
             mine = True
-        except sqlite3.OperationalError as exc:
-            if "locked" not in str(exc):
-                raise
-            sys.stderr.write("  (another check is building the store at %s - "
-                             "waiting for it)\n" % folder)
-            turn.execute("PRAGMA busy_timeout = %d" % int(wait * 1000))
-            try:
-                turn.execute("BEGIN EXCLUSIVE")
-                mine = True
-            except sqlite3.OperationalError as still:
-                if "locked" not in str(still):
-                    raise
         yield mine
     finally:
-        turn.close()
+        if turn is not None:
+            turn.close()
 
 
 def store_for_this_tree(what):

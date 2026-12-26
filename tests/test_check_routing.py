@@ -358,7 +358,11 @@ def two_checks_at_once():
                 store.close()
         finally:
             SCOPE.rebuild = whole
-            told = other.communicate(timeout=300)[0].decode("utf-8", "replace")
+            try:
+                told = other.communicate(timeout=300)[0].decode("utf-8", "replace")
+            except subprocess.TimeoutExpired:
+                other.kill()
+                told = other.communicate()[0].decode("utf-8", "replace") + " (stopped after 300 s)"
         check(not built, "the second waits for that build, and starts none of its "
               "own over it (%d started)" % len(built))
         check("another check is building" in heard.text(), "and says it is waiting")
@@ -382,6 +386,17 @@ def two_checks_at_once():
                   "and says so and what to do, never that the library is wrong")
             with alone(home, wait=0) as mine:
                 check(mine, "and the build is free again once the first lets go")
+            real_temp, went = tempfile.gettempdir, None
+            tempfile.gettempdir = lambda: os.path.join(home, "no such folder")
+            try:
+                with alone(home) as mine, _Captured() as heard:
+                    went = mine
+            except Exception as raised:          # noqa: BLE001 - that IS the check
+                went = "raised %s" % type(raised).__name__
+            finally:
+                tempfile.gettempdir = real_temp
+            check(went is True, "with nowhere to keep the lock a check still runs, as "
+                  "it did before there was one (%s)" % went)
     finally:
         if was is None:
             os.environ.pop("HERON_KNOWLEDGE", None)
