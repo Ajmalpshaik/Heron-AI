@@ -304,7 +304,7 @@ negative:
 
   - given: a levelId that names a wall, not a level
     expect: >
-      refused naming LIST_LEVELS - not 0 found. Version 4 compared every
+      refused naming REPORT_LEVEL_ELEVATIONS (LIST_LEVELS until version 8) - not 0 found. Version 4 compared every
       element against it and answered a plausible zero
 
   - given: withoutLevel true with levelId Level 2, or inViewOnly with notShowingIn

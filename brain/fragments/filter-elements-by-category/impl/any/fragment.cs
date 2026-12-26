@@ -339,7 +339,7 @@ if (levelGiven)
     askedLevel = doc.GetElement(levelId) as Level;
     if (askedLevel == null)
         throw new InvalidOperationException("levelId " + levelId + " is not a level in "
-            + doc.Title + ", so NOTHING was read. LIST_LEVELS gives the levels by name.");
+            + doc.Title + ", so NOTHING was read. REPORT_LEVEL_ELEVATIONS gives the levels by name.");
 }
 
 // categoryName: matched against EVERY category the document holds, imported
