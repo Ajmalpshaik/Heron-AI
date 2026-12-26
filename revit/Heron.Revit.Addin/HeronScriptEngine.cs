@@ -157,7 +157,7 @@ namespace Heron.Revit.Addin
         {
             var why = Volatile.Read(ref _whyKept);
             if (why == null || Interlocked.Exchange(ref _whyKeptSaid, 1) != 0) return null;
-            return "Heron keeps every tool it compiles whole in memory in this Revit session, about "
+            return "Heron is keeping compiled tools whole in memory in this Revit session, about "
                  + "75 to 180 MB each, because " + why + ". The tools run the same. Compiler: "
                  + Compiler() + " - row 5b-1110.";
         }
