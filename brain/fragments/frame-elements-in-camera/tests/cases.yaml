@@ -158,6 +158,13 @@ negative:
   - given: version 5 - farClipMm "far" with a typed eye
     expect: refused - off or millimetres - nothing changed
 
+  - given: >
+      VERSION 9 (row 5b-2341). a duct, viewName "Bad: name" - Revit takes no
+      colon in a view's name
+    expect: >
+      refused in Revit's words with "NOTHING WAS MADE", and NO new 3D view in
+      the browser. Version 8 left one under Revit's own name
+
 second_route:
   - open the view and look: the heater fills it; in a plan view the camera's triangle points at it from the direction asked
   - version 3 - export each shot's view as a picture (EXPORT_VIEW_IMAGE inside a rolled-back run) and look at it against the shot's row

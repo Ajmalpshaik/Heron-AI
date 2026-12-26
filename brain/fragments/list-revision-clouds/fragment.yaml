@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-SHT-029
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -23,7 +23,11 @@ semantic-identity: "every revision cloud, its revision, the view it is drawn in 
 kind: filter
 domain: revit.sheets
 capability: LIST_REVISION_CLOUDS
-version: 1
+# VERSION 2 (2026-12-26, FRAGMENT-ISSUES row 5b-2338, issue #2121): a view
+# typed "Floor Plan: Level 2" - as this card's own answer says to type it - is
+# found; version 1 read only "FloorPlan: Level 2". The proof below is version
+# 1's; the C# moved, so DRAFT until run.
+version: 2
 source: OFFICIAL
 risk: READ
 
@@ -65,8 +69,8 @@ contract:
       source: request
       optional: true
       absent: all
-    # View names, or "FloorPlan: Level 2" when a name repeats. Left out, every
-    # view.
+    # View names, or "Floor Plan: Level 2" (or "FloorPlan: Level 2") when a
+    # name repeats. Left out, every view.
     - name: views
       type: string
       source: request
@@ -97,6 +101,13 @@ contract:
       # revisions, the count. Never a cloud (D-52).
       role: accounting
       type: IList<string>
+
+proof-held: >
+  the proof below is version 1's and is kept as the record. Version 2 reads the
+  view type as the Project Browser says it, so its C# moved. It is DRAFT until a
+  name that a floor plan and a ceiling plan share is asked bare, as "Floor Plan:
+  ...", and as "Section: ..." in Revit - FRAGMENT-ISSUES row 5b-2338, issue
+  #2121 (D-30).
 
 proof:
   date: '2026-11-07'

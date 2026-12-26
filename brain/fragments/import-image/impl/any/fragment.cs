@@ -224,10 +224,6 @@ if (refused == null)
             throw new InvalidOperationException("the image was not found again after Revit made it");
         var inView = doc.GetElement(placed.OwnerViewId) as View;
 
-        sub.Commit();
-        imageInstanceId = placed.Id;
-        imageTypeId = loaded.Id;
-
         var centre = placed.GetLocation(BoxPlacement.Center);
         var fromOrigin = centre - target.ViewDirection.Multiply(target.ViewDirection.DotProduct(centre));
         var detail = "";
@@ -240,14 +236,26 @@ if (refused == null)
         }
         catch (Exception) { detail = ""; }
 #endif
-        lines.Insert(0, (reusedType ? "Placed again" : "Imported") + " \"" + loaded.Name + "\" (image " + loaded.Id
+        var made = (reusedType ? "Placed again" : "Imported") + " \"" + loaded.Name + "\" (image " + loaded.Id
             + (isPdf ? ", page " + page : "") + detail + ") into \"" + (inView == null ? target.Name : inView.Name)
             + "\" as placed image " + placed.Id + ": " + mm(placed.Width) + " x " + mm(placed.Height)
             + " mm, centre at " + mm(fromOrigin.DotProduct(target.RightDirection)) + ","
             + mm(fromOrigin.DotProduct(target.UpDirection)) + " mm in the view, drawn in the "
-            + (placed.DrawLayer == DrawLayer.Background ? "background" : "foreground") + ".");
-        findings.Add((reusedType ? "1 image already in Manage Images placed again" : "1 image imported and placed")
-            + " in \"" + (inView == null ? target.Name : inView.Name) + "\", read back by id.");
+            + (placed.DrawLayer == DrawLayer.Background ? "background" : "foreground") + ".";
+        var counted = (reusedType ? "1 image already in Manage Images placed again" : "1 image imported and placed")
+            + " in \"" + (inView == null ? target.Name : inView.Name) + "\", read back by id.";
+        var placedId = placed.Id;
+        var loadedId = loaded.Id;
+
+        // VERSION 2 (2026-12-26, row 5b-2341, issue #2121) - KEPT LAST. Version 1
+        // kept the image and read it afterwards, so a read that failed there
+        // was answered "NOTHING WAS IMPORTED" with the image in the view.
+        if (sub.Commit() != TransactionStatus.Committed)
+            throw new InvalidOperationException("Revit did not keep the image");
+        imageInstanceId = placedId;
+        imageTypeId = loadedId;
+        lines.Insert(0, made);
+        findings.Add(counted);
     }
     catch (Exception ex)
     {

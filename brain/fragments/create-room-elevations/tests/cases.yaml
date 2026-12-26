@@ -40,6 +40,11 @@ positive:
       is refused, the height of the lookup is wrong (say so on the row)
 
 negative:
+  - given: VERSION 4 (row 5b-2341). a point inside a room, slotCount 0
+    expect: >
+      refused, `marker` null and NO new elevation marker in the plan. Version 3
+      placed one and left it empty
+
   - given: >
       VERSION 3. A point inside a room that exists only in a LATER phase than
       the plan's

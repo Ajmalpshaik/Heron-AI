@@ -63,16 +63,17 @@ contract:
   needs:
     - name: doc
       type: Document
+    # Read as the Project Browser says it - spaces, hyphens, capitals and a
+    # plural ignored, "3D View" ThreeD, "Reflected Ceiling Plan"
+    # CeilingPlan, "Structural Plan" EngineeringPlan - or as the enum spells
+    # it. "", "any" or "all" is every type. Anything else is refused,
+    # nothing returned.
+    # HISTORY. VERSION 3. Anything else is refused, nothing returned (row
+    # 5b-1474).
     - name: viewType
       type: string
       source: request
-      # Read as the Project Browser says it - spaces, hyphens, capitals and a
-      # plural ignored, "3D View" ThreeD, "Reflected Ceiling Plan"
-      # CeilingPlan, "Structural Plan" EngineeringPlan - or as the enum spells
-      # it. "", "any" or "all" is every type. Anything else is refused,
-      # nothing returned.
-      # HISTORY. VERSION 3. Anything else is refused, nothing returned (row
-      # 5b-1474).
+    # Part of the view's name, capitals ignored; "" is every name.
     - name: nameContains
       type: string
       source: request

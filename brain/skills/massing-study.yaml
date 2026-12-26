@@ -216,7 +216,7 @@ purpose: |
      -> CREATE_FLOOR (DRAFT - step 4) with a roof type; or Roof by Face by
         hand - no API makes one.
   6. HIDE THE MASSES, never delete them while walls hang on their faces.
-     -> SET_CATEGORY_VISIBILITY (PROVEN) turns Mass off in the views that are
+     -> SET_CATEGORY_VISIBILITY (DRAFT) turns Mass off in the views that are
         drawings.
   Report: walls, curtain systems, slabs and roof made, and what was done by
   hand.

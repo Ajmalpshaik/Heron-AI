@@ -3,6 +3,14 @@
 // `hidden`, `blankOverride`, `nothingToActOn`, `templateOwned` and
 // `skippedViews` behind.
 //
+// VERSION 8 (2026-12-26, issue #2160) - A FILTER THAT HIDES IS NOT EMPTY. One
+// applied with Visibility off and no colour was told twice: as hiding what it
+// matches, and as an EMPTY override that "looks identical to having no filter".
+// It hides elements, so the second line was false; EMPTY is said only while
+// Visibility is on. An unticked pattern Visible counts as something set. And a
+// saved set's cut line names its members' own categories - the lines that read
+// them could never be reached, so every saved set said it could not be cut.
+//
 // VERSION 6 (2026-11-21, D-64, row 5b-1909, work-note item WN-7 of issue
 // #1005) - A VIEW WHOSE FILTERS WILL NOT READ IS COUNTED. Asked for every view
 // ("*"), version 5 passed over a view whose filter list Revit would not give,
@@ -67,7 +75,7 @@
 //     `hidden`          its Visibility off - it HIDES what it matches
 //     `blankOverride`   an EMPTY override - every slot asked, blank only when
 //                       none is set, so a filter carrying only halftone is not
-//                       called blank
+//                       called blank; never one that hides (version 8)
 //     `nothingToActOn`  every one of its categories switched off in the view
 //
 //   THE TEMPLATE-OWNED VERDICT - `templateOwned`, and a finding naming the
@@ -377,6 +385,10 @@ if (asked.Count > 0)
             if (settings.SurfaceBackgroundPatternId != ElementId.InvalidElementId) return false;
             if (settings.CutForegroundPatternId != ElementId.InvalidElementId) return false;
             if (settings.CutBackgroundPatternId != ElementId.InvalidElementId) return false;
+            // VERSION 8: a Visible tick reads TRUE with nothing set, so an
+            // unticked one was set by somebody.
+            if (!settings.IsSurfaceForegroundPatternVisible || !settings.IsSurfaceBackgroundPatternVisible) return false;
+            if (!settings.IsCutForegroundPatternVisible || !settings.IsCutBackgroundPatternVisible) return false;
         }
         catch
         {
@@ -754,8 +766,11 @@ if (asked.Count > 0)
                         findings.Add(string.Format("'{0}' has its VISIBILITY off on '{1}', so everything it matches "
                             + "is hidden there rather than coloured.", label, view.Name));
                     }
-                    // DO-NOTHING 3 (version 3): an EMPTY override.
-                    if (s != null && isBlank(s))
+                    // DO-NOTHING 3 (version 3): an EMPTY override. VERSION 8
+                    // (issue #2160): only while Visibility is on - one that is
+                    // off hides what it matches, so it does something.
+                    var emptyOverride = visible && s != null && isBlank(s);
+                    if (emptyOverride)
                     {
                         if (!blankOverride.Contains(id)) blankOverride.Add(id);
                         findings.Add(string.Format("'{0}' has an EMPTY override on '{1}' - nothing is set on it. Adding "
@@ -842,14 +857,14 @@ if (asked.Count > 0)
                                 members.Count)
                             : string.Format("a saved set of {0} element(s); catches {1} host element(s) drawn here",
                                 members.Count, members.Count(member => drawnHere.Contains(member))));
-                    }
-                    else if (asSet != null)
-                        foreach (var memberId in asSet.GetElementIds())
+                        // Its members' own categories, for the cut line below.
+                        foreach (var memberId in members)
                         {
                             var member = doc.GetElement(memberId);
                             if (member != null && member.Category != null && !categoryIds.Contains(member.Category.Id))
                                 categoryIds.Add(member.Category.Id);
                         }
+                    }
                     var cuttable = new List<string>();
                     var notCuttable = new List<string>();
                     foreach (var categoryId in categoryIds)
@@ -878,7 +893,7 @@ if (asked.Count > 0)
                                 shortParts.Add(part.Length <= 90 ? part
                                     : "categories (" + categoryIds.Count + ")");
                         }
-                        if (s != null && isBlank(s)) shortParts.Add("EMPTY override");
+                        if (emptyOverride) shortParts.Add("EMPTY override");
                         parts = shortParts;
                     }
                     blocks.Add("  " + position + ". '" + label + "' - " + string.Join("; ", parts) + ".");

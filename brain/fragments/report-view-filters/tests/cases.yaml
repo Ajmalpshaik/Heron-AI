@@ -56,6 +56,19 @@ positive:
       every view with a filter listed as version 5 lists them; skippedViews a
       number, and no "passed over" sentence, because the answer lists views
 
+  - given: >
+      VERSION 8 (issue #2160). A plan with two filters and no colour on either:
+      'Hides' with Visibility off, 'Bare' with Visibility on; detail brief
+    expect: >
+      'Hides' in `hidden` only, with the one finding saying what it matches is
+      hidden; 'Bare' in `blankOverride` with the EMPTY override finding, and
+      "EMPTY override" on its short line alone. Version 7 said both of 'Hides'
+
+  - given: VERSION 8. A plan carrying a saved set of walls as a filter, detail full
+    expect: >
+      its row ends "cut applies to Walls". Version 7 said "cut not applicable -
+      none of its categories can be cut" of every saved set
+
 negative:
   - given: version 5 - onlyCategory "Duct Accesories" (misspelt)
     expect: >

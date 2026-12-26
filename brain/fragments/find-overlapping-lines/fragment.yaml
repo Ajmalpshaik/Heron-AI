@@ -1,6 +1,6 @@
 heron-agent: HERON-QA-BIM-011
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,13 @@ semantic-identity: "find the lines drawn on top of each other"
 kind: filter
 domain: revit.qa
 capability: FIND_OVERLAPPING_LINES
-version: 1
+# VERSION 2 (2026-12-26, FRAGMENT-ISSUES row 5b-2338, issue #2121): a line's
+# direction is rounded by a fixed small angle, not by the distance tolerance -
+# at 25 mm two lines about 5 degrees apart read as doubles. And a level line
+# drawn right-to-left meets its left-to-right double on Revit 2025 and later,
+# where a minus zero prints its sign. The proof below is version 1's; the C#
+# moved, so DRAFT until run.
+version: 2
 source: OFFICIAL
 risk: READ
 
@@ -68,6 +74,12 @@ contract:
       # (D-52).
       role: accounting
       type: IList<ElementId>
+
+proof-held: >
+  the proof below is version 1's and is kept as the record. Version 2 rounds a
+  direction by a fixed small angle, so its C# moved. It is DRAFT until two lines
+  drawn one over the other, and two about 5 degrees apart at toleranceMm 25, are
+  each read in Revit - FRAGMENT-ISSUES row 5b-2338, issue #2121 (D-30).
 
 proof:
   date: '2026-09-17'

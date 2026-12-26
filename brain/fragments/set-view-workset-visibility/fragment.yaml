@@ -15,7 +15,12 @@ capability: SET_VIEW_WORKSET_VISIBILITY
 # must not do that, and its proof ran the wrong name with hideAllOthers false.
 # Version 2 looks for the names first and, finding none, changes nothing and
 # says so first in `refused`. The proof below is version 1's. NOT RUN.
-version: 2
+#
+# VERSION 3 (2026-12-26, FRAGMENT-ISSUES row 5b-2338, issue #2121): `state`
+# hidden hides the named worksets and leaves the others as they are. Version 2
+# could only turn the named ones ON, though "hide the architect workset on this
+# plan" reaches this card. Left out it is visible, version 2's answer. NOT RUN.
+version: 3
 source: OFFICIAL
 risk: MODIFY
 # A settings change: after it runs from the chat, the Companion page offers its values
@@ -65,6 +70,15 @@ contract:
     - name: hideAllOthers
       type: bool
       source: request
+    # What the named worksets are set to: visible or hidden. hidden changes
+    # only the ones named, so hideAllOthers is false with it. Left out,
+    # visible. Anything else is refused, nothing changed.
+    # HISTORY. VERSION 3 (row 5b-2338).
+    - name: state
+      type: string
+      source: request
+      optional: true
+      absent: visible
   provides:
     - name: shown
       role: result
@@ -83,6 +97,13 @@ contract:
       # "did this come back empty" (D-52).
       role: accounting
       type: IList<string>
+
+proof-held: >
+  the proof below is version 1's and is kept as the record. Version 2 changes
+  nothing when no named workset is in the model, and version 3 can hide the named
+  ones. It is DRAFT until a workset shown with the others hidden, one hidden on
+  its own, and a mistyped name are each run in Revit - FRAGMENT-ISSUES row
+  5b-2338, issue #2121 (D-30).
 
 proof:
   date: '2026-09-08'

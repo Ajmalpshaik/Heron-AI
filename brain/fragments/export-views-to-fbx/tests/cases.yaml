@@ -28,7 +28,8 @@ negative:
 
   - given: a folder that does not exist
     expect: >
-      `refused` naming it, and no claim of success
+      `refused` naming it, and no claim of success - with Revit's own message
+      in it when Revit gave one (version 2)
 
   - given: no 3D views at all in the list
     expect: >
