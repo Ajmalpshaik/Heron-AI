@@ -26,6 +26,13 @@ negative:
       counted in `failed` rather than throwing the whole run away. Revit refuses
       the curve overload for a point-based family and that refusal is per curve
 
+  - given: >
+      VERSION 2 (row 5b-2341) - three lines, the second one Revit cannot place this
+      family along, and structuralType beam
+    expect: >
+      placed 2, failed 1, and a finding "Line 2: Revit refused: ..." in Revit's own
+      words. Version 1 gave the count alone. NOT RUN
+
 second_route:
   - >
       Revit's own Structure then Beam along the same two points, and the two

@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-ELE-010
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,9 +9,12 @@ semantic-identity: "put a beam or a brace along each of these lines"
 kind: action
 domain: revit.elements
 capability: PLACE_LINE_BASED_FAMILY
-version: 1
+version: 2
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 2 (2026-12-26) - A line that took no family says why, by its number;
+# version 1 gave the count alone (row 5b-2341). What is placed is unchanged.
 
 purpose: >
   Places a line-based family along each curve given - a beam, a brace, anything
@@ -62,6 +65,11 @@ contract:
       type: int
     - name: findings
       type: IList<string>
+
+proof-held: >
+  the proof below is version 1's and is kept as the record. Version 2 says why a
+  line took no family, so its C# moved. It is DRAFT until one placed and one
+  refused are run in Revit (D-30).
 
 proof:
   date: '2026-10-22'

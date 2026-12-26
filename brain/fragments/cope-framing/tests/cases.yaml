@@ -14,6 +14,14 @@ negative:
     expect: >
       coped 0, each named as not structural framing
 
+  - given: >
+      VERSION 2 (row 5b-2341) - a beam running into a member Revit will not cope it by,
+      together with a beam that copes
+    expect: >
+      the one that copes counted as before, and `report` naming the other pair with
+      "Revit would not cope it" or "does not read back". A pair missing from `coped` and
+      from `report` is the failure. NOT RUN
+
 second_route:
   - a 3D view at the joint, and each beam's Cope list in Modify > Cope
   - one Ctrl+Z takes the cuts back in a single step (Golden Rule 16)

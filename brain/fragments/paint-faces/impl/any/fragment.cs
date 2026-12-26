@@ -21,6 +21,9 @@
 // READ BACK: Revit is asked, face by face, whether it is painted, and only a
 // face that now reads as asked counts. A face Revit will not paint - most
 // family geometry - is counted apart, not as painted.
+//
+// VERSION 2 (row 5b-2341): Revit's reason for a face it would not paint is said,
+// and with `remove` a face that had no paint is not counted as cleared.
 
 var painted = 0;
 var elementsTouched = new List<ElementId>();
@@ -97,6 +100,8 @@ if (refusal == null)
         }
 
         var count = 0;
+        var refusedFaces = 0;
+        var reasons = new List<string>();
         GeometryElement geometry = null;
         try { geometry = element.get_Geometry(options); } catch { }
         if (geometry == null) { lines.Add(element.Id + ": no geometry to paint."); continue; }
@@ -132,13 +137,25 @@ if (refusal == null)
                     else wanted = false;
                 }
                 if (!wanted) continue;
+                if (remove)
+                {
+                    bool had = true;
+                    try { had = doc.IsPainted(element.Id, face); } catch { }
+                    if (!had) continue;
+                }
 
                 try
                 {
                     if (remove) doc.RemovePaint(element.Id, face);
                     else doc.Paint(element.Id, face, material.Id);
                 }
-                catch { notPainted++; continue; }
+                catch (Exception ex)
+                {
+                    notPainted++;
+                    refusedFaces++;
+                    if (!reasons.Contains(ex.Message)) reasons.Add(ex.Message);
+                    continue;
+                }
 
                 bool now = false;
                 try { now = doc.IsPainted(element.Id, face); } catch { }
@@ -146,6 +163,7 @@ if (refusal == null)
                 else notPainted++;
             }
         }
+        if (refusedFaces > 0) lines.Add(element.Id + ": Revit refused " + refusedFaces + " face(s) - " + string.Join(" / ", reasons));
         if (count > 0) elementsTouched.Add(element.Id);
         else lines.Add(element.Id + ": no " + which + " face " + (remove ? "had paint to take off" : "would take the paint") + ".");
     }

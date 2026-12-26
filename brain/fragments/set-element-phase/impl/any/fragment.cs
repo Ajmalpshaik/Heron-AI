@@ -1,5 +1,6 @@
 // NOT STANDALONE. Assumes `doc`, `elements`, `phaseId` and `whichPhase` are in
-// scope; leaves `changed`, `refused`, `readOnly` and `alreadySet` behind.
+// scope; leaves `changed`, `refused`, `readOnly`, `alreadySet` and `refusedWhy`
+// behind.
 //
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16) and does not open one.
 //
@@ -22,11 +23,26 @@
 // AN ELEMENT ALREADY ON THE PHASE IS COUNTED, NOT WRITTEN. Writing the same
 // value back marks the element as modified for worksharing, which shows up as
 // a change somebody else has to reconcile for no reason.
+//
+// VERSION 2 (row 5b-2341) - ONE ELEMENT REVIT WILL NOT TAKE NO LONGER ENDS THE
+// RUN, and every id in `refused` has its reason in `refusedWhy`. The phase is
+// read back, so a write Revit took and did not keep is not counted.
 
 var changed = new List<ElementId>();
 var refused = new List<ElementId>();
 var readOnly = new List<ElementId>();
 var alreadySet = new List<ElementId>();
+var refusedWhy = "";
+
+// One sentence per reason, with the ids it is about.
+var whyInOrder = new List<string>();
+var whyIds = new Dictionary<string, List<string>>();
+Action<Element, string> refuse = (element, why) =>
+{
+    refused.Add(element.Id);
+    if (!whyIds.ContainsKey(why)) { whyIds[why] = new List<string>(); whyInOrder.Add(why); }
+    whyIds[why].Add(element.Id.ToString());
+};
 
 var field = (whichPhase ?? "").Trim().ToLowerInvariant();
 
@@ -40,9 +56,13 @@ if (phase == null || (!wantCreated && !wantDemolished) || (wantCreated && wantDe
     // All of them together: the fault is in the request, not in any element,
     // and reporting each element individually sends somebody to look at the
     // elements.
+    var wrong = phase == null
+        ? "what was given as the phase is not a phase of this model, so NOTHING WAS CHANGED"
+        : "\"" + whichPhase + "\" does not say one of created or demolished, so NOTHING WAS CHANGED - "
+            + "they are opposite instructions and neither is guessed";
     foreach (var element in elements)
     {
-        if (element != null) refused.Add(element.Id);
+        if (element != null) refuse(element, wrong);
     }
 }
 else
@@ -59,13 +79,33 @@ else
 
         // No such parameter at all - a datum, an annotation, a view. Phases do
         // not apply to it, which is different from being unable to change it.
-        if (parameter == null) { refused.Add(element.Id); continue; }
+        if (parameter == null)
+        {
+            refuse(element, "it has no such phase - a grid, a level, a note or a view stands in no phase");
+            continue;
+        }
 
         if (parameter.IsReadOnly) { readOnly.Add(element.Id); continue; }
 
         if (parameter.AsElementId() == phaseId) { alreadySet.Add(element.Id); continue; }
 
-        if (parameter.Set(phaseId)) changed.Add(element.Id);
-        else refused.Add(element.Id);
+        string notTaken = null;
+        try
+        {
+            if (!parameter.Set(phaseId)) notTaken = "Revit would not take the phase and gave no reason";
+            else if (parameter.AsElementId() != phaseId) notTaken = "Revit took the phase and it does not read back";
+        }
+        catch (Exception ex) { notTaken = "Revit refused - " + ex.Message; }
+
+        if (notTaken == null) changed.Add(element.Id);
+        else refuse(element, notTaken);
     }
+}
+
+foreach (var why in whyInOrder)
+{
+    var ids = whyIds[why];
+    refusedWhy += (refusedWhy.Length == 0 ? "" : "  ||  ")
+        + ids.Count + " element(s) [" + string.Join(", ", ids.Take(10))
+        + (ids.Count > 10 ? " and " + (ids.Count - 10) + " more" : "") + "] - " + why;
 }

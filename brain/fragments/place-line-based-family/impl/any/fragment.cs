@@ -49,23 +49,36 @@ else
         doc.Regenerate();
     }
 
+    // VERSION 2 (row 5b-2341): why a line took none, said once per reason with
+    // the numbers of the lines it is about.
+    var reasons = new List<string>();
+    var linesFor = new Dictionary<string, List<int>>();
+    Action<int, string> refuse = (line, why) =>
+    {
+        failed++;
+        if (!linesFor.ContainsKey(why)) { linesFor[why] = new List<int>(); reasons.Add(why); }
+        linesFor[why].Add(line);
+    };
+
     for (var i = 0; i < curves.Count; i++)
     {
         var curve = curves[i];
-        if (curve == null) { failed++; continue; }
+        if (curve == null) { refuse(i + 1, "no line was given there"); continue; }
         try
         {
             var made = doc.Create.NewFamilyInstance(curve, symbol, level, wanted);
-            if (made == null) failed++;
+            if (made == null) refuse(i + 1, "Revit placed nothing and gave no reason");
             else placed.Add(made.Id);
         }
-        catch
+        catch (Exception notPlaced)
         {
-            failed++;
+            refuse(i + 1, "Revit refused: " + notPlaced.Message);
         }
     }
 
     findings.Add(string.Format(
         "{0} placed as {1} on '{2}', {3} line(s) could not take one",
         placed.Count, wanted, level == null ? "(no level)" : level.Name, failed));
+    foreach (var why in reasons)
+        findings.Add(string.Format("Line {0}: {1}", string.Join(", ", linesFor[why]), why));
 }
