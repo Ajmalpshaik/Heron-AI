@@ -535,7 +535,7 @@ namespace Heron.Revit.Addin
                 "Settings",
                 assemblyPath,
                 typeof(SettingsCommand).FullName);
-            settings.ToolTip = "Turn Heron's switches on or off: Changes, Admin, Publish, Ask to Keep, Ask to Delete, Companion.";
+            settings.ToolTip = "Turn Heron's switches on or off: Changes, Admin, Publish, Ask to Keep, Ask to Delete, Companion, Remember my switches.";
 
             var settingsButton = panel.AddItem(settings) as PushButton;
             if (settingsButton != null)
