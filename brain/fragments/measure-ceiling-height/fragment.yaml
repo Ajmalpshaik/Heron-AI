@@ -9,9 +9,18 @@ semantic-identity: "how much clear height there is under the ceiling in each roo
 kind: action
 domain: revit.geometry
 capability: MEASURE_CEILING_HEIGHT
-version: 4
+version: 5
 source: OFFICIAL
 risk: READ
+
+# VERSION 5 (row 5b-2361, issue #2251) - A CEILING THAT ONLY TOUCHES A ROOM IS
+# NOT ITS CEILING. Version 4 counted a ceiling whose plan box overlapped the
+# room's edge by under 0.5% in `over` and let it be `best`, so a room with no
+# ceiling of its own was given its neighbour's ceiling and height as
+# `mainCeiling` and `mainHeight`. Now such a ceiling is left out of `over`,
+# `best`, `ceilingsOver` and the count above the limit, and the room's finding
+# says it only touches that ceiling. Its `heights` and `coverage` are as version
+# 4 left them. DRAFT: the C# moved, so the proof no longer describes it (D-30).
 
 # VERSION 4 (2026-12-26) - ONE CEILING OVER SEVERAL ROOMS, AND WHAT WAS NOT READ.
 # FRAGMENT-ISSUES row 5b-2342, issue #2122: `heights` and `coverage` hold one
@@ -186,6 +195,9 @@ contract:
       # coverage under a ceiling that lies over several of the rooms, and the
       # ceilings and rooms not measured. Empty when none of these is so.
       type: IList<string>
+      # VERSION 5 (row 5b-2361). Also one sentence for each room that only
+      # touches a ceiling at its edge: it is named, and is not given that
+      # ceiling as its own.
     - name: ceilingsNotRead
       # VERSION 4. This model's ceilings Revit gives no extent, no level or no
       # height above the level for, so they were not measured. A room under one
