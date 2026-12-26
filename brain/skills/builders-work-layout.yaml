@@ -256,7 +256,7 @@ purpose: |
         the count to ask on; Revit's delete can take more (row 5b-2061).
      -> Then TRY THE DELETE AND PUT IT BACK - Revit's own count, before the
         yes (Q-105, the owner's answer of 2026-12-03): the select that found
-        them again, then DELETE_ELEMENTS (PROVEN) through revit_change with
+        them again, then DELETE_ELEMENTS (DRAFT) through revit_change with
         dry_run=true and expect_from naming that select. Revit deletes,
         Heron reads what went, and Revit puts it all back - nothing is kept
         and no box is shown. Its `deleted` count, by category in
@@ -266,7 +266,7 @@ purpose: |
         `goesTotal`, the extras by id from its `deletedWhat` - and wait for
         their yes for that one delete (Article 7).
      -> Then the select again - expect_from names the ONE call that ran
-        last - and DELETE_ELEMENTS (PROVEN) - it stops before anything goes
+        last - and DELETE_ELEMENTS (DRAFT) - it stops before anything goes
         when Revit's own count is not the one the yes named - with
         expectedCount= the dry run's `deleted` count and expect_from naming
         the select that found them - never without it, which deletes whatever

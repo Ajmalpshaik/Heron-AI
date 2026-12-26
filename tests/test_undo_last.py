@@ -211,7 +211,7 @@ def wiring():
 
     print("\n1b. a save or export that left no undo entry does not hide the change before it")
     check(re.search(r"watch\.SendsOut\s*=\s*sendsOut\s*;", run) is not None
-          and in_order(run, "using (var watch = Watch(target, name, label))",
+          and in_order(run, "using (var watch = Watch(target, name, label, modelBefore))",
                        "watch.SendsOut = sendsOut;", "watch.ReadBefore("),
           "a fragment job's runner marks its watch as a Publish job (a save, an export) "
           "before the job starts")

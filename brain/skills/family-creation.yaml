@@ -670,7 +670,7 @@ purpose: |
       and no lock or label reaches, so say that before using it.
     * Imported geometry as reference only, when necessary -> IMPORT_CAD
       (PROVEN), into a named view of the family as an underlay; it is taken
-      out again before delivery (DELETE_ELEMENTS, PROVEN, on the modeller's
+      out again before delivery (DELETE_ELEMENTS, DRAFT, on the modeller's
       yes - section 5 - tried first with dry_run=true and expect_from naming
       the read that picked it, so the yes names Revit's own count, then
       sent with expectedCount= that count, as the delete-by-id method does;
@@ -1659,7 +1659,7 @@ purpose: |
      -> In the host AND in every nested part this build changed, before
         that file is saved: a parameter the build made that drives nothing -
         DELETE_FAMILY_PARAMETERS (PROVEN); a plane or form the build made
-        and no longer uses - DELETE_ELEMENTS (PROVEN) by the ids
+        and no longer uses - DELETE_ELEMENTS (DRAFT) by the ids
         the build's own tools gave back, tried first with dry_run=true and
         expect_from naming the tool that made them, then sent with
         expectedCount= the dry run's `deleted` count (Q-105, as the

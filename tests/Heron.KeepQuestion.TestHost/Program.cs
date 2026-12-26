@@ -512,6 +512,11 @@ namespace Heron.KeepQuestion.TestHost
             Check(HeronDeleteQuestion.DeleteNote("delete-elements").Contains("\"Heron: delete-elements\"")
                   && HeronDeleteQuestion.DeleteNote("delete-elements").Contains("nothing is deleted"),
                   "Delete names its undo step, and that a different second run deletes nothing");
+            var later = HeronDeleteQuestion.DeleteNote("delete-elements", true);
+            Check(!later.Contains("nothing is deleted") && later.Contains("stopped before anything goes")
+                  && later.Contains("while it finishes") && later.Contains("stays deleted")
+                  && later.Contains("the reply names it") && later.Contains("Ctrl+Z may NOT"),
+                  "for a view, a type or a family it promises only what is true: \"" + later + "\"");
             Check(HeronDeleteQuestion.DontDeleteNote.Contains("Nothing is deleted"),
                   "Don't delete says nothing is deleted");
 
