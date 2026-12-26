@@ -226,7 +226,7 @@ def the_ceiling_wins(pc, seal):
 def switched_off(pc, seal):
     pc.revit("press:changes+,admin+", "remember:on")
     off = pc.revit("connect", "remember:off", "exists", "held", "folder", "press:publish+", "exists")
-    check(off[1] == "-" and off[2] == "no" and off[4] in ("", "(no answer)"),
+    check(off[1] == "-" and off[2] == "no" and off[4] == "",
           seal + "turning the row off removes the file at once, and leaves nothing beside it")
     check(off[3] == "changes=on admin=on publish=off askToDelete=on",
           seal + "it does not turn off what is on in this Revit")
@@ -246,14 +246,16 @@ def two_revits(pc, seal):
           and pc.revit("folder") == ["heron-switches.sealed"],
           seal + "what is left is one whole file and nothing half-made")
     pc.revit("press:admin+")
-    pc.revit("press:admin-")
-    check(pc.revit("saved") == ["Kept changes=on admin=off publish=off askToDelete=on"]
-          or pc.revit("connect", "press:admin+", "saved")[2].startswith("Kept changes=on admin=on"),
+    pc.revit("press:admin+", "press:admin-")
+    first = pc.revit("saved")[0]
+    pc.revit("press:admin+")
+    check((first, pc.revit("saved")[0]) == ("Kept changes=on admin=off publish=off askToDelete=on",
+                                            "Kept changes=on admin=on publish=off askToDelete=on"),
           seal + "the last press wins")
     writer = pc.start("connect", "many:80")
     check(pc.revit("remember:off") == ["-"], seal + "one Revit turns the row off while the other is saving")
     writer.communicate()
-    check(pc.revit("saved", "folder") == ["Nothing", ""] or pc.revit("saved")[0] == "Nothing",
+    check(pc.revit("saved") == ["Nothing"],
           seal + "and the other does not write the file back")
 
 
@@ -365,12 +367,13 @@ def what_is_said():
     window = read(os.path.join(ADDIN, "HeronSettingsWindow.cs"))
     check("Autodesk" not in window and "HeronSwitchMemory" not in window,
           "the window itself touches no Revit API and no file")
-    fixed = [s for s in re.findall(r'"([^"\n]*)"', code(commands) + code(window))
+    remember = body(commands, "internal static class HeronRemember")
+    fixed = [s for s in re.findall(r'"([^"\n]*)"', code(commands.replace(remember, "")) + code(window))
              if re.search(r"(off|on) again (every time|whenever) Revit starts|All three are off", s)]
     check(not fixed, "no sentence says a switch goes back at each start without asking the row first: %s"
           % (fixed or "none"))
-    start = body(commands, "internal static class HeronRemember")
-    check(start.count("IsOn()") >= 3 and start.count("ribbon") >= 3,
+    said = [body(remember, "internal static string %s()" % name) for name in ("StaysOn", "StaysOff", "Note")]
+    check(all("IsOn()" in one and "ribbon button" in one for one in said),
           "the sentences about the next start are asked of the row, and name the ribbon button")
 
 
