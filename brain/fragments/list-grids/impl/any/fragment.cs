@@ -1,6 +1,11 @@
 // NOT STANDALONE. Assumes `doc`, `includeLinks` and `withIntersections` are in
 // scope; leaves `elements`, `findings`, `notLinear`, `linksSearched`,
-// `linkedMatches`, `intersections` and `spacings` behind.
+// `linkedMatches`, `intersections`, `crossingsNotRead` and `spacings` behind.
+//
+// VERSION 5 (2026-12-26, row 5b-2342, issue #2122) - WHAT WAS NOT READ IS SAID.
+// Two grids whose crossing Revit would not give were left out in silence, so a
+// column grid came back one point short; they are named now. A link whose grids
+// would not read said "0 grid(s)"; it says NOT READ.
 //
 // THE SPACING BETWEEN NEIGHBOURING PARALLEL GRIDS (version 4, 2026-10-14):
 // `spacings` gives, for each set of straight grids that run the same way,
@@ -188,6 +193,7 @@ var spacings = "";
 // ---- Where the grids cross, when asked ----------------------------------------
 
 var intersections = "";
+var crossingsNotRead = new List<string>();
 if (withIntersections)
 {
     var crossings = new List<string>();
@@ -216,7 +222,7 @@ if (withIntersections)
                 for (var k = 0; k < hits.Size; k++) points.Add(hits.get_Item(k).XYZPoint);
 #endif
             }
-            catch (Exception) { continue; }
+            catch (Exception) { crossingsNotRead.Add(grids[i].Name + "/" + grids[j].Name); continue; }
             foreach (var p in points)
                 crossings.Add(grids[i].Name + "/" + grids[j].Name + " (" + Math.Round(p.X * 304.8).ToString(invariant)
                     + ", " + Math.Round(p.Y * 304.8).ToString(invariant) + ")");
@@ -224,6 +230,10 @@ if (withIntersections)
     intersections = string.Join(" | ", crossings.Take(500));
     findings.Add(crossings.Count + " grid intersection(s) within the grids' drawn extents"
         + (crossings.Count > 500 ? ", the first 500 listed" : "") + ", in millimetres.");
+    if (crossingsNotRead.Count > 0)
+        findings.Add(crossingsNotRead.Count + " pair(s) of grids would NOT say where they cross, so a crossing "
+            + "may be missing: " + string.Join(", ", crossingsNotRead.Take(50))
+            + (crossingsNotRead.Count > 50 ? " and " + (crossingsNotRead.Count - 50) + " more" : "") + ".");
 }
 
 // ---- D-59: which links, only when asked for --------------------------------
@@ -233,6 +243,8 @@ var linkedMatches = new List<string>();
 var linkedTotal = 0;
 var nestedLinks = 0;
 var linkBlocked = "";
+var linksRefused = 0;
+var nestedNotRead = 0;
 
 // One entry per link FILE, keyed by link type - a file placed twice is one
 // model placed twice, and counting placements would report a job with four
@@ -257,7 +269,7 @@ if (includeLinks)
         // LOADED IS ESTABLISHED BY ASKING FOR THE DOCUMENT, never by a status.
         Document linked = null;
         try { linked = instance.GetLinkDocument(); }
-        catch (Exception) { linked = null; }
+        catch (Exception) { linksRefused++; continue; }
         if (linked == null) continue;
 
         linkTypes.Add(typeId);
@@ -269,7 +281,7 @@ if (includeLinks)
             nestedLinks += new FilteredElementCollector(linked)
                 .OfClass(typeof(RevitLinkInstance)).GetElementCount();
         }
-        catch (Exception) { }
+        catch (Exception) { nestedNotRead++; }
     }
 }
 
@@ -290,12 +302,13 @@ for (var i = 0; i < linkDocs.Count; i++)
     catch (Exception) { turn = null; }
 
     var linkGrids = new List<Grid>();
+    var gridsRefused = false;
     try
     {
         foreach (var grid in new FilteredElementCollector(linked).OfClass(typeof(Grid)).Cast<Grid>())
             if (grid != null) linkGrids.Add(grid);
     }
-    catch (Exception) { }
+    catch (Exception) { gridsRefused = true; }
 
     // The same letters-then-number order as the host list, computed from the
     // name each time - the host's lookup is keyed by id, and ids are not
@@ -322,8 +335,12 @@ for (var i = 0; i < linkDocs.Count; i++)
 
     linksSearched++;
     linkedTotal += linkGrids.Count;
-    linkedMatches.Add(string.Format("{0}: {1} grid(s){2}", linked.Title, linkGrids.Count,
-        anglesDiffer ? " - its placements are turned DIFFERENTLY; directions use the first" : ""));
+    linkedMatches.Add(string.Format("{0}: {1}{2}{3}", linked.Title,
+        gridsRefused
+            ? "its grids were NOT ALL READ - Revit stopped giving them after " + linkGrids.Count + ", so there may be more"
+            : linkGrids.Count + " grid(s)",
+        anglesDiffer ? " - its placements are turned DIFFERENTLY; directions use the first" : "",
+        turn == null ? " - Revit would not say how it is placed, so directions are the link's own" : ""));
 
     foreach (var grid in linkGrids)
     {
@@ -351,7 +368,9 @@ if (!includeLinks)
 else if (linkBlocked.Length > 0)
     linkedMatches.Insert(0, linkBlocked);
 else if (linksSearched == 0)
-    linkedMatches.Insert(0, "Links asked for, NONE loaded - host only");
+    linkedMatches.Insert(0, linksRefused > 0
+        ? "Links asked for, NONE read - host only"
+        : "Links asked for, NONE loaded - host only");
 else
     linkedMatches.Insert(0, string.Format("{0} link(s) read: {1} grid(s), NOT in the list above",
         linksSearched, linkedTotal));
@@ -359,6 +378,12 @@ else
 if (includeLinks && nestedLinks > 0)
     linkedMatches.Add(string.Format("{0} link placement(s) nested inside those links were NOT "
         + "read", nestedLinks));
+if (linksRefused > 0)
+    linkedMatches.Add(string.Format("{0} link placement(s) would NOT give their model, so their grids are "
+        + "not in this answer", linksRefused));
+if (nestedNotRead > 0)
+    linkedMatches.Add(string.Format("{0} of those links would not say whether others are nested inside them",
+        nestedNotRead));
 
 if (linksSearched > 0)
     linkedMatches.Add("Linked elements are counted here, never selected - the next step would "

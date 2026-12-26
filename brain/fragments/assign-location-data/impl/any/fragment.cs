@@ -32,6 +32,11 @@
 // Every target is optional: left out, "none" (the card's word for left out) or
 // blank skips it.
 //
+// VERSION 5 (2026-12-26, row 5b-2342, issue #2122): what was not asked is said.
+// An element with no position was passed over in silence - no output named it;
+// a link whose rooms would not read counted as "0 asked"; and a room whose
+// extent Revit refused was called unplaced. What is written has not changed.
+//
 // A TARGET NAME TWO PARAMETERS SHARE IS NOT FILLED. A shared or project
 // parameter can be bound beside a built-in one of the same name, and a lookup
 // by name then returns one of them - "determined at random", in Autodesk's own
@@ -112,9 +117,15 @@ if (string.Equals(levelTarget, "none", StringComparison.OrdinalIgnoreCase)) leve
 
 // The levels that are STOREYS in one document - Building Story ticked - so a
 // "ceiling" or slab level between two floors does not cut a storey short. A
-// document with none ticked (or none Revit can read) gives every level, and the
-// short storey is then the honest failure: named, never written to another
-// floor. REPORT_LEVEL_ELEVATIONS reads the same tick.
+// document with none ticked gives every level, and the short storey is then the
+// honest failure: named, never written to another floor. REPORT_LEVEL_ELEVATIONS
+// reads the same tick.
+//
+// VERSION 5: ALL OF THEM OR NONE. One level or one tick Revit will not give, and
+// the storey below it would run on to the level after - an element of the floor
+// above would be written the room below. With none, no storey top is known, so
+// only what is INSIDE a container is written, and `refused` says so.
+var levelsNotRead = new List<string>();
 Func<Document, List<Level>> storeyLevelsIn = (inDoc) =>
 {
     var every = new List<Level>();
@@ -124,12 +135,15 @@ Func<Document, List<Level>> storeyLevelsIn = (inDoc) =>
         foreach (var level in new FilteredElementCollector(inDoc).OfClass(typeof(Level)).Cast<Level>())
         {
             every.Add(level);
-            Parameter flag = null;
-            try { flag = level.get_Parameter(BuiltInParameter.LEVEL_IS_BUILDING_STORY); } catch (Exception) { flag = null; }
+            var flag = level.get_Parameter(BuiltInParameter.LEVEL_IS_BUILDING_STORY);
             if (flag != null && flag.HasValue && flag.AsInteger() == 1) storeys.Add(level);
         }
     }
-    catch (Exception) { }
+    catch (Exception)
+    {
+        levelsNotRead.Add(inDoc.Title);
+        return new List<Level>();
+    }
     return storeys.Count > 0 ? storeys : every;
 };
 
@@ -160,6 +174,8 @@ var spatialStorey = new List<Tuple<double, string>>();   // height to the next s
 var spatialTo = new List<Transform>();      // null: this model's own
 var spatialFrom = new List<string>();       // "": this model's own
 var skippedContainers = 0;
+var containersNotRead = 0;    // version 5: refused, not unplaced
+var noPosition = new List<ElementId>();
 var hostLevels = storeyLevelsIn(doc);
 foreach (var element in new FilteredElementCollector(doc)
     .OfCategory(wantedCategory).WhereElementIsNotElementType())
@@ -167,7 +183,7 @@ foreach (var element in new FilteredElementCollector(doc)
     var container = element as SpatialElement;
     if (container == null) continue;
     BoundingBoxXYZ box = null;
-    try { box = container.get_BoundingBox(null); } catch (Exception) { box = null; }
+    try { box = container.get_BoundingBox(null); } catch (Exception) { containersNotRead++; continue; }
     if (box == null || container.Area <= 0.0) { skippedContainers++; continue; }
     spatial.Add(container);
     spatialBox.Add(box);
@@ -181,6 +197,8 @@ var linksSearched = 0;
 var linkedMatches = new List<string>();
 var nestedLinks = 0;
 var linkedSkipped = 0;
+var linksRefused = 0;
+var nestedNotRead = 0;
 if (includeLinks)
 {
     // One entry per link FILE, keyed by link type - a file placed twice is one
@@ -200,7 +218,7 @@ if (includeLinks)
 
         Document linked = null;
         try { linked = instance.GetLinkDocument(); }
-        catch (Exception) { linked = null; }
+        catch (Exception) { linksRefused++; continue; }
         if (linked == null) continue;
 
         linkTypes.Add(typeId);
@@ -212,7 +230,7 @@ if (includeLinks)
             nestedLinks += new FilteredElementCollector(linked)
                 .OfClass(typeof(RevitLinkInstance)).GetElementCount();
         }
-        catch (Exception) { }
+        catch (Exception) { nestedNotRead++; }
     }
 
     for (var i = 0; i < linkDocs.Count; i++)
@@ -222,6 +240,9 @@ if (includeLinks)
         var inLink = new List<SpatialElement>();
         var inLinkBox = new List<BoundingBoxXYZ>();
         var inLinkStorey = new List<Tuple<double, string>>();
+        var linkStopped = false;
+        var inLinkNotRead = 0;
+        var placementsNotRead = 0;
         try
         {
             foreach (var element in new FilteredElementCollector(linked)
@@ -230,21 +251,21 @@ if (includeLinks)
                 var container = element as SpatialElement;
                 if (container == null) continue;
                 BoundingBoxXYZ box = null;
-                try { box = container.get_BoundingBox(null); } catch (Exception) { box = null; }
+                try { box = container.get_BoundingBox(null); } catch (Exception) { inLinkNotRead++; continue; }
                 if (box == null || container.Area <= 0.0) { linkedSkipped++; continue; }
                 inLink.Add(container);
                 inLinkBox.Add(box);
                 inLinkStorey.Add(storeyOf(container, linkLevels));
             }
         }
-        catch (Exception) { }
+        catch (Exception) { linkStopped = true; }
 
         foreach (var placement in linkPlacements[i])
         {
             Transform toLink = null;
             try { toLink = placement.GetTotalTransform().Inverse; }
             catch (Exception) { toLink = null; }
-            if (toLink == null) continue;
+            if (toLink == null) { placementsNotRead++; continue; }
 
             for (var c = 0; c < inLink.Count; c++)
             {
@@ -257,8 +278,13 @@ if (includeLinks)
         }
 
         linksSearched++;
-        linkedMatches.Add(string.Format("{0}: {1} placed and enclosed {2}(s) asked", linked.Title,
-            inLink.Count, label));
+        linkedMatches.Add(string.Format("{0}: {1} placed and enclosed {2}(s) asked{3}{4}{5}", linked.Title,
+            inLink.Count, label,
+            linkStopped ? " - Revit STOPPED giving them, so others in it were NOT asked" : "",
+            inLinkNotRead > 0 ? string.Format("; {0} would not give their extent and were NOT asked",
+                inLinkNotRead) : "",
+            placementsNotRead > 0 ? string.Format("; {0} placement(s) of the link would not say where they are "
+                + "and were NOT asked", placementsNotRead) : ""));
     }
 }
 
@@ -368,7 +394,7 @@ else
             try { own = element.get_BoundingBox(null); } catch (Exception) { own = null; }
             if (own != null) point = (own.Min + own.Max) / 2.0;
         }
-        if (point == null) continue;
+        if (point == null) { noPosition.Add(element.Id); continue; }
 
         // Every container is asked - in plan, then in height - in its own
         // document. None is taken just for being first. The host's and the
@@ -436,8 +462,9 @@ else
                 }
                 else if (spatialStorey[i].Item1 < 0)
                 {
-                    why = "that " + label.ToLower() + " has no storey level above its own, so the top of its storey "
-                        + "is not known";
+                    why = "that " + label.ToLower() + (levelsNotRead.Count > 0
+                        ? "'s storey levels may not have been read" : " has no storey level above its own")
+                        + ", so the top of its storey is not known";
                     rank = 2;
                 }
                 else if (local.Z >= Math.Max(baseZ + spatialStorey[i].Item1, box.Max.Z) - tolerance)
@@ -597,6 +624,13 @@ if (containerWithoutValue > 0)
     refused.Add(string.Format("{0} value(s) were not written because the {1} the element sits in has "
         + "no name or no number - the field was left as it was", containerWithoutValue, label));
 }
+if (noPosition.Count > 0)
+{
+    refused.Add(string.Format("{0} element(s) have no position Revit gives - no point and no extent - so "
+        + "nothing was written on them, not even the level: {1}{2}", noPosition.Count,
+        string.Join(", ", noPosition.Take(20).Select(id => id.ToString())),
+        noPosition.Count > 20 ? " and " + (noPosition.Count - 20) + " more" : ""));
+}
 if (noRoomFound.Count > 0)
 {
     refused.Add(string.Format("{0} element(s) were given no {1} and were not written - {2} of them sit "
@@ -638,6 +672,17 @@ if (skippedContainers > 0)
     refused.Add(string.Format("{0} {1}(S) in this model are UNPLACED or UNENCLOSED and were not asked",
         skippedContainers, label));
 }
+if (levelsNotRead.Count > 0)
+{
+    refused.Add(string.Format("Revit would NOT give every level of {0}, so where its storeys end is not known. "
+        + "Only elements INSIDE one of its {1}S were given it; one in the ceiling void above was NOT written",
+        string.Join(", ", levelsNotRead.ToArray()), label));
+}
+if (containersNotRead > 0)
+{
+    refused.Add(string.Format("{0} {1}(S) in this model would NOT give their extent and were not asked - an "
+        + "element in one of them reads as in no {1}", containersNotRead, label));
+}
 if (hostOverLink > 0)
 {
     refused.Add(string.Format("{0} element(s) sit in one of this model's own {1}S AND in a linked one - "
@@ -648,7 +693,9 @@ if (hostOverLink > 0)
 if (!includeLinks)
     linkedMatches.Insert(0, "Host model only - links not read");
 else if (linksSearched == 0)
-    linkedMatches.Insert(0, "Links asked for, NONE loaded - host only");
+    linkedMatches.Insert(0, linksRefused > 0
+        ? "Links asked for, NONE read - host only"
+        : "Links asked for, NONE loaded - host only");
 else
     linkedMatches.Insert(0, string.Format("{0} link(s) read: {1} element(s) found in a linked {2}, {3} in "
         + "one of this model's own", linksSearched, landedInLink, label, landedInHost));
@@ -660,6 +707,12 @@ if (linkedSkipped > 0)
 if (includeLinks && nestedLinks > 0)
     linkedMatches.Add(string.Format("{0} link placement(s) nested inside those links were NOT read",
         nestedLinks));
+if (linksRefused > 0)
+    linkedMatches.Add(string.Format("{0} link placement(s) would NOT give their model, so no {1} in them was "
+        + "asked", linksRefused, label));
+if (nestedNotRead > 0)
+    linkedMatches.Add(string.Format("{0} of those links would not say whether others are nested inside them",
+        nestedNotRead));
 if (linksSearched > 0)
     linkedMatches.Add("Linked rooms and spaces are only READ - every element written is this model's own");
 

@@ -28,7 +28,40 @@ positive:
       "link placement(s) are in this model but Revit gives no link type"
       sentence
 
+  # VERSION 4 (2026-12-26, row 5b-2342). NOT RUN in Revit.
+  - given: >
+      (version 4) Revit 2026.3 or later, a project with one Revit link and one
+      Navisworks file linked as a coordination model
+    expect: >
+      the Revit link as before; coordinationModels "1 placed" with its name and
+      id, and a finding naming it as not a Revit link. Not in `elements`.
+      Version 3 listed the Revit link and said nothing of the other
+
 negative:
+  # VERSION 4 (2026-12-26, row 5b-2342). NOT RUN in Revit.
+  - given: >
+      (version 4) the same kind of project on Revit 2024, which has a Navisworks
+      model linked but no way to list it
+    expect: >
+      coordinationModels "NOT READ - this Revit gives no way to list them", and
+      one short finding that says so and names Manage Links. NEVER "none"
+
+  # VERSION 4 (2026-12-26, row 5b-2342). NOT RUN in Revit.
+  - given: (version 4) a project with no Revit link at all on Revit 2024
+    expect: >
+      coordinationModels "NOT READ - this Revit gives no way to list them", still
+      never "none", and the same one short finding - a Navisworks file may be
+      the only thing linked, and an empty list alone would hide it
+
+  # VERSION 4 (2026-12-26, row 5b-2342). NOT RUN in Revit.
+  - given: (version 4) Revit 2026.3 or later, a project with no coordination model
+    expect: coordinationModels "none", and no finding about them
+
+  # VERSION 4 (2026-12-26, row 5b-2342). NOT RUN in Revit.
+  - given: (version 4) Revit 2026.3 or later refuses the list of coordination models
+    expect: >
+      coordinationModels "NOT READ - Revit refused:" with Revit's own words, and
+      the Revit links still listed in full
   # VERSION 2 - the settings are READ, never set.
   - given: >
       the same copy after a run, with one link type's Room Bounding turned

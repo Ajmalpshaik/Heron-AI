@@ -9,6 +9,14 @@ positive:
   - given: the same L after SET_WALL_JOIN_TYPE with joinType butt
     expect: the same corner reading Butt - the read shows the write worked
 
+  # VERSION 2 (2026-12-26, row 5b-2342). NOT RUN in Revit.
+  - given: >
+      (version 2) two half-circle walls that close a ring, so they meet at BOTH
+      ends, one corner a miter and the other a butt, both selected
+    expect: >
+      TWO rows, one reading Miter and one Butt, and "2 corner(s) read". Version 1
+      gave one row and left the second corner out
+
 negative:
   - given: >
       THE FIRST CASE TO RUN. A single free-standing wall touching nothing,
@@ -22,6 +30,10 @@ negative:
 
   - given: no elements
     expect: a finding asking for the walls at the corner, and nothing else
+
+  # VERSION 2 (2026-12-26, row 5b-2342). NOT RUN in Revit.
+  - given: (version 2) a plain L of two walls, both selected
+    expect: still ONE row for the corner, never one from each wall
 
 second_route: >
   Revit itself: Modify > Wall Joins on the same corner - the Options Bar shows

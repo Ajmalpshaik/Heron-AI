@@ -38,7 +38,38 @@ positive:
       rooms' upper limit to Level 2 (SET_ROOM_LIMITS) and ask again: both in
       mainHeight at 2600, limitBelowCeiling and findings EMPTY
 
+  # VERSION 4 (2026-12-26, row 5b-2342). NOT RUN in Revit.
+  - given: >
+      (version 4) one ceiling drawn over three rooms whose floors differ - bases
+      at 0, 100 and 200 mm - its underside 2700 mm above the level
+    expect: >
+      mainHeight 2700, 2600 and 2500 mm, and ONE finding naming the ceiling with
+      all three rooms, each with its own height and coverage. `heights` holds
+      the last room's figure, and the finding says so. Version 3 said nothing
+
 negative:
+  # VERSION 4 (2026-12-26, row 5b-2342). NOT RUN in Revit.
+  - given: >
+      (version 4) a ceiling Revit gives no level or no height above the level
+      for - an in-place ceiling is the first to try
+    expect: >
+      its id in ceilingsNotRead and a finding that says NOT MEASURED and that
+      this is normal for an in-place or family ceiling; no entry in heights.
+      Version 3 measured it at its level, a height nobody drew
+
+  - given: >
+      (version 4) two rooms side by side with one ceiling over the first, whose
+      edge only touches the second
+    expect: >
+      no finding that the ceiling lies over both, and heights and coverage are
+      the first room's, whichever room is asked last
+
+  # VERSION 4 (2026-12-26, row 5b-2342). NOT RUN in Revit.
+  - given: (version 4) an unplaced room among the rooms asked about
+    expect: >
+      its id in noCeiling AND in roomsWithoutExtent, and a finding saying it was
+      not measured - never told apart from a room with no ceiling by guesswork
+
   # CORRECTED 2026-11-11 (row 5b-1128). This case said "the ceiling still
   # found ... Nothing here uses the room solid". Measured 2026-10-18, Revit
   # 2020: it is NOT found - the plan-overlap test stops at the top of the

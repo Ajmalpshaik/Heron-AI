@@ -204,7 +204,7 @@ purpose: |
   connectors towards the pipes. A loadable old one's record already says
   which way it ran - skip this stage unless they ask.
   1. Find them.
-     -> SELECT_IN_REGION (PROVEN) round each old bounding box, grown a
+     -> SELECT_IN_REGION (DRAFT) round each old bounding box, grown a
         little, with categories= Walls, then again with Pipes (exact=false is
         a box test, exact=true touches the solid - neither means "wholly
         inside"); then REPORT_BOUNDING_BOX (PROVEN) on what came back.
@@ -291,7 +291,7 @@ purpose: |
        wall's face has its own Z out of the face, so its facing can point up -
        compare the direction along the face, its hand, not the facing alone.
      * An add-in too old to take typed ids refuses the digits: then select the
-       unit by a spot ONLY IT occupies - SELECT_IN_REGION (PROVEN) on a small
+       unit by a spot ONLY IT occupies - SELECT_IN_REGION (DRAFT) on a small
        box inside it that nothing else touches - and use
        expect_from="select-in-region where minMm=<that box>" instead.
      -> For equipment, REPORT_CONNECTORS (DRAFT) on it says which way its
@@ -361,7 +361,7 @@ purpose: |
      * 0 missing, 0 different, 0 they did not choose - or the job is not
        done. What belongs to the element itself - its id, family, type -
        differs by nature.
-     -> COMPARE_ELEMENTS (PROVEN) on one old and one new unit (one region
+     -> COMPARE_ELEMENTS (DRAFT) on one old and one new unit (one region
         round both selects the pair) is a first look only: it compares by
         name, so two parameters sharing a name can hide a difference.
   3. Look at them.
@@ -444,13 +444,13 @@ purpose: |
      -> DELETE_ELEMENTS' own `deleted`, set against the list named: anything
         gone that the question did not name is said at once - Revit's Undo
         still brings it back.
-     -> For in-place equipment, Stage 3's SELECT_IN_REGION (PROVEN) and
+     -> For in-place equipment, Stage 3's SELECT_IN_REGION (DRAFT) and
         REPORT_BOUNDING_BOX (PROVEN) again: the same walls and pipes, in the
         same places.
 
   STAGE 11 - CHECK THE PROJECT, AND SAVE ONLY WHEN ASKED
   1. Warnings the swap caused.
-     -> READ_MODEL_WARNINGS (PROVEN), as family-creation Stage 12 item 10:
+     -> READ_MODEL_WARNINGS (DRAFT), as family-creation Stage 12 item 10:
         grouped by message, with the elements that cause each - a duplicate
         Mark, an element off its host.
   2. Save - only when the modeller asks; never Synchronize with Central,

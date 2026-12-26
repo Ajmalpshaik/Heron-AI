@@ -112,7 +112,7 @@ purpose: |
   STAGE 1 - WHAT CAN COME BACK - READ, NOTHING CHANGED
   1. Read, for those elements, which of the parameters asked for can come
      back from this file.
-     -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN) for a category, or the
+     -> FILTER_ELEMENTS_BY_CATEGORY (DRAFT) for a category, or the
         selection; then REPORT_PARAMETER_INVENTORY (PROVEN) on those
         elements, with sampleOnly false, includeTypeParameters true,
         fullRecord true and parameterFilter the words of the parameters

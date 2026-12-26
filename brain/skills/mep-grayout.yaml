@@ -115,7 +115,7 @@ purpose: |
   STAGE 4 - VERIFY
   4. Find what is in the view, to check nothing of the services was greyed
      and nothing of the background left out.
-     -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN), with inViewOnly the view.
+     -> FILTER_ELEMENTS_BY_CATEGORY (DRAFT), with inViewOnly the view.
   5. Look at it.
      -> revit_view_image of the view, and LOOK: the background grey, the
         services strong, insulation quiet, no rebar. With a link, its walls

@@ -47,6 +47,14 @@
 // the solid itself. The box test cannot turn a box, so for a ROTATED link it
 // tests the box around the turned volume: looser than the host's own box test,
 // and the answer says so when it happens.
+//
+// VERSION 3 (2026-12-26, issue #2194) - THE EXACT TEST LOOKS NEARBY FIRST. The
+// solid test opens the geometry of every element it is given, so a 500 mm box
+// asked of a whole linked model took over ten seconds. Each exact test now
+// takes only the elements whose box reaches the volume - the box around its
+// turned corners, for a link - and asks the solid of those. An element's box
+// holds all its geometry, so the answer is the same. A link Revit would not
+// open or look inside is said, not counted as one that is not loaded.
 
 const double MillimetresPerFoot = 304.8;
 
@@ -61,6 +69,14 @@ var linkedMatches = new List<string>();
 var linkedTotal = 0;
 var nestedLinks = 0;
 var linkBlocked = "";
+var linksRefused = 0;
+var nestedNotRead = 0;
+
+// A hair outside the volume, so an element only touching a face still reaches
+// the solid test. In feet; under a third of a millimetre.
+const double Near = 0.001;
+Func<XYZ, XYZ, BoundingBoxIntersectsFilter> reaching = (from, to) => new BoundingBoxIntersectsFilter(
+    new Outline(from - new XYZ(Near, Near, Near), to + new XYZ(Near, Near, Near)));
 
 // One entry per link FILE, keyed by link type - a file placed twice is one
 // model placed twice, and counting placements would report a job with four
@@ -85,7 +101,7 @@ if (includeLinks)
         // LOADED IS ESTABLISHED BY ASKING FOR THE DOCUMENT, never by a status.
         Document linked = null;
         try { linked = instance.GetLinkDocument(); }
-        catch (Exception) { linked = null; }
+        catch (Exception) { linksRefused++; continue; }
         if (linked == null) continue;
 
         linkTypes.Add(typeId);
@@ -97,7 +113,7 @@ if (includeLinks)
             nestedLinks += new FilteredElementCollector(linked)
                 .OfClass(typeof(RevitLinkInstance)).GetElementCount();
         }
-        catch (Exception) { }
+        catch (Exception) { nestedNotRead++; }
     }
 }
 
@@ -158,7 +174,8 @@ else
                 var loops = new List<CurveLoop> { CurveLoop.Create(profile) };
                 var box = GeometryCreationUtilities.CreateExtrusionGeometry(loops, XYZ.BasisZ, dz);
 
-                collector = collector.WherePasses(new ElementIntersectsSolidFilter(box));
+                collector = collector.WherePasses(reaching(low, high))
+                    .WherePasses(new ElementIntersectsSolidFilter(box));
                 regionSolid = box;
             }
             catch (Exception ex)
@@ -233,27 +250,28 @@ else
                             linkedCollector = linkedCollector.WherePasses(
                                 new ElementMulticategoryFilter(categories));
 
+                        // The eight corners, moved, and the box around them.
+                        var lowIn = new XYZ(double.MaxValue, double.MaxValue, double.MaxValue);
+                        var highIn = new XYZ(double.MinValue, double.MinValue, double.MinValue);
+                        foreach (var x in new[] { low.X, high.X })
+                        foreach (var y in new[] { low.Y, high.Y })
+                        foreach (var z in new[] { low.Z, high.Z })
+                        {
+                            var moved = toLink.OfPoint(new XYZ(x, y, z));
+                            lowIn = new XYZ(Math.Min(lowIn.X, moved.X), Math.Min(lowIn.Y, moved.Y),
+                                Math.Min(lowIn.Z, moved.Z));
+                            highIn = new XYZ(Math.Max(highIn.X, moved.X), Math.Max(highIn.Y, moved.Y),
+                                Math.Max(highIn.Z, moved.Z));
+                        }
+
                         if (exact)
                         {
-                            linkedCollector = linkedCollector.WherePasses(new ElementIntersectsSolidFilter(
-                                SolidUtils.CreateTransformed(regionSolid, toLink)));
+                            linkedCollector = linkedCollector.WherePasses(reaching(lowIn, highIn))
+                                .WherePasses(new ElementIntersectsSolidFilter(
+                                    SolidUtils.CreateTransformed(regionSolid, toLink)));
                         }
                         else
                         {
-                            // The eight corners, moved, and the box around them.
-                            var lowIn = new XYZ(double.MaxValue, double.MaxValue, double.MaxValue);
-                            var highIn = new XYZ(double.MinValue, double.MinValue, double.MinValue);
-                            foreach (var x in new[] { low.X, high.X })
-                            foreach (var y in new[] { low.Y, high.Y })
-                            foreach (var z in new[] { low.Z, high.Z })
-                            {
-                                var moved = toLink.OfPoint(new XYZ(x, y, z));
-                                lowIn = new XYZ(Math.Min(lowIn.X, moved.X), Math.Min(lowIn.Y, moved.Y),
-                                    Math.Min(lowIn.Z, moved.Z));
-                                highIn = new XYZ(Math.Max(highIn.X, moved.X), Math.Max(highIn.Y, moved.Y),
-                                    Math.Max(highIn.Z, moved.Z));
-                            }
-
                             if (Math.Abs(toLink.BasisX.X - 1.0) > 1e-9) turned = true;
 
                             linkedCollector = linkedCollector.WherePasses(
@@ -290,7 +308,9 @@ if (!includeLinks)
 else if (linkBlocked.Length > 0)
     linkedMatches.Insert(0, linkBlocked);
 else if (linksSearched == 0)
-    linkedMatches.Insert(0, "Links asked for, NONE loaded - host only");
+    linkedMatches.Insert(0, linksRefused > 0
+        ? "Links asked for, NONE read - host only"
+        : "Links asked for, NONE loaded - host only");
 else
     linkedMatches.Insert(0, string.Format("{0} link(s) read: {1} match(es), NOT selected",
         linksSearched, linkedTotal));
@@ -298,6 +318,12 @@ else
 if (includeLinks && nestedLinks > 0)
     linkedMatches.Add(string.Format("{0} link placement(s) nested inside those links were NOT "
         + "read", nestedLinks));
+if (linksRefused > 0)
+    linkedMatches.Add(string.Format("{0} link placement(s) would NOT give their model, so nothing in them "
+        + "was tested - an empty answer is not \"nothing there\"", linksRefused));
+if (nestedNotRead > 0)
+    linkedMatches.Add(string.Format("{0} of those links would not say whether others are nested inside them",
+        nestedNotRead));
 
 if (linksSearched > 0)
     linkedMatches.Add("Linked elements are counted here, never selected - the next step would "

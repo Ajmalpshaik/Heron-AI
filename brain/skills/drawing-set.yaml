@@ -127,7 +127,7 @@ purpose: |
      -> CREATE_PLAN_VIEW (DRAFT), through revit_change; or View > Plan Views
         by hand, then step 2 on that plan alone, so it matches the others.
   4. THE CROP, one plan and one elevation at a time.
-     -> SELECT_IN_REGION (PROVEN) with categories=Walls over the box that
+     -> SELECT_IN_REGION (DRAFT) with categories=Walls over the box that
         holds that level's walls - for an elevation, the walls of the face it
         looks at - then
      -> SET_VIEW_CROP (DRAFT) on that view with marginMm, expect_from
@@ -136,7 +136,7 @@ purpose: |
 
   STAGE 2 - TAGS AND DIMENSIONS
   5. ROOM TAGS, one level at a time.
-     -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN) with category=Rooms and that
+     -> FILTER_ELEMENTS_BY_CATEGORY (DRAFT) with category=Rooms and that
         levelId, then
      -> TAG_ELEMENTS_IN_VIEW (PROVEN) in that level's plan with tagTypeId
         the room tag type named ("Room Tag With Area"), expect_from naming
@@ -148,7 +148,7 @@ purpose: |
      -> LOAD_FAMILY (PROVEN) from the path the modeller gives, in the
         library of the release in use. Heron never picks the file.
   7. DOOR TAGS, one level at a time.
-     -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN) with category=Doors and that
+     -> FILTER_ELEMENTS_BY_CATEGORY (DRAFT) with category=Doors and that
         levelId, then
      -> TAG_ELEMENTS_IN_VIEW (PROVEN) in that level's plan with
         tagTypeHintId the door tag type, tagTypeId=none, leader=none,
@@ -175,7 +175,7 @@ purpose: |
        structural or electrical link, tagged in this model's plans - is the
        same tool with the link first: "grid C | link MODEL face ID bottom |
        link MODEL face ID top", MODEL the linked model's name as
-       -> LIST_LINKED_MODELS (PROVEN) gives it, or the placed link's id
+       -> LIST_LINKED_MODELS (DRAFT) gives it, or the placed link's id
           when the model is linked twice.
      * Look at each plan afterwards (Stage 5): on the first set one wall's
        strings ran through three room tags, and taking a string away is a
@@ -210,7 +210,7 @@ purpose: |
   STAGE 5 - VERIFY - THE CHECK IS THE PROOF
   12. THE CHECK. The calls not failing is not the proof that the set is
       there; this is.
-      -> READ_MODEL_WARNINGS (PROVEN) for anything the set added.
+      -> READ_MODEL_WARNINGS (DRAFT) for anything the set added.
       * revit_sheets for every sheet with the views on it, and none empty.
       * revit_view_image of each sheet, and LOOK: the views inside the title
         block, nothing over the title block's text, tags and dimension

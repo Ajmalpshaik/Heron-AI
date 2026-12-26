@@ -5,8 +5,17 @@
 // `nearMisses`, `examined`, `inModel`, `showing` and `findings` in scope for
 // whatever is composed after it.
 //
+// VERSION 8 (2026-12-26, row 5b-2342, issue #2122) - A READ REVIT REFUSED IS
+// NOT "NONE". A link whose elements would not read answered 0, one whose
+// category list would not read was said to lack the category, and one that
+// would not open was counted as not loaded. Here, a category list that stopped
+// part way answered "no category is called that", and an element that would not
+// say its level was handed on as one with no level. Each is said now, in
+// `findings` for this model and in `linkedMatches` for a link, and an element
+// whose level is not known is no longer in the `withoutLevel` answer.
+//
 // VERSION 7 (2026-11-16) - ONLY WHAT THIS SECTION CUTS (row 5b-1736, issue
-// #854 item g, villa 2 on Revit 2024). `inViewOnly` on a section is every
+// #854 item g, a house model on Revit 2024). `inViewOnly` on a section is every
 // element the section shows - beyond the cut as well as cut - so tagging "the
 // elements this section cuts" meant finding them by hand. `cutByView` true,
 // with `inViewOnly` naming a section or detail view, keeps only the elements
@@ -330,7 +339,7 @@ if (levelGiven)
     askedLevel = doc.GetElement(levelId) as Level;
     if (askedLevel == null)
         throw new InvalidOperationException("levelId " + levelId + " is not a level in "
-            + doc.Title + ", so NOTHING was read. LIST_LEVELS gives the levels by name.");
+            + doc.Title + ", so NOTHING was read. REPORT_LEVEL_ELEVATIONS gives the levels by name.");
 }
 
 // categoryName: matched against EVERY category the document holds, imported
@@ -338,6 +347,7 @@ if (levelGiven)
 // matching reads nothing and gathers the near misses.
 var nearMisses = new List<string>();
 Category namedCategory = null;
+var namesNotRead = false;    // version 8: the list stopped, or one gave no name
 if (byName.Length > 0)
 {
     var everyName = new List<string>();
@@ -347,7 +357,7 @@ if (byName.Length > 0)
         {
             if (held == null) continue;
             string heldName = "";
-            try { heldName = held.Name ?? ""; } catch (Exception) { }
+            try { heldName = held.Name ?? ""; } catch (Exception) { namesNotRead = true; }
             if (heldName.Length == 0) continue;
             everyName.Add(heldName);
             if (namedCategory == null
@@ -355,7 +365,7 @@ if (byName.Length > 0)
                 namedCategory = held;
         }
     }
-    catch (Exception) { }
+    catch (Exception) { namesNotRead = true; }
 
     if (namedCategory == null)
     {
@@ -409,6 +419,7 @@ var everyCategory = namedCategory == null && wanted.Count == 0 && !nameMissed;
 // LEVEL's own "correct and useless". With a category named nothing changes -
 // the category is the bound, as before.
 var modelOnly = withoutLevel && everyCategory;
+var kindsRefused = 0;     // version 8: would not say what kind of thing they are
 Func<Element, bool> isModelElement = e =>
 {
     if (e == null || e is View || e is Material || e is ElementType || e is ProjectInfo)
@@ -419,10 +430,13 @@ Func<Element, bool> isModelElement = e =>
         var c = e.Category;
         return c != null && c.CategoryType == CategoryType.Model;
     }
-    catch (Exception) { return false; }
+    catch (Exception) { kindsRefused++; return false; }
 };
 var resolvedTo = nameMissed
-    ? "NO CATEGORY in " + doc.Title + " is called \"" + byName + "\", so nothing was read"
+    ? (namesNotRead
+        ? "Revit would NOT give every category of " + doc.Title + ", so whether one is called \"" + byName
+          + "\" is NOT KNOWN, and nothing was read"
+        : "NO CATEGORY in " + doc.Title + " is called \"" + byName + "\", so nothing was read")
       + (nearMisses.Count > 0 ? " - the nearest names are in nearMisses" : " - and no name is near it")
     : everyCategory
         ? (withoutLevel ? "every MODEL category - none was named (withoutLevel, version 6)"
@@ -500,11 +514,13 @@ if (modelOnly)
 // How many were looked at, so a small answer can be told from a small scan.
 var examined = matching.Count;
 
-// The level lookup can meet an element that will not say - read as no level.
+// The level lookup can meet an element that will not say. Null then (version
+// 8), which is not the same answer as InvalidElementId, "on no level".
+var levelsRefused = 0;
 Func<Element, ElementId> safeLevelOf = e =>
 {
     try { return levelOf(e); }
-    catch (Exception) { return ElementId.InvalidElementId; }
+    catch (Exception) { levelsRefused++; return null; }
 };
 
 var unresolvedLevel = 0;
@@ -517,13 +533,14 @@ foreach (var e in matching)
     {
         // SELECT_WITHOUT_LEVEL's answer: the ones whose level cannot be found,
         // handed on rather than only counted.
-        if (safeLevelOf(e) != ElementId.InvalidElementId) continue;
+        var at = safeLevelOf(e);
+        if (at == null || at != ElementId.InvalidElementId) continue;
         unresolvedLevel++;
     }
     else if (levelGiven)
     {
         var at = safeLevelOf(e);
-        if (at == ElementId.InvalidElementId) { unresolvedLevel++; continue; }
+        if (at == null || at == ElementId.InvalidElementId) { unresolvedLevel++; continue; }
         if (at != levelId) continue;
     }
 
@@ -560,6 +577,15 @@ else
             + "no level at all", found, examined, askedLevel.Name, scope, unresolvedLevel));
     else
         findings.Add(string.Format("{0} element(s){1}", found, scope));
+
+    // VERSION 8.
+    if (levelsRefused > 0)
+        findings.Add(string.Format("{0} element(s) would NOT say which level they are on{1}", levelsRefused,
+            withoutLevel ? " and are NOT in this answer - that is not the same as having none"
+                         : ", and are counted above with those that carry none"));
+    if (kindsRefused > 0)
+        findings.Add(string.Format("{0} element(s) would NOT say what kind of element they are, and were not "
+            + "looked at", kindsRefused));
 
     if (levelGiven && everyCategory)
         findings.Add("This walked the whole model. A category list bounds it, and is cheaper by "
@@ -598,6 +624,9 @@ var linkedMatches = new List<string>();
 var linkedTotal = 0;
 var nestedLinks = 0;
 var linkBlocked = "";
+var linksRefused = 0;       // version 8, and the next
+var nestedNotRead = 0;
+var linksNotAllRead = 0;
 
 // One entry per link FILE, keyed by link type - a file placed twice is one
 // model placed twice, and counting placements would report a job with four
@@ -622,7 +651,7 @@ if (includeLinks)
         // LOADED IS ESTABLISHED BY ASKING FOR THE DOCUMENT, never by a status.
         Document linked = null;
         try { linked = instance.GetLinkDocument(); }
-        catch (Exception) { linked = null; }
+        catch (Exception) { linksRefused++; continue; }
         if (linked == null) continue;
 
         linkTypes.Add(typeId);
@@ -634,7 +663,7 @@ if (includeLinks)
             nestedLinks += new FilteredElementCollector(linked)
                 .OfClass(typeof(RevitLinkInstance)).GetElementCount();
         }
-        catch (Exception) { }
+        catch (Exception) { nestedNotRead++; }
     }
 }
 
@@ -692,6 +721,11 @@ else
         // nothing there. The name is what both documents share.
         Func<FilteredElementCollector, FilteredElementCollector> ofWantedHere = ofWanted;
         var linkLacksName = false;
+        // VERSION 8: what this link would not give, for its line below.
+        var linkNamesNotRead = false;
+        var linkStopped = false;
+        var levelsRefusedBefore = levelsRefused;
+        var kindsRefusedBefore = kindsRefused;
         if (namedCategory != null)
         {
             Category linkedCategory = null;
@@ -701,7 +735,7 @@ else
                 {
                     if (held == null) continue;
                     string heldName = "";
-                    try { heldName = held.Name ?? ""; } catch (Exception) { }
+                    try { heldName = held.Name ?? ""; } catch (Exception) { linkNamesNotRead = true; }
                     if (string.Equals(heldName, namedCategory.Name, StringComparison.OrdinalIgnoreCase))
                     {
                         linkedCategory = held;
@@ -709,7 +743,7 @@ else
                     }
                 }
             }
-            catch (Exception) { }
+            catch (Exception) { linkNamesNotRead = true; }
             if (linkedCategory == null) linkLacksName = true;
             else
             {
@@ -730,7 +764,7 @@ else
                              .WhereElementIsNotElementType())
                     if (e != null) linkedElements.Add(e);
             }
-            catch (Exception) { }
+            catch (Exception) { linkStopped = true; }
         }
         else
         {
@@ -765,11 +799,13 @@ else
             if (withoutLevel)
             {
                 // SELECT_WITHOUT_LEVEL's count, per link: the same lookup.
-                if (safeLevelOf(e) != ElementId.InvalidElementId) continue;
+                var at = safeLevelOf(e);
+                if (at == null || at != ElementId.InvalidElementId) continue;
             }
             else if (hostLevelName != null)
             {
                 var at = safeLevelOf(e);
+                if (at == null) continue;
                 if (at == ElementId.InvalidElementId) { linkUnresolved++; continue; }
 
                 var linkedLevel = linked.GetElement(at) as Level;
@@ -789,8 +825,26 @@ else
         if (wanted.Count > 1)
             foreach (var entry in linkByCategory) parts.Add(entry.Key + " " + entry.Value);
 
+        // VERSION 8: NOT READ, never 0 and never "no category of that name".
+        var notGiven = new List<string>();
+        if (linkStopped) notGiven.Add("Revit STOPPED giving its elements, so this is NOT all of them");
+        if (levelsRefused > levelsRefusedBefore)
+            notGiven.Add((levelsRefused - levelsRefusedBefore) + " would NOT say which level they are on and are "
+                + "not counted");
+        if (kindsRefused > kindsRefusedBefore)
+            notGiven.Add((kindsRefused - kindsRefusedBefore) + " would NOT say what kind of element they are and "
+                + "were not looked at");
+
         linksSearched++;
         linkedTotal += linkMatched;
+        if (linkLacksName && linkNamesNotRead)
+        {
+            linksNotAllRead++;
+            linkedMatches.Add(linked.Title + ": NOT READ - Revit would not give every category of this link, so "
+                + "whether it holds '" + namedCategory.Name + "' is not known");
+            continue;
+        }
+        if (notGiven.Count > 0 || unreadPlacements > 0) linksNotAllRead++;
         linkedMatches.Add(string.Format("{0}: {1}{2}{3}{4}{5}", linked.Title, linkMatched,
             linkLacksName ? " (no category of that name in this link)"
             : withoutLevel ? string.Format(" of {0} have no level", linkedElements.Count)
@@ -800,7 +854,7 @@ else
             unreadPlacements > 0
                 ? string.Format(" ({0} placement(s) could not be read through this view)",
                     unreadPlacements)
-                : ""));
+                : "") + (notGiven.Count > 0 ? " - " + string.Join("; ", notGiven.ToArray()) : ""));
     }
 }
 
@@ -811,14 +865,23 @@ if (!includeLinks)
 else if (linkBlocked.Length > 0)
     linkedMatches.Insert(0, linkBlocked);
 else if (linksSearched == 0)
-    linkedMatches.Insert(0, "Links asked for, NONE loaded - host only");
+    linkedMatches.Insert(0, linksRefused > 0
+        ? "Links asked for, NONE read - host only"
+        : "Links asked for, NONE loaded - host only");
 else
-    linkedMatches.Insert(0, string.Format("{0} link(s) read: {1} match(es), NOT selected",
-        linksSearched, linkedTotal));
+    linkedMatches.Insert(0, string.Format("{0} link(s) read: {1} match(es), NOT selected{2}",
+        linksSearched, linkedTotal, linksNotAllRead == 0 ? ""
+            : string.Format(" - {0} of them NOT read in full, so there may be more", linksNotAllRead)));
 
 if (includeLinks && nestedLinks > 0)
     linkedMatches.Add(string.Format("{0} link placement(s) nested inside those links were NOT "
         + "read", nestedLinks));
+if (linksRefused > 0)
+    linkedMatches.Add(string.Format("{0} link placement(s) would NOT give their model, so what they hold is "
+        + "not in this answer", linksRefused));
+if (nestedNotRead > 0)
+    linkedMatches.Add(string.Format("{0} of those links would not say whether others are nested inside them",
+        nestedNotRead));
 
 if (linksSearched > 0)
     linkedMatches.Add("Linked elements are counted here, never selected - the next step would "
