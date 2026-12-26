@@ -2,8 +2,8 @@
 
 **For an office's IT, not for a modeller.** Heron's **Changes**, **Admin** and **Publish** switches are
 off whenever Revit starts and turned on by a click in Heron's Settings window in Revit
-([D-166](../../docs/decisions/D-166.md)). A modeller who turned on *Remember my switches* there gets them back as he left
-them at his press of the Heron button ([D-253](../../docs/decisions/D-253.md), Proposed). Above them sits a ceiling only an administrator can set:
+([D-166](../../docs/decisions/D-166.md)). A modeller gets them back as he left them at his press of the Heron button
+([D-253](../../docs/decisions/D-253.md), [D-254](../../docs/decisions/D-254.md), both Proposed). Above them sits a ceiling only an administrator can set:
 `HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Heron`, DWORDs `AllowChanges`, `AllowAdmin`, `AllowPublish` - read by
 `HeronMachinePolicy` in [`HeronApplication.cs`](../../revit/Heron.Revit.Addin/HeronApplication.cs).
 These two files let IT set that ceiling from Group Policy or Intune, as it sets everything else.

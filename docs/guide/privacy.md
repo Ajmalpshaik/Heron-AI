@@ -46,7 +46,7 @@ Only **Setup** goes online, and only while it installs or updates:
 | Folder | What is in it | Roams with a roaming profile? |
 |---|---|---|
 | `%APPDATA%\Heron` | The add-in's settings and its **audit trail** of what was done | **Yes** - Windows copies `%APPDATA%` between PCs on a domain with roaming profiles |
-| `%LOCALAPPDATA%\Heron` | Throwaway state: which Revit is running, the live status the Companion page reads | No |
+| `%LOCALAPPDATA%\Heron` | Throwaway state: which Revit is running, the live status the Companion page reads. Also, from your first press of Changes, Admin, Publish or Ask to Delete in Settings, one small file that says how you left those four. Windows seals it for your user; it holds nothing about a model ([D-254](../decisions/D-254.md), Proposed) | No |
 | `%TEMP%\Heron` | The short-lived files a chat leaves for Revit to read, such as the Companion page's address | No |
 | `%USERPROFILE%\.heron` | The Python side's data: the knowledge store, saved commands, checklists, the brain's own audit, and any tool made or fixed on this PC (`local-tools`) | No |
 
