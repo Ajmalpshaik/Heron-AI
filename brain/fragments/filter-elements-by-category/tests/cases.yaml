@@ -170,7 +170,29 @@ positive:
       `elements`, and a finding beginning "Only what '<section>' CUTS". The
       same call without cutByView finds 3
 
+  # VERSION 8 (2026-12-26, row 5b-2342). NOT RUN in Revit.
+  - given: (version 8) category Doors, includeLinks true, every link loaded and readable
+    expect: >
+      the same elements, the same count per link and the same first line as
+      version 7 - no line says anything was not read
+
 negative:
+  # VERSION 8 (2026-12-26, row 5b-2342). NOT RUN in Revit.
+  - given: >
+      (version 8) categoryName "Doors", includeLinks true, and a link whose
+      category list or whose elements Revit stops giving
+    expect: >
+      that link's line says NOT READ, or that Revit STOPPED and this is not all
+      of them, and the first line says one was not read in full. Version 7 said
+      "no category of that name in this link", or 0
+  - given: (version 8) a categoryName no category has, in a model that gives its whole list
+    expect: >
+      resolvedTo "NO CATEGORY in ... is called ..." as before - NOT KNOWN is said
+      only when the list could not be read to its end
+  - given: (version 8) withoutLevel true, and an element that will not say its level
+    expect: >
+      it is NOT in `elements`, and a finding counts it. Version 7 handed it on
+      as one with no level
   # VERSION 7.
   - given: the same section, categories=Walls, Doors, cutByView=true, after the section line is moved clear of every wall and door
     expect: found 0 - a section that cuts nothing hands on nothing, however much it shows beyond
