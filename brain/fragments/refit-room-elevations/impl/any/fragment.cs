@@ -20,7 +20,10 @@
 // where Revit allows it and each refusal is named.
 //
 // READ BACK: each view's crop is read again after a regeneration and compared
-// with what was asked.
+// with what was asked. SO IS THE FAR CLIP, since version 3 (2026-12-26, row
+// 5b-2341, issue #2121): version 2 printed the far clip it had asked for,
+// whether or not it was set - a view whose far clip Revit keeps read-only was
+// told it had the new one.
 //
 // THE MARKER IS FOUND THROUGH A FLOOR PLAN (rows 5b-1843 and 5b-1859). An
 // elevation marker has no box of its own: get_BoundingBox(null) was null for
@@ -140,10 +143,16 @@ foreach (var element in new FilteredElementCollector(doc).OfClass(typeof(Elevati
             view.CropBox = fitted;
 
             var far = view.get_Parameter(BuiltInParameter.VIEWER_BOUND_OFFSET_FAR);
-            if (far != null && !far.IsReadOnly && deepest > 0) far.Set(deepest + margin);
+            var farAsked = far != null && !far.IsReadOnly && deepest > 0;
+            if (farAsked) far.Set(deepest + margin);
 
             doc.Regenerate();
             var now = view.CropBox;
+            var farNow = far == null ? "none on this view" : Math.Round(far.AsDouble() * MmPerFoot) + " mm";
+            var farText = !farAsked ? "far clip NOT SET (" + (far == null ? "the view has none"
+                    : far.IsReadOnly ? "Revit keeps it read-only here" : "the room is not in front of the view") + "), it is " + farNow
+                : Math.Abs(far.AsDouble() - deepest - margin) * MmPerFoot < 1 ? "far clip " + farNow
+                : "far clip asked " + Math.Round((deepest + margin) * MmPerFoot) + " mm and reads back " + farNow;
             var width = (now.Max.X - now.Min.X) * MmPerFoot;
             var height = (now.Max.Y - now.Min.Y) * MmPerFoot;
             var askedWidth = (fitted.Max.X - fitted.Min.X) * MmPerFoot;
@@ -152,8 +161,7 @@ foreach (var element in new FilteredElementCollector(doc).OfClass(typeof(Elevati
             {
                 refitted++;
                 refittedViews.Add(view.Id);
-                lines.Add(label + ": crop " + Math.Round(width) + " x " + Math.Round(height) + " mm, far clip "
-                    + Math.Round((deepest + margin) * MmPerFoot) + " mm");
+                lines.Add(label + ": crop " + Math.Round(width) + " x " + Math.Round(height) + " mm, " + farText);
             }
             else lines.Add(label + ": asked " + Math.Round(askedWidth) + " x " + Math.Round(askedHeight)
                 + " mm and the crop reads back " + Math.Round(width) + " x " + Math.Round(height) + " mm");

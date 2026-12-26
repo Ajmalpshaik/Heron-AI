@@ -2,6 +2,12 @@
 // `viewTypeName` are in scope; leaves `marker`, `created`, `note` and
 // `refused` behind.
 //
+// VERSION 4 (2026-12-26, row 5b-2341, issue #2121) - NO MARKER IS LEFT WITH
+// NOTHING ON IT. Asked for no elevations, version 3 placed the marker and left
+// it empty; and when Revit refused every slot the empty marker stayed too. None
+// asked is refused before anything is placed, and the marker and its views are
+// made in one SubTransaction, taken back when not one view was made.
+//
 // VERSION 3 (2026-12-04, row 5b-2169, issue #1771) - TWO THINGS THE CARD
 // NEVER ASKED. On Revit 2024 (Snowdon Towers, L2) a point outside every
 // room made an elevation all the same, and the first Elevation view type
@@ -73,6 +79,10 @@ else if (planView == null || !(planView is ViewPlan))
     refused.Add("the marker has to go in a PLAN view - a floor plan or a ceiling plan. The elevations "
         + "inherit its phase, which is why it is asked for rather than guessed");
 }
+else if (slotCount < 1)
+{
+    refused.Add(string.Format("{0} elevations asked for, so nothing was made - give how many, 1 or more", slotCount));
+}
 else if (planView.IsTemplate)
 {
     refused.Add(string.Format("'{0}' is a view TEMPLATE, not a plan anything can be placed in", planView.Name));
@@ -121,6 +131,8 @@ else if (insideOf == null)
 else
 {
     ElevationMarker created_marker = null;
+    var making = new SubTransaction(doc);
+    making.Start();
     try
     {
         created_marker = ElevationMarker.CreateElevationMarker(doc, elevationType.Id, origin, scale);
@@ -141,10 +153,6 @@ else
                 + "comes from the view type '{2}' - this project's Elevation view types: {3}; name another "
                 + "with viewTypeName", wanted, maximum, elevationType.Name, typeNames));
             wanted = maximum;
-        }
-        if (wanted < 1)
-        {
-            refused.Add("no elevations asked for - the marker was placed and left empty");
         }
 
         for (var index = 0; index < wanted; index++)
@@ -172,6 +180,16 @@ else
                 + "the marker and the views follow. In the {1}, view type '{2}'", created.Count,
                 insideOf, elevationType.Name);
         }
+    }
+
+    // VERSION 4: an empty marker is not kept.
+    if (created.Count > 0) making.Commit();
+    else
+    {
+        making.RollBack();
+        if (created_marker != null)
+            refused.Add("not one elevation could be made, so the marker was taken back too. Nothing was made");
+        marker = null;
     }
 }
 }

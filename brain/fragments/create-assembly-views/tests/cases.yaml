@@ -41,6 +41,13 @@ negative:
       the other views still made and the count showing fewer. One refused
       orientation must not lose the drawing set
 
+  - given: >
+      VERSION 2 (row 5b-2341). withPartList true on an assembly Revit will not
+      make a part list for
+    expect: >
+      the other views made, and `findings` naming the assembly, "the part list"
+      and Revit's own reason. Version 1 only showed a smaller count
+
 second_route:
   - >
     open the project browser and look under the assembly - the views live there

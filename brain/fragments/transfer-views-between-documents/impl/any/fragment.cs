@@ -29,6 +29,13 @@
 // Version 1 took the LAST open project whose title contained the text, without
 // a word when several did, and a loaded link was taken like any open project.
 
+// VERSION 3 (2026-12-26, row 5b-2341, issue #2121) - NO EMPTY VIEW IS LEFT
+// BEHIND. A legend or drafting view whose contents Revit refused stayed here as
+// a shell with the right name and nothing drawn in it, and one whose contents
+// could not be READ was counted as copied. Each view is copied in a
+// SubTransaction of its own now; without its contents it is taken back, and
+// `clashed` says which of the two happened, in Revit's words.
+
 var copied = new List<string>();
 var clashed = new List<string>();
 var weakened = new List<string>();
@@ -124,6 +131,8 @@ else
         try { name = view.Name ?? ""; } catch { }
 
         ICollection<ElementId> arrived = null;
+        var moving = new SubTransaction(doc);
+        moving.Start();
         try
         {
             var one = new List<ElementId>();
@@ -134,11 +143,12 @@ else
         {
             // Nearly always a duplicate type name, which cannot be resolved
             // from inside a fragment.
+            moving.RollBack();
             clashed.Add(name);
             continue;
         }
 
-        if (arrived == null || arrived.Count == 0) { clashed.Add(name); continue; }
+        if (arrived == null || arrived.Count == 0) { moving.RollBack(); clashed.Add(name); continue; }
 
         // The contents, for the kinds that HAVE drawn content. Without this
         // second copy the view arrives empty and the transfer looks done.
@@ -154,7 +164,12 @@ else
                                  .WhereElementIsNotElementType())
                         if (owned != null && owned.Id != view.Id) contents.Add(owned.Id);
                 }
-                catch { }
+                catch (Exception ex)
+                {
+                    moving.RollBack();
+                    clashed.Add(name + " (its contents could not be read, so no empty view was left: " + ex.Message + ")");
+                    continue;
+                }
 
                 if (contents.Count > 0)
                 {
@@ -163,10 +178,17 @@ else
                         ElementTransformUtils.CopyElements(
                             view, contents, landed, Transform.Identity, options);
                     }
-                    catch { clashed.Add(name + " (shell copied, contents refused)"); continue; }
+                    catch (Exception ex)
+                    {
+                        moving.RollBack();
+                        clashed.Add(name + " (its contents were refused, so no empty view was left: " + ex.Message + ")");
+                        continue;
+                    }
                 }
             }
         }
+
+        moving.Commit();
 
         // A VIEW TEMPLATE'S VALUE IS THE FILTERS IT CARRIES, and they are
         // separate elements. A template copied into a project that does not

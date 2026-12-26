@@ -77,6 +77,14 @@ negative:
   - given: point "here", or anchor "middle left"
     expect: refused naming the word; nothing imported
 
+  - given: >
+      VERSION 2 (row 5b-2341). a run that answers "NOTHING WAS IMPORTED" for any
+      reason
+    expect: >
+      Manage Images and the view hold nothing new. Version 1 could say it with
+      the image placed, when reading it back failed. No ordinary file is known
+      to do this: if none can be made, say NOT RUN
+
   - given: any run at all
     expect: >
       NO TRANSACTION OPENED HERE, AND NOTHING DELETED. Golden Rule 16 - undo
