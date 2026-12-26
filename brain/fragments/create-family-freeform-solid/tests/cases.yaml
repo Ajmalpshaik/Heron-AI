@@ -38,7 +38,33 @@ positive:
       34.337 L, twisted - which is why a round section starts level with the
       one before it
 
+  # VERSION 3 (5b-2339) - small arcs version 2 refused as "not an arc".
+  - given: >
+      VERSION 3. kind "sweep", profiles "0,0; arc 0.4,0.4 0.8,0; arc 0.4,-0.4
+      0,0" - two semicircles of radius 0.4 mm - path "0,0,0; 0,0,50", solid true
+    expect: >
+      ONE form 0.8 mm across and 50 mm tall, volume about 25.1 mm3 - or, if
+      Revit will not make a solid that small, the call failed with Revit's own
+      words and nothing kept. Never "that is not an arc"
+
+  - given: >
+      VERSION 3. kind "sweep", profiles "circle 0,0 0.3", path "0,0,0; 50,0,0;
+      arc 50.42,0,0.18 50.6,0,0.6; 50.6,0,50", solid true - a bend of radius
+      0.6 mm, its three points closer together than Revit's shortest curve
+    expect: >
+      ONE bent form - or Revit's own words and nothing kept. Never "shorter than
+      Revit's shortest line" for the arc, which is about 0.94 mm long
+
 negative:
+  # VERSION 3 (5b-2339) - what is still refused, for Revit's own reasons.
+  - given: >
+      VERSION 3. kind "sweep", profiles "circle 0,0 5", path "0,0,0; 100,0,0; arc
+      100.2,0,0.2 100.4,0,0; 200,0,0" - an arc 0.63 mm long - then the same with
+      "arc 105,0,0 110,0,0"
+    expect: >
+      both refused, nothing built - the first "shorter than Revit's shortest
+      curve", the second "its three points are in a line"
+
   - given: >
       kind "sweep", profiles "circle 0,0 20", path "spline 0,0,0; 1000,1000,0;
       1000,0,0; 0,1000,0" - a path that crosses itself

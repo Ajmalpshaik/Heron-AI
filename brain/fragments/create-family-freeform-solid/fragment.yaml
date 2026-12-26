@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-FAM-012
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -18,7 +18,17 @@ capability: CREATE_FAMILY_FREEFORM_SOLID
 # PROVEN (the proof block below, kept as the record of what it proved); its
 # implementation's fingerprint moved, so it is DRAFT until NEEDS-CHECKING
 # Group QP is run (D-30).
-version: 2
+#
+# VERSION 3 (2026-12-26, FRAGMENT-ISSUES 5b-2339, issue #2120) - A SMALL ARC IS
+# AN ARC, and back to DRAFT. An arc with any two of its three points closer than
+# Revit's shortest curve (0.78 mm) was refused as "not an arc", in a loop and in
+# a sweep's path, though Revit draws it - a semicircle of radius 0.4 mm is 1.26
+# mm long. An arc is now refused only for what Revit refuses it for, the rule
+# CREATE_FAMILY_FORMS has had since its version 7: shorter than the shortest
+# curve, two of its points in one place, or its three points in a line. The area
+# under which a loop "encloses no area" went down with it, so a loop of two such
+# semicircles is not refused after all. Nothing version 2 built is refused now.
+version: 3
 source: OFFICIAL
 risk: MODIFY
 
@@ -123,6 +133,13 @@ contract:
       type: string
     - name: findings
       type: IList<string>
+
+proof-held: >
+  the proof below is version 2's and is kept as the record. Version 3 takes a
+  small arc Revit would draw, in a loop and in a sweep's path, so its C# moved.
+  It is DRAFT until a loop and a path with an arc of 0.4 mm radius are run in
+  Revit, with an arc too short refused - FRAGMENT-ISSUES row 5b-2339, issue
+  #2120 (D-30).
 
 proof:
   date: '2026-11-26'
