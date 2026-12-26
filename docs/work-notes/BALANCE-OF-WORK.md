@@ -7,7 +7,7 @@
 
 # The balance of work
 
-> **GENERATED 2026-12-26 22:48 by `python tools/balance-of-work.py --write`.**
+> **GENERATED 2026-12-26 23:24 by `python tools/balance-of-work.py --write`.**
 > **If that stamp is not today, this page is history and not a work list.** Every figure
 > below was read back out of the tool that owns it, and each row names the command that
 > derives it. Nothing here is typed by hand, so where this page and a register disagree,
@@ -31,12 +31,12 @@ business here. When every row does, delete the file and the tool with it.
 | 3 | **Agents left to build** | **0** of **252** | `python tools/agent-count.py` |
 | 3b | — and **deferred by a decision**, which is neither left nor done | **2** | `python tools/agent-count.py` |
 | 4 | **Agent proofs drafted but unsigned** | **0** | `ls brain/agent-proof-drafts/*.yaml` |
-| 5 | **Proving-register rows still open** | **3225** of **4268** | `python tools/owner-queue.py` |
-| 6 | **Heron's own defects still open** | **4** of **1804** | `python tools/open-defects.py` |
+| 5 | **Proving-register rows still open** | **3226** of **4269** | `python tools/owner-queue.py` |
+| 6 | **Heron's own defects still open** | **4** of **1818** | `python tools/open-defects.py` |
 | 7 | **Questions unanswered** | **29** | `python tools/check-docs.py` |
 | 8 | **Proposals awaiting the owner** | **11** of **37** | `python tools/owner-queue.py` |
 | 9 | **Signatures gone stale — proved, then the code moved under them** | **99** | `python tools/check-signatures.py` |
-| 10 | **Everything waiting on the owner personally**, in every register `owner-queue.py` reads | **3293** | `python tools/owner-queue.py` |
+| 10 | **Everything waiting on the owner personally**, in every register `owner-queue.py` reads | **3294** | `python tools/owner-queue.py` |
 
 > **ROWS 1a TO 1c ARE ABOUT THIS CHECKOUT, NOT ABOUT THE PROJECT.** They count what has never
 > been run *here*, and `brain/proof-drafts/runs/` is gitignored, so every worktree starts almost
@@ -87,7 +87,6 @@ and the reason is the second column — read it before deleting one.
 | `plans/windows-setup-2026-11-16.md` | Active - built 2026-11-16, and the releases from v0.2.0 carry the Setup, unsigned |
 | `plans/claude-code-plugin-2026-11-27.md` | Yes on 2026-11-28 ([D-210](../decisions/D-210.md)); part 1 built - `tools/build-plugin.py` and its folder; published on the `plugin-release` branch as 0.4.0 (2026-12-01) and 0.5.0 (2026-12-04) |
 | `handover/repair-round-2026-12-26.md` | Active |
-| `plans/draft-proving-2026-12-15.md` | Overtaken in part; kept until its lines have a home |
 
 ---
 

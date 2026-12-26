@@ -7,8 +7,8 @@
 # docs/needs-checking/group-jp.md is the whole plan; this file is its JP11 (the
 # positive) and JP14 (the negative), both rolled back.
 #
-#     python tools/batch-prove.py tools/jobs/set-curtain-wall-mullions-curtain-system-2026-10-29.yaml --dry-run
-#     python tools/batch-prove.py tools/jobs/set-curtain-wall-mullions-curtain-system-2026-10-29.yaml --session <pid>
+#     python tools/batch-prove.py tools/jobs/archive/set-curtain-wall-mullions-curtain-system-2026-10-29.yaml --dry-run
+#     python tools/batch-prove.py tools/jobs/archive/set-curtain-wall-mullions-curtain-system-2026-10-29.yaml --session <pid>
 #
 # THE MODEL is Group JP's rig (JP0) - read
 # set-curtain-wall-grid-curtain-system-2026-10-29.yaml's header for it: the
@@ -26,7 +26,7 @@
 # aimed at "Curtain Wall: Storefront", the curtain WALL type version 1 was
 # proved on - which has no Grid 1 Mullions - refused in version 1's own words.
 #
-# RUN tools/jobs/set-curtain-wall-mullions-wall-type-2026-10-29.yaml (JP10)
+# RUN tools/jobs/archive/set-curtain-wall-mullions-wall-type-2026-10-29.yaml (JP10)
 # FIRST when both are run: a batch keeps one run record per fragment, and this
 # one's is the record the signature (JP19) is drafted from.
 

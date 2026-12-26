@@ -11,7 +11,7 @@
 
 **Tracked as GitHub issue [#976](https://github.com/Ajmalpshaik/Heron-AI/issues/976) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
-**Card names, checked 2026-12-09 (A6, a cloud audit, no Revit):** BP3 names `create-family-revolution` (now `CREATE_FAMILY_FORMS`), and BP1 and BP2 run `link-family-form-parameter` (now `LINK_FAMILY_PARAMETER`, `forms=`; its job file `tools/jobs/link-family-form-parameter-2026-10-20.yaml` is retired and a dry run refuses it) - each old card is DEPRECATED, merged on 2026-11-01 (its `deprecated:` block names the card that took it). The checks below are still owed, run through the card that took the job.
+**Card names, checked 2026-12-09 (A6, a cloud audit, no Revit):** BP3 names `create-family-revolution` (now `CREATE_FAMILY_FORMS`), and BP1 and BP2 run `link-family-form-parameter` (now `LINK_FAMILY_PARAMETER`, `forms=`; its job file `tools/jobs/archive/link-family-form-parameter-2026-10-20.yaml` is retired and a dry run refuses it) - each old card is DEPRECATED, merged on 2026-11-01 (its `deprecated:` block names the card that took it). The checks below are still owed, run through the card that took the job.
 
 **The owner's PC, Revit 2024 first, then 2020.** Two new tools, added the same day as Groups BL to BO,
 because the `family-creation` skill's own NOT YET line named Is Reference, and a part that some types
@@ -42,7 +42,7 @@ gave them. **Neither tool has met a model**, and both are `DRAFT`. The proof pla
 
 **Re-proof of version 2, 2026-10-20 (Revit 2020, the owner's laptop).** BP1's two legs ran again on the
 owner's own family `TRG_Duct Accessory_Electric Duct Heater` (2,032 elements), both rolled back -
-[`tools/jobs/link-family-form-parameter-2026-10-20.yaml`](../../tools/jobs/link-family-form-parameter-2026-10-20.yaml):
+[`tools/jobs/archive/link-family-form-parameter-2026-10-20.yaml`](../../tools/jobs/archive/link-family-form-parameter-2026-10-20.yaml):
 a clearance box's Visible linked to the instance Yes/No `Show Clearance Zones` (`changed` 1), and the
 same box given `Heater Width L`, a length, refused naming both kinds (`changed` 0). Signed Ajmal PS,
 PROVEN. **Still not run in Revit:** version 2's nested-part link, BP2 and BP3; this run is BP1 of BP6 (Revit 2020).

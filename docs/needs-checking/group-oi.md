@@ -125,6 +125,13 @@ of the 13 GB limit.
 | report-structural-settings | Never empty: [Group MF](group-mf.md) MF2 read NEG NOT EMPTY on 2026-11-14, and its tracking negative (MF5) needs two ADMIN cards |
 | place-column-rebar, set-mep-justification, create-extrusion-roof, run-systems-analysis, measure-available-fall, measure-distance, describe-blank-parameters, show-analysis-heatmap, place-span-direction-symbols, create-property-line, create-arc-length-dimension, create-radial-dimension, run-heating-cooling-loads | An open row (5b-1644, 5b-1397/1409, 5b-1648, 5b-1460), an input shape no job can type, a contract `accept` cannot judge, or a `revit:` list without 2024 |
 
+**What two of the cards above wait on, noted 2026-12-26** (moved here from a work note retired that day; nothing was
+run). `repoint-view-reference`: the second section view and the reference's ids - the blanks in
+[`tools/jobs/draft-night-z-fill-in-2026-12-03.yaml`](../../tools/jobs/draft-night-z-fill-in-2026-12-03.yaml).
+`show-analysis-heatmap` needs `values` (a number per element) from an earlier card, and no card hands on a result of
+that name; measured values exist under other names (`velocity` from `measure-mep-velocity`, `weights` from
+`report-duct-weight`), so it waits on the chain mapping a result to `values`, or a chat run where the AI passes them.
+
 ### Two cards that cannot come back empty, proved by tracking (D-53), later the same night
 
 `validate --write --vary`, one at a time, on `night-scratch`, rolled back; Revit 2024 at 11.55-12.26 GB.

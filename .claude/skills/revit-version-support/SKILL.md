@@ -25,6 +25,11 @@ from one source tree.
 > **Never extrapolate the table forward.** Autodesk moved the runtime at 2025 and again at 2027. A
 > release this table does not list is an error, not a guess.
 
+**When Revit 2028 is out, read the obsolete calls first.** Some cards use a Revit call Autodesk has marked
+obsolete. All of them still work through 2027, and a new release is where such a call can be gone.
+`python tools/check-fragments-compile.py` prints each card and the call
+([row 5b-2348](../../../docs/fragment-issues/row-5b-2348.md)).
+
 **The table is the BUILD target, and a running Revit 2026 can be on .NET 10.** Measured 2026-10-17 on the
 owner's laptop: Revit **2026.5** - every `*.runtimeconfig.json` in its install folder says `net10.0`, and
 the running process loaded `coreclr.dll` from `Microsoft.NETCore.App\10.0.12`. Heron's `net8.0-windows`

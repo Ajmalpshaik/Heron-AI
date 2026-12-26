@@ -7,8 +7,8 @@
 # changed the code under it. Written 2026-10-29 in a cloud session with no
 # Revit; NOT RUN.
 #
-#     python tools/batch-prove.py tools/jobs/set-curtain-wall-mullions-wall-type-2026-10-29.yaml --dry-run
-#     python tools/batch-prove.py tools/jobs/set-curtain-wall-mullions-wall-type-2026-10-29.yaml --session <pid>
+#     python tools/batch-prove.py tools/jobs/archive/set-curtain-wall-mullions-wall-type-2026-10-29.yaml --dry-run
+#     python tools/batch-prove.py tools/jobs/archive/set-curtain-wall-mullions-wall-type-2026-10-29.yaml --session <pid>
 #
 # THE SAME VALUES AS THE 2026-10-18 PROOF, word for word - the job that ran it
 # is tools/jobs/revit2020-scratch-round21-2026-10-18.yaml, on Project1 in Revit
