@@ -222,6 +222,10 @@ def readers_send_the_path():
          model(here, TEMPLATE_UID), model(there, TEMPLATE_UID)),
         ("a family, another file of the same name",
          model(family, None, title="Panel"), model(copy, None, title="Panel")),
+        ("Revit 2020 to 2023, a model of that name that was never saved",
+         model(here, TEMPLATE_UID), model(None, TEMPLATE_UID)),
+        ("a family of that name that was never saved",
+         model(family, None, title="Panel"), model(None, None, title="Panel")),
         ("Revit 2020 to 2023, the same name from another template",
          model(here, TEMPLATE_UID), model(there, UID)),
         ("Revit 2024 and later, two models of one name",
@@ -298,6 +302,53 @@ def readers_send_the_path():
           "so after a Save As by hand the answer is shown, under the new name, while a "
           "change is still aimed at the file the chat was pointed at - the add-in refuses "
           "it, that file being closed, until the modeller says 'use this model'")
+
+    print()
+    print("An empty path that was SENT is an answer - this model has no file. One not sent is not")
+    pin = DocumentPin()
+    pin.check(model(here, TEMPLATE_UID))
+    said = pin.check(model(None, TEMPLATE_UID)) or ""
+    check("DIFFERENT one with the same name" in said and "use this model" in said,
+          "a pinned file, and a model never saved of the same title: refused, and the "
+          "refusal says how the modeller moves the chat")
+    check(pin.check(dict(model(None, TEMPLATE_UID), documentPath="")) is not None,
+          "an empty text is the same answer as a null")
+    check(pin.document_path == here and pin.title == "Tower", "and the pin stays on its file")
+    older = model(None, TEMPLATE_UID)
+    del older["documentPath"]
+    check(pin.check(older) is None,
+          "an add-in that sends no documentPath has not said so, and is not guessed at")
+    pin.repin(model(None, TEMPLATE_UID))
+    check(pin.check(model(None, TEMPLATE_UID)) is None and pin.document_path is None,
+          "'use this model' moves the chat onto the model that has no file")
+    pin = DocumentPin()
+    pin.check(model(here, TEMPLATE_UID, MODEL))
+    check(pin.check(model(None, TEMPLATE_UID, MODEL, "Tower_detached")) is None,
+          "on Revit 2024 and later the model's own id still decides: a detached copy of the "
+          "pinned model passes, as it did")
+    pin = DocumentPin()
+    pin.check(model(None, TEMPLATE_UID, title="Tower_detached"))
+    check(pin.check(model(None, TEMPLATE_UID, title="Tower_detached")) is None
+          and pin.check(model(r"C:\jobs\Tower_detached.rvt", TEMPLATE_UID, title="Tower_detached")) is None,
+          "and before 2024 a chat pinned to a detached copy keeps it, saved or not")
+    pin = DocumentPin()
+    pin.check(model(here, TEMPLATE_UID))
+    other = dict(model(None, TEMPLATE_UID), save={
+        "asked": True, "kind": "saveAs", "done": True, "document": "Annexe",
+        "documentPath": r"C:\jobs\Annexe.rvt"})
+    check(pin.follow_save_as(other) is None and pin.document_path == here,
+          "nor is the pin moved off its file by a Save As of the one that had none")
+
+    # THE ADD-IN'S HALF: null must mean "no file" and nothing else, so a path
+    # Revit would not give is left out rather than sent as null.
+    for name, method in (("RevitOperations.cs", "static string Identity(Document "),
+                         ("RevitFragment.cs", "private static string Report(string name")):
+        at = texts[name].find(method)
+        body = texts[name][at:texts[name].find("\n        }", at)]
+        body = re.sub(r"(?m)//[^\n]*", "", body)
+        check(at >= 0 and re.search(r"path == null \? null\s*:\s*Json\.Str\(\"documentPath\"", body) is not None,
+              "%s leaves documentPath out when Revit would not give it, and sends null only "
+              "for a model with no file" % name)
 
     print()
     print("A Save As by hand, same name, another folder, cannot be told from another file")

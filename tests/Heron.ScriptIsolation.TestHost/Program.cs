@@ -257,6 +257,29 @@ namespace Heron.ScriptIsolation.TestHost
             // WHERE EVERYTHING LANDED.
             var heronContext = AssemblyLoadContext.All.FirstOrDefault(c => c.Name == "Heron C# compiler");
             Check(heronContext != null, "Heron's own load context exists, named \"Heron C# compiler\"");
+
+            // A SCRIPT KEPT WHOLE IS SAID ON THIS SIDE OF THE DOOR. The engine
+            // asked for its method is the one in Heron's context, so the name
+            // is changed there; the word must come back here. By reflection:
+            // on the code as it stood each check FAILS (heron-ship 2a).
+            var said = typeof(HeronScriptHost).GetMethod("KeptWhole", BindingFlags.Static | BindingFlags.Public);
+            Check(said != null, "the door hands back the word that a script was kept whole");
+            if (said != null && heronContext != null)
+            {
+                Check(said.Invoke(null, null) == null, "nothing to say on Heron's own compiler - every script above was let go");
+                var asked = heronContext.Assemblies.First(a => a.GetName().Name == HeronScriptHost.EngineAssembly)
+                    .GetType("Heron.Revit.Addin.HeronScriptEngine", true)
+                    .GetField("_executor", BindingFlags.Static | BindingFlags.NonPublic);
+                var real = asked.GetValue(null);
+                asked.SetValue(null, "NoSuchMethod");
+                var kept = HeronScriptHost.Run(HeronScriptHost.Compile("int n = 3;", options, typeof(ProbeGlobals), new List<string>()),
+                                               new ProbeGlobals { doc = new ProbeDocument { Name = "x" } });
+                asked.SetValue(null, real);
+                Check(kept.Count == 1 && Equals(kept[0].Value, 3), "a script kept whole answers the same through the door");
+                var words = said.Invoke(null, null) as string;
+                Check(words != null && words.Contains("no method named NoSuchMethod"), "and the reason crosses it: " + words);
+                Check(said.Invoke(null, null) == null, "once");
+            }
             if (heronContext != null)
             {
                 var mine = RoslynIn(heronContext);

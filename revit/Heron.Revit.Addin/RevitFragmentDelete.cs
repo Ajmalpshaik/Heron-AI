@@ -57,6 +57,9 @@ namespace Heron.Revit.Addin
     /// REVIT'S OWN ON A LINE OF ITS OWN (D-228, rows 5b-1579 and 5b-1700):
     /// its Automatic Sketch Dimensions, and a kind with no category the same
     /// run deleted and made again - still counted, still asked.
+    ///
+    /// WHAT IS PINNED IS SAID (row 5b-2359): counted, the first few named, and
+    /// marked in the id list. Nothing is refused or counted differently for it.
     /// </summary>
     internal static partial class RevitFragment
     {
@@ -283,7 +286,8 @@ namespace Heron.Revit.Addin
                 var withWhat = with.TryGetValue(id, out root) ? ListedAs(target, root) : null;
                 var listed = ListedAs(target, id);
                 rows.Add(new HeronDeleteQuestion.Going(id.ToString(), listed, withWhat,
-                    HeronDeleteQuestion.RevitsOwn(listed, IsAutomaticDimension(target, id), madeAgain)));
+                    HeronDeleteQuestion.RevitsOwn(listed, IsAutomaticDimension(target, id), madeAgain),
+                    PinnedOf(target, id)));
             }
 
             UIDocument front = null;
@@ -558,6 +562,24 @@ namespace Heron.Revit.Addin
             catch (Exception)
             {
                 return false;
+            }
+        }
+
+        /// <summary>
+        /// Is it pinned? Read after the rollback, when it is back in the model.
+        /// Null when Revit would not say - the box then says that, never a
+        /// guess. It decides nothing: see Going.Pinned (row 5b-2359).
+        /// </summary>
+        private static bool? PinnedOf(Document doc, ElementId id)
+        {
+            try
+            {
+                var element = doc.GetElement(id);
+                return element == null ? (bool?)null : element.Pinned;
+            }
+            catch (Exception)
+            {
+                return null;
             }
         }
 

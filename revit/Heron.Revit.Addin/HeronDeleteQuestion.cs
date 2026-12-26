@@ -59,6 +59,12 @@ namespace Heron.Revit.Addin
         /// <summary>How many element ids the box's "more" half lists before it counts the rest.</summary>
         public const int IdsShown = 40;
 
+        /// <summary>
+        /// How many pinned elements the box names before it counts the rest -
+        /// the number DELETE_ELEMENTS names in its own answer (row 5b-2359).
+        /// </summary>
+        public const int PinnedShown = 10;
+
         /// <summary>The category an element with none is listed under - the change report's word.</summary>
         public const string NoCategory = "(no category)";
 
@@ -142,7 +148,14 @@ namespace Heron.Revit.Addin
             /// <param name="revitsOwn">OwnAutomatic or OwnRemade when the
             /// element is Revit's own (RevitsOwn), else null.</param>
             internal Going(string id, string category, string goesWith, string revitsOwn)
+                : this(id, category, goesWith, revitsOwn, false)
             {
+            }
+
+            /// <param name="pinned">Is it pinned? Null when Revit would not say.</param>
+            internal Going(string id, string category, string goesWith, string revitsOwn, bool? pinned)
+            {
+                Pinned = pinned;
                 Id = id;
                 Category = category;
                 GoesWith = goesWith;
@@ -155,6 +168,13 @@ namespace Heron.Revit.Addin
 
             /// <summary>OwnAutomatic, OwnRemade or null - RevitsOwn's answer.</summary>
             internal string RevitsOwn { get; private set; }
+
+            /// <summary>
+            /// Pinned or not, and null when that could not be read. SAID, AND
+            /// NOTHING ELSE: a pin changes neither what goes nor how it is
+            /// counted, and refuses nothing (row 5b-2359).
+            /// </summary>
+            internal bool? Pinned { get; private set; }
         }
 
         /// <summary>
@@ -363,6 +383,8 @@ namespace Heron.Revit.Addin
                       + GoesWithCap.ToString(CultureInfo.InvariantCulture) + " go.)";
             }
 
+            text += WhatIsPinned(going);
+
             if (changed == NotCounted)
             {
                 text += "\n\nThe same change also adds " + Count(added) + ". What it only changes was "
@@ -384,6 +406,42 @@ namespace Heron.Revit.Addin
                       + "nothing, so Revit is free for the next request.";
             }
             return text;
+        }
+
+        /// <summary>
+        /// What is pinned among them, by category and id, and how many Revit
+        /// would not say it of - or "" when none is and every one was read.
+        /// Row 5b-2359, issue #2249: Revit 2020 to 2025 deletes a pinned
+        /// element with no warning, so the box is where the modeller hears it.
+        /// </summary>
+        private static string WhatIsPinned(IList<Going> going)
+        {
+            if (going == null) return "";
+            var pinned = going.Where(g => g != null && g.Pinned == true).ToList();
+            var unread = going.Where(g => g != null && g.Pinned == null).ToList();
+            return (pinned.Count == 0 ? "" : "\n\n" + OfThese(pinned.Count) + " pinned: " + FirstOf(pinned))
+                 + (unread.Count == 0 ? "" : "\n\nWhether " + OfThese(unread.Count)
+                        + " pinned could not be read: " + FirstOf(unread));
+        }
+
+        private static string OfThese(int count)
+        {
+            return count.ToString("N0", CultureInfo.InvariantCulture)
+                 + (count == 1 ? " of these is" : " of these are");
+        }
+
+        /// <summary>
+        /// The first PinnedShown of them - "Walls (id 101)" - those deleted in
+        /// their own right before what goes along, and the rest as a number.
+        /// </summary>
+        private static string FirstOf(List<Going> some)
+        {
+            var named = some.OrderBy(g => string.IsNullOrEmpty(g.GoesWith) ? 0 : 1)
+                .Take(PinnedShown).Select(g => OneNamed(g.Category, null, g.Id));
+            return string.Join(", ", named)
+                 + (some.Count <= PinnedShown ? "" : " and "
+                        + (some.Count - PinnedShown).ToString("N0", CultureInfo.InvariantCulture) + " more")
+                 + ".";
         }
 
         /// <summary>
@@ -431,11 +489,15 @@ namespace Heron.Revit.Addin
             return sentence + " Your own selection and view come back whatever you choose.";
         }
 
-        /// <summary>The box's "more" half: the element ids, the first IdsShown of them.</summary>
+        /// <summary>
+        /// The box's "more" half: the element ids, the first IdsShown of them,
+        /// each marked when it is pinned or when that could not be read.
+        /// </summary>
         public static string Ids(IList<Going> going)
         {
             if (going == null || going.Count == 0) return "";
-            var first = going.Take(IdsShown).Select(g => g.Id);
+            var first = going.Take(IdsShown).Select(g => g.Id
+                + (g.Pinned == null ? " (pin not read)" : g.Pinned.Value ? " (pinned)" : ""));
             var text = "Element ids: " + string.Join(", ", first);
             if (going.Count > IdsShown)
             {

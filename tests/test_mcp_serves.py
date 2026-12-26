@@ -3051,6 +3051,9 @@ async def exercise_change_report(module):
         warning = "NEVER SAVED: 'Panel' has no file on disk."
         check(not any(warning in said for said in (first, second, rolled)),
               "a saved model, or a rollback, is never told it was never saved")
+        # ANOTHER chat: the one above is pinned to Panel's FILE, and a Panel
+        # with no file is not that model (tests/test_document_pin.py).
+        module.pinned.forget()
         revit.reply = dict(kept, documentPath=None)
         module._BATCH = runs.Batch()
         unsaved = [await call("revit_change", asked) for _ in range(2)]

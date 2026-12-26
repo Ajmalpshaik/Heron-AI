@@ -510,6 +510,15 @@ def revits_own():
     asks = NOTE_SUITE.body_of(gate_code, "private static string AskToDelete(")
     check("HeronDeleteQuestion.RevitsOwn(listed, IsAutomaticDimension(target, id), madeAgain)" in asks,
           "each row the box lists is told whether it is Revit's own")
+    # ROW 5b-2359: what is pinned is read when the elements are back in the
+    # model, handed to the row that is shown, and decides nothing.
+    check(before(asks, "PinnedOf(target, id)", "HeronDeleteQuestion.Content("),
+          "each row carries whether its element is pinned, read after the rollback")
+    pinned = NOTE_SUITE.body_of(gate_code, "private static bool? PinnedOf(") or ""
+    check(".Pinned" in pinned and "return null;" in pinned and "return false;" not in pinned,
+          "and a pin that cannot be read is said as that, never as not pinned")
+    check(gate_code.count("PinnedOf(") == 2 and "Pinned" not in gate,
+          "nothing is refused, counted or left out for a pin")
     check("OST_WeakDims" in NOTE_SUITE.body_of(gate_code, "private static bool IsAutomaticDimension("),
           "an automatic sketch dimension is known by Revit's own category")
     check("if (!keeping) return null;" in gate and "changed.DeletedIds.Count" in gate,
