@@ -526,7 +526,8 @@ namespace Heron.Revit.Addin
         ///
         ///   - one thrown inside a catch, or in a helper a catch calls;
         ///   - one whose sentence holds anything that came from a caught
-        ///     exception, however many names it went through;
+        ///     exception, however many names it went through, or that a helper
+        ///     hands back from its own catch (row 5b-2374);
         ///   - one whose sentence, or a question round it, reads something a
         ///     catch set, however many names on - "it failed" kept in a flag
         ///     and thrown further down, or left standing after `if (fine) return;`
@@ -534,9 +535,16 @@ namespace Heron.Revit.Addin
         ///     its own.
         ///
         /// Names are matched as names, whatever their scope, which can only
-        /// leave more unmarked. What it cannot see is a tool that swallows a
-        /// crash in an empty catch and later stops over what is then missing:
-        /// nothing in the tool says so.
+        /// leave more unmarked. SO A STOP BEFORE EVERY CATCH IS TOLD APART BY
+        /// ITS PLACE (row 5b-2374): where nothing can have been caught yet,
+        /// the sentence is the tool's own whatever its names are used for
+        /// further down. See NothingCaughtYet.
+        ///
+        /// What it cannot see is a tool that swallows a crash - in an empty
+        /// catch, or in a helper whose catch answers "no" or nothing - and
+        /// later stops over what is then missing: nothing in the tool says so.
+        /// Nor a helper that keeps the caught words in a name and hands that
+        /// back after its catch.
         /// </summary>
         private sealed class Refusals
         {
@@ -553,6 +561,9 @@ namespace Heron.Revit.Addin
             private readonly HashSet<string> _set = new HashSet<string>(StringComparer.Ordinal);
             private readonly HashSet<string> _called = new HashSet<string>(StringComparer.Ordinal);
 
+            // Helpers that hand back something of what a catch of theirs caught.
+            private readonly HashSet<string> _tells = new HashSet<string>(StringComparer.Ordinal);
+
             private Refusals(SyntaxNode root)
             {
                 _root = root;
@@ -568,7 +579,7 @@ namespace Heron.Revit.Addin
                 var reads = new Refusals(root);
                 reads.ReadCatches();
                 foreach (var one in made)
-                    if (reads.IsOwn(one)) own.Add(one.SpanStart);
+                    if (reads.IsOwn(one) || reads.NothingCaughtYet(one)) own.Add(one.SpanStart);
                 return own;
             }
 
@@ -596,6 +607,43 @@ namespace Heron.Revit.Addin
                     if (Reads(QuestionOf(above)) || LeftBefore(above)) return false;
                 }
                 return true;
+            }
+
+            /// <summary>
+            /// Whether the tool gets to this stop before any catch of its own
+            /// can have run. Every catch must stand further down, and nothing
+            /// may bring the tool back up from one: no loop round both, no
+            /// goto, and no method that is called from above. A catch in a
+            /// lambda further down is one of them - it cannot be called before
+            /// it is made. A stop inside a helper is never counted, because
+            /// where the helper stands says nothing about when it runs.
+            /// </summary>
+            private bool NothingCaughtYet(ObjectCreationExpressionSyntax made)
+            {
+                if (made.Ancestors().Any(IsFunction)
+                    || _root.DescendantNodes().OfType<GotoStatementSyntax>().Any()) return false;
+                return _root.DescendantNodes().OfType<CatchClauseSyntax>().All(one =>
+                    one.SpanStart > made.Span.End
+                    && !one.Ancestors().Any(above => IsCalledByName(above)
+                                                     || (IsLoop(above) && above.Span.Contains(made.Span))));
+            }
+
+            private static bool IsFunction(SyntaxNode node)
+            {
+                return node is AnonymousFunctionExpressionSyntax || IsCalledByName(node);
+            }
+
+            /// <summary>What can be called from above where it is written.</summary>
+            private static bool IsCalledByName(SyntaxNode node)
+            {
+                return node is LocalFunctionStatementSyntax || node is BaseTypeDeclarationSyntax
+                    || node is MemberDeclarationSyntax && !(node is GlobalStatementSyntax || node is FieldDeclarationSyntax);
+            }
+
+            private static bool IsLoop(SyntaxNode node)
+            {
+                return node is ForStatementSyntax || node is CommonForEachStatementSyntax
+                    || node is WhileStatementSyntax || node is DoStatementSyntax;
             }
 
             private bool Reads(SyntaxNode asked)
@@ -671,6 +719,7 @@ namespace Heron.Revit.Addin
                     {
                         Follow(node, _carries);
                         FollowFlag(node);
+                        HandsBack(node);
                     }
                 }
                 while (_carries.Count + _set.Count + _called.Count > before);
@@ -692,6 +741,28 @@ namespace Heron.Revit.Addin
                         || n is ObjectCreationExpressionSyntax || n is AnonymousFunctionExpressionSyntax)) return;
                 if (declared != null) _set.Add(declared.Identifier.ValueText);
                 else Filled(assigned, _set);
+            }
+
+            /// <summary>
+            /// A helper that answers from its catch with what it caught, or
+            /// with the answer of such a helper: its name stands for that.
+            /// </summary>
+            private void HandsBack(SyntaxNode node)
+            {
+                var back = node as ReturnStatementSyntax;
+                var arrow = node as ArrowExpressionClauseSyntax;
+                var lambda = node as LambdaExpressionSyntax;
+                SyntaxNode value = back != null ? back.Expression : arrow != null ? arrow.Expression
+                                 : lambda != null ? lambda.Body as ExpressionSyntax : null;
+                if (value == null) return;
+
+                var function = node.AncestorsAndSelf().FirstOrDefault(IsFunction);
+                var helper = function == null ? null : NameOf(function);
+                if (helper == null) return;
+                var caught = node.Ancestors().TakeWhile(above => above != function).Any(above => above is CatchClauseSyntax);
+                if (!Names(value, _tells) && !(caught && Names(value, _carries))) return;
+                _tells.Add(helper);
+                _carries.Add(helper);
             }
 
             private void Follow(SyntaxNode node, HashSet<string> names)

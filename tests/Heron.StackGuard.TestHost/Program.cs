@@ -588,6 +588,37 @@ namespace Heron.StackGuard.TestHost
                     "var skipped = 0; try { int.Parse(\"x\"); } catch (Exception) { skipped++; } "
                     + "throw new InvalidOperationException(" + own + ");");
 
+            Refuses("one whose words a helper made",
+                    "Func<string> much = () => \"600 mm\"; throw new InvalidOperationException(much() + \" is too far.\");");
+
+            // BEFORE ANYTHING CAN HAVE BEEN CAUGHT (row 5b-2374): the list of
+            // what is wrong with the typed values, which a catch further down
+            // fills too.
+            const string broken = "string s = null; ";
+            const string listed = "var wrong = new System.Collections.Generic.List<string>(); ";
+            const string typed = "wrong.Add(" + own + "); ";
+            const string stops = "if (wrong.Count > 0) throw new InvalidOperationException(string.Join(\", \", wrong)); ";
+            const string keeps = "try { var n = s.Length; } catch (Exception ex) { wrong.Add(ex.Message); } ";
+            Refuses("one that stands before the catch that fills its list too",
+                    broken + listed + typed + stops + keeps);
+            Refuses("the same, in a tool that keeps a helper with that catch for later",
+                    broken + listed + typed + stops + "Action read = () => { " + keeps + "}; read();");
+            Refuses("one inside the try, over a name its own catch sets",
+                    "string why = null; try { if (why == null) throw new InvalidOperationException(" + own + "); } "
+                    + "catch (InvalidOperationException ex) { why = ex.Message; throw; }");
+            Faults("the same list, with the catch before the stop", broken + listed + keeps + stops);
+            Faults("the stop first, in a loop that comes round to it after the catch",
+                   broken + listed + "for (var i = 0; i < 2; i++) { " + stops + keeps + "}");
+            Faults("the stop first, and a goto back to it",
+                   broken + listed + "{ again: " + stops + keeps + "goto again; }");
+            Faults("the catch further down, in a method called before the stop",
+                   broken + listed + "read(); " + stops + "void read() { " + keeps + "}");
+            Faults("the stop further up, in a helper called after the catch",
+                   broken + listed + "Action stop = () => { " + stops + "}; " + keeps + "stop();");
+            Faults("the stop in the finally of a try that caught it",
+                   broken + listed + "try { var n = s.Length; } catch (Exception ex) { wrong.Add(ex.Message); } "
+                   + "finally { " + stops + "}");
+
             // .NET'S OWN, of the same type and of others.
             Faults("First() of an empty list, which .NET throws as InvalidOperationException",
                    "var one = new int[0].First();");
@@ -643,6 +674,16 @@ namespace Heron.StackGuard.TestHost
                    + "string kept = null; Action<string> note = m => { kept = m; }; "
                    + "try { var n = s.Length; } catch (Exception ex) { note(ex.Message); } "
                    + "throw new InvalidOperationException(kept);");
+
+            Faults("a helper that hands the crash's words back", crash
+                   + "Func<string> read = () => { try { return s.Length.ToString(); } catch (Exception ex) { return ex.Message; } }; "
+                   + "throw new InvalidOperationException(\"It reads \" + read());");
+            Faults("the same, under another name and asked first", crash
+                   + "Func<string> read = () => { try { var n = s.Length; return null; } catch (Exception ex) { return ex.Message; } }; "
+                   + "var said = read(); if (said != null) throw new InvalidOperationException(" + own + ");");
+            Faults("the same, through a second helper", crash
+                   + "string read() { try { return s.Length.ToString(); } catch (Exception ex) { return \"no: \" + ex.Message; } } "
+                   + "string told() => read(); throw new InvalidOperationException(told());");
 
             // UNGUARDED, IT IS A FAULT: what the guard could not rewrite is
             // never called a refusal.
