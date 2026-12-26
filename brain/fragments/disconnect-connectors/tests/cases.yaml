@@ -1,4 +1,23 @@
 positive:
+  # VERSION 2, added 2026-12-26 (row 5b-2332). NOT RUN.
+  - given: two joined fabrication parts, both selected
+    expect: >
+      disconnected 1. They must never read as having no connectors
+
+  - given: >
+      a main duct and a branch TAPPED into its side, both selected - and the same
+      with a tap fitting between them, all three selected
+    expect: >
+      every joint broken and counted, the tap's own to the main among them.
+      TRACE_CONNECTIVITY afterwards shows the branch and the main apart. Version 1
+      counted 0 and said nothing
+
+  - given: >
+      a main with three branches tapped into it, all selected
+    expect: >
+      all three broken in the one run, `untouched` empty. The main's connector for
+      a tap can go when the tap does, so the three are listed before any is broken
+
   - given: a duct and the elbow on its end, both selected
     expect: >
       the joint between them broken, both elements still present, and the elbow's
@@ -19,6 +38,18 @@ positive:
       break
 
 negative:
+  # VERSION 2, added 2026-12-26 (row 5b-2332). NOT RUN.
+  - given: >
+      a tapped branch selected ALONE, withinSelectionOnly true
+    expect: >
+      disconnected 0, and the main named in `untouched` as not in the selection
+
+  - given: >
+      a duct joined to nothing, and a wall
+    expect: >
+      disconnected 0, both named in `nothingToDisconnect` - the duct as joined to
+      nothing, the wall as having no connectors
+
   - given: a duct selected alone, joined to a fitting that was NOT selected
     expect: >
       NOTHING BROKEN, and the pair recorded in `untouched` with the reason. THIS

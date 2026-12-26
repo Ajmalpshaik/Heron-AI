@@ -48,6 +48,23 @@ positive:
       added 1; after holds "\"Flat 70\" constant - 70%"
 
 negative:
+  # VERSION 2, added 2026-12-26 (row 5b-2341). NOT RUN.
+  - given: add "busbar", a word this does not know
+    expect: added 0, refused naming the words it takes, and NO before or after count
+
+  - given: >
+      add demandFactor with a rule that is not one of the five, in a project with
+      demand factors
+    expect: >
+      added 0, and `before` and `after` the SAME list. Version 1 left `before`
+      empty and read 0 before
+
+  - given: >
+      a table of steps Revit will not take
+    expect: >
+      added 0, refused with Revit's reason, and NO demand factor of that name in
+      the Demand Factors dialog
+
   - given: >
       add loadClassification, name Lighting (a name the template has),
       demandFactor "Kitchen 80 over 10" or any other the template has

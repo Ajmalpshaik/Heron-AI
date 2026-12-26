@@ -1,6 +1,14 @@
 // NOT STANDALONE. Assumes `doc`, `zoneName`, `level`, `phase` and `elements` are
-// in scope; leaves `zone`, `added`, `movedFromAnotherZone` and `refused` behind.
+// in scope; leaves `zone`, `added`, `movedFromAnotherZone`, `refused` and
+// `findings` behind.
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16).
+//
+// VERSION 3 (2026-12-26, row 5b-2334). THE DEFAULT ZONE IS NOT ANOTHER ZONE. Every
+// space no zone was given sits in the project's own Default zone, so version 2
+// said each new space was TAKEN OUT of a zone. It is left out now; its flag is
+// read by name, because Revit 2027 removed it. And WHAT WAS DONE IS IN
+// `findings`: "33 space(s) added" stood in `refused`, so a run that worked read as
+// refused.
 //
 // REVIT 2027 REMOVES THIS CAPABILITY FROM THE API. Checked against 2027's own
 // assembly, not assumed: the creation factory has no zone method left, and
@@ -22,6 +30,18 @@ Element zone = null;
 var added = 0;
 var movedFromAnotherZone = new List<string>();
 var refused = new List<string>();
+var findings = new List<string>();
+
+// The project's own Default zone: every space no zone was given.
+Func<Element, bool> isTheDefaultZone = candidate =>
+{
+    try
+    {
+        var flag = candidate.GetType().GetProperty("IsDefaultZone");
+        return flag != null && (bool)flag.GetValue(candidate, null);
+    }
+    catch (Exception) { return false; }
+};
 
 var creationFactory = doc.Create;
 var newZoneMethod = creationFactory.GetType().GetMethod("NewZone",
@@ -29,9 +49,9 @@ var newZoneMethod = creationFactory.GetType().GetMethod("NewZone",
 
 if (newZoneMethod == null)
 {
-    refused.Add("this Revit version has removed HVAC zone creation from the API - the creation factory "
-        + "has no zone method left. The zone has to be made through the Revit interface, under Analyze, "
-        + "Spaces and Zones. Nothing here can do it, and nothing here is broken");
+    refused.Add("this Revit version has removed the call this tool makes a zone with, and the newer call "
+        + "is not used here. The zone has to be made through the Revit interface, under Analyze, "
+        + "Spaces and Zones. Nothing was changed");
 }
 else
 {
@@ -122,7 +142,8 @@ else
                     try
                     {
                         var existing = space.Zone;
-                        if (existing != null && existing.Id != zone.Id) previous = existing.Name;
+                        if (existing != null && existing.Id != zone.Id && !isTheDefaultZone(existing))
+                            previous = existing.Name;
                     }
                     catch { }
 
@@ -151,12 +172,12 @@ else
 
             if (movedFromAnotherZone.Count > 0)
             {
-                refused.Add(string.Format("{0} space(s) were TAKEN OUT of another zone to be put in this "
+                findings.Add(string.Format("{0} space(s) were TAKEN OUT of another zone to be put in this "
                     + "one - Revit allows a space only one zone and moves it without asking",
                     movedFromAnotherZone.Count));
             }
 
-            refused.Add(string.Format("{0} space(s) added. The zone's AREA reads zero until Revit "
+            findings.Insert(0, string.Format("{0} space(s) added. The zone's AREA reads zero until Revit "
                 + "recomputes it - do not report that zero as the answer; ask again in a later call",
                 added));
         }

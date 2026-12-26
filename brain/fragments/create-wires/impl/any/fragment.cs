@@ -15,6 +15,10 @@
 //                   in, and is printed in the report, so nobody has to guess
 //                   which device was joined to which.
 //
+// VERSION 2 (row 5b-2341) - AN UNKNOWN WIRING STYLE IS REFUSED, NEVER DRAWN AS
+// AN ARC. Version 1 took any word it did not know as arc. Empty is still arc. And
+// ONE point alone is said not to have been used, where it was dropped in silence.
+//
 // REVIT'S RULE: a wire lives in ONE floor plan or reflected ceiling plan view.
 // Anything else is refused before a wire is attempted.
 //
@@ -86,6 +90,7 @@ foreach (var element in elements)
 }
 
 var style = (wiringStyle ?? "").Trim().ToLowerInvariant();
+var styleKnown = style == "" || style == "arc" || style == "chamfer" || style == "straight";
 var shape = style == "chamfer" || style == "straight" ? WiringType.Chamfer : WiringType.Arc;
 var snap = (snapMm <= 0 ? 300.0 : snapMm) / MmPerFoot;
 
@@ -103,6 +108,8 @@ foreach (var candidate in new FilteredElementCollector(doc).OfClass(typeof(WireT
 
 string refusal = pointProblem;
 if (refusal != null) { }
+else if (!styleKnown)
+    refusal = "\"" + wiringStyle.Trim() + "\" is not a wiring style - it is arc or chamfer (straight is chamfer) - so NO WIRE WAS DRAWN.";
 else if (view == null || (view.ViewType != ViewType.FloorPlan && view.ViewType != ViewType.CeilingPlan))
     refusal = "A wire is drawn in one floor plan or reflected ceiling plan, and "
         + (view == null ? "no view was given" : "\"" + view.Name + "\" is neither")
@@ -173,6 +180,8 @@ if (refusal == null && points != null && points.Count >= 2)
 else if (refusal == null)
 {
     // A DAISY CHAIN, nearest-first from the first device handed in.
+    if (points != null && points.Count == 1)
+        lines.Add("Only one point was given and a wire needs two, so it was NOT used - drawn from device to device.");
     var order = new List<Element> { devices[0] };
     var left = new List<Element>(devices.Skip(1));
     while (left.Count > 0)

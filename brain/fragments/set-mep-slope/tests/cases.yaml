@@ -1,4 +1,10 @@
 positive:
+  # VERSION 2, added 2026-12-26 (row 5b-2341). NOT RUN.
+  - given: >
+      one free-ended drain, anchorEnd left empty
+    expect: >
+      sloped with the lower end held, as before, and `findings` saying so
+
   - given: one free-ended horizontal drain 6 m long, slopeRatio 100, anchorEnd "low", fallAwayFromAnchor true
     expect: >
       the anchored end untouched and the other end 60 mm lower - MEASURED in a
@@ -11,6 +17,22 @@ positive:
       reporting its own success
 
 negative:
+  # VERSION 2, added 2026-12-26 (row 5b-2341). NOT RUN.
+  - given: anchorEnd left empty and slopeRatio 0
+    expect: refused, sloped 0, and `findings` NOT saying the lower end was held
+
+  - given: >
+      a free-ended drain, slopeRatio 100, anchorEnd "downstream"
+    expect: >
+      sloped 0, the drain exactly as it was, and `refused` naming the word and the
+      four it takes. Version 1 held the lower end and moved the other
+
+  - given: >
+      slopeRatio 0, and slopeRatio -100
+    expect: >
+      sloped 0 and refused. Version 1 took -100 and made the run fall the other
+      way
+
   - given: a vertical stack, and a near-vertical pipe rising 2 m over 10 mm of horizontal run
     expect: >
       BOTH in `risers`, neither touched. The near-vertical one is the case a
