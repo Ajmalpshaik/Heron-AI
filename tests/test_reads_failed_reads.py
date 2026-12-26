@@ -8,7 +8,7 @@
 
 """
 A tool that finds, filters, counts or checks never gives a failed read as
-"none", "0" or "all fine". Held in the C# and the cards of seventeen of them,
+"none", "0" or "all fine". Held in the C# and the cards of eighteen of them,
 read as text.
 
     python tests/test_reads_failed_reads.py
@@ -143,6 +143,8 @@ def views_showing():
     accounts_for(slug, "viewsNotRead")
     check("viewsNotRead.Add(view.Id);" in code and "that is not \\\"shown nowhere\\\"" in code,
           "%s: a view not read is said, and 'nowhere' is not claimed over it" % slug)
+    check("nowhere.Clear();" in code and "IsViewValidForElementIteration(doc, view.Id)) continue;" in code,
+          "%s: 'nowhere' is empty after a view not read, and a schedule is not one of those" % slug)
 
 
 def by_workset():
@@ -162,6 +164,8 @@ def library_families():
     check("catch (Exception) { foldersNotOpened.Add(current); continue; }" in code,
           "%s: a folder that would not open is said" % slug)
     check("if (!lookedIn.Add(" in code, "%s: and one folder is looked in once" % slug)
+    check("File.GetAttributes(root)" in code and "else foldersNotOpened.Add(root);" in code,
+          "%s: a folder Windows denies is not 'No folder at'" % slug)
 
 
 def ceiling_grid():
@@ -181,6 +185,9 @@ def model_warnings():
     check("role: result" in declared and "IList<string>" in declared
           and "linesOf[text].Add(" in code,
           "%s: each warning comes with its own elements and their ids" % slug)
+    check("Take(WarningsListed - warningLines.Count)" in code and "matched - warningLines.Count" in code
+          and "text.Substring(0, TextPerWarning)" in code,
+          "%s: the lines are kept short, and what is cut is counted" % slug)
 
 
 def duplicates():
@@ -200,6 +207,8 @@ def comparing():
           "%s: the elements past the eighth are named" % slug)
     check("catch { return Unread; }" in code and "row[i] == Unread" in code,
           "%s: two failed reads are not identical" % slug)
+    check("TYPE PARAMETERS WERE NOT COMPARED" in code and "GetTypeId()); } catch { }" not in code,
+          "%s: a type Revit will not give is said, not compared as one without values" % slug)
 
 
 def in_region():
@@ -220,6 +229,12 @@ def in_room():
     check("catch (Exception) { noPoint.Add(element.Id); continue; }" in code
           and "catch (Exception) { inPlan = false; }" not in code,
           "%s: an element that could not be tested is not 'outside'" % slug)
+    check("if (!within && voidNotRead.Count > 0) { noPoint.Add(element.Id);" in code
+          and code.index("if (!within && voidNotRead.Count > 0)") < code.index("if (!within && floorKnown)")
+          and "catch (Exception) { storeyTop = -1.0; }" not in code and "would NOT give this room's" in code,
+          "%s: a storey whose height is not known takes in nothing above the room" % slug)
+    check("This room or space is NOT PLACED" in code,
+          "%s: an unplaced room says why everything is outside" % slug)
 
 
 def grids():
@@ -246,6 +261,8 @@ def linked_models():
           "%s: and 'none' is said only after a list was read" % slug)
     check("catch (Exception) { refusedToSay.Add(typeId); }" in code,
           "%s: a link that refuses its document does not stop the list" % slug)
+    check('else if (elements.Count > 0 && coordinationModels.StartsWith("NOT READ"' in code,
+          "%s: a model with no link is not told about Navisworks files" % slug)
 
 
 def ceiling_height():
@@ -256,9 +273,14 @@ def ceiling_height():
     links_say_so(slug, code)
     check("roomsUnder.Where(pair => pair.Value.Count > 1)" in code and "room by room: {2}" in code,
           "%s: a ceiling over several rooms gives each room's own height" % slug)
-    check("if (!readable) { ceilingsNotRead.Add(ceiling.Id); continue; }" in code
+    check(re.search(r"if \(!readable\) \{ ceilingsNotRead\.Add\(ceiling\.Id\);[^}]*continue; \}", code) is not None
           and "if (!readable) { notReadHere++; continue; }" in code,
           "%s: a ceiling with no height is not measured at its level, here or in a link" % slug)
+    check("normal for an in-place ceiling" in code,
+          "%s: and that is said as a normal thing, apart from one Revit refused" % slug)
+    check("var touchesOnly = covered < 0.5;" in code
+          and "mainHeight[element.Id] = undersideOf[best] - roomFloor;" in code,
+          "%s: a room the ceiling only touches takes no other room's figures" % slug)
 
 
 def location_data():
@@ -271,6 +293,9 @@ def location_data():
           "%s: an element with no position is named" % slug)
     check("Revit STOPPED giving them" in code and "containersNotRead++" in code,
           "%s: rooms that were not asked are said" % slug)
+    check("levelsNotRead.Add(inDoc.Title); return new List<Level>();" in code
+          and "catch (Exception) { flag = null; }" not in code and "would NOT give every level of" in code,
+          "%s: with a level missing no storey top is guessed, so no other storey's room is written" % slug)
 
 
 def clashes():
@@ -284,12 +309,33 @@ def clashes():
           "%s: a refused search is NOT tested, never 'through nothing'" % slug)
     check(re.search(r"linkBlocked\.Length == 0 && hostSearchRefused\.Count == 0\)", code) is not None,
           "%s: 'nothing in this model overlaps' is not said after a refusal" % slug)
+    check("else if (!tested) comparedInPart.Add(element.Id); else agree++;" in code
+          and "searched ONLY IN PART" in code,
+          "%s: an element searched in part is never counted as agreeing" % slug)
+
+
+def by_category():
+    slug = "filter-elements-by-category"
+    code = code_of(slug)
+    at_least(slug, 8)
+    links_say_so(slug, code)
+    check("catch (Exception) { linkStopped = true; }" in code
+          and "Revit STOPPED giving its elements" in code and "of them NOT read in full" in code,
+          "%s: a link whose elements stopped is not a count of 0" % slug)
+    check("if (linkLacksName && linkNamesNotRead)" in code and "whether it holds '" in code,
+          "%s: a category list not read is not 'no category of that name in this link'" % slug)
+    check('+ "\\" is NOT KNOWN, and nothing was read"' in code,
+          "%s: nor in this model" % slug)
+    check("catch (Exception) { levelsRefused++; return null; }" in code
+          and "if (at == null || at != ElementId.InvalidElementId) continue; unresolvedLevel++;" in code,
+          "%s: an element that would not say its level is not one with none" % slug)
 
 
 def main():
     for part in (order_by_position, perimeter, wall_joins, views_showing, by_workset,
                  library_families, ceiling_grid, model_warnings, duplicates, comparing, in_region,
-                 in_room, grids, linked_models, ceiling_height, location_data, clashes):
+                 in_room, grids, linked_models, ceiling_height, location_data, clashes,
+                 by_category):
         try:
             part()
         except (KeyError, IndexError, AttributeError) as why:
