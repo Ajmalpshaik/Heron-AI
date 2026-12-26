@@ -30,7 +30,10 @@ is read as text: they call the Revit API and cannot run here. Whether Revit
 then answers right is a PC's to say.
 
 WHAT THE MODELLER SEES IS PRINTED BY THE SERVER, so the server's own tools are
-run here with a made-up reply in Revit's place, and their text is read.
+run here with a made-up reply in Revit's place, and their text is read. That
+needs no MCP SDK: where there is none, a stand-in takes the tools' names and
+hands each function back as it is, so the same functions run either way. That
+the SDK serves them is test_mcp_serves.py's to say.
 
 Exit 3 when there is no .NET and the wiring passed. That is NOT a pass.
 """
@@ -38,6 +41,7 @@ Exit 3 when there is no .NET and the wiring passed. That is NOT a pass.
 import os
 import re
 import sys
+import types
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -63,13 +67,36 @@ def read_by_server(tool):
                           body.group(0) if body else ""))
 
 
+class StandInServer(object):
+    """The SDK's server class, as far as a tool file asks for one."""
+
+    def __init__(self, *_args, **_named):
+        pass
+
+    def tool(self, *_args, **_named):
+        return lambda function: function
+
+
+def the_server():
+    """The server's inventory tools, on the SDK or on the stand-in."""
+    try:
+        import mcp.server                                       # noqa: F401
+    except ImportError:
+        sdk = types.ModuleType("mcp.server.mcpserver")
+        sdk.MCPServer, sdk.Context = StandInServer, object
+        for name in ("mcp", "mcp.server"):
+            sys.modules[name] = types.ModuleType(name)
+            sys.modules[name].__path__ = []
+        sys.modules[sdk.__name__] = sdk
+        for name in ("heron_server_core", "heron_inventory"):
+            sys.modules.pop(name, None)
+    import heron_inventory
+    return heron_inventory
+
+
 def printed(tool, reply, *asked):
     """What the server's TOOL prints when Revit answers REPLY."""
-    try:
-        import heron_inventory as server
-    except ImportError as missing:
-        print("  NOT RUN  the server's own text: %s" % missing)
-        return None
+    server = the_server()
 
     class Session(object):
         revit_version, pid = "2024", 1
@@ -102,8 +129,6 @@ def said():
     owners = {"workshared": True, "worksets": [], "placedElements": 5000,
               "ownershipSampled": 2000, "ownershipOf": 5000, "freeInSample": 2000}
     text = printed("revit_worksets", owners)
-    if text is None:
-        return HOST.COULD_NOT_RUN
     check("this does not say nobody has anything checked out" in text and "3,000" in text,
           "nobody in a sample is not printed as nobody")
     check("last heard from the central model" in text, "and how fresh it is, is said")
@@ -135,7 +160,6 @@ def said():
     check(note in text and "Left out of the region: 9 names" in text
           and "Left out of the region: Crossing" not in text,
           "a picture's notes are printed as they are, not under a heading that turns them round")
-    return 0
 
 
 def wiring():
@@ -187,8 +211,8 @@ def wiring():
 
 def main():
     wiring()
-    text = said()
-    host = HOST.rule() or text
+    said()
+    host = HOST.rule()
     print()
     if HOST.FAILURES:
         print("FAILED  %d check(s)" % len(HOST.FAILURES))

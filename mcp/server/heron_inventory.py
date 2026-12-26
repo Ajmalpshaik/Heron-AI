@@ -756,7 +756,7 @@ def revit_view_image(view: str = "", elements: str = "", width: int = 1280,
       on its forms: view "Front", around their ids. Not with `elements`.
       Grids and levels are drawn to its edges only, or named if not drawn.
 
-    An id that names nothing is skipped and named; none at all is refused.
+    Ids that name nothing are skipped and named.
     In a family a temporary view gets a scale fitted to its frame, so edges
     stay thin. `width`: 320 to 2400 px (default 1280), the longest side.
 
