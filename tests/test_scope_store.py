@@ -1749,6 +1749,42 @@ def main():
         check(again == count,
               "and a rebuild puts back exactly what was there (%d)" % again)
 
+        print()
+        print("  ..and a rebuild that stops half-way leaves the old store whole")
+        # Each row used to be committed on its own, the DELETE with the first
+        # one: a rebuild stopped after three cards left a store of three.
+        seen_between, whole = [], S.Store.put_row
+
+        def stops(store, frag, held=[0]):
+            held[0] += 1
+            if held[0] == 4:
+                other = sqlite3.connect(S.scope_path(S.GLOBAL, None), timeout=1)
+                try:
+                    seen_between.append(other.execute(
+                        "SELECT COUNT(*) FROM fragments").fetchone()[0])
+                finally:
+                    other.close()
+                raise RuntimeError("stopped here, as a full disk would")
+            return whole(store, frag)
+
+        S.Store.put_row = stops
+        try:
+            S.rebuild()
+            said = "nothing"
+        except RuntimeError as why:
+            said = str(why)
+        finally:
+            S.Store.put_row = whole
+        store = S.open_scope(S.GLOBAL)
+        try:
+            left = store.count()
+        finally:
+            store.close()
+        check(said.startswith("stopped here"), "the stop is not swallowed (%s)" % said)
+        check(left == count, "every old row is still there: %d of %d" % (left, count))
+        check(seen_between == [count],
+              "and another chat reads the old rows while it is being written: %s" % seen_between)
+
         store = S.open_scope(S.GLOBAL)
         try:
             rows = store.fragments()

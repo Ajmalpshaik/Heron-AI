@@ -576,18 +576,32 @@ def rebuild(scope=GLOBAL, project_key=None, root=None):
     # Read AS THEIR CHECKOUT READS THEM, so a PROVEN card from the main
     # checkout keeps the proof fingerprint main takes (refreshes_from()).
     found, problems = FRAG.load_all(cards, checkout=checkout)
+    good, rows_from = [], {}
+    for frag in found.values():
+        if not FRAG.validate(frag):
+            good.append(frag)
+            raw = raws.get(os.path.basename(frag.folder))
+            if raw is not None:
+                rows_from[os.path.basename(frag.folder)] = _digest(raw)
+    # ALL OF IT OR NONE OF IT, as `refresh` writes. Each row was committed on
+    # its own, and the first commit took the DELETE with it - so a rebuild that
+    # stopped half-way, a PC switched off or a full disk, left a store holding
+    # the first few cards. A lookup rebuilds only an EMPTY store, so in a
+    # private one the rest stayed unknown. The cards are read and checked
+    # above, holding no lock; every other chat keeps reading the old rows
+    # until the new ones are whole.
     store = open_scope(scope, project_key)
     try:
-        store.execute("DELETE FROM fragments")
-        rows_from = {}
-        for frag in found.values():
-            if not FRAG.validate(frag):
-                store.put_fragment(frag)
-                raw = raws.get(os.path.basename(frag.folder))
-                if raw is not None:
-                    rows_from[os.path.basename(frag.folder)] = _digest(raw)
-        _record(store, _key(cards), marks, rows_from)
-        store.db.commit()
+        store.execute("BEGIN IMMEDIATE")
+        try:
+            store.execute("DELETE FROM fragments")
+            for frag in good:
+                store.put_row(frag)
+            _record(store, _key(cards), marks, rows_from)
+            store.db.commit()
+        except BaseException:
+            store.db.rollback()
+            raise
         return store.count(), problems
     finally:
         store.close()

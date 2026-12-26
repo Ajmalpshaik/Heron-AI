@@ -554,7 +554,16 @@ def _disk_signature(root=None):
 
 
 def disk_status(fid, root=None):
-    """The `heron-status:` ON DISK for one fragment id, or None.
+    """The `heron-status:` ON DISK for one fragment id, or None. For many ids
+    in one call, take `disk_statuses` once: each call here walks every card's
+    modified time again (row 127 is why it must)."""
+    return disk_statuses(root).get(fid)
+
+
+def disk_statuses(root=None):
+    """The `heron-status:` ON DISK of every fragment, by id. {} when the cards
+    could not be read. The map is never changed after it is returned: a card
+    that moves makes a new one, for the next caller.
 
     FRAGMENT-ISSUES ROW 127, AND THE POINT IS WHICH SOURCE IS AUTHORITATIVE.
     `short_circuit` reads a fragment's status out of the `fragments` table -
@@ -577,12 +586,12 @@ def disk_status(fid, root=None):
     the map is built once and rebuilt only when a file actually changes. Same
     answer as the authority gives, at a thousandth of the price.
 
-    Returns None when the id is unknown or nothing could be read, and every
-    caller treats that as "do not grant" - see `may_run_unasked`.
+    An id that is not in it is unknown, or could not be read, and every caller
+    treats that as "do not grant" - see `may_run_unasked`.
     """
     signature = _disk_signature(root)
     if signature is None:
-        return None
+        return {}
     if _ON_DISK["signature"] != signature:
         found = {}
         base = root or FRAG.FRAGMENTS_DIR
@@ -608,7 +617,7 @@ def disk_status(fid, root=None):
                 found[this_id] = this_status
         _ON_DISK["signature"] = signature
         _ON_DISK["by_id"] = found
-    return _ON_DISK["by_id"].get(fid)
+    return _ON_DISK["by_id"]
 
 
 def may_run_unasked(fid, index_status, root=None):
