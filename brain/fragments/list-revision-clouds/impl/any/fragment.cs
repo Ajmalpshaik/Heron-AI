@@ -22,6 +22,13 @@
 // those clouds, sheets and views act as `sheets` and `views`. A word that
 // matches nothing is named, never dropped silently.
 //
+// VERSION 2 (2026-12-26, row 5b-2338, issue #2121): A VIEW TYPED THE WAY THIS
+// TELLS THE MODELLER TO TYPE IT IS FOUND. Two views of one name were answered
+// "Say "Floor Plan: X" for one", and the search read only "FloorPlan: X", so
+// doing as told found no view. The type in front of the name is read as the
+// Project Browser says it or as Revit's API spells it, and the sentence names
+// the type of a view that was really found.
+//
 // THE TAG API PARTS AT 2022. `IndependentTag.TaggedLocalElementId` is 2020 to
 // 2022, `GetTaggedLocalElementIds()` 2022 on, and the host compiles fragments
 // with no release symbol defined - so a `#if` would take one branch on every
@@ -51,6 +58,33 @@ Func<Revision, string> label = r =>
 Func<View, string> viewLabel = v =>
     v is ViewSheet ? "sheet " + ((ViewSheet)v).SheetNumber + " " + quoted(v.Name)
                    : v.ViewType + ": " + quoted(v.Name);
+
+// The type words a modeller uses for a view, beside Revit's own spelling -
+// capitals, spaces, hyphens and a plural ignored.
+Func<string, string> squash = text =>
+    new string((text ?? "").Where(char.IsLetterOrDigit).ToArray()).ToLowerInvariant();
+var typeWords = new Dictionary<string, ViewType>
+{
+    { "structuralplan", ViewType.EngineeringPlan }, { "reflectedceilingplan", ViewType.CeilingPlan },
+    { "rcp", ViewType.CeilingPlan }, { "3d", ViewType.ThreeD }, { "3dview", ViewType.ThreeD },
+    { "drafting", ViewType.DraftingView }, { "detailview", ViewType.Detail }, { "sheet", ViewType.DrawingSheet }
+};
+Func<View, string, bool> named = (v, word) =>
+{
+    if (string.Equals(v.Name, word, StringComparison.OrdinalIgnoreCase)
+        || string.Equals(v.ViewType + ": " + v.Name, word, StringComparison.OrdinalIgnoreCase)) return true;
+    var colon = word.IndexOf(':');
+    if (colon < 1 || !string.Equals(v.Name, word.Substring(colon + 1).Trim(), StringComparison.OrdinalIgnoreCase))
+        return false;
+    var kind = squash(word.Substring(0, colon));
+    foreach (var form in new[] { kind, kind.EndsWith("s") ? kind.Substring(0, kind.Length - 1) : kind })
+    {
+        ViewType meant;
+        if (form == squash(v.ViewType.ToString())) return true;
+        if (typeWords.TryGetValue(form, out meant) && meant == v.ViewType) return true;
+    }
+    return false;
+};
 
 if (doc.IsFamilyDocument)
 {
@@ -90,16 +124,14 @@ else
         }
         foreach (var word in viewWords)
         {
-            var hits = allViews.FindAll(v =>
-                string.Equals(v.Name, word, StringComparison.OrdinalIgnoreCase)
-                || string.Equals(v.ViewType + ": " + v.Name, word, StringComparison.OrdinalIgnoreCase));
+            var hits = allViews.FindAll(v => named(v, word));
             if (hits.Count == 0) findings.Add("No view called '" + word + "' - left out of the filter.");
             if (hits.Count > 1)
             {
                 var names = new List<string>();
                 foreach (var v in hits) names.Add(viewLabel(v));
                 findings.Add("'" + word + "' names " + hits.Count + " views (" + string.Join(", ", names.ToArray())
-                           + ") - all of them are used. Say \"Floor Plan: " + word + "\" for one.");
+                           + ") - all of them are used. Say \"" + hits[0].ViewType + ": " + hits[0].Name + "\" for one.");
             }
             foreach (var v in hits) viewFilter.Add(v.Id);
         }

@@ -15,6 +15,12 @@
 // A NAME CLASH THROWS, so it is checked first - the same order as CREATE_SHEET,
 // CREATE_LEVEL and CREATE_GRID, and for the same reason: Revit creates the view
 // and then refuses the name, leaving an unnamed view in the browser.
+//
+// VERSION 2 (2026-12-26, row 5b-2341, issue #2121) - ONLY AGAINST OTHER DRAFTING
+// VIEWS. A view's name is unique within its own type: one name was a floor plan,
+// a ceiling plan and a structural plan on a real model (row 5b-1468). Version 1
+// compared with every view and refused a name Revit takes. And a name Revit
+// itself refuses now takes the new view back with it, in Revit's words.
 
 ElementId created = null;
 string refused = null;
@@ -36,7 +42,7 @@ if (name.Length > 0)
                                  .OfClass(typeof(View))
                                  .Cast<View>())
     {
-        if (existing == null || existing.IsTemplate) continue;
+        if (existing == null || existing.IsTemplate || existing.ViewType != ViewType.DraftingView) continue;
         if (string.Equals(existing.Name ?? "", name, StringComparison.OrdinalIgnoreCase))
         {
             clash = existing;
@@ -53,7 +59,7 @@ if (draftingType == null)
 else if (clash != null)
 {
     refused = string.Format(
-        "a view called \"{0}\" already exists - Revit refuses a duplicate name, and "
+        "a drafting view called \"{0}\" already exists - Revit refuses a duplicate name, and "
         + "creating it first and renaming after leaves an unnamed view in the browser",
         name);
 }
@@ -66,16 +72,26 @@ else if (viewScale <= 0)
 }
 else
 {
-    var view = ViewDrafting.Create(doc, draftingType.Id);
-
-    if (view == null)
+    var making = new SubTransaction(doc);
+    making.Start();
+    try
     {
-        refused = "Revit declined to create the drafting view";
+        var view = ViewDrafting.Create(doc, draftingType.Id);
+        if (view == null)
+        {
+            refused = "Revit declined to create the drafting view";
+        }
+        else
+        {
+            view.Scale = viewScale;
+            if (name.Length > 0) view.Name = name;
+            making.Commit();
+            created = view.Id;
+        }
     }
-    else
+    catch (Exception ex)
     {
-        view.Scale = viewScale;
-        if (name.Length > 0) view.Name = name;
-        created = view.Id;
+        refused = "Revit would not make it: " + ex.Message + ". Nothing was made";
     }
+    if (making.HasStarted() && !making.HasEnded()) making.RollBack();
 }

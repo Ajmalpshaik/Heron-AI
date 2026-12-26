@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-VIE-013
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,12 @@ semantic-identity: "make an elevation looking straight at this wall, from outsid
 kind: action
 domain: revit.views
 capability: CREATE_WALL_ELEVATION
-version: 1
+# VERSION 2 (2026-12-26, FRAGMENT-ISSUES row 5b-2331 part 2): the marker stands
+# at the level's PROJECT elevation. Version 1 read `Level.Elevation`, which
+# follows the level type's Elevation Base and is off by the survey offset where
+# that is the survey point. The proof below is version 1's; the C# moved, so
+# DRAFT until run.
+version: 2
 source: OFFICIAL
 risk: MODIFY
 
@@ -67,6 +72,12 @@ contract:
       type: IList<string>
     - name: findings
       type: IList<string>
+
+proof-held: >
+  the proof below is version 1's and is kept as the record. Version 2 takes the
+  marker's height from the level's project elevation, so its C# moved. It is
+  DRAFT until one wall is run in a model whose levels read from the survey point,
+  and one in a plain model, in Revit - FRAGMENT-ISSUES row 5b-2331 (D-30).
 
 proof:
   date: '2026-10-18'

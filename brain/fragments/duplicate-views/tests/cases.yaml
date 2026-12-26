@@ -30,7 +30,8 @@ positive:
       templateCopyIds 1 id, copyName whatever suffix Revit chose ('Mechanical
       Plan1') READ BACK, the copy a template carrying the source's scale and
       detail level (Manage > View Templates), the source unchanged, and a
-      finding that the copy is renamed by RENAME_ELEMENTS after the commit.
+      finding that the copy is renamed by EDIT_TEXT_VALUES, field Name, after
+      the commit.
       FAILS on version 2, which could not copy a template at all
 
   - given: VERSION 3. A view template and two plans, duplicateOption "Duplicate", copyTemplates true
@@ -53,7 +54,7 @@ negative:
   - given: VERSION 3. Three plans, newName "X"
     expect: >
       three copies under Revit's names, and a finding that one name cannot go
-      on three views - RENAME_ELEMENTS named
+      on three views - EDIT_TEXT_VALUES, field Name, named
 
   - given: VERSION 3. templateName "NoSuchTemplateAnywhere"
     expect: refused, every template in the model listed, nothing created

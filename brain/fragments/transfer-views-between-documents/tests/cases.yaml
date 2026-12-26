@@ -72,6 +72,13 @@ negative:
       `refused` listing the open projects WITHOUT the link, and nothing
       copied. Version 1 took the link as the source
 
+  - given: >
+      VERSION 3 (row 5b-2341). viewKind "drafting", where Revit copies the view
+      and refuses what is drawn in it
+    expect: >
+      the view in `clashed` with "its contents were refused" and Revit's words,
+      and NO view of that name in this project. Version 2 left it here empty
+
 second_route:
   - >
     open a transferred legend or drafting view and look at it. A view with the

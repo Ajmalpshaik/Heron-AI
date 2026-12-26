@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-VIE-013
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,12 @@ semantic-identity: "make an empty drafting view to draw a detail in"
 kind: action
 domain: revit.views
 capability: CREATE_DRAFTING_VIEW
-version: 1
+# VERSION 2 (2026-12-26, FRAGMENT-ISSUES row 5b-2341, issue #2121): a name is
+# compared with the other DRAFTING views only, because Revit keeps a view's name
+# unique within its own type; version 1 refused a name a plan or a section had.
+# A name Revit refuses leaves no unnamed view behind. The proof below is version
+# 1's; the C# moved, so DRAFT until run.
+version: 2
 source: OFFICIAL
 risk: MODIFY
 
@@ -42,6 +47,12 @@ contract:
       # "did this come back empty" (D-52).
       role: accounting
       type: string
+
+proof-held: >
+  the proof below is version 1's and is kept as the record. Version 2 compares the
+  name with the other drafting views only, so its C# moved. It is DRAFT until a
+  name a floor plan has, and a name a drafting view has, are each asked in Revit
+  - FRAGMENT-ISSUES row 5b-2341, issue #2121 (D-30).
 
 proof:
   date: '2026-09-08'

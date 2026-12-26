@@ -120,6 +120,13 @@
 //     deepest corner, for a release that honours it.
 //
 // A VIEW A TEMPLATE CONTROLS is refused rather than half-changed.
+//
+// VERSION 9 (2026-12-26, row 5b-2341, issue #2121) - "NOTHING WAS CHANGED" IS
+// TRUE WHEN REVIT REFUSES LATE. The camera is turned first and its crop window
+// set after, so a refusal of the window came with the view already turned -
+// and a new view Revit made but would not name stayed under Revit's own name
+// beside "NOTHING WAS MADE". Each is done in a SubTransaction now, taken back
+// before that sentence is written. What a run that works does did not move.
 
 const double MmPerFoot = 304.8;
 var findings = new List<string>();
@@ -516,14 +523,18 @@ if (refused == null)
         if (threeD == null) refused = "The project has no 3D view type, so NOTHING WAS MADE.";
         else
         {
+            var making = new SubTransaction(doc);
             try
             {
+                making.Start();
                 camera = View3D.CreatePerspective(doc, threeD.Id);
                 camera.Name = name;
+                making.Commit();
                 madeNew = true;
             }
             catch (Exception ex)
             {
+                if (making.HasStarted() && !making.HasEnded()) making.RollBack();
                 refused = "Revit refused the new perspective view: " + ex.Message + ". NOTHING WAS MADE.";
                 camera = null;
             }
@@ -602,13 +613,17 @@ var reachedCamera = refused == null && camera != null && !typed;
 if (refused == null && camera != null && typed)
 {
     var tForward = (typedTarget - typedEye).Normalize();
+    var turning = new SubTransaction(doc);
     try
     {
+        turning.Start();
         if (camera.IsLocked) camera.Unlock();
         camera.SetOrientation(new ViewOrientation3D(typedEye, upFor(tForward), tForward));
+        turning.Commit();
     }
     catch (Exception ex)
     {
+        if (turning.HasStarted() && !turning.HasEnded()) turning.RollBack();
         refused = "Revit refused the camera: " + ex.Message + ". "
             + (madeNew ? "The new view was made; its camera was not set." : "NOTHING WAS CHANGED.");
     }
@@ -727,8 +742,10 @@ if (reachedCamera && !cinematic)
     if (new XYZ(forward.X, forward.Y, 0).GetLength() < 1e-9) up = XYZ.BasisY;
     else up = forward.CrossProduct(XYZ.BasisZ).Normalize().CrossProduct(forward).Normalize();
 
+    var framing = new SubTransaction(doc);
     try
     {
+        framing.Start();
         if (camera.IsLocked) camera.Unlock();
         camera.SetOrientation(new ViewOrientation3D(eye, up, forward));
         doc.Regenerate();
@@ -778,9 +795,11 @@ if (reachedCamera && !cinematic)
         camera.CropBoxActive = true;
         camera.CropBox = wanted;
         doc.Regenerate();
+        framing.Commit();
     }
     catch (Exception ex)
     {
+        if (framing.HasStarted() && !framing.HasEnded()) framing.RollBack();
         refused = "Revit refused the camera: " + ex.Message + ". " + (madeNew ? "The new view was made; it is not framed."
             : "NOTHING WAS CHANGED.");
     }
@@ -1272,8 +1291,10 @@ if (reachedCamera && cinematic)
 
     // An interior with nowhere to stand was refused above (row 5b-1308): the
     // view is then left as it is.
+    var framing = new SubTransaction(doc);
     if (refused == null) try
     {
+        framing.Start();
         var upward = upFor(forward);
         if (camera.IsLocked) camera.Unlock();
         camera.SetOrientation(new ViewOrientation3D(eye, upward, forward));
@@ -1386,9 +1407,11 @@ if (reachedCamera && cinematic)
         if (interior)
             findings.Add("The camera stands inside the elements, so their boxes cannot be inside the picture - "
                 + "`framed` counts none of a room it stands in; look at the view.");
+        framing.Commit();
     }
     catch (Exception ex)
     {
+        if (framing.HasStarted() && !framing.HasEnded()) framing.RollBack();
         refused = "Revit refused the camera: " + ex.Message + ". " + (madeNew ? "The new view was made; it is not framed."
             : "NOTHING WAS CHANGED.");
     }

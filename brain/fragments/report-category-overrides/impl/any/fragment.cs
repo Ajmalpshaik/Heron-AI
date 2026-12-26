@@ -5,6 +5,14 @@
 // `templateOwnedCategories`, `visibilityTemplate`, `skippedCategories` and
 // `notDrawnOverrideList` behind.
 //
+// VERSION 9 (2026-12-26, issue #2184) - A VIEW TEMPLATE IS READ, NOT AN ERROR.
+// A template draws no elements, so Revit throws at a collector scoped to it and
+// version 8 stopped with "viewId is not valid for element iteration". Revit is
+// asked first. Of a template, every category that is a row of its
+// Visibility/Graphics is looked at - a template HOLDS those settings, whatever
+// is drawn - and what is counted from drawn elements says it does not apply. A
+// view that draws elements is read exactly as before.
+//
 // VERSION 8 (2026-12-24, row 5b-2357) - THE SHORT ANSWER SAYS WHAT IT DOES NOT
 // LIST. It looks at the categories this model draws in the view, and an
 // override on any other category still acts on a LINK that draws it. A view that
@@ -97,6 +105,30 @@ var skippedCategories = 0;
 // VERSION 8: the categories overridden here that this model draws nothing of.
 var notDrawnOverrideList = "";
 
+// VERSION 9 (issue #2184): a view template has no drawn elements to walk.
+var drawsElements = !view.IsTemplate && FilteredElementCollector.IsViewValidForElementIteration(doc, view.Id);
+var drawsNothing = view.IsTemplate ? "a view template, which draws no elements itself" : "a view that draws no elements";
+
+// A template holds a tab's settings even where its Include box is unticked, and
+// they then do nothing on the views that follow it. Empty when the tab is
+// included, or `view` is not a template.
+Func<BuiltInParameter, string> notIncludedNote = slot =>
+{
+    if (!view.IsTemplate) return "";
+    var tab = slot == BuiltInParameter.VIS_GRAPHICS_MODEL ? "Model" : "Annotation";
+    try
+    {
+        return !new HashSet<ElementId>(view.GetNonControlledTemplateParameterIds()).Contains(new ElementId(slot)) ? ""
+            : string.Format("{0} tab NOT included: what it sets does nothing on the views that follow '{1}' - its "
+                + "Include box is not ticked in the template", tab, view.Name);
+    }
+    catch (Exception thrown)
+    {
+        return string.Format("{0} tab: whether the template includes it could not be read - Revit says: {1}", tab,
+            (thrown.InnerException ?? thrown).Message);
+    }
+};
+
 if (!view.AreGraphicsOverridesAllowed())
 {
     findings.Add(string.Format("view '{0}' ({1}) does not accept graphic overrides at all",
@@ -106,11 +138,27 @@ else
 {
     // Which categories actually have something in this view.
     var present = new Dictionary<ElementId, string>();
-    foreach (var element in new FilteredElementCollector(doc, view.Id).WhereElementIsNotElementType())
+    if (drawsElements)
     {
-        var category = element.Category;
-        if (category == null) continue;
-        if (!present.ContainsKey(category.Id)) present[category.Id] = category.Name;
+        foreach (var element in new FilteredElementCollector(doc, view.Id).WhereElementIsNotElementType())
+        {
+            var category = element.Category;
+            if (category == null) continue;
+            if (!present.ContainsKey(category.Id)) present[category.Id] = category.Name;
+        }
+    }
+    else
+    {
+        // VERSION 9: every row of its Visibility/Graphics. A category that will
+        // not say whether it is a row is kept, so the scan below counts it.
+        foreach (Category row in doc.Settings.Categories)
+        {
+            if (row == null) continue;
+            var isRow = true;
+            try { isRow = row.get_AllowsVisibilityControl(view); }
+            catch (Exception) { isRow = true; }
+            if (isRow) present[row.Id] = row.Name;
+        }
     }
 
     var checkedCount = 0;
@@ -256,11 +304,23 @@ else
         notDrawnOverrideList = string.Format("Of the categories this model draws nothing of in '{0}', none that was "
             + "read is overridden.{1}", view.Name, notReadWords);
 
-    findings.Insert(0, string.Format("{0} of {1} category(ies) present in '{2}' carry an override. Only "
+    findings.Insert(0, !drawsElements
+        ? string.Format("{0} of the {1} category(ies) of Visibility/Graphics read in '{2}' carry an override. It is "
+            + "{3}, so every category it can set is counted here", overriddenCategories.Count, checkedCount, view.Name,
+            drawsNothing)
+        : string.Format("{0} of {1} category(ies) present in '{2}' carry an override. Only "
         + "categories WITH elements of this model in the view are counted here{3}",
         overriddenCategories.Count, checkedCount, view.Name, notDrawn.Count == 0 ? ""
             : string.Format(" - {0} more are overridden that only a linked model can be showing, in notDrawnOverrideList",
                 notDrawn.Count)));
+
+    // Next to the count, so nobody reads a setting that does nothing as one
+    // that works.
+    foreach (var slot in new[] { BuiltInParameter.VIS_GRAPHICS_ANNOTATION, BuiltInParameter.VIS_GRAPHICS_MODEL })
+    {
+        var note = notIncludedNote(slot);
+        if (note.Length > 0) findings.Insert(1, note);
+    }
 
     if (overriddenCategories.Count == 0)
     {
@@ -275,7 +335,7 @@ else
                 notDrawn.Count));
         // VERSION 5 (D-64): ON THE EMPTY ANSWER ONLY, what was not looked at.
         if (skippedCategories > 0)
-            findings.Add(string.Format("{0} more category(ies) drawn in '{1}' would not give their overrides, so "
+            findings.Add(string.Format("{0} more category(ies) " + (drawsElements ? "drawn in" : "of") + " '{1}' would not give their overrides, so "
                 + "they are not among the {2} looked at - \"nothing is overridden\" is not said of them",
                 skippedCategories, view.Name, checkedCount));
     }
@@ -411,7 +471,12 @@ if (allCategories && view.AreGraphicsOverridesAllowed())
     {
         try
         {
-            if (view.IsTemplate || view.ViewTemplateId == ElementId.InvalidElementId) return "";
+            if (view.IsTemplate)
+            {
+                var own = notIncludedNote(slot);
+                return own.Length == 0 ? "" : " " + own;
+            }
+            if (view.ViewTemplateId == ElementId.InvalidElementId) return "";
             // VERSION 4 (row 5b-1854): the include list is read FROM THE
             // TEMPLATE - Revit's reference: the parameters "not marked as
             // included when this view is used as a template". Version 3 read
@@ -436,7 +501,9 @@ if (allCategories && view.AreGraphicsOverridesAllowed())
     var drawnByCategory = new Dictionary<ElementId, int>();
     var ownOverrideGroups = new Dictionary<string, List<ElementId>>();
     var ownNotRead = new List<ElementId>();
-    foreach (var drawn in new FilteredElementCollector(doc, view.Id).WhereElementIsNotElementType())
+    var drawnHere = drawsElements
+        ? new FilteredElementCollector(doc, view.Id).WhereElementIsNotElementType().ToElements() : new List<Element>();
+    foreach (var drawn in drawnHere)
     {
         var drawnCategory = drawn.Category;
         if (drawnCategory != null)
@@ -635,7 +702,9 @@ if (allCategories && view.AreGraphicsOverridesAllowed())
         + "in this view ({4}) - one that is not a row here says so. 'in view' counts HOST elements only - an "
         + "override on a category the host has none of still acts on linked models drawn By Host View.{5}",
         dialogRows, view.Name, modelHidden, modelOverridden, modelListed, templateNote(BuiltInParameter.VIS_GRAPHICS_MODEL));
-    var modelNote = notReadNote(modelNotRead, "model category(ies)")
+    var modelNote = (drawsElements ? "" : string.Format(" '{0}' is {1}, so the 'in view' counts do not apply.",
+            view.Name, drawsNothing))
+        + notReadNote(modelNotRead, "model category(ies)")
         + (rowFlagNotRead == 0 ? "" : string.Format(" {0} of them would not say whether they are a row of "
             + "Visibility/Graphics here, so are not in the {1} rows.", rowFlagNotRead, dialogRows))
         + (kindNotRead.Count == 0 ? "" : string.Format(" {0} category(ies) would not say whether they are model "
@@ -679,7 +748,10 @@ if (allCategories && view.AreGraphicsOverridesAllowed())
             + "counted as without one (ids {1}{2}).", ownNotRead.Count,
             string.Join(", ", ownNotRead.Take(5).Select(memberId => memberId.ToString())),
             ownNotRead.Count > 5 ? " and " + (ownNotRead.Count - 5) + " more" : "");
-    elementOverrideList = withOwn == 0
+    elementOverrideList = !drawsElements
+        ? string.Format("Does not apply: '{0}' is {1}, so no element can carry its own override in it.", view.Name,
+            drawsNothing)
+        : withOwn == 0
         ? (ownNotRead.Count == 0
             ? string.Format("No element in '{0}' carries its own override (Override Graphics in View > By "
                 + "Element).", view.Name)

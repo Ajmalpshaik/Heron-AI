@@ -13,7 +13,21 @@ positive:
   - given: a category the view refuses to override
     expect: counted in notOverridable and skipped, with the rest of the pass still done
 
+  - given: >
+      VERSION 2 (row 5b-2338). A view with Walls coloured AND Walls: Common
+      Edges coloured in Visibility/Graphics
+    expect: >
+      Walls cleared; stillOverriding naming "Walls: Common Edges" as untouched,
+      and its row in Visibility/Graphics still coloured. Version 1 cleared Walls
+      and said nothing of the sub-category
+
 negative:
+  - given: VERSION 2. A view with no sub-category overridden
+    expect: >
+      no sentence about sub-categories in stillOverriding - and no
+      "sub-category read(s) failed" for rows Revit simply does not let anybody
+      override. If that sentence comes, those rows must be left out of the count
+
   - given: >
       a view whose colour came from overrides on individual ELEMENTS, not from
       categories

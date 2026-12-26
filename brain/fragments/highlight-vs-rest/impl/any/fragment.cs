@@ -22,6 +22,12 @@
 // ONLY WHAT IS ALREADY IN THE VIEW IS TOUCHED. A wrap outside the view has
 // nothing to override, and adding it would pad the count with elements nobody
 // can see.
+//
+// VERSION 2 (2026-12-26, row 5b-2338, issue #2121) - NOTHING IN THE VIEW TO
+// BRING FORWARD CHANGES NOTHING. Handed elements the view does not draw,
+// version 1 greyed the whole view and highlighted none of it. And the answer
+// says that an override an element already had is replaced: one element holds
+// one override in a view, so the look it had before is not kept anywhere.
 
 var highlighted = 0;
 var greyed = 0;
@@ -81,6 +87,10 @@ foreach (var element in elements)
 foreach (var id in toAdd)
     if (wanted.Add(id)) wrapsFollowed++;
 
+// VERSION 2: asked after the wraps, so a sleeve whose duct is in the view
+// still brings that duct forward.
+var anyInView = wanted.Any(id => inViewIds.Contains(id));
+
 var solid = new OverrideGraphicSettings();
 try
 {
@@ -110,7 +120,7 @@ Func<Color, OverrideGraphicSettings> look = colour =>
 var highlightLook = look(highlight);
 var greyLook = look(grey);
 
-foreach (var element in inView)
+if (anyInView) foreach (var element in inView)
 {
     try
     {
@@ -126,7 +136,12 @@ foreach (var element in inView)
     }
 }
 
-findings.Add(string.Format(
+if (!anyInView)
+    findings.Add(string.Format("NOTHING WAS CHANGED: none of the {0} element(s) handed in is drawn in '{1}', so greying "
+        + "the rest would have greyed the whole view. Open a view that shows them, or hand in elements this one "
+        + "draws", wanted.Count, view.Name));
+else findings.Add(string.Format(
     "{0} element(s) brought forward, {1} greyed back, out of {2} in '{3}'. {4} insulation or lining "
     + "element(s) followed their host, which is what stops a highlighted duct still looking wrapped in "
-    + "grey", highlighted, greyed, inView.Count, view.Name, wrapsFollowed));
+    + "grey. An override any of these elements already had in this view is REPLACED, not kept - Revit's Undo brings "
+    + "it back, RESET_GRAPHIC_OVERRIDES does not", highlighted, greyed, inView.Count, view.Name, wrapsFollowed));

@@ -19,6 +19,10 @@
 // with no services in it. The view is the thing to check, before rather than
 // after.
 
+// VERSION 2 (2026-12-26, row 5b-2341, issue #2121): a refusal carries Revit's
+// own message. Version 1 dropped it and gave two usual causes, whatever the
+// cause was.
+
 var exported = new List<string>();
 var notThreeD = new List<ElementId>();
 string refused = "";
@@ -49,8 +53,9 @@ else if (count == 0)
 else
 {
     bool ok = false;
+    string revitSaid = "";
     try { ok = doc.Export(target, name, threeD, new FBXExportOptions()); }
-    catch { ok = false; }
+    catch (Exception ex) { ok = false; revitSaid = ex.Message; }
 
     if (ok)
     {
@@ -64,6 +69,7 @@ else
         }
     }
     else
-        refused = "Revit refused the export to '" + target + "'. The usual causes are a folder that " +
+        refused = "Revit refused the export to '" + target + "'" +
+                  (revitSaid.Length > 0 ? " - it says: " + revitSaid.TrimEnd('.') : "") + ". The usual causes are a folder that " +
                   "does not exist or cannot be written to.";
 }

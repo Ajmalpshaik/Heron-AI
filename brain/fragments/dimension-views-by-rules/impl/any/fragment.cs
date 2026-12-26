@@ -3,6 +3,13 @@
 // leaves `dimensioned`, `newDimensions`, `skipped`, `skippedWhy`, `perView`,
 // `rulesRead`, `dimensionTypeUsed`, `refused` and `findings` behind.
 //
+// VERSION 2 (2026-12-26, row 5b-2335, issue #2119) - EVERY LIST IS READ WHOLE
+// BEFORE ITS LOOP. The runs of a rule were walked straight off Revit's live
+// collector while strings were made and taken out inside the loop, and Revit
+// may end such a walk with "the iterator cannot proceed", part-way through a
+// job of many views. The grids, walls, columns, parallel runs, runs and
+// existing dimensions are each copied first. What is dimensioned did not move.
+//
 // DIMENSION_VIEWS_BY_RULES, version 1 (2026-11-08). One pass over one plan or
 // many: a RULE PER RUN CATEGORY says what each run is dimensioned to - grids,
 // walls, columns, runs of the same service, runs of another service - on which
@@ -615,7 +622,7 @@ foreach (var view in (refused.Length == 0 ? working : new List<View>()))
         }
     };
     foreach (var existing in new FilteredElementCollector(doc).OfCategory(BuiltInCategory.OST_Dimensions)
-                                 .WhereElementIsNotElementType())
+                                 .WhereElementIsNotElementType().ToElements())
     {
         if (!owners.Contains(existing.OwnerViewId)) continue;
         var asDimension = existing as Dimension;
@@ -680,7 +687,7 @@ foreach (var view in (refused.Length == 0 ? working : new List<View>()))
     Action readGrids = () =>
     {
         gridsRead = true;
-        foreach (var grid in new FilteredElementCollector(doc, view.Id).OfClass(typeof(Grid)).Cast<Grid>())
+        foreach (var grid in new FilteredElementCollector(doc, view.Id).OfClass(typeof(Grid)).Cast<Grid>().ToList())
         {
             Line drawn = null;
             try
@@ -701,7 +708,7 @@ foreach (var view in (refused.Length == 0 ? working : new List<View>()))
     Action readWalls = () =>
     {
         wallsRead = true;
-        foreach (var wall in new FilteredElementCollector(doc, view.Id).OfClass(typeof(Wall)).Cast<Wall>())
+        foreach (var wall in new FilteredElementCollector(doc, view.Id).OfClass(typeof(Wall)).Cast<Wall>().ToList())
             foreach (var side in new[] { ShellLayerType.Exterior, ShellLayerType.Interior })
             {
                 IList<Reference> sideFaces = null;
@@ -727,7 +734,7 @@ foreach (var view in (refused.Length == 0 ? working : new List<View>()))
         reading.View = view;
         foreach (var categoryId in columnIds)
             foreach (var column in new FilteredElementCollector(doc, view.Id).OfCategoryId(categoryId)
-                                       .WhereElementIsNotElementType())
+                                       .WhereElementIsNotElementType().ToElements())
             {
                 var columnId = column.Id;
                 Action<GeometryElement, Transform> walk = null;
@@ -760,7 +767,7 @@ foreach (var view in (refused.Length == 0 ? working : new List<View>()))
         runsRead = true;
         foreach (var categoryId in runCategoryIds)
             foreach (var other in new FilteredElementCollector(doc, view.Id).OfCategoryId(categoryId)
-                                      .WhereElementIsNotElementType())
+                                      .WhereElementIsNotElementType().ToElements())
             {
                 var located = other.Location as LocationCurve;
                 var axis = located == null ? null : located.Curve as Line;
@@ -782,7 +789,7 @@ foreach (var view in (refused.Length == 0 ? working : new List<View>()))
             : t == "other" ? "other-service run" : t).ToArray());
 
         foreach (var element in new FilteredElementCollector(doc, view.Id).OfCategoryId(ruleCategoryId)
-                                    .WhereElementIsNotElementType())
+                                    .WhereElementIsNotElementType().ToElements())
         {
             var located = element.Location as LocationCurve;
             var line = located == null ? null : located.Curve as Line;
