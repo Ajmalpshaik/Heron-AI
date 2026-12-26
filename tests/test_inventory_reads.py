@@ -29,6 +29,9 @@ RevitWorksets and RevitFamilies ask it, and keep every name the server reads,
 is read as text: they call the Revit API and cannot run here. Whether Revit
 then answers right is a PC's to say.
 
+WHAT THE MODELLER SEES IS PRINTED BY THE SERVER, so the server's own tools are
+run here with a made-up reply in Revit's place, and their text is read.
+
 Exit 3 when there is no .NET and the wiring passed. That is NOT a pass.
 """
 
@@ -41,6 +44,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import test_failure_note as NOTE                                # noqa: E402
 import test_picture_fit as HOST                                 # noqa: E402
+
+sys.path.insert(0, os.path.join(ROOT, "mcp", "server"))
 
 ADDIN = os.path.join(ROOT, "revit", "Heron.Revit.Addin")
 SERVER = os.path.join(ROOT, "mcp", "server", "heron_inventory.py")
@@ -56,6 +61,74 @@ def read_by_server(tool):
     body = re.search(r"def %s\(.*?(?=\n@server\.tool|\ndef |\Z)" % tool, NOTE.read(SERVER) or "", re.S)
     return set(re.findall(r'(?:reply|one|row|owner|workset)(?:\.get\(|\[)"(\w+)"',
                           body.group(0) if body else ""))
+
+
+def printed(tool, reply, *asked):
+    """What the server's TOOL prints when Revit answers REPLY."""
+    try:
+        import heron_inventory as server
+    except ImportError as missing:
+        print("  NOT RUN  the server's own text: %s" % missing)
+        return None
+
+    class Session(object):
+        revit_version, pid = "2024", 1
+
+        def request(self, *_args, **_named):
+            return dict(reply, ok=True, document="Sample")
+
+        def close(self):
+            pass
+
+    kept = server.binding.resolve, server.pinned.check
+    server.binding.resolve, server.pinned.check = Session, lambda _reply: None
+    try:
+        out = getattr(server, tool)(*asked)
+    finally:
+        server.binding.resolve, server.pinned.check = kept
+    return " ".join(str(part) for part in out) if isinstance(out, list) else out
+
+
+def said():
+    """Read off the printed answer, not off the add-in's source."""
+    print("\n5. what the modeller is shown")
+    owners = {"workshared": True, "worksets": [], "placedElements": 5000,
+              "ownershipSampled": 2000, "ownershipOf": 5000, "freeInSample": 2000}
+    text = printed("revit_worksets", owners)
+    if text is None:
+        return HOST.COULD_NOT_RUN
+    check("this does not say nobody has anything checked out" in text and "3,000" in text,
+          "nobody in a sample is not printed as nobody")
+    check("last heard from the central model" in text, "and how fresh it is, is said")
+    text = printed("revit_worksets", dict(owners, ownedByOthersInSample=7))
+    check("does not say nobody" not in text, "not said when somebody does own something")
+    text = printed("revit_worksets", dict(owners, ownershipSampled=5000))
+    check("read for all 5,000" in text and "does not say nobody" not in text,
+          "nor when every element was asked, which is no sample")
+
+    rows = {"families": [{"name": "Basic Wall", "category": "Walls", "types": 3}],
+            "typesNothingUses": 12, "typesOnlyOtherTypesUse": 4}
+    text = printed("revit_families", rows)
+    check("12 type(s) are placed nowhere and no other type names them" in text
+          and "Purge Unused" in text, "a spare type is left to Purge Unused before it is deleted")
+    check("4 more are placed nowhere but another type names them" in text
+          and "may be placed nowhere itself" in text,
+          "a type only another type names is counted apart, with what that does not say")
+    old = dict(rows)
+    del old["typesOnlyOtherTypesUse"]
+    text = printed("revit_families", old)
+    check("placed nowhere. Each" in text and "no other type" not in text,
+          "an add-in older than this server is not made to say what it did not look at")
+
+    note = "Crossing this region and not drawn: Grids 3, 4 and B."
+    text = printed("revit_view_image", {"mode": "region", "png": "iVBORw0KGgo=", "view": "L1",
+                                        "leftOut": "9 names no placed element in this model "
+                                                   "and was skipped", "pictureNotes": note},
+                   "L1", "", 1280, "5")
+    check(note in text and "Left out of the region: 9 names" in text
+          and "Left out of the region: Crossing" not in text,
+          "a picture's notes are printed as they are, not under a heading that turns them round")
+    return 0
 
 
 def wiring():
@@ -107,7 +180,8 @@ def wiring():
 
 def main():
     wiring()
-    host = HOST.rule()
+    text = said()
+    host = HOST.rule() or text
     print()
     if HOST.FAILURES:
         print("FAILED  %d check(s)" % len(HOST.FAILURES))

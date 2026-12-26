@@ -247,8 +247,9 @@ namespace Heron.Revit.Addin
             {
                 said.Add(string.Format(CultureInfo.InvariantCulture,
                     "{0} more are placed nowhere but another type names them - a "
-                  + "stair's run, a duct type's elbow - so they are in use and "
-                  + "not counted as unused", onlyOtherTypes));
+                  + "stair's run, a duct type's elbow - so they are not counted as "
+                  + "unused. The type that names one may be placed nowhere itself",
+                    onlyOtherTypes));
             }
 
             if (inPlace > 0)

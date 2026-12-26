@@ -118,6 +118,23 @@ namespace Heron.Revit.Addin
                     "No model is open in Revit. Open one and ask again.");
             }
 
+            // THE SAME GUARD select_by_category CARRIES. A reply about the
+            // wrong model reads exactly like a reply about the right one. FIRST:
+            // a category is looked up in a model, and it must be the right one.
+            if (!string.IsNullOrEmpty(expectProject))
+            {
+                var here = RevitOperations.ProjectKey(doc);
+                if (here != expectProject)
+                {
+                    return Json.Error("wrong_document",
+                        "This chat has been working on another model, and the "
+                        + "one in front of Revit now is \"" + doc.Title
+                        + "\". NOTHING was read. Answering about groups in the "
+                        + "wrong model is how an edit gets approved against the "
+                        + "wrong count of placements.");
+                }
+            }
+
             // ANY CATEGORY REVIT SHOWS, as revit_parameters takes it (row
             // 5b-2344): "which doors are in a group" was refused with a list
             // of duct and pipe words. Heron's own table is asked first, so
@@ -132,22 +149,6 @@ namespace Heron.Revit.Addin
                     "Heron does not know the category '" + wanted + "'. Type it as "
                     + "Visibility/Graphics shows it - Walls, Doors, Mechanical Equipment. "
                     + "NOTHING was read.");
-            }
-
-            // THE SAME GUARD select_by_category CARRIES. A reply about the
-            // wrong model reads exactly like a reply about the right one.
-            if (!string.IsNullOrEmpty(expectProject))
-            {
-                var here = RevitOperations.ProjectKey(doc);
-                if (here != expectProject)
-                {
-                    return Json.Error("wrong_document",
-                        "This chat has been working on another model, and the "
-                        + "one in front of Revit now is \"" + doc.Title
-                        + "\". NOTHING was read. Answering about groups in the "
-                        + "wrong model is how an edit gets approved against the "
-                        + "wrong count of placements.");
-                }
             }
 
             return wanted == null

@@ -6,6 +6,7 @@
 // See docs/29-metadata-standard.md
 
 using System;
+using System.Collections.Generic;
 
 namespace Heron.Revit.Addin
 {
@@ -211,6 +212,92 @@ namespace Heron.Revit.Addin
         {
             var least = family ? 10.0 : 304.8;
             return Math.Max(least, 0.10 * longestMm);
+        }
+
+        // ------------------------------------------ issues #2169 and #2209
+
+        /// <summary>Where a line lies against a crop.</summary>
+        internal enum Reach { Inside, Crosses, Outside }
+
+        /// <summary>
+        /// Where the line A to B lies against the crop LOW to HIGH, x and y of
+        /// each in the crop's own axes, and - for one that crosses - the part of
+        /// it inside, FROM and TO as shares of its length. One within TOLERANCE
+        /// of the crop is inside: a rounding is not reaching out.
+        /// </summary>
+        internal static Reach Clip(double[] low, double[] high, double[] a, double[] b,
+                                   double tolerance, out double from, out double to)
+        {
+            from = 0;
+            to = 1;
+            var inside = true;
+            for (var axis = 0; axis < 2; axis++)
+                foreach (var end in new[] { a[axis], b[axis] })
+                    if (end < low[axis] - tolerance || end > high[axis] + tolerance) inside = false;
+            if (inside) return Reach.Inside;
+
+            for (var axis = 0; axis < 2; axis++)
+            {
+                var run = b[axis] - a[axis];
+                if (run == 0)
+                {
+                    if (a[axis] < low[axis] || a[axis] > high[axis]) return Reach.Outside;
+                    continue;
+                }
+                var enters = (low[axis] - a[axis]) / run;
+                var leaves = (high[axis] - a[axis]) / run;
+                from = Math.Max(from, Math.Min(enters, leaves));
+                to = Math.Min(to, Math.Max(enters, leaves));
+            }
+            return from < to ? Reach.Crosses : Reach.Outside;
+        }
+
+        /// <summary>
+        /// Whether PNG has the shape of a crop CROPWIDE by CROPHIGH, within a
+        /// twentieth or two pixels. A picture stretched by a grid line beside a
+        /// small region is out by far more. One whose size cannot be read is
+        /// taken as it is: there is nothing to judge it by.
+        /// </summary>
+        internal static bool SameShape(byte[] png, double cropWide, double cropHigh)
+        {
+            int wide, high;
+            if (!Size(png, out wide, out high) || !(cropWide > 0) || !(cropHigh > 0)) return true;
+            var due = wide * cropHigh / cropWide;
+            return Math.Abs(high - due) <= Math.Max(2.0, 0.05 * due);
+        }
+
+        /// <summary>
+        /// "Grids 3, 4 and B; Dimensions (2)": each category with the names
+        /// given, or with how many where none is. In order of the category, and
+        /// no more than twelve names of one, the rest counted.
+        /// </summary>
+        internal static string Counted(IDictionary<string, List<string>> tally)
+        {
+            var categories = new List<string>(tally.Keys);
+            categories.Sort(StringComparer.Ordinal);
+            var said = new List<string>();
+            foreach (var category in categories)
+            {
+                var names = new List<string>();
+                foreach (var name in tally[category])
+                    if (!string.IsNullOrEmpty(name) && !names.Contains(name)) names.Add(name);
+                if (names.Count == 0)
+                {
+                    said.Add(category + " (" + tally[category].Count + ")");
+                    continue;
+                }
+                if (names.Count > 12)
+                {
+                    var more = names.Count - 12;
+                    names.RemoveRange(12, more);
+                    names.Add(more + " more");
+                }
+                var last = names[names.Count - 1];
+                names.RemoveAt(names.Count - 1);
+                said.Add(category + " " + (names.Count == 0 ? last
+                                           : string.Join(", ", names.ToArray()) + " and " + last));
+            }
+            return string.Join("; ", said.ToArray());
         }
 
         // ------------------------------------------------- row 5b-2099

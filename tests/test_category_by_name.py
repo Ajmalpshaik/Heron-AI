@@ -255,6 +255,9 @@ def main():
     check(shown_at >= 0 and '"unknown_category"' in groups[shown_at:shown_at + 400]
           and "builtIn == BuiltInCategory.INVALID" in groups[shown_at:shown_at + 400],
           "and a word neither knows is refused there too, by the groups read")
+    wrong = groups.find('"wrong_document"')
+    check(0 <= wrong < table_at,
+          "and the wrong model in front is said before a category is looked up in it")
 
     print()
     print("A parsed value that is no category is not one")

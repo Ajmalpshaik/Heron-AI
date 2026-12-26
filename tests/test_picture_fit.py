@@ -147,7 +147,7 @@ def wiring():
           and re.search(r"foreach[^}]*try\s*\{\s*view\.HideElements\(new List<ElementId> \{ id \}\);"
                         r"[^}]*\}\s*catch", hide) is not None,
           "and a hide Revit refuses costs that one element, never the rest or the picture")
-    check("left.Add(still" in reach,
+    check("notes.Add(" in reach and "left.Add(" not in reach,
           "one that reaches out and is still drawn is named (issue #2208)")
     check(re.search(r"Margin\(Math\.Max\([^;]*doc\.IsFamilyDocument\)", elements) is not None
           and "Margin(span, doc.IsFamilyDocument)" in NOTE.body_of(code, "static string OfRegion(")
@@ -170,29 +170,50 @@ def wiring():
     region = NOTE.body_of(code, "static string OfRegion(")
     cropped = region.find("CropTo(copy,")
     drawn = region.find("doc.Regenerate();", cropped)
-    hides = region.find("HidePastCrop(doc, copy, asked, left);")
+    keeps = region.find("KeepToCrop(doc, copy, asked, past);")
     commits = region.find("transaction.Commit()")
-    check(0 <= cropped < drawn < hides < region.find("doc.Regenerate();", hides) < commits,
-          "the copy is cropped, drawn, cleared of what passes the crop, and drawn again")
-    check(re.search(r"try\s*\{\s*HidePastCrop\([^}]*\}\s*catch \(Exception ex\)\s*\{\s*left\.Add\(",
+    check(0 <= cropped < drawn < keeps < region.find("doc.Regenerate();", keeps) < commits,
+          "the copy is cropped, drawn, kept to the crop, and drawn again")
+    check(re.search(r"try\s*\{\s*KeepToCrop\([^}]*\}\s*catch \(Exception ex\)\s*\{\s*past\.Said\.Add\(",
                     region) is not None,
-          "a throw there costs the hiding and is said, never the picture")
-    past = NOTE.body_of(code, "static void HidePastCrop(")
-    check("SetCategoryHidden(id, true)" in past and "HeronPicture.ReachesOut(cropLow, cropHigh" in past
-          and "Hide(copy, able)" in past,
-          "datums go by category, annotation only where it reaches past the crop")
-    check("asked.Exists(" in past and past.count("left.Add(") == 3 and "Counted(still)" in past,
-          "what was asked for stays, and what was hidden, or would not be, is said")
-    check(bool(past) and "uiDoc" not in past and re.search(r"\bview\b", past) is None,
-          "and it is given the copy alone, never the view in front")
+          "a throw there costs the tidying and is said, never the picture")
+    kept = NOTE.body_of(code, "static void KeepToCrop(")
+    check("Shorten(plane, copy," in kept and "HeronPicture.ReachesOut(cropLow, cropHigh" in kept
+          and "Hide(copy, able)" in kept and "SetCategoryHidden" not in kept,
+          "each grid, level and note is judged by itself, and no category goes whole")
+    check(re.search(r"Reach\.Inside\)\s*\{\s*past\.Whole\.Add\(plane\);\s*continue;", kept) is not None,
+          "one that lies wholly inside the region is left alone")
+    short = NOTE.body_of(code, "Reach Shorten(")
+    check("HeronPicture.Clip(" in short and "SetCurveInView(DatumExtentType.ViewSpecific, copy," in short
+          and "SetCurveInView(DatumExtentType.Model" not in short,
+          "one that crosses is shortened in this view alone, never in the model")
+    check("asked.Exists(" in kept and "past.NoBox" in kept and "past.Still" in kept
+          and "past.Crossing" in kept,
+          "what was asked for stays; what is not drawn, would not go or has no size is noted")
+    said = NOTE.body_of(raw, "List<string> Sentences(")
+    check("Crossing this region and not drawn: " in said and "HeronPicture.Counted(Crossing)" in said,
+          "a grid that crosses and is not drawn is named in the reply")
+    again = NOTE.body_of(code, "static byte[] KeptToRegion(")
+    shape = again.find("HeronPicture.SameShape(")
+    check(0 <= shape < again.find("ClearLinked(") and re.search(
+              r"catch \(Exception ex\)\s*\{\s*past\.Said\.Add\(", again) is not None,
+          "grids go by category only when the picture came back stretched, and a throw there "
+          "keeps the first picture")
+    for name, body in (("KeepToCrop", kept), ("Shorten", short)):
+        check(bool(body) and "uiDoc" not in body and re.search(r"\bview\b", body) is None,
+              "%s is given the copy alone, never the view in front" % name)
+    check(re.search(r"else if \(past != null\) picture = KeptToRegion\(", exported) is not None
+          and "past: past" in region and "past:" not in elements
+          and code.count("past: past") == 1,
+          "and only a region's picture, which is of the copy, is tidied that way")
 
     print("\n2d. the modeller's own view is never set: every write is on what Heron made")
-    owned = {"OfRegion": "copy", "OfView": None, "HidePastCrop": "copy", "CropTo": "copy"}
+    owned = {"OfRegion": "copy", "OfView": None, "KeepToCrop": "copy", "ClearLinked": "copy", "CropTo": "copy"}
     writes = (r"\b(\w+)\.(?:CropBox|CropBoxActive|Scale|ViewTemplateId|DetailLevel|DisplayStyle)"
               r"\s*=[^=]|\b(\w+)\.(?:HideElements|UnhideElements|SetCategoryHidden|IsolateElements\w*)\(")
+    returns = {"CropTo": "void", "KeepToCrop": "void", "ClearLinked": "bool"}
     for name, made in sorted(owned.items()):
-        body = NOTE.body_of(code, "static %s %s(" % ("void" if name in ("CropTo", "HidePastCrop")
-                                                     else "string", name))
+        body = NOTE.body_of(code, "static %s %s(" % (returns.get(name, "string"), name))
         on = set(a or b for a, b in re.findall(writes, body))
         check(bool(body) and on <= {made}, "%s sets nothing on the view in front %s"
               % (name, sorted(on - {made}) or ""))
@@ -208,7 +229,7 @@ def wiring():
           "and so does the export, on every path")
 
     print("\n3. the reply carries what the server reads")
-    for key in ("pictureWidth", "pictureHeight", "fittedOn", "refitFailed", "hiddenCrossing"):
+    for key in ("pictureNotes", "pictureWidth", "pictureHeight", "fittedOn", "refitFailed", "hiddenCrossing"):
         check('"%s"' % key in raw, "the reply writes `%s`" % key)
 
     print("\n4. row 5b-2099: a fitted scale in a family, a framed elevation, a side")

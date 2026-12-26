@@ -94,6 +94,64 @@ namespace Heron.Picture.TestHost
                   "one another type names is not, and neither is one that is placed");
         }
 
+        // Issues #2169 and #2209: what a region's picture does with a line that
+        // runs past the crop, and what it says of it.
+        private static void KeptToTheCrop()
+        {
+            var low = new[] { 0.0, 0.0 };
+            var high = new[] { 10.0, 6.0 };
+            double from, to;
+
+            Check(HeronPicture.Clip(low, high, new[] { 2.0, 1.0 }, new[] { 2.0, 5.0 }, 0.01, out from, out to)
+                  == HeronPicture.Reach.Inside, "a grid wholly inside the region is left alone");
+            Check(HeronPicture.Clip(low, high, new[] { 0.0, 3.0 }, new[] { 10.005, 3.0 }, 0.01, out from, out to)
+                  == HeronPicture.Reach.Inside, "and one that ends on the edge, give or take a rounding");
+            Check(HeronPicture.Clip(low, high, new[] { 4.0, -6.0 }, new[] { 4.0, 18.0 }, 0.01, out from, out to)
+                  == HeronPicture.Reach.Crosses && Math.Abs(from - 0.25) < 1e-9 && Math.Abs(to - 0.5) < 1e-9,
+                  "a grid across the region is drawn from edge to edge - got " + from + " to " + to);
+            Check(HeronPicture.Clip(low, high, new[] { 4.0, 3.0 }, new[] { 4.0, 9.0 }, 0.01, out from, out to)
+                  == HeronPicture.Reach.Crosses && from == 0 && Math.Abs(to - 0.5) < 1e-9,
+                  "one that ends inside keeps that end");
+            Check(HeronPicture.Clip(low, high, new[] { -4.0, 0.0 }, new[] { 12.0, 8.0 }, 0.01, out from, out to)
+                  == HeronPicture.Reach.Crosses && Math.Abs(from - 0.25) < 1e-9 && Math.Abs(to - 0.75) < 1e-9,
+                  "a slanting one is cut where it leaves");
+            Check(HeronPicture.Clip(low, high, new[] { 12.0, -6.0 }, new[] { 12.0, 18.0 }, 0.01, out from, out to)
+                  == HeronPicture.Reach.Outside, "one beside the region is outside it");
+            Check(HeronPicture.Clip(low, high, new[] { -9.0, 0.0 }, new[] { 0.0, 9.0 }, 0.01, out from, out to)
+                  == HeronPicture.Reach.Outside, "and so is a slanting one that passes its corner");
+
+            Check(HeronPicture.SameShape(Header(1200, 785), 1410, 922), "a picture of the region's shape is kept");
+            Check(!HeronPicture.SameShape(Header(377, 1200), 1410, 922),
+                  "the 377 x 1200 px picture of a 1410 x 922 mm region is seen to be stretched");
+            Check(HeronPicture.SameShape(new byte[0], 1410, 922), "one whose size cannot be read is not judged");
+
+            var tally = new Dictionary<string, List<string>>
+            {
+                { "Grids", new List<string> { "3", "4", "B" } },
+                { "Dimensions", new List<string> { null, null } },
+                { "Levels", new List<string> { "Level 1" } },
+            };
+            Check(HeronPicture.Counted(tally) == "Dimensions (2); Grids 3, 4 and B; Levels Level 1",
+                  "grids and levels are named, the rest counted - got " + HeronPicture.Counted(tally));
+            var many = new List<string>();
+            for (var i = 1; i <= 15; i++) many.Add(i.ToString());
+            Check(HeronPicture.Counted(new Dictionary<string, List<string>> { { "Grids", many } })
+                      .EndsWith("11, 12 and 3 more"), "and a long list says how many more");
+        }
+
+        private static byte[] Header(int wide, int high)
+        {
+            var png = new byte[33];
+            new byte[] { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 13, 0x49, 0x48, 0x44, 0x52 }
+                .CopyTo(png, 0);
+            for (var i = 0; i < 4; i++)
+            {
+                png[16 + i] = (byte)(wide >> (24 - 8 * i));
+                png[20 + i] = (byte)(high >> (24 - 8 * i));
+            }
+            return png;
+        }
+
         private static int Main()
         {
             Console.WriteLine("A picture's longest side is the width asked, and a family's frame is its parts");
@@ -273,6 +331,7 @@ namespace Heron.Picture.TestHost
                   "the refusal names both models, says nothing was pictured, and says how to fix it");
 
             Reads();
+            KeptToTheCrop();
 
             Console.WriteLine();
             if (Failures.Count > 0)
