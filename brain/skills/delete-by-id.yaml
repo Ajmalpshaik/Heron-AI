@@ -79,7 +79,7 @@ purpose: |
   STAGE 2 - PREVIEW, SHOW, ASK, DELETE
   3. TRY THE DELETE FIRST, AND PUT IT BACK - Revit's own count, before the
      yes (Q-105, the owner's answer of 2026-12-03).
-     -> DELETE_ELEMENTS (PROVEN), through revit_change with dry_run=true and
+     -> DELETE_ELEMENTS (DRAFT), through revit_change with dry_run=true and
         expect_from="report-family-forms where which=<the same ids>". Revit
         deletes them, Heron reads what went, and Revit puts it all back -
         nothing is kept, and neither Keep or Discard nor the Delete box is
@@ -98,7 +98,7 @@ purpose: |
      -> no Heron tool yet: the yes is the modeller's, in words, for this
         one delete.
   5. Delete them - only after that yes (Article 7). Step 2 again, then:
-     -> DELETE_ELEMENTS (PROVEN), through revit_change, with
+     -> DELETE_ELEMENTS (DRAFT), through revit_change, with
         expect_from="report-family-forms where which=<the same ids>" and
         expectedCount= the dry run's `deleted` count. It acts on what step
         2 picked, never on what happens to be selected in the window, and
