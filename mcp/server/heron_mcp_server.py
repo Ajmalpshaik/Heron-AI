@@ -1405,14 +1405,14 @@ def _blank_lines(folder, blank):
     lines = ["  NOTHING WAS GIVEN for %s, so this answer is not narrowed by %s:"
              % (", ".join(blank), "it" if len(blank) == 1 else "them")]
     for name in blank:
-        said = [part for part in re.split(r"(?<=[.;])\s+", notes.get(name) or "")
+        said = [part for part in re.split(r"(?<=[.;])\s+|\s+-\s+", notes.get(name) or "")
                 if _BLANK_IS_READ.search(part)]
         lines.append("    %s - %s" % (name, said[0].rstrip(".;") if said else "blank"))
     lines.append("    Say so to the user before a next step acts on all of it.")
     return lines
 
 
-def _missing_values(folder, values):
+def _missing_values(folder, values, blanks=False):
     """The `source: request` values this fragment cannot run without and the
     caller did not give - [] when none are missing, None when its contract
     cannot be read with certainty.
@@ -1433,7 +1433,10 @@ def _missing_values(folder, values):
         import heron_fragment as HF
     except Exception:
         return None
-    given = set(v["name"] for v in _values_array(values)) | set(_blank_values(folder, values))
+    # A blank is given only where the door fills it in: `_with_blanks`, at
+    # revit_read and revit_show. A CHANGE is never sent one nobody typed.
+    given = set(v["name"] for v in (_with_blanks(folder, values)[0] if blanks
+                                    else _values_array(values)))
     return [n.get("name") for n in needs
             if HF.need_source(n) == "request"
             and not HF.need_may_be_absent(n)
@@ -1635,7 +1638,7 @@ def _by_words(request, door, values):
         if withheld:
             exact = False
         else:
-            missing = _missing_values(folder, values)
+            missing = _missing_values(folder, values, blanks=door != "revit_change")
             if missing == []:
                 return capability, ""
 

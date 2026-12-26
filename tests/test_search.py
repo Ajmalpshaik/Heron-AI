@@ -138,10 +138,36 @@ def one_row_a_card():
             store.execute("INSERT INTO chunks (id, document_id, depth, ordinal, text, split_by, untrusted) "
                           "VALUES (?, 'DOC-X', 0, ?, 'supply air', 'length', 1)", ("DOC-X#%d" % n, n))
         store.db.commit()
+        SEARCH.ensure_chunk_table(store)
         said = together("index_chunks")
-        check(count("SELECT COUNT(*) FROM chunk_text") == 3,
+        check(count("SELECT COUNT(*) FROM chunk_text") == 3 and said == ["3", "3"],
               "and a document's clauses the same way: 3 clauses, %d rows - %s"
               % (count("SELECT COUNT(*) FROM chunk_text"), " and ".join(said)))
+
+        # AND A STORE WITH NOTHING NEW ASKS NOBODY FOR THE LOCK (issue #2181).
+        import heron_embed as EMBED
+        SEARCH.index(store)
+        EMBED.index_chunks(store)
+        # Opened again, as every lookup opens it: a connection that has just
+        # added a table's column tries once more to add it.
+        store.close()
+        store = SCOPE.open_scope(SCOPE.GLOBAL)
+        writer = sqlite3.connect(store.path, timeout=30, isolation_level=None)
+        writer.execute("BEGIN IMMEDIATE")
+        store.db.execute("PRAGMA busy_timeout = 300")
+        try:
+            for what, look in (("heron_search.index", SEARCH.index),
+                               ("heron_search.index_chunks", SEARCH.index_chunks),
+                               ("heron_embed.index_chunks", EMBED.index_chunks)):
+                try:
+                    said = "answered %s" % (look(store),)
+                except sqlite3.OperationalError as why:
+                    said = str(why)
+                check(said.startswith("answered"), "%s beside a writer: %s" % (what, said))
+        finally:
+            store.db.rollback()
+            writer.execute("ROLLBACK")
+            writer.close()
     finally:
         if store is not None:
             store.close()

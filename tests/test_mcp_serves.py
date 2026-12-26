@@ -924,9 +924,11 @@ def exercise_store_wait(module):
     print("  a lookup that waits for another program's writing says so (#2181)")
     says = getattr(module, "_saying_waits", None)
     check(says is not None, "the lookup tools have a way to say it")
-    if says is None:
-        return
     store = module.brain._brain()[0]
+    check(hasattr(store, "held") and hasattr(store, "waited"),
+          "every wait of one call is on one clock, the one for this server's own start too")
+    if says is None or not hasattr(store, "held"):
+        return
 
     def slow(asked):
         store._tell(3.2)
@@ -1325,17 +1327,17 @@ def status_of(capability):
     return None
 
 
-async def ask(server, arguments):
-    """revit_read through the SDK's dispatch - or the reason it could not be.
+async def ask(server, arguments, tool="revit_read"):
+    """revit_read, or `tool`, through the SDK's dispatch - or the reason it could not be.
 
     A server without the tool raises from the dispatch, and one traceback
     would replace every check below it (heron-ship 2a). So the absence comes
     back as text that no check below will mistake for an answer.
     """
     try:
-        return text_of(await server.call_tool("revit_read", arguments)) or ""
+        return text_of(await server.call_tool(tool, arguments)) or ""
     except Exception as exc:                                    # noqa: BLE001
-        return "(revit_read could not be called: %s: %s)" % (type(exc).__name__, exc)
+        return "(%s could not be called: %s: %s)" % (tool, type(exc).__name__, exc)
 
 
 async def exercise_door(module):
@@ -1423,8 +1425,21 @@ async def exercise_door(module):
         check("worksetName" not in sent(),
               "a value its card does not call blank is not made up - the add-in names it")
         missing = module._missing_values
-        check(missing("find-views", "") == [] and missing("find-views", "nameContain=x")
-              == ["viewType", "nameContains"], "the words path asks for the same values the door does")
+        try:
+            asks = [missing("find-views", "", blanks=True), missing("find-views", "nameContain=x", blanks=True),
+                    missing("find-views", "")]
+        except TypeError:
+            asks = "one answer for every door"
+        check(asks == [[], ["viewType", "nameContains"], ["viewType", "nameContains"]],
+              "the words path asks for what its own door does: a blank is not missing where it is "
+              "filled in, and is at revit_change - found %r" % (asks,))
+        revit.asked[:] = []
+        shown = await ask(server, {"capability": "FIND_VIEWS"}, tool="revit_show")
+        check(sent() == {"viewType": "", "nameContains": ""} and "NOTHING WAS GIVEN for viewType" in shown,
+              "revit_show fills the same blanks in, and says so - found %r" % sent())
+        said = await ask(server, {"capability": "REPORT_VIEW_FILTERS"})
+        check("viewName - or BLANK for the project-wide report alone\n" in said,
+              "REPORT_VIEW_FILTERS says what its blank means, and only that")
         check(missing("select-by-workset", "") == ["worksetName", "categories"], "and a needed one is still named")
         blank = {}
         for name in sorted(os.listdir(os.path.join(ROOT, "brain", "fragments"))):

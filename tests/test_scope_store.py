@@ -1508,7 +1508,7 @@ def waiting_for_a_writer(S):
     whole minute. The waits are made short here; the minute is read off."""
     print()
     print("11b. Another program is writing: read past it, or say what is waited for (#2181)")
-    told = hasattr(S, "tell_waits") and hasattr(S, "WAIT_FOR_A_WRITER_S")
+    told = all(hasattr(S, name) for name in ("tell_waits", "waited", "WAIT_FOR_A_WRITER_S"))
     check(told, "the store has a way to say that it is waiting")
     if not told:
         return
