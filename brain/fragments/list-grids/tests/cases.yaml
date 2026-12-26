@@ -16,7 +16,7 @@ positive:
 
   # D-59, added 2026-09-28 with version 2. NOT RUN.
   - given: >
-      includeLinks true on Snowdon-scratch_ajmal.al
+      includeLinks true on a scratch copy of the Snowdon sample
     expect: >
       `elements` unchanged, and each link's grids in the same
       order with a direction; on a rotated link, directions in this model's

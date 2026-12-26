@@ -17,7 +17,7 @@ positive:
   # D-59, added 2026-09-28 with version 2. NOT RUN.
   - given: >
       a volume around one floor of the architectural link,
-      includeLinks true, on Snowdon-scratch_ajmal.al
+      includeLinks true, on a scratch copy of the Snowdon sample
     expect: >
       `elements` unchanged from the host-only run, and
       the link's count in `linkedMatches`, checked against the same box
