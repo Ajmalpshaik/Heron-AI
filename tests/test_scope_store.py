@@ -1517,17 +1517,14 @@ def waiting_for_a_writer(S):
     writer = sqlite3.connect(path, timeout=1, isolation_level=None)
     said, kept = [], (S.WAIT_FOR_A_WRITER_S, S.SAY_AFTER_S)
     check(kept[0] == 60, "a wait is still a whole minute (%s s)" % kept[0])
-    before = S.tell_waits(said.append)
+    tell = lambda seconds, why: said.append(seconds)                    # noqa: E731
+    before = S.tell_waits(tell)
     store = None
     try:
         S.WAIT_FOR_A_WRITER_S, S.SAY_AFTER_S = 1.2, 0.2
         store = S.open_scope(S.GLOBAL)
         ids = store.count()
         writer.execute("BEGIN IMMEDIATE")
-        gone = store.execute("DELETE FROM fragments WHERE id = ? AND id NOT IN "
-                             "(SELECT id FROM fragments)", ("FRG-NONE-000",))
-        check(gone.rowcount == 0 and gone.fetchall() == [] and not said,
-              "a clean-up with no orphan to forget answers at once, 0 gone and no wait")
         began = time.monotonic()
         try:
             store.execute("INSERT OR REPLACE INTO meta (key, value) VALUES ('t', '1')")
@@ -1542,13 +1539,21 @@ def waiting_for_a_writer(S):
         store.db.rollback()
         # A TABLE IS EMPTIED TO BE FILLED AGAIN under the lock its DELETE takes,
         # an empty one too: past it, two programs would each fill it.
-        try:
-            store.execute("DELETE FROM fragments WHERE id = ?", ("FRG-NONE-000",))
-            held = False
-        except sqlite3.OperationalError:
-            held = True
-        check(held, "any other DELETE still waits for the lock, though it would find nothing")
-        store.db.rollback()
+        first = S.waited()
+        for sql in ("DELETE FROM fragments WHERE id = 'FRG-NONE-000'",
+                    "DELETE FROM fragments WHERE id = 'FRG-NONE-000' AND id NOT IN "
+                    "(SELECT id FROM fragments)"):
+            try:
+                store.execute(sql)
+                held = False
+            except sqlite3.OperationalError:
+                held = True
+            check(held, "a DELETE waits for the lock, though it would find nothing: %s" % sql[-40:])
+            store.db.rollback()
+        # ONE CLOCK FOR THE CALL: three waits here, and what is told only grows.
+        check(first >= 1.0 and S.waited() > 3 * 1.0 and said == sorted(said) and said[-1] > 2.4,
+              "each wait is counted on top of the ones before it: told %s, %.1f s in all"
+              % ([round(s, 1) for s in said], S.waited()))
         del said[:]
         release = threading.Event()
 
@@ -1560,7 +1565,7 @@ def waiting_for_a_writer(S):
 
         # The writer's connection belongs to this thread, so it lets go from
         # inside the note - after half a second of being waited for.
-        def note(seconds):
+        def note(seconds, why):
             said.append(seconds)
             if release.wait(2) and writer.in_transaction:
                 writer.execute("COMMIT")
@@ -1578,7 +1583,7 @@ def waiting_for_a_writer(S):
         store.close()
         writer.execute("BEGIN EXCLUSIVE")
         del said[:]
-        S.tell_waits(said.append)
+        S.tell_waits(tell)
         try:
             S.open_scope(S.GLOBAL).close()
             why = "opened"

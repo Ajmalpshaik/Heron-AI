@@ -30,7 +30,9 @@ import os
 import shutil
 import sys
 import sqlite3
+import subprocess
 import tempfile
+import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "brain"))
@@ -48,6 +50,106 @@ def check(condition, what):
     print("  %-5s %s" % ("ok" if condition else "FAIL", what))
     if not condition:
         FAILURES.append(what)
+
+
+# One of two programs that index one store at once: it says it is ready, then
+# asks for the store's lock, which the test is holding.
+CHILD = """
+import io, os, sys
+sys.path.insert(0, sys.argv[1])
+import heron_scope as SCOPE
+import heron_search as SEARCH
+store = SCOPE.open_scope(SCOPE.GLOBAL)
+io.open(sys.argv[2], "w").close()
+print("%s" % (getattr(SEARCH, sys.argv[3])(store),))
+store.close()
+"""
+
+
+def one_row_a_card():
+    """Two chats opening an empty store together (review of PR #2246), and a
+    store that was already filled twice."""
+    import heron_scope as SCOPE
+    import heron_search as SEARCH
+    print()
+    print("8b. Two programs index one empty store at once: one row a card")
+    home = tempfile.mkdtemp(prefix="heron-search-two-")
+    was = os.environ.get("HERON_KNOWLEDGE")
+    os.environ["HERON_KNOWLEDGE"] = home
+    store = None
+
+    def count(sql="SELECT COUNT(*) FROM fragment_text"):
+        return store.execute(sql).fetchone()[0]
+
+    def together(what):
+        """Both wait for the lock this holds, then it lets go."""
+        holder = sqlite3.connect(store.path, timeout=30, isolation_level=None)
+        holder.execute("BEGIN IMMEDIATE")
+        here = [os.path.join(home, "%s-%d" % (what, n)) for n in (1, 2)]
+        both = [subprocess.Popen([sys.executable, "-c", CHILD, os.path.join(ROOT, "brain"), mark, what],
+                                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+                for mark in here]
+        limit = time.time() + 60
+        while not all(os.path.exists(mark) for mark in here) and time.time() < limit:
+            time.sleep(0.05)
+        time.sleep(1.5)
+        holder.execute("COMMIT")
+        holder.close()
+        return sorted(child.communicate(timeout=120)[0].strip() for child in both)
+
+    try:
+        SCOPE.rebuild()
+        store = SCOPE.open_scope(SCOPE.GLOBAL)
+        SEARCH.ensure_tables(store)
+        cards = store.count()
+        said = together("index")
+        check(count() == cards, "%d cards, %d rows - %s" % (cards, count(), " and ".join(said)))
+        check(said == ["(%d, 0)" % cards, "(0, %d)" % cards] or said == ["(0, %d)" % cards, "(%d, 0)" % cards],
+              "the second waits, finds the work done and does none of it")
+
+        # A STORE THAT HOLDS EVERY CARD TWICE under a digest that matches.
+        store.execute("INSERT INTO fragment_text SELECT * FROM fragment_text")
+        store.db.commit()
+        check(count() == 2 * cards, "a store filled twice: %d rows" % count())
+        SEARCH.index(store)
+        check(count() == cards, "is one row a card again at the next open: %d" % count())
+
+        # WHAT GOES WRONG HALF-WAY LEAVES THE OLD INDEX, whole.
+        real = SEARCH.FRAG.load_all
+
+        def stops(*_args, **_kw):
+            raise OSError("the disk went away")
+
+        SEARCH.FRAG.load_all = stops
+        try:
+            SEARCH.index(store, force=True)
+            raised = False
+        except OSError:
+            raised = True
+        finally:
+            SEARCH.FRAG.load_all = real
+        check(raised and count() == cards and not store.db.in_transaction,
+              "a build that stops half-way leaves the %d rows that were there: %d" % (cards, count()))
+
+        import heron_ingest as INGEST
+        INGEST.ensure_tables(store)
+        store.db.execute("PRAGMA foreign_keys = OFF")
+        for n in range(3):
+            store.execute("INSERT INTO chunks (id, document_id, depth, ordinal, text, split_by, untrusted) "
+                          "VALUES (?, 'DOC-X', 0, ?, 'supply air', 'length', 1)", ("DOC-X#%d" % n, n))
+        store.db.commit()
+        said = together("index_chunks")
+        check(count("SELECT COUNT(*) FROM chunk_text") == 3,
+              "and a document's clauses the same way: 3 clauses, %d rows - %s"
+              % (count("SELECT COUNT(*) FROM chunk_text"), " and ".join(said)))
+    finally:
+        if store is not None:
+            store.close()
+        shutil.rmtree(home, ignore_errors=True)
+        if was is None:
+            os.environ.pop("HERON_KNOWLEDGE", None)
+        else:
+            os.environ["HERON_KNOWLEDGE"] = was
 
 
 def main():
@@ -402,6 +504,8 @@ def main():
     finally:
         shutil.rmtree(home, ignore_errors=True)
         os.environ.pop("HERON_KNOWLEDGE", None)
+
+    one_row_a_card()
 
     # ---- ROW 127: a PERMISSION may not be read from the cache alone --------
     #

@@ -171,6 +171,9 @@ def _audit():
 # runs - or for an install that has no git at all. Anywhere else the first
 # lookup does the work, as it always did.
 _PREPARING = threading.RLock()
+
+#: What a lookup that waits for it is told it waits for.
+GETTING_READY = "Heron was still reading its own tools, as it does when a chat starts"
 _STORE_WARM = [None]
 
 # SET BY THE WARM-UP THREAD ONCE IT HOLDS _PREPARING (row 5b-1522), so that
@@ -478,7 +481,8 @@ class _Open(object):
     def __enter__(self):
         # One preparation at a time, so a lookup that arrives while warm_store()
         # is still working waits for it and then finds nothing left to do.
-        with _PREPARING:
+        # That wait is said too, as a wait for another program is (issue #2181).
+        with _brain()[0].held(_PREPARING, GETTING_READY):
             return self._prepare()
 
     def _prepare(self):

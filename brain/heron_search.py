@@ -370,29 +370,72 @@ def index(store, force=False, source=SCOPE.ASK):
     cards, checkout = source
 
     want = library_digest(store, cards)
-    if not force:
-        have = store.execute(
-            "SELECT digest FROM index_state WHERE name = 'search'").fetchone()
-        # THE DIGEST ALONE IS NOT ENOUGH. It says the INPUT is unchanged, and
-        # the caller needs the OUTPUT to be there. A store whose rows were
-        # cleared by hand, or left empty by a write that did not finish,
-        # matches its own digest perfectly and answers nothing - so the skip is
-        # taken only when there is something to skip TO.
-        #
-        # BOTH TABLES, NOT ONE. `identities` is an INDEPENDENT output and it is
-        # the one `short_circuit()` reads; checking only `fragment_text` meant
-        # that a dropped or half-restored identity table matched its digest,
-        # `ensure_tables()` recreated it EMPTY, and the skip returned without
-        # rebuilding it - so every exact-phrase route stayed missing while the
-        # declarations sat in the files, and even an explicit rebuild would not
-        # have brought them back. Found by review on PR #198.
-        if have and have["digest"] == want:
-            rows = store.execute(
-                "SELECT (SELECT COUNT(*) FROM fragment_text) AS texts, "
-                "(SELECT COUNT(*) FROM identities) AS ids").fetchone()
-            if rows and rows["texts"] and rows["ids"]:
-                return 0, rows["texts"]
+    held = None if force else _already_indexed(store, want)
+    if held:
+        return 0, held
 
+    # THE LOCK FIRST, THEN THE QUESTION AGAIN. Two chats opening one empty store
+    # both get this far. The second waits here until the first is done, finds
+    # the work done, and does none of it - where it would have written every
+    # card a second time, and the table takes any number of rows for one card.
+    # One transaction to the end: what goes wrong half-way leaves the old index.
+    store.execute("BEGIN IMMEDIATE")
+    try:
+        want = library_digest(store, cards)
+        held = None if force else _already_indexed(store, want)
+        if held:
+            store.db.rollback()
+            return 0, held
+        indexed = _write_index(store, cards, checkout, want)
+        store.db.commit()
+    except BaseException:
+        store.db.rollback()
+        raise
+    # (written, skipped), MATCHING `heron_embed.index`. It used to return a
+    # bare count, and `heron_index._counts` reads a scalar as
+    # `(written, 0)` - so the moment this function learned to skip, every
+    # no-op call reported that it had REWRITTEN the whole library while the
+    # vector index beside it correctly reported nothing. An audit that says
+    # the opposite of what happened is worse than no audit. Found by review
+    # on PR #198.
+    return indexed, 0
+
+
+def _already_indexed(store, want):
+    """How many cards the index holds when it is `want`'s and whole; else None.
+
+    THE DIGEST ALONE IS NOT ENOUGH. It says the INPUT is unchanged, and
+    the caller needs the OUTPUT to be there. A store whose rows were
+    cleared by hand, or left empty by a write that did not finish,
+    matches its own digest perfectly and answers nothing - so the skip is
+    taken only when there is something to skip TO.
+
+    BOTH TABLES, NOT ONE. `identities` is an INDEPENDENT output and it is
+    the one `short_circuit()` reads; checking only `fragment_text` meant
+    that a dropped or half-restored identity table matched its digest,
+    `ensure_tables()` recreated it EMPTY, and the skip returned without
+    rebuilding it - so every exact-phrase route stayed missing while the
+    declarations sat in the files, and even an explicit rebuild would not
+    have brought them back. Found by review on PR #198.
+
+    AND ONE ROW A CARD, NO MORE AND NO FEWER. A store two writers filled at once
+    held every card twice under a digest that matched: a top ten of five cards,
+    for good. Counted against the cards, it is built again at the next open.
+    """
+    have = store.execute(
+        "SELECT digest FROM index_state WHERE name = 'search'").fetchone()
+    if not have or have["digest"] != want:
+        return None
+    rows = store.execute(
+        "SELECT (SELECT COUNT(*) FROM fragment_text) AS texts, "
+        "(SELECT COUNT(*) FROM identities) AS ids").fetchone()
+    if rows["ids"] and rows["texts"] == store.count():
+        return rows["texts"]
+    return None
+
+
+def _write_index(store, cards, checkout, want):
+    """The whole index, written again inside the caller's transaction."""
     store.execute("DELETE FROM fragment_text")
     store.execute("DELETE FROM identities")
     # A store indexed before D-201 holds the re-ranker's table; nothing reads it.
@@ -409,7 +452,7 @@ def index(store, force=False, source=SCOPE.ASK):
     #
     # on_disk is handed over rather than reloaded: load_all() is the expensive
     # part and D-24 says re-indexing must stay free.
-    forget_stale(store, on_disk)
+    _forget_stale(store, on_disk)
 
     indexed = 0
 
@@ -493,15 +536,7 @@ def index(store, force=False, source=SCOPE.ASK):
         "VALUES ('search_root', ?)",
         (os.path.abspath(cards).replace(os.sep, "/"),))
 
-    store.db.commit()
-    # (written, skipped), MATCHING `heron_embed.index`. It used to return a
-    # bare count, and `heron_index._counts` reads a scalar as
-    # `(written, 0)` - so the moment this function learned to skip, every
-    # no-op call reported that it had REWRITTEN the whole library while the
-    # vector index beside it correctly reported nothing. An audit that says
-    # the opposite of what happened is worse than no audit. Found by review
-    # on PR #198.
-    return indexed, 0
+    return indexed
 
 
 # ---------------------------------------------------------------------------
@@ -892,14 +927,21 @@ def forget_stale(store, on_disk=None):
     was checking.
     """
     ensure_tables(store)
+    if on_disk is None:
+        if not store.execute("SELECT 1 FROM utterances LIMIT 1").fetchone():
+            return 0
+        on_disk, _ = FRAG.load_all()
+    dropped = _forget_stale(store, on_disk)
+    if dropped:
+        store.db.commit()
+    return dropped
+
+
+def _forget_stale(store, on_disk):
+    """forget_stale(), COMMITTING NOTHING - making a table commits, and so did
+    this, half-way through index() writing (ensure_tables is its caller's)."""
     rows = store.execute(
         "SELECT utterance, fragment_id, fingerprint FROM utterances").fetchall()
-    if not rows:
-        return 0
-
-    if on_disk is None:
-        on_disk, _ = FRAG.load_all()
-
     dropped = 0
     for row in rows:
         frag = on_disk.get(row["fragment_id"])
@@ -908,8 +950,6 @@ def forget_stale(store, on_disk=None):
             store.execute("DELETE FROM utterances WHERE utterance = ?",
                           (row["utterance"],))
             dropped += 1
-    if dropped:
-        store.db.commit()
     return dropped
 
 
@@ -968,6 +1008,35 @@ def index_chunks(store):
     the normal state of a fresh scope rather than a fault.
     """
     ensure_chunk_table(store)
+    rows, digest, current = _clauses(store)
+    if current:
+        return len(rows)
+    # The lock, then the question again - index()'s rule, for the same table
+    # shape: two chats must not each fill it.
+    store.execute("BEGIN IMMEDIATE")
+    try:
+        rows, digest, current = _clauses(store)
+        if not current:
+            store.execute("DELETE FROM chunk_text")
+            for row in rows:
+                store.execute(
+                    "INSERT INTO chunk_text (id, document_id, locator, heading_path, "
+                    "text) VALUES (?,?,?,?,?)",
+                    (row["id"], row["document_id"], row["locator"] or "",
+                     row["heading_path"] or "", row["text"] or ""))
+            store.execute(
+                "INSERT OR REPLACE INTO meta (key, value) "
+                "VALUES ('chunk_text_fingerprint', ?)", (digest,))
+        store.db.commit()
+    except BaseException:
+        store.db.rollback()
+        raise
+    return len(rows)
+
+
+def _clauses(store):
+    """(rows, digest, whether `chunk_text` is already these) - what there is to
+    index and whether it has been. No clauses table reads as nothing to do."""
     try:
         rows = store.execute(
             "SELECT id, document_id, locator, heading_path, text "
@@ -982,7 +1051,7 @@ def index_chunks(store):
         # this one did not get either fix. Found by a review 2026-09-11.
         if "no such table" not in str(exc):
             raise
-        return 0                         # nothing has ever been ingested here
+        return [], None, True            # nothing has ever been ingested here
 
     # FREE WHEN NOTHING CHANGED, and it was NOT until 2026-09-11.
     #
@@ -1010,21 +1079,7 @@ def index_chunks(store):
         "SELECT value FROM meta WHERE key = 'chunk_text_fingerprint'"
     ).fetchone()
     built = store.execute("SELECT COUNT(*) AS n FROM chunk_text").fetchone()["n"]
-    if have and have["value"] == digest and built == len(rows):
-        return len(rows)
-
-    store.execute("DELETE FROM chunk_text")
-    for row in rows:
-        store.execute(
-            "INSERT INTO chunk_text (id, document_id, locator, heading_path, "
-            "text) VALUES (?,?,?,?,?)",
-            (row["id"], row["document_id"], row["locator"] or "",
-             row["heading_path"] or "", row["text"] or ""))
-    store.execute(
-        "INSERT OR REPLACE INTO meta (key, value) "
-        "VALUES ('chunk_text_fingerprint', ?)", (digest,))
-    store.db.commit()
-    return len(rows)
+    return rows, digest, bool(have and have["value"] == digest and built == len(rows))
 
 
 # A document may be OFFERED at these. RETIRED is excluded the same way

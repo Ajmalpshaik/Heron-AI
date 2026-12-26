@@ -59,6 +59,7 @@ import shutil
 import hashlib
 import pathlib
 import sqlite3
+import contextlib
 import datetime
 import threading
 import time
@@ -127,12 +128,6 @@ FORBIDDEN = re.compile(r"\b(attach|detach)\b", re.IGNORECASE)
 # A statement that writes - the only kind that waits for another writer. This
 # store is not a WAL one, so a read goes on beside a write until it is saved.
 _WRITES = re.compile(r"\s*(?:insert|replace|update|delete|begin\s+immediate)\b", re.IGNORECASE)
-# One that only forgets rows whose owner is gone - NOTHING else may go past the
-# lock. The other DELETEs here empty a table to fill it again, and the lock the
-# DELETE takes is what keeps a second program from filling it twice.
-_FORGETS_ORPHANS = re.compile(
-    r"\s*delete\s+from\s+(\w+)(\s+where\b.*\bid\s+not\s+in\s*\(\s*select\s+id\s+from\s+\w+\s*\)\s*)$",
-    re.IGNORECASE | re.DOTALL)
 
 #: How long one program waits for another to finish writing, in all, and how
 #: long before it says that it is waiting. The whole minute is kept: it is what
@@ -140,44 +135,68 @@ _FORGETS_ORPHANS = re.compile(
 WAIT_FOR_A_WRITER_S = 60
 SAY_AFTER_S = 3
 
+#: What is being waited for, in the words a lookup says it with.
+ANOTHER_WRITES = ("another Heron chat, or another program on this PC, was writing to what "
+                  "Heron knows")
+
 #: Who is told about a wait, a thread at a time: each tool call has its own.
 _TELL = threading.local()
 
 
+class _Listener(object):
+    """Who is told, and how long this call has waited so far - ONE clock for the
+    whole call, however many waits it met, so what is told only ever grows."""
+
+    def __init__(self, say):
+        self.say = say
+        self.waited = 0.0
+
+
 def tell_waits(say):
-    """Hand every wait for another writer, on this thread, to `say(seconds)` -
-    None stops it. Returns who was told before, to put back.
+    """Hand every wait on this thread to `say(seconds so far, for what)` - None
+    stops it. Returns what was there before, to put back.
 
     A lookup waited up to a minute and said nothing (issue #2181): 26 seconds
     of silence looks like Heron hanging, and the reason is one sentence."""
-    before = getattr(_TELL, "say", None)
-    _TELL.say = say
+    before = getattr(_TELL, "to", None)
+    _TELL.to = say if say is None or isinstance(say, _Listener) else _Listener(say)
     return before
 
 
-def _tell(seconds):
-    say = getattr(_TELL, "say", None)
-    if say is None:
+def waited():
+    """The seconds this call has waited in all, finished waits and not."""
+    to = getattr(_TELL, "to", None)
+    return to.waited if to is not None else 0.0
+
+
+def _tell(seconds, why=ANOTHER_WRITES):
+    """This wait has gone on for `seconds` - said on top of the ones before it."""
+    to = getattr(_TELL, "to", None)
+    if to is None:
         return
     try:
-        say(seconds)
+        to.say(to.waited + seconds, why)
     except Exception:                          # noqa: BLE001 - a note is never the answer
         pass
 
 
-class _NothingDeleted(object):
-    """What a DELETE that matched no row answers, without the write lock."""
+def _waited(seconds):
+    to = getattr(_TELL, "to", None)
+    if to is not None:
+        to.waited += seconds
 
-    rowcount = 0
 
-    def fetchone(self):
-        return None
-
-    def fetchall(self):
-        return []
-
-    def __iter__(self):
-        return iter(())
+@contextlib.contextmanager
+def held(lock, why):
+    """`lock`, taken as `with lock` takes it, and the wait for it said."""
+    began = time.monotonic()
+    while not lock.acquire(timeout=SAY_AFTER_S):
+        _tell(time.monotonic() - began, why)
+    _waited(time.monotonic() - began)
+    try:
+        yield
+    finally:
+        lock.release()
 
 
 class CrossScopeRefused(Exception):
@@ -466,14 +485,6 @@ class Store(object):
                 % self.scope)
         if self.db.in_transaction or not _WRITES.match(sql):
             return self.db.execute(sql, args)
-        # NO ORPHAN TO FORGET, NO LOCK. Asked first, by reading:
-        # the vector index forgets the vectors of vanished clauses at every
-        # open, there are almost never any, and that one line made EVERY
-        # lookup wait for whoever was writing (issue #2181, 2026-12-26).
-        found = _FORGETS_ORPHANS.match(sql)
-        if found and self.db.execute("SELECT 1 FROM %s%s LIMIT 1" % (
-                found.group(1), found.group(2)), args).fetchone() is None:
-            return _NothingDeleted()
         return self._waited_for(sql, args)
 
     def _waited_for(self, sql, args=()):
@@ -506,6 +517,7 @@ class Store(object):
                     _tell(now - began)
                     turn = min(5.0, left)
         finally:
+            _waited(time.monotonic() - began)
             self.db.execute("PRAGMA busy_timeout = %d" % (WAIT_FOR_A_WRITER_S * 1000))
 
     def _create(self):
