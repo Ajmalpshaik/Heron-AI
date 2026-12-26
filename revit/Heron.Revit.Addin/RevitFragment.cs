@@ -933,6 +933,7 @@ namespace Heron.Revit.Addin
                     {
                         threw = RunScript(script, globals, name, out state);
                     }
+                    if (waitsForPerson) RevitDispatcher.ClickOver();
                     heard = readChanges.Describe();
                 }
                 var changed = ReadChangedModel(name, target, counted, heard, threw);
@@ -2913,6 +2914,28 @@ namespace Heron.Revit.Addin
             log(string.Format(CultureInfo.InvariantCulture,
                 "Fragment warm-up compiled and emitted a throwaway script in {0} ms, on {1}.",
                 clock.ElapsedMilliseconds, HeronScriptHost.Compiler()));
+            SayIfKeptWhole(log);
+        }
+
+        /// <summary>
+        /// One line in the log, once in a Revit session, when the compiler here
+        /// would not give the method a compiled tool runs through, so each tool
+        /// is held in memory whole, as before row 5b-1110. The tools run the
+        /// same, so without this line nothing would say why Revit's memory
+        /// grows. The words and the once are HeronScriptEngine's. Never throws:
+        /// a note must not cost a job its answer.
+        /// </summary>
+        private static void SayIfKeptWhole(Action<string> log)
+        {
+            try
+            {
+                var said = HeronScriptHost.KeptWhole();
+                if (said != null) log(said);
+            }
+            catch (Exception)
+            {
+                // The compiler could not be loaded: the run has said so already.
+            }
         }
 
         /// <summary>
@@ -3068,8 +3091,10 @@ namespace Heron.Revit.Addin
             // Read with the same caution as the title above, and for the same
             // reason: this runs AFTER the fragment, and a fragment is other
             // people's code that may have closed the document it was given.
-            var path = "";
-            try { path = target.PathName; } catch { }
+            // A PATH REVIT WILL NOT GIVE IS LEFT OUT, not sent as null: null
+            // says this model has no file, and the pin goes by it.
+            string path = null;
+            try { path = target.PathName ?? ""; } catch { }
 
             string projectKey = null;
             try { projectKey = RevitOperations.ProjectKey(target); } catch { }
@@ -3118,7 +3143,7 @@ namespace Heron.Revit.Addin
                 //     the server refused a model it was already working in
                 //
                 // Null on a family document, deliberately - see ProjectKey.
-                Json.Str("documentPath", string.IsNullOrEmpty(path) ? null : path),
+                path == null ? null : Json.Str("documentPath", path.Length == 0 ? null : path),
                 Json.Str("projectKey", projectKey),
                 Json.Str("creationGuid", creationGuid),
                 Json.Str("activeView", view),
@@ -3669,6 +3694,11 @@ namespace Heron.Revit.Addin
                 // is Revit's own and is far more use than "it failed".
                 return Json.Error("fragment_threw",
                     "'" + name + "' threw while running: " + Innermost(failure).Message);
+            }
+            finally
+            {
+                // After every run, because the warm-up may not have got this far.
+                SayIfKeptWhole(HeronApplication.Log);
             }
         }
 

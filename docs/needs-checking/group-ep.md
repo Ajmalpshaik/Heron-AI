@@ -38,9 +38,10 @@ not the identity test inside a Store-built Claude.
 
 **What runs on Windows in CI, since 2026-10-17.** [`.github/workflows/windows.yml`](../../.github/workflows/windows.yml)
 runs on every pull request that touches the installer projects, the lock, `tools/heron-ready.py`,
-`tools/build-release-assets.py` or - since 2026-11-11, for the server `test_mcp_serves.py` imports -
-anything under `mcp/`, and on demand - on a GitHub `windows-latest` runner, with no Revit and no
-person. Every suite there must exit 0; a 3 fails the job.
+`tools/build-release-assets.py`, since 2026-11-11 anything under `mcp/`, for the server `test_mcp_serves.py` imports, and since
+2026-12-27 a file the `seen` job below runs: Heron's windows, the remembered switches, `tools/deploy-addin.ps1`. Its `paths:` is
+the whole list. It also runs on demand, on a GitHub `windows-latest` runner, with no Revit and no person. Every suite there must
+exit 0; a 3 fails the job.
 
 - **EP7's measurable half**, on Python 3.12 and on 3.13: `python -m pip install --user --require-hashes -r
   requirements-lock.txt` into the runner's real user folder, failing if pip builds anything from source;
@@ -52,9 +53,13 @@ person. Every suite there must exit 0; a 3 fails the job.
   `WindowsClaudeAppLook.SameEntry` against real folders: a folder and a junction to it answer `true`, two
   different folders `false`, a missing path `null`. `ProcessProgramRunner` starts `dotnet` and `cmd` there.
 - **Both executables publish on Windows** through `build-release-assets.py`'s own `build_installers`, and
-  `heron-install --help` exits 0.
+  `heron-install --help` exits 0. Since 2026-12-27 `heron-install --before-update` is asked too, by itself in a folder: 0 with no
+  Claude there, then 3 with a pretend one.
+- **`seen`, since 2026-12-27** (pull request [#2295](https://github.com/Ajmalpshaik/Heron-AI/pull/2295)): what only a Windows can show of
+  Heron itself. `tests/test_windows_fit.py` draws Heron's windows on a small screen, `tests/test_switch_memory.py` keeps the
+  switches under Windows' own seal, and `tests/test_leftover_removal.py` removes from a scratch folder while a file is held open.
 
-First green run, every job above, on [PR #597](https://github.com/Ajmalpshaik/Heron-AI/pull/597):
+First green run, of the first three, on [PR #597](https://github.com/Ajmalpshaik/Heron-AI/pull/597):
 [run 39035516875](https://github.com/Ajmalpshaik/Heron-AI/actions/runs/39035516875), 2026-10-17 -
 on Python 3.12, heron-ready's section 3 loaded the server in 0.1 s and its one FIX was the missing add-in.
 

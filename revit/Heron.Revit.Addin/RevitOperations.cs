@@ -8,6 +8,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
 using Heron.Bridge;
@@ -788,21 +789,24 @@ namespace Heron.Revit.Addin
         /// read from a second open file of the same name passed as the pinned
         /// model's.
         ///
-        /// THE PATH IS NULL for a model never saved and for a detached copy,
-        /// and the pin then compares the title, as it did. A path Revit will
-        /// not give is sent as null too: it must not cost the modeller the
-        /// answer.
+        /// THE PATH IS NULL for a model never saved and for a detached copy, and
+        /// that is an answer: this model has no file, so it is not a pinned
+        /// file of the same title. A path Revit will not give is LEFT OUT, so
+        /// null never means that; it does not cost the modeller the answer,
+        /// and the pin then compares the title.
         /// </summary>
         internal static string Identity(Document doc)
         {
             string path = null;
-            try { path = doc.PathName; } catch (Exception) { path = null; }
+            try { path = doc.PathName ?? ""; } catch (Exception) { path = null; }
 
-            return string.Join(", ",
+            return string.Join(", ", new[]
+            {
                 Json.Str("document", doc.Title),
-                Json.Str("documentPath", string.IsNullOrEmpty(path) ? null : path),
+                path == null ? null : Json.Str("documentPath", path.Length == 0 ? null : path),
                 Json.Str("projectKey", ProjectKey(doc)),
-                Json.Str("creationGuid", CreationGuid(doc)));
+                Json.Str("creationGuid", CreationGuid(doc)),
+            }.Where(field => field != null));
         }
 
         /// <summary>

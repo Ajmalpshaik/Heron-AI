@@ -84,7 +84,48 @@ namespace Heron.Revit.Addin
                : Reply.StillRunning);
         }
 
+        /// <summary>
+        /// Revit's pick has ended, by a click or by Esc: nobody is waited for,
+        /// and the job is simply still going. Only a pick is ended by it.
+        /// </summary>
+        internal void ClickOver()
+        {
+            Interlocked.CompareExchange(ref _now, (int)Reply.StillRunning, (int)Reply.Click);
+        }
+
         private void Move(Reply to) { Interlocked.Exchange(ref _now, (int)to); }
+
+        /// <summary>Is a box or a pick open in Revit, for the modeller to answer?</summary>
+        internal static bool Open(Reply reply)
+        {
+            return reply == Reply.Click || reply == Reply.KeepBox
+                || reply == Reply.DeleteBox || reply == Reply.CloseBox;
+        }
+
+        /// <summary>
+        /// The words for a SECOND change, sent while an earlier job still has
+        /// Revit (row 5b-1991): refused and not sent, whatever that job is at.
+        /// A box is named only while one is open - after a yes there is nothing
+        /// to answer, only Revit to wait for.
+        /// </summary>
+        internal static string Busy(Reply reply)
+        {
+            if (Open(reply))
+                return "Revit is showing you a box for an earlier request (Keep or Discard, or a "
+                     + "pick), so this change was NOT sent and nothing of it ran. Answer that box "
+                     + "first, then send this change again. Send changes one at a time, each after "
+                     + "the last one's answer.";
+
+            var press = reply == Reply.DeleteAnswered ? "Delete"
+                      : reply == Reply.CloseAnswered ? "Close without saving"
+                      : reply == Reply.KeepAnswered ? "Keep" : null;
+            return (press == null
+                       ? "Revit is still working on an earlier request"
+                       : "Revit is still carrying out your last answer (" + press + ")")
+                 + ", so this change was NOT sent and nothing of it ran. Wait until Revit has "
+                 + "finished, then send this change again. Send changes one at a time, each after "
+                 + "the last one's answer.";
+        }
 
         /// <summary>
         /// The words for a wait that ran out, or null for the two whose words the

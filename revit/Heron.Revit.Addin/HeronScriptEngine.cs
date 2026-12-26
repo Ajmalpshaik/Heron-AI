@@ -107,8 +107,9 @@ namespace Heron.Revit.Addin
         /// delegate it does publish (CreateDelegate) hands back no variables -
         /// and they are how a tool answers. When this compiler has no such
         /// method, or it is not the one expected, the Script is kept and run
-        /// exactly as before: the memory is then held as it was, and nothing
-        /// else differs. Heron ships its own compiler, so that is another
+        /// exactly as before: the memory is then held as it was, nothing else
+        /// differs, and KeptWhole says so once. Heron ships its own compiler,
+        /// so that is another
         /// add-in's on Revit 2020 to 2024 - row 5b-575.
         /// </summary>
         private sealed class Ready
@@ -122,8 +123,10 @@ namespace Heron.Revit.Addin
             {
                 if (_entry != null) return;
                 _script.CreateDelegate();
-                _entry = EntryOf(_script);
+                string why;
+                _entry = EntryOf(_script, out why);
                 if (_entry != null) _script = null;
+                else Interlocked.CompareExchange(ref _whyKept, why, null);
             }
 
             internal IList<KeyValuePair<string, Func<object>>> Run(object globals)
@@ -133,24 +136,68 @@ namespace Heron.Revit.Addin
             }
         }
 
+        /// <summary>
+        /// The name Roslyn gives that method. A field and not a constant only so
+        /// that a test can ask for one no compiler has, and run what follows.
+        /// </summary>
+        private static string _executor = "GetExecutor";
+
+        // Why the first script of this session was kept whole - null while none was.
+        private static string _whyKept;
+        private static int _whyKeptSaid;
+
+        /// <summary>
+        /// One line for the add-in's log when a script was kept whole, ONCE in a
+        /// Revit session: null when none was, and null ever after it was handed
+        /// out. A string, so it crosses HeronScriptHost's door on a .NET Revit,
+        /// where this class is in a load context of its own and cannot see the
+        /// add-in's log - the add-in asks for it (RevitFragment.SayIfKeptWhole).
+        /// </summary>
+        internal static string KeptWhole()
+        {
+            var why = Volatile.Read(ref _whyKept);
+            if (why == null || Interlocked.Exchange(ref _whyKeptSaid, 1) != 0) return null;
+            return "Heron is keeping compiled tools whole in memory in this Revit session, about "
+                 + "75 to 180 MB each, because " + why + ". The tools run the same. Compiler: "
+                 + Compiler() + " - row 5b-1110.";
+        }
+
         /// <summary>The method an emitted script runs through, or null when it cannot be had.</summary>
         internal static Func<object[], Task<object>> EntryOf(object script)
         {
+            string why;
+            return EntryOf(script, out why);
+        }
+
+        /// <summary>The same, with the reason in `why` when there is none - one line, and null otherwise.</summary>
+        private static Func<object[], Task<object>> EntryOf(object script, out string why)
+        {
+            why = null;
             try
             {
-                var asked = script.GetType().GetMethod("GetExecutor",
+                var asked = script.GetType().GetMethod(_executor,
                     BindingFlags.Instance | BindingFlags.NonPublic, null,
                     new[] { typeof(CancellationToken) }, null);
-                if (asked == null) return null;
-                var entry = asked.Invoke(script, new object[] { CancellationToken.None })
-                    as Func<object[], Task<object>>;
+                if (asked == null)
+                {
+                    why = "this C# compiler has no method named " + _executor;
+                    return null;
+                }
+                var given = asked.Invoke(script, new object[] { CancellationToken.None });
+                var entry = given as Func<object[], Task<object>>;
 
                 // A static method of the script's own class, or it holds
                 // something and is not what RunEntry was written for.
-                return entry != null && entry.Target == null && entry.Method.Name == "<Factory>" ? entry : null;
+                if (entry != null && entry.Target == null && entry.Method.Name == "<Factory>") return entry;
+                why = "this C# compiler's " + _executor + " did not hand back the method Heron expects";
+                return null;
             }
-            catch (Exception)
+            catch (Exception failure)
             {
+                var inner = failure is TargetInvocationException && failure.InnerException != null
+                    ? failure.InnerException : failure;
+                why = "this C# compiler's " + _executor + " could not be asked: "
+                    + (inner.Message ?? "").Replace("\r", " ").Replace("\n", " ");
                 return null;
             }
         }

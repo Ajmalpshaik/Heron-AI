@@ -29,7 +29,7 @@ python tools/check-compile.py
 flowchart LR
     SRC["<b>Heron's C#</b><br/>add-in · bridge · core · installer<br/>and every fragment"]
     CC["<b>A cloud container</b> · Linux<br/>dotnet-sdk-10.0 from apt<br/>check-compile.py · check-fragments-compile.py<br/>check-api-surface.py<br/>the bridge round trip, pipe as a socket"]
-    CI["<b>CI on GitHub</b><br/>gates.yml · ubuntu, .NET 10: every project<br/>and every fragment, every release -<br/>a SKIPPED one fails the job<br/>windows.yml · the installer, no Revit"]
+    CI["<b>CI on GitHub</b><br/>gates.yml · ubuntu, .NET 10: every project<br/>and every fragment, every release -<br/>a SKIPPED one fails the job<br/>windows.yml · the installer and<br/>Heron's windows drawn, no Revit"]
     PC["<b>The owner's Windows PC</b><br/>with Revit installed"]
     P1{{"Proves the API surface agrees:<br/>it compiles on 2020 through 2027"}}
     P2{{"Proves behaviour: a recorded run<br/>on a named real model · D-30"}}
@@ -76,7 +76,8 @@ Heron's C# (add-in, bridge, core, installer, every fragment) builds in three pla
       check-compile.py, check-fragments-compile.py, check-api-surface.py,
       the bridge round trip with the pipe as a socket
   CI on GitHub - gates.yml on ubuntu with .NET 10 compiles every project and every fragment
-      on every release (a SKIPPED one fails); windows.yml builds the installer on Windows, no Revit
+      on every release (a SKIPPED one fails); windows.yml builds the installer and draws Heron's windows
+      on Windows, no Revit
   the owner's Windows PC, with Revit installed
 Container and CI prove: the API surface agrees - "it compiles on 2020 through 2027".
 The Windows PC proves behaviour: a recorded run on a named real model (D-30).
