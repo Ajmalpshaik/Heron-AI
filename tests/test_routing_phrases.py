@@ -265,6 +265,21 @@ CHANGES = [
      "5b-2315: answered CREATE_REVISIONS_FROM_SHEET_DATES on main 178c3e41, lexical"),
     ("add a new filled region type to the family from the one it has", "DUPLICATE_TYPE",
      "5b-2315: answered COPY_FILLED_REGION_TYPE on main 178c3e41, lexical"),
+    # 2026-12-26, plain sentences from the day's issues, frozen before a card was
+    # reworded in tests/data/routing-sentences-2026-12-26-words.yaml. Each answer
+    # below is main 086ee4af's, on the lexical backend.
+    ("delete all elements of these categories", "DELETE_ELEMENTS",
+     "issue #2147: answered LIST_CATEGORIES"),
+    ("link two connectors in a family and set the primary connector",
+     "SET_FAMILY_CONNECTOR_ROLES", "issue #2154: answered REMOVE_FAMILY_CONNECTOR"),
+    ("switch off category Duct Accessories in view template", "SET_CATEGORY_VISIBILITY",
+     "issue #2162: answered REPORT_CATEGORY_OVERRIDES"),
+    ("draw walls along lines with a wall type and level", "CREATE_WALL",
+     "issue #2180: answered ADD_CURTAIN_GRID_LINES"),
+    ("copy a door from one wall to another wall", "PLACE_HOSTED_FAMILY",
+     "issue #2200: answered SELECT_BY_HOST"),
+    ("set a family type value, Type Comments", "SET_FAMILY_TYPE_VALUES",
+     "issue #2210: answered SELECT_BY_PARAMETER_VALUE"),
 ]
 
 QUESTIONS = [
@@ -406,6 +421,12 @@ READS = [
     # write, on main 1adf63b while REPORT_CONNECTORS' purpose ran to about 580
     # words; the owner's answer to Q-108 (issue #1625) shortened it.
     ("Are there any round duct accessories?", "REPORT_CONNECTORS"),
+    # 2026-12-26, the same frozen list as the last rows of CHANGES: what types a
+    # model has, and what one is made of. On main 086ee4af these answered
+    # LIST_REBAR_TYPES, CREATE_STAIRS and SET_COMPOUND_LAYER_WIDTH.
+    ("list the wall types in the model", "SELECT_TYPES"),
+    ("list the stair types", "SELECT_TYPES"),
+    ("list the floor types and their layers", "REPORT_COMPOUND_STRUCTURE"),
 ]
 
 NO_TOOL = []
