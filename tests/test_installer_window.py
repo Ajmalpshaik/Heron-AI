@@ -489,6 +489,63 @@ def main():
           "and heron-install installs by itself ONLY when the Setup runs silent")
 
     print()
+    print("THE UNINSTALLER ASKS ABOUT CLAUDE, AND KEEPS ITSELF WHEN IT FAILS - row 5b-2378")
+    # What a run shows is owed on a test PC. What is held here is the order:
+    # Claude is asked for before anything goes, and a failure stops the
+    # uninstall in the one step where Inno Setup's Abort still keeps the folder.
+    ask_at = iss_code.find("function InitializeUninstall(")
+    step_at = iss_code.find("procedure CurUninstallStepChanged(")
+    asking = iss_code[ask_at:step_at] if -1 not in (ask_at, step_at) else ""
+    step = iss_code[step_at:] if step_at != -1 else ""
+    claude_at = asking.find("RunHeronInstall('--check-claude', Said, Warned) = 3")
+    check(claude_at != -1 and claude_at < asking.find("'--uninstall --list'"),
+          "heron-install is asked whether Claude is in the way, before the question")
+    silent_at = asking.find("if UninstallSilent then", claude_at if claude_at != -1 else 0)
+    stop_at = asking.find("Result := False;", claude_at if claude_at != -1 else 0)
+    check(claude_at != -1 and claude_at < silent_at < stop_at < asking.find("'--uninstall --list'"),
+          "  a person is told and nothing is removed; a silent uninstall goes on")
+    failed_at = step.find("RunHeronInstall('--uninstall', Said, Warned) <> 0")
+    abort_at = step.find("Abort;")
+    done_at = step.find("if Warned <> '' then")
+    check("if CurUninstallStep <> usUninstall then exit;" in step
+          and -1 not in (failed_at, abort_at, done_at) and failed_at < abort_at < done_at,
+          "an uninstall that failed says so and stops in usUninstall, folder and uninstaller kept")
+    check(step.find("SuppressibleMsgBox(") < abort_at and "once more" in step[:abort_at],
+          "  after saying what to do - Abort itself says nothing")
+    check(done_at != -1 and "SuppressibleMsgBox(" in step[done_at:] and "Warned," in step[done_at:],
+          "and what heron-install warned of is shown though the uninstall worked")
+    check(done_at != -1 and "if not UninstallSilent then" in step[done_at:],
+          "  but a silent uninstall that worked waits for nobody")
+    cli = code_of(read(os.path.join(ROOT, "platform", "Heron.Installer.Cli", "Program.cs")))
+    check("(claude.Left ? Console.Error : Console.Out).WriteLine(claude.Said)" in cli,
+          "  which is where heron-install writes a Claude entry it had to leave")
+
+    print()
+    print("CLOSING ASKS ONCE WHILE FILES CHANGE, AND THE WINDOW STAYS ON ITS SCREEN - row 5b-2379")
+    # The rules are InstallerScreen's and run in the TestHost; this is the wiring.
+    closing = window_code[window_code.find("protected override void OnClosing("):]
+    closing = closing[:closing.find("base.OnClosing(e);")]
+    check("_screen.StopQuestion" in closing and "e.Cancel" in closing
+          and "MessageBoxResult.No)" in closing,
+          "closing asks the screen's question, No first")
+    check("_windowsIsEnding ? null" in closing
+          and "app.SessionEnding += delegate { window.WindowsIsEnding(); };" in entry_code,
+          "  but never while Windows is shutting down")
+    starts_at = entry_code.find("engine.OnStarting = delegate")
+    ends_at = entry_code.find("window.Finished()")
+    check(starts_at != -1 and "window.Started(products.Count == 0)" in entry_code[starts_at:]
+          and "if (!open) Thread.Sleep(Timeout.Infinite);" in entry_code[starts_at:],
+          "it starts when the engine touches the first file, and a closed window starts nothing")
+    check(ends_at > entry_code.find("ClaudeCodeEntry.Apply(root)") > -1,
+          "  and ends after the last step, Claude's entry included")
+    check("InstallerScreen.TopInside(" in window_code and "MaxHeight = work.Height" in window_code
+          and "SizeChanged += delegate { KeepInside(); };" in window_code,
+          "every time it grows it is held to its own screen")
+    check("DockPanel.SetDock(buttons, Dock.Bottom)" in window_code
+          and "page.Children.Add(buttons)" not in window_code,
+          "and the buttons stand below the part that scrolls, never in it")
+
+    print()
     print("It is a window and nothing else")
     check("<UseWPF>true</UseWPF>" in proj, "WPF")
     check("net8.0-windows" in proj, "on net8.0-windows, which WPF needs")
