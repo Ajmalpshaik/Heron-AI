@@ -2,8 +2,19 @@
 // leaves `findings`, `overriddenCategories`, `overrideList`,
 // `modelCategoryList`, `subCategoryList`, `annotationCategoryList`,
 // `elementOverrideList`, `hiddenCategories`, `hiddenCategoryList`,
-// `templateOwnedCategories`, `visibilityTemplate` and `skippedCategories`
-// behind.
+// `templateOwnedCategories`, `visibilityTemplate`, `skippedCategories` and
+// `notDrawnOverrideList` behind.
+//
+// VERSION 8 (2026-12-24, row 5b-2357) - THE SHORT ANSWER SAYS WHAT IT DOES NOT
+// LIST. It looks at the categories this model draws in the view, and an
+// override on any other category still acts on a LINK that draws it. A view that
+// coloured the linked steel green answered "nothing is overridden at CATEGORY
+// level here" and "one absent from the drawing cannot be why it looks wrong" -
+// both false of a link. Every other top-level category of the view's
+// Visibility/Graphics is asked now, and one that carries an override comes back
+// in `notDrawnOverrideList`. Whether a link draws it is NOT checked, and the
+// answer does not claim it. Sub-categories stay with `allCategories`. `overrideList` and `overriddenCategories` are
+// unchanged: they stay what this model draws.
 //
 // VERSION 7 (2026-12-21) - THE SHORT ANSWER READS EVERY OVERRIDE A CATEGORY CAN
 // CARRY. Version 1's scan read the line colours, the foreground fills, the
@@ -83,6 +94,8 @@ var overrideList = "";
 // VERSION 5 (D-64): categories drawn in this view whose overrides Revit would
 // not give.
 var skippedCategories = 0;
+// VERSION 8: the categories overridden here that this model draws nothing of.
+var notDrawnOverrideList = "";
 
 if (!view.AreGraphicsOverridesAllowed())
 {
@@ -103,15 +116,9 @@ else
     var checkedCount = 0;
     var lines = new List<string>();
 
-    foreach (var pair in present)
+    // What one category's override sets, in words - empty when nothing is set.
+    Func<OverrideGraphicSettings, List<string>> wordsOf = settings =>
     {
-        OverrideGraphicSettings settings = null;
-        // VERSION 5: counted, never silently dropped (D-64).
-        try { settings = view.GetCategoryOverrides(pair.Key); }
-        catch { skippedCategories++; continue; }
-        if (settings == null) { skippedCategories++; continue; }
-
-        checkedCount++;
         var parts = new List<string>();
 
         var projection = settings.ProjectionLineColor;
@@ -196,6 +203,19 @@ else
         if (!settings.IsCutBackgroundPatternVisible) parts.Add("cut background Visible unticked");
         if (settings.DetailLevel != ViewDetailLevel.Undefined) parts.Add("detail level " + settings.DetailLevel);
 
+        return parts;
+    };
+
+    foreach (var pair in present)
+    {
+        OverrideGraphicSettings settings = null;
+        // VERSION 5: counted, never silently dropped (D-64).
+        try { settings = view.GetCategoryOverrides(pair.Key); }
+        catch { skippedCategories++; continue; }
+        if (settings == null) { skippedCategories++; continue; }
+
+        checkedCount++;
+        var parts = wordsOf(settings);
         if (parts.Count > 0)
         {
             var line = string.Format("{0}: {1}", pair.Value, string.Join(", ", parts));
@@ -207,14 +227,52 @@ else
 
     overrideList = string.Join("  ||  ", lines);
 
+    // VERSION 8: every other category of this view's Visibility/Graphics. One
+    // that is no row there cannot be overridden by anybody, so it is not asked.
+    var notDrawn = new List<string>();
+    var notDrawnNotRead = 0;
+    foreach (Category other in doc.Settings.Categories)
+    {
+        if (other == null || present.ContainsKey(other.Id)) continue;
+        OverrideGraphicSettings held = null;
+        try
+        {
+            if (!other.get_AllowsVisibilityControl(view)) continue;
+            held = view.GetCategoryOverrides(other.Id);
+        }
+        catch { held = null; }
+        // D-52: a row that would not read is counted, never "no override".
+        if (held == null) { notDrawnNotRead++; continue; }
+        var words = wordsOf(held);
+        if (words.Count > 0) notDrawn.Add(string.Format("{0}: {1}", other.Name, string.Join(", ", words)));
+    }
+    notDrawn.Sort(StringComparer.OrdinalIgnoreCase);
+    var notReadWords = notDrawnNotRead == 0 ? ""
+        : string.Format(" {0} more would not give their override, so are NOT READ.", notDrawnNotRead);
+    if (notDrawn.Count > 0)
+        notDrawnOverrideList = string.Format("{0} more category(ies) are overridden in '{1}' that this model draws "
+            + "nothing of there. Where a LINKED model draws one, this is what colours it.{2}\n  ", notDrawn.Count, view.Name, notReadWords) + string.Join("\n  ", notDrawn);
+    else if (notDrawnNotRead > 0)
+        notDrawnOverrideList = string.Format("Of the categories this model draws nothing of in '{0}', none that was "
+            + "read is overridden.{1}", view.Name, notReadWords);
+
     findings.Insert(0, string.Format("{0} of {1} category(ies) present in '{2}' carry an override. Only "
-        + "categories WITH elements in this view were looked at - one absent from the drawing cannot be "
-        + "why it looks wrong", overriddenCategories.Count, checkedCount, view.Name));
+        + "categories WITH elements of this model in the view are counted here{3}",
+        overriddenCategories.Count, checkedCount, view.Name, notDrawn.Count == 0 ? ""
+            : string.Format(" - {0} more are overridden that only a linked model can be showing, in notDrawnOverrideList",
+                notDrawn.Count)));
 
     if (overriddenCategories.Count == 0)
     {
-        findings.Add("nothing is overridden at CATEGORY level here. If something still looks wrong, it "
-            + "is a per-element override (READ_GRAPHIC_OVERRIDES), a view filter, or the view template");
+        findings.Add(notDrawn.Count == 0 && notDrawnNotRead > 0
+            ? string.Format("no category that was READ is overridden here - {0} would not give their override, so "
+                + "whether they carry one is not known", notDrawnNotRead)
+            : notDrawn.Count == 0
+            ? "nothing is overridden at CATEGORY level here. If something still looks wrong, it "
+                + "is a per-element override (READ_GRAPHIC_OVERRIDES), a view filter, or the view template"
+            : string.Format("nothing THIS MODEL draws here is overridden at CATEGORY level. {0} other category(ies) "
+                + "are, and where a linked model draws one it is coloured by it - see notDrawnOverrideList",
+                notDrawn.Count));
         // VERSION 5 (D-64): ON THE EMPTY ANSWER ONLY, what was not looked at.
         if (skippedCategories > 0)
             findings.Add(string.Format("{0} more category(ies) drawn in '{1}' would not give their overrides, so "
