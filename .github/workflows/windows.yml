@@ -9,7 +9,7 @@ name: Windows
 # lists what that owes on Windows. The part of it that needs no Revit and no
 # person runs here, on a real Windows, every time one of those files changes.
 #
-# THREE JOBS, AND WHAT EACH MEASURES:
+# FOUR JOBS, AND WHAT EACH MEASURES:
 #
 #   lock         EP7's measurable half. pip installs the lock with
 #                --require-hashes into the user folder on Python 3.12 and on
@@ -22,6 +22,10 @@ name: Windows
 #   executables  HeronInstaller.exe and heron-install.exe published on Windows
 #                by build-release-assets' own build_installers, and
 #                heron-install --help exits 0.
+#   seen         what only a Windows can show of Heron itself (rows 5b-2388,
+#                5b-2367 and 5b-2387): its windows drawn on a small screen, the
+#                remembered switches under Windows' own seal, and a removal
+#                that meets a file held open, in a scratch folder.
 #
 # WHAT IT CANNOT MEASURE. No Revit, no person, no Store-built Claude. EP1 to
 # EP6 and EP8 stay with the owner's PC: an install into a real Revit's add-ins
@@ -53,6 +57,28 @@ on:
       # to what is measured here, and nothing else runs them on Windows.
       - 'tests/Heron.Installer.TestHost/**'
       - 'tests/test_installer_engine.py'
+      # The `seen` job's three suites and what each one runs. NOT the whole
+      # add-in: most of it needs Revit, and every line here starts all four
+      # jobs. tests/test_windows_fit.py fails when a window it draws is
+      # missing from this list.
+      - 'tests/test_windows_fit.py'
+      - 'tests/Heron.Banner.TestHost/**'
+      - 'revit/Heron.Revit.Addin/Heron*Window.cs'
+      - 'revit/Heron.Revit.Addin/HeronActivityBanner.cs'
+      - 'revit/Heron.Revit.Addin/HeronWindowStyle.cs'
+      - 'revit/Heron.Revit.Addin/HeronCommandsPane.cs'
+      - 'revit/Heron.Revit.Addin/HeronCommandStore.cs'
+      - 'revit/Heron.Revit.Addin/IconLoader.cs'
+      - 'revit/Heron.Bridge/Json.cs'
+      - 'platform/Heron.Core/HeronPaths.cs'
+      - 'tests/test_switch_memory.py'
+      - 'tests/Heron.SwitchMemory.TestHost/**'
+      - 'platform/Heron.Core/HeronSwitchMemory.cs'
+      - 'platform/Heron.Core/HeronPermissions.cs'
+      - 'revit/Heron.Revit.Addin/Commands.cs'
+      - 'tests/test_leftover_removal.py'
+      - 'tools/deploy-addin.ps1'
+      - 'tools/HeronRevit.ps1'
       - '.github/workflows/windows.yml'
   workflow_dispatch:
 
@@ -238,6 +264,50 @@ jobs:
           fi
           exit "$status"
 
+  seen:
+    name: Heron's windows, its remembered switches and a stuck removal, on Windows
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+
+      # The SDK brings the desktop runtime the windows are drawn with.
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+
+      # --must-run: elsewhere this suite says NOT RUN and exits 0, because the
+      # Linux sweep runs its reading half. Here that is a failure.
+      - name: tests/test_windows_fit.py - the windows are drawn, or this fails
+        run: python tests/test_windows_fit.py --must-run
+
+      # Exit 3 is this suite's NOT RUN, and any code but 0 fails the step.
+      #
+      # NOT FROM BASH. The runner is an administrator, and Git Bash started by
+      # one turns on Windows' backup and restore rights, which open every
+      # folder; what it starts inherits them. The suite shuts a folder and asks
+      # what Heron says then, and from bash it was not shut (2026-12-27).
+      - name: tests/test_switch_memory.py - with Windows' own seal
+        shell: pwsh
+        run: |
+          python tests/test_switch_memory.py 2>&1 | Tee-Object -Variable said
+          $code = $LASTEXITCODE
+          if ($code -ne 0) {
+            Write-Output "::error::test_switch_memory.py exited $code. 3 is NOT RUN, which is not a pass."
+            exit 1
+          }
+          if ($said -match 'NOT RUN') {
+            Write-Output "::error::The suite left a part out on a Windows machine, and that is not a pass."
+            exit 1
+          }
+
+      - name: tests/test_leftover_removal.py - the real script, in a scratch folder
+        run: python tests/test_leftover_removal.py --must-run
+
   executables:
     name: The installers publish on Windows, and heron-install answers --help
     runs-on: windows-latest
@@ -297,5 +367,33 @@ jobs:
           # Exit 0 with nothing said is not an answer to --help.
           if ! grep -q '^heron-install - install Heron' "$RUNNER_TEMP/help.txt"; then
             echo "::error::heron-install --help exited 0 but did not print its usage."
+            exit 1
+          fi
+
+      # AS THE SETUP ASKS IT BEFORE AN UPDATE (HeronSetup.iss,
+      # ClaudeAllowsUpdate; row 5b-2385): the program alone in a folder, with no
+      # Heron beside it. Both answers, with a pretend Claude - a copy of ping
+      # under that name - and a settings file made here.
+      - name: heron-install --before-update answers on its own, 0 and then 3
+        run: |
+          alone="$RUNNER_TEMP/alone"; mkdir -p "$alone" "$RUNNER_TEMP/claude-settings"
+          cp "$RUNNER_TEMP/installers/heron-install.exe" "$alone/"
+          export CLAUDE_CONFIG_DIR="$RUNNER_TEMP/claude-settings"
+          heron='C:\Pretend\Heron AI'
+          echo '{"mcpServers":{"heron":{"command":"python","args":["C:\\Pretend\\Heron AI\\mcp\\server\\heron_mcp_server.py"]}}}' > "$CLAUDE_CONFIG_DIR/.claude.json"
+
+          ask() { code=0; "$alone/heron-install.exe" --before-update "$1" || code=$?; }
+          ask "$heron"
+          if [ "$code" -ne 0 ]; then echo "::error::No Claude is open, and it answered $code."; exit 1; fi
+
+          cp "$(cygpath -S)/PING.EXE" "$RUNNER_TEMP/claude.exe"
+          "$RUNNER_TEMP/claude.exe" -n 60 127.0.0.1 > /dev/null &
+          sleep 2
+          ask "$heron"
+          first=$code
+          ask 'C:\Pretend\Another'
+          kill $! 2>/dev/null || true
+          if [ "$first" -ne 3 ] || [ "$code" -ne 0 ]; then
+            echo "::error::With Claude open it answered $first (3 wanted), and for a folder Claude does not use $code (0 wanted)."
             exit 1
           fi

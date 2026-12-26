@@ -97,6 +97,14 @@ namespace Heron.Installer.Cli
         public bool Uninstall { get; private set; }
 
         /// <summary>
+        /// With --uninstall: look for an open Revit once and stop, exit 3,
+        /// instead of waiting for it - row 5b-2386. The Setup's uninstaller runs
+        /// this door hidden, so it asks the person itself and runs it again; a
+        /// wait nobody can see looks like a program that hangs.
+        /// </summary>
+        public bool NoWait { get; private set; }
+
+        /// <summary>
         /// Add Heron to Claude Code for this user, and do nothing else - D-167.
         /// Never with an install on the same line: the Setup asks it as its own
         /// question, after the install, and it is refused while Claude is open.
@@ -109,6 +117,18 @@ namespace Heron.Installer.Cli
         /// the way. The Setup's uninstaller asks it before anything goes.
         /// </summary>
         public bool CheckClaude { get; private set; }
+
+        /// <summary>
+        /// The Heron folder an update is about to replace, or null - row
+        /// 5b-2385. Says whether Claude has to be closed before that and does
+        /// nothing else: 3 when it does, 0 when it is not in the way.
+        ///
+        /// IT TAKES THE FOLDER, where --check-claude means the one this program
+        /// is in. The Setup asks from the heron-install it carries, unpacked to
+        /// a temporary folder: the one already installed may be a version from
+        /// before this question was thought of.
+        /// </summary>
+        public string BeforeUpdate { get; private set; }
 
         /// <summary>
         /// Why the line cannot be acted on, or null when it can.
@@ -156,6 +176,14 @@ namespace Heron.Installer.Cli
 
                     case "--uninstall":
                         read.Uninstall = true;
+                        break;
+
+                    case "--no-wait":
+                        read.NoWait = true;
+                        break;
+
+                    case "--before-update":
+                        read.BeforeUpdate = Value(args, ref i, flag, read);
                         break;
 
                     case "--add-to-claude":
@@ -229,6 +257,18 @@ namespace Heron.Installer.Cli
             {
                 read.Problem = "--add-to-claude adds Heron to Claude Code and installs nothing, so it " +
                                "is used alone. Install first, then run heron-install --add-to-claude.";
+            }
+
+            if (read.Problem == null && read.NoWait && !read.Uninstall)
+            {
+                read.Problem = "--no-wait goes with --uninstall: it stops when Revit is open instead of " +
+                               "waiting for it to be closed. An install always waits.";
+            }
+
+            if (read.Problem == null && read.BeforeUpdate != null && args.Length > 2)
+            {
+                read.Problem = "--before-update only says whether Claude must be closed before the Heron " +
+                               "in that folder is updated, so it is used alone.";
             }
 
             // IT ONLY LOOKS, so anything beside it would be ignored - and a line
@@ -321,10 +361,15 @@ namespace Heron.Installer.Cli
                 "  --uninstall         Take EVERY Heron product off EVERY Revit it is on, and" + n +
                 "                      Heron's entry out of Claude Code. Nothing can be left out;" + n +
                 "                      with --list it says what would go and changes nothing." + n +
+                "  --no-wait           With --uninstall: stop when Revit is open, exit 3, instead" + n +
+                "                      of waiting for it to be closed." + n +
                 "  --add-to-claude     Add Heron to Claude Code for your user, so /mcp lists it" + n +
                 "                      in any folder. Installs nothing. Close Claude first." + n +
                 "  --check-claude      Say whether Claude must be closed before an uninstall, and" + n +
                 "                      change nothing: 3 when it must, 0 when it need not." + n +
+                "  --before-update <folder>" + n +
+                "                      Say whether Claude must be closed before the Heron in that" + n +
+                "                      folder is updated, and change nothing: 3 or 0, the same." + n +
                 "  --help              This." + n +
                 n +
                 "Close Revit before installing. If it is open, heron-install says which" + n +

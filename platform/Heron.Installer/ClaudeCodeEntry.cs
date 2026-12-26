@@ -335,11 +335,27 @@ namespace Heron.Installer
         /// </summary>
         public static string InTheWay(string heronFolder)
         {
+            return Asked(heronFolder, InTheWay);
+        }
+
+        /// <summary>
+        /// The same question before an UPDATE - row 5b-2385: the sentence when
+        /// Claude must be closed first, or null. Reads only, and the rule is the
+        /// one above: with Heron's entry there, an open Claude has chats running
+        /// Heron from the folder the update replaces.
+        /// </summary>
+        public static string InTheWayOfUpdate(string heronFolder)
+        {
+            return Asked(heronFolder, InTheWayOfUpdate);
+        }
+
+        private static string Asked(string heronFolder, Func<string, string, int, string> rule)
+        {
             try
             {
                 var path = SettingsPath();
                 return File.Exists(path)
-                    ? InTheWay(File.ReadAllText(path), heronFolder, RunningClaudes())
+                    ? rule(File.ReadAllText(path), heronFolder, RunningClaudes())
                     : null;
             }
             catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
@@ -349,14 +365,32 @@ namespace Heron.Installer
         }
 
         /// <summary>The rule itself, given the file's text and how many Claudes run.</summary>
-        public static string InTheWay(string json, string heronFolder, int runningClaudes)
+        private static bool Uses(string json, string heronFolder, int runningClaudes)
         {
-            if (runningClaudes <= 0) return null;
+            if (runningClaudes <= 0) return false;
 
             bool removed;
             string why;
             Remove(json, heronFolder, out removed, out why);
-            if (!removed) return null;
+            return removed;
+        }
+
+        /// <summary>What an update says when the rule holds, else null.</summary>
+        public static string InTheWayOfUpdate(string json, string heronFolder, int runningClaudes)
+        {
+            if (!Uses(json, heronFolder, runningClaudes)) return null;
+
+            return "Claude is open. A chat that uses Heron runs it from the folder this update replaces, " +
+                   "so it can stop answering, or mix the old Heron with the new one, until that chat is " +
+                   "started again." + Environment.NewLine + Environment.NewLine +
+                   "Close every Claude window, and Claude's icon by the clock if it is there, before you " +
+                   "go on. Heron never closes Claude for you - a chat may be working. Nothing was changed.";
+        }
+
+        /// <summary>What an uninstall says when the rule holds, else null.</summary>
+        public static string InTheWay(string json, string heronFolder, int runningClaudes)
+        {
+            if (!Uses(json, heronFolder, runningClaudes)) return null;
 
             return "Close Claude first. Heron's entry in Claude Code can only be taken out while Claude " +
                    "is closed, and Heron never closes Claude for you - a chat may be working." +
