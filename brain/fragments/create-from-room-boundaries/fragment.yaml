@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-RM-028
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,9 +9,13 @@ semantic-identity: "put a ceiling or a floor in every room, the shape of the roo
 kind: action
 domain: revit.elements
 capability: CREATE_FROM_ROOM_BOUNDARIES
-version: 3
+version: 4
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 4 (2026-12-26) - A room given twice gets one floor or ceiling, as the
+# wall finishes already did; version 3 laid a second on the first. A room Revit
+# refuses carries Revit's own words (row 5b-2341).
 
 # VERSION 3 (2026-11-20, WN-1 - work note FRAGMENT-REVIEW-PLAN-CHATGPT-2026-09-07
 # C01, GitHub issue #1005). A ROOM WHOSE WHOLE BOUNDARY CANNOT BE BUILT GETS
@@ -262,6 +266,11 @@ contract:
 # THE BLOCK BELOW is the wall-finish proof of 2026-12-05 (Group HX's HX1 to
 # HX3). It replaced the floor-case proof of 2026-10-21, which made no wall
 # finish and was held from 2026-11-16 for that reason.
+proof-held: >
+  the proof below is version 3's and is kept as the record. Version 4 builds one
+  floor or ceiling for a room given twice, so its C# moved. It is DRAFT until a
+  room given twice and a wall finish are run in Revit (D-30).
+
 proof:
   date: '2026-12-05'
   by: Ajmal PS

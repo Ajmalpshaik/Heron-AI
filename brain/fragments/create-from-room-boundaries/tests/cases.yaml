@@ -114,6 +114,12 @@ negative:
     expect: >
       `refused` naming that word, and nothing built for it
 
+  - given: >
+      VERSION 4 (row 5b-2341) - the same room handed in twice and a floor type
+    expect: >
+      ONE floor. Read the floors of the level afterwards: two on top of each other is
+      the failure, and `created` alone does not show it, being kept by room. NOT RUN
+
 second_route:
   - >
     open a reflected ceiling plan and a section through the shaft. The section

@@ -91,6 +91,13 @@ negative:
       separate parameter change - a wall that looks right in plan and stops short
       in section is the failure this note exists for
 
+  - given: >
+      VERSION 4 (row 5b-2341) - a run of three walls with a wall type or height Revit
+      refuses for them
+    expect: >
+      refused 3 and one finding with Revit's own words and where the walls would have
+      run. Version 3 gave the count alone. NOT RUN
+
 second_route:
   - For a base offset, the wall's Base Offset and Unconnected Height in Properties, and READ_ELEMENT_LEVEL's offsetMm and REPORT_BOUNDING_BOX's lowest corner on the same wall
   - Revit's own Architecture then Wall between the same two points, and the two compared in a section

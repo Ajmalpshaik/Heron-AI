@@ -14,6 +14,12 @@ negative:
     expect: >
       refused with Revit's reason, nothing merged
 
+  - given: >
+      VERSION 2 (row 5b-2341) - the same part handed in twice, and nothing else
+    expect: >
+      `refused` says two parts or more are needed, merged 0. Version 1 counted it as
+      two. NOT RUN
+
 second_route:
   - a plan with Show Parts, the seam gone
   - one Ctrl+Z undoes the merge in a single step (Golden Rule 16)

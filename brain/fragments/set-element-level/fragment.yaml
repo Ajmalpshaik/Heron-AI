@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-ELE-010
 heron-step: 14
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,9 +9,15 @@ semantic-identity: "reassign these to a different level without moving them"
 kind: action
 domain: revit.elements
 capability: SET_ELEMENT_LEVEL
-version: 4
+version: 5
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 5 (2026-12-26) - A FLOOR MOVES LEVEL TOO, AND EVERY REFUSAL SAYS WHY
+# (issue #2186). A floor's own Level and Height Offset From Level were in
+# neither list, so every floor was refused with no word. `refusedWhy` is new.
+# Heights are read as ProjectElevation, so two levels of types with a different
+# Elevation Base no longer shift the element by the difference.
 
 # VERSION 4 (2026-11-20, FRAGMENT-ISSUES row 5b-342) - ONLY PARAMETERS THE
 # ELEMENT CARRIES ARE WRITTEN, still DRAFT that day. Measured 2026-10-06 (Project2,
@@ -181,12 +187,24 @@ contract:
       type: string
     - name: columnReport
       # Version 3. Column by column, " | " between them: each end's level
-      # before and after with the base and top heights it holds, or why the
+      # before and after with the base and top heights it holds - counted the
+      # way Revit shows each level's own elevation - or why the
       # column was left - an end attached to a roof, floor or beam, a level
       # Revit holds read-only, a top with no level. Empty with no column. It
       # describes what `moved` and `refused` count (D-52).
       role: accounting
       type: string
+    - name: refusedWhy
+      # Version 5 (issue #2186). The reason for every id in `refused`, "  ||  "
+      # between them. Empty when nothing was refused (D-52).
+      role: accounting
+      type: string
+
+proof-held: >
+  the proof below is version 4's and is kept as the record. Version 5 moves a
+  floor's level, gives a reason for every refusal and measures from the levels'
+  real heights, so its C# moved. It is DRAFT until a floor, a wall, a duct and an
+  element with no level are run in Revit - issue #2186 (D-30).
 
 proof:
   date: '2026-11-24'
@@ -233,7 +251,8 @@ tests: tests/
 compatibility-note: >
   One implementation for every release. The `RBS_START_LEVEL_PARAM`,
   `FAMILY_LEVEL_PARAM`, `SCHEDULE_LEVEL_PARAM`, `RBS_OFFSET_PARAM` and
-  `INSTANCE_FREE_HOST_OFFSET_PARAM` built-in parameters and `Level.Elevation`
+  `INSTANCE_FREE_HOST_OFFSET_PARAM` built-in parameters, the floor's
+  `LEVEL_PARAM` and `FLOOR_HEIGHTABOVELEVEL_PARAM` and `Level.ProjectElevation`
   are unchanged 2020 to 2027, and so are the wall's `WALL_BASE_CONSTRAINT`,
   `WALL_BASE_OFFSET`, `WALL_HEIGHT_TYPE`, `WALL_TOP_OFFSET` and
   `WALL_USER_HEIGHT_PARAM` (version 2), and the column's

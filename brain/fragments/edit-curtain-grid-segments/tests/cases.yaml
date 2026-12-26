@@ -95,6 +95,13 @@ negative:
       the first refused "sits on the joint between two segments"; the second
       refused "That is every segment ... say all". changed 0 both times
 
+  - given: >
+      VERSION 2 (row 5b-2341) - the second positive's arrangement; lineAt "3000",
+      segmentsAt "400, 500" - two points inside the bottom segment
+    expect: >
+      changed 1, the bottom segment taken out and the top one still there. Version 1
+      refused it as every segment of the line. NOT RUN
+
 second_route:
   - >
       By hand on the kept run: open an elevation of the wall, select the

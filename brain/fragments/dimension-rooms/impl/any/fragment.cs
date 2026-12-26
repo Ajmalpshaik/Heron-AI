@@ -1,6 +1,6 @@
 // NOT STANDALONE. Assumes `doc`, `view`, `elements`, `measureTo` and
 // `offsetMm` are in scope, and leaves `created`, `values`, `disagreed`,
-// `notRectangular`, `noReference` and `notARoom` behind.
+// `notRectangular`, `noReference`, `notARoom`, `problem` and `refusedWhy` behind.
 //
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16). A plan of rooms, one undo.
 //
@@ -28,6 +28,12 @@
 // `offsetMm` moves where the dimension is DRAWN. It does not change what is
 // measured. Drawing an outside measurement inside the room is legal, and on a
 // crowded plan it is sometimes what is wanted.
+//
+// VERSION 2 (row 5b-2341) - A WORD IT DOES NOT KNOW IS REFUSED. Anything that was
+// not centre or outside was measured inside, so "centreline" drew clear sizes
+// that looked right. "finish" and nothing at all still mean inside. A dimension
+// Revit would not make now gives Revit's reason, and a room is named once in
+// `noReference`, not once per direction.
 
 const double MmToFeet = 1.0 / 304.8;
 
@@ -41,6 +47,10 @@ var notARoom = new List<ElementId>();
 string mode = (measureTo ?? "").Trim().ToLowerInvariant();
 bool wantCentre = mode == "centre" || mode == "center";
 bool wantOutside = mode == "outside";
+string problem = null;
+var refusedWhy = "";
+bool knownMode = wantCentre || wantOutside || mode == "inside" || mode == "finish" || mode == "";
+if (!knownMode) problem = "\"" + measureTo + "\" is not inside, outside or centre, so NOTHING WAS DIMENSIONED.";
 
 double offset = offsetMm * MmToFeet;
 var boundaryOptions = new SpatialElementBoundaryOptions();
@@ -95,6 +105,7 @@ Func<Wall, double> beyond = wall =>
 
 foreach (var element in elements)
 {
+    if (!knownMode) break;
     var room = element as Room;
     if (room == null)
     {
@@ -154,6 +165,8 @@ foreach (var element in elements)
         }
     }
 
+    Action noneThere = () => { if (!noReference.Contains(room.Id)) noReference.Add(room.Id); };
+
     Func<BoundarySegment, Wall> wallOf = segment =>
     {
         if (segment == null) return null;
@@ -177,11 +190,11 @@ foreach (var element in elements)
     {
         var wallOne = wallOf(first);
         var wallTwo = wallOf(second);
-        if (wallOne == null || wallTwo == null) { noReference.Add(room.Id); return; }
+        if (wallOne == null || wallTwo == null) { noneThere(); return; }
 
         var referenceOne = referenceFor(wallOne, midpointOf(first));
         var referenceTwo = referenceFor(wallTwo, midpointOf(second));
-        if (referenceOne == null || referenceTwo == null) { noReference.Add(room.Id); return; }
+        if (referenceOne == null || referenceTwo == null) { noneThere(); return; }
 
         double extent = alongX ? (maxX - minX) : (maxY - minY);
         double expected = extent + beyond(wallOne) + beyond(wallTwo);
@@ -205,7 +218,7 @@ foreach (var element in elements)
             to = new XYZ(lineX, maxY, z);
         }
 
-        if (from.DistanceTo(to) < 1e-9) { noReference.Add(room.Id); return; }
+        if (from.DistanceTo(to) < 1e-9) { noneThere(); return; }
 
         Dimension dimension = null;
         try
@@ -215,9 +228,12 @@ foreach (var element in elements)
             references.Append(referenceTwo);
             dimension = doc.Create.NewDimension(view, Line.CreateBound(from, to), references);
         }
-        catch { }
+        catch (Exception ex)
+        {
+            refusedWhy += (refusedWhy == "" ? "" : "  ||  ") + room.Id + ": Revit would not dimension it - " + ex.Message;
+        }
 
-        if (dimension == null) { noReference.Add(room.Id); return; }
+        if (dimension == null) { noneThere(); return; }
 
         created.Add(dimension.Id);
 

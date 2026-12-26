@@ -31,6 +31,11 @@
 // FIRST finding says so, and what to do once the rooms are placed. A window
 // keeps version 4's outward rule and its own wrongRoom line, word for word.
 //
+// VERSION 6 (issue #2172) - A CURVED WALL IS SAID TO BE CURVED. Only walls with a
+// straight location line are used, and a curved one was dropped without a word,
+// so a point on it answered "no wall there". Nothing is placed into one still;
+// the point's line names the wall, and the summary counts it apart.
+//
 // IN A WALL - doors, windows and every other wall-hosted family, as version 3.
 //
 // THE WALL IS FOUND AT EACH POINT, NEVER NAMED. Version 1 took the host as one
@@ -369,13 +374,16 @@ else if (inWall)
     // line. Collected once, from the whole model - never through a view, which
     // returns only what its Visibility/Graphics shows.
     var walls = new List<Wall>();
+    var curvedWalls = new List<Wall>();                  // only to be named, never used
+    var onCurved = 0;
     foreach (var element in new FilteredElementCollector(doc).OfClass(typeof(Wall)))
     {
         var wall = element as Wall;
         if (wall == null || wall.LevelId != level.Id) continue;
         var along = wall.Location as LocationCurve;
-        if (along == null || !(along.Curve is Line)) continue;
-        walls.Add(wall);
+        if (along == null || along.Curve == null) continue;
+        if (along.Curve is Line) walls.Add(wall);
+        else curvedWalls.Add(wall);
     }
 
     var z = level.ProjectElevation;
@@ -516,7 +524,29 @@ else if (inWall)
 
         if (host == null)
         {
-            noWall.Add(label + " - no wall on this level passes through it");
+            // Measured in plan, at the curve's own height.
+            Wall curvedThere = null;
+            var curvedNearest = double.MaxValue;
+            foreach (var wall in curvedWalls)
+            {
+                try
+                {
+                    var curve = ((LocationCurve)wall.Location).Curve;
+                    var foot = curve.Project(new XYZ(point.X, point.Y, curve.GetEndPoint(0).Z));
+                    if (foot == null || foot.Distance > wall.Width / 2 + Slack
+                        || foot.Distance >= curvedNearest) continue;
+                    curvedThere = wall;
+                    curvedNearest = foot.Distance;
+                }
+                catch { }                                // Revit cannot measure to it - not named
+            }
+            if (curvedThere != null)
+            {
+                onCurved++;
+                noWall.Add(label + " - the wall there is CURVED (wall " + curvedThere.Id
+                    + "), and this places only into straight walls");
+            }
+            else noWall.Add(label + " - no wall on this level passes through it");
             continue;
         }
         if (tie)
@@ -848,12 +878,14 @@ else if (inWall)
 
     findings.Add(string.Format(
         "{0} placed INTO their walls and {1} already there, as '{2}' on '{3}'. Swing turned on {4}, "
-        + "hinge moved on {5}, To Room swapped on {6}. Not placed: {7} with no wall there, {8} "
+        + "hinge moved on {5}, To Room swapped on {6}. Not placed: {7} with no wall there, {14}{8} "
         + "between two walls, {9} refused by Revit. Still wrong: {10} swinging into the wrong room, "
         + "{11} hinged at the wrong jamb, {12} with the wrong To Room. Rooms read for phase '{13}'",
         placed.Count, alreadyThere.Count, symbol.Name, level.Name, flipped, handFlipped,
-        toRoomSwapped, noWall.Count, twoWalls.Count, failed, wrongRoom.Count, wrongHinge.Count,
-        toRoomWrong.Count, phase == null ? "(none)" : phase.Name));
+        toRoomSwapped, noWall.Count - onCurved, twoWalls.Count, failed, wrongRoom.Count, wrongHinge.Count,
+        toRoomWrong.Count, phase == null ? "(none)" : phase.Name,
+        onCurved == 0 ? "" : onCurved + " on a CURVED wall (this places only into straight walls - put "
+            + "it in by hand in Revit), "));
 
     // VERSION 5 (row 5b-294): said FIRST, because it is what to do next.
     if (noRoomYet.Count > 0)

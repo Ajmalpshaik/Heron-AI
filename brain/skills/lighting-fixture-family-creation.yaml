@@ -237,7 +237,7 @@ purpose: |
   family-creation Stage 12 holds, and hosted-family-creation Stage 12 for a
   hosted fixture.
   1. Load it into a scratch test project and place it on its host.
-     -> LOAD_FAMILY (PROVEN); PLACE_HOSTED_FAMILY (PROVEN) or
+     -> LOAD_FAMILY (PROVEN); PLACE_HOSTED_FAMILY (DRAFT) or
         PLACE_FAMILY_ON_FACE (PROVEN) for a hosted fixture,
         PLACE_FAMILY_INSTANCES (PROVEN) for a free-standing one; or the
         modeller places it by hand.

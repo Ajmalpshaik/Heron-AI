@@ -160,7 +160,7 @@ purpose: |
        the centre of its extent - Revit gives it no location (row 5b-454,
        fixed and signed 2026-10-13).
   8. DIMENSIONS, on each plan.
-     -> DIMENSION_ROOMS (PROVEN) on that level's rooms with
+     -> DIMENSION_ROOMS (DRAFT) on that level's rooms with
         measureTo=inside, and
      -> DIMENSION_ELEMENT_FACES (PROVEN) on that level's walls with
         direction=along, withOverall=true and side=right, each at the

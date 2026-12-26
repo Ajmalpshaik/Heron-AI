@@ -2,6 +2,14 @@ positive:
   - given: 60 air terminals on one floor, newTypeId a compatible terminal type
     expect: changed is 60, alreadyThatType 0, refused empty, and the terminals read the new type in Revit
 
+  - given: >
+      VERSION 4 (row 5b-2341) - three curtain panels of one curtain wall and newTypeId a
+      basic wall type
+    expect: >
+      changed 3, refused empty, and a finding that Revit REPLACED them, each old id with
+      its new one. Version 3 threw on the first, because the old element is no longer
+      valid. NOT RUN
+
 negative:
   - given: 60 terminals of which 58 are ALREADY the target type
     expect: >
