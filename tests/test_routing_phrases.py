@@ -696,27 +696,24 @@ SCOPE_ALLOWED = [
             "size in mm, font, width factor, background and colour - or copy it under a new type "
             "name first"],
      }),
-    ("OLD AND NOT TRUE - the card acts on what is selected and the sentence names more. "
-     "Found by this check on 2026-12-26 and not put right yet; take it off here when the card is", {
-        "CENTER_VIEWPORTS_ON_SHEETS": [
-            "line the viewports up on every sheet",
-            "put the plan in the same place on every sheet"],
-        "CREATE_PANEL_SCHEDULES": [
-            "create a new panel schedule view for each distribution board that has "
-            "none yet"],
-        "DELETE_ELEMENTS": [
-            "delete the dimension in this family"],
-        "FRAME_ELEMENTS_IN_CAMERA": [
-            "cinematic camera on the left side of this building",
-            "bird's eye view of the building"],
-        "MAXIMIZE_DATUM_EXTENTS": [
-            "make all the grids end in the same place",
-            "the grids are all different lengths"],
-        "REMOVE_TAGS": [
-            "remove the tags from this view", "clean up the tags"],
-        "SHAPE_WALL_TOPS_TO_ROOF": [
-            "attach all walls to the roof"],
-     }),
+]
+
+# ROW 5b-2370 (issue #2262). Eleven old sentences were allowed here as OLD AND NOT
+# TRUE until 2026-12-26: the card acts on what is selected and the sentence named
+# more. Each came off its card or points at the selection now, and section 9 holds
+# that no live card takes one back - not only the card that had it.
+TAKEN_OFF = [
+    "line the viewports up on every sheet",
+    "put the plan in the same place on every sheet",
+    "create a new panel schedule view for each distribution board that has none yet",
+    "delete the dimension in this family",
+    "cinematic camera on the left side of this building",
+    "bird's eye view of the building",
+    "make all the grids end in the same place",
+    "the grids are all different lengths",
+    "remove the tags from this view",
+    "clean up the tags",
+    "attach all walls to the roof",
 ]
 
 FAILURES = []
@@ -926,6 +923,10 @@ def main():
                   % (capability, one, allowed.get(key) or
                      "it would run on whatever is selected. Take the sentence off the card; "
                      "its purpose can say the job"))
+        for one in TAKEN_OFF:
+            claimed = sorted(owners.get(SEARCH.normalise(one), set()))
+            check(not claimed, "no live card declares %r (row 5b-2370)%s"
+                  % (one, " - declared by " + ", ".join(claimed) if claimed else ""))
         for capability, one in sorted(set(allowed) - found):
             check(False, "%s no longer declares %r, or no longer runs with nothing typed: "
                   "take it off SCOPE_ALLOWED" % (capability, one))

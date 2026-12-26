@@ -50,6 +50,8 @@ purpose: >
   never pokes through the roof; a ridge between two measurements is put where
   the slopes meet. The wall's bottom and ends stay as they were.
 
+  Only the walls selected are shaped: to attach them all, select all.
+
   **THE TOP IS A SKETCH AND DOES NOT FOLLOW THE ROOF.** If the roof moves or
   is rebuilt, the wall keeps the old outline - unlike Attach Top/Base. Every
   answer says so. From Revit 2025, ATTACH_WALLS attaches the wall instead.
@@ -238,4 +240,6 @@ utterances:
   # own request on Villa 2, Revit 2024 (issue #852, Q-91), the one this card
   # was built to answer there; on 2025 and later ATTACH_WALLS still takes it
   # (measured 2026-11-24, lexical and model).
-  - attach all walls to the roof
+  # Since 2026-12-26 it points (row 5b-2370): his words were "attach all walls to
+  # the roof", and typed so they ran at once on the walls selected and no other.
+  - attach these walls to the roof by shaping their tops
