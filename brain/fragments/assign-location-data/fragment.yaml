@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-PAR-011
 heron-step: 14
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -64,7 +64,11 @@ capability: ASSIGN_LOCATION_DATA
 # below, kept as the record of what it proved). Its C# moved, so it is DRAFT
 # until NEEDS-CHECKING Group ON is run and signed (D-30). Spaces have never
 # been proved on this card.
-version: 4
+# VERSION 5 (2026-12-26) - WHAT WAS NOT ASKED IS SAID. FRAGMENT-ISSUES row
+# 5b-2342, issue #2122: an element with no position was passed over with no word;
+# a link whose rooms would not read counted as 0 asked; a room whose extent Revit
+# refused was called unplaced. What is WRITTEN has not changed.
+version: 5
 source: OFFICIAL
 risk: MODIFY
 
@@ -167,6 +171,12 @@ contract:
       # "did this come back empty" (D-52).
       role: accounting
       type: IList<string>
+    - name: noPosition
+      # VERSION 5. Handed in, and Revit gives no point and no extent for them,
+      # so nothing was written on them - not even the level. `refused` says it
+      # too (D-64).
+      role: accounting
+      type: IList<ElementId>
     - name: findings
       # VERSION 4 (5b-2037): what was done, in the user's words - the closing
       # summary: how many were written, rooms or spaces, name, number and level
@@ -186,6 +196,12 @@ contract:
       # were asked and how many elements were given one of them.
       role: accounting
       type: IList<string>
+
+proof-held: >
+  the proof below is version 4's and is kept as the record. Version 5 says which
+  elements, rooms and links it could not ask, so its C# moved. It is DRAFT until
+  version 4's cases are run again in Revit on version 5 - FRAGMENT-ISSUES row
+  5b-2342, issue #2122 (D-30).
 
 proof:
   date: '2026-11-26'
