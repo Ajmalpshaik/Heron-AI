@@ -241,6 +241,10 @@ namespace Heron.Revit.Addin
                 // MINUTES (D-138), and is ended - and logged - when it has.
                 application.Idling += OnIdling;
 
+                // And a remembered switch whose safe side is not saved yet is
+                // saved there when Revit has a quiet moment (D-253).
+                application.Idling += OnIdlingOwed;
+
                 // THE RUN GUARD (Constitution Article 10): saves, syncs,
                 // exports and prints, new and opened documents, and changes
                 // to any open model - heard for the whole session, acted on
@@ -402,6 +406,7 @@ namespace Heron.Revit.Addin
                 application.ControlledApplication.DocumentClosing -= OnDocumentClosing;
                 BridgeActiveModel.HoldOf = null;
                 application.Idling -= OnIdling;
+                application.Idling -= OnIdlingOwed;
                 HeronRunGuard.Detach(application);
                 RevitFragment.StopListening(application.ControlledApplication);
                 application.ControlledApplication.DocumentSynchronizedWithCentral -= OnSynchronized;
@@ -704,16 +709,6 @@ namespace Heron.Revit.Addin
         /// </summary>
         private static void OnIdling(object sender, IdlingEventArgs e)
         {
-            // What the remembered switches are owed (D-253) - for almost
-            // everybody nothing, and one test of a field. SaveOwed throws
-            // nothing, and a try that failed is not made again at once.
-            if (HeronPermissions.OwedSafe != HeronSwitchSet.None
-                && (!SinceOwedTry.IsRunning || SinceOwedTry.Elapsed >= GrantLookInterval))
-            {
-                SinceOwedTry.Restart();
-                HeronRemember.SaveOwed();
-            }
-
             // Cheapest test first: with no grant held, almost every Idling
             // call ends on this line.
             if (!_keepGrantHeld) return;
@@ -732,6 +727,22 @@ namespace Heron.Revit.Addin
                 // Idling is Revit's own thread: nothing may escape it.
                 Log("The keep-the-rest-of-this-job grant could not be checked: " + ex.Message);
             }
+        }
+
+        /// <summary>
+        /// Revit's own thread, whenever it is idle: gives the remembered
+        /// switches the safe side they are owed (D-253). Its own handler, so
+        /// that the grant's above stays the one test it is. Owed nothing, as
+        /// almost everybody always is, this ends on its first line too.
+        /// SaveOwed throws nothing, and a try that failed is not made again at
+        /// once.
+        /// </summary>
+        private static void OnIdlingOwed(object sender, IdlingEventArgs e)
+        {
+            if (HeronPermissions.OwedSafe == HeronSwitchSet.None) return;
+            if (SinceOwedTry.IsRunning && SinceOwedTry.Elapsed < GrantLookInterval) return;
+            SinceOwedTry.Restart();
+            HeronRemember.SaveOwed();
         }
 
         /// <summary>

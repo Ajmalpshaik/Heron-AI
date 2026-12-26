@@ -574,10 +574,14 @@ def who_may():
     app = code(read(os.path.join(ADDIN, "HeronApplication.cs")))
     check("BringBack" not in app and "HeronSwitchMemory" not in app,
           "and Revit's start, bridge.autoConnect with it, cannot: HeronApplication never asks")
-    saves = [body(app, one) for one in ("private static void OnIdling(", "public Result OnShutdown(")]
-    check(all("HeronRemember.SaveOwed();" in one for one in saves) and "HeronPermissions.OwedSafe" in saves[0]
+    saves = [body(app, one) for one in ("private static void OnIdlingOwed(", "public Result OnShutdown(")]
+    check(all("HeronRemember.SaveOwed();" in one for one in saves)
+          and "application.Idling += OnIdlingOwed;" in app and "application.Idling -= OnIdlingOwed;" in app
           and "HeronRemember.SaveOwed();" in body(commands, "public sealed class SettingsCommand"),
           "what a policy holds off is saved as off while Revit is idle, when Settings opens and when Revit closes")
+    check(saves[0].partition("{")[2].lstrip().startswith(
+              "if (HeronPermissions.OwedSafe == HeronSwitchSet.None) return;"),
+          "and with nothing owed, that costs an idle Revit one test of a field")
     hover = body(app, "internal static void SetBridgeHover()")
     check("HeronRemember.Now()" in hover and "Bridge.IsRunning" in hover
           and "HeronPermissions.NowSentence()" in body(commands, "internal static string Now()")
