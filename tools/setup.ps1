@@ -106,7 +106,8 @@ Write-Step 2 "Looking for Revit"
 $found = @(Get-InstalledRevit)
 
 if ($found.Count -eq 0) {
-    Write-Warn "No Revit installation found under $env:ProgramFiles\Autodesk."
+    Write-Warn "No Revit installation found - not in Autodesk's own record of installed"
+    Write-Warn "Revits, and not under $env:ProgramFiles\Autodesk."
     Write-Warn "Heron can still be built, but there is nothing to install it into."
     if (-not $RevitVersion) {
         Write-Host ""

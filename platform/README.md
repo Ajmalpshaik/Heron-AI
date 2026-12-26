@@ -223,9 +223,8 @@ Setup: IT copies the two files into its policy store. Every name is held to the 
 Update system · package manager · event bus · workflow engine ·
 the remaining registries · secret store.
 
-**Of the update system, two halves exist and neither updates anything:**
-[`UpdateCheck.cs`](Heron.Installer/UpdateCheck.cs) says whether a newer published release exists, and
-`brain/heron_update.py` holds docs/07's update rules as refusals.
+**Of the update system, one half exists and it updates nothing:**
+[`UpdateCheck.cs`](Heron.Installer/UpdateCheck.cs) says whether a newer published release exists.
 `heron-install --help` says it *"never updates anything by itself"*.
 
 ## Rules for this folder

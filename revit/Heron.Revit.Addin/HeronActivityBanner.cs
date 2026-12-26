@@ -8,8 +8,6 @@
 using System;
 using System.Diagnostics;
 using System.Globalization;
-using System.IO;
-using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Threading;
 using System.Windows;
@@ -18,7 +16,6 @@ using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Media.Effects;
-using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
 using System.Windows.Threading;
 using System.Windows.Documents;
@@ -112,7 +109,6 @@ namespace Heron.Revit.Addin
     /// (WS_EX_TRANSPARENT), never activated, and has no taskbar entry, so it
     /// cannot steal a click or the focus from the person using Revit -
     /// Golden Rule 8, background work must not interfere with user work.
-    /// </summary>
     ///
     /// THE LOOK SINCE 2026-11-07 is the designer's status notification - the
     /// "Heron status bar" design in the owner's brand kit (D-149) - drawn as
@@ -131,6 +127,7 @@ namespace Heron.Revit.Addin
     /// is frozen (the freeze test samples it); and there are NO BUTTONS -
     /// Revit is frozen while a job runs, so a button could do nothing, and the
     /// card stays click-through (Golden Rule 8).
+    /// </summary>
     internal sealed class HeronActivityBanner
     {
         // BACK TO 460, where this started. It went to 560 while the name

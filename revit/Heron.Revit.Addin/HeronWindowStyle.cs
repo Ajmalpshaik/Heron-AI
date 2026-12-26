@@ -7,26 +7,36 @@
 
 using System;
 using System.Diagnostics;
+using System.Runtime.InteropServices;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Interop;
+using System.Windows.Markup;
 using System.Windows.Media;
 using System.Windows.Media.Effects;
+using System.Windows.Shapes;
 
 namespace Heron.Revit.Addin
 {
     /// <summary>
     /// What every Heron window is made of - HERON-REVIT-UI-022.
     ///
-    /// WHY THIS FILE EXISTS. There are two Heron windows now (Bridge Status,
-    /// and the one that asks before letting Heron change a model) and there
-    /// will be more. The moment the second one was written, every colour,
-    /// every font size and all three button templates existed in two places -
-    /// and a palette in two places is a palette that will disagree, quietly,
-    /// on whichever one somebody forgets. Same argument as HeronPaths: one
-    /// place per fact.
+    /// WHY THIS FILE EXISTS. Every Heron window is built here - Bridge
+    /// Status, Settings and the question a switch asks - and the Commands and
+    /// Activity panes take their colours and buttons from here too. The moment
+    /// the second window was written, every colour, every font size and all
+    /// three button templates existed in two places - and a palette in two
+    /// places is a palette that will disagree, quietly, on whichever one
+    /// somebody forgets. Same argument as HeronPaths: one place per fact.
+    ///
+    /// SO IS HOW A WINDOW BEHAVES. Never taller than its screen, only its
+    /// middle scrolling, and a ring round the button the keyboard is on: until
+    /// 2026-12-26 Settings alone did that, and on a laptop at 200 per cent
+    /// Bridge Status put its buttons below the edge of the screen (row
+    /// 5b-2381). Build does it for every window now.
     ///
     /// THE COLOURS ARE THE BRAND'S - D-149, docs/brand/README.md's table, and
     /// nothing else. Surface is the card, Ink the header and insets, text is
@@ -62,13 +72,28 @@ namespace Heron.Revit.Addin
         internal static readonly Color DangerColour = Color.FromRgb(0xFF, 0x5A, 0x4E);
         internal static readonly Color QuietColour = Color.FromArgb(0x8C, 0xF7, 0xF5, 0xF2);
 
+        /// <summary>An outline that has to be seen - an OFF button's edge, the scroll bar. Mist at 36 per cent.</summary>
+        internal static readonly Color EdgeColour = Color.FromArgb(0x5C, 0xF7, 0xF5, 0xF2);
+
         /// <summary>
         /// For a rail that HOLDS - the preview, the single undo. Brand Success.
         /// Green means "this still protects you", never "this is a good idea".
         /// </summary>
         internal static readonly Color SafeColour = Color.FromRgb(0x3E, 0xCF, 0x8E);
 
+        /// <summary>The ring round the button the keyboard is on, in every dark window and pane.</summary>
+        internal static readonly Style KeyboardRing = Ring(AccentColour, 11, -4);
+
+        /// <summary>
+        /// The same ring drawn just INSIDE, for what fills its scroller from
+        /// edge to edge: there, a ring outside would be cut off.
+        /// </summary>
+        internal static readonly Style InsideRing = Ring(AccentColour, 8, 1);
+
         internal const double Gutter = 22;
+
+        // What scrolls keeps at least this much, on a screen however small.
+        private const double LeastRows = 120;
 
         internal const string BodyFont = "Segoe UI";
 
@@ -91,13 +116,56 @@ namespace Heron.Revit.Addin
         /// </summary>
         internal sealed class Shell
         {
+            private readonly Action<string> _log;
+
             internal Window Window { get; private set; }
             internal Border AccentStrip { get; private set; }
 
-            internal Shell(Window window, Border strip)
+            /// <summary>Everything under the title bar: the part that scrolls, then the part that never does.</summary>
+            internal UIElement Body { get; private set; }
+
+            internal ScrollViewer Scroll { get; private set; }
+
+            internal Shell(Window window, Border strip, UIElement body, ScrollViewer scroll, Action<string> log)
             {
                 Window = window;
                 AccentStrip = strip;
+                Body = body;
+                Scroll = scroll;
+                _log = log ?? delegate { };
+            }
+
+            /// <summary>
+            /// The part that scrolls gets what the screen has left once the
+            /// title and the part that never scrolls are drawn. Something that
+            /// opens under a window already at the bottom of the screen lifts
+            /// the window. Build calls it as the window opens; a window whose
+            /// content changes size after that calls it again.
+            /// </summary>
+            internal void FitToScreen()
+            {
+                try
+                {
+                    var content = Window.Content as UIElement;
+                    if (content == null) return;
+
+                    var screen = Screen(Window);
+                    Scroll.MaxHeight = double.PositiveInfinity;
+                    content.Measure(new Size(Window.Width, double.PositiveInfinity));
+                    var rest = content.DesiredSize.Height - Scroll.DesiredSize.Height;
+                    Scroll.MaxHeight = Math.Max(LeastRows, screen.Height - rest);
+
+                    if (!Window.IsLoaded) return;
+                    Window.UpdateLayout();
+                    if (Window.Top + Window.ActualHeight > screen.Bottom)
+                        Window.Top = Math.Max(screen.Top, screen.Bottom - Window.ActualHeight);
+                    if (Window.Top < screen.Top) Window.Top = screen.Top;
+                }
+                catch (Exception ex)
+                {
+                    // The window is still whole; it may only be taller than it should.
+                    _log("A Heron window could not be fitted to the screen: " + ex.Message);
+                }
             }
 
             internal void Close(Action<string> log)
@@ -111,7 +179,9 @@ namespace Heron.Revit.Addin
         }
 
         /// <summary>
-        /// Builds the window around <paramref name="body"/>.
+        /// Builds the window around <paramref name="scrolls"/>, which scrolls
+        /// when the screen is too short for it, and <paramref name="stays"/>
+        /// under it - the buttons, and any message - which never does.
         ///
         /// <paramref name="subtitle"/> is the grey half of the title - "Bridge
         /// Status", "Changes". The bold half is always "Heron", because a
@@ -119,7 +189,7 @@ namespace Heron.Revit.Addin
         /// before they need to know what it is about.
         /// </summary>
         internal static Shell Build(
-            string subtitle, double cardWidth, UIElement body,
+            string subtitle, double cardWidth, UIElement scrolls, UIElement stays,
             Color accent, Action onClose, Action<string> log)
         {
             var strip = new Border
@@ -151,6 +221,15 @@ namespace Heron.Revit.Addin
             var stack = new DockPanel { LastChildFill = true };
             DockPanel.SetDock(strip, Dock.Top);
             stack.Children.Add(strip);
+
+            // Not a Tab stop of its own: a button that Tab reaches scrolls
+            // itself into sight.
+            var scroll = Scroller(scrolls, EdgeColour, log);
+            scroll.Focusable = false;
+
+            var body = new StackPanel();
+            body.Children.Add(scroll);
+            body.Children.Add(stays);
 
             var content = new StackPanel();
             content.Children.Add(TitleBar(window, subtitle, onClose));
@@ -212,7 +291,22 @@ namespace Heron.Revit.Addin
                 if (onClose != null) onClose(); else window.Close();
             };
 
-            return new Shell(window, strip);
+            // PAGE UP AND PAGE DOWN SCROLL IT. Bridge Status has nothing to Tab
+            // to in the part that scrolls, so without these what is below the
+            // edge could be reached with the mouse only.
+            window.KeyDown += delegate(object sender, KeyEventArgs e)
+            {
+                if (e.Key == Key.PageDown) scroll.PageDown();
+                else if (e.Key == Key.PageUp) scroll.PageUp();
+            };
+
+            var shell = new Shell(window, strip, body, scroll, log);
+
+            // THE SCREEN IS KNOWN ONCE WINDOWS HAS MADE THE WINDOW, and its
+            // height must be settled before the first drawing.
+            window.SourceInitialized += delegate { shell.FitToScreen(); };
+            window.Loaded += delegate { shell.FitToScreen(); };
+            return shell;
         }
 
         // THE HERON WINDOW NOW IN FRONT, shown by ShowModal on this thread -
@@ -228,7 +322,7 @@ namespace Heron.Revit.Addin
         /// that turning Changes on asks was the SETTINGS WINDOW'S SIBLING, not
         /// its child: both owned by Revit, both centred on Revit, and nothing
         /// kept the question above the window it came from. On Revit 2024
-        /// (Tower 171) Changes did not stay on twice - suspected, the question
+        /// Changes did not stay on twice - suspected, the question
         /// opened behind Settings, the modeller saw a window that would not
         /// answer, pressed Esc, and Esc answered the hidden question "leave it
         /// off". Owned by the window that opened it, the question cannot sit
@@ -353,7 +447,11 @@ namespace Heron.Revit.Addin
                 FontSize = 12,
                 Cursor = Cursors.Hand,
                 Template = FlatButtonTemplate(Color.FromArgb(0x24, 0xFF, 0xFF, 0xFF), 7),
+                FocusVisualStyle = KeyboardRing,
+                ToolTip = "Close",
             };
+            // A screen reader would say the sign on it, not what it does.
+            AutomationProperties.SetName(close, "Close Heron's " + subtitle);
             close.Click += delegate
             {
                 if (onClose != null) onClose(); else window.Close();
@@ -380,6 +478,134 @@ namespace Heron.Revit.Addin
             };
 
             return host;
+        }
+
+        // ------------------------------------------------------------------
+        // Never larger than the screen, and scrolling inside it
+        // ------------------------------------------------------------------
+
+        /// <summary>
+        /// What scrolls up and down, with a thin bar in Heron's look instead of
+        /// Windows' white strip down a dark card.
+        /// </summary>
+        internal static ScrollViewer Scroller(UIElement content, Color bar, Action<string> log)
+        {
+            var scroll = new ScrollViewer
+            {
+                Content = content,
+                VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+                HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
+                FocusVisualStyle = InsideRing,
+            };
+            SlimBar(scroll, bar, log);
+            return scroll;
+        }
+
+        /// <summary>
+        /// The thin scroll bar, in <paramref name="colour"/>. The one piece
+        /// written as markup, because a Track's thumb cannot be set from a
+        /// factory. Without it the part still scrolls, with Windows' bar.
+        /// </summary>
+        internal static void SlimBar(ScrollViewer scroll, Color colour, Action<string> log)
+        {
+            const string Bar =
+                "<Style xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' "
+                + "xmlns:x='http://schemas.microsoft.com/winfx/2006/xaml' TargetType='ScrollBar'>"
+                + "<Setter Property='Width' Value='12'/><Setter Property='MinWidth' Value='12'/>"
+                + "<Setter Property='Template'><Setter.Value><ControlTemplate TargetType='ScrollBar'>"
+                + "<Track x:Name='PART_Track' IsDirectionReversed='True' Margin='0,8,4,8'>"
+                + "<Track.DecreaseRepeatButton><RepeatButton Command='ScrollBar.PageUpCommand' Focusable='False' "
+                + "Opacity='0'/></Track.DecreaseRepeatButton>"
+                + "<Track.IncreaseRepeatButton><RepeatButton Command='ScrollBar.PageDownCommand' Focusable='False' "
+                + "Opacity='0'/></Track.IncreaseRepeatButton>"
+                + "<Track.Thumb><Thumb><Thumb.Template><ControlTemplate TargetType='Thumb'>"
+                + "<Border CornerRadius='4' Background='COLOUR'/>"
+                + "</ControlTemplate></Thumb.Template></Thumb></Track.Thumb></Track>"
+                + "</ControlTemplate></Setter.Value></Setter></Style>";
+            try
+            {
+                var style = (Style)XamlReader.Parse(Bar.Replace("COLOUR", colour.ToString()));
+                scroll.Resources[typeof(System.Windows.Controls.Primitives.ScrollBar)] = style;
+            }
+            catch (Exception ex)
+            {
+                if (log != null) log("Heron's thin scroll bar could not be made: " + ex.Message);
+            }
+        }
+
+        // How big the screen is - asked here so that a window can be drawn, and
+        // measured, on a small one (tests/Heron.Banner.TestHost). Nothing in
+        // the add-in sets it.
+        private static Func<Window, Rect> Screen = WorkArea;
+
+        [StructLayout(LayoutKind.Sequential)]
+        private struct Box
+        {
+            public int Left, Top, Right, Bottom;
+        }
+
+        [StructLayout(LayoutKind.Sequential)]
+        private struct Monitor
+        {
+            public int Size;
+            public Box All;
+            public Box Work;
+            public int Flags;
+        }
+
+        [DllImport("user32.dll")]
+        private static extern IntPtr MonitorFromWindow(IntPtr window, int otherwise);
+
+        [DllImport("user32.dll", EntryPoint = "GetMonitorInfoW")]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        private static extern bool GetMonitorInfo(IntPtr monitor, ref Monitor screen);
+
+        /// <summary>
+        /// The part of the screen THIS window is on that no taskbar covers, in
+        /// the window's own units - so 200 per cent halves it. The main screen's
+        /// when Windows will not say.
+        /// </summary>
+        private static Rect WorkArea(Window window)
+        {
+            const int Nearest = 2;                               // MONITOR_DEFAULTTONEAREST
+            var helper = new WindowInteropHelper(window);
+            var source = PresentationSource.FromVisual(window);
+
+            // The owner's screen before this window has a place of its own.
+            var which = window.IsLoaded || helper.Owner == IntPtr.Zero ? helper.Handle : helper.Owner;
+            if (which == IntPtr.Zero || source == null || source.CompositionTarget == null)
+                return SystemParameters.WorkArea;
+
+            var screen = new Monitor { Size = Marshal.SizeOf(typeof(Monitor)) };
+            if (!GetMonitorInfo(MonitorFromWindow(which, Nearest), ref screen)) return SystemParameters.WorkArea;
+
+            var toUnits = source.CompositionTarget.TransformFromDevice;
+            return new Rect(toUnits.Transform(new Point(screen.Work.Left, screen.Work.Top)),
+                            toUnits.Transform(new Point(screen.Work.Right, screen.Work.Bottom)));
+        }
+
+        /// <summary>
+        /// The ring Windows draws round the button the KEYBOARD is on, and
+        /// never for the mouse. Without one a button wears Windows' thin black
+        /// dots, which cannot be seen on a dark card - and somebody using Tab in
+        /// "Turn Changes on?" could not tell which button Enter would press.
+        /// <paramref name="gap"/> below zero draws it outside the button.
+        /// </summary>
+        internal static Style Ring(Color colour, double radius, double gap)
+        {
+            var brush = new SolidColorBrush(colour);
+            brush.Freeze();
+            var ring = new FrameworkElementFactory(typeof(Rectangle));
+            ring.SetValue(Shape.StrokeProperty, brush);
+            ring.SetValue(Shape.StrokeThicknessProperty, 2.0);
+            ring.SetValue(Rectangle.RadiusXProperty, radius);
+            ring.SetValue(Rectangle.RadiusYProperty, radius);
+            ring.SetValue(FrameworkElement.MarginProperty, new Thickness(gap));
+            ring.SetValue(UIElement.SnapsToDevicePixelsProperty, true);
+            var style = new Style(typeof(Control));
+            style.Setters.Add(new Setter(Control.TemplateProperty,
+                new ControlTemplate(typeof(Control)) { VisualTree = ring }));
+            return style;
         }
 
         /// <summary>The strip along the bottom that the action buttons sit in.</summary>
@@ -461,6 +687,7 @@ namespace Heron.Revit.Addin
                 Margin = new Thickness(9, 0, 0, 0),
                 Cursor = Cursors.Hand,
                 Template = SolidButtonTemplate(fill),
+                FocusVisualStyle = KeyboardRing,
             };
         }
 
@@ -475,6 +702,7 @@ namespace Heron.Revit.Addin
                 Padding = new Thickness(16, 9, 16, 10),
                 Cursor = Cursors.Hand,
                 Template = OutlineButtonTemplate(),
+                FocusVisualStyle = KeyboardRing,
             };
         }
 
@@ -490,6 +718,7 @@ namespace Heron.Revit.Addin
                 Cursor = Cursors.Hand,
                 VerticalAlignment = VerticalAlignment.Center,
                 Template = FlatButtonTemplate(Color.FromArgb(0x18, 0xFF, 0xFF, 0xFF), 8),
+                FocusVisualStyle = KeyboardRing,
             };
         }
 

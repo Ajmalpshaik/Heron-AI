@@ -54,8 +54,9 @@ namespace Heron.Installer
     /// AND IT DECIDES NOTHING ABOUT INSTALLING - R-55: offered, never applied.
     /// This returns a sentence. Whether anything is taken is a person's press,
     /// and "never auto-update without consent" is rule 1 of
-    /// brain/heron_update.py, which exists because a tool that writes to live
-    /// client models must never change itself while somebody is mid-delivery.
+    /// docs/07-installation-and-update.md section 7, because a tool that writes
+    /// to live client models must never change itself while somebody is
+    /// mid-delivery.
     ///
     /// CANNOT TELL IS AN ANSWER, not a failure to produce one. A version this
     /// cannot parse comes back as CannotTell rather than as "up to date",

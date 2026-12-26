@@ -195,7 +195,10 @@ def installed_search():
     try:
         def look():
             # Only paths this test made go into the command.
+            # The registry half is given nothing: this PC's own Revits are
+            # not this test's folders. registry_search() has that half.
             command = ("$ErrorActionPreference = 'Stop'; $env:ProgramFiles = '%s'; . '%s'; "
+                       "function Get-AutodeskRevitRecord { @() }; "
                        "$found = @(Get-InstalledRevit); \"$($found.Count):$($found -join ',')\""
                        % (where.replace("'", "''"), HELPERS.replace("'", "''")))
             ran = subprocess.run([shell, "-NoProfile", "-ExecutionPolicy", "Bypass",
@@ -215,6 +218,90 @@ def installed_search():
               "it finds each 'Revit <year>' that has a Revit.exe, oldest first: %s" % said)
         shutil.rmtree(os.path.join(where, "Autodesk", "Revit 2020"))
         check(look() == "1:2027", "and one Revit is still a list of one")
+    finally:
+        shutil.rmtree(where, ignore_errors=True)
+
+
+# A registry of this test's own: objects that answer the four calls the
+# function makes of a real key. Nothing is written to the PC's registry, and its
+# own Revit records are never read.
+FAKE_KEY = r"""
+function New-Key($keys, $values) {
+    $k = [PSCustomObject]@{ Keys = $keys; Values = $values }
+    $k | Add-Member ScriptMethod GetSubKeyNames { @($this.Keys.Keys) }
+    $k | Add-Member ScriptMethod OpenSubKey { param($n) $this.Keys[$n] }
+    $k | Add-Member ScriptMethod GetValue { param($n) $this.Values[$n] }
+    $k
+}
+function New-Product($folder, $name) {
+    New-Key @{} @{ InstallationLocation = $folder; ProductName = $name }
+}
+"""
+
+
+def registry_search():
+    """Get-AutodeskRevitRecord on a made-up registry, and what the rest makes of it."""
+    shell = shutil.which("powershell") or shutil.which("pwsh")
+    if os.name != "nt" or shell is None:
+        print("  NOT RUN  Get-AutodeskRevitRecord itself - no Windows PowerShell here")
+        return
+    where = tempfile.mkdtemp(prefix="heron-setup-")
+    unused = next((d for d in "QXYZVWUTSRPONMLKJ" if not os.path.exists(d + ":\\")), None)
+    try:
+        def folder(*parts):
+            made = os.path.join(where, *parts)
+            os.makedirs(made)
+            io.open(os.path.join(made, "Revit.exe"), "w").close()
+            return made
+
+        def say(body):
+            quoted = lambda path: "'" + path.replace("'", "''") + "'"
+            command = ("$ErrorActionPreference = 'Stop'; . %s\n%s\n%s"
+                       % (quoted(HELPERS), FAKE_KEY, body))
+            ran = subprocess.run([shell, "-NoProfile", "-ExecutionPolicy", "Bypass",
+                                  "-Command", command],
+                                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=120)
+            return ran.stdout.decode("utf-8", "replace").strip()
+
+        elsewhere = folder("Other drive", "Modelling")
+        light = folder("Other drive", "Revit LT 2023")
+        folder("Program Files", "Autodesk", "Revit 2024")
+        gone = os.path.join(where, "Uninstalled")
+        os.makedirs(gone)
+        keys = """
+$years = New-Key @{
+  '2026' = (New-Key @{ 'Add-Ons' = (New-Key @{} @{}); 'REVIT-05:0407' = (New-Product '%s\\' 'Autodesk Revit 2026') } @{});
+  '2025' = (New-Key @{ 'REVIT-05:0409' = (New-Product '%s' 'Autodesk Revit 2025') } @{});
+  '2023' = (New-Key @{ 'LT' = (New-Product '%s' 'Autodesk Revit LT 2023') } @{});
+  '2022' = (New-Key @{ 'REVIT-05:0409' = (New-Product '%s:\\Revit 2022\\' 'Autodesk Revit 2022') } @{});
+  '2021' = (New-Key @{ 'REVIT-05:0409' = (New-Product '<<not a path>>|' 'x') } @{});
+  'Personal Accelerator for Revit' = (New-Product '%s' 'x')
+} @{}
+""" % (elsewhere, gone, light, unused or "Q", elsewhere)
+        said = say(keys + "@(Get-AutodeskRevitRecord -Revit $years | "
+                          "ForEach-Object { \"$($_.Release)=$($_.Folder)\" }) -join ';'")
+        check(said == "2026=%s\\" % elsewhere,
+              "a Revit on another drive is found from Autodesk's record, any language, and a "
+              "record with no Revit.exe, Revit LT, a missing drive or no path is not: %s" % said)
+
+        stand_in = ("$env:ProgramFiles = '%s'; function Get-AutodeskRevitRecord { "
+                    "[PSCustomObject]@{ Release = '2026'; Folder = '%s\\' }; "
+                    "[PSCustomObject]@{ Release = '2024'; Folder = '%s' } }; "
+                    % (os.path.join(where, "Program Files"), elsewhere, elsewhere + " old"))
+        said = say(stand_in + "@(Get-InstalledRevit) -join ','")
+        check(said == "2024,2026", "both looks are joined, each release once, oldest first: %s" % said)
+
+        # AN OPEN Revit IN A FOLDER THAT NAMES NO YEAR was "release unknown",
+        # which stops every install - so finding it was half a fix without this.
+        open_one = ("function Get-Process { param($Name, $ErrorAction) "
+                    "[PSCustomObject]@{ Id = 7; Path = '%s' } }; "
+                    "$r = @(Get-RunningRevit); \"$($r.Count):$($r[0].Version)\"")
+        said = say(stand_in + open_one % os.path.join(elsewhere, "Revit.exe"))
+        check(said == "1:2026", "and an open one there is known by its folder: %s" % said)
+        said = say(stand_in + open_one % os.path.join(where, "Revit 2020", "Revit.exe"))
+        check(said == "1:2020", "  one with no record is still known by the year in its path: %s" % said)
+        said = say(stand_in + open_one % os.path.join(where, "Nameless", "Revit.exe"))
+        check(said == "1:", "  and one neither knows is still 'unknown', never a guess: %s" % said)
     finally:
         shutil.rmtree(where, ignore_errors=True)
 
@@ -397,6 +484,7 @@ def main():
     check(0 <= body.find('"HeronRevit.ps1")') < body.find("Get-InstalledRevit"),
           "after HeronRevit.ps1 is read in")
     installed_search()
+    registry_search()
 
     print()
     print("8. It carries the five-field header docs/29 asks of every source file")

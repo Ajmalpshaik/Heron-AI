@@ -29,7 +29,7 @@ namespace Heron.Revit.Addin
     /// the answer - with "All commands" to go back. The first version stacked
     /// the inputs under the list in one unscrolled column: the inputs pushed
     /// the list off the pane, a long answer ran off the bottom, and there was
-    /// no way back to the other commands (Ajmal PS, Revit 2020, 2026-11-08).
+    /// no way back to the other commands (the owner, Revit 2020, 2026-11-08).
     /// Each page scrolls on its own, so a narrow or short pane loses nothing.
     ///
     /// IT NEVER CALLS THE REVIT API. A dockable pane is modeless, so a click
@@ -70,8 +70,8 @@ namespace Heron.Revit.Addin
 
         // The command page.
         private readonly Grid _commandPage = new Grid();
-        private readonly ScrollViewer _commandScroll = new ScrollViewer();
         private readonly StackPanel _detail = new StackPanel();
+        private ScrollViewer _commandScroll;
         private readonly Dictionary<string, TextBox> _boxes = new Dictionary<string, TextBox>();
         private TextBox _answer;
         private Button _run;
@@ -131,12 +131,8 @@ namespace Heron.Revit.Addin
             // THE LIST SCROLLS ON ITS OWN: twenty commands in a short pane
             // keep the search box and the status line in view.
             var listArea = new Grid { Margin = new Thickness(Edge - 6, 0, Edge - 6, 0) };
-            var scroll = new ScrollViewer
-            {
-                VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
-                HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
-                Content = _rows,
-            };
+            var scroll = HeronWindowStyle.Scroller(_rows, HeronWindowStyle.EdgeColour, _log);
+            scroll.Focusable = false;           // Tab goes to the commands in it
             listArea.Children.Add(scroll);
             _empty.FontFamily = new FontFamily(HeronWindowStyle.BodyFont);
             _empty.FontSize = 12;
@@ -207,9 +203,8 @@ namespace Heron.Revit.Addin
             // THE WHOLE COMMAND PAGE SCROLLS: a command with many inputs, or an
             // answer of forty lines, never pushes Run or the answer out of reach.
             _detail.Margin = new Thickness(Edge, 6, Edge, Edge);
-            _commandScroll.VerticalScrollBarVisibility = ScrollBarVisibility.Auto;
-            _commandScroll.HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled;
-            _commandScroll.Content = _detail;
+            _commandScroll = HeronWindowStyle.Scroller(_detail, HeronWindowStyle.EdgeColour, _log);
+            _commandScroll.Focusable = false;   // Tab goes to the inputs, Run and the answer
             Grid.SetRow(_commandScroll, 1);
             _commandPage.Children.Add(_commandScroll);
 
@@ -301,6 +296,7 @@ namespace Heron.Revit.Addin
                 HorizontalContentAlignment = HorizontalAlignment.Stretch,
                 Cursor = Cursors.Hand,
                 Template = HeronWindowStyle.RowButtonTemplate(HoverShade, 8),
+                FocusVisualStyle = HeronWindowStyle.InsideRing,
                 ToolTip = "Open " + command.Name,
             };
             row.Click += (s, e) => Open(command);
@@ -378,18 +374,24 @@ namespace Heron.Revit.Addin
                 _detail.Children.Add(about);
             }
 
-            var risk = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 10, 0, 0) };
-            risk.Children.Add(Badge(command.Changes));
+            // TWO COLUMNS, SO THE WORDS WRAP (row 5b-2383). A horizontal
+            // StackPanel gives them all the width they ask for, and in a narrow
+            // pane the end of the sentence - when Revit asks first - was cut off.
+            var risk = new Grid { Margin = new Thickness(0, 10, 0, 0) };
+            risk.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            risk.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            var badge = Badge(command.Changes);
+            badge.VerticalAlignment = VerticalAlignment.Top;
+            risk.Children.Add(badge);
             var riskWords = HeronWindowStyle.Body(
                 // ASK TO KEEP IS OFF BY DEFAULT (D-99, D-138), so "Revit asks
                 // before anything is kept" was a promise most runs do not keep:
                 // off, the change is kept at once as one undo entry.
-                // Short, because this row does not wrap.
                 command.Changes ? "Kept at once. Revit asks first when Ask to Keep is on."
                                 : "Only reads the model. Nothing is changed.",
                 HeronWindowStyle.TextMuted, 11.5);
             riskWords.Margin = new Thickness(8, 0, 0, 0);
-            riskWords.VerticalAlignment = VerticalAlignment.Center;
+            Grid.SetColumn(riskWords, 1);
             risk.Children.Add(riskWords);
             _detail.Children.Add(risk);
 
@@ -405,7 +407,7 @@ namespace Heron.Revit.Addin
                     StyleInput(box);
                     box.KeyDown += (s, e) =>
                     {
-                        if (e.Key == Key.Enter) { Run(command); e.Handled = true; }
+                        if (e.Key == Key.Enter) { Run(); e.Handled = true; }
                     };
                     _boxes[input.Name] = box;
                     _detail.Children.Add(box);
@@ -417,7 +419,7 @@ namespace Heron.Revit.Addin
             _run.MinWidth = 96;
             _run.HorizontalAlignment = HorizontalAlignment.Left;
             _run.ToolTip = "Run " + command.Name + " on the model in front (Enter).";
-            _run.Click += (s, e) => Run(command);
+            _run.Click += (s, e) => Run();
             _detail.Children.Add(_run);
 
             // THE ANSWER IS TEXT YOU CAN SELECT AND COPY - a sheet number or
@@ -527,10 +529,60 @@ namespace Heron.Revit.Addin
                 foreach (var command in _commands)
                     if (string.Equals(command.Name, _open.Name, StringComparison.OrdinalIgnoreCase)) still = command;
                 if (still == null) ShowList();
-                else _open = still;
+                else Renew(still);
             }
             Fill();
             UpdateStatus();
+        }
+
+        /// <summary>
+        /// The command on show, as it is saved now. SAVED AGAIN WITH OTHER
+        /// INPUTS, ITS PAGE IS DRAWN AGAIN (row 5b-2383): the old page showed
+        /// the old boxes, and Run sent the old names and values. What was typed
+        /// goes with it, under the same input name, and so does the cursor; a
+        /// box still holding the old default takes the new one.
+        /// </summary>
+        private void Renew(SavedCommand now)
+        {
+            var before = _open;
+            _open = now;
+            if (LooksTheSame(before, now)) return;
+
+            var typed = new Dictionary<string, string>();
+            string at = null;
+            var caret = 0;
+            foreach (var input in before.Inputs)
+            {
+                TextBox box;
+                if (!_boxes.TryGetValue(input.Name, out box)) continue;
+                if (box.Text != input.Default) typed[input.Name] = box.Text;
+                if (!box.IsKeyboardFocused) continue;
+                at = input.Name;
+                caret = box.CaretIndex;
+            }
+
+            DrawCommand(now);
+            foreach (var one in typed)
+            {
+                TextBox box;
+                if (_boxes.TryGetValue(one.Key, out box)) box.Text = one.Value;
+            }
+
+            TextBox last;
+            if (at == null || !_boxes.TryGetValue(at, out last)) return;
+            last.Focus();
+            last.CaretIndex = Math.Min(caret, last.Text.Length);
+        }
+
+        /// <summary>True when the page drawn for one command is the page for the other.</summary>
+        private static bool LooksTheSame(SavedCommand one, SavedCommand other)
+        {
+            if (one.Name != other.Name || one.Description != other.Description
+                || one.Changes != other.Changes || one.Inputs.Count != other.Inputs.Count) return false;
+            for (var i = 0; i < one.Inputs.Count; i++)
+                if (one.Inputs[i].Name != other.Inputs[i].Name || one.Inputs[i].Label != other.Inputs[i].Label
+                    || one.Inputs[i].Default != other.Inputs[i].Default) return false;
+            return true;
         }
 
         private void Watch()
@@ -582,16 +634,15 @@ namespace Heron.Revit.Addin
 
         // ------------------------------------------------------------ running
 
-        private void Run(SavedCommand command)
+        /// <summary>
+        /// Runs the command ON SHOW, never one a button remembers from when its
+        /// page was drawn: the chat may have saved it again since.
+        /// </summary>
+        private void Run()
         {
-            if (_running) return;
-            var inputs = new List<KeyValuePair<string, string>>();
-            foreach (var input in command.Inputs)
-            {
-                TextBox box;
-                var value = _boxes.TryGetValue(input.Name, out box) ? (box.Text ?? "") : "";
-                inputs.Add(new KeyValuePair<string, string>(input.Name, value));
-            }
+            var command = _open;
+            if (_running || command == null) return;
+            var inputs = Typed(command);
 
             string why;
             var start = HeronCommandStore.RunnerStart(command.Name,
@@ -618,6 +669,19 @@ namespace Heron.Revit.Addin
                 Answer(command.Name, "Heron could not start the command: " + ex.Message +
                                      ". Nothing was sent to Revit.");
             }
+        }
+
+        /// <summary>Each input the command asks for, with what its box holds.</summary>
+        private List<KeyValuePair<string, string>> Typed(SavedCommand command)
+        {
+            var inputs = new List<KeyValuePair<string, string>>();
+            foreach (var input in command.Inputs)
+            {
+                TextBox box;
+                var value = _boxes.TryGetValue(input.Name, out box) ? (box.Text ?? "") : "";
+                inputs.Add(new KeyValuePair<string, string>(input.Name, value));
+            }
+            return inputs;
         }
 
         private void Finished(Process process, string name)

@@ -7,17 +7,13 @@
 
 using System;
 using System.Collections.Generic;
-using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Input;
-using System.Windows.Interop;
-using System.Windows.Markup;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
-using System.Windows.Shapes;
 
 namespace Heron.Revit.Addin
 {
@@ -62,6 +58,12 @@ namespace Heron.Revit.Addin
         /// through or was declined; otherwise the sentence to show.
         /// </summary>
         internal Func<string> Toggle { get; set; }
+
+        /// <summary>
+        /// The sentence that says the PC's policy holds this switch off, or
+        /// null while nothing does. Null itself for a switch no policy can hold.
+        /// </summary>
+        internal Func<string> HeldOff { get; set; }
     }
 
     /// <summary>
@@ -91,7 +93,8 @@ namespace Heron.Revit.Addin
     ///
     /// ONLY THE ROWS SCROLL. The title, a notice and Close stay where they are,
     /// and the window is never taller than the screen it is on: at 200 per cent
-    /// a small laptop has under 400 units of height.
+    /// a small laptop has under 400 units of height. HeronWindowStyle does that
+    /// for every Heron window.
     ///
     /// IT TOUCHES NO REVIT API. It is shown modally from SettingsCommand, so a
     /// toggle it runs is on Revit's own thread, inside that command, exactly as
@@ -102,7 +105,6 @@ namespace Heron.Revit.Addin
         private const double CardWidth = 590;
         private const double StateWidth = 68;
         private const double StateHeight = 34;
-        private const double LeastRows = 120;
         private const int IconSize = 32;
 
         private const string RiskSign = "\u26A0";
@@ -117,14 +119,10 @@ namespace Heron.Revit.Addin
         private readonly Action<string> _log;
         private readonly List<Row> _rows = new List<Row>();
         private HeronWindowStyle.Shell _shell;
-        private ScrollViewer _scroll;
         private TextBlock _noteLine;
         private Border _notice;
         private TextBlock _noticeSign;
         private TextBlock _noticeText;
-
-        // How big the screen is - asked here so a picture of a small one can be taken.
-        private Func<Window, Rect> _screen = WorkArea;
 
         private HeronSettingsWindow(
             IList<HeronSetting> settings, Func<string> note, string word, IconLoader icons, bool light,
@@ -172,24 +170,20 @@ namespace Heron.Revit.Addin
 
         private void Build()
         {
-            var body = new StackPanel();
-            body.Children.Add(Rows());
-            body.Children.Add(Notice());
-            body.Children.Add(Footer());
+            var stays = new StackPanel();
+            stays.Children.Add(Notice());
+            stays.Children.Add(Footer());
 
             _shell = HeronWindowStyle.Build(
-                "Settings", CardWidth, body, HeronWindowStyle.AccentColour,
+                "Settings", CardWidth, Rows(), stays, HeronWindowStyle.AccentColour,
                 delegate { _shell.Close(_log); },
                 _log);
 
-            Dress(_shell.Window.Content as DependencyObject, body);
+            Dress(_shell.Window.Content as DependencyObject, _shell.Body);
+            if (ReferenceEquals(_look, Look.Light))
+                HeronWindowStyle.SlimBar(_shell.Scroll, _look.Edge, _log);
             Say(_word, HeronWindowStyle.WarnColour);
             Refresh();
-
-            // THE SCREEN IS KNOWN ONCE WINDOWS HAS MADE THE WINDOW, and its
-            // height must be settled before the first drawing.
-            _shell.Window.SourceInitialized += delegate { FitToScreen(); };
-            _shell.Window.Loaded += delegate { FitToScreen(); };
         }
 
         // ------------------------------------------------------------------
@@ -236,52 +230,7 @@ namespace Heron.Revit.Addin
             _noteLine = HeronWindowStyle.Body("", _look.Quiet, 12);
             _noteLine.Margin = new Thickness(2, 4, 0, 0);
             all.Children.Add(_noteLine);
-
-            _scroll = new ScrollViewer
-            {
-                Content = all,
-                VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
-                HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
-
-                // Tab goes from switch to switch, and a switch it reaches
-                // scrolls itself into sight; the list is not a stop of its own.
-                Focusable = false,
-            };
-            SlimBar();
-            return _scroll;
-        }
-
-        /// <summary>
-        /// A thin scroll bar in this window's look: Windows' own is a white
-        /// strip down a dark card. The one piece written as markup, because a
-        /// Track's thumb cannot be set from a factory. Without it the list
-        /// still scrolls, with Windows' bar.
-        /// </summary>
-        private void SlimBar()
-        {
-            const string Bar =
-                "<Style xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' "
-                + "xmlns:x='http://schemas.microsoft.com/winfx/2006/xaml' TargetType='ScrollBar'>"
-                + "<Setter Property='Width' Value='12'/><Setter Property='MinWidth' Value='12'/>"
-                + "<Setter Property='Template'><Setter.Value><ControlTemplate TargetType='ScrollBar'>"
-                + "<Track x:Name='PART_Track' IsDirectionReversed='True' Margin='0,8,4,8'>"
-                + "<Track.DecreaseRepeatButton><RepeatButton Command='ScrollBar.PageUpCommand' Focusable='False' "
-                + "Opacity='0'/></Track.DecreaseRepeatButton>"
-                + "<Track.IncreaseRepeatButton><RepeatButton Command='ScrollBar.PageDownCommand' Focusable='False' "
-                + "Opacity='0'/></Track.IncreaseRepeatButton>"
-                + "<Track.Thumb><Thumb><Thumb.Template><ControlTemplate TargetType='Thumb'>"
-                + "<Border CornerRadius='4' Background='COLOUR'/>"
-                + "</ControlTemplate></Thumb.Template></Thumb></Track.Thumb></Track>"
-                + "</ControlTemplate></Setter.Value></Setter></Style>";
-            try
-            {
-                var style = (Style)XamlReader.Parse(Bar.Replace("COLOUR", _look.Edge.ToString()));
-                _scroll.Resources[typeof(System.Windows.Controls.Primitives.ScrollBar)] = style;
-            }
-            catch (Exception ex)
-            {
-                _log("Settings: the thin scroll bar could not be made: " + ex.Message);
-            }
+            return all;
         }
 
         private UIElement Heading(string text)
@@ -440,6 +389,13 @@ namespace Heron.Revit.Addin
             catch (Exception) { return ""; }
         }
 
+        /// <summary>What holds the switch off, or null - also when that could not be read.</summary>
+        private static string SafeHeldOff(HeronSetting setting)
+        {
+            try { return setting.HeldOff == null ? null : setting.HeldOff(); }
+            catch (Exception) { return null; }
+        }
+
         private void Press(HeronSetting setting)
         {
             var before = SafeIsOn(setting);
@@ -461,9 +417,13 @@ namespace Heron.Revit.Addin
             var colour = HeronWindowStyle.DangerColour;
             if (string.IsNullOrEmpty(problem) && before.HasValue && SafeIsOn(setting) == before)
             {
+                // HELD OFF BY THE PC'S POLICY, no question opens however often it
+                // is pressed, so "answer the question" would send him round for
+                // ever (row 5b-2382). What holds it is said instead.
                 var state = before.Value ? "ON" : "OFF";
-                notice = setting.Name + " is still " + state + " - nothing changed. To change it, press "
-                       + state + " again and answer the question that opens in front of this window.";
+                notice = setting.Name + " is still " + state + " - nothing changed. "
+                       + (SafeHeldOff(setting) ?? "To change it, press " + state
+                          + " again and answer the question that opens in front of this window.");
                 colour = HeronWindowStyle.WarnColour;
                 _log("Settings: " + setting.Name + " pressed; still " + (before.Value ? "on" : "off") + ".");
             }
@@ -473,7 +433,7 @@ namespace Heron.Revit.Addin
             // Every row again, from the settings read back - one answer can
             // change another switch's line.
             Refresh();
-            FitToScreen();
+            _shell.FitToScreen();
         }
 
         // ------------------------------------------------------------------
@@ -547,88 +507,6 @@ namespace Heron.Revit.Addin
         }
 
         // ------------------------------------------------------------------
-        // Never larger than the screen
-        // ------------------------------------------------------------------
-
-        /// <summary>
-        /// The rows get what the screen has left once the title, a notice and
-        /// Close are drawn, and scroll inside it. A notice that opens under a
-        /// window already at the bottom of the screen lifts the window.
-        /// </summary>
-        private void FitToScreen()
-        {
-            try
-            {
-                var window = _shell.Window;
-                var content = window.Content as UIElement;
-                if (content == null) return;
-
-                var screen = _screen(window);
-                _scroll.MaxHeight = double.PositiveInfinity;
-                content.Measure(new Size(window.Width, double.PositiveInfinity));
-                var rest = content.DesiredSize.Height - _scroll.DesiredSize.Height;
-                _scroll.MaxHeight = Math.Max(LeastRows, screen.Height - rest);
-
-                if (!window.IsLoaded) return;
-                window.UpdateLayout();
-                if (window.Top + window.ActualHeight > screen.Bottom)
-                    window.Top = Math.Max(screen.Top, screen.Bottom - window.ActualHeight);
-                if (window.Top < screen.Top) window.Top = screen.Top;
-            }
-            catch (Exception ex)
-            {
-                // The window is still whole; it may only be taller than it should.
-                _log("Settings: the window could not be fitted to the screen: " + ex.Message);
-            }
-        }
-
-        [StructLayout(LayoutKind.Sequential)]
-        private struct Box
-        {
-            public int Left, Top, Right, Bottom;
-        }
-
-        [StructLayout(LayoutKind.Sequential)]
-        private struct Screen
-        {
-            public int Size;
-            public Box All;
-            public Box Work;
-            public int Flags;
-        }
-
-        [DllImport("user32.dll")]
-        private static extern IntPtr MonitorFromWindow(IntPtr window, int otherwise);
-
-        [DllImport("user32.dll", EntryPoint = "GetMonitorInfoW")]
-        [return: MarshalAs(UnmanagedType.Bool)]
-        private static extern bool GetMonitorInfo(IntPtr monitor, ref Screen screen);
-
-        /// <summary>
-        /// The part of the screen THIS window is on that no taskbar covers, in
-        /// the window's own units - so 200 per cent halves it. The main screen's
-        /// when Windows will not say.
-        /// </summary>
-        private static Rect WorkArea(Window window)
-        {
-            const int Nearest = 2;                               // MONITOR_DEFAULTTONEAREST
-            var helper = new WindowInteropHelper(window);
-            var source = PresentationSource.FromVisual(window);
-
-            // The owner's screen before this window has a place of its own.
-            var which = window.IsLoaded || helper.Owner == IntPtr.Zero ? helper.Handle : helper.Owner;
-            if (which == IntPtr.Zero || source == null || source.CompositionTarget == null)
-                return SystemParameters.WorkArea;
-
-            var screen = new Screen { Size = Marshal.SizeOf(typeof(Screen)) };
-            if (!GetMonitorInfo(MonitorFromWindow(which, Nearest), ref screen)) return SystemParameters.WorkArea;
-
-            var toUnits = source.CompositionTarget.TransformFromDevice;
-            return new Rect(toUnits.Transform(new Point(screen.Work.Left, screen.Work.Top)),
-                            toUnits.Transform(new Point(screen.Work.Right, screen.Work.Bottom)));
-        }
-
-        // ------------------------------------------------------------------
         // Light and dark, from the brand's table and nothing else (D-149)
         // ------------------------------------------------------------------
 
@@ -649,9 +527,9 @@ namespace Heron.Revit.Addin
                 Text = HeronWindowStyle.TextSecondary,
                 Quiet = HeronWindowStyle.TextMuted,
                 Line = Color.FromArgb(0x24, 0xF7, 0xF5, 0xF2),
-                Edge = Color.FromArgb(0x5C, 0xF7, 0xF5, 0xF2),
+                Edge = HeronWindowStyle.EdgeColour,
                 Hover = Color.FromArgb(0x14, 0xF7, 0xF5, 0xF2),
-                Ring = RingStyle(HeronWindowStyle.AccentColour),
+                Ring = HeronWindowStyle.KeyboardRing,
             };
 
             internal static readonly Look Light = new Look
@@ -667,27 +545,11 @@ namespace Heron.Revit.Addin
                 Hover = Color.FromArgb(0x14, 0x0F, 0x0F, 0x10),
 
                 // Not Accent: orange on White is under the 3 to 1 a mark needs.
-                Ring = RingStyle(Color.FromRgb(0x0F, 0x0F, 0x10)),
+                Ring = HeronWindowStyle.Ring(Color.FromRgb(0x0F, 0x0F, 0x10), 11, -4),
             };
 
             internal Color Card, Bar, Inset, Strong, Text, Quiet, Line, Edge, Hover;
             internal Style Ring;
-
-            /// <summary>The ring Windows draws round the button the KEYBOARD is on, and never for the mouse.</summary>
-            private static Style RingStyle(Color colour)
-            {
-                var ring = new FrameworkElementFactory(typeof(Rectangle));
-                ring.SetValue(Shape.StrokeProperty, Brush(colour));
-                ring.SetValue(Shape.StrokeThicknessProperty, 2.0);
-                ring.SetValue(Rectangle.RadiusXProperty, 11.0);
-                ring.SetValue(Rectangle.RadiusYProperty, 11.0);
-                ring.SetValue(FrameworkElement.MarginProperty, new Thickness(-4));
-                ring.SetValue(UIElement.SnapsToDevicePixelsProperty, true);
-                var style = new Style(typeof(Control));
-                style.Setters.Add(new Setter(Control.TemplateProperty,
-                    new ControlTemplate(typeof(Control)) { VisualTree = ring }));
-                return style;
-            }
         }
 
         /// <summary>
@@ -716,8 +578,6 @@ namespace Heron.Revit.Addin
                 x.Foreground = Swap(x.Foreground);
                 x.Template = HeronWindowStyle.FlatButtonTemplate(_look.Hover, 7);
                 x.FocusVisualStyle = _look.Ring;
-                x.ToolTip = "Close";
-                AutomationProperties.SetName(x, "Close Heron's Settings");
 
                 // LAST for Tab, though it is drawn first: the first stop is the
                 // first switch.
