@@ -24,7 +24,7 @@ capability: READ_ELEMENT_PARAMETERS
 # Version 6 (2026-10-28, row 5b-1341) changed impl/: `findings` names EVERY
 # element read, and every blank and absent id - no longer the first twelve and
 # how many more. Asked for the 38 volume control dampers of a real project
-# (4355-BHVD-3D-21S10-BL001A, Revit 2020) with their Equipment Tag, one table
+# (Revit 2020) with their Equipment Tag, one table
 # took some forty reads in groups of twelve or fewer. The add-in's
 # `providesEntries` lost its cap of twelve in the same change. DRAFT until
 # NEEDS-CHECKING Group JD proves version 6 (D-30).
@@ -60,10 +60,10 @@ risk: READ
 
 purpose: >
   Reads the value of one named parameter on each element given - Comments, Mark,
-  Description, a size or a type parameter - and says for each one whether
-  it has a value, has the parameter but left blank, or does not have that parameter
-  at all. The element's own value is read first, then its type's. On a text note,
-  Text is what the note says. Changes nothing.
+  Description, a size or a type parameter such as Type Comments - and says for
+  each one whether it has a value, has it but left blank, or does not have that
+  parameter at all. The element's own value is read first, then its type's. On a
+  text note, Text is what the note says. Changes nothing.
 
 # PURPOSE AS IT READ UNTIL 2026-11-26, kept word for word as the record (S7d card
 # audit). The purpose is routing text - the search reads every word of it - and
@@ -531,3 +531,8 @@ utterances:
   # called" to DIMENSION_ROOMS, a write.
   - is this wall bearing or non-bearing
   - show the structural usage of the walls
+  # ADDED 2026-12-26 (session WORDS): this question reached
+  # MEASURE_RUN_QUANTITIES once that card's words changed that day. A line for
+  # Type Comments was tried and dropped: it moved "how thick is this floor" or
+  # "what level is this duct on" off the read that answers them.
+  - how much insulation do these pipes have

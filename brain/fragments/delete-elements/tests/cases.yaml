@@ -69,11 +69,28 @@ negative:
       and a count taken from the input reads as a tidy little change while five
       other elements have gone from the model
 
-  - given: a batch of 200 where element 11 is pinned and cannot be deleted
+  - given: >
+      a batch of 200 where element 11 is owned by another user and cannot be
+      deleted
     expect: >
       the batch runs to the END, that id is in refused, and the remaining 189
       are still processed - not an exception that abandons the rest after ten
       have already gone, reporting nothing at all
+
+  # Corrected 2026-12-26: this file used a pinned element as the one Revit
+  # refuses. Its reference for the one-id Document.Delete says "Pinned elements
+  # will be deleted with no warnings" for 2020 to 2025, and for 2026 and 2027
+  # "If pinned elements cannot be deleted before being unpinned, an exception
+  # will be thrown." NOT RUN in Revit.
+  - given: on Revit 2020 to 2025, a wall that is PINNED, with nothing hosted on it
+    expect: >
+      the wall is in deleted and refused is empty: a pin does not protect an
+      element from this delete, and no warning about the pin is given
+
+  - given: on Revit 2026 or later, the same PINNED wall
+    expect: >
+      either it is in deleted, or it is in refused with Revit's own words in
+      refusedWhy - write down which. Never missing from both
 
   - given: an element Revit accepts and removes nothing for - Delete returns an empty set
     expect: >
@@ -159,8 +176,8 @@ negative:
       Only a count left out (-1) skips the trial
 
   - given: >
-      VERSION 4. Two asked for, one of them pinned or owned by another user so
-      Revit refuses it, and expectedCount= what the other one takes
+      VERSION 4. Two asked for, one of them owned by another user so Revit
+      refuses it, and expectedCount= what the other one takes
     expect: >
       the count is met and the delete runs; on a different count the stop
       message names the refused one as asked for and NOT going

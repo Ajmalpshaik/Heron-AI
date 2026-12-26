@@ -81,16 +81,13 @@ purpose: >
   against this model, and a linked id that happens to be in use here binds
   an unrelated element (FRAGMENT-ISSUES row 75). Only model elements are
   read from a link, never its views or sheets. Links nested inside a link
-  are not read, and are counted in the answer. This is version 2; version
-  1's proof no longer describes the code, and the fragment is DRAFT until
-  it is proved again.
+  are not read, and are counted in the answer.
 
   **EVERY SERVICE THROUGH A SLEEVE IS CHECKED (version 3).** Two pipes
   through one sleeve are each judged on their own - size, insulation and the
   annular gap - and the sleeve is undersized when either does not fit. Such a
   sleeve is said COMBINED and listed in `combined`; whether they fit side by
-  side is not measured, so oversize is not judged for it. Version 3 is DRAFT
-  until proved.
+  side is not measured, so oversize is not judged for it.
 
 # A NAME TWO PARAMETERS SHARE IS NEVER READ: a sleeve whose size name is
 # carried twice is `unreadable` with the name said (a service's size is read

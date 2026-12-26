@@ -20,7 +20,7 @@ semantic-identity: "fill a legend view with one legend component per door, windo
 # contents from nothing stays a manual job".
 #
 # LOOK-ALIKES, KEPT SEPARATE:
-#   DUPLICATE_VIEWS (PROVEN)   copies whole views, a legend among them - it
+#   DUPLICATE_VIEWS            copies whole views, a legend among them - it
 #                              makes the legend this one fills. Widening it
 #                              would give one card two jobs and stale its proof.
 #   CREATE_SCHEDULE (PROVEN)   a keynote legend is a SCHEDULE of keynotes -

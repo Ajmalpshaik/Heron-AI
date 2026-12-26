@@ -19,11 +19,11 @@ semantic-identity: "which project parameters this model has - Manage > Project P
 # and, without the host's question flag at the time the row was written, the
 # ADMIN transfer tool.
 #
-# A NEW READ, NOT A WIDENING. REPORT_PARAMETER_INVENTORY (PROVEN) lists the
+# A NEW READ, NOT A WIDENING. REPORT_PARAMETER_INVENTORY lists the
 # parameters ONE ELEMENT carries and says itself that it cannot tell a project
-# parameter from a family one; REPORT_GLOBAL_PARAMETERS (PROVEN) is one value
-# for the whole model; REPORT_SHARED_PARAMETER_FILE (PROVEN) reads the .txt
-# file outside the model. Each is PROVEN and a change under its impl/ would
+# parameter from a family one; REPORT_GLOBAL_PARAMETERS is one value
+# for the whole model; REPORT_SHARED_PARAMETER_FILE reads the .txt
+# file outside the model. A change under the impl/ of any of them would
 # make its proof stale for a job it does not do. REMOVE_PROJECT_PARAMETER
 # already walks the same bindings, but it is an ADMIN write and a question
 # never goes to one (D-86).

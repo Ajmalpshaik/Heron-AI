@@ -11,7 +11,7 @@ domain: revit.views
 capability: FIND_VIEWS
 # VERSION 3, BACK TO DRAFT ON 2026-11-07 (FRAGMENT-ISSUES row 5b-1474), and
 # PROVEN AGAIN ON 2026-11-08 - the proof block below is version 3's. On the
-# owner's model 4355-BHVD-3D-60A10-BL007A (Revit 2020) version 2 found 0 for
+# owner's own model (Revit 2020) version 2 found 0 for
 # viewType "Floor Plan" and 0 for viewType "any", while the floor plan asked
 # for was on a sheet and in this card's own placedOn. viewType was compared
 # with the enum's spelling alone - FloorPlan - and "any" taken as a type name.
@@ -316,3 +316,6 @@ utterances:
   # "Schematic - <system>" and viewType "Drafting View".
   - show me the schematic for SA-01
   - is there already a schematic of this system
+  # ADDED 2026-12-26 (issue #2147). Which template EACH view follows is
+  # REPORT_VIEW_TEMPLATE_CONTROL's answer, on the views found here.
+  - list all the views by name

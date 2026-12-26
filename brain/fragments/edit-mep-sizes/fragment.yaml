@@ -16,7 +16,7 @@ semantic-identity: "add sizes to, or remove sizes from, a duct size list, an exi
 # Size and Cable Tray Settings > Size. No card added or removed a size in an
 # existing list (grep of brain/fragments that day for DuctSizeSettings,
 # ConduitSizeSettings, CableTraySizes and RemoveSize: nothing).
-# CREATE_PIPE_SEGMENT (PROVEN) makes a NEW segment, copying sizes into it and
+# CREATE_PIPE_SEGMENT makes a NEW segment, copying sizes into it and
 # adding more at creation - it never changes a segment that exists, which is
 # this card's job. SET_MEP_SIZE and AUTO_SIZE_MEP change the size of ducts and
 # pipes in the model, not the list they choose from. Look-alikes, not

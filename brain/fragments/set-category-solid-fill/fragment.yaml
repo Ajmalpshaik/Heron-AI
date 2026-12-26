@@ -86,14 +86,16 @@ contract:
     - name: view
       type: View
       source: request
-    # Top-level categories only: a sub-category's name is refused. Revit
+    # Top-level categories only: a sub-category's name is refused.
+    # SET_CATEGORY_VISIBILITY takes sub-categories.
+    # HISTORY. Revit
     # 2020 takes an override on a sub-category and reads back nothing
     # (measured 2026-10-13, FRAGMENT-ISSUES 5b-453). Version 1 counted the
     # call, so it would have reported a change that is not there; version 2
     # reads it back and would refuse it in words, but the binder still hands
     # this card top-level categories only - whether a later release keeps a
     # sub-category's override is NEEDS-CHECKING DV4. SET_CATEGORY_VISIBILITY
-    # takes sub-categories; it reads its change back.
+    # reads its change back.
     - name: categories
       type: IList<Category>
       source: request

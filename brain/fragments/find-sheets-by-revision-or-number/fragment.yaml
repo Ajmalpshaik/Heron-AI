@@ -52,7 +52,7 @@ deprecated:
 #     LATEST one only, which is why the 2026-10-14 sheet set worked only while
 #     Seq. 15 was the latest on all 8 sheets. Widening it would mean teaching
 #     a generic parameter filter one sheet-only API call.
-#   - LIST_REVISIONS (DRAFT v1) reads which sheets carry each revision, but
+#   - LIST_REVISIONS reads which sheets carry each revision, but
 #     its `elements` are the REVISIONS. Making them sheets would change what
 #     every chain that reads it receives.
 #   So a new READ filter, and both PROVEN proofs stand. If Ajmal PS later says

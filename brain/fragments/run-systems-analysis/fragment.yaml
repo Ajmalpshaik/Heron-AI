@@ -28,11 +28,11 @@ semantic-identity: "start Revit's Systems Analysis of this model's HVAC systems 
 # update or later.
 #
 # LOOK-ALIKES, KEPT SEPARATE (heron-duplicate-checker's method, 2026-11-03):
-#   RUN_HEATING_COOLING_LOADS (DRAFT, this branch, Revit 2027)  Revit's
+#   RUN_HEATING_COOLING_LOADS (Revit 2027)  Revit's
 #     other analysis, Analyze > Heating and Cooling Loads: ViewHVACLoadsReport,
 #     run at once, each space's calculated loads read back. A different
 #     command, a different report class and a different engine.
-#   CREATE_ENERGY_MODEL (DRAFT, this branch)  builds the energy analytical
+#   CREATE_ENERGY_MODEL  builds the energy analytical
 #     model this analysis asks for; runs nothing.
 #   READ_SPACE_LOADS, REPORT_ENERGY_SETTINGS  reads; change nothing.
 #

@@ -24,24 +24,24 @@ semantic-identity: "make a new drafting view and draw one duct or pipe system on
 #
 # HOW IT RELATES TO THE CARDS IT OVERLAPS - none was edited, not even a routing
 # row (FRAGMENT-ISSUES row 5b-1479):
-#   TRACE_CONNECTIVITY (FRG-MEP-001, DRAFT v2) walks connectors from one element
+#   TRACE_CONNECTIVITY (FRG-MEP-001) walks connectors from one element
 #     and reports what it reaches - a READ. This walks the same connectors, but
 #     inside one system's own element sets, as a tree, and draws it. Its walk
 #     is re-authored here, not called: a fragment cannot call another.
-#   REPORT_MEP_PRESSURE_DROP (FRG-MEP-028, PROVEN v2) reads Revit's sections
+#   REPORT_MEP_PRESSURE_DROP (FRG-MEP-028) reads Revit's sections
 #     and the critical path - a READ. Its lesson is used: an uncalculated
 #     system reports zero, so SectionsCount is asked first and "not
 #     calculated" is said, never 0.
-#   CREATE_DRAFTING_VIEW (FRG-VIEW-026, PROVEN), CREATE_TEXT_NOTE (FRG-VIEW-022,
-#     PROVEN v2) and DRAW_FAMILY_DETAIL_LINES (FRG-VIEW-119, PROVEN v2) each do
+#   CREATE_DRAFTING_VIEW (FRG-VIEW-026), CREATE_TEXT_NOTE (FRG-VIEW-022) and
+#     DRAW_FAMILY_DETAIL_LINES (FRG-VIEW-119) each do
 #     one of the three drawing steps on what they are handed. Their API routes
-#     are re-authored here. Widening any of them would send it back to DRAFT
-#     and out of revit_change (D-117), so this is a card of its own.
-#   The trace-system skill (DRAFT) is TRACE_CONNECTIVITY's plan and stays so.
+#     are re-authored here. Widening any of them would have made its proof stale,
+#     so this is a card of its own.
+#   The trace-system skill is TRACE_CONNECTIVITY's plan and stays so.
 #   docs/48 also named brain/heron_graph.py as a base: that file is the graph
 #     of FRAGMENTS (which card feeds which), not of ducts - nothing of it is
 #     used here, and row 5b-1479 says so.
-# Planned once this is PROVEN: heron-duplicate-checker on this card and
+# Planned next: heron-duplicate-checker on this card and
 # TRACE_CONNECTIVITY, whose walk could then be one shared lesson; the drawing
 # cards stay, each a one-step job.
 #
@@ -335,7 +335,7 @@ compatibility-note: >
   Element.GetTypeId, and BuiltInParameter RBS_CALCULATED_SIZE,
   RBS_DUCT_FLOW_PARAM, RBS_PIPE_FLOW_PARAM, RBS_PRESSURE_DROP,
   RBS_PIPE_PRESSUREDROP_PARAM, ALL_MODEL_MARK, TEXT_SIZE and TEXT_WIDTH_SCALE.
-  SectionsCount is read as REPORT_MEP_PRESSURE_DROP (PROVEN) reads it.
+  SectionsCount is read as REPORT_MEP_PRESSURE_DROP reads it.
   OST_PlumbingEquipment is 2023 on, so it is parsed by name at run time.
   Categories are compared as ElementIds and elements are ordered by UniqueId -
   no ElementId is read as a number, so 2024's 64-bit ids do not reach this

@@ -53,7 +53,9 @@ purpose: >
   window's sill is set and read back.
 
   What a modeller asks it for: put doors and windows into walls, skylights
-  into roofs, drains and floor boxes into floors, fittings into ceilings.
+  into roofs, drains and floor boxes into floors, fittings into ceilings. To
+  have the door of one wall in another wall as well, it places a new door of
+  the same type there: it copies nothing.
 
   **THE FAMILY SAYS WHAT IT GOES INTO** - its own Host setting, never its
   category or the words used: a skylight is a Windows family hosted by a
@@ -625,3 +627,7 @@ utterances:
   - place floor drains and gratings into the floor slabs
   - put floor boxes into the floors at these points
   - place ceiling-hosted fittings into the ceilings
+  # ADDED 2026-12-26 (issue #2200). Nothing copies a door from one wall into
+  # another; a new one of the same type, placed in the other wall, is this job.
+  - put another door of this type in that wall
+  - place the same window type in another wall

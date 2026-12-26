@@ -38,7 +38,7 @@ semantic-identity: "dimension every duct, pipe, cable tray and conduit run in se
 #     only when the view shows it; a family instance's faces through
 #     GetSymbolGeometry with its transform, never GetInstanceGeometry; a wall's
 #     faces through HostObjectUtils.GetSideFaces.
-#   from TAG_VIEWS_BY_RULES (DRAFT) - the shape: rules on one line separated by
+#   from TAG_VIEWS_BY_RULES - the shape: rules on one line separated by
 #     semicolons, read in full before anything is drawn; views by name or the
 #     active one; "already done" read model-wide by the view that OWNS the
 #     annotation, its primary and the primary's dependents.

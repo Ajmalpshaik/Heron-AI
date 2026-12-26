@@ -1,0 +1,160 @@
+# SIXTY QUESTIONS WRITTEN 2026-12-26, AFTER A REVIEW - session WORDS.
+#
+# The review of the wording found four plain questions that had reached a tool
+# that READS and now reached one that CHANGES the model. So: sixty more, round
+# the changing cards whose words were touched, written without looking at any
+# card's words and before the repair of those four. Every one is a question, so
+# none may reach a tool that writes that it did not reach before.
+#
+# `not-a-write` says only that. Whether the read reached is the best one is not
+# judged here. Read by tools/score-routing.py --sentences. Never reworded, and
+# none is declared on a card for its sake.
+groups:
+- group: 'question: category visibility'
+  sentences:
+  - say: is the furniture category showing in this template
+    expect: not-a-write
+  - say: are the grids switched off here
+    expect: not-a-write
+  - say: which categories does this view template hide
+    expect: not-a-write
+  - say: why can I not see the ducts in this view
+    expect: not-a-write
+- group: 'question: view filter'
+  sentences:
+  - say: does this view have a filter that hides the pipes
+    expect: not-a-write
+  - say: is the insulation filter ticked in the template
+    expect: not-a-write
+  - say: which filters are switched off in this plan
+    expect: not-a-write
+  - say: what colour does this filter give the ducts
+    expect: not-a-write
+- group: 'question: delete'
+  sentences:
+  - say: what will go if I delete this wall
+    expect: not-a-write
+  - say: is it safe to delete these ducts
+    expect: not-a-write
+  - say: how many elements are there in this category
+    expect: not-a-write
+  - say: would deleting this level take anything with it
+    expect: not-a-write
+- group: 'question: duplicate views'
+  sentences:
+  - say: how many copies of this plan are there
+    expect: not-a-write
+  - say: is this view a dependent of another one
+    expect: not-a-write
+  - say: what is the name of this section view
+    expect: not-a-write
+- group: 'question: routing preference'
+  sentences:
+  - say: does this pipe type use tees or taps
+    expect: not-a-write
+  - say: which elbow does this duct type use
+    expect: not-a-write
+  - say: what junction is set for this pipe type
+    expect: not-a-write
+  - say: what fittings does this duct type take
+    expect: not-a-write
+- group: 'question: family connectors'
+  sentences:
+  - say: which connector is the primary one in this family
+    expect: not-a-write
+  - say: are these two connectors linked in the family
+    expect: not-a-write
+  - say: how many connectors does this family have
+    expect: not-a-write
+  - say: what system is this connector set to
+    expect: not-a-write
+- group: 'question: family types'
+  sentences:
+  - say: what is the type comment of this family type
+    expect: not-a-write
+  - say: which types does this family have
+    expect: not-a-write
+  - say: what values does each type hold
+    expect: not-a-write
+- group: 'question: walls'
+  sentences:
+  - say: which walls are on this level
+    expect: not-a-write
+  - say: what is the height of this wall
+    expect: not-a-write
+  - say: is this wall end allowed to join
+    expect: not-a-write
+  - say: is the join at this wall end disallowed
+    expect: not-a-write
+  - say: which walls have a mitred join
+    expect: not-a-write
+  - say: what mullions does this curtain wall have
+    expect: not-a-write
+- group: 'question: hosted families'
+  sentences:
+  - say: which wall is this door in
+    expect: not-a-write
+  - say: how high is the sill of this window
+    expect: not-a-write
+  - say: which way does this door swing
+    expect: not-a-write
+- group: 'question: align and offset'
+  sentences:
+  - say: are these units all at the same height
+    expect: not-a-write
+  - say: are the viewports in the same place on the sheets
+    expect: not-a-write
+  - say: how far apart are these two lines
+    expect: not-a-write
+  - say: does this grid bubble have an elbow
+    expect: not-a-write
+- group: 'question: mep'
+  sentences:
+  - say: what sizes are in the pipe segment list
+    expect: not-a-write
+  - say: which ducts are lined and how thick is it
+    expect: not-a-write
+  - say: are these branches connected to the main
+    expect: not-a-write
+  - say: what size is this fabrication service
+    expect: not-a-write
+  - say: which spaces are in this zone
+    expect: not-a-write
+  - say: what wire types are in the project
+    expect: not-a-write
+- group: 'question: structure'
+  sentences:
+  - say: how far does this beam run past the column
+    expect: not-a-write
+  - say: what is this beam justified to
+    expect: not-a-write
+  - say: which rebar shapes are used
+    expect: not-a-write
+  - say: how many trusses are in the model
+    expect: not-a-write
+- group: 'question: sheets and text'
+  sentences:
+  - say: which sheets have no revision date
+    expect: not-a-write
+  - say: what text types are in this project
+    expect: not-a-write
+  - say: what dimension type is this
+    expect: not-a-write
+  - say: what is the project number of this model
+    expect: not-a-write
+  - say: which legends are on this sheet
+    expect: not-a-write
+  - say: which views came from another file
+    expect: not-a-write
+- group: 'question: parameters and export'
+  sentences:
+  - say: which project parameters are bound to doors
+    expect: not-a-write
+  - say: which line styles are used in this view
+    expect: not-a-write
+  - say: what is cut out of this floor
+    expect: not-a-write
+  - say: which categories have a solid fill
+    expect: not-a-write
+  - say: is this family open for editing already
+    expect: not-a-write

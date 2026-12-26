@@ -16,15 +16,14 @@ semantic-identity: "insert drafting views or legends from a Revit file on disk t
 # file". heron_duplicates.look: 0 already here.
 #
 # LOOK-ALIKES, KEPT SEPARATE (heron-duplicate-checker's method, 2026-11-03):
-#   TRANSFER_VIEWS_BETWEEN_DOCUMENTS (PROVEN)  copies schedules, legends,
+#   TRANSFER_VIEWS_BETWEEN_DOCUMENTS  copies schedules, legends,
 #     drafting views and templates from another project ALREADY OPEN in the
 #     same Revit, found by its title; its purpose says "guessing at a file on
-#     disk is not something to do quietly". PROVEN, so its impl/ is not
-#     touched (a change makes its proof stale). This card takes a FILE PATH
+#     disk is not something to do quietly". Its impl/ was not touched. This card takes a FILE PATH
 #     the modeller names, opens it detached, copies, and closes it unsaved -
 #     a need that card does not have. Its two-copy method (the view, then
 #     what the view owns) is followed here.
-#   COPY_ELEMENTS_BETWEEN_DOCUMENTS (DRAFT on main)  model elements, by
+#   COPY_ELEMENTS_BETWEEN_DOCUMENTS  model elements, by
 #     category or id, from an open document or a link; view-specific ones
 #     only as a family's labels. Not a file on disk, not a view's 2D content.
 #   DUPLICATE_VIEWS, CREATE_DRAFTING_VIEW, CREATE_LEGEND_VIEW  inside one

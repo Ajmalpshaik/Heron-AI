@@ -15,14 +15,13 @@ semantic-identity: "create new drawing sheets in one go from the rows handed in,
 # on their title block, with Drawn By, Checked By and the other columns filled
 # in, ONE call and ONE undo.
 #
-# WHY A NEW CARD AND NOT CREATE_SHEETS. CREATE_SHEETS (PROVEN, version 3)
-# takes numbers, names and one title block and fills nothing else; widening a
+# WHY A NEW CARD AND NOT CREATE_SHEETS. CREATE_SHEETS (PROVEN at the
+# time) takes numbers, names and one title block and fills nothing else; widening a
 # PROVEN card's impl/ sends it back to DRAFT (D-117), so the owner chose a new
 # card. And its lists cannot carry a spreadsheet: an IList<string> crosses as
 # ONE comma-separated value (RevitFragment.Parts) that DROPS EMPTY ENTRIES, so
 # a blank name, or a name with a comma in it ("Ground Floor, Zone A"), moves
-# every later name onto the wrong sheet. SET_PARAMETER_VALUES_BY_ID (PROVEN
-# then; DRAFT at version 10 since 2026-11-20, row 5b-1526) can fill the
+# every later name onto the wrong sheet. SET_PARAMETER_VALUES_BY_ID can fill the
 # sheets' parameters afterwards, keyed by Sheet Number - but that is a second
 # call and a second entry in the undo list. The overlap with both, and the
 # merge planned now this is proved (signed 2026-11-13): FRAGMENT-ISSUES row
@@ -296,8 +295,8 @@ compatibility-note: >
   and IsPlaceholder, Element.Name, Element.GetParameters(string) and
   Element.GetTypeId, Parameter.IsReadOnly, StorageType, Definition, Set(string),
   Set(int), SetValueString, AsString, AsInteger and AsValueString, and
-  SubTransaction (Start, Commit, RollBack) as CONNECT_AIR_TERMINALS (PROVEN)
-  uses it. A tick box is recognised as SET_PARAMETER_VALUES_BY_ID (PROVEN)
+  SubTransaction (Start, Commit, RollBack) as CONNECT_AIR_TERMINALS
+  uses it. A tick box is recognised as SET_PARAMETER_VALUES_BY_ID
   recognises one: Definition.GetDataType against SpecTypeId.Boolean.YesNo on
   2022 and later, Definition.ParameterType == YesNo on 2020 and 2021, both
   read by reflection so one source compiles on every release - ParameterType
@@ -305,7 +304,7 @@ compatibility-note: >
   number goes through SetValueString, Revit's own reading in the project's
   units. No ElementId is built from or read as a number, so 2024's 64-bit ids
   do not reach this code. The title block is found by name among
-  OST_TitleBlocks types, exactly as CREATE_SHEETS (PROVEN) finds it.
+  OST_TitleBlocks types, exactly as CREATE_SHEETS finds it.
 
 # ROUTING (2026-11-09) - which card wins which sentence. The cards named here
 # were not edited, so these rows are written here and in row 5b-1486.

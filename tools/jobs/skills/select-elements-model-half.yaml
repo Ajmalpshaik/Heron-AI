@@ -34,10 +34,10 @@
 #   ductwork" IS FIVE CATEGORIES - ducts, fittings, accessories, flex ducts
 #   and the insulation. Say which were selected. STAGE 1 - FIND 1. Find the
 #   elements, one find per request. Pick the one that fits: ->
-#   FILTER_ELEMENTS_BY_CATEGORY (PROVEN) for a category, or several in
+#   FILTER_ELEMENTS_BY_CATEGORY (DRAFT) for a category, or several in
 #   `categories` - one step answers both "all the ducts" and "all the
 #   ductwork". `resolvedTo` says which Revit categories the words were read
-#   as. -> SELECT_BY_PARAMETER_VALUE (PROVEN) for a type, a Mark, or a size as
+#   as. -> SELECT_BY_PARAMETER_VALUE (DRAFT) for a type, a Mark, or a size as
 #   the parameter shows it - "the 300x300 dampers" is the Size parameter, in
 #   the category named. -> SELECT_BY_CONNECTOR_SIZE (PROVEN) when the size is
 #   where it JOINS - on equipment the connector and the parameters are
@@ -81,15 +81,13 @@
 #     python tools/batch-prove.py <this file> --dry-run
 #     python tools/batch-prove.py <this file>
 #
-# READ THIS BEFORE RUNNING IT: 5 of the 5 step(s) below are fragments already
+# READ THIS BEFORE RUNNING IT: 3 of the 5 step(s) below are fragments already
 # at PROVEN or PRODUCTION, and batch-prove refuses those - it reports ALREADY
 # and sends nothing to Revit. There is deliberately no flag to override that.
 # So this file is a PLAN a person reads, and only the steps not listed here
 # will actually run.
-#   ALREADY  filter-elements-by-category    PROVEN
 #   ALREADY  read-selection                 PROVEN
 #   ALREADY  select-by-connector-size       PROVEN
-#   ALREADY  select-by-parameter-value      PROVEN
 #   ALREADY  set-selection                  PROVEN
 #
 # THE COMPOSITION IS WHAT IS STILL OWED, AND THIS FILE DOES NOT RUN ONE:

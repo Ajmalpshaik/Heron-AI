@@ -16,11 +16,10 @@
 #   revit_sprinkler_layout are tools too, not capabilities: heron_fire reads
 #   no model, and revit_sprinkler_layout only reads until its panel's Apply.
 #   "-> no Heron tool yet:" is a step Heron cannot do - it says what the
-#   modeller does by hand, or what is asked. A DRAFT capability that CHANGES
-#   the model is refused by revit_change until it is proved (D-117); a DRAFT
-#   read is not refused - revit_read runs it and its answer says DRAFT, so
-#   confirm what matters another way. THE MODEL. Every change goes to the
-#   model this chat is pinned to - never the one that happens to be in front;
+#   modeller does by hand, or what is asked. A DRAFT capability runs as a
+#   PROVEN one does - a status is a label (D-249) - and its answer says DRAFT,
+#   so confirm what matters. THE MODEL. Every change goes to the model this
+#   chat is pinned to - never the one that happens to be in front;
 #   revit_use_this_model moves the chat. Placing is ONE entry in Revit's undo
 #   list - one level per press of the panel's Apply, or one
 #   PLACE_FAMILY_INSTANCES call - and Revit's Undo takes it back, never a
@@ -59,51 +58,50 @@
 #   WAY - rooms of any shape, a plan of each with every head OK or FAIL. ->
 #   revit_sprinkler_layout, with the rooms selected in Revit and the
 #   modeller's answers in `inputs`: it reads the rooms
-#   (REPORT_SPRINKLER_LAYOUT_SPACES, PROVEN, which changes nothing), lays each
+#   (REPORT_SPRINKLER_LAYOUT_SPACES, DRAFT, which changes nothing), lays each
 #   out and opens the Sprinkler Layout panel in the Heron Companion. A room
 #   whose layout fails, that already has heads, or that is bounded by
 #   separation lines is shown and NOT placed. Placing is the panel's Apply,
 #   the modeller's press - one level per press, one undo entry, with Changes
 #   on. 3. THE STEP WAY - when the modeller asks for it, or the panel cannot
-#   be used: -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN) for the rooms or spaces,
-#   then READ_ROOM_GEOMETRY (DRAFT) for each one's boundary, holes, area and
-#   height - a read that runs and says DRAFT; check the area against the
-#   room's own. -> no Heron tool yet: the head points - a grid inside the
-#   boundary at Stage 1's spacing and wall distances - are worked out by the
-#   chat in millimetres and shown as a count and a spacing; the modeller says
-#   yes to them. -> PLACE_FAMILY_INSTANCES (PROVEN), with `symbol` the
-#   sprinkler type, `points` and `level`: one call, one undo entry. STAGE 3 -
-#   VERIFY 4. What a beam or a column does: each head's point probed for what
-#   blocks it within the distance the standard gives - heron_fire's
-#   obstruction calculation gives the rule for the standard named. ->
-#   PROBE_AROUND_ELEMENTS (PROVEN), with the head points as `points` - blocked
-#   or clear within maxDistance. It reads linked models only with includeLinks
-#   set (D-59) - the beams are often in the structural link, so ask. 5. The
-#   spacing as placed: the area each head serves at the stated radius, the
-#   total, and how far each is from its nearest neighbour - the last of those
-#   is spacing. -> REPORT_COVERAGE (PROVEN), on the placed heads with
-#   coverageRadius the figure from Stage 1. PROBE_AROUND_ELEMENTS finds the
-#   beam; it does not measure the spread. 6. Look at it. -> revit_view_image
-#   of the reflected ceiling plan or plan, and LOOK: heads on the grid, inside
-#   each room, none on a beam. STAGE 4 - REPORT 7. Say what was done, in Revit
-#   words. -> no Heron tool yet: the report is the chat's, from the answers
-#   above. 4. REPORT TO THE MODELLER After each stage, one line: what was
-#   done, what was read back. The final report: each room, its hazard class as
-#   given, the standard, how many heads of which type, the spacing and the
-#   coverage read back, every head a beam or column blocks, the rooms shown
-#   and not placed and why, and what was looked at in the picture. Say it is a
-#   design aid: the fire consultant and the authority approve it. A step
-#   skipped, or done by hand, is named with who did it or why. End with
-#   COMPLETED only when every room's heads are placed, read back and looked
-#   at; otherwise PARTIALLY COMPLETED or FAILED, with the reason. 5. ALWAYS /
-#   NEVER * Always have the hazard class stated or confirmed - never assumed.
-#   * Never place heads in answer to a count question. * Never fill in a
-#   design value the modeller did not give. * Never call a layout compliant -
-#   a check that passes means the values checked were met. * Never read a
-#   linked model without includeLinks asked for. 6. CORE PRINCIPLE MODEL ->
-#   VERIFY -> REPORT -> CONTINUE. A layout is done when its spacing and its
-#   obstructions read back and the plan has been looked at - the call not
-#   failing is not the check.
+#   be used: -> FILTER_ELEMENTS_BY_CATEGORY (DRAFT) for the rooms or spaces,
+#   then READ_ROOM_GEOMETRY (PROVEN) for each one's boundary, holes, area and
+#   height; check the area against the room's own. -> no Heron tool yet: the
+#   head points - a grid inside the boundary at Stage 1's spacing and wall
+#   distances - are worked out by the chat in millimetres and shown as a count
+#   and a spacing; the modeller says yes to them. -> PLACE_FAMILY_INSTANCES
+#   (PROVEN), with `symbol` the sprinkler type, `points` and `level`: one
+#   call, one undo entry. STAGE 3 - VERIFY 4. What a beam or a column does:
+#   each head's point probed for what blocks it within the distance the
+#   standard gives - heron_fire's obstruction calculation gives the rule for
+#   the standard named. -> PROBE_AROUND_ELEMENTS (DRAFT), with the head points
+#   as `points` - blocked or clear within maxDistance. It reads linked models
+#   only with includeLinks set (D-59) - the beams are often in the structural
+#   link, so ask. 5. The spacing as placed: the area each head serves at the
+#   stated radius, the total, and how far each is from its nearest neighbour -
+#   the last of those is spacing. -> REPORT_COVERAGE (PROVEN), on the placed
+#   heads with coverageRadius the figure from Stage 1. PROBE_AROUND_ELEMENTS
+#   finds the beam; it does not measure the spread. 6. Look at it. ->
+#   revit_view_image of the reflected ceiling plan or plan, and LOOK: heads on
+#   the grid, inside each room, none on a beam. STAGE 4 - REPORT 7. Say what
+#   was done, in Revit words. -> no Heron tool yet: the report is the chat's,
+#   from the answers above. 4. REPORT TO THE MODELLER After each stage, one
+#   line: what was done, what was read back. The final report: each room, its
+#   hazard class as given, the standard, how many heads of which type, the
+#   spacing and the coverage read back, every head a beam or column blocks,
+#   the rooms shown and not placed and why, and what was looked at in the
+#   picture. Say it is a design aid: the fire consultant and the authority
+#   approve it. A step skipped, or done by hand, is named with who did it or
+#   why. End with COMPLETED only when every room's heads are placed, read back
+#   and looked at; otherwise PARTIALLY COMPLETED or FAILED, with the reason.
+#   5. ALWAYS / NEVER * Always have the hazard class stated or confirmed -
+#   never assumed. * Never place heads in answer to a count question. * Never
+#   fill in a design value the modeller did not give. * Never call a layout
+#   compliant - a check that passes means the values checked were met. * Never
+#   read a linked model without includeLinks asked for. 6. CORE PRINCIPLE
+#   MODEL -> VERIFY -> REPORT -> CONTINUE. A layout is done when its spacing
+#   and its obstructions read back and the plan has been looked at - the call
+#   not failing is not the check.
 #
 # THE WORDS IT CLAIMS, AND WHERE EACH ONE ACTUALLY LANDED:
 #   NOT MEASURED on this run - see --plan-only. Run without it
@@ -119,16 +117,14 @@
 #     python tools/batch-prove.py <this file> --dry-run
 #     python tools/batch-prove.py <this file>
 #
-# READ THIS BEFORE RUNNING IT: 5 of the 6 step(s) below are fragments already
+# READ THIS BEFORE RUNNING IT: 3 of the 6 step(s) below are fragments already
 # at PROVEN or PRODUCTION, and batch-prove refuses those - it reports ALREADY
 # and sends nothing to Revit. There is deliberately no flag to override that.
 # So this file is a PLAN a person reads, and only the steps not listed here
 # will actually run.
-#   ALREADY  filter-elements-by-category    PROVEN
 #   ALREADY  place-family-instances         PROVEN
-#   ALREADY  probe-around-elements          PROVEN
+#   ALREADY  read-room-geometry             PROVEN
 #   ALREADY  report-coverage                PROVEN
-#   ALREADY  report-sprinkler-layout-spaces PROVEN
 #
 # THE COMPOSITION IS WHAT IS STILL OWED, AND THIS FILE DOES NOT RUN ONE:
 # batch-prove proves fragments one at a time. The composition runs through

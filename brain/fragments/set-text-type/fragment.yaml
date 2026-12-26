@@ -23,7 +23,7 @@ risk: MODIFY
 # SET_FAMILY_FORMULA - every one a write that does something else.
 #
 # WHY NOTHING WAS WIDENED - each candidate the task named, read in full:
-#   DUPLICATE_TYPE (PROVEN) copies the type behind a SELECTION and sets
+#   DUPLICATE_TYPE copies the type behind a SELECTION and sets
 #     nothing on the copy, on purpose. Its copy is the same call used here
 #     (ElementType.Duplicate); widening it to set text settings would make its
 #     proof stale for a job it says it will not do, and composing it - copy,

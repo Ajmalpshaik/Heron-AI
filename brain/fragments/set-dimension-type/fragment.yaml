@@ -29,7 +29,7 @@ risk: MODIFY
 #     type is a DimensionType: a tick mark, witness lines and its own units
 #     format, none of which a text type has, and no labels or notes to switch.
 #     Widening it would make its proof stale for a job it does not do.
-#   DUPLICATE_TYPE (PROVEN) copies the type behind a SELECTION and sets
+#   DUPLICATE_TYPE copies the type behind a SELECTION and sets
 #     nothing on the copy; a dimension type named in words is not a selection,
 #     and copy-then-set as two calls is two undo entries for one request
 #     (Article 8).

@@ -23,14 +23,14 @@ semantic-identity: "put Revit's area, path or fabric reinforcement symbol on eac
 #     2027, take a reinforcement system or a fabric sheet, and a floor's span
 #     direction is not what they show. Widening it would put a release wall
 #     inside one card and change what it is offered on
-#   PLACE_MULTI_REBAR_ANNOTATION (DRAFT) - a multi-rebar annotation on REBAR,
+#   PLACE_MULTI_REBAR_ANNOTATION - a multi-rebar annotation on REBAR,
 #     MultiReferenceAnnotation; no reinforcement system or fabric sheet
 #   TAG_ELEMENTS_IN_VIEW (PROVEN) - TAGS: Revit's Structural Path / Area /
 #     Fabric Reinforcement Tags and Fabric Area tags are worked out from the
 #     category's own name there (OST_PathRein to OST_PathReinTags), so a TAG
 #     on any of them is that card's, not this one's. A symbol is not a tag
 #     category; it is a family of its own symbol category
-#   TAG_MATERIAL_OR_MULTI_CATEGORY (DRAFT) - material and multi-category tags
+#   TAG_MATERIAL_OR_MULTI_CATEGORY - material and multi-category tags
 # The duplicate check (heron_duplicates.look, 2026-11-02) found no card of
 # this capability or signature.
 #

@@ -91,7 +91,12 @@ negative:
       of them takes: DELETE_ELEMENTS with expectedCount= this `goesTotal`
       refuses, deletes nothing and names Revit's own count and every extra
 
-  - given: a PINNED element with no dependents
+  # Reworded 2026-12-26: this said a PINNED element. Revit's reference for the
+  # one-id Document.Delete says those are deleted with no warnings from 2020 to
+  # 2025, and from 2026 that one may be refused until it is unpinned.
+  - given: >
+      an element with no dependents that Revit cannot delete - the model's
+      last level, or one owned by another user
     expect: >
       its id in `undeletable` and NOT in `standalone`. Zero dependents does not
       mean deletable, and reporting only the attachments would say "safe to

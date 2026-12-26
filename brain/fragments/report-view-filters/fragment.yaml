@@ -5,7 +5,7 @@ heron-since: 0.1.0
 heron-layer: brain
 
 id: FRG-VIEW-041
-semantic-identity: "the filters in the project and on a view in priority order, which views use each, and why a filter draws nothing"
+semantic-identity: "the filters in the project and on a view or view template in priority order, whether each is on and visible, which views use it, and why a filter draws nothing"
 # IDENTITY REWORDED 2026-11-19, FRAGMENT-ISSUES row 5b-1855. It said "what
 # filters exist, which views use them, and why a filter on a view draws
 # nothing" - and when REORDER_VIEW_FILTERS (a write) arrived, the READ
@@ -2592,3 +2592,8 @@ utterances:
   - what order are the filters in on this view
   - which filter is on top in this view
   - what is the top filter on this view
+  # ADDED 2026-12-26 (session WORDS): the question reached APPLY_VIEW_FILTER, a
+  # write, once that card named view templates.
+  - is the filter visible or hidden in the view template
+  - is this filter ticked in this view
+  - which filters are switched off in this view

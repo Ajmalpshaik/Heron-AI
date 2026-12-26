@@ -18,7 +18,7 @@ semantic-identity: "make a new rebar shape type from bar segment lengths and cor
 #   CREATE_REBAR_BAR_TYPE, CREATE_REBAR_HOOK_TYPE (PROVEN) - a bar type and a
 #     hook type, the two siblings of this one; neither makes a shape, and each
 #     is PROVEN, so neither was widened
-#   PLACE_REBAR (DRAFT) - places a BAR of a shape already loaded; its sketched
+#   PLACE_REBAR - places a BAR of a shape already loaded; its sketched
 #     route lets Rebar.CreateFromCurves pick or make a shape as a side effect,
 #     unnamed. A named shape of chosen segments, with no bar placed, is a job
 #     of its own: different values, no host, a type rather than an element

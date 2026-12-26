@@ -45,9 +45,8 @@ risk: READ
 # VERSION 2 (2026-11-26, FRAGMENT-ISSUES row 5b-1990, issue #1278) - EVERY
 # DIMENSION THAT MEASURES TO WHAT GOES, IN EVERY VIEW, AND BACK TO DRAFT.
 # Version 1 trusted `GetDependentElements(null)` to be the whole of what a
-# delete takes. Measured 2026-11-23 on Revit 2020, project
-# 4355-BHVD-3D-60P00-BL003A: three in-place Mechanical Equipment units
-# reported 36 dependents; the delete of them took 62 elements and cut 26
+# delete takes. Measured 2026-11-23 on Revit 2020, on a real project: three
+# in-place Mechanical Equipment units reported 36 dependents; the delete of them took 62 elements and cut 26
 # dimensions that measured to them and to something else. Version 2 also
 # reads every dimension in the model - no view, so sections, elevations and
 # 3D views too - and names each one whose references touch the elements or
@@ -80,9 +79,12 @@ purpose: >
   the number is never quietly wrong in either direction.
 
   **"CAN I DELETE IT" IS A SECOND QUESTION AND REVIT ANSWERS IT DIRECTLY.** An
-  element can have zero dependents and still be undeletable - pinned, the last
-  level, owned by another user in a workshared model. Both are asked, because
+  element can have zero dependents and still be undeletable - the last level,
+  one owned by another user in a workshared model. Both are asked, because
   either one alone gives a confident wrong answer to "is this safe to remove".
+  NEVER COUNT ON A PIN: by Revit's reference for the delete, a pinned element
+  is deleted with no warning on Revit 2020 to 2025, and on 2026 and later may
+  be refused. So one that is not in `undeletable` may still be pinned.
 
   **JOINED AND CUT ARE REPORTED SEPARATELY AND ON PURPOSE.** Revit does not
   delete a joined neighbour; it re-cleans the geometry. A wall joined to three
@@ -121,8 +123,10 @@ contract:
       type: IDictionary<ElementId, IList<ElementId>>
     - name: undeletable
       # CAN I DELETE IT IS A SECOND QUESTION AND REVIT ANSWERS IT DIRECTLY -
-      # an element can have zero dependents and still be undeletable: pinned,
-      # the last level, owned by somebody else.
+      # an element can have zero dependents and still be undeletable: the last
+      # level, one owned by somebody else. Not to be read as "not pinned":
+      # on Revit 2020 to 2025 a pinned element is deleted with no warning, and
+      # from 2026 Revit may refuse it.
       role: result
       type: IList<ElementId>
     - name: standalone

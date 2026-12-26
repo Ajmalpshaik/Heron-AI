@@ -22,11 +22,11 @@ semantic-identity: "take a project parameter out of the project - Manage > Proje
 #   ADD_PROJECT_PARAMETER           makes and binds one; never unbinds. Its
 #     own purpose says why this is a different class of change: "un-binding a
 #     parameter discards every value anybody typed into it".
-#   TRANSFER_PROJECT_PARAMETERS_BETWEEN_DOCUMENTS (PROVEN)  copies bindings
+#   TRANSFER_PROJECT_PARAMETERS_BETWEEN_DOCUMENTS  copies bindings
 #     from another open project; removes nothing.
-#   DELETE_FAMILY_PARAMETERS (PROVEN)  deletes FAMILY parameters in the
+#   DELETE_FAMILY_PARAMETERS  deletes FAMILY parameters in the
 #     Family Editor. In a family this card refuses, naming that one.
-#   WRITE_ELEMENT_PARAMETERS (PROVEN) with clear  empties one parameter's
+#   WRITE_ELEMENT_PARAMETERS with clear  empties one parameter's
 #     values and leaves the parameter in the project.
 #
 # RISK ADMIN, NOT MODIFY, ALTHOUGH EVERY ELEMENT DELETE IN THE LIBRARY IS

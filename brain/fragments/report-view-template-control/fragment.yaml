@@ -183,3 +183,5 @@ utterances:
   # the host's question flag, from REPORT_CATEGORY_OVERRIDES (a read) to
   # OVERRIDE_GRAPHICS_IN_VIEW - a question answered by a write.
   - why is this setting greyed out
+  # ADDED 2026-12-26 (issue #2147): the template of every view, not of one.
+  - which template does each view use
