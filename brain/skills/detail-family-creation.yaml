@@ -157,7 +157,7 @@ purpose: |
   STAGE 5 - FAMILY VERIFICATION AND FLEX
   This stage is mandatory.
   1. Read back every line and fill.
-     -> REPORT_FAMILY_FORMS (PROVEN), which=2d: every detail line,
+     -> REPORT_FAMILY_FORMS (DRAFT), which=2d: every detail line,
         filled and masking region and nested family, its ends in millimetres,
         its line style or region type, its Visible, and what holds it -
         "locked along ...", "locked at an end to ...", "labelled ..." -

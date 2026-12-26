@@ -25,8 +25,8 @@
 // another user. A PINNED ONE DEPENDS ON THE RELEASE: for the one-id Delete called
 // here, Revit's reference says "Pinned elements will be deleted with no warnings"
 // from 2020 to 2025, and from 2026 "If pinned elements cannot be deleted before
-// being unpinned, an exception will be thrown". This code does not ask whether
-// anything is pinned. Each id is submitted so a refusal is recorded
+// being unpinned, an exception will be thrown". Since version 9 what is pinned is
+// NAMED, and nothing is refused for it. Each id is submitted so a refusal is recorded
 // and stepped over. Slower than one bulk call and worth it: a batch that throws
 // at the eleventh of two hundred has already deleted ten and reports nothing.
 //
@@ -164,6 +164,17 @@
 //   family, the elements that came with its template file cannot be deleted by
 //   it. So where Revit answers "cannot be deleted" in a family, that rule is
 //   said once, as what MAY be why - never that it is.
+//
+// VERSION 9 (2026-12-26, row 5b-2359, issue #2249) - WHAT IS PINNED IS SAID.
+//
+//   A pin means "do not touch this" to a modeller, and on Revit 2020 to 2025 this
+//   delete takes a pinned element without a word. Now every pinned one is counted
+//   and named, first ten by name: in `deletedByCategory`, so in the dry run the
+//   yes is asked from and in the answer; in the count check's stop; and beside a
+//   refused id. Read after a trial was put back, never between two deletes.
+//   WHAT IS DELETED, IN WHAT ORDER, AND WHEN IT STOPS IS VERSION 8'S: a pinned
+//   element is not refused. Whether it should be is the owner's open question.
+//   Nothing said of a pin means none was read as pinned.
 
 var askedFor = elements.Count;
 var deleted = new List<ElementId>();
@@ -184,7 +195,8 @@ var wallsNote = "";
 // ---- VERSION 3: WHAT WENT, READ BEFORE IT WENT -----------------------------
 // deletedWhat: id -> "category | name | why it went". readBeforeDelete: one row
 // per deleted id - { category, group (asked / sketch / other / not read),
-// sketch part, the form it belongs to } - for the sentence at the end.
+// sketch part, the form it belongs to, "pinned" / "" / "unread", its own words
+// for the pinned list (version 9) } - for the sentence at the end.
 var deletedWhat = new Dictionary<string, string>();
 var deletedByCategory = "";
 var readBeforeDelete = new List<string[]>();
@@ -321,6 +333,7 @@ if (expectedCount >= 0)
     {
         var categories = new Dictionary<string, int>();
         var alsoIds = new List<string>();
+        var pinnedGoing = new List<string>();
         foreach (var goingId in wouldGo)
         {
             string category = null;
@@ -329,8 +342,11 @@ if (expectedCount >= 0)
                 var going = doc.GetElement(goingId);
                 category = going == null ? "NOT READ"
                     : going.Category != null ? going.Category.Name : "(no category) " + going.GetType().Name;
+                // VERSION 9: named here too - this is what the modeller is asked from.
+                if (going != null && going.Pinned)
+                    pinnedGoing.Add(category + " \"" + going.Name + "\" (id " + goingId + ")");
             }
-            catch (Exception) { category = "NOT READ"; }
+            catch (Exception) { category = category ?? "NOT READ"; }
             int seen;
             categories.TryGetValue(category, out seen);
             categories[category] = seen + 1;
@@ -350,9 +366,23 @@ if (expectedCount >= 0)
         try { inFront = doc.ActiveView == null ? null : doc.ActiveView.Id; } catch (Exception) { inFront = null; }
         var countAgain = inFront != null && wouldRefuse.Contains(inFront.ToString()) && !wouldGoSeen.Contains(inFront);
 
+        // VERSION 9: a refused one that is pinned is said to be - from Revit 2026
+        // a pin can be why. Read now, after the trial was put back.
+        foreach (var askedId in askedIds)
+        {
+            var at = wouldRefuse.IndexOf(askedId.ToString());
+            if (at < 0) continue;
+            try
+            {
+                var kept = doc.GetElement(askedId);
+                if (kept != null && kept.Pinned) wouldRefuse[at] += " (pinned)";
+            }
+            catch (Exception) { }
+        }
+
         refusedWhy = string.Format(
             "STOPPED BEFORE THE DELETE - NOTHING HAS BEEN DELETED. The yes named {0} element(s); Revit's "
-            + "own delete of the {1} asked for takes {2}{3}. {4} more than the {1} asked for would go{5}.{6} "
+            + "own delete of the {1} asked for takes {2}{3}. {4} more than the {1} asked for would go{5}.{6}{8} "
             + (countAgain
                 ? "{7} is the active view - the one in front in this model - and that may be why Revit refused "
                   + "it. {2} was counted without it, and with another view open this delete may take more, so "
@@ -367,7 +397,12 @@ if (expectedCount >= 0)
                 ? " " + wouldRefuse.Count + " asked for would NOT go - Revit refused them: "
                   + string.Join(", ", wouldRefuse.ToArray()) + "."
                 : "",
-            inFront);
+            inFront,
+            pinnedGoing.Count > 0
+                ? " PINNED: " + pinnedGoing.Count + " of the " + wouldGo.Count + " that would go - "
+                  + string.Join(", ", pinnedGoing.Take(10).ToArray())
+                  + (pinnedGoing.Count > 10 ? " and " + (pinnedGoing.Count - 10) + " more" : "") + "."
+                : "");
     }
     else
     {
@@ -459,9 +494,13 @@ foreach (var id in deleteNow)
             }
             catch (Exception) { part = ""; }
 
+            // VERSION 9: read here, with the element back in the model.
+            var pin = "unread";
+            try { pin = going.Pinned ? "pinned" : ""; } catch (Exception) { pin = "unread"; }
+
             readFirst[goingId.ToString()] = new[]
             {
-                string.IsNullOrEmpty(category) ? "(no category) " + kind : category, name, part
+                string.IsNullOrEmpty(category) ? "(no category) " + kind : category, name, part, pin
             };
         }
     }
@@ -495,7 +534,7 @@ foreach (var id in deleteNow)
             {
                 deletedWhat[key] = "NOT READ - Revit gave nothing to read for this id before the delete | "
                     + (wasAsked ? "asked for" : "went with " + id);
-                readBeforeDelete.Add(new[] { "(not read)", wasAsked ? "asked" : "not read", "", "" });
+                readBeforeDelete.Add(new[] { "(not read)", wasAsked ? "asked" : "not read", "", "", "unread", "" });
                 continue;
             }
 
@@ -513,7 +552,8 @@ foreach (var id in deleteNow)
             deletedWhat[key] = seen[0] + " | " + seen[1] + " | " + why;
             readBeforeDelete.Add(new[]
             {
-                seen[0], wasAsked ? "asked" : sketchPart.Length > 0 ? "sketch" : "other", sketchPart, id.ToString()
+                seen[0], wasAsked ? "asked" : sketchPart.Length > 0 ? "sketch" : "other", sketchPart, id.ToString(),
+                seen[3], seen[0] + " \"" + seen[1] + "\" (id " + key + (wasAsked ? "" : ", went with " + id) + ")"
             });
         }
     }
@@ -549,7 +589,8 @@ if (refusedReasons.Count > 0)
             still = doc.GetElement(refusedId);
             if (still != null)
                 what = " (" + (still.Category != null ? still.Category.Name : still.GetType().Name)
-                    + (string.IsNullOrEmpty(still.Name) ? "" : " \"" + still.Name + "\"") + ")";
+                    + (string.IsNullOrEmpty(still.Name) ? "" : " \"" + still.Name + "\"")
+                    + (still.Pinned ? ", pinned" : "") + ")";
         }
         catch (Exception) { what = ""; }
 
@@ -635,6 +676,11 @@ if (readBeforeDelete.Count > 0)
         extras.Add(notRead + " NOT READ - Revit gave nothing to read for them before the delete, "
             + "so what they were is not known");
 
+    // VERSION 9: what is pinned, those asked for first, ten by name.
+    var pinned = readBeforeDelete.Where(row => row[4] == "pinned")
+        .OrderBy(row => row[1] == "asked" ? 0 : 1).Select(row => row[5]).ToList();
+    var pinUnread = readBeforeDelete.Count(row => row[4] == "unread");
+
     var extraCount = sketchRows.Count + otherRows.Count + notRead;
     // "N deleted = F form(s) + their sketches" only when that is the whole of
     // it: every element asked for was a form with its sketch, and nothing else went.
@@ -651,7 +697,13 @@ if (readBeforeDelete.Count > 0)
         + (alreadyWent.Count > 0
             ? " " + alreadyWent.Count + " of those asked for had already gone with one asked for "
               + "before them in this same delete - deleted, not refused; their ids are in alreadyWent."
-            : "");
+            : "")
+        + (pinned.Count > 0
+            ? " PINNED: " + pinned.Count + " of the " + deleted.Count + " deleted - "
+              + string.Join(", ", pinned.Take(10).ToArray())
+              + (pinned.Count > 10 ? " and " + (pinned.Count - 10) + " more" : "") + "."
+            : "")
+        + (pinUnread > 0 ? " Whether " + pinUnread + " of them were pinned could not be read." : "");
 }
 
 // ---- VERSION 2: WHICH OF THOSE WALLS LOST THEIR ATTACHMENT, MEASURED ------

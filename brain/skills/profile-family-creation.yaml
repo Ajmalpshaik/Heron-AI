@@ -118,7 +118,7 @@ purpose: |
   STAGE 4 - FAMILY VERIFICATION AND FLEX
   This stage is mandatory.
   1. Read back every line.
-     -> REPORT_FAMILY_FORMS (PROVEN), which=2d: each line's ends in
+     -> REPORT_FAMILY_FORMS (DRAFT), which=2d: each line's ends in
         millimetres and what holds it - "locked along ...", "labelled ..." -
         against Stage 0's list: closed loops, every edge a size moves locked.
   2. LOOK AT IT: revit_view_image of the profile's view, a read (D-123).
@@ -149,7 +149,7 @@ purpose: |
      -> ADD_FAMILY_TYPE_PARAMETER (PROVEN) of the Profiles
         category, naming the sweep.
   5. Check the sweep.
-     -> REPORT_FAMILY_FORMS (PROVEN): the sweep's extent and volume; then
+     -> REPORT_FAMILY_FORMS (DRAFT): the sweep's extent and volume; then
         revit_view_image with elements= its id.
   In a project the profile is chosen in the wall sweep's, railing's or
   mullion's own type - no family step.

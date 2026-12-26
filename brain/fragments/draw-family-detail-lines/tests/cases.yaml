@@ -114,6 +114,20 @@ negative:
       refused, "0.63 mm long, shorter than Revit's shortest curve", and nothing
       drawn
 
+  # VERSION 5 (2026-12-26, row 5b-2360). NOT RUN in any Revit. Version 4 drew the
+  # first the same and said nothing of the corner it moved.
+  - given: VERSION 5 - the same view, shapes "0,0; 100,0; 100,50; 0,50; 0.5,0"
+    expect: >
+      four lines drawn and read back, and a finding naming the shape: "Its last
+      end was written at 0.5,0, 0.5 mm from the first corner ... so it was taken
+      to the first corner". With the last corner left out: the same four lines
+      and nothing said about a last end
+
+  - given: VERSION 5 - NEGATIVE. the same view, shapes "0,0; 100,0; 0.5,0"
+    expect: >
+      refused as having 2 sides, and after it that the last end was taken to the
+      first corner; nothing drawn
+
 second_route:
   - >
       In the Family Editor, select a line: Properties shows it as a Line with

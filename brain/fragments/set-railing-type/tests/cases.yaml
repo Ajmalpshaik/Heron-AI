@@ -48,5 +48,14 @@ negative:
       no type named "ABC Guard" in the model. Version 3 left the copy with its top rail
       at 1100. NOT RUN
 
+  - given: >
+      VERSION 5 (row 5b-2341) - a railing type with no handrail, topRailHeightMm
+      1100, handrailSide left; then the same with duplicateAs "ABC Guard"
+    expect: >
+      refused each time - the handrail side is named, with the reason - NOTHING WAS
+      CHANGED: the type's top rail at its OLD height, and no type named "ABC Guard".
+      changedTypeId "(null)". Where Revit takes the side in silence, version 4 left
+      the top rail at 1100. NOT RUN
+
 second_route:
   - Revit's Type Properties of the new type - Top Rail and Handrail 1

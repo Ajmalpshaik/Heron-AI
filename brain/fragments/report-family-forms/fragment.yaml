@@ -1,11 +1,11 @@
 heron-agent: HERON-REVIT-FAM-012
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
 id: FRG-GEO-046
-semantic-identity: "what forms this open family is modelled from, with their ids, sizes and settings - and those forms picked by id or kind, ready to select or delete"
+semantic-identity: "what forms this open family is modelled from, with their ids, sizes, materials and settings - and those forms picked by id or kind, ready to select or delete"
 kind: action
 domain: revit.families
 capability: REPORT_FAMILY_FORMS
@@ -71,7 +71,15 @@ capability: REPORT_FAMILY_FORMS
 # proved); its C# moved, so it is DRAFT until NEEDS-CHECKING Group RZ is run
 # (D-30). A READ card: revit_read still runs it meanwhile, and says DRAFT
 # (D-117 item 4).
-version: 8
+#
+# Version 9 (2026-12-26, GitHub issue #2210) changed impl/: EACH SOLID'S MATERIAL.
+# "which material does each form in this family have" had no tool that answered
+# it. A solid's line in `formList` now gives its material after the volume - the
+# name, "By Category" when none is set, and the family parameter it is linked
+# to. A void has none and says nothing; every other word of a line is version
+# 8's. Version 8 was PROVEN on 2026-12-04 (the proof block below, kept as the
+# record of what it proved); its C# moved, so it is DRAFT until run again (D-30).
+version: 9
 source: OFFICIAL
 risk: READ
 
@@ -157,7 +165,7 @@ risk: READ
 purpose: >
   Lists what the family open in the Family Editor is made of. Its forms -
   extrusion, revolve, blend, sweep, swept blend, solid or void - with id, plane,
-  extent in millimetres, volume, subcategory, visibility and the cut or join
+  extent in millimetres, volume, material, subcategory, visibility and the cut or join
   each is in. And its 2D side - detail lines, symbolic lines, filled and masking
   regions, nested families - with ends, line style and visibility, and whether
   each line is locked to a reference plane, labelled or EQ. Past 60 forms the
@@ -206,7 +214,9 @@ contract:
     - name: formList
       # Every matching form on ONE line: solid or void, kind, id, plane,
       # extent, volume, subcategory, visibility, and its join or cut. Given
-      # ids, just those forms.
+      # ids, just those forms. VERSION 9: a solid's material after its volume -
+      # "material Steel", "material By Category", "material Steel (linked to
+      # Body Material)", the name then being the current type's.
       # VERSION 6 (issue #1051 A1): entries "  ||  " apart - FIRST "N form(s),
       # S solid and V void, together reaching X a to b, Y c to d, Z e to f mm";
       # then one entry per form, the first 60; past 60, a last entry "and K more
@@ -264,6 +274,12 @@ contract:
       type: string
     - name: findings
       type: IList<string>
+
+proof-held: >
+  the proof below is version 8's and is kept as the record. Version 9 adds each
+  solid's material to its line, so its C# moved. It is DRAFT until that is run in
+  Revit: solids By Category, with a material, and linked to a family parameter -
+  issue #2210 (D-30).
 
 # WRITTEN ABOVE AN EARLIER PROOF, since replaced by the `proof:` block below -
 # read that block's own date and fingerprint, not this comment, for what ran.
@@ -383,7 +399,9 @@ compatibility-note: >
   `Dimension.References` / `FamilyLabel` / `IsLocked` / `AreSegmentsEqual` /
   `NumberOfSegments`, `FamilyManager.GetAssociatedFamilyParameter`,
   `LocationPoint.Rotation` and `FamilyInstance.Mirrored`, the same 2020
-  through 2027 (read 2026-11-11). One implementation, no #if.
+  through 2027 (read 2026-11-11). Version 9 adds
+  `BuiltInParameter.MATERIAL_ID_PARAM` and `Material`, as
+  LINK_FAMILY_PARAMETER reads them. One implementation, no #if.
 
 # ROUTING - see SET_FAMILY_SETTINGS for the whole family-building table.
 #
@@ -402,6 +420,10 @@ compatibility-note: >
 #   "delete the ones I selected"                 -> DELETE_ELEMENTS - the
 #                                                   selection is already there
 #   "which forms are made of steel"              -> SELECT_BY_MATERIAL
+#   "which material does each form in this
+#    family have"                                -> here (version 9, #2210)
+#   "set the material of these forms"            -> LINK_FAMILY_PARAMETER, a
+#                                                   change
 #   "what is locked to the planes in this family" -> here (version 5), the
 #                                                   2D side with its locks -
 #                                                   NOT WON YET, see below
@@ -468,3 +490,8 @@ utterances:
   # owner's choice (b)): `combinationList` already gives every join or cut
   # with its members. Its proof family had no join - NEEDS-CHECKING SE3-SE4.
   - which forms are joined in this family
+  # ADDED 2026-12-26 with version 9 (issue #2210). At the END, so the eight the
+  # re-ranker reads (D-134) are unchanged. Measured with
+  # tests/data/routing-sentences-2026-12-26-form-materials.yaml.
+  - which material does each form in this family have
+  - what material is each form in this family

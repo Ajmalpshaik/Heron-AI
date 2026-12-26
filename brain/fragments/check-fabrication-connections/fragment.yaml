@@ -9,9 +9,13 @@ semantic-identity: "are the fabrication parts joined properly - bad joints, gaps
 kind: action
 domain: revit.mep
 capability: CHECK_FABRICATION_CONNECTIONS
-version: 1
+version: 2
 source: OFFICIAL
 risk: READ
+
+# VERSION 2 (2026-12-26) - Revit's own check is NAMED DIRECTLY, so the compile
+# check reads it; version 1 looked it up by a name in text (row 5b-2352). What it
+# checks and says is the same.
 
 # WHY IT EXISTS - a comment, not `purpose`, because `purpose` is searched.
 # 2026-12-22: "check the fabrication connections" reached REPORT_STRUCTURAL_
@@ -101,9 +105,9 @@ tests: tests/
 
 compatibility-note: >
   FabricationUtils.ValidateConnectivity(Document, Connector, Connector) is the
-  same on 2020 to 2027. Its namespace is not one the executor imports, so it is
-  found beside FabricationPart and called by reflection, as
-  CONVERT_TO_FABRICATION does. FabricationConfiguration.ValidateConnectionsFor
+  same on 2020 to 2027. It is in the Fabrication part of the API, which the
+  executor imports where the running Revit has it - an add-in from before
+  2026-12-26 does not. FabricationConfiguration.ValidateConnectionsFor
   AllFabricationParts(bool) is 2025 on, behind `#if`; ConnectionValidationInfo
   and ConnectionValidationWarning are 2020 to 2027 (tools/api-surface --members,
   2026-12-22). Lengths are feet x 304.8, said in mm. NOT SEEN IN REVIT: whether

@@ -146,6 +146,10 @@ namespace HeronDelete.Stand
         public List<long> Takes = new List<long>();
         public string Refuses;
         public bool RemovesNothing;
+
+        // A pin stops nothing here, as on Revit 2020 to 2025; 2026's refusal is `Refuses`.
+        public string Pin;
+        public bool Pinned { get { if (Pin == "unreadable") throw new InvalidOperationException("no"); return Pin == "yes"; } }
     }
 
     public class View : Element { }
@@ -277,6 +281,7 @@ namespace HeronDelete
             made.Takes = one.GetProperty("takes").EnumerateArray().Select(t => t.GetInt64()).ToList();
             made.Refuses = one.GetProperty("refuses").GetString();
             made.RemovesNothing = one.GetProperty("removesNothing").GetBoolean();
+            made.Pin = one.GetProperty("pin").GetString();
             return made;
         }
 
@@ -342,9 +347,9 @@ def against_the_code(built):
     return re.search(r"\bCS\d{4}\b", "\n".join(l for l in built.splitlines() if "warning CS" not in l)) is not None
 
 
-def element(number, kind="Element", name=None, category="Views", takes=(), refuses=None, nothing=False):
+def element(number, kind="Element", name=None, category="Views", takes=(), refuses=None, nothing=False, pin=None):
     return {"id": number, "kind": kind, "name": name or "%s %d" % (kind, number), "category": category,
-            "takes": list(takes), "refuses": refuses, "removesNothing": nothing}
+            "takes": list(takes), "refuses": refuses, "removesNothing": nothing, "pin": pin}
 
 
 def four_views(words=OLD_WORDS):
@@ -354,6 +359,12 @@ def four_views(words=OLD_WORDS):
             element(2, "View", "Level 2", takes=range(10, 14)),
             element(3, "View", "Level 3", takes=range(14, 18)),
             element(4, "View", "Level 4", takes=range(18, 20))] + extras
+
+
+def two_walls(pin):
+    """Two walls asked for, a door that goes with the first; the second wall and the door may be pinned."""
+    return [element(1, name="Wall A", category="Walls", takes=[3]), element(2, name="Wall B", category="Walls", pin=pin),
+            element(3, name="Door A", category="Doors", pin=pin)]
 
 
 def case(model, ask, count=-1, front=None, family=False, unreadable=False):
@@ -410,6 +421,16 @@ CASES = {
                        element(2)], (1, 2)),
     "gone since": case([element(2)], (1, 2)),
     "no words": case([element(1, refuses=""), element(2)], (1, 2)),
+    "pinned": case(two_walls("yes"), (1, 2)),
+    "not pinned": case(two_walls(None), (1, 2)),
+    "pinned, count differs": case(two_walls("yes"), (1, 2), count=1),
+    "not pinned, count differs": case(two_walls(None), (1, 2), count=1),
+    "pinned and refused": case([element(1, category="Walls", pin="yes", refuses="Unpin it first."), element(2)], (1, 2)),
+    "pinned and refused, count differs": case([element(1, pin="yes", refuses="Unpin it first."), element(2)],
+                                              (1, 2), count=2),
+    "many pinned": case([element(n, pin="yes") for n in range(1, 15)], range(1, 15)),
+    "many pinned, count differs": case([element(n, pin="yes") for n in range(1, 15)], range(1, 15), count=1),
+    "pin unreadable": case([element(1, pin="unreadable"), element(2)], (1, 2)),
 }
 
 
@@ -588,6 +609,37 @@ def main():
           "an element with no category is named by its kind")
     check(all(rule not in said[label]["refusedWhy"] for label in ("issue", "all refused", "family front")),
           "never in a project, nor where the active view already explains it")
+
+    print("\nWhat is pinned (row 5b-2359, issue #2249)")
+    pinned = said["pinned"]
+    check("PINNED: 2 of the 3 deleted - Walls \"Wall B\" (id 2), Doors \"Door A\" (id 3, went with 1)."
+          in pinned["deletedByCategory"], "counted and named, asked for or not, those asked for first - %r"
+          % pinned["deletedByCategory"])
+    check("PINNED: 2 of the 3 that would go - Doors \"Door A\" (id 3), Walls \"Wall B\" (id 2)."
+          in said["pinned, count differs"]["refusedWhy"], "and in the stop, before anything goes")
+    check(said["pinned, count differs"]["refusedWhy"].endswith("ask again, with expectedCount=3"),
+          "which still ends with the count to ask again with")
+    # NOTHING ABOUT WHAT IS DELETED MAY MOVE: the same model with no pin in it.
+    for label in ("pinned", "pinned, count differs"):
+        with_pins, without = said[label], said["not " + label]
+        check(all(with_pins[key] == without[key] for key in
+                  ("deleted", "left", "sent", "refused", "alsoWent", "askedFor", "alreadyWent", "countChecked")),
+              "%s: Revit is asked for the same deletes, and the same goes, as with nothing pinned" % label)
+    check(pinned["refused"] == [] and pinned["left"] == [], "a pinned element is not refused by Heron")
+    check('1 (Walls "Element 1", pinned): Unpin it first' in said["pinned and refused"]["refusedWhy"]
+          and "PINNED" not in said["pinned and refused"]["deletedByCategory"],
+          "one Revit refuses is said to be pinned beside its id, and is not among the deleted")
+    check("refused them: 1 (pinned)." in said["pinned and refused, count differs"]["refusedWhy"],
+          "and in the stop as well")
+    for label, field in (("many pinned", "deletedByCategory"), ("many pinned, count differs", "refusedWhy")):
+        check("PINNED: 14 of the 14" in said[label][field] and '"Element 10" (id 10) and 4 more.' in said[label][field]
+              and '"Element 11"' not in said[label][field], "%s: ten are named, the rest counted" % label)
+    check("Whether 1 of them were pinned could not be read." in said["pin unreadable"]["deletedByCategory"],
+          "a pin that cannot be read is said, never taken as none")
+    named = {label for label, one in CASES.items() if any(e["pin"] for e in one["model"])}
+    check(all("inned" not in answer["deletedByCategory"] + answer["refusedWhy"].replace("Unpin", "")
+              for label, answer in said.items() if label not in named and label != "gone since"),
+          "and not a word about pins where nothing is pinned")
 
     print()
     if FAILURES:
