@@ -120,14 +120,15 @@ purpose: |
   3. PLACED TWICE: for the categories the modeller names.
      -> FILTER_ELEMENTS_BY_CATEGORY (DRAFT), then FIND_DUPLICATE_ELEMENTS
         (DRAFT) with the toleranceMm they give, expect_from naming the
-        filter. Same type AND same place; its `elements` are the extras, one
-        of each cluster kept. `noPoint` are elements it could not place and
-        did not judge.
-     * TYPE AND PLACE ARE ALL IT COMPARES. It reads no phase and no design
-       option: an element demolished in one phase and its replacement in the
-       next, or the same element in two design options, share a type and a
-       point and come back as an "extra" - and neither is a duplicate. So
-       this list is what to LOOK at, never what to delete.
+        filter. Same type, same place AND the same thing - shape, size, turn,
+        level, host, phase and design option; its `elements` are the extras,
+        one of each cluster kept, and `findings` says which.
+     * NO EXTRAS IS NOT "NO DUPLICATES" WHILE ANYTHING WAS LEFT OUT. Say the
+       counts of `noPoint` (it could not place them) and `notCompared` (they
+       share a point with another and could not be judged), and the pairs
+       `findings` names as different or as part of a group or a family.
+     * It does not compare Mark, comments or other typed values. So this list
+       is what to LOOK at, never what to delete.
   4. THE PROJECT'S OWN RULES: the name patterns and the required parameters
      the modeller gives.
      -> CHECK_MODEL_STANDARDS (PROVEN). A section with no rule answers NOT
