@@ -215,12 +215,23 @@ namespace Heron.Revit.Addin
             return "Delete " + Count(total) + " from " + Named(model) + "?";
         }
 
+        /// <summary>Content's `changed` for a run taken back before Revit reported it (row 5b-2354).</summary>
+        public const int NotCounted = -1;
+
         /// <summary>The Delete link's second line: what happens, and what Ctrl+Z will be called.</summary>
-        public static string DeleteNote(string name)
+        /// <param name="name">The fragment.</param>
+        /// <param name="mayNotUndo">It deletes a view, a type or a family - row 5b-2354.</param>
+        public static string DeleteNote(string name, bool mayNotUndo = false)
         {
             return "Heron runs '" + Named(name) + "' again and keeps it as one undo step, \"Heron: "
-                 + Named(name) + "\" - Ctrl+Z puts them back. If that run would delete anything "
-                 + "other than what is listed here, nothing is deleted.";
+                 + Named(name) + "\" - " + (mayNotUndo
+                     // Compared before the commit, and never rolled back after it.
+                     ? "but Ctrl+Z may NOT put them back: there is a view, a type or a family among "
+                       + "them. If that run is about to delete anything else, it is stopped before "
+                       + "anything goes. What Revit deletes on top while it finishes stays deleted, and "
+                       + "the reply names it."
+                     : "Ctrl+Z puts them back. If that run would delete anything other than what is "
+                       + "listed here, nothing is deleted.");
         }
 
         /// <summary>
@@ -323,7 +334,7 @@ namespace Heron.Revit.Addin
         /// <param name="going">Every element Revit reported deleted.</param>
         /// <param name="goesWithRead">Was "goes with" worked out? Not above GoesWithCap.</param>
         /// <param name="added">Elements the same change adds - shown nowhere, only counted.</param>
-        /// <param name="changed">Elements it changes - counted the same way.</param>
+        /// <param name="changed">Elements it changes - counted the same way, or NotCounted.</param>
         /// <param name="onScreen">What OnScreen said is drawn.</param>
         /// <param name="answerBy">"HH:MM", or null when no deadline is known.</param>
         public static string Content(string asked, string name, string model,
@@ -345,7 +356,12 @@ namespace Heron.Revit.Addin
                       + GoesWithCap.ToString(CultureInfo.InvariantCulture) + " go.)";
             }
 
-            if (added > 0 || changed > 0)
+            if (changed == NotCounted)
+            {
+                text += "\n\nThe same change also adds " + Count(added) + ". What it only changes was "
+                      + "not counted: Heron took it back before it was finished.";
+            }
+            else if (added > 0 || changed > 0)
             {
                 text += "\n\nThe same change also adds " + Count(added) + " and changes "
                       + Count(changed) + ". Those cannot be shown before it runs.";

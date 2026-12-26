@@ -142,6 +142,35 @@ namespace Heron.Revit.Addin
             return _report.Describe(CategoryOf);
         }
 
+        /// <summary>Tried was told: what the run only modified was never reported.</summary>
+        public bool ModifiedUnknown { get; private set; }
+
+        /// <summary>The kinds a tried run made, read before it was taken back; else null.</summary>
+        public ICollection<string> MadeAgain { get; set; }
+
+        /// <summary>
+        /// A run taken back before its commit - row 5b-2354. Revit raises no
+        /// event for it, so what it deleted and added is read off the model by
+        /// the caller and told here as one change, before Describe. What it
+        /// only modified nobody knows, and the reply says so
+        /// (HeronTrial.NotFinished). What a setup step already reported is not
+        /// counted twice.
+        /// </summary>
+        public void Tried(ICollection<ElementId> deleted, ICollection<ElementId> added)
+        {
+            ModifiedUnknown = true;
+            var gone = new List<ElementId>();
+            foreach (var id in deleted)
+            {
+                _changed.Remove(id);
+                if (_deleted.Add(id)) gone.Add(id);
+            }
+            var made = new List<ElementId>();
+            foreach (var id in added)
+                if (_added.Add(id)) made.Add(id);
+            _report.Committed(null, Keep(made), null, Text(gone));
+        }
+
         private string CategoryOf(string key)
         {
             ElementId id;

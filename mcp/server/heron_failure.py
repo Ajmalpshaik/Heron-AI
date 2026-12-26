@@ -398,14 +398,21 @@ _KNOWN = {
                           "the second run would have deleted a different set than the one "
                           "the modeller was shown - nothing was deleted"),
     "delete_not_measured": (ROLLED_BACK, STOP,
-                          "it deleted something Revit's own report did not reach Heron for, "
-                          "so it could not be shown first - nothing was kept"),
+                          "what it deletes could not be measured, so it could not be shown "
+                          "first - nothing was kept"),
     "delete_in_publish": (ROLLED_BACK, STOP,
                           "an export, save or sync that also deletes elements cannot be shown "
                           "first without sending it out twice - nothing was kept in the model"),
     "delete_not_shown":  (UNKNOWN, LOOK_AT_THE_MODEL,
                           "the run that counted what it deletes could not be confirmed rolled "
                           "back, so the model may still be without those elements"),
+    # ROW 5b-2354: Revit may not bring back a deleted view, type or family once
+    # the change is made, so a run still to be asked Keep or Discard is taken
+    # back before its commit and refused - Discard could not be promised.
+    "delete_cannot_discard": (ROLLED_BACK, STOP,
+                          "it deletes a view, a type or a family, which a Discard may not bring "
+                          "back - nothing was deleted; it is done by hand in Revit, or with Ask "
+                          "to Delete off"),
     # ROW 5b-1904, the owner's answer on #1103 (2026-12-03): a Revit link is
     # not deleted from a chat until NEEDS-CHECKING OS13 shows a rollback
     # brings one back. Refused BEFORE the delete ran - the card was handed a

@@ -293,6 +293,7 @@
 | [D-249](#d-249--a-tools-status-is-a-label-and-gates-nothing-as-in-heron-for-autocad-a-draft-tool-runs-as-a-proven-one-does-behind-the-same-padlocks) | A tool's status is a label and gates nothing, as in Heron for AutoCAD: a DRAFT tool runs as a PROVEN one does, behind the same padlocks | ⏳ Proposed - **the owner reads this back before the pull request that carries it merges** · 2026-12-20 |
 | [D-250](#d-250--save-before-unproven-tools-is-taken-out-no-run-of-any-tool-waits-for-a-saved-model) | Save before unproven tools is taken out: no run of any tool waits for a saved model | ⏳ Proposed - **the owner reads this back before the pull request that carries it merges** · 2026-12-21 |
 | [D-251](#d-251--four-idle-modules-and-the-skill-finder-helper-are-retired-because-claude-or-a-named-check-already-does-their-job-and-the-four-fragment-merges-proposed-with-them-are-not-made) | Four idle modules and the skill-finder helper are retired, because Claude or a named check already does their job, and the four fragment merges proposed with them are not made | ⏳ Proposed - **the owner signs this by merging the pull request that carries it** · 2026-12-22 |
+| [D-252](#d-252--a-trial-that-deletes-a-view-a-type-or-a-family-is-taken-back-before-it-is-finished-and-every-rollback-is-checked-against-the-whole-model) | A trial that deletes a view, a type or a family is taken back before it is finished, and every rollback is checked against the whole model | ⏳ Proposed - **the owner signs this by merging the pull request that carries it** · 2026-12-23 |
 
 ## Format
 
@@ -2428,3 +2429,13 @@ Heron's Settings loses its *Save before unproven tools* row, and no run of any t
 `heron_qa`, `heron_csharp`, `heron_apichanges` and `heron_packages` were called by nothing but their own suites, and the `skill-finder` helper repeated what Claude Code does by itself; each was one commit and each comes back with one `git revert`. Their register rows stay. `HERON-INS-PKG-012` stays built by the installer, and `heron_supply.judge()`, the approval check for anything from outside, stays. No padlock, gate or question to the modeller is touched. Merges M1 to M4 of the fragment library were read and not made.
 
 **Full record:** [`decisions/D-251.md`](decisions/D-251.md)
+
+## D-252 — A trial that deletes a view, a type or a family is taken back before it is finished, and every rollback is checked against the whole model
+
+**Status:** Proposed - **the owner signs this by merging the pull request that carries it** · **Date:** 2026-12-23 · points 3 and 4 put to the owner and accepted 2026-12-26, see the full record
+**Numbering:** no branch, worktree or open pull request held D-252 on 2026-12-23, with `origin/main` at `8f747020d` ending at D-251.
+**Follows:** [D-55](decisions/D-55.md) · [D-155](decisions/D-155.md) · [D-142](decisions/D-142.md) · [D-126](decisions/D-126.md) · [D-119](decisions/D-119.md)
+
+A dry run said *rolled back* with 106 elements gone: Revit empties its undo list when some deletes are committed, and the rollback after it brings nothing back. Every rollback is now compared with the whole model by element id, and a trial that deleted a view, a type or a family is taken back before its commit. With *Ask to Keep* on alone such a change is asked about in the Delete box; a DRAFT's one run of it, with *Ask to Delete* on, is refused, because Discard could not be promised. It follows that a publish job that deletes one is refused where it went to Keep or Discard before. Not run in Revit yet.
+
+**Full record:** [`decisions/D-252.md`](decisions/D-252.md)
