@@ -35,5 +35,12 @@ negative:
   - given: a view whose overrides are controlled by its template
     expect: refusals counted in neither total, so the numbers stay honest
 
+  - given: >
+      VERSION 2 (row 5b-2338). Elements that are NOT drawn in the view named -
+      three ducts of another level
+    expect: >
+      highlighted 0, greyed 0, "NOTHING WAS CHANGED", and the view exactly as it
+      was. Version 1 greyed the whole view
+
 second_route:
   - the same view before and after, printed, and the two compared by eye

@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-VIE-013
 heron-step: 14
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,11 @@ semantic-identity: "turn whole categories on or off in one view"
 kind: action
 domain: revit.views
 capability: SET_CATEGORY_VISIBILITY
-version: 1
+# VERSION 2 (2026-12-26, FRAGMENT-ISSUES row 5b-2338, issue #2121): a category
+# Revit took the switch for and did not hold is in `refused`, by name. Version 1
+# counted it as already that way. The proof below is version 1's; the C# moved,
+# so DRAFT until run.
+version: 2
 source: OFFICIAL
 risk: MODIFY
 # A settings change: after it runs from the chat, the Companion page offers its values
@@ -74,6 +78,13 @@ contract:
       # "did this come back empty" (D-52).
       role: accounting
       type: IList<string>
+
+proof-held: >
+  the proof below is version 1's and is kept as the record. Version 2 compares
+  the read-back with what was asked, so its C# moved. It is DRAFT until a
+  category switched off, the same one switched off again, and a view whose
+  template holds the setting are each run in Revit - FRAGMENT-ISSUES row
+  5b-2338, issue #2121 (D-30).
 
 proof:
   date: '2026-09-13'
