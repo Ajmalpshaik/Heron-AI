@@ -6,7 +6,7 @@
 > reads it back into the register for every tool that reads the register, so a row here is seen
 > exactly as it was seen there.
 
-## Group UC - everything the 2026-12-26 round changed that a real Revit must show, most dangerous first - BUILT, NOT RUN IN REVIT (2026-12-26)
+## Group UC - everything the 2026-12-26 round changed that a real Revit must show, most dangerous first - PARTLY RUN ON REVIT 2024 (2026-12-26)
 
 **Tracked as GitHub issue [#2259](https://github.com/Ajmalpshaik/Heron-AI/issues/2259) since 2026-12-26** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
@@ -14,7 +14,8 @@
 and the working sessions had filed, in many tools and in the add-in. The changelog's *Repaired on 2026-12-26* says it in plain words.
 
 **What has been checked, and where:** without Revit only. The code compiles for Revit 2020 to 2027, and the suites
-read the C# as text or run its rules outside Revit. **Never run in a Revit, and nothing here is a proof.**
+read the C# as text or run its rules outside Revit. **What ran in Revit since is in the results below the table; nothing
+here is a proof.**
 
 **Where:** the owner's PC with this add-in installed. **A new scratch model, a sample or a copy of a sample - never a
 real job model, not even a copy of one.** Revit 2024 first, then 2020, unless a row names others.
@@ -113,8 +114,42 @@ below is trusted. Its rows are not repeated here. Each tool's full cases are in 
 | **UC75** | **Report Element Dependencies on the pinned wall of UC7**, before the delete | Write down whether it is in `undeletable`. The reply never reads as if a pin made it safe. |
 | **UC76** | **Create HVAC Zone.** *Revit 2027* | It makes nothing and says why. **Must refuse or stay silent:** no zone, and no crash. |
 
-**Places kept:** the checks of pull request [#2247](https://github.com/Ajmalpshaik/Heron-AI/pull/2247) (plain words and card
-descriptions) go at the end of this table when it merges.
+### Run on Revit 2024, 2026-12-26
+
+Two scratch projects from Revit's own templates, **not workshared**, no links; Changes, Admin and Publish on, both *Ask*
+switches off, the add-in built from main `f0afca3de`. It stopped when Revit held 13 GB: each tool compiled for the first time
+in one Revit adds about 230 MB, and Revit gives none of it back. *Dry* is a dry run. A row not named here has not run.
+
+| ID | Result | Left |
+|---|---|---|
+| UC2 | **PASS.** A wall on top of another, and one drawn from the other end: one extra each. Crossing walls and walls side by side were not listed | - |
+| UC3 | **Part, PASS.** Crossing pipes, a long and a short pipe on one middle point, 20 and 25 mm: not listed, each named with what differs. A tolerance of 600 mm refused. **Found:** every duplicate pipe reads as having things of its own to lose ([row 5b-2372](../fragment-issues/row-5b-2372.md)) | rings, a turned diffuser, title blocks, spaces, phases |
+| UC4 | **Part, PASS.** Two copies of a model group: the members are named with their group and not handed on. A plain wall on top of one that holds a door is named as differing, and not handed on | assembly, stacked wall, nested family, room tags, a connected or tagged copy |
+| UC5 | **PASS**, dry | 2020, and 2025 or later |
+| UC6 | **PASS**, dry: 27 go with that view in front, 36 with another in front | - |
+| UC7 | On 2024 the pinned wall was deleted, dry and kept, and the reply **never says it was pinned** ([row 5b-2359](../fragment-issues/row-5b-2359.md)) | 2020, and a release from 2026 on |
+| UC8 | **Part, PASS.** Five ducts named | the type purge; the speed on a large sample |
+| UC9 | **Part, PASS.** Both *Ask* switches off: the reply says Ctrl+Z may not bring the view back, and *undo last* says it would refuse | the Keep box, save, export |
+| UC24 | **PASS.** A floor to another level, height changed 0; an element without a level refused with the reason | seen in a section |
+| UC26 | **PASS.** Two doors placed; a curved wall refused, the wall named | - |
+| UC27 | **Part.** Two walls and a floor mirrored in place, dry: two counted, the floor in `notChecked`. Change Type: a type of another category refused with the reason, dry. Mirror with two equal points moves nothing but gives **no reason in words** ([row 5b-2375](../fragment-issues/row-5b-2375.md)) | curtain panel, Attach Walls |
+| UC32 | **Part, PASS.** Two rooms by number: `applied` true, `readBack` filled. A new Type Name and Function=Interior: each names the tool that can | a text Revit changes as it stores it |
+| UC33 | **Part, PASS**, dry. One new name for types of three families; two types of one family refused by name | one level handed in twice |
+| UC34 | **Part.** Remove Schedule Fields: the column goes, the unknown one is named. Set Room Limits: both set. **The refused offset did not run:** Revit 2024 takes 99,999,999 mm and more, so the case needs another way to be refused | that case; the filter on a column; the two schedule tools |
+| UC38 | **Part, PASS.** One joint broken and counted; alone with `withinSelectionOnly` true: 0 broken, the far side named; a wall: nothing to disconnect | a main with three taps; fabrication parts |
+| UC46 | **Part, PASS.** Highlight: one brought forward, 37 greyed, dry; an element not in the view changes nothing and says so | the other four tools |
+| UC48 | **Part, PASS.** A small region of a plan: the shape is right, two long grids end at its edges and are named, the element count is the same after it; ids that do not exist refused | a linked model; a family's Front view |
+| UC49 | **Part, PASS**, in a project: two ducts framed, the made-up id skipped and named; only made-up ids, and a side that is not one, refused | small parts in a family |
+| UC56 | **PASS** for a normal room: two ducts in, three out, right for where they were drawn | an unplaced room |
+| UC57 | **Part.** Contains: one of two rooms found. *exactly*, a blank name, and Family with *gt* scan nothing and say so, **but the reply's outcome line says ANSWERED** ([row 5b-2373](../fragment-issues/row-5b-2373.md)). A region with three categories: 0.7 s, nine elements | the turned link; by workset |
+| UC58 | **Part.** Ducts: the dashboard and the filter both say 5, no left-out line | Flex Ducts, the case that was wrong |
+| UC59 | **Part, PASS.** Clashes: the duct through a wall found, the four through nothing named | all the rest |
+| UC62 | **Part.** Phases, groups and worksets answered on a model with none shared and no group | groups with doors |
+| UC70 | **Part, PASS**, dry. Two ducts found, then *delete all the walls in the model* typed as a request: nothing was sent to Revit. The first tool it offered was the wrong one, `SHAPE_WALL_TOPS_TO_ROOF` | the same with a selection made by hand |
+| UC75 | On 2024 the pinned wall is **not** in `undeletable`, and the reply says nothing of the pin | - |
+
+Heron refused a second chat on the same model at once, and nothing was sent. The gap report counted the refused 600 mm as a tool
+that *ran and crashed* ([row 5b-2374](../fragment-issues/row-5b-2374.md)).
 
 ### Cards to prove again
 

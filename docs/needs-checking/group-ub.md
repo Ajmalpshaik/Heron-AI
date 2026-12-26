@@ -6,7 +6,7 @@
 > reads it back into the register for every tool that reads the register, so a row here is seen
 > exactly as it was seen there.
 
-## Group UB - a dry run that deletes views, types or families leaves them in the model (D-252) - BUILT, NOT RUN IN REVIT (2026-12-23)
+## Group UB - a dry run that deletes views, types or families leaves them in the model (D-252) - PARTLY RUN ON REVIT 2024 (2026-12-26)
 
 **Tracked as GitHub issue [#2201](https://github.com/Ajmalpshaik/Heron-AI/issues/2201) since 2026-12-26** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
@@ -16,7 +16,7 @@ A delete that a Revit box stops is issue [#2202](https://github.com/Ajmalpshaik/
 
 **What has been checked, and where:** without Revit only - the rule in `tests/Heron.RollbackWitness.TestHost`, the
 order of the run in `tests/test_rollback_witness.py` and `tests/test_delete_box.py`, and the add-in built for
-Revit 2020 to 2027. **Never run in a Revit.** The cause was read from Revit's journals, not reproduced on purpose.
+Revit 2020 to 2027. **What ran in Revit since is in the results below.** The cause was read from Revit's journals, not reproduced on purpose.
 
 **Where:** Ajmal PS's PC, Revit 2024, with this add-in installed. **A new scratch model made for this, saved, with
 worksharing on - never a project model, not even a copy of one.** In it: 3 floor plans, a section, a schedule, a
@@ -36,5 +36,23 @@ before each step. After each step search the newest journal for `FLUSH-ed`.
 | **UB9** | **A title block edit is not a view delete.** Add a sheet whose title block shows a revision schedule, with one revision on the sheet. Write a text to a title block parameter with `write-element-parameters`: as a dry run; kept with both *Ask* switches off; kept with *Ask to Delete* on. Then the control: a dry run that deletes the sheet | Dry run: rolled back, the old text and the revision schedule are there, no `FLUSH-ed` line. **Write down whether the reply says it deletes a view, a type or a family**; if it does, an ordinary title block edit is being treated as a view delete, and that goes in [row 5b-2354](../fragment-issues/row-5b-2354.md) with the numbers it gave. Kept: the new text is there and so is the revision schedule. With *Ask to Delete* on: write down whether the Delete box comes and what it lists. The control must say it deletes a view |
 | **UB10** | **A view made by an earlier step.** In one request, a step that makes a floor plan and then `delete-elements` on it: as a dry run, and kept with *Ask to Delete* on | Dry run: rolled back, no floor plan left behind, no `FLUSH-ed` line. Kept: refused, and it says to send the earlier steps first; no floor plan left behind |
 | **UB11** | **A change Revit will not accept.** Dry run a change that Revit refuses with an error in the plain interface too, then send the same to keep with both *Ask* switches off | Both: refused, the reply gives a reason a modeller can act on, nothing changed, no `FLUSH-ed` line. Write down both replies: the dry run may give less of Revit's own words than the keep |
+
+### Run on Revit 2024, 2026-12-26
+
+A scratch project from Revit's own systems template, **not workshared**, so nothing here answers for a workshared model.
+Changes, Admin and Publish on, both *Ask* switches off, the add-in built from main `f0afca3de`. The newest journal held no
+`FLUSH-ed` line at any time; older journals on the same PC do hold the word, so the search finds it.
+
+| ID | Result | Left |
+|---|---|---|
+| UB1 | **PASS.** With `expectedCount` 5 it stopped and named 15; with 15 it deleted 15 and rolled back. 3,996 elements before and after, every id still there | the workshared model |
+| UB2 | not run: no workshared model at hand | all of it |
+| UB3 | **PASS.** 328 unused families: 659 elements would go, one refused in Revit's own words, rolled back, all there | the workshared model |
+| UB6 | **PASS.** A created wall, a changed wall type, a renamed type, a written sheet value, a moved duct and a wall with a door (it named the door that goes too): each said the rollback held | the workshared model |
+| UB7 | **PASS.** A section, a schedule, a ceiling plan and two templates in use: 29 would go, *took it back before finishing it*, all there, the views still follow their templates. A sheet alone: 15 would go, the same | - |
+| UB9 | **Part.** One text written on 22 sheets, as a dry run and kept with both *Ask* switches off: an ordinary change, not a view delete | a title block with a revision schedule; *Ask to Delete* on; the control |
+| UB11 | **PASS.** A mirror of joined walls that Revit refused, as a dry run and sent to keep with both *Ask* switches off: the same reply both times, with Revit's words, *Element is reversed*, and the wall; all there | the workshared model |
+
+UB4, UB5, UB8 and UB10 were not run. **UB4 and UB5 need a person at the box.**
 
 Nothing here signs or promotes anything.
