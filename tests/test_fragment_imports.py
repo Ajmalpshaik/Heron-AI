@@ -144,6 +144,20 @@ def run():
         failures.append("Namespaces is set before the lists it reads: static "
                         "fields are set in the order they are written")
 
+    # AND THE TOOLS NAME THEM DIRECTLY (row 5b-2352): a name looked up in text is
+    # read by no compile check. LINK_FILES still looks its Navisworks link up in
+    # text, on purpose - every part of it came with an update of Revit 2026, and a
+    # name one Revit has not got stops the whole tool there, plain links included.
+    for card, named in (("convert-to-fabrication", "new DesignToFabricationConverter(doc)"),
+                        ("export-fabrication-to-pcf", "FabricationUtils.ExportToPCF(doc, "),
+                        ("check-fabrication-connections", "FabricationUtils.ValidateConnectivity(doc, ")):
+        with io.open(os.path.join(ROOT, "brain", "fragments", card, "impl", "any",
+                                  "fragment.cs"), encoding="utf-8") as fh:
+            code = re.sub(r"(?m)^\s*//.*$", "", fh.read())
+        if named not in code or "System.Reflection" in code or ".GetType(" in code:
+            failures.append("%s does not name Revit's fabrication part directly - no compile "
+                            "check reads a name held in text" % card)
+
     print("Fragment imports - gate against executor")
     if gate:
         print("  gate     %d namespace(s)" % len(gate))

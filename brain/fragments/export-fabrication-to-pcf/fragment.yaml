@@ -9,9 +9,13 @@ semantic-identity: "export these fabrication parts to a PCF file for piping isom
 kind: action
 domain: revit.export
 capability: EXPORT_FABRICATION_TO_PCF
-version: 1
+version: 2
 source: OFFICIAL
 risk: PUBLISH
+
+# VERSION 2 (2026-12-26) - Revit's export is NAMED DIRECTLY, so the compile check
+# reads it; version 1 looked it up by a name in text (row 5b-2352). What it
+# writes, refuses and says is the same.
 
 # WHY IT EXISTS - a comment, not `purpose`, because `purpose` is searched.
 # 2026-12-22: "export the fabrication parts to PCF" reached
@@ -96,10 +100,9 @@ tests: tests/
 compatibility-note: >
   One implementation for every release. FabricationUtils.ExportToPCF(Document,
   IList<ElementId>, string) is the same on 2020 to 2027 (tools/api-surface
-  --members, 2026-12-22). Its namespace is not one the executor imports, so it
-  is found beside FabricationPart and called by reflection, as
-  CONVERT_TO_FABRICATION does; check-api-surface matches names in code, not in
-  strings, so it was checked by hand. The call returns nothing, so the file is
+  --members, 2026-12-22). It is in the Fabrication part of the API, which the
+  executor imports where the running Revit has it - an add-in from before
+  2026-12-26 does not. The call returns nothing, so the file is
   the only evidence. NOT SEEN IN REVIT: whether ductwork and hangers are
   written, and the exact headings of the file.
 
