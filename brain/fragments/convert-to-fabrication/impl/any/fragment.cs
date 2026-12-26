@@ -13,14 +13,10 @@
 // GetConvertedFabricationParts(), GetPartialConvertFailureResults() and
 // GetElementsWithOpenConnector().
 //
-// REACHED BY REFLECTION, AND WHY. The converter lives in the Fabrication
-// namespace under Revit's DB namespace, which is not among the namespaces the
-// executor imports (HeronFragmentImports) - and naming it in full would put a
-// vendor namespace in brain/, which check-structure refuses. So the type is
-// found beside FabricationPart, in the same assembly, by its namespace plus
-// ".Fabrication", and its four members are called by name with the signatures
-// read above. What Revit throws arrives wrapped in a
-// TargetInvocationException, and Revit's own words are unwrapped from it.
+// NAMED DIRECTLY since version 2 (row 5b-2352). The converter lives in the
+// Fabrication part of Revit's API, which the executor imports where the running
+// Revit has it (HeronFragmentImports) - all of 2020 to 2027. Version 1 looked it
+// up by a name in text, which no compile check could read.
 //
 // THE SERVICE IS NEVER GUESSED. It is matched to a service LOADED in this
 // project by its whole name or its abbreviation, ignoring capitals and nothing
@@ -123,11 +119,6 @@ else
     }
 }
 
-var converterType = typeof(FabricationPart).Assembly.GetType(typeof(FabricationPart).Namespace + ".Fabrication.DesignToFabricationConverter");
-if (refused.Length == 0 && converterType == null)
-    refused = "This Revit's API has no Design to Fabrication converter where Revit 2020 to 2027 keep it - "
-            + "nothing was converted";
-
 // ---- sort what was handed in ------------------------------------------------------------
 var ductSide = new List<ElementId>();
 var pipeSide = new List<ElementId>();
@@ -180,51 +171,44 @@ var partial = new List<string>();
 Action<List<ElementId>, string> convert = (ids, side) =>
 {
     if (ids.Count == 0 || chosen == null) return;
-    object converter = null;
+    DesignToFabricationConverter converter = null;
     try
     {
-        converter = Activator.CreateInstance(converterType, new object[] { doc });
-        var result = converterType.GetMethod("Convert", new[] { typeof(ISet<ElementId>), typeof(int) })
-            .Invoke(converter, new object[] { new HashSet<ElementId>(ids), chosen.ServiceId });
+        converter = new DesignToFabricationConverter(doc);
+        var result = converter.Convert(new HashSet<ElementId>(ids), chosen.ServiceId);
         sent.AddRange(ids);
-        var back = converterType.GetMethod("GetConvertedFabricationParts", Type.EmptyTypes)
-            .Invoke(converter, null) as IEnumerable<ElementId>;
+        var back = converter.GetConvertedFabricationParts();
         if (back != null) made.AddRange(back);
-        if (result != null && result.ToString() == "PartialFailure")
+        if (result == DesignToFabricationConverterResult.PartialFailure)
         {
-            var whys = converterType.GetMethod("GetPartialConvertFailureResults", Type.EmptyTypes)
-                .Invoke(converter, null) as System.Collections.IEnumerable;
-            foreach (var why in whys ?? new object[0])
+            var whys = converter.GetPartialConvertFailureResults();
+            if (whys != null) foreach (var why in whys)
             {
-                var word = why == null ? "" : why.ToString();
                 var words =
-                    word == "NotAllPartsConverted" ? "not every " + side + " element could be converted"
-                  : word == "InvalidConnections" ? "some new " + side + " parts have connections Revit calls invalid"
-                  : word == "HaveOpenConnectors" ? "some " + side + " parts or elements were left with open ends, where a fitting did not convert"
-                  : word == "HaveDifferentOffsets" ? "some new " + side + " parts sit at a different offset from the design they replace"
-                  : word == "NoMatchingSize" ? "the service " + quoted(chosen.Name) + " has no matching size for some " + side + " elements"
-                  : side + ": " + word;
+                    why == PartialFailureResults.NotAllPartsConverted ? "not every " + side + " element could be converted"
+                  : why == PartialFailureResults.InvalidConnections ? "some new " + side + " parts have connections Revit calls invalid"
+                  : why == PartialFailureResults.HaveOpenConnectors ? "some " + side + " parts or elements were left with open ends, where a fitting did not convert"
+                  : why == PartialFailureResults.HaveDifferentOffsets ? "some new " + side + " parts sit at a different offset from the design they replace"
+                  : why == PartialFailureResults.NoMatchingSize ? "the service " + quoted(chosen.Name) + " has no matching size for some " + side + " elements"
+                  : side + ": " + why;
                 if (!partial.Contains(words)) partial.Add(words);
             }
-            var open = converterType.GetMethod("GetElementsWithOpenConnector", Type.EmptyTypes)
-                .Invoke(converter, null) as IEnumerable<ElementId>;
-            foreach (var id in open ?? new List<ElementId>())
+            var open = converter.GetElementsWithOpenConnector();
+            if (open != null) foreach (var id in open)
                 openEnds.Add(id);
         }
     }
-    catch (System.Reflection.TargetInvocationException wrapped)
+    catch (Exception ex)
     {
-        var said = (wrapped.InnerException ?? wrapped).Message;
         foreach (var id in ids)
             if (!sent.Contains(id))
-                notConverted.Add(label[id] + ": Revit refused to convert the " + side + " to " + quoted(chosen.Name) + " - " + said);
+                notConverted.Add(label[id] + ": Revit refused to convert the " + side + " to " + quoted(chosen.Name) + " - " + ex.Message);
         if (sent.Contains(ids[0]))
-            findings.Add("Revit converted the " + side + " and then refused to report on it - " + said);
+            findings.Add("Revit converted the " + side + " and then refused to report on it - " + ex.Message);
     }
     finally
     {
-        var disposable = converter as IDisposable;
-        if (disposable != null) disposable.Dispose();
+        if (converter != null) converter.Dispose();
     }
 };
 convert(ductSide, "ductwork");

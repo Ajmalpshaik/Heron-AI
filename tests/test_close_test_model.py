@@ -177,8 +177,14 @@ def dispatcher():
     print("\n4. the dispatcher's wait, and the chat's lines")
     text = code(DISPATCHER)
     raw = read(DISPATCHER) or ""
-    check("job.MarkAskedToClose();" in text and "\"awaiting_close_answer\"" in raw,
-          "a caller that stops waiting on the box is told nothing is closed now")
+    check("job.Person.CloseBoxUp();" in text and "\"awaiting_close_answer\"" in raw
+          and "waiting == HeronPersonWait.Reply.CloseBox" in text and "AskedToClose" not in text,
+          "a caller that stops waiting on the box is told nothing is closed now, and only while it is open")
+    # ROW 5b-2376: it was told so after Close without saving was pressed too.
+    ask = body(code(CLOSE), "private static string AskToClose(")
+    shown = ask.find("result = box.Show();")
+    told = ask.find("RevitDispatcher.ModellerAnswered(HeronCloseQuestion.Closes(answer));")
+    check(0 <= shown < told, "the moment the box is gone the dispatcher is told what was pressed")
     import heron_failure
     check("awaiting_close_answer" in heron_failure._KNOWN,
           "and the failure table knows the code")

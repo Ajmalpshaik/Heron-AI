@@ -164,9 +164,7 @@ namespace Heron.Revit.Addin
                 // electrical element examined above is counted in this
                 // whatever circuit it is on, and the answer says so.
                 Json.Num("onNoSystem", offSystem),
-                Json.Str("document", doc.Title),
-                Json.Str("projectKey", RevitOperations.ProjectKey(doc)),
-                Json.Str("creationGuid", RevitOperations.CreationGuid(doc)),
+                RevitOperations.Identity(doc),
                 Json.Bool("modifiedAnything", false),
                 Json.Str("reads",
                     "AN OPEN CONNECTOR IS NOT A FAULT. The end of every run "

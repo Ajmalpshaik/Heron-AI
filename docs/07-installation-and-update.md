@@ -574,14 +574,14 @@ something could.**
   add-in. *(Since [D-135](decisions/D-135.md) it also copies the Python side's `%USERPROFILE%\.heron`,
   and keeps its backups there.)*
 - `tools/deploy-addin.ps1` overwrote the previous install with `Copy-Item -Force` and **kept nothing**.
-- `brain/heron_update.py` **refuses** any release whose `rollback_tested` is absent or thin, with
+- `brain/heron_update.py` **refused** any release whose `rollback_tested` is absent or thin, with
   `ROLLBACK_NOT_TESTED` and the words *"a claim, not a test"*. *(Retired 2026-11-24 by
   [D-199](decisions/D-199.md): nothing called it.)*
 
 So the product class — the one thing an update actually replaces — was the one thing with no way back,
 while the gate demanded a rollback test that nothing in the repository could perform. A `grep` for
-`rollback` across every `.ps1`, `.py` and `.cs` returns plenty in the fragments and in `heron_update.py`
-and nothing at all in the deploy path.
+`rollback` across every `.ps1`, `.py` and `.cs` returned plenty in the fragments and in `heron_update.py`,
+which is gone now, and nothing at all in the deploy path.
 
 **Why it stayed hidden is the part worth keeping.** `heron-backup.py` is thorough, well argued, and has
 a `drill` command that passes — it was run here first and reported *"the restore path works"*. It does,

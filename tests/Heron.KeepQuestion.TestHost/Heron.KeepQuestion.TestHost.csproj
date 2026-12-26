@@ -43,6 +43,10 @@
          same-set rule a second run is kept by - no Autodesk type either. -->
     <Compile Include="..\..\revit\Heron.Revit.Addin\HeronDeleteQuestion.cs"
              Link="HeronDeleteQuestion.cs" />
+    <!-- Row 5b-2376: what a caller that stops waiting is told, by the box open
+         now and never by one that was answered. -->
+    <Compile Include="..\..\revit\Heron.Revit.Addin\HeronPersonWait.cs"
+             Link="HeronPersonWait.cs" />
   </ItemGroup>
 
 </Project>

@@ -102,9 +102,7 @@ namespace Heron.Revit.Addin
                 return Json.Ok(
                     Json.Arr("schedules", new List<string>()),
                     Json.Num("scheduleCount", 0),
-                    Json.Str("document", doc.Title),
-                    Json.Str("projectKey", RevitOperations.ProjectKey(doc)),
-                    Json.Str("creationGuid", RevitOperations.CreationGuid(doc)),
+                    RevitOperations.Identity(doc),
                     Json.Bool("modifiedAnything", false),
                     Json.Str("reads",
                         "This model has no schedules. Nothing is extracting "
@@ -182,9 +180,7 @@ namespace Heron.Revit.Addin
                 Json.Num("schedulesWithFilters", filtered),
                 Json.Num("schedulesOnNoSheet", notOnASheet),
                 Json.Num("materialTakeoffs", takeoffs),
-                Json.Str("document", doc.Title),
-                Json.Str("projectKey", RevitOperations.ProjectKey(doc)),
-                Json.Str("creationGuid", RevitOperations.CreationGuid(doc)),
+                RevitOperations.Identity(doc),
                 Json.Bool("modifiedAnything", false),
                 Json.Str("reads", Reads(rows.Count, filtered, notOnASheet)));
         }

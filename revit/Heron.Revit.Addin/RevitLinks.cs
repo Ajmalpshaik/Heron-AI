@@ -167,9 +167,7 @@ namespace Heron.Revit.Addin
                 Json.Num("hostElements", host),
                 Json.Num("linkedElements", inLinks),
                 Json.Num("countedLinks", counted),
-                Json.Str("document", doc.Title),
-                Json.Str("projectKey", RevitOperations.ProjectKey(doc)),
-                Json.Str("creationGuid", RevitOperations.CreationGuid(doc)),
+                RevitOperations.Identity(doc),
                 Json.Bool("modifiedAnything", false),
                 Json.Str("reads",
                     rows.Count == 0

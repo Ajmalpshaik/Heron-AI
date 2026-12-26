@@ -23,5 +23,15 @@ negative:
       changed, and the railing on its OLD path. Version 1 left it on the new one. NOT
       RUN
 
+  - given: >
+      VERSION 3 (row 5b-2341) - two railings, one on a stair and one free, reset
+      true with another railing type. Revit says beforehand it will not reset the
+      free one
+    expect: >
+      edited 1. The stair's railing is reset and on the new type. For the free one
+      `report` says it cannot be reset - it has no host path - and that nothing on
+      it was changed, and it is still on its OLD type. Version 2 left it on the new
+      one. NOT RUN
+
 second_route:
   - Revit's Edit Path and the Flip arrow on the same railing

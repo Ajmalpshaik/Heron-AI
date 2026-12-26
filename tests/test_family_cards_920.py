@@ -150,8 +150,8 @@ def draft_or_proven_again(status, yaml_text):
 
 
 status, version, rff_yaml = card_head("report-family-forms")
-check(draft_or_proven_again(status, rff_yaml) and version == 8,
-      "report-family-forms is DRAFT at version 8, or PROVEN again on it (read %s %s)" % (status, version))
+check(draft_or_proven_again(status, rff_yaml) and version is not None and version >= 8,
+      "report-family-forms is DRAFT at version 8 or later, or PROVEN again on it (read %s %s)" % (status, version))
 status, version, dfdl_yaml = card_head("draw-family-detail-lines")
 # Version 4 (row 5b-2313) changed only which small arcs are taken; what version 3
 # added is pinned by section 4, so any later version that still carries it passes.
@@ -188,6 +188,14 @@ check("var combinedGeometry = c.get_Geometry(new Options());" in rff,
 check("\" L as joined or cut\"" in rff, "each join or cut carries its volume")
 check(bool(re.search(r"volume <= 0 && inJoin\.Count > 0 \? \", no volume read on the form itself", rff)),
       "a solid in a join that reads no volume says so instead of 0 L")
+
+# Version 9 (issue #2210): each solid's material, in the words a modeller reads.
+field = rff.find("f.get_Parameter(BuiltInParameter.MATERIAL_ID_PARAM)")
+check(0 <= rff.rfind("if (f.IsSolid)", 0, field), "only a solid's material is read - a void has none")
+check('(none ? "By Category" : set == null ? "not read" : set.Name)' in rff,
+      "a solid with no material says By Category, never nothing, and one not found is not called By Category")
+check('" (linked to " + link.Definition.Name + ")"' in rff, "a material a family parameter drives names it")
+check(0 <= rff.find('" L") + material + ", subcategory "'), "the material is in the form's own line")
 
 print("4. DRAW_FAMILY_DETAIL_LINES - a view by kind and name, or by id")
 dfl = squash(code_of("draw-family-detail-lines"))

@@ -45,7 +45,7 @@ deployed - an older one refuses a value left out. Arrange it by hand:
 4. Sheet 186: place any floor plan on it, draw one revision cloud in that plan set to **Seq 2**, and tick
    nothing on the sheet.
 
-[`tools/jobs/find-sheets-by-revision-or-number-2026-10-17.yaml`](../../tools/jobs/find-sheets-by-revision-or-number-2026-10-17.yaml)
+[`tools/jobs/archive/find-sheets-by-revision-or-number-2026-10-17.yaml`](../../tools/jobs/archive/find-sheets-by-revision-or-number-2026-10-17.yaml)
 runs FB1 to FB3 through `batch-prove`; `--dry-run` reads it back without Revit.
 
 | # | Run | Look for |

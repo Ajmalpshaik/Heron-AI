@@ -85,7 +85,8 @@ negative:
   - given: on Revit 2020 to 2025, a wall that is PINNED, with nothing hosted on it
     expect: >
       the wall is in deleted and refused is empty: a pin does not protect an
-      element from this delete, and no warning about the pin is given
+      element from this delete. Revit gives no warning; since version 9 the
+      answer names it as pinned
 
   - given: on Revit 2026 or later, the same PINNED wall
     expect: >
@@ -317,6 +318,30 @@ negative:
     expect: >
       all four deleted, refused 0 item(s), refusedWhy EMPTY, and alsoWent the
       same number as the sentence's
+
+  # VERSION 9 - WHAT IS PINNED IS SAID (row 5b-2359, issue #2249). NOT RUN IN
+  # REVIT; tests/test_delete_reply.py runs the same cases on a stand-in model.
+  - given: >
+      VERSION 9. Revit 2020 to 2025: a wall with a door in it, PINNED, and one
+      plain wall handed in together, as a dry run and then for real
+    expect: >
+      the same ids go as on version 8 - a pin refuses nothing - and
+      deletedByCategory ends "PINNED: 1 of the 3 deleted - Walls \"...\" (id
+      ...)." both times
+  - given: >
+      VERSION 9. The same two walls, expectedCount=2
+    expect: >
+      stopped, nothing deleted, and refusedWhy names the pinned wall under
+      "PINNED: 1 of the 3 that would go"
+  - given: >
+      VERSION 9. Revit 2026 or later: the same pinned wall, which Revit may refuse
+    expect: >
+      where it is refused, refusedWhy has "(Walls \"...\", pinned)" beside its id
+      with Revit's own words. Write down which happened
+  - given: >
+      VERSION 9 negative. The same two walls, neither pinned
+    expect: >
+      the word PINNED is nowhere in the answer, and what goes is the same
 
 second_route:
   - Revit's own undo stack: one Ctrl+Z must put back exactly what `deleted` listed

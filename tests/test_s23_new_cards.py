@@ -120,7 +120,7 @@ def main():
 
     print("3. EXPORT_FABRICATION_TO_PCF")
     text = code("export-fabrication-to-pcf")
-    check(before(text, "File.Exists(full) && !overwrite", "export.Invoke("),
+    check(before(text, "File.Exists(full) && !overwrite", "FabricationUtils.ExportToPCF("),
           "a file already there is refused, before the export")
     check("CreateDirectory" not in text and "File.Delete" not in text, "it makes no folder and deletes no file")
 

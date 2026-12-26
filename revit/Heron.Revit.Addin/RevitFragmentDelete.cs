@@ -401,6 +401,11 @@ namespace Heron.Revit.Addin
                         ? HeronDeleteQuestion.TimedOut
                         : HeronDeleteQuestion.Closed;
 
+            // THE BOX IS GONE, whatever was pressed - row 5b-2376. Said before
+            // anything else, so a caller that stops waiting during the second
+            // run is never told that nothing is deleted.
+            RevitDispatcher.ModellerAnswered(answer == HeronDeleteQuestion.Deleted);
+
             var restored = putBack();
             HeronApplication.Log("Delete box: '" + shown + "' would delete " + going.Count
                 + " elements in '" + model + "'; the modeller answered " + answer + ".");

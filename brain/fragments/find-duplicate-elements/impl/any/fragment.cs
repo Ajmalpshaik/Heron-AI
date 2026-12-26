@@ -66,7 +66,8 @@
 // fittings, and hands it back as something that goes with the element. Version 2
 // counted it, so every extra pipe was said to have "1 hosted or dependent (Center
 // Line)" and the warning said nothing. A connected end, a tag and what is hosted
-// on the element are named as before.
+// on the element are named as before. VERSION 4, the same day: the centre lines of
+// cable tray, conduit and fabrication parts, which have categories of their own.
 
 // "The same place" ends somewhere: past this every element of a type would be
 // asked about every other, and none of the answers would mean a duplicate.
@@ -642,6 +643,10 @@ var revitsOwnLines = new HashSet<string>(new[]
     BuiltInCategory.OST_PipeCurvesCenterLine, BuiltInCategory.OST_PipeFittingCenterLine,
     BuiltInCategory.OST_FlexPipeCurvesCenterLine, BuiltInCategory.OST_DuctCurvesCenterLine,
     BuiltInCategory.OST_DuctFittingCenterLine, BuiltInCategory.OST_FlexDuctCurvesCenterLine,
+    BuiltInCategory.OST_CableTrayCenterLine, BuiltInCategory.OST_CableTrayFittingCenterLine,
+    BuiltInCategory.OST_ConduitCenterLine, BuiltInCategory.OST_ConduitFittingCenterLine,
+    BuiltInCategory.OST_FabricationPipeworkCenterLine, BuiltInCategory.OST_FabricationDuctworkCenterLine,
+    BuiltInCategory.OST_FabricationContainmentCenterLine,
 }.Select(own => new ElementId(own).ToString()));
 var wouldNotRead = new Dictionary<int, string>();
 var alikePairs = new List<int[]>();

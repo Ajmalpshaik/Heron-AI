@@ -240,7 +240,7 @@ namespace Heron.Revit.Addin
             }
             clock.Stop();
 
-            return result == TaskDialogResult.CommandLink1
+            var answer = result == TaskDialogResult.CommandLink1
                 ? (HeronCloseQuestion.Late(clock.Elapsed, window)
                     ? HeronCloseQuestion.TooLate
                     : HeronCloseQuestion.Closed)
@@ -249,6 +249,10 @@ namespace Heron.Revit.Addin
                     : closedByItself
                         ? HeronCloseQuestion.TimedOut
                         : HeronCloseQuestion.BoxClosed;
+
+            // The box is gone, whatever was pressed (row 5b-2376).
+            RevitDispatcher.ModellerAnswered(HeronCloseQuestion.Closes(answer));
+            return answer;
         }
 
         /// <summary>

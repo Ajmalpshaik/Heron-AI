@@ -130,10 +130,25 @@ def hvac_zone():
     check('GetProperty("IsDefaultZone")' in code and "!isTheDefaultZone(existing)" in code,
           "%s: the project's Default zone is not another zone" % slug)
     check('refused.Add(string.Format("{0} space(s)' not in code
-          and code.count('string.Format("{0} space(s)') == 2,
+          and len(re.findall(r'findings\.(?:Add|Insert)\((?:0, )?string\.Format\("\{0\} space\(s\)', code))
+          == code.count('string.Format("{0} space(s)') >= 2,
           "%s: what was done is never in `refused`" % slug)
     check("removed HVAC zone creation from the API" not in code,
           "%s: it does not say Revit has no call left - 2027 has another" % slug)
+    # Version 4 (row 5b-2334): on Revit 2027 a zone is made, of a type that is named.
+    at_least(slug, 4)
+    route = code[code.find("#if REVIT2027_OR_GREATER"):code.find("#else")]
+    check("GenericZone.CreateSpaceBased(doc, chosen[0].Id" in route
+          and "SystemZoneElementType.CreateSpaceBased" not in code,
+          "%s: Revit 2027 makes the zone of the type named, and never makes a type" % slug)
+    check("askedType.Length == 0" in route and "chosen.Count != 1" in route
+          and route.count("+ typeList") + route.count(", typeList))") == 2,
+          "%s: no type named, or one not there, is refused naming the types there are" % slug)
+    check("made.GetSpaceIds()" in route and "if (still.Contains(id)) inBoth++;" in route,
+          "%s: what is in the new zone, and what left another, is read back" % slug)
+    given = re.search(r"- name: zoneType\n(?:      .*\n)+", text_of(slug, "fragment.yaml"))
+    check(given and "optional: true" in given.group(0) and 'absent: ""' in given.group(0),
+          "%s: zoneType may be left out - Revit 2020 to 2026 needs none" % slug)
 
 
 def system_type():

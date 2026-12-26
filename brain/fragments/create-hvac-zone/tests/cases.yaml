@@ -12,6 +12,16 @@ positive:
       a zone holding all three - CHECKED by reading the zone's own space list
       back in a SEPARATE call, not from this fragment's count
 
+  # VERSION 4, added 2026-12-27 (row 5b-2334). NOT RUN. Version 3 made nothing here.
+  - given: >
+      VERSION 4. Revit 2027, a level, a phase, three spaces on it, and zoneType
+      the name of a zone type made of spaces that the project has
+    expect: >
+      one zone of that type and name on the level, holding all three - CHECKED by
+      REPORT_HVAC_ZONES in a SEPARATE call. Then one of the three asked into a
+      second zone: `movedFromAnotherZone` or the "still in another zone" line,
+      whichever the first zone's own list then shows
+
 negative:
   # VERSION 3, added 2026-12-26 (row 5b-2334). NOT RUN.
   - given: >
@@ -26,12 +36,19 @@ negative:
       naming the zone that has the name and its level. Version 1 made a second
       zone of the same name on Revit 2020 (row 5b-1654)
 
-  - given: Revit 2027
+  # VERSION 4, added 2026-12-27 (row 5b-2334). NOT RUN.
+  - given: Revit 2027, zoneType left out - then a zoneType the project has not got
     expect: >
-      refused with the reason - the API has removed zone creation and the job has
-      to be done in Revit's own interface. THIS IS THE FIRST CASE TO RUN, and it
-      must not be a compile failure or an exception: the calls are reached by
-      name precisely so one source still builds and still explains itself there
+      nothing is made, added 0, and `refused` names the zone types made of spaces
+      that are there - or says there is none. THIS IS THE FIRST CASE TO RUN on
+      2027, and it must not be a compile failure or an exception
+
+  - given: >
+      VERSION 4. Revit 2027, a good zoneType, and among three spaces one on
+      another level and one Room
+    expect: >
+      the zone holds the good ones; the space of the other level and the Room are
+      named in `refused` as left out, not one call turned away whole
 
   - given: a space already belonging to another zone
     expect: >

@@ -58,6 +58,7 @@ IT EXITS 3 WHEN .NET IS ABSENT AND THE WIRING PASSED, and that is NOT a pass:
 the rule was not run.
 """
 
+import glob
 import io
 import os
 import re
@@ -460,7 +461,7 @@ def wiring():
           "by category and name, for no more than the sentence prints")
     whole = read(EXECUTOR) or ""
     trial = read(os.path.join(ADDIN, "RevitFragmentTrial.cs")) or ""
-    refusals = re.findall(r"RefusedBy\((?:(?!;).)*?RollBackAndCheck\(group, target, watch\)\),\s*WhoRefused\(said\)\);",
+    refusals = re.findall(r"RefusedBy\((?:(?!;).)*?RollBackAndCheck\(group, target, watch\)(?:, table\(\), owned)?\),\s*WhoRefused\(said\)\);",
                           whole, re.S)
     check(len(refusals) == 2 and 'Json.Bool("refusedByRevit", true)' in whole
           and "return said.ListUnread ? RefuserUnknown : RefusedByRevit;" in whole
@@ -469,8 +470,30 @@ def wiring():
           "every change Revit would not take says refusedByRevit beside its code - and one whose list "
           "of what went wrong could not be read says that nobody knows")
     check("HandedTo(globals.__heron.Values, null, MostGiven + 1)" in whole
-          and "given.Take(MostGiven).ToList() : given, cut)" in whole,
+          and "given.Take(MostGiven).ToList() : given, cut," in whole,
           "a run given more elements than are looked for is known to have been given more")
+    # ISSUES #2174, #2175: a file of ids is text, so its walls counted as nothing given.
+    check(len(re.findall(r"\.Concat\(IdsInModel\(table\(\)\.Ids, modelBefore\)\)", whole)) == 2
+          and "OwnersOf(target, said.Unowned(given), given, modelBefore)" in whole
+          and "table(), owned)" in whole and "given.Count > MostGiven || (table != null && table.More)" in whole,
+          "the elements a table names are given too - named before the change, and looked for in a refusal")
+    named = body_of(trial, "static HeronTableRows NamedInTable(") or ""
+    check("if (both == 3 && supplied != null)" in named and 'source != "request"' in named
+          and "new System.IO.StreamReader(file)" in named,
+          "only for a card that declares both rows and csvPath, and opened as the tool opens it")
+    owners = body_of(trial, "static Owners OwnersOf(") or ""
+    check("if (clock.ElapsedMilliseconds > OwnersBudget) return new Owners();" in owners and "CarriesTheModel(one)" in owners
+          and "GetUGridLineIds()" in owners and "GetDependentElements(null)" in owners,
+          "and what Revit names is traced to the given wall it belongs to, on a clock - "
+          "and to none when the clock runs out, because another may own it too")
+    cards = []
+    for card in glob.glob(os.path.join(ROOT, "brain", "fragments", "*", "fragment.yaml")):
+        body = (read(card) or "").split("\n  provides:")[0].split("\nprovides:")[0]
+        if re.search(r"name: rows\b", body) and re.search(r"name: csvPath\b", body):
+            cards.append(os.path.basename(os.path.dirname(card)))
+    check(cards == ["set-parameter-values-by-id"],
+          "that is one card today, whose first column is the id - a second must be read before it is let in: "
+          + ", ".join(cards))
     told = read(DISPATCHER) or ""
     check("refusedByRevit" not in told[told.find('_log("Operation failed: "'):][:400]
           and re.search(r'Json\.HasKey\(response, "refusedByRevit"\) \? "revit"\s*: '
