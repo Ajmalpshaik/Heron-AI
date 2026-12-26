@@ -173,7 +173,7 @@ purpose: |
         (PROVEN) with the .rfa's path.
   3. Place it by its points, in click order.
      -> the modeller clicks the points in order; or PLACE_ADAPTIVE_COMPONENTS
-        (PROVEN), pointsMm "x,y,z; x,y,z" in millimetres, one group per
+        (DRAFT), pointsMm "x,y,z; x,y,z" in millimetres, one group per
         instance, in placement order. Then revit_view_image with elements=
         the placed instance.
 

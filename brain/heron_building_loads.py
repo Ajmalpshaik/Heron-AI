@@ -686,7 +686,7 @@ def summary_text(result):
     for s in spaces:
         if s["status"] not in ("refused", "missing"):
             continue
-        label = ("%s %s" % (s.get("number") or "", s.get("name") or "")).strip() or str(s["id"])
+        label = TAKEOFF.space_label(s) or str(s["id"])
         own = "Space %s: " % label
         why = tuple(w[len(own):] if w.startswith(own) else w for w in s.get("why") or [])
         for g in groups:
@@ -812,7 +812,7 @@ def read_back(rows, fresh):
         wrote, holds = _number_in(new), _number_in(reads)
         ok = wrote is not None and holds is not None and \
             abs(wrote - holds) <= max(_half_step(reads) + 1e-9, abs(wrote) * 0.005)
-        name = ("%s %s" % (s.get("number") or "", s.get("name") or "")).strip()
+        name = TAKEOFF.space_label(s)
         out.append({"id": str(sid), "space": name or str(sid), "parameter": field,
                     "written": new, "reads": reads, "ok": ok})
     return out

@@ -47,6 +47,7 @@ import collections
 
 import heron_hvac as HVAC
 import heron_psychro as PSY
+import heron_takeoff as TAKEOFF
 
 #: Revit puts every Space nobody has zoned into a zone of this name, so those
 #: Spaces are on no air system until the modeller says which (D-33).
@@ -183,8 +184,7 @@ def _flag(key, raw):
 
 
 def _label(row):
-    return ("%s %s" % (row.get("number") or "", row.get("name") or "")).strip() or \
-        str(row.get("id"))
+    return TAKEOFF.space_label(row) or str(row.get("id"))
 
 
 def _items(raw):

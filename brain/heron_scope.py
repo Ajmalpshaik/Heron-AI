@@ -59,7 +59,10 @@ import shutil
 import hashlib
 import pathlib
 import sqlite3
+import contextlib
 import datetime
+import threading
+import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "brain"))
@@ -120,6 +123,80 @@ SCHEMA_VERSION = 1
 # Any statement that could reach a second database file. Checked as words, so
 # a fragment whose text happens to contain "detach" in prose is not caught.
 FORBIDDEN = re.compile(r"\b(attach|detach)\b", re.IGNORECASE)
+
+
+# A statement that writes - the only kind that waits for another writer. This
+# store is not a WAL one, so a read goes on beside a write until it is saved.
+_WRITES = re.compile(r"\s*(?:insert|replace|update|delete|begin\s+immediate)\b", re.IGNORECASE)
+
+#: How long one program waits for another to finish writing, in all, and how
+#: long before it says that it is waiting. The whole minute is kept: it is what
+#: protects a write (tests/test_scope_store.py, two chats building together).
+WAIT_FOR_A_WRITER_S = 60
+SAY_AFTER_S = 3
+
+#: What is being waited for, in the words a lookup says it with.
+ANOTHER_WRITES = ("another Heron chat, or another program on this PC, was writing to what "
+                  "Heron knows")
+
+#: Who is told about a wait, a thread at a time: each tool call has its own.
+_TELL = threading.local()
+
+
+class _Listener(object):
+    """Who is told, and how long this call has waited so far - ONE clock for the
+    whole call, however many waits it met, so what is told only ever grows."""
+
+    def __init__(self, say):
+        self.say = say
+        self.waited = 0.0
+
+
+def tell_waits(say):
+    """Hand every wait on this thread to `say(seconds so far, for what)` - None
+    stops it. Returns what was there before, to put back.
+
+    A lookup waited up to a minute and said nothing (issue #2181): 26 seconds
+    of silence looks like Heron hanging, and the reason is one sentence."""
+    before = getattr(_TELL, "to", None)
+    _TELL.to = say if say is None or isinstance(say, _Listener) else _Listener(say)
+    return before
+
+
+def waited():
+    """The seconds this call has waited in all, finished waits and not."""
+    to = getattr(_TELL, "to", None)
+    return to.waited if to is not None else 0.0
+
+
+def _tell(seconds, why=ANOTHER_WRITES):
+    """This wait has gone on for `seconds` - said on top of the ones before it."""
+    to = getattr(_TELL, "to", None)
+    if to is None:
+        return
+    try:
+        to.say(to.waited + seconds, why)
+    except Exception:                          # noqa: BLE001 - a note is never the answer
+        pass
+
+
+def _waited(seconds):
+    to = getattr(_TELL, "to", None)
+    if to is not None:
+        to.waited += seconds
+
+
+@contextlib.contextmanager
+def held(lock, why):
+    """`lock`, taken as `with lock` takes it, and the wait for it said."""
+    began = time.monotonic()
+    while not lock.acquire(timeout=SAY_AFTER_S):
+        _tell(time.monotonic() - began, why)
+    _waited(time.monotonic() - began)
+    try:
+        yield
+    finally:
+        lock.release()
 
 
 class CrossScopeRefused(Exception):
@@ -372,14 +449,21 @@ class Store(object):
         # waits for the first. SQLite's own wait is 5 seconds; on a busy PC a
         # build takes longer, and the second chat was told Heron could not
         # open what it knows (seen 2026-12-22, tests/test_scope_store.py).
-        self.db = sqlite3.connect(self.path, timeout=60)
+        self.db = sqlite3.connect(self.path, timeout=WAIT_FOR_A_WRITER_S)
         self.db.row_factory = sqlite3.Row
         # THE WALL, under the sentence. execute() refuses ATTACH by name so a
         # person reads why; but `db` is public and the DDL sites use it
         # directly, so the engine refuses too - every route, every statement
         # (row 5b-108).
         self.db.set_authorizer(_no_second_file)
-        self._create()
+        # ANOTHER PROGRAM SAVING WHAT IT WROTE stops readers too, for as long as
+        # that takes. Met here, by a read, so it is waited for out loud.
+        try:
+            self._waited_for("SELECT 1 FROM sqlite_master LIMIT 1").fetchone()
+            self._create()
+        except BaseException:
+            self.db.close()
+            raise
 
     # -- the guard ----------------------------------------------------------
 
@@ -399,7 +483,42 @@ class Store(object):
                 "Rule 5 exists to make impossible. Open a second Store instead, "
                 "where the crossing is visible and can be logged."
                 % self.scope)
-        return self.db.execute(sql, args)
+        if self.db.in_transaction or not _WRITES.match(sql):
+            return self.db.execute(sql, args)
+        return self._waited_for(sql, args)
+
+    def _waited_for(self, sql, args=()):
+        """The first statement another program can hold up, waited for out loud.
+
+        In turns, because SQLite says nothing while it waits: a short one,
+        then longer ones up to the same minute as ever, telling after each.
+        A refusal that comes back at once is not a wait - another connection
+        cannot finish until this one lets go - so it is not tried again."""
+        began = time.monotonic()
+        turn = SAY_AFTER_S
+        try:
+            while True:
+                self.db.execute("PRAGMA busy_timeout = %d" % int(turn * 1000))
+                asked = time.monotonic()
+                try:
+                    return self.db.execute(sql, args)
+                except sqlite3.OperationalError as why:
+                    if "locked" not in str(why):
+                        raise
+                    now = time.monotonic()
+                    left = WAIT_FOR_A_WRITER_S - (now - began)
+                    if now - asked < turn / 2.0:
+                        raise
+                    if left <= 0.05:
+                        raise sqlite3.OperationalError(
+                            "database is locked - another Heron chat, or another program on this "
+                            "PC, was still writing to what Heron knows after %d seconds. Nothing "
+                            "is wrong with the model: ask again in a minute" % round(now - began)) from why
+                    _tell(now - began)
+                    turn = min(5.0, left)
+        finally:
+            _waited(time.monotonic() - began)
+            self.db.execute("PRAGMA busy_timeout = %d" % (WAIT_FOR_A_WRITER_S * 1000))
 
     def _create(self):
         # The store carries a COPY of what the files say, so it can be searched.
@@ -576,18 +695,32 @@ def rebuild(scope=GLOBAL, project_key=None, root=None):
     # Read AS THEIR CHECKOUT READS THEM, so a PROVEN card from the main
     # checkout keeps the proof fingerprint main takes (refreshes_from()).
     found, problems = FRAG.load_all(cards, checkout=checkout)
+    good, rows_from = [], {}
+    for frag in found.values():
+        if not FRAG.validate(frag):
+            good.append(frag)
+            raw = raws.get(os.path.basename(frag.folder))
+            if raw is not None:
+                rows_from[os.path.basename(frag.folder)] = _digest(raw)
+    # ALL OF IT OR NONE OF IT, as `refresh` writes. Each row was committed on
+    # its own, and the first commit took the DELETE with it - so a rebuild that
+    # stopped half-way, a PC switched off or a full disk, left a store holding
+    # the first few cards. A lookup rebuilds only an EMPTY store, so in a
+    # private one the rest stayed unknown. The cards are read and checked
+    # above, holding no lock; every other chat keeps reading the old rows
+    # until the new ones are whole.
     store = open_scope(scope, project_key)
     try:
-        store.execute("DELETE FROM fragments")
-        rows_from = {}
-        for frag in found.values():
-            if not FRAG.validate(frag):
-                store.put_fragment(frag)
-                raw = raws.get(os.path.basename(frag.folder))
-                if raw is not None:
-                    rows_from[os.path.basename(frag.folder)] = _digest(raw)
-        _record(store, _key(cards), marks, rows_from)
-        store.db.commit()
+        store.execute("BEGIN IMMEDIATE")
+        try:
+            store.execute("DELETE FROM fragments")
+            for frag in good:
+                store.put_row(frag)
+            _record(store, _key(cards), marks, rows_from)
+            store.db.commit()
+        except BaseException:
+            store.db.rollback()
+            raise
         return store.count(), problems
     finally:
         store.close()

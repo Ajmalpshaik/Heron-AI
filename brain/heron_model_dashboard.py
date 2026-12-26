@@ -172,7 +172,19 @@ def read(text):
                    "pinned": r.get("pinned") is True, "instances": _int(r.get("instances"))}
                   for r in _rows(data, "links")],
         "notRead": _names(data.get("notRead")),
+        # ELEMENTS REVIT GIVES NO EXTENT ARE IN NO OTHER NUMBER HERE (issue
+        # #2150, version 6 of the read). None - an older read, or elements not
+        # read - says nothing about them; [] says there are none.
+        "noExtent": None if not isinstance(data.get("noExtent"), list) else
+                    [{"name": _text(r.get("name")), "instances": _int(r.get("instances"))}
+                     for r in _rows(data, "noExtent") if _int(r.get("instances"))],
     }
+    # The read's own caveat - "3 element(s) could not be read and are in no
+    # count" - is the same hole in the same numbers, so the same rows say it.
+    out["elementNotes"] = [] if data.get("elementTotal") is None else [
+        n[len("elements:"):].strip() for n in out["notRead"] if n.lower().startswith("elements:")]
+    if _no_extent(out):
+        out["notRead"].append("elements: %s" % _no_extent(out))
     warnings = _part(data, "warnings")
     out["warnings"] = {
         "total": _int(warnings.get("total")), "errors": _int(warnings.get("errors")),
@@ -242,6 +254,37 @@ def _missing(data, key):
     return "%s: not read" % key
 
 
+def _left_out(data):
+    """Every element no number here holds, in a sentence or two: the ones Revit
+    gives no extent, and the ones it would not read. "" when the read named none."""
+    return " ".join([w for w in [_no_extent(data)] if w] + list(data.get("elementNotes") or []))
+
+
+def _no_extent(data, category=None):
+    """The elements Revit gives no extent, in a sentence - every category's, or
+    one category's by its name - or "" when the read named none. So a row that
+    found nothing can say what it did not look at, and is never "none found"."""
+    rows = [r for r in data.get("noExtent") or []
+            if category is None or r["name"].strip().lower() == category.strip().lower()]
+    if not rows:
+        return ""
+    named = ", ".join("%s %d" % (r["name"] or "(no name)", r["instances"]) for r in rows[:4])
+    if len(rows) > 4:
+        named += " and %d more categories" % (len(rows) - 4)
+    return ("%s that Revit gives no extent, so nothing to draw, not checked and in no number "
+            "here - %s." % (_plural(sum(r["instances"] for r in rows), "element"), named))
+
+
+def _said_not_checked(row, left):
+    """The row saying what it did not look at. One that found nothing is a count
+    only, never "none found"."""
+    if left:
+        row["why"] += " " + left[0].upper() + left[1:]
+        if row["state"] == "ok":
+            row["state"] = "info"
+    return row
+
+
 def _category_count(rows):
     """How many categories the rows are on. A subcategory row (one with a
     `parent`, REPORT_MODEL_DASHBOARD version 4, row 5b-1355) is not a category
@@ -274,7 +317,9 @@ def tiles(data):
     unloaded = sum(1 for l in links if not l["loaded"])
     out = [
         {"key": "elements", "label": "Model elements", "value": data["elementTotal"],
-         "note": "in %s" % _plural(_category_count(data["categories"]), "category", "categories"),
+         "note": "in %s" % _plural(_category_count(data["categories"]), "category", "categories")
+                 + ("; %d more with no extent, not counted"
+                    % sum(r["instances"] for r in data["noExtent"]) if data.get("noExtent") else ""),
          "state": "info"},
         {"key": "warnings", "label": "Warnings", "value": w["total"],
          "note": ("%s among them" % _plural(w["errors"], "error")) if w["errors"]
@@ -418,9 +463,10 @@ def look_at(data):
               "back low.",
               "Collaborate > Worksets",
               names=[x["name"] for x in data["worksets"] if not x["open"]]),
-        _look("no-level", "Elements with no level", data["noLevel"],
-              "An element on no level is left out of every 'by level' schedule and filter.",
-              "a schedule with the Level field, sorted by Level"),
+        _said_not_checked(
+            _look("no-level", "Elements with no level", data["noLevel"],
+                  "An element on no level is left out of every 'by level' schedule and filter.",
+                  "a schedule with the Level field, sorted by Level"), _left_out(data)),
         _look("views-no-template", "Views without a template", v["withoutTemplate"],
               "A view with no template is set by hand and drifts from the office standard.",
               "Project Browser - the view's Properties > View Template", state="info"),
@@ -471,9 +517,10 @@ def fill(data):
             # which, so neither does the panel. Worth a look, like empty.
             total = r["populated"] + r["empty"] + r["absent"] + r["doubled"]
             share = int(round(100.0 * r["populated"] / total)) if total else 0
-            rows.append(dict(r, total=total, share=share,
+            left = _no_extent(data, r["category"])
+            rows.append(dict(r, total=total, share=share, notChecked=left,
                              state="look" if (r["empty"] or r["doubled"])
-                             else ("info" if r["absent"] else "ok")))
+                             else ("info" if r["absent"] or left else "ok")))
         rows.sort(key=lambda r: (-r["empty"], r["category"]))
         out.append({"parameter": name, "rows": rows,
                     "populated": sum(r["populated"] for r in rows),
@@ -483,19 +530,21 @@ def fill(data):
     return {"parameters": out}
 
 
-def _fill_rows(board_fill):
-    """One worth-a-look row per parameter left empty, its ids for Select."""
+def _fill_rows(board_fill, left=""):
+    """One worth-a-look row per parameter left empty, its ids for Select. `left`
+    says which elements were not looked at, or is ""."""
     rows = []
     for p in (board_fill or {}).get("parameters") or []:
         ids = [i for r in p["rows"] for i in r["emptyIds"]][:IDS_MAX]
         cats = [r["category"] for r in p["rows"] if r["empty"]]
         where = ", ".join(cats[:4]) + (" and %d more" % (len(cats) - 4) if len(cats) > 4 else "")
-        rows.append(_look("fill:" + p["parameter"], "'%s' empty" % p["parameter"], p["empty"],
-                          ("The parameter is there and nobody typed a value - in %s. Schedules "
-                           "and tags show it blank." % where) if cats else
-                          "No counted element has it blank.",
-                          "a schedule of those categories with '%s' as a field, filtered blank"
-                          % p["parameter"], ids=ids))
+        rows.append(_said_not_checked(
+            _look("fill:" + p["parameter"], "'%s' empty" % p["parameter"], p["empty"],
+                  ("The parameter is there and nobody typed a value - in %s. Schedules "
+                   "and tags show it blank." % where) if cats else
+                  "No counted element has it blank.",
+                  "a schedule of those categories with '%s' as a field, filtered blank"
+                  % p["parameter"], ids=ids), left))
     return rows
 
 
@@ -503,7 +552,7 @@ def build(data, board_key=None):
     """The panel's whole content from read()'s result."""
     board_fill = fill(data)
     rows = look_at(data)
-    extra = _fill_rows(board_fill) + duplicate_rows(board_key, data)
+    extra = _fill_rows(board_fill, _left_out(data)) + duplicate_rows(board_key, data)
     if extra:
         order = {"look": 0, "info": 1, "ok": 2, "not read": 3}
         rows = sorted(extra + rows, key=lambda r: order[r["state"]])
@@ -712,6 +761,7 @@ DEMO = {
         ("Ducts", 1180, 6), ("Duct Fittings", 960, 14), ("Pipes", 720, 5),
         ("Pipe Fittings", 610, 12), ("Air Terminals", 240, 4), ("Sprinklers", 210, 2),
         ("Mechanical Equipment", 64, 9), ("Doors", 120, 7), ("Walls", 106, 11))],
+    "noExtent": [],
     "levels": [{"name": n, "elevationMm": e, "instances": c} for n, e, c in (
         ("Ground Floor", 0, 1520), ("First Floor", 4200, 1370), ("Roof", 8400, 1290))],
     "noLevel": 30,
@@ -907,12 +957,13 @@ def duplicate_rows(key, data):
         named = ", ".join("'%s' on %d" % (r["value"], r["count"]) for r in shared[:5])
         if len(shared) > 5:
             named += " and %d more" % (len(shared) - 5)
-        rows.append(_look("duplicates:" + b["key"], title, count,
-                          ("%s carry a Mark another element of this category carries - %s. "
-                           "A schedule and a tag show the same mark twice."
-                           % (_plural(count, "element"), named))
-                          if shared else "No two elements of this category share a Mark.",
-                          where, ids=ids))
+        rows.append(_said_not_checked(
+            _look("duplicates:" + b["key"], title, count,
+                  ("%s carry a Mark another element of this category carries - %s. "
+                   "A schedule and a tag show the same mark twice."
+                   % (_plural(count, "element"), named))
+                  if shared else "No two elements of this category share a Mark.",
+                  where, ids=ids), _no_extent(data, what)))
     return rows
 
 

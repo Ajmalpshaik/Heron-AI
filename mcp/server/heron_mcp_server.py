@@ -272,6 +272,41 @@ WAITING_FOR_CLICK = ("Waiting for you to click in Revit - %d s so far. Revit's "
                      "status bar says what to click; Esc cancels.")
 
 
+# WHAT A LOOKUP IS TOLD WHILE ANOTHER PROGRAM WRITES TO HERON'S STORE (issue
+# #2181). Nothing of it is Revit's, and saying so stops a modeller looking there.
+WAITING_ON_STORE = "Waiting, %d s so far: %s. Revit is not involved."
+
+
+def _saying_waits(ctx, look, *args):
+    """What `look` answers, saying when it waited for the store and for whom: a
+    note while it waits, where the host takes one, and a line under the answer when
+    it was another program. This server's own start is said meanwhile only: a
+    chat's first lookup meets it, and its answer ends as every answer does."""
+    reasons = []
+
+    def note(seconds, why):
+        if why not in reasons:
+            reasons.append(why)
+        if _progress_token(ctx) is not None:
+            anyio.from_thread.run(ctx.report_progress, round(seconds, 1), None,
+                                  WAITING_ON_STORE % (seconds, why.replace(" was ", " is ", 1)))
+
+    try:
+        store = brain._brain()[0]
+    except brain.BrainUnavailable:
+        return look(*args)                     # which says it in its own words
+    before = store.tell_waits(note)
+    try:
+        answer = look(*args)
+        seconds = store.waited()
+    finally:
+        store.tell_waits(before)
+    if store.ANOTHER_WRITES in reasons:
+        answer += ("\n\n  This took longer because %s - %d s of waiting, and nothing to do "
+                   "with Revit." % (", and ".join(reasons), round(seconds)))
+    return answer
+
+
 def _progress_token(ctx):
     """
     The progressToken the host sent with this call, or None.
@@ -1307,7 +1342,79 @@ def _replaced_by(capability):
     return name
 
 
-def _missing_values(folder, values):
+#: A need's own note saying blank is a value it reads: `"", "any" or "all" is
+#: every type`, `"" is every name`, `BLANK for the project-wide report`. A blank
+#: that is refused, required or wrong is not one of these.
+_BLANK_IS_READ = re.compile(
+    r'(?:""|\b(?:blank|empty)\b)(?:,?(?: or)? "[^"]*")*,? (?:is|means|for)\b'
+    r"(?! (?:refused|required|needed|not|never|an? (?:error|refusal|mistake))\b)", re.I)
+
+
+def _blank_values(folder, values):
+    """The text values of a READ that were not given and that its own card says
+    may be blank, in the card's order - sent as empty text instead of refused.
+
+    WHY (issue #2146). FIND_VIEWS says of both its values that "" is every type
+    and every name, and with neither given it was refused for want of them. The
+    add-in cannot know: it is told a name and a type, never the note. So the
+    card's own sentence is read here, by the reader that serves it to the chat
+    (heron_fragment.need_notes), and the value is sent as the empty text the
+    chat could have typed.
+
+    ONLY A CARD THAT READS. On one that changes the model a blank left unsaid is
+    a question, not an answer. And only when every value given is one the card
+    takes: `nameContain=Plan` beside a filter left out is a slip in the filter's
+    name, and answering for every view would be the wrong answer to it.
+    """
+    card = bridge.card_path(_repo_root(), folder, "fragment.yaml")
+    needs = bridge.fragment_needs(card)
+    if needs is None or tools.door_refusal("revit_read", bridge.fragment_risk(card), folder):
+        return []
+    supplied = _values_array(values)
+    if bridge.undeclared_values(supplied, needs)[0]:
+        return []
+    brain_path = os.path.join(_repo_root(), "brain")
+    if brain_path not in sys.path:
+        sys.path.insert(0, brain_path)
+    try:
+        import heron_fragment as HF
+        notes = HF.need_notes(card)
+    except Exception:                      # noqa: BLE001 - unread is "ask", as before
+        return []
+    given = set(v["name"] for v in supplied)
+    return [n.get("name") for n in needs
+            if n.get("type") == "string" and HF.need_source(n) == "request"
+            and not HF.need_may_be_absent(n) and n.get("name") not in given
+            and _BLANK_IS_READ.search(notes.get(n.get("name")) or "")]
+
+
+def _with_blanks(folder, values):
+    """(what to send, the blanks filled in) - the ONE place a door takes them
+    from, so what `_missing_values` lets by is what is sent."""
+    blank = _blank_values(folder, values)
+    return _values_array(values) + [{"name": name, "value": ""} for name in blank], blank
+
+
+def _blank_lines(folder, blank):
+    """What the answer covers when `blank` was left out, in the card's own words.
+
+    An answer for EVERY view read like an answer for the one asked about, and
+    the next step would have acted on all of them."""
+    if not blank:
+        return []
+    import heron_fragment as HF
+    notes = HF.need_notes(bridge.card_path(_repo_root(), folder, "fragment.yaml"))
+    lines = ["  NOTHING WAS GIVEN for %s, so this answer is not narrowed by %s:"
+             % (", ".join(blank), "it" if len(blank) == 1 else "them")]
+    for name in blank:
+        said = [part for part in re.split(r"(?<=[.;])\s+|\s+-\s+", notes.get(name) or "")
+                if _BLANK_IS_READ.search(part)]
+        lines.append("    %s - %s" % (name, said[0].rstrip(".;") if said else "blank"))
+    lines.append("    Say so to the user before a next step acts on all of it.")
+    return lines
+
+
+def _missing_values(folder, values, blanks=False):
     """The `source: request` values this fragment cannot run without and the
     caller did not give - [] when none are missing, None when its contract
     cannot be read with certainty.
@@ -1328,7 +1435,10 @@ def _missing_values(folder, values):
         import heron_fragment as HF
     except Exception:
         return None
-    given = set(v["name"] for v in _values_array(values))
+    # A blank is given only where the door fills it in: `_with_blanks`, at
+    # revit_read and revit_show. A CHANGE is never sent one nobody typed.
+    given = set(v["name"] for v in (_with_blanks(folder, values)[0] if blanks
+                                    else _values_array(values)))
     return [n.get("name") for n in needs
             if HF.need_source(n) == "request"
             and not HF.need_may_be_absent(n)
@@ -1530,7 +1640,7 @@ def _by_words(request, door, values):
         if withheld:
             exact = False
         else:
-            missing = _missing_values(folder, values)
+            missing = _missing_values(folder, values, blanks=door != "revit_change")
             if missing == []:
                 return capability, ""
 
@@ -3217,8 +3327,8 @@ def _loads_finalize(takeoff, result, identity):
         split = HVAC.run("terminal_flows", {"flow_ls": s["supply_ls"],
                                             "terminal_ids": [str(t) for t in s["terminals"]]})
         if split["status"] != "ok" or not split.get("csv"):
-            notes.append("Space %s %s: its diffusers' flows were not worked out - %s"
-                        % (s.get("number") or "", s.get("name") or "",
+            notes.append("Space %s: its diffusers' flows were not worked out - %s"
+                        % (TAKEOFF.space_label(s) or s.get("id"),
                            "; ".join(split.get("refused") or [m["input"] for m in
                                                                split.get("missing") or []])))
             continue
@@ -3757,7 +3867,7 @@ def revit_read(capability: str = "", values: str = "",
     if wanted:
         args["sendIds"] = ",".join(wanted)
 
-    supplied = _values_array(values)
+    supplied, blank = _with_blanks(folder, values)
     if supplied:
         args["values"] = supplied
 
@@ -3845,6 +3955,7 @@ def revit_read(capability: str = "", values: str = "",
     if bound:
         lines.append("  inputs: %s" % bound)
 
+    lines.extend(_blank_lines(folder, blank))
     lines.extend(_ignored_lines(undeclared, takeable))
     lines.extend(_never_read_lines(never_read, needs))
 
@@ -4004,7 +4115,7 @@ def revit_show(capability: str = "", values: str = "", expect_from: str = "",
     if not session_switch:
         _aim_at_pin(args)
 
-    supplied = _values_array(values)
+    supplied, blank = _with_blanks(folder, values)
     if supplied:
         args["values"] = supplied
 
@@ -4120,6 +4231,7 @@ def revit_show(capability: str = "", values: str = "", expect_from: str = "",
     if bound:
         lines.append("  inputs: %s" % bound)
 
+    lines.extend(_blank_lines(folder, blank))
     lines.extend(_ignored_lines(undeclared, takeable))
     lines.extend(_never_read_lines(never_read, needs))
 
@@ -5694,7 +5806,7 @@ def _revit_version():
 
 
 @server.tool()
-def heron_capabilities() -> str:
+def heron_capabilities(ctx: _Context = None) -> str:
     """
     List what Heron knows how to do - the jobs it can be asked for, what each
     one needs, and which of those needs nothing provides yet.
@@ -5704,6 +5816,10 @@ def heron_capabilities() -> str:
     sprinklers?", "do you know how to trace a system?". Reads only files that
     shipped with Heron; it never touches the model and needs no Revit.
     """
+    return _saying_waits(ctx, _the_catalogue)
+
+
+def _the_catalogue():
     try:
         found = brain.catalogue()
     except brain.BrainUnavailable as why:
@@ -6368,7 +6484,7 @@ def _held_words(held):
 
 
 @server.tool()
-def heron_resolve(capability: str) -> str:
+def heron_resolve(capability: str, ctx: _Context = None) -> str:
     """
     Ask who can do one named capability - and WHAT TO TYPE to run it.
 
@@ -6389,92 +6505,95 @@ def heron_resolve(capability: str) -> str:
     same lines. Use it for a capability named some other way, or for the
     risk, releases and providers.
     """
-    # "IT TOUCHES NOTHING" UNTIL 2026-11-11 (FRAGMENT-ISSUES 5b-1165), and it
-    # does: heron_brain.resolve records a want for a capability no fragment
-    # provides on any release, in the knowledge store every chat on the
-    # machine reads unless HERON_KNOWLEDGE names another. The write is by
-    # decision (D-63); the sentence was the defect. Whatever the host typed is
-    # what is noted, a typo included; whether a name close to nothing Heron
-    # knows should be noted at all is the gap report's question, the owner's.
-    revit, how = _revit_version()
+    def looked():
+        # "IT TOUCHES NOTHING" UNTIL 2026-11-11 (FRAGMENT-ISSUES 5b-1165), and it
+        # does: heron_brain.resolve records a want for a capability no fragment
+        # provides on any release, in the knowledge store every chat on the
+        # machine reads unless HERON_KNOWLEDGE names another. The write is by
+        # decision (D-63); the sentence was the defect. Whatever the host typed is
+        # what is noted, a typo included; whether a name close to nothing Heron
+        # knows should be noted at all is the gap report's question, the owner's.
+        revit, how = _revit_version()
 
-    try:
-        found = brain.resolve(capability, revit=revit)
-    except brain.BrainUnavailable as why:
-        return str(why)
+        try:
+            found = brain.resolve(capability, revit=revit)
+        except brain.BrainUnavailable as why:
+            return str(why)
 
-    where = ("" if revit is None
-             else " on Revit %s (%s)" % (revit, how))
+        where = ("" if revit is None
+                 else " on Revit %s (%s)" % (revit, how))
 
-    if not found["providers"]:
-        if found.get("blocked_by_version"):
-            # The distinction the whole wall exists for. "Nobody can do that"
-            # and "nobody can do that HERE" send a user in opposite directions.
-            return ("Heron knows %s, and nothing that provides it works%s.\n"
-                    "Those providers exist - they are declared for other Revit "
-                    "releases, and Heron will not offer one outside the "
-                    "releases it declares. A fragment applied to the wrong "
-                    "release does not announce itself: it runs, it half-works, "
-                    "and it is found later by somebody measuring something."
-                    % (capability, where))
-        # THE NAME ASKED FOR IS NOTED AS WANTED (D-63, row 5b-1511): until
-        # 2026-11-19 this said Heron kept no list of missing things, in the
-        # same call that had just written the name to one -
-        # heron_brain.resolve calls heron_capability.want on exactly this
-        # branch, for a name no card declares (`known` false).
-        noted = ("" if found.get("known") else
-                 "Heron has noted %s as wanted (D-63), so its gap report shows that "
-                 "somebody asked for it.\n" % capability)
-        return ("Nothing provides %s.\n"
-                "That absence IS the gap.\n"
-                "%s"
-                "Run heron_capabilities to see which jobs are waiting on it."
-                % (capability, noted))
+        if not found["providers"]:
+            if found.get("blocked_by_version"):
+                # The distinction the whole wall exists for. "Nobody can do that"
+                # and "nobody can do that HERE" send a user in opposite directions.
+                return ("Heron knows %s, and nothing that provides it works%s.\n"
+                        "Those providers exist - they are declared for other Revit "
+                        "releases, and Heron will not offer one outside the "
+                        "releases it declares. A fragment applied to the wrong "
+                        "release does not announce itself: it runs, it half-works, "
+                        "and it is found later by somebody measuring something."
+                        % (capability, where))
+            # THE NAME ASKED FOR IS NOTED AS WANTED (D-63, row 5b-1511): until
+            # 2026-11-19 this said Heron kept no list of missing things, in the
+            # same call that had just written the name to one -
+            # heron_brain.resolve calls heron_capability.want on exactly this
+            # branch, for a name no card declares (`known` false).
+            noted = ("" if found.get("known") else
+                     "Heron has noted %s as wanted (D-63), so its gap report shows that "
+                     "somebody asked for it.\n" % capability)
+            return ("Nothing provides %s.\n"
+                    "That absence IS the gap.\n"
+                    "%s"
+                    "Run heron_capabilities to see which jobs are waiting on it."
+                    % (capability, noted))
 
-    lines = ["%s%s" % (capability, where),
-             "  risk       %s   (the highest any provider carries, worked out "
-             "rather than declared)" % found["risk"],
-             "  area       %s" % found["domain"],
-             "  Revit      %s   (releases EVERY provider supports, not any)"
-             % (", ".join(found["revit"]) or "none in common"),
-             "  best state %s" % found["status"],
-             "",
-             "  %d provider(s), most trusted first:" % len(found["providers"])]
-    for p in found["providers"]:
-        lines.append("    %-14s %-11s %s" % (p["id"], p["status"], p["kind"]))
+        lines = ["%s%s" % (capability, where),
+                 "  risk       %s   (the highest any provider carries, worked out "
+                 "rather than declared)" % found["risk"],
+                 "  area       %s" % found["domain"],
+                 "  Revit      %s   (releases EVERY provider supports, not any)"
+                 % (", ".join(found["revit"]) or "none in common"),
+                 "  best state %s" % found["status"],
+                 "",
+                 "  %d provider(s), most trusted first:" % len(found["providers"])]
+        for p in found["providers"]:
+            lines.append("    %-14s %-11s %s" % (p["id"], p["status"], p["kind"]))
 
-    # A RETIRED CAPABILITY SAYS WHAT REPLACED IT (issue #1032) - see
-    # _replaced_by, which answers None for one any live card provides.
-    heir = _replaced_by(capability)
-    if heir:
+        # A RETIRED CAPABILITY SAYS WHAT REPLACED IT (issue #1032) - see
+        # _replaced_by, which answers None for one any live card provides.
+        heir = _replaced_by(capability)
+        if heir:
+            lines.append("")
+            # NOT "REVIT_CHANGE REFUSES IT", which this said until 2026-12-21: a
+            # status gates nothing since D-249, so a retired card still runs when
+            # it is named - and the new one is the one to name.
+            lines.append("  REPLACED BY %s - this capability is retired and is not kept up "
+                         "any more. Ask heron_resolve for %s and use that instead."
+                         % (heir, heir))
+
+        if revit is None:
+            # WHY THERE IS NO RELEASE, IN `how`'s OWN WORDS, as heron_lookup says
+            # it. This line was typed "No Revit is connected" and never read
+            # `how` - so off Windows, where no Revit can be reached at all
+            # (D-132), it told a chat that none was connected, which sends it
+            # looking for one (FRAGMENT-ISSUES 5b-1506). And on Windows it said
+            # the same with two Revits open and none chosen, or the chosen one
+            # closed: row 130's sentence, repaired in the lookup and left here.
+            said = how or session.NOTHING_CONNECTED
+            lines.append("")
+            lines.append("%s%s, so the version filter did not run and this is "
+                         "every provider rather than the ones that would work on "
+                         "your release." % (said[:1].upper(), said[1:]))
+
+        lines.extend(_contract_lines(capability))
+
         lines.append("")
-        # NOT "REVIT_CHANGE REFUSES IT", which this said until 2026-12-21: a
-        # status gates nothing since D-249, so a retired card still runs when
-        # it is named - and the new one is the one to name.
-        lines.append("  REPLACED BY %s - this capability is retired and is not kept up "
-                     "any more. Ask heron_resolve for %s and use that instead."
-                     % (heir, heir))
+        lines.append(_doors_in_short() if _said_before("doors") else _cannot_run())
+        lines.append(_not_proven(short=_said_before("proved")))
+        return "\n".join(lines)
 
-    if revit is None:
-        # WHY THERE IS NO RELEASE, IN `how`'s OWN WORDS, as heron_lookup says
-        # it. This line was typed "No Revit is connected" and never read
-        # `how` - so off Windows, where no Revit can be reached at all
-        # (D-132), it told a chat that none was connected, which sends it
-        # looking for one (FRAGMENT-ISSUES 5b-1506). And on Windows it said
-        # the same with two Revits open and none chosen, or the chosen one
-        # closed: row 130's sentence, repaired in the lookup and left here.
-        said = how or session.NOTHING_CONNECTED
-        lines.append("")
-        lines.append("%s%s, so the version filter did not run and this is "
-                     "every provider rather than the ones that would work on "
-                     "your release." % (said[:1].upper(), said[1:]))
-
-    lines.extend(_contract_lines(capability))
-
-    lines.append("")
-    lines.append(_doors_in_short() if _said_before("doors") else _cannot_run())
-    lines.append(_not_proven(short=_said_before("proved")))
-    return "\n".join(lines)
+    return _saying_waits(ctx, looked)
 
 
 # WHY HERON CANNOT DO SOMETHING - PROPOSALS F1, decided 2026-11-15 on the
@@ -6595,7 +6714,7 @@ def _how_close(found):
 
 
 @server.tool()
-def heron_lookup(request: str, question: bool = False) -> str:
+def heron_lookup(request: str, question: bool = False, ctx: _Context = None) -> str:
     """
     Which capability serves a request in the user's words, cleaned as
     revit_read says. Answers with it and the values it needs typed, for
@@ -6608,6 +6727,10 @@ def heron_lookup(request: str, question: bool = False) -> str:
 
     revit_read or revit_change with `request` does this lookup itself.
     """
+    return _saying_waits(ctx, _looked_up, request, question)
+
+
+def _looked_up(request, question):
     # A plan never depends on which fragment happens to serve it today, which is
     # why the answer names a capability and never a fragment id. No heron_resolve
     # is needed in between: the values each candidate needs are in the answer.
@@ -7394,7 +7517,7 @@ def heron_gaps(days: int = 0) -> str:
         lines.append("")
 
     if result["refusals"]:
-        lines.append("Things Heron declined on purpose - do NOT build for these:")
+        lines.append("Things Heron or Revit refused - do NOT build for these:")
         for row in result["refusals"]:
             lines.append("  %4d x  %s" % (row["count"], row["says"]))
         lines.append("")
@@ -7729,10 +7852,15 @@ def _checklist_contracts(checks):
             continue
         card = bridge.card_path(_repo_root(), folder, "fragment.yaml")
         read = brain.fragment_contract(folder) or {}
+        # A text its card reads blank is sent blank by revit_read, so a check
+        # that leaves it out runs too (issue #2146).
+        blank = _blank_values(folder, "")
         contracts[capability] = {"risk": bridge.fragment_risk(card),
                                  "needs": bridge.fragment_needs(card),
                                  "provides": read.get("provides"),
-                                 "required": read.get("required"),
+                                 "required": [name for name in read.get("required") or ()
+                                              if name not in blank]
+                                 if read.get("required") is not None else None,
                                  "selection": read.get("selection") or []}
     return contracts
 
@@ -7891,8 +8019,15 @@ def _checklist_ask(origin="chat", ctx=None):
             changes = _companion_module().live_changes(binding.pid)
         except Exception:                            # noqa: BLE001 - only a finding is lost
             changes = None
+        # A TOOL THAT DECLINED LEAVES ITS COUNTS AT 0 AND SAYS WHY, and that 0
+        # is not "none": which outputs are its refusals is the reply's own rule
+        # (heron_run_records.names_refusal), so the row can say what it said.
+        provides = reply.get("provides") or {}
+        declared = brain.refusal_names(folder)
         return {"ran": True, "document": reply.get("document"),
-                "provides": reply.get("provides") or {},
+                "provides": provides,
+                "refusals": [name for name in sorted(provides)
+                             if runs.names_refusal(name, declared)],
                 "entries": reply.get("providesEntries") or {},
                 "ids": reply.get("providesIds") or {}, "changes": changes,
                 "label": label}

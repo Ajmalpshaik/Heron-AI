@@ -358,9 +358,19 @@ def index_chunks(store, force=False):
     # A chunk that no longer exists leaves a vector behind, and a vector with
     # no chunk is a hit that resolves to nothing. Forgetting them here is the
     # same pass, so the two can never drift.
-    store.execute(
-        "DELETE FROM vectors WHERE kind = ? AND id NOT IN "
-        "(SELECT id FROM chunks)", (CHUNK,))
+    #
+    # LOOKED FOR FIRST, because a DELETE takes the store's write lock even when
+    # it finds nothing - and there is almost never one, while this runs at every
+    # open. That line alone made EVERY lookup wait for whoever was writing
+    # (issue #2181). Nothing below it relies on the lock, which is what makes
+    # looking first safe here and not before a table that is emptied to be
+    # filled again (heron_search.index).
+    if store.execute(
+            "SELECT 1 FROM vectors WHERE kind = ? AND id NOT IN "
+            "(SELECT id FROM chunks) LIMIT 1", (CHUNK,)).fetchone():
+        store.execute(
+            "DELETE FROM vectors WHERE kind = ? AND id NOT IN "
+            "(SELECT id FROM chunks)", (CHUNK,))
     store.db.commit()
     return embedded, skipped
 

@@ -66,7 +66,7 @@ purpose: |
         `categories` - one step answers both "all the ducts" and "all the
         ductwork". `resolvedTo` says which Revit categories the words were
         read as.
-     -> SELECT_BY_PARAMETER_VALUE (PROVEN) for a type, a Mark, or a size as
+     -> SELECT_BY_PARAMETER_VALUE (DRAFT) for a type, a Mark, or a size as
         the parameter shows it - "the 300x300 dampers" is the Size
         parameter, in the category named.
      -> SELECT_BY_CONNECTOR_SIZE (PROVEN) when the size is where it JOINS -

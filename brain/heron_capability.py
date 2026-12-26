@@ -161,17 +161,20 @@ def rebuild(store):
     that anybody ever wanted it.
     """
     ensure_tables(store)
-    seen = set()
-    for row in store.fragments():
-        name = row["capability"]
-        if not name or name in seen:
-            continue
-        seen.add(name)
+    seen = set(row["capability"] for row in store.fragments() if row["capability"])
+    # ONLY THE NEW ONES ARE WRITTEN. This runs at every open, and an INSERT OR
+    # IGNORE that adds nothing still takes the store's write lock - so every
+    # lookup waited, up to a minute, for any program that was writing, with
+    # nothing of its own to write (issue #2181).
+    known = set(row["name"] for row in store.execute(
+        "SELECT name FROM capabilities").fetchall())
+    for name in sorted(seen - known):
         store.execute(
             "INSERT OR IGNORE INTO capabilities (name, tier, note) "
             "VALUES (?, 'T1', ?)",
             (name, "provided by fragments, which are deterministic code"))
-    store.db.commit()
+    if seen - known:
+        store.db.commit()
     return len(seen)
 
 
@@ -248,14 +251,15 @@ def resolve(store, name, revit=None):
     is unchanged because no call site ever mentioned one.
     """
     rows = []
-    for row in store.fragments():
-        if row["capability"] != name:
-            continue
+    on_disk = _statuses_on_disk(store)
+    for row in store.execute("SELECT * FROM fragments WHERE capability = ? ORDER BY id",
+                             (name,)).fetchall():
+        row = dict(row)
         if revit is not None:
             supported = set((row["revit"] or "").split(","))
             if str(revit) not in supported:
                 continue
-        row["status"] = _no_better_than_disk(row["id"], row["status"])
+        row["status"] = _no_better_than_disk(row["id"], row["status"], on_disk)
         rows.append(row)
 
     if not rows:
@@ -312,7 +316,22 @@ def _version_on_disk(folder):
     return 0
 
 
-def _no_better_than_disk(fid, index_status):
+def _statuses_on_disk(store):
+    """What every card's own file says its status is, read ONCE FOR AN OPEN
+    STORE - and a store is opened for one call and closed after it.
+
+    THE LIST OF CAPABILITIES ASKED FOR EACH ONE, AND EACH ASK WALKED EVERY CARD:
+    778 walks of 778 cards, 42 seconds of a 45-second heron_capabilities on the
+    owner's PC (2026-12-26). What may RUN is not decided from this - that is
+    heron_search.may_run_unasked, which asks the disk every time (row 127).
+    """
+    held = getattr(store, "_statuses_on_disk", None)
+    if held is None:
+        held = store._statuses_on_disk = SEARCH.disk_statuses()
+    return held
+
+
+def _no_better_than_disk(fid, index_status, statuses):
     """The status to trust: the index's, never above the fragment's own file.
 
     FRAGMENT-ISSUES 5b-189. `heron_resolve` answered *"best state PROVEN"* for
@@ -327,7 +346,7 @@ def _no_better_than_disk(fid, index_status):
     the stricter of the two, or the file says nothing, the index stands -
     absence is a legitimate state for a store built from another root.
     """
-    on_disk = SEARCH.disk_status(fid)
+    on_disk = statuses.get(fid)
     if on_disk is None:
         return index_status
     if TRUST.get(on_disk, 0) < TRUST.get(index_status, 0):
