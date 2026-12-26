@@ -43,7 +43,7 @@
 //   the name READ BACK, because Revit decides what a view ends up called; a
 //   name Revit refuses (usually one already in use) is SAID, and the copy
 //   keeps the name Revit gave it. With several views copied the name is not
-//   applied - one name cannot go on two views - and RENAME_ELEMENTS is named.
+//   applied - one name cannot go on two views - and EDIT_TEXT_VALUES is named.
 //   A legend copied is told it is on no sheet yet and that a legend can sit on
 //   many sheets at once, so placing it beats copying it again. And when
 //   NOTHING is handed in and the project has no legend at all, the answer says
@@ -63,7 +63,7 @@
 //   COPIES A TEMPLATE. Template names must be unique, so Revit auto-suffixes
 //   the copy ('Mechanical Plan' becomes 'Mechanical Plan1'); the name is READ
 //   BACK, never predicted, and `newName` is NOT put on a template copy -
-//   renaming it is RENAME_ELEMENTS, a separate call after the commit, with the
+//   renaming it is EDIT_TEXT_VALUES, a separate call after the commit, with the
 //   id handed back here. What comes back is checked to be a template.
 //
 //   `duplicateOption` LEFT OUT reads "none" - no way at all - so views handed
@@ -206,7 +206,7 @@ else
     else if (wantedName.Length > 0 && newViewIds.Count > 1)
     {
         findings.Add(string.Format("{0} views were copied and one name cannot go on all of them, so '{1}' was "
-            + "not applied - RENAME_ELEMENTS names them, with the ids handed back", newViewIds.Count, wantedName));
+            + "not applied - EDIT_TEXT_VALUES, field Name, names them, with the ids handed back", newViewIds.Count, wantedName));
     }
 
     foreach (var madeId in newViewIds)
@@ -258,7 +258,7 @@ foreach (var source in templatesToCopy)
 
         findings.Add(string.Format("The template '{0}' was copied. Revit named the copy '{1}' (id {2}) - template "
             + "names must be unique, so it adds a suffix of its own. THE COPY IS NOT RENAMED HERE: its final name "
-            + "is settled once this transaction commits, so renaming it is a SEPARATE call to RENAME_ELEMENTS, "
+            + "is settled once this transaction commits, so renaming it is a SEPARATE call to EDIT_TEXT_VALUES, field Name, "
             + "after the commit, using that id", source.Name,
             string.IsNullOrEmpty(called) ? "(name not readable yet)" : called, copyId));
 
