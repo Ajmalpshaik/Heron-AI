@@ -15,6 +15,8 @@ risk: MODIFY
 
 # VERSION 2 (2026-12-26) - With `detach`, a wall with nothing attached at that
 # end is named and not counted; version 1 counted it as detached (row 5b-2341).
+# A wall is freed of everything at that end or of nothing: when Revit refuses
+# one of two targets, the first is put back.
 
 # WHY IT IS BUILT THIS WAY - comments, not `purpose`, because `purpose` is
 # searched and long text pulls other sentences here.

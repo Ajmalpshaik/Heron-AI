@@ -103,7 +103,8 @@
 //   Heights are read as `ProjectElevation`. `Elevation` follows each level
 //   type's Elevation Base, so between a level measured from the Project Base
 //   Point and one from the Survey Point the difference was not the real one,
-//   and the element moved while the read-back said it had not.
+//   and the element moved while the read-back said it had not. The heights in
+//   `columnReport` alone are given as Revit shows them, to match its levels.
 
 var moved = 0;
 var alreadyThere = 0;
@@ -191,6 +192,15 @@ else
         if (id == null || id == ElementId.InvalidElementId) return 0;
         var level = doc.GetElement(id) as Level;
         return level == null ? 0 : level.ProjectElevation;
+    };
+
+    // For words only, never for a sum that is written: the elevation Revit shows
+    // beside the level, which follows its type's Elevation Base.
+    Func<ElementId, double> shownElevationOf = id =>
+    {
+        if (id == null || id == ElementId.InvalidElementId) return 0;
+        var level = doc.GetElement(id) as Level;
+        return level == null ? 0 : level.Elevation;
     };
 
     // VERSION 4 (row 5b-342): what the element really carries, read off its
@@ -531,8 +541,8 @@ else
             say(string.Format("base {0} to {1}, top {2} to {3}; base {4:F0} mm and top {5:F0} mm {6}",
                 levelName(wasBaseLevel), levelName(columnBase.AsElementId()),
                 levelName(wasTopLevel), levelName(columnTop.AsElementId()),
-                (elevationOf(columnBase.AsElementId()) + baseOffsetParameter.AsDouble()) * 304.8,
-                (elevationOf(columnTop.AsElementId()) + topOffsetParameter.AsDouble()) * 304.8,
+                (shownElevationOf(columnBase.AsElementId()) + baseOffsetParameter.AsDouble()) * 304.8,
+                (shownElevationOf(columnTop.AsElementId()) + topOffsetParameter.AsDouble()) * 304.8,
                 heightChanged.Contains(element.Id) ? "- AND IT MOVED, see heightChanged" : "where they were"));
             continue;
         }

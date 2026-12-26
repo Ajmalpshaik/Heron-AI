@@ -37,7 +37,8 @@ if hasattr(sys.stdout, "reconfigure"):
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # A second folder of the same shape may be named, to see these checks fail on
 # older code:  python tests/test_building_tools_say_why.py <folder>
-FRAGMENTS = os.path.join(sys.argv[1] if len(sys.argv) > 1 else ROOT, "brain", "fragments")
+BASE = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else ROOT
+FRAGMENTS = os.path.join(BASE, "brain", "fragments")
 
 failures = []
 passes = [0]
@@ -80,7 +81,9 @@ RULES = {
     "offset-part-faces": (2, ["ex.Message"], [], []),
     "paint-faces": (2, ["ex.Message", "IsPainted"], [], []),
     "disallow-join": (2, ["knownEnd", "refusedWhy"], [], ["refusedWhy"]),
-    "attach-walls": (2, ["RemoveAttachment(id, location)"], ["RemoveAttachment(id)"], []),
+    "attach-walls": (2, ["RemoveAttachment(id, location); attempt.Commit();",
+                         "attempt.RollBack(); throw;", "Nothing was taken off this wall"],
+                     ["RemoveAttachment(id)"], []),
     "create-property-line": (3, [], [], []),
     "set-railing-type": (4, ["new SubTransaction(doc)", "attempt.RollBack()", "attempt.Commit()"],
                          ["Anything set before the refusal"], []),
@@ -94,7 +97,10 @@ RULES = {
                                 "doc.GetElement(replacedBy)", "if (!element.IsValidObject) { alreadyGone++; continue; }"],
                             ["if (element.GetTypeId() == wantedTypeId) changed++;"], []),
     "set-element-level": (5, ["BuiltInParameter.LEVEL_PARAM", "FLOOR_HEIGHTABOVELEVEL_PARAM",
-                              ".ProjectElevation", "refusedWhy"], ["evel.Elevation"], ["refusedWhy"]),
+                              ".ProjectElevation", "refusedWhy",
+                              "(shownElevationOf(columnBase.AsElementId())",
+                              "(shownElevationOf(columnTop.AsElementId())"],
+                          ["newLevel.Elevation", "oldLevel.Elevation", "newTop.Elevation"], ["refusedWhy"]),
     "place-hosted-family": (6, ["the wall there is CURVED"], [], []),
     "flip-elements": (5, ["nothingAsked", "NOTHING WAS CHANGED"], [], ["problem"]),
     "mirror-elements": (2, ["notMirrored.Add(", "notChecked.Add("], ["mirrored = ids.Count"],
@@ -121,6 +127,21 @@ for name in sorted(RULES):
     check("version %d (" % version in read(name, "tests", "cases.yaml").lower(),
           "%s: tests/cases.yaml has version %d's case" % (name, version))
 
+print("no card is still called proven on the proof of older code")
+sys.path.insert(0, os.path.join(ROOT, "brain"))
+import heron_fragment  # noqa: E402
+
+for name in sorted(RULES):
+    # The folder's own root: a fingerprint takes in the file's path below it.
+    frag = heron_fragment.load(os.path.join(FRAGMENTS, name), root=BASE)
+    stale = frag.proof_is_stale()
+    check(frag.status != "PROVEN" or not stale,
+          "%s is %s and its proof is of %s code" % (name, frag.status, "older" if stale else "this"))
+
+print("set-element-level: the elevation Revit shows is for words, never for a sum")
+check(code("set-element-level").count("level.Elevation") == 1,
+      "Level.Elevation is read once, in shownElevationOf")
+
 print("flip-elements: hand and facing may be left out")
 for needed in ("flipHand", "flipFacing"):
     block = card("flip-elements").partition("- name: %s\n" % needed)[2].partition("- name:")[0]
@@ -142,10 +163,15 @@ if pattern:
             ("S 12.5 W", ("S", "12.5", None, None, "W")),
             ("N45-30-15E", ("N", "45", "30", "15", "E")),
             ("N45\u00b030'15\"E", ("N", "45", "30", "15", "E")),
-            ("N 45 30 15 E", ("N", "45", "30", "15", "E"))):
+            ("N 45 30 15 E", ("N", "45", "30", "15", "E")),
+            ("N45d30m15sE", ("N", "45", "30", "15", "E")),
+            # Read before the fix whatever the mark says, so read still.
+            ("N45\"E", ("N", "45", None, None, "E")),
+            ("N45-30\"E", ("N", "45", "30", None, "E"))):
         got = bearing.match(typed)
         check(got is not None and got.groups() == parts, "%s is read as %s" % (typed, parts))
-    for typed in ("N45'E", "45E", "N45X", "E45N"):
+    for typed in ("N45d30'15'E", "N45d30'15mE", "N45d30'15dE", "N45d30dE",
+                  "N45'E", "45E", "N45X", "E45N"):
         check(bearing.match(typed) is None, "%s is refused" % typed)
 
 print("")

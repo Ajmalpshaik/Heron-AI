@@ -187,7 +187,8 @@ contract:
       type: string
     - name: columnReport
       # Version 3. Column by column, " | " between them: each end's level
-      # before and after with the base and top heights it holds, or why the
+      # before and after with the base and top heights it holds - counted the
+      # way Revit shows each level's own elevation - or why the
       # column was left - an end attached to a roof, floor or beam, a level
       # Revit holds read-only, a top with no level. Empty with no column. It
       # describes what `moved` and `refused` count (D-52).

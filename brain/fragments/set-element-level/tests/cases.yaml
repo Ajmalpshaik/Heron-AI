@@ -156,6 +156,13 @@ negative:
       Level only for the family. An id in `refused` with no sentence is the failure. NOT
       RUN
 
+  - given: >
+      VERSION 5 (issue #2186) - a column between two levels whose type is measured from
+      the Survey Point, in a project whose Survey Point is not at the internal origin
+    expect: >
+      the column where it was, and the base and top in `columnReport` equal to the
+      elevation Revit shows for each level plus its offset. NOT RUN
+
 second_route:
   - A spot elevation on the element before and after; and a schedule grouped by Level for the data side
   - >

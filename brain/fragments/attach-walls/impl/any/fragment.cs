@@ -68,10 +68,25 @@ if (refusal == null)
                         + (location == AttachmentLocation.Top ? "top" : "base") + ", so there was nothing to take off.");
                     continue;
                 }
-                foreach (var id in held) wall.RemoveAttachment(id, location);
+                // All of them or none: with two targets at one end, a refusal of
+                // the second left the first taken off and unsaid.
+                using (var attempt = new SubTransaction(doc))
+                {
+                    attempt.Start();
+                    try
+                    {
+                        foreach (var id in held) wall.RemoveAttachment(id, location);
+                        attempt.Commit();
+                    }
+                    catch (Exception)
+                    {
+                        if (attempt.HasStarted() && !attempt.HasEnded()) attempt.RollBack();
+                        throw;
+                    }
+                }
                 tried.Add(Tuple.Create(wall, ElementId.InvalidElementId));
             }
-            catch (Exception ex) { lines.Add("wall " + wall.Id + ": Revit refused - " + ex.Message); }
+            catch (Exception ex) { lines.Add("wall " + wall.Id + ": Revit refused - " + ex.Message.Trim().TrimEnd('.') + ". Nothing was taken off this wall."); }
             continue;
         }
 

@@ -38,7 +38,9 @@
 // VERSION 3 (row 5b-2341) - N45d30'E AND N45dE ARE BEARINGS. The mark after the
 // last figure was allowed only for seconds, so a bearing with minutes and no
 // seconds, the usual way to write one, was refused. The mark must be the one
-// that figure takes: N45'E is still refused, never read as 45 degrees.
+// that figure takes: N45'E is still refused, never read as 45 degrees, and so is
+// N45d30'15'E, a minute mark on the seconds. The seconds mark is read after any
+// figure, as version 2 read it.
 //
 // `absent: none` arrives as the text "none" when left out (FRAGMENT-ISSUES row
 // 5b-1432). AN ElementId IS NEVER READ AS A NUMBER.
@@ -75,7 +77,7 @@ Func<string, XYZ> point = s =>
 };
 // A bearing to radians clockwise from north, 0 to 2*PI; null when unreadable.
 var quadrant = new System.Text.RegularExpressions.Regex(
-    "^([NS])\\s*(\\d+(?:\\.\\d+)?)(?:\\s*[d\\u00B0\\-:\\s]\\s*(\\d+(?:\\.\\d+)?))?(?:\\s*['m\\-:\\s]\\s*(\\d+(?:\\.\\d+)?))?\\s*(?:[\"s]|(?(3)['m]|[d\\u00B0]))?\\s*([EW])$",
+    "^([NS])\\s*(\\d+(?:\\.\\d+)?)(?:\\s*[d\\u00B0\\-:\\s]\\s*(\\d+(?:\\.\\d+)?))?(?:\\s*['m\\-:\\s]\\s*(\\d+(?:\\.\\d+)?))?\\s*(?:[\"s]|(?(4)(?!)|(?(3)['m]|[d\\u00B0])))?\\s*([EW])$",
     System.Text.RegularExpressions.RegexOptions.IgnoreCase);
 Func<string, double?> bearing = s =>
 {
