@@ -48,6 +48,10 @@ WHAT IT HOLDS
   5. CREATE_FAMILY_FREEFORM_SOLID, whose loop reader makes Revit's own curves
      and so cannot be run here, has its rule run: on an arc in a loop, on a
      path's arc lying any way in space, and on what counts as no area.
+  7. CREATE_FAMILY_FORMS (a loop and a path) and the filled region card say it
+     when they take a last corner onto the first, with the distance, in the
+     answer and in a refusal (row 5b-2360). An end already there, or far off,
+     says nothing.
 
 WHAT IT CANNOT SAY: whether Revit takes the shape. NOT RUN in any Revit.
 """
@@ -144,6 +148,70 @@ CLOSINGS = [
     ("an end half a millimetre off is taken there, and that is said", "0.5, 0", "1/0,0",
      "0.5 mm from the first corner - too near for a side between them"),
 ]
+
+
+TAKEN = "0.5 mm from the first corner - too near for a side between them"
+# The cards whose own readers are run on a last corner: (folder, readers).
+ENDS_IN = [("create-family-forms", ("loopOf", "pathOf")), (FILLED, ("loopOf",))]
+# (reader, name, text, accepted?, how many pieces, words that must be said or None)
+ENDS = [
+    ("loopOf", "a last corner half a millimetre off", "0,0; 100,0; 100,50; 0,50; 0.5,0", True, 4, TAKEN),
+    ("loopOf", "an arc that ends half a millimetre off", "0,0; 100,0; arc 50,50 0.5,0", True, 2, TAKEN),
+    ("loopOf", "a last corner on the first", "0,0; 100,0; 100,50; 0,50; 0,0", True, 4, None),
+    ("loopOf", "a last corner 0.1 mm off, one point to Revit", "0,0; 100,0; 100,50; 0,50; 0.1,0", True, 4, None),
+    ("loopOf", "a last corner far off", "0,0; 100,0; 100,50; 0,50", True, 4, None),
+    ("loopOf", "a loop left with two sides by it", "0,0; 100,0; 0.5,0", False, 0, TAKEN),
+    ("pathOf", "a path that ends half a millimetre off its start", "0,0; 100,0; 100,50; 0.5,0", True, 3, TAKEN),
+    ("pathOf", "a path that ends far off stays open", "0,0; 100,0; 100,50; 0,50", True, 3, None),
+]
+
+
+def ends_program(blocks, readers):
+    """The card's readers run on ENDS. A card that keeps no list of the ends it
+    moved answers with empty words, so older code FAILS here and does not break."""
+    kept = "movedEnds" in blocks[-1]
+    said = 'string.Join(" ", movedEnds)' if kept else '""'
+    lines = ["using System;", "using System.Collections.Generic;", "using System.Linq;",
+             "var shortest = %s; var vertex = %s;" % (REGION.SHORTEST, REGION.VERTEX)]
+    lines.extend(blocks)
+    for index, (reader, _, text, _, _, _) in enumerate(ENDS):
+        if reader in readers:
+            lines.append("{ problems.Clear(); %s var got = %s(%s, \"It\"); var last = got == null ? null : got[got.Count - 1]; "
+                         "Console.WriteLine(\"END|%d|\" + (got == null ? \"0|\" : got.Count + \"|\" + last[5] + \",\" + last[6]) "
+                         "+ \"|\" + string.Join(\" \", problems) + %s); }"
+                         % ("movedEnds.Clear();" if kept else "", reader, REGION.quoted(text), index, said))
+    return "\n".join(lines) + "\n"
+
+
+def ends():
+    """7. A last corner taken to the first is said. False when it could not run."""
+    for folder, readers in ENDS_IN:
+        text = REGION.read(os.path.join(FRAGMENTS, folder, "impl", "any", "fragment.cs"))
+        out, why = REGION.run(ends_program(REGION.marked(text), readers))
+        if out is None:
+            print("NOT RUN - %s." % why)
+            return False
+        if out and out[0] == "BUILD-FAILED":
+            check(False, "7. %s: the marked text compiles and runs on its own" % folder)
+            for line in out[1:]:
+                print("        " + line)
+            continue
+        answers = {}
+        for line in out:
+            parts = line.split("|", 4)
+            if len(parts) == 5 and parts[0] == "END":
+                answers[int(parts[1])] = parts[2:]
+        for index, (reader, name, _, accepted, pieces, words) in enumerate(ENDS):
+            if reader not in readers:
+                continue
+            count, last, said = answers.get(index, ["none", "", "NO ANSWER"])
+            right = count == str(pieces) and ("from the first corner" not in said if words is None else words in said)
+            if accepted and words is not None:
+                right = right and last == "0,0"
+            check(right, "7. %s: %s - %s%s" % (folder, name, "said" if words else "nothing said",
+                  "" if right else " - but got %r" % ([count, last, said],)))
+        check("if (movedEnds.Count > 0) findings.Add(" in text, "7. %s: and it reaches the answer" % folder)
+    return True
 
 
 def freeform_program(blocks):
@@ -243,6 +311,9 @@ def main():
           and free.count(" + closed);") == 4 and "movedEnds.Add(label + \":\" + closed);" in free,
           "6. %s: a loop's end taken to its first corner is said, in the answer and in a refusal" % FREEFORM)
 
+    if not failures and not ends():
+        print("NOT RUN is not a pass (tests/README.md).")
+        return 3
     if not failures and not freeform(free_blocks):
         print("NOT RUN is not a pass (tests/README.md).")
         return 3
