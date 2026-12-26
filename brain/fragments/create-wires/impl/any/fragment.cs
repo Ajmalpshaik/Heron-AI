@@ -109,7 +109,7 @@ foreach (var candidate in new FilteredElementCollector(doc).OfClass(typeof(WireT
 string refusal = pointProblem;
 if (refusal != null) { }
 else if (!styleKnown)
-    refusal = "\"" + wiringStyle.Trim() + "\" is not a wiring style - it is arc or chamfer - so NO WIRE WAS DRAWN.";
+    refusal = "\"" + wiringStyle.Trim() + "\" is not a wiring style - it is arc or chamfer (straight is chamfer) - so NO WIRE WAS DRAWN.";
 else if (view == null || (view.ViewType != ViewType.FloorPlan && view.ViewType != ViewType.CeilingPlan))
     refusal = "A wire is drawn in one floor plan or reflected ceiling plan, and "
         + (view == null ? "no view was given" : "\"" + view.Name + "\" is neither")

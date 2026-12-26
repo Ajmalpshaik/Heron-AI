@@ -74,8 +74,8 @@ contract:
       source: request
       optional: true
       absent: ""
-    # "arc" or "chamfer"; an EMPTY value means arc. Any other word is refused
-    # and no wire is drawn (version 2).
+    # "arc" or "chamfer"; an EMPTY value means arc and "straight" means chamfer.
+    # Any other word is refused and no wire is drawn (version 2).
     - name: wiringStyle
       type: string
       source: request
