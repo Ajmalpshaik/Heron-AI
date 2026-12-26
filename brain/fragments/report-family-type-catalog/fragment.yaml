@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-FAM-012
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,9 +9,14 @@ semantic-identity: "write this family's types as a type catalog - the .txt besid
 kind: action
 domain: revit.families
 capability: REPORT_FAMILY_TYPE_CATALOG
-version: 2
+version: 3
 source: OFFICIAL
 risk: READ
+
+# VERSION 3 (2026-12-26) - A FINDING SHOWED THE NUMBER OF ONE OF HERON'S OWN
+# CHECKS. It now says in words that how Revit reads a Yes/No or a whole number
+# back has not been checked. The catalog text is unchanged. FRAGMENT-ISSUES
+# row 5b-2340, issue #2122.
 
 # VERSION 2 (2026-11-20) - A FAMILY NEVER SAVED IS NAMED BY ITS TITLE, and
 # back to DRAFT. FRAGMENT-ISSUES row 5b-304: on six new, never-saved families
@@ -72,6 +77,12 @@ contract:
       type: bool
     - name: findings
       type: IList<string>
+
+proof-held: >
+  the proof below is version 2's and is kept as the record. Version 3 changed
+  one sentence of `findings` in the C#, and nothing it reads. It is DRAFT until
+  version 2's cases are run again in Revit on version 3 - FRAGMENT-ISSUES row
+  5b-2340, issue #2122 (D-30).
 
 proof:
   date: '2026-11-26'
