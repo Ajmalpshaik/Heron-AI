@@ -82,6 +82,13 @@ namespace Heron.Revit.Addin
             internal string Asking { get; private set; }
 
             /// <summary>
+            /// The first run's list was read BEFORE its commit - a trial that
+            /// was never committed - so the second is compared before its own
+            /// too, whatever it has deleted by then (HeronTrial.ComparedFirst).
+            /// </summary>
+            internal bool BeforeCommit { get; set; }
+
+            /// <summary>
             /// The second run was compared with what was shown BEFORE its
             /// commit (TrialGate, row 5b-2354), so it is not compared again
             /// after it, where a rollback may bring nothing back.
@@ -133,6 +140,7 @@ namespace Heron.Revit.Addin
                                          HeronChangeReport.Described described,
                                          ReadFootprint before, TransactionGroup group,
                                          HeronRollbackWitness.Watch watch, bool mayNotUndo,
+                                         bool beforeCommit,
                                          ref ConfirmedDelete confirmed, out bool again,
                                          out int unasked, out List<ElementId> ahead)
         {
@@ -183,9 +191,9 @@ namespace Heron.Revit.Addin
                 var after = RollBackAndCheck(group, target, watch);
                 HeronApplication.Log("Delete box: the second run of '" + RevitDispatcher.Clean(name)
                     + "' would delete " + how.Now + " elements, not the " + how.Shown
-                    + " shown - nothing deleted.");
+                    + " shown - taken back" + (after.Held ? ", nothing deleted." : ", and that did not hold."));
                 return confirmed.OnReply(Json.Error("delete_set_changed",
-                    HeronDeleteQuestion.SetChanged(name, how, after.Account())));
+                    HeronDeleteQuestion.SetChanged(name, how, after.Account(), after.Held)));
             }
 
             if (now.Count == 0)
@@ -199,7 +207,7 @@ namespace Heron.Revit.Addin
                 if (footprint.Placed >= before.Placed && footprint.Types >= before.Types) return null;
                 var unmeasured = RollBackAndCheck(group, target, watch);
                 return Json.Error("delete_not_measured",
-                    HeronDeleteQuestion.NotMeasured(name, unmeasured.Account()));
+                    HeronDeleteQuestion.NotMeasured(name, unmeasured.Account(), unmeasured.Held));
             }
 
             var going = changed.DeletedIds.ToList();
@@ -213,7 +221,7 @@ namespace Heron.Revit.Addin
             if (sendsOut)
             {
                 return Json.Error("delete_in_publish",
-                    HeronDeleteQuestion.InPublish(name, measured.Account()));
+                    HeronDeleteQuestion.InPublish(name, measured.Account(), measured.Held));
             }
 
             // EVERY ONE OF THEM BACK, or none of them is shown: a box listing
@@ -229,9 +237,10 @@ namespace Heron.Revit.Addin
             var refused = AskToDelete(app, target, name, request, going, changed.Added.Count,
                                       changed.ModifiedUnknown ? HeronDeleteQuestion.NotCounted
                                           : changed.Changed.Count,
-                                      measured, madeAgain, mayNotUndo,
+                                      measured, madeAgain, mayNotUndo, !beforeCommit,
                                       out confirmed);
             if (confirmed == null) return refused;
+            confirmed.BeforeCommit = beforeCommit;
             again = true;
             return null;
         }
@@ -257,7 +266,7 @@ namespace Heron.Revit.Addin
                                           string request, IList<ElementId> going, int added,
                                           int altered, HeronRollbackWitness.Outcome measured,
                                           ICollection<string> madeAgain, bool mayNotUndo,
-                                          out ConfirmedDelete confirmed)
+                                          bool comparedAfter, out ConfirmedDelete confirmed)
         {
             confirmed = null;
             var shown = RevitDispatcher.Clean(name);
@@ -355,7 +364,7 @@ namespace Heron.Revit.Addin
                     CommonButtons = TaskDialogCommonButtons.None,
                 };
                 box.AddCommandLink(TaskDialogCommandLinkId.CommandLink1,
-                    HeronDeleteQuestion.DeleteLink, HeronDeleteQuestion.DeleteNote(shown, mayNotUndo));
+                    HeronDeleteQuestion.DeleteLink, HeronDeleteQuestion.DeleteNote(shown, mayNotUndo, comparedAfter));
                 box.AddCommandLink(TaskDialogCommandLinkId.CommandLink2,
                     HeronDeleteQuestion.DontDeleteLink, HeronDeleteQuestion.DontDeleteNote);
 
@@ -692,15 +701,20 @@ namespace Heron.Revit.Addin
         /// word", which blamed the chat for Revit's own work. It now says whose
         /// count it is and that the card's own reply says what it deleted.
         /// Counting only real deletions is row 5b-2158's fix, still owed.
+        ///
+        /// AND WHAT THEY WERE, since issue #2175 - `went`, HeronChangeReport's
+        /// DeletedSays. Kept apart as `deletedNamed` too, for a chat side that
+        /// wants it alone.
         /// </summary>
-        private static string WithDeleteUnasked(string answer, int deleted, bool mayNotUndo)
+        private static string WithDeleteUnasked(string answer, int deleted, string went, bool mayNotUndo)
         {
             if (string.IsNullOrEmpty(answer) || !answer.EndsWith("}", StringComparison.Ordinal))
                 return answer;
 
             var said = "Revit did not ask before deleting: Ask to Delete is off in Heron's Settings. "
                      + "Revit counted " + deleted + " element" + (deleted == 1 ? "" : "s")
-                     + " deleted while it made this change. That is Revit's own count, not a list of what"
+                     + " deleted while it made this change. " + (string.IsNullOrEmpty(went) ? "" : went + " ")
+                     + "That is Revit's own count, not a list of what"
                      + " the chat asked to delete: Revit can also remove and rebuild elements by itself as it"
                      + " regenerates - a schedule on a sheet, sketch dimensions - and those are counted too."
                      + " The tool's own reply says what it changed. " + (mayNotUndo
@@ -710,6 +724,7 @@ namespace Heron.Revit.Addin
                  + "," + Json.Bool("deleteAsked", false)
                  + "," + Json.Num("deletedUnasked", deleted)
                  + "," + Json.Str("deleteSkipped", AskSkippedBySwitch)
+                 + (string.IsNullOrEmpty(went) ? "" : "," + Json.Str("deletedNamed", went))
                  + "," + Json.Str("deleteAsking", said) + "}";
         }
 

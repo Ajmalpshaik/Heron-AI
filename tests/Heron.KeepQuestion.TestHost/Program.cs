@@ -517,6 +517,10 @@ namespace Heron.KeepQuestion.TestHost
                   && later.Contains("while it finishes") && later.Contains("stays deleted")
                   && later.Contains("the reply names it") && later.Contains("Ctrl+Z may NOT"),
                   "for a view, a type or a family it promises only what is true: \"" + later + "\"");
+            var after = HeronDeleteQuestion.DeleteNote("delete-elements", true, true);
+            Check(!after.Contains("stopped before anything goes") && after.Contains("Ctrl+Z may NOT")
+                  && after.Contains("Heron takes it back, but Revit may not bring everything back"),
+                  "and when the list was read only after the change was made, not even that: \"" + after + "\"");
             Check(HeronDeleteQuestion.DontDeleteNote.Contains("Nothing is deleted"),
                   "Don't delete says nothing is deleted");
 
@@ -614,6 +618,29 @@ namespace Heron.KeepQuestion.TestHost
                   "a second run that deletes nothing differs from one that deleted");
             Check(HeronDeleteQuestion.SetChanged("delete-elements", more, "R.").Contains("NOTHING WAS DELETED"),
                   "and the refusal says nothing was deleted");
+
+            // A ROLLBACK THAT DID NOT HOLD: the account after these says so, and
+            // until 2026-12-26 the sentence before it said nothing was deleted.
+            const string left = "Revit did NOT confirm the rollback.";
+            foreach (var pair in new[]
+            {
+                new[] { HeronDeleteQuestion.SetChanged("x", more, left, false), "NOTHING WAS DELETED" },
+                new[] { HeronDeleteQuestion.SetChanged("x", more, left, false), "rolled back too" },
+                new[] { HeronDeleteQuestion.NotMeasured("x", left, false), "NOTHING WAS KEPT" },
+                new[] { HeronDeleteQuestion.NotMeasured("x", left, false), "Nothing is deleted" },
+                new[] { HeronDeleteQuestion.InPublish("x", left, false), "NOTHING WAS KEPT" },
+                new[] { HeronDeleteQuestion.LinkDeleted("x", 1, left, false), "was rolled back" },
+            })
+            {
+                Check(!pair[0].Contains(pair[1]) && pair[0].Contains(HeronDeleteQuestion.TakenBackInDoubt)
+                      && pair[0].Contains(left),
+                      "a refusal whose rollback did not hold never says \"" + pair[1] + "\"");
+            }
+            Check(HeronDeleteQuestion.NotMeasured("x", "R.").Contains("NOTHING WAS KEPT")
+                  && HeronDeleteQuestion.InPublish("x", "R.").Contains("NOTHING WAS KEPT")
+                  && HeronDeleteQuestion.LinkDeleted("x", 2, "R.").Contains("2 Revit link types or placements")
+                  && HeronDeleteQuestion.LinkDeleted("x", 2, "R.").Contains("The change was rolled back."),
+                  "and one that held reads as it did");
 
             Console.WriteLine();
             Console.WriteLine("15. no answer in time deletes nothing, and the chat is told what was chosen");

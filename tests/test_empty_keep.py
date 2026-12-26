@@ -78,7 +78,7 @@ def wiring():
           and "answered == null && !keptNothing ? HeronReadBack.DryRun" in run,
           "and it is not passed off as a dry run's read-back")
     # The argument after `described` is row 5b-1594's outsideTheGroup (2026-11-20).
-    check(re.search(r"WithVerdict\([^;]*keptNothing,\s*described\s*(,\s*\w+\s*)?\)", run)
+    check(re.search(r"WithVerdict\([^;]*keptNothing,\s*described\s*(,\s*\w+\s*)*\)", run)
           is not None,
           "the verdict is told")
     verdict = NOTE.body_of(code, "string WithVerdict(")

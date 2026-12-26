@@ -807,12 +807,18 @@ def after_save(pin, reply):
     return reply, lines
 
 
-# THE ADD-IN'S SENTENCE FOR A KEPT CHANGE BESIDE A SAVE - RevitFragmentSave.cs,
-# ChangeState(true), word for word. tests/test_save_after_group.py reads it out
-# of that file, so the two cannot drift apart unnoticed.
+# THE ADD-IN'S SENTENCE FOR A KEPT CHANGE BESIDE A SAVE - HeronTrial.cs,
+# After.Itself(), word for word, which says it only of a run Revit counted a
+# change in. An add-in from before 2026-12-26 said it of every kept run
+# (RevitFragmentSave.cs, ChangeState). tests/test_save_after_group.py reads it
+# out of that file, so the two cannot drift apart unnoticed.
 KEPT_CHANGE_SENTENCE = "The change itself was kept - one Ctrl+Z in Revit undoes it."
 NO_UNDO_SENTENCE = ("Nothing in the model changed in this run, so there is nothing to undo - "
                     "do not press Ctrl+Z for it.")
+# And the add-in's when Revit's own report of the run did not reach it: the door
+# may still know that nothing was done, and then it is not left beside that.
+NOT_TOLD_SENTENCE = ("Revit did not tell Heron whether this run changed anything in the model, so "
+                     "look at Revit's Undo list before you press Ctrl+Z.")
 
 
 def no_undo_after_empty_keep(word, lines):
@@ -829,13 +835,16 @@ def no_undo_after_empty_keep(word, lines):
     """
     if word not in ("NOTHING CHANGED", "REFUSED"):
         return lines
-    return [line.replace(KEPT_CHANGE_SENTENCE, NO_UNDO_SENTENCE) for line in lines]
+    return [line.replace(KEPT_CHANGE_SENTENCE, NO_UNDO_SENTENCE)
+                .replace(NOT_TOLD_SENTENCE, NO_UNDO_SENTENCE) for line in lines]
 
 
 # WHAT ELSE A SAVE'S LINE SAYS OF CTRL+Z, each with what it becomes when the
-# reply does not show the run on Revit's undo list. All three are the
-# add-in's (RevitFragmentSave.cs: ChangeState, SaveNow, SaveAs), word for word,
-# and tests/test_save_after_group.py reads them out of that file.
+# reply does not show the run on Revit's undo list. The first and the last are
+# the add-in's (HeronTrial.cs, After), word for word, and
+# tests/test_save_after_group.py reads them out of that file. The one between
+# is what an add-in from before 2026-12-26 sends, and stays for as long as one
+# may be installed.
 NOT_SHOWN_TO_UNDO = (
     (KEPT_CHANGE_SENTENCE,
      "The change itself was kept, but this reply does not show anything of it on Revit's undo "

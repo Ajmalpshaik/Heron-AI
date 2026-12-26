@@ -102,6 +102,26 @@ namespace Heron.Bridge
             return sb.Append(']').ToString();
         }
 
+        /// <summary>
+        /// A key not used yet in the object being written, for two things that
+        /// print the same - two levels, two elements of one name. The first keeps
+        /// its key; the next is told by its id when it has one, else numbered.
+        /// Until 2026-12-26 the second was left out without a word, so a table
+        /// was one row short (row 5b-2344).
+        /// </summary>
+        /// <param name="taken">The keys written so far; the answer is added to it.</param>
+        /// <param name="id">What tells it apart, or null.</param>
+        public static string FreshKey(ICollection<string> taken, string key, string id)
+        {
+            var fresh = key ?? "";
+            if (taken.Contains(fresh) && !string.IsNullOrEmpty(id)) fresh = key + " [id " + id + "]";
+            var basis = fresh;
+            for (var n = 2; taken.Contains(fresh); n++)
+                fresh = basis + " (" + n.ToString(CultureInfo.InvariantCulture) + ")";
+            taken.Add(fresh);
+            return fresh;
+        }
+
         /// <summary>A success response carrying zero or more fields.</summary>
         public static string Ok(params string[] fields)
         {

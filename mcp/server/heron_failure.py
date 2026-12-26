@@ -88,6 +88,9 @@ class Failure(object):
         self.elements_counted = None
         self.outside_stands = None
         self.ran_outside = None
+        # `refusedByRevit`: Revit itself would not take the change (issue
+        # #2188). None from an add-in that does not say.
+        self.refused_by_revit = None
 
     @property
     def may_retry(self):
@@ -468,7 +471,8 @@ _KNOWN = {
                           "picture"),
     "bad_ids":           (REFUSED, FIX_FIRST, "the element ids could not be read"),
     "no_such_elements":  (REFUSED, FIX_FIRST,
-                          "some of those ids name no placed element in the model in front"),
+                          "none of those ids names a placed element in the model in front - "
+                          "or, with an older Heron in Revit, at least one of them does not"),
     "nothing_to_frame":  (REFUSED, FIX_FIRST,
                           "none of those elements has an extent to frame that is not a datum "
                           "or a link (or, in 3D, annotation)"),
@@ -806,6 +810,12 @@ def _beside(failure, reply):
         failure.outside_stands = True
     if reply.get("ranOutsideTheModel") is True:
         failure.ran_outside = True
+    # ISSUE #2188: `operation_failed` is what a crash in Heron answers as well,
+    # so the reason said "the operation threw" of a change Revit had refused.
+    # The outcome and the next step are the code's own, as before.
+    if reply.get("refusedByRevit") is True:
+        failure.refused_by_revit = True
+        failure.reason = "Revit itself would not keep the change; it is not a fault in Heron"
     return failure
 
 

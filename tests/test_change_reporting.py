@@ -173,6 +173,12 @@ def main():
           "conditional; rewording it for the setup-steps case put the "
           "unconditional promise straight back, half an hour later")
 
+    check(re.search(r"var undoRule = outsideTheGroup == null \? UndoRule\s*: HeronTrial\.UndoRuleOutside\("
+                    r"changed != null && changed\.Witnessed,", fragment) is not None
+          and fragment.count("+ undoRule;") == 2 and "+ UndoRule;" not in fragment,
+          "and an export, a save or a sync never gets that rule - 'anything was written' is true "
+          "of a file, and no undo step holds one: both sentences read HeronTrial.UndoRuleOutside")
+
     check("THE COUNTS ABOVE ARE WHAT THIS FRAGMENT DID" in fragment
           and "do not by themselves" in fragment,
           "and it does not conclude the model is UNTOUCHED from counts of "
@@ -254,7 +260,7 @@ def main():
     # 5b-407. THE SHORT FORM IS THE ADD-IN'S, AND ONLY FOR A KEPT CHANGE.
     # ------------------------------------------------------------------
     check('Json.Str("verdictShort", brief)' in fragment
-          and re.search(r'brief\s*=\s*"\'"\s*\+\s*name\s*\+\s*"\' was KEPT\. "\s*\+\s*UndoRule;',
+          and re.search(r'brief\s*=\s*"\'"\s*\+\s*name\s*\+\s*"\' was KEPT\. "\s*\+\s*undoRule;',
                         fragment) is not None,
           "the add-in writes the one-sentence form itself, from the same undo rule "
           "as the paragraph - the server only chooses between the two")
