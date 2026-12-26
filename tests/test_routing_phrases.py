@@ -543,16 +543,53 @@ OWN = [
 # value, it is the SELECTION. On 2026-12-26 "delete all the walls in the model"
 # was declared on DELETE_ELEMENTS for an hour, on a branch: with five ducts
 # selected it would have deleted the five ducts, and no value was missing to stop
-# it. So: a card above the write line that can run with nothing typed declares no
+# it. So: a card above ANALYZE that can run with nothing typed declares no
 # sentence that names a scope, unless it is on this list with the reason.
 #
-# WHAT IT DOES NOT HOLD. It reads the words below and nothing cleverer. A value
-# the card would fill by itself ("using the switchboard template") is not caught,
-# nor is "the type" or "the template": too many true sentences say those.
+# Three rules, and the first two are for every such card:
+#   SCOPE_WORDS   the sentence says all, every, in the model, a category
+#   WHOLE_PLACE   all it acts on is "the ... plan, view, level, room or sheet"
+#   POINTS        a card that deletes or removes must POINT: these, this, them,
+#                 it, selected. "In this view" and "from this room" are places
+#                 and point at nothing.
+#
+# WHAT IS LEFT OPEN. It reads words and nothing cleverer. On a card that does not
+# remove, "tag the ducts" or "put the schedule on the sheet" passes: about 85 old
+# sentences say "the" with a view, room, level or sheet, and nearly all are true.
+# On a card that removes, "delete these ducts on level 2" passes, because it
+# points. A card is one that removes by its NAME (REMOVES). A value the card
+# would fill by itself ("using the switchboard template") is not caught anywhere.
 SCOPE_WORDS = re.compile(
     r"\b(all|any|each|every|everything|everywhere|whole|entire)\b"
     r"|\b(in|of|from|across|to) (the|this|that|my|our) (model|project|building|file|drawing)\b"
     r"|\bcategor(y|ies)\b", re.I)
+WHOLE_PLACE = re.compile(
+    r"^\W*[\w-]+ the (?:(?!(?:on|to|of|in|by|from|for|with)\b)[\w-]+ ){0,3}"
+    r"(?:view|plan|section|elevation|level|room|sheet)s?\W*$", re.I)
+REMOVES = re.compile(r"(^|_)(DELETE|REMOVE|PURGE|CLEAR|ERASE|UNPLACE)(_|$)")
+A_PLACE = re.compile(
+    r"\b(?:in|on|of|off|from|across|inside|within) (?:this|these|that|those) "
+    r"(?:view|plan|section|elevation|level|floor|room|space|sheet|family|model|project|drawing)s?\b",
+    re.I)
+POINTS = re.compile(r"\b(these|this|those|them|it|selected|selection)\b", re.I)
+
+# The review of 2026-12-26 found these seven would have passed the first form of
+# this check. No card declares them; section 9 asks the rule itself.
+PLANTED = [
+    ("DELETE_ELEMENTS", "erase the generic models"),
+    ("DELETE_ELEMENTS", "remove the ducts on level 2"),
+    ("DELETE_ELEMENTS", "delete the unused views"),
+    ("DELETE_ELEMENTS", "remove both grilles from this room"),
+    ("DELETE_ELEMENTS", "clear the tags out of this view"),
+    ("DUPLICATE_VIEWS", "duplicate the ground floor plan"),
+    ("REMOVE_MEP_INSULATION", "strip insulation off the chilled water pipes"),
+]
+NOT_A_SCOPE = [
+    ("DELETE_ELEMENTS", "erase these elements"),
+    ("DELETE_ELEMENTS", "delete the ones I selected"),
+    ("REMOVE_MEP_INSULATION", "strip lagging from this run"),
+    ("PLACE_VIEW_ON_SHEET", "put the schedule on the sheet"),
+]
 
 # (reason, {capability: [the sentence, as the card declares it]}). Read in each
 # card's code on 2026-12-26, not run in Revit.
@@ -578,6 +615,7 @@ SCOPE_ALLOWED = [
         "MAXIMIZE_DATUM_EXTENTS": [
             "maximize the grids to the whole model", "extend the levels across the building",
             "the grids only go half way, make them all reach the same line"],
+        "REFRESH_VIEW": ["refresh the view"],
         "RUN_HEATING_COOLING_LOADS": [
             "run Revit's heating and cooling loads analysis on this model with its "
             "own Energy Settings, and give the loads report and each space's "
@@ -598,6 +636,7 @@ SCOPE_ALLOWED = [
         "ALIGN_ELEMENTS": [
             "they should all be at the same X",
             "level the ducts with each other",
+            "get the services level",
             "set them all to the same underside"],
         "CHANGE_ELEMENT_TYPE": [
             "make them all like this one"],
@@ -617,6 +656,7 @@ SCOPE_ALLOWED = [
         "CREATE_SHEETS": [
             "add new sheets to the drawing register",
             "make a sheet for each level",
+            "duplicate the drawing sheet",
             "add a sheet to the project"],
         "CREATE_WALL_FOUNDATION": [
             "wall foundation under all the structural walls on Level 0"],
@@ -657,19 +697,23 @@ SCOPE_ALLOWED = [
             "name first"],
      }),
     ("OLD AND NOT TRUE - the card acts on what is selected and the sentence names more. "
-     "Found by this check on 2026-12-26 and reported; take it off here when the card is put right", {
+     "Found by this check on 2026-12-26 and not put right yet; take it off here when the card is", {
         "CENTER_VIEWPORTS_ON_SHEETS": [
             "line the viewports up on every sheet",
             "put the plan in the same place on every sheet"],
         "CREATE_PANEL_SCHEDULES": [
             "create a new panel schedule view for each distribution board that has "
             "none yet"],
+        "DELETE_ELEMENTS": [
+            "delete the dimension in this family"],
         "FRAME_ELEMENTS_IN_CAMERA": [
             "cinematic camera on the left side of this building",
             "bird's eye view of the building"],
         "MAXIMIZE_DATUM_EXTENTS": [
             "make all the grids end in the same place",
             "the grids are all different lengths"],
+        "REMOVE_TAGS": [
+            "remove the tags from this view", "clean up the tags"],
         "SHAPE_WALL_TOPS_TO_ROOF": [
             "attach all walls to the roof"],
      }),
@@ -709,22 +753,29 @@ def write_line():
     return ladder, threshold
 
 
-def scope_claims(cards, fragments, writes, retired):
+def names_a_scope(capability, said):
+    """True when `said` names more than what is selected, by the three rules above."""
+    said = str(said)
+    return bool(SCOPE_WORDS.search(said) or WHOLE_PLACE.match(said)
+                or (REMOVES.search(capability or "") and not POINTS.search(A_PLACE.sub(" ", said))))
+
+
+def scope_claims(cards, fragments, runs_unasked, retired):
     """(capability, sentence) for every declared sentence that names a scope on
-    a card above the write line that revit_change would run with nothing typed.
+    a card above ANALYZE that revit_change would run with nothing typed.
 
     `runs at once` is the server's own question (_missing_values), asked with the
     rule it calls - heron_fragment.need_may_be_absent - so the two cannot part."""
     claims = set()
     for card in cards:
-        if card.status in retired or not writes((card.data.get("risk") or "").upper()):
+        if card.status in retired or not runs_unasked((card.data.get("risk") or "").upper()):
             continue
         needs = (card.data.get("contract") or {}).get("needs") or []
         if any(fragments.need_source(n) == "request" and not fragments.need_may_be_absent(n)
                for n in needs):
             continue
         for said in [card.data.get("semantic-identity") or ""] + card.utterances():
-            if SCOPE_WORDS.search(str(said)):
+            if said and names_a_scope(card.data.get("capability"), said):
                 claims.add((card.data.get("capability"), " ".join(str(said).split())))
     return claims
 
@@ -856,14 +907,19 @@ def main():
                   "  and the search answers it by identity: %s, %s" % (got, answer.route))
 
         print("\n9. NO CARD THAT RUNS AT ONCE DECLARES A SCOPE IT DOES NOT READ")
+        for capability, one in PLANTED:
+            check(names_a_scope(capability, one), "%s could not declare %r" % (capability, one))
+        for capability, one in NOT_A_SCOPE:
+            check(not names_a_scope(capability, one), "%s may declare %r" % (capability, one))
         allowed = {}
         for why, cards in SCOPE_ALLOWED:
             for capability, said in cards.items():
                 for one in said:
                     allowed[(capability, SEARCH.normalise(one))] = why
         found = set()
-        for capability, one in sorted(scope_claims(on_disk.values(), FRAG, writes,
-                                                   SEARCH.RETIRED_FRAGMENTS)):
+        for capability, one in sorted(scope_claims(
+                on_disk.values(), FRAG, lambda risk: ladder.get(risk, -1) > ladder["ANALYZE"],
+                SEARCH.RETIRED_FRAGMENTS)):
             key = (capability, SEARCH.normalise(one))
             found.add(key)
             check(key in allowed, "%s runs with nothing typed and declares %r - %s"

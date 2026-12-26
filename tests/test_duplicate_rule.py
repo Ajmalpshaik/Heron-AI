@@ -42,6 +42,12 @@ FRAGMENT = os.path.join(ROOT, "brain", "fragments", "find-duplicate-elements", "
 COULD_NOT_RUN = 3
 
 WIRING = (
+    ('if (says.Count > 0) toLose[index] = string.Join(", ", says.ToArray());',
+     "what an element has to lose is kept against that element"),
+    ("var named = element.get_Parameter(BuiltInParameter.AREA_SCHEME_ID);",
+     "the line's own parameter is asked for its area scheme"),
+    ("scheme = doc.GetElement(named.AsElementId()) as AreaScheme;",
+     "and the scheme it names is the one compared"),
     ("if (asking == null) asking = toAsk(alikePairs, endsOf, MostAsked);",
      "the ones to ask are chosen from the pairs found alike, up to the limit"),
     ("if (asking.Contains(index)) ids.UnionWith(element.GetDependentElements(null));",
@@ -326,6 +332,8 @@ def main():
     missing = [what for line, what in WIRING if joins.count(line) != 1]
     if joins.count("GetDependentElements(null)") != 1:
         missing.append("what goes with an element is asked in one place only")
+    if len(re.findall(r"^const int MostAsked = 1000;", code, re.M)) != 1:
+        missing.append("the limit is the 1,000 the card and its cases say")
     for what in missing:
         print("  FAIL  the fragment no longer holds: " + what)
     if missing:

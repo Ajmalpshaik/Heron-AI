@@ -36,7 +36,8 @@ risk: READ
 #
 # THE SAME DAY, the version kept: an area boundary line is told apart by its area
 # scheme, and not compared when Revit does not say it. An extra Revit would not
-# tell of is no longer counted as one with things to lose. And what goes with an
+# tell all of is named apart; only the connected ends that were read count as
+# things it has to lose. And what goes with an
 # element, the slow question, is asked of 1,000 elements at the most, which
 # `findings` says; past that the oldest of the equally connected is kept.
 
