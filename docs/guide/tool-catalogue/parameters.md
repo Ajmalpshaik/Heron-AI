@@ -245,7 +245,7 @@ Lists the model's project parameters - what Manage > Project Parameters shows: e
 
 **What it does:** read the value of one parameter on each of these elements.
 
-Reads the value of one named parameter on each element given - Comments, Mark, Description, a size or a type parameter - and says for each one whether it has a value, has the parameter but left blank, or does not have that parameter at all. The element's own value is read first, then its type's. On a text note, Text is what the note says. Changes nothing.
+Reads the value of one named parameter on each element given - Comments, Mark, Description, a size or a type parameter such as Type Comments - and says for each one whether it has a value, has it but left blank, or does not have that parameter at all. The element's own value is read first, then its type's. On a text note, Text is what the note says. Changes nothing.
 
 | | |
 |---|---|
