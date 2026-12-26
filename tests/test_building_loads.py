@@ -636,6 +636,66 @@ def test_the_number_is_printed_once_beside_revits_own_name():
     assert B.profile_key({"name": "Plant Room 2 101", "number": "101"}) == "Plant Room 2"
 
 
+def test_the_number_is_printed_once_in_the_sheet_the_3d_view_and_the_sprinklers():
+    # Row 5b-2364: the places that still wrote the number and the name side by
+    # side. The CSVs keep the two columns as Revit has them - nothing is joined
+    # there.
+    import heron_loads_report as R
+    import heron_loads_view as V
+    import heron_sprinkler_layout as L
+    import heron_sprinkler_spacing as S
+    twice = "101 Plant Room 2 101"
+    ran = B.run(T.read(_renamed(copy(), "101", "Plant Room 2 101")), PROJECT, {"Office": OFFICE})
+    assert ran["spaces"][0]["status"] == "ok", ran["spaces"][0]
+    page = R.html(ran)
+    assert twice not in page and page.count("101 Plant Room 2<") >= 2, page.count("101 Plant Room 2")
+    refused = _renamed(copy(), "101", "Plant Room 2 101")
+    refused["spaces"][0]["faces"][0]["openings"][0]["area_m2"] = 14.0
+    page = R.html(B.run(T.read(refused), PROJECT, {"Office": OFFICE}))
+    assert "refused" in page and twice not in page and "101 Plant Room 2" in page
+    def air(number, name):
+        return "".join(R._air_systems({"systems": [
+            {"name": "AHU 1", "status": "ok", "grouped_by": "zone", "figures": [], "air": [],
+             "ventilation": [], "spaces": [{"number": number, "name": name}]}]}))
+    page = air("101", "Plant Room 2 101")
+    assert twice not in page and "101 Plant Room 2" in page, page
+    # a name holding HTML's own characters is still written as text
+    assert "1 &lt;b&gt;" in air("1", "<b> 1")
+    # the 3D view names a Space the same way
+    drawn = json.dumps(V.build(T.read(_renamed(copy(), "101", "Plant Room 2 101"))))
+    assert "101 Plant Room 2" in drawn and twice not in drawn
+    # the sprinkler layout and the spacing check, and a Space with neither
+    office = {"id": "u1", "number": "101", "name": "Plant Room 2 101"}
+    assert L.rooms({"spaces": [office]})[0]["label"] == "101 Plant Room 2"
+    assert S.label(office) == "101 Plant Room 2"
+    assert L.rooms({"spaces": [{"id": "u7"}]})[0]["label"] == "u7" == S.label({"id": "u7"})
+
+
+def test_the_companion_page_names_a_space_by_the_same_rule():
+    """`spaceLabel` in companion.js is space_label's rule, run on the same Spaces -
+    in node, or not at all: a rule only read is not a rule checked."""
+    import subprocess
+    with io.open(os.path.join(ROOT, "mcp", "companion", "static", "companion.js"),
+                 encoding="utf-8") as f:
+        script = f.read()
+    assert '(s.number || "") + " "' not in script, "a line still joins the two itself"
+    assert script.count("spaceLabel(s)") >= 3, "the page's lines ask spaceLabel"
+    node = shutil.which("node")
+    if not node:
+        print("  NOT CHECKED: node is not on this machine, so spaceLabel was not run")
+        return
+    rule = script[script.index("function spaceLabel(s) {"):]
+    rule = rule[:rule.index(chr(10) + "}") + 2]
+    asked = [{"number": "101", "name": "Plant Room 2 101"}, {"number": "1", "name": "Office 01"},
+             {"number": "101", "name": "101"}, {"number": "", "name": "Store"},
+             {"number": None, "name": None}, {"number": " 7 ", "name": " Hall 7 "},
+             {"number": "101", "name": "101 Lobby"}, {}]
+    ran = subprocess.run([node, "-e", rule + chr(10) + "console.log(JSON.stringify(%s.map(spaceLabel)))"
+                          % json.dumps(asked)], capture_output=True, timeout=60)
+    assert ran.returncode == 0, ran.stderr.decode("utf-8", "replace")
+    assert json.loads(ran.stdout.decode("utf-8")) == [T.space_label(s) for s in asked]
+
+
 # --- the seam and the tool (Task 5) - through heron_brain, which needs no MCP SDK
 
 def _brain():

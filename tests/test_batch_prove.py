@@ -1215,7 +1215,7 @@ def test_the_command_line_is_one_the_client_actually_parses():
     if os.name != "nt":
         # The client refuses on the first line off Windows - named pipes - so
         # the parser below is unreachable there. Skipped rather than faked.
-        check(True, "skipped off Windows: the client refuses before parsing")
+        print("  NOT CHECKED: off Windows the client refuses before parsing")
         return
 
     import heron_bridge_client as CLIENT

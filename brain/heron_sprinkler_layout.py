@@ -37,6 +37,7 @@ import os
 import re
 
 import heron_fire as FIRE
+from heron_takeoff import space_label
 
 FORMAT = 1
 #: The per-room answers, with their units - the page holds no list of its own.
@@ -128,7 +129,7 @@ def rooms(data):
         elif heads:
             problem = ("it already has %d sprinkler(s) - a grid laid over heads it cannot "
                        "see is a clash, never a layout" % len(heads))
-        label = ("%s %s" % (raw.get("number") or "", raw.get("name") or "")).strip()
+        label = space_label(raw)
         out.append({
             "key": str(raw.get("id")), "number": raw.get("number"), "name": raw.get("name"),
             "label": label or str(raw.get("id")), "kind": raw.get("kind"),
