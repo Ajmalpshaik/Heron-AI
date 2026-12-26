@@ -851,13 +851,13 @@ namespace Heron.Installer.TestHost
                         "function Get-RevitAddinsFolder { param($RevitVersion) \"X:\\$RevitVersion\" }\n" +
                         "function Get-HeronLeftoverProduct { param($RevitVersion) if ($RevitVersion -eq '2021') { throw 'no' } " +
                         "if ($RevitVersion -eq '2024') { 'piece-two' } }\n");
-                    var asked = new PowerShellRevitEnvironment(pretend);
-                    Check(asked.IsLeftBehind(manifest.Find("piece-two"), "2024"),
+                    var throughShell = new PowerShellRevitEnvironment(pretend);
+                    Check(throughShell.IsLeftBehind(manifest.Find("piece-two"), "2024"),
                           "what an unfinished removal left is asked through PowerShell and read back" +
-                          (asked.CouldNotLook == null ? "" : ": " + asked.CouldNotLook));
-                    Check(!asked.IsLeftBehind(manifest.Find("piece-one"), "2024")
-                          && !asked.IsLeftBehind(manifest.Find("piece-two"), "2025")
-                          && !asked.IsLeftBehind(manifest.Find("piece-two"), "2021") && asked.InstalledReleases().Count == 3,
+                          (throughShell.CouldNotLook == null ? "" : ": " + throughShell.CouldNotLook));
+                    Check(!throughShell.IsLeftBehind(manifest.Find("piece-one"), "2024")
+                          && !throughShell.IsLeftBehind(manifest.Find("piece-two"), "2025")
+                          && !throughShell.IsLeftBehind(manifest.Find("piece-two"), "2021") && throughShell.InstalledReleases().Count == 3,
                           "  for that product and that Revit alone, and one that cannot be asked spoils no other");
                 }
                 finally
