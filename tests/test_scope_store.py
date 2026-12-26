@@ -1524,9 +1524,10 @@ def waiting_for_a_writer(S):
         store = S.open_scope(S.GLOBAL)
         ids = store.count()
         writer.execute("BEGIN IMMEDIATE")
-        gone = store.execute("DELETE FROM fragments WHERE id = ?", ("FRG-NONE-000",))
+        gone = store.execute("DELETE FROM fragments WHERE id = ? AND id NOT IN "
+                             "(SELECT id FROM fragments)", ("FRG-NONE-000",))
         check(gone.rowcount == 0 and gone.fetchall() == [] and not said,
-              "a DELETE that finds nothing answers at once, 0 gone and no wait")
+              "a clean-up with no orphan to forget answers at once, 0 gone and no wait")
         began = time.monotonic()
         try:
             store.execute("INSERT OR REPLACE INTO meta (key, value) VALUES ('t', '1')")
@@ -1538,6 +1539,15 @@ def waiting_for_a_writer(S):
               "a write that never gets its turn says who had it: %s" % why[:90])
         check(1.0 < took < 5 and said and said == sorted(said),
               "it waited its whole time (%.1f s) and said so meanwhile, %d time(s)" % (took, len(said)))
+        store.db.rollback()
+        # A TABLE IS EMPTIED TO BE FILLED AGAIN under the lock its DELETE takes,
+        # an empty one too: past it, two programs would each fill it.
+        try:
+            store.execute("DELETE FROM fragments WHERE id = ?", ("FRG-NONE-000",))
+            held = False
+        except sqlite3.OperationalError:
+            held = True
+        check(held, "any other DELETE still waits for the lock, though it would find nothing")
         store.db.rollback()
         del said[:]
         release = threading.Event()

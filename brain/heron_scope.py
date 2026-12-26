@@ -127,7 +127,12 @@ FORBIDDEN = re.compile(r"\b(attach|detach)\b", re.IGNORECASE)
 # A statement that writes - the only kind that waits for another writer. This
 # store is not a WAL one, so a read goes on beside a write until it is saved.
 _WRITES = re.compile(r"\s*(?:insert|replace|update|delete|begin\s+immediate)\b", re.IGNORECASE)
-_DELETES = re.compile(r"\s*delete\s+from\s+(\w+)(\s+where\b.*)?\s*$", re.IGNORECASE | re.DOTALL)
+# One that only forgets rows whose owner is gone - NOTHING else may go past the
+# lock. The other DELETEs here empty a table to fill it again, and the lock the
+# DELETE takes is what keeps a second program from filling it twice.
+_FORGETS_ORPHANS = re.compile(
+    r"\s*delete\s+from\s+(\w+)(\s+where\b.*\bid\s+not\s+in\s*\(\s*select\s+id\s+from\s+\w+\s*\)\s*)$",
+    re.IGNORECASE | re.DOTALL)
 
 #: How long one program waits for another to finish writing, in all, and how
 #: long before it says that it is waiting. The whole minute is kept: it is what
@@ -461,13 +466,13 @@ class Store(object):
                 % self.scope)
         if self.db.in_transaction or not _WRITES.match(sql):
             return self.db.execute(sql, args)
-        # A DELETE THAT FINDS NOTHING NEEDS NO LOCK. Asked first, by reading:
+        # NO ORPHAN TO FORGET, NO LOCK. Asked first, by reading:
         # the vector index forgets the vectors of vanished clauses at every
         # open, there are almost never any, and that one line made EVERY
         # lookup wait for whoever was writing (issue #2181, 2026-12-26).
-        found = _DELETES.match(sql)
+        found = _FORGETS_ORPHANS.match(sql)
         if found and self.db.execute("SELECT 1 FROM %s%s LIMIT 1" % (
-                found.group(1), found.group(2) or ""), args).fetchone() is None:
+                found.group(1), found.group(2)), args).fetchone() is None:
             return _NothingDeleted()
         return self._waited_for(sql, args)
 
