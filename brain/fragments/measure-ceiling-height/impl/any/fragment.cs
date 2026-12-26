@@ -91,6 +91,15 @@
 // right. AND A FAILED READ IS NOT "NO CEILING": a ceiling whose extent or height
 // above its level Revit will not give was measured at its level, or skipped; it
 // is in `ceilingsNotRead` now and said, and so is a room with no extent.
+//
+// VERSION 5 (row 5b-2361, issue #2251) - A CEILING THAT ONLY TOUCHES A ROOM IS
+// NOT OVER IT. A ceiling whose plan box overlaps the room's edge by under 0.5%
+// was still added to `over`, counted, and taken as `best` when nothing else
+// covered the room, so a room with no ceiling of its own was reported as having
+// its neighbour's ceiling and height. Such a ceiling is now left out of `over`,
+// `best`, the room's `ceilingsOver` and the count above the limit. It is named in
+// the room's finding instead, as touching the room at its edge. Its `heights` and
+// `coverage` are kept as version 4 kept them.
 
 var mainCeiling = new Dictionary<ElementId, ElementId>();
 var mainHeight = new Dictionary<ElementId, double>();
@@ -175,6 +184,8 @@ foreach (var element in elements)
     // upper limit - counted, never measured as its ceiling (5b-1128).
     var aboveLimit = 0;
     var lowestAboveLimit = double.MaxValue;
+    // VERSION 5 (5b-2361): ceilings that only touch this room's edge.
+    var touchingHere = new List<string>();
 
     foreach (var pair in boxOf)
     {
@@ -192,6 +203,26 @@ foreach (var element in elements)
         if (!undersideOf.TryGetValue(pair.Key, out underside)) continue;
         if (underside <= roomFloor) continue;
 
+        double overlap = wide * deep;
+        double roomArea = (roomBox.Max.X - roomBox.Min.X) * (roomBox.Max.Y - roomBox.Min.Y);
+        double covered = roomArea > 0.0 ? overlap / roomArea * 100.0 : 0.0;
+
+        // VERSION 5 (5b-2361): a ceiling that only touches the room's edge is not
+        // over it - not counted, not above the limit, never the main ceiling. It
+        // keeps version 4's `heights` and `coverage` where it lies inside the
+        // room's limit, and is named in the room's finding.
+        var touchesOnly = covered < 0.5;
+        if (touchesOnly)
+        {
+            if (underside <= roomBox.Max.Z && !heights.ContainsKey(pair.Key))
+            {
+                heights[pair.Key] = underside - roomFloor;
+                coverage[pair.Key] = covered;
+            }
+            touchingHere.Add(string.Format("ceiling id {0} ({1:0}%)", pair.Key, covered));
+            continue;
+        }
+
         // Nor may it be so far above that it belongs to the storey above. The
         // room's own box top is the honest limit: it is where the room stops.
         if (underside > roomBox.Max.Z)
@@ -206,26 +237,14 @@ foreach (var element in elements)
 
         over.Add(pair.Key);
 
-        double overlap = wide * deep;
-        double roomArea = (roomBox.Max.X - roomBox.Min.X) * (roomBox.Max.Y - roomBox.Min.Y);
-        double covered = roomArea > 0.0 ? overlap / roomArea * 100.0 : 0.0;
+        // VERSION 4: one figure per ceiling, the last room's (see the header).
+        heights[pair.Key] = underside - roomFloor;
+        coverage[pair.Key] = covered;
 
-        // VERSION 4: a room beside the ceiling, whose box only touches its edge,
-        // reads 0% - it is not one the ceiling lies over, and its floor does not
-        // take the place of a room's that is.
-        var touchesOnly = covered < 0.5;
-        if (!touchesOnly || !heights.ContainsKey(pair.Key))
-        {
-            heights[pair.Key] = underside - roomFloor;
-            coverage[pair.Key] = covered;
-        }
-        if (!touchesOnly)
-        {
-            List<string> under;
-            if (!roomsUnder.TryGetValue(pair.Key, out under)) roomsUnder[pair.Key] = under = new List<string>();
-            under.Add(string.Format("'{0}' (id {1}) {2:0} mm, {3:0}%", roomNameHere, element.Id,
-                (underside - roomFloor) * 304.8, covered));
-        }
+        List<string> under;
+        if (!roomsUnder.TryGetValue(pair.Key, out under)) roomsUnder[pair.Key] = under = new List<string>();
+        under.Add(string.Format("'{0}' (id {1}) {2:0} mm, {3:0}%", roomNameHere, element.Id,
+            (underside - roomFloor) * 304.8, covered));
 
         if (overlap > bestOverlap) { bestOverlap = overlap; best = pair.Key; }
     }
@@ -233,6 +252,14 @@ foreach (var element in elements)
     if (over.Count == 0)
     {
         noCeiling.Add(element.Id);
+
+        // VERSION 5 (5b-2361): a room that only touches a ceiling says so, and
+        // is not given that ceiling as its own.
+        if (touchingHere.Count > 0)
+            findings.Add(string.Format("'{0}' (id {1}): NO CEILING MEASURED - it only touches {2} at its edge, "
+                + "covering under 0.5% of the room in plan, and a ceiling that only touches a room is not its "
+                + "ceiling. Its id is in noCeiling", roomNameHere, element.Id,
+                string.Join(", ", touchingHere.Take(20))));
 
         // NOT "NO CEILING" - THE ROOM STOPS SHORT OF ONE (5b-1128).
         if (aboveLimit > 0)
@@ -438,6 +465,8 @@ foreach (var element in linkDocs.Count > 0 ? elements : new List<Element>())
     // The same count as the host's, for the linked ceilings (5b-1128).
     var aboveLimit = 0;
     var lowestAboveLimit = double.MaxValue;
+    // VERSION 5 (5b-2361): linked ceilings that only touch this room's edge.
+    var touchingLinked = 0;
     for (var c = 0; c < linkedBoxes.Count; c++)
     {
         var box = linkedBoxes[c];
@@ -446,6 +475,10 @@ foreach (var element in linkDocs.Count > 0 ? elements : new List<Element>())
         if (wide <= 0.0 || deep <= 0.0) continue;
         var underside = linkedUndersides[c];
         if (underside <= roomFloor) continue;
+        // VERSION 5 (5b-2361): under 0.5% of the room in plan is touching, not over
+        // it - the same rule as the host's.
+        var coveredLinked = roomArea > 0.0 ? wide * deep / roomArea * 100.0 : 0.0;
+        if (coveredLinked < 0.5) { touchingLinked++; continue; }
         if (underside > roomBox.Max.Z)
         {
             if (linkedLevels[c] >= roomBox.Max.Z - levelTolerance) continue;
@@ -467,7 +500,10 @@ foreach (var element in linkDocs.Count > 0 ? elements : new List<Element>())
                 + "the limit, the lowest {4:0} mm above the floor; raise its Upper Limit or Limit Offset to "
                 + "above that ceiling and ask again", roomName, element.Id,
                 (roomBox.Max.Z - roomFloor) * 304.8, aboveLimit, (lowestAboveLimit - roomFloor) * 304.8)
-            : string.Format("  '{0}' (id {1}): no linked ceiling over it", roomName, element.Id));
+            : string.Format("  '{0}' (id {1}): no linked ceiling over it", roomName, element.Id)
+              + (touchingLinked > 0
+                  ? string.Format(" - {0} linked ceiling(s) only touch its edge, and are not over it", touchingLinked)
+                  : ""));
         continue;
     }
     linkedTotal++;

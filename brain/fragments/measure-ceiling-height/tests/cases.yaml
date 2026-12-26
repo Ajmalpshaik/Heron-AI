@@ -116,6 +116,15 @@ negative:
       approximate. Bounding boxes are axis-aligned, so coverage over-reports
       here - it is a ranking aid and not a certified area
 
+  # VERSION 5 (2026-12-26, row 5b-2361, issue #2251). NOT RUN in Revit.
+  - given: >
+      (version 5) a room with NO ceiling of its own, whose edge only touches a
+      ceiling in the room beside it (under 0.5% of the room in plan)
+    expect: >
+      its id in noCeiling and no entry in mainCeiling or mainHeight, and a
+      finding saying NO CEILING MEASURED - it only touches that ceiling at its
+      edge. Version 4 gave it the neighbour's ceiling and height as its own
+
   - given: two ceilings covering nearly equal parts of one room
     expect: >
       `coverage` close for both. This is the case where ranking by plan area
