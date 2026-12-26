@@ -7,6 +7,15 @@ positive:
   - given: a filter known to be on three views
     expect: those three named, and no others
 
+  - given: >
+      VERSION 7 (row 5b-2356) - viewName naming a VIEW TEMPLATE that carries
+      filters and that no view follows
+    expect: >
+      the heading says "View template", how many filters it carries and that 0
+      views follow it; every filter's whole row is read back, CHECKED against
+      the template's V/G Overrides Filters. "catches not counted" on each, never
+      a 0. Version 6 answered "No view called" it
+
   - given: viewName naming a view that carries filters (version 2)
     expect: >
       filterSettings reads back every filter's whole row of the Filters tab -
