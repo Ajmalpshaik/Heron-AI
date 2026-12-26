@@ -68,6 +68,13 @@ else
             if (instance != null && instance.MEPModel != null) manager = instance.MEPModel.ConnectorManager;
         }
 
+        // A fabrication part is neither, and carries its connectors itself.
+        if (manager == null)
+        {
+            var part = element as FabricationPart;
+            if (part != null) manager = part.ConnectorManager;
+        }
+
         if (manager == null || manager.Connectors == null || manager.Connectors.Size == 0)
         {
             noConnectors.Add(element.Id);

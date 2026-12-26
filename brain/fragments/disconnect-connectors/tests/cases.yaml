@@ -1,5 +1,9 @@
 positive:
   # VERSION 2, added 2026-12-26 (row 5b-2332). NOT RUN.
+  - given: two joined fabrication parts, both selected
+    expect: >
+      disconnected 1. They must never read as having no connectors
+
   - given: >
       a main duct and a branch TAPPED into its side, both selected - and the same
       with a tap fitting between them, all three selected
