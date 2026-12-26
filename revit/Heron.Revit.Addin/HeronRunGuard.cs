@@ -212,11 +212,20 @@ namespace Heron.Revit.Addin
         /// </summary>
         internal static string PressesHeron(string what, string code)
         {
-            // The guard as Compile() runs it, on the release's own branches.
-            var why = HeronOwnButtons.PressesHeron(code,
-                text => HeronScriptHost.Guard(HeronFragmentSymbols.Prepend(text)));
+            var why = HeronOwnButtons.PressesHeron(code, Guarded);
             return why == null ? null : Json.Error("posts_heron_command",
                 "'" + what + "' " + why + ". Nothing was run.");
+        }
+
+        /// <summary>
+        /// The guard as Compile() runs it, on the release's own branches. A
+        /// compiler that could not be loaded rewrote nothing, and what was not
+        /// rewritten is refused.
+        /// </summary>
+        private static string Guarded(string code)
+        {
+            try { return HeronScriptHost.Guard(HeronFragmentSymbols.Prepend(code)); }
+            catch (Exception) { return code; }
         }
 
         /// <summary>
