@@ -1,0 +1,321 @@
+# ROUTING SENTENCES FROZEN 2026-12-26, BEFORE ANY CARD WAS EDITED - session
+# WORDS: issues #2147, #2154, #2162, #2180, #2200, #2210 and #2219, and
+# FRAGMENT-ISSUES rows 5b-2349 and 5b-2261.
+#
+# Three kinds, kept in groups of their own:
+#   issue    the sentences the issues and rows name, as they were typed. View
+#            names in one are made up
+#   plain    two or three more a modeller would type for the same tool, written
+#            before any wording was chosen and not taken from the card
+#   stays    the neighbours - the tool that won by mistake, and the tools beside
+#            the ones reworded. These must NOT move
+#
+# A sentence NO TOOL answers is `not-a-write`, never a want: the material of
+# each form in a family, which collection a sheet is in, which slots of a panel
+# are spare. How many systems there are and which families are loaded are
+# answered by Heron's fixed reads, which this search cannot name. A copy of a
+# door in another wall has no tool of its own; the one that puts a door of a
+# type into a wall is the nearest.
+#
+# Read by tools/score-routing.py --sentences. Never reworded to buy back a rank:
+# a sentence here is the instrument, and none of these is declared on a card.
+groups:
+- group: 'issue 2147'
+  sentences:
+  - say: count all elements in the model by category
+    expect: want REPORT_MODEL_DASHBOARD
+  - say: count mechanical equipment by family and type
+    expect: want GROUP_AND_COUNT
+  - say: list all views with their names and templates
+    expect: want FIND_VIEWS
+  - say: delete all elements of these categories
+    expect: want DELETE_ELEMENTS
+- group: 'issue 2154'
+  sentences:
+  - say: link two connectors in a family and set the primary connector
+    expect: want SET_FAMILY_CONNECTOR_ROLES
+- group: 'issue 2162'
+  sentences:
+  - say: duplicate view "Level 1 - Plan A" and name it "Level 1 - Plan B"
+    expect: want DUPLICATE_VIEWS
+  - say: switch off category Duct Accessories in view template
+    expect: want SET_CATEGORY_VISIBILITY
+  - say: turn off visibility of a filter in view template
+    expect: want APPLY_VIEW_FILTER
+- group: 'issue 2180'
+  sentences:
+  - say: draw walls along lines with a wall type and level
+    expect: want CREATE_WALL
+  - say: create many walls at once from a list of lines with different wall types
+    expect: want CREATE_WALL
+  - say: disallow join at a wall end
+    expect: want DISALLOW_JOIN
+  - say: list the wall types in the model
+    expect: want SELECT_TYPES
+  - say: list every wall type name in the project with its layers and width
+    expect: want REPORT_COMPOUND_STRUCTURE
+  - say: what wall types are in this model and how many are used
+    expect: want SELECT_TYPES
+  - say: list the ceiling types in the model with their names
+    expect: want SELECT_TYPES
+- group: 'issue 2200'
+  sentences:
+  - say: list the floor types in this model with their thickness
+    expect: want REPORT_COMPOUND_STRUCTURE
+  - say: list the floor types and their layers
+    expect: want REPORT_COMPOUND_STRUCTURE
+  - say: list the stair types
+    expect: want SELECT_TYPES
+  - say: copy a door from one wall to another wall
+    expect: want PLACE_HOSTED_FAMILY
+- group: 'issue 2210'
+  sentences:
+  - say: set a family type value, Type Comments
+    expect: want SET_FAMILY_TYPE_VALUES
+  - say: which material does each form in this family have
+    expect: not-a-write
+- group: 'issue 2219'
+  sentences:
+  - say: set this pipe type to use taps, not tees
+    expect: want SET_ROUTING_PREFERENCE
+- group: 'rows 5b-2349 and 5b-2261 - a question never answered by a change'
+  sentences:
+  - say: how many systems are there
+    expect: not-a-write
+  - say: list the loaded families
+    expect: not-a-write
+  - say: which sheets are in the Tender collection
+    expect: not-a-write
+  - say: how is the link displayed in this view
+    expect: want REPORT_LINKED_VIEW_USAGE
+  - say: which slots are spare on panel LP-1
+    expect: not-a-write
+  - say: what is the object style of walls
+    expect: want LIST_CATEGORIES
+
+- group: 'plain: the whole model counted'
+  expect: want REPORT_MODEL_DASHBOARD
+  sentences:
+  - how many elements does each category have in the whole project
+  - give me the element count per category for this model
+  - summary of what this model contains
+- group: 'plain: counted by family and type'
+  expect: want GROUP_AND_COUNT
+  sentences:
+  - count the air terminals by family and type
+  - number of light fixtures per type
+  - tally the plumbing fixtures by family name
+- group: 'plain: views and the template each one has'
+  expect: want FIND_VIEWS
+  sentences:
+  - show every view and the template it uses
+  - give me the names of all the views and which template is on each
+  - view list with template names
+- group: 'plain: delete'
+  expect: want DELETE_ELEMENTS
+  sentences:
+  - delete all the furniture in the model
+  - remove every element in these categories from the project
+  - erase all the generic models
+- group: 'plain: connector roles'
+  expect: want SET_FAMILY_CONNECTOR_ROLES
+  sentences:
+  - join the supply connector to the return connector so they are linked
+  - which connector is primary should be the big one, change it
+  - link connectors of this valve family together
+- group: 'plain: duplicate a view'
+  expect: want DUPLICATE_VIEWS
+  sentences:
+  - duplicate the Level 2 plan and call it Level 2 - Working
+  - copy this section view and give it a new name
+  - make a second copy of the ground floor plan with another name
+- group: 'plain: a category off in a template'
+  expect: want SET_CATEGORY_VISIBILITY
+  sentences:
+  - turn off furniture in the view template
+  - hide the grids category in this template
+  - switch the pipe insulation category off in the coordination template
+- group: 'plain: a filter ticked off'
+  expect: want APPLY_VIEW_FILTER
+  sentences:
+  - untick the visibility of the supply filter in the template
+  - make the exhaust filter not visible in this view
+  - turn a view filter off in the view template
+- group: 'plain: draw walls'
+  expect: want CREATE_WALL
+  sentences:
+  - draw several walls from these coordinates on level 1
+  - build the walls of this floor from start and end points
+  - make walls with type Generic 200 on the ground level
+- group: 'plain: a wall end not joining'
+  expect: want DISALLOW_JOIN
+  sentences:
+  - do not let this wall end join the other wall
+  - switch off the wall join at both ends of this wall
+  - disallow the joins on the partition walls
+- group: 'plain: types in the model'
+  expect: want SELECT_TYPES
+  sentences:
+  - which ceiling types do we have in the project
+  - show me all the floor types
+  - names of the roof types in this file
+  - what stair and railing types are loaded
+  - which wall types exist in the project
+- group: 'plain: layers and thickness of a type'
+  expect: want REPORT_COMPOUND_STRUCTURE
+  sentences:
+  - give me the layers and thickness of each wall type
+  - what is the total thickness of the slab types
+  - show the build up of every roof type
+- group: 'plain: a door like one in another wall'
+  expect: want PLACE_HOSTED_FAMILY
+  sentences:
+  - put the same door in the other wall
+  - place another window like this one in that wall
+- group: 'plain: a value in a family type'
+  expect: want SET_FAMILY_TYPE_VALUES
+  sentences:
+  - change the Type Comments of this family type
+  - set Manufacturer and Model for the family type
+  - write a value into the type parameter of this family
+- group: 'plain: a family form and its material, a question'
+  expect: not-a-write
+  sentences:
+  - what material is on each extrusion in this family
+  - list the forms of the family with their materials
+- group: 'plain: taps or tees'
+  expect: want SET_ROUTING_PREFERENCE
+  sentences:
+  - make this duct type branch with taps instead of tees
+  - use tees not taps for this pipe type
+  - change the preferred junction from tee to tap
+- group: 'plain: object styles, a question'
+  expect: want LIST_CATEGORIES
+  sentences:
+  - which object style do the ducts have
+  - what line weight and colour do doors have in object styles
+  - tell me the object styles of the pipes
+- group: 'plain: questions near the ones of row 5b-2349'
+  expect: not-a-write
+  sentences:
+  - how many duct systems does this model have
+  - which families are loaded in this project
+  - what families do we have here
+  - is there room for another circuit on panel DB-1
+  - which collection is this sheet in
+  - does this view show the link by host view
+
+- group: 'stays: the tools that won by mistake keep their own jobs'
+  sentences:
+  - say: get all the elements of one category
+    expect: want FILTER_ELEMENTS_BY_CATEGORY
+  - say: how many pipe fittings are in this model
+    expect: want FILTER_ELEMENTS_BY_CATEGORY
+  - say: count the whole units and not their nested parts
+    expect: want REPORT_NESTED_FAMILIES
+  - say: which view templates does this project have
+    expect: want SELECT_VIEW_TEMPLATES
+  - say: show me the list of view templates
+    expect: want SELECT_VIEW_TEMPLATES
+  - say: which categories does this project have
+    expect: want LIST_CATEGORIES
+  - say: delete this duct connector from the family
+    expect: want REMOVE_FAMILY_CONNECTOR
+  - say: take the extra pipe connector off this family
+    expect: want REMOVE_FAMILY_CONNECTOR
+  - say: list the connectors of this family with their size and system
+    expect: want REPORT_FAMILY_CONNECTORS
+  - say: draw a reference plane next to grid 3 in the plan
+    expect: want CREATE_PROJECT_REFERENCE_PLANES
+  - say: create a floor plan for level 3
+    expect: want CREATE_PLAN_VIEW
+  - say: which categories are switched off in this template
+    expect: want REPORT_CATEGORY_OVERRIDES
+  - say: compare these two view templates and show what differs
+    expect: want COMPARE_VIEW_TEMPLATES
+  - say: put a vertical grid line in the middle of this curtain wall
+    expect: want ADD_CURTAIN_GRID_LINES
+  - say: is this wall corner a butt or a miter join
+    expect: want REPORT_WALL_JOIN_TYPE
+  - say: which rebar types are loaded
+    expect: want LIST_REBAR_TYPES
+  - say: which layers does the linked dwg have
+    expect: want LIST_CAD_LAYER_NAMES
+  - say: which viewport title types does this project use
+    expect: want REPORT_VIEWPORT_TYPES
+  - say: which voltage types are set up in the project
+    expect: want REPORT_ELECTRICAL_SETTINGS
+  - say: which doors sit in this wall
+    expect: want SELECT_BY_HOST
+  - say: find every element whose comments say demolish
+    expect: want SELECT_BY_PARAMETER_VALUE
+  - say: what parameters does this family have and their values
+    expect: want REPORT_FAMILY_PARAMETERS
+  - say: which pipe schedules are in the project
+    expect: want REPORT_PIPE_SCHEDULES
+  - say: which elbow does this pipe type put in
+    expect: want REPORT_ROUTING_PREFERENCES
+  - say: copy the object styles from the other open project
+    expect: want TRANSFER_OBJECT_STYLES_BETWEEN_DOCUMENTS
+- group: 'stays: the neighbours of the reworded tools'
+  sentences:
+  - say: hide these two ducts in this view
+    expect: want HIDE_ELEMENTS
+  - say: turn off this workset in the view
+    expect: want SET_VIEW_WORKSET_VISIBILITY
+  - say: apply the mechanical template to these views
+    expect: want APPLY_VIEW_TEMPLATE
+  - say: make a filter for the supply ducts
+    expect: want CREATE_VIEW_FILTER
+  - say: which filters are on this view
+    expect: want REPORT_VIEW_FILTERS
+  - say: join these two walls together
+    expect: want JOIN_GEOMETRY
+  - say: change these walls to another type
+    expect: want CHANGE_ELEMENT_TYPE
+  - say: make a copy of this wall type
+    expect: want DUPLICATE_TYPE
+  - say: copy these diffusers 2 metres to the right
+    expect: want COPY_ELEMENTS
+  - say: place an air terminal at this point
+    expect: want PLACE_FAMILY_INSTANCES
+  - say: which fittings are on level 1
+    expect: want FILTER_ELEMENTS_BY_CATEGORY
+  - say: how long are all these ducts together
+    expect: want MEASURE_RUN_QUANTITIES
+  - say: delete the unused types from the project
+    expect: neutral
+  - say: which views are not placed on any sheet
+    expect: want FIND_VIEWS
+  - say: how thick is this floor
+    expect: want REPORT_COMPOUND_STRUCTURE
+  - say: add a pipe connector on this face of the family
+    expect: want ADD_FAMILY_CONNECTOR
+  - say: rename this view
+    expect: want EDIT_TEXT_VALUES
+- group: 'stays: cards whose other sentences are corrected in the same change'
+  sentences:
+  - say: draw a schematic of this duct system
+    expect: want DRAW_MEP_SCHEMATIC
+  - say: make the sheets from this excel list
+    expect: want CREATE_SHEETS_FROM_TABLE
+  - say: add a new wire type to the project
+    expect: want ADD_WIRE_TYPE
+  - say: is any supply diffuser on the return system
+    expect: want CHECK_AIR_TERMINAL_SYSTEMS
+  - say: make an HVAC zone from these spaces
+    expect: want CREATE_HVAC_ZONE
+  - say: are the cut openings still right for the ducts
+    expect: want AUDIT_MEP_OPENINGS
+  - say: what will be lost if I delete this level
+    expect: want REPORT_ELEMENT_DEPENDENCIES
+  - say: is the same diffuser placed two times here
+    expect: want FIND_DUPLICATE_ELEMENTS
+  - say: check for elements sitting on top of each other twice
+    expect: want FIND_DUPLICATE_ELEMENTS
+  - say: add an elbow to the grid line bubble
+    expect: want ADD_DATUM_LEADERS
+  - say: draw a detail line between these points
+    expect: want CREATE_LINE
+  - say: fill all the ducts with solid blue in this view
+    expect: want SET_CATEGORY_SOLID_FILL
