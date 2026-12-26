@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-ELE-010
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -14,9 +14,13 @@ capability: CREATE_WALL
 # no longer described the code and was kept as a record; the card was DRAFT at
 # the time, until NEEDS-CHECKING Group JG proves version 3 on Revit 2020 and
 # the owner signs.
-version: 3
+version: 4
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 4 (2026-12-26) - A wall Revit refuses says why, in Revit's own words,
+# with where it would have run; version 3 gave the count alone (row 5b-2341).
+# What is built, and how, is unchanged.
 
 purpose: >
   Creates walls between consecutive points on one level, at a given height -
@@ -122,6 +126,11 @@ contract:
 # radius 5000 mm, measured 15707.96 mm long by MEASURE_ELEMENT_LENGTHS - the arc,
 # not the 10000 mm chord. Version 1's proof (test projject, Revit 2024,
 # 2026-09-13) described the code before arcs (row 5b-1216).
+proof-held: >
+  the proof below is version 3's and is kept as the record. Version 4 keeps
+  Revit's reason for each wall it refuses, so its C# moved. It is DRAFT until a
+  run of walls and a refused one are run in Revit (D-30).
+
 proof:
   date: '2026-11-01'
   by: Ajmal PS

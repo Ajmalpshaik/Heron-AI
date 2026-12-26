@@ -179,9 +179,9 @@ purpose: |
   3. A type per thickness.
      -> DUPLICATE_TYPE (DRAFT).
   4. The walls with the points given, exterior walls on their outside face.
-     -> CREATE_WALL (PROVEN).
+     -> CREATE_WALL (DRAFT).
   5. Each top tied to the level above.
-     -> SET_ELEMENT_LEVEL (PROVEN).
+     -> SET_ELEMENT_LEVEL (DRAFT).
   Report: walls per level, the rule used.
 
   STAGE 7 - SLABS AND ROOF
@@ -203,7 +203,7 @@ purpose: |
   2. A type per size.
      -> DUPLICATE_TYPE (DRAFT).
   3. Each one with its points on the wall's line.
-     -> PLACE_HOSTED_FAMILY (PROVEN).
+     -> PLACE_HOSTED_FAMILY (DRAFT).
   Report: doors and windows per level.
 
   STAGE 9 - VERIFICATION: CHECK AGAINST THE SCAN

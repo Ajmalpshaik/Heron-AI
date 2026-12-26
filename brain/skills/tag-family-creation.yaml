@@ -163,7 +163,7 @@ purpose: |
         several; the label box's width, alignment and Keep Readable; read
         back.
   3. Set the label type.
-     -> CHANGE_ELEMENT_TYPE (PROVEN), the label selected, to one of the types
+     -> CHANGE_ELEMENT_TYPE (DRAFT), the label selected, to one of the types
         REPORT_FAMILY_LABELS lists as ones it can take. Its card is written
         for a model's elements and does not say it was run on a label in a
         family, so read the result back with REPORT_FAMILY_LABELS.

@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-ELE-010
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,9 +9,14 @@ semantic-identity: "change these railings - a new path, a new host, another type
 kind: action
 domain: revit.elements
 capability: EDIT_RAILING
-version: 1
+version: 2
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 2 (2026-12-26) - When Revit stops with an error part-way, what was
+# already set on that railing is taken back; version 1 left it (row 5b-2341). A
+# path, host or reset Revit says beforehand it will not take is still left out
+# and named in `report`, with the other parts kept, as in version 1.
 
 # WHY IT IS BUILT THIS WAY - comments, not `purpose`, because `purpose` is
 # searched and long text pulls other sentences here.
@@ -84,6 +89,11 @@ contract:
       type: string
     - name: findings
       type: IList<string>
+
+proof-held: >
+  the proof below is version 1's and is kept as the record. Version 2 takes a
+  railing back whole when Revit refuses a step, so its C# moved. It is DRAFT
+  until one edit kept and one refused are run in Revit (D-30).
 
 proof:
   date: '2026-10-18'

@@ -13,9 +13,13 @@ capability: REPLACE_MATERIAL
 # changed on - version 1 counted every type it looked at, and said a type was
 # edited when nothing was - and a wall, floor, roof or ceiling type's own
 # material parameters are swapped beside its layers, as the purpose always said.
-version: 2
+version: 3
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 3 (2026-12-26) - `layersChanged` counts the layers that read back as
+# the new material, not the layers asked for, and a material replaced by itself
+# is said to be nothing to do (row 5b-2341).
 
 purpose: >
   Swaps one material for another everywhere the elements handed in use it -

@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-LVL-027
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,9 +9,13 @@ semantic-identity: "add the elbow to these grid and level heads in this view"
 kind: action
 domain: revit.datums
 capability: ADD_DATUM_LEADERS
-version: 1
+version: 2
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 2 (2026-12-26) - A grid or level showing no bubble at either end is
+# named in `report`; version 1 left it out of every count (row 5b-2341). Where
+# an elbow is added is unchanged.
 
 # WHY IT IS BUILT THIS WAY - comments, not `purpose`, because `purpose` is
 # searched and long text pulls other sentences here.
@@ -79,6 +83,11 @@ contract:
       type: string
     - name: findings
       type: IList<string>
+
+proof-held: >
+  the proof below is version 1's and is kept as the record. Version 2 names a
+  datum with no bubble instead of passing over it, so its C# moved. It is DRAFT
+  until a grid with a bubble and one with none are run in Revit (D-30).
 
 proof:
   date: '2026-10-18'

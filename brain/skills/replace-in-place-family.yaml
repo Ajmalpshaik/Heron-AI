@@ -227,7 +227,7 @@ purpose: |
   When the old one is loadable and both families are the same category and
   hosted the same way.
   1. Change ONE old one's type.
-     -> CHANGE_ELEMENT_TYPE (PROVEN), newTypeId= the new type, on ONE old one
+     -> CHANGE_ELEMENT_TYPE (DRAFT), newTypeId= the new type, on ONE old one
         (expect_from="filter-elements-by-id where elementIds=<its id>"). It
         keeps the element itself - its id, and with it its tags, dimensions
         and workset; which of its values survive the change, Stage 8 reads.
@@ -252,7 +252,7 @@ purpose: |
      -> A FACE: PLACE_FAMILY_ON_FACE (PROVEN), pointsMm= a point just off the
         face, ray= towards it, view3D= a 3D view, and searchLinks=true when
         the face is in a linked model.
-     -> A WALL, FLOOR, CEILING OR ROOF: PLACE_HOSTED_FAMILY (PROVEN), at each
+     -> A WALL, FLOOR, CEILING OR ROOF: PLACE_HOSTED_FAMILY (DRAFT), at each
         point.
   3. WHERE THE PLACEMENT REFUSES, OR PUTS IT ELSEWHERE THAN ASKED - copy an
      existing instance of the new type.
@@ -284,7 +284,7 @@ purpose: |
         type, not the old one still standing in the same place. Typed ids are
         taken on a read only.
      -> ROTATE_ELEMENTS (PROVEN), angleRadians, pivot= its own centre; and,
-        where it must be handed the other way, MIRROR_ELEMENTS (PROVEN) with
+        where it must be handed the other way, MIRROR_ELEMENTS (DRAFT) with
         asCopy=false - each with expect_from="filter-elements-by-id where
         elementIds=<that id>", so it turns that one unit and nothing else.
      * Turn it so it RUNS the way the old one ran: a family hosted on a
@@ -302,7 +302,7 @@ purpose: |
         (PROVEN), worksetId= the old one's workset (or the one they named), on
         the new ones that belong there; Stage 8 reads it back. A model that is
         not workshared has none.
-     -> SET_ELEMENT_PHASE (PROVEN): Phase Created the old one's, where it
+     -> SET_ELEMENT_PHASE (DRAFT): Phase Created the old one's, where it
         differs.
   8. DO ALL OF THIS FOR ONE, read it back as Stage 8 does and show the
      modeller - where it stands against the old one, its box, its values -

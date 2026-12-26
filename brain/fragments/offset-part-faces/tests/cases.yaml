@@ -14,6 +14,13 @@ negative:
     expect: >
       offsetCount 0, each named as not a part
 
+  - given: >
+      VERSION 2 (row 5b-2341) - a thin part and an offset inward larger than its
+      thickness
+    expect: >
+      offsetCount 0 and `report` carrying Revit's own reason for the face, not only "no
+      top face Revit lets move". NOT RUN
+
 second_route:
   - a section through the floor with Show Parts, the finish 20 mm thicker
   - one Ctrl+Z puts every face back in a single step (Golden Rule 16)

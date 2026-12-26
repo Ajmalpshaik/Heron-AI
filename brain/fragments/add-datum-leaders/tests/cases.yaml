@@ -16,6 +16,13 @@ negative:
       added 0 and noBubble 4, each named: Revit puts an elbow only where the
       bubble shows
 
+  - given: >
+      VERSION 2 (row 5b-2341) - a grid with its bubble switched off at BOTH ends in the
+      view, ends empty
+    expect: >
+      added 0 and `report` saying no bubble is shown at either end of it. Version 1
+      answered 0 with no word. NOT RUN
+
 second_route:
   - the plan itself - each grid head with its elbow, which can be dragged
   - one Ctrl+Z takes every elbow away in a single step (Golden Rule 16)
