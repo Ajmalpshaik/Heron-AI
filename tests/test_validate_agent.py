@@ -379,6 +379,49 @@ def test_accept_records_a_proof_and_leaves_the_status_alone():
         shutil.rmtree(workspace)
 
 
+def test_a_card_that_no_longer_reads_is_put_back():
+    print("accept puts the card back when it cannot be read with the proof in")
+
+    # Row 5b-2348. The other writer, _write_into_proof, already did.
+    workspace = tempfile.mkdtemp()
+    drafts, load = HV.DRAFTS_DIR, HF.load
+    try:
+        folder = os.path.join(workspace, "sample")
+        frag = make_fragment(folder)
+        path = os.path.join(folder, "fragment.yaml")
+        before = io.open(path, "rb").read()
+        HV.DRAFTS_DIR = os.path.join(workspace, "drafts")
+        HV.write_draft("sample", {"fragment": "sample", "proof-draft": {
+            "date": "2026-12-26", "by": "", "model": "a test model",
+            "positive_case": "returned count 5",
+            "negative_case": "returned count 0 on an empty selection",
+            "second_route": "count_elements agreed",
+            "fingerprint": frag.fingerprint()}})
+        write_run_record(workspace, "sample", positive={"elements": 5},
+                         negative={"elements": 0})
+
+        def unreadable(where, *args, **kwargs):
+            if io.open(path, "rb").read() != before:
+                raise ValueError("planted: the card does not read")
+            return load(where, *args, **kwargs)
+
+        HF.load = unreadable
+        try:
+            code, message = HV.accept("sample", "A Person", library=[frag])
+        except ValueError as exc:
+            code, message = None, "it raised: %s" % exc
+        HF.load = load
+        check(code == 1 and "does not read" in message,
+              "it is refused, with why: %r %s" % (code, message))
+        check(io.open(path, "rb").read() == before,
+              "and the card is byte for byte as it was")
+        check(os.path.exists(HV.draft_path("sample")),
+              "and the draft is kept, so it can be signed once the card reads")
+    finally:
+        HV.DRAFTS_DIR, HF.load = drafts, load
+        shutil.rmtree(workspace)
+
+
 def test_a_sentence_result_at_the_signing_gate():
     print("accept and draft read a sentence result the way batch-prove does")
 
@@ -775,6 +818,7 @@ def main():
                  test_a_missing_phase_is_never_filled_in,
                  test_the_write_refusals,
                  test_accept_records_a_proof_and_leaves_the_status_alone,
+                 test_a_card_that_no_longer_reads_is_put_back,
                  test_a_sentence_result_at_the_signing_gate,
                  test_accept_and_batch_prove_rescue_the_same_records,
                  test_a_negative_that_did_not_run_is_said_so,
