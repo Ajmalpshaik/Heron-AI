@@ -101,15 +101,9 @@ Write-Step 2 "Looking for Revit"
 
 # Discover what is installed rather than checking a fixed list of years. A
 # hardcoded upper bound means the next Revit is invisible to Heron's own
-# installer - and D-05 promises 2020 to latest, permanently.
-$autodesk = Join-Path ${env:ProgramFiles} "Autodesk"
-$found = @()
-if (Test-Path $autodesk) {
-    $found = @(Get-ChildItem -Path $autodesk -Directory -ErrorAction SilentlyContinue |
-        Where-Object { $_.Name -match '^Revit (\d{4})$' -and (Test-Path (Join-Path $_.FullName "Revit.exe")) } |
-        ForEach-Object { $_.Name.Substring(6) } |
-        Sort-Object)
-}
+# installer - and D-05 promises 2020 to latest, permanently. HeronRevit.ps1
+# holds the one search; the installer window asks it too (row 5b-2346).
+$found = @(Get-InstalledRevit)
 
 if ($found.Count -eq 0) {
     Write-Warn "No Revit installation found under $env:ProgramFiles\Autodesk."

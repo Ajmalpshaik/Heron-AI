@@ -152,13 +152,26 @@ def role(face, answers=None):
     return "partition"
 
 
+def space_label(space):
+    """A Space as "101 Plant Room 2" - its number once - or "" when it has neither.
+
+    REVIT'S OWN NAME ENDS WITH THE NUMBER ("Plant Room 2 101"), and the read keeps it
+    so, because heron_building_loads.profile_key takes the number off its end. Only that
+    ending is left out here, and only from what is printed: the row keeps its name."""
+    number = str(space.get("number") or "").strip()
+    name = str(space.get("name") or "").strip()
+    if number and (name == number or name.endswith(" " + number)):
+        name = name[:-len(number)].rstrip()
+    return ("%s %s" % (number, name)).strip()
+
+
 def unknowns(t, answers=None):
     """Every element Revit found nothing beyond, still unanswered - once each, with its Spaces."""
     out = {}
     for s in t.spaces:
         if not s.get("placed") or not s.get("area_m2"):
             continue
-        label = ("%s %s" % (s.get("number") or "", s.get("name") or "")).strip()
+        label = space_label(s)
         for f in s.get("faces") or []:
             if f.get("element") is None or role(f, answers) != "unknown":
                 continue
@@ -516,7 +529,7 @@ def qa(t, answers=None):
         add("FAIL", None, "the model has no MEP Spaces - place Spaces first; Rooms carry no load")
     for s in t.spaces:
         sid = s.get("id")
-        label = ("%s %s" % (s.get("number") or "", s.get("name") or "")).strip()
+        label = space_label(s)
         if not s.get("placed") or not s.get("area_m2"):
             add("FAIL", sid, "Space %s is not placed or not enclosed - it is left out" % label)
             continue

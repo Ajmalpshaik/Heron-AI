@@ -918,6 +918,97 @@ def exercise_waiting(module):
               "a Context with no request behind it carries no progressToken, so no callback")
 
 
+def exercise_store_wait(module):
+    """Issue #2181: a lookup held up by another program's writing says so."""
+    print()
+    print("  a lookup that waits for another program's writing says so (#2181)")
+    says = getattr(module, "_saying_waits", None)
+    check(says is not None, "the lookup tools have a way to say it")
+    store = module.brain._brain()[0]
+    check(hasattr(store, "held") and hasattr(store, "waited"),
+          "every wait of one call is on one clock, the one for this server's own start too")
+    if says is None or not hasattr(store, "held"):
+        return
+
+    def slow(asked):
+        store._tell(3.2)
+        store._tell(8.4)
+        store._waited(9.0)
+        store._tell(3.1, module.brain.GETTING_READY)
+        store._waited(4.0)
+        return "the answer to " + asked
+
+    said = says(None, slow, "this")
+    check(said.startswith("the answer to this") and "another Heron chat" in said and "13 s" in said
+          and "reading its own tools" in said and "nothing to do with Revit" in said,
+          "the line under the answer, both waits in one count: %r" % said[-230:])
+    check(says(None, lambda: "the answer") == "the answer", "and no such line when nothing waited")
+    check(getattr(store._TELL, "to", None) is None, "nobody is told once the call has ended")
+
+    # A HOST THAT ASKED FOR PROGRESS, stood in for: the notes really go out,
+    # from the worker thread a tool runs on, and each is higher than the last.
+    import anyio
+    sent = []
+
+    class Asked(object):
+        class request_context(object):
+            meta = {"progress_token": "t"}
+
+        async def report_progress(self, progress, total=None, message=None):
+            sent.append((progress, message))
+
+    async def call():
+        return await anyio.to_thread.run_sync(lambda: says(Asked(), slow, "this"))
+
+    anyio.run(call)
+    check([p for p, _m in sent] == [3.2, 8.4, 12.1],
+          "one clock for the call, so its progress only rises: %r" % [p for p, _m in sent])
+    check(len(sent) == 3 and all("Revit is not involved" in m for _p, m in sent)
+          and "another Heron chat" in sent[0][1] and "reading its own tools" in sent[2][1],
+          "and each note says what is waited for: %r" % (sent[-1:],))
+
+    # QUEUED BEHIND THIS SERVER'S OWN START (warm_store holds the same lock).
+    import threading
+    import time
+    kept, store.SAY_AFTER_S = store.SAY_AFTER_S, 0.1
+    ready, done = threading.Event(), threading.Event()
+
+    def warming():
+        with module.brain._PREPARING:
+            ready.set()
+            done.wait(5)
+
+    class Slow(module.brain._Open):
+        def _prepare(self):
+            return "opened"
+
+    starts = threading.Thread(target=warming)
+    starts.start()
+    ready.wait(5)
+    threading.Timer(0.5, done.set).start()
+    try:
+        began = time.monotonic()
+        del sent[:]
+
+        async def behind():
+            return await anyio.to_thread.run_sync(lambda: says(Asked(), lambda: Slow().__enter__()))
+
+        said = anyio.run(behind)
+        check(sent and "reading its own tools" in sent[0][1] and time.monotonic() - began >= 0.3,
+              "a lookup behind the server's own start says meanwhile that it waits for it: %r" % sent[:1])
+        # Every chat's first lookup may meet this one. The answer ends as it
+        # always does: its closing paragraphs are its last lines.
+        check(said == "opened", "and nothing is added under its answer: %r" % said[-120:])
+    finally:
+        store.SAY_AFTER_S = kept
+        done.set()
+        starts.join(5)
+    manager = getattr(module.server, "_tool_manager", None)
+    for name in ("heron_lookup", "heron_resolve", "heron_capabilities"):
+        tool = manager.get_tool(name) if manager is not None else None
+        check(getattr(tool, "context_kwarg", None) == "ctx", "%s is handed the SDK's Context" % name)
+
+
 def shared(module):
     """
     The module that holds what every file of the server shares - the server
@@ -1244,17 +1335,17 @@ def status_of(capability):
     return None
 
 
-async def ask(server, arguments):
-    """revit_read through the SDK's dispatch - or the reason it could not be.
+async def ask(server, arguments, tool="revit_read"):
+    """revit_read, or `tool`, through the SDK's dispatch - or the reason it could not be.
 
     A server without the tool raises from the dispatch, and one traceback
     would replace every check below it (heron-ship 2a). So the absence comes
     back as text that no check below will mistake for an answer.
     """
     try:
-        return text_of(await server.call_tool("revit_read", arguments)) or ""
+        return text_of(await server.call_tool(tool, arguments)) or ""
     except Exception as exc:                                    # noqa: BLE001
-        return "(revit_read could not be called: %s: %s)" % (type(exc).__name__, exc)
+        return "(%s could not be called: %s: %s)" % (tool, type(exc).__name__, exc)
 
 
 async def exercise_door(module):
@@ -1315,6 +1406,69 @@ async def exercise_door(module):
               "and how far it is proven, from its own files")
         check("Nothing in the model was changed" in said and "1,234" in said,
               "and that nothing was changed, from the add-in's own count")
+
+        # A TEXT THE CARD ITSELF READS BLANK IS SENT BLANK, NOT REFUSED (#2146).
+        def sent():
+            return dict((v["name"], v["value"]) for v in
+                        ((revit.asked[-1][1] if revit.asked else {}).get("values") or []))
+
+        revit.asked[:] = []
+        said = await ask(server, {"capability": "FIND_VIEWS"})
+        check(sent() == {"viewType": "", "nameContains": ""},
+              "FIND_VIEWS with no value given sends both as blank, as its card allows - found %r" % sent())
+        check("NOTHING WAS GIVEN for viewType, nameContains, so this answer is not narrowed by them" in said
+              and '"any" or "all" is every type' in said and '"" is every name' in said
+              and "before a next step acts on all of it" in said,
+              "and the answer says it is for every view, in the card's own words")
+        revit.asked[:] = []
+        said = await ask(server, {"capability": "FIND_VIEWS", "values": "nameContains=Plan"})
+        check(sent() == {"nameContains": "Plan", "viewType": ""} and "NOTHING WAS GIVEN for viewType, so" in said,
+              "a value that was given is sent as given - found %r" % sent())
+        revit.asked[:] = []
+        said = await ask(server, {"capability": "FIND_VIEWS", "values": "nameContain=Plan"})
+        check("viewType" not in sent() and "nameContains" not in sent() and "NOTHING WAS GIVEN" not in said,
+              "a slip in a value's name fills nothing in, so the add-in still refuses it - found %r" % sent())
+        revit.asked[:] = []
+        await ask(server, {"capability": "SELECT_BY_WORKSET"})
+        check("worksetName" not in sent(),
+              "a value its card does not call blank is not made up - the add-in names it")
+        missing = module._missing_values
+        try:
+            asks = [missing("find-views", "", blanks=True), missing("find-views", "nameContain=x", blanks=True),
+                    missing("find-views", "")]
+        except TypeError:
+            asks = "one answer for every door"
+        check(asks == [[], ["viewType", "nameContains"], ["viewType", "nameContains"]],
+              "the words path asks for what its own door does: a blank is not missing where it is "
+              "filled in, and is at revit_change - found %r" % (asks,))
+        revit.asked[:] = []
+        shown = await ask(server, {"capability": "FIND_VIEWS"}, tool="revit_show")
+        check(sent() == {"viewType": "", "nameContains": ""} and "NOTHING WAS GIVEN for viewType" in shown,
+              "revit_show fills the same blanks in, and says so - found %r" % sent())
+        said = await ask(server, {"capability": "REPORT_VIEW_FILTERS"})
+        check("viewName - or BLANK for the project-wide report alone\n" in said,
+              "REPORT_VIEW_FILTERS says what its blank means, and only that")
+        check(missing("select-by-workset", "") == ["worksetName", "categories"], "and a needed one is still named")
+        blank = {}
+        for name in sorted(os.listdir(os.path.join(ROOT, "brain", "fragments"))):
+            if os.path.isfile(os.path.join(ROOT, "brain", "fragments", name, "fragment.yaml")):
+                found = getattr(module, "_blank_values", lambda *_: [])(name, "")
+                if found:
+                    blank[name] = found
+        # EACH ONE READ BY A PERSON: a card that joins this list is one whose
+        # note must really say blank is an answer, not that blank is refused.
+        check(blank == {"find-views": ["viewType", "nameContains"], "report-view-filters": ["viewName"]},
+              "the cards read this way are exactly these two - found %r" % blank)
+        for note, allowed in (('Part of its name; "" is every name.', True), ("Blank means every one.", True),
+                              ('"" is refused.', False), ("An empty list is refused.", False),
+                              ("Blank is not allowed.", False), ("The name, never blank.", False)):
+            check(bool(module._BLANK_IS_READ.search(note)) is allowed,
+                  "%r %s blank" % (note, "allows" if allowed else "does not allow"))
+        contracts = module._checklist_contracts([{"capability": "FIND_VIEWS"},
+                                                 {"capability": "SELECT_BY_WORKSET"}])
+        check(contracts["FIND_VIEWS"]["required"] == []
+              and contracts["SELECT_BY_WORKSET"]["required"] == ["worksetName", "categories"],
+              "a saved check may leave the same values out, and no other")
 
         # AN ADD-IN THAT NEVER COUNTED MUST NOT BE SAID TO HAVE - row 5b-350.
         revit.asked[:] = []
@@ -5408,6 +5562,7 @@ def main():
 
         asyncio.run(exercise(server))
         exercise_waiting(server_module)
+        exercise_store_wait(server_module)
         exercise_no_proof_words(server_module)
         exercise_held_words(server_module)
         exercise_words_on_this_card(server_module)

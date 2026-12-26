@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-PAR-011
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -27,13 +27,18 @@ capability: SELECT_BY_PARAMETER_VALUE
 # "Name {BUILT_IN_NAME}" or "Name {GUID}" to reach ONE of two parameters that
 # share a name - SET_PARAMETER_VALUES_BY_ID's version 9 form - and the refusal
 # for a doubled name now names each one that way. Seen on Revit 2020 (session
-# 29500, 4355-BHVD-3D-60P00-BL003A): every sheet carries "Sheet Number" twice,
+# 29500, a real model): every sheet carries "Sheet Number" twice,
 # so all 15 were refused, rightly, and "Sheet Number {SHEET_NUMBER}" answered
 # "NOTHING carries it". A name as typed is read exactly as version 4 read it.
 # Version 4 was PROVEN on 2026-11-02 (the proof below, kept as the record of
 # what it proved); its C# moved, so it was DRAFT again until NEEDS-CHECKING
 # Group QF's QF2 and QF3 were run (D-30).
-version: 5
+#
+# Version 6 (2026-12-26) changed impl/: what cannot be matched - a matchMode
+# this does not know, a numeric mode with no number - is said in `refused`, and
+# not thrown. Thrown, Heron read it as the tool having crashed. Every rule that
+# says NO is the same, word for word, and nothing is scanned either way.
+version: 6
 source: OFFICIAL
 risk: READ
 
@@ -276,6 +281,19 @@ contract:
       # `elements`.
       role: result
       type: int
+    - name: refused
+      # Version 6. Why nothing was scanned, in the modeller's words, with the
+      # modes there are; empty when it ran. While this says something, a
+      # `found` of 0 is not "none match". `refusal` so the reply prints it
+      # every time (row 5b-1505).
+      role: refusal
+      type: string
+
+proof-held: >
+  the proof below is version 5's and is kept as the record. Version 6 moved the
+  C#: a request it cannot match is refused in `refused` instead of thrown. It is
+  DRAFT until version 5's cases and the refusals in tests/cases.yaml are run in
+  Revit on version 6 (D-30).
 
 proof:
   date: '2026-11-24'

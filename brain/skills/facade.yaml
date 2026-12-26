@@ -214,7 +214,7 @@ purpose: |
      blade between two mullions, a strut).
      -> the adaptive-family-creation method builds it,
         heron_method(job="adaptive-family-creation"); PLACE_ADAPTIVE_COMPONENTS
-        (PROVEN) places each one on its points.
+        (DRAFT) places each one on its points.
      * A piece that must follow a sloped or curved face gets its points
        turned to the host in the Family Editor first:
        SET_ADAPTIVE_POINT_ORIENTATION (PROVEN), Host and Loop System.

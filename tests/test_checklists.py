@@ -512,7 +512,9 @@ def server(home):
     print("6. the server's run, against a stand-in")
     text, source = _server_run()
     sys.path.insert(0, os.path.join(ROOT, "mcp", "server"))
+    sys.path.insert(0, os.path.join(ROOT, "mcp", "client"))
     import heron_commands as C
+    import heron_run_records as RUNS
 
     def lifted(fake):
         class brain(object):
@@ -523,7 +525,11 @@ def server(home):
             @staticmethod
             def checklists():
                 return Q
-        names = {"brain": brain, "NotBound": fake.NotBound, "revit_read": fake.revit_read,
+
+            @staticmethod
+            def refusal_names(folder):
+                return ("blocked",) if folder == "check-model-standards" else ()
+        names = {"brain": brain, "runs": RUNS, "NotBound": fake.NotBound, "revit_read": fake.revit_read,
                  "DASHBOARD_SELECT_MOST": 500, "CHECKLIST_SELECT_MOST": 5000,
                  "_companion_module": lambda: fake.companion}
         for name in ("binding", "bridge", "pinned", "_revit_lock", "_fragment_for", "_moved_since",
@@ -550,6 +556,19 @@ def server(home):
           "- found %r" % fake.named)
     check([r["state"] for r in answer["rows"]] == ["pass", "pass"]
           and answer["identity"] == ["Tower MEP", "", "11"], "both read, and the run keeps the model it read")
+    # A TOOL THAT DECLINED LEFT ITS COUNTS AT 0: the output is found by the role
+    # its card declares, or by the reply's own rule for a name built on refus-.
+    said_no = _FakeServer({"CHECK_MODEL_STANDARDS": {"ok": True, "document": "Tower MEP",
+                                                     "provides": {"failures": "0", "offenders": "0 item(s)",
+                                                                  "blocked": "No such parameter set."}},
+                           "FIND_CLASHES": {"ok": True, "document": "Tower MEP",
+                                            "provides": {"clashing": "0", "clashes": "0 entry(ies)",
+                                                         "refused": "'Ductz' is not a category."}}})
+    rows = lifted(said_no)["_run_checklist"](checklist)["rows"]
+    check([r["state"] for r in rows] == ["missing", "missing"]
+          and "No such parameter set." in rows[0]["why"] and "'Ductz' is not a category." in rows[1]["why"],
+          "a tool that declined is NO DATA in its own words, never a pass on its 0 - found %s"
+          % [(r["state"], r["why"]) for r in rows])
     many = _FakeServer({"CHECK_MODEL_STANDARDS": {"ok": True, "document": "Tower MEP",
                                                   "provides": {"failures": "9",
                                                                "offenders": "9 item(s) [1, 2, 3, ...]"}},
@@ -612,6 +631,27 @@ def server(home):
           "the chat's tool and its run never reach revit_change")
 
 
+def unread_outputs_are_the_cards_own(frags):
+    """UNREAD is written by hand from the cards, so each line is held to its
+    card: the outputs it guards are there, and `notRead`, once the card gives
+    it, is a count that is not a result."""
+    import heron_fragment as FRAGMENT
+    by_capability = dict((f.data.get("capability"), f) for f in frags
+                         if str(f.status).upper() not in ("DEPRECATED", "ARCHIVED"))
+    for capability, (output, over) in sorted(Q.UNREAD.items()):
+        card = by_capability.get(capability)
+        given = dict((p.get("name"), p) for p in card.provides()) if card else {}
+        check(card is not None and all(Q.output_kind((given.get(n) or {}).get("type")) for n in over),
+              "%s leaves %s, each a count" % (capability, ", ".join(over)))
+        if output not in given:
+            print("  NOT CHECKED - %s on this checkout does not give '%s' yet, so its counts "
+                  "are read as they always were" % (capability, output))
+        else:
+            check(Q.output_kind(given[output].get("type")) is not None
+                  and FRAGMENT.provide_role(given[output]) == "accounting",
+                  "%s's '%s' is a count of what it could not read" % (capability, output))
+
+
 def real_cards(home):
     print("7. the starter against today's cards")
     try:
@@ -636,6 +676,7 @@ def real_cards(home):
     said = Q.problems(Q.starter(), contracts)
     check(said == [], "every starter check passes the save's checks against its real card%s"
           % (" - %s" % said if said else ""))
+    unread_outputs_are_the_cards_own(loaded.values())
     usable = dict((row[0], row) for row in Q.usable(loaded.values()))
     fits = [c for c in Q.STARTER["checks"]
             if c["capability"] in usable and Q.parse_rule(c["rule"])[0] in usable[c["capability"]][1]

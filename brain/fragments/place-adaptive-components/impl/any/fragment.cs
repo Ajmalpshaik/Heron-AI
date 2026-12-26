@@ -21,6 +21,12 @@
 //
 // READ BACK: every placement point's position is read again after a
 // regeneration and compared with where it was asked to go, within 1 mm.
+//
+// VERSION 2 (2026-12-26, row 5b-2341) - WHAT REVIT REFUSES LEAVES NOTHING.
+// Each instance is made and its points set in a SubTransaction of its own. A
+// point Revit would not take used to leave the instance in the model, on the
+// family's own default points, in no count and with no id. It is rolled back
+// alone now, the others stand, and the line says which group it was.
 
 const double MmPerFoot = 304.8;
 var placed = 0;
@@ -133,11 +139,15 @@ if (refusal == null && groups.Count == 0) refusal = "No points were given and no
 if (refusal == null)
 {
     var placedHere = new List<Tuple<FamilyInstance, List<XYZ>>>();
+    var number = 0;
     foreach (var group in groups)
     {
+        number++;
         if (group.Count != count) { lines.Add("a group of " + group.Count + " point(s) - the family needs " + count + "; left."); continue; }
+        var step = new SubTransaction(doc);
         try
         {
+            step.Start();
             var instance = AdaptiveComponentInstanceUtils.CreateAdaptiveComponentInstance(doc, familyType);
             var ids = AdaptiveComponentInstanceUtils.GetInstancePlacementPointElementRefIds(instance);
             for (var i = 0; i < ids.Count; i++)
@@ -145,9 +155,16 @@ if (refusal == null)
                 var point = doc.GetElement(ids[i]) as ReferencePoint;
                 if (point != null) point.Position = group[i];
             }
+            step.Commit();
             placedHere.Add(Tuple.Create(instance, group));
         }
-        catch (Exception ex) { lines.Add("Revit refused one instance - " + ex.Message); }
+        catch (Exception ex)
+        {
+            // A roll-back that fails is not caught: the whole run is then
+            // taken back, and nothing is left either way.
+            if (step.HasStarted() && !step.HasEnded()) step.RollBack();
+            lines.Add("group " + number + " of " + groups.Count + ": Revit refused the instance, and nothing of it was left - " + ex.Message);
+        }
     }
     doc.Regenerate();
 
