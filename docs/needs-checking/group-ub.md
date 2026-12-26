@@ -1,0 +1,40 @@
+# Needs checking — Group UB
+
+> One group of [the register](../NEEDS-CHECKING.md), in its own file so that it can be read
+> alone. **The register's rules, and every group's place in it, are on that page.** A new row
+> for this group goes in this file. [`tools/needs-checking-register.py`](../../tools/needs-checking-register.py)
+> reads it back into the register for every tool that reads the register, so a row here is seen
+> exactly as it was seen there.
+
+## Group UB - a dry run that deletes views, types or families leaves them in the model (D-252) - BUILT, NOT RUN IN REVIT (2026-12-23)
+
+**Tracked as GitHub issue [#2201](https://github.com/Ajmalpshaik/Heron-AI/issues/2201) since 2026-12-26** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+
+A delete that a Revit box stops is issue [#2202](https://github.com/Ajmalpshaik/Heron-AI/issues/2202): the same cause.
+
+**Why:** [row 5b-2354](../fragment-issues/row-5b-2354.md): a dry run said *rolled back* with 106 elements gone.
+
+**What has been checked, and where:** without Revit only - the rule in `tests/Heron.RollbackWitness.TestHost`, the
+order of the run in `tests/test_rollback_witness.py` and `tests/test_delete_box.py`, and the add-in built for
+Revit 2020 to 2027. **Never run in a Revit.** The cause was read from Revit's journals, not reproduced on purpose.
+
+**Where:** Ajmal PS's PC, Revit 2024, with this add-in installed. **A new scratch model made for this, saved, with
+worksharing on - never a project model, not even a copy of one.** In it: 3 floor plans, a section, a schedule, a
+sheet and 2 view templates in use, 2 loaded families with several types, 5 ducts. Keep the model's element count from
+before each step. After each step search the newest journal for `FLUSH-ed`.
+
+| ID | Do this | Pass looks like |
+|---|---|---|
+| **UB1** | **An ordinary dry run still holds.** Dry run `delete-elements` on the 5 ducts | Rolled back, *all N elements that were in the model before are still there*; the ducts are there; no `FLUSH-ed` line |
+| **UB2** | **The fault.** Dry run `delete-elements` on a floor plan, the section, the schedule, the sheet and a view template | Rolled back, and it says it was taken back before it was finished; the count it would delete is given; all of them open and the views still use the template; the element count is the same; **no `FLUSH-ed` line** |
+| **UB3** | **Types and families.** Dry run a purge, then a dry run `delete-elements` on one loaded family | As UB2, for types and families |
+| **UB4** | **The Delete box.** *Ask to Delete* on. Send the UB2 delete to keep; press *Do not delete*. Send it again and press *Delete* | First: nothing gone, no `FLUSH-ed` line. Second: exactly what the box listed is gone, kept, and neither the box nor the reply promises Ctrl+Z. **If the reply says *DELETED AND NOT SHOWN IN THE BOX*,** Revit deleted more while it finished: write down how many, and look for each id in the model |
+| **UB5** | ***Ask to Keep* on, *Ask to Delete* off.** Send the UB2 delete to keep | The Delete box comes, not Keep or Discard; *Do not delete* leaves all of it |
+| **UB6** | **No false alarm.** A dry run each of a move, a created wall, a renamed type and a delete of a wall with doors | Each says the rollback held |
+| **UB7** | **A model that is not workshared.** UB2 again in a plain new project | As UB2 |
+| **UB8** | **Time and memory.** UB1 on the largest sample model at hand, with the installed add-in and with this one. Read Revit's memory in Task Manager before the run, its highest during it, and after it | Write down both times, the memory each time and the model's element count. The memory comes back down after the run |
+| **UB9** | **A title block edit is not a view delete.** Add a sheet whose title block shows a revision schedule, with one revision on the sheet. Write a text to a title block parameter with `write-element-parameters`: as a dry run; kept with both *Ask* switches off; kept with *Ask to Delete* on. Then the control: a dry run that deletes the sheet | Dry run: rolled back, the old text and the revision schedule are there, no `FLUSH-ed` line. **Write down whether the reply says it deletes a view, a type or a family**; if it does, an ordinary title block edit is being treated as a view delete, and that goes in [row 5b-2354](../fragment-issues/row-5b-2354.md) with the numbers it gave. Kept: the new text is there and so is the revision schedule. With *Ask to Delete* on: write down whether the Delete box comes and what it lists. The control must say it deletes a view |
+| **UB10** | **A view made by an earlier step.** In one request, a step that makes a floor plan and then `delete-elements` on it: as a dry run, and kept with *Ask to Delete* on | Dry run: rolled back, no floor plan left behind, no `FLUSH-ed` line. Kept: refused, and it says to send the earlier steps first; no floor plan left behind |
+| **UB11** | **A change Revit will not accept.** Dry run a change that Revit refuses with an error in the plain interface too, then send the same to keep with both *Ask* switches off | Both: refused, the reply gives a reason a modeller can act on, nothing changed, no `FLUSH-ed` line. Write down both replies: the dry run may give less of Revit's own words than the keep |
+
+Nothing here signs or promotes anything.

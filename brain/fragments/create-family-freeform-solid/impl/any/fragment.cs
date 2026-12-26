@@ -8,6 +8,11 @@
 // modeller following the answer was refused. It now names LINK_FAMILY_PARAMETER.
 // Nothing else changed.
 //
+// VERSION 3 (2026-12-26, row 5b-2339, issue #2121): A SMALL ARC IS AN ARC, in a
+// loop and in a sweep's path. Before, an arc with any two of its three points
+// closer than Revit's shortest curve was refused, which Revit draws. See THE
+// ARC RULE. The area under which a loop "encloses no area" went down with it.
+//
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16) and does not open one.
 //
 // ONE SMOOTH FORM THE CLASSIC FORMS CANNOT MAKE, built as a solid and kept in
@@ -49,13 +54,118 @@ var built = "";
 var notAFamily = false;
 string refused = null;
 
+// ---- RUN WITHOUT REVIT: begin (tests/test_small_arcs_shapes.py compiles the
+// text between these markers, as it is, with no Revit type in it.)
 var invariant = System.Globalization.CultureInfo.InvariantCulture;
 Func<double, string> mm = feet => Math.Round(feet * 304.8, 2).ToString(invariant);
 Func<double, string> plain = value => Math.Round(value, 2).ToString(invariant);
+// ---- RUN WITHOUT REVIT: end
 var problems = new List<string>();
 // Revit's own shortest curve, in millimetres - anything shorter is refused here
 // by name rather than by Revit with a message nobody can place.
 var shortest = doc.Application.ShortCurveTolerance * 304.8;
+// VERSION 3: Revit's vertex tolerance, in millimetres - "two points within this
+// distance are considered coincident" (the RevitAPI XML), about 0.16 mm; read
+// from the running Revit, never typed.
+var vertex = doc.Application.VertexTolerance * 304.8;
+
+// ---- RUN WITHOUT REVIT: begin
+// THE ARC RULE (version 3, FRAGMENT-ISSUES 5b-2339; the same text as
+// CREATE_FAMILY_FORMS, and tests/test_small_arcs_shapes.py holds it alike in
+// every card with it). Revit's Arc.Create(end0, end1, pointOnArc) refuses points
+// that coincide, an arc it "cannot create" - the three in a line - and a curve
+// shorter than its shortest curve. Those three are refused here, in words, and
+// nothing else: "in a line" is measured as it was before, so no arc an earlier
+// version drew is refused now.
+//
+// The arc's LENGTH, in millimetres, from its three points - the radius of the
+// one circle through them times the angle swept from the start, through the
+// middle point, to the end. NaN when no circle passes through them.
+Func<double[], double> arcLength = s =>
+{
+    var bx = s[3] - s[1]; var by = s[4] - s[2];
+    var cx = s[5] - s[1]; var cy = s[6] - s[2];
+    var d = 2 * (bx * cy - by * cx);
+    if (Math.Abs(d) < 1e-12) return double.NaN;
+    var b2 = bx * bx + by * by;
+    var c2 = cx * cx + cy * cy;
+    var ox = (cy * b2 - by * c2) / d;
+    var oy = (bx * c2 - cx * b2) / d;
+    var radius = Math.Sqrt(ox * ox + oy * oy);
+    Func<double, double> turn = t =>
+    {
+        t = t % (2 * Math.PI);
+        return t < 0 ? t + 2 * Math.PI : t;
+    };
+    var start = Math.Atan2(-oy, -ox);
+    var toEnd = turn(Math.Atan2(cy - oy, cx - ox) - start);
+    var toMiddle = turn(Math.Atan2(by - oy, bx - ox) - start);
+    return radius * (toMiddle < toEnd ? toEnd : 2 * Math.PI - toEnd);
+};
+
+// Why Revit would refuse this arc, in plain words - or null when it would not.
+Func<double[], string> arcRefusal = s =>
+{
+    Func<double, double, double, double, double> apart = (x0, y0, x1, y1) =>
+        Math.Sqrt((x1 - x0) * (x1 - x0) + (y1 - y0) * (y1 - y0));
+    var startToMiddle = apart(s[1], s[2], s[3], s[4]);
+    var middleToEnd = apart(s[3], s[4], s[5], s[6]);
+    var startToEnd = apart(s[1], s[2], s[5], s[6]);
+    if (startToMiddle < vertex || middleToEnd < vertex || startToEnd < vertex)
+        return "two of its three points are closer together than Revit's vertex tolerance, " + plain(vertex)
+            + " mm, so Revit reads them as one point";
+    var crossing = Math.Abs((s[3] - s[1]) * (s[6] - s[2]) - (s[4] - s[2]) * (s[5] - s[1]));
+    var length = arcLength(s);
+    if (crossing < 1e-6 * startToMiddle * startToEnd || double.IsNaN(length))
+        return "its three points are in a line, so it is a straight line, not an arc";
+    if (length < shortest)
+        return "it is " + plain(length) + " mm long, shorter than Revit's shortest curve, " + plain(shortest) + " mm";
+    return null;
+};
+
+// THE SAME RULE FOR A SWEEP'S PATH, whose arc is three points {x, y, z} in space.
+// Three points lie in one plane, so they are laid in it - the start at 0,0 and
+// the end along the first direction - and the rule above reads them there.
+Func<double[], double[], double[], string> pathArcRefusal = (from, through, to) =>
+{
+    var m = new[] { through[0] - from[0], through[1] - from[1], through[2] - from[2] };
+    var e = new[] { to[0] - from[0], to[1] - from[1], to[2] - from[2] };
+    var chord = Math.Sqrt(e[0] * e[0] + e[1] * e[1] + e[2] * e[2]);
+    var reached = Math.Sqrt(m[0] * m[0] + m[1] * m[1] + m[2] * m[2]);
+    if (chord < 1e-12) return arcRefusal(new[] { 1.0, 0, 0, reached, 0, 0, 0 });
+    var cx = m[1] * e[2] - m[2] * e[1];
+    var cy = m[2] * e[0] - m[0] * e[2];
+    var cz = m[0] * e[1] - m[1] * e[0];
+    return arcRefusal(new[] { 1.0, 0, 0, (m[0] * e[0] + m[1] * e[1] + m[2] * e[2]) / chord,
+        Math.Sqrt(cx * cx + cy * cy + cz * cz) / chord, chord, 0 });
+};
+
+// CLOSED BACK TO THE FIRST CORNER - by a straight side when the last corner is not
+// already there, by taking it there when it is nearer than Revit's shortest line,
+// which no side can span. That moves the end of the last piece, so it is SAID, in
+// the answer and in any refusal that follows from it: back come the words, or "".
+Func<List<double[]>, double[], double[], string> closeLoop = (sides, at, first) =>
+{
+    var gap = Math.Sqrt((at[0] - first[0]) * (at[0] - first[0]) + (at[1] - first[1]) * (at[1] - first[1]));
+    if (gap >= shortest)
+    {
+        sides.Add(new[] { 0.0, at[0], at[1], 0, 0, first[0], first[1] });
+        return "";
+    }
+    if (sides.Count == 0) return "";
+    sides[sides.Count - 1][5] = first[0];
+    sides[sides.Count - 1][6] = first[1];
+    if (gap <= vertex) return "";
+    return " Its last end was written at " + at[0].ToString("0.###", invariant) + "," + at[1].ToString("0.###", invariant)
+        + ", " + gap.ToString("0.###", invariant) + " mm from the first corner - too near for a side between them, Revit's "
+        + "shortest being " + plain(shortest) + " mm - so it was taken to the first corner.";
+};
+
+// A LOOP WITH NO AREA: under the SMALLER of its widest span times the vertex
+// tolerance and the square of the shortest curve, 0.61 mm2, which alone was the
+// rule before and refused a loop of two 0.4 mm semicircles.
+Func<double, double, bool> noArea = (area, span) => area < Math.Min(vertex * span, shortest * shortest);
+// ---- RUN WITHOUT REVIT: end
 
 Func<string, double?> number = text =>
 {
@@ -107,6 +217,9 @@ Func<XYZ, XYZ, XYZ, double, double, XYZ> lay = (o, u, v, a, b) => o + u.Multiply
 // starts at, then its centre and its two half-widths in its own coordinates.
 var roundStarts = new Dictionary<object, Tuple<double[], double, double, double, double>>();
 
+// Loops whose last end was taken to their first corner, in words.
+var movedEnds = new List<string>();
+
 // ONE LOOP, as pieces each laid in 3D from the loop's origin and directions.
 // Null, with the reason added to `problems`, when the text is not a closed loop.
 Func<string, string, List<Func<XYZ, XYZ, XYZ, Curve>>> loopOf = (text, label) =>
@@ -117,6 +230,7 @@ Func<string, string, List<Func<XYZ, XYZ, XYZ, Curve>>> loopOf = (text, label) =>
     var pieces = new List<Func<XYZ, XYZ, XYZ, Curve>>();
     // {kind, u0, v0, um, vm, u1, v1} - kind 0 a straight side, 1 an arc through (um, vm).
     var segments = new List<double[]>();
+    var closed = "";
 
     if (head == "circle" || head == "ellipse")
     {
@@ -300,20 +414,13 @@ Func<string, string, List<Func<XYZ, XYZ, XYZ, Curve>>> loopOf = (text, label) =>
                 at = next;
             }
         }
-        // CLOSED BACK TO THE FIRST CORNER - by a straight side when the last
-        // corner is not already there, by snapping it when it is all but there.
-        if (apart(at, first) >= shortest) segments.Add(new[] { 0.0, at[0], at[1], 0, 0, first[0], first[1] });
-        else if (segments.Count > 0)
-        {
-            segments[segments.Count - 1][5] = first[0];
-            segments[segments.Count - 1][6] = first[1];
-        }
+        closed = closeLoop(segments, at, first);
     }
 
     if (segments.Count < 2 || (segments.Count < 3 && segments.All(s => s[0] == 0.0)))
     {
         problems.Add(label + " has " + segments.Count + " side(s) - a closed loop needs at least three straight sides, "
-            + "or an arc and one more side.");
+            + "or an arc and one more side." + closed);
         return null;
     }
     foreach (var s in segments)
@@ -322,25 +429,22 @@ Func<string, string, List<Func<XYZ, XYZ, XYZ, Curve>>> loopOf = (text, label) =>
         if (s[0] == 0.0 && chord < shortest)
         {
             problems.Add(label + " has a side from " + plain(s[1]) + "," + plain(s[2]) + " to " + plain(s[5]) + ","
-                + plain(s[6]) + " shorter than Revit's shortest line, " + plain(shortest) + " mm.");
+                + plain(s[6]) + " shorter than Revit's shortest line, " + plain(shortest) + " mm." + closed);
             return null;
         }
         if (s[0] == 1.0)
         {
-            var ux = s[3] - s[1]; var uy = s[4] - s[2];
-            var vx = s[5] - s[1]; var vy = s[6] - s[2];
-            var lu = Math.Sqrt(ux * ux + uy * uy);
-            var lv = Math.Sqrt(vx * vx + vy * vy);
-            var lw = Math.Sqrt(Math.Pow(s[5] - s[3], 2) + Math.Pow(s[6] - s[4], 2));
-            if (lu < shortest || lv < shortest || lw < shortest || Math.Abs(ux * vy - uy * vx) < 1e-6 * lu * lv)
+            var why = arcRefusal(s);
+            if (why != null)
             {
                 problems.Add(label + " has an arc from " + plain(s[1]) + "," + plain(s[2]) + " through " + plain(s[3])
-                    + "," + plain(s[4]) + " to " + plain(s[5]) + "," + plain(s[6]) + " that is not an arc - its three "
-                    + "points are in a line, or two are in the same place.");
+                    + "," + plain(s[4]) + " to " + plain(s[5]) + "," + plain(s[6]) + " that Revit would not draw - "
+                    + why + "." + closed);
                 return null;
             }
         }
     }
+    if (closed.Length > 0) movedEnds.Add(label + ":" + closed);
     foreach (var segment in segments)
     {
         var s = segment;
@@ -351,11 +455,11 @@ Func<string, string, List<Func<XYZ, XYZ, XYZ, Curve>>> loopOf = (text, label) =>
 };
 
 // A LOOP LAID IN 3D, with the area it encloses, how far it reaches from its
-// origin and the angle its first point sits at round its middle, all in its own
-// coordinates and read off Revit's own curves at 64 points a piece - Revit's
+// origin, the angle its first point sits at round its middle and the span from
+// corner to corner of the box round it (version 3), all in its own coordinates and read off Revit's own curves at 64 points a piece - Revit's
 // own tessellation is too coarse for a small circle's area (127.31 mm2 for
 // 153.94).
-Func<List<Func<XYZ, XYZ, XYZ, Curve>>, XYZ, XYZ, XYZ, Tuple<CurveLoop, double, double, double>> laid = (pieces, o, u, v) =>
+Func<List<Func<XYZ, XYZ, XYZ, Curve>>, XYZ, XYZ, XYZ, Tuple<CurveLoop, double, double, double, double>> laid = (pieces, o, u, v) =>
 {
     var loop = new CurveLoop();
     var ring = new List<double[]>();
@@ -378,8 +482,11 @@ Func<List<Func<XYZ, XYZ, XYZ, Curve>>, XYZ, XYZ, XYZ, Tuple<CurveLoop, double, d
     }
     var middleAcross = ring.Average(p => p[0]);
     var middleUp = ring.Average(p => p[1]);
+    var wide = ring.Max(p => p[0]) - ring.Min(p => p[0]);
+    var high = ring.Max(p => p[1]) - ring.Min(p => p[1]);
+    var span = Math.Sqrt(wide * wide + high * high);
     return Tuple.Create(loop, Math.Abs(area) / 2, ring.Max(p => Math.Sqrt(p[0] * p[0] + p[1] * p[1])),
-        Math.Atan2(ring[0][1] - middleUp, ring[0][0] - middleAcross));
+        Math.Atan2(ring[0][1] - middleUp, ring[0][0] - middleAcross), span);
 };
 
 
@@ -405,8 +512,8 @@ else
     var parts = (profiles ?? "").Split('|').Select(s => s.Trim()).ToList();
     if (how != "loft" && how != "sweep")
         problems.Add("The kind is \"loft\" or \"sweep\" - it reads \"" + (kind ?? "") + "\". A revolve, an extrusion or "
-            + "a blend between two parallel shapes is CREATE_FAMILY_REVOLUTION, CREATE_FAMILY_EXTRUSION or "
-            + "CREATE_FAMILY_BLEND, which stay parametric.");
+            + "a blend between two parallel shapes is CREATE_FAMILY_FORMS, "
+            + "whose forms stay parametric.");
     else if (parts.All(s => s.Length == 0))
         problems.Add(lofting ? "No sections were given." : "No profile was given.");
     else if (parts.Any(s => s.Length == 0))
@@ -556,8 +663,7 @@ else
                                     + "MX,MY,MZ X,Y,Z\".");
                                 break;
                             }
-                            if (apart(at, end) < shortest || (arc && (apart(at, through) < shortest
-                                || apart(through, end) < shortest)))
+                            if (!arc && apart(at, end) < shortest)
                             {
                                 problems.Add("The path's piece from " + spot(feet(at)) + " to " + spot(feet(end)) + " is "
                                     + "shorter than Revit's shortest line, " + plain(shortest) + " mm.");
@@ -565,12 +671,11 @@ else
                             }
                             if (arc)
                             {
-                                var one = feet(through) - feet(at);
-                                var two = feet(end) - feet(at);
-                                if (one.CrossProduct(two).GetLength() < 1e-6 * one.GetLength() * two.GetLength())
+                                var why = pathArcRefusal(at, through, end);
+                                if (why != null)
                                 {
                                     problems.Add("The path's arc from " + spot(feet(at)) + " through " + spot(feet(through))
-                                        + " to " + spot(feet(end)) + " is not an arc - its three points are in a line.");
+                                        + " to " + spot(feet(end)) + " is one Revit would not draw - " + why + ".");
                                     break;
                                 }
                                 route.Add(Arc.Create(feet(at), feet(end), feet(through)));
@@ -619,6 +724,7 @@ else
 
 var loops = new List<CurveLoop>();
 var areas = new List<double>();
+var spans = new List<double>();
 var reach = 0.0;
 var length = 0.0;
 CurveLoop pathLoop = null;
@@ -644,6 +750,7 @@ if (refused == null)
                 var made = laid(s.Item3, s.Item1, axes[0], axes[1]);
                 loops.Add(made.Item1);
                 areas.Add(made.Item2);
+                spans.Add(made.Item5);
                 previousStart = made.Item4;
             }
         }
@@ -661,6 +768,7 @@ if (refused == null)
                 var made = laid(outline, start, square[0], square[1]);
                 loops.Add(made.Item1);
                 areas.Add(made.Item2);
+                spans.Add(made.Item5);
                 reach = Math.Max(reach, made.Item3);
             }
         }
@@ -671,7 +779,7 @@ if (refused == null)
     }
 
     for (var i = 0; i < areas.Count && problems.Count == 0; i++)
-        if (areas[i] < shortest * shortest)
+        if (noArea(areas[i], spans[i]))
             problems.Add((lofting ? "Section " + (i + 1) : "The profile's loop " + (i + 1)) + " encloses no area - its "
                 + "points lie on one line.");
 
@@ -844,6 +952,7 @@ if (refused == null)
         + (volume > 0 ? "; volume " + Math.Round(volume * 28.316846592, 3).ToString(invariant) + " L." : ".");
 
     findings.Add("Built: " + built + " Its id is " + formId + ".");
+    if (movedEnds.Count > 0) findings.Add(string.Join("  ||  ", movedEnds));
     findings.Add("NOT PARAMETRIC. A freeform form is a fixed shape, kept as it was made: it has no sketch, no "
         + "parameter drives it, it moves with no reference plane, and a flex cannot change it. To change its size, "
         + "delete it and make it again.");

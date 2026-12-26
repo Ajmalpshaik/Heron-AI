@@ -24,7 +24,29 @@ positive:
       tableCreated true and imported true. Gaining a table is a bigger change
       than gaining a row, so it is never reported as an ordinary import
 
+  # VERSION 3 (2026-12-26, issue #2156). NOT RUN IN REVIT.
+  - given: >
+      a CSV whose first line is ",ND##LENGTH##MILLIMETERS,KIT##OTHER##", then the
+      same with KIT##NUMBER##GENERAL
+    expect: >
+      both imported; the first with a finding naming KIT as headed ##OTHER## and
+      the header a plain number needs, the second with none
+
 negative:
+  # VERSION 3 (2026-12-26). NOT RUN IN REVIT.
+  - given: a family whose table holds 9 rows, and a CSV of the same name with a header Revit cannot parse
+    expect: >
+      imported false, rowsBefore 9 and rowsAfter 9, "NOTHING was imported; the
+      table still has its 9 row(s)" - version 2 said 0 after
+
+  # VERSION 3 (2026-12-26). NOT RUN IN REVIT. Version 2 left the manager behind.
+  - given: >
+      a family that has never had a lookup table, and a CSV whose header Revit
+      cannot parse
+    expect: >
+      imported false, tableCreated false, "the family still has no lookup table",
+      and nothing for Undo to take back
+
   - given: csvPath naming a file that does not exist
     expect: >
       imported false, rowsAfter 0, and problem carrying FileNotFound with the

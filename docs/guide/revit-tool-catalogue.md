@@ -61,7 +61,7 @@ Heron starts with every switch off, so it only reads until you turn **Changes** 
 |---|---|---|---|---|
 | [Annotation - tags, dimensions and text](tool-catalogue/annotation.md) | 35 | 24 | 11 | 0 |
 | [Export and print](tool-catalogue/export.md) | 11 | 5 | 6 | 0 |
-| [Families](tool-catalogue/families.md) | 59 | 34 | 25 | 0 |
+| [Families](tool-catalogue/families.md) | 59 | 33 | 26 | 0 |
 | [Finding and selecting](tool-catalogue/selection.md) | 25 | 22 | 3 | 0 |
 | [Geometry and placement](tool-catalogue/geometry.md) | 34 | 19 | 15 | 0 |
 | [Levels and grids](tool-catalogue/datums.md) | 10 | 8 | 2 | 0 |

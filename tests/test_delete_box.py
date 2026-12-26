@@ -445,9 +445,32 @@ def ahead():
     check(before(gate, "if (!keeping && changed.DeletedIds.Count > 0) ahead = changed.DeletedIds.ToList();",
                  "if (!keeping) return null;"),
           "the gate hands a preview's deletions on and still lets the preview roll back")
-    check("if (deleteAhead != null && !apply)" in run
-          and before(run, "WithDeleteUnasked(verdict", "WithDeleteAhead(verdict, target, deleteAhead, asksInRevit)"),
-          "Run says them on the preview's reply, after the rollback - never on a kept run")
+    check("if (deleteAhead != null && !apply && rolledBack != null && rolledBack.Held)" in run
+          and before(run, "WithDeleteUnasked(verdict", "WithDeleteAhead(verdict, target, deleteAhead,"),
+          "Run says them on the preview's reply, after the rollback - never on a kept run, and never "
+          "when the rollback did not hold: elements still gone are not 'made and removed again' "
+          "(row 5b-2354)")
+    check("HeronTrial.DeleteBox(asksInRevit, definitionsGone > 0 && HeronPermissions.AsksBeforeKeeping())" in run
+          and "HeronTrial.DeleteBox(asksInRevit, askToKeep)" in run
+          and "asksInRevit || confirmed != null || (askToKeep && definitionsGone > 0)" in run,
+          "a view, type or family is asked about in this box with Ask to Keep on alone too, and the "
+          "preview says so - and a run made again after Delete is always compared with what was shown "
+          "(row 5b-2354)")
+    check("mayNotUndo" in NOTE_SUITE.body_of(gate_code, "private static string WithDeleteUnasked(")
+          and "DeleteNote(shown, mayNotUndo)" in gate_code,
+          "neither the box nor the reply promises Ctrl+Z for them (row 5b-2354)")
+    settled_gate = NOTE_SUITE.body_of(gate_code, "private static string DeleteGate(")
+    settled_at = settled_gate.find("if (confirmed.Settled)")
+    settled_block = settled_gate[settled_at:settled_gate.find("RollBackAndCheck(", settled_at)]
+    check(settled_at >= 0
+          and "HeronTrial.DeletedUnshown(confirmed.Ids, now, watch.ModelBefore)" in settled_block
+          and "return null;" in settled_block,
+          "what Revit deleted beyond the box while it finished is named on the reply, and kept: a "
+          "rollback after that commit may bring nothing back (row 5b-2354)")
+    replied = NOTE_SUITE.body_of(gate_code, "internal string OnReply(")
+    check(re.search(r"Unshown == null \? Asking : Asking \+ [^;]*\+ Unshown\)", replied) is not None
+          and "answer = confirmed.OnReply(answer);" in run,
+          "and that sentence is in the reply's delete fields, which the chat prints first")
     # The words are string literals, and code() strips those: read them raw.
     gate_text, words_text = read(GATE), read(WORDS)
     ahead_body = NOTE_SUITE.body_of(gate_code, "private static string WithDeleteAhead(")

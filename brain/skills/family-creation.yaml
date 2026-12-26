@@ -665,7 +665,7 @@ purpose: |
     * Repeated Components -> one extrusion of many loops (D below), an array
       (Stage 6), or a nested family arrayed (Stage 6).
     * Appropriate supported freeform geometry -> CREATE_FAMILY_FREEFORM_SOLID
-      (PROVEN): a smooth shape none of the forms makes in one piece - a coil,
+      (DRAFT): a smooth shape none of the forms makes in one piece - a coil,
       an organic body. It is a FIXED shape that no plane or parameter moves
       and no lock or label reaches, so say that before using it.
     * Imported geometry as reference only, when necessary -> IMPORT_CAD
