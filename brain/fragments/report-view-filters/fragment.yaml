@@ -52,7 +52,13 @@ capability: REPORT_VIEW_FILTERS
 # counted there - a template draws nothing - and the heading says how many views
 # follow it and whether its filters reach them. A view is answered as before.
 # Its C# moved, so DRAFT until it is run (D-30).
-version: 7
+#
+# VERSION 8 (2026-12-26, issue #2160): a filter with its Visibility off and no
+# colour is no longer ALSO called an EMPTY override that does nothing - it hides
+# what it matches. An unticked pattern Visible counts as something set, and a
+# saved set's cut line names its members' categories, where it always said none
+# could be cut. DRAFT until it is run.
+version: 8
 source: OFFICIAL
 risk: READ
 
@@ -168,7 +174,8 @@ contract:
       role: result
       type: IList<ElementId>
     - name: blankOverride
-      # An EMPTY override - every slot asked, none set.
+      # An EMPTY override - every slot asked, none set, Visibility on. A
+      # filter that hides is in `hidden`, never here (version 8).
       role: result
       type: IList<ElementId>
     - name: nothingToActOn
@@ -193,9 +200,11 @@ contract:
 
 proof-held: >
   the proof below is version 6's and is kept as the record. Version 7 also reads
-  a view template named in `viewName`, so its C# moved. It is DRAFT until a view
-  template, a view and a name that is neither are each read in Revit -
-  FRAGMENT-ISSUES row 5b-2356 (D-30).
+  a view template named in `viewName` - DRAFT until a view template, a view and a
+  name that is neither are each read in Revit, FRAGMENT-ISSUES row 5b-2356.
+  Version 8 no longer calls a filter that hides its elements an EMPTY override -
+  DRAFT until a filter with Visibility off and no colour, and one with Visibility
+  on and no colour, are each read in Revit - issue #2160 (D-30).
 
 proof:
   date: '2026-11-26'
