@@ -24,6 +24,13 @@
 // UnitTypeId from 2021); if they disagree nothing is written. A percentage is
 // written as its fraction - 80% as 0.8 - and read back the same way.
 //
+// VERSION 2 (row 5b-2341) - THE COUNT BEFORE IS READ EVEN WHEN THE RUN IS
+// REFUSED. It was read only when nothing was refused, and the count after always,
+// so a refusal answered "0 before, 10 after" as if ten had been added. And ONE
+// REVIT WOULD NOT FINISH IS NOT LEFT BEHIND: a new item whose demand factor or
+// percentages were refused stayed in the project under a line saying it was not
+// added. Each is made in a SubTransaction and taken out again.
+//
 // RELEASES. ElectricalLoadClassification.Create(Document, string),
 // DemandFactorId; ElectricalDemandFactorDefinition.Create(Document, string),
 // RuleType, SetValues, GetValues; ElectricalDemandFactorValue(double, double,
@@ -124,7 +131,21 @@ if (Math.Abs(revitsPerVoltAmpere - perVoltAmpere) > 1e-9 * perVoltAmpere)
     refused.Add("Revit makes one volt-ampere " + revitsPerVoltAmpere.ToString(invariant) + " internal units, and Heron would have written "
         + perVoltAmpere.ToString(invariant) + " - so nothing is written until that is looked at.");
 
-if (refused.Count == 0) { readLists(); before.AddRange(listNow()); }
+// Read whatever was refused: what is here does not depend on what was asked.
+if (isLoad || isFactor) { readLists(); before.AddRange(listNow()); }
+
+// Makes one item whole or not at all.
+Action<Action> wholeOrNothing = make =>
+{
+    var step = new SubTransaction(doc);
+    step.Start();
+    try { make(); step.Commit(); }
+    catch (Exception)
+    {
+        if (step.HasStarted() && !step.HasEnded()) step.RollBack();
+        throw;
+    }
+};
 
 // ---- A load classification -------------------------------------------------
 if (refused.Count == 0 && isLoad)
@@ -149,11 +170,15 @@ if (refused.Count == 0 && isLoad)
     {
         try
         {
-            var made = ElectricalLoadClassification.Create(doc, wantName);
+            ElectricalLoadClassification made = null;
+            wholeOrNothing(() =>
+            {
+                made = ElectricalLoadClassification.Create(doc, wantName);
+                if (made != null && useFactor != null) made.DemandFactorId = useFactor.Id;
+            });
             if (made == null) refused.Add("Revit made no load classification named " + quoted(wantName) + ".");
             else
             {
-                if (useFactor != null) made.DemandFactorId = useFactor.Id;
                 added++;
                 readLists();
                 findings.Add("Added load classification " + classLine(made) + "."
@@ -230,10 +255,11 @@ if (refused.Count == 0 && isFactor)
     {
         try
         {
-            var made = ElectricalDemandFactorDefinition.Create(doc, wantName);
-            if (made == null) refused.Add("Revit made no demand factor named " + quoted(wantName) + ".");
-            else
+            ElectricalDemandFactorDefinition made = null;
+            wholeOrNothing(() =>
             {
+                made = ElectricalDemandFactorDefinition.Create(doc, wantName);
+                if (made == null) return;
                 made.RuleType = chosen;
                 var scale = byLoad ? 1000.0 * perVoltAmpere : 1.0;
                 var values = new List<ElectricalDemandFactorValue>();
@@ -244,6 +270,10 @@ if (refused.Count == 0 && isFactor)
                     values.Add(v);
                 }
                 made.SetValues(values);
+            });
+            if (made == null) refused.Add("Revit made no demand factor named " + quoted(wantName) + ".");
+            else
+            {
                 added++;
                 findings.Add("Added demand factor " + factorLine(made) + ".");
             }
