@@ -30,7 +30,7 @@ WRITING BEING ENABLED IS A WARNING. A Revit that lets Heron change its model is
 the most consequential state this file can report, so it is said every time -
 said, not argued against. The modeller turned Changes on, and a Revit always
 starts with it off (D-166) - until his own press of the Heron button brings it
-back, when he asked Heron to remember his switches (D-253). So no sentence here
+back as he left it (D-253, for everybody since D-254). So no sentence here
 says that it goes off by itself for good, or where alone it can come on.
 
 WHAT EACH TOOL WAS PROVEN ON IS ITS OWN CARD'S TO SAY. Until 2026-12-21 the line

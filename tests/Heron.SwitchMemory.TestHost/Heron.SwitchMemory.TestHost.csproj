@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <!--
-    Runs "Remember my switches" (D-253) as a Revit would: one process is one
+    Runs the switches Heron keeps (D-253, D-254) as a Revit would: one process is one
     Revit, so "off when Revit starts" is a fresh process and not a reset hook.
 
     The kernel's own source files, linked, as Heron.RunGuard.TestHost links the

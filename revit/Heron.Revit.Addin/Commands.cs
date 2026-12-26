@@ -76,16 +76,16 @@ namespace Heron.Revit.Addin
     }
 
     /// <summary>
-    /// Remember my switches, as the add-in uses it - D-253. HeronSwitchMemory
-    /// holds the rules and runs without Revit; this holds the words around it
-    /// and where they are said.
+    /// The switches Heron keeps, as the add-in uses them - D-253, and for
+    /// everybody since D-254. HeronSwitchMemory holds the rules and runs without
+    /// Revit; this holds the words around it and where they are said.
     ///
     /// EVERY CALL CATCHES. A memory that cannot be read or written costs the
     /// memory, never the connection and never a switch.
     /// </summary>
     internal static class HeronRemember
     {
-        internal const string Name = "Remember my switches";
+        internal const string Name = "Your saved switches";
 
         /// <summary>
         /// Which switches are on now, and which of them the press on the ribbon
@@ -102,26 +102,6 @@ namespace Heron.Revit.Addin
             {
                 HeronApplication.Log("Which switches are on could not be put in words: " + ex.Message);
                 return null;
-            }
-        }
-
-        /// <summary>
-        /// Whether what is saved may still bring a switch back - read fresh,
-        /// never cached. NOT only a file that opened just now: see
-        /// HeronSwitchMemory.MayWork.
-        /// </summary>
-        internal static bool IsOn()
-        {
-            return HeronSwitchMemory.MayWork(State());
-        }
-
-        private static HeronMemoryState State()
-        {
-            try { return HeronSwitchMemory.OnThisPc().Look().State; }
-            catch (Exception ex)
-            {
-                HeronApplication.Log(Name + " could not be read: " + ex.Message);
-                return HeronMemoryState.NotReadable;
             }
         }
 
@@ -192,9 +172,8 @@ namespace Heron.Revit.Addin
         }
 
         /// <summary>
-        /// After a press in Settings: saves whichever of the four moved, when
-        /// it is on. Null when all is well; otherwise the sentence for the
-        /// window.
+        /// After a press in Settings: saves whichever of the four moved. Null
+        /// when all is well; otherwise the sentence for the window.
         /// </summary>
         internal static string Changed(HeronRememberedSwitches before)
         {
@@ -213,67 +192,37 @@ namespace Heron.Revit.Addin
         }
 
         // ------------------------------------------------------------------
-        // WHAT HAPPENS AT THE NEXT START, IN ONE PLACE. Every sentence about it
-        // depends on this row, so none of them is written anywhere else: with
-        // the row off they are what each question always said. A file that is
-        // there and cannot be used just now - unreadable, or another version of
-        // Heron's - is a third state, and each sentence is true in it too.
+        // WHAT HAPPENS AT THE NEXT START, IN ONE PLACE: no sentence about it is
+        // written anywhere else. The same for everybody since D-254. A press
+        // that could not be saved is said by the window when it happens.
         // ------------------------------------------------------------------
-
-        /// <summary>The one line in the row.</summary>
-        internal static string RowLine()
-        {
-            switch (State())
-            {
-                case HeronMemoryState.Kept:
-                    return "Changes, Admin, Publish and Ask to Delete come back as you left them when you "
-                           + "press Heron on the ribbon to connect.";
-                case HeronMemoryState.NotReadable:
-                    return "Heron cannot read what it saved just now. Turn this off to remove it.";
-                case HeronMemoryState.OtherVersion:
-                    return "Saved by another version of Heron, which can still use it. Turn this off to remove it.";
-                default:
-                    return "Off: you set Changes, Admin, Publish and Ask to Delete at every start.";
-            }
-        }
 
         /// <summary>For Changes, Admin and Publish, on the way ON.</summary>
         internal static string StaysOn()
         {
-            var state = State();
-            if (state == HeronMemoryState.Kept)
-                return "This stays on until you turn it off. A Revit always starts with it off, and it comes "
-                       + "back when you press Heron on the ribbon to connect - " + Name + " is on. ";
-            return HeronSwitchMemory.MayWork(state)
-                ? "This stays on until you turn it off or close Revit. A Revit always starts with it off. "
-                : "This stays on until you turn it off or close Revit - it is off again every time Revit starts. ";
+            return "This stays on until you turn it off. A Revit always starts with it off, and it comes "
+                   + "back when you press Heron on the ribbon to connect. ";
         }
 
         /// <summary>For Ask to Delete, on the way OFF.</summary>
         internal static string StaysOff()
         {
-            var state = State();
-            if (state == HeronMemoryState.Kept)
-                return "A Revit always starts with it on, and it goes off again when you press Heron on the "
-                       + "ribbon to connect - " + Name + " is on.";
-            return HeronSwitchMemory.MayWork(state)
-                ? "A Revit always starts with it on."
-                : "This is on again whenever Revit starts.";
+            return "A Revit always starts with it on, and it goes off again when you press Heron on the "
+                   + "ribbon to connect.";
         }
 
-        /// <summary>The note under the rows in Heron's Settings.</summary>
+        /// <summary>
+        /// The note under the rows in Heron's Settings - the one place that
+        /// tells everybody his switches are kept. tests/Heron.Banner.TestHost
+        /// lays out these same words, and a test compares the two.
+        /// </summary>
         internal static string Note()
         {
-            var state = State();
             return "Admin and Publish work only while Changes is on.\n"
-                   + "Whenever Revit starts, Changes, Admin and Publish are off and Ask to Delete is on"
-                   + (state == HeronMemoryState.Kept
-                       ? " - until you press Heron on the ribbon to connect. Then all four come back as you "
-                         + "left them, unless a chat has already worked in that Revit."
-                       : HeronSwitchMemory.MayWork(state)
-                           ? " - until you press Heron on the ribbon to connect. Then what is saved may come back."
-                           : ".")
-                   + " Ask to Keep and the Companion stay as you leave them.";
+                   + "Heron keeps your switches. When Revit starts, Changes, Admin and Publish are off and "
+                   + "Ask to Delete is on, until you press Heron on the ribbon to connect. Then they come "
+                   + "back as you left them, unless a chat has already worked in that Revit. Connecting from "
+                   + "Bridge Status brings nothing back. Ask to Keep and the Companion stay as you leave them.";
         }
     }
 
@@ -312,7 +261,7 @@ namespace Heron.Revit.Addin
                 var wasRunning = bridge.IsRunning;
                 HeronBridgeToggle.Toggle("the ribbon");
 
-                // REMEMBER MY SWITCHES - D-253, and THE ONE PLACE it brings
+                // THE SWITCHES HERON KEEPS - D-253, and THE ONE PLACE it brings
                 // them back: the modeller's own press, here, that connected
                 // Heron. Not in Toggle, which Bridge Status uses too, and not
                 // at start-up, where bridge.autoConnect starts the bridge.
@@ -1043,7 +992,7 @@ namespace Heron.Revit.Addin
     /// the way on. HELD IN REVIT'S MEMORY, like D-166's three - ON whenever
     /// Revit starts - so no file can turn the Delete box off by itself; since
     /// D-253 the modeller's own press of the Heron button can, when he left it
-    /// off and asked Heron to remember. NO TRANSACTION and no element.
+    /// off. NO TRANSACTION and no element.
     /// </summary>
     [Transaction(TransactionMode.Manual)]
     [Regeneration(RegenerationOption.Manual)]
@@ -1133,112 +1082,10 @@ namespace Heron.Revit.Addin
     }
 
     /// <summary>
-    /// Turns Remember my switches on or off - D-253, the owner's switch of
-    /// 2026-12-26. On, Heron saves Changes, Admin, Publish and Ask to Delete at
-    /// each press, sealed for this Windows user, and the press on the ribbon
-    /// that connects Heron brings them back.
-    ///
-    /// ITS RISKY SIDE IS ON, so it asks on the way on, once, with the risk in
-    /// it, and never on the way off. NO TRANSACTION and no element.
-    /// </summary>
-    [Transaction(TransactionMode.Manual)]
-    [Regeneration(RegenerationOption.Manual)]
-    public sealed class RememberToggleCommand : IExternalCommand
-    {
-        public Result Execute(ExternalCommandData commandData, ref string message, ElementSet elements)
-        {
-            try
-            {
-                var on = HeronRemember.IsOn();
-                if (!on)
-                {
-                    var asked = Question();
-                    var answer = HeronSwitchWindow.Ask(asked, HeronApplication.Log);
-
-                    // NULL IS NOT NO - WriteToggleCommand says why.
-                    if (!answer.HasValue) answer = AskPlainly(asked);
-
-                    if (answer != true)
-                    {
-                        HeronApplication.Log(HeronRemember.Name + ": offered, declined. Still off.");
-                        return Result.Cancelled;
-                    }
-                }
-
-                var memory = HeronSwitchMemory.OnThisPc();
-                message = on ? memory.TurnOff() : memory.TurnOn(HeronPermissions.Remembered());
-                if (message != null)
-                {
-                    HeronApplication.Log(HeronRemember.Name + ": " + message);
-                    return Result.Failed;
-                }
-                HeronApplication.Log(HeronRemember.Name + " set to " + !on + " from Heron's Settings.");
-                return Result.Succeeded;
-            }
-            catch (Exception ex)
-            {
-                HeronApplication.Log(HeronRemember.Name + " toggle failed: " + ex);
-                message = "Could not change " + HeronRemember.Name + ", so it is as it was. " +
-                          "Revit said: " + ex.Message;
-                return Result.Failed;
-            }
-        }
-
-        /// <summary>
-        /// What turning it on is asked as. The amber line is the risk the owner
-        /// was told before he chose it (D-253); every ticked line is true in
-        /// the code.
-        /// </summary>
-        private static HeronSwitchQuestion Question()
-        {
-            return new HeronSwitchQuestion
-            {
-                Name = HeronRemember.Name,
-                Icon = HeronApplication.SettingsIcon,
-                Headline = "Remember your switches?",
-                What = "Changes, Admin, Publish and Ask to Delete come back as you left them, in every Revit "
-                       + "on this PC, when you press Heron on the ribbon to connect.",
-                Promises = new[]
-                {
-                    "Only the Heron button on the ribbon brings them back.",
-                    "Nothing comes back in a Revit where a chat has already worked.",
-                    "Heron says which ones came back.",
-                },
-                Caution = "A harmful program on this PC could fake what is saved.",
-                Note = "Without it, every Revit starts with Changes, Admin and Publish off and Ask to "
-                       + "Delete on, and you set them again.",
-                TurnOn = "Turn on",
-            };
-        }
-
-        /// <summary>
-        /// The same question with no window around it. TRUE to turn it on.
-        /// ENTER LANDS ON "LEAVE IT OFF" - the safe answer.
-        /// </summary>
-        private static bool AskPlainly(HeronSwitchQuestion asked)
-        {
-            var ask = new TaskDialog("Heron - " + asked.Name)
-            {
-                MainInstruction = asked.Headline,
-                MainContent = asked.What + "\n\n" + string.Join("\n", asked.Promises) + "\n\n" +
-                              asked.Caution + "\n\n" + asked.Note,
-                CommonButtons = TaskDialogCommonButtons.None,
-                AllowCancellation = true
-            };
-            ask.AddCommandLink(TaskDialogCommandLinkId.CommandLink1,
-                asked.TurnOn, "Heron saves your switches until you turn this off.");
-            ask.AddCommandLink(TaskDialogCommandLinkId.CommandLink2,
-                "Leave it off", "Nothing is saved. Nothing changes.");
-            ask.DefaultButton = TaskDialogResult.CommandLink2;
-            return ask.Show() == TaskDialogResult.CommandLink1;
-        }
-    }
-
-    /// <summary>
-    /// Heron's Settings - D-150. Opens the window that holds the four switches
-    /// the ribbon used to carry: Changes, Admin, Publish and Ask to Keep - and,
-    /// since, Ask to Delete's (D-197), the Companion's (D-150's amendment
-    /// of 2026-11-08) and Remember my switches (D-253).
+    /// Heron's Settings - D-150. Opens the window that holds the switches the
+    /// ribbon used to carry: Changes, Admin, Publish and Ask to Keep - and,
+    /// since, Ask to Delete's (D-197) and the Companion's (D-150's amendment
+    /// of 2026-11-08). D-253's row, Remember, went with D-254.
     ///
     /// EACH ROW RUNS ITS SWITCH'S OWN COMMAND, unchanged: WriteToggleCommand,
     /// AdminToggleCommand, PublishToggleCommand, AskToKeepToggleCommand,
@@ -1288,10 +1135,11 @@ namespace Heron.Revit.Addin
         }
 
         /// <summary>
-        /// The seven switches: the four in the order the ribbon carried them,
-        /// then Ask to Delete (D-197), the Companion's (D-150 and its
-        /// amendment of 2026-11-08) and Remember my switches (D-253). Save
-        /// before unproven tools (D-247) was here until D-250 took it out.
+        /// The switches: the four in the order the ribbon carried them, then
+        /// Ask to Delete (D-197) and the Companion's (D-150 and its amendment
+        /// of 2026-11-08). Save before unproven tools (D-247) was here until
+        /// D-250 took it out, and the row that turned the saving of these on
+        /// and off (D-253) until D-254: Heron always keeps them.
         ///
         /// EACH LINE IS TRUE WHETHER ITS SWITCH IS ON OR OFF: it says what the
         /// switch lets happen, not what is happening.
@@ -1391,20 +1239,6 @@ namespace Heron.Revit.Addin
                         ? HeronApplication.CompanionOnIcon : HeronApplication.CompanionOffIcon,
                     Toggle = () => Run(new CompanionToggleCommand()),
                 },
-                // THE SEVENTH ROW - D-253. Its state is its file: ON while one
-                // that may still bring a switch back is there, readable just now
-                // or not, so that its OFF can always remove it. ON is the side
-                // that asks first, so it is drawn as the padlocks are.
-                new HeronSetting
-                {
-                    Name = "Remember my switches",
-                    Group = HeronItself,
-                    Line = HeronRemember.RowLine,
-                    IsOn = HeronRemember.IsOn,
-                    OnIsRisky = true,
-                    Icon = () => HeronApplication.SettingsIcon,
-                    Toggle = () => Run(new RememberToggleCommand()),
-                },
             };
         }
 
@@ -1431,8 +1265,9 @@ namespace Heron.Revit.Addin
         /// failed, for the window to show.
         ///
         /// AND THE ONE PLACE A PRESS IS SAVED (D-253): whichever of the four
-        /// moved, when Remember my switches is on. Here, not in four commands,
-        /// so a switch added later cannot be the one somebody forgot.
+        /// moved, and for somebody's first press that makes the file (D-254).
+        /// Here, not in four commands, so a switch added later cannot be the
+        /// one somebody forgot.
         /// </summary>
         private static string Run(IExternalCommand command)
         {
@@ -1454,7 +1289,7 @@ namespace Heron.Revit.Addin
             }
             TaskDialog.Show("Heron - Settings",
                 "The Settings window could not open.\n\n" + (word == null ? "" : word + "\n\n") + lines + "\n" +
-                "Changes, Admin, Publish and Ask to Delete are held in this Revit only. " +
+                "Changes, Admin, Publish and Ask to Delete are shown as they are in this Revit. " +
                 HeronRemember.Note() + " Those two are also in " + HeronConfig.FilePath + ".");
         }
     }

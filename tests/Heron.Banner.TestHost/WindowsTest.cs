@@ -87,23 +87,42 @@ namespace Heron.Banner.TestHost
 
         private static object Settings(bool light, bool held)
         {
+            // The rows and the note as Commands.cs gives them, all switches at
+            // Revit's own start. That file needs Revit, so its words stand here too.
             var rows = new List<HeronSetting>();
-            foreach (var name in new[] { "Changes", "Ask to Keep", "Ask to Delete", "Admin", "Publish",
-                                         "Companion", "Remember my switches" })
+            foreach (var one in new[]
             {
+                new[] { "Changes", "What Heron may do", "Lets Heron change your model when you ask." },
+                new[] { "Admin", "What Heron may do", "Lets Heron add parameters, worksets and new families." },
+                new[] { "Publish", "What Heron may do", "Lets Heron export, print, save and sync with central." },
+                new[] { "Ask to Keep", "When Revit asks you first",
+                        "Makes Revit ask Keep or Discard before a change is kept." },
+                new[] { "Ask to Delete", "When Revit asks you first",
+                        "Revit asks before a delete, and before a tool being tried once is kept." },
+                new[] { "Companion", "Heron itself",
+                        "A page in your browser that shows what Heron is doing. It never changes your model." },
+            })
+            {
+                var words = one;
+                var on = words[0] == "Ask to Delete" || words[0] == "Companion";
                 var setting = new HeronSetting
                 {
-                    Name = name,
-                    Group = rows.Count < 3 ? "First group" : rows.Count < 5 ? "Second group" : "Third group",
-                    Line = () => "One line that says what this switch lets Heron do.",
+                    Name = words[0],
+                    Group = words[1],
+                    Line = () => words[2],
                     Icon = () => "WriteLocked.png",
-                    IsOn = () => false,
+                    IsOn = () => on,
+                    OnIsRisky = words[1] == "What Heron may do",
                     Toggle = () => null,
                 };
                 if (held) Set(setting, "HeldOff", (Func<string>)(() => Held));
                 rows.Add(setting);
             }
-            Func<string> note = () => "Changes, Admin and Publish are off at each start.";
+            Func<string> note = () => "Admin and Publish work only while Changes is on.\n"
+                + "Heron keeps your switches. When Revit starts, Changes, Admin and Publish are off and Ask to "
+                + "Delete is on, until you press Heron on the ribbon to connect. Then they come back as you left "
+                + "them, unless a chat has already worked in that Revit. Connecting from Bridge Status brings "
+                + "nothing back. Ask to Keep and the Companion stay as you leave them.";
             return Make(typeof(HeronSettingsWindow), rows, note, null, Icons(), light, Log());
         }
 
