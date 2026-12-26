@@ -45,6 +45,7 @@ still owed in them has a register row.
 
 | Date | Sitting |
 |---|---|
+| 2026-12-26 | [THE HERON FOLDER UPDATED, THE ADD-IN INSTALLED, ONE GAP RECORDED](2026-12-26-folder-updated-add-in-installed-one-gap-recorded.md) |
 | 2026-12-22 | [THE OVERNIGHT CHECK OF THE WHOLE OF HERON: MISTAKES REPAIRED, NINE NEW TOOLS, NOTHING RUN IN REVIT](2026-12-22-the-overnight-check-of-the-whole-of-heron.md) |
 | 2026-11-26 | [OWNER DECISIONS BY QUIZ, AND SIX HELPERS THAT BUILT THEM](2026-11-26-owner-decisions-by-quiz-and-six-helpers.md) |
 | 2026-11-24 | [THE CLEAN-UP OF 2026-11-24: DOCS CUT, IDLE AGENTS RETIRED](2026-11-24-the-clean-up-docs-cut-and-idle-agents-retired.md) |
