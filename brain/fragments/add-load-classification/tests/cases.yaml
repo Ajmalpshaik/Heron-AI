@@ -49,6 +49,9 @@ positive:
 
 negative:
   # VERSION 2, added 2026-12-26 (row 5b-2341). NOT RUN.
+  - given: add "busbar", a word this does not know
+    expect: added 0, refused naming the words it takes, and NO before or after count
+
   - given: >
       add demandFactor with a rule that is not one of the five, in a project with
       demand factors

@@ -248,8 +248,12 @@ if (before.Count > 0 || settings != null)
     readLists();
     if (isVoltage || isDistribution) after.AddRange(listNow());
 }
-findings.Insert(0, (added > 0 ? "Added 1 " : "Added nothing - ") + (isDistribution ? "distribution system" : "voltage type")
+// No count is given where none was read: an unknown `add` word, or no settings.
+var counted = settings != null && (isVoltage || isDistribution);
+findings.Insert(0, (added > 0 ? "Added 1 " : "Added nothing - ")
+    + (isDistribution ? "distribution system" : isVoltage ? "voltage type" : "neither a voltage type nor a distribution system")
     + (added > 0 ? "" : (skipped.Count > 0 ? "; one already here, skipped" : refused.Count > 0 ? "; refused" : ""))
-    + ". " + (isDistribution ? "Distribution systems" : "Voltage types") + ": " + before.Count + " before, " + after.Count + " after.");
+    + "." + (!counted ? "" : " " + (isDistribution ? "Distribution systems" : "Voltage types") + ": "
+        + before.Count + " before, " + after.Count + " after."));
 findings.AddRange(skipped);
 findings.AddRange(refused);

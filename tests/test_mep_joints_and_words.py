@@ -22,7 +22,7 @@ word was not known; a wire style nobody has was drawn as an arc.
 
 Nothing here runs Revit. What a tap's connector does when it is let go, or what
 a ray meets at distance 0, is each card's proof, owed. What this holds is each
-rule the change makes, so that undoing one reads FAIL. 46 of the 47 checks failed
+rule the change makes, so that undoing one reads FAIL. 49 of the 50 checks failed
 on the code before the change (main, 2026-12-26); the other holds something that
 must not change, the text CHECK_FLOW_DIRECTION reports.
 """
@@ -112,6 +112,10 @@ def disconnect():
           "%s: every joint is listed before the first is broken" % slug)
     check("!mine.IsValidObject || !other.IsValidObject || !mine.IsConnectedTo(other)" in code,
           "%s: a connector that went with its tap is not asked anything" % slug)
+    check(in_order(code, "mine.DisconnectFrom(other);",
+                   "if (mine.IsValidObject && other.IsValidObject && mine.IsConnectedTo(other))",
+                   "disconnected++;"),
+          "%s: a break is read back before it is counted" % slug)
     check("no connectors were found on it" in code and "it is joined to nothing" in code,
           "%s: an element with nothing to disconnect is named" % slug)
 
@@ -199,16 +203,20 @@ def routing_preferences():
 
 
 def counts_before():
-    for slug, version, asked in (
+    for slug, version, asked, silent_when in (
             ("add-electrical-distribution", 3,
-             "if (settings != null && (isVoltage || isDistribution)) { readLists(); before.AddRange("),
+             "if (settings != null && (isVoltage || isDistribution)) { readLists(); before.AddRange(",
+             '(!counted ? ""'),
             ("add-load-classification", 2,
-             "if (isLoad || isFactor) { readLists(); before.AddRange(")):
+             "if (isLoad || isFactor) { readLists(); before.AddRange(",
+             '(!isLoad && !isFactor ? ""')):
         code = code_of(slug)
         at_least(slug, version)
         check(asked in code and "if (refused.Count == 0) readLists();" not in code
               and "if (refused.Count == 0) { readLists();" not in code,
               "%s: the count before is read when a run is refused too" % slug)
+        check(silent_when in code,
+              "%s: and no count is given where none was read" % slug)
     code = code_of("add-load-classification")
     check(code.count("wholeOrNothing(() =>") == 2 and "step.RollBack();" in code,
           "add-load-classification: an item Revit would not finish is taken out again")

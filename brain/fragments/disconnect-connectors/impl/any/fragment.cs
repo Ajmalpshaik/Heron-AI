@@ -141,6 +141,15 @@ else
                     continue;
                 }
                 mine.DisconnectFrom(other);
+
+                // READ IT BACK. A connector that went with its tap is a joint
+                // broken; two that still say they are joined are not.
+                if (mine.IsValidObject && other.IsValidObject && mine.IsConnectedTo(other))
+                {
+                    untouched.Add(element.Id + " to " + partnerId
+                        + " - Revit took the disconnect and the two are still joined");
+                    continue;
+                }
                 disconnected++;
                 pairs.Add(element.Id + " to " + partnerId);
             }

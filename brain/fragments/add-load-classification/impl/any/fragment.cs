@@ -284,8 +284,11 @@ if (refused.Count == 0 && isFactor)
 
 // ---- Read back -------------------------------------------------------------
 if (isLoad || isFactor) { readLists(); after.AddRange(listNow()); }
-findings.Insert(0, (added > 0 ? "Added 1 " : "Added nothing - ") + (isFactor ? "demand factor" : "load classification")
+// No count is given where none was read: an unknown `add` word.
+findings.Insert(0, (added > 0 ? "Added 1 " : "Added nothing - ")
+    + (isFactor ? "demand factor" : isLoad ? "load classification" : "neither a load classification nor a demand factor")
     + (added > 0 ? "" : (skipped.Count > 0 ? "; the name is already here, skipped" : refused.Count > 0 ? "; refused" : ""))
-    + ". " + (isFactor ? "Demand factors" : "Load classifications") + ": " + before.Count + " before, " + after.Count + " after.");
+    + "." + (!isLoad && !isFactor ? "" : " " + (isFactor ? "Demand factors" : "Load classifications") + ": "
+        + before.Count + " before, " + after.Count + " after."));
 findings.AddRange(skipped);
 findings.AddRange(refused);
