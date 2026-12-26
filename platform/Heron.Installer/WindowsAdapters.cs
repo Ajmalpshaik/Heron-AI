@@ -1006,9 +1006,11 @@ namespace Heron.Installer
             if (output.Contains("Close it and run this again"))
                 return "That Revit is open. Close it, then press Install again.";
 
-            // A REMOVAL THAT COULD NOT FINISH says why on one line of its own -
-            // row 5b-2387. The error under it is folded at the width of a
-            // window, so its last line is only the end of a sentence.
+            // THE SCRIPT SAYS WHY IT STOPPED on one line of its own - an
+            // unfinished removal since row 5b-2387, every refusal since row
+            // 5b-2393. The error under it is folded at the width of a window,
+            // so its last line is only the end of a sentence. What follows is
+            // for a script from before that.
             const string NotFinished = "Not finished: ";
             var stopped = LineStarting(output, NotFinished);
             if (stopped != null) return stopped.Substring(NotFinished.Length);
