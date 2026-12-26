@@ -3505,6 +3505,176 @@ CROPPED_PLAN = {"viewScale": 100, "cropActive": True, "annotationCropActive": Fa
                 "cropCornersMm": "12000,34000; 52000,34000; 52000,6000; 12000,6000"}
 
 
+async def exercise_says_what_happened(module):
+    """
+    Four replies that left out what the chat needed, each from an issue of
+    2026-12-26 and each asked of the served tool against a stand-in Revit:
+
+      - a value typed for an input the capability fills from an earlier step
+        is said to be IGNORED, with the way that works - on a result and on a
+        refusal, at each of the three doors (#2159);
+      - a request whose Revit has closed is never "ask again in a minute"
+        (#2153) - and one whose Revit is running, or cannot be told, still is;
+      - "Freed" says what stays kept, and for how long (#2182);
+      - the Model Dashboard opens its page once, and says so after (#2199).
+    """
+    server = module.server
+
+    async def call(tool, arguments):
+        try:
+            return text_of(await server.call_tool(tool, arguments)) or ""
+        except Exception as exc:                                # noqa: BLE001
+            return "(%s could not be called: %s: %s)" % (tool, type(exc).__name__, exc)
+
+    def chained(risks):
+        """The first PROVEN card of these risks that fills `elements` itself."""
+        folder = os.path.join(ROOT, "brain", "fragments")
+        for name in sorted(os.listdir(folder)):
+            card = os.path.join(folder, name, "fragment.yaml")
+            if not os.path.isfile(card) or module.bridge.fragment_risk(card) not in risks:
+                continue
+            needs = module.bridge.fragment_needs(card) or []
+            if any(n.get("name") == "elements" and n.get("source") != "request" for n in needs) \
+                    and not any(n.get("name") == "noTransactionOpen" for n in needs):
+                text = io.open(card, encoding="utf-8").read()
+                if "\nheron-status: PROVEN" in text:
+                    return re.search(r"(?m)^capability:\s*(\S+)", text).group(1)
+        return None
+
+    class Talks(StandIn):
+        """A stand-in that answers `info` in words of its own."""
+        info = None
+
+        def request(self, op, op_args=None, idempotent=True, **kw):
+            answer = super(Talks, self).request(op, op_args, idempotent, **kw)
+            return self.info if op == "info" and self.info is not None else answer
+
+    good = {"ok": True, "ran": "x", "document": "Project1", "projectKey": "key-1",
+            "documentPath": "C:/jobs/Project1.rvt", "wasActiveDocument": True,
+            "bound": "elements not given - none (optional)", "provides": {"found": "0"},
+            "elementsCounted": 10}
+    revit = Talks(good)
+    module.binding.resolve = lambda: revit
+
+    print()
+    print("  a value typed for an input an earlier step fills (issue #2159)")
+    try:
+        # The issue's own capability, and one card per other door.
+        doors = (("revit_change", "DUPLICATE_VIEWS",
+                  "duplicateOption=duplicate", {"dry_run": True}),
+                 ("revit_read", chained(("READ", "ANALYZE")), "", {}),
+                 ("revit_show", chained(("EXECUTE",)), "", {}))
+        for tool, capability, more, extra in doors:
+            for reply, how in ((good, "a result"),
+                               ({"ok": False, "error": "needs_unbound",
+                                 "message": "'elements' was never supplied."}, "a refusal")):
+                module.pinned.forget()
+                revit.reply = reply
+                said = await call(tool, dict(extra, capability=capability,
+                                             values="elements=101\n" + more))
+                check("IGNORED: what you typed for 'elements'" in said
+                      and "expect_from" in said and "FILTER_ELEMENTS_BY_ID" in said,
+                      "%s %s: %s says the typed value was not read, and the way that works - %r"
+                      % (tool, capability, how, said[-160:]))
+            module.pinned.forget()
+            revit.reply = good
+            said = await call(tool, dict(extra, capability=capability, values=more))
+            check("IGNORED" not in said, "and with none typed it says nothing of it")
+
+        print()
+        print("  a request whose Revit has closed (issue #2153)")
+        module.pinned.forget()
+        revit.reply = {"ok": False, "error": "unknown_outcome", "message": "No answer."}
+        said = await call("revit_change", {"capability": "DUPLICATE_VIEWS",
+                                           "values": "duplicateOption=duplicate"})
+        named = re.search(r"heron_run_record request=(\w+)", said)
+        check(named is not None, "a lost change names its request")
+        request = named.group(1) if named else "none"
+        asked = []
+        running = {"now": False}
+        real = module.bridge.bridge_process_is_running
+
+        def is_running(pid):
+            asked.append(pid)
+            return running["now"]
+        module.bridge.bridge_process_is_running = is_running
+        try:
+            said = await call("heron_run_record", {"request": request})
+            check("has closed" in said and "none will come" in said
+                  and "ask again in a minute" not in said and "not saved" in said,
+                  "that Revit gone: it says so, and never to wait - %r" % said[:170])
+            check(asked == [4242], "asked of the Revit that took it: %r" % asked)
+            for now, what in ((True, "still running"), (None, "Windows could not tell")):
+                running["now"] = now
+                said = await call("heron_run_record", {"request": request})
+                check("may still be working on it" in said and "ask again in a minute" in said,
+                      "%s: it may still come, as before" % what)
+            running["now"] = False
+            said = await call("heron_run_record", {"request": "never-heard-of"})
+            check("may still be working on it" in said and "If that Revit has been closed" in said,
+                  "a request this chat did not send: which Revit is not known, so both are said")
+        finally:
+            module.bridge.bridge_process_is_running = real
+
+        print()
+        print("  what Freed does not free (issue #2182)")
+        revit.reply = {"ok": True, "freed": 1, "message": "Freed Project1."}
+        revit.info = {"ok": True, "inUse": True, "mine": True, "leaseSecondsRemaining": 290}
+        said = await call("revit_release", {})
+        check("Freed Project1." in said and "about 5 more minute(s)" in said
+              and "script" in said and "Your other chats can use it now" in said,
+              "the Revit stays kept for this person, for how long, and who that stops - %r"
+              % said[-230:])
+        check([op for op, _a, _i in revit.asked][-2:] == ["release_models", "info"],
+              "asked with `info`, which claims nothing - and nothing else is sent")
+        revit.info = {"ok": True, "inUse": False, "mine": False, "leaseSecondsRemaining": 0}
+        said = await call("revit_release", {})
+        check("stays kept" not in said, "nothing kept: nothing said")
+        revit.info = None
+        said = await call("revit_release", {})
+        check("stays kept" not in said and "Freed Project1." in said,
+              "an add-in that does not say: nothing said, never a guess")
+
+        print()
+        print("  the Model Dashboard opens its page once (issue #2199)")
+        page = module._companion_module()
+        import webbrowser
+        opened = []
+        saved = (page.enabled, page.shared, module._read_dashboard, webbrowser.open)
+        companion = page.Companion(bound_pid=lambda: None)
+        page.enabled = lambda *a, **k: True
+        page.shared = lambda **k: companion
+        module._read_dashboard = lambda *a, **k: ("ok", "120 elements.")
+        webbrowser.open = lambda *a, **k: opened.append(1) or True
+        try:
+            said = await call("revit_model_dashboard", {})
+            check(len(opened) == 1 and "120 elements." in said, "the first call opens it")
+            companion.saw_page()
+            said = await call("revit_model_dashboard", {})
+            check(len(opened) == 1 and "not opened again" not in said,
+                  "with the page in front, it is only refreshed")
+            companion._seen -= 600           # closed, or behind another tab, for ten minutes
+            for _again in range(3):
+                said = await call("revit_model_dashboard", {})
+            check(len(opened) == 1,
+                  "unseen for ten minutes, three more calls open nothing: %d opened" % len(opened))
+            check("120 elements." in said and "not opened again" in said
+                  and "ask for the Heron Companion" in said,
+                  "the numbers still come, and how to bring the page back - %r" % said[-150:])
+            await call("heron_companion", {})
+            check(len(opened) == 2, "asked for by name, the Companion opens as it always did")
+            companion.stop()
+            await call("revit_model_dashboard", {})
+            check(len(opened) == 3, "and after the Companion was stopped its page is gone, so the "
+                                    "next dashboard opens one")
+        finally:
+            companion.stop()
+            page.enabled, page.shared, module._read_dashboard, webbrowser.open = saved
+    finally:
+        del module.binding.resolve
+        module.pinned.forget()
+
+
 async def exercise_picture_to_model(revit, call):
     """
     Row 5b-1481: a picture of a cropped floor PLAN with its annotation crop
@@ -5076,6 +5246,7 @@ def main():
         asyncio.run(exercise_door(server_module))
         asyncio.run(exercise_show(server_module))
         asyncio.run(exercise_undo(server_module))
+        asyncio.run(exercise_says_what_happened(server_module))
         asyncio.run(exercise_words(server_module))
         asyncio.run(exercise_lookup_says(server_module))
         asyncio.run(exercise_said_once(server_module))

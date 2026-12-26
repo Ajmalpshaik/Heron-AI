@@ -260,6 +260,41 @@ def _ignored_lines(undeclared, takeable):
     ]
 
 
+def _never_read_lines(names, needs):
+    """
+    What the reply says about a value typed for an input the capability never
+    reads one for (issue #2159, row 5b-2004's rule at the chat's three doors).
+
+    `elements` typed to DUPLICATE_VIEWS IS a name its card declares, so
+    `_ignored_lines` had nothing to say - and Heron fills that input from an
+    earlier step or the selection, never from what was typed. The reply then
+    read "elements not given" about a value the chat had just given.
+    `bridge.values_for_chain_needs` decides WHICH names; this is how it is said,
+    with the way that does work. On a refusal as well as on a result, because a
+    required input ends as "never supplied" there.
+    """
+    if not names:
+        return []
+    kinds = dict((need.get("name"), (need.get("type") or "").replace(" ", ""))
+                 for need in needs or [] if need)
+    lists = [name for name in names if kinds.get(name) in
+             ("IList<Element>", "List<Element>", "ICollection<Element>", "IEnumerable<Element>")]
+    own = [name for name in names if name not in lists]
+    lines = [""]
+    if lists:
+        lines.extend([
+            "  IGNORED: what you typed for '%s' was not read. This capability takes %s only "
+            "from an earlier step, or from what is selected in Revit."
+            % ("', '".join(lists), "it" if len(lists) == 1 else "them"),
+            "  Find them first through revit_read - a FIND_ capability by name, or "
+            "FILTER_ELEMENTS_BY_ID with elementIds=<ids> - then run this again with "
+            "expect_from naming that step."])
+    if own:
+        lines.append("  IGNORED: what you typed for '%s' was not read. Heron fills %s itself."
+                     % ("', '".join(own), "it" if len(own) == 1 else "them"))
+    return lines
+
+
 def _provides_lines(provides, entries=None, items=None, constants=None, units=None,
                     unprinted=False):
     """
