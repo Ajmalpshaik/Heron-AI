@@ -17,10 +17,11 @@ namespace Heron.Revit.Addin
     /// Groups and assemblies - read.
     /// HERON-REVIT-GRP-033.
     ///
-    /// ============================ NEVER RUN ============================
-    /// Written on a machine with no Revit. It COMPILES on 2020 through 2027
-    /// and that is the whole of what is known about it. Nothing below has
-    /// been in front of a model.
+    /// ========================== RUN, IN PART ===========================
+    /// The list of groups ran in Revit on 2026-10-25, against two models
+    /// (brain/agent-proofs/HERON-REVIT-GRP-033.yaml). Naming a category has
+    /// not been run, and neither has a model with assemblies. This banner
+    /// said NEVER RUN until 2026-12-26.
     /// ===================================================================
     ///
     /// WHY A MODELLER CARES, IN ONE SENTENCE
@@ -110,18 +111,27 @@ namespace Heron.Revit.Addin
             var wanted = category == null ? null : category.Trim();
             if (wanted != null && wanted.Length == 0) wanted = null;
 
-            BuiltInCategory builtIn = BuiltInCategory.INVALID;
-            if (wanted != null)
-            {
-                var unknown = RevitOperations.ResolveCategory(wanted, out builtIn);
-                if (unknown != null) return unknown;
-            }
-
             var doc = RevitOperations.ActiveDocument(app);
             if (doc == null)
             {
                 return Json.Error("no_document",
                     "No model is open in Revit. Open one and ask again.");
+            }
+
+            // ANY CATEGORY REVIT SHOWS, as revit_parameters takes it (row
+            // 5b-2344): "which doors are in a group" was refused with a list
+            // of duct and pipe words. Heron's own table is asked first, so
+            // every word that worked still means the same.
+            BuiltInCategory builtIn = BuiltInCategory.INVALID;
+            if (wanted != null
+                && RevitOperations.ResolveCategory(wanted, out builtIn) != null
+                && (!RevitFragment.CategoryByShownName(doc, wanted, out builtIn)
+                    || builtIn == BuiltInCategory.INVALID))
+            {
+                return Json.Error("unknown_category",
+                    "Heron does not know the category '" + wanted + "'. Type it as "
+                    + "Visibility/Graphics shows it - Walls, Doors, Mechanical Equipment. "
+                    + "NOTHING was read.");
             }
 
             // THE SAME GUARD select_by_category CARRIES. A reply about the

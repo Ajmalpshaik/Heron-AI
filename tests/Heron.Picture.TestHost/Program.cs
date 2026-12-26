@@ -66,6 +66,34 @@ namespace Heron.Picture.TestHost
             return "(" + v[0].ToString("0.###") + ", " + v[1].ToString("0.###") + ", " + v[2].ToString("0.###") + ")";
         }
 
+        /// <summary>What the worksets and families reads count by - row 5b-2344.</summary>
+        private static void Reads()
+        {
+            var all = HeronReadRules.Evenly(5, 250);
+            Check(string.Join(",", all) == "0,1,2,3,4", "a model that fits is asked whole, each element once");
+            var spread = HeronReadRules.Evenly(100000, 2000);
+            var steps = true;
+            for (var i = 1; i < spread.Length; i++) steps &= spread[i] - spread[i - 1] == 50;
+            Check(spread.Length == 2000 && spread[0] == 0 && spread[1999] == 99950 && steps,
+                  "a larger one is asked at places spread evenly, to its end and never only its start");
+            var uneven = HeronReadRules.Evenly(2001, 2000);
+            var rising = uneven.Length == 2000 && uneven[1999] < 2001;
+            for (var i = 1; i < uneven.Length; i++) rising &= uneven[i] > uneven[i - 1];
+            Check(rising, "one more than fits: no element twice, none past the end");
+            Check(HeronReadRules.Evenly(2000000000, 2000)[1999] == 1999000000,
+                  "a very large count does not wrap round");
+            Check(HeronReadRules.Evenly(0, 10).Length == 0 && HeronReadRules.Evenly(10, 0).Length == 0,
+                  "nothing to ask, nothing asked");
+
+            Check(HeronReadRules.FamilyKey("Doors", "Standard") != HeronReadRules.FamilyKey("Windows", "Standard")
+                  && HeronReadRules.FamilyKey("Doors", "Standard") == HeronReadRules.FamilyKey("Doors", "Standard")
+                  && HeronReadRules.FamilyKey(null, "Standard") != HeronReadRules.FamilyKey("Doors", "Standard"),
+                  "two families of one name in two categories are two, and one is one");
+            Check(HeronReadRules.Unused(0, false), "a type placed nowhere that no type names is unused");
+            Check(!HeronReadRules.Unused(0, true) && !HeronReadRules.Unused(3, false),
+                  "one another type names is not, and neither is one that is placed");
+        }
+
         private static int Main()
         {
             Console.WriteLine("A picture's longest side is the width asked, and a family's frame is its parts");
@@ -231,6 +259,8 @@ namespace Heron.Picture.TestHost
             Check(said.Contains("\"TB_A0_Sheet\"") && said.Contains("\"Tower-HVAC-M3D_R00\"")
                   && said.Contains("NOTHING was pictured") && said.Contains("Bring \"TB_A0_Sheet\" to the front"),
                   "the refusal names both models, says nothing was pictured, and says how to fix it");
+
+            Reads();
 
             Console.WriteLine();
             if (Failures.Count > 0)

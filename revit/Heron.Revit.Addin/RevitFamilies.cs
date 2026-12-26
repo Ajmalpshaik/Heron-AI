@@ -17,10 +17,12 @@ namespace Heron.Revit.Addin
     /// <summary>
     /// Families, types and placement. HERON-REVIT-FAM-012.
     ///
-    /// ============================ NEVER RUN ============================
-    /// Written on a machine with no Revit, and on a day another session had
-    /// the only Revit open. It COMPILES on 2020 through 2027 and that is the
-    /// whole of what is known about it.
+    /// ========================== RUN, IN PART ===========================
+    /// Ran in Revit on 2026-10-25, against two models
+    /// (brain/agent-proofs/HERON-REVIT-FAM-012.yaml). What changed on
+    /// 2026-12-26 - a row per category and name, and a type another type
+    /// names no longer called unused (row 5b-2344) - has not been run. This
+    /// banner said NEVER RUN until then.
     /// ===================================================================
     ///
     /// LOADING A FAMILY IS THE MOST DANGEROUS READ-LOOKING ACT IN REVIT
@@ -49,7 +51,9 @@ namespace Heron.Revit.Addin
     ///   A TYPE NOTHING USES. Every unused type is carried in the file for
     ///   ever, bloats it, and appears in every type selector that somebody
     ///   then picks the wrong one from. Purging is the fix and knowing what
-    ///   to purge is the hard half.
+    ///   to purge is the hard half. A type ANOTHER TYPE names - a stair
+    ///   type's run, a curtain wall's panel, the elbow in a duct type's
+    ///   routing - is not one of these, though none of it is placed.
     ///
     ///   AN IN-PLACE FAMILY. Modelled into this project and reusable
     ///   nowhere. Legitimate occasionally, a warning sign in bulk: it cannot
@@ -129,37 +133,50 @@ namespace Heron.Revit.Addin
             var families = new Dictionary<string, Family>(StringComparer.Ordinal);
             var typeCount = 0;
             var unusedTypes = 0;
+            var onlyOtherTypes = 0;
 
+            var types = new List<ElementType>();
             foreach (var element in new FilteredElementCollector(doc)
                                         .WhereElementIsElementType())
             {
                 var type = element as ElementType;
-                if (type == null) continue;
+                if (type != null) types.Add(type);
+            }
+            var named = NamedByOtherTypes(doc, types);
 
+            foreach (var type in types)
+            {
                 var familyName = FamilyNameOf(type);
                 if (familyName == null) continue;
 
                 typeCount++;
                 long placed;
                 if (!placedOfType.TryGetValue(type.UniqueId, out placed)) placed = 0;
-                if (placed == 0) unusedTypes++;
+                var unused = HeronReadRules.Unused(placed, named.Contains(type.UniqueId));
+                if (unused) unusedTypes++;
+                else if (placed == 0) onlyOtherTypes++;
 
+                // BY CATEGORY AND NAME (row 5b-2344): two families of one name
+                // in two categories were one row, under the first one's category.
+                var category = CategoryNameOf(type);
+                var familyKey = HeronReadRules.FamilyKey(category, familyName);
                 Family family;
-                if (!families.TryGetValue(familyName, out family))
+                if (!families.TryGetValue(familyKey, out family))
                 {
                     family = new Family
                     {
                         Name = familyName,
-                        Category = CategoryNameOf(type),
+                        Category = category,
                         System = !IsLoadable(doc, type),
                         InPlace = IsInPlace(doc, type),
                     };
-                    families[familyName] = family;
+                    families[familyKey] = family;
                 }
 
                 family.Types++;
                 family.Placed += placed;
-                if (placed == 0) family.UnusedTypes++;
+                if (unused) family.UnusedTypes++;
+                else if (placed == 0) family.OnlyOtherTypes++;
             }
 
             var rows = new List<string>();
@@ -176,6 +193,7 @@ namespace Heron.Revit.Addin
                     Json.Str("category", family.Category),
                     Json.Num("types", family.Types),
                     Json.Num("typesNothingUses", family.UnusedTypes),
+                    Json.Num("typesOnlyOtherTypesUse", family.OnlyOtherTypes),
                     Json.Num("placed", family.Placed),
                     Json.Bool("systemFamily", family.System),
                     Json.Bool("inPlace", family.InPlace)));
@@ -186,6 +204,8 @@ namespace Heron.Revit.Addin
                 Json.Num("familyCount", rows.Count),
                 Json.Num("typeCount", typeCount),
                 Json.Num("typesNothingUses", unusedTypes),
+                // Placed nowhere, and named by another type: not spare.
+                Json.Num("typesOnlyOtherTypesUse", onlyOtherTypes),
                 Json.Num("placedInstances", placedTotal),
                 Json.Num("inPlaceFamilies", inPlace),
                 Json.Num("familiesWithManyTypesAndFewPlacements", lopsided),
@@ -195,12 +215,12 @@ namespace Heron.Revit.Addin
                 Json.Str("projectKey", RevitOperations.ProjectKey(doc)),
                 Json.Str("creationGuid", RevitOperations.CreationGuid(doc)),
                 Json.Bool("modifiedAnything", false),
-                Json.Str("reads", Reads(rows.Count, typeCount, unusedTypes,
+                Json.Str("reads", Reads(rows.Count, typeCount, unusedTypes, onlyOtherTypes,
                                         placedTotal, inPlace, lopsided)));
         }
 
         /// <summary>What the numbers mean, in the words a modeller would use.</summary>
-        private static string Reads(int families, int types, int unusedTypes,
+        private static string Reads(int families, int types, int unusedTypes, int onlyOtherTypes,
                                     long placed, int inPlace, int lopsided)
         {
             var said = new List<string>();
@@ -215,9 +235,20 @@ namespace Heron.Revit.Addin
             if (unusedTypes > 0)
             {
                 said.Add(string.Format(CultureInfo.InvariantCulture,
-                    "{0} type(s) are placed NOWHERE. Each one is carried in the "
-                  + "file for ever and appears in every type selector somebody "
-                  + "then picks the wrong one from", unusedTypes));
+                    "{0} type(s) are placed NOWHERE and no other type names "
+                  + "them. Each one is carried in the file for ever and appears "
+                  + "in every type selector somebody then picks the wrong one "
+                  + "from. A few uses cannot be seen from here - a profile inside "
+                  + "a wall's layers is one - so let Revit's Purge Unused have the "
+                  + "last word before one is deleted", unusedTypes));
+            }
+
+            if (onlyOtherTypes > 0)
+            {
+                said.Add(string.Format(CultureInfo.InvariantCulture,
+                    "{0} more are placed nowhere but another type names them - a "
+                  + "stair's run, a duct type's elbow - so they are in use and "
+                  + "not counted as unused", onlyOtherTypes));
             }
 
             if (inPlace > 0)
@@ -257,7 +288,59 @@ namespace Heron.Revit.Addin
             public bool InPlace;
             public int Types;
             public int UnusedTypes;
+            public int OnlyOtherTypes;
             public long Placed;
+        }
+
+        /// <summary>
+        /// The UniqueIds of every type that ANOTHER type names: in one of its
+        /// parameters, or - for a duct, pipe, tray or conduit type - in its
+        /// routing, which is no parameter. Each read is guarded by itself: a
+        /// parameter or a rule Revit will not give costs that one, never the
+        /// answer, and the type it named may then read as unused, as before.
+        /// </summary>
+        private static HashSet<string> NamedByOtherTypes(Document doc, List<ElementType> types)
+        {
+            var named = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var type in types)
+            {
+                try
+                {
+                    foreach (Parameter parameter in type.Parameters)
+                    {
+                        if (parameter == null || parameter.StorageType != StorageType.ElementId) continue;
+                        try { Name(doc, type, parameter.AsElementId(), named); }
+                        catch (Autodesk.Revit.Exceptions.ApplicationException) { }
+                    }
+                }
+                catch (Autodesk.Revit.Exceptions.ApplicationException) { }
+
+                var curve = type as MEPCurveType;
+                if (curve == null) continue;
+                try
+                {
+                    var routing = curve.RoutingPreferenceManager;
+                    if (routing == null) continue;
+                    foreach (RoutingPreferenceRuleGroupType group in
+                             Enum.GetValues(typeof(RoutingPreferenceRuleGroupType)))
+                    {
+                        // Undefined is a value of the list and not a group.
+                        if (group == RoutingPreferenceRuleGroupType.Undefined) continue;
+                        for (var i = 0; i < routing.GetNumberOfRules(group); i++)
+                            Name(doc, type, routing.GetRule(group, i).MEPPartId, named);
+                    }
+                }
+                catch (Autodesk.Revit.Exceptions.ApplicationException) { }
+            }
+            return named;
+        }
+
+        /// <summary>Add the type ID names to NAMED, unless it is no type, or BY itself.</summary>
+        private static void Name(Document doc, ElementType by, ElementId id, HashSet<string> named)
+        {
+            if (id == null || id == ElementId.InvalidElementId) return;
+            var other = doc.GetElement(id) as ElementType;
+            if (other != null && other.UniqueId != by.UniqueId) named.Add(other.UniqueId);
         }
 
         /// <summary>

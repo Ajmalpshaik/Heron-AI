@@ -19,10 +19,11 @@ namespace Heron.Revit.Addin
     /// ends with the sentence that decides how this file is written:
     /// <em>"Ownership failure is a normal outcome."</em>
     ///
-    /// ============================ NEVER RUN ============================
-    /// Written on a machine with no Revit, and on a day another session had
-    /// the only Revit open. It COMPILES on 2020 through 2027 and that is the
-    /// whole of what is known about it.
+    /// ========================== RUN, IN PART ===========================
+    /// Ran in Revit on 2026-10-25, on one model with worksets and one without
+    /// (brain/agent-proofs/HERON-REVIT-WRK-014.yaml). A model where somebody
+    /// else owns something has not been read, nor has the spread sample of
+    /// 2026-12-26. This banner said NEVER RUN until then.
     /// ===================================================================
     ///
     /// SOMEBODY ELSE OWNING SOMETHING IS NOT AN ERROR
@@ -48,18 +49,21 @@ namespace Heron.Revit.Addin
     ///
     /// WHY OWNERSHIP IS SAMPLED AND THE SAMPLE IS DECLARED
     /// ----------------------------------------------------
-    /// `WorksharingUtils.GetWorksharingTooltipInfo` asks the central model
-    /// about ONE element. Calling it for every element of a real job is
-    /// thousands of round trips on Revit's own thread, and the conventions
-    /// are explicit that nothing may block it: a slow handler freezes the
-    /// user interface for whoever is modelling.
+    /// `WorksharingUtils.GetCheckoutStatus` answers for ONE element.
+    /// Revit's own documentation says every such answer comes from what this
+    /// Revit has kept of the central model, not from the central model - so
+    /// it can be out of date, and it is not the round trip this file once
+    /// called it. What thousands of them cost has not been timed, and they
+    /// run on Revit's own thread, so the number asked is still BOUNDED.
     ///
-    /// So ownership is read for a BOUNDED sample and the bound is reported
-    /// in the answer, every time, as `ownershipSampled` and `ownershipOf`.
-    /// A number whose sample is not stated is a number that will be quoted
-    /// as if it covered everything. The per-workset ELEMENT counts are not
-    /// sampled - they come from a parameter every element already carries,
-    /// which costs one pass and no round trips.
+    /// THE SAMPLE IS SPREAD OVER THE WHOLE MODEL (row 5b-2344). It was the
+    /// first 250 elements, which are the oldest ones, and a model where a
+    /// colleague had this week's work checked out read as nobody owning
+    /// anything. The bound is reported in the answer, every time, as
+    /// `ownershipSampled` and `ownershipOf`: a number whose sample is not
+    /// stated will be quoted as if it covered everything. The per-workset
+    /// ELEMENT counts are not sampled - they come from a parameter every
+    /// element already carries.
     ///
     /// NOTHING IS SET
     /// ----------------
@@ -73,14 +77,12 @@ namespace Heron.Revit.Addin
     internal static class RevitWorksets
     {
         /// <summary>
-        /// How many elements to ask the central model about.
-        ///
-        /// Ownership is one round trip per element. 250 is enough to say
-        /// whether a model is mostly free or mostly borrowed, and small
-        /// enough that the worst case is a pause rather than a freeze. The
-        /// answer always states the sample rather than implying a survey.
+        /// How many elements to ask the owner of, at most. A model with no
+        /// more than this is read whole; a larger one at this many places
+        /// spread evenly over it (HeronReadRules.Evenly), and the answer
+        /// always says which.
         /// </summary>
-        private const int OwnershipSample = 250;
+        private const int OwnershipSample = 2000;
 
         /// <summary>
         /// Every workset in the active document, what is on it, and a sampled
@@ -136,7 +138,7 @@ namespace Heron.Revit.Addin
             var onWorkset = new Dictionary<string, int>(StringComparer.Ordinal);
             var placed = 0;
             var onNoWorkset = 0;
-            var sampleIds = new List<ElementId>();
+            var placedIds = new List<ElementId>();
             foreach (var element in new FilteredElementCollector(doc)
                                         .WhereElementIsNotElementType())
             {
@@ -152,19 +154,21 @@ namespace Heron.Revit.Addin
                                      ? already + 1 : 1;
                 }
 
-                if (sampleIds.Count < OwnershipSample) sampleIds.Add(element.Id);
+                placedIds.Add(element.Id);
             }
 
-            // THE SAMPLE. Bounded above, and the bound travels in the answer.
+            // THE SAMPLE. Bounded, spread over the whole model, and the bound
+            // travels in the answer.
+            var sampled = HeronReadRules.Evenly(placedIds.Count, OwnershipSample);
             var free = 0;
             var mine = 0;
             var theirs = 0;
             var unknown = 0;
             var owners = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
             var me = CurrentUser(doc);
-            foreach (var id in sampleIds)
+            foreach (var place in sampled)
             {
-                var owner = OwnerOf(doc, id);
+                var owner = OwnerOf(doc, placedIds[place]);
                 if (owner == null) { unknown++; continue; }
                 if (owner.Length == 0) { free++; continue; }
 
@@ -197,7 +201,7 @@ namespace Heron.Revit.Addin
             // THE ELEMENTS ON A WORKSET THIS DOES NOT LIST, AND THE REASON IT
             // DOES NOT LIST THEM.
             //
-            // Found by running it: against Project1 work_ajmal.al the answer
+            // Found by running it: against a small workshared model the answer
             // read `Workset1 202` and `Shared Levels and Grids 2` against
             // 3,542 placed elements. 204 named, 3,338 missing, and
             // `onNoWorkset` was ZERO - so every element HAD a workset and the
@@ -233,7 +237,7 @@ namespace Heron.Revit.Addin
                 Json.Num("onNoWorkset", onNoWorkset),
                 Json.Num("onOtherWorksets", onOtherWorksets),
                 Json.Bool("workshared", true),
-                Json.Num("ownershipSampled", sampleIds.Count),
+                Json.Num("ownershipSampled", sampled.Length),
                 Json.Num("ownershipOf", placed),
                 Json.Num("freeInSample", free),
                 Json.Num("ownedByMeInSample", mine),
@@ -244,7 +248,7 @@ namespace Heron.Revit.Addin
                 Json.Str("projectKey", RevitOperations.ProjectKey(doc)),
                 Json.Str("creationGuid", RevitOperations.CreationGuid(doc)),
                 Json.Bool("modifiedAnything", false),
-                Json.Str("reads", Reads(rows.Count, closed, sampleIds.Count,
+                Json.Str("reads", Reads(rows.Count, closed, sampled.Length,
                                         placed, theirs, unknown)));
         }
 
@@ -257,12 +261,25 @@ namespace Heron.Revit.Addin
             var said = new List<string>();
 
             said.Add(string.Format(CultureInfo.InvariantCulture,
-                "Ownership was read for {0} of {1} placed element(s) - a sample, "
-              + "not a survey. Asking the central model costs one round trip per "
-              + "element and it runs on Revit's own thread, so a full sweep would "
-              + "freeze the model for whoever is working in it",
+                sampled >= placed
+                ? "Ownership was read for all {1} placed element(s)"
+                : "Ownership was read for {0} of {1} placed element(s), spread "
+                + "evenly over the model - a sample, not a survey",
                 sampled.ToString("N0", CultureInfo.InvariantCulture),
                 placed.ToString("N0", CultureInfo.InvariantCulture)));
+
+            said.Add("Who owns what is as this Revit last heard it from the "
+              + "central model, so something a colleague took a moment ago may "
+              + "still read as free");
+
+            // NOBODY IN A SAMPLE IS NOT NOBODY (row 5b-2344).
+            if (theirs == 0 && sampled < placed)
+            {
+                said.Add("Nobody else owns anything IN THE SAMPLE. The other "
+                  + (placed - sampled).ToString("N0", CultureInfo.InvariantCulture)
+                  + " element(s) were not asked, so this does not say nobody has "
+                  + "anything checked out");
+            }
 
             if (theirs > 0)
             {
@@ -308,14 +325,18 @@ namespace Heron.Revit.Addin
         /// same in a boolean and are completely different to act on, so the
         /// null is preserved all the way into the answer rather than being
         /// flattened into "free" on the way.
+        ///
+        /// GetCheckoutStatus, because Revit documents it as a locally kept
+        /// value, and the tooltip read before it also gathers who has asked
+        /// for the element. Both give the owner's name, or nothing for nobody.
         /// </summary>
         private static string OwnerOf(Document doc, ElementId id)
         {
             try
             {
-                var info = WorksharingUtils.GetWorksharingTooltipInfo(doc, id);
-                if (info == null) return null;
-                return info.Owner ?? string.Empty;
+                string owner;
+                WorksharingUtils.GetCheckoutStatus(doc, id, out owner);
+                return owner ?? string.Empty;
             }
             catch (Autodesk.Revit.Exceptions.ApplicationException)
             {
