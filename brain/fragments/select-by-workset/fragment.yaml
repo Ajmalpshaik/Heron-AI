@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-WRK-014
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,9 +9,13 @@ semantic-identity: "the elements that sit on one named workset"
 kind: filter
 domain: revit.selection
 capability: SELECT_BY_WORKSET
-version: 1
+version: 2
 source: OFFICIAL
 risk: READ
+
+# VERSION 2 (2026-12-26) - AN ELEMENT THAT WOULD NOT SAY ITS WORKSET IS NAMED.
+# FRAGMENT-ISSUES row 5b-2342, issue #2122: version 1 left it out in silence, as
+# if it were on another workset.
 
 purpose: >
   Narrows the model to the elements on ONE named user workset, in the
@@ -62,8 +66,19 @@ contract:
       # the size of the sweep*. Work done, not things found (D-52).
       role: accounting
       type: int
+    - name: notRead
+      # VERSION 2. Swept, and Revit would not say which workset they are on -
+      # not in `elements`, and they may belong there (D-64).
+      role: accounting
+      type: IList<ElementId>
     - name: findings
       type: IList<string>
+
+proof-held: >
+  the proof below is version 1's and is kept as the record. Version 2 names the
+  elements that would not say their workset, so its C# moved. It is DRAFT until
+  version 1's cases are run again in Revit on version 2 - FRAGMENT-ISSUES row
+  5b-2342, issue #2122 (D-30).
 
 proof:
   date: '2026-09-08'
