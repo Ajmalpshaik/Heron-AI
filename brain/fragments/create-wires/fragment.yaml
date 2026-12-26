@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-SYS-030
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,9 +9,13 @@ semantic-identity: "draw wires in this plan between these devices, or along thes
 kind: action
 domain: revit.mep
 capability: CREATE_WIRES
-version: 1
+version: 2
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 2 (2026-12-26) - AN UNKNOWN WIRING STYLE IS REFUSED, NEVER DRAWN AS AN
+# ARC (FRAGMENT-ISSUES row 5b-2341, issue #2121). Empty is still arc. And one
+# point given alone is said not to have been used, where it was dropped.
 
 # WHY IT IS BUILT THIS WAY - comments, not `purpose`, because `purpose` is
 # searched and long text pulls other sentences here (measured 2026-10-12: the
@@ -70,7 +74,8 @@ contract:
       source: request
       optional: true
       absent: ""
-    # "arc" or "chamfer"; an EMPTY value means arc.
+    # "arc" or "chamfer"; an EMPTY value means arc. Any other word is refused
+    # and no wire is drawn (version 2).
     - name: wiringStyle
       type: string
       source: request
@@ -99,6 +104,12 @@ contract:
       type: string
     - name: findings
       type: IList<string>
+
+proof-held: >
+  the proof below is version 1's and is kept as the record. Version 2 refuses a
+  wiring style it does not know and says when one point was not used, so its C#
+  moved. It is DRAFT until version 1's cases and those two are run in Revit -
+  FRAGMENT-ISSUES row 5b-2341, issue #2121 (D-30).
 
 proof:
   date: '2026-10-18'
