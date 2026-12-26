@@ -289,9 +289,11 @@ def starter_not_read():
         return [Q.judge(1, c, {"ran": True, "provides": dict(none, **over)})["state"] for c in which]
 
     check(states({}) == ["pass"] * 5, "a card with no such output is judged as before")
-    check(states({"notRead": "0 item(s)"}) == ["pass"] * 5, "nothing unread: each passes")
-    got = states({"notRead": "2 item(s) [7, 8]"})
+    check(states({"notRead": "0 item(s)", "stateNotRead": "0"}) == ["pass"] * 5, "nothing unread: each passes")
+    got = states({"notRead": "2 item(s) [7, 8]", "stateNotRead": "2"})
     check(got == ["missing"] * 5, "two not read: NO DATA on all five - found %s" % got)
+    check(states({"notRead": "2 item(s) [a, b]", "stateNotRead": "0"}, files) == ["pass"] * 2,
+          "a file whose path alone could not be read still has its state judged")
     row = Q.judge(1, rooms[0], {"ran": True, "provides": dict(none, notRead="2 item(s) [7, 8]")})
     check("2 element(s) had no data to check ('notRead')" in row["why"]
           and row["coverageShown"] == "2 element(s) with no data", "and the row says how many")

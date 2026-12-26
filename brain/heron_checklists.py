@@ -386,11 +386,13 @@ COVERAGE = (("missing", "elements the check could not read the value of"),
 #: while the card says it could not read two rooms. Used only when the check
 #: names no `missing` of its own and the reply really holds the output, so a
 #: card that does not give it yet is judged as before: SELECT_UNENCLOSED_ROOMS
-#: gives it from version 4, REPORT_EXTERNAL_REFERENCES from version 2. A list
+#: gives it from version 4. REPORT_EXTERNAL_REFERENCES from version 2 counts the
+#: files whose loaded or found state it could not read, apart from a path or a
+#: kind it could not read, which these two checks do not ask. A list
 #: saved from the starter before today is judged by it too.
 UNREAD = {
     "SELECT_UNENCLOSED_ROOMS": ("notRead", ("elements", "unplaced", "unenclosed")),
-    "REPORT_EXTERNAL_REFERENCES": ("notRead", ("unloaded", "unresolved")),
+    "REPORT_EXTERNAL_REFERENCES": ("stateNotRead", ("unloaded", "unresolved")),
 }
 
 
