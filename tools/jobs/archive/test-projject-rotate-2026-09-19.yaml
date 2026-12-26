@@ -1,7 +1,7 @@
 # The millimetre axis no compiler can check. 2026-09-19.
 #
-#     python tools/batch-prove.py tools/jobs/test-projject-rotate-2026-09-19.yaml --dry-run --session 27244
-#     python tools/batch-prove.py tools/jobs/test-projject-rotate-2026-09-19.yaml --session 27244
+#     python tools/batch-prove.py tools/jobs/archive/test-projject-rotate-2026-09-19.yaml --dry-run --session 27244
+#     python tools/batch-prove.py tools/jobs/archive/test-projject-rotate-2026-09-19.yaml --session 27244
 #
 # --session 27244 IS NOT OPTIONAL and the number CHANGED. Revit was restarted to
 # pick up the rebuilt add-in, so `test projject` is session 27244 now and no

@@ -77,7 +77,9 @@ output:
     type: list
     description: >
       Always non-empty on an install. That Golden Rule 18 still applies,
-      that nobody read the code, and how weak "unmodified" actually is.
+      that nobody read the code, how weak "unmodified" actually is, and -
+      where the package depends on others - that their bytes were not
+      measured: each was put through the same gate on its register entry.
 
 allowed-tools: []
 

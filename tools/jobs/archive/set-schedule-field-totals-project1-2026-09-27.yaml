@@ -1,8 +1,8 @@
 # The first proof of set-schedule-field-totals (SET_SCHEDULE_FIELD_TOTALS,
 # FRG-VIEW-109), 2026-09-27 - NEEDS-CHECKING Group AT, row AT1.
 #
-#     python tools/batch-prove.py tools/jobs/set-schedule-field-totals-project1-2026-09-27.yaml --dry-run
-#     python tools/batch-prove.py tools/jobs/set-schedule-field-totals-project1-2026-09-27.yaml
+#     python tools/batch-prove.py tools/jobs/archive/set-schedule-field-totals-project1-2026-09-27.yaml --dry-run
+#     python tools/batch-prove.py tools/jobs/archive/set-schedule-field-totals-project1-2026-09-27.yaml
 #
 # RUN ON A TEST COPY OF "heron ai bulding" (Project1), never the working file.
 # `write: true` runs both legs inside a transaction group and ROLLS THEM BACK,

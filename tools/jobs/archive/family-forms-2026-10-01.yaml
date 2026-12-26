@@ -7,8 +7,8 @@
 #   create-family-sweep         CREATE_FAMILY_SWEEP         FRG-GEO-041
 #   create-family-swept-blend   CREATE_FAMILY_SWEPT_BLEND   FRG-GEO-042
 #
-#     python tools/batch-prove.py tools/jobs/family-forms-2026-10-01.yaml --dry-run
-#     python tools/batch-prove.py tools/jobs/family-forms-2026-10-01.yaml
+#     python tools/batch-prove.py tools/jobs/archive/family-forms-2026-10-01.yaml --dry-run
+#     python tools/batch-prove.py tools/jobs/archive/family-forms-2026-10-01.yaml
 #
 # THE ARRANGEMENT IS ONE EMPTY FAMILY, made by hand before the run: File, New,
 # Family, the metric Generic Model template, saved once as "Heron Family Forms

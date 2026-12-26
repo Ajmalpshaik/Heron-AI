@@ -6,8 +6,8 @@
 # The first, with its notes, is set-curtain-wall-mullions-test-projject-2026-09-24.yaml.
 # Still good for version 2 (2026-10-29) - see that file's note on Group JP.
 #
-#     python tools/batch-prove.py tools/jobs/set-curtain-wall-mullions-unknown-name-test-projject-2026-09-24.yaml --dry-run --session <pid>
-#     python tools/batch-prove.py tools/jobs/set-curtain-wall-mullions-unknown-name-test-projject-2026-09-24.yaml --session <pid>
+#     python tools/batch-prove.py tools/jobs/archive/set-curtain-wall-mullions-unknown-name-test-projject-2026-09-24.yaml --dry-run --session <pid>
+#     python tools/batch-prove.py tools/jobs/archive/set-curtain-wall-mullions-unknown-name-test-projject-2026-09-24.yaml --session <pid>
 #
 # THIS DRAFT REPLACES THE OTHER FILE'S. A batch keeps one run record and one
 # draft per fragment, so run this one BEFORE the other when the model's mullion

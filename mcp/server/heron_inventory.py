@@ -698,10 +698,19 @@ def fit_line(reply):
     size = ("%s x %s px" % (reply.get("pictureWidth"), reply.get("pictureHeight"))
             if reply.get("pictureWidth") and reply.get("pictureHeight") else None)
     if reply.get("fittedOn") == "height":
+        # NOT "give its parts as `elements`" WHEN THEY WERE JUST GIVEN (issue
+        # #2208): fewer of them is what is left to ask for, and only when more
+        # than one is shown.
+        if reply.get("mode") != "elements":
+            nearer = ", or give its parts as `elements`"
+        elif (reply.get("shown") or 0) > 1:
+            nearer = ", or give fewer of them as `elements`"
+        else:
+            nearer = ""
         return ("It is taller than it is wide, so it was fitted on its height%s - the "
                 "longest side is the width asked. For a closer look at a tall, slim "
-                "thing, picture an elevation, or give its parts as `elements`."
-                % ((": " + size) if size else ""))
+                "thing, picture an elevation%s."
+                % ((": " + size) if size else "", nearer))
     if reply.get("refitFailed"):
         return ("It came back taller than it is wide%s, and Revit would not take it again "
                 "fitted on its height (%s), so it is sent as it came."

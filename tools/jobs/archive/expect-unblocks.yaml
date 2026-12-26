@@ -18,8 +18,8 @@
 # judge that field and nothing else, which is what it is for. The Describe defect
 # is still real and still worth fixing; it just never blocked these two.
 #
-#     python tools/batch-prove.py tools/jobs/expect-unblocks.yaml --dry-run
-#     python tools/batch-prove.py tools/jobs/expect-unblocks.yaml
+#     python tools/batch-prove.py tools/jobs/archive/expect-unblocks.yaml --dry-run
+#     python tools/batch-prove.py tools/jobs/archive/expect-unblocks.yaml
 #
 # RELEASE ANY HAND-RUN LEASE FIRST - see the note in modify-round-2.yaml.
 

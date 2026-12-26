@@ -1,7 +1,7 @@
 # VERSION 2 (2026-10-29) - A CURTAIN SYSTEM TYPE TOO. NOT RUN; NEEDS-CHECKING
 # Group JP (docs/needs-checking/group-jp.md) is the plan, and its job file
-# tools/jobs/set-curtain-wall-mullions-curtain-system-2026-10-29.yaml the
-# batch. Every wall-type case below still holds word for word - the type's name
+# tools/jobs/archive/set-curtain-wall-mullions-curtain-system-2026-10-29.yaml
+# the batch. Every wall-type case below still holds word for word - the type's name
 # is now matched in the fragment instead of by the add-in, and `systemsOfType`
 # reads 0 for a wall type - and JP re-runs version 1's own two (Project1,
 # "Curtain Wall: Storefront") because its proof went stale. The curtain system
@@ -19,9 +19,10 @@
 # THE PROOF PLAN, written 2026-09-24 and NOT RUN. Nothing here has touched a
 # model (D-30); every case says what to arrange and what must come back. The
 # owner runs it, on a TEST COPY - the first positive with the first negative is
-# tools/jobs/set-curtain-wall-mullions-test-projject-2026-09-24.yaml, and with
-# the second negative tools/jobs/set-curtain-wall-mullions-unknown-name-test-
-# projject-2026-09-24.yaml. Two files, because a batch keeps one draft per
+# tools/jobs/archive/set-curtain-wall-mullions-test-projject-2026-09-24.yaml,
+# and with the second negative
+# tools/jobs/archive/set-curtain-wall-mullions-unknown-name-test-projject-2026-09-24.yaml.
+# Two files, because a batch keeps one draft per
 # fragment.
 #
 # THE TYPE IS BUILT, NOT FOUND - the same four steps as SET_CURTAIN_WALL_GRID,
