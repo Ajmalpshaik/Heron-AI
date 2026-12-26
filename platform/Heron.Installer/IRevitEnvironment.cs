@@ -88,6 +88,12 @@ namespace Heron.Installer
         /// </summary>
         public string Message { get; set; }
 
+        /// <summary>
+        /// What a removal found in Heron's folder that is not Heron's and left
+        /// there, in one sentence, or null - row 5b-2387.
+        /// </summary>
+        public string LeftInPlace { get; set; }
+
         public static DeployOutcome Ok(string message)
         {
             return new DeployOutcome { Succeeded = true, Message = message };

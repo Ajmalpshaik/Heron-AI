@@ -219,6 +219,13 @@ namespace Heron.Installer.TestHost
             }
         }
 
+        private sealed class FakeLeft : ILeftBehind
+        {
+            private readonly FakeInstalled _pairs;
+            public FakeLeft(FakeInstalled pairs) { _pairs = pairs; }
+            public bool IsLeftBehind(HeronProduct product, string release) { return _pairs.IsInstalled(product, release); }
+        }
+
         /// <summary>What the disk reader says of a folder it could not read; asked by name, so an older reader is told apart rather than not compiled.</summary>
         private static string SaidUnread(BuildsOnDisk builds, HeronProduct product)
         {
@@ -545,6 +552,30 @@ namespace Heron.Installer.TestHost
                   "it says it stopped, and to start the install again once Revit is closed");
             Check(!Names(murkyReport.AbandonedBecause, "carry on by itself"),
                   "the same for a Revit whose release could not be read");
+
+            Console.WriteLine();
+            Console.WriteLine("A removal that meets an open Revit speaks of a removal - row 5b-2386");
+            var goingOff = InstallerScreen.Build(manifest, new[] { "2024" }, null, new FakeInstalled("piece-one@2024"), null)
+                                          .ToRemove(new string[0]);
+            var paused = 0;
+            var heard = new List<string>();
+            var lookedOnce = new InstallEngine(new FakeRevit(new[] { "2024" }, Open("2024")),
+                                               new FakeDeployer((p, r) => DeployOutcome.Ok("x")),
+                                               new WaitPolicy { MaxChecks = 1 })
+            { Pause = () => paused++, OnWaiting = m => heard.Add(m) }
+                .Apply(manifest, new string[0], new[] { "2024" }, goingOff);
+            Check(lookedOnce.Abandoned && lookedOnce.Results.Count == 0, "looking once stops with nothing removed");
+            Check(paused == 0 && heard.Count == 0, "  at once, and it never promises to carry on by itself");
+            Check(Names(lookedOnce.AbandonedBecause, "Revit 2024 is open", "Nothing was removed", "remove Heron again")
+                  && !Names(lookedOnce.AbandonedBecause, "install"),
+                  "  saying what is open and that nothing was removed: " + lookedOnce.AbandonedBecause);
+            var waitedLong = new InstallEngine(new FakeRevit(new[] { "2024" }, Open("2024")),
+                                               new FakeDeployer((p, r) => DeployOutcome.Ok("x")),
+                                               new WaitPolicy { MaxChecks = 3 })
+            { Pause = () => paused++, OnWaiting = m => heard.Add(m) }
+                .Apply(manifest, new string[0], new[] { "2024" }, goingOff);
+            Check(paused == 3 && heard.Count == 3 && Names(waitedLong.AbandonedBecause, "stopped waiting", "nothing was removed"),
+                  "  and one that waits still waits, says so, and says when it has stopped");
 
             Console.WriteLine();
             Console.WriteLine("One product failing does not stop the others - R-19");
@@ -1194,6 +1225,20 @@ namespace Heron.Installer.TestHost
                   "the product left unticked comes off every release it is on");
             Check(dropped[0].Product.Id == "piece-one" && dropped[1].Product.Id == "piece-one",
                   "and it is the unticked one, not the ticked one");
+            // ROW 5b-2387. Half a removal: not installed, so nothing is ticked and
+            // nothing says "Already installed" - but an uninstall takes it.
+            var half = new FakeInstalled("piece-two@2024");
+            var plainLook = InstallerScreen.Build(manifest, new[] { "2024" }, null, new FakeInstalled(), null);
+            var uninstallLook = InstallerScreen.Build(manifest, new[] { "2024" }, null,
+                                                      new InstalledOrLeftBehind(new FakeInstalled(), new FakeLeft(half)), null);
+            Check(plainLook.ToRemove(new string[0]).Count == 0, "a folder left by a removal is not an install");
+            var clearing = uninstallLook.ToRemove(new string[0]);
+            Check(clearing.Count == 1 && clearing[0].Product.Id == "piece-two" && clearing[0].Release == "2024",
+                  "  and the uninstall's own look finds it all the same");
+            Check(DeployScriptDeployer.LeftInPlace("Removed x\r\nLeft in place, not Heron's: notes.txt in y\r\n")
+                  == "Left in place, not Heron's: notes.txt in y" && DeployScriptDeployer.LeftInPlace("Removed x") == null,
+                  "  what the script left because it is not Heron's is passed on, and nothing else is");
+
             Check(both.ToRemove(new[] { "piece-one", "piece-two" }).Count == 0,
                   "nothing is removed while everything is still ticked");
             Check(both.ToRemove(new[] { "piece-one" }).Count == 1,

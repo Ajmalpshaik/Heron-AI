@@ -159,6 +159,24 @@ namespace Heron.Installer.TestHost
             check(ClaudeCodeEntry.InTheWay(gone, heron, 2) == null,
                   "  and once the entry is taken out by hand, an open Claude stops nothing");
 
+            // AND AT AN UPDATE - row 5b-2385: the same rule, its own words.
+            var update = ClaudeCodeEntry.InTheWayOfUpdate(added, heron, 1);
+            check(names(update, new[] { "Claude is open", "the folder this update replaces", "Close every Claude window",
+                                        "Nothing was changed" }),
+                  "an update asks too, saying what an open chat runs from that folder");
+            check(!names(update, new[] { "taken out" }) && !names(update, new[] { ClaudeCodeEntry.ByHand }),
+                  "  and never speaks of taking the entry out - an update keeps it");
+            foreach (var way in new[]
+            {
+                new { Json = added, Folder = heron, Open = 0, What = "Claude closed" },
+                new { Json = Theirs, Folder = heron, Open = 2, What = "no Heron entry" },
+                new { Json = added, Folder = other, Open = 2, What = "another folder's entry" },
+                new { Json = "{ not json", Folder = heron, Open = 2, What = "a damaged settings file" },
+            })
+                check((ClaudeCodeEntry.InTheWayOfUpdate(way.Json, way.Folder, way.Open) == null)
+                      && (ClaudeCodeEntry.InTheWay(way.Json, way.Folder, way.Open) == null),
+                      "  " + way.What + ": not in the way of either");
+
             // A DEVELOPER'S PC - D-167, amended 2026-11-16: "for me only it will
             // from the project". The note is the Python side's; this reads it
             // by the same rule, against folders made here and nowhere else.
@@ -250,6 +268,20 @@ namespace Heron.Installer.TestHost
                 check(names(Heron.Installer.Cli.Arguments.Read(new[] { "--check-claude", beside }).Problem,
                             new[] { "--check-claude", "used alone" }),
                       "  and refused beside " + beside);
+            var before = Heron.Installer.Cli.Arguments.Read(new[] { "--before-update", heron });
+            check(before.Problem == null && before.BeforeUpdate == heron && !before.CheckClaude,
+                  "--before-update takes the folder an update replaces");
+            check(names(Heron.Installer.Cli.Arguments.Read(new[] { "--before-update" }).Problem, new[] { "--before-update needs" }),
+                  "  and is refused without one");
+            check(names(Heron.Installer.Cli.Arguments.Read(new[] { "--before-update", heron, "--uninstall" }).Problem,
+                        new[] { "--before-update", "used alone" }), "  or beside another flag");
+            var once = Heron.Installer.Cli.Arguments.Read(new[] { "--uninstall", "--no-wait" });
+            check(once.Problem == null && once.Uninstall && once.NoWait
+                  && !Heron.Installer.Cli.Arguments.Read(new[] { "--uninstall" }).NoWait,
+                  "--no-wait goes with --uninstall, which waits without it as before");
+            check(names(Heron.Installer.Cli.Arguments.Read(new[] { "--no-wait" }).Problem, new[] { "--no-wait goes with --uninstall" }),
+                  "  and an install is never told not to wait");
+            check(names(Heron.Installer.Cli.Arguments.Usage(), new[] { "--no-wait", "--before-update" }), "  both in the help");
             check(names(Heron.Installer.Cli.Arguments.Usage(), new[] { "--uninstall", "--add-to-claude", "--check-claude" }),
                   "the help names all three");
         }

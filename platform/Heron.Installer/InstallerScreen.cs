@@ -132,6 +132,43 @@ namespace Heron.Installer
     }
 
     /// <summary>
+    /// What an unfinished removal left - row 5b-2387. Its answer lives in
+    /// tools\HeronRevit.ps1 (Get-HeronLeftover), beside the rule for what may be
+    /// deleted; a fake one lets the uninstall's list be tested without it.
+    /// </summary>
+    public interface ILeftBehind
+    {
+        bool IsLeftBehind(HeronProduct product, string release);
+    }
+
+    /// <summary>
+    /// FOR AN UNINSTALL, AND ONLY FOR ONE. Installed means Revit will show the
+    /// tab, and every tick and every "Already installed" reads it that way, so
+    /// a folder with no .addin is not installed there. An uninstall means
+    /// everything of Heron's goes, so it counts what is left as well. Until row
+    /// 5b-2387 it asked the first question, and a folder left half removed was
+    /// never looked at again.
+    /// </summary>
+    public sealed class InstalledOrLeftBehind : IInstalledProducts
+    {
+        private readonly IInstalledProducts _installed;
+        private readonly ILeftBehind _left;
+
+        public InstalledOrLeftBehind(IInstalledProducts installed, ILeftBehind left)
+        {
+            if (installed == null) throw new ArgumentNullException("installed");
+            if (left == null) throw new ArgumentNullException("left");
+            _installed = installed;
+            _left = left;
+        }
+
+        public bool IsInstalled(HeronProduct product, string release)
+        {
+            return _installed.IsInstalled(product, release) || _left.IsLeftBehind(product, release);
+        }
+    }
+
+    /// <summary>
     /// Whether there is anything to install for a product and a release -
     /// asked BEFORE Install is pressed.
     ///

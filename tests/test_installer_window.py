@@ -504,18 +504,73 @@ def main():
     stop_at = asking.find("Result := False;", claude_at if claude_at != -1 else 0)
     check(claude_at != -1 and claude_at < silent_at < stop_at < asking.find("'--uninstall --list'"),
           "  a person is told and nothing is removed; a silent uninstall goes on")
-    failed_at = step.find("RunHeronInstall('--uninstall', Said, Warned) <> 0")
+    failed_at = step.find("TakeHeronOut(Said, Warned) <> 0")
     abort_at = step.find("Abort;")
     done_at = step.find("if Warned <> '' then")
     check("if CurUninstallStep <> usUninstall then exit;" in step
           and -1 not in (failed_at, abort_at, done_at) and failed_at < abort_at < done_at,
           "an uninstall that failed says so and stops in usUninstall, folder and uninstaller kept")
-    check(step.find("SuppressibleMsgBox(") < abort_at and "once more" in step[:abort_at],
+    check(-1 < step.find("Tell(") < abort_at and "once more" in step[:abort_at],
           "  after saying what to do - Abort itself says nothing")
-    check(done_at != -1 and "SuppressibleMsgBox(" in step[done_at:] and "Warned," in step[done_at:],
+    check(done_at != -1 and "Tell(" in step[done_at:] and "Warned," in step[done_at:],
           "and what heron-install warned of is shown though the uninstall worked")
-    check(done_at != -1 and "if not UninstallSilent then" in step[done_at:],
-          "  but a silent uninstall that worked waits for nobody")
+
+    def body(name, code=iss_code):
+        """One Pascal function, from its name to the `end;` in the first column."""
+        found = re.search(r"^(?:function|procedure) %s\(.*?^end;" % name, code, re.S | re.M)
+        return found.group(0) if found else ""
+
+    # SILENT STAYS SILENT. /VERYSILENT alone does not suppress a message box
+    # (Inno Setup's help), so every box of the uninstaller is asked for with
+    # nobody there in mind: through Tell, or after UninstallSilent was settled.
+    tell = body("Tell")
+    boxes = "\n".join(body(name) for name in ("InitializeUninstall", "CurUninstallStepChanged"))
+    check("Log(Words);" in tell and "if not UninstallSilent then SuppressibleMsgBox(" in tell
+          and "SuppressibleMsgBox(" not in boxes
+          and re.findall(r"if not UninstallSilent then\n\s*if MsgBox\(", boxes) != [] and boxes.count("MsgBox(") == 1,
+          "a silent uninstall waits for nobody: what it says goes to the log")
+
+    print()
+    print("AN UNINSTALL THAT MEETS A REVIT OPENED LATE SAYS SO - row 5b-2386")
+    take = body("TakeHeronOut")
+    quiet_at = take.find("if UninstallSilent then")
+    asked_at = take.find("while Result = 3 do")
+    check(-1 < quiet_at < take.find("RunHeronInstall('--uninstall', Said, Warned)") < asked_at,
+          "silent, heron-install waits for Revit by itself, as it always did")
+    check(take.count("RunHeronInstall('--uninstall") == take.count("--no-wait'") + 1 == 4 and asked_at != -1,
+          "with somebody there it looks once, and again each time they press Retry - never a hidden wait")
+    check("is waiting for Revit to be closed" in take[asked_at:] and "MB_RETRYCANCEL" in take[asked_at:]
+          and take.find("<> IDRETRY") < take.find("Abort;") and "Nothing has been removed yet" in take,
+          "  the box says it waits for Revit, and Cancel keeps Heron as it is")
+    check(-1 < take.find("if Open = '' then", asked_at) < take.find("exit;", asked_at)
+          < take.find("SuppressibleMsgBox("),
+          "  and only when a Revit is open: 3 is also what it answers when it could not look")
+
+    print()
+    print("AN UPDATE ASKS FOR CLAUDE TO BE CLOSED, BEFORE A FILE IS COPIED - row 5b-2385")
+    allows = body("ClaudeAllowsUpdate")
+    first_at = allows.find("if not FileExists(ExpandConstant('{app}\\mcp\\server\\heron_mcp_server.py')) then exit;")
+    out_at = allows.find("ExtractTemporaryFile('heron-install.exe');")
+    ask_at = allows.find("RunHeronInstallIn(ExpandConstant('{tmp}'), '--before-update \"' + ExpandConstant('{app}') + '\"'")
+    check(-1 < first_at < out_at, "a first install, with no Heron in the folder, asks nothing")
+    check(-1 < out_at < ask_at and "= 3 do" in allows[ask_at:],
+          "the heron-install in THIS Setup is asked, never the older one it replaces")
+    hush_at, box_at = allows.find("if WizardSilent then"), allows.find("TaskDialogMsgBox(")
+    check(-1 < ask_at < hush_at < allows.find("exit;", hush_at) < box_at,
+          "  silent, it writes it down and goes on before any box")
+    check("IDRETRY:" in allows and "IDIGNORE:" in allows and "Result := False;" in allows[box_at:],
+          "  a person looks again, updates anyway, or cancels")
+    labels = allows[allows.find("['", box_at):allows.find("]", box_at)] if box_at != -1 else ""
+    check(-1 < labels.find("look again") < labels.find("anyway") < labels.find("Cancel"),
+          "  the three labels in the order Inno Setup wants: Retry, Ignore, Abort")
+    check(re.search(r"else if not ClaudeAllowsUpdate\(\) then\s+Result := 'The update was cancelled, and Heron is as it was",
+                    body("PrepareToInstall")) is not None,
+          "and cancelling stops the Setup before anything is copied or deleted")
+    check("if ClaudeWasOpen <> '' then" in body("CurStepChanged"), "a silent update says it in setup-report.txt")
+    files_at = iss_code.find("\n[Files]")
+    sources = re.findall(r'^Source: "([^"]+)"', iss_code[files_at:iss_code.find("\n[", files_at + 1)], re.M)
+    check(sources[:1] == ["{#Stage}\\heron-install.exe"],
+          "heron-install stands first in the archive, so unpacking it early unpacks nothing else")
     cli = code_of(read(os.path.join(ROOT, "platform", "Heron.Installer.Cli", "Program.cs")))
     check("(claude.Left ? Console.Error : Console.Out).WriteLine(claude.Said)" in cli,
           "  which is where heron-install writes a Claude entry it had to leave")

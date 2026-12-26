@@ -49,6 +49,13 @@ what they said as `setup-report.txt` in the folder. **NOT RUN on the real Setup*
 Its uninstaller runs `heron-install --uninstall --list`, shows that sentence naming every product and
 release, and on **Yes** runs `heron-install --uninstall`, before Windows removes the folder.
 
+**An update asks for Claude to be closed** (2026-12-27, NOT RUN on the real Setup). It deletes and replaces
+the folders an open chat runs Heron from. Before a file is touched, the Setup unpacks its own `heron-install`
+to a temporary folder and asks it `--before-update "<Heron folder>"`: the installed one may be older than
+the question. The rule is the uninstaller's (`ClaudeCodeEntry`), so with Claude closed, or Heron not in Claude
+Code, nobody is asked; on a first install nothing is asked at all. The person looks again, updates anyway,
+or cancels. **Silent, it goes on**, as a silent uninstall does, and `setup-report.txt` says so.
+
 **When something stays behind, the person is told** (2026-12-26, NOT RUN on the real Setup):
 
 - **Claude open, and Heron's entry in Claude Code:** `heron-install --check-claude` answers 3, and the
@@ -62,6 +69,14 @@ release, and on **Yes** runs `heron-install --uninstall`, before Windows removes
   `CurUninstallStepChanged(usUninstall)` as a place where it ends Uninstall, and the uninstaller then
   [exits with a code other than 0](https://jrsoftware.org/ishelp/topic_uninstexitcodes.htm), which is how a
   managed PC knows it was not done.
+
+- **Revit opened after the uninstaller looked for it** (2026-12-27): it runs `heron-install --uninstall
+  --no-wait`, which looks once, and shows *Heron AI is waiting for Revit to be closed* with **Retry** and
+  **Cancel**. Silent, `--uninstall` waits up to ten minutes, as before, and shows nothing.
+- **An earlier removal was not finished** (2026-12-27): a Heron folder with no `.addin` file, or an `.addin`
+  file that points to nothing, is cleared by the next uninstall. Only files that are Heron's own are
+  deleted; anything else in the folder stays and is named. The rule is in
+  [`tools/HeronRevit.ps1`](../../tools/HeronRevit.ps1), `Get-HeronLeftover`.
 
 **Two checks look like rules and are only doors:** the uninstaller refuses while Revit is open, and both
 the Setup and the uninstaller refuse while a Heron Installer is open from the folder - its exe is in the
