@@ -5,7 +5,7 @@ heron-since: 0.1.0
 heron-layer: brain
 
 id: FRG-VIEW-029
-semantic-identity: "make copies of these views, plain or with the detailing, or as dependents - a legend under a new name, or a view template when asked"
+semantic-identity: "duplicate these views - a plan, section, 3D view or legend - plain, with the detailing, or as dependents, and name the copy; or copy a view template when asked"
 kind: action
 domain: revit.views
 capability: DUPLICATE_VIEWS
@@ -19,9 +19,9 @@ source: OFFICIAL
 risk: MODIFY
 
 purpose: >
-  Duplicates every view handed in, one of three ways, and hands back the ids of
-  what was made so the next fragment can rename them, apply a template to them
-  or place them on sheets.
+  Duplicates every view handed in - a plan, a section, a 3D view, a legend - one
+  of three ways, and hands back the ids of what was made so the next fragment
+  can rename them, apply a template to them or place them on sheets.
 
   THE THREE WAYS ARE NOT INTERCHANGEABLE and the caller must choose:
     Duplicate       the view alone. Annotation and detail items are NOT copied
@@ -283,3 +283,6 @@ utterances:
   - copy a template to make a new one
   - duplicate this template
   - make a variant of this template
+  # ADDED 2026-12-26 (issue #2162).
+  - duplicate a view and give the copy a name
+  - make a second copy of this section view

@@ -5,7 +5,7 @@ heron-since: 0.1.0
 heron-layer: brain
 
 id: FRG-VIEW-039
-semantic-identity: "put that filter on this view and make it do something"
+semantic-identity: "put a filter on this view or view template and set it - visible or not, colour, pattern, halftone"
 kind: action
 domain: revit.views
 capability: APPLY_VIEW_FILTER
@@ -248,3 +248,7 @@ utterances:
   - untick the supply air filter
   - enable the filter on this view
   - switch off the filter in this view
+  # ADDED 2026-12-26 (issue #2162): a template may be named as the view.
+  - turn off a filter's visibility in the view template
+  - make the filter invisible in this view
+  - turn the filter off in this view template

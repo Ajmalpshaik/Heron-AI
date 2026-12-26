@@ -625,3 +625,7 @@ utterances:
   - place floor drains and gratings into the floor slabs
   - put floor boxes into the floors at these points
   - place ceiling-hosted fittings into the ceilings
+  # ADDED 2026-12-26 (issue #2200). Nothing copies a door from one wall into
+  # another; a new one of the same type, placed in the other wall, is this job.
+  - put another door of this type in that wall
+  - copy this window into another wall

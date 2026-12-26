@@ -5,7 +5,7 @@ heron-since: 0.1.0
 heron-layer: brain
 
 id: FRG-ELE-048
-semantic-identity: "stop these walls cleaning up into each other at the ends"
+semantic-identity: "disallow the join at a wall end or a beam end, or allow it again - so walls and beams stop cleaning up into each other"
 kind: action
 domain: revit.elements
 capability: DISALLOW_JOIN
@@ -170,3 +170,7 @@ utterances:
   # 'clean' a clean-join request shares. At the END - and the card has
   # fewer than eight, so the re-ranker reads this line too (D-134).
   - these walls should not join each other
+  # ADDED 2026-12-26 (issue #2180).
+  - disallow the join at one end of the wall
+  - switch off the join at the end of this wall
+  - stop walls joining at their ends

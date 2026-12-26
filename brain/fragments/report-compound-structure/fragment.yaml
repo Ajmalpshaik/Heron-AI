@@ -5,7 +5,7 @@ heron-since: 0.1.0
 heron-layer: brain
 
 id: FRG-ELE-038
-semantic-identity: "what this wall, floor or roof is actually made of, layer by layer"
+semantic-identity: "the layers of a wall, floor, roof or ceiling type - what each layer is made of, its thickness, and the total thickness"
 kind: action
 domain: revit.reporting
 capability: REPORT_COMPOUND_STRUCTURE
@@ -136,3 +136,8 @@ utterances:
   - how thick is this wall type
   - what is the floor build up
   - list the layers of this roof
+  # ADDED 2026-12-26 (issue #2180): the layers or thickness of several types
+  # reached SET_COMPOUND_LAYER_WIDTH, a write.
+  - the layers of each type and their thickness
+  - which layers do the floor types have
+  - what are the floors made of

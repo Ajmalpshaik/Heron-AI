@@ -316,3 +316,6 @@ utterances:
   # "Schematic - <system>" and viewType "Drafting View".
   - show me the schematic for SA-01
   - is there already a schematic of this system
+  # ADDED 2026-12-26 (issue #2147). Which template EACH view follows is
+  # REPORT_VIEW_TEMPLATE_CONTROL's answer, on the views found here.
+  - list all the views by name

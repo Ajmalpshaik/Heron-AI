@@ -106,3 +106,7 @@ utterances:
   - why does the architect's link show the wrong level in some plans
   - list how every view displays the linked models
   - why does the link show the wrong level in this plan
+  # ADDED 2026-12-26 (row 5b-2349): the question reached SET_LINK_DISPLAY, the
+  # write this read is beside.
+  - is the link shown by host view or by linked view here
+  - how does this view display the linked model

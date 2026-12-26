@@ -580,3 +580,6 @@ utterances:
   # ADDED 2026-11-11 (row 5b-1569): claimed by this card's routing table and,
   # undeclared, reached LINK_FAMILY_PARAMETER on the model backend.
   - set this connector's parameter by its id
+  # ADDED 2026-12-26 (issue #2154).
+  - link two connectors to each other
+  - change which connector is the primary one

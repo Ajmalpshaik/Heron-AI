@@ -436,3 +436,6 @@ utterances:
   # read; a type's Keynote is one of its values. At the END, so the eight the
   # re-ranker reads (D-134) are unchanged.
   - set the keynote of this type
+  # ADDED 2026-12-26 (issue #2210): a type's text values, not only its sizes.
+  - set a type parameter's value in this family type
+  - fill in the type comments of the family type
