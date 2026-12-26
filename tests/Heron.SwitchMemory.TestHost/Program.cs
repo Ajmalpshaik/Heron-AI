@@ -108,6 +108,10 @@ namespace Heron.SwitchMemory.TestHost
                 case "idle":
                     return _memory.SaveOwed() ?? "-";
 
+                // Heron's Settings opens, and asks whether there is a word nobody has seen.
+                case "unsaid":
+                    return _memory.Unsaid() ?? "-";
+
                 // HeronRunGuard.Arm, as it says each job is about to run.
                 case "job":
                     HeronPermissions.ChatRan(rest);

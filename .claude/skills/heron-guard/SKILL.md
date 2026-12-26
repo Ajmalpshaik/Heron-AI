@@ -145,12 +145,14 @@ earlier copy put back would open. So the hook refuses the write by the file's na
 | Refused | Allowed |
 |---|---|
 | A `Write`, `Edit`, `MultiEdit`, `write_file` or `edit_block` whose target has that name - **whatever the text**, since nobody can read what is in it | Any file that only **mentions** it: this page, a test, the C# that writes it |
-| A command line that names the file or its folder, unless **every command in the line** is on a short list that can only read. So `cp`, `rm`, `Copy-Item`, `python -c` are refused, and so are `ls <file> \| xargs rm` and `Get-Item <file> \| Remove-Item`, where the command that deletes never says the name | A line of `ls`, `cat`, `grep`, `rg`, `git grep`, `git log`, `Test-Path`, `Get-Item`, `Select-Object` and the like, piped into each other |
+| A command line that names the file or its folder, unless **every command in the line** is on a short list that can only read. So `cp`, `rm`, `Copy-Item`, `python -c` are refused, and so are `ls <file> \| xargs rm` and `Get-Item <file> \| Remove-Item`, where the command that deletes never says the name | A line of `ls`, `cat`, `grep`, `rg`, `git grep`, `git log`, `Test-Path`, `Get-Item`, `Select-Object`, `Where-Object` and the like, piped into each other, in a `for` loop, or ended with `\|\| true` |
+| The same for **the whole Heron folder** in `%LOCALAPPDATA%`, which holds the file: `rm -rf`, `mv` or `robocopy` of it, unpacking into it, `cp -r kept/Heron ~/AppData/Local/` and `cd ~/AppData/Local && rm -rf Heron`, which name Heron and the folder above it, and a pattern that fits it, `~/AppData/Local/Her*` | A command on another folder inside it - `Heron\logs`, `Heron\cache` - and looking at any of it |
 | A line that cannot be read for certain: something sent to a file with `>`, an open quote, a `#` comment, a command inside double quotes, a here-document | A `\|` or a bracket **inside** quotes, which is text: `grep 'a\|<name>' x.md` |
 
 The list is `_LOOKS` in the script. Nothing on it can write, delete or run another program, whatever its options - which
-is why `find`, `sed`, `sort`, `less` and `xargs` are not on it. `git` and `rg` can, so their ways of doing it
-(`--output`, `-O`, `--ext-diff`, `--textconv`, `--pre`) are refused. `Bash` and `PowerShell` lines are read as that shell reads
+is why `sed`, `less` and `xargs` are not on it. `git`, `rg`, `find` and `sort` can, so their ways of doing it
+(`--output`, `-O`, `--ext-diff`, `--textconv`, `--pre`, `-delete`, `-exec`, `-o`) are refused. A `Where-Object`'s
+brackets may hold comparisons like `$_.Name -like 'x'`, and nothing else. `Bash` and `PowerShell` lines are read as that shell reads
 them; a tool that names no shell has to pass as Bash, as PowerShell and as cmd.
 
 **Deleting it is refused too**, though it only turns the memory off: the modeller does that with the row in
@@ -162,7 +164,11 @@ into a shell heredoc. Write such text with the editor.
 **A guard that reads words can never be whole**, and this one is a tripwire, not a lock. What it leaves open:
 
 - a name put together out of pieces, kept in a variable or matched by a pattern that does not spell it
-  (`cp kept.bin h*` from inside the folder, `$p + '.sealed'`, two `cd` one after the other);
+  (`cp kept.bin h*` from inside the folder, `$p + '.sealed'`, two `cd` one after the other, `Heron/logs/../state`,
+  `cd ~/AppData/Local && rm -rf Her*`);
+- an option of `git`, `rg`, `find` or `sort` that a variable or another command hands over;
+- the folder above Heron's in a command that does not say Heron: an archive with another name unpacked there, or
+  the whole of `AppData\Local` moved or deleted;
 - a script or a program written first and then run, and a program whose own settings make it run another;
 - a tool the matcher in `settings.json` does not name - Desktop Commander's `move_file` is one;
 - a host that does not load this repository's settings;
