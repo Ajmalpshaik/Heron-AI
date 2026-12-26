@@ -398,8 +398,8 @@ _KNOWN = {
                           "the second run would have deleted a different set than the one "
                           "the modeller was shown - nothing was deleted"),
     "delete_not_measured": (ROLLED_BACK, STOP,
-                          "it deleted something Revit's own report did not reach Heron for, "
-                          "so it could not be shown first - nothing was kept"),
+                          "what it deletes could not be measured, so it could not be shown "
+                          "first - nothing was kept"),
     "delete_in_publish": (ROLLED_BACK, STOP,
                           "an export, save or sync that also deletes elements cannot be shown "
                           "first without sending it out twice - nothing was kept in the model"),

@@ -488,10 +488,23 @@ def wiring():
     check(verdict.count(".AllBack(") == 2 and "rolledBack.Compared > 0" in verdict,
           "and a dry run that held says so in words: every element that was there still is")
     after_steps = code[code.find("if (setupError != null) return setupError;"):]
-    check(re.search(r"if\s*\(bindAfterSetup\s*&&\s*!apply\s*&&\s*!asking\)\s*"
-                    r"definitions\s*=\s*Definitions\(target\);",
+    check(re.search(r"if\s*\(bindAfterSetup\)\s*"
+                    r"definitions\s*=\s*Both\(definitions,\s*Definitions\(target\)\);",
                     after_steps[:after_steps.find("TrialGate(")]) is not None,
-          "a trial with setup steps also watches the views, types and families those steps made")
+          "ANY run with setup steps, kept or not, also watches the views, types and families those "
+          "steps made")
+    step_kept = step[kept_step:]
+    check(re.search(r"if\s*\(!settled\)\s*definitions\s*=\s*Both\(definitions,\s*"
+                    r"Definitions\(target\)\);", step_kept) is not None,
+          "and so does the next step")
+    again_at = code.find("runAgain:")
+    check(0 <= again_at < code.find("var definitions = definitionsBefore;", again_at)
+          < code.find("if (setupError != null) return setupError;"),
+          "and D-142's second run starts from the first list, not from what the first run made")
+    check(re.search(r"if\s*\(keeping\s*&&\s*going\.Count == 0\)\s*return account =>[^;]*"
+                    r"HeronTrial\.MadeHere\(", gate) is not None,
+          "a keep that deletes only what its own steps made is refused: the Delete box has nothing "
+          "to show, and it could never be kept after it")
     check(re.search(r"definitions\s*==\s*null\s*\?\s*HeronTrial\.NotListed\(", step) is not None,
           "a step refused because the list could not be read never says that it deletes a view")
 

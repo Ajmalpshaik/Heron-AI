@@ -662,6 +662,10 @@ namespace Heron.RollbackWitness.TestHost
                   && unfinished.Contains("before it was finished"),
                   "a change Revit cannot regenerate says so in Revit's words: \"" + unfinished + "\"");
 
+            var own = HeronTrial.MadeHere("delete-elements");
+            Check(own.Contains("an earlier step of this request made") && own.Contains("on its own"),
+                  "one that deletes only what an earlier step made says how to do it: \"" + own + "\"");
+
             var before = new HashSet<string>(StringComparer.Ordinal) { "1", "2", "3", "4" };
             var after = new HashSet<string>(StringComparer.Ordinal) { "1", "4", "9" };
             var gone = HeronTrial.NotIn(before, after);

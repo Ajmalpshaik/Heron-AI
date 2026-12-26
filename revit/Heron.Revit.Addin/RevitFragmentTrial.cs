@@ -70,6 +70,12 @@ namespace Heron.Revit.Addin
             }
         }
 
+        /// <summary>What was listed before, and what a step has made since. Null when either is.</summary>
+        private static List<ElementId> Both(IList<ElementId> before, IList<ElementId> now)
+        {
+            return before == null || now == null ? null : before.Union(now).ToList();
+        }
+
         /// <summary>How many of them are not in the model now. 0 when they were never listed.</summary>
         private static int CountGone(Document doc, IList<ElementId> definitions)
         {
@@ -170,6 +176,12 @@ namespace Heron.Revit.Addin
                 confirmed.Settled = true;
                 return null;
             }
+
+            // ONLY WHAT AN EARLIER STEP OF THIS RUN MADE: none of it was in the
+            // model, so there is nothing to show in the Delete box.
+            if (keeping && going.Count == 0)
+                return account => Json.Error("delete_not_measured",
+                    HeronTrial.MadeHere(RevitDispatcher.Clean(name)) + " " + account);
 
             takeBack = true;
             changed.Tried(going.Select(id => before[id]).ToList(),

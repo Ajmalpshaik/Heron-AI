@@ -114,6 +114,15 @@ namespace Heron.Revit.Addin
                  + "It was taken back before it was finished.";
         }
 
+        /// <summary>A keep that deletes nothing but what the steps before it made.</summary>
+        internal static string MadeHere(string name)
+        {
+            return "'" + name + "' deletes a view, a type or a family that an earlier step of this request "
+                 + "made. It is not in the model yet, so the Delete box could not show it, and Revit may "
+                 + "not be able to bring it back once that is finished. Send the earlier steps first, and "
+                 + "this one on its own.";
+        }
+
         /// <summary>
         /// Whether such a run is asked in the Delete box: with Ask to Delete on,
         /// and with Ask to Keep on alone - its Keep or Discard box comes after

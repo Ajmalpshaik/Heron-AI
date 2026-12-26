@@ -1067,7 +1067,7 @@ namespace Heron.Revit.Addin
                 // what must not be deleted in a committed trial. Read once,
                 // outside D-142's second run: the first is rolled back to it.
                 var modelBefore = ModelIds(target);
-                var definitions = Definitions(target);
+                var definitionsBefore = Definitions(target);
 
                 // WHERE A CONFIRMED DELETE IS RUN AGAIN - D-142. The whole run,
                 // setup steps and all, is what was measured and shown, so the
@@ -1130,6 +1130,7 @@ namespace Heron.Revit.Addin
                     };
                     notCommitted = false;
                     definitionsGone = 0;
+                    var definitions = definitionsBefore;
 
                     // SETUP THAT HAS TO CHANGE THE MODEL, inside this group.
                     //
@@ -1164,12 +1165,11 @@ namespace Heron.Revit.Addin
                     if (setupError != null) return setupError;
 
                     // ROW 5b-2354: AND THE VIEWS, TYPES AND FAMILIES THE STEPS
-                    // MADE, for a run that keeps nothing: deleting one of those
-                    // empties the undo list as any other does, and the steps
-                    // before it are then not taken back either. Not for a run
-                    // sent to keep - made and deleted in one run is no deletion
-                    // to ask about, and taken back here it could never be kept.
-                    if (bindAfterSetup && !apply && !asking) definitions = Definitions(target);
+                    // MADE: deleting one of those empties the undo list as any
+                    // other does, and the steps before it are then not taken
+                    // back either. TrialGate refuses a keep that deletes only
+                    // those: the Delete box would have nothing to show.
+                    if (bindAfterSetup) definitions = Both(definitions, Definitions(target));
 
                     // NOW the fragment can be given what the setup just made.
                     // See bindAfterSetup above for why this waits.
@@ -2617,6 +2617,9 @@ namespace Heron.Revit.Addin
                     // it to be bound by the next request (Chain.OpenGroup).
                     Remember(stepName, stepState, target, stepBound, client, globals.__heron,
                              ranWith, null, true);
+
+                    // Row 5b-2354: the next step may delete what this one made.
+                    if (!settled) definitions = Both(definitions, Definitions(target));
                 }
             }
 
