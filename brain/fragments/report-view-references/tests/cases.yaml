@@ -16,6 +16,12 @@ positive:
       `notOnASheet` empty. That is what a bubble with numbers in it means
 
 negative:
+  - given: a mark whose view Revit will not give (version 2)
+    expect: >
+      its id in `notRead` with the reason, and NOT in `referencesNothing`. "This
+      references nothing" said of a mark that does is the failure this version
+      was made for
+
   - given: a mark pointing at a view that is on NO sheet
     expect: >
       its id in `notOnASheet`. The bubble prints blank and reads as a broken

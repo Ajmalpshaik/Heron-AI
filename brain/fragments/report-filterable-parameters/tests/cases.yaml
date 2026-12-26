@@ -23,6 +23,11 @@ positive:
       which is exactly when the filters are being set up
 
 negative:
+  - given: a category whose filterable parameters Revit will not give (version 2)
+    expect: >
+      named in `notRead`, with NO entry in `perCategory`. A 0 there says the
+      category allows nothing, which is the failure this version was made for
+
   - given: two categories that each allow a parameter but do not share it
     expect: >
       the parameter absent from `commonParameters` and present in both

@@ -1,6 +1,6 @@
 // NOT STANDALONE. Assumes `doc` and `categoryIds` are in scope, and leaves
-// `commonParameters`, `perCategory`, `filterableCategories` and
-// `unfilterableCategories` behind.
+// `commonParameters`, `perCategory`, `filterableCategories`,
+// `unfilterableCategories` and `notRead` behind.
 //
 // READ ONLY. Opens no transaction and needs none.
 //
@@ -19,6 +19,11 @@
 // both and keeping what survives is the answer that matches what actually
 // happens when the filter is built.
 //
+// A CALL THAT FAILED IS NOT AN ANSWER OF NONE (version 2). A category whose
+// parameters would not be counted has no number in `perCategory`, never 0, and
+// an empty `commonParameters` after a failed call is not "nothing in common".
+// `notRead` names each, and either category check that would not run.
+//
 // IDS ALONE ARE NOT AN ANSWER, AND THE ID IS NEVER READ AS A NUMBER.
 //
 // A list of parameter ids is not something anybody can choose from, so each is
@@ -35,9 +40,15 @@ var commonParameters = new Dictionary<ElementId, string>();
 var perCategory = new Dictionary<ElementId, int>();
 var filterableCategories = new List<ElementId>();
 var unfilterableCategories = new List<ElementId>();
+var notRead = new List<string>();
 
 ICollection<ElementId> allFilterable = null;
-try { allFilterable = ParameterFilterUtilities.GetAllFilterableCategories(); } catch { }
+try { allFilterable = ParameterFilterUtilities.GetAllFilterableCategories(); }
+catch (Exception ex)
+{
+    notRead.Add("the categories a filter can take - " + ex.Message + ". A category here is called filterable "
+        + "on Revit's second check alone");
+}
 
 foreach (var categoryId in categoryIds)
 {
@@ -65,7 +76,11 @@ try
         filterableCategories = kept;
     }
 }
-catch { }
+catch (Exception ex)
+{
+    notRead.Add("Revit's own check of which categories a filter would keep - " + ex.Message + ". One called "
+        + "filterable here may still be refused");
+}
 
 // Each category on its own, so the one narrowing the common set is visible.
 foreach (var categoryId in filterableCategories)
@@ -77,7 +92,11 @@ foreach (var categoryId in filterableCategories)
         var allowed = ParameterFilterUtilities.GetFilterableParametersInCommon(doc, single);
         perCategory[categoryId] = allowed == null ? 0 : allowed.Count;
     }
-    catch { perCategory[categoryId] = 0; }
+    catch (Exception ex)
+    {
+        // No number at all: 0 would say this category allows nothing.
+        notRead.Add(string.Format("how many parameters category id {0} allows - {1}", categoryId, ex.Message));
+    }
 }
 
 // And the intersection, which is what a filter over the whole set can use.
@@ -85,7 +104,11 @@ if (filterableCategories.Count > 0)
 {
     ICollection<ElementId> common = null;
     try { common = ParameterFilterUtilities.GetFilterableParametersInCommon(doc, filterableCategories); }
-    catch { }
+    catch (Exception ex)
+    {
+        notRead.Add("the parameters these categories have in common - " + ex.Message + ". An empty list here is "
+            + "not \"nothing in common\"");
+    }
 
     if (common != null)
     {

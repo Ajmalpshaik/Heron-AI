@@ -32,6 +32,17 @@ positive:
 
 negative:
   - given: >
+      a room under a floor whose solid Revit will not cut or give (version 2)
+    expect: >
+      slabNotRead holds it and noSlabAbove does NOT, and its line says the slab
+      above it could not be read. "No floor or roof of this model over it" here
+      is the failure this version was made for
+
+  - given: a room numbered 101 and named Office (version 2)
+    expect: >
+      its line starts "101 Office" - the number once, never "101 Office 101"
+
+  - given: >
       a room on Level 2, on top of the Level 2 floor, with no floor or roof
       above it in this model
     expect: >

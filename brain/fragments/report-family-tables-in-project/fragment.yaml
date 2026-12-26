@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-FAM-012
 heron-step: 14
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,9 +9,15 @@ semantic-identity: "what sizes a family's lookup tables actually hold - the fami
 kind: action
 domain: revit.families
 capability: REPORT_FAMILY_TABLES_IN_PROJECT
-version: 2
+version: 3
 source: OFFICIAL
 risk: READ
+
+# VERSION 3 (2026-12-26) - A READ THAT FAILED IS SAID, AND A FAILED CLOSE IS
+# NOT 'ALREADY OPEN'. A table that would not open printed '(-1 rows)', a
+# family whose tables would not read was said to have none, and one that would
+# not close was said to have been open before. A window is now closed only
+# when it is certain this opened it. FRAGMENT-ISSUES row 5b-2340, issue #2122.
 
 purpose: >
   Opens each loaded family from the PROJECT, reads its lookup tables, writes
@@ -165,8 +171,27 @@ contract:
       # read rather than one in front. Never an empty table (D-52).
       role: accounting
       type: bool
+    - name: tablesNotRead
+      # VERSION 3. Families whose lookup tables Revit would not give, with why.
+      # Not in `noTable`, which is a family that has none. One that gave some of
+      # its tables before failing is here and in `summary` too.
+      role: accounting
+      type: IList<string>
+    - name: notClosed
+      # VERSION 3. Family documents still open because Revit would not close
+      # them, or would not say whether they were open before. Not `leftOpen`,
+      # which was open before this ran.
+      role: accounting
+      type: IList<string>
     - name: findings
       type: IList<string>
+
+proof-held: >
+  the proof below is version 2's and is kept as the record. Version 3 moved the
+  C#: tables that would not be read and a family that would not close are said.
+  It is DRAFT until version 2's cases are run again in Revit on version 3 - with
+  a family open before the run, to show it is still left open - FRAGMENT-ISSUES
+  row 5b-2340, issue #2122 (D-30).
 
 proof:
   date: '2026-11-02'
