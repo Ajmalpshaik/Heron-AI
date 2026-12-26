@@ -558,6 +558,98 @@ def _revit_addins_any_release():
     return BRIDGE.heron_folder("RevitAddins", {"release": "*"})
 
 
+#: What the add-in is built from. A commit that changed none of it leaves the
+#: installed add-in as good as new, whatever commit it was built at.
+ADDIN_CODE = ("revit/Heron.Revit.Addin", "revit/Heron.Bridge", "revit/Heron.Scripting",
+              "platform/Heron.Core", "Directory.Build.props")
+
+UPDATE_ADDIN = ("To update it: close Revit, then run HeronInstaller.exe - or "
+                "tools/setup.ps1 when building Heron yourself.")
+
+
+def addin_build(dll):
+    """The build an installed add-in says it is - "0.5.0+<commit>", as Windows
+    shows under Product version - or None when it cannot be read."""
+    key = "ProductVersion".encode("utf-16-le") + b"\0\0"
+    try:
+        with open(dll, "rb") as handle:
+            raw = handle.read()
+    except OSError:
+        return None
+    at = raw.rfind(key)
+    if at < 0:
+        return None
+    said = raw[at + len(key):at + len(key) + 256].decode("utf-16-le", "ignore")
+    return said.lstrip("\0").split("\0")[0].strip() or None
+
+
+def _git(root, *args):
+    """(exit code, output) of one git command in `root`; None with no git."""
+    import subprocess
+    try:
+        done = subprocess.run(["git", "-C", root] + list(args), stdout=subprocess.PIPE,
+                              stderr=subprocess.DEVNULL, timeout=30)
+    except (OSError, subprocess.SubprocessError):
+        return None, ""
+    return done.returncode, done.stdout.decode("utf-8", "replace")
+
+
+def build_beside_folder(build, root=ROOT):
+    """How the build an add-in names compares with this folder's add-in code:
+    "same", "older", "newer" or "different" - or None when it cannot be told:
+    a build that names no commit, a folder with no history, or a commit that
+    history does not hold. Never "different" for want of an answer."""
+    named = re.search(r"\+([0-9a-f]{7,40})\b", build or "")
+    if not named:
+        return None
+    commit = named.group(1)
+    if _git(root, "cat-file", "-e", commit + "^{commit}")[0] != 0:
+        return None
+    code, changed = _git(root, "diff", "--name-only", commit, "--",
+                         *(ADDIN_CODE + (":(exclude)*.md",)))
+    if code != 0:
+        return None
+    if not changed.strip():
+        return "same"
+    if _git(root, "merge-base", "--is-ancestor", commit, "HEAD")[0] == 0:
+        return "older"
+    if _git(root, "merge-base", "--is-ancestor", "HEAD", commit)[0] == 0:
+        return "newer"
+    return "different"
+
+
+def addin_builds(addins, releases, root=ROOT):
+    """Say which build is installed for each release, and whether it is this
+    folder's add-in code (row 5b-2358).
+
+    A NOTE, NEVER A FIX. Heron still works with another build - a message may
+    be worded differently, a new operation be missing - and HeronInstaller.exe
+    reads this tool's exit code to say whether an install worked."""
+    held = {}
+    for release in releases:
+        build = addin_build(os.path.join(addins.replace("*", release), "Heron",
+                                         "Heron.Revit.Addin.dll"))
+        held.setdefault(build, []).append(release)
+    for build, where in held.items():
+        where = "Revit %s: " % ", ".join(where)
+        if build is None:
+            say(NOTE, where + "which build it is could not be read from the add-in")
+            continue
+        short = re.sub(r"(\+[0-9a-f]{9})[0-9a-f]+", r"\1", build)
+        which = build_beside_folder(build, root)
+        if which == "same":
+            say(OK, where + "build %s, the same add-in code as this folder" % short)
+        elif which == "newer":
+            say(NOTE, where + "build %s is NEWER than this folder's add-in code" % short,
+                "The folder is the one behind. Bring the Heron folder up to date.")
+        elif which:
+            say(NOTE, where + "build %s is %s this folder's add-in code"
+                % (short, "OLDER than" if which == "older" else "NOT"), UPDATE_ADDIN)
+        else:
+            say(NOTE, where + "build %s - this folder cannot tell whether that is "
+                              "its own add-in code" % short, UPDATE_ADDIN)
+
+
 def revit_side():
     head("7. Revit (read only - nothing here is changed)")
     if os.name != "nt":
@@ -574,6 +666,7 @@ def revit_side():
         os.path.join(addins, "Heron.addin")))
     if found:
         say(OK, "the Heron add-in is installed for Revit %s" % ", ".join(found))
+        addin_builds(addins, found)
     else:
         say(FIX, "the Heron add-in is not installed for any Revit",
             "Close Revit, then run HeronInstaller.exe - or tools/setup.ps1 "
