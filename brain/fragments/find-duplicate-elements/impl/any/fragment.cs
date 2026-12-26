@@ -22,9 +22,18 @@
 // two sheets. Version 1 called each of those a duplicate, and a duplicate is
 // what somebody deletes next. So the line is compared - both ends, either way
 // round, and its shape - with the size, the turn, the flips, the level, host,
-// phase, design option, view, line style and system. What differs is said in
-// `findings` and left out of `elements`; what Revit will not give is in
-// `notCompared` and left out too.
+// phase, design option, view, line style and system - and for a wall, where its
+// body stands and what sits in it. What differs is said in `findings` and left
+// out of `elements`; what Revit will not give is in `notCompared` and left out
+// too.
+//
+// A PART OF SOMETHING IS NEVER AN EXTRA. A nested family, or a member of a
+// group, an assembly or a stacked wall, is that thing's: deleting it changes
+// the thing. It is named in `findings` with what it is part of.
+//
+// THE ONE KEPT is the one with most to lose - connected ends, then what is
+// hosted on it, then tags - and else the oldest, so the answer does not hang
+// on the order handed in. Every extra was compared with that one.
 //
 // GROUPED ON A ROUNDED CELL, NOT ALL AGAINST ALL. Comparing every element
 // with every other is fine for fifty and unusable for five thousand, which is
@@ -47,6 +56,12 @@
 // circle or ellipse is placed by its centre; a closed curve of another kind
 // goes to `noPoint`.
 
+// "The same place" ends somewhere: past this every element of a type would be
+// asked about every other, and none of the answers would mean a duplicate.
+const double MostMm = 500.0;
+if (!(toleranceMm <= MostMm))
+    throw new InvalidOperationException("toleranceMm " + toleranceMm + " is too wide for \"the same place\", so "
+        + "NOTHING was checked. " + MostMm + " mm is the most: 5 finds a copy on top of another, 50 one that was nudged.");
 var tolerance = toleranceMm / 304.8;
 
 var findings = new List<string>();
@@ -70,19 +85,42 @@ Func<double[], double, double[][]> acrossCentre = (axis, radius) => new[]
 // apart. Item1 is words that must be equal, "level|311"; Item2 is measured from
 // the element's own point: `path` the line it is drawn on, `across` what lies
 // square to it - each may run either way round - `turn` the way it is turned,
-// `facing`, `section` and `box`.
+// `facing`, `section`, `box`, `sides` the faces of a wall, `holds` what sits in
+// it, each with its type; and `spot`, the point itself. "part of|" is the
+// family, group, assembly or stacked wall an element belongs to.
 Func<Tuple<string[], Dictionary<string, double[][]>>, Tuple<string[], Dictionary<string, double[][]>>, double, string>
     tellsApart = (one, other, within) =>
 {
     if (one.Item1.Length != other.Item1.Length) return "another kind of element";
     for (var f = 0; f < one.Item1.Length; f++)
-        if (!string.Equals(one.Item1[f], other.Item1[f], StringComparison.Ordinal))
+        if (!one.Item1[f].StartsWith("part of|", StringComparison.Ordinal)
+            && !string.Equals(one.Item1[f], other.Item1[f], StringComparison.Ordinal))
             return "another " + one.Item1[f].Split('|')[0];
 
+    Func<Dictionary<string, double[][]>, string, double[][]> rowsOf = (parts, part) =>
+    {
+        double[][] rows;
+        return parts.TryGetValue(part, out rows) ? rows : new double[0][];
+    };
+    // The same rows in any order, every column of each.
+    Func<string, double, bool> anyOrder = (part, by) =>
+    {
+        var left = rowsOf(other.Item2, part).ToList();
+        var here = rowsOf(one.Item2, part);
+        if (here.Length != left.Count) return false;
+        foreach (var row in here)
+        {
+            var at = left.FindIndex(r => r.Length == row.Length
+                && Math.Sqrt(r.Select((v, k) => (v - row[k]) * (v - row[k])).Sum()) <= by);
+            if (at < 0) return false;
+            left.RemoveAt(at);
+        }
+        return true;
+    };
     Func<string, bool, double, double, bool> near = (part, backwards, sign, by) =>
     {
-        var here = one.Item2[part];
-        var there = other.Item2[part];
+        var here = rowsOf(one.Item2, part);
+        var there = rowsOf(other.Item2, part);
         if (here.Length != there.Length) return false;
         for (var i = 0; i < here.Length; i++)
         {
@@ -105,16 +143,29 @@ Func<Tuple<string[], Dictionary<string, double[][]>>, Tuple<string[], Dictionary
         return "turned another way";
     if (!near("facing", false, 1.0, 0.002)) return "facing another way";
     if (!near("section", false, 1.0, 0.1 / 304.8)) return "another duct or pipe size";
-    if (!near("box", false, 1.0, within)) return "another size";
+    // An area has no extent, nor has a room Revit calls redundant: the very
+    // same spot settles those.
+    if (rowsOf(one.Item2, "box").Length == 0 || rowsOf(other.Item2, "box").Length == 0)
+    {
+        if (!near("spot", false, 1.0, within)) return "another point, with no extent to compare";
+    }
+    else if (!near("box", false, 1.0, within)) return "another size";
+    if (!anyOrder("sides", within)) return "its body stands elsewhere across its line";
+    if (!anyOrder("holds", within)) return "other openings, inserts, panels or mullions";
+    // The same thing - but a part of something is that thing's to answer for.
+    if (one.Item1.Concat(other.Item1).Any(w => w.StartsWith("part of|", StringComparison.Ordinal)
+                                               && w != "part of|nothing")) return "part of another element";
     return "";
 };
 
-// The groups, as places in the list: the first of each is kept. EVERY element
-// is asked against every later one of its kind within reach, not only against
-// the first of its cell - version 1 did that, and a pair beside an unrelated
-// third was missed. The cells keep it from asking everything about everything.
-Func<IList<string>, IList<double[]>, double, Func<int, int, string>, List<List<int>>> grouped =
-    (kinds, places, within, compared) =>
+// The groups, as places in the list: the FIRST of each is the one to keep, and
+// every other was compared with that one. EVERY element is asked against every
+// later one of its kind within reach, not only against the first of its cell -
+// version 1 did that, and a pair beside an unrelated third was missed. The
+// cells keep it from asking everything about everything. `worth` is what one
+// has to lose, the weightiest first; the higher is kept.
+Func<IList<string>, IList<double[]>, double, Func<int, int, string>, Func<int, double[]>, List<List<int>>> grouped =
+    (kinds, places, within, compared, worth) =>
 {
     // Guarded: a zero tolerance would put every point in one cell.
     var reach = within > 1e-9 ? within : 1e-9;
@@ -128,12 +179,8 @@ Func<IList<string>, IList<double[]>, double, Func<int, int, string>, List<List<i
         held.Add(i);
     }
 
-    var groups = new List<List<int>>();
-    var taken = new bool[places.Count];
+    var alike = new Dictionary<int, List<int>>();
     for (var i = 0; i < places.Count; i++)
-    {
-        if (taken[i]) continue;
-        var group = new List<int> { i };
         for (long dx = -1; dx <= 1; dx++)
         for (long dy = -1; dy <= 1; dy++)
         for (long dz = -1; dz <= 1; dz++)
@@ -143,15 +190,35 @@ Func<IList<string>, IList<double[]>, double, Func<int, int, string>, List<List<i
                 + "/" + (cellOf(i, 2) + dz), out held)) continue;
             foreach (var j in held)
             {
-                if (j <= i || taken[j]) continue;
+                if (j <= i) continue;
                 var sum = 0.0;
                 for (var k = 0; k < 3; k++) sum += Math.Pow(places[i][k] - places[j][k], 2);
                 if (Math.Sqrt(sum) > reach || compared(i, j).Length > 0) continue;
-                taken[j] = true;
-                group.Add(j);
+                if (!alike.ContainsKey(i)) alike[i] = new List<int>();
+                if (!alike.ContainsKey(j)) alike[j] = new List<int>();
+                alike[i].Add(j);
+                alike[j].Add(i);
             }
         }
-        if (group.Count > 1) groups.Add(group);
+
+    var worths = alike.Keys.ToDictionary(i => i, i => worth(i));
+    var inOrder = alike.Keys.ToList();
+    inOrder.Sort((a, b) =>
+    {
+        for (var k = 0; k < worths[a].Length; k++)
+            if (worths[a][k] != worths[b][k]) return worths[b][k].CompareTo(worths[a][k]);
+        return a.CompareTo(b);
+    });
+    var groups = new List<List<int>>();
+    var taken = new HashSet<int>();
+    foreach (var kept in inOrder)
+    {
+        if (taken.Contains(kept)) continue;
+        var group = new List<int> { kept };
+        group.AddRange(alike[kept].Where(j => !taken.Contains(j)).OrderBy(j => j));
+        if (group.Count < 2) continue;
+        taken.UnionWith(group);
+        groups.Add(group);
     }
     return groups;
 };
@@ -161,10 +228,13 @@ var candidates = new List<Element>();
 var kindOf = new List<string>();
 var placeOf = new List<double[]>();
 var handedIn = new HashSet<ElementId>();
+// An id as a number, whatever the release holds it in - only to order by.
+Func<ElementId, double> number = id => double.Parse(id.ToString(), System.Globalization.CultureInfo.InvariantCulture);
 
-foreach (var element in elements)
+// Oldest first, so the answer does not hang on the order they came in.
+foreach (var element in elements.Where(e => e != null).OrderBy(e => number(e.Id)).ToList())
 {
-    if (element == null || !handedIn.Add(element.Id)) continue;
+    if (!handedIn.Add(element.Id)) continue;
 
     XYZ point = null;
     try
@@ -196,6 +266,21 @@ foreach (var element in elements)
     placeOf.Add(new[] { point.X, point.Y, point.Z });
 }
 
+// What an element is a part of. Deleting a member of a group or a nested part
+// changes the thing it belongs to, and the copy to look at is that thing.
+Func<Element, string> partOf = element =>
+{
+    var owners = new List<string>();
+    var nested = element as FamilyInstance;
+    if (nested != null && nested.SuperComponent != null) owners.Add("family instance id " + nested.SuperComponent.Id);
+    if (element.GroupId != ElementId.InvalidElementId) owners.Add("group id " + element.GroupId);
+    if (element.AssemblyInstanceId != ElementId.InvalidElementId)
+        owners.Add("assembly id " + element.AssemblyInstanceId);
+    var member = element as Wall;
+    if (member != null && member.IsStackedWallMember) owners.Add("stacked wall id " + member.StackedWallOwnerId);
+    return owners.Count == 0 ? "nothing" : string.Join(", ", owners.ToArray());
+};
+
 // WHAT MAKES AN ELEMENT THAT ELEMENT, beside its type and its point. Asked only
 // of one with another beside it. Anything Revit will not give throws, and the
 // element is then NOT COMPARED - never taken for the same.
@@ -214,6 +299,7 @@ Func<int, Tuple<string[], Dictionary<string, double[][]>>> readOne = index =>
         "level|" + element.LevelId,
         "phase|" + element.CreatedPhaseId + "/" + element.DemolishedPhaseId,
         "design option|" + (element.DesignOption == null ? "none" : element.DesignOption.Id.ToString()),
+        "part of|" + partOf(element),
     };
     var parts = new Dictionary<string, double[][]>
     {
@@ -293,13 +379,70 @@ Func<int, Tuple<string[], Dictionary<string, double[][]>>> readOne = index =>
     var drawn = element as CurveElement;
     if (drawn != null) words.Add("line style|" + (drawn.LineStyle == null ? "none" : drawn.LineStyle.Id.ToString()));
 
-    // A wall of one layer is the same whichever side is its outside.
+    // Type, place in the model from this element's point, for what sits in it.
+    Func<ElementId, double[]> held = id =>
+    {
+        var inside = doc.GetElement(id);
+        var room = inside.get_BoundingBox(null);
+        if (room == null) throw new InvalidOperationException("Revit gives no extent for id " + id + " in it");
+        var middle = fromHere((room.Min + room.Max) / 2.0);
+        return new[] { number(inside.GetTypeId()), middle[0], middle[1], middle[2] };
+    };
+
     var wall = element as Wall;
     if (wall != null)
     {
+        // A wall of one layer is the same whichever side is its outside.
         var layers = wall.WallType.GetCompoundStructure();
         if (layers == null || layers.LayerCount > 1) parts["facing"] = new[] { direction(wall.Orientation) };
+
+        // Its outline, the same or not, is not in its line and its height.
+        if (wall.GetDependentElements(new ElementClassFilter(typeof(Sketch))).Count > 0)
+            throw new InvalidOperationException("the profile of the wall, or of something in it, is edited");
+        foreach (var attached in new[] { BuiltInParameter.WALL_TOP_IS_ATTACHED, BuiltInParameter.WALL_BOTTOM_IS_ATTACHED }
+                 .Select(p => wall.get_Parameter(p)))
+            if (attached != null && attached.AsInteger() == 1)
+                throw new InvalidOperationException("its top or base is attached, and to what is not compared");
+
+        // Its own only: a door in a wall joined to this one cuts both, and as a
+        // "shadow" it would make the plain one look like the one with the door.
+        var holds = wall.FindInserts(true, false, true, true).Select(held).ToList();
+        if (wall.CurtainGrid != null)
+        {
+            var grid = wall.CurtainGrid;
+            holds.AddRange(grid.GetPanelIds().Concat(grid.GetMullionIds()).Select(held));
+            // A line of the grid with no mullion on it, by its middle.
+            holds.AddRange(grid.GetUGridLineIds().Concat(grid.GetVGridLineIds()).Select(id =>
+                fromHere(((CurtainGridLine)doc.GetElement(id)).FullCurve.Evaluate(0.5, true))));
+        }
+        parts["holds"] = holds.ToArray();
+
+        // WHERE ITS BODY STANDS. Two leaves side by side can be drawn on one
+        // line with another Location Line, or from opposite ends. So the way
+        // from the wall's point to each of its two faces, square to the face -
+        // joins move the ends of a wall, never that. A curtain or stacked wall
+        // gives no such face: there the Location Line itself must agree, and
+        // `facing` holds the direction it was drawn in.
+        if (layers == null || wall.WallType.Kind != WallKind.Basic)
+        {
+            var line = wall.get_Parameter(BuiltInParameter.WALL_KEY_REF_PARAM);
+            words.Add("location line|" + (line == null ? "none" : line.AsInteger().ToString()));
+        }
+        else
+            parts["sides"] = new[] { ShellLayerType.Exterior, ShellLayerType.Interior }.Select(side =>
+            {
+                var face = HostObjectUtils.GetSideFaces(wall, side)
+                    .Select(r => wall.GetGeometryObjectFromReference(r)).OfType<Face>().FirstOrDefault();
+                var flat = face as PlanarFace;
+                if (flat != null) return direction(flat.FaceNormal * flat.FaceNormal.DotProduct(flat.Origin - at));
+                var round = face == null ? null : face.GetSurface() as CylindricalSurface;
+                if (round != null) return new[] { round.Radius, 0.0, 0.0 };
+                throw new InvalidOperationException("where the sides of the wall stand would not read");
+            }).ToArray();
     }
+
+    var cover = element as InsulationLiningBase;
+    if (cover != null) words.Add("host|" + cover.HostElementId);
 
     var run = element as MEPCurve;
     if (run != null)
@@ -322,7 +465,7 @@ Func<int, Tuple<string[], Dictionary<string, double[][]>>> readOne = index =>
         // The way a duct or tray is rolled about its own line - two rolled 45
         // degrees to either side fill the same box.
         Connector end = null;
-        foreach (Connector each in run.ConnectorManager.Connectors)
+        if (run.ConnectorManager != null) foreach (Connector each in run.ConnectorManager.Connectors)
             if (each.ConnectorType == ConnectorType.End && each.Shape != ConnectorProfileType.Round
                 && (end == null || each.Id < end.Id)) end = each;
         if (end != null) parts["across"] = acrossCentre(direction(end.CoordinateSystem.BasisX), sizes.Max() / 2.0);
@@ -330,12 +473,18 @@ Func<int, Tuple<string[], Dictionary<string, double[][]>>> readOne = index =>
 
     // The room it takes up: a wall's height - its plan follows what it is
     // joined to, and a copy may be joined otherwise - and a family's own size.
+    // A room fills the same walls wherever its point stands in them, so its
+    // extent is taken as it is in the model; an area may have none.
     var ownView = element.OwnerViewId == ElementId.InvalidElementId ? null : doc.GetElement(element.OwnerViewId) as View;
     var box = element.get_BoundingBox(ownView);
-    if (box == null) throw new InvalidOperationException("Revit gives no extent for it");
-    parts["box"] = wall != null
-        ? new[] { new[] { 0.0, 0.0, box.Min.Z - at.Z }, new[] { 0.0, 0.0, box.Max.Z - at.Z } }
-        : new[] { fromHere(box.Min), fromHere(box.Max) };
+    parts["spot"] = new[] { direction(at) };
+    if (box == null && !(element is SpatialElement)) throw new InvalidOperationException("Revit gives no extent for it");
+    parts["box"] = box == null ? new double[0][]
+        : wall != null
+            ? new[] { new[] { 0.0, 0.0, box.Min.Z - at.Z }, new[] { 0.0, 0.0, box.Max.Z - at.Z } }
+            : element is SpatialElement
+                ? new[] { direction(box.Min), direction(box.Max) }
+                : new[] { fromHere(box.Min), fromHere(box.Max) };
     return Tuple.Create(words.ToArray(), parts);
 };
 
@@ -361,39 +510,134 @@ Func<int, Tuple<string[], Dictionary<string, double[][]>>> readOnce = index =>
 var shapeWithin = Math.Min(Math.Max(tolerance, 0.0), 1.0 / 304.8) + 1e-6;
 var samePlaceOnly = 0;
 var samePlaceLines = new List<string>();
+var partsOnly = 0;
+var partLines = new List<string>();
+
+// WHAT AN ELEMENT HAS TO LOSE, asked only of one with a copy: its connected
+// ends, what is hosted on it or goes with it when it is deleted, and its tags.
+// Its own nested parts, panels and mullions are itself. A face-based family is
+// not deleted with its host, so the hosts are read too - once, for all.
+Dictionary<ElementId, List<ElementId>> hostedOn = null;
+var toLose = new Dictionary<int, string>();
+Func<int, double[]> worthOf = index =>
+{
+    var element = candidates[index];
+    try
+    {
+        ConnectorManager manager = null;
+        var asRun = element as MEPCurve;
+        var asPart = element as FabricationPart;
+        var asFamily = element as FamilyInstance;
+        if (asRun != null) manager = asRun.ConnectorManager;
+        else if (asPart != null) manager = asPart.ConnectorManager;
+        else if (asFamily != null && asFamily.MEPModel != null) manager = asFamily.MEPModel.ConnectorManager;
+        var joined = 0;
+        if (manager != null)
+            foreach (Connector each in manager.Connectors)
+                if (each.ConnectorType != ConnectorType.Logical && each.IsConnected) joined++;
+
+        if (hostedOn == null)
+        {
+            var read = new Dictionary<ElementId, List<ElementId>>();
+            foreach (var each in new FilteredElementCollector(doc).OfClass(typeof(FamilyInstance)).Cast<FamilyInstance>())
+            {
+                if (each.Host == null) continue;
+                if (!read.ContainsKey(each.Host.Id)) read[each.Host.Id] = new List<ElementId>();
+                read[each.Host.Id].Add(each.Id);
+            }
+            hostedOn = read;
+        }
+        var ids = new HashSet<ElementId>(element.GetDependentElements(null));
+        if (hostedOn.ContainsKey(element.Id)) ids.UnionWith(hostedOn[element.Id]);
+        ids.Remove(element.Id);
+
+        var tags = 0;
+        var others = new List<string>();
+        foreach (var each in ids.Select(id => doc.GetElement(id)))
+        {
+            if (each == null || each.Category == null || each.Category.CategoryType == CategoryType.Internal
+                || each.Category.CategoryType == CategoryType.AnalyticalModel) continue;
+            var within = each as FamilyInstance;
+            if (each is Panel || each is Mullion || each is CurtainGridLine
+                || (within != null && within.SuperComponent != null)) continue;
+            if (each is IndependentTag || each is SpatialElementTag) tags++;
+            else others.Add(each.Category.Name);
+        }
+
+        var says = new List<string>();
+        if (joined > 0) says.Add(joined + " connected end(s)");
+        if (others.Count > 0)
+            says.Add(others.Count + " hosted or dependent (" + string.Join(", ", others.Distinct().Take(4).ToArray()) + ")");
+        if (tags > 0) says.Add(tags + " tag(s)");
+        if (says.Count > 0) toLose[index] = string.Join(", ", says.ToArray());
+        return new double[] { joined, others.Count, tags };
+    }
+    catch (Exception ex)
+    {
+        toLose[index] = "what is joined to it or hosted on it would not read: " + ex.Message.Trim();
+        return new[] { double.MaxValue, 0.0, 0.0 };
+    }
+};
 var clustersFound = grouped(kindOf, placeOf, tolerance, (i, j) =>
 {
     var one = readOnce(i);
     var other = readOnce(j);
     if (one == null || other == null) return "not compared";
     var why = tellsApart(one, other, shapeWithin);
-    if (why.Length > 0)
+    if (why == "part of another element")
+    {
+        partsOnly++;
+        if (partLines.Count < 20)
+            partLines.Add(string.Join(" and ", new[] { i, j }.Select(n =>
+            {
+                var owner = partOf(candidates[n]);
+                return candidates[n].Id + (owner == "nothing" ? "" : " (in " + owner + ")");
+            }).ToArray()));
+    }
+    else if (why.Length > 0)
     {
         samePlaceOnly++;
         if (samePlaceLines.Count < 20)
             samePlaceLines.Add(candidates[i].Id + " and " + candidates[j].Id + " (" + why + ")");
     }
     return why;
-});
+}, worthOf);
 
 var extras = new List<Element>();
 var clusters = clustersFound.Count;
+var clusterLines = new List<string>();
+var lookFirst = new List<string>();
 foreach (var cluster in clustersFound)
 {
     var kept = candidates[cluster[0]];
     extras.AddRange(cluster.Skip(1).Select(i => candidates[i]));
+    lookFirst.AddRange(cluster.Skip(1).Where(i => toLose.ContainsKey(i)).Select(i => candidates[i].Id + " (" + toLose[i] + ")"));
     var type = doc.GetElement(kept.GetTypeId());
 
-    findings.Add(string.Format(
-        "{0} x{1} at the same point - {2} extra",
+    clusterLines.Add(string.Format(
+        "{0} x{1} at the same point - {2} extra: KEPT id {3}; extra id {4}{5}",
         type == null ? kept.Name : type.Name,
         cluster.Count,
-        cluster.Count - 1));
+        cluster.Count - 1,
+        kept.Id,
+        string.Join(", ", cluster.Skip(1).Take(50).Select(i => candidates[i].Id.ToString()).ToArray()),
+        cluster.Count > 51 ? " and " + (cluster.Count - 51) + " more" : ""));
 }
 
+// What must not be missed stands first: a long reply is cut at its end.
+if (lookFirst.Count > 0)
+    findings.Add(string.Format("LOOK AT THESE EXTRAS FIRST, BEFORE ANYTHING IS DELETED - {0} of them HAVE THINGS OF "
+        + "THEIR OWN TO LOSE: id {1}{2}", lookFirst.Count, string.Join("; id ", lookFirst.Take(20).ToArray()),
+        lookFirst.Count > 20 ? "; and " + (lookFirst.Count - 20) + " more" : ""));
+if (partsOnly > 0)
+    findings.Add(string.Format("{0} pair(s) are alike, but one or both are PART OF a family, group, assembly or stacked "
+        + "wall, so they are not in this list - look at what they are part of: id {1}{2}", partsOnly,
+        string.Join("; id ", partLines.ToArray()),
+        partsOnly > partLines.Count ? "; and " + (partsOnly - partLines.Count) + " more" : ""));
 if (samePlaceOnly > 0)
-    findings.Add(string.Format("{0} pair(s) of one type stand at one point and are NOT the same thing, so they are not "
-        + "in this list: id {1}{2}", samePlaceOnly, string.Join("; id ", samePlaceLines.ToArray()),
+    findings.Add(string.Format("{0} pair(s) of one type stand at one point and DIFFER, so they are not in this list. One "
+        + "that is only turned, mirrored or on another level may still be a copy - look at it: id {1}{2}",
+        samePlaceOnly, string.Join("; id ", samePlaceLines.ToArray()),
         samePlaceOnly > samePlaceLines.Count ? "; and " + (samePlaceOnly - samePlaceLines.Count) + " more" : ""));
 if (notCompared.Count > 0)
     findings.Add(string.Format("{0} element(s) share a point with another of their type and were NOT COMPARED, so "
@@ -401,14 +645,16 @@ if (notCompared.Count > 0)
         string.Join("; id ", whyNotCompared.Take(20).ToArray()),
         notCompared.Count > 20 ? "; and " + (notCompared.Count - 20) + " more" : ""));
 if (clusters > 0)
-    findings.Add("Their Mark, comments and other typed values were not compared - look before deleting.");
+    findings.Add("Their Mark, comments and other typed values were not compared, and a dimension to them may not be "
+        + "counted - look before deleting.");
 
 if (clusters > 0)
 {
     findings.Add(string.Format(
         "{0} cluster(s), {1} extra element(s). ONE of each cluster is kept and is NOT "
-        + "in this list - deleting everything found here would remove the real element "
-        + "along with its copy", clusters, extras.Count));
+        + "in this list - the one with most to lose, else the oldest - because deleting "
+        + "all of them would remove the real element along with its copy", clusters, extras.Count));
 }
+findings.AddRange(clusterLines);
 
 elements = extras;

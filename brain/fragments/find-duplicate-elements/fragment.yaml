@@ -24,8 +24,15 @@ risk: READ
 # same middle, and the title blocks of two sheets were "duplicates" - in the
 # list people delete from. The line (either way round), size, turn, flips,
 # level, host, phase, design option, view, line style and system are compared
-# now. A pair that differs is said in `findings`; `notCompared` names what Revit
-# would not give. Every pair is asked, not only those with the first in a cell.
+# now, and of a wall where its body stands and what sits in it. A pair that
+# differs is said in `findings`; `notCompared` names what Revit would not give.
+# Every pair is asked, not only those with the first in a cell.
+#
+# A PART OF SOMETHING IS NEVER HANDED ON - a nested family, a member of a group,
+# an assembly or a stacked wall - only named. THE ONE KEPT is the one with most
+# to lose (connected ends, what is hosted on it, tags), else the oldest, and an
+# extra that has any of those is named first of all. OVER 500 MM IS REFUSED: it
+# is no longer one place, and it asks everything about everything.
 
 purpose: >
   Finds elements of the same type sitting at the same place, and hands back the
@@ -68,7 +75,8 @@ contract:
     - name: notCompared
       # VERSION 2. Elements that share a point with another of their type, and
       # what tells the two apart was not read - a group's turn, what a tag
-      # tags, an extent Revit would not give. Never handed on as extras, and said in `findings` (D-52, D-64).
+      # tags, a wall's edited profile, an extent Revit would not give. Never
+      # handed on as extras, and said in `findings` (D-52, D-64).
       role: accounting
       type: IList<ElementId>
 
@@ -115,7 +123,8 @@ compatibility-note: >
 # one can be 50 mm out and is still a duplicate; two legitimately close
 # sprinklers on a tight grid can be 100 mm apart and are not. There is no value
 # that is right without knowing the job, and picking one silently decides
-# whether real elements end up in a list somebody deletes from.
+# whether real elements end up in a list somebody deletes from. The most it
+# takes is 500 mm.
 
 # ROUTING - repeated in FIND_CLASHES and DELETE_ELEMENTS.
 #

@@ -93,7 +93,7 @@ public static class Program
         var within = 1.0 / 304.8 + 1e-6;
         var here = P(0, 0, 0);
         Func<Tuple<string[], Dictionary<string, double[][]>>[], Func<int, int, string>, int> extras = (all, rule) =>
-            grouped(all.Select(x => "one type").ToList(), all.Select(x => here).ToList(), 5 / 304.8, rule).Sum(g => g.Count - 1);
+            grouped(all.Select(x => "one type").ToList(), all.Select(x => here).ToList(), 5 / 304.8, rule, i => new[] { 0.0 }).Sum(g => g.Count - 1);
 
         Action<string, Tuple<string[], Dictionary<string, double[][]>>, Tuple<string[], Dictionary<string, double[][]>>>
             differ = (what, a, b) =>
@@ -135,13 +135,78 @@ public static class Program
 
         // Every pair is asked: the pair is not the first of its cell.
         var three = new[] { thing(line(3000, 90), 100, null), thing(line(3000, 0), 100, null), thing(line(3000, 0), 100, null) };
-        var found = grouped(new[] { "a", "a", "a" }, new[] { here, here, here }, 5 / 304.8, (i, j) => tellsApart(three[i], three[j], within));
+        var found = grouped(new[] { "a", "a", "a" }, new[] { here, here, here }, 5 / 304.8, (i, j) => tellsApart(three[i], three[j], within), i => new[] { 0.0 });
         Check(found.Count == 1 && found[0].SequenceEqual(new[] { 1, 2 }), "a pair beside an unrelated third is found");
         Check(extras(new[] { three[1], three[1], three[1] }, (i, j) => "") == 2, "three of one thing are two extras");
 
+        // PARTS OF SOMETHING. A nested part, or a member of a group, an assembly
+        // or a stacked wall, is never an extra, whatever it stands on.
+        Func<string, Tuple<string[], Dictionary<string, double[][]>>> partOf = owner =>
+        {
+            var made = thing(new[] { here }, 0, new[] { 1.0, 0.0, 0.0 });
+            return Tuple.Create(made.Item1.Concat(new[] { "part of|" + owner }).ToArray(), made.Item2);
+        };
+        same("two loose copies are still found", partOf("nothing"), partOf("nothing"));
+        differ("the nested parts of two families", partOf("family instance id 7"), partOf("family instance id 8"));
+        differ("the members of two groups", partOf("group id 7"), partOf("group id 8"));
+        differ("a loose element on a member of a group", partOf("nothing"), partOf("group id 8"));
+        differ("two alike parts of one assembly", partOf("assembly id 7"), partOf("assembly id 7"));
+        Check(tellsApart(partOf("nothing"), partOf("group id 8"), within) == "part of another element",
+              "and it says so: part of another element");
+
+        // WALLS: where the body stands, and what sits in it.
+        Func<double, double, double[][], Tuple<string[], Dictionary<string, double[][]>>> wall = (one, two, holds) =>
+        {
+            var made = thing(line(4000, 0), 0, null);
+            made.Item2["sides"] = new[] { P(0, one, 0), P(0, two, 0) };
+            made.Item2["holds"] = holds;
+            return made;
+        };
+        Func<double, double, double[]> door = (type, x) => new[] { type, x / 304.8, 0.0, 1000 / 304.8 };
+        Func<double, double[]> gridLine = x => P(x, 0, 1500);
+        var none = new double[0][];
+        same("two walls whose faces are read in another order are one", wall(100, -100, none), wall(-100, 100, none));
+        differ("two leaves side by side, drawn on one line", wall(0, 200, none), wall(0, -200, none));
+        differ("a leaf on its line and one beside it", wall(100, -100, none), wall(0, 200, none));
+        differ("a wall with a door and a plain one", wall(100, -100, new[] { door(50, 900) }), wall(100, -100, none));
+        differ("two walls with a door in another place", wall(100, -100, new[] { door(50, 900) }), wall(100, -100, new[] { door(50, 1100) }));
+        differ("two walls with another door type", wall(100, -100, new[] { door(50, 900) }), wall(100, -100, new[] { door(51, 900) }));
+        differ("two curtain walls with other grid lines", wall(1, -1, new[] { gridLine(0) }), wall(1, -1, new[] { gridLine(0), gridLine(900) }));
+        same("two walls with the same two doors, read in another order, are one",
+             wall(100, -100, new[] { door(50, 900), door(51, -900) }), wall(100, -100, new[] { door(51, -900), door(50, 900) }));
+
+        // NO EXTENT: an area, or a redundant room. The very same spot settles it.
+        Func<double, bool, Tuple<string[], Dictionary<string, double[][]>>> area = (x, boxed) =>
+        {
+            var made = thing(new[] { here }, 0, null);
+            made.Item2["spot"] = new[] { P(x, 0, 0) };
+            if (boxed) made.Item2["box"] = new[] { P(-2000, -2000, 0), P(2000, 2000, 3000) };
+            return made;
+        };
+        same("two areas at one point, with no extent, are one twice", area(0, false), area(0, false));
+        same("and a room with an extent and its redundant copy", area(0, true), area(0, false));
+        differ("two areas 4 mm apart with no extent", area(0, false), area(4, false));
+
+        // WHICH ONE IS KEPT: the one with most to lose, else the first - and
+        // every extra was compared with that one, also in a chain.
+        Func<double[], double[][], Func<int, int, string>, string> kept = (xs, worths, rule) => string.Join("; ",
+            grouped(xs.Select(x => "a").ToList(), xs.Select(x => P(x, 0, 0)).ToList(), 5 / 304.8, rule, i => worths[i])
+                .Select(g => string.Join(",", g.Select(i => i.ToString()).ToArray())).ToArray());
+        var bare = new[] { 0.0, 0.0, 0.0 };
+        Check(kept(new[] { 0.0, 0.0, 0.0 }, new[] { bare, bare, bare }, (i, j) => "") == "0,1,2", "of three alike the first, the oldest, is kept");
+        Check(kept(new[] { 0.0, 0.0, 0.0 }, new[] { bare, new[] { 0.0, 0.0, 3.0 }, new[] { 2.0, 0.0, 0.0 } }, (i, j) => "") == "2,0,1",
+              "one with connected ends is kept before one with tags, and before an older one");
+        Check(kept(new[] { 0.0, 4.0, 8.0 }, new[] { bare, bare, bare }, (i, j) => "") == "0,1",
+              "in a chain, one too far from the one kept is not its extra");
+        Check(kept(new[] { 0.0, 4.0, 8.0 }, new[] { bare, new[] { 1.0, 0.0, 0.0 }, bare }, (i, j) => "") == "1,0,2",
+              "and with the middle one kept, both beside it are");
+        Check(kept(new[] { 0.0, 0.0, 0.0 }, new[] { bare, bare, new[] { 1.0, 0.0, 0.0 } }, (i, j) => i == 0 && j == 1 ? "another size" : "") == "2,0,1"
+              && kept(new[] { 0.0, 0.0, 0.0 }, new[] { bare, bare, new[] { 1.0, 0.0, 0.0 } }, (i, j) => i == 0 && j == 2 ? "another size" : "") == "2,1",
+              "an extra is one that was found alike with the one KEPT");
+
         // Place: the tolerance, a cell's edge, another kind, a tolerance of 0.
         Func<double, double, string, int> apart = (x, tolerance, kind) =>
-            grouped(new[] { "a", kind }, new[] { P(4.9, 0, 0), P(4.9 + x, 0, 0) }, tolerance / 304.8, (i, j) => "").Count;
+            grouped(new[] { "a", kind }, new[] { P(4.9, 0, 0), P(4.9 + x, 0, 0) }, tolerance / 304.8, (i, j) => "", i => new[] { 0.0 }).Count;
         Check(apart(1, 5, "a") == 1, "1 mm apart, either side of a cell's edge, is one place");
         Check(apart(6, 5, "a") == 0, "6 mm apart is not, at 5 mm");
         Check(apart(0, 5, "b") == 0, "another type at the point is not a duplicate");
@@ -150,7 +215,7 @@ public static class Program
         // Not slow: 20,000 places, two on each, and not 200 million questions.
         var kinds = new List<string>(); var places = new List<double[]>(); var asked = 0;
         for (var n = 0; n < 20000; n++) { kinds.Add("a"); places.Add(P((n / 2) * 100, 0, 0)); }
-        var many = grouped(kinds, places, 5 / 304.8, (i, j) => { asked++; return ""; });
+        var many = grouped(kinds, places, 5 / 304.8, (i, j) => { asked++; return ""; }, i => new[] { 0.0 });
         Check(many.Count == 10000 && asked == 10000, "20,000 elements in 10,000 pairs are 10,000 questions");
 
         Console.WriteLine(failed == 0 ? "\nall passed" : "\n" + failed + " failed");

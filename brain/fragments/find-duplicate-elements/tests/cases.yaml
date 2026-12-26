@@ -35,6 +35,42 @@ positive:
     expect: >
       one extra, the third. Version 1 asked only against the first of a cell
 
+  # VERSION 2 (2026-12-26, row 5b-2342). NOT RUN in Revit.
+  - given: >
+      (version 2) a pipe placed twice, the YOUNGER of the two connected at both
+      ends and tagged, the older joined to nothing
+    expect: >
+      the older one in `elements`, and `findings` says KEPT with the id of the
+      connected one. Handed in the other way round, the same answer
+
+  - given: (version 2) the same, with both of them connected
+    expect: >
+      one extra still, and `findings` opens with LOOK AT THESE EXTRAS FIRST, its
+      id and "connected end(s)"
+
+  - given: >
+      (version 2) two alike diffusers, neither connected, hosted on nor tagged
+    expect: >
+      the one with the higher id in `elements`, the older one KEPT, and no
+      LOOK AT THESE EXTRAS FIRST
+
+  - given: >
+      (version 2) three alike diffusers in a row 4 mm apart at 5 mm tolerance,
+      the middle one the only one connected
+    expect: >
+      the middle one KEPT and both others extras. With none of them connected
+      the oldest is kept, and one 8 mm from it is not its extra
+
+  - given: >
+      (version 2) two areas of one scheme at one point, and a room with a second
+      one of its phase in the same walls, which Revit calls redundant
+    expect: one extra of each pair, although an area has no extent to compare
+
+  - given: (version 2) two alike walls on one line, each with the same two doors in the same places
+    expect: >
+      one extra, and it is named under LOOK AT THESE EXTRAS FIRST with its
+      doors. The doors are not duplicates of each other - each has its own host
+
 negative:
   # VERSION 2 (2026-12-26, row 5b-2342). NOT RUN in Revit. Each of these is a
   # pair version 1 handed on as "delete one".
@@ -84,6 +120,47 @@ negative:
     expect: >
       both ids in `notCompared` - Revit gives no turn for a group - said in
       `findings`, and nothing in `elements`
+
+  - given: >
+      (version 2) two families of other types with the same shared part nested at
+      the same point; the members of two groups on top of each other; and a
+      loose diffuser standing on one that is in a group or an assembly
+    expect: >
+      nothing in `elements`. Each pair is in `findings` as PART OF something,
+      with the id of the family, group or assembly to look at
+
+  - given: >
+      (version 2) two walls of one type on one line, one plain and one with a
+      door, an opening, or an edited profile
+    expect: >
+      nothing in `elements`. The door or opening is said as "other openings,
+      inserts, panels or mullions"; the edited profile is in `notCompared`
+
+  - given: (version 2) two walls on one line, one or both attached to a roof
+    expect: in `notCompared`, with "its top or base is attached", and nothing in `elements`
+
+  - given: (version 2) two curtain walls of one type on one line, one with a grid line or a panel type the other has not
+    expect: nothing in `elements`, and the pair said the same way as the door
+
+  - given: >
+      (version 2) two leaves side by side, both drawn on one line - one with
+      Location Line at its exterior face, one at its interior face; and two
+      drawn at the exterior face from opposite ends
+    expect: >
+      nothing in `elements`, and "its body stands elsewhere across its line" or
+      "facing another way"
+
+  - given: >
+      (version 2) a symmetric diffuser and its copy turned half round or
+      mirrored, and one with the same height set from another level
+    expect: >
+      not in `elements`. `findings` names the pair and says it may still be a
+      copy to look at
+
+  - given: (version 2) a tolerance of 501 mm, or 99999
+    expect: >
+      refused with a sentence that names 500 mm as the most, and NOTHING
+      checked. 500 mm itself still runs
 
   # VERSION 2 (2026-12-26, row 5b-2342). NOT RUN in Revit.
   - given: (version 2) a round wall drawn as two half circles of the same type
