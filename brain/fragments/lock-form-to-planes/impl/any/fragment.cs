@@ -3,6 +3,10 @@
 //
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16) and does not open one.
 //
+// VERSION 4 (2026-12-26, row 5b-2337, issue #2120) - A LOCK ALREADY THERE IS LEFT
+// AS IT WAS AND SAID. Before, Revit's refusal of a second lock on the same face
+// ended the call, so one new plane could not be added to a locked form.
+//
 // VERSION 3 (2026-12-21, row 5b-2278, issue #2029) - NAMED BY EITHER ID. The
 // element is found by the number Revit's Select by ID and Heron's own reads
 // print, or by its long unique id. Until now only the unique id was read, so a
@@ -36,7 +40,8 @@
 //
 // ALL OR NOTHING, READ BACK. After the locks Revit regenerates, and the form's
 // extent must not have moved - a lock that dragged the form somewhere is a lock
-// on the wrong plane. Any refusal from Revit fails the call and nothing is kept.
+// on the wrong plane. Any refusal from Revit but that of a lock already there
+// (version 4) fails the call and nothing is kept.
 
 var findings = new List<string>();
 var locked = new List<string>();
@@ -235,6 +240,47 @@ else
 if (refused == null)
 {
     var start = target.get_BoundingBox(null);
+    var already = new List<string>();
+
+    // How many locks hold this form to that plane now.
+    Func<ElementId, int> locksBetween = planeId =>
+        new FilteredElementCollector(doc).OfClass(typeof(Dimension)).Cast<Dimension>().Count(d =>
+        {
+            try
+            {
+                if (!d.IsLocked) return false;
+                var ids = d.References.Cast<Reference>().Select(r => r.ElementId).ToList();
+                return ids.Contains(planeId) && ids.Contains(target.Id);
+            }
+            catch (Exception) { return false; }
+        });
+
+    // ---- RUN WITHOUT REVIT: begin (tests/test_lock_form_again.py compiles the
+    // text between these markers, as it is, with no Revit type in it.)
+    // VERSION 4 (row 5b-2337): A LOCK ALREADY THERE IS LEFT, NOT ASKED FOR AGAIN.
+    // Revit refuses a second alignment of the same two, and that one refusal used
+    // to end the call, so a new plane could not be added to a locked form. Every
+    // face on the plane is tried. One Revit refuses is an old lock only when the
+    // form has at least as many locks to that plane as faces refused: a lock names
+    // the form, not always which of two faces side by side it holds, so with fewer
+    // it is a real refusal. `make` gives null when the lock is made, or why not.
+    // Back come the faces locked, those locked before, and the first real refusal
+    // with its words, or -1.
+    Func<int, int, Func<int, string>, Tuple<List<int>, List<int>, int, string>> lockEach = (count, there, make) =>
+    {
+        var made = new List<int>();
+        var not = new List<int>();
+        var words = "";
+        for (var at = 0; at < count; at++)
+        {
+            var why = make(at);
+            if (why == null) { made.Add(at); continue; }
+            if (not.Count == 0) words = why;
+            not.Add(at);
+        }
+        return not.Count <= there ? Tuple.Create(made, not, -1, "") : Tuple.Create(made, new List<int>(), not[0], words);
+    };
+    // ---- RUN WITHOUT REVIT: end
 
     foreach (var p in wantedPlanes)
     {
@@ -243,23 +289,36 @@ if (refused == null)
         // read before it is a face of the form as it was.
         var on = flatFaces().Where(f => axisOf(f.FaceNormal) == p.Item3
                                      && Math.Abs(along(f.Origin, p.Item3) - p.Item4) < exactly).ToList();
-        foreach (var face in on)
+        // Read now: a lock made or refused can leave a face already read behind.
+        var references = on.Select(f => f.Reference).ToList();
+        var places = on.Select(f => along(f.Origin, p.Item3)).ToList();
+        var went = lockEach(on.Count, locksBetween(p.Item1.Id), at =>
         {
+            var one = new SubTransaction(doc);
+            one.Start();
             try
             {
-                var alignment = doc.FamilyCreate.NewAlignment(view, p.Item2, face.Reference);
+                var alignment = doc.FamilyCreate.NewAlignment(view, p.Item2, references[at]);
                 if (!alignment.IsLocked) alignment.IsLocked = true;
+                one.Commit();
+                return null;
             }
             catch (Exception ex)
             {
-                throw new InvalidOperationException("Revit would not lock the form's face at " + axisLetters[p.Item3]
-                    + " " + fineMm(along(face.Origin, p.Item3)) + " mm to \"" + p.Item5 + "\" (" + axisLetters[p.Item3]
-                    + " " + fineMm(p.Item4) + " mm), in " + view.Name + ": " + ex.Message
-                    + " NOTHING from this call was kept.");
+                if (one.HasStarted() && !one.HasEnded()) one.RollBack();
+                return ex.Message;
             }
-            locked.Add("the face at " + axisLetters[p.Item3] + " " + mm(along(face.Origin, p.Item3)) + " mm to \""
+        });
+        if (went.Item3 >= 0)
+            throw new InvalidOperationException("Revit would not lock the form's face at " + axisLetters[p.Item3]
+                + " " + fineMm(places[went.Item3]) + " mm to \"" + p.Item5 + "\" (" + axisLetters[p.Item3]
+                + " " + fineMm(p.Item4) + " mm), in " + view.Name + ": " + went.Item4
+                + " NOTHING from this call was kept.");
+        foreach (var at in went.Item1)
+            locked.Add("the face at " + axisLetters[p.Item3] + " " + mm(places[at]) + " mm to \""
                 + p.Item5 + "\" (in " + view.Name + ")");
-        }
+        foreach (var at in went.Item2)
+            already.Add("the face at " + axisLetters[p.Item3] + " " + mm(places[at]) + " mm to \"" + p.Item5 + "\"");
         doc.Regenerate();
     }
 
@@ -273,7 +332,10 @@ if (refused == null)
                 + " to " + mm(along(start.Max, i)) + " mm before, " + mm(along(end.Min, i)) + " to "
                 + mm(along(end.Max, i)) + " mm after. A lock never moves what it locks. NOTHING from this call was kept.");
 
-    findings.Add("Locked " + locked.Count + " face(s): " + string.Join("; ", locked) + ".");
+    findings.Add(locked.Count > 0 ? "Locked " + locked.Count + " face(s): " + string.Join("; ", locked) + "."
+        : "Every lock asked for was already there - nothing new was made.");
+    if (already.Count > 0)
+        findings.Add("Already locked, left as it was: " + string.Join("; ", already) + ".");
     findings.Add("Locked is not yet PROVED to follow the planes. FLEX_FAMILY changes the sizes, reads the form "
         + "back, and puts them back.");
 }

@@ -33,6 +33,15 @@ positive:
       Revit's Manage > Select by ID shows for the form, not its unique id
     expect: the same locks as by the unique id - the version before refused every number
 
+  # VERSION 4 (5b-2337), 2026-12-26 - NOT RUN IN REVIT.
+  - given: >
+      the first case above, kept; then the SAME call again; then once more with a
+      third plane, one a side of the form lies on, added to `planes`
+    expect: >
+      the second call makes nothing, `locked` empty, and says both locks were
+      already there; the third makes ONE lock, to the third plane, and names the
+      two left as they were. Version 3 failed both calls on Revit's refusal
+
 negative:
   # NAMED BY NUMBER (2026-12-21, issue #2029) - NOT RUN IN REVIT.
   - given: '`form` = 999999999, a number no element of this family has'
