@@ -1332,7 +1332,7 @@ Other ways to ask: *"cut the column with the void family"* · *"uncut these two"
 
 ### Delete elements
 
-**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 7's and is kept as the record. Version 8 changes what the reply says after a refusal - the count of what also went, the active view named, Revit's words made readable, and Revit's rule for a family - so its C# moved. It is DRAFT until those are run in Revit: the active view with other views, and a refused element in a family - issues #2144 and #2149 (D-30).
+**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 7's and is kept as the record. Version 8 changes what the reply says after a refusal - the count of what also went, the active view named, Revit's words made readable, and what may be why in a family - so its C# moved. It is DRAFT until those are run in Revit: the active view with other views, and a refused element in a family - issues #2144 and #2149 (D-30).
 
 **What it does:** delete these elements from the model.
 
