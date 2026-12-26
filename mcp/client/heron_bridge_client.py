@@ -3454,12 +3454,13 @@ def cmd_try_once(name, values=None, session=None, in_document=None):
     if unasked:
         told = ("run ONCE on the live model on %s with NO Keep or Discard box - the owner's "
                 "Ask to Delete switch was off in Revit (D-197) - so NOBODY LOOKED at the "
-                "result in Revit; %s" % (today, "Revit kept it as one undo step" if kept
-                                         else "nothing was kept"))
+                "result in Revit; %s" % (today, "nothing was kept" if not kept
+                                         else "Revit kept it as one undo step"
+                                         if on_undo_list(reply) else "Revit kept it"))
     elif kept:
         told = ("run ONCE on the live model through the Keep or Discard box in Revit "
                 "(D-119) on %s; the modeller saw the result in Revit and pressed Keep, "
-                "and Revit kept it as one undo step" % today)
+                "and Revit kept it%s" % (today, " as one undo step" if on_undo_list(reply) else ""))
     elif answer == "discard":
         told = ("run ONCE on the live model through the Keep or Discard box in Revit "
                 "(D-119) on %s; the modeller pressed Discard" % today)
@@ -3548,8 +3549,13 @@ def cmd_try_once(name, values=None, session=None, in_document=None):
         print("ask for it again with try-once.")
     elif kept and unasked:
         print("NOBODY WAS ASKED: Ask to Delete is off in that Revit, so the run was kept")
-        print("without the Keep or Discard box. Look at it in Revit now - Ctrl+Z takes it")
-        print("back as one step. It is still DRAFT; whether this run counts as its proof's")
+        if on_undo_list(reply):
+            print("without the Keep or Discard box. Look at it in Revit now - Ctrl+Z takes it")
+            print("back as one step.")
+        else:
+            print("without the Keep or Discard box. Look at it in Revit now. The reply does not")
+            print("show anything on Revit's undo list, so do not press Ctrl+Z for it unseen.")
+        print("It is still DRAFT; whether this run counts as its proof's")
         print("positive case is the signer's call. The negative case is its own run:")
         print("  python mcp/client/heron_bridge_client.py validate %s --write --kept ..."
               % name)
@@ -5363,7 +5369,9 @@ def main(argv):
             print("  --write                 run a MODIFY fragment, in a transaction. A")
             print("                          PUBLISH or ADMIN one goes as its own operation,")
             print("                          refused unless its switch is on in Revit")
-            print("  --write --apply         ...and KEEP what it did (one Ctrl+Z undoes it).")
+            print("  --write --apply         ...and KEEP what it did. A change to the model is")
+            print("                          one undo entry; a file, a save or a sync is")
+            print("                          past any Undo.")
             print("                          Whatever its status (D-249); refused only")
             print("                          when its card cannot be read")
             print("  --expect-from <fragment>  consume what THAT fragment left, instead")

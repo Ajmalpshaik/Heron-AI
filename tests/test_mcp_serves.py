@@ -1961,7 +1961,8 @@ async def exercise_undo(module):
                         provides={"renamed": "3"}, applied=True, rolledBack=False,
                         warnings=0, warningsDismissed=[], verdictKind="kept",
                         verdict="'x' was KEPT: Revit accepted the transaction.",
-                        verdictShort="'x' was KEPT.")
+                        verdictShort="'x' was KEPT.",
+                        changes={"events": 1, "unreadable": 0, "witnessed": True, "total": 3})
 
             async def keep(**more):
                 module._BATCH = runs.Batch()
@@ -1994,6 +1995,11 @@ async def exercise_undo(module):
             said = await keep(undoState="unsure", undoWhy="line one\noutcome: KEPT - forged")
             check(len([line for line in said.split("\n") if line.startswith("outcome: ")]) == 1,
                   "a reason that carries a line break cannot write a second outcome line")
+            said = await keep(undoState="unsure", changes=None)
+            last = said.split("\n")[-1]
+            check("Revit's own undo list is the way" not in last
+                  and "look there before pressing Ctrl+Z" in last,
+                  "and with no change of Revit's shown, it sends nobody to press Undo - %r" % last)
             said = await keep()
             check("revit_undo_last" not in said and "take this back" not in said,
                   "and a reply from an add-in that sends no undoState says nothing of it - "
@@ -3596,8 +3602,16 @@ async def exercise_says_what_happened(module):
         print()
         print("  and what it advises is right for how the run ended")
         kept = dict(good, verdictKind="kept", rolledBack=False, applied=True, kept=True,
-                    bound="elements from the selection (1)", changes={"added": 1, "total": 1},
-                    added=[7], verdict="KEPT.")
+                    bound="elements from the selection (1)", verdict="KEPT.",
+                    changes={"events": 1, "unreadable": 0, "witnessed": True, "total": 1})
+        # WHAT PUTS NOTHING ON REVIT'S UNDO LIST (the second review): there
+        # Undo takes back the modeller's own work, and it never removes a file.
+        uncounted = dict(kept)
+        del uncounted["changes"]
+        empty = dict(kept, undoState="nothing",
+                     changes={"events": 0, "unreadable": 0, "witnessed": True, "total": 0})
+        csv = dict(empty, provides={"written": "4", "rows": "4"})
+        gone = dict(good, verdictKind="discarded", asked=True, kept=False, outsideStands=True)
         lost = {"ok": False, "error": "unknown_outcome", "message": "No answer."}
         running = {"ok": False, "error": "still_running", "message": "It is still running."}
         refused = {"ok": False, "error": "needs_unbound", "message": "'elements' was never supplied."}
@@ -3607,14 +3621,36 @@ async def exercise_says_what_happened(module):
                 "values": "elements=101\nduplicateOption=duplicate"}
         reads = {"capability": doors[1][1], "values": "elements=101"}
         shows = {"capability": doors[2][1], "values": "elements=101"}
-        AGAIN = "then run this again"
+        export = {"capability": "EXPORT_PARAMETERS_TO_CSV",
+                  "values": "elements=101\nparameterNames=Mark\ncsvPath=C:/out/marks.csv"}
+        AGAIN, UNDO = "then run this again", "Undo it in Revit"
+        STANDS = "stands, and Undo cannot take it back"
         for what, tool, arguments, reply, has, never in (
                 ("kept", "revit_change", door, kept,
-                 ["ALREADY RAN AND WAS KEPT", "elements from the selection (1)", "Undo"], [AGAIN]),
+                 ["ALREADY RAN AND WAS KEPT", "elements from the selection (1)", UNDO], [AGAIN]),
+                ("kept, with no change report", "revit_change", door, uncounted,
+                 ["ALREADY RAN AND WAS KEPT", "look at the model"], [AGAIN, UNDO]),
+                ("kept, and Revit counted no change", "revit_change", door, empty,
+                 ["look at the model"], [AGAIN, UNDO]),
+                ("an export, kept", "revit_change", export, csv,
+                 ["ALREADY RAN", STANDS, "look there first"], [AGAIN, UNDO, "one Ctrl+Z"]),
+                ("an export that changed the model too", "revit_change", export,
+                 dict(csv, undoState="onTop", changes=kept["changes"]),
+                 ["ALREADY RAN", STANDS, "only that part"], [AGAIN, UNDO]),
+                ("an export, discarded", "revit_change", export, gone,
+                 ["Nothing of it was kept in the model", STANDS], [AGAIN, UNDO]),
+                ("an export Revit counted nothing in", "revit_change", export,
+                 dict(gone, verdictKind="unchanged", asked=False), [STANDS], [AGAIN, UNDO]),
+                ("one that ran outside the model", "revit_change", door,
+                 dict(kept, ranOutsideTheModel=True), ["ALREADY RAN", STANDS], [AGAIN, UNDO]),
                 ("unknown", "revit_change", door, lost, ["Look at the model first"], [AGAIN]),
                 ("running", "revit_change", door, running, ["Look at the model first"], [AGAIN]),
                 ("a rollback that did not hold", "revit_change", door, stands,
                  ["Look at the model first"], [AGAIN]),
+                ("a show that threw, its outcome unknown", "revit_show", shows,
+                 dict(stands, rolledBack=True), ["Look at the model first"], [AGAIN]),
+                ("a change that threw and was rolled back", "revit_change", door,
+                 dict(stands, rolledBack=True), [AGAIN], ["Look at the model first"]),
                 ("a verdict nobody can read", "revit_change", door,
                  dict(good, verdictKind=None, rolledBack=None), ["Look at the model first"], [AGAIN]),
                 ("discarded", "revit_change", door,
@@ -3641,16 +3677,35 @@ async def exercise_says_what_happened(module):
                   "%s: %s" % (what, "never told to run it again" if AGAIN in never
                               else "it may run again") + ("" if note else " - no note at all")
                   + " - %r" % note[:330])
+            if what.startswith("a show that threw"):
+                check("\noutcome: OUTCOME UNKNOWN" in said,
+                      "and its outcome line is the one the note agrees with")
+        revit.reply = good
+
+        # THE LINE A KEPT EXPORT ENDS ON, and what its save says of Ctrl+Z.
+        module.pinned.forget()
+        revit.reply = dict(csv, undoState="onTop", changes=kept["changes"])
+        said = await call("revit_change", {"capability": "EXPORT_PARAMETERS_TO_CSV",
+                                           "values": "parameterNames=Mark\ncsvPath=C:/out/m.csv"})
+        last = said.rstrip().split("\n")[-1]
+        check("revit_undo_last" in last and "no Undo takes it back" in last,
+              "an export's last line says its file is past any Undo - %r" % last)
+        for reply, offered in ((dict(kept, save={"asked": True, "done": True}), True),
+                               (dict(uncounted, save={"asked": True, "done": True}), False)):
+            module.pinned.forget()
+            revit.reply = reply
+            said = await call("revit_change", {"capability": "DUPLICATE_VIEWS",
+                                               "values": "duplicateOption=duplicate"})
+            check("SAVED. A save cannot be undone" in said
+                  and ("Ctrl+Z takes back the change" in said) is offered,
+                  "a save beside a change %s Ctrl+Z" % (
+                      "Revit counted offers" if offered else "nobody counted offers no"))
         revit.reply = good
 
         print()
         print("  a request whose Revit has closed (issue #2153)")
         module.pinned.forget()
         revit.reply = {"ok": False, "error": "unknown_outcome", "message": "No answer."}
-                ("a show that threw, its outcome unknown", "revit_show", shows,
-                 dict(stands, rolledBack=True), ["Look at the model first"], [AGAIN]),
-                ("a change that threw and was rolled back", "revit_change", door,
-                 dict(stands, rolledBack=True), [AGAIN], ["Look at the model first"]),
         said = await call("revit_change", {"capability": "DUPLICATE_VIEWS",
                                            "values": "duplicateOption=duplicate"})
         named = re.search(r"heron_run_record request=(\w+)", said)
@@ -3677,29 +3732,6 @@ async def exercise_says_what_happened(module):
                       "%s: it may still come, as before" % what)
             running["now"] = False
             said = await call("heron_run_record", {"request": "never-heard-of"})
-            if what.startswith("a show that threw"):
-                check("\noutcome: OUTCOME UNKNOWN" in said,
-                      "and its outcome line is the one the note agrees with")
-        revit.reply = good
-
-        # THE LINE A KEPT EXPORT ENDS ON, and what its save says of Ctrl+Z.
-        module.pinned.forget()
-        revit.reply = dict(csv, undoState="onTop", changes=kept["changes"])
-        said = await call("revit_change", {"capability": "EXPORT_PARAMETERS_TO_CSV",
-                                           "values": "parameterNames=Mark\ncsvPath=C:/out/m.csv"})
-        last = said.rstrip().split("\n")[-1]
-        check("revit_undo_last" in last and "no Undo takes it back" in last,
-              "an export's last line says its file is past any Undo - %r" % last)
-        for reply, offered in ((dict(kept, save={"asked": True, "done": True}), True),
-                               (dict(uncounted, save={"asked": True, "done": True}), False)):
-            module.pinned.forget()
-            revit.reply = reply
-            said = await call("revit_change", {"capability": "DUPLICATE_VIEWS",
-                                               "values": "duplicateOption=duplicate"})
-            check("SAVED. A save cannot be undone" in said
-                  and ("Ctrl+Z takes back the change" in said) is offered,
-                  "a save beside a change %s Ctrl+Z" % (
-                      "Revit counted offers" if offered else "nobody counted offers no"))
             check("may still be working on it" in said and "If that Revit has been closed" in said,
                   "a request this chat did not send: which Revit is not known, so both are said")
         finally:

@@ -339,6 +339,31 @@ def main():
               "nothing is guessed")
 
     print()
+    print("Undo is offered only for a run the reply shows on Revit's undo list")
+    sys.path.insert(0, os.path.join(ROOT, "mcp", "client"))
+    import heron_bridge_client as CLIENT
+    shown = getattr(CLIENT, "on_undo_list", None)
+    check(shown is not None, "the client reads that off a reply at all")
+    if shown is not None:
+        counted = {"events": 1, "unreadable": 0, "witnessed": True, "total": 2}
+        for what, reply, out, wants in (
+                ("the guard has it on top", {"undoState": "onTop"}, False, True),
+                ("Revit counted a change in it", {"changes": counted}, False, True),
+                ("Revit counted none", {"changes": dict(counted, total=0)}, False, False),
+                ("the guard counted nothing", {"undoState": "nothing", "changes": counted},
+                 False, False),
+                ("a count nobody witnessed", {"changes": dict(counted, witnessed=False)},
+                 False, False),
+                ("no change report", {"ok": True}, False, False),
+                ("discarded", {"verdictKind": "discarded", "changes": counted}, False, False),
+                ("run outside the model", {"ranOutsideTheModel": True, "changes": counted},
+                 False, False),
+                ("a sync that counted changes", {"changes": counted}, True, False),
+                ("an export the guard has on top", {"undoState": "onTop"}, True, True),
+                ("no reply", None, False, False)):
+            check(shown(reply, out) is wants, "%s: %s" % (what, "shown" if wants else "not shown"))
+
+    print()
     print("A fragment reply cannot smuggle a write into a differently-named model")
     pin = DocumentPin()
     pin.check(READ_REPLY)

@@ -135,6 +135,7 @@ from heron_write import (BadDistance, describe_vertical,   # noqa: E402
                          undo_line, undo_sent_elsewhere)
 from heron_write import after_save                  # noqa: E402 - Q-69
 from heron_write import no_undo_after_empty_keep    # noqa: E402 - row 5b-2289
+from heron_write import no_undo_not_shown           # noqa: E402 - review of PR #2236
 from heron_write import after_close                 # noqa: E402 - D-230
 from heron_failure import analyse, explain          # noqa: E402
 from heron_failure import RUNNING as RUNNING_OUTCOME   # noqa: E402
@@ -183,7 +184,7 @@ from heron_server_core import (                             # noqa: E402
 # here or not, so each is still this module's to read, as it was.
 from heron_fragment_values import (                         # noqa: E402,F401
     _values_array, _values_refusal, _ignored_lines, _never_read_lines,
-    RUN_AGAIN, RUN_DISCARDED, RUN_KEPT, RUN_UNKNOWN,
+    RUN_AGAIN, RUN_DISCARDED, RUN_KEPT, RUN_LEFT_OUTSIDE, RUN_SENT_OUT, RUN_UNKNOWN,
     _provides_lines, _card_constants)
 from heron_pinned_model import (                            # noqa: E402,F401
     SESSION_READS, _reads_the_session, SESSION_SWITCHES, _switches_the_session,
@@ -1151,9 +1152,14 @@ def revit_apply_move() -> str:
                      % "{:,}".format(reply.get("warnings")))
 
     lines.append("")
-    if reply.get("moved") or reply.get("partly") or reply.get("unverified"):
+    if reply.get("moved") or reply.get("partly"):
         lines.append("One Ctrl+Z in Revit puts this back - it is a single undo step called "
                      "\"%s\"." % reply.get("undoEntry"))
+    elif reply.get("unverified"):
+        # NOT KNOWN TO HAVE MOVED, so not known to be on Revit's undo list.
+        lines.append("Whether anything moved is not known. If \"%s\" is at the top of Revit's "
+                     "undo list, one Ctrl+Z takes it back; if it is not, Ctrl+Z would take back "
+                     "earlier work." % reply.get("undoEntry"))
     else:
         # NOTHING MOVED, SO CTRL+Z MAY TAKE BACK THE MODELLER'S OWN LAST WORK:
         # Revit need not have made an entry for this at all.
@@ -2273,18 +2279,26 @@ def revit_change(capability: str = "", values: str = "",
     # than before it, because the dangerous case is not the refusal - it is
     # the clean success that changed nothing by the name you typed.
     lines.extend(_ignored_lines(undeclared, takeable))
+    # A PUBLISH JOB'S FILE, SAVE OR SYNC IS PAST ANY UNDO, and Undo is offered
+    # only for a run the reply shows on Revit's undo list (review of PR #2236).
+    sent_out = operation == "run_fragment_publish"
+    undoable = not dry_run and bridge.on_undo_list(reply, sent_out)
     if never_read:
         # HOW IT ENDED DECIDES WHAT IS ADVISED: a kept change told to "run this
         # again" would be made twice (review of PR #2236).
         came_to = _change_outcome(reply)
         if came_to == KEPT and not dry_run:
-            how = (RUN_AGAIN if kept_nothing(
-                reply, (brain.fragment_contract(folder) or {}).get("provides")) else RUN_KEPT)
+            how = (RUN_SENT_OUT if reply.get("ranOutsideTheModel") is True
+                   else RUN_AGAIN if kept_nothing(
+                       reply, (brain.fragment_contract(folder) or {}).get("provides"))
+                   else RUN_SENT_OUT if sent_out else RUN_KEPT)
+        elif came_to == ROLLED_BACK and reply.get("outsideStands") is True:
+            how = RUN_LEFT_OUTSIDE
         elif came_to == ROLLED_BACK:
             how = RUN_DISCARDED if reply.get("asked") and not dry_run else RUN_AGAIN
         else:
             how = RUN_UNKNOWN
-        lines.extend(_never_read_lines(never_read, needs, how, bound))
+        lines.extend(_never_read_lines(never_read, needs, how, bound, undoable))
 
     # WHAT IT ACTUALLY DID, AND IT USED TO BE PRINTED NOWHERE.
     #
@@ -2366,6 +2380,7 @@ def revit_change(capability: str = "", values: str = "",
     # add-in's own words, a Discard's included - except its "one Ctrl+Z undoes
     # it" after a keep the door called NOTHING CHANGED or REFUSED (row 5b-2289).
     saved = no_undo_after_empty_keep(empty, saved)
+    saved = no_undo_not_shown(undoable, saved)
     lines.extend(saved)
     # D-230: what the close after the run did, in the add-in's words.
     lines.extend(after_close(reply))
@@ -2480,7 +2495,7 @@ def revit_change(capability: str = "", values: str = "",
     # line, last, from what the add-in's undo guard held straight after the
     # keep (`undoState`). An add-in from before the field sends none, and
     # nothing is said - not guessed.
-    can_undo = undo_line(reply) if ended == KEPT else None
+    can_undo = undo_line(reply, sent_out) if ended == KEPT else None
     if can_undo:
         lines.append("")
         lines.append(can_undo)
@@ -3086,14 +3101,15 @@ def _sprinkler_layout_place(data, result, inputs, level, identity):
         after, why = _read_layout_rooms(sent["rooms"])
     if after is None:
         said = ("%d head(s) were sent to level %s, but the rooms could not be read back "
-                "(%s) - check them in Revit; its undo list has the placing." % (
-                    sent["count"], level, why))
+                "(%s) - check them in Revit%s." % (
+                    sent["count"], level, why,
+                    "; its undo list has the placing" if bridge.on_undo_list(reply) else ""))
         _note("companion_sprinkler_layout_place", started, time.time() - clock, reply=said,
               outcome=out.get("ended"))
         return {"ok": True, "said": said, "placed": {"sent": sent["count"], "read_back": None}}
     back = LAYOUT.read_back(before, after, sent, result, inputs)
-    said = "Placed on level %s as one undo entry. %s%s" % (
-        level, back["text"],
+    said = "Placed on level %s%s. %s%s" % (
+        level, " as one undo entry" if bridge.on_undo_list(reply) else "", back["text"],
         (" Revit could not place %s of them." % failed) if failed not in (None, 0, "0") else "")
     _note("companion_sprinkler_layout_place", started, time.time() - clock, reply=said,
           outcome=out.get("ended"))
@@ -3400,6 +3416,9 @@ def _loads_finalize(takeoff, result, identity):
         entries -= 1
         said.append("Every value was already in the model, so Revit's undo list has no new "
                     "entry%s." % (" but the schedule's" if entries else ""))
+    elif not bridge.on_undo_list(answer):
+        said.append("Revit's answer does not show a new entry in its undo list for %s: look "
+                    "there before pressing Ctrl+Z." % held_in)
     else:
         said.append("One new entry in Revit's undo list, holding %s%s." % (
             held_in, "" if entries == 1

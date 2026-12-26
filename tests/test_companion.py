@@ -1574,6 +1574,9 @@ def test_switched_off_parts():
     for name in ("selection", "changes", "paint"):
         check('id="%s"' % name not in shown and 'id="%s"' % name in kept,
               "the '%s' section is off the page, and kept in a template that shows nothing" % name)
+    check("press Ctrl+Z once in Revit" not in js
+          and js.count("TAKE_IT_BACK") == 3 and "look at the top of Revit's undo list first" in js,
+          "'applied' sends nobody to press Ctrl+Z unseen: the page is not told an entry was made")
     check("const SHOW_SELECTION = false;" in js and "const SHOW_CHANGES = false;" in js,
           "the page's two switches are off")
     check("function showSelection(" in js and "function paint(" in js

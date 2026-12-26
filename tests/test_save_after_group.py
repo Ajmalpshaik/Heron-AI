@@ -533,6 +533,23 @@ def server_section():
     for word in (None, "KEPT", "ROLLED BACK"):
         check(fix(word, list(nothing)) == nothing,
               "any other word (%s) leaves the add-in's lines exactly as they came" % word)
+    # AND NONE FOR A RUN THE REPLY DOES NOT SHOW ON REVIT'S UNDO LIST - no change
+    # report, or an export, a save or a sync (the second review of PR #2236).
+    hide = getattr(WRITE, "no_undo_not_shown", None)
+    check(hide is not None, "heron_write has no_undo_not_shown at all")
+    if hide is not None:
+        theirs = [was for was, _now in WRITE.NOT_SHOWN_TO_UNDO]
+        check(all(was in save_source for was in theirs),
+              "each of the add-in's sentences it changes is in RevitFragmentSave.cs, word for word")
+        lines = ["SAVED. " + kept_sentence, "Ctrl+Z takes back the change, never the save, and x",
+                 "SAVED AS y: Ctrl+Z takes back the change, never the save."]
+        check(hide(True, list(lines)) == lines, "a run shown there keeps the add-in's words")
+        text = "\n".join(hide(False, list(lines)))
+        check("one Ctrl+Z" not in text and "takes back" not in text and "SAVED AS y." in text,
+              "one not shown there is offered no Ctrl+Z - %r" % text)
+    shown_at = at(body, "no_undo_not_shown(undoable, saved)")
+    check(at(body, "no_undo_after_empty_keep(empty, saved)") < shown_at
+          < at(body, "lines.extend(saved)"), "revit_change asks it before the save is printed")
     fixed_at = at(body, "no_undo_after_empty_keep(empty, saved)")
     printed_at = at(body, "lines.extend(saved)")
     empty_at = at(body, "empty = kept_nothing(")
