@@ -736,6 +736,9 @@ namespace Heron.StackGuard.TestHost
             Check(CountLines(HeronStackGuard.Apply(lines)) == CountLines(lines)
                   && HeronStackGuard.Apply(lines).EndsWith("\nvar d = 2;", StringComparison.Ordinal),
                   "and the check moves no line");
+            string drift;
+            AddedBraces(lines, HeronStackGuard.Apply(lines), new CSharpParseOptions(kind: SourceCodeKind.Script), out drift);
+            Check(drift == null, "and adds nothing but itself, so a library tool may make the call - " + drift);
         }
 
         private static string Asked(string code)
@@ -1129,10 +1132,15 @@ namespace Heron.StackGuard.TestHost
                 TokenList(ClockStatement, options),
                 TokenList(RefusalMark, options),
             };
+            // The check on a ribbon command's name opens a bracket, closed
+            // after the name (issue #2254).
+            var checks = TokenList(HeronOwnButtons.CheckedName, options);
+            var closers = 0;
 
             var kept = new List<string>();
             for (var j = 0; j < after.Count;)
             {
+                if (Matches(after, j, checks)) { j += checks.Count; closers++; continue; }
                 var run = injected.FirstOrDefault(seq => seq.Count > 0 && Matches(after, j, seq));
                 if (run != null) { j += run.Count; continue; }
                 kept.Add(after[j]);
@@ -1145,6 +1153,7 @@ namespace Heron.StackGuard.TestHost
             {
                 if (i < before.Count && token == before[i]) { i++; continue; }
                 if (token == "{" || token == "}") { braces++; continue; }
+                if (token == ")" && closers > 0) { closers--; continue; }
                 drift = "'" + token + "' where the original has '"
                       + (i < before.Count ? before[i] : "(end)") + "'";
                 return braces;

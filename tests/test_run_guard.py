@@ -308,8 +308,10 @@ def executor():
                     r"if \(presses != null\) return presses;", read(EXECUTOR) or "") is not None,
           "and so is one whose setup step would")
     refusal = block(strip(read(GUARD) or ""), "static string PressesHeron(")
-    check("HeronOwnButtons.PressesHeron(code," in refusal
-          and "HeronScriptHost.Guard(HeronFragmentSymbols.Prepend(text))" in refusal and "_policy" not in refusal
+    guarded = block(strip(read(GUARD) or ""), "static string Guarded(")
+    check("HeronOwnButtons.PressesHeron(code, Guarded)" in refusal
+          and "return HeronScriptHost.Guard(HeronFragmentSymbols.Prepend(code));" in guarded
+          and "catch (Exception) { return code; }" in guarded and "_policy" not in refusal
           and "Risk" not in refusal and "StandsAside" not in refusal,
           "whatever the job's level, and with no guard armed as well")
 
