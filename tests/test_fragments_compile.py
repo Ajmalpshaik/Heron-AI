@@ -187,6 +187,21 @@ def main():
                   % (len(declared), len(tool.USINGS)))
             check(all(("using %s;" % u) in text for u in tool.USINGS),
                   "and each one of them by name")
+            # ROW 5b-2352: a part only some APIs have is asked of the compiler,
+            # never assumed from the year.
+            parts = getattr(tool, "USINGS_WHERE_THERE", [])
+            asked = getattr(tool, "not_there", lambda out, names: None)
+            check(len(parts) == 2 and not any(p in text for p in parts),
+                  "a part only some APIs have is left out unless it was found")
+            check(bool(parts) and "using %s;\n" % parts[0]
+                  in tool.harness(found[0], parts[:1])[0],
+                  "and is imported when it was")
+            said = ("C:/x/Probe_1.cs(1,24): error CS0234: The type or namespace name "
+                    "'B' does not exist in the namespace 'A' (are you missing ...)")
+            check(asked(said, ["A.A", "A.B"]) == ["A.B"],
+                  "a part the compiler cannot find is the only one left out")
+            check(asked("error NU1301: Unable to load the service index", ["A.A"]) == [],
+                  "and a build that failed for another reason takes nothing out")
             check(SNIPPET.strip() in text, "the snippet is in there whole")
             check("FRG_TEST_001" in safe,
                   "the wrapper carries the id, so an error in it can be "

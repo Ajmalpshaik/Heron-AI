@@ -215,6 +215,7 @@ namespace Heron.StackGuard.TestHost
             Console.WriteLine();
 
             References();
+            Imports();
             Console.WriteLine();
 
             // The guard must actually be reached by the library as it stands.
@@ -497,6 +498,50 @@ namespace Heron.StackGuard.TestHost
                   "and unguarded it compiles without it, so it is the clock's check that needs "
                   + "the entry - got " + string.Join(" | ", unguarded));
             Console.WriteLine("  " + Outcome(unguarded) + "  the same unguarded, without it");
+        }
+
+        // ------------------------------------------------------------------
+        // The imports a script is compiled with (row 5b-2352). This host's own
+        // assembly stands in for the Revit API: it has public types in one
+        // namespace and none in another, as an API without an update has.
+        // ------------------------------------------------------------------
+
+        private static void Imports()
+        {
+            Console.WriteLine("The imports, asked of the assembly that is loaded");
+            var api = typeof(Program).Assembly;
+            var always = new[] { "System", "System.Linq" };
+            const string there = "Heron.StandIn.Present", hidden = "Heron.StandIn.OnlyInternal",
+                         missing = "Heron.StandIn.NotThere";
+            var asked = new[] { there, hidden, missing };
+
+            var given = HeronNamespaces.With(always, asked, api);
+            Check(given.SequenceEqual(new[] { "System", "System.Linq", there }),
+                  "a part with a public type is imported, one without is left out - got "
+                  + string.Join(", ", given));
+            Check(HeronNamespaces.With(always, asked, null).SequenceEqual(always),
+                  "with no assembly to ask, what is always there is still imported");
+
+            const string ordinary = "int three = new[] { 1, 2, 3 }.Count();";
+            var references = HeronFragmentReferences.With();
+            Check(CompiledWith(ordinary, references, given).Count == 0,
+                  "an ordinary tool compiles on an API without that part - got "
+                  + string.Join(" | ", CompiledWith(ordinary, references, given)));
+            Check(CompiledWith("var part = new PartOfTheApi();", references, given).Count == 0,
+                  "and a tool that names a part that is there compiles");
+            var broken = CompiledWith(ordinary, references, always.Concat(asked).ToArray());
+            Check(broken.Any(e => e.Contains("CS0234") || e.Contains("CS0246")),
+                  "imported all the same, the missing part fails that ordinary tool - got "
+                  + string.Join(" | ", broken));
+            Console.WriteLine("  " + Outcome(broken) + "  the same tool, with a part imported that is not there");
+        }
+
+        private static List<string> CompiledWith(string code, Assembly[] references, string[] imports)
+        {
+            var errors = new List<string>();
+            HeronScriptEngine.Compile(code, HeronScriptEngine.Options(references, imports),
+                                      typeof(StandInGlobals), errors);
+            return errors;
         }
 
         private static List<string> CompiledAsTheAddIn(string code, Assembly[] references)
@@ -895,4 +940,15 @@ namespace Heron.StackGuard.TestHost
     public sealed class StandInGlobals
     {
     }
+}
+
+// Two parts of a stand-in API, for Imports above.
+namespace Heron.StandIn.Present
+{
+    public sealed class PartOfTheApi { }
+}
+
+namespace Heron.StandIn.OnlyInternal
+{
+    internal sealed class NotPublic { }
 }

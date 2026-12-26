@@ -17,10 +17,11 @@ namespace Heron.Revit.Addin
     /// Phases and design options. HERON-REVIT-PHS-032, whose row says the
     /// whole thing: they "change what <em>all ducts</em> even means".
     ///
-    /// ============================ NEVER RUN ============================
-    /// Written on a machine with no Revit. It COMPILES on 2020 through 2027
-    /// and that is the whole of what is known about it. NEEDS-CHECKING group
-    /// L is where it stops being a claim.
+    /// ========================== RUN, IN PART ===========================
+    /// Ran in Revit on 2026-10-25, against two models of two phases each and
+    /// no design option (brain/agent-proofs/HERON-REVIT-PHS-032.yaml). A model
+    /// with design options is still owed. This banner said NEVER RUN until
+    /// 2026-12-26.
     /// ===================================================================
     ///
     /// WHY A MODELLER CARES, IN ONE SENTENCE
@@ -38,8 +39,8 @@ namespace Heron.Revit.Addin
     /// --------------------------------------------------------------
     /// The obvious sentence to write here is how a FilteredElementCollector
     /// treats elements in a non-primary option. That sentence is not
-    /// written, because this code has never run against Revit and the
-    /// compiler cannot check a claim about behaviour - only about names.
+    /// written, because no model with design options has been put to it, and
+    /// the compiler cannot check a claim about behaviour - only about names.
     /// D-05 is the same lesson one level down: `ElementId.IntegerValue`
     /// compiled on five releases and was written down as true of eight.
     ///
@@ -177,8 +178,7 @@ namespace Heron.Revit.Addin
                       + "all. Whether a count you were given elsewhere "
                       + "included any particular group is a question about "
                       + "THAT count - compare it with these and you can "
-                      + "see. Nothing here asserts how a collector behaves, "
-                      + "because this code has never run against Revit."));
+                      + "see."));
         }
 
         private static void Add(Dictionary<string, int> into, string key)

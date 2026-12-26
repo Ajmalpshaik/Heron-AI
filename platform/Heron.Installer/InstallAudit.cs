@@ -9,6 +9,7 @@ using System;
 using System.Globalization;
 using System.IO;
 using System.Text;
+using Heron.Core;
 
 namespace Heron.Installer
 {
@@ -20,7 +21,11 @@ namespace Heron.Installer
     /// adds one plain line (install, remove or update, the version, the date)
     /// to the audit log file by its path, still without Heron.Core." This
     /// assembly cannot reference Heron.Core - its .csproj says why - so it
-    /// does not call HeronAudit. It writes the same SHAPE HeronAudit writes,
+    /// does not call HeronAudit. What it does share is HeronAppend.cs, linked
+    /// here BY SOURCE because it names nothing of Heron's or Revit's: a Revit
+    /// may be writing the same file at that moment, and two writers take turns
+    /// only when both wait on the one lock (row 5b-2346).
+    /// It writes the same SHAPE HeronAudit writes,
     /// one JSON object a line, so every reader of the log reads these too:
     /// "at", "workflow" (empty - the installer mints no workflow id, as the
     /// brain's own lines leave it empty), "op", "ok", then the product, its
@@ -123,11 +128,11 @@ namespace Heron.Installer
             try
             {
                 Directory.CreateDirectory(_folder);
-                using (var stream = new FileStream(file, FileMode.Append, FileAccess.Write, FileShare.ReadWrite))
-                {
-                    var bytes = new UTF8Encoding(false).GetBytes(lines.ToString());
-                    stream.Write(bytes, 0, bytes.Length);
-                }
+                // HeronAppend ends what it writes with a new line of its own.
+                if (!HeronAppend.Line(file, lines.ToString().TrimEnd('\n')))
+                    report.AuditNote = Lost(report.Results.Count,
+                        file + " could not be written - another program is holding it, " +
+                        "or this user may not write to it");
             }
             catch (IOException e) { report.AuditNote = Lost(report.Results.Count, "writing " + file + " failed: " + e.Message); }
             catch (UnauthorizedAccessException) { report.AuditNote = Lost(report.Results.Count, "this user may not write to " + file); }

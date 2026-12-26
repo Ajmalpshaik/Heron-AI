@@ -55,13 +55,23 @@ def gate_namespaces():
     return re.findall(r'"([^"]+)"', block.group(1))
 
 
-def executor_namespaces():
-    """The list the in-process executor hands to Roslyn."""
+def gate_where_there():
+    """What the gate imports only where the API has it."""
+    text = io.open(GATE, encoding="utf-8").read()
+    block = re.search(r"^USINGS_WHERE_THERE\s*=\s*\[(.*?)^\]", text, re.S | re.M)
+    return re.findall(r'"([^"]+)"', block.group(1)) if block else []
+
+
+def executor_list(name):
+    """One of the executor's lists, or None."""
     text = io.open(EXECUTOR, encoding="utf-8").read()
-    block = re.search(r"Namespaces\s*=\s*\{(.*?)\};", text, re.S)
-    if not block:
-        return None
-    return re.findall(r'"([^"]+)"', block.group(1))
+    block = re.search(r"\b%s\s*=\s*\{(.*?)\};" % name, text, re.S)
+    return re.findall(r'"([^"]+)"', block.group(1)) if block else None
+
+
+def executor_namespaces():
+    """The list the in-process executor hands to Roslyn on every release."""
+    return executor_list("Always")
 
 
 def run():
@@ -109,6 +119,30 @@ def run():
             failures.append(
                 "same namespaces, different order. Not a fault, but the two "
                 "lists are meant to diff cleanly - reorder one to match")
+
+    # THE PARTS ONLY SOME APIS HAVE (row 5b-2352). An import that names nothing
+    # fails every fragment, and a year does not say whether a part is there - so
+    # both sides hold the same names, and both ask the API itself.
+    gated, theirs = gate_where_there(), executor_list("WhereThere") or []
+    if gated != theirs:
+        failures.append(
+            "the names imported only where the API has them differ: the gate has "
+            "%r, the executor has %r" % (gated, theirs))
+    # By their last word - the vendor's own namespace is not typed outside
+    # revit/ (tools/check-structure.py).
+    if [n.rsplit(".", 1)[-1] for n in theirs] != ["Fabrication", "ExternalData"]:
+        failures.append("the fabrication and coordination-model parts are not "
+                        "imported where the API has them")
+    text = io.open(EXECUTOR, encoding="utf-8").read()
+    if "#if" in text or not re.search(
+            r"Namespaces\s*=\s*HeronNamespaces\.With\(Always, WhereThere, "
+            r"typeof\([\w.]+\.Document\)\.Assembly\);", text):
+        failures.append("the executor does not ask the loaded API which parts it "
+                        "has - a year is not proof")
+    elif text.index("Namespaces =") \
+            < text.index("WhereThere ="):
+        failures.append("Namespaces is set before the lists it reads: static "
+                        "fields are set in the order they are written")
 
     print("Fragment imports - gate against executor")
     if gate:
