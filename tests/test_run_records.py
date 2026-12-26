@@ -969,6 +969,22 @@ def outlasted_wait(runs):
     check("job.HasCallerGone" in body,
           "the add-in writes a record for a job that ended after its caller stopped "
           "waiting, element list or not")
+    # ISSUE #2204: a delete a Revit box stopped left no record, and its reply
+    # named no run.
+    call = " ".join(cs[cs.find("response = RunRecord("):].split(";", 1)[0].split())
+    check("(job.HasCallerGone || stopped)" in body
+          and "dialogs != null && dialogs.Refused && HeronOperationRegistry.Writes(op)" in call,
+          "and for a change a Revit box stopped - only a change, so a read stopped the same way "
+          "fills no folder")
+    boxed = {"fragment": "delete-elements", "elements": [], "reply": {
+        "ok": False, "error": "dialog_refused", "message": "'delete-elements' stopped. The whole job was "
+        "rolled back, so the model is exactly as it was.", "rolledBack": True, "rollbackReported": True,
+        "dialogsAnswered": 1, "dialogs": [{"id": "Dialog_Example", "kind": "dialog", "message": "",
+                                           "answer": "Cancel", "stoppedTheJob": True}]}}
+    kept = runs.page(boxed, "wf-9", 0, 5)
+    check("Dialog_Example" in kept and "rolled back" in kept,
+          "and heron_run_record reads such a record: which box came up and what the rollback check "
+          "found")
 
 
 def main():

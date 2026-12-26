@@ -457,7 +457,7 @@ def ahead():
           "preview says so - and a run made again after Delete is always compared with what was shown "
           "(row 5b-2354)")
     check("mayNotUndo" in NOTE_SUITE.body_of(gate_code, "private static string WithDeleteUnasked(")
-          and "DeleteNote(shown, mayNotUndo)" in gate_code,
+          and "DeleteNote(shown, mayNotUndo, comparedAfter)" in gate_code,
           "neither the box nor the reply promises Ctrl+Z for them (row 5b-2354)")
     settled_gate = NOTE_SUITE.body_of(gate_code, "private static string DeleteGate(")
     settled_at = settled_gate.find("if (confirmed.Settled)")

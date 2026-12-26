@@ -147,7 +147,11 @@ def section_3():
     check("Nothing was deleted. Remove a link yourself in Manage Links." in links,
           "refused before: nothing deleted, and where to remove it")
     check("OS13" in links and "5b-1904" in links, "and the check that lifts it is named")
-    check("open Manage Links and check it is still" in links,
+    # The words after the run are HeronDeleteQuestion.LinkDeleted's, run by
+    # tests/Heron.KeepQuestion.TestHost - "rolled back" only when it held.
+    check("HeronDeleteQuestion.LinkDeleted(" in links and "after.Held" in links,
+          "refused after: told whether the rollback held")
+    check("open Manage Links and check it is still" in read("HeronDeleteQuestion.cs"),
           "rolled back after: the modeller is told to look")
     dispatcher = read("RevitDispatcher.cs")
     check('case "link_delete_refused":' in dispatcher

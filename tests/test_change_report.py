@@ -127,7 +127,7 @@ def wiring():
     check("Elements = described == null ? null : described.ElementsField();" in run,
           "the full element list is left for the dispatcher's record")
     # The argument after `described` is row 5b-1594's outsideTheGroup (2026-11-20).
-    check(re.search(r"WithVerdict\([^;]*,\s*described\s*(,\s*\w+\s*)?\)", run) is not None,
+    check(re.search(r"WithVerdict\([^;]*,\s*described\s*(,\s*\w+\s*)*\)", run) is not None,
           "and the verdict is handed what changed")
 
     print("\n2. one collector: the handler counts a commit of the target, and reads nothing heavy")
@@ -182,7 +182,8 @@ def wiring():
     print("\n4. the dispatcher writes the record and links it to the audit line")
     told = "\n".join(line for line in (NOTE.read(DISPATCHER) or "").splitlines()
                      if not line.lstrip().startswith("//"))
-    check(re.search(r"response\s*=\s*RunRecord\(job,\s*op,\s*response,\s*RevitFragment\.TakeElements\(\)\)",
+    check(re.search(r"response\s*=\s*RunRecord\(job,\s*op,\s*response,\s*RevitFragment\.TakeElements\(\),\s*"
+                    r"dialogs != null && dialogs\.Refused\s*&& HeronOperationRegistry\.Writes\(op\)\);",
                     told) is not None,
           "every finished job hands its reply and the element list to RunRecord")
     record = NOTE.body_of(NOTE.code_only(NOTE.read(DISPATCHER) or ""), "string RunRecord(")
@@ -274,8 +275,48 @@ def rule():
     return 0
 
 
+def names():
+    """
+    ISSUES #2175 AND #2031: "23 deleted" named nothing. What each one WAS is
+    read before the run; the sentence is the host's to prove (its section 5).
+    """
+    print("\nWhat a deleted element was is read before the change (issues #2175, #2031)")
+    run = NOTE.code_only(NOTE.read(os.path.join(ADDIN, "RevitFragment.cs")) or "")
+    trial = NOTE.code_only(NOTE.read(os.path.join(ADDIN, "RevitFragmentTrial.cs")) or "")
+    before = run.find("NamesBefore(target,")
+    group = run.find("new TransactionGroup(target, label)")
+    check(0 < before < group and "changed.WasBefore = namesBefore;" in run,
+          "read before the group starts, and handed to the listener")
+    reader = NOTE.body_of(trial, "Was> NamesBefore(")
+    check(reader.count("clock.ElapsedMilliseconds > most) return names;") == 3
+          and "var most = deletes ? NamesBudget : NamesBudgetNoDelete;" in reader
+          and re.search(r"const int NamesBudget = 300;", trial) is not None
+          and re.search(r"const int NamesBudgetNoDelete = 50;", trial) is not None,
+          "never for longer than 0.3 seconds before a job that deletes, or 0.05 before any other")
+    stop = reader.find("if (!deletes) return names;")
+    check(0 <= stop < reader.find("new FilteredElementCollector(doc)")
+          and 'request.IndexOf("Delete(", StringComparison.Ordinal) >= 0'
+          in (NOTE.read(os.path.join(ADDIN, "RevitFragment.cs")) or ""),
+          "the whole model is looked through only for a job whose script deletes")
+    check(0 <= reader.find("WhereElementIsElementType()") < reader.find("WhereElementIsNotElementType()"),
+          "and its types and families are read before the rest, so a purge can be named")
+    kinds = NOTE.body_of(trial, "static bool CarriesTheModel(")
+    check(reader.find("if (CarriesTheModel(given)) continue;") < reader.find("GetDependentElements(null)")
+          and all("given is " + one in kinds for one in ("Level", "View", "ElementType", "Family")),
+          "one whose dependents can be most of the model is not asked for them: no clock can stop that call")
+    add = NOTE.body_of(trial, "static void AddName(")
+    check("RevitDispatcher.Clean(ListedAs(doc, id))" in add and "RevitDispatcher.Clean(NameOf(doc, id))" in add,
+          "a name in the model is data: it is made one short line before it is put in a sentence")
+    check(0 <= reader.find("GetDependentElements(null)") < reader.find("new FilteredElementCollector(doc)"),
+          "what the tool was given, and what hangs on it, before the rest of the model")
+    check("described.DeletedSays()" in run and 'Json.Str("deletedNamed", went)'
+          in (NOTE.read(os.path.join(ADDIN, "RevitFragmentDelete.cs")) or ""),
+          "and the reply says it, in the sentence about the delete and on its own")
+
+
 def main():
     wiring()
+    names()
     host = rule()
 
     print()

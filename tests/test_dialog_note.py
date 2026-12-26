@@ -277,6 +277,17 @@ def write_paths():
     refused = executor.find("DialogRefusal(name, null)", reading)
     check(0 < reading < script < refused < executor.find("TransactionGroup(", reading),
           "and so is a READ a declined dialog interrupted")
+    # ROW 5b-2296: what the tool itself had read is kept beside the dialog - on
+    # the paths with nothing to roll back, and never on the one that rolls back.
+    check(executor.count("WithWhatItRead(") == 3
+          and re.search(r"WithWhatItRead\(\s*stoppedRead\b", executor) is not None
+          and re.search(r"WithWhatItRead\(\s*metOutside\.Refusal\(", executor) is not None
+          and "WithWhatItRead(" not in stopped,
+          "a stopped read, or a job outside the model, keeps what the tool had read")
+    kept = FN.body_of(executor, "string WithWhatItRead(")
+    check("HeronDialogNote.WithCardAnswer(refusal," in kept and re.search(r"catch \(Exception ex\)[^}]*return refusal;", kept,
+                                                                        re.S) is not None,
+          "and if that cannot be read, the refusal still goes out as it was")
     refusal = FN.body_of(executor, "string DialogRefusal(")
     check(re.search(r"rolledBack\s*==\s*null\s*\?\s*HeronDialogNote\.Outcome\.ReadOnly", refusal) is not None
           and re.search(r"rolledBack\.Value\s*\?\s*HeronDialogNote\.Outcome\.RolledBack", refusal) is not None,
