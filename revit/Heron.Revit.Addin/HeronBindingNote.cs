@@ -225,6 +225,28 @@ namespace Heron.Revit.Addin
         }
 
         /// <summary>
+        /// Is this the CARD saying a number was not given - `absent: NaN` on a
+        /// double?
+        ///
+        /// A TYPED NaN IS REFUSED AND A CARD'S IS NOT (2026-12-22). A NaN
+        /// arriving from a caller is a calculation that did not work out, and
+        /// every comparison with it is false, so the binder refuses it. A card
+        /// that writes `absent: NaN` means "nobody said", and its C# asks
+        /// double.IsNaN to know. Commit c4eb67e4c read the card's word through
+        /// the caller's refusal, and CREATE_FLOOR, ALIGN_ELEMENTS and four more
+        /// could not run with the value left out.
+        ///
+        /// `declared` is what DeclaredAbsent answered, so it is null for every
+        /// value a caller typed: "NaN" typed is still refused. Only a double,
+        /// and only that spelling - an infinity on a card is refused as before.
+        /// </summary>
+        internal static bool CardSaysNotGiven(string type, string declared)
+        {
+            var wanted = (type ?? "").Trim();
+            return (wanted == "double" || wanted == "Double") && declared == "NaN";
+        }
+
+        /// <summary>
         /// What an element list the MODEL would fill binds to when nothing
         /// fills it - no chain, no selection, no creator's output - or null
         /// to refuse it as needs_unbound, as before.

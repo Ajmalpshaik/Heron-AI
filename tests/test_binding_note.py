@@ -119,6 +119,7 @@ overlap are refused before anything is changed. None of it has run in Revit
 """
 
 import io
+import math
 import os
 import re
 import shutil
@@ -793,6 +794,49 @@ def typed_numbers_are_real(text):
              "%d read(s), unguarded at line(s): %s" % (len(parses), unguarded or "none"))]
 
 
+def cards_own_numbers_bind(text, HF):
+    """2026-12-22: a card's own `absent:` for a number must be one the binder
+    takes. c4eb67e4c refused every NaN, the card's own "not given" included, so
+    CREATE_FLOOR and five more were refused with the value left out. Two halves:
+    the binder asks CardSaysNotGiven BEFORE it converts, and every number card in
+    the library says a real number or exactly NaN."""
+    sys.path.insert(0, os.path.join(ROOT, "mcp", "client"))
+    import heron_bridge_client as BC
+    asked = text.find("HeronBindingNote.CardSaysNotGiven(type, defaulted)")
+    converts = text.find("FromRequest(givenText, type, name, target, selected,")
+    found = [(0 <= asked < converts,
+              "the binder asks CardSaysNotGiven of the card's own default, before converting it")]
+    library = os.path.join(ROOT, "brain", "fragments")
+    read, bad = 0, []
+    for folder in sorted(os.listdir(library)):
+        path = os.path.join(library, folder, "fragment.yaml")
+        try:
+            card = io.open(path, encoding="utf-8").read()
+        except (IOError, OSError):
+            continue
+        if "absent:" not in card:
+            continue
+        for need in BC.fragment_needs(path) or []:
+            if need.get("source") != "request" or need.get("type") not in ("double", "Double"):
+                continue
+            word = HF.need_absent_text(need)
+            if word is None:
+                continue
+            read += 1
+            if word == "NaN":
+                continue
+            try:
+                real = math.isfinite(float(word))
+            except ValueError:
+                real = False
+            if not real:
+                bad.append("%s %s: %s" % (folder, need["name"], word))
+    found.append((read > 0 and not bad,
+                  "every number a card may leave out is one the binder takes - %d read, refused: %s"
+                  % (read, ", ".join(bad) or "none")))
+    return found
+
+
 def main():
     """Hand the fragment's own rule to the host, run the suite, and clear up."""
     block = part_names_block()
@@ -1058,6 +1102,12 @@ def _suite(handed, block):
     for ok_here, said_here in styles:
         print("  %s  %s" % ("ok  " if ok_here else "FAIL", said_here))
     mirrored = mirrored and all(ok_here for ok_here, _ in styles)
+
+    # 2026-12-22: a card's own NaN is "not given", never a typed number.
+    numbers = cards_own_numbers_bind(text, HF)
+    for ok_here, said_here in numbers:
+        print("  %s  %s" % ("ok  " if ok_here else "FAIL", said_here))
+    mirrored = mirrored and all(ok_here for ok_here, _ in numbers)
 
     # Q-111 (a): the card's half - who may say `linked:` at all.
     words = linked_words_checked(HF)

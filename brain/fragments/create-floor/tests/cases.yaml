@@ -20,6 +20,12 @@ positive:
       exactly the floor version 1 made, and the same findings sentence word for
       word
 
+  # VERSION 6, 2026-12-22. FAILS ON VERSION 5 with the add-in of 2026-12-21.
+  - given: VERSION 6. a floor type with heightAboveLevel left out, on Revit 2024
+    expect: >
+      one floor on the level. Version 5 was refused before it ran - "NaN" is
+      not a real number - because its own default was a NaN
+
   - given: the same request on Revit 2020
     expect: >
       the same floor, made through the older call, and the report saying which
