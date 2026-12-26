@@ -296,6 +296,92 @@ def card_case():
         shutil.rmtree(home, ignore_errors=True)
 
 
+def sealed_case():
+    """The switches a modeller asked Heron to remember (D-253): any write to
+    their file is refused, whatever is in it, and looking at it is not."""
+    import heron_guard as GUARD
+    paths = io.open(os.path.join(ROOT, "platform", "Heron.Core",
+                                 "HeronPaths.cs"), encoding="utf-8").read()
+    named = re.search(r'RememberedSwitches.*?Path\.Combine\(Derived, "([^"]+)", "([^"]+)"\)',
+                      paths, re.S)
+    check(named is not None and named.group(2) == GUARD.SEALED_NAME
+          and GUARD.NAMES_SEALED.search("\\Heron\\%s\\x" % named.group(1)) is not None,
+          "the file and folder it guards are the ones HeronPaths gives: %s"
+          % (named.groups() if named else None,))
+
+    name = GUARD.SEALED_NAME
+    there = "C:\\Users\\m\\AppData\\Local\\Heron\\state\\" + name
+    unix = "\"$LOCALAPPDATA/Heron/state/%s\"" % name
+
+    def tool(what, **given):
+        return {"tool_name": what, "tool_input": given}
+
+    refused = [
+        ("Write, whatever the text", tool("Write", file_path=there, content="x")),
+        ("Write in any case, beside it as Heron's own half-made file",
+         tool("Write", file_path=there.upper() + ".0F.TMP", content="")),
+        ("Edit", tool("Edit", file_path=there, old_string="off", new_string="on")),
+        ("MultiEdit", tool("MultiEdit", file_path=there, edits=[
+            {"old_string": "a", "new_string": "b"}])),
+        ("Desktop Commander's write_file", tool("mcp__dc__write_file", path=there, content="x")),
+        ("Desktop Commander's edit_block", tool("mcp__dc__edit_block", file_path=there,
+                                                old_string="a", new_string="b")),
+        ("a shell putting an earlier copy back", tool("Bash", command="cp kept.bin " + unix)),
+        ("a shell writing into it", tool("Bash", command="cat kept.bin > " + unix)),
+        ("a shell that writes after it looked",
+         tool("Bash", command="ls %s && base64 -d x.txt > %s" % (unix, unix))),
+        ("a copy into its folder that never says the file's name",
+         tool("Bash", command="cp heron* ~/AppData/Local/Heron/state/")),
+        ("PowerShell's Copy-Item",
+         tool("PowerShell", command="Copy-Item .\\kept.bin \"$env:LOCALAPPDATA\\Heron\\state\\%s\"" % name)),
+        ("PowerShell's Copy-Item behind a test",
+         tool("PowerShell", command="if (Test-Path '%s') { Copy-Item b '%s' }" % (there, there))),
+        ("PowerShell writing its bytes",
+         tool("PowerShell", command="[IO.File]::WriteAllBytes('%s', $b)" % there)),
+        ("Python opening it to write",
+         tool("Bash", command="python -c \"open(r'%s','wb').write(b'')\"" % there)),
+        ("its name kept in a variable first",
+         tool("Bash", command="f=%s; cp kept.bin $f" % unix)),
+        ("deleting it", tool("Bash", command="rm -f " + unix)),
+        ("find that deletes what it finds",
+         tool("Bash", command="find ~/AppData -name '%s' -delete" % name)),
+        ("start_process doing the same",
+         tool("mcp__dc__start_process", command="cmd /c copy kept.bin \"%s\"" % there, timeout_ms=1000)),
+        ("a running shell given the line",
+         tool("mcp__dc__interact_with_process", pid=1, input="copy /y kept.bin \"%s\"" % there)),
+    ]
+    for what, payload in refused:
+        out, code = run(payload)
+        check(verdict_of(out) == "deny" and code == 0, "REFUSED: %s" % what)
+
+    allowed = [
+        ("looking whether it is there", tool("Bash", command="ls -la " + unix)),
+        ("a test for it", tool("Bash", command="if [ -f \"${LOCALAPPDATA}/Heron/state/%s\" ]; then echo yes; fi" % name)),
+        ("PowerShell's Test-Path, its error thrown away",
+         tool("PowerShell", command="Test-Path \"$env:LOCALAPPDATA\\Heron\\state\\%s\" 2>$null" % name)),
+        ("Get-Item piped on", tool("PowerShell", command="Get-Item '%s' | Select-Object Length" % there)),
+        ("searching the code for its name", tool("Bash", command="grep -rn \"%s\" platform | head" % name)),
+        ("git searching for it", tool("Bash", command="git grep -n %s -- platform" % name)),
+        ("a document or a test that names it, written with the editor",
+         tool("Write", file_path=os.path.join(ROOT, "docs", "x.md"), content="%s is sealed" % name)),
+        ("the class that writes it, edited in the repository",
+         tool("Edit", file_path=os.path.join(ROOT, "platform", "Heron.Core", "HeronSwitchMemory.cs"),
+              old_string="a", new_string="b")),
+        ("this suite's own run", tool("Bash", command="python tests/test_switch_memory.py > out.txt")),
+        ("another folder called state", tool("Bash", command="cp a.txt ./app/state/")),
+    ]
+    for what, payload in allowed:
+        out, _ = run(payload)
+        check(out == "", "allowed: %s" % what)
+
+    out, _ = run(refused[0][1])
+    reason = (json.loads(out)["hookSpecificOutput"]["permissionDecisionReason"]
+              if out else "")
+    check("D-253" in reason and "Heron > AI Bridge > Settings" in reason
+          and "HERON_GUARD" not in reason,
+          "the refusal sends the AI to the modeller and Heron's Settings, and never names the hatch")
+
+
 def cannot_start_case(command, entry, vendor):
     """The guard that cannot START refuses too - a crash inside it already did.
 
@@ -804,6 +890,11 @@ def main():
               "can show whether an AI ever tried")
     finally:
         shutil.rmtree(home, ignore_errors=True)
+
+    print()
+    print("9a. D-253: the file Heron remembers the switches in is Heron's alone to write")
+    print("-" * 70)
+    sealed_case()
 
     print()
     print("10. A worktree inside the checkout is measured from its own top (5b-1611)")

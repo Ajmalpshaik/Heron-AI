@@ -137,12 +137,20 @@ layer 1. A write that adds or changes a card's `proof:` block, or raises its
 edit, is refused; so is a shell command that edits a card and writes either.
 Taking a card down, retiring it and reading it are not. card_check says how.
 
-THE BOUNDARY RULE IS FOR DEVELOPING HERON; THE SWITCH RULE, FOR ANY SESSION HERE
+A FOURTH RULE SINCE 2026-12-26: THE FILE HERON REMEMBERS THE SWITCHES IN
+-----------------------------------------------------------------------
+D-253. A modeller may ask Heron to remember his switches; they are then kept in
+one file, sealed by Windows for him, that only Heron's Settings writes. The seal
+does not stop a program that runs as him, and a chat's shell is one - an earlier
+copy put back would do. So a write to that file is refused by its name, whatever
+is in it, and a command that names it may only look. sealed_check says how.
+
+THE BOUNDARY RULE IS FOR DEVELOPING HERON; THE SWITCH RULES, FOR ANY SESSION HERE
 -------------------------------------------------------------------------------
 Hooks are the HOST's mechanism and D-01 gives the host orchestration. Nothing
 here reaches a Revit model, a fragment, or a user of the add-in. Somebody
 typing "select all ducts" never meets this file - but a Claude Code opened in
-the Heron folder on the modeller's own PC loads it, and the switch rule is for
+the Heron folder on the modeller's own PC loads it, and the switch rules are for
 that session as much as for a developer's.
 """
 
@@ -389,6 +397,83 @@ def switch_check(payload):
     return "allow", ""
 
 
+# THE FOURTH RULE - D-253, beside the second because it is the same promise: the
+# switches are the modeller's to press. HeronPaths.RememberedSwitches gives the
+# folder and the name; tests/test_heron_guard.py section 9a reads that file and
+# fails when these copies drift.
+#
+#   REFUSED  a file tool whose target has that name, whatever the text - there
+#            is no safe side to a file nobody can read;
+#            a command that names it, or its folder, unless every part that does
+#            is a plain look: an unknown verb is refused, not guessed at.
+#   ALLOWED  looking at it, and any file that only MENTIONS it.
+#
+# DELETING IT IS REFUSED TOO, though it turns the memory off and that is the
+# safe side: the modeller's own row in Settings does it, and says so.
+SEALED_NAME = "heron-switches.sealed"
+NAMES_SEALED = re.compile(
+    r"heron-switches(?:\.sealed|\.?[*?])|[\\/]heron[\\/]+state(?![\w-])", re.I)
+_LOOKS = frozenset((
+    "cat type head tail more less ls dir stat file wc grep egrep fgrep rg findstr find "
+    "cmp fc diff sha256sum md5sum test [ [[ echo printf where git "
+    "get-content gc get-item gi get-childitem gci test-path get-filehash select-string sls "
+    "resolve-path write-output write-host").split())
+_GIT_LOOKS = frozenset("grep log show diff status ls-files blame check-ignore".split())
+# Words that stand before a command and are not one.
+_BEFORE = frozenset("if elseif then do else while until not ! time sudo command".split())
+# Taken out before a command is cut into its parts: a variable's braces, and an
+# error stream sent nowhere, are not parts.
+_VARIABLE = re.compile(r"\$\{[\w:]+\}|\$\w+:\w+")
+_NOWHERE = re.compile(r"[0-9&*]?>>?\s*(?:/dev/null|\$null|nul)\b|[0-9]>&[0-9]", re.I)
+_PARTS = re.compile(r"[|;&\n(){}`]")
+
+SEALED_REASON = (
+    "D-253: this would write, copy, move or delete the file in which Heron "
+    "remembers the modeller's own switches (%s). Only Heron writes it, inside "
+    "Revit, when the modeller presses a switch in Heron's Settings (Heron > AI "
+    "Bridge > Settings). So ask the modeller to do it there, and nothing else.\n\n"
+    "Looking at it with a plain reading command is allowed.")
+
+
+def _only_looks(part):
+    """Whether one part of a command, which names the sealed file, only looks."""
+    words = part.replace('"', " ").replace("'", " ").split()
+    while words and words[0].lower() in _BEFORE:
+        words = words[1:]
+    if not words:
+        return False
+    verb = name_of(words[0])
+    verb = verb[:-4] if verb.endswith(".exe") else verb
+    if verb not in _LOOKS or ">" in part:
+        return False
+    rest = [word.lower() for word in words[1:]]
+    if verb == "git":
+        return bool(rest) and rest[0] in _GIT_LOOKS
+    if verb == "find":
+        return not any(word.startswith(("-delete", "-exec", "-ok", "-fprint", "-fls")) for word in rest)
+    return True
+
+
+def sealed_check(payload):
+    """(verdict, reason) for D-253's rule. Allow is ("allow", "")."""
+    tool_input = payload.get("tool_input") or {}
+    if not isinstance(tool_input, dict):
+        return "allow", ""
+
+    target = target_of(tool_input)
+    if target and name_of(target).startswith(SEALED_NAME):
+        return "deny", SEALED_REASON % target
+
+    command = command_of(tool_input)
+    if command and NAMES_SEALED.search(command):
+        plain = _NOWHERE.sub(" ", _VARIABLE.sub("VAR", command))
+        for part in _PARTS.split(plain):
+            if NAMES_SEALED.search(part) and not _only_looks(part):
+                return "deny", SEALED_REASON % "named in this command"
+
+    return "allow", ""
+
+
 # THE THIRD RULE - D-228, the owner's answer on issue #910, 2026-12-03 (row
 # 5b-1155). A card's `heron-status:` line and its `proof:` block say whether a
 # change from it may be kept (D-117), and the add-in never sees them - so a
@@ -556,6 +641,8 @@ def main():
         verdict, reason = check(payload, root)
         if verdict == "allow":
             verdict, reason = switch_check(payload)
+        if verdict == "allow":
+            verdict, reason = sealed_check(payload)
         if verdict == "allow":
             verdict, reason = card_check(payload)
     except Exception as exc:                      # noqa: BLE001 - trap 2
