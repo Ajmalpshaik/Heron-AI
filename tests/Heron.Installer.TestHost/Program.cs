@@ -226,34 +226,33 @@ namespace Heron.Installer.TestHost
             return asked == null ? null : (string)asked.Invoke(builds, new object[] { product });
         }
 
-        /// <summary>Everyone's right to list one folder of this test's own, taken away or given back.</summary>
-        private static bool Permit(string folder, string how)
+        /// <summary>
+        /// FOLDER held open and shared with nobody, so Windows refuses everyone
+        /// else who would list it - an administrator too, whom a denied right
+        /// does not stop: a build server's process opened such a folder all the
+        /// same (2026-12-26). No right is changed, and the hold ends with the
+        /// handle, also when this process does.
+        /// </summary>
+        private static Microsoft.Win32.SafeHandles.SafeFileHandle HoldFolder(string folder)
         {
-            var start = new System.Diagnostics.ProcessStartInfo("icacls")
-            {
-                UseShellExecute = false, CreateNoWindow = true,
-                RedirectStandardOutput = true, RedirectStandardError = true,
-            };
-            start.ArgumentList.Add(folder);
-            start.ArgumentList.Add(how);
-            start.ArgumentList.Add(how == "/deny" ? "*S-1-1-0:(RD)" : "*S-1-1-0");
-            using (var run = System.Diagnostics.Process.Start(start))
-            {
-                run.StandardOutput.ReadToEnd();
-                run.WaitForExit();
-                return run.ExitCode == 0;
-            }
+            const uint read = 0x80000000, openExisting = 3, aFolder = 0x02000000;
+            return CreateFileW(folder, read, 0, IntPtr.Zero, openExisting, aFolder, IntPtr.Zero);
         }
 
+        [System.Runtime.InteropServices.DllImport("kernel32.dll", SetLastError = true,
+            CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
+        private static extern Microsoft.Win32.SafeHandles.SafeFileHandle CreateFileW(
+            string name, uint access, uint share, IntPtr security, uint how, uint flags, IntPtr template);
+
         /// <summary>
-        /// Whether Windows really keeps this account out of FOLDER, asked of
-        /// Windows and not of the code under test. An administrator's elevated
-        /// process, as a build server's is, opens a denied folder all the same.
+        /// Whether Windows really will not list FOLDER, asked of Windows and
+        /// not of the code under test.
         /// </summary>
         private static bool Closed(string folder)
         {
             try { Directory.GetFileSystemEntries(folder); return false; }
             catch (UnauthorizedAccessException) { return true; }
+            catch (IOException) { return true; }
         }
 
         /// <summary>A PC whose build folder Windows will not open.</summary>
@@ -892,33 +891,29 @@ namespace Heron.Installer.TestHost
                       && SaidUnread(release, one) == null,
                       "and a folder that is not there, or was read, is not called unreadable");
 
-                // ONE FOLDER UNDER bin THIS USER MAY NOT LIST - row 5b-2346.
-                // Only Windows is asked: elsewhere the test may run as root,
-                // whom no permission stops.
+                // ONE FOLDER UNDER bin THAT WINDOWS WILL NOT LIST - row 5b-2346.
+                // The lock is Windows' own, so only Windows is asked.
                 if (OperatingSystem.IsWindows())
                 {
                     Lay(sandbox, "Two", "x64", "Release", "2024", "Two.dll");
                     var shut = Path.Combine(sandbox, "revit", "Two", "bin", "x64");
-                    if (Permit(shut, "/deny"))
+                    using (HoldFolder(shut))
                     {
-                        try
-                        {
-                            var denied = new BuildsOnDisk(sandbox, "Release");
-                            if (Closed(shut))
-                                Check(!denied.HasBuild(two, "2024")
-                                      && Names(SaidUnread(denied, two), "Windows said", shut),
-                                      "a build folder Windows will not open is told, by name: "
-                                      + SaidUnread(denied, two));
-                            else
-                                Console.WriteLine("  NOT RUN  a folder Windows will not open: this "
-                                                  + "account opens one it is denied");
-                            Check(denied.HasBuild(one, "2024") && SaidUnread(denied, one) == null,
-                                  "and another product's builds are read as before");
-                        }
-                        finally { Permit(shut, "/remove:d"); }
+                        var denied = new BuildsOnDisk(sandbox, "Release");
+                        if (Closed(shut))
+                            Check(!denied.HasBuild(two, "2024")
+                                  && Names(SaidUnread(denied, two), "Windows said", shut),
+                                  "a build folder Windows will not open is told, by name: "
+                                  + SaidUnread(denied, two));
+                        else
+                            Console.WriteLine("  NOT RUN  a build folder Windows will not open: "
+                                              + "Windows still listed the one this test holds");
+                        Check(denied.HasBuild(one, "2024") && SaidUnread(denied, one) == null,
+                              "and another product's builds are read as before");
                     }
-                    else Console.WriteLine("  NOT RUN  icacls would not close the folder");
+                    Check(!Closed(shut), "and the folder opens again once it is let go");
                 }
+                else Console.WriteLine("  NOT RUN  a build folder Windows will not open: this is not Windows");
             }
             finally
             {
