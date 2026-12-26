@@ -37,6 +37,10 @@
 // listed rather than one picked. Each PLACEMENT of a link is tested, because a
 // file placed twice is two sets of walls in this model.
 //
+// EVERY SERVICE THROUGH AN OPENING IS COUNTED (version 3, row 5b-2342). Version 2
+// stopped at the seventh, so an opening with twelve through it read "7 services
+// share it". Six are named, all are counted, and the rest are given as a number.
+//
 // NESTED LINKS ARE NOT READ, AND THE ANSWER COUNTS THEM - see
 // SELECT_BY_CATEGORY_NAME, which carries the same rule. Only model elements
 // are read from a link, never its views or sheets.
@@ -269,22 +273,19 @@ foreach (var opening in openings)
     }
 
     // What passes through it.
-    var through = new List<string>();
+    var through = new List<string>();   // the first six, by name
+    var throughCount = 0;               // every one of them
     foreach (var pair in services)
     {
         var serviceBox = pair.Value;
         if (serviceBox.Max.X < box.Min.X || serviceBox.Min.X > box.Max.X) continue;
         if (serviceBox.Max.Y < box.Min.Y || serviceBox.Min.Y > box.Max.Y) continue;
         if (serviceBox.Max.Z < box.Min.Z || serviceBox.Min.Z > box.Max.Z) continue;
+        throughCount++;
         if (through.Count < 6)
         {
             through.Add(string.Format("{0} {1}",
                 pair.Key.Category == null ? "service" : pair.Key.Category.Name, pair.Key.Id));
-        }
-        else
-        {
-            through.Add("...");
-            break;
         }
     }
 
@@ -294,17 +295,18 @@ foreach (var opening in openings)
     if (!hosted) status.Add("UNHOSTED - it is not inside anything in the HOST model. If the structure "
         + "is a link, that is expected and this question has not really been asked");
 
-    if (through.Count == 0)
+    if (throughCount == 0)
     {
         stale.Add(opening.Id);
         status.Add("STALE - nothing runs through it any more. Either the run moved and the hole did "
             + "not, or it was never needed");
     }
-    else if (through.Count > 1)
+    else if (throughCount > 1)
     {
         combined.Add(opening.Id);
         status.Add(string.Format("COMBINED - {0} services share it: {1}. Sometimes intended, and worth "
-            + "confirming with the structural engineer", through.Count, string.Join(", ", through)));
+            + "confirming with the structural engineer", throughCount, string.Join(", ", through)
+            + (throughCount > through.Count ? " and " + (throughCount - through.Count) + " more" : "")));
     }
     else
     {
