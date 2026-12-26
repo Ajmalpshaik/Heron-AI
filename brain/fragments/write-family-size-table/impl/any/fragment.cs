@@ -26,6 +26,13 @@
 // this read that one before and after and answered "'X' imported ... 9 row(s)
 // before, 9 after" (measured 2026-09-16, see tests/cases.yaml). It is refused
 // now, before anything is touched.
+//
+// VERSION 3 (2026-12-26, issue #2156) - A COLUMN'S TYPE IS SAID. A column headed
+// ##OTHER## was imported without a word, and a formula looking a plain number up
+// in it was then refused by Revit with no word of the column. Its header is read
+// from the CSV and such columns are named, with the header a number needs. And A
+// REFUSED IMPORT LEAVES NOTHING: a manager made for it is rolled back with it,
+// where version 2 left an empty one behind.
 
 var findings = new List<string>();
 var imported = false;
@@ -36,6 +43,27 @@ var problem = "";
 var notAFamily = false;
 
 var wantedCsv = (csvPath ?? "").Trim();
+
+// ---- RUN WITHOUT REVIT: begin (tests/test_size_table_columns.py compiles the
+// text between these markers, as it is, with no Revit type in it.)
+// The columns of a CSV's first line, each {name, type, unit}. Revit's separators
+// are a comma, a semicolon, a colon and a pipe; the first column has no type.
+Func<string, List<string[]>> headerColumns = line =>
+    System.Text.RegularExpressions.Regex.Matches(line ?? "", @"([^,;:|""#]*)##([^,;:|""#]*)##([^,;:|""#]*)")
+        .Cast<System.Text.RegularExpressions.Match>()
+        .Select(m => new[] { m.Groups[1].Value.Trim(), m.Groups[2].Value.Trim(), m.Groups[3].Value.Trim() }).ToList();
+
+// What to say of the columns no number can be looked up in, or nothing.
+Func<List<string[]>, string> otherSaid = columns =>
+{
+    var other = columns.Where(c => string.Equals(c[1], "OTHER", StringComparison.OrdinalIgnoreCase))
+        .Select(c => c[0]).ToList();
+    if (other.Count == 0) return "";
+    return "Headed ##OTHER##: " + string.Join(", ", other) + ". That is right for a text column. For a number, Revit "
+        + "refuses the size_lookup of a Number parameter in it (seen on Revit 2024): head a plain number \"" + other[0]
+        + "##NUMBER##GENERAL\", a length ##LENGTH##MILLIMETERS, an angle ##ANGLE##DEGREES, and import again.";
+};
+// ---- RUN WITHOUT REVIT: end
 
 if (!doc.IsFamilyDocument)
 {
@@ -77,6 +105,11 @@ else
         catch (Exception) { manager = null; }
     }
 
+    // VERSION 3: the manager made for a first import and the import itself, kept
+    // or rolled back together.
+    var whole = new SubTransaction(doc);
+    if (!nameDiffers) whole.Start();
+
     if (manager == null && !nameDiffers)
     {
         // See the header - a first import is legitimate.
@@ -92,6 +125,16 @@ else
             findings.Add(string.Format("This family has no lookup table and one could not be "
                 + "created: {0}", error.Message));
         }
+    }
+
+    if (manager == null && !nameDiffers)
+    {
+        if (problem.Length == 0)
+        {
+            problem = "This family has no lookup table and Revit made none, with no reason given.";
+            findings.Add(problem);
+        }
+        whole.RollBack();
     }
 
     if (manager != null)
@@ -134,11 +177,14 @@ else
             if (problem.Length == 0) problem = detail;
             else if (detail.Length > 0) problem = problem + " | " + detail;
 
-            findings.Add(string.Format("The import was REFUSED and the table is unchanged: {0}",
-                problem));
+            whole.RollBack();
+            findings.Add(string.Format("The import was REFUSED and {0}: {1}",
+                tableCreated ? "the family still has no lookup table" : "the table is unchanged", problem));
+            tableCreated = false;
         }
         else
         {
+            whole.Commit();
             imported = true;
             try
             {
@@ -152,6 +198,13 @@ else
 
             findings.Add(string.Format("'{0}' imported from {1}: {2} row(s) before, {3} after.",
                 wantedTable, wantedCsv, rowsBefore, rowsAfter));
+
+            try
+            {
+                var other = otherSaid(headerColumns(System.IO.File.ReadLines(wantedCsv).FirstOrDefault()));
+                if (other.Length > 0) findings.Add(other);
+            }
+            catch (Exception) { }
 
             // THE IMPORT REPLACES. A table that shrank is not automatically
             // wrong - it is only wrong if nobody meant it - so it is named
