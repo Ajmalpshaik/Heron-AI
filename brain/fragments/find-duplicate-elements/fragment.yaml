@@ -18,6 +18,14 @@ risk: READ
 # between its ends. A full circle has none, so one stopped the whole check; and
 # the two halves of a ring share that point, so they read as one thing twice. A
 # full circle or ellipse is placed by its centre.
+#
+# AND ONE TYPE AT ONE POINT IS NOT YET ONE THING TWICE. Version 1 asked nothing
+# more, so two pipes crossing at their middles, a long and a short one with the
+# same middle, and the title blocks of two sheets were "duplicates" - in the
+# list people delete from. The line (either way round), size, turn, flips,
+# level, host, phase, design option, view, line style and system are compared
+# now. A pair that differs is said in `findings`; `notCompared` names what Revit
+# would not give. Every pair is asked, not only those with the first in a cell.
 
 purpose: >
   Finds elements of the same type sitting at the same place, and hands back the
@@ -57,12 +65,19 @@ contract:
       # duplicate. The evidence it looked, never a thing it found (D-52).
       role: accounting
       type: IList<ElementId>
+    - name: notCompared
+      # VERSION 2. Elements that share a point with another of their type, and
+      # Revit would not give what tells the two apart - a group's turn, an
+      # extent. Never handed on as extras, and said in `findings` (D-52, D-64).
+      role: accounting
+      type: IList<ElementId>
 
 proof-held: >
-  the proof below is version 1's and is kept as the record. Version 2 places a
-  curve by its own middle, so its C# moved. It is DRAFT until version 1's cases,
-  and the two halves of a ring, are run in Revit on version 2 - FRAGMENT-ISSUES
-  row 5b-2342, issue #2122 (D-30).
+  the proof below is version 1's and is kept as the record. Version 2 compares
+  the thing itself and not its point alone, so its C# moved - and that proof's
+  positive case, 306 tees gathered by a tolerance of 99,999 mm, is one version 2
+  must not repeat. It is DRAFT until the cases are run in Revit on version 2 -
+  FRAGMENT-ISSUES row 5b-2342, issue #2122 (D-30).
 
 proof:
   date: '2026-09-08'
