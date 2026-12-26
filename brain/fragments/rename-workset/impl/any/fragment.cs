@@ -12,6 +12,11 @@
 // direction - there a release took a capability away, here an older release
 // never had one.
 //
+// VERSION 3 (2026-12-26, issue #2121) - THE NAME IS READ BACK. `renamed` was
+// true because nothing threw, and an absence of exception is not evidence. The
+// worksets are read again after the rename, and `renamed` is what that read
+// found.
+//
 // A NAME ALREADY IN USE IS REFUSED BY REVIT, so it is checked first. A throw
 // mid-rename on a workshared model is a confusing place to end up.
 
@@ -85,8 +90,21 @@ else
         {
             try
             {
+                var oldName = target.Name;
                 WorksetTable.RenameWorkset(doc, target.Id, newName);
-                renamed = true;
+
+                string nameNow = null;
+                foreach (var workset in new FilteredWorksetCollector(doc)
+                             .OfKind(WorksetKind.UserWorkset).ToWorksets())
+                {
+                    if (workset.Id == target.Id) nameNow = workset.Name;
+                }
+                renamed = nameNow != null && nameNow.Trim() == newName.Trim();
+                if (!renamed)
+                    refused = string.Format("Revit took the new name for '{0}' without an error, and the rename "
+                        + "was KEPT, not taken back - but the workset reads back as {1}. Look at it in "
+                        + "Collaborate, Worksets", oldName,
+                        nameNow == null ? "nothing - it was not found" : "'" + nameNow + "'");
             }
             catch (Exception ex)
             {

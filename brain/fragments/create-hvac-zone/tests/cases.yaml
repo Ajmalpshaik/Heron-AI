@@ -1,10 +1,25 @@
 positive:
+  # VERSION 3, added 2026-12-26 (row 5b-2334). NOT RUN.
+  - given: >
+      three spaces nobody ever put in a zone - they sit in the project's Default
+      zone
+    expect: >
+      added 3, `movedFromAnotherZone` EMPTY, `refused` EMPTY, and `findings`
+      saying 3 were added. Version 2 named all three as taken out of a zone
+
   - given: Revit 2020 through 2026, a level, a phase and three unzoned spaces
     expect: >
       a zone holding all three - CHECKED by reading the zone's own space list
       back in a SEPARATE call, not from this fragment's count
 
 negative:
+  # VERSION 3, added 2026-12-26 (row 5b-2334). NOT RUN.
+  - given: >
+      one space in a real zone and one in the Default zone
+    expect: >
+      `movedFromAnotherZone` names ONLY the first, with its old zone, and
+      `findings` says 1 was taken out
+
   - given: a zone name another zone already has (any capitals)
     expect: >
       refused before anything is made - no zone, no space moved, added 0 -

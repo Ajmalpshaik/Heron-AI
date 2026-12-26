@@ -27,6 +27,15 @@
 // sheet says the heading, which is not always the field's name once it has been
 // renamed. Both are accepted and the report says which matched.
 //
+// VERSION 2 (2026-12-26, issue #2121) - THE RULES AND THE FIELD GO TOGETHER OR
+// NOT AT ALL. Version 1 took the filter and sort rules out first and then asked
+// for the field, so a field Revit would not remove left the schedule without
+// its filter - listing everything - while the answer said "refused". Both are
+// one SubTransaction per field now, rolled back when the field does not go, and
+// a rule is counted only once the field it pointed at is gone. A schedule
+// handed in twice - itself and its placement on a sheet, or two placements - is
+// done once.
+//
 // READ FIRST, WRITE, READ BACK. An absence of exception is not evidence the
 // field went - what is reported is what a second read of the field order found.
 
@@ -79,6 +88,8 @@ if (askedFor == 0)
         + "CHANGED - name the fields to take out";
 }
 
+var done = new HashSet<ElementId>();
+
 foreach (var element in elements)
 {
     if (refused != null) break;
@@ -88,6 +99,7 @@ foreach (var element in elements)
     var schedule = scheduleBehind(element);
     if (schedule == null) continue;
     schedulesSeen++;
+    if (!done.Add(schedule.Id)) continue;
 
     ScheduleDefinition definition;
     try { definition = schedule.Definition; }
@@ -141,15 +153,14 @@ foreach (var element in elements)
         // Which rules point at this field. Both lists are walked BACKWARDS
         // because removing by index renumbers everything after it.
         var usedBy = new List<string>();
+        var filterRules = new List<int>();
+        var sortRules = new List<int>();
         var filters = definition.GetFilters();
         for (var i = filters.Count - 1; i >= 0; i--)
         {
             if (filters[i].FieldId != foundId) continue;
             usedBy.Add("a filter rule");
-            if (removeDependentRules)
-            {
-                try { definition.RemoveFilter(i); rulesRemoved++; } catch { }
-            }
+            filterRules.Add(i);
         }
 
         var sorts = definition.GetSortGroupFields();
@@ -157,10 +168,7 @@ foreach (var element in elements)
         {
             if (sorts[i].FieldId != foundId) continue;
             usedBy.Add("a sort/group rule");
-            if (removeDependentRules)
-            {
-                try { definition.RemoveSortGroupField(i); rulesRemoved++; } catch { }
-            }
+            sortRules.Add(i);
         }
 
         if (usedBy.Count > 0 && !removeDependentRules)
@@ -172,32 +180,45 @@ foreach (var element in elements)
             continue;
         }
 
-        try
+        // VERSION 2: the rules and the field in one step - see the header.
+        string whyNot = null;
+        using (var step = new SubTransaction(doc))
         {
-            definition.RemoveField(foundId);
-        }
-        catch (Exception ex)
-        {
-            refusedInUse.Add(string.Format("'{0}' on '{1}' - Revit refused: {2}",
-                wanted, schedule.Name, ex.Message));
-            continue;
+            step.Start();
+            try
+            {
+                foreach (var i in filterRules) definition.RemoveFilter(i);
+                foreach (var i in sortRules) definition.RemoveSortGroupField(i);
+                definition.RemoveField(foundId);
+
+                // Read back. The field is gone only if a second read cannot find it.
+                foreach (var fieldId in definition.GetFieldOrder())
+                {
+                    if (fieldId != foundId) continue;
+                    whyNot = "asked to remove, and a read back still finds it";
+                    break;
+                }
+            }
+            catch (Exception ex) { whyNot = "Revit refused: " + ex.Message; }
+
+            if (whyNot == null) step.Commit();
+            else
+            {
+                step.RollBack();
+                definition = schedule.Definition;   // read afresh after the roll-back
+            }
         }
 
-        // Read back. The field is gone only if a second read cannot find it.
-        var stillThere = false;
-        foreach (var fieldId in definition.GetFieldOrder())
+        if (whyNot == null)
         {
-            if (fieldId == foundId) { stillThere = true; break; }
-        }
-
-        if (stillThere)
-        {
-            refusedInUse.Add(string.Format("'{0}' on '{1}' - asked to remove, and a read back "
-                + "still finds it", wanted, schedule.Name));
+            removed++;
+            rulesRemoved += usedBy.Count;
         }
         else
         {
-            removed++;
+            refusedInUse.Add(string.Format("'{0}' on '{1}' - {2}{3}", wanted, schedule.Name, whyNot,
+                usedBy.Count == 0 ? "" : ". The column was left with what uses it: "
+                    + string.Join(" and ", usedBy)));
         }
     }
 

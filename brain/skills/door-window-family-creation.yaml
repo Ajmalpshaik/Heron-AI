@@ -255,7 +255,7 @@ purpose: |
   1. Load it into a scratch test project.
      -> LOAD_FAMILY (PROVEN), with the saved .rfa's path.
   2. Place it in walls of DIFFERENT THICKNESS.
-     -> PLACE_HOSTED_FAMILY (PROVEN), or the modeller places it by hand.
+     -> PLACE_HOSTED_FAMILY (DRAFT), or the modeller places it by hand.
   3. Check it: the frame follows the wall, the swing reads in plan, Rough
      Width schedules.
      -> revit_view_image of the plan; the schedule as family-creation Stage

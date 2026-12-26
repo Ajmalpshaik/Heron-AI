@@ -111,7 +111,7 @@ purpose: |
   7. MEP pieces on no system, and runs cut off from their source - they lose
      their system grouping in the file.
      -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN) for the MEP categories, then
-        READ_MEP_SYSTEM (PROVEN): `noSystem`; then the same find again and
+        READ_MEP_SYSTEM (DRAFT): `noSystem`; then the same find again and
         TRACE_CONNECTIVITY (PROVEN) with no start element - the whole set
         split into its networks - `islandCount` and `sourceless`. Each
         expect_from names the find straight before it.

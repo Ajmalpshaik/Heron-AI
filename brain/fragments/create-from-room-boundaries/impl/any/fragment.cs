@@ -912,11 +912,15 @@ else if (wantFinish)
 else
 {
     var boundaryOptions = new SpatialElementBoundaryOptions();
+    // VERSION 4 (row 5b-2341): a room given twice is built once, as the wall
+    // finishes already did; version 3 laid a second floor on the first.
+    var seen = new HashSet<ElementId>();
 
     foreach (var element in elements)
     {
         var room = element as SpatialElement;
         if (room == null) { refused.Add("Not a room or space: " + element.Id.ToString()); continue; }
+        if (!seen.Add(room.Id)) continue;
         if (!isWanted(room)) { filteredOut++; continue; }
 
         IList<IList<BoundarySegment>> loops = null;
@@ -1002,6 +1006,10 @@ else
         }
 
         Element built = null;
+        var revitSaid = "";
+        // Called by reflection, so Revit's own words are one exception further in.
+        Action<Exception> heard = ex => revitSaid = " - Revit said: "
+            + (ex.InnerException == null ? ex.Message : ex.InnerException.Message);
 
         if (wantCeiling)
         {
@@ -1010,7 +1018,7 @@ else
                 built = ceilingCreate.Invoke(null,
                     new object[] { doc, (IList<CurveLoop>)curveLoops, hostType.Id, levelId }) as Element;
             }
-            catch { }
+            catch (Exception ex) { heard(ex); }
         }
         else if (floorNewStyle != null)
         {
@@ -1019,7 +1027,7 @@ else
                 built = floorNewStyle.Invoke(null,
                     new object[] { doc, (IList<CurveLoop>)curveLoops, hostType.Id, levelId }) as Element;
             }
-            catch { }
+            catch (Exception ex) { heard(ex); }
         }
         else
         {
@@ -1033,10 +1041,10 @@ else
                 built = floorOldStyle.Invoke(doc.Create,
                     new object[] { array, hostType, levelElement, false }) as Element;
             }
-            catch { }
+            catch (Exception ex) { heard(ex); }
         }
 
-        if (built == null) { refused.Add("Revit refused to build on room " + room.Id.ToString()); continue; }
+        if (built == null) { refused.Add("Revit refused to build on room " + room.Id.ToString() + revitSaid); continue; }
 
         if (wantCeiling)
         {

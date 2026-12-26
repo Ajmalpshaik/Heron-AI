@@ -178,7 +178,7 @@ purpose: |
      not wanted, and the major direction.
      -> PLACE_AREA_REINFORCEMENT (PROVEN).
   5. A strip of bars along an edge or a line.
-     -> PLACE_PATH_REINFORCEMENT (PROVEN).
+     -> PLACE_PATH_REINFORCEMENT (DRAFT).
   6. Welded mesh - the fabric sheet type by its exact name.
      -> PLACE_FABRIC_REINFORCEMENT (DRAFT), through revit_change as a PROVEN
         one (D-249).

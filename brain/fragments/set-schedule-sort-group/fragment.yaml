@@ -36,7 +36,11 @@ capability: SET_SCHEDULE_SORT_GROUP
 # Version 2 cleared it first; Revit takes at most 4 sort fields, so five named
 # left the schedule sorted by the first four while the answer said "refused".
 # The proof below is version 2's. NOT RUN.
-version: 3
+# VERSION 4 (2026-12-26) - A SCHEDULE GIVEN TWICE IS SORTED ONCE (issue
+# #2121). Itself and its placement on a sheet, or two placements, were counted
+# as two in `sorted`, and the second pass named the sort just written as one
+# it replaced. NOT RUN.
+version: 4
 source: OFFICIAL
 risk: MODIFY
 

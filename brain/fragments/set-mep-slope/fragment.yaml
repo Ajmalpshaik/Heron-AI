@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-SYS-030
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,9 +9,15 @@ semantic-identity: "put a fall on these pipes so they drain"
 kind: action
 domain: revit.mep
 capability: SET_MEP_SLOPE
-version: 1
+version: 2
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 2 (2026-12-26) - AN UNKNOWN WORD IS NEVER TAKEN AS "low".
+# FRAGMENT-ISSUES row 5b-2341, issue #2121: any `anchorEnd` it did not know held
+# the lower end and moved the other. It is refused now with nothing sloped, as
+# is a ratio not above 0 and a limit that is not a number. A run that is refused
+# or does not read back where it was sent is put back as it was.
 
 purpose: >
   Puts a required fall onto pipe or duct runs - holds one end still and lifts or
@@ -102,6 +108,12 @@ contract:
       # "did this come back empty" (D-52).
       role: accounting
       type: IList<string>
+
+proof-held: >
+  the proof below is version 1's and is kept as the record. Version 2 refuses an
+  unknown end to hold and a ratio not above 0, and puts back a run that did not
+  land, so its C# moved. It is DRAFT until version 1's cases and the refusals are
+  run in Revit - FRAGMENT-ISSUES row 5b-2341, issue #2121 (D-30).
 
 proof:
   date: '2026-09-10'

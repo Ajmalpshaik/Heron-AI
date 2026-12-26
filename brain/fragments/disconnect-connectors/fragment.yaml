@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-SYS-030
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,9 +9,15 @@ semantic-identity: "break the joint between these two, and leave everything else
 kind: action
 domain: revit.mep
 capability: DISCONNECT_CONNECTORS
-version: 1
+version: 2
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 2 (2026-12-26) - A TAP IS A JOINT TOO. FRAGMENT-ISSUES row 5b-2332,
+# issue #2119: version 1 looked at end connectors only, so a branch tapped into
+# a main was passed over with no word and stayed joined. An end and a tap are
+# both broken now, a joint to a face is named and left, and an element with
+# nothing to disconnect is named in `nothingToDisconnect`.
 
 purpose: >
   Breaks the physical connections BETWEEN the elements handed to it. Nothing is
@@ -62,13 +68,25 @@ contract:
       role: result
       type: IList<string>
     - name: untouched
-      # Joints left alone because they reach outside the selection. What it
+      # Joints left alone because they reach outside the selection - and,
+      # version 2, a joint to a face or one Revit would not break. What it
       # was given and deliberately did not act on, never a joint it broke
       # (D-52).
       role: accounting
       type: IList<string>
+    - name: nothingToDisconnect
+      # Elements handed in with no connectors, or joined to nothing, each with
+      # which. The evidence it looked (D-52).
+      role: accounting
+      type: IList<string>
     - name: findings
       type: IList<string>
+
+proof-held: >
+  the proof below is version 1's and is kept as the record. Version 2 also
+  breaks a tap and names what had nothing to disconnect, so its C# moved. It is
+  DRAFT until version 1's cases and the tap cases are run in Revit -
+  FRAGMENT-ISSUES row 5b-2332, issue #2119 (D-30).
 
 proof:
   date: '2026-09-09'

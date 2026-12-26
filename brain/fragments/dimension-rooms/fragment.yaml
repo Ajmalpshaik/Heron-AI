@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-DIM-031
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,9 +9,15 @@ semantic-identity: "put the room sizes on the plan as real dimensions"
 kind: action
 domain: revit.annotation
 capability: DIMENSION_ROOMS
-version: 1
+version: 2
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 2 (2026-12-26) - A word that is not inside, outside or centre is
+# refused; version 1 measured inside for any of them. "finish" and an empty
+# value still mean inside. `problem` is new and says so; `refusedWhy` is new and
+# gives Revit's reason for a room it would not dimension. A room is named once
+# in `noReference` (row 5b-2341).
 
 purpose: >
   Draws real Revit dimensions across each room - its overall width and depth,
@@ -99,6 +105,21 @@ contract:
       # of what it was GIVEN and could not use, never a thing it found (D-52).
       role: accounting
       type: IList<ElementId>
+    - name: problem
+      # VERSION 2. That `measureTo` is not inside, outside or centre, so nothing
+      # was dimensioned. Null when the word is known (D-52).
+      role: accounting
+      type: string
+    - name: refusedWhy
+      # VERSION 2. Room by room, Revit's own reason for a dimension it would
+      # not make - "  ||  " between them. Empty when there is none (D-52).
+      role: accounting
+      type: string
+
+proof-held: >
+  the proof below is version 1's and is kept as the record. Version 2 refuses a
+  word it does not know and says why a room was not dimensioned, so its C#
+  moved. It is DRAFT until both are run in Revit (D-30).
 
 proof:
   date: '2026-09-10'

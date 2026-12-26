@@ -75,6 +75,13 @@ if (refusal == null)
         if (railing == null) { if (element != null) lines.Add(element.Id + ": not a railing."); continue; }
         var done = new List<string>();
         var wrong = new List<string>();
+        // VERSION 2 (row 5b-2341): when Revit stops with an error part-way, what was
+        // set on this railing before it is taken back; version 1 kept it. A part
+        // Revit says beforehand it will not take - a path, a host, a reset - is
+        // still left out and named, and the other parts are kept, as before.
+        using (var attempt = new SubTransaction(doc))
+        {
+        attempt.Start();
         try
         {
             var wasFlipped = railing.Flipped;
@@ -117,13 +124,19 @@ if (refusal == null)
             if (freeIt && railing.HasHost) wrong.Add("it still reads a host");
             double length = 0;
             foreach (var curve in railing.GetPath()) length += curve.Length;
+            attempt.Commit();
             edited += done.Count > 0 ? 1 : 0;
             if (done.Count > 0) editedIds.Add(railing.Id);
             lines.Add("railing " + railing.Id + ": " + (done.Count > 0 ? string.Join(", ", done) : "nothing changed")
                 + (wrong.Count > 0 ? "; " + string.Join("; ", wrong) : "")
                 + "; path " + Math.Round(length * MmPerFoot) + " mm now.");
         }
-        catch (Exception ex) { lines.Add("railing " + railing.Id + ": Revit refused - " + ex.Message); }
+        catch (Exception ex)
+        {
+            if (attempt.HasStarted() && !attempt.HasEnded()) attempt.RollBack();
+            lines.Add("railing " + railing.Id + ": Revit refused - " + ex.Message.Trim().TrimEnd('.') + ". NOTHING on this railing was changed.");
+        }
+        }
     }
     findings.Add(edited + " railing(s) edited and read back.");
 }

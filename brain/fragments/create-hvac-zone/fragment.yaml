@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-SYS-030
 heron-step: 15
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -15,7 +15,13 @@ capability: CREATE_HVAC_ZONE
 # which Heron dismisses (row 5b-1654). Names are compared ignoring capitals,
 # across the project. This tool only makes new zones: spaces go into a zone
 # that is already there in Revit.
-version: 2
+#
+# VERSION 3 (2026-12-26) - THE DEFAULT ZONE IS NOT ANOTHER ZONE, and what was
+# done is not a refusal. FRAGMENT-ISSUES row 5b-2334, issue #2119: a space no
+# zone was given sits in the project's own Default zone, so version 2 said it
+# was TAKEN OUT of a zone; and "33 space(s) added" stood in `refused`. Both
+# lines are in `findings` now, and the Default zone is left out.
+version: 3
 source: OFFICIAL
 risk: MODIFY
 
@@ -72,15 +78,24 @@ contract:
     - name: movedFromAnotherZone
       # A SPACE CAN BELONG TO ONLY ONE ZONE, AND REVIT MOVES IT WITHOUT ASKING
       # - these spaces silently LEFT another zone when they were added here. A
-      # consequence of what it did, which the caller has to know.
+      # consequence of what it did, which the caller has to know. The
+      # project's own Default zone is not one (version 3).
       role: result
       type: IList<string>
     - name: refused
       # Why it declined, in the user's words - the evidence it looked and
       # said no. Never a thing it FOUND, so it must not count toward
-      # "did this come back empty" (D-52).
+      # "did this come back empty" (D-52). Never what was done (version 3).
       role: accounting
       type: IList<string>
+    - name: findings
+      type: IList<string>
+
+proof-held: >
+  the proof below is version 2's and is kept as the record. Version 3 leaves the
+  Default zone out and says what was done in `findings`, so its C# moved. It is
+  DRAFT until version 2's cases and the two Default zone cases are run in Revit -
+  FRAGMENT-ISSUES row 5b-2334, issue #2119 (D-30).
 
 proof:
   date: '2026-11-26'
@@ -125,9 +140,11 @@ compatibility-note: >
   `Zone` class - while `Zone` itself, `Zone.Spaces` and `Zone.Area` remain. Both
   vanished calls are therefore invoked by name through reflection, resolved once
   at the top. On 2027 the lookup returns nothing and the fragment reports that
-  an HVAC zone must be made through the Revit interface, which is a true
-  statement rather than a failure. `Zone` lives in the mechanical namespace,
-  which the wrapper imports.
+  it cannot make the zone there and that the Revit interface can. 2027 has a
+  newer route, `Analysis.GenericZone.CreateSpaceBased` (also in 2026), which
+  this does not use: it needs a zone TYPE that no input here names.
+  `Zone.IsDefaultZone` is present 2020 to 2026 and gone in 2027, so it is read
+  by name. `Zone` lives in the mechanical namespace, which the wrapper imports.
 
 # ROUTING - repeated in PLACE_ROOMS and READ_SPACE_LOADS.
 #

@@ -250,6 +250,10 @@ if (refused == null && problems.Count > 0)
 
 Func<bool, string> onOff = flag => flag ? "on" : "off";
 
+// A schedule handed in twice - itself and its placement on a sheet, or two
+// placements - is sorted and counted once (2026-12-26, issue #2121).
+var done = new HashSet<ElementId>();
+
 foreach (var element in elements)
 {
     if (refused != null) break;
@@ -259,6 +263,7 @@ foreach (var element in elements)
     var schedule = scheduleBehind(element);
     if (schedule == null) continue;
     schedulesSeen++;
+    if (!done.Add(schedule.Id)) continue;
 
     ScheduleDefinition definition;
     try { definition = schedule.Definition; }

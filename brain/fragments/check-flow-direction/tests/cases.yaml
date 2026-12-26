@@ -1,6 +1,14 @@
 # D-30: the negative case is what catches "succeeded and did nothing".
 
 positive:
+  # VERSION 2, added 2026-12-26 (row 5b-2342). NOT RUN.
+  - given: >
+      two fittings joined to each other at TWO pairs of connectors, the second
+      pair both pushing out
+    expect: >
+      jointsChecked counts both and `bothOut` names the pair. Version 1 read only
+      the first of the two
+
   - given: a correctly drawn supply run from an AHU to its terminals
     expect: >
       bothOut and bothIn EMPTY, jointsChecked matching the number of real joints
@@ -13,6 +21,12 @@ positive:
       reading its connectors - the two arrows will be facing the same way
 
 negative:
+  # VERSION 2, added 2026-12-26 (row 5b-2342). NOT RUN.
+  - given: >
+      a duct on a named system, joined to one elbow
+    expect: >
+      one joint, not two - the system it belongs to is never taken for a joint
+
   - given: TWO PUMPS FACING EACH OTHER on one whole, connected system
     expect: >
       the joint reported, while a connectivity check calls this ONE HEALTHY

@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-ELE-010
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,9 +9,12 @@ semantic-identity: "merge these parts back into one"
 kind: action
 domain: revit.elements
 capability: MERGE_PARTS
-version: 1
+version: 2
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 2 (2026-12-26) - A merge that made nothing, and a test Revit could not
+# answer, say so in `refused`; a part given twice is one part (row 5b-2341).
 
 # WHY IT IS BUILT THIS WAY - comments, not `purpose`, because `purpose` is
 # searched and long text pulls other sentences here.
@@ -42,6 +45,11 @@ contract:
       type: string
     - name: findings
       type: IList<string>
+
+proof-held: >
+  the proof below is version 1's and is kept as the record. Version 2 says why a
+  merge made nothing, so its C# moved. It is DRAFT until one merge made and one
+  refused are run in Revit (D-30).
 
 proof:
   date: '2026-11-16'

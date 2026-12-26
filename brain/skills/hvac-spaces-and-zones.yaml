@@ -223,7 +223,7 @@ purpose: |
         would get, and their yes for THAT write comes before the next call -
         it rewrites two parameters on every space of the level, a bulk
         parameter write (Article 7).
-     -> Then the filter again and, straight after it, SET_ROOM_LIMITS (PROVEN)
+     -> Then the filter again and, straight after it, SET_ROOM_LIMITS (DRAFT)
         with upperLevel the level the modeller gave and limitOffset in
         millimetres from it - negative is below it, -300 for the underside
         of a 300 mm slab - expect_from naming the filter. It answers
@@ -237,7 +237,7 @@ purpose: |
 
   STAGE 4 - THE ZONES
   6. THE ZONES, one call for each zone.
-     -> CREATE_HVAC_ZONE (PROVEN) with zoneName, `level` and `phase` by name -
+     -> CREATE_HVAC_ZONE (DRAFT) with zoneName, `level` and `phase` by name -
         the phase step 4 made the spaces in: a zone and its spaces must share
         one - and that zone's spaces: the ones the modeller has selected in
         Revit, or a whole level's - step 5's filter run again, then

@@ -103,9 +103,9 @@ purpose: |
      -> REPORT_CURTAIN_WALL_TYPE (PROVEN, a read).
   2. When only this wall must change, copy the type and move the wall onto
      it.
-     -> DUPLICATE_TYPE (DRAFT) + CHANGE_ELEMENT_TYPE (PROVEN).
+     -> DUPLICATE_TYPE (DRAFT) + CHANGE_ELEMENT_TYPE (DRAFT).
   3. The wall with the curtain type - a curved one is one wall on an arc.
-     -> CREATE_WALL (PROVEN).
+     -> CREATE_WALL (DRAFT).
   4. Its grid and its mullions, on the type.
      -> SET_CURTAIN_WALL_GRID (PROVEN).
   Then, on THIS wall only:
@@ -116,10 +116,10 @@ purpose: |
   6. Spandrels, solid or louvred panels by row or column.
      -> SET_CURTAIN_PANEL_TYPE (PROVEN).
      * One panel picked on screen, or a door in one panel: SELECT_IN_REGION
-       (PROVEN) on that panel, then CHANGE_ELEMENT_TYPE (PROVEN) - the
+       (PROVEN) on that panel, then CHANGE_ELEMENT_TYPE (DRAFT) - the
        building-shell method's curtain-wall door, its Stage 6.
   7. A grid line taken away, or segments of it taken out or put back.
-     -> EDIT_CURTAIN_GRID_SEGMENTS (PROVEN).
+     -> EDIT_CURTAIN_GRID_SEGMENTS (DRAFT).
      A line moved, or the one a mullion sits on.
      -> MOVE_CURTAIN_GRID_LINE (PROVEN).
      Make Continuous or Break at Join on the mullions picked.
@@ -158,7 +158,7 @@ purpose: |
        it.
   3. A panel that differs.
      -> SELECT_IN_REGION (PROVEN) on that panel, then CHANGE_ELEMENT_TYPE
-        (PROVEN) to a curtain panel type.
+        (DRAFT) to a curtain panel type.
      * SET_CURTAIN_PANEL_TYPE works on curtain WALLS only and refuses a
        curtain system; a panel on a curtain system changed this way has not
        been run in Revit yet.
@@ -255,16 +255,16 @@ purpose: |
      -> DIVIDE_PARTS (PROVEN), through revit_change; or the modeller uses
         Revit's own Divide Parts.
   4. A panel's face thickened or pushed by a distance.
-     -> OFFSET_PART_FACES (PROVEN).
+     -> OFFSET_PART_FACES (DRAFT).
      A panel left out.
      -> SET_PARTS_EXCLUDED (PROVEN).
      Two joined back.
-     -> MERGE_PARTS (PROVEN).
+     -> MERGE_PARTS (DRAFT).
   5. A horizontal band, a cornice, a reveal, with the sweep or reveal type
      the modeller names.
      -> PLACE_WALL_SWEEPS (PROVEN).
   6. A colour or a material on one face only.
-     -> PAINT_FACES (PROVEN).
+     -> PAINT_FACES (DRAFT).
   7. Verify - the parts counted, and looked at.
      -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN) then COUNT_ELEMENTS (DRAFT, a read);
         revit_view_image.

@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-ELE-010
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,9 +9,14 @@ semantic-identity: "make terrain from this boundary and these survey heights"
 kind: action
 domain: revit.geometry
 capability: CREATE_TOPOSOLID
-version: 1
+version: 2
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 2 (2026-12-26) - The flat outline is drawn at the level's real height
+# in the project (ProjectElevation). Version 1 used Level.Elevation, which
+# follows the level type's Elevation Base, so on a level measured from the
+# Survey Point the ground landed that far off (row 5b-2331).
 
 # WHY IT IS BUILT THIS WAY - comments, not `purpose`, because `purpose` is
 # searched and long text pulls other sentences here.
@@ -82,6 +87,11 @@ contract:
       type: string
     - name: findings
       type: IList<string>
+
+proof-held: >
+  the proof below is version 1's and is kept as the record. Version 2 draws the
+  outline at the level's real height, so its C# moved. It is DRAFT until a flat
+  toposolid on a level measured from the Survey Point is run in Revit (D-30).
 
 proof:
   date: '2026-10-23'

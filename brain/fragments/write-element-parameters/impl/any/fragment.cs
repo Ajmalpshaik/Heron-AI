@@ -3,6 +3,10 @@
 // `readOnly`, `absent`, `ambiguous`, `refused`, `alreadyThat`, `findings`,
 // `cleared` and `alreadyEmpty` behind.
 //
+// VERSION 11 (2026-12-26, issue #2121) - AN ELEMENT HANDED IN TWICE IS WRITTEN
+// AND COUNTED ONCE. `written` counted it twice, so it could say more elements
+// than there are.
+//
 // VERSION 8 (2026-12-03, FRAGMENT-ISSUES 5b-1827) - A LIST PARAMETER BY THE
 // WORDS PROPERTIES SHOWS, A KEY PARAMETER BY ITS KEY NAME, AND EVERY REFUSAL
 // SAYS WHY. See "A LIST PARAMETER" and "EVERY REFUSAL SAYS WHY" below.
@@ -797,11 +801,14 @@ var askedReference = new List<ElementId>();
 // holds - so a `snapped` line can be read, not only counted.
 var pendingText = new List<ElementId>();
 
+var writeOnce = new HashSet<ElementId>();   // version 11: a repeat is passed over
+
 foreach (var element in elements)
 {
     // Version 6, REMOVE_PARAMETER_VALUE's rule: an element deleted since it was
     // found is counted and passed over, and the rest of the batch completes.
     if (element == null || !element.IsValidObject) { notThere++; continue; }
+    if (!writeOnce.Add(element.Id)) continue;
     if (clearAndValue) { refused.Add(element.Id); continue; }
 
     // TWO PARAMETERS CAN ANSWER TO ONE NAME, AND THEN A WRITE BY NAME IS A COIN
