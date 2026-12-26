@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-SYS-030
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,9 +9,14 @@ semantic-identity: "the rooms a sprinkler layout is made for - each room's outli
 kind: filter
 domain: revit.mep
 capability: REPORT_SPRINKLER_LAYOUT_SPACES
-version: 1
+version: 2
 source: OFFICIAL
 risk: READ
+
+# VERSION 2 (2026-12-26) - THE ROOM NUMBER IS SAID ONCE. Revit's Name for a
+# room or Space holds its number too, so a finding said '101 Office 101'. The
+# JSON's `name` is now the name alone, beside `number`. FRAGMENT-ISSUES row
+# 5b-2340, issue #2122.
 
 purpose: >
   Reads what a sprinkler layout of a room needs (docs/47 section 3), for the
@@ -64,6 +69,11 @@ contract:
     - name: findings
       role: accounting
       type: IList<string>
+
+proof-held: >
+  the proof below is version 1's and is kept as the record. Version 2 moved the
+  C#: a room's number is said once. It is DRAFT until version 1's cases are run
+  again in Revit on version 2 - FRAGMENT-ISSUES row 5b-2340, issue #2122 (D-30).
 
 proof:
   date: '2026-10-21'
