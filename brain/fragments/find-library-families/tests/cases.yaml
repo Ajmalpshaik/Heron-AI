@@ -1,15 +1,29 @@
 # D-30: the negative case is what catches "read something and called it the answer".
 
 positive:
-  - given: 'search "gate valve", folder "D:/04_BIM/01_Revit_Families"'
+  - given: 'search "gate valve", folder set to a family library folder of the office'
     expect: >
       files listing every .rfa under that folder whose name holds both words,
       each a full path
+
+  # VERSION 2 (2026-12-26, row 5b-2342). NOT RUN in Revit.
+  - given: >
+      (version 2) no folder, on a Revit whose Places hold a library folder and
+      also one folder inside it, with one matching family in the inner one
+    expect: >
+      that family ONCE, and fileCount the number of family files on the disk.
+      Version 1 listed it twice and counted the inner folder twice
 
 negative:
   - given: search "zzqx nothing"
     expect: >
       files empty and fileCount the number looked at - nothing invented
+
+  # VERSION 2 (2026-12-26, row 5b-2342). NOT RUN in Revit.
+  - given: (version 2) a folder with a sub-folder this Windows user may not open
+    expect: >
+      the rest still searched, and the sub-folder in foldersNotOpened and named
+      in findings. Version 1 said nothing
 
 second_route:
   - Windows Explorer search in the same folder for the same words
