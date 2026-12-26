@@ -331,3 +331,7 @@ groups:
     expect: want DELETE_FAMILY_PARAMETERS
   - say: remove the label from the dimension and delete the parameter
     expect: want DELETE_FAMILY_PARAMETERS
+  - say: switch off the join at the end of this wall
+    expect: want DISALLOW_JOIN
+  - say: pair the two connectors of this coil family
+    expect: want SET_FAMILY_CONNECTOR_ROLES
