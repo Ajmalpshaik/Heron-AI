@@ -210,8 +210,8 @@ DEFECTS = {
 # line of its own.
 UNSURE = {
     "operation_failed":
-        "the job stopped in Revit and nothing was kept - Revit may have refused "
-        "the change, or Heron may have gone wrong; the record does not say which",
+        "the job stopped in Revit - Revit may have refused to keep the change, or "
+        "Heron may have gone wrong; the record does not say which",
 }
 
 
@@ -575,7 +575,7 @@ def report(found, gaps, skipped=0, out=None):
     write("\n")
 
     if found["unsure"]:
-        write("STOPPED IN REVIT AND NOT KEPT  (not known to be a gap)\n")
+        write("STOPPED IN REVIT  (a refused change or a fault in Heron - not known which)\n")
         write("-" * 66 + "\n")
         for code, count in found["unsure"].most_common():
             write("  %5d x  %-20s %s\n" % (count, code, UNSURE[code]))
