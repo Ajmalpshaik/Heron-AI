@@ -54,7 +54,9 @@ Heron cannot do this on Revit 2021 and that it is done by hand in Revit."* `tool
 and 2026 *"edit the wall profile to follow the gable"* was answered *"NOT ON REVIT 2025 ... done by hand"* though
 `ATTACH_WALLS` does that job there - [row 5b-1823](../fragment-issues/row-5b-1823.md). Repaired in code the same day,
 in the lookup and not in either card: `ATTACH_WALLS` is offered there in its place, under *"ON REVIT 2025 THIS IS
-ATTACH_WALLS"*; on 2020 and 2021, where neither card is declared, the line stands.
+ATTACH_WALLS"*; on 2020 and 2021, where neither card is declared, the line stands. *(2026-12-26:
+"attach all walls to the roof" came off the card, as it ran on the selected walls only; the card now says "attach these walls to
+that roof" - [row 5b-2370](../fragment-issues/row-5b-2370.md).)*
 
 **The model** - `of-gable`, a scratch project from Revit 2024's default architectural template (metric), saved under
 `%TEMP%\heron-work`, never a working model. Every write here is ROLLED BACK unless the modeller keeps it. The job file
