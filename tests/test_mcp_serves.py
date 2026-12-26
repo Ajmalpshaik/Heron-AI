@@ -3513,7 +3513,7 @@ CROPPED_PLAN = {"viewScale": 100, "cropActive": True, "annotationCropActive": Fa
 
 async def exercise_says_what_happened(module):
     """
-    Four replies that left out what the chat needed, each from an issue of
+    Five replies that left out what the chat needed, each from an issue of
     2026-12-26 and each asked of the served tool against a stand-in Revit:
 
       - a value typed for an input the capability fills from an earlier step
@@ -3522,7 +3522,8 @@ async def exercise_says_what_happened(module):
       - a request whose Revit has closed is never "ask again in a minute"
         (#2153) - and one whose Revit is running, or cannot be told, still is;
       - "Freed" says what stays kept, and for how long (#2182);
-      - the Model Dashboard opens its page once, and says so after (#2199).
+      - the Model Dashboard opens its page once, and says so after (#2199);
+      - a Companion table is refused only for a value Revit cannot do without.
     """
     server = module.server
 
@@ -3741,6 +3742,45 @@ async def exercise_says_what_happened(module):
         finally:
             companion.stop()
             page.enabled, page.shared, module._read_dashboard, webbrowser.open = saved
+
+        print()
+        print("  a Companion table needs only the values Revit needs (review of PR #2236)")
+        # SET_CATEGORY_GRAPHICS declares solidFill `optional: true`; the other
+        # three it cannot run without.
+        tables = page.Changes()
+        saved = (page.SHOW_CHANGES, page.CHANGES, page.enabled, page.shared)
+        page.SHOW_CHANGES, page.CHANGES, page.enabled = True, tables, lambda *a, **k: True
+
+        class InFront(object):
+            """A page already open, so an offer opens no browser."""
+            def recently_seen(self):
+                return True
+        page.shared = lambda **k: InFront()
+        try:
+            revit.reply = good
+            await call(doors[1][0], {"capability": doors[1][1]})        # pins the model
+            three = "view=Level 1\ncategories=Ducts\noverrides=projectionLineColour=255,0,0"
+            before = len(revit.asked)
+            for typed, count, what in ((three, 3, "the optional one left out"),
+                                       (three + "\nsolidFill=true", 4, "the optional one given")):
+                tables.clear()
+                said = await call("revit_offer_settings",
+                                  {"capability": "SET_CATEGORY_GRAPHICS", "values": typed})
+                check("Offered on the Heron Companion page: SET_CATEGORY_GRAPHICS, %d value(s)"
+                      % count in said and len(tables._cards) == 1,
+                      "%s: the table is offered - %r" % (what, said[:150]))
+            for left, name in ((three.replace("view=Level 1\n", ""), "view"),
+                               (three.rsplit("\n", 1)[0] + "\nsolidFill=true", "overrides")):
+                tables.clear()
+                said = await call("revit_offer_settings",
+                                  {"capability": "SET_CATEGORY_GRAPHICS", "values": left})
+                check("missing: %s, so nothing was offered" % name in said
+                      and not tables._cards,
+                      "%s left out: refused, naming it and nothing optional - %r"
+                      % (name, said[:150]))
+            check(len(revit.asked) == before, "and none of it sent Revit anything")
+        finally:
+            page.SHOW_CHANGES, page.CHANGES, page.enabled, page.shared = saved
     finally:
         del module.binding.resolve
         module.pinned.forget()

@@ -4494,10 +4494,11 @@ def revit_offer_settings(capability: str, values: str) -> str:
         return "%s Nothing was offered." % unread
     supplied = _values_array(values)
     undeclared, _takeable = bridge.undeclared_values(supplied, needs or [])
-    given = set(v["name"] for v in supplied)
-    missing = [n.get("name") for n in (needs or []) if n.get("source") == "request"
-               and n.get("name") not in given]
-    if needs is None or undeclared or not supplied or missing:
+    # ONLY WHAT REVIT WOULD REFUSE WITHOUT: an input the card lets a caller
+    # leave out is no reason to refuse the table (review of PR #2236). None is
+    # a contract that could not be read, which is refused as before.
+    missing = _missing_values(folder, values)
+    if needs is None or missing is None or undeclared or not supplied or missing:
         return ("Those values do not fit '%s'%s, so nothing was offered. heron_resolve "
                 "names the values it takes."
                 % (capability, (" - not taken: %s" % ", ".join(undeclared)) if undeclared
