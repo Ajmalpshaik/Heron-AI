@@ -213,6 +213,18 @@ namespace Heron.ScriptIsolation.TestHost
             Check(caught is InvalidOperationException && caught.Message == "from the fragment",
                   "what a script throws arrives unwrapped - "
                   + (caught == null ? "nothing was thrown" : caught.GetType().Name + ": " + caught.Message));
+            Check(HeronToolRefusal.Words(caught) == null, "and unguarded, it reads as a fault (issue #2266)");
+
+            // THE MARK CROSSES THE DOOR: the guard on that side, the reading on this.
+            var refuser = HeronScriptHost.Compile(
+                HeronScriptHost.Guard("throw new InvalidOperationException(\"600 mm is too far.\");"),
+                options, typeof(ProbeGlobals), new List<string>());
+            Exception refused = null;
+            try { HeronScriptHost.Run(refuser, new ProbeGlobals { doc = new ProbeDocument { Name = "x" } }); }
+            catch (Exception failure) { refused = failure; }
+            Check(HeronToolRefusal.Words(refused) == "600 mm is too far.",
+                  "a tool's own refusal arrives with its mark, and reads as one - "
+                  + (refused == null ? "nothing was thrown" : refused.GetType().Name + ": " + refused.Message));
 
             // THE RUN CLOCK IS THE DEFAULT CONTEXT'S. A guarded runaway must be
             // stopped by the clock this process started; a script bound to a

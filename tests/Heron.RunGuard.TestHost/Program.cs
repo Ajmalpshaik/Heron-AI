@@ -75,6 +75,7 @@ namespace Heron.RunGuard.TestHost
             Splice();
             EditFamily();
             SavesOwnStep();
+            PressesHeron();
 
             Console.WriteLine();
             if (Failures.Count > 0)
@@ -465,6 +466,80 @@ namespace Heron.RunGuard.TestHost
 
             var path = Path.Combine(folder.FullName, "brain", "fragments", id, "impl", "any", "fragment.cs");
             return File.Exists(path) ? File.ReadAllText(path) : null;
+        }
+
+        // ----------------------------------------------- Heron's own buttons
+        //
+        // Issue #2254. WITH NO GUARD: this host has no C# compiler, so the policy is given
+        // the tool as it was written - what it reads when the guard could not
+        // rewrite one. tests/Heron.StackGuard.TestHost has both, and runs the
+        // names a tool keeps in a variable.
+
+        /// <summary>The refusal, or "" when it is not refused.</summary>
+        private static string Presses(string code)
+        {
+            return HeronOwnButtons.PressesHeron(code, text => text) ?? "";
+        }
+
+        private static void Refused(string code, string what)
+        {
+            var why = Presses(code);
+            Check(!string.IsNullOrEmpty(why), "refused: " + what);
+        }
+
+        private static void Allowed(string code, string what)
+        {
+            var why = Presses(code);
+            Check(why == "", "runs: " + what + (string.IsNullOrEmpty(why) ? "" : " - refused, it " + why));
+        }
+
+        private static void PressesHeron()
+        {
+            Console.WriteLine();
+            Console.WriteLine("12. A job never presses Heron's own ribbon button - issue #2254");
+
+            const string id = "CustomCtrl_%CustomCtrl_%Heron%AI Bridge%HeronConnect";
+            Refused("app.PostCommand(RevitCommandId.LookupCommandId(\"" + id + "\"));", "the Heron button, posted by name");
+            Refused("var c = RevitCommandId . LookupCommandId ( @\"" + id.ToLowerInvariant()
+                    + "\" ); app.PostCommand(c);", "the same, spaced and in small letters");
+            Refused("var c = RevitCommandId.LookupCommandId(\"CustomCtrl_%CustomCtrl_%Her\" + \"on%AI Bridge%HeronConnect\");",
+                    "its name in two pieces");
+            Refused("var c = RevitCommandId.LookupCommandId(\"CustomCtrl_%\\u0048eron%x\");", "its name with a letter written as a code");
+            Refused("var c = RevitCommandId.LookupCommandId(commandName);", "a name read from a value, with no guard to check it");
+            Refused("Func<string, RevitCommandId> f = RevitCommandId.LookupCommandId; f(n);", "the call kept and used later");
+            Refused("typeof(RevitCommandId).GetMethod(\"LookupCommandId\").Invoke(null, given);", "the call reached by its name");
+            Refused("var s = $\"{RevitCommandId.LookupCommandId(n)}\";", "the call inside a sentence");
+            Refused("string m = null; new Heron.Revit.Addin.ConnectCommand().Execute(null, ref m, null);",
+                    "Heron's own command class, run without the button");
+            Refused("using H = Heron; H.Revit.Addin.HeronApplication.X();", "the same behind another name");
+            Refused("global::Heron.Core.HeronPermissions.SetWriteEnabled(true);", "Heron's own switch, by its class");
+
+            // AND WHAT IS NOT HERON'S STAYS AS IT WAS.
+            Allowed("var c = RevitCommandId.LookupPostableCommandId(PostableCommand.Undo); app.PostCommand(c);",
+                    "one of Revit's own commands, from its list");
+            Allowed("app.PostCommand(RevitCommandId.LookupCommandId(\"ID_VIEW_ZOOM_FIT\"));", "one of Revit's own, by its name");
+            Allowed("app.PostCommand(RevitCommandId.LookupCommandId(\"CustomCtrl_%CustomCtrl_%Other Tab%Tools%Go\"));",
+                    "another add-in's button");
+            Allowed("// RevitCommandId.LookupCommandId(\"" + id + "\") and Heron.Revit.Addin\nvar a = 1; /* LookupCommandId(x) */",
+                    "a remark that only speaks of it");
+            Allowed("var said = \"read by Heron. Nothing was changed.\"; var url = \"http://x\"; var b = said;",
+                    "Heron's name in a sentence");
+            Allowed("", "nothing at all");
+
+            // EVERY TOOL IN THE LIBRARY RUNS AS IT DID.
+            var root = new DirectoryInfo(AppContext.BaseDirectory);
+            while (root != null && !File.Exists(Path.Combine(root.FullName, "HERON_CONSTITUTION.md"))) root = root.Parent;
+            var stopped = new List<string>();
+            var read = 0;
+            if (root != null)
+                foreach (var path in Directory.GetFiles(Path.Combine(root.FullName, "brain", "fragments"),
+                                                        "fragment.cs", SearchOption.AllDirectories))
+                {
+                    read++;
+                    if (Presses(File.ReadAllText(path)) != "") stopped.Add(path);
+                }
+            Check(read > 0 && stopped.Count == 0, "not one of the library's " + read + " tools is refused"
+                  + (stopped.Count == 0 ? "" : " - " + string.Join(", ", stopped.GetRange(0, Math.Min(3, stopped.Count)))));
         }
 
         private const string EditsOnly =

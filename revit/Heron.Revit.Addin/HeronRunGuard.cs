@@ -11,6 +11,7 @@ using Autodesk.Revit.ApplicationServices;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.DB.Events;
 using Autodesk.Revit.UI;
+using Heron.Bridge;
 using Heron.Core;
 
 namespace Heron.Revit.Addin
@@ -202,6 +203,29 @@ namespace Heron.Revit.Addin
         internal static void Code(string code)
         {
             if (_policy != null) _policy.Reads(code);
+        }
+
+        /// <summary>
+        /// The refusal for a piece of the job's C# that would press one of
+        /// Heron's own buttons, or null (issue #2254). `what` names the piece.
+        /// HeronOwnButtons.PressesHeron decides, whatever the job's level.
+        /// </summary>
+        internal static string PressesHeron(string what, string code)
+        {
+            var why = HeronOwnButtons.PressesHeron(code, Guarded);
+            return why == null ? null : Json.Error("posts_heron_command",
+                "'" + what + "' " + why + ". Nothing was run.");
+        }
+
+        /// <summary>
+        /// The guard as Compile() runs it, on the release's own branches. A
+        /// compiler that could not be loaded rewrote nothing, and what was not
+        /// rewritten is refused.
+        /// </summary>
+        private static string Guarded(string code)
+        {
+            try { return HeronScriptHost.Guard(HeronFragmentSymbols.Prepend(code)); }
+            catch (Exception) { return code; }
         }
 
         /// <summary>

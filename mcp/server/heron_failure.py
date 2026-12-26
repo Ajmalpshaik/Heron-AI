@@ -91,6 +91,8 @@ class Failure(object):
         # `refusedByRevit`: Revit itself would not take the change (issue
         # #2188). None from an add-in that does not say.
         self.refused_by_revit = None
+        # `refusedByTool`: the tool itself said no, in its own words (#2266).
+        self.refused_by_tool = None
 
     @property
     def may_retry(self):
@@ -367,6 +369,12 @@ _KNOWN = {
     "opens_own_transaction": (REFUSED, STOP,
                           "the fragment opens a Revit transaction of its own where none may "
                           "be opened - nothing ran"),
+    # ISSUE #2254: a job never presses Heron's own ribbon button. Read off the
+    # tool's C# before any of it ran, so REFUSED; the same tool gets the same answer.
+    "posts_heron_command": (REFUSED, STOP,
+                          "the tool would press one of Heron's own ribbon buttons, or finds a "
+                          "button Heron cannot tell from its own, and only a person presses "
+                          "those - nothing ran"),
     # Q-86: a card that waits for the modeller asked for as a change. Heron
     # holds its timers for a person only where nothing in the model can
     # change, so the add-in refuses it before anything runs.
@@ -816,6 +824,12 @@ def _beside(failure, reply):
     if reply.get("refusedByRevit") is True:
         failure.refused_by_revit = True
         failure.reason = "Revit itself would not keep the change; it is not a fault in Heron"
+    # ISSUE #2266: `fragment_threw` is a crash's code too, so the reason said
+    # "threw while running" of a tool that had refused in plain words.
+    if reply.get("refusedByTool") is True:
+        failure.refused_by_tool = True
+        failure.reason = ("the tool itself refused and gave its reason; it did not crash, and "
+                          "nothing it had done was kept")
     return failure
 
 

@@ -5323,6 +5323,12 @@ async def exercise_why(module):
                   and settings not in unheard,
                   "nothing heard: judged off and said to be assumed, where to ask Revit, and "
                   "this PC's file not named - it holds no switch (D-166)")
+            # ISSUE #2263: assumed off, and what can have brought it back since
+            # (D-253). The words of the line that says whose word it was, not
+            # of the reason above it.
+            check("brings them back with the Heron button and Remember my switches on"
+                  in " ".join(unheard.split()),
+                  "and that the Heron button may have brought them back since (D-253)")
         finally:
             heard.pop(4242, None)
             switches()

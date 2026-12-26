@@ -53,6 +53,9 @@
              Link="HeronScriptHost.cs" />
     <Compile Include="..\..\revit\Heron.Revit.Addin\HeronRunClock.cs"
              Link="HeronRunClock.cs" />
+    <!-- Issue #2266: a tool's own refusal, read after it came through the door. -->
+    <Compile Include="..\..\revit\Heron.Revit.Addin\HeronToolRefusal.cs"
+             Link="HeronToolRefusal.cs" />
   </ItemGroup>
 
   <ItemGroup>

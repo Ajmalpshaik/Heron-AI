@@ -647,8 +647,10 @@ namespace Heron.Revit.Addin
         /// NOTHING TO ADD RETURNS IT UNCHANGED, so an ordinary refusal is byte
         /// for byte what it was. A plain Json.Error is rebuilt with the
         /// sentence at the end of its message, which is the part the chat
-        /// prints; anything else keeps its words and carries the sentence
-        /// beside them as `rollbackNote`. Here rather than in RevitFragment so
+        /// prints, and so is one with fields beside its code - `refusedByTool`,
+        /// `refusedByRevit` - which keep their place after it; anything else
+        /// keeps its words and carries the sentence beside them as
+        /// `rollbackNote`. Here rather than in RevitFragment so
         /// the round trip through the bridge's own reader and writer is proved
         /// by the host - Json names nothing outside System.
         /// </summary>
@@ -658,8 +660,17 @@ namespace Heron.Revit.Addin
 
             var code = Heron.Bridge.Json.ReadString(reply, "error");
             var message = Heron.Bridge.Json.ReadString(reply, "message");
-            if (code != null && message != null && Heron.Bridge.Json.Error(code, message) == reply)
-                return Heron.Bridge.Json.Error(code, message + " " + more);
+            if (code != null && message != null)
+            {
+                // Up to its closing brace: what follows there is the fields.
+                var plain = Heron.Bridge.Json.Error(code, message);
+                var opening = plain.Substring(0, plain.Length - 1);
+                if (reply == plain || reply.StartsWith(opening + ", ", StringComparison.Ordinal))
+                {
+                    var told = Heron.Bridge.Json.Error(code, message + " " + more);
+                    return told.Substring(0, told.Length - 1) + reply.Substring(opening.Length);
+                }
+            }
 
             return reply.EndsWith("}", StringComparison.Ordinal)
                 ? reply.Substring(0, reply.Length - 1) + ", "
