@@ -1316,6 +1316,54 @@ async def exercise_door(module):
         check("Nothing in the model was changed" in said and "1,234" in said,
               "and that nothing was changed, from the add-in's own count")
 
+        # A TEXT THE CARD ITSELF READS BLANK IS SENT BLANK, NOT REFUSED (#2146).
+        def sent():
+            return dict((v["name"], v["value"]) for v in
+                        ((revit.asked[-1][1] if revit.asked else {}).get("values") or []))
+
+        revit.asked[:] = []
+        said = await ask(server, {"capability": "FIND_VIEWS"})
+        check(sent() == {"viewType": "", "nameContains": ""},
+              "FIND_VIEWS with no value given sends both as blank, as its card allows - found %r" % sent())
+        check("left blank, as its own help allows: viewType, nameContains" in said,
+              "and the answer says which values were left blank")
+        revit.asked[:] = []
+        said = await ask(server, {"capability": "FIND_VIEWS", "values": "nameContains=Plan"})
+        check(sent() == {"nameContains": "Plan", "viewType": ""} and "allows: viewType" in said,
+              "a value that was given is sent as given - found %r" % sent())
+        revit.asked[:] = []
+        said = await ask(server, {"capability": "FIND_VIEWS", "values": "nameContain=Plan"})
+        check("viewType" not in sent() and "nameContains" not in sent() and "left blank" not in said,
+              "a slip in a value's name fills nothing in, so the add-in still refuses it - found %r" % sent())
+        revit.asked[:] = []
+        await ask(server, {"capability": "SELECT_BY_WORKSET"})
+        check("worksetName" not in sent(),
+              "a value its card does not call blank is not made up - the add-in names it")
+        missing = module._missing_values
+        check(missing("find-views", "") == [] and missing("find-views", "nameContain=x")
+              == ["viewType", "nameContains"], "the words path asks for the same values the door does")
+        check(missing("select-by-workset", "") == ["worksetName", "categories"], "and a needed one is still named")
+        blank = {}
+        for name in sorted(os.listdir(os.path.join(ROOT, "brain", "fragments"))):
+            if os.path.isfile(os.path.join(ROOT, "brain", "fragments", name, "fragment.yaml")):
+                found = getattr(module, "_blank_values", lambda *_: [])(name, "")
+                if found:
+                    blank[name] = found
+        # EACH ONE READ BY A PERSON: a card that joins this list is one whose
+        # note must really say blank is an answer, not that blank is refused.
+        check(blank == {"find-views": ["viewType", "nameContains"], "report-view-filters": ["viewName"]},
+              "the cards read this way are exactly these two - found %r" % blank)
+        for note, allowed in (('Part of its name; "" is every name.', True), ("Blank means every one.", True),
+                              ('"" is refused.', False), ("An empty list is refused.", False),
+                              ("Blank is not allowed.", False), ("The name, never blank.", False)):
+            check(bool(module._BLANK_IS_READ.search(note)) is allowed,
+                  "%r %s blank" % (note, "allows" if allowed else "does not allow"))
+        contracts = module._checklist_contracts([{"capability": "FIND_VIEWS"},
+                                                 {"capability": "SELECT_BY_WORKSET"}])
+        check(contracts["FIND_VIEWS"]["required"] == []
+              and contracts["SELECT_BY_WORKSET"]["required"] == ["worksetName", "categories"],
+              "a saved check may leave the same values out, and no other")
+
         # AN ADD-IN THAT NEVER COUNTED MUST NOT BE SAID TO HAVE - row 5b-350.
         revit.asked[:] = []
         revit.reply = {k: v for k, v in reply.items() if k != "elementsCounted"}

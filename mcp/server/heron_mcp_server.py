@@ -1307,6 +1307,52 @@ def _replaced_by(capability):
     return name
 
 
+#: A need's own note saying blank is a value it reads: `"", "any" or "all" is
+#: every type`, `"" is every name`, `BLANK for the project-wide report`. A blank
+#: that is refused, required or wrong is not one of these.
+_BLANK_IS_READ = re.compile(
+    r'(?:""|\b(?:blank|empty)\b)(?:,?(?: or)? "[^"]*")*,? (?:is|means|for)\b'
+    r"(?! (?:refused|required|needed|not|never|an? (?:error|refusal|mistake))\b)", re.I)
+
+
+def _blank_values(folder, values):
+    """The text values of a READ that were not given and that its own card says
+    may be blank, in the card's order - sent as empty text instead of refused.
+
+    WHY (issue #2146). FIND_VIEWS says of both its values that "" is every type
+    and every name, and with neither given it was refused for want of them. The
+    add-in cannot know: it is told a name and a type, never the note. So the
+    card's own sentence is read here, by the reader that serves it to the chat
+    (heron_fragment.need_notes), and the value is sent as the empty text the
+    chat could have typed.
+
+    ONLY A CARD THAT READS. On one that changes the model a blank left unsaid is
+    a question, not an answer. And only when every value given is one the card
+    takes: `nameContain=Plan` beside a filter left out is a slip in the filter's
+    name, and answering for every view would be the wrong answer to it.
+    """
+    card = bridge.card_path(_repo_root(), folder, "fragment.yaml")
+    needs = bridge.fragment_needs(card)
+    if needs is None or tools.door_refusal("revit_read", bridge.fragment_risk(card), folder):
+        return []
+    supplied = _values_array(values)
+    if bridge.undeclared_values(supplied, needs)[0]:
+        return []
+    brain_path = os.path.join(_repo_root(), "brain")
+    if brain_path not in sys.path:
+        sys.path.insert(0, brain_path)
+    try:
+        import heron_fragment as HF
+        notes = HF.need_notes(card)
+    except Exception:                      # noqa: BLE001 - unread is "ask", as before
+        return []
+    given = set(v["name"] for v in supplied)
+    return [n.get("name") for n in needs
+            if n.get("type") == "string" and HF.need_source(n) == "request"
+            and not HF.need_may_be_absent(n) and n.get("name") not in given
+            and _BLANK_IS_READ.search(notes.get(n.get("name")) or "")]
+
+
 def _missing_values(folder, values):
     """The `source: request` values this fragment cannot run without and the
     caller did not give - [] when none are missing, None when its contract
@@ -1328,7 +1374,7 @@ def _missing_values(folder, values):
         import heron_fragment as HF
     except Exception:
         return None
-    given = set(v["name"] for v in _values_array(values))
+    given = set(v["name"] for v in _values_array(values)) | set(_blank_values(folder, values))
     return [n.get("name") for n in needs
             if HF.need_source(n) == "request"
             and not HF.need_may_be_absent(n)
@@ -3757,7 +3803,8 @@ def revit_read(capability: str = "", values: str = "",
     if wanted:
         args["sendIds"] = ",".join(wanted)
 
-    supplied = _values_array(values)
+    blank = _blank_values(folder, values)
+    supplied = _values_array(values) + [{"name": name, "value": ""} for name in blank]
     if supplied:
         args["values"] = supplied
 
@@ -3845,6 +3892,8 @@ def revit_read(capability: str = "", values: str = "",
     if bound:
         lines.append("  inputs: %s" % bound)
 
+    if blank:
+        lines.append("  left blank, as its own help allows: %s" % ", ".join(blank))
     lines.extend(_ignored_lines(undeclared, takeable))
     lines.extend(_never_read_lines(never_read, needs))
 
@@ -7729,10 +7778,15 @@ def _checklist_contracts(checks):
             continue
         card = bridge.card_path(_repo_root(), folder, "fragment.yaml")
         read = brain.fragment_contract(folder) or {}
+        # A text its card reads blank is sent blank by revit_read, so a check
+        # that leaves it out runs too (issue #2146).
+        blank = _blank_values(folder, "")
         contracts[capability] = {"risk": bridge.fragment_risk(card),
                                  "needs": bridge.fragment_needs(card),
                                  "provides": read.get("provides"),
-                                 "required": read.get("required"),
+                                 "required": [name for name in read.get("required") or ()
+                                              if name not in blank]
+                                 if read.get("required") is not None else None,
                                  "selection": read.get("selection") or []}
     return contracts
 
