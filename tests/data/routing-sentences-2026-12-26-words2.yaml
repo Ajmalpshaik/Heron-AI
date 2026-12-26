@@ -112,6 +112,12 @@ groups:
   - say: what are the room names on level 2
     expect: not-a-write
 
+- group: 'two sentences left by the scope change (row 5b-2370)'
+  expect: want DELETE_ELEMENTS
+  sentences:
+  - delete the dimension in this family
+  - delete all the ducts in the model
+
 - group: 'plain: the model counted, and by type'
   sentences:
   - say: how many elements of each category are in the model
