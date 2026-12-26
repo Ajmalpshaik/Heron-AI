@@ -16,7 +16,7 @@
     that puts an Autodesk reference into that file takes this whole project
     with it.
 
-    TWO MODES, chosen by the first argument.
+    THREE MODES, chosen by the first argument.
 
       shots   renders every state the banner has - reading, changing,
               finished, stopped, a long project name, and the case where no
@@ -38,6 +38,16 @@
     exists to cover, and nothing had caught it. See the 2026-09-17 note in
     docs/handover-archive.
 
+      windows the other windows Heron draws - Bridge Status, Settings, a
+              switch's question - on a small work area, far off the screen
+              and never activated: do they fit, are their buttons in sight,
+              does the keyboard's button wear a ring. tests/test_windows_fit.py
+              runs it, and adds the Commands pane by handing over a stand-in
+              for the few Revit names that file carries (HeronPaneStub).
+
+    HeronAddinSource points the links at another copy of the add-in's source,
+    which is how those checks were seen to fail on the windows as they were.
+
     Building it also serves as the version gate. TargetFramework follows
     HeronTfm, so building it for each release is what proves the banner still
     compiles for every runtime Revit uses - net472 through net10.0-windows.
@@ -56,11 +66,27 @@
     <AssemblyName>Heron.Banner.TestHost</AssemblyName>
     <LangVersion>latest</LangVersion>
     <UseWPF Condition="'$(HeronTfm)' != 'net472' AND '$(HeronTfm)' != 'net48'">true</UseWPF>
+    <HeronAddinSource Condition="'$(HeronAddinSource)' == ''">..\..\revit\Heron.Revit.Addin\</HeronAddinSource>
+    <DefineConstants Condition="'$(HeronPaneStub)' != ''">$(DefineConstants);HERON_PANE</DefineConstants>
   </PropertyGroup>
 
   <ItemGroup>
-    <Compile Include="..\..\revit\Heron.Revit.Addin\HeronActivityBanner.cs"
-             Link="HeronActivityBanner.cs" />
+    <Compile Include="$(HeronAddinSource)HeronActivityBanner.cs" Link="HeronActivityBanner.cs" />
+    <Compile Include="$(HeronAddinSource)HeronWindowStyle.cs" Link="HeronWindowStyle.cs" />
+    <Compile Include="$(HeronAddinSource)HeronBridgeStatusWindow.cs" Link="HeronBridgeStatusWindow.cs" />
+    <Compile Include="$(HeronAddinSource)HeronSettingsWindow.cs" Link="HeronSettingsWindow.cs" />
+    <Compile Include="$(HeronAddinSource)HeronSwitchWindow.cs" Link="HeronSwitchWindow.cs" />
+    <Compile Include="$(HeronAddinSource)IconLoader.cs" Link="IconLoader.cs" />
+    <None Include="$(HeronAddinSource)Resources\*.png" Link="Resources\%(Filename)%(Extension)"
+          CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(HeronPaneStub)' != ''">
+    <Compile Include="$(HeronPaneStub)" Link="PaneStub.cs" />
+    <Compile Include="$(HeronAddinSource)HeronCommandsPane.cs" Link="HeronCommandsPane.cs" />
+    <Compile Include="$(HeronAddinSource)HeronCommandStore.cs" Link="HeronCommandStore.cs" />
+    <Compile Include="..\..\revit\Heron.Bridge\Json.cs" Link="Json.cs" />
+    <Compile Include="..\..\platform\Heron.Core\HeronPaths.cs" Link="HeronPaths.cs" />
   </ItemGroup>
 
   <!-- .NET Framework does not get WPF from UseWPF; it is referenced. The

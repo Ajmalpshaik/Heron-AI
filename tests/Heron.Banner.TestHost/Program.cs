@@ -45,9 +45,9 @@ namespace Heron.Banner.TestHost
             _mode = args.Length > 0 ? args[0].ToLowerInvariant() : "shots";
             _outDir = args.Length > 1 ? args[1] : Path.Combine(Path.GetTempPath(), "heron-banner");
 
-            if (_mode != "shots" && _mode != "freeze")
+            if (_mode != "shots" && _mode != "freeze" && _mode != "windows")
             {
-                Console.Error.WriteLine("Usage: Heron.Banner.TestHost <shots|freeze> [output folder]");
+                Console.Error.WriteLine("Usage: Heron.Banner.TestHost <shots|freeze|windows> [output folder]");
                 return 2;
             }
 
@@ -55,7 +55,10 @@ namespace Heron.Banner.TestHost
 
             var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
             app.Startup += OnStartup;
-            return app.Run();
+            app.Run();
+
+            // What a check left there. Returning Run's own answer said 0 whatever failed.
+            return Environment.ExitCode;
         }
 
         private static async void OnStartup(object sender, StartupEventArgs e)
@@ -63,6 +66,7 @@ namespace Heron.Banner.TestHost
             try
             {
                 if (_mode == "freeze") await FreezeTest.Run(_outDir);
+                else if (_mode == "windows") await WindowsTest.Run(_outDir);
                 else await Capture();
             }
             catch (Exception ex)

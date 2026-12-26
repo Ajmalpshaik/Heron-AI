@@ -191,8 +191,8 @@ namespace Heron.Revit.Addin
         /// The CAD file this instance came from, as a modeller would name it.
         ///
         /// ASKED OF THE TYPE, NOT THE INSTANCE, and that is the whole fix.
-        /// `ImportInstance.Name` describes where the thing SITS - against
-        /// Project1 work_ajmal.al on 2026-09-18 it read `location <Not
+        /// `ImportInstance.Name` describes where the thing SITS - against a
+        /// test project on 2026-09-18 it read `location <Not
         /// Shared>`, which is a correct answer to a question nobody asked. The
         /// filename lives on the CADLinkType, which is also what Revit's own
         /// Manage Links dialog shows.
