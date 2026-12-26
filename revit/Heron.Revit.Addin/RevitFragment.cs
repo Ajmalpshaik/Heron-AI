@@ -4653,7 +4653,8 @@ namespace Heron.Revit.Addin
             var cut = given != null && (given.Count > MostGiven || (table != null && table.More));
             var which = said.GivenSentence(cut ? given.Take(MostGiven).ToList() : given, cut,
                                            table == null ? (Func<string, string>)null : table.RowOf,
-                                           owned == null ? null : owned.Of, owned == null ? null : owned.Names);
+                                           owned == null ? null : owned.Ids, owned == null || owned.All,
+                                           owned == null ? null : owned.Names);
 
             return what + " " + why + (which.Length == 0 ? "" : " " + which) + " Heron rolled the whole job back rather than let Revit "
                  + "resolve it its own way - Revit's own fix for an error can be to delete the "

@@ -159,10 +159,12 @@ namespace Heron.Revit.Addin
             }
         }
 
-        /// <summary>Which given element each of what Revit named belongs to, and what those are.</summary>
+        /// <summary>The given elements that what Revit named belongs to, and what they are.</summary>
         private sealed class Owners
         {
-            internal readonly Dictionary<string, string> Of = new Dictionary<string, string>(StringComparer.Ordinal);
+            internal readonly List<string> Ids = new List<string>();
+            /// <summary>Does everything Revit named belong to one of them?</summary>
+            internal bool All;
             internal readonly Dictionary<string, string> Names = new Dictionary<string, string>(StringComparer.Ordinal);
         }
 
@@ -173,8 +175,9 @@ namespace Heron.Revit.Addin
         /// WHOSE THE NAMED ELEMENTS ARE (issue #2174). Seven walls were given and
         /// Revit named two curtain grid lines, which are nobody's to a reader.
         /// Each given element is asked for its dependents, and a wall for its
-        /// curtain grid's lines, until all are found or the time is up. What is
-        /// not found is not said. Never throws.
+        /// curtain grid's lines. Every one is asked, because two can own the same
+        /// thing; when the time runs out first, none is named - one found so far
+        /// may not be the one. Never throws.
         /// </summary>
         private static Owners OwnersOf(Document doc, List<string> named, IEnumerable<string> given,
                                        IDictionary<string, ElementId> model)
@@ -185,9 +188,10 @@ namespace Heron.Revit.Addin
             {
                 var texts = new HashSet<string>(named, StringComparer.Ordinal);
                 var clock = System.Diagnostics.Stopwatch.StartNew();
+                var owned = new HashSet<string>(StringComparer.Ordinal);
                 foreach (var id in IdsInModel(given, model))
                 {
-                    if (found.Of.Count == texts.Count || clock.ElapsedMilliseconds > OwnersBudget) break;
+                    if (clock.ElapsedMilliseconds > OwnersBudget) return new Owners();
                     var one = doc.GetElement(id);
                     if (one == null || CarriesTheModel(one)) continue;
                     var hangs = new List<ElementId>();
@@ -204,22 +208,20 @@ namespace Heron.Revit.Addin
                         }
                     }
                     catch (Exception) { }
-                    var owner = id.ToString();
-                    foreach (var hung in hangs)
-                    {
-                        var text = hung.ToString();
-                        if (text == owner || !texts.Contains(text) || found.Of.ContainsKey(text)) continue;
-                        found.Of[text] = owner;
-                        if (found.Names.ContainsKey(owner)) continue;
-                        var called = NameOf(doc, id);
-                        found.Names[owner] = RevitDispatcher.Clean(ListedAs(doc, id)
-                            + (string.IsNullOrEmpty(called) ? "" : " \"" + called + "\""));
-                    }
+                    var its = hangs.Select(hung => hung.ToString()).Where(texts.Contains).ToList();
+                    if (its.Count == 0) continue;
+                    owned.UnionWith(its);
+                    var called = NameOf(doc, id);
+                    found.Ids.Add(id.ToString());
+                    found.Names[id.ToString()] = RevitDispatcher.Clean(ListedAs(doc, id)
+                        + (string.IsNullOrEmpty(called) ? "" : " \"" + called + "\""));
                 }
+                found.All = owned.Count == texts.Count;
             }
             catch (Exception ex)
             {
                 HeronApplication.Log("Could not look for what Revit's refusal names: " + ex.Message);
+                return new Owners();
             }
             return found;
         }

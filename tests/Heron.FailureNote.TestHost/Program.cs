@@ -129,14 +129,20 @@ namespace Heron.FailureNote.TestHost
             Check(string.Join(",", note.Unowned(file.Ids)) == "71,72",
                   "what Revit names that the run was not given is what is looked for");
             var says = note.GivenSentence(file.Ids, false, file.RowOf,
-                new Dictionary<string, string> { { "71", "905" }, { "72", "905" } },
+                new[] { "905" }, true,
                 new Dictionary<string, string> { { "905", "Walls \"Curtain Wall 1\"" } });
             Check(says == "Of the 3 elements this run was given, what Revit names belongs to element id "
                           + "905 - Walls \"Curtain Wall 1\", row 6 of the file.",
                   "THE ISSUE'S OWN CASE: the wall and its row, where Revit named two grid lines - \"" + says + "\"");
-            Check(note.GivenSentence(file.Ids, false, file.RowOf, new Dictionary<string, string>(), null)
-                      .StartsWith("Revit does not say which of the 3 elements", StringComparison.Ordinal),
-                  "and with no owner found it is not guessed");
+            Check(note.GivenSentence(file.Ids, false, file.RowOf, new string[0])
+                      .StartsWith("Revit does not say which of the 3 elements", StringComparison.Ordinal)
+                  && note.GivenSentence(file.Ids, true, file.RowOf, new[] { "905" })
+                      .StartsWith("Heron looked for the first 3 elements", StringComparison.Ordinal),
+                  "with no owner found, or with more given than were looked at, it is not guessed");
+            Check(note.GivenSentence(file.Ids, false, file.RowOf, new[] { "901", "905" }, false)
+                      == "Of the 3 elements this run was given, some of what Revit names belongs to element ids "
+                         + "901, row 2 of the file, 905, row 6 of the file.",
+                  "two that own it are both named, and what is not accounted for is not claimed");
 
             var direct = new HeronFailureNote();
             direct.RollsBack(null, Batch(new HeronFailureNote.Posted(Error, "Too low.", 1,

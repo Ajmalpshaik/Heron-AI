@@ -852,6 +852,30 @@ namespace Heron.StackGuard.TestHost
                 Check(Said(HeronScriptEngine.Run(kept, new StandInGlobals())) == expected, "and the same when it is run again");
             }
 
+            // ONE COMPILE, GIVEN OR NOT: the line an optional input is bound by.
+            const string list = "System.Collections.Generic.List<int>";
+            var needs = HeronBindingNote.Line("bool", "on", "false") + HeronBindingNote.Line("string", "view", "null")
+                      + HeronBindingNote.Line(list, "many", "new " + list + "()") + HeronBindingNote.Line("int", "must", null);
+            var asked = HeronScriptEngine.Compile(needs + "var n = many.Count;",
+                Referencing(HeronFragmentReferences.With()), typeof(StandInGlobals), new List<string>());
+            Check(asked != null, "the generated lines compile: " + needs);
+            if (asked != null)
+            {
+                var values = new StandInGlobals();
+                values.__heron["must"] = 5;
+                Check(Said(HeronScriptEngine.Run(asked, values)).EndsWith("on=False;view=null;many=" + new List<int>() + ";must=5;n=0;",
+                                                                          StringComparison.Ordinal),
+                      "an input left out is what its card says it is then - " + Said(HeronScriptEngine.Run(asked, values)));
+                values.__heron["on"] = true;
+                values.__heron["view"] = "Level 1";
+                values.__heron["many"] = new List<int> { 1, 2 };
+                Check(Said(HeronScriptEngine.Run(asked, values)).EndsWith("on=True;view=Level 1;many=" + new List<int>() + ";must=5;n=2;",
+                                                                          StringComparison.Ordinal),
+                      "and the SAME compiled script takes them when they are given - " + Said(HeronScriptEngine.Run(asked, values)));
+                values.__heron["view"] = null;
+                Check(Said(HeronScriptEngine.Run(asked, values)).Contains("view=null;"), "a given nothing is nothing");
+            }
+
             object compiled;
             var script = LetGo(out compiled);
             for (var i = 0; i < 3; i++) { GC.Collect(); GC.WaitForPendingFinalizers(); }
@@ -1289,6 +1313,8 @@ namespace Heron.StackGuard.TestHost
     /// </summary>
     public sealed class StandInGlobals
     {
+        /// <summary>The values a run is given, by name, as HeronFragmentGlobals holds them.</summary>
+        public IDictionary<string, object> __heron = new Dictionary<string, object>();
     }
 }
 

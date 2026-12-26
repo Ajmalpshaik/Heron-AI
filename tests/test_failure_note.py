@@ -482,9 +482,10 @@ def wiring():
           and "new System.IO.StreamReader(file)" in named,
           "only for a card that declares both rows and csvPath, and opened as the tool opens it")
     owners = body_of(trial, "static Owners OwnersOf(") or ""
-    check("clock.ElapsedMilliseconds > OwnersBudget" in owners and "CarriesTheModel(one)" in owners
+    check("if (clock.ElapsedMilliseconds > OwnersBudget) return new Owners();" in owners and "CarriesTheModel(one)" in owners
           and "GetUGridLineIds()" in owners and "GetDependentElements(null)" in owners,
-          "and what Revit names is traced to the given wall it belongs to, on a clock")
+          "and what Revit names is traced to the given wall it belongs to, on a clock - "
+          "and to none when the clock runs out, because another may own it too")
     cards = []
     for card in glob.glob(os.path.join(ROOT, "brain", "fragments", "*", "fragment.yaml")):
         body = (read(card) or "").split("\n  provides:")[0].split("\nprovides:")[0]
