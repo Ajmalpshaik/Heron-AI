@@ -539,7 +539,7 @@ OWN = [
 # SECTION 9 - WORDS THAT NAME A SCOPE ON A CARD THAT RUNS AT ONCE.
 # A phrasing a card declares - its identity too - is not a suggestion: typed word
 # for word, revit_change runs that card in the same call when no typed value is
-# missing (mcp/server/heron_mcp_server.py, _choose). `elements` is not a typed
+# missing (the MCP server, _missing_values). `elements` is not a typed
 # value, it is the SELECTION. On 2026-12-26 "delete all the walls in the model"
 # was declared on DELETE_ELEMENTS for an hour, on a branch: with five ducts
 # selected it would have deleted the five ducts, and no value was missing to stop
