@@ -447,6 +447,13 @@ class _OverLimit(object):
         self.arrived = arrived
 
 
+class _NoAnswerInTime(object):
+    """What `_read_line` hands back when the time limit passed with no answer
+    (issue #2152) - not None, which is a connection that ended without one.
+    The two part ways for a read: a dropped connection is asked again, and a
+    Revit that is not answering is not made to be waited for three times."""
+
+
 def _megabytes(count):
     """A byte count as a modeller reads one: "16.0 MB"."""
     return "%.1f MB" % (count / (1024.0 * 1024.0))
@@ -509,7 +516,61 @@ def unreadable_reply(size):
                         % (size, "" if size == 1 else "s"))}
 
 
-def lost_reply(sent):
+def _seconds(limit):
+    """A time limit as a modeller reads one: "90 seconds"."""
+    whole = max(1, int(round(limit)))
+    return "%d second%s" % (whole, "" if whole == 1 else "s")
+
+
+#: What an operation that may be asked again does, for the few that do more
+#: than read. Said when its answer did not come. ONLY WORDS: what is sent again
+#: is still `request`'s `idempotent`, and nothing here is read for that.
+_ASKING_AGAIN = dict.fromkeys(("isolate_temporary", "hide_temporary", "reset_temporary"),
+    "It only changes what a view shows for now and nothing in the model's data, so look at that "
+    "view, and it may be asked again")
+_ASKING_AGAIN.update({
+    "select_by_category": "It only changes what is selected in Revit, so it may be asked again",
+    "release_models": "It only frees models this chat was holding, and frees nothing twice, so "
+                      "it may be asked again",
+    "release": "It only ends this chat's hold on that Revit, so it may be asked again",
+    "stop_session": "It only stops Heron in that Revit and closes no model, so it may be asked "
+                    "again",
+    "run_fragment_show": "It may have changed what Revit has on screen or selected, or which "
+                         "model is in front, and it opens no transaction in the model: look at "
+                         "Revit first, and then it may be asked again",
+})
+
+
+def _asking_again(op):
+    """Why `op` may be asked again, in the modeller's words, with no full stop."""
+    return _ASKING_AGAIN.get(op, "It only reads, so it may be asked again")
+
+
+def no_answer_in_time(limit, wrote, op=""):
+    """
+    The answer `request` gives when its own time limit ended the wait (issue
+    #2152): the same codes a lost answer has - `unknown_outcome` for a change,
+    `answer_lost` for a read - because the same thing is known, that the
+    request was sent and nobody can say from here whether it ran.
+
+    THE SENTENCE IS ITS OWN, because what the modeller does next differs: the
+    answer was not lost on the way, Revit has not given one, and the reason is
+    on the screen in front of them. Never sent again for either: a change could
+    be done twice, and a read would only wait the whole limit again.
+    """
+    said = ("Revit has not answered in %s, so Heron stopped waiting. Look at Revit: it may "
+            "still be working, or a box there may be waiting for an answer. " % _seconds(limit))
+    if wrote:
+        return {"ok": False, "error": "unknown_outcome",
+                "message": said + ("Heron cannot tell whether the change ran. Check the model "
+                                   "before trying again - repeating it could do the work "
+                                   "twice.")}
+    return {"ok": False, "error": "answer_lost",
+            "message": said + ("Whether the request ran is not known from here. %s once Revit "
+                               "is free." % _asking_again(op))}
+
+
+def lost_reply(sent, op=""):
     """
     The answer `request` gives for a READ that was sent and whose answer never
     came - after it has been sent `sent` times (FRAGMENT-ISSUES 5b-1167 (b)).
@@ -527,10 +588,40 @@ def lost_reply(sent):
     """
     return {"ok": False, "error": "answer_lost",
             "message": ("The request reached Revit - it was sent %d time%s - and no "
-                        "answer came back, so whether it ran is not known from here. It "
-                        "only reads, so it may be asked again; if Revit is busy, wait "
-                        "for it first."
-                        % (sent, "" if sent == 1 else "s"))}
+                        "answer came back, so whether it ran is not known from here. "
+                        "%s; if Revit is busy, wait for it first."
+                        % (sent, "" if sent == 1 else "s", _asking_again(op)))}
+
+
+def on_undo_list(reply, sent_out=False):
+    """
+    True when a kept reply SHOWS that this job put something on Revit's undo
+    list - and False when it shows none, or does not say.
+
+    "PRESS CTRL+Z" IS AN INSTRUCTION, and said after a job that made no entry it
+    takes back whatever the modeller did before it. So it is given on what the
+    add-in reports and on nothing else: its undo guard saying the job is on top
+    (`undoState`), or Revit's own change report counting something in it. A job
+    that ran outside the model it was aimed at (D-192) made no entry there.
+
+    `sent_out` is a Publish job. Only the guard is believed for one: a sync
+    empties the undo list after the changes it counted.
+    """
+    if not isinstance(reply, dict) or reply.get("ranOutsideTheModel") is True:
+        return False
+    if reply.get("verdictKind") not in (None, "kept") or reply.get("undoState") == "nothing":
+        return False
+    if reply.get("undoState") == "onTop":
+        return True
+    changes = reply.get("changes")
+    if sent_out or not isinstance(changes, dict):
+        return False
+    # AS heron_server_core.kept_nothing READS IT: a report Heron could not read
+    # all of has no total to go by, and an event in it is a committed change.
+    try:
+        return float(changes.get("total" if changes.get("witnessed") is True else "events") or 0) > 0
+    except (TypeError, ValueError):
+        return False
 
 
 #: The answers `request` writes ITSELF, in place of one it could not use or
@@ -594,6 +685,41 @@ def server_pid(handle):
         return int(pid.value) if ok and pid.value else None
     except Exception:                                    # noqa: BLE001 - "could not ask"
         return None
+
+
+#: HOW LONG A CANCELLED READ OR WRITE IS GIVEN TO LET GO before Heron stops
+#: caring. Windows ends one at once; this only bounds the wait if it does not.
+CANCEL_WAIT_S = 2.0
+
+
+def _let_go(handle, worker):
+    """
+    End the read or write `worker` is stuck in on this pipe (issue #2152).
+
+    CLOSING THE HANDLE DOES NOT DO IT, and closing it was the whole plan: on
+    Windows, closing a file another thread is reading WAITS for that read. So
+    the time limit passed, `request` closed the handle, and the close sat until
+    Revit itself went away - 22 minutes for a limit of eight. CancelIoEx ends
+    the read, and then the close is free.
+
+    Asked again until the thread is out, because a cancel that lands between
+    two reads ends nothing. Never raises: off Windows, or where Windows says
+    no, the thread is left behind - it is a daemon and holds nothing open.
+    """
+    if os.name != "nt":
+        return
+    try:
+        import ctypes
+        import msvcrt
+        from ctypes import wintypes
+        raw = wintypes.HANDLE(msvcrt.get_osfhandle(handle.fileno()))
+        cancel = ctypes.windll.kernel32.CancelIoEx
+        until = time.time() + CANCEL_WAIT_S
+        while worker.is_alive() and time.time() < until:
+            cancel(raw, None)
+            worker.join(0.05)
+    except Exception:                                    # noqa: BLE001 - see docstring
+        return
 
 
 def server_mismatch(expected_pid, served_by):
@@ -705,6 +831,57 @@ class Bridge(object):
             except OSError:
                 pass
 
+    def _abandon(self, handle):
+        """
+        Drop a connection whose time limit has passed, without waiting for it.
+
+        The close runs on a thread of its own: with the read ended (`_let_go`)
+        it is over at once, and if Windows could not end the read the close
+        waits for Revit there, where nobody is waiting for the close.
+        """
+        self._handle = None
+
+        def closing():
+            try:
+                handle.close()
+            except (OSError, ValueError):
+                pass
+
+        closer = threading.Thread(target=closing)
+        closer.daemon = True
+        closer.start()
+        closer.join(0.5)
+
+    def _write(self, handle, payload, timeout):
+        """
+        Send one request line. True when it went, False when the time limit
+        passed with Revit not taking it - it is then ended, and the caller
+        abandons the handle. A write that FAILED raises, as it always did.
+
+        ON A THREAD WITH A LIMIT, LIKE THE READ (issue #2152). A pipe holds a
+        few thousand bytes and a request carries the tool's whole code, so a
+        write to a Revit that has stopped entirely waits for it - with no limit
+        at all until 2026-12-26.
+        """
+        failed = []
+
+        def writer():
+            try:
+                handle.write(payload)
+            except Exception as why:                   # noqa: BLE001 - raised below
+                failed.append(why)
+
+        worker = threading.Thread(target=writer)
+        worker.daemon = True
+        worker.start()
+        worker.join(timeout)
+        if worker.is_alive():
+            _let_go(handle, worker)
+            return False
+        if failed:
+            raise failed[0]
+        return True
+
     def _connect(self, timeout):
         """Open the pipe, retrying while the bridge finishes standing up."""
         deadline = time.time() + timeout
@@ -727,15 +904,16 @@ class Bridge(object):
 
     def _read_line(self, handle, timeout, on_wait=None):
         """
-        One newline-terminated response, or None if it never arrives - or an
+        One newline-terminated response, or None if the connection ended
+        without one, or `_NoAnswerInTime` when `timeout` passed first - or an
         `_OverLimit` when more than REPLY_LIMIT_BYTES arrived with no newline
         (5b-1167). Reading stops there, so the rest of that line is still in
         the pipe: the caller must close the handle, never reuse it.
 
         The read runs on a helper thread because a pipe handle cannot be given a
-        deadline of its own here. On timeout the caller closes the handle, which
-        unblocks the thread - it is a daemon, so it can never hold the process
-        open either way.
+        deadline of its own here. On timeout the read is ended here, by
+        `_let_go`, and the caller abandons the handle. The thread is a daemon,
+        so it can never hold the process open either way.
 
         `on_wait`, when given, is called every WAIT_NOTE_S with the seconds
         waited so far, from THIS thread - the one that sent the request - and
@@ -782,7 +960,12 @@ class Bridge(object):
                     except Exception:                  # noqa: BLE001 - see docstring
                         on_wait = None
         if worker.is_alive():
-            return None            # still waiting; the caller closes the handle
+            _let_go(handle, worker)
+            # AN ANSWER THAT ARRIVED WHILE THE WAIT WAS BEING ENDED IS AN
+            # ANSWER, and only a whole one is: half a line is what the cancel cut.
+            line = None if worker.is_alive() else result.get("line")
+            if not (line and line.endswith(b"\n")):
+                return _NoAnswerInTime()
         if result.get("over"):
             return _OverLimit(result["over"])
         return result.get("line") or None
@@ -813,7 +996,9 @@ class Bridge(object):
         the model and `idempotent` defaults to True - though a read that ran
         may still have used up what the chain carried (row 5b-273), which is
         why a read whose every answer was lost says it was sent rather than
-        coming back None. Step 6 writes MUST pass False - repeating
+        coming back None. A read that hit its TIME LIMIT is not sent again at
+        all (issue #2152): the limit is the caller's whole wait, and three of
+        them in a row was three times what it asked for. Step 6 writes MUST pass False - repeating
         a move because the answer went missing would move the same ducts twice,
         and "it looked like it failed" is exactly how that happens.
 
@@ -851,16 +1036,24 @@ class Bridge(object):
         # (b)). One is enough to make "never reached" untrue, whatever the
         # later attempts did.
         sent_and_lost = 0
+        # A READ SENT AGAIN GETS WHAT IS LEFT OF ITS LIMIT, never a new one:
+        # three connections dropped late were three whole limits. Set when the
+        # first answer is lost; until then nothing has been waited for.
+        ends = None
 
         for attempt in range(1, RETRY_ATTEMPTS + 1):
             if attempt > 1:
                 # Backoff, so a bridge that is mid-restart is given time to come
                 # back rather than hammered while it does.
-                time.sleep(RETRY_BACKOFF_S * (2 ** (attempt - 2)))
+                pause = RETRY_BACKOFF_S * (2 ** (attempt - 2))
+                if ends is not None and ends - time.time() <= pause:
+                    break
+                time.sleep(pause)
 
             handle = getattr(self, "_handle", None)
             if handle is None:
-                handle = self._connect(timeout)
+                handle = self._connect(timeout if ends is None else
+                                       min(timeout, max(0.0, ends - time.time())))
                 if handle is None and getattr(self, "_wrong_server", None):
                     # D-162: opened, refused, nothing sent - not worth a retry.
                     return {"ok": False, "error": "wrong_server", "message": self._wrong_server}
@@ -868,15 +1061,27 @@ class Bridge(object):
                     continue          # never opened; nothing was sent
                 self._handle = handle
 
+            # ONE LIMIT FOR THE WHOLE WAIT: what sending used is not there to
+            # be waited again for the answer.
+            started = time.time()
+            limit = (response_timeout if ends is None
+                     else max(0.0, ends - started))
             try:
-                handle.write(payload)
+                went = self._write(handle, payload, limit)
             except (OSError, ValueError):
                 # The write failed, so the request never left this machine.
                 # Always safe to try again, whatever the operation was.
                 self.close()
                 continue
 
-            line = self._read_line(handle, response_timeout, on_wait)
+            line = _NoAnswerInTime()
+            if went:
+                line = self._read_line(
+                    handle, max(0.0, limit - (time.time() - started)), on_wait)
+
+            if isinstance(line, _NoAnswerInTime):
+                self._abandon(handle)
+                return no_answer_in_time(response_timeout, wrote=not idempotent, op=op)
 
             if line is None:
                 self.close()
@@ -898,6 +1103,8 @@ class Bridge(object):
                                         "before trying again - repeating it could do the work "
                                         "twice.")}
                 sent_and_lost += 1
+                if ends is None:
+                    ends = started + response_timeout
                 continue
 
             if isinstance(line, _OverLimit):
@@ -921,7 +1128,7 @@ class Bridge(object):
         # A READ THAT LEFT AND NEVER GOT ITS ANSWER IS NOT "NEVER REACHED"
         # (5b-1167 (b)) - that is what None says, and only what it says now.
         if sent_and_lost:
-            return lost_reply(sent_and_lost)
+            return lost_reply(sent_and_lost, op)
         return None
 
 
@@ -3249,12 +3456,13 @@ def cmd_try_once(name, values=None, session=None, in_document=None):
     if unasked:
         told = ("run ONCE on the live model on %s with NO Keep or Discard box - the owner's "
                 "Ask to Delete switch was off in Revit (D-197) - so NOBODY LOOKED at the "
-                "result in Revit; %s" % (today, "Revit kept it as one undo step" if kept
-                                         else "nothing was kept"))
+                "result in Revit; %s" % (today, "nothing was kept" if not kept
+                                         else "Revit kept it as one undo step"
+                                         if on_undo_list(reply) else "Revit kept it"))
     elif kept:
         told = ("run ONCE on the live model through the Keep or Discard box in Revit "
                 "(D-119) on %s; the modeller saw the result in Revit and pressed Keep, "
-                "and Revit kept it as one undo step" % today)
+                "and Revit kept it%s" % (today, " as one undo step" if on_undo_list(reply) else ""))
     elif answer == "discard":
         told = ("run ONCE on the live model through the Keep or Discard box in Revit "
                 "(D-119) on %s; the modeller pressed Discard" % today)
@@ -3343,8 +3551,13 @@ def cmd_try_once(name, values=None, session=None, in_document=None):
         print("ask for it again with try-once.")
     elif kept and unasked:
         print("NOBODY WAS ASKED: Ask to Delete is off in that Revit, so the run was kept")
-        print("without the Keep or Discard box. Look at it in Revit now - Ctrl+Z takes it")
-        print("back as one step. It is still DRAFT; whether this run counts as its proof's")
+        if on_undo_list(reply):
+            print("without the Keep or Discard box. Look at it in Revit now - Ctrl+Z takes it")
+            print("back as one step.")
+        else:
+            print("without the Keep or Discard box. Look at it in Revit now. The reply does not")
+            print("show anything on Revit's undo list, so do not press Ctrl+Z for it unseen.")
+        print("It is still DRAFT; whether this run counts as its proof's")
         print("positive case is the signer's call. The negative case is its own run:")
         print("  python mcp/client/heron_bridge_client.py validate %s --write --kept ..."
               % name)
@@ -5158,7 +5371,9 @@ def main(argv):
             print("  --write                 run a MODIFY fragment, in a transaction. A")
             print("                          PUBLISH or ADMIN one goes as its own operation,")
             print("                          refused unless its switch is on in Revit")
-            print("  --write --apply         ...and KEEP what it did (one Ctrl+Z undoes it).")
+            print("  --write --apply         ...and KEEP what it did. A change to the model is")
+            print("                          one undo entry; a file, a save or a sync is")
+            print("                          past any Undo.")
             print("                          Whatever its status (D-249); refused only")
             print("                          when its card cannot be read")
             print("  --expect-from <fragment>  consume what THAT fragment left, instead")

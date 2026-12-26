@@ -2041,6 +2041,13 @@ class Companion(object):
         table opened from the chat need not open a second browser tab."""
         return self.running and time.time() - self._seen < seconds
 
+    def page_was_opened(self):
+        """Whether a page has shown itself at all since this Companion started
+        (issue #2199). A page behind another tab is woken by the browser only
+        now and then, and one the modeller closed stays closed: neither is a
+        reason to open another for an answer the chat already has in words."""
+        return self.running and self._seen > 0
+
     def hosts(self):
         return ("127.0.0.1:%d" % self.port, "localhost:%d" % self.port)
 

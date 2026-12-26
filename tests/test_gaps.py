@@ -106,6 +106,30 @@ def main():
               "all three still count as failures - the split is in how they are judged")
 
         print()
+        print("3b. A job that stopped in Revit is not called a gap, nor waved through")
+        trail(workspace, [
+            u'{"at":"2026-09-07T10:00:00Z","op":"run_fragment_write","ok":false,'
+            u'"error":"operation_failed","ms":3}',
+            u'{"at":"2026-09-07T10:00:01Z","op":"run_fragment_read","ok":false,'
+            u'"error":"compile_failed","ms":9}',
+        ])
+        entries, _ = GAPS.read(workspace)
+        found = GAPS.analyse(entries)
+        check("operation_failed" not in found["defects"],
+              "a change Revit may have refused is not counted as a gap (#2188)")
+        check("operation_failed" not in found["refusals"]
+              and "operation_failed" not in found["unclassified"]
+              and (found.get("unsure") or {}).get("operation_failed") == 1,
+              "and it is on a line of its own - never filed as fine, and never lost")
+        check(found["recent"]["defects"] == 1,
+              "the newest day counts the one real defect alone")
+        told = io.StringIO()
+        GAPS.report(found, [], out=told)
+        check("does not say which" in told.getvalue()
+              and "threw out of the handler" not in told.getvalue(),
+              "and the report says plainly that the record cannot tell which")
+
+        print()
         print("4. An unknown error code is surfaced, not assumed harmless")
         trail(workspace, [
             u'{"at":"2026-09-07T10:00:00Z","op":"run_fragment_read","ok":false,'

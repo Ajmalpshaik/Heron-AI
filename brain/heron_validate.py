@@ -2220,7 +2220,16 @@ def accept(slug, by, library=None):
     with io.open(path, "w", encoding="utf-8") as fh:
         fh.write(after_text)
 
-    after = HF.load(frag.folder)
+    # A CARD THAT NO LONGER READS IS PUT BACK, as _write_into_proof does (row
+    # 5b-2348): the error left here with the signed card broken on disk.
+    try:
+        after = HF.load(frag.folder)
+    except ValueError as exc:
+        with io.open(path, "w", encoding="utf-8") as fh:
+            fh.write(before)
+        return 1, ("the card no longer reads with the proof in it: %s. Nothing "
+                   "was saved - the card is as it was and the draft is still "
+                   "there" % exc)
     if after.status != status_before:
         with io.open(path, "w", encoding="utf-8") as fh:
             fh.write(before)

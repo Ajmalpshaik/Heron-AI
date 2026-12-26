@@ -126,10 +126,15 @@ def fingerprint(skill, frags):
 
     A proof is of THIS composition: the skill as written and the C# each step
     ran. Any of them changing makes the proof stale, as a fragment's own
-    fingerprint does for its proof."""
+    fingerprint does for its proof.
+
+    LINE ENDINGS ARE NOT A CHANGE (row 5b-2348). A checkout on Windows may
+    write CRLF where the one that was signed held LF, and the raw bytes then
+    read a sound proof as stale - heron_fragment.fingerprint has the same
+    rule for the same reason."""
     digest = hashlib.sha256()
     with io.open(skill.path, "rb") as fh:
-        digest.update(fh.read())
+        digest.update(fh.read().replace(b"\r\n", b"\n"))
     for frag in frags:
         digest.update((frag.slug + ":" + frag.fingerprint()).encode("utf-8"))
     return digest.hexdigest()[:16]

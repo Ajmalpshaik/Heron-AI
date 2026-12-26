@@ -534,11 +534,16 @@ function rowsFor(row, table) {
   return editor.read;
 }
 
+// CTRL+Z TAKES BACK WHATEVER IS LAST, and the page is told only "applied" -
+// not that the change made an entry, nor that it is still the last one.
+const TAKE_IT_BACK = "To take it back, look at the top of Revit's undo list first: " +
+  "Ctrl+Z undoes what is there.";
+
 function showResult(el, last) {
   el.className = "result " + last.outcome;
   const first = String(last.reply).split("\n").slice(0, 4).join("\n");
   el.textContent = last.at + " · " + (last.outcome === "ok" ? "Applied. " : "") + first +
-    (last.outcome === "ok" ? "\nTo take it back, press Ctrl+Z once in Revit." : "");
+    (last.outcome === "ok" ? "\n" + TAKE_IT_BACK : "");
 }
 
 function buildCard(card) {
@@ -974,7 +979,7 @@ function renderTable(t) {
   if (t.last) {
     result.className = "result " + t.last.outcome;
     result.textContent = t.last.at + " · " + (t.last.outcome === "ok"
-      ? "Applied - the values shown are what Revit now holds. To take it back, press Ctrl+Z once in Revit."
+      ? "Applied - the values shown are what Revit now holds. " + TAKE_IT_BACK
       : String(t.last.reply).split("\n").slice(0, 4).join("\n"));
   }
   count();

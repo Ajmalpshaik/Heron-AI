@@ -332,6 +332,7 @@ DISCARDED_BUT_KEPT = dict(DISCARDED, kept=True)
 DISCARDED_BUT_APPLIED = dict(DISCARDED, applied=True)
 
 NOTHING_MOVED = "a move Revit took that moved nothing"
+MOVE_NOT_CHECKED = "a move Revit took that could not be checked"
 
 # revit_apply_move (row 5b-1563): what the add-in answers a move it made.
 MOVE_OK = dict(MODEL, ok=True, moved=3, category="Ducts", distance="300 mm east",
@@ -977,6 +978,8 @@ def build_cases(module, core):
              dict(MOVE_OK, blocked=1, partly=1), setup=approved, kind="move"),
         Case(NOTHING_MOVED, M, "KEPT", {}, dict(MOVE_OK, moved=0, blocked=3),
              setup=approved, kind="move"),
+        Case(MOVE_NOT_CHECKED, M, "KEPT", {}, dict(MOVE_OK, moved=0, unverified=3),
+             setup=approved, kind="move"),
         Case("nothing waiting to be approved, at revit_apply_move", M, "REFUSED", {},
              MOVE_OK, setup=unapproved, kind="move"),
         Case("no Revit session, at revit_apply_move", M, "NOT RUN", {}, MOVE_OK,
@@ -1162,6 +1165,9 @@ def never_more_than_known(stage, core, cases, replies):
           and "One Ctrl+Z in Revit puts this back" in
           moves["a move with some elements held back, kept"],
           "a move that moved nothing is not said to be put back by Ctrl+Z - one that did is")
+    check("One Ctrl+Z in Revit puts this back" not in moves[MOVE_NOT_CHECKED]
+          and "Whether anything moved is not known" in moves[MOVE_NOT_CHECKED],
+          "nor is one nobody could check: Ctrl+Z only if it is at the top of the undo list")
     running = [c for c in cases if c.kind == "running"]
     check(running and all("again" in replies[c].split("\n")[1] for c in running
                           if len(replies[c].split("\n")) > 1),
