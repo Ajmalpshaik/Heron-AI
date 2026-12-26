@@ -56,9 +56,12 @@ var starts = new Dictionary<ElementId, double>();
 var ends = new Dictionary<ElementId, double>();
 var heights = new Dictionary<ElementId, double>();
 
+// Everything handed in counts once, an arc too.
+var seen = new HashSet<ElementId>();
+
 foreach (var element in elements)
 {
-    if (element == null || starts.ContainsKey(element.Id)) continue;
+    if (element == null || !seen.Add(element.Id)) continue;
 
     var location = element.Location as LocationCurve;
     var line = location == null ? null : location.Curve as Line;
