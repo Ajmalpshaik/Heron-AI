@@ -479,6 +479,20 @@ namespace Heron.FailureNote.TestHost
                       == "Revit does not say which of the 2 elements this run was given caused it: "
                          + "run it again for a few at a time to find the one.",
                   "and when none of them is named it says that, and how to find it - never a guess");
+            Check(note.GivenSentence(new[] { "901", "905" }, true)
+                      == "Of the more than 2 elements this run was given, Revit names element id 905 - Walls \"Wall 1\"."
+                  && note.GivenSentence(new[] { "901", "902" }, true).StartsWith(
+                      "Heron looked for the first 2 elements this run was given", StringComparison.Ordinal)
+                  && !note.GivenSentence(new[] { "901", "902" }, true).Contains("does not say"),
+                  "a list too long to be compared whole never gives its cut length as the number, nor says "
+                  + "Revit does not name one: \"" + note.GivenSentence(new[] { "901", "902" }, true) + "\"");
+            var unread = new HeronFailureNote();
+            unread.Unreadable(null, "the accessor is inactive");
+            Check(unread.ListUnread && !note.ListUnread
+                  && unread.GivenSentence(new[] { "901", "902" }).StartsWith(
+                      "Heron could not read which elements Revit named", StringComparison.Ordinal),
+                  "and when Heron could not read Revit's list, it does not say that Revit gave no name: \""
+                  + unread.GivenSentence(new[] { "901", "902" }) + "\"");
             Check(note.GivenSentence(null) == "" && note.GivenSentence(new[] { "905" }) == ""
                   && new HeronFailureNote().GivenSentence(new[] { "1", "2" }) == "",
                   "nothing is added for a run given one element or none, or when nothing was refused");

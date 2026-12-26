@@ -288,9 +288,25 @@ def names():
     check(0 < before < group and "changed.WasBefore = namesBefore;" in run,
           "read before the group starts, and handed to the listener")
     reader = NOTE.body_of(trial, "Was> NamesBefore(")
-    check(reader.count("clock.ElapsedMilliseconds > NamesBudget) return names;") == 3
-          and re.search(r"const int NamesBudget = 300;", trial) is not None,
-          "never for longer than 0.3 seconds, in any of its three loops")
+    check(reader.count("clock.ElapsedMilliseconds > most) return names;") == 3
+          and "var most = deletes ? NamesBudget : NamesBudgetNoDelete;" in reader
+          and re.search(r"const int NamesBudget = 300;", trial) is not None
+          and re.search(r"const int NamesBudgetNoDelete = 50;", trial) is not None,
+          "never for longer than 0.3 seconds before a job that deletes, or 0.05 before any other")
+    stop = reader.find("if (!deletes) return names;")
+    check(0 <= stop < reader.find("new FilteredElementCollector(doc)")
+          and 'request.IndexOf("Delete(", StringComparison.Ordinal) >= 0'
+          in (NOTE.read(os.path.join(ADDIN, "RevitFragment.cs")) or ""),
+          "the whole model is looked through only for a job whose script deletes")
+    check(0 <= reader.find("WhereElementIsElementType()") < reader.find("WhereElementIsNotElementType()"),
+          "and its types and families are read before the rest, so a purge can be named")
+    kinds = NOTE.body_of(trial, "static bool CarriesTheModel(")
+    check(reader.find("if (CarriesTheModel(given)) continue;") < reader.find("GetDependentElements(null)")
+          and all("given is " + one in kinds for one in ("Level", "View", "ElementType", "Family")),
+          "one whose dependents can be most of the model is not asked for them: no clock can stop that call")
+    add = NOTE.body_of(trial, "static void AddName(")
+    check("RevitDispatcher.Clean(ListedAs(doc, id))" in add and "RevitDispatcher.Clean(NameOf(doc, id))" in add,
+          "a name in the model is data: it is made one short line before it is put in a sentence")
     check(0 <= reader.find("GetDependentElements(null)") < reader.find("new FilteredElementCollector(doc)"),
           "what the tool was given, and what hangs on it, before the rest of the model")
     check("described.DeletedSays()" in run and 'Json.Str("deletedNamed", went)'

@@ -463,9 +463,11 @@ namespace Heron.Revit.Addin
                     break;
                 default:
                     told += " The job had already finished and nothing undid it, so WHATEVER IT DID "
-                          + "MAY STILL BE IN THE MODEL. Check it before saving. If it did something you "
-                          + "did not want, try Undo in Revit; if Undo does not bring everything back, close "
-                          + "the model without saving to go back to its last save.";
+                          + "MAY STILL BE IN THE MODEL. Check it before saving. To take it back, open "
+                          + "Revit's Undo list first and undo it only if this job is at the top: "
+                          + "otherwise Undo takes back your own earlier work. If that does not bring "
+                          + "everything back, you can close the model without saving, but then "
+                          + "everything you have not saved since the last save is lost too.";
                     break;
             }
 

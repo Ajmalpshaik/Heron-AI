@@ -381,11 +381,6 @@ namespace Heron.Revit.Addin
             }
         }
 
-        /// <summary>A sentence after another one, or nothing.</summary>
-        private static string Spaced(string said)
-        {
-            return said.Length == 0 ? "" : " " + said;
-        }
 
         /// <summary>
         /// The opening of a done save's sentence on a PREVIEW, or "" after a
@@ -463,8 +458,8 @@ namespace Heron.Revit.Addin
                   + "an error, and the model still reads as having unsaved changes - look at the "
                   + "file's time on disk before trusting it. A save cannot be undone."
                 : PreviewOpening(kept) + "SAVED. '" + title + "' was saved to " + path + " once "
-                  + "Heron's Undo entry had closed. A SAVE CANNOT BE UNDONE: "
-                  + "the file on disk holds it now." + Spaced(change.BesideTheSave());
+                  + "Heron's Undo entry had closed. The file on disk holds it now. "
+                  + change.SaveCannotBeUndone();
             if (workshared)
             {
                 said += " IT IS WORKSHARED AND NOTHING WENT TO CENTRAL - this wrote your local "
@@ -535,7 +530,7 @@ namespace Heron.Revit.Addin
                   + " once Heron's Undo entry had closed, and in Revit it is now '" + title
                   + "'. The name is the path you gave; Heron chose none."
                   + (ask.Replace ? " It REPLACED the file that was there, as you said to." : "")
-                  + " A SAVE CANNOT BE UNDONE." + Spaced(change.BesideTheSave())
+                  + " " + change.SaveCannotBeUndone()
                 : PreviewOpening(kept) + "Revit returned from the Save As of '" + was + "' to "
                   + full + " without an error, but the model does not name that file now ("
                   + (now.Length == 0 ? "it has none" : now) + ") - look on disk before trusting it.";
@@ -662,7 +657,14 @@ namespace Heron.Revit.Addin
                 }
                 catch (Exception) { inFront = null; }
 
-                if (inFront != null && inFront.Equals(other))
+                if (upgraded)
+                {
+                    // THE FILE DOES NOT HOLD WHAT IS OPEN, though Revit counts
+                    // nothing unsaved: closing would drop the upgrade the
+                    // sentence above has just said how to keep.
+                    said += " " + HeronTrial.LeftOpen(title);
+                }
+                else if (inFront != null && inFront.Equals(other))
                 {
                     said += " '" + title + "' is the window in front, and Revit lets no tool close "
                           + "that one, so its window was left open - close it by hand.";

@@ -460,17 +460,22 @@ def wiring():
           "by category and name, for no more than the sentence prints")
     whole = read(EXECUTOR) or ""
     trial = read(os.path.join(ADDIN, "RevitFragmentTrial.cs")) or ""
-    refusals = re.findall(r"RefusedBy\((?:(?!;).)*?RollBackAndCheck\(group, target, watch\)\),\s*RefusedByRevit\);",
+    refusals = re.findall(r"RefusedBy\((?:(?!;).)*?RollBackAndCheck\(group, target, watch\)\),\s*WhoRefused\(said\)\);",
                           whole, re.S)
     check(len(refusals) == 2 and 'Json.Bool("refusedByRevit", true)' in whole
+          and "return said.ListUnread ? RefuserUnknown : RefusedByRevit;" in whole
           and re.search(r"NotRegenerated\((?:(?!;).)*RefusedByRevit\);", trial, re.S) is not None
           and re.search(r"NotRegenerated\((?:(?!;).)*RefusedByRevit\);", whole, re.S) is not None,
-          "every change Revit would not take says refusedByRevit beside its code")
+          "every change Revit would not take says refusedByRevit beside its code - and one whose list "
+          "of what went wrong could not be read says that nobody knows")
+    check("HandedTo(globals.__heron.Values, null, MostGiven + 1)" in whole
+          and "given.Take(MostGiven).ToList() : given, cut)" in whole,
+          "a run given more elements than are looked for is known to have been given more")
     told = read(DISPATCHER) or ""
     check("refusedByRevit" not in told[told.find('_log("Operation failed: "'):][:400]
           and re.search(r'Json\.HasKey\(response, "refusedByRevit"\) \? "revit"\s*: '
                         r'Json\.ReadString\(response, "error"\) == "operation_failed"\s*'
-                        r'&& !Json\.HasKey\(response, "keepUnconfirmed"\) \? "nobody" : null', told) is not None,
+                        r'&& !Json\.HasKey\(response, "refuserUnknown"\) \? "nobody" : null', told) is not None,
           "a fault in Heron never does, and the audit line carries the difference - 'nobody' for it, "
           "so it is told from a line written before there was a field")
     check(re.search(r"listed\.Add\(\s*HeronFailureNote\.Listed\(\s*one\s*\)\s*\)", verdict) is not None

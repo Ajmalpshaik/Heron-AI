@@ -256,9 +256,10 @@ namespace Heron.DialogNote.TestHost
                 lots.Add(new KeyValuePair<string, string>("v" + i, "1"));
             Check(Has(Json.ReadString(HeronDialogNote.WithCardAnswer(read, null, lots, null), "message"), "; and 3 more."),
                   "a long answer names the first " + HeronDialogNote.ValuesSaid + " and counts the rest");
-            Check(Has(Json.ReadString(kept, "message"), "try Undo in Revit; if Undo does not bring everything back")
-                  && Has(Json.ReadString(kept, "message"), "close the model without saving"),
-                  "a job nothing undid: Undo is tried, never promised, and the way back without it is said");
+            Check(Has(Json.ReadString(kept, "message"), "undo it only if this job is at the top: otherwise Undo takes back your own earlier work")
+                  && !Has(Json.ReadString(kept, "message"), "try Undo in Revit")
+                  && Has(Json.ReadString(kept, "message"), "close the model without saving, but then everything you have not saved"),
+                  "a job nothing undid: Undo only when this job is at the top of the list, and closing without saving is said to lose the rest");
 
             Check(Json.ReadString(read, "error") == "dialog_refused"
                   && Has(Json.ReadString(read, "message"), "nothing in the model was changed"),

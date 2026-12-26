@@ -509,6 +509,13 @@ def server_section():
           and "unsaved || upgraded ? null : Json.Bool(\"nothingToSave\", true)" in saver
           and saver.count("HeronTrial.OlderOnDisk(title,") == 2,
           "both saves look at the release the file is in before they say there is nothing to save")
+    # AND ITS WINDOW STAYS OPEN: closing one whose file was not written drops the
+    # upgrade the same reply has just said how to keep (review of PR #2244).
+    asked = saver.find("if (ask.CloseWindow)\n")
+    left, closes = saver.find("if (upgraded)\n", asked), saver.find("closed = other.Close(false);", asked)
+    check(0 <= asked < left < closes and "HeronTrial.LeftOpen(title)" in saver[left:closes]
+          and "else if (inFront" in saver[left:closes] and saver.count("other.Close(false)") == 1,
+          "a document upgraded only in memory is not closed after a save that wrote nothing")
     check("info.IsSavedInCurrentVersion || info.IsSavedInLaterVersion) return false;" in saver,
           "and only a file in an older release is called one")
 
@@ -535,7 +542,7 @@ def server_section():
     save_source = code(read(SAVE))
     check("Ctrl+Z" not in read(SAVE)[at(read(SAVE), "private static string SaveAfterTheGroup("):]
           and save_source.count("change.Itself()") >= 7
-          and save_source.count("change.BesideTheSave()") == 2,
+          and save_source.count("change.SaveCannotBeUndone()") == 2,
           "and the save writes no Ctrl+Z sentence of its own: every one is read off what the "
           "change did")
     # READ, NOT IMPORTED: heron_server_core needs the MCP SDK, which the
@@ -563,21 +570,30 @@ def server_section():
         theirs = [was for was, _now in WRITE.NOT_SHOWN_TO_UNDO]
         written = "\n".join(line for line in trial_source.splitlines()
                             if not line.strip().startswith("//"))
+        # Its own sentence for a run Revit's report never came for, beside a run
+        # the door knows did nothing.
+        untold = getattr(WRITE, "NOT_TOLD_SENTENCE", "-")
+        check('"' + untold + '"' in re.sub(r'"\s*\+\s*"', "", trial_source)
+              and fix("NOTHING CHANGED", ["NOTHING TO SAVE. " + untold]) == ["NOTHING TO SAVE. " + no_undo]
+              and fix("KEPT", [untold]) == [untold],
+              "a run the door calls NOTHING CHANGED is never also told to look at the Undo list")
         said_now = re.findall(r'"([^"\n]*(?:undoes it|takes back the change)[^"\n]*)"', written)
-        check(len(said_now) == 2 and [theirs[0], theirs[-1]] == said_now,
+        check(len(said_now) == 2 and theirs[0] == said_now[0] and said_now[1].endswith(theirs[-1]),
               "the first and the last it changes are the two sentences the add-in now has that offer "
               "Ctrl+Z, word for word - a third one written there is caught here: %r" % said_now)
         # AND WHAT AN OLDER INSTALLED ADD-IN STILL SENDS, kept as it was sent.
-        check(theirs[1:-1] == ["Ctrl+Z takes back the change, never the save, and ",
-                               ": Ctrl+Z takes back the change, never the save."],
-              "the two an add-in from before 2026-12-26 sends are still changed")
+        # And an older chat side knows these three and no others, so the add-in
+        # may offer Ctrl+Z beside a save in no other words.
+        check(theirs[1:] == ["Ctrl+Z takes back the change, never the save, and ",
+                             ": Ctrl+Z takes back the change, never the save."],
+              "the ones an add-in from before 2026-12-26 sends are still changed, and there are no others")
         lines = ["SAVED. " + kept_sentence, "Ctrl+Z takes back the change, never the save, and x",
                  "SAVED AS y: Ctrl+Z takes back the change, never the save.",
-                 "A SAVE CANNOT BE UNDONE. Ctrl+Z takes back the change, never the save."]
+                 "A SAVE CANNOT BE UNDONE: Ctrl+Z takes back the change, never the save."]
         check(hide(True, list(lines)) == lines, "a run shown there keeps the add-in's words")
         text = "\n".join(hide(False, list(lines)))
         check("one Ctrl+Z" not in text and "takes back the change" not in text and "SAVED AS y." in text
-              and text.endswith("A SAVE CANNOT BE UNDONE. Ctrl+Z never takes back a save."),
+              and text.endswith("A SAVE CANNOT BE UNDONE."),
               "one not shown there is offered no Ctrl+Z - %r" % text)
     shown_at = at(body, "no_undo_not_shown(undoable, saved)")
     check(at(body, "no_undo_after_empty_keep(empty, saved)") < shown_at

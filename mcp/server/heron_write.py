@@ -815,6 +815,10 @@ def after_save(pin, reply):
 KEPT_CHANGE_SENTENCE = "The change itself was kept - one Ctrl+Z in Revit undoes it."
 NO_UNDO_SENTENCE = ("Nothing in the model changed in this run, so there is nothing to undo - "
                     "do not press Ctrl+Z for it.")
+# And the add-in's when Revit's own report of the run did not reach it: the door
+# may still know that nothing was done, and then it is not left beside that.
+NOT_TOLD_SENTENCE = ("Revit did not tell Heron whether this run changed anything in the model, so "
+                     "look at Revit's Undo list before you press Ctrl+Z.")
 
 
 def no_undo_after_empty_keep(word, lines):
@@ -831,22 +835,22 @@ def no_undo_after_empty_keep(word, lines):
     """
     if word not in ("NOTHING CHANGED", "REFUSED"):
         return lines
-    return [line.replace(KEPT_CHANGE_SENTENCE, NO_UNDO_SENTENCE) for line in lines]
+    return [line.replace(KEPT_CHANGE_SENTENCE, NO_UNDO_SENTENCE)
+                .replace(NOT_TOLD_SENTENCE, NO_UNDO_SENTENCE) for line in lines]
 
 
 # WHAT ELSE A SAVE'S LINE SAYS OF CTRL+Z, each with what it becomes when the
 # reply does not show the run on Revit's undo list. The first and the last are
-# the add-in's now (HeronTrial.cs, After), word for word, and
-# tests/test_save_after_group.py reads them out of that file. The two between
-# are what an add-in from before 2026-12-26 sends, and stay for as long as one
-# may be installed. The last comes after them: it is part of both.
+# the add-in's (HeronTrial.cs, After), word for word, and
+# tests/test_save_after_group.py reads them out of that file. The one between
+# is what an add-in from before 2026-12-26 sends, and stays for as long as one
+# may be installed.
 NOT_SHOWN_TO_UNDO = (
     (KEPT_CHANGE_SENTENCE,
      "The change itself was kept, but this reply does not show anything of it on Revit's undo "
      "list - look there before pressing Ctrl+Z."),
     ("Ctrl+Z takes back the change, never the save, and ", ""),
     (": Ctrl+Z takes back the change, never the save.", "."),
-    ("Ctrl+Z takes back the change, never the save.", "Ctrl+Z never takes back a save."),
 )
 
 

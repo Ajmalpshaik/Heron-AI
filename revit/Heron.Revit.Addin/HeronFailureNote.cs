@@ -267,6 +267,7 @@ namespace Heron.Revit.Addin
         /// </summary>
         internal void Unreadable(string step, string why)
         {
+            ListUnread = true;
             AddRefused(step,
                 "Revit's list of what went wrong could not be read (" + Words(why) + ")", 0, null, null, null);
         }
@@ -291,7 +292,8 @@ namespace Heron.Revit.Addin
         /// when nothing was refused.
         /// </summary>
         /// <param name="given">The ids the run was handed, as Revit prints them.</param>
-        internal string GivenSentence(ICollection<string> given)
+        /// <param name="more">Was the run given more than these? Then the number is not the whole.</param>
+        internal string GivenSentence(ICollection<string> given, bool more = false)
         {
             if (RefusedCount == 0 || given == null || given.Count < 2) return "";
             var handed = new HashSet<string>(given, System.StringComparer.Ordinal);
@@ -305,12 +307,23 @@ namespace Heron.Revit.Addin
                         if (handed.Contains(id) && known.Add(id)) found.Add(id);
                 foreach (var pair in kind.Names) names[pair.Key] = pair.Value;
             }
+            var many = (more ? "more than " : "") + Count(given.Count, "element", "elements") + " this run was given";
             if (found.Count > 0)
-                return "Of the " + Count(given.Count, "element", "elements") + " this run was given, Revit names "
-                     + Named(found, names) + ".";
-            return "Revit does not say which of the " + Count(given.Count, "element", "elements")
-                 + " this run was given caused it: run it again for a few at a time to find the one.";
+                return "Of the " + many + ", Revit names " + Named(found, names) + ".";
+            const string again = ": run it again for a few at a time to find the one.";
+            if (ListUnread)
+                return "Heron could not read which elements Revit named, so it cannot say which of the "
+                     + many + " caused it" + again;
+            if (more)
+                return "Heron looked for the first " + Count(given.Count, "element", "elements")
+                     + " this run was given in what Revit names, and none of them is there. The run was given "
+                     + "more than that" + again;
+            return "Revit does not say which of the " + many + " caused it" + again;
         }
+
+        /// <summary>Was there a time Revit's list of what went wrong could not be read?
+        /// Then nobody knows what Revit refused, or whether it did.</summary>
+        internal bool ListUnread { get; private set; }
 
         /// <summary>
         /// What was dismissed, as one sentence a modeller can read. Empty when

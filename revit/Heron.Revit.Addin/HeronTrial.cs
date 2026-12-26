@@ -251,6 +251,13 @@ namespace Heron.Revit.Addin
                  + "still opens it in the older Revit, which cannot open the upgraded file.";
         }
 
+        /// <summary>Beside it, when the run also asked for that window to be closed.</summary>
+        internal static string LeftOpen(string title)
+        {
+            return "The window of '" + title + "' was left open, because what is open is not in its file. "
+                 + "Close it by hand once you have saved it, or if you do not want the upgrade.";
+        }
+
         /// <summary>
         /// THE UNDO RULE OF A KEPT JOB THAT ALSO WORKS OUTSIDE THE MODEL - an
         /// export, a save, a sync. "IF anything was written, all of it is ONE undo
@@ -316,15 +323,22 @@ namespace Heron.Revit.Addin
                 return "The change itself was kept - one Ctrl+Z in Revit undoes it.";
             }
 
-            /// <summary>What Ctrl+Z does beside a save that was done, or "" when there is
-            /// nothing to say: a preview, or a run Revit counted nothing in.</summary>
-            internal string BesideTheSave()
+            /// <summary>
+            /// That a save which was done cannot be undone, and what Ctrl+Z does
+            /// beside it. The one that offers Ctrl+Z keeps the words an add-in had
+            /// before 2026-12-26: an older chat side takes exactly those out when
+            /// the reply does not show the run on Revit's undo list
+            /// (heron_write.NOT_SHOWN_TO_UNDO).
+            /// </summary>
+            internal string SaveCannotBeUndone()
             {
-                if (!Kept || Nothing) return "";
-                if (_mayNotUndo)
-                    return "Ctrl+Z never takes back the save. The change itself was kept, " + MayNotUndo;
-                return _counted ? "Ctrl+Z takes back the change, never the save."
-                                : "Ctrl+Z never takes back a save.";
+                if (Kept && !Nothing && !_mayNotUndo && _counted)
+                    return "A SAVE CANNOT BE UNDONE: Ctrl+Z takes back the change, never the save.";
+                const string never = "A SAVE CANNOT BE UNDONE.";
+                if (!Kept || Nothing) return never;
+                return never + (_mayNotUndo
+                    ? " Ctrl+Z never takes back the save. The change itself was kept, " + MayNotUndo
+                    : " Ctrl+Z never takes back a save.");
             }
         }
 

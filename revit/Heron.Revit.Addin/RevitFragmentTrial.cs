@@ -48,8 +48,11 @@ namespace Heron.Revit.Addin
             }
         }
 
-        /// <summary>The longest Heron reads names before one change, in milliseconds.</summary>
+        /// <summary>The longest Heron reads names before a job whose script deletes, in milliseconds.</summary>
         internal const int NamesBudget = 300;
+
+        /// <summary>And before any other change, where only what Revit takes away by itself can go.</summary>
+        internal const int NamesBudgetNoDelete = 50;
 
         /// <summary>
         /// WHAT EACH ELEMENT IS CALLED, read before a change, so one it deletes
@@ -59,39 +62,50 @@ namespace Heron.Revit.Addin
         /// ON A CLOCK, NOT TO THE END. Naming an element means fetching it, which
         /// listing its id does not, and a large model holds hundreds of
         /// thousands: every change would wait on it. So the elements the tool was
-        /// given or the modeller selected come first, with what hangs on them,
-        /// then the rest of the model until the time is up. What was not reached
-        /// is said to be not known (HeronChangeReport.DeletedSays). Never throws.
+        /// given or the modeller selected come first, with what hangs on them, and
+        /// for most changes that is all. Only a job whose script `deletes` goes on:
+        /// the types and families, which are few and which a purge takes, then the
+        /// rest of the model, until the time is up. What was not reached is said
+        /// to be not known (HeronChangeReport.DeletedSays). Never throws.
         /// </summary>
         private static Dictionary<string, HeronChangeReport.Was> NamesBefore(Document doc,
-                                                                             IEnumerable<ElementId> first)
+                                                                             IEnumerable<ElementId> first,
+                                                                             bool deletes)
         {
             var names = new Dictionary<string, HeronChangeReport.Was>(StringComparer.Ordinal);
             var clock = System.Diagnostics.Stopwatch.StartNew();
+            var most = deletes ? NamesBudget : NamesBudgetNoDelete;
             try
             {
                 foreach (var id in first ?? new ElementId[0])
                 {
-                    if (clock.ElapsedMilliseconds > NamesBudget) return names;
+                    if (clock.ElapsedMilliseconds > most) return names;
                     if (id == null) continue;
                     var given = doc.GetElement(id);
                     if (given == null) continue;
                     AddName(names, doc, id);
+                    if (CarriesTheModel(given)) continue;
                     try
                     {
                         foreach (var hung in given.GetDependentElements(null))
                         {
-                            if (clock.ElapsedMilliseconds > NamesBudget) return names;
+                            if (clock.ElapsedMilliseconds > most) return names;
                             AddName(names, doc, hung);
                         }
                     }
                     catch (Exception) { }             // an element Revit will not answer that for
                 }
-                using (var all = new FilteredElementCollector(doc).WhereElementIsNotElementType())
+                if (!deletes) return names;
+                foreach (var all in new[]
+                         {
+                             new FilteredElementCollector(doc).WhereElementIsElementType(),
+                             new FilteredElementCollector(doc).OfClass(typeof(Family)),
+                             new FilteredElementCollector(doc).WhereElementIsNotElementType(),
+                         })
                 {
                     foreach (var one in all)
                     {
-                        if (clock.ElapsedMilliseconds > NamesBudget) return names;
+                        if (clock.ElapsedMilliseconds > most) return names;
                         AddName(names, doc, one.Id);
                     }
                 }
@@ -103,11 +117,29 @@ namespace Heron.Revit.Addin
             return names;
         }
 
+        /// <summary>
+        /// One whose dependents can be most of a model - a level, a view, a type,
+        /// a family, a phase, a material. Revit answers that in one call the clock
+        /// cannot stop, so it is not asked.
+        /// </summary>
+        private static bool CarriesTheModel(Element given)
+        {
+            return given is Level || given is View || given is ElementType || given is Family
+                || given is Phase || given is Material;
+        }
+
+        /// <summary>
+        /// A name in a model is text anybody could have typed, so it is made one
+        /// short line, as a refusal's names are. A type is said to be one: its
+        /// name is also the name of every element placed from it.
+        /// </summary>
         private static void AddName(IDictionary<string, HeronChangeReport.Was> names, Document doc, ElementId id)
         {
             var key = id.ToString();
             if (names.ContainsKey(key)) return;
-            names[key] = new HeronChangeReport.Was(ListedAs(doc, id), NameOf(doc, id));
+            names[key] = new HeronChangeReport.Was(
+                RevitDispatcher.Clean(ListedAs(doc, id)) + (doc.GetElement(id) is ElementType ? " (type)" : ""),
+                RevitDispatcher.Clean(NameOf(doc, id)));
         }
 
         /// <summary>

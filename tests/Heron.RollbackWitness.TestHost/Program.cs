@@ -739,20 +739,22 @@ namespace Heron.RollbackWitness.TestHost
         {
             var changed = new HeronTrial.After(true, true, 3, false);
             Check(changed.Itself() == "The change itself was kept - one Ctrl+Z in Revit undoes it."
-                  && changed.BesideTheSave() == "Ctrl+Z takes back the change, never the save.",
-                  "a kept change reads as it did");
+                  && changed.SaveCannotBeUndone()
+                      == "A SAVE CANNOT BE UNDONE: Ctrl+Z takes back the change, never the save.",
+                  "a kept change reads as it did, in the words an older chat side takes the Ctrl+Z out of");
             var nothing = new HeronTrial.After(true, true, 0, false);
             Check(nothing.Itself().Contains("changed nothing") && nothing.Itself().Contains("do not press Ctrl+Z")
-                  && !nothing.Itself().Contains("undoes it") && nothing.BesideTheSave() == "",
+                  && !nothing.Itself().Contains("undoes it")
+                  && nothing.SaveCannotBeUndone() == "A SAVE CANNOT BE UNDONE.",
                   "a run that changed nothing is never offered Ctrl+Z: \"" + nothing.Itself() + "\"");
             var view = new HeronTrial.After(true, true, 3, true);
             Check(view.Itself().Contains(HeronTrial.MayNotUndo) && !view.Itself().Contains("undoes it")
-                  && view.BesideTheSave().Contains(HeronTrial.MayNotUndo)
-                  && !view.BesideTheSave().Contains("takes back the change"),
-                  "nor promised after a view was deleted: \"" + view.BesideTheSave() + "\"");
+                  && view.SaveCannotBeUndone().Contains(HeronTrial.MayNotUndo)
+                  && !view.SaveCannotBeUndone().Contains("takes back the change"),
+                  "nor promised after a view was deleted: \"" + view.SaveCannotBeUndone() + "\"");
             var unheard = new HeronTrial.After(true, false, 0, false);
             Check(unheard.Itself().Contains("look at Revit's Undo list") && !unheard.Itself().Contains("undoes it")
-                  && unheard.BesideTheSave() == "Ctrl+Z never takes back a save.",
+                  && unheard.SaveCannotBeUndone() == "A SAVE CANNOT BE UNDONE. Ctrl+Z never takes back a save.",
                   "nor when Revit's own report never came: \"" + unheard.Itself() + "\"");
             // THE UNDO RULE OF A KEPT EXPORT, SAVE OR SYNC: advised only for what
             // is on Revit's undo list, and never for the file.
@@ -774,8 +776,10 @@ namespace Heron.RollbackWitness.TestHost
                   && HeronTrial.OlderOnDisk("Tower", "x", null).Contains("still in an older Revit release"),
                   "a model upgraded only in memory: the file is said to be the old one, and what to do (row 5b-2296): \"" + old + "\"");
             Check(new HeronTrial.After(false, true, 3, true).Itself().Contains("was rolled back")
-                  && new HeronTrial.After(false, true, 3, true).BesideTheSave() == "",
+                  && new HeronTrial.After(false, true, 3, true).SaveCannotBeUndone() == "A SAVE CANNOT BE UNDONE.",
                   "and a preview's change was rolled back, whatever it deleted");
+            Check(HeronTrial.LeftOpen("Door").Contains("was left open") && HeronTrial.LeftOpen("Door").Contains("not in its file"),
+                  "a window whose upgrade is in no file is said to be left open, and why: \"" + HeronTrial.LeftOpen("Door") + "\"");
         }
 
         private static int Main()

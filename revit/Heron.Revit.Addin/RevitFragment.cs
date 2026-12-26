@@ -1079,10 +1079,13 @@ namespace Heron.Revit.Addin
                 // ISSUE #2175: WHAT THEY ARE CALLED, for the ones this change
                 // deletes. Only for a run that may keep: a preview is rolled back,
                 // and names what it would delete from the model (WithDeleteAhead).
+                // The whole model is looked through only for a job whose script
+                // deletes: every other change would wait on that for nothing.
                 var namesBefore = apply || asking
                     ? NamesBefore(target, RevitReadBack.HandedTo(
                           bindAfterSetup ? null : globals.__heron.Values,
-                          RevitReadBack.SelectedIn(app, target), HeronReadBack.MostRead))
+                          RevitReadBack.SelectedIn(app, target), HeronReadBack.MostRead),
+                          request.IndexOf("Delete(", StringComparison.Ordinal) >= 0)
                     : null;
 
                 // WHERE A CONFIRMED DELETE IS RUN AGAIN - D-142. The whole run,
@@ -1375,11 +1378,12 @@ namespace Heron.Revit.Addin
                         // ran, so the group's rollback is what undoes it.
                         if (!notCommitted && transaction.Commit() != TransactionStatus.Committed)
                         {
-                            var given = IdTexts(RevitReadBack.HandedTo(globals.__heron.Values, null, MostGiven));
+                            // One more than is looked for, so a longer list is known to be longer.
+                            var given = IdTexts(RevitReadBack.HandedTo(globals.__heron.Values, null, MostGiven + 1));
                             var notKept = Json.Error("operation_failed",
                                 RefusedBy("'" + name + "' ran, and Revit would not keep it.",
                                           said, given, RollBackAndCheck(group, target, watch)),
-                                RefusedByRevit);
+                                WhoRefused(said));
                             return Guarded(notKept, null) ?? notKept;
                         }
 
@@ -2632,7 +2636,7 @@ namespace Heron.Revit.Addin
                             RefusedBy("Revit would not keep the arrangement step '" + stepName
                                       + "', so the fragment under test never ran.",
                                       said, null, RollBackAndCheck(group, target, watch)),
-                            RefusedByRevit);
+                            WhoRefused(said));
                     }
 
                     // WHAT IT LEFT, for the step after it and for the fragment
@@ -3885,7 +3889,7 @@ namespace Heron.Revit.Addin
                 "'" + name + "' ran, and Revit did not report the change as kept when Heron "
                 + "closed its undo entry - so the model may hold all of it, part of it or none. "
                 + "Look at the model, and at Revit's Undo list, before trusting it or sending "
-                + "this again.", Json.Bool("keepUnconfirmed", true));
+                + "this again.", RefuserUnknown);
         }
 
         /// <summary>
@@ -4612,7 +4616,8 @@ namespace Heron.Revit.Addin
             var why = said.RefusedCount > 0
                 ? said.RefusedSentence()
                 : "Revit gave no reason Heron could read.";
-            var which = said.GivenSentence(given);
+            var cut = given != null && given.Count > MostGiven;
+            var which = said.GivenSentence(cut ? given.Take(MostGiven).ToList() : given, cut);
 
             return what + " " + why + (which.Length == 0 ? "" : " " + which) + " Heron rolled the whole job back rather than let Revit "
                  + "resolve it its own way - Revit's own fix for an error can be to delete the "
@@ -4627,6 +4632,18 @@ namespace Heron.Revit.Addin
         /// audit line too, because what counts faults reads that.
         /// </summary>
         private static readonly string RefusedByRevit = Json.Bool("refusedByRevit", true);
+
+        /// <summary>
+        /// Nobody can say who refused it: Revit did not report the keep, or its
+        /// list of what went wrong could not be read. The audit line then names
+        /// nobody, and the gap report counts it as not known.
+        /// </summary>
+        private static readonly string RefuserUnknown = Json.Bool("refuserUnknown", true);
+
+        private static string WhoRefused(HeronFailureNote said)
+        {
+            return said.ListUnread ? RefuserUnknown : RefusedByRevit;
+        }
 
         /// <summary>How many of the elements a run was given are looked for in a refusal.</summary>
         private const int MostGiven = 20000;
