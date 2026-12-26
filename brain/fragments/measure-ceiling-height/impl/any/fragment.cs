@@ -82,6 +82,15 @@
 // the next step would look up here, and a linked ceiling's id is not one
 // (FRAGMENT-ISSUES row 75). NESTED LINKS ARE NOT READ, AND THE ANSWER COUNTS
 // THEM. Only model elements are read from a link, never its views or sheets.
+//
+// VERSION 4 (2026-12-26, row 5b-2342, issue #2122) - ONE CEILING, SEVERAL ROOMS.
+// `heights` and `coverage` hold one figure per CEILING, so a ceiling that lies
+// over three rooms kept the last room's figures and nothing said so. They still
+// do - a caller reads them - and `findings` now gives each room's own height
+// and coverage under such a ceiling. `mainHeight` is per room and was always
+// right. AND A FAILED READ IS NOT "NO CEILING": a ceiling whose extent or height
+// above its level Revit will not give was measured at its level, or skipped; it
+// is in `ceilingsNotRead` now and said, and so is a room with no extent.
 
 var mainCeiling = new Dictionary<ElementId, ElementId>();
 var mainHeight = new Dictionary<ElementId, double>();
@@ -92,6 +101,10 @@ var noCeiling = new List<ElementId>();
 // VERSION 3 (5b-1128) - see the header.
 var limitBelowCeiling = new List<ElementId>();
 var findings = new List<string>();
+// VERSION 4 - see the header.
+var ceilingsNotRead = new List<ElementId>();
+var roomsWithoutExtent = new List<ElementId>();
+var roomsUnder = new Dictionary<ElementId, List<string>>();
 
 // Collected by CATEGORY, not by the `Ceiling` class. The class IS reachable
 // here - measured, not assumed - so this is a choice: a category collector
@@ -114,27 +127,28 @@ var levelTolerance = 1.0 / 304.8;
 
 foreach (var ceiling in allCeilings)
 {
+    // All three or none: a height missing its level, or a level missing its
+    // height, puts the ceiling on the floor.
     BoundingBoxXYZ box = null;
-    try { box = ceiling.get_BoundingBox(null); } catch { }
-    if (box == null) continue;
-    boxOf[ceiling.Id] = box;
-
     double aboveLevel = 0.0;
-    try
-    {
-        var p = ceiling.get_Parameter(BuiltInParameter.CEILING_HEIGHTABOVELEVEL_PARAM);
-        if (p != null && p.HasValue) aboveLevel = p.AsDouble();
-    }
-    catch { }
-
     double levelElevation = 0.0;
+    var readable = false;
     try
     {
+        box = ceiling.get_BoundingBox(null);
+        var p = ceiling.get_Parameter(BuiltInParameter.CEILING_HEIGHTABOVELEVEL_PARAM);
         var level = doc.GetElement(ceiling.LevelId) as Level;
-        if (level != null) levelElevation = level.ProjectElevation;
+        if (box != null && p != null && p.HasValue && level != null)
+        {
+            aboveLevel = p.AsDouble();
+            levelElevation = level.ProjectElevation;
+            readable = true;
+        }
     }
-    catch { }
+    catch (Exception) { readable = false; }
+    if (!readable) { ceilingsNotRead.Add(ceiling.Id); continue; }
 
+    boxOf[ceiling.Id] = box;
     undersideOf[ceiling.Id] = levelElevation + aboveLevel;
     levelOfCeiling[ceiling.Id] = levelElevation;
 }
@@ -146,7 +160,10 @@ foreach (var element in elements)
 
     BoundingBoxXYZ roomBox = null;
     try { roomBox = spatial.get_BoundingBox(null); } catch { }
-    if (roomBox == null) { noCeiling.Add(element.Id); continue; }
+    if (roomBox == null) { noCeiling.Add(element.Id); roomsWithoutExtent.Add(element.Id); continue; }
+
+    var roomNameHere = "";
+    try { roomNameHere = spatial.Name ?? ""; } catch { }
 
     double roomFloor = roomBox.Min.Z;
     var over = new List<ElementId>();
@@ -192,6 +209,11 @@ foreach (var element in elements)
         double roomArea = (roomBox.Max.X - roomBox.Min.X) * (roomBox.Max.Y - roomBox.Min.Y);
         coverage[pair.Key] = roomArea > 0.0 ? overlap / roomArea * 100.0 : 0.0;
 
+        List<string> under;
+        if (!roomsUnder.TryGetValue(pair.Key, out under)) roomsUnder[pair.Key] = under = new List<string>();
+        under.Add(string.Format("'{0}' (id {1}) {2:0} mm, {3:0}%", roomNameHere, element.Id,
+            heights[pair.Key] * 304.8, coverage[pair.Key]));
+
         if (overlap > bestOverlap) { bestOverlap = overlap; best = pair.Key; }
     }
 
@@ -221,6 +243,28 @@ foreach (var element in elements)
     mainHeight[element.Id] = heights[best];
 }
 
+// VERSION 4: a ceiling over several rooms, each room's own figures.
+var shared = roomsUnder.Where(pair => pair.Value.Count > 1).ToList();
+foreach (var pair in shared.Take(50))
+    findings.Add(string.Format("Ceiling id {0} lies over {1} of these rooms. Clear height and how much of the "
+        + "room it covers, room by room: {2}{3}. `heights` and `coverage` hold only the last of them",
+        pair.Key, pair.Value.Count, string.Join("; ", pair.Value.Take(20)),
+        pair.Value.Count > 20 ? "; and " + (pair.Value.Count - 20) + " more" : ""));
+if (shared.Count > 50)
+    findings.Add(string.Format("{0} more ceiling(s) lie over several of these rooms and are not listed - ask "
+        + "for fewer rooms at a time", shared.Count - 50));
+
+if (ceilingsNotRead.Count > 0)
+    findings.Add(string.Format("{0} ceiling(s) of this model were NOT MEASURED - Revit gives no extent, no "
+        + "level or no height above the level for them: {1}{2}. A room under one can read as having no ceiling",
+        ceilingsNotRead.Count, string.Join(", ", ceilingsNotRead.Take(20).Select(id => id.ToString())),
+        ceilingsNotRead.Count > 20 ? " and " + (ceilingsNotRead.Count - 20) + " more" : ""));
+if (roomsWithoutExtent.Count > 0)
+    findings.Add(string.Format("{0} room(s) or space(s) were NOT MEASURED - Revit gives no extent for them, as "
+        + "for one that is not placed: {1}{2}. They are in `noCeiling`, which does not mean they have none",
+        roomsWithoutExtent.Count, string.Join(", ", roomsWithoutExtent.Take(20).Select(id => id.ToString())),
+        roomsWithoutExtent.Count > 20 ? " and " + (roomsWithoutExtent.Count - 20) + " more" : ""));
+
 // ---- D-59: the linked ceilings over the same rooms ------------------------
 
 // ---- D-59: which links, only when asked for --------------------------------
@@ -229,6 +273,8 @@ var linksSearched = 0;
 var linkedMatches = new List<string>();
 var linkedTotal = 0;
 var nestedLinks = 0;
+var linksRefused = 0;
+var nestedNotRead = 0;
 
 // One entry per link FILE, keyed by link type - a file placed twice is one
 // model placed twice, and counting placements would report a job with four
@@ -253,7 +299,7 @@ if (includeLinks)
         // LOADED IS ESTABLISHED BY ASKING FOR THE DOCUMENT, never by a status.
         Document linked = null;
         try { linked = instance.GetLinkDocument(); }
-        catch (Exception) { linked = null; }
+        catch (Exception) { linksRefused++; continue; }
         if (linked == null) continue;
 
         linkTypes.Add(typeId);
@@ -265,7 +311,7 @@ if (includeLinks)
             nestedLinks += new FilteredElementCollector(linked)
                 .OfClass(typeof(RevitLinkInstance)).GetElementCount();
         }
-        catch (Exception) { }
+        catch (Exception) { nestedNotRead++; }
     }
 }
 
@@ -283,40 +329,44 @@ for (var i = 0; i < linkDocs.Count; i++)
 {
     var linked = linkDocs[i];
     var count = 0;
+    var notReadHere = 0;
+    var placementsNotRead = 0;
+    var ceilingsRefused = false;
     IList<Element> ceilings = new List<Element>();
     try
     {
         ceilings = new FilteredElementCollector(linked)
             .OfCategory(BuiltInCategory.OST_Ceilings).WhereElementIsNotElementType().ToElements();
     }
-    catch (Exception) { }
+    catch (Exception) { ceilingsRefused = true; }
 
     foreach (var placement in linkPlacements[i])
     {
         Transform placed = null;
-        try { placed = placement.GetTotalTransform(); } catch (Exception) { }
-        if (placed == null) continue;
+        try { placed = placement.GetTotalTransform(); } catch (Exception) { placed = null; }
+        if (placed == null) { placementsNotRead++; continue; }
 
         foreach (var ceiling in ceilings)
         {
+            // All three or none, as for this model's own.
             BoundingBoxXYZ box = null;
-            try { box = ceiling.get_BoundingBox(null); } catch { }
-            if (box == null) continue;
-
             double aboveLevel = 0.0;
-            try
-            {
-                var p = ceiling.get_Parameter(BuiltInParameter.CEILING_HEIGHTABOVELEVEL_PARAM);
-                if (p != null && p.HasValue) aboveLevel = p.AsDouble();
-            }
-            catch { }
             double levelElevation = 0.0;
+            var readable = false;
             try
             {
+                box = ceiling.get_BoundingBox(null);
+                var p = ceiling.get_Parameter(BuiltInParameter.CEILING_HEIGHTABOVELEVEL_PARAM);
                 var level = linked.GetElement(ceiling.LevelId) as Level;
-                if (level != null) levelElevation = level.ProjectElevation;
+                if (box != null && p != null && p.HasValue && level != null)
+                {
+                    aboveLevel = p.AsDouble();
+                    levelElevation = level.ProjectElevation;
+                    readable = true;
+                }
             }
-            catch { }
+            catch (Exception) { readable = false; }
+            if (!readable) { notReadHere++; continue; }
 
             // The box's eight corners, carried here.
             var low = new XYZ(double.MaxValue, double.MaxValue, double.MaxValue);
@@ -347,7 +397,13 @@ for (var i = 0; i < linkDocs.Count; i++)
         }
     }
     linksSearched++;
-    linkedMatches.Add(string.Format("{0}: {1} ceiling placement(s) read", linked.Title, count));
+    linkedMatches.Add(string.Format("{0}: {1}{2}{3}", linked.Title,
+        ceilingsRefused ? "its ceilings were NOT READ - Revit would not give them"
+            : count + " ceiling placement(s) read",
+        notReadHere > 0 ? string.Format("; {0} NOT read - no extent, no level or no height above the level",
+            notReadHere) : "",
+        placementsNotRead > 0 ? string.Format("; {0} placement(s) of the link would not say where they are and "
+            + "were NOT read", placementsNotRead) : ""));
 }
 
 foreach (var element in linkDocs.Count > 0 ? elements : new List<Element>())
@@ -412,7 +468,9 @@ if (!includeLinks)
 else if (linkBlocked.Length > 0)
     linkedMatches.Insert(0, linkBlocked);
 else if (linksSearched == 0)
-    linkedMatches.Insert(0, "Links asked for, NONE loaded - host only");
+    linkedMatches.Insert(0, linksRefused > 0
+        ? "Links asked for, NONE read - host only"
+        : "Links asked for, NONE loaded - host only");
 else
     linkedMatches.Insert(0, string.Format("{0} link(s) read: {1} room(s) or space(s) under a linked ceiling, NOT selected",
         linksSearched, linkedTotal));
@@ -420,6 +478,12 @@ else
 if (includeLinks && nestedLinks > 0)
     linkedMatches.Add(string.Format("{0} link placement(s) nested inside those links were NOT "
         + "read", nestedLinks));
+if (linksRefused > 0)
+    linkedMatches.Add(string.Format("{0} link placement(s) would NOT give their model, so their ceilings are "
+        + "not in this answer", linksRefused));
+if (nestedNotRead > 0)
+    linkedMatches.Add(string.Format("{0} of those links would not say whether others are nested inside them",
+        nestedNotRead));
 
 if (linksSearched > 0)
     linkedMatches.Add("What a link holds is reported here as text only - nothing from a link "
