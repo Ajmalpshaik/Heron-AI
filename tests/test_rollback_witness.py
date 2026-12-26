@@ -463,6 +463,15 @@ def wiring():
           "and can never be reported kept")
     check("rolledBack.Gone" in (raw or "") and "rolledBack.Compared" in (raw or ""),
           "the reply carries how many were compared and how many are gone")
+    check(verdict.count(".AllBack(") == 2 and "rolledBack.Compared > 0" in verdict,
+          "and a dry run that held says so in words: every element that was there still is")
+    after_steps = code[code.find("if (setupError != null) return setupError;"):]
+    check(re.search(r"if\s*\(bindAfterSetup\s*&&\s*!apply\s*&&\s*!asking\)\s*"
+                    r"definitions\s*=\s*Definitions\(target\);",
+                    after_steps[:after_steps.find("TrialGate(")]) is not None,
+          "a trial with setup steps also watches the views, types and families those steps made")
+    check(re.search(r"definitions\s*==\s*null\s*\?\s*HeronTrial\.NotListed\(", step) is not None,
+          "a step refused because the list could not be read never says that it deletes a view")
 
     print("\n4b. no other file opens a transaction group unwatched")
     base = os.path.join(ROOT, "revit")

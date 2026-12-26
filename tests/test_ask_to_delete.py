@@ -141,6 +141,12 @@ def main():
                     executor) is not None,
           "WithUnasked says asked false and askSkipped")
     check('AskSkippedBySwitch = "askToDeleteOff"' in executor, "askSkipped's value is askToDeleteOff")
+    unasked = executor[executor.find("private static string WithUnasked("):]
+    unasked = unasked[:unasked.find("internal const string AskSkippedBySwitch")]
+    check("WithUnasked(verdict, apply && groupKept, definitionsGone > 0)" in executor
+          and re.search(r"mayNotUndo\s*\?\s*HeronTrial\.MayNotUndo\s*:\s*\"Ctrl\+Z takes it back",
+                        unasked) is not None,
+          "and it does not promise Ctrl+Z when it deleted a view, a type or a family (row 5b-2354)")
     check("RevitFragment.AskSkippedBySwitch" in dispatcher and "Not asked in Revit - Ask to Delete off" in dispatcher,
           "the banner says it was kept without asking")
 

@@ -1163,6 +1163,14 @@ namespace Heron.Revit.Addin
                                                    definitions, settled);
                     if (setupError != null) return setupError;
 
+                    // ROW 5b-2354: AND THE VIEWS, TYPES AND FAMILIES THE STEPS
+                    // MADE, for a run that keeps nothing: deleting one of those
+                    // empties the undo list as any other does, and the steps
+                    // before it are then not taken back either. Not for a run
+                    // sent to keep - made and deleted in one run is no deletion
+                    // to ask about, and taken back here it could never be kept.
+                    if (bindAfterSetup && !apply && !asking) definitions = Definitions(target);
+
                     // NOW the fragment can be given what the setup just made.
                     // See bindAfterSetup above for why this waits.
                     //
@@ -1682,7 +1690,7 @@ namespace Heron.Revit.Addin
             if (deleteAhead != null && !apply && rolledBack != null && rolledBack.Held)
                 verdict = WithDeleteAhead(verdict, target, deleteAhead,
                     HeronTrial.DeleteBox(asksInRevit, definitionsGone > 0 && HeronPermissions.AsksBeforeKeeping()));
-            if (keptUnasked) verdict = WithUnasked(verdict, apply && groupKept);
+            if (keptUnasked) verdict = WithUnasked(verdict, apply && groupKept, definitionsGone > 0);
             if (keptUnderGrant != null) return WithGrant(verdict, keptUnderGrant);
             return answered != null ? WithAnswer(verdict, answered, refreshed) : verdict;
         }
@@ -1694,7 +1702,7 @@ namespace Heron.Revit.Addin
         /// client never read it as the modeller's Keep (D-119's positive case
         /// was a person who had seen the result; here nobody had).
         /// </summary>
-        private static string WithUnasked(string answer, bool kept)
+        private static string WithUnasked(string answer, bool kept, bool mayNotUndo)
         {
             if (string.IsNullOrEmpty(answer) || !answer.EndsWith("}", StringComparison.Ordinal))
                 return answer;
@@ -1702,7 +1710,8 @@ namespace Heron.Revit.Addin
             var said = kept
                 ? "Revit did not ask: Ask to Delete is off in Heron's Settings, so this "
                   + "try of the tool was KEPT without the Keep or Discard box. Nobody has looked at "
-                  + "it in Revit yet - check it there; Ctrl+Z takes it back as one step."
+                  + "it in Revit yet - check it there. "
+                  + (mayNotUndo ? HeronTrial.MayNotUndo : "Ctrl+Z takes it back as one step.")
                 : "Revit did not ask: Ask to Delete is off in Heron's Settings. Nothing was kept.";
 
             return answer.Substring(0, answer.Length - 1)
@@ -2569,8 +2578,10 @@ namespace Heron.Revit.Addin
                         SafeRollBack(stepTransaction);
                         var after = RollBackAndCheck(group, target, watch);
                         return HeronRollbackWitness.Told(Json.Error("setup_refused",
-                            "The step '" + stepName + "' was not finished: " + HeronTrial.StepCannotBeTried
-                            + ". Nothing in this request was kept and no later step ran. "
+                            (definitions == null ? HeronTrial.NotListed(RevitDispatcher.Clean(stepName))
+                                : "The step '" + stepName + "' was not finished: " + HeronTrial.StepCannotBeTried
+                                  + ".")
+                            + " Nothing in this request was kept and no later step ran. "
                             + after.Account()), after.Unsaid());
                     }
 
@@ -4716,6 +4727,7 @@ namespace Heron.Revit.Addin
                         + "group rolled back afterwards"
                         + (rolledBack.Checked > 0 ? ", and " + rolledBack.NoneStanding() : "")
                         + (rolledBack.ChangedChecked > 0 ? ", and " + rolledBack.ChangedReturned() : "")
+                        + (rolledBack.Compared > 0 ? ", and " + rolledBack.AllBack("the model") : "")
                         + " - but that takes back only what it changed inside the model. What it "
                         + "did outside the group - a file written, a document saved, opened or "
                         + "closed, a view or window changed - STILL STANDS, and no undo takes it "
@@ -4729,6 +4741,7 @@ namespace Heron.Revit.Addin
                         + "transaction group rolled back afterwards"
                         + (rolledBack.Checked > 0 ? ", and " + rolledBack.NoneStanding() : "")
                         + (rolledBack.ChangedChecked > 0 ? ", and " + rolledBack.ChangedReturned() : "")
+                        + (rolledBack.Compared > 0 ? ", and " + rolledBack.AllBack("the model") : "")
                         + ", so the counts above are what it actually did rather than a guess. "
                         + "Send it again with apply to keep it.";
                 kind = "rolledBack";

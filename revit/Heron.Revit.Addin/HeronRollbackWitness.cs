@@ -830,11 +830,15 @@ namespace Heron.Revit.Addin
                      + "the model without saving goes back to its last save. ";
             }
 
-            /// <summary>"all 500 elements that were in it before are still there".</summary>
-            internal string AllBack()
+            /// <summary>
+            /// "all 500 elements that were in it before are still there".
+            /// `place` is "it", or "the model" where nothing before names it.
+            /// </summary>
+            internal string AllBack(string place = "it")
             {
-                return Compared == 1 ? "the one element that was in it before is still there"
-                                     : "all " + Elements(Compared) + " that were in it before are still there";
+                return Compared == 1 ? "the one element that was in " + place + " before is still there"
+                                     : "all " + Elements(Compared) + " that were in " + place
+                                       + " before are still there";
             }
 
             /// <summary>WhatStands as a sentence of its own, "" when nothing was seen.</summary>
