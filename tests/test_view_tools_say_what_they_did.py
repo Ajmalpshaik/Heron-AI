@@ -135,6 +135,15 @@ def main():
     check('elementOverrideList=!drawsElements?string.Format("Doesnotapply:' in cs,
           "and the part counted from drawn elements says it does not apply")
 
+    check(in_order(cs, "notIncludedNote=slot=>", "if(!view.IsTemplate)return\"\";",
+                   "view.GetNonControlledTemplateParameterIds()", "tabNOTincluded:",
+                   "BuiltInParameter.VIS_GRAPHICS_ANNOTATION,BuiltInParameter.VIS_GRAPHICS_MODEL",
+                   "varnote=notIncludedNote(slot);", "findings.Insert(1,note)"),
+          "a template's tab with Include unticked is said to do nothing, beside the count")
+    check(in_order(cs, "templateNote=slot=>", "if(view.IsTemplate){varown=notIncludedNote(slot);",
+                   "view.ViewTemplateId==ElementId.InvalidElementId"),
+          "and on that tab's own section")
+
     print("REPORT_VIEW_FILTERS - a filter that hides is not empty (#2160)")
     cs = code("report-view-filters")
     check("emptyOverride=visible&&s!=null&&isBlank(s);" in cs
@@ -226,6 +235,10 @@ def main():
           "a level line meets itself drawn the other way")
     check(key(3, 4, 1) == key(-3, -4, 1), "and so does a sloping one")
 
+    check(in_order(cs, "varseen=newHashSet<ElementId>();", "foreach(varelementinelements)",
+                   "!seen.Add(element.Id))continue;", "notStraight.Add(element.Id);"),
+          "an arc handed in twice is listed once")
+
     print("CREATE_WALL_ELEVATION - the project's height (5b-2331)")
     cs = code("create-wall-elevation")
     check("planView.GenLevel.ProjectElevation:mid.Z" in cs
@@ -254,6 +267,10 @@ def main():
     check(in_order(cs, "making.Start();", "CreateElevationMarker(", "CreateElevation(",
                    "if(created.Count>0)making.Commit();", "making.RollBack();", "marker=null;"),
           "and a marker no view could be made on is taken back")
+    check("try{maximum=created_marker.MaximumViewCount;}catch(Exceptionex){" in cs
+          and "try{if(!created_marker.IsAvailableIndex(index))" in cs
+          and cs.count(".MaximumViewCount") == 1 and cs.count(".IsAvailableIndex(") == 1,
+          "whatever the marker throws is caught, so the attempt is always closed")
 
     print("TRANSFER_VIEWS_BETWEEN_DOCUMENTS - no empty view is left (5b-2341)")
     cs = code("transfer-views-between-documents")
