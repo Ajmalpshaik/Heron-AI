@@ -2,6 +2,10 @@ positive:
   - given: a duct shown on 6 views, 2 of which are on sheets
     expect: inViews holds 6 view ids, onSheets holds the 2 sheet ids, nowhere empty
 
+  # VERSION 2 (2026-12-26, row 5b-2342). NOT RUN in Revit.
+  - given: (version 2) the same duct, in a model where every view answers
+    expect: the same views and sheets as version 1, viewsNotRead empty and no findings
+
 negative:
   - given: an element about to be deleted that appears on 4 ISSUED sheets
     expect: >
@@ -19,6 +23,14 @@ negative:
       800 collector passes, and it is SLOW. Revit keeps no reverse index, so
       there is no cheaper true answer - which is why this is a deliberate check
       and not something to call in a loop
+
+  # VERSION 2 (2026-12-26, row 5b-2342). NOT RUN in Revit.
+  - given: >
+      (version 2) an element shown only in a view Revit will not list the
+      elements of
+    expect: >
+      it is in nowhere, that view is in viewsNotRead, and findings names the view
+      and says this is NOT "shown nowhere". Version 1 said nothing
 
 second_route:
   - Try deleting the element in Revit - it warns about elements on sheets, though only sometimes and only for some categories

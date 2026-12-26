@@ -1,5 +1,10 @@
 // NOT STANDALONE. Assumes `doc` and `elements` are in scope; leaves `inViews`,
-// `onSheets` and `nowhere` behind.
+// `onSheets`, `nowhere`, `viewsNotRead` and `findings` behind.
+//
+// VERSION 2 (2026-12-26, row 5b-2342, issue #2122) - A VIEW THAT WOULD NOT
+// ANSWER IS SAID. Version 1 passed over it in silence, so an element shown only
+// there came back in `nowhere`, which is the safe-to-delete answer. The view is
+// now in `viewsNotRead`, and `findings` says the answer may be short.
 //
 // READ ONLY. Opens no transaction and needs none.
 //
@@ -24,6 +29,9 @@
 var inViews = new Dictionary<ElementId, ICollection<ElementId>>();
 var onSheets = new Dictionary<ElementId, ICollection<ElementId>>();
 var nowhere = new List<ElementId>();
+var viewsNotRead = new List<ElementId>();
+var findings = new List<string>();
+var notReadNames = new List<string>();
 
 var wanted = new HashSet<ElementId>();
 foreach (var element in elements)
@@ -53,7 +61,9 @@ foreach (var view in new FilteredElementCollector(doc)
     catch (Exception)
     {
         // Some views refuse a collector. Skipped rather than abandoning the
-        // whole sweep - the answer is then incomplete for that view only.
+        // whole sweep - and said, because the answer is incomplete by it.
+        viewsNotRead.Add(view.Id);
+        notReadNames.Add("'" + view.Name + "' (" + view.ViewType + ", id " + view.Id + ")");
         continue;
     }
 
@@ -75,4 +85,14 @@ foreach (var view in new FilteredElementCollector(doc)
 foreach (var id in wanted)
 {
     if (!inViews.ContainsKey(id)) nowhere.Add(id);
+}
+
+if (viewsNotRead.Count > 0)
+{
+    findings.Add(viewsNotRead.Count + " view(s) would NOT say what they show: "
+        + string.Join(", ", notReadNames.Take(20).ToArray())
+        + (viewsNotRead.Count > 20 ? " and " + (viewsNotRead.Count - 20) + " more" : "")
+        + ". An element may be shown there too - look at them before you change or delete it.");
+    if (nowhere.Count > 0)
+        findings.Add(nowhere.Count + " element(s) are in no view that WAS read - that is not \"shown nowhere\".");
 }
