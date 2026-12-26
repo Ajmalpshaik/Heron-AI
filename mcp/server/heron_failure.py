@@ -471,7 +471,8 @@ _KNOWN = {
                           "picture"),
     "bad_ids":           (REFUSED, FIX_FIRST, "the element ids could not be read"),
     "no_such_elements":  (REFUSED, FIX_FIRST,
-                          "some of those ids name no placed element in the model in front"),
+                          "none of those ids names a placed element in the model in front - "
+                          "or, with an older Heron in Revit, at least one of them does not"),
     "nothing_to_frame":  (REFUSED, FIX_FIRST,
                           "none of those elements has an extent to frame that is not a datum "
                           "or a link (or, in 3D, annotation)"),

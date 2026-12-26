@@ -595,6 +595,13 @@ def outside_stands():
           and getattr(failure, "ran_outside", "absent") is None,
           "outsideStands is read off the reply")
 
+    # A PICTURE OF ELEMENTS: a newer add-in skips an id that names nothing and
+    # refuses when none is left, an older one refuses at the first. The code does
+    # not say which, so the reason is true of both.
+    why = analyse({"ok": False, "error": "no_such_elements", "message": "No."}, writes=False).reason
+    check("none of those ids" in why and "older Heron" in why and "at least one" in why,
+          "a picture refused for its ids is told in words true of both add-ins - %r" % why)
+
     # ISSUE #2188: `operation_failed` is what a crash in Heron answers as well.
     refusal = {"ok": False, "error": "operation_failed", "message": "Revit would not keep it."}
     plain = analyse(refusal, writes=True)
