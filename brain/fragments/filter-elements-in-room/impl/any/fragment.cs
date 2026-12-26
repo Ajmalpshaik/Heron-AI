@@ -111,8 +111,8 @@ try
 }
 catch (Exception) { voidNotRead.Add("floor height"); }
 if (!floorKnown && voidNotRead.Count == 0)
-    findings.Add("This room or space is NOT PLACED - it has no extent and no location - so nothing can be in it, "
-        + "and that is why everything handed in is outside.");
+    findings.Add("This room or space is NOT PLACED - it has no extent and no location - so nothing can be in it: "
+        + "every element with a point is outside for that reason, and one with no point is in `noPoint`.");
 double storeyTop = -1.0;      // a height above floorZ; -1: no top
 try
 {

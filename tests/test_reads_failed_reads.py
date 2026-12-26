@@ -202,6 +202,28 @@ def duplicates():
     check('words.Add("text|" + note.Text)' in code
           and "if (element is IndependentTag || element is SpatialElementTag) throw" in code,
           "%s: notes are told apart by what they say, and tags are not compared" % slug)
+    check("nested.SuperComponent" in code and "element.GroupId" in code and "element.AssemblyInstanceId" in code
+          and "member.StackedWallOwnerId" in code and "PART OF a family, group, assembly" in code,
+          "%s: a part of a family, group, assembly or stacked wall is named, never handed on" % slug)
+    check("ElementClassFilter(typeof(Sketch))" in code and "wall.FindInserts(true, false, true, true)" in code
+          and "grid.GetPanelIds()" in code and "WALL_TOP_IS_ATTACHED" in code,
+          "%s: a wall's profile, inserts, curtain grid and attachment tell it from another" % slug)
+    check("HostObjectUtils.GetSideFaces(wall, side)" in code and "WALL_KEY_REF_PARAM" in code,
+          "%s: two leaves drawn on one line are told apart by where they stand" % slug)
+    check("KEPT id {3}; extra id {4}" in code and "LOOK AT THESE EXTRAS FIRST" in code
+          and "OrderBy(e => number(e.Id))" in code and "each.IsConnected" in code
+          and "GetDependentElements(null)" in code,
+          "%s: it says which one is kept, and shouts for an extra with something to lose" % slug)
+    check("may still be a copy - look at it" in code,
+          "%s: a turned or mirrored one is said to be worth a look" % slug)
+    check("if (!(toleranceMm <= MostMm)) throw" in code and "const double MostMm = 500.0;" in code,
+          "%s: a tolerance too wide for one place is refused" % slug)
+    for book in ("health-audit-cleanup", "ifc-export-readiness"):
+        with open(os.path.join(ROOT, "brain", "skills", book + ".yaml"), encoding="utf-8") as handle:
+            words = " ".join(handle.read().split())
+        check("`notCompared`" in words and "ARE ALL IT COMPARES" not in words
+              and "reads no phase or design option" not in words,
+              "%s: names what the duplicate check did not compare" % book)
 
 
 def comparing():
@@ -238,8 +260,9 @@ def in_room():
           and code.index("if (!within && voidNotRead.Count > 0)") < code.index("if (!within && floorKnown)")
           and "catch (Exception) { storeyTop = -1.0; }" not in code and "would NOT give this room's" in code,
           "%s: a storey whose height is not known takes in nothing above the room" % slug)
-    check("This room or space is NOT PLACED" in code,
-          "%s: an unplaced room says why everything is outside" % slug)
+    check("This room or space is NOT PLACED" in code and "why everything handed in is outside" not in code
+          and "one with no point is in `noPoint`" in code,
+          "%s: an unplaced room says why everything with a point is outside" % slug)
 
 
 def grids():
@@ -266,8 +289,8 @@ def linked_models():
           "%s: and 'none' is said only after a list was read" % slug)
     check("catch (Exception) { refusedToSay.Add(typeId); }" in code,
           "%s: a link that refuses its document does not stop the list" % slug)
-    check('else if (elements.Count > 0 && coordinationModels.StartsWith("NOT READ"' in code,
-          "%s: a model with no link is not told about Navisworks files" % slug)
+    check('else if (coordinationModels.StartsWith("NOT READ"' in code,
+          "%s: with no Revit link too, it says it cannot be asked for Navisworks files" % slug)
 
 
 def ceiling_height():

@@ -56,7 +56,9 @@ negative:
       the storey to have no top and put it in elements
 
   - given: (version 4) a room that is in the schedule and not placed, and any elements
-    expect: elements empty, all of them in outside, and findings saying the room is not placed
+    expect: >
+      elements empty, every one with a point in outside and one without in
+      noPoint, and findings saying the room is not placed
 
   # VERSION 3. NOT RUN - Group SC.
   - given: >
