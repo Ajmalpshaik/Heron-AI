@@ -228,10 +228,14 @@ else
     // VERSION 3: why each element Revit refused was refused, in the order met.
     var reasons = new List<string>();
     var replacements = new List<string>();
+    var alreadyGone = 0;
 
     foreach (var element in elements)
     {
         if (element == null) continue;
+        // VERSION 4: one that an earlier change in this run replaced - the same
+        // panel given twice - can no longer be read, not even its id.
+        if (!element.IsValidObject) { alreadyGone++; continue; }
 
         // FROM A SOURCE: the source is already itself, and another category
         // cannot take its type (version 2, MATCH_ELEMENT_TYPE's rules).
@@ -317,6 +321,9 @@ else
         (wrongCategory == 0 ? "" : string.Format(" - {0} of them of a different category from the source",
             wrongCategory)) + (refused.Count == 0 ? "" : ". Each refusal and its reason follows")));
 
+    if (alreadyGone > 0)
+        findings.Add(string.Format("{0} of those given were already gone when their turn came - an earlier "
+            + "change in this run had replaced them", alreadyGone));
     if (replacements.Count > 0)
         findings.Add(string.Format("Revit REPLACED {0} of them with a new element, so their ids changed: {1}{2}",
             replacements.Count, string.Join(", ", replacements.Take(20)),

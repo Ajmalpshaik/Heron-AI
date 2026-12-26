@@ -91,7 +91,7 @@ RULES = {
     "place-path-reinforcement": (2, ["faceParameter.Set(wasFace)", "IT COULD NOT BE REMOVED"], [], []),
     "snap-to-grid": (2, ["problem = string.Format("], [], ["problem"]),
     "change-element-type": (4, ["replacedBy = element.ChangeTypeId(wantedTypeId)",
-                                "doc.GetElement(replacedBy)"],
+                                "doc.GetElement(replacedBy)", "if (!element.IsValidObject) { alreadyGone++; continue; }"],
                             ["if (element.GetTypeId() == wantedTypeId) changed++;"], []),
     "set-element-level": (5, ["BuiltInParameter.LEVEL_PARAM", "FLOOR_HEIGHTABOVELEVEL_PARAM",
                               ".ProjectElevation", "refusedWhy"], ["evel.Elevation"], ["refusedWhy"]),
