@@ -574,8 +574,9 @@ def _only_looks(words, shell):
     if verb not in _LOOKS or "--%" in rest:
         return False
     if verb == "cd":
-        # Standing in its folder, the next command would not have to name it.
-        return not names_sealed(" ".join(rest))
+        # Standing in its folder, the next command would not have to name it. A
+        # variable was taken out of the line before this, and may be the place.
+        return not names_sealed(" ".join(rest).replace("VAR", "appdata/local"))
     if verb == "find":
         return not any(word.startswith(_FIND_DOES) for word in rest)
     if verb == "sort" and (shell != "powershell" or words[0].lower() != "sort"):
@@ -606,6 +607,8 @@ def _looks_only(line, tool_name):
     plain = _NOWHERE.sub(" ", _VARIABLE.sub("VAR", line))
     known = {"Bash": ("bash",), "PowerShell": ("powershell",)}
     for shell in known.get(tool_name, tuple(sorted(_SHELLS))):
+        if shell == "powershell" and re.search(r"&\s*\$", plain):
+            return False                          # runs whatever the variable says
         commands = _commands(plain, shell)
         if commands is None or not all(_only_looks(words, shell) for words in commands):
             return False
