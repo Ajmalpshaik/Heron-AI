@@ -27,7 +27,7 @@ jobs:
 
   - fragment: fit-mep-joints
     write: true
-    setup: [create-duct-runs]
+    setup: [create-mep-runs]
     keep-chain: true
     expect: created
     set: {systemType: "Supply Air", ductType: "Rectangular Duct: Mitered Elbows / Tees", level: "Level 1", runs: "400x200: 0,-60000,2700; 4000,-60000,2700; 4000,-56000,2700", toleranceMm: 10}

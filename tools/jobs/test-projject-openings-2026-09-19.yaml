@@ -43,7 +43,7 @@ defaults:
   in: test projject
 
   setup:
-    - select-by-category-name
+    - filter-elements-by-category
     - set-selection
 
   # THE SAME EIGHT DUCTS IN BOTH LEGS. Only `hosts` differs, so anything that

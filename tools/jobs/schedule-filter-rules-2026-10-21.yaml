@@ -2,6 +2,7 @@
 # select-by-category-name is DEPRECATED (FILTER_ELEMENTS_BY_CATEGORY replaces it). Both cards are PROVEN on Revit 2020.
 # The file that runs is j9-ih-filter-rules-revit2024-2026-12-09.yaml (group IH, IH11); IH1 on Revit 2020 is by hand, as
 # group IH's Ready to run block says.
+# 2026-12-27: the set-up step has its live name now, so that reason is gone; the file named above is still the one to run.
 #
 # Group IH - SET_SCHEDULE_FILTERS version 2 and REPORT_SCHEDULE_DEFINITION
 # version 2 (row 5b-1290). docs/needs-checking/group-ih.md is the whole plan;
@@ -26,7 +27,7 @@ model: Heron Schedule Filters (scratch, default metric template), Revit 2020
 
 defaults:
   setup:
-    - select-by-category-name
+    - filter-elements-by-category
     - set-selection
 
   set:

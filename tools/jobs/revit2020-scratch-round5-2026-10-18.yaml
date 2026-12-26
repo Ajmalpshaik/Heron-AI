@@ -130,6 +130,9 @@ jobs:
     negative-set: {level: "Level 1", areaSchemeName: "Gross Building", viewName: "Heron Area Plan", areaPlanName: "No Such Plan", traceWalls: "outside", loopsMm: "", pointsMm: "2500,3000", names: "Office", numbers: "A1"}
 
   - fragment: report-areas
+    # NOT CHANGED 2026-12-27, so it is refused: the two retired steps became CREATE_ROOM_SEPARATION_LINES and
+    # PLACE_ROOMS, and BOTH take a value called `points` - the lines' run in one, the areas' places in the
+    # other - while the steps of a write run on ONE set of values.
     setup: [create-area-plan, create-area-boundary-lines, place-areas]
     expect: schemeTotalsM2
     set: {level: "Level 1", areaSchemeName: "Gross Building", viewName: "Heron Area Plan", areaPlanName: "Heron Area Plan", traceWalls: "outside", loopsMm: "", pointsMm: "2500,3000", names: "Office", numbers: "A1", schemeNameContains: "Gross", listEachArea: true}

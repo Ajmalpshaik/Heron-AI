@@ -53,7 +53,7 @@ defaults:
   # stamp was checked afterwards.
   in: "Snowdon-scratch_ajmal.al"
   setup:
-    - select-by-category-name
+    - filter-elements-by-category
     - set-selection
 
 jobs:

@@ -7,7 +7,9 @@ defaults:
   write: true
 jobs:
   - fragment: report-panel-circuits
-    setup: [select-by-category-name, set-selection, create-electrical-circuit]
+    # create-electrical-circuit until 2026-12-27: that card is CREATE_MEP_SYSTEM with `circuitType`, which is
+    # what its `systemType` word was.
+    setup: [filter-elements-by-category, set-selection, create-mep-system]
     expect: schedule
-    set: {categoryName: "Mechanical Equipment", inViewOnly: "Heron 3D", systemType: "power", panel: "DB-1", panelName: ""}
-    negative-set: {categoryName: "Mechanical Equipment", inViewOnly: "Heron 3D", systemType: "power", panel: "DB-1", panelName: "NO-SUCH-PANEL"}
+    set: {categoryName: "Mechanical Equipment", inViewOnly: "Heron 3D", circuitType: "power", panel: "DB-1", panelName: ""}
+    negative-set: {categoryName: "Mechanical Equipment", inViewOnly: "Heron 3D", circuitType: "power", panel: "DB-1", panelName: "NO-SUCH-PANEL"}

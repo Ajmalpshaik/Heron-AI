@@ -34,7 +34,7 @@ model: Snowdon-scratch_ajmal.al, Revit 2024
 defaults:
   write: true
   setup:
-    - list-sheets
+    - find-sheets
     - set-selection
 
 jobs:

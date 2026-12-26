@@ -40,7 +40,7 @@ model: Project1 work_ajmal.al, Revit 2024, 3,529 elements
 defaults:
   in: Project1 work_ajmal.al
   setup:
-    - select-by-category-name
+    - filter-elements-by-category
     - set-selection
   set:
     categoryName: Ducts

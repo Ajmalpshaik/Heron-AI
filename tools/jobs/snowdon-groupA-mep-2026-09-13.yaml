@@ -25,12 +25,12 @@ defaults:
   # `apply`, so both phases run for real and are rolled back.
   write: true
 
-  # select-by-category-name leaves `elements`; set-selection consumes them, and
+  # filter-elements-by-category leaves `elements`; set-selection consumes them, and
   # a chain reset drops the handover - defect row 11.
   keep-chain: true
 
   setup:
-    - select-by-category-name
+    - filter-elements-by-category
     - set-selection
 
 jobs:
