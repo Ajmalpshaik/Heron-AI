@@ -77,6 +77,12 @@ nought, while `applicable` reads nought, or while either named output does not c
 rule met by nothing read is not met. **A FAIL stays a FAIL**: a failure found is real however much else
 could not be read. Either way the row says its coverage - *checked 6 of 43 element(s), 37 with no data*.
 
+**Two holes are read without being named.** The starter's cards that say what they could not read have that
+output written beside them by hand (`UNREAD` in `heron_checklists.py`), and it is used when the check names
+no `missing` of its own and the card really sends it. And **a tool that declined** - a sheet set that is not
+there, a word it does not know - leaves its counts at 0 and says why: a 0, or a rule that holds, beside that
+sentence is NO DATA in the tool's own words. A fault it did find stays a FAIL.
+
 **The chat turns a sentence into a check** - Heron never classifies intent ([D-01](DECISIONS.md)). Heron
 checks only what is saved, against each fragment's own card, and refuses the whole checklist naming every
 problem:

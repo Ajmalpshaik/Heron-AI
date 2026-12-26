@@ -7891,8 +7891,15 @@ def _checklist_ask(origin="chat", ctx=None):
             changes = _companion_module().live_changes(binding.pid)
         except Exception:                            # noqa: BLE001 - only a finding is lost
             changes = None
+        # A TOOL THAT DECLINED LEAVES ITS COUNTS AT 0 AND SAYS WHY, and that 0
+        # is not "none": which outputs are its refusals is the reply's own rule
+        # (heron_run_records.names_refusal), so the row can say what it said.
+        provides = reply.get("provides") or {}
+        declared = brain.refusal_names(folder)
         return {"ran": True, "document": reply.get("document"),
-                "provides": reply.get("provides") or {},
+                "provides": provides,
+                "refusals": [name for name in sorted(provides)
+                             if runs.names_refusal(name, declared)],
                 "entries": reply.get("providesEntries") or {},
                 "ids": reply.get("providesIds") or {}, "changes": changes,
                 "label": label}

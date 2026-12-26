@@ -380,6 +380,30 @@ COVERAGE = (("missing", "elements the check could not read the value of"),
             ("applicable", "elements the check looked at"))
 
 
+#: WHAT A CARD COULD NOT READ, FOR THE OUTPUTS WHOSE NOUGHT MEANS "NONE" - each
+#: line written here by hand from the card itself, never found by its name
+#: (D-165 refuses a guess, and this is not one). `unplaced == 0` is no answer
+#: while the card says it could not read two rooms. Used only when the check
+#: names no `missing` of its own and the reply really holds the output, so a
+#: card that does not give it yet is judged as before: SELECT_UNENCLOSED_ROOMS
+#: gives it from version 4, REPORT_EXTERNAL_REFERENCES from version 2. A list
+#: saved from the starter before today is judged by it too.
+UNREAD = {
+    "SELECT_UNENCLOSED_ROOMS": ("notRead", ("elements", "unplaced", "unenclosed")),
+    "REPORT_EXTERNAL_REFERENCES": ("notRead", ("unloaded", "unresolved")),
+}
+
+
+def _missing_output(check, provides):
+    """The output that counts what this check could not read: the one the check
+    names, else the card's own from UNREAD when the reply holds it, else ""."""
+    named = check.get("missing") or ""
+    if named:
+        return named
+    output, over = UNREAD.get((_text(check.get("capability")) or "").upper(), ("", ()))
+    return output if check.get("output") in over and output in provides else ""
+
+
 def _coverage_problems(check, declared, capability, leaves, where):
     """Why a check's `missing` or `applicable` output cannot be kept."""
     found = []
@@ -954,6 +978,12 @@ def judge(number, check, ran):
         return _no_data(row, "'%s' %s, so the rule could not be decided."
                         % (output, _unreadable(provides[output])))
     row["value"], row["shown"] = value, _shown(value)
+    declined = _declined(ran)
+    if declined and (value == 0 or holds(value, check.get("op"), check.get("target"))):
+        # THE TOOL SAID NO, AND ITS NOUGHT IS NOT "NONE". A card that declines
+        # - a word it does not know, a name that is not in the model - leaves
+        # its counts at 0 and says why; read alone, that 0 met `== 0`.
+        return _no_data(row, "%s declined: %s" % (check.get("capability"), declined))
     unread = _coverage(row, check, provides)
     if holds(value, check.get("op"), check.get("target")):
         # A RULE MET BY NOTHING READ IS NOT MET (D-165). A failure found is
@@ -965,6 +995,8 @@ def judge(number, check, ran):
         return _labelled(row)
     row["state"] = "fail"
     row["why"] = "%s read %s; the rule is %s." % (output, _shown(value), row["rule"])
+    if declined:
+        row["why"] += " The tool also declined part of it: %s" % declined
     if check.get("ids"):
         ids, total, complete = ids_from(check.get("idsKind"), check["ids"], provides,
                                         ran.get("entries"), ran.get("ids"))
@@ -1003,6 +1035,21 @@ def _status_said(row, ran):
     return row
 
 
+def _declined(ran):
+    """What the tool declined, in its own words, or "" - from the outputs `ask`
+    names in `refusals`: text only. A list or a count of what was refused is not
+    a tool that said no, and is left to the check's own `missing`."""
+    provides = ran.get("provides") or {}
+    for name in ran.get("refusals") or ():
+        said = provides.get(name)
+        if not isinstance(said, str) or as_number(said) is not None:
+            continue
+        said = " ".join(said.split())
+        if said and said.lower() not in ("(null)", "null", "none"):
+            return said[:300]
+    return ""
+
+
 def _no_data(row, why):
     """The row as NO DATA - could not decide, data missing - saying why."""
     row["state"] = "missing"
@@ -1026,11 +1073,12 @@ def _coverage(row, check, provides):
     value of (`missing` above nought), nothing looked at (`applicable` nought),
     or a coverage output the check names that did not come back as a number -
     a count that is not there cannot say nothing was missed."""
-    reasons, counts = [], {}
+    reasons, counts, names = [], {}, {}
     for key, what in COVERAGE:
-        name = check.get(key) or ""
+        name = _missing_output(check, provides) if key == "missing" else check.get(key) or ""
         if not name:
             continue
+        names[key] = name
         number = as_number(provides.get(name)) if name in provides else None
         if number is None:
             reasons.append("'%s', the count of the %s, %s." % (
@@ -1043,7 +1091,7 @@ def _coverage(row, check, provides):
         # More missing than looked at: the two counts disagree, so neither is
         # taken as the coverage - a figure nothing supports is never shown.
         reasons.append("'%s' read %s and '%s' read %s - more without data than looked at, so "
-                       "the coverage cannot be told." % (check.get("missing"), _shown(missing),
+                       "the coverage cannot be told." % (names["missing"], _shown(missing),
                                                          check.get("applicable"), _shown(applicable)))
         checked = None
     row["coverage"] = {"checked": checked, "applicable": applicable, "missing": missing}
@@ -1051,7 +1099,7 @@ def _coverage(row, check, provides):
     if missing is not None and missing > 0:
         reasons.append("%s element(s)%s had no data to check ('%s')." % (
             _shown(missing), " of %s looked at" % _shown(applicable) if applicable is not None else "",
-            check.get("missing")))
+            names["missing"]))
     if applicable == 0:
         reasons.append("nothing was there to check ('%s' read 0)." % check.get("applicable"))
     return " ".join(r[0].upper() + r[1:] for r in reasons)
