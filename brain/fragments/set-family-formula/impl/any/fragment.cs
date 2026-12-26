@@ -233,7 +233,8 @@ Func<string, string, string, string, string, bool, string> columnSaid = (table, 
     var said = " The column \"" + column + "\" of the size table \"" + table + "\" is "
         + (holds.Length == 0 ? "of no kind Revit names, as one headed ##OTHER## is" : "typed " + holds) + ", and \""
         + parameter + "\" is " + (wants.Length == 0 ? "of a kind not read" : "typed " + wants) + ".";
-    if (alone && headers.ContainsKey(wants) && (holds.Length == 0 || headers.ContainsKey(holds)) && holds != wants)
+    if (alone && headers.ContainsKey(wants) && (holds.Length == 0 || holds == "string" || holds == "text" || headers.ContainsKey(holds))
+        && holds != wants)
         said += " THEY DO NOT MATCH, the likely reason for the refusal: head the column \"" + column
             + headers[wants] + "\" in the CSV and import the table again.";
     return said;
@@ -349,14 +350,15 @@ if (refused == null && !nothingToDo && target != null)
                 }
                 var tables = FamilySizeTableManager.GetFamilySizeTableManager(doc, doc.OwnerFamily.Id);
                 var names = tables == null ? new List<string>() : tables.GetAllSizeTableNames().ToList();
-                if (!names.Contains(table))
+                var held = names.FirstOrDefault(n => string.Equals(n, table, StringComparison.OrdinalIgnoreCase));
+                if (held == null)
                 {
                     said += " This family holds no size table called \"" + table + "\" - it holds "
                         + (names.Count == 0 ? "none" : string.Join(", ", names)) + ". WRITE_FAMILY_SIZE_TABLE imports one.";
                     continue;
                 }
-                var held = tables.GetSizeTable(table);
-                var columns = Enumerable.Range(0, held.NumberOfColumns).Select(i => held.GetColumnHeader(i)).ToList();
+                var sizes = tables.GetSizeTable(held);
+                var columns = Enumerable.Range(0, sizes.NumberOfColumns).Select(i => sizes.GetColumnHeader(i)).ToList();
                 var column = columns.FirstOrDefault(c => string.Equals(c.Name, lookup[1], StringComparison.OrdinalIgnoreCase));
                 if (column == null)
                     said += " The size table \"" + table + "\" has no column \"" + lookup[1] + "\" - it has "
@@ -426,7 +428,9 @@ if (refused == null && !nothingToDo && target != null)
 
     // VERSION 6 (issue #2155): an old value is said, first, never put right here:
     // a formula nobody asked about is not this call's to set again.
-    foreach (var old in oldValues(fm)) findings.Insert(0, old.Item2);
+    // One finding, however many: a list is cut short in an answer.
+    var old = oldValues(fm);
+    if (old.Count > 0) findings.Insert(0, string.Join("  ||  ", old.Select(o => o.Item2)));
 }
 
 // ON A REFUSAL, what the parameter HAS is still the answer: its formula and

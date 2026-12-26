@@ -387,7 +387,8 @@ else
         parameterList = string.Join("  ||  ", rows.ToArray());
         materialParameters = string.Join("  ||  ", materialRows.ToArray());
 
-        foreach (var one in old) findings.Add(one.Item2);
+        // One finding, however many: a list is cut short in an answer.
+        if (old.Count > 0) findings.Add(string.Join("  ||  ", old.Select(o => o.Item2)));
 
         if (materialRows.Count == 0)
         {

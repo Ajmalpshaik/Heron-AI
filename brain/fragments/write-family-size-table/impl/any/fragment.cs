@@ -199,13 +199,6 @@ else
             findings.Add(string.Format("'{0}' imported from {1}: {2} row(s) before, {3} after.",
                 wantedTable, wantedCsv, rowsBefore, rowsAfter));
 
-            try
-            {
-                var other = otherSaid(headerColumns(System.IO.File.ReadLines(wantedCsv).FirstOrDefault()));
-                if (other.Length > 0) findings.Add(other);
-            }
-            catch (Exception) { }
-
             // THE IMPORT REPLACES. A table that shrank is not automatically
             // wrong - it is only wrong if nobody meant it - so it is named
             // rather than refused.
@@ -222,6 +215,15 @@ else
                     + "bigger change than a new row - the family now looks its dimensions up "
                     + "rather than taking them from its own parameters.");
             }
+
+            // Last: a list is cut short in an answer, and a table that shrank
+            // matters more.
+            try
+            {
+                var other = otherSaid(headerColumns(System.IO.File.ReadLines(wantedCsv).FirstOrDefault()));
+                if (other.Length > 0) findings.Add(other);
+            }
+            catch (Exception) { }
         }
     }
 }

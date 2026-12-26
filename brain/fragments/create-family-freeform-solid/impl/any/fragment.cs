@@ -493,8 +493,8 @@ else
     var parts = (profiles ?? "").Split('|').Select(s => s.Trim()).ToList();
     if (how != "loft" && how != "sweep")
         problems.Add("The kind is \"loft\" or \"sweep\" - it reads \"" + (kind ?? "") + "\". A revolve, an extrusion or "
-            + "a blend between two parallel shapes is CREATE_FAMILY_REVOLUTION, CREATE_FAMILY_EXTRUSION or "
-            + "CREATE_FAMILY_BLEND, which stay parametric.");
+            + "a blend between two parallel shapes is CREATE_FAMILY_FORMS, "
+            + "whose forms stay parametric.");
     else if (parts.All(s => s.Length == 0))
         problems.Add(lofting ? "No sections were given." : "No profile was given.");
     else if (parts.Any(s => s.Length == 0))

@@ -28,6 +28,8 @@ capability: CREATE_FAMILY_FREEFORM_SOLID
 # curve, two of its points in one place, or its three points in a line. The area
 # under which a loop "encloses no area" went down with it, so a loop of two such
 # semicircles is not refused after all. Nothing version 2 built is refused now.
+# And the refusal of a wrong kind names CREATE_FAMILY_FORMS, where it named three
+# cards retired into it.
 version: 3
 source: OFFICIAL
 risk: MODIFY

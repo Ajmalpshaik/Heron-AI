@@ -103,6 +103,8 @@ LOOKUPS = [
      'l[0] + "/" + l[1]))', '"T"/X;Tab/Y', None),
     ("a column of no kind is said not to match, with the header to use",
      'columnSaid("T", "KIT", "", "Kit Number", "number", true)', 'KIT##NUMBER##GENERAL', "THEY DO NOT MATCH"),
+    ("nor is a text column",
+     'columnSaid("T", "KIT", "string", "Kit Number", "number", true)', "typed string", "THEY DO NOT MATCH"),
     ("a length column under a number is said not to match",
      'columnSaid("T", "KIT", "length", "Kit Number", "number", true)', "typed length", "THEY DO NOT MATCH"),
     ("a column that matches is never blamed", 'columnSaid("T", "KIT", "number", "Kit Number", "number", true)',
@@ -143,10 +145,10 @@ def main():
               "%s: the old value rule is marked RUN WITHOUT REVIT" % folder)
 
     code = dict((folder, re.sub(r"//[^\n]*", "", text)) for folder, text in texts.items())
-    check("foreach (var old in oldValues(fm)) findings.Insert(0, old.Item2);" in code[SET],
+    check("var old = oldValues(fm);" in code[SET] and "findings.Insert(0, string.Join(" in code[SET],
           "%s: an old value is said first in the findings" % SET)
     check("old = oldValues(manager);" in code[REPORT] and "OLD VALUE, see the findings" in code[REPORT]
-          and "foreach (var one in old) findings.Add(one.Item2);" in code[REPORT],
+          and "if (old.Count > 0) findings.Add(string.Join(" in code[REPORT],
           "%s: an old value is said beside the value and in the findings" % REPORT)
     check(len(re.findall(r"\.SetFormula\(", code[SET])) == 1,
           "%s: no formula but the one asked for is ever set" % SET)
