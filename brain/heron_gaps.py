@@ -358,15 +358,14 @@ DEFECTS = {
         "the tool ran past Heron's time limit and was stopped",
     "handler_failed":
         "something in Heron itself broke while the request was being answered",
+    "raise_failed":
+        "the request could not be handed to Revit, so nothing ran",
     "script_options":
         "Heron could not set up its C# compiler, so no tool could run",
     "no_source":
         "the request reached Revit without the tool's C# - a fault in what sent it",
     "setup_no_source":
         "a setup step reached Revit without its C# - a fault in what sent it",
-    "setup_failed":
-        "a step that prepares the change could not be given what it needs, or did not "
-        "compile",
     "read_changed_model":
         "a tool that says it only reads changed the model",
     "changed_outside_group":
@@ -406,11 +405,13 @@ UNSURE = {
     "capture_failed":
         "the picture was not made - Revit may have refused it, or Heron may have gone "
         "wrong",
+    # Its two causes are of two kinds: nothing was selected, which is a correct
+    # no, or the step does not compile, which is a fault.
+    "setup_failed":
+        "a step that prepares the change did not run - it was not given what it needs, "
+        "or it did not compile; the record does not say which",
     "worksets_unreadable":
         "the worksets could not be listed - Revit may have refused, or Heron may have "
-        "gone wrong",
-    "raise_failed":
-        "Revit did not take the request - it may have refused it, or Heron may have "
         "gone wrong",
     "read_unverified":
         "the model was closed before Heron could check that a read had left it alone",

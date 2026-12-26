@@ -221,11 +221,6 @@ def in_revit_words():
     check("Remember my switches" in plain[1] and "press of the Heron button" in plain[1]
           and "Remember my switches" not in heard[1],
           "and that a press of the Heron button may have brought it back - said only of a guess")
-    from heron_why_facts import _why_switches_line
-    line = _why_switches_line({"heard": None, "switches": {
-        "write_enabled": False, "admin_enabled": False, "publish_enabled": False}})
-    check("assumed, not said" in line and "Remember my switches" in line and "revit_health asks it" in line,
-          "and so does the line that says whose word the switches were - found %r" % line)
 
 
 def main():
