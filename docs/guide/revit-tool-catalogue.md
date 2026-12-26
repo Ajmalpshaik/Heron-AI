@@ -6,7 +6,7 @@
 
 **Every tool Heron has for Revit, by job** - what each one does, how you reach it, what it needs, what you get, and on which Revit releases it is built and proved. It is written by a script from Heron's own tool cards, so no count or status on these pages is typed by a person.
 
-Heron holds **640 live tools**: **461 are proved**, and 179 are not proved yet but run in a chat as a proved one does - a status is a label (D-249). 138 retired tools are left out - each one's card names the tool that replaced it.
+Heron holds **640 live tools**: **450 are proved**, and 190 are not proved yet but run in a chat as a proved one does - a status is a label (D-249). 138 retired tools are left out - each one's card names the tool that replaced it.
 
 ## How you reach a tool
 
@@ -63,10 +63,10 @@ Heron starts with every switch off, so it only reads until you turn **Changes** 
 | [Export and print](tool-catalogue/export.md) | 11 | 6 | 5 | 0 |
 | [Families](tool-catalogue/families.md) | 59 | 34 | 25 | 0 |
 | [Finding and selecting](tool-catalogue/selection.md) | 25 | 23 | 2 | 0 |
-| [Geometry and placement](tool-catalogue/geometry.md) | 34 | 23 | 11 | 0 |
+| [Geometry and placement](tool-catalogue/geometry.md) | 34 | 22 | 12 | 0 |
 | [Levels and grids](tool-catalogue/datums.md) | 10 | 9 | 1 | 0 |
-| [MEP - ducts, pipes, systems and equipment](tool-catalogue/mep.md) | 88 | 55 | 33 | 0 |
-| [Model checks](tool-catalogue/model-checks.md) | 30 | 20 | 10 | 0 |
+| [MEP - ducts, pipes, systems and equipment](tool-catalogue/mep.md) | 88 | 46 | 42 | 0 |
+| [Model checks](tool-catalogue/model-checks.md) | 30 | 19 | 11 | 0 |
 | [Model elements and types](tool-catalogue/elements.md) | 127 | 106 | 21 | 0 |
 | [Parameters](tool-catalogue/parameters.md) | 18 | 12 | 6 | 0 |
 | [Phases](tool-catalogue/phases.md) | 3 | 3 | 0 | 0 |

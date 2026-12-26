@@ -237,7 +237,7 @@ purpose: |
 
   STAGE 4 - THE ZONES
   6. THE ZONES, one call for each zone.
-     -> CREATE_HVAC_ZONE (PROVEN) with zoneName, `level` and `phase` by name -
+     -> CREATE_HVAC_ZONE (DRAFT) with zoneName, `level` and `phase` by name -
         the phase step 4 made the spaces in: a zone and its spaces must share
         one - and that zone's spaces: the ones the modeller has selected in
         Revit, or a whole level's - step 5's filter run again, then
