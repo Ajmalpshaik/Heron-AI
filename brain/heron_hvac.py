@@ -644,7 +644,6 @@ STANDARD_AIR_DENSITY = 1.204       # kg/m3 - dry air at 20 C, 101.325 kPa
 STANDARD_AIR_VISCOSITY = STANDARD_AIR_DENSITY / 66400.0
 STANDARD_SENSIBLE = 1.23           # W per (L/s . K)
 STANDARD_LATENT = 3010.0           # W per (L/s . kg/kg)
-STANDARD_TOTAL = 1.20              # W per (L/s . kJ/kg)
 
 
 class Air(object):
@@ -657,12 +656,6 @@ class Air(object):
         self.standard = standard
         self.dry_density = dry_density if dry_density is not None else density
         self.cp = cp                        # kJ/(kg dry air . K)
-
-    def sensible_w_per_ls_k(self):
-        """W per (L/s . K): ASHRAE's 1.23 for standard air, else rho_dry x cp."""
-        if self.standard:
-            return STANDARD_SENSIBLE
-        return self.dry_density * self.cp
 
 
 def read_air(view, why, temp_key="air_temp_c"):
