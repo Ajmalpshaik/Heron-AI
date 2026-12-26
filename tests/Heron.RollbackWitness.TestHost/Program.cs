@@ -638,21 +638,30 @@ namespace Heron.RollbackWitness.TestHost
                   && !HeronTrial.Settled(true, true, true, false) && !HeronTrial.Settled(true, true, true, true),
                   "a dry run, a run still to be asked and a DRAFT's are not");
             // DELETED WHILE REVIT FINISHED, after the box was answered: kept, and
-            // named as what it is. What the run made itself was never the model's.
+            // named as what it is. An id the list read before the run did not
+            // hold is said apart: the box promises that the reply names what
+            // Revit deletes on top, and until 2026-12-26 it was dropped unsaid.
             var had = new HashSet<string>(StringComparer.Ordinal) { "1", "2", "3", "4" };
             var shown = new HashSet<string>(StringComparer.Ordinal) { "1", "2" };
             var said = HeronTrial.DeletedUnshown(shown, new[] { "1", "2", "4", "9" }, had);
             Check(said.StartsWith("DELETED AND NOT SHOWN IN THE BOX: 1 more element", StringComparison.Ordinal)
-                  && said.Contains("(id 4)") && !said.Contains("9") && said.Contains("Ctrl+Z may not bring"),
+                  && said.Contains("(id 4)") && said.Contains("Ctrl+Z may not bring"),
                   "what the commit deleted beyond the box is named by id: \"" + said + "\"");
+            Check(said.Contains("also reported one id deleted that was not in the list")
+                  && said.Contains("(id 9), so Heron cannot say what it was."),
+                  "and one the list did not hold is said too, never dropped: \"" + said + "\"");
             var many = Enumerable.Range(100, 14).Select(i => i.ToString()).ToList();
             said = HeronTrial.DeletedUnshown(shown, shown.Concat(many), new HashSet<string>(many));
             Check(said.Contains("14 more elements") && said.Contains("(ids 100, 101") && said.Contains("109, and 4 more)")
                   && !said.Contains("110"),
                   "at most ten ids, and the rest counted: \"" + said + "\"");
-            Check(HeronTrial.DeletedUnshown(shown, new[] { "1", "2", "9" }, had) == null
-                  && HeronTrial.DeletedUnshown(shown, new[] { "1" }, had) == null,
-                  "nothing is said for one the run made itself, or for one that did not go");
+            said = HeronTrial.DeletedUnshown(shown, shown.Concat(many), had) ?? "";
+            Check(said.StartsWith("Revit reported 14 ids deleted that were not in the list", StringComparison.Ordinal)
+                  && said.Contains("109, and 4 more)") && !said.Contains("NOT SHOWN IN THE BOX"),
+                  "ids the list did not hold are counted and capped the same way: \"" + said + "\"");
+            Check(HeronTrial.DeletedUnshown(shown, new[] { "1" }, had) == null
+                  && HeronTrial.DeletedUnshown(shown, new[] { "1", "2" }, had) == null,
+                  "nothing is said when nothing more went");
             said = HeronTrial.DeletedUnshown(shown, new[] { "1", "2", "9" }, null);
             Check(said != null && said.Contains("(id 9)"),
                   "with no list of what the model held, every one is named rather than none");
@@ -661,6 +670,9 @@ namespace Heron.RollbackWitness.TestHost
             Check(unfinished.Contains("'delete-elements'") && unfinished.Contains("Regeneration failed.")
                   && unfinished.Contains("before it was finished"),
                   "a change Revit cannot regenerate says so in Revit's words: \"" + unfinished + "\"");
+
+            FirstLooks();
+            CtrlZ();
 
             var own = HeronTrial.MadeHere("delete-elements");
             Check(own.Contains("an earlier step of this request made") && own.Contains("on its own"),
@@ -676,6 +688,80 @@ namespace Heron.RollbackWitness.TestHost
                   "a dry run's count is what had gone by then, and says Revit can delete more");
             Check(HeronTrial.NotFinished.Contains("not counted") && HeronTrial.CannotDiscard("delete-elements").Contains("Nothing was deleted"),
                   "and both sentences say what they must");
+            Check(!HeronTrial.CannotDiscard("delete-elements", false).Contains("Nothing was deleted"),
+                  "but never \"nothing was deleted\" after a rollback that did not hold");
+        }
+
+        /// <summary>
+        /// What TrialGate does with Revit's two answers, run here with the
+        /// answers of a model that removes a view only when it regenerates.
+        /// Until 2026-12-26 this order was only read in the source.
+        /// </summary>
+        private static void FirstLooks()
+        {
+            var regenerated = false;
+            int gone;
+            string words;
+            Func<string> works = () => { regenerated = true; return null; };
+            Func<string> fails = () => { regenerated = true; return "Regeneration failed."; };
+            Func<int> count = () => regenerated ? 1 : 0;
+
+            var stop = HeronTrial.FirstLook(works, count, true, false, false, out gone, out words);
+            Check(stop == HeronTrial.Stop.None && gone == 1,
+                  "the model is regenerated BEFORE anything is counted: a view Revit removes only then is seen");
+
+            Check(HeronTrial.FirstLook(fails, count, true, false, false, out gone, out words)
+                      == HeronTrial.Stop.NotRegenerated && words == "Regeneration failed.",
+                  "a trial Revit will not regenerate is refused, with Revit's words");
+            Check(HeronTrial.FirstLook(fails, count, true, true, true, out gone, out words)
+                      == HeronTrial.Stop.NotRegenerated,
+                  "and so is the run made again after Delete, which was promised to match");
+            Check(HeronTrial.FirstLook(fails, count, true, true, false, out gone, out words)
+                      == HeronTrial.Stop.None,
+                  "one nobody will take back goes on to its commit, where Revit says why");
+            Check(HeronTrial.FirstLook(works, count, false, false, false, out gone, out words)
+                      == HeronTrial.Stop.NotListed
+                  && HeronTrial.FirstLook(works, count, false, true, false, out gone, out words)
+                      == HeronTrial.Stop.None,
+                  "with the model's list unread, a run that may be taken back is refused and a settled one is not");
+
+            Check(HeronTrial.OnlyMadeHere(true, 0) && !HeronTrial.OnlyMadeHere(true, 1)
+                  && !HeronTrial.OnlyMadeHere(false, 0),
+                  "a keep that deletes only what its own steps made is refused; a dry run of it is not");
+            Check(HeronTrial.ComparedFirst(1, false) && HeronTrial.ComparedFirst(0, true)
+                  && !HeronTrial.ComparedFirst(0, false),
+                  "the run made again is compared before its commit whenever the list shown was read before one, "
+                  + "even when this one has deleted no view");
+        }
+
+        /// <summary>Row 5b-2266: what a save's sentence says of Ctrl+Z.</summary>
+        private static void CtrlZ()
+        {
+            var changed = new HeronTrial.After(true, true, 3, false);
+            Check(changed.Itself() == "The change itself was kept - one Ctrl+Z in Revit undoes it."
+                  && changed.BesideTheSave() == "Ctrl+Z takes back the change, never the save.",
+                  "a kept change reads as it did");
+            var nothing = new HeronTrial.After(true, true, 0, false);
+            Check(nothing.Itself().Contains("changed nothing") && nothing.Itself().Contains("do not press Ctrl+Z")
+                  && !nothing.Itself().Contains("undoes it") && nothing.BesideTheSave() == "",
+                  "a run that changed nothing is never offered Ctrl+Z: \"" + nothing.Itself() + "\"");
+            var view = new HeronTrial.After(true, true, 3, true);
+            Check(view.Itself().Contains(HeronTrial.MayNotUndo) && !view.Itself().Contains("undoes it")
+                  && view.BesideTheSave().Contains(HeronTrial.MayNotUndo)
+                  && !view.BesideTheSave().Contains("takes back the change"),
+                  "nor promised after a view was deleted: \"" + view.BesideTheSave() + "\"");
+            var unheard = new HeronTrial.After(true, false, 0, false);
+            Check(unheard.Itself().Contains("look at Revit's Undo list") && !unheard.Itself().Contains("undoes it")
+                  && unheard.BesideTheSave() == "Ctrl+Z never takes back a save.",
+                  "nor when Revit's own report never came: \"" + unheard.Itself() + "\"");
+            var old = HeronTrial.OlderOnDisk("Tower", "C:\\f\\Tower.rvt", "2023");
+            Check(!old.Contains("already holds") && !old.Contains("NOTHING TO SAVE")
+                  && old.Contains("still in the Revit 2023 format") && old.Contains("File > Save As")
+                  && HeronTrial.OlderOnDisk("Tower", "x", null).Contains("still in an older Revit release"),
+                  "a model upgraded only in memory: the file is said to be the old one, and what to do (row 5b-2296): \"" + old + "\"");
+            Check(new HeronTrial.After(false, true, 3, true).Itself().Contains("was rolled back")
+                  && new HeronTrial.After(false, true, 3, true).BesideTheSave() == "",
+                  "and a preview's change was rolled back, whatever it deleted");
         }
 
         private static int Main()

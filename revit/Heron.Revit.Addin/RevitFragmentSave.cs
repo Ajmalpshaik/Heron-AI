@@ -214,9 +214,10 @@ namespace Heron.Revit.Addin
         ///
         /// CALLED ONCE BY Run, AT ITS END - after the group's block has closed
         /// and the reply is built; only the modeller's answer or D-138's grant
-        /// is added to it after this, as fields. `kept` is Revit's own status for the
-        /// group (groupKept), `tried` whether Heron asked Revit to keep it
-        /// (`apply` as the run ended), `rollbackHeld` whether Revit reported
+        /// is added to it after this, as fields. `change` holds Revit's own status
+        /// for the group (groupKept) and what Ctrl+Z is worth after it, `tried`
+        /// whether Heron asked Revit to keep it (`apply` as the run ended),
+        /// `rollbackHeld` whether Revit reported
         /// the group's rollback held, `sendsOut` whether this job is
         /// run_fragment_publish, `answered` the modeller's answer to the box
         /// or null when nobody was asked.
@@ -239,8 +240,10 @@ namespace Heron.Revit.Addin
         private static string SaveAfterTheGroup(string reply, IDictionary<string, object> heron,
                                                 UIApplication app, Document target, string name,
                                                 HeronRisk risk, bool sendsOut, bool tried,
-                                                bool kept, bool rollbackHeld, string answered)
+                                                HeronTrial.After change, bool rollbackHeld,
+                                                string answered)
         {
+            var kept = change.Kept;
             var ask = SaveAsk.Of(heron);
             if (ask == null || !ask.Asked) return reply;
             if (string.IsNullOrEmpty(reply) || !reply.EndsWith("}", StringComparison.Ordinal))
@@ -288,7 +291,7 @@ namespace Heron.Revit.Addin
                 // an open model under any other (HeronRunPolicy). Said rather
                 // than tried.
                 block = notSaved("NOT SAVED. A save is a Publish job, and this one did not "
-                    + "run as one, so '" + title + "' was not saved. " + ChangeState(kept));
+                    + "run as one, so '" + title + "' was not saved. " + change.Itself());
             }
             else
             {
@@ -301,12 +304,12 @@ namespace Heron.Revit.Addin
                 var off = HeronRunPolicy.Withdrawn(risk, HeronPermissions.Switches(), HeronStop.IsStopped);
                 if (off != null)
                     block = notSaved("NOT SAVED. " + Capital(off) + ", so '" + title
-                        + "' was not saved. " + ChangeState(kept));
+                        + "' was not saved. " + change.Itself());
                 else if (target == null)
                     block = notSaved("NOT SAVED. Heron could not reach the model to save it.");
                 else
-                    block = ask.Other ? SaveOtherNow(app, target, ask, kept)
-                          : saveAs ? SaveAsNow(target, ask, kept) : SaveNow(target, kept);
+                    block = ask.Other ? SaveOtherNow(app, target, ask, change)
+                          : saveAs ? SaveAsNow(target, ask, change) : SaveNow(target, change);
             }
 
             return reply.Substring(0, reply.Length - 1) + ",\"save\":" + block + "}";
@@ -353,12 +356,35 @@ namespace Heron.Revit.Addin
                 + "' was not saved - a save follows only a Keep.";
         }
 
-        /// <summary>What happened to the change itself, said beside a save not done.</summary>
-        private static string ChangeState(bool kept)
+        /// <summary>
+        /// Is the file on disk still in an older release than the Revit that has
+        /// it open? `format` is the release Revit reads in it, or null. False when
+        /// it cannot be read: then nothing is said of it, as before. Never throws.
+        /// </summary>
+        private static bool OlderOnDisk(string path, out string format)
         {
-            return kept
-                ? "The change itself was kept - one Ctrl+Z in Revit undoes it."
-                : "The change itself was rolled back, as a preview is.";
+            format = null;
+            try
+            {
+                if (!File.Exists(path)) return false;
+                using (var info = BasicFileInfo.Extract(path))
+                {
+                    if (info.IsSavedInCurrentVersion || info.IsSavedInLaterVersion) return false;
+                    format = info.Format;
+                    return true;
+                }
+            }
+            catch (Exception ex)
+            {
+                HeronApplication.Log("Could not read which release a file is saved in: " + ex.Message);
+                return false;
+            }
+        }
+
+        /// <summary>A sentence after another one, or nothing.</summary>
+        private static string Spaced(string said)
+        {
+            return said.Length == 0 ? "" : " " + said;
         }
 
         /// <summary>
@@ -379,8 +405,9 @@ namespace Heron.Revit.Addin
         /// or after a preview (`kept` false), which saves the model as its
         /// rollback left it.
         /// </summary>
-        private static string SaveNow(Document target, bool kept)
+        private static string SaveNow(Document target, HeronTrial.After change)
         {
+            var kept = change.Kept;
             var title = TitleOf(target);
             var path = PathOf(target);
             if (path.Length == 0)
@@ -395,6 +422,15 @@ namespace Heron.Revit.Addin
             var central = CentralItself(target, title, path);
             if (central != null) return NotSaved(false, central);
 
+            string older;
+            if (!target.IsModified && OlderOnDisk(path, out older))
+            {
+                return Json.Obj(Json.Bool("asked", true), Json.Str("kind", "save"),
+                    Json.Bool("done", false), Json.Bool("fileInOlderRelease", true),
+                    Json.Bool("preview", !kept), Json.Str("savedTo", path),
+                    Json.Str("said", HeronTrial.OlderOnDisk(title, path, older) + " " + change.Itself()));
+            }
+
             if (!target.IsModified)
             {
                 return Json.Obj(Json.Bool("asked", true), Json.Str("kind", "save"),
@@ -402,7 +438,7 @@ namespace Heron.Revit.Addin
                     Json.Bool("preview", !kept), Json.Str("savedTo", path),
                     Json.Str("said", "NOTHING TO SAVE. '" + title + "' had no unsaved changes, "
                         + "so its file at " + path + " already holds what is open, and nothing "
-                        + "was written. " + ChangeState(kept)));
+                        + "was written. " + change.Itself()));
             }
 
             var workshared = false;
@@ -415,7 +451,7 @@ namespace Heron.Revit.Addin
             catch (Exception ex)
             {
                 return NotSaved(false, "NOT SAVED. Revit refused to save '" + title + "': "
-                    + ex.Message + " " + ChangeState(kept) + " The file on disk is as it was.");
+                    + ex.Message + " " + change.Itself() + " The file on disk is as it was.");
             }
 
             // READ BACK, not assumed: a saved model has nothing unsaved.
@@ -428,8 +464,7 @@ namespace Heron.Revit.Addin
                   + "file's time on disk before trusting it. A save cannot be undone."
                 : PreviewOpening(kept) + "SAVED. '" + title + "' was saved to " + path + " once "
                   + "Heron's Undo entry had closed. A SAVE CANNOT BE UNDONE: "
-                  + (kept ? "Ctrl+Z takes back the change, never the save, and " : "")
-                  + "the file on disk holds it now.";
+                  + "the file on disk holds it now." + Spaced(change.BesideTheSave());
             if (workshared)
             {
                 said += " IT IS WORKSHARED AND NOTHING WENT TO CENTRAL - this wrote your local "
@@ -447,8 +482,9 @@ namespace Heron.Revit.Addin
         /// the modeller gave, done now - after a kept change or a preview. A
         /// model that has a file is saved to it, never under a new name.
         /// </summary>
-        private static string SaveAsNow(Document target, SaveAsk ask, bool kept)
+        private static string SaveAsNow(Document target, SaveAsk ask, HeronTrial.After change)
         {
+            var kept = change.Kept;
             var was = TitleOf(target);
             var had = PathOf(target);
             if (had.Length > 0)
@@ -483,7 +519,7 @@ namespace Heron.Revit.Addin
             catch (Exception ex)
             {
                 return NotSaved(true, "NOT SAVED. Revit refused to save '" + was + "' as " + full
-                    + ": " + ex.Message + " " + ChangeState(kept) + " Nothing was written.");
+                    + ": " + ex.Message + " " + change.Itself() + " Nothing was written.");
             }
 
             // READ BACK: the model now names the file it was saved to, and
@@ -499,8 +535,7 @@ namespace Heron.Revit.Addin
                   + " once Heron's Undo entry had closed, and in Revit it is now '" + title
                   + "'. The name is the path you gave; Heron chose none."
                   + (ask.Replace ? " It REPLACED the file that was there, as you said to." : "")
-                  + " A SAVE CANNOT BE UNDONE"
-                  + (kept ? ": Ctrl+Z takes back the change, never the save." : ".")
+                  + " A SAVE CANNOT BE UNDONE." + Spaced(change.BesideTheSave())
                 : PreviewOpening(kept) + "Revit returned from the Save As of '" + was + "' to "
                   + full + " without an error, but the model does not name that file now ("
                   + (now.Length == 0 ? "it has none" : now) + ") - look on disk before trusting it.";
@@ -534,14 +569,15 @@ namespace Heron.Revit.Addin
         /// close read back. Never a sync.
         /// </summary>
         private static string SaveOtherNow(UIApplication app, Document target, SaveAsk ask,
-                                           bool kept)
+                                           HeronTrial.After change)
         {
+            var kept = change.Kept;
             var file = ask.OtherPath ?? "";
             var other = OpenAt(target, file);
             if (other == null)
             {
                 return NotSavedOther(ask, "NOT SAVED. No document open in this Revit is saved at '"
-                    + file + "' now, so nothing was saved. " + ChangeState(kept));
+                    + file + "' now, so nothing was saved. " + change.Itself());
             }
             var title = TitleOf(other);
             if (other.Equals(target))
@@ -572,7 +608,7 @@ namespace Heron.Revit.Addin
                 catch (Exception ex)
                 {
                     return NotSavedOther(ask, "NOT SAVED. Revit refused to save '" + title + "': "
-                        + ex.Message + " " + ChangeState(kept) + " The file on disk is as it was.");
+                        + ex.Message + " " + change.Itself() + " The file on disk is as it was.");
                 }
             }
 
@@ -581,11 +617,17 @@ namespace Heron.Revit.Addin
             try { still = other.IsModified; } catch (Exception) { still = true; }
 
             string said;
-            if (!unsaved)
+            string older = null;
+            var upgraded = !unsaved && OlderOnDisk(file, out older);
+            if (upgraded)
+            {
+                said = HeronTrial.OlderOnDisk(title, file, older) + " " + change.Itself();
+            }
+            else if (!unsaved)
             {
                 said = "NOTHING TO SAVE. '" + title + "' had no unsaved changes, so its file at "
                      + file + " already holds what is open, and nothing was written. "
-                     + ChangeState(kept);
+                     + change.Itself();
             }
             else if (still)
             {
@@ -662,7 +704,8 @@ namespace Heron.Revit.Addin
 
             return Json.Obj(Json.Bool("asked", true), Json.Str("kind", "saveOther"),
                 Json.Bool("done", unsaved && !still),
-                unsaved ? null : Json.Bool("nothingToSave", true),
+                unsaved || upgraded ? null : Json.Bool("nothingToSave", true),
+                upgraded ? Json.Bool("fileInOlderRelease", true) : null,
                 Json.Bool("preview", !kept), Json.Str("savedTo", file),
                 Json.Str("savedDocument", title),
                 Json.Bool("closeAsked", ask.CloseWindow), Json.Bool("closed", closed),

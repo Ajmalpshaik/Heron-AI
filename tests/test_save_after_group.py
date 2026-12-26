@@ -256,7 +256,7 @@ def addin_section():
     check(call_at > threw_at and threw_at >= 0,
           "the save is asked for AFTER the group's block has closed and every "
           "refusal has returned")
-    tail = run_code[call_at:call_at + 400] if call_at >= 0 else ""
+    tail = run_code[call_at:call_at + 600] if call_at >= 0 else ""
     check("groupKept" in tail and "sendsOut" in tail,
           "and is handed whether the group was kept and whether this is a Publish job")
     check(at(run_code, "WithVerdict(answer") >= 0 and call_at > at(run_code, "WithVerdict(answer"),
@@ -290,9 +290,9 @@ def addin_section():
     check(re.search(r"if\s*\(\s*!kept\s*\)", save_code) is None,
           "and NO guard refuses a run only for being rolled back: a preview that "
           "asked for a save saves (D-171 point 6)")
-    check("SaveNow(target, kept)" in save_code and "SaveAsNow(target, ask, kept)" in save_code,
+    check("SaveNow(target, change)" in save_code and "SaveAsNow(target, ask, change)" in save_code,
           "the save is told whether the change was kept, so a preview says so")
-    call = run_code[call_at:call_at + 400] if call_at >= 0 else ""
+    call = run_code[call_at:call_at + 600] if call_at >= 0 else ""
     check("rolledBack != null && rolledBack.Held" in call,
           "Run hands it whether Revit reported the rollback held - read, not assumed")
     check("THE CHANGE WAS ROLLED BACK" in save and "AND THE SAVE WAS DONE" in save,
@@ -347,9 +347,9 @@ def other_section(run, run_code, save, save_code):
     # Publish job and a withdrawn switch stop BOTH saves, and a preview that
     # asked for one makes either.
     dispatch = re.search(
-        r"block\s*=\s*ask\.Other\s*\?\s*SaveOtherNow\(\s*app\s*,\s*target\s*,\s*ask\s*,\s*kept\s*\)"
-        r"\s*:\s*saveAs\s*\?\s*SaveAsNow\(\s*target\s*,\s*ask\s*,\s*kept\s*\)"
-        r"\s*:\s*SaveNow\(\s*target\s*,\s*kept\s*\)\s*;", save_code)
+        r"block\s*=\s*ask\.Other\s*\?\s*SaveOtherNow\(\s*app\s*,\s*target\s*,\s*ask\s*,\s*change\s*\)"
+        r"\s*:\s*saveAs\s*\?\s*SaveAsNow\(\s*target\s*,\s*ask\s*,\s*change\s*\)"
+        r"\s*:\s*SaveNow\(\s*target\s*,\s*change\s*\)\s*;", save_code)
     check(dispatch is not None,
           "the save of another document is reached by the same one line as the save "
           "of the model Heron works in")
@@ -499,6 +499,18 @@ def server_section():
           "reply, and before it reads whether the model has a file")
     check("lines.extend(saved)" in body, "and prints what the save did")
 
+    # ROW 5b-2296: "NOTHING TO SAVE" was said of a model Revit had upgraded only
+    # in memory. Its words are HeronTrial.OlderOnDisk's, run in
+    # tests/Heron.RollbackWitness.TestHost.
+    saver = read(os.path.join(ROOT, "revit", "Heron.Revit.Addin", "RevitFragmentSave.cs"))
+    first = at(saver, "if (!target.IsModified && OlderOnDisk(path, out older))")
+    check(0 <= first < at(saver, 'Json.Bool("nothingToSave", true)')
+          and "unsaved || upgraded ? null : Json.Bool(\"nothingToSave\", true)" in saver
+          and saver.count("HeronTrial.OlderOnDisk(title,") == 2,
+          "both saves look at the release the file is in before they say there is nothing to save")
+    check("info.IsSavedInCurrentVersion || info.IsSavedInLaterVersion) return false;" in saver,
+          "and only a file in an older release is called one")
+
     # ROW 5b-2289: A KEEP THE DOOR CALLED NOTHING CHANGED OR REFUSED NEVER ENDS
     # ON "one Ctrl+Z undoes it". On 2026-12-03 (wf-20261203-063031-0677-cf76) a
     # SAVE_DOCUMENT that closed a family with nothing unsaved said "Do not press
@@ -512,10 +524,19 @@ def server_section():
           "heron_write has no_undo_after_empty_keep and its two sentences at all")
     if fix is None:
         fix = lambda word, lines: lines                 # so the checks below RUN and FAIL
-    save_source = read(SAVE)
-    check(kept_sentence and ('"' + kept_sentence + '"') in save_source,
-          "the kept-change sentence it replaces is the add-in's ChangeState(true), word for "
+    # THE ADD-IN SAYS IT ITSELF SINCE 2026-12-26 (row 5b-2266): HeronTrial.After,
+    # whose cases tests/Heron.RollbackWitness.TestHost runs. The chat's own repair
+    # stays for an add-in from before it, so the sentence it looks for stays too.
+    trial_source = read(os.path.join(ROOT, "revit", "Heron.Revit.Addin", "HeronTrial.cs"))
+    check(kept_sentence and ('"' + kept_sentence + '"') in trial_source,
+          "the kept-change sentence it replaces is the add-in's After.Itself(), word for "
           "word - so a change to either is caught here")
+    save_source = code(read(SAVE))
+    check("Ctrl+Z" not in read(SAVE)[at(read(SAVE), "private static string SaveAfterTheGroup("):]
+          and save_source.count("change.Itself()") >= 7
+          and save_source.count("change.BesideTheSave()") == 2,
+          "and the save writes no Ctrl+Z sentence of its own: every one is read off what the "
+          "change did")
     # READ, NOT IMPORTED: heron_server_core needs the MCP SDK, which the
     # suite's first pass in CI has not got.
     core = read(os.path.join(ROOT, "mcp", "server", "heron_server_core.py"))

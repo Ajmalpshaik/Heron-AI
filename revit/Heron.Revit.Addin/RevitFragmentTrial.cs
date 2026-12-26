@@ -48,6 +48,68 @@ namespace Heron.Revit.Addin
             }
         }
 
+        /// <summary>The longest Heron reads names before one change, in milliseconds.</summary>
+        internal const int NamesBudget = 300;
+
+        /// <summary>
+        /// WHAT EACH ELEMENT IS CALLED, read before a change, so one it deletes
+        /// can be named afterwards (issues #2175, #2031) - Revit says only an id,
+        /// and by then there is nothing left to read.
+        ///
+        /// ON A CLOCK, NOT TO THE END. Naming an element means fetching it, which
+        /// listing its id does not, and a large model holds hundreds of
+        /// thousands: every change would wait on it. So the elements the tool was
+        /// given or the modeller selected come first, with what hangs on them,
+        /// then the rest of the model until the time is up. What was not reached
+        /// is said to be not known (HeronChangeReport.DeletedSays). Never throws.
+        /// </summary>
+        private static Dictionary<string, HeronChangeReport.Was> NamesBefore(Document doc,
+                                                                             IEnumerable<ElementId> first)
+        {
+            var names = new Dictionary<string, HeronChangeReport.Was>(StringComparer.Ordinal);
+            var clock = System.Diagnostics.Stopwatch.StartNew();
+            try
+            {
+                foreach (var id in first ?? new ElementId[0])
+                {
+                    if (clock.ElapsedMilliseconds > NamesBudget) return names;
+                    if (id == null) continue;
+                    var given = doc.GetElement(id);
+                    if (given == null) continue;
+                    AddName(names, doc, id);
+                    try
+                    {
+                        foreach (var hung in given.GetDependentElements(null))
+                        {
+                            if (clock.ElapsedMilliseconds > NamesBudget) return names;
+                            AddName(names, doc, hung);
+                        }
+                    }
+                    catch (Exception) { }             // an element Revit will not answer that for
+                }
+                using (var all = new FilteredElementCollector(doc).WhereElementIsNotElementType())
+                {
+                    foreach (var one in all)
+                    {
+                        if (clock.ElapsedMilliseconds > NamesBudget) return names;
+                        AddName(names, doc, one.Id);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                HeronApplication.Log("Could not read the model's names before a change: " + ex.Message);
+            }
+            return names;
+        }
+
+        private static void AddName(IDictionary<string, HeronChangeReport.Was> names, Document doc, ElementId id)
+        {
+            var key = id.ToString();
+            if (names.ContainsKey(key)) return;
+            names[key] = new HeronChangeReport.Was(ListedAs(doc, id), NameOf(doc, id));
+        }
+
         /// <summary>
         /// The views - templates, schedules, sheets and legends are views to
         /// Revit - types and families in the model, read before the run. Null
@@ -110,57 +172,60 @@ namespace Heron.Revit.Addin
         /// <summary>
         /// The last look before the run's transaction is committed. Null to
         /// carry on, with `takeBack` saying whether it is taken back
-        /// uncommitted; otherwise the refusal, given the rollback's account -
-        /// the caller rolls back first. `gone` is how many views, types and
+        /// uncommitted; otherwise the refusal, given what the rollback left -
+        /// the caller rolls back first, and "nothing was deleted" is said only
+        /// when that held. `gone` is how many views, types and
         /// families the run deleted: 0 and nothing else is looked at.
         /// </summary>
-        private static Func<string, string> TrialGate(Document target, string name, HeronRisk risk,
-                                                      string request, bool keeping, bool asking,
-                                                      bool deleteBox, ConfirmedDelete confirmed,
-                                                      IList<ElementId> definitions,
-                                                      Dictionary<string, ElementId> before,
-                                                      HashSet<string> links, RevitChangedSet changed,
-                                                      out int gone, out bool takeBack)
+        private static Func<HeronRollbackWitness.Outcome, string> TrialGate(
+            Document target, string name, HeronRisk risk, string request, bool keeping, bool asking,
+            bool deleteBox, ConfirmedDelete confirmed, IList<ElementId> definitions,
+            Dictionary<string, ElementId> before, HashSet<string> links, RevitChangedSet changed,
+            out int gone, out bool takeBack)
         {
             takeBack = false;
             var settled = HeronTrial.Settled(keeping, asking, deleteBox, confirmed != null);
 
             // WHAT FOLLOWS FROM THE CHANGE, done now rather than at the commit,
-            // and BEFORE anything is counted: Revit removes some elements only
-            // when it regenerates. A model it will not regenerate is not
-            // committed on trial. One nobody will take back goes on to its
-            // commit, where Revit says why in its own words.
-            var unfinished = Regenerated(target);
-            gone = CountGone(target, definitions);
-            if (unfinished != null && (!settled || confirmed != null))
-                return account => Json.Error("operation_failed",
-                    HeronTrial.NotRegenerated(RevitDispatcher.Clean(name), unfinished) + " " + account);
-            if ((definitions == null || before == null) && !settled)
-                return account => Json.Error("delete_not_measured",
-                    HeronTrial.NotListed(RevitDispatcher.Clean(name)) + " " + account);
-            if (gone == 0) return null;
+            // and BEFORE anything is counted - HeronTrial.FirstLook's order.
+            string unfinished;
+            var stop = HeronTrial.FirstLook(() => Regenerated(target), () => CountGone(target, definitions),
+                                            definitions != null && before != null,
+                                            settled, confirmed != null, out gone, out unfinished);
+            if (stop == HeronTrial.Stop.NotRegenerated)
+                return after => Json.Error("operation_failed",
+                    HeronTrial.NotRegenerated(RevitDispatcher.Clean(name), unfinished) + " " + after.Account(),
+                    RefusedByRevit);
+            if (stop == HeronTrial.Stop.NotListed)
+                return after => Json.Error("delete_not_measured",
+                    HeronTrial.NotListed(RevitDispatcher.Clean(name)) + " " + after.Account());
+
+            // A SECOND RUN whose first was measured before its commit is
+            // compared here even when it has deleted no view, type or family:
+            // the box said anything else is stopped before anything goes.
+            if (!HeronTrial.ComparedFirst(gone, confirmed != null && confirmed.BeforeCommit)) return null;
 
             var next = HeronTrial.Decide(gone, keeping, asking, deleteBox, confirmed != null);
             if (next == HeronTrial.Next.CannotDiscard)
-                return account => Json.Error("delete_cannot_discard",
-                    HeronTrial.CannotDiscard(RevitDispatcher.Clean(name)) + " " + account);
+                return after => Json.Error("delete_cannot_discard",
+                    HeronTrial.CannotDiscard(RevitDispatcher.Clean(name), after.Held) + " " + after.Account());
 
             // THE SWITCHES, before the commit as well as after it: a run no
             // longer allowed must not be committed to find that out.
             var off = keeping && next == HeronTrial.Next.Commit ? WhyNotKept(name, risk) : null;
             if (off != null)
-                return account => Json.Error("permission_withdrawn", string.Concat(off, " ", account));
+                return after => Json.Error("permission_withdrawn", string.Concat(off, " ", after.Account()));
 
             var now = ModelIds(target);
             if (now == null || before == null)
-                return account => Json.Error("delete_not_measured",
-                    HeronTrial.NotListed(RevitDispatcher.Clean(name)) + " " + account);
+                return after => Json.Error("delete_not_measured",
+                    HeronTrial.NotListed(RevitDispatcher.Clean(name)) + " " + after.Account());
 
             var going = HeronTrial.NotIn(before.Keys, now.Keys);
             if (LinkGuardCovers(request, keeping))
             {
                 var linked = going.Count(id => links != null && links.Contains(id));
-                if (linked > 0) return account => LinkDeletedRefusal(name, linked, account);
+                if (linked > 0) return after => LinkDeletedRefusal(name, linked, after);
             }
 
             if (next == HeronTrial.Next.Commit)
@@ -171,17 +236,17 @@ namespace Heron.Revit.Addin
                 // the first run's list was read this way too.
                 var how = HeronDeleteQuestion.Differs(confirmed.Ids, going);
                 if (how != null)
-                    return account => confirmed.OnReply(Json.Error("delete_set_changed",
-                        HeronDeleteQuestion.SetChanged(name, how, account)));
-                confirmed.Settled = true;
+                    return after => confirmed.OnReply(Json.Error("delete_set_changed",
+                        HeronDeleteQuestion.SetChanged(name, how, after.Account(), after.Held)));
+                confirmed.Settled = gone > 0;
                 return null;
             }
 
             // ONLY WHAT AN EARLIER STEP OF THIS RUN MADE: none of it was in the
             // model, so there is nothing to show in the Delete box.
-            if (keeping && going.Count == 0)
-                return account => Json.Error("delete_not_measured",
-                    HeronTrial.MadeHere(RevitDispatcher.Clean(name)) + " " + account);
+            if (HeronTrial.OnlyMadeHere(keeping, going.Count))
+                return after => Json.Error("delete_not_measured",
+                    HeronTrial.MadeHere(RevitDispatcher.Clean(name)) + " " + after.Account());
 
             takeBack = true;
             changed.Tried(going.Select(id => before[id]).ToList(),

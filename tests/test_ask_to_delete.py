@@ -143,7 +143,7 @@ def main():
     check('AskSkippedBySwitch = "askToDeleteOff"' in executor, "askSkipped's value is askToDeleteOff")
     unasked = executor[executor.find("private static string WithUnasked("):]
     unasked = unasked[:unasked.find("internal const string AskSkippedBySwitch")]
-    check("WithUnasked(verdict, apply && groupKept, definitionsGone > 0)" in executor
+    check("WithUnasked(verdict, apply && groupKept, goneInAll > 0)" in executor
           and re.search(r"mayNotUndo\s*\?\s*HeronTrial\.MayNotUndo\s*:\s*\"Ctrl\+Z takes it back",
                         unasked) is not None,
           "and it does not promise Ctrl+Z when it deleted a view, a type or a family (row 5b-2354)")

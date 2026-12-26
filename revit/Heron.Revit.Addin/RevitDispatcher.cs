@@ -1009,7 +1009,9 @@ namespace Heron.Revit.Addin
                     // describing what it changed - and taken for EVERY
                     // operation, so a list a write left can never be written
                     // under the next job's id. See RunRecord.
-                    response = RunRecord(job, op, response, RevitFragment.TakeElements());
+                    response = RunRecord(job, op, response, RevitFragment.TakeElements(),
+                                         dialogs != null && dialogs.Refused
+                                         && HeronOperationRegistry.Writes(op));
 
                     // WHICH MODEL THE WORK ACTUALLY RAN AGAINST, read out
                     // of its own answer. This is the only authoritative
@@ -1139,6 +1141,11 @@ namespace Heron.Revit.Addin
                             new KeyValuePair<string, string>("session", _session),
                             new KeyValuePair<string, string>("document", document),
                             new KeyValuePair<string, string>("error", Json.ReadString(response, "error")),
+                            // A CHANGE REVIT WOULD NOT TAKE IS NOT A FAULT IN HERON,
+                            // and both say `operation_failed` (issue #2188). Absent
+                            // on everything else, never "heron".
+                            new KeyValuePair<string, string>("refusedBy",
+                                Json.HasKey(response, "refusedByRevit") ? "revit" : null),
                             new KeyValuePair<string, string>("fragment",
                                 fragmentRun ? Json.ReadString(job.Request, "name") : null),
                         },
@@ -1275,10 +1282,18 @@ namespace Heron.Revit.Addin
         /// the wait running out and the caller being marked gone is not seen
         /// here; the record is then missing, which heron_run_record says, as
         /// it always did.
+        ///
+        /// AND FOR A CHANGE A REVIT BOX STOPPED - issue #2204. A delete ended
+        /// before it was described, so it left no record and its reply named no
+        /// run: "what happened to my delete" had nothing to read. `stopped`
+        /// writes it the same way - no element list, and the reply whole: which
+        /// boxes came up, how each was answered, and what the rollback check found.
         /// </summary>
-        private static string RunRecord(RevitJob job, string op, string response, string elements)
+        private static string RunRecord(RevitJob job, string op, string response, string elements,
+                                        bool stopped)
         {
-            if (elements == null && job.HasCallerGone) elements = Json.Arr("elements", new List<string>());
+            if (elements == null && (job.HasCallerGone || stopped))
+                elements = Json.Arr("elements", new List<string>());
             if (elements == null || string.IsNullOrEmpty(response)
                 || !response.EndsWith("}", StringComparison.Ordinal))
                 return response;
