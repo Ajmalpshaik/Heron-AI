@@ -15,11 +15,11 @@ semantic-identity: "a diffuser or grille on the wrong air system - supply on ret
 # duct". Revit 2024 joined exactly that pair and called it connected (row
 # 5b-187), and nothing in Heron said so.
 #
-# A NEW CARD, NOT A WIDENING - the owner's answer names a new read, and the
-# nearest card is PROVEN. REPORT_CONNECTORS (PROVEN) lists every connector's
+# A NEW CARD, NOT A WIDENING - the owner's answer names a new read.
+# REPORT_CONNECTORS, the nearest card, lists every connector's
 # system and what is joined to it, and grades a joint by domain, shape and
 # size only; widening it would make its proof stale for a check it does not
-# need to carry. READ_MEP_SYSTEM (PROVEN) names one element's system, never
+# need to carry. READ_MEP_SYSTEM names one element's system, never
 # the other side of a joint. CHECK_EQUIPMENT_CONNECTORS is DEPRECATED (into
 # REPORT_CONNECTORS). CONNECT_AIR_TERMINALS makes taps and, since version 3,
 # never chooses a duct of the opposite system - it does not look at joints

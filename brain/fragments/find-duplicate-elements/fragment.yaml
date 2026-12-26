@@ -33,6 +33,13 @@ risk: READ
 # to lose (connected ends, what is hosted on it, tags), else the oldest, and an
 # extra that has any of those is named first of all. OVER 500 MM IS REFUSED: it
 # is no longer one place, and it asks everything about everything.
+#
+# THE SAME DAY, the version kept: an area boundary line is told apart by its area
+# scheme, and not compared when Revit does not say it. An extra Revit would not
+# tell all of is named apart; only the connected ends that were read count as
+# things it has to lose. And what goes with an
+# element, the slow question, is asked of 1,000 elements at the most, which
+# `findings` says; past that the oldest of the equally connected is kept.
 
 purpose: >
   Finds elements of the same type sitting at the same place, and hands back the
@@ -75,7 +82,8 @@ contract:
     - name: notCompared
       # VERSION 2. Elements that share a point with another of their type, and
       # what tells the two apart was not read - a group's turn, what a tag
-      # tags, a wall's edited profile, an extent Revit would not give. Never
+      # tags, a wall's edited profile, the area scheme of an area boundary line
+      # that names none, an extent Revit would not give. Never
       # handed on as extras, and said in `findings` (D-52, D-64).
       role: accounting
       type: IList<ElementId>

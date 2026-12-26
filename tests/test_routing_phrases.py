@@ -265,9 +265,28 @@ CHANGES = [
      "5b-2315: answered CREATE_REVISIONS_FROM_SHEET_DATES on main 178c3e41, lexical"),
     ("add a new filled region type to the family from the one it has", "DUPLICATE_TYPE",
      "5b-2315: answered COPY_FILLED_REGION_TYPE on main 178c3e41, lexical"),
+    # 2026-12-26, plain sentences from the day's issues, frozen before a card was
+    # reworded in tests/data/routing-sentences-2026-12-26-words.yaml. Each answer
+    # below is main 086ee4af's, on the lexical backend.
+    ("delete all elements of these categories", "DELETE_ELEMENTS",
+     "issue #2147: answered LIST_CATEGORIES"),
+    ("switch off category Duct Accessories in view template", "SET_CATEGORY_VISIBILITY",
+     "issue #2162: answered REPORT_CATEGORY_OVERRIDES"),
+    ("turn off visibility of a filter in view template", "APPLY_VIEW_FILTER",
+     "issue #2162: answered COMPARE_VIEW_TEMPLATES"),
+    ("draw walls along lines with a wall type and level", "CREATE_WALL",
+     "issue #2180: answered ADD_CURTAIN_GRID_LINES"),
+    ("set a family type value, Type Comments", "SET_FAMILY_TYPE_VALUES",
+     "issue #2210: answered SELECT_BY_PARAMETER_VALUE"),
 ]
 
+_WORDS = "2026-12-26: a read on main b508d5c6, a write once the write beside it was reworded"
 QUESTIONS = [
+    ("is the furniture category showing in this template", _WORDS),
+    ("which categories does this view template hide", _WORDS),
+    ("what is the type comment of this family type", _WORDS),
+    ("is this wall end allowed to join", _WORDS),
+    ("is the join at this wall end disallowed", _WORDS),
     ("which filled region types has this family got",
      "5b-2316: a question about filled region types answered COPY_FILLED_REGION_TYPE or "
      "DRAW_FAMILY_FILLED_REGION on main 178c3e41, lexical - 4 of 4"),
@@ -406,6 +425,19 @@ READS = [
     # write, on main 1adf63b while REPORT_CONNECTORS' purpose ran to about 580
     # words; the owner's answer to Q-108 (issue #1625) shortened it.
     ("Are there any round duct accessories?", "REPORT_CONNECTORS"),
+    # 2026-12-26, the same frozen list as the last rows of CHANGES: what types a
+    # model has, and what one is made of. On main 086ee4af these answered
+    # LIST_REBAR_TYPES, CREATE_STAIRS and SET_COMPOUND_LAYER_WIDTH.
+    ("list the wall types in the model", "SELECT_TYPES"),
+    ("list the stair types", "SELECT_TYPES"),
+    ("list the floor types and their layers", "REPORT_COMPOUND_STRUCTURE"),
+    # 2026-12-26, found by the review of that wording: these reached their read on
+    # main b508d5c6 and the WRITE beside it once the writes named templates, types
+    # and categories.
+    ("which categories are turned off in this view template", "REPORT_CATEGORY_OVERRIDES"),
+    ("is this filter visible in the view template", "REPORT_VIEW_FILTERS"),
+    ("what is the preferred junction type of this duct type", "REPORT_ROUTING_PREFERENCES"),
+    ("can I delete every element of this category safely", "REPORT_ELEMENT_DEPENDENCIES"),
 ]
 
 NO_TOOL = []
@@ -504,6 +536,189 @@ OWN = [
      "REPORT_SPACE_ENVELOPE"),
 ]
 
+# SECTION 9 - WORDS THAT NAME A SCOPE ON A CARD THAT RUNS AT ONCE.
+# A phrasing a card declares - its identity too - is not a suggestion: typed word
+# for word, revit_change runs that card in the same call when no typed value is
+# missing (the MCP server, _missing_values). `elements` is not a typed
+# value, it is the SELECTION. On 2026-12-26 "delete all the walls in the model"
+# was declared on DELETE_ELEMENTS for an hour, on a branch: with five ducts
+# selected it would have deleted the five ducts, and no value was missing to stop
+# it. So: a card above ANALYZE that can run with nothing typed declares no
+# sentence that names a scope, unless it is on this list with the reason.
+#
+# Three rules, and the first two are for every such card:
+#   SCOPE_WORDS   the sentence says all, every, in the model, a category
+#   WHOLE_PLACE   all it acts on is "the ... plan, view, level, room or sheet"
+#   POINTS        a card that deletes or removes must POINT: these, this, them,
+#                 it, selected. "In this view" and "from this room" are places
+#                 and point at nothing.
+#
+# WHAT IS LEFT OPEN. It reads words and nothing cleverer. On a card that does not
+# remove, "tag the ducts" or "put the schedule on the sheet" passes: about 85 old
+# sentences say "the" with a view, room, level or sheet, and nearly all are true.
+# On a card that removes, "delete these ducts on level 2" passes, because it
+# points. A card is one that removes by its NAME (REMOVES). A value the card
+# would fill by itself ("using the switchboard template") is not caught anywhere.
+SCOPE_WORDS = re.compile(
+    r"\b(all|any|each|every|everything|everywhere|whole|entire)\b"
+    r"|\b(in|of|from|across|to) (the|this|that|my|our) (model|project|building|file|drawing)\b"
+    r"|\bcategor(y|ies)\b", re.I)
+WHOLE_PLACE = re.compile(
+    r"^\W*[\w-]+ the (?:(?!(?:on|to|of|in|by|from|for|with)\b)[\w-]+ ){0,3}"
+    r"(?:view|plan|section|elevation|level|room|sheet)s?\W*$", re.I)
+REMOVES = re.compile(r"(^|_)(DELETE|REMOVE|PURGE|CLEAR|ERASE|UNPLACE)(_|$)")
+A_PLACE = re.compile(
+    r"\b(?:in|on|of|off|from|across|inside|within) (?:this|these|that|those) "
+    r"(?:view|plan|section|elevation|level|floor|room|space|sheet|family|model|project|drawing)s?\b",
+    re.I)
+POINTS = re.compile(r"\b(these|this|those|them|it|selected|selection)\b", re.I)
+
+# The review of 2026-12-26 found these seven would have passed the first form of
+# this check. No card declares them; section 9 asks the rule itself.
+PLANTED = [
+    ("DELETE_ELEMENTS", "erase the generic models"),
+    ("DELETE_ELEMENTS", "remove the ducts on level 2"),
+    ("DELETE_ELEMENTS", "delete the unused views"),
+    ("DELETE_ELEMENTS", "remove both grilles from this room"),
+    ("DELETE_ELEMENTS", "clear the tags out of this view"),
+    ("DUPLICATE_VIEWS", "duplicate the ground floor plan"),
+    ("REMOVE_MEP_INSULATION", "strip insulation off the chilled water pipes"),
+]
+NOT_A_SCOPE = [
+    ("DELETE_ELEMENTS", "erase these elements"),
+    ("DELETE_ELEMENTS", "delete the ones I selected"),
+    ("REMOVE_MEP_INSULATION", "strip lagging from this run"),
+    ("PLACE_VIEW_ON_SHEET", "put the schedule on the sheet"),
+]
+
+# (reason, {capability: [the sentence, as the card declares it]}). Read in each
+# card's code on 2026-12-26, not run in Revit.
+_NOTHING = "with nothing typed this card changes nothing and says what to give"
+SCOPE_ALLOWED = [
+    ("true as it stands: with nothing typed the card does what the sentence says, "
+     "to the selection or the model", {
+        "ADD_STAIRS_LANDING": [
+            "add a landing between two runs of a stair that is already in the model"],
+        "CREATE_ENERGY_MODEL": [
+            "create the energy analytical model from this model's Energy Settings - Analyze > "
+            "Create Energy Model - and count its analytical spaces, surfaces and openings"],
+        "CREATE_MASS_FLOORS": [
+            "add mass floors to these masses at every level",
+            "add mass floors at all the levels"],
+        "CREATE_STARTER_MATERIALS": [
+            "add the office starter set of twelve materials, each made ready for rendering with a "
+            "matching shading colour",
+            "add the standard starter materials to this project"],
+        "DELETE_ELEMENTS": [
+            "delete these elements from the model", "delete them from the model",
+            "take these out of the model"],
+        "MAXIMIZE_DATUM_EXTENTS": [
+            "maximize the grids to the whole model", "extend the levels across the building",
+            "the grids only go half way, make them all reach the same line"],
+        "REFRESH_VIEW": ["refresh the view"],
+        "RUN_HEATING_COOLING_LOADS": [
+            "run Revit's heating and cooling loads analysis on this model with its "
+            "own Energy Settings, and give the loads report and each space's "
+            "calculated loads - Analyze > Heating and Cooling Loads"],
+        "RUN_SYSTEMS_ANALYSIS": [
+            "start Revit's Systems Analysis of this model's HVAC systems in the "
+            "background, with a new systems analysis report view - Analyze > Systems "
+            "Analysis"],
+        "SET_PARTS_EXCLUDED": [
+            "exclude these parts from the model, or bring them back",
+            "take these finish parts out of the model"],
+        "SYNC_SPACES_WITH_LINKED_ROOMS": ["place spaces in all rooms of the linked model"],
+     }),
+    (_NOTHING, {
+        "ADD_FABRICATION_HANGERS": [
+            "add hangers to these fabrication ducts every 1500 mm using the Rod "
+            "Hanger button"],
+        "ALIGN_ELEMENTS": [
+            "they should all be at the same X",
+            "level the ducts with each other",
+            "get the services level",
+            "set them all to the same underside"],
+        "CHANGE_ELEMENT_TYPE": [
+            "make them all like this one"],
+        "CREATE_GRIDS": [
+            "set out a whole grid from bay spacings",
+            "make a grid series across the building",
+            "put in the whole column grid",
+            "make arc grids at 6 m and 12 m with spokes every 30 degrees"],
+        "CREATE_PATHS_OF_TRAVEL": [
+            "draw a path of travel in a floor plan - Analyze > Route Analysis > Path "
+            "of Travel - from rooms or points to one named exit door or point, each "
+            "length read back",
+            "show the egress route from each room on Level 2 to the stair door"],
+        "CREATE_PROJECT_REFERENCE_PLANES": [
+            "add reference planes in a project, set out from a named grid or level - "
+            "Architecture > Work Plane > Ref Plane - each read back"],
+        "CREATE_SHEETS": [
+            "add new sheets to the drawing register",
+            "make a sheet for each level",
+            "duplicate the drawing sheet",
+            "add a sheet to the project"],
+        "CREATE_WALL_FOUNDATION": [
+            "wall foundation under all the structural walls on Level 0"],
+        "DRAW_MEP_SCHEMATIC": [
+            "make a new drafting view and draw one duct or pipe system on it in "
+            "single lines, from its source to every terminal, each run labelled with "
+            "Revit's own size, flow and pressure drop"],
+        "EDIT_REVISION": [
+            "mark all the revisions as issued"],
+        "MOVE_ELEMENTS": [
+            "move all these units from one height up to another",
+            "move all of these up to a new height"],
+        "PLACE_VIEW_ON_SHEET": [
+            "swap the NOTES legend for AS-BUILT NOTES on all sheets",
+            "add the view to the drawing sheet"],
+        "PLACE_STRUCTURAL_CONNECTIONS": [
+            "place a steel connection of a named connection type between these beams and "
+            "columns, or on each of these members alone - Steel > Connection"],
+        "SET_FAMILY_LIGHT_SOURCE": [
+            "define the light source of the lighting fixture family being edited - "
+            "its shape, distribution, position and aim, and each type's intensity or "
+            "wattage, colour, light loss factor, dimming and colour filter"],
+        "SET_PARAMETER_VALUES_BY_ID": [
+            "a different value for each named element, only if nothing moved since it"
+            " was read",
+            "give each room its own name, matched by its room number",
+            "set a different value on each element found by its Mark",
+            "set the same values on every type of this family in the project",
+            "blank the manufacturer and URL on all these types"],
+        "SET_ROUTING_PREFERENCE": [
+            "change the routing preference size range to all"],
+        "SET_SCHEDULE_FILTERS": [
+            "filter this schedule down to the rows that match, without touching any "
+            "element"],
+        "SET_TEXT_TYPE": [
+            "change a text type - the type every label or text note of it is drawn in: its text "
+            "size in mm, font, width factor, background and colour - or copy it under a new type "
+            "name first"],
+     }),
+    ("OLD AND NOT TRUE - the card acts on what is selected and the sentence names more. "
+     "Found by this check on 2026-12-26 and not put right yet; take it off here when the card is", {
+        "CENTER_VIEWPORTS_ON_SHEETS": [
+            "line the viewports up on every sheet",
+            "put the plan in the same place on every sheet"],
+        "CREATE_PANEL_SCHEDULES": [
+            "create a new panel schedule view for each distribution board that has "
+            "none yet"],
+        "DELETE_ELEMENTS": [
+            "delete the dimension in this family"],
+        "FRAME_ELEMENTS_IN_CAMERA": [
+            "cinematic camera on the left side of this building",
+            "bird's eye view of the building"],
+        "MAXIMIZE_DATUM_EXTENTS": [
+            "make all the grids end in the same place",
+            "the grids are all different lengths"],
+        "REMOVE_TAGS": [
+            "remove the tags from this view", "clean up the tags"],
+        "SHAPE_WALL_TOPS_TO_ROOF": [
+            "attach all walls to the roof"],
+     }),
+]
+
 FAILURES = []
 
 
@@ -536,6 +751,33 @@ def write_line():
     spec.loader.exec_module(module)
     _name, threshold, ladder = module.write_threshold()
     return ladder, threshold
+
+
+def names_a_scope(capability, said):
+    """True when `said` names more than what is selected, by the three rules above."""
+    said = str(said)
+    return bool(SCOPE_WORDS.search(said) or WHOLE_PLACE.match(said)
+                or (REMOVES.search(capability or "") and not POINTS.search(A_PLACE.sub(" ", said))))
+
+
+def scope_claims(cards, fragments, runs_unasked, retired):
+    """(capability, sentence) for every declared sentence that names a scope on
+    a card above ANALYZE that revit_change would run with nothing typed.
+
+    `runs at once` is the server's own question (_missing_values), asked with the
+    rule it calls - heron_fragment.need_may_be_absent - so the two cannot part."""
+    claims = set()
+    for card in cards:
+        if card.status in retired or not runs_unasked((card.data.get("risk") or "").upper()):
+            continue
+        needs = (card.data.get("contract") or {}).get("needs") or []
+        if any(fragments.need_source(n) == "request" and not fragments.need_may_be_absent(n)
+               for n in needs):
+            continue
+        for said in [card.data.get("semantic-identity") or ""] + card.utterances():
+            if said and names_a_scope(card.data.get("capability"), said):
+                claims.add((card.data.get("capability"), " ".join(str(said).split())))
+    return claims
 
 
 def sentences():
@@ -663,6 +905,30 @@ def main():
             answer, got, _risk = ask(text)
             check(answer.route == "identity" and got == want,
                   "  and the search answers it by identity: %s, %s" % (got, answer.route))
+
+        print("\n9. NO CARD THAT RUNS AT ONCE DECLARES A SCOPE IT DOES NOT READ")
+        for capability, one in PLANTED:
+            check(names_a_scope(capability, one), "%s could not declare %r" % (capability, one))
+        for capability, one in NOT_A_SCOPE:
+            check(not names_a_scope(capability, one), "%s may declare %r" % (capability, one))
+        allowed = {}
+        for why, cards in SCOPE_ALLOWED:
+            for capability, said in cards.items():
+                for one in said:
+                    allowed[(capability, SEARCH.normalise(one))] = why
+        found = set()
+        for capability, one in sorted(scope_claims(
+                on_disk.values(), FRAG, lambda risk: ladder.get(risk, -1) > ladder["ANALYZE"],
+                SEARCH.RETIRED_FRAGMENTS)):
+            key = (capability, SEARCH.normalise(one))
+            found.add(key)
+            check(key in allowed, "%s runs with nothing typed and declares %r - %s"
+                  % (capability, one, allowed.get(key) or
+                     "it would run on whatever is selected. Take the sentence off the card; "
+                     "its purpose can say the job"))
+        for capability, one in sorted(set(allowed) - found):
+            check(False, "%s no longer declares %r, or no longer runs with nothing typed: "
+                  "take it off SCOPE_ALLOWED" % (capability, one))
 
     finally:
         if store is not None:

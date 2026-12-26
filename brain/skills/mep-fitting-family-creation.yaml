@@ -202,8 +202,10 @@ purpose: |
      -> SET_FAMILY_TYPE_VALUES (PROVEN): a real size and a real angle before
         any form is drawn.
   3. THE SIZE TABLE.
-     -> WRITE_FAMILY_SIZE_TABLE (DRAFT) imports the modeller's CSV - headers
-        "Name##LENGTH##MILLIMETERS", the unit word Revit's own; a reducing
+     -> WRITE_FAMILY_SIZE_TABLE (DRAFT) imports the modeller's CSV - a length
+        column is headed "Name##LENGTH##MILLIMETERS", the unit word Revit's
+        own; a plain number, such as a count, "Name##NUMBER##GENERAL";
+        "Name##OTHER##" is for TEXT only; a reducing
         fitting is keyed on BOTH sizes, one row per pair it is made in - and
         REPORT_FAMILY_TABLES_IN_PROJECT (DRAFT) reads it back.
      -> SET_FAMILY_FORMULA (DRAFT): size_lookup(Lookup Table Name, "Column",
@@ -475,7 +477,9 @@ purpose: |
       tied the wrong way, or the profile drawn on the wrong plane
       (REPORT_FAMILY_CONNECTORS reads each port's width and height).
     - "an invalid formula string" on size_lookup: the table named bare, not
-      through its text parameter (Stage 1 item 2).
+      through its text parameter (Stage 1 item 2); or the column looked up is
+      a number under an "##OTHER##" header, which Revit reads as text - head it
+      "##NUMBER##GENERAL" (Stage 3).
     - a fitting that will not join a sloped drain: Allow Slope Adjustments
       (Stage 7 item 2).
     - a tap where a tee was wanted, or the reverse: the type's Preferred

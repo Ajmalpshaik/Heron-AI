@@ -117,8 +117,16 @@ risk: MODIFY
 # (D-30).
 
 purpose: >
-  Deletes elements. The most destructive thing in this library, and the one
+  Deletes the elements handed in - the ones selected, or the elements of the
+  categories just found by a filter. The most destructive thing in this library, and the one
   whose honest reporting matters most.
+
+  **NEVER COUNT ON A PIN TO STOP THIS.** On Revit 2020 to 2025 a pinned
+  element is deleted with no warning; on 2026 and later Revit may refuse it
+  until it is unpinned. That is Revit's own reference for this delete, and this
+  card does not ask whether anything is pinned. So when something in the list
+  may be pinned, tell the modeller before the yes; SELECT_BY_PIN_STATE says
+  which are.
 
   **Deleting one element can delete others, and Revit will not warn first.**
   A wall takes its hosted doors and windows. A duct run takes its fittings and
@@ -164,9 +172,9 @@ purpose: >
   so the count cannot be checked, is refused the same way.
 
   **A REFUSED ID SAYS WHY** (version 6). An element Revit will not delete -
-  a template's built-in dimension, a pinned element, one owned by another
-  user - is in `refused`, and `refusedWhy` names each such id with what
-  Revit said, or that Revit removed nothing. Never a bare id.
+  a template's built-in dimension, one owned by another user - is in
+  `refused`, and `refusedWhy` names each such id with what Revit said, or
+  that Revit removed nothing. Never a bare id.
 
   **ONE THAT WENT WITH AN EARLIER ONE IS NOT REFUSED** (version 7). In a
   list where a family comes before its own types, the types go with the
@@ -187,7 +195,9 @@ contract:
       # rolled back first, and a different count from Revit deletes NOTHING.
       # Left out (-1), no check: the delete runs as version 3 did. A given 0
       # is a count like any other - the yes named nothing - and stops the
-      # delete if Revit would take anything.
+      # delete if Revit would take anything. A PINNED element in the list is
+      # deleted too with no warning on Revit 2020 to 2025, and may be refused
+      # from 2026: say so to the modeller before the yes.
       type: int
       source: request
       optional: true
@@ -452,3 +462,11 @@ utterances:
   - delete the dimension in this family
   - delete this dimension
   - remove these dimensions
+  # ADDED 2026-12-26 (issue #2147). NEVER declare a sentence that names a scope
+  # here - "delete all the walls", "everything in this category". Declared words
+  # run this card at once on WHATEVER IS SELECTED, so it would delete five ducts
+  # for a sentence about walls. The category is found first, then handed here.
+  # tests/test_routing_phrases.py section 9 refuses such a sentence: one here
+  # must point - these, this, them, it, selected - and "in this view" does not
+  # point. It lets "delete these ducts on level 2" by, so do not write that.
+  - erase these elements

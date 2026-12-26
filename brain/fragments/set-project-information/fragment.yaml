@@ -27,7 +27,7 @@ semantic-identity: "change the values in Manage > Project Information - project 
 #     cannot become a write without every question it answers needing a
 #     Keep or Discard (D-86). Its reading of a value is copied here; that
 #     card's impl/ is not touched.
-#   WRITE_ELEMENT_PARAMETERS (PROVEN) - LOOK-ALIKE. One value onto elements
+#   WRITE_ELEMENT_PARAMETERS - LOOK-ALIKE. One value onto elements
 #     handed in from a selection or a filter, reported as ids; Project
 #     Information is never selected, nothing upstream hands it in, and it
 #     gives no before value and no list of names when a name is absent.

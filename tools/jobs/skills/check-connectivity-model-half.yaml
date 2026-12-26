@@ -32,11 +32,11 @@
 #   view. -> no Heron tool yet: these are the modeller's answers. * The system
 #   checked has at least two elements - one alone has nothing to be joined to.
 #   STAGE 1 - FIND WHAT IS CHECKED 1. Find the elements of those categories.
-#   -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN): its `found` says how many of
-#   each; a category at 0 is said, never passed over. STAGE 2 - THE LOOSE ENDS
-#   2. Split them into what has at least one OPEN end and what is joined at
-#   every end. -> SELECT_BY_CONNECTION_STATUS (PROVEN), with the categories
-#   asked and includeLinks only when the modeller asked for links (D-59) -
+#   -> FILTER_ELEMENTS_BY_CATEGORY (DRAFT): its `found` says how many of each;
+#   a category at 0 is said, never passed over. STAGE 2 - THE LOOSE ENDS 2.
+#   Split them into what has at least one OPEN end and what is joined at every
+#   end. -> SELECT_BY_CONNECTION_STATUS (PROVEN), with the categories asked
+#   and includeLinks only when the modeller asked for links (D-59) -
 #   linksSearched says how many were read. * It is a local check, not a trace:
 #   a run joined piece to piece can still be a closed loop reaching no plant.
 #   Stage 3 is that check. * An element with NO connectors is neither open nor
@@ -47,8 +47,8 @@
 #   GEOMETRY, AND THE NETWORKS 3. Walk the WHOLE set as networks, and check
 #   the joins by geometry as a second route. Step 2 left only the open-ended
 #   part, so step 1's find runs again first. -> FILTER_ELEMENTS_BY_CATEGORY
-#   (PROVEN), as in step 1, then TRACE_CONNECTIVITY (PROVEN) straight after
-#   it, with no `start` and expect_from naming that find: islandCount, each
+#   (DRAFT), as in step 1, then TRACE_CONNECTIVITY (PROVEN) straight after it,
+#   with no `start` and expect_from naming that find: islandCount, each
 #   network's size, `sourceless` for networks with no equipment feeding them,
 #   and `joinedByGeometry` for ends that touch while the connector says "not
 #   connected". The tolerance is asked, never assumed (D-33). *
@@ -94,12 +94,11 @@
 #     python tools/batch-prove.py <this file> --dry-run
 #     python tools/batch-prove.py <this file>
 #
-# READ THIS BEFORE RUNNING IT: 5 of the 5 step(s) below are fragments already
+# READ THIS BEFORE RUNNING IT: 4 of the 5 step(s) below are fragments already
 # at PROVEN or PRODUCTION, and batch-prove refuses those - it reports ALREADY
 # and sends nothing to Revit. There is deliberately no flag to override that.
 # So this file is a PLAN a person reads, and only the steps not listed here
 # will actually run.
-#   ALREADY  filter-elements-by-category    PROVEN
 #   ALREADY  report-findings                PROVEN
 #   ALREADY  select-by-connection-status    PROVEN
 #   ALREADY  set-selection                  PROVEN

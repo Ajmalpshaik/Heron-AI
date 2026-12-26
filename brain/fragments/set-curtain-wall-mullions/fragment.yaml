@@ -391,7 +391,7 @@ compatibility-note: >
 #                                              name appears once per direction,
 #                                              and it holds a type reference
 #   "change the bottom row of panels on this curtain wall to solid panels"
-#                                           -> SET_CURTAIN_PANEL_TYPE (DRAFT,
+#                                           -> SET_CURTAIN_PANEL_TYPE (made
 #                                              2026-10-28). A panel fills a cell
 #                                              between the mullions; it is one
 #                                              wall's instance, not the type's

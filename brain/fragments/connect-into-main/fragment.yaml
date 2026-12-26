@@ -25,7 +25,7 @@ semantic-identity: "Revit's Connect Into - connect a terminal or a fixture into 
 # its version 3 is the owner's call (heron-fragment-merger), and until then
 # the two stay one job's two versions, never two ways of choosing.
 #
-# LOOK-ALIKES. CONNECT_AIR_TERMINALS (PROVEN, version 2) taps terminals into
+# LOOK-ALIKES. CONNECT_AIR_TERMINALS taps terminals into
 # the duct handed in and branches sprinklers and single-connector fixtures to
 # the pipe handed in - everything here but the right connector of several and
 # `created`. CONNECT_OPEN_ENDS and FIT_MEP_JOINTS (PROVEN) join pieces already

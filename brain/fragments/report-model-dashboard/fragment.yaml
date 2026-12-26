@@ -490,3 +490,9 @@ utterances:
   - model dashboard
   - model overview
   - model health summary
+  # ADDED 2026-12-26 (issue #2147): the elements of the whole model counted by
+  # category is this read's first part, and no line said so.
+  - how many elements the model has in each category
+  - count everything in the model by category
+  - what does this model contain
+  - the element count of each category

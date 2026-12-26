@@ -10,13 +10,14 @@
 // `findings`: "33 space(s) added" stood in `refused`, so a run that worked read as
 // refused.
 //
-// REVIT 2027 REMOVES THIS CAPABILITY FROM THE API. Checked against 2027's own
+// REVIT 2027 REMOVES THE TWO CALLS THIS USES. Checked against 2027's own
 // assembly, not assumed: the creation factory has no zone method left, and
 // Zone.AddSpaces is gone from the Zone class - while Zone itself, Zone.Spaces
 // and Zone.Area remain. Naming either vanished call directly would break the
 // 2027 BUILD, and a try/catch does not help because it never runs. So both are
 // reached BY NAME, resolved once here. One source, eight releases, and a plain
-// reason on the one where the only route left is the Revit interface.
+// reason on 2027. Its newer call, Analysis.GenericZone.CreateSpaceBased, needs a
+// zone type that no input here names, so it is not used.
 //
 // A SPACE BELONGS TO ONE ZONE AND REVIT MOVES IT WITHOUT ASKING. A space already
 // in another zone silently leaves it. Reported per space, because the damage is

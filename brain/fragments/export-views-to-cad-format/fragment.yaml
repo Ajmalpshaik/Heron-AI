@@ -21,7 +21,7 @@ risk: PUBLISH
 # ONE CARD FOR SEVEN FORMATS, the format named - the views, the folder, the
 # names and the refusals are one job. WRITTEN NEW, NOT WIDENED (FBX and DWG
 # read in full):
-#   EXPORT_VIEWS_TO_FBX is PROVEN, named for its one format, and replaces a
+#   EXPORT_VIEWS_TO_FBX is named for its one format, and replaces a
 #     file without a word; making it refuse would change today's answer.
 #   EXPORT_VIEWS_TO_DWG needs a DWG export setup and overwrites with a report.
 #     Its rule for DGN is kept here: a setup is named, never assumed.

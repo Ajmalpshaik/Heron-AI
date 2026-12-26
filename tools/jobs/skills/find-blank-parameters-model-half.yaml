@@ -42,43 +42,42 @@
 #   `requiredOn` the categories. `offenders` and `failures` are the answer; a
 #   section with no rule answers NOT CHECKED, never zero. 2. "No system name"
 #   on MEP elements: which are on no system - the System Name a modeller calls
-#   blank. -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN) for the MEP categories,
-#   then READ_MEP_SYSTEM (PROVEN), expect_from naming the find: `noSystem`. An
+#   blank. -> FILTER_ELEMENTS_BY_CATEGORY (DRAFT) for the MEP categories, then
+#   READ_MEP_SYSTEM (DRAFT), expect_from naming the find: `noSystem`. An
 #   element with no system is a finding, not a blank. STAGE 2 - ANY OTHER
-#   PARAMETER 3. Collect the elements. -> FILTER_ELEMENTS_BY_CATEGORY
-#   (PROVEN): `found`, and `resolvedTo` - the categories the words were read
-#   as. 4. Read the parameter's value off each. -> READ_ELEMENT_PARAMETERS
-#   (PROVEN), expect_from naming the find, with `parameterName`: `values`,
-#   `blank` (carries it, holds nothing), `absent` (does not carry it),
-#   `ambiguous` (two of that name - not read, the modeller says which is
-#   meant). 5. Turn the blank and absent lists into sentences a modeller can
-#   act on, keeping the two apart. -> DESCRIBE_BLANK_PARAMETERS (DRAFT),
-#   expect_from naming step 4's read: `findings`, `flagged`. A DRAFT read runs
-#   and says DRAFT - check its sentences against step 4's lists before they
-#   are read out. STAGE 3 - VERIFY 6. The numbers add up: with a value + blank
-#   + absent + ambiguous = what was found. Where the modeller wants to look,
-#   put the blank ones on screen. -> FILTER_ELEMENTS_BY_ID (PROVEN) with
-#   elementIds the blank ones from step 4 (or step 1's `offenders`), then
-#   SET_SELECTION (PROVEN), through revit_show, with
-#   expect_from="filter-elements-by-id" - expect_from names only the one call
-#   that ran last. It changes only what is selected. STAGE 4 - REPORT 7. Turn
-#   the result into the report. -> REPORT_FINDINGS (PROVEN): what was checked,
-#   what was found, and - said out loud - when nothing was found. * It takes
-#   the `findings` of the call straight before it - step 5's, or step 1's - so
-#   it runs before step 6 puts anything on screen, or that read is run again
-#   first. 4. REPORT TO THE MODELLER Short and plain: what was checked
-#   (elements, parameters, categories as Revit names them), then per parameter
-#   how many hold a value, how many are blank, how many do not carry it, and
-#   any carrying it twice - each list with its ids. A check that ran no rule
-#   says NOT CHECKED. Never "complete" or "ready to issue": a check that
-#   passes means the values it checked were filled. End with COMPLETED,
-#   PARTIALLY COMPLETED with what is left, or FAILED with the reason. 5.
-#   ALWAYS / NEVER * Always keep blank, absent and two-of-a-name apart. *
-#   Always say NOT CHECKED for a rule nobody gave - never a zero. * Never
-#   decide which parameters are required - the project's own list, from the
-#   modeller (D-33). * Never fill a blank in this job: it reads only. 6. CORE
-#   PRINCIPLE FIND -> READ -> SEPARATE -> VERIFY -> REPORT. Blank, absent and
-#   filled are three answers, and each is said.
+#   PARAMETER 3. Collect the elements. -> FILTER_ELEMENTS_BY_CATEGORY (DRAFT):
+#   `found`, and `resolvedTo` - the categories the words were read as. 4. Read
+#   the parameter's value off each. -> READ_ELEMENT_PARAMETERS (PROVEN),
+#   expect_from naming the find, with `parameterName`: `values`, `blank`
+#   (carries it, holds nothing), `absent` (does not carry it), `ambiguous`
+#   (two of that name - not read, the modeller says which is meant). 5. Turn
+#   the blank and absent lists into sentences a modeller can act on, keeping
+#   the two apart. -> DESCRIBE_BLANK_PARAMETERS (PROVEN), expect_from naming
+#   step 4's read: `findings`, `flagged`. Check its sentences against step 4's
+#   lists before they are read out. STAGE 3 - VERIFY 6. The numbers add up:
+#   with a value + blank + absent + ambiguous = what was found. Where the
+#   modeller wants to look, put the blank ones on screen. ->
+#   FILTER_ELEMENTS_BY_ID (PROVEN) with elementIds the blank ones from step 4
+#   (or step 1's `offenders`), then SET_SELECTION (PROVEN), through
+#   revit_show, with expect_from="filter-elements-by-id" - expect_from names
+#   only the one call that ran last. It changes only what is selected. STAGE 4
+#   - REPORT 7. Turn the result into the report. -> REPORT_FINDINGS (PROVEN):
+#   what was checked, what was found, and - said out loud - when nothing was
+#   found. * It takes the `findings` of the call straight before it - step
+#   5's, or step 1's - so it runs before step 6 puts anything on screen, or
+#   that read is run again first. 4. REPORT TO THE MODELLER Short and plain:
+#   what was checked (elements, parameters, categories as Revit names them),
+#   then per parameter how many hold a value, how many are blank, how many do
+#   not carry it, and any carrying it twice - each list with its ids. A check
+#   that ran no rule says NOT CHECKED. Never "complete" or "ready to issue": a
+#   check that passes means the values it checked were filled. End with
+#   COMPLETED, PARTIALLY COMPLETED with what is left, or FAILED with the
+#   reason. 5. ALWAYS / NEVER * Always keep blank, absent and two-of-a-name
+#   apart. * Always say NOT CHECKED for a rule nobody gave - never a zero. *
+#   Never decide which parameters are required - the project's own list, from
+#   the modeller (D-33). * Never fill a blank in this job: it reads only. 6.
+#   CORE PRINCIPLE FIND -> READ -> SEPARATE -> VERIFY -> REPORT. Blank, absent
+#   and filled are three answers, and each is said.
 #
 # THE WORDS IT CLAIMS, AND WHERE EACH ONE ACTUALLY LANDED:
 #   NOT MEASURED on this run - see --plan-only. Run without it
@@ -94,16 +93,15 @@
 #     python tools/batch-prove.py <this file> --dry-run
 #     python tools/batch-prove.py <this file>
 #
-# READ THIS BEFORE RUNNING IT: 7 of the 8 step(s) below are fragments already
+# READ THIS BEFORE RUNNING IT: 6 of the 8 step(s) below are fragments already
 # at PROVEN or PRODUCTION, and batch-prove refuses those - it reports ALREADY
 # and sends nothing to Revit. There is deliberately no flag to override that.
 # So this file is a PLAN a person reads, and only the steps not listed here
 # will actually run.
 #   ALREADY  check-model-standards          PROVEN
-#   ALREADY  filter-elements-by-category    PROVEN
+#   ALREADY  describe-blank-parameters      PROVEN
 #   ALREADY  filter-elements-by-id          PROVEN
 #   ALREADY  read-element-parameters        PROVEN
-#   ALREADY  read-mep-system                PROVEN
 #   ALREADY  report-findings                PROVEN
 #   ALREADY  set-selection                  PROVEN
 #
@@ -240,9 +238,9 @@ jobs:
     setup: []          # it needs nothing another fragment provides
     set:
       namePatterns:       "FILL IN"   # IDictionary<string, string> - name=value, SEMICOLONS between - "view=*-Mech*; sheet=A-*"; a value holding a ";" goes in double quotes - Note="a; b"
-      requiredOn:         "FILL IN"   # IList<Category> - comma separated, resolved BY NAME in Revit; a name matching twice is refused
-      requiredParameters: "FILL IN"   # IList<string> - comma separated
-      suspectNames:       "FILL IN"   # IList<string> - comma separated
+      requiredOn:         "FILL IN"   # IList<Category> - comma separated, resolved BY NAME in Revit; a name matching twice is refused, a name holding a comma in double quotes - "Smith, John", Level 2; one such name alone in two pairs - ""Smith, John""
+      requiredParameters: "FILL IN"   # IList<string> - comma separated, a name holding a comma in double quotes - "Smith, John", Level 2; one such name alone in two pairs - ""Smith, John""
+      suspectNames:       "FILL IN"   # IList<string> - comma separated, a name holding a comma in double quotes - "Smith, John", Level 2; one such name alone in two pairs - ""Smith, John""
       skipViewTemplates:  "FILL IN"   # bool - true or false
       maxRows:            "FILL IN"   # int - digits only - 250, not 250mm
     negative-set:
@@ -250,9 +248,9 @@ jobs:
       # selection - a parameter no element carries, a name the model has not
       # got. If it answers anyway it is falling back, and that is a finding.
       namePatterns:       "FILL IN"   # IDictionary<string, string> - name=value, SEMICOLONS between - "view=*-Mech*; sheet=A-*"; a value holding a ";" goes in double quotes - Note="a; b"
-      requiredOn:         "FILL IN"   # IList<Category> - comma separated, resolved BY NAME in Revit; a name matching twice is refused
-      requiredParameters: "FILL IN"   # IList<string> - comma separated
-      suspectNames:       "FILL IN"   # IList<string> - comma separated
+      requiredOn:         "FILL IN"   # IList<Category> - comma separated, resolved BY NAME in Revit; a name matching twice is refused, a name holding a comma in double quotes - "Smith, John", Level 2; one such name alone in two pairs - ""Smith, John""
+      requiredParameters: "FILL IN"   # IList<string> - comma separated, a name holding a comma in double quotes - "Smith, John", Level 2; one such name alone in two pairs - ""Smith, John""
+      suspectNames:       "FILL IN"   # IList<string> - comma separated, a name holding a comma in double quotes - "Smith, John", Level 2; one such name alone in two pairs - ""Smith, John""
       skipViewTemplates:  "FILL IN"   # bool - true or false
       maxRows:            "FILL IN"   # int - digits only - 250, not 250mm
     # expect: names the one result that has to move off zero, and it beats
@@ -267,7 +265,7 @@ jobs:
     # expect: names the one result that has to move off zero, and it beats
     # every pattern the runner has. Left off because choosing it is
     # knowledge of the fragment, not of the library. This one declares:
-    # systemName, systemType
+    # systemName, systemType, systemAbbreviation
 
   - fragment: set-selection
     # STEP 6 of 8 in find-blank-parameters's plan, which is SET_SELECTION
@@ -289,12 +287,12 @@ jobs:
     # STEP 7 of 8 in find-blank-parameters's plan, which is FILTER_ELEMENTS_BY_ID
     setup: []          # it needs nothing another fragment provides
     set:
-      elementIds: "FILL IN"   # IList<ElementId> - CANNOT BE TYPED BY NAME - the add-in has no rule for what these ids name. Type the element IDS instead, as Revit shows them: digits only, comma separated - "8453537, 8453556" - matched as text in the model being read, on a READ only; an id naming nothing there refuses the call, naming it. Or the word `selected` for everything selected in Revit, in the model being read, and a blank binds an empty list
+      elementIds: "FILL IN"   # IList<ElementId> - CANNOT BE TYPED BY NAME - the add-in has no rule for what these ids name. Type the element IDS instead, as Revit shows them: digits only, comma separated - "8453537, 8453556" - or the long unique id a Heron answer prints ("921d522a-...-00001944"), the two mixed if need be - matched in the model being read, on a READ only; an id naming nothing there refuses the call, naming it. Or the word `selected` for everything selected in Revit, in the model being read, and a blank binds an empty list
     negative-set:
       # FILL IN. The negative may be driven by the VALUE rather than the
       # selection - a parameter no element carries, a name the model has not
       # got. If it answers anyway it is falling back, and that is a finding.
-      elementIds: "FILL IN"   # IList<ElementId> - CANNOT BE TYPED BY NAME - the add-in has no rule for what these ids name. Type the element IDS instead, as Revit shows them: digits only, comma separated - "8453537, 8453556" - matched as text in the model being read, on a READ only; an id naming nothing there refuses the call, naming it. Or the word `selected` for everything selected in Revit, in the model being read, and a blank binds an empty list
+      elementIds: "FILL IN"   # IList<ElementId> - CANNOT BE TYPED BY NAME - the add-in has no rule for what these ids name. Type the element IDS instead, as Revit shows them: digits only, comma separated - "8453537, 8453556" - or the long unique id a Heron answer prints ("921d522a-...-00001944"), the two mixed if need be - matched in the model being read, on a READ only; an id naming nothing there refuses the call, naming it. Or the word `selected` for everything selected in Revit, in the model being read, and a blank binds an empty list
     # expect: names the one result that has to move off zero, and it beats
     # every pattern the runner has. Left off because choosing it is
     # knowledge of the fragment, not of the library. This one declares:

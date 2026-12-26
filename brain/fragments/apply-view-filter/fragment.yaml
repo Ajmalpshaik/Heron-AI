@@ -5,7 +5,7 @@ heron-since: 0.1.0
 heron-layer: brain
 
 id: FRG-VIEW-039
-semantic-identity: "put that filter on this view and make it do something"
+semantic-identity: "put a filter on this view or view template and turn the filter's visibility on or off, or set its colour, pattern and halftone"
 kind: action
 domain: revit.views
 capability: APPLY_VIEW_FILTER
@@ -31,9 +31,10 @@ companion: settings
 companion-subject: view, filter
 
 purpose: >
-  Adds a filter to a view and sets its whole row on the view's Visibility/Graphics
-  Filters tab - Enable Filter, Visibility, Projection/Surface Lines and Patterns,
-  Transparency, Cut Lines and Patterns, Halftone. The step after making a filter -
+  Adds a filter to a view or a view template and sets its whole row on the
+  Visibility/Graphics Filters tab - Enable Filter, the filter's Visibility on or
+  off, Projection/Surface Lines and Patterns, Transparency, Cut Lines and
+  Patterns, Halftone. The step after making a filter -
   without which the filter exists in the project and does nothing to any drawing.
 
   **Every control of the row, since version 2 (2026-09-28, FRAGMENT-ISSUES
@@ -248,3 +249,7 @@ utterances:
   - untick the supply air filter
   - enable the filter on this view
   - switch off the filter in this view
+  # ADDED 2026-12-26 (issue #2162): a template may be named as the view.
+  - turn off a filter's visibility in the view template
+  - make the filter invisible in this view
+  - turn the filter off in this view template

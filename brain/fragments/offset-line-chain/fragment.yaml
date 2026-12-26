@@ -28,7 +28,7 @@ semantic-identity: "offset a chain of model lines, detail lines or walls by a di
 #   COPY_ELEMENTS           duplicates by one vector or onto levels; a
 #     parallel copy of a chain needs every piece trimmed to a new length,
 #     which no single vector gives.
-#   MOVE_ELEMENTS (PROVEN)  one vector for everything.
+#   MOVE_ELEMENTS           one vector for everything.
 #   OFFSET_PART_FACES, OFFSET_TAGS_FROM_HOST, OFFSET_MEP_SECTION  faces of
 #     parts, tags, a section of a run - not lines or walls.
 #

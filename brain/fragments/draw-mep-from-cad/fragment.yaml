@@ -497,10 +497,10 @@ compatibility-note: >
   ElementId, ElementId, XYZ, XYZ) as CREATE_MEP_RUNS (PROVEN) calls them,
   MEPCurveType.Shape and ConnectorProfileType, Level.ProjectElevation,
   SubTransaction (Start, Commit, RollBack, HasStarted, HasEnded, Dispose) as
-  CONNECT_AIR_TERMINALS (PROVEN) uses it, Options.View, Element.ViewSpecific
+  CONNECT_AIR_TERMINALS uses it, Options.View, Element.ViewSpecific
   and OwnerViewId, ImportInstance, GeometryInstance.GetInstanceGeometry,
   GraphicsStyle.GraphicsStyleCategory and PolyLine.GetCoordinates as
-  EXTRACT_CAD_CURVES (PROVEN) reads them, and Document.Create's
+  EXTRACT_CAD_CURVES reads them, and Document.Create's
   NewElbowFitting, NewTeeFitting, NewCrossFitting, NewTransitionFitting and
   NewUnionFitting as FIT_MEP_JOINTS (PROVEN) calls them, and NewTakeoffFitting
   as it calls it for a tap; MEPCurveType.RoutingPreferenceManager and

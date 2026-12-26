@@ -52,9 +52,10 @@ contract:
     - name: view
       type: View
       source: request
-    # Optional. "bubble" (the default), "start" or "end". Declared optional
-    # 2026-12-21, as FRAGMENT-ISSUES 5b-2109 did for other cards: left out, it
-    # binds as "", which the C# already reads as bubble. impl/ is unchanged.
+    # Optional. "bubble" (the default), "start" or "end".
+    # HISTORY. Declared optional 2026-12-21, as FRAGMENT-ISSUES 5b-2109 did for
+    # other cards: left out, it binds as "", which the C# already reads as
+    # bubble. impl/ is unchanged.
     - name: ends
       type: string
       source: request

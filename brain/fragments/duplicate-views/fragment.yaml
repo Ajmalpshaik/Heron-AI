@@ -19,9 +19,9 @@ source: OFFICIAL
 risk: MODIFY
 
 purpose: >
-  Duplicates every view handed in, one of three ways, and hands back the ids of
-  what was made so the next fragment can rename them, apply a template to them
-  or place them on sheets.
+  Duplicates every view handed in - a plan, a section, a 3D view, a legend - one
+  of three ways, and hands back the ids of what was made so the next fragment
+  can rename them, apply a template to them or place them on sheets.
 
   THE THREE WAYS ARE NOT INTERCHANGEABLE and the caller must choose:
     Duplicate       the view alone. Annotation and detail items are NOT copied

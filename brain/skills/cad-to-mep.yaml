@@ -281,7 +281,7 @@ revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
 
 note: >
   WRITTEN 2026-11-09 IN A CLOUD SESSION, NOT RUN. docs/48 section 5 item 6.
-  The one-call drawing is DRAW_MEP_FROM_CAD (DRAFT) rather than a chain of
+  The one-call drawing is DRAW_MEP_FROM_CAD rather than a chain of
   EXTRACT_CAD_CURVES' coordinates, CREATE_MEP_RUNS and FIT_MEP_JOINTS: a
   floor's linework is thousands of lines, listOnly hands back 200, and both
   drawing cards undo the whole job on one bad joint - FRAGMENT-ISSUES row

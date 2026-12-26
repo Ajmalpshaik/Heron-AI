@@ -18,12 +18,9 @@ risk: MODIFY
 # verify, report, the rules. Its numbered steps 0 to 9 keep their numbers and
 # every rule, grouped under stage headings, and step 10 is the report.
 #
-# CORRECTED THAT DAY, each against its card's own heron-status and version:
-# LIST_LINKED_MODELS (PROVEN v3), APPLY_VIEW_FILTER (PROVEN v4),
-# SET_PARAMETER_VALUES_BY_ID (PROVEN v11), SELECT_BY_PARAMETER_VALUE (PROVEN
-# v5) and DELETE_ELEMENTS (PROVEN v5) were served as DRAFT, so a chat sent the
-# modeller to try-once for steps revit_change runs; REPORT_ELEMENT_DEPENDENCIES
-# is DRAFT at v3, not v2. Two merged names - CREATE_VIEW_FILTERS_BY_RULE and
+# CORRECTED THAT DAY: six capabilities were served here with a status their
+# cards no longer had. tools/sync-method-statuses.py copies each step's status
+# from its card now, so none is written in this note. Two merged names - CREATE_VIEW_FILTERS_BY_RULE and
 # TAG_ELEMENTS - are no longer named in the steps. And the filter examples no
 # longer carry one office's own abbreviations (the owner's decision of
 # 2026-11-28: Heron is for everyone) - the names are the modeller's.

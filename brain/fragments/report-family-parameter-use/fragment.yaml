@@ -18,7 +18,7 @@ capability: REPORT_FAMILY_PARAMETER_USE
 # still could not be seen.
 #
 # CONSIDERED AND NOT WIDENED.
-# - REPORT_FAMILY_PARAMETERS (PROVEN) lists values and formulas - what a
+# - REPORT_FAMILY_PARAMETERS lists values and formulas - what a
 #   parameter HOLDS, not what USES it; a change under its impl/ would make its
 #   proof stale for a question it does not answer.
 # - DELETE_FAMILY_PARAMETERS (PROVEN) already looks for every use - formula,

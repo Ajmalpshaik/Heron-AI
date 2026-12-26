@@ -340,3 +340,7 @@ utterances:
   # unchanged; the row's own sentences are not declared.
   - what material does each category use in object styles
   - tell me the object style material of each category
+  # ADDED 2026-12-26 (row 5b-2261): one category's object style, asked plainly,
+  # reached SET_OBJECT_STYLE or TRANSFER_OBJECT_STYLES_BETWEEN_DOCUMENTS, writes.
+  - which object style does this category have
+  - what is the object style of doors

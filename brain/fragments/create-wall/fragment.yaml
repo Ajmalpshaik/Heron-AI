@@ -5,7 +5,7 @@ heron-since: 0.1.0
 heron-layer: brain
 
 id: FRG-ELE-033
-semantic-identity: "build a wall between these two points, straight or along an arc"
+semantic-identity: "build walls between these points, straight or along an arc"
 kind: action
 domain: revit.elements
 capability: CREATE_WALL
@@ -287,3 +287,10 @@ utterances:
   # CUT_GEOMETRY's words moved the ranking and it reached
   # DRAW_FAMILY_POINT_CURVE (FRAGMENT-ISSUES 5b-1416). Card text only.
   - draw a curved wall through these points
+  # ADDED 2026-12-26 (issue #2180): several walls, in the plural - a typed word
+  # is matched as a PREFIX, so "wall" never answers "walls". One wall type a
+  # call; walls of two types are two calls.
+  - build a wall between these two points
+  - draw walls along lines
+  - create several walls of one wall type
+  - draw walls from coordinates on this level

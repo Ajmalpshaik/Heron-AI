@@ -41,6 +41,32 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FRAGMENT = os.path.join(ROOT, "brain", "fragments", "find-duplicate-elements", "impl", "any", "fragment.cs")
 COULD_NOT_RUN = 3
 
+WIRING = (
+    ('if (says.Count > 0) toLose[index] = string.Join(", ", says.ToArray());',
+     "what an element has to lose is kept against that element"),
+    ("var named = element.get_Parameter(BuiltInParameter.AREA_SCHEME_ID);",
+     "the line's own parameter is asked for its area scheme"),
+    ("scheme = doc.GetElement(named.AsElementId()) as AreaScheme;",
+     "and the scheme it names is the one compared"),
+    ("if (asking == null) asking = toAsk(alikePairs, endsOf, MostAsked);",
+     "the ones to ask are chosen from the pairs found alike, up to the limit"),
+    ("if (asking.Contains(index)) ids.UnionWith(element.GetDependentElements(null));",
+     "only the ones chosen are asked what goes with them"),
+    ("else alikePairs.Add(new[] { i, j });", "every pair found alike is counted for the limit"),
+    ("if (element.Category != null && element.Category.Id.Equals(new ElementId(BuiltInCategory.OST_AreaSchemeLines))) {",
+     "an area boundary line, and no other, is asked for its area scheme"),
+    ("words.Add(areaSchemeWord(scheme == null ? null : scheme.Id.ToString()));",
+     "the area scheme is compared, and none known is refused"),
+    ("var extraOnes = clustersFound.SelectMany(cluster => cluster.Skip(1)).ToList();",
+     "every extra, and not the one kept, is spoken of"),
+    ("findings.AddRange(lossSaid(extraOnes, i => candidates[i].Id.ToString(), toLose, wouldNotRead, endsOf, asking, MostAsked));",
+     "what the extras have to lose is said, from what was read"),
+    ("catch (Exception ex) { wouldNotRead[index] = ex.Message.Trim(); known = double.MaxValue; }",
+     "ends Revit would not give are said to be unread"),
+    ("wouldNotRead[index] = ex.Message.Trim(); return new[] { joined, double.MaxValue, 0.0 };",
+     "what Revit would not say goes with it is said to be unread"),
+)
+
 HOST = r"""
 using System;
 using System.Collections.Generic;
@@ -204,6 +230,57 @@ public static class Program
               && kept(new[] { 0.0, 0.0, 0.0 }, new[] { bare, bare, new[] { 1.0, 0.0, 0.0 } }, (i, j) => i == 0 && j == 2 ? "another size" : "") == "2,1",
               "an extra is one that was found alike with the one KEPT");
 
+        // AREA BOUNDARY LINES of two area schemes stand at the very same place.
+        Func<string, Tuple<string[], Dictionary<string, double[][]>>> border = scheme =>
+        {
+            var made = thing(line(3000, 0), 0, null);
+            return Tuple.Create(made.Item1.Concat(new[] { "area scheme|" + scheme }).ToArray(), made.Item2);
+        };
+        same("two area boundary lines of one scheme are one twice", border("7"), border("7"));
+        differ("two area boundary lines of two schemes", border("7"), border("8"));
+
+        Func<string, bool> refusesScheme = scheme =>
+        {
+            try { areaSchemeWord(scheme); return false; } catch (InvalidOperationException) { return true; }
+        };
+        Check(areaSchemeWord("7") == "area scheme|7" && refusesScheme(null) && refusesScheme(""),
+              "an area boundary line of no known scheme is refused, not called alike");
+
+        // WHAT GOES WITH AN ELEMENT is asked of no more than is needed.
+        Func<int[][], double[], int, string> asks = (pairs, ends, most) =>
+            string.Join(",", toAsk(pairs, i => ends[i], most).OrderBy(i => i).Select(i => i.ToString()).ToArray());
+        var two = new[] { new[] { 0, 1 }, new[] { 2, 3 } };
+        Check(asks(two, new[] { 0.0, 0.0, 0.0, 0.0 }, 10) == "0,1,2,3", "of alike ones with as many connected ends, each is asked");
+        Check(asks(two, new[] { 0.0, 2.0, 0.0, 0.0 }, 10) == "0,2,3", "the only one with the most connected ends is kept anyway, so it is not asked");
+        Check(asks(two, new[] { 0.0, 0.0, 0.0, 0.0 }, 3) == "0,1", "at the limit those that hang together are asked all or none");
+        Check(asks(new[] { new[] { 0, 1 }, new[] { 1, 2 }, new[] { 3, 4 } }, new[] { 0.0, 0.0, 0.0, 0.0, 0.0 }, 2) == "3,4",
+              "a chain counts as one, and one too long does not hold up the next");
+        var heavy = new List<int[]>();
+        for (var n = 0; n < 20000; n += 2) heavy.Add(new[] { n, n + 1 });
+        Check(toAsk(heavy, i => 0.0, 1000).Count == 1000, "of 20,000 elements in pairs 1,000 are asked, not 20,000");
+
+        // Something to lose, not told, and not looked at are three answers.
+        // Extras 1 to 30: 1 and 2 have a tag, Revit refuses 3 to 5, 6 to 30 are past the limit.
+        var tagged = new Dictionary<int, string> { { 1, "1 tag(s)" }, { 2, "1 tag(s)" } };
+        var refusedOnes = new Dictionary<int, string> { { 3, "no" }, { 4, "no" }, { 5, "no" } };
+        var nothingKnown = new Dictionary<int, string>();
+        // 4 has two ends that were read; the ends of 5 would not read at all.
+        Func<int, double> endsRead = i => i == 4 ? 2.0 : i == 5 ? double.MaxValue : 0.0;
+        Func<int, string> idOf = i => "" + (100 + i);
+        var firstFive = new HashSet<int> { 1, 2, 3, 4, 5 };
+        Check(lossSaid(new[] { 1, 2 }, idOf, nothingKnown, nothingKnown, endsRead, firstFive, 1000).Count == 0,
+              "with nothing to say of the extras, nothing is said");
+        var said = lossSaid(Enumerable.Range(1, 30).ToList(), idOf, tagged, refusedOnes, endsRead, firstFive, 1000);
+        Check(said.Count == 3, "something to lose, not told and not looked at are three sentences");
+        Check(said.Count == 3 && said[0].Contains(" 3 of them HAVE THINGS OF THEIR OWN TO LOSE") && !said[0].Contains("id 103")
+              && !said[0].Contains("id 105"), "an extra Revit would not tell of is not counted as one with things to lose");
+        Check(said.Count == 3 && said[0].Contains("id 104 (2 connected end(s)"),
+              "but one whose connected ends were read is, with those ends");
+        Check(said.Count == 3 && !said[1].Contains("HAVE THINGS") && said[1].Contains(" 3 extra(s)") && said[1].Contains("not known")
+              && said[1].Contains("id 103 (no); id 104 (no); id 105 (no)"), "and all Revit would not tell of are named as that");
+        Check(said.Count == 3 && said[2].Contains("NOT LOOKED AT for 25 extra(s)") && said[2].Contains(" 1000 ") && said[2].EndsWith("and 5 more"),
+              "and past the limit it says how many were not looked at, and the limit");
+
         // Place: the tolerance, a cell's edge, another kind, a tolerance of 0.
         Func<double, double, string, int> apart = (x, tolerance, kind) =>
             grouped(new[] { "a", kind }, new[] { P(4.9, 0, 0), P(4.9 + x, 0, 0) }, tolerance / 304.8, (i, j) => "", i => new[] { 0.0 }).Count;
@@ -246,6 +323,20 @@ def main():
         return 1
     if "tellsApart(one, other" not in code.split("RULE END")[1] or "Autodesk" in rule.group(1):
         print("  FAIL  the fragment does not use its rule, or the rule is no longer numbers only")
+        return 1
+
+    # WHAT CANNOT BE RUN HERE, because Revit fills it: the lines that join the
+    # rule to Revit, whole statements and never a word of one, read with the
+    # comments out. A line reworded on purpose is changed here too.
+    joins = re.sub(r"\s+", " ", re.sub(r"//.*", "", code.split("RULE END")[1]))
+    missing = [what for line, what in WIRING if joins.count(line) != 1]
+    if joins.count("GetDependentElements(null)") != 1:
+        missing.append("what goes with an element is asked in one place only")
+    if len(re.findall(r"^const int MostAsked = 1000;", code, re.M)) != 1:
+        missing.append("the limit is the 1,000 the card and its cases say")
+    for what in missing:
+        print("  FAIL  the fragment no longer holds: " + what)
+    if missing:
         return 1
 
     try:

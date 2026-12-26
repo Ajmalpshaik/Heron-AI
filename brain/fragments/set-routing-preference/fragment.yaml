@@ -103,9 +103,10 @@ risk: MODIFY
 
 purpose: >
   Points one routing preference rule at a different part - the segment a pipe
-  type is made of, or the elbow, tee, cross, transition, union, joint or cap it
-  inserts. The write twin of REPORT_ROUTING_PREFERENCES, which could say what a
-  type would place but never change it.
+  type is made of, or the elbow, tee, tap, cross, transition, union, joint or
+  cap it inserts - or sets the type's preferred junction type, tees or taps. The
+  write twin of REPORT_ROUTING_PREFERENCES, which could say what a type would
+  place but never change it.
 
   **A PIPE TYPE'S MATERIAL IS NOT A PARAMETER ON THE TYPE**, and that is the
   job this exists for. `Material` is absent from a PipeType - measured on

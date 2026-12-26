@@ -12,7 +12,7 @@ semantic-identity: "add a wire type to the project's Electrical Settings - by na
 # 4C with copper conductor and 90 degree insulation" - Revit's Manage > MEP
 # Settings > Electrical Settings > Wiring Types. No card in the library added
 # one (grep of brain/fragments that day for AddWireType and WireType.Duplicate:
-# nothing). CREATE_WIRES (PROVEN) draws wires and picks a wire type the model
+# nothing). CREATE_WIRES draws wires and picks a wire type the model
 # already has; it never makes one. REPORT_ELECTRICAL_SETTINGS (FRG-MEP-076)
 # lists the wire types with their material, rating, insulation, max size,
 # neutral and conduit - the read half, so no question reaches this write

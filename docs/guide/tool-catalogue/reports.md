@@ -145,7 +145,7 @@ Other ways to ask: *"where is this used"* · *"which sheets show this"*
 
 **Usable in a chat.** Proved on a real model on 2026-11-02 (Revit 2020).
 
-**What it does:** how many of each type, size or value there are - a set of parameter values turned into a schedule-style table.
+**What it does:** how many of each family, type, size or value there are - a schedule-style count table.
 
 Groups the elements given by one value - type, size, width, system, level or any parameter - and says how many are in each group, largest first: a schedule-style report without making a schedule. With a length, area or volume it totals each group too, the way a bill of quantities reads - "forty lengths of 300x150 totalling 212 metres" - and an element with no quantity is counted, never skipped and never treated as zero. Changes nothing.
 
@@ -261,7 +261,7 @@ Other ways to ask: *"which phase is this on"* · *"which phase were these create
 
 **Usable in a chat.** Proved on a real model on 2026-09-07 (Revit 2024).
 
-**What it does:** what this wall, floor or roof is actually made of, layer by layer.
+**What it does:** the layers of a wall, floor, roof or ceiling type - what each layer is made of, its thickness, and the total thickness.
 
 Reads the layer build-up of a wall, floor, roof or ceiling TYPE - each layer's function, material and thickness, where the core starts and stops, and the total. The *"what is this wall made of"* answer. It changes nothing. **IT EXISTS BECAUSE THE QUESTION WAS BEING ANSWERED BY `CREATE_WALL`.** Measured before this batch, *"what is the wall build up"* resolved to the fragment that BUILDS A WALL. A question about an existing type, answered by making a new element - the worst shape of mis-route in this library, and the same one `CHECK_FAMILY_STANDARDS` and `REPORT_VIEW_FILTERS` were built to close. **IT REPORTS TYPES, NOT INSTANCES, AND DEDUPES.** Nine walls of one type are one build-up, and listing it nine times buries the one thing being asked. An instance is resolved to its type; a type handed in directly is used as it is, so this works downstream of a category filter or a type filter equally. **THE CORE IS MARKED, BECAUSE IT IS WHAT DIMENSIONS AND ROOMS MEASURE TO.** Revit's core boundary decides where a wall's location line can sit, what a room boundary follows, and what a dimension to "wall face" actually hits. A layer list without the core marked reads as a plain stack and hides the one line that changes measurements. **A CURTAIN WALL AND AN IN-PLACE ELEMENT HAVE NO COMPOUND STRUCTURE, AND THAT IS AN ANSWER.** It is not an error and not an empty result. A curtain wall is made of panels and mullions instead - `REPORT_CURTAIN_ELEMENTS` is that question, and this fragment names it rather than returning nothing.
 

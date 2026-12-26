@@ -34,22 +34,22 @@
 #   Heron tool yet: these are the modeller's answers. * "Ductwork" is several
 #   categories - ducts, fittings, accessories, flex ducts, insulation. Say
 #   which were counted. STAGE 1 - FIND 1. Find the elements of those
-#   categories. -> FILTER_ELEMENTS_BY_CATEGORY (PROVEN), with `categories` (or
+#   categories. -> FILTER_ELEMENTS_BY_CATEGORY (DRAFT), with `categories` (or
 #   `categoryName` for the words as said), `levelId` for one level,
 #   `inViewOnly` for one view, `includeLinks` only when asked. `resolvedTo`
 #   says which Revit categories the words were read as - check it is the
 #   category meant before the count is believed. `perCategory` gives each
 #   category asked for, one at 0 included. STAGE 2 - COUNT 2. Count what the
-#   find handed on. -> COUNT_ELEMENTS (PROVEN), expect_from naming the find:
-#   `count`, and `countedNothing` when the filter matched nothing. STAGE 3 -
-#   VERIFY 3. A count of zero is reported as zero AND as which filter produced
-#   it - the category as `resolvedTo` read it, the level, the view, links or
-#   not. A filter that matches nothing while reporting success is the defect
-#   that survives a thousand runs (D-30), so a zero is checked against the
-#   words: the category spelt as the modeller meant, the level or view the
+#   find handed on. -> COUNT_ELEMENTS (DRAFT, a read), expect_from naming the
+#   find: `count`, and `countedNothing` when the filter matched nothing. STAGE
+#   3 - VERIFY 3. A count of zero is reported as zero AND as which filter
+#   produced it - the category as `resolvedTo` read it, the level, the view,
+#   links or not. A filter that matches nothing while reporting success is the
+#   defect that survives a thousand runs (D-30), so a zero is checked against
+#   the words: the category spelt as the modeller meant, the level or view the
 #   right one, and - for one level - `unresolvedLevel`, how many had no level
 #   found at all, not the whole of what was found. ->
-#   FILTER_ELEMENTS_BY_CATEGORY (PROVEN): its `resolvedTo`, `perCategory` and
+#   FILTER_ELEMENTS_BY_CATEGORY (DRAFT): its `resolvedTo`, `perCategory` and
 #   `unresolvedLevel` are this check. * Where the number will be acted on,
 #   offer to put them on screen - the select-elements method. STAGE 4 - REPORT
 #   4. Say the number, in Revit words. -> no Heron tool yet: the chat says it
@@ -78,14 +78,6 @@
 #
 #     python tools/batch-prove.py <this file> --dry-run
 #     python tools/batch-prove.py <this file>
-#
-# READ THIS BEFORE RUNNING IT: 2 of the 2 step(s) below are fragments already
-# at PROVEN or PRODUCTION, and batch-prove refuses those - it reports ALREADY
-# and sends nothing to Revit. There is deliberately no flag to override that.
-# So this file is a PLAN a person reads, and only the steps not listed here
-# will actually run.
-#   ALREADY  count-elements                 PROVEN
-#   ALREADY  filter-elements-by-category    PROVEN
 #
 # THE COMPOSITION IS WHAT IS STILL OWED, AND THIS FILE DOES NOT RUN ONE:
 # batch-prove proves fragments one at a time. The composition runs through

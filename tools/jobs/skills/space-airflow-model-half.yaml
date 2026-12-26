@@ -16,10 +16,10 @@
 #   nothing; the Companion's Loads panel is where the modeller reviews and
 #   presses Finalize. "-> no Heron tool yet:" is a step Heron cannot do - it
 #   says what the modeller does by hand, or what is asked. A DRAFT capability
-#   that CHANGES the model is refused (D-117); a DRAFT read runs and says
-#   DRAFT. THE MODEL. Every change goes to the model the chat is pinned to -
-#   never the one that happens to be in front; revit_use_this_model moves the
-#   chat. Finalize writes TWO entries in Revit's undo list - the loads and
+#   runs as a PROVEN one does - a status is a label (D-249) - and its answer
+#   says DRAFT. THE MODEL. Every change goes to the model the chat is pinned
+#   to - never the one that happens to be in front; revit_use_this_model moves
+#   the chat. Finalize writes TWO entries in Revit's undo list - the loads and
 #   airflows, then the diffusers' flows - and Revit's Undo takes each back,
 #   never a second change. Whether Revit asks Keep or Discard first is the
 #   owner's Ask to Keep switch, off as installed (D-138): revit_health says
@@ -50,7 +50,7 @@
 #   and SHGC. * The model has a file and was saved before Finalize. STAGE 1 -
 #   READ, CHECK, ASK, CALCULATE 1. -> revit_building_loads. It reads every
 #   Space's walls, roofs, floors and windows with REPORT_SPACE_ENVELOPE
-#   (PROVEN) - nothing in the model changes - lists what is wrong with the
+#   (DRAFT) - nothing in the model changes - lists what is wrong with the
 #   model - a Space not enclosed, a window type with no SHGC, no site location
 #   - and, while any design value is missing, answers with the questions and
 #   calculates nothing. Put those questions to the modeller. With the walls in
@@ -62,7 +62,7 @@
 #   sheet (HTML, PDF, CSV). -> heron_companion opens the page; the review and
 #   the presses are the modeller's. STAGE 3 - FINALIZE, ON THE MODELLER'S
 #   CLICK 3. FINALIZE, on the modeller's click in the panel - never from the
-#   chat: -> SET_PARAMETER_VALUES_BY_ID (PROVEN) writes Design Cooling Load,
+#   chat: -> SET_PARAMETER_VALUES_BY_ID (DRAFT) writes Design Cooling Load,
 #   Design Heating Load and Specified Supply Airflow on each calculated Space
 #   - refused whole if any Space changed since it was read. ->
 #   SET_AIR_TERMINAL_FLOW (PROVEN) then splits each Space's flow across its
@@ -107,19 +107,15 @@
 #     python tools/batch-prove.py <this file> --dry-run
 #     python tools/batch-prove.py <this file>
 #
-# READ THIS BEFORE RUNNING IT: 8 of the 8 step(s) below are fragments already
+# READ THIS BEFORE RUNNING IT: 4 of the 8 step(s) below are fragments already
 # at PROVEN or PRODUCTION, and batch-prove refuses those - it reports ALREADY
 # and sends nothing to Revit. There is deliberately no flag to override that.
 # So this file is a PLAN a person reads, and only the steps not listed here
 # will actually run.
-#   ALREADY  filter-elements-by-category    PROVEN
 #   ALREADY  filter-elements-by-id          PROVEN
 #   ALREADY  read-element-parameters        PROVEN
 #   ALREADY  read-space-loads               PROVEN
-#   ALREADY  report-space-envelope          PROVEN
 #   ALREADY  set-air-terminal-flow          PROVEN
-#   ALREADY  set-parameter-values-by-id     PROVEN
-#   ALREADY  write-element-parameters       PROVEN
 #
 # THE COMPOSITION IS WHAT IS STILL OWED, AND THIS FILE DOES NOT RUN ONE:
 # batch-prove proves fragments one at a time. The composition runs through
@@ -292,12 +288,12 @@ jobs:
     # STEP 7 of 8 in space-airflow's plan, which is FILTER_ELEMENTS_BY_ID
     setup: []          # it needs nothing another fragment provides
     set:
-      elementIds: "FILL IN"   # IList<ElementId> - CANNOT BE TYPED BY NAME - the add-in has no rule for what these ids name. Type the element IDS instead, as Revit shows them: digits only, comma separated - "8453537, 8453556" - matched as text in the model being read, on a READ only; an id naming nothing there refuses the call, naming it. Or the word `selected` for everything selected in Revit, in the model being read, and a blank binds an empty list
+      elementIds: "FILL IN"   # IList<ElementId> - CANNOT BE TYPED BY NAME - the add-in has no rule for what these ids name. Type the element IDS instead, as Revit shows them: digits only, comma separated - "8453537, 8453556" - or the long unique id a Heron answer prints ("921d522a-...-00001944"), the two mixed if need be - matched in the model being read, on a READ only; an id naming nothing there refuses the call, naming it. Or the word `selected` for everything selected in Revit, in the model being read, and a blank binds an empty list
     negative-set:
       # FILL IN. The negative may be driven by the VALUE rather than the
       # selection - a parameter no element carries, a name the model has not
       # got. If it answers anyway it is falling back, and that is a finding.
-      elementIds: "FILL IN"   # IList<ElementId> - CANNOT BE TYPED BY NAME - the add-in has no rule for what these ids name. Type the element IDS instead, as Revit shows them: digits only, comma separated - "8453537, 8453556" - matched as text in the model being read, on a READ only; an id naming nothing there refuses the call, naming it. Or the word `selected` for everything selected in Revit, in the model being read, and a blank binds an empty list
+      elementIds: "FILL IN"   # IList<ElementId> - CANNOT BE TYPED BY NAME - the add-in has no rule for what these ids name. Type the element IDS instead, as Revit shows them: digits only, comma separated - "8453537, 8453556" - or the long unique id a Heron answer prints ("921d522a-...-00001944"), the two mixed if need be - matched in the model being read, on a READ only; an id naming nothing there refuses the call, naming it. Or the word `selected` for everything selected in Revit, in the model being read, and a blank binds an empty list
     # expect: names the one result that has to move off zero, and it beats
     # every pattern the runner has. Left off because choosing it is
     # knowledge of the fragment, not of the library. This one declares:

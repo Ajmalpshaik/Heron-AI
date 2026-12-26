@@ -149,12 +149,12 @@ jobs:
     # STEP 1 of 4 in trace-system's plan, which is FILTER_ELEMENTS_BY_ID
     setup: []          # it needs nothing another fragment provides
     set:
-      elementIds: "FILL IN"   # IList<ElementId> - CANNOT BE TYPED BY NAME - the add-in has no rule for what these ids name. Type the element IDS instead, as Revit shows them: digits only, comma separated - "8453537, 8453556" - matched as text in the model being read, on a READ only; an id naming nothing there refuses the call, naming it. Or the word `selected` for everything selected in Revit, in the model being read, and a blank binds an empty list
+      elementIds: "FILL IN"   # IList<ElementId> - CANNOT BE TYPED BY NAME - the add-in has no rule for what these ids name. Type the element IDS instead, as Revit shows them: digits only, comma separated - "8453537, 8453556" - or the long unique id a Heron answer prints ("921d522a-...-00001944"), the two mixed if need be - matched in the model being read, on a READ only; an id naming nothing there refuses the call, naming it. Or the word `selected` for everything selected in Revit, in the model being read, and a blank binds an empty list
     negative-set:
       # FILL IN. The negative may be driven by the VALUE rather than the
       # selection - a parameter no element carries, a name the model has not
       # got. If it answers anyway it is falling back, and that is a finding.
-      elementIds: "FILL IN"   # IList<ElementId> - CANNOT BE TYPED BY NAME - the add-in has no rule for what these ids name. Type the element IDS instead, as Revit shows them: digits only, comma separated - "8453537, 8453556" - matched as text in the model being read, on a READ only; an id naming nothing there refuses the call, naming it. Or the word `selected` for everything selected in Revit, in the model being read, and a blank binds an empty list
+      elementIds: "FILL IN"   # IList<ElementId> - CANNOT BE TYPED BY NAME - the add-in has no rule for what these ids name. Type the element IDS instead, as Revit shows them: digits only, comma separated - "8453537, 8453556" - or the long unique id a Heron answer prints ("921d522a-...-00001944"), the two mixed if need be - matched in the model being read, on a READ only; an id naming nothing there refuses the call, naming it. Or the word `selected` for everything selected in Revit, in the model being read, and a blank binds an empty list
     # expect: names the one result that has to move off zero, and it beats
     # every pattern the runner has. Left off because choosing it is
     # knowledge of the fragment, not of the library. This one declares:
