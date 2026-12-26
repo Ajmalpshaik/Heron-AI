@@ -28,6 +28,8 @@ WHAT IT PROVES
   9. AND A WINDOW THAT CANNOT HOLD A DAY IS REFUSED rather than emptying a
      full trail - because the message check 7 proves is right for an empty
      trail is a LIE about a full one, and `--days -7` used to reach it.
+  4b. EVERY code the add-in can send is in one of the three lists, and a new
+     one that is in none is found here rather than in a modeller's report.
  10. The median of two runs is between them, not the slower one. The same
      rule as a missing duration never being averaged in as zero.
 
@@ -36,8 +38,10 @@ trail contains; whether the thing most worth building is the thing that failed
 most often is a judgement, and no test here makes it.
 """
 
+import importlib.util
 import io
 import os
+import re
 import sys
 import shutil
 import tempfile
@@ -50,6 +54,29 @@ sys.path.insert(0, os.path.join(ROOT, "brain"))
 import heron_gaps as GAPS                                     # noqa: E402
 
 FAILURES = []
+
+
+def codes_sent(base):
+    """Every code the C# under `base` can write on an audit line: a Json.Error's,
+    and a refusal the dispatcher records for a request Revit never ran."""
+    spec = importlib.util.spec_from_file_location(
+        "failure_suite", os.path.join(ROOT, "tests", "test_failure_analysis.py"))
+    suite = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(suite)
+    sent = set(suite.codes_in(base))
+    for folder, _, names in os.walk(base):
+        if suite.build_output(folder, base):
+            continue
+        for name in names:
+            if name.endswith(".cs"):
+                with io.open(os.path.join(folder, name), encoding="utf-8", errors="replace") as handle:
+                    sent.update(re.findall(r'RecordRefusal\([^;{]*?"([a-z_]+)"\s*\)', handle.read()))
+    return sent
+
+
+def nowhere(codes):
+    """The codes in none of the report's lists."""
+    return sorted(set(codes) - set(GAPS.CORRECT_REFUSALS) - set(GAPS.DEFECTS) - set(GAPS.UNSURE))
 
 
 def check(condition, what):
@@ -154,6 +181,23 @@ def main():
               and "it was not Revit refusing the change" in told.getvalue(),
               "and the report says each in its own words")
 
+        # ISSUE #2266: AND A TOOL'S OWN REFUSAL CARRIES A CRASH'S CODE.
+        trail(workspace, [
+            line % (0, "fragment_threw", u',"refusedBy":"tool"'),
+            line % (1, "fragment_threw", u""),
+            line % (2, "fragment_threw", u',"refusedBy":"a word from later"'),
+        ])
+        found = GAPS.analyse(GAPS.read(workspace)[0])
+        tool = getattr(GAPS, "BY_TOOL", "-")
+        check(found["refusals"].get(tool) == 1 and tool not in found["defects"],
+              "a tool that said no in its own words is a correct refusal")
+        check(found["defects"].get("fragment_threw") == 2 and found["recent"]["defects"] == 2,
+              "and one that crashed is still a fault, as is one whose line does not say")
+        told = io.StringIO()
+        GAPS.report(found, [], out=told)
+        check("the tool itself said no" in told.getvalue() and "ran and crashed" in told.getvalue(),
+              "and the report says each in its own words")
+
         print()
         print("4. An unknown error code is surfaced, not assumed harmless")
         trail(workspace, [
@@ -166,6 +210,32 @@ def main():
               "an unclassified failure is reported as unclassified")
         check(not found["defects"] and not found["refusals"],
               "and is not quietly filed under either")
+
+        print()
+        print("4b. Every code the add-in can send is in one list, and only one")
+        sent = codes_sent(os.path.join(ROOT, "revit"))
+        check(len(sent) > 100 and "fragment_threw" in sent and "revit_busy" in sent,
+              "the codes are read out of the C# - %d of them" % len(sent))
+        unsorted = nowhere(sent)
+        check(not unsorted, "none is left for nobody to have looked at%s"
+              % ("" if not unsorted else " - " + ", ".join(unsorted)))
+        lists = (GAPS.CORRECT_REFUSALS, GAPS.DEFECTS, GAPS.UNSURE)
+        twice = sorted(code for code in set().union(*lists) if sum(code in one for one in lists) > 1)
+        check(not twice, "none is in two lists%s" % ("" if not twice else " - " + ", ".join(twice)))
+        for code in ("chain_empty", "chain_mismatch", "chain_inputs_differ", "no_such_view",
+                     "ambiguous_view", "no_such_elements", "bad_side"):
+            check(code in GAPS.CORRECT_REFUSALS, "%s is a refusal, not a gap" % code)
+
+        # AND THE NEXT ONE IS FOUND, or the check above passes for ever.
+        planted = os.path.join(workspace, "revit", "Heron.Revit.Addin")
+        os.makedirs(planted)
+        with io.open(os.path.join(planted, "New.cs"), "w", encoding="utf-8") as handle:
+            handle.write(u'return Json.Error("a_new_refusal", "No.");\n'
+                         u'RecordRefusal(id, request, "a_new_reason");\n'
+                         u'return Json.Error(\n    "revit_busy", "Busy.");\n')
+        check(nowhere(codes_sent(os.path.join(workspace, "revit"))) == ["a_new_reason", "a_new_refusal"],
+              "a code the add-in can send and nothing sorts is found, whichever way it is sent")
+        shutil.rmtree(os.path.join(workspace, "revit"))
 
         print()
         print("5. A fragment is attributed; nameless runs are counted apart")

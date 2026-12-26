@@ -72,6 +72,9 @@
     <!-- Row 5b-2352: which imports a script gets, asked of the assembly. -->
     <Compile Include="..\..\revit\Heron.Revit.Addin\HeronNamespaces.cs"
              Link="HeronNamespaces.cs" />
+    <!-- Issue #2266: the guard marks a tool's own refusal, this reads it. -->
+    <Compile Include="..\..\revit\Heron.Revit.Addin\HeronToolRefusal.cs"
+             Link="HeronToolRefusal.cs" />
     <Compile Include="..\..\revit\Heron.Revit.Addin\HeronScriptEngine.cs"
              Link="HeronScriptEngine.cs" />
   </ItemGroup>

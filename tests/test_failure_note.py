@@ -478,6 +478,16 @@ def wiring():
                         r'&& !Json\.HasKey\(response, "refuserUnknown"\) \? "nobody" : null', told) is not None,
           "a fault in Heron never does, and the audit line carries the difference - 'nobody' for it, "
           "so it is told from a line written before there was a field")
+    # ISSUE #2266: THE TOOL'S OWN REFUSAL, beside a crash's code.
+    ran = body_of(whole, "private static string RunScript(") or ""
+    check(re.search(r"var refused = HeronToolRefusal\.Words\(failure\);\s*if \(refused != null\)\s*"
+                    r'return Json\.Error\("fragment_threw", [^;]* refused: " \+ refused, RefusedByTool\);', ran)
+          is not None and ran.rfind('threw while running: ') > ran.find("RefusedByTool)")
+          and whole.count("RefusedByTool)") == 1,
+          "a tool's own refusal is told in its own words, and everything else still threw while running")
+    check('Json.HasKey(response, "refusedByTool") ? "tool"' in told
+          and 'if (Json.HasKey(response, "refusedByTool")) return "The tool refused - see the chat";' in told,
+          "and the audit line and Revit's own banner tell it from a crash as well")
     check(re.search(r"listed\.Add\(\s*HeronFailureNote\.Listed\(\s*one\s*\)\s*\)", verdict) is not None
           and "Json.Num(\"elements\"" not in (body_of(raw or "", "string WithVerdict(") or ""),
           "the reply's warningsDismissed entries are written by HeronFailureNote.Listed, "

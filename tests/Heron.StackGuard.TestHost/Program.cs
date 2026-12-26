@@ -49,6 +49,12 @@ namespace Heron.StackGuard.TestHost
             "global::System.Runtime.CompilerServices.RuntimeHelpers.EnsureSufficientExecutionStack();";
         private const string ClockStatement = "global::Heron.Revit.Addin.HeronRunClock.Check();";
 
+        // What it puts after a tool's own refusal (issue #2266), so the token
+        // comparison can take that out too. Built from HeronToolRefusal.Key:
+        // a guard writing any other key fails here and in Refusals().
+        private static readonly string RefusalMark =
+            "{ Data = { [\"" + HeronToolRefusal.Key + "\"] = true } }";
+
         private static int _checks;
         private static readonly List<string> Failures = new List<string>();
 
@@ -212,6 +218,9 @@ namespace Heron.StackGuard.TestHost
                   + "checked nothing. Check the shapes Loops() reads.");
 
             RunClock();
+            Console.WriteLine();
+
+            Refusals(sources);
             Console.WriteLine();
 
             References();
@@ -452,7 +461,7 @@ namespace Heron.StackGuard.TestHost
 
         private static ScriptOptions Referencing(Assembly[] references)
         {
-            return (ScriptOptions)HeronScriptEngine.Options(references, new[] { "System" });
+            return (ScriptOptions)HeronScriptEngine.Options(references, new[] { "System", "System.Linq" });
         }
 
         // ------------------------------------------------------------------
@@ -534,6 +543,136 @@ namespace Heron.StackGuard.TestHost
                   "imported all the same, the missing part fails that ordinary tool - got "
                   + string.Join(" | ", broken));
             Console.WriteLine("  " + Outcome(broken) + "  the same tool, with a part imported that is not there");
+        }
+
+        // ------------------------------------------------------------------
+        // A tool's own refusal, told from a fault (issue #2266). Each script
+        // is guarded, compiled and run by the engine the add-in uses, and
+        // what it throws is asked of HeronToolRefusal, as RunScript asks it.
+        // ------------------------------------------------------------------
+
+        private static void Refusals(List<string> sources)
+        {
+            Console.WriteLine("A tool's own refusal, told from a fault");
+
+            const string own = "\"600 mm is too far.\"";
+            Refuses("a plain refusal", "throw new InvalidOperationException(" + own + ");");
+            Refuses("one written with the type's full name",
+                    "throw new global::System.InvalidOperationException(" + own + ");");
+            Refuses("one inside a lambda, a loop and an if",
+                    "Action<int> check = mm => { foreach (var x in new[] { mm }) if (x > 10) "
+                    + "throw new InvalidOperationException(" + own + "); }; check(600);");
+            Refuses("one written after ??",
+                    "string name = null; var used = name ?? throw new InvalidOperationException(" + own + ");");
+            Refuses("one the tool lets through its own catch",
+                    "try { throw new InvalidOperationException(" + own + "); } "
+                    + "catch (InvalidOperationException) { throw; }");
+            Refuses("one in a tool that catches something else, somewhere else",
+                    "var skipped = 0; try { int.Parse(\"x\"); } catch (Exception) { skipped++; } "
+                    + "throw new InvalidOperationException(" + own + ");");
+
+            // .NET'S OWN, of the same type and of others.
+            Faults("First() of an empty list, which .NET throws as InvalidOperationException",
+                   "var one = new int[0].First();");
+            Faults("a list changed while it is read, the same type again",
+                   "var all = new System.Collections.Generic.List<int> { 1, 2 }; foreach (var x in all) all.Add(x);");
+            Faults("the same, let through by the tool's own catch",
+                   "try { new int[0].First(); } catch (InvalidOperationException) { throw; }");
+            Faults("the same, thrown again by name",
+                   "try { new int[0].First(); } catch (Exception ex) { throw ex; }");
+            Faults("a null reference", "string s = null; var n = s.Length;");
+            Faults("another type the tool throws", "throw new ArgumentException(" + own + ");");
+            Faults("one with no words", "throw new InvalidOperationException(\" \");");
+
+            // A CRASH THE TOOL CAUGHT AND THREW ITS OWN SENTENCE OVER.
+            const string crash = "string s = null; ";
+            Faults("a null reference put in the tool's own words inside its catch", crash
+                   + "try { var n = s.Length; } catch (Exception ex) { "
+                   + "throw new InvalidOperationException(\"Revit refused it: \" + ex.Message); }");
+            Faults("the same, with nothing of it in the words", crash
+                   + "try { var n = s.Length; } catch (Exception) { throw new InvalidOperationException(" + own + "); }");
+            Faults("the same, wrapped with the crash inside", crash
+                   + "try { var n = s.Length; } catch (Exception ex) { throw new InvalidOperationException(" + own + ", ex); }");
+            Faults("its message kept, passed on and thrown later", crash
+                   + "string why = null; try { var n = s.Length; } catch (Exception ex) { why = ex.Message; } "
+                   + "var said = \"It failed: \" + why; throw new InvalidOperationException(said);");
+            Faults("its message put in a list", crash
+                   + "var all = new System.Collections.Generic.List<string>(); "
+                   + "try { var n = s.Length; } catch (Exception ex) { all.Add(ex.Message); } "
+                   + "throw new InvalidOperationException(string.Join(\", \", all));");
+            Faults("a flag the catch set, asked further down", crash
+                   + "var broke = false; try { var n = s.Length; } catch (Exception) { broke = true; } "
+                   + "if (broke) throw new InvalidOperationException(" + own + ");");
+            Faults("a helper the catch calls", crash
+                   + "Action stop = () => { throw new InvalidOperationException(" + own + "); }; "
+                   + "try { var n = s.Length; } catch (Exception) { stop(); }");
+            Faults("a helper of that helper", crash
+                   + "Action stop = () => { throw new InvalidOperationException(" + own + "); }; "
+                   + "Action tidy = () => { stop(); }; "
+                   + "try { var n = s.Length; } catch (Exception) { tidy(); }");
+            Faults("a helper handed the crash", crash
+                   + "string kept = null; Action<string> note = m => { kept = m; }; "
+                   + "try { var n = s.Length; } catch (Exception ex) { note(ex.Message); } "
+                   + "throw new InvalidOperationException(kept);");
+
+            // UNGUARDED, IT IS A FAULT: what the guard could not rewrite is
+            // never called a refusal.
+            string words;
+            Check(Thrown("throw new InvalidOperationException(" + own + ");", false, out words) && words == null,
+                  "a refusal the guard never saw reads as a fault");
+
+            // AND IN THE LIBRARY, or all of the above proved a rule no tool meets.
+            var options = new CSharpParseOptions(kind: SourceCodeKind.Script);
+            int marked = 0, thrown = 0, tools = 0;
+            foreach (var path in sources)
+            {
+                var source = File.ReadAllText(path);
+                thrown += CSharpSyntaxTree.ParseText(source, options).GetRoot().DescendantNodes()
+                    .OfType<ObjectCreationExpressionSyntax>()
+                    .Count(n => n.Type.ToString() == "InvalidOperationException");
+                var here = Regex.Matches(HeronStackGuard.Apply(source), Regex.Escape(RefusalMark)).Count;
+                marked += here;
+                if (here > 0) tools++;
+            }
+            Check(marked > 0 && marked <= thrown,
+                  "the library's own refusals are marked - " + marked + " of " + thrown);
+            Console.WriteLine("  " + marked + " of the library's " + thrown + " throws are marked as refusals, in "
+                              + tools + " tools; the rest stay faults");
+        }
+
+        private static void Refuses(string what, string code)
+        {
+            string words;
+            var threw = Thrown(code, true, out words);
+            Check(threw && words == "600 mm is too far.",
+                  what + " reads as the tool's own refusal, in its own words - "
+                  + (!threw ? "nothing was thrown" : words ?? "it read as a fault"));
+        }
+
+        private static void Faults(string what, string code)
+        {
+            string words;
+            var threw = Thrown(code, true, out words);
+            Check(threw && words == null,
+                  what + " stays a fault - " + (!threw ? "nothing was thrown" : "it read as a refusal: " + words));
+        }
+
+        /// <summary>Whether the script threw, and the words HeronToolRefusal reads off it.</summary>
+        private static bool Thrown(string code, bool guarded, out string words)
+        {
+            words = null;
+            var errors = new List<string>();
+            var script = HeronScriptEngine.Compile(guarded ? HeronStackGuard.Apply(code) : code, Referencing(
+                HeronFragmentReferences.With()), typeof(StandInGlobals), errors);
+            Check(script != null, "the script compiles: " + code + " - " + string.Join(" | ", errors));
+            if (script == null) return false;
+            try { HeronScriptEngine.Run(script, new StandInGlobals()); }
+            catch (Exception failure)
+            {
+                words = HeronToolRefusal.Words(failure);
+                return true;
+            }
+            return false;
         }
 
         private static List<string> CompiledWith(string code, Assembly[] references, string[] imports)
@@ -850,6 +989,7 @@ namespace Heron.StackGuard.TestHost
             {
                 TokenList(GuardStatement, options),
                 TokenList(ClockStatement, options),
+                TokenList(RefusalMark, options),
             };
 
             var kept = new List<string>();

@@ -1146,6 +1146,18 @@ namespace Heron.RollbackWitness.TestHost
                   "a refusal stays the same refusal");
             Check(Json.ReadString(told, "message") == Json.ReadString(threw, "message") + " " + loss,
                   "and its message ends with the sentence, quotes, line break and path intact");
+            // ISSUE #2266: A REFUSAL WITH A FIELD BESIDE ITS CODE IS ONE TOO - its
+            // sentence is what the chat prints, and nothing prints `rollbackNote`
+            // of a refusal, so a loss said there was said to nobody.
+            var refused = Json.Error("fragment_threw", "'create-walls' refused: 600 mm is \"too far\".",
+                                     Json.Bool("refusedByTool", true), Json.Num("rows", 2));
+            told = HeronRollbackWitness.Told(refused, loss);
+            Check(Json.ReadString(told, "message") == Json.ReadString(refused, "message") + " " + loss
+                  && !Json.HasKey(told, "rollbackNote"),
+                  "a tool's own refusal carries the sentence in its message too");
+            Check(told.EndsWith(", \"refusedByTool\": true, \"rows\": 2}", StringComparison.Ordinal)
+                  && Json.ReadLong(told, "rows") == 2,
+                  "and keeps its fields, once each: " + told);
             var odd = Json.Ok(Json.Str("ran", "create-walls"), Json.Num("created", 2));
             told = HeronRollbackWitness.Told(odd, loss);
             Check(Json.ReadString(told, "rollbackNote") == loss && Json.ReadString(told, "ran") == "create-walls"
