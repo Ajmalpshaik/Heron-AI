@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-EXP-018
 heron-step: 14
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,9 +9,14 @@ semantic-identity: "every file this model needs, and whether Revit can find it r
 kind: action
 domain: revit.document
 capability: REPORT_EXTERNAL_REFERENCES
-version: 1
+version: 2
 source: OFFICIAL
 risk: READ
+
+# VERSION 2 (2026-12-26) - A LINK OR IMPORT REVIT WOULD NOT READ IS NAMED. It
+# was passed over in silence, and a list that failed whole read as a model
+# with no external files at all. `notRead` names each. FRAGMENT-ISSUES row
+# 5b-2340, issue #2122.
 
 purpose: >
   Every file this model depends on in one list - Revit links, CAD links and
@@ -86,6 +91,18 @@ contract:
       # anybody has to go looking for a file.
       role: result
       type: IList<ElementId>
+    - name: notRead
+      # Every link, import or file Revit would not read, whole or in part, by id
+      # and name with its own words - and the whole list, when that failed. While
+      # this holds anything, an empty `unresolved` is not "nothing is broken".
+      role: accounting
+      type: IList<string>
+
+proof-held: >
+  the proof below is version 1's and is kept as the record. Version 2 moved the
+  C#: a link or import Revit would not read is named in `notRead`. It is DRAFT
+  until version 1's cases are run again in Revit on version 2 - FRAGMENT-ISSUES
+  row 5b-2340, issue #2122 (D-30).
 
 proof:
   date: '2026-09-13'
