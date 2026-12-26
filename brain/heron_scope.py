@@ -60,6 +60,8 @@ import hashlib
 import pathlib
 import sqlite3
 import datetime
+import threading
+import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "brain"))
@@ -120,6 +122,57 @@ SCHEMA_VERSION = 1
 # Any statement that could reach a second database file. Checked as words, so
 # a fragment whose text happens to contain "detach" in prose is not caught.
 FORBIDDEN = re.compile(r"\b(attach|detach)\b", re.IGNORECASE)
+
+
+# A statement that writes - the only kind that waits for another writer. This
+# store is not a WAL one, so a read goes on beside a write until it is saved.
+_WRITES = re.compile(r"\s*(?:insert|replace|update|delete|begin\s+immediate)\b", re.IGNORECASE)
+_DELETES = re.compile(r"\s*delete\s+from\s+(\w+)(\s+where\b.*)?\s*$", re.IGNORECASE | re.DOTALL)
+
+#: How long one program waits for another to finish writing, in all, and how
+#: long before it says that it is waiting. The whole minute is kept: it is what
+#: protects a write (tests/test_scope_store.py, two chats building together).
+WAIT_FOR_A_WRITER_S = 60
+SAY_AFTER_S = 3
+
+#: Who is told about a wait, a thread at a time: each tool call has its own.
+_TELL = threading.local()
+
+
+def tell_waits(say):
+    """Hand every wait for another writer, on this thread, to `say(seconds)` -
+    None stops it. Returns who was told before, to put back.
+
+    A lookup waited up to a minute and said nothing (issue #2181): 26 seconds
+    of silence looks like Heron hanging, and the reason is one sentence."""
+    before = getattr(_TELL, "say", None)
+    _TELL.say = say
+    return before
+
+
+def _tell(seconds):
+    say = getattr(_TELL, "say", None)
+    if say is None:
+        return
+    try:
+        say(seconds)
+    except Exception:                          # noqa: BLE001 - a note is never the answer
+        pass
+
+
+class _NothingDeleted(object):
+    """What a DELETE that matched no row answers, without the write lock."""
+
+    rowcount = 0
+
+    def fetchone(self):
+        return None
+
+    def fetchall(self):
+        return []
+
+    def __iter__(self):
+        return iter(())
 
 
 class CrossScopeRefused(Exception):
@@ -372,14 +425,21 @@ class Store(object):
         # waits for the first. SQLite's own wait is 5 seconds; on a busy PC a
         # build takes longer, and the second chat was told Heron could not
         # open what it knows (seen 2026-12-22, tests/test_scope_store.py).
-        self.db = sqlite3.connect(self.path, timeout=60)
+        self.db = sqlite3.connect(self.path, timeout=WAIT_FOR_A_WRITER_S)
         self.db.row_factory = sqlite3.Row
         # THE WALL, under the sentence. execute() refuses ATTACH by name so a
         # person reads why; but `db` is public and the DDL sites use it
         # directly, so the engine refuses too - every route, every statement
         # (row 5b-108).
         self.db.set_authorizer(_no_second_file)
-        self._create()
+        # ANOTHER PROGRAM SAVING WHAT IT WROTE stops readers too, for as long as
+        # that takes. Met here, by a read, so it is waited for out loud.
+        try:
+            self._waited_for("SELECT 1 FROM sqlite_master LIMIT 1").fetchone()
+            self._create()
+        except BaseException:
+            self.db.close()
+            raise
 
     # -- the guard ----------------------------------------------------------
 
@@ -399,7 +459,49 @@ class Store(object):
                 "Rule 5 exists to make impossible. Open a second Store instead, "
                 "where the crossing is visible and can be logged."
                 % self.scope)
-        return self.db.execute(sql, args)
+        if self.db.in_transaction or not _WRITES.match(sql):
+            return self.db.execute(sql, args)
+        # A DELETE THAT FINDS NOTHING NEEDS NO LOCK. Asked first, by reading:
+        # the vector index forgets the vectors of vanished clauses at every
+        # open, there are almost never any, and that one line made EVERY
+        # lookup wait for whoever was writing (issue #2181, 2026-12-26).
+        found = _DELETES.match(sql)
+        if found and self.db.execute("SELECT 1 FROM %s%s LIMIT 1" % (
+                found.group(1), found.group(2) or ""), args).fetchone() is None:
+            return _NothingDeleted()
+        return self._waited_for(sql, args)
+
+    def _waited_for(self, sql, args=()):
+        """The first statement another program can hold up, waited for out loud.
+
+        In turns, because SQLite says nothing while it waits: a short one,
+        then longer ones up to the same minute as ever, telling after each.
+        A refusal that comes back at once is not a wait - another connection
+        cannot finish until this one lets go - so it is not tried again."""
+        began = time.monotonic()
+        turn = SAY_AFTER_S
+        try:
+            while True:
+                self.db.execute("PRAGMA busy_timeout = %d" % int(turn * 1000))
+                asked = time.monotonic()
+                try:
+                    return self.db.execute(sql, args)
+                except sqlite3.OperationalError as why:
+                    if "locked" not in str(why):
+                        raise
+                    now = time.monotonic()
+                    left = WAIT_FOR_A_WRITER_S - (now - began)
+                    if now - asked < turn / 2.0:
+                        raise
+                    if left <= 0.05:
+                        raise sqlite3.OperationalError(
+                            "database is locked - another Heron chat, or another program on this "
+                            "PC, was still writing to what Heron knows after %d seconds. Nothing "
+                            "is wrong with the model: ask again in a minute" % round(now - began)) from why
+                    _tell(now - began)
+                    turn = min(5.0, left)
+        finally:
+            self.db.execute("PRAGMA busy_timeout = %d" % (WAIT_FOR_A_WRITER_S * 1000))
 
     def _create(self):
         # The store carries a COPY of what the files say, so it can be searched.

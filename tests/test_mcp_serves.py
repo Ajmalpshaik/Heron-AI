@@ -918,6 +918,32 @@ def exercise_waiting(module):
               "a Context with no request behind it carries no progressToken, so no callback")
 
 
+def exercise_store_wait(module):
+    """Issue #2181: a lookup held up by another program's writing says so."""
+    print()
+    print("  a lookup that waits for another program's writing says so (#2181)")
+    says = getattr(module, "_says_store_wait", None)
+    check(says is not None, "the lookup tools are wrapped to say it")
+    if says is None:
+        return
+    store = module.brain._brain()[0]
+
+    def slow(ctx=None):
+        store._tell(3.2)
+        store._tell(8.4)
+        return "the answer"
+
+    said = says(slow)()
+    check(said.startswith("the answer") and "another Heron chat" in said and "over 8 s" in said
+          and "nothing to do with Revit" in said, "the line under the answer: %r" % said[-150:])
+    check(says(lambda ctx=None: "the answer")() == "the answer", "and no such line when nothing waited")
+    check(getattr(store._TELL, "say", None) is None, "nobody is told once the call has ended")
+    manager = getattr(module.server, "_tool_manager", None)
+    for name in ("heron_lookup", "heron_resolve", "heron_capabilities"):
+        tool = manager.get_tool(name) if manager is not None else None
+        check(getattr(tool, "context_kwarg", None) == "ctx", "%s is handed the SDK's Context" % name)
+
+
 def shared(module):
     """
     The module that holds what every file of the server shares - the server
@@ -5456,6 +5482,7 @@ def main():
 
         asyncio.run(exercise(server))
         exercise_waiting(server_module)
+        exercise_store_wait(server_module)
         exercise_no_proof_words(server_module)
         exercise_held_words(server_module)
         exercise_words_on_this_card(server_module)

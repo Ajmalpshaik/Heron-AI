@@ -115,6 +115,7 @@ over a same-named directory, verified rather than assumed. Do not "fix" this by
 renaming the folder.
 """
 
+import functools
 import io
 import os
 import re
@@ -270,6 +271,43 @@ WAITING_ON_REVIT = ("Waiting for Revit - %d s so far. The modeller may be "
 # known before it starts, so it is said as one.
 WAITING_FOR_CLICK = ("Waiting for you to click in Revit - %d s so far. Revit's "
                      "status bar says what to click; Esc cancels.")
+
+
+# WHAT A LOOKUP IS TOLD WHILE ANOTHER PROGRAM WRITES TO HERON'S STORE (issue
+# #2181). Nothing of it is Revit's, and saying so stops a modeller looking there.
+WAITING_ON_STORE = ("Waiting for another Heron chat, or another program on this PC, to finish "
+                    "writing to what Heron knows - %d s so far. Revit is not involved.")
+
+
+def _says_store_wait(tool):
+    """A lookup that says when it waited for another program to finish writing:
+    a note while it waits, where the host takes one, and a line under the answer."""
+    @functools.wraps(tool)
+    def said(*args, **kwargs):
+        waited = []
+        ctx = kwargs.get("ctx")
+
+        def note(seconds):
+            waited.append(seconds)
+            if _progress_token(ctx) is not None:
+                anyio.from_thread.run(ctx.report_progress, round(seconds, 1), None,
+                                      WAITING_ON_STORE % seconds)
+
+        try:
+            store = brain._brain()[0]
+        except brain.BrainUnavailable:
+            return tool(*args, **kwargs)       # which says it in its own words
+        before = store.tell_waits(note)
+        try:
+            answer = tool(*args, **kwargs)
+        finally:
+            store.tell_waits(before)
+        if waited:
+            answer += ("\n\n  This took longer because another Heron chat, or another program on "
+                       "this PC, was writing to what Heron knows - over %d s of waiting, "
+                       "and nothing to do with Revit." % waited[-1])
+        return answer
+    return said
 
 
 def _progress_token(ctx):
@@ -5743,7 +5781,8 @@ def _revit_version():
 
 
 @server.tool()
-def heron_capabilities() -> str:
+@_says_store_wait
+def heron_capabilities(ctx: _Context = None) -> str:
     """
     List what Heron knows how to do - the jobs it can be asked for, what each
     one needs, and which of those needs nothing provides yet.
@@ -6417,7 +6456,8 @@ def _held_words(held):
 
 
 @server.tool()
-def heron_resolve(capability: str) -> str:
+@_says_store_wait
+def heron_resolve(capability: str, ctx: _Context = None) -> str:
     """
     Ask who can do one named capability - and WHAT TO TYPE to run it.
 
@@ -6644,7 +6684,8 @@ def _how_close(found):
 
 
 @server.tool()
-def heron_lookup(request: str, question: bool = False) -> str:
+@_says_store_wait
+def heron_lookup(request: str, question: bool = False, ctx: _Context = None) -> str:
     """
     Which capability serves a request in the user's words, cleaned as
     revit_read says. Answers with it and the values it needs typed, for

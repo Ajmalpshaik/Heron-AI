@@ -61,6 +61,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -1501,6 +1502,87 @@ def folders_made_together(S):
         shutil.rmtree(home, ignore_errors=True)
 
 
+def waiting_for_a_writer(S):
+    """Issue #2181: a lookup that has nothing to write is not held up by a
+    program that is writing, and one that must wait says so and keeps the
+    whole minute. The waits are made short here; the minute is read off."""
+    print()
+    print("11b. Another program is writing: read past it, or say what is waited for (#2181)")
+    path = S.scope_path(S.GLOBAL, None)
+    S.open_scope(S.GLOBAL).close()
+    writer = sqlite3.connect(path, timeout=1, isolation_level=None)
+    said, kept = [], (S.WAIT_FOR_A_WRITER_S, S.SAY_AFTER_S)
+    check(kept[0] == 60, "a wait is still a whole minute (%s s)" % kept[0])
+    before = S.tell_waits(said.append)
+    store = None
+    try:
+        S.WAIT_FOR_A_WRITER_S, S.SAY_AFTER_S = 1.2, 0.2
+        store = S.open_scope(S.GLOBAL)
+        ids = store.count()
+        writer.execute("BEGIN IMMEDIATE")
+        gone = store.execute("DELETE FROM fragments WHERE id = ?", ("FRG-NONE-000",))
+        check(gone.rowcount == 0 and gone.fetchall() == [] and not said,
+              "a DELETE that finds nothing answers at once, 0 gone and no wait")
+        began = time.monotonic()
+        try:
+            store.execute("INSERT OR REPLACE INTO meta (key, value) VALUES ('t', '1')")
+            why = "written"
+        except sqlite3.OperationalError as exc:
+            why = str(exc)
+        took = time.monotonic() - began
+        check(why.startswith("database is locked - another Heron chat"),
+              "a write that never gets its turn says who had it: %s" % why[:90])
+        check(1.0 < took < 5 and said and said == sorted(said),
+              "it waited its whole time (%.1f s) and said so meanwhile, %d time(s)" % (took, len(said)))
+        store.db.rollback()
+        del said[:]
+        release = threading.Event()
+
+        def finishes():
+            time.sleep(0.6)
+            release.set()
+
+        threading.Thread(target=finishes).start()
+
+        # The writer's connection belongs to this thread, so it lets go from
+        # inside the note - after half a second of being waited for.
+        def note(seconds):
+            said.append(seconds)
+            if release.wait(2) and writer.in_transaction:
+                writer.execute("COMMIT")
+
+        S.tell_waits(note)
+        store.execute("INSERT OR REPLACE INTO meta (key, value) VALUES ('t', '2')")
+        store.db.commit()
+        got = store.execute("SELECT value FROM meta WHERE key = 't'").fetchone()[0]
+        check(got == "2" and len(said) == 1, "and once the other is done it is written, once: %s" % got)
+        left = store.db.execute("PRAGMA busy_timeout").fetchone()[0]
+        check(left == 1200, "and every later statement waits the whole time again (%d ms)" % left)
+        store.execute("DELETE FROM meta WHERE key = 't'")
+        store.db.commit()
+        check(store.count() == ids, "nothing else moved (%d rows)" % ids)
+        store.close()
+        writer.execute("BEGIN EXCLUSIVE")
+        del said[:]
+        S.tell_waits(said.append)
+        try:
+            S.open_scope(S.GLOBAL).close()
+            why = "opened"
+        except sqlite3.OperationalError as exc:
+            why = str(exc)
+        check(said and "another Heron chat" in why,
+              "a store being saved this moment holds up a reader, and that is said too: %s" % why[:70])
+        writer.execute("ROLLBACK")
+    finally:
+        S.tell_waits(before)
+        S.WAIT_FOR_A_WRITER_S, S.SAY_AFTER_S = kept
+        if store is not None:
+            store.close()
+        if writer.in_transaction:
+            writer.execute("ROLLBACK")
+        writer.close()
+
+
 def plugin_versions(S, F):
     """Section 12 (row 5b-2082, D-223). Claude Code puts each version of the
     Heron plugin in a folder of its own, named for the version, beside the
@@ -1889,6 +1971,7 @@ def main():
         one_key_one_store(S, home)
         files_beside_a_store(S)
         folders_made_together(S)
+        waiting_for_a_writer(S)
         plugin_versions(S, F)
 
     finally:
