@@ -99,7 +99,7 @@ purpose: |
   2. Bring the services forward - whole categories, or the selection the
      modeller handed in ("bring THESE ducts forward" is a real request, and
      it is not the same shape as "grey all architecture").
-     -> HIGHLIGHT_VS_REST (PROVEN), with the elements handed in: it greys
+     -> HIGHLIGHT_VS_REST (DRAFT), with the elements handed in: it greys
         everything else in the view and gives them a colour of their own.
         Insulation and lining travel with their host, both ways.
      -> OVERRIDE_GRAPHICS_IN_VIEW (PROVEN), for a selection given its own
@@ -107,7 +107,7 @@ purpose: |
 
   STAGE 3 - REBAR OFF
   3. Switch the rebar category off in the view.
-     -> SET_CATEGORY_VISIBILITY (PROVEN), with the view, Structural Rebar
+     -> SET_CATEGORY_VISIBILITY (DRAFT), with the view, Structural Rebar
         and visible=false. Not an override on elements - the CATEGORY is
         switched off in the view, which is why overriding graphics could
         never have done it.

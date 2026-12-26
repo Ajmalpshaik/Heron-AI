@@ -87,7 +87,7 @@ purpose: |
 
   STAGE 1 - THE CAMERA
   1. A good picture starts with where the eye stands.
-     -> FRAME_ELEMENTS_IN_CAMERA (PROVEN) sets the whole camera in one call
+     -> FRAME_ELEMENTS_IN_CAMERA (DRAFT) sets the whole camera in one call
         from a named SHOT on the selection - the building's walls, a room, a
         unit - and each shot's starting values are on its card (version 3,
         D-33). Pick the shot from the modeller's words, and pass only what

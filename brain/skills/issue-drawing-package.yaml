@@ -118,7 +118,7 @@ purpose: |
        is handed in and replaceWith names the new.
      * A sheet in `cloudDriven` still prints a revision because a cloud holds
        it there. Only when the modeller says those clouds move:
-       -> LIST_REVISION_CLOUDS (PROVEN) for that sheet and that revision,
+       -> LIST_REVISION_CLOUDS (DRAFT) for that sheet and that revision,
           then
        -> EDIT_REVISION_CLOUDS (PROVEN) with action reassign, expect_from
           naming that find. Its delete is a delete: the modeller's yes for

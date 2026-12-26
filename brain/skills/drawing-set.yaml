@@ -124,7 +124,7 @@ purpose: |
         level ("Fine").
   3. A PLAN FOR A LEVEL THAT HAS NONE - a level made through the API comes
      with none.
-     -> CREATE_PLAN_VIEW (PROVEN), through revit_change; or View > Plan Views
+     -> CREATE_PLAN_VIEW (DRAFT), through revit_change; or View > Plan Views
         by hand, then step 2 on that plan alone, so it matches the others.
   4. THE CROP, one plan and one elevation at a time.
      -> SELECT_IN_REGION (PROVEN) with categories=Walls over the box that
