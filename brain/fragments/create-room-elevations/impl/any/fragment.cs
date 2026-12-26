@@ -145,8 +145,16 @@ else
 
     if (created_marker != null)
     {
-        var maximum = created_marker.MaximumViewCount;
+        // Every call to Revit from here to the end of `making` is in a try, so
+        // it is always closed.
         var wanted = slotCount;
+        var maximum = slotCount;
+        try { maximum = created_marker.MaximumViewCount; }
+        catch (Exception ex)
+        {
+            refused.Add(string.Format("the marker would not say how many views it holds - {0}", ex.Message));
+            wanted = 0;
+        }
         if (wanted > maximum)
         {
             refused.Add(string.Format("{0} elevations asked for; this marker holds {1}. Making {1}. The marker "
@@ -157,13 +165,13 @@ else
 
         for (var index = 0; index < wanted; index++)
         {
-            if (!created_marker.IsAvailableIndex(index))
-            {
-                refused.Add(string.Format("slot {0} is already taken", index));
-                continue;
-            }
             try
             {
+                if (!created_marker.IsAvailableIndex(index))
+                {
+                    refused.Add(string.Format("slot {0} is already taken", index));
+                    continue;
+                }
                 var view = created_marker.CreateElevation(doc, planView.Id, index);
                 if (view != null) created.Add(view);
             }
