@@ -614,10 +614,12 @@ def on_undo_list(reply, sent_out=False):
     if reply.get("undoState") == "onTop":
         return True
     changes = reply.get("changes")
-    if sent_out or not isinstance(changes, dict) or changes.get("witnessed") is not True:
+    if sent_out or not isinstance(changes, dict):
         return False
+    # AS heron_server_core.kept_nothing READS IT: a report Heron could not read
+    # all of has no total to go by, and an event in it is a committed change.
     try:
-        return float(changes.get("total") or 0) > 0
+        return float(changes.get("total" if changes.get("witnessed") is True else "events") or 0) > 0
     except (TypeError, ValueError):
         return False
 
