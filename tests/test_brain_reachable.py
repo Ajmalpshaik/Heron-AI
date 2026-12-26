@@ -96,6 +96,29 @@ def add_provider(store, fid, capability, status="DRAFT", risk="READ",
     store.db.commit()
 
 
+def walked_once_a_folder():
+    """Take the disk fingerprint of a cards folder once in this run.
+
+    WHERE THIS SUITE'S TIME WENT (issue #2206, measured 2026-12-26): 160 of 254
+    seconds under the profiler. heron_search.disk_status() asks every card's
+    modified time again for each capability resolved - 1,796 times here, over
+    every card - to see whether a card changed since. This suite writes to its
+    own store and never to a card, so each answer after the first is the same
+    one, and no check below asks about that walk. A suite that edits a card
+    must not use this."""
+    import heron_fragment as FRAG
+    import heron_search as SEARCH
+    walk, taken = SEARCH._disk_signature, {}
+
+    def once(root=None):
+        folder = root or FRAG.FRAGMENTS_DIR
+        if folder not in taken:
+            taken[folder] = walk(root)
+        return taken[folder]
+
+    SEARCH._disk_signature = once
+
+
 def main():
     home = tempfile.mkdtemp(prefix="heron-reach-")
     os.environ["HERON_KNOWLEDGE"] = home
@@ -103,6 +126,7 @@ def main():
     import heron_brain as BRAIN
     import heron_tools as TOOLS
     import heron_scope as SCOPE
+    walked_once_a_folder()
 
     try:
         # --- 1. it answers at all ------------------------------------------
