@@ -146,6 +146,80 @@ namespace Heron.Picture.TestHost
                       .EndsWith("11, 12 and 3 more"), "and a long list says how many more");
         }
 
+        // The shared model's rule, and the words that go with the picture sent.
+        private static void WhatARegionSays()
+        {
+            Check(!HeronRegionNotes.MayWriteDatums(true), "no grid of a shared model is written to for a picture");
+            Check(!HeronRegionNotes.MayWriteDatums(null), "nor when Revit will not say whether it is shared");
+            Check(HeronRegionNotes.MayWriteDatums(false), "one of a model that is not shared may be");
+
+            var shared = new HeronRegionNotes(true);
+            shared.Crossing.Put("Grids", "3");
+            shared.Crossing.Put("Grids", "B");
+            var text = string.Join(" ", shared.Sentences());
+            Check(text.Contains("Crossing this region and not drawn: Grids 3 and B.")
+                  && text.Contains("This is a shared model") && text.Contains("borrow"),
+                  "in a shared model the grids are named, and why they are not drawn is said - got " + text);
+            var own = new HeronRegionNotes(false);
+            own.Crossing.Put("Grids", "3");
+            Check(!string.Join(" ", own.Sentences()).Contains("shared"), "elsewhere that reason is not given");
+            Check(new HeronRegionNotes(true).Sentences().Count == 0, "and a picture nothing crosses says nothing");
+
+            // THE SECOND GO: said only of a picture taken after it.
+            var notes = Region();
+            notes.Later(new List<string> { "Grids" }, Of("Levels", "L1"), new HeronRegionNotes.Tally());
+            notes.SecondFailed = "no room on the disk";
+            text = string.Join(" ", notes.Sentences());
+            Check(!text.Contains("In this region and not drawn") && !text.Contains("without a bubble")
+                  && text.Contains("edges: Grids 3; Reference Planes (1).") && text.Contains("no room on the disk"),
+                  "a second picture that failed leaves the first one's words - got " + text);
+            notes.SecondIsSent();
+            text = string.Join(" ", notes.Sentences());
+            Check(text.Contains("In this region and not drawn: Grids 5 and 3.")
+                  && text.Contains("Drawn without a bubble: Levels L1.")
+                  && text.Contains("edges: Reference Planes (1).") && !text.Contains("no room on the disk"),
+                  "once it is sent its own words are said, and a shortened reference plane is still named - got " + text);
+            var threw = Region();
+            threw.SecondFailed = "refused";
+            threw.SecondIsSent();
+            Check(string.Join(" ", threw.Sentences()).Contains("refused"),
+                  "a second go that changed nothing is still said to have failed");
+            var linked = new HeronRegionNotes(false) { Linked = true };
+            linked.Later(new List<string> { "Grids" }, new HeronRegionNotes.Tally(), new HeronRegionNotes.Tally());
+            linked.SecondIsSent();
+            Check(string.Join(" ", linked.Sentences()).Contains("A linked model's grids and levels are not drawn"),
+                  "a link's grids are said to be gone when the model had none of its own there");
+
+            var stays = new HeronRegionNotes(false);
+            stays.BubbleStays.Put("Grids", "7");
+            text = string.Join(" ", stays.Sentences());
+            Check(text.Contains("Still with a bubble, as Revit would not hide it: Grids 7.")
+                  && !text.Contains("without a bubble"), "a bubble Revit would not hide is not said to be gone");
+
+            Check(new HeronRegionNotes(false).PlacesUnsure() == null, "nothing is said against a clean picture's places");
+            Check((linked.PlacesUnsure() ?? "").Contains("linked model"), "a link drawn makes its places unsure");
+            var sizeless = new HeronRegionNotes(false);
+            sizeless.NoBox.Put("Text Notes", null);
+            Check((sizeless.PlacesUnsure() ?? "").Contains("Text Notes (1)"), "and so does what has no size");
+        }
+
+        private static HeronRegionNotes Region()
+        {
+            var notes = new HeronRegionNotes(false);
+            notes.Inside.Put("Grids", "5");
+            notes.Inside.Put("Levels", "L1");
+            notes.Shortened.Put("Grids", "3");
+            notes.Shortened.Put("Reference Planes", null);
+            return notes;
+        }
+
+        private static HeronRegionNotes.Tally Of(string category, string name)
+        {
+            var tally = new HeronRegionNotes.Tally();
+            tally.Put(category, name);
+            return tally;
+        }
+
         private static byte[] Header(int wide, int high)
         {
             var png = new byte[33];
@@ -339,6 +413,7 @@ namespace Heron.Picture.TestHost
 
             Reads();
             KeptToTheCrop();
+            WhatARegionSays();
 
             Console.WriteLine();
             if (Failures.Count > 0)

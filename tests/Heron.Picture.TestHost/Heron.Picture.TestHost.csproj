@@ -34,6 +34,8 @@
     <!-- Row 5b-2344: what the worksets and families reads count by. As plain. -->
     <Compile Include="..\..\revit\Heron.Revit.Addin\HeronReadRules.cs"
              Link="HeronReadRules.cs" />
+    <Compile Include="..\..\revit\Heron.Revit.Addin\HeronRegionNotes.cs"
+             Link="HeronRegionNotes.cs" />
   </ItemGroup>
 
 </Project>

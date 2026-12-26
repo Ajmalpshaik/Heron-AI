@@ -181,7 +181,8 @@ def wiring():
     check("Shorten(plane, copy," in kept and "HeronPicture.BoxReach(cropLow, cropHigh" in kept
           and "Hide(copy, able)" in kept and "SetCategoryHidden" not in kept,
           "each grid, level and note is judged by itself, and no category goes whole")
-    check(re.search(r"Reach\.Inside\)\s*\{\s*past\.Whole\.Add\(plane\);\s*continue;", kept) is not None,
+    check(re.search(r"Reach\.Inside\)\s*\{\s*past\.Whole\.Add\(plane\);\s*"
+                    r"Put\(past\.Inside, element\);\s*continue;", kept) is not None,
           "one that lies wholly inside the region is left alone")
     check(re.search(r"if \(!plane\.CanBeVisibleInView\(copy\)\) continue;", kept) is not None
           and re.search(r"if \(reach != HeronPicture\.Reach\.Unknown\)\s*\{[^}]*crossing\)\.Add\([^}]*"
@@ -194,15 +195,34 @@ def wiring():
     check("asked.Exists(" in kept and "past.NoBox" in kept and "past.Still" in kept
           and "past.Crossing" in kept,
           "what was asked for stays; what is not drawn, would not go or has no size is noted")
-    said = NOTE.body_of(raw, "List<string> Sentences(")
+    # NOT ONE DATUM OF A SHARED MODEL: every call that writes to one stands
+    # after the rule, in one of two methods, and nowhere else in the file.
+    bubbles = NOTE.body_of(code, "static void HideBubbles(")
+    writers = r"\.(?:SetDatumExtentType|SetCurveInView|HideBubbleInView|ShowBubbleInView|SetVerticalExtents|" \
+              r"Maximize3DExtents|SetLeader|AddLeader|PropagateToViews)\("
+    for name, body, rule in (("Shorten", short, "if (!past.DatumsMayBeWritten) return reach;"),
+                             ("HideBubbles", bubbles, "if (!past.DatumsMayBeWritten) return;")):
+        first = re.search(writers, body)
+        check(first is not None and 0 <= body.find(rule) < first.start(),
+              "%s writes to no grid or level of a shared model" % name)
+    check(len(re.findall(writers, code)) == len(re.findall(writers, short + bubbles)) == 3,
+          "and nothing else in the file writes to one")
+    check("base(Workshared(doc))" in code and "return doc.IsWorkshared;" in code,
+          "and whether it is shared is asked of the model")
+    notes_code = NOTE.read(os.path.join(ROOT, "revit", "Heron.Revit.Addin", "HeronRegionNotes.cs")) or ""
+    said = NOTE.body_of(notes_code, "List<string> Sentences(")
     check("Crossing this region and not drawn: " in said and "HeronPicture.Counted(Crossing)" in said,
           "a grid that crosses and is not drawn is named in the reply")
     again = NOTE.body_of(code, "static byte[] KeptToRegion(")
     shape = again.find("HeronPicture.SameShape(")
     check(0 <= shape < again.find("ClearLinked(") and re.search(
-              r"catch \(Exception ex\)\s*\{\s*past\.Said\.Add\(", again) is not None,
+              r"catch \(Exception ex\)\s*\{\s*past\.SecondFailed = ex\.Message;", again) is not None,
           "grids go by category only when the picture came back stretched, and a throw there "
           "keeps the first picture")
+    check(re.search(r"if \(again != null\)\s*\{\s*past\.SecondIsSent\(\);\s*return again;", again) is not None
+          and re.search(r"if \(past != null\) past\.SecondIsSent\(\);", exported) is not None
+          and code.count("SecondIsSent()") == 2 and "past.Later(" in NOTE.body_of(code, "static bool ClearLinked("),
+          "what the second go hid is said only of a picture taken after it")
     for name, body in (("KeepToCrop", kept), ("Shorten", short)):
         check(bool(body) and "uiDoc" not in body and re.search(r"\bview\b", body) is None,
               "%s is given the copy alone, never the view in front" % name)
@@ -233,7 +253,7 @@ def wiring():
           "and so does the export, on every path")
 
     print("\n3. the reply carries what the server reads")
-    for key in ("pictureNotes", "pictureWidth", "pictureHeight", "fittedOn", "refitFailed", "hiddenCrossing"):
+    for key in ("keptToRegion", "placesUnsure", "pictureNotes", "pictureWidth", "pictureHeight", "fittedOn", "refitFailed", "hiddenCrossing"):
         check('"%s"' % key in raw, "the reply writes `%s`" % key)
 
     print("\n4. row 5b-2099: a fitted scale in a family, a framed elevation, a side")

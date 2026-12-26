@@ -355,7 +355,7 @@ namespace Heron.Revit.Addin
             XYZ low = null, high = null;
             var left = new List<string>();
             var asked = new List<Element>();
-            var past = new PastCrop();
+            var past = new PastCrop(doc);
             var shown = 0;
             string regionSaid;
 
@@ -657,69 +657,26 @@ namespace Heron.Revit.Addin
             copy.CropBox = box;
         }
 
-        /// <summary>
-        /// What was done in a region's copy so its picture keeps to the region,
-        /// gathered here and said once, after the last picture of it is taken.
-        /// Each tally is by category: names for grids and levels, which a
-        /// modeller reads positions off, and a number for anything else.
-        /// </summary>
-        private sealed class PastCrop
+        /// <summary>HeronRegionNotes, and the datums the second go may need again.</summary>
+        private sealed class PastCrop : HeronRegionNotes
         {
-            internal readonly Dictionary<string, List<string>> Shortened = Tally();
-            internal readonly Dictionary<string, List<string>> Crossing = Tally();
-            internal readonly Dictionary<string, List<string>> Hidden = Tally();
-            internal readonly Dictionary<string, List<string>> Together = Tally();
-            internal readonly Dictionary<string, List<string>> Still = Tally();
-            internal readonly Dictionary<string, List<string>> NoBox = Tally();
+            internal PastCrop(Document doc) : base(Workshared(doc)) { }
+
             internal readonly List<DatumPlane> Whole = new List<DatumPlane>();
-            internal readonly List<DatumPlane> Cut = new List<DatumPlane>();
-            internal readonly List<string> Said = new List<string>();
-            internal bool Linked;
-            internal bool LinkedHidden;
-            internal bool Stretched;
+            internal double CropWide;
+            internal double CropHigh;
 
-            private static Dictionary<string, List<string>> Tally()
+            /// <summary>Null when Revit will not say, which counts as shared.</summary>
+            private static bool? Workshared(Document doc)
             {
-                return new Dictionary<string, List<string>>(StringComparer.Ordinal);
-            }
-
-            internal List<string> Sentences()
-            {
-                var said = new List<string>(Said);
-                if (Shortened.Count > 0 && Together.Count == 0)
-                    said.Add("Drawn only as far as the region's edges, without their bubbles: "
-                             + HeronPicture.Counted(Shortened) + ".");
-                if (Crossing.Count > 0)
-                    said.Add("Crossing this region and not drawn: " + HeronPicture.Counted(Crossing) + ".");
-                if (Together.Count > 0)
-                    said.Add("In this region and not drawn: " + HeronPicture.Counted(Together)
-                             + ". A linked model may draw its own past the region, and Revit hides "
-                             + "both together.");
-                else if (LinkedHidden)
-                    said.Add("A linked model's grids and levels are not drawn: they may run past the "
-                             + "region's edges.");
-                if (Hidden.Count > 0)
-                    said.Add("Not drawn, as they reach past the region's edges: "
-                             + HeronPicture.Counted(Hidden) + ".");
-                if (Still.Count > 0)
-                    said.Add("Still drawn past the region's edges, as Revit would not hide them: "
-                             + HeronPicture.Counted(Still) + ".");
-                if (Stretched)
-                    said.Add("The picture is not the region's shape, so something is still drawn past "
-                             + "the region's edges"
-                             + (NoBox.Count > 0 ? " - it may be one of these, which Revit gives no "
-                                                  + "size for: " + HeronPicture.Counted(NoBox) : "")
-                             + (Linked ? " - or a linked model may draw it" : "") + ".");
-                return said;
+                try { return doc.IsWorkshared; }
+                catch (Autodesk.Revit.Exceptions.ApplicationException) { return null; }
             }
         }
 
-        private static void Put(Dictionary<string, List<string>> tally, Element element)
+        private static void Put(HeronRegionNotes.Tally tally, Element element)
         {
-            var category = element.Category.Name;
-            List<string> names;
-            if (!tally.TryGetValue(category, out names)) tally[category] = names = new List<string>();
-            names.Add(element is Grid || element is Level ? element.Name : null);
+            tally.Put(element.Category.Name, element is Grid || element is Level ? element.Name : null);
         }
 
         /// <summary>
@@ -737,7 +694,9 @@ namespace Heron.Revit.Addin
         /// positions can still be read off it: its extent in THIS VIEW ALONE is
         /// set to the part inside the crop (DatumPlane.SetCurveInView with
         /// DatumExtentType.ViewSpecific, on every release 2020 to 2027), and its
-        /// bubbles, which stand outside the line's ends, are hidden. One Revit
+        /// bubbles, which stand outside the line's ends, are hidden. NOT IN A
+        /// WORKSHARED MODEL: there none is written to, and one that crosses is
+        /// hidden in the copy and named. One Revit
         /// will not shorten is hidden and named. One lying wholly inside is left
         /// alone, and so is everything else that does. HeronPicture.Clip and
         /// BoxReach decide, in the crop's own X and Y, proved without Revit.
@@ -786,11 +745,15 @@ namespace Heron.Revit.Addin
                     // to take away and nothing to say.
                     if (!plane.CanBeVisibleInView(copy)) continue;
                     bool read;
-                    var reach = Shorten(plane, copy, toCrop, cropLow, cropHigh, out read);
-                    if (read && reach == HeronPicture.Reach.Inside) { past.Whole.Add(plane); continue; }
+                    var reach = Shorten(plane, copy, past, toCrop, cropLow, cropHigh, out read);
+                    if (read && reach == HeronPicture.Reach.Inside)
+                    {
+                        past.Whole.Add(plane);
+                        Put(past.Inside, element);
+                        continue;
+                    }
                     if (read && reach == HeronPicture.Reach.Crosses)
                     {
-                        past.Cut.Add(plane);
                         Put(past.Shortened, element);
                         continue;
                     }
@@ -823,7 +786,9 @@ namespace Heron.Revit.Addin
                                                  new[] { high.X, high.Y }, Touching);
                 if (lies == HeronPicture.Reach.Inside)
                 {
-                    if (plane != null) past.Whole.Add(plane);
+                    if (plane == null) continue;
+                    past.Whole.Add(plane);
+                    Put(past.Inside, element);
                     continue;
                 }
                 hide.Add(element);
@@ -846,10 +811,11 @@ namespace Heron.Revit.Addin
         /// Set DATUM's extent in COPY alone to the part of its line inside the
         /// crop, when it runs past it, and answer where it lies: Unknown when it
         /// is no single straight line - an arc, a grid of several - or Revit
-        /// would not say. READ is false too when it crosses and Revit would not
-        /// take the shorter line.
+        /// would not say. READ is false too when it crosses and is not shortened:
+        /// Revit would not take the shorter line, or the model is WORKSHARED and
+        /// no datum of it is written to (HeronRegionNotes.MayWriteDatums).
         /// </summary>
-        private static HeronPicture.Reach Shorten(DatumPlane datum, View copy, Transform toCrop,
+        private static HeronPicture.Reach Shorten(DatumPlane datum, View copy, PastCrop past, Transform toCrop,
                                                   double[] cropLow, double[] cropHigh, out bool read)
         {
             read = false;
@@ -866,6 +832,7 @@ namespace Heron.Revit.Addin
                 var line = LineOf(datum, type, copy);
                 reach = ReachOf(line, toCrop, cropLow, cropHigh, out from, out to);
                 if (reach != HeronPicture.Reach.Crosses) { read = true; return reach; }
+                if (!past.DatumsMayBeWritten) return reach;
 
                 // The line is asked again once it is this view's own: Revit takes
                 // a shorter one only where it lies on the one it has there.
@@ -878,7 +845,7 @@ namespace Heron.Revit.Addin
                 var inside = Line.CreateBound(first.Add(along.Multiply(from)), first.Add(along.Multiply(to)));
                 if (!datum.IsCurveValidInView(DatumExtentType.ViewSpecific, copy, inside)) return reach;
                 datum.SetCurveInView(DatumExtentType.ViewSpecific, copy, inside);
-                HideBubbles(datum, copy);
+                HideBubbles(datum, copy, past, past.NoBubble, past.BubbleStays);
                 read = true;
                 return reach;
             }
@@ -905,21 +872,29 @@ namespace Heron.Revit.Addin
                                      Touching, out from, out to);
         }
 
-        /// <summary>DATUM's bubbles hidden in COPY, and whether one was. A reference plane has none.</summary>
-        private static bool HideBubbles(DatumPlane datum, View copy)
+        /// <summary>
+        /// DATUM's bubbles hidden in COPY; which had one, and whose stayed, go in
+        /// the two tallies. A reference plane has none, and a WORKSHARED model's
+        /// datum is not touched (HeronRegionNotes.MayWriteDatums).
+        /// </summary>
+        private static void HideBubbles(DatumPlane datum, View copy, PastCrop past,
+                                        HeronRegionNotes.Tally hid, HeronRegionNotes.Tally stays)
         {
-            var hid = false;
+            if (!past.DatumsMayBeWritten) return;
+            bool some = false, refused = false;
             foreach (var end in new[] { DatumEnds.End0, DatumEnds.End1 })
             {
+                try { if (!datum.HasBubbleInView(end, copy) || !datum.IsBubbleVisibleInView(end, copy)) continue; }
+                catch (Autodesk.Revit.Exceptions.ApplicationException) { continue; }
                 try
                 {
-                    if (!datum.HasBubbleInView(end, copy) || !datum.IsBubbleVisibleInView(end, copy)) continue;
                     datum.HideBubbleInView(end, copy);
-                    hid = true;
+                    some = true;
                 }
-                catch (Autodesk.Revit.Exceptions.ApplicationException) { }
+                catch (Autodesk.Revit.Exceptions.ApplicationException) { refused = true; }
             }
-            return hid;
+            if (refused) Put(stays, datum);
+            else if (some) Put(hid, datum);
         }
 
         /// <summary>
@@ -927,7 +902,8 @@ namespace Heron.Revit.Addin
         /// bubbles of the grids and levels lying inside, and - where a linked
         /// model is drawn - the two categories whole, the one way to take a
         /// link's away. A link set to show By Linked View may keep them, which
-        /// the picture's shape then says. True when something was hidden.
+        /// the picture's shape then says. True when something was hidden; what,
+        /// is said once a picture of it is the one sent (SecondIsSent).
         /// </summary>
         private static bool ClearLinked(Document doc, View copy, PastCrop past)
         {
@@ -939,10 +915,10 @@ namespace Heron.Revit.Addin
                 options.SetClearAfterRollback(true);
                 transaction.SetFailureHandlingOptions(options);
 
-                var hid = false;
-                foreach (var plane in past.Whole) hid |= HideBubbles(plane, copy);
-                var bubbles = hid;
-                var together = new HashSet<string>(StringComparer.Ordinal);
+                var hid = new HeronRegionNotes.Tally();
+                var stays = new HeronRegionNotes.Tally();
+                foreach (var plane in past.Whole) HideBubbles(plane, copy, past, hid, stays);
+                var together = new List<string>();
                 if (past.Linked)
                 {
                     // A template can refuse a category, and Revit leaves the view
@@ -954,18 +930,12 @@ namespace Heron.Revit.Addin
                         var id = new ElementId(datum);
                         if (copy.GetCategoryHidden(id) || !copy.CanCategoryBeHidden(id)) continue;
                         copy.SetCategoryHidden(id, true);
-                        together.Add(id.ToString());
-                        hid = true;
+                        together.Add(Category.GetCategory(doc, id).Name);
                     }
                 }
-                if (!hid || transaction.Commit() != TransactionStatus.Committed) return false;
-
-                past.LinkedHidden = together.Count > 0;
-                if (bubbles) past.Said.Add("The bubbles of the grids and levels in this region are not drawn.");
-                foreach (var plane in past.Whole)
-                    if (together.Contains(plane.Category.Id.ToString())) Put(past.Together, plane);
-                foreach (var plane in past.Cut)
-                    if (together.Contains(plane.Category.Id.ToString())) Put(past.Together, plane);
+                if (hid.Count == 0 && together.Count == 0) return false;
+                if (transaction.Commit() != TransactionStatus.Committed) return false;
+                past.Later(together, hid, stays);
                 return true;
             }
         }
@@ -974,28 +944,28 @@ namespace Heron.Revit.Addin
         /// PICTURE, or a second one taken after ClearLinked when it is not the
         /// shape of VIEW's crop: what is drawn past a crop stretches the picture,
         /// so its shape says whether anything is. Whatever goes wrong here, the
-        /// first picture is still a true one and is sent.
+        /// first picture is still a true one and is sent, with its own words.
         /// </summary>
         private static byte[] KeptToRegion(Document doc, View view, string folder, int width,
                                            byte[] picture, PastCrop past)
         {
             var crop = view.CropBox;
-            double wide = crop.Max.X - crop.Min.X, high = crop.Max.Y - crop.Min.Y;
-            if (HeronPicture.SameShape(picture, wide, high)) return picture;
+            past.CropWide = crop.Max.X - crop.Min.X;
+            past.CropHigh = crop.Max.Y - crop.Min.Y;
+            if (HeronPicture.SameShape(picture, past.CropWide, past.CropHigh)) return picture;
             try
             {
-                if (ClearLinked(doc, view, past))
+                if (!ClearLinked(doc, view, past)) return picture;
+                foreach (var old in Directory.GetFiles(folder)) File.Delete(old);
+                var again = ExportOnce(doc, view, folder, width, FitDirectionType.Horizontal);
+                if (again != null)
                 {
-                    foreach (var old in Directory.GetFiles(folder)) File.Delete(old);
-                    var again = ExportOnce(doc, view, folder, width, FitDirectionType.Horizontal);
-                    if (again != null) picture = again;
+                    past.SecondIsSent();
+                    return again;
                 }
+                past.SecondFailed = "Revit wrote no second picture";
             }
-            catch (Exception ex)
-            {
-                past.Said.Add("Heron could not try again to keep the picture to the region (" + ex.Message + ").");
-            }
-            past.Stretched = !HeronPicture.SameShape(picture, wide, high);
+            catch (Exception ex) { past.SecondFailed = ex.Message; }
             return picture;
         }
 
@@ -1923,6 +1893,8 @@ namespace Heron.Revit.Addin
                         {
                             picture = again;
                             fittedOn = "height";
+                            // Of the copy as it is now, so after any second go.
+                            if (past != null) past.SecondIsSent();
                         }
                         else refitFailed = "Revit wrote no picture fitted on its height";
                     }
@@ -1933,6 +1905,8 @@ namespace Heron.Revit.Addin
                         refitFailed = refit.Message;
                     }
                 }
+                if (past != null && picture != null)
+                    past.Stretched = !HeronPicture.SameShape(picture, past.CropWide, past.CropHigh);
             }
             finally
             {
@@ -1985,6 +1959,8 @@ namespace Heron.Revit.Addin
                 Json.Num("bytes", picture.Length),
                 Json.Num("shown", shown),
                 Json.Str("leftOut", string.IsNullOrEmpty(leftOut) ? null : leftOut),
+                past == null ? null : Json.Bool("keptToRegion", true),
+                Json.Str("placesUnsure", past == null ? null : past.PlacesUnsure()),
                 Json.Str("pictureNotes", pictureNotes.Count == 0
                                              ? null : string.Join(" ", pictureNotes.ToArray())),
                 // IN THE FRAME AND NOT IN THE PICTURE - said, so a modeller

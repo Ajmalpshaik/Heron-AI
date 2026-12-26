@@ -361,9 +361,12 @@ def revit_worksets() -> str:
     # NOBODY IN A SAMPLE IS NOT NOBODY (row 5b-2344), and the zero above reads
     # like nobody unless it is said here, where the modeller sees it.
     if sampled < of_total and not reply.get("ownedByOthersInSample"):
-        lines.append("  Nobody else owns anything IN THE SAMPLE. The other %s element(s) "
+        lines.append("  %s IN THE SAMPLE. The other %s element(s) "
                      "were not asked, so this does not say nobody has anything checked "
-                     "out." % "{:,}".format(of_total - sampled))
+                     "out."
+                     % ("Nobody else is known to own anything, and who owns %s is not known,"
+                        % "{:,}".format(not_known) if not_known else "Nobody else owns anything",
+                        "{:,}".format(of_total - sampled)))
     lines.append("  This is what this Revit last heard from the central model, so what a "
                  "colleague took a moment ago may still read as free.")
 
@@ -629,6 +632,7 @@ def _picture_to_model(reply, picture):
         return said
 
     scale = reply.get("viewScale")
+    unsure = reply.get("placesUnsure")
     return ("Model position from this picture (%splan, crop on, annotation crop off): its "
             "corners are, in mm from Revit's internal origin, top-left %s,%s, top-right "
             "%s,%s, bottom-right %s,%s, bottom-left %s,%s. Measure the tag's position as a "
@@ -640,7 +644,9 @@ def _picture_to_model(reply, picture):
             % ("1:%s " % scale if scale else "",
                _mm_text(x0, 1), _mm_text(y0, 1), _mm_text(x1, 1), _mm_text(y1, 1),
                _mm_text(x2, 1), _mm_text(y2, 1), _mm_text(x3, 1), _mm_text(y3, 1),
-               formula(x0, right[0], down[0]), formula(y0, right[1], down[1])))
+               formula(x0, right[0], down[0]), formula(y0, right[1], down[1]))
+            + (" IT MAY NOT HOLD for this picture: %s. Check one place you know before "
+               "using it." % unsure if unsure else ""))
 
 
 #: `around` with `elements` - refused before Revit is asked (row 5b-1710).
@@ -648,6 +654,13 @@ REGION_WITH_ELEMENTS = (
     "Give `around` OR `elements`, not both: `around` pictures a region of a plan, an "
     "elevation or a section, `elements` pictures elements in a temporary 3D view. Nothing "
     "has been sent to Revit.")
+
+#: The add-in sent a region and did not say it kept the picture to it - it is
+#: older than this server (issues #2169, #2209).
+REGION_NOT_KEPT = (
+    "The add-in in Revit is older than this server: a grid, level or mark that runs past "
+    "the region is drawn whole, and may stretch the picture. Restart Revit once Heron is "
+    "updated.")
 
 #: `side` turns the temporary 3D view of `elements`, and nothing else makes one
 #: (row 5b-2099) - refused before Revit is asked, never quietly ignored.
@@ -754,9 +767,9 @@ def revit_view_image(view: str = "", elements: str = "", width: int = 1280,
       (plan only) a box "x1,y1;x2,y2" in mm from the internal origin -
       pictured from a temporary copy cropped to it. A family's Front framed
       on its forms: view "Front", around their ids. Not with `elements`.
-      Grids and levels are drawn to its edges only, or named if not drawn.
+      Grids past its edges: the answer says how they are drawn.
 
-    Ids that name nothing are skipped and named.
+    Ids that name nothing are named.
     In a family a temporary view gets a scale fitted to its frame, so edges
     stay thin. `width`: 320 to 2400 px (default 1280), the longest side.
 
@@ -872,6 +885,8 @@ def revit_view_image(view: str = "", elements: str = "", width: int = 1280,
     # the add-in's own sentences, under no heading that could turn them round.
     if reply.get("pictureNotes"):
         lines.append(reply.get("pictureNotes"))
+    elif reply.get("mode") == "region" and not reply.get("keptToRegion"):
+        lines.append(REGION_NOT_KEPT)
     if reply.get("widthClamped"):
         lines.append("The width asked for was outside 320 to 2400 px, so %s was used."
                      % reply.get("pixelWidth"))

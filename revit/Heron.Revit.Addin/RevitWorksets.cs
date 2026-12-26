@@ -275,7 +275,8 @@ namespace Heron.Revit.Addin
             // NOBODY IN A SAMPLE IS NOT NOBODY (row 5b-2344).
             if (theirs == 0 && sampled < placed)
             {
-                said.Add("Nobody else owns anything IN THE SAMPLE. The other "
+                said.Add((unknown > 0 ? "Nobody else is known to own anything"
+                                      : "Nobody else owns anything") + " IN THE SAMPLE. The other "
                   + (placed - sampled).ToString("N0", CultureInfo.InvariantCulture)
                   + " element(s) were not asked, so this does not say nobody has "
                   + "anything checked out");

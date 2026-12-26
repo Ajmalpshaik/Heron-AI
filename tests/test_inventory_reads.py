@@ -134,6 +134,9 @@ def said():
     check("last heard from the central model" in text, "and how fresh it is, is said")
     text = printed("revit_worksets", dict(owners, ownedByOthersInSample=7))
     check("does not say nobody" not in text, "not said when somebody does own something")
+    text = printed("revit_worksets", dict(owners, ownershipNotKnownInSample=9))
+    check("is known to own anything, and who owns 9 is not known, IN THE SAMPLE" in text
+          and "Nobody else owns" not in text, "an owner that is not known is not nobody")
     text = printed("revit_worksets", dict(owners, ownershipSampled=5000))
     check("read for all 5,000" in text and "does not say nobody" not in text,
           "nor when every element was asked, which is no sample")
@@ -160,6 +163,27 @@ def said():
     check(note in text and "Left out of the region: 9 names" in text
           and "Left out of the region: Crossing" not in text,
           "a picture's notes are printed as they are, not under a heading that turns them round")
+
+
+    region = {"mode": "region", "png": "iVBORw0KGgo=", "view": "L1"}
+    text = printed("revit_view_image", region, "L1", "", 1280, "5")
+    check("older than this server: a grid" in text,
+          "an add-in that does not keep a picture to the region is said to be older")
+    text = printed("revit_view_image", dict(region, keptToRegion=True), "L1", "", 1280, "5")
+    check("older than this server: a grid" not in text, "and one that does is not")
+
+    import heron_inventory as server
+    png = (b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR" + (400).to_bytes(4, "big")
+           + (280).to_bytes(4, "big"))
+    plan = {"mode": "region", "viewType": "FloorPlan", "viewScale": 100, "cropActive": True,
+            "annotationCropActive": False, "cropShape": "rectangle",
+            "cropCornersMm": "12000,34000; 52000,34000; 52000,6000; 12000,6000"}
+    check("MAY NOT HOLD" not in server._picture_to_model(plan, png)
+          and "Model position" in server._picture_to_model(plan, png),
+          "a clean region's places are given as before")
+    check("IT MAY NOT HOLD for this picture: a linked model is drawn"
+          in server._picture_to_model(dict(plan, placesUnsure="a linked model is drawn"), png),
+          "and with a link drawn they are given with the warning")
 
 
 def wiring():
