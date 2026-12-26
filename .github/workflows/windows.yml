@@ -285,19 +285,24 @@ jobs:
         run: python tests/test_windows_fit.py --must-run
 
       # Exit 3 is this suite's NOT RUN, and any code but 0 fails the step.
+      #
+      # NOT FROM BASH. The runner is an administrator, and Git Bash started by
+      # one turns on Windows' backup and restore rights, which open every
+      # folder; what it starts inherits them. The suite shuts a folder and asks
+      # what Heron says then, and from bash it was not shut (2026-12-27).
       - name: tests/test_switch_memory.py - with Windows' own seal
+        shell: pwsh
         run: |
-          python tests/test_switch_memory.py > "$RUNNER_TEMP/switches.raw" 2>&1 || {
-            code=$?
-            cat "$RUNNER_TEMP/switches.raw"
-            echo "::error::test_switch_memory.py exited $code. 3 is NOT RUN, which is not a pass."
+          python tests/test_switch_memory.py 2>&1 | Tee-Object -Variable said
+          $code = $LASTEXITCODE
+          if ($code -ne 0) {
+            Write-Output "::error::test_switch_memory.py exited $code. 3 is NOT RUN, which is not a pass."
             exit 1
           }
-          cat "$RUNNER_TEMP/switches.raw"
-          if grep -q 'NOT RUN' "$RUNNER_TEMP/switches.raw"; then
-            echo "::error::The suite left Windows' own seal out on a Windows machine."
+          if ($said -match 'NOT RUN') {
+            Write-Output "::error::The suite left a part out on a Windows machine, and that is not a pass."
             exit 1
-          fi
+          }
 
       - name: tests/test_leftover_removal.py - the real script, in a scratch folder
         run: python tests/test_leftover_removal.py --must-run
