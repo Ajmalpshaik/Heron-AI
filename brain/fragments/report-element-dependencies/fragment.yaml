@@ -80,9 +80,12 @@ purpose: >
   the number is never quietly wrong in either direction.
 
   **"CAN I DELETE IT" IS A SECOND QUESTION AND REVIT ANSWERS IT DIRECTLY.** An
-  element can have zero dependents and still be undeletable - pinned, the last
-  level, owned by another user in a workshared model. Both are asked, because
+  element can have zero dependents and still be undeletable - the last level,
+  one owned by another user in a workshared model. Both are asked, because
   either one alone gives a confident wrong answer to "is this safe to remove".
+  A PIN DOES NOT PROTECT AN ELEMENT: Revit's reference for the delete says
+  pinned elements are deleted with no warning, so one that is not in
+  `undeletable` may still be pinned.
 
   **JOINED AND CUT ARE REPORTED SEPARATELY AND ON PURPOSE.** Revit does not
   delete a joined neighbour; it re-cleans the geometry. A wall joined to three
@@ -121,8 +124,9 @@ contract:
       type: IDictionary<ElementId, IList<ElementId>>
     - name: undeletable
       # CAN I DELETE IT IS A SECOND QUESTION AND REVIT ANSWERS IT DIRECTLY -
-      # an element can have zero dependents and still be undeletable: pinned,
-      # the last level, owned by somebody else.
+      # an element can have zero dependents and still be undeletable: the last
+      # level, one owned by somebody else. Not a pin: Revit deletes a pinned
+      # element with no warning.
       role: result
       type: IList<ElementId>
     - name: standalone
