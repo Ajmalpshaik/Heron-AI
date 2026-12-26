@@ -342,7 +342,7 @@ utterances:
   - limit the schedule to this level
   - only show these rows in the schedule
   - remove the other levels from the schedule
-  # ADDED 2026-10-21 (row 5b-1290), the modeller's own words on project
-  # 4355-BHVD-3D-22S10-BL001A, and the two jobs that request carried.
+  # ADDED 2026-10-21 (row 5b-1290), the modeller's own words on a
+  # real project, and the two jobs that request carried.
   - change the schedule filter from MFD to EDH
   - change the level filter of this schedule to the roof

@@ -90,4 +90,5 @@ negative_version_3:
       a write Revit refuses - the set borrowed by another user of a workshared
       model
     expect: >
-      changed 0, refused giving Revit's own words, the set as it was
+      changed 0, refused giving Revit's own words and "it still holds N
+      element(s)", setSize that N, the set as it was

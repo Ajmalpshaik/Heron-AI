@@ -114,11 +114,17 @@ cs = code("update-saved-set")
 check("if (element != null && once.Add(element.Id)) wantedIds.Add(element.Id);" in cs,
       "10. an element handed in twice counts once")
 write = between(cs, "set.SetElementIds(next)", "if (refused.Length > 0) findings")
-check("changed = 0;" in write and "ex.Message" in write,
-      "11. a write Revit refuses changed nothing, and gives Revit's words")
+check(in_order(write, "ex.Message", "changed = 0;", "try { setSize = set.GetElementIds().Count; }",
+               'refused += string.Format(" - it still holds {0} element(s)", setSize)'),
+      "11. a write Revit refuses changed nothing, gives Revit's words, and says what the set holds")
 check(in_order(cs, "made.Start()", "SelectionFilterElement.Create(doc, wanted)", "set.SetElementIds(ids)",
                "made.Commit()", "made.RollBack()", "set = null;"),
       "12. a create whose contents are refused leaves no empty set, and names none")
+making = between(cs, "made.Start()", "catch (Exception ex)")
+check(bool(making) and "GetElementIds" not in making
+      and in_order(cs, "finally { made.Dispose(); }", "if (refused.Length == 0)", "filterId = set.Id;",
+                   "setSize = set.GetElementIds().Count;", "could not be read back"),
+      "    and a read that fails after the set is made is not told as a refusal")
 
 print("RENAME_WORKSET - the name is read back (#2121)")
 cs = code("rename-workset")
@@ -126,6 +132,8 @@ after = cs[cs.find("WorksetTable.RenameWorkset("):]
 check("renamed = true" not in cs and in_order(after, "new FilteredWorksetCollector(doc)",
                                               "nameNow = workset.Name", "renamed = nameNow != null"),
       "13. renamed is what the worksets read after the rename")
+check("was KEPT, not taken back" in after,
+      "    and a name that reads back wrong is said to be a rename that was kept")
 
 print("The transfers - a refusal is not a name clash, and what is lost is said (#2121)")
 for number, name in ((14, "materials"), (15, "line-styles"), (16, "view-filters")):
@@ -155,6 +163,8 @@ check(in_order(plan, "kind = kindOf(element)", 'kind.StartsWith("family ", Strin
       "20. a family's types are checked against that family's types only")
 check("!planOnce.Add(element.Id)" in plan and "!editOnce.Add(element.Id)" in cs,
       "21. an element handed in twice is planned once and edited once")
+check(in_order(cs, "!levelOnce.Add(level.Id)) continue;", "levelsAsked.Add("),
+      "    and a level handed in twice is asked about once")
 
 print("WRITE_ELEMENT_PARAMETERS - an element is counted once (#2121)")
 cs = code("write-element-parameters")
@@ -167,9 +177,12 @@ keyed = cs[cs.find("var keyedReadBack ="):]
 check(in_order(keyed, "applied = done.Count > 0;", "readBack.AddRange(keyedReadBack);", "resultJson ="),
       "23. applied and readBack are filled for keyed rows, before the answer is put together")
 check(in_order(keyed, "differs = !idWanted.Equals", "else if (isYesNo(again))", "StorageType.String",
-               "valuesRejected++", "if (rowDiffers) continue;", "written++;")
+               "valuesRejected++", "if (rowDiffers) { storedOther.Add(", "continue; }", "written++;")
       and keyed.count("written++") == 1,
       "24. a keyed row is written only when every value on it reads back as asked")
+check('findings.Insert(0, storedOther.Count + " written, but Revit stored something else: "' in keyed
+      and 'esc("storedOther") + ": " + storedOther.Count' in keyed and '" as asked"' in keyed,
+      "    and a row Revit stored differently is counted and named, not left out")
 works = between(cs, "whatWorks = (element, name) =>", "\n};")
 check("EDIT_TEXT_VALUES with field Name" in works and "ALL_MODEL_TYPE_NAME" in works
       and "WRITE_ELEMENT_PARAMETERS" in works and "AsValueString()" in works,

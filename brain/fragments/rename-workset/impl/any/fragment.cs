@@ -101,8 +101,9 @@ else
                 }
                 renamed = nameNow != null && nameNow.Trim() == newName.Trim();
                 if (!renamed)
-                    refused = string.Format("Revit took the new name for '{0}' without an error, but the "
-                        + "workset reads back as {1}. Look at it in Collaborate, Worksets", oldName,
+                    refused = string.Format("Revit took the new name for '{0}' without an error, and the rename "
+                        + "was KEPT, not taken back - but the workset reads back as {1}. Look at it in "
+                        + "Collaborate, Worksets", oldName,
                         nameNow == null ? "nothing - it was not found" : "'" + nameNow + "'");
             }
             catch (Exception ex)

@@ -281,7 +281,7 @@ var unticked = new[] { "no", "false", "off", "0", "unticked" };
 // row is written, in the same words for an id row, a CSV cell and a keyed row.
 // Until then '-1' reached the write, Revit would not take it, and the run
 // THREW: on Revit 2020, 2026-11-24, six shared Yes/No sheet parameters in a
-// CSV on 4355-BHVD-3D-60P00-BL003A ended `fragment_threw` - the right words,
+// CSV on a real project ended `fragment_threw` - the right words,
 // nothing kept, but the shape of a crash.
 Func<Parameter, string, string, string> yesNoAsks = (p, name, value) =>
 {
@@ -2101,7 +2101,10 @@ if (keyed)
     // VERSION 12: a row is written when EVERY value on it reads back as asked -
     // the id rows' rule (text exactly, a tick box by its 1 or 0, a reference by
     // its id; a number is Revit's own parse, and its read-back is there to see).
+    // One that does not is still IN THE MODEL, so it is counted and named as
+    // that: neither written as asked nor refused.
     var asAsked = new List<Tuple<string, Element, List<Tuple<string, string>>>>();
+    var storedOther = new List<string>();
     foreach (var row in done)
     {
         var rowDiffers = false;
@@ -2133,10 +2136,12 @@ if (keyed)
             {
                 rowDiffers = true;
                 valuesRejected++;
-                findings.Add(row.Item1 + ": " + pair.Item1 + " reads back '" + now + "', not '" + pair.Item2 + "'");
+                findings.Add(row.Item1 + ": " + pair.Item1 + " was written, but "
+                             + (again == null ? "cannot be read back" : "Revit holds '" + now + "'")
+                             + ", not the '" + pair.Item2 + "' asked for (id " + row.Item2.Id + ")");
             }
         }
-        if (rowDiffers) continue;
+        if (rowDiffers) { storedOther.Add(described(row.Item2)); continue; }
         written++;
         asAsked.Add(row);
     }
@@ -2145,13 +2150,18 @@ if (keyed)
         var rowGroup = asAsked.Where(r => r.Item1 == keyRows.Key).ToList();
         findings.Add("'" + keyRows.Key + "' named " + keyRows.Count() + " " + (wantTypes ? "type(s)" : "element(s)")
                      + " in " + where + ", and " + (rowGroup.Count == keyRows.Count() ? "all " : "ONLY ")
-                     + rowGroup.Count + " were written: "
+                     + rowGroup.Count + " were written" + (rowGroup.Count == keyRows.Count() ? "" : " as asked") + ": "
                      + string.Join(", ", rowGroup.Take(10).Select(r => described(r.Item2)).ToArray())
                      + (rowGroup.Count > 10 ? " and " + (rowGroup.Count - 10) + " more" : "") + ".");
     }
     // The answer's own `applied` and `readBack`, as the id rows fill them.
     applied = done.Count > 0;
     readBack.AddRange(keyedReadBack);
+    if (storedOther.Count > 0)
+        findings.Insert(0, storedOther.Count + " written, but Revit stored something else: "
+                           + string.Join(", ", storedOther.Take(10).ToArray())
+                           + (storedOther.Count > 10 ? " and " + (storedOther.Count - 10) + " more" : "")
+                           + ". They hold that value now; readBack gives asked and held.");
 
     if (problem != null)
         findings.Insert(0, "Nothing was written. " + problem);
@@ -2164,6 +2174,7 @@ if (keyed)
     resultJson = "{" + esc("format") + ": 2, "
                + esc("applied") + ": " + (applied ? "true" : "false") + ", "
                + esc("written") + ": " + written + ", "
+               + esc("storedOther") + ": " + storedOther.Count + ", "
                + esc("key") + ": " + esc(keyName) + ", "
                + esc("types") + ": " + (wantTypes ? "true" : "false") + ", "
                + esc("in") + ": [" + string.Join(", ", categoryNames.Select(n => esc(n)).ToArray()) + "], "

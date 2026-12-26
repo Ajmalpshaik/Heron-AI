@@ -334,5 +334,7 @@ negative_version_12:
   - given: >
       a keyed row whose text value Revit changes as it stores it
     expect: >
-      written 0, valuesRejected 1, and a finding giving what it reads back.
-      Version 11 counted the row as written
+      applied true, written 0, storedOther 1, valuesRejected 1, and the first
+      finding "1 written, but Revit stored something else: ..." naming the
+      element; the next gives asked and held. Version 11 counted the row as
+      written

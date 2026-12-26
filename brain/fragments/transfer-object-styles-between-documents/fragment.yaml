@@ -12,7 +12,7 @@ capability: TRANSFER_OBJECT_STYLES_BETWEEN_DOCUMENTS
 # Version 2 (2026-10-28, row 5b-1342) changed impl/. `nameContains` matches the
 # TOP-LEVEL category's name only and takes every subcategory under it, so one
 # sub-style - "Generic Annotations : Signature", set to a pen-ink blue in one
-# project of five (4355-BHVD-3D-21S10-BL001A, Revit 2020) - could be reached
+# project of five (Revit 2020) - could be reached
 # only by restyling Generic Annotations and all 194 of its other subcategories
 # in each target. `subcategoryContains` narrows it to the subcategories whose
 # name contains it, and leaves the category itself alone. And a partial

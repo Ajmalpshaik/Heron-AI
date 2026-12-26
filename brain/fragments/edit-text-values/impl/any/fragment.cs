@@ -955,10 +955,11 @@ if (refused == null && editingName)
 if (refused == null && editingName)
 {
     var levelsAsked = new List<string>();
+    var levelOnce = new HashSet<ElementId>();
     foreach (var element in elements)
     {
         var level = element as Level;
-        if (level == null) continue;
+        if (level == null || !levelOnce.Add(level.Id)) continue;
         string was = null;
         try { was = level.Name; } catch { was = null; }
         if (string.IsNullOrEmpty(was)) continue;

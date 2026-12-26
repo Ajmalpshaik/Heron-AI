@@ -51,8 +51,8 @@ capability: EDIT_TEXT_VALUES
 # matches nothing changing nothing.
 #
 # VERSION 9, BACK TO DRAFT ON 2026-11-07 (FRAGMENT-ISSUES row 5b-1475), and
-# PROVEN AGAIN ON 2026-11-08 - version 9's proof is in git history. On the
-# owner's model 4355-BHVD-3D-60A10-BL007A (Revit 2020) version 8 renamed four
+# PROVEN AGAIN ON 2026-11-08 - version 9's proof is in git history. In
+# a real project (Revit 2020) version 8 renamed four
 # section views correctly and answered changed 0, unverified 4: the replace
 # left a leading space, Revit kept the name without it, and the read-back
 # compared exactly. A name is now planned and read back trimmed.
