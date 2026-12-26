@@ -113,6 +113,8 @@ below is trusted. Its rows are not repeated here. Each tool's full cases are in 
 | **UC74** | **Delete Elements, one owned by another user** in a workshared scratch model: ask for two, with `expectedCount` for the other one | The other one goes; the owned one is in `refused` with Revit's words. |
 | **UC75** | **Report Element Dependencies on the pinned wall of UC7**, before the delete | Write down whether it is in `undeletable`. The reply never reads as if a pin made it safe. |
 | **UC76** | **Create HVAC Zone.** *Revit 2027* | It makes nothing and says why. **Must refuse or stay silent:** no zone, and no crash. |
+| | *A value left out is not a wrong number (row 5b-2353, pull request #2138)* | |
+| **UC77** | **Six tools with the number left out**, one after another: Create Floor with no height; Align Elements; Create Extrusion Roof; Extend Roof To Roof; Select By Parameter Value; Set Framing Justification. Then Create Floor with a height given. *Scratch model* | Each runs, or refuses for a reason of its own. **Must refuse or stay silent:** none says *"NaN" is not a real number*, and a NaN that is typed is still refused. |
 
 ### Run on Revit 2024, 2026-12-26
 
