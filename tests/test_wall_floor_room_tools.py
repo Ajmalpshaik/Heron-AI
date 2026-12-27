@@ -188,6 +188,7 @@ var quarter = new double[] { 1, 0, 0, 1000, 0, 1, Math.PI * 500 };
 var clockwise = new double[] { 1, 0, 0, 1000, Math.PI / 2, -1, Math.PI * 500 };
 Func<double, string> r = v => (Math.Round(v, 1) + 0.0).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture);
 Func<double[], string> goes = g => g == null ? "none" : g[0] < 0 ? "either" : (g[0] == 0 ? "start " : "end ") + r(g[1]);
+Func<double[], string> line = p => string.Join(" ", p.Skip(1).Select(r));
 """.strip()
 
 
@@ -195,6 +196,22 @@ def to(path, edge, which):
     """Where a wall's end goes when it is trimmed or extended to `edge`."""
     return ("goes(endFor(%s, crossings(%s, new double[] { %s }).Select(m => m[0]), %s, 100))"
             % (path, path, edge, quoted(which)))
+
+
+def cut(path, end, along, turned, x, atTheEnd=""):
+    """Which wall ends on what goes: one wall, id "a", 100 thick half, that ended at x on the X axis."""
+    return ('string.Join(" ", endsOnWhatGoes(%s, pathAfter(%s, %d, %s, %s), new Dictionary<string, double[]> '
+            '{ { "a", new double[] { %s, 0, 100 } } }, new HashSet<string> { %s }))'
+            % (path, path, end, along, turned, x, atTheEnd))
+
+
+def kept(end, aim, p0, p1):
+    """A straight wall swung to `aim`: the number Revit reads at each end of its new line."""
+    stays, goes = ("k[4]", "k[5]") if end == 1 else ("k[5]", "k[4]")
+    return ("((Func<double[], string>)(k => { Func<double, string> at = p => r(k[0] + k[2] * p) + \",\" + r(k[1] + k[3] * p) "
+            "+ \" at \" + r(p); return \"stays \" + at(%s) + \", goes \" + at(%s); }))"
+            "(keepsItsNumber(pathAfter(straight, %d, 0, new double[] { %s }), %d, %d, %d))"
+            % (stays, goes, end, aim, end, p0, p1))
 
 
 def ends(printed, wanted, shows):
@@ -242,7 +259,30 @@ for printed, wanted, shows in [
         ('r(bearingOf(slant)) + " " + r(bearingOf(new double[] { 0, 0, 0, 0, -1, 10 }))', "53.1 270",
          "the way a wall runs, in degrees round from X"),
         ('r(swungBy(new double[] { 0, 0, 0, 1, 0, 9 }, new double[] { 0, 0, 0, Math.Cos(-0.1), Math.Sin(-0.1), 9 }))', "5.7",
-         "a swing through 0 degrees is the small angle, not the long way round")]:
+         "a swing through 0 degrees is the small angle, not the long way round"),
+        # The line a wall will follow, worked out before it is changed.
+        ('line(pathAfter(straight, 1, 6000, null)) + " | " + line(pathAfter(straight, 0, -500, null))',
+         "0 0 1 0 6000 | -500 0 1 0 4500", "a longer wall runs from the end that stays"),
+        ('line(pathAfter(straight, 1, 0, new double[] { 3000, 4000 })) + " | " + line(pathAfter(straight, 0, 0, new double[] { 4000, 3000 }))',
+         "0 0 0.6 0.8 5000 | 4000 3000 0 -1 3000", "a wall swung round runs from its start to its end as before"),
+        ('r(placeAt(pathAfter(quarter, 1, Math.PI * 250, null), 0)[0]) + " " + r(placeAt(pathAfter(quarter, 0, Math.PI * 250, null), 0)[0]) '
+         '+ " " + r(lengthOf(pathAfter(clockwise, 0, Math.PI * 250, null)))', "1000 707.1 785.4", "and so does an arc"),
+        # WHAT WAS MEASURED IN REVIT 2024 ON 2026-12-27 (Group UF). A wall of
+        # 6000 cut to 4000: a partition at 5000 stopped the whole call, one at
+        # 2000 stayed. A wall made longer, or swung with nothing on it, is kept.
+        (cut("straight", 1, 3000, "null", "3500"), "a", "a partition on the piece that goes is found before the wall is touched"),
+        (cut("straight", 1, 3000, "null", "2000"), "", "one on the piece that stays is not"),
+        (cut("straight", 1, 6000, "null", "3500"), "", "nor is any when the wall is made longer"),
+        (cut("straight", 0, 1000, "null", "500"), "a", "cut from the start, the piece at the start goes"),
+        (cut("straight", 1, 0, "new double[] { 0, 4000 }", "3000"), "a", "a partition on a wall that swings away from it is found too"),
+        (cut("straight", 1, 0, "new double[] { 0, 4000 }", "0"), "", "a wall at the end that stays is not"),
+        (cut("straight", 1, 3000, "null", "4000", '"a"'), "",
+         "the wall at the corner that moves is not one of them: Revit says that one after the change"),
+        # The door stood 500 from a start whose own number had become 500, and
+        # came out 1000 from it: the end that stays has to keep its number.
+        (kept(1, "3000, 4000", 500, 4500), "stays 0,0 at 500, goes 3000,4000 at 5500", "a wall swung by its end keeps the number at its start"),
+        (kept(1, "3000, 4000", 0, 4000), "stays 0,0 at 0, goes 3000,4000 at 5000", "a wall that starts at 0 still does"),
+        (kept(0, "4000, 3000", 500, 4500), "stays 4000,0 at 4500, goes 4000,3000 at 1500", "swung by its start, the number at its end")]:
     ends(printed, wanted, shows)
 
 # EDIT_FLOOR_BOUNDARY: an outline as typed, and what is wrong with it.
@@ -426,7 +466,7 @@ def as_text():
            "add-curtain-grid-lines: a request that cannot be read is refused before any wall is touched")
 
     print("MOVE_WALL_ENDS (#2178, #2229)")
-    held_back("move-wall-ends", 1)
+    held_back("move-wall-ends", 2)
     cs = code("move-wall-ends")
     write = "location.Curve = fresh;"
     for text, shows in (("wall.Pinned", "a pinned wall"), ("wall.GroupId", "a wall in a group"),
@@ -446,12 +486,24 @@ def as_text():
         before(cs, write, text, "move-wall-ends: " + shows + " read again after the change")
     before(cs, "metAt[other.Id] =", write, "move-wall-ends: a wall that ends in its middle is written down before the change")
     before(cs, "watch(edgeElement)", write, "move-wall-ends: and so is the wall it is trimmed to")
+    before(cs, "wall.GroupId != ElementId.InvalidElementId", "wall.Pinned",
+           "move-wall-ends: a wall in a group is said to be in one - Revit reads it as pinned too")
+    before(cs, "endsOnWhatGoes(path, after, metAt", write,
+           "move-wall-ends: a wall that ends on the piece that goes stops the change before it is made")
+    before(cs, "keepsItsNumber(after, end, location.Curve.GetEndParameter(0), location.Curve.GetEndParameter(1))", write,
+           "move-wall-ends: a wall that is swung keeps the number at the end that stays")
+    before(cs, "var heldThere = joinedAt(location, end, wall.Id)", write,
+           "move-wall-ends: what is joined at the end that moves is written down before the change")
+    before(cs, "Revit left its end at", "DISALLOW_JOIN (allowJoin false, whichEnd ",
+           "move-wall-ends: an end Revit puts back is told with the walls that hold it and how to let go")
     check("could not be read" in cs, "move-wall-ends: a thing whose place was not read is said to be not read")
     check("new ElementId(" not in cs, "move-wall-ends: no element id is built from a number")
 
     print("EDIT_FLOOR_BOUNDARY (#2179)")
-    card = held_back("edit-floor-boundary", 1)
+    card = held_back("edit-floor-boundary", 2)
     cs = code("edit-floor-boundary")
+    before(cs, "host.GroupId != ElementId.InvalidElementId", "host.Pinned",
+           "edit-floor-boundary: a floor in a group is said to be in one - Revit reads it as pinned too")
     write = "doc.Delete(going);"
     for text, shows in (("setWhy(cornersOf(outer)", "an outline that crosses itself"), ("host.Pinned", "a pinned floor"),
                         ("host.GroupId", "a floor in a group"), ("CheckoutStatus.OwnedByOtherUser", "a floor held by another user"),
