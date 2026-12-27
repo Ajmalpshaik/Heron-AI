@@ -148,7 +148,8 @@ if (asksToLeave.Count > 0)
     var typesHere = new List<Element>();
     foreach (var element in elements)
     {
-        var itsType = element == null ? null : doc.GetElement(element.GetTypeId());
+        // A type can be handed in itself, and then it is the type meant.
+        var itsType = element == null ? null : element is ElementType ? element : doc.GetElement(element.GetTypeId());
         if (itsType != null && !typesHere.Any(t => t.Id == itsType.Id)) typesHere.Add(itsType);
     }
     foreach (var word in asksToLeave)
@@ -181,6 +182,7 @@ foreach (var element in elements)
 {
     if (element == null || !seen.Add(element.Id)) continue;
     if (sameMaterial || leaveOutWhy.Count > 0) break;
+    if (leftOut.Contains(element.Id)) { leftOutElements++; continue; }
 
     var typeElement = doc.GetElement(element.GetTypeId());
     if (typeElement != null && leftOut.Contains(typeElement.Id)) { leftOutElements++; continue; }
@@ -330,7 +332,7 @@ if (typesEdited > 0)
         + "the model and not only the ones handed in", typesEdited));
 
 if (leftOut.Count > 0)
-    findings.Add(string.Format("LEFT OUT, as asked: {0} type(s) - {1} - and the {2} element(s) of them handed in. They "
+    findings.Add(string.Format("LEFT OUT, as asked: {0} type(s) - {1} - and with them {2} of what was handed in. They "
         + "still hold what they held, '{3}' among it where they had it", leftOut.Count,
         string.Join(", ", leftOut.Select(id => "'" + doc.GetElement(id).Name + "'")), leftOutElements,
         findMaterial.Name));

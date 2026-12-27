@@ -87,8 +87,8 @@ contract:
       source: request
     # VERSION 5 (issue #2187). What to leave alone, parted by ";" - the ids Revit
     # named ("352516, 352517"), whose TYPES are left out, or a type's name as the
-    # elements handed in have it. Anything not found refuses the whole call before
-    # a change. Left out, every type is swapped.
+    # elements handed in have it; a type handed in itself counts too. Anything not
+    # found refuses the whole call before a change. Left out, every type is swapped.
     - name: leaveOut
       type: string
       source: request
