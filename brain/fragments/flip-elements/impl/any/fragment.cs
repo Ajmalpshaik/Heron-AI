@@ -259,8 +259,9 @@ foreach (var instance in asked)
 }
 if (why.Count > 0)
     findings.Add("NOT flipped as asked: " + string.Join("; ", why.Take(10)) + (why.Count > 10 ? "; and " + (why.Count - 10) + " more" : ""));
-if (asked.Count > 0 && flipped == 0)
-    findings.Add("Nothing flipped, so nothing was kept");
+if (asked.Count > 0 && flipped == 0 && planeFlipped.Count == 0)
+    problem = "Not one of them could be flipped, so NOTHING WAS CHANGED: "
+        + string.Join("; ", why.Concat(cannotFlipWorkPlane).Take(10)) + ".";
 
 if (toCheck.Count > 0)
 {

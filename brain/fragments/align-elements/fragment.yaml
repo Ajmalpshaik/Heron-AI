@@ -135,7 +135,8 @@ contract:
     - name: refused
       # Version 2: why NOTHING WAS MOVED, as one sentence - no reference and no
       # edge, an edge word it does not know, an edge with no height, or both
-      # ways asked at once. Null when it ran (D-52).
+      # ways asked at once. Version 3: or not one element could be put in line,
+      # with the reason for each. Null when anything stands in line (D-52).
       role: accounting
       type: string
     # Version 3: how many stand in line, and why each of the others does not.

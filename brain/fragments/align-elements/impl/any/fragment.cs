@@ -239,6 +239,7 @@ else
     }
 }
 
+var keptAny = false;
 if (plan.Count > 0)
 {
     using (var attempt = new SubTransaction(doc))
@@ -288,7 +289,7 @@ if (plan.Count > 0)
                 + " mm off the line" + (said == "" ? "" : ": " + said));
         }
 
-        if (shiftedAny) attempt.Commit();
+        if (shiftedAny) { attempt.Commit(); keptAny = true; }
         else attempt.RollBack();
         if (!shiftedAny && blocked.Count > 0) why.Add("nothing moved, so nothing was kept - the model is as it was");
     }
@@ -301,3 +302,8 @@ if (noSize.Count > 0)
     findings.Add(noSize.Count + " run(s) carry no size Heron can read, so their " + wanted + " is not known and they were not moved");
 if (notCurveBased.Count > 0)
     findings.Add(notCurveBased.Count + " element(s) are not runs, so they have no " + wanted + " to line up and were not moved");
+
+// Not one in line and nothing kept is a refusal, with the reason in it.
+if (refused == null && aligned == 0 && !keptAny
+    && blocked.Count + unverified.Count + noSize.Count + notCurveBased.Count > 0)
+    refused = "NOTHING WAS MOVED. " + string.Join(". ", findings.Skip(plan.Count > 0 ? 1 : 0)) + ".";

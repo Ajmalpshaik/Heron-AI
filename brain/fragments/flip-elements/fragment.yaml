@@ -186,8 +186,9 @@ contract:
       type: IList<string>
     - name: problem
       # VERSION 5. That none of the four was asked for, so nothing was changed.
-      # Null when one was (D-52). `refusal` (row 5b-2408): no element is
-      # looked at when it is filled.
+      # VERSION 6: or not one flip asked for could be made, with the reason for
+      # each. Null when anything flipped (D-52). `refusal` (row 5b-2408): nothing
+      # is kept when it is filled.
       role: refusal
       type: string
 

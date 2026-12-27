@@ -97,6 +97,11 @@ contract:
       # moves those. Evidence of a wrong selection, never a thing it moved (D-52).
       role: accounting
       type: IList<ElementId>
+    - name: refused
+      # VERSION 5. Why NOTHING was moved, so the answer reads REFUSED. Null when
+      # anything moved, and when no annotation was given (D-52).
+      role: accounting
+      type: string
     - name: findings
       type: IList<string>
 

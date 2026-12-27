@@ -1,5 +1,5 @@
 // NOT STANDALONE. Assumes `doc`, `elements`, `target` and `arrange` are in
-// scope; leaves `moved`, `notMovable`, `modelElements` and `findings`.
+// scope; leaves `moved`, `notMovable`, `modelElements`, `refused` and `findings`.
 //
 // VERSION 4 (2026-12-03) - A MODEL ELEMENT IS REFUSED, NAMING MOVE_ELEMENTS
 // (row 5b-2026, the owner's answer on issue #917). On Revit 2024, 2026-11-24,
@@ -82,6 +82,9 @@ var byLocation = 0;
 var sent = new List<Tuple<Element, XYZ, XYZ>>();
 var refusedBecause = new Dictionary<ElementId, string>();
 var why = new List<string>();
+// Why nothing at all was moved, so the answer reads as a refusal; null otherwise.
+string refused = null;
+var keptAny = false;
 Action<Element> noPlace = element =>
 {
     notMovable.Add(element.Id);
@@ -136,7 +139,7 @@ Action<SubTransaction, Func<Element, XYZ, XYZ, double>> settle = (attempt, gapOf
                 + Math.Round(gap * 304.8, 1).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture)
                 + " mm short of its place") + (said == "" ? "" : ": " + said));
     }
-    if (shiftedAny) attempt.Commit();
+    if (shiftedAny) { attempt.Commit(); keptAny = true; }
     else attempt.RollBack();
     if (!shiftedAny && notMovable.Count > 0) why.Add("nothing moved, so nothing was kept");
 };
@@ -228,3 +231,5 @@ else
 }
 if (why.Count > 0)
     findings.Add("NOT where it was sent: " + string.Join("; ", why.Take(10)) + (why.Count > 10 ? "; and " + (why.Count - 10) + " more" : ""));
+if (elements != null && elements.Count > 0 && moved.Count == 0 && !keptAny && findings.Count > 0)
+    refused = findings[findings.Count - 1] + ".";
