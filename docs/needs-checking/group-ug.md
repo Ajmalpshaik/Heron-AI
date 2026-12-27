@@ -120,3 +120,12 @@ promoted. A row not named here did not run.
 | UG4 | **PASS.** 4 of 6: the plan its template holds is left out, naming the template; after one Undo the filter was gone | - |
 | UG5 | **Part, PASS.** A template and a plan that follows it in one call: nothing put on the view itself, and said | a filter that the template refuses |
 | UG12 | **Part, PASS.** A detail line in a drafting view to model refused, *shows no model*; a model line of Level 2 to detail in the Level 1 plan refused, *is not seen in* | a line inside a link |
+
+### Run on Revit 2024, 2026-12-28, the night run
+
+Main `a633f7717`, scratch models and Revit's own samples. Nothing is signed or
+promoted. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| UG19 | **Part, PASS.** A wall with a switch on its face moves with it; a wall with a door and an opening, joined to a wall with a door, moves without that one; `putBack=all` puts all back | a light on a ceiling; a part Revit will not take along |

@@ -48,6 +48,8 @@ All Revit 2024, 2026-12-27. The commit is not named for every one of these.
 - `CREATE_FLOOR` given a point of two numbers (`e45a55ae7`): the problem is said and nothing is
   made, but the outcome reads NOTHING CHANGED; to be repaired on `session/FIX8-20261228`
   ([issue #2325](https://github.com/Ajmalpshaik/Heron-AI/issues/2325)).
+- `EDIT_FLOOR_BOUNDARY` v2 (2026-12-28, `a633f7717`): Automatic Sketch Dimensions are named as
+  lost. The session FIX8 has it.
 - `PLACE_FABRIC_SHEET` v1: no type and a duct refused, a sheet placed on a slab. **FAIL:** a point far
   outside the slab read KEPT with 3 modified - passed to another session, which holds the repair.
 

@@ -23,9 +23,9 @@
 |---|---|---|
 | **TX1** | **By its number.** For each: `ADD_FAMILY_CONNECTOR`, `ARRAY_FAMILY_FORMS`, `COMBINE_FAMILY_FORMS`, `LABEL_FAMILY_RADIUS`, `LOCK_FORM_TO_PLANES`, `LOCK_FORM_SKETCH_TO_PLANES`, `LOCK_FAMILY_LINES_TO_PLANES`, `LOCK_NESTED_FAMILY_TO_PLANES`, `SET_FAMILY_FORM_VISIBILITY`, `SET_FAMILY_FORM_SUBCATEGORY`, `SET_FAMILY_SWEEP_PROFILE` - name the form by the number *Select by ID* shows | Each does its job. **Negative:** 999999999 is refused by name, nothing changed, and no new subcategory is made |
 | **TX2** | `LABEL_FAMILY_RADIUS` version 9: a circle drawn 80 with a parameter whose formula is *Nominal Diameter / 2*, giving 50; then a plate with two circle sizes | The label goes on, the formula is back, the circle is 50. **Negative:** the plate is refused and left as it was |
-| **TX3** | `LABEL_FAMILY_DIMENSION` version 6: a formula giving 400 where the planes are 300 apart | Refused, and it says the formula is why, what it gives, and the two ways on. **Positive:** a parameter with no formula - labelled |
+| ~~**TX3**~~ | `LABEL_FAMILY_DIMENSION` version 6: a formula giving 400 where the planes are 300 apart | Refused, and it says the formula is why, what it gives, and the two ways on. **Positive:** a parameter with no formula - labelled |
 | **TX4** | `ADD_FAMILY_CONNECTOR` version 12: a round connector on the rectangular face of a box | It is made and the reply says the face is not round. **Positive:** a round face - nothing extra said |
-| **TX5** | `CREATE_FAMILY_FORMS` version 7, `CREATE_OPENING` version 5, `DRAW_FAMILY_DETAIL_LINES` version 4, `DRAW_FAMILY_SYMBOLIC_LINES` version 2: each with a 1 mm radius arc, then a 0.1 mm one | The first is drawn; the second is refused and names the side |
+| ~~**TX5**~~ | `CREATE_FAMILY_FORMS` version 7, `CREATE_OPENING` version 5, `DRAW_FAMILY_DETAIL_LINES` version 4, `DRAW_FAMILY_SYMBOLIC_LINES` version 2: each with a 1 mm radius arc, then a 0.1 mm one | The first is drawn; the second is refused and names the side |
 | **TX6** | `SET_FAMILY_FORM_VISIBILITY` version 3: a symbolic line with *Show only if Instance is Cut* ticked and only Coarse on, asked for *fine*; and a form in a Door family with *When cut in Plan/RCP* unticked | Only Fine is on and both ticks are as they were, or the reply says Revit moved one. **Negative:** a Generic Models form gets no sentence about a tick |
 | **TX7** | `FLEX_FAMILY` version 6: the same size given twice in one try; a size the family cannot hold | The double is refused and named; the other says which size is out and by how much. **Positive:** two good sizes flex and go back |
 | **TX8** | `CHECK_FAMILY_STANDARDS` version 6 on a pipe fitting family: a tee whose branch points up, an angle valve, a flange, two forms that touch, a text parameter used in a schedule | The tee is named, the angle valve passes, the flange is checked, touching is not called *drawn twice*, the parameter is not called unused. **Negative:** a clean elbow passes |
@@ -73,3 +73,16 @@ signed or promoted. A row not named here did not run.
 | ID | Result | Left |
 |---|---|---|
 | TX5 | **Part, PASS.** `DRAW_FAMILY_DETAIL_LINES`: model lines in a 3D family are refused properly; its arcs need a project or a detail family | `CREATE_OPENING`; `DRAW_FAMILY_DETAIL_LINES` arcs |
+
+### Run on Revit 2024, 2026-12-28, the night run
+
+Main `a633f7717`, scratch models and Revit's own samples. Nothing is signed or
+promoted. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| TX1 | **Part, PASS.** By the *Select by ID* number: `COMBINE_FAMILY_FORMS`, `ARRAY_FAMILY_FORMS`, `LABEL_FAMILY_RADIUS`, `LOCK_FORM_TO_PLANES` and `LOCK_FORM_SKETCH_TO_PLANES`, the last two flexed; 999999999 is refused by name by each of those asked | a number that exists for `LOCK_FAMILY_LINES_TO_PLANES`, `LOCK_NESTED_FAMILY_TO_PLANES` and `SET_FAMILY_SWEEP_PROFILE`; Revit 2020 |
+| TX3 | **PASS**, the positive: a parameter with no formula is labelled and the planes follow | - |
+| TX5 | **PASS**, complete: `DRAW_FAMILY_DETAIL_LINES` and `CREATE_OPENING` in a ceiling family: a 1 mm arc made, a 0.1 mm one refused, naming its points | - |
+| TX8 | **Part, PASS.** On copies of library families and a tee made for it: a clean tee and elbow pass; an angle valve reads right and fails on true faults; a flange checked; a branch pointing up fails with its fix; a flange face to face says nothing; a solid that may print over another is a warning that says it could not be measured | a text parameter used in a schedule; two nested solids that really overlap |
+| TX12 | **Part, PASS.** A text note is not moved, and `MOVE_ANNOTATION` is named | a label in a title block family; a duct that moves |

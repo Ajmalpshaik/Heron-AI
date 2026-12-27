@@ -228,3 +228,12 @@ signed or promoted. A row not named here did not run.
 | UE14 | **Part, PASS.** Pipes, flex pipes, conduits, cable trays and ducts: one extra each, no *LOOK AT THESE EXTRAS FIRST*; insulation and a tag on the extra are named, and a tag on one of two keeps that one | fabrication parts |
 | UE32 | **PASS**, complete: *By Category*, *Glass*, *By Category (linked to Eve Mat)*, and the void's line says nothing of a material. After the type's material changed, only the linked one changed | - |
 | UE50 | **Part, PASS.** On a copy of the HVAC sample with 96 families: 30.6 s, 80 read, 9 *NOT LOOKED AT* and named; `nameContains` then read one of them whole; no family left open | one of its families open before the run |
+
+### Run on Revit 2024, 2026-12-28, the night run
+
+Main `a633f7717`, scratch models and Revit's own samples. Nothing is signed or
+promoted. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| UE3 | **Part, PASS**: in the load report's questions the number is there once. Beside it, with FIX9: `revit_building_loads` asks about a space numbered *P1* as *P* | the load report, its 3D view and its Companion page |

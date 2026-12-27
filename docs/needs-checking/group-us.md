@@ -31,13 +31,13 @@ second call shows nothing.
 | **US4** | **A size for a lined duct.** `revit_change` `AUTO_SIZE_MEP` ([row 5b-2521](../fragment-issues/row-5b-2521.md)) with `dry_run=true`, `targetVelocity=5`, width held, sizes 100 to 1200 every 50: the two ducts of US1, then two with no lining. Then for real on one lined duct, and read its Velocity in Revit | The 14"x4" goes to 300 high, free size 306x250, 4.3 m/s; the round one to 350, free size 300, 4.7 m/s; and it says that the size is the outside. The other two get the size and the words of version 2. Revit's own Velocity agrees with the reply |
 | **US5** | **What is on every sheet, first time.** `revit_read` `LIST_VIEWS_ON_SHEET` ([row 5b-2523](../fragment-issues/row-5b-2523.md)) with nothing given, on a sample of 20 sheets or more. Write down the seconds | The whole answer, or *STOPPED* with the sheets left by name. Never *NOT ANSWERED*. Version 2 took 33.5 s on 26 sheets |
 | **US6** | **Stopped early.** The model opened again, `timeLimitSeconds=5`; then nothing given; then `timeLimitSeconds=4` | Soon after 5 s: *STOPPED* first, `sheetsRead` and `sheetsNotRead` make all the sheets, `notRead` names each one left. Then every sheet, with version 2's counts. The last: the outcome line reads NOT ANSWERED, with *NOTHING was read* |
-| **US7** | **One view on every sheet.** The model opened again, `viewName=[a view or a legend on a sheet]` | Its sheets and its box on each, every sheet counted as read, and quicker than US5 |
+| ~~**US7**~~ | **One view on every sheet.** The model opened again, `viewName=[a view or a legend on a sheet]` | Its sheets and its box on each, every sheet counted as read, and quicker than US5 |
 | **US8** | **Which views show it, first time.** `revit_read` `FIND_VIEWS_SHOWING_ELEMENT` ([row 5b-2524](../fragment-issues/row-5b-2524.md)) for 100 panels or more; the model opened again, with `timeLimitSeconds=5`. Write down the seconds | The same views and sheets as version 2 gave, which took 29.8 s. With 5: *STOPPED* first, `viewsNotAsked` filled, `nowhere` empty |
-| **US9** | **A legend on two sheets.** The same for a text note inside that legend | `onSheets` holds both sheets |
+| ~~**US9**~~ | **A legend on two sheets.** The same for a text note inside that legend | `onSheets` holds both sheets |
 | **US10** | **A room that holds nothing.** `revit_read` `FILTER_ELEMENTS_IN_ROOM` ([row 5b-2526](../fragment-issues/row-5b-2526.md)): a room placed where the walls do not close; a second room in one enclosure; an ordinary room with nothing in it | *NOT ENCLOSED*, with what to look at. *REDUNDANT*, another room already fills the walls. **Must not change:** no finding for the ordinary room |
 | **US11** | **A tray size nobody lists.** `revit_change` `SET_MEP_SIZE` ([row 5b-2525](../fragment-issues/row-5b-2525.md)) on two cable trays, `width=310`, `height=0`, `diameter=0`; the same call again; then a width Cable Tray Settings > Size lists | KEPT, and one sentence: *2 cable tray(s) have a width of 310 mm, which Revit keeps, but 'Cable Tray Settings > Size' has no 310 mm size*, the nearest two and both ids. Again: NOTHING CHANGED, and the sentence is still there. **Must not** say it for the listed one |
 | **US12** | **Every duct that carries air.** `revit_change` `AUTO_SIZE_MEP` ([row 5b-2527](../fragment-issues/row-5b-2527.md)) with `dry_run=true` on eight joined ducts that all have a flow, the call that gave 3 sized and 5 no flow. Then for real, and `MEASURE_MEP_VELOCITY` on the same eight | 8 sized, `noFlow` 0. Then the speeds Revit has are the ones the reply gave, once it has worked the system out again |
-| **US13** | **Every pipe that carries water.** `revit_change` `AUTO_SIZE_PIPE` ([row 5b-2528](../fragment-issues/row-5b-2528.md)) with `dry_run=true` on several joined pipes that all have a flow, and one that has none | Every one with a flow sized, and only the last in `noFlow` |
+| ~~**US13**~~ | **Every pipe that carries water.** `revit_change` `AUTO_SIZE_PIPE` ([row 5b-2528](../fragment-issues/row-5b-2528.md)) with `dry_run=true` on several joined pipes that all have a flow, and one that has none | Every one with a flow sized, and only the last in `noFlow` |
 | **US14** | **What can happen to the flow is said.** `revit_change` `SET_MEP_SIZE` ([row 5b-2529](../fragment-issues/row-5b-2529.md)) on one round supply duct with a flow; `AUTO_SIZE_MEP` on one duct; `SET_MEP_SIZE` on one pipe | On both ducts one finding: *Revit works the flow out again after this is kept, and for some sizes gives none. Read the flow before you size again; if it is gone, Undo brings it back.* **Must not** be there for the pipe |
 | **US15** | **BY HAND, NO TOOL.** On a new copy: write down Flow of the ducts on both sides of a terminal box. Change Diameter of one round supply duct upstream of the box in Properties, to a size at which `SET_MEP_SIZE` loses the flow on that copy, such as 203 to 200. Read Flow of the same ducts again | Whether Revit loses the flow by itself. If it does, row 5b-2529 is Revit's own; if not, it is in how the tools write the size |
 
@@ -62,3 +62,14 @@ By the parent session through Heron, on copies of Revit's own samples. The model
 | US13 | **PASS as a dry run.** 8 pipes with a flow and 1 without: 8 sized, 1 in `noFlow`, no connector opened. Main gave the same text. What a kept run does to the flow of pipes: NOT RUN |
 | US14 | **PASS as dry runs.** `SET_MEP_SIZE` on a round duct to 250: the sentence once. `AUTO_SIZE_MEP` on the same duct: once, the last line. `SET_MEP_SIZE` on a pipe, one size it had and one it had not: no such sentence. Before these words, a card that read the flow again after the last regeneration: `AUTO_SIZE_MEP` kept on six ducts of a new copy, 19 lost their flow and it saw none |
 | US15 | NOT RUN |
+
+### Run on Revit 2024, 2026-12-28, the night run
+
+Main `a633f7717`, scratch models and Revit's own samples. Nothing is signed or
+promoted. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| US7 | **PASS**, complete: a legend asked by name, *is on 2 sheets*, both named | - |
+| US9 | **PASS**: a text note inside that legend: both sheets in `onSheets` | - |
+| US13 | **PASS**, and kept: 6 pipes sized for real on the plumbing sample, none of 24 lost its flow, the six read the same flow as before; then undone | - |

@@ -26,7 +26,7 @@ the end. **Nothing here is a proof.**
 | | *SPLIT_MEP_RUN version 3* ([row 5b-2502](../fragment-issues/row-5b-2502.md)) | |
 | **UR3** | One duct of known length selected: `revit_change` `SPLIT_MEP_RUN`, `distanceMm=[longer than it]`; then `distanceMm=0`; then `distanceMm=[its exact length]`; then half its length, and Undo. Then a wall and the duct together with half the length, and Undo | **Must refuse** the first three: REFUSED, and `findings` names the duct, its length in mm and the distance asked, each time for its own reason. The fourth is KEPT. The last splits the duct and says once that the wall is not a duct or a pipe |
 | | *READ_SPACE_LOADS version 5* ([row 5b-2503](../fragment-issues/row-5b-2503.md)) | |
-| **UR4** | **Loads never calculated.** Areas and Volumes on, all spaces: `revit_read` `READ_SPACE_LOADS`. Then set Area and Volume Computations to *Areas only* and ask again; Undo | One line, *All 67 spaces - NO LOAD: Heating and Cooling Loads have never been calculated here*, and not a word that volumes are off. With *Areas only*: one line that says so. **Must not** give a load of 0 as a figure in either |
+| ~~**UR4**~~ | **Loads never calculated.** Areas and Volumes on, all spaces: `revit_read` `READ_SPACE_LOADS`. Then set Area and Volume Computations to *Areas only* and ask again; Undo | One line, *All 67 spaces - NO LOAD: Heating and Cooling Loads have never been calculated here*, and not a word that volumes are off. With *Areas only*: one line that says so. **Must not** give a load of 0 as a figure in either |
 | **UR5** | **A space with a load, and one that has none.** Calculate Heating and Cooling Loads (Analyze tab), ask again; then with one space whose Limit Offset gives it no height among them | The figures match each space's Properties, as version 4 gave them. The space with no height is named with *NO VOLUME* and the others are not touched by it |
 | | *DUPLICATE_VIEWS version 6* ([row 5b-2504](../fragment-issues/row-5b-2504.md)) | |
 | **UR6** | One duct selected: `revit_change` `DUPLICATE_VIEWS`, `duplicateOption=Duplicate`. Then a plan with `duplicateOption=copy`. Then a plan and the duct together with `duplicateOption=Duplicate`, and Undo | **Must refuse** the first two: REFUSED; the duct is named with its category and id as not a view, and the second gives the three ways there are. The third is KEPT: one copy, and the duct named |
@@ -104,3 +104,12 @@ Nothing is signed or promoted.
 | UR11 | **PASS**, complete: pipes and a duct with a pipe type: 2 insulated, the duct left, types named; the other way round too; a duct alone refused | - |
 | UR16 | **Part, PASS.** 126 valves in one call in 2.5 s; with `includeLinks=true`, 80 more blocked by the link, no linked ceiling over a valve | a host model with linked ceilings over valves |
 | UR18 | **Part, PASS.** Tags in a dependent view and then none in its parent; spaces tagged on their own level; walls and ducts of two levels with what the view does not show named; a cropped plan that hides them all refused | walls or doors among other ducts; members of assemblies, beam systems and reinforcement |
+
+### Run on Revit 2024, 2026-12-28, the night run
+
+Main `a633f7717`, scratch models and Revit's own samples. Nothing is signed or
+promoted. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| UR4 | **PASS**, complete: never calculated, one line for all 7 spaces and no word of volumes; *Areas only*, one line that says so; no 0 W given as a load | - |

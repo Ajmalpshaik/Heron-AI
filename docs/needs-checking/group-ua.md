@@ -29,7 +29,7 @@
 | **UA8** | **Excel.** Open a load CSV of a Space with an Arabic name | The name reads right |
 | **UA9** | **A PDF that is open.** Print a load report twice, the second time with the PDF open in a reader | The second says the PDF was not printed. **Positive:** closed - a new PDF |
 | **UA10** | **The loads page in a browser.** Press Recalculate; then load the 3D view of one model, move the chat to another and make a dashboard | One short sentence, not about 25 lines; the first model's shapes are gone |
-| **UA11** | **A record's time.** Ask Heron for the record of a run made today (`heron_run_record`) | Both clocks are shown, UTC and this PC's |
+| ~~**UA11**~~ | **A record's time.** Ask Heron for the record of a run made today (`heron_run_record`) | Both clocks are shown, UTC and this PC's |
 | ~~**UA12**~~ | **Which tool failed.** `python brain/heron_validate.py audit --file <a.jsonl>` | Failures are listed by tool, and it says how many name none |
 
 Nothing here signs or promotes anything.
@@ -42,3 +42,12 @@ promoted. A row not named here did not run.
 | ID | Result | Left |
 |---|---|---|
 | UA12 | **PASS** on this PC: 12 failures listed by kind, and *12 failure(s) name no fragment*. The row's command lacked `--file`; it is corrected above | - |
+
+### Run on Revit 2024, 2026-12-28, the night run
+
+Main `a633f7717`, scratch models and Revit's own samples. Nothing is signed or
+promoted. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| UA11 | **PASS**: both clocks are shown, UTC and this PC's | - |

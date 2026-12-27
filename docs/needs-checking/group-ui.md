@@ -34,7 +34,7 @@ setting of Revit itself: write down the file Revit is on before, and put it back
 | **UI8** | **Does it last?** After UI6, close Revit and open it again | Write down which file it is on. Nobody knows yet. |
 | | *SET_DEFAULT_TYPE, new* (#2223) | |
 | **UI9** | **The type Revit starts with.** A duct type by name with `category=Round Duct`; one selected door; a text type; a railing type | **Today: rolled back, and the reply says so** ([row 5b-2413](../fragment-issues/row-5b-2413.md)): "it would become", never "is now", and the tools start with the old type. Once an add-in that can keep it is installed: the Duct, Door and Text tools each start with the new one, and nothing already drawn changed; write down whether Revit's Undo list has an entry for it, and what one Undo takes back. The railing: write down what Revit does. |
-| **UI10** | **What it must leave alone.** A name two families have; a name no type has; two walls of different types selected; the id of a wall type with `category=Pipes` | **Must refuse:** each names the choices, and the default is as it was. |
+| ~~**UI10**~~ | **What it must leave alone.** A name two families have; a name no type has; two walls of different types selected; the id of a wall type with `category=Pipes` | **Must refuse:** each names the choices, and the default is as it was. |
 | | *CREATE_PIPE_FLUID, new* (#2224) | |
 | **UI11** | **THE UNITS, AND THE FIRST THING TO RUN.** `fluidName=Water copy copyFrom=Water`; then *Test fluid* with two rows - 10 °C, 3 mPa.s, 1040 kg/m³ and 20 °C, 2.5 mPa.s, 1035 kg/m³; then one more in `units=imperial` | *Water copy* shows Water's own numbers in Mechanical Settings > Fluids, and the reply says the same ones. *Test fluid* shows what was typed. The rows of zeros in Revit's own glycol tables do not stop it; a copy of such a glycol counts them. **If a number differs, stop: the units are wrong.** |
 | ~~**UI12**~~ | **What it must leave alone.** *Test fluid* again; one row with two numbers; a viscosity in Pa.s (0.003 at 1040 kg/m³); 68, 1.0, 62.4 with no units given; a copy of a fluid that is not there; a name and no numbers | **Must refuse:** each with its own reason, never one about a glycol. No new fluid is there, not even an empty one. |
@@ -120,3 +120,12 @@ promoted. A row not named here did not run.
 |---|---|---|
 | UI1 | **PASS**, complete: 9.5 not listed is refused naming the nearest; 9.525 in the second segment is given as 9.525 and said; 47 refused; a flexible pipe set to 33, with no list to check, and said | - |
 | UI2 | **Part, PASS.** A type with two segment rules: 9.5 and 25 go to the right segment; 15.875 rolled back, *holds 25 mm, as before*, nearest 15 and 20 | a borrowed duct |
+
+### Run on Revit 2024, 2026-12-28, the night run
+
+Main `a633f7717`, scratch models and Revit's own samples. Nothing is signed or
+promoted. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| UI10 | **PASS**, complete: a name nobody has, an id of another category, a name several types have, two walls of two types: each refused, naming the choices | - |
