@@ -35,3 +35,15 @@
 | **TY12** | Reports: `REPORT_CENTROID`, `REPORT_LOCATION`, `REPORT_DESIGN_OPTIONS`, `REPORT_JOINED_ELEMENTS`, `REPORT_GLOBAL_PARAMETERS`, `REPORT_GEOMETRY_COMPLEXITY`, `READ_MODEL_FILE_INFO` | In that order: a loaded family has a centre in mm; a full-circle line does not stop the answer; the primary option is not called hidden; the element that is CUT is the one that loses volume; an angle and an area read in their own unit; a text note is *not measured*, not 0; an older file is not called newer |
 
 Nothing here signs or promotes anything.
+
+### Run on Revit 2024, 2026-12-27 (evening)
+
+Cards from main `dba1e2284`, on a scratch project, changes kept in it. Run by the session that had Revit open and
+written up by one that had none, from its replies. **No run here is a proof: nothing is signed or promoted.** A row
+not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+
+| TY7 | **Part, PASS.** `place-model-groups` v2 (DRAFT): a model group placed on a second level, read back on that level at offset 0, kept; a group name nothing has was REFUSED naming the groups there are | the case the row is about: a level type measured from the Survey Point, survey height not 0 |
+| TY9 | **Part, PASS.** `select-openings` v4 (DRAFT) on openings in two straight walls and one curved wall, a floor and a roof: `found 5`, each under its kind (2 straight, 1 arc, 1 floor, 1 roof); a door was not counted | the ceiling and the beam |

@@ -32,4 +32,16 @@
 | **TZ9** | `EXPORT_FABRICATION_TO_PCF` (Publish): five fabrication parts | The number of parts it counts in the file is said and matches. **Negative:** a wall handed in is named as left out |
 | **TZ10** | `LINK_FILES` version 4, a Navisworks file on Revit 2026, origin to origin | It shows in Manage Links. **Negative:** on 2024 it is refused and names Insert > Coordination Model |
 
+### Run on Revit 2024, 2026-12-27 (evening)
+
+Cards from main `dba1e2284`, on a scratch project, changes kept in it. Run by the session that had Revit open and
+written up by one that had none, from its replies. **No run here is a proof: nothing is signed or promoted.** A row
+not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+
+| TZ1 | **Part, PASS.** `set-link-display` v1: By Linked View with no linked view named, with a view the link has not got, and a word it does not know, each REFUSED; By Host View on a view already so read NOTHING CHANGED | By Linked View itself (the link had no plan); the row's own negative, a template that holds the links; the dialog look |
+| TZ2 | **Part, PASS.** `edit-panel-schedule` v1: a spare on an empty slot and spaces on 2 to 4, kept; a slot in use and a word it does not know REFUSED, nothing changed. What removing and moving did is being repaired in another session and is not written here | moving a real circuit - the panel had no distribution system; the schedule look |
+
 Nothing here signs or promotes anything.

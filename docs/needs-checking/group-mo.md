@@ -75,6 +75,17 @@ is [`tools/jobs/offset-insert-views-systems-analysis-mo-2026-11-03.yaml`](../../
 | **MO7** | *The save question.* In a saved copy of "Heron MO Host" and of its link: the positive with `--apply`, Keep; then Ctrl+S by hand | **RECORD** Revit's Location Position Changed question and its choices; choose Save, then Manage > Coordinates > Report Shared Coordinates on the link and CHECK_LINK_COORDINATES - the same values as `expected` (the second route). Then once more with SAVE_DOCUMENT instead of Ctrl+S, in a fresh copy: **RECORD** what Revit does with the waiting position (row 5b-1461) |
 | **MO8** | *The second routes.* Modify > Offset by hand on C1 (Numerical 500, Copy, Tab for the chain, cursor inside); Insert > Insert from File > Insert Views from File by hand on MO Detail | Revit's own copies at the same places as MO2's; the same view and four elements as MO3's. One Ctrl+Z takes each Heron run back as one entry |
 
+### Run on Revit 2024, 2026-12-27 (evening)
+
+Cards from main `dba1e2284`, on a scratch project, changes kept in it. Run by the session that had Revit open and
+written up by one that had none, from its replies. **No run here is a proof: nothing is signed or promoted.** A row
+not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+
+| MO2 | **Part, PASS.** `offset-line-chain` v2 (DRAFT): a chain of 3 detail lines copied 500 mm towards a point, then moved 300 mm the other way, corners kept joined and read back within 0.3 mm; a wall copied 200 mm; a tag handed in REFUSED (`offsetCount 0`, in `notOffset`); distance 0 REFUSED. All kept but the two refusals | the text-note negative T1, the rectangle M1, C1's four-piece chain (8 in 3 chains), the doors on W1 |
+
 ### Ready to run (2026-12-09)
 
 *Written by session J2, a cloud session with no Revit - **nothing below has run**. For issue [#904](https://github.com/Ajmalpshaik/Heron-AI/issues/904) (MO2) and [#905](https://github.com/Ajmalpshaik/Heron-AI/issues/905) (MO3, MO6, MO7). Before any change: Changes on at the ribbon, and **Ask to Keep ON** in Heron's Settings, so Revit asks Keep or Discard (D-126) - **Discard** is the roll-back. Scratch copies only. Write each result into its row above - date, Revit release, model, what came back. Nothing here is signed.*

@@ -45,6 +45,18 @@ connected, and `< /dev/null` on every line.
 | **DP7** | The rest on **Revit 2020** and **2027** (attach-walls on 2027 only) | the same answers. Compiled on every declared release; what Revit DOES was measured on none |
 | ~~**DP8**~~ | The signatures, on the owner's word only, after the rows above | `python brain/heron_validate.py accept <fragment> --by "Ajmal PS"` for each of the seven **PASSED - matched 2026-12-03 (R3, a cloud session, no Revit) to the result already recorded; nothing was run again.** All seven cards this row names were signed: `attach-walls` (2026-11-07), `paint-faces`, `create-mass-floors`, `place-wall-sweeps`, `create-edge-sweeps` and `set-reference-plane-length` (2026-10-18, PROVEN, none moved since), and `create-radial-grids` (signed 2026-10-19, then merged into `create-grids` on 2026-11-01). |
 
+### Run on Revit 2024, 2026-12-27 (evening)
+
+Cards from main `dba1e2284`, on a scratch project, changes kept in it. Run by the session that had Revit open and
+written up by one that had none, from its replies. **No run here is a proof: nothing is signed or promoted.** A row
+not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+
+| DP5 | **Part.** `place-wall-sweeps` v1: one wall, type *Cornice*, interior, at 0 mm - 1 made and read back on its wall, kept. A type name nothing has made nothing and listed the types, but read NOTHING CHANGED (row [5b-2407](../fragment-issues/row-5b-2407.md)'s issue carries it) | the four walls, a skirting type, the look at the door |
+| DP6 | **Part.** `write-element-parameters` v11: Location Line = Core Centerline kept | the look in Properties; the Cross-Section half, which another session is repairing and is not written here |
+
 ### Ready to run (2026-12-09)
 
 *Written in a cloud session with no Revit (J11, issue #993). Nothing here has been run; no result is claimed.*
