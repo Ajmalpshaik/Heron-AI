@@ -581,4 +581,4 @@ utterances:
   # ADDED 2026-12-27, issue #2163 - SET_SHARED_PARAMETER_FILE, a write, shares
   # these words, and a question about the file is a read's to answer (D-86).
   - what is in the shared parameter file
-  - show me the shared parameter file path
+  - what is the shared parameter file path

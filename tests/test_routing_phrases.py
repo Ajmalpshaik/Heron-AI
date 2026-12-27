@@ -591,6 +591,7 @@ READS = [
     # 2026-12-27, right on main too, and held: questions beside the new tools of
     # issues #2163 and #2226. In a trial the new cards' words took the last three.
     ("where is the shared parameter file", "REPORT_SHARED_PARAMETER_FILE"),
+    ("show me the shared parameter file path", "REPORT_SHARED_PARAMETER_FILE"),
     ("which services does the fabrication configuration have", "REPORT_FABRICATION_SETUP"),
     ("which fabrication services are not used", "REPORT_FABRICATION_SETUP"),
     ("tell me which Revit made E:\\Share\\Struct.rvt", "READ_MODEL_FILE_INFO"),
@@ -688,8 +689,8 @@ DECLARED = [
     # in a trial, before the read's card said it.
     ("what is in the shared parameter file", "REPORT_SHARED_PARAMETER_FILE",
      "issue #2163: answered SET_SHARED_PARAMETER_FILE"),
-    ("show me the shared parameter file path", "REPORT_SHARED_PARAMETER_FILE",
-     "issue #2163: answered SET_SHARED_PARAMETER_FILE"),
+    ("what is the shared parameter file path", "REPORT_SHARED_PARAMETER_FILE",
+     "issue #2163: said so that 'show me the shared parameter file path' reaches the read"),
 ]
 
 OWN = [
