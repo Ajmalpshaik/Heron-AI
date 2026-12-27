@@ -90,14 +90,11 @@ namespace Heron.Revit.Addin
         /// Every sheet in the active document, what is on it, what it is
         /// drawn on, and what revisions it carries.
         /// </summary>
-        public static string List(UIApplication app)
+        public static string List(UIApplication app, string request)
         {
-            var doc = RevitOperations.ActiveDocument(app);
-            if (doc == null)
-            {
-                return Json.Error("no_document",
-                    "No model is open in Revit. Open one and ask again.");
-            }
+            string refusal;
+            var doc = RevitPinnedModel.ToRead(app, request, out refusal);
+            if (doc == null) return refusal;
 
             var sheets = new List<ViewSheet>();
             foreach (var element in new FilteredElementCollector(doc)

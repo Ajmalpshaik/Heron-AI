@@ -103,14 +103,11 @@ namespace Heron.Revit.Addin
         /// Every family and type in the active document, with how many of
         /// each are actually placed.
         /// </summary>
-        public static string List(UIApplication app)
+        public static string List(UIApplication app, string request)
         {
-            var doc = RevitOperations.ActiveDocument(app);
-            if (doc == null)
-            {
-                return Json.Error("no_document",
-                    "No model is open in Revit. Open one and ask again.");
-            }
+            string refusal;
+            var doc = RevitPinnedModel.ToRead(app, request, out refusal);
+            if (doc == null) return refusal;
 
             // ONE PASS FOR INSTANCES. Keyed by the TYPE each one uses, so a
             // type with no instances is visible as an absence rather than

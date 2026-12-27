@@ -238,7 +238,7 @@ def main():
         read = code_only(handle.read())
     table_at = read.find("RevitOperations.ResolveCategory(category, out builtIn)")
     shown_at = read.find("RevitFragment.CategoryByShownName(doc, category, out builtIn)")
-    check(0 <= read.find("RevitOperations.ActiveDocument(app)") < table_at < shown_at,
+    check(0 <= read.find("RevitPinnedModel.ToRead(app, request, out refusal)") < table_at < shown_at,
           "the parameter read asks the table first, then the name Revit shows, in the open model")
     check('"unknown_category"' in read[shown_at:shown_at + 400]
           and "builtIn == BuiltInCategory.INVALID" in read[shown_at:shown_at + 400],
@@ -250,14 +250,14 @@ def main():
         groups = code_only(handle.read())
     table_at = groups.find("RevitOperations.ResolveCategory(wanted, out builtIn)")
     shown_at = groups.find("RevitFragment.CategoryByShownName(doc, wanted, out builtIn)")
-    check(0 <= groups.find("RevitOperations.ActiveDocument(app)") < table_at < shown_at,
+    check(0 <= groups.find("RevitPinnedModel.ToRead(app, request, out refusal)") < table_at < shown_at,
           "the groups read asks the table first, then the name Revit shows, in the open model")
     check(shown_at >= 0 and '"unknown_category"' in groups[shown_at:shown_at + 400]
           and "builtIn == BuiltInCategory.INVALID" in groups[shown_at:shown_at + 400],
           "and a word neither knows is refused there too, by the groups read")
-    wrong = groups.find('"wrong_document"')
+    wrong = groups.find("if (doc == null) return refusal;")
     check(0 <= wrong < table_at,
-          "and the wrong model in front is said before a category is looked up in it")
+          "and the wrong model is refused before a category is looked up in it")
 
     print()
     print("A parsed value that is no category is not one")

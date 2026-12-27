@@ -188,7 +188,7 @@ from heron_fragment_values import (                         # noqa: E402,F401
     _provides_lines, _card_constants)
 from heron_pinned_model import (                            # noqa: E402,F401
     SESSION_READS, _reads_the_session, SESSION_SWITCHES, _switches_the_session,
-    _aim_at_pin, _FRONT_SAID, _pin_and_front,
+    _aim_at_pin, _read_pinned, _FRONT_SAID, _pin_and_front,
     _front_sentence, _said_front, _front_refusal, _why_no_project, _project_note,
     _with_project_note, _asks_project)
 from heron_why_facts import (                               # noqa: E402,F401
@@ -628,8 +628,7 @@ def revit_select_by_category(category: str = "ducts") -> str:
     # reads as "do not check": a first request has nothing to compare against,
     # and refusing it would make the pin unobtainable.
     reply = session.request("select_by_category",
-                            op_args={"category": category,
-                                     "expectProject": pinned.project_information_id or ""})
+                            op_args=_aim_at_pin({"category": category}))
     session.close()
     # HOW THIS CALL ENDED, FROM THE ADD-IN'S REPLY (row 5b-389): a refusal
     # such as unknown_category is "refused" though its first line never says
@@ -742,7 +741,7 @@ def revit_links() -> str:
     except NotBound as unbound:
         return _ended("refused", str(unbound))
 
-    reply = session.request("list_links")
+    reply = _read_pinned(session, "list_links")
     session.close()
     _ended_by_reply("revit_links", reply)
 
@@ -3258,7 +3257,7 @@ def _schedule_names():
         session = binding.resolve()
     except NotBound:
         return None
-    reply = session.request("list_schedules")
+    reply = session.request("list_schedules", op_args=_aim_at_pin({}))
     session.close()
     if not isinstance(reply, dict) or not reply.get("ok") or pinned.check(reply):
         return None
@@ -3586,6 +3585,9 @@ def _load_settings(kind):
             session = binding.resolve()
         except NotBound as unbound:
             return stopped(str(unbound), "refused")
+        # NOT AIMED AT THE PIN, and it must not be (row 5b-2389): the view wanted
+        # is the one on the screen. With another model in front, that model
+        # answers and the pin below refuses it.
         views = session.request("list_views")
         session.close()
         if not isinstance(views, dict) or not views.get("ok"):
@@ -5287,6 +5289,9 @@ def _dashboard_colour(parameter, clear=False, identity=None):
         except NotBound as unbound:
             _note(tool, started, 0, reply=str(unbound), outcome="refused")
             return {"ok": False, "said": str(unbound)}
+        # NOT AIMED AT THE PIN, and it must not be (row 5b-2389): the view wanted
+        # is the one on the screen. With another model in front, that model
+        # answers and the pin below refuses it.
         views = session.request("list_views")
         session.close()
         if not isinstance(views, dict) or not views.get("ok"):

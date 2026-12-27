@@ -48,6 +48,9 @@ namespace Heron.Revit.Addin
     ///   no view called 'Sheet' in <the project>". `Pinned` names which open
     ///   model the chat meant and where it stands; RevitCapture refuses,
     ///   naming both models, when it is not the one in front.
+    ///
+    /// `Refusal` is asked by RevitPinnedModel for every request that names its
+    /// model, the lists and Select by Category too (row 5b-2389).
     /// </summary>
     internal static class HeronPicture
     {
@@ -131,6 +134,73 @@ namespace Heron.Revit.Addin
                  + "works on (Constitution 12b). NOTHING was pictured. Bring \"" + pinned + "\" to the "
                  + "front in Revit and ask again - or, to work on \"" + front + "\", say 'use this "
                  + "model' first.";
+        }
+
+        /// <summary>
+        /// The same refusal for Select by Category (row 5b-2389). A selection
+        /// belongs to the window in front, and Heron never brings another window
+        /// there by itself, so the modeller is told to.
+        /// </summary>
+        internal static string BehindSelection(string pinned, string front)
+        {
+            // TWO FILES OF ONE NAME: "bring Tower forward, Tower is in front" says
+            // nothing, so the names give way to which file is meant.
+            var twins = string.Equals(pinned, front, StringComparison.OrdinalIgnoreCase);
+            return (twins
+                    ? "This chat is pinned to one open file called \"" + pinned + "\", and another file of "
+                      + "the same name is in front in Revit now"
+                    : "This chat is pinned to \"" + pinned + "\", and \"" + front + "\" is the model in "
+                      + "front in Revit now")
+                 + ". A selection shows only in the model in front, and Heron does not switch windows by "
+                 + "itself. NOTHING was selected, and what was selected is as it was. Bring "
+                 + (twins ? "the other \"" + pinned + "\"" : "\"" + pinned + "\"")
+                 + " to the front in Revit and ask again - or, to work on the one in front, say 'use "
+                 + "this model' first.";
+        }
+
+        /// <summary>
+        /// Why a request that names its model cannot be answered from it, as the
+        /// refusal's CODE and MESSAGE - or null when it can, or names none.
+        ///
+        /// ONE COPY, for the picture, Select by Category and every list reader
+        /// (row 5b-2389). BEHIND is what the caller says when the model is open
+        /// and another is in front: a picture and a selection need the window, so
+        /// they pass their sentence; a list needs only the model, so it passes
+        /// null and is let through. NOTHING is the word for what was not done -
+        /// "read", "selected", "pictured". FOUND is the model named, FRONT the
+        /// title of the one in front.
+        /// </summary>
+        internal static string Refusal(string title, string path,
+                                       System.Collections.Generic.IList<OpenModel> open, string front,
+                                       string nothing, Func<string, string, string> behind,
+                                       out OpenModel found, out string message)
+        {
+            message = null;
+            switch (Pinned(title, path, open, out found))
+            {
+                case PinState.Behind:
+                    if (behind == null) return null;
+                    message = behind(found.Title, front);
+                    return "document_not_in_front";
+                case PinState.NotOpen:
+                    var titles = new List<string>();
+                    foreach (var one in open) if (one != null) titles.Add(one.Title);
+                    message = (string.IsNullOrEmpty(path)
+                               ? "No open model called \"" + title + "\""
+                               : "No open model saved at \"" + path + "\"")
+                        + ". Open: "
+                        + (titles.Count == 0 ? "(none)" : string.Join(", ", titles.ToArray()))
+                        + ". NOTHING was " + nothing + ". Say 'use this model' to move this chat onto "
+                        + "the one in front.";
+                    return "no_such_document";
+                case PinState.Ambiguous:
+                    message = "More than one open model is called \"" + title + "\", so naming it "
+                        + "cannot say which was meant. NOTHING was " + nothing + ". Save them so their "
+                        + "file paths tell them apart.";
+                    return "ambiguous_document";
+                default:
+                    return null;
+            }
         }
 
         /// <summary>

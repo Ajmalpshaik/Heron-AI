@@ -256,8 +256,8 @@ CLIENT = "roundtrip-a"
 OTHER_CLIENT = "roundtrip-b"
 
 
-def call(handle, op, client=CLIENT, conversation=None):
-    body = {"op": op, "token": TOKEN}
+def call(handle, op, client=CLIENT, conversation=None, fields=None):
+    body = dict(fields or {}, op=op, token=TOKEN)
     if client is not None:
         body["client"] = client
     if conversation is not None:
@@ -600,6 +600,49 @@ def a_long_job_never_holds_the_door(failures):
         except Exception:
             proc.kill()
         shutil.rmtree(scratch, ignore_errors=True)
+
+
+def the_model_a_request_names(handle, failures):
+    """
+    ROW 5b-2389, issue #2297: a list is read from the model the request names,
+    and a selection is refused before anything is selected when that model is
+    not in front. The host has two files called Tower open, the backup in front,
+    and decides by the add-in's own rule, HeronPicture.Refusal.
+    """
+    mine = {"document": "Tower", "documentPath": "C:\\jobs\\Tower.rvt"}
+    front = "C:\\backup\\Tower.rvt"
+
+    def said(ok, what, reply):
+        if ok:
+            print("  PASS  %s" % what)
+        else:
+            failures.append("%s: %r" % (what, reply))
+
+    reply = call(handle, "test_pinned_read", fields=mine)
+    said(reply.get("ok") and reply.get("documentPath") == mine["documentPath"]
+         and reply.get("wasActiveDocument") is False,
+         "a list is read from the pinned model while another file of its name is in front", reply)
+    reply = call(handle, "test_pinned_select", fields=mine)
+    said(reply.get("error") == "document_not_in_front"
+         and "NOTHING was selected" in (reply.get("message") or "")
+         and "to the front in Revit" in (reply.get("message") or ""),
+         "a selection there is refused, and says to bring that model to the front", reply)
+    # A CHAT OF THE LAST VERSION NAMES NO MODEL, and gets the one in front.
+    reply = call(handle, "test_pinned_read", fields={"expectProject": "template-id"})
+    said(reply.get("ok") and reply.get("documentPath") == front and reply.get("selectedIn") == "",
+         "the refused selection touched nothing, and a request naming no model gets the front one",
+         reply)
+    reply = call(handle, "test_pinned_read",
+                 fields={"document": "Tower", "documentPath": "C:\\closed\\Tower.rvt"})
+    said(reply.get("error") == "no_such_document"
+         and "NOTHING was read" in (reply.get("message") or ""),
+         "a pinned model that is closed is refused, never swapped for one of its name", reply)
+    reply = call(handle, "test_pinned_read", fields={"document": "Draft"})
+    said(reply.get("error") == "ambiguous_document",
+         "two never-saved models of one name are refused, never picked between", reply)
+    reply = call(handle, "test_pinned_select", fields={"document": "Tower", "documentPath": front})
+    said(reply.get("ok") and reply.get("selectedIn") == front,
+         "and a selection in the model that is in front is made", reply)
 
 
 def ask_to_keep_said(failures):
@@ -1083,6 +1126,8 @@ def main():
             print("  PASS  chat A was never cut off")
         else:
             failures.append("first client stopped working: %r" % reply)
+
+        the_model_a_request_names(handle, failures)
 
         # --- A CALL THE MODEL HOLD REFUSES GIVES BACK A LEASE IT ONLY JUST TOOK ---
         # Row 5b-1662: the lease is claimed when a request arrives and the model
