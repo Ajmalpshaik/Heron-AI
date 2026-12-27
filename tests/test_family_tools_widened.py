@@ -368,9 +368,12 @@ def main():
 
     code = re.sub(r"//[^\n]*", "", fragment("set-family-form-ends"))
     wrote = code.find("write(job.Item1, first, to);")
-    check(0 < code.find("heldBy(form, i == 0)") < code.find("GetAssociatedFamilyParameter") + 400
-          and code.find('refused = "Nothing was changed. "') < wrote,
+    refusal = code.find('refused = "Nothing was changed. "')
+    check(0 < code.find("GetAssociatedFamilyParameter(own)") < code.find("heldBy(form, i == 0)") < refusal < wrote,
           "#2213: what drives or holds an end is looked for before any form is changed")
+    check(0 < code.find('problems.Add("Whether a family parameter drives "') < refusal
+          and 'notRead.Add("what the locked or labelled dimension "' in code,
+          "#2213: and a driver or a lock Revit would not say is refused or told, never taken for none")
     check(0 < wrote < code.find("doc.Regenerate();") < code.find("joinedNow != joinedBefore")
           < code.find("moved with the form"),
           "#2213: and the ends, the cuts and the planes are read again after")

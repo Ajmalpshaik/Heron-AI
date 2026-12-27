@@ -150,6 +150,8 @@ Func<double, double, double, bool> startFirst = (oldStart, oldEnd, newStart) =>
     Func<List<Dimension>> dimensions = () =>
         new FilteredElementCollector(doc).OfClass(typeof(Dimension)).Cast<Dimension>().ToList();
 
+    // What Revit would not say, told in the answer and never taken for "the same".
+    var notRead = new List<string>();
     // WHAT HOLDS AN END: a lock on the face there, or a dimension labelled on it. A
     // face Revit gives no geometry for is left to the read-back.
     Func<GenericForm, bool, string> heldBy = (f, first) =>
@@ -179,7 +181,7 @@ Func<double, double, double, bool> startFirst = (oldStart, oldEnd, newStart) =>
                         : "a lock" + (to.Length == 0 ? "" : " to " + to);
                 }
             }
-            catch (Exception) { }
+            catch (Exception) { notRead.Add("what the locked or labelled dimension " + idOf(d.Id) + " holds"); }
         }
         return null;
     };
@@ -264,7 +266,13 @@ Func<double, double, double, bool> startFirst = (oldStart, oldEnd, newStart) =>
                 var own = form.get_Parameter(i == 0 ? kind.Item4 : kind.Item5);
                 FamilyParameter driver = null;
                 try { driver = own == null ? null : doc.FamilyManager.GetAssociatedFamilyParameter(own); }
-                catch (Exception) { }
+                catch (Exception ex)
+                {
+                    problems.Add("Whether a family parameter drives " + label(form) + "'s " + name + " could not be read, so it "
+                        + "was left alone: " + ex.Message);
+                    bad = true;
+                    continue;
+                }
                 var holds = driver != null ? null : heldBy(form, i == 0);
                 if (driver != null)
                     problems.Add(label(form) + "'s " + name + " is driven by the family parameter \"" + driver.Definition.Name
@@ -357,7 +365,6 @@ Func<double, double, double, bool> startFirst = (oldStart, oldEnd, newStart) =>
 
         // READ BACK.
         var lines = new List<string>();
-        var notRead = new List<string>();
         foreach (var job in jobs)
         {
             var form = job.Item1;
@@ -410,8 +417,8 @@ Func<double, double, double, bool> startFirst = (oldStart, oldEnd, newStart) =>
             findings.Add("These moved or changed too, because something ties them to a form that changed: " + string.Join(", ", moved)
                 + ". Look at them before going on.");
         if (notRead.Count > 0)
-            findings.Add("NOT READ, so not known to be unchanged: " + string.Join(", ", notRead.Take(10))
-                + (notRead.Count > 10 ? " and " + (notRead.Count - 10) + " more" : "") + ".");
+            findings.Add("NOT READ, so not known to be unchanged: " + string.Join(", ", notRead.Distinct().Take(10))
+                + (notRead.Distinct().Count() > 10 ? " and " + (notRead.Distinct().Count() - 10) + " more" : "") + ".");
     }
 }
 
