@@ -1,0 +1,106 @@
+heron-agent: HERON-REVIT-ELE-010
+heron-step: 17
+heron-status: DRAFT
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-SEL-041
+semantic-identity: "pick one loaded family by its name - the family itself, with its id, its types and whether any is placed - ready to hand on to a delete"
+kind: filter
+domain: revit.selection
+capability: SELECT_LOADED_FAMILY
+version: 1
+source: OFFICIAL
+risk: READ
+
+# WHY IT EXISTS - a comment, not `purpose`, because `purpose` is searched. Issue
+# #2211: one unused nested family had to go, and nothing picked a loaded family by
+# its name. Its id was found by the place of a nameless row in another tool's list.
+#
+# WRITTEN NEW, NOT WIDENED:
+#   SELECT_TYPES hands on TYPES, needs a category, and matches part of a name. A
+#     family is not a type, and its proof is for types.
+#   FIND_PURGEABLE_ELEMENTS hands on what is UNUSED, every one of a kind, and
+#     nothing at all on Revit 2020 to 2023.
+#   REPORT_NESTED_FAMILIES is what is PLACED in the family; a family with nothing
+#     placed is not there.
+#
+# READ ONLY - opens no transaction and needs none. COMPILED FOR 2020 TO 2027. Run once in
+# a family on Revit 2024 (NEEDS-CHECKING Group UH, UH5), not proved; the Family Type
+# parameter that chooses a family with nothing placed was added after that and is NOT RUN.
+purpose: >
+  Picks a loaded family by its name - the family itself, not its types and not what
+  is placed from it - in a project or in the family that is open. One name, or
+  several with semicolons between; its id does as well. Says for each its id,
+  category, types and placed instances, and hands it on, so a delete can follow.
+  A name that is not loaded, or that two families have, picks nothing and lists the
+  close ones. Changes nothing.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    # The family's name as the Project Browser shows it, whole; several with
+    # SEMICOLONS between, which Revit allows in no name. ".rfa" on the end does not
+    # count, and capitals only where two names differ by them. The number Revit
+    # shows for the family, or its long id, is taken too.
+    - name: familyNames
+      type: string
+      source: request
+  provides:
+    - name: elements
+      # The families, in the order named, for DELETE_ELEMENTS, EDIT_TEXT_VALUES
+      # field Family or any tool that takes elements. EMPTY when any one name could
+      # not be settled - all or nothing. To DELETE, run DELETE_ELEMENTS with
+      # expect_from="select-loaded-family where familyNames=<the same>" once the
+      # modeller has said yes to what its dry run lists (Article 7).
+      role: result
+      type: IList<Element>
+    - name: picked
+      # ONE STRING, "  ||  " between families: name, id, category, its types, how
+      # many are placed, in a family which Family Type parameter chooses it and in
+      # which types, and who holds it in a shared model.
+      role: result
+      type: string
+    - name: scanned
+      # How many families are loaded here. Work done, never a thing found (D-52).
+      role: accounting
+      type: int
+    - name: refused
+      # Why nothing was picked, every name that could not be settled in it, with the
+      # families that have it in their name. Empty when the call ran.
+      role: accounting
+      type: string
+    - name: findings
+      type: IList<string>
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  `Family.FamilyCategory`, `IsInPlace` and `GetFamilySymbolIds`,
+  `Document.OwnerFamily`, `ElementType.FamilyName`, `FamilyManager.Parameters` and
+  `Types`, `FamilyType.AsElementId` and `WorksharingUtils.GetCheckoutStatus` are in
+  RevitAPI.xml on all eight releases (read 2026-12-27). No id is built from a number: a typed one is compared as text, so the
+  64-bit ids of 2024 do not reach this. One implementation, no #if.
+
+# ROUTING - rows naming this card are in SELECT_TYPES' and FIND_PURGEABLE_ELEMENTS'
+# reach; those two stay as they are.
+#
+#   "pick the family called X"               -> here
+#   "delete the family called X"             -> here, then DELETE_ELEMENTS on a yes
+#   "what families are loaded"               -> SELECT_TYPES by category, or the
+#                                               fixed read revit_families
+#   "which families are unused"              -> FIND_PURGEABLE_ELEMENTS
+#   "select everything placed from family X" -> SELECT_BY_PARAMETER_VALUE,
+#                                               parameterName Family
+#   "rename this family"                     -> EDIT_TEXT_VALUES, field Family
+#
+# These sentences were written when the card was made, from the words of issue
+# #2211; they are not a modeller's own.
+utterances:
+  - pick a loaded family by its name
+  - find one loaded family by name and give me its id
+  - select the family itself by its name so it can be deleted
+  - pick the unused nested family by its name

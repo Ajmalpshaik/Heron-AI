@@ -24,7 +24,11 @@ risk: MODIFY
 # Revit 2024: a wall type with one core layer of four came back with all four in the
 # core, kept, and the answer said nothing. Now all a structure holds is read before
 # and after; a type where anything but the material moved, or that Revit refuses, is
-# put back and named in `putBack`. Version 6 is another pull request's (#2360).
+# put back and named in `putBack` - and in `refused` too when nothing else changed.
+
+# VERSION 6 (2026-12-27) - a `leaveOut` that names nothing is said in `refused`, so
+# the answer reads REFUSED as on other cards. Seen on Revit 2024: it changed
+# nothing, as it should, and read NOTHING CHANGED.
 
 # VERSION 5 (2026-12-27, issue #2187) - `leaveOut`: the types behind the ids Revit
 # names, or types by name, are left alone and the rest is swapped. Left out, the
@@ -142,6 +146,12 @@ contract:
       # thing it changed (D-52).
       role: accounting
       type: IList<ElementId>
+    - name: refused
+      # VERSION 6: why nothing was looked at - a `leaveOut` that names nothing.
+      # VERSION 7: or that nothing changed because every type that holds the
+      # material was put back. Empty otherwise.
+      role: accounting
+      type: string
     - name: findings
       type: IList<string>
 

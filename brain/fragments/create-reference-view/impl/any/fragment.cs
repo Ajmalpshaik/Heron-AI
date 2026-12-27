@@ -19,9 +19,40 @@
 // elevations" - so Revit is asked, its own sentence is passed on, and the
 // marker is taken back with the rest.
 
+// VERSION 2 (2026-12-27) - A REFERENCE ELEVATION'S ARROW. On Revit 2024 a new mark
+// points UP the plan whatever the elevation it opens looks at. Revit's reference
+// says a mark is turned with RotateElement, so it is turned about its own point
+// until its arrow points the way that elevation looks. The turn is a step of its
+// own: refused, or seen to touch the elevation itself, it alone is taken back, the
+// mark stays as Revit drew it and the answer says so. No call reads an arrow back,
+// and the answer says that too.
+
 var created = new List<ElementId>();
 var placed = "";
 var refused = "";
+
+// ---- RUN ALONE: begin (tests/test_wall_floor_room_tools.py)
+// How far a new elevation mark, its arrow up the plan, is turned to point the way a
+// view looks: degrees, anti-clockwise, over -180 to 180. Null for a view that looks
+// straight down or up, or at a sheet of paper.
+Func<double, double, double?> arrowTurn = (lookX, lookY) =>
+{
+    if (Math.Sqrt(lookX * lookX + lookY * lookY) < 0.001) return null;
+    var turnBy = Math.Atan2(lookY, lookX) * 180.0 / Math.PI - 90.0;
+    return turnBy <= -180.0 + 0.0001 ? turnBy + 360.0 : turnBy;
+};
+// Revit's own sentence without the name of the argument it adds for a programmer.
+Func<string, string> plainWords = text =>
+{
+    var said = text ?? "";
+    foreach (var tail in new[] { "Parameter name:", "(Parameter '" })
+    {
+        var at = said.IndexOf(tail, StringComparison.Ordinal);
+        if (at >= 0) said = said.Substring(0, at);
+    }
+    return said.Trim().TrimEnd('.');
+};
+// ---- RUN ALONE: end
 
 var typedKind = (kind ?? "").Trim().ToLowerInvariant();
 if (typedKind.StartsWith("reference ")) typedKind = typedKind.Substring("reference ".Length).Trim();
@@ -215,11 +246,71 @@ if (refused.Length == 0)
                         : " What " + notRead.Count + " more new mark(s) open could not be read.");
             else
             {
+                var arrow = "";
+                if (marker != null)
+                {
+                    // ViewDirection is towards the person looking, so the view looks
+                    // the other way.
+                    var stood = referencedView.ViewDirection;
+                    var looksFrom = referencedView.Origin;
+                    var onItsSide = marker.GetViewId(slot);
+                    var by = arrowTurn(-stood.X, -stood.Y);
+                    string turnWhy = null;
+                    if (by.HasValue && Math.Abs(by.Value) > 0.01)
+                    {
+                        using (var turn = new SubTransaction(doc))
+                        {
+                            turn.Start();
+                            try
+                            {
+                                ElementTransformUtils.RotateElement(doc, marker.Id,
+                                    Line.CreateBound(from, from + XYZ.BasisZ), by.Value * Math.PI / 180.0);
+                                rebuild();
+                                if (!referencedView.ViewDirection.IsAlmostEqualTo(stood)
+                                    || !referencedView.Origin.IsAlmostEqualTo(looksFrom))
+                                    turnWhy = "turning the mark would have turned '" + referencedView.Name + "' itself";
+                                else if (doc.GetElement(opens[0]) == null || marker.GetViewId(slot) != onItsSide)
+                                    turnWhy = "turning the mark would have changed what it opens";
+                            }
+                            catch (Exception thrown)
+                            {
+                                if (rebuildFailed) throw;
+                                turnWhy = "Revit would not turn the mark: " + plainWords(thrown.Message);
+                            }
+                            if (turnWhy == null) turn.Commit();
+                            else if (turn.GetStatus() == TransactionStatus.Started) turn.RollBack();
+                        }
+                    }
+                    var byHand = by.HasValue ? string.Format(System.Globalization.CultureInfo.InvariantCulture,
+                        "select it and use Revit's Rotate, {0:0.##} degrees {1}", Math.Abs(by.Value),
+                        by.Value < 0 ? "clockwise" : "anti-clockwise") : "";
+                    arrow = !by.HasValue ? string.Format("'{0}' does not look along the plan, so the arrow points up as "
+                            + "Revit draws a new mark - select it and use Revit's Rotate if it should point another way",
+                            referencedView.Name)
+                        : turnWhy != null ? string.Format("Its arrow points up as Revit draws a new mark, not the way '{0}' "
+                            + "looks - {1}. To turn it, {2}", referencedView.Name, turnWhy, byHand)
+                        : Math.Abs(by.Value) <= 0.01 ? string.Format("Its arrow points up the plan, the way '{0}' looks. "
+                            + "NOT READ: the arrow itself - look at it", referencedView.Name)
+                        : string.Format(System.Globalization.CultureInfo.InvariantCulture, "The mark was turned {0:0.##} "
+                            + "degrees {1} so its arrow points the way '{2}' looks. NOT READ: the arrow itself - look at "
+                            + "it", Math.Abs(by.Value), by.Value < 0 ? "clockwise" : "anti-clockwise", referencedView.Name);
+                    // In a plan that is itself turned, by its crop or to True North, which
+                    // way Revit draws a new mark's arrow is NOT KNOWN: what was done is
+                    // said, and nothing of where the arrow points.
+                    if (!parentView.UpDirection.IsAlmostEqualTo(XYZ.BasisY))
+                        arrow = (!by.HasValue ? string.Format("The mark was not turned: '{0}' does not look along the plan",
+                                referencedView.Name)
+                            : turnWhy != null ? "The mark was not turned - " + turnWhy
+                            : Math.Abs(by.Value) <= 0.01 ? "The mark was not turned"
+                            : string.Format(System.Globalization.CultureInfo.InvariantCulture, "The mark was turned {0:0.##} "
+                                + "degrees {1}", Math.Abs(by.Value), by.Value < 0 ? "clockwise" : "anti-clockwise"))
+                            + string.Format(". '{0}' is itself a turned plan, so which way the arrow points is NOT KNOWN - look at "
+                                + "it, and use Revit's Rotate on the mark if it is wrong", parentView.Name);
+                }
                 placed = string.Format("A reference {0} in '{1}' (id {2}) opens '{3}' - read back.{4}{5}", typedKind,
                     parentView.Name, opens[0], referencedView.Name, marker == null ? ""
                         : string.Format(System.Globalization.CultureInfo.InvariantCulture, " Its elevation mark is id {0}, "
-                            + "at {1:0.#}, {2:0.#} mm. Heron does not choose which way the arrow points - turn the mark "
-                            + "if it points the wrong way.", marker.Id, from.X * 304.8, from.Y * 304.8),
+                            + "at {1:0.#}, {2:0.#} mm. {3}.", marker.Id, from.X * 304.8, from.Y * 304.8, arrow),
                     notRead.Count == 0 ? "" : " NOT READ: what these new elements open - " + string.Join(", ", notRead)
                         + ". Look at them.");
                 step.Commit();
@@ -232,7 +323,7 @@ if (refused.Length == 0)
                 throw new InvalidOperationException("Revit could not rebuild the model after the reference mark was drawn, "
                     + "so the whole call was stopped and no mark is kept.", thrown);
             refused = string.Format("Revit would not make the reference {0} in '{1}': {2}. Nothing was kept.", typedKind,
-                parentView.Name, thrown.Message.TrimEnd('.'));
+                parentView.Name, plainWords(thrown.Message));
         }
         if (refused.Length > 0 && step.GetStatus() == TransactionStatus.Started) step.RollBack();
     }

@@ -29,10 +29,20 @@
 // Regenerate failed must not even be read. And AN ERROR REVIT POSTS WHEN THE
 // JOB IS KEPT comes after this has ended, and takes every wall back.
 //
-// WHAT IS NOT KNOWN WITHOUT REVIT, and is NEEDS-CHECKING's: whether Revit keeps a
-// door at its place when the END IT IS NEAREST TO moves, and whether a joined
-// neighbour follows. Both are looked for, so the answer is a wall left out in
-// words and never a moved door.
+// VERSION 2 - what Revit 2024 did on 2026-12-27 (Group UF in NEEDS-CHECKING):
+//   A partition that ended on the piece cut off made Revit refuse the WHOLE call
+//   when it was kept, "Can't keep elements joined". So such a wall is found before
+//   the change and left out, and the rest is done.
+//   A joined end was left at its corner. The answer now names what holds it.
+//   A wall swung round had its door 500 further on. A door is held by the number
+//   of its place on the wall's line, and a wall whose START was moved before has
+//   a line that starts at 500, not at 0. The swung line keeps the number at the
+//   end that stays (keepsItsNumber). A move ALONG the line kept its door as it is.
+//   A wall in a group reads as pinned too, so the group is asked first.
+//
+// WHAT IS NOT KNOWN WITHOUT REVIT, and is NEEDS-CHECKING's: whether Revit takes
+// those numbers as given, and what it does with a partition on a wall that swings.
+// Everything is read back, so the answer is a wall left out and never a moved door.
 
 const double MillimetresPerFoot = 304.8;
 // Read back within this of where it was asked is there.
@@ -185,6 +195,40 @@ Func<double[], double[], double> swungBy = (was, now) =>
 {
     var apart = Math.Abs(bearingOf(now) - bearingOf(was));
     return Math.Min(apart, 360 - apart);
+};
+// THE PATH A WALL WILL FOLLOW, from its start to its end as before. `end` is the
+// one that moves, to `along`; or a straight wall swings round to `turnedTo`.
+Func<double[], int, double, double[], double[]> pathAfter = (path, end, along, turnedTo) =>
+{
+    var length = lengthOf(path);
+    if (turnedTo != null)
+    {
+        var stays = placeAt(path, end == 0 ? length : 0);
+        var from = end == 0 ? turnedTo : stays;
+        var to = end == 0 ? stays : turnedTo;
+        var run = Math.Sqrt((to[0] - from[0]) * (to[0] - from[0]) + (to[1] - from[1]) * (to[1] - from[1]));
+        return new[] { 0, from[0], from[1], (to[0] - from[0]) / run, (to[1] - from[1]) / run, run };
+    }
+    var left = end == 0 ? length - along : along;
+    if (path[0] == 1)
+        return new[] { 1, path[1], path[2], path[3], path[4] + (end == 0 ? path[5] * along / path[3] : 0), path[5], left };
+    var first = placeAt(path, end == 0 ? along : 0);
+    return new[] { 0, first[0], first[1], path[3], path[4], left };
+};
+// WHICH WALLS END ON THE PIECE THAT GOES. met: where each one ended on this wall,
+// and how far off still counts as on it. Not the ones joined at the end that
+// moves: Revit holds that end at their corner, and that is said after the change.
+Func<double[], double[], IDictionary<string, double[]>, ICollection<string>, List<string>> endsOnWhatGoes =
+    (was, after, met, atItsEnd) => met.Where(pair => !atItsEnd.Contains(pair.Key)
+        && standsFree(was, after, pair.Value[0], pair.Value[1], pair.Value[2])).Select(pair => pair.Key).ToList();
+// THE SAME NUMBER AT THE END THAT STAYS. A line gives each place on it a number,
+// and Revit holds a door by that number. { origin x, y, across x, y, the number at
+// its start, at its end } of a line that follows `path` and has, at the end that
+// stays, the number that end had: `atStart` or `atEnd`.
+Func<double[], int, double, double, double[]> keepsItsNumber = (path, end, atStart, atEnd) =>
+{
+    var from = end == 0 ? atEnd - lengthOf(path) : atStart;
+    return new[] { path[1] - path[3] * from, path[2] - path[4] * from, path[3], path[4], from, from + lengthOf(path) };
 };
 // ---- RUN ALONE: end
 
@@ -390,8 +434,9 @@ if (refused.Length == 0)
         // stacked wall give what belongs to its parts, so a loss could go unsaid.
         else if (wall.IsStackedWall)
             why = "it is a stacked wall, and the doors in its parts and the walls joined to them are not seen here. Drag its end in Revit";
-        else if (wall.Pinned) why = "it is pinned. Unpin it and ask again";
+        // The group first: Revit reads what is in a group as pinned too.
         else if (wall.GroupId != ElementId.InvalidElementId) why = "it is in a group. Change it in Edit Group";
+        else if (wall.Pinned) why = "it is pinned. Unpin it and ask again";
         else if (wall.DesignOption != null && wall.DesignOption.Id != DesignOption.GetActiveDesignOptionId(doc))
             why = "it is in the design option \"" + wall.DesignOption.Name + "\", which is not the one being edited";
         else if (edgeElement != null && edgeElement.Id == wall.Id) why = "it is the boundary itself";
@@ -591,6 +636,21 @@ if (refused.Length == 0)
         }
         foreach (var other in round.ToList()) watch(other);
 
+        // ---- WHAT HOLDS THE END THAT MOVES, AND WHAT ENDS ON THE PIECE THAT GOES ----
+        var heldThere = joinedAt(location, end, wall.Id).Distinct().ToList();
+        var after = pathAfter(path, end, along, turnedTo);
+        var onWhatGoes = endsOnWhatGoes(path, after, metAt.ToDictionary(pair => pair.Key.ToString(),
+            pair => new[] { pair.Value[0], pair.Value[1], pair.Value[2] + within }), heldThere.Select(id => id.ToString()).ToList());
+        if (onWhatGoes.Count > 0)
+        {
+            outs.Add(label + ": " + string.Join(", ", onWhatGoes.Select(id => "the wall " + id)) + (onWhatGoes.Count == 1 ? " ends" : " end")
+                + (turnedTo == null ? " on the piece that would be cut off" : " on it, and it would swing away from there")
+                + ". Revit does not keep a wall joined to nothing, and takes the whole call back. Move or shorten "
+                + (onWhatGoes.Count == 1 ? "that wall" : "those walls") + " first, or let the end that meets this one go with "
+                + "DISALLOW_JOIN (allowJoin false), then ask again. Nothing was changed on this wall");
+            continue;
+        }
+
         // Dimensions and tags that belong to it, to say which went.
         var notes = wall.GetDependentElements(null).Where(id =>
         {
@@ -608,7 +668,14 @@ if (refused.Length == 0)
             {
                 var z = location.Curve.GetEndPoint(0).Z;
                 Curve fresh;
-                if (path[0] == 0)
+                if (turnedTo != null)
+                {
+                    // Its numbers, not only its two ends: see keepsItsNumber.
+                    var kept = keepsItsNumber(after, end, location.Curve.GetEndParameter(0), location.Curve.GetEndParameter(1));
+                    fresh = Line.CreateUnbound(new XYZ(kept[0], kept[1], z), new XYZ(kept[2], kept[3], 0));
+                    fresh.MakeBound(kept[4], kept[5]);
+                }
+                else if (path[0] == 0)
                     fresh = end == 0 ? curveOf(goesTo, stays, z) : curveOf(stays, goesTo, z);
                 else
                 {
@@ -637,7 +704,10 @@ if (refused.Length == 0)
                     if (Math.Abs(stayed[0] - stays[0]) > within || Math.Abs(stayed[1] - stays[1]) > within)
                         why = "the end that had to stay came out at " + spot(stayed) + " and not " + spot(stays);
                     else if (Math.Abs(landed[0] - goesTo[0]) > within || Math.Abs(landed[1] - goesTo[1]) > within)
-                        why = "Revit left its end at " + spot(landed) + " and not " + spot(goesTo);
+                        why = "Revit left its end at " + spot(landed) + " and not " + spot(goesTo)
+                            + (heldThere.Count == 0 ? "" : ". It is joined there to " + string.Join(", ", heldThere.Select(id => id.ToString()))
+                                + ", and Revit holds a joined end. Let that join go first with DISALLOW_JOIN (allowJoin false, whichEnd "
+                                + (end == 0 ? "start" : "end") + ") on this wall, then ask again");
                     else if (Math.Abs(lengthOf(newPath) - newRun) > within)
                         why = "it reads " + mm(lengthOf(newPath)) + " mm long and not " + mm(newRun);
                 }
@@ -686,8 +756,8 @@ if (refused.Length == 0)
 
         moved++;
         movedWalls.Add(wall.Id);
-        // WHAT HOLDS IT NOW, read off both sides of each join. A wall that ended in
-        // the part cut off is named by where it stands, whatever its join still says.
+        // WHAT HOLDS IT NOW, read off both sides of each join. One whose join went, or
+        // that stands free of the wall now, is named.
         var line = (LocationCurve)wall.Location;
         var atEnd = joinedAt(line, end, wall.Id);
         var heldNow = new HashSet<ElementId>(atEnd.Concat(joinedAt(line, 1 - end, wall.Id)));

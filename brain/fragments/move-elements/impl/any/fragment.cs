@@ -1,10 +1,15 @@
 // NOT STANDALONE. Assumes `doc`, `elements`, `offset`, `toPoint` and
 // `stackOnOnePoint` are in scope, and leaves `moved`, `partly`, `blocked`,
 // `unverified`, `movedIds`, `notAtPoint`, `noLocationPoint`,
-// `notModelElements`, `tagsNotMoved`, `textNotMoved`, `pinned` and
-// `findings` behind.
+// `notModelElements`, `tagsNotMoved`, `textNotMoved`, `pinned`, `heldInGroup`
+// and `findings` behind.
 //
-// VERSION 12 (2026-12-27) - ROW 5b-2445. WHEN NOTHING MOVED, NOTHING IS KEPT. A
+// VERSION 12 (2026-12-27) - A MEMBER OF A GROUP WAS CALLED PINNED. Revit 2024
+// reads Pinned as true on a wall and on a floor in a group, so version 11 sent
+// the modeller to unpin what is not pinned. The group is asked first; such an
+// element is in `heldInGroup`, not in `pinned`. What moves is unchanged.
+//
+// VERSION 13 (2026-12-27) - ROW 5b-2445. WHEN NOTHING MOVED, NOTHING IS KEPT. A
 // desk that cannot leave its level was asked up 40 mm: Revit took the move,
 // moved nothing and threw nothing, but counted the desk as changed, so an answer
 // of "0 moved, 1 did not move" opened KEPT. The moves are made in a step of
@@ -266,7 +271,7 @@ var pointTolerance = 1.0 / 304.8;
 var askedLength = offset == null ? 0.0 : offset.GetLength();
 var tolerance = Math.Min(pointTolerance, askedLength / 10.0);
 
-// VERSION 12 (row 5b-2445): under this, an element has not left its place.
+// VERSION 13 (row 5b-2445): under this, an element has not left its place.
 var stoodStill = 1e-6;
 var leftPlaces = 0;
 var nothingLeft = false;
@@ -302,6 +307,11 @@ Func<Element, bool> isPinned = element =>
     try { return element.Pinned; }
     catch (Exception) { return false; }   // an element that cannot say is tried as before
 };
+// VERSION 12: pinned only because a group holds it. One in a group that does not
+// read as pinned is tried, as before.
+var heldInGroup = new List<ElementId>();
+Func<Element, bool> isHeldByItsGroup = element =>
+    isPinned(element) && element.GroupId != null && !element.GroupId.Equals(ElementId.InvalidElementId);
 // VERSION 4 (row 5b-2046): IN A FAMILY DOCUMENT A FORM OR A LINE IS AN
 // ELEMENT TO MOVE, EVEN WITH NO CATEGORY. In the Family Editor an extrusion,
 // blend, sweep, revolution or swept blend (a GenericForm) can read Category
@@ -417,7 +427,7 @@ else if (stop != null || toAPoint)
     {
         var shifted = new List<Element>();
         var startedAt = new Dictionary<ElementId, XYZ>();
-        // VERSION 12: a step of its own, kept only when something left its place.
+        // VERSION 13: a step of its own, kept only when something left its place.
         using (var attempt = new SubTransaction(doc))
         {
         attempt.Start();
@@ -427,6 +437,7 @@ else if (stop != null || toAPoint)
             var shift = target - from;
             if (shift.GetLength() < pointTolerance) continue;   // already there - read back below
             // VERSION 9 (row 5b-2166): a pinned element is not moved.
+            if (isHeldByItsGroup(element)) { heldInGroup.Add(element.Id); blocked.Add(element.Id); continue; }
             if (isPinned(element)) { pinned.Add(element.Id); blocked.Add(element.Id); continue; }
             try
             {
@@ -499,7 +510,7 @@ foreach (var element in elements)
 }
 
 var overshot = 0;
-// VERSION 12: a step of its own, kept only when something left its place.
+// VERSION 13: a step of its own, kept only when something left its place.
 using (var attempt = new SubTransaction(doc))
 {
 attempt.Start();
@@ -507,6 +518,7 @@ var attempted = new List<Element>();
 foreach (var element in elements)
 {
     // VERSION 9 (row 5b-2166): a pinned element is not moved.
+    if (isHeldByItsGroup(element)) { heldInGroup.Add(element.Id); blocked.Add(element.Id); continue; }
     if (isPinned(element)) { pinned.Add(element.Id); blocked.Add(element.Id); continue; }
     try
     {
@@ -667,6 +679,19 @@ if (doc.IsFamilyDocument && blocked.Count > 0)
             groupId));
     }
 }
+}
+
+// VERSION 12: what a group holds, by id. In a family and by an offset the finding
+// above names each group already.
+if (heldInGroup.Count > 0 && (toAPoint || !doc.IsFamilyDocument))
+{
+    var shownHeld = heldInGroup.Take(10).Select(id => id.ToString()).ToArray();
+    var holders = heldInGroup.Select(id => doc.GetElement(id).GroupId.ToString()).Distinct().ToArray();
+    findings.Add(string.Format("{0} element(s) are IN A GROUP and were not moved (id {1}{2}; the group: id {3}) - "
+        + "Revit does not move a member of a group on its own. Move the whole group, move them in Edit Group, or "
+        + "ungroup them (UNGROUP_ELEMENTS) and move them again", heldInGroup.Count, string.Join(", ", shownHeld),
+        heldInGroup.Count > shownHeld.Length ? ", ..." : "", string.Join(", ", holders.Take(5))
+        + (holders.Length > 5 ? ", ..." : "")));
 }
 
 // VERSION 9 (row 5b-2166): the pinned elements, by id, with the way to unpin

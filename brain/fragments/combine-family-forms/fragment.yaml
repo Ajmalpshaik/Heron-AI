@@ -9,9 +9,18 @@ semantic-identity: "join solid forms, or cut a solid form with a void, in the fa
 kind: action
 domain: revit.families
 capability: COMBINE_FAMILY_FORMS
-version: 4
+version: 5
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 5 (2026-12-27, issue #2214), still DRAFT - WHICH VOID CANNOT CUT, AND
+# WHERE. A refusal named the solid Revit left out and never the void. Now each void
+# is tried alone, only when the whole is refused and always taken back; the one that
+# fails is named, with where an edge and a face come within 2 mm, measured. A void
+# clear of every solid is said to be. Solids that do not go together without a void are
+# said, and then no void is tried or judged. What is cut, and what is refused, is
+# unchanged. Run once on Revit 2024 (Group UH, UH3): the void took, so THE REFUSAL AND
+# ITS WORDS ARE NOT RUN IN ANY REVIT.
 
 # VERSION 4 (2026-12-21) - AN ID IS THE NUMBER REVIT SHOWS, TOO, and back to
 # DRAFT. FRAGMENT-ISSUES row 5b-2278 (issue #2029): each id was looked up as a
@@ -61,7 +70,9 @@ purpose: >
   it misses the solid, or Revit did not cut with it - and so does a join that
   came out bigger than its parts. Every solid named must be in the result, read
   back point by point: one Revit leaves out of the combination refuses the
-  call, found by a trial combination taken back first.
+  call, found by a trial combination taken back first. The refusal says WHICH
+  VOID will not cut, each tried alone, and what it nearly touches and by how
+  much (version 5).
 
   **A SOLID ALREADY IN A COMBINATION IS NAMED BY ITS COMBINATION.** Revit's
   remarks: a solid belongs to at most one, so naming a member would quietly
@@ -165,7 +176,10 @@ compatibility-note: >
   Revit cannot cast is replaced by (5b-1001) compile on every release too
   (the same tool, 2026-10-17); measured on Revit 2024 only. Version 3's
   `Group.GetMemberIds` and `Element.GroupId` read the same 2020 through 2027
-  (`tools/api-surface --members`, 2026-11-20).
+  (`tools/api-surface --members`, 2026-11-20). Version 5's `Edge.Tessellate`,
+  `Face.Project` with its `Distance`, and `Solid.GetBoundingBox` - in the body's own
+  axes, so its corners are turned - are in RevitAPI.xml on all eight releases
+  (read 2026-12-27).
 
 # ROUTING - see SET_FAMILY_SETTINGS for the whole family-building table.
 #
@@ -194,5 +208,7 @@ utterances:
   - cut geometry in the family
   - join these family forms
   - unjoin these forms in the family
+  # ADDED 2026-12-27 with version 5 (issue #2214).
+  - use these voids to cut it
   # "which forms are joined in this family" MOVED 2026-12-03 to
   # REPORT_FAMILY_FORMS (row 158, issue #954).

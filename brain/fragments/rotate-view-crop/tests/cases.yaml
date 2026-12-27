@@ -1,11 +1,17 @@
-# NOT RUN IN REVIT. Every case below is owed.
+# Version 1 was run on Revit 2024 on 2026-12-27; what held is in docs/needs-checking,
+# Group UG, UG6, UG7 and UG15. The version 2 case is NOT RUN.
 positive:
   - given: one cropped floor plan standing straight, angle "30"
     expect: >
       rotated 1, the line saying from 0 to 30 degrees read back, and the plan
       LOOKED AT: the building stands turned in the view and no wall has moved in
-      the 3D view. THIS IS THE FIRST CASE TO RUN - that turning the crop region's
-      element turns the view is written nowhere in Revit's own reference
+      the 3D view
+
+  - given: VERSION 2 - the same plan, angle "30"; then angle "-30"
+    expect: >
+      the answer says a plus angle is anti-clockwise, so the drawing looks turned 30
+      degrees clockwise; then the other way round. LOOK AT the plan each time: it
+      must look turned the way the answer says
 
   - given: a second plan, matchView the first one
     expect: both plans stand the same way; the first is untouched

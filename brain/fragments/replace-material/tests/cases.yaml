@@ -102,7 +102,11 @@ negative:
   - given: VERSION 5 - leaveOut naming a type none of the elements is of, or an id no element has
     expect: >
       layersChanged 0, parametersChanged 0 and a finding that says which word was not
-      found and that nothing was changed. NOT RUN
+      found and that nothing was changed. Run on Revit 2024 on 2026-12-27: nothing
+      changed, but the answer read NOTHING CHANGED
+
+  - given: VERSION 6 - the same call
+    expect: the answer reads REFUSED, `refused` saying which word was not found. NOT RUN
 
 second_route:
   - Revit's own type dialog for one changed type, and Manage then Purge Unused to see whether the old material is finally gone

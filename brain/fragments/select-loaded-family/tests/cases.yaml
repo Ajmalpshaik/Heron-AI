@@ -1,0 +1,60 @@
+# SELECT_LOADED_FAMILY - built 2026-12-27 (issue #2211). D-30: the negative case is
+# what catches "succeeded and did nothing".
+#
+# PARTLY RUN: once, on Revit 2024 on 2026-12-27, in a family (NEEDS-CHECKING Group UH,
+# UH5). The rest, and the Family Type parameter, are NOT RUN. It proves nothing.
+#
+# THE ARRANGEMENT: a scratch project with two loaded families, "Bracket A" (two types,
+# three placed) and "Bracket A Wide" (nothing placed), and a scratch family with
+# "Bracket A" nested in it and nothing placed from it.
+
+positive:
+  - given: >
+      the project; familyNames "Bracket A"
+    expect: >
+      elements holds one Family; picked gives its id, its category, "2 type(s)" with
+      their names and "3 placed" - not Bracket A Wide, though its name has the same
+      words in it
+
+  - given: >
+      the project; familyNames "bracket a.rfa; Bracket A Wide"
+    expect: both families, in that order; the second "nothing placed"
+
+  - given: >
+      the family in the Family Editor; familyNames "Bracket A"; then DELETE_ELEMENTS as a
+      dry run on what it handed on
+    expect: >
+      picked with "nothing placed", the family being edited not among those scanned;
+      the dry run lists the nested family and its types and nothing else
+
+  - given: a title block family and a tag family, each used once, by their names
+    expect: each says 1 placed - a tag is counted as a placed component is
+
+  - given: >
+      the family in the Family Editor with two types, a Family Type parameter "Handle"
+      that chooses Bracket A in type "Large" and another family in "Small", and Small the
+      current type; familyNames "Bracket A"
+    expect: >
+      nothing placed, BUT CHOSEN by the Family Type parameter "Handle" in type "Large"
+
+negative:
+  - given: >
+      the project; familyNames "Bracket"
+    expect: >
+      refused, elements empty, saying no loaded family has that name and naming
+      both brackets with their ids
+
+  - given: >
+      the project; familyNames "Bracket A; Nowhere"
+    expect: refused whole, naming Nowhere; Bracket A is NOT handed on
+
+  - given: >
+      the project; familyNames "Basic Wall"
+    expect: >
+      refused, saying it is a system family that Revit does not delete and
+      SELECT_TYPES lists its types
+
+second_route:
+  - >
+      In the Project Browser, under Families, find the family by eye and right-click a
+      type - Select All Instances - for the placed count

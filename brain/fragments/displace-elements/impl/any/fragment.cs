@@ -74,20 +74,56 @@ else if (back.Length == 0 && far.GetLength() < 30.0 / 304.8)
             + "millimetres: 3 metres up is 0,0,3000. Nothing was changed.", inMm(far));
 }
 
-// The elements that hang on one, the way Revit names them. One that will not
-// answer is named: what hangs on it may have stayed behind.
+// The family instances of this view by the element each is hosted on, read once.
 var hangingNotRead = new List<string>();
-Func<ElementId, IEnumerable<ElementId>> hanging = id =>
+Dictionary<ElementId, List<ElementId>> byHost = null;
+Func<ElementId, List<ElementId>> hostedOn = id =>
 {
-    try { return DisplacementElement.GetAdditionalElementsToDisplace(doc, view, id).ToList(); }
-    catch (Exception) { hangingNotRead.Add("id " + id); return new List<ElementId>(); }
+    if (byHost == null)
+    {
+        byHost = new Dictionary<ElementId, List<ElementId>>();
+        foreach (var instance in new FilteredElementCollector(doc, view.Id).OfClass(typeof(FamilyInstance))
+            .Cast<FamilyInstance>())
+        {
+            Element on;
+            try { on = instance.Host; }
+            catch (Exception) { hangingNotRead.Add("id " + instance.Id + " (its host)"); continue; }
+            if (on == null) continue;
+            List<ElementId> parts;
+            if (!byHost.TryGetValue(on.Id, out parts)) byHost[on.Id] = parts = new List<ElementId>();
+            parts.Add(instance.Id);
+        }
+    }
+    List<ElementId> found;
+    return byHost.TryGetValue(id, out found) ? found : new List<ElementId>();
 };
 
-// A part that hangs on an element and does not go with it, once each.
+// The elements that hang on one: what Revit names for a displacement, what is
+// inserted in it, and the instances hosted on it. VERSION 2: Revit 2024 named
+// NOTHING for a wall with a door, so its own list alone left the door behind. One
+// that will not answer is named: what hangs on it may have stayed behind.
+Func<ElementId, IEnumerable<ElementId>> hanging = id =>
+{
+    var parts = new List<ElementId>();
+    try { parts.AddRange(DisplacementElement.GetAdditionalElementsToDisplace(doc, view, id)); }
+    catch (Exception) { hangingNotRead.Add("id " + id); }
+    var host = doc.GetElement(id) as HostObject;
+    if (host != null)
+    {
+        // The last is false: true would name what sits in a wall JOINED to this one.
+        try { parts.AddRange(host.FindInserts(true, false, true, false)); }
+        catch (Exception) { hangingNotRead.Add("id " + id); }
+    }
+    parts.AddRange(hostedOn(id));
+    return parts.Where(part => part != id).Distinct().ToList();
+};
+
+// A part that hangs on an element and does not go with it, once each. An opening is
+// a hole in its host: it is drawn wherever the host is, so it never stays behind.
 var behind = new HashSet<ElementId>();
 Action<Element, ElementId, string> staysBehind = (part, host, why) =>
 {
-    if (behind.Add(part.Id))
+    if (!(part is Opening) && behind.Add(part.Id))
         leftOut.Add(string.Format("id {0} ({1}) hangs on id {2} and does not go with it: {3}", part.Id,
             part.Category == null ? part.GetType().Name : part.Category.Name, host, why));
 };
@@ -118,6 +154,7 @@ if (refused.Length == 0)
 
             // ---- who is in which set now ---------------------------------------
             var loose = new List<ElementId>();
+            var cameWith = new Dictionary<ElementId, ElementId>();   // a part taken along, by what it hangs on
             var inSet = new Dictionary<ElementId, HashSet<ElementId>>();
             if (back == "all")
             {
@@ -173,7 +210,7 @@ if (refused.Length == 0)
                                 staysBehind(along, element.Id, "Revit does not displace that kind of element");
                             else if (DisplacementElement.IsElementDisplacedInView(view, id))
                                 staysBehind(along, element.Id, "it is displaced already, in another set");
-                            else loose.Add(id);
+                            else { loose.Add(id); cameWith[id] = element.Id; }
                         }
                     }
                 }
@@ -240,6 +277,24 @@ if (refused.Length == 0)
                 }
                 if (loose.Count > 0)
                 {
+                    // What came along may not stop what was asked for: when Revit takes
+                    // the elements asked for but not all of these together, each part is
+                    // tried with them in turn, and one it will not take is named.
+                    if (cameWith.Count > 0 && !DisplacementElement.CanElementsBeDisplaced(view, loose))
+                    {
+                        var together = loose.Where(id => !cameWith.ContainsKey(id)).ToList();
+                        if (DisplacementElement.CanElementsBeDisplaced(view, together))
+                        {
+                            foreach (var id in loose.Where(id => cameWith.ContainsKey(id)))
+                            {
+                                together.Add(id);
+                                if (DisplacementElement.CanElementsBeDisplaced(view, together)) continue;
+                                together.Remove(id);
+                                staysBehind(doc.GetElement(id), cameWith[id], "Revit does not displace it together with it");
+                            }
+                            loose = together;
+                        }
+                    }
                     if (!DisplacementElement.CanElementsBeDisplaced(view, loose))
                         throw new InvalidOperationException("Revit says these cannot be displaced together in this view");
                     var set = DisplacementElement.Create(doc, loose, far, view, null);

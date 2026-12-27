@@ -94,7 +94,9 @@ negative:
   - given: values naming a parameter that a formula drives
     expect: >
       refused quoting the formula and naming SET_FAMILY_FORMULA - the formula
-      is NOT silently cleared
+      is NOT silently cleared. VERSION 9 (2026-12-27, row 5b-2414): refused before
+      anything is tried. On Revit 2024 version 8 tried it and rolled back with "reads
+      400 mm"; version 9 refused it there as asked (Group UH, UH26)
 
   - given: typeName "EL 20-400V/3~"
     expect: >

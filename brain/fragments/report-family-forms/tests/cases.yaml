@@ -185,7 +185,36 @@ positive:
       The current type's Body Material changed and read again: the third's name
       follows it and the other two are the same
 
+  # VERSION 10 (2026-12-27, issue #2216). NOT RUN IN REVIT.
+  - given: >
+      a block "rect -500,-100 500,100", Z 0 to 200, both ends cut off by a void
+      each, "rect -600,-300 -400,300" and "rect 400,-300 600,300", Z -10 to 210,
+      combined by COMBINE_FAMILY_FORMS; no `which`
+    expect: >
+      finishedSize "X -400 to 400, Y -100 to 100, Z 0 to 200 mm - 800 x 200 x 200
+      mm; ..." and the same three sizes on the cut's line; formList still "together
+      reaching X -600 to 600", now with "(as drawn, before any cut and with the
+      voids)". Measure in a plan and an elevation agrees with 800
+  - given: the same family with a solid cylinder "circle 0,0 150", Z 0 to 400, alone
+    expect: >
+      Y -150 to 150 and Z 0 to 400; either no words on a curved side or how many
+      millimetres further it may reach
+  - given: the same, the cylinder's Visible then set off
+    expect: back to 800 x 200 x 200, 1 left out as hidden
+  - given: the same, the cylinder's Visible on and Fine unticked in its Visibility Settings
+    expect: the same, 1 left out as hidden
+  - given: >
+      the same with a nested family that has a solid at Coarse only and a smaller one at
+      Fine; then the nested family's Visible set off
+    expect: >
+      "nested parts as shown at Fine", the smaller solid measured, and its own Visibility
+      Settings said as not read; then 1 left out as hidden
+
 negative:
+  # VERSION 10 (2026-12-27, issue #2216). NOT RUN IN REVIT.
+  - given: the same family, which = the block's id; then which "2d"
+    expect: finishedSize empty both times - part of the family was asked for
+
   # VERSION 9 (2026-12-26, issue #2210). NOT RUN.
   - given: VERSION 9. The same family, which "void"
     expect: formCount 1 and the word "material" nowhere in formList - a void has none to show
@@ -228,8 +257,8 @@ negative:
   - given: which = "void, <the solid's id>" (VERSION 3)
     expect: refused - ids and words are not mixed in one call - nothing read, formCount 0
 
-  - given: which = the solid's element number as Select by ID shows it, digits only (VERSION 3)
-    expect: refused - "that is an element number; give the long id the form tools gave back"
+  - given: which = the solid's element number as Select by ID shows it, digits only (VERSION 10; versions 3 to 9 refused it)
+    expect: that solid read and handed on, as by its long id. Run once on Revit 2024, 2026-12-27
 
   # VERSION 4 (2026-11-01), from SELECT_FAMILY_FORMS.
   - given: >
@@ -281,10 +310,10 @@ negative:
       bound cuts only past 60
 
   # VERSION 7 (2026-11-21, row 5b-1911, NEEDS-CHECKING PB8).
-  - given: the 70-form family, which "123456" - an element number, not a form's long id
+  - given: the 70-form family, which "999999999" - a number no element in it has
     expect: >
-      refused "Nothing was read. "123456" is not an id in this family - that
-      is an element number ..."; nothing read, elements 0. The refusal is in
+      refused "Nothing was read. "999999999" is not an id in this family - no
+      element here has that number"; nothing read, elements 0. The refusal is in
       `refused` and `findings` and NOT a third time as a numbered list under
       `problems`; no numbered list under `parts` or `ids` either
 second_route:

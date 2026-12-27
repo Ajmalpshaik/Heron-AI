@@ -54,6 +54,27 @@ positive:
       size reads its parameter ("N of N driven sizes read their parameters")
       with no NOT HELD, and the family back as it was
 
+  # VERSION 9, added 2026-12-27 - row 5b-2462, issue #2400. Run on
+  # Revit 2024 that day, NEEDS-CHECKING Group UM, UM12. FAILS on version 8, which said the second held.
+  - given: >
+      an extrusion whose start and end are the parameters EStart and EEnd; trials
+      "EStart=0; EEnd=100 | EStart=200; EEnd=200 | EStart=500; EEnd=900"
+    expect: >
+      allHeld false, restored true. The second line starts "1 solid DISAPPEARS
+      (Extrusion id N)" and ends NOT HELD, the other two hold, and the first
+      finding is "1 of 3 trial(s) DO NOT WORK" with that trial and that solid
+
+  - given: >
+      the same with a second extrusion whose Visible is a Yes/No parameter Show;
+      trials "Show=false | Show=true; EEnd=300"
+    expect: >
+      allHeld true: neither line says that a solid disappears or appears
+
+  - given: two types of it, one with EStart and EEnd both 200; trials "types"
+    expect: >
+      that type's line starts "1 solid DISAPPEARS", it is marked NOT HELD, and
+      the family's own type is back
+
   # VERSION 5, added 2026-12-15 - row 5b-2257, issue #2004. NOT RUN -
   # NEEDS-CHECKING Group SY, SY1.
   - given: >
@@ -90,7 +111,28 @@ positive:
       both trials run, trial 2 saying nothing about trial 1, and the family back
       as it was
 
+  # VERSION 8 (2026-12-27, issue #2216). NOT RUN IN REVIT.
+  - given: >
+      a family of three types with Width 400, 600 and 900, its solid cut short by a
+      void at each end, the second type current; trials "types", then "types: " and
+      the first type's name
+    expect: >
+      three lines then one, each the finished size in that type as Measure gives it -
+      the voids not counted; restored true, the second type still current, and Revit's
+      Undo list one entry a call
+
 negative:
+  # VERSION 8 (2026-12-27, row 5b-2414). Run once on Revit 2024 (UH26), refused as asked.
+  - given: a parameter with a formula, "Half = Width / 2"; trials "Half=80"
+    expect: refused quoting the formula, to flex what it reads; nothing tried
+
+  # VERSION 8 (2026-12-27, issue #2216). NOT RUN IN REVIT.
+  - given: >
+      the same; trials "types: Nowhere", then "types:"
+    expect: >
+      refused both times with the family's types listed, nothing tried and the
+      second type still current
+
   # VERSION 7, added 2026-12-26 - row 5b-2249. NOT RUN IN REVIT.
   - given: the same family; one trial "End To End=80; Groove=90" - Half would be -50
     expect: >

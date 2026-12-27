@@ -54,7 +54,23 @@ positive:
       Revit's Manage > Select by ID shows for the form, not its unique id
     expect: the same locks as by the unique id - the version before refused every number
 
+  # A SWEPT BLEND'S END SHAPES (version 4, 2026-12-27, row 5b-2223) - NOT RUN IN REVIT.
+  - given: >
+      a swept blend along a straight path on "Center (Front/Back)", a circle of
+      radius 100 at one end and 50 at the other, both labelled by
+      LABEL_FAMILY_RADIUS; form = its id and "profiles", planes "Center
+      (Front/Back)"
+    expect: >
+      two locks, the first and the second profile circle's centre; then both
+      radii changed and changed back: each centre still reads on the plane, where
+      without the locks it may drift. The same call without "profiles" locks the
+      path line alone, as version 3 did
+
 negative:
+  # "profiles" ON ANOTHER FORM (version 4, 2026-12-27) - NOT RUN IN REVIT.
+  - given: the sweep above, form = its id and "profiles"
+    expect: refused - a sweep's profile rides on its path - and nothing locked
+
   # NAMED BY NUMBER (2026-12-21, issue #2029) - NOT RUN IN REVIT.
   - given: '`form` = 999999999, a number no element of this family has'
     expect: >

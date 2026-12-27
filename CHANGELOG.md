@@ -21,7 +21,7 @@ DRAFT again until it is proved again; it still runs in a chat, saying DRAFT
 ([D-249](docs/decisions/D-249.md)). What was found and not repaired is in rows 5b-2328 to 5b-2352, each with
 its issue.
 
-### New view tools and options, 27 December 2026 (not run in Revit)
+### New view tools and options, 27 December 2026 (partly run on Revit 2024)
 
 Each is DRAFT and says so when it runs. The checks owed are [Group UG](docs/needs-checking/group-ug.md).
 
@@ -39,7 +39,7 @@ Each is DRAFT and says so when it runs. The checks owed are [Group UG](docs/need
   which reads one view, now take the view under either of the two names they used apart (#2170).
 - **Find Views**, **Select View Templates** and **Describe Elements** give a view's name and its id together (#2148).
 
-### New tools and options, 27 December 2026 (not run in Revit)
+### New tools and options, 27 December 2026 (partly run on Revit 2024)
 
 Each is DRAFT and says so when it runs. The checks owed are [Group UF](docs/needs-checking/group-uf.md).
 
@@ -53,6 +53,27 @@ Each is DRAFT and says so when it runs. The checks owed are [Group UF](docs/need
 - **Place Rooms** gives rooms and spaces at points their names and numbers in one go (#2189).
 - **Add Curtain Grid Lines** and **Set Curtain Panel Type** can do the same on several curtain walls at once (#2190).
 
+### Repaired after a run on Revit 2024, 27 December 2026
+
+The tools below were run on a scratch model, and what went wrong was put right. Most were run again; what was not is in Groups
+[UF](docs/needs-checking/group-uf.md), [UG](docs/needs-checking/group-ug.md) and [TU](docs/needs-checking/group-tu.md). Each is DRAFT.
+
+- **Move a wall's end** leaves a wall alone when a partition ends on the piece that would go, says which wall holds a corner and what
+  to do, and lets a wall that was moved before swing round with its doors (#2337).
+- **Change the outline of a floor or ceiling**, **Move Elements** and **Disallow Join** say that an element is in a group, and which,
+  where they said it was pinned (#2337).
+- **Place Rooms** takes names and numbers parted by semicolons, so a name may hold a comma (#2337).
+- **Replace Material** says REFUSED when a type to leave out is not found, not that nothing changed (#2337).
+- **Turn a plan view's crop region** says which way the drawing looks turned: it is the other way from the crop (#2339).
+- **Draw a reference elevation** points its arrow the way the elevation looks (#2339).
+- **Make an exploded 3D view** takes a wall's doors and windows with it, and names what Revit will not take (#2339).
+- **Set View Crop** takes a shape typed as its corners (#2339).
+- **Upgrade Family Files** and **Export Families** still replace a file that is already in the folder, and now name each one they
+  replaced. Say `overwrite=false` to leave them (#2351).
+- **Create Extrusion Roof** refuses a profile that crosses, touches or goes back over itself, naming where. Revit 2024 makes a
+  roof from one that crosses (#2357).
+- **Create Edge Sweeps** says REFUSED for a fascia, gutter or slab edge type the project has not got (#2358).
+
 ### Create Similar and two rebar tools, 27 December 2026 (only partly run in Revit)
 
 Each is DRAFT and says so when it runs. The checks owed are [Group UJ](docs/needs-checking/group-uj.md).
@@ -63,6 +84,26 @@ Each is DRAFT and says so when it runs. The checks owed are [Group UJ](docs/need
   each selected bar in a plan, a section or an elevation (#2227).
 - **Free-form rebar** (`PLACE_FREE_FORM_REBAR`, new): bars in a concrete host along drawn lines and arcs or typed points. It does not
   work them out from a curved face, and says so (#2228).
+
+### New family tools and options, 27 December 2026 (only partly run in Revit)
+
+Each is DRAFT and says so when it runs. Most ran once in Revit 2024 the same day, in a scratch family; what that run found is
+repaired, and most of the repairs ran there too. What was seen and what is still owed is [Group UH](docs/needs-checking/group-uh.md).
+
+- **Change where a family form starts and ends** (`SET_FAMILY_FORM_ENDS`, new): an extrusion, a blend or a revolve that is already
+  there, with its id, material and cuts kept. It says where the form lay and lies, and when the volume of a cut changed. Its
+  profile stays yours to edit by hand: Revit lets no add-in do that in a family (#2213).
+- **Pick a loaded family by its name** (`SELECT_LOADED_FAMILY`, new), ready to delete; **Find Purgeable** prints each id (#2211).
+- **Set Family Formula** takes several formulas in one call and one Undo, and works out again every formula that uses one of
+  them (#2157).
+- **Combine Family Forms** names the void that cannot cut, and where it nearly meets a face (#2214).
+- **Report Family Forms** and **Flex Family** give the finished size once the voids have cut, in one type or in every type (#2216).
+- **A family parameter with a formula** is now known as one when Revit itself denies it: **Set Family Type Values** and **Flex Family**
+  refuse it by name, **Label Family Dimension** says the formula is why, **Label Family Radius** labels it and puts the formula
+  back, and **Report Family Type Catalog** leaves it out. Run once in Revit 2024, not proved.
+- **Set Family Connector Roles** takes a setting for each connector, so In on one and Out on the other is one call (#1995).
+- **Label Family Radius** labels a blend's base and top circles (#1995).
+- **Lock Form Sketch to Planes** holds the two end shapes of a swept blend (#1995).
 
 ### Conduit sizes, moves and a material swap, 27 December 2026 (partly run on Revit 2024)
 
@@ -78,7 +119,7 @@ The checks, and what was seen, are [Group UM](docs/needs-checking/group-um.md). 
 - **Move Elements, Move to Ray Hit and Snap to Grid** count only what stands where it was sent. A desk that stays on its level was
   counted as moved to the ceiling. When nothing moved, nothing is kept (#2397).
 - **Flex Family** says first when a solid disappears at one of the sizes, and which one, and that size does not hold; it had only
-  counted one solid fewer. Not run in Revit (#2400).
+  counted one solid fewer (#2400).
 - **Check Surface Fit** names the surface and how far off it is, and says when a unit is inside a slab. **Edit Railing** refuses a
   railing with no host whole when it is asked for a reset. **Read Ceiling Grid** says when it was given something that is not a
   ceiling. **Delete Elements** lists twenty ids and how many more, not thousands (#2398).

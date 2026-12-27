@@ -212,7 +212,7 @@ namespace HeronSwap
 #line 1 "replace-material/fragment.cs"
 //%card%
 #line default
-            return new object[] { layersChanged, parametersChanged, string.Join(" // ", findings), //%putback% };
+            return new object[] { layersChanged, parametersChanged, string.Join(" // ", findings), //%putback%, //%refused% };
         }
 
         static CompoundStructure Four(params long[] materials)
@@ -246,7 +246,7 @@ namespace HeronSwap
                 var before = type.Held.Said();
                 var said = Swap(doc, new List<Element> { new Element { Id = new ElementId(100), TypeId = type.Id } }, old, fresh, "none");
                 Console.WriteLine(JsonSerializer.Serialize(new { name = type.Name, before, after = type.Held.Said(),
-                    layers = said[0], parameters = said[1], words = said[2], putBack = said[3] }));
+                    layers = said[0], parameters = said[1], words = said[2], putBack = said[3], refused = said[4] }));
             }
             return 0;
         }
@@ -263,7 +263,8 @@ def card(name, *parts):
 def build_and_run(tfm, work):
     code = card("replace-material", "impl", "any", "fragment.cs")
     text = (STAND_INS + HARNESS).replace("//%card%", code).replace(
-        "//%putback%", 'string.Join(",", putBack.Select(id => id.ToString()))' if "var putBack" in code else '""')
+        "//%putback%", 'string.Join(",", putBack.Select(id => id.ToString()))' if "var putBack" in code else '""').replace(
+        "//%refused%", "refused" if "var refused" in code else '""')
     with io.open(os.path.join(work, "Program.cs"), "w", encoding="utf-8") as fh:
         fh.write(text)
     with io.open(os.path.join(work, "HeronDelete.csproj"), "w", encoding="utf-8") as fh:
@@ -325,6 +326,7 @@ def main():
         wanted = one["before"].rsplit(" of ", 1)[0] + " of " + new
         check(one["after"] == wanted and one["layers"] == count and one["putBack"] == "",
               "'%s': the material alone changed - was %s, is %s" % (one["name"], one["before"], one["after"]))
+        check(one["refused"] == "", "    and nothing was refused")
         check("read back as they were" in one["words"], "    and the answer says the rest was read back")
     check("1 sweep(s) or reveal(s) built into the wall types hold 'Gypsum'" in split["words"],
           "a sweep built into the type that holds the old material is said, not left to be found")
@@ -334,6 +336,8 @@ def main():
           "    and named, with what would have changed")
     check(refuses["after"] == refuses["before"] and refuses["putBack"] == "5" and "Revit refused it - The material cannot be set here."
           in refuses["words"], "a type whose material Revit refuses is put back and named, in Revit's words")
+    check(all("1 type(s) were NOT changed and still hold 'Gypsum'" in one["refused"] for one in (loses, refuses)),
+          "    and when nothing else changed the answer is a refusal, not that nothing needed changing")
     print()
     if RUNNER.FAILURES:
         print("FAILED - %d check(s):" % len(RUNNER.FAILURES))

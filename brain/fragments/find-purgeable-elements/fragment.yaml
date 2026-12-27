@@ -28,7 +28,12 @@ capability: FIND_PURGEABLE_ELEMENTS
 # is named instead of passed over when another word beside it was read.
 # Version 3's proof below is kept as the record; its C# moved, so the card is
 # DRAFT until version 4 is proved (D-30). NOT RUN IN REVIT.
-version: 4
+#
+# VERSION 5 (2026-12-27, issue #2211): each line of `purgeableNames` ends with the
+# element's id, "Family: Bracket (id 1234)" - a family and its type often have one
+# name, and without the id the wrong one was easy to take. Nothing else moved. To
+# pick one family by its name: SELECT_LOADED_FAMILY. NOT RUN IN REVIT.
+version: 5
 source: OFFICIAL
 risk: READ
 

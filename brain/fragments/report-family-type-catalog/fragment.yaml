@@ -9,9 +9,15 @@ semantic-identity: "write this family's types as a type catalog - the .txt besid
 kind: action
 domain: revit.families
 capability: REPORT_FAMILY_TYPE_CATALOG
-version: 3
+version: 4
 source: OFFICIAL
 risk: READ
+
+# VERSION 4 (2026-12-27, row 5b-2414), still DRAFT - A PARAMETER WITH A FORMULA IS LEFT
+# OUT, as the card says. Revit 2024 answered IsDeterminedByFormula false for a length
+# that has one, so it could stand as a column of the catalog, which Revit cannot load a
+# value into. The formula itself is read now. Run once on Revit 2024 the same
+# day (Group UH, UH26): ten left out by name. Not proved.
 
 # VERSION 3 (2026-12-26) - A FINDING SHOWED THE NUMBER OF ONE OF HERON'S OWN
 # CHECKS. It now says in words that how Revit reads a Yes/No or a whole number
@@ -80,9 +86,10 @@ contract:
 
 proof-held: >
   the proof below is version 2's and is kept as the record. Version 3 changed
-  one sentence of `findings` in the C#, and nothing it reads. It is DRAFT until
-  version 2's cases are run again in Revit on version 3 - FRAGMENT-ISSUES row
-  5b-2340, issue #2122 (D-30).
+  one sentence of `findings` in the C#, and nothing it reads; version 4 asks the
+  formula itself whether a parameter has one. It is DRAFT until version 2's cases,
+  the formula one among them, are run again in Revit on version 4 - FRAGMENT-ISSUES
+  rows 5b-2340 and 5b-2414, issue #2122 (D-30).
 
 proof:
   date: '2026-11-26'

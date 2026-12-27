@@ -1,0 +1,91 @@
+# ROUTING SENTENCES FROZEN 2026-12-27, BEFORE ANY CARD WAS EDITED - for GitHub
+# issues #2157, #2214, #2216, #2211, #2213 and rows 5b-2251 and 5b-2224 (#1995):
+# what a modeller would type for each new thing the family tools were asked to do.
+#
+# The "stays" groups are the neighbours of the cards that change: none of them
+# may move from a right answer to a wrong one.
+#
+# Read by tools/score-routing.py --sentences. Never reworded to buy back a rank.
+groups:
+- group: 'issue 2157: several formulas in one call'
+  expect: want SET_FAMILY_FORMULA
+  sentences:
+  - set several family formulas in one go
+  - put these ten formulas on the family parameters at once
+  - give all these family parameters their formulas in one undo
+  - set a list of formulas in this family
+- group: 'stays: one formula, and reading them'
+  sentences:
+  - say: set a formula on a family parameter
+    expect: want SET_FAMILY_FORMULA
+  - say: clear the formula on Width
+    expect: want SET_FAMILY_FORMULA
+  - say: what formulas does this family use
+    expect: want REPORT_FAMILY_PARAMETERS
+  - say: put 600 into Width
+    expect: neutral
+- group: 'issue 2214: a void that will not cut'
+  sentences:
+  - say: cut these solids with these voids in the family
+    expect: want COMBINE_FAMILY_FORMS
+  - say: which void will not cut this solid
+    expect: want COMBINE_FAMILY_FORMS
+  - say: join these family solids
+    expect: want COMBINE_FAMILY_FORMS
+- group: 'issue 2216: the finished size of a family'
+  expect: want REPORT_FAMILY_FORMS
+  sentences:
+  - what is the real overall size of this family after the voids cut
+  - how big is the finished shape of this family
+  - overall width of the family without the voids
+  - how big is this family as you see it
+- group: 'stays: the forms of a family'
+  expect: want REPORT_FAMILY_FORMS
+  sentences:
+  - what forms are in this family
+  - list the voids in this family with their ids
+  - which material does each form in this family have
+- group: 'issue 2211: one loaded family by its name'
+  sentences:
+  - say: select a loaded family by its name to delete it from the family
+    expect: not-a-write
+  - say: find the loaded family called Bracket A
+    expect: not-a-write
+  - say: pick the nested family by name so I can delete it
+    expect: not-a-write
+  - say: which loaded family is this, by its name, and how many of it are placed
+    expect: not-a-write
+- group: 'stays: families, listed and unused'
+  sentences:
+  - say: what families are loaded
+    expect: want SELECT_TYPES
+  - say: which families are unused
+    expect: want FIND_PURGEABLE_ELEMENTS
+  - say: what is nested in this family
+    expect: want REPORT_NESTED_FAMILIES
+  - say: rename this family
+    expect: want RENAME_FAMILY
+  - say: select all the instances of this family
+    expect: neutral
+- group: 'row 5b-2251: a setting for each connector'
+  expect: want SET_FAMILY_CONNECTOR_ROLES
+  sentences:
+  - set one connector to In and the other to Out in one go
+  - give each connector of this family its own flow direction
+  - set the family connectors flow direction, one in and one out
+- group: 'row 5b-2224: the circles of a blend'
+  expect: want LABEL_FAMILY_RADIUS
+  sentences:
+  - label the base circle of this blend with a radius parameter
+  - drive the top circle of the blend by a diameter parameter
+  - label the radius of this round extrusion
+- group: 'issue 2213: start and end of a form that is there'
+  sentences:
+  - say: change the start and end of this extrusion in the family
+    expect: neutral
+  - say: make this family extrusion 50 mm longer
+    expect: neutral
+  - say: edit the extrusion end of an existing form
+    expect: neutral
+  - say: change the depth of a family blend that is already there
+    expect: neutral

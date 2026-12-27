@@ -1,6 +1,18 @@
 // NOT STANDALONE. Assumes `doc` and `trials` are in scope; leaves `allHeld`,
 // `trialResults`, `restored`, `notAFamily`, `refused` and `findings` behind.
 //
+// VERSION 9 (2026-12-27, row 5b-2462). A SOLID THAT IS GONE AT A SIZE IS SAID,
+// FIRST. An extrusion whose start and end were one height had no body in that
+// trial; Revit gives it no box, so it was not counted, "54 solid(s)" stood where
+// the others said 55, and the trial read as held. The solids of every trial and
+// every type are held against the family as it was, each by its own id.
+//
+// VERSION 8 (2026-12-27, issue #2216). `trials` "types", or "types: A; B", puts the
+// family in each of its types in turn and reads the finished size there - what is
+// left once the voids have cut, as REPORT_FAMILY_FORMS version 10 reads it for the
+// current type - then puts its own type back. A read cannot do that: Revit measures
+// a type only by being in it. Trials of values are word for word version 7's.
+//
 // VERSION 7 (2026-12-26, rows 5b-2249 and 5b-2250, issue #1992). A value Revit
 // refuses before the trial's others are in is tried again after them, so a size
 // that is right as a whole is not refused part-way; and every trial after the
@@ -171,9 +183,213 @@ Func<FamilyParameter, string> kindOf = p =>
     }
 };
 
+// ---- RUN WITHOUT REVIT: begin (tests/test_family_tools_widened.py compiles the
+// text between these markers, as it is, with no Revit type in it.)
+// VERSION 10 (issue #2216): HOW FAR A FINISHED SHAPE REACHES. A reach is X Y Z low
+// then high, in feet. `least` is made of points ON the shape, so it is never too
+// big; `most` is Revit's own box round it, so it is never too small. The same text
+// is in FLEX_FAMILY.
+Func<double[]> noReach = () => new[] { double.MaxValue, double.MaxValue, double.MaxValue,
+                                       double.MinValue, double.MinValue, double.MinValue };
+Action<double[], double, double, double> takeIn = (reach, x, y, z) =>
+{
+    var p = new[] { x, y, z };
+    for (var axis = 0; axis < 3; axis++)
+    {
+        reach[axis] = Math.Min(reach[axis], p[axis]);
+        reach[axis + 3] = Math.Max(reach[axis + 3], p[axis]);
+    }
+};
+// In words: where it reaches, its three sizes, and - where a curved side makes the
+// two differ - by how much the points may fall short. `most` null: not known.
+Func<double[], double[], string> reachSaid = (least, most) =>
+{
+    if (least[0] > least[3]) return "";
+    Func<double, string> inMm = feet => Math.Round(feet * 304.8, 1).ToString(System.Globalization.CultureInfo.InvariantCulture);
+    var said = "X " + inMm(least[0]) + " to " + inMm(least[3]) + ", Y " + inMm(least[1]) + " to " + inMm(least[4])
+        + ", Z " + inMm(least[2]) + " to " + inMm(least[5]) + " mm - " + inMm(least[3] - least[0]) + " x "
+        + inMm(least[4] - least[1]) + " x " + inMm(least[5] - least[2]) + " mm";
+    if (most == null) return said + ", read from points on its faces, so a curved side may read a little small";
+    var beyond = Enumerable.Range(0, 3).Max(axis => Math.Max(least[axis] - most[axis], most[axis + 3] - least[axis + 3])) * 304.8;
+    return beyond <= 0.05 ? said : said + ", read from points on its faces: a curved side may reach up to "
+        + Math.Round(beyond, 1).ToString(System.Globalization.CultureInfo.InvariantCulture) + " mm further";
+};
+// WHAT THAT SIZE IS MADE OF, after it: the solids counted alone, the joins and cuts,
+// the nested parts with a body, what is hidden and so left out, what is counted though
+// it may be hidden, and the solids Revit gave no body for. What was not read is said.
+Func<int, int, int, int, int, int, string> countedSaid = (alone, joined, parts, hidden, unsure, noBody) =>
+{
+    var notRead = new List<string>();
+    if (noBody > 0) notRead.Add(noBody + " solid(s) or cut(s) Revit gave no body for, so not in this size");
+    if (unsure > 0) notRead.Add("whether " + unsure + " of them show at all, a join with a hidden solid in it or a part whose "
+        + "Visible Revit did not give, so they are in it");
+    if (parts > 0) notRead.Add("whether a nested part's own Visibility Settings show it at Fine, so it is in it");
+    var ends = notRead.Count == 0 ? "" : ". NOT READ: " + string.Join("; ", notRead);
+    if (alone + joined + parts == 0)
+        return hidden == 0 ? ends.TrimStart('.', ' ')
+            : "nothing shows at Fine: every solid and nested part here is hidden, by its Visible or its Visibility Settings" + ends;
+    return "; voids left out, cuts applied, solids and nested parts as shown at Fine: " + alone + " solid(s) alone, " + joined
+        + " join(s) or cut(s), " + parts + " nested 3D part(s)"
+        + (hidden > 0 ? ", and " + hidden + " left out as hidden by its Visible or its Visibility Settings" : "") + ends;
+};
+// ---- RUN WITHOUT REVIT: end
+
+// VERSION 10: one finished body into both reaches. A body of flat faces and
+// straight edges needs only its corners. Answers whether `most` still holds: Revit
+// gives a body's box in the body's own axes, and one turned against the family's
+// would read too big.
+Func<Solid, double[], double[], bool> takeBody = (body, least, most) =>
+{
+    var straight = true;
+    foreach (Edge edge in body.Edges)
+    {
+        var line = edge.AsCurve() is Line;
+        straight = straight && line;
+        foreach (var p in edge.Tessellate()) takeIn(least, p.X, p.Y, p.Z);
+    }
+    foreach (Face face in body.Faces)
+    {
+        if (face is PlanarFace) continue;
+        straight = false;
+        Mesh mesh = null;
+        try { mesh = face.Triangulate(1.0); } catch (Exception) { mesh = null; }
+        if (mesh != null) foreach (XYZ p in mesh.Vertices) takeIn(least, p.X, p.Y, p.Z);
+    }
+    if (straight)
+    {
+        foreach (Edge edge in body.Edges)
+            foreach (var p in edge.Tessellate()) takeIn(most, p.X, p.Y, p.Z);
+        return true;
+    }
+    var box = body.GetBoundingBox();
+    if (box == null || !box.Transform.BasisX.IsAlmostEqualTo(XYZ.BasisX) || !box.Transform.BasisY.IsAlmostEqualTo(XYZ.BasisY))
+        return false;
+    var low = box.Transform.OfPoint(box.Min);
+    var high = box.Transform.OfPoint(box.Max);
+    takeIn(most, low.X, low.Y, low.Z);
+    takeIn(most, high.X, high.Y, high.Z);
+    return true;
+};
+// Every body an element shows, a nested family's own included. A void has none.
+Func<GeometryElement, List<Solid>> shownBodies = null;
+shownBodies = geometry =>
+{
+    var bodies = new List<Solid>();
+    if (geometry == null) return bodies;
+    foreach (GeometryObject piece in geometry)
+    {
+        var body = piece as Solid;
+        var placed = piece as GeometryInstance;
+        if (body != null && body.Volume > 0) bodies.Add(body);
+        else if (placed != null) bodies.AddRange(shownBodies(placed.GetInstanceGeometry()));
+    }
+    return bodies;
+};
+// The two reaches of what a geometry shows: `least`, and `most` or null.
+Func<GeometryElement, Tuple<double[], double[]>> reachOf = geometry =>
+{
+    var least = noReach();
+    var most = noReach();
+    var known = true;
+    foreach (var body in shownBodies(geometry)) known = takeBody(body, least, most) && known;
+    return Tuple.Create(least, known ? most : null);
+};
+Func<Element, bool?> hiddenNow = e =>
+{
+    // Its Visible is off, or its Visibility Settings leave Fine out. Null when Revit gives
+    // no Visible, or none of a solid's settings; a nested part's settings it never gives.
+    try
+    {
+        var visible = e.get_Parameter(BuiltInParameter.IS_VISIBLE_PARAM);
+        var known = visible != null && visible.StorageType == StorageType.Integer;
+        if (known && visible.AsInteger() == 0) return true;
+        var form = e as GenericForm;
+        var shown = form == null ? null : form.GetVisibility();
+        if (shown != null && !shown.IsShownInFine) return true;
+        return known && (form == null || shown != null) ? (bool?)false : null;
+    }
+    catch (Exception) { return null; }
+};
+// THE FINISHED SIZE OF THE WHOLE FAMILY, in the type it is in now: the solids as
+// they are left once cut and joined, and every nested family, all read at Fine. Voids
+// are left out, and so is what Revit says is hidden, which is counted. A join or cut
+// is hidden when every solid in it is; with only some hidden, whether it still shows
+// them is not read, and said. Empty when there is nothing.
+Func<string> finishedNow = () =>
+{
+    var shapes = new List<Tuple<double[], double[]>>();
+    var hidden = 0;
+    var unsure = 0;
+    var noBody = 0;
+    var fine = new Options { DetailLevel = ViewDetailLevel.Fine };
+    Action<GeometryElement, bool?, bool> add = (geometry, off, mayBe2D) =>
+    {
+        var reach = reachOf(geometry);
+        var body = reach.Item1[0] <= reach.Item1[3];
+        // A nested part may be 2D only, so one with no body is no miss.
+        if (!body && mayBe2D) return;
+        if (off == true) hidden++;
+        else if (!body) noBody++;
+        else
+        {
+            shapes.Add(reach);
+            if (off == null) unsure++;
+        }
+    };
+    foreach (var f in new FilteredElementCollector(doc).OfClass(typeof(GenericForm)).Cast<GenericForm>()
+        .Where(f => f.IsSolid && f.Combinations.IsEmpty))
+        add(f.get_Geometry(fine), hiddenNow(f), false);
+    var alone = shapes.Count;
+    foreach (var c in new FilteredElementCollector(doc).OfClass(typeof(GeomCombination)).Cast<GeomCombination>())
+    {
+        var solidsIn = c.AllMembers.Cast<CombinableElement>().OfType<GenericForm>().Where(m => m.IsSolid).Select(m => hiddenNow(m)).ToList();
+        if (solidsIn.Count == 0) continue;
+        add(c.get_Geometry(fine), solidsIn.All(h => h == true) ? true : solidsIn.All(h => h == false) ? (bool?)false : null, false);
+    }
+    var joined = shapes.Count - alone;
+    foreach (var nested in new FilteredElementCollector(doc).OfClass(typeof(FamilyInstance)).Cast<FamilyInstance>())
+        add(nested.get_Geometry(fine), hiddenNow(nested), true);
+    var counted = countedSaid(alone, joined, shapes.Count - alone - joined, hidden, unsure, noBody);
+    if (shapes.Count == 0) return counted;
+
+    var least = noReach();
+    var most = noReach();
+    foreach (var shape in shapes)
+    {
+        takeIn(least, shape.Item1[0], shape.Item1[1], shape.Item1[2]);
+        takeIn(least, shape.Item1[3], shape.Item1[4], shape.Item1[5]);
+        if (shape.Item2 == null) continue;
+        takeIn(most, shape.Item2[0], shape.Item2[1], shape.Item2[2]);
+        takeIn(most, shape.Item2[3], shape.Item2[4], shape.Item2[5]);
+    }
+    return reachSaid(least, shapes.Any(s => s.Item2 == null) ? null : most) + counted;
+};
+// ---- END OF WHAT IS IN REPORT_FAMILY_FORMS TOO, word for word
+
+// ---- RUN WITHOUT REVIT: begin
+// VERSION 8 (issue #2216): EVERY TYPE, OR THE ONES NAMED. "types" is every type of
+// the family, "types: A; B" those. Null when it is neither, an empty list for every
+// type. Neither could be a trial before: there is no "=" in the one, and Revit
+// allows no ":" in a parameter's name.
+Func<string, List<string>> typesAsked = asked =>
+{
+    var text = (asked ?? "").Trim();
+    if (!text.StartsWith("types", StringComparison.OrdinalIgnoreCase)) return null;
+    var rest = text.Substring(5).Trim();
+    if (rest.Length == 0) return new List<string>();
+    if (rest[0] != ':') return null;
+    return rest.Substring(1).Split(';').Select(n => n.Trim()).Where(n => n.Length > 0).Distinct().ToList();
+};
+// ---- RUN WITHOUT REVIT: end
+
 // ---------------------------------------------------------------------------
 // READ THE TRIALS, AND CHECK THEM ALL BEFORE THE FIRST WRITE
 // ---------------------------------------------------------------------------
+
+// VERSION 8 (issue #2216): the types to put the family through, one after another.
+var throughTypes = new List<FamilyType>();
+var namedTypes = typesAsked(trials);
+Func<FamilyType, string> typeSaid = t => string.IsNullOrWhiteSpace(t.Name) ? "the unnamed type" : "type \"" + t.Name + "\"";
 
 // Each trial: (parameter, value in Revit's own unit, as typed).
 var planned = new List<List<Tuple<FamilyParameter, object, string>>>();
@@ -196,11 +412,30 @@ else if (string.IsNullOrEmpty(trials) || trials.Trim().Length == 0)
     refused = "No sizes were given to try - \"Width=900; Depth=500 | Width=400; Depth=700\", a pipe "
         + "between trials.";
 }
+else if (namedTypes != null)
+{
+    var all = doc.FamilyManager.Types.Cast<FamilyType>().ToList();
+    var names = string.Join(", ", all.Take(40).Select(t => "\"" + t.Name + "\"")) + (all.Count > 40 ? ", ..." : "");
+    var unknown = namedTypes.Where(n => !all.Any(t => t.Name == n)).ToList();
+    throughTypes = namedTypes.Count == 0 ? all : all.Where(t => namedTypes.Contains(t.Name)).ToList();
+    if (unknown.Count > 0)
+        refused = "Nothing was tried. This family has no type named " + string.Join(", ", unknown.Select(n => "\"" + n + "\""))
+            + " - capitals count. Its types: " + names + ".";
+    else if (trials.Contains(":") && namedTypes.Count == 0)
+        refused = "Nothing was tried. No type is named after \"types:\" - \"types\" alone is every type. Its types: " + names + ".";
+    else if (throughTypes.Count > 40)
+        refused = "Nothing was tried. " + throughTypes.Count + " types, and forty is the most one call goes through - each "
+            + "one regenerates the whole family. Name them, \"types: A; B\". Its first types: " + names + ".";
+    if (refused != null) throughTypes.Clear();
+}
 else
 {
     var fm = doc.FamilyManager;
     var current = fm.CurrentType;
     var problems = new List<string>();
+    // DOES THIS PARAMETER HAVE A FORMULA. Asked of the formula itself: Revit 2024 answered
+    // IsDeterminedByFormula false for a length with one (2026-12-27).
+    Func<FamilyParameter, bool> hasFormula = p => !string.IsNullOrEmpty(p.Formula) || p.IsDeterminedByFormula;
     var pieces = trials.Split('|').Select(t => t.Trim()).Where(t => t.Length > 0).ToList();
 
     if (pieces.Count > 10)
@@ -221,7 +456,7 @@ else
             var p = fm.get_Parameter(name);
 
             if (p == null) { problems.Add("\"" + name + "\" is not a parameter of this family."); continue; }
-            if (p.IsDeterminedByFormula) { problems.Add("\"" + name + "\" is driven by the formula \"" + p.Formula + "\" and cannot be flexed directly - flex what the formula reads."); continue; }
+            if (hasFormula(p)) { problems.Add("\"" + name + "\" is driven by the formula \"" + p.Formula + "\" and cannot be flexed directly - flex what the formula reads."); continue; }
             if (p.IsReporting) { problems.Add("\"" + name + "\" is a reporting parameter - it is read off the geometry, not flexed."); continue; }
 
             var kindWord = kindOf(p);
@@ -406,6 +641,51 @@ if (refused == null)
 
         return Tuple.Create(union, boxes, dimensionMisses, portMisses, checks, labels, arrayed);
     };
+
+    // VERSION 9 (row 5b-2462): every solid by its unique id - what to call it, and
+    // "body", "none" (no extent, or no volume) or "hidden" (its Visible is off, so
+    // its body is not asked for). The volume is read only of a solid that shows at
+    // Fine and is not joined or cut: Revit may give the body of one that is to the join.
+    Func<Dictionary<string, string[]>> solidsNow = () =>
+    {
+        var read = new Dictionary<string, string[]>();
+        var atFine = new Options { DetailLevel = ViewDetailLevel.Fine };
+        foreach (var form in new FilteredElementCollector(doc).OfClass(typeof(GenericForm)).Cast<GenericForm>().Where(f => f.IsSolid))
+        {
+            var visible = form.get_Parameter(BuiltInParameter.IS_VISIBLE_PARAM);
+            var state = "body";
+            if (visible != null && visible.StorageType == StorageType.Integer && visible.AsInteger() == 0) state = "hidden";
+            else if (form.get_BoundingBox(null) == null) state = "none";
+            else if (form.Combinations.IsEmpty && hiddenNow(form) == false && shownBodies(form.get_Geometry(atFine)).Count == 0)
+                state = "none";
+            read[form.UniqueId] = new[] { form.GetType().Name + " id " + form.Id, state };
+        }
+        return read;
+    };
+    // ---- RUN WITHOUT REVIT: begin (tests/test_flex_lost_solid.py compiles the text
+    // between these markers, as it is, with no Revit type in it.)
+    // What is gone and what is new, in words; empty when neither. A hidden solid is
+    // neither. An array whose count follows the size makes and deletes copies: one of
+    // those that came or went whole is no fault, one that stayed with no body is.
+    Func<Dictionary<string, string[]>, Dictionary<string, string[]>, HashSet<string>, HashSet<string>, string> solidsChanged =
+        (before, after, arrayedBefore, arrayedAfter) =>
+    {
+        Func<IEnumerable<string>, string, string, string> say = (names, one, many) =>
+        {
+            var all = names.ToList();
+            return all.Count == 0 ? "" : all.Count + (all.Count == 1 ? " solid " + one : " solids " + many) + " ("
+                + string.Join(", ", all.Take(10)) + (all.Count > 10 ? " and " + (all.Count - 10) + " more" : "") + ")";
+        };
+        var gone = say(before.Where(s => s.Value[1] != "none"
+                && (after.ContainsKey(s.Key) ? after[s.Key][1] == "none" : !arrayedBefore.Contains(s.Key)))
+            .Select(s => s.Value[0]), "DISAPPEARS", "DISAPPEAR");
+        var made = say(after.Where(s => s.Value[1] == "body"
+                && (before.ContainsKey(s.Key) ? before[s.Key][1] == "none" : !arrayedAfter.Contains(s.Key)))
+            .Select(s => s.Value[0]), "APPEARS", "APPEAR");
+        return gone + (gone.Length > 0 && made.Length > 0 ? ", " : "")
+            + (made.Length > 0 ? made + " that had no body in the family as it was" : "");
+    };
+    // ---- RUN WITHOUT REVIT: end
 
     // VERSION 3 (row 5b-367): each NESTED FAMILY's own box, by its unique id,
     // in model coordinates - read as a solid's is. One with no extent to read -
@@ -599,9 +879,43 @@ if (refused == null)
 
     var start = measure();
     var startNested = measureNested();
+    var startSolids = solidsNow();
+    var doNotWork = new List<string>();                 // VERSION 9: the sizes and types that lose or gain a solid
+    const string NotItsSolids = "that is not the family's own set of solids, so it does not work there";
     var notMeasured = unmeasuredNested;
     var every = true;
     var number = 0;
+
+    // VERSION 8 (issue #2216): THROUGH THE TYPES, reading the finished size in each.
+    // The family's own type is put back below, with the values.
+    var ownType = fm.CurrentType;
+    foreach (var type in throughTypes)
+    {
+        try
+        {
+            if (fm.CurrentType.Name != type.Name) fm.CurrentType = type;
+            doc.Regenerate();
+        }
+        catch (Exception ex)
+        {
+            throw new InvalidOperationException("Revit would not put the family in " + typeSaid(type) + ": " + ex.Message
+                + " NOTHING from this was kept. " + (trialResults.Count > 0 ? "Before it: " + string.Join(" / ", trialResults) : ""));
+        }
+        var now = measure();
+        if (now.Item3.Count > 0)
+            throw new InvalidOperationException("The family could not be solved in " + typeSaid(type) + ": "
+                + string.Join("; ", now.Item3) + ". NOTHING from this was kept. "
+                + (trialResults.Count > 0 ? "Before it: " + string.Join(" / ", trialResults) : ""));
+        var misses = new List<string>(now.Item4);
+        var changed = solidsChanged(startSolids, solidsNow(), start.Item7, now.Item7);
+        if (changed.Length > 0) { misses.Insert(0, NotItsSolids); doNotWork.Add(typeSaid(type) + ": " + changed); }
+        if (misses.Count > 0) every = false;
+        var finished = finishedNow();
+        trialResults.Add("In " + typeSaid(type) + ": " + (changed.Length > 0 ? changed + "; " : "")
+            + (finished.Length > 0 ? finished : "no 3D to measure") + "; "
+            + (now.Item5 - now.Item4.Count) + " of " + now.Item5 + " driven sizes read their parameters"
+            + (misses.Count > 0 ? " - NOT HELD: " + string.Join("; ", misses) : ""));
+    }
 
     foreach (var trial in planned)
     {
@@ -618,15 +932,23 @@ if (refused == null)
         {
             var between = new SubTransaction(doc);
             between.Start();
+            var rebuilding = false;
             try
             {
                 apply(null);
+                rebuilding = true;
                 doc.Regenerate();
                 between.Commit();
             }
             catch (Exception ex)
             {
                 if (between.HasStarted() && !between.HasEnded()) between.RollBack();
+                // VERSION 8: a family Revit could not REBUILD may not be read or
+                // changed after that, says its reference - so no further trial.
+                if (rebuilding)
+                    throw new InvalidOperationException("Before trial " + number + " the family's own values went back and Revit "
+                        + "could not rebuild it with them: " + ex.Message + " NOTHING from this flex was kept. Trials: "
+                        + string.Join(" / ", trialResults));
                 over = " (written over trial " + (number - 1) + ", because Revit would not put the family's own values "
                     + "back first: " + ex.Message + ")";
             }
@@ -658,6 +980,8 @@ if (refused == null)
                 + "this flex was kept. " + (trialResults.Count > 0 ? "Before it: " + string.Join(" / ", trialResults) : ""));
 
         var misses = new List<string>(now.Item4);
+        var changed = solidsChanged(startSolids, solidsNow(), start.Item7, now.Item7);
+        if (changed.Length > 0) { misses.Insert(0, NotItsSolids); doNotWork.Add("trial " + number + " (" + said + "): " + changed); }
         var formsMoved = !compareForms(start, now).Item1;
         // VERSION 3 (row 5b-367): the nested families, judged as the solids are.
         var anyNested = startNested.Count > 0 || nowNested.Count > 0;
@@ -681,7 +1005,8 @@ if (refused == null)
         if (misses.Count > 0) every = false;
 
         var nestedUnion = unionOf(nowNested);
-        trialResults.Add("Trial " + number + " (" + said + ")" + over + ": " + describe(now.Item1) + " across "
+        trialResults.Add("Trial " + number + " (" + said + ")" + over + ": " + (changed.Length > 0 ? changed + "; " : "")
+            + describe(now.Item1) + " across "
             + now.Item2.Count + " solid(s)"
             + (anyNested ? " and " + nestedFamilies(nowNested.Count)
                 + (nestedUnion == null ? "" : " (together " + sizeOf(nestedUnion) + ")") : "")
@@ -693,6 +1018,7 @@ if (refused == null)
     // PUT EVERYTHING BACK, and prove it - every solid, not only their union.
     try
     {
+        if (fm.CurrentType.Name != ownType.Name) fm.CurrentType = ownType;
         apply(null);
         doc.Regenerate();
     }
@@ -714,7 +1040,7 @@ if (refused == null)
         }
         var whole = fm.CurrentType.AsInteger(entry.Value);
         return whole.HasValue && whole.Value == (int)original;
-    });
+    }) && fm.CurrentType.Name == ownType.Name;
 
     var back = compareForms(start, end);
     // VERSION 3 (row 5b-367): every nested family back where it started too.
@@ -733,8 +1059,14 @@ if (refused == null)
 
     allHeld = every && start.Item5 > 0;
 
-    findings.Add("Flexed " + planned.Count + " size(s) and put the family back: " + describe(end.Item1)
-        + ", every solid where it started"
+    // VERSION 9: before everything else, the sizes and types that do not work.
+    if (doNotWork.Count > 0)
+        findings.Add(doNotWork.Count + " of " + trialResults.Count + (throughTypes.Count > 0 ? " type(s) DO NOT WORK" : " trial(s) DO NOT WORK")
+            + " - " + string.Join("; ", doNotWork) + ".");
+
+    findings.Add((throughTypes.Count > 0 ? "Read the family in " + throughTypes.Count + " type(s) and put it back in "
+            + typeSaid(ownType) : "Flexed " + planned.Count + " size(s) and put the family back") + ": " + describe(end.Item1)
+        + ", every solid back where it started"
         + (back.Item3 > 0
             ? " - " + back.Item2 + " compared by their own ids, and " + back.Item3 + " array member(s) Revit remade "
               + "with new ids when the count changed compared by shape: the same boxes, matched one to one"
@@ -753,7 +1085,10 @@ if (refused == null)
             + "outside its view - " + (notMeasured == 1 ? "was" : "were") + " not measured, and "
             + (notMeasured == 1 ? "is" : "are") + " not in the comparison.");
     findings.AddRange(trialResults);
-    findings.Add(allHeld
+    if (throughTypes.Count > 0)
+        findings.Add(every ? "Each line above is the finished size in that type - what is left once the voids have cut."
+            : "NOT EVERYTHING HELD - see the types marked NOT HELD. The family is back as it was.");
+    else findings.Add(allHeld
         ? "Every labelled dimension and every tied connector read its parameter in every trial, and the "
           + (hasNested ? "solids and nested families" : "solids") + " moved with their planes. Compare the sizes "
           + "above with the sizes tried - that "

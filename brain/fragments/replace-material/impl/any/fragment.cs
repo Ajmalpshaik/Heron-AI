@@ -1,6 +1,7 @@
 // NOT STANDALONE. Assumes `doc`, `elements`, `findMaterial`, `replaceMaterial`
 // and `leaveOut` are in scope; leaves `layersChanged`, `parametersChanged`,
-// `typesTouched`, `putBack`, `skippedInGroup`, `leftOut` and `findings` behind.
+// `typesTouched`, `putBack`, `skippedInGroup`, `leftOut`, `refused` and `findings`
+// behind.
 //
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16).
 //
@@ -55,6 +56,8 @@ var layersChanged = 0;
 var parametersChanged = 0;
 var typesTouched = new List<ElementId>();
 var skippedInGroup = new List<ElementId>();
+// VERSION 6. Why nothing was looked at: a leaveOut that names nothing.
+var refused = "";
 var findings = new List<string>();
 
 // Whichever of the two exists on this release - see the compatibility note.
@@ -449,8 +452,9 @@ foreach (var element in elements)
 if (leaveOutWhy.Count > 0)
 {
     leftOut.Clear();
-    findings.Add("leaveOut could not be read as asked: " + string.Join("; ", leaveOutWhy) + ". It takes the ids Revit "
-        + "named, or the names of types to leave alone, parted by \";\". NOTHING WAS CHANGED");
+    refused = "leaveOut could not be read as asked: " + string.Join("; ", leaveOutWhy) + ". It takes the ids Revit "
+        + "named, or the names of types to leave alone, parted by \";\". NOTHING WAS CHANGED";
+    findings.Add(refused);
 }
 else if (sameMaterial)
     findings.Add(string.Format("'{0}' is both the material to find and the one to put in its place, so there is "
@@ -464,8 +468,15 @@ if (typesEdited > 0)
         + "the model and not only the ones handed in", typesEdited));
 
 if (putBack.Count > 0)
-    findings.Add(string.Format("{0} type(s) were NOT changed and still hold '{1}' - why is said beside each name above. Change "
-        + "the material in Edit Type > Structure > Edit", putBack.Count, findMaterial.Name));
+{
+    var stillHeld = string.Format("{0} type(s) were NOT changed and still hold '{1}' - why is said beside each name above. Change "
+        + "the material in Edit Type > Structure > Edit", putBack.Count, findMaterial.Name);
+    findings.Add(stillHeld);
+    if (layersChanged == 0 && parametersChanged == 0)
+        refused = string.Format("{0} type(s) were NOT changed and still hold '{1}': {2}. NOTHING WAS CHANGED; the findings say "
+            + "why", putBack.Count, findMaterial.Name, string.Join(", ", putBack.Take(5).Select(id => "'" + doc.GetElement(id).Name + "'"))
+            + (putBack.Count > 5 ? " and " + (putBack.Count - 5) + " more" : ""));
+}
 
 if (sweepsHolding > 0)
     findings.Add(string.Format("{0} sweep(s) or reveal(s) built into the wall types hold '{1}' and were left alone - change "
