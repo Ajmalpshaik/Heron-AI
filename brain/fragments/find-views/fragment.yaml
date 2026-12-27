@@ -106,10 +106,11 @@ contract:
       role: result
       type: IList<Element>
     - name: viewNames
-      # VERSION 4 (issue #2148). The same views as `elements`, in the same
+      # VERSION 4 (issue #2148). The first 100 of `elements`, in the same
       # order: each one's id with its name, its view type and the sheet it is
-      # on. The answer said again with the id beside the name, never more of it
-      # (D-52).
+      # on. With more than 100, `findings` says how many are not listed and how
+      # to narrow the search; `elements` is always every one. The answer said
+      # again with the id beside the name, never more of it (D-52).
       role: accounting
       type: IDictionary<ElementId, string>
     - name: skippedTemplates

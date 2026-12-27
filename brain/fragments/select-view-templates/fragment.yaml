@@ -74,9 +74,11 @@ contract:
       role: result
       type: IList<string>
     - name: templateNames
-      # VERSION 2 (issue #2148). The same templates as `elements`, in the same
-      # order: each one's id with its name, its view type and what uses it. The
-      # answer said again with the id beside the name, never more of it (D-52).
+      # VERSION 2 (issue #2148). The first 100 of `elements`, in the same
+      # order: each one's id with its name, its view type and what uses it. With
+      # more than 100, `findings` says how many are not listed and how to narrow
+      # the search; `elements` is always every one. The answer said again with
+      # the id beside the name, never more of it (D-52).
       role: accounting
       type: IDictionary<ElementId, string>
     - name: findings

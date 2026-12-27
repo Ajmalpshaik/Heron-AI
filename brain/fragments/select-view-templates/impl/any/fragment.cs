@@ -4,7 +4,9 @@
 //
 // VERSION 2 (2026-12-27, issue #2148) - `templateNames`, THE NAME AND THE ID
 // TOGETHER. `matchedNames` has no id, so before a delete the ids came from a
-// second read and were matched by their order. Nothing else changed.
+// second read and were matched by their order. It lists the first 100; with
+// more, `findings` says how many are not listed and how to narrow the search,
+// and `elements` still holds every one. Nothing else changed.
 //
 // READ ONLY. Opens no transaction and needs none.
 //
@@ -124,8 +126,8 @@ else
 
         matchedNames.Add((string.IsNullOrEmpty(name) ? "(no name)" : name) + " - " + reason);
 
-        // VERSION 2 - the id beside the name (issue #2148).
-        templateNames[template.Id] = (string.IsNullOrEmpty(name) ? "(no name)" : name)
+        // VERSION 2 - the id beside the name (issue #2148), for the first 100.
+        if (templateNames.Count < 100) templateNames[template.Id] = (string.IsNullOrEmpty(name) ? "(no name)" : name)
             + "  (" + template.ViewType + " template) - " + reason;
     }
 
@@ -135,6 +137,11 @@ else
             + "unreferenced today, not what should go - a template kept for work not yet "
             + "drawn looks exactly the same from here.");
     }
+    if (elements.Count > templateNames.Count)
+        findings.Insert(0, string.Format("{0} view template(s) answer, and templateNames lists the first {1} with their "
+            + "ids - {2} more are NOT listed. All {0} go on to the next step. To see the rest, ask for fewer: "
+            + "nameContains, or usage used or unused", elements.Count, templateNames.Count,
+            elements.Count - templateNames.Count));
 }
 
 var found = elements.Count;

@@ -34,6 +34,12 @@ positive:
       FILTER_ELEMENTS_BY_ID with one of those ids selects the template of that
       name. FAILS on version 1, which has no templateNames
 
+  - given: VERSION 2. usage "all" on a project with more than 100 view templates
+    expect: >
+      templateNames has 100 lines and not one more, the FIRST finding says how
+      many are not listed and how to ask for fewer, and elements and found hold
+      every template
+
 negative:
   - given: usage "usde" - a typo for "used"
     expect: >

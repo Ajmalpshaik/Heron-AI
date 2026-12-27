@@ -162,7 +162,15 @@ negative:
   # viewNames.
   - given: >
       VERSION 4. viewType "any", nameContains "" on a model with more than 100
-      views, two of them of different types with the SAME name, one on a sheet
+      views
+    expect: >
+      viewNames has 100 lines and not one more, the FIRST finding says how many
+      views answer, how many are not listed and how to ask for fewer, and
+      elements holds every view - hand it to DESCRIBE_ELEMENTS and count
+
+  - given: >
+      VERSION 4. nameContains a word that fewer than 100 views hold, two of them
+      of different types with the SAME name, one on a sheet
     expect: >
       viewNames has one line for each view in elements, in the same order, every
       line whole: the id, the view's own name, its type and its sheet. The two
@@ -171,7 +179,9 @@ negative:
       printed beside it
 
   - given: VERSION 4. Any call version 3 answered, run on both versions
-    expect: the same elements, counts and findings - viewNames is the only new line
+    expect: >
+      the same elements, counts and findings - viewNames is the only new line, and
+      over 100 views the finding that counts the ones it does not list
 
   - given: VERSION 4 - NEGATIVE. nameContains "ZZZNOTHINGHERE"
     expect: viewNames empty with elements, and the finding still says no view has that name
