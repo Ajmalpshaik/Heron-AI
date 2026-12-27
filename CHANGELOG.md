@@ -38,6 +38,8 @@ The checks owed are [Group UK](docs/needs-checking/group-uk.md).
   this is Revit 2024*. Named directly, it was sent and came back as compile errors (#2378).
 - A tool that takes its numbers from an earlier step says they cannot be typed, and which tool leaves them (#2379).
 - The project browser report names a folder's parameter, and never prints its number (`REPORT_BROWSER_ORGANIZATION`) (#2380).
+- **A long table in a read's reply stops at 100 lines and says so**, as a list does; one read of 2,102 elements had filled a chat with
+  266,000 characters. A table of .NET type names is not printed. Not run in Revit (#2387).
 
 ### New view tools and options, 27 December 2026 (not run in Revit)
 

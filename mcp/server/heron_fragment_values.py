@@ -451,9 +451,20 @@ def _provides_lines(provides, entries=None, items=None, constants=None, units=No
     revit_change's reply named: with it, the first 100 entries are printed and
     the line under them says how many more there are and how to read them. 100
     is also the most the add-in sends of a list. The names in `whole` - the
-    card's refusals - are never stopped, and nothing is stopped without
-    `record`: a read leaves no record, so its reply is the only copy (row
-    5b-1341). Only the printing stops; the reply's values are not touched.
+    card's refusals - are never stopped. Only the printing stops; the reply's
+    values are not touched.
+
+    AND AT 100 WHERE NO RECORD HOLDS THEM TOO, SINCE 2026-12-27 (row 5b-2443).
+    A read leaves no record, so until then it was never stopped (row 5b-1341),
+    and FIND_DUPLICATE_ELEMENTS on 2,102 air terminals answered with 266,412
+    characters, nearly all of it the card's own working tables. The line says
+    that nothing kept the rest, and to read fewer at a time: a table of up to
+    100 elements, which is what 5b-1341 was about, is still whole.
+
+    A TABLE THAT HOLDS NOTHING BUT .NET TYPE NAMES GOES ON THE CODE LINE,
+    keys and all - `(System.String[], System.Collections.Generic.Dictionary`2[...])`
+    said nothing 2,100 times. A table where only some entries are code still
+    prints those keys.
     """
     if not isinstance(provides, dict) or not provides:
         return ([], []) if unprinted else []
@@ -494,13 +505,36 @@ def _provides_lines(provides, entries=None, items=None, constants=None, units=No
         return any(("System.%s`" % kind) in text for kind in
                    ("Func", "Action", "Predicate", "Comparison", "Converter"))
 
+    def only_types(text):
+        """True for a .NET type's name, or a tuple of nothing else - by shape:
+        a word more, or a value beside the types, is data."""
+        text = str(text).strip()
+        if text.startswith("(") and text.endswith(")"):
+            parts, level, start = [], 0, 1
+            for at in range(1, len(text) - 1):
+                if text[at] in "([":
+                    level += 1
+                elif text[at] in ")]":
+                    level -= 1
+                elif text[at] == "," and level == 0:
+                    parts.append(text[start:at])
+                    start = at + 1
+            parts.append(text[start:-1])
+            return all(only_types(part) for part in parts)
+        return text.startswith(("System.", "Autodesk.")) and is_code(text) \
+            and all(char.isalnum() or char in "._`[],+*&" for char in text)
+
     def table_of_code(name):
         """A dictionary or list the add-in sent whole, any of whose entries
-        holds a delegate - a lookup of helpers, never data."""
+        holds a delegate - a lookup of helpers, never data - or whose every
+        entry is a type's name."""
         for sent_all in (entries, items):
             sent = sent_all.get(str(name)) if isinstance(sent_all, dict) else None
             if isinstance(sent, dict) and any(holds_delegate(key) or holds_delegate(value)
                                               for key, value in sent.items()):
+                return True
+            if isinstance(sent, dict) and sent and all(only_types(value)
+                                                       for value in sent.values()):
                 return True
         return False
 
@@ -707,16 +741,20 @@ def _provides_lines(provides, entries=None, items=None, constants=None, units=No
             if not sent:
                 continue
             first = list(sent)
-            if record and str(name) not in whole_names:
+            if str(name) not in whole_names:
                 first = first[:100]
-            coded = [key for key in first if is_code(sent[key])]
+            coded = [key for key in first if is_code(sent[key]) or only_types(sent[key])]
             for key in first:
                 if key not in coded:
                     lines.append("    %s: %s" % (key, sent[key]))
             if coded:
                 lines.append("    %s: each holds code rather than data - not printed."
                              % ", ".join(str(key) for key in coded))
-            if len(first) < len(sent):
+            if len(first) < len(sent) and not record:
+                lines.append("    ... and %d more: the first %d of %d are shown, and no run "
+                             "record holds the rest. Read fewer at a time to see every one."
+                             % (size - len(first), len(first), size))
+            elif len(first) < len(sent):
                 lines.append("    ... and %d more: the first %d of %d are shown - %s in the run "
                              "record: heron_run_record run=%s"
                              % (size - len(first), len(first), size,

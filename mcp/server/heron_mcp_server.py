@@ -2554,10 +2554,10 @@ def revit_change(capability: str = "", values: str = "",
     # PRINTED (row 5b-2113): read from the script this door sent.
     fixed = _card_constants(source, bridge.card_path(root, folder,
                                                  "fragment.yaml"))
-    # AND A LONG DICTIONARY STOPS AT ITS FIRST ENTRIES, only where this reply
-    # names the run record that holds them all, and never a refusal (row 5b-2267).
+    # AND A LONG DICTIONARY STOPS AT ITS FIRST ENTRIES, never a refusal, and says
+    # where the rest is when this reply names a run record (rows 5b-2267, 5b-2443).
     record = reply.get("run") if runs.is_run_id(reply.get("run")) else None
-    refusals = [name for name in shown or () if runs.names_refusal(name, declared)]
+    refusals = _refusals_in({"provides": shown}, folder)
     # EVERY NUMBER THE CARD GIVES A UNIT FOR, IN mm, m2 OR m3 (row 5b-1158).
     lines.extend(_provides_lines(shown, reply.get("providesEntries"), reply.get("providesItems"),
                                  fixed, brain.result_units(folder), record=record,
@@ -4102,7 +4102,8 @@ def revit_read(capability: str = "", values: str = "",
     # EVERY NUMBER THE CARD GIVES A UNIT FOR, IN mm, m2 OR m3 (row 5b-1158).
     left = _provides_lines(reply.get("provides"), reply.get("providesEntries"), reply.get("providesItems"),
                            units=brain.result_units(folder),
-                           constants=_card_constants(source, card))
+                           constants=_card_constants(source, card),
+                           whole=_refusals_in(reply, folder))
     lines.extend(left or ["", "  It left nothing behind to report."])
 
     lines.append("")
@@ -4392,7 +4393,8 @@ def revit_show(capability: str = "", values: str = "", expect_from: str = "",
     # EVERY NUMBER THE CARD GIVES A UNIT FOR, IN mm, m2 OR m3 (row 5b-1158).
     left = _provides_lines(reply.get("provides"), reply.get("providesEntries"), reply.get("providesItems"),
                            units=brain.result_units(folder),
-                           constants=_card_constants(source, card))
+                           constants=_card_constants(source, card),
+                           whole=_refusals_in(reply, folder))
     lines.extend(left or ["", "  It left nothing behind to report."])
 
     lines.append("")
@@ -6458,6 +6460,13 @@ def _by_id_lines(needs):
                     'same ids>" - no selection step. Typed ids are taken on a '
                     'read only, so what each one names is seen first.']
     return []
+
+
+def _refusals_in(reply, folder):
+    """The names in this reply that say what was refused, which are printed
+    whole however long they are (rows 5b-1160 and 5b-2267)."""
+    declared = brain.refusal_names(folder)
+    return [name for name in reply.get("provides") or () if runs.names_refusal(name, declared)]
 
 
 def _what_to_type(failure, capability):

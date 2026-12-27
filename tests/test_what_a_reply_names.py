@@ -19,7 +19,9 @@ Three replies seen on Revit 2024, 2026-12-27:
   2. REPORT_BROWSER_ORGANIZATION wrote "(parameter -1005163)" for a folder
      parameter's name (row 5b-2439);
   3. every WRITE_ELEMENT_PARAMETERS reply began with a list of Revit's colour
-     parameters, which is the card's code and no answer.
+     parameters, which is the card's code and no answer;
+  4. FIND_DUPLICATE_ELEMENTS on 2,102 air terminals answered with 266,412
+     characters, two of the card's own working tables printed whole (row 5b-2443).
 
 EXITS 3 when the MCP server will not import here (no MCP SDK), after everything
 that does not need it - NOT RUN, which is not a pass.
@@ -107,7 +109,30 @@ def main():
         for name in names:
             check(name in hidden, "%s: `%s` is not printed" % (folder, name))
 
-    print("4. The reply itself")
+    print("4. A long table, and one of type names")
+    many = 2100
+    types = "(System.String[], System.Collections.Generic.Dictionary`2[System.String,System.Double[][]])"
+    sent = {"readSoFar": dict((str(k), types) for k in range(many)),
+            "endsKnown": dict((str(k), "0") for k in range(many)),
+            "values": dict((str(9000 + k), "CD-%d" % k) for k in range(100)),
+            "mixed": {"1": types, "2": "(System.String[], 4)", "3": "Supply"}}
+    left = {"readSoFar": "%d entry(ies)" % many, "endsKnown": "%d entry(ies)" % many,
+            "values": "100 entry(ies)", "mixed": "3 entry(ies)", "found": "1050"}
+    shown = values._provides_lines(left, sent)
+    text = "\n".join(shown)
+    check("NOT PRINTED, holding code rather than data: readSoFar." in text and "Dictionary`2" not in text,
+          "a table of type names, or tuples of them, is named and not printed")
+    check(sum(1 for line in shown if line.endswith(": 0")) == 100
+          and "... and 2000 more: the first 100 of 2100 are shown, and no run record holds the rest" in text
+          and "2100 entry(ies)" in text, "a table of 2,100 stops at 100, counted, and says so")
+    check(all("    %d: CD-%d" % (9000 + k, k) in shown for k in range(100)),
+          "one of 100 is whole, with no such line")
+    check("    1: each holds code rather than data - not printed." in shown
+          and "    2: (System.String[], 4)" in shown and "    3: Supply" in shown,
+          "a table with one value in it keeps every entry that holds one")
+    check(len(text) < 6000, "the whole reply is %d characters" % len(text))
+
+    print("5. The reply itself")
     try:
         import heron_mcp_server as server
     except (ImportError, SystemExit) as why:
