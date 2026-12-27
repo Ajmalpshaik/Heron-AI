@@ -14,9 +14,13 @@ capability: CREATE_WALL
 # no longer described the code and was kept as a record; the card was DRAFT at
 # the time, until NEEDS-CHECKING Group JG proves version 3 on Revit 2020 and
 # the owner signs.
-version: 4
+version: 5
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 5 (2026-12-27, issue #2173) - `noJoinAt`: the new wall's ends can be
+# made NOT joined, so a short wall that stops against a curtain wall is made in
+# one go instead of being rolled back. Left out, version 4's calls and words.
 
 # VERSION 4 (2026-12-26) - A wall Revit refuses says why, in Revit's own words,
 # with where it would have run; version 3 gave the count alone (row 5b-2341).
@@ -63,6 +67,15 @@ purpose: >
   by this, and whether Revit joins them itself is not claimed. JOIN_GEOMETRY is
   what makes two elements agree about which cuts which.
 
+  **THE ENDS CAN BE MADE NOT TO JOIN (version 5, issue #2173)** - `noJoinAt`:
+  "all" for every end of every wall, "both" for the two outer ends of the run,
+  "start" or "end" for one. For a wall that stops against a curtain wall, where
+  Revit answers "Can't keep elements joined" and the whole job is rolled back.
+  Each end is read back; a wall whose end Revit will not close is taken away
+  again. It is Revit's own Disallow Join, so it stays on the wall until somebody
+  allows the join again. A wall already there is DISALLOW_JOIN's. Not tested in
+  Revit.
+
   ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
 
 contract:
@@ -99,6 +112,15 @@ contract:
       source: request
       optional: true
       absent: 0
+    # VERSION 5 (issue #2173). Which ends Revit must NOT join: "all" - every end
+    # of every wall; "both" - the run's two outer ends, its corners joining as
+    # they do; "start"; "end". Left out or "none", Revit joins as it does by itself.
+    # Where the wall at the end asked for was not built, the answer says so.
+    - name: noJoinAt
+      type: string
+      source: request
+      optional: true
+      absent: ""
   provides:
     - name: created
       role: result
@@ -128,8 +150,9 @@ contract:
 # 2026-09-13) described the code before arcs (row 5b-1216).
 proof-held: >
   the proof below is version 3's and is kept as the record. Version 4 keeps
-  Revit's reason for each wall it refuses, so its C# moved. It is DRAFT until a
-  run of walls and a refused one are run in Revit (D-30).
+  Revit's reason for each wall it refuses, and version 5 can make ends that do
+  not join, so its C# moved. It is DRAFT until a run of walls, one with its ends
+  not joined and a refused one are run in Revit (D-30).
 
 proof:
   date: '2026-11-01'
@@ -186,6 +209,10 @@ compatibility-note: >
   be "no more than 30000 feet in absolute value" - the bound this card refuses
   past, before any wall is tried.
 
+  Version 5 closes an end with `WallUtils.DisallowWallJoinAtEnd` and reads it
+  back with `IsWallJoinAllowedAtEnd`, both in Revit's API reference for 2020,
+  2024, 2026 and 2027 and used by DISALLOW_JOIN on every release.
+
 # ROUTING - repeated in CREATE_FLOOR, JOIN_GEOMETRY and SPLIT_MEP_RUN.
 #
 #   "build a wall between these points" -> here
@@ -218,6 +245,13 @@ compatibility-note: >
 #   "make a floor slab over this area"  -> CREATE_FLOOR
 #   "join these walls together"         -> JOIN_GEOMETRY - nothing here joins
 #                                          anything
+#   "draw a wall and do not join its
+#    ends", "a wall that stops against
+#    the curtain wall"                  -> here, with noJoinAt (version 5, #2173)
+#   "do not let this wall join at its
+#    end"                               -> DISALLOW_JOIN - a wall already there
+#   "make this wall longer", "move the
+#    end of this wall"                  -> MOVE_WALL_ENDS
 #   "what is this wall made of"         -> REPORT_COMPOUND_STRUCTURE - the layer
 #                                          build-up of a type. A QUESTION, and
 #                                          "what is the wall build up" resolved
@@ -297,3 +331,6 @@ utterances:
   # ADDED 2026-12-27 (issue #2180): many walls from a list of lines still
   # reached ADD_CURTAIN_GRID_LINES.
   - create many walls in one go from a list of lines
+  # ADDED 2026-12-27 (issue #2173, version 5).
+  - draw a wall here and leave its ends not joined
+  - create a wall that stops against a curtain wall

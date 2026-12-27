@@ -1,6 +1,7 @@
-// NOT STANDALONE. Assumes `doc`, `elements`, `direction`, `positions` and
-// `mullionType` are in scope; leaves `added`, `mullionsAdded`, `skipped`,
-// `notCurtain`, `readBack`, `refused` and `findings` behind.
+// NOT STANDALONE. Assumes `doc`, `elements`, `direction`, `positions`,
+// `mullionType` and `sameOnEach` are in scope; leaves `added`, `mullionsAdded`,
+// `skipped`, `notCurtain`, `readBack`, `eachWall`, `refused` and `findings`
+// behind.
 //
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16). Revit keeps lengths in feet;
 // the modeller's positions are MILLIMETRES (D-71), turned into feet once, here,
@@ -156,10 +157,41 @@ foreach (var element in elements ?? new List<Element>())
     }
 }
 
+// ---------------------------------------------------------------------------
+// VERSION 2 (issue #2190): THE SAME ON EACH, when it is asked for. Everything
+// below is version 1's code for ONE wall, run once a wall - its indent is left as
+// it was, so what did not change can be seen not to have. With several walls each
+// has a sub-transaction of its own: one that is refused, or that Revit will not
+// finish, is put back and named in `eachWall`, and the others are still done.
+// With one wall there is no sub-transaction, and it throws as version 1 did.
+// ---------------------------------------------------------------------------
+if (sameOnEach) curtainWalls = curtainWalls.GroupBy(w => w.Id.ToString()).Select(g => g.First()).ToList();
+var onEach = sameOnEach && curtainWalls.Count > 1;
+var eachWall = "";
+var requestWhy = "";
+var wallLines = new List<string>();
+var wallReads = new List<string>();
+var skippedInAll = new List<string>();
+// A REBUILD THAT FAILED goes past the catch that leaves one wall out: the model
+// must not be read again, so no wall after it is tried and nothing is kept.
+var rebuildFailed = false;
+int addedInAll = 0, mullionsInAll = 0, wallsDone = 0, wallsLeftOut = 0;
+for (var turn = 0; turn < (onEach ? curtainWalls.Count : 1) && requestWhy.Length == 0; turn++)
+{
+added = 0;
+mullionsAdded = 0;
+readBack = "";
+refused = "";
+skipped.Clear();
+findings.Clear();
+var stepOpen = false;
+var wallStep = onEach ? new SubTransaction(doc) : null;
 Wall wall = null;
 CurtainGrid grid = null;
 Line run = null;
 var label = "";
+try
+{
 
 if (curtainWalls.Count == 0)
 {
@@ -170,17 +202,18 @@ if (curtainWalls.Count == 0)
             + "grid lines to. Nothing was changed", string.Join("; ", notCurtain.Take(3)),
             notCurtain.Count > 3 ? string.Format(", and {0} more", notCurtain.Count - 3) : "");
 }
-else if (curtainWalls.Count > 1)
+else if (curtainWalls.Count > 1 && !onEach)
 {
     refused = string.Format(
         "{0} curtain walls were given - ids {1}. This adds grid lines to ONE wall at a time, so "
-        + "every position is measured on the wall it was meant for. Select just the one. Nothing "
+        + "every position is measured on the wall it was meant for. Select just the one - or ask for "
+        + "the same on each (sameOnEach true), measured on each wall in turn. Nothing "
         + "was changed", curtainWalls.Count,
         string.Join(", ", curtainWalls.Take(5).Select(w => w.Id.ToString())));
 }
 else
 {
-    wall = curtainWalls[0];
+    wall = curtainWalls[turn];
     grid = wall.CurtainGrid;
     WallType itsType = null;
     try { itsType = wall.WallType; } catch (Exception) { itsType = null; }
@@ -218,6 +251,11 @@ if (refused.Length == 0 && doc.IsWorkshared)
         refused = string.Format("In this shared model {0} is held by {1} - they relinquish it, then "
             + "ask again. Nothing was changed", label, holder);
 }
+// VERSION 2, several walls only: a member of a group is changed in Edit Group.
+if (onEach && refused.Length == 0 && wall.GroupId != ElementId.InvalidElementId)
+    refused = string.Format("{0} is in a group, and Revit changes a group's wall in Edit Group. "
+        + "Nothing was changed", label);
+var thisWallOnly = refused.Length > 0;
 
 // ---------------------------------------------------------------------------
 // THE REQUEST, READ WHOLE BEFORE ANYTHING IS TOUCHED.
@@ -337,6 +375,14 @@ if (refused.Length == 0 && mullionAsked.Length > 0
             + "meant. Say which: {2}. Nothing was changed", hits.Count, mullionAsked,
             string.Join(", or ", hits.Select(t => fullName(t)).Distinct()));
     }
+}
+
+// VERSION 2: a direction, a position or a mullion type that cannot be read is
+// wrong for every wall, and no wall has been touched yet - the request is refused.
+if (onEach && !thisWallOnly && refused.Length > 0)
+{
+    requestWhy = refused;
+    break;
 }
 
 // ---------------------------------------------------------------------------
@@ -649,6 +695,7 @@ if (refused.Length == 0)
     }
 
     // THE WRITE.
+    if (wallStep != null && toAdd.Count > 0) { wallStep.Start(); stepOpen = true; }
     var made = new List<CurtainGridLine>();
     foreach (var t in toAdd)
     {
@@ -682,6 +729,7 @@ if (refused.Length == 0)
         try { doc.Regenerate(); }
         catch (Exception notRebuilt)
         {
+            rebuildFailed = true;
             throw new InvalidOperationException(string.Format(
                 "Revit could not rebuild {0} with the new grid lines - {1}. Nothing this call did is kept",
                 label, notRebuilt.Message));
@@ -771,6 +819,7 @@ if (refused.Length == 0)
         try { doc.Regenerate(); }
         catch (Exception notRebuilt)
         {
+            rebuildFailed = true;
             throw new InvalidOperationException(string.Format(
                 "Revit could not rebuild {0} with the new mullions - {1}. Nothing this call did is kept",
                 label, notRebuilt.Message));
@@ -830,7 +879,8 @@ if (refused.Length == 0)
             string.Join(", ", toAdd.Select(t => sayMm(t * MillimetresPerFoot))), edgeWords[way],
             equalPanels > 0 ? string.Format(", so it is now {0} equal panels {1}", equalPanels,
                 way == 0 ? "across" : "high") : "",
-            otherWalls == 0 ? "Its type is untouched, and no other wall uses it"
+            onEach ? "Its type is untouched"
+                : otherWalls == 0 ? "Its type is untouched, and no other wall uses it"
                 : string.Format("Its type and the {0} other wall{1} of it are untouched", otherWalls,
                     otherWalls == 1 ? "" : "s")));
     if (skipped.Count > 0)
@@ -852,12 +902,90 @@ if (refused.Length == 0)
             + "{0} to {1} mm along a line {2} mm long - so positions were measured from the grid's own edge "
             + "at the start", sayMm(alongMin * MillimetresPerFoot), sayMm(alongMax * MillimetresPerFoot),
             sayMm(run.Length * MillimetresPerFoot)));
-    if (notCurtain.Count > 0)
+    if (notCurtain.Count > 0 && !onEach)
         findings.Add(string.Format("{0} other element{1} given and left alone - see notCurtain",
             notCurtain.Count, notCurtain.Count == 1 ? "" : "s"));
-    findings.Add("Read back from Revit - see readBack");
+    if (!onEach) findings.Add("Read back from Revit - see readBack");
 }
 else
 {
     findings.Add(refused);
+}
+
+// VERSION 2: this wall is done. A step Revit will not close is a wall not done.
+if (stepOpen)
+{
+    if (wallStep.Commit() != TransactionStatus.Committed)
+    {
+        stepOpen = false;
+        throw new InvalidOperationException("Revit would not keep the new lines. Nothing this call did is kept");
+    }
+    stepOpen = false;
+}
+}
+catch (Exception failed) when (onEach && !rebuildFailed && failed.GetType().Name != "RegenerationFailedException")
+{
+    // This wall alone goes back; what was done on the others stays.
+    if (stepOpen && wallStep.HasStarted() && !wallStep.HasEnded()) wallStep.RollBack();
+    added = 0;
+    mullionsAdded = 0;
+    readBack = "";
+    skipped.Clear();
+    findings.Clear();
+    refused = failed.Message;
+    findings.Add(refused);
+}
+finally
+{
+    if (wallStep != null) wallStep.Dispose();
+}
+
+if (onEach)
+{
+    // ONE LINE OF RESULT FOR THIS WALL. The sentences above speak of the call;
+    // here they are about one wall of it.
+    var line = string.Join(". ", findings)
+        .Replace("Nothing this call did is kept", "Nothing was kept on this wall")
+        .Replace("nothing this call did is kept", "nothing was kept on this wall")
+        .Replace("Nothing was changed", "Nothing was changed on this wall");
+    if (refused.Length > 0) { wallsLeftOut++; line = "LEFT OUT, wall " + curtainWalls[turn].Id + ": " + line; }
+    else if (added > 0) wallsDone++;
+    wallLines.Add(line);
+    if (readBack.Length > 0) wallReads.Add(readBack);
+    foreach (var at in skipped) skippedInAll.Add("wall " + curtainWalls[turn].Id + ": " + at);
+    addedInAll += added;
+    mullionsInAll += mullionsAdded;
+}
+}
+
+if (onEach)
+{
+    findings.Clear();
+    skipped.Clear();
+    if (requestWhy.Length > 0)
+    {
+        refused = requestWhy;
+        findings.Add(refused);
+    }
+    else
+    {
+        added = addedInAll;
+        mullionsAdded = mullionsInAll;
+        skipped.AddRange(skippedInAll);
+        readBack = string.Join(" || ", wallReads);
+        eachWall = string.Join(" || ", wallLines);
+        refused = wallsLeftOut == curtainWalls.Count
+            ? string.Format("None of the {0} curtain walls could take the lines. Nothing was changed - {1}",
+                curtainWalls.Count, eachWall)
+            : "";
+        findings.Add(string.Format("The same on each of {0} curtain walls, measured on each wall: lines added "
+            + "to {1}, {2} already had every one, {3} left out. {4} grid line(s) in all - see eachWall, one "
+            + "line a wall", curtainWalls.Count, wallsDone, curtainWalls.Count - wallsDone - wallsLeftOut,
+            wallsLeftOut, added));
+        if (added > 0)
+            findings.Add("If Revit shows an error when this is kept, every wall of this call goes back, not only the one it names");
+        if (notCurtain.Count > 0)
+            findings.Add(string.Format("{0} other element{1} given and left alone - see notCurtain",
+                notCurtain.Count, notCurtain.Count == 1 ? "" : "s"));
+    }
 }

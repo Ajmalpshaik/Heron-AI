@@ -1,0 +1,44 @@
+# The proof plan of move-wall-ends version 1 (MOVE_WALL_ENDS, FRG-GEO-086) and
+# edit-floor-boundary version 1 (EDIT_FLOOR_BOUNDARY, FRG-GEO-087), written
+# 2026-12-27 with no Revit. NOT RUN.
+#
+#     python tools/batch-prove.py tools/jobs/wall-ends-and-floor-boundary-scratch-2026-12-27.yaml --dry-run
+#
+# BEFORE IT, on a scratch model, by hand or with CREATE_WALL and CREATE_FLOOR, and
+# KEPT: one wall 4000 mm along X from 0,0 with a 900 door 1000 from its start; one
+# floor 6000 x 4000 from 0,0 on Level 1, flat, with nothing hung on it. Put their
+# ids in below.
+#
+# MOVE_WALL_ENDS. POSITIVE: the wall's end to 6000,0; its start, id and door stay.
+# NEGATIVE: the wall to 1200 long, which would lose the door; nothing changes.
+#
+# EDIT_FLOOR_BOUNDARY, Revit 2022 and later. POSITIVE: an L of 21 m2 where it was
+# 24. NEGATIVE: an outline that crosses itself; nothing changes.
+#
+# BY HAND: every other case of Group UF, UF7 to UF16.
+
+model: a scratch model with that wall and that floor kept in it
+
+defaults:
+  write: true
+
+jobs:
+  - fragment: move-wall-ends
+    expect: movedWalls
+    set:
+      wallIds: "FILL IN the wall's id"
+      whichEnd: end
+      toPoint: "6000,0"
+    negative-set:
+      wallIds: "FILL IN the wall's id"
+      whichEnd: end
+      newLength: "1200"
+
+  - fragment: edit-floor-boundary
+    expect: changedElement
+    set:
+      elementId: "FILL IN the floor's id"
+      outline: "0,0; 6000,0; 6000,4000; 3000,4000; 3000,3000; 0,3000"
+    negative-set:
+      elementId: "FILL IN the floor's id"
+      outline: "0,0; 6000,4000; 6000,0; 0,4000"

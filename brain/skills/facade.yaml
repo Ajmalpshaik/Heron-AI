@@ -112,9 +112,9 @@ purpose: |
   5. A bay or a transom the type's spacing does not give, or "divide into N
      equal panels", with a mullion type when the new lines need mullions.
      The type is not touched.
-     -> ADD_CURTAIN_GRID_LINES (PROVEN).
+     -> ADD_CURTAIN_GRID_LINES (DRAFT).
   6. Spandrels, solid or louvred panels by row or column.
-     -> SET_CURTAIN_PANEL_TYPE (PROVEN).
+     -> SET_CURTAIN_PANEL_TYPE (DRAFT).
      * One panel picked on screen, or a door in one panel: SELECT_IN_REGION
        (DRAFT) on that panel, then CHANGE_ELEMENT_TYPE (DRAFT) - the
        building-shell method's curtain-wall door, its Stage 6.

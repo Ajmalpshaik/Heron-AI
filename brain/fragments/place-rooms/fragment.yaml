@@ -12,7 +12,10 @@ capability: PLACE_ROOMS
 # VERSION 6 (2026-12-21): an empty value in `names` or `numbers` keeps its place.
 # Versions 3 to 5 dropped it, so "Office,,Store" put Store on the second area.
 # Found reading the code, NOT RUN in Revit; the proof below is version 5's.
-version: 6
+# VERSION 7 (2026-12-27, issue #2189): `names` and `numbers` go on rooms and
+# spaces at points too, in point order, as they do on areas. A number typed twice,
+# or already on a room of that phase, is refused before anything is placed. NOT RUN.
+version: 7
 source: OFFICIAL
 risk: MODIFY
 
@@ -58,7 +61,8 @@ risk: MODIFY
 # back as given undoes the whole call (PLACE_AREAS set them and never looked);
 # more names or numbers than points is refused, the lists not lining up; a
 # level named that is not the area plan's own is refused; names or numbers
-# handed in for rooms or spaces are refused rather than silently dropped.
+# handed in for rooms or spaces are refused rather than silently dropped
+# (until version 7, which puts them on).
 # Nothing of PLACE_AREAS is left out. Where its outputs are now: `areaIds` ->
 # `created`; `unenclosed` -> `unbounded`; `placed` -> `created` less
 # `unbounded`; `report` and `findings` -> `refused` and `refusedPoints`.
@@ -113,6 +117,9 @@ purpose: >
 
   Version 3 places areas too - placeKind area, in the area plan named, at
   the points given, with names and numbers in point order.
+
+  Version 7 takes both for the other two kinds at points as well. A number
+  already taken in that phase is refused first.
 
 contract:
   needs:
@@ -174,17 +181,20 @@ contract:
       source: request
       optional: true
       absent: none
-    # AREAS ONLY: names, comma separated, in point order; left out leaves
-    # Revit's. Refused for rooms and spaces.
-    # HISTORY. VERSION 3, from PLACE_AREAS.
+    # Names for what is placed at `points`, comma separated, in point order; an
+    # empty value or left out leaves Revit's. Refused without points.
+    # HISTORY. VERSION 3, from PLACE_AREAS, areas only. VERSION 7 (issue #2189):
+    # rooms and spaces too.
     - name: names
       type: string
       source: request
       optional: true
       absent: none
-    # AREAS ONLY: numbers, comma separated, in point order; left out leaves
-    # Revit's.
-    # HISTORY. VERSION 3, from PLACE_AREAS.
+    # Numbers, the same way. For rooms and spaces one typed twice, or already on
+    # another of that kind in the phase - or on one whose phase cannot be read -
+    # is refused.
+    # HISTORY. VERSION 3, from PLACE_AREAS, areas only. VERSION 7 (issue #2189):
+    # rooms and spaces too.
     - name: numbers
       type: string
       source: request
@@ -417,3 +427,5 @@ utterances:
   # added that day (CHANGE_FABRICATION_SERVICE_SIZE, ADD_FABRICATION_HANGERS,
   # PLACE_FABRICATION_PART) moved the ranked answer to CREATE_AREA_PLAN.
   - place the areas
+  # ADDED 2026-12-27, version 7 (issue #2189).
+  - place a room here with this name and number
