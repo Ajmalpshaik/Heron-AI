@@ -9,7 +9,7 @@ defaults:
   setup: []
 
 jobs:
-  - fragment: create-duct-runs
+  - fragment: create-mep-runs
     write: true
     expect: runsDrawn
     set: {systemType: "Supply Air", ductType: "Rectangular Duct: Mitered Elbows / Tees", level: "Level 1", runs: "400x200: 0,-60000,2700; 4000,-60000,2700 | 300x300: 6000,-60000,2700; 9000,-60000,2700"}

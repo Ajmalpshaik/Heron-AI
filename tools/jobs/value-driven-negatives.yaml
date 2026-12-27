@@ -20,7 +20,7 @@ model: Snowdon-scratch_ajmal.al, Revit 2024
 defaults:
   write: true
   setup:
-    - select-by-category-name
+    - filter-elements-by-category
     - set-selection
   set:
     categoryName: Ducts
@@ -49,6 +49,14 @@ jobs:
       `measure-run-quantities` shape rather than a proof.
 
   - fragment: set-category-visibility
+    # The chain has values of its own since 2026-12-27: `categories` below is the fragment's, and the live
+    # set-up step takes ONE way of naming a category.
+    setup-set:
+      categoryName: Ducts
+      inViewOnly: "FloorPlan: M1"
+    negative-setup-set:
+      categoryName: Ducts
+      inViewOnly: "FloorPlan: M1"
     set:
       view: "FloorPlan: M1"
       categories: "Ducts"

@@ -85,14 +85,11 @@ namespace Heron.Revit.Addin
         /// Whether an export of the active document would be worth sending,
         /// and what is wrong with it if not.
         /// </summary>
-        public static string Check(UIApplication app)
+        public static string Check(UIApplication app, string request)
         {
-            var doc = RevitOperations.ActiveDocument(app);
-            if (doc == null)
-            {
-                return Json.Error("no_document",
-                    "No model is open in Revit. Open one and ask again.");
-            }
+            string refusal;
+            var doc = RevitPinnedModel.ToRead(app, request, out refusal);
+            if (doc == null) return refusal;
 
             // --- what there is to export at all ---------------------------
             // Schedules on each sheet, in one pass, the titleblock's revision
@@ -159,9 +156,7 @@ namespace Heron.Revit.Addin
                 Json.Num("linksNotLoaded", linksNotLoaded),
                 Json.Num("rooms", rooms),
                 Json.Num("roomsWithNoArea", roomsWithNoArea),
-                Json.Str("document", doc.Title),
-                Json.Str("projectKey", RevitOperations.ProjectKey(doc)),
-                Json.Str("creationGuid", RevitOperations.CreationGuid(doc)),
+                RevitOperations.Identity(doc),
                 Json.Bool("modifiedAnything", false),
                 Json.Bool("anythingLeftTheModel", false),
                 Json.Str("reads", Reads(sheets, placeholders, blankSheets,

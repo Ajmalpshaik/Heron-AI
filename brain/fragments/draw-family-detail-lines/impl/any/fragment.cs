@@ -59,6 +59,10 @@
 //
 // VERSION 4 (2026-12-22, row 5b-2313): A SMALL ARC IS AN ARC. Before, a circle
 // under about 0.55 mm radius was refused, which Revit draws. See THE ARC RULE.
+//
+// VERSION 5 (2026-12-26, row 5b-2360): A LAST CORNER TAKEN ONTO THE FIRST IS SAID.
+// One nearer to it than Revit's shortest line, 0.78 mm, was moved there in
+// silence. What is drawn is the same.
 
 var findings = new List<string>();
 var lineIds = "";
@@ -175,6 +179,26 @@ Func<double[], string> arcRefusal = s =>
     return null;
 };
 
+// CLOSED BACK TO THE FIRST CORNER - by a straight line when the last corner is not
+// already there, by taking it there when it is nearer than Revit's shortest line,
+// which no line can span. VERSION 5 SAYS SO, in the answer and in any refusal that
+// follows from it, in CREATE_FAMILY_FORMS version 8's words (row 5b-2360): back
+// come the words, or "".
+Func<List<double[]>, double[], double[], string> closeLoop = (pieces, at, first) =>
+{
+    var gap = Math.Sqrt((at[0] - first[0]) * (at[0] - first[0]) + (at[1] - first[1]) * (at[1] - first[1]));
+    if (gap >= shortest) { pieces.Add(new[] { 0.0, at[0], at[1], 0, 0, first[0], first[1] }); return ""; }
+    if (pieces.Count == 0) return "";
+    pieces[pieces.Count - 1][5] = first[0];
+    pieces[pieces.Count - 1][6] = first[1];
+    if (gap <= vertex) return "";
+    return " Its last end was written at " + at[0].ToString("0.###", invariant) + "," + at[1].ToString("0.###", invariant)
+        + ", " + gap.ToString("0.###", invariant) + " mm from the first corner - too near for a side between them, Revit's "
+        + "shortest being " + plain(shortest) + " mm - so it was taken to the first corner.";
+};
+// Each end taken to its first corner, named, for the answer.
+var movedEnds = new List<string>();
+
 // ONE LOOP, as segments {kind, u0, v0, um, vm, u1, v1} in millimetres - kind 0
 // a straight line, 1 an arc through (um, vm). Null, with the reason added to
 // `problems`, when the text is not a closed loop.
@@ -184,6 +208,7 @@ Func<string, string, List<double[]>> loopOf = (text, where) =>
     var words = said.Split(new[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries);
     var head = words.Length == 0 ? "" : words[0].ToLowerInvariant();
     var segments = new List<double[]>();
+    var closed = "";
 
     if (head == "circle")
     {
@@ -278,22 +303,13 @@ Func<string, string, List<double[]>> loopOf = (text, where) =>
                 at = next;
             }
         }
-        // CLOSED BACK TO THE FIRST CORNER - by a straight line when the last
-        // corner is not already there, by snapping it when it is all but there.
-        var gap = Math.Sqrt(Math.Pow(at[0] - first[0], 2) + Math.Pow(at[1] - first[1], 2));
-        if (gap >= shortest) segments.Add(new[] { 0.0, at[0], at[1], 0, 0, first[0], first[1] });
-        else if (segments.Count > 0)
-        {
-            var last = segments[segments.Count - 1];
-            last[5] = first[0];
-            last[6] = first[1];
-        }
+        closed = closeLoop(segments, at, first);
     }
 
     if (segments.Count < 2 || (segments.Count < 3 && segments.All(s => s[0] == 0.0)))
     {
         problems.Add(where + " has " + segments.Count + " side(s) - a closed loop needs at least three straight "
-            + "sides, or an arc and one more side.");
+            + "sides, or an arc and one more side." + closed);
         return null;
     }
 
@@ -303,7 +319,7 @@ Func<string, string, List<double[]>> loopOf = (text, where) =>
         if (s[0] == 0.0 && chord < shortest)
         {
             problems.Add(where + " has a side from " + plain(s[1]) + "," + plain(s[2]) + " to " + plain(s[5]) + ","
-                + plain(s[6]) + " shorter than Revit's shortest line, " + plain(shortest) + " mm.");
+                + plain(s[6]) + " shorter than Revit's shortest line, " + plain(shortest) + " mm." + closed);
             return null;
         }
         if (s[0] == 1.0)
@@ -313,7 +329,7 @@ Func<string, string, List<double[]>> loopOf = (text, where) =>
             {
                 problems.Add(where + " has an arc from " + plain(s[1]) + "," + plain(s[2]) + " through "
                     + plain(s[3]) + "," + plain(s[4]) + " to " + plain(s[5]) + "," + plain(s[6]) + " that Revit "
-                    + "would not draw - " + why + ".");
+                    + "would not draw - " + why + "." + closed);
                 return null;
             }
         }
@@ -343,9 +359,10 @@ Func<string, string, List<double[]>> loopOf = (text, where) =>
             span = Math.Max(span, Math.Sqrt((q[0] - p[0]) * (q[0] - p[0]) + (q[1] - p[1]) * (q[1] - p[1])));
     if (Math.Abs(area) / 2 < Math.Min(vertex * span, shortest * shortest))
     {
-        problems.Add(where + " encloses no area - its corners lie on one line.");
+        problems.Add(where + " encloses no area - its corners lie on one line." + closed);
         return null;
     }
+    if (closed.Length > 0) movedEnds.Add(where + ":" + closed);
     return segments;
 };
 
@@ -930,6 +947,7 @@ if (refused == null)
         + (lockToPlanes ? ", " + locks.Count + " lock(s) to " + string.Join(", ", locks.Distinct()) + " and " + free
             + " straight line(s) on no named plane" : "") + " - read back.";
     findings.Add(drawn);
+    if (movedEnds.Count > 0) findings.Add(string.Join("  ||  ", movedEnds));
     // VERSION 2: what the kind means, said every time - CREATE_LINE's reason
     // for asking.
     if (inProject)

@@ -250,6 +250,36 @@ def main():
           "and that each dependency goes through this gate")
     check(ask(package(depends=[]))["install"] is True,
           "while a package with no dependencies is fine")
+    # Row 5b-2348: a name in the register was all that was looked for, so a
+    # dependency nobody had approved went in with the package that asked for it.
+    helper = register()["geometry-helpers"]
+    for label, entry, gate in (
+            ("no approval record", {"trust": "OFFICIAL", "hash": "ffee"},
+             "NO_APPROVAL_RECORD"),
+            ("an approver not on the list",
+             dict(helper, approval={"by": "someone", "proof": dict(PROOF)}),
+             "SELF_APPROVED"),
+            ("a proof with no negative case",
+             dict(helper, approval={"by": "ajmal",
+                                    "proof": {"at": "x", "positive": "y"}}),
+             "RETURNED_NO_NEGATIVE_CASE"),
+            ("no recorded hash", {"trust": "OFFICIAL",
+                                  "approval": helper["approval"]},
+             "NOT_MEASURED"),
+            ("a trust word nobody can read", dict(helper, trust="ABSOLUTE"),
+             "NOT_IN_THE_TRUSTED_REGISTER")):
+        answer = ask(register=register(**{"geometry-helpers": entry}))
+        check(answer["install"] is False
+              and answer.get("refused") == "DEPENDENCY_UNKNOWN"
+              and "geometry-helpers" in answer["why"] and gate in answer["why"],
+              "a dependency IN the register with %s refuses the package too, "
+              "and says so (%s)" % (label, answer.get("refused")))
+    check(any("BYTES of what it depends on (geometry-helpers)" in note
+              for note in good["unjudged"]),
+          "and an install says the dependency's own bytes were not measured")
+    check(not any("BYTES of what" in note for note in
+                  ask(package(depends=[]))["unjudged"]),
+          "which a package with no dependencies does not say")
 
     print()
     print("7. Golden Rule 18 applies to everyone")

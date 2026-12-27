@@ -26,6 +26,8 @@
 ;   - it asks for Claude to be closed when Heron's entry is in Claude Code,
 ;     and when a Revit could not be cleared it stops with this folder and
 ;     itself still here, so it can be run again (row 5b-2378);
+;   - an update asks for Claude to be closed in the same case, before a file is
+;     copied, and a person may go on or cancel (row 5b-2385);
 ;   - a Heron Installer window left open from the folder stops both Setup and
 ;     uninstall before a file is touched - its exe is in that folder.
 ;
@@ -115,9 +117,12 @@ ConfirmUninstall=Remove Heron AI from this PC?%n%nYour own Heron data is not tou
 ; which this Setup does not install - a plain install is not measured.
 
 [Files]
+; heron-install FIRST: ClaudeAllowsUpdate unpacks it to a temporary folder
+; before anything is copied, and in a solid archive everything listed above it
+; would have to be unpacked too.
+Source: "{#Stage}\heron-install.exe"; DestDir: "{app}"; Flags: ignoreversion {#SignFlag}
 Source: "{#Stage}\*"; DestDir: "{app}"; Excludes: "HeronInstaller.exe,heron-install.exe"; Flags: recursesubdirs createallsubdirs ignoreversion
 Source: "{#Stage}\HeronInstaller.exe"; DestDir: "{app}"; Flags: ignoreversion {#SignFlag}
-Source: "{#Stage}\heron-install.exe"; DestDir: "{app}"; Flags: ignoreversion {#SignFlag}
 
 [InstallDelete]
 ; INSTALL REPLACES (D-94). Inno Setup copies over a folder and leaves every file
@@ -244,20 +249,20 @@ begin
     Result := Result + Output.StdErr[I] + #13#10;
 end;
 
-{ heron-install, hidden, with everything it says captured. Its exit code is
-  returned: 0 did what was asked, 1 refused before touching anything, 2 ran and
-  something failed, 3 could not run because Revit stayed open. -1 means it
-  could not be started at all. Said is all of it; Warned is only what came on
+{ heron-install from Folder, hidden, with everything it says captured. Its exit
+  code is returned: 0 did what was asked, 1 refused before touching anything, 2
+  ran and something failed, 3 could not run because Revit stayed open. -1 means
+  it could not be started at all. Said is all of it; Warned is only what came on
   its error stream, which a person must be shown whatever the code is. }
-function RunHeronInstall(const Params: String; var Said, Warned: String): Integer;
+function RunHeronInstallIn(const Folder, Params: String; var Said, Warned: String): Integer;
 var
   Output: TExecOutput;
   Code, I: Integer;
 begin
   Said := '';
   Warned := '';
-  if not ExecAndCaptureOutput(ExpandConstant('{app}\heron-install.exe'), Params,
-                              ExpandConstant('{app}'), SW_HIDE, ewWaitUntilTerminated,
+  if not ExecAndCaptureOutput(AddBackslash(Folder) + 'heron-install.exe', Params,
+                              Folder, SW_HIDE, ewWaitUntilTerminated,
                               Code, Output) then
   begin
     Said := 'heron-install could not be started: ' + SysErrorMessage(Code);
@@ -268,6 +273,12 @@ begin
   for I := 0 to GetArrayLength(Output.StdErr) - 1 do
     Warned := Warned + Output.StdErr[I] + #13#10;
   Result := Code;
+end;
+
+{ The one that is installed. }
+function RunHeronInstall(const Params: String; var Said, Warned: String): Integer;
+begin
+  Result := RunHeronInstallIn(ExpandConstant('{app}'), Params, Said, Warned);
 end;
 
 { Every Heron Installer or heron-install running FROM Folder, one line each,
@@ -346,6 +357,61 @@ begin
   end;
 end;
 
+var
+  { What a silent update went on over, for setup-report.txt. }
+  ClaudeWasOpen: String;
+
+{ AN UPDATE REPLACES THE FOLDER AN OPEN CHAT RUNS HERON FROM (row 5b-2385), so
+  Claude is asked to be closed first, as the uninstaller asks. The rule is
+  heron-install's (ClaudeCodeEntry), and it is asked of the heron-install THIS
+  Setup carries: the installed one may be older than the question. It answers 3
+  for "close Claude first"; anything else is not a reason to stop.
+
+  A first install asks nothing - there is no Heron in the folder to run. A person
+  looks again, updates anyway, or cancels, and all three before a file is
+  touched. Silent, there is nobody to close it, so the update goes on, as a
+  silent uninstall does, and setup-report.txt says it. }
+function ClaudeAllowsUpdate(): Boolean;
+var
+  Said, Warned: String;
+begin
+  Result := True;
+  if not FileExists(ExpandConstant('{app}\mcp\server\heron_mcp_server.py')) then exit;
+
+  try
+    ExtractTemporaryFile('heron-install.exe');
+  except
+    Log('Could not ask whether Claude is open: ' + GetExceptionMessage);
+    exit;
+  end;
+
+  while RunHeronInstallIn(ExpandConstant('{tmp}'), '--before-update "' + ExpandConstant('{app}') + '"', Said, Warned) = 3 do
+  begin
+    if WizardSilent then
+    begin
+      Log(Said);
+      ClaudeWasOpen := Said;
+      exit;
+    end;
+    { Its own order for the three labels: Retry, Ignore, Abort. No line may
+      start with a square bracket - Inno Setup reads one as a section. }
+    case TaskDialogMsgBox('Close Claude first', Said, mbInformation, MB_ABORTRETRYIGNORE, ['I have closed it - look again',
+                          'Update anyway', 'Cancel the update'], 0) of
+      IDRETRY: Log('Asked to look for Claude again.');
+      IDIGNORE:
+        begin
+          Log('Claude is open and the person chose to update anyway.');
+          exit;
+        end;
+    else
+      begin
+        Result := False;
+        exit;
+      end;
+    end;
+  end;
+end;
+
 { Before a file is copied. The wizard has no pages of its own, so this is the
   one place left to stop - and what it returns is shown, and nothing copied. }
 function PrepareToInstall(var NeedsRestart: Boolean): String;
@@ -354,7 +420,10 @@ var
 begin
   Result := '';
   Open := OpenFromFolder(ExpandConstant('{app}'));
-  if Open <> '' then Result := CloseHeronFirst(Open);
+  if Open <> '' then
+    Result := CloseHeronFirst(Open)
+  else if not ClaudeAllowsUpdate() then
+    Result := 'The update was cancelled, and Heron is as it was. Close every Claude window, then start this Setup again.';
 end;
 
 { SILENT ONLY. A Setup run with /SILENT or /VERYSILENT has nobody to press
@@ -375,8 +444,20 @@ begin
     RunHeronInstall('--add-to-claude', ClaudeSaid, Warned);
 
   Report := 'heron-install exit code ' + IntToStr(Code) + #13#10 + #13#10 + Said;
+  if ClaudeWasOpen <> '' then
+    Report := Report + #13#10 + 'Updated while Claude was open. Start your Claude chats again.' + #13#10 + ClaudeWasOpen;
   if ClaudeSaid <> '' then Report := Report + #13#10 + 'Claude Code:' + #13#10 + ClaudeSaid;
   SaveStringToFile(ExpandConstant('{app}\setup-report.txt'), Report, False);
+end;
+
+{ What the uninstaller has to say. SILENT STAYS SILENT: /VERYSILENT alone does not
+  suppress a message box - only /SUPPRESSMSGBOXES with it does (Inno Setup's help,
+  read 2026-12-27) - so a box here would wait for ever for somebody who is not
+  there. The log has the words then, and the exit code says it did not finish. }
+procedure Tell(const Words: String; const Kind: TMsgBoxType);
+begin
+  Log(Words);
+  if not UninstallSilent then SuppressibleMsgBox(Words, Kind, MB_OK, IDOK);
 end;
 
 { Before anything is removed: no Revit open, no Claude holding Heron's entry,
@@ -391,7 +472,7 @@ begin
   Open := RunningRevits();
   if Open <> '' then
   begin
-    SuppressibleMsgBox(CloseRevitFirst(Open), mbInformation, MB_OK, IDOK);
+    Tell(CloseRevitFirst(Open), mbInformation);
     Result := False;
     exit;
   end;
@@ -399,7 +480,7 @@ begin
   Open := OpenFromFolder(ExpandConstant('{app}'));
   if Open <> '' then
   begin
-    SuppressibleMsgBox(CloseHeronFirst(Open), mbInformation, MB_OK, IDOK);
+    Tell(CloseHeronFirst(Open), mbInformation);
     Result := False;
     exit;
   end;
@@ -414,7 +495,7 @@ begin
       Log(Said)
     else
     begin
-      SuppressibleMsgBox(Said, mbInformation, MB_OK, IDOK);
+      Tell(Said, mbInformation);
       Result := False;
       exit;
     end;
@@ -424,8 +505,7 @@ begin
     { NO LINE MAY START WITH #13 - Inno Setup's preprocessor reads a line
       beginning with # as one of its own directives (found by its compiler,
       2026-11-16: "Unknown preprocessor directive"). }
-    SuppressibleMsgBox('Heron could not say what it would remove, so nothing was removed:' + #13#10 + #13#10 + Said,
-                       mbError, MB_OK, IDOK);
+    Tell('Heron could not say what it would remove, so nothing was removed:' + #13#10 + #13#10 + Said, mbError);
     Result := False;
     exit;
   end;
@@ -433,6 +513,45 @@ begin
   if not UninstallSilent then
     if MsgBox(Said + #13#10 + 'Remove it now?', mbConfirmation, MB_YESNO) <> IDYES then
       Result := False;
+end;
+
+{ --uninstall, and what came of it. REVIT MAY HAVE BEEN OPENED SINCE IT WAS LOOKED
+  FOR, while "Remove it now?" was on screen (row 5b-2386). heron-install waits
+  for Revit up to ten minutes, and here it runs hidden, so it showed nothing all
+  that time. With somebody there it looks once instead (--no-wait) and this asks.
+  Silent, it waits as it always did: nobody is there to press anything. }
+function TakeHeronOut(var Said, Warned: String): Integer;
+var
+  Open: String;
+begin
+  if UninstallSilent then
+  begin
+    Result := RunHeronInstall('--uninstall', Said, Warned);
+    exit;
+  end;
+
+  Result := RunHeronInstall('--uninstall --no-wait', Said, Warned);
+  while Result = 3 do
+  begin
+    Open := RunningRevits();
+    { NO REVIT OPEN, AND STILL 3: it was closed this moment, or heron-install could
+      not look at all and says why. Once more, and what it says then is shown by
+      CurUninstallStepChanged. A box about Revit would be wrong in the second. }
+    if Open = '' then
+    begin
+      Result := RunHeronInstall('--uninstall --no-wait', Said, Warned);
+      exit;
+    end;
+    if SuppressibleMsgBox('Heron AI is waiting for Revit to be closed. Nothing has been removed yet.' + #13#10 + #13#10 +
+                          'Open now:' + Open + #13#10 + #13#10 +
+                          'Save your work, close Revit, then press Retry. Cancel keeps Heron AI as it is.',
+                          mbInformation, MB_RETRYCANCEL, IDCANCEL) <> IDRETRY then
+    begin
+      Log('Revit is open and the person cancelled. Nothing was removed.');
+      Abort;
+    end;
+    Result := RunHeronInstall('--uninstall --no-wait', Said, Warned);
+  end;
 end;
 
 { THE ADD-INS COME OFF FIRST, AND THIS IS THE LAST POINT WHERE STOPPING KEEPS
@@ -449,14 +568,13 @@ var
 begin
   if CurUninstallStep <> usUninstall then exit;
 
-  if RunHeronInstall('--uninstall', Said, Warned) <> 0 then
+  if TakeHeronOut(Said, Warned) <> 0 then
   begin
-    Log(Said);
-    SuppressibleMsgBox('Heron AI is still on this PC: not everything of it came out of Revit. Its folder and ' +
-                       'this uninstaller were kept, so you can try again.' + #13#10 + #13#10 +
-                       'Close Revit, then uninstall Heron AI from Installed apps once more. If it stops ' +
-                       'here again, run Heron''s Setup first and then uninstall.' + #13#10 + #13#10 +
-                       'Heron''s report:' + #13#10 + #13#10 + Said, mbError, MB_OK, IDOK);
+    Tell('Heron AI is still on this PC: not everything of it came out of Revit. Its folder and ' +
+         'this uninstaller were kept, so you can try again.' + #13#10 + #13#10 +
+         'Close Revit, then uninstall Heron AI from Installed apps once more. If it stops ' +
+         'here again, run Heron''s Setup first and then uninstall.' + #13#10 + #13#10 +
+         'Heron''s report:' + #13#10 + #13#10 + Said, mbError);
     Abort;
   end;
 
@@ -464,11 +582,5 @@ begin
     asked for, or its settings would not open. Shown now: the next step deletes
     the program that could say it. }
   if Warned <> '' then
-  begin
-    Log(Warned);
-    { Silent, the work is done and nobody is there to press OK. }
-    if not UninstallSilent then
-      SuppressibleMsgBox('Heron came out of Revit. One thing is left for you:' + #13#10 + #13#10 + Warned,
-                         mbInformation, MB_OK, IDOK);
-  end;
+    Tell('Heron came out of Revit. One thing is left for you:' + #13#10 + #13#10 + Warned, mbInformation);
 end;

@@ -858,12 +858,25 @@ namespace Heron.Revit.Addin
                 if (dispatcher == null) return;
 
                 var document = e == null ? null : e.Document;
-                if (document != null) dispatcher.ForgetActiveModel(document.Title);
+                if (document != null)
+                    dispatcher.ForgetActiveModel(document.Title, RevitOperations.DocumentKey(document),
+                                                 KeyInFront(document));
             }
             catch (Exception ex)
             {
                 Log("Could not clear the model name: " + ex.Message);
             }
+        }
+
+        /// <summary>The key of the model in front, or null when Revit would not say.</summary>
+        private static string KeyInFront(Autodesk.Revit.DB.Document any)
+        {
+            try
+            {
+                return RevitOperations.DocumentKey(
+                    RevitOperations.ActiveDocument(new UIApplication(any.Application)));
+            }
+            catch (Exception) { return null; }
         }
 
         /// <summary>

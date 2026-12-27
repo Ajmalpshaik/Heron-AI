@@ -38,9 +38,15 @@ import binascii
 from heron_server_core import (NEWLINE, _Image, _ended, _ended_by_reply,   # noqa: E402
                                NOT_RUN, _outcome, binding, pinned, server)
 from heron_session import NotBound                          # noqa: E402
-from heron_pinned_model import _aim_at_pin                  # noqa: E402
+from heron_pinned_model import _aim_at_pin, _read_pinned    # noqa: E402
 # heron_server_core has loaded heron_brain, which put brain/ on the path.
 from heron_install import install_line                      # noqa: E402
+
+
+# A model behind another has no view on the screen, and the add-in gives none
+# (row 5b-2389). Said, because the lines about the active view are then missing.
+NOT_IN_FRONT = ("This model is open but not the one in front in Revit, so it has no active "
+                "view to describe: the view on the screen is another model's.")
 
 
 @server.tool()
@@ -72,7 +78,7 @@ def revit_phases() -> str:
     except NotBound as unbound:
         return _ended("refused", str(unbound))
 
-    reply = session.request("list_phases")
+    reply = _read_pinned(session, "list_phases")
     session.close()
     _ended_by_reply("revit_phases", reply)
 
@@ -119,6 +125,8 @@ def revit_phases() -> str:
         lines.append("%s elements are in the main model, carrying no option at all."
                      % "{:,}".format(reply.get("inMainModel", 0)))
 
+    if reply.get("wasActiveDocument") is False:
+        lines += ["", NOT_IN_FRONT]
     view, phase, filtered = (reply.get("activeView"), reply.get("viewPhase"),
                              reply.get("viewPhaseFilter"))
     if view:
@@ -160,7 +168,7 @@ def revit_levels() -> str:
     except NotBound as unbound:
         return _ended("refused", str(unbound))
 
-    reply = session.request("list_levels")
+    reply = _read_pinned(session, "list_levels")
     session.close()
     _ended_by_reply("revit_levels", reply)
 
@@ -275,7 +283,7 @@ def revit_worksets() -> str:
     except NotBound as unbound:
         return _ended("refused", str(unbound))
 
-    reply = session.request("list_worksets")
+    reply = _read_pinned(session, "list_worksets")
     session.close()
     _ended_by_reply("revit_worksets", reply)
 
@@ -420,7 +428,7 @@ def revit_views() -> str:
     except NotBound as unbound:
         return _ended("refused", str(unbound))
 
-    reply = session.request("list_views")
+    reply = _read_pinned(session, "list_views")
     session.close()
     _ended_by_reply("revit_views", reply)
 
@@ -450,6 +458,8 @@ def revit_views() -> str:
                                      "{:,}".format(kind.get("views", 0))))
 
     active = reply.get("activeView")
+    if reply.get("wasActiveDocument") is False:
+        lines += ["", NOT_IN_FRONT]
     if active:
         lines.append("")
         lines.append("Active view %s" % view_named(active, reply.get("activeViewType"),
@@ -698,10 +708,19 @@ def fit_line(reply):
     size = ("%s x %s px" % (reply.get("pictureWidth"), reply.get("pictureHeight"))
             if reply.get("pictureWidth") and reply.get("pictureHeight") else None)
     if reply.get("fittedOn") == "height":
+        # NOT "give its parts as `elements`" WHEN THEY WERE JUST GIVEN (issue
+        # #2208): fewer of them is what is left to ask for, and only when more
+        # than one is shown.
+        if reply.get("mode") != "elements":
+            nearer = ", or give its parts as `elements`"
+        elif (reply.get("shown") or 0) > 1:
+            nearer = ", or give fewer of them as `elements`"
+        else:
+            nearer = ""
         return ("It is taller than it is wide, so it was fitted on its height%s - the "
                 "longest side is the width asked. For a closer look at a tall, slim "
-                "thing, picture an elevation, or give its parts as `elements`."
-                % ((": " + size) if size else ""))
+                "thing, picture an elevation%s."
+                % ((": " + size) if size else "", nearer))
     if reply.get("refitFailed"):
         return ("It came back taller than it is wide%s, and Revit would not take it again "
                 "fitted on its height (%s), so it is sent as it came."
@@ -1014,7 +1033,7 @@ def revit_sheets() -> str:
     except NotBound as unbound:
         return _ended("refused", str(unbound))
 
-    reply = session.request("list_sheets")
+    reply = _read_pinned(session, "list_sheets")
     session.close()
     _ended_by_reply("revit_sheets", reply)
 
@@ -1127,7 +1146,7 @@ def revit_rooms() -> str:
     except NotBound as unbound:
         return _ended("refused", str(unbound))
 
-    reply = session.request("list_rooms")
+    reply = _read_pinned(session, "list_rooms")
     session.close()
     _ended_by_reply("revit_rooms", reply)
 
@@ -1239,7 +1258,7 @@ def revit_schedules() -> str:
     except NotBound as unbound:
         return _ended("refused", str(unbound))
 
-    reply = session.request("list_schedules")
+    reply = _read_pinned(session, "list_schedules")
     session.close()
     _ended_by_reply("revit_schedules", reply)
 
@@ -1324,7 +1343,7 @@ def revit_families() -> str:
     except NotBound as unbound:
         return _ended("refused", str(unbound))
 
-    reply = session.request("list_families")
+    reply = _read_pinned(session, "list_families")
     session.close()
     _ended_by_reply("revit_families", reply)
 
@@ -1460,7 +1479,7 @@ def revit_export_check() -> str:
     except NotBound as unbound:
         return _ended("refused", str(unbound))
 
-    reply = session.request("check_export")
+    reply = _read_pinned(session, "check_export")
     session.close()
     _ended_by_reply("revit_export_check", reply)
 
@@ -1533,7 +1552,7 @@ def revit_imports() -> str:
     except NotBound as unbound:
         return _ended("refused", str(unbound))
 
-    reply = session.request("list_imports")
+    reply = _read_pinned(session, "list_imports")
     session.close()
     _ended_by_reply("revit_imports", reply)
 
@@ -1632,7 +1651,7 @@ def revit_annotation() -> str:
     except NotBound as unbound:
         return _ended("refused", str(unbound))
 
-    reply = session.request("list_annotation")
+    reply = _read_pinned(session, "list_annotation")
     session.close()
     _ended_by_reply("revit_annotation", reply)
 
@@ -1793,7 +1812,7 @@ def revit_systems() -> str:
     except NotBound as unbound:
         return _ended("refused", str(unbound))
 
-    reply = session.request("list_systems")
+    reply = _read_pinned(session, "list_systems")
     session.close()
     _ended_by_reply("revit_systems", reply)
 
@@ -1849,10 +1868,8 @@ def revit_parameters(category: str = "ducts", parameter: str = "") -> str:
     # one writes nothing, so a late check would cost no model - but it would
     # still hand back a completeness report for the wrong building, and a
     # report from the wrong model reads exactly like one from the right model.
-    reply = session.request("read_parameters",
-                            op_args={"category": category,
-                                     "parameter": parameter or "",
-                                     "expectProject": pinned.project_information_id or ""})
+    reply = _read_pinned(session, "read_parameters",
+                         {"category": category, "parameter": parameter or ""})
     session.close()
     _ended_by_reply("revit_parameters", reply)
 
@@ -2051,9 +2068,7 @@ def revit_groups(category: str = "") -> str:
     except NotBound as unbound:
         return _ended("refused", str(unbound))
 
-    reply = session.request("list_groups",
-                            op_args={"category": category or "",
-                                     "expectProject": pinned.project_information_id or ""})
+    reply = _read_pinned(session, "list_groups", {"category": category or ""})
     session.close()
     _ended_by_reply("revit_groups", reply)
 

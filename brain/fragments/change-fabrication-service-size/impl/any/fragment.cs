@@ -16,14 +16,10 @@
 // says ChangeService and ChangeSize make the change themselves; ApplyChange is
 // for changes set up beforehand, so it is not called.
 //
-// REACHED BY REFLECTION, AND WHY. Both classes live in the Fabrication
-// namespace under Revit's DB namespace, which is not among the namespaces the
-// executor imports (HeronFragmentImports), and naming it in full would put a
-// vendor namespace in brain/, which check-structure refuses. So, as
-// CONVERT_TO_FABRICATION does, each type is found beside FabricationPart in
-// the same assembly and its members are called by name with the signatures
-// read above. What Revit throws arrives wrapped in a
-// TargetInvocationException, and Revit's own words are unwrapped from it.
+// NAMED DIRECTLY since version 2 (row 5b-2352). Both classes live in the
+// Fabrication part of Revit's API, which the executor imports where the running
+// Revit has it (HeronFragmentImports) - all of 2020 to 2027. Version 1 looked
+// them up by a name in text, which no compile check could read.
 //
 // NEVER GUESSED. The service is matched to a service LOADED in this project by
 // its whole name or abbreviation, ignoring capitals and nothing else - not
@@ -217,12 +213,6 @@ else if (refused.Length == 0)
     }
 }
 
-var fabricationNamespace = typeof(FabricationPart).Namespace + ".Fabrication";
-var changerType = typeof(FabricationPart).Assembly.GetType(fabricationNamespace + ".FabricationNetworkChangeService");
-var mapType = typeof(FabricationPart).Assembly.GetType(fabricationNamespace + ".FabricationPartSizeMap");
-if (refused.Length == 0 && (changerType == null || mapType == null))
-    refused = "This Revit's API has no fabrication Change Service where Revit 2020 to 2027 keep it - nothing was changed";
-
 // ---- before -------------------------------------------------------------------------------
 var before = new HashSet<ElementId>(new FilteredElementCollector(doc).OfClass(typeof(FabricationPart)).ToElementIds());
 var label = new Dictionary<ElementId, string>();
@@ -242,42 +232,40 @@ var said = new List<string>();
 var failedIds = new HashSet<ElementId>();
 var unchangedStraights = new HashSet<ElementId>();
 var anySent = false;
-Func<string, Func<object, object>, bool> run = (what, call) =>
+Func<string, Func<FabricationNetworkChangeService, FabricationNetworkChangeServiceResult>, bool> run = (what, call) =>
 {
-    object changer = null;
+    FabricationNetworkChangeService changer = null;
     try
     {
-        changer = Activator.CreateInstance(changerType, new object[] { doc });
+        changer = new FabricationNetworkChangeService(doc);
         anySent = true;
         var result = call(changer);
-        var word = result == null ? "" : result.ToString();
-        if (word == "Success")
+        if (result == FabricationNetworkChangeServiceResult.Success)
             said.Add(what + ": Revit reported success");
-        else if (word == "PartialFailure")
+        else if (result == FabricationNetworkChangeServiceResult.PartialFailure)
         {
             said.Add(what + ": Revit reported a partial failure");
-            var failed = changerType.GetMethod("GetElementsThatFailed", Type.EmptyTypes).Invoke(changer, null) as IEnumerable<ElementId>;
-            foreach (var id in failed ?? new List<ElementId>()) failedIds.Add(id);
-            var kept = changerType.GetMethod("GetStraightsThatWereNotChanged", Type.EmptyTypes).Invoke(changer, null) as IEnumerable<ElementId>;
-            foreach (var id in kept ?? new List<ElementId>()) unchangedStraights.Add(id);
+            var failed = changer.GetElementsThatFailed();
+            if (failed != null) foreach (var id in failed) failedIds.Add(id);
+            var kept = changer.GetStraightsThatWereNotChanged();
+            if (kept != null) foreach (var id in kept) unchangedStraights.Add(id);
         }
-        else if (word == "InvalidSelection")
+        else if (result == FabricationNetworkChangeServiceResult.InvalidSelection)
             said.Add(what + ": Revit called the selection invalid and changed nothing");
-        else if (word == "UserAborted")
+        else if (result == FabricationNetworkChangeServiceResult.UserAborted)
             said.Add(what + ": Revit reported it was cancelled");
         else
-            said.Add(what + ": Revit answered " + word);
+            said.Add(what + ": Revit answered " + result);
         return true;
     }
-    catch (System.Reflection.TargetInvocationException wrapped)
+    catch (Exception ex)
     {
-        said.Add(what + ": Revit refused - " + (wrapped.InnerException ?? wrapped).Message);
+        said.Add(what + ": Revit refused - " + ex.Message);
         return false;
     }
     finally
     {
-        var disposable = changer as IDisposable;
-        if (disposable != null) disposable.Dispose();
+        if (changer != null) changer.Dispose();
     }
 };
 
@@ -288,10 +276,8 @@ if (refused.Length == 0 && parts.Count > 0 && chosen != null)
     var restrict = wantPalette.Length > 0;
     run("Change Service to " + quoted(chosen.Name) + ", palette " + quoted(paletteName) + (restrict ? " only" : ""),
         changer => restrict
-            ? changerType.GetMethod("ChangeService", new[] { typeof(ISet<ElementId>), typeof(int), typeof(int), typeof(bool) })
-                .Invoke(changer, new object[] { ids, chosen.ServiceId, paletteIndex, true })
-            : changerType.GetMethod("ChangeService", new[] { typeof(ISet<ElementId>), typeof(int), typeof(int) })
-                .Invoke(changer, new object[] { ids, chosen.ServiceId, paletteIndex }));
+            ? changer.ChangeService(ids, chosen.ServiceId, paletteIndex, true)
+            : changer.ChangeService(ids, chosen.ServiceId, paletteIndex));
     doc.Regenerate();
 }
 
@@ -312,26 +298,24 @@ if (refused.Length == 0 && parts.Count > 0 && wantSize.Length > 0)
             if (made != null && !now.Contains(made)) now.Add(made);
         }
 
-    object probe = null;
-    var maps = new List<object>();
+    FabricationNetworkChangeService probe = null;
+    var maps = new List<FabricationPartSizeMap>();
     try
     {
-        probe = Activator.CreateInstance(changerType, new object[] { doc });
-        var all = changerType.GetMethod("GetMapOfAllSizesForStraights", Type.EmptyTypes).Invoke(probe, null) as System.Collections.IEnumerable;
-        foreach (var m in all ?? new object[0]) if (m != null) maps.Add(m);
+        probe = new FabricationNetworkChangeService(doc);
+        var all = probe.GetMapOfAllSizesForStraights();
+        if (all != null) foreach (var m in all) if (m != null) maps.Add(m);
     }
-    catch (System.Reflection.TargetInvocationException wrapped)
+    catch (Exception ex)
     {
-        said.Add("Change Size: Revit would not list its straight sizes - " + (wrapped.InnerException ?? wrapped).Message);
+        said.Add("Change Size: Revit would not list its straight sizes - " + ex.Message);
     }
     finally
     {
-        var disposable = probe as IDisposable;
-        if (disposable != null) disposable.Dispose();
+        if (probe != null) probe.Dispose();
     }
 
-    Func<object, string, object> read = (m, property) => mapType.GetProperty(property).GetValue(m, null);
-    var chosenMaps = new List<object>();
+    var chosenMaps = new List<FabricationPartSizeMap>();
     var straights = 0;
     foreach (var fp in now)
     {
@@ -353,13 +337,13 @@ if (refused.Length == 0 && parts.Count > 0 && wantSize.Length > 0)
         }
         var width = round ? end.Radius * 2 : end.Width;
         var depth = round ? end.Radius * 2 : end.Height;
-        object hit = null;
+        FabricationPartSizeMap hit = null;
         foreach (var m in maps)
         {
-            if ((int)read(m, "ServiceId") != fp.ServiceId) continue;
-            if ((ConnectorProfileType)read(m, "ProfileType") != end.Shape) continue;
-            if (Math.Abs((double)read(m, "WidthDiameter") - width) > 0.5 / 304.8) continue;
-            if (!round && Math.Abs((double)read(m, "Depth") - depth) > 0.5 / 304.8) continue;
+            if (m.ServiceId != fp.ServiceId) continue;
+            if (m.ProfileType != end.Shape) continue;
+            if (Math.Abs(m.WidthDiameter - width) > 0.5 / 304.8) continue;
+            if (!round && Math.Abs(m.Depth - depth) > 0.5 / 304.8) continue;
             hit = m; break;
         }
         if (hit == null)
@@ -374,24 +358,21 @@ if (refused.Length == 0 && parts.Count > 0 && wantSize.Length > 0)
         notChanged.Add("No straight among the parts - Change Size changes straights, and the fittings with them. No size was changed");
     else if (chosenMaps.Count > 0)
     {
-        var mapSet = Activator.CreateInstance(typeof(HashSet<>).MakeGenericType(mapType));
-        var add = mapSet.GetType().GetMethod("Add");
+        var mapSet = new HashSet<FabricationPartSizeMap>();
         foreach (var m in chosenMaps)
         {
-            var originalDepth = (double)read(m, "Depth");
-            var originalWidth = (double)read(m, "WidthDiameter");
-            mapType.GetProperty("MappedServiceId").SetValue(m, read(m, "ServiceId"), null);
-            mapType.GetProperty("MappedProfileType").SetValue(m, read(m, "ProfileType"), null);
-            mapType.GetProperty("MappedWidthDiameter").SetValue(m, newWidth, null);
+            var originalDepth = m.Depth;
+            var originalWidth = m.WidthDiameter;
+            m.MappedServiceId = m.ServiceId;
+            m.MappedProfileType = m.ProfileType;
+            m.MappedWidthDiameter = newWidth;
             // A round entry keeps Revit's own convention for its depth: equal to its diameter, or as it was.
-            mapType.GetProperty("MappedDepth").SetValue(m,
-                sizeRound ? (Math.Abs(originalDepth - originalWidth) < 1e-9 ? newWidth : originalDepth) : newDepth, null);
-            add.Invoke(mapSet, new[] { m });
+            m.MappedDepth = sizeRound ? (Math.Abs(originalDepth - originalWidth) < 1e-9 ? newWidth : originalDepth) : newDepth;
+            mapSet.Add(m);
         }
         var ids = new HashSet<ElementId>(now.Select(p => p.Id));
         run("Change Size to " + sizeWords + " (" + chosenMaps.Count + " present straight size(s) mapped)",
-            changer => changerType.GetMethod("ChangeSize", new[] { typeof(ISet<ElementId>), typeof(ISet<>).MakeGenericType(mapType) })
-                .Invoke(changer, new object[] { ids, mapSet }));
+            changer => changer.ChangeSize(ids, mapSet));
         doc.Regenerate();
     }
 }

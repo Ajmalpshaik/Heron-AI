@@ -74,14 +74,11 @@ namespace Heron.Revit.Addin
         /// Everything that has come into this model from outside, with linked
         /// and imported told apart.
         /// </summary>
-        public static string List(UIApplication app)
+        public static string List(UIApplication app, string request)
         {
-            var doc = RevitOperations.ActiveDocument(app);
-            if (doc == null)
-            {
-                return Json.Error("no_document",
-                    "No model is open in Revit. Open one and ask again.");
-            }
+            string refusal;
+            var doc = RevitPinnedModel.ToRead(app, request, out refusal);
+            if (doc == null) return refusal;
 
             var imported = new List<string>();
             var linkedCad = new List<string>();
@@ -121,9 +118,7 @@ namespace Heron.Revit.Addin
                 Json.Num("importedCount", importedCount),
                 Json.Num("linkedCadCount", linkedCadCount),
                 Json.Num("revitLinks", revitLinks),
-                Json.Str("document", doc.Title),
-                Json.Str("projectKey", RevitOperations.ProjectKey(doc)),
-                Json.Str("creationGuid", RevitOperations.CreationGuid(doc)),
+                RevitOperations.Identity(doc),
                 Json.Bool("modifiedAnything", false),
                 Json.Str("reads", Reads(importedCount, linkedCadCount, revitLinks)));
         }

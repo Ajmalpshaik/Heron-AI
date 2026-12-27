@@ -64,6 +64,9 @@ purpose: >
   one whose title block sits at another origin: the centre is measured on
   the sheet, not the paper, and its title block is never moved.
 
+  **ONLY THE SHEETS SELECTED.** To put the plan in the same place on every
+  sheet, select every sheet first.
+
   ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16), so a
   drawing set is one undo entry.
 
@@ -272,8 +275,10 @@ utterances:
   # MOVED 2026-11-01 from ALIGN_VIEWPORTS_ACROSS_SHEETS, merged into this card.
   - the plan jumps when i flick through the sheets
   - line up the viewports across the sheets
-  - line the viewports up on every sheet
-  - put the plan in the same place on every sheet
+  # Two sentences ending "on every sheet" ran at once on the sheets selected and
+  # on no other (row 5b-2370). Since 2026-12-26 this one points, and the other -
+  # lining the viewports up - came off: the last line below says it already.
+  - put the plan in the same place on these sheets
   - align the views on these sheets
   # NOT DECLARED, ON PURPOSE: "line the viewports up". This card's routing row
   # claims it, and ALIGN_VIEWPORTS_ACROSS_SHEETS' did before - that card won

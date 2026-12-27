@@ -278,6 +278,19 @@ CHANGES = [
      "issue #2180: answered ADD_CURTAIN_GRID_LINES"),
     ("set a family type value, Type Comments", "SET_FAMILY_TYPE_VALUES",
      "issue #2210: answered SELECT_BY_PARAMETER_VALUE"),
+    # 2026-12-27, frozen before a card was reworded in
+    # tests/data/routing-sentences-2026-12-26-words2.yaml. Each answer below is
+    # main 7251c318's, on the lexical backend.
+    ("delete all the ducts in the model", "DELETE_ELEMENTS",
+     "issue #2147: answered SELECT_FROM_LINK - shown, never run by itself"),
+    ("copy a door from one wall to another wall", "PLACE_HOSTED_FAMILY",
+     "issue #2200: answered SELECT_BY_HOST"),
+    ("create many walls at once from a list of lines with different wall types", "CREATE_WALL",
+     "issue #2180: answered ADD_CURTAIN_GRID_LINES"),
+    ("change the room key value of these rooms to Office Type B", "WRITE_ELEMENT_PARAMETERS",
+     "5b-2188: answered REPORT_DOOR_ROOM_LINKS"),
+    ("change this wall's location line from wall centerline to core centerline",
+     "WRITE_ELEMENT_PARAMETERS", "5b-2188: answered REPORT_COMPOUND_STRUCTURE"),
 ]
 
 _WORDS = "2026-12-26: a read on main b508d5c6, a write once the write beside it was reworded"
@@ -438,6 +451,23 @@ READS = [
     ("is this filter visible in the view template", "REPORT_VIEW_FILTERS"),
     ("what is the preferred junction type of this duct type", "REPORT_ROUTING_PREFERENCES"),
     ("can I delete every element of this category safely", "REPORT_ELEMENT_DEPENDENCIES"),
+    # 2026-12-27, the same frozen list as the last rows of CHANGES. On main
+    # 7251c318 each of these answered a WRITE, but for the two that start with
+    # "list", which answered a read that cannot say.
+    ("count mechanical equipment by family and type", "GROUP_AND_COUNT"),
+    ("pick all the air terminals", "FILTER_ELEMENTS_BY_CATEGORY"),
+    ("select every air terminal in the model", "FILTER_ELEMENTS_BY_CATEGORY"),
+    ("is revision 4 numeric or alphanumeric", "LIST_REVISIONS"),
+    ("do the walls of the linked model bound our rooms", "LIST_LINKED_MODELS"),
+    ("what function does this wall have, exterior or interior", "READ_ELEMENT_PARAMETERS"),
+    ("what is the preferred junction of this duct type", "REPORT_ROUTING_PREFERENCES"),
+    ("what are the room names on level 2", "REPORT_ROOM_SPACE_DATA"),
+    ("this element cannot be deleted or moved in a BIM 360 model - find out why",
+     "REPORT_ELEMENT_OWNERSHIP"),
+    ("list all views with their names and templates", "FIND_VIEWS"),
+    ("list the wall types with their thickness", "REPORT_COMPOUND_STRUCTURE"),
+    # Right on main too, and held: SET_ROUTING_PREFERENCE's new words took it.
+    ("does this pipe type use tees or taps", "REPORT_ROUTING_PREFERENCES"),
 ]
 
 NO_TOOL = []
@@ -696,27 +726,24 @@ SCOPE_ALLOWED = [
             "size in mm, font, width factor, background and colour - or copy it under a new type "
             "name first"],
      }),
-    ("OLD AND NOT TRUE - the card acts on what is selected and the sentence names more. "
-     "Found by this check on 2026-12-26 and not put right yet; take it off here when the card is", {
-        "CENTER_VIEWPORTS_ON_SHEETS": [
-            "line the viewports up on every sheet",
-            "put the plan in the same place on every sheet"],
-        "CREATE_PANEL_SCHEDULES": [
-            "create a new panel schedule view for each distribution board that has "
-            "none yet"],
-        "DELETE_ELEMENTS": [
-            "delete the dimension in this family"],
-        "FRAME_ELEMENTS_IN_CAMERA": [
-            "cinematic camera on the left side of this building",
-            "bird's eye view of the building"],
-        "MAXIMIZE_DATUM_EXTENTS": [
-            "make all the grids end in the same place",
-            "the grids are all different lengths"],
-        "REMOVE_TAGS": [
-            "remove the tags from this view", "clean up the tags"],
-        "SHAPE_WALL_TOPS_TO_ROOF": [
-            "attach all walls to the roof"],
-     }),
+]
+
+# ROW 5b-2370 (issue #2262). Eleven old sentences were allowed here as OLD AND NOT
+# TRUE until 2026-12-26: the card acts on what is selected and the sentence named
+# more. Each came off its card or points at the selection now, and section 9 holds
+# that no live card takes one back - not only the card that had it.
+TAKEN_OFF = [
+    "line the viewports up on every sheet",
+    "put the plan in the same place on every sheet",
+    "create a new panel schedule view for each distribution board that has none yet",
+    "delete the dimension in this family",
+    "cinematic camera on the left side of this building",
+    "bird's eye view of the building",
+    "make all the grids end in the same place",
+    "the grids are all different lengths",
+    "remove the tags from this view",
+    "clean up the tags",
+    "attach all walls to the roof",
 ]
 
 FAILURES = []
@@ -926,6 +953,10 @@ def main():
                   % (capability, one, allowed.get(key) or
                      "it would run on whatever is selected. Take the sentence off the card; "
                      "its purpose can say the job"))
+        for one in TAKEN_OFF:
+            claimed = sorted(owners.get(SEARCH.normalise(one), set()))
+            check(not claimed, "no live card declares %r (row 5b-2370)%s"
+                  % (one, " - declared by " + ", ".join(claimed) if claimed else ""))
         for capability, one in sorted(set(allowed) - found):
             check(False, "%s no longer declares %r, or no longer runs with nothing typed: "
                   "take it off SCOPE_ALLOWED" % (capability, one))

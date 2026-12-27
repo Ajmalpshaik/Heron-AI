@@ -150,7 +150,8 @@ ever loading into one.
 > ```
 >
 > Since 2026-10-17 [`.github/workflows/windows.yml`](../.github/workflows/windows.yml) also builds and runs
-> that test host on a Windows runner - no Revit and no person there, so a green run is not an install.
+> that test host on a Windows runner, and since 2026-12-27 a removal that meets a file held open and Heron's own
+> windows - no Revit and no person there, so a green run is not an install.
 
 ### `Heron.Installer.App` — SEEN ON THE OWNER'S PC, NOT EVERY ROW
 
@@ -199,7 +200,9 @@ is open, and the refused sources.
 its own payload, whose two ticks set up the Python side and add Heron to Claude Code (D-167, amended
 2026-11-16); run silent, `heron-install` does the same. Its uninstaller runs `heron-install --uninstall`. What it adds
 to the engine is [`ClaudeCodeEntry.cs`](Heron.Installer/ClaudeCodeEntry.cs) - Heron's one entry in Claude
-Code's user settings - and the two flags in [`Arguments.cs`](Heron.Installer.Cli/Arguments.cs). Its runs are
+Code's user settings - and the switches Setup calls it with, in [`Arguments.cs`](Heron.Installer.Cli/Arguments.cs):
+`--uninstall` (with `--no-wait`, which looks once), `--add-to-claude`, and the two that only answer whether Claude must be
+closed first, `--check-claude` and `--before-update`. Its runs are
 [Group OA](../docs/needs-checking/group-oa.md). [Its own README](Heron.Setup/README.md).
 
 ### `Heron.Plugin` — the template of Heron's Claude Code plugin, BUILT 2026-11-28, published nowhere

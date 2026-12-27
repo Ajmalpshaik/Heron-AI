@@ -1,0 +1,118 @@
+# ROUTING SENTENCES FROZEN 2026-12-26, BEFORE ANY CARD WAS EDITED - FRAGMENT-
+# ISSUES row 5b-2370 (issue #2262): eleven declared sentences that named more
+# than their tool acts on, and ran at once on whatever was selected.
+#
+# Kept in groups of their own:
+#   taken off  the eleven, as they were declared. Off their cards they are ranked
+#              and no longer matched word for word; each should still FIND its tool
+#   plain      two or three more a modeller would type for the same tool, written
+#              before any new wording was chosen and not taken from the card
+#   whole      a delete that names the whole model. No card declares it, rightly
+#   stays      the neighbours. These must NOT move
+#
+# Read by tools/score-routing.py --sentences. Never reworded to buy back a rank.
+# The wall sentence depends on the release: ATTACH_WALLS is offered from Revit
+# 2025 only, so ask it with --revit 2024 and --revit 2026 as well.
+groups:
+- group: 'taken off'
+  sentences:
+  - say: line the viewports up on every sheet
+    expect: want CENTER_VIEWPORTS_ON_SHEETS
+  - say: put the plan in the same place on every sheet
+    expect: want CENTER_VIEWPORTS_ON_SHEETS
+  - say: create a new panel schedule view for each distribution board that has none yet
+    expect: want CREATE_PANEL_SCHEDULES
+  - say: delete the dimension in this family
+    expect: want DELETE_ELEMENTS
+  - say: cinematic camera on the left side of this building
+    expect: want FRAME_ELEMENTS_IN_CAMERA
+  - say: bird's eye view of the building
+    expect: want FRAME_ELEMENTS_IN_CAMERA
+  - say: make all the grids end in the same place
+    expect: want MAXIMIZE_DATUM_EXTENTS
+  - say: the grids are all different lengths
+    expect: want MAXIMIZE_DATUM_EXTENTS
+  - say: remove the tags from this view
+    expect: want REMOVE_TAGS
+  - say: clean up the tags
+    expect: want REMOVE_TAGS
+  - say: attach all walls to the roof
+    expect: want SHAPE_WALL_TOPS_TO_ROOF
+- group: 'plain'
+  sentences:
+  - say: the plan sits in a different spot on each sheet, make them match
+    expect: want CENTER_VIEWPORTS_ON_SHEETS
+  - say: center the drawing on its sheet
+    expect: want CENTER_VIEWPORTS_ON_SHEETS
+  - say: make the missing panel schedules
+    expect: want CREATE_PANEL_SCHEDULES
+  - say: create panel schedules for the distribution boards
+    expect: want CREATE_PANEL_SCHEDULES
+  - say: delete the dimension
+    expect: want DELETE_ELEMENTS
+  - say: remove this dimension from the family
+    expect: want DELETE_ELEMENTS
+  - say: cinematic view of the house from the left
+    expect: want FRAME_ELEMENTS_IN_CAMERA
+  - say: aerial camera over the building
+    expect: want FRAME_ELEMENTS_IN_CAMERA
+  - say: some grids are shorter than the others, make them line up at the ends
+    expect: want MAXIMIZE_DATUM_EXTENTS
+  - say: stretch the grids to the same length
+    expect: want MAXIMIZE_DATUM_EXTENTS
+  - say: take the tags off this view
+    expect: want REMOVE_TAGS
+  - say: get rid of these tags
+    expect: want REMOVE_TAGS
+  - say: attach wall tops to roof
+    expect: want SHAPE_WALL_TOPS_TO_ROOF
+  - say: make the walls go up to the sloping roof
+    expect: want SHAPE_WALL_TOPS_TO_ROOF
+- group: 'whole'
+  sentences:
+  - say: delete all the walls in the model
+    expect: want DELETE_ELEMENTS
+  - say: delete all the walls
+    expect: want DELETE_ELEMENTS
+  - say: delete all the ducts in the model
+    expect: want DELETE_ELEMENTS
+- group: 'stays'
+  sentences:
+  - say: delete these family parameters
+    expect: want DELETE_FAMILY_PARAMETERS
+  - say: put these views on a sheet
+    expect: want PLACE_VIEW_ON_SHEET
+  - say: are the viewports in the same place on the sheets
+    expect: not-a-write
+  - say: what is on panel DB-1
+    expect: want REPORT_PANEL_CIRCUITS
+  - say: show me the panel schedule
+    expect: want REPORT_PANEL_CIRCUITS
+  - say: make a 3D view
+    expect: want CREATE_3D_VIEW
+  - say: box the 3D view round these
+    expect: want SET_VIEW_SECTION_BOX
+  - say: the grid bubbles are on the wrong side
+    expect: want SET_DATUM_BUBBLES
+  - say: list the grids
+    expect: not-a-write
+  - say: how long are these grids
+    expect: not-a-write
+  - say: tag these ducts
+    expect: want TAG_ELEMENTS_IN_VIEW
+  - say: move the tags so they do not overlap
+    expect: neutral
+  - say: which tags are on top of each other
+    expect: not-a-write
+  - say: which elements are untagged
+    expect: want FIND_UNTAGGED_ELEMENTS
+  - say: delete these ducts
+    expect: want DELETE_ELEMENTS
+  - say: which walls are attached to the roof
+    expect: want REPORT_WALL_ATTACHMENTS
+  - say: attach these columns to the roof
+    expect: want ATTACH_COLUMNS
+  - say: attach these walls to the roof
+    expect: neutral
+  - say: set the wall top to level 2
+    expect: want SET_ELEMENT_LEVEL

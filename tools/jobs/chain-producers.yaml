@@ -28,7 +28,7 @@ defaults:
   # 307, and 307 is where set-mep-size timed out. measure-run-quantities was
   # proved on exactly this arrangement on 2026-09-09.
   setup:
-    - select-by-category-name
+    - filter-elements-by-category
     - set-selection
     - read-element-parameters
 
@@ -58,7 +58,7 @@ jobs:
   # would drag it in.
   - fragment: sum-by-group
     setup:
-      - select-by-category-name
+      - filter-elements-by-category
       - set-selection
       - read-element-parameters
       - measure-run-quantities

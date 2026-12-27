@@ -1137,7 +1137,7 @@ Requirement -> Architecture -> Code -> Static Analysis -> Build
 > gates; every project compiled against every Revit release from 2020 to 2027, and every fragment against
 > each release it claims; the generated files made again and compared; the reports; and every test suite,
 > NOT RUN kept apart from FAILED. [`windows.yml`](../.github/workflows/windows.yml) runs the installer's
-> Windows half, and [`release.yml`](../.github/workflows/release.yml) builds an unsigned draft release.
+> Windows half and draws Heron's windows, and [`release.yml`](../.github/workflows/release.yml) builds an unsigned draft release.
 > Revit tests are not in CI, because no Revit can be there; they are proofs on the owner's PC (§43). The
 > rule in bold holds as [D-30](DECISIONS.md): a compile is not a proof.
 

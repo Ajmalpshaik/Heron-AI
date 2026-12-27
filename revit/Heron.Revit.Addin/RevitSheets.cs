@@ -90,14 +90,11 @@ namespace Heron.Revit.Addin
         /// Every sheet in the active document, what is on it, what it is
         /// drawn on, and what revisions it carries.
         /// </summary>
-        public static string List(UIApplication app)
+        public static string List(UIApplication app, string request)
         {
-            var doc = RevitOperations.ActiveDocument(app);
-            if (doc == null)
-            {
-                return Json.Error("no_document",
-                    "No model is open in Revit. Open one and ask again.");
-            }
+            string refusal;
+            var doc = RevitPinnedModel.ToRead(app, request, out refusal);
+            if (doc == null) return refusal;
 
             var sheets = new List<ViewSheet>();
             foreach (var element in new FilteredElementCollector(doc)
@@ -113,9 +110,7 @@ namespace Heron.Revit.Addin
                 return Json.Ok(
                     Json.Arr("sheets", new List<string>()),
                     Json.Num("sheetCount", 0),
-                    Json.Str("document", doc.Title),
-                    Json.Str("projectKey", RevitOperations.ProjectKey(doc)),
-                    Json.Str("creationGuid", RevitOperations.CreationGuid(doc)),
+                    RevitOperations.Identity(doc),
                     Json.Bool("modifiedAnything", false),
                     Json.Str("reads",
                         "This model has no sheets. Normal for a working model "
@@ -217,9 +212,7 @@ namespace Heron.Revit.Addin
                 Json.Num("sheetsCarryingARevision", withRevisions),
                 Json.Num("revisionCount", revisionRows.Count),
                 Json.Num("revisionsIssued", issued),
-                Json.Str("document", doc.Title),
-                Json.Str("projectKey", RevitOperations.ProjectKey(doc)),
-                Json.Str("creationGuid", RevitOperations.CreationGuid(doc)),
+                RevitOperations.Identity(doc),
                 Json.Bool("modifiedAnything", false),
                 Json.Str("reads", Reads(rows.Count, placeholders, emptySheets,
                                         noTitleblock, titleblockFamilies.Count)));

@@ -357,8 +357,13 @@ def wiring():
     print("\n5. the dispatcher waits for the modeller, and the banner steps aside")
     dispatcher = code(DISPATCHER)
     awaiting = NOTE_SUITE.body_of(dispatcher, "internal static void AwaitingModeller()")
-    check("job.MarkAskedModeller()" in awaiting and "banner.StepAside(true)" in awaiting,
+    waiting = NOTE_SUITE.body_of(dispatcher, "private static void WaitForThePerson()") or ""
+    check("job.Person.KeepBoxUp()" in awaiting and "WaitForThePerson();" in awaiting
+          and "job.MarkAskedModeller()" in waiting and "banner.StepAside(true)" in waiting,
           "AwaitingModeller marks the job and moves the banner out of the box's way")
+    check(before(ask, "result = box.Show();", "RevitDispatcher.ModellerAnswered(")
+          and "waiting == HeronPersonWait.Reply.KeepBox)" in dispatcher,
+          "and once the box is answered nobody is told it is still open (row 5b-2376)")
     execute = NOTE_SUITE.body_of(dispatcher, "public void Execute(UIApplication app)")
     check("_runningBanner = _banner;" in execute and "_runningBanner = null;" in execute
           and "if (job.AskedModeller) _banner.StepAside(false);" in execute,

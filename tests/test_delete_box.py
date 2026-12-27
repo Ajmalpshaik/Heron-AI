@@ -264,8 +264,18 @@ def wiring():
     dispatch = NOTE_SUITE.body_of(dispatcher, "public string Dispatch(string request)")
     check(before(dispatch, "job.AnswerBy(", "_queue.Enqueue(job)"),
           "the last moment a Delete is kept is set before Revit can take the job")
-    check(before(dispatch, "if (!finished) job.CallerGone();", "job.AskedToDelete"),
+    check(before(dispatch, "if (!finished) job.CallerGone();", "waiting = job.Person.Now;"),
           "and a caller that stops waiting ends it at once")
+    # ROW 5b-2376: nothing cleared "the delete box was shown", so a caller that
+    # stopped waiting during the second run heard NOTHING IS DELETED while the
+    # delete was being kept. The states and words are run by the host.
+    check(before(ask, "result = box.Show();",
+                 "RevitDispatcher.ModellerAnswered(answer == HeronDeleteQuestion.Deleted);")
+          and before(ask, "RevitDispatcher.ModellerAnswered(", "var restored = putBack();"),
+          "the moment the box is gone the dispatcher is told, and only a Delete in time is a yes")
+    check(re.search(r"waiting == HeronPersonWait\.Reply\.DeleteBox\)", dispatch) is not None
+          and "AskedToDelete" not in dispatcher,
+          "nothing is deleted is answered only while the box is open now, never because it was once")
     check('"awaiting_delete_answer"' in read(DISPATCHER),
           "a caller that stops waiting on the delete box is told nothing is deleted")
 
@@ -500,6 +510,15 @@ def revits_own():
     asks = NOTE_SUITE.body_of(gate_code, "private static string AskToDelete(")
     check("HeronDeleteQuestion.RevitsOwn(listed, IsAutomaticDimension(target, id), madeAgain)" in asks,
           "each row the box lists is told whether it is Revit's own")
+    # ROW 5b-2359: what is pinned is read when the elements are back in the
+    # model, handed to the row that is shown, and decides nothing.
+    check(before(asks, "PinnedOf(target, id)", "HeronDeleteQuestion.Content("),
+          "each row carries whether its element is pinned, read after the rollback")
+    pinned = NOTE_SUITE.body_of(gate_code, "private static bool? PinnedOf(") or ""
+    check(".Pinned" in pinned and "return null;" in pinned and "return false;" not in pinned,
+          "and a pin that cannot be read is said as that, never as not pinned")
+    check(gate_code.count("PinnedOf(") == 2 and "Pinned" not in gate,
+          "nothing is refused, counted or left out for a pin")
     check("OST_WeakDims" in NOTE_SUITE.body_of(gate_code, "private static bool IsAutomaticDimension("),
           "an automatic sketch dimension is known by Revit's own category")
     check("if (!keeping) return null;" in gate and "changed.DeletedIds.Count" in gate,

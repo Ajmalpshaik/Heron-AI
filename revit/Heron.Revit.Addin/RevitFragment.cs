@@ -173,6 +173,13 @@ namespace Heron.Revit.Addin
             // changes nothing for them.
             var wantedPath = Json.ReadString(request, "documentPath");
 
+            // AND WHAT RULES A MODEL OUT (row 5b-2398). A path sent EMPTY says the
+            // chat's model had no file, so a saved one of its title is not taken
+            // for it; `creationGuid` is the model's own id, where Revit has one.
+            // Both are HeronPicture's questions, as for every other request.
+            var wantedId = Json.ReadString(request, "creationGuid");
+            string notTaken = null;
+
             Document target = null;
             var openTitles = new List<string>();
             var titleMatches = 0;
@@ -202,7 +209,10 @@ namespace Heron.Revit.Addin
                     if (!string.IsNullOrEmpty(here)
                         && string.Equals(here, wantedPath, StringComparison.OrdinalIgnoreCase))
                     {
-                        target = candidate;
+                        if (HeronPicture.OtherModel(wantedId, RevitPinnedModel.IdOf(candidate)))
+                            notTaken = HeronPicture.NotTaken(candidate.Title, true);
+                        else
+                            target = candidate;
                     }
                     continue;
                 }
@@ -210,8 +220,19 @@ namespace Heron.Revit.Addin
                 if (!string.IsNullOrEmpty(wanted)
                     && string.Equals(candidate.Title, wanted, StringComparison.OrdinalIgnoreCase))
                 {
-                    target = candidate;
+                    var id = RevitPinnedModel.IdOf(candidate);
+                    if (HeronPicture.OtherModel(wantedId, id))
+                    {
+                        notTaken = HeronPicture.NotTaken(candidate.Title, true);
+                        continue;
+                    }
                     titleMatches++;
+                    if (HeronPicture.HasAFileNow(wantedPath, wantedId, RevitPinnedModel.PathOf(candidate), id))
+                    {
+                        notTaken = HeronPicture.NotTaken(candidate.Title, false);
+                        continue;
+                    }
+                    target = candidate;
                 }
             }
 
@@ -234,6 +255,13 @@ namespace Heron.Revit.Addin
             if (target == null
                 && (!string.IsNullOrEmpty(wanted) || !string.IsNullOrEmpty(wantedPath)))
             {
+                if (notTaken != null)
+                {
+                    return Json.Error("no_such_document",
+                        notTaken + ". NOTHING has been run. If it is the model you mean, bring it to "
+                        + "the front and say 'use this model'.");
+                }
+
                 // Say which one was looked for. When a path was sent, the path
                 // is what failed to match - naming the title instead would send
                 // a reader looking at a model that IS open under that name.
@@ -933,6 +961,7 @@ namespace Heron.Revit.Addin
                     {
                         threw = RunScript(script, globals, name, out state);
                     }
+                    if (waitsForPerson) RevitDispatcher.ClickOver();
                     heard = readChanges.Describe();
                 }
                 var changed = ReadChangedModel(name, target, counted, heard, threw);
@@ -1089,10 +1118,17 @@ namespace Heron.Revit.Addin
                 // and names what it would delete from the model (WithDeleteAhead).
                 // The whole model is looked through only for a job whose script
                 // deletes: every other change would wait on that for nothing.
+                //
+                // AND THE ONES A TABLE NAMES (issues #2174, #2175) - a file of
+                // ids was text, so a run given twenty-nine doors by one had been
+                // given nothing. The clock bounds a long one.
+                HeronTableRows byTable = null;
+                Func<HeronTableRows> table = () => byTable ?? (byTable = NamedInTable(needs, supplied));
                 var namesBefore = apply || asking
                     ? NamesBefore(target, RevitReadBack.HandedTo(
                           bindAfterSetup ? null : globals.__heron.Values,
-                          RevitReadBack.SelectedIn(app, target), HeronReadBack.MostRead),
+                          RevitReadBack.SelectedIn(app, target), HeronReadBack.MostRead)
+                              .Concat(IdsInModel(table().Ids, modelBefore)),
                           request.IndexOf("Delete(", StringComparison.Ordinal) >= 0)
                     : null;
 
@@ -1387,10 +1423,13 @@ namespace Heron.Revit.Addin
                         if (!notCommitted && transaction.Commit() != TransactionStatus.Committed)
                         {
                             // One more than is looked for, so a longer list is known to be longer.
-                            var given = IdTexts(RevitReadBack.HandedTo(globals.__heron.Values, null, MostGiven + 1));
+                            var given = IdTexts(RevitReadBack.HandedTo(globals.__heron.Values, null, MostGiven + 1)
+                                .Concat(IdsInModel(table().Ids, modelBefore)).Distinct().Take(MostGiven + 1).ToList());
+                            // Before the rollback, while what Revit names is still what it named.
+                            var owned = OwnersOf(target, said.Unowned(given), given, modelBefore);
                             var notKept = Json.Error("operation_failed",
                                 RefusedBy("'" + name + "' ran, and Revit would not keep it.",
-                                          said, given, RollBackAndCheck(group, target, watch)),
+                                          said, given, RollBackAndCheck(group, target, watch), table(), owned),
                                 WhoRefused(said));
                             return Guarded(notKept, null) ?? notKept;
                         }
@@ -1802,10 +1841,11 @@ namespace Heron.Revit.Addin
         /// <summary>
         /// ONE LINE IN THE ADD-IN LOG WHEN A FRAGMENT JOB ENDS - FRAGMENT-ISSUES
         /// 5b row 1110. A long proving run on Revit 2020 grew about 0.27 GB a
-        /// job until Revit ran out of memory, and what holds it was never found.
-        /// The candidate is the compiled scripts: Compiled keeps every one for
-        /// the Revit session, and on .NET Framework an assembly is never
-        /// unloaded. This line puts the two numbers side by side for every job
+        /// job until Revit ran out of memory. 1,529 jobs that compiled a tool added
+        /// 208 to 235 MB each and jobs that compiled nothing added none; what held
+        /// it was each script's compilation, let go since (HeronScriptEngine.Ready).
+        /// Compiled still keeps every script for the Revit session, and on .NET
+        /// Framework an assembly is never unloaded. This line puts the two numbers side by side for every job
         /// - how many compiled scripts Heron holds, how many this job added,
         /// and Revit's committed memory before and after - so the log of the
         /// next long run says whether memory grows with the compiles or without
@@ -2391,6 +2431,10 @@ namespace Heron.Revit.Addin
                 result = TaskDialogResult.Cancel;
             }
 
+            // The box is gone, whatever was pressed (row 5b-2376).
+            RevitDispatcher.ModellerAnswered(result == TaskDialogResult.CommandLink1
+                || (offerRest && result == TaskDialogResult.CommandLink3));
+
             if (isolatedIn != null)
             {
                 InItsOwnTransaction(target, "Heron: stop showing the change",
@@ -2898,6 +2942,28 @@ namespace Heron.Revit.Addin
             log(string.Format(CultureInfo.InvariantCulture,
                 "Fragment warm-up compiled and emitted a throwaway script in {0} ms, on {1}.",
                 clock.ElapsedMilliseconds, HeronScriptHost.Compiler()));
+            SayIfKeptWhole(log);
+        }
+
+        /// <summary>
+        /// One line in the log, once in a Revit session, when the compiler here
+        /// would not give the method a compiled tool runs through, so each tool
+        /// is held in memory whole, as before row 5b-1110. The tools run the
+        /// same, so without this line nothing would say why Revit's memory
+        /// grows. The words and the once are HeronScriptEngine's. Never throws:
+        /// a note must not cost a job its answer.
+        /// </summary>
+        private static void SayIfKeptWhole(Action<string> log)
+        {
+            try
+            {
+                var said = HeronScriptHost.KeptWhole();
+                if (said != null) log(said);
+            }
+            catch (Exception)
+            {
+                // The compiler could not be loaded: the run has said so already.
+            }
         }
 
         /// <summary>
@@ -3053,8 +3119,10 @@ namespace Heron.Revit.Addin
             // Read with the same caution as the title above, and for the same
             // reason: this runs AFTER the fragment, and a fragment is other
             // people's code that may have closed the document it was given.
-            var path = "";
-            try { path = target.PathName; } catch { }
+            // A PATH REVIT WILL NOT GIVE IS LEFT OUT, not sent as null: null
+            // says this model has no file, and the pin goes by it.
+            string path = null;
+            try { path = target.PathName ?? ""; } catch { }
 
             string projectKey = null;
             try { projectKey = RevitOperations.ProjectKey(target); } catch { }
@@ -3103,7 +3171,7 @@ namespace Heron.Revit.Addin
                 //     the server refused a model it was already working in
                 //
                 // Null on a family document, deliberately - see ProjectKey.
-                Json.Str("documentPath", string.IsNullOrEmpty(path) ? null : path),
+                path == null ? null : Json.Str("documentPath", path.Length == 0 ? null : path),
                 Json.Str("projectKey", projectKey),
                 Json.Str("creationGuid", creationGuid),
                 Json.Str("activeView", view),
@@ -3654,6 +3722,11 @@ namespace Heron.Revit.Addin
                 // is Revit's own and is far more use than "it failed".
                 return Json.Error("fragment_threw",
                     "'" + name + "' threw while running: " + Innermost(failure).Message);
+            }
+            finally
+            {
+                // After every run, because the warm-up may not have got this far.
+                SayIfKeptWhole(HeronApplication.Log);
             }
         }
 
@@ -4629,13 +4702,17 @@ namespace Heron.Revit.Addin
         /// "exactly as it was" needs a confirmed rollback is proved there.
         /// </summary>
         private static string RefusedBy(string what, HeronFailureNote said, ICollection<string> given,
-                                        HeronRollbackWitness.Outcome rolledBack)
+                                        HeronRollbackWitness.Outcome rolledBack,
+                                        HeronTableRows table = null, Owners owned = null)
         {
             var why = said.RefusedCount > 0
                 ? said.RefusedSentence()
                 : "Revit gave no reason Heron could read.";
-            var cut = given != null && given.Count > MostGiven;
-            var which = said.GivenSentence(cut ? given.Take(MostGiven).ToList() : given, cut);
+            var cut = given != null && (given.Count > MostGiven || (table != null && table.More));
+            var which = said.GivenSentence(cut ? given.Take(MostGiven).ToList() : given, cut,
+                                           table == null ? (Func<string, string>)null : table.RowOf,
+                                           owned == null ? null : owned.Ids, owned == null || owned.All,
+                                           owned == null ? null : owned.Names);
 
             return what + " " + why + (which.Length == 0 ? "" : " " + which) + " Heron rolled the whole job back rather than let Revit "
                  + "resolve it its own way - Revit's own fix for an error can be to delete the "
@@ -6124,8 +6201,8 @@ namespace Heron.Revit.Addin
                             if (absent != null)
                             {
                                 bound.Add(name);
-                                lines.Append(type).Append(" ").Append(name)
-                                     .Append(" = ").Append(absent).Append(";\n");
+                                globals.__heron.Remove(name);   // an earlier step's of the same name
+                                lines.Append(HeronBindingNote.Line(type, name, absent));
                                 how.Add(name + absentHow + absent + " (optional)");
                                 continue;
                             }
@@ -6197,9 +6274,8 @@ namespace Heron.Revit.Addin
                     globals.__heron[name] = given;
                     bound.Add(name);
 
-                    lines.Append(type).Append(" ").Append(name)
-                         .Append(" = (").Append(type).Append(")__heron[\"")
-                         .Append(name).Append("\"];\n");
+                    lines.Append(HeronBindingNote.Line(type, name,
+                                                       HeronBindingNote.AbsentValue(type, optional)));
 
                     how.Add(defaulted != null
                         ? name + absentHow + "\"" + defaulted + "\", the card's own default (optional)"
@@ -6300,6 +6376,10 @@ namespace Heron.Revit.Addin
                            + " as 'created'";
                 }
 
+                string optionalWord;
+                need.TryGetValue("optional", out optionalWord);
+                var emptyWord = HeronBindingNote.EmptyWhenAbsent(type, optionalWord);
+
                 if (value == null)
                 {
                     // AN ELEMENT LIST THE CARD MARKS OPTIONAL BINDS EMPTY - a
@@ -6308,14 +6388,11 @@ namespace Heron.Revit.Addin
                     // with nothing selected). Asked only now, after the chain,
                     // the selection and a creator's output, so it never wins
                     // over a real value. See HeronBindingNote.EmptyWhenAbsent.
-                    string optionalWord;
-                    need.TryGetValue("optional", out optionalWord);
-                    var empty = HeronBindingNote.EmptyWhenAbsent(type, optionalWord);
-                    if (empty != null)
+                    if (emptyWord != null)
                     {
                         bound.Add(name);
-                        lines.Append(type).Append(" ").Append(name)
-                             .Append(" = ").Append(empty).Append(";\n");
+                        globals.__heron.Remove(name);   // an earlier step's of the same name
+                        lines.Append(HeronBindingNote.Line(type, name, emptyWord));
                         how.Add(name + " not given - none (optional)");
                         continue;
                     }
@@ -6376,9 +6453,7 @@ namespace Heron.Revit.Addin
 
                     globals.__heron[name] = fromLink;
                     bound.Add(name);
-                    lines.Append(type).Append(" ").Append(name)
-                         .Append(" = (").Append(type).Append(")__heron[\"")
-                         .Append(name).Append("\"];\n");
+                    lines.Append(HeronBindingNote.Line(type, name, emptyWord));
                     linkedPlacement = placement.GetTotalTransform();
                     linkedFrom = placedAs;
                     how.Add(name + " " + origin + ", read in the linked model " + placedAs
@@ -6396,9 +6471,7 @@ namespace Heron.Revit.Addin
                 globals.__heron[name] = shaped;
                 bound.Add(name);
 
-                lines.Append(type).Append(" ").Append(name)
-                     .Append(" = (").Append(type).Append(")__heron[\"")
-                     .Append(name).Append("\"];\n");
+                lines.Append(HeronBindingNote.Line(type, name, emptyWord));
 
                 // `value` is what was CARRIED and `shaped` is what survived
                 // the revival. Passing both is what lets the note say "2 of
@@ -6819,7 +6892,7 @@ namespace Heron.Revit.Addin
 
         /// <summary>
         /// THE SHEET TEXT NAMES BY ITS NUMBER, or null - row 5b-2015. Three
-        /// sheets of 4355-BHVD-3D-60P00-BL003A are all called "Unnamed", so on
+        /// sheets of a real model are all called "Unnamed", so on
         /// Revit 2020, 2026-11-24, a name could not tell them apart and the
         /// refusal offered "DrawingSheet: Unnamed" three times. A sheet number
         /// is unique in a model, so it is what names a sheet: "A101", "Sheet

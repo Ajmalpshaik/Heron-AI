@@ -17,7 +17,8 @@
 //   flip             true turns it to the other side of its path
 //
 // READ BACK: the path's length, the host, the type and the side are read
-// again after a regeneration and each asked change is checked.
+// again after a regeneration and each asked change is checked. One that Revit
+// refuses, or that reads back otherwise, puts that railing back as it was.
 
 const double MmPerFoot = 304.8;
 var edited = 0;
@@ -75,10 +76,12 @@ if (refusal == null)
         if (railing == null) { if (element != null) lines.Add(element.Id + ": not a railing."); continue; }
         var done = new List<string>();
         var wrong = new List<string>();
-        // VERSION 2 (row 5b-2341): when Revit stops with an error part-way, what was
-        // set on this railing before it is taken back; version 1 kept it. A part
-        // Revit says beforehand it will not take - a path, a host, a reset - is
-        // still left out and named, and the other parts are kept, as before.
+        // VERSION 3 (row 5b-2341): ONE REFUSED VALUE PUTS THIS RAILING BACK WHOLE -
+        // one Revit stops at, one it says beforehand it will not take (a path, a
+        // host, a reset), one that reads back otherwise. Never half a change
+        // (Constitution, Article 8). `wrong` names each; `trying` is the part being
+        // set, for an error of Revit's that names none. The other railings go on.
+        var trying = "the edit";
         using (var attempt = new SubTransaction(doc))
         {
         attempt.Start();
@@ -87,11 +90,13 @@ if (refusal == null)
             var wasFlipped = railing.Flipped;
             if (reset)
             {
+                trying = "the reset";
                 if (railing.CanReset) { railing.Reset(); done.Add("reset to its host"); }
                 else wrong.Add("it cannot be reset - it has no host path");
             }
             if (path.Count >= 2)
             {
+                trying = "the new path";
                 var old = railing.GetPath();
                 var z = old != null && old.Count > 0 ? old[0].GetEndPoint(0).Z : 0;
                 var loop = new CurveLoop();
@@ -102,39 +107,57 @@ if (refusal == null)
             }
             if (freeIt)
             {
+                trying = "the freeing from its host";
                 if (railing.HasHost) { railing.RemoveHost(); done.Add("freed from its host"); }
             }
             else if (newHost != null)
             {
-                if (!railing.RailingCanBeHostedByElement(newHost.Id)) wrong.Add(newHost.Id + " cannot host it");
+                trying = "the host " + newHost.Id;
+                if (!railing.RailingCanBeHostedByElement(newHost.Id)) wrong.Add("the host was not taken - " + newHost.Id + " cannot host it");
                 else { railing.HostId = newHost.Id; done.Add("hosted by " + newHost.Id); }
             }
-            if (newType != null && railing.GetTypeId() != newType.Id) { railing.ChangeTypeId(newType.Id); done.Add("type " + newType.Name); }
-            if (flip) railing.Flip();
-            doc.Regenerate();
-
-            // Read back.
-            if (flip)
+            if (newType != null && railing.GetTypeId() != newType.Id)
             {
-                if (railing.Flipped != wasFlipped) done.Add("flipped");
-                else wrong.Add("asked to flip and the side reads the same");
+                trying = "the railing type \"" + newType.Name + "\"";
+                railing.ChangeTypeId(newType.Id);
+                done.Add("type " + newType.Name);
             }
-            if (newType != null && railing.GetTypeId() != newType.Id) wrong.Add("the type reads " + doc.GetElement(railing.GetTypeId()).Name);
-            if (newHost != null && railing.HostId != newHost.Id) wrong.Add("the host reads " + railing.HostId);
-            if (freeIt && railing.HasHost) wrong.Add("it still reads a host");
+            if (flip) { trying = "the flip"; railing.Flip(); }
+
+            // Read back - only when nothing is refused already: a value never set
+            // would read as a second fault.
             double length = 0;
-            foreach (var curve in railing.GetPath()) length += curve.Length;
-            attempt.Commit();
-            edited += done.Count > 0 ? 1 : 0;
-            if (done.Count > 0) editedIds.Add(railing.Id);
-            lines.Add("railing " + railing.Id + ": " + (done.Count > 0 ? string.Join(", ", done) : "nothing changed")
-                + (wrong.Count > 0 ? "; " + string.Join("; ", wrong) : "")
-                + "; path " + Math.Round(length * MmPerFoot) + " mm now.");
+            if (wrong.Count == 0)
+            {
+                trying = "the edit as a whole";
+                doc.Regenerate();
+                if (flip)
+                {
+                    if (railing.Flipped != wasFlipped) done.Add("flipped");
+                    else wrong.Add("asked to flip and the side reads the same");
+                }
+                if (newType != null && railing.GetTypeId() != newType.Id) wrong.Add("the type reads " + doc.GetElement(railing.GetTypeId()).Name);
+                if (newHost != null && railing.HostId != newHost.Id) wrong.Add("the host reads " + railing.HostId);
+                if (freeIt && railing.HasHost) wrong.Add("it still reads a host");
+                foreach (var curve in railing.GetPath()) length += curve.Length;
+            }
+            if (wrong.Count == 0)
+            {
+                attempt.Commit();
+                edited += done.Count > 0 ? 1 : 0;
+                if (done.Count > 0) editedIds.Add(railing.Id);
+                lines.Add("railing " + railing.Id + ": " + (done.Count > 0 ? string.Join(", ", done) : "nothing changed")
+                    + "; path " + Math.Round(length * MmPerFoot) + " mm now.");
+            }
         }
         catch (Exception ex)
         {
+            wrong.Add("Revit refused " + trying + " - " + ex.Message.Trim().TrimEnd('.'));
+        }
+        if (wrong.Count > 0)
+        {
             if (attempt.HasStarted() && !attempt.HasEnded()) attempt.RollBack();
-            lines.Add("railing " + railing.Id + ": Revit refused - " + ex.Message.Trim().TrimEnd('.') + ". NOTHING on this railing was changed.");
+            lines.Add("railing " + railing.Id + ": " + string.Join("; ", wrong) + ". NOTHING on this railing was changed.");
         }
         }
     }

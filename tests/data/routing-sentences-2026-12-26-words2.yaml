@@ -1,0 +1,345 @@
+# ROUTING SENTENCES FROZEN 2026-12-26, BEFORE ANY CARD WAS EDITED - session
+# WORDS2: what was still wrong of issues #2147, #2154, #2162, #2180, #2200 and
+# #2219, and of FRAGMENT-ISSUES rows 5b-1924, 5b-2049, 5b-2143, 5b-2174,
+# 5b-2188, 5b-2217 and 5b-2220 (issue #956).
+#
+# Four kinds, kept in groups of their own:
+#   issue, row  the sentences the issues and rows name, word for word. Names of
+#               views and rooms are made up
+#   plain       more a modeller would type for the same tool, written before any
+#               wording was chosen and declared on no card
+#   question    questions round the CHANGING tools beside them. None may reach a
+#               tool that writes that it did not reach before
+#   stays       the neighbours. These must NOT move
+#
+# `not-a-write` says only that. "check the room tags" is one: whether it asks
+# which rooms carry a tag or where the tags sit is the owner's, and both are
+# reads. A door copied into another wall has no tool; the one that puts a door
+# of a type into a wall is the nearest.
+#
+# Read by tools/score-routing.py --sentences. Never reworded to buy back a rank.
+groups:
+- group: 'issue 2147'
+  sentences:
+  - say: count all elements in the model by category
+    expect: want REPORT_MODEL_DASHBOARD
+  - say: count mechanical equipment by family and type
+    expect: want GROUP_AND_COUNT
+  - say: list all views with their names and templates
+    expect: want FIND_VIEWS
+- group: 'issue 2154'
+  sentences:
+  - say: link two connectors in a family and set the primary connector
+    expect: want SET_FAMILY_CONNECTOR_ROLES
+- group: 'issue 2162'
+  sentences:
+  - say: duplicate view "Level 1 - Plan A" and name it "Level 1 - Plan B"
+    expect: want DUPLICATE_VIEWS
+- group: 'issue 2180'
+  sentences:
+  - say: create many walls at once from a list of lines with different wall types
+    expect: want CREATE_WALL
+  - say: disallow join at a wall end
+    expect: want DISALLOW_JOIN
+  - say: list every wall type name in the project with its layers and width
+    expect: want REPORT_COMPOUND_STRUCTURE
+- group: 'issue 2200'
+  sentences:
+  - say: list the floor types in this model with their thickness
+    expect: want REPORT_COMPOUND_STRUCTURE
+  - say: copy a door from one wall to another wall
+    expect: want PLACE_HOSTED_FAMILY
+- group: 'issue 2219'
+  sentences:
+  - say: set this pipe type to use taps, not tees
+    expect: want SET_ROUTING_PREFERENCE
+- group: 'row 5b-1924'
+  sentences:
+  - say: pick all the air terminals
+    expect: want FILTER_ELEMENTS_BY_CATEGORY
+  - say: select every air terminal in the model
+    expect: want FILTER_ELEMENTS_BY_CATEGORY
+  - say: highlight all the supply diffusers
+    expect: not-a-write
+  - say: grab every grille and diffuser in the project
+    expect: want FILTER_ELEMENTS_BY_CATEGORY
+  - say: what numbering sequence is revision 2 on
+    expect: want LIST_REVISIONS
+  - say: is revision 4 numeric or alphanumeric
+    expect: want LIST_REVISIONS
+  - say: is room bounding ticked for the linked model
+    expect: want LIST_LINKED_MODELS
+  - say: does the MEP link bound rooms in this model
+    expect: want LIST_LINKED_MODELS
+- group: 'row 5b-2049'
+  sentences:
+  - say: What is the biggest space?
+    expect: want REPORT_ROOM_SPACE_DATA
+  - say: Create an air terminal schedule in the model with all these parameters, and do not add any filters.
+    expect: want CREATE_SCHEDULE
+  - say: This element cannot be deleted or moved in a BIM 360 model - find out why
+    expect: want REPORT_ELEMENT_OWNERSHIP
+- group: 'row 5b-2143'
+  sentences:
+  - say: check the room tags
+    expect: not-a-write
+- group: 'row 5b-2174'
+  sentences:
+  - say: These four duct accessories are not on any duct layout plan - are they on a section sheet?
+    expect: want FIND_VIEWS_SHOWING_ELEMENT
+- group: 'row 5b-2188'
+  sentences:
+  - say: set these walls' function to foundation
+    expect: want WRITE_ELEMENT_PARAMETERS
+  - say: change the room key value of these rooms to Office Type B
+    expect: want WRITE_ELEMENT_PARAMETERS
+  - say: change the wall location line to finish face exterior
+    expect: want WRITE_ELEMENT_PARAMETERS
+  - say: change this wall's location line from wall centerline to core centerline
+    expect: want WRITE_ELEMENT_PARAMETERS
+  - say: which function are these walls set to
+    expect: want READ_ELEMENT_PARAMETERS
+  - say: is this wall structural usage bearing or non-bearing
+    expect: want READ_ELEMENT_PARAMETERS
+- group: 'row 5b-2217'
+  sentences:
+  - say: make the hvac floor plan template coordination discipline
+    expect: want SET_VIEW_PROPERTIES
+  - say: which discipline is the template set to
+    expect: not-a-write
+- group: 'row 5b-2220'
+  sentences:
+  - say: what are the room names on level 2
+    expect: not-a-write
+
+- group: 'two sentences left by the scope change (row 5b-2370)'
+  expect: want DELETE_ELEMENTS
+  sentences:
+  - delete the dimension in this family
+  - delete all the ducts in the model
+
+- group: 'plain: the model counted, and by type'
+  sentences:
+  - say: how many elements of each category are in the model
+    expect: want REPORT_MODEL_DASHBOARD
+  - say: count everything in the model per category
+    expect: want REPORT_MODEL_DASHBOARD
+  - say: count the pumps by family and type
+    expect: want GROUP_AND_COUNT
+  - say: how many of each type of air handling unit do we have
+    expect: want GROUP_AND_COUNT
+- group: 'plain: views with their template'
+  expect: want FIND_VIEWS
+  sentences:
+  - list the views and which template each view has
+  - show all the view names with their template
+- group: 'plain: connector roles'
+  expect: want SET_FAMILY_CONNECTOR_ROLES
+  sentences:
+  - make the inlet the primary connector and link it to the outlet
+  - link the two pipe connectors of this valve family
+- group: 'plain: duplicate a view by its name'
+  expect: want DUPLICATE_VIEWS
+  sentences:
+  - duplicate the view "Ground Floor HVAC" and call the new one "Ground Floor HVAC - Working"
+  - duplicate view L03 Ceiling Plan and rename the copy
+- group: 'plain: many walls'
+  expect: want CREATE_WALL
+  sentences:
+  - make a batch of walls from start and end points, each with its own wall type
+  - create all these walls in one go from the list of lines
+- group: 'plain: a wall end not joining'
+  expect: want DISALLOW_JOIN
+  sentences:
+  - disallow join on this wall end
+  - set the end of the wall to disallow join
+- group: 'plain: thickness of the types'
+  expect: want REPORT_COMPOUND_STRUCTURE
+  sentences:
+  - list the wall types with their thickness
+  - floor types and how thick each one is
+  - what width and layers does each wall type have
+- group: 'plain: taps or tees'
+  expect: want SET_ROUTING_PREFERENCE
+  sentences:
+  - this duct type must use taps and not tees
+  - set the pipe type to tee instead of tap
+- group: 'plain: select by category'
+  expect: want FILTER_ELEMENTS_BY_CATEGORY
+  sentences:
+  - pick all the sprinklers
+  - highlight all the grilles in this view
+  - grab every diffuser on level 2
+  - select all the air terminals in the active view
+- group: 'plain: revisions and links, questions'
+  sentences:
+  - say: which sequence is revision 5 numbered with
+    expect: want LIST_REVISIONS
+  - say: does revision 3 use letters or numbers
+    expect: want LIST_REVISIONS
+  - say: is the structural link room bounding or not
+    expect: want LIST_LINKED_MODELS
+  - say: do the walls of the linked model bound our rooms
+    expect: want LIST_LINKED_MODELS
+- group: 'plain: spaces, schedules, and why it will not move'
+  sentences:
+  - say: which space is the largest
+    expect: want REPORT_ROOM_SPACE_DATA
+  - say: what is the smallest room in the model
+    expect: want REPORT_ROOM_SPACE_DATA
+  - say: create an air terminal schedule with these fields and no filters
+    expect: want CREATE_SCHEDULE
+  - say: why can't I move or delete this duct
+    expect: want REPORT_ELEMENT_OWNERSHIP
+- group: 'plain: a list value on a wall or room'
+  sentences:
+  - say: set the function of the selected walls to exterior
+    expect: want WRITE_ELEMENT_PARAMETERS
+  - say: set the location line of these walls to core centerline
+    expect: want WRITE_ELEMENT_PARAMETERS
+  - say: what function does this wall have, exterior or interior
+    expect: want READ_ELEMENT_PARAMETERS
+  - say: are these walls bearing or shear
+    expect: want READ_ELEMENT_PARAMETERS
+- group: 'plain: discipline of a view or template'
+  sentences:
+  - say: change the discipline of this view to mechanical
+    expect: want SET_VIEW_PROPERTIES
+  - say: set the view template discipline to coordination
+    expect: want SET_VIEW_PROPERTIES
+  - say: what discipline is this view template
+    expect: not-a-write
+  - say: is this plan mechanical or coordination discipline
+    expect: not-a-write
+- group: 'plain: rooms on a level, room tags, views of an element'
+  expect: not-a-write
+  sentences:
+  - give me the names of the rooms on level 3
+  - which rooms are on level 2 and what are they called
+  - are the room tags all right on this plan
+  - which rooms have no tag
+  - are these dampers shown on any section
+  - on which sheets do these fire dampers appear
+
+- group: 'question: counts and views'
+  expect: not-a-write
+  sentences:
+  - how many views use the coordination template
+  - which views have no template
+  - what families of mechanical equipment do we have
+  - how many types does this pump family have
+  - which category has the most elements
+  - is this view a copy of another view
+  - what is the name of the copied view
+- group: 'question: connectors, joins and types'
+  expect: not-a-write
+  sentences:
+  - which connector is the main one of this fitting family
+  - are the inlet and outlet connectors linked together
+  - can this wall end join its neighbour
+  - which wall ends do not join
+  - how many layers does this wall type have
+  - which wall type is the thickest
+  - do these pipes branch with tees or with taps
+  - what is the preferred junction of this duct type
+- group: 'question: air terminals'
+  expect: not-a-write
+  sentences:
+  - what is the flow of these diffusers
+  - which air terminals have no duct
+  - how much air does each grille supply
+  - are all the diffusers connected
+  - which diffusers are in this room
+- group: 'question: revisions, links, discipline'
+  expect: not-a-write
+  sentences:
+  - which revisions are issued
+  - how is this revision numbered
+  - which links are not room bounding
+  - where is the link placed
+  - which views are set to mechanical discipline
+  - what is the detail level of this template
+- group: 'question: rooms, tags, walls'
+  expect: not-a-write
+  sentences:
+  - what is the upper limit of this room
+  - which rooms are on this floor
+  - how many rooms are on level 1
+  - are the room tags in the middle of the rooms
+  - do any room tags overlap
+  - what is the location line of this wall
+  - which walls are foundation walls
+  - which walls are structural
+  - why did this element not move
+  - who owns this duct
+
+- group: 'stays: the changing tools keep their own jobs'
+  sentences:
+  - say: remove this connector from the family
+    expect: want REMOVE_FAMILY_CONNECTOR
+  - say: set the flow of these air terminals to 150 l/s
+    expect: want SET_AIR_TERMINAL_FLOW
+  - say: connect the diffusers to the branch duct
+    expect: want CONNECT_AIR_TERMINALS
+  - say: center the room tags in their rooms
+    expect: want CENTER_ROOM_TAGS
+  - say: make the architectural link room bounding
+    expect: want SET_LINK_ROOM_BOUNDING
+  - say: set the upper limit of these rooms to level 3
+    expect: want SET_ROOM_LIMITS
+  - say: make a view template from this view
+    expect: want CREATE_VIEW_TEMPLATE_FROM_VIEW
+  - say: put a footing under this wall
+    expect: want CREATE_WALL_FOUNDATION
+  - say: draw a reference plane between these two points
+    expect: want CREATE_PROJECT_REFERENCE_PLANES
+  - say: create a view filter for the exhaust ducts
+    expect: want CREATE_VIEW_FILTER
+  - say: delete the selected elements
+    expect: want DELETE_ELEMENTS
+  - say: add grid lines to the curtain wall
+    expect: want ADD_CURTAIN_GRID_LINES
+  - say: create a new numbering sequence for the revisions
+    expect: want CREATE_REVISION_NUMBERING_SEQUENCE
+  - say: delete this revision numbering sequence
+    expect: want DELETE_REVISION_NUMBERING_SEQUENCE
+- group: 'stays: the reading tools keep their own jobs'
+  sentences:
+  - say: how is this wall end joined
+    expect: want REPORT_WALL_JOIN_TYPE
+  - say: which doors are hosted by this wall
+    expect: want SELECT_BY_HOST
+  - say: which view templates are in the project
+    expect: want SELECT_VIEW_TEMPLATES
+  - say: list the connectors of this family
+    expect: want REPORT_FAMILY_CONNECTORS
+  - say: which fittings does this pipe type use
+    expect: want REPORT_ROUTING_PREFERENCES
+  - say: list the wall types
+    expect: want SELECT_TYPES
+  - say: what is the cooling load of this space
+    expect: want READ_SPACE_LOADS
+  - say: count the doors on each level
+    expect: neutral
+- group: 'stays: lines that may be taken off a card'
+  sentences:
+  - say: tie the room tops to level 2
+    expect: want SET_ROOM_LIMITS
+  - say: tie the tops of these rooms to level 4
+    expect: want SET_ROOM_LIMITS
+  - say: delete this parameter even though it labels a dimension
+    expect: want DELETE_FAMILY_PARAMETERS
+  - say: remove the label from the dimension and delete the parameter
+    expect: want DELETE_FAMILY_PARAMETERS
+  - say: switch off the join at the end of this wall
+    expect: want DISALLOW_JOIN
+  - say: pair the two connectors of this coil family
+    expect: want SET_FAMILY_CONNECTOR_ROLES
+  - say: is room bounding turned on for this link
+    expect: want LIST_LINKED_MODELS
+  - say: update the air terminal flow
+    expect: want SET_AIR_TERMINAL_FLOW
+  - say: set the flow on these air terminals
+    expect: want SET_AIR_TERMINAL_FLOW
+  - say: change the wall location line to core face exterior or core centerline
+    expect: want WRITE_ELEMENT_PARAMETERS

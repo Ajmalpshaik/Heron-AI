@@ -73,14 +73,11 @@ namespace Heron.Revit.Addin
         /// Every schedule in the active document, what governs it, and
         /// whether it is on a sheet.
         /// </summary>
-        public static string List(UIApplication app)
+        public static string List(UIApplication app, string request)
         {
-            var doc = RevitOperations.ActiveDocument(app);
-            if (doc == null)
-            {
-                return Json.Error("no_document",
-                    "No model is open in Revit. Open one and ask again.");
-            }
+            string refusal;
+            var doc = RevitPinnedModel.ToRead(app, request, out refusal);
+            if (doc == null) return refusal;
 
             var schedules = new List<ViewSchedule>();
             foreach (var element in new FilteredElementCollector(doc)
@@ -102,9 +99,7 @@ namespace Heron.Revit.Addin
                 return Json.Ok(
                     Json.Arr("schedules", new List<string>()),
                     Json.Num("scheduleCount", 0),
-                    Json.Str("document", doc.Title),
-                    Json.Str("projectKey", RevitOperations.ProjectKey(doc)),
-                    Json.Str("creationGuid", RevitOperations.CreationGuid(doc)),
+                    RevitOperations.Identity(doc),
                     Json.Bool("modifiedAnything", false),
                     Json.Str("reads",
                         "This model has no schedules. Nothing is extracting "
@@ -182,9 +177,7 @@ namespace Heron.Revit.Addin
                 Json.Num("schedulesWithFilters", filtered),
                 Json.Num("schedulesOnNoSheet", notOnASheet),
                 Json.Num("materialTakeoffs", takeoffs),
-                Json.Str("document", doc.Title),
-                Json.Str("projectKey", RevitOperations.ProjectKey(doc)),
-                Json.Str("creationGuid", RevitOperations.CreationGuid(doc)),
+                RevitOperations.Identity(doc),
                 Json.Bool("modifiedAnything", false),
                 Json.Str("reads", Reads(rows.Count, filtered, notOnASheet)));
         }

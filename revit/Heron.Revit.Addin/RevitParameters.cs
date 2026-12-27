@@ -95,14 +95,11 @@ namespace Heron.Revit.Addin
         /// parameter element by element.
         /// </summary>
         public static string Read(UIApplication app, string category,
-                                  string parameter, string expectProject)
+                                  string parameter, string request)
         {
-            var doc = RevitOperations.ActiveDocument(app);
-            if (doc == null)
-            {
-                return Json.Error("no_document",
-                    "No model is open in Revit. Open one and ask again.");
-            }
+            string refusal;
+            var doc = RevitPinnedModel.ToRead(app, request, out refusal);
+            if (doc == null) return refusal;
 
             // ANY CATEGORY REVIT SHOWS, as select_by_category and isolate take
             // it (row 5b-1470 b): "read the door parameters" was refused with a
@@ -120,22 +117,6 @@ namespace Heron.Revit.Addin
                     "Heron does not know the category '" + category + "'. Type it as "
                     + "Visibility/Graphics shows it - Walls, Doors, Mechanical Equipment. "
                     + "NOTHING was read.");
-            }
-
-            // THE SAME GUARD select_by_category CARRIES. A reply about the
-            // wrong model reads exactly like a reply about the right one.
-            if (!string.IsNullOrEmpty(expectProject))
-            {
-                var here = RevitOperations.ProjectKey(doc);
-                if (here != expectProject)
-                {
-                    return Json.Error("wrong_document",
-                        "This chat has been working on another model, and the "
-                        + "one in front of Revit now is \"" + doc.Title
-                        + "\". NOTHING was read, because a parameter report "
-                        + "from the wrong model reads exactly like one from "
-                        + "the right model.");
-                }
             }
 
             var wanted = parameter == null ? null : parameter.Trim();
@@ -242,9 +223,7 @@ namespace Heron.Revit.Addin
                 Json.Num("notListedInstance", droppedInstance),
                 Json.Num("notListedType", droppedType),
                 Json.Num("typesRead", types.Count),
-                Json.Str("document", doc.Title),
-                Json.Str("projectKey", RevitOperations.ProjectKey(doc)),
-                Json.Str("creationGuid", RevitOperations.CreationGuid(doc)),
+                RevitOperations.Identity(doc),
                 Json.Bool("modifiedAnything", false),
                 Json.Str("scope", "the whole model, not just the active view"),
                 Json.Str("reads",
@@ -410,9 +389,7 @@ namespace Heron.Revit.Addin
                 Json.Num("listed", rows.Count),
                 Json.Num("notListed", matched - rows.Count),
                 Json.Num("typesRead", byType.Count),
-                Json.Str("document", doc.Title),
-                Json.Str("projectKey", RevitOperations.ProjectKey(doc)),
-                Json.Str("creationGuid", RevitOperations.CreationGuid(doc)),
+                RevitOperations.Identity(doc),
                 Json.Bool("modifiedAnything", false),
                 Json.Str("scope", "the whole model, not just the active view"),
                 Json.Str("reads",

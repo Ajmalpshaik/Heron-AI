@@ -19,6 +19,9 @@ namespace Heron.Installer
         public bool Succeeded { get; internal set; }
         public string Message { get; internal set; }
 
+        /// <summary>What a removal left because it is not Heron's, or null (DeployOutcome).</summary>
+        public string LeftInPlace { get; internal set; }
+
         /// <summary>
         /// True when this line is a product that was TAKEN OFF the machine.
         ///
@@ -245,7 +248,7 @@ namespace Heron.Installer
                 if (!touched.Contains(step.Release)) touched.Add(step.Release);
 
             string blocked;
-            if (!WaitForRevitToClose(touched, out blocked))
+            if (!WaitForRevitToClose(touched, plan.HasWork, out blocked))
             {
                 report.Abandoned = true;
                 report.AbandonedBecause = blocked;
@@ -308,6 +311,7 @@ namespace Heron.Installer
                 Release = step.Release,
                 Succeeded = outcome != null && outcome.Succeeded,
                 Message = outcome == null ? "Nothing was reported." : outcome.Message,
+                LeftInPlace = outcome == null ? null : outcome.LeftInPlace,
                 Removed = removing,
                 Replaced = replacing,
                 Version = step.Product.Version,
@@ -340,18 +344,27 @@ namespace Heron.Installer
         /// and the install has to be started again - and until Group EP8 on
         /// the owner's laptop, 2026-10-17, both doors ended on the waiting
         /// sentence after they had stopped waiting.
+        ///
+        /// AND A RUN THAT ONLY REMOVES IS NOT TOLD ABOUT AN INSTALL, nor is one
+        /// that looks once told it will carry on by itself - row 5b-2386: the
+        /// uninstaller looks once and asks the person, and shows this sentence.
         /// </summary>
-        private bool WaitForRevitToClose(IList<string> releases, out string because)
+        private bool WaitForRevitToClose(IList<string> releases, bool installing, out string because)
         {
             because = null;
+            var checks = Math.Max(1, _wait.MaxChecks);
 
-            for (var check = 0; check < Math.Max(1, _wait.MaxChecks); check++)
+            for (var check = 0; check < checks; check++)
             {
                 var blocking = Blocking(releases);
                 if (blocking == null) return true;
 
-                because = blocking + " Heron has stopped waiting for it, so nothing was installed: " +
-                          "close it, then start the install again.";
+                because = installing
+                    ? blocking + " Heron has stopped waiting for it, so nothing was installed: " +
+                      "close it, then start the install again."
+                    : blocking + (checks == 1 ? " Nothing was removed:" : " Heron has stopped waiting for it, " +
+                      "so nothing was removed:") + " close it, then remove Heron again.";
+                if (checks == 1) break;
                 if (OnWaiting != null)
                     OnWaiting(blocking + " Close it and this will carry on by itself - nothing has been changed yet.");
                 if (Pause != null) Pause();

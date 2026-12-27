@@ -1,6 +1,7 @@
 # NOTE 2026-12-09 (rows 5b-2208, 5b-2212; a cloud session, no Revit - nothing here was run): one job uses the DEPRECATED setup step
 # select-by-category-name (FILTER_ELEMENTS_BY_CATEGORY replaces it), so its dry run REFUSES that job. The file that runs is
 # mo-ready-revit2024-2026-12-09.yaml (group MO).
+# 2026-12-27: the set-up step has its live name now, so that reason is gone; the file named above is still the one to run.
 #
 # NEEDS-CHECKING Group MO - OFFSET_LINE_CHAIN, INSERT_VIEWS_FROM_FILE and
 # RUN_SYSTEMS_ANALYSIS, built 2026-11-03 in a cloud session with no Revit.
@@ -40,7 +41,7 @@ jobs:
     in: "Heron MO Offset"
     expect: results
     setup:
-      - select-by-category-name
+      - filter-elements-by-category
       - set-selection
     setup-set:
       categoryName: Lines

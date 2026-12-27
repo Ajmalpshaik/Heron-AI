@@ -23,7 +23,7 @@ It compiles on every release it claims (2020 to 2027, `tools/check-fragments-com
 container's .NET SDK). **It has not run in Revit.** No add-in code changed, so nothing needs rebuilding: the
 card travels as source from the checkout. A READ runs through `revit_read` while DRAFT and says so, so it
 needs no Changes switch and no one-run offer. The batch is
-[`tools/jobs/check-datums-against-link-oj-2026-11-17.yaml`](../../tools/jobs/check-datums-against-link-oj-2026-11-17.yaml)
+[`tools/jobs/archive/check-datums-against-link-oj-2026-11-17.yaml`](../../tools/jobs/archive/check-datums-against-link-oj-2026-11-17.yaml)
 (OJ1); OJ2 to OJ4 are hand runs, because a batch writes one proof draft per card. **Revit 2024 first.**
 
 **The models: "datum-link" and "datum-host", scratch projects from Revit 2024's own

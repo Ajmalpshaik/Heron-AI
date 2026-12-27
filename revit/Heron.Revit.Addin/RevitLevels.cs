@@ -96,14 +96,11 @@ namespace Heron.Revit.Addin
         /// Every level and grid in the active document, with what is on each
         /// level and what looks wrong.
         /// </summary>
-        public static string List(UIApplication app)
+        public static string List(UIApplication app, string request)
         {
-            var doc = RevitOperations.ActiveDocument(app);
-            if (doc == null)
-            {
-                return Json.Error("no_document",
-                    "No model is open in Revit. Open one and ask again.");
-            }
+            string refusal;
+            var doc = RevitPinnedModel.ToRead(app, request, out refusal);
+            if (doc == null) return refusal;
 
             var levels = new List<Level>();
             foreach (var element in new FilteredElementCollector(doc)
@@ -184,7 +181,7 @@ namespace Heron.Revit.Addin
             var repeatedGrids = 0;
             foreach (var pair in gridNames) if (pair.Value > 1) repeatedGrids++;
 
-            var view = SafeView(doc);
+            var view = RevitPinnedModel.ViewInFront(app, doc);
             return Json.Ok(
                 Json.Arr("levels", levelRows),
                 Json.Arr("grids", gridRows),
@@ -196,10 +193,9 @@ namespace Heron.Revit.Addin
                 Json.Num("placedElements", placed),
                 Json.Num("onNoLevel", onNoLevel),
                 Json.Bool("namesSortOutOfOrder", OutOfOrder(levels)),
+                Json.Bool("wasActiveDocument", RevitPinnedModel.IsInFront(app, doc)),
                 Json.Str("activeView", view == null ? null : SafeName(view)),
-                Json.Str("document", doc.Title),
-                Json.Str("projectKey", RevitOperations.ProjectKey(doc)),
-                Json.Str("creationGuid", RevitOperations.CreationGuid(doc)),
+                RevitOperations.Identity(doc),
                 Json.Bool("modifiedAnything", false),
                 Json.Str("reads", Reads(levelRows.Count, sharing, empty,
                                         repeatedGrids, OutOfOrder(levels))));
@@ -395,13 +391,6 @@ namespace Heron.Revit.Addin
                 }
             }
             return null;
-        }
-
-        /// <summary>The active view, or null when there is no UI document.</summary>
-        private static View SafeView(Document doc)
-        {
-            try { return doc.ActiveView; }
-            catch (Autodesk.Revit.Exceptions.ApplicationException) { return null; }
         }
 
         /// <summary>A name, never an exception mid-answer.</summary>

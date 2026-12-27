@@ -126,7 +126,7 @@ Makes an area-based load type with its load density in W/m2 and load classificat
 2. Select what it works on in Revit (elements) - or name it in the same request, and Heron finds it first.
 3. Turn **Changes** on in Heron's **Settings** (Heron tab).
 4. In a Claude chat, ask in your own words, for example *"add an area-based load of 25 W/m2 for Office lighting"*. Say the values under **You say** in the same sentence.
-5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"assign area-based loads to these spaces"*
 
@@ -155,7 +155,7 @@ Adds one node to the electrical analytical model - a power source, bus, transfor
 1. Open the model in Revit and connect Heron: press **Heron** on the Heron tab, so its heron turns orange.
 2. Turn **Changes** on in Heron's **Settings** (Heron tab).
 3. In a Claude chat, ask in your own words, for example *"add a power distribution node for transformer TX-1"*. Say the values under **You say** in the same sentence.
-4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"connect the MDB node to the transformer node"*
 
@@ -184,7 +184,7 @@ Adds one voltage type - its actual, minimum and maximum volts - or one distribut
 1. Open the model in Revit and connect Heron: press **Heron** on the Heron tab, so its heron turns orange.
 2. Turn **Changes** on in Heron's **Settings** (Heron tab).
 3. In a Claude chat, ask in your own words, for example *"add a 230 V voltage type"*. Say the values under **You say** in the same sentence.
-4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"add a 400/230 V 3-phase 4-wire distribution system"*
 
@@ -215,7 +215,7 @@ Hosts fabrication hangers, made from the hanger button named on a loaded fabrica
 2. Select what it works on in Revit (elements) - or name it in the same request, and Heron finds it first.
 3. Turn **Changes** on in Heron's **Settings** (Heron tab).
 4. In a Claude chat, ask in your own words, for example *"add hangers to these fabrication ducts every 1500 mm using the Rod Hanger button"*. Say the values under **You say** in the same sentence.
-5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"put a hanger on this fabrication pipe"*
 
@@ -244,7 +244,7 @@ Adds one load classification - using a demand factor the project already has - o
 1. Open the model in Revit and connect Heron: press **Heron** on the Heron tab, so its heron turns orange.
 2. Turn **Changes** on in Heron's **Settings** (Heron tab).
 3. In a Claude chat, ask in your own words, for example *"add a load classification called Kitchen Equipment"*. Say the values under **You say** in the same sentence.
-4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"add a demand factor of 80% over 10 kVA"*
 
@@ -273,7 +273,7 @@ Adds one wire type to Electrical Settings - its name, conductor material, temper
 1. Open the model in Revit and connect Heron: press **Heron** on the Heron tab, so its heron turns orange.
 2. Turn **Changes** on in Heron's **Settings** (Heron tab).
 3. In a Claude chat, ask in your own words, for example *"add a wire type called XLPE 4C with copper conductor and 90 degree insulation"*. Say the values under **You say** in the same sentence.
-4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 <a id="auto-size-mep"></a>
 
@@ -302,7 +302,7 @@ Sizes duct from the airflow it already carries, by the velocity method: required
 2. Select what it works on in Revit (elements) - or name it in the same request, and Heron finds it first.
 3. Turn **Changes** on in Heron's **Settings** (Heron tab).
 4. In a Claude chat, ask in your own words, for example *"size the ducts from the flow"*. Say the values under **You say** in the same sentence.
-5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"auto size these ducts"* · *"size this system for 5 m/s"*
 
@@ -333,7 +333,7 @@ Sizes pipe from the flow it already carries, by the velocity method: the bore th
 2. Select what it works on in Revit (elements) - or name it in the same request, and Heron finds it first.
 3. Turn **Changes** on in Heron's **Settings** (Heron tab).
 4. In a Claude chat, ask in your own words, for example *"size these pipes"*. Say the values under **You say** in the same sentence.
-5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"size the pipework from the flow"* · *"work out the pipe sizes from the flow rate"*
 
@@ -364,7 +364,7 @@ Puts a cap fitting on every open end of the pipes given, sized to the pipe and c
 2. Select what it works on in Revit (elements) - or name it in the same request, and Heron finds it first.
 3. Turn **Changes** on in Heron's **Settings** (Heron tab).
 4. In a Claude chat, ask in your own words, for example *"cap the open pipe ends"*. Say the values under **You say** in the same sentence.
-5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"terminate these pipes"* · *"put caps on the open ends"*
 
@@ -395,7 +395,7 @@ Changes the fabrication parts handed in to another loaded fabrication service, a
 2. Select what it works on in Revit (elements) - or name it in the same request, and Heron finds it first.
 3. Turn **Changes** on in Heron's **Settings** (Heron tab).
 4. In a Claude chat, ask in your own words, for example *"change these fabrication parts to the High Pressure service"*. Say the values under **You say** in the same sentence.
-5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"change the size of these fabrication ducts to 400x300"*
 
@@ -545,7 +545,7 @@ Connects air terminals to the duct running past them. A terminal sitting on the 
 2. Select what it works on in Revit (elements) - or name it in the same request, and Heron finds it first.
 3. Turn **Changes** on in Heron's **Settings** (Heron tab).
 4. In a Claude chat, ask in your own words, for example *"connect the diffusers to the duct"*. Say the values under **You say** in the same sentence.
-5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"tap these terminals into the duct"* · *"the diffusers are not connected"*
 
@@ -576,7 +576,7 @@ Joins pairs of OPEN connectors that are already at the same place - the cleanup 
 2. Select what it works on in Revit (elements) - or name it in the same request, and Heron finds it first.
 3. Turn **Changes** on in Heron's **Settings** (Heron tab).
 4. In a Claude chat, ask in your own words, for example *"they are touching but not connected"*. Say the values under **You say** in the same sentence.
-5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"connect the open ends"* · *"join up the open connectors"*
 
@@ -606,7 +606,7 @@ Turns the duct placeholders and pipe placeholders handed in into real ducts and 
 2. Select what it works on in Revit (elements) - or name it in the same request, and Heron finds it first.
 3. Turn **Changes** on in Heron's **Settings** (Heron tab).
 4. In a Claude chat, ask in your own words, for example *"convert these placeholders to real ducts"*.
-5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"turn the pipe placeholders into pipes"*
 
@@ -637,7 +637,7 @@ Converts the design ducts, pipes, duct and pipe fittings and accessories handed 
 2. Select what it works on in Revit (elements) - or name it in the same request, and Heron finds it first.
 3. Turn **Changes** on in Heron's **Settings** (Heron tab).
 4. In a Claude chat, ask in your own words, for example *"convert these ducts to fabrication parts using the Low Pressure service"*. Say the values under **You say** in the same sentence.
-5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"convert this pipe run to fabrication using service Copper Plumbing"*
 
@@ -668,7 +668,7 @@ Turns each straight duct handed in into a flex duct of the flex duct type named,
 2. Select what it works on in Revit (elements) - or name it in the same request, and Heron finds it first.
 3. Turn **Changes** on in Heron's **Settings** (Heron tab).
 4. In a Claude chat, ask in your own words, for example *"convert this last duct run to the diffuser into flex duct"*. Say the values under **You say** in the same sentence.
-5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"change these short ducts to flex"*
 
@@ -699,7 +699,7 @@ Copies the fitting rules of one pipe or duct type onto another - the elbow, tee,
 2. Select what it works on in Revit (elements) - or name it in the same request, and Heron finds it first.
 3. Turn **Changes** on in Heron's **Settings** (Heron tab).
 4. In a Claude chat, ask in your own words, for example *"give this type the same fittings as that one"*. Say the values under **You say** in the same sentence.
-5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"copy the routing preferences from that type"* · *"set the same families for the tees"*
 
@@ -727,24 +727,24 @@ Creates the energy analytical model - Analyze > Create Energy Model - from the m
 1. Open the model in Revit and connect Heron: press **Heron** on the Heron tab, so its heron turns orange.
 2. Turn **Changes** on in Heron's **Settings** (Heron tab).
 3. In a Claude chat, ask in your own words, for example *"create the energy analytical model"*.
-4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 <a id="create-hvac-zone"></a>
 
 ### Create HVAC zone
 
-**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 2's and is kept as the record. Version 3 leaves the Default zone out and says what was done in `findings`, so its C# moved. It is DRAFT until version 2's cases and the two Default zone cases are run in Revit - FRAGMENT-ISSUES row 5b-2334, issue #2119 (D-30).
+**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 2's and is kept as the record. Version 3 leaves the Default zone out and says what was done in `findings`, and version 4 makes a zone on Revit 2027, so its C# moved. It is DRAFT until version 2's cases, the two Default zone cases and the Revit 2027 cases are run in Revit - FRAGMENT-ISSUES row 5b-2334, issue #2119 (D-30).
 
 **What it does:** make an HVAC zone and put spaces in it.
 
-Creates an HVAC Zone on a level and adds existing MEP Spaces to it - the grouping layer above Spaces that the load and airflow work depends on. **ON REVIT 2027 THIS MAKES NOTHING AND SAYS SO.** Both the zone-creation call it uses and `Zone.AddSpaces` are gone from 2027's own assembly - checked there, not assumed. So both are reached BY NAME, which keeps ONE source compiling on all eight releases, working on 2020 through 2026, and reporting a plain reason on 2027. Revit 2027 has a newer call that makes a zone from spaces; it needs a zone type, which this does not ask for, so it is not used here, and on 2027 the zone is made by hand in Revit. **A SPACE CAN BELONG TO ONLY ONE ZONE, AND REVIT MOVES IT WITHOUT ASKING.** A space already in another zone silently LEAVES that zone when added here. That is reported per space, because the damage is to a zone nobody was looking at. **THE ZONE AND ITS SPACES MUST SHARE A PHASE.** A mismatch is the usual reason a space is rejected, and it reads as the space being wrong rather than the phase. **A NEW ZONE REPORTS ZERO AREA, AND THAT NUMBER MUST NOT BE PASSED ON.** Revit computes it later. The space inside already knows its own area while the zone still says nothing - so the read-back here reports what was ADDED, never the zone's area, and anything wanting the area must ask again in a later call. ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
+Creates an HVAC Zone on a level and adds existing MEP Spaces to it - the grouping layer above Spaces that the load and airflow work depends on. **ON REVIT 2027 IT NEEDS `zoneType`,** a zone type the project already has. Both the zone-creation call the older releases use and `Zone.AddSpaces` are gone from 2027's own assembly - checked there, not assumed; its own call makes a zone of a type and a set of spaces. Left out, or a name the project has not got, nothing is made and the types there are named. No type is ever made or picked here. **A SPACE CAN BELONG TO ONLY ONE ZONE, AND REVIT MOVES IT WITHOUT ASKING.** A space already in another zone silently LEAVES that zone when added here. That is reported per space, because the damage is to a zone nobody was looking at. **THE ZONE AND ITS SPACES MUST SHARE A PHASE.** A mismatch is the usual reason a space is rejected, and it reads as the space being wrong rather than the phase. **A NEW ZONE REPORTS ZERO AREA, AND THAT NUMBER MUST NOT BE PASSED ON.** Revit computes it later. The space inside already knows its own area while the zone still says nothing - so the read-back here reports what was ADDED, never the zone's area, and anything wanting the area must ask again in a later call. ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
 
 | | |
 |---|---|
 | **Kind** | Changes the model (`MODIFY`) |
 | **Reached by** | asking in a Claude chat |
 | **Works on** | what is selected in Revit: elements |
-| **You say** | **zone name** - text<br>**level** - a level, by name - resolved BY NAME in Revit; a name matching twice is refused<br>**phase** - by name, as Revit writes it |
+| **You say** | **zone name** - text<br>**level** - a level, by name - resolved BY NAME in Revit; a name matching twice is refused<br>**phase** - by name, as Revit writes it<br>**zone type** - text; optional |
 | **You get** | zone, added, moved from another zone, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | none |
@@ -756,7 +756,7 @@ Creates an HVAC Zone on a level and adds existing MEP Spaces to it - the groupin
 2. Select what it works on in Revit (elements) - or name it in the same request, and Heron finds it first.
 3. Turn **Changes** on in Heron's **Settings** (Heron tab).
 4. In a Claude chat, ask in your own words, for example *"create an HVAC zone for these spaces"*. Say the values under **You say** in the same sentence.
-5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"group these spaces into a zone"* · *"make the zones for this floor"*
 
@@ -785,7 +785,7 @@ Draws duct placeholders or pipe placeholders - Revit's single-line rough-in - be
 1. Open the model in Revit and connect Heron: press **Heron** on the Heron tab, so its heron turns orange.
 2. Turn **Changes** on in Heron's **Settings** (Heron tab).
 3. In a Claude chat, ask in your own words, for example *"draw a duct placeholder from here to here"*. Say the values under **You say** in the same sentence.
-4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"rough in the pipe route as placeholders"*
 
@@ -814,7 +814,7 @@ Draws straight duct OR straight pipe - one run from here to there, or every main
 1. Open the model in Revit and connect Heron: press **Heron** on the Heron tab, so its heron turns orange.
 2. Turn **Changes** on in Heron's **Settings** (Heron tab).
 3. In a Claude chat, ask in your own words, for example *"draw all the ducts"*. Say the values under **You say** in the same sentence.
-4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"draw every duct run at once"* · *"draw the mains and the branches"*
 
@@ -845,7 +845,7 @@ Creates one mechanical duct system, one piping system or one electrical circuit 
 2. Select what it works on in Revit (elements) - or name it in the same request, and Heron finds it first.
 3. Turn **Changes** on in Heron's **Settings** (Heron tab).
 4. In a Claude chat, ask in your own words, for example *"make a duct system from these diffusers and the fan coil unit"*. Say the values under **You say** in the same sentence.
-5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"create a duct system for this equipment"* · *"create a piping system for this pump and the fixtures"*
 
@@ -874,7 +874,7 @@ Makes a new duct or pipe SYSTEM type - Supply Air, Chilled Water Return, Sanitar
 1. Open the model in Revit and connect Heron: press **Heron** on the Heron tab, so its heron turns orange.
 2. Turn **Changes** on in Heron's **Settings** (Heron tab).
 3. In a Claude chat, ask in your own words, for example *"make a duct system type"*. Say the values under **You say** in the same sentence.
-4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"I need a new system for the chilled water return"* · *"set up the system types for this project"*
 
@@ -884,7 +884,7 @@ Other ways to ask: *"I need a new system for the chilled water return"* · *"set
 
 **Usable in a chat.** Proved on a real model on 2026-10-18 (Revit 2020).
 
-**What it does:** create a new panel schedule view for each distribution board that has none yet.
+**What it does:** create a new panel schedule view for these distribution boards, one for a board that has none yet.
 
 Creates the panel schedule VIEW for each distribution board handed in - the view Revit makes with Create Panel Schedules, which goes on a sheet. Until this fragment the library could READ the circuits (REPORT_PANEL_CIRCUITS) and make nothing a drawing could carry. **ONE SCHEDULE PER BOARD, SO ONE ALREADY THERE IS REPORTED, NOT DUPLICATED.** Every existing schedule view is read first and matched to its board; a board that has one is reported with that view and skipped. **THE TEMPLATE IS GIVEN, OR REVIT CHOOSES.** With `templateName` empty, Revit uses the default template for the board's configuration - branch, switchboard or data. A template that does not exist is refused before anything is made; a template of the wrong configuration is Revit's refusal, caught and reported for that board alone. **ONLY ELECTRICAL EQUIPMENT IS SCHEDULED.** Anything else handed in is listed and skipped, so a selection with a light fitting in it still schedules the boards. ASSUMES AN OPEN TRANSACTION (Golden Rule 16). One operation is one undo entry, and the caller owns it.
 
@@ -905,7 +905,7 @@ Creates the panel schedule VIEW for each distribution board handed in - the view
 2. Select what it works on in Revit (elements) - or name it in the same request, and Heron finds it first.
 3. Turn **Changes** on in Heron's **Settings** (Heron tab).
 4. In a Claude chat, ask in your own words, for example *"make the panel schedules for these panels"*. Say the values under **You say** in the same sentence.
-5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"create a panel schedule for this distribution board"* · *"generate panel schedule views"*
 
@@ -936,7 +936,7 @@ Revit's Parallel Pipes and Parallel Conduits: makes `count` copies of one connec
 2. Select what it works on in Revit (elements) - or name it in the same request, and Heron finds it first.
 3. Turn **Changes** on in Heron's **Settings** (Heron tab).
 4. In a Claude chat, ask in your own words, for example *"add 3 parallel pipes to this run at 150 mm spacing"*. Say the values under **You say** in the same sentence.
-5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"copy this conduit run 4 times side by side at 50 mm"* · *"run two parallel pipes above this one at 200 mm"*
 
@@ -965,7 +965,7 @@ Makes a new pipe segment - the thing that carries a pipe's MATERIAL and its SIZE
 1. Open the model in Revit and connect Heron: press **Heron** on the Heron tab, so its heron turns orange.
 2. Turn **Changes** on in Heron's **Settings** (Heron tab).
 3. In a Claude chat, ask in your own words, for example *"make a new pipe segment"*. Say the values under **You say** in the same sentence.
-4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"create a copper segment for refrigerant"* · *"copy this segment and rename the sizes"*
 
@@ -996,7 +996,7 @@ Draws electrical wires in a floor plan or reflected ceiling plan between sockets
 2. Select what it works on in Revit (elements) - or name it in the same request, and Heron finds it first.
 3. Turn **Changes** on in Heron's **Settings** (Heron tab).
 4. In a Claude chat, ask in your own words, for example *"draw wires between these sockets"*. Say the values under **You say** in the same sentence.
-5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"wire these lights together in this plan"* · *"draw a wire from this socket to the next one"*
 
@@ -1027,7 +1027,7 @@ Breaks the physical connections BETWEEN the elements handed to it. Nothing is de
 2. Select what it works on in Revit (elements) - or name it in the same request, and Heron finds it first.
 3. Turn **Changes** on in Heron's **Settings** (Heron tab).
 4. In a Claude chat, ask in your own words, for example *"disconnect these two elements"*. Say the values under **You say** in the same sentence.
-5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"break the connection between them"* · *"unhook this fitting from the duct"*
 
@@ -1058,7 +1058,7 @@ Turns the duct and pipe linework of a linked or imported CAD background into rea
 2. Select what it works on in Revit (imports) - or name it in the same request, and Heron finds it first.
 3. Turn **Changes** on in Heron's **Settings** (Heron tab).
 4. In a Claude chat, ask in your own words, for example *"CAD lines to ducts and pipes"*. Say the values under **You say** in the same sentence.
-5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"read the CAD layer, ask size and type, draw the run"* · *"MEP from a CAD drawing"*
 
@@ -1087,7 +1087,7 @@ Makes a new drafting view and draws one duct or pipe system on it in single line
 1. Open the model in Revit and connect Heron: press **Heron** on the Heron tab, so its heron turns orange.
 2. Turn **Changes** on in Heron's **Settings** (Heron tab).
 3. In a Claude chat, ask in your own words, for example *"draw a schematic of supply air system SA-01"*. Say the values under **You say** in the same sentence.
-4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"draw a schematic of the system of the selected element"* · *"3D to 2D schematic"*
 
@@ -1116,7 +1116,7 @@ Adds sizes to, or removes sizes from, one size list the project offers - the rou
 1. Open the model in Revit and connect Heron: press **Heron** on the Heron tab, so its heron turns orange.
 2. Turn **Changes** on in Heron's **Settings** (Heron tab).
 3. In a Claude chat, ask in your own words, for example *"add 315 mm to the round duct sizes"*. Say the values under **You say** in the same sentence.
-4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"add DN 65 to the steel pipe segment"* · *"remove 125 mm from the duct sizes"*
 
@@ -1147,7 +1147,7 @@ Edits the membership of an existing duct or piping system, as Revit's Add to Sys
 2. Select what it works on in Revit (elements) - or name it in the same request, and Heron finds it first.
 3. Turn **Changes** on in Heron's **Settings** (Heron tab).
 4. In a Claude chat, ask in your own words, for example *"add these diffusers to Supply Air 2"*. Say the values under **You say** in the same sentence.
-5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"take this terminal out of the system"* · *"add these sprinklers to the FP system"*
 
@@ -1176,7 +1176,7 @@ Edits the slots of one panel's schedule: assigns spares or spaces to the slot nu
 1. Open the model in Revit and connect Heron: press **Heron** on the Heron tab, so its heron turns orange.
 2. Turn **Changes** on in Heron's **Settings** (Heron tab).
 3. In a Claude chat, ask in your own words, for example *"add a spare to panel LP-1"*. Say the values under **You say** in the same sentence.
-4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"fill the empty slots of this panel schedule with spares"* · *"assign a space to slot 12 on the panel schedule"*
 
@@ -1237,7 +1237,7 @@ Finds every point where two, three or four open duct or pipe ends meet among the
 2. Select what it works on in Revit (elements) - or name it in the same request, and Heron finds it first.
 3. Turn **Changes** on in Heron's **Settings** (Heron tab).
 4. In a Claude chat, ask in your own words, for example *"fit all the joints"*. Say the values under **You say** in the same sentence.
-5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"put the fittings in"* · *"add the elbows and tees"*
 
@@ -1415,7 +1415,7 @@ Takes one straight duct or pipe and moves the stretch between two distances alon
 1. Open the model in Revit and connect Heron: press **Heron** on the Heron tab, so its heron turns orange.
 2. Turn **Changes** on in Heron's **Settings** (Heron tab).
 3. In a Claude chat, ask in your own words, for example *"jump this pipe over the beam"*. Say the values under **You say** in the same sentence.
-4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"drop the duct under the beam between these two points"* · *"offset this pipe up 300 between 2000 and 3500"*
 
@@ -1445,7 +1445,7 @@ Runs Revit's Optimize Lengths on the fabrication parts handed in - the straights
 2. Select what it works on in Revit (elements) - or name it in the same request, and Heron finds it first.
 3. Turn **Changes** on in Heron's **Settings** (Heron tab).
 4. In a Claude chat, ask in your own words, for example *"optimise the lengths of these fabrication parts"*.
-5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 <a id="place-accessory-on-run"></a>
 
@@ -1474,7 +1474,7 @@ Inserts an accessory - a volume damper, a fire damper, a valve, a strainer - INT
 2. Select what it works on in Revit (elements) - or name it in the same request, and Heron finds it first.
 3. Turn **Changes** on in Heron's **Settings** (Heron tab).
 4. In a Claude chat, ask in your own words, for example *"put a damper in this duct"*. Say the values under **You say** in the same sentence.
-5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"add a valve to the pipe"* · *"insert a fire damper into the run"*
 
@@ -1503,7 +1503,7 @@ Places one fabrication part from the button named on the loaded fabrication serv
 1. Open the model in Revit and connect Heron: press **Heron** on the Heron tab, so its heron turns orange.
 2. Turn **Changes** on in Heron's **Settings** (Heron tab).
 3. In a Claude chat, ask in your own words, for example *"place a fabrication straight from the Low Pressure service, button Straight, at this point on Level 1"*. Say the values under **You say** in the same sentence.
-4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"add a fabrication elbow from the Copper Plumbing service"*
 
@@ -1591,7 +1591,7 @@ Removes the insulation from the selected ducts, pipes, fittings, accessories and
 2. Select what it works on in Revit (elements) - or name it in the same request, and Heron finds it first.
 3. Turn **Changes** on in Heron's **Settings** (Heron tab).
 4. In a Claude chat, ask in your own words, for example *"remove the insulation from these ducts"*.
-5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"take the insulation off these pipes and fittings"* · *"strip lagging from this run"*
 
@@ -1968,7 +1968,7 @@ Other ways to ask: *"list the pipe segments"* · *"which copper can I use"*
 
 **What it does:** which fitting this pipe or duct type will insert, and at which sizes.
 
-**VERSION 3 (row 5b-2273):** with nothing selected it reads every pipe type and duct type in the model, and says so. **VERSION 2 (2026-12-11, issue #1995, row 5b-2237).** So that every change SET_ROUTING_PREFERENCE version 3 makes can be read back: each rule is numbered as that card's `ruleIndex` counts (0 is the top row); a rule with several size windows shows them all, where version 1 showed only the last; the type's Preferred Junction Type (Tee or Tap) is read; a gap between two rules' ranges is named, as the range outside them was; and MechanicalJoints is called Flange, as the Routing Preferences dialog calls it (row 5b-2237, issue #1994). It opens no transaction. Reads the routing preferences table off a pipe or duct TYPE - which elbow, tee, cross, transition, union and cap Revit will insert, and at which sizes. The answer to *"why did it put THAT fitting in"*. It changes nothing. IT EXISTS BECAUSE THE QUESTION WAS BEING ANSWERED BY `CREATE_MEP_SYSTEM_TYPE`. Measured before this batch, both *"report the routing preferences of this pipe type"* and *"which fittings does this pipe type use"* resolved there - a fragment that CREATES a system type, for a question about an existing one. **THE THING THAT MAKES A TYPE FAIL SILENTLY: A SIZE OUTSIDE EVERY RULE'S RANGE GETS NO FITTING AT ALL.** Each rule carries a minimum and maximum size. Draw at a size outside every window in a group and Revit inserts nothing - the run just stays unconnected at that junction, **with no error and no warning.** That gap is what this fragment is really for, so the covered size range per group is reported explicitly rather than left to be worked out from a table of numbers. **A RULE POINTING AT AN UNLOADED FAMILY LOOKS LIKE A BUG AND IS NOT.** The rule is fine; the family is gone from the project. Same visible symptom as an empty group - no fitting appears - and a completely different fix, so the two are reported separately. **AN EMPTY GROUP IS A REAL ANSWER.** A type with no cap rule cannot cap a run. Reporting only the groups that have rules hides exactly the group somebody is asking about when a run will not close. Routing preferences are invisible until something goes wrong, and then they are the whole explanation. Checking one before drawing with a type you did not build costs nothing; finding out afterwards costs a redraw.
+Reads the routing preferences of a pipe or duct type: which elbow, tee, tap, cross, transition, union, flange and cap Revit will insert, and at which sizes. It is the answer to "why did it put that elbow in". Every group of the Routing Preferences dialog is shown in the dialog's own order, an empty one too: each rule with its number, its part and its size ranges, the sizes the group covers and any gap between them, and the type's Preferred Junction Type. A size outside every rule's range gets nothing at all in Revit, with no error and no warning, and that gap is what this finds; a rule whose family is no longer loaded looks the same on screen and has a different repair, so it is named apart. With nothing selected it reads every pipe type and duct type in the model, and says so. It changes nothing.
 
 | | |
 |---|---|
@@ -2100,7 +2100,7 @@ Reshapes a flex duct or flex pipe that is already in the model, in place, as dra
 2. Select what it works on in Revit (elements) - or name it in the same request, and Heron finds it first.
 3. Turn **Changes** on in Heron's **Settings** (Heron tab).
 4. In a Claude chat, ask in your own words, for example *"reshape this flex duct"*. Say the values under **You say** in the same sentence.
-5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"make this flex flow in a smooth S"* · *"smooth this flex duct between its two ends"*
 
@@ -2129,7 +2129,7 @@ Runs Revit's Analyze > Heating and Cooling Loads on the model in front with its 
 1. Open the model in Revit and connect Heron: press **Heron** on the Heron tab, so its heron turns orange.
 2. Turn **Changes** on in Heron's **Settings** (Heron tab).
 3. In a Claude chat, ask in your own words, for example *"run the heating and cooling loads"*. Say the values under **You say** in the same sentence.
-4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"calculate the HVAC loads for this model"* · *"run the loads analysis and show the cooling load per space"*
 
@@ -2158,7 +2158,7 @@ Revit's Analyze > Systems Analysis, started from the API. A systems analysis rep
 1. Open the model in Revit and connect Heron: press **Heron** on the Heron tab, so its heron turns orange.
 2. Turn **Changes** on in Heron's **Settings** (Heron tab).
 3. In a Claude chat, ask in your own words, for example *"run systems analysis"*. Say the values under **You say** in the same sentence.
-4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 <a id="select-by-connection-status"></a>
 
@@ -2298,10 +2298,10 @@ Sets the design flow on each air terminal handed in, from a file - the element i
 1. Open the model in Revit and connect Heron: press **Heron** on the Heron tab, so its heron turns orange.
 2. Select what it works on in Revit (elements) - or name it in the same request, and Heron finds it first.
 3. Turn **Changes** on in Heron's **Settings** (Heron tab).
-4. In a Claude chat, ask in your own words, for example *"set the flow on these air terminals"*. Say the values under **You say** in the same sentence.
-5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+4. In a Claude chat, ask in your own words, for example *"set the flow on these terminals"*. Say the values under **You say** in the same sentence.
+5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
-Other ways to ask: *"update the air terminal flow"* · *"put the design airflow on each diffuser from this file"*
+Other ways to ask: *"update the terminal flow"* · *"put the design airflow on each diffuser from this file"*
 
 <a id="set-circuit-naming-scheme"></a>
 
@@ -2328,7 +2328,7 @@ Makes a new circuit naming scheme from circuit parameters - panel, circuit numbe
 1. Open the model in Revit and connect Heron: press **Heron** on the Heron tab, so its heron turns orange.
 2. Turn **Changes** on in Heron's **Settings** (Heron tab).
 3. In a Claude chat, ask in your own words, for example *"make a circuit naming scheme Panel-Circuit with a dash"*. Say the values under **You say** in the same sentence.
-4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"use the Panel-Circuit naming for this project"*
 
@@ -2359,7 +2359,7 @@ Adds internal lining to the selected ducts, duct fittings and duct accessories a
 2. Select what it works on in Revit (elements) - or name it in the same request, and Heron finds it first.
 3. Turn **Changes** on in Heron's **Settings** (Heron tab).
 4. In a Claude chat, ask in your own words, for example *"add 25 mm lining to these ducts"*. Say the values under **You say** in the same sentence.
-5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"line this supply duct and its fittings"* · *"remove the lining from this duct"*
 
@@ -2388,7 +2388,7 @@ Changes Analyze > Energy Settings for the whole model: the building type, ground
 1. Open the model in Revit and connect Heron: press **Heron** on the Heron tab, so its heron turns orange.
 2. Turn **Changes and Admin** on in Heron's **Settings** (Heron tab).
 3. In a Claude chat, ask in your own words, for example *"set the energy settings building type"*. Say the values under **You say** in the same sentence.
-4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"set the ground plane in the energy settings"*
 
@@ -2417,7 +2417,7 @@ Changes the project-wide Mechanical Settings dialog on its Duct Settings and Pip
 1. Open the model in Revit and connect Heron: press **Heron** on the Heron tab, so its heron turns orange.
 2. Turn **Changes and Admin** on in Heron's **Settings** (Heron tab).
 3. In a Claude chat, ask in your own words, for example *"set the connector separator"*. Say the values under **You say** in the same sentence.
-4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"set the air density and viscosity"*
 
@@ -2448,7 +2448,7 @@ Adds insulation to ducts and pipes - and, from version 2, their fittings, access
 2. Select what it works on in Revit (elements) - or name it in the same request, and Heron finds it first.
 3. Turn **Changes** on in Heron's **Settings** (Heron tab).
 4. In a Claude chat, ask in your own words, for example *"insulate these"*. Say the values under **You say** in the same sentence.
-5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"insulate these ducts"* · *"add insulation"*
 
@@ -2479,7 +2479,7 @@ Sets the horizontal and vertical justification that positions a duct or pipe wit
 2. Select what it works on in Revit (elements) - or name it in the same request, and Heron finds it first.
 3. Turn **Changes** on in Heron's **Settings** (Heron tab).
 4. In a Claude chat, ask in your own words, for example *"line these runs up on their tops"*. Say the values under **You say** in the same sentence.
-5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"keep the top flat through the reducer"* · *"set the justification on these ducts"*
 
@@ -2510,7 +2510,7 @@ Sets duct or pipe size - width and height for rectangular, diameter for round - 
 2. Select what it works on in Revit (elements) - or name it in the same request, and Heron finds it first.
 3. Turn **Changes** on in Heron's **Settings** (Heron tab).
 4. In a Claude chat, ask in your own words, for example *"change these ducts to 400 by 250"*. Say the values under **You say** in the same sentence.
-5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"make the pipe 100 diameter"* · *"resize the duct"*
 
@@ -2541,7 +2541,7 @@ Puts a required fall onto pipe or duct runs - holds one end still and lifts or d
 2. Select what it works on in Revit (elements) - or name it in the same request, and Heron finds it first.
 3. Turn **Changes** on in Heron's **Settings** (Heron tab).
 4. In a Claude chat, ask in your own words, for example *"give it a fall of 1 in 100"*. Say the values under **You say** in the same sentence.
-5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"slope these drains"* · *"set the slope on these pipes"*
 
@@ -2572,7 +2572,7 @@ Moves existing ducts, pipes, flex ducts, flex pipes or whole systems onto anothe
 2. Select what it works on in Revit (elements) - or name it in the same request, and Heron finds it first.
 3. Turn **Changes** on in Heron's **Settings** (Heron tab).
 4. In a Claude chat, ask in your own words, for example *"change these ducts to return air"*. Say the values under **You say** in the same sentence.
-5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"set the system type of these pipes to domestic hot water"* · *"this pipe should be hot water"*
 
@@ -2603,7 +2603,7 @@ Makes a new panel schedule template as a copy of one the model already has, unde
 2. Select what it works on in Revit (elements) - or name it in the same request, and Heron finds it first.
 3. Turn **Changes** on in Heron's **Settings** (Heron tab).
 4. In a Claude chat, ask in your own words, for example *"make a new panel schedule template from Branch Panel called DB Standard"*. Say the values under **You say** in the same sentence.
-5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"set panel DB-1 to use the DB Standard template"*
 
@@ -2615,7 +2615,7 @@ Other ways to ask: *"set panel DB-1 to use the DB Standard template"*
 
 **What it does:** edit a pipe or duct type's routing preferences - add, remove, move, point or resize a rule, or set the preferred junction type.
 
-Points one routing preference rule at a different part - the segment a pipe type is made of, or the elbow, tee, tap, cross, transition, union, joint or cap it inserts - or sets the type's preferred junction type, tees or taps. The write twin of REPORT_ROUTING_PREFERENCES, which could say what a type would place but never change it. **A PIPE TYPE'S MATERIAL IS NOT A PARAMETER ON THE TYPE**, and that is the job this exists for. `Material` is absent from a PipeType - measured on Project1, 2026-09-15 - because the material comes from the SEGMENT the Segments rule points at. "Make this type copper" is therefore this fragment with partName=the copper segment, and is reachable no other way. **THERE IS NO SetRule ON ANY RELEASE, AND MEPPartId IS READ-ONLY.** Changing which part a rule points at is RemoveRule then AddRule at the same index, so the rule is REBUILT rather than edited - and whatever is not copied across is silently gone. **THE SIZE WINDOW IS WHAT GETS LOST, AND LOSING IT IS WORSE THAN IT SOUNDS.** A rule carries its criteria separately from its part, so a rebuilt rule with no criterion covers every size. Where the old rule covered 15 to 50 mm that is not a smaller mistake than naming the wrong segment: a size outside every rule's range gets NO fitting at all, with no error and no warning - which is the exact gap REPORT_ROUTING_PREFERENCES was written to find. Every criterion is read off the old rule before it is removed and put back on the new one, and the count carried across is reported. **READ BACK, NEVER TRUST THE CALL.** AddRule returns nothing, and whether it throws when the part is wrong for the group is not measured, so the part id and the number of rules are read again afterwards and compared. That comparison is what separates a change from a clean return - the argument MOVE_ELEMENTS makes about a group member, applied to a rule. **A PART NAMED BUT NOT FOUND RETURNS THE NEAR MISSES.** "Copper" and "Copper - K" are different segments, and picking one for the caller is a confident wrong answer wearing a right one's clothes. FILTER_ELEMENTS_BY_CATEGORY refuses that guess for a category; this refuses it for a part. **EDITING A TYPE CHANGES EVERY ELEMENT OF THAT TYPE**, not only the ones handed in. Two pipes of one type are ONE type. That is Revit working correctly and it still surprises people, so types touched are counted separately from the elements given. **VERSION 3: ADD A RULE, AND SET A RULE'S SIZE RANGE** (rows 5b-2227 and 5b-2228). `mode` chooses the job. **swap** (or nothing) is the job above. **add** puts a NEW rule for `partName` at position `ruleIndex` - 0 is the top, the number of rules puts it below the last - covering `minSize` to `maxSize`; an empty group, such as an empty Flange row, takes one. **size** keeps a rule's part and gives it a new range; a side left empty keeps what the rule has, so "maximum 300" on a 6 - 200 mm segment rule gives 6 - 300 mm. A swap may take sizes too, and without them carries the old range as before. Sizes are millimetres - 65, 65 mm, DN65 - or the word All, Revit's own range end; All on one side with the other empty is the whole range. **A NEW RULE'S RANGE IS NEVER GUESSED.** Add needs both sizes, or All - the same failure as a rebuilt rule that lost its window, the other way round. A minimum above its maximum is refused. **TWO RULES FOR ONE SIZE ARE REFUSED UNLESS ASKED FOR.** Revit takes the upper of two rules that cover a size, so an overlap is sometimes meant - a narrow rule above an All rule - and is then asked for with `allowOverlap`. Both ends count as inside a range here, so 15 - 50 beside 50 - 65 is an overlap. So threaded 15 - 50 above grooved is done in two steps: the grooved rule set to 65 - 300 first, then the threaded rule added at position 0. **THE GROUP IS CALLED WHAT THE MODELLER SEES.** Revit's Routing Preferences dialog calls the API's MechanicalJoints group Flange; either name is taken, and every answer says Flange. **THE REST OF THE DIALOG** (version 3, issue #1995). **remove** takes rule `ruleIndex` out of its group; the last Segments rule is refused - a type with no segment cannot be drawn - and a fitting group left empty is said. **move** takes rule `ruleIndex` to position `toIndex`, its part and sizes carried, as the dialog's up and down arrows do; order matters because Revit takes the upper of two rules that cover a size. **junction** sets the type's Preferred Junction Type to Tee or Tap (`junctionType`) - not a rule, so no group or rule is named. A part or a size given to remove, move or junction is refused, not ignored. `ruleIndex` is optional only because junction names no rule: every rule job refuses a call without it. REPORT_ROUTING_PREFERENCES version 2 numbers every rule as `ruleIndex` counts, so a change can be read back. ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16), so changing several types is one undo entry.
+Edits the Routing Preferences of a pipe or duct type. It points one rule at a different part - the segment a pipe type is made of, or the elbow, tee, tap, cross, transition, union, joint or cap it inserts; it adds a rule for a size range, sets a rule's sizes, removes a rule or moves it up or down; or it sets the type to use taps, not tees, at a branch, or tees instead of taps. A pipe type's material comes from its segment, so "make this type copper" is this, with the copper segment named. A rule's size range is carried across when its part changes, because a size outside every rule's range gets no fitting at all, with no error and no warning. A part that is not found is refused with the near misses, never guessed; two rules for one size are refused unless asked for; the last segment rule is never removed. A type edited is edited for every element of that type, not only the ones selected. Every change is read back, and one Revit refused is put back and named.
 
 | | |
 |---|---|
@@ -2634,7 +2634,7 @@ Points one routing preference rule at a different part - the segment a pipe type
 2. Select what it works on in Revit (elements) - or name it in the same request, and Heron finds it first.
 3. Turn **Changes** on in Heron's **Settings** (Heron tab).
 4. In a Claude chat, ask in your own words, for example *"make this pipe type copper"*. Say the values under **You say** in the same sentence.
-5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"change the segment this type uses"* · *"point this type at a different segment"*
 
@@ -2665,7 +2665,7 @@ Breaks a duct or a pipe into two at a distance measured from the start of the ru
 2. Select what it works on in Revit (elements) - or name it in the same request, and Heron finds it first.
 3. Turn **Changes** on in Heron's **Settings** (Heron tab).
 4. In a Claude chat, ask in your own words, for example *"split this duct"*. Say the values under **You say** in the same sentence.
-5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"cut the pipe here"* · *"break this duct in two"*
 

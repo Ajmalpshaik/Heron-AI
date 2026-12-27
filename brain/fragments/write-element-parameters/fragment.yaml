@@ -583,7 +583,9 @@ utterances:
   - set the location line to finish face interior
   - set the wall function to exterior
   - set the room style key to Office Type A on these rooms
-  - change the wall location line to core face exterior or core centerline
+  # SPLIT 2026-12-27, row 5b-2188: one line held two choices, "core face
+  # exterior or core centerline"; each request names one.
+  - change the wall location line to core face exterior
   - set the function of the selected walls to interior, exterior, foundation, retaining or soffit
   - change the structural usage of these walls to non-bearing
   - set the key value of these rooms to a row of the key schedule
@@ -601,3 +603,10 @@ utterances:
   # 5,815 sentences. Location-line lines were tried again and dropped: each
   # moved "what is the location line of the selected walls" to this write.
   - set the wall function of these walls to foundation
+  # ADDED 2026-12-27, row 5b-2188 (issue #956): a room key or a wall's Location
+  # Line changed in the row's own words still reached REPORT_DOOR_ROOM_LINKS,
+  # CREATE_FROM_ROOM_BOUNDARIES or REPORT_COMPOUND_STRUCTURE. The questions
+  # beside them stay on READ_ELEMENT_PARAMETERS, whose words grew the same day.
+  - change the location line of this wall
+  - change the room key of these rooms
+  - change the wall location line to a finish face

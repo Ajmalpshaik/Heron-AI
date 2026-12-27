@@ -225,10 +225,14 @@ def sweep(named=None, timeout=None, root=None, python=None, jobs=1):
                        "nothing failing, which is indistinguishable from "
                        "everything passing and means the opposite." % where}
 
-    missing = [os.path.basename(p) for p in found if not os.path.isfile(p)]
+    missing = [os.path.basename(p) for p in found
+               if not (os.path.isfile(p)
+                       and os.path.basename(p).startswith("test_")
+                       and p.endswith(".py"))]
     if missing:
         return {"passed": False, "refused": "NOT_A_SUITE",
-                "why": "%s does not exist. A named suite that is not there "
+                "why": "%s is not a suite here: there is no such "
+                       "tests/test_*.py. A named suite that is not there "
                        "was not run, and a sweep that quietly dropped it "
                        "would report a pass for work nobody did."
                        % ", ".join(missing)}
@@ -319,31 +323,65 @@ def sweep(named=None, timeout=None, root=None, python=None, jobs=1):
     return result
 
 
-def main(argv):
-    named, timeout, jobs, rest = None, None, 1, list(argv[1:])
-    if "--suites" in rest:
-        at = rest.index("--suites")
-        named = [a for a in rest[at + 1:] if not a.startswith("--")]
-        rest = rest[:at] + rest[at + 1 + len(named):]
-    if "--timeout" in rest:
-        at = rest.index("--timeout")
-        try:
-            timeout = int(rest[at + 1])
-        except (IndexError, ValueError):
-            sys.stdout.write("--timeout wants a whole number of seconds.\n")
-            return 2
-    if "--jobs" in rest:
-        at = rest.index("--jobs")
-        try:
-            jobs = int(rest[at + 1])
-        except (IndexError, ValueError):
-            sys.stdout.write("--jobs wants a whole number of suites.\n")
-            return 2
+USAGE = """\
+python brain/heron_unit_test.py                  every tests/test_*.py
 
-    out = sweep(named=named, timeout=timeout, jobs=jobs)
+  --suites NAME ...   only these, such as test_ci_gates.py
+  --timeout SECONDS   the bound for one suite
+  --jobs N            N suites at a time
+  --json              the whole result, for a caller
+  --help              this, and nothing is run
+
+Exit 0: nothing failed. 1: a suite failed or was stopped. 2: nothing was run.
+"""
+
+
+def options(words):
+    """
+    ({named, timeout, jobs, json, help}, None) - or (None, why).
+
+    EVERY WORD IS KNOWN, OR NOTHING RUNS (row 5b-2396). A word this did not know
+    was passed over in silence, and with nothing named it swept every suite: so
+    `--help` did, and `--suite`, one letter short, on a PC with a Revit open.
+    """
+    said = {"named": None, "timeout": None, "jobs": 1, "json": False, "help": False}
+    rest = list(words)
+    while rest:
+        word = rest.pop(0)
+        if word in ("--help", "-h"):
+            said["help"] = True
+        elif word == "--json":
+            said["json"] = True
+        elif word == "--suites":
+            said["named"] = said["named"] or []
+            while rest and not rest[0].startswith("-"):
+                said["named"].append(rest.pop(0))
+            if not said["named"]:
+                return None, "--suites names no suite."
+        elif word in ("--timeout", "--jobs"):
+            try:
+                said[word[2:]] = int(rest.pop(0))
+            except (IndexError, ValueError):
+                return None, "%s wants a whole number of %s." % (
+                    word, "seconds" if word == "--timeout" else "suites")
+        else:
+            return None, ("%s is not an option of this. Name suites after --suites." % word)
+    return said, None
+
+
+def main(argv):
+    said, wrong = options(argv[1:])
+    if wrong is not None:
+        sys.stdout.write("REFUSED  %s Nothing was run.\n\n%s" % (wrong, USAGE))
+        return 2
+    if said["help"]:
+        sys.stdout.write(USAGE)
+        return 0
+
+    out = sweep(named=said["named"], timeout=said["timeout"], jobs=said["jobs"])
     refused_early = out.get("refused") in BEFORE_ANYTHING_RAN
 
-    if "--json" in rest:
+    if said["json"]:
         # THE WHOLE RESULT, NOT A SUMMARY OF IT. The printed report below is
         # written for a person and drops the two things a caller needs most:
         # which suites are WAITING as against FAILED, and the last line each

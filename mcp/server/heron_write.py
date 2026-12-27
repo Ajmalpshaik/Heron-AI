@@ -376,6 +376,7 @@ class DocumentPin(object):
         # EVERY identity field of the pinned document, not just the winning
         # one. See check() for why keeping only the winner was the bug.
         self._seen = {}
+        self._no_file = False
 
     @property
     def key(self):
@@ -444,6 +445,7 @@ class DocumentPin(object):
         self._key = None
         self._title = None
         self._seen = {}
+        self._no_file = False
 
     @staticmethod
     def key_of(reply):
@@ -484,7 +486,8 @@ class DocumentPin(object):
         `key_of` collapses these to one string and throws the rest away, which
         is right for naming a thing and wrong for comparing two of them - see
         check(). A field sent as JSON null (Json.Str writes `"documentPath":
-        null` for an unsaved model) counts as not sent. The shared
+        null` for an unsaved model) names nothing, so it is absent here; that it
+        WAS sent is read by _has_no_file. The shared
         `projectKey` is collected too, and never compared (_ALSO_KEPT).
         """
         if not reply:
@@ -509,6 +512,45 @@ class DocumentPin(object):
             if field in self._seen and field in seen:
                 return field
         return None
+
+    def _has_no_file(self, reply, field):
+        """
+        Is this the pinned FILE's title on a model that has no file?
+
+        AN EMPTY PATH THAT WAS SENT IS AN ANSWER. The add-in sends
+        `documentPath` in every reply that names the model, null for one never
+        saved or detached, and leaves the field out when Revit would not give
+        the path. A model saved to a file does not lose it while it is open, so
+        a chat pinned to a file and a reply that says "no file" are about two
+        models, whatever title they share. Before Revit 2024, and for every
+        family, the title was all that was compared, and they passed as one.
+
+        ASKED ONLY WHERE THE TITLE WOULD DECIDE (`field`): the model's own id,
+        where both sides have it, still does. ONE WAY ONLY: a chat pinned to a
+        model with no file is not refused when that model is saved. And a reply
+        with no such field - an add-in older than it - has not answered.
+        """
+        return (field == "document" and bool(self._seen.get("documentPath"))
+                and self._says_no_file(reply))
+
+    @staticmethod
+    def _says_no_file(reply):
+        """Did this reply say that its model has no file? Not when it left the field out."""
+        return "documentPath" in reply and not reply["documentPath"]
+
+    @staticmethod
+    def _same(field, held, seen):
+        """
+        Do two values of one identity field name the same thing?
+
+        A PATH IS COMPARED WITHOUT ITS CAPITALS, as Windows does and as the
+        add-in does when it looks for the pinned file (RevitFragment.Run). A
+        file closed and opened again through a path typed another way is the
+        same file; two files in two folders still differ.
+        """
+        if field == "documentPath":
+            return held.lower() == seen.lower()
+        return held == seen
 
     def check(self, reply, did=None, unsent=None):
         """
@@ -562,6 +604,7 @@ class DocumentPin(object):
 
         if self._key is None:
             self._seen = dict(seen)
+            self._no_file = self._says_no_file(reply)
             self._key = self.key_of(reply)
             self._title = title
             return None
@@ -583,7 +626,8 @@ class DocumentPin(object):
             # a refusal nobody could act on is worse than none.
             return None
 
-        if field is not None and not other_id and self._seen[field] == seen[field]:
+        if field is not None and not other_id and not self._has_no_file(reply, field) \
+                and self._same(field, self._seen[field], seen[field]):
             self._title = title             # a save can rename it; same document
 
             # WHAT A MATCH MAY TEACH THE PIN. Matching on a project key or a
@@ -673,8 +717,21 @@ class DocumentPin(object):
         """
         return self._seen.get("documentPath")
 
+    @property
+    def no_file(self):
+        """
+        True when the pinned model said it has no file, and none is known since.
+
+        A request sends it on (row 5b-2398), so the add-in does not take a saved
+        model of the same title for this one. Once a reply matched on the model's
+        own id brings a path, or Heron's own Save As moved the pin, there is a
+        file. A match on the title alone brings none: that may be another model.
+        """
+        return self._no_file and not self.document_path
+
     def repin(self, reply):
         """Move the pin, deliberately, because the user said so."""
+        self._no_file = self._says_no_file(reply or {})
         self._seen = self.identity_of(reply)
         self._key = self.key_of(reply)
         self._title = reply.get("document") if reply else None
@@ -713,7 +770,8 @@ class DocumentPin(object):
             return None
         before = self.identity_of(reply)
         field = self._common(before)
-        if field is None or self._seen.get(field) != before.get(field):
+        if field is None or self._has_no_file(reply, field) \
+                or not self._same(field, self._seen[field], before[field]):
             return None
         was_id, now_id = self._seen.get("projectKey"), before.get("projectKey")
         if was_id and now_id and was_id != now_id:

@@ -46,7 +46,7 @@ Draws path of travel lines in a floor plan - Revit's Analyze > Route Analysis > 
 1. Open the model in Revit and connect Heron: press **Heron** on the Heron tab, so its heron turns orange.
 2. Turn **Changes** on in Heron's **Settings** (Heron tab).
 3. In a Claude chat, ask in your own words, for example *"draw the path of travel from this room to the nearest exit"*. Say the values under **You say** in the same sentence.
-4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"show the egress route from each room on Level 2 to the stair door"*
 
@@ -75,7 +75,7 @@ Draws room separation lines - or space separation lines, when asked - along a ru
 1. Open the model in Revit and connect Heron: press **Heron** on the Heron tab, so its heron turns orange.
 2. Turn **Changes** on in Heron's **Settings** (Heron tab).
 3. In a Claude chat, ask in your own words, for example *"draw a room separation line across an opening"*. Say the values under **You say** in the same sentence.
-4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"add a room separator here"* · *"draw a space separation line"*
 
@@ -104,7 +104,7 @@ Places a room - or an MEP space - in every enclosed area on one level, in one pa
 1. Open the model in Revit and connect Heron: press **Heron** on the Heron tab, so its heron turns orange.
 2. Turn **Changes** on in Heron's **Settings** (Heron tab).
 3. In a Claude chat, ask in your own words, for example *"place the rooms"*. Say the values under **You say** in the same sentence.
-4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"add spaces to this level"* · *"place spaces"*
 
@@ -246,7 +246,7 @@ Switches Revit's Volume Computations between Areas only and Areas and Volumes, c
 1. Open the model in Revit and connect Heron: press **Heron** on the Heron tab, so its heron turns orange.
 2. Turn **Changes and Admin** on in Heron's **Settings** (Heron tab).
 3. In a Claude chat, ask in your own words, for example *"turn on volume computation"*. Say the values under **You say** in the same sentence.
-4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"set area and volume computations to areas and volumes"* · *"switch volume computation to areas and volumes"*
 
@@ -258,7 +258,7 @@ Other ways to ask: *"set area and volume computations to areas and volumes"* · 
 
 **What it does:** set where these rooms or spaces stop at the top - a level and an offset.
 
-Sets the top of each room or MEP space handed in - its Upper Limit, a level, and its Limit Offset from that level - together, in one undo. **NOTHING ELSE COULD TIE A ROOM'S TOP TO A LEVEL.** WRITE_ELEMENT_PARAMETERS refuses a parameter that stores an element id, deliberately, because "Level 2" as text is a name and not a level. So a room's height could be changed by its offset but never measured from the level above. Here the level arrives resolved by name - refused if two levels share it - and is written as that level. **BOTH ARE SET TOGETHER, BECAUSE EITHER ALONE MOVES THE TOP.** Change the level and keep the offset and the top jumps by the distance between the levels. On 2026-09-24, in Project1, one room's Upper Limit was moved to Level 2 by hand with its offset left at +3700, and its top went 3700 mm above Level 2, through the slab. The caller names the level and the offset, and the top they make is worked out before anything is written. **A TOP AT OR BELOW THE ROOM'S OWN FLOOR IS REFUSED**, per room, before anything is written to it - the floor being the room's level plus its base offset. **ROOMS AND SPACES ALIKE**, told apart by category, since both carry the same Upper Limit and Limit Offset. Anything else - an Area included - is named and left alone. **EVERY ONE IS READ BACK** after one regeneration: the level it names and the offset it holds. One whose values did not stick is named, never counted. It does not decide how high a room should go - that is the caller's. The house rule recorded 2026-09-24 is rooms to the underside of the slab above and MEP spaces to the ceiling; the VA BIM Manual v2.2 (2023), 2.13.1, puts both to the underside of the deck with ceilings as bounding elements. ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
+Sets the top of each room or MEP space handed in - its Upper Limit, a level, and its Limit Offset from that level - together, in one undo. **NOTHING ELSE COULD TIE A ROOM'S TOP TO A LEVEL.** WRITE_ELEMENT_PARAMETERS refuses a parameter that stores an element id, deliberately, because a level typed as text means nothing. So a room's height could be changed by its offset but never measured from the level above. Here the level arrives resolved by name - refused if two levels share it - and is written as that level. **BOTH ARE SET TOGETHER, BECAUSE EITHER ALONE MOVES THE TOP.** Change the level and keep the offset and the top jumps by the distance between the levels. On 2026-09-24, in Project1, one room's Upper Limit was moved up by hand with its offset left at +3700, and its top went 3700 mm above it, through the slab. The caller names the level and the offset, and the top they make is worked out before anything is written. **A TOP AT OR BELOW THE ROOM'S OWN FLOOR IS REFUSED**, per room, before anything is written to it - the floor being the room's level plus its base offset. **ROOMS AND SPACES ALIKE**, told apart by category, since both carry the same Upper Limit and Limit Offset. Anything else - an Area included - is named and left alone. **EVERY ONE IS READ BACK** after one regeneration: the level it names and the offset it holds. One whose values did not stick is named, never counted. It does not decide how high a room should go - that is the caller's. The house rule recorded 2026-09-24 is rooms to the underside of the slab above and MEP spaces to the ceiling; the VA BIM Manual v2.2 (2023), 2.13.1, puts both to the underside of the deck with ceilings as bounding elements. ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
 
 | | |
 |---|---|
@@ -277,7 +277,7 @@ Sets the top of each room or MEP space handed in - its Upper Limit, a level, and
 2. Select what it works on in Revit (elements) - or name it in the same request, and Heron finds it first.
 3. Turn **Changes** on in Heron's **Settings** (Heron tab).
 4. In a Claude chat, ask in your own words, for example *"set the room upper limit to the level above"*. Say the values under **You say** in the same sentence.
-5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+5. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"make the rooms go up to the slab soffit"* · *"set the space height to the ceiling"*
 
@@ -306,6 +306,6 @@ Creates MEP spaces and copies onto them the architect's room numbers and names -
 1. Open the model in Revit and connect Heron: press **Heron** on the Heron tab, so its heron turns orange.
 2. Turn **Changes** on in Heron's **Settings** (Heron tab).
 3. In a Claude chat, ask in your own words, for example *"create spaces from the linked rooms"*. Say the values under **You say** in the same sentence.
-4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first; Ctrl+Z takes it back.
+4. Heron makes the change as **one entry in Revit's Undo list**. With **Ask to Keep** on, Revit asks **Keep or Discard** first. Ctrl+Z takes it back. Revit may not bring back a deleted view, type or family; Heron says so in its reply.
 
 Other ways to ask: *"update the spaces to match the architect's rooms"* · *"sync the space numbers and names with the room link"*

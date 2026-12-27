@@ -106,34 +106,14 @@ namespace Heron.Revit.Addin
         /// which of those elements sit inside one and what an edit reaches.
         /// </summary>
         public static string List(UIApplication app, string category,
-                                  string expectProject)
+                                  string request)
         {
             var wanted = category == null ? null : category.Trim();
             if (wanted != null && wanted.Length == 0) wanted = null;
 
-            var doc = RevitOperations.ActiveDocument(app);
-            if (doc == null)
-            {
-                return Json.Error("no_document",
-                    "No model is open in Revit. Open one and ask again.");
-            }
-
-            // THE SAME GUARD select_by_category CARRIES. A reply about the
-            // wrong model reads exactly like a reply about the right one. FIRST:
-            // a category is looked up in a model, and it must be the right one.
-            if (!string.IsNullOrEmpty(expectProject))
-            {
-                var here = RevitOperations.ProjectKey(doc);
-                if (here != expectProject)
-                {
-                    return Json.Error("wrong_document",
-                        "This chat has been working on another model, and the "
-                        + "one in front of Revit now is \"" + doc.Title
-                        + "\". NOTHING was read. Answering about groups in the "
-                        + "wrong model is how an edit gets approved against the "
-                        + "wrong count of placements.");
-                }
-            }
+            string refusal;
+            var doc = RevitPinnedModel.ToRead(app, request, out refusal);
+            if (doc == null) return refusal;
 
             // ANY CATEGORY REVIT SHOWS, as revit_parameters takes it (row
             // 5b-2344): "which doors are in a group" was refused with a list
@@ -223,9 +203,7 @@ namespace Heron.Revit.Addin
                 Json.Num("assemblyCount", assemblyCount),
                 Json.Num("listed", rows.Count),
                 Json.Num("notListed", (placed + unplaced) - rows.Count),
-                Json.Str("document", doc.Title),
-                Json.Str("projectKey", RevitOperations.ProjectKey(doc)),
-                Json.Str("creationGuid", RevitOperations.CreationGuid(doc)),
+                RevitOperations.Identity(doc),
                 Json.Bool("modifiedAnything", false),
                 Json.Str("reads",
                     "`placements` IS THE NUMBER THAT MATTERS: editing one "
@@ -347,9 +325,7 @@ namespace Heron.Revit.Addin
                 Json.Num("matched", listable),
                 Json.Num("listed", rows.Count),
                 Json.Num("notListed", listable - rows.Count),
-                Json.Str("document", doc.Title),
-                Json.Str("projectKey", RevitOperations.ProjectKey(doc)),
-                Json.Str("creationGuid", RevitOperations.CreationGuid(doc)),
+                RevitOperations.Identity(doc),
                 Json.Bool("modifiedAnything", false),
                 Json.Str("scope", "the whole model, not just the active view"),
                 Json.Str("reads",

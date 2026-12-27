@@ -21,22 +21,44 @@ DRAFT again until it is proved again; it still runs in a chat, saying DRAFT
 ([D-249](docs/decisions/D-249.md)). What was found and not repaired is in rows 5b-2328 to 5b-2352, each with
 its issue.
 
-### Repaired on 2026-12-26 (not run in Revit yet)
+### Repaired on 2026-12-26 (only partly run in Revit)
 
-A round of repairs to faults that people and earlier checks had filed. **None of it has run in Revit**; the runs owed are
-[Group UC](docs/needs-checking/group-uc.md) and, first, [Group UB](docs/needs-checking/group-ub.md). A tool whose code moved is
-DRAFT again and still runs.
+A round of repairs to faults that people and earlier checks had filed. **Part of the first repairs ran in Revit 2024 in the night
+of 26 December**; [Group UB](docs/needs-checking/group-ub.md) and [Group UC](docs/needs-checking/group-uc.md) hold what was
+seen and what is still owed. Those runs prove no tool. **Nothing merged after them has run in Revit**: its checks are
+[Group UE](docs/needs-checking/group-ue.md), and [Group UD](docs/needs-checking/group-ud.md) for the installer. A tool whose code
+moved is DRAFT again and still runs.
+
+**Installing and removing**
+
+- **Uninstalling** asks you to close Claude first when Heron is in Claude Code, and names the one command to use if something
+  is left. When one Revit could not be cleared, Heron's folder and its uninstaller stay, so you can run it again. If Revit is
+  opened meanwhile, a box says that it waits for Revit to be closed, with Retry and Cancel.
+- **When an install, a removal or a rollback is refused**, the installer gives the whole reason and what to do, not only the end of
+  the sentence. If a program held one of Heron's files open, the
+  next uninstall clears what was left and never touches a file of your own in that folder.
+- **The installer's window** asks before it stops an install that is running, closes freely while it only waits for Revit, and
+  keeps its buttons in sight after a long report.
+- **A Revit on another drive** or in another folder is found.
+- **Updating Heron** asks you to close Claude first when Claude uses Heron. You can look again, update anyway, or cancel with
+  nothing changed. The update page says the same.
 
 **Deleting**
 
 - **Find Duplicates** no longer calls two different things copies because they share a type and a middle point. It never
   hands on a part of a family, group, assembly or stacked wall. It says which one is kept, warns first about an extra that has
-  connections, hosted elements or tags, and refuses a tolerance over 500 mm.
+  connections, hosted elements, insulation or tags, and refuses a tolerance over 500 mm. The centre line Revit draws itself in
+  a pipe, duct, cable tray, conduit or fabrication part is not named as something to lose.
 - **Delete Elements** counts what else went rightly, also when Revit refuses some of what you asked for. A view that is in
   front is named, with *open another view first*, and each refused element comes with Revit's reason in plain words.
 - **After a change that deletes a view, a type or a family**, Heron no longer promises that Ctrl+Z brings everything back. It
   offers Ctrl+Z only when something changed in the model, never for an export, a save or a sync.
-- **What a change deleted, and which elements Revit refused**, are named by category and name, and kept in the run record.
+- **What a change deleted, and which elements Revit refused**, are named by category and name, and kept in the run record. After
+  a big delete the reply shows the first 100 elements and says where the rest is; what was refused is always shown in full.
+
+- **Pinned elements:** by Revit's own reference a pinned element is deleted without a warning on Revit 2020 to 2025, and may be
+  refused on 2026 and later. Heron now says how many of the elements are pinned, and names them, before you say yes, in the
+  Delete box and in its answer. What it deletes is the same.
 
 **Settings**
 
@@ -46,25 +68,62 @@ DRAFT again and still runs.
   had to forget them while no window was open, Settings says it once.
 - **The Settings window** is grouped, works from the keyboard, follows a light Revit (2024 and later) and fits a small
   screen. Bridge Status and the Heron button's hover text say which of these switches are on.
+- **Heron's other windows** fit a small or 200 % screen too: the middle scrolls and the buttons stay in sight. A ring shows
+  which button the keyboard is on, in every window and pane.
+- **When Bridge Status cannot connect**, it shows the whole reason and keeps it until your next press.
+- **A switch your office holds off** says so, instead of telling you to answer a question that never opens.
+- **A saved command** that is saved again while it is open shows its new questions at once and keeps what you typed. In a narrow
+  Commands pane the note about when Revit asks first is no longer cut off.
 
 **In the chat**
 
 - **When Revit freezes**, the chat comes back at its time limit. When Revit was closed during a job, Heron says no result will
   come. A long job no longer keeps other chats waiting; they are told since when Revit is busy and how long is left.
+- **After you press Delete, Close or Keep in time**, the chat is no longer told that nothing is deleted or closed. It says that
+  Revit is still carrying it out and that how it ended is not known yet. A change sent meanwhile is told the same, and no longer
+  that a box is open. After you click in Revit, Heron no longer says that it waits for your click.
+- **A list is read from the model your chat works on**, also when another model is in front: sheets, views, levels, rooms,
+  schedules, families, links and the rest. You no longer have to bring your model forward first. If it is closed, Heron says so
+  instead of reading another project; on Revit 2024 and later a copy of the same project can still answer. It works too when two
+  open files have the same name, and a new model never saved is no longer taken for your saved file of that name.
+- **Select by Category** needs your chat's model in front. If another one is there, nothing is selected and Heron says which model to
+  bring forward. Before, it could change the selection in the other file.
+- **Isolate, hide, reset and moving elements** need it in front too. If another model is there, nothing is hidden or worked out in it,
+  and Heron says which one to bring forward. Before, the view of the other model could change first.
+- **Select and Zoom in the Activity pane** go by the file a change was made in, not only by its name. With two open files of one name
+  they no longer select in the other one: the pane says which model to bring forward. For a change made before this version, they
+  refuse when two open models have its name.
+- **A chat that works on a model never saved** no longer goes over to a saved project of the same name when its own model is closed.
+  Before, a change could be made in that other project. Save the chat's model yourself for the first time, and on Revit 2020 to 2023,
+  or in a family, Heron asks you to say *use this model* once.
+- **Closing one of two open models of the same name** no longer takes the name of the other one off Heron's banner.
+- **After you save a model yourself under a new name or in another folder**, Heron may ask you to say *use this model* before it
+  goes on. In a project on Revit 2024 and later the lists still answer without that. Opening the same file through a path
+  typed in other capitals no longer makes it another model.
 - **When a Revit box stops a job**, Heron still shows what the tool had read. A stopped change leaves a run record.
 - **A value a tool cannot use** is said, and Heron never advises running a change again after it was made.
 - **A model or family opened from an older release** is no longer called saved while its file is still the old one.
 - **Listing what Heron can do** takes seconds instead of close to a minute, a chat answers while another one is
   writing, and two chats started together no longer fill the search list twice.
-- **The gap report** no longer counts a change Revit refused as a fault in Heron, and the Model Dashboard opens its page once.
-- **Heron stays quick** on models that raise many thousands of warnings.
+- **When a tool says no for a reason of its own**, Heron tells it as a refusal in the tool's own words in many more cases,
+  instead of as a crash. A search that refuses what you asked, such as a match word it does not know, says REFUSED and why,
+  not 0 found. Create MEP Runs' list of wrongly typed runs now reads as refused, and a stop that can carry Revit's own words reads
+  as a crash.
+- **A tool can no longer press Heron's own ribbon button.** Revit's commands and other add-ins' buttons work as before.
+- **A lookup that has to wait** no longer says the chat is just starting when it is not.
+- **The gap report** no longer counts a refusal as a fault in Heron, whether Revit or Heron said no. It and `heron_diagnose` may
+  show a warning they did not show before: about 20 codes that nothing sorted are now sorted as faults or as not sure. The
+  Model Dashboard opens its page once.
+- **Heron stays quick** on models that raise many thousands of warnings. It lets go of most of the memory that each newly used
+  tool kept until Revit was closed, and prepares a tool once, whether you fill in its optional box or not.
 
 **Pictures and views**
 
 - **A picture of a region** has the shape of that region, and grids and levels stop at its edges. In a shared model Heron never
   touches your grids or levels: those that cross the region are left out and named. With a linked model in the picture, Heron
   warns that places in mm read off it may not hold.
-- **A picture of parts of a family** shows those parts, and one wrong id no longer stops a picture.
+- **A picture of parts of a family** shows those parts, and one wrong id no longer stops a picture. A picture of elements that
+  comes out very tall says to give fewer of them, or to picture an elevation.
 - **Highlight, reset graphics, category switches, worksets, crop, drafting views, plan views, wall elevations and room
   elevations** do what they say or say what they left; an area or site plan is refused instead of becoming a floor plan.
 - **Room elevations, assembly views, copied views and imported images** leave nothing empty behind when Revit refuses.
@@ -73,21 +132,27 @@ DRAFT again and still runs.
 **Making and changing**
 
 - **Walls, beams, parts, railings, curtain grids, mirrors and materials:** Heron says why Revit refused, and counts only
-  what really changed. A railing edit that Revit stops with an error is taken back.
+  what really changed. A mirror line of two equal points is said.
+- **Railings:** when Revit refuses one value, that railing, or that railing type, is left exactly as it was, and Heron says which
+  value and why. The other railings are still changed.
 - **Set Element Level** moves floors too; **Create Toposolid** uses the level's real height; **Flip Elements** can flip a work plane
   alone; a door in a curved wall is told that the wall is curved; **Create Property Line** reads bearings such as N45°30'E.
 - **An adaptive component** that Revit refuses is no longer left in the model.
 
 **Data and schedules**
 
-- **Set Parameter Values By Id** says it wrote when it wrote by key, and names a value Revit stored differently. **Edit Text Values**
+- **Set Parameter Values By Id** says it wrote when it wrote by key, and names a value Revit stored differently. When
+  Revit refuses values sent from a CSV or a table, Heron names the element and its row when it can find them, and elements
+  deleted by such a change are listed by category and name when Heron could read them first. **Edit Text Values**
   can give types in different loadable families the same name.
 - **Room limits, schedule fields, schedule filters and sorting, saved sets and workset names** change completely or stay as they
   were, and count each thing once.
+- **Replace Material** looks at each element once, however often it is given, so a write Revit refused is not counted twice.
 - **The transfer tools** say what Revit refused and what was not carried over, instead of calling it a name clash.
 
 **MEP**
 
+- **On Revit 2027 Heron can make an HVAC zone**, once you say which zone type. Without one it lists the types your project has.
 - **Disconnect** sees a branch tapped into the side of a main and fabrication parts, and checks that each joint is really open.
 - **Slope, wires and routing preferences:** an unknown word or ratio is refused, and the Tee or Tap choice is copied too.
 - **Moving up to a ceiling twice** no longer goes on to the next surface. The flow and openings checks count every joint and service.
@@ -96,6 +161,10 @@ DRAFT again and still runs.
 
 - **A formula** that leaves a Yes/No on its old answer is told, with the sizes worked out from it. A size table names the
   column that is wrong, and a refused import leaves nothing behind.
+- **When the last corner of a shape is moved onto the first**, Heron says so, with the distance: in family forms, filled regions, a
+  family's detail and symbolic lines, and openings in a project.
+- **Ask which material each form in a family has.** Heron lists it, says By Category where none is set, and names the family
+  parameter it is linked to.
 - **Freeform and filled region tools** draw the small and very flat arcs Revit can draw. Testing sizes no longer depends on the
   order they were typed in, and locking a form again adds only what is missing.
 
@@ -104,7 +173,8 @@ DRAFT again and still runs.
 - **What could not be read is said, never shown as 0 or none**: pipe schedules, room limits, templates, pressure drop,
   energy, clashes, warnings, linked models, grids, worksets, ceilings, family tables and more. A QA check says NO DATA there.
 - **Ceiling height** gives each room under one ceiling its own height; the **room filter** no longer takes in the storey above.
-- **Loads** come with their unit, flex duct is no longer weighed as sheet metal, and most reports say a room's number once.
+- **Loads** come with their unit, flex duct is no longer weighed as sheet metal. Most reports, the load sheet, the 3D view,
+  the Companion page and the sprinkler checks say a room's number once.
 - **The dashboard** says how many elements have nothing to draw.
 - **Groups, worksets and unused types** are read for every category and the whole model, and say when they are only a sample.
 
@@ -113,14 +183,30 @@ DRAFT again and still runs.
 - **`heron-ready`** says which add-in build each Revit has and whether it is older than the folder; the installer says when Windows
   will not open a build folder; a failed signing puts the card back. **heron-guard** also protects the whole Heron
   folder in AppData, and lets more lines pass that only read.
+- **Heron's log** says when compiled tools are being kept whole in Revit's memory, and why.
+- **Four fabrication tools**, Change Fabrication Service Size among them, are checked against every Revit release when Heron is built, and **Heron's windows** are drawn and
+  checked on a Windows machine when a change touches them, so a button that runs off a small screen is found earlier.
+- **When Heron judges a package from outside**, everything that package depends on must be approved too, not just known by name.
+- **Saved proving jobs for retired tools** are in an archive folder, so the jobs folder is easier to read. Nothing was deleted.
+  Sixty other saved jobs name live tools again, and a test fails when a job names a tool Heron has not got.
 
 **Plain words, and what a tool says about itself**
 
-- **A plain sentence finds the right tool more often.** Some still do not, and those stay on the open list.
-- **A pinned element is not safe from Heron's delete, and the chat is told to say so before your yes.** By Revit's own
-  reference it is deleted without a warning on Revit 2020 to 2025, and may be refused on 2026 and later. The delete, dependency
-  and duplicate tools now say what is true.
-- **Create HVAC Zone** says that it makes nothing on Revit 2027, and why.
+- **A plain sentence finds the right tool more often.** Some still do not, and those stay on the open list. New since:
+  - *Pick all the air terminals* selects them, instead of offering to change their airflow.
+  - Asking what the rooms on a level are called, whether a revision is numeric, or what function a wall has finds a report, not a
+    tool that changes the model.
+  - *Count mechanical equipment by family and type* counts it, and *list the wall types with their thickness* (or the floor types)
+    finds the report of layers and thickness.
+  - *This element cannot be deleted or moved - find out why* looks for who holds it, not for the delete tool.
+  - Changing a wall's location line or function, or a room's key value, finds the tool that does it. So do *create many walls from a
+    list of lines* and *disallow join at a wall end*.
+  - *Link two connectors and set the primary one* no longer offers the tool that deletes connectors first.
+- **Eleven sentences that sounded like the whole model** but worked only on your selection no longer start a tool by themselves.
+  The tools now say that they work on what is selected.
+- **What Heron says about its switches and about Ctrl+Z:** the Group Policy text and Heron's explanations say that with *Remember
+  my switches* on, your own press of the Heron button brings them back. The tool catalogue says that Ctrl+Z may not bring back
+  a deleted view, type or family, and never takes back a save, a sync or an exported file.
 - **Find Duplicates** asks what goes with an element of 1,000 at the most, and says which it did not look at. Two area
   boundary lines are compared by their area scheme.
 

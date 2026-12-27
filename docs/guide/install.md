@@ -159,6 +159,12 @@ is there ([D-94](../DECISIONS.md)).
    the new one can leave what Heron searches listed twice.
 3. Double-click the new `HeronSetup-<version>-unsigned.exe` and press **Install**.
 
+**It says *"Close Claude first"*.** Claude is open and uses Heron from the folder the update replaces.
+Nothing has been changed yet. Close every Claude window and its icon by the clock, then press *I have
+closed it - look again*. *Update anyway* goes on; start your Claude chats again afterwards. *Cancel the
+update* leaves Heron as it was. A first install does not ask, and neither does a PC where Heron is not in
+Claude Code.
+
 Your Heron settings and history stay.
 
 ---
@@ -179,6 +185,11 @@ off and Ask to Delete on before you uninstall.
 - **It says *"Heron AI is still on this PC"*.** One Revit year could not be cleared, so Heron's folder and
   the uninstaller stay. Close Revit and uninstall again. If it stops at the same place, run Heron's Setup
   first, then uninstall.
+- **It says *"Heron AI is waiting for Revit to be closed"*.** Revit was opened after you started. Nothing
+  has been removed yet. Save your work, close Revit and press **Retry**; **Cancel** keeps Heron as it is.
+- **It says a program has one of Heron's files open.** What could be removed is gone, and Heron's tab does
+  not come back in that Revit. Close that program, or restart Windows, and uninstall again: it clears the
+  rest. A file of yours in Heron's folder is left there, and the report names it.
 
 **Heron Installer › Remove Heron** takes Heron out of Revit only, and leaves the folder and the Claude
 Code entry until you uninstall from Installed apps.

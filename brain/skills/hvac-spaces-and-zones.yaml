@@ -256,9 +256,10 @@ purpose: |
        asking.
      * A new zone's AREA reads zero until Revit works it out - it is never
        passed on as a figure.
-     * ON REVIT 2027 THE CARD MAKES NO ZONE: that release took the calls
-       away, the answer says so in plain words, and the zones are made by
-       the modeller in Revit.
+     * ON REVIT 2027 IT NEEDS `zoneType` TOO: that release makes a zone of a
+       zone type. Left out, nothing is made and the answer names the types
+       the project has - ask the modeller which. With none there, the
+       modeller makes one in Revit first (version 4, row 5b-2334).
 
   STAGE 5 - TAG THE SPACES
   7. TAG THE SPACES, one plan at a time.

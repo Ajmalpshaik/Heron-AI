@@ -148,6 +148,8 @@ compatibility-note: >
 utterances:
   - the grids only go half way
   - maximize the grids to the whole model
-  - make all the grids end in the same place
-  - the grids are all different lengths
+  # These two POINT since 2026-12-26 (row 5b-2370): "all the grids" ran at once
+  # on the grids selected and on no other.
+  - make these grids end in the same place
+  - these grids are different lengths
   - extend the levels across the building

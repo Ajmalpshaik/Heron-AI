@@ -90,14 +90,11 @@ namespace Heron.Revit.Addin
         /// Every duct and pipe system in the active document, what is on
         /// each, and the MEP elements connected to nothing.
         /// </summary>
-        public static string List(UIApplication app)
+        public static string List(UIApplication app, string request)
         {
-            var doc = RevitOperations.ActiveDocument(app);
-            if (doc == null)
-            {
-                return Json.Error("no_document",
-                    "No model is open in Revit. Open one and ask again.");
-            }
+            string refusal;
+            var doc = RevitPinnedModel.ToRead(app, request, out refusal);
+            if (doc == null) return refusal;
 
             var rows = new List<string>();
             var onASystem = new Dictionary<string, bool>(StringComparer.Ordinal);
@@ -164,9 +161,7 @@ namespace Heron.Revit.Addin
                 // electrical element examined above is counted in this
                 // whatever circuit it is on, and the answer says so.
                 Json.Num("onNoSystem", offSystem),
-                Json.Str("document", doc.Title),
-                Json.Str("projectKey", RevitOperations.ProjectKey(doc)),
-                Json.Str("creationGuid", RevitOperations.CreationGuid(doc)),
+                RevitOperations.Identity(doc),
                 Json.Bool("modifiedAnything", false),
                 Json.Str("reads",
                     "AN OPEN CONNECTOR IS NOT A FAULT. The end of every run "

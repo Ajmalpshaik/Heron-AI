@@ -188,7 +188,7 @@ from heron_fragment_values import (                         # noqa: E402,F401
     _provides_lines, _card_constants)
 from heron_pinned_model import (                            # noqa: E402,F401
     SESSION_READS, _reads_the_session, SESSION_SWITCHES, _switches_the_session,
-    _aim_at_pin, _FRONT_SAID, _pin_and_front,
+    _aim_at_pin, _read_pinned, _FRONT_SAID, _pin_and_front,
     _front_sentence, _said_front, _front_refusal, _why_no_project, _project_note,
     _with_project_note, _asks_project)
 from heron_why_facts import (                               # noqa: E402,F401
@@ -628,8 +628,7 @@ def revit_select_by_category(category: str = "ducts") -> str:
     # reads as "do not check": a first request has nothing to compare against,
     # and refusing it would make the pin unobtainable.
     reply = session.request("select_by_category",
-                            op_args={"category": category,
-                                     "expectProject": pinned.project_information_id or ""})
+                            op_args=_aim_at_pin({"category": category}))
     session.close()
     # HOW THIS CALL ENDED, FROM THE ADD-IN'S REPLY (row 5b-389): a refusal
     # such as unknown_category is "refused" though its first line never says
@@ -742,7 +741,7 @@ def revit_links() -> str:
     except NotBound as unbound:
         return _ended("refused", str(unbound))
 
-    reply = session.request("list_links")
+    reply = _read_pinned(session, "list_links")
     session.close()
     _ended_by_reply("revit_links", reply)
 
@@ -1036,7 +1035,9 @@ def revit_preview_move(category: str = "ducts", distance: str = "",
     except NotBound as unbound:
         return _ended("refused", str(unbound))
 
-    reply = session.request("preview_move", op_args={
+    # AIMED AT THE PINNED MODEL (row 5b-2395), so the add-in refuses before it
+    # counts anything in another one. The check below stays for an older add-in.
+    reply = session.request("preview_move", op_args=_aim_at_pin({
         "category": category,
         # As a string, matching what the add-in's JSON reader can read. The
         # number has already been validated here and is validated again there.
@@ -1044,7 +1045,7 @@ def revit_preview_move(category: str = "ducts", distance: str = "",
         # D-228 (row 5b-666): the selection, else the active view - the whole
         # model only when the user said so.
         "wholeModel": "true" if whole_model else "false",
-    })
+    }))
     session.close()
     _ended_by_reply("revit_preview_move", reply)
 
@@ -3258,7 +3259,7 @@ def _schedule_names():
         session = binding.resolve()
     except NotBound:
         return None
-    reply = session.request("list_schedules")
+    reply = session.request("list_schedules", op_args=_aim_at_pin({}))
     session.close()
     if not isinstance(reply, dict) or not reply.get("ok") or pinned.check(reply):
         return None
@@ -3586,6 +3587,9 @@ def _load_settings(kind):
             session = binding.resolve()
         except NotBound as unbound:
             return stopped(str(unbound), "refused")
+        # NOT AIMED AT THE PIN, and it must not be (row 5b-2389): the view wanted
+        # is the one on the screen. With another model in front, that model
+        # answers and the pin below refuses it.
         views = session.request("list_views")
         session.close()
         if not isinstance(views, dict) or not views.get("ok"):
@@ -4347,15 +4351,15 @@ def revit_isolate_temporary(ids: str = "", category: str = "", mode: str = "isol
         return _ended("refused", str(unbound))
 
     # THE PIN TRAVELS WITH THE REQUEST, for revit_select_by_category's reason:
-    # the add-in checks it BEFORE the view changes.
+    # the add-in checks it BEFORE the view changes - and by the model's title and
+    # file since row 5b-2395, not only an id every model of one template shares.
     #
     # A HIDE IS ITS OWN OPERATION, hide_temporary, never a flag on the
     # isolate: an add-in built before it would ignore a flag it did not know
     # and isolate the very elements the modeller asked to hide. Under its own
     # name an older add-in answers unknown_op, and nothing is done.
     reply = session.request("hide_temporary" if hide else "isolate_temporary",
-                            op_args={"ids": ids or "", "category": category or "",
-                                     "expectProject": pinned.project_information_id or ""})
+                            op_args=_aim_at_pin({"ids": ids or "", "category": category or ""}))
     session.close()
     _ended_by_reply("revit_isolate_temporary", reply)
 
@@ -4369,9 +4373,10 @@ def revit_isolate_temporary(ids: str = "", category: str = "", mode: str = "isol
                     "updating; until then, select the elements and press HH in Revit.")
         return reply.get("message") or reply.get("error") or "The request was refused."
 
-    # AFTER THE ACT, as for a selection: between two models made from one
-    # template the add-in's own check passes (5b-324), so a mismatch found
-    # here is an isolate that already happened in the wrong model's view.
+    # AFTER THE ACT, as for a selection, and only from an add-in older than row
+    # 5b-2395: between two models made from one template its own check passes
+    # (5b-324), so a mismatch found here is an isolate that already happened in
+    # the wrong model's view.
     wrong_model = pinned.check(reply)
     if wrong_model is not None and reply.get("isolated"):
         _ended("failed")
@@ -4433,8 +4438,7 @@ def revit_reset_temporary() -> str:
     except NotBound as unbound:
         return _ended("refused", str(unbound))
 
-    reply = session.request("reset_temporary",
-                            op_args={"expectProject": pinned.project_information_id or ""})
+    reply = session.request("reset_temporary", op_args=_aim_at_pin({}))
     session.close()
     _ended_by_reply("revit_reset_temporary", reply)
 
@@ -5287,6 +5291,9 @@ def _dashboard_colour(parameter, clear=False, identity=None):
         except NotBound as unbound:
             _note(tool, started, 0, reply=str(unbound), outcome="refused")
             return {"ok": False, "said": str(unbound)}
+        # NOT AIMED AT THE PIN, and it must not be (row 5b-2389): the view wanted
+        # is the one on the screen. With another model in front, that model
+        # answers and the pin below refuses it.
         views = session.request("list_views")
         session.close()
         if not isinstance(views, dict) or not views.get("ok"):
@@ -5533,9 +5540,9 @@ def revit_release(model: str = "all") -> str:
         if not pinned.title:
             return _ended("refused", "This chat is not working on a model yet, so it holds "
                                      "none. Nothing was sent to Revit.")
-        args["document"] = pinned.title
-        if pinned.document_path:
-            args["documentPath"] = pinned.document_path
+        # Named as every request names it. The project's id is not asked here.
+        _aim_at_pin(args)
+        args.pop("expectProject", None)
 
     # NOT RUN until a reply says otherwise (row 5b-1563): no Revit to ask.
     _outcome(NOT_RUN)

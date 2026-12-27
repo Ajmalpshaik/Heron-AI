@@ -80,14 +80,11 @@ namespace Heron.Revit.Addin
         /// Every view in the active document, what governs it, and what the
         /// active view is showing through.
         /// </summary>
-        public static string List(UIApplication app)
+        public static string List(UIApplication app, string request)
         {
-            var doc = RevitOperations.ActiveDocument(app);
-            if (doc == null)
-            {
-                return Json.Error("no_document",
-                    "No model is open in Revit. Open one and ask again.");
-            }
+            string refusal;
+            var doc = RevitPinnedModel.ToRead(app, request, out refusal);
+            if (doc == null) return refusal;
 
             var views = new List<View>();
             var templates = new List<View>();
@@ -179,7 +176,7 @@ namespace Heron.Revit.Addin
                     Json.Num("appliedTo", used)));
             }
 
-            var active = SafeView(doc);
+            var active = RevitPinnedModel.ViewInFront(app, doc);
             return Json.Ok(
                 Json.Arr("viewsByType", typeRows),
                 Json.Arr("templates", templateRows),
@@ -189,6 +186,7 @@ namespace Heron.Revit.Addin
                 Json.Num("viewsWithNoTemplate", noTemplate),
                 Json.Num("viewsOnNoSheet", notPlaced),
                 Json.Num("templatesNothingUses", unusedTemplates),
+                Json.Bool("wasActiveDocument", RevitPinnedModel.IsInFront(app, doc)),
                 Json.Str("activeView", active == null ? null : SafeName(active)),
                 Json.Str("activeViewType", active == null ? null : TypeNameOf(active)),
                 // ROW 5b-2015: the view in front by its id, and a sheet by its
@@ -204,9 +202,7 @@ namespace Heron.Revit.Addin
                          : TextOfParameter(active, BuiltInParameter.VIEW_DETAIL_LEVEL)),
                 Json.Num("activeViewFilters", active == null ? 0 : FilterCount(active)),
                 Json.Bool("activeViewCropped", active != null && IsCropped(active)),
-                Json.Str("document", doc.Title),
-                Json.Str("projectKey", RevitOperations.ProjectKey(doc)),
-                Json.Str("creationGuid", RevitOperations.CreationGuid(doc)),
+                RevitOperations.Identity(doc),
                 Json.Bool("modifiedAnything", false),
                 Json.Str("reads", Reads(views.Count, noTemplate, notPlaced,
                                         unusedTemplates, active)));
@@ -387,13 +383,6 @@ namespace Heron.Revit.Addin
             var sheet = view as ViewSheet;
             if (sheet == null) return null;
             try { return string.IsNullOrEmpty(sheet.SheetNumber) ? null : sheet.SheetNumber; }
-            catch (Autodesk.Revit.Exceptions.ApplicationException) { return null; }
-        }
-
-        /// <summary>The active view, or null when there is no UI document.</summary>
-        private static View SafeView(Document doc)
-        {
-            try { return doc.ActiveView; }
             catch (Autodesk.Revit.Exceptions.ApplicationException) { return null; }
         }
 

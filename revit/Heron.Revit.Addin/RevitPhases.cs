@@ -69,14 +69,11 @@ namespace Heron.Revit.Addin
         /// New Construction holds 3,881" tells them which number they were
         /// just given.
         /// </summary>
-        public static string List(UIApplication app)
+        public static string List(UIApplication app, string request)
         {
-            var doc = RevitOperations.ActiveDocument(app);
-            if (doc == null)
-            {
-                return Json.Error("no_document",
-                    "No model is open in Revit. Open one and ask again.");
-            }
+            string refusal;
+            var doc = RevitPinnedModel.ToRead(app, request, out refusal);
+            if (doc == null) return refusal;
 
             var phaseNames = new Dictionary<string, string>(StringComparer.Ordinal);
             var phaseOrder = new List<string>();
@@ -148,7 +145,7 @@ namespace Heron.Revit.Addin
                     Json.Num("elements", held)));
             }
 
-            var view = SafeView(doc);
+            var view = RevitPinnedModel.ViewInFront(app, doc);
             return Json.Ok(
                 Json.Arr("phases", phaseRows),
                 Json.Arr("designOptions", optionRows),
@@ -157,14 +154,13 @@ namespace Heron.Revit.Addin
                 Json.Num("placedElements", placed),
                 Json.Num("inMainModel", mainModel),
                 Json.Num("withNoPhase", noPhase),
+                Json.Bool("wasActiveDocument", RevitPinnedModel.IsInFront(app, doc)),
                 Json.Str("activeView", view == null ? null : SafeName(view)),
                 Json.Str("viewPhase", NameOfParameter(doc, view,
                                                       BuiltInParameter.VIEW_PHASE)),
                 Json.Str("viewPhaseFilter", NameOfParameter(doc, view,
                                                             BuiltInParameter.VIEW_PHASE_FILTER)),
-                Json.Str("document", doc.Title),
-                Json.Str("projectKey", RevitOperations.ProjectKey(doc)),
-                Json.Str("creationGuid", RevitOperations.CreationGuid(doc)),
+                RevitOperations.Identity(doc),
                 Json.Bool("modifiedAnything", false),
                 Json.Str("reads",
                     phaseRows.Count <= 1 && optionRows.Count == 0
@@ -250,13 +246,6 @@ namespace Heron.Revit.Addin
             {
                 return null;
             }
-        }
-
-        /// <summary>The active view, or null when there is no UI document.</summary>
-        private static View SafeView(Document doc)
-        {
-            try { return doc.ActiveView; }
-            catch (Autodesk.Revit.Exceptions.ApplicationException) { return null; }
         }
 
         /// <summary>

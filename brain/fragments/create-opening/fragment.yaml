@@ -24,7 +24,11 @@ capability: CREATE_OPENING
 # 5b-2313, fixed in DRAW_FAMILY_FILLED_REGION first). Only an opening in a
 # family's own template wall or ceiling reads `shape`; walls, floors and beams
 # are as in version 4. The proof below is version 4's. NOT RUN.
-version: 5
+# VERSION 6 (2026-12-26): a last corner taken to the first is said (row 5b-2360).
+# In `shape` one nearer the first than Revit's shortest curve was moved onto it
+# without a word. The same opening is cut; `findings`, and any refusal, say where
+# it was written and how far off. NOT RUN in any Revit.
+version: 6
 source: OFFICIAL
 risk: MODIFY
 

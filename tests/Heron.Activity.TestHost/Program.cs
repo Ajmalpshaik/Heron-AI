@@ -126,6 +126,19 @@ namespace Heron.Activity.TestHost
                 Check(Json.ReadString(show, "op") == "show_elements" && Json.ReadString(show, "ids") == "101,102,103"
                       && Json.ReadString(show, "zoom") == "true" && Json.ReadString(show, "document") == "Tower MEP",
                       "Zoom asks show_elements for the change's ids, in its model");
+                // THE FILE TOO (row 5b-2397): two open files can share a name.
+                var recorded = Record("wf-20261112-170000-0005-eeee", "raise-ducts", "kept", "added:7");
+                foreach (var file in new[] { @"C:\Jobs\A\Tower MEP.rvt", "" })
+                {
+                    var sent = HeronActivity.ShowRequest(
+                        HeronActivity.Parse(Json.Set(recorded, "documentPath", "\"" + Json.Escape(file) + "\"")), false);
+                    Check(Json.HasKey(sent, "documentPath") && Json.ReadString(sent, "documentPath") == file
+                          && Json.ReadString(sent, "document") == "Tower MEP",
+                          "and names the file the change was made in - "
+                          + (file.Length == 0 ? "or that the model had none" : file));
+                }
+                Check(!Json.HasKey(HeronActivity.ShowRequest(HeronActivity.Parse(recorded), false), "documentPath"),
+                      "a record from before it says nothing of a file, and neither does the request");
                 var undo = UndoFor(newest);
                 Check(Json.ReadString(show, "claim") == "no" && Json.ReadString(undo, "claim") == "no",
                       "and neither ever takes the model from a chat (D-141)");

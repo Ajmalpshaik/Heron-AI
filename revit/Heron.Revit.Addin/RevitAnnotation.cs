@@ -75,14 +75,11 @@ namespace Heron.Revit.Addin
         /// Every dimension, tag, text note and keynote in the active
         /// document, with the two states worth acting on.
         /// </summary>
-        public static string List(UIApplication app)
+        public static string List(UIApplication app, string request)
         {
-            var doc = RevitOperations.ActiveDocument(app);
-            if (doc == null)
-            {
-                return Json.Error("no_document",
-                    "No model is open in Revit. Open one and ask again.");
-            }
+            string refusal;
+            var doc = RevitPinnedModel.ToRead(app, request, out refusal);
+            if (doc == null) return refusal;
 
             // --- dimensions, and the overridden ones ----------------------
             var dimensions = 0;
@@ -167,9 +164,7 @@ namespace Heron.Revit.Addin
                   + "tagsWithNoHost: orphaned tags of all four kinds"),
                 Json.Num("textNotes", textNotes),
                 Json.Num("keynotes", keynotes),
-                Json.Str("document", doc.Title),
-                Json.Str("projectKey", RevitOperations.ProjectKey(doc)),
-                Json.Str("creationGuid", RevitOperations.CreationGuid(doc)),
+                RevitOperations.Identity(doc),
                 Json.Bool("modifiedAnything", false),
                 Json.Str("reads", Reads(dimensions, overridden, allTags,
                                         orphanTags, textNotes)));

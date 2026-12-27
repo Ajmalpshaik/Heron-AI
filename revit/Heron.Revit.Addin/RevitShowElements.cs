@@ -26,25 +26,36 @@ namespace Heron.Revit.Addin
     /// reason to select nothing. Types are skipped too - there is nothing to
     /// draw. Only when NONE remain is it refused.
     ///
-    /// ONLY THE MODEL THE CHANGE WAS MADE IN. The record names it by title; a
-    /// different model in front is refused rather than selecting elements that
-    /// happen to share an id there.
+    /// ONLY THE MODEL THE CHANGE WAS MADE IN, BY ITS FILE (row 5b-2397). The
+    /// title alone was compared, so with two open files of one name the elements
+    /// of the other one that share an id were selected. The rule is
+    /// RevitPinnedModel's, the words HeronPicture's. A record from before it says
+    /// no file: then the title decides, and two open models of that title are
+    /// refused. One that names no model selects nothing.
     /// </summary>
     internal static class RevitShowElements
     {
-        public static string Show(UIApplication app, string ids, bool zoom, string document)
+        public static string Show(UIApplication app, string ids, bool zoom, string request)
         {
             var front = app == null ? null : app.ActiveUIDocument;
             var doc = front == null ? null : front.Document;
             if (doc == null)
                 return Json.Error("no_document", "No model is open in Revit. Nothing was selected.");
 
-            if (!string.IsNullOrEmpty(document) && !string.Equals(doc.Title, document, StringComparison.Ordinal))
+            var document = Json.ReadString(request, "document");
+            var file = Json.ReadString(request, "documentPath");
+            string code = null;
+            if (string.IsNullOrEmpty(document))
             {
-                return Json.Error("wrong_document",
-                    "This change was made in \"" + document + "\", and the model in front is \""
-                    + doc.Title + "\". Nothing was selected. Bring \"" + document + "\" to the front.");
+                code = "wrong_document";
             }
+            else
+            {
+                var refusal = RevitPinnedModel.NotInFront(app, request, "selected", (made, inFront) => made);
+                if (refusal != null) code = Json.ReadString(refusal, "error");
+            }
+            if (code != null)
+                return Json.Error(code, HeronPicture.ForAChange(code, document, file, doc.Title));
 
             var wanted = new HashSet<string>(StringComparer.Ordinal);
             foreach (var part in (ids ?? "").Split(','))

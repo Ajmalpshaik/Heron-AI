@@ -208,3 +208,8 @@ utterances:
   - is the linked architectural model room bounding
   - is room bounding turned on for this link
   - does the link bound rooms
+  # ADDED 2026-12-27, row 5b-1924: whether a linked model's walls bound the
+  # rooms reached CREATE_FROM_ROOM_BOUNDARIES. A line with "ticked" was tried
+  # nine ways and dropped: each moved another room bounding sentence.
+  - does the MEP link bound rooms in this project
+  - do the walls of this link bound our rooms

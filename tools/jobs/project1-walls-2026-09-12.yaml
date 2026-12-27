@@ -23,12 +23,12 @@ defaults:
   # validate never sends `apply`, so both phases roll back.
   write: true
 
-  # select-by-category-name leaves `elements`; set-selection consumes them, and
+  # filter-elements-by-category leaves `elements`; set-selection consumes them, and
   # a chain reset drops the handover.
   keep-chain: true
 
   setup:
-    - select-by-category-name
+    - filter-elements-by-category
     - set-selection
 
   set:

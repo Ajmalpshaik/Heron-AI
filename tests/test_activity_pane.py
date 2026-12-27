@@ -128,14 +128,30 @@ def wiring():
           "and opens no transaction and deletes nothing")
     check("Selection.SetElementIds(found)" in show and "ShowElements(found)" in show,
           "it selects, and zooms when asked")
-    check("!string.Equals(doc.Title, document" in show,
-          "only in the model the change was made in")
+    # BY ITS FILE, NOT ITS TITLE (row 5b-2397). The title alone was compared, so
+    # with two open files of one name Select changed the selection in the other.
+    words = literal("RevitShowElements.cs")
+    asked = words.find('RevitPinnedModel.NotInFront(app, request, "selected", ')
+    check(0 <= words.find("string.IsNullOrEmpty(document)") < asked
+          < words.find("SetElementIds(")
+          and "string.Equals(doc.Title" not in words,
+          "only in the model the change was made in, by the shared rule and before anything is "
+          "selected - and a record that names no model selects nothing")
+    check("HeronPicture.ForAChange(" in words and "OpenAndActivateDocument" not in words,
+          "refused in the pane's own words, and no window is switched")
     routes = NOTE.read(os.path.join(ADDIN, "RevitOperations.cs")) or ""
     check('case "show_elements":' in routes and "RevitShowElements.Show(app" in routes,
           "routed to RevitShowElements")
     record = NOTE.read(os.path.join(ADDIN, "RevitDispatcher.cs")) or ""
     check('Json.Str("kind", Json.ReadString(response, "verdictKind"))' in record,
           "each run record carries its outcome at the top, where the pane can read it")
+    writes = literal("RevitDispatcher.cs")
+    writes = writes[writes.find("private static string RunRecord("):writes.find("static void StampUndo(")]
+    check(re.search(r'Json\.HasKey\(response, "documentPath"\)\s*\?\s*Json\.Str\("documentPath",\s*'
+                    r'Json\.ReadString\(response, "documentPath"\) \?\? ""\)\s*:\s*null,', writes)
+          is not None and 'Json.Num("record", 1)' in writes,
+          "and the file it was made in, \"\" for a model with none, nothing when that is not known - "
+          "a field more, so an older Heron still reads it")
 
 
 def in_order(text, *needles):

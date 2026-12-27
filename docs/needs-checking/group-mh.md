@@ -44,6 +44,10 @@ palette id Change Service takes is the palette's index, as these cards pass it; 
 writes a round straight's depth; whether the hanger distance is measured from the connector the card picks; and where
 a new part's origin sits on it. MH2 to MH5 RECORD each.
 
+**Since 2026-12-27** `CHANGE_FABRICATION_SERVICE_SIZE` and `CONVERT_TO_FABRICATION` are version 2 and name those parts directly, so the
+compile check reads them ([row 5b-2352](../fragment-issues/row-5b-2352.md)). MH2 and MH3 are run with version 2; on the oldest and the newest Revit it is
+[Group UE](group-ue.md) UE31.
+
 **Routing.** Measured through `heron_retrieve.find` on fresh scratch stores of the tree at `743c641` and of this
 change (`model` backend; Revit 2024; with and without the host's question flag), over every declared utterance and
 routing-table sentence of every live card (5,630 sentences). Without the flag the six sentences reach these cards -

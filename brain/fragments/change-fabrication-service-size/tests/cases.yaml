@@ -36,6 +36,13 @@ positive:
     expect: >
       the service changed first, then the size - both read back on each part
 
+  - given: >
+      VERSION 2 (row 5b-2352) - the first two cases above on the oldest and the
+      newest Revit there is
+    expect: >
+      the tool starts and answers as above on both - it names Revit's change
+      service directly now. NOT RUN
+
 negative:
   - given: D and W selected with F1; service the high pressure service
     expect: >

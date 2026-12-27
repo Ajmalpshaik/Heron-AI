@@ -24,7 +24,7 @@ jobs:
       The walls stand on L1, 3000 mm high, so they bound nothing at L2 (3657.6 mm).
 
   - fragment: align-elements
-    setup: [create-duct-runs]
+    setup: [create-mep-runs]
     keep-chain: true
     expect: aligned
     set: {systemType: "Supply Air", ductType: "Rectangular Duct: Default", level: "L1", runs: "400x200: 0,-6000,2700; 4000,-6000,2700 | 300x300: 6000,-6000,2700; 9000,-6000,2700", edge: "centre", targetZ: 3000}
@@ -34,7 +34,7 @@ jobs:
       (impl line 162), so the negative is by value: an edge word the card does not take.
 
   - fragment: create-mep-system
-    setup: [create-duct-runs]
+    setup: [create-mep-runs]
     keep-chain: true
     expect: memberIds
     set: {ductType: "Rectangular Duct: Default", level: "L1", runs: "400x200: 0,-6000,2700; 4000,-6000,2700", systemType: "Supply Air", systemName: "Heron Supply"}

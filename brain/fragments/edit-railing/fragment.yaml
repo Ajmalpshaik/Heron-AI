@@ -9,14 +9,18 @@ semantic-identity: "change these railings - a new path, a new host, another type
 kind: action
 domain: revit.elements
 capability: EDIT_RAILING
-version: 2
+version: 3
 source: OFFICIAL
 risk: MODIFY
 
+# VERSION 3 (2026-12-26) - ONE REFUSED VALUE PUTS THAT RAILING BACK WHOLE (row
+# 5b-2341, Constitution Article 8). A path, host or reset Revit says beforehand
+# it will not take, and a value that reads back otherwise, were named while the
+# other parts were kept. Now `report` names each refused value and why, and that
+# nothing on that railing was changed; the other railings go on.
+
 # VERSION 2 (2026-12-26) - When Revit stops with an error part-way, what was
-# already set on that railing is taken back; version 1 left it (row 5b-2341). A
-# path, host or reset Revit says beforehand it will not take is still left out
-# and named in `report`, with the other parts kept, as in version 1.
+# already set on that railing is taken back; version 1 left it (row 5b-2341).
 
 # WHY IT IS BUILT THIS WAY - comments, not `purpose`, because `purpose` is
 # searched and long text pulls other sentences here.
@@ -91,8 +95,8 @@ contract:
       type: IList<string>
 
 proof-held: >
-  the proof below is version 1's and is kept as the record. Version 2 takes a
-  railing back whole when Revit refuses a step, so its C# moved. It is DRAFT
+  the proof below is version 1's and is kept as the record. Versions 2 and 3
+  put a railing back whole when one value is refused, so the C# moved. It is DRAFT
   until one edit kept and one refused are run in Revit (D-30).
 
 proof:

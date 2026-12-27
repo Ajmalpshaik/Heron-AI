@@ -567,7 +567,10 @@ utterances:
   - set the primary connector of this family
   - make the neck connector the primary connector
   - link the inlet and outlet connectors so the system passes through
-  - pair the two connectors of this coil family
+  # REWORDED 2026-12-27 (issue #2154), from "pair the two connectors of this
+  # coil family": the issue's own request, two connectors linked and one made
+  # primary, reached REMOVE_FAMILY_CONNECTOR. The old line still reaches here.
+  - link two connectors of this coil family and make the inlet primary
   - set the connector voltage and poles
   - make the connector 3 phase 400 V
   - allow slope adjustments on the connector

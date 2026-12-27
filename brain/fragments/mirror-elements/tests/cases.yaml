@@ -23,7 +23,15 @@ negative:
   - given: two identical points as the axis
     expect: >
       `degenerate` TRUE, nothing changed, and NO exception. "Your axis has no
-      length" is something a person can act on; a stack trace is not
+      length" is something a person can act on; a stack trace is not. VERSION 3
+      (row 5b-2375): `findings` says NOTHING WAS MIRRORED and that the mirror
+      line needs two different points. NOT RUN on version 3
+
+  - given: >
+      VERSION 3 (row 5b-2375) - planeTo straight above planeFrom, 3000 mm higher
+    expect: >
+      the same refusal, and it says one point is above the other and that a
+      height makes no difference. Nothing changed. NOT RUN
 
   - given: an empty element list
     expect: nothing mirrored, no copies, reported as nothing to do

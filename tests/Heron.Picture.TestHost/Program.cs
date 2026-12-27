@@ -233,6 +233,140 @@ namespace Heron.Picture.TestHost
             return png;
         }
 
+        /// <summary>
+        /// A chat on a model never saved, or one whose id is known (row 5b-2398). An
+        /// empty path is "this model had no file"; null is a chat that does not say.
+        /// </summary>
+        private static void NeverSaved()
+        {
+            HeronPicture.OpenModel found;
+            string message;
+            Func<string, string, string, bool, HeronPicture.OpenModel> model =
+                (title, path, id, front) => new HeronPicture.OpenModel(title, path, front, id);
+            Func<string, string, HeronPicture.OpenModel[], HeronPicture.PinState> asked =
+                (path, id, open) => HeronPicture.Pinned("Tower", path, open, out found, id);
+            const string file = @"C:\jobs\Tower.rvt";
+            var saved = model("Tower", file, null, true);
+            var savedMine = model("Tower", file, "A1", true);
+            var savedOther = model("Tower", file, "B2", true);
+            var draft = model("Tower", "", null, false);
+            var draftMine = model("Tower", "", "A1", false);
+
+            Check(asked("", null, new[] { saved }) == HeronPicture.PinState.NotOpen
+                  && asked("", "A1", new[] { saved }) == HeronPicture.PinState.NotOpen
+                  && asked("", "A1", new[] { savedOther }) == HeronPicture.PinState.NotOpen,
+                  "a saved model is never taken for one that had no file");
+            Check(asked("", "a1", new[] { savedMine }) == HeronPicture.PinState.InFront,
+                  "but the same model saved since is, by its own id");
+            Check(asked("", null, new[] { draft }) == HeronPicture.PinState.Behind
+                  && asked("", "A1", new[] { draft }) == HeronPicture.PinState.Behind,
+                  "and the model still with no file is found, also where Revit gives no id");
+            Check(asked("", null, new[] { draft, saved }) == HeronPicture.PinState.Ambiguous,
+                  "both open and no id to tell them apart: refused, as before");
+            Check(asked("", "A1", new[] { draftMine, savedOther }) == HeronPicture.PinState.Behind
+                  && asked("", "A1", new[] { draftMine, savedMine }) == HeronPicture.PinState.Ambiguous,
+                  "with ids the other project does not count, and two copies of one id stay refused");
+            Check(asked(file, "A1", new[] { savedOther }) == HeronPicture.PinState.NotOpen
+                  && asked(null, "A1", new[] { savedOther }) == HeronPicture.PinState.NotOpen
+                  && asked(file, "A1", new[] { saved }) == HeronPicture.PinState.InFront
+                  && asked(file, "A1", new[] { savedMine }) == HeronPicture.PinState.InFront,
+                  "another id refuses under the same file and name too; an id that is not known does not");
+            Check(asked(null, null, new[] { saved }) == HeronPicture.PinState.InFront
+                  && asked(null, null, new[] { savedOther }) == HeronPicture.PinState.InFront,
+                  "a request that says neither goes by the title, as before");
+
+            Check(HeronPicture.Refusal("Tower", "", new[] { saved }, "Tower", "read", null, out found,
+                                       out message) == "no_such_document"
+                  && message.Contains("had no file") && message.Contains("NOTHING was read")
+                  && message.Contains("use this model") && !message.Contains("No open model"),
+                  "the refusal says the open one has a file, and what to do: " + message);
+            Check(HeronPicture.Refusal("Tower", file, new[] { savedOther }, "Tower", "read", null, out found,
+                                       out message, "A1") == "no_such_document"
+                  && message.Contains("another model") && message.Contains("use this model")
+                  && !message.Contains("No open model"),
+                  "and that a file now holds another model: " + message);
+            Check(HeronPicture.Refusal("Tower", "", new[] { model("Annexe", "", null, true) }, "Annexe", "read",
+                                       null, out found, out message) == "no_such_document"
+                  && message.Contains("No open model called \"Tower\""),
+                  "a model that is simply closed is said to be that");
+        }
+
+        /// <summary>
+        /// Why a request that names its model cannot be answered - one rule for
+        /// the picture, Select by Category and every list (row 5b-2389).
+        /// </summary>
+        private static void WhyNot(IList<HeronPicture.OpenModel> open)
+        {
+            HeronPicture.OpenModel found;
+            string message;
+            var family = open[0];
+            Check(HeronPicture.Refusal(family.Title, family.Path, open, "Tower", "read", null,
+                                       out found, out message) == null
+                  && found == family && message == null,
+                  "a list is not refused while another model is in front: the named one is found");
+            Check(HeronPicture.Refusal(family.Title, family.Path, open, "Tower", "selected",
+                                       HeronPicture.BehindSelection, out found, out message)
+                  == "document_not_in_front"
+                  && message.Contains("\"" + family.Title + "\"") && message.Contains("\"Tower\"")
+                  && message.Contains("NOTHING was selected")
+                  && message.Contains("Bring \"" + family.Title + "\" to the front"),
+                  "a selection is, and says nothing was selected and which model to bring forward");
+            message = HeronPicture.BehindSelection("Tower", "Tower");
+            Check(message.Contains("another file of the same name is in front")
+                  && message.Contains("Bring the other \"Tower\" to the front"),
+                  "and of two files of one name, it says the other one");
+            foreach (var done in new[] { "isolated", "hidden", "reset" })
+            {
+                message = HeronPicture.BehindView("Tower", "Annexe", done);
+                Check(message.Contains("NOTHING was " + done) && message.Contains("\"Annexe\"")
+                      && message.Contains("Bring \"Tower\" to the front")
+                      && !message.Contains("selected"),
+                      "a view behind another model is refused in its own words: " + done);
+            }
+            message = HeronPicture.BehindMove("Tower", "Annexe");
+            Check(message.Contains("NOTHING was moved") && message.Contains("nothing to approve")
+                  && message.Contains("Bring \"Tower\" to the front"),
+                  "and so is a move, with nothing left to say yes to");
+            Check(HeronPicture.BehindMove("Tower", "Tower").Contains("Bring the other \"Tower\"")
+                  && HeronPicture.BehindView("Tower", "Tower", "reset").Contains("Bring the other \"Tower\""),
+                  "both say the other one, of two files of one name");
+            // THE ACTIVITY PANE'S SELECT AND ZOOM (row 5b-2397): nobody there can
+            // say "use this model", so its words are its own.
+            var said = new[]
+            {
+                HeronPicture.ForAChange("document_not_in_front", "Tower", @"C:\A\Tower.rvt", "Annexe"),
+                HeronPicture.ForAChange("document_not_in_front", "Tower", @"C:\A\Tower.rvt", "Tower"),
+                HeronPicture.ForAChange("no_such_document", "Tower", @"C:\A\Tower.rvt", "Tower"),
+                HeronPicture.ForAChange("no_such_document", "Tower", null, "Annexe"),
+                HeronPicture.ForAChange("no_such_document", "Tower", "", "Tower"),
+                HeronPicture.ForAChange("ambiguous_document", "Tower", null, "Tower"),
+                HeronPicture.ForAChange("ambiguous_document", "Tower", "", "Tower"),
+                HeronPicture.ForAChange("wrong_document", "", null, "Tower"),
+            };
+            foreach (var one in said)
+                Check(one.Contains("Nothing was selected") && !one.Contains("use this model")
+                      && !one.Contains("chat"), "a change's elements are not shown, and it says so: " + one);
+            Check(said[0].Contains("Bring \"Tower\" to the front") && said[0].Contains("\"Annexe\"")
+                  && said[1].Contains("Bring the other \"Tower\" to the front"),
+                  "which model to bring forward, also of two of one name");
+            Check(said[2].Contains(@"C:\A\Tower.rvt") && said[3].Contains("not open")
+                  && said[4].Contains("no file") && said[5].Contains("More than one open model"),
+                  "a file that is not open, a model that is not open, one that had no file, and two of one name");
+            Check(HeronPicture.Refusal("Old", @"C:\gone\Old.rvt", open, "Tower", "read", null,
+                                       out found, out message) == "no_such_document"
+                  && message.Contains(@"C:\gone\Old.rvt") && message.Contains(family.Title)
+                  && message.Contains("NOTHING was read"),
+                  "a model that is not open is refused by its file, with what is open");
+            var twins = new List<HeronPicture.OpenModel>
+                { new HeronPicture.OpenModel("Draft", "", false), new HeronPicture.OpenModel("Draft", "", true) };
+            Check(HeronPicture.Refusal("Draft", "", twins, "Draft", "read", null, out found, out message)
+                  == "ambiguous_document" && found == null && message.Contains("NOTHING was read"),
+                  "and two of one name are refused, one of them in front or not");
+            Check(HeronPicture.Refusal(null, null, open, "Tower", "read", null, out found, out message)
+                  == null && found == null,
+                  "naming none refuses nothing and finds none: the caller takes the one in front");
+        }
+
         private static int Main()
         {
             Console.WriteLine("A picture's longest side is the width asked, and a family's frame is its parts");
@@ -410,6 +544,8 @@ namespace Heron.Picture.TestHost
             Check(said.Contains("\"TB_A0_Sheet\"") && said.Contains("\"Tower-HVAC-M3D_R00\"")
                   && said.Contains("NOTHING was pictured") && said.Contains("Bring \"TB_A0_Sheet\" to the front"),
                   "the refusal names both models, says nothing was pictured, and says how to fix it");
+            WhyNot(open);
+            NeverSaved();
 
             Reads();
             KeptToTheCrop();

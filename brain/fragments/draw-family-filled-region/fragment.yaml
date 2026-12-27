@@ -46,7 +46,12 @@ capability: DRAW_FAMILY_FILLED_REGION
 # across and 0.1 mm high, which version 2 drew, was refused. "In a line" is
 # measured as version 2 measured it, the way the other shape tools do; nothing
 # version 2 drew is refused now. Nothing else moved.
-version: 4
+#
+# VERSION 5 (2026-12-26, FRAGMENT-ISSUES 5b-2360, issue #2250) - A LAST CORNER
+# TAKEN TO THE FIRST IS SAID, still DRAFT. A last corner nearer the first than
+# Revit's shortest curve was moved onto it without a word. The same region is
+# drawn; `findings`, and any refusal, now say where it was written and how far.
+version: 5
 source: OFFICIAL
 risk: MODIFY
 

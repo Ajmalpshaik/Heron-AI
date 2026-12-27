@@ -631,3 +631,6 @@ utterances:
   # another; a new one of the same type, placed in the other wall, is this job.
   - put another door of this type in that wall
   - place the same window type in another wall
+  # ADDED 2026-12-27 (issue #2200): "copy a door from one wall to another
+  # wall" still reached SELECT_BY_HOST.
+  - the same door in another wall as well

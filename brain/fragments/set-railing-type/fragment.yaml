@@ -9,14 +9,19 @@ semantic-identity: "set up a railing type - its top rail, handrail, heights and 
 kind: action
 domain: revit.elements
 capability: SET_RAILING_TYPE
-version: 4
+version: 5
 source: OFFICIAL
 risk: MODIFY
 
+# VERSION 5 (2026-12-26) - ONE REFUSED VALUE PUTS THE TYPE BACK WHOLE (row
+# 5b-2341, Constitution Article 8). A value that reads back otherwise, a handrail
+# side on a type with no handrail among them, was called NOT AS ASKED while the
+# other values, and the copy, were kept. Now `report` names each refused value
+# and why, and that nothing was changed; no copy is left.
+
 # VERSION 4 (2026-12-26) - When Revit stops with an error on one value, what was
 # set before it, and the copy made for `duplicateAs`, are taken back; version 3
-# left them (row 5b-2341). A value Revit took and that reads back otherwise is
-# still kept and said to be NOT AS ASKED, as in version 3.
+# left them (row 5b-2341).
 
 # WHY IT IS BUILT THIS WAY - comments, not `purpose`, because `purpose` is
 # searched and long text pulls other sentences here.
@@ -129,8 +134,8 @@ contract:
       type: IList<string>
 
 proof-held: >
-  the proof below is version 3's and is kept as the record. Version 4 takes
-  everything back when Revit refuses one value, so its C# moved. It is DRAFT
+  the proof below is version 3's and is kept as the record. Versions 4 and 5
+  take everything back when one value is refused, so the C# moved. It is DRAFT
   until one type set and one refused are run in Revit (D-30).
 
 proof:

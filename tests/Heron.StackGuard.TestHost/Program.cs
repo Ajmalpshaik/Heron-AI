@@ -231,6 +231,8 @@ namespace Heron.StackGuard.TestHost
 
             RunClock();
             Console.WriteLine();
+            KeptScripts();
+            Console.WriteLine();
 
             Refusals(sources);
             Console.WriteLine();
@@ -586,6 +588,37 @@ namespace Heron.StackGuard.TestHost
                     "var skipped = 0; try { int.Parse(\"x\"); } catch (Exception) { skipped++; } "
                     + "throw new InvalidOperationException(" + own + ");");
 
+            Refuses("one whose words a helper made",
+                    "Func<string> much = () => \"600 mm\"; throw new InvalidOperationException(much() + \" is too far.\");");
+
+            // BEFORE ANYTHING CAN HAVE BEEN CAUGHT (row 5b-2374): the list of
+            // what is wrong with the typed values, which a catch further down
+            // fills too.
+            const string broken = "string s = null; ";
+            const string listed = "var wrong = new System.Collections.Generic.List<string>(); ";
+            const string typed = "wrong.Add(" + own + "); ";
+            const string stops = "if (wrong.Count > 0) throw new InvalidOperationException(string.Join(\", \", wrong)); ";
+            const string keeps = "try { var n = s.Length; } catch (Exception ex) { wrong.Add(ex.Message); } ";
+            Refuses("one that stands before the catch that fills its list too",
+                    broken + listed + typed + stops + keeps);
+            Refuses("the same, in a tool that keeps a helper with that catch for later",
+                    broken + listed + typed + stops + "Action read = () => { " + keeps + "}; read();");
+            Refuses("one inside the try, over a name its own catch sets",
+                    "string why = null; try { if (why == null) throw new InvalidOperationException(" + own + "); } "
+                    + "catch (InvalidOperationException ex) { why = ex.Message; throw; }");
+            Faults("the same list, with the catch before the stop", broken + listed + keeps + stops);
+            Faults("the stop first, in a loop that comes round to it after the catch",
+                   broken + listed + "for (var i = 0; i < 2; i++) { " + stops + keeps + "}");
+            Faults("the stop first, and a goto back to it",
+                   broken + listed + "{ again: " + stops + keeps + "goto again; }");
+            Faults("the catch further down, in a method called before the stop",
+                   broken + listed + "read(); " + stops + "void read() { " + keeps + "}");
+            Faults("the stop further up, in a helper called after the catch",
+                   broken + listed + "Action stop = () => { " + stops + "}; " + keeps + "stop();");
+            Faults("the stop in the finally of a try that caught it",
+                   broken + listed + "try { var n = s.Length; } catch (Exception ex) { wrong.Add(ex.Message); } "
+                   + "finally { " + stops + "}");
+
             // .NET'S OWN, of the same type and of others.
             Faults("First() of an empty list, which .NET throws as InvalidOperationException",
                    "var one = new int[0].First();");
@@ -641,6 +674,20 @@ namespace Heron.StackGuard.TestHost
                    + "string kept = null; Action<string> note = m => { kept = m; }; "
                    + "try { var n = s.Length; } catch (Exception ex) { note(ex.Message); } "
                    + "throw new InvalidOperationException(kept);");
+
+            Faults("a helper that hands the crash's words back", crash
+                   + "Func<string> read = () => { try { return s.Length.ToString(); } catch (Exception ex) { return ex.Message; } }; "
+                   + "throw new InvalidOperationException(\"It reads \" + read());");
+            Faults("the same, under another name and asked first", crash
+                   + "Func<string> read = () => { try { var n = s.Length; return null; } catch (Exception ex) { return ex.Message; } }; "
+                   + "var said = read(); if (said != null) throw new InvalidOperationException(" + own + ");");
+            Faults("the same, through a second helper", crash
+                   + "string read() { try { return s.Length.ToString(); } catch (Exception ex) { return \"no: \" + ex.Message; } } "
+                   + "string told() => read(); throw new InvalidOperationException(told());");
+            Faults("the same, the second helper written first and the first one's name used already", crash
+                   + "string told() => read(); string read() { try { return s.Length.ToString(); } "
+                   + "catch (Exception read) { return read.Message; } } "
+                   + "throw new InvalidOperationException(told());");
 
             // UNGUARDED, IT IS A FAULT: what the guard could not rewrite is
             // never called a refusal.
@@ -814,6 +861,123 @@ namespace Heron.StackGuard.TestHost
                 return true;
             }
             return false;
+        }
+
+        // ------------------------------------------------------------------
+        // What is kept of a compiled script (row 5b-1110). Heron keeps every
+        // one for the Revit session, and a Roslyn Script holds its whole
+        // compilation - 75 to 180 MB each against Revit's API.
+        // ------------------------------------------------------------------
+
+        private static void KeptScripts()
+        {
+            Console.WriteLine("A compiled script is kept without its compilation, and answers the same (5b-1110)");
+
+            foreach (var code in new[]
+            {
+                "var a = 1; string b = null; var c = new System.Collections.Generic.List<string> { \"x\" }; bool d = c.Count == 1;",
+                "var done = \"early\"; int never = 7; if (done.Length > 0) return done; never = 8;",
+                "int n = 0; foreach (var x in new[] { 1, 2, 3 }) { n += x; } Func<int> later = () => n; n = 9;",
+                "int Twice(int v) { return v * 2; } class Row { public int Id = 4; } var t = Twice(new Row().Id); const int k = 3;",
+                "var (left, right) = (1, \"two\"); object _own = left; var @event = 5; dynamic any = 6;",
+                "using (var held = new System.IO.MemoryStream()) { held.WriteByte(1); } var after = true; { var inner = 1; }",
+                "return 5;",
+            })
+            {
+                var references = HeronFragmentReferences.With();
+                var kept = HeronScriptEngine.Compile(code, Referencing(references), typeof(StandInGlobals), new List<string>());
+                var whole = CSharpScript.Create<object>(code, (ScriptOptions)Referencing(references), typeof(StandInGlobals));
+                Check(kept != null, "compiles: " + code);
+                if (kept == null) continue;
+                Check(HeronScriptEngine.EntryOf(whole) != null, "this compiler's own method is found, so nothing falls back");
+                var expected = Said(HeronScriptEngine.RunHeld(whole, new StandInGlobals()));
+                var got = Said(HeronScriptEngine.Run(kept, new StandInGlobals()));
+                Check(got == expected, "leaves the same variables, in the same order: " + got
+                                       + (got == expected ? "" : " - and not " + expected));
+                Check(Said(HeronScriptEngine.Run(kept, new StandInGlobals())) == expected, "and the same when it is run again");
+            }
+
+            // ONE COMPILE, GIVEN OR NOT: the line an optional input is bound by.
+            const string list = "System.Collections.Generic.List<int>";
+            var needs = HeronBindingNote.Line("bool", "on", "false") + HeronBindingNote.Line("string", "view", "null")
+                      + HeronBindingNote.Line(list, "many", "new " + list + "()") + HeronBindingNote.Line("int", "must", null);
+            var asked = HeronScriptEngine.Compile(needs + "var n = many.Count;",
+                Referencing(HeronFragmentReferences.With()), typeof(StandInGlobals), new List<string>());
+            Check(asked != null, "the generated lines compile: " + needs);
+            if (asked != null)
+            {
+                var values = new StandInGlobals();
+                values.__heron["must"] = 5;
+                Check(Said(HeronScriptEngine.Run(asked, values)).EndsWith("on=False;view=null;many=" + new List<int>() + ";must=5;n=0;",
+                                                                          StringComparison.Ordinal),
+                      "an input left out is what its card says it is then - " + Said(HeronScriptEngine.Run(asked, values)));
+                values.__heron["on"] = true;
+                values.__heron["view"] = "Level 1";
+                values.__heron["many"] = new List<int> { 1, 2 };
+                Check(Said(HeronScriptEngine.Run(asked, values)).EndsWith("on=True;view=Level 1;many=" + new List<int>() + ";must=5;n=2;",
+                                                                          StringComparison.Ordinal),
+                      "and the SAME compiled script takes them when they are given - " + Said(HeronScriptEngine.Run(asked, values)));
+                values.__heron["view"] = null;
+                Check(Said(HeronScriptEngine.Run(asked, values)).Contains("view=null;"), "a given nothing is nothing");
+            }
+
+            object compiled;
+            var script = LetGo(out compiled);
+            for (var i = 0; i < 3; i++) { GC.Collect(); GC.WaitForPendingFinalizers(); }
+            Check(!script.IsAlive, "once it has run, the compilation is let go while the script is still held");
+            Check(Said(HeronScriptEngine.Run(compiled, new StandInGlobals())) == "n=1;twice=System.Func`1[System.Int32];",
+                  "and it still runs");
+
+            Console.WriteLine("  seven shapes of script compared with Roslyn's own run of them");
+            Check(HeronScriptEngine.EntryOf(new object()) == null, "a compiler without that method gives none, and never throws");
+            KeptWholeIsSaid();
+        }
+
+        /// <summary>
+        /// The fallback itself, RUN: a compiler without the method keeps the
+        /// whole script, answers the same, and says so once. Asked by
+        /// REFLECTION, so this host builds on the code as it stood and each
+        /// check there FAILS rather than the build crashing (heron-ship 2a).
+        /// </summary>
+        private static void KeptWholeIsSaid()
+        {
+            const BindingFlags flags = BindingFlags.Static | BindingFlags.NonPublic;
+            var asked = typeof(HeronScriptEngine).GetField("_executor", flags);
+            var said = typeof(HeronScriptEngine).GetMethod("KeptWhole", flags);
+            Check(asked != null && said != null, "the engine can say that a script was kept whole");
+            if (asked == null || said == null) return;
+            Check(said.Invoke(null, null) == null, "with Heron's own compiler there is nothing to say");
+
+            var real = asked.GetValue(null);
+            asked.SetValue(null, "NoSuchMethod");
+            try
+            {
+                Func<string> run = () => Said(HeronScriptEngine.Run(HeronScriptEngine.Compile("int n = 3; var s = \"x\";",
+                    Referencing(HeronFragmentReferences.With()), typeof(StandInGlobals), new List<string>()), new StandInGlobals()));
+                Check(run() == "n=3;s=x;", "a compiler without the method still runs a tool, with the same answer");
+                Check(run() == "n=3;s=x;", "and the next one");
+                var words = said.Invoke(null, null) as string;
+                Check(words != null && words.Contains("no method named NoSuchMethod") && words.Contains("Microsoft.CodeAnalysis.CSharp")
+                      && words.IndexOf('\n') < 0, "it is said in one line, with the reason and the compiler: " + words);
+                Check(said.Invoke(null, null) == null, "and once only, however many tools are kept whole");
+            }
+            finally { asked.SetValue(null, real); }
+        }
+
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        private static WeakReference LetGo(out object compiled)
+        {
+            compiled = HeronScriptEngine.Compile("int n = 1; Func<int> twice = () => n * 2;",
+                Referencing(HeronFragmentReferences.With()), typeof(StandInGlobals), new List<string>());
+            var held = compiled.GetType().GetField("_script", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(compiled);
+            var compilation = new WeakReference(((Script<object>)held).GetCompilation());
+            HeronScriptEngine.Run(compiled, new StandInGlobals());
+            return compilation;
+        }
+
+        private static string Said(IList<KeyValuePair<string, Func<object>>> left)
+        {
+            return string.Concat(left.Select(v => v.Key + "=" + (v.Value() ?? "null") + ";"));
         }
 
         private static List<string> CompiledWith(string code, Assembly[] references, string[] imports)
@@ -1226,6 +1390,8 @@ namespace Heron.StackGuard.TestHost
     /// </summary>
     public sealed class StandInGlobals
     {
+        /// <summary>The values a run is given, by name, as HeronFragmentGlobals holds them.</summary>
+        public IDictionary<string, object> __heron = new Dictionary<string, object>();
     }
 }
 

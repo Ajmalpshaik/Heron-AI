@@ -3051,6 +3051,9 @@ async def exercise_change_report(module):
         warning = "NEVER SAVED: 'Panel' has no file on disk."
         check(not any(warning in said for said in (first, second, rolled)),
               "a saved model, or a rollback, is never told it was never saved")
+        # ANOTHER chat: the one above is pinned to Panel's FILE, and a Panel
+        # with no file is not that model (tests/test_document_pin.py).
+        module.pinned.forget()
         revit.reply = dict(kept, documentPath=None)
         module._BATCH = runs.Batch()
         unsaved = [await call("revit_change", asked) for _ in range(2)]
@@ -4231,6 +4234,20 @@ async def exercise_view_image(module):
         check("fitted on its height: 194 x 1000 px" in said
               and "longest side is the width asked" in said,
               "and one line says it was taller than wide, with its size: %r" % said)
+        check("give its parts as `elements`" in said,
+              "a tall VIEW is told its parts can be given as elements: %r" % said)
+        # NOT WHAT WAS JUST DONE (issue #2208): a tall picture of elements was
+        # told to "give its parts as `elements`".
+        for shown, ids in ((3, "310, 312, 313"), (1, "310")):
+            revit.reply = dict(PICTURE_REPLY, mode="elements", view="{3D}",
+                               viewType="ThreeD", pixelWidth=1000, shown=shown,
+                               fittedOn="height", pictureWidth=194, pictureHeight=1000)
+            said, images = await call({"elements": ids, "width": 1000})
+            check(len(images) == 1 and "picture an elevation" in said
+                  and "give its parts as `elements`" not in said
+                  and ("give fewer of them as `elements`" in said) == (shown > 1),
+                  "a tall picture of %d element(s) is not told to give elements again: %r"
+                  % (shown, said))
         revit.reply = dict(PICTURE_REPLY, view="View 1", viewType="ThreeD", pixelWidth=1000,
                            fittedOn="width", pictureWidth=1000, pictureHeight=5159,
                            refitFailed="the view cannot be exported")

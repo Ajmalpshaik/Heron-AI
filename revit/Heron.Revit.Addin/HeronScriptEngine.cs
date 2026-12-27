@@ -8,6 +8,8 @@
 using System;
 using System.Collections.Generic;
 using System.Reflection;
+using System.Threading;
+using System.Threading.Tasks;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Scripting;
@@ -68,13 +70,13 @@ namespace Heron.Revit.Addin
                     errors.Add(diagnostic.ToString());
             }
 
-            return errors.Count == 0 ? script : null;
+            return errors.Count == 0 ? new Ready(script) : null;
         }
 
         /// <summary>Emit what Compile checked, without running it - the warm-up's second half.</summary>
         internal static void Emit(object compiled)
         {
-            ((Script<object>)compiled).CreateDelegate();
+            ((Ready)compiled).Emit();
         }
 
         /// <summary>
@@ -85,7 +87,151 @@ namespace Heron.Revit.Addin
         /// </summary>
         internal static IList<KeyValuePair<string, Func<object>>> Run(object compiled, object globals)
         {
-            var state = ((Script<object>)compiled).RunAsync(globals).GetAwaiter().GetResult();
+            return ((Ready)compiled).Run(globals);
+        }
+
+        /// <summary>
+        /// One compiled script, kept for the Revit session - and what of it is
+        /// kept is the point (row 5b-1110, issue #932).
+        ///
+        /// A Script HOLDS ITS WHOLE COMPILATION: the syntax tree and everything
+        /// the compiler read of Revit's API to bind it. Measured 2026-12-26 with
+        /// six tools of the library against Revit's reference assemblies: about
+        /// 75 MB each on .NET Framework and 180 MB each on .NET 8, for as long
+        /// as the Script is held, and 1 or 2 MB once it is not. Building the
+        /// references once instead changed nothing. None of it is needed to run:
+        /// a script runs through the one method it was compiled into.
+        ///
+        /// SO, ONCE EMITTED, THAT METHOD IS KEPT AND THE SCRIPT IS LET GO. The
+        /// method is asked of Roslyn by a name it does not publish, because the
+        /// delegate it does publish (CreateDelegate) hands back no variables -
+        /// and they are how a tool answers. When this compiler has no such
+        /// method, or it is not the one expected, the Script is kept and run
+        /// exactly as before: the memory is then held as it was, nothing else
+        /// differs, and KeptWhole says so once. Heron ships its own compiler,
+        /// so that is another
+        /// add-in's on Revit 2020 to 2024 - row 5b-575.
+        /// </summary>
+        private sealed class Ready
+        {
+            private Script<object> _script;
+            private Func<object[], Task<object>> _entry;
+
+            internal Ready(Script<object> script) { _script = script; }
+
+            internal void Emit()
+            {
+                if (_entry != null) return;
+                _script.CreateDelegate();
+                string why;
+                _entry = EntryOf(_script, out why);
+                if (_entry != null) _script = null;
+                else Interlocked.CompareExchange(ref _whyKept, why, null);
+            }
+
+            internal IList<KeyValuePair<string, Func<object>>> Run(object globals)
+            {
+                Emit();
+                return _entry != null ? RunEntry(_entry, globals) : RunHeld(_script, globals);
+            }
+        }
+
+        /// <summary>
+        /// The name Roslyn gives that method. A field and not a constant only so
+        /// that a test can ask for one no compiler has, and run what follows.
+        /// </summary>
+        private static string _executor = "GetExecutor";
+
+        // Why the first script of this session was kept whole - null while none was.
+        private static string _whyKept;
+        private static int _whyKeptSaid;
+
+        /// <summary>
+        /// One line for the add-in's log when a script was kept whole, ONCE in a
+        /// Revit session: null when none was, and null ever after it was handed
+        /// out. A string, so it crosses HeronScriptHost's door on a .NET Revit,
+        /// where this class is in a load context of its own and cannot see the
+        /// add-in's log - the add-in asks for it (RevitFragment.SayIfKeptWhole).
+        /// </summary>
+        internal static string KeptWhole()
+        {
+            var why = Volatile.Read(ref _whyKept);
+            if (why == null || Interlocked.Exchange(ref _whyKeptSaid, 1) != 0) return null;
+            return "Heron is keeping compiled tools whole in memory in this Revit session, about "
+                 + "75 to 180 MB each, because " + why + ". The tools run the same. Compiler: "
+                 + Compiler() + " - row 5b-1110.";
+        }
+
+        /// <summary>The method an emitted script runs through, or null when it cannot be had.</summary>
+        internal static Func<object[], Task<object>> EntryOf(object script)
+        {
+            string why;
+            return EntryOf(script, out why);
+        }
+
+        /// <summary>The same, with the reason in `why` when there is none - one line, and null otherwise.</summary>
+        private static Func<object[], Task<object>> EntryOf(object script, out string why)
+        {
+            why = null;
+            try
+            {
+                var asked = script.GetType().GetMethod(_executor,
+                    BindingFlags.Instance | BindingFlags.NonPublic, null,
+                    new[] { typeof(CancellationToken) }, null);
+                if (asked == null)
+                {
+                    why = "this C# compiler has no method named " + _executor;
+                    return null;
+                }
+                var given = asked.Invoke(script, new object[] { CancellationToken.None });
+                var entry = given as Func<object[], Task<object>>;
+
+                // A static method of the script's own class, or it holds
+                // something and is not what RunEntry was written for.
+                if (entry != null && entry.Target == null && entry.Method.Name == "<Factory>") return entry;
+                why = "this C# compiler's " + _executor + " did not hand back the method Heron expects";
+                return null;
+            }
+            catch (Exception failure)
+            {
+                var inner = failure is TargetInvocationException && failure.InnerException != null
+                    ? failure.InnerException : failure;
+                why = "this C# compiler's " + _executor + " could not be asked: "
+                    + (inner.Message ?? "").Replace("\r", " ").Replace("\n", " ");
+                return null;
+            }
+        }
+
+        /// <summary>
+        /// What Roslyn's own RunAsync does for a script with none before it:
+        /// the globals go in the first slot, the script puts itself in the
+        /// second, and its variables are its public fields. Held to RunHeld,
+        /// value for value, by tests/Heron.StackGuard.TestHost.
+        /// </summary>
+        private static IList<KeyValuePair<string, Func<object>>> RunEntry(
+            Func<object[], Task<object>> entry, object globals)
+        {
+            var slots = new[] { globals, null };
+            entry(slots).GetAwaiter().GetResult();
+
+            var ran = slots[1];
+            if (ran == null)
+                throw new InvalidOperationException("the script ran, and what it left could not be read");
+
+            var left = new List<KeyValuePair<string, Func<object>>>();
+            foreach (var field in ran.GetType().GetTypeInfo().DeclaredFields)
+            {
+                if (!field.IsPublic || !(char.IsLetterOrDigit(field.Name[0]) || field.Name[0] == '_')) continue;
+                var held = field;
+                left.Add(new KeyValuePair<string, Func<object>>(held.Name, () => held.GetValue(ran)));
+            }
+            return left;
+        }
+
+        /// <summary>The same run through the Script itself, as every run was until row 5b-1110.</summary>
+        internal static IList<KeyValuePair<string, Func<object>>> RunHeld(object script, object globals)
+        {
+            var state = ((Script<object>)script).RunAsync(globals).GetAwaiter().GetResult();
 
             var left = new List<KeyValuePair<string, Func<object>>>();
             foreach (var variable in state.Variables)

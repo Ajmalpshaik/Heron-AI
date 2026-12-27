@@ -48,22 +48,28 @@ namespace Heron.Revit.Addin
     ///   no view called 'Sheet' in <the project>". `Pinned` names which open
     ///   model the chat meant and where it stands; RevitCapture refuses,
     ///   naming both models, when it is not the one in front.
+    ///
+    /// `Refusal` is asked by RevitPinnedModel for every request that names its
+    /// model, the lists and Select by Category too (row 5b-2389).
     /// </summary>
     internal static class HeronPicture
     {
         /// <summary>One open model, as the pin rule needs it - no Revit type.</summary>
         internal sealed class OpenModel
         {
-            internal OpenModel(string title, string path, bool inFront)
+            internal OpenModel(string title, string path, bool inFront, string id = null)
             {
                 Title = title ?? "";
                 Path = path ?? "";
                 InFront = inFront;
+                Id = id;
             }
 
             internal readonly string Title;
             internal readonly string Path;
             internal readonly bool InFront;
+            /// <summary>Document.CreationGUID, or null: before Revit 2024, and for a family.</summary>
+            internal readonly string Id;
         }
 
         /// <summary>Where the model a chat is pinned to stands among the open ones.</summary>
@@ -88,10 +94,13 @@ namespace Heron.Revit.Addin
         /// alone (case-insensitive); with no path the title does, and two of
         /// one title are ambiguous rather than a tie broken by order. `found`
         /// is the matching model, or null.
+        ///
+        /// AN EMPTY PATH IS AN ANSWER, null is none (row 5b-2398): the chat's
+        /// model had no file. See HasAFileNow, and OtherModel for the ID.
         /// </summary>
         internal static PinState Pinned(string title, string path,
                                         System.Collections.Generic.IList<OpenModel> open,
-                                        out OpenModel found)
+                                        out OpenModel found, string id = null)
         {
             found = null;
             var hasPath = !string.IsNullOrEmpty(path);
@@ -105,9 +114,10 @@ namespace Heron.Revit.Addin
                     ? one.Path.Length > 0
                       && string.Equals(one.Path, path, StringComparison.OrdinalIgnoreCase)
                     : string.Equals(one.Title, title, StringComparison.OrdinalIgnoreCase);
-                if (!same) continue;
-                found = one;
+                if (!same || OtherModel(id, one.Id)) continue;
                 matches++;
+                if (HasAFileNow(path, id, one.Path, one.Id)) continue;
+                found = one;
             }
 
             if (matches > 1)
@@ -117,6 +127,38 @@ namespace Heron.Revit.Addin
             }
             if (found == null) return PinState.NotOpen;
             return found.InFront ? PinState.InFront : PinState.Behind;
+        }
+
+        /// <summary>
+        /// Are these the ids of two different models? Both must be known. An id
+        /// only ever rules a model out: every copy of a project carries the same
+        /// one, so it never says which of two open models was meant.
+        /// </summary>
+        internal static bool OtherModel(string wantedId, string id)
+        {
+            return !string.IsNullOrEmpty(wantedId) && !string.IsNullOrEmpty(id)
+                && !string.Equals(wantedId, id, StringComparison.OrdinalIgnoreCase);
+        }
+
+        /// <summary>
+        /// The chat's model had NO FILE and this one has. It is that model saved
+        /// since, which only the same id shows, or another one of its title: then
+        /// it is not taken, and still counts as a second one of the name.
+        /// </summary>
+        internal static bool HasAFileNow(string wantedPath, string wantedId, string path, string id)
+        {
+            return wantedPath != null && wantedPath.Length == 0 && !string.IsNullOrEmpty(path)
+                && (string.IsNullOrEmpty(wantedId)
+                    || !string.Equals(wantedId, id, StringComparison.OrdinalIgnoreCase));
+        }
+
+        /// <summary>Why an open model of that file or title was not taken.</summary>
+        internal static string NotTaken(string title, bool otherModel)
+        {
+            return otherModel
+                ? "The \"" + title + "\" that is open is another model than the one this chat works on"
+                : "The \"" + title + "\" this chat works on had no file, and the one open now has. Heron "
+                  + "cannot tell whether it is the same model, saved since";
         }
 
         /// <summary>
@@ -131,6 +173,148 @@ namespace Heron.Revit.Addin
                  + "works on (Constitution 12b). NOTHING was pictured. Bring \"" + pinned + "\" to the "
                  + "front in Revit and ask again - or, to work on \"" + front + "\", say 'use this "
                  + "model' first.";
+        }
+
+        /// <summary>
+        /// The same refusal for Select by Category (row 5b-2389). A selection
+        /// belongs to the window in front, and Heron never brings another window
+        /// there by itself, so the modeller is told to.
+        /// </summary>
+        internal static string BehindSelection(string pinned, string front)
+        {
+            return Behind(pinned, front, "A selection shows only in the model in front",
+                          "NOTHING was selected, and what was selected is as it was");
+        }
+
+        /// <summary>
+        /// And for isolate, hide and reset, which act in the view on the screen
+        /// (row 5b-2395). DONE is the word for what was not done.
+        /// </summary>
+        internal static string BehindView(string pinned, string front, string done)
+        {
+            return Behind(pinned, front, "This works in the view on the screen",
+                          "NOTHING was " + done + ", and that view is as it was");
+        }
+
+        /// <summary>And for a move, which takes what is selected or shown in front.</summary>
+        internal static string BehindMove(string pinned, string front)
+        {
+            return Behind(pinned, front, "A move takes what is selected or shown in the model in front",
+                          "NOTHING was moved, and there is nothing to approve");
+        }
+
+        /// <summary>
+        /// One sentence for the three: which model is where, WHY the window is
+        /// needed, what was NOT done, and the two ways out.
+        /// </summary>
+        private static string Behind(string pinned, string front, string why, string notDone)
+        {
+            // TWO FILES OF ONE NAME: "bring Tower forward, Tower is in front" says
+            // nothing, so the names give way to which file is meant.
+            var twins = string.Equals(pinned, front, StringComparison.OrdinalIgnoreCase);
+            return (twins
+                    ? "This chat is pinned to one open file called \"" + pinned + "\", and another file of "
+                      + "the same name is in front in Revit now"
+                    : "This chat is pinned to \"" + pinned + "\", and \"" + front + "\" is the model in "
+                      + "front in Revit now")
+                 + ". " + why + ", and Heron does not switch windows by itself. " + notDone + ". Bring "
+                 + (twins ? "the other \"" + pinned + "\"" : "\"" + pinned + "\"")
+                 + " to the front in Revit and ask again - or, to work on the one in front, say 'use "
+                 + "this model' first.";
+        }
+
+        /// <summary>
+        /// Refusal's codes in the words of the Activity pane's Select and Zoom (row
+        /// 5b-2397), which show the elements of a change made earlier. The modeller
+        /// reads them beside the button, with no chat to say 'use this model' to.
+        /// PATH is the file the change was made in, "" when the model had none,
+        /// null when its record does not say.
+        /// </summary>
+        internal static string ForAChange(string code, string title, string path, string front)
+        {
+            const string nothing = " Nothing was selected.";
+            if (string.IsNullOrEmpty(title))
+                return "This change's record does not say which model it was made in." + nothing;
+
+            var made = "This change was made in \"" + title + "\"";
+            if (code == "document_not_in_front")
+            {
+                var twins = string.Equals(title, front, StringComparison.OrdinalIgnoreCase);
+                return made + (twins ? ", and another file of the same name is in front."
+                                     : ", and the model in front is \"" + front + "\".")
+                     + nothing + " Bring " + (twins ? "the other " : "") + "\"" + title + "\" to the front.";
+            }
+            if (code == "ambiguous_document")
+            {
+                return made + ". More than one open model is called that, and "
+                     + (path == null ? "its record does not say which file it was."
+                                     : "it had no file then to tell them apart by.") + nothing;
+            }
+            if (!string.IsNullOrEmpty(path))
+            {
+                return "This change was made in the file \"" + path + "\", and that file is not open."
+                     + nothing + " If the model was saved under another name or place since, Heron does not "
+                     + "guess which one it is now.";
+            }
+            return path != null && string.Equals(title, front, StringComparison.OrdinalIgnoreCase)
+                ? made + " when it had no file, and the \"" + front + "\" in front has one, so it may be "
+                  + "another model." + nothing
+                : made + ", which is not open in Revit now." + nothing;
+        }
+
+        /// <summary>
+        /// Why a request that names its model cannot be answered from it, as the
+        /// refusal's CODE and MESSAGE - or null when it can, or names none.
+        ///
+        /// ONE COPY, for the picture, Select by Category, every list reader (row
+        /// 5b-2389), isolate, hide, reset and a move (row 5b-2395). BEHIND is what
+        /// the caller says when the model is open and another is in front: all but
+        /// a list need the window, so they pass their sentence; a list needs only
+        /// the model, so it passes null and is let through. NOTHING is the word
+        /// for what was not done - "read", "selected", "pictured". FOUND is the model named, FRONT the
+        /// title of the one in front.
+        /// </summary>
+        internal static string Refusal(string title, string path,
+                                       System.Collections.Generic.IList<OpenModel> open, string front,
+                                       string nothing, Func<string, string, string> behind,
+                                       out OpenModel found, out string message, string id = null)
+        {
+            message = null;
+            switch (Pinned(title, path, open, out found, id))
+            {
+                case PinState.Behind:
+                    if (behind == null) return null;
+                    message = behind(found.Title, front);
+                    return "document_not_in_front";
+                case PinState.NotOpen:
+                    var titles = new List<string>();
+                    string notTaken = null;
+                    foreach (var one in open)
+                    {
+                        if (one == null) continue;
+                        titles.Add(one.Title);
+                        if (string.Equals(string.IsNullOrEmpty(path) ? one.Title : one.Path,
+                                          string.IsNullOrEmpty(path) ? title : path,
+                                          StringComparison.OrdinalIgnoreCase))
+                            notTaken = NotTaken(one.Title, OtherModel(id, one.Id));
+                    }
+                    message = (notTaken
+                               ?? (string.IsNullOrEmpty(path)
+                                   ? "No open model called \"" + title + "\""
+                                   : "No open model saved at \"" + path + "\""))
+                        + ". Open: "
+                        + (titles.Count == 0 ? "(none)" : string.Join(", ", titles.ToArray()))
+                        + ". NOTHING was " + nothing + ". Say 'use this model' to move this chat onto "
+                        + "the one in front.";
+                    return "no_such_document";
+                case PinState.Ambiguous:
+                    message = "More than one open model is called \"" + title + "\", so naming it "
+                        + "cannot say which was meant. NOTHING was " + nothing + ". Save them so their "
+                        + "file paths tell them apart.";
+                    return "ambiguous_document";
+                default:
+                    return null;
+            }
         }
 
         /// <summary>

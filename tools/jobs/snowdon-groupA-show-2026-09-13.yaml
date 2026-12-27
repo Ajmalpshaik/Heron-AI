@@ -38,7 +38,7 @@ defaults:
   write: true
   keep-chain: true
   setup:
-    - select-by-category-name
+    - filter-elements-by-category
     - set-selection
     - hide-elements
 

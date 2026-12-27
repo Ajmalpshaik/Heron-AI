@@ -44,8 +44,148 @@ namespace Heron.KeepQuestion.TestHost
             if (!condition) Failures.Add(what);
         }
 
+        /// <summary>
+        /// Row 5b-2376: the chat was told NOTHING IS DELETED while a delete the
+        /// modeller had said yes to was still being kept.
+        /// </summary>
+        private static void WhatACallerIsTold()
+        {
+            Console.WriteLine("0. what a caller that stops waiting is told (row 5b-2376)");
+            var wait = new HeronPersonWait();
+            Check(wait.Now == HeronPersonWait.Reply.StillRunning, "a job nobody was asked about is still running");
+
+            wait.DeleteBoxUp();
+            Check(wait.Now == HeronPersonWait.Reply.DeleteBox, "the delete box is up");
+            wait.Answered(true);
+            Check(wait.Now == HeronPersonWait.Reply.DeleteAnswered,
+                  "Delete pressed in time: a yes being carried out - the box is no longer open");
+            wait.KeepBoxUp();
+            Check(wait.Now == HeronPersonWait.Reply.KeepBox,
+                  "and a Keep or Discard box after that Delete is the box that is open");
+            wait.Answered(true);
+            Check(wait.Now == HeronPersonWait.Reply.KeepAnswered, "Keep pressed: that yes is being carried out");
+
+            foreach (var up in new Action<HeronPersonWait>[]
+                     { w => w.DeleteBoxUp(), w => w.CloseBoxUp(), w => w.KeepBoxUp() })
+            {
+                var no = new HeronPersonWait();
+                up(no);
+                no.Answered(false);
+                Check(no.Now == HeronPersonWait.Reply.StillRunning,
+                      "a box answered no, too late or not at all leaves a job that is still running");
+            }
+
+            var close = new HeronPersonWait();
+            close.CloseBoxUp();
+            Check(close.Now == HeronPersonWait.Reply.CloseBox, "the close box is up");
+            close.Answered(true);
+            Check(close.Now == HeronPersonWait.Reply.CloseAnswered,
+                  "Close without saving pressed in time: a yes being carried out");
+
+            var click = new HeronPersonWait();
+            click.ClickAwaited();
+            Check(click.Now == HeronPersonWait.Reply.Click, "Revit's pick is waited for");
+            click.KeepBoxUp();
+            Check(click.Now == HeronPersonWait.Reply.KeepBox, "and a box after it is what is open");
+            var none = new HeronPersonWait();
+            none.Answered(true);
+            Check(none.Now == HeronPersonWait.Reply.StillRunning, "a yes with no box up is no box's yes");
+
+            foreach (HeronPersonWait.Reply reply in Enum.GetValues(typeof(HeronPersonWait.Reply)))
+            {
+                var said = HeronPersonWait.Words(reply, "60");
+                if (reply == HeronPersonWait.Reply.Click || reply == HeronPersonWait.Reply.KeepBox)
+                {
+                    Check(said == null, reply + ": its words are the dispatcher's");
+                    continue;
+                }
+                Check(!string.IsNullOrEmpty(said), reply + ": has words");
+                Check((said.IndexOf("NOTHING IS DELETED", StringComparison.OrdinalIgnoreCase) >= 0)
+                          == (reply == HeronPersonWait.Reply.DeleteBox),
+                      reply + ": nothing is deleted is said of an open delete box and of nothing else");
+                Check((said.IndexOf("NOTHING IS CLOSED", StringComparison.OrdinalIgnoreCase) >= 0)
+                          == (reply == HeronPersonWait.Reply.CloseBox),
+                      reply + ": nothing is closed is said of an open close box and of nothing else");
+                var yes = reply == HeronPersonWait.Reply.DeleteAnswered
+                       || reply == HeronPersonWait.Reply.CloseAnswered
+                       || reply == HeronPersonWait.Reply.KeepAnswered;
+                Check(said.Contains("NOT KNOWN YET whether") == yes,
+                      reply + ": a yes being carried out says how it ended is not known - never that it is done");
+                if (yes || reply == HeronPersonWait.Reply.StillRunning)
+                    Check(said.IndexOf("do not repeat the request", StringComparison.OrdinalIgnoreCase) >= 0
+                              && !said.Contains("ask again"),
+                          reply + ": it is not to be asked again");
+            }
+            Check(HeronPersonWait.Words(HeronPersonWait.Reply.StillRunning, "60")
+                      == "Revit started the request but has not finished within 60 seconds. "
+                       + "It is still working; do not repeat the request.",
+                  "a job with no box says what it always said");
+            Console.WriteLine();
+        }
+
+        /// <summary>
+        /// Two waits that were over and still told as open. A pick that has
+        /// ended is not a click waited for; and a change sent while a press is
+        /// being carried out was told that Revit is showing a box. Asked by
+        /// REFLECTION, so this host builds on the code as it stood and each
+        /// check there FAILS rather than the build crashing (heron-ship 2a).
+        /// </summary>
+        private static void WhatASecondChangeIsTold()
+        {
+            Console.WriteLine("0b. a pick that is over, and what a second change is told");
+            var flags = System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Instance
+                      | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public;
+            var over = typeof(HeronPersonWait).GetMethod("ClickOver", flags);
+            Check(over != null, "HeronPersonWait can be told that the pick is over");
+            if (over != null)
+            {
+                var click = new HeronPersonWait();
+                click.ClickAwaited();
+                over.Invoke(click, null);
+                Check(click.Now == HeronPersonWait.Reply.StillRunning,
+                      "once the pick is over, the job is one that is still running");
+                Check((HeronPersonWait.Words(click.Now, "60") ?? "").StartsWith("Revit started the request but has not finished"),
+                      "and a caller that stops waiting is told so in the ordinary words");
+                foreach (var up in new Action<HeronPersonWait>[]
+                         { w => w.DeleteBoxUp(), w => w.CloseBoxUp(), w => w.KeepBoxUp(),
+                           w => { w.KeepBoxUp(); w.Answered(true); } })
+                {
+                    var other = new HeronPersonWait();
+                    up(other);
+                    var was = other.Now;
+                    over.Invoke(other, null);
+                    Check(other.Now == was, was + ": the end of a pick closes no box and undoes no yes");
+                }
+            }
+
+            var busy = typeof(HeronPersonWait).GetMethod("Busy", flags);
+            Check(busy != null, "HeronPersonWait has the words for a change sent meanwhile");
+            if (busy != null)
+            {
+                foreach (HeronPersonWait.Reply reply in Enum.GetValues(typeof(HeronPersonWait.Reply)))
+                {
+                    var said = (string)busy.Invoke(null, new object[] { reply }) ?? "";
+                    var open = reply == HeronPersonWait.Reply.Click || reply == HeronPersonWait.Reply.KeepBox
+                            || reply == HeronPersonWait.Reply.DeleteBox || reply == HeronPersonWait.Reply.CloseBox;
+                    Check(said.Contains("NOT sent") && said.Contains("nothing of it ran"),
+                          reply + ": the second change is said not to have been sent");
+                    Check(said.Contains("showing you a box") == open && said.Contains("Answer that box") == open,
+                          reply + ": a box is named, and to be answered, only while one is open");
+                    var press = reply == HeronPersonWait.Reply.DeleteAnswered ? "Delete"
+                              : reply == HeronPersonWait.Reply.CloseAnswered ? "Close without saving"
+                              : reply == HeronPersonWait.Reply.KeepAnswered ? "Keep" : null;
+                    Check(said.Contains("still carrying out your last answer") == (press != null)
+                              && (press == null || said.Contains("(" + press + ")")),
+                          reply + ": a yes being carried out is said as that, by the press it was");
+                }
+            }
+            Console.WriteLine();
+        }
+
         private static int Main()
         {
+            WhatACallerIsTold();
+            WhatASecondChangeIsTold();
             Console.WriteLine("1. one box, two doors");
             Check(HeronKeepQuestion.Title.Length > 0, "it has a title");
             Check(HeronKeepQuestion.Headline("CREATE_LEVEL", false) == "Keep what Heron just did?",
@@ -667,6 +807,7 @@ namespace Heron.KeepQuestion.TestHost
             DeleteBoxNamesAndCloses();
             UnsavedRefusalNamesTheFile();
             DeleteBoxListsRevitsOwnApart();
+            DeleteBoxSaysWhatIsPinned();
         }
 
         /// <summary>
@@ -828,6 +969,64 @@ namespace Heron.KeepQuestion.TestHost
                 rows, true, 0, 0, "", "14:32");
             Check(HeronDeleteQuestion.Title(rows.Count) == "Delete 6 elements?" && content.Contains("Revit counts 6 elements"),
                   "N still counts every one of them - D-142 unchanged, no hidden exception");
+        }
+
+        /// <summary>
+        /// Row 5b-2359, issue #2249: Revit 2020 to 2025 deletes a pinned
+        /// element with no warning, and the box said nothing of a pin. Asked by
+        /// REFLECTION, so this host builds on the code as it stood and each
+        /// check there FAILS rather than the build crashing (heron-ship 2a).
+        /// </summary>
+        private static void DeleteBoxSaysWhatIsPinned()
+        {
+            Console.WriteLine();
+            Console.WriteLine("19. what is pinned is said in the delete box, and nothing else about it changes (row 5b-2359)");
+            var make = typeof(HeronDeleteQuestion.Going).GetConstructor(
+                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic
+                | System.Reflection.BindingFlags.Public, null,
+                new[] { typeof(string), typeof(string), typeof(string), typeof(string), typeof(bool?) }, null);
+            Check(make != null, "a row of the delete box carries whether the element is pinned");
+            if (make == null) return;
+            Func<string, string, string, bool?, HeronDeleteQuestion.Going> going =
+                (id, cat, with, pin) => (HeronDeleteQuestion.Going)make.Invoke(new object[] { id, cat, with, null, pin });
+            Func<IList<HeronDeleteQuestion.Going>, string> content = rows =>
+                HeronDeleteQuestion.Content("delete these", "delete-elements", "Tower-A", rows, true, 0, 0, "", "14:32");
+
+            var plain = new List<HeronDeleteQuestion.Going>
+                { going("101", "Walls", null, false), going("201", "Doors", "Walls", false) };
+            Check(content(plain).IndexOf("pin", StringComparison.OrdinalIgnoreCase) < 0
+                  && HeronDeleteQuestion.Ids(plain) == "Element ids: 101, 201",
+                  "nothing pinned: not a word about pins, in the box or in the id list");
+            Check(content(new List<HeronDeleteQuestion.Going> { new HeronDeleteQuestion.Going("101", "Walls", null),
+                                                               new HeronDeleteQuestion.Going("201", "Doors", "Walls") })
+                  == content(plain), "and the box is word for word what it was");
+
+            var some = new List<HeronDeleteQuestion.Going>
+                { going("201", "Doors", "Walls", true), going("101", "Walls", null, true),
+                  going("102", "Walls", null, false), going("301", null, null, null) };
+            var said = content(some);
+            Check(said.Contains("2 of these are pinned: Walls (id 101), Doors (id 201)."),
+                  "two pinned: counted and named, the ones deleted in their own right first");
+            Check(said.Contains("Whether 1 of these is pinned could not be read: (no category) (id 301)."),
+                  "and one whose pin could not be read is said, never guessed");
+            Check(HeronDeleteQuestion.Ids(some) == "Element ids: 201 (pinned), 101 (pinned), 102, 301 (pin not read)",
+                  "each is marked in the id list: " + HeronDeleteQuestion.Ids(some));
+            Check(said.Contains("Revit counts 4 elements that would go")
+                  && string.Join("|", HeronDeleteQuestion.Lines(some))
+                     == string.Join("|", HeronDeleteQuestion.Lines(some.Select(g =>
+                            new HeronDeleteQuestion.Going(g.Id, g.Category, g.GoesWith)).ToList())),
+                  "what it counts, and every line of the list, is unchanged by a pin");
+            Check(content(new List<HeronDeleteQuestion.Going> { going("101", "Walls", null, true), going("102", "Walls", null, false) })
+                      .Contains("1 of these is pinned: Walls (id 101)."), "one is said as one");
+
+            var many = Enumerable.Range(1, 200).Select(n => going((1000000 + n).ToString(), "Walls", null, true)).ToList();
+            var long_ = content(many);
+            var line = long_.Split('\n').First(l => l.Contains("pinned"));
+            Check(line.StartsWith("200 of these are pinned: ") && line.EndsWith(" and 190 more.")
+                  && line.Split(new[] { "(id " }, StringSplitOptions.None).Length - 1 == 10,
+                  "200 pinned: ten by name and the rest counted");
+            Check(line.Length < 300 && long_.Length < 900,
+                  "so the box stays short enough to read (" + line.Length + " and " + long_.Length + " letters)");
         }
 
         private static string Short(string text)

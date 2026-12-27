@@ -172,7 +172,24 @@ positive:
       cut with both members and the SAME after-volume COMBINE_FAMILY_FORMS
       reported, 968.584 L, "as joined or cut"
 
+  # VERSION 9 (2026-12-26, issue #2210). NOT RUN. Version 8 gives no material.
+  - given: >
+      VERSION 9. A scratch family with three solid extrusions and one void: the
+      first left By Category, the second given a material in the family, the
+      third with its Material linked to a family material parameter "Body
+      Material"; which "all"
+    expect: >
+      the first solid's line says "material By Category", the second's
+      "material <that material's name>", the third's "material <the current
+      type's value> (linked to Body Material)"; the void's line has no material.
+      The current type's Body Material changed and read again: the third's name
+      follows it and the other two are the same
+
 negative:
+  # VERSION 9 (2026-12-26, issue #2210). NOT RUN.
+  - given: VERSION 9. The same family, which "void"
+    expect: formCount 1 and the word "material" nowhere in formList - a void has none to show
+
   # VERSION 8 (2026-12-03, row 5b-295). NOT RUN - Group RZ, RZ5's negative.
   - given: >
       the same family BEFORE the cut - the solid and the void there, in no

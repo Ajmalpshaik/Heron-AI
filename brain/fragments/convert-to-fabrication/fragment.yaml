@@ -47,9 +47,13 @@ semantic-identity: "turn these design ducts and pipes, with their fittings, into
 kind: action
 domain: revit.mep
 capability: CONVERT_TO_FABRICATION
-version: 1
+version: 2
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 2 (2026-12-26) - Revit's converter is NAMED DIRECTLY, so the compile
+# check reads it; version 1 looked it up by a name in text (row 5b-2352). What it
+# converts, refuses and says is the same.
 
 purpose: >
   Converts the design ducts, pipes, duct and pipe fittings and accessories
@@ -116,11 +120,10 @@ compatibility-note: >
   FabricationPart ServiceName, Size, CenterlineLength and IsAStraight;
   Duct.IsPlaceholder, Pipe.IsPlaceholder and WorksharingUtils.GetCheckoutStatus
   are present and unchanged 2020 through 2027 - read with tools/api-surface
-  --members on 2026-11-02. The converter's namespace is not one the executor
-  imports, so it is found beside FabricationPart and called by reflection;
-  check-api-surface matches names in code, not in strings, so these four
-  members were checked by hand. Lengths are feet x 304.8, said in mm. Not
-  seen in Revit.
+  --members on 2026-11-02. The converter is in the Fabrication part of the API,
+  which the executor imports where the running Revit has it - an add-in from
+  before 2026-12-26 does not. Lengths are feet x 304.8, said in mm. Not seen in
+  Revit.
 
 # ROUTING (2026-11-02) - the same rows are in REPORT_FABRICATION_SETUP.
 #

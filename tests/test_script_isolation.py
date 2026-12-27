@@ -133,6 +133,13 @@ def files_section():
     fragment = code_only(read(os.path.join(ADDIN, "RevitFragment.cs")) or "")
     check("HeronScriptHost.Compile(" in fragment and "HeronScriptHost.Run(" in fragment,
           "RevitFragment compiles and runs through HeronScriptHost")
+    warm = fragment[fragment.find("private static void WarmUpBody("):]
+    warm = warm[:warm.find("private static readonly")]
+    run = fragment[fragment.find("private static string RunScript("):]
+    run = run[:run.find("private static string DialogRefusal(")]
+    check(0 <= warm.find("HeronScriptHost.Emit(") < warm.find("SayIfKeptWhole(log)")
+          and 0 <= run.find("HeronScriptHost.Run(") < run.find("SayIfKeptWhole(HeronApplication.Log)"),
+          "and asks it, after the warm-up and after every run, whether a script was kept whole")
 
     project = read(os.path.join(ADDIN, "Heron.Revit.Addin.csproj")) or ""
     roslyn = re.findall(r"<ItemGroup([^>]*)>\s*<PackageReference Include=\"Microsoft\.CodeAnalysis[^\"]*\"",

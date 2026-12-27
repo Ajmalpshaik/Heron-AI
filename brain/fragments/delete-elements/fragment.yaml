@@ -9,9 +9,19 @@ semantic-identity: "delete these elements from the model"
 kind: action
 domain: revit.elements
 capability: DELETE_ELEMENTS
-version: 8
+version: 9
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 9 (2026-12-26) - WHAT IS PINNED IS SAID, still DRAFT. FRAGMENT-ISSUES
+# row 5b-2359 (issue #2249): this delete takes a pinned element on Revit 2020 to
+# 2025 without a word, and the card said nothing either. Now what is pinned is
+# counted and named, ten by name - in `deletedByCategory`, so in the dry run the
+# yes is asked from and in the answer; in the count check's stop; and beside a
+# refused id. What is deleted, in what order, and when it stops is version 8's:
+# a pinned element is NOT refused. WHETHER IT SHOULD BE IS THE OWNER'S OPEN
+# QUESTION. Revit's own Delete box does not say it: that box is the add-in's.
+# Run in tests/test_delete_reply.py on a stand-in model; NOT RUN IN REVIT.
 
 # VERSION 8 (2026-12-26) - THE REPLY AFTER A REFUSAL, IN PLAIN WORDS AND WITH
 # THE RIGHT COUNT, and back to DRAFT. What is deleted, and when it stops, is
@@ -121,12 +131,15 @@ purpose: >
   categories just found by a filter. The most destructive thing in this library, and the one
   whose honest reporting matters most.
 
+  **ONLY WHAT IS HANDED IN.** To delete all the walls in the model, or the
+  dimension in this family, find them or select them first.
+
   **NEVER COUNT ON A PIN TO STOP THIS.** On Revit 2020 to 2025 a pinned
   element is deleted with no warning; on 2026 and later Revit may refuse it
   until it is unpinned. That is Revit's own reference for this delete, and this
-  card does not ask whether anything is pinned. So when something in the list
-  may be pinned, tell the modeller before the yes; SELECT_BY_PIN_STATE says
-  which are.
+  card refuses nothing for a pin. It names what is pinned (version 9), in its
+  dry run and in its answer: tell the modeller before the yes.
+  SELECT_BY_PIN_STATE finds them too.
 
   **Deleting one element can delete others, and Revit will not warn first.**
   A wall takes its hosted doors and windows. A duct run takes its fittings and
@@ -197,7 +210,7 @@ contract:
       # is a count like any other - the yes named nothing - and stops the
       # delete if Revit would take anything. A PINNED element in the list is
       # deleted too with no warning on Revit 2020 to 2025, and may be refused
-      # from 2026: say so to the modeller before the yes.
+      # from 2026: the dry run names each one, so say so before the yes.
       type: int
       source: request
       optional: true
@@ -239,8 +252,9 @@ contract:
       # that it removed nothing - so a refusal is never a bare id. Version 8
       # (issue #2149, row 5b-2298): each id with its category and name, the
       # active view said to be that, with what to do, and in a family Revit's
-      # rule for what came with its template file, as what may be why. Empty
-      # when nothing was refused (D-52).
+      # rule for what came with its template file, as what may be why. Version 9:
+      # one that is pinned says so, and a stop names what would go and is
+      # pinned. Empty when nothing was refused (D-52).
       role: accounting
       type: string
     - name: attachedBefore
@@ -278,7 +292,10 @@ contract:
       # Version 3. The sentence for `deletedWhat`: how many were deleted, what
       # was asked for and what also went, counted by category, a form's own
       # sketches counted as "their sketches", and how many were NOT READ
-      # (D-52). Empty when nothing was deleted.
+      # (D-52). Version 9: then "PINNED: N of the M deleted - ..." with the
+      # first ten named; no such words means none was read as pinned. In a dry
+      # run this is what to read to the modeller before the yes. Empty when
+      # nothing was deleted.
       role: accounting
       type: string
     - name: countChecked
@@ -299,8 +316,9 @@ proof-held: >
   the proof below is version 7's and is kept as the record. Version 8 changes
   what the reply says after a refusal - the count of what also went, the active
   view named, Revit's words made readable, and what may be why in a family - so its
-  C# moved. It is DRAFT until those are run in Revit: the active view with other
-  views, and a refused element in a family - issues #2144 and #2149 (D-30).
+  C# moved. Version 9 also names what is pinned. It is DRAFT until those are run in
+  Revit: the active view with other views, a refused element in a family - issues
+  #2144 and #2149 - and a pinned element in the list, issue #2249 (D-30).
 
 proof:
   date: '2026-12-19'
@@ -406,7 +424,8 @@ compatibility-note: >
   Version 8 reads `Document.ActiveView` and `Document.IsFamilyDocument`, on
   every release 2020 to 2027. The rule it says for a family - elements that
   came with its template file are not deleted by `Document.Delete` - is in
-  Revit's API reference for all eight, read 2026-12-26.
+  Revit's API reference for all eight, read 2026-12-26. Version 9 reads
+  `Element.Pinned`, on every release 2020 to 2027.
 
 # ROUTING - repeated in HIDE_ELEMENTS, which is what is usually meant.
 #
@@ -459,7 +478,9 @@ utterances:
   # "dimension" three times: a dimension is an element, and a family
   # parameter is not. Measured with
   # tests/data/routing-sentences-2026-12-04-delete-dimension.yaml.
-  - delete the dimension in this family
+  # Since 2026-12-26 the first one points (row 5b-2370): "the dimension in this
+  # family" ran on whatever was selected, a dimension or not.
+  - delete the selected dimension in this family
   - delete this dimension
   - remove these dimensions
   # ADDED 2026-12-26 (issue #2147). NEVER declare a sentence that names a scope
@@ -470,3 +491,9 @@ utterances:
   # must point - these, this, them, it, selected - and "in this view" does not
   # point. It lets "delete these ducts on level 2" by, so do not write that.
   - erase these elements
+  # ADDED 2026-12-27 (session WORDS2): "delete all the ducts in the model"
+  # showed SELECT_FROM_LINK first and "delete the dimension in this family"
+  # DELETE_FAMILY_PARAMETERS. Neither may be declared: they name a scope, so
+  # they are shown and never run by themselves. These two point.
+  - delete these ducts
+  - delete the dimension selected from this family
