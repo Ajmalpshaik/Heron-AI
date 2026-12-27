@@ -17,7 +17,18 @@ positive:
       the first draws one pump back and leaves the other displaced; the second
       draws the other back. No element of the model is deleted - COUNT the pumps
 
+  - given: a displaced pump with a tag, and a path line drawn by hand in Revit; then putBack "all"
+    expect: >
+      the path line goes with the set and is NAMED in the report, and the tag is
+      counted as something to look at
+
+  - given: a bolt 100 mm long, offset "0,0,5"
+    expect: displaced by 5 mm - a small offset on a small element is real
+
 negative:
+  - given: two pumps, offset "0,0,3" - metres typed for millimetres
+    expect: refused, saying 3 metres is 3000; nothing displaced
+
   - given: a floor plan as the view, then a 3D view template
     expect: outcome REFUSED, nothing changed
 

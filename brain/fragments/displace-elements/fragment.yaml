@@ -51,7 +51,8 @@ contract:
       type: View
       source: request
     # How far from their real place, "x,y,z" in MILLIMETRES: 0,0,3000 is 3 m up.
-    # Left out it is zero, which only putBack takes.
+    # Left out it is zero, which only putBack takes. Under 10 mm it is refused
+    # when it is also under a hundredth of every element: metres were typed.
     - name: offset
       type: XYZ
       source: request
@@ -78,10 +79,14 @@ contract:
       role: accounting
       type: IList<ElementId>
     - name: report
+      # What was drawn where, read back; path lines, tags or dimensions that went
+      # with a set; and anything that could not be read.
       role: accounting
       type: IList<string>
     - name: leftOut
-      # Each element or set left as it was, and why.
+      # Each element or set left as it was, and why. The others are done - unless
+      # Revit itself raises an error when the change is kept: that takes the
+      # whole call back.
       role: accounting
       type: IList<string>
     - name: refused

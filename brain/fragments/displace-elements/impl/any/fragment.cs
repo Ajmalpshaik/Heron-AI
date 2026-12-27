@@ -60,21 +60,51 @@ else if (back.Length == 0 && far.GetLength() <= tiny)
         + "to put displaced elements back.";
 else if (doc.IsWorkshared && WorksharingUtils.GetCheckoutStatus(doc, view.Id, out holder) == CheckoutStatus.OwnedByOtherUser)
     refused = string.Format("'{0}' is borrowed by {1}. Nothing was changed.", view.Name, holder);
+else if (back.Length == 0 && far.GetLength() < 10.0 / 304.8)
+{
+    // Metres typed for millimetres: 3 for 3000. Refused only when it is under a
+    // hundredth of EVERY element handed in, so nobody could see it. 5 mm on a
+    // bolt is real and passes.
+    var sizes = handed.Select(e => e.get_BoundingBox(null)).Where(b => b != null)
+        .Select(b => (b.Max - b.Min).GetLength()).Where(s => s > 0).ToList();
+    if (sizes.Count > 0 && far.GetLength() < sizes.Min() / 100.0)
+        refused = string.Format("The offset is {0}, too small to be seen on elements of this size. It is typed in "
+            + "millimetres: 3 metres up is 0,0,3000. Nothing was changed.", inMm(far));
+}
 
-// The elements that hang on one, the way Revit names them.
+// The elements that hang on one, the way Revit names them. One that will not
+// answer is named: what hangs on it may have stayed behind.
+var hangingNotRead = new List<string>();
 Func<ElementId, IEnumerable<ElementId>> hanging = id =>
 {
     try { return DisplacementElement.GetAdditionalElementsToDisplace(doc, view, id).ToList(); }
-    catch (Exception) { return new List<ElementId>(); }
+    catch (Exception) { hangingNotRead.Add("id " + id); return new List<ElementId>(); }
 };
 
 if (refused.Length == 0)
 {
+    // After a failed rebuild the model may not even be read: the whole call stops.
+    var rebuildFailed = false;
+    Action rebuild = () =>
+    {
+        try { doc.Regenerate(); }
+        catch (Exception) { rebuildFailed = true; throw; }
+    };
+
     using (var step = new SubTransaction(doc))
     {
         step.Start();
         try
         {
+            // What is drawn in this view - path lines, tags, dimensions - by name,
+            // while it can be read. Whatever goes with a set is said afterwards.
+            var drawnHere = new Dictionary<ElementId, string>();
+            foreach (var one in new FilteredElementCollector(doc).WherePasses(new ElementOwnerViewFilter(view.Id))
+                .Concat(new FilteredElementCollector(doc).OfClass(typeof(DisplacementPath))))
+                if (!(one is DisplacementElement))
+                    drawnHere[one.Id] = one is DisplacementPath ? "displacement path line"
+                        : one.Category == null ? one.GetType().Name : one.Category.Name;
+
             // ---- who is in which set now ---------------------------------------
             var loose = new List<ElementId>();
             var inSet = new Dictionary<ElementId, HashSet<ElementId>>();
@@ -151,7 +181,7 @@ if (refused.Length == 0)
                     }
                     putBackIds.AddRange(leaving);
                 }
-                doc.Regenerate();
+                rebuild();
                 var still = putBackIds.Count(id => DisplacementElement.IsElementDisplacedInView(view, id));
                 if (still > 0) throw new InvalidOperationException(still + " element(s) are still displaced afterwards");
                 if (putBackIds.Count > 0)
@@ -186,7 +216,7 @@ if (refused.Length == 0)
                     if (set == null) throw new InvalidOperationException("Revit made no displacement set");
                     sets.Add(set.Id);
                 }
-                doc.Regenerate();
+                rebuild();
 
                 foreach (var setId in sets)
                 {
@@ -205,12 +235,30 @@ if (refused.Length == 0)
                             : string.Format(". {0} of them hang on the others and went with them", along)));
                 }
             }
+            var lost = drawnHere.Where(d => doc.GetElement(d.Key) == null).ToList();
+            if (lost.Count > 0)
+                report.Add(string.Format("WENT WITH IT in '{0}': {1}. One Undo brings them back", view.Name,
+                    string.Join(", ", lost.GroupBy(d => d.Value).OrderBy(g => g.Key).Select(g => g.Count() + " " + g.Key))));
+            // A tag or a dimension on what now stands elsewhere, in this view.
+            var hangsOn = new LogicalOrFilter(new ElementClassFilter(typeof(Dimension)),
+                new ElementClassFilter(typeof(IndependentTag)));
+            var marked = displaced.Concat(putBackIds).Select(id => doc.GetElement(id)).Where(e => e != null)
+                .SelectMany(e => e.GetDependentElements(hangsOn)).Distinct().Count(id => drawnHere.ContainsKey(id));
+            if (marked > 0)
+                report.Add(string.Format("{0} tag(s) and dimension(s) in this view are on them - look at where those stand "
+                    + "now", marked));
+            if (hangingNotRead.Count > 0 && displaced.Count + putBackIds.Count > 0)
+                report.Add("NOT READ: what hangs on " + string.Join(", ", hangingNotRead.Distinct())
+                    + ", so a door or another hosted part may stand apart from it - look at it");
             step.Commit();
             if (displaced.Count == 0 && putBackIds.Count == 0)
                 refused = "Nothing was changed. " + string.Join(". ", leftOut) + ".";
         }
         catch (Exception thrown)
         {
+            if (rebuildFailed)
+                throw new InvalidOperationException("Revit could not rebuild the model after the elements were displaced "
+                    + "or put back, so the whole call was stopped and nothing is kept.", thrown);
             if (step.GetStatus() == TransactionStatus.Started) step.RollBack();
             displaced.Clear();
             putBackIds.Clear();
