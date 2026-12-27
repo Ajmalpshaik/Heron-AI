@@ -20,7 +20,19 @@ positive:
       path - and a folder that groups by another element's parameter named with
       "(through ...)"
 
+  - given: >
+      VERSION 4 (row 5b-2439), NOT RUN - a view organisation that groups by
+      Discipline, in a project with schedules or legends, which carry none
+    expect: >
+      "folders Discipline > Family and Type". Version 3 printed "Discipline or
+      (parameter -1005163)"
+
 negative:
+  - given: >
+      VERSION 4, NOT RUN - any organisation, on any release
+    expect: >
+      no "(parameter" and no bare number anywhere in the answer
+
   - given: a project left on the default "all" organisation with no filter
     expect: >
       hiddenByFilter 0 and findings saying every view and sheet shows - not a

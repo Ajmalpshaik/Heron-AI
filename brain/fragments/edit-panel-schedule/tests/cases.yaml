@@ -31,12 +31,64 @@ positive:
     expect: >
       changed = the number of empty slots counted by eye, each now Space
 
+  # VERSION 2 (rows 5b-2424 and 5b-2425). Each FAILS on version 1, which
+  # answered "is locked in the schedule - unlock it first" for every one.
+  - given: >
+      Seen on Revit 2024, 2026-12-27; no other release run. edit = remove spare,
+      slots = 9, a spare Revit locked when it was assigned
+    expect: >
+      changed 1, "slot 9: was spare, locked, now empty", with no unlock, and the
+      schedule view shows slot 9 empty. The same with a space
+
+  - given: >
+      Seen on Revit 2024, 2026-12-27; no other release run. edit = move, slots =
+      slot 9, toSlot = 11, slot 9 a locked spare
+    expect: >
+      changed 1, "the spare in slot 9: was in slot 9, now in slot 11", "unlocked
+      for the move and locked again"; slot 9 empty, slot 11 a spare and LOCKED,
+      every other circuit in the slot it had
+
+  - given: >
+      NOT RUN. edit = unlock, slots = 5, a circuit locked by hand; then the move
+      of circuit 5; then edit = lock on the slot it went to
+    expect: >
+      changed 1 each time; asked twice, the second's report says "was unlocked
+      already, left as it is" with changed 0, and its outcome reads ROLLED BACK
+      because Revit counted nothing to keep (D-160)
+
 negative:
+  - given: >
+      NOT RUN. VERSION 2. edit = move, slots = 5, a circuit locked by hand
+    expect: >
+      changed 0, refused naming slot 5 and the unlock that opens the way, and
+      the circuit still in slot 5 and still locked
+
+  - given: >
+      NOT RUN. VERSION 2. a panel whose Panel Name is blank and which has a
+      schedule; panelName = any name no panel has
+    expect: >
+      refused, and "1 panel(s) with a schedule carry no Panel Name (ids ...)".
+      Version 1 said "The ones with a schedule: none"
+
+  - given: >
+      NOT RUN. VERSION 2. edit = unlock on an empty slot; then slots = all free
+    expect: >
+      changed 0 each time, refused in words
+
   - given: >
       NOT RUN. edit = move, slots = 5, toSlot = 7
     expect: >
       changed 0, refused naming the circuit in slot 7, and circuit 5 still in
       slot 5
+
+  - given: >
+      The refusal seen on Revit 2024, 2026-12-27; its new words NOT RUN. A spare
+      in slot 7 of a panel of 12 breakers whose schedule shows 42 slots; edit =
+      move, toSlot = 13, which is empty
+    expect: >
+      changed 0, refused with room, phases and "past the breakers this panel has"
+      as what it may be; the panel's own number after it only where the panel or
+      its type carries Max #1 Pole Breakers
 
   - given: >
       NOT RUN. edit = add spare, slots = 5

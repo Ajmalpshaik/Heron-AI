@@ -210,10 +210,18 @@ check(0 <= words_gate < first_set,
       "8. only a parameter that SHOWS WORDS is read - checked before anything is set")
 check("p.Set(n) && p.AsInteger() == n" in body,
       "8. a choice is kept only where Revit then holds the number set")
-put_back = body.find("p.Set(held)")
+# Row 5b-2438 (version 12): read inside a SubTransaction that is rolled back, so
+# a failure Revit posts over a choice nobody asked for should not fail the job.
+step = body.find("new SubTransaction(doc)")
+started = body.find("reading.Start()")
+rolled = body.find("reading.RollBack()")
+held_again = body.find("p.AsInteger() == held")
 match_at = body.find("StringComparison.OrdinalIgnoreCase")
-check(0 <= first_set < put_back < match_at,
-      "8. the parameter is put back to what it held before any choice is matched")
+check(0 <= step < started < first_set < rolled < held_again < match_at,
+      "8. the choices are read in a step that is rolled back, and the parameter is read again "
+      "to hold what it held, before any choice is matched")
+check("reading.Commit(" not in body and body.count("p.Set(") == 1,
+      "8. nothing set while the choices are read is committed, and nothing is set after")
 check(re.search(r"if \(numbers\.Count == 1\) return", body) is not None
       and "would be a guess" in body,
       "8. exactly one matching choice is written; more than one is refused as a guess")
