@@ -1363,6 +1363,12 @@ namespace Heron.Revit.Addin
                 // can read it - the reply below holds it nested.
                 Json.Str("kind", Json.ReadString(response, "verdictKind")),
                 Json.Str("document", Json.ReadString(response, "document")),
+                // AND ITS FILE (row 5b-2397), for the pane's Select and Zoom: two
+                // open files can share a name. "" is a model with no file; left
+                // out when the reply does not say. A field more, so an older
+                // reader still reads the record.
+                Json.HasKey(response, "documentPath")
+                    ? Json.Str("documentPath", Json.ReadString(response, "documentPath") ?? "") : null,
                 elements,
                 "\"reply\": " + response);
 

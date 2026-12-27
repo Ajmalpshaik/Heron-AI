@@ -11,9 +11,9 @@ an independent review, and they are merged one after another. The round's pull r
 `gh pr list --label session-20261226 --state all`.
 
 **In main, when this was written on 2026-12-27:** #2232 to #2248, #2260, #2268 to #2270, #2280, #2281, #2283 to #2287, #2292 to #2296, #2298
-to #2302 and #2304, and the pull request that carries this note. #2282 is in main too and does not carry the label.
+to #2302, #2304 and #2307, and the pull request that carries this note. #2282 is in main too and does not carry the label.
 
-**The last five parts**
+**The last six parts**
 
 | Part | Pull request | What it did |
 |---|---|---|
@@ -22,8 +22,9 @@ to #2302 and #2304, and the pull request that carries this note. #2282 is in mai
 | REFUSE | [#2299](https://github.com/Ajmalpshaik/Heron-AI/pull/2299) | a tool's own no told as a refusal only where that is certain; the other stops stay faults on purpose |
 | PIN | [#2301](https://github.com/Ajmalpshaik/Heron-AI/pull/2301) | a list is read from the model the chat works on, not from the one in front |
 | PIN2 | [#2307](https://github.com/Ajmalpshaik/Heron-AI/pull/2307) | isolate, hide, reset and the preview of a move refuse before they act when the chat's model is not in front; the test sweep refuses a word it does not know |
+| PIN3 | [#2311](https://github.com/Ajmalpshaik/Heron-AI/pull/2311) | Select and Zoom in the Activity pane go by the file a change was made in |
 
-REFUSE, PIN and PIN2 changed the add-in, so **the add-in is built again from the newest main before it is installed.**
+REFUSE, PIN, PIN2 and PIN3 changed the add-in, so **the add-in is built again from the newest main before it is installed.**
 
 **Not in main then**
 
@@ -40,7 +41,7 @@ REFUSE, PIN and PIN2 changed the add-in, so **the add-in is built again from the
 | What a real Revit must show, and the cards to prove again | [Group UB](../../needs-checking/group-ub.md) first, then [Group UC](../../needs-checking/group-uc.md) and [Group UE](../../needs-checking/group-ue.md) |
 | What a test PC must show | [Group UD](../../needs-checking/group-ud.md) - never on the PC somebody works on |
 | Rows fixed, partly fixed or left | their own state cells: `grep -l "2026-12-26" docs/fragment-issues/row-5b-*.md` |
-| New findings | rows [5b-2359](../../fragment-issues/row-5b-2359.md) to [5b-2396](../../fragment-issues/row-5b-2396.md), each with its issue |
+| New findings | rows [5b-2359](../../fragment-issues/row-5b-2359.md) to [5b-2399](../../fragment-issues/row-5b-2399.md), each with its issue |
 
 **What ran in Revit:** part of Groups UB and UC, on Revit 2024 in the night of 26 December, with the add-in built from main
 `f0afca3de`, on scratch projects that were not workshared. The results are in those two files and prove no tool. **Nothing merged
@@ -72,7 +73,7 @@ after it has run in Revit, and no real install or uninstall was run.**
 
 **Being repaired now**
 
-- Nothing. PIN2 was the last part.
+- Nothing. PIN3 was the last part.
 
 **Left to repair, nothing waiting for the owner**
 
@@ -84,8 +85,10 @@ after it has run in Revit, and no real install or uninstall was run.**
   them, so Heron shows the tool and does not start it: [row 5b-2394](../../fragment-issues/row-5b-2394.md), issue
   [#2303](https://github.com/Ajmalpshaik/Heron-AI/issues/2303).
 - **The other plain sentences still wrong** are in the state cells of rows 5b-1924 and 5b-2049, and in the text of [#2300](https://github.com/Ajmalpshaik/Heron-AI/pull/2300).
-- **Select and Zoom in the Activity pane** go by the model's title alone (`RevitShowElements.cs`), so with two open files of one name they
-  can select in the other one. It selects and zooms only. Read in the code on 2026-12-27; it has no row yet.
+- **Two places that still go by a model's name.** A chat on a model never saved can reach a saved project of the same name once its own is
+  closed, for a change too: [row 5b-2398](../../fragment-issues/row-5b-2398.md), issue
+  [#2309](https://github.com/Ajmalpshaik/Heron-AI/issues/2309). Closing a model behind another one of its name makes the banner forget the
+  one in front: [row 5b-2399](../../fragment-issues/row-5b-2399.md), issue [#2310](https://github.com/Ajmalpshaik/Heron-AI/issues/2310).
 - **Five saved proving jobs** whose old step has no live tool that takes the same values, and the blanks in others, filled when a
   round runs that job: [row 5b-2350](../../fragment-issues/row-5b-2350.md).
 
