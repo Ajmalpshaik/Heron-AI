@@ -999,14 +999,16 @@ def main():
     print("48. THE SELECTION CANNOT MOVE BEFORE THE PIN IS CHECKED")
     ops = open(os.path.join(ROOT, "revit", "Heron.Revit.Addin",
                             "RevitOperations.cs"), encoding="utf-8").read()
-    guard = ops.index("expectProject")
+    ops = ops[ops.index("private static string SelectByCategory("):]
+    guard = ops.index("RevitPinnedModel.OtherProject(app, doc, request")
     check(guard < ops.index("uiDoc.Selection.SetElementIds(found)"),
           "the add-in compares the expected project key BEFORE it touches the "
           "selection - the server compared its pin against the REPLY, which "
           "arrives after SetElementIds has run, so switching model mid-chat "
           "highlighted the wrong building's ducts and then said nothing had "
           "been sent to Revit")
-    check('"expectProject": pinned.project_information_id or ""' in server_source,
+    check('op_args=_aim_at_pin({"category": category})' in server_source
+          and 'args["expectProject"] = pinned.project_information_id or ""' in server_source,
           "and the server sends the key with the request rather than checking "
           "it afterwards. Empty means 'do not check': a first request has "
           "nothing to compare against, and refusing it would make the pin "

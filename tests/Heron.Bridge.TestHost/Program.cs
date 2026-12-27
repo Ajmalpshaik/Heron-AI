@@ -10,6 +10,9 @@ using System.IO;
 using System.Threading;
 using Heron.Core;
 
+using Heron.Revit.Addin;
+using OpenModel = Heron.Revit.Addin.HeronPicture.OpenModel;
+
 namespace Heron.Bridge.TestHost
 {
     /// <summary>
@@ -87,10 +90,17 @@ namespace Heron.Bridge.TestHost
                         return Json.Ok(Json.Str("pad", pad),
                                        string.IsNullOrEmpty(run) ? null : Json.Str("run", run));
                     }
+                    // "test_pinned_read" and "test_pinned_select" stand in for a
+                    // list reader and Select by Category in a Revit with several
+                    // models open - row 5b-2389.
+                    var named = Json.ReadString(request, "op");
+                    if (named == "test_pinned_read" || named == "test_pinned_select")
+                        return OfTheOpenModels(request, named == "test_pinned_select");
                     if (Json.ReadString(request, "op") != "test_wait")
                         return Json.Error("unknown_op",
                             "No handler for that here. This host answers ping, info, test_wait, " +
-                            "test_big, test_model_in_use and test_awaiting_modeller.");
+                            "test_big, test_model_in_use, test_awaiting_modeller, test_pinned_read " +
+                            "and test_pinned_select.");
                     int ms;
                     int.TryParse(Json.ReadString(request, "ms"), out ms);
                     // SAID AS IT STARTS (row 5b-2293): the suite connects its
@@ -150,6 +160,43 @@ namespace Heron.Bridge.TestHost
             }
 
             return 0;
+        }
+
+        /// <summary>
+        /// The models this pretend Revit has open: the last one is in front, the
+        /// first two share a name, and the third and fourth were never saved.
+        /// </summary>
+        private static readonly OpenModel[] Open =
+        {
+            new OpenModel("Tower", @"C:\jobs\Tower.rvt", false),
+            new OpenModel("Draft", "", false),
+            new OpenModel("Draft", "", false),
+            new OpenModel("Tower", @"C:\backup\Tower.rvt", true),
+        };
+
+        /// <summary>The file a selection was last made in, or none.</summary>
+        private static string selectedIn = "";
+
+        /// <summary>
+        /// A list, or a selection, of the model the request names - decided by the
+        /// add-in's own HeronPicture.Refusal, as RevitPinnedModel does it.
+        /// </summary>
+        private static string OfTheOpenModels(string request, bool select)
+        {
+            var front = Open[Open.Length - 1];
+            OpenModel found;
+            string message;
+            var code = HeronPicture.Refusal(
+                Json.ReadString(request, "document"), Json.ReadString(request, "documentPath"),
+                Open, front.Title, select ? "selected" : "read",
+                select ? HeronPicture.BehindSelection : (Func<string, string, string>)null,
+                out found, out message);
+            if (code != null) return Json.Error(code, message);
+            var model = found ?? front;
+            if (select) selectedIn = model.Path;
+            return Json.Ok(Json.Str("document", model.Title), Json.Str("documentPath", model.Path),
+                           Json.Bool("wasActiveDocument", model.InFront),
+                           Json.Str("selectedIn", selectedIn));
         }
 
         /// <summary>

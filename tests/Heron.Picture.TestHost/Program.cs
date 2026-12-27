@@ -233,6 +233,45 @@ namespace Heron.Picture.TestHost
             return png;
         }
 
+        /// <summary>
+        /// Why a request that names its model cannot be answered - one rule for
+        /// the picture, Select by Category and every list (row 5b-2389).
+        /// </summary>
+        private static void WhyNot(IList<HeronPicture.OpenModel> open)
+        {
+            HeronPicture.OpenModel found;
+            string message;
+            var family = open[0];
+            Check(HeronPicture.Refusal(family.Title, family.Path, open, "Tower", "read", null,
+                                       out found, out message) == null
+                  && found == family && message == null,
+                  "a list is not refused while another model is in front: the named one is found");
+            Check(HeronPicture.Refusal(family.Title, family.Path, open, "Tower", "selected",
+                                       HeronPicture.BehindSelection, out found, out message)
+                  == "document_not_in_front"
+                  && message.Contains("\"" + family.Title + "\"") && message.Contains("\"Tower\"")
+                  && message.Contains("NOTHING was selected")
+                  && message.Contains("Bring \"" + family.Title + "\" to the front"),
+                  "a selection is, and says nothing was selected and which model to bring forward");
+            message = HeronPicture.BehindSelection("Tower", "Tower");
+            Check(message.Contains("another file of the same name is in front")
+                  && message.Contains("Bring the other \"Tower\" to the front"),
+                  "and of two files of one name, it says the other one");
+            Check(HeronPicture.Refusal("Old", @"C:\gone\Old.rvt", open, "Tower", "read", null,
+                                       out found, out message) == "no_such_document"
+                  && message.Contains(@"C:\gone\Old.rvt") && message.Contains(family.Title)
+                  && message.Contains("NOTHING was read"),
+                  "a model that is not open is refused by its file, with what is open");
+            var twins = new List<HeronPicture.OpenModel>
+                { new HeronPicture.OpenModel("Draft", "", false), new HeronPicture.OpenModel("Draft", "", true) };
+            Check(HeronPicture.Refusal("Draft", "", twins, "Draft", "read", null, out found, out message)
+                  == "ambiguous_document" && found == null && message.Contains("NOTHING was read"),
+                  "and two of one name are refused, one of them in front or not");
+            Check(HeronPicture.Refusal(null, null, open, "Tower", "read", null, out found, out message)
+                  == null && found == null,
+                  "naming none refuses nothing and finds none: the caller takes the one in front");
+        }
+
         private static int Main()
         {
             Console.WriteLine("A picture's longest side is the width asked, and a family's frame is its parts");
@@ -410,6 +449,7 @@ namespace Heron.Picture.TestHost
             Check(said.Contains("\"TB_A0_Sheet\"") && said.Contains("\"Tower-HVAC-M3D_R00\"")
                   && said.Contains("NOTHING was pictured") && said.Contains("Bring \"TB_A0_Sheet\" to the front"),
                   "the refusal names both models, says nothing was pictured, and says how to fix it");
+            WhyNot(open);
 
             Reads();
             KeptToTheCrop();

@@ -84,14 +84,11 @@ namespace Heron.Revit.Addin
         /// Every room, space and area in the active document, with the three
         /// states that leave one without an area counted separately.
         /// </summary>
-        public static string List(UIApplication app)
+        public static string List(UIApplication app, string request)
         {
-            var doc = RevitOperations.ActiveDocument(app);
-            if (doc == null)
-            {
-                return Json.Error("no_document",
-                    "No model is open in Revit. Open one and ask again.");
-            }
+            string refusal;
+            var doc = RevitPinnedModel.ToRead(app, request, out refusal);
+            if (doc == null) return refusal;
 
             var rooms = Gather(doc, BuiltInCategory.OST_Rooms);
             var spaces = Gather(doc, BuiltInCategory.OST_MEPSpaces);

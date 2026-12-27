@@ -76,6 +76,7 @@ import test_failure_note as NOTE                                # noqa: E402
 ADDIN = os.path.join(ROOT, "revit", "Heron.Revit.Addin")
 CAPTURE = os.path.join(ADDIN, "RevitCapture.cs")
 PICTURE = os.path.join(ADDIN, "HeronPicture.cs")
+PINNED = os.path.join(ADDIN, "RevitPinnedModel.cs")
 HOST = os.path.join(ROOT, "tests", "Heron.Picture.TestHost")
 COULD_NOT_RUN = 3
 
@@ -315,22 +316,26 @@ def wiring():
         check('"%s"' % key in raw, "the reply writes `%s`" % key)
 
     print("\n4b. a picture follows the pinned model, never the window in front (Constitution 12b)")
-    pin_at = capture.find("PinnedRefusal(app, doc, request)")
-    expect_at = capture.find('"expectProject"')
+    pin_at = capture.find("RevitPinnedModel.NotInFront(app, request,")
+    expect_at = capture.find("RevitPinnedModel.OtherProject(app, doc, request,")
     branch_at = capture.find("OfRegion(")
     check(0 <= pin_at < expect_at < branch_at,
           "Capture asks which model the request names BEFORE the project-key guard and "
           "before any picture is made")
     check(re.search(r"if\s*\(\s*pinRefusal\s*!=\s*null\s*\)\s*return\s+pinRefusal\s*;", capture)
           is not None, "and a refusal ends the call there")
-    refusal = NOTE.body_of(raw, "static string PinnedRefusal(")
-    check(bool(refusal), "PinnedRefusal is there")
+    # ONE HELPER, for the picture and for every list since row 5b-2389.
+    pinned = NOTE.read(PINNED) or ""
+    refusal = NOTE.body_of(pinned, "static string Refused(")
+    check(bool(refusal), "RevitPinnedModel is there")
     check(re.search(r'Json\.ReadString\(request,\s*"document"\)', refusal) is not None
           and re.search(r'Json\.ReadString\(request,\s*"documentPath"\)', refusal) is not None,
           "it reads the request's `document` and `documentPath`, the keys a write is aimed by")
-    check("HeronPicture.Pinned(" in refusal and "HeronPicture.BehindSentence(" in refusal
-          and '"document_not_in_front"' in refusal and '"no_such_document"' in refusal
-          and '"ambiguous_document"' in refusal,
+    rule_text = NOTE.body_of(NOTE.read(PICTURE) or "", "static string Refusal(")
+    check("HeronPicture.Refusal(" in refusal and "HeronPicture.BehindSentence)" in capture
+          and "Pinned(title, path, open, out found)" in rule_text
+          and '"document_not_in_front"' in rule_text and '"no_such_document"' in rule_text
+          and '"ambiguous_document"' in rule_text,
           "HeronPicture decides where the pinned model stands; behind, missing and "
           "ambiguous are each refused with a code the server already knows")
     check("IsLinked" in refusal, "a link is never taken for the pinned model")
