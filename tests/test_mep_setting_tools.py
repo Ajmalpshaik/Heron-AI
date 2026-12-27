@@ -103,10 +103,23 @@ for celsius, viscosity, density, taken, shows in [
         (20, 1.0, 0.998, False, "water's density in g/cm3"),
         (-300, 1.0, 998, False, "colder than absolute zero"),
         (20, 1.0, -998, False, "a density below nothing"),
-        (20, 1.0, 998000, False, "a density in g/m3")]:
+        (20, 1.0, 998000, False, "a density in g/m3"),
+        (10, 0.003, 1040, False, "3 cP typed as 0.003 Pa.s"),
+        (0, 0.05, 1060, False, "50 cP of glycol typed as 0.05 Pa.s"),
+        (68, 1.0, 62.4, False, "water in degrees F and lb/ft3, read as metric"),
+        (95, 0.3, 962, True, "hot water"),
+        (20, 0.066, 773, True, "liquid CO2, the thinnest liquid piped")]:
     CASES.append(("create-pipe-fluid", 0, "",
                   'senseless(%r, %r, %r) == null ? "taken" : "refused"' % (float(celsius), viscosity, float(density)),
                   "taken" if taken else "refused", "a fluid row, %s: %s" % (shows, "taken" if taken else "refused")))
+for printed, answer, shows in [
+        ("blank(0, 0)", "True", "no viscosity and no density: it says nothing of the units"),
+        ("blank(0, 1040)", "False", "a density alone is a number to judge"),
+        ("water(20, 1.0, 998)", "True", "Water at 20 C as water is"),
+        ("water(20, 1000, 998)", "False", "Water with its viscosity 1000 times out"),
+        ("water(20, 3.28, 998)", "False", "Water with its viscosity out by feet to metres"),
+        ("water(90, 0.31, 965)", "True", "Water when hot is not held to those numbers")]:
+    CASES.append(("create-pipe-fluid", 0, "", "(%s).ToString()" % printed, answer, "a row the project holds, " + shows))
 
 for path, full, shows in [
         (r"C:\Standards\Shared.txt", True, "from the drive"),
@@ -141,6 +154,12 @@ for asked, listed, shows in [(47, False, "47 is not"), (50.8, True, "50.8 is"), 
     CASES.append(("set-mep-size", 0, FEET,
                   "lists(new List<double> { 38.1 / 304.8, 50.8 / 304.8 }, %r / 304.8).ToString()" % asked,
                   str(listed), "a segment with 38.1 and 50.8 mm: %s in its list" % shows))
+for asked, answer, shows in [(9.5, "9.525", "9.5 is the 9.525 it lists"), (15.9, "15.875", "15.9 is its 15.875"),
+                             (9.525, "9.525", "9.525 is itself"), (12, "0", "12 is none of them")]:
+    CASES.append(("set-mep-size", 0, FEET,
+                  "Math.Round(listedSize(new List<double> { 9.525 / 304.8, 15.875 / 304.8 }, %r / 304.8) * 304.8, 3)"
+                  ".ToString(System.Globalization.CultureInfo.InvariantCulture)" % asked, answer,
+                  "the size that is written: " + shows))
 for width, height, diameter, stop, shows in [
         (400, 250, 0, 0, "400 x 250 goes on"),
         (0, 0, 6, 0, "a 6 mm pipe goes on"),
@@ -221,13 +240,18 @@ ran = run()
 
 print("WHAT STANDS BEFORE WHAT, READ")
 size = code("set-mep-size")
-check(in_order(size, "segmentsOf(element)", "lists(sizesOf(segment), request.Item3)", "continue;",
-               "parameter.Set(request.Item3)", "doc.Regenerate();", "segmentSays(pipe, kept)", "held.Set(pendingWas[i])"),
-      "SET_MEP_SIZE asks the segments before the write, and again after it, and puts the old size back (#2330)")
+check(in_order(size, "segmentsOf(element)", "toWrite = listedSize(sizesOf(holder), request.Item3)", "continue;",
+               "plan.Add(Tuple.Create(element, held, toWrite,", "attempt.Start()", "parameter.Set(step.Item3)",
+               "doc.Regenerate();", "segmentSays(pipe, ", "if (again) attempt.RollBack();", "else attempt.Commit();"),
+      "SET_MEP_SIZE asks the segments before the write, and again after it, and rolls the write back (#2330)")
+check("Set(step.Item5)" not in size and size.count(".Set(") == 1,
+      "    and never writes an old size to put a pipe back - it writes in one place")
+check(in_order(size, "element is FlexPipe", "flexNotChecked.Add(", "no list to check it against"),
+      "    and says a flexible pipe was not checked")
 check(in_order(size, "CheckoutStatus.OwnedByOtherUser", "ownerNotRead.Add(", "refused.Add(element.Id)", "continue;",
-               "parameter.Set(request.Item3)"),
+               "parameter.Set(step.Item3)"),
       "SET_MEP_SIZE leaves out a run another user has borrowed before the write, and says when it could not ask")
-check(in_order(size, "joinsBefore[element.Id] = joinsOf(element)", "parameter.Set(request.Item3)", "after < before",
+check(in_order(size, "joinsBefore[element.Id] = joinsOf(element)", "parameter.Set(step.Item3)", "after < before",
                "joinsNotRead"),
       "SET_MEP_SIZE counts a run's joins before and after, and says when it could not")
 shared = code("set-shared-parameter-file")
@@ -241,15 +265,30 @@ default = code("set-default-type")
 check(in_order(default, "IsDefaultFamilyTypeIdValid", "IsDefaultElementTypeIdValid", "places.Count > 1",
                "attempt.Start()", "place.Item3()", "!after.Equals(wanted.Id)", "attempt.RollBack()"),
       "SET_DEFAULT_TYPE asks Revit where the type belongs, refuses several places, and reads the default back (#2223)")
+check("is now " not in default and in_order(default, "attempt.Commit()", "It would become ", "HERON CANNOT KEEP IT YET"),
+      "    and never says a default IS set: today's add-in rolls it back (row 5b-2413)")
+check(in_order(default, "byId.Count == 1 && !inCategory(byId[0])", "refused = ", "wanted = hits[0]"),
+      "    and a type given by id has to be of the category given")
 fluid = code("create-pipe-fluid")
+check(in_order(fluid, "None is filled in for you", "There is already a fluid called", "There is no fluid called '\" + source",
+               "No temperature was given.", "blank(centipoise, density)) continue;", "judged++", "judged == 0",
+               "attempt.Start()"),
+      "CREATE_PIPE_FLUID refuses what was asked first, each by its own reason, passes over rows of zeros, then judges the units")
 check(in_order(fluid, "None is filled in for you", "rowsOf(fluid)", "attempt.Start()", "AddTemperature(",
                "does not read back as given", "attempt.RollBack()"),
       "CREATE_PIPE_FLUID reads every row and the project's own fluids before it makes anything, and reads it back (#2224)")
 load = code("load-fabrication-services")
-check(in_order(load, "used.Contains(", "if (reloadFirst)", "info.Disconnects > 0", "config.UnloadServices(ids)",
+check(in_order(load, "if (reloadFirst)", "info.Disconnects > 0", "config.GetAllServices()", "used.Contains(", "config.UnloadServices(ids)",
                "config.LoadServices(ids)", "attempt.RollBack()", "now.Contains(")
       and "SetConfiguration" not in load,
       "LOAD_FABRICATION_SERVICES reloads only when asked, leaves a service in use, and reads back what is loaded (#2226)")
+check(in_order(load, "todo.Count == 0", "attempt.RollBack()", "if (reloaded)", "is not known",
+               "notFound > 0 && !reloadFirst", "was NOT reloaded from its source"),
+      "    reads the services after the reload, and says when no reload was made or one was taken back")
+setup = code("report-fabrication-setup")
+check(in_order(setup, "config.HasValidConfiguration()", "try", "GetFabricationConfigurationInfo()", "GetAllUsedServices()",
+               "if (valid) throw;", "noneChosen = true;", "one is chosen in Systems > Fabrication"),
+      "REPORT_FABRICATION_SETUP answers in words where Revit throws because no configuration is chosen")
 
 print()
 print("%d passed, %d failed" % (passes[0], len(failures)))
