@@ -1760,7 +1760,7 @@ Other ways to ask: *"find all the same type"* · *"select all instances of this"
 
 ### Filter elements in room
 
-**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 3's and is kept as the record. Version 4 judges a full circle by its centre and keeps an element Revit would not test out of `outside`, so its C# moved. It is DRAFT until version 3's cases, and a full circle, are run in Revit on version 4 - FRAGMENT-ISSUES row 5b-2342, issue #2122 (D-30).
+**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 3's and is kept as the record. Version 4 judges a full circle by its centre and keeps an element Revit would not test out of `outside`, and version 5 says why a placed room holds nothing, so its C# moved. It is DRAFT until version 3's cases, a full circle and a room that is not enclosed are run in Revit on version 5 - FRAGMENT-ISSUES rows 5b-2342 (issue #2122) and 5b-2526 (D-30).
 
 **What it does:** which of these elements are inside this room.
 

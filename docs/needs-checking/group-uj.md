@@ -21,7 +21,7 @@ stands on are written at the top of the three `tests/cases.yaml`.
 | ID | Do this | Pass looks like |
 |---|---|---|
 | | *CREATE_SIMILAR, new* (#2230) | |
-| **UJ1** | **A door, into its own wall and into another.** A door turned to open the other way, with a Comments value. `at=5000,0; 5000,4000`: one place in its wall, one in a second wall. Then the same call again | Two doors of that type, each opening as the first does, the Comments on both, each wall named. The second call makes none. **Must refuse:** a place with no wall, one on top of another door, one 300 mm from the wall's end; and a door with a desk selected together. |
+| ~~**UJ1**~~ | **A door, into its own wall and into another.** A door turned to open the other way, with a Comments value. `at=5000,0; 5000,4000`: one place in its wall, one in a second wall. Then the same call again | Two doors of that type, each opening as the first does, the Comments on both, each wall named. The second call makes none. **Must refuse:** a place with no wall, one on top of another door, one 300 mm from the wall's end; and a door with a desk selected together. |
 | **UJ2** | **A family on its own, on a face, and in a second place.** A desk turned 30 degrees; a light on a ceiling; a fitting on a wall's face | The desk stands turned and at the same height. The light's Host reads the same ceiling. Write down whether a copy keeps its face; if it does not, the tool must say so and take it back. **Must refuse:** a place past the ceiling's edge; `at=2.4,0; 4.8,0`, metres; a third number. |
 | **UJ3** | **A wall and a duct.** A wall with a door in it and its top attached to a roof, `runs=0,9000; 5000,9000`. An insulated, connected duct, `at=` 2 m to the side | One wall with no door in it, and one duct of the same size and offset. It says that the top is not attached, that a door was taken out, that the duct is not connected. The duct's insulation comes along with it. The original's door is still there. |
 | | *PLACE_REBAR_BENDING_DETAIL, new, Revit 2024 and later* (#2227) | |
@@ -51,10 +51,41 @@ of them has run since: see below the table. A row not named here has not run.
 
 **Run again after the repair, the same day**, on `70c88d9d2`, Create Similar only. A wall with one door copied: the door was taken out
 again and the answer said so, 1 taken out. A duct at a typed place, and a wall along `runs`: made. No place given: refused in words.
-**The bending detail with no points has not been run again.**
+**The bending detail with no points was run again later the same day** - UJ4, in the third batch below.
 
 **UJ8 the same day**, on `a6412ea90`, a scratch project on Revit 2024.
 
 | ID | Result | Left |
 |---|---|---|
 | UJ8 | **Part, PASS.** An 8 m pinned wall with one cornice sweep put on it by hand, `runs` 5 m long: made, *1 wall sweep(s) or reveal(s) came with it*, and that it can be deleted. *NOT PINNED, and the original is*: Revit gives the copy back unpinned. An insulated duct by `at`: *with insulation that came with it*, *NOT CONNECTED, 2 open connector(s)*, System Type not the same. A bare duct: only *NOT CONNECTED*. A sloping duct with `runs`: refused in words, and told to use `at` | a door in a stacked wall; two doors in a wall whose location line is a face |
+
+### Later run on Revit 2024, 2026-12-27 (third batch)
+
+Main `7e257f02e` or `71e31e6d1`, a scratch project, by hand through Heron. No proof: nothing is signed or
+promoted. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| UJ4 | **Part, PASS**, the run with no points that had not been made again: alone, the detail's middle was level with its bar (1997 against 2000 mm) and to its right; the next one went clear below; a second for the same bar was LEFT OUT | what the row asks beyond this and the earlier run |
+
+### Later run on Revit 2024, 2026-12-28 (eighth batch)
+
+Main `f8e4d65a5`, a scratch model made from one of Autodesk's samples. Nothing is
+signed or promoted. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| UJ1 | **PASS**, the rest: the Comments value is on the copied doors | - |
+| UJ6 | **Part, PASS.** A structural arc wall and three model arcs of radius 5950 at three heights: one free-form set of 3 bars, its box exactly on the arcs, and the lines stay. An arc and a straight line that join: one bar. Three lines that meet: refused, the point named | a spline (no tool draws one in a project); an arc that stands up |
+
+### Later run on Revit 2024, 2026-12-28 (tenth batch)
+
+Main `da5dcaaa2`, scratch models made for the tests. Nothing is signed or
+promoted. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| UJ1 | **PASS**, complete: one in its own wall and one in another, the Comments copied, none the second time; a door touching one at 900 made, one overlapping by 100 left out naming the door | - |
+| UJ3 | **Part, PASS.** The wall: 3 doors taken out, and said. An attached top needs Revit 2025 or later, or a hand | the attached top; a curtain wall already standing on the new line; bars or a face fixture on the original |
+| UJ5 | **Part.** A section keeps it, and a 3D view and a drafting view are REFUSED: PASS. Plans, elevations and a detail view that do not show the bar are left out with the reason, and the outcome reads *NOTHING CHANGED* where the row says these must be refused | a plan, an elevation and a detail view that show the bar |
+| UJ8 | **Part, PASS.** A pinned wall: *NOT PINNED* said. An insulated duct: *NOT CONNECTED, 2*. Doors in a face-located wall made | a door in a stacked wall |

@@ -1,5 +1,27 @@
-// NOT STANDALONE. Assumes `doc` and `elements` are in scope; leaves `inViews`,
-// `onSheets`, `nowhere`, `viewsNotRead` and `findings` behind.
+// NOT STANDALONE. Assumes `doc`, `elements` and `timeLimitSeconds` are in scope;
+// leaves `inViews`, `onSheets`, `nowhere`, `viewsNotRead`, `viewsNotAsked` and
+// `findings` behind.
+//
+// VERSION 3 (2026-12-27, FRAGMENT-ISSUES row 5b-2524) - IT STOPS ITSELF IN TIME,
+// AND ASKS FEWER VIEWS. Revit draws a view the first time it is asked what is in
+// it, and that is the whole cost: 29.8 s on one of its own samples, 0.4 s when
+// asked again (Revit 2024). Heron stops a read at 50 seconds and it hands back
+// NOTHING, which is what a real project got. So:
+//   - the clock is looked at between views, and once `timeLimitSeconds` has
+//     passed no further view is asked. Those left are in `viewsNotAsked` and
+//     named in `findings`. The first view is always asked.
+//   - the views on a sheet are asked FIRST: that is the answer that matters, so
+//     it is the one a short answer is most likely to have whole.
+//   - a sheet, a legend and a drafting view show nothing of the model itself, so
+//     they are asked only when something wanted could be on one: anything that
+//     belongs to a view, or is not of a model category. A model thing on a sheet
+//     is there through a view, and that view is asked.
+//   - a legend can be on many sheets, and every one is given. Version 2 kept
+//     the first.
+// 35 seconds, not 50: Heron's 50 are counted from before the script is compiled
+// (up to 8 s, the first time), and the view being asked when the time passes
+// still has to answer. Environment.TickCount, not Stopwatch, for the reason
+// written in REPORT_MODEL_GEOMETRY.
 //
 // VERSION 2 (2026-12-26, row 5b-2342, issue #2122) - A VIEW THAT WOULD NOT
 // ANSWER IS SAID. Version 1 passed over it in silence, so an element shown only
@@ -23,35 +45,76 @@
 //
 // THE SHEET ANSWER IS THE ONE THAT MATTERS. A view nobody placed can be
 // changed freely; a view on a sheet is a drawing somebody will receive. The
-// viewports are read once and mapped view -> sheet, so the sheet answer costs
+// viewports are read once and mapped view -> sheets, so the sheet answer costs
 // nothing extra.
+
+// The clock starts first, so the limit counts everything this read does.
+var started = Environment.TickCount;
+const int FewestSeconds = 5;
+const int MostSeconds = 3600;
+if (timeLimitSeconds < FewestSeconds || timeLimitSeconds > MostSeconds)
+    throw new InvalidOperationException(string.Format("timeLimitSeconds {0} is outside {1} to {2} seconds, so "
+        + "NOTHING was read. Left out it is 35. More than about 40 is of use only when Heron's own wait, "
+        + "revit.operationTimeoutSeconds in heron.config, was made longer than 60",
+        timeLimitSeconds, FewestSeconds, MostSeconds));
+// Milliseconds since `started`, unchecked so TickCount's wrap cannot turn it negative.
+Func<long> elapsedMs = () => (long)unchecked((uint)(Environment.TickCount - started));
 
 var inViews = new Dictionary<ElementId, ICollection<ElementId>>();
 var onSheets = new Dictionary<ElementId, ICollection<ElementId>>();
 var nowhere = new List<ElementId>();
 var viewsNotRead = new List<ElementId>();
+var viewsNotAsked = new List<ElementId>();
 var findings = new List<string>();
 var notReadNames = new List<string>();
 
 var wanted = new HashSet<ElementId>();
+// Could any of them be on a sheet, a legend or a drafting view itself? Only when
+// not sure of the opposite.
+var modelOnly = true;
 foreach (var element in elements)
 {
-    if (element != null) wanted.Add(element.Id);
+    if (element == null) continue;
+    wanted.Add(element.Id);
+    var category = element.Category;
+    if (category == null || category.CategoryType != CategoryType.Model || element is Viewport
+        || element.OwnerViewId == null || element.OwnerViewId != ElementId.InvalidElementId) modelOnly = false;
 }
 
-// view -> sheet, read once.
-var sheetOf = new Dictionary<ElementId, ElementId>();
+// view -> its sheets, read once.
+var sheetsOf = new Dictionary<ElementId, List<ElementId>>();
 foreach (var viewport in new FilteredElementCollector(doc)
              .OfClass(typeof(Viewport)).Cast<Viewport>())
 {
-    if (!sheetOf.ContainsKey(viewport.ViewId)) sheetOf[viewport.ViewId] = viewport.SheetId;
+    if (!sheetsOf.ContainsKey(viewport.ViewId)) sheetsOf[viewport.ViewId] = new List<ElementId>();
+    sheetsOf[viewport.ViewId].Add(viewport.SheetId);
 }
 
+var toAsk = new List<View>();
 foreach (var view in new FilteredElementCollector(doc)
              .OfClass(typeof(View)).Cast<View>())
 {
     if (view.IsTemplate) continue;
     if (!view.CanBePrinted) continue;
+    if (modelOnly && (view.ViewType == ViewType.DrawingSheet || view.ViewType == ViewType.Legend
+        || view.ViewType == ViewType.DraftingView)) continue;
+    toAsk.Add(view);
+}
+
+// What each view was found to show, kept until the end so the answer lists the
+// views in the order it always has, whichever was asked first.
+var shows = new Dictionary<ElementId, List<ElementId>>();
+var asked = 0;
+foreach (var view in toAsk.Where(v => sheetsOf.ContainsKey(v.Id))
+             .Concat(toAsk.Where(v => !sheetsOf.ContainsKey(v.Id))).ToList())
+{
+    // VERSION 3: OUT OF TIME, asked before a view is drawn and never part way.
+    if (viewsNotAsked.Count > 0 || (asked > 0 && elapsedMs() >= timeLimitSeconds * 1000L))
+    {
+        viewsNotAsked.Add(view.Id);
+        continue;
+    }
+    asked++;
 
     ICollection<ElementId> contains;
     try
@@ -70,18 +133,28 @@ foreach (var view in new FilteredElementCollector(doc)
         continue;
     }
 
+    var here = new List<ElementId>();
     foreach (var id in contains)
     {
-        if (!wanted.Contains(id)) continue;
+        if (wanted.Contains(id)) here.Add(id);
+    }
+    if (here.Count > 0) shows[view.Id] = here;
+}
 
+foreach (var view in toAsk)
+{
+    if (!shows.ContainsKey(view.Id)) continue;
+    foreach (var id in shows[view.Id])
+    {
         if (!inViews.ContainsKey(id)) inViews[id] = new List<ElementId>();
         inViews[id].Add(view.Id);
 
-        ElementId sheet;
-        if (!sheetOf.TryGetValue(view.Id, out sheet)) continue;
-
+        if (!sheetsOf.ContainsKey(view.Id)) continue;
         if (!onSheets.ContainsKey(id)) onSheets[id] = new List<ElementId>();
-        if (!onSheets[id].Contains(sheet)) onSheets[id].Add(sheet);
+        foreach (var sheet in sheetsOf[view.Id])
+        {
+            if (!onSheets[id].Contains(sheet)) onSheets[id].Add(sheet);
+        }
     }
 }
 
@@ -90,12 +163,26 @@ foreach (var id in wanted)
     if (!inViews.ContainsKey(id)) nowhere.Add(id);
 }
 
-if (viewsNotRead.Count > 0)
+if (viewsNotAsked.Count > 0)
 {
+    var leftOnSheets = viewsNotAsked.Count(id => sheetsOf.ContainsKey(id));
+    var leftNames = viewsNotAsked.Take(200).Select(id => doc.GetElement(id)).Where(v => v != null)
+        .Select(v => "'" + v.Name + "'").ToArray();
+    findings.Add(string.Format("STOPPED at {0} s: {1} of the {2} views were NOT ASKED, so an element may be shown in "
+        + "them too, and {3}. Ask the same again: a view Revit has drawn once answers at once, so the next answer goes "
+        + "further. Not asked: {4}{5}", timeLimitSeconds, viewsNotAsked.Count, toAsk.Count,
+        leftOnSheets == 0 ? "none of those is on a sheet - every view on a sheet was asked"
+            : leftOnSheets + " of those are ON A SHEET, so `onSheets` may be short as well",
+        string.Join(", ", leftNames),
+        viewsNotAsked.Count > 200 ? " and " + (viewsNotAsked.Count - 200) + " more, by id in `viewsNotAsked`" : ""));
+}
+if (viewsNotRead.Count > 0)
     findings.Add(viewsNotRead.Count + " view(s) would NOT say what they show: "
         + string.Join(", ", notReadNames.Take(20).ToArray())
         + (viewsNotRead.Count > 20 ? " and " + (viewsNotRead.Count - 20) + " more" : "")
         + ". An element may be shown there too - look at them before you change or delete it.");
+if (viewsNotRead.Count > 0 || viewsNotAsked.Count > 0)
+{
     // Not in `nowhere`: that is the list somebody deletes from.
     if (nowhere.Count > 0)
         findings.Add(nowhere.Count + " element(s) are in no view that WAS read - that is not \"shown nowhere\", so "

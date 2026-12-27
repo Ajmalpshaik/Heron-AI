@@ -207,24 +207,32 @@ else
     var fittingsBefore = fittingsIn(openBefore);
     var setCalls = 0;
 
-    foreach (var element in elements)
+    // EVERY FLOW AND SIZE IS READ HERE, BEFORE THE FIRST WRITE (version 3, row
+    // 5b-2528). Revit works the system out again after a size changes, and until it
+    // has, the pipes still to come read another flow or none. Read one by one in
+    // the loop below, a pipe that carried water could be called NO FLOW and left.
+    // Nought where the element has no such number.
+    Func<Element, BuiltInParameter, double> numberOf = (one, which) =>
     {
-        if (element == null) continue;
+        var parameter = one.get_Parameter(which);
+        return parameter != null && parameter.HasValue ? parameter.AsDouble() : 0.0;
+    };
+    var starts = elements.Where(one => one != null).Select(one => new
+    {
+        element = one,
+        flow = numberOf(one, BuiltInParameter.RBS_PIPE_FLOW_PARAM) * cubicMetresPerCubicFoot,
+        diameter = numberOf(one, BuiltInParameter.RBS_PIPE_DIAMETER_PARAM) * mmPerFoot
+    }).ToList();
 
-        var flowParameter = element.get_Parameter(BuiltInParameter.RBS_PIPE_FLOW_PARAM);
-        if (flowParameter == null || !flowParameter.HasValue)
-        {
-            // Not a pipe, or a pipe with no flow parameter at all. Either way
-            // there is no flow to size from.
-            noFlow.Add(element.Id);
-            continue;
-        }
-
-        var flow = flowParameter.AsDouble() * cubicMetresPerCubicFoot;
+    foreach (var start in starts)
+    {
+        var element = start.element;
+        var flow = start.flow;
 
         if (flow <= 1e-12)
         {
-            // Zero flow sizes to nothing. Sizing it to the smallest pipe in the
+            // Not a pipe, no flow parameter at all, or a flow of zero. Zero flow
+            // sizes to nothing. Sizing it to the smallest pipe in the
             // list would report a whole disconnected run as successfully sized.
             noFlow.Add(element.Id);
             continue;
@@ -238,7 +246,7 @@ else
             continue;
         }
 
-        var wasMm = diameter.AsDouble() * mmPerFoot;
+        var wasMm = start.diameter;
 
         // Area needed for this flow at the design velocity, then the bore that
         // gives it. Both in metres, then out to millimetres.

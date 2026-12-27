@@ -9,9 +9,21 @@ semantic-identity: "which views and sheets show this element"
 kind: action
 domain: revit.reporting
 capability: FIND_VIEWS_SHOWING_ELEMENT
-version: 2
+version: 3
 source: OFFICIAL
 risk: READ
+
+# VERSION 3 (2026-12-27, FRAGMENT-ISSUES row 5b-2524) - IT STOPS ITSELF IN TIME.
+# Asked for the first time it took 29.8 s on a Revit sample, most of it Revit
+# drawing each view once; asked again, 0.4 s. A bigger project ran into Heron's
+# own stop at 50 s and got nothing at all. It now asks no further view once
+# `timeLimitSeconds` has passed - 35 left out - gives what it found, and names
+# the views not asked in `viewsNotAsked` and `findings`, the ones on sheets
+# always asked first. Sheets, legends and drafting views are passed over when
+# every element is a model thing, which none of them shows. And a legend on
+# several sheets gives every one: version 2 gave the first. Run on Revit
+# 2024 the same day, all but the legend: NEEDS-CHECKING Group US. No proof is
+# signed.
 
 # VERSION 2 (2026-12-26) - A VIEW THAT WOULD NOT ANSWER IS SAID.
 # FRAGMENT-ISSUES row 5b-2342, issue #2122: version 1 passed over it in silence,
@@ -40,6 +52,14 @@ contract:
       type: Document
     - name: elements
       type: IList<Element>
+    # VERSION 3. Seconds after which no further view is asked, 5 to 3600. Above
+    # about 40 only where revit.operationTimeoutSeconds in heron.config was made
+    # longer than 60, or Heron's own stop comes first and nothing is given.
+    - name: timeLimitSeconds
+      type: int
+      source: request
+      optional: true
+      absent: 35
   provides:
     - name: inViews
       role: result
@@ -52,22 +72,29 @@ contract:
       # Elements that were looked at and appear in no view. Not a finding about
       # views - a count of what was handed in and had nothing to report. Since
       # version 2 it is EMPTY when a view would not answer (`viewsNotRead`):
-      # `findings` names those elements then, as not known.
+      # `findings` names those elements then, as not known. The same since
+      # version 3 when the time ran out before every view was asked.
       role: accounting
     - name: viewsNotRead
       # VERSION 2. Views Revit would not list the elements of. Empty when every
       # view answered (D-64). A view that draws no elements at all is not one.
       type: IList<ElementId>
       role: accounting
+    - name: viewsNotAsked
+      # VERSION 3. Views the time ran out before. Not the same as one that would
+      # not answer: asking again reaches these.
+      type: IList<ElementId>
+      role: accounting
     - name: findings
-      # VERSION 2. Empty when every view answered.
+      # VERSION 2. Empty when every view answered. Since version 3 the first line
+      # says so when the time ran out, with the views not asked by name.
       type: IList<string>
 
 proof-held: >
   the proof below is version 1's and is kept as the record. Version 2 names the
-  views that would not answer, so its C# moved. It is DRAFT until version 1's
-  cases are run again in Revit on version 2 - FRAGMENT-ISSUES row 5b-2342, issue
-  #2122 (D-30).
+  views that would not answer and version 3 stops itself in time, so its C#
+  moved. It is DRAFT until version 1's cases and a stop are run in Revit on
+  version 3 - FRAGMENT-ISSUES rows 5b-2342 (issue #2122) and 5b-2524 (D-30).
 
 proof:
   date: '2026-09-07'
@@ -95,7 +122,9 @@ tests: tests/
 compatibility-note: >
   One implementation for every release. `FilteredElementCollector(Document,
   ElementId)`, `View.IsTemplate`, `View.CanBePrinted` and `Viewport.SheetId`
-  are unchanged 2020 to 2027, and no ElementId is built from an integer.
+  are unchanged 2020 to 2027, and no ElementId is built from an integer. Version
+  3 adds `Element.OwnerViewId`, `Element.Category` and `Category.CategoryType`,
+  there with one signature 2020 to 2027.
 
 # ROUTING - repeated in DELETE_ELEMENTS and DIAGNOSE_VISIBILITY.
 #

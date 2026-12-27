@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-SHT-029
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,9 +9,19 @@ semantic-identity: "what is on each sheet and where - its viewports, legends and
 kind: action
 domain: revit.sheets
 capability: LIST_VIEWS_ON_SHEET
-version: 2
+version: 3
 source: OFFICIAL
 risk: READ
+
+# VERSION 3, 2026-12-27, FRAGMENT-ISSUES ROW 5b-2523 - IT STOPS ITSELF IN TIME,
+# and back to DRAFT. Asked for the first time about every sheet of a Revit sample
+# (26 sheets) it took 33.5 s, most of it Revit drawing each view once; asked
+# again, 0.4 s. A bigger set ran into Heron's own stop at 50 s and got nothing at
+# all. It now begins no further sheet once `timeLimitSeconds` has passed - 35
+# left out - gives the sheets it read, and names every one it did not. One view
+# by name draws only the sheets that hold it. Every output keeps its name;
+# `sheetsNotRead` and `notRead` are new. Run on Revit 2024 the same day: those 26
+# sheets in 23.8 s, and 6.2 s with a limit of 5 (Group US). No proof is signed.
 
 # WRITTEN 2026-10-09 FOR FRAGMENT-ISSUES ROW 146. "what views are on this
 # sheet" reached PLACE_VIEWS_ON_SHEET - a write - on both the trained model
@@ -138,6 +148,14 @@ contract:
       source: request
       optional: true
       absent: all
+    # VERSION 3. Seconds after which no further sheet is begun, 5 to 3600. Above
+    # about 40 only where revit.operationTimeoutSeconds in heron.config was made
+    # longer than 60, or Heron's own stop comes first and nothing is given.
+    - name: timeLimitSeconds
+      type: int
+      source: request
+      optional: true
+      absent: 35
   provides:
     - name: viewsOnSheet
       # The answer, ONE string with " || " between rows, because a list
@@ -199,6 +217,15 @@ contract:
       # VERSION 2. How many sheets were read. Placeholders are not (D-52).
       role: accounting
       type: int
+    - name: sheetsNotRead
+      # VERSION 3. Sheets the time ran out before. Above 0 every other output is
+      # of the sheets read only, and the first finding says so.
+      role: accounting
+      type: int
+    - name: notRead
+      # VERSION 3. Those sheets as "number - name", " || " between them.
+      role: accounting
+      type: string
     - name: notChecked
       # VERSION 2. Sheets with no title block, " || " between them, whose
       # boxes could not be measured for running off. Not a pass (D-52).
@@ -223,6 +250,12 @@ contract:
       type: string
     - name: findings
       type: IList<string>
+
+proof-held: >
+  the proof below is version 2's and is kept as the record. Version 3 stops
+  itself in time and finds the title blocks another way, so its C# moved. It is
+  DRAFT until version 2's cases and a stop are run in Revit on version 3 -
+  FRAGMENT-ISSUES row 5b-2523, NEEDS-CHECKING Group US (D-30).
 
 proof:
   date: '2026-10-18'
@@ -285,7 +318,9 @@ compatibility-note: >
   through 2027, so there is still one implementation and no #if. That
   `GetBoxOutline()` leaves the viewport's title out is RevitAPI.xml's word
   for 2024, the one copy on the machine that checked; the other releases'
-  wording is the proof's to confirm (NEEDS-CHECKING group FG).
+  wording is the proof's to confirm (NEEDS-CHECKING group FG). VERSION 3 adds
+  `Viewport.SheetId`, the same 2020 through 2027, and no longer calls
+  `FilteredElementCollector(Document, ElementId)`.
 
 # ROUTING - the first row is also in FIND_SHEETS and PLACE_VIEW_ON_SHEET.
 #
@@ -378,3 +413,9 @@ utterances:
   - what is on this sheet
   - what is there on the sheet
   - what does this sheet hold
+  # ADDED 2026-12-28 (row 5b-2523): a PROVEN card gets a small lead in the ranking.
+  # Back at DRAFT this one lost "what is on the sheet '...'" to FIND_SHEETS, which
+  # gives the sheet and not what is on it.
+  - what is on the sheet
+  - tell me what is on the sheet
+  - what is laid out on the sheet

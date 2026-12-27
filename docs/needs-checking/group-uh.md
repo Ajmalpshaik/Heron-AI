@@ -26,14 +26,14 @@ first; UH17 needs Revit 2020.
 | | *COMBINE_FAMILY_FORMS version 5* (#2214) | |
 | **UH3** | **A void Revit will not cut with.** A solid and three voids, one of them drawn to graze a face by 0.05 mm | Refused as before, and the reply names that void and where it nearly meets the face; the other two are said to be good. No trial cut is left. With the void moved clear, all three cut. |
 | | *REPORT_FAMILY_FORMS version 10 and FLEX_FAMILY version 8* (#2216) | |
-| **UH4** | **The size after the voids have cut.** A block 200 deep with a void that takes 30 off its top. Read it; then `FLEX_FAMILY` `trials=types` in a family with two types | Finished size 170, and the size as drawn beside it, said to be as drawn. Then one size a type, and the family is on the type it was on. **Must refuse:** `trials=types: Nowhere`. |
+| ~~**UH4**~~ | **The size after the voids have cut.** A block 200 deep with a void that takes 30 off its top. Read it; then `FLEX_FAMILY` `trials=types` in a family with two types | Finished size 170, and the size as drawn beside it, said to be as drawn. Then one size a type, and the family is on the type it was on. **Must refuse:** `trials=types: Nowhere`. |
 | | *SELECT_LOADED_FAMILY, new, and FIND_PURGEABLE_ELEMENTS version 5* (#2211) | |
 | **UH5** | **One loaded family by its name.** A scratch family with a nested family that is not placed. Pick it by name, then `DELETE_ELEMENTS` as a dry run on what it handed on | It is picked, *nothing placed*, and the dry run lists that family and its types and nothing else. **Must refuse:** half of its name; it picks nothing and names the close ones. |
 | | *SET_FAMILY_CONNECTOR_ROLES version 12* (row 5b-2251) | |
 | **UH6** | **A setting for each connector.** Two pipe connectors, `settings=` In on one id, Out on the other, and one setting for both | Properties shows In on the first, Out on the second, and the shared setting on both. One Undo takes it all back. **Must refuse:** Out and In both asked of one connector; nothing is changed. |
 | **UH7** | **A call of the old form**, as version 11 was proved | **Must not change:** the same answer as version 11's proof. |
 | | *LABEL_FAMILY_RADIUS version 10* (row 5b-2224) | |
-| **UH8** | **A blend's two circles.** A blend from a circle of radius 100 to one of 50. Two radius parameters at 100 and 50, each with its end named after the form. Then change both values | Each end follows its own parameter. Write down whether Revit takes the dimension at all. **Must refuse:** two ends of one size with no end named; an end named on an extrusion. |
+| ~~**UH8**~~ | **A blend's two circles.** A blend from a circle of radius 100 to one of 50. Two radius parameters at 100 and 50, each with its end named after the form. Then change both values | Each end follows its own parameter. Write down whether Revit takes the dimension at all. **Must refuse:** two ends of one size with no end named; an end named on an extrusion. |
 | | *LOCK_FORM_SKETCH_TO_PLANES version 4* (row 5b-2223) | |
 | **UH9** | **A swept blend's end shapes held.** A swept blend on a straight path along *Center (Front/Back)*, both circles labelled. The form with `profiles` after it, `planes=Center (Front/Back)`. Change both radii, and back | Two locks, and both centres stay on the plane. Write down whether they drift without the locks. **Must refuse:** `profiles` after a sweep. |
 | **UH10** | **The same swept blend without the word** | **Must not change:** its path is locked, and its end shapes are not. |
@@ -41,7 +41,7 @@ first; UH17 needs Revit 2020.
 | **UH11** | **An extrusion made shorter.** A solid from 0 to 100, cut by a void, with a material. `end=by -0.1`; then `start=150 end=250` | Properties shows 99.9, then 150 and 250. The id, the material and the cut are as they were. One Undo a call. A connector on that end is named as moved with it, or as not read. `end=0.5 mm` is taken. Write down whether the void, a 2D nested part or a connector is said as not read on every call: then the answer never says that the cuts and joins are the same. |
 | **UH12** | **A blend and a revolve.** The blend's `end=1' 6"`; the revolve's `end=180` | Second End 457.2 mm. Half a turn. |
 | **UH13** | **An end that something holds.** An extrusion whose end is locked to a plane; one whose Extrusion End is linked to a parameter; one with a labelled dimension on its end face | **Must refuse:** each, naming what holds it, and neither the form nor the plane has moved. |
-| **UH14** | **What it must leave alone.** A sweep; a form in a group; a start equal to the end; `end=+50`; `end=0.15` on a form 100 deep; an extrusion and a sweep named together | **Must refuse:** each with its own reason. In the last, the extrusion is not changed either. |
+| ~~**UH14**~~ | **What it must leave alone.** A sweep; a form in a group; a start equal to the end; `end=+50`; `end=0.15` on a form 100 deep; an extrusion and a sweep named together | **Must refuse:** each with its own reason. In the last, the extrusion is not changed either. |
 | **UH15** | **A revolve's flat end locked to a plane.** `end=180` | **Must refuse**, before anything is changed, naming the lock and the plane. A revolve locked anywhere else is refused too, and the reply says that which face was not read: write down whether that is in the way of ordinary work. |
 | **UH16** | **Another form that follows.** Two extrusions, a face of the second locked to the end of the first. Change the first | The second is named as changed too, or the call fails and nothing is kept. |
 | | *What the run of 2026-12-27 and the review after it changed* | |
@@ -49,10 +49,10 @@ first; UH17 needs Revit 2020.
 | **UH19** | **Solids that do not go together.** Two solids Revit refuses to join, with one void, then with three | It says that the solids do not go together even without a void and that no void was tried, and gives no advice on a void. |
 | **UH20** | **What the finished size leaves out.** A solid with its Visible off; one with Fine unticked in its Visibility Settings; a cut with one of its solids so; a nested family with one solid at Coarse only; the nested family's Visible off | The two solids and the hidden nested family are left out and counted. The nested solid at Coarse only is not in the size. The cut is in it and said as not read. The reply says that nested parts are as shown at Fine, and that a nested part's own Visibility Settings are not read. |
 | **UH21** | **A void that no longer reaches.** A solid from 0 to 100 with a void through its top 10 mm. `end=by -20` on the solid. Then `end=by 5` on another solid that is joined to nothing | *THE VOLUME CHANGED*, with both volumes and a word on the void; the word *same* is not said. On the second, nothing is said of a volume. |
-| **UH22** | **A revolve with a labelled angle** on a flat end. `end=180` | **Must refuse**, naming the label's parameter. Write down whether Revit lets that label be made at all. |
+| ~~**UH22**~~ | **A revolve with a labelled angle** on a flat end. `end=180` | **Must refuse**, naming the label's parameter. Write down whether Revit lets that label be made at all. |
 | **UH23** | **A blend that would turn over.** A blend that lies at Z 0 to 300 and reads First End 0, Second End -300. `end=457.2` alone; then `start=0 end=457.2` | **Must refuse** the first, with where it lies and what to type. The second is taken: Z 0 to 300 before, 300 to 757.2 after, both told. Every other form in UH11 and UH12 is told with its place, as Measure gives it. |
 | **UH24** | **A label that moves a blend.** Four blends 300 high, made one after another in a new family that got its first type just before. Each one's place in an elevation; label base and top; its place again; then change both values and look again | Each lies where it lay, or the call fails with both places. If one moves when a value is changed, write down which tool changed it: the label tool cannot see that. |
-| **UH25** | **A nested family that is chosen and not placed.** Two types; a Family Type parameter that chooses it in the type that is not current. Pick it by its name | *nothing placed, BUT CHOSEN by the Family Type parameter*, with the parameter and the type. |
+| ~~**UH25**~~ | **A nested family that is chosen and not placed.** Two types; a Family Type parameter that chooses it in the type that is not current. Pick it by its name | *nothing placed, BUT CHOSEN by the Family Type parameter*, with the parameter and the type. |
 | | *A parameter with a formula, [row 5b-2414](../fragment-issues/row-5b-2414.md)* | |
 | **UH26** | **Refused by name.** `XD` 100, `XF` with the formula `XD * 4`. `SET_FAMILY_TYPE_VALUES` `XF=300`; `FLEX_FAMILY` `XF=300`; then `REPORT_FAMILY_TYPE_CATALOG`. Then one text into every type of a family with three types, as Group NG did | **Must refuse** the first two, quoting the formula, with nothing tried. The catalog has no column for `XF` and names it as left out. The text is in all three types, and the reply says that no type was made current, as before: another route means that Revit still shows a formula that was cleared. |
 | **UH27** | **A formula set aside, and what uses it.** After TX2 of [Group TX](group-tx.md): the same, with `Rim` holding the parameter `+ 10 mm`, `Lip` holding `Rim + 10 mm`, and a second type | Labelled. Both read what they did before, in both types, with their formulas. **Must fail whole** if one does not, naming it - but for a formula that uses a reporting parameter, which is named and kept. |
@@ -98,3 +98,45 @@ Then the repairs, at `9d1516a10`, and UH21 and UH27 again at `f1f2c21a1`, in a s
 UH16, UH17, UH22 and UH25 were not run. `REPORT_FAMILY_FORMS` took an element number at `f1f2c21a1`, and refused 999999999.
 
 Nothing here signs or promotes anything.
+
+### Later run on Revit 2024, 2026-12-27 (seventh batch)
+
+Main `3d712269f`, a new scratch family. Nothing is
+signed or promoted. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| UH2 | **Seen, and not as the row says.** A formula giving a thickness of -700 was **taken by Revit**: the extrusion lies below its plane, the reply says *it gives -700.0*, and it was kept. For an extrusion end the call does not fail | whether any negative value makes a family Revit cannot rebuild |
+| UH4 | **PASS**, the two-type half: one size a type, and the family back on type *B* | - |
+| UH6 | **Part, PASS.** *In* on one connector, *Out* on the other and *Preset* on both, read back; *Out* and *In* asked of one connector refused | one Undo |
+| UH8 | **PASS**, the refusal: two ends of 100 with no end named refused, and *base* taken | - |
+| UH14 | **Part, PASS.** `end=0.15` on a form 100 deep refused with *write 0.15 mm* | a form in a group |
+
+### Later run on Revit 2024, 2026-12-28 (eighth batch)
+
+Main `f8e4d65a5`, a scratch model made from one of Autodesk's samples. Nothing is
+signed or promoted. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| UH14 | **PASS**, the rest: a form in a group is refused (*is in a group or an array. Edit the group by hand, or ungroup it first*), also when named beside a free form, which is not changed either | - |
+| UH16 | **Not run.** No tool locks a form's face to another form's face, so this check is for the owner's hands | all of it, by hand |
+
+### Later run on Revit 2024, 2026-12-28 (tenth batch)
+
+Main `da5dcaaa2`, scratch models made for the tests. Nothing is signed or
+promoted. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| UH22 | **PASS**, by a parameter link: an End Angle driven by *Swing* refused by name, and the other end takes 30. Seen beside it: the reply says the ends are the same in every type while the angle follows a type parameter ([row 5b-2547](../fragment-issues/row-5b-2547.md)) | - |
+| UH25 | **PASS** | - |
+
+### Later run on Revit 2024, 2026-12-27 and 28 (eleventh batch)
+
+Main `e45a55ae7`, scratch models and copies of Revit's own samples. Nothing is
+signed or promoted. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| UH18 | **FAIL**, the last half: one formula alone, `LD = LA / 4` with `LE = LD + 1 mm`, gave LD 50 and LE read 11, the old value. To be repaired on `session/FIX8-20261228` | the single formula, on the repair |
