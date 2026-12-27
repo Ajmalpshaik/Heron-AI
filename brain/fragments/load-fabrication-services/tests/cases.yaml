@@ -1,0 +1,61 @@
+# LOAD_FABRICATION_SERVICES - built 2026-12-27, issue #2226. D-30: the negative
+# case is what catches "succeeded and did nothing".
+#
+# NOT RUN, but for the project with no configuration, refused on Revit 2024 on
+# 2026-12-27.
+#
+# THE ARRANGEMENT: a scratch project with a fabrication configuration chosen in
+# MEP Fabrication Settings - one that comes with Revit or its content - and one
+# service of it loaded, "A", with two straights drawn in it. "B" and "C" are two
+# more of its services, not loaded.
+
+positive:
+  - given: >
+      NOT RUN. services = "B;C"
+    expect: >
+      changedCount 2 and both under Loaded services in MEP Fabrication Settings;
+      or refused with Revit's own words about a reload, and then the same call
+      with reloadFirst = true loads them. Which of the two happened is written
+      down. One Ctrl+Z takes both away
+
+  - given: >
+      NOT RUN. services = "A;B" after it
+    expect: >
+      changedCount 0, both in alreadySo
+
+  - given: >
+      NOT RUN. a service "D" added to the configuration's source after the
+      project took it; services = "D", then the same with reloadFirst = true
+    expect: >
+      the first leaves D out and says the configuration was not reloaded; the
+      second reloads, finds D and loads it
+
+  - given: >
+      NOT RUN. services = "C", unload = true
+    expect: >
+      changedCount 1; C is gone from the loaded list and from the MEP
+      Fabrication Parts browser
+
+negative:
+  - given: >
+      NOT RUN. services = "A;B", unload = true
+    expect: >
+      B unloaded; A in leftOut "has parts drawn in it", still loaded, its two
+      straights as they were
+
+  - given: >
+      NOT RUN. services = "No Such Service"
+    expect: >
+      changedCount 0 and the name in leftOut; the loaded list as it was. With
+      reloadFirst = true the reply also says the reload was rolled back - write
+      down whether Revit shows it undone
+
+  - given: >
+      any service in a project with no fabrication configuration
+    expect: >
+      refused naming MEP Fabrication Settings; nothing chosen for the project
+
+second_route:
+  - >
+    REPORT_FABRICATION_SETUP after the first case lists B and C as loaded, not
+    used by any part yet
