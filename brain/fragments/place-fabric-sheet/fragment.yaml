@@ -45,16 +45,22 @@ semantic-identity: "place one fabric sheet in this slab or wall at this point - 
 # point in that host is named in `alreadyThere` and left as it was.
 #
 # READ BACK after a regenerate: host, sheet type, face, the centre measured
-# from the sheet's own wires, and the major direction. A sheet Revit says
-# does not lie within the host is removed again and named.
+# from the sheet's own wires - or, where the host's edge has cut them, from the
+# place Revit gives the sheet - and the major direction. A sheet Revit says
+# does not lie within the host is rolled back and named.
 #
-# RISK MODIFY. It adds one sheet and deletes nothing it did not just make.
+# RISK MODIFY. It adds one sheet and deletes nothing.
 #
 # ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
 kind: action
 domain: revit.elements
 capability: PLACE_FABRIC_SHEET
-version: 1
+# VERSION 2 (2026-12-27, row 5b-2467). A sheet the host's edge cuts is placed
+# where it was asked - version 1 took the middle of what was left for its centre
+# and moved it - and is said to be cut, with the size left, which alone is no
+# read-back fault. What is refused is rolled back whole, so nothing is changed,
+# and `refused` gives the reason. NOT RUN in Revit.
+version: 2
 source: OFFICIAL
 risk: MODIFY
 
@@ -122,7 +128,8 @@ contract:
       role: accounting
       type: string
     - name: refused
-      # Why nothing was placed at all, in plain words. Empty when it ran.
+      # Why nothing was placed at all, in plain words - since version 2 also when
+      # the one host took no sheet. Empty when a sheet was placed or was there.
       role: accounting
       type: string
     - name: findings
