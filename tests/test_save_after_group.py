@@ -112,11 +112,13 @@ def card_section():
         card = {}
     # Version 4 since 2026-11-21: a central model opened directly is refused as
     # another open document too (row 5b-1833).
-    check(card.get("version") == 4, "the card is version 4")
+    # Version 5 since 2026-12-28: its lines say the save was asked for (row 5b-2594).
+    check(card.get("version") == 5, "the card is version 5")
     # PROVEN AGAIN ON 2026-11-24 (Revit 2024, Night Rig 1124 and M_Desk): the
     # proof now describes version 4. Until then version 2's proof stood as the
     # record and the card was DRAFT. Either is right; a PROVEN card whose proof
-    # no longer matches its C# is not.
+    # no longer matches its C# is not. DRAFT again at version 5, which holds version
+    # 4's proof, of 2026-11-24, as the record.
     import heron_fragment as _hf
     _frag = _hf.load(os.path.join(ROOT, "brain", "fragments", "save-document"))
     _current = (card.get("proof") or {}).get("fingerprint") == _frag.fingerprint()
@@ -126,7 +128,7 @@ def card_section():
           "(D-30) - never PROVEN on a proof the C# moved past (D-117)")
     check(card.get("risk") == "PUBLISH", "still behind the Publish switch")
     check(isinstance(card.get("proof"), dict)
-          and (card["proof"].get("date") == "2026-10-07" or _current),
+          and (card["proof"].get("date") == "2026-11-24" or _current),
           "a proof block is kept as the record of what it proved")
 
     contract = card.get("contract") or {}
