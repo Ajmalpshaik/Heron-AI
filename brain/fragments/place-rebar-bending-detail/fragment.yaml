@@ -49,7 +49,7 @@ contract:
   needs:
     - name: doc
       type: Document
-    # The view, BY NAME. Left out, none is guessed.
+    # The view the details go in, BY NAME.
     - name: view
       type: View
       source: request
