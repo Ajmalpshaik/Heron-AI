@@ -60,7 +60,7 @@ risk: READ
 
 purpose: >
   Reads the value of one named parameter on each element given - Comments, Mark,
-  Description, a size or a type parameter such as Type Comments - and says for
+  Description, the size of the selected ducts or a type comment - and says for
   each one whether it has a value, has it but left blank, or does not have that
   parameter at all. The element's own value is read first, then its type's. On a
   text note, Text is what the note says. Changes nothing.
@@ -536,3 +536,12 @@ utterances:
   # Type Comments was tried and dropped: it moved "how thick is this floor" or
   # "what level is this duct on" off the read that answers them.
   - how much insulation do these pipes have
+  # ADDED 2026-12-27, row 5b-2188 (issue #956): a wall's Function or Structural
+  # Usage, asked in the row's own words, reached WRITE_ELEMENT_PARAMETERS or
+  # PLACE_STRUCTURAL_LOADS, writes. The type comment line, and the two examples
+  # put in the purpose the same day, hold "what is the type comment of this
+  # family type" and "what size is the selected duct" on this read.
+  - is this wall structural usage bearing or non-bearing
+  - which function are these walls set to
+  - is this wall's function exterior or interior
+  - what is the type comment of this type

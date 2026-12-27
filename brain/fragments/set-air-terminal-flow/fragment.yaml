@@ -162,8 +162,11 @@ compatibility-note: >
 #   "size the ducts from the flows"                -> AUTO_SIZE_MEP
 
 utterances:
-  - set the flow on these air terminals
-  - update the air terminal flow
+  # SHORTENED 2026-12-27 (issue #956, row 5b-1924): "air terminal" in both lines
+  # brought "pick all the air terminals" here, a write. The longer sentences
+  # still reach this card, measured.
+  - set the flow on these terminals
+  - update the terminal flow
   - put the design airflow on each diffuser from this file
   - set each diffuser's flow in litres per second
   - write the airflow values to the supply and return diffusers

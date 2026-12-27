@@ -402,3 +402,6 @@ utterances:
   # 5b-1570, issue #922).
   - connect this diffuser into the main duct
   - connect this sink into the waste pipe
+  # ADDED 2026-12-27 (session WORDS2): keeps "connect the return grilles to the
+  # duct" here, a near tie that other cards' new words tipped to a read.
+  - connect these grilles to the duct

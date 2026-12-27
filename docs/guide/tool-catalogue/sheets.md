@@ -520,7 +520,7 @@ Other ways to ask: *"list the revision clouds on these sheets"* · *"which cloud
 
 **Usable in a chat.** Proved on a real model on 2026-11-07 (Revit 2024).
 
-**What it does:** every revision in the project and which sheets carry each one.
+**What it does:** every revision in the project, numeric or alphanumeric, and which sheets carry each one.
 
 Answers which revisions are on this sheet or any sheet, and which sheets show each revision, by a cloud or ticked by hand: every revision in sequence with its numbering, date, description, issued settings and the number it prints; each sheet's current revision, and those only a cloud keeps (they cannot be unticked); Per Project or Per Sheet, every numbering sequence and the cloud arc length. It only reads.
 

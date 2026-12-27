@@ -181,3 +181,6 @@ utterances:
   # ADDED 2026-12-03, row 5b-2049 (#1422): a question with "deleted" and
   # "moved" in it still reached DELETE_ELEMENTS, a write.
   - why can't it be deleted or moved after it was synchronised
+  # ADDED 2026-12-27, row 5b-2049: the same question about a cloud model, put
+  # as "find out why", still reached DELETE_ELEMENTS.
+  - why can this not be edited in a BIM 360 model

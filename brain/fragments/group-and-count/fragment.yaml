@@ -200,3 +200,7 @@ utterances:
   - a count for each family and type
   - the number of each type
   - total length in each group
+  # ADDED 2026-12-27 (issue #2147): the issue's own sentence still reached
+  # SET_FAMILY_SETTINGS. "How many of each type of equipment" was tried and
+  # dropped: it moved "What is the biggest duct size?" off this card.
+  - count the mechanical equipment by type
