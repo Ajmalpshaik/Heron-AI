@@ -24,7 +24,7 @@ its issue.
 ### Pictures of family parts, and a pick inside a link, 28 December 2026 (not tested in Revit)
 
 Both are in the add-in: they work once this build is installed with Revit closed. The checks owed are
-[Group UV](docs/needs-checking/group-uv.md).
+[Group UW](docs/needs-checking/group-uw.md).
 
 - **A picture of chosen parts of a family is framed on those parts again** (`revit_view_image`, with `elements` or with `around` in an
   elevation). On Revit 2024 the family's connectors and the parts round them stayed in, so a small part came out small or cut.

@@ -1820,7 +1820,7 @@ namespace Heron.Revit.Addin
         /// it; in pictures of a view in that mode, seen 2026-11-26 on Revit 2020
         /// (NEEDS-CHECKING QI1), it was not there.
         ///
-        /// Never run in Revit as it stands: NEEDS-CHECKING Group UV.
+        /// Never run in Revit as it stands: NEEDS-CHECKING Group UW.
         /// </summary>
         private static void HideInFamily(Document doc, View view, List<ElementId> ids)
         {

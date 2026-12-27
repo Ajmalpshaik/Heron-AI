@@ -107,7 +107,7 @@ pictured by code this change never reaches, so it is that row's, not this one's;
 call was kept to compare it with.
 
 **Revit 2024, 2026-12-28: IV7 FAILED** in another scratch family. The connectors are not hidden there, and the picture is fitted to
-them. Repaired in code, not tested in Revit: [row 5b-2610](../fragment-issues/row-5b-2610.md). [Group UV](group-uv.md) takes IV7's
+them. Repaired in code, not tested in Revit: [row 5b-2610](../fragment-issues/row-5b-2610.md). [Group UW](group-uw.md) takes IV7's
 place, and Revit 2020 is asked again there.
 
 ### Ready to run (2026-12-09)

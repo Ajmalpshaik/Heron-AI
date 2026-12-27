@@ -50,7 +50,7 @@ ROW 5b-2610, issue #2208 (Revit 2024, 2026-12-28): in a family View.HideElements
 throws nothing and hides nothing, and the reply named as hidden what was drawn.
 Which of the ids are truly gone is HeronPicture.Judge's and runs in the host;
 that a family hides temporarily and a project as before is read here;
-NEEDS-CHECKING Group UV is the run in Revit.
+NEEDS-CHECKING Group UW is the run in Revit.
 
 MEASURED AGAINST THE CODE AS IT STOOD: with RevitCapture.cs from before the
 change and no HeronPicture.cs, every wiring check fails and the host does not

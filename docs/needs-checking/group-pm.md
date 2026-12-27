@@ -41,7 +41,7 @@ through `validate --write`, rolled back. Read the document name on every reply.
 | **PM6** | *Negative - a project is unchanged.* A scratch copy of the project row 5b-1328 used (*rme_basic_sample_project*), `elements` = three ducts with a wall or a pipe running through the box round them | No *"reach out of the frame"* line, no `hiddenCrossing`; the wall or pipe is in the picture; a floor over the ducts is still hidden and named *"as they lie over them"*, as [row 5b-1328](../fragment-issues/section-5b-rows-1326-1350.md)'s fix does. **Write down** whether the picture zoomed out past the box to the wall - if it did, that is a new row for projects, not a FAIL here **Proof read 2026-12-03 (R6, a cloud session, no Revit) - STILL OWED.** No run is recorded; this is PM5's negative. |
 
 **PM5 on Revit 2024, 2026-12-28: FAILED** in another scratch family. What reaches out was named as hidden and was drawn. Repaired in
-code, not tested in Revit: [row 5b-2610](../fragment-issues/row-5b-2610.md), and [Group UV](group-uv.md) runs it again.
+code, not tested in Revit: [row 5b-2610](../fragment-issues/row-5b-2610.md), and [Group UW](group-uw.md) runs it again.
 
 **After PM1 to PM6 pass**, rows 5b-1889 and 5b-1890 close, and issue #1112 is ticked for both.
 
