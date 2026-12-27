@@ -129,7 +129,8 @@ Func<string, List<double[]>> loopOf = text =>
         {
             outlineWhy = "The edge from " + e[1].ToString("0.#", invariant) + "," + e[2].ToString("0.#", invariant) + " to "
                 + e[e.Length - 2].ToString("0.#", invariant) + "," + e[e.Length - 1].ToString("0.#", invariant)
-                + (e[0] == 1 ? " is not an arc - its three points are in a line, or two are the same place" : " has no length");
+                + (e[0] == 1 ? " is not an arc - its three points are in a line, or two are the same place"
+                             : " has no length - under 1 mm, and a point is in MILLIMETRES");
             return null;
         }
     return edges;
@@ -198,6 +199,25 @@ Func<List<double[]>, List<double[]>, bool> touches = (one, two) =>
             if (nearest(a, b, c, d) < 0.5) return true;
         }
     return false;
+};
+// METRES TYPED FOR MILLIMETRES: 6,4 makes a floor 6 mm by 4. Only how far the
+// WHOLE of it reaches is looked at - a 50 mm notch or chamfer is a real edge. ""
+// when it is large enough.
+Func<List<double[]>, List<List<double[]>>, string> sizeWhy = (outer, inner) =>
+{
+    Func<List<double[]>, double[]> across = at => new[] { at.Max(p => p[0]) - at.Min(p => p[0]), at.Max(p => p[1]) - at.Min(p => p[1]) };
+    Func<double[], string> said = size => size[0].ToString("0.#", invariant) + " x " + size[1].ToString("0.#", invariant) + " mm";
+    // A circle worked out from its points is a hair under its own diameter.
+    const double Hair = 0.01;
+    var whole = across(outer);
+    if (whole.Min() < 300 - Hair)
+        return "The whole outline is only " + said(whole) + (whole.Max() < 300 - Hair
+            ? ". It looks like METRES, and a point is in MILLIMETRES - 6 m is 6000"
+            : ". A floor or ceiling under 300 mm across is not made here; check the points, which are in MILLIMETRES");
+    for (var i = 0; i < inner.Count; i++)
+        if (across(inner[i]).Min() < 10 - Hair)
+            return "Hole " + (i + 1) + " is only " + said(across(inner[i])) + ". A point is in MILLIMETRES - 3 m is 3000";
+    return "";
 };
 // What is wrong with an outline and its holes together, or "".
 Func<List<double[]>, List<List<double[]>>, string> setWhy = (outer, inner) =>
@@ -281,6 +301,7 @@ if (outlineWhy == "" && !keepHoles && !string.Equals(holesSaid, "none", StringCo
         if (loop == null) break;
         inner.Add(loop);
     }
+if (outlineWhy == "") outlineWhy = sizeWhy(cornersOf(outer), inner.Select(cornersOf).ToList());
 if (outlineWhy == "") outlineWhy = setWhy(cornersOf(outer), inner.Select(cornersOf).ToList());
 refused = outlineWhy;
 
@@ -362,6 +383,7 @@ if (refused == "")
 var wanted = new List<Curve>();
 var going = new List<ElementId>();
 var expected = new List<Curve>();
+var oldLines = new List<Curve>();
 var hanging = new Dictionary<ElementId, XYZ>();
 var dependants = new Dictionary<ElementId, string>();
 var notes = new HashSet<ElementId>();
@@ -379,7 +401,8 @@ if (refused == "")
 
     var loops = new List<List<Curve>>();
     foreach (CurveArray loop in sketch.Profile) loops.Add(curvesOf(loop));
-    loops = loops.OrderByDescending(l => areaOf(drawnCorners(l))).ToList();
+    oldLines.AddRange(loops.SelectMany(l => l));
+    loops =loops.OrderByDescending(l => areaOf(drawnCorners(l))).ToList();
     var oldOuter = loops.Count == 0 ? new List<double[]>() : drawnCorners(loops[0]);
     if (loops.Count == 0) refused = label + "'s sketch holds no closed outline";
     else if (loops.Skip(1).Any(l => !isInside(drawnCorners(l)[0], oldOuter)))
@@ -453,6 +476,16 @@ if (refused == "" && report == "")
 {
     var heightId = floor != null ? BuiltInParameter.FLOOR_HEIGHTABOVELEVEL_PARAM : BuiltInParameter.CEILING_HEIGHTABOVELEVEL_PARAM;
     Func<Element, BuiltInParameter, double> valueOf = (e, id) => { var p = e.get_Parameter(id); return p == null ? 0 : p.AsDouble(); };
+    // WHICH WAY A STRUCTURAL FLOOR SPANS hangs on the sketch it is losing lines of.
+    // Degrees, or null: Revit throws for a floor that is not structural.
+    Func<Element, double?> spanOf = e =>
+    {
+        var slab = e as Floor;
+        if (slab == null) return null;
+        try { return slab.SpanDirectionAngle * 180 / Math.PI; }
+        catch (Exception) { return null; }
+    };
+    var spanBefore = spanOf(host);
     var areaBefore = valueOf(host, BuiltInParameter.HOST_AREA_COMPUTED);
     var heightBefore = valueOf(host, heightId);
     var typeBefore = host.GetTypeId();
@@ -504,6 +537,7 @@ if (refused == "" && report == "")
     {
         // ---- READ BACK. Wrong here is thrown, and the whole call is put back. ----
         var wrong = new List<string>();
+        var stillOld = false;
         var after = doc.GetElement(hostId);
         var afterSketch = after == null ? null
             : doc.GetElement(after is Floor ? ((Floor)after).SketchId : ((Ceiling)after).SketchId) as Sketch;
@@ -514,7 +548,10 @@ if (refused == "" && report == "")
             var held = new List<Curve>();
             foreach (CurveArray loop in afterSketch.Profile) held.AddRange(curvesOf(loop));
             var missing = expected.Count(e => !held.Any(h => sameCurve(h, e)));
-            if (missing > 0 || held.Count != expected.Count)
+            // SketchEditScope.Commit hands nothing back: a sketch Revit rolled back
+            // without an exception shows only here, as the outline it always had.
+            stillOld = missing > 0 && held.Count == oldLines.Count && oldLines.All(o => held.Any(h => sameCurve(h, o)));
+            if (!stillOld && (missing > 0 || held.Count != expected.Count))
                 wrong.Add(string.Format("its outline reads {0} line(s), {1} of the {2} asked for not among them" + revitSaid(),
                     held.Count, missing, expected.Count));
             if (after.GetTypeId() != typeBefore) wrong.Add("its type changed");
@@ -532,18 +569,32 @@ if (refused == "" && report == "")
                 if (!hanging.ContainsKey(pair.Key) && doc.GetElement(pair.Key) == null) wrong.Add(pair.Value + ", which belonged to it, is gone");
         }
         if (wrong.Count > 0)
-            throw new InvalidOperationException(label + "'s outline was changed, and read back " + string.Join("; ", wrong.Take(4))
+            throw new InvalidOperationException(label + " did not come out as asked: " + string.Join("; ", wrong.Take(4))
                 + (wrong.Count > 4 ? "; and " + (wrong.Count - 4) + " more" : "") + " - so NOTHING from this call was kept");
 
-        changed = 1;
-        changedElement = hostId;
-        var lost = notes.Where(id => doc.GetElement(id) == null).ToList();
-        report = string.Format("{0}: its outline now has {1} edge(s){2}, read back. Area {3} m2 before and {4} m2 now. Same id, type, "
-            + "level and height; {5} element(s) that hang on it still do", label, outer.Count,
-            keptHoles + inner.Count == 0 ? " and no hole" : " and " + (keptHoles > 0 ? keptHoles + " hole(s) as they were" : inner.Count + " new hole(s)"), metres(areaBefore), metres(valueOf(after, BuiltInParameter.HOST_AREA_COMPUTED)), hanging.Count);
-        findings.Add(report);
-        if (lost.Count > 0)
-            findings.Add(lost.Count + " dimension(s) or tag(s) that measured to its old lines went with them: id " + string.Join(", ", lost.Take(20)));
+        if (stillOld) refused = label + " still has the outline it had - Revit closed the sketch without keeping the new one" + revitSaid();
+        else
+        {
+            changed = 1;
+            changedElement = hostId;
+            var lost = notes.Where(id => doc.GetElement(id) == null).ToList();
+            var unplaced = hanging.Count(pair => pair.Value == null);
+            report = string.Format("{0}: its outline now has {1} edge(s){2}, read back. Area {3} m2 before and {4} m2 now. Same id, type, "
+                + "level and height; {5} element(s) that hang on it still do{6}", label, outer.Count,
+                keptHoles + inner.Count == 0 ? " and no hole" : " and " + (keptHoles > 0 ? keptHoles + " hole(s) as they were" : inner.Count + " new hole(s)"), metres(areaBefore), metres(valueOf(after, BuiltInParameter.HOST_AREA_COMPUTED)), hanging.Count,
+                unplaced == 0 ? "" : ", and the place of " + unplaced + " of them has no point to read, so whether those moved was not checked");
+            findings.Add(report);
+            if (lost.Count > 0)
+                findings.Add(lost.Count + " dimension(s) or tag(s) that measured to its old lines went with them: id " + string.Join(", ", lost.Take(20)));
+            var spanNow = spanOf(after);
+            if (spanBefore.HasValue && !spanNow.HasValue)
+                findings.Add("ITS SPAN DIRECTION could not be read again. It was " + spanBefore.Value.ToString("0.0", invariant) + " degrees - check it");
+            // 360 degrees round is the same way.
+            else if (spanBefore.HasValue && Math.Abs(Math.IEEERemainder(spanNow.Value - spanBefore.Value, 360)) > 0.1)
+                findings.Add("ITS SPAN DIRECTION CHANGED, from " + spanBefore.Value.ToString("0.0", invariant) + " to "
+                    + spanNow.Value.ToString("0.0", invariant) + " degrees. Set it again if the slab has to span as before");
+            findings.Add("The new edges are plain lines. Where an old edge followed a wall (Pick Walls) the new one does not: move that wall and the edge stays");
+        }
     }
 }
 if (refused != "")

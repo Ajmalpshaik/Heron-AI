@@ -35,13 +35,16 @@ purpose: >
   `holes` is none. Openings cut later with the Opening tool are not part of the
   outline and stay too.
 
-  Refused in words, before anything is touched: an outline that crosses itself;
+  Refused in words, before anything is touched: an outline that crosses itself,
+  or is under 300 mm across, as one typed in metres is;
   one that would leave something hanging on it outside; a floor that slopes or
   has shape points; one that is pinned, in a group, held by another user or in a
   design option not being edited; and a roof.
 
   Read back after Revit closes the sketch. Anything wrong and the whole call is
   put back. Dimensions and tags on the old edges go with them, and are counted.
+  A span direction that changed is said. The new edges follow no wall, even where
+  the old ones were made with Pick Walls.
 
   Revit 2022 and later: Revit 2020 and 2021 have no sketch editing for an
   add-in, so there it is Edit Boundary by hand. Not tested in Revit.

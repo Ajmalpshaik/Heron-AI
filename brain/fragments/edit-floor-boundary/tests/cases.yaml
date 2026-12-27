@@ -19,6 +19,12 @@ negative:
     expect: changed 0, that light named with its id, nothing changed
   - given: outline "0,0; 6000,4000; 6000,0; 0,4000"
     expect: refused, "crosses or touches itself", before the floor is looked at
+  - given: outline "0,0; 6,0; 6,4; 0,4"
+    expect: refused, 6 x 4 mm, saying it looks like metres; nothing changed
+  - given: a structural floor with its span direction set, and a new outline
+    expect: >
+      changed 1. The span direction is as before, or the answer says it changed,
+      from which angle to which
   - given: a floor with a slope arrow; and one with a shape point raised 50
     expect: changed 0 both times, saying it slopes
   - given: a roof; a wall; two floors selected; nothing selected
