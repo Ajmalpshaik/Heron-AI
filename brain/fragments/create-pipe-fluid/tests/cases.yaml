@@ -1,0 +1,65 @@
+# CREATE_PIPE_FLUID - built 2026-12-27, issue #2224. D-30: the negative case is
+# what catches "succeeded and did nothing".
+#
+# NOT RUN: not one case below has been run in a Revit.
+#
+# THE ARRANGEMENT: a scratch project from the mechanical template, with the
+# fluids Revit ships. The numbers below are made up to be easy to read back.
+# They are no real fluid's and are never to be used on a job.
+
+positive:
+  - given: >
+      NOT RUN. THE UNITS, AND THE FIRST THING TO RUN - fluidName = "Water copy",
+      copyFrom = "Water"
+    expect: >
+      created true; heldNow lists Water's temperatures with the viscosity in cP
+      and the density in kg/m3 that Mechanical Settings > Fluids shows for Water
+      (its units set to cP and kg/m3 to compare). Any difference stops this card
+      here
+
+  - given: >
+      NOT RUN. fluidName = "Test fluid", temperatures = "10|3|1040;20|2.5|1035"
+    expect: >
+      created true, temperaturesAdded 2; Mechanical Settings shows Test fluid
+      with those two rows; one Ctrl+Z takes the fluid away
+
+  - given: >
+      NOT RUN. the same name, addToExisting = true, temperatures =
+      "20|2.5|1035;30|2|1030"
+    expect: >
+      created false, temperaturesAdded 1, the 20 degree row said to be there
+      already
+
+  - given: >
+      NOT RUN. units = imperial, fluidName = "Test fluid F", temperatures =
+      "50|3|65"
+    expect: >
+      the row reads 10 C and about 1041 kg/m3 in Mechanical Settings
+
+negative:
+  - given: >
+      NOT RUN. "Test fluid" again without addToExisting
+    expect: >
+      refused "There is already a fluid called", nothing changed
+
+  - given: >
+      NOT RUN. fluidName = "Second fluid", temperatures = "10|3|1040;20|2.5"
+    expect: >
+      refused naming '20|2.5'; no fluid called Second fluid, not even with the
+      good row
+
+  - given: >
+      NOT RUN. temperatures = "20|0.0025|1035" (the viscosity in Pa.s), then
+      "20|2.5|1.035" (the density in g/cm3), then "20|2,5|1035"
+    expect: >
+      each refused in words saying which unit or mark was meant; nothing made
+
+  - given: >
+      NOT RUN. a name and nothing else
+    expect: >
+      refused asking for the maker's numbers; none is offered
+
+second_route:
+  - >
+    type the same two rows into a fluid by hand in Mechanical Settings and copy
+    it with this card - heldNow shows the same numbers as the first fluid's
