@@ -9,6 +9,8 @@
 
 ## Group UU - what was not done is told as not done, with the real reason, repaired on 2026-12-28 - NOT RUN
 
+**Tracked as GitHub issue [#2469](https://github.com/Ajmalpshaik/Heron-AI/issues/2469) since 2026-12-28** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
+
 **Why:** each of these was seen in Revit 2024 on 2026-12-28 and repaired the same day with no Revit. **Nothing here has run, and
 nothing here is a proof.**
 

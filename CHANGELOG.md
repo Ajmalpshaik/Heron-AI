@@ -21,6 +21,23 @@ DRAFT again until it is proved again; it still runs in a chat, saying DRAFT
 ([D-249](docs/decisions/D-249.md)). What was found and not repaired is in rows 5b-2328 to 5b-2352, each with
 its issue.
 
+### What was not done is told as not done, 28 December 2026 (not run in Revit)
+
+The checks owed are [Group UU](docs/needs-checking/group-uu.md).
+
+- **A view with no crop of its own is refused by name** - a drafting view, a legend, a schedule - by *Set Crop Box Settings* and *Set
+  View Crop*. Before, the answer said it was cropped (#2460).
+- **A refusal reads *REFUSED*, not *NOTHING CHANGED***, in ten tools: Create Floor, Add Datum Leaders, Offset Part Faces, Remove
+  Schedule Fields, Set Schedule Filters, Create Pipe Segment, Set Routing Preference, Place Hosted Family, Disallow Join and Cope
+  Framing (#2461).
+- **What the view does not show takes no tag or mark**, and is named: material and multi-category tags, spot elevations, spot
+  coordinates, tread numbers, area tags and span direction symbols. A selection made in another view put them there unseen (#2451).
+- A tag, or anything else that has no phase of its own, is told so when given one, instead of a word of Revit's own (#2462).
+- **Cope Framing no longer cuts a main beam by the beams that end on it.** Only the beam that ends is cut; the main one is named (#2464).
+- The sprinkler layout read takes a Space's element id, as Revit shows it (#2463).
+- **One family formula set alone works out again what uses it**, in every type, and names it, as a list of formulas did already (#2465).
+- **A floor or ceiling given a new outline no longer reports Revit's own sketch dimensions as lost** (#2467).
+
 ### A heat map that runs, and an earlier tool's answer used as asked, 27 December 2026 (partly run on Revit 2024)
 
 The checks owed are [Group UN](docs/needs-checking/group-un.md).
