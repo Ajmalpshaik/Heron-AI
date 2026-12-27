@@ -22,7 +22,7 @@ first; UH17 needs Revit 2020.
 |---|---|---|
 | | *SET_FAMILY_FORMULA version 7* (#2157) | |
 | **UH1** | **Three formulas in one call.** Four length parameters. `parameterName` left out, `formula=` a list of three, one of them needing the one after it | All three are in Family Types, and one Undo takes all three back. **Must refuse:** a list with one name that is not there, and one with a formula of the wrong unit; none of the list is kept, and the bad one is named. |
-| **UH2** | **One formula, as before.** `parameterName` and `formula` of version 6's proof | **Must not change:** the same answer as version 6's. A formula Revit takes and then cannot rebuild the family with - a thickness of a negative value - now fails the call, where version 6 answered with a refusal; nothing is kept either way. |
+| **UH2** | **One formula, as before.** `parameterName` and `formula` of version 6's proof | **Must not change:** the same answer as version 6's. A formula Revit takes and then cannot rebuild the family with - a thickness of a negative value - now fails the call, where the version before gave a refusal; nothing is kept either way. |
 | | *COMBINE_FAMILY_FORMS version 5* (#2214) | |
 | **UH3** | **A void Revit will not cut with.** A solid and three voids, one of them drawn to graze a face by 0.05 mm | Refused as before, and the reply names that void and where it nearly meets the face; the other two are said to be good. No trial cut is left. With the void moved clear, all three cut. |
 | | *REPORT_FAMILY_FORMS version 10 and FLEX_FAMILY version 8* (#2216) | |
