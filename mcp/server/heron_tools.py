@@ -813,7 +813,7 @@ def below_refusal(door, declared, capability):
 NO_TRANSACTION_NEED = "noTransactionOpen"
 
 
-def dry_run_refusal(declared, needs, capability):
+def dry_run_refusal(declared, needs, capability, outside=None):
     """
     Why one fragment may not be asked of revit_change as a DRY RUN (D-155) -
     or None when it may.
@@ -838,6 +838,10 @@ def dry_run_refusal(declared, needs, capability):
       noTransactionOpen  whatever the risk: the card says it runs with no
                        transaction open (D-125), so nothing it does is in
                        what is rolled back.
+      no-dry-run       the card's own line, `outside` here: a MODIFY job Revit
+                       keeps outside its undo. A heat map's colours stayed
+                       after a rollback, and one cleared in a dry run was
+                       lost (row 5b-2463).
 
     UNTIL 2026-11-12 THE DOOR TESTED THE OPERATION'S NAME, which is
     `run_fragment_write` for an EXECUTE card as for a MODIFY one. Every
@@ -897,6 +901,9 @@ def dry_run_refusal(declared, needs, capability):
         return ("'%s' declares %s: it runs with no transaction open (D-125), so "
                 "nothing it does is inside what a dry run rolls back. Nothing has "
                 "been sent to Revit." % (capability, NO_TRANSACTION_NEED))
+    if outside is not None:
+        return ("Nothing has been sent to Revit. A dry run of '%s' cannot be taken back. %s"
+                % (capability, outside or "Its card says so. Ask for the change itself."))
     return None
 
 

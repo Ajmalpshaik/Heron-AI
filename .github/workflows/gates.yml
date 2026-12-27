@@ -564,6 +564,10 @@ jobs:
           #   test_change_steps.py     a server-built change gated step by step
           #                            (D-195), read from the server's own
           #                            _gate_steps and revit_change
+          #   test_chain_fit.py        a call refused at each door when what it
+          #                            is told to use does not fit, against a
+          #                            stand-in Revit (row 5b-2464); the rule and
+          #                            the library sweep need no server
           #   test_checklist_tool.py   the chat's heron_checklist tool (docs/50);
           #                            the store and its run against a stand-in
           #                            server are test_checklists.py's
@@ -632,6 +636,7 @@ jobs:
           # Neither test was edited until it passed: the claims are unchanged
           # and both still fail if the thing they assert stops being true.
           printf '%s\n' \
+            test_chain_fit.py \
             test_change_steps.py \
             test_checklist_tool.py \
             test_commands_tool.py \

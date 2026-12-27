@@ -39,6 +39,12 @@ plan could be read before any code was. If it is accepted it becomes a `D-` entr
 > the card's name in its place before the request leaves - `FIND_VIEWS` goes as `find-views` - read from
 > the cards the run itself reads, and only when one live card has that capability. Any other name goes as
 > typed, and the check in the add-in is unchanged (`_expected_step` in `heron_mcp_server.py`).
+>
+> **And what the step left must be what the next tool reads** (2026-12-27,
+> [row 5b-2464](fragment-issues/row-5b-2464.md); not run in Revit). The five checks ask WHO left the values.
+> When nothing carried fits by name and type, the add-in goes on to the selection; the chat's server now
+> refuses that call first, from the cards (`heron_chain_fit.py`). It holds no values, so a name left with
+> another type than its card says is still met only in Revit. The command line asks none of this.
 
 ### At a glance — the check as built
 

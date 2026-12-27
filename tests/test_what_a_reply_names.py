@@ -68,7 +68,12 @@ def read(*parts):
 
 def main():
     paths = [os.path.join(CARDS, name, "fragment.yaml") for name in sorted(os.listdir(CARDS))]
-    heat = bridge.fragment_needs(os.path.join(CARDS, "show-analysis-heatmap", "fragment.yaml"))
+    # AS SHOW_ANALYSIS_HEATMAP STOOD AT VERSION 2: a map of numbers nobody can
+    # leave out. Since version 3 it reads a parameter itself, and no live card
+    # needs such a map, so the shape is written here (row 5b-2463).
+    heat = [{"name": "doc", "type": "Document"},
+            {"name": "elements", "type": "IList<Element>"},
+            {"name": "values", "type": "IDictionary<ElementId, double>"}]
     count = bridge.fragment_needs(os.path.join(CARDS, "group-and-count", "fragment.yaml"))
     told = getattr(values, "_only_from_a_step_lines", None)
 
@@ -198,12 +203,12 @@ def main():
 
     class Unbound(object):
         code = "needs_unbound"
-        message = UNBOUND
-    said = server._what_to_type(Unbound(), "SHOW_ANALYSIS_HEATMAP")
+        message = "Cannot run: 'values (IDictionary<ElementId, string>)' was never supplied."
+    said = server._what_to_type(Unbound(), "GROUP_AND_COUNT")
     check("'values' cannot be typed" in said and "Elements you know by ID" not in said,
           "the map's line, and not the line about elements, which were given: %r" % said)
     Unbound.message = "Cannot run: 'elements (IList<Element>)' was never supplied."
-    check("Elements you know by ID" in server._what_to_type(Unbound(), "SHOW_ANALYSIS_HEATMAP"),
+    check("Elements you know by ID" in server._what_to_type(Unbound(), "READ_ELEMENT_PARAMETERS"),
           "and elements that were not given still get theirs")
 
     if FAILURES:

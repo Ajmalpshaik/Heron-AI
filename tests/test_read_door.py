@@ -571,7 +571,7 @@ def dry_run_floor(text):
     check(refusal is not None, "heron_tools has a dry_run_refusal to ask")
     if refusal is None:
         # So everything under it still RUNS and FAILS (heron-ship 2a).
-        def refusal(_declared, _needs, _capability):
+        def refusal(_declared, _needs, _capability, _outside=None):
             return None
     need = getattr(TOOLS, "NO_TRANSACTION_NEED", None)
     executor = read(FRAGMENT_CS)
@@ -610,6 +610,22 @@ def dry_run_floor(text):
           "for an export or a sync it does not do (issue #2164): %s" % said[:110])
     check("revit_read" in said,
           "and is told how to look before changing")
+    # A MODIFY JOB REVIT KEEPS OUTSIDE ITS UNDO SAYS SO ON ITS CARD (row 5b-2463).
+    try:
+        said = refusal("MODIFY", plain, "SOME_JOB", "The colours would stay.") or ""
+        bare = refusal("MODIFY", plain, "SOME_JOB", "") or ""
+    except TypeError:
+        said = bare = ""
+    check("Nothing has been sent to Revit" in said and "SOME_JOB" in said
+          and said.endswith("The colours would stay."),
+          "a card that says no-dry-run is refused in the card's own words: %s" % said[:110])
+    check("Nothing has been sent to Revit" in bare, "and so is one that gives no reason")
+    outside = getattr(CLIENT, "fragment_no_dry_run", lambda _card: None)
+    check("outside its undo" in (outside(os.path.join(
+              FRAGMENTS, "show-analysis-heatmap", "fragment.yaml")) or ""),
+          "the heat map's card says it, and why")
+    check(outside(os.path.join(FRAGMENTS, "color-by-parameter", "fragment.yaml")) is None,
+          "and a card without the line may be tried")
     check(all("revit_show" not in (refusal(word, plain, "X") or "")
               for word in ("EXECUTE", "PUBLISH", "ADMIN")),
           "the rule names no other door - which door runs an EXECUTE card is the "
@@ -628,8 +644,9 @@ def dry_run_floor(text):
         if level is None or level < TOOLS.EXECUTE:
             continue                    # below_refusal's, or risk_refusal's
         declares = any(n.get("name") == (need or "noTransactionOpen") for n in needs or [])
-        said = refusal(risk, needs, card_line(card, "capability") or name)
-        expected = level != TOOLS.MODIFY or declares or needs is None
+        said = refusal(risk, needs, card_line(card, "capability") or name, outside(card))
+        expected = (level != TOOLS.MODIFY or declares or needs is None
+                    or card_line(card, "no-dry-run") is not None)
         if bool(said) != expected:
             wrong.append("%s (%s)" % (name, risk))
         (turned if said else tried).append(name)
@@ -647,6 +664,8 @@ def dry_run_floor(text):
     bound = body.find("binding.resolve(")
     left = body.find("_sent()")
     check(asked > 0, "revit_change asks the rule")
+    check(text.count("tools.dry_run_refusal(") == text.count("bridge.fragment_no_dry_run(card)") == 2,
+          "here and for a job's step, each with the card's own no-dry-run line")
     check(0 < level < asked < bound and asked < left,
           "after risk_refusal, and before a session is bound or anything is sent")
     check('operation != "run_fragment_write"' not in body,

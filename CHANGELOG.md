@@ -21,6 +21,20 @@ DRAFT again until it is proved again; it still runs in a chat, saying DRAFT
 ([D-249](docs/decisions/D-249.md)). What was found and not repaired is in rows 5b-2328 to 5b-2352, each with
 its issue.
 
+### A heat map that runs, and an earlier tool's answer used as asked, 27 December 2026 (partly run on Revit 2024)
+
+The checks owed are [Group UN](docs/needs-checking/group-un.md).
+
+- **Show Analysis Heatmap** could not be run by anybody. It now colours the elements by a parameter you name, in the project's own
+  unit, or by the velocity or the duct weight measured just before. It names each element it left out, and can take a heat map away
+  again. A dry run of it is refused: Revit keeps the colours outside its undo (row 5b-2463).
+- **A tool told to use what an earlier one found no longer runs on the selection instead.** If it cannot read what that one left,
+  nothing is sent, and it says what to do (row 5b-2464).
+- **Audit MEP Openings**, **Check Ceiling Coordination**, **Check Equipment Clearance**, **Check Fixture Connectivity** and
+  **Check Valve Accessibility** take the elements a find left (#2372).
+- **A change is refused when a value you gave would not be used** - elements typed where only a find or the selection counts, or a
+  mistyped name. Before, it ran and said so after (row 5b-2465).
+
 ### Repairs after a run on Revit 2024, 27 December 2026 (partly run in Revit since)
 
 The checks owed are [Group UK](docs/needs-checking/group-uk.md).
