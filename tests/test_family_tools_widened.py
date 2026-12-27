@@ -24,6 +24,8 @@ WHY THIS EXISTS
                         current type and in each type.
   SELECT_LOADED_FAMILY  issue #2211 - a new card: nothing picked a loaded family by
                         its name, so one was deleted by its place in a list.
+  SET_FAMILY_CONNECTOR_ROLES  row 5b-2251 - one call gave every connector the same
+                        settings, so each connector of a coupling took its own call.
 
 HOW IT RUNS WITHOUT REVIT
 -------------------------
@@ -107,6 +109,19 @@ Func<string, string> pick = asked =>
 {
     var went = whichFamilies(asked, loaded);
     return string.Join(",", went.Item1) + "/" + went.Item2;
+};
+"""
+
+SET_HELPERS = """
+Func<string, string> whom = entry => { var w = forWhom(entry); return (w.Item1 ?? "every one named") + " / " + w.Item2; };
+// Rows as "id,id>key=value" or ">key=value" for every connector named; a key's part before "-" is its one word.
+Func<string, string, string> parted = (named, rows) =>
+{
+    var went = settingSets(named.Split(',').Where(n => n != "").ToList(), rows.Split(';').Select(r => Tuple.Create(
+        r[0] == '>' ? null : r.Substring(0, r.IndexOf('>')).Split(',').ToList(), r.Substring(r.IndexOf('>') + 1))).ToList(),
+        s => s.Split('=')[0].Split('-')[0]);
+    return string.Join(" | ", went.Item1.Select(x => string.Join(",", x.Item1) + " gets " + string.Join(" + ", x.Item2)))
+        + (went.Item2.Count > 0 ? " !! " + string.Join("; ", went.Item2) : "");
 };
 """
 
@@ -211,6 +226,27 @@ PARTS = [
         ("no name", 'pick(" ; ")', "/No family was named. Give its name as the Project Browser shows it, with "
                                    "semicolons between several."),
     ]),
+    ("set-family-connector-roles", ("forWhom", "settingSets"), "row 5b-2251", SET_HELPERS, [
+        ("a plain setting is for every connector named", 'whom("flowDirection=In")', "every one named / flowDirection=In"),
+        ("one before a colon is for that connector", 'whom("3130: flowDirection=In")', "3130 / flowDirection=In"),
+        ("or for the ones listed there", 'whom("3130, Port Left:flip")', "3130, Port Left / flip"),
+        ("a colon after the equals sign is part of the value", 'whom("description=Note: outlet")',
+         "every one named / description=Note: outlet"),
+        ("a plane whose own name has a colon", 'whom("Level: Top:flip=true")', "Level: Top / flip=true"),
+        ("nothing for one connector is one set, as before", 'parted("1,2", ">flow=In;>system=Global")',
+         "1,2 gets flow=In + system=Global"),
+        ("each its own", 'parted("", "1>flow=In;2>flow=Out")', "1 gets flow=In | 2 gets flow=Out"),
+        ("some for all and some for one, in the order written", 'parted("1,2", ">system=Global;1>flow=In;2>flow=Out")',
+         "1 gets system=Global + flow=In | 2 gets system=Global + flow=Out"),
+        ("connectors listed together are one set", 'parted("", "1>flow=In;2>flow=In;3,4>flow=Out")',
+         "1 gets flow=In | 2 gets flow=In | 3,4 gets flow=Out"),
+        ("a connector not named gets only its own", 'parted("1", ">system=Global;2>flow=Out")',
+         "1 gets system=Global | 2 gets flow=Out"),
+        ("a connector named and given nothing is in no set", 'parted("1,2", "2>flow=Out")', "2 gets flow=Out"),
+        ("one setting twice for one connector is said, whichever names were used",
+         'parted("1,2", ">flow=In;2>flow-direction=Out")',
+         "1 gets flow=In | 2 gets flow=In + flow-direction=Out !! 2 (flow=In, flow-direction=Out)"),
+    ]),
 ]
 
 
@@ -254,6 +290,24 @@ def main():
         return text[begin:end] if 0 <= begin < end else None
     check(measuring("report-family-forms") is not None and measuring("report-family-forms") == measuring("flex-family"),
           "#2216: both cards measure a finished shape with the same text")
+
+    code = re.sub(r"//[^\n]*", "", fragment("set-family-connector-roles"))
+    apply_from = code.find("foreach (var set in takeOut)")
+    check(0 < code.find("takeOut.Add(putAway());") < code.find("refused = \"Nothing was changed. \"") < apply_from,
+          "row 5b-2251: every set is checked before any is written")
+    check(code.count("foreach (var set in takeOut)") == 2,
+          "row 5b-2251: and each is written, then read back, on its own connectors")
+    state = re.search(r"Action nothingWanted = \(\) =>\s*\{(.*?)\n\};", code, re.S)
+    cleared = re.findall(r"(\w+) = ", state.group(1)) if state else []
+    away = re.search(r"Func<Action> putAway = \(\) =>\s*\{(.*?)\n\};", code, re.S)
+    back = away.group(1)[away.group(1).find("return () =>"):] if away else ""
+    unkept = [n for n in cleared if not re.search(r"\b%s = \w;" % n, back)]
+    declared = set(re.findall(r"^\S.* ((?:want|asked|sizes|load)\w+) = ", code, re.M)) - {
+        "wantPrimary", "asked"}
+    check(cleared and not unkept and "targets" in back and not (declared - set(cleared)),
+          "row 5b-2251: nothing asked for one set is left over for the next%s" % (
+              "" if cleared and not unkept and not (declared - set(cleared))
+              else " - %s" % ", ".join(unkept + sorted(declared - set(cleared)))))
 
     if asked:
         out, why = REGION.run("\n".join(["using System;", "using System.Collections.Generic;",

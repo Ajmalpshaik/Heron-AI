@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-FAM-012
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,9 +9,16 @@ semantic-identity: "edit a connector already in the family being edited - set it
 kind: action
 domain: revit.families
 capability: SET_FAMILY_CONNECTOR_ROLES
-version: 11
+version: 12
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 12 (2026-12-27) - row 5b-2251, issue #1995: a setting may be for one
+# connector, "3130:flowDirection=In; 3131:flowDirection=Out". One call gave
+# every connector the same settings, so the two of one coupling took two calls
+# and two entries in Revit's Undo list. A call with no such setting is one set
+# of settings, checked, written and read back as version 11 did it. The C#
+# moved, so the card is DRAFT. NOT TESTED IN REVIT.
 
 # VERSION 11 (2026-12-18) - row 5b-2277: a `links` pair may be written
 # "6900=6901" as well as "6900 > 6901". On 2026-12-17 (Revit 2024, a gate
@@ -44,6 +51,18 @@ purpose: >
   fitting's connector angle (degrees); and on an electrical connector
   voltage, poles, apparentLoad, powerFactor, powerFactorState and
   loadClassification.
+
+  **A SETTING FOR ONE CONNECTOR HAS ITS NAME AND A COLON IN FRONT** (version
+  12, 2026-12-27, row 5b-2251) - "3130:flowDirection=In;
+  3131:flowDirection=Out; system=Global". Before the colon goes an id, a
+  plane's name, several with commas, or "all"; a setting with no colon is for
+  every connector `connectors` names, and `connectors` may be left out when
+  every setting names its own. Every connector's settings are checked before
+  any is written, and it is one step in Revit's Undo. Refused before anything
+  changes: one setting asked twice of one connector, and one family parameter
+  asked for two values. A connector named and given no setting is said, and
+  left as it is. A colon after the "=" is part of the value. NOT TESTED IN
+  REVIT.
 
   **AN ELECTRICAL VALUE IS A NUMBER, A FAMILY PARAMETER, OR BOTH** -
   "voltage=400 V; poles=3; apparentLoad=1.5 kVA; powerFactor=0.85" sets
@@ -185,7 +204,8 @@ contract:
       type: Document
     # The connectors `settings` is for: the planes their faces lie on, or
     # ids, commas between - "Port Left, Port Right" - or "all". Empty when
-    # only `primary` or `links` is asked.
+    # only `primary` or `links` is asked, or when every setting names its own
+    # connector.
     - name: connectors
       type: string
       source: request
@@ -207,7 +227,9 @@ contract:
     # angle, flowFactor, presetFlow and the four electrical numbers are each a
     # value, a [family parameter] or both - "voltage=400 V [Voltage]". A key
     # another domain's connector has not got is refused by name. Empty
-    # changes none of them.
+    # changes none of them. From version 12 a setting for one connector only
+    # has its id or plane and a colon in front - "3130:flowDirection=In;
+    # 3131:flowDirection=Out".
     - name: settings
       type: string
       source: request
@@ -252,6 +274,12 @@ contract:
       type: string
     - name: findings
       type: IList<string>
+
+proof-held: >
+  the proof below is version 11's and is kept as the record. Version 12 takes a
+  setting for one connector and goes through the connectors set by set, so its
+  C# moved. It is DRAFT until two connectors given different settings in one
+  call, and a call of the old form, are run in Revit (D-30).
 
 proof:
   date: '2026-12-19'
@@ -583,3 +611,7 @@ utterances:
   # ADDED 2026-11-11 (row 5b-1569): claimed by this card's routing table and,
   # undeclared, reached LINK_FAMILY_PARAMETER on the model backend.
   - set this connector's parameter by its id
+  # ADDED 2026-12-27 (row 5b-2251, version 12).
+  - set one connector of this family to In and the other to Out in one go
+  - give each connector of this family its own flow direction
+  - set the flow direction of the connectors in this family
