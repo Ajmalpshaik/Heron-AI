@@ -83,12 +83,14 @@ moved is DRAFT again and still runs.
   Revit is still carrying it out and that how it ended is not known yet. A change sent meanwhile is told the same, and no longer
   that a box is open. After you click in Revit, Heron no longer says that it waits for your click.
 - **A list is read from the model your chat works on**, also when another model is in front: sheets, views, levels, rooms,
-  schedules, families, links and the rest. You no longer have to bring your model forward first. If it is closed, Heron says so and
-  never reads the other one instead. It works too when two open files have the same name.
+  schedules, families, links and the rest. You no longer have to bring your model forward first. If it is closed, Heron says so
+  instead of reading another project; on Revit 2024 and later a copy of the same project can still answer. It works too when two
+  open files have the same name, and a new model never saved is no longer taken for your saved file of that name.
 - **Select by Category** needs your chat's model in front. If another one is there, nothing is selected and Heron says which model to
   bring forward. Before, it could change the selection in the other file.
 - **After you save a model yourself under a new name or in another folder**, Heron may ask you to say *use this model* before it
-  goes on. On Revit 2024 and later its lists still answer without that. Opening the same file through a path typed in other capitals no longer makes it another model.
+  goes on. In a project on Revit 2024 and later the lists still answer without that. Opening the same file through a path
+  typed in other capitals no longer makes it another model.
 - **When a Revit box stops a job**, Heron still shows what the tool had read. A stopped change leaves a run record.
 - **A value a tool cannot use** is said, and Heron never advises running a change again after it was made.
 - **A model or family opened from an older release** is no longer called saved while its file is still the old one.
