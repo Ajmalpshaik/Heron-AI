@@ -264,7 +264,7 @@ purpose: |
   STAGE 5 - TAG THE SPACES
   7. TAG THE SPACES, one plan at a time.
      -> FILTER_ELEMENTS_BY_CATEGORY (DRAFT) with category=Spaces and levelId
-        the plan's level, then TAG_ELEMENTS_IN_VIEW (PROVEN) with view that
+        the plan's level, then TAG_ELEMENTS_IN_VIEW (DRAFT) with view that
         plan, expect_from naming the filter.
      * A space takes a SPACE tag: tagTypeId the type the modeller named, or
        left out for the project's default space tag - with neither, no tag

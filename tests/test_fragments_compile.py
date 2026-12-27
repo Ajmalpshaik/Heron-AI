@@ -242,6 +242,23 @@ def main():
               "an empty library exits 1 and says so")
 
         print()
+        print("4b. An #if naming a symbol the add-in never hands over (row 5b-2435)")
+        for symbol, right in (("REVIT2023_OR_GREATER", False), ("REVIT2024_OR_GREATER", True),
+                              ("DEBUG", False)):
+            place = library(snippet=SNIPPET + "\n#if !(REVIT2020) || %s\n#else\n#endif\n" % symbol)
+            which = tool.shutil.which
+            tool.shutil.which = lambda name, *a, **k: None      # stop before a build
+            try:
+                code, spoke = run(place, ["2020"])
+            finally:
+                tool.shutil.which = which
+            if right:
+                check(code == 3, "%s is one it hands over, so the run goes on - exit %r" % (symbol, code))
+            else:
+                check(code == 1 and symbol in spoke and "a-fragment: line" in spoke,
+                      "%s is refused before anything is compiled, naming the card - exit %r" % (symbol, code))
+
+        print()
         print("5. NO COMPILER ON THIS MACHINE IS NOT RUN, NOT A FAILURE")
         # AGENTS.md keeps four states apart: PASS, FAIL, NOT RUN (say why),
         # NEEDS REAL REVIT. A traceback is none of them, and exit 1 is the

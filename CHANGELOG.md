@@ -21,6 +21,27 @@ DRAFT again until it is proved again; it still runs in a chat, saying DRAFT
 ([D-249](docs/decisions/D-249.md)). What was found and not repaired is in rows 5b-2328 to 5b-2352, each with
 its issue.
 
+### Repairs after a run on Revit 2024, 27 December 2026 (partly run in Revit since)
+
+The checks owed are [Group UK](docs/needs-checking/group-uk.md).
+
+- **A spare or space in a panel schedule can be taken out and moved again** (`EDIT_PANEL_SCHEDULE`): Revit locks each one it
+  assigns, and the tool refused every locked slot. A moved one is unlocked for the move and locked again. New: *lock* and *unlock* for the slots named, Revit 2023
+  and later (#2362).
+- A panel with a schedule and no Panel Name is counted in the reply, with its id (#2363).
+- **A leader word the tag tool does not know is refused** (`TAG_ELEMENTS_IN_VIEW`), and *yes* now draws a straight leader; before,
+  both were read as no leader (#2364).
+- An energy or mechanical setting that is already so is answered *NOTHING CHANGED*, not *KEPT* (#2365).
+- **A list parameter such as a wall's Cross-Section can be written again** (`WRITE_ELEMENT_PARAMETERS`): reading its choices no
+  longer leaves a Revit failure behind that rolls the job back (#2375). Its reply no longer starts with a list of Revit's colour parameters.
+- **A tool made for another Revit release is refused by name before anything is sent**: *ATTACH_WALLS needs Revit 2025 or later;
+  this is Revit 2024*. Named directly, it was sent and came back as compile errors (#2378).
+- A tool that takes its numbers from an earlier step says they cannot be typed, and which tool leaves them (#2379).
+- The project browser report names a folder's parameter, and never prints its number (`REPORT_BROWSER_ORGANIZATION`) (#2380).
+- **A long table in a read's reply is cut and says so**, past 100 lines and 15,000 characters; one read of 2,102 elements had filled a chat with
+  266,000 characters. A table of .NET type names is not printed (#2387).
+- Revit's reason for a refusal is printed without the code's own tail, *Parameter name: desiredViewId* (#2389).
+
 ### New view tools and options, 27 December 2026 (partly run on Revit 2024)
 
 Each is DRAFT and says so when it runs. The checks owed are [Group UG](docs/needs-checking/group-ug.md).

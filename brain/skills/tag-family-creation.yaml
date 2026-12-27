@@ -214,7 +214,7 @@ purpose: |
         asked for, never assumed.
   2. Tag a few elements of that category in a view the modeller names.
      -> FILTER_ELEMENTS_BY_CATEGORY (DRAFT) or the modeller's own selection,
-        then TAG_ELEMENTS_IN_VIEW (PROVEN) with tagTypeId the NEW tag's type
+        then TAG_ELEMENTS_IN_VIEW (DRAFT) with tagTypeId the NEW tag's type
         name. Left out, the project's DEFAULT tag for that category is used,
         not the new one, and the test proves nothing.
   3. SEE it on real values.

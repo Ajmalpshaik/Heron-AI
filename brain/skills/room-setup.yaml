@@ -176,7 +176,7 @@ purpose: |
   One level at a time.
   1. The rooms of that level tagged in its plan.
      -> FILTER_ELEMENTS_BY_CATEGORY (DRAFT) with category=Rooms and that
-        levelId, then TAG_ELEMENTS_IN_VIEW (PROVEN) with view that
+        levelId, then TAG_ELEMENTS_IN_VIEW (DRAFT) with view that
         level's plan - "FloorPlan: Level 1" when a ceiling plan shares the
         name - and tagTypeId the room tag type the modeller named,
         expect_from naming the filter.
