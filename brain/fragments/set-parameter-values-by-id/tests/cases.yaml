@@ -338,3 +338,30 @@ negative_version_12:
       finding "1 written, but Revit stored something else: ..." naming the
       element; the next gives asked and held. Version 11 counted the row as
       written
+
+# VERSION 13 (row 5b-2247, issue #1995) - id|parameter|new. NOT RUN in Revit.
+# Version 12 answers every one of these with "(unreadable row)".
+positive_id_alone:
+  - given: >
+      <a wall's id>|Comments|Checked;<a door type's id>|Type Comments|Checked,
+      nothing selected
+    expect: >
+      written 2; rowFindings says "<id> is Walls '<name>': Comments was '...',
+      now 'Checked'" and the same for the door type as Family: Type; each
+      readBack entry carries category, element and was; one Ctrl+Z puts both back
+  - given: the same wall in a full row id|uniqueId|Comments|was|new
+    expect: version 12's answer unchanged - no category or was in readBack, rowFindings empty
+
+negative_id_alone:
+  - given: <a wall's id>|Comments|Checked;999999999|Comments|Checked
+    expect: >
+      NOTHING written - stale names 999999999 "no element in this model has this
+      id", and the wall keeps its Comments
+  - given: <a wall's id>|Type Comments|Checked
+    expect: >
+      written 0; stale says Type Comments is on its TYPE, with the type's name
+      and id; the type is not written
+  - given: <a wall's id>|Comments|A;<the same id>|Comments|B
+    expect: written 0; "Comments is given twice for it"; Comments as it was
+  - given: a shared model, <an element another user has borrowed>|Comments|A
+    expect: written 0; stale names that user; nothing asked of Revit

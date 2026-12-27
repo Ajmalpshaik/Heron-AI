@@ -17,6 +17,9 @@
 //   rows `id|uniqueId|parameter|was|new`. Its code below is unchanged but
 //   for two `keyed` guards that make it step aside.
 //
+//   BY ID ALONE - version 13 (row 5b-2247): `id|parameter|new`, for one value
+//   on one element whose id is known. See "an element id alone" below.
+//
 //   BY ANY PARAMETER VALUE - a room's Number, a sheet's Sheet Number, a
 //   Mark: a first row `key=Number|in=Rooms`, then `5|Name=Lift 02` for each
 //   element. A caller cannot get element ids out of a reply - a list stops
@@ -1385,37 +1388,106 @@ if (!keyed && faceKeeper != null && faceKeeper.Problem != null)
                   + ", " + esc("why") + ": " + esc(faceKeeper.Problem) + "}");
 }
 
+// ------------------------------------------------------ an element id alone
+// VERSION 13 (2026-12-27, row 5b-2247, issue #1995): A ROW OF THREE PARTS,
+// `id|parameter|new`. The full row needs the UniqueId and the old value, so
+// setting one value on one element took a table read first. Here the element
+// is found by its id - as text, among the elements and the types of this
+// model, never built from the number - and the old value is read from it.
+//
+// WHAT THE SHORT ROW GIVES UP, AND WHAT STANDS IN FOR IT. The UniqueId catches
+// an id that now names another element, and the old value catches a change made
+// since the table was read. Neither can be checked here, so the reply SAYS WHAT
+// WAS WRITTEN ON: the category, the name and the value each held before, beside
+// the value Revit holds now - in `rowFindings`, shown whole, and in readBack.
+// Every other check of a full row holds, all or nothing with it, and three
+// more: an id and parameter given twice, an element another user has borrowed,
+// and a parameter that is on the TYPE.
+//
+// Null when no row has three parts, and then every line that asks it steps
+// aside: a full row, a CSV and a key are version 12's run.
+var idAlone = new[] { keyed ? "" : (rows ?? "") }.Select(given =>
+{
+    var wantedIds = new HashSet<string>(given.Split(';').Select(raw => raw.Split('|'))
+        .Where(f => f.Length == 3).Select(f => Uri.UnescapeDataString(f[0]).Trim()));
+    if (wantedIds.Count == 0) return null;
+
+    var byId = new Dictionary<string, Element>();
+    foreach (var candidate in new FilteredElementCollector(doc).WhereElementIsNotElementType()
+        .Concat(new FilteredElementCollector(doc).WhereElementIsElementType()))
+    {
+        var text = candidate.Id.ToString();
+        if (wantedIds.Contains(text) && !byId.ContainsKey(text)) byId[text] = candidate;
+    }
+    return new
+    {
+        Find = (Func<string, Element>)(text => { Element hit; return byId.TryGetValue(text, out hit) ? hit : null; }),
+        // By place in the plan: category, name, the value before.
+        Before = new Dictionary<int, Tuple<string, string, string>>(),
+        // One line for each value read back.
+        Said = new List<string>()
+    };
+}).First();
+
 foreach (var raw in (keyed ? "" : (rows ?? "")).Split(';'))
 {
     if (raw.Trim().Length == 0) continue;
     var f = raw.Split('|');
-    if (f.Length != 5 && f.Length != 6)
+    if (f.Length != 5 && f.Length != 6 && f.Length != 3)
     {
         findings.Add("A row did not have its five parts - id, UniqueId, parameter, old value, " +
-                     "new value, and optionally the stored old value - so nothing was written.");
+                     "new value, and optionally the stored old value - or its three - id, parameter, " +
+                     "new value - so nothing was written.");
         stale.Add("(unreadable row)");
         continue;
     }
+    var alone = f.Length == 3;
     var id = Uri.UnescapeDataString(f[0]);
-    var uniqueId = Uri.UnescapeDataString(f[1]);
-    var name = Uri.UnescapeDataString(f[2]);
-    var was = Uri.UnescapeDataString(f[3]);
-    var want = Uri.UnescapeDataString(f[4]);
+    if (alone) id = id.Trim();
+    var uniqueId = alone ? "" : Uri.UnescapeDataString(f[1]);
+    var name = alone ? Uri.UnescapeDataString(f[1]).Trim() : Uri.UnescapeDataString(f[2]);
+    var was = alone ? "" : Uri.UnescapeDataString(f[3]);
+    var want = Uri.UnescapeDataString(f[alone ? 2 : 4]);
     var wasStored = f.Length == 6 ? Uri.UnescapeDataString(f[5]) : "";
 
     string why = null;
     string now = null;
     string nowStored = null;
     Element element = null;
-    try { element = doc.GetElement(uniqueId); } catch { }
+    if (alone) element = idAlone.Find(id);
+    else { try { element = doc.GetElement(uniqueId); } catch { } }
 
-    if (element == null) why = "it is no longer in the model";
+    if (element == null) why = alone ? "no element in this model has this id" : "it is no longer in the model";
     else if (element.Id.ToString() != id) why = "the id no longer names the same element";
     else
     {
         var matches = parametersCalled(element, name);
         var target = matches.Count > 0 ? theOne(element, name) : null;
-        if (matches.Count == 0) why = "it no longer has a parameter called " + name;
+        // Version 13: a value given twice, and an element somebody else holds.
+        if (idAlone != null && plan.Any(step => step.Item1.Id == element.Id && step.Item2 == name))
+            why = name + " is given twice for it, so which value is meant would be a guess";
+        else if (alone)
+        {
+            try
+            {
+                string owner;
+                if (WorksharingUtils.GetCheckoutStatus(doc, element.Id, out owner) == CheckoutStatus.OwnedByOtherUser)
+                    why = "it is borrowed by " + (string.IsNullOrEmpty(owner) ? "another user" : owner)
+                        + " - they relinquish it, then ask again";
+            }
+            catch (Exception) { }
+        }
+        if (why != null) { }
+        else if (alone && matches.Count == 0)
+        {
+            Element itsType = null;
+            try { itsType = doc.GetElement(element.GetTypeId()); } catch { itsType = null; }
+            why = itsType != null && parametersCalled(itsType, name).Count > 0
+                ? name + " is on its TYPE '" + itsType.Name + "' (id " + itsType.Id + ") - give the type's id to change "
+                  + "every element of that type"
+                : "it has no parameter called " + name;
+        }
+        else if (matches.Count == 0) why = "it no longer has a parameter called " + name;
         else if (matches.All(m => m.IsReadOnly)) why = name + " is read-only" + whatWorks(element, name);
         else if (target == null)
             why = "two parameters on it are called " + name + " and more than one can be written"
@@ -1431,6 +1503,15 @@ foreach (var raw in (keyed ? "" : (rows ?? "")).Split(';'))
             why = "it is in a model group, and " + name + " would change in every copy of the group";
         else if (levelAsks(element, target) != null)
             why = levelAsks(element, target);
+        else if (alone)
+        {
+            // Nothing was shown to compare with. What it holds now is kept for
+            // the reply; the place in the plan is the next one.
+            var type = element as ElementType;
+            idAlone.Before[plan.Count] = Tuple.Create(element.Category == null ? "element" : element.Category.Name,
+                type != null && !string.IsNullOrEmpty(type.FamilyName) ? type.FamilyName + ": " + type.Name : element.Name,
+                readValue(target) ?? storedValue(target) ?? "(could not be read)");
+        }
         else if (!unchanged(target, was)
                  || (wasStored.Length > 0 && target.StorageType != StorageType.String
                      && storedValue(target) != wasStored))
@@ -1470,7 +1551,11 @@ if (stale.Count > 0)
     // in Revit. Left out, faceRows is 0 and this is version 2's sentence.
     var faceRows = faceKeeper == null ? 0 : faceKeeper.Rows();
     if (faceRows > 0) findings.Add(faceKeeper.Stopped());
-    if (stale.Count > faceRows + csvStale.Count)
+    if (stale.Count > faceRows + csvStale.Count && idAlone != null)
+        // Version 13: rows given by id alone never came from a table.
+        findings.Add(string.Format("Nothing was written: {0} row(s) cannot be - stale says which and why. The rows "
+            + "are all or nothing.", stale.Count - faceRows - csvStale.Count));
+    else if (stale.Count > faceRows + csvStale.Count)
     findings.Add(string.Format(
         "Nothing was written: {0} row(s) no longer match what the table showed. " +
         "Refresh the table, look at them, and apply again.", stale.Count - faceRows - csvStale.Count));
@@ -1594,7 +1679,14 @@ else
             findings.Add(step.Item1.Id + ": " + step.Item2 + " reads back '" + now + "', not '" + step.Item3 + "'");
         }
         else written++;
+        // Version 13: what an id given alone turned out to name.
+        Tuple<string, string, string> before = null;
+        if (idAlone != null && idAlone.Before.TryGetValue(at, out before))
+            idAlone.Said.Add(step.Item1.Id + " is " + before.Item1 + " '" + before.Item2 + "': " + step.Item2 + " was '"
+                + before.Item3 + "', now " + (again == null ? "not readable" : "'" + (now ?? nowRaw) + "'"));
         readBack.Add("{" + esc("id") + ": " + esc(step.Item1.Id.ToString()) + ", "
+                     + (before == null ? "" : esc("category") + ": " + esc(before.Item1) + ", "
+                         + esc("element") + ": " + esc(before.Item2) + ", " + esc("was") + ": " + esc(before.Item3) + ", ")
                      + esc("name") + ": " + esc(step.Item2) + ", "
                      + esc("value") + ": " + esc(now) + ", "
                      + esc("raw") + ": " + esc(nowRaw)
@@ -2206,3 +2298,17 @@ if (faceKeeper != null)
 // shown whole where a list is cut to three items.
 if (stale.Count > 0) cellsCleared = 0;
 rowFindings = string.Join(" | ", stale.Concat(refused).ToArray());
+
+// VERSION 13: for ids given alone, what each one named and held before - the
+// line to read, so an id that named the wrong element is seen at once.
+if (idAlone != null)
+{
+    if (idAlone.Said.Count > 0)
+    {
+        findings.Insert(0, "CHECK THE ELEMENTS - an id given alone cannot be checked against what you meant. "
+            + "rowFindings names each one, with the value it held before.");
+        rowFindings = string.Join(" | ", idAlone.Said.ToArray());
+    }
+    // Let go of the elements, as faceKeeper is above.
+    idAlone = null;
+}

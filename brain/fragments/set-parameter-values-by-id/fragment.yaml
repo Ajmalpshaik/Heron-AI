@@ -253,7 +253,15 @@ capability: SET_PARAMETER_VALUES_BY_ID
 # type's own name and a list value are refused naming the tool that takes
 # them: EDIT_TEXT_VALUES with field Name, and WRITE_ELEMENT_PARAMETERS. Kept
 # out of the purpose and the identity line, for the reason version 3 gives.
-version: 12
+#
+# VERSION 13 (2026-12-27, row 5b-2247, issue #1995) - AN ELEMENT ID ALONE. A row
+# of three parts, id|parameter|new, reads the element and its old value from
+# the model, so one value on one element needs no table read first. The full
+# row, a CSV and a key are version 12's run. An id alone can name another
+# element than the one meant and nothing here can tell, so the reply gives the
+# category, the name and the old value of each beside the new one. Not tested
+# in Revit.
+version: 13
 source: OFFICIAL
 risk: MODIFY
 
@@ -311,7 +319,10 @@ contract:
     - name: doc
       type: Document
     # TWO SHAPES; the first row says which. BY ID (the Companion's table):
-    # id|uniqueId|parameter|was|new per row. BY ANY PARAMETER VALUE: first row
+    # id|uniqueId|parameter|was|new per row - or, with only the id known,
+    # id|parameter|new: 123456|Mark|P-12. Then nothing guards against an id
+    # that names another element, so tell the modeller what rowFindings says
+    # was written on. BY ANY PARAMETER VALUE: first row
     # key=<parameter>|in=<categories>, then <key value>|<parameter>=<value>
     # per element, any number of parameter=value after the key - e.g.
     # key=Number|in=Rooms;1|Name=Lift Lobby;2|Name=Staircase 1. Categories as
@@ -331,7 +342,7 @@ contract:
     # types=yes|Family Name=KDF Square Diffuser;*|Manufacturer=|URL= clears
     # both on every type of that family. A blank value writes empty text.
     # HISTORY. types=yes is VERSION 4. VERSION 6: "Two shared parameters
-    # with...". VERSION 8: "A key with a...".
+    # with...". VERSION 8: "A key with a...". VERSION 13: id|parameter|new.
     - name: rows
       type: string
       source: request
@@ -454,7 +465,9 @@ contract:
     - name: rowFindings
       # Every stale and refused row as ONE string joined by " | ", shown whole
       # where a list is cut to three items (IMPORT_PARAMETER_VALUES' 5b-439).
-      # Empty on a clean run (D-52).
+      # Empty on a clean run (D-52) - but for rows given by id alone (version
+      # 13), where a run that wrote says what each id named: its category, its
+      # name, the value before and the value now.
       role: accounting
       type: string
 
@@ -475,7 +488,8 @@ proof-held: >
   applied and readBack for keyed rows, counts a keyed row after reading it back,
   and names the tool that takes a type's name or a list value, so its C# moved.
   It is DRAFT until those are seen in Revit - issues #2161, #2192 and #2121
-  (D-30).
+  (D-30). Version 13 adds a row of three parts, id|parameter|new (row 5b-2247),
+  and that is not seen in Revit either.
 proof:
   date: '2026-11-24'
   by: Ajmal PS
@@ -688,3 +702,6 @@ utterances:
   # declared: declared, it moved "select the room named Kitchen" (frozen set
   # 2026-11-21-b) from READ_SELECTION to this card, a write.
   - give these rooms the names on my list
+  # ADDED 2026-12-27, row 5b-2247 - version 13, an id alone. At the END, as
+  # above.
+  - set the Mark of element id 123456 to P-12

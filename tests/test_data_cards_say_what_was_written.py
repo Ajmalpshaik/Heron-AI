@@ -195,6 +195,19 @@ for tool in ("edit-text-values", "write-element-parameters"):
           and re.search(r"^capability: %s$" % tool.replace("-", "_").upper(), read(tool, "fragment.yaml"), re.M)
           is not None, "    and %s is a card" % tool)
 
+print("SET_PARAMETER_VALUES_BY_ID - an element id alone (row 5b-2247)")
+parse = between(cs, "f.Length != 3", "plan.Add(Tuple.Create(element, name, want));")
+check("element = idAlone.Find(id)" in parse and "new ElementId(" not in cs,
+      "27. a row of three parts finds its element by the id as text, never by building one")
+check(in_order(parse, "is given twice for it", "OwnedByOtherUser", "is on its TYPE", "idAlone.Before[plan.Count]",
+               "else if (!unchanged(target, was)"),
+      "28. given twice, borrowed and on the type are refused, and the old value is kept before the write")
+check(in_order(cs, "idAlone.Before.TryGetValue(at, out before)", "idAlone.Said.Add(",
+               'esc("category")', 'esc("was")', "rowFindings = string.Join(\" | \", idAlone.Said.ToArray());"),
+      "29. the reply names what each id was - category, name and the value before")
+check("doc.GetElement(uniqueId)" in parse and "wasStored = f.Length == 6" in parse,
+      "    and a full row is still found by its UniqueId and held to its old value")
+
 print()
 print("%d passed, %d failed" % (passes[0], len(failures)))
 sys.exit(1 if failures else 0)
