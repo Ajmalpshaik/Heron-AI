@@ -48,9 +48,19 @@ the code compiles on Revit 2020 to 2027. **Nothing here is a proof.**
   `earlierMap=clear` LOST the map.
 - **UN7 not run.** Seen beside these: the legend read *Length (mm) (No units)*.
 
-Changed since, and **not run**: the unit is given to Revit apart from the name; an element the view does not show is left out, and with
-none shown the call is refused; `findings` says that a cut element may show no colour and how many were left out; a dry run of this
-tool is refused before anything is sent.
+**Run a third time the same day on commit e6dc55d10**, a metric scratch project:
+
+- **UN1, UN5: PASS.** The legend reads *Length (mm)* and nothing after it; clear found that map and took it away; a second clear, and
+  a clear with a parameter, refused. **But RED was the lowest value and blue the highest**, Revit's own default colours.
+- **UN2, in a section and a plan: PASS.** Three walls the section does not show: refused, *it is not shown in this view*; with one it
+  shows, painted 1 and three left out. In the plan `findings` says that a cut element may show no colour. In 3D a room outside the
+  section box is left out, and with none inside it the call is refused.
+- **UN6: PASS.** Both dry runs refused before anything was sent, and the map was still there.
+- **NOT RUN: a refusal after Revit was asked to paint.** No way was found to cause one, so that it takes out its own paint is read
+  from the code only.
+
+Changed since, and **not run**: blue is the lowest and red the highest, `legend` says so, and a display style of that name with other
+colours is left alone, ours then ending in *- Heron*.
 
 **Where:** a new scratch model only, never a real job model. Revit 2024 first; UN9 needs Revit 2020. The app started again
 on this code first: the refusals are the chat's server, not the add-in.
@@ -58,7 +68,7 @@ on this code first: the refusals are the chat's server, not the add-in.
 | ID | Do this | Pass looks like |
 |---|---|---|
 | | *SHOW_ANALYSIS_HEATMAP, version 3* | |
-| **UN1** | **One duct, then six of different lengths.** In a 3D view at Fine: FILTER_ELEMENTS_BY_ID, then SHOW_ANALYSIS_HEATMAP with `view=`, `parameterName=Length`, `expect_from="filter-elements-by-id"`. Round and rectangular, close and from far | Whole colour, no stripes, where the duct stands, and Revit's own legend reads *Length (mm)*. `legend` gives the shortest and the longest as Properties shows them. The longest is at the top colour. One Undo: write down whether the colours go. |
+| **UN1** | **One duct, then six of different lengths.** In a 3D view at Fine: FILTER_ELEMENTS_BY_ID, then SHOW_ANALYSIS_HEATMAP with `view=`, `parameterName=Length`, `expect_from="filter-elements-by-id"`. Round and rectangular, close and from far | Whole colour, no stripes, where the duct stands, and Revit's own legend reads *Length (mm)*. `legend` gives the shortest and the longest as Properties shows them. The longest is RED and the shortest blue, also in the scratch project that still holds the older style of that name. One Undo: write down whether the colours go. |
 | **UN2** | **The other kinds.** A curved duct, a pipe, a fitting, a floor, a room and a space together, `parameterName=` one each of them has; then each alone with its own (Area on the space). Then the same in a plan, in a section, and at Coarse; then three walls the section does not show, alone and with one it shows | Each is painted or is named with a reason. The bend may flicker, and `findings` counts it. At Coarse ducts and pipes are refused with *set Fine*. A space with no walls round it is named. The three walls are refused, *not shown in this view*; beside one that is shown they are left out. In the plan and the section `findings` says a cut element may show no colour. |
 | **UN3** | **After a tool that measured.** MEASURE_MEP_VELOCITY on ducts, then the heat map with `view=` alone and `expect_from="measure-mep-velocity"`. The same after REPORT_DUCT_WEIGHT | The legend reads *Velocity (m/s)*, then *Weight (kg)*, with the ends that tool gave. **Must refuse:** the same with `parameterName=Length` as well, naming both. |
 | **UN4** | **Values.** All the same length; an offset below zero; Comments holding `12.5` on one, words on one, nothing on one; a Yes/No parameter; `parameterName=Lenght` | One colour, and it says so; the scale starts at the negative number; one is painted and two are named with why. **Must refuse:** the Yes/No, and *Lenght* with *Length* among the nearest - and the project has no new Analysis Display Style. |

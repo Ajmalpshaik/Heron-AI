@@ -11,8 +11,10 @@ positive:
 
   - given: the lengths read back against `legend` and the legend in the view
     expect: >
-      the longest duct at the top of the scale, the shortest at the bottom, in
-      the unit the Properties palette shows
+      the longest duct RED and at the top of the scale, the shortest BLUE and at
+      the bottom, in the unit the Properties palette shows. The same in a project
+      that holds a display style of that name with other colours, which is not
+      changed
 
   - given: version 3 - a parameter only the type holds
     expect: >

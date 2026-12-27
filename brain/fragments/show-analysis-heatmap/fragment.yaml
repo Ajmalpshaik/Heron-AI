@@ -20,6 +20,9 @@ capability: SHOW_ANALYSIS_HEATMAP
 # THE COLOURS OUTLIVE A ROLL BACK, and a map cleared in a dry run was lost, so
 # `no-dry-run` below has Heron refuse one. Undo may leave the colours too:
 # `findings` says so, and earlierMap=clear takes them away.
+# BLUE IS THE LOWEST AND RED THE HIGHEST. Revit's own default runs the other way,
+# and the first maps did. A display style of the same name with other colours is
+# left alone and " - Heron" is added to ours.
 # WHAT THE VIEW DOES NOT SHOW IS LEFT OUT. A 3D view lists no room or space, so
 # there they are painted unless the section box leaves them outside.
 # THE PAINT STANDS 5 MM CLEAR of a flat face and of a straight round run, or
@@ -140,7 +143,7 @@ contract:
       type: int
     - name: legend
       # What the legend says and its two ends: "Length (mm): 450 to 6000 on 12
-      # element(s)." It describes `painted` (D-52).
+      # element(s). Blue is the lowest and red the highest." It describes `painted` (D-52).
       role: accounting
       type: string
     - name: leftOut

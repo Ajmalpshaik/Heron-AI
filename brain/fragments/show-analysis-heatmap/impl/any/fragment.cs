@@ -76,6 +76,7 @@ string refused = "";
     var earlier = (earlierMap ?? "").Trim().ToLowerInvariant();
     if (earlier.Length == 0) earlier = "keep";
     const string madeBy = "Heat map made by Heron AI";
+    const string styleEnding = " - Heron";      // after a display style's name that is taken
 
     Func<double, string> written = number => number.ToString("0.######", plain);
     Func<IEnumerable<string>, string> quoted = names => string.Join(", ", names.Select(n => "'" + n + "'"));
@@ -163,7 +164,7 @@ string refused = "";
             // The view goes back to no display style - only from one of ours.
             var setting = view.get_Parameter(BuiltInParameter.VIEW_ANALYSIS_DISPLAY_STYLE);
             var used = setting == null ? null : doc.GetElement(setting.AsElementId());
-            if (used != null && usedStyles.Contains(used.Name) && !setting.IsReadOnly)
+            if (used != null && usedStyles.Any(s => used.Name == s || used.Name.StartsWith(s + styleEnding)) && !setting.IsReadOnly)
                 setting.Set(ElementId.InvalidElementId);
             earlierFound = "Cleared from '" + view.Name + "': " + quoted(own) + ".";
             findings.Add("Revit keeps a heat map outside its undo, so Undo may not bring this one back. Paint it again if it is wanted.");
@@ -804,7 +805,8 @@ string refused = "";
                 + "'. earlierMap=clear takes them away.");
             allOneValue = largest - smallest <= 1e-9 * Math.Max(1.0, Math.Abs(largest));
             legend = legendName + ": " + written(smallest) + (allOneValue ? " on every one of " : " to " + written(largest) + " on ")
-                + painted + " element(s)." + (allOneValue ? " Every value is the same, so it is all one colour." : "")
+                + painted + " element(s)." + (allOneValue ? " Every value is the same, so it is all one colour."
+                    : " Blue is the lowest and red the highest.")
                 + (facesRefused > 0 ? " Revit refused " + facesRefused + " face(s) of theirs." : "");
 
             // AND THE STEP THAT MAKES IT VISIBLE. Without this the data is all
@@ -817,19 +819,41 @@ string refused = "";
             var styleName = styleNameOf(legendName);
             try
             {
-                var styleId = AnalysisDisplayStyle.FindByName(doc, styleName);
-                var held = doc.GetElement(styleId) as AnalysisDisplayStyle;
-                // The same name on a style of another kind shows no gradient.
-                if (held != null && !held.HasColoredSurfaceSettings())
+                // RED IS THE HIGHEST, as everybody reads a heat map. Revit's own
+                // default colours run the other way.
+                var lowest = new Color(0, 0, 255);
+                var highest = new Color(255, 0, 0);
+                Func<Color, Color, bool> same = (one, two) => one != null && one.IsValid
+                    && one.Red == two.Red && one.Green == two.Green && one.Blue == two.Blue;
+
+                // A STYLE OF THAT NAME IS USED ONLY WHEN IT SHOWS THIS SCALE. One of
+                // another kind, or with other colours, may be somebody's own: it is
+                // left alone and the next free name is taken.
+                var styleId = ElementId.InvalidElementId;
+                for (var attempt = 1; attempt < 20; attempt++)
                 {
-                    styleName += " - Heron";
+                    styleName = styleNameOf(legendName) + (attempt == 1 ? "" : attempt == 2 ? styleEnding : styleEnding + " " + attempt);
                     styleId = AnalysisDisplayStyle.FindByName(doc, styleName);
+                    var held = doc.GetElement(styleId) as AnalysisDisplayStyle;
+                    if (held == null) { styleId = ElementId.InvalidElementId; break; }
+                    var its = held.HasColoredSurfaceSettings() ? held.GetColorSettings() : null;
+                    if (its != null && its.ColorSettingsType == AnalysisDisplayStyleColorSettingsType.GradientColor
+                        && same(its.MinColor, lowest) && same(its.MaxColor, highest)) break;
+                    styleId = ElementId.InvalidElementId;
                 }
                 if (styleId == ElementId.InvalidElementId)
                 {
                     var surface = new AnalysisDisplayColoredSurfaceSettings();
                     var colours = new AnalysisDisplayColorSettings();
                     colours.ColorSettingsType = AnalysisDisplayStyleColorSettingsType.GradientColor;
+                    colours.MinColor = lowest;
+                    colours.MaxColor = highest;
+                    colours.SetIntermediateColors(new List<AnalysisDisplayColorEntry>
+                    {
+                        new AnalysisDisplayColorEntry(new Color(0, 255, 255)),
+                        new AnalysisDisplayColorEntry(new Color(0, 255, 0)),
+                        new AnalysisDisplayColorEntry(new Color(255, 255, 0))
+                    });
                     var style = AnalysisDisplayStyle.CreateAnalysisDisplayStyle(
                         doc, styleName, surface, colours, new AnalysisDisplayLegendSettings());
                     if (style != null) styleId = style.Id;
