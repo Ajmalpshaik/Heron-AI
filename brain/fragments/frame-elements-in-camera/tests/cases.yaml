@@ -163,7 +163,8 @@ negative:
       colon in a view's name
     expect: >
       refused in Revit's words with "NOTHING WAS MADE", and NO new 3D view in
-      the browser. Version 8 left one under Revit's own name
+      the browser. Version 8 left one under Revit's own name. VERSION 10 (row
+      5b-2452): the reason is one line, with no "Parameter name:" in it
 
 second_route:
   - open the view and look: the heater fills it; in a plan view the camera's triangle points at it from the direction asked
