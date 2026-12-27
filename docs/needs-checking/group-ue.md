@@ -14,8 +14,8 @@
 **Why:** pull requests [#2270](https://github.com/Ajmalpshaik/Heron-AI/pull/2270), [#2281](https://github.com/Ajmalpshaik/Heron-AI/pull/2281),
 [#2284](https://github.com/Ajmalpshaik/Heron-AI/pull/2284), [#2285](https://github.com/Ajmalpshaik/Heron-AI/pull/2285), [#2286](https://github.com/Ajmalpshaik/Heron-AI/pull/2286),
 [#2293](https://github.com/Ajmalpshaik/Heron-AI/pull/2293), [#2294](https://github.com/Ajmalpshaik/Heron-AI/pull/2294),
-[#2296](https://github.com/Ajmalpshaik/Heron-AI/pull/2296), [#2299](https://github.com/Ajmalpshaik/Heron-AI/pull/2299), [#2301](https://github.com/Ajmalpshaik/Heron-AI/pull/2301) and
-[#2302](https://github.com/Ajmalpshaik/Heron-AI/pull/2302) were merged after [Group UC](group-uc.md) was written. What they changed in a check that
+[#2296](https://github.com/Ajmalpshaik/Heron-AI/pull/2296), [#2299](https://github.com/Ajmalpshaik/Heron-AI/pull/2299), [#2301](https://github.com/Ajmalpshaik/Heron-AI/pull/2301),
+[#2302](https://github.com/Ajmalpshaik/Heron-AI/pull/2302) and [#2307](https://github.com/Ajmalpshaik/Heron-AI/pull/2307) were merged after [Group UC](group-uc.md) was written. What they changed in a check that
 is already in Group UC is in that row: UC7, UC8, UC28, UC30, UC37, UC41 and UC76.
 
 **What has been checked, and where:** without Revit only. The code compiles, the suites named in the rows run its rules, and the
@@ -73,5 +73,12 @@ Changes off. [Group UB](group-ub.md) comes before any delete.
 | **UE35** | **An older add-in with this chat.** *Before the new add-in is installed, or on a test PC with 0.5.0.* Two projects open: ask for sheets with the chat's model in front, then with the other one in front | The first answers. **Must refuse:** the second, as before; it is never shown as the chat's model. |
 | | *On the Windows PC, nothing run in a model* | |
 | **UE36** | **Two saved proving jobs** ([row 5b-2350](../fragment-issues/row-5b-2350.md)): `python tools/batch-prove.py <file> --dry-run` on `tools/jobs/create-wall-elevation-2026-10-14.yaml` and on `tools/jobs/snowdon-flow-direction.yaml`. A dry run only asks a connected Revit whether it is there | Each says `WOULD RUN`, with the live set-up step in the command it shows. If one is refused, write down its reason. **Must refuse:** nothing is run or changed in Revit. |
+| | *Isolate, hide, reset and a move, in the model the chat works on* ([row 5b-2395](../fragment-issues/row-5b-2395.md)) | |
+| **UE37** | **Isolate, hide and reset with another model in front.** Two projects made from one template, the chat on the first. Bring the second to the front and ask to isolate the walls, to hide the walls, and to reset. Then bring the first to the front and ask the three again | With the first in front all three work, in its view. **Must refuse:** with the second in front: *NOTHING was isolated* (*hidden*, *reset*), naming both and saying which to bring to the front. The view of the second is unchanged, its undo list has no new entry, and Heron switched no window. |
+| **UE38** | **A move with another model in front.** The same two, something selected in the second and the second in front: ask to move the ducts 200 mm. Then the first in front, ask again, and say yes | With the first in front the preview counts and the yes moves them. **Must refuse:** with the second in front: *NOTHING was moved, and there is nothing to approve*, with no count. |
+| **UE39** | **A yes after the window changed.** *Revit 2020 to 2023 for the first half.* Two new projects from one template, neither saved: preview a move in one, bring the other to the front, say yes. Again with two saved projects | **Must refuse:** nothing moves in either project, both times, and the answer names the project that was previewed. |
+| **UE40** | **No model yet, and an old partner.** A new chat, two models open: isolate the walls as its first request. Then, *before the new add-in is installed, or on a test PC with 0.5.0*, the chat on one model and the other in front: isolate again | The first works in the model in front and names it. The second acts in the model in front, as before, and the answer says so: *before it could tell*. |
+| | *On a developer PC with no Revit open* | |
+| **UE41** | **The test sweep's command line** ([row 5b-2396](../fragment-issues/row-5b-2396.md)): `python brain/heron_unit_test.py --help`, then `--suite test_ci_gates.py`, with the last letter of the option missing. Then `python tests/test_bridge_roundtrip.py`, and look in Heron's `bridges` folder before and after | The help is printed at once. **Must refuse:** the second, with exit 2. Nothing is run by either. After the round trip the folder holds the files it held before, and no new one. |
 
 Nothing here signs or promotes anything.
