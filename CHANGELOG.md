@@ -124,6 +124,8 @@ hand and on Zoom, the one on the report of family size tables, and the two on a 
 - **When a size table import is refused**, the reply and the run record say REFUSED, with the reason, whether or not the family had a
   table. So do a new pipe segment, dimensions on rooms, flips and a snap to a grid that could not be done as asked.
 - **A tool can no longer press Heron's own ribbon button.** Revit's commands and other add-ins' buttons work as before.
+- **When one step works on what the step before it found**, the chat can name that step by the tool's own name, such as `FIND_VIEWS`.
+  Before, only `find-views` was taken and the call had to be sent again. A step that is not the one named is still refused.
 - **A lookup that has to wait** no longer says the chat is just starting when it is not.
 - **The gap report** no longer counts a refusal as a fault in Heron, whether Revit or Heron said no. It and `heron_diagnose` may
   show a warning they did not show before: about 20 codes that nothing sorted are now sorted as faults or as not sure. The
