@@ -18,6 +18,16 @@
 // or everything done to that view is taken back and it is named. So the wrong
 // element can never be left turned, whatever the search found.
 //
+// A DEPENDENT VIEW IS TURNED LIKE ANY OTHER. Whether its primary and its sister
+// views then turn with it - or a primary's dependents with the primary - is
+// written nowhere in Revit's reference and has not been run. So each of them is
+// asked which way it stands before and after. One that turned and was not handed
+// in takes the step back, and it is named; what is said of the others was read.
+//
+// WHERE EACH VIEW SHOULD END IS WORKED OUT BEFORE THE FIRST TURN, and a primary
+// goes before its dependents. If a dependent did go round with its primary, it is
+// then only brought to its own place, never turned by the angle twice.
+//
 // PLANS ONLY. A section or an elevation looks along its own mark: turn the mark.
 // A 3D view is turned by its camera. Neither is named a tool here: no card has
 // been seen to do either.
@@ -60,6 +70,9 @@ else if (typedAngle.Length == 0 && matchView == null)
         + "to put it back, or a view to match. Nothing was turned.";
 else if (typedAngle.Length > 0 && matchView != null)
     refused = "Say an angle or a view to match, not both. Nothing was turned.";
+else if (matchView != null && matchView.IsTemplate)
+    refused = string.Format("'{0}' is a view template, and a template stands no way of its own. Name a plan to match. "
+        + "Nothing was turned.", matchView.Name);
 else if (matchView != null && !isPlan(matchView))
     refused = string.Format("'{0}' is not a plan ({1}), so there is no plan rotation to match. Nothing was turned.",
         matchView.Name, matchView.ViewType);
@@ -85,9 +98,29 @@ Action rebuild = () =>
     catch (Exception) { rebuildFailed = true; throw; }
 };
 
+// The views that belong together with one: its primary, and every dependent of
+// that primary or of its own.
+Func<View, List<View>> relativesOf = v =>
+{
+    var primary = doc.GetElement(v.GetPrimaryViewId()) as View;
+    var top = primary ?? v;
+    return new[] { top }.Concat(top.GetDependentViewIds().Select(id => doc.GetElement(id) as View))
+        .Where(other => other != null && other.Id != v.Id).ToList();
+};
+// Null when Revit will not say. It is then said to be not read, never unchanged.
+Func<View, double?> readStand = v =>
+{
+    try { return standsAt(v); }
+    catch (Exception) { return null; }
+};
+
 if (refused.Length == 0)
 {
     var done = new HashSet<ElementId>();
+    // Those that will be turned, with where each stood and where each should end.
+    var toTurn = new List<View>();
+    var stood = new Dictionary<ElementId, double>();
+    var target = new Dictionary<ElementId, double>();
     foreach (var planView in views)
     {
         if (planView == null || !done.Add(planView.Id)) continue;
@@ -103,14 +136,6 @@ if (refused.Length == 0)
                     ? "It looks along its own mark: turn the mark instead, in a plan that shows it"
                     : planView.ViewType == ViewType.ThreeD ? "A 3D view is turned by its camera, not by its crop"
                     : "It has no crop region that turns"));
-            continue;
-        }
-        var primaryId = planView.GetPrimaryViewId();
-        if (primaryId != null && primaryId != ElementId.InvalidElementId)
-        {
-            var primary = doc.GetElement(primaryId);
-            leftOut.Add(string.Format("{0} is a dependent view and stands as its primary view does - turn '{1}'", label,
-                primary == null ? "its primary view" : primary.Name));
             continue;
         }
         var scopeSlot = planView.get_Parameter(BuiltInParameter.VIEWER_VOLUME_OF_INTEREST_CROP);
@@ -130,11 +155,30 @@ if (refused.Length == 0)
                 continue;
             }
         }
+        stood[planView.Id] = standsAt(planView);
+        target[planView.Id] = straight ? 0.0 : matchView != null ? standsAt(matchView)
+            : within(stood[planView.Id] + turn);
+        toTurn.Add(planView);
+    }
+
+    // Primaries first: a dependent handed in too is brought to its own place after.
+    var finished = new HashSet<ElementId>();
+    foreach (var planView in toTurn.OrderBy(v => v.GetPrimaryViewId() == ElementId.InvalidElementId ? 0 : 1).ToList())
+    {
+        finished.Add(planView.Id);
+        var label = "'" + planView.Name + "'";
         var before = standsAt(planView);
-        var by = straight ? within(-before) : matchView != null ? within(standsAt(matchView) - before) : within(turn);
+        var by = within(target[planView.Id] - before);
         if (Math.Abs(by) < 0.01)
         {
-            report.Add(string.Format("{0} already stands at {1} - nothing to turn", label, degrees(before)));
+            if (Math.Abs(within(before - stood[planView.Id])) > 0.01)
+            {
+                rotated++;
+                rotatedViews.Add(planView.Id);
+                report.Add(string.Format("{0}: turned together with its primary view, from {1} to {2}, read back", label,
+                    degrees(stood[planView.Id]), degrees(before)));
+            }
+            else report.Add(string.Format("{0} already stands at {1} - nothing to turn", label, degrees(before)));
             continue;
         }
 
@@ -147,9 +191,12 @@ if (refused.Length == 0)
             {
                 var wasActive = planView.CropBoxActive;
                 var wasVisible = planView.CropBoxVisible;
-                // The tags, dimensions and text of this view: none may be lost.
-                var drawnHere = new FilteredElementCollector(doc).WherePasses(new ElementOwnerViewFilter(planView.Id))
-                    .ToElementIds();
+                var relatives = relativesOf(planView);
+                var stoodThen = relatives.ToDictionary(v => v.Id, v => readStand(v));
+                // The tags, dimensions and text of this view, and of the views
+                // that belong with it: none may be lost.
+                var drawnHere = new[] { planView }.Concat(relatives).SelectMany(v => new FilteredElementCollector(doc)
+                    .WherePasses(new ElementOwnerViewFilter(v.Id)).ToElementIds()).Distinct().ToList();
 
                 var sameId = new ElementParameterFilter(ParameterFilterRuleFactory.CreateEqualsRule(
                     new ElementId(BuiltInParameter.ID_PARAM), planView.Id));
@@ -180,9 +227,28 @@ if (refused.Length == 0)
 
                     var after = standsAt(planView);
                     var lost = drawnHere.Count(id => doc.GetElement(id) == null);
+                    // Which of the views that belong with it turned too. One handed
+                    // in and still to come is brought to its own place next; one
+                    // already done, or never handed in, must stand as it did.
+                    var notRead = new List<string>();
+                    var turnedToo = new List<View>();
+                    foreach (var other in relatives)
+                    {
+                        var now = readStand(other);
+                        if (now == null || stoodThen[other.Id] == null) notRead.Add("'" + other.Name + "'");
+                        else if (Math.Abs(within(now.Value - stoodThen[other.Id].Value)) > 0.01) turnedToo.Add(other);
+                    }
+                    var unasked = turnedToo.Where(v => !target.ContainsKey(v.Id)).Select(v => "'" + v.Name + "'").ToList();
+                    var moved = turnedToo.Where(v => finished.Contains(v.Id)).Select(v => "'" + v.Name + "'").ToList();
                     if (Math.Abs(within(after - before - by)) > 0.01)
                         why = string.Format("Revit left it at {0} where {1} was asked", degrees(after),
                             degrees(within(before + by)));
+                    else if (unasked.Count > 0)
+                        why = string.Format("turning it turned {0} too, which belong(s) with it - to turn them all, name "
+                            + "every one of them in the same call", string.Join(", ", unasked));
+                    else if (moved.Count > 0)
+                        why = string.Format("turning it would also turn {0}, which this call had finished with",
+                            string.Join(", ", moved));
                     else if (lost > 0)
                         why = string.Format("turning it would lose {0} thing(s) drawn in the view, such as a tag or a "
                             + "dimension", lost);
@@ -195,11 +261,24 @@ if (refused.Length == 0)
                         var north = planView.get_Parameter(BuiltInParameter.PLAN_VIEW_NORTH);
                         if (straight && north != null && !string.IsNullOrEmpty(north.AsValueString()))
                             line += string.Format(". Its Orientation reads '{0}'", north.AsValueString());
-                        var dependents = planView.GetDependentViewIds();
-                        if (dependents != null && dependents.Count > 0)
-                            line += string.Format(". It has {0} dependent view(s), which stand as it does: {1}",
-                                dependents.Count, string.Join(", ", dependents.Select(id => doc.GetElement(id))
-                                    .Where(e => e != null).Select(e => "'" + e.Name + "'")));
+                        // Its primary, sister and dependent views, each as read.
+                        var asBefore = relatives.Count - turnedToo.Count - notRead.Count;
+                        if (asBefore > 0)
+                            line += string.Format(". {0} view(s) that belong with it - its primary or dependent views - "
+                                + "stand as before, read back", asBefore);
+                        if (turnedToo.Count > 0)
+                            line += string.Format(". Turned with it, and asked for too: {0}", string.Join(", ",
+                                turnedToo.Select(v => "'" + v.Name + "'")));
+                        if (notRead.Count > 0)
+                            line += string.Format(". NOT READ: how {0} stand(s) now - look at it",
+                                string.Join(", ", notRead));
+                        // A callout is a view with a box drawn in another view.
+                        // Whether that box turns too is not known.
+                        var parentName = planView.get_Parameter(BuiltInParameter.SECTION_PARENT_VIEW_NAME);
+                        var drawnIn = parentName == null ? "" : parentName.AsString() ?? parentName.AsValueString() ?? "";
+                        if (drawnIn.Length > 0)
+                            line += string.Format(". NOT READ: it is a callout in '{0}', and its box there may have turned "
+                                + "too - look at it", drawnIn);
                         var sheet = planView.get_Parameter(BuiltInParameter.VIEWPORT_SHEET_NUMBER);
                         if (sheet != null && !string.IsNullOrEmpty(sheet.AsString()))
                             line += string.Format(". It is on sheet {0} - look at how it sits there now",
@@ -207,8 +286,9 @@ if (refused.Length == 0)
                         var words = drawnHere.Select(id => doc.GetElement(id))
                             .Count(e => e is TextNote || e is IndependentTag || e is SpatialElementTag);
                         if (words > 0)
-                            line += string.Format(". {0} text note(s) and tag(s) are drawn in it - look at how they read "
-                                + "and where they sit now", words);
+                            line += string.Format(". {0} text note(s) and tag(s) are drawn in it{1} - look at how they "
+                                + "read and where they sit now", words, relatives.Count == 0 ? ""
+                                    : " or in the views that belong with it");
                         // Kept only now, when everything the answer says is read.
                         step.Commit();
                         rotated++;
@@ -230,6 +310,17 @@ if (refused.Length == 0)
                 leftOut.Add(label + ": " + why.TrimEnd('.') + ". It was put back as it was");
             }
         }
+    }
+
+    // One handed in that went round with its primary and could not then be brought
+    // to its own place. Its own step was put back; the primary's was not.
+    foreach (var planView in toTurn.Where(v => !rotatedViews.Contains(v.Id)))
+    {
+        var now = standsAt(planView);
+        if (Math.Abs(within(now - stood[planView.Id])) > 0.01)
+            report.Add(string.Format("NOT AS ASKED: '{0}' turned together with its primary view, from {1} to {2}, and "
+                + "could not then be brought to {3}. One Undo takes the whole call back", planView.Name,
+                degrees(stood[planView.Id]), degrees(now), degrees(target[planView.Id])));
     }
 
     if (rotated == 0 && report.Count == 0)

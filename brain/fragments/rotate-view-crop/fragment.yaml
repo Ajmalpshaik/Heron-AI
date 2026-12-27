@@ -28,10 +28,13 @@ purpose: >
   back as it was and named.
 
   **Plans only** - floor, ceiling, structural and area plans. A section or an
-  elevation is turned by its mark, a 3D view by its camera. A dependent view
-  stands as its primary does, and a view on a scope box as the scope box does:
-  both are left out and the one to turn is named. So is a view template, and a
-  view somebody else has borrowed.
+  elevation is turned by its mark, a 3D view by its camera. A view on a scope box
+  stands as the scope box does: it is left out and the scope box to turn is
+  named. So is a view template, and a view somebody else has borrowed.
+
+  **A dependent view is turned on its own.** Its primary and its sister views are
+  read before and after. If one that was not asked for turned too, the step is
+  put back and it is named.
 
   ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
 
@@ -39,7 +42,8 @@ contract:
   needs:
     - name: doc
       type: Document
-    # The plans to turn, one or several.
+    # The plans to turn, one or several. A primary and its dependents may be
+    # named together: each ends at its own angle, never turned twice.
     - name: views
       type: IList<View>
       source: request
@@ -51,7 +55,8 @@ contract:
       source: request
       optional: true
       absent: ""
-    # A plan to stand the same way as. Give this or `angle`, never both.
+    # A plan to stand the same way as, never a view template. Give this or
+    # `angle`, never both.
     - name: matchView
       type: View
       source: request
@@ -65,7 +70,9 @@ contract:
       type: IList<ElementId>
     - name: report
       # One line for each plan: the angle turned, where it stood and where it
-      # stands, read back - or that it already stood there.
+      # stands, read back - or that it already stood there. Beside it, how its
+      # primary, sister and dependent views stand, as read. For a callout, that
+      # its box in the parent view may have turned too and was not read.
       role: accounting
       type: IList<string>
     - name: leftOut
@@ -89,7 +96,10 @@ compatibility-note: >
   `ElementTransformUtils.RotateElement` and the `ID_PARAM` value are in the 2020,
   2024, 2026 and 2027 references. That turning the crop region's element turns
   the view is NOT written in any of them, which is why the view is read back and
-  the step undone when it did not. Not tested in Revit on any release.
+  the step undone when it did not. NOT KNOWN UNTIL IT IS RUN: whether a dependent
+  view turns on its own, whether a primary takes its dependents round with it,
+  and whether a callout's box in its parent view turns with the callout. Not
+  tested in Revit on any release.
 
 # WHY A NEW CARD (issue #2191). Compared with SET_VIEW_CROP, which sizes or shapes
 # one view's crop and says nothing of turning it; SET_CROP_BOX_SETTINGS, which
