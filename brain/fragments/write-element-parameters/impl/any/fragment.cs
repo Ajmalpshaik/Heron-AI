@@ -356,6 +356,10 @@ Func<Parameter, bool> isYesNo = p =>
 // same blue all four ways. Each channel 0 to 255, the number 0 to 16777215;
 // anything else is refused, naming the value. Read back like every number,
 // after the one regeneration, and said back as R,G,B.
+//
+// ASKED WITH .Contains, NEVER Array.IndexOf (version 12): the reply leaves out a
+// list the script only reads, and an `Array.` call reads there as one that may
+// change it - so these names were the first lines of every reply.
 var colourBuiltIns = new[]
 {
     "LINE_COLOR", "TEXT_COLOR", "MATERIAL_PARAM_COLOR", "FOREGROUND_PATTERN_COLOR_PARAM",
@@ -393,7 +397,7 @@ Func<Parameter, bool> isColour = p =>
     {
         var definition = p.Definition as InternalDefinition;
         if (definition != null && definition.BuiltInParameter != BuiltInParameter.INVALID
-            && Array.IndexOf(colourBuiltIns, definition.BuiltInParameter.ToString()) >= 0)
+            && colourBuiltIns.Contains(definition.BuiltInParameter.ToString()))
             return true;
     }
     catch (Exception) { }
@@ -790,8 +794,8 @@ Func<Parameter, string, Tuple<int?, string>> listChoice = null;
 var tickedWords = new[] { "yes", "true", "on", "1", "ticked" };
 var untickedWords = new[] { "no", "false", "off", "0", "unticked" };
 var said = (value ?? "").Trim().ToLowerInvariant();
-int? tickAsked = Array.IndexOf(tickedWords, said) >= 0 ? 1
-    : Array.IndexOf(untickedWords, said) >= 0 ? 0
+int? tickAsked = tickedWords.Contains(said) ? 1
+    : untickedWords.Contains(said) ? 0
     : (int?)null;
 var notAYesNoWord = 0;
 

@@ -31,7 +31,7 @@
 //   stands (measured 2026-12-27) - only this card's own check was in the way.
 //   MOVING: Revit 2024 would not move one while it was locked, so it is unlocked,
 //   moved and locked again in a step of its own, taken back whole when any part
-//   fails. Whether it moves once unlocked is NOT SEEN IN REVIT.
+//   fails. Seen there the same day, and "unlock" and "lock" with it.
 // A locked CIRCUIT is somebody's own lock: it is still refused, and the reply
 // says how to unlock it - "unlock" and "lock" are edits of their own.
 //
@@ -42,8 +42,8 @@
 // AND A PANEL WHOSE PANEL NAME IS BLANK IS COUNTED, never left out: version 1
 // answered "The ones with a schedule: none" while one had a schedule.
 //
-// NOT SEEN IN REVIT: version 2's lines, and which cells a slot of each template
-// answers with.
+// NOT SEEN IN REVIT: a real circuit moved, a locked one refused, any release but
+// 2024, and which cells a slot of each template answers with.
 
 var changed = 0;
 var rows = new List<string>();
@@ -295,7 +295,10 @@ if (go && mode != "move")
             }
             if (was[slot] == on)
             {
-                findings.Add("Slot " + slot + " (" + stateOf(slot) + ") was " + mode + "ed already.");
+                // In the report, and `changed` stays 0. The outcome then reads ROLLED
+                // BACK, not NOTHING CHANGED: Heron's own word when Revit counted
+                // nothing to keep (D-160), not this card's.
+                rows.Add("slot " + slot + " (" + stateOf(slot) + "): was " + mode + "ed already, left as it is");
                 continue;
             }
             var why = lockedAt(slot) == on ? "" : setLock(slot, on);

@@ -113,8 +113,8 @@ compatibility-note: >
   the add-in hands over no REVIT2023_OR_GREATER. Before 2023 a locked spare is
   moved as it stands, and what Revit answers is said, and "unlock" and "lock" are
   refused in words. A locked one is removed as it stands on every release: seen on
-  2024, not on another. Ids are compared as ElementIds, never as numbers. NOT SEEN
-  IN REVIT: version 2's unlocking and locking.
+  2024, as are the move, "unlock" and "lock"; not on another. Ids are compared as
+  ElementIds, never as numbers.
 
 # ROUTING.
 #

@@ -41,7 +41,8 @@ positive:
       schedule view shows slot 9 empty. The same with a space
 
   - given: >
-      NOT RUN. edit = move, slots = slot 9, toSlot = 11, slot 9 a locked spare
+      Seen on Revit 2024, 2026-12-27; no other release run. edit = move, slots =
+      slot 9, toSlot = 11, slot 9 a locked spare
     expect: >
       changed 1, "the spare in slot 9: was in slot 9, now in slot 11", "unlocked
       for the move and locked again"; slot 9 empty, slot 11 a spare and LOCKED,
@@ -51,8 +52,9 @@ positive:
       NOT RUN. edit = unlock, slots = 5, a circuit locked by hand; then the move
       of circuit 5; then edit = lock on the slot it went to
     expect: >
-      changed 1 each time; asked twice, the second says "was unlocked already"
-      with changed 0
+      changed 1 each time; asked twice, the second's report says "was unlocked
+      already, left as it is" with changed 0, and its outcome reads ROLLED BACK
+      because Revit counted nothing to keep (D-160)
 
 negative:
   - given: >
