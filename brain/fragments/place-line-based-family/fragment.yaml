@@ -20,7 +20,7 @@ risk: MODIFY
 # the view named (`view`, new); structuralType is asked only for framing. A type
 # of another kind is refused before anything is changed, and a call that places
 # nothing is rolled back whole. A beam, a brace or a column is placed as before.
-# NOT RUN in Revit.
+# Run on Revit 2024 the same day (Group UO, UO4); not a proof.
 
 purpose: >
   Places a line-based family along each curve given - a beam, a brace, a

@@ -72,7 +72,8 @@ capability: REPORT_VIEW_FILTERS
 # view out the first time it is asked what it draws, and that was 17.9 seconds on
 # a sample model of 30 views. A view asked for by name is counted as before. All
 # counting stops 20 seconds into an answer, and a finding says which views are
-# left uncounted. DRAFT until it is run.
+# left uncounted. Run on Revit 2024 the same day, 1.9 seconds (Group UO, UO9); not
+# a proof.
 version: 10
 source: OFFICIAL
 risk: READ

@@ -33,18 +33,19 @@ For UO1, UO2 and UO9 use a copy of Revit's own HVAC sample.
 
 ### Run on Revit 2024, 2026-12-27
 
-By the parent session through Heron: a scratch project, and a copy of Revit's own HVAC sample for UO1 and UO2. A check not named here has not
+By the parent session through Heron: a scratch project, and a copy of Revit's own HVAC sample for UO1, UO2 and UO9. A check not named here has not
 run.
 
 | ID | Result | Left |
 |---|---|---|
-| UO1 | **Part, PASS.** One section read 338.668 Pa and 1649.578 Pa/m; the duct's own properties, 1.36 in-wg and 202.05 in-wg/100ft, are 338.4 and 1649.6. *zzz*, *all*, the name left out and a system with no critical path read right | the highest total first |
+| UO1 | **Part, PASS.** One section read 338.668 Pa and 1649.578 Pa/m; the duct's own properties, 1.36 in-wg and 202.05 in-wg/100ft, are 338.4 and 1649.6. *zzz*, *all*, the name left out and a system with no critical path read right. All 152 systems: the ten highest are said first, from 65.6 Pa down | |
 | UO2 | **PASS.** 0.937, 0.309 and 18.887 kg, 20.13 kg in all | a flex duct among them |
-| UO3 | **FAIL, then the cure tried.** At `003993584` a fresh slab refused every point, five calls on two slabs. With the model worked out again right after the sheet is made, in a private copy of the card, all of it passed on four fresh slabs | all of it on the card as it is now |
-| UO4 | **PASS,** eight calls, every refusal with nothing changed | a family document; a line that is not straight |
+| UO3 | **PASS, after a FAIL.** At `003993584` a slab that never held a sheet refused every point, five calls on two slabs. Repaired, and at `cf654592d` on fresh slabs: the middle of a large slab, placed at the first call on the point asked; 500 mm from an edge, 3510 x 1829 mm of the sheet left; a 6096 mm sheet in a 6000 mm slab, centred as asked, 5924 x 1829 left; the same call again, already there; a point far outside, refused with nothing changed | the height written for a cut sheet's centre reads 6 mm more than the *already there* line gives; the place in plan is right |
+| UO4 | **PASS,** nine calls, the detail item in a plan and in a section, every refusal with nothing changed | a family document; a line that is not straight |
 | UO5 | **PASS,** four calls | |
 | UO6 | **Part, PASS.** A window far from any wall: nothing placed, nothing changed; on a wall: placed, sill as asked. A damper refused at the very end of a duct with nothing changed, and placed at its middle | types known never to have been used; a run with a tap |
-| UO7 | **Part, PASS.** Arrows on walls and on two ducts with no flow, and the reinforcement symbol on a wall: nothing placed, nothing changed. The ducts with no flow were not said in words; that sentence was added after | the sentence; a duct with flow; a reinforcement; the floor symbols |
+| UO7 | **Part, PASS.** Arrows on walls and on two ducts with no flow, and the reinforcement symbol on a wall: nothing placed, nothing changed. The ducts with no flow were not said in words at first; the sentence was added, and read on both and on a wall | a duct with flow; a reinforcement; the floor symbols |
 | UO8 | **PASS,** all but the last | a room half over a floor drawn by hand |
+| UO9 | **PASS.** 33 views. Every view in brief 1.9 s, where version 9 took 17.9; one view 2.1 s, counted; every view in full 20.9 s, and five views named as not counted | |
 
 Nothing here signs or promotes anything.

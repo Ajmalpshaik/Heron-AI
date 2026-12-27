@@ -17,7 +17,8 @@ capability: PLACE_ADAPTIVE_COMPONENTS
 # changes nothing and says so in `refused` - the point count is read off the
 # family, with no trial instance, and the type is activated only when a group is
 # left to place. A group whose points are all in one place is left out by name;
-# two points in one place is said. NOT RUN in Revit.
+# two points in one place is said. Run on Revit 2024 the same day (Group UO, UO5);
+# not a proof.
 version: 3
 source: OFFICIAL
 risk: MODIFY

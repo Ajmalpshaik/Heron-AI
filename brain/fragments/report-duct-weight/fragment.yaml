@@ -16,7 +16,7 @@ risk: READ
 # VERSION 3 (2026-12-27, row 5b-2485) - KILOGRAMS, SAID. `weights` printed
 # "24.4919999999999" with no unit; each is now rounded to the gram and shown in
 # kg, `totalKg` is the sum, and `findings` says it in one line with how many
-# ducts have no weight. NOT RUN in Revit.
+# ducts have no weight. Run on Revit 2024 the same day (Group UO, UO2); not a proof.
 
 # VERSION 2 (2026-12-26) - FLEX DUCT IS NOT WEIGHED AS SHEET METAL. It has a
 # diameter and a length, so it was given a gauge and a weight in steel. It is

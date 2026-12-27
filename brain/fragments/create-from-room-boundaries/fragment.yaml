@@ -16,7 +16,8 @@ risk: MODIFY
 # VERSION 5 (2026-12-27, row 5b-2461) - A second call does not lay a second floor
 # or ceiling on the first: where one of the same type, level and height already
 # covers half the room or more, it is named and the room gets none, unless
-# `evenIfThere` is asked. Wall finishes are untouched. NOT RUN in Revit.
+# `evenIfThere` is asked. Wall finishes are untouched. Run on Revit 2024 the same
+# day (Group UO, UO8); not a proof.
 
 # VERSION 4 (2026-12-26) - A room given twice gets one floor or ceiling, as the
 # wall finishes already did; version 3 laid a second on the first. A room Revit

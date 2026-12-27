@@ -24,8 +24,9 @@ risk: READ
 # Revit's own number in brackets, where version 4 printed "(internal units)"; a
 # system with no critical path says so, never 0; a name no system has is said,
 # with some of the names there are; `systems` holds only what was reported on;
-# and `systemNameContains` may be left out, or "all" typed, for every system.
-# NOT RUN in Revit.
+# and `systemNameContains` may be left out, or "all" typed, for every system. The
+# highest total comes first. Run on Revit 2024 the same day (Group UO, UO1); not a
+# proof.
 
 # VERSION 4 (2026-12-26) - A READ THAT FAILED IS NOT A ZERO. A section whose
 # figures Revit would not give was a row of zeros and was not counted, a

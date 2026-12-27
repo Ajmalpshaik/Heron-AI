@@ -59,7 +59,8 @@ capability: PLACE_FABRIC_SHEET
 # where it was asked - version 1 took the middle of what was left for its centre
 # and moved it - and is said to be cut, with the size left, which alone is no
 # read-back fault. What is refused is rolled back whole, so nothing is changed,
-# and `refused` gives the reason. NOT RUN in Revit.
+# and `refused` gives the reason. A slab that never held a sheet takes one at the
+# first call. Run on Revit 2024 the same day (Group UO, UO3); not a proof.
 version: 2
 source: OFFICIAL
 risk: MODIFY
