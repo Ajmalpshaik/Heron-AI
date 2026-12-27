@@ -40,9 +40,19 @@ positive:
       the scale running from the negative number up, and `legend` with its
       minus sign
 
-  - given: this run a second time with different values under the same name
+  - given: version 3 - round and rectangular ducts, seen close and from far, in Hidden Line and Shaded
     expect: >
-      the schema found rather than registered again, and the new numbers shown
+      whole colour and no stripes, the paint standing 5 mm clear of the duct. An
+      elbow may flicker, and `findings` says on how many elements
+
+  - given: this run a second time with different values under the same name, earlierMap=replace
+    expect: >
+      only the new numbers shown. Left at keep, an element in both carries both,
+      and `earlierFound` says so
+
+  - given: version 3 - a project in feet and fractional inches, parameterName Length
+    expect: >
+      the legend "Length (ft)" over decimal feet
 
   - given: version 3 - a second heat map with another parameter over the first
     expect: >
@@ -64,6 +74,16 @@ negative:
     expect: >
       only the one painted. The rest in `noValue`, and `leftOut` naming each and
       why - the words quoted, or empty. Nothing is painted as zero
+
+  - given: version 3 - a run in a fresh view that ends refused after Revit was asked to paint, then the same call again
+    expect: >
+      the second does not say the view already held a result. A roll back leaves
+      what was registered, so the refusing run takes its own out
+
+  - given: version 3 - a dry run in a fresh view
+    expect: >
+      `findings` saying the colours may stay and how to take them away. Revit's
+      roll back does not reach them
 
   - given: version 3 - a Yes/No parameter
     expect: >

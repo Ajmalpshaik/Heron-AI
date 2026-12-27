@@ -1,18 +1,34 @@
 // NOT STANDALONE. Assumes `doc`, `view`, `elements`, `parameterName`, `values`,
 // `velocity`, `weights`, `measurementName` and `earlierMap` are in scope, and
 // leaves `painted`, `cleared`, `allOneValue`, `noFaces`, `noValue`, `legend`,
-// `leftOut`, `earlierFound` and `refused` behind.
+// `leftOut`, `earlierFound`, `findings` and `refused` behind.
 //
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16).
+//
+// WHAT REVIT 2024 DOES WITH A FACE, measured 2026-12-27 (row 5b-2463). Each of
+// these ended in "nothing was painted" or in an internal error:
+//
+//   a face read BEFORE the result is registered is dead after it. Faces are read
+//     again after it, element by element, straight before they are painted
+//   a face read with Options.View set to the view being painted dies at the first
+//     one painted. So the view is asked only WHETHER it draws a solid, and the
+//     faces come from Options with the view's detail level and no view
+//   a duct's face is refused by its Reference, always. By the face itself it goes
+//     in, so every face goes in that way
+//   the colour then lies exactly in the element's own surface and the two flicker.
+//     So a flat face is painted 5 mm clear of it, and a round one on a cylinder
+//     5 mm larger made for it. A transform that stretches is refused, so a bend is
+//     painted where it is, and `findings` says it may flicker
+//   what is registered and painted OUTLIVES A ROLL BACK. A refusal has to take its
+//     own paint out, and a dry run cannot
 //
 // VERSION 3: WHERE THE NUMBER COMES FROM IS ONE OF FOUR, NEVER TWO. A named
 // parameter, read here; or a map an earlier tool handed on, by the name that
 // tool leaves it under (`values`, `velocity`, `weights`). The add-in binds a map
 // nobody handed on to null.
 //
-// EVERYTHING IS READ AND EVERY REFUSAL IS MADE BEFORE THE VIEW IS TOUCHED. The
-// analysis data is kept beside the model rather than in it, so what is left
-// half done may not come back with Undo.
+// EVERY NUMBER IS READ, AND EVERY REFUSAL THAT CAN BE FORESEEN IS MADE, BEFORE THE
+// VIEW IS TOUCHED. The analysis data is kept beside the model rather than in it.
 //
 // FIVE WAYS THIS SHOWS NOTHING, AND NONE OF THEM THROWS.
 //
@@ -48,6 +64,7 @@ var noValue = new List<ElementId>();
 string legend = "";
 var leftOut = new List<string>();
 string earlierFound = "";
+var findings = new List<string>();
 string refused = "";
 
 {
@@ -141,6 +158,8 @@ string refused = "";
             if (used != null && usedStyles.Contains(used.Name) && !setting.IsReadOnly)
                 setting.Set(ElementId.InvalidElementId);
             earlierFound = "Cleared from '" + view.Name + "': " + quoted(own) + ".";
+            findings.Add("Revit keeps a heat map outside the model, so a dry run or an Undo may not bring this one back. "
+                + "If it is gone and was wanted, paint it again.");
         }
     }
 
@@ -238,6 +257,17 @@ string refused = "";
                 string known;
                 if (labels.TryGetValue(key, out known)) return known;
                 known = "";
+
+                // FOUR UNITS ARE A WAY OF WRITING ONE NUMBER AS TWO, and Revit
+                // converts to the plain one: 2.04 for 2' 0 1/2". The legend says
+                // that one, and not "Feet and fractional inches".
+                var unitKey = key.Replace("_", "").ToLowerInvariant();
+                if (unitKey.Contains("feetfractionalinches")) known = "ft";
+                else if (unitKey.Contains("fractionalinches")) known = "in";
+                else if (unitKey.Contains("meterscentimeters")) known = "m";
+                else if (unitKey.Contains("degreesminutes") || unitKey.Contains("degreesandminutes")) known = "\u00B0";
+                if (known.Length > 0) { labels[key] = known; return known; }
+
                 try
                 {
                     var one = new[] { unit.GetType() };
@@ -370,19 +400,20 @@ string refused = "";
                 {
                     var a = first.ToLowerInvariant();
                     var b = second.ToLowerInvariant();
-                    var row = Enumerable.Range(0, b.Length + 1).ToArray();
+                    // Two letters the wrong way round are ONE slip: "Lenght" is
+                    // nearer to Length than to Height.
+                    var steps = new int[a.Length + 1, b.Length + 1];
+                    for (var i = 0; i <= a.Length; i++) steps[i, 0] = i;
+                    for (var j = 0; j <= b.Length; j++) steps[0, j] = j;
                     for (var i = 1; i <= a.Length; i++)
-                    {
-                        var previous = row[0];
-                        row[0] = i;
                         for (var j = 1; j <= b.Length; j++)
                         {
-                            var kept = row[j];
-                            row[j] = Math.Min(Math.Min(row[j] + 1, row[j - 1] + 1), previous + (a[i - 1] == b[j - 1] ? 0 : 1));
-                            previous = kept;
+                            steps[i, j] = Math.Min(Math.Min(steps[i - 1, j] + 1, steps[i, j - 1] + 1),
+                                steps[i - 1, j - 1] + (a[i - 1] == b[j - 1] ? 0 : 1));
+                            if (i > 1 && j > 1 && a[i - 1] == b[j - 2] && a[i - 2] == b[j - 1])
+                                steps[i, j] = Math.Min(steps[i, j], steps[i - 2, j - 2] + 1);
                         }
-                    }
-                    return row[b.Length];
+                    return steps[a.Length, b.Length];
                 };
                 var names = new HashSet<string>();
                 foreach (var element in toPaint.Take(200))
@@ -417,17 +448,70 @@ string refused = "";
                 + "Give another measurementName. Nothing was changed.";
     }
 
-    // ---- 4. the faces of each element --------------------------------------------
+    // ---- 4. which elements have something to paint ---------------------------------
 
-    var facesOf = new List<Tuple<Element, List<Tuple<Face, bool>>>>();
+    // The solids of one element, asked of the view or of no view (see the head).
+    // A ROOM OR A SPACE IS NOT DRAWN AS A SOLID in most views; Revit works its
+    // volume out when it is asked, and that is the same either way.
+    SpatialElementGeometryCalculator calculator = null;
+    Func<Element, bool, List<Solid>> solidsOf =(element, asTheViewDrawsIt) =>
+    {
+        var solids = new List<Solid>();
+        Action<Solid> take = solid =>
+        {
+            try
+            {
+                if (solid.Faces.Size == 0 || solid.Volume <= 0) return;
+                // With no view asked, a part whose subcategory this view hides
+                // still comes back.
+                var style = asTheViewDrawsIt ? null : doc.GetElement(solid.GraphicsStyleId) as GraphicsStyle;
+                if (style != null && style.GraphicsStyleCategory != null
+                    && view.GetCategoryHidden(style.GraphicsStyleCategory.Id)) return;
+                solids.Add(solid);
+            }
+            catch (Exception) { }
+        };
+
+        var spatial = element as SpatialElement;
+        if (spatial != null)
+        {
+            try
+            {
+                if (calculator == null) calculator = new SpatialElementGeometryCalculator(doc);
+                if (SpatialElementGeometryCalculator.CanCalculateGeometry(spatial))
+                    take(calculator.CalculateSpatialElementGeometry(spatial).GetGeometry());
+            }
+            catch (Exception) { }
+            return solids;
+        }
+
+        try
+        {
+            var options = new Options();
+            options.ComputeReferences = true;
+            options.IncludeNonVisibleObjects = false;
+            if (asTheViewDrawsIt) options.View = view;
+            else options.DetailLevel = view.DetailLevel == ViewDetailLevel.Undefined ? ViewDetailLevel.Fine : view.DetailLevel;
+
+            var pending = new Stack<GeometryElement>();
+            var whole = element.get_Geometry(options);
+            if (whole != null) pending.Push(whole);
+            while (pending.Count > 0)
+                foreach (GeometryObject item in pending.Pop())
+                {
+                    var solid = item as Solid;
+                    if (solid != null) { take(solid); continue; }
+                    var nested = item as GeometryInstance;
+                    if (nested != null) pending.Push(nested.GetInstanceGeometry());
+                }
+        }
+        catch (Exception) { }
+        return solids;
+    };
+
+    var paintable = new List<Element>();
     if (refused.Length == 0 && earlier != "clear")
     {
-        var geometryOptions = new Options();
-        geometryOptions.ComputeReferences = true;
-        geometryOptions.IncludeNonVisibleObjects = false;
-        geometryOptions.View = view;
-        SpatialElementGeometryCalculator calculator = null;
-
         foreach (var element in toPaint)
         {
             if (!numbers.ContainsKey(element.Id)) continue;
@@ -436,64 +520,16 @@ string refused = "";
             try { hidden = element.IsHidden(view) || (element.Category != null && view.GetCategoryHidden(element.Category.Id)); }
             catch (Exception) { }
 
-            var faces = new List<Tuple<Face, bool>>();       // true: the element's own face, false: a copy
-            var solidsSeen = false;
-            Action<Solid, bool> take = (solid, itsOwn) =>
-            {
-                var real = false;
-                try { real = solid.Faces.Size > 0 && solid.Volume > 0; } catch (Exception) { }
-                if (!real) return;
-                solidsSeen = true;
-                foreach (Face face in solid.Faces) faces.Add(Tuple.Create(face, itsOwn));
-            };
-
-            GeometryElement geometry = null;
-            if (!hidden) { try { geometry = element.get_Geometry(geometryOptions); } catch (Exception) { } }
-            if (geometry != null)
-            {
-                var pending = new Stack<Tuple<GeometryElement, bool>>();
-                pending.Push(Tuple.Create(geometry, true));
-                while (pending.Count > 0)
-                {
-                    var current = pending.Pop();
-                    foreach (GeometryObject item in current.Item1)
-                    {
-                        var solid = item as Solid;
-                        if (solid != null) { take(solid, current.Item2); continue; }
-                        var nested = item as GeometryInstance;
-                        if (nested != null)
-                        {
-                            try { pending.Push(Tuple.Create(nested.GetInstanceGeometry(), false)); } catch (Exception) { }
-                        }
-                    }
-                }
-            }
-
-            // A ROOM OR A SPACE IS NOT DRAWN AS A SOLID in most views. Revit works
-            // its volume out when it is asked.
-            var spatial = element as SpatialElement;
-            if (spatial != null && !solidsSeen && !hidden)
-            {
-                try
-                {
-                    if (calculator == null) calculator = new SpatialElementGeometryCalculator(doc);
-                    if (SpatialElementGeometryCalculator.CanCalculateGeometry(spatial))
-                        take(calculator.CalculateSpatialElementGeometry(spatial).GetGeometry(), false);
-                }
-                catch (Exception) { }
-            }
-
-            if (faces.Count > 0) { facesOf.Add(Tuple.Create(element, faces)); continue; }
+            if (!hidden && solidsOf(element, true).Count > 0) { paintable.Add(element); continue; }
             noFaces.Add(element.Id);
             why[element.Id] = hidden ? "it is hidden in this view"
-                : spatial != null ? "Revit gives it no volume - it is not placed, not enclosed, or an area"
+                : element is SpatialElement ? "Revit gives it no volume - it is not placed, not enclosed, or an area"
                 : view.DetailLevel == ViewDetailLevel.Coarse
                     ? "this view draws it with no face to paint - at Coarse a pipe or a duct is a line, so set Medium or Fine"
                     : "this view draws it with no face to paint";
         }
-        if (calculator != null) calculator.Dispose();
 
-        if (facesOf.Count == 0)
+        if (paintable.Count == 0)
             refused = "Not one of the " + numbers.Count + " element(s) with a number has a face to paint in '" + view.Name + "': "
                 + string.Join("; ", noFaces.Select(id => why[id]).GroupBy(w => w).OrderByDescending(g => g.Count()).Take(3)
                     .Select(g => g.Count() + " - " + g.Key)) + ". Nothing was changed.";
@@ -521,78 +557,185 @@ string refused = "";
             manager.Clear();
             cleared = own.Count - manager.GetRegisteredResults().Count;
             registeredAs.Clear();
-            earlierFound = "Replaced in '" + view.Name + "': " + quoted(own) + ".";
+            earlierFound = "Taken out of '" + view.Name + "' first: " + quoted(own) + ".";
         }
         else if (own.Count + foreign.Count > 0)
             earlierFound = "'" + view.Name + "' already held " + (own.Count + foreign.Count) + " analysis result(s), and they are "
                 + "still there: " + quoted(own.Concat(foreign)) + ". An element in both carries both."
                 + (own.Count > 0 && foreign.Count == 0 ? " earlierMap=replace takes the earlier one away first." : "");
 
-        int schemaIndex;
-        if (!registeredAs.TryGetValue(legendName, out schemaIndex))
-        {
-            schemaIndex = -1;
-            try { schemaIndex = manager.RegisterResult(new AnalysisResultSchema(legendName, madeBy)); }
-            catch (Exception error) { refused = "Revit would not take a result called '" + legendName + "': " + error.Message; }
-        }
-
-        // A manager somebody else made may want more than one number at each point.
-        var each = Math.Max(1, manager.NumberOfMeasurements);
         double smallest = double.MaxValue, largest = double.MinValue;
         var facesRefused = 0;
+        var mayFlicker = 0;
+        var added = new List<int>();
+        var others = own.Count + foreign.Count - cleared;       // what is in the view and is not this run's
 
-        if (refused.Length == 0)
-            foreach (var pair in facesOf)
+        // WHAT THIS RUN PUT IN, TAKEN OUT AGAIN. A roll back does not do it. Revit
+        // can empty a view's results but not take one name off the list, so beside
+        // another result the empty name stays.
+        Action takeOut = () =>
+        {
+            try
             {
-                var element = pair.Item1;
-                var number = numbers[element.Id];
-                var onOne = 0;
-                foreach (var held in pair.Item2)
-                {
-                    var face = held.Item1;
-                    var primitive = -1;
-                    // REVIT'S OWN RULE: a face that is part of the model goes in by its
-                    // reference, and Revit then hides the face it covers. By the face
-                    // itself is for one that is not - a family's copy, a room's volume.
-                    if (held.Item2 && face.Reference != null)
-                    {
-                        try { primitive = manager.AddSpatialFieldPrimitive(face.Reference); } catch (Exception) { }
-                    }
-                    try
-                    {
-                        if (primitive < 0) primitive = manager.AddSpatialFieldPrimitive(face, Transform.Identity);
+                if (others == 0) { manager.Clear(); return; }
+                foreach (var primitive in added) manager.RemoveSpatialFieldPrimitive(primitive);
+            }
+            catch (Exception)
+            {
+                refused += " And Revit would not take out what was painted before that: earlierMap=clear does.";
+            }
+        };
 
-                        // Two corners of the face's own parameter space, both
-                        // carrying the element's value: a flat colour per face,
-                        // graded against every other element by the style.
-                        var box = face.GetBoundingBox();
-                        var points = new List<UV> { box.Min, box.Max };
-                        var readings = new List<ValueAtPoint>
-                        {
-                            new ValueAtPoint(Enumerable.Repeat(number, each).ToList()),
-                            new ValueAtPoint(Enumerable.Repeat(number, each).ToList())
-                        };
-                        manager.UpdateSpatialFieldPrimitive(primitive, new FieldDomainPointsByUV(points),
-                            new FieldValues(readings), schemaIndex);
-                        onOne++;
-                    }
-                    catch (Exception)
+        const double clearOf = 5.0 / 304.8;     // how far the paint stands off a surface
+
+        // WHERE ONE FACE IS PAINTED: clear of the surface it covers. Outwards, and
+        // for a room's volume inwards, because its faces lie in those of the walls.
+        // False when it is painted where it is and may flicker. Revit's own curved
+        // face is copied only when it is a whole piece of a cylinder - its area
+        // says so - and not one with an opening in it, which the copy would cover.
+        Func<Face, bool, List<Tuple<Face, Transform>>, bool> standOff = (face, inwards, into) =>
+        {
+            var box = face.GetBoundingBox();
+            var normal = face.ComputeNormal((box.Min + box.Max) * 0.5);
+            var side = inwards ? -1.0 : 1.0;
+            if (face is PlanarFace)
+            {
+                into.Add(Tuple.Create(face, Transform.CreateTranslation(normal * (side * clearOf))));
+                return true;
+            }
+
+            var round = face as CylindricalFace;
+            if (round != null)
+            {
+                try
+                {
+                    var turn = box.Max.U - box.Min.U;
+                    Func<double, double, XYZ> at = (u, v) => round.Evaluate(
+                        new UV(box.Min.U + u * turn, box.Min.V + v * (box.Max.V - box.Min.V)));
+                    var axis = round.Axis.Normalize();
+                    var along = at(0, 1) - at(0, 0);
+                    var length = along.GetLength();
+                    var centre = round.Origin + axis * (at(0, 0) - round.Origin).DotProduct(axis);
+                    var radius = (at(0, 0) - centre).GetLength();
+                    var whole = Math.Abs(along.DotProduct(axis)) > 0.99999 * length
+                        && Math.Abs(round.Area - radius * turn * length) < 0.01 * round.Area;
+
+                    var middle = at(0.5, 0.5);
+                    var fromAxis = middle - (round.Origin + axis * (middle - round.Origin).DotProduct(axis));
+                    var larger = radius + side * clearOf * (normal.DotProduct(fromAxis) > 0 ? 1.0 : -1.0);
+                    if (whole && larger > clearOf)
                     {
-                        facesRefused++;
-                        if (primitive >= 0) { try { manager.RemoveSpatialFieldPrimitive(primitive); } catch (Exception) { } }
+                        Func<double, XYZ> rim = u => centre + (at(u, 0) - centre) * (larger / radius);
+                        var profile = new List<Curve>();
+                        if (turn > 2 * Math.PI - 1e-6)
+                        {
+                            profile.Add(Arc.Create(rim(0), rim(0.5), rim(0.25)));
+                            profile.Add(Arc.Create(rim(0.5), rim(0), rim(0.75)));
+                        }
+                        else
+                        {
+                            profile.Add(Arc.Create(rim(0), rim(1), rim(0.5)));
+                            profile.Add(Line.CreateBound(rim(1), rim(0)));
+                        }
+                        var made = GeometryCreationUtilities.CreateExtrusionGeometry(
+                            new List<CurveLoop> { CurveLoop.Create(profile) }, along.Normalize(), length);
+                        foreach (Face copy in made.Faces)
+                            if (copy is CylindricalFace) into.Add(Tuple.Create(copy, Transform.Identity));
+                        if (into.Count > 0) return true;
                     }
                 }
+                catch (Exception) { into.Clear(); }
+            }
+
+            into.Add(Tuple.Create(face, Transform.Identity));
+            return false;
+        };
+
+        try
+        {
+            // A manager somebody else made may want more than one number at each point.
+            var each = Math.Max(1, manager.NumberOfMeasurements);
+            int schemaIndex;
+            if (!registeredAs.TryGetValue(legendName, out schemaIndex))
+                schemaIndex = manager.RegisterResult(new AnalysisResultSchema(legendName, madeBy));
+
+            // NOTHING READ BEFORE THIS LINE IS PAINTED: it is dead now. The
+            // calculator keeps the volumes it worked out, so it starts again too.
+            if (calculator != null) calculator.Dispose();
+            calculator = null;
+            foreach (var element in paintable)
+            {
+                var number = numbers[element.Id];
+                var reading = new ValueAtPoint(Enumerable.Repeat(number, each).ToList());
+                var onOne = 0;
+                var flickers = false;
+                foreach (var solid in solidsOf(element, false))
+                    foreach (Face face in solid.Faces)
+                    {
+                        // Clear of the surface first; where Revit will not take that,
+                        // where the face is.
+                        var done = false;
+                        foreach (var standingOff in new[] { true, false })
+                        {
+                            var mine = new List<int>();
+                            try
+                            {
+                                var pieces = new List<Tuple<Face, Transform>>();
+                                var clear = false;
+                                if (standingOff) clear = standOff(face, element is SpatialElement, pieces);
+                                else pieces.Add(Tuple.Create(face, Transform.Identity));
+                                foreach (var piece in pieces)
+                                {
+                                    var primitive = manager.AddSpatialFieldPrimitive(piece.Item1, piece.Item2);
+                                    mine.Add(primitive);
+                                    added.Add(primitive);
+
+                                    // Two corners of the face's own parameter space, both
+                                    // carrying the element's value: a flat colour per face,
+                                    // graded against every other element by the style.
+                                    var box = piece.Item1.GetBoundingBox();
+                                    manager.UpdateSpatialFieldPrimitive(primitive,
+                                        new FieldDomainPointsByUV(new List<UV> { box.Min, box.Max }),
+                                        new FieldValues(new List<ValueAtPoint> { reading, reading }), schemaIndex);
+                                }
+                                done = true;
+                                if (!clear) flickers = true;
+                                break;
+                            }
+                            catch (Exception)
+                            {
+                                foreach (var primitive in mine)
+                                {
+                                    try { manager.RemoveSpatialFieldPrimitive(primitive); added.Remove(primitive); }
+                                    catch (Exception) { }
+                                }
+                            }
+                        }
+                        if (done) onOne++; else facesRefused++;
+                    }
                 if (onOne == 0) { noFaces.Add(element.Id); why[element.Id] = "Revit refused every one of its faces"; continue; }
                 painted++;
+                if (flickers) mayFlicker++;
                 if (number < smallest) smallest = number;
                 if (number > largest) largest = number;
             }
 
-        if (refused.Length == 0 && painted == 0)
-            refused = "Revit refused every face of every element, so nothing was painted.";
+            if (painted == 0) refused = "Revit refused every face of every element, so nothing was painted.";
+        }
+        catch (Exception error)
+        {
+            painted = 0;
+            refused = "Revit stopped while '" + legendName + "' was being painted: " + error.Message + " Nothing is painted.";
+        }
+        if (painted == 0) takeOut();
 
         if (painted > 0)
         {
+            if (mayFlicker > 0)
+                findings.Add("On " + mayFlicker + " element(s) a curved surface, such as a bend, is painted exactly where it is. "
+                    + "The colour may flicker or show in stripes there.");
+            findings.Add("Revit keeps these colours outside the model, so a dry run or an Undo may leave them in '" + view.Name
+                + "'. earlierMap=clear takes them away.");
             allOneValue = largest - smallest <= 1e-9 * Math.Max(1.0, Math.Abs(largest));
             legend = legendName + ": " + written(smallest) + (allOneValue ? " on every one of " : " to " + written(largest) + " on ")
                 + painted + " element(s)." + (allOneValue ? " Every value is the same, so it is all one colour." : "")
@@ -667,6 +810,8 @@ string refused = "";
             }
         }
     }
+
+    if (calculator != null) calculator.Dispose();
 
     // ---- 6. every element that was not painted, and why ---------------------------
 
