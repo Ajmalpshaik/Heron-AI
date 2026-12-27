@@ -15,7 +15,8 @@ namespace Heron.Revit.Addin
 {
     /// <summary>
     /// Which open model a request is about, for the picture, Select by Category
-    /// and every list reader - FRAGMENT-ISSUES row 5b-2389, issue #2297.
+    /// and every list reader - FRAGMENT-ISSUES row 5b-2389, issue #2297 - and for
+    /// isolate, hide, reset and a move, row 5b-2395.
     ///
     /// THE CHAT'S OWN MODEL, NEVER THE WINDOW IN FRONT (Constitution 12b). A
     /// request names it the way a write does: `document`, its title, and
@@ -63,9 +64,9 @@ namespace Heron.Revit.Addin
 
         /// <summary>
         /// The refusal when the model the request names is not the one IN FRONT -
-        /// for a job that needs its window: a selection, a picture. Null when it is
-        /// in front, or none is named, or nothing is in front, which the caller
-        /// says in its own words.
+        /// for a job that needs its window: a selection, a picture, a temporary
+        /// isolate, the preview of a move. Null when it is in front, or none is
+        /// named, or nothing is in front, which the caller says in its own words.
         /// </summary>
         internal static string NotInFront(UIApplication app, string request, string nothing,
                                           Func<string, string, string> behind)

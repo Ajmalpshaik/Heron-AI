@@ -143,6 +143,33 @@ namespace Heron.Revit.Addin
         /// </summary>
         internal static string BehindSelection(string pinned, string front)
         {
+            return Behind(pinned, front, "A selection shows only in the model in front",
+                          "NOTHING was selected, and what was selected is as it was");
+        }
+
+        /// <summary>
+        /// And for isolate, hide and reset, which act in the view on the screen
+        /// (row 5b-2395). DONE is the word for what was not done.
+        /// </summary>
+        internal static string BehindView(string pinned, string front, string done)
+        {
+            return Behind(pinned, front, "This works in the view on the screen",
+                          "NOTHING was " + done + ", and that view is as it was");
+        }
+
+        /// <summary>And for a move, which takes what is selected or shown in front.</summary>
+        internal static string BehindMove(string pinned, string front)
+        {
+            return Behind(pinned, front, "A move takes what is selected or shown in the model in front",
+                          "NOTHING was moved, and there is nothing to approve");
+        }
+
+        /// <summary>
+        /// One sentence for the three: which model is where, WHY the window is
+        /// needed, what was NOT done, and the two ways out.
+        /// </summary>
+        private static string Behind(string pinned, string front, string why, string notDone)
+        {
             // TWO FILES OF ONE NAME: "bring Tower forward, Tower is in front" says
             // nothing, so the names give way to which file is meant.
             var twins = string.Equals(pinned, front, StringComparison.OrdinalIgnoreCase);
@@ -151,8 +178,7 @@ namespace Heron.Revit.Addin
                       + "the same name is in front in Revit now"
                     : "This chat is pinned to \"" + pinned + "\", and \"" + front + "\" is the model in "
                       + "front in Revit now")
-                 + ". A selection shows only in the model in front, and Heron does not switch windows by "
-                 + "itself. NOTHING was selected, and what was selected is as it was. Bring "
+                 + ". " + why + ", and Heron does not switch windows by itself. " + notDone + ". Bring "
                  + (twins ? "the other \"" + pinned + "\"" : "\"" + pinned + "\"")
                  + " to the front in Revit and ask again - or, to work on the one in front, say 'use "
                  + "this model' first.";
@@ -162,12 +188,12 @@ namespace Heron.Revit.Addin
         /// Why a request that names its model cannot be answered from it, as the
         /// refusal's CODE and MESSAGE - or null when it can, or names none.
         ///
-        /// ONE COPY, for the picture, Select by Category and every list reader
-        /// (row 5b-2389). BEHIND is what the caller says when the model is open
-        /// and another is in front: a picture and a selection need the window, so
-        /// they pass their sentence; a list needs only the model, so it passes
-        /// null and is let through. NOTHING is the word for what was not done -
-        /// "read", "selected", "pictured". FOUND is the model named, FRONT the
+        /// ONE COPY, for the picture, Select by Category, every list reader (row
+        /// 5b-2389), isolate, hide, reset and a move (row 5b-2395). BEHIND is what
+        /// the caller says when the model is open and another is in front: all but
+        /// a list need the window, so they pass their sentence; a list needs only
+        /// the model, so it passes null and is let through. NOTHING is the word
+        /// for what was not done - "read", "selected", "pictured". FOUND is the model named, FRONT the
         /// title of the one in front.
         /// </summary>
         internal static string Refusal(string title, string path,

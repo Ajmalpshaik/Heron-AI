@@ -1035,7 +1035,9 @@ def revit_preview_move(category: str = "ducts", distance: str = "",
     except NotBound as unbound:
         return _ended("refused", str(unbound))
 
-    reply = session.request("preview_move", op_args={
+    # AIMED AT THE PINNED MODEL (row 5b-2395), so the add-in refuses before it
+    # counts anything in another one. The check below stays for an older add-in.
+    reply = session.request("preview_move", op_args=_aim_at_pin({
         "category": category,
         # As a string, matching what the add-in's JSON reader can read. The
         # number has already been validated here and is validated again there.
@@ -1043,7 +1045,7 @@ def revit_preview_move(category: str = "ducts", distance: str = "",
         # D-228 (row 5b-666): the selection, else the active view - the whole
         # model only when the user said so.
         "wholeModel": "true" if whole_model else "false",
-    })
+    }))
     session.close()
     _ended_by_reply("revit_preview_move", reply)
 
@@ -4349,15 +4351,15 @@ def revit_isolate_temporary(ids: str = "", category: str = "", mode: str = "isol
         return _ended("refused", str(unbound))
 
     # THE PIN TRAVELS WITH THE REQUEST, for revit_select_by_category's reason:
-    # the add-in checks it BEFORE the view changes.
+    # the add-in checks it BEFORE the view changes - and by the model's title and
+    # file since row 5b-2395, not only an id every model of one template shares.
     #
     # A HIDE IS ITS OWN OPERATION, hide_temporary, never a flag on the
     # isolate: an add-in built before it would ignore a flag it did not know
     # and isolate the very elements the modeller asked to hide. Under its own
     # name an older add-in answers unknown_op, and nothing is done.
     reply = session.request("hide_temporary" if hide else "isolate_temporary",
-                            op_args={"ids": ids or "", "category": category or "",
-                                     "expectProject": pinned.project_information_id or ""})
+                            op_args=_aim_at_pin({"ids": ids or "", "category": category or ""}))
     session.close()
     _ended_by_reply("revit_isolate_temporary", reply)
 
@@ -4371,9 +4373,10 @@ def revit_isolate_temporary(ids: str = "", category: str = "", mode: str = "isol
                     "updating; until then, select the elements and press HH in Revit.")
         return reply.get("message") or reply.get("error") or "The request was refused."
 
-    # AFTER THE ACT, as for a selection: between two models made from one
-    # template the add-in's own check passes (5b-324), so a mismatch found
-    # here is an isolate that already happened in the wrong model's view.
+    # AFTER THE ACT, as for a selection, and only from an add-in older than row
+    # 5b-2395: between two models made from one template its own check passes
+    # (5b-324), so a mismatch found here is an isolate that already happened in
+    # the wrong model's view.
     wrong_model = pinned.check(reply)
     if wrong_model is not None and reply.get("isolated"):
         _ended("failed")
@@ -4435,8 +4438,7 @@ def revit_reset_temporary() -> str:
     except NotBound as unbound:
         return _ended("refused", str(unbound))
 
-    reply = session.request("reset_temporary",
-                            op_args={"expectProject": pinned.project_information_id or ""})
+    reply = session.request("reset_temporary", op_args=_aim_at_pin({}))
     session.close()
     _ended_by_reply("revit_reset_temporary", reply)
 

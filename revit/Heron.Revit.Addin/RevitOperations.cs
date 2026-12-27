@@ -322,7 +322,7 @@ namespace Heron.Revit.Addin
                     return RevitTemporaryView.Isolate(app,
                                                       Json.ReadString(request, "ids"),
                                                       Json.ReadString(request, "category"),
-                                                      Json.ReadString(request, "expectProject"));
+                                                      request);
 
                 // Revit's own Hide Element / Hide Category under Temporary
                 // Hide/Isolate (HH, HC) - row 5b-2024. ITS OWN NAME, so an
@@ -332,10 +332,10 @@ namespace Heron.Revit.Addin
                     return RevitTemporaryView.Hide(app,
                                                    Json.ReadString(request, "ids"),
                                                    Json.ReadString(request, "category"),
-                                                   Json.ReadString(request, "expectProject"));
+                                                   request);
 
                 case "reset_temporary":
-                    return RevitTemporaryView.Reset(app, Json.ReadString(request, "expectProject"));
+                    return RevitTemporaryView.Reset(app, request);
 
                 // D-157: REVIT'S OWN UNDO, sent only while Heron saw its last
                 // kept change land and has seen nothing change the model

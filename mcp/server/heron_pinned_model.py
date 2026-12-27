@@ -96,7 +96,8 @@ def _aim_at_pin(args):
 
     ONE COPY, FOR EVERY REQUEST ABOUT THE PINNED MODEL: the doors, the picture,
     and since row 5b-2389 the list reads and Select by Category, which asked for
-    the model in front until then. An add-in older than that reads the front
+    the model in front until then, as isolate, hide, reset and the preview of a
+    move did until row 5b-2395. An add-in older than that reads the front
     whatever is named here, so every caller still puts its reply to
     pinned.check(). A request about the window in front is NOT put through this:
     revit_health, revit_use_this_model, and the two that ask which view is on

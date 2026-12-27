@@ -41,6 +41,10 @@ Starts the Revit-free bridge host, connects to it, and checks that ping comes
 back. Proves the transport without Revit, without the discovery directory, and
 without any cross-process filesystem assumptions.
 
+ON A PC WITH REVIT OPEN, LEAVE IT TO CI (row 5b-2396). On Windows each host
+announces itself in Heron's own folder for as long as it runs, so a chat open
+there sees one more Revit 2024 for a while. The file is taken away after.
+
     dotnet build tests/Heron.Bridge.TestHost -p:RevitVersion=2024
     python tests/test_bridge_roundtrip.py
 
@@ -74,8 +78,10 @@ import json
 import os
 import re
 import socket
+import shutil
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 
@@ -272,14 +278,73 @@ def call(handle, op, client=CLIENT, conversation=None, fields=None):
     return json.loads(line.decode("utf-8").strip())
 
 
+# WHERE THE HOSTS ANNOUNCE THEMSELVES - row 5b-2396. A bridge writes
+# <process id>.json in a folder of Heron's, and a chat open on this PC reads that
+# folder to find Revit. ON LINUX .NET takes it from XDG_DATA_HOME, so every host
+# here is given a scratch one. ON WINDOWS it is the user's own whatever the
+# environment says, and nothing in the bridge lets a caller name another folder -
+# rightly, since what could move it for a test could move it for anybody. There
+# the file is in the live folder while a host runs, and _end takes it away again:
+# a host stopped by terminate() never reaches its own Unpublish.
+SCRATCH = tempfile.mkdtemp(prefix="heron-roundtrip-home-")
+ANNOUNCED = {}            # process id -> the file that host said it wrote
+
+
+def host_env(**extra):
+    """This process's environment, with the announcement folder a scratch one."""
+    env = dict(os.environ, **extra)
+    if not WINDOWS:
+        env["XDG_DATA_HOME"] = SCRATCH
+    return env
+
+
+def _announced(proc, line):
+    """Keep the file this host says it announced itself in."""
+    m = re.search(r"Announced\s+(\S.*\.json)\s*$", line)
+    if m:
+        ANNOUNCED[proc.pid] = m.group(1)
+    return proc.pid in ANNOUNCED
+
+
+def _end(proc, failures=None):
+    """Stop a host this suite started, and take away the file it announced.
+
+    ONLY ITS OWN: the name is the process id of a host started here, and that
+    process has ended."""
+    proc.terminate()
+    try:
+        proc.wait(timeout=5)
+    except Exception:
+        proc.kill()
+        proc.wait()
+    path = ANNOUNCED.pop(proc.pid, None)
+    if path is None or os.path.basename(path) != "%d.json" % proc.pid:
+        return
+    try:
+        os.remove(path)
+    except OSError:
+        pass
+    if failures is None:
+        return
+    scratch = path.startswith(SCRATCH + os.sep)
+    if os.path.exists(path):
+        failures.append("the host's announcement was left behind: %s" % path)
+    elif sys.platform.startswith("linux") and not scratch:
+        failures.append("the host announced itself outside the scratch folder: %s" % path)
+    else:
+        print("  PASS  its announcement is gone from %s" % (
+            "the scratch folder" if scratch else "Heron's own folder"))
+
+
 def _started(*args, **popen):
     """A host, with the pipe name and token it printed - (proc, pipe, token)."""
+    popen.setdefault("env", host_env())
     proc = subprocess.Popen(
         host_command(*args), stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
         universal_newlines=True, bufsize=1, **popen)
-    pipe_name, token = None, None
+    pipe_name, token, announced = None, None, False
     deadline = time.time() + 25
-    while time.time() < deadline and not (pipe_name and token):
+    while time.time() < deadline and not (pipe_name and token and announced):
         line = proc.stdout.readline()
         if not line:
             break
@@ -289,6 +354,7 @@ def _started(*args, **popen):
         t = re.search(r"Token\s+(\S+)", line)
         if t:
             token = t.group(1)
+        announced = _announced(proc, line)
     return proc, pipe_name, token
 
 
@@ -594,11 +660,7 @@ def a_long_job_never_holds_the_door(failures):
             print("  PASS  the newer chat was answered before the job ended, %d times of %d"
                   % (tries, tries))
     finally:
-        proc.terminate()
-        try:
-            proc.wait(timeout=5)
-        except Exception:
-            proc.kill()
+        _end(proc, failures)
         shutil.rmtree(scratch, ignore_errors=True)
 
 
@@ -682,7 +744,7 @@ def ask_to_keep_said(failures):
     proc, handle = None, None
     try:
         proc, pipe_name, token = _started(
-            REVIT_VERSION, HOST_LIFETIME_S, env=dict(os.environ, XDG_CONFIG_HOME=home))
+            REVIT_VERSION, HOST_LIFETIME_S, env=host_env(XDG_CONFIG_HOME=home))
         if not pipe_name or not token:
             failures.append("ask to keep: the host never reported a pipe name and token")
             return
@@ -774,11 +836,7 @@ def ask_to_keep_said(failures):
             except OSError:
                 pass
         if proc is not None:
-            proc.terminate()
-            try:
-                proc.wait(timeout=5)
-            except Exception:
-                proc.kill()
+            _end(proc, failures)
         shutil.rmtree(home, ignore_errors=True)
 
 
@@ -803,7 +861,7 @@ def main():
         print("  NOTE  this proves the protocol and the lease, NOT the Windows")
         print("        named pipe itself. A4 still means the Windows run.")
     proc = subprocess.Popen(
-        host_command(REVIT_VERSION, HOST_LIFETIME_S),
+        host_command(REVIT_VERSION, HOST_LIFETIME_S), env=host_env(),
         stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
         universal_newlines=True, bufsize=1)
 
@@ -831,7 +889,7 @@ def main():
             t = re.search(r"Token\s+(\S+)", line)
             if t:
                 globals()["TOKEN"] = t.group(1)
-            if pipe_name and TOKEN:
+            if _announced(proc, line) and pipe_name and TOKEN:
                 break
         if not pipe_name:
             print("FAIL  host never reported a pipe name")
@@ -1256,11 +1314,7 @@ def main():
                 handle.close()
             except OSError:
                 pass
-        proc.terminate()
-        try:
-            proc.wait(timeout=5)
-        except Exception:
-            proc.kill()
+        _end(proc, failures)
 
     # --- the ribbon toggle: connect, disconnect, connect again ---
     # Stop() clears the listener threads and removes the discovery file, so
@@ -1269,7 +1323,7 @@ def main():
     print()
     print("Toggling the bridge off and on (no Revit)...")
     cycled = subprocess.Popen(
-        host_command(REVIT_VERSION, HOST_LIFETIME_S, "cycle"),
+        host_command(REVIT_VERSION, HOST_LIFETIME_S, "cycle"), env=host_env(),
         stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
         universal_newlines=True, bufsize=1)
     handle2 = None
@@ -1289,7 +1343,7 @@ def main():
             t = re.search(r"Token\s+(\S+)", line)
             if t:
                 token2 = t.group(1)
-            if pipe2 and token2:
+            if _announced(cycled, line) and pipe2 and token2:
                 break
     
         if len(seen) != 3:
@@ -1321,11 +1375,7 @@ def main():
                 handle2.close()
             except OSError:
                 pass
-        cycled.terminate()
-        try:
-            cycled.wait(timeout=5)
-        except Exception:
-            cycled.kill()
+        _end(cycled, failures)
 
     a_long_job_never_holds_the_door(failures)
     print()
@@ -1343,4 +1393,8 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        code = main()
+    finally:
+        shutil.rmtree(SCRATCH, ignore_errors=True)
+    sys.exit(code)

@@ -108,7 +108,7 @@ namespace Heron.Revit.Addin
                     return PreviewMove(app,
                         Json.ReadString(request, "category"),
                         Json.ReadString(request, "millimetres"),
-                        Json.ReadString(request, "wholeModel"));
+                        Json.ReadString(request, "wholeModel"), request);
 
                 case "move_elements":
                     // "approvalToken", NOT "token". BridgeServer.Dispatch has already
@@ -140,7 +140,7 @@ namespace Heron.Revit.Addin
         /// the user's time and reads as though the change is about to happen.
         /// </summary>
         private static string PreviewMove(UIApplication app, string category, string millimetresText,
-                                          string wholeModelText)
+                                          string wholeModelText, string request)
         {
             // This operation is declared ANALYZE - it genuinely changes
             // nothing - so the gate in RevitOperations has already let it
@@ -158,9 +158,19 @@ namespace Heron.Revit.Addin
             var bad = ReadDistance(millimetresText, out millimetres);
             if (bad != null) return bad;
 
+            // THE MODEL THE CHAT WORKS ON, BEFORE ANYTHING IS COUNTED (row
+            // 5b-2395). The preview named no model, so it was worked out from
+            // what is selected or shown in whichever was in front, remembered
+            // here, and refused only by the chat, afterwards.
+            var notInFront = RevitPinnedModel.NotInFront(app, request, "moved", HeronPicture.BehindMove);
+            if (notInFront != null) return notInFront;
+
             Document doc;
             var noDoc = PinnedDocument(app, out doc);
             if (noDoc != null) return noDoc;
+
+            var otherProject = RevitPinnedModel.OtherProject(app, doc, request, "moved");
+            if (otherProject != null) return otherProject;
 
             BuiltInCategory builtIn;
             var unknown = RevitOperations.ResolveCategory(category, out builtIn);
@@ -339,6 +349,19 @@ namespace Heron.Revit.Addin
                     preview.DocumentTitle + " has been closed since that preview, so Heron has " +
                     "stopped rather than moving elements in " + doc.Title +
                     " instead. Nothing was changed.");
+            }
+
+            // AND ITS NAME, by the shared rule (row 5b-2395). Two projects never
+            // saved have no file to compare, and on Revit 2020 to 2023 two of one
+            // template have one key as well, so both comparisons above pass with
+            // the other one in front. For a saved model this adds nothing.
+            var previewed = Json.Obj(Json.Str("document", preview.DocumentTitle),
+                                     Json.Str("documentPath", preview.DocumentPath));
+            var notInFront = RevitPinnedModel.NotInFront(app, previewed, "moved", HeronPicture.BehindMove);
+            if (notInFront != null)
+            {
+                lock (PreviewLock) { _pending = null; }
+                return notInFront;
             }
 
             // GOLDEN RULE 21. Take the count again, right now, against the

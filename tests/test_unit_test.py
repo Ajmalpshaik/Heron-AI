@@ -194,6 +194,41 @@ def main():
         check(report["timedOut"] == [],
               "and `timedOut` is its own list, not folded into either")
 
+        print("\n5b. a wrong command line runs nothing (row 5b-2396)")
+        # `--help` WAS NOT KNOWN AND NOT SAID: it swept the whole repository.
+        # Every fixture suite leaves a mark, so "nothing ran" is measured.
+        BODIES["test_mark.py"] = ("import io, os\nio.open(os.path.join(os.path.dirname("
+                                  "os.path.abspath(__file__)), 'ran.txt'), 'w').close()\n")
+        def typed(*words):
+            where = tree(["test_mark.py"])
+            made.append(where)
+            io.open(os.path.join(where, "tests", "notes.md"), "w", encoding="utf-8").close()
+            was_root, UNT.ROOT = UNT.ROOT, where
+            caught, held = io.StringIO(), sys.stdout
+            try:
+                sys.stdout = caught
+                code = UNT.main(["heron_unit_test.py"] + list(words))
+            finally:
+                sys.stdout = held
+                UNT.ROOT = was_root
+            return code, caught.getvalue(), os.path.isfile(os.path.join(where, "tests", "ran.txt"))
+        for word in ("--help", "-h"):
+            code, said, ran = typed(word)
+            check(code == 0 and not ran and "--suites" in said and "--jobs" in said,
+                  "%s says how to use it, and runs nothing (exit %s, ran %s)" % (word, code, ran))
+        for words, about in ((("--sweep",), "--sweep"), (("--suite", "test_mark.py"), "--suite"),
+                             (("test_mark.py",), "test_mark.py"), (("--json", "--hlep"), "--hlep"),
+                             (("--jobs", "1", "2"), "2"), (("--timeout=5",), "--timeout=5"),
+                             (("--suites", "test_mark.py", "test_missing.py"), "test_missing.py"),
+                             (("--suites", "notes.md"), "notes.md"), (("--suites",), "no suite")):
+            code, said, ran = typed(*words)
+            check(code == 2 and not ran and about in said,
+                  "%s is refused by name, with exit 2, and nothing runs (exit %s, ran %s)"
+                  % (" ".join(words), code, ran))
+        code, said, ran = typed("--suites", "test_mark.py", "--jobs", "2", "--timeout", "60", "--json")
+        check(code == 0 and ran and json.loads(said)["ok"] == ["test_mark.py"],
+              "and every option it does know still works together")
+
         print("\n6. every failure the contract declares is reached")
         out, _ = sweep(["test_slow.py"], timeout=1)
         check(out["timedOut"] and out["timedOut"][0]["bound"] == 1,
