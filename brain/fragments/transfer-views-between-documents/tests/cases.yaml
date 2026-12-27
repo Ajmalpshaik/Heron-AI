@@ -111,6 +111,21 @@ negative:
       nothing copied, and `refused` naming schedules, legends, drafting and
       templates. Version 3 said nothing of that kind matched
 
+  # VERSION 5 (2026-12-28, row 5b-2532). Each FAILS on version 4. NOT RUN.
+  - given: >
+      VERSION 5 - viewKind "drafting", a drafting view holding three detail
+      lines, one of them hidden with Hide in View > Elements
+    expect: >
+      ONE new view with the two lines that show, and `findings` saying 1
+      element is hidden in the source view and was NOT copied. Version 4 said
+      "2 of 2" and nothing of the third. With none hidden, no such line
+  - given: >
+      VERSION 5 - viewKind "drafting", a drafting view with one line and a
+      reference section that points at a view "Section 1"
+    expect: >
+      the line copied, and `findings` naming the mark as one that points at
+      'Section 1'. Version 4 said "1 x Views"
+
 second_route:
   - >
     open a transferred legend or drafting view and look at it. A view with the

@@ -45,6 +45,10 @@
 // is DRAWN goes into the second copy, and only when the new view was read and
 // is empty; the views and the contents are counted, and a second view, or
 // contents twice, take the copy back. The name each view has HERE is read back.
+//
+// VERSION 5 (2026-12-28, row 5b-2532) - WHAT IS HIDDEN IN THE SOURCE VIEW IS
+// COUNTED AND SAID: it does not come along, and version 4 kept quiet about it.
+// A reference section's mark is named by the view it points at, not "Views".
 
 var copied = new List<string>();
 var clashed = new List<string>();
@@ -179,39 +183,69 @@ else
     // Things drawn that may carry no category are taken by class. A reference
     // plane drawn there comes too, owned or not. The rest goes into `left`, by
     // category, so that nothing is dropped in silence.
+    Func<Element, View, bool> isDrawn = (element, v) =>
+    {
+        ElementId owner = null;
+        try { owner = element.OwnerViewId; } catch { }
+        Category category = null;
+        try { category = element.Category; } catch { }
+        bool helper = element is View || element is Viewport ||
+                      (category != null && helperKinds.Contains(category.Id));
+        bool owned = owner != null && owner == v.Id;
+        bool ownedByNone = owner == null || owner == ElementId.InvalidElementId;
+        bool drawnClass = element is CurveElement || element is TextElement || element is Dimension ||
+                          element is FilledRegion || element is Group || element is BaseArray ||
+                          element is ImportInstance || element is FamilyInstance || element is ReferencePlane;
+        return !helper && ((owned && (category != null || drawnClass)) ||
+                           (ownedByNone && element is ReferencePlane));
+    };
     Func<Document, View, IDictionary<string, int>, List<Element>> drawnIn = (d, v, left) =>
     {
         var found2D = new List<Element>();
         foreach (var element in new FilteredElementCollector(d, v.Id).WhereElementIsNotElementType())
         {
             if (element == null || element.Id == v.Id) continue;
+            if (isDrawn(element, v)) { found2D.Add(element); continue; }
 
-            ElementId owner = null;
-            try { owner = element.OwnerViewId; } catch { }
             Category category = null;
             try { category = element.Category; } catch { }
-
-            bool helper = element is View || element is Viewport ||
-                          (category != null && helperKinds.Contains(category.Id));
-            bool owned = owner != null && owner == v.Id;
-            bool ownedByNone = owner == null || owner == ElementId.InvalidElementId;
-            bool drawnClass = element is CurveElement || element is TextElement || element is Dimension ||
-                              element is FilledRegion || element is Group || element is BaseArray ||
-                              element is ImportInstance || element is FamilyInstance || element is ReferencePlane;
-
-            if (!helper && ((owned && (category != null || drawnClass)) ||
-                            (ownedByNone && element is ReferencePlane)))
-            {
-                found2D.Add(element);
-                continue;
-            }
-
             string what = category != null ? category.Name : element.GetType().Name + " with no category";
+            // A REFERENCE SECTION'S MARK has the category "Views", which says
+            // nothing to a modeller: the view it points at does.
+            if (element is View || (category != null && (category.Id == new ElementId(BuiltInCategory.OST_Viewers) ||
+                                                         category.Id == new ElementId(BuiltInCategory.OST_Views))))
+            {
+                what = "section, callout or elevation mark of another view";
+                try
+                {
+                    var pointsAt = d.GetElement(ReferenceableViewUtils.GetReferencedViewId(d, element.Id)) as View;
+                    if (pointsAt != null) what = "section, callout or elevation mark that points at '" + pointsAt.Name + "'";
+                }
+                catch { }
+            }
             int soFar;
             left.TryGetValue(what, out soFar);
             left[what] = soFar + 1;
         }
         return found2D;
+    };
+
+    // WHAT IS DRAWN IN A VIEW AND HIDDEN THERE - Hide in View, by element or by
+    // category. A look into the view does not give it, so it is never copied
+    // with the rest, and on Revit 2024 nothing said so. What a view
+    // filter hides is not counted.
+    Func<Document, View, int> hiddenIn = (d, v) =>
+    {
+        int number = 0;
+        foreach (var element in new FilteredElementCollector(d).OwnedByView(v.Id).WhereElementIsNotElementType())
+        {
+            if (element == null || element.Id == v.Id || !isDrawn(element, v)) continue;
+            bool hidden = false;
+            try { hidden = element.IsHidden(v); } catch { }
+            try { hidden = hidden || (element.Category != null && v.GetCategoryHidden(element.Category.Id)); } catch { }
+            if (hidden) number++;
+        }
+        return number;
     };
 
     // By category, WITHOUT the reference planes: a view just copied does not
@@ -238,6 +272,7 @@ else
     int drawnHere = 0;
     var leftOut = new Dictionary<string, int>();
     var alongside = new List<string>();
+    int hiddenLeft = 0;
 
     // WHAT IS DRAWN IN `there`, INTO `here`. Returns null when it is all right,
     // or why the copy has to be taken back - the caller's SubTransaction does
@@ -252,6 +287,7 @@ else
         drawnThere = 0;
         drawnHere = 0;
         alongside.Clear();
+        hiddenLeft = 0;
 
         var leftOfThis = new Dictionary<string, int>();
         List<Element> contents;
@@ -315,10 +351,16 @@ else
                    counted(kindsThere) + " and " + planesThere + " reference plane(s)";
 
         foreach (var pair in leftOfThis) leftOut[pair.Key] = many(leftOut, pair.Key) + pair.Value;
+        // A legend can bring what is hidden in it, so what came is taken off.
+        hiddenLeft = hiddenIn(source, there);
+        if (hiddenLeft > 0 && isNew) hiddenLeft = Math.Max(0, hiddenLeft - hiddenIn(doc, here));
         return null;
     };
     Func<string> leftBehind = () =>
         "Not copied, because Revit keeps them for the view itself or they point at another view: " + counted(leftOut) + ".";
+    Func<string, string> hiddenBehind = name =>
+        hiddenLeft + " element(s) hidden in '" + name + "' in '" + source.Title + "' were NOT copied (Hide in View). To bring " +
+        "them, unhide them there and copy the view again.";
     // ---- SAME IN BOTH CARDS: end
 
     // REVIT OPENS A DRAFTING VIEW IT COPIED, once the change is kept (seen on
@@ -401,6 +443,7 @@ else
 
         if (drawnKind)
         {
+            if (hiddenLeft > 0) findings.Add(hiddenBehind(name));
             if (drawnHere < drawnThere)
             {
                 weakened.Add(nameHere + " (" + drawnHere + " of " + drawnThere +
@@ -409,7 +452,7 @@ else
             }
             findings.Add("'" + nameHere + "': " + drawnHere + " of " + drawnThere + " drawn element(s) read back" +
                          (drawnHere > drawnThere ? " - more reference planes than the source shows." :
-                          drawnThere == 0 ? " - it is empty in '" + source.Title + "' too." : "."));
+                          drawnThere == 0 ? " - it " + (hiddenLeft > 0 ? "shows nothing" : "is empty") + " in '" + source.Title + "' too." : "."));
         }
 
         // A VIEW TEMPLATE'S VALUE IS THE FILTERS IT CARRIES, and they are

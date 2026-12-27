@@ -31,7 +31,11 @@ capability: TRANSFER_VIEWS_BETWEEN_DOCUMENTS
 # a second view or contents twice take the copy back, and the reply gives the
 # name each view has here and how much is drawn in it. An unknown viewKind is
 # refused with the four kinds named.
-version: 4
+#
+# VERSION 5 (2026-12-28, FRAGMENT-ISSUES row 5b-2532): what is hidden in the
+# source view stays behind as before, and the reply says how many. A reference
+# section's mark is named by the view it points at, not as "Views". NOT RUN.
+version: 5
 source: OFFICIAL
 risk: MODIFY
 
@@ -78,7 +82,8 @@ purpose: >
   the view, takes the copy back with both counts said; fewer after the second
   copy is named in `weakened`. Reference planes are counted as new ones in the
   project, because a view just copied does not show them. Only
-  what the source view SHOWS is copied: what is hidden in it is not. Revit
+  what the source view SHOWS is copied: what is hidden in it is not, and the
+  reply says how many were left. Revit
   opens a drafting view it copied (seen on Revit 2024). An error
   Revit raises when the change is kept takes the whole transfer back.
 
@@ -149,10 +154,11 @@ contract:
 proof-held: >
   the proof below is version 1's and is kept as the record. Version 2 never takes
   a linked model or a guess as the source, version 3 leaves no empty view
-  behind, and version 4 brings each view once. It is DRAFT until a drafting view
+  behind, version 4 brings each view once and version 5 says what was hidden and
+  left. It is DRAFT until a drafting view
   and a legend each arrive once with their contents, and one whose contents
   clash is refused with nothing left, in Revit - FRAGMENT-ISSUES rows 5b-2341
-  (issue #2121), 5b-2441 and 5b-2442 (D-30).
+  (issue #2121), 5b-2441, 5b-2442 and 5b-2532 (D-30).
 
 proof:
   date: '2026-09-14'

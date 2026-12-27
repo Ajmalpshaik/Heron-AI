@@ -25,6 +25,10 @@ those brings the view with it. A LEGEND arrives with its contents, so handing
 them over as well put each one there twice. The reply also gave the source's
 name for a view that got another one here.
 
+Row 5b-2532: what is HIDDEN in the source view stays behind, and nobody was told;
+a reference section's mark was named "Views"; and a name the file has not got was
+answered without the names it has.
+
 HOW, AND WHAT IT CANNOT SAY
 ---------------------------
 As tests/test_railing_all_or_nothing.py: the whole of each fragment.cs is
@@ -99,6 +103,9 @@ namespace HeronViews.Stand
         public Category Category;
         public ElementId OwnerViewId = ElementId.InvalidElementId;
         public ElementId ShownIn = ElementId.InvalidElementId;
+        public bool Hidden;
+        public string PointsAt;
+        public bool IsHidden(View view) { return Hidden; }
         public Element Copy() { return (Element)MemberwiseClone(); }
     }
     public class View : Element
@@ -107,6 +114,8 @@ namespace HeronViews.Stand
         public ViewType ViewType;
         public View Template;
         public int Filters;
+        public string OffCategory;
+        public bool GetCategoryHidden(ElementId category) { return OffCategory != null && category == new ElementId(1000L + OffCategory.Length); }
         public ICollection<ElementId> GetFilters() { return Enumerable.Range(1, Filters).Select(n => new ElementId((long)n)).ToList(); }
     }
     public class ViewSchedule : View { public bool IsTitleblockRevisionSchedule, IsInternalKeynoteSchedule; }
@@ -230,13 +239,29 @@ namespace HeronViews.Stand
     {
         private IEnumerable<Element> _from;
         public FilteredElementCollector(Document doc) { _from = doc.Model.Values.ToList(); }
-        public FilteredElementCollector(Document doc, ElementId view) { _from = doc.Model.Values.Where(e => e.ShownIn == view || e.Id == view).ToList(); }
+        // A look into a view does not give what is hidden in it.
+        public FilteredElementCollector(Document doc, ElementId view) { _from = doc.Model.Values.Where(e => (e.ShownIn == view && !e.Hidden && !Off(doc, view, e)) || e.Id == view).ToList(); }
+        private static bool Off(Document doc, ElementId view, Element one)
+        {
+            var it = doc.GetElement(view) as View;
+            return it != null && it.OffCategory != null && one.Category != null && one.Category.Name == it.OffCategory;
+        }
+        public FilteredElementCollector OwnedByView(ElementId view) { _from = _from.Where(e => e.OwnerViewId == view).ToList(); return this; }
         public FilteredElementCollector OfClass(Type type) { _from = _from.Where(type.IsInstanceOfType); return this; }
         public FilteredElementCollector WhereElementIsNotElementType() { return this; }
         public IEnumerator<Element> GetEnumerator() { return _from.GetEnumerator(); }
         IEnumerator IEnumerable.GetEnumerator() { return GetEnumerator(); }
     }
 
+    public static class ReferenceableViewUtils
+    {
+        public static ElementId GetReferencedViewId(Document doc, ElementId id)
+        {
+            var mark = doc.GetElement(id);
+            if (mark.PointsAt == null) throw new ArgumentException("not a reference view");
+            return doc.Model.Values.OfType<View>().First(v => v.Name == mark.PointsAt).Id;
+        }
+    }
     public class Transform { public static readonly Transform Identity = new Transform(); }
     public interface IDuplicateTypeNamesHandler { }
     public class KeepsTheseTypes : IDuplicateTypeNamesHandler { public override string ToString() { return "not asked"; } }
@@ -342,7 +367,16 @@ namespace HeronViews
             var marked = Sheetless(doc, new View(), "Marked", ViewType.DraftingView);
             doc.Helpers(marked);
             doc.Draw(marked, new CurveElement(), "Lines", true);
+            doc.Draw(marked, new Element { PointsAt = "Two Lines" }, "Views", true);
             doc.Draw(marked, new Element(), "Views", true);
+
+            var veiled = Sheetless(doc, new View(), "One Hidden", ViewType.DraftingView);
+            doc.Helpers(veiled);
+            doc.Draw(veiled, new CurveElement(), "Lines", true);
+            doc.Draw(veiled, new CurveElement { Hidden = true }, "Lines", true);
+            var off = Sheetless(doc, new View { OffCategory = "Text Notes" }, "Text Off", ViewType.DraftingView);
+            doc.Draw(off, new TextElement(), "Text Notes", true);
+            doc.Draw(off, new TextElement(), "Text Notes", true);
 
             var strange = Sheetless(doc, new View(), "Strange", ViewType.DraftingView);
             doc.Draw(strange, new CurveElement(), "Lines", true);
@@ -425,6 +459,8 @@ CASES = {
     "legends": case("legends"),
     "template": case("drafting", "With Template"),
     "marked": case("drafting", "Marked"),
+    "hidden": case("drafting", "One Hidden"),
+    "category off": case("drafting", "Text Off"),
     "strange": case("drafting", "Strange"),
     "again drafting": case("drafting", "Two Lines", first="yes"),
     "again schedules": case("schedules", "Level", first="yes"),
@@ -449,6 +485,11 @@ CASES = {
     "file part": case("", "Symbols", file="yes", trouble="part"),
     "file refused": case("", "Two Lines", file="yes", trouble="contents"),
     "file no rebuild": case("", "Two Lines", file="yes", trouble="no rebuild"),
+    "file hidden": case("", "One Hidden", file="yes"),
+    "file hidden into": case("", "One Hidden", file="yes", into="Target"),
+    "file all hidden into": case("", "Text Off", file="yes", into="Target"),
+    "file no such": case("", "No Such View", file="yes"),
+    "file one of two": case("", "No Such View; Two Lines", file="yes"),
     "file comma": case("", "Two Lines, Symbols", file="yes"),
     "file into": case("", "Two Lines", file="yes", into="Target"),
     "file into refused": case("", "Two Lines", file="yes", into="Target", trouble="contents"),
@@ -542,8 +583,25 @@ def main():
     check([v["name"] for v in said["template"]["views"] if not v["template"]] == ["With Template"]
           and ("With Template", ["Text Notes"]) in views("template") and "Detail Template" in found("template"),
           "a view that brings its template keeps its contents, is kept, and the template is named")
-    check(views("marked") == [("Marked", ["Lines"])] and "1 x Views" in found("marked"),
-          "a mark that points at another view stays behind and is named")
+    check(views("marked") == [("Marked", ["Lines"])] and "elevation mark that points at 'Two Lines'" in found("marked")
+          and "1 x section, callout or elevation mark of another view" in found("marked") and "x Views" not in found("marked"),
+          "a mark that points at another view stays behind and is named by that view, never as Views - %r" % found("marked"))
+    # Row 5b-2532.
+    check(views("hidden") == [("One Hidden", ["Lines"])] and "1 element(s) hidden in 'One Hidden'" in found("hidden")
+          and "1 of 1 drawn element(s) read back" in found("hidden"),
+          "a line hidden in the source view stays behind, and that is said - %r" % found("hidden"))
+    check("2 element(s) hidden in 'Text Off'" in found("category off") and "shows nothing in 'Office Standards' too" in found("category off"),
+          "so are two of a category switched off there - %r" % found("category off"))
+    check("hidden" not in found("lines") + found("legends") + found("empty"), "with nothing hidden, nothing is said of it")
+    check("1 element(s) hidden in 'One Hidden'" in found("file hidden") and "1 element(s) hidden in 'One Hidden'" in found("file hidden into"),
+          "from a file, as a view and as 2D elements: the same")
+    check("2 element(s) are hidden there" in (said["file all hidden into"]["refused"] or "") and said["file all hidden into"]["same"],
+          "2D elements of a view that shows nothing: refused, and that they are hidden is said")
+    check("The drafting views and legends of" in said["file no such"]["refused"] and "Two Lines" in said["file no such"]["refused"]
+          and "Level Schedule" not in said["file no such"]["refused"] and said["file no such"]["same"],
+          "a name the file has not got: the ones it has are named - %r" % said["file no such"]["refused"])
+    check("The drafting views and legends of" in found("file one of two") and said["file one of two"]["copied"] == ["Two Lines (2 of 2 element(s))"],
+          "one name found and one not: the found one is copied, and the names are given")
     check(said["strange"]["same"] and not said["strange"]["copied"] and "Lines" in " ".join(said["strange"]["clashed"] or [])
           and "1 more view(s)" in " ".join(said["strange"]["clashed"] or []),
           "a copy that still brings a second view is taken back, and says with what - %r" % said["strange"]["clashed"])

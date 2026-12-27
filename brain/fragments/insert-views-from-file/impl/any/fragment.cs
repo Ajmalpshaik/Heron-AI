@@ -26,6 +26,11 @@
 // its own now; a second view, contents twice, or contents Revit refuses, take
 // that view back and it is named - version 2 left it here empty.
 //
+// VERSION 4 (2026-12-28, row 5b-2532) - WHAT IS HIDDEN IN THE FILE'S VIEW IS
+// COUNTED AND SAID: it does not come along, and version 3 kept quiet about it. A
+// name the file has not got is answered with the names it has, and a reference
+// section's mark is named by the view it points at.
+//
 // INSERT 2D ELEMENTS FROM FILE. With `into`, what is drawn in the ONE view named
 // is copied view to view into that view here, at the same coordinates -
 // Revit's own command places them at the cursor; MOVE_ELEMENTS moves them on.
@@ -181,9 +186,16 @@ try
             else notFound.Add(name + " (no view of that name in the file"
                 + (name.Contains(",") ? "; between two names goes \";\", not a comma)" : ")"));
         }
+        // VERSION 4: what the file does have, so the next try can name it.
+        var has = byName.Keys.OrderBy(name => name, StringComparer.OrdinalIgnoreCase).ToList();
+        var theyAre = has.Count == 0 ? "\"" + source.Title + "\" has no drafting view and no legend."
+            : "The drafting views and legends of \"" + source.Title + "\" (" + has.Count + "): " +string.Join("; ", has.Take(10).ToArray())
+                + (has.Count > 10 ? "; and " + (has.Count - 10) + " more" : "") + ".";
         if (found.Count == 0)
             refused = "None of the " + wanted.Count + " view(s) named is a drafting view or legend in \"" + source.Title + "\". "
-                + "NOTHING WAS COPIED.";
+                + "NOTHING WAS COPIED. " + theyAre;
+        else if (notFound.Count > 0)
+            findings.Add(theyAre);
     }
 
     var options = new CopyPasteOptions();
@@ -219,39 +231,69 @@ try
     // Things drawn that may carry no category are taken by class. A reference
     // plane drawn there comes too, owned or not. The rest goes into `left`, by
     // category, so that nothing is dropped in silence.
+    Func<Element, View, bool> isDrawn = (element, v) =>
+    {
+        ElementId owner = null;
+        try { owner = element.OwnerViewId; } catch { }
+        Category category = null;
+        try { category = element.Category; } catch { }
+        bool helper = element is View || element is Viewport ||
+                      (category != null && helperKinds.Contains(category.Id));
+        bool owned = owner != null && owner == v.Id;
+        bool ownedByNone = owner == null || owner == ElementId.InvalidElementId;
+        bool drawnClass = element is CurveElement || element is TextElement || element is Dimension ||
+                          element is FilledRegion || element is Group || element is BaseArray ||
+                          element is ImportInstance || element is FamilyInstance || element is ReferencePlane;
+        return !helper && ((owned && (category != null || drawnClass)) ||
+                           (ownedByNone && element is ReferencePlane));
+    };
     Func<Document, View, IDictionary<string, int>, List<Element>> drawnIn = (d, v, left) =>
     {
         var found2D = new List<Element>();
         foreach (var element in new FilteredElementCollector(d, v.Id).WhereElementIsNotElementType())
         {
             if (element == null || element.Id == v.Id) continue;
+            if (isDrawn(element, v)) { found2D.Add(element); continue; }
 
-            ElementId owner = null;
-            try { owner = element.OwnerViewId; } catch { }
             Category category = null;
             try { category = element.Category; } catch { }
-
-            bool helper = element is View || element is Viewport ||
-                          (category != null && helperKinds.Contains(category.Id));
-            bool owned = owner != null && owner == v.Id;
-            bool ownedByNone = owner == null || owner == ElementId.InvalidElementId;
-            bool drawnClass = element is CurveElement || element is TextElement || element is Dimension ||
-                              element is FilledRegion || element is Group || element is BaseArray ||
-                              element is ImportInstance || element is FamilyInstance || element is ReferencePlane;
-
-            if (!helper && ((owned && (category != null || drawnClass)) ||
-                            (ownedByNone && element is ReferencePlane)))
-            {
-                found2D.Add(element);
-                continue;
-            }
-
             string what = category != null ? category.Name : element.GetType().Name + " with no category";
+            // A REFERENCE SECTION'S MARK has the category "Views", which says
+            // nothing to a modeller: the view it points at does.
+            if (element is View || (category != null && (category.Id == new ElementId(BuiltInCategory.OST_Viewers) ||
+                                                         category.Id == new ElementId(BuiltInCategory.OST_Views))))
+            {
+                what = "section, callout or elevation mark of another view";
+                try
+                {
+                    var pointsAt = d.GetElement(ReferenceableViewUtils.GetReferencedViewId(d, element.Id)) as View;
+                    if (pointsAt != null) what = "section, callout or elevation mark that points at '" + pointsAt.Name + "'";
+                }
+                catch { }
+            }
             int soFar;
             left.TryGetValue(what, out soFar);
             left[what] = soFar + 1;
         }
         return found2D;
+    };
+
+    // WHAT IS DRAWN IN A VIEW AND HIDDEN THERE - Hide in View, by element or by
+    // category. A look into the view does not give it, so it is never copied
+    // with the rest, and on Revit 2024 nothing said so. What a view
+    // filter hides is not counted.
+    Func<Document, View, int> hiddenIn = (d, v) =>
+    {
+        int number = 0;
+        foreach (var element in new FilteredElementCollector(d).OwnedByView(v.Id).WhereElementIsNotElementType())
+        {
+            if (element == null || element.Id == v.Id || !isDrawn(element, v)) continue;
+            bool hidden = false;
+            try { hidden = element.IsHidden(v); } catch { }
+            try { hidden = hidden || (element.Category != null && v.GetCategoryHidden(element.Category.Id)); } catch { }
+            if (hidden) number++;
+        }
+        return number;
     };
 
     // By category, WITHOUT the reference planes: a view just copied does not
@@ -278,6 +320,7 @@ try
     int drawnHere = 0;
     var leftOut = new Dictionary<string, int>();
     var alongside = new List<string>();
+    int hiddenLeft = 0;
 
     // WHAT IS DRAWN IN `there`, INTO `here`. Returns null when it is all right,
     // or why the copy has to be taken back - the caller's SubTransaction does
@@ -292,6 +335,7 @@ try
         drawnThere = 0;
         drawnHere = 0;
         alongside.Clear();
+        hiddenLeft = 0;
 
         var leftOfThis = new Dictionary<string, int>();
         List<Element> contents;
@@ -355,10 +399,16 @@ try
                    counted(kindsThere) + " and " + planesThere + " reference plane(s)";
 
         foreach (var pair in leftOfThis) leftOut[pair.Key] = many(leftOut, pair.Key) + pair.Value;
+        // A legend can bring what is hidden in it, so what came is taken off.
+        hiddenLeft = hiddenIn(source, there);
+        if (hiddenLeft > 0 && isNew) hiddenLeft = Math.Max(0, hiddenLeft - hiddenIn(doc, here));
         return null;
     };
     Func<string> leftBehind = () =>
         "Not copied, because Revit keeps them for the view itself or they point at another view: " + counted(leftOut) + ".";
+    Func<string, string> hiddenBehind = name =>
+        hiddenLeft + " element(s) hidden in '" + name + "' in '" + source.Title + "' were NOT copied (Hide in View). To bring " +
+        "them, unhide them there and copy the view again.";
     // ---- SAME IN BOTH CARDS: end
 
     if (refused.Length == 0 && targetView != null)
@@ -366,7 +416,12 @@ try
         // ---- Insert 2D Elements from File ----
         var view = found[0];
         if (drawnIn(source, view, new Dictionary<string, int>()).Count == 0)
-            refused = "\"" + view.Name + "\" in \"" + source.Title + "\" has nothing drawn in it. NOTHING WAS COPIED.";
+        {
+            var hiddenThere = hiddenIn(source, view);
+            refused = "\"" + view.Name + "\" in \"" + source.Title + "\" has nothing drawn in it"
+                + (hiddenThere > 0 ? " that shows - " + hiddenThere + " element(s) are hidden there (Hide in View)" : "")
+                + ". NOTHING WAS COPIED.";
+        }
         else
         {
             var moving = new SubTransaction(doc);
@@ -383,6 +438,7 @@ try
             {
                 moving.Commit();
                 elementsCopied += drawnHere;
+                if (hiddenLeft > 0) findings.Add(hiddenBehind(view.Name));
                 copied.Add(targetView.Name + " (" + drawnHere + " of " + drawnThere + " element(s) from \"" + view.Name + "\")");
                 if (drawnHere < drawnThere)
                     findings.Add("\"" + targetView.Name + "\" gained " + drawnHere + " element(s) for the " + drawnThere
@@ -448,6 +504,7 @@ try
             settle();
             newViews.Add(landed.Id);
             elementsCopied += drawnHere;
+            if (hiddenLeft > 0) findings.Add(hiddenBehind(name));
             copied.Add(nameHere + " (" + drawnHere + " of " + drawnThere + " element(s))");
             if (nameHere != name)
                 findings.Add("'" + name + "' is called '" + nameHere + "' here"
