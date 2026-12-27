@@ -36,7 +36,9 @@ capability: PLACE_FLOW_ARROWS
 # the ducts of a whole building laid the arrows of every level in the one plan. A
 # run the view does not show is left out and named in `notShown` (new); none
 # shown is refused. Two runs one above the other share one arrow, and the places
-# that hold more than one are counted as places. NOT RUN in Revit.
+# that hold more than one are counted as places. Run on Revit 2024 the same day
+# (Group UO, UO7); not a proof. A section and the arrow of version 4's rule
+# checked against the system: NOT RUN.
 version: 7
 source: OFFICIAL
 risk: MODIFY
@@ -65,7 +67,9 @@ purpose: >
 
   **THE ARROWS ARE ANNOTATION AND LIVE IN ONE VIEW.** They do not appear in any
   other view, which is correct and is what somebody notices as absence. Place
-  them per view being issued.
+  them per view being issued. Only a run that view shows takes one - and shown is
+  Revit's word: in an elevation it lists a duct that stands behind a wall too, so
+  an arrow can lie where the reader sees no duct. Look at an elevation after.
 
   **THE SYMBOL MUST ALREADY BE IN THE PROJECT AND MUST BE ACTIVATED.** This
   loads nothing - the arrow family is a drawing-office standard, not something
