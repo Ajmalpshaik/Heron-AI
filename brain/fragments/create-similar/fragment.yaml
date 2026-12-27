@@ -1,0 +1,135 @@
+heron-agent: HERON-REVIT-ELE-010
+heron-step: 17
+heron-status: DRAFT
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-ELE-186
+semantic-identity: "create similar - make another element like the selected one, with its type and its settings, at the place given"
+kind: action
+domain: revit.elements
+capability: CREATE_SIMILAR
+version: 1
+source: OFFICIAL
+risk: MODIFY
+
+# WHY IT EXISTS - issue #2230, 2026-12-27. "create similar to this door" reached
+# REPORT_DOOR_ROOM_LINKS, a read.
+#
+# THE NEAREST CARDS, AND WHY THIS IS ITS OWN:
+#   COPY_ELEMENTS           (PROVEN) copies by a DISTANCE or onto levels, a whole
+#                           set at once, and has nine inputs already. A place is
+#                           not a distance, a door cannot change its wall by a
+#                           copy, and a copied wall brings its doors with it -
+#                           each the opposite of what is wanted here.
+#   PLACE_HOSTED_FAMILY     (DRAFT) puts a door of a NAMED type in a wall, with a
+#                           room, a hinge side and a sill given for each. It reads
+#                           no original, so no setting travels.
+#   PLACE_FAMILY_INSTANCES  (PROVEN) a NAMED type on a named level, points only.
+#   CREATE_WALL, CREATE_MEP_RUNS  a NAMED type, height, level or size each time.
+# One picked element that says all of it is the job, whatever its kind is.
+#
+# WHY NOT REVIT'S OWN COMMAND. UIDocument.PromptForFamilyInstancePlacement, which
+# the issue names, waits for the modeller to click and cannot run inside the one
+# change Heron opens; it gives the type only, and only for families. So the place
+# is typed, or clicked first with PICK_ON_SCREEN.
+
+purpose: >
+  Revit's Create Similar, at a place that is typed. Select ONE element; each new one
+  has its type and its instance settings, on its level, at its height.
+
+  A family standing on its own, one on a face or in a floor, a ceiling or a roof -
+  on the same host only; a door or a window, in whichever wall is at the place; a
+  wall, a duct, a pipe, a cable tray, a conduit, a beam or a brace. A run starts at
+  the place with the same length and direction, or is drawn between a new start and
+  a new end.
+
+  Each new one is read back - type, place, host and every setting - and one that
+  did not come out right is taken back alone, with its reason. But an error Revit
+  shows when the job is kept takes them all back, and so does a rebuild that fails.
+
+  Not copied, and said when it matters: connections to a run, insulation, a wall's
+  attached top or base, a wall's doors and windows, tags, group membership. The Mark
+  is left as Revit gives it. Not tested in Revit.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    # The ONE element the new ones are to be like. None or two is refused.
+    - name: elements
+      type: IList<Element>
+    # Where each new one goes, "x,y" in MILLIMETRES from the project's internal
+    # origin, a semicolon between two places: "12000,5000; 14000,5000". A family's
+    # insertion point; the start of a wall, a duct or a beam. The height is always
+    # the original's: another one typed as a third number is refused.
+    - name: at
+      type: string
+      source: request
+      optional: true
+      absent: none
+    # Instead of `at`, for a straight level wall, duct, pipe, tray, conduit or beam:
+    # a new start and end, "0,0; 6000,0" in MILLIMETRES, a | between two runs.
+    - name: runs
+      type: string
+      source: request
+      optional: true
+      absent: none
+  provides:
+    - name: created
+      # The new elements, each read back.
+      role: result
+      type: IList<ElementId>
+    - name: eachNew
+      # One line a new element: its id, place, how far from the original, the wall it
+      # is in, how many settings read the same and which do not. A STRING, because a
+      # reply cuts a list to three items.
+      role: accounting
+      type: string
+    - name: leftOut
+      # Each place nothing was made at, and why.
+      role: refusal
+      type: string
+    - name: refused
+      # Why nothing was made at all. Empty when it ran.
+      role: refusal
+      type: string
+    - name: findings
+      type: IList<string>
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release, looked up in RevitAPI.xml of 2020, 2024,
+  2026 and 2027 and compiled on 2020 to 2027: `ElementTransformUtils.CopyElement`,
+  `Creation.Document.NewFamilyInstance(XYZ, FamilySymbol, Element, Level,
+  StructuralType)`, `LocationCurve.Curve` and `ElementsAtJoin`,
+  `HostObject.FindInserts`, `FamilyInstance.HostFace`, `flipHand` and `flipFacing`,
+  `HostObjectUtils.GetTopFaces` and `GetBottomFaces`, `Face.Project`,
+  `InsulationLiningBase.GetInsulationIds`. No ElementId is built from a number.
+  REVIT'S OWN BEHAVIOUR IS NOT MEASURED: that a copy of a family on a face keeps
+  that face, that a copied wall brings its doors (seen by COPY_ELEMENTS) and lets
+  them be deleted, that a new door takes each setting. Each is read back.
+
+# ROUTING
+#
+#   "create similar to this door"              -> here
+#   "add another wall the same as this one
+#    from here to there"                       -> here, `runs`
+#   "put another door of this type in that
+#    wall"                                     -> PLACE_HOSTED_FAMILY - a type is
+#                                                 named, no settings asked
+#   "copy these 3 metres over"                 -> COPY_ELEMENTS
+#   "make another type like this one"          -> DUPLICATE_TYPE
+#   "select all like this one"                 -> a selection, nothing is made
+
+utterances:
+  - create similar to this door
+  - create a similar one here
+  - make one more like the selected one
+  - place another one just like this at a point
+  - add another wall the same as this one between two points
+  - draw another duct like the selected duct
+  - another one with the same settings as this one
