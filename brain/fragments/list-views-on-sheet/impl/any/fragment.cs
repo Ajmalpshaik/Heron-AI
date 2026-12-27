@@ -131,7 +131,7 @@ if (wantedNumber.Length == 0)
 {
     sheetProblem = "no sheet number was given";
     findings.Add("No sheet number was given, so no sheet was read. Name the sheet by its number "
-        + "- for example M-101 - or say all for every sheet. LIST_SHEETS lists every sheet's number.");
+        + "- for example M-101 - or say all for every sheet. FIND_SHEETS lists every sheet's number.");
 }
 else
 {
@@ -167,8 +167,8 @@ else
         findings.Add(everySheet
             ? doc.Title + " has no sheets, so nothing was read."
             : "There is no sheet numbered '" + wantedNumber + "' in " + doc.Title
-              + ", so nothing was read. LIST_SHEETS lists every sheet's number; FIND_SHEETS "
-              + "finds one by part of its number or its name.");
+              + ", so nothing was read. FIND_SHEETS lists every sheet's number, or finds "
+              + "one by part of its number or its name.");
     }
     else if (readable.Count == 0)
     {
