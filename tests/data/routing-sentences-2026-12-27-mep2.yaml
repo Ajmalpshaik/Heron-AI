@@ -1,0 +1,112 @@
+# ROUTING SENTENCES FROZEN 2026-12-27, BEFORE A CARD'S WORDS WERE WRITTEN -
+# session MEP2: pipe and duct sizes, a value by element id, the shared parameter
+# file, the default type, pipe fluids and fabrication services. Issues #2330,
+# #1995, #2192, #2163, #2223, #2224 and #2226.
+#
+# The first group of each job wants its tool; a "neighbours" group holds the
+# jobs of the tools beside it, which must NOT move. Four tools here do not exist
+# on main bcf575c5: a miss for them there is the gap itself, not the search's.
+#
+# Read by tools/score-routing.py --sentences. Never reworded to buy back a rank.
+groups:
+  - group: set mep size
+    expect: want SET_MEP_SIZE
+    sentences:
+      - change these ducts to 400 by 250
+      - make the pipe 100 diameter
+      - change the pipe size to 50
+      - resize this pipe to 65 mm
+      - set the diameter of these pipes to 40
+  - group: set by id
+    expect: want SET_PARAMETER_VALUES_BY_ID
+    sentences:
+      - set the Mark of element 123456 to P-12
+      - set Comments to Checked on element id 123456
+      - give each of these element ids its own value
+      - write these parameter values back by element id
+      - change the Function of this wall type to Interior by its id
+  - group: neighbours of set by id
+    expect: want WRITE_ELEMENT_PARAMETERS
+    sentences:
+      - set the comments of the selected pipes to checked
+      - set the Structural Usage of these walls to Bearing
+  - group: shared parameter file set
+    expect: want SET_SHARED_PARAMETER_FILE
+    sentences:
+      - set the shared parameter file path
+      - change which shared parameter file revit uses
+      - point revit at another shared parameter file
+      - use this shared parameter file from now on
+      - switch the shared parameters file to the office one
+  - group: shared parameter file read
+    expect: want REPORT_SHARED_PARAMETER_FILE
+    sentences:
+      - which shared parameter file is revit using
+      - what is in the shared parameter file
+      - show me the shared parameter file path
+      - list the shared parameters in the file
+  - group: shared parameter neighbours
+    expect: want ADD_PROJECT_PARAMETER
+    sentences:
+      - add a project parameter from the shared parameter file
+      - add a shared parameter to the ducts category
+  - group: default type
+    expect: want SET_DEFAULT_TYPE
+    sentences:
+      - set the default duct type
+      - make this the default pipe type
+      - change the default wall type
+      - set the default type for doors
+      - which duct type should revit start with, make it the round one
+  - group: default type neighbours
+    sentences:
+      - {say: change the type of these ducts, expect: want CHANGE_ELEMENT_TYPE}
+      - {say: set the default view template for new views, expect: want SET_DEFAULT_VIEW_TEMPLATE}
+      - {say: draw ducts over the cad lines, expect: want DRAW_MEP_FROM_CAD}
+      - {say: which duct types are in the model, expect: not-a-write}
+  - group: pipe fluid
+    expect: want CREATE_PIPE_FLUID
+    sentences:
+      - add propylene glycol as a new pipe fluid
+      - add a new fluid to the pipe settings
+      - create a fluid type with its temperatures viscosity and density
+      - make a new pipe fluid called glycol 30 percent
+      - add a temperature to a pipe fluid
+  - group: pipe fluid neighbours
+    sentences:
+      - {say: draw a pipe from here to there, expect: want CREATE_MEP_RUNS}
+      - {say: create a new pipe segment, expect: want CREATE_PIPE_SEGMENT}
+      - {say: add a size to the pipe segment, expect: want EDIT_MEP_SIZES}
+      - {say: which fluid does this pipe system use, expect: not-a-write}
+  - group: fabrication services
+    expect: want LOAD_FABRICATION_SERVICES
+    sentences:
+      - load a fabrication service into the project
+      - load the high pressure duct fabrication service
+      - unload the fabrication services nobody uses
+      - add more fabrication services from the configuration
+  - group: fabrication neighbours
+    sentences:
+      - {say: which fabrication configuration and services are loaded, expect: want REPORT_FABRICATION_SETUP}
+      - {say: list the fabrication services and their buttons, expect: want REPORT_FABRICATION_SETUP}
+      - {say: convert these ducts to fabrication parts using the Low Pressure service, expect: want CONVERT_TO_FABRICATION}
+      - {say: change these fabrication parts to the High Pressure service, expect: want CHANGE_FABRICATION_SERVICE_SIZE}
+      - {say: add a fabrication elbow from the Copper Plumbing service, expect: want PLACE_FABRICATION_PART}
+  # Written AFTER the cards, on the same day, to try them: not used to choose
+  # a word but for the two fabrication questions, which the new card had taken.
+  # The last two reach SET_DEFAULT_TYPE: no tool reads a default type yet.
+  - group: tried after
+    sentences:
+      - {say: "make Revit load its shared parameters from a different file", expect: "want SET_SHARED_PARAMETER_FILE"}
+      - {say: "switch to the client's shared parameter file", expect: "want SET_SHARED_PARAMETER_FILE"}
+      - {say: "load these two fabrication services", expect: "want LOAD_FABRICATION_SERVICES"}
+      - {say: "take this fabrication service out of the project", expect: "want LOAD_FABRICATION_SERVICES"}
+      - {say: "which shared parameters are in the file Revit uses", expect: "want REPORT_SHARED_PARAMETER_FILE"}
+      - {say: "where is the shared parameter file", expect: "want REPORT_SHARED_PARAMETER_FILE"}
+      - {say: "which services does the fabrication configuration have", expect: "want REPORT_FABRICATION_SETUP"}
+      - {say: "what fluids does the project have", expect: "not-a-write"}
+      - {say: "which fabrication services are not used", expect: "not-a-write"}
+      - {say: "make oval ducts the default for new ducts", expect: "want SET_DEFAULT_TYPE"}
+      - {say: "set the default text type to 2.5 mm Arial", expect: "want SET_DEFAULT_TYPE"}
+      - {say: "what is the default duct type", expect: "not-a-write"}
+      - {say: "which wall type does Revit start with", expect: "not-a-write"}

@@ -578,3 +578,7 @@ utterances:
   - what is in my shared parameter file
   - is Duct_Accessory_Width in the shared parameter file
   - check the shared parameter GUIDs against this family
+  # ADDED 2026-12-27, issue #2163 - SET_SHARED_PARAMETER_FILE, a write, shares
+  # these words, and a question about the file is a read's to answer (D-86).
+  - what is in the shared parameter file
+  - what is the shared parameter file path
