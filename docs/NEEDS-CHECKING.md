@@ -2115,6 +2115,14 @@ Step 6 is finished, and not before. At that point:
 
 **Its own file:** [`needs-checking/group-uk.md`](needs-checking/group-uk.md)
 
+## Group UL - drafting views and legends copied from another project or a file, once and whole - PARTLY RUN ON REVIT 2024 (2026-12-27)
+
+**Its own file:** [`needs-checking/group-ul.md`](needs-checking/group-ul.md)
+
+## Group UM - answers that did not say what happened, and a material swap that lost the core, repaired on 2026-12-27 - PARTLY RUN ON REVIT 2024 (2026-12-27)
+
+**Its own file:** [`needs-checking/group-um.md`](needs-checking/group-um.md)
+
 ## Group US - lined ducts, two reads that stop in time, and a room that is not enclosed, repaired on 2026-12-27 - BUILT, NOT RUN
 
 **Its own file:** [`needs-checking/group-us.md`](needs-checking/group-us.md)

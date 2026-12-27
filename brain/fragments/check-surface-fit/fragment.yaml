@@ -17,7 +17,16 @@ capability: CHECK_SURFACE_FIT
 # card never did. Now the nearest hit that is not the element, nor a family
 # nested in it, is the one judged. Found reading the code, NOT RUN in Revit;
 # the proof kept below is version 2's (D-30).
-version: 3
+#
+# VERSION 4 (2026-12-27, row 5b-2446) - FLAT IS NOT NEAR. On Revit 2024 three
+# units buried in a slab read "3 sit flat": a ray that starts inside a solid does
+# not meet it, so all five went on to the ground below. The answer now says what
+# each unit is against and how far its own underside is from it - the flat ones
+# counted as touching or standing off, the farthest named - and a unit whose
+# middle is inside another element of this model is named INSIDE, not flat and not
+# safe to move. A link is not looked in for that, and the answer says so. Not
+# tested in Revit.
+version: 4
 source: OFFICIAL
 risk: READ
 
@@ -108,12 +117,19 @@ contract:
       optional: true
   provides:
     - name: findings
+      # The summary first, then one line for each unit that is not clean. VERSION
+      # 4: the summary says how many of the clean ones touch what they are
+      # against, how many stand off it, and names the farthest; every line says
+      # what the unit is against and how far.
       type: IList<string>
     - name: unsafeToMove
+      # VERSION 4: a unit whose middle is INSIDE another element is one of them.
       role: result
       type: IList<ElementId>
     - name: clean
-      # How many sat flat with nothing wrong. The evidence it looked - a clean
+      # How many sat flat with nothing wrong - square to an even surface, which
+      # says nothing of how far off it is (version 4 says that in `findings`).
+      # The evidence it looked - a clean
       # run over five thousand elements should print a summary line and
       # nothing else (D-52).
       role: accounting

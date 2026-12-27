@@ -9,7 +9,17 @@ positive:
       copper or PEX pipe type, whose segment lists other sizes, is the same
       check with a size of its own
   - given: the same pipe asked for 40 a second time
-    expect: sized = 1 and a finding that 1 of the runs was already that size
+    expect: >
+      sized = 0, a finding that 1 of the runs was already that size, and the
+      outcome reads NOTHING CHANGED - version 4 (row 5b-2457). Version 3 counted
+      it in sized and read KEPT
+
+  # VERSION 4, 2026-12-27, row 5b-2456. The conduit run on Revit 2024 (Group UM, UM1); the tray NOT RUN.
+  - given: an RMC conduit at 21 mm, diameter 41, a trade size its standard lists; then a cable tray, width 310
+    expect: >
+      the conduit sized = 1 at 41 mm, Outside Diameter in Properties following it.
+      The tray is set to 310 though Cable Tray Settings may not list it: Revit's
+      tray list is one for the whole project, so it is not a refusal
 
   # VERSION 3, 2026-12-27, row 5b-2409. NOT RUN.
   - given: >
@@ -44,6 +54,13 @@ positive:
       one size
 
 negative:
+  # VERSION 4, 2026-12-27, row 5b-2456. Run on Revit 2024 (UM1). Version 3 answered sized = 1.
+  - given: a conduit of type "Rigid Metal Conduit (RMC)" at 21 mm, diameter 40, no trade size of its standard
+    expect: >
+      sized = 0, the conduit in `refused`, still 21 mm in Properties, and one
+      finding naming 40 mm, the conduit standard and the nearest sizes it lists.
+      A conduit version 3 left at 40 is refused the same way when 40 is asked again
+
   # VERSION 3, 2026-12-27, row 5b-2409. NOT RUN. Version 2 answers this one with
   # sized = 1 and no finding, and leaves a pipe with no wall thickness.
   - given: a 25.4 mm copper pipe, diameter 47, which its segment does not list

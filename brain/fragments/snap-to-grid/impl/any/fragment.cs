@@ -18,6 +18,12 @@
 // THE MOVE IS VERIFIED, for the same reason the plain move fragment is: Revit
 // returns normally and moves nothing for a member of a group. Here the check is
 // cheap - these are point-based elements, so the position is one read.
+//
+// READ AFTER A REGENERATION, AGAINST THE CENTRE (version 3, 2026-12-27, row
+// 5b-2453). Version 2 read the point before the model was regenerated and asked
+// only whether it had moved at all, so one that went part of the way counted as
+// snapped. Now it is on its centre, within 1 mm, or in `blocked`. When not one of
+// them moved, the step is rolled back and nothing is kept.
 
 // MILLIMETRES IN, FEET INSIDE (D-71). Every length a caller types is
 // millimetres. The add-in converts an XYZ at the boundary and cannot convert a
@@ -40,6 +46,8 @@ var tolerance = 1.0 / 304.8;   // one millimetre, in feet
 // says so in `problem`; version 1 changed nothing and gave no reason.
 if (spacingX > tolerance && spacingY > tolerance)
 {
+    // Where each one is to go, worked out before anything moves.
+    var plan = new List<Tuple<Element, XYZ, XYZ>>();
     foreach (var element in elements)
     {
         var placed = element.Location as LocationPoint;
@@ -70,11 +78,29 @@ if (spacingX > tolerance && spacingY > tolerance)
             continue;
         }
 
-        ElementTransformUtils.MoveElement(doc, element.Id, shift);
+        plan.Add(Tuple.Create((Element)element, at, at.Add(shift)));
+    }
 
-        var now = element.Location as LocationPoint;
-        if (now == null || now.Point.DistanceTo(at) < tolerance) blocked.Add(element.Id);
-        else snapped++;
+    if (plan.Count > 0)
+    {
+        using (var attempt = new SubTransaction(doc))
+        {
+            attempt.Start();
+            foreach (var step in plan)
+                ElementTransformUtils.MoveElement(doc, step.Item1.Id, step.Item3 - step.Item2);
+            doc.Regenerate();
+
+            var shiftedAny = false;
+            foreach (var step in plan)
+            {
+                var now = step.Item1.Location as LocationPoint;
+                if (now == null || now.Point.DistanceTo(step.Item2) > 1e-6) shiftedAny = true;
+                if (now == null || now.Point.DistanceTo(step.Item3) > tolerance) blocked.Add(step.Item1.Id);
+                else snapped++;
+            }
+            if (shiftedAny) attempt.Commit();
+            else attempt.RollBack();
+        }
     }
 }
 else

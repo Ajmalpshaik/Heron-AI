@@ -62,6 +62,15 @@ positive:
       (no category) Element 3."; refused and refusedWhy empty
 
 negative:
+  # VERSION 10 (2026-12-27, row 5b-2455). The stop run on Revit 2024, dry (Group UM, UM10). Version 9 wrote
+  # every id: 28,748 characters for 2,102 diffusers.
+  - given: >
+      VERSION 10. Several hundred elements that take others with them, and an
+      expectedCount that is too low
+    expect: >
+      the stop, nothing deleted, the count and the categories as before, then
+      twenty ids and "and N more". Asked again with the count it gives, all go
+
   - given: 1 wall carrying 3 doors and 2 windows
     expect: >
       deleted holds SIX ids and alsoWent is 5, not "deleted 1". This is the case
