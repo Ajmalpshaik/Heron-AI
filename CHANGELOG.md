@@ -75,6 +75,7 @@ Each tool named here is DRAFT and says so when it runs. The checks owed are [Gro
   are as they were (#2394).
 - **One wall copied round a point can close into a square or a ring of joined walls** (`COPY_ELEMENTS`). Each copy is now turned before it is brought
   to its place, also when a copy onto levels is turned (#2483).
+- The summary of a long method says how many of its tools are not PROVEN and names three. Each stage still prints the status of every tool it uses (#2053).
 - **A view copied from another project says how many elements were hidden in it and stayed behind**, and a view name the file has not
   got is answered with the names it has (#2455).
 
