@@ -123,7 +123,7 @@ Heron starts with Changes, Admin and Publish **off**, so it only reads. When you
 Admin, Publish and Ask to Delete then come back as you left them - one set for every Revit on this PC - when you press
 **Heron** on the ribbon to connect. Press it before you ask a chat for anything: once a chat has worked in that Revit,
 nothing comes back there and you set them again in Settings. To start with all of them on the safe side, leave them
-there before you close Revit ([D-254](../decisions/D-254.md), Proposed; not yet run in Revit).
+there before you close Revit ([D-254](../decisions/D-254.md); not yet run in Revit).
 
 Every change is **one entry in Revit's Undo list** - Ctrl+Z takes the whole of it back.
 Revit may not bring back a deleted view, type or family; Heron says so in that reply. Heron never

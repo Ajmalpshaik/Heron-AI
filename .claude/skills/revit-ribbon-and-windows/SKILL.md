@@ -233,7 +233,7 @@ safety box off is safe ON: it asks on the way off, never on the way on, and is h
 in `heron.config`.
 
 **And every switch starts on its safe side, with one way back,
-[D-253](../../../docs/decisions/D-253.md) and [D-254](../../../docs/decisions/D-254.md) (both Proposed):** Heron
+[D-253](../../../docs/decisions/D-253.md) (Proposed) and [D-254](../../../docs/decisions/D-254.md) (accepted):** Heron
 keeps Changes, Admin, Publish and Ask to Delete as the modeller leaves them, and brings them back only at his own
 press of the Heron button on the ribbon, and only in a Revit where no chat has had anything run. They are kept in
 one file sealed by Windows for him, written by his own press in Settings and nothing else. Never write
