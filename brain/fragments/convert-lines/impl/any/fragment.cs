@@ -62,7 +62,14 @@ if (refused.Length == 0)
     var seen = new HashSet<ElementId>();
     foreach (var element in elements)
     {
-        if (element == null || !seen.Add(element.Id)) continue;
+        if (element == null) continue;
+        // Its id is of ITS model: here it would name some other element.
+        if (element.Document == null || !element.Document.Equals(doc))
+        {
+            leftOut.Add("an element is inside a linked model");
+            continue;
+        }
+        if (!seen.Add(element.Id)) continue;
         var line = element as CurveElement;
         var label = "id " + element.Id;
         if (line == null) { leftOut.Add(label + " is not a line"); continue; }
