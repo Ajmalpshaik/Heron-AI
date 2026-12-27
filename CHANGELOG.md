@@ -21,7 +21,7 @@ DRAFT again until it is proved again; it still runs in a chat, saying DRAFT
 ([D-249](docs/decisions/D-249.md)). What was found and not repaired is in rows 5b-2328 to 5b-2352, each with
 its issue.
 
-### What was not done is told as not done, 28 December 2026 (not run in Revit)
+### What was not done is told as not done, 28 December 2026 (partly run on Revit 2024)
 
 The checks owed are [Group UU](docs/needs-checking/group-uu.md).
 
@@ -37,6 +37,7 @@ The checks owed are [Group UU](docs/needs-checking/group-uu.md).
 - The sprinkler layout read takes a Space's element id, as Revit shows it (#2463).
 - **One family formula set alone works out again what uses it**, in every type, and names it, as a list of formulas did already (#2465).
 - **A floor or ceiling given a new outline no longer reports Revit's own sketch dimensions as lost** (#2467).
+- **Hiding a schedule column that is hidden already** is told as that, and reads *NOTHING CHANGED*, not *KEPT* (#2468).
 
 ### A heat map that runs, and an earlier tool's answer used as asked, 27 December 2026 (partly run on Revit 2024)
 

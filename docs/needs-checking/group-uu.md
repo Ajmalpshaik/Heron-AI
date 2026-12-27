@@ -7,12 +7,12 @@
 > exactly as it was seen there. Written by
 > [`tools/split-needs-checking.py`](../../tools/split-needs-checking.py).
 
-## Group UU - what was not done is told as not done, with the real reason, repaired on 2026-12-28 - NOT RUN
+## Group UU - what was not done is told as not done, with the real reason, repaired on 2026-12-28 - PARTLY RUN ON REVIT 2024 (2026-12-28)
 
 **Tracked as GitHub issue [#2469](https://github.com/Ajmalpshaik/Heron-AI/issues/2469) since 2026-12-28** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
-**Why:** each of these was seen in Revit 2024 on 2026-12-28 and repaired the same day with no Revit. **Nothing here has run, and
-nothing here is a proof.**
+**Why:** each of these was seen in Revit 2024 on 2026-12-28 and repaired the same day by a session
+with no Revit. What ran since is at the end. **Nothing here is a proof.**
 
 **Where:** a copy of one of Revit's own samples, or a new scratch model; **never a real job model.** Revit 2024 first.
 
@@ -31,7 +31,7 @@ nothing here is a proof.**
 | **UU7** | One schedule: `revit_change` `SET_SCHEDULE_FILTERS`, `filterFieldName=[a column it has not got]`, `filterValue=X`, `matchType=equals` | **Must refuse:** REFUSED, and every filter it had still there |
 | **UU8** | `revit_change` `CREATE_PIPE_SEGMENT`, `segmentName=[a segment the project has]`, `materialName=[its material]`, `copyFrom=[the same segment]`, `nominalEqualsOd=false`, `replaceSizes=false` | **Must refuse:** REFUSED, *already* in `problem`, and no second segment |
 | **UU9** | One pipe type selected: `revit_change` `SET_ROUTING_PREFERENCE`, `group=Elbows`, `partName=[an elbow the project has]`, with no `ruleIndex`; then with the index and the part the rule already has | **Must refuse** the first: REFUSED, asking for the `ruleIndex`. The second is NOTHING CHANGED |
-| **UU10** | `revit_change` `PLACE_HOSTED_FAMILY`, `symbol=[a door type]`, `level=[a level]`, `points=[a point far from any wall]`, `toRoomAt=`, `hingeAt=`, `sillHeight=` and `rotation=` all empty; then a point on a wall with `rotation=abc`; then with it empty, and Undo | **Must refuse** the first two: REFUSED, each with its own reason. The last is KEPT, one door |
+| **UU10** | `revit_change` `PLACE_HOSTED_FAMILY`, `symbol=[a door type]`, `level=[a level]`, `points=[a point far from any wall]`, `toRoomAt=[a point beside it]`, `hingeAt=[another point beside it]`, `sillHeight=` and `rotation=` empty; the add-in refuses an EMPTY list of points, so both have to be given. Then a point on a wall with `rotation=abc`; then with it empty, and Undo | **Must refuse** the first two: REFUSED, each with its own reason. The last is KEPT, one door |
 | **UU11** | One floor selected: `revit_change` `DISALLOW_JOIN`, `whichEnd=both`, `allowJoin=false`; then the floor and one wall, and Undo | **Must refuse** the first: REFUSED, *neither a wall nor structural framing*. The second is KEPT with `changed` 1 and the floor in `unsupported` |
 | | *SET_ELEMENT_PHASE version 3* ([row 5b-2572](../fragment-issues/row-5b-2572.md)) | |
 | **UU12** | One wall tag selected: `revit_change` `SET_ELEMENT_PHASE`, `phaseId=[a phase]`, `whichPhase=created`; then the tag and its wall, the wall on another phase, and Undo | **Must refuse** the first: REFUSED, *this kind has no phase of its own*, by category. The second is KEPT with the wall alone in `changed` |
@@ -52,6 +52,42 @@ nothing here is a proof.**
 | | *EDIT_FLOOR_BOUNDARY version 3* ([row 5b-2576](../fragment-issues/row-5b-2576.md)) | |
 | **UU23** | Revit 2022 or later. A floor drawn as a circle, selected: `revit_change` `EDIT_FLOOR_BOUNDARY`, `outline=[a square about as large]`, `holes=` empty; Undo | KEPT, `changed` 1, and **no line about dimensions or tags** |
 | **UU24** | The same floor with one dimension drawn by hand to its edge, or a square one with a dimension to a side, and an outline that moves that side; Undo | KEPT, and one line: *1 dimension(s) or tag(s)*, with the id of that dimension alone |
-| | *Recorded, not changed* ([row 5b-2578](../fragment-issues/row-5b-2578.md), [row 5b-2577](../fragment-issues/row-5b-2577.md)) | |
+| | *REMOVE_SCHEDULE_FIELDS version 4* ([row 5b-2577](../fragment-issues/row-5b-2577.md)) | |
+| **UU26** | A schedule with one column hidden already and one shown: `revit_change` `REMOVE_SCHEDULE_FIELDS`, `fieldNames=[the hidden one]`, `hideOnly=true`, `removeDependentRules=false`; then both columns in one call, and Undo | The first: NOTHING CHANGED, `hidden` 0, the column in `alreadyHidden`. Then KEPT, `hidden` 1, the first column alone in `alreadyHidden` |
+| | *Recorded, not changed* ([row 5b-2578](../fragment-issues/row-5b-2578.md), [row 5b-2579](../fragment-issues/row-5b-2579.md)) | |
 | **UU25** | A scratch family with two size tables, a Text parameter `Table` that names the first, and a length with a `size_lookup` through `Table`; two types: `revit_change` `SET_FAMILY_TYPE_VALUES`, `typeName=all`, `values=Table=[the second table]`; read the length; Undo | **Write down** what the length reads. The second table's value, and the row is closed; the first one's, and the tool has to be repaired |
-| **UU26** | A schedule with one column hidden already: `REMOVE_SCHEDULE_FIELDS`, `fieldNames=[that column]`, `hideOnly=true`, `removeDependentRules=false` | **Write down** the outcome line. KEPT with 1 hidden is the fault recorded; NOTHING CHANGED would be right |
+| **UU27** | A plan with two rooms, one hidden there with Hide in View > Elements: `TAG_ELEMENTS_IN_VIEW` with both, the view and a room tag type; Undo. Then the *Rooms* fill switched off in the view and nothing hidden; Undo. The same with two spaces, and with two zones | **Write down** which get a tag. A tag for the hidden one is the fault recorded. With the fill off, both must be tagged, as today |
+
+### Run on Revit 2024, 2026-12-28
+
+By the parent session through Heron, on scratch models, at 9727c81cc.
+
+| ID | Result |
+|---|---|
+| UU1 | **PASS, but for the legend and the section.** The drafting view alone: REFUSED. With a plan and a 3D view: KEPT, `changed` 2, the drafting view alone in `refused`. A legend and a section: NOT RUN |
+| UU2 | **PASS.** The drafting view by corners: REFUSED. The plan: cropped. The drafting view by its lines: not reported |
+| UU3 | **PASS** |
+| UU4 | **PASS for the refusal.** The elbow, and the second time: NOT RUN |
+| UU5 | **PASS** |
+| UU6 | **PASS,** both, at version 3 |
+| UU7 | **PASS** |
+| UU8 | **PASS** |
+| UU9 | **PASS,** both |
+| UU10 | **PASS for both refusals,** far from a wall and `rotation=abc`. The door that is placed: not reported. The call as first written could not be sent: the add-in refuses an empty list of points. It is put right above |
+| UU11 | **PASS,** both |
+| UU12 | **PASS,** both |
+| UU13 | **PASS for a wall's id:** *not a Space or a Room - it is in Walls*. A real Space's element id and UniqueId: NOT RUN |
+| UU14 | **PASS,** both |
+| UU15 | **PASS,** both |
+| UU16 | **PASS for the refusal,** the upper floor alone. Both floors, and the crossing grids: NOT RUN |
+| UU17 | **PASS for one stair,** numbered. The upper stair, and a multistorey one: NOT RUN |
+| UU18 | **PASS,** all three. One of two hidden: `tagged` 1, the other in `notShown`; the hidden one alone: REFUSED; both shown: `tagged` 2 |
+| UU19 | NOT RUN, it needs Revit 2025 |
+| UU20 | **PASS.** `coped` 5: the main by its 2 columns, and it runs through at 3; each secondary by 1. The main alone: not reported |
+| UU21 | **PASS,** all three. REFUSED with the two secondaries named; the corner cut both ways; REFUSED, it meets nothing |
+| UU22 | **PASS.** LD 25 and 50, LE 26 and 51 in types A and B, *Also worked out again* with LE at 51.0. One Undo brought back both. A formula nobody uses says nothing of it. The circle was refused and nothing moved. **This is the open half of UH18 in Group UH, and of #2157** |
+| UU23 | **PASS.** A round floor to a square of 4000: no line about dimensions |
+| UU24 | NOT RUN |
+| UU25 | NOT RUN |
+| UU26 | **THE FAULT IS THERE,** at version 3: the second hiding was KEPT, and Revit counted no change. Version 4 is the repair, **NOT RUN** |
+| UU27 | NOT RUN |

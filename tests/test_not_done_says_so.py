@@ -12,7 +12,7 @@ What a tool did not do is told as not done, and with its real reason.
 
     python tests/test_not_done_says_so.py
 
-WHY IT EXISTS - rows 5b-2570 to 5b-2573, 5b-2576 and 5b-2544, most seen on Revit 2024
+WHY IT EXISTS - rows 5b-2570 to 5b-2573, 5b-2576, 5b-2577 and 5b-2544, most seen on Revit 2024
 on 2026-12-28. Cropping was turned on in a drafting view, which has none; a floor
 asked for with half a point read NOTHING CHANGED; a tag was refused a phase with
 no reason.
@@ -259,12 +259,23 @@ def what_revit_makes_is_no_loss():
     version_is("edit-floor-boundary", 3)
 
 
+def a_hidden_column_is_no_change():
+    print("7. A column that was hidden already is no change (row 5b-2577)")
+    left = dict(alreadyHidden="1 item(s) ['Mark' on 'Doors']")
+    check("alreadyHidden" in [out.get("name") for out in load("remove-schedule-fields").provides()],
+          "remove-schedule-fields: it is held in alreadyHidden")
+    check(word("remove-schedule-fields", **left) == "NOTHING CHANGED",
+          "remove-schedule-fields: such a reply reads %s" % word("remove-schedule-fields", **left))
+    version_is("remove-schedule-fields", 4)
+
+
 no_crop_of_its_own()
 a_no_reads_refused()
 no_phase_of_its_own()
 a_space_by_the_id_revit_shows()
 what_the_view_does_not_show()
 what_revit_makes_is_no_loss()
+a_hidden_column_is_no_change()
 
 print()
 if failures:

@@ -1,6 +1,6 @@
 // NOT STANDALONE. Assumes `doc`, `elements`, `fieldNames`, `hideOnly` and
 // `removeDependentRules` are in scope; leaves `removed`, `hidden`,
-// `notPresent`, `refusedInUse`, `rulesRemoved`, `presentFields` and `refused`
+// `alreadyHidden`, `notPresent`, `refusedInUse`, `rulesRemoved`, `presentFields` and `refused`
 // behind.
 //
 // `refusedInUse` AND `refused` ARE DIFFERENT SENTENCES. The first is a finding
@@ -64,6 +64,7 @@ Func<Element, ViewSchedule> scheduleBehind = candidate =>
 
 var removed = 0;
 var hidden = 0;
+var alreadyHidden = new List<string>();
 var notPresent = new List<string>();
 var refusedInUse = new List<string>();
 var rulesRemoved = 0;
@@ -105,6 +106,7 @@ foreach (var element in elements)
     try { definition = schedule.Definition; }
     catch (Exception) { continue; }
 
+    var hidHere = new List<ScheduleFieldId>();
     foreach (var wanted in fieldNames)
     {
         if (string.IsNullOrEmpty(wanted)) continue;
@@ -135,6 +137,15 @@ foreach (var element in elements)
         {
             try
             {
+                // VERSION 4 (row 5b-2577): asked before it is set. One hidden before this
+                // call is named, not counted; one this call hid, named twice, is passed over.
+                if (found.IsHidden)
+                {
+                    if (!hidHere.Any(id => id == foundId))
+                        alreadyHidden.Add(string.Format("'{0}' on '{1}'", wanted, schedule.Name));
+                    continue;
+                }
+                hidHere.Add(foundId);
                 found.IsHidden = true;
                 // Read back: assigning does not always take.
                 var after = definition.GetField(foundId);
@@ -253,5 +264,6 @@ if (refused == null && removed == 0 && hidden == 0 && notPresent.Count + refused
     refused = "NOTHING WAS CHANGED. "
         + (notPresent.Count == 0 ? "" : "No such column: " + string.Join("; ", notPresent) + ". "
             + "`presentFields` lists the ones there are. ")
+        + (alreadyHidden.Count == 0 ? "" : "Hidden already: " + string.Join("; ", alreadyHidden) + ". ")
         + string.Join(" ", refusedInUse);
 }

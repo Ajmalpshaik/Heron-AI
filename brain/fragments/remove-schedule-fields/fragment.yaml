@@ -18,8 +18,12 @@ capability: REMOVE_SCHEDULE_FIELDS
 # gone. A schedule given twice is done once.
 # VERSION 3 (2026-12-28, FRAGMENT-ISSUES row 5b-2571): with nothing taken out or
 # hidden, a column the schedule has not got, or one still in use, is in `refused`
-# too, so the answer reads REFUSED. It read NOTHING CHANGED. NOT RUN in Revit.
-version: 3
+# too, so the answer reads REFUSED. It read NOTHING CHANGED. Seen on Revit 2024 the
+# same day (Group UU, UU6).
+# VERSION 4 (2026-12-28, row 5b-2577): a column hidden before the call is named in
+# `alreadyHidden` and not counted as hidden. A second run of one call read KEPT with
+# nothing changed (Revit 2024, UU26). NOT RUN in Revit.
+version: 4
 source: OFFICIAL
 risk: MODIFY
 
@@ -80,6 +84,11 @@ contract:
     - name: hidden
       role: result
       type: int
+    - name: alreadyHidden
+      # Asked to hide and hidden before this call, so left as they were. What
+      # was looked at, never a column this call hid (D-52).
+      role: accounting
+      type: IList<string>
     - name: notPresent
       # Field names the schedule does not carry, so it could not be removed.
       # The evidence it looked, never a thing it found (D-52).

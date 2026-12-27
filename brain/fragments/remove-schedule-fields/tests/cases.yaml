@@ -69,7 +69,16 @@ negative_version_2:
       rules left with it, and the filter STILL on the Filter tab. Version 1
       took the filter away and answered refused
 
-# VERSION 3 (row 5b-2571). NOT RUN in Revit (Group UU).
+# VERSION 4 (row 5b-2577). NOT RUN in Revit (Group UU, UU26).
+negative_version_4:
+  - given: one schedule and hideOnly, the column hidden already
+    expect: >
+      hidden 0, the column in alreadyHidden, `refused` empty, and the outcome line
+      NOTHING CHANGED. Version 3 read KEPT with hidden 1
+  - given: the same with a second column that is shown
+    expect: hidden 1, KEPT, and the first alone in alreadyHidden
+
+# VERSION 3 (row 5b-2571). Seen on Revit 2024, 2026-12-28 (Group UU, UU6).
 negative_version_3:
   - given: one schedule, and one column name it has not got
     expect: >
