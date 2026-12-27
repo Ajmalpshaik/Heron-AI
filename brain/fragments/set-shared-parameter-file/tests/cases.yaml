@@ -1,0 +1,54 @@
+# SET_SHARED_PARAMETER_FILE - built 2026-12-27, issue #2163. D-30: the negative
+# case is what catches "succeeded and did nothing".
+#
+# NOT RUN: not one case below has been run in a Revit.
+#
+# THE ARRANGEMENT: a scratch project; two shared parameter files made by Revit
+# itself in a temporary folder, "A.txt" with three parameters and "B.txt" with
+# one; and a text file "Notes.txt" with a line of words in it. Write down the
+# path Manage > Shared Parameters shows first, and set it back at the end. The
+# Admin switch has to be on, and the owner turns it on.
+
+positive:
+  - given: >
+      NOT RUN. Revit set to A.txt by hand, then sharedParameterFile = the full
+      path of B.txt
+    expect: >
+      changed true, oldFile A.txt, newFile B.txt, parameterCount 1; Manage >
+      Shared Parameters shows B.txt; the reply says Undo does not take it back,
+      and Revit's undo list has no new entry
+
+  - given: >
+      NOT RUN. the same call again
+    expect: >
+      changed false, "was already set to"; the dialog still shows B.txt
+
+  - given: >
+      NOT RUN. A.txt while a second project is in front
+    expect: >
+      changed true, and the dialog shows A.txt from either project
+
+negative:
+  - given: >
+      NOT RUN. Revit on A.txt, sharedParameterFile = a path in the same folder
+      with no file there
+    expect: >
+      refused "There is no file at", newFile A.txt still, no file made at that
+      path
+
+  - given: >
+      NOT RUN. Notes.txt; then the folder itself; then "B.txt" alone
+    expect: >
+      each refused in words - no *META line, a folder, not a full path - and the
+      dialog shows A.txt after each
+
+  - given: >
+      NOT RUN. a text file made by hand that holds only the line *META
+    expect: >
+      whatever Revit really does, recorded: either it opens with nothing in it
+      and the reply says so, or it is refused and Revit is back on A.txt
+
+second_route:
+  - >
+    REPORT_SHARED_PARAMETER_FILE after the first case - the same path, one
+    parameter, found by another card
