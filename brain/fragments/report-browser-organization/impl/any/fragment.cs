@@ -45,9 +45,7 @@ var hiddenByFilter = 0;
 // VERSION 2 (D-64): views and sheets whose filter test or folders would not read.
 var unresolvedItems = 0;
 
-// VERSION 4: a parameter this item does not carry is named another way - a
-// project or shared one by its own element, a built-in by Revit's label for it.
-// "" when Revit gives no name; its number is never printed for one.
+// "" when the item does not carry it.
 Func<Element, ElementId, string> parameterName = (item, id) =>
 {
     try
@@ -56,6 +54,15 @@ Func<Element, ElementId, string> parameterName = (item, id) =>
             if (p.Id == id) return p.Definition == null ? "" : p.Definition.Name;
     }
     catch { }
+    return "";
+};
+
+// VERSION 4: a parameter NO item carries - a project or shared one is named by
+// its own element, a built-in by Revit's label for it. "" when Revit gives no
+// name; its number is never printed for one. Asked last, and only then: a label
+// can differ from the name an item gives, and both would read as two folders.
+Func<ElementId, string> nameWithoutItem = id =>
+{
     try
     {
         var own = doc.GetElement(id) as ParameterElement;
@@ -122,9 +129,11 @@ Action<BrowserOrganization, IEnumerable<Element>, string> describe = (organizati
         lines.Add(kind + ": no browser organisation could be read.");
         return;
     }
-    // VERSION 4: each level's names, one of each. A name Revit does not give for
-    // one item is left out where another item gives it.
+    // VERSION 4: each level's parameters by id, and one name for each - the first
+    // an item gives.
     var levels = new List<List<string>>();
+    var named = new Dictionary<string, string>();
+    var lastId = new Dictionary<string, ElementId>();
     var hidden = 0;
     var read = 0;
     foreach (var item in items)
@@ -138,12 +147,29 @@ Action<BrowserOrganization, IEnumerable<Element>, string> describe = (organizati
         read++;
         for (var i = 0; i < path.Count; i++)
         {
-            var name = "";
-            try { name = pathName(item, folderPath(path[i])); } catch { }
             if (i >= levels.Count) levels.Add(new List<string>());
-            if (name.Length > 0 && !levels[i].Contains(name)) levels[i].Add(name);
+            try
+            {
+                var ids = folderPath(path[i]);
+                if (ids == null || ids.Count == 0) continue;
+                var key = string.Join("/", ids.Select(id => id.ToString()));
+                if (!levels[i].Contains(key)) levels[i].Add(key);
+                if (named.ContainsKey(key)) continue;
+                lastId[key] = ids[ids.Count - 1];
+                var name = pathName(item, ids);
+                if (name.Length > 0) named[key] = name;
+            }
+            catch { }
         }
     }
+    foreach (var key in lastId.Keys)
+        if (!named.ContainsKey(key)) named[key] = nameWithoutItem(lastId[key]);
+    Func<List<string>, string> levelName = keys =>
+    {
+        var names = keys.Where(key => named.ContainsKey(key) && named[key].Length > 0)
+            .Select(key => named[key]).Distinct().ToList();
+        return names.Count == 0 ? noName : string.Join(" or ", names);
+    };
     hiddenByFilter += hidden;
 
     var sortBy = "(none)";
@@ -153,7 +179,7 @@ Action<BrowserOrganization, IEnumerable<Element>, string> describe = (organizati
         if (sorting != null && sorting.Count > 0 && sorting[sorting.Count - 1] != ElementId.InvalidElementId)
         {
             // VERSION 3: the first item that names it, not the first item.
-            sortBy = noName;
+            sortBy = "";
             foreach (var item in items)
             {
                 var name = pathName(item, sorting);
@@ -161,15 +187,16 @@ Action<BrowserOrganization, IEnumerable<Element>, string> describe = (organizati
                 sortBy = name;
                 break;
             }
+            if (sortBy == "") sortBy = nameWithoutItem(sorting[sorting.Count - 1]);
         }
     }
     catch { }
+    if (sortBy == "") sortBy = noName;
     var order = "";
     try { order = organization.SortingOrder.ToString(); } catch { }
 
     lines.Add(kind + ": organised by \"" + organization.Name + "\" | folders "
-        + (levels.Count == 0 ? "(none - a flat list)" : string.Join(" > ",
-            levels.Select(names => names.Count == 0 ? noName : string.Join(" or ", names))))
+        + (levels.Count == 0 ? "(none - a flat list)" : string.Join(" > ", levels.Select(levelName)))
         + " | sorted by " + sortBy + (order == "" ? "" : " " + order)
         + " | " + hidden + " hidden by its filter, " + read + " shown");
 };

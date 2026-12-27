@@ -95,8 +95,9 @@ def main():
     check("LabelUtils.GetLabelFor((BuiltInParameter)" in code
           and "doc.GetElement(id) as ParameterElement" in code,
           "it is named by its own element, or by Revit's label")
-    check(re.search(r"name\.Length > 0 && !levels\[i\]\.Contains\(name\)", code) is not None,
-          "and left out where Revit gives no name and another item does")
+    check(re.search(r"if \(!named\.ContainsKey\(key\)\) named\[key\] = nameWithoutItem\(", code)
+          is not None,
+          "and only when no item gives a name, so one parameter never has two")
 
     print("3. A card's own lists")
     for folder, names in (("write-element-parameters",

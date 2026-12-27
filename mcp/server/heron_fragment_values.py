@@ -859,7 +859,7 @@ def _only_from_a_step_lines(needs, said, cards):
 
     A MAP HERON FILLS FROM AN EARLIER STEP - a number per element, a text per
     element. The add-in's sentence says it was not supplied, so it was typed, as
-    `1595139=10`, and typed again another way. An element list has its own line
+    `<id>=10`, and typed again another way. An element list has its own line
     (`_by_id_lines`); a map marked `source: request` IS typed.
     """
     lines = []
