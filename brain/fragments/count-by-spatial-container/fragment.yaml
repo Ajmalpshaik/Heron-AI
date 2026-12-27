@@ -44,7 +44,12 @@ capability: COUNT_BY_SPATIAL_CONTAINER
 # zone, so every space version 5 placed in a zone is answered the same. The C#
 # moved, so DRAFT until it is run on 2026 or 2027 (D-30); version 5's proof
 # below is kept as the record.
-version: 6
+# VERSION 7 (2026-12-27, row 5b-2505): with containerKind zone, an element whose
+# space is in Revit's Default zone reads "in no zone of their own - the Default
+# zone", as REPORT_HVAC_ZONES says it, and is counted in `unplaced` where version
+# 6 counted it as placed in a zone called Default. Three working tables no longer
+# print in the answer. DRAFT until NEEDS-CHECKING Group UR is run.
+version: 7
 source: OFFICIAL
 risk: READ
 
@@ -146,10 +151,10 @@ contract:
       role: result
       type: int
     - name: unplaced
-      # Containers that are unplaced or unbounded. *SKIPPED, NOT ASKED* - a
-      # room with no area cannot answer a containment test, and asking anyway
-      # is how an element gets filed under a room that is not on the drawing
-      # (D-52).
+      # Elements counted in no room, space or zone - from version 7 also those
+      # whose space is only in Revit's Default zone. The rooms and spaces that
+      # are unplaced or unbounded are SKIPPED, NOT ASKED, and `findings` counts
+      # them (D-52).
       role: accounting
       type: int
     - name: linksSearched

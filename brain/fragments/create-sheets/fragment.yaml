@@ -32,7 +32,12 @@ capability: CREATE_SHEETS
 # make sheets exactly as version 6. The proof block below is version 6's, kept
 # as the record; the C# moved, so the card is DRAFT until it is run in Revit
 # (D-30).
-version: 7
+# VERSION 8 (2026-12-27, row 5b-2507): a call that makes no sheet says why in
+# `refused`, which is a sentence again and not an empty list of ids - typed
+# numbers with no title block read "nothing changed" with the reason elsewhere.
+# A title block refusal names the title blocks the project has. What is made,
+# and how, is version 7's. DRAFT until NEEDS-CHECKING Group UR is run.
+version: 8
 source: OFFICIAL
 risk: MODIFY
 
@@ -260,18 +265,15 @@ contract:
       role: accounting
       type: IList<ElementId>
     - name: refused
-      # Why it declined, in the user's words - the evidence it looked and
-      # said no. Never a thing it FOUND, so it must not count toward
-      # "did this come back empty" (D-52). Version 4: only the copy job filled
-      # it - a copy whose number did not take, which existed. Version 6: NO
-      # route fills it - the copy job takes such a copy back too (D-193 rule
-      # 1, row 5b-1935), a line in notCreated; it stays, always empty, so a
-      # caller that reads it is not broken. CREATE_SHEETS_FROM_TABLE's own `refused` was a
-      # SENTENCE - why nothing was made; that sentence is a line in
-      # notCreated here (titleBlockProblem for a title block), and the first
-      # of `findings`.
+      # Why NO SHEET WAS MADE, in the user's words: titleBlockProblem, or the
+      # first lines of notCreated. Empty when any sheet was made and on a
+      # preview that has lines to show. The evidence it looked and said no, so
+      # it must not count toward "did this come back empty" (D-52).
+      # HISTORY. A sentence since version 8 (row 5b-2507). Until version 5 it
+      # listed the ids of copies whose number did not take; version 6 takes
+      # those back (D-193 rule 1, row 5b-1935) and no route filled it.
       role: accounting
-      type: IList<ElementId>
+      type: string
     - name: titleBlockNotFound
       # That the title block asked for is not loaded - or, version 2, that its
       # type name is in two families and does not say which. A refusal, never
@@ -568,8 +570,8 @@ compatibility-note: >
 # preview, columnsMatched, columnsUnmatched, columnsNotWritten, valuesNotSet
 # and findings under the same names. Its `refused` (a SENTENCE - why nothing
 # was made) is a line in notCreated here, or titleBlockProblem for a title
-# block, and the first of `findings` either way; this card's `refused` stays a
-# list of sheet ids. Its sentences moved here.
+# block, and the first of `findings` either way - and, since version 8, in this
+# card's own `refused` too. Its sentences moved here.
 #
 # NOT CARRIED: nothing it did. A table and typed numbers given together
 # refuse the call (new - which list is meant is the caller's to say).

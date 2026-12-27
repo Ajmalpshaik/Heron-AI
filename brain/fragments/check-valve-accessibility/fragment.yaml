@@ -16,7 +16,13 @@ capability: CHECK_VALVE_ACCESSIBILITY
 # out when what it wraps is; one on another run still blocks. And when more than
 # six things are in the way the line says how many more. Found reading the code,
 # NOT RUN in Revit; the proof kept below is version 2's (D-30).
-version: 3
+#
+# VERSION 4 (2026-12-27, row 5b-2512, seen on Revit 2024): 126 valves in a model
+# of 18,246 elements ran past the 50 second limit and gave no answer. Every
+# element's solid was asked about for every valve; now only what stands near it
+# is, here and in a link, and the ray for the ceilings is made once. The answers
+# are meant to be version 3's to the letter.
+version: 4
 source: OFFICIAL
 risk: READ
 
@@ -135,6 +141,11 @@ contract:
       role: accounting
       type: IList<string>
 
+proof-held: >
+  the proof below is version 2's and no longer matches the code: version 3 left
+  out the insulation on the valve's own pipe, and version 4 (row 5b-2512) asks
+  Revit only about what stands near the valve. Version 4 is owed NEEDS-CHECKING
+  Group UR before it is signed and promoted.
 proof:
   date: '2026-11-02'
   by: Ajmal PS

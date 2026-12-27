@@ -72,12 +72,27 @@ negative:
       sheet with no title block, and a register full of blank-bordered sheets is
       discovered at issue
 
+  - given: >
+      VERSION 8 (row 5b-2507). Two numbers and two names typed, no
+      titleBlockName, in a project that has title blocks loaded
+    expect: >
+      REFUSED, no sheet made, and `refused` says no title block was named and
+      lists the title blocks the project has as Family: Type. Version 7
+      answered "nothing changed", with the reason in titleBlockProblem only
+
+  - given: VERSION 8. Two numbers typed, both already used
+    expect: REFUSED, and `refused` holds both lines of notCreated, each naming the sheet that has the number
+
+  - given: VERSION 8. Two numbers typed, one already used
+    expect: one sheet made, `refused` empty, the other number in notCreated
+
   - given: a number refused for any other reason
     expect: >
       VERSION 4 (D-193 rule 1): NO SHEET for it - the sheet is taken back in
       its own SubTransaction, and a line in notCreated says "Revit refused
       the number, so the sheet was taken back" with Revit's own words;
-      `refused` empty. Versions 1 to 3 kept the sheet under the number Revit
+      `refused` the same line when no other sheet was made (version 8), else
+      empty. Versions 1 to 3 kept the sheet under the number Revit
       picked and named it in `refused`. NOT KNOWN HOW TO PROVOKE IT with a
       number that is free (the clash is checked before anything is made) -
       recorded so a run that meets one is read correctly
@@ -318,7 +333,7 @@ negative:
       NO COPY KEPT - created empty, both sources in notDuplicated, and two
       lines in notCreated "<original>-RC: Revit refused the name "BAD:...", so
       the sheet was taken back. Revit said: ..." with Revit's sentence; refused
-      empty; the sheet count UNCHANGED, and no "<original>-RC" in the Project
+      the same two lines (version 8); the sheet count UNCHANGED, and no "<original>-RC" in the Project
       Browser under any name. Version 5 kept both copies under the names Revit
       gave them and said nothing
 
@@ -327,7 +342,7 @@ negative:
       selected, numberSuffix "-RC:1" (a ":" Revit does not allow in a sheet
       number; "{" if ":" is taken), namePrefix left out
     expect: >
-      NO COPY KEPT - created empty, refused EMPTY, both sources in
+      NO COPY KEPT - created empty, refused the two lines below (version 8), both sources in
       notDuplicated, and two lines in notCreated "<original>-RC:1: Revit
       refused the number, so the sheet was taken back. Revit said: ..." (or
       "Revit kept the number as ..."); the sheet count UNCHANGED. Version 5

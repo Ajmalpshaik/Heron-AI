@@ -1,5 +1,6 @@
 // NOT STANDALONE. Assumes `doc`, `view` and `elements` are in scope; leaves
-// `alreadyTagged` and `untagged` behind.
+// `elements` (the untagged ones this view shows), `alreadyTagged`, `notShown`,
+// `hiddenTags` and `findings` behind.
 //
 // READ ONLY. Opens no transaction and needs none.
 //
@@ -44,14 +45,48 @@
 // which of these classes Revit's class filter accepts. A room tag on a room in a LINKED model
 // has no local room (TaggedLocalRoomId is InvalidElementId) and is skipped,
 // by the rule above. Space and area tags tag only this model's own.
+//
+// VERSION 3 (row 5b-2501). WHAT THE VIEW DOES NOT SHOW IS NOT MISSING A TAG.
+// Every duct of a model asked about one plan came back as 1,016 without a tag,
+// nearly all of them on other floors. What is handed on is now only what this
+// view shows; the rest is counted in `notShown`, and `findings` says both
+// numbers. Shown is what Revit's own collector for the view gives back. A room,
+// a space, an area or a zone is also taken as shown on the plan of its own
+// level, unless its category is turned off there. Version 3 counted them with
+// the category off too, and on Revit 2024 that gave 7 of the 18 spaces a plan
+// shows with it on - neither all nor none. Off is not shown, as for a duct.
+// Something this view shows a tag on is tagged, as before. A space
+// of a lower level whose height reaches the plan is shown there too, and counted:
+// seen on Revit 2024, three of them on one plan.
+//
+// VERSION 4 (row 5b-2543). A TAG THE VIEW HIDES IS STILL A TAG. The view's own
+// collector leaves out a tag whose category is turned off or that was hidden by
+// hand, so its duct came back as untagged here while TAG_ELEMENTS_IN_VIEW, which
+// also reads the tags the view owns, called it tagged. Both read the same now,
+// and `findings` says how many tags are hidden, because the drawing looks bare.
 
+var alreadyTagged = new List<ElementId>();
+var remaining = new List<Element>();
+var notShown = 0;
+var hiddenTags = 0;
+var findings = new List<string>();
+
+// The working sets live inside this block, so they are not in the answer.
+{
 var tagged = new HashSet<ElementId>();
+var withShownTag = new HashSet<ElementId>();
 
-var tags = new FilteredElementCollector(doc, view.Id)
+// VERSION 4: twice over the same three kinds of tag - the ones this view shows,
+// then every one it owns, which adds only those it does not show.
+foreach (var shownTags in new[] { true, false })
+{
+Func<FilteredElementCollector> tagsHere = () => shownTags
+    ? new FilteredElementCollector(doc, view.Id)
+    : new FilteredElementCollector(doc).WherePasses(new ElementOwnerViewFilter(view.Id));
+
+foreach (var tag in tagsHere()
     .OfClass(typeof(IndependentTag))
-    .Cast<IndependentTag>();
-
-foreach (var tag in tags)
+    .Cast<IndependentTag>())
 {
 #if REVIT2020 || REVIT2021
     // The only accessor these two releases have. A tag into a link has
@@ -80,7 +115,7 @@ foreach (var tag in tags)
 }
 
 // VERSION 2 (row 5b-213). Room, space and area tags, by category in this view.
-foreach (var element in new FilteredElementCollector(doc, view.Id)
+foreach (var element in tagsHere()
     .OfCategory(BuiltInCategory.OST_RoomTags).WhereElementIsNotElementType())
 {
     var roomTag = element as RoomTag;
@@ -90,7 +125,7 @@ foreach (var element in new FilteredElementCollector(doc, view.Id)
     tagged.Add(roomId);
 }
 
-foreach (var element in new FilteredElementCollector(doc, view.Id)
+foreach (var element in tagsHere()
     .OfCategory(BuiltInCategory.OST_MEPSpaceTags).WhereElementIsNotElementType())
 {
     var spaceTag = element as SpaceTag;
@@ -98,7 +133,7 @@ foreach (var element in new FilteredElementCollector(doc, view.Id)
     tagged.Add(spaceTag.Space.Id);
 }
 
-foreach (var element in new FilteredElementCollector(doc, view.Id)
+foreach (var element in tagsHere()
     .OfCategory(BuiltInCategory.OST_AreaTags).WhereElementIsNotElementType())
 {
     var areaTag = element as AreaTag;
@@ -106,19 +141,76 @@ foreach (var element in new FilteredElementCollector(doc, view.Id)
     tagged.Add(areaTag.Area.Id);
 }
 
+if (shownTags) withShownTag.UnionWith(tagged);
+}
+
+// VERSION 3: everything this view shows, read once.
+var shownHere = new HashSet<ElementId>(
+    new FilteredElementCollector(doc, view.Id).WhereElementIsNotElementType().ToElementIds());
+
+Level planLevel = null;
+try { planLevel = view.GenLevel; } catch (Exception) { }
+var plan = view as ViewPlan;
+
+// A placed room, space, area or zone on this plan's own level - an area only on
+// a plan of its own area scheme.
+Func<Element, bool> onThisPlan = element =>
+{
+    if (planLevel == null || !(element is SpatialElement || element is Zone)) return false;
+    try
+    {
+        if (element is SpatialElement && element.Location == null) return false;
+        var area = element as Area;
+        if (area != null && (plan == null || plan.AreaScheme == null || area.AreaScheme == null
+            || plan.AreaScheme.Id != area.AreaScheme.Id)) return false;
+        return element.LevelId == planLevel.Id;
+    }
+    catch (Exception) { return false; }
+};
+
+// VERSION 4: A CATEGORY TURNED OFF IN THIS VIEW IS NOT SHOWN, whatever its level,
+// and it is named: asked once for each category.
+var offHere = new List<string>();
+var turnedOff = new Dictionary<ElementId, bool>();
+Func<Element, bool> isOff = element =>
+{
+    if (element.Category == null) return false;
+    bool off;
+    if (turnedOff.TryGetValue(element.Category.Id, out off)) return off;
+    try { off = view.GetCategoryHidden(element.Category.Id); }
+    catch (Exception) { off = false; }
+    turnedOff[element.Category.Id] = off;
+    if (off) offHere.Add(element.Category.Name);
+    return off;
+};
+
 // The untagged set REPLACES `elements`, which is deliberate: it is what the
 // next step acts on, and it is the name every action in this library consumes.
 // Read the incoming list first, then rebind - the two cannot be the same object
 // while it is being walked.
-var alreadyTagged = new List<ElementId>();
-var remaining = new List<Element>();
-
 foreach (var element in elements)
 {
     if (element == null) continue;
 
-    if (tagged.Contains(element.Id)) alreadyTagged.Add(element.Id);
+    if (withShownTag.Contains(element.Id)) alreadyTagged.Add(element.Id);
+    else if (!shownHere.Contains(element.Id) && (isOff(element) || !onThisPlan(element))) notShown++;
+    else if (tagged.Contains(element.Id))
+    {
+        alreadyTagged.Add(element.Id);
+        hiddenTags++;
+    }
     else remaining.Add(element);
+}
+
+findings.Add(string.Format("{0} shown in '{1}' without a tag; {2} already tagged there{3}", remaining.Count, view.Name,
+    alreadyTagged.Count,
+    notShown > 0 ? string.Format("; {0} not shown in this view and not counted", notShown) : ""));
+if (offHere.Count > 0)
+    findings.Add(string.Format("Turned off in '{0}': {1}. None of these is shown there, so none is counted as missing a tag",
+        view.Name, string.Join(", ", offHere)));
+if (hiddenTags > 0)
+    findings.Add(string.Format("{0} of those already tagged carry a tag that '{1}' does not show - its category is "
+        + "turned off there or it was hidden - so they look untagged on the drawing", hiddenTags, view.Name));
 }
 
 elements = remaining;

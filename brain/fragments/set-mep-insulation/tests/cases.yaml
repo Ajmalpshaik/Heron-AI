@@ -30,10 +30,26 @@ negative:
       Properties
   # VERSION 2 (row 5b-1530). A FITTING IS NO LONGER REFUSED - version 1's
   # case below, "the 34 fitting ids are in refused", is what version 2 changes.
+  - given: >
+      version 4 (row 5b-2508) - 31 flex ducts, insulationTypeId a PIPE
+      insulation type, in a project whose only duct type is "Duct Wrap"
+    expect: >
+      insulated 0, all 31 in refused, and ONE finding: "'Fiberglass' is a Pipe
+      Insulation type; ducts take one of: Duct Wrap", with the count. Version 3
+      asked Revit 31 times and gave its code words 31 times
+  - given: version 4 - 10 ducts and 4 pipes together, a duct insulation type
+    expect: >
+      the 10 ducts insulated, the 4 pipes in refused and bare or with the
+      insulation they had, and one finding that names the type, the pipe types
+      the project has, and 4
+  - given: version 4 - a type that is no insulation type, a wall type
+    expect: >
+      nothing insulated and one finding for each side saying it is not an
+      insulation type and naming those that are
   - given: version 2 - a duct fitting and a piece of mechanical equipment, a PIPE insulation type
     expect: >
-      the fitting in refused with a finding "refused by Revit: ..." (a pipe
-      insulation type on a duct fitting); the equipment in refused with "...
+      the fitting in refused with a finding that the type is a pipe insulation
+      type (version 4; version 2 gave Revit's words); the equipment in refused with "...
       insulation goes on a duct, a pipe, their fittings, accessories or flex
       runs, and this is none of them"; insulated 0. Nothing insulated with
       the wrong side's type

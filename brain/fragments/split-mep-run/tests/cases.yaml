@@ -39,5 +39,16 @@ negative:
       the id in `halvesLeftOpen`, not silence. A severed run nobody knows about
       is the worst outcome here
 
+  - given: version 3 (row 5b-2502) - a 1,200 mm duct, split at 99999 mm
+    expect: >
+      REFUSED, the duct's id in `refused`, and one finding that says it is only
+      1200 mm long and the split was asked for 99999 mm from its start. Version
+      2 gave the id and no reason
+
+  - given: version 3 - a break Revit throws on, among other runs
+    expect: >
+      that run in `refused` with Revit's own words in `findings`, and every
+      other run still split. Version 2 let the error stop the whole call
+
 second_route:
   - Revit's own Split Element tool used at the same point, with both halves' Length parameters read back

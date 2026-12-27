@@ -3,6 +3,13 @@
 // `duplicated`, `notDuplicated`, `newNames`, `templateCopyIds`, `copyName`,
 // `findings` and `refused` behind.
 //
+// VERSION 6 (row 5b-2504) - WHAT WAS NOT DUPLICATED SAYS WHY. A duct handed in
+// answered "1 not duplicated" and nothing more. Each thing that is not a view
+// is now named with its category and id, a view Revit will not copy that way
+// says so, and one Revit throws on gives Revit's own words. When NOTHING handed
+// in is a view, or the way to duplicate is none of the three, `refused` holds
+// the sentence. What is copied, and how, is version 5's.
+//
 // VERSION 5 (2026-12-27, issue #2167) - ONE TEMPLATE COPIED TAKES `newName`.
 // Version 4 left the copy under Revit's own name and sent the modeller to a
 // second call, so one job was two Undo steps. The name is put on the copy here
@@ -148,6 +155,15 @@ foreach (var element in handed)
     plainViews.Add(view);
 }
 
+// VERSION 6: what each of those was. By category, so a whole selection of
+// ducts is one sentence.
+foreach (var kindGiven in handed.Where(e => !(e is View))
+    .GroupBy(e => e.Category != null ? e.Category.Name : e.GetType().Name))
+    findings.Add(string.Format("{0}: {1} handed in, and {2} not a view - {3}{4}", kindGiven.Key, kindGiven.Count(),
+        kindGiven.Count() == 1 ? "it is" : "they are",
+        string.Join(", ", kindGiven.Take(5).Select(e => string.Format("'{0}' (id {1})", e.Name, e.Id))),
+        kindGiven.Count() > 5 ? ", ..." : ""));
+
 if (plainViews.Count > 0 && !optionRecognised)
 {
     // Nothing is touched. Every view is reported as not duplicated, which is
@@ -166,6 +182,8 @@ else
         if (!view.CanViewBeDuplicated(option))
         {
             notDuplicated.Add(view.Id);
+            findings.Add(string.Format("Revit does not let '{0}' (a {1}) be duplicated as {2}", view.Name,
+                view.ViewType, askedFor));
             continue;
         }
 
@@ -174,11 +192,12 @@ else
         {
             madeId = view.Duplicate(option);
         }
-        catch (Exception)
+        catch (Exception notMade)
         {
             // Revit accepted the question and refused the act. One view's
             // problem, and it must not cost the others.
             notDuplicated.Add(view.Id);
+            findings.Add(string.Format("Revit refused to duplicate '{0}': {1}", view.Name, notMade.Message));
             continue;
         }
 
@@ -187,6 +206,7 @@ else
         if (made == null)
         {
             notDuplicated.Add(view.Id);
+            findings.Add(string.Format("Revit took the call for '{0}' and gave back no view", view.Name));
             continue;
         }
 
@@ -398,6 +418,18 @@ if (handed.Count == 0 && wantedTemplate.Length == 0)
 else if (wantedName.Length > 0 && newViewIds.Count == 0 && !nameTheTemplate && refused.Length == 0)
 {
     findings.Add(string.Format("No view was duplicated, so the name '{0}' was not used", wantedName));
+}
+
+// VERSION 6: A CALL THAT COULD COPY NOTHING IS A REFUSAL. Set only here, after
+// the template copies, which read `refused` as their own.
+if (refused.Length == 0 && newViewIds.Count == 0 && templateCopyIds.Count == 0 && handed.Count > 0)
+{
+    if (!handed.Any(e => e is View))
+        refused = "Nothing handed in is a view, so nothing was duplicated. " + string.Join(". ", findings)
+            + ". Hand in views - FIND_VIEWS finds them by name or kind";
+    else if (plainViews.Count > 0 && !optionRecognised)
+        refused = string.Format("duplicateOption is '{0}', and the three ways to duplicate a view are Duplicate, "
+            + "WithDetailing and AsDependent. No view was duplicated", askedFor);
 }
 
 findings.Insert(0, string.Format("{0} view(s) duplicated, {1} view template(s) copied, {2} not duplicated",

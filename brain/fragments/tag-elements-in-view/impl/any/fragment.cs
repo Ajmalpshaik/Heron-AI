@@ -2,7 +2,34 @@
 // `tagTypeId`, `leader`, `minLengthMm` and `leaderOffsetMm` are in scope, and
 // leaves `tagged`, `alreadyTagged`, `skipped`, `typeCorrections`,
 // `notTagged`, `notTaggedWhy`, `tagTypesUsed`, `newTags`, `mismatched`,
-// `unplaced`, `notEnclosed`, `otherLevel`, `refused` and `findings` behind.
+// `unplaced`, `notEnclosed`, `otherLevel`, `notReached`, `notShown`, `refused`
+// and `findings` behind.
+//
+// VERSION 10 (2026-12-27, row 5b-2542) - ONLY WHAT THE VIEW SHOWS IS TAGGED.
+// Handed all 1,063 ducts of a model for one plan, version 9 placed and kept 19
+// tags on ducts of other floors: tags that belong to the plan, that nobody can
+// see there, and not a word about it. Revit makes such a tag without complaint,
+// so what the view shows is asked once, before any tag, and the rest is left
+// alone, counted in `notShown` and said; when the view shows none of what was
+// handed in, the call is refused. Rooms, spaces and zones keep the rule they
+// have, the plan of their own level, and an element of another model is left to
+// what happened to it before. An element whose tag this view hides is still
+// tagged, and the answer now says so, because it looks bare on the drawing.
+//
+// VERSION 9 (2026-12-27, row 5b-2500) - READ FIRST, TAG AFTER, AND STOP IN TIME.
+// 34 tags on a plan of 152 ducts took 48.7 seconds on Revit 2024, and Heron
+// stops a job at 60. Every tag was made, had its type read and changed, and only
+// then was the next element read, so the model had just changed each time it was
+// read. Now everything is read before the first ordinary tag is made; the tags
+// are made one after another; and the types are read back once and put right
+// with one call for each type. THE TIME IS REVIT'S OWN, for making each tag:
+// measured on Revit 2024 the same day, 0 seconds reading and 30 making 46 tags,
+// and nothing here can shorten that. So after 30 seconds no further tag is made:
+// what was tagged is KEPT, `notReached` holds the rest, and the same call again
+// tags them. A call that takes more than 10 seconds says how long each part took.
+// Which type, which point and which leader are version 8's. A tag this view owns
+// and does not show counts as a tag already there - the view's own list leaves
+// it out, and a second call would have put another on top of it.
 //
 // VERSION 7 (2026-11-01) - TAG_ROOMS MERGED IN, on the owner's instruction.
 // ROOMS, MEP SPACES AND HVAC ZONES ARE TAGGED HERE NOW, each with its OWN kind
@@ -84,6 +111,17 @@ var tooShort = new List<ElementId>();
 int leadersNotDrawn = 0;
 var notTagged = new List<ElementId>();
 
+// VERSION 9: THE CLOCK STARTS HERE. 30 seconds and not more: Heron's 60 are
+// counted from before this is compiled, and the types put right at the end and
+// Revit's own closing of the job still have to fit. Environment.TickCount for the
+// reason written in REPORT_MODEL_GEOMETRY; unchecked, so its wrap cannot turn the
+// difference negative.
+const long MostMs = 30000;
+var started = Environment.TickCount;
+Func<long> elapsedMs = () => (long)unchecked((uint)(Environment.TickCount - started));
+var notReached = new List<ElementId>();
+var notShown = new List<ElementId>();
+
 // WHY EACH ONE IN `notTagged` IS THERE, one line per reason with a count.
 // Version 3 handed back bare ids: six doors came back "notTagged 6" with
 // nothing to say that the fragment did not know doors at all, and the working
@@ -136,6 +174,10 @@ bool wantLeader = leaderMode == "l" || leaderMode == "straight";
 var refused = leaderMode != "" ? ""
     : "'" + leader.Trim() + "' is not a leader this knows. Say none, straight (yes is read as straight), or L, which places a "
         + "straight one for FORCE_TAG_LEADER_LSHAPE to bend. NOTHING WAS TAGGED.";
+// VERSION 10: Revit takes a tag in a 3D view only once the view is locked.
+if (refused == "" && view is View3D && !((View3D)view).IsLocked)
+    refused = "'" + view.Name + "' is a 3D view that is not locked, and Revit takes tags only in a locked one. Turn the view the "
+        + "way it is to stay, then press the lock button on the view control bar - Save Orientation and Lock View. NOTHING WAS TAGGED.";
 
 // PAPER MILLIMETRES, so it is multiplied by the view scale. This is the house
 // idiom - force-tag-leader-lshape line 42, stack-tags line 35,
@@ -273,17 +315,30 @@ Action<ElementId, ElementId> heldTag = (hostId, typeId) =>
     }
     if (typeId != null) types.Add(typeId);
 };
-foreach (var existing in new FilteredElementCollector(doc, view.Id)
-                             .OfClass(typeof(IndependentTag))
-                             .Cast<IndependentTag>())
+// VERSION 9: what the view shows, AND what it owns and does not show - a tag
+// whose category is turned off, or that was hidden by hand, is still there.
+var hostsOfShownTags = new HashSet<ElementId>();
+foreach (var tagIsShown in new[] { true, false })
 {
-    var existingType = existing.GetTypeId();
+    var ownTags = tagIsShown
+        ? new FilteredElementCollector(doc, view.Id).OfClass(typeof(IndependentTag))
+        : new FilteredElementCollector(doc).OfClass(typeof(IndependentTag))
+              .WherePasses(new ElementOwnerViewFilter(view.Id));
+    foreach (var existing in ownTags.Cast<IndependentTag>())
+    {
+        var existingType = existing.GetTypeId();
+        var hostIds = new List<ElementId>();
 #if REVIT2020 || REVIT2021
-    heldTag(existing.TaggedLocalElementId, existingType);
+        hostIds.Add(existing.TaggedLocalElementId);
 #else
-    foreach (var hostId in existing.GetTaggedLocalElementIds())
-        heldTag(hostId, existingType);
+        hostIds.AddRange(existing.GetTaggedLocalElementIds());
 #endif
+        foreach (var hostId in hostIds)
+        {
+            heldTag(hostId, existingType);
+            if (tagIsShown && hostId != null) hostsOfShownTags.Add(hostId);
+        }
+    }
 }
 
 // THE EXACT TYPE (version 6, from TAG_ELEMENTS). `none` binds
@@ -447,8 +502,54 @@ Func<HashSet<ElementId>> readSpatialTags = () =>
     return held;
 };
 
+// VERSION 9: everything an ordinary tag needs, read before any is made - the
+// element, its tag type, whether it gets a leader, the head's point. Inside this
+// block, so the working list is not in the answer.
+{
+var planned = new List<Tuple<Element, ElementId, bool, XYZ>>();
+
+// AN ELEMENT ALREADY TAGGED. With an exact type, only a tag OF THAT TYPE counts
+// (version 6); without one, any tag in this view does, as in version 5.
+Func<Element, bool> hasOne = element =>
+{
+    HashSet<ElementId> typesHere;
+    return exactType != null
+        ? tagTypesOn.TryGetValue(element.Id, out typesHere) && typesHere.Contains(exactType.Id)
+        : alreadyHasTag.Contains(element.Id);
+};
+
+// ROOMS, SPACES AND ZONES LAST: they are tagged inside this loop, and nothing
+// else is to be read after a tag was made. The rest keep the order given.
+var inOrder = elements.OrderBy(e => e is Room || e is Space || e is Zone ? 1 : 0).ToList();
+
+// VERSION 10: WHAT THIS VIEW SHOWS, asked once and before any tag is made. A
+// dependent view answers for its own crop. An assembly, a beam system or a
+// reinforcement system is shown when one of its members is: whether Revit lists
+// the thing itself has not been seen. An element of another model is not judged
+// here - its id means nothing in this view's list.
+var shownHere = new HashSet<ElementId>(
+    new FilteredElementCollector(doc, view.Id).WhereElementIsNotElementType().ToElementIds());
+Func<Element, bool> isShown = element =>
+{
+    if (shownHere.Contains(element.Id)) return true;
+    try
+    {
+        if (element.Document == null || !element.Document.Equals(doc)) return true;
+        IEnumerable<ElementId> members = null;
+        if (element is AssemblyInstance) members = ((AssemblyInstance)element).GetMemberIds();
+        else if (element is BeamSystem) members = ((BeamSystem)element).GetBeamIds();
+        else if (element is AreaReinforcement) members = ((AreaReinforcement)element).GetRebarInSystemIds();
+        else if (element is PathReinforcement) members = ((PathReinforcement)element).GetRebarInSystemIds();
+        else if (element is FabricArea) members = ((FabricArea)element).GetFabricSheetElementIds();
+        if (members != null) return members.Any(id => shownHere.Contains(id));
+    }
+    catch (Exception) { }
+    return false;
+};
+int hiddenTags = 0;
+
 // VERSION 8: refused is refused - no element is looked at.
-foreach (var element in refused == "" ? elements : new List<Element>())
+foreach (var element in refused == "" ? inOrder : new List<Element>())
 {
     if (element == null || element.Category == null)
     {
@@ -637,6 +738,13 @@ foreach (var element in refused == "" ? elements : new List<Element>())
             continue;
         }
 
+        // VERSION 9: out of time - left for the same call again.
+        if (newTags.Count > 0 && elapsedMs() > MostMs)
+        {
+            notReached.Add(element.Id);
+            continue;
+        }
+
         var spatialSymbol = doc.GetElement(spatialTypeId) as FamilySymbol;
         if (spatialSymbol != null && !spatialSymbol.IsActive) spatialSymbol.Activate();
 
@@ -715,16 +823,22 @@ foreach (var element in refused == "" ? elements : new List<Element>())
         continue;
     }
 
-    // ALREADY TAGGED. With an exact type, only a tag OF THAT TYPE counts
-    // (version 6); without one, any tag in this view does, as in version 5.
-    HashSet<ElementId> typesHere;
-    var hasOne = exactType != null
-        ? tagTypesOn.TryGetValue(element.Id, out typesHere) && typesHere.Contains(exactType.Id)
-        : alreadyHasTag.Contains(element.Id);
-    if (hasOne)
+    // VERSION 10: NOT SHOWN HERE - another floor, cut away, hidden. A tag on it
+    // would belong to this view and never be seen. First, so that one holding such
+    // a tag from version 9 reads as not shown; one whose tag the view does show
+    // is tagged.
+    if (!isShown(element) && !(hostsOfShownTags.Contains(element.Id) && hasOne(element)))
+    {
+        notShown.Add(element.Id);
+        continue;
+    }
+
+    // ALREADY TAGGED, by the rule above this loop.
+    if (hasOne(element))
     {
         alreadyTagged++;
         skipped.Add(element.Id);
+        if (!hostsOfShownTags.Contains(element.Id)) hiddenTags++;
         continue;
     }
 
@@ -914,11 +1028,6 @@ foreach (var element in refused == "" ? elements : new List<Element>())
         continue;
     }
 
-    // A tag type must be activated before it can be placed, and an inactive
-    // symbol fails in a way that reads like the element's fault.
-    var tagSymbol = doc.GetElement(chosenTypeId) as FamilySymbol;
-    if (tagSymbol != null && !tagSymbol.IsActive) tagSymbol.Activate();
-
     // WHERE THE HEAD GOES: AT THE ELEMENT, leader or not, on the MEP map or
     // off it - its own point, or the centre of its extent when Revit gives no
     // location (a curtain-panel door). With no leader Revit puts the head
@@ -959,19 +1068,52 @@ foreach (var element in refused == "" ? elements : new List<Element>())
     // among them. Those get the tag and no leader, and that is COUNTED rather
     // than passed off as a leader that was drawn.
     bool leaderHere = wantLeader && anchor != null;
-    if (leaderHere) leadersDrawn++;
-    if (wantLeader && !leaderHere) leadersNotDrawn++;
-
     XYZ headPoint = leaderHere
         ? new XYZ(anchor.X + offsetFeet, anchor.Y + offsetFeet, anchor.Z)
         : own;
+
+    planned.Add(Tuple.Create(element, chosenTypeId, leaderHere, headPoint));
+}
+var readMs = elapsedMs();
+
+// A tag type must be activated before it can be placed, and an inactive symbol
+// fails in a way that reads like the element's fault. Once for each type.
+foreach (var typeId in planned.Select(p => p.Item2).Distinct().ToList())
+{
+    var tagSymbol = doc.GetElement(typeId) as FamilySymbol;
+    if (tagSymbol != null && !tagSymbol.IsActive) tagSymbol.Activate();
+}
+
+// VERSION 9: THE TAGS, one after another, with nothing read between two of them.
+var madeHere = new List<Tuple<IndependentTag, ElementId, Element>>();
+foreach (var plan in planned)
+{
+    var element = plan.Item1;
+    var chosenTypeId = plan.Item2;
+    var leaderHere = plan.Item3;
+
+    // The same element handed in twice: the first tag counts for the second.
+    if (hasOne(element))
+    {
+        alreadyTagged++;
+        skipped.Add(element.Id);
+        continue;
+    }
+    if (madeHere.Count + newTags.Count > 0 && elapsedMs() > MostMs)
+    {
+        notReached.Add(element.Id);
+        continue;
+    }
+
+    if (leaderHere) leadersDrawn++;
+    if (wantLeader && !leaderHere) leadersNotDrawn++;
 
     IndependentTag made = null;
     try
     {
         made = IndependentTag.Create(
             doc, chosenTypeId, view.Id, new Reference(element),
-            leaderHere, TagOrientation.Horizontal, headPoint);
+            leaderHere, TagOrientation.Horizontal, plan.Item4);
     }
     catch (Exception refusal)
     {
@@ -991,31 +1133,71 @@ foreach (var element in refused == "" ? elements : new List<Element>())
         continue;
     }
 
-    // THE READ-BACK THAT THIS FRAGMENT EXISTS FOR. Create was given a type id
-    // and does not reliably use it. Check, correct, and COUNT the correction -
-    // a silent fix would hide an API not doing what it was told.
-    if (made.GetTypeId() != chosenTypeId)
+    madeHere.Add(Tuple.Create(made, chosenTypeId, element));
+    heldTag(element.Id, chosenTypeId);
+}
+var placedMs = elapsedMs();
+
+// THE READ-BACK THAT THIS FRAGMENT EXISTS FOR. Create was given a type id and
+// does not reliably use it. Check, correct, and COUNT the correction - a silent
+// fix would hide an API not doing what it was told. VERSION 9: once, after every
+// tag is made, and one call for each type instead of one for each tag. A set
+// Revit will not change together is changed one by one, so one tag it refuses
+// does not leave the others wrong.
+var wrongType = madeHere.Where(m => m.Item1.GetTypeId() != m.Item2).ToList();
+foreach (var sameType in wrongType.GroupBy(m => m.Item2))
+{
+    try { Element.ChangeTypeId(doc, sameType.Select(m => m.Item1.Id).ToList(), sameType.Key); }
+    catch (Exception)
     {
-        try
+        foreach (var one in sameType)
         {
-            made.ChangeTypeId(chosenTypeId);
-            typeCorrections++;
+            try { if (one.Item1.GetTypeId() != one.Item2) one.Item1.ChangeTypeId(one.Item2); }
+            catch (Exception) { }
         }
-        catch (Exception)
+    }
+}
+var corrected = new HashSet<ElementId>(wrongType.Select(m => m.Item1.Id));
+foreach (var one in madeHere)
+{
+    if (corrected.Contains(one.Item1.Id))
+    {
+        if (one.Item1.GetTypeId() != one.Item2)
         {
             // The tag exists but carries the wrong family. Not counted as
             // tagged: a tag of the wrong family is a drawing defect, and
             // reporting it as a success is how it reaches a printed sheet.
-            notTagged.Add(element.Id);
-            because(element.Category.Name + ": the tag came out in the wrong family and "
+            notTagged.Add(one.Item3.Id);
+            because(one.Item3.Category.Name + ": the tag came out in the wrong family and "
                   + "could not be changed back");
             continue;
         }
+        typeCorrections++;
     }
-
     tagged++;
-    newTags.Add(made.Id);
-    heldTag(element.Id, chosenTypeId);
+    newTags.Add(one.Item1.Id);
+}
+var allMs = elapsedMs();
+
+if (notShown.Count > 0 && notShown.Count == inOrder.Count)
+    refused = string.Format("None of the {0} element(s) given is shown in '{1}', so nothing was tagged. A tag there would "
+        + "belong to that view and never be seen. Name the view that shows them", notShown.Count, view.Name);
+else if (notShown.Count > 0)
+    findings.Add(string.Format("{0} not shown in '{1}', so not tagged there - another floor, cut away or hidden. The ids "
+        + "are in notShown", notShown.Count, view.Name));
+if (hiddenTags > 0)
+    findings.Add(string.Format("{0} of those already tagged carry a tag that '{1}' does not show - its category is "
+        + "turned off there or it was hidden - so they look untagged on the drawing. No second tag was put on them",
+        hiddenTags, view.Name));
+if (notReached.Count > 0)
+    findings.Add(string.Format("STOPPED IN TIME: {0} tag(s) placed and kept, and {1} element(s) not reached - this stops "
+        + "making tags after {2} seconds, before Heron's own time limit takes the whole job back. Give the same call "
+        + "again: it leaves out what is tagged and goes on with the rest", tagged, notReached.Count, MostMs / 1000));
+if (allMs > 10000)
+    findings.Add(string.Format("It took {0} s: {1} s reading{2}, {3} s making {4} tag(s), {5} s on {6} tag(s) that came "
+        + "out in another type", (allMs + 500) / 1000, (readMs + 500) / 1000,
+        spatialTagged > 0 ? " and tagging rooms, spaces and zones" : "", (placedMs - readMs + 500) / 1000,
+        madeHere.Count, (allMs - placedMs + 500) / 1000, wrongType.Count));
 }
 
 // THE TWO ANSWERS A PERSON CAN ACT ON. Why each untagged element is untagged,
@@ -1055,7 +1237,8 @@ if (spatialHanded > 0)
         + "\". Of the " + spatialHanded + " handed in, not tagged: " + unplaced.Count
         + " not placed (or a zone holding no spaces), " + notEnclosed.Count + " not enclosed, "
         + otherLevel.Count + " on another level, " + mismatched.Count + " read back on the wrong "
-        + "one and removed; the rest are in notTagged with why, or skipped as already tagged.");
+        + "one and removed; the rest are in notTagged with why, or skipped as already tagged"
+        + (notReached.Count > 0 ? ", or in notReached because the time ran out." : "."));
 
     var hiddenWords = new List<string>();
     foreach (var used in spatialCategoriesUsed)

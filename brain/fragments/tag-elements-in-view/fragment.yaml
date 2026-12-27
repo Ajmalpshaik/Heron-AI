@@ -43,7 +43,22 @@ capability: TAG_ELEMENTS_IN_VIEW
 # today, and it does what the word says; "no", "false" and "off" are none, as
 # they were. Its C# moved, so version 7's proof below is kept as the record and
 # the card is DRAFT until it is proved again.
-version: 8
+#
+# Version 9 (2026-12-27, row 5b-2500, seen on Revit 2024): 34 tags on one plan
+# took 48.7 seconds, and Heron stops a job at 60. Everything is read before the
+# first ordinary tag is made, the tag types are put right together at the end,
+# and after 30 seconds no more tags are made: what was tagged is kept,
+# `notReached` holds the rest, and the same call again goes on. A tag this view
+# owns and does not show counts as already there. Which type, point and leader
+# are version 8's. Run on Revit 2024 the same day: 168 tags on one plan in six
+# calls, none doubled, and the time was Revit's own making of the tag.
+#
+# Version 10 (2026-12-27, row 5b-2542, seen in that run): handed every duct of
+# the model for one plan, version 9 kept 19 tags on ducts of other floors, which
+# nobody can see there. What the view does not show is left out, counted in
+# `notShown` and said; none shown is refused. Rooms, spaces and zones keep the
+# plan of their own level. A tag the view hides is said to be hidden.
+version: 10
 source: OFFICIAL
 risk: MODIFY
 
@@ -313,16 +328,33 @@ contract:
       # that level's plan rather than tagged where they are not drawn (D-52).
       role: accounting
       type: IList<ElementId>
+    - name: notReached
+      # Version 9. Elements that would have been tagged and were not, because
+      # 30 seconds had passed. What was tagged is kept; the same call again
+      # leaves that out and tags these. Never a tag it placed (D-52).
+      role: accounting
+      type: IList<ElementId>
+    - name: notShown
+      # Version 10. Elements this view does not show - another floor, cut away,
+      # hidden - so left untagged: a tag on one belongs to the view and is never
+      # seen. Not for rooms, spaces and zones, which have `otherLevel` (D-52).
+      role: accounting
+      type: IList<ElementId>
     - name: refused
       # Version 8. Why the whole call was refused before anything was tagged -
-      # a leader word this does not know, with the ones it does. "" when it ran.
+      # a leader word this does not know, with the ones it does; version 10,
+      # none of what was given is shown in the view, or the view is a 3D view
+      # that is not locked. "" when it ran.
       role: refusal
       type: string
     - name: findings
       # Version 7. When rooms, spaces or zones were handed in: one line with
       # every count in words, a line when Room, Space or Zone Tags are turned
       # off in the view (placed and NOT SHOWN), and Revit's first refusal in
-      # its own words. Prose, so it carries no role (D-51).
+      # its own words. Version 9: a line when it stopped in time, and where the
+      # time went when it took over 10 seconds. Version 10: how many were not
+      # shown, and how many carry a tag the view hides. Prose, so it carries no
+      # role (D-51).
       type: IList<string>
 
 # WRITTEN ABOVE AN EARLIER PROOF, since replaced by the `proof:` block below -
@@ -335,6 +367,12 @@ contract:
 # version 4 is recorded in 5b-450, not here. WHERE the heads went is not in
 # the counts below: a probe read each one back 0.0 mm from its duct's
 # midpoint, recorded in 5b-452.
+proof-held: >
+  the proof below is version 7's and no longer matches the code: version 8 (row
+  5b-2426) refuses a leader word it does not know, version 9 (row 5b-2500)
+  reads everything before it tags, stops in time and counts a tag that is not
+  shown, and version 10 (row 5b-2542) leaves out what the view does not show.
+  Version 10 is owed NEEDS-CHECKING Group UR before it is signed and promoted.
 proof:
   date: '2026-11-02'
   by: Ajmal PS
