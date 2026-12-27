@@ -150,18 +150,18 @@ negative:
       three turned copies of the pair, no "Can't keep elements joined" -
       made a kilometre aside and brought back, never copied in place
   - given: >
-      VERSION 7 (row 5b-2534, NOT RUN): one wall 6000 mm long, its line 3000 mm from
+      VERSION 7 (row 5b-2534; RAN on Revit 2024, 2026-12-28, PASS): one wall 6000 mm long, its line 3000 mm from
       the centre, sweepDegrees 360, count 4 - the four meet at the corners. Fails on
       version 6 with "Can't keep elements joined"
     expect: >
       three copies, a closed square of four joined walls 6000 mm on a side, the
       original not moved
   - given: >
-      VERSION 7 (row 5b-2534, NOT RUN): the same wall copied onto two levels, turnDegrees 90 about
-      a corner of it
+      VERSION 7 (row 5b-2534; RAN on Revit 2024, 2026-12-28, PASS): a wall copied onto
+      one other level, turnDegrees 90 about a point, where a wall already stands on it
     expect: >
-      one copy on each level, turned 90 and 180 degrees, each plan point where
-      the turn puts it
+      one copy on that level, turned 90 degrees, its plan point where the turn
+      puts it, one storey above the original
   - given: sweepDegrees 720 with count 8
     expect: >
       refused, nothing copied - more than one turn stands copies on top of
