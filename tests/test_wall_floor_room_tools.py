@@ -169,9 +169,30 @@ for names, numbers, count, answer, shows in [
         ("A,B", "", 1, "refused", "more names than points"),
         ("", "02,02", 2, "refused", "one number typed twice"),
         ("", "03,07", 2, "refused", "a number another room already has"),
-        ("A,A", "03,04", 2, "ok", "two rooms may share a name")]:
+        ("A,A", "03,04", 2, "ok", "two rooms may share a name"),
+        ("Office; Store; Pantry", "", 2, "refused", "three names with semicolons are three, more than two points")]:
     case("place-rooms", "", 'labelProblem(commaList(%s), commaList(%s), %d, new HashSet<string> { "07" }, "rooms") '
          '== null ? "ok" : "refused"' % (quoted(names), quoted(numbers), count), answer, "place-rooms: " + shows)
+
+for typed, answer, shows in [
+        ("Office; Store; Pantry", "Office|Store|Pantry", "names with a semicolon between them are parted there"),
+        ("Store, cold; Office", "Store, cold|Office", "and then a name may hold a comma"),
+        ("Store, cold;", "Store, cold", "one name with a comma is one name when a semicolon follows it"),
+        ("Office;;Store", "Office||Store", "an empty one in the middle keeps its place"),
+        ("Office,,Store", "Office||Store", "without a semicolon a comma parts them, as before"),
+        ("STORE", "STORE", "one name for one point stays one name"),
+        ("none", "", "none is no name")]:
+    case("place-rooms", "", 'string.Join("|", commaList(%s))' % quoted(typed), answer, "place-rooms, a list: " + shows)
+
+for names, numbers, count, answer, shows in [
+        ("Office", "S1;S2;S3", 3, "No name was given for point(s) 2, 3, so Revit's own stands there",
+         "fewer names than points: the points without one are said"),
+        ("Office,,Store", "S1", 3, "No name was given for point(s) 2, so Revit's own stands there. "
+         "No number was given for point(s) 2, 3, so Revit's own stands there", "names and numbers each, a gap in the middle too"),
+        ("", "S1,S2", 2, "", "no names at all were not asked for, so nothing is said"),
+        ("A,B", "", 2, "", "a name for every point: nothing to say")]:
+    case("place-rooms", "", 'notGiven(commaList(%s), commaList(%s), %d)' % (quoted(names), quoted(numbers), count),
+         answer, "place-rooms: " + shows)
 
 for numbers, unread, answer, shows in [
         ("01,02", '"02", "09"', "refused", "a number on a space whose phase could not be read is not passed in silence"),
@@ -424,8 +445,10 @@ def as_text():
            "a type handed in itself and named in leaveOut is passed over too")
 
     print("PLACE_ROOMS (#2189)")
-    card = held_back("place-rooms", 7)
+    card = held_back("place-rooms", 8)
     cs = code("place-rooms")
+    check("- name: notNamed" in card and "notNamed = notGiven(nameList, numberList, chosen.Count);" in cs,
+          "points that got no name or number are said in an output of their own")
     before(cs, "labelWhy = labelProblem(", "doc.Create.NewRoom(level, where)",
            "names and numbers are checked before the first room is placed")
     check("else if (!wantAreas && !atPoints && (nameList.Count > 0 || numberList.Count > 0))" in cs,
