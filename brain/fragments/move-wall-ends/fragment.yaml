@@ -1,0 +1,167 @@
+heron-agent: HERON-REVIT-ELE-010
+heron-step: 17
+heron-status: DRAFT
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-GEO-086
+semantic-identity: "move the end of a wall to a point or to a new length, or trim and extend walls to a boundary line"
+kind: action
+domain: revit.geometry
+capability: MOVE_WALL_ENDS
+version: 1
+source: OFFICIAL
+risk: MODIFY
+
+# WHY IT EXISTS - issues #2178 and #2229, 2026-12-27. Three walls drawn with one
+# end too short were deleted and drawn again, because no tool moved one end; and
+# "extend these walls to this boundary line" reached ATTACH_WALLS, another job.
+#
+# THE NEAREST CARDS, AND WHY THIS IS ITS OWN:
+#   TRIM_EXTEND_ELEMENTS  (PROVEN) takes exactly TWO elements and moves BOTH to
+#                         their corner. Here one end of each wall moves and the
+#                         boundary does not. Its input - two things, no point, no
+#                         length - would have to change for every call.
+#   MOVE_ELEMENTS         moves the whole wall.
+#   SET_ELEMENT_LEVEL     a wall's base and top, never its length in plan.
+#
+# A CURTAIN WALL IS LEFT OUT: its grid lines, panels and curtain doors change with
+# its length, and nothing here reads them back, so a loss would go unsaid. A
+# STACKED WALL IS LEFT OUT too: RevitAPI.xml does not say that FindInserts and
+# the joins of one give what belongs to its parts, and that is not measured.
+#
+# WHAT IT IS NOT: only walls. Ducts, pipes, trays, conduits, beams and lines are
+# left out by name - a rewritten run curve has been seen to delete the takeoffs
+# on it (the trap on TRIM_EXTEND_ELEMENTS's card), and that is a job of its own.
+
+purpose: >
+  Moves ONE END of a wall and leaves the other end where it is. Its id, type,
+  height and everything set in it stay. Where the end goes is said one way: a
+  point; a new length, or longer or shorter by so much; or a boundary - a wall,
+  a grid line, a drawn line, a reference plane, or two points - that one wall or
+  many are trimmed, extended or stretched to.
+
+  Left out by name, and the rest done: one that is pinned, in a group, held by
+  another user, in a design option not being edited, a stacked or a curtain type,
+  or with an edited profile; one whose line never meets the boundary; and one that
+  would lose an insert by getting shorter. But an error Revit shows when the job
+  is kept takes every wall back, and so does a rebuild that fails.
+
+  Both ends, everything set in it, and what ends on it or stands beside it are
+  read back after Revit has rebuilt it. One that did not come out as asked, or
+  took another along, is put back. One that only lost its join is named.
+
+  A straight wall or an arc. Not an ellipse or a free curve. Not tested in Revit.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    # The walls - the selection, or what the step before found. Not needed when
+    # `wallIds` is given.
+    - name: elements
+      type: IList<Element>
+      optional: true
+    # Walls by id instead, commas between: "352516, 352517". Given, what is
+    # selected is not looked at. One not found refuses the whole call.
+    - name: wallIds
+      type: string
+      source: request
+      optional: true
+      absent: none
+    # Which end moves: start (the end the wall was drawn from), end, or nearest.
+    # Left out: nearest to the point or the boundary; for a length, end.
+    - name: whichEnd
+      type: string
+      source: request
+      optional: true
+      absent: none
+    # ONE OF THE NEXT THREE. Where the end goes, "x,y" in MILLIMETRES from the
+    # project's internal origin, as CREATE_WALL takes its points.
+    - name: toPoint
+      type: string
+      source: request
+      optional: true
+      absent: none
+    # The wall's new length in MILLIMETRES, digits only - "4000" - or "+500" and
+    # "-300" for longer and shorter by.
+    - name: newLength
+      type: string
+      source: request
+      optional: true
+      absent: none
+    # What to trim or extend to: an element's id, "grid B", "plane Setback", or
+    # two points "0,5000; 8000,5000" in MILLIMETRES. The end goes to that
+    # element's own line in plan, carried on past its ends when it is straight.
+    - name: boundary
+      type: string
+      source: request
+      optional: true
+      absent: none
+    # true: a straight wall may swing round to a point that is off its line. Left
+    # out, such a point is refused with how far off it is.
+    - name: turn
+      type: bool
+      source: request
+      optional: true
+      absent: "false"
+  provides:
+    - name: moved
+      # Walls whose end moved, read back.
+      role: result
+      type: int
+    - name: movedWalls
+      role: result
+      type: IList<ElementId>
+    - name: eachWall
+      # One line a wall: which end, from where to where, its length before and
+      # after, the angle it swung, what it is joined to now and what is no longer
+      # joined to it, and what could not be checked. A STRING, because a reply cuts
+      # a list to three items.
+      role: accounting
+      type: string
+    - name: leftOut
+      # Each wall left alone or put back, and why.
+      role: accounting
+      type: string
+    - name: refused
+      # Why nothing was changed. Empty when a wall was moved or already there.
+      role: accounting
+      type: string
+    - name: findings
+      type: IList<string>
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. `LocationCurve.Curve` is settable and
+  `ElementsAtJoin`, `HostObject.FindInserts`, `Element.GetDependentElements`,
+  `Wall.IsStackedWall`, `Wall.IsStackedWallMember`, `Wall.StackedWallOwnerId`,
+  `DesignOption.GetActiveDesignOptionId`, `ReferencePlane.BubbleEnd` and
+  `Grid.Curve` are on 2020 through 2027, compiled on each. An edited profile is
+  found by the Sketch that belongs to the wall, because `Wall.SketchId` is not on
+  2020 and 2021. No ElementId is built from a number; a typed id is matched as
+  text. REVIT'S OWN BEHAVIOUR IS NOT MEASURED: what it does with a door near the
+  end that moves, and with a joined neighbour. Both are read back.
+
+# ROUTING - CREATE_WALL's table names this card too.
+#
+#   "extend these walls to this boundary line" -> here, `boundary`
+#   "make this wall 4000 long"                 -> here, `newLength`
+#   "make these two walls meet at a corner"    -> TRIM_EXTEND_ELEMENTS - both move
+#   "move this wall 200 to the left"           -> MOVE_ELEMENTS - the whole wall
+#   "attach these walls to the roof"           -> ATTACH_WALLS - their tops
+#   "split this wall in two"                   -> no tool does that yet
+
+utterances:
+  - move the end of this wall to a point
+  - make this wall longer
+  - make this wall shorter and keep the other end
+  - change the length of this wall
+  - extend these walls to this boundary line
+  - trim these walls back to that line
+  - stretch the end of this wall to the grid line
+  - shorten this wall at one end
+  - make this wall 3000 long from its start

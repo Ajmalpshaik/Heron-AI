@@ -1,0 +1,69 @@
+# MOVE_WALL_ENDS - written 2026-12-27 with no Revit. NOT RUN. The plan sums are run
+# by tests/test_wall_floor_room_tools.py; everything below needs a scratch model.
+# The wall in most cases: CREATE_WALL, 4000 mm along X from 0,0, 3000 high, one
+# 900 door with its middle 1000 from the start.
+positive:
+  - given: the wall, whichEnd end, toPoint "6000,0"
+    expect: >
+      moved 1. Its id, type and height as before; start at 0,0, end at 6000,0; the
+      door still 1000 from the start. eachWall says 4000 mm before and 6000 now
+  - given: the wall, newLength "+500"
+    expect: moved 1, 4500 long, the start where it was
+  - given: the wall, newLength "3500", whichEnd start
+    expect: moved 1, start at 500,0, end at 4000,0, and the door's place in the model unchanged
+  - given: >
+      three parallel walls of different lengths and a grid B across them, boundary
+      "grid B", two of the walls short of it and one past it
+    expect: moved 3, every one ending on the grid, the far ends unchanged
+  - given: a wall and boundary the id of another wall it stops 300 short of
+    expect: >
+      moved 1, its end on that wall's location line, joined to it in plan; that
+      wall's own ends unchanged
+  - given: a curved wall, a quarter circle of radius 3000, newLength "5000"
+    expect: moved 1, the same centre and radius, 5000 measured round the arc
+  - given: a wall and toPoint 400 off its line, turn true
+    expect: >
+      moved 1, its end at the point, the start unchanged, any door the same distance
+      from the start, and eachWall gives the angle before and after
+
+negative:
+  - given: the wall, newLength "1200"
+    expect: >
+      moved 0 - the door reaches 1450 from the start, so the wall would lose it.
+      The door is named with its id, and nothing changed
+  - given: the wall and toPoint "6000,400", turn left out
+    expect: moved 0, saying the point is 400 mm off its line and naming 6000,0 as the nearest point on it
+  - given: the wall, newLength "4"
+    expect: moved 0, saying it would be 4 mm and that 4 m is 4000
+  - given: toPoint and newLength both given; and neither, nor a boundary
+    expect: refused both times before any wall is read
+  - given: two walls, one parallel to the boundary
+    expect: moved 1; the parallel one in leftOut, "its line never meets"
+  - given: the wall pinned; and in a group; and with an edited profile; and held by another user
+    expect: moved 0 each time, each named with its own reason
+  - given: a curtain wall, newLength "+500"
+    expect: moved 0, saying its grid lines, panels and doors are not checked here
+  - given: the wall with a switch hung on it 3800 from its start, newLength "3500"
+    expect: moved 0, the switch named with its id
+  - given: a duct selected
+    expect: moved 0, saying it is not a wall
+  - given: two walls joined in an L, the free end of one moved
+    expect: moved 1 and the other wall not moved at all. Were it dragged along, the wall is put back and that is said
+
+  - given: >
+      a wall 6000 long with a partition that ends on its middle, 5000 from the
+      start; newLength "4000"
+    expect: >
+      moved 1, and eachWall says NO LONGER JOINED to the wall with that partition's
+      id. The partition has not moved; had it, the wall is put back and that is said
+  - given: a wall trimmed to a boundary wall that has a partition of its own at that place
+    expect: moved 1, the boundary wall and that partition not moved
+  - given: a stacked wall; and one part of it by id
+    expect: moved 0 both times, each saying a stacked wall is not done here
+  - given: three walls, where Revit cannot rebuild the model after the second
+    expect: >
+      the call stops and names the second wall. The third is not tried, and the
+      first is back as it was
+
+second_route:
+  - Revit's own Properties Length and Modify > Trim/Extend Multiple on a copy of the same walls, and REPORT of the wall's Length parameter against eachWall

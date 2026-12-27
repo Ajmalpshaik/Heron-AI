@@ -1,0 +1,98 @@
+# ROUTING SENTENCES FROZEN 2026-12-27, BEFORE ANY CARD WAS CHANGED - session
+# BUILD: walls, floors, openings and rooms, issues #2171, #2173, #2178, #2179,
+# #2187, #2189, #2190, #2193 and #2229.
+#
+# Kinds, kept in groups of their own:
+#   issue       the sentences the issues quote, word for word
+#   plain       held out: how a modeller would ask for the same job
+#   stays       jobs of the tools standing beside these. They must NOT move
+#
+# MOVE_WALL_ENDS and EDIT_FLOOR_BOUNDARY do not exist on main: a miss there on
+# main is the gap itself, not a fault of the search.
+#
+# Read by tools/score-routing.py --sentences. Never reworded to buy back a rank.
+groups:
+- group: 'issue'
+  sentences:
+  - say: move the end of a wall to a point, change wall length keeping the other end
+    expect: want MOVE_WALL_ENDS
+  - say: set the wall length, drag the wall end by a distance
+    expect: want MOVE_WALL_ENDS
+  - say: change the location line curve of an existing wall to new start and end coordinates
+    expect: want MOVE_WALL_ENDS
+  - say: extend these walls to this boundary line
+    expect: want MOVE_WALL_ENDS
+  - say: edit the boundary sketch of an existing ceiling or floor to a new outline
+    expect: want EDIT_FLOOR_BOUNDARY
+- group: 'plain'
+  sentences:
+  - say: make this wall 4000 long and keep its start where it is
+    expect: want MOVE_WALL_ENDS
+  - say: stretch the wall end to the grid line
+    expect: want MOVE_WALL_ENDS
+  - say: trim these walls back to this wall
+    expect: want MOVE_WALL_ENDS
+  - say: shorten this wall by moving its end
+    expect: want MOVE_WALL_ENDS
+  - say: change the outline of this floor
+    expect: want EDIT_FLOOR_BOUNDARY
+  - say: edit the boundary of this ceiling
+    expect: want EDIT_FLOOR_BOUNDARY
+  - say: give the existing slab a new shape
+    expect: want EDIT_FLOOR_BOUNDARY
+  - say: draw a wall here but do not join its ends
+    expect: want CREATE_WALL
+  - say: create a wall that stops against the curtain wall without joining
+    expect: want CREATE_WALL
+  - say: cut a window opening in this curved wall
+    expect: want CREATE_OPENING
+  - say: cut an opening in the ceiling with this id
+    expect: want CREATE_OPENING
+  - say: replace this material everywhere but leave out this wall type
+    expect: want REPLACE_MATERIAL
+  - say: place a room here called STORE with number 01
+    expect: want PLACE_ROOMS
+  - say: place rooms at these points with these names and numbers
+    expect: want PLACE_ROOMS
+  - say: add the same curtain grid lines to all these curtain walls
+    expect: want ADD_CURTAIN_GRID_LINES
+  - say: change the same column of panels on every curtain wall selected
+    expect: want SET_CURTAIN_PANEL_TYPE
+- group: 'stays'
+  sentences:
+  - say: draw a wall from here to there
+    expect: want CREATE_WALL
+  - say: move this wall 200 to the left
+    expect: want MOVE_ELEMENTS
+  - say: make these two walls meet at a corner
+    expect: want TRIM_EXTEND_ELEMENTS
+  - say: extend this line until it meets that one
+    expect: want TRIM_EXTEND_ELEMENTS
+  - say: attach these walls to the roof
+    expect: want ATTACH_WALLS
+  - say: do not let this wall join at its end
+    expect: want DISALLOW_JOIN
+  - say: split this wall in two
+    expect: not-a-write
+  - say: make the wall tops follow the roof
+    expect: want SHAPE_WALL_TOPS_TO_ROOF
+  - say: extend this roof to that roof
+    expect: want EXTEND_ROOF_TO_ROOF
+  - say: draw a floor from this outline
+    expect: want CREATE_FLOOR
+  - say: make a ceiling in this room
+    expect: want CREATE_CEILING
+  - say: cut a shaft through these floors
+    expect: want CREATE_OPENING
+  - say: rename these rooms
+    expect: neutral
+  - say: renumber the rooms in order
+    expect: want RENUMBER_SEQUENTIAL
+  - say: put mullions on the curtain grid lines
+    expect: neutral
+  - say: how long is this wall
+    expect: not-a-write
+  - say: what is the area of this floor
+    expect: not-a-write
+  - say: set the beam end extension to 150 mm
+    expect: want SET_FRAMING_END_EXTENSION

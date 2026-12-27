@@ -23,8 +23,18 @@ its issue.
 
 ### New tools and options, 27 December 2026 (not run in Revit)
 
-Each is DRAFT and says so when it runs. The checks owed are [Group UJ](docs/needs-checking/group-uj.md).
+Each is DRAFT and says so when it runs. The checks owed are [Group UF](docs/needs-checking/group-uf.md) and
+[Group UJ](docs/needs-checking/group-uj.md).
 
+- **Move a wall's end** (`MOVE_WALL_ENDS`, new): to a point, to a new length, or trim and extend one wall or many to a wall, a
+  grid, a line or a reference plane. The other end and the doors stay (#2178, #2229).
+- **Change the outline of a floor or ceiling that is already there** (`EDIT_FLOOR_BOUNDARY`, new, Revit 2022 and later): it keeps
+  its id, type, height and what hangs on it. Revit 2020 and 2021 give an add-in no way in (#2179).
+- **Create Wall** can leave the ends of a new wall not joined (#2173).
+- **Create Opening** takes the floor or wall by its id, and cuts a wall along an arc (#2193, #2171).
+- **Replace Material** can leave out the types behind the elements Revit names (#2187).
+- **Place Rooms** gives rooms and spaces at points their names and numbers in one go (#2189).
+- **Add Curtain Grid Lines** and **Set Curtain Panel Type** can do the same on several curtain walls at once (#2190).
 - **Create Similar** (`CREATE_SIMILAR`, new): one more element like the selected one, with its type and its settings, at a place that
   is typed. A door may go in another wall; a copied wall leaves its doors behind (#2230).
 - **Rebar bending detail** (`PLACE_REBAR_BENDING_DETAIL`, new, Revit 2024 and later): the bent shape with its leg lengths, beside

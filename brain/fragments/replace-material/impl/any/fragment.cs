@@ -1,6 +1,6 @@
-// NOT STANDALONE. Assumes `doc`, `elements`, `findMaterial` and
-// `replaceMaterial` are in scope; leaves `layersChanged`, `parametersChanged`,
-// `typesTouched`, `skippedInGroup` and `findings` behind.
+// NOT STANDALONE. Assumes `doc`, `elements`, `findMaterial`, `replaceMaterial`
+// and `leaveOut` are in scope; leaves `layersChanged`, `parametersChanged`,
+// `typesTouched`, `skippedInGroup`, `leftOut` and `findings` behind.
 //
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16).
 //
@@ -104,12 +104,88 @@ var sameMaterial = findMaterial.Id == replaceMaterial.Id;
 // a second visit tried it again and `refusals` counted one refusal as two.
 var seen = new HashSet<ElementId>();
 
+// VERSION 5 (issue #2187): TYPES LEFT OUT. Revit says "Can't keep elements
+// joined" when the job is KEPT, after this has ended, so it cannot be caught
+// here and the whole swap is rolled back. `leaveOut` is the way on: the ids Revit
+// named, or type names. The types behind them, and every element of those types,
+// are left alone and the rest is swapped. Every word in it must be found BEFORE
+// anything is changed. Left out, nothing here runs.
+// ---- RUN ALONE: begin (tests/test_wall_floor_room_tools.py)
+// Pieces parted by ";". One of digits, commas and spaces only is ids; any other
+// is one type's name, commas and all. {"id", text} or {"name", text}.
+Func<string, List<string[]>> leftOutWords = text =>
+{
+    var words = new List<string[]>();
+    if (string.Equals((text ?? "").Trim(), "none", StringComparison.OrdinalIgnoreCase)) return words;
+    foreach (var piece in (text ?? "").Split(';'))
+    {
+        var one = piece.Trim();
+        if (one.Length == 0) continue;
+        if (one.All(c => (c >= '0' && c <= '9') || c == ',' || c == ' ' || c == '\t'))
+            foreach (var id in one.Split(new[] { ',', ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries))
+                words.Add(new[] { "id", id });
+        else words.Add(new[] { "name", one });
+    }
+    return words;
+};
+// ---- RUN ALONE: end
+var leftOut = new List<ElementId>();
+var leftOutElements = 0;
+var leaveOutWhy = new List<string>();
+var asksToLeave = leftOutWords(leaveOut);
+if (asksToLeave.Count > 0)
+{
+    var idsAsked = new HashSet<string>(asksToLeave.Where(w => w[0] == "id").Select(w => w[1]));
+    var idsFound = new Dictionary<string, Element>();
+    if (idsAsked.Count > 0)
+    {
+        // As TEXT, each element's own id against what was typed (D-05).
+        foreach (var candidate in new FilteredElementCollector(doc).WhereElementIsNotElementType())
+            if (idsAsked.Contains(candidate.Id.ToString())) idsFound[candidate.Id.ToString()] = candidate;
+        foreach (var candidate in new FilteredElementCollector(doc).WhereElementIsElementType())
+            if (idsAsked.Contains(candidate.Id.ToString())) idsFound[candidate.Id.ToString()] = candidate;
+    }
+    var typesHere = new List<Element>();
+    foreach (var element in elements)
+    {
+        // A type can be handed in itself, and then it is the type meant.
+        var itsType = element == null ? null : element is ElementType ? element : doc.GetElement(element.GetTypeId());
+        if (itsType != null && !typesHere.Any(t => t.Id == itsType.Id)) typesHere.Add(itsType);
+    }
+    foreach (var word in asksToLeave)
+    {
+        var behind = new List<Element>();
+        if (word[0] == "id")
+        {
+            if (!idsFound.ContainsKey(word[1])) { leaveOutWhy.Add("no element with the id " + word[1] + " is in this model"); continue; }
+            var named = idsFound[word[1]];
+            var itsType = named is ElementType ? named : doc.GetElement(named.GetTypeId());
+            if (itsType == null) { leaveOutWhy.Add("the element with the id " + word[1] + " has no type"); continue; }
+            behind.Add(itsType);
+        }
+        else
+        {
+            behind.AddRange(typesHere.Where(t => string.Equals(t.Name, word[1], StringComparison.OrdinalIgnoreCase)));
+            if (behind.Count == 0)
+            {
+                leaveOutWhy.Add("no element handed in is of a type called \"" + word[1] + "\" - their types are "
+                    + string.Join(", ", typesHere.Take(8).Select(t => "\"" + t.Name + "\""))
+                    + (typesHere.Count > 8 ? " and " + (typesHere.Count - 8) + " more" : ""));
+                continue;
+            }
+        }
+        foreach (var itsType in behind) if (!leftOut.Contains(itsType.Id)) leftOut.Add(itsType.Id);
+    }
+}
+
 foreach (var element in elements)
 {
     if (element == null || !seen.Add(element.Id)) continue;
-    if (sameMaterial) break;
+    if (sameMaterial || leaveOutWhy.Count > 0) break;
+    if (leftOut.Contains(element.Id)) { leftOutElements++; continue; }
 
     var typeElement = doc.GetElement(element.GetTypeId());
+    if (typeElement != null && leftOut.Contains(typeElement.Id)) { leftOutElements++; continue; }
     var firstLook = typeElement != null && !alreadyDone(typeElement);
     var typeChanged = false;
 
@@ -238,7 +314,13 @@ foreach (var element in elements)
     if (typeChanged) typesEdited++;
 }
 
-if (sameMaterial)
+if (leaveOutWhy.Count > 0)
+{
+    leftOut.Clear();
+    findings.Add("leaveOut could not be read as asked: " + string.Join("; ", leaveOutWhy) + ". It takes the ids Revit "
+        + "named, or the names of types to leave alone, parted by \";\". NOTHING WAS CHANGED");
+}
+else if (sameMaterial)
     findings.Add(string.Format("'{0}' is both the material to find and the one to put in its place, so there is "
         + "nothing to change. NOTHING WAS CHANGED", findMaterial.Name));
 else findings.Add(string.Format(
@@ -248,6 +330,12 @@ else findings.Add(string.Format(
 if (typesEdited > 0)
     findings.Add(string.Format("{0} TYPE(s) were edited, which changes EVERY element of those types in "
         + "the model and not only the ones handed in", typesEdited));
+
+if (leftOut.Count > 0)
+    findings.Add(string.Format("LEFT OUT, as asked: {0} type(s) - {1} - and with them {2} of what was handed in. They "
+        + "still hold what they held, '{3}' among it where they had it", leftOut.Count,
+        string.Join(", ", leftOut.Select(id => "'" + doc.GetElement(id).Name + "'")), leftOutElements,
+        findMaterial.Name));
 
 if (skippedInGroup.Count > 0)
     findings.Add(string.Format("{0} element(s) inside groups were left alone - the parameter does not "
