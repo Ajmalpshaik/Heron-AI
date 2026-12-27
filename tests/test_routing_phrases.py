@@ -318,6 +318,19 @@ CHANGES = [
     # until WRITE_ELEMENT_PARAMETERS had a line about the Comments beside them.
     ('set the Comments of the selected ducts to "Insulate before ceiling"', "WRITE_ELEMENT_PARAMETERS",
      "5b-2402: the write beside the new words of the select"),
+    # 2026-12-27, three jobs that had no tool. Frozen first in
+    # routing-sentences-2026-12-27-last3.yaml and declared on no card.
+    ("make another one like this here", "CREATE_SIMILAR",
+     "issue #2230: no tool made one more like the selected one"),
+    ("put a bending detail next to the selected rebar in this section",
+     "PLACE_REBAR_BENDING_DETAIL", "issue #2227: no tool placed one"),
+    ("put a freeform bar along this arc in the wall", "PLACE_FREE_FORM_REBAR",
+     "issue #2228: no tool placed one"),
+    # Right on main too, and held beside them.
+    ("put a second set 3 metres over", "COPY_ELEMENTS",
+     "issue #2230: a copy by a distance stays a copy"),
+    ("sketch a rebar along this line in the wall", "PLACE_REBAR",
+     "issue #2228: a bar in a plane stays PLACE_REBAR's"),
 ]
 
 _WORDS = "2026-12-26: a read on main b508d5c6, a write once the write beside it was reworded"
