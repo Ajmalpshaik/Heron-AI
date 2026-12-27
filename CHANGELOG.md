@@ -47,7 +47,7 @@ The checks owed are [Group UK](docs/needs-checking/group-uk.md).
 Found in a run on Revit 2024. Four of these tools were proved and are DRAFT again until they are proved again. The checks owed are
 [Group UR](docs/needs-checking/group-ur.md); 23 more tools with the same fault are listed in #2424.
 
-- **What a view does not show is no longer counted as missing a tag there** (`FIND_UNTAGGED_ELEMENTS`). Every duct of a model asked
+- **What a view does not show is no longer counted as missing a tag there** (`FIND_UNTAGGED_ELEMENTS`), nor is a category that is turned off there. Every duct of a model asked
   about one plan came back as 1,016 without a tag; the ones on other floors are now a number of their own (#2416).
 - **A duct or pipe that is not split says why** (`SPLIT_MEP_RUN`), with its length and the distance asked (#2417).
 - **Spaces with no load are told the one real reason** (`READ_SPACE_LOADS`), once, with the count. Loads never calculated had been
@@ -67,9 +67,9 @@ Found in a run on Revit 2024. Four of these tools were proved and are DRAFT agai
   `CHECK_EQUIPMENT_CLEARANCE`). 126 valves had run past the time limit with no answer; 100 now take 2 seconds (#2431).
 - **Only what the view shows is tagged** (`TAG_ELEMENTS_IN_VIEW`). Given every duct of a model for one plan, it had put tags on ducts of
   other floors that nobody could see. They are left alone and counted now, and a call where nothing given is shown is refused. The
-  reinforcement symbols (`PLACE_REINFORCEMENT_SYMBOLS`) do the same; six more tools are listed in #2451. Not run in Revit yet (#2449).
-- **A tag the view hides counts as a tag** in `FIND_UNTAGGED_ELEMENTS` too, and both tools say how many are hidden. Not run in Revit yet
-  (#2450).
+  reinforcement symbols (`PLACE_REINFORCEMENT_SYMBOLS`) do the same, not run in Revit yet; six more tools are listed in #2451. A 3D view that is not locked is refused in plain words (#2449).
+- **A tag the view hides counts as a tag** in `FIND_UNTAGGED_ELEMENTS` too, and both tools say how many are hidden. A hidden
+  tag is not run in Revit yet (#2450).
 
 ### New view tools and options, 27 December 2026 (partly run on Revit 2024)
 
