@@ -253,7 +253,26 @@ capability: SET_PARAMETER_VALUES_BY_ID
 # type's own name and a list value are refused naming the tool that takes
 # them: EDIT_TEXT_VALUES with field Name, and WRITE_ELEMENT_PARAMETERS. Kept
 # out of the purpose and the identity line, for the reason version 3 gives.
-version: 12
+#
+# VERSION 13 (2026-12-27, row 5b-2247, issue #1995) - AN ELEMENT ID ALONE. A row
+# of three parts, id|parameter|new, reads the element and its old value from
+# the model, so one value on one element needs no table read first. The full
+# row, a CSV and a key are version 12's run. An id alone can name another
+# element than the one meant and nothing here can tell, so the reply gives the
+# category, the name and the old value of each beside the new one. One another
+# user has borrowed is refused; where that cannot be read, `findings` names the
+# id. Its value is percent-decoded like any other row's - %25 typed by hand is
+# written as % - and `findings` says each value that changed so. Seen in Revit
+# 2024 on 2026-12-27 (UI3), but for a borrowed element and a percent code.
+#
+# VERSION 14 (2026-12-27, issue #2192) - A LIST VALUE BY ITS WORD. A wall type's
+# Function or a wall's Structural Usage is a whole number Revit shows as a word,
+# and version 13 refused the word and pointed at WRITE_ELEMENT_PARAMETERS. Now
+# any row - by id, by key, from a CSV - takes the word Properties shows, read
+# the way that card reads it, and a word that is no choice is refused naming
+# them all. What Revit took as text before it still takes first. Seen in Revit
+# 2024 on 2026-12-27 (UI4), by id.
+version: 14
 source: OFFICIAL
 risk: MODIFY
 
@@ -311,7 +330,10 @@ contract:
     - name: doc
       type: Document
     # TWO SHAPES; the first row says which. BY ID (the Companion's table):
-    # id|uniqueId|parameter|was|new per row. BY ANY PARAMETER VALUE: first row
+    # id|uniqueId|parameter|was|new per row - or, with only the id known,
+    # id|parameter|new: 123456|Mark|P-12. Then nothing guards against an id
+    # that names another element, so tell the modeller what rowFindings says
+    # was written on. BY ANY PARAMETER VALUE: first row
     # key=<parameter>|in=<categories>, then <key value>|<parameter>=<value>
     # per element, any number of parameter=value after the key - e.g.
     # key=Number|in=Rooms;1|Name=Lift Lobby;2|Name=Staircase 1. Categories as
@@ -322,7 +344,9 @@ contract:
     # types=yes on the first row looks among the TYPES in those categories -
     # key=Type Name|in=Columns|types=yes;305mm Diameter|Material= Teak - and a
     # parameter holding another element takes a material or a level by name,
-    # or a family type as Family: Type. Two shared parameters with one name
+    # or a family type as Family: Type. A list - a wall type's Function - takes
+    # the word Properties shows, and a wrong one is refused naming the choices.
+    # Two shared parameters with one name
     # are told apart by GUID - Equipment Tag
     # {e133774c-3f62-45f1-a0c6-7e6c6238380b} - as REPORT_PARAMETER_INVENTORY
     # prints it. A key with a * names EVERY element or type whose key matches
@@ -331,7 +355,8 @@ contract:
     # types=yes|Family Name=KDF Square Diffuser;*|Manufacturer=|URL= clears
     # both on every type of that family. A blank value writes empty text.
     # HISTORY. types=yes is VERSION 4. VERSION 6: "Two shared parameters
-    # with...". VERSION 8: "A key with a...".
+    # with...". VERSION 8: "A key with a...". VERSION 13: id|parameter|new.
+    # VERSION 14: a list by its word.
     - name: rows
       type: string
       source: request
@@ -454,7 +479,9 @@ contract:
     - name: rowFindings
       # Every stale and refused row as ONE string joined by " | ", shown whole
       # where a list is cut to three items (IMPORT_PARAMETER_VALUES' 5b-439).
-      # Empty on a clean run (D-52).
+      # Empty on a clean run (D-52) - but for rows given by id alone (version
+      # 13), where a run that wrote says what each id named: its category, its
+      # name, the value before and the value now.
       role: accounting
       type: string
 
@@ -475,7 +502,9 @@ proof-held: >
   applied and readBack for keyed rows, counts a keyed row after reading it back,
   and names the tool that takes a type's name or a list value, so its C# moved.
   It is DRAFT until those are seen in Revit - issues #2161, #2192 and #2121
-  (D-30).
+  (D-30). Version 13 adds a row of three parts, id|parameter|new (row 5b-2247),
+  and version 14 sets a list value by its word (issue #2192). Both were seen in
+  Revit 2024 on 2026-12-27, in part (Group UI), and neither is proven.
 proof:
   date: '2026-11-24'
   by: Ajmal PS
@@ -688,3 +717,6 @@ utterances:
   # declared: declared, it moved "select the room named Kitchen" (frozen set
   # 2026-11-21-b) from READ_SELECTION to this card, a write.
   - give these rooms the names on my list
+  # ADDED 2026-12-27, row 5b-2247 - version 13, an id alone. At the END, as
+  # above.
+  - set the Mark of element id 123456 to P-12
