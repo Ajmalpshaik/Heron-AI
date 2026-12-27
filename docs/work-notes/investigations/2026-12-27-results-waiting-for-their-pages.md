@@ -41,6 +41,16 @@ Its page came in with pull request #2386, after this branch last took main. Run 
 | UL5 | **Run.** One new view with 2 of 2 lines; the mark stays behind, named only *1 x Views*; the other view does not come. **A line hidden with Hide in View does not come, and the reply does not say so** | the reply's words |
 | UL6 | **PASS.** A closed file, 3 views twice, the new names, a comma refused with the sentence about `;`, the file unchanged and not open after. A name not found gives no list of the views the file has | - (strike the row) |
 
+## Group UO, ninth batch
+
+Its page came in with pull request #2402, after this branch last took main. Run on 2026-12-28, cards
+as on main `f8e4d65a5`.
+
+| ID | Result | Left |
+|---|---|---|
+| UO2 | **PASS.** Three ducts and one flex duct: *3 duct(s) weigh 1.07 kg in all. Fittings are not in it. NOT WEIGHED: 1 flex duct, which is not sheet metal.* It is also the flex-among-rigid case [row 5b-2340](../../fragment-issues/row-5b-2340.md) waits for, in part, on version 2 | - (strike the row) |
+| UO12 | **PASS**, both halves: no `category BuiltInCategory` and no `curve Duct` line; one line at the end names them as not printed | - (strike the row) |
+
 ## Runs with no check row of their own
 
 All Revit 2024, 2026-12-27. The commit is not named for every one of these.

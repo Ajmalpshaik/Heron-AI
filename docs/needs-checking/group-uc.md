@@ -275,3 +275,15 @@ signed or promoted. A row not named here did not run.
 
 Also seen: a room is named only as Revit shows it, *Name Number* (*Room 711*). Its number alone and its element
 id are refused, where a view takes its id.
+
+### Later run on Revit 2024, 2026-12-28 (ninth batch)
+
+Cards as on main `f8e4d65a5`, scratch models made for the test. Nothing is
+signed or promoted. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| UC3 | **Part, PASS.** Crossing pipes, a short pipe on a long one's middle, 40 on 50 and a desk turned 45 degrees: none listed, each pair named with what differs; a tolerance of 600 refused | rings, title blocks, spaces, phases |
+| UC27 | **Part, PASS.** A wall and a floor mirrored in place: 1 mirrored, the floor in `notChecked`; two equal points: nothing mirrored, and said (outcome NOTHING CHANGED). `ATTACH_WALLS` needs Revit 2025 or later: not run | a curtain panel to a wall type; `ATTACH_WALLS` on 2025 or later |
+| UC38 | **Part, PASS.** The branch alone with `withinSelectionOnly` true: 0 broken; a wall: `nothingToDisconnect`; a pipe and its elbow: 1 broken | a main with three taps; fabrication parts |
+| UC59 | **Part.** A pipe through a wall: 1 found | the Navisworks file, an in-place ceiling, a link on 2024 |

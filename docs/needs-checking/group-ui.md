@@ -37,7 +37,7 @@ setting of Revit itself: write down the file Revit is on before, and put it back
 | **UI10** | **What it must leave alone.** A name two families have; a name no type has; two walls of different types selected; the id of a wall type with `category=Pipes` | **Must refuse:** each names the choices, and the default is as it was. |
 | | *CREATE_PIPE_FLUID, new* (#2224) | |
 | **UI11** | **THE UNITS, AND THE FIRST THING TO RUN.** `fluidName=Water copy copyFrom=Water`; then *Test fluid* with two rows - 10 °C, 3 mPa.s, 1040 kg/m³ and 20 °C, 2.5 mPa.s, 1035 kg/m³; then one more in `units=imperial` | *Water copy* shows Water's own numbers in Mechanical Settings > Fluids, and the reply says the same ones. *Test fluid* shows what was typed. The rows of zeros in Revit's own glycol tables do not stop it; a copy of such a glycol counts them. **If a number differs, stop: the units are wrong.** |
-| **UI12** | **What it must leave alone.** *Test fluid* again; one row with two numbers; a viscosity in Pa.s (0.003 at 1040 kg/m³); 68, 1.0, 62.4 with no units given; a copy of a fluid that is not there; a name and no numbers | **Must refuse:** each with its own reason, never one about a glycol. No new fluid is there, not even an empty one. |
+| ~~**UI12**~~ | **What it must leave alone.** *Test fluid* again; one row with two numbers; a viscosity in Pa.s (0.003 at 1040 kg/m³); 68, 1.0, 62.4 with no units given; a copy of a fluid that is not there; a name and no numbers | **Must refuse:** each with its own reason, never one about a glycol. No new fluid is there, not even an empty one. |
 | | *LOAD_FABRICATION_SERVICES, new* (#2226) | |
 | **UI13** | **Two services loaded, one unloaded.** A project whose fabrication configuration is chosen; two services by name; then one of them with `unload=true`; then one with `reloadFirst=true`, in a copy with parts drawn | MEP Fabrication Settings shows both under loaded services, then one. If Revit wants the configuration reloaded first, the reply says so and nothing changed. After the reload the parts are still joined; if it would disconnect any, the reply says how many and nothing was kept. **Three things nobody knows, to write down:** whether Revit counts any element as changed for a service load - if none, Heron rolls it back as it does a default type; whether a reload that was rolled back is really undone in MEP Fabrication Settings; and whether a service just added to the source is found with `reloadFirst` and not without. |
 | **UI14** | **What it must leave alone.** Unload a service with parts drawn in it; a name that is not in the configuration; a project with no configuration | **Must refuse:** each named with its reason. The parts are still joined. |
@@ -99,3 +99,14 @@ Main `7e257f02e` (UI2: or `71e31e6d1`), scratch projects. No proof: nothing is s
 | UI3 | **Part.** A value typed `50%25` is read as *50%*, and the reply says so. The row itself was refused, because the wall was in a group | the value written on a wall |
 | UI7 | **PASS**, the two left: a folder and a bare name each read REFUSED | - |
 | UI10 | **NOT RUN** as the row means it: only an id of another category was tried | the row |
+
+### Later run on Revit 2024, 2026-12-28 (ninth batch)
+
+Cards as on main `f8e4d65a5`, scratch models made for the test. Nothing is
+signed or promoted. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| UI1 | **Part, PASS.** 47 mm refused with 40 and 50, the pipe stays; 0.4 x 0.25 on a duct refused | 9.5 written as 9.525; a flexible pipe; a size only the second segment has |
+| UI2 | **Part, PASS**, the conduit after the repair: a 200 x 100 tray and a 53 conduit set; conduit 40 refused with 35 and 41 | a pipe type with two segment rules, a borrowed duct, a pipe that is rolled back |
+| UI12 | **PASS.** All seven: made with two rows; the same name again, two numbers, a viscosity in Pa.s, 68, 1.0, 62.4 with no units, a copy of a fluid that is not there (it lists the fluids) and a name alone: each refused with its own reason | - |

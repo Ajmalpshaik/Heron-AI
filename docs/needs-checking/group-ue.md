@@ -198,3 +198,13 @@ signed or promoted. A row not named here did not run.
 | ID | Result | Left |
 |---|---|---|
 | UE54 | **FAIL.** Energy and mechanical settings, the second value refused by Revit: the first is put back and the words are right, but the outcome reads **KEPT** and must read REFUSED. Another session repairs it and records it | the outcome word, on the repair |
+
+### Later run on Revit 2024, 2026-12-28 (ninth batch)
+
+Cards as on main `f8e4d65a5`, scratch models made for the test. Nothing is
+signed or promoted. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| UE14 | **Part, PASS.** Two alike ducts, cable trays and conduits: one extra each, no *LOOK AT THESE EXTRAS FIRST*; both ducts insulated: it names *Duct Insulations* | pipes (not named in this run), flex, fabrication parts, a tag |
+| UE17 | **Part, PASS.** A room on Level 2 asked for an upper limit of Level 1 and 0: changed 0, in `topBelowFloor` | the room's limits read back |

@@ -23,7 +23,7 @@ new tools are in
 | | *FIND_VIEWS version 4, SELECT_VIEW_TEMPLATES version 2, DESCRIBE_ELEMENTS version 2* (#2148) | |
 | **UG1** | **A view's name and id together.** List the floor plans, then the view templates; select a viewport or a tag in a view and describe it | Each name stands beside its own id, and both are the ones Revit shows. The older answers read as before. In a model with more than 100 views: 100 lines, and the first finding says how many are not listed and how to ask for fewer. |
 | | *REPORT_VIEW_FILTERS version 9, REPORT_CATEGORY_OVERRIDES version 10* (#2170) | |
-| **UG2** | **Several views in one call.** Two plans with different filters: `view=` both names with a comma; the same with `viewName=`; then a view whose own name holds a comma. Then `REPORT_CATEGORY_OVERRIDES`, which reads one view, with `view=` and with `viewName=` | Both views are reported, each under its name; each input name gives the same answer on both tools. **Must refuse:** two names that match nothing - each is said by name, never *no filters*. |
+| ~~**UG2**~~ | **Several views in one call.** Two plans with different filters: `view=` both names with a comma; the same with `viewName=`; then a view whose own name holds a comma. Then `REPORT_CATEGORY_OVERRIDES`, which reads one view, with `view=` and with `viewName=` | Both views are reported, each under its name; each input name gives the same answer on both tools. **Must refuse:** two names that match nothing - each is said by name, never *no filters*. |
 | | *DUPLICATE_VIEWS version 5* (#2167) | |
 | **UG3** | **A view template copied and named.** One template with `newName=`; then a name another template has; then two templates with one name; then one template with `newName=` and a floor plan selected, no `duplicateOption` | First: one new template under that name, its settings those of the first. **Read the name again after Keep and write down whether it is the same**: the answer says that is not known. **Must refuse:** the name in use, and no copy is left. Third: two copies under Revit's own names, and it says the name was not used. Fourth: the template's copy has the name, and the plan is not copied. |
 | | *APPLY_VIEW_FILTER version 5* (#2168) | |
@@ -97,3 +97,14 @@ signed or promoted. A row not named here did not run.
 |---|---|---|
 | UG18 | **Part.** A plan turned 45 degrees: the reference section is placed and reads back, its arrows point up and right for a line typed left to right, and **the reply says nothing of the turn** ([row 5b-2540](../fragment-issues/row-5b-2540.md)). An elevation mark that would open a plan: REFUSED in Revit's own words, *This view cannot be referenced by elevations*, with no *Parameter name* and no mark left - **PASS** | an elevation mark in the turned plan |
 | UG20 | **PASS**, the rest: the L in metres refused (*typed in millimetres*), corners with a loop refused, a loop from `READ_ROOM_GEOMETRY` kept, a plan that cannot take a shape refused. The crossing shape on a plan that is not cropped had already been run again at `eb6c3b5d4`: REFUSED, nothing changed | - |
+
+### Later run on Revit 2024, 2026-12-28 (ninth batch)
+
+Cards as on main `f8e4d65a5`, scratch models made for the test. Nothing is
+signed or promoted. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| UG2 | **PASS.** A view whose name holds a comma was found by `view` and by `viewName`; `REPORT_CATEGORY_OVERRIDES` answers with either | - |
+| UG4 | **Part, PASS.** Two filters on two views, 4 pairs; one Undo took all four off | a view whose template holds its filters |
+| UG20 | **PASS.** A crossing shape on a plan that is not cropped refused with no change counted; metres refused; the L; a crossing shape on a cropped plan refused; a loop from `READ_ROOM_GEOMETRY` taken; that loop and corners together refused. Seen beside it: with the room's loop the reply lists a repaired shape under `refused` ([row 5b-2545](../fragment-issues/row-5b-2545.md)) | - |
