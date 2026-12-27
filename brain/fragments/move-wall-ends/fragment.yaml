@@ -50,17 +50,15 @@ purpose: >
   Left out by name, and the rest done: one that is pinned, in a group, held by
   another user, in a design option not being edited, a stacked or a curtain type,
   or with an edited profile; one whose line never meets the boundary; one that
-  would lose an insert by getting shorter; and one with another wall ending on the
-  piece that goes. An error Revit shows when the job is kept takes every wall
-  back, and so does a rebuild that fails.
+  would lose an insert, or a partition that ends on it, by getting shorter. But an
+  error Revit shows when the job is kept takes every wall back, and so does a
+  rebuild that fails.
 
   Both ends, everything set in it, and what ends on it or stands beside it are
   read back after Revit has rebuilt it. One that did not come out as asked, or
-  took another along, is put back. An end joined at a corner stays there: let that
-  join go first with DISALLOW_JOIN.
+  took another along, is put back, and the answer names what holds it.
 
-  A straight wall or an arc. Not an ellipse or a free curve. Version 1 ran in part
-  on Revit 2024; this version has not been in Revit.
+  A straight wall or an arc. Not an ellipse or a free curve.
 
 contract:
   needs:

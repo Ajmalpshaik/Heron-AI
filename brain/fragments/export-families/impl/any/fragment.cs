@@ -1,5 +1,5 @@
-// NOT STANDALONE. Assumes `doc`, `folder` and `nameContains` are in scope, and
-// leaves `saved`, `savedAs`, `nameCollisions` and `refused` behind.
+// NOT STANDALONE. Assumes `doc`, `folder`, `nameContains` and `overwrite` are in
+// scope, and leaves `saved`, `savedAs`, `overwrote`, `nameCollisions` and `refused` behind.
 //
 // OPENS NO TRANSACTION, AND MUST NOT.
 //
@@ -26,9 +26,14 @@
 // throws. Names are cleaned, and both names are reported so that two families
 // cleaning to the same file name show up as a collision rather than one
 // silently overwriting the other.
+//
+// VERSION 4 (2026-12-27) - A FILE ALREADY IN THE FOLDER IS NOT REPLACED without a
+// word: it is left and named, unless `overwrite` was asked for, and then what was
+// replaced is in `overwrote`.
 
 int saved = 0;
 var savedAs = new Dictionary<string, string>();
+var overwrote = new List<string>();
 var nameCollisions = new List<string>();
 var refused = new List<string>();
 
@@ -117,6 +122,16 @@ else if (folderReady)   // when it is not, the refusal above names the folder
             continue;
         }
 
+        // VERSION 4: a file of that name already in the folder.
+        string path = System.IO.Path.Combine(target, fileName + ".rfa");
+        bool stoodThere = System.IO.File.Exists(path);
+        if (stoodThere && !overwrite)
+        {
+            refused.Add(name + ": NOT saved, because " + path + " is already there and this would replace "
+                + "it. Name another folder, or run it again with overwrite=true to replace it.");
+            continue;
+        }
+
         Document familyDocument = null;
         try { familyDocument = doc.EditFamily(family); }
         catch { refused.Add(name + ": Revit refused to open it for editing."); continue; }
@@ -134,11 +149,12 @@ else if (folderReady)   // when it is not, the refusal above names the folder
             }
 
             var options = new SaveAsOptions();
-            options.OverwriteExistingFile = true;
-            familyDocument.SaveAs(System.IO.Path.Combine(target, fileName + ".rfa"), options);
+            options.OverwriteExistingFile = overwrite;
+            familyDocument.SaveAs(path, options);
 
             usedFileNames[fileName.ToLowerInvariant()] = name;
             savedAs[name] = fileName + ".rfa";
+            if (stoodThere) overwrote.Add(path);
             saved++;
         }
         catch (Exception error) { refused.Add(name + ": the save failed - " + error.Message); }

@@ -39,10 +39,8 @@ purpose: >
   view is asked for its reference marks before and after; one that does not open
   the view named is taken back, an elevation's mark with it.
 
-  A reference elevation's mark is turned about its own point so its arrow points
-  the way that elevation looks. If Revit will not turn it, the mark stays with its
-  arrow up and the answer says how far to turn it by hand. Revit gives no way to
-  read an arrow, so the answer always says to look at it.
+  Which way a reference elevation's arrow points is taken from the way that
+  elevation looks. If Revit does not turn it, the answer says so.
 
   ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
 

@@ -14,8 +14,12 @@ capability: UPGRADE_FAMILY_FILES
 # destination folder under its own name, so version 1 saved the second over the
 # first and listed BOTH in `upgraded`; and a file in the destination that was
 # itself one of the files given was replaced, an original lost. Both are
-# skipped, naming the other file. The proof below is version 1's. NOT RUN.
-version: 2
+# skipped, naming the other file. The proof below is version 1's.
+# VERSION 3 (2026-12-27, row 5b-2420): any other file of that name standing in the
+# destination was still replaced without a word (seen on Revit 2024). It is skipped
+# and named now. `overwrite` is new: true replaces it, and `overwrote` names it. So
+# the same upgrade sent twice into one folder needs overwrite=true. NOT RUN.
+version: 3
 source: OFFICIAL
 risk: PUBLISH
 
@@ -98,10 +102,22 @@ contract:
     - name: maxFiles
       type: int
       source: request
+    # true to replace a file of that name already in the destination folder. Left
+    # out, that one is skipped and named, and the rest are done.
+    - name: overwrite
+      type: bool
+      source: request
+      optional: true
+      absent: "false"
   provides:
     - name: upgraded
       role: result
       type: IDictionary<string, string>
+    - name: overwrote
+      # Files that stood in the destination and were replaced, each with its path.
+      # Empty unless `overwrite` was asked for (D-52).
+      role: accounting
+      type: IList<string>
     - name: failed
       # Files that would not open, convert or save. Never a file it upgraded
       # (D-52).

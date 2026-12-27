@@ -1,6 +1,6 @@
 // NOT STANDALONE. Assumes `app`, `sourceFiles`, `destinationFolder`,
-// `allowProjectFiles` and `maxFiles` are in scope; leaves `upgraded`, `failed`,
-// `skipped` and `findings` behind.
+// `allowProjectFiles`, `maxFiles` and `overwrite` are in scope; leaves `upgraded`,
+// `overwrote`, `failed`, `skipped` and `findings` behind.
 //
 // NO TRANSACTION, AND IT MUST NOT BE RUN INSIDE ONE. It does not touch the open
 // model. It opens and closes other documents, which a transaction on this one
@@ -30,8 +30,13 @@
 // destination, so version 1 saved the second over the first and listed BOTH as
 // upgraded. It also saved over a file in the destination that was itself in
 // `sourceFiles` - an original. Both are skipped now, naming the other file.
+//
+// VERSION 3 (2026-12-27, seen on Revit 2024) - ANY OTHER FILE OF THAT NAME IN THE
+// DESTINATION was still replaced, and nothing said so. It is left alone now and
+// named, unless `overwrite` was asked for; then what was replaced is named.
 
 var upgraded = new Dictionary<string, string>();
+var overwrote = new List<string>();
 var failed = new List<string>();
 var skipped = new List<string>();
 var findings = new List<string>();
@@ -130,6 +135,16 @@ else
             continue;
         }
 
+        // VERSION 3: a file that already stood in the destination folder.
+        var stoodThere = System.IO.File.Exists(targetFull);
+        if (stoodThere && !overwrite)
+        {
+            skipped.Add(file + " - NOT upgraded: " + targetFull + " is already there, and this would "
+                + "replace it. Give another destination folder, or run it again with overwrite=true "
+                + "to replace it.");
+            continue;
+        }
+
         // Is it workshared? Asked before the open, because the answer decides
         // whether detaching is correct or itself an error.
         var workshared = false;
@@ -188,7 +203,7 @@ else
                 ModelPathUtils.ConvertUserVisiblePathToModelPath(file), openOptions);
 
             var saveOptions = new SaveAsOptions();
-            saveOptions.OverwriteExistingFile = true;
+            saveOptions.OverwriteExistingFile = overwrite;
 
             // The upgrade rewrites the whole file anyway, so this costs nothing
             // and is the difference between a library that grows every release
@@ -249,6 +264,7 @@ else
             opened.SaveAs(target, saveOptions);
             upgraded[file] = target;
             writtenFrom[targetFull] = file;
+            if (stoodThere) overwrote.Add(targetFull);
         }
         catch (Exception failure)
         {
@@ -271,6 +287,10 @@ else
     findings.Add("Upgraded " + upgraded.Count + " file(s) into the destination folder, "
         + failed.Count + " failed, " + skipped.Count + " skipped. The originals were not touched: "
         + "an upgrade is one-way, and the old Revit can never open an upgraded file again.");
+
+    if (overwrote.Count > 0)
+        findings.Add("REPLACED " + overwrote.Count + " file(s) that already stood in the destination "
+            + "folder, because overwrite=true was given: " + string.Join("; ", overwrote));
 
     if (attempted >= maxFiles)
     {

@@ -454,9 +454,12 @@ def as_text():
           "a wall along an arc is no longer refused unchecked")
 
     print("REPLACE_MATERIAL (#2187)")
-    held_back("disallow-join", 3)
-    before(code("disallow-join"), "element.GroupId != null", "it is pinned and Revit would not unpin it",
-           "disallow-join: a wall in a group is said to be in a group, not to be pinned")
+    held_back("disallow-join", 4)
+    cs = code("disallow-join")
+    before(cs, "if (pinned && element.GroupId != null", "wasPinned.Add(element.Id);",
+           "disallow-join: a wall in a group is refused before its pin is touched or listed")
+    before(cs, "ungroup it (UNGROUP_ELEMENTS) and run this again\");", "element.Pinned = false;",
+           "disallow-join: and its reason ends there, with none of Revit's words about a pin")
     card = held_back("replace-material", 6)
     cs = code("replace-material")
     check("- name: refused" in card and "refused = \"leaveOut could not be read as asked: \"" in cs
