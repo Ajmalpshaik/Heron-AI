@@ -9,6 +9,12 @@
 
 **Tracked as GitHub issue [#903](https://github.com/Ajmalpshaik/Heron-AI/issues/903) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
+**Written back 2026-12-27, read on the card files - nothing was run in Revit.** Today:
+`set-reinforcement-settings` PROVEN, version 1; `set-structural-settings` PROVEN, version 1;
+`report-structural-settings` DRAFT, version 1. Where this page gives a card named here another status or
+version, that was true when it was written. No check is struck by this: a card's proof is one recorded run,
+and each row asks its own.
+
 Asked for in the modeller's words: *"what are the structural settings"*, *"set the beam symbolic cutback
 distance to 50 mm"*, *"set the brace symbol to show above and below"*, *"change the column connection symbol
 plan offset"*, *"what are the reinforcement settings"*, *"turn on rebar shape defines hooks"*, *"set the rebar

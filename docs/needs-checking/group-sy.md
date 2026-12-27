@@ -10,6 +10,10 @@
 
 **Tracked as GitHub issue [#2012](https://github.com/Ajmalpshaik/Heron-AI/issues/2012) since 2026-12-15** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
+**Written back 2026-12-27, read on the card files - nothing was run in Revit.** Today: `flex-family` DRAFT,
+version 7. Where this page gives a card named here another status or version, that was true when it was
+written. No check is struck by this: a card's proof is one recorded run, and each row asks its own.
+
 **Why:** [row 5b-2257](../fragment-issues/row-5b-2257.md), issue [#2004](https://github.com/Ajmalpshaik/Heron-AI/issues/2004).
 [`flex-family`](../../brain/fragments/flex-family/fragment.yaml) version 4 passed every labelled dimension's
 reading and its parameter's value through the feet-to-millimetre conversion, so an angle - radians in Revit -

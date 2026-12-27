@@ -9,6 +9,12 @@
 
 **Tracked as GitHub issue [#994](https://github.com/Ajmalpshaik/Heron-AI/issues/994) since 2026-11-24** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
+**Written back 2026-12-27, read on the card files - nothing was run in Revit.** Today:
+`create-curtain-system` PROVEN, version 2. Where this page gives a card named here another status or
+version, that was true when it was written. No check is struck by this: a card's proof is one recorded run,
+and each row asks its own. A DRAFT is a label and not a gate since [D-249](../decisions/D-249.md), so no
+chat refuses a card for being DRAFT.
+
 **LOCAL work - it needs Revit on the owner's PC.** A cloud session cannot run any of it.
 
 **Why:** [row 5b-2020](../fragment-issues/row-5b-2020.md), issue [#1344](https://github.com/Ajmalpshaik/Heron-AI/issues/1344).

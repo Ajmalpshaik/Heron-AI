@@ -11,6 +11,10 @@
 **Tracked as GitHub issue [#2017](https://github.com/Ajmalpshaik/Heron-AI/issues/2017) since 2026-12-18**, with its
 row - the checks still owed are listed here; tick them in that issue when they are done. Every result stays in this file.
 
+**Written back 2026-12-27, read on the card files - nothing was run in Revit.** Today: `edit-text-values`
+DRAFT, version 13. Where this page gives a card named here another status or version, that was true when it
+was written. No check is struck by this: a card's proof is one recorded run, and each row asks its own.
+
 **Why:** [row 5b-2268](../fragment-issues/row-5b-2268.md). On a real QPDC job (Revit 2024, 2026-12-03) 15 Mechanical
 Equipment Tags were handed to [`EDIT_TEXT_VALUES`](../../brain/fragments/edit-text-values/fragment.yaml) with field
 Family, and version 10 refused them as *"nothing handed in belongs to a loaded family"*, blaming system families. A

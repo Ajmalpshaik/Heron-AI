@@ -10,6 +10,11 @@
 
 **Tracked as GitHub issue [#1639](https://github.com/Ajmalpshaik/Heron-AI/issues/1639) since 2026-12-03** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
+**Written back 2026-12-27, read on the card files - nothing was run in Revit.** Today:
+`report-datum-extents` PROVEN, version 1; `report-material-users` PROVEN, version 1. Where this page gives a
+card named here another status or version, that was true when it was written. No check is struck by this: a
+card's proof is one recorded run, and each row asks its own.
+
 **Why:** [row 158](../fragment-issues/section-5-rows-151-175.md), GitHub issue
 [#954](https://github.com/Ajmalpshaik/Heron-AI/issues/954), part 2, worked in a cloud container with no Revit (session
 S37). Two more plain questions were declared on tools that change the model, so each resolved to a write by its

@@ -10,6 +10,11 @@
 
 **Tracked as GitHub issue [#2001](https://github.com/Ajmalpshaik/Heron-AI/issues/2001) since 2026-12-12** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
+**Written back 2026-12-27, read on the card files - nothing was run in Revit.** Today:
+`lock-form-sketch-to-planes` DRAFT, version 3. Where this page gives a card named here another status or
+version, that was true when it was written. No check is struck by this: a card's proof is one recorded run,
+and each row asks its own.
+
 **Why:** [row 5b-2255](../fragment-issues/row-5b-2255.md). Ajmal PS, building a threaded fire-fighting
 elbow on Revit 2024 on 2026-12-12, needed the bend - a revolve - to keep its axis on the plane
 *Bend Center*, which the parameter *Bend Radius* moves. No tool tied the axis to the plane:

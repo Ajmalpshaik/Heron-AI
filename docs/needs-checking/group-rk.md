@@ -10,6 +10,13 @@
 
 **Tracked as GitHub issue [#901](https://github.com/Ajmalpshaik/Heron-AI/issues/901) since 2026-12-01** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
+**Written back 2026-12-27, read on the card files - nothing was run in Revit.** Today:
+`set-family-type-values` PROVEN, version 8; `report-connectors` DRAFT, version 6; `add-family-model-text`
+PROVEN, version 4. Where this page gives a card named here another status or version, that was true when it
+was written. No check is struck by this: a card's proof is one recorded run, and each row asks its own. A
+DRAFT is a label and not a gate since [D-249](../decisions/D-249.md), so no chat refuses a card for being
+DRAFT.
+
 **Why:** on 2026-12-01 a ducted fan coil unit family was built through Heron on Revit 2020 on the owner's PC and
 tested in a project, `FCU-project-test`. Three answers came back wrong, each recorded with its repair in the same
 change: a written 0.92 A read back as *"1 A"* ([row 5b-2117](../fragment-issues/row-5b-2117.md)); the unit's power

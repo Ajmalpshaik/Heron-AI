@@ -10,6 +10,11 @@
 
 **Tracked as GitHub issue [#2033](https://github.com/Ajmalpshaik/Heron-AI/issues/2033) since 2026-12-18** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
+**Written back 2026-12-27, read on the card files - nothing was run in Revit.** Today: `create-mep-runs`
+PROVEN, version 7; `report-connectors` DRAFT, version 6. Where this page gives a card named here another
+status or version, that was true when it was written. No check is struck by this: a card's proof is one
+recorded run, and each row asks its own.
+
 **Why:** [row 5b-2282](../fragment-issues/row-5b-2282.md) and [row 5b-2283](../fragment-issues/row-5b-2283.md).
 On Revit 2024, in a scratch VAV test project (2026-12-13), two ducts joined onto a VAV unit came back
 "2 deleted" with no name, and the unit's power connector was graded as an open duct spigot. Both cards'
@@ -23,15 +28,16 @@ and deploy the current add-in to Revit 2024 first, or TH1 reads the old sentence
 **Where:** Revit 2024 (the owner's), then any other release. **A scratch project only, never a client job**,
 under `%TEMP%\heron-work\ta`: a new project from the mechanical template, one VAV or fan coil unit family
 with two duct connectors and one Power Balanced electrical connector (the Jersey KSQ VAV used on 2026-12-13
-will do), placed once on Level 1 - no ducts, no circuits. `CREATE_MEP_RUNS` is a DRAFT MODIFY card, so
-TH1 and TH2 run with `try-once`, saved and released first.
+will do), placed once on Level 1 - no ducts, no circuits. `CREATE_MEP_RUNS` was a DRAFT MODIFY card when
+this was written, with TH1 and TH2 to run by `try-once`. **It is PROVEN now, so `try-once` refuses it:**
+run TH1 and TH2 through `revit_change` like any other change.
 
 The cases are in each card's `tests/cases.yaml` (`create-mep-runs` version 5, `report-connectors`
 `positive_electrical_circuit` and `negative_electrical_circuit`).
 
 | ID | Do this | Pass looks like |
 |---|---|---|
-| **TH1** | **The joints, KEPT.** `try-once` CREATE_MEP_RUNS with two runs, each starting exactly on one of the unit's duct connectors at its size, `joinEnds` true. Then `heron_run_record` on the run | `joined` 2. Every id the record lists as deleted is named in `systemsRemoved` (category, name, id) and `summary` says Revit removed them as the joints merged them, not anything drawn. The add-in's line says the count is Revit's own. A deleted id `systemsRemoved` does not name, or one it names that is still in the model, FAILS - record which; that also tells whether row 5b-2282's likely cause is right |
+| **TH1** | **The joints, KEPT.** `revit_change` CREATE_MEP_RUNS with two runs, each starting exactly on one of the unit's duct connectors at its size, `joinEnds` true. Then `heron_run_record` on the run | `joined` 2. Every id the record lists as deleted is named in `systemsRemoved` (category, name, id) and `summary` says Revit removed them as the joints merged them, not anything drawn. The add-in's line says the count is Revit's own. A deleted id `systemsRemoved` does not name, or one it names that is still in the model, FAILS - record which; that also tells whether row 5b-2282's likely cause is right |
 | **TH2** | **The negative, rolled back.** The same two runs with `joinEnds` left out | `joined` 0, `systemsRemoved` empty, no "Revit removed" sentence; the record's deleted count 0 |
 | **TH3** | **Off a circuit.** REPORT_CONNECTORS on the unit alone, before any circuit | `findings` has *"connector <n> [electrical, PowerBalanced]: not on a circuit"* with no size and no "NOTHING PLUGGED IN" for it; `electricalOffCircuit` 1; `unconnectedSpigots` counts only open duct spigots (0 after TH1 is kept, 2 before) |
 | **TH4** | **On a circuit, and the negative.** Create Power Circuit on the unit by hand (Systems > Power), then REPORT_CONNECTORS again | Its fact line reads *"on circuit "<name>" (id ...), no physical joint"*; no grading line for it; `electricalOffCircuit` 0. The duct connectors grade word for word as version 5 did |

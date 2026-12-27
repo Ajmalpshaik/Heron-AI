@@ -10,6 +10,11 @@
 
 **Tracked as GitHub issue [#904](https://github.com/Ajmalpshaik/Heron-AI/issues/904) since 2026-12-03** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
+**Written back 2026-12-27, read on the card files - nothing was run in Revit.** Today:
+`place-family-instances` PROVEN, version 10; `place-hosted-family` DRAFT, version 6. Where this page gives a
+card named here another status or version, that was true when it was written. No check is struck by this: a
+card's proof is one recorded run, and each row asks its own.
+
 **Why:** row 5b-211 (in [section-5b-rows-201-225.md](../fragment-issues/section-5b-rows-201-225.md)), the owner's
 answer on issue [#917](https://github.com/Ajmalpshaik/Heron-AI/issues/917) (Ajmal PS, 2026-12-03: *"Yes, refuse a wall-hosted family and name Place Hosted Family
 (PROVEN). A free-standing door reported as success is a wrong model."*). On 2026-09-22, Project4, Revit 2024,

@@ -9,6 +9,11 @@
 
 **Tracked as GitHub issue [#906](https://github.com/Ajmalpshaik/Heron-AI/issues/906) since 2026-11-24** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
+**Written back 2026-12-27, read on the card files - nothing was run in Revit.** Today: `report-roof-reach`
+PROVEN, version 2; `write-element-parameters` DRAFT, version 11. Where this page gives a card named here
+another status or version, that was true when it was written. No check is struck by this: a card's proof is
+one recorded run, and each row asks its own.
+
 **Why:** two issues decided and routed in one change (session S14, 2026-11-24, on the owner's word that day:
 *"research these two and design the answer yourselves"*).
 

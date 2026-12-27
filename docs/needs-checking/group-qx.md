@@ -9,6 +9,11 @@
 
 **Tracked as GitHub issue [#906](https://github.com/Ajmalpshaik/Heron-AI/issues/906) since 2026-11-26** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
+**Written back 2026-12-27, read on the card files - nothing was run in Revit.** Today: `measure-distance`
+PROVEN, version 3; `measure-available-fall` PROVEN, version 2. Where this page gives a card named here
+another status or version, that was true when it was written. No check is struck by this: a card's proof is
+one recorded run, and each row asks its own.
+
 **Why:** neither card could be handed two different elements ([row 5b-2006](../fragment-issues/row-5b-2006.md),
 issue [#1308](https://github.com/Ajmalpshaik/Heron-AI/issues/1308)). Each had two single-element needs
 (`first`/`second`, `upstream`/`downstream`), and the add-in's one word for those, `selected`, means exactly one

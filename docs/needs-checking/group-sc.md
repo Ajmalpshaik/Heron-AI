@@ -11,6 +11,12 @@
 
 **Tracked as GitHub issue [#995](https://github.com/Ajmalpshaik/Heron-AI/issues/995) since 2026-12-03** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
+**Written back 2026-12-27, read on the card files - nothing was run in Revit.** Today:
+`filter-elements-in-room` DRAFT, version 4; `check-room-mep-completeness` PROVEN, version 3;
+`count-by-spatial-container` DRAFT, version 6. Where this page gives a card named here another status or
+version, that was true when it was written. No check is struck by this: a card's proof is one recorded run,
+and each row asks its own.
+
 **Why:** [D-234](../decisions/D-234.md), the owner's answer on issue [#923](https://github.com/Ajmalpshaik/Heron-AI/issues/923)
 (row [5b-175](../fragment-issues-archive/reading-defects-5b-151-175.md#row-5b-175), Q3) and issue
 [#1457](https://github.com/Ajmalpshaik/Heron-AI/issues/1457) (row [5b-2057](../fragment-issues/row-5b-2057.md)): a

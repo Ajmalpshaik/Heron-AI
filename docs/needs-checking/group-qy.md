@@ -9,6 +9,11 @@
 
 **Tracked as GitHub issue [#906](https://github.com/Ajmalpshaik/Heron-AI/issues/906) since 2026-11-26** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
+**Written back 2026-12-27, read on the card files - nothing was run in Revit.** Today:
+`check-minimum-clearance` DRAFT, version 7; `check-sleeve-size` PROVEN, version 4; `propose-mep-openings`
+PROVEN, version 6. Where this page gives a card named here another status or version, that was true when it
+was written. No check is struck by this: a card's proof is one recorded run, and each row asks its own.
+
 **Why:** the owner's answers on issue [#1088](https://github.com/Ajmalpshaik/Heron-AI/issues/1088), 2026-11-26,
 to [row 5b-1878](../fragment-issues/row-5b-1878.md) (A) and (B) and [row 5b-1879](../fragment-issues/row-5b-1879.md)
 items 1 and 2. Three PROVEN cards changed their C# and went back to DRAFT, and one was retired:

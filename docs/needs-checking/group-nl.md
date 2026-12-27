@@ -9,6 +9,13 @@
 
 **Tracked as GitHub issue [#974](https://github.com/Ajmalpshaik/Heron-AI/issues/974) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
+**Written back 2026-12-27, read on the card files - nothing was run in Revit.** Today:
+`set-routing-preference` DRAFT, version 4; `add-project-parameter` DRAFT, version 4; `create-assembly`
+PROVEN, version 2. Where this page gives a card named here another status or version, that was true when it
+was written. No check is struck by this: a card's proof is one recorded run, and each row asks its own. A
+DRAFT is a label and not a gate since [D-249](../decisions/D-249.md), so no chat refuses a card for being
+DRAFT.
+
 A triage on 2026-11-11 named PROVEN cards that change the model and can do it wrongly while the answer
 reads as a success. The owner's instruction that day: *"if you are finding any fragment's mistake, even
 though it is proven, you can change that one."* Each card below was repaired in code the same day, in a

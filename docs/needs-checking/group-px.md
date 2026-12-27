@@ -9,6 +9,11 @@
 
 **Tracked as GitHub issue [#1110](https://github.com/Ajmalpshaik/Heron-AI/issues/1110) since 2026-11-23** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
+**Written back 2026-12-27, read on the card files - nothing was run in Revit.** Today:
+`extrude-between-planes` PROVEN, version 2; `set-family-formula` DRAFT, version 6. Where this page gives a
+card named here another status or version, that was true when it was written. No check is struck by this: a
+card's proof is one recorded run, and each row asks its own.
+
 **Why:** two reply gaps found building a parametric louvre family in Revit 2020 on 2026-11-23 (session 49564,
 add-in 0.3.0.0). [Row 5b-2000](../fragment-issues/row-5b-2000.md): the box tool gave no id, so nine boxes each
 needed `REPORT_FAMILY_FORMS` and a match by extents before a later step could name them.

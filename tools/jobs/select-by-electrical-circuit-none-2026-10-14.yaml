@@ -1,5 +1,7 @@
 # RETIRED 2026-12-09 (row 5b-2198): select-by-electrical-circuit is PROVEN, so a plain run of this file
 # says ALREADY and sends nothing. EC16 is arranged in tools/jobs/j5-ec-heron-gap-pass-test-revit2024-2026-12-09.yaml (run with --release).
+# READ AGAIN 2026-12-27: select-by-electrical-circuit is version 5, DRAFT, now, so a plain run is judged again;
+# the card itself always says its status today.
 #
 # The proof of select-by-electrical-circuit version 3 (SELECT_BY_ELECTRICAL_CIRCUIT,
 # FRG-MEP-032) - circuitKind "none", the devices and fixtures no circuit
@@ -36,6 +38,9 @@ jobs:
     expect: elements
     set:
       circuitKind: "none"
+      # ADDED 2026-12-27: the card takes a circuit name and cannot run without the value; "" asks for
+      # any name, as the other jobs for this card give it (row 5b-1931).
+      circuitName: ""
     negative-in: "Heron Gap Pass Circuited"
     note: >
       The positive selects the one light and one receptacle on no circuit;

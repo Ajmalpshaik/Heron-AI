@@ -7,6 +7,11 @@
 
 ## Group QT - REPORT_ELEMENT_DEPENDENCIES version 2: every dimension in every view that a delete takes or cuts - DRAFT until proved (2026-11-26)
 
+**Written back 2026-12-27, read on the card files - nothing was run in Revit.** Today:
+`report-element-dependencies` PROVEN, version 4. Where this page gives a card named here another status or
+version, that was true when it was written. No check is struck by this: a card's proof is one recorded run,
+and each row asks its own.
+
 Tracked as GitHub issue [#898](https://github.com/Ajmalpshaik/Heron-AI/issues/898) since 2026-12-03: check QT6 - tick it there.
 
 Tracked as GitHub issue [#898](https://github.com/Ajmalpshaik/Heron-AI/issues/898) since 2026-12-03: check QT7 - tick it there.

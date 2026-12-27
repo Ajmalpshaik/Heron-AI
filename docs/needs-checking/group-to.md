@@ -10,6 +10,12 @@
 
 **Tracked as GitHub issue [#2099](https://github.com/Ajmalpshaik/Heron-AI/issues/2099) since 2026-12-20** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
+**Written back 2026-12-27, read on the card files - nothing was run in Revit.** Today:
+`list-filled-region-types` DRAFT, version 1; `edit-revision` PROVEN, version 3; `edit-text-values` DRAFT,
+version 13; `set-family-formula` DRAFT, version 6; `duplicate-type` DRAFT, version 3; `create-text-note`
+DRAFT, version 3. Where this page gives a card named here another status or version, that was true when it
+was written. No check is struck by this: a card's proof is one recorded run, and each row asks its own.
+
 **Why:** rows [5b-2316](../fragment-issues/row-5b-2316.md) to [5b-2321](../fragment-issues/row-5b-2321.md), found by
 Ajmal PS building a title block family on Revit 2024 on 2026-12-20. The session that wrote it had no Revit, and every C# change compiles on 2020-2027 only;
 the parent ran it on Revit 2024 on the night of 2026-12-20 - see **Run 2026-12-20 night** at the end. Each card is DRAFT again where its C# moved
