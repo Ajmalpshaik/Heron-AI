@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-DOC-004
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,12 +9,17 @@ semantic-identity: "save an open document to its own file, and close its window 
 kind: action
 domain: revit.document
 capability: SAVE_DOCUMENT
-version: 4
+version: 5
 source: OFFICIAL
 risk: PUBLISH
 
-# WHERE THE CARD STANDS (corrected 2026-11-28, row 5b-2085, issue #1510): it is
-# PROVEN, version 4. Its `proof:` block below is dated 2026-11-24, by Ajmal PS,
+# VERSION 5 (2026-12-28, row 5b-2594) - ITS LINES SAY THE SAVE WAS ASKED FOR, and
+# that the save's own line, SAVED or NOT SAVED, says whether it was made. They read
+# "Heron saves it to ...", first in the answer even under NOT SAVED. Only words
+# moved, but the C# with them, so it is DRAFT (D-30).
+#
+# WHERE THE CARD STOOD AT VERSION 4 (corrected 2026-11-28, row 5b-2085, issue
+# #1510): it was PROVEN. Its `proof:` block below is dated 2026-11-24, by Ajmal PS,
 # on Revit 2024 (session 26904, model Night Rig 1124), and its positive case
 # saved ANOTHER open document (M_Desk), after the group and on a preview; its
 # negative case was a path no open document has. It does NOT say the family in
@@ -216,6 +221,11 @@ contract:
 # was not written against EN14's values, so it is an observation, not a proof.
 # Whether Group EN is recorded as run, EN14 to EN16 with it, is the owner's
 # decision (row 5b-2085); nothing here changes that group.
+
+proof-held: >
+  the proof below is version 4's and is kept as the record. Version 5 asks for the
+  same saves in the same way and words them as asked for, so its C# moved. It is
+  DRAFT until NEEDS-CHECKING Group UV is run in Revit (row 5b-2594, D-30).
 
 proof:
   date: '2026-11-24'

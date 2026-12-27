@@ -49,23 +49,58 @@
 var elements = new List<Element>();
 var byKind = new Dictionary<string, int>();
 
-var openingCategories = new List<BuiltInCategory>();
-openingCategories.Add(BuiltInCategory.OST_ShaftOpening);
-openingCategories.Add(BuiltInCategory.OST_FloorOpening);
-openingCategories.Add(BuiltInCategory.OST_SWallRectOpening);
-openingCategories.Add(BuiltInCategory.OST_ArcWallRectOpening);
-openingCategories.Add(BuiltInCategory.OST_RoofOpening);
-openingCategories.Add(BuiltInCategory.OST_CeilingOpening);
-openingCategories.Add(BuiltInCategory.OST_ColumnOpening);
-openingCategories.Add(BuiltInCategory.OST_StructuralFramingOpening);
+// ASKED FOR, NOT KEPT AS A LIST: what a script leaves at its top is shown in the
+// answer, and a list of these printed Revit's code names there (version 5).
+Func<List<BuiltInCategory>> openingCategories = () => new List<BuiltInCategory>
+{
+    BuiltInCategory.OST_ShaftOpening,
+    BuiltInCategory.OST_FloorOpening,
+    BuiltInCategory.OST_SWallRectOpening,
+    BuiltInCategory.OST_ArcWallRectOpening,
+    BuiltInCategory.OST_RoofOpening,
+    BuiltInCategory.OST_CeilingOpening,
+    BuiltInCategory.OST_ColumnOpening,
+    BuiltInCategory.OST_StructuralFramingOpening,
+};
+
+// VERSION 5 (row 5b-2598, issue #2433): EVERY KIND IN PLAIN WORDS. Revit hands back no
+// category for some of these until the model has one, and the code's own name for it
+// stood in the answer. Revit's word is used where it has one, and ours where not -
+// and an element is counted under its KIND, so one kind never has two lines.
+Func<BuiltInCategory, string> plainKind = category =>
+    category == BuiltInCategory.OST_ShaftOpening ? "Shaft openings"
+    : category == BuiltInCategory.OST_FloorOpening ? "Floor openings"
+    : category == BuiltInCategory.OST_SWallRectOpening ? "Openings in straight walls"
+    : category == BuiltInCategory.OST_ArcWallRectOpening ? "Openings in curved walls"
+    : category == BuiltInCategory.OST_RoofOpening ? "Roof openings"
+    : category == BuiltInCategory.OST_CeilingOpening ? "Ceiling openings"
+    : category == BuiltInCategory.OST_ColumnOpening ? "Column openings"
+    : "Openings in beams and braces";
+var kindNames = new Dictionary<string, string>();
+Func<Category, string> kindOf = category =>
+{
+    if (category == null) return "(no category)";
+    var known = "";
+    if (kindNames.TryGetValue(category.Id.ToString(), out known)) return known;
+    return category.Name ?? "(no category)";
+};
 
 // Every category starts at zero, so a kind with none is still in the report -
 // no shafts at all is a finding on a building with risers in it.
-foreach (var category in openingCategories)
+foreach (var category in openingCategories())
 {
-    var definition = Category.GetCategory(doc, category);
-    string name = definition != null ? definition.Name : category.ToString();
-    if (!byKind.ContainsKey(name)) byKind[name] = 0;
+    string name = null;
+    try
+    {
+        var definition = Category.GetCategory(doc, category);
+        name = definition == null ? null : definition.Name;
+    }
+    catch (Exception) { }
+    // Two kinds Revit calls the same would be one line: ours tells them apart.
+    if (string.IsNullOrEmpty(name) || name.StartsWith("OST_") || byKind.ContainsKey(name))
+        name = plainKind(category);
+    kindNames[new ElementId(category).ToString()] = name;
+    byKind[name] = 0;
 }
 
 var collector = inViewOnly != null
@@ -74,13 +109,13 @@ var collector = inViewOnly != null
 
 foreach (var element in collector
              .WhereElementIsNotElementType()
-             .WherePasses(new ElementMulticategoryFilter(openingCategories)))
+             .WherePasses(new ElementMulticategoryFilter(openingCategories())))
 {
     if (element == null) continue;
     elements.Add(element);
 
     string name = "(no category)";
-    try { if (element.Category != null) name = element.Category.Name ?? name; } catch { }
+    try { name = kindOf(element.Category); } catch { }
     if (byKind.ContainsKey(name)) byKind[name] = byKind[name] + 1;
     else byKind[name] = 1;
 }
@@ -194,15 +229,10 @@ for (var i = 0; i < linkDocs.Count && linkBlocked.Length == 0; i++)
         try { category = element.Category; } catch (Exception) { }
         if (category == null) continue;
 
-        var isOpening = false;
-        foreach (var wanted in openingCategories)
-        {
-            if (category.Id == new ElementId(wanted)) { isOpening = true; break; }
-        }
-        if (!isOpening) continue;
+        if (!kindNames.ContainsKey(category.Id.ToString())) continue;
 
         count++;
-        var name = category.Name ?? "(no category)";
+        var name = kindOf(category);
         linkByKind[name] = linkByKind.ContainsKey(name) ? linkByKind[name] + 1 : 1;
     }
 
