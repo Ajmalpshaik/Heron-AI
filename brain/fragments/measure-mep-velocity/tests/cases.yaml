@@ -18,7 +18,23 @@ positive:
       Revit's own Velocity within 0.1, and the duct NOT in `disagrees`. Version
       1 gave 5.6 (0.18 m2, a rectangle) and called it a disagreement
 
+  # VERSION 3 (2026-12-27, row 5b-2520). NOT RUN on version 3. The two figures
+  # are Revit 2024's own Velocity on a copy of its HVAC sample.
+  - given: a 14x4 in and an 8 in round duct, each with 25 mm of lining, 700 CFM
+    expect: >
+      20.950 and 17.922 m/s, neither in `disagrees`, both in `lined`, and a
+      finding with how many are lined. Version 2 gave 9.144 and 10.187
+
 negative:
+  # VERSION 3 (2026-12-27, row 5b-2520). NOT RUN on version 3.
+  - given: the same ducts with their lining taken off
+    expect: version 2's figures to the last digit, `lined` empty and no finding
+
+  - given: a duct 50 mm high with 25 mm of lining
+    expect: >
+      in `notMeasured`, and named in `findings` as having NO FREE AREA. No speed,
+      and not in `noFlow`: it has both a flow and a size
+
   # VERSION 2 (2026-12-21). NOT RUN.
   - given: a RECTANGULAR duct 600x300 carrying the same 1000 l/s
     expect: velocity about 5.6 m/s, exactly as version 1 - only an oval changed
