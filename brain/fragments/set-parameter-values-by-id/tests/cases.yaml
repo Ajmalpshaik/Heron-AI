@@ -338,7 +338,8 @@ negative_version_12:
       element; the next gives asked and held. Version 11 counted the row as
       written
 
-# VERSION 13 (row 5b-2247, issue #1995) - id|parameter|new. NOT RUN in Revit.
+# VERSION 13 (row 5b-2247, issue #1995) - id|parameter|new. RUN IN PART on Revit
+# 2024, 2026-12-27 (Group UI, UI3): two walls, and the refusals but the borrowed one.
 # Version 12 answers every one of these with "(unreadable row)".
 positive_id_alone:
   - given: >
@@ -348,6 +349,10 @@ positive_id_alone:
       written 2; rowFindings says "<id> is Walls '<name>': Comments was '...',
       now 'Checked'" and the same for the door type as Family: Type; each
       readBack entry carries category, element and was; one Ctrl+Z puts both back
+  - given: NOT RUN. <a wall's id>|Comments|Open 50%25
+    expect: >
+      Comments reads "Open 50%", and findings says '50%25' was read so - a percent
+      code is never turned into a character in silence
   - given: the same wall in a full row id|uniqueId|Comments|was|new
     expect: version 12's answer unchanged - no category or was in readBack, rowFindings empty
 

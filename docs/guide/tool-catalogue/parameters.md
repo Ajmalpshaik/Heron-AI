@@ -474,7 +474,7 @@ Other ways to ask: *"set the global to 3000"* · *"set the global parameter valu
 
 ### Set parameter values by ID
 
-**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 11's and is kept as the record. Version 12 fills applied and readBack for keyed rows, counts a keyed row after reading it back, and names the tool that takes a type's name or a list value, so its C# moved. It is DRAFT until those are seen in Revit - issues #2161, #2192 and #2121 (D-30). Version 13 adds a row of three parts, id|parameter|new (row 5b-2247), and version 14 sets a list value by its word (issue #2192); neither is seen in Revit either.
+**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 11's and is kept as the record. Version 12 fills applied and readBack for keyed rows, counts a keyed row after reading it back, and names the tool that takes a type's name or a list value, so its C# moved. It is DRAFT until those are seen in Revit - issues #2161, #2192 and #2121 (D-30). Version 13 adds a row of three parts, id|parameter|new (row 5b-2247), and version 14 sets a list value by its word (issue #2192). Both were seen in Revit 2024 on 2026-12-27, in part (Group UI), and neither is proven.
 
 **What it does:** a different value for each named element, only if nothing moved since it was read.
 

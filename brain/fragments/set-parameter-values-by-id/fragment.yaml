@@ -261,15 +261,17 @@ capability: SET_PARAMETER_VALUES_BY_ID
 # element than the one meant and nothing here can tell, so the reply gives the
 # category, the name and the old value of each beside the new one. One another
 # user has borrowed is refused; where that cannot be read, `findings` names the
-# id. Not tested in Revit.
+# id. Its value is percent-decoded like any other row's - %25 typed by hand is
+# written as % - and `findings` says each value that changed so. Seen in Revit
+# 2024 on 2026-12-27 (UI3), but for a borrowed element and a percent code.
 #
 # VERSION 14 (2026-12-27, issue #2192) - A LIST VALUE BY ITS WORD. A wall type's
 # Function or a wall's Structural Usage is a whole number Revit shows as a word,
 # and version 13 refused the word and pointed at WRITE_ELEMENT_PARAMETERS. Now
 # any row - by id, by key, from a CSV - takes the word Properties shows, read
 # the way that card reads it, and a word that is no choice is refused naming
-# them all. What Revit took as text before it still takes first. Not tested in
-# Revit.
+# them all. What Revit took as text before it still takes first. Seen in Revit
+# 2024 on 2026-12-27 (UI4), by id.
 version: 14
 source: OFFICIAL
 risk: MODIFY
@@ -501,8 +503,8 @@ proof-held: >
   and names the tool that takes a type's name or a list value, so its C# moved.
   It is DRAFT until those are seen in Revit - issues #2161, #2192 and #2121
   (D-30). Version 13 adds a row of three parts, id|parameter|new (row 5b-2247),
-  and version 14 sets a list value by its word (issue #2192); neither is seen
-  in Revit either.
+  and version 14 sets a list value by its word (issue #2192). Both were seen in
+  Revit 2024 on 2026-12-27, in part (Group UI), and neither is proven.
 proof:
   date: '2026-11-24'
   by: Ajmal PS

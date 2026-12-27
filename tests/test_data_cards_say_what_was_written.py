@@ -208,6 +208,10 @@ check(in_order(cs, "idAlone.Before.TryGetValue(at, out before)", "idAlone.Said.A
 check("doc.GetElement(uniqueId)" in parse and "wasStored = f.Length == 6" in parse,
       "    and a full row is still found by its UniqueId and held to its old value")
 
+check("if (alone && want != f[2]) idAlone.Decoded.Add(" in parse
+      and in_order(cs, "idAlone.Decoded.Count > 0", "PERCENT CODES IN A VALUE", "% itself is typed %25"),
+      "    and a percent code read in a hand-typed value is said, never in silence")
+
 print("SET_PARAMETER_VALUES_BY_ID - a list value by its word (#2192)")
 choices = between(cs, "listChoice = new[]", "})).First();")
 check(in_order(choices, "ELEM_PARTITION_PARAM) return null;", "reading.Start();", "p.Set(n)", "reading.RollBack();",

@@ -1496,7 +1496,10 @@ var idAlone = new[] { keyed ? "" : (rows ?? "") }.Select(given =>
         // One line for each value read back.
         Said = new List<string>(),
         // Ids whose borrower could not be asked.
-        OwnerNotRead = new HashSet<string>()
+        OwnerNotRead = new HashSet<string>(),
+        // Values whose percent codes were read: a short row is typed by hand,
+        // so 25%25 turning into 25% is said, never done in silence.
+        Decoded = new List<string>()
     };
 }).First();
 
@@ -1519,6 +1522,7 @@ foreach (var raw in (keyed ? "" : (rows ?? "")).Split(';'))
     var name = alone ? Uri.UnescapeDataString(f[1]).Trim() : Uri.UnescapeDataString(f[2]);
     var was = alone ? "" : Uri.UnescapeDataString(f[3]);
     var want = Uri.UnescapeDataString(f[alone ? 2 : 4]);
+    if (alone && want != f[2]) idAlone.Decoded.Add(id + ", " + name + ": '" + f[2] + "' was read as '" + want + "'");
     var wasStored = f.Length == 6 ? Uri.UnescapeDataString(f[5]) : "";
 
     string why = null;
@@ -2420,6 +2424,10 @@ if (idAlone != null)
         findings.Add("Whether another user has it borrowed could not be read for id "
             + string.Join(", ", idAlone.OwnerNotRead.Take(20).ToArray())
             + (idAlone.OwnerNotRead.Count > 20 ? " and " + (idAlone.OwnerNotRead.Count - 20) + " more" : "") + ".");
+    if (idAlone.Decoded.Count > 0)
+        findings.Insert(0, "PERCENT CODES IN A VALUE ARE READ AS THE CHARACTER THEY STAND FOR, so % itself is typed %25. "
+            + string.Join("; ", idAlone.Decoded.Take(20).ToArray())
+            + (idAlone.Decoded.Count > 20 ? "; and " + (idAlone.Decoded.Count - 20) + " more" : "") + ".");
     // Let go of the elements, as faceKeeper is above.
     idAlone = null;
 }
