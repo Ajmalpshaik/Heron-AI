@@ -1,8 +1,9 @@
 # The repair round of 2026-12-26 - what is still open
 
 > **Active.** Working from it: the session that runs the round, and whoever takes the Revit checks after it.
-> **Closed when** the new add-in is installed on the owner's PC, and [Group UC](../../needs-checking/group-uc.md) has been run or
-> belongs to its issue alone.
+> **Closed when** the add-in built from the newest main is installed on the owner's PC, and Groups
+> [UB](../../needs-checking/group-ub.md), [UC](../../needs-checking/group-uc.md) and [UE](../../needs-checking/group-ue.md) have been run or belong to
+> their issues alone.
 > Then this file is deleted: everything lasting is already in the places named below.
 
 **What this is.** One session splits the filed faults over several parts. Each part has its own worktree, its own pull request and
@@ -11,7 +12,7 @@ an independent review, and they are merged one after another. The round's pull r
 `gh pr list --label session-20261226 --state all`.
 
 **In main, when this was written on 2026-12-27:** #2232 to #2248, #2260, #2268 to #2270, #2280, #2281, #2283 to #2287, #2292 to #2296, #2298
-to #2302, #2304, #2307 and #2311, and the pull request that carries this note. #2282 is in main too and does not carry the label.
+to #2302, #2304, #2307, #2311, #2312, #2315 to #2318, and the pull request that carries this note. #2282 is in main too and does not carry the label.
 
 **The last seven parts**
 
@@ -29,12 +30,23 @@ to #2302, #2304, #2307 and #2311, and the pull request that carries this note. #
 The owner answered on 2026-12-27, and [D-254](../../decisions/D-254.md) is accepted. Its checks are UC14 to UC20 and UC22 in
 [Group UC](../../needs-checking/group-uc.md), TS1 and PR1.
 
-REFUSE, PIN to PIN4 and REMEMBER changed the add-in, so **the add-in is built again from the newest main before it is installed.**
+**Later on 2026-12-27**
+
+| Part | Pull request | What it did |
+|---|---|---|
+| REC5 | [#2315](https://github.com/Ajmalpshaik/Heron-AI/pull/2315) | the results of the Revit checks of 27 December |
+| TIDY | [#2316](https://github.com/Ajmalpshaik/Heron-AI/pull/2316) | check lists and saved jobs say what each card reads today |
+| PANE | [#2317](https://github.com/Ajmalpshaik/Heron-AI/pull/2317) | the report of family size tables stops in time; Select and Zoom take only what can be picked |
+| SEARCH | [#2318](https://github.com/Ajmalpshaik/Heron-AI/pull/2318) | a name typed between quotes no longer chooses the tool |
+
+**The add-in.** 0.5.0, built from main `9c8ab8b09`, was installed on the owner's PC on 2026-12-27, on Revit 2020, 2024, 2026 and 2027.
+PANE changed the add-in after that, so **main has a newer one that is not installed.**
 
 **Not in main then**
 
 | Part | What | Why it waits |
 |---|---|---|
+| OUTCOME, [#2319](https://github.com/Ajmalpshaik/Heron-AI/pull/2319) | a refusal that hands back the old value reads REFUSED, not KEPT | open when this was written |
 | Two proofs | see *What waits for the owner* | each takes a proven tool back to DRAFT until a new run is signed |
 
 **Where everything is kept**
@@ -44,12 +56,13 @@ REFUSE, PIN to PIN4 and REMEMBER changed the add-in, so **the add-in is built ag
 | What changed, in plain words | [CHANGELOG](../../../CHANGELOG.md), *Repaired on 2026-12-26* |
 | What a real Revit must show, and the cards to prove again | [Group UB](../../needs-checking/group-ub.md) first, then [Group UC](../../needs-checking/group-uc.md) and [Group UE](../../needs-checking/group-ue.md) |
 | What a test PC must show | [Group UD](../../needs-checking/group-ud.md) - never on the PC somebody works on |
-| Rows fixed, partly fixed or left | their own state cells: `grep -l "2026-12-26" docs/fragment-issues/row-5b-*.md` |
-| New findings | rows [5b-2359](../../fragment-issues/row-5b-2359.md) to [5b-2399](../../fragment-issues/row-5b-2399.md), each with its issue |
+| Rows fixed, partly fixed or left | their own state cells: `grep -lE "2026-12-2[67]" docs/fragment-issues/row-5b-*.md` |
+| New findings | rows [5b-2359](../../fragment-issues/row-5b-2359.md) to [5b-2405](../../fragment-issues/row-5b-2405.md), each with its issue |
 
-**What ran in Revit:** part of Groups UB and UC, on Revit 2024 in the night of 26 December, with the add-in built from main
-`f0afca3de`, on scratch projects that were not workshared. The results are in those two files and prove no tool. **Nothing merged
-after it has run in Revit, and no real install or uninstall was run.**
+**What ran in Revit:** the first round, on Revit 2024 alone. Part of Groups UB and UC in the night of 26 December, with the add-in from
+main `f0afca3de`; then part of Groups UB, UC and UE on 27 December, with the one from `9c8ab8b09`. All on scratch projects that were
+not workshared. The results are in those three files and prove no tool. **Not run in Revit:** #2317. **No real install or uninstall was run
+as a check of Group UD.** Left: the rest of the three groups, Revit 2020, 2026 and 2027, a workshared model, and the proofs to sign.
 
 **What waits for the owner**
 
@@ -67,7 +80,10 @@ after it has run in Revit, and no real install or uninstall was run.**
   tags: [row 5b-2143](../../fragment-issues/row-5b-2143.md).
 - How many dashboard reads Heron keeps: [row 5b-2348](../../fragment-issues/row-5b-2348.md).
 - What the installer does with a build folder Windows will not open: [row 5b-2362](../../fragment-issues/row-5b-2362.md).
-- His yes before the new add-in is installed, with Revit closed.
+- His yes before the add-in with #2317 is installed, with Revit closed.
+- Whether a question that only the question flag brings to a reading tool counts as repaired: [Q-119](../../open-questions/tier-3.md),
+  issue [#930](https://github.com/Ajmalpshaik/Heron-AI/issues/930). It asks it for one
+  other sentence; option (a), yes, is proposed, and for rows 5b-1924, 5b-2174 and the question of 5b-2217 too.
 
 **Proofs owed, each run in Revit and signed by the owner**
 
@@ -77,23 +93,23 @@ after it has run in Revit, and no real install or uninstall was run.**
 
 **Being repaired now**
 
-- Nothing. PIN4 was the last part.
+- OUTCOME, [#2319](https://github.com/Ajmalpshaik/Heron-AI/pull/2319).
 
 **Left to repair, nothing waiting for the owner**
 
 - **Sentences that no wording of a card can win.** They need the question flag, or a change in the search: whether a linked model
-  bounds rooms ([row 5b-1924](../../fragment-issues/row-5b-1924.md)), the four duct accessories ([row 5b-2174](../../fragment-issues/row-5b-2174.md)), a template's discipline ([row 5b-2217](../../fragment-issues/row-5b-2217.md)), and a copy of a view
-  given by two quoted names (issue [#2162](https://github.com/Ajmalpshaik/Heron-AI/issues/2162)).
-- **Two sentences that got a wrong report before get a wrong changing tool now**: *"change these walls to another type"*
-  (`WRITE_ELEMENT_PARAMETERS`) and *"put 'Level 3 riser' into the Comments of these pipes"* (`CAP_OPEN_PIPE_ENDS`). No card declares
-  them, so Heron shows the tool and does not start it: [row 5b-2394](../../fragment-issues/row-5b-2394.md), issue
-  [#2303](https://github.com/Ajmalpshaik/Heron-AI/issues/2303).
-- **The other plain sentences still wrong** are in the state cells of rows 5b-1924 and 5b-2049, and in the text of [#2300](https://github.com/Ajmalpshaik/Heron-AI/pull/2300).
+  bounds rooms ([row 5b-1924](../../fragment-issues/row-5b-1924.md)), the four duct accessories ([row 5b-2174](../../fragment-issues/row-5b-2174.md)) and a template's discipline ([row 5b-2217](../../fragment-issues/row-5b-2217.md)).
+- **Four sentences with a name in quotes** that got a wrong report before #2318 get a wrong changing tool now: [row 5b-2402](../../fragment-issues/row-5b-2402.md).
+- **Three smaller findings of 27 December:** commands in the check lists that name a retired card ([row 5b-2403](../../fragment-issues/row-5b-2403.md)), a false alarm of
+  heron-guard ([row 5b-2404](../../fragment-issues/row-5b-2404.md)), and the time limit of the model geometry report ([row 5b-2405](../../fragment-issues/row-5b-2405.md)).
+- **The other plain sentences still wrong** are in the state cells of rows 5b-1924 and 5b-2049, and in the texts of [#2300](https://github.com/Ajmalpshaik/Heron-AI/pull/2300)
+  and [#2318](https://github.com/Ajmalpshaik/Heron-AI/pull/2318).
 - **Five saved proving jobs** whose old step has no live tool that takes the same values, and the blanks in others, filled when a
   round runs that job: [row 5b-2350](../../fragment-issues/row-5b-2350.md).
 
-**Order from here:** the merged main is tested again; the add-in is built from it; the owner says yes and closes Revit; install; then
-Groups UB, UC and UE with him on Revit 2024 and then 2020 - a sample or a scratch model, never a job. UE35 and the second half of UE40 come before the install.
+**Order from here:** the rest of Groups UB, UC and UE with the owner on Revit 2024, then 2020, 2026 and 2027 - a sample or a scratch
+model, never a job. UE46 to UE49 need the add-in built from a main with #2317: he says yes, closes Revit, and it is installed. What is left of UE35,
+and the second half of UE40, need an older add-in put back first, or a test PC that has one, so they wait.
 Group UD is for a test PC, whenever there is one. The two held proofs wait for his word and hold up none of this.
 
 **What to do better next time**

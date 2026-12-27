@@ -26,6 +26,14 @@
 > run with `HERON_CLIENT_ID=heron-pc`, the id `.mcp.json` sends. The groups' commands were changed that day; a run
 > recorded before it was made with `ajmal-pc`, the id of the time, and where a result names that id it is kept.
 
+> **Since 2026-12-20 a tool's status stops nothing** ([D-249](decisions/D-249.md): built, its record still says
+> Proposed). Many groups were written before that. Where one says that `revit_change` refuses a DRAFT, that a DRAFT runs
+> only by `try-once`, that the command line refuses `--apply` for a DRAFT, or that a change waits for a signature, it was
+> true when it was written and is not now. A DRAFT runs as a PROVEN tool does, behind the same switches, *Ask to Keep* and
+> *Ask to Delete*. `try-once` is still there, for a change by a DRAFT; it refuses a PROVEN tool. What a check asks, and
+> what a proof needs, did not change. **This one note stands for all of them; the pages are not edited one by one.** To
+> find them: `grep -rlE "refuses (a|that) (DRAFT|card)|try-once" docs/needs-checking`.
+
 > **This page does not quote its own totals.** A count typed in its prose outlived the rows
 > beneath it again and again, each time because a hand updated the rows it touched and left the sentence to somebody else.
 > Derive them. The Group A ids, the half that keeps moving:
@@ -1983,7 +1991,7 @@ Step 6 is finished, and not before. At that point:
 
 **Its own file:** [`needs-checking/group-td.md`](needs-checking/group-td.md)
 
-## Group TE - three small fixes from the gate valve build: a missing save folder, unique ids typed for FILTER_ELEMENTS_BY_ID, and `=` in connector links - BUILT, NOT RUN IN REVIT (2026-12-18)
+## Group TE - three small fixes from the gate valve build: a missing save folder, unique ids typed for FILTER_ELEMENTS_BY_ID, and `=` in connector links - PARTLY RUN ON REVIT 2024 AND 2020 (2026-12-19)
 
 **Its own file:** [`needs-checking/group-te.md`](needs-checking/group-te.md)
 
@@ -1995,11 +2003,11 @@ Step 6 is finished, and not before. At that point:
 
 **Its own file:** [`needs-checking/group-th.md`](needs-checking/group-th.md)
 
-## Group TI - four fixes from the Victaulic coupling run: revit_change sends ACTIVATE_DOCUMENT to revit_show, FIT_MEP_JOINTS version 4 names the routing rule's part, SET_ROUTING_PREFERENCE version 4 warns of a part with no connectors, REPORT_ROUTING_PREFERENCES version 3 reads every type when nothing is selected - BUILT, NOT RUN IN REVIT (2026-12-18)
+## Group TI - four fixes from the Victaulic coupling run: revit_change sends ACTIVATE_DOCUMENT to revit_show, FIT_MEP_JOINTS version 4 names the routing rule's part, SET_ROUTING_PREFERENCE version 4 warns of a part with no connectors, REPORT_ROUTING_PREFERENCES version 3 reads every type when nothing is selected - PARTLY RUN ON REVIT 2024 (2026-12-19 to 2026-12-21)
 
 **Its own file:** [`needs-checking/group-ti.md`](needs-checking/group-ti.md)
 
-## Group TJ - REPORT_FAMILY_PARAMETER_USE version 1 says what uses each family parameter and which drive nothing - BUILT, NOT RUN IN REVIT (2026-12-18)
+## Group TJ - REPORT_FAMILY_PARAMETER_USE version 1 says what uses each family parameter and which drive nothing - PARTLY RUN ON REVIT 2024 (2026-12-19)
 
 **Its own file:** [`needs-checking/group-tj.md`](needs-checking/group-tj.md)
 

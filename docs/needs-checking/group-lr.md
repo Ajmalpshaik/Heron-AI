@@ -11,6 +11,9 @@
 
 **Reconciled 2026-12-03 (D2, a cloud session, no Revit; issue [#984](https://github.com/Ajmalpshaik/Heron-AI/issues/984)).** Each owed item was read against the proof block on its card as `main` holds it, and against every other recorded run of that card in the register. Nothing was run again and nothing was signed. An item is struck only where a recorded run on a named model ran its own case, positive and negative, on the release it asks. `REPORT_DIMENSION_TYPES` and `SET_DIMENSION_TYPE` are version 1 and PROVEN (signed 2026-11-13, *P1102 MEP*, Revit 2020, session 41776, rolled back). The proofs read the 5 linear dimension types of 12 (1180 dimensions), refused a name that does not exist, and copied *2.5mm - Arial* as *Heron Dim Test* with `Text Size=3`. No item asks exactly that, so none is struck; each note says which half is answered. **Still owed: LR1 to LR6. Struck: none. Re-run on a new version: none.** (The issue listed LR2 to LR4 as already settled: LR2's negative and LR4's positive shape are answered, nothing more.)
 
+**Written back 2026-12-27, read on the card file - nothing was run in Revit.** This page calls `DUPLICATE_TYPE` PROVEN;
+it is DRAFT today, version 3. No check here runs it, and none is struck by this.
+
 Asked for in the modeller's words: *"what dimension types are in this project"*, *"make a new linear dimension
 type called 2.5mm Arial from Linear - 3mm Arial"*, *"set the text size of dimension type X to 2.5 mm"*, *"change
 the tick mark of dimension type X to Diagonal 3mm"* and *"set dimension type X units to millimetres with no
