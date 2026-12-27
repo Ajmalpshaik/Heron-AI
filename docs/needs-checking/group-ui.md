@@ -87,3 +87,14 @@ what this one says.
 | UI16 | **First half, PASS.** With no configuration the report answers in words | the same report with one chosen |
 
 Nothing here signs or promotes anything.
+
+### Later run on Revit 2024, 2026-12-27 (evening)
+
+Main `7e257f02e`, scratch projects. No proof: nothing is signed or promoted. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| UI1 | **Part, PASS.** 9.5 mm on a Steel Sch 40 segment was refused, with 15 named as the nearest | 9.5 written as 9.525 - NOT RUN |
+| UI3 | **Part.** A value typed `50%25` is read as *50%*, and the reply says so. The row itself was refused, because the wall was in a group | the value written on a wall |
+| UI7 | **PASS**, the two left: a folder and a bare name each read REFUSED | - |
+| UI10 | **NOT RUN** as the row means it: only an id of another category was tried | the row |
