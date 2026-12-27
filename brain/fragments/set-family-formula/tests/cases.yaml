@@ -66,8 +66,19 @@ positive:
       Neck Top holding "Neck Width / 2"; no parameterName, formula "Neck Width =
       Neck Top + 10 mm; Neck Top = Height"
     expect: >
-      formulaSet 2 - the first is a loop until the second is in, so it is taken on
-      the second round
+      formulaSet 2 - the first is a loop until the second is in, so the second, which
+      it uses, is set before it
+
+  # From the first run, Revit 2024 (Group UH, UH1), where LC kept 20. The repair is NOT RUN.
+  - given: >
+      lengths LA 100, LB, LC and LD 10, and LE holding "LD + 1 mm"; no parameterName,
+      formula "LB = LA / 2; LC = LD * 2; LD = LA / 4"
+    expect: >
+      LB 50, LC 50, LD 25 in the answer and in Family Types straight after, in every
+      type; LE 26, named as worked out again with its formula as it was; one Undo
+
+  - given: lengths A and B; no parameterName, formula "A = 1' 6\"; B = A", then "A = 6\"; B = 8\""
+    expect: both pairs taken each time, the mark after a digit read as inches
 
 negative:
   # VERSION 7 (2026-12-27, issue #2157). NOT RUN IN REVIT.

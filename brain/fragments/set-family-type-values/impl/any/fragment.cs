@@ -343,6 +343,10 @@ Func<FamilyType, FamilyParameter, string, string> shown = (type, p, kindWord) =>
 // CHECK EVERYTHING BEFORE THE FIRST WRITE
 // ---------------------------------------------------------------------------
 
+// VERSION 9: DOES THIS PARAMETER HAVE A FORMULA. Asked of the formula itself: Revit 2024
+// answered IsDeterminedByFormula false for a length with one (2026-12-27).
+Func<FamilyParameter, bool> hasFormula = p => !string.IsNullOrEmpty(p.Formula) || p.IsDeterminedByFormula;
+
 var wantedType = typeName == null ? "" : typeName.Trim();
 var forbidden = "\\:{}[]|;<>?`~";
 var badCharacters = wantedType.Where(c => forbidden.IndexOf(c) >= 0).Distinct().ToList();
@@ -518,7 +522,7 @@ else
             continue;
         }
 
-        if (p.IsDeterminedByFormula)
+        if (hasFormula(p))
         {
             problems.Add("\"" + name + "\" is driven by the formula \"" + p.Formula + "\", so a typed "
                 + "value cannot hold. Clearing the formula is SET_FAMILY_FORMULA with an empty formula.");
@@ -763,7 +767,9 @@ if (refused == null && askedMany)
                 doc.Regenerate();
                 foreach (var plan in planned) fm.SetFormula(plan.Item1, null);
                 doc.Regenerate();
-                took = planned.All(plan => !plan.Item1.IsDeterminedByFormula)
+                // The parameter asked for by name again: one held since before the
+                // formula was cleared might still show it, and that is only a slower route.
+                took = planned.All(plan => { var p = fm.get_Parameter(plan.Item1.Definition); return p != null && !hasFormula(p); })
                     && toWrite.All(name => planned.All(plan => holdsPlan(typeNamed(name), plan)));
             }
             catch (Exception)

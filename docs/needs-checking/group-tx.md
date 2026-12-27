@@ -7,13 +7,13 @@
 > exactly as it was seen there. Written by
 > [`tools/split-needs-checking.py`](../../tools/split-needs-checking.py).
 
-## Group TX - the family editor: an element named by its number, small arcs, and labels on a formula - BUILT, NOT RUN IN REVIT (2026-12-22)
+## Group TX - the family editor: an element named by its number, small arcs, and labels on a formula - PARTLY RUN ON REVIT 2024 (2026-12-27)
 
 **Tracked as GitHub issue [#2131](https://github.com/Ajmalpshaik/Heron-AI/issues/2131) since 2026-12-22** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **Why:** rows 5b-2278, 5b-2284, 5b-2285, 5b-2232, 5b-2238, 5b-2313 and the family-check rows. Until now many family tools took only Revit's long id, though Revit's *Select by ID* shows a number. [row 5b-2351](../fragment-issues/row-5b-2351.md) says why three of these plans stand here.
 
-**What has been checked, and where:** without Revit only, in cloud sessions: every changed tool compiles for each Revit release it claims, and the test suites that name it ran. **Never run in a Revit, and nothing here is a proof.**
+**What has been checked, and where:** without Revit only, in cloud sessions: every changed tool compiles for each Revit release it claims, and the test suites that name it ran. **What ran in Revit since is in the results below. Nothing here is a proof.**
 
 **Where:** Ajmal PS's PC, a scratch family on Revit 2024, and row 1 also on 2020.
 
@@ -34,5 +34,22 @@
 | **TX11** | `REPORT_FAMILY_PARAMETERS` version 4 on Revit 2020 and 2024: a family with a Material parameter | It is said to be a Material |
 | **TX12** | `MOVE_ELEMENTS` version 11: a text note in a project, and a label in a titleblock family, to a point | Neither is moved by a guess; the note is sent to the annotation move, and the label is said to have no tool yet. **Positive:** a duct moves |
 | **TX13** | The fitting and door-window methods: an elbow whose first end faces +X, and a door leaf on a reference line; flex both | They follow the angle |
+
+### Run on Revit 2024, 2026-12-27
+
+A scratch Mechanical Equipment family, on main `dba1e2284`.
+
+| ID | Result | Left |
+|---|---|---|
+| TX1 | **Part, PASS.** `ADD_FAMILY_CONNECTOR`, `SET_FAMILY_FORM_VISIBILITY` and `SET_FAMILY_FORM_SUBCATEGORY` take the number. 999999999 refused by those three, `LOCK_FORM_TO_PLANES` and `LABEL_FAMILY_RADIUS`, and no new subcategory was made | the other cards; the last two with a number that exists; Revit 2020 |
+| TX2 | **FAIL.** A circle drawn 80 and a formula giving 50: refused, *set the parameter to one of those first*, and the formula never set aside. The plate with circles of 40 and 60 was refused, which is right. Repaired in [row 5b-2414](../fragment-issues/row-5b-2414.md), not run | the whole row again |
+| TX3 | **FAIL.** Planes 300 apart and a formula giving 400: it said to set the parameter to 300 first, which Revit does not allow. Repaired in the same row, not run | the whole row again |
+| TX4 | **PASS.** Made on the box's face, and the reply says that the edge is no circle; on a round face nothing more | - |
+| TX5 | **Part, PASS.** `CREATE_FAMILY_FORMS` and `DRAW_FAMILY_SYMBOLIC_LINES`: 1 mm drawn, 0.1 mm refused with the arc's points named | `CREATE_OPENING`, `DRAW_FAMILY_DETAIL_LINES` |
+| TX6 | **Part.** A solid set to Fine, and no sentence about a tick | the symbolic line; the door |
+| TX7 | **Part, PASS.** The same parameter twice in one trial refused and named; two sizes flexed and put back | a size the family cannot hold |
+| TX9 | **PASS.** `Family` listed one unused family; *famly* named as not read | - |
+
+TX8, TX10, TX11, TX12 and TX13 were not run.
 
 Nothing here signs or promotes anything.

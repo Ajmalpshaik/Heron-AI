@@ -68,7 +68,10 @@ capability: SET_FAMILY_FORMULA
 # Left without a `parameterName`, `formula` is now a list, "A = ...; B = ...",
 # all or nothing, one Undo. `parameterName` may be left out; `formula` may not, so
 # a call that forgets it can never clear a formula. A call that names its
-# parameter runs as version 6 did, word for word. COMPILED, NOT RUN IN ANY REVIT.
+# parameter runs as version 6 did, word for word.
+# RUN ONCE on Revit 2024 the same day (NEEDS-CHECKING Group UH), which found that a
+# formula set before the one it uses kept the old value: every formula that uses one set
+# here is now set again and read twice. That repair is COMPILED, NOT RUN IN ANY REVIT.
 version: 7
 source: OFFICIAL
 risk: MODIFY
@@ -83,8 +86,9 @@ purpose: >
   formula, a semicolon between - "Neck Top = Height + Neck Depth; Neck Width =
   Width - 100 mm; Body Depth =", nothing after the equals sign clearing that one.
   All or nothing: one name that is wrong, or one formula Revit refuses, and none
-  is kept, the bad one named. They are set in the order given, and one Revit
-  refuses is tried again after the others.
+  is kept, the bad one named. Each is set after the ones it uses, and one Revit
+  refuses is tried again after the others. Every formula that uses one of them is
+  then worked out again and read back.
 
   **A FORMULA NEEDS A TYPE TO HOLD ITS RESULT.** A new family has no type, and
   Revit refuses a formula there with "There is no valid family type" - reported

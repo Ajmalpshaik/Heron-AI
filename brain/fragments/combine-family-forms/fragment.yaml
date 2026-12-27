@@ -17,8 +17,10 @@ risk: MODIFY
 # WHERE. A refusal named the solid Revit left out and never the void. Now each void
 # is tried alone, only when the whole is refused and always taken back; the one that
 # fails is named, with where an edge and a face come within 2 mm, measured. A void
-# clear of every solid is said to be. What is cut, and what is refused, is
-# unchanged. COMPILED, NOT RUN IN ANY REVIT.
+# clear of every solid is said to be. Solids that do not go together without a void are
+# said, and then no void is tried or judged. What is cut, and what is refused, is
+# unchanged. Run once on Revit 2024 (Group UH, UH3): the void took, so THE REFUSAL AND
+# ITS WORDS ARE NOT RUN IN ANY REVIT.
 
 # VERSION 4 (2026-12-21) - AN ID IS THE NUMBER REVIT SHOWS, TOO, and back to
 # DRAFT. FRAGMENT-ISSUES row 5b-2278 (issue #2029): each id was looked up as a

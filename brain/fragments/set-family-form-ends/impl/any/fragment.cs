@@ -14,12 +14,23 @@
 //
 // AN END THAT SOMETHING HOLDS IS REFUSED BEFORE ANYTHING IS CHANGED: one a family
 // parameter drives, one whose face is locked to a plane or carries a labelled
-// dimension. Writing past any of them would break the lock or move the plane.
+// dimension. Writing past any of them would break the lock or move the plane. A
+// revolve's angle has no height to find the face by, so any lock or label on the
+// revolve refuses it.
 //
 // ALL OR NOTHING, READ BACK. After Revit regenerates both ends of every form are read
 // again, every reference plane must be where it was, no dimension or lock may be gone,
 // and each form must cut, be cut by and be joined to what it was. Anything else fails
-// the call. Another form, a nested family or a connector that moved with it is said by
+// the call. Ids alone do not tell that a void still reaches its solid, so the volume of
+// each join and cut is read before and after, and a change is said.
+//
+// WHERE THE FORM LIES IN THE FAMILY is read from its own box, not from its ends (Group
+// UH, Revit 2024, 2026-12-27). A blend that lay at Z 0 to 300 read First End 0 and Second
+// End -300, its work plane at the top; Second End 457.2 put it at Z 300 to 757.2 and
+// only the numbers were told. So one end that would pass the other is refused before
+// anything is changed, the place is told before and after, and an end that was to stay
+// and did not fails the call.
+// Another form, a nested family or a connector that moved with it is said by
 // name, one that is gone fails the call, and what could not be read is said to be so.
 
 var formReport = "";
@@ -87,6 +98,36 @@ Func<string, double, double, string> unitDoubted = (text, was, now) =>
 // own way round goes first.
 Func<double, double, double, bool> startFirst = (oldStart, oldEnd, newStart) =>
     Math.Abs(oldEnd - newStart) > 1e-6 && Math.Sign(oldEnd - newStart) == Math.Sign(oldEnd - oldStart);
+// WHETHER THE FORM STAYED WHERE IT WAS. `before` and `after` are where it lies along
+// its own direction, low then high; `was` and `now` its two ends, from its work plane
+// and counted the same way round. The work plane is found from each, and must be the
+// same one. Null when it cannot be told: no place read, or a place that is not as long
+// as the two ends are apart.
+Func<double[], double[], double[], double[], double, bool?> stoodStill = (before, was, after, now, near) =>
+{
+    if (before == null || after == null) return null;
+    if (Math.Abs(before[1] - before[0] - Math.Abs(was[1] - was[0])) > near) return null;
+    return Math.Abs(after[1] - after[0] - Math.Abs(now[1] - now[0])) <= near
+        && Math.Abs((after[0] - now.Min()) - (before[0] - was.Min())) <= near;
+};
+// THE VOLUMES OF THE JOINS AND CUTS, each a name with its cubic millimetres before and
+// after, null where Revit gave none: how the sentence on them ends, what changed, and
+// what was not read. A volume that is not read is never called the same.
+Func<List<Tuple<string, double?, double?>>, Tuple<string, string, List<string>>> volumesSaid = rows =>
+{
+    Func<double, string> round = v => Math.Round(v, 1).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture);
+    var unread = rows.Where(r => !r.Item2.HasValue || !r.Item3.HasValue).ToList();
+    var other = rows.Except(unread).Where(r => Math.Abs(r.Item3.Value - r.Item2.Value)
+        > 1e-9 * Math.Max(Math.Abs(r.Item2.Value), Math.Abs(r.Item3.Value))).ToList();
+    return Tuple.Create(
+        rows.Count == 0 ? "" : other.Count > 0 ? "; they are joined to the same forms, and what that leaves has changed"
+            : unread.Count > 0 ? "; they are joined to the same forms, and what that leaves was not read"
+            : "; they are joined to the same forms, and what that leaves has the same volume",
+        other.Count == 0 ? "" : "THE VOLUME CHANGED of " + string.Join(", ", other.Select(r => r.Item1 + ": " + round(r.Item2.Value)
+            + " -> " + round(r.Item3.Value) + " mm³")) + ". A void that no longer reaches its solid stays joined to it all the "
+            + "same, so look that each cut is still there.",
+        unread.Select(r => "the volume of " + r.Item1).ToList());
+};
 // ---- RUN WITHOUT REVIT: end
 
 {
@@ -147,18 +188,93 @@ Func<double, double, double, bool> startFirst = (oldStart, oldEnd, newStart) =>
         catch (Exception) { return null; }
         return string.Join("; ", parts.OrderBy(x => x, StringComparer.Ordinal));
     };
+    // THE JOINS AND CUTS A FORM IS IN, outermost: Revit keeps the bodies there and gives
+    // a member none of its own. What Cut Geometry took is compared by id only. Null when
+    // Revit would not say.
+    Func<GenericForm, List<GeomCombination>> joinsOf = f =>
+    {
+        var whole = new List<GeomCombination>();
+        var seen = new HashSet<ElementId>();
+        var look = new Queue<CombinableElement>();
+        look.Enqueue(f);
+        try
+        {
+            while (look.Count > 0)
+            {
+                var one = look.Dequeue();
+                if (!one.Combinations.IsEmpty)
+                    foreach (GeomCombination up in one.Combinations) { if (seen.Add(up.Id)) look.Enqueue(up); }
+                else if (one is GeomCombination) whole.Add((GeomCombination)one);
+            }
+        }
+        catch (Exception) { return null; }
+        return whole;
+    };
+    // Its cubic millimetres, or null when Revit gives it no body.
+    Func<ElementId, double?> volumeOf = id =>
+    {
+        try
+        {
+            var geometry = doc.GetElement(id).get_Geometry(new Options());
+            var total = geometry == null ? 0.0 : geometry.OfType<Solid>().Where(s => s.Volume > 0).Sum(s => s.Volume);
+            return total > 0 ? (double?)(total * 304.8 * 304.8 * 304.8) : null;
+        }
+        catch (Exception) { return null; }
+    };
+    // THE DIRECTION A FORM RUNS IN, off its work plane, turned to the family's own axis
+    // where it lies along one: (the axis's letter, or none; the direction; 1 or -1 as the
+    // ends are counted along it or against it). Null for a revolve.
+    Func<GenericForm, Tuple<string, XYZ, int>> runsAlong = f =>
+    {
+        var sketch = sketchOf(f);
+        if (sketch == null || sketch.SketchPlane == null) return null;
+        var n = sketch.SketchPlane.GetPlane().Normal.Normalize();
+        var parts = new[] { n.X, n.Y, n.Z };
+        var axis = Enumerable.Range(0, 3).OrderByDescending(i => Math.Abs(parts[i])).First();
+        var side = parts[axis] < 0 ? -1 : 1;
+        return Tuple.Create(Math.Abs(parts[axis]) > 0.999999 ? "XYZ".Substring(axis, 1) : "", n * side, side);
+    };
+    // WHERE IT LIES THAT WAY, low then high: from Revit's box when it runs along an axis,
+    // from its own edges when it does not. Null when Revit gives neither.
+    Func<GenericForm, Tuple<string, XYZ, int>, double[]> liesAt = (f, way) =>
+    {
+        if (way == null) return null;
+        try
+        {
+            var points = new List<XYZ>();
+            if (way.Item1.Length > 0)
+            {
+                var box = f.get_BoundingBox(null);
+                if (box != null) points.AddRange(new[] { box.Transform.OfPoint(box.Min), box.Transform.OfPoint(box.Max) });
+            }
+            else
+            {
+                var geometry = f.get_Geometry(new Options());
+                if (geometry != null)
+                    points.AddRange(geometry.OfType<Solid>().SelectMany(s => s.Edges.Cast<Edge>()).SelectMany(e => e.Tessellate()));
+            }
+            var heights = points.Select(p => p.DotProduct(way.Item2)).ToList();
+            return heights.Count == 0 ? null : new[] { heights.Min(), heights.Max() };
+        }
+        catch (Exception) { return null; }
+    };
+    Func<Tuple<string, XYZ, int>, double[], string> saidAt = (way, place) => (way.Item1.Length > 0 ? way.Item1
+        : "along its own direction, from the family's origin,") + " " + say(place[0], false).Replace(" mm", "") + " to " + say(place[1], false);
     Func<List<Dimension>> dimensions = () =>
         new FilteredElementCollector(doc).OfClass(typeof(Dimension)).Cast<Dimension>().ToList();
 
     // What Revit would not say, told in the answer and never taken for "the same".
     var notRead = new List<string>();
     // WHAT HOLDS AN END: a lock on the face there, or a dimension labelled on it. A
-    // face Revit gives no geometry for is left to the read-back.
+    // face Revit gives no geometry for is left to the read-back. A REVOLVE's faces turn
+    // with its angle, and none has a height to know it by, so a lock or a label on any
+    // of them holds both its angles.
     Func<GenericForm, bool, string> heldBy = (f, first) =>
     {
+        var turns = f is Revolution;
         var sketch = sketchOf(f);
-        if (sketch == null) return null;
-        var plane = sketch.SketchPlane.GetPlane();
+        if (sketch == null && !turns) return null;
+        var plane = turns ? null : sketch.SketchPlane.GetPlane();
         var place = read(f, first);
         foreach (var d in dimensions())
         {
@@ -172,13 +288,13 @@ Func<double, double, double, bool> startFirst = (oldStart, oldEnd, newStart) =>
                 var ends = d.References.Cast<Reference>().ToList();
                 foreach (var mine in ends.Where(r => r.ElementId == f.Id))
                 {
-                    var face = f.GetGeometryObjectFromReference(mine) as PlanarFace;
-                    if (face == null || Math.Abs(Math.Abs(face.FaceNormal.DotProduct(plane.Normal)) - 1) > 1e-6
-                        || Math.Abs((face.Origin - plane.Origin).DotProduct(plane.Normal) - place) > exactly) continue;
+                    var face = turns ? null : f.GetGeometryObjectFromReference(mine) as PlanarFace;
+                    if (!turns && (face == null || Math.Abs(Math.Abs(face.FaceNormal.DotProduct(plane.Normal)) - 1) > 1e-6
+                        || Math.Abs((face.Origin - plane.Origin).DotProduct(plane.Normal) - place) > exactly)) continue;
                     var to = string.Join(" and ", ends.Where(r => r.ElementId != f.Id).Select(r => doc.GetElement(r.ElementId))
                         .Where(e => e != null).Select(e => "\"" + e.Name + "\"").Distinct());
                     return labelled != null ? "a dimension labelled \"" + labelled.Definition.Name + "\""
-                        : "a lock" + (to.Length == 0 ? "" : " to " + to);
+                        : "a lock" + (to.Length == 0 ? " (dimension " + idOf(d.Id) + ")" : " to " + to);
                 }
             }
             catch (Exception) { notRead.Add("what the locked or labelled dimension " + idOf(d.Id) + " holds"); }
@@ -278,6 +394,10 @@ Func<double, double, double, bool> startFirst = (oldStart, oldEnd, newStart) =>
                     problems.Add(label(form) + "'s " + name + " is driven by the family parameter \"" + driver.Definition.Name
                         + "\", now " + say(places[i], angle) + ". Change that parameter with SET_FAMILY_TYPE_VALUES, or unlink "
                         + "it first with LINK_FAMILY_PARAMETER, forms = its id, links = \"" + name + "=none\".");
+                else if (holds != null && form is Revolution)
+                    problems.Add(label(form) + "'s " + name + ", " + say(places[i], angle) + ", was left alone: " + holds
+                        + " is on a face of this revolve, and which face was not read. Change what holds it - or, where it holds "
+                        + "another face, unlock it by hand, change the angle and lock it again.");
                 else if (holds != null)
                     problems.Add(label(form) + "'s " + name + " is held by " + holds + ", at " + say(places[i], angle)
                         + ". Move what holds it and the form follows; changed here, the lock would be lost or the plane "
@@ -295,6 +415,25 @@ Func<double, double, double, bool> startFirst = (oldStart, oldEnd, newStart) =>
             if (doubted != null)
             {
                 problems.Add("On " + label(form) + " that " + doubted);
+                continue;
+            }
+            // ONE END ASKED FOR, AND IT PASSES THE OTHER: the form would lie on the other
+            // side of the end that stays. Both ends typed say that it is meant.
+            var had = new[] { read(form, true), read(form, false) };
+            var turnsOver = (startText.Length == 0 || endText.Length == 0) && long_ >= (angle ? perDegree * 0.01 : exactly)
+                && Math.Sign(places[1] - places[0]) != Math.Sign(had[1] - had[0]);
+            if (turnsOver)
+            {
+                var stays = startText.Length == 0 ? 0 : 1;
+                var way = angle ? null : runsAlong(form);
+                var lies = liesAt(form, way);
+                var names = new[] { kind.Item2, kind.Item3 };
+                problems.Add(label(form) + " runs from " + kind.Item2 + " " + say(had[0], angle) + " to " + kind.Item3 + " "
+                    + say(had[1], angle) + (lies == null ? "" : ", and lies at " + saidAt(way, lies) + " in the family") + ". "
+                    + names[1 - stays] + " " + say(places[1 - stays], angle) + " passes " + names[stays] + ", so the form would turn "
+                    + "over to the other side of it. If that is meant, give both ends: start \"" + say(places[0], angle) + "\", end \""
+                    + say(places[1], angle) + "\". To keep it on the side it is on, give " + names[1 - stays] + " a value "
+                    + (had[1 - stays] < had[stays] ? "below " : "above ") + say(had[stays], angle) + ".");
                 continue;
             }
             if (long_ < (angle ? perDegree * 0.01 : exactly))
@@ -339,6 +478,12 @@ Func<double, double, double, bool> startFirst = (oldStart, oldEnd, newStart) =>
         var dimensionsBefore = dimensions().Select(d => d.Id).ToList();
         var joinedBefore = jobs.ToDictionary(j => j.Item1.Id, j => joinedTo(j.Item1));
         var was = jobs.ToDictionary(j => j.Item1.Id, j => Tuple.Create(read(j.Item1, true), read(j.Item1, false)));
+        var ways = jobs.ToDictionary(j => j.Item1.Id, j => runsAlong(j.Item1));
+        var layAt = jobs.ToDictionary(j => j.Item1.Id, j => liesAt(j.Item1, ways[j.Item1.Id]));
+        var inJoins = jobs.Select(j => Tuple.Create(j.Item1, joinsOf(j.Item1))).ToList();
+        notRead.AddRange(inJoins.Where(j => j.Item2 == null).Select(j => "the volume of what " + label(j.Item1) + " cuts or is joined to"));
+        var joins = inJoins.Where(j => j.Item2 != null).SelectMany(j => j.Item2).Select(c => c.Id).Distinct().ToList();
+        var volumesBefore = joins.ToDictionary(id => id, id => volumeOf(id));
         Action<string> fail = what =>
         {
             throw new InvalidOperationException(what + " The call failed, and Heron rolls the whole call back.");
@@ -365,6 +510,7 @@ Func<double, double, double, bool> startFirst = (oldStart, oldEnd, newStart) =>
 
         // READ BACK.
         var lines = new List<string>();
+        var tiesUnread = false;
         foreach (var job in jobs)
         {
             var form = job.Item1;
@@ -377,17 +523,39 @@ Func<double, double, double, bool> startFirst = (oldStart, oldEnd, newStart) =>
                 fail(label(form) + " reads " + say(now.Item1, kind.Item6) + " to " + say(now.Item2, kind.Item6) + ", not "
                     + say(job.Item2, kind.Item6) + " to " + say(job.Item3, kind.Item6) + ".");
             var joinedNow = joinedTo(form);
-            if (joinedNow == null || joinedBefore[form.Id] == null) notRead.Add("what " + label(form) + " cuts and is joined to");
+            if (joinedNow == null || joinedBefore[form.Id] == null)
+            {
+                tiesUnread = true;
+                notRead.Add("what " + label(form) + " cuts and is joined to");
+            }
             else if (joinedNow != joinedBefore[form.Id])
                 fail(label(form) + " no longer cuts, is cut by or is joined to the forms it was.");
+            else if (joinedNow.Contains("cut by ") || joinedNow.Contains("cuts "))
+                notRead.Add("how much Cut Geometry takes between " + label(form) + " and what it is tied to (compared by id only)");
+            // AND WHERE IT LIES IN THE FAMILY, which its two ends do not tell.
+            var way = ways[form.Id];
+            var place = "";
+            if (way != null)
+            {
+                var liesNow = liesAt(form, way);
+                var before = layAt[form.Id];
+                var still = stoodStill(before, new[] { old.Item1 * way.Item3, old.Item2 * way.Item3 }, liesNow,
+                    new[] { now.Item1 * way.Item3, now.Item2 * way.Item3 }, exactly);
+                place = before == null || liesNow == null ? "" : ", in the family " + saidAt(way, before) + " -> " + saidAt(way, liesNow);
+                if (still == null) notRead.Add("whether " + label(form) + " stayed where it was in the family");
+                else if (!still.Value)
+                    fail(label(form) + " lay at " + saidAt(way, before) + " and lies at " + saidAt(way, liesNow) + " after it, so more "
+                        + "than the end asked for has moved.");
+            }
             var same = Math.Abs(now.Item1 - old.Item1) <= 1e-9 && Math.Abs(now.Item2 - old.Item2) <= 1e-9;
             if (same) alreadySo++;
             else changed++;
             lines.Add(kind.Item1 + " " + label(form) + ": " + kind.Item2 + " " + (Math.Abs(now.Item1 - old.Item1) <= 1e-9 ? "stays "
                     : say(old.Item1, kind.Item6) + " -> ") + say(now.Item1, kind.Item6) + ", " + kind.Item3 + " "
                 + (Math.Abs(now.Item2 - old.Item2) <= 1e-9 ? "stays " : say(old.Item2, kind.Item6) + " -> ") + say(now.Item2, kind.Item6)
-                + ", " + say(Math.Abs(now.Item2 - now.Item1), kind.Item6) + (kind.Item6 ? " round" : " deep"));
+                + ", " + say(Math.Abs(now.Item2 - now.Item1), kind.Item6) + (kind.Item6 ? " round" : " deep") + place);
         }
+        var volumes = volumesSaid(joins.Select(id => Tuple.Create("the join or cut (id " + idOf(id) + ")", volumesBefore[id], volumeOf(id))).ToList());
         var planesAfter = planesNow();
         foreach (var p in planesBefore)
             if (!planesAfter.ContainsKey(p.Key)
@@ -412,7 +580,9 @@ Func<double, double, double, bool> startFirst = (oldStart, oldEnd, newStart) =>
         findings.Add(changed + " form(s) changed" + (alreadySo > 0 ? ", " + alreadySo + " already so" : "") + ". " + formReport + ".");
         if (changed > 0)
             findings.Add("The ends are the same in every type of the family. The forms kept their ids and locks, and no reference "
-                + "plane moved" + (notRead.Count == 0 ? "; what they cut and are joined to is the same." : "."));
+                + "plane moved" + (tiesUnread ? "" : volumes.Item1) + ".");
+        if (volumes.Item2.Length > 0) findings.Add(volumes.Item2);
+        notRead.AddRange(volumes.Item3);
         if (moved.Count > 0)
             findings.Add("These moved or changed too, because something ties them to a form that changed: " + string.Join(", ", moved)
                 + ". Look at them before going on.");

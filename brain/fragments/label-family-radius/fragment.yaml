@@ -86,12 +86,19 @@ capability: LABEL_FAMILY_RADIUS
 # takes the number Revit prints. A parameter with no formula takes version 8's
 # path unchanged; no need or output was added. The proof below is kept as the
 # record of what version 8 proved; the C# moved, so the card is DRAFT until
-# this version is proved (D-30). NOT RUN IN REVIT.
+# this version is proved (D-30). RUN 2026-12-27 on Revit 2024 (Group TX, TX2): FAILED -
+# Revit answered IsDeterminedByFormula false for a length that has a formula, so none of
+# it had ever run (row 5b-2414). Version 10 reads the formula itself, and reads every
+# other value again once the formula is back, for one that uses it keeps the value it
+# had meanwhile. NOT RUN IN REVIT.
 # VERSION 10 (2026-12-27, row 5b-2224, issue #1995) - A PLAIN BLEND'S BASE AND
 # TOP CIRCLES. A blend was refused as a form with no round size, so a cone was
 # built as a nested revolve instead. Its two sketches are read as a swept
 # blend's profiles are; `form` may end in base, top or both. Every other form
-# takes version 9's path. No need or output was added. NOT RUN IN REVIT.
+# takes version 9's path. No need or output was added. Run once on Revit 2024 (Group
+# UH, UH8), not proved. One blend then lay 300 mm from where it had, so every form's
+# place is now read before and after: moved along its own direction, an extrusion or a
+# blend fails the call, and any other move is said. That part is NOT RUN IN REVIT.
 version: 10
 source: OFFICIAL
 risk: MODIFY

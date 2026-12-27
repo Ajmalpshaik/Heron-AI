@@ -169,10 +169,14 @@ Func<double[], double[], Tuple<string, double>> clearBy = (one, other) =>
 
 // What the voids did one at a time: `solidsAlone` null when the solids go together
 // without a void; each row { the void, what went wrong or null, where it nearly
-// meets }; and how many voids were not tried.
+// meets }; and how many voids were not tried. Solids that fail without a void say
+// nothing about any void: none is tried then, so none is judged or measured.
 Func<string, List<string[]>, int, string> voidsSaid = (solidsAlone, rows, notTried) =>
 {
-    var said = solidsAlone == null ? "" : " THE SOLIDS DO NOT GO TOGETHER EVEN WITHOUT A VOID - " + solidsAlone + ".";
+    if (solidsAlone != null)
+        return " THE SOLIDS DO NOT GO TOGETHER EVEN WITHOUT A VOID - " + solidsAlone + ". So no void was tried, and this says "
+            + "nothing about the " + (rows.Count + notTried) + " named: put the solids right first.";
+    var said = "";
     var bad = rows.Where(r => r[1] != null).ToList();
     var good = rows.Where(r => r[1] == null).Select(r => r[0]).ToList();
     if (bad.Count > 0)
@@ -668,12 +672,13 @@ if (refused == null && act == "combine")
         refused = "Nothing was joined or cut. " + leftOutWords(leftOut);
 
         // VERSION 5 (issue #2214): each void tried alone, and where it nearly meets
-        // the solids. One void named is the one that failed, so it is only measured.
+        // the solids. One void named is the one that failed, so it is only measured. When
+        // the solids fail without a void, no void is tried or measured at all.
         const int voidsTried = 12;
         if (voids.Count > 0)
         {
             var solidsAlone = solids.Count > 1 ? triedWith(null) : null;
-            var rows = voidParts.Take(voidsTried).Select(part =>
+            var rows = voidParts.Take(solidsAlone == null ? voidsTried : 0).Select(part =>
             {
                 var wrong = voids.Count == 1 ? "it is the only void named" : triedWith(part.Key);
                 return new[] { withNumber(part.Key), wrong, wrong == null ? "" : missSaid(part) ?? nearSaid(part) };

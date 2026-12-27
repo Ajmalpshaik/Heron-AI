@@ -86,7 +86,8 @@ capability: REPORT_FAMILY_FORMS
 # voids have cut, with the nested families, in the current type; and each join or
 # cut says its own. The opening line keeps its words and adds "as drawn, before any
 # cut" where that matters. Every type in turn needs the family changed and put
-# back: FLEX_FAMILY, trials "types". COMPILED, NOT RUN IN ANY REVIT.
+# back: FLEX_FAMILY, trials "types". Run once on Revit 2024 the same day (Group UH, UH4),
+# not proved; what it leaves out as hidden was added after that and is NOT RUN.
 version: 10
 source: OFFICIAL
 risk: READ
@@ -244,9 +245,10 @@ contract:
       type: string
     - name: finishedSize
       # VERSION 10 (issue #2216): the whole family as it is left - solids once cut
-      # and joined, and nested families - voids left out and what a Visible that is
-      # off hides left out and counted: "X a to b, Y c to d, Z e to f mm - w x d x h
-      # mm; ...". Where a curved side makes the reading fall short of Revit's own
+      # and joined, and nested families, as shown at Fine - voids left out, and what a
+      # Visible that is off or a solid's Visibility Settings hide left out and counted:
+      # "X a to b, Y c to d, Z e to f mm - w x d x h mm; ...". A nested part's own
+      # Visibility Settings Revit never gives, and it says so. Where a curved side makes the reading fall short of Revit's own
       # box it says by how much. In the current type, which it names. Read for the
       # WHOLE family whatever kinds were named; empty when ids or only 2D kinds were
       # named, when the call was refused, and when the family has no 3D.
@@ -299,8 +301,8 @@ proof-held: >
   the proof below is version 8's and is kept as the record. Version 9 adds each
   solid's material to its line, so its C# moved. It is DRAFT until that is run in
   Revit: solids By Category, with a material, and linked to a family parameter -
-  issue #2210 (D-30). Version 10 adds the finished size (issue #2216), not run
-  either.
+  issue #2210 (D-30). Version 10 adds the finished size (issue #2216), run once on
+  Revit 2024 and not proved.
 
 # WRITTEN ABOVE AN EARLIER PROOF, since replaced by the `proof:` block below -
 # read that block's own date and fingerprint, not this comment, for what ran.

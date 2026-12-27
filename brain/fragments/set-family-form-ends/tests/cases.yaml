@@ -1,7 +1,8 @@
 # SET_FAMILY_FORM_ENDS - built 2026-12-27 (issue #2213). D-30: the negative case is what
 # catches "succeeded and did nothing".
 #
-# NOT RUN: not one case below has been run in a Revit.
+# PARTLY RUN: once, on Revit 2024 on 2026-12-27, before its last repairs. What was seen
+# and what was not is NEEDS-CHECKING Group UH, UH11 to UH15. It proves nothing.
 #
 # THE ARRANGEMENT: a scratch metric Generic Model family with a solid extrusion A
 # (start 0, end 100), a void extrusion that cuts A, a blend B (first end 0, second end
@@ -34,7 +35,29 @@ positive:
   - given: a connector on A's end face; end "by 50"
     expect: the connector is named as moved with it, and where Revit gives no place, as not read
 
+  - given: any of the calls above but the revolve's
+    expect: the line ends with where the form lay and lies in the family, as Measure gives it
+
+  - given: a void that cuts A at its top 10 mm alone; A's end "by -20"
+    expect: >
+      THE VOLUME CHANGED, the join or cut's before and after, and a word that a void which
+      no longer reaches its solid stays joined to it. The word "same" is not said of it
+
+  - given: a blend that lies at Z 0 to 300 and reads First End 0, Second End -300; start "0", end "1' 6\""
+    expect: taken, for both ends are given; in the family Z 0 to 300 -> 300 to 757.2 mm
+
 negative:
+  - given: the same blend; end "1' 6\"" alone
+    expect: >
+      refused - Second End would pass First End and the form would turn over; where it
+      lies is told, with both ends to type if that is meant. Nothing changed
+
+  - given: C with its flat end locked to a reference plane; end "180"
+    expect: refused before anything is changed, naming the lock and the plane
+
+  - given: C with a labelled angle on one of its flat ends; end "180"
+    expect: refused, naming the label's parameter
+
   - given: A's id; end "0.15"
     expect: refused - a hundred times thinner, so metres typed for millimetres; A unchanged
 

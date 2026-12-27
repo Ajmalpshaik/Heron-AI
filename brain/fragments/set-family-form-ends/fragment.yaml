@@ -30,7 +30,15 @@ risk: MODIFY
 # and that refuses a family document on every release. The other half of #2213 is Edit
 # Extrusion, by hand.
 #
-# COMPILED FOR 2020 TO 2027, NOT RUN IN ANY REVIT.
+# COMPILED FOR 2020 TO 2027. RUN ONCE on Revit 2024 on 2026-12-27 (NEEDS-CHECKING Group
+# UH), not proved. What that run and the review after it found is repaired and NOT RUN:
+#   ONE END THAT PASSES THE OTHER is refused unless both are typed. A blend lay at Z 0
+#     to 300 and read First End 0, Second End -300; Second End 457.2 put it at Z 300 to
+#     757.2 and nothing said so.
+#   WHERE THE FORM LIES in the family is told before and after, and more than the end
+#     asked for having moved fails the call.
+#   A LOCK OR A LABEL ON A REVOLVE holds its angles. THE VOLUME of each join and cut is
+#     compared, for its ids stay the same when a void no longer reaches its solid.
 purpose: >
   Changes the start and the end of a form that is already in the family open in the
   Family Editor - an extrusion made longer or shorter, a blend's first and second
@@ -66,8 +74,10 @@ contract:
       source: request
       optional: true
       absent: ""
-    # Where it ends, written the same way. "by 50" makes an extrusion 50 mm longer.
-    # Left out, it stays; one of the two must be given.
+    # Where it ends, written the same way. "by 50" makes an extrusion that ends above
+    # its start 50 mm longer. Left out, it stays; one of the two must be given. One
+    # given alone that would pass the other is refused, for the form would turn over to
+    # the other side of it; give both to do that.
     - name: end
       type: string
       source: request
@@ -76,7 +86,7 @@ contract:
   provides:
     - name: formReport
       # ONE STRING, "  ||  " between forms: each form's two ends before and after, read
-      # back, and how deep it is now.
+      # back, how deep it is now, and where it lay and lies in the family.
       role: result
       type: string
     - name: changed

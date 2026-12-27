@@ -194,6 +194,24 @@ Func<double[], double[], string> reachSaid = (least, most) =>
     return beyond <= 0.05 ? said : said + ", read from points on its faces: a curved side may reach up to "
         + Math.Round(beyond, 1).ToString(System.Globalization.CultureInfo.InvariantCulture) + " mm further";
 };
+// WHAT THAT SIZE IS MADE OF, after it: the solids counted alone, the joins and cuts,
+// the nested parts with a body, what is hidden and so left out, what is counted though
+// it may be hidden, and the solids Revit gave no body for. What was not read is said.
+Func<int, int, int, int, int, int, string> countedSaid = (alone, joined, parts, hidden, unsure, noBody) =>
+{
+    var notRead = new List<string>();
+    if (noBody > 0) notRead.Add(noBody + " solid(s) or cut(s) Revit gave no body for, so not in this size");
+    if (unsure > 0) notRead.Add("whether " + unsure + " of them show at all, a join with a hidden solid in it or a part whose "
+        + "Visible Revit did not give, so they are in it");
+    if (parts > 0) notRead.Add("whether a nested part's own Visibility Settings show it at Fine, so it is in it");
+    var ends = notRead.Count == 0 ? "" : ". NOT READ: " + string.Join("; ", notRead);
+    if (alone + joined + parts == 0)
+        return hidden == 0 ? ends.TrimStart('.', ' ')
+            : "nothing shows at Fine: every solid and nested part here is hidden, by its Visible or its Visibility Settings" + ends;
+    return "; voids left out, cuts applied, solids and nested parts as shown at Fine: " + alone + " solid(s) alone, " + joined
+        + " join(s) or cut(s), " + parts + " nested 3D part(s)"
+        + (hidden > 0 ? ", and " + hidden + " left out as hidden by its Visible or its Visibility Settings" : "") + ends;
+};
 // ---- RUN WITHOUT REVIT: end
 
 // VERSION 10: one finished body into both reaches. A body of flat faces and
@@ -256,47 +274,67 @@ Func<GeometryElement, Tuple<double[], double[]>> reachOf = geometry =>
     foreach (var body in shownBodies(geometry)) known = takeBody(body, least, most) && known;
     return Tuple.Create(least, known ? most : null);
 };
-Func<Element, bool> switchedOff = e =>
+Func<Element, bool?> hiddenNow = e =>
 {
-    var visible = e.get_Parameter(BuiltInParameter.IS_VISIBLE_PARAM);
-    return visible != null && visible.StorageType == StorageType.Integer && visible.AsInteger() == 0;
+    // Its Visible is off, or its Visibility Settings leave Fine out. Null when Revit gives
+    // no Visible, or none of a solid's settings; a nested part's settings it never gives.
+    try
+    {
+        var visible = e.get_Parameter(BuiltInParameter.IS_VISIBLE_PARAM);
+        var known = visible != null && visible.StorageType == StorageType.Integer;
+        if (known && visible.AsInteger() == 0) return true;
+        var form = e as GenericForm;
+        var shown = form == null ? null : form.GetVisibility();
+        if (shown != null && !shown.IsShownInFine) return true;
+        return known && (form == null || shown != null) ? (bool?)false : null;
+    }
+    catch (Exception) { return null; }
 };
 // THE FINISHED SIZE OF THE WHOLE FAMILY, in the type it is in now: the solids as
-// they are left once cut and joined, and every nested family, read at Fine. Voids
-// are left out, and so is what a Visible that is off hides, which is counted. A
-// join or cut is hidden when every solid in it is. Empty when there is nothing.
+// they are left once cut and joined, and every nested family, all read at Fine. Voids
+// are left out, and so is what Revit says is hidden, which is counted. A join or cut
+// is hidden when every solid in it is; with only some hidden, whether it still shows
+// them is not read, and said. Empty when there is nothing.
 Func<string> finishedNow = () =>
 {
-    var shapes = new List<Tuple<double[], double[], bool>>();
-    var notRead = 0;
-    Action<GeometryElement, bool> add = (geometry, off) =>
+    var shapes = new List<Tuple<double[], double[]>>();
+    var hidden = 0;
+    var unsure = 0;
+    var noBody = 0;
+    var fine = new Options { DetailLevel = ViewDetailLevel.Fine };
+    Action<GeometryElement, bool?, bool> add = (geometry, off, mayBe2D) =>
     {
         var reach = reachOf(geometry);
-        if (reach.Item1[0] <= reach.Item1[3]) shapes.Add(Tuple.Create(reach.Item1, reach.Item2, off));
-        else if (!off) notRead++;
+        var body = reach.Item1[0] <= reach.Item1[3];
+        // A nested part may be 2D only, so one with no body is no miss.
+        if (!body && mayBe2D) return;
+        if (off == true) hidden++;
+        else if (!body) noBody++;
+        else
+        {
+            shapes.Add(reach);
+            if (off == null) unsure++;
+        }
     };
     foreach (var f in new FilteredElementCollector(doc).OfClass(typeof(GenericForm)).Cast<GenericForm>()
         .Where(f => f.IsSolid && f.Combinations.IsEmpty))
-        add(f.get_Geometry(new Options()), switchedOff(f));
+        add(f.get_Geometry(fine), hiddenNow(f), false);
     var alone = shapes.Count;
     foreach (var c in new FilteredElementCollector(doc).OfClass(typeof(GeomCombination)).Cast<GeomCombination>())
-        add(c.get_Geometry(new Options()), c.AllMembers.Cast<CombinableElement>().OfType<GenericForm>()
-            .Where(m => m.IsSolid).All(m => switchedOff(m)));
+    {
+        var solidsIn = c.AllMembers.Cast<CombinableElement>().OfType<GenericForm>().Where(m => m.IsSolid).Select(m => hiddenNow(m)).ToList();
+        if (solidsIn.Count == 0) continue;
+        add(c.get_Geometry(fine), solidsIn.All(h => h == true) ? true : solidsIn.All(h => h == false) ? (bool?)false : null, false);
+    }
     var joined = shapes.Count - alone;
-    // A nested part may be 2D only, so one with no body is no miss.
-    var formsNotRead = notRead;
     foreach (var nested in new FilteredElementCollector(doc).OfClass(typeof(FamilyInstance)).Cast<FamilyInstance>())
-        add(nested.get_Geometry(new Options { DetailLevel = ViewDetailLevel.Fine }), switchedOff(nested));
-    var parts = shapes.Count - alone - joined;
-    var hidden = shapes.Count(s => s.Item3);
-    var unmeasured = formsNotRead == 0 ? "" : " NOT READ, so not in this size: " + formsNotRead + " solid(s) or cut(s) Revit gave no body for.";
-    if (shapes.Count == 0) return unmeasured.Trim();
-    if (hidden == shapes.Count) return "nothing shows: every solid and nested family is switched off by its Visible"
-        + (unmeasured.Length > 0 ? "." + unmeasured : "");
+        add(nested.get_Geometry(fine), hiddenNow(nested), true);
+    var counted = countedSaid(alone, joined, shapes.Count - alone - joined, hidden, unsure, noBody);
+    if (shapes.Count == 0) return counted;
 
     var least = noReach();
     var most = noReach();
-    foreach (var shape in shapes.Where(s => !s.Item3))
+    foreach (var shape in shapes)
     {
         takeIn(least, shape.Item1[0], shape.Item1[1], shape.Item1[2]);
         takeIn(least, shape.Item1[3], shape.Item1[4], shape.Item1[5]);
@@ -304,9 +342,7 @@ Func<string> finishedNow = () =>
         takeIn(most, shape.Item2[0], shape.Item2[1], shape.Item2[2]);
         takeIn(most, shape.Item2[3], shape.Item2[4], shape.Item2[5]);
     }
-    return reachSaid(least, shapes.Any(s => !s.Item3 && s.Item2 == null) ? null : most) + "; voids left out, cuts applied: "
-        + alone + " solid(s) alone, " + joined + " join(s) or cut(s), " + parts + " nested 3D part(s)"
-        + (hidden > 0 ? ", less " + hidden + " switched off by its Visible" : "") + (unmeasured.Length > 0 ? "." + unmeasured : "");
+    return reachSaid(least, shapes.Any(s => s.Item2 == null) ? null : most) + counted;
 };
 // ---- END OF WHAT FLEX_FAMILY HOLDS TOO
 

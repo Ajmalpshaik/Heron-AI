@@ -2059,7 +2059,7 @@ Step 6 is finished, and not before. At that point:
 
 **Its own file:** [`needs-checking/group-tw.md`](needs-checking/group-tw.md)
 
-## Group TX - the family editor: an element named by its number, small arcs, and labels on a formula - BUILT, NOT RUN IN REVIT (2026-12-22)
+## Group TX - the family editor: an element named by its number, small arcs, and labels on a formula - PARTLY RUN ON REVIT 2024 (2026-12-27)
 
 **Its own file:** [`needs-checking/group-tx.md`](needs-checking/group-tx.md)
 
@@ -2099,6 +2099,6 @@ Step 6 is finished, and not before. At that point:
 
 **Its own file:** [`needs-checking/group-ug.md`](needs-checking/group-ug.md)
 
-## Group UH - the family tools of 2026-12-27 - NOT RUN
+## Group UH - the family tools of 2026-12-27 - PARTLY RUN ON REVIT 2024 (2026-12-27)
 
 **Its own file:** [`needs-checking/group-uh.md`](needs-checking/group-uh.md)

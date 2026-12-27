@@ -73,6 +73,13 @@ negative:
 
   - given: the same with the bad void as the only void
     expect: refused as before, the void named and its nearest places measured
+
+  - given: >
+      two solids Revit will not join even without a void, and one void; then the same
+      two and three voids
+    expect: >
+      refused both times saying THE SOLIDS DO NOT GO TOGETHER EVEN WITHOUT A VOID, that no
+      void was tried, and nothing on moving one
   # VERSION 4 (2026-12-21, row 5b-2278). NOT RUN.
   - given: >
       VERSION 4 - forms = the plate's number and 999999999, which is no element

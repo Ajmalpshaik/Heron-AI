@@ -13,7 +13,8 @@
 // PLACED IS COUNTED BY TYPE, over everything that is not a type itself, so a tag or
 // a title block counts as a placed component does. What Revit does not hold that
 // way - a profile a type uses, a family nested in another - is not in the count and
-// the answer says so; DELETE_ELEMENTS' own dry run is what says what would go.
+// the answer says so; DELETE_ELEMENTS' own dry run is what says what would go. In a
+// family, a type a Family Type parameter holds is said beside the count, named.
 
 var elements = new List<Element>();
 var picked = "";
@@ -56,6 +57,18 @@ Func<string, List<string[]>, Tuple<List<int>, string>> whichFamilies = (asked, r
     }
     return problems.Count > 0 ? Tuple.Create(new List<int>(), string.Join(" ", problems)) : Tuple.Create(found, "");
 };
+// WHAT USES A FAMILY: how many are placed, and each { Family Type parameter, family
+// type } that chooses one of its types. `read` false: the parameters could not be read,
+// so nothing placed is not nothing used.
+Func<int, List<string[]>, bool, string> usesSaid = (placed, choices, read) =>
+{
+    var said = placed == 0 ? "nothing placed" : placed + " placed";
+    if (choices.Count > 0)
+        said += (placed == 0 ? ", BUT CHOSEN by " : ", and chosen by ") + string.Join(" and ", choices.GroupBy(c => c[0])
+            .Select(g => "the Family Type parameter \"" + g.Key + "\" in type " + string.Join(", ", g.Take(5).Select(c => "\"" + c[1] + "\""))
+                + (g.Count() > 5 ? " and " + (g.Count() - 5) + " more" : "")));
+    return said + (read ? "" : "; whether a Family Type parameter chooses it was NOT READ");
+};
 // ---- RUN WITHOUT REVIT: end
 
 // Everything below is in one block, so its working lists do not reach the reply.
@@ -92,6 +105,25 @@ Func<string, List<string[]>, Tuple<List<int>, string>> whichFamilies = (asked, r
             placed[typeId] = placed.ContainsKey(typeId) ? placed[typeId] + 1 : 1;
         }
 
+        // CHOSEN AND NOT PLACED: in a family, a Family Type parameter may hold a type of
+        // the nested family in a family type that is not the one shown. Read type by type.
+        var chosen = new List<Tuple<ElementId, string, string>>();
+        var choicesRead = true;
+        if (doc.IsFamilyDocument)
+        {
+            try
+            {
+                foreach (FamilyParameter p in doc.FamilyManager.Parameters)
+                    if (p.StorageType == StorageType.ElementId)
+                        foreach (FamilyType t in doc.FamilyManager.Types)
+                        {
+                            var id = t.HasValue(p) ? t.AsElementId(p) : null;
+                            if (id != null && id != ElementId.InvalidElementId) chosen.Add(Tuple.Create(id, p.Definition.Name, t.Name));
+                        }
+            }
+            catch (Exception) { choicesRead = false; }
+        }
+
         var lines = new List<string>();
         foreach (var at in which.Item1)
         {
@@ -116,12 +148,15 @@ Func<string, List<string[]>, Tuple<List<int>, string>> whichFamilies = (asked, r
                 + (family.IsInPlace ? ", modelled in place" : "") + ": " + types.Count + " type(s)"
                 + (types.Count == 0 ? "" : " - " + string.Join(", ", types.Take(10).Select(t => t.Name))
                     + (types.Count > 10 ? " and " + (types.Count - 10) + " more" : ""))
-                + "; " + (uses == 0 ? "nothing placed" : uses + " placed") + holder);
+                + "; " + usesSaid(uses, chosen.Where(c => types.Any(t => t.Id == c.Item1)).Select(c => new[] { c.Item2, c.Item3 }).ToList(),
+                    choicesRead) + holder);
         }
         picked = string.Join("  ||  ", lines);
         findings.AddRange(lines);
         findings.Add("Picked " + elements.Count + " of the " + scanned + " families loaded here, and handed on as `elements`. "
             + "Nothing was changed. Deleting a family takes its types and everything placed from them; a profile a type "
-            + "uses, or a family nested in another, is not in the placed count - DELETE_ELEMENTS' dry run says what would go.");
+            + "uses, a family nested in another, or " + (doc.IsFamilyDocument ? "a type only the formula of a Family Type parameter would "
+                + "choose" : "a type that a Family Type parameter of a loaded family chooses")
+            + ", is not in the placed count - DELETE_ELEMENTS' dry run says what would go.");
     }
 }

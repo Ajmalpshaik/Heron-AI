@@ -53,9 +53,15 @@
 // and its formula, `;` between; nothing after the sign clears that one.
 //   ALL OR NOTHING, as the issue asks: every name and every formula is looked at
 // first, and one that Revit refuses takes the whole list back, named.
-//   THE ORDER IS THE ONE GIVEN, and one Revit refuses is tried again after the
-// others, because a formula may only be taken once another has been changed. It
-// ends when a round sets nothing more.
+//   EACH ONE AFTER THE ONES IT USES, else in the order given, and one Revit refuses is
+// tried again after the others, because a formula may only be taken once another has
+// been changed. It ends when a round sets nothing more.
+//   THEN WORKED OUT AGAIN. Revit works a formula out when it is set and not when what
+// it uses gets a formula of its own: "LC = LD * 2" set before "LD = LA / 4" kept the
+// old LD's value and was read back as right (Revit 2024, 2026-12-27, Group UH). So
+// every formula that uses one set here - in the list, or in the family already - is
+// cleared and set again, the same text, in the order they need, until two readings
+// running agree. Never agreeing fails the call.
 //   A LIST IS TWO OR MORE. One pair without a parameter's name is refused: with the
 // name forgotten, the Yes/No formula "Count = 3" would read as a formula FOR Count.
 // `formula` stays a value that must be given, so a call that leaves it out can
@@ -280,6 +286,81 @@ Func<string, string, string, string, string, bool, string> columnSaid = (table, 
     return said;
 };
 
+// WHAT IS INSIDE QUOTES, letter by letter, the quotes with it; and whether one is
+// still open at the end. A " straight after a digit, with no quote open, is an INCH
+// MARK - 1' 6" - and opens nothing. One that closes an open quote always closes it,
+// so "Length 2" ends where it looks as if it ends.
+Func<string, Tuple<bool[], bool>> quotesIn = text =>
+{
+    var inside = new bool[text.Length];
+    var open = false;
+    for (var i = 0; i < text.Length; i++)
+    {
+        var mark = text[i] == '"' && (open || i == 0 || !char.IsDigit(text[i - 1]));
+        inside[i] = open || mark;
+        if (mark) open = !open;
+    }
+    return Tuple.Create(inside, open);
+};
+
+// WHICH OF `names` A FORMULA USES: written bare, whole, the longest that fits - "Neck
+// Width" is not "Width".
+Func<string, List<string>, List<string>> usedIn = (text, names) =>
+{
+    var inside = quotesIn(text).Item1;
+    var longest = names.Where(n => n.Length > 0).OrderByDescending(n => n.Length).ToList();
+    Func<int, bool> inWord = i => i >= 0 && i < text.Length && (char.IsLetterOrDigit(text[i]) || text[i] == '_');
+    var used = new List<string>();
+    for (var i = 0; i < text.Length; i++)
+    {
+        if (inside[i] || (inWord(i) && inWord(i - 1))) continue;
+        var name = longest.FirstOrDefault(n => string.CompareOrdinal(text, i, n, 0, n.Length) == 0
+            && !(inWord(i + n.Length - 1) && inWord(i + n.Length)));
+        if (name == null) continue;
+        if (!used.Contains(name)) used.Add(name);
+        i += name.Length - 1;
+    }
+    return used;
+};
+
+// { parameter, formula } rows, as the places they are set in: each after the rows it
+// uses, else as they stand. Rows that use one another in a ring keep their order.
+Func<List<string[]>, List<string>, List<int>> setOrder = (rows, names) =>
+{
+    var needs = rows.Select(r => usedIn(r[1], names).Where(n => n != r[0]).ToList()).ToList();
+    var left = Enumerable.Range(0, rows.Count).ToList();
+    var order = new List<int>();
+    while (left.Count > 0)
+    {
+        var free = left.Where(i => !left.Any(j => j != i && needs[i].Contains(rows[j][0]))).ToList();
+        var next = free.Count > 0 ? free[0] : left[0];
+        order.Add(next);
+        left.Remove(next);
+    }
+    return order;
+};
+
+// WHAT MAY HOLD AN OLD VALUE once the formulas of `set` are in: every row that uses
+// one of them, or uses a row that does, in the order they are worked out in.
+Func<List<string>, List<string[]>, List<string>, List<string>> workedAgain = (set, rows, names) =>
+{
+    var moved = new HashSet<string>(set);
+    var late = new HashSet<string>();
+    for (var more = true; more; )
+    {
+        more = false;
+        foreach (var row in rows)
+            if (!late.Contains(row[0]) && usedIn(row[1], names).Any(n => n != row[0] && moved.Contains(n)))
+            {
+                late.Add(row[0]);
+                moved.Add(row[0]);
+                more = true;
+            }
+    }
+    var again = rows.Where(r => late.Contains(r[0])).ToList();
+    return setOrder(again, names).Select(i => again[i][0]).ToList();
+};
+
 // VERSION 7 (issue #2157): a list of formulas, as { parameter, formula } pairs in
 // the order given. A `;` parts two pairs only outside brackets and quotes, because
 // Revit takes one inside both. A pair's name is the longest of the family's own
@@ -291,17 +372,19 @@ Func<string, List<string>, List<string>, List<string[]>> formulaPairs = (text, n
     var parts = new List<string>();
     var part = new System.Text.StringBuilder();
     var depth = 0;
-    var quoted = false;
-    foreach (var c in text ?? "")
+    var whole = text ?? "";
+    var quotes = quotesIn(whole);
+    for (var i = 0; i < whole.Length; i++)
     {
-        if (c == '"') quoted = !quoted;
-        else if (!quoted && (c == '(' || c == '[')) depth++;
+        var c = whole[i];
+        var quoted = quotes.Item1[i];
+        if (!quoted && (c == '(' || c == '[')) depth++;
         else if (!quoted && (c == ')' || c == ']') && depth > 0) depth--;
         if (!quoted && depth == 0 && (c == ';' || c == '\n')) { parts.Add(part.ToString()); part.Clear(); }
         else part.Append(c);
     }
     parts.Add(part.ToString());
-    if (quoted) problems.Add("a quote is opened and never closed");
+    if (quotes.Item2) problems.Add("a quote is opened and never closed");
     else if (depth > 0) problems.Add("a bracket is opened and never closed");
     var pairs = new List<string[]>();
     foreach (var one in parts.Select(p => p.Trim()).Where(p => p.Length > 0))
@@ -353,6 +436,20 @@ Func<FamilyType, FamilyParameter, string> valueIn = (type, p) =>
     }
     if (p.StorageType == StorageType.String) return type.AsString(p) ?? "";
     return type.AsValueString(p) ?? "";
+};
+
+// THE SAME AS IT IS STORED, to the last figure, to tell one reading from the next.
+Func<FamilyType, FamilyParameter, string> exactIn = (type, p) =>
+{
+    if (type == null || p == null || !type.HasValue(p)) return "";
+    if (p.StorageType == StorageType.Double)
+    {
+        var size = type.AsDouble(p);
+        return size.HasValue ? size.Value.ToString("G12", System.Globalization.CultureInfo.InvariantCulture) : "";
+    }
+    if (p.StorageType != StorageType.ElementId) return valueIn(type, p);
+    var id = type.AsElementId(p);
+    return id == null ? "" : id.ToString();
 };
 
 // ---- WHAT ONE FORMULA AND A LIST OF THEM SHARE (version 7) ----
@@ -562,8 +659,14 @@ if (severalAsked)
                 + string.Join("; ", problems) + ".";
     }
 
+    // Formulas already in the family that use one set here, and any that Revit would
+    // not take a second time.
+    var alsoAgain = new List<string>();
+    var notAgain = new List<string>();
     if (refused == null && work.Count > 0)
     {
+        // Set in the order they need one another, told in the order given.
+        var order = setOrder(work, own);
         // ALL OR NOTHING: each formula in a step of its own inside one step that
         // holds them all. A refused one leaves only its own step; when any is still
         // refused after the last round the outer step goes back whole. A failure to
@@ -572,12 +675,13 @@ if (severalAsked)
         all.Start();
         var left = takeInRounds(work.Count, i =>
         {
+            var one = work[order[i]];
             var step = new SubTransaction(doc);
             var took = false;
             try
             {
                 step.Start();
-                setFormula(fm.get_Parameter(work[i][0]), work[i][1]);
+                setFormula(fm.get_Parameter(one[0]), one[1]);
                 took = true;
                 doc.Regenerate();
                 step.Commit();
@@ -591,22 +695,83 @@ if (severalAsked)
                 if (step.HasStarted() && !step.HasEnded()) step.RollBack();
                 if (took) all.RollBack();
                 if (took)
-                    throw new InvalidOperationException("Revit took \"" + work[i][1] + "\" on \"" + work[i][0] + "\" and could not "
+                    throw new InvalidOperationException("Revit took \"" + one[1] + "\" on \"" + one[0] + "\" and could not "
                         + "rebuild the family with it: " + ex.Message + " NOTHING from this call was kept - the list is all or "
                         + "nothing. Look at what that parameter drives, or put this formula after the ones it needs.");
                 return ex.Message;
             }
         });
-        if (left.Count == 0) all.Commit();
+        if (left.Count == 0)
+        {
+            // EVERY FORMULA THAT USES ONE SET HERE IS WORKED OUT AGAIN, and read twice.
+            var listed = work.Where(w => w[1].Length > 0).Select(w => w[0]).ToList();
+            var formulas = fm.Parameters.Cast<FamilyParameter>()
+                .Where(p => p != null && p.Definition != null && !string.IsNullOrEmpty(p.Formula))
+                .Select(p => new[] { p.Definition.Name, p.Formula }).ToList();
+            var again = workedAgain(listed, formulas, own);
+            alsoAgain = again.Where(n => !listed.Contains(n)).ToList();
+            var watched = listed.Union(again).ToList();
+            List<string> last = null;
+            var agree = again.Count == 0;
+            for (var pass = 0; !agree && pass < again.Count + 2; pass++)
+            {
+                foreach (var name in again.Except(notAgain).ToList())
+                {
+                    var text = formulas.First(f => f[0] == name)[1];
+                    var step = new SubTransaction(doc);
+                    try
+                    {
+                        step.Start();
+                        // Cleared first: the same text given twice may be no change to Revit.
+                        setFormula(fm.get_Parameter(name), "");
+                        setFormula(fm.get_Parameter(name), text);
+                        step.Commit();
+                    }
+                    catch (Exception ex)
+                    {
+                        if (step.HasStarted() && !step.HasEnded()) step.RollBack();
+                        if (listed.Contains(name))
+                        {
+                            all.RollBack();
+                            throw new InvalidOperationException("Revit took \"" + text + "\" on \"" + name + "\" and would not take "
+                                + "it again to work it out with the others in: " + ex.Message + " NOTHING from this call was kept.");
+                        }
+                        notAgain.Add(name);
+                    }
+                }
+                try { doc.Regenerate(); }
+                catch (Exception ex)
+                {
+                    all.RollBack();
+                    throw new InvalidOperationException("Revit could not rebuild the family once the formulas were worked out "
+                        + "together: " + ex.Message + " NOTHING from this call was kept - the list is all or nothing.");
+                }
+                var now = watched.Select(n => exactIn(fm.CurrentType, fm.get_Parameter(n))).ToList();
+                agree = last != null && now.SequenceEqual(last);
+                last = now;
+            }
+            var changedText = formulas.Where(f => again.Contains(f[0]) && (fm.get_Parameter(f[0]).Formula ?? "") != f[1])
+                .Select(f => f[0]).ToList();
+            if (!agree || changedText.Count > 0)
+            {
+                all.RollBack();
+                throw new InvalidOperationException((agree ? "The formula of " + string.Join(", ", changedText.Select(n => "\"" + n + "\""))
+                        + " did not come back as it was once worked out again."
+                    : "The values of these formulas changed at every reading, so none of them can be told: "
+                        + string.Join(", ", watched.Select(n => "\"" + n + "\"")) + ".")
+                    + " NOTHING from this call was kept - the list is all or nothing.");
+            }
+            all.Commit();
+        }
         else
         {
             all.RollBack();
             refused = "None of the " + pairs.Count + " formulas was kept, because the list is all or nothing. Revit "
                 + "refused " + left.Count + " of them, tried again after the others: ";
-            foreach (var i in left.Keys.OrderBy(k => k))
+            foreach (var i in left.Keys.OrderBy(k => order[k]))
             {
-                wantedName = work[i][0];
-                wantedFormula = work[i][1];
+                wantedName = work[order[i]][0];
+                wantedFormula = work[order[i]][1];
                 refused += "\"" + wantedFormula + "\" on \"" + wantedName + "\" - " + left[i] + aboutLookups() + "  ||  ";
             }
             wantedName = "";
@@ -650,6 +815,14 @@ if (severalAsked)
         if (work.Count > 0)
             findings.Add(formulaSet + " formula(s) set" + (clearedCount > 0 ? " and " + clearedCount + " cleared" : "")
                 + ", read back in type \"" + fm.CurrentType.Name + "\": " + string.Join("  ||  ", said) + ".");
+        if (alsoAgain.Except(notAgain).Any())
+            findings.Add("Also worked out again, because they use one of these, with their formulas as they were: "
+                + string.Join("  ||  ", alsoAgain.Except(notAgain).Select(n => "\"" + n + "\" gives "
+                    + valueIn(fm.CurrentType, fm.get_Parameter(n)))) + ".");
+        if (notAgain.Count > 0)
+            findings.Add("NOT WORKED OUT AGAIN: Revit would not take the formula of " + string.Join(", ", notAgain.Select(n => "\"" + n + "\""))
+                + " a second time, so it was left as it was and may still show the value from before this call. Open Family Types and "
+                + "press Apply, then look at it.");
         if (nothing.Count > 0)
             findings.Add("No formula to clear on " + string.Join(", ", nothing)
                 + (work.Count == 0 ? ", so nothing changed." : "."));

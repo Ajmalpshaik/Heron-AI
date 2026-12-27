@@ -200,7 +200,15 @@ positive:
       Y -150 to 150 and Z 0 to 400; either no words on a curved side or how many
       millimetres further it may reach
   - given: the same, the cylinder's Visible then set off
-    expect: back to 800 x 200 x 200, "less 1 switched off by its Visible"
+    expect: back to 800 x 200 x 200, 1 left out as hidden
+  - given: the same, the cylinder's Visible on and Fine unticked in its Visibility Settings
+    expect: the same, 1 left out as hidden
+  - given: >
+      the same with a nested family that has a solid at Coarse only and a smaller one at
+      Fine; then the nested family's Visible set off
+    expect: >
+      "nested parts as shown at Fine", the smaller solid measured, and its own Visibility
+      Settings said as not read; then 1 left out as hidden
 
 negative:
   # VERSION 10 (2026-12-27, issue #2216). NOT RUN IN REVIT.

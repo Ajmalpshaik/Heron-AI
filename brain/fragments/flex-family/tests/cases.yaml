@@ -101,6 +101,10 @@ positive:
       Undo list one entry a call
 
 negative:
+  # VERSION 8 (2026-12-27, row 5b-2414). NOT RUN IN REVIT.
+  - given: a parameter with a formula, "Half = Width / 2"; trials "Half=80"
+    expect: refused quoting the formula, to flex what it reads; nothing tried
+
   # VERSION 8 (2026-12-27, issue #2216). NOT RUN IN REVIT.
   - given: >
       the same; trials "types: Nowhere", then "types:"

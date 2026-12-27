@@ -42,6 +42,7 @@ asked, and in what order, is read as text.
 WHAT IT CANNOT SAY: what Revit does. NOT RUN in any Revit.
 """
 
+import glob
 import importlib.util
 import os
 import re
@@ -57,7 +58,11 @@ check = REGION.check
 
 # A list of formulas, and the family it is for.
 FORMULA_HELPERS = """
-var own = new List<string> { "Width", "Height", "Neck Top", "Neck", "Size = Big", "Label", "Kit" };
+var own = new List<string> { "Width", "Height", "Neck Top", "Neck", "Size = Big", "Label", "Kit", "A", "B", "LA", "LB", "LC", "LD", "LE", "LF" };
+// "LB=LA / 2|LC=LD * 2" as rows, and the names in the order they are set in, or worked out again in.
+Func<string, List<string[]>> asRows = text => text.Split('|').Select(r => new[] { r.Substring(0, r.IndexOf('=')), r.Substring(r.IndexOf('=') + 1) }).ToList();
+Func<string, string> ordered = text => string.Join(",", setOrder(asRows(text), own).Select(i => asRows(text)[i][0]));
+Func<string, string, string> again = (set, text) => string.Join(",", workedAgain(set.Split(',').ToList(), asRows(text), own));
 Func<string, string> listed = text =>
 {
     var problems = new List<string>();
@@ -124,10 +129,26 @@ Func<string, bool, double, string> where = (text, angle, now) =>
     var went = endAsked(text, angle, now);
     return went.Item1.HasValue ? Math.Round(went.Item1.Value, 6).ToString(System.Globalization.CultureInfo.InvariantCulture) : went.Item2;
 };
+// Where it lay, its ends then; where it lies, its ends now. "" is a place Revit gave none for.
+Func<string, double[]> pair = t => t == "" ? null : t.Split(',').Select(double.Parse).ToArray();
+Func<string, string, string, string, string> stood = (before, was, after, now) =>
+{
+    var went = stoodStill(pair(before), pair(was), pair(after), pair(now), 0.01);
+    return went.HasValue ? went.Value ? "stayed" : "moved" : "not known";
+};
+// "a 100 90;b 5 ?" - a name, its volume before and after, "?" where none was read.
+Func<string, string> volumes = text =>
+{
+    var went = volumesSaid(text.Split(';').Where(r => r != "").Select(r => r.Split(' ')).Select(r => Tuple.Create(r[0],
+        r[1] == "?" ? (double?)null : double.Parse(r[1]), r[2] == "?" ? (double?)null : double.Parse(r[2]))).ToList());
+    return went.Item1 + " / " + went.Item2 + " / " + string.Join(", ", went.Item3);
+};
 """
 
 END_HELPERS = """
 Func<string, string> ended = text => { var went = formAndEnd(text); return went.Item1 + "/" + went.Item2; };
+Func<string, double[]> box = t => t.Split(',').Select(v => double.Parse(v) / 304.8).ToArray();
+Func<string, string, int, string> shifted = (a, b, along) => { var went = formShift(box(a), box(b), along); return went.Item1 + "/" + went.Item2; };
 """
 
 SET_HELPERS = """
@@ -146,7 +167,7 @@ Func<string, string, string> parted = (named, rows) =>
 # (card, what must be in a marked region of it, helpers,
 #  [(what it holds, the C# asked, what it must say)])
 PARTS = [
-    ("set-family-formula", ("formulaPairs", "takeInRounds"), "#2157", FORMULA_HELPERS, [
+    ("set-family-formula", ("formulaPairs", "takeInRounds", "quotesIn", "usedIn", "setOrder", "workedAgain"), "#2157", FORMULA_HELPERS, [
         ("two pairs, in the order given", r'listed("Neck Top = Height + 60 mm; Width = 600 mm")',
          "Neck Top <- Height + 60 mm | Width <- 600 mm"),
         ("a semicolon inside brackets parts nothing",
@@ -171,6 +192,24 @@ PARTS = [
          "Width <- (1 + 2; Height = 3 !! a bracket is opened and never closed"),
         ("a quote left open is said", r'listed("Label = \"a; Height = 3")',
          'Label <- "a; Height = 3 !! a quote is opened and never closed'),
+        ("a mark after a digit is inches, and opens no quote", r'listed("A = 1\' 6\"; B = A")', "A <- 1' 6\" | B <- A"),
+        ("two of them do not make a quoted text between them", r'listed("A = 6\"; B = 8\"")', 'A <- 6" | B <- 8"'),
+        ("nor inside brackets", r'listed("A = if(B > 6\", 8\", 4\"); B = 2")', 'A <- if(B > 6", 8", 4") | B <- 2'),
+        ("a quote that was opened closes after a digit too", r'listed("\"Length 2\" = 5; Width = 3")',
+         '"Length 2" <- 5 | Width <- 3'),
+        ("and so does a text", r'listed("Label = \"Size 2; old\"; Width = 3")', 'Label <- "Size 2; old" | Width <- 3'),
+        ("the names a formula uses, whole, the longest that fits", 'string.Join(",", usedIn("Neck Top + Width / 2 - Widths", own))',
+         "Neck Top,Width"),
+        ("and none in quotes", r'string.Join(",", usedIn("if(Kit = 1, \"Width\", Label)", own))', "Kit,Label"),
+        ("but one after an inch mark is", r'string.Join(",", usedIn("6\" + Width", own))', "Width"),
+        ("a formula is set after the one it uses", 'ordered("LB=LA / 2|LC=LD * 2|LD=LA / 4")', "LB,LD,LC"),
+        ("and through one between", 'ordered("LB=LC|LC=LD|LD=LA")', "LD,LC,LB"),
+        ("those that use none of each other stay as given", 'ordered("LD=LA|LB=LA|LC=")', "LD,LB,LC"),
+        ("a ring keeps its order, for Revit to refuse", 'ordered("LB=LC|LC=LB")', "LB,LC"),
+        ("worked out again: what uses one that was set", 'again("LB,LC,LD", "LB=LA / 2|LC=LD * 2|LD=LA / 4")', "LC"),
+        ("and what was in the family already, through each other, each after what it uses",
+         'again("LD", "LF=LE + 1|LE=LD + 1|LB=LA")', "LE,LF"),
+        ("and nothing when nothing uses them", 'again("LB", "LB=LA / 2|LD=LA")', ""),
         ("a semicolon at the end adds nothing", 'listed("Width = 1; Height = 2;")', "Width <- 1 | Height <- 2"),
         ("things that need nothing are taken in order", 'rounds(",,")', "012/"),
         ("one that needs a later one is taken on the next round", 'rounds("2,0,")', "201/"),
@@ -192,10 +231,14 @@ PARTS = [
          "voidsSaid(null, new List<string[]> { good }, 3)",
          " EACH VOID CUTS ON ITS OWN, so it is two or more of them together that fail: void B. 3 more void(s) were "
          "not tried one at a time."),
-        ("solids that fail without a void are said first", 'voidsSaid("left out S", new List<string[]>(), 0)',
-         " THE SOLIDS DO NOT GO TOGETHER EVEN WITHOUT A VOID - left out S."),
+        ("solids that fail without a void: nothing is said of the one void", 'voidsSaid("left out S", new List<string[]> { bad }, 0)',
+         " THE SOLIDS DO NOT GO TOGETHER EVEN WITHOUT A VOID - left out S. So no void was tried, and this says nothing "
+         "about the 1 named: put the solids right first."),
+        ("nor of several, tried or not", 'voidsSaid("left out S", new List<string[]> { bad, good }, 3)',
+         " THE SOLIDS DO NOT GO TOGETHER EVEN WITHOUT A VOID - left out S. So no void was tried, and this says nothing "
+         "about the 5 named: put the solids right first."),
     ]),
-    ("report-family-forms", ("takeIn", "reachSaid"), "#2216", REACH_HELPERS, [
+    ("report-family-forms", ("takeIn", "reachSaid", "countedSaid"), "#2216", REACH_HELPERS, [
         ("nothing taken in says nothing", "reachSaid(noReach(), noReach())", ""),
         ("each point stretches it", "grown()", "-4,-2,3,1,5,3"),
         ("a finished size, exact", 'reachSaid(box("-400,-100,0,400,100,200"), box("-400,-100,0,400,100,200"))',
@@ -207,8 +250,21 @@ PARTS = [
         ("and where that is not known it is said too", 'reachSaid(box("0,0,0,1,1,1"), null)',
          "X 0 to 1, Y 0 to 1, Z 0 to 1 mm - 1 x 1 x 1 mm, read from points on its faces, so a curved side may read a "
          "little small"),
+        ("what the size is made of", "countedSaid(2, 1, 0, 0, 0, 0)",
+         "; voids left out, cuts applied, solids and nested parts as shown at Fine: 2 solid(s) alone, 1 join(s) or cut(s), "
+         "0 nested 3D part(s)"),
+        ("nested parts, one hidden, and one of which it is not known", "countedSaid(0, 1, 2, 1, 1, 0)",
+         "; voids left out, cuts applied, solids and nested parts as shown at Fine: 0 solid(s) alone, 1 join(s) or cut(s), "
+         "2 nested 3D part(s), and 1 left out as hidden by its Visible or its Visibility Settings. NOT READ: whether 1 of "
+         "them show at all, a join with a hidden solid in it or a part whose Visible Revit did not give, so they are in it; "
+         "whether a nested part's own Visibility Settings show it at Fine, so it is in it"),
+        ("everything hidden", "countedSaid(0, 0, 0, 3, 0, 0)", "nothing shows at Fine: every solid and nested part here is "
+                                                              "hidden, by its Visible or its Visibility Settings"),
+        ("no body given is not nothing there", "countedSaid(0, 0, 0, 0, 0, 1)",
+         "NOT READ: 1 solid(s) or cut(s) Revit gave no body for, so not in this size"),
+        ("and a family with no 3D says nothing", "countedSaid(0, 0, 0, 0, 0, 0)", ""),
     ]),
-    ("flex-family", ("takeIn", "reachSaid"), "#2216", REACH_HELPERS, [
+    ("flex-family", ("takeIn", "reachSaid", "countedSaid"), "#2216", REACH_HELPERS, [
         ("nothing taken in says nothing", "reachSaid(noReach(), noReach())", ""),
         ("each point stretches it", "grown()", "-4,-2,3,1,5,3"),
         ("a finished size, exact", 'reachSaid(box("-400,-100,0,400,100,200"), box("-400,-100,0,400,100,200"))',
@@ -220,6 +276,19 @@ PARTS = [
         ("and where that is not known it is said too", 'reachSaid(box("0,0,0,1,1,1"), null)',
          "X 0 to 1, Y 0 to 1, Z 0 to 1 mm - 1 x 1 x 1 mm, read from points on its faces, so a curved side may read a "
          "little small"),
+        ("what the size is made of", "countedSaid(2, 1, 0, 0, 0, 0)",
+         "; voids left out, cuts applied, solids and nested parts as shown at Fine: 2 solid(s) alone, 1 join(s) or cut(s), "
+         "0 nested 3D part(s)"),
+        ("nested parts, one hidden, and one of which it is not known", "countedSaid(0, 1, 2, 1, 1, 0)",
+         "; voids left out, cuts applied, solids and nested parts as shown at Fine: 0 solid(s) alone, 1 join(s) or cut(s), "
+         "2 nested 3D part(s), and 1 left out as hidden by its Visible or its Visibility Settings. NOT READ: whether 1 of "
+         "them show at all, a join with a hidden solid in it or a part whose Visible Revit did not give, so they are in it; "
+         "whether a nested part's own Visibility Settings show it at Fine, so it is in it"),
+        ("everything hidden", "countedSaid(0, 0, 0, 3, 0, 0)", "nothing shows at Fine: every solid and nested part here is "
+                                                              "hidden, by its Visible or its Visibility Settings"),
+        ("no body given is not nothing there", "countedSaid(0, 0, 0, 0, 0, 1)",
+         "NOT READ: 1 solid(s) or cut(s) Revit gave no body for, so not in this size"),
+        ("and a family with no 3D says nothing", "countedSaid(0, 0, 0, 0, 0, 0)", ""),
     ]),
     ("flex-family", ("typesAsked",), "#2216", TYPE_HELPERS, [
         ("every type", 'asked(" Types ")', "0:"),
@@ -229,7 +298,7 @@ PARTS = [
         ("a parameter called Types is a value too", 'asked("Types=3")', "values"),
         ("and nothing at all is not a list of types", "asked(null)", "values"),
     ]),
-    ("select-loaded-family", ("whichFamilies",), "#2211", PICK_HELPERS, [
+    ("select-loaded-family", ("whichFamilies", "usesSaid"), "#2211", PICK_HELPERS, [
         ("a whole name, not a part of a longer one", 'pick("Bracket A")', "0/"),
         ("capitals and .rfa do not matter, and the order asked is kept", 'pick("bracket a wide.rfa; Bracket A;")', "1,0/"),
         ("capitals decide where two names differ by them", 'pick("TAG")', "3/"),
@@ -240,6 +309,14 @@ PARTS = [
         ("a part of a name picks nothing and lists what has it", 'pick("bracket")',
          '/No loaded family is named "bracket" - these have it in their name: "Bracket A" (id 101), "Bracket A Wide" '
          '(id 102).'),
+        ("nothing placed and nothing that chooses it", "usesSaid(0, new List<string[]>(), true)", "nothing placed"),
+        ("nothing placed, and chosen by a Family Type parameter",
+         'usesSaid(0, new List<string[]> { new[] { "Handle", "Large" }, new[] { "Handle", "Extra" } }, true)',
+         'nothing placed, BUT CHOSEN by the Family Type parameter "Handle" in type "Large", "Extra"'),
+        ("placed and chosen", 'usesSaid(3, new List<string[]> { new[] { "Handle", "Large" } }, true)',
+         '3 placed, and chosen by the Family Type parameter "Handle" in type "Large"'),
+        ("a parameter not read is said", "usesSaid(0, new List<string[]>(), false)",
+         "nothing placed; whether a Family Type parameter chooses it was NOT READ"),
         ("one bad name refuses them all", 'pick("Bracket A; Nowhere")', '/No loaded family is named "Nowhere".'),
         ("no name", 'pick(" ; ")', "/No family was named. Give its name as the Project Browser shows it, with "
                                    "semicolons between several."),
@@ -265,7 +342,16 @@ PARTS = [
          'parted("1,2", ">flow=In;2>flow-direction=Out")',
          "1 gets flow=In | 2 gets flow=In + flow-direction=Out !! 2 (flow=In, flow-direction=Out)"),
     ]),
-    ("label-family-radius", ("formAndEnd",), "row 5b-2224", END_HELPERS, [
+    ("label-family-radius", ("formAndEnd", "formShift"), "row 5b-2224", END_HELPERS, [
+        ("a form that lies where it lay", 'shifted("0,0,0,100,100,300", "0,0,0,100,100,300", 2)', "False/"),
+        ("one the label moved along its own direction", 'shifted("0,0,0,100,100,300", "0,0,300,100,100,600", 2)',
+         "True/Z 300 to 600 mm, where it lay at 0 to 300 mm"),
+        ("one made longer by it", 'shifted("0,0,0,100,100,300", "0,0,-5,100,100,300", 2)',
+         "True/Z -5 to 300 mm, where it lay at 0 to 300 mm"),
+        ("a size across it may change round its middle", 'shifted("0,0,0,100,100,300", "-5,-5,0,105,105,300", 2)', "False/"),
+        ("but a middle that moved is said", 'shifted("0,0,0,100,100,300", "0,20,0,100,120,300", 2)', "False/its middle by 20 mm in Y"),
+        ("and with no direction known, every way", 'shifted("0,0,0,100,100,300", "0,0,300,100,100,600", -1)',
+         "False/its middle by 300 mm in Z"),
         ("a form alone is as it was", 'ended(" 9659268 ")', "9659268/"),
         ("and its top", 'ended("9659268 Top")', "9659268/top"),
         ("bottom is the base", 'ended("selected bottom")', "selected/base"),
@@ -282,7 +368,24 @@ Func<string, string> profiled = text => formAndProfiles(text).Item1 + "/" + form
         ("the word alone names no form", 'profiled("profiles")', "profiles/False"),
         ("nothing given", "profiled(null)", "/False"),
     ]),
-    ("set-family-form-ends", ("endAsked", "startFirst", "unitDoubted"), "#2213", WHERE_HELPERS, [
+    ("set-family-form-ends", ("endAsked", "startFirst", "unitDoubted", "stoodStill", "volumesSaid"), "#2213", WHERE_HELPERS, [
+        ("an end moved and the other stayed", 'stood("0,300", "0,300", "0,457.2", "0,457.2")', "stayed"),
+        ("the whole form went with it", 'stood("0,300", "0,300", "300,757.2", "0,457.2")', "moved"),
+        ("a work plane at the top, both ends given: it turned over where it was told to",
+         'stood("0,300", "0,-300", "300,757.2", "0,457.2")', "stayed"),
+        ("the same, and it did not follow", 'stood("0,300", "0,-300", "0,457.2", "0,457.2")', "moved"),
+        ("a place that is not as long as the ends say after it", 'stood("0,300", "0,300", "0,300", "0,457.2")', "moved"),
+        ("a place Revit gave none for is not known", 'stood("", "0,300", "0,457.2", "0,457.2")', "not known"),
+        ("nor one that never agreed with the ends", 'stood("0,500", "0,300", "0,457.2", "0,457.2")', "not known"),
+        ("joined to nothing, nothing is said", 'volumes("")', " /  / "),
+        ("a volume that is the same", 'volumes("X 100 100")',
+         "; they are joined to the same forms, and what that leaves has the same volume /  / "),
+        ("one that changed is told, before and after, with the void that may miss", 'volumes("X 90000 100000;Y 5 5")',
+         "; they are joined to the same forms, and what that leaves has changed / THE VOLUME CHANGED of X: 90000 -> 100000 mm\u00b3. "
+         "A void that no longer reaches its solid stays joined to it all the same, so look that each cut is still there. / "),
+        ("one not read is never the same", 'volumes("X 100 ?;Y 5 5")',
+         "; they are joined to the same forms, and what that leaves was not read /  / the volume of X"),
+        ("and is said beside one that changed", 'volumes("X ? 5;Y 5 6").EndsWith("still there. / the volume of X") ? "yes" : "no"', "yes"),
         ("a number is millimetres", 'where("150", false, 100)', "150"),
         ("and a place, below the work plane too", 'where("-25 mm", false, 100)', "-25"),
         ("a step from where it is", 'where("by 50", false, 100)', "150"),
@@ -337,13 +440,21 @@ def main():
     code = re.sub(r"//[^\n]*", "", fragment("set-family-formula"))
     check(len(re.findall(r"\.SetFormula\(", code)) == 1 and "setFormula(target, wantedFormula);" in code,
           "#2157: a formula is set in one place, for one and for a list")
-    kept = code.find("if (left.Count == 0) all.Commit();")
+    kept = code.find("all.Commit();")
     check(0 < code.find("all.Start();") < kept < code.find("all.RollBack();", max(kept, 0)),
           "#2157: a list is one step, kept whole or put back whole")
 
     listed = code[code.find("var left = takeInRounds("):kept]
     check(0 < listed.find("took = true;") < listed.find("doc.Regenerate();") < listed.find("if (took)\n") < listed.find("throw new"),
           "#2157: a family Revit could not rebuild stops the whole list, and is not tried again")
+
+    again = code[code.find("var again = workedAgain("):kept]
+    check(0 < again.find('setFormula(fm.get_Parameter(name), "");') < again.find("setFormula(fm.get_Parameter(name), text);")
+          < again.find("doc.Regenerate();") < again.find("exactIn(") < again.find("now.SequenceEqual(last)")
+          < again.find("if (!agree") < again.find("throw new", again.find("if (!agree")),
+          "#2157: what uses a formula set here is worked out again, read twice, and kept only when both readings agree")
+    check(listed.count("throw new") == again.count("throw new") + 1 and again.count("all.RollBack();") == again.count("throw new"),
+          "#2157: and whatever stops that takes the whole list back first")
 
     single = code[code.find("setFormula(target, wantedFormula);"):code.find("if (severalAsked)\n")]
     check(0 < single.find("tookIt = true;") < single.find("doc.Regenerate();") < single.find("if (tookIt)")
@@ -362,6 +473,9 @@ def main():
     check(0 < tried.find("rebuilding = true;") < tried.find("doc.Regenerate();") < tried.find("if (rebuilding)") < tried.find("throw new"),
           "#2214: and a family Revit could not rebuild stops the looking")
 
+    check("voidParts.Take(solidsAlone == null ? voidsTried : 0)" in code,
+          "#2214: and none is tried when the solids fail without one")
+
     def measuring(slug):
         text = fragment(slug)
         begin = text.find("// VERSION 10 (issue #2216): HOW FAR A FINISHED SHAPE REACHES")
@@ -376,6 +490,28 @@ def main():
     check("After the label the blend's " in code,
           "row 5b-2224: and the blend's own circle is read again after the label")
 
+    check(0 < code.find("var layAt = ") < code.find("doc.FamilyManager.SetFormula(parameter, null);")
+          < code.find("doc.FamilyManager.SetFormula(parameter, formulaKept);") < code.find("formShift(layAt, liesNow"),
+          "row 5b-2224: where the form lies is read before anything is written, and after everything")
+
+    aside = code[code.find("heldBefore = everyValue();"):]
+    check(0 < aside.find("doc.FamilyManager.SetFormula(parameter, null);") < aside.find("doc.FamilyManager.SetFormula(parameter, formulaKept);")
+          < aside.find("otherwise = readOtherwise();") < aside.find("doc.FamilyManager.SetFormula(p, text);")
+          < aside.find("do not read what they did") < aside.find("labelledWith(parameter)"),
+          "row 5b-2414: every value is read before a formula is set aside, and again once it is back")
+
+    # row 5b-2414: Revit 2024 answers IsDeterminedByFormula false for a length with a
+    # formula, so no tool may go by that alone.
+    read_too = re.compile(r"!string\.IsNullOrEmpty\((\w+)\.Formula\) \|\| \1\.IsDeterminedByFormula\b")
+    alone = lambda text: len(re.findall(r"IsDeterminedByFormula", read_too.sub("", re.sub(r"//[^\n]*", "", text))))
+    check(alone("if (p.IsDeterminedByFormula) return;") == 1 and alone("var x = q.Formula == null || p.IsDeterminedByFormula;") == 1
+          and alone("p => !string.IsNullOrEmpty(p.Formula) || p.IsDeterminedByFormula;") == 0,
+          "row 5b-2414: the search below finds the property used alone")
+    # Every file, for a tool may have one C# file a release.
+    sources = sorted(glob.glob(os.path.join(REGION.ROOT, "brain", "fragments", "**", "*.cs"), recursive=True))
+    bare = [os.path.relpath(path, REGION.ROOT) for path in sources if alone(REGION.read(path))]
+    check(len(sources) > 100 and not bare, "row 5b-2414: no tool goes by IsDeterminedByFormula alone" + (" - " + ", ".join(bare) if bare else ""))
+
     code = re.sub(r"//[^\n]*", "", fragment("set-family-form-ends"))
     wrote = code.find("write(job.Item1, first, to);")
     refusal = code.find('refused = "Nothing was changed. "')
@@ -384,6 +520,14 @@ def main():
     check(0 < code.find('problems.Add("Whether a family parameter drives "') < refusal
           and 'notRead.Add("what the locked or labelled dimension "' in code,
           "#2213: and a driver or a lock Revit would not say is refused or told, never taken for none")
+    held = code[code.find("heldBy = (f, first) =>"):code.find("var jobs = new List<")]
+    check(0 < held.find("var turns = f is Revolution;") < held.find("if (sketch == null && !turns) return null;")
+          and "if (!turns && (face == null" in held,
+          "#2213: a lock or a label on a revolve holds its angles, whichever face it is on")
+    check(0 < code.find("if (turnsOver)") < refusal,
+          "#2213: one end that passes the other is refused before any form is changed")
+    check(code.find("var layAt = ") < wrote < code.find("stoodStill(before,") < code.find("var volumes = volumesSaid("),
+          "#2213: where the form lies, and the volume of each join, are read before and after")
     check(0 < wrote < code.find("doc.Regenerate();") < code.find("joinedNow != joinedBefore")
           < code.find("moved with the form"),
           "#2213: and the ends, the cuts and the planes are read again after")

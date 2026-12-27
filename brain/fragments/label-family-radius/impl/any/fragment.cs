@@ -266,6 +266,34 @@ var formulaKept = "";
 var formulaGives = 0.0;
 var formulaAside = false;
 var sizeDrawn = 0.0;
+// VERSION 10: DOES THIS PARAMETER HAVE A FORMULA. Asked of the formula itself: Revit
+// 2024 answered IsDeterminedByFormula false for a length with one (2026-12-27), so
+// nothing of version 9 had ever run there.
+Func<FamilyParameter, bool> hasFormula = p => !string.IsNullOrEmpty(p.Formula) || p.IsDeterminedByFormula;
+// Every value of every type, as Revit holds it, and which of them read otherwise now. A
+// parameter that reads the geometry is left out: the label is meant to change that.
+Func<List<Tuple<FamilyParameter, string, object>>> everyValue = () =>
+{
+    var held = new List<Tuple<FamilyParameter, string, object>>();
+    foreach (FamilyType t in doc.FamilyManager.Types)
+        foreach (FamilyParameter p in doc.FamilyManager.Parameters)
+        {
+            if (p.IsReporting) continue;
+            object value = null;
+            if (t.HasValue(p))
+                value = p.StorageType == StorageType.Double ? (object)t.AsDouble(p) : p.StorageType == StorageType.Integer
+                    ? (object)t.AsInteger(p) : p.StorageType == StorageType.String ? (object)t.AsString(p) : (object)t.AsElementId(p);
+            held.Add(Tuple.Create(p, t.Name, value));
+        }
+    return held;
+};
+var heldBefore = new List<Tuple<FamilyParameter, string, object>>();
+Func<List<Tuple<FamilyParameter, string, object>>> readOtherwise = () =>
+{
+    var now = everyValue();
+    return heldBefore.Where(b => !now.Any(n => n.Item1.Id == b.Item1.Id && n.Item2 == b.Item2
+        && (n.Item3 is double && b.Item3 is double ? Math.Abs((double)n.Item3 - (double)b.Item3) <= 1e-6 : Equals(n.Item3, b.Item3)))).ToList();
+};
 // Said in the answer when the view had to be a ceiling plan.
 string lineViewNote = null;
 FamilyParameter parameter = null;
@@ -318,6 +346,21 @@ Func<string, Tuple<string, string>> formAndEnd = text =>
     var last = cut < 0 ? "" : words.Substring(cut + 1).ToLowerInvariant();
     return last == "base" || last == "bottom" || last == "top" || last == "both"
         ? Tuple.Create(words.Substring(0, cut).Trim(), last == "bottom" ? "base" : last) : Tuple.Create(words, "");
+};
+// VERSION 10: whether the form lies where it did. Two boxes, X Y Z low then high, in
+// feet, and the axis it runs along (0 X, 1 Y, 2 Z, -1 none known): whether it moved
+// along that axis, and in words what moved. A size labelled may change across it, so
+// there only the middle is looked at. Empty when nothing moved.
+Func<double[], double[], int, Tuple<bool, string>> formShift = (before, after, along) =>
+{
+    var near = 0.01 / 304.8;
+    Func<double, string> inMm = feet => Math.Round(feet * 304.8, 2).ToString(System.Globalization.CultureInfo.InvariantCulture);
+    if (along >= 0 && (Math.Abs(after[along] - before[along]) > near || Math.Abs(after[along + 3] - before[along + 3]) > near))
+        return Tuple.Create(true, "XYZ".Substring(along, 1) + " " + inMm(after[along]) + " to " + inMm(after[along + 3]) + " mm, where it lay at "
+            + inMm(before[along]) + " to " + inMm(before[along + 3]) + " mm");
+    var moved = Enumerable.Range(0, 3).Select(axis => Tuple.Create(axis, (after[axis] + after[axis + 3] - before[axis] - before[axis + 3]) / 2))
+        .Where(m => Math.Abs(m.Item2) > near).Select(m => "its middle by " + inMm(m.Item2) + " mm in " + "XYZ".Substring(m.Item1, 1)).ToList();
+    return Tuple.Create(false, string.Join(", ", moved));
 };
 // ---- RUN WITHOUT REVIT: end
 
@@ -550,7 +593,7 @@ else
     else
     {
         var holds = fm.CurrentType.AsDouble(parameter);
-        if (parameter.IsDeterminedByFormula) formulaKept = parameter.Formula ?? "";
+        if (hasFormula(parameter)) formulaKept = parameter.Formula ?? "";
         if (formulaKept.Length > 0 && holds.HasValue) formulaGives = holds.Value;
         if (formulaKept.Length > 0 && (!holds.HasValue || holds.Value <= 0))
             problems.Add("\"" + wantedParameter + "\" has a formula (= " + formulaKept + ") that gives "
@@ -1280,6 +1323,23 @@ else
 // VERSION 9 - A FORMULA SET ASIDE WHILE THE SIZE AS DRAWN IS LABELLED
 // ---------------------------------------------------------------------------
 
+// VERSION 10: WHERE THE FORM LIES, before anything is written. A label holds a size
+// and must not move what it measures (Group UH, Revit 2024, 2026-12-27: a blend lay
+// 300 mm higher than it was labelled at, and nothing said so).
+Func<double[]> formLiesAt = () =>
+{
+    try
+    {
+        var box = target == null ? null : target.get_BoundingBox(null);
+        if (box == null) return null;
+        var low = box.Transform.OfPoint(box.Min);
+        var high = box.Transform.OfPoint(box.Max);
+        return new[] { low.X, low.Y, low.Z, high.X, high.Y, high.Z };
+    }
+    catch (Exception) { return null; }
+};
+var layAt = refused == null ? formLiesAt() : null;
+
 if (refused == null && formulaKept.Length > 0)
 {
     // The size as drawn, whichever kind it is. One this parameter already
@@ -1298,6 +1358,7 @@ if (refused == null && formulaKept.Length > 0)
     {
         try
         {
+            heldBefore = everyValue();
             doc.FamilyManager.SetFormula(parameter, null);
             doc.FamilyManager.Set(parameter, sizeDrawn);
             formulaAside = true;
@@ -1805,13 +1866,50 @@ if (refused == null && formulaAside)
             + "formula (= " + formulaKept + ") back: " + ex.Message + " NOTHING from this call was kept.");
     }
 
-    var formulaNow = parameter.IsDeterminedByFormula ? parameter.Formula ?? "" : "";
+    var formulaNow = hasFormula(parameter) ? parameter.Formula ?? "" : "";
     var givesNow = doc.FamilyManager.CurrentType.AsDouble(parameter);
     if (formulaNow.Length == 0 || !givesNow.HasValue || Math.Abs(givesNow.Value - formulaGives) > 1e-6)
         throw new InvalidOperationException("The formula of \"" + driving + "\" (= " + formulaKept + ") was put back and reads "
             + (formulaNow.Length == 0 ? "empty" : "\"" + formulaNow + "\"") + ", giving "
             + (givesNow.HasValue ? mm(givesNow.Value) + " mm" : "nothing") + " where it gave " + mm(formulaGives)
             + " mm. NOTHING from this call was kept.");
+
+    // EVERY OTHER VALUE AS IT WAS. A formula that uses this one was worked out at the size
+    // as drawn meanwhile, and Revit does not work it out again by itself when this formula
+    // goes back (Group UH, UH1), so each such formula is set once more, in as many rounds
+    // as they hang on each other.
+    var otherwise = readOtherwise();
+    try
+    {
+        for (var left = otherwise.Count + 1; otherwise.Count > 0 && otherwise.Count < left; )
+        {
+            left = otherwise.Count;
+            var again = otherwise.Select(o => o.Item1).Where(p => hasFormula(p)).GroupBy(p => p.Id).Select(g => g.First()).ToList();
+            if (again.Count == 0) break;
+            foreach (var p in again)
+            {
+                var text = p.Formula;
+                doc.FamilyManager.SetFormula(p, null);
+                doc.FamilyManager.SetFormula(p, text);
+            }
+            doc.Regenerate();
+            otherwise = readOtherwise();
+        }
+    }
+    catch (Exception ex)
+    {
+        throw new InvalidOperationException("The formula of \"" + driving + "\" was put back, and Revit would not work out again "
+            + "what uses it: " + ex.Message + " NOTHING from this call was kept.");
+    }
+    var differ = otherwise.Select(o => "\"" + o.Item1.Definition.Name + "\" in type \"" + o.Item2 + "\"").Distinct().ToList();
+    if (differ.Count > 0 && !doc.FamilyManager.Parameters.Cast<FamilyParameter>().Any(p => p.IsReporting))
+        throw new InvalidOperationException("With the formula of \"" + driving + "\" back, these do not read what they did: "
+            + string.Join(", ", differ.Take(10)) + (differ.Count > 10 ? " and " + (differ.Count - 10) + " more" : "")
+            + ". NOTHING from this call was kept.");
+    if (differ.Count > 0)
+        findings.Add("THESE READ OTHERWISE NOW: " + string.Join(", ", differ.Take(10)) + (differ.Count > 10 ? " and "
+            + (differ.Count - 10) + " more" : "") + ". This family has a parameter that reads the geometry, which the label "
+            + "changed, so that may be why. Look at them.");
 
     var onParameter = labelledWith(parameter);
     if (onParameter.Count == 0)
@@ -1854,6 +1952,24 @@ if (refused == null && formulaAside)
         + fine(givesNow.Value) + " mm.";
     labelled += " " + formulaSaid;
     findings.Add(formulaSaid);
+}
+
+// VERSION 10: AND WHERE THE FORM LIES NOW. Along the way an extrusion or a blend runs
+// it must be where it was, or the call fails; any other shift is said.
+if (refused == null && target != null)
+{
+    var runs = target is Extrusion ? ((Extrusion)target).Sketch : plainBlend != null ? plainBlend.BottomSketch : null;
+    var liesNow = formLiesAt();
+    if (layAt == null || liesNow == null)
+        findings.Add("NOT READ: where the form lies in the family, so whether the label moved it is not known. Look at it.");
+    else
+    {
+        var shift = formShift(layAt, liesNow, runs == null || runs.SketchPlane == null ? -1 : axisOf(runs.SketchPlane.GetPlane().Normal));
+        if (shift.Item1)
+            throw new InvalidOperationException("The label moved the form: in the family it lies at " + shift.Item2 + ". A label holds a "
+                + "size and must not move what it measures. NOTHING from this call was kept.");
+        if (shift.Item2.Length > 0) findings.Add("THE FORM MOVED with the label: " + shift.Item2 + ". Look at it before going on.");
+    }
 }
 
 if (refused != null) findings.Add(refused);

@@ -25,8 +25,9 @@ risk: READ
 #   REPORT_NESTED_FAMILIES is what is PLACED in the family; a family with nothing
 #     placed is not there.
 #
-# READ ONLY - opens no transaction and needs none. COMPILED FOR 2020 TO 2027, NOT RUN
-# IN ANY REVIT.
+# READ ONLY - opens no transaction and needs none. COMPILED FOR 2020 TO 2027. Run once in
+# a family on Revit 2024 (NEEDS-CHECKING Group UH, UH5), not proved; the Family Type
+# parameter that chooses a family with nothing placed was added after that and is NOT RUN.
 purpose: >
   Picks a loaded family by its name - the family itself, not its types and not what
   is placed from it - in a project or in the family that is open. One name, or
@@ -57,7 +58,8 @@ contract:
       type: IList<Element>
     - name: picked
       # ONE STRING, "  ||  " between families: name, id, category, its types, how
-      # many are placed, and who holds it in a shared model.
+      # many are placed, in a family which Family Type parameter chooses it and in
+      # which types, and who holds it in a shared model.
       role: result
       type: string
     - name: scanned
@@ -78,9 +80,9 @@ tests: tests/
 
 compatibility-note: >
   `Family.FamilyCategory`, `IsInPlace` and `GetFamilySymbolIds`,
-  `Document.OwnerFamily`, `ElementType.FamilyName` and
-  `WorksharingUtils.GetCheckoutStatus` are in RevitAPI.xml on all eight releases (read
-  2026-12-27). No id is built from a number: a typed one is compared as text, so the
+  `Document.OwnerFamily`, `ElementType.FamilyName`, `FamilyManager.Parameters` and
+  `Types`, `FamilyType.AsElementId` and `WorksharingUtils.GetCheckoutStatus` are in
+  RevitAPI.xml on all eight releases (read 2026-12-27). No id is built from a number: a typed one is compared as text, so the
   64-bit ids of 2024 do not reach this. One implementation, no #if.
 
 # ROUTING - rows naming this card are in SELECT_TYPES' and FIND_PURGEABLE_ELEMENTS'

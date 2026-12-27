@@ -166,7 +166,16 @@ positive:
       size"; FLEX_FAMILY 100 and 40 spanned 500 x 100 and 440 x 40 - both
       circles followed, allHeld true. The third ask NOT RUN
 
-  # VERSION 9 (2026-12-21, rows 5b-2284, 5b-2238, 5b-2278) - NOT RUN IN REVIT.
+  # VERSION 9 (2026-12-21, rows 5b-2284, 5b-2238, 5b-2278) - RUN on Revit 2024 on
+  # 2026-12-27 and FAILED: refused with "set the parameter to one of those first". The
+  # reading of the formula is repaired (row 5b-2414), NOT RUN.
+  - given: >
+      the family of the case below with "Rim Radius" holding "Cap Radius + 10 mm" and "Lip
+      Radius" holding "Rim Radius + 10 mm", and a second type with Nominal Diameter 200
+    expect: >
+      labelled in one call; "Rim Radius" 60 and "Lip Radius" 70 as before, 110 and 120 in
+      the second type, each with its formula - or the call fails naming the one that is not
+
   - given: >
       a new metric Generic Model family; length parameters "Nominal Diameter"
       100 and "Cap Radius" with the formula "Nominal Diameter / 2" (50); a
@@ -197,6 +206,13 @@ positive:
       the same blend made with base and top both 80 and a parameter holding
       80; the form given as "<its id> top"
     expect: only the top is labelled; the base still measures 160 after a flex
+
+  - given: >
+      four blends 300 high made one after another in a new family that got its first type
+      just before; each measured in an elevation, labelled base and top, measured again
+    expect: >
+      each lies where it lay, or the call fails saying the label moved the form, with both
+      places. Never labelled and moved without a word (Revit 2024, 2026-12-27: one did)
 
 negative:
   # VERSION 10 (2026-12-27, row 5b-2224) - NOT RUN IN REVIT.

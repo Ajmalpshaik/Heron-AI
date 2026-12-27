@@ -17,7 +17,10 @@ risk: MODIFY
 # trials "types", or "types: A; B", puts the family in each type in turn, reads its
 # finished size there - after the voids have cut - and puts its own type back. It is
 # here and not on REPORT_FAMILY_FORMS because Revit measures a type only by being in
-# it, and a read may not do that. Trials of values are version 7's. NOT RUN IN REVIT.
+# it, and a read may not do that. Trials of values are version 7's. Run once on Revit
+# 2024 with one type (Group UH, UH4), not proved; what it leaves out as hidden is NOT RUN.
+# A parameter with a formula is refused by name again (row 5b-2414): Revit 2024 answered
+# IsDeterminedByFormula false for one, so the formula itself is read. NOT RUN.
 
 # VERSION 7 (2026-12-26) - TWO MORE FAULTS OF ISSUE #1992, still DRAFT.
 #   Row 5b-2249: Revit solves the family at every value written, so a trial

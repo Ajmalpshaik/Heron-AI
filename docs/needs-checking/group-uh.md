@@ -7,13 +7,13 @@
 > exactly as it was seen there. Written by
 > [`tools/split-needs-checking.py`](../../tools/split-needs-checking.py).
 
-## Group UH - the family tools of 2026-12-27 - NOT RUN
+## Group UH - the family tools of 2026-12-27 - PARTLY RUN ON REVIT 2024 (2026-12-27)
 
 **Tracked as GitHub issue [#2340](https://github.com/Ajmalpshaik/Heron-AI/issues/2340) since 2026-12-27** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
 **Why:** two new family tools and eight wider ones, written with no Revit. The code compiles on every release, and
-`tests/test_family_tools_widened.py` runs the parts that need no Revit. **Nothing here has run in a model, and nothing here is a
-proof.**
+`tests/test_family_tools_widened.py` runs the parts that need no Revit. **What ran in Revit since is in the results below, and what
+that run found is repaired: UH18 to UH27 and the new UH15 ask for the repairs, and none of those has run. Nothing here is a proof.**
 
 **Where:** **a new scratch family only, never a real one**, from the metric Generic Model template, and one scratch project. Revit 2024
 first; UH17 needs Revit 2020.
@@ -42,7 +42,45 @@ first; UH17 needs Revit 2020.
 | **UH12** | **A blend and a revolve.** The blend's `end=1' 6"`; the revolve's `end=180` | Second End 457.2 mm. Half a turn. |
 | **UH13** | **An end that something holds.** An extrusion whose end is locked to a plane; one whose Extrusion End is linked to a parameter; one with a labelled dimension on its end face | **Must refuse:** each, naming what holds it, and neither the form nor the plane has moved. |
 | **UH14** | **What it must leave alone.** A sweep; a form in a group; a start equal to the end; `end=+50`; `end=0.15` on a form 100 deep; an extrusion and a sweep named together | **Must refuse:** each with its own reason. In the last, the extrusion is not changed either. |
-| **UH15** | **A revolve's flat end locked to a plane.** It is not looked for first, because an angle has no height to compare | The plane does not move: the call fails and is rolled back, or the lock lets it. Write down which. |
+| **UH15** | **A revolve's flat end locked to a plane.** `end=180` | **Must refuse**, before anything is changed, naming the lock and the plane. A revolve locked anywhere else is refused too, and the reply says that which face was not read: write down whether that is in the way of ordinary work. |
 | **UH16** | **Another form that follows.** Two extrusions, a face of the second locked to the end of the first. Change the first | The second is named as changed too, or the call fails and nothing is kept. |
+| | *What the run of 2026-12-27 and the review after it changed* | |
+| **UH18** | **Formulas worked out again.** Lengths LA 100, LB, LC and LD 10, LE holding `LD + 1 mm`, and a second type with LA 200. A list: `LB = LA / 2; LC = LD * 2; LD = LA / 4`. Read the parameters straight after, in both types. Then a list with inches, `A = 1' 6"; B = A` | LB 50, LC 50, LD 25 in the answer and in the read; LE 26, and named as worked out again; the second type 100, 100, 50 and 51. One Undo. Both of the inch list are set. Then one formula alone, on a parameter another formula uses: write down whether the other one is old afterwards, as nothing works it out again there. |
+| **UH19** | **Solids that do not go together.** Two solids Revit refuses to join, with one void, then with three | It says that the solids do not go together even without a void and that no void was tried, and gives no advice on a void. |
+| **UH20** | **What the finished size leaves out.** A solid with its Visible off; one with Fine unticked in its Visibility Settings; a cut with one of its solids so; a nested family with one solid at Coarse only; the nested family's Visible off | The two solids and the hidden nested family are left out and counted. The nested solid at Coarse only is not in the size. The cut is in it and said as not read. The reply says that nested parts are as shown at Fine, and that a nested part's own Visibility Settings are not read. |
+| **UH21** | **A void that no longer reaches.** A solid from 0 to 100 with a void through its top 10 mm. `end=by -20` on the solid. Then `end=by 5` on another solid that is joined to nothing | *THE VOLUME CHANGED*, with both volumes and a word on the void; the word *same* is not said. On the second, nothing is said of a volume. |
+| **UH22** | **A revolve with a labelled angle** on a flat end. `end=180` | **Must refuse**, naming the label's parameter. Write down whether Revit lets that label be made at all. |
+| **UH23** | **A blend that would turn over.** A blend that lies at Z 0 to 300 and reads First End 0, Second End -300. `end=457.2` alone; then `start=0 end=457.2` | **Must refuse** the first, with where it lies and what to type. The second is taken: Z 0 to 300 before, 300 to 757.2 after, both told. Every other form in UH11 and UH12 is told with its place, as Measure gives it. |
+| **UH24** | **A label that moves a blend.** Four blends 300 high, made one after another in a new family that got its first type just before. Each one's place in an elevation; label base and top; its place again; then change both values and look again | Each lies where it lay, or the call fails with both places. If one moves when a value is changed, write down which tool changed it: the label tool cannot see that. |
+| **UH25** | **A nested family that is chosen and not placed.** Two types; a Family Type parameter that chooses it in the type that is not current. Pick it by its name | *nothing placed, BUT CHOSEN by the Family Type parameter*, with the parameter and the type. |
+| | *A parameter with a formula, [row 5b-2414](../fragment-issues/row-5b-2414.md)* | |
+| **UH26** | **Refused by name.** `XD` 100, `XF` with the formula `XD * 4`. `SET_FAMILY_TYPE_VALUES` `XF=300`; `FLEX_FAMILY` `XF=300`; then `REPORT_FAMILY_TYPE_CATALOG`. Then one text into every type of a family with three types, as Group NG did | **Must refuse** the first two, quoting the formula, with nothing tried. The catalog has no column for `XF` and names it as left out. The text is in all three types, and the reply says that no type was made current, as before: another route means that Revit still shows a formula that was cleared. |
+| **UH27** | **A formula set aside, and what uses it.** After TX2 of [Group TX](group-tx.md): the same, with `Rim` holding the parameter `+ 10 mm`, `Lip` holding `Rim + 10 mm`, and a second type | Labelled. Both read what they did before, in both types, with their formulas. **Must fail whole** if one does not, naming it. |
 | | *Revit 2020* | |
 | **UH17** | **The oldest release.** One call of each: a list of formulas, a void that cannot cut, the finished size, a family by its name, a setting for each connector, a blend's circle, a swept blend's end shapes, an extrusion's end | As on 2024. **Must refuse:** an extrusion's end that is locked to a plane. |
+
+### Run on Revit 2024, 2026-12-27
+
+A new scratch family, on the branch's own code at `9e908fb14`, **before the repairs that UH15 and UH18 to UH27 ask for**.
+
+| ID | Result | Left |
+|---|---|---|
+| UH1 | **Part.** Three in one call; an unknown name and `LA * LA` each refused the whole list and were named. **FAIL on one value:** in `LB = LA / 2; LC = LD * 2; LD = LA / 4` the reply gave LC 20 and a read afterwards still gave 20 beside LD 25; it became 50 only after the next write to the family. Repaired, not run: UH18 | UH18 |
+| UH2 | **Part, PASS.** One formula set; `LA * LA` refused | a formula that gives a thickness a negative value |
+| UH3 | **Not shown.** A void that leaves a skin of 0.05 mm was taken by Revit and cut, so nothing was refused | the refusal, with a void Revit does leave out |
+| UH4 | **Part, PASS.** 200 deep, the void takes 30: finished 170, and 200 as drawn beside it. `trials=types` with one type; `types: Nowhere` refused | a family with two types |
+| UH5 | **Part, PASS.** Half of the name refused, naming the family; by its name it was picked, *nothing placed*; the dry run of the delete rolled back | what that dry run lists was not read |
+| UH6 | **Part.** Two settings on one connector refused. A pressure drop with the loss method *Not Defined* was rolled back with the reason | In on one and Out on the other, which is what the row is for |
+| UH7 | **PASS.** One setting for both connectors | - |
+| UH8 | **Part, PASS.** Revit takes both labels on a blend and both ends follow, 50 and 100 to 70 and 150; an end named on an extrusion refused. One blend of four was found 300 mm from where it had been: UH24 | two ends of one size with no end named |
+| UH9 | **Part, PASS.** Two centres locked; `profiles` after a sweep refused | whether they drift without the locks |
+| UH10 | **PASS.** Only the path is locked | - |
+| UH11 | **PASS.** 99.9, then 150 to 250, and 0.5 mm taken; the void's cut kept; three connectors named as moved with it | - |
+| UH12 | **Part.** 457.2 mm and 180 degrees. **One blend of four went the wrong way:** it read Second End -300 and lay at Z 0 to 300; with Second End 457.2 it lay at Z 300 to 757.2, and nothing said so. It was the first form after the family got its first type, and `CREATE_FAMILY_FORMS` had said *base first* for it and *top first* for the other three. Three new blends did not do it again. Repaired, not run: UH23 | UH23 |
+| UH13 | **Part, PASS.** An end locked to a plane and one linked to a parameter, both refused | a labelled dimension on the end face |
+| UH14 | **Part, PASS.** A sweep, `+50`, a start equal to the end, and an extrusion and a sweep together: each refused, nothing changed | a form in a group; `0.15` on a form 100 deep |
+| UH15 | **As the row then asked, which it was:** Revit says *Constraints are not satisfied* and the whole call is rolled back. Now refused before that, not run | the refusal that names the lock |
+
+UH16 and UH17 were not run, nor anything from UH18 on.
+
+Nothing here signs or promotes anything.

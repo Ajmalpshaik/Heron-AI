@@ -137,7 +137,7 @@ purpose: |
         (PROVEN, Admin): Frame Width, Frame Depth, Leaf Thickness and the sash
         sizes as TYPE lengths. Width, Height, Rough Width and Rough Height are
         already there.
-     -> SET_FAMILY_TYPE_VALUES (PROVEN): every value before any label.
+     -> SET_FAMILY_TYPE_VALUES (DRAFT): every value before any label.
   3. Tie the rough opening to the door.
      -> SET_FAMILY_FORMULA (DRAFT): "Rough Width = Width + 2 * Frame Width".
 
@@ -246,7 +246,7 @@ purpose: |
 
   STAGE 11 - FLEX TESTING
   family-creation Stage 11 holds.
-     -> SET_FAMILY_TYPE_VALUES (PROVEN) for the types; FLEX_FAMILY (DRAFT) at
+     -> SET_FAMILY_TYPE_VALUES (DRAFT) for the types; FLEX_FAMILY (DRAFT) at
         the smallest and largest sizes - the frame, leaf, glass and the
         template's opening must all follow.
 
