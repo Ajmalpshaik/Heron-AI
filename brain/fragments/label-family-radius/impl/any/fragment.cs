@@ -347,6 +347,36 @@ Func<string, Tuple<string, string>> formAndEnd = text =>
     return last == "base" || last == "bottom" || last == "top" || last == "both"
         ? Tuple.Create(words.Substring(0, cut).Trim(), last == "bottom" ? "base" : last) : Tuple.Create(words, "");
 };
+// VERSION 10: the parameters whose formula uses one of `first`, through others too. `rows`
+// are { parameter, formula }. The longest of the family's names that fits is the one read,
+// so "Rim" is not found in "Rim Radius".
+Func<List<string>, List<string[]>, List<string>, List<string>> usesAny = (first, rows, names) =>
+{
+    var longest = names.Where(n => n.Length > 0).OrderByDescending(n => n.Length).ToList();
+    Func<string, int, bool> inWord = (text, i) => i >= 0 && i < text.Length && (char.IsLetterOrDigit(text[i]) || text[i] == '_');
+    Func<string, List<string>> usedIn = text =>
+    {
+        var used = new List<string>();
+        for (var i = 0; i < text.Length; i++)
+        {
+            if (inWord(text, i) && inWord(text, i - 1)) continue;
+            var name = longest.FirstOrDefault(n => string.CompareOrdinal(text, i, n, 0, n.Length) == 0
+                && !(inWord(text, i + n.Length - 1) && inWord(text, i + n.Length)));
+            if (name == null) continue;
+            used.Add(name);
+            i += name.Length - 1;
+        }
+        return used;
+    };
+    var reached = new List<string>();
+    for (var before = -1; before != reached.Count; )
+    {
+        before = reached.Count;
+        foreach (var row in rows)
+            if (!reached.Contains(row[0]) && usedIn(row[1]).Any(n => first.Contains(n) || reached.Contains(n))) reached.Add(row[0]);
+    }
+    return reached;
+};
 // VERSION 10: whether the form lies where it did. Two boxes, X Y Z low then high, in
 // feet, and the axis it runs along (0 X, 1 Y, 2 Z, -1 none known): whether it moved
 // along that axis, and in words what moved. A size labelled may change across it, so
@@ -1901,15 +1931,23 @@ if (refused == null && formulaAside)
         throw new InvalidOperationException("The formula of \"" + driving + "\" was put back, and Revit would not work out again "
             + "what uses it: " + ex.Message + " NOTHING from this call was kept.");
     }
-    var differ = otherwise.Select(o => "\"" + o.Item1.Definition.Name + "\" in type \"" + o.Item2 + "\"").Distinct().ToList();
-    if (differ.Count > 0 && !doc.FamilyManager.Parameters.Cast<FamilyParameter>().Any(p => p.IsReporting))
-        throw new InvalidOperationException("With the formula of \"" + driving + "\" back, these do not read what they did: "
-            + string.Join(", ", differ.Take(10)) + (differ.Count > 10 ? " and " + (differ.Count - 10) + " more" : "")
-            + ". NOTHING from this call was kept.");
+    // Only a formula that uses a reporting parameter may read otherwise: that one reads the
+    // geometry, which the label is there to change.
+    var own = doc.FamilyManager.Parameters.Cast<FamilyParameter>().ToList();
+    var readsShape = usesAny(own.Where(p => p.IsReporting).Select(p => p.Definition.Name).ToList(),
+        own.Where(p => hasFormula(p)).Select(p => new[] { p.Definition.Name, p.Formula ?? "" }).ToList(),
+        own.Select(p => p.Definition.Name).ToList());
+    Func<IEnumerable<Tuple<FamilyParameter, string, object>>, List<string>> named = rows =>
+        rows.Select(o => "\"" + o.Item1.Definition.Name + "\" in type \"" + o.Item2 + "\"").Distinct().ToList();
+    Func<List<string>, string> firstTen = all => string.Join(", ", all.Take(10)) + (all.Count > 10 ? " and " + (all.Count - 10) + " more" : "");
+    var differ = named(otherwise.Where(o => !readsShape.Contains(o.Item1.Definition.Name)));
     if (differ.Count > 0)
-        findings.Add("THESE READ OTHERWISE NOW: " + string.Join(", ", differ.Take(10)) + (differ.Count > 10 ? " and "
-            + (differ.Count - 10) + " more" : "") + ". This family has a parameter that reads the geometry, which the label "
-            + "changed, so that may be why. Look at them.");
+        throw new InvalidOperationException("With the formula of \"" + driving + "\" back, these do not read what they did: "
+            + firstTen(differ) + ". NOTHING from this call was kept.");
+    var follow = named(otherwise);
+    if (follow.Count > 0)
+        findings.Add("THESE READ OTHERWISE NOW: " + firstTen(follow) + ". Their formulas use a parameter that reads the geometry, "
+            + "which the label changed. Look at them.");
 
     var onParameter = labelledWith(parameter);
     if (onParameter.Count == 0)

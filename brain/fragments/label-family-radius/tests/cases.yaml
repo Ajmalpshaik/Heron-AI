@@ -174,7 +174,8 @@ positive:
       Radius" holding "Rim Radius + 10 mm", and a second type with Nominal Diameter 200
     expect: >
       labelled in one call; "Rim Radius" 60 and "Lip Radius" 70 as before, 110 and 120 in
-      the second type, each with its formula - or the call fails naming the one that is not
+      the second type, each with its formula - or the call fails naming the one that is not.
+      Only a formula that uses a reporting parameter may read otherwise, and it is named
 
   - given: >
       a new metric Generic Model family; length parameters "Nominal Diameter"

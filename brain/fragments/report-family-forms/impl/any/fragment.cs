@@ -447,14 +447,31 @@ if (doc.IsFamilyDocument && words.Count == 0 && words2D.Count == 0)
     foreach (var id in ids)
     {
         Element element = null;
-        try { element = doc.GetElement(id); }
+        // All digits is the number Select by ID shows and Heron's replies print, 64-bit from
+        // Revit 2024 on; anything else a unique id, which carries hyphens.
+        try
+        {
+            if (!id.All(char.IsDigit)) element = doc.GetElement(id);
+            else
+            {
+#if REVIT2024_OR_GREATER
+                long number;
+                if (long.TryParse(id, System.Globalization.NumberStyles.None, invariant, out number))
+                    element = doc.GetElement(new ElementId(number));
+#else
+                int number;
+                if (int.TryParse(id, System.Globalization.NumberStyles.None, invariant, out number))
+                    element = doc.GetElement(new ElementId(number));
+#endif
+            }
+        }
         catch (Exception) { element = null; }
 
         var form = element as GenericForm;
         if (element == null)
             problems.Add("\"" + id + "\" is not an id in this family - "
                 + (id.All(char.IsDigit)
-                    ? "that is an element number; give the long id the form tools gave back"
+                    ? "no element here has that number"
                     : "nor a kind of form or a side (solid, void, extrusion, revolve, blend, sweep, swept blend, "
                       + "freeform) or of 2D (2d, detail line, symbolic line, line, filled region, masking region, "
                       + "region, nested)"));

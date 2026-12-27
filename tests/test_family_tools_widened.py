@@ -124,6 +124,12 @@ Func<string, string> pick = asked =>
 """
 
 WHERE_HELPERS = """
+// "f:A,B;A:C" - what each stands in; the outermost of what f is in.
+Func<string, string> outer = text =>
+{
+    var rows = text.Split(';').Select(r => r.Split(':')).ToDictionary(r => r[0], r => r[1].Split(',').Where(n => n != "").ToList());
+    return string.Join(",", outermost("f", id => rows.ContainsKey(id) ? rows[id] : new List<string>()));
+};
 Func<string, bool, double, string> where = (text, angle, now) =>
 {
     var went = endAsked(text, angle, now);
@@ -146,6 +152,8 @@ Func<string, string> volumes = text =>
 """
 
 END_HELPERS = """
+Func<string, string, string> uses = (first, rows) => string.Join(",", usesAny(first.Split(',').ToList(),
+    rows.Split('|').Select(r => r.Split('=')).ToList(), new List<string> { "Gap", "Rim", "Rim Radius", "Lip", "RX", "XD" }));
 Func<string, string> ended = text => { var went = formAndEnd(text); return went.Item1 + "/" + went.Item2; };
 Func<string, double[]> box = t => t.Split(',').Select(v => double.Parse(v) / 304.8).ToArray();
 Func<string, string, int, string> shifted = (a, b, along) => { var went = formShift(box(a), box(b), along); return went.Item1 + "/" + went.Item2; };
@@ -342,7 +350,10 @@ PARTS = [
          'parted("1,2", ">flow=In;2>flow-direction=Out")',
          "1 gets flow=In | 2 gets flow=In + flow-direction=Out !! 2 (flow=In, flow-direction=Out)"),
     ]),
-    ("label-family-radius", ("formAndEnd", "formShift"), "row 5b-2224", END_HELPERS, [
+    ("label-family-radius", ("formAndEnd", "formShift", "usesAny"), "row 5b-2224", END_HELPERS, [
+        ("what uses a parameter that reads the geometry, and what uses that", 'uses("Gap", "Lip=Rim + 10|Rim=Gap / 2|RX=XD / 2")', "Rim,Lip"),
+        ("a reporting parameter nothing uses excuses nothing", 'uses("Gap", "Lip=Rim + 10|Rim=RX + 10|RX=XD / 2")', ""),
+        ("the longer name is the one read", 'uses("Rim", "Lip=Rim Radius + 10|RX=Rim")', "RX"),
         ("a form that lies where it lay", 'shifted("0,0,0,100,100,300", "0,0,0,100,100,300", 2)', "False/"),
         ("one the label moved along its own direction", 'shifted("0,0,0,100,100,300", "0,0,300,100,100,600", 2)',
          "True/Z 300 to 600 mm, where it lay at 0 to 300 mm"),
@@ -368,7 +379,13 @@ Func<string, string> profiled = text => formAndProfiles(text).Item1 + "/" + form
         ("the word alone names no form", 'profiled("profiles")', "profiles/False"),
         ("nothing given", "profiled(null)", "/False"),
     ]),
-    ("set-family-form-ends", ("endAsked", "startFirst", "unitDoubted", "stoodStill", "volumesSaid"), "#2213", WHERE_HELPERS, [
+    ("set-family-form-ends", ("endAsked", "startFirst", "unitDoubted", "stoodStill", "outermost", "volumesSaid"), "#2213", WHERE_HELPERS, [
+        ("the join a form is in", 'outer("f:A")', "A"),
+        ("one that names itself, as Revit 2024 gave it", 'outer("f:A;A:A")', "A"),
+        ("two joins, each naming itself", 'outer("f:A,B;A:A;B:B")', "A,B"),
+        ("a join inside a join: the outer one, once", 'outer("f:A,B;A:A,C;B:C;C:C")', "C"),
+        ("two that name each other still give one", 'outer("f:A;A:B;B:A")', "B"),
+        ("in nothing", 'outer("f:")', ""),
         ("an end moved and the other stayed", 'stood("0,300", "0,300", "0,457.2", "0,457.2")', "stayed"),
         ("the whole form went with it", 'stood("0,300", "0,300", "300,757.2", "0,457.2")', "moved"),
         ("a work plane at the top, both ends given: it turned over where it was told to",

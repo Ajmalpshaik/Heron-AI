@@ -257,8 +257,8 @@ negative:
   - given: which = "void, <the solid's id>" (VERSION 3)
     expect: refused - ids and words are not mixed in one call - nothing read, formCount 0
 
-  - given: which = the solid's element number as Select by ID shows it, digits only (VERSION 3)
-    expect: refused - "that is an element number; give the long id the form tools gave back"
+  - given: which = the solid's element number as Select by ID shows it, digits only (VERSION 10; versions 3 to 9 refused it)
+    expect: that solid read and handed on, as by its long id. NOT RUN IN REVIT
 
   # VERSION 4 (2026-11-01), from SELECT_FAMILY_FORMS.
   - given: >
@@ -310,10 +310,10 @@ negative:
       bound cuts only past 60
 
   # VERSION 7 (2026-11-21, row 5b-1911, NEEDS-CHECKING PB8).
-  - given: the 70-form family, which "123456" - an element number, not a form's long id
+  - given: the 70-form family, which "999999999" - a number no element in it has
     expect: >
-      refused "Nothing was read. "123456" is not an id in this family - that
-      is an element number ..."; nothing read, elements 0. The refusal is in
+      refused "Nothing was read. "999999999" is not an id in this family - no
+      element here has that number"; nothing read, elements 0. The refusal is in
       `refused` and `findings` and NOT a third time as a numbered list under
       `problems`; no numbered list under `parts` or `ids` either
 second_route:

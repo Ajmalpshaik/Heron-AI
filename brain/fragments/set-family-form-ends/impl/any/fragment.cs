@@ -110,6 +110,28 @@ Func<double[], double[], double[], double[], double, bool?> stoodStill = (before
     return Math.Abs(after[1] - after[0] - Math.Abs(now[1] - now[0])) <= near
         && Math.Abs((after[0] - now.Min()) - (before[0] - was.Min())) <= near;
 };
+// THE OUTERMOST OF WHAT A THING IS IN, by id; `above` gives the ids one is in. A
+// combination may name itself among its own (Group UH, UH21, Revit 2024, 2026-12-27: none
+// ever came out), so itself is passed over. Where every one is in another, going round,
+// the last found are taken.
+Func<string, Func<string, List<string>>, List<string>> outermost = (start, above) =>
+{
+    var seen = new HashSet<string> { start };
+    var look = new Queue<string>();
+    look.Enqueue(start);
+    var top = new List<string>();
+    var round = new List<string>();
+    while (look.Count > 0)
+    {
+        var one = look.Dequeue();
+        var over = above(one).Where(id => id != one).ToList();
+        if (one != start && over.Count == 0) top.Add(one);
+        else if (one != start && over.All(id => seen.Contains(id))) round.Add(one);
+        foreach (var id in over)
+            if (seen.Add(id)) look.Enqueue(id);
+    }
+    return top.Count > 0 ? top : round;
+};
 // THE VOLUMES OF THE JOINS AND CUTS, each a name with its cubic millimetres before and
 // after, null where Revit gave none: how the sentence on them ends, what changed, and
 // what was not read. A volume that is not read is never called the same.
@@ -190,25 +212,25 @@ Func<List<Tuple<string, double?, double?>>, Tuple<string, string, List<string>>>
     };
     // THE JOINS AND CUTS A FORM IS IN, outermost: Revit keeps the bodies there and gives
     // a member none of its own. What Cut Geometry took is compared by id only. Null when
-    // Revit would not say.
+    // Revit would not say, or names a join and none comes out as the outermost.
     Func<GenericForm, List<GeomCombination>> joinsOf = f =>
     {
-        var whole = new List<GeomCombination>();
-        var seen = new HashSet<ElementId>();
-        var look = new Queue<CombinableElement>();
-        look.Enqueue(f);
+        var found = new Dictionary<string, CombinableElement> { { idOf(f.Id), f } };
         try
         {
-            while (look.Count > 0)
+            var whole = outermost(idOf(f.Id), id =>
             {
-                var one = look.Dequeue();
-                if (!one.Combinations.IsEmpty)
-                    foreach (GeomCombination up in one.Combinations) { if (seen.Add(up.Id)) look.Enqueue(up); }
-                else if (one is GeomCombination) whole.Add((GeomCombination)one);
-            }
+                var over = new List<string>();
+                foreach (GeomCombination up in found[id].Combinations)
+                {
+                    found[idOf(up.Id)] = up;
+                    over.Add(idOf(up.Id));
+                }
+                return over;
+            }).Select(id => found[id]).OfType<GeomCombination>().ToList();
+            return whole.Count == 0 && !f.Combinations.IsEmpty ? null : whole;
         }
         catch (Exception) { return null; }
-        return whole;
     };
     // Its cubic millimetres, or null when Revit gives it no body.
     Func<ElementId, double?> volumeOf = id =>

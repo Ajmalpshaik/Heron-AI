@@ -38,7 +38,9 @@ risk: MODIFY
 #   WHERE THE FORM LIES in the family is told before and after, and more than the end
 #     asked for having moved fails the call.
 #   A LOCK OR A LABEL ON A REVOLVE holds its angles. THE VOLUME of each join and cut is
-#     compared, for its ids stay the same when a void no longer reaches its solid.
+#     compared, for its ids stay the same when a void no longer reaches its solid. The
+#     first try at this found no join at all (Revit 2024, UH21): one names itself among
+#     what it is in, and is passed over now.
 purpose: >
   Changes the start and the end of a form that is already in the family open in the
   Family Editor - an extrusion made longer or shorter, a blend's first and second
