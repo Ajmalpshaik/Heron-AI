@@ -31,15 +31,15 @@ to leave nothing is a dry run (`--write` without `--apply`).
 
 | ID | Do this | Pass looks like |
 |---|---|---|
-| **TN1** | (A) `forms=<text note id>`, `links=Visible=Scale_NTS` | changed 1, matched 1; linkReport *"Text Note id N: Visible not linked -> Scale_NTS (reads Yes)"*. In the Family Editor the text's Visible row shows the associated-parameter mark and the button opens on Scale_NTS |
-| **TN2** | (A) `forms=<label id>`, same links | changed 1; linkReport names it *"Label id N"*. **This is the owed measurement**: that Revit hands a label over as a `TextElement` that is not a `TextNote`. If it is refused as *"none of what this links by id"*, record the class the refusal implies and reopen row 5b-2322 |
-| **TN3** | (A) both ids in one call, `links=Visible=Scale_NTS`, after TN1 and TN2 were kept | changed 0, alreadyLinked 2 |
-| **TN4** | (A) `forms=<label id>`, `links=Visible=none` | changed 1, *"Visible Scale_NTS -> not linked"*; the value it read is kept |
+| ~~**TN1**~~ | (A) `forms=<text note id>`, `links=Visible=Scale_NTS` | changed 1, matched 1; linkReport *"Text Note id N: Visible not linked -> Scale_NTS (reads Yes)"*. In the Family Editor the text's Visible row shows the associated-parameter mark and the button opens on Scale_NTS |
+| ~~**TN2**~~ | (A) `forms=<label id>`, same links | changed 1; linkReport names it *"Label id N"*. **This is the owed measurement**: that Revit hands a label over as a `TextElement` that is not a `TextNote`. If it is refused as *"none of what this links by id"*, record the class the refusal implies and reopen row 5b-2322 |
+| ~~**TN3**~~ | (A) both ids in one call, `links=Visible=Scale_NTS`, after TN1 and TN2 were kept | changed 0, alreadyLinked 2 |
+| ~~**TN4**~~ | (A) `forms=<label id>`, `links=Visible=none` | changed 1, *"Visible Scale_NTS -> not linked"*; the value it read is kept |
 | **TN5** | **Negative, kind:** (A) `forms=<text note id>`, `links=Visible=Border_Gap` | Refused naming both kinds - Border_Gap (Length) cannot drive Visible (Yes/No) - and Scale_NTS as one that could; nothing linked |
 | **TN6** | **Negative, mixed ids:** (B) `forms=<text note id>,<reference plane id>`, `links=Visible=Show_Note` | Refused whole: the plane named as none of what this links by id, the sentence listing *"a text note, a label"*; the text note NOT linked |
 | **TN7** | (B) `forms=<text note id>`, `links=Visible=Show_Note` | changed 1, *"Text Note id N"* - a text note in a model family's plan, not only in an annotation family. If Revit refuses the link here (*"Revit does not let "Visible" be linked"*), that is Revit's answer for a model family's text, recorded, not a failure of TN1 |
-| **TN8** | **Second route.** Keep TN1 in (A), open a NEW scratch project, Load into Project from (A) without saving it, put it on a sheet, and toggle Scale_NTS in its Properties | The NTS text shows with Scale_NTS ticked and is gone with it clear. (The Family Editor still draws an element whose Visible is off, so the check is in a project.) Close both without saving |
-| **TN10** | (A) **By category, not id:** `category=Label`, `system=all`, `links=Visible=Scale_NTS` | The label taken by the word *Label* (version 8 named a label with no category by its class, *Text Element*) - linked, or *already linked* after TN1-TN3; the text note NOT taken |
+| ~~**TN8**~~ | **Second route.** Keep TN1 in (A), open a NEW scratch project, Load into Project from (A) without saving it, put it on a sheet, and toggle Scale_NTS in its Properties | The NTS text shows with Scale_NTS ticked and is gone with it clear. (The Family Editor still draws an element whose Visible is off, so the check is in a project.) Close both without saving |
+| ~~**TN10**~~ | (A) **By category, not id:** `category=Label`, `system=all`, `links=Visible=Scale_NTS` | The label taken by the word *Label* (version 8 named a label with no category by its class, *Text Element*) - linked, or *already linked* after TN1-TN3; the text note NOT taken |
 | **TN9** | **Revit 2020** (D-131) | TN1 to TN6 answer the same |
 
 ### Run 2026-12-20 night, Revit 2024 (session 4012) - scratch families only
@@ -71,3 +71,17 @@ The card from this branch's worktree at 25693834f, run by the parent session on 
 Text Note id 2915. Nothing on it can be linked to a family parameter."* **TN7: Revit refuses (a model family's text
 note has no Visible), as the row allows; the wording PASSES** - no empty list after a colon. The rows still owed are
 unchanged: TN2, the label half of TN3, TN4, TN10 (a label placed by hand), TN8, TN9.
+
+### Later run on Revit 2024, 2026-12-27 (seventh batch)
+
+Main `3d712269f`, `LINK_FAMILY_PARAMETER` version 9 on a copy of an Autodesk title block. Nothing is
+signed or promoted. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| TN1 | **PASS** again, on the title block | - |
+| TN2 | **PASS.** A label was taken by its id | - |
+| TN3 | **PASS**, the label half too | - |
+| TN4 | **PASS** | - |
+| TN8 | **PASS.** On a sheet, with two pictures: the Yes/No is on the instance, and the labels and one text note go when it is clear; the notes not linked stay | - |
+| TN10 | **PASS.** 10 labels taken by the word *Label*, and none of the 6 text notes | - |
