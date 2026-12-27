@@ -7,7 +7,7 @@
 > exactly as it was seen there. Written by
 > [`tools/split-needs-checking.py`](../../tools/split-needs-checking.py).
 
-## Group UE - what the last repairs of 2026-12-26 changed in Heron's replies, windows and tools - BUILT, NOT RUN IN REVIT (2026-12-26)
+## Group UE - what the last repairs of 2026-12-26 changed in Heron's replies, windows and tools - PARTLY RUN ON REVIT 2024 (2026-12-27)
 
 **Tracked as GitHub issue [#2291](https://github.com/Ajmalpshaik/Heron-AI/issues/2291) since 2026-12-26** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
@@ -19,7 +19,8 @@
 is already in Group UC is in that row: UC7, UC8, UC28, UC30, UC37, UC41 and UC76.
 
 **What has been checked, and where:** without Revit only. The code compiles, the suites named in the rows run its rules, and the
-windows were drawn on Windows outside Revit. **Nothing here has run in Revit, and nothing here is a proof.**
+windows were drawn on Windows outside Revit. **What ran in Revit since is in the
+results below the table; nothing here is a proof.**
 
 **Where:** the owner's PC with this add-in installed, **a new scratch model or a copy of a sample, never a real job model**. Revit 2024
 first. UE19 to UE24 name the release they need, and the test files are made for them. UE10 to UE13 also on one of 2025 to 2027, where that release is there. UE7 needs a test PC whose policy holds
@@ -86,5 +87,45 @@ Changes off. [Group UB](group-ub.md) comes before any delete.
 | **UE42** | **Select and Zoom with two files of one name.** Two copies of a scratch project in two folders, both open. Change some elements from the chat in the first. Bring the second to the front and press Select, then Zoom, on that change. Then the first in front, and both again. Then close the first and press Select once more. Last, change something in a new project never saved, and press Select | With the first in front its elements are selected and zoomed to, and so are those in the new project. **Must refuse:** with the second in front *Nothing was selected*, with *Bring the other ... to the front*, and its selection is as it was; with the first closed, the pane names the file that is not open. No window is switched. |
 | | *On a developer PC with no Revit open* | |
 | **UE41** | **The test sweep's command line** ([row 5b-2396](../fragment-issues/row-5b-2396.md)): `python brain/heron_unit_test.py --help`, then `--suite test_ci_gates.py`, with the last letter of the option missing. Then `python tests/test_bridge_roundtrip.py`, and look in Heron's `bridges` folder before and after | The help is printed at once. **Must refuse:** the second, with exit 2. Nothing is run by either. After the round trip the folder holds the files it held before, and no new one. |
+
+### UE35 on Revit 2024, 2026-12-27, before the new add-in
+
+Run before the run below: the add-in built from main `f0afca3de`, the chat's code from `94aa66da2`, one scratch model in front.
+
+| ID | Result | Left |
+|---|---|---|
+| UE35 | **Part, PASS.** Sheets answered with the chat's model in front, 22 of them. With the chat's pin changed by hand in the script to another id - not two real projects - sheets, views and levels were each refused, naming both models | two real projects, switched by a click |
+
+### Run on Revit 2024, 2026-12-27
+
+The add-in 0.5.0 built from main `9c8ab8b09`; two scratch copies of one small project and scratch families of one name, **not
+workshared**; Changes, Admin and Publish on, both *Ask* switches off. Called through the Heron server's own functions from a
+fresh process, not typed in a chat. Where a file had to be closed, Heron's own save-and-close did it; for the chat's own file
+the script moved the chat's pin to the other one for that step and put it back. Nothing was closed by hand, and the banner, the
+Companion and the Undo list were not looked at. For UE42 the owner pressed the buttons in Revit's Activity pane himself. A row not named here, but for UE35 above, has not run.
+
+| ID | Result | Left |
+|---|---|---|
+| UE1 | **PASS.** *exactly* is REFUSED with the reason and nothing is scanned; *equals* with a value nothing has is ANSWERED, 0 found | - |
+| UE10 | **Part, PASS.** Both refused in the tool's own words and nothing kept: 600 mm, its outcome line NOT ANSWERED; the run, named run 1, as needing at least two points | the banner; the gap report; one of 2025 to 2027 |
+| UE14 | **Part, PASS**, ducts. Two alike unconnected: one extra and no *LOOK AT THESE EXTRAS FIRST*. With connected ends: it is said, and the end is named | pipes, flex, cable tray, conduit, fabrication parts; a tag, insulation |
+| UE15 | **PASS.** The same point twice, and a second point 3000 mm above the first: *NOTHING WAS MIRRORED*, nothing changed. Two different points mirrored | - |
+| UE16 | **Part, PASS.** A form, symbolic lines and a filled region with the last corner 0.5 mm off: one shape, and the 0.5 mm said. With the first corner itself nothing is said | detail lines; `CREATE_OPENING`; the profile that must be refused |
+| UE17 | **Part, PASS.** Changed 0, the room is in `topBelowFloor`, and Revit counted no change to it | the room's limits read back afterwards |
+| UE18 | **Part.** *attach all walls to the roof*: nothing was sent to Revit. The attach tool is not offered on 2024 | one wall selected; both on a release that has the tool |
+| UE19 | **Not run as written** (it asks Revit 2020 to 2023). On 2024, with a copy of the same name in front: views said the chat's model is not the one in front; sheets and levels answered (the two files hold the same, so they do not show which answered); Select by Category refused, nothing selected | 2020 to 2023, two projects with different sheets, the other lists |
+| UE20 | **PASS.** With another `Panel.rfa` in front, the chat's own answered: the forms report, the views and the parameter list each say it is not the one in front. With the chat's own closed, views, parameters, the forms report and a new form were each refused, *No open model saved at* | - |
+| UE29 | **Part.** Two tools run again gave the same answers and added 0 compiled scripts, and no line says Heron keeps compiled tools whole. **What a new tool adds as its job ends is not far below:** 177 to 305 MB for each of the first seven. Revit gives it back: about 1.6 GB before the first, 2,874 MB after seven, 3,061 MB with 50 held. On 2026-12-26, with the older add-in, Revit held 13,183 MB with about 44 | 2020, or one of 2025 to 2027; that a tool that does not compile still says so |
+| UE30 | **PASS.** Both answered, and the second run's line says 0 compiled scripts added | - |
+| UE32 | **Part, PASS.** A solid reads By Category before it is given a material; then one reads the material it was given, one names the parameter it is linked to, and the void says nothing of a material | change the current type's material afterwards |
+| UE33 | **Part, PASS.** Select by Category with the other model in front: refused, nothing selected | the Companion's load and colour; the banner |
+| UE34 | **Part, PASS.** With the copy in front sheets answered; the two files hold the same sheets, so which file answered is not shown. With the first closed, the copy answered, and a duct run, a selection, an isolate and a move were each refused | sheets that differ between the two files |
+| UE36 | **Part, PASS.** Both jobs said `WOULD RUN`; no fragment was run | the set-up step in the command it shows was not read |
+| UE37 | **Part, PASS.** With the second in front each of the three was refused, nothing done, and said to bring the other forward; with the first in front all three worked | the second model's view and undo list |
+| UE38 | **Part, PASS.** With the second in front: *NOTHING was moved, and there is nothing to approve*. With the first in front the preview counted and the yes moved them. The move was asked for the whole model | the same with something selected in the second |
+| UE39 | **Part, PASS**, the second half: two saved projects, a preview in one, the other brought forward, then the yes: refused, naming the project that was previewed | the first half, on 2020 to 2023, two never saved |
+| UE41 | **Part, PASS.** `--help` printed the help; the misspelled option printed it and ended with exit 2, nothing run | the bridge round trip and the `bridges` folder |
+| UE42 | **Part, PASS**, the owner pressing. With the other file in front, **Select** on a change made in the first: *Nothing was selected*, with *Bring the other ... to the front*. With the first in front it selected the change's elements, one wall and one of no category; **Zoom** found no open view that shows them, said so in long words and changed nothing ([row 5b-2401](../fragment-issues/row-5b-2401.md)) | Zoom where the wall can be seen; Zoom with the other in front; the second's selection as it was; the first closed; a project never saved |
+| UE45 | **Part, PASS.** The one behind closed; asked which Revits are open, the chat still named the one in front. That reply was not kept in the run's log: this is the note made while it ran | the banner; closing the last one |
 
 Nothing here signs or promotes anything.

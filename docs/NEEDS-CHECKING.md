@@ -2067,11 +2067,11 @@ Step 6 is finished, and not before. At that point:
 
 **Its own file:** [`needs-checking/group-ua.md`](needs-checking/group-ua.md)
 
-## Group UB - a dry run that deletes views, types or families leaves them in the model (D-252) - PARTLY RUN ON REVIT 2024 (2026-12-26)
+## Group UB - a dry run that deletes views, types or families leaves them in the model (D-252) - PARTLY RUN ON REVIT 2024 (2026-12-26 and 2026-12-27)
 
 **Its own file:** [`needs-checking/group-ub.md`](needs-checking/group-ub.md)
 
-## Group UC - everything the 2026-12-26 round changed that a real Revit must show, most dangerous first - PARTLY RUN ON REVIT 2024 (2026-12-26)
+## Group UC - everything the 2026-12-26 round changed that a real Revit must show, most dangerous first - PARTLY RUN ON REVIT 2024 (2026-12-26 and 2026-12-27)
 
 **Its own file:** [`needs-checking/group-uc.md`](needs-checking/group-uc.md)
 
@@ -2079,6 +2079,6 @@ Step 6 is finished, and not before. At that point:
 
 **Its own file:** [`needs-checking/group-ud.md`](needs-checking/group-ud.md)
 
-## Group UE - what the last repairs of 2026-12-26 changed in Heron's replies, windows and tools - BUILT, NOT RUN IN REVIT (2026-12-26)
+## Group UE - what the last repairs of 2026-12-26 changed in Heron's replies, windows and tools - PARTLY RUN ON REVIT 2024 (2026-12-27)
 
 **Its own file:** [`needs-checking/group-ue.md`](needs-checking/group-ue.md)

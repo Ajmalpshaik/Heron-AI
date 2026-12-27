@@ -6,7 +6,7 @@
 > reads it back into the register for every tool that reads the register, so a row here is seen
 > exactly as it was seen there.
 
-## Group UB - a dry run that deletes views, types or families leaves them in the model (D-252) - PARTLY RUN ON REVIT 2024 (2026-12-26)
+## Group UB - a dry run that deletes views, types or families leaves them in the model (D-252) - PARTLY RUN ON REVIT 2024 (2026-12-26 and 2026-12-27)
 
 **Tracked as GitHub issue [#2201](https://github.com/Ajmalpshaik/Heron-AI/issues/2201) since 2026-12-26** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
@@ -54,5 +54,15 @@ Changes, Admin and Publish on, both *Ask* switches off, the add-in built from ma
 | UB11 | **PASS.** A mirror of joined walls that Revit refused, as a dry run and sent to keep with both *Ask* switches off: the same reply both times, with Revit's words, *Element is reversed*, and the wall; all there | the workshared model |
 
 UB4, UB5, UB8 and UB10 were not run. **UB4 and UB5 need a person at the box.**
+
+### Run on Revit 2024, 2026-12-27
+
+A scratch copy of one small project, **not workshared**; Changes on, *Ask to Delete* on, *Ask to Keep* off, the add-in 0.5.0
+built from main `9c8ab8b09`. The delete was sent through the Heron server's own functions, and the owner pressed the box's
+buttons himself.
+
+| ID | Result | Left |
+|---|---|---|
+| UB4 | **Part, PASS**, on a wall and a floor plan view, not the UB2 delete. *Do not delete*: nothing gone, both read again. *Delete*: both gone with what went with them, and kept; the box said Ctrl+Z may not put them back, and the reply says Heron cannot take it back itself. The box showed 13 elements and the reply counts 14 deleted: the fourteenth is an id that was not in the model before, which the reply says Heron cannot name ([row 5b-2354](../fragment-issues/row-5b-2354.md)). No `FLUSH-ed` line either time | the UB2 delete, with its sheet, schedule, section and templates; a workshared model |
 
 Nothing here signs or promotes anything.
