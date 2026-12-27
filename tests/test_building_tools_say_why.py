@@ -92,7 +92,7 @@ RULES = {
                      ["+ (wrong.Count > 0 ?"], []),
     "edit-curtain-grid-segments": (2, ["if (!already(existingHit))", "if (!already(skippedHit))",
                                        "!curtainWalls.Any(w => w.Id == asWall.Id)"], [], []),
-    "create-from-room-boundaries": (4, ["if (!seen.Add(room.Id)) continue;"], [], []),
+    "create-from-room-boundaries": (5, ["if (!seen.Add(room.Id)) continue;"], [], []),
     "place-path-reinforcement": (2, ["faceParameter.Set(wasFace)", "IT COULD NOT BE REMOVED"], [], []),
     "snap-to-grid": (2, ["problem = string.Format("], [], ["problem"]),
     "change-element-type": (4, ["replacedBy = element.ChangeTypeId(wantedTypeId)",
@@ -103,7 +103,7 @@ RULES = {
                               "(shownElevationOf(columnBase.AsElementId())",
                               "(shownElevationOf(columnTop.AsElementId())"],
                           ["newLevel.Elevation", "oldLevel.Elevation", "newTop.Elevation"], ["refusedWhy"]),
-    "place-hosted-family": (6, ["the wall there is CURVED"], [], []),
+    "place-hosted-family": (7, ["the wall there is CURVED"], [], []),
     "flip-elements": (5, ["nothingAsked", "NOTHING WAS CHANGED"], [], ["problem"]),
     "mirror-elements": (3, ["notMirrored.Add(", "notChecked.Add(",
                             # row 5b-2375: said beside `degenerate`, which stays.

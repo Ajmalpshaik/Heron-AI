@@ -15,7 +15,7 @@ risk: MODIFY
 
 # VERSION 2 (2026-12-26) - A line that took no family says why, by its number;
 # version 1 gave the count alone (row 5b-2341). What is placed is unchanged.
-# VERSION 3 (2026-12-27, row 5b-2468) - a family that is line-based and not
+# VERSION 3 (2026-12-27, row 5b-2483) - a family that is line-based and not
 # structural goes along the line on the level, and a line-based detail item in
 # the view named (`view`, new); structuralType is asked only for framing. A type
 # of another kind is refused before anything is changed, and a call that places

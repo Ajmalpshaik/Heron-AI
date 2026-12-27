@@ -13,7 +13,7 @@ positive:
       enum is not reaching Revit and the whole fragment is pointless
 
   - given: >
-      VERSION 3 - a line-based family that is not structural, one line on Level 2,
+      VERSION 3 (row 5b-2483) - a line-based family that is not structural, one line on Level 2,
       level Level 2, structuralType left out
     expect: >
       placed 1 "along its line on 'Level 2'", its ends read back within 1 mm, and

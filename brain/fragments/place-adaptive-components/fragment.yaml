@@ -13,7 +13,7 @@ capability: PLACE_ADAPTIVE_COMPONENTS
 # half-way - made, then a point it would not take - is rolled back alone. It
 # used to stay in the model, in no count and with no id. The line names the
 # group and gives Revit's own reason.
-# Version 3 (2026-12-27, row 5b-2469) changed impl/: a call that places nothing
+# Version 3 (2026-12-27, row 5b-2484) changed impl/: a call that places nothing
 # changes nothing and says so in `refused` - the point count is read off the
 # family, with no trial instance, and the type is activated only when a group is
 # left to place. A group whose points are all in one place is left out by name;
@@ -97,7 +97,7 @@ proof-held: >
   C#: an instance Revit refuses half-way is rolled back alone. Version 3 moved it
   again: nothing is changed when nothing is placed, and a group of no size is
   left out. It is DRAFT until version 1's cases and the ones marked NOT RUN in
-  tests/cases.yaml are run in Revit on version 3 (rows 5b-2341 and 5b-2469, D-30).
+  tests/cases.yaml are run in Revit on version 3 (rows 5b-2341 and 5b-2484, D-30).
 
 proof:
   date: '2026-11-02'

@@ -3,7 +3,7 @@
 // `bandUsed`, `shapeInferred`, `unsized`, `outsideBands`, `areaDifference`,
 // `areaChecked`, `flexDuct`, `totalKg` and `findings` behind.
 //
-// VERSION 3 (2026-12-27, row 5b-2470): each weight is rounded to the gram, the
+// VERSION 3 (2026-12-27, row 5b-2485): each weight is rounded to the gram, the
 // total is given, and one line says both in kg with what has no weight. The
 // total adds the weights as calculated, so the rounding does not add up in it.
 //

@@ -27,7 +27,7 @@ negative:
       version 1 it held two. If Revit takes the far point after all, another
       point it refuses has to be found first - this case then proves nothing
 
-  # VERSION 3 (row 5b-2469). NONE RUN.
+  # VERSION 3 (row 5b-2484). NONE RUN.
   - given: 'a three-point adaptive family no instance of which is placed yet, pointsMm "0,0,0; 3000,0,0"'
     expect: >
       outcome REFUSED with 0 modified - `refused` says group 1 of 1 has 2 points

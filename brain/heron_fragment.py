@@ -303,7 +303,7 @@ UNITS = {
     "m3":          ("m\u00b3", None),
     "degrees":     ("\u00b0", None),
     # Revit holds no weight of its own a card hands on: what says kg here is
-    # worked out in kg by the card (REPORT_DUCT_WEIGHT, row 5b-2470).
+    # worked out in kg by the card (REPORT_DUCT_WEIGHT, row 5b-2485).
     "kg":          ("kg", None),
 }
 

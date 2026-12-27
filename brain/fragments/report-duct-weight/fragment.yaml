@@ -13,7 +13,7 @@ version: 3
 source: OFFICIAL
 risk: READ
 
-# VERSION 3 (2026-12-27, row 5b-2470) - KILOGRAMS, SAID. `weights` printed
+# VERSION 3 (2026-12-27, row 5b-2485) - KILOGRAMS, SAID. `weights` printed
 # "24.4919999999999" with no unit; each is now rounded to the gram and shown in
 # kg, `totalKg` is the sum, and `findings` says it in one line with how many
 # ducts have no weight. NOT RUN in Revit.

@@ -55,7 +55,7 @@ semantic-identity: "place one fabric sheet in this slab or wall at this point - 
 kind: action
 domain: revit.elements
 capability: PLACE_FABRIC_SHEET
-# VERSION 2 (2026-12-27, row 5b-2467). A sheet the host's edge cuts is placed
+# VERSION 2 (2026-12-27, row 5b-2482). A sheet the host's edge cuts is placed
 # where it was asked - version 1 took the middle of what was left for its centre
 # and moved it - and is said to be cut, with the size left, which alone is no
 # read-back fault. What is refused is rolled back whole, so nothing is changed,

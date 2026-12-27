@@ -11,7 +11,7 @@
 // same call with a different enum, and Revit's analytical model, its schedules
 // and the load take-off all follow it.
 //
-// VERSION 3 (2026-12-27, row 5b-2468). HOW THE FAMILY IS PLACED DECIDES:
+// VERSION 3 (2026-12-27, row 5b-2483). HOW THE FAMILY IS PLACED DECIDES:
 //   * structural framing (CurveDrivenStructural) - as before, along each line as
 //     beam, brace or column, whichever is asked. Left out: it is asked for.
 //   * a line-based family (CurveBased) - along each line, on the level. It lies

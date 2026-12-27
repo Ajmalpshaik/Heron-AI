@@ -30,7 +30,7 @@
 // millimetre off the point the sheet is placed again by the difference, then
 // measured again. Millimetres become feet by / 304.8 (D-20).
 //
-// VERSION 2 (2026-12-27, row 5b-2467):
+// VERSION 2 (2026-12-27, row 5b-2482):
 //   * A SHEET THE EDGE OF THE HOST CUTS IS PLACED WHERE IT WAS ASKED. The wires
 //     are cut there too, so their middle is not the sheet's: version 1 moved the
 //     sheet by half of what was left of it, and a 6096 mm sheet centred on a

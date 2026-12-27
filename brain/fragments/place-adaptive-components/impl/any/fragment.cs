@@ -29,7 +29,7 @@
 // family's own default points, in no count and with no id. It is rolled back
 // alone now, the others stand, and the line says which group it was.
 //
-// VERSION 3 (2026-12-27, row 5b-2469) - A CALL THAT PLACES NOTHING CHANGES
+// VERSION 3 (2026-12-27, row 5b-2484) - A CALL THAT PLACES NOTHING CHANGES
 // NOTHING, AND SAYS NO.
 //   * The number of placement points is read off the FAMILY. Versions 1 and 2
 //     activated the type and made a trial instance to count them, so a call
