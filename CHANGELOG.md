@@ -21,6 +21,18 @@ DRAFT again until it is proved again; it still runs in a chat, saying DRAFT
 ([D-249](docs/decisions/D-249.md)). What was found and not repaired is in rows 5b-2328 to 5b-2352, each with
 its issue.
 
+### Repairs after a run on Revit 2024, 27 December 2026 (the repairs are not run in Revit)
+
+The checks owed are [Group UK](docs/needs-checking/group-uk.md).
+
+- **A spare or space in a panel schedule can be taken out and moved again** (`EDIT_PANEL_SCHEDULE`): Revit locks each one it
+  assigns, so it is unlocked first, and a moved one is locked again. New: *lock* and *unlock* for the slots named, Revit 2023
+  and later (#2362).
+- A panel with a schedule and no Panel Name is counted in the reply, with its id (#2363).
+- **A leader word the tag tool does not know is refused** (`TAG_ELEMENTS_IN_VIEW`), and *yes* now draws a straight leader; before,
+  both were read as no leader (#2364).
+- An energy or mechanical setting that is already so is answered *NOTHING CHANGED*, not *KEPT* (#2365).
+
 ### New view tools and options, 27 December 2026 (not run in Revit)
 
 Each is DRAFT and says so when it runs. The checks owed are [Group UG](docs/needs-checking/group-ug.md).
