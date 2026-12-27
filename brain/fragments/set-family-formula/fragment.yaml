@@ -71,7 +71,8 @@ capability: SET_FAMILY_FORMULA
 # parameter runs as version 6 did, word for word.
 # RUN ONCE on Revit 2024 the same day (NEEDS-CHECKING Group UH), which found that a
 # formula set before the one it uses kept the old value: every formula that uses one set
-# here is now set again and read twice. That repair is COMPILED, NOT RUN IN ANY REVIT.
+# here is now set again and read twice. That repair ran once on Revit
+# 2024 the same day (UH18), as asked; not proved.
 version: 7
 source: OFFICIAL
 risk: MODIFY

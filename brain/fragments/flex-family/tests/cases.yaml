@@ -101,7 +101,7 @@ positive:
       Undo list one entry a call
 
 negative:
-  # VERSION 8 (2026-12-27, row 5b-2414). NOT RUN IN REVIT.
+  # VERSION 8 (2026-12-27, row 5b-2414). Run once on Revit 2024 (UH26), refused as asked.
   - given: a parameter with a formula, "Half = Width / 2"; trials "Half=80"
     expect: refused quoting the formula, to flex what it reads; nothing tried
 

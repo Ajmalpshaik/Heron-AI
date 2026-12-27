@@ -168,7 +168,8 @@ positive:
 
   # VERSION 9 (2026-12-21, rows 5b-2284, 5b-2238, 5b-2278) - RUN on Revit 2024 on
   # 2026-12-27 and FAILED: refused with "set the parameter to one of those first". The
-  # reading of the formula is repaired (row 5b-2414), NOT RUN.
+  # reading of the formula is repaired (row 5b-2414) and both cases below ran there once
+  # the same day, as asked, but for the flex.
   - given: >
       the family of the case below with "Rim Radius" holding "Cap Radius + 10 mm" and "Lip
       Radius" holding "Rim Radius + 10 mm", and a second type with Nominal Diameter 200

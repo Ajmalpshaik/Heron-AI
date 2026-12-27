@@ -31,7 +31,8 @@ risk: MODIFY
 # Extrusion, by hand.
 #
 # COMPILED FOR 2020 TO 2027. RUN ONCE on Revit 2024 on 2026-12-27 (NEEDS-CHECKING Group
-# UH), not proved. What that run and the review after it found is repaired and NOT RUN:
+# UH), not proved. What that run and the review after it found is repaired, and ran there
+# once the same day (UH15, UH21, UH23), but for a label on a revolve, which is NOT RUN:
 #   ONE END THAT PASSES THE OTHER is refused unless both are typed. A blend lay at Z 0
 #     to 300 and read First End 0, Second End -300; Second End 457.2 put it at Z 300 to
 #     757.2 and nothing said so.

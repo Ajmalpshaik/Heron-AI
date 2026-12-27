@@ -68,7 +68,7 @@ repaired, and the repairs have not run. What was seen and what is still owed is 
 - **Report Family Forms** and **Flex Family** give the finished size once the voids have cut, in one type or in every type (#2216).
 - **A family parameter with a formula** is now known as one when Revit itself denies it: **Set Family Type Values** and **Flex Family**
   refuse it by name, **Label Family Dimension** says the formula is why, **Label Family Radius** labels it and puts the formula
-  back, and **Report Family Type Catalog** leaves it out. Not run in Revit since the repair.
+  back, and **Report Family Type Catalog** leaves it out. Run once in Revit 2024, not proved.
 - **Set Family Connector Roles** takes a setting for each connector, so In on one and Out on the other is one call (#1995).
 - **Label Family Radius** labels a blend's base and top circles (#1995).
 - **Lock Form Sketch to Planes** holds the two end shapes of a swept blend (#1995).

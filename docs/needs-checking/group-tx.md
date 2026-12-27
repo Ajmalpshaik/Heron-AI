@@ -37,13 +37,13 @@
 
 ### Run on Revit 2024, 2026-12-27
 
-A scratch Mechanical Equipment family, on main `dba1e2284`.
+A scratch Mechanical Equipment family, on main `dba1e2284`. TX2 and TX3 again after their repair, on the branch of PR #2344 at `9d1516a10`: `LABEL_FAMILY_RADIUS` version 10 and `LABEL_FAMILY_DIMENSION` version 7.
 
 | ID | Result | Left |
 |---|---|---|
 | TX1 | **Part, PASS.** `ADD_FAMILY_CONNECTOR`, `SET_FAMILY_FORM_VISIBILITY` and `SET_FAMILY_FORM_SUBCATEGORY` take the number. 999999999 refused by those three, `LOCK_FORM_TO_PLANES` and `LABEL_FAMILY_RADIUS`, and no new subcategory was made | the other cards; the last two with a number that exists; Revit 2020 |
-| TX2 | **FAIL.** A circle drawn 80 and a formula giving 50: refused, *set the parameter to one of those first*, and the formula never set aside. The plate with circles of 40 and 60 was refused, which is right. Repaired in [row 5b-2414](../fragment-issues/row-5b-2414.md), not run | the whole row again |
-| TX3 | **FAIL.** Planes 300 apart and a formula giving 400: it said to set the parameter to 300 first, which Revit does not allow. Repaired in the same row, not run | the whole row again |
+| TX2 | **PASS** after a repair: labelled, the formula back, the parameter reads 50 and the form is 100 across; the plate refused with the way to do it. **It FAILED first.** A circle drawn 80 and a formula giving 50: refused, *set the parameter to one of those first*, and the formula never set aside. The plate with circles of 40 and 60 was refused, which is right. Repaired in [row 5b-2414](../fragment-issues/row-5b-2414.md) | - |
+| TX3 | **Part, PASS** after a repair: refused, saying that no value can be typed into a parameter with a formula, and the two ways on. **It FAILED first.** Planes 300 apart and a formula giving 400: it said to set the parameter to 300 first, which Revit does not allow. Repaired in the same row | the positive: a parameter with no formula, labelled |
 | TX4 | **PASS.** Made on the box's face, and the reply says that the edge is no circle; on a round face nothing more | - |
 | TX5 | **Part, PASS.** `CREATE_FAMILY_FORMS` and `DRAW_FAMILY_SYMBOLIC_LINES`: 1 mm drawn, 0.1 mm refused with the arc's points named | `CREATE_OPENING`, `DRAW_FAMILY_DETAIL_LINES` |
 | TX6 | **Part.** A solid set to Fine, and no sentence about a tick | the symbolic line; the door |

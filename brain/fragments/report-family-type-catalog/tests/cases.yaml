@@ -13,7 +13,7 @@ positive:
   - given: the same family with a formula "Depth = Width / 2"
     expect: >
       Depth named in leftOut as formula-driven, and not a column. VERSION 4 (row
-      5b-2414) asks the formula itself, as Revit 2024 denied it had one. NOT RUN
+      5b-2414) asks the formula itself, as Revit 2024 denied it had one; run there once (UH26)
 
   # VERSION 2 (row 5b-304) - a family never saved is named by its Title.
   - given: >

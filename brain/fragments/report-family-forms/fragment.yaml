@@ -87,9 +87,9 @@ capability: REPORT_FAMILY_FORMS
 # cut says its own. The opening line keeps its words and adds "as drawn, before any
 # cut" where that matters. Every type in turn needs the family changed and put
 # back: FLEX_FAMILY, trials "types". Run once on Revit 2024 the same day (Group UH, UH4),
-# not proved; what it leaves out as hidden was added after that and is NOT RUN.
+# not proved. What it leaves out as hidden was added after that and partly run (UH20).
 # `which` also takes the element number Select by ID shows, as the other family tools do
-# (Group TX); a number no element here has is refused. NOT RUN IN REVIT.
+# (Group TX); a number no element here has is refused. Both ran once on Revit 2024.
 version: 10
 source: OFFICIAL
 risk: READ

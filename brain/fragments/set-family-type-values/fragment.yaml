@@ -66,7 +66,8 @@ capability: SET_FAMILY_TYPE_VALUES
 # length that has a formula, so the refusal never came: the value was tried and the
 # call rolled back with "XF reads 400 mm". The formula itself is read now. The way
 # that writes a text into every type at once looks for a formula left behind the same
-# way. What is written is unchanged. NOT RUN IN REVIT.
+# way. What is written is unchanged. Run once on Revit 2024 the same day (Group UH, UH26):
+# refused by name, and one text into both of two types. Not proved.
 version: 9
 source: OFFICIAL
 risk: MODIFY
@@ -261,9 +262,10 @@ contract:
 # every type, a rename refused, one type as before - are Group NG's table.
 proof-held: >
   the proof below is version 8's and is kept as the record. Version 9 asks the
-  formula itself whether a parameter has one, so its C# moved. It is DRAFT until a
-  parameter with a formula is refused by name, and one text is written into every
-  type, in Revit - row 5b-2414 (D-30).
+  formula itself whether a parameter has one, so its C# moved. A parameter with
+  a formula refused by name, and one text written into every type, ran once on Revit
+  2024 (Group UH, UH26); it is DRAFT until they are proved and signed - row 5b-2414
+  (D-30).
 
 proof:
   date: '2026-12-02'

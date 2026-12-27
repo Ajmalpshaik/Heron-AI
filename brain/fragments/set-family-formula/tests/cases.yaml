@@ -69,7 +69,8 @@ positive:
       formulaSet 2 - the first is a loop until the second is in, so the second, which
       it uses, is set before it
 
-  # From the first run, Revit 2024 (Group UH, UH1), where LC kept 20. The repair is NOT RUN.
+  # From the first run, Revit 2024 (Group UH, UH1), where LC kept 20. The repair
+  # ran there the same day (UH18): the list, both types and an inch list, as asked.
   - given: >
       lengths LA 100, LB, LC and LD 10, and LE holding "LD + 1 mm"; no parameterName,
       formula "LB = LA / 2; LC = LD * 2; LD = LA / 4"

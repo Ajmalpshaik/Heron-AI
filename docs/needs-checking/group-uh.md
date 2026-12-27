@@ -13,7 +13,7 @@
 
 **Why:** two new family tools and eight wider ones, written with no Revit. The code compiles on every release, and
 `tests/test_family_tools_widened.py` runs the parts that need no Revit. **What ran in Revit since is in the results below, and what
-that run found is repaired: UH18 to UH27 and the new UH15 ask for the repairs, and none of those has run. Nothing here is a proof.**
+that run found is repaired: UH18 to UH27 and the new UH15 ask for the repairs, and what ran of them is there too. Nothing here is a proof.**
 
 **Where:** **a new scratch family only, never a real one**, from the metric Generic Model template, and one scratch project. Revit 2024
 first; UH17 needs Revit 2020.
@@ -61,11 +61,11 @@ first; UH17 needs Revit 2020.
 
 ### Run on Revit 2024, 2026-12-27
 
-A new scratch family, on the branch's own code at `9e908fb14`, **before the repairs that UH15 and UH18 to UH27 ask for**.
+First a new scratch family, on the branch's own code at `9e908fb14`, **before the repairs that UH15 and UH18 to UH27 ask for**.
 
 | ID | Result | Left |
 |---|---|---|
-| UH1 | **Part.** Three in one call; an unknown name and `LA * LA` each refused the whole list and were named. **FAIL on one value:** in `LB = LA / 2; LC = LD * 2; LD = LA / 4` the reply gave LC 20 and a read afterwards still gave 20 beside LD 25; it became 50 only after the next write to the family. Repaired, not run: UH18 | UH18 |
+| UH1 | **Part.** Three in one call; an unknown name and `LA * LA` each refused the whole list and were named. **FAIL on one value:** in `LB = LA / 2; LC = LD * 2; LD = LA / 4` the reply gave LC 20 and a read afterwards still gave 20 beside LD 25; it became 50 only after the next write to the family. Repaired, and right in UH18 | - |
 | UH2 | **Part, PASS.** One formula set; `LA * LA` refused | a formula that gives a thickness a negative value |
 | UH3 | **Not shown.** A void that leaves a skin of 0.05 mm was taken by Revit and cut, so nothing was refused | the refusal, with a void Revit does leave out |
 | UH4 | **Part, PASS.** 200 deep, the void takes 30: finished 170, and 200 as drawn beside it. `trials=types` with one type; `types: Nowhere` refused | a family with two types |
@@ -76,11 +76,25 @@ A new scratch family, on the branch's own code at `9e908fb14`, **before the repa
 | UH9 | **Part, PASS.** Two centres locked; `profiles` after a sweep refused | whether they drift without the locks |
 | UH10 | **PASS.** Only the path is locked | - |
 | UH11 | **PASS.** 99.9, then 150 to 250, and 0.5 mm taken; the void's cut kept; three connectors named as moved with it | - |
-| UH12 | **Part.** 457.2 mm and 180 degrees. **One blend of four went the wrong way:** it read Second End -300 and lay at Z 0 to 300; with Second End 457.2 it lay at Z 300 to 757.2, and nothing said so. It was the first form after the family got its first type, and `CREATE_FAMILY_FORMS` had said *base first* for it and *top first* for the other three. Three new blends did not do it again. Repaired, not run: UH23 | UH23 |
+| UH12 | **Part.** 457.2 mm and 180 degrees. **One blend of four went the wrong way:** it read Second End -300 and lay at Z 0 to 300; with Second End 457.2 it lay at Z 300 to 757.2, and nothing said so. It was the first form after the family got its first type, and `CREATE_FAMILY_FORMS` had said *base first* for it and *top first* for the other three. Three new blends did not do it again. Repaired, and right in UH23 | - |
 | UH13 | **Part, PASS.** An end locked to a plane and one linked to a parameter, both refused | a labelled dimension on the end face |
 | UH14 | **Part, PASS.** A sweep, `+50`, a start equal to the end, and an extrusion and a sweep together: each refused, nothing changed | a form in a group; `0.15` on a form 100 deep |
-| UH15 | **As the row then asked, which it was:** Revit says *Constraints are not satisfied* and the whole call is rolled back. Now refused before that, not run | the refusal that names the lock |
+| UH15 | **As the row then asked, which it was:** Revit says *Constraints are not satisfied* and the whole call is rolled back. Now refused before that: below | - |
 
-UH16 and UH17 were not run, nor anything from UH18 on.
+Then the repairs, at `9d1516a10`, and UH21 and UH27 again at `f1f2c21a1`, in a scratch Mechanical Equipment family:
+
+| ID | Result | Left |
+|---|---|---|
+| UH15 | **PASS.** A revolve of 90 degrees locked to *Center (Front/Back)*: `end=180` refused, naming the lock and the plane | - |
+| UH18 | **Part, PASS.** 50, 50, 25, and the one that was there worked out again to 26; the second type 100, 100, 50, 51; both of the inch list 457.2 | one formula alone, on a parameter another formula uses |
+| UH19 | **Not shown.** Two solids 900 mm apart with one void were joined by Revit, so nothing was refused | solids Revit does refuse, with one void and with three |
+| UH20 | **Part, PASS.** A solid with Fine unticked left out and counted; a cut whose only solid is so, too | Visible off; a nested family; a cut with only some of its solids hidden |
+| UH21 | **PASS** after a repair. A solid 0 to 100 cut by a void from 90 to 110: `end=by 5` told 3900000 -> 4050000 mm³; `end=by -25`, which leaves the void above it, told 4050000 -> 3200000 mm³ with the word on the void; *same* is not said. On a solid joined to nothing, no volume. **It FAILED first**, at `9d1516a10`: no word on the volume at all, as no join was found | - |
+| UH23 | **PASS.** A blend at Z 0 to 300: `end=-300` alone refused, with where it lies and what to type; with `start=0` it went to Z -300 to 0. From there `end=457.2` alone refused, and with `start=0` it went to 0 to 457.2 | - |
+| UH24 | **PASS.** Four round blends in a row, the first labelled at base and top: Z 0 to 300 before, after, and with both values changed | - |
+| UH26 | **PASS**, with two types, not three. Both refused with `XD * 4` quoted, nothing tried; the catalog left out ten parameters with a formula by name; the text is in both types, and none was made current | - |
+| UH27 | **PASS**, twice. `Rim` 60 and `Lip` 70, with their formulas, in both types | - |
+
+UH16, UH17, UH22 and UH25 were not run. `REPORT_FAMILY_FORMS` took an element number at `f1f2c21a1`, and refused 999999999.
 
 Nothing here signs or promotes anything.

@@ -93,8 +93,8 @@ capability: LABEL_FAMILY_DIMENSION
 #
 # VERSION 7 (2026-12-27, row 5b-2414), still DRAFT. Nothing of version 6 had ever run:
 # Revit 2024 answered IsDeterminedByFormula false for a length that has a formula, so
-# the modeller was still told to type the value. The formula itself is read now. NOT
-# RUN IN REVIT.
+# the modeller was still told to type the value. The formula itself is read now. Run
+# once on Revit 2024 the same day (TX3), refused as asked; not proved.
 version: 7
 source: OFFICIAL
 risk: MODIFY

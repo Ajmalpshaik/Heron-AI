@@ -258,7 +258,7 @@ negative:
     expect: refused - ids and words are not mixed in one call - nothing read, formCount 0
 
   - given: which = the solid's element number as Select by ID shows it, digits only (VERSION 10; versions 3 to 9 refused it)
-    expect: that solid read and handed on, as by its long id. NOT RUN IN REVIT
+    expect: that solid read and handed on, as by its long id. Run once on Revit 2024, 2026-12-27
 
   # VERSION 4 (2026-11-01), from SELECT_FAMILY_FORMS.
   - given: >

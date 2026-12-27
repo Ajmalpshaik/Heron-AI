@@ -16,7 +16,8 @@ risk: READ
 # VERSION 4 (2026-12-27, row 5b-2414), still DRAFT - A PARAMETER WITH A FORMULA IS LEFT
 # OUT, as the card says. Revit 2024 answered IsDeterminedByFormula false for a length
 # that has one, so it could stand as a column of the catalog, which Revit cannot load a
-# value into. The formula itself is read now. NOT RUN IN REVIT.
+# value into. The formula itself is read now. Run once on Revit 2024 the same
+# day (Group UH, UH26): ten left out by name. Not proved.
 
 # VERSION 3 (2026-12-26) - A FINDING SHOWED THE NUMBER OF ONE OF HERON'S OWN
 # CHECKS. It now says in words that how Revit reads a Yes/No or a whole number
