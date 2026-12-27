@@ -54,8 +54,8 @@ positive:
       size reads its parameter ("N of N driven sizes read their parameters")
       with no NOT HELD, and the family back as it was
 
-  # VERSION 10, added 2026-12-28 - row 5b-2533. NOT RUN - NEEDS-CHECKING Group UT,
-  # UT11. FAILS on version 9, which ended "NOT EVERYTHING HELD" with no trial marked.
+  # VERSION 10, added 2026-12-28 - row 5b-2533. RAN on Revit 2024 that day, PASS -
+  # NEEDS-CHECKING Group UT, UT11. FAILS on version 9, which ended "NOT EVERYTHING HELD" with no trial marked.
   - given: >
       a family with a revolve whose End Angle is linked to the parameter Swing, and
       no labelled dimension; trials "Swing=100"

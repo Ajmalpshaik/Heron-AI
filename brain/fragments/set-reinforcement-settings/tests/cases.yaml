@@ -51,7 +51,7 @@ negative:
       CHANGED"; the setting reads as before
 
   - given: >
-      VERSION 2 (row 5b-2530, NOT RUN): REBAR, settings "rebar presentation in
+      VERSION 2 (row 5b-2530; RAN on Revit 2024, 2026-12-28, PASS): REBAR, settings "rebar presentation in
       view=first and last; include hooks in rebar shape definition=<the opposite
       of MF1's value>" - the first Revit takes, the second it refuses. KEPT, not
       rolled back. Fails on version 1

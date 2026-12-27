@@ -18,7 +18,8 @@ risk: MODIFY
 # followed its parameter, no trial was marked, and the last line still said "NOT
 # EVERYTHING HELD - see the trials marked NOT HELD". Now it says that no size could be
 # compared, that the solids moved, and that the modeller compares the sizes. `allHeld`
-# stays false: nothing was compared. NOT RUN IN REVIT.
+# stays false: nothing was compared. Run on Revit 2024 that day (Group UT, UT11), not
+# proved.
 
 # VERSION 9 (2026-12-27, row 5b-2462), still DRAFT - A SOLID THAT IS GONE IS SAID.
 # An extrusion tried with its start and end at one height has no body. Revit gives it

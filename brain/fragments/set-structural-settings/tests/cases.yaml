@@ -54,9 +54,11 @@ negative:
       outcome NOTHING CHANGED - it read KEPT until 2026-12-27 (row 5b-2510)
 
   - given: >
-      VERSION 2 (row 5b-2530, NOT RUN): settings "beam/truss cutback=50; column
-      cutback=99999999" - the first Revit takes, the second it refuses. KEPT,
-      not rolled back. Fails on version 1
+      VERSION 2 (row 5b-2530): settings "beam/truss cutback=50" and a second one
+      that Revit refuses. NOT CAUSED on Revit 2024, 2026-12-28: it took a column
+      cutback of 99999999 and of -5, a parallel line offset of 99999999, a symbol
+      spacing of -10 and of 0, and a brace cutback of 1e30. KEPT, not rolled
+      back. Fails on version 1
     expect: >
       the outcome line reads REFUSED, never KEPT; changed 0; refused gives Revit's
       own reason and "the 1 setting(s) already written were put back"; the

@@ -1227,7 +1227,7 @@ Other ways to ask: *"change the project units for air flow to cfm"* · *"set the
 
 ### Set reinforcement settings
 
-**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 1's and is kept as the record. Version 2 rolls a refused call back instead of writing the old values again, so its C# moved. It is DRAFT until a kept change and a call Revit refuses half way are run in Revit - FRAGMENT-ISSUES row 5b-2530, issue #2453 (D-30).
+**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 1's and is kept as the record. Version 2 rolls a refused call back instead of writing the old values again, so its C# moved. A kept change and a call Revit refused half way ran on Revit 2024, 2026-12-28. It is DRAFT until version 2 is proved - FRAGMENT-ISSUES row 5b-2530, issue #2453 (D-30).
 
 **What it does:** change Structure > Reinforcement Settings for the whole model - hooks and end treatments in the rebar shape definition, host structural rebar, rebar presentation, and rebar and fabric length rounding.
 
@@ -1256,7 +1256,7 @@ Other ways to ask: *"set the rebar rounding to 5 mm"* · *"include hooks in reba
 
 ### Set structural settings
 
-**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 1's and is kept as the record. Version 2 rolls a refused call back instead of writing the old values again, so its C# moved. It is DRAFT until a kept change and a call Revit refuses half way are run in Revit - FRAGMENT-ISSUES row 5b-2530, issue #2453 (D-30).
+**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 1's and is kept as the record. Version 2 rolls a refused call back instead of writing the old values again, so its C# moved. A kept change ran on Revit 2024, 2026-12-28; no value was found there that Revit refuses. It is DRAFT until version 2 is proved - FRAGMENT-ISSUES row 5b-2530, issue #2453 (D-30).
 
 **What it does:** change Manage > Structural Settings for the whole model - the symbolic cutback distances, the brace symbols above and below, the parallel line offset and the boundary condition symbols.
 

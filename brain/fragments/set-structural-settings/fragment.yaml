@@ -124,9 +124,10 @@ contract:
 
 proof-held: >
   the proof below is version 1's and is kept as the record. Version 2 rolls a
-  refused call back instead of writing the old values again, so its C# moved. It
-  is DRAFT until a kept change and a call Revit refuses half way are run in
-  Revit - FRAGMENT-ISSUES row 5b-2530, issue #2453 (D-30).
+  refused call back instead of writing the old values again, so its C# moved. A
+  kept change ran on Revit 2024, 2026-12-28; no value was found there that Revit
+  refuses. It is DRAFT until version 2 is proved - FRAGMENT-ISSUES row 5b-2530,
+  issue #2453 (D-30).
 
 proof:
   date: '2026-11-14'
