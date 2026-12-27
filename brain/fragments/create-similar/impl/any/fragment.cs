@@ -152,7 +152,7 @@ else if (original == null)
         ? "No element was given. Select the ONE element the new ones are to be like"
         : given.Count + " elements were given. Select the ONE element the new ones are to be like";
 else if (!original.Document.Equals(doc))
-    refused = "That element is in a linked model. COPY_FROM_LINK brings one of it into this model first";
+    refused = "That element is in a linked model. COPY_ELEMENTS_BETWEEN_DOCUMENTS brings it into this model first";
 else if (original is ElementType)
     refused = "'" + original.Name + "' is a type and not an element in the model. Select one that is placed";
 else if (original.ViewSpecific)
