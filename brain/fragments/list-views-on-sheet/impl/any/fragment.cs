@@ -1,10 +1,31 @@
-// NOT STANDALONE. Assumes `doc`, `sheetNumber` and `viewName` are in scope,
-// and leaves `viewsOnSheet`, `viewCount`, `schedulesOnSheet`, `scheduleCount`,
-// `offTitleBlock`, `offTitleBlockCount`, `overlaps`, `overlapCount`,
-// `sheetRead`, `sheetsRead`, `revisionSchedules`, `notChecked`,
-// `sheetProblem`, `viewProblem` and `findings` behind.
+// NOT STANDALONE. Assumes `doc`, `sheetNumber`, `viewName` and
+// `timeLimitSeconds` are in scope, and leaves `viewsOnSheet`, `viewCount`,
+// `schedulesOnSheet`, `scheduleCount`, `offTitleBlock`, `offTitleBlockCount`,
+// `overlaps`, `overlapCount`, `sheetRead`, `sheetsRead`, `sheetsNotRead`,
+// `notRead`, `revisionSchedules`, `notChecked`, `sheetProblem`, `viewProblem`
+// and `findings` behind.
 //
 // READ ONLY. Opens no transaction and needs none.
+//
+// VERSION 3 (2026-12-27, FRAGMENT-ISSUES row 5b-2523) - IT STOPS ITSELF IN TIME,
+// AND DRAWS LESS. Revit draws a view the first time it is asked for its box: 26
+// sheets of one of its own samples took 33.5 s, and 0.4 s when asked again
+// (Revit 2024). Heron stops a read at 50 seconds and it hands back NOTHING,
+// which is what a bigger drawing set got. So:
+//   - once `timeLimitSeconds` has passed no further sheet is begun, and a sheet
+//     the time runs out on is dropped whole, never half given. Every sheet not
+//     read is counted and named, and no sentence below reads as the whole set.
+//     The first sheet is always read to its end.
+//   - ONE VIEW BY NAME needs the box of nothing on a sheet that does not hold
+//     it. Which sheets hold it is learnt from the names alone, before any box.
+//   - the title blocks are collected once from the model and kept by the sheet
+//     they are on, as the schedules always were, in place of asking every sheet
+//     to list what shows in it. A title block hidden on its own sheet is now
+//     still the paper; version 2 said that sheet had none.
+// 35 seconds, not 50: Heron's 50 are counted from before the script is compiled
+// (up to 8 s, the first time), and the view being drawn when the time passes
+// still has to finish. Environment.TickCount, not Stopwatch, for the reason
+// written in REPORT_MODEL_GEOMETRY.
 //
 // WHY THIS EXISTS (FRAGMENT-ISSUES row 146, 2026-10-09). "What views are on
 // this sheet" reached PLACE_VIEWS_ON_SHEET - a write - because no read named a
@@ -70,7 +91,21 @@
 // the chat it lands in. The counts are never cut, and the last row says how
 // many were not written and how to ask for them.
 
+// The clock starts first, so the limit counts everything this read does.
+var started = Environment.TickCount;
+const int FewestSeconds = 5;
+const int MostSeconds = 3600;
+if (timeLimitSeconds < FewestSeconds || timeLimitSeconds > MostSeconds)
+    throw new InvalidOperationException(string.Format("timeLimitSeconds {0} is outside {1} to {2} seconds, so "
+        + "NOTHING was read. Left out it is 35. More than about 40 is of use only when Heron's own wait, "
+        + "revit.operationTimeoutSeconds in heron.config, was made longer than 60",
+        timeLimitSeconds, FewestSeconds, MostSeconds));
+// Milliseconds since `started`, unchecked so TickCount's wrap cannot turn it negative.
+Func<long> elapsedMs = () => (long)unchecked((uint)(Environment.TickCount - started));
+
 var findings = new List<string>();
+var sheetsNotRead = 0;
+var notRead = "";
 var viewsOnSheet = "";
 var viewCount = 0;
 var schedulesOnSheet = "";
@@ -253,9 +288,61 @@ else
         var sheetsWithIt = new List<string>();
         var nearNames = new SortedSet<string>(StringComparer.OrdinalIgnoreCase);
 
+        // VERSION 3: which sheets hold the view asked about, by name alone, and
+        // the names that only come near it. Nothing is drawn for this.
+        var holds = new HashSet<ElementId>();
+        if (!everyView)
+        {
+            var among = new HashSet<ElementId>(readable.Select(s => s.Id));
+            Action<ElementId, string> look = (sheetId, name) =>
+            {
+                if (name == null || !among.Contains(sheetId)) return;
+                if (string.Equals(name, wantedView, StringComparison.OrdinalIgnoreCase)) holds.Add(sheetId);
+                else if (name.IndexOf(wantedView, StringComparison.OrdinalIgnoreCase) >= 0) nearNames.Add(name);
+            };
+            foreach (var frame in new FilteredElementCollector(doc)
+                                      .OfClass(typeof(Viewport))
+                                      .Cast<Viewport>())
+            {
+                var inside = doc.GetElement(frame.ViewId);
+                if (inside != null) look(frame.SheetId, inside.Name);
+            }
+            foreach (var piece in schedulesInModel)
+            {
+                if (piece.IsTitleblockRevisionSchedule) continue;
+                var listed = doc.GetElement(piece.ScheduleId) as View;
+                look(piece.OwnerViewId, listed != null ? listed.Name : piece.Name);
+            }
+        }
+
+        var blocksOn = new Dictionary<ElementId, List<Element>>();
+        foreach (var block in new FilteredElementCollector(doc)
+                                  .OfCategory(BuiltInCategory.OST_TitleBlocks)
+                                  .WhereElementIsNotElementType())
+        {
+            var standsOn = block.OwnerViewId;
+            if (standsOn == null) continue;
+            if (!blocksOn.ContainsKey(standsOn)) blocksOn[standsOn] = new List<Element>();
+            blocksOn[standsOn].Add(block);
+        }
+
+        var left = new List<ViewSheet>();
+        var measuredSheets = 0;
+        Func<bool> outOfTime = () => measuredSheets > 0 && elapsedMs() >= timeLimitSeconds * 1000L;
+
         foreach (var target in readable)
         {
+            if (!everyView && !holds.Contains(target.Id))
+            {
+                // Read, as far as this question goes: the view is not on it.
+                revisionSchedules += schedulesInModel.Count(i => i.OwnerViewId == target.Id
+                    && i.IsTitleblockRevisionSchedule);
+                continue;
+            }
+            if (outOfTime()) { left.Add(target); continue; }
+
             var lead = several ? target.SheetNumber + ": " : "";
+            var cutShort = false;
 
             // Every box on this sheet: what it is, lower left, upper right, and
             // whether it is a view this answer was asked about.
@@ -267,6 +354,9 @@ else
             var rows = new List<KeyValuePair<string, string>>();
             foreach (var portId in target.GetAllViewports())
             {
+                // Between two views, before the next is drawn.
+                if (outOfTime()) { cutShort = true; break; }
+
                 var port = doc.GetElement(portId) as Viewport;
                 if (port == null) continue;
 
@@ -274,8 +364,6 @@ else
                 var shown = view == null ? "" : view.Name;
                 var asked = everyView
                     || string.Equals(shown, wantedView, StringComparison.OrdinalIgnoreCase);
-                if (!asked && shown.IndexOf(wantedView, StringComparison.OrdinalIgnoreCase) >= 0)
-                    nearNames.Add(shown);
 
                 Outline box = null;
                 try { box = port.GetBoxOutline(); } catch (Exception) { }
@@ -317,6 +405,9 @@ else
                     + "  viewport type " + (portType.Length > 0 ? "'" + portType + "'" : "not read")
                     + where));
             }
+            // Part of a sheet is not a sheet: nothing of this one is given.
+            if (cutShort) { left.Add(target); continue; }
+            measuredSheets++;
             rows.Sort(byDetail);
             viewRows.AddRange(rows.Select(r => r.Value));
 
@@ -363,11 +454,7 @@ else
             {
                 if (!everyView
                     && !string.Equals(nameOf[scheduleId], wantedView, StringComparison.OrdinalIgnoreCase))
-                {
-                    if (nameOf[scheduleId].IndexOf(wantedView, StringComparison.OrdinalIgnoreCase) >= 0)
-                        nearNames.Add(nameOf[scheduleId]);
                     continue;
-                }
                 var point = placedAt[scheduleId];
                 sheetSchedules.Add(lead + nameOf[scheduleId]
                     + (boxesOf[scheduleId].Count > 0
@@ -387,22 +474,16 @@ else
             // ------------------------------------------------------------------
             XYZ paperLow = null;
             XYZ paperHigh = null;
-            try
+            foreach (var block in blocksOn.ContainsKey(target.Id) ? blocksOn[target.Id] : new List<Element>())
             {
-                foreach (var block in new FilteredElementCollector(doc, target.Id)
-                                          .OfCategory(BuiltInCategory.OST_TitleBlocks)
-                                          .WhereElementIsNotElementType())
-                {
-                    BoundingBoxXYZ extent = null;
-                    try { extent = block.get_BoundingBox(target); } catch (Exception) { }
-                    if (extent == null) continue;
-                    paperLow = paperLow == null ? extent.Min
-                        : new XYZ(Math.Min(paperLow.X, extent.Min.X), Math.Min(paperLow.Y, extent.Min.Y), 0);
-                    paperHigh = paperHigh == null ? extent.Max
-                        : new XYZ(Math.Max(paperHigh.X, extent.Max.X), Math.Max(paperHigh.Y, extent.Max.Y), 0);
-                }
+                BoundingBoxXYZ extent = null;
+                try { extent = block.get_BoundingBox(target); } catch (Exception) { }
+                if (extent == null) continue;
+                paperLow = paperLow == null ? extent.Min
+                    : new XYZ(Math.Min(paperLow.X, extent.Min.X), Math.Min(paperLow.Y, extent.Min.Y), 0);
+                paperHigh = paperHigh == null ? extent.Max
+                    : new XYZ(Math.Max(paperHigh.X, extent.Max.X), Math.Max(paperHigh.Y, extent.Max.Y), 0);
             }
-            catch (Exception) { }
 
             // ------------------------------------------------------------------
             // A BOX PAST THE TITLE BLOCK - each side it runs past, and how far
@@ -451,7 +532,10 @@ else
             }
         }
 
-        sheetsRead = readable.Count;
+        sheetsNotRead = left.Count;
+        sheetsRead = readable.Count - left.Count;
+        var stopped = left.Count > 0;
+        notRead = joined(left.Select(s => s.SheetNumber + " - " + s.Name).ToList());
         viewCount = viewRows.Count;
         scheduleCount = scheduleRows.Count;
         offTitleBlockCount = offRows.Count;
@@ -464,9 +548,21 @@ else
 
         // Two sheets answer one number only if Revit let two numbers differ by
         // case alone; both are read, and said as that, never as every sheet.
-        var scope = everySheet
+        var scope = stopped
+            ? sheetsRead + " of " + readable.Count + " sheets - STOPPED before the rest"
+            : everySheet
             ? "every sheet - " + readable.Count + " read"
             : readable.Count + " sheets numbered '" + wantedNumber + "'";
+        // First, before any count: the rest of the answer is of the sheets read.
+        if (stopped)
+            findings.Add("STOPPED at " + timeLimitSeconds + " s: " + left.Count + " of the " + readable.Count
+                + " sheets were NOT READ, so every count and check here is of the other " + sheetsRead + ". "
+                + (everyView ? "" : "'" + wantedView + "' IS on each of those not read; only where it sits there "
+                    + "is not known. ")
+                + "Ask the same again: a view Revit has drawn once answers at once, so the next answer goes "
+                + "further - or ask by one sheet number. Not read: "
+                + string.Join(", ", left.Take(200).Select(s => s.SheetNumber + " - " + s.Name).ToArray())
+                + (left.Count > 200 ? " and " + (left.Count - 200) + " more, by name in `notRead`" : "") + ".");
         if (!several)
             sheetRead = readable[0].SheetNumber + " - " + readable[0].Name;
         else if (everyView)
@@ -494,22 +590,24 @@ else
         else if (!everyView)
         {
             findings.Add("'" + wantedView + "' is on " + sheetsWithIt.Count + " sheet"
-                + (sheetsWithIt.Count == 1 ? "" : "s") + ": "
+                + (sheetsWithIt.Count == 1 ? "" : "s") + (stopped ? " read" : "") + ": "
                 + string.Join(", ", sheetsWithIt.ToArray()) + ".");
         }
         else
         {
-            findings.Add((several ? readable.Count + " sheets" : "Sheet " + sheetRead) + ": "
+            findings.Add((stopped ? sheetsRead + " of the " + readable.Count + " sheets"
+                    : several ? readable.Count + " sheets" : "Sheet " + sheetRead) + ": "
                 + viewCount + " view" + (viewCount == 1 ? "" : "s")
                 + " and " + scheduleCount + " schedule" + (scheduleCount == 1 ? "" : "s") + ".");
             if (viewCount == 0 && scheduleCount == 0)
-                findings.Add("Nothing is placed on " + (several ? "any of them" : "it")
+                findings.Add("Nothing is placed on "
+                    + (stopped ? "any sheet that was read" : several ? "any of them" : "it")
                     + " - no view, no legend and no schedule.");
         }
 
         findings.Add(offTitleBlockCount == 0 && overlapCount == 0
-            ? "No box runs past its title block and no two boxes overlap."
-            : offTitleBlockCount + " box" + (offTitleBlockCount == 1 ? " runs" : "es run")
+            ? (stopped ? "On the sheets read, no" : "No") + " box runs past its title block and no two boxes overlap."
+            : (stopped ? "On the sheets read, " : "") + offTitleBlockCount + " box" + (offTitleBlockCount == 1 ? " runs" : "es run")
               + " past the title block, and " + overlapCount + " pair"
               + (overlapCount == 1 ? "" : "s") + " of boxes overlap - offTitleBlock and overlaps say "
               + "which, and by how many millimetres.");

@@ -605,10 +605,16 @@ def main():
     sched_loop = block_after(code, "foreach (var instance in schedulesInModel)") or ""
     check(0 <= sched_loop.find("revisionSchedules++") < sched_loop.find("boxes.Add("),
           "a title block's revision schedule is set aside before any box is taken from it")
-    paper = re.search(r"new\s+FilteredElementCollector\(\s*doc\s*,\s*target\.Id\s*\)\s*"
+    # VERSION 3 (row 5b-2523): collected once from the model and kept by the
+    # sheet each stands on, in place of asking every sheet what shows in it.
+    paper = re.search(r"new\s+FilteredElementCollector\(\s*doc\s*\)\s*"
                       r"\.OfCategory\(\s*BuiltInCategory\.OST_TitleBlocks\s*\)\s*"
                       r"\.WhereElementIsNotElementType\(\)", code)
-    check(paper is not None,
+    check(paper is not None and assigned(code, "standsOn") == ["block.OwnerViewId"]
+          and "blocksOn[standsOn].Add(block);" in code
+          and re.search(r"foreach\s*\(\s*var\s+block\s+in\s+blocksOn\.ContainsKey\(target\.Id\)\s*"
+                        r"\?\s*blocksOn\[target\.Id\]\s*:\s*new\s+List<Element>\(\)\s*\)", code)
+          is not None,
           "the paper is the title blocks standing on THIS sheet, never their types")
     lows = assigned(code, "paperLow")
     highs = assigned(code, "paperHigh")
@@ -671,6 +677,19 @@ def main():
                        ("offTitleBlock", "offRows"), ("overlaps", "overlapRows")):
         check(assigned(code, name) == ['""', "joined(%s)" % rows],
               "%s is written once, from %s, through the cut" % (name, rows))
+
+    # ------------------------------------------------------------------
+    # VERSION 3, row 5b-2523. What it ANSWERS when the time runs out is run, on
+    # a stand-in, by tests/test_view_reads_stop_in_time.py.
+    print("9. Stopping in time")
+    limits = re.search(r"- name: timeLimitSeconds\s+type: int\s+source: request\s+"
+                       r"optional: true\s+absent: (\d+)", card)
+    check(limits is not None and int(limits.group(1)) <= 40,
+          "timeLimitSeconds may be left out, and is under Heron's own 50 seconds")
+    for name, kind in (("sheetsNotRead", "int"), ("notRead", "string")):
+        check(re.search(r"- name: %s\s+(?:#[^\n]*\s+)*role: accounting\s+type: %s\b"
+                        % (name, kind), card) is not None,
+              "the card accounts for %s, never as a thing found" % name)
 
     print("")
     if FAILURES:
