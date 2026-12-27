@@ -150,6 +150,26 @@ if (go)
     if (go && slotCount < 1) stop("The schedule '" + schedule.Name + "' has no slots.");
 }
 
+// How many breakers the panel says it has, under the name Properties shows, or
+// "" when neither it nor its type carries the number. SEEN ON REVIT 2024: on a
+// panel of 12, every move to an empty slot from 13 up was refused, though a spare
+// can be put there - so past the breakers is a likely reason, never a known one.
+Func<string> breakersOf = () =>
+{
+    try
+    {
+        var panel = doc.GetElement(schedule.GetPanel());
+        foreach (var holder in new[] { panel, panel == null ? null : doc.GetElement(panel.GetTypeId()) })
+        {
+            var p = holder == null ? null : holder.get_Parameter(BuiltInParameter.RBS_ELEC_MAX_POLE_BREAKERS);
+            if (p != null && p.HasValue && p.StorageType == StorageType.Integer && p.AsInteger() > 0)
+                return " (its " + p.Definition.Name + " is " + p.AsInteger() + ")";
+        }
+    }
+    catch (Exception) { }
+    return "";
+};
+
 // The cells a slot stands in, each checked back against its slot.
 Func<int, List<int[]>> cellsOf = slot =>
 {
@@ -483,8 +503,9 @@ if (go && mode == "move")
                     throw new InvalidOperationException("Revit would not move " + name + ", and its lock did not go back. NOTHING from "
                         + "this call was kept.");
                 if (unlockWhy != "") stop(name + " is locked and could not be unlocked: " + unlockWhy + ". By hand: " + byHand + ".");
-                else stop("Revit will not move " + name + " from slot " + start + " to slot " + destination + " - it needs room for every pole, "
-                    + "and a slot on the phases its poles take." + (wasLocked && !canLock
+                else stop("Revit will not move " + name + " from slot " + start + " to slot " + destination + ", and does not say why. It "
+                    + "needs room for every pole and a slot on the phases its poles take, or the slot is past the breakers this panel has"
+                    + breakersOf() + "." + (wasLocked && !canLock
                         ? " It is also locked, and this release has no call to unlock it. By hand: " + byHand + "." : ""));
             }
             else

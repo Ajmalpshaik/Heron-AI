@@ -82,6 +82,15 @@ negative:
       slot 5
 
   - given: >
+      The refusal seen on Revit 2024, 2026-12-27; its new words NOT RUN. A spare
+      in slot 7 of a panel of 12 breakers whose schedule shows 42 slots; edit =
+      move, toSlot = 13, which is empty
+    expect: >
+      changed 0, refused with room, phases and "past the breakers this panel has"
+      as what it may be; the panel's own number after it only where the panel or
+      its type carries Max #1 Pole Breakers
+
+  - given: >
       NOT RUN. edit = add spare, slots = 5
     expect: >
       changed 0, refused as in use, the circuit untouched
