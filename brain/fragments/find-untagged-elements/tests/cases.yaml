@@ -17,7 +17,15 @@ positive:
   - given: spaces in a plan, some with space tags; areas in an area plan, some with area tags
     expect: the tagged ones in alreadyTagged, the rest handed on, as for rooms
 
-  # VERSION 3 (row 5b-2501). NOT RUN - NEEDS-CHECKING Group UR.
+  # VERSION 4 (row 5b-2543). NOT RUN - NEEDS-CHECKING Group UR.
+  - given: version 4 - ducts tagged in the plan, Duct Tags then turned off in it
+    expect: >
+      still in alreadyTagged, hiddenTags counts them and a finding says the view
+      does not show those tags. Version 3 gave them back as untagged
+
+  # VERSION 3 (row 5b-2501). RUN on Revit 2024, 2026-12-27, a scratch copy of
+  # Autodesk's HVAC sample: 1,063 ducts, 118 untagged, 73 tagged, 872 not shown,
+  # and the plan lists 191 - NEEDS-CHECKING Group UR, UR1.
   - given: >
       all 1,055 ducts of a model, asked about one floor's plan that shows 152 of
       them, 39 tagged
@@ -26,7 +34,10 @@ positive:
       notShown 903, and one finding with the three numbers. Version 2 gave 1,016
       as untagged, ducts of every other floor among them
   - given: version 3 - the rooms of the plan's own level, with no room tag, and rooms of another level
-    expect: the first in elements, the second only in notShown
+    expect: >
+      the first in elements, the second only in notShown - unless its height
+      reaches the plan, which then shows it and counts it (three spaces on one
+      plan, Revit 2024, 2026-12-27)
 
 negative:
   - given: version 3 - ducts that are all on another floor, asked about this plan

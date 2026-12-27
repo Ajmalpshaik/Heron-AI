@@ -21,7 +21,13 @@ capability: FIND_UNTAGGED_ELEMENTS
 # the view shows, `notShown` counts the rest and `findings` says both. The view's
 # collector of tags no longer prints in the answer. The C# moved, so DRAFT until
 # NEEDS-CHECKING Group UR is run (D-30).
-version: 3
+#
+# VERSION 4 (2026-12-27, row 5b-2543): A TAG THE VIEW HIDES COUNTS AS A TAG. The
+# view's own list leaves it out, so this said untagged where TAG_ELEMENTS_IN_VIEW
+# said tagged. `hiddenTags` counts them and `findings` says it. Version 3 was run
+# on Revit 2024 the day it was written: 118 untagged, 73 tagged, 872 not shown of
+# 1,063 ducts, and the plan lists 191.
+version: 4
 source: OFFICIAL
 risk: READ
 
@@ -83,16 +89,22 @@ contract:
       # list above: a drawing is not missing a tag on what it does not draw.
       role: accounting
       type: int
+    - name: hiddenTags
+      # VERSION 4 (row 5b-2543). How many of `alreadyTagged` carry only a tag
+      # this view does not show, so they look untagged on the drawing.
+      role: accounting
+      type: int
     - name: findings
-      # VERSION 3. One sentence with the three counts.
+      # VERSION 3. One sentence with the three counts; version 4, one more when
+      # some tags are hidden.
       role: accounting
       type: IList<string>
 
 proof-held: >
   version 2's proof below no longer matches the code: version 3 (row 5b-2501)
-  hands on only what the view shows. Which elements read as tagged is version
-  2's. Version 3 is owed NEEDS-CHECKING Group UR before it is signed and
-  promoted.
+  hands on only what the view shows, and version 4 (row 5b-2543) also counts a
+  tag the view hides. Version 4 is owed NEEDS-CHECKING Group UR before it is
+  signed and promoted.
 proof:
   date: '2026-12-05'
   by: Ajmal PS
