@@ -26,6 +26,13 @@ positive:
       one wall 5000 long of W4's type, height and location line, with no door in it;
       findings say one door was taken out of the copy and that the top is not attached
 
+  - given: an 8 m wall with TWO doors selected, runs 5 m long, and then at="20000,12000"
+    expect: >
+      each time one wall and nothing else new - Revit's own count of doors has not gone
+      up, findings say two were taken out, and no door hangs past the new wall's end.
+      A curtain wall that already stood on the new line is still there. IT FAILED IN
+      REVIT 2024 ON 2026-12-27, both doors stayed: run this one again first
+
   - given: the insulated duct selected, at a place 2 m to the side
     expect: >
       one duct of the same size, length and offset; findings say it is not connected

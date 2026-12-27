@@ -214,7 +214,7 @@ def held_back(name):
     card = read(name, "fragment.yaml")
     check(re.search(r"(?m)^heron-status: DRAFT\s*$", card) is not None and "\nproof:" not in card,
           name + ": the card is DRAFT and claims no proof")
-    check("Not tested in Revit" in card, name + ": and it says it was not tested in Revit")
+    check("Not proven" in card, name + ": and it says it is not proven")
     return card
 
 
@@ -239,7 +239,18 @@ def as_text():
     before(cs, "alreadyThere(first, last,", write, "create-similar: one that stands there already is found first")
     before(cs, "if (rebuildFailed)", "if (step.HasStarted() && !step.HasEnded()) step.RollBack();",
            "create-similar: a rebuild that failed stops the whole call and leaves nothing out quietly")
-    check("came.Contains(id)" in cs, "create-similar: only the doors that came with the copy are taken out of it")
+    # Group UJ, 2026-12-27: CopyElement gave back the wall alone, both its doors stayed
+    # in the copy, and one hung past its end. The model is what is compared.
+    before(cs, "before = new HashSet<ElementId>(riders()", "ElementTransformUtils.CopyElement(",
+           "create-similar: what may ride along is read from the model before the copy")
+    before(cs, "ElementTransformUtils.CopyElement(", "extra = cameWith(made, before)",
+           "create-similar: and again after it, so what is new came with it")
+    check("before.Contains(e.Id)) return false" in cs, "create-similar: what was there before is never taken out")
+    before(cs, "doc.Delete(extra", "still = cameWith(made, before)", "create-similar: it is looked for again after the delete")
+    before(cs, "still.Count > 0)", "would not take", "create-similar: and one still there takes the new one back")
+    before(cs, "still = cameWith(made, before)", "Curve = Line.CreateBound(first, last)",
+           "create-similar: a wall gets its new ends only when its doors are out")
+    check(re.search(r"\bids\b[^;]*Contains\(id\)", cs) is None, "create-similar: the ids CopyElement gives back do not decide it")
     check("BuiltInParameter.ALL_MODEL_MARK, " in cs, "create-similar: a Mark is told and never written")
     check("new ElementId(" not in cs, "create-similar: no element id is built from a number")
 
@@ -259,6 +270,10 @@ def as_text():
                         ("Revit gave it another type", "its type"), ("made.OwnerViewId != view.Id", "its view")):
         before(cs, write, text, "bending detail: %s read after it is made" % shows)
     check(re.search(r"(?m)^(?!\s*//).*RebarBendingDetailType\.Create", cs) is None, "bending detail: no type is made")
+    points = re.search(r"(?s)- name: points\n(.*?)(?=\n    #|\n    - name:|\n  \w)", card)
+    check(points is not None and "optional: true" in points.group(1) and "absent:" not in points.group(1)
+          and "points ?? new List<XYZ>()" in cs,
+          "bending detail: points left out is an empty list, and no word stands in for it")
 
     print("PLACE_FREE_FORM_REBAR (#2228)")
     card = held_back(FREE)

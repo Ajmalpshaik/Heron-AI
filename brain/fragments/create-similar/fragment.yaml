@@ -49,8 +49,8 @@ purpose: >
   shows when the job is kept takes them all back, and so does a rebuild that fails.
 
   Not copied, and said when it matters: connections to a run, insulation, a wall's
-  attached top or base, a wall's doors and windows, tags, group membership. The Mark
-  is left as Revit gives it. Not tested in Revit.
+  attached top or base, a wall's doors and windows, bars, tags, group membership. The
+  Mark is left as Revit gives it. Not proven: only partly run, in Revit 2024.
 
 contract:
   needs:
@@ -109,9 +109,10 @@ compatibility-note: >
   `HostObject.FindInserts`, `FamilyInstance.HostFace`, `flipHand` and `flipFacing`,
   `HostObjectUtils.GetTopFaces` and `GetBottomFaces`, `Face.Project`,
   `InsulationLiningBase.GetInsulationIds`. No ElementId is built from a number.
-  REVIT'S OWN BEHAVIOUR IS NOT MEASURED: that a copy of a family on a face keeps
-  that face, that a copied wall brings its doors (seen by COPY_ELEMENTS) and lets
-  them be deleted, that a new door takes each setting. Each is read back.
+  SEEN IN REVIT 2024, 2026-12-27 (Group UJ): a copied wall brings its doors, and the
+  ids `CopyElement` gives back do NOT name them - so the model is read before and
+  after. STILL NOT MEASURED: that Revit lets them be deleted again, that a copy of a
+  family on a wall's face keeps that face, that bars ride along. Each is read back.
 
 # ROUTING
 #

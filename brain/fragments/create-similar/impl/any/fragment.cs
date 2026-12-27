@@ -15,9 +15,10 @@
 //                place, which may be another wall, and the settings are written on
 //                it one by one. A copy cannot change its wall.
 //
-// A WALL IS COPIED WITH ITS DOORS AND WINDOWS (COPY_ELEMENTS measured what rides
-// along), and a similar wall is a wall and no doors. So they are taken out of the
-// copy again, inside the same step, and counted.
+// A WALL IS COPIED WITH ITS DOORS AND WINDOWS, and CopyElement does not name them.
+// A similar wall is a wall and no doors. So whatever hangs on a copy and was not in
+// the model before it is taken out again, inside the same step, and counted - from a
+// wall, a beam, a run or a family alike.
 //
 // THE HEIGHT IS NEVER CHANGED: the new one is on the original's level, at its
 // height. Another height typed is refused, never ignored.
@@ -428,6 +429,36 @@ Func<double[], Tuple<Wall, XYZ>> wallAt = place =>
 // ---------------------------------------------------------------------------
 // ONE NEW ONE AT A TIME.
 // ---------------------------------------------------------------------------
+// WHAT RIDES ALONG WITH A COPY: doors, windows, openings, a wall inside a wall, a
+// fixture on a face, the bars in it. The ids CopyElement gives back name the copy
+// alone - its doors were not among them (Revit 2024, 2026-12-27, Group UJ) - so the
+// model is read before and after, and what is new came with it.
+Func<List<Element>> riders = () => new FilteredElementCollector(doc).WhereElementIsNotElementType()
+    .WherePasses(new ElementMulticlassFilter(new List<Type> { typeof(FamilyInstance), typeof(Opening), typeof(Wall),
+        typeof(Rebar), typeof(RebarContainer), typeof(AreaReinforcement), typeof(PathReinforcement), typeof(FabricArea),
+        typeof(FabricSheet) })).ToList();
+Func<Element, HashSet<ElementId>, List<Element>> cameWith = (made, before) =>
+{
+    var curtain = made is Wall && ((Wall)made).WallType != null && ((Wall)made).WallType.Kind == WallKind.Curtain;
+    // ITS OWN PARTS STAY: a nested family, a stacked wall's layers, the panels of a
+    // curtain wall.
+    var came = riders().Where(e =>
+    {
+        if (e.Id == made.Id || before.Contains(e.Id)) return false;
+        var family = e as FamilyInstance;
+        if (family != null)
+            return family.SuperComponent == null
+                && !(curtain && (family is Panel || family is Mullion || family.Host != null && family.Host.Id == made.Id));
+        var wall = e as Wall;
+        if (wall != null) return !wall.IsStackedWallMember && !curtain;
+        var sheet = e as FabricSheet;
+        return sheet == null || sheet.FabricAreaOwnerId == ElementId.InvalidElementId;
+    }).ToList();
+    // What hangs on another one of them goes when that one goes.
+    var ids = new HashSet<ElementId>(came.Select(e => e.Id));
+    return came.Where(e => !(e is FamilyInstance) || ((FamilyInstance)e).Host == null
+        || !ids.Contains(((FamilyInstance)e).Host.Id)).ToList();
+};
 var told = new List<string>();
 var left = new List<string>();
 var rebuildFailed = false;
@@ -473,6 +504,7 @@ for (var i = 0; i < count; i++)
 
             Element made = null;
             var said = new List<string>();
+            var outOfThis = 0;
             step.Start();
 
             if (kind == "in a wall")
@@ -551,20 +583,24 @@ for (var i = 0; i < count; i++)
                 // a copy made on its original joins to it, and Revit was seen to refuse to
                 // keep such a join (COPY_ELEMENTS, 2026-10-14).
                 var by = places != null ? shift : new XYZ(1000000.0 / MillimetresPerFoot, 0, 0);
+                var before = new HashSet<ElementId>(riders().Select(e => e.Id));
                 var ids = ElementTransformUtils.CopyElement(doc, original.Id, by);
                 rebuild();
                 made = ids.Select(id => doc.GetElement(id)).FirstOrDefault(e => e != null && e.GetTypeId() == original.GetTypeId()
                     && e.GetType() == original.GetType() && (!(e is FamilyInstance) || ((FamilyInstance)e).SuperComponent == null));
                 if (made == null) throw new InvalidOperationException("Revit copied nothing");
-                var newWall = made as Wall;
-                if (newWall != null && newWall.WallType.Kind != WallKind.Curtain)
+                // ONLY WHAT CAME WITH THIS COPY is taken out, never a thing that was there.
+                var extra = cameWith(made, before);
+                if (extra.Count > 0)
                 {
-                    // ONLY WHAT CAME WITH THIS COPY is taken out, never a thing that was there.
-                    var came = new HashSet<ElementId>(ids);
-                    var inserts = newWall.FindInserts(true, false, true, true).Where(id => came.Contains(id)).ToList();
-                    if (inserts.Count > 0) doc.Delete(inserts);
-                    takenOut += inserts.Count;
-                    if (inserts.Count > 0) rebuild();
+                    doc.Delete(extra.Select(e => e.Id).ToList());
+                    rebuild();
+                    var still = cameWith(made, before);
+                    if (still.Count > 0)
+                        throw new InvalidOperationException("Revit copied " + string.Join(", ", still.Take(5).Select(nameOf))
+                            + " with it and would not take " + (still.Count == 1 ? "it" : "them") + " out again");
+                    outOfThis = extra.Count;
+                    said.Add(extra.Count + " hosted element(s) that Revit copied with it taken out again");
                 }
                 if (lines != null)
                 {
@@ -648,6 +684,7 @@ for (var i = 0; i < count; i++)
 
             step.Commit();
             created.Add(made.Id);
+            takenOut += outOfThis;
             // HOW FAR FROM THE ORIGINAL is said each time: one place typed in metres is a
             // real place, and only this number shows it.
             told.Add("id " + made.Id + " at " + label + ", " + apart(inMm(first), inMm(stands)).ToString("0", invariant)
@@ -680,7 +717,8 @@ else
         findings.Add("Not the same as on the original: " + string.Join(", ", unlikeNames.OrderBy(n => n, StringComparer.Ordinal)) + ".");
     if (markSame > 0)
         findings.Add(markSame + " new one(s) carry the original's Mark. Heron leaves a Mark as Revit gives it - give them their own.");
-    if (takenOut > 0) findings.Add(takenOut + " door(s), window(s) or opening(s) that Revit copied with the wall were taken out again.");
+    if (takenOut > 0)
+        findings.Add(takenOut + " door(s), window(s), opening(s) or other hosted element(s) that Revit copied with it were taken out again.");
     if (notChecked.Length > 0) findings.Add(notChecked + ".");
 
     // WHAT THE ORIGINAL HAS AND A NEW ONE DOES NOT.
