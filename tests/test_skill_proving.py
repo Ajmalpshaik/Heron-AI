@@ -180,11 +180,13 @@ def main():
     # not the card. COUNT_ELEMENTS stood here until 2026-12-03, when D-217
     # (Q-111) held it at DRAFT for its new `linked: read`; a DRAFT step is a
     # plan blocker, which is a different verdict from the one asked here.
-    tidy = fake_skill("READ", ["DESCRIBE_ELEMENTS"])
-    reaching = [("describe these", "DESCRIBE_ELEMENTS", "READ",
+    # DESCRIBE_ELEMENTS followed until 2026-12-27, when its version 2 (issue
+    # #2148) went to DRAFT.
+    tidy = fake_skill("READ", ["REPORT_BOUNDING_BOX"])
+    reaching = [("how big is this", "REPORT_BOUNDING_BOX", "READ",
                  "identity", "reach")]
-    check(by_capability.get("DESCRIBE_ELEMENTS", [None])[0] is not None
-          and by_capability["DESCRIBE_ELEMENTS"][0].status in PS.IN_FRONT_OF_A_MODEL,
+    check(by_capability.get("REPORT_BOUNDING_BOX", [None])[0] is not None
+          and by_capability["REPORT_BOUNDING_BOX"][0].status in PS.IN_FRONT_OF_A_MODEL,
           "the fixture's one step is a card the library holds PROVEN")
     word, why = PS.verdict(PS.Plan(tidy, by_capability, chain, ladder),
                            reaching)

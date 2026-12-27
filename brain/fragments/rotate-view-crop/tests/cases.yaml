@@ -1,0 +1,53 @@
+# NOT RUN IN REVIT. Every case below is owed.
+positive:
+  - given: one cropped floor plan standing straight, angle "30"
+    expect: >
+      rotated 1, the line saying from 0 to 30 degrees read back, and the plan
+      LOOKED AT: the building stands turned in the view and no wall has moved in
+      the 3D view. THIS IS THE FIRST CASE TO RUN - that turning the crop region's
+      element turns the view is written nowhere in Revit's own reference
+
+  - given: a second plan, matchView the first one
+    expect: both plans stand the same way; the first is untouched
+
+  - given: the turned plan, angle "straight"
+    expect: it stands at 0 degrees again, its crop on or off as it was before
+
+  - given: a plan whose crop region is switched off and hidden, angle "-22.5"
+    expect: turned, and the crop still off and still hidden afterwards
+
+  - given: a plan whose crop has an edited shape (not a rectangle), and a callout of a plan
+    expect: >
+      NOT KNOWN which way these go - the shape is not read. Either the whole
+      shape turns with the view, or the view is left out and stands as before.
+      WRITE DOWN which, for each. For the callout, LOOK AT its box in the parent
+      view: the answer says that was not read
+
+  - given: >
+      a dependent view, one of two, angle "30"; then its primary view, angle "30";
+      then the primary and both dependents in one call, angle "30"
+    expect: >
+      NOT KNOWN UNTIL RUN. First: the dependent stands at 30 and the primary and the
+      sister as before, read back - or it is left out, because one of them turned
+      too, and all stand as before. Second: the same two ways. Third: all three
+      stand 30 degrees from where each stood, none of them 60. WRITE DOWN which
+
+  - given: two plans in one call, one of them following a scope box
+    expect: >
+      the other turned; that one in leftOut naming the scope box. One Undo takes
+      the turn away
+
+negative:
+  - given: a section, a 3D view and a view template
+    expect: >
+      outcome REFUSED, nothing turned, each named with the way that kind is turned
+
+  - given: matchView a view template of a floor plan
+    expect: refused as a view template, before any view is touched
+
+  - given: angle "thirty", then angle "0", then neither angle nor matchView, then both
+    expect: refused each time before any view is touched
+
+second_route:
+  - click the crop region in the view and read the angle Revit's own Rotate shows
+  - one Ctrl+Z puts every plan back

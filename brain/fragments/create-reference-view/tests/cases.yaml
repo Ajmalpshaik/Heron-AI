@@ -1,0 +1,47 @@
+# NOT RUN IN REVIT. Every case below is owed.
+positive:
+  - given: kind "section", a floor plan as parentView, a drafting view as referencedView, two points on the plan
+    expect: >
+      one new section mark on the plan; DOUBLE-CLICK its head and the drafting
+      view opens. The Project Browser holds no new view. One Undo takes it away
+
+  - given: kind "callout", the same plan, the same drafting view, two corners
+    expect: one callout box at those corners that opens the drafting view
+
+  - given: kind "elevation", a floor plan, an existing elevation, one point
+    expect: >
+      one elevation mark at the point that opens that elevation, and the answer
+      saying Heron did not choose which way its arrow points. FIRST CASE TO RUN
+      of this kind: how Revit lists a reference elevation is read from its
+      reference, never seen. Revit may give the one mark two ids - the plan's list
+      and the marker's side. It must count as ONE: never "left 2 new mark(s)",
+      and no NOT READ line for a mark that opens the right view
+
+negative:
+  - given: kind "section", referencedView a floor plan
+    expect: >
+      outcome REFUSED before anything is drawn, saying what a reference section
+      can open
+
+  - given: kind "callout" in a plan, referencedView a plan whose crop is off
+    expect: refused, and Crop View named as the thing to turn on
+
+  - given: kind "callout", start and end the same point
+    expect: refused, no mark on the plan
+
+  - given: kind "section" in a 1:100 plan, start "12,4.5", end "18,4.5" - metres typed for millimetres
+    expect: >
+      refused, saying the points are 6 mm apart; the same 6 mm in a drafting view
+      at 1:1 is drawn
+
+  - given: kind "elevation" in a section; then in a plan with a schedule as referencedView
+    expect: >
+      refused both times, the second in Revit's own words; no empty elevation
+      mark left anywhere
+
+  - given: a parent view another person has borrowed
+    expect: refused, naming who has it
+
+second_route:
+  - REPORT_VIEW_REFERENCES on the new mark names the view it opens
+  - count the views in the Project Browser before and after - the number must not move

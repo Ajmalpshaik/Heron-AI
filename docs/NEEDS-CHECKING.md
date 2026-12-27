@@ -2095,6 +2095,10 @@ Step 6 is finished, and not before. At that point:
 
 **Its own file:** [`needs-checking/group-uf.md`](needs-checking/group-uf.md)
 
+## Group UG - the view, filter, crop, reference mark, line and exploded view tools of 2026-12-27 - NOT RUN
+
+**Its own file:** [`needs-checking/group-ug.md`](needs-checking/group-ug.md)
+
 ## Group UI - pipe sizes, values by id, the shared parameter file, default types, pipe fluids and fabrication services of 2026-12-27 - NOT RUN
 
 **Its own file:** [`needs-checking/group-ui.md`](needs-checking/group-ui.md)

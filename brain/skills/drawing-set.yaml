@@ -190,7 +190,7 @@ purpose: |
   10. THE SCHEDULES.
       -> CREATE_SCHEDULE (PROVEN) for each - a category and its fields
          ("Rooms", "Doors"); then
-      -> FIND_VIEWS (PROVEN) with viewType=Schedule, by name; then
+      -> FIND_VIEWS (DRAFT) with viewType=Schedule, by name; then
       -> PLACE_VIEW_ON_SHEET (DRAFT) on the schedules' sheet with `at` in
          millimetres, expect_from naming the find.
       * A schedule's point is its TOP-LEFT corner, where a view's is its

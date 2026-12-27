@@ -352,6 +352,25 @@ CHANGES = [
     # until WRITE_ELEMENT_PARAMETERS had a line about the Comments beside them.
     ('set the Comments of the selected ducts to "Insulate before ceiling"', "WRITE_ELEMENT_PARAMETERS",
      "5b-2402: the write beside the new words of the select"),
+    # 2026-12-27, frozen before a card was written in
+    # tests/data/routing-sentences-2026-12-27-views2.yaml. Each answer below is
+    # main f7fc371f's, on the lexical backend.
+    ("copy this view template and call it something else", "DUPLICATE_VIEWS",
+     "issue #2167: answered SELECT_VIEW_TEMPLATES"),
+    ("apply two filters to several views", "APPLY_VIEW_FILTER",
+     "issue #2168: answered REPORT_VIEW_FILTERS"),
+    ("rotate a plan view crop region by an angle", "ROTATE_VIEW_CROP",
+     "issue #2191: answered SET_VIEW_CROP, which sizes a crop"),
+    ("draw a section mark that references another view", "CREATE_REFERENCE_VIEW",
+     "issue #2220: answered REPORT_VIEW_REFERENCES"),
+    ("draw a callout around this part of a view", "CREATE_CALLOUT",
+     "issue #2220: right on main too, and held beside the new reference callout"),
+    ("change model lines to detail lines", "CONVERT_LINES",
+     "issue #2221: answered DRAW_FAMILY_DETAIL_LINES"),
+    ("make an exploded view of the plant room by displacing elements", "DISPLACE_ELEMENTS",
+     "issue #2222: answered REPORT_BOUNDING_BOX"),
+    ("move these elements up 500", "MOVE_ELEMENTS",
+     "issue #2222: right on main too, and held beside the new displace"),
 ]
 
 _WORDS = "2026-12-26: a read on main b508d5c6, a write once the write beside it was reworded"
@@ -456,6 +475,11 @@ QUESTIONS = [
     ("which diffusers are on the wrong air system",
      "5b-2349: right on main, and CREATE_MEP_SYSTEM with the new line of READ_MEP_SYSTEM "
      "under its old, longer purpose"),
+    # 2026-12-27, frozen in routing-sentences-2026-12-27-views2.yaml and declared
+    # on no card. The first two answered a change on main f7fc371f.
+    ("check the filters on these two plans", "issue #2170: answered COPY_VIEW_FILTERS"),
+    ("what view does this section mark open",
+     "issue #2220: a read on main; a first wording of CREATE_REFERENCE_VIEW moved it to a change"),
 ]
 
 # A GUARD THE OWNER CLOSED AS BY DESIGN, printed NOT ASKED and never counted
