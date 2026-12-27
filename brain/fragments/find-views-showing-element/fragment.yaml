@@ -126,3 +126,7 @@ utterances:
   # it 4th, and "are these duct accessories shown on a section sheet" here
   # instead of SET_MEP_JUSTIFICATION. Card words only, 0 bad on 5,815 sentences.
   - which views and sheets show these duct accessories
+  # ADDED 2026-12-27, row 5b-2402 (issue #2320): beside the shorter purpose of
+  # FIND_SHEETS, which took the question of the sheets that show some dampers.
+  # It also brings "are these dampers shown on any section" here, from a write.
+  - which sheets the selected elements are shown on

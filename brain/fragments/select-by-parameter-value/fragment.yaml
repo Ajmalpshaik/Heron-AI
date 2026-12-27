@@ -520,10 +520,12 @@ utterances:
   # picking the walls or the pipes with some Comments reached ATTACH_WALLS and
   # CAP_OPEN_PIPE_ENDS, both writes. The first two bring them here. Alone they
   # sent a grid line picked by its name to MOVE_CURTAIN_GRID_LINE, a write, and
-  # drew "set the Comments of ..." and a type's own comments here, so the grid
-  # line and the level below, and the last line of WRITE_ELEMENT_PARAMETERS, go
-  # with them. Each was taken out in turn: a right answer was lost every time.
+  # drew "set the Comments of ..." and a type's own comments here, and a level by
+  # its number and the walls of type Curtain Wall went to other reads. So the
+  # grid line, the level and the wall type below, and the last line of
+  # WRITE_ELEMENT_PARAMETERS, go with them: measure all six together.
   - pick the pipes with this in the Comments
   - pick the walls and pipes by their Comments
   - pick the grid line with this number
-  - select one level by its name
+  - select level 1 and no other level
+  - select every wall of type Exterior Brick

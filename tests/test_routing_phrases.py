@@ -529,6 +529,9 @@ READS = [
     # trial, until a line beside them held it.
     ("select grid line 4 by its name", "SELECT_BY_PARAMETER_VALUE"),
     ("select the level named Level 4", "SELECT_BY_PARAMETER_VALUE"),
+    ("select level 2", "SELECT_BY_PARAMETER_VALUE"),
+    ("select all walls of type Curtain Wall", "SELECT_BY_PARAMETER_VALUE"),
+    ("which sheets show these dampers", "FIND_VIEWS_SHOWING_ELEMENT"),
 ]
 
 NO_TOOL = []
