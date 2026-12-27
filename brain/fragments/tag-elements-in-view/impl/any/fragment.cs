@@ -174,6 +174,10 @@ bool wantLeader = leaderMode == "l" || leaderMode == "straight";
 var refused = leaderMode != "" ? ""
     : "'" + leader.Trim() + "' is not a leader this knows. Say none, straight (yes is read as straight), or L, which places a "
         + "straight one for FORCE_TAG_LEADER_LSHAPE to bend. NOTHING WAS TAGGED.";
+// VERSION 10: Revit takes a tag in a 3D view only once the view is locked.
+if (refused == "" && view is View3D && !((View3D)view).IsLocked)
+    refused = "'" + view.Name + "' is a 3D view that is not locked, and Revit takes tags only in a locked one. Turn the view the "
+        + "way it is to stay, then press the lock button on the view control bar - Save Orientation and Lock View. NOTHING WAS TAGGED.";
 
 // PAPER MILLIMETRES, so it is multiplied by the view scale. This is the house
 // idiom - force-tag-leader-lshape line 42, stack-tags line 35,

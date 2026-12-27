@@ -343,7 +343,8 @@ contract:
     - name: refused
       # Version 8. Why the whole call was refused before anything was tagged -
       # a leader word this does not know, with the ones it does; version 10,
-      # none of what was given is shown in the view. "" when it ran.
+      # none of what was given is shown in the view, or the view is a 3D view
+      # that is not locked. "" when it ran.
       role: refusal
       type: string
     - name: findings

@@ -110,7 +110,12 @@ positive:
     expect: the rooms tagged as version 9 did, the ducts in `notShown`
 
 negative:
-  - given: VERSION 10. NOT RUN. ducts that are all on another floor
+  - given: VERSION 10. NOT RUN. two ducts, view a 3D view that is not locked
+    expect: >
+      nothing tagged and the outcome REFUSED before any element is looked at,
+      saying to lock the view with Save Orientation and Lock View. Revit's own
+      words are "The 3D view ownerDBViewId is not locked."
+  - given: VERSION 10. RAN on Revit 2024, 2026-12-28. two ducts that are on another floor
     expect: >
       nothing tagged and the outcome REFUSED: "None of the N element(s) given is
       shown in ..."
