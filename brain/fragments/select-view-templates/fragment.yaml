@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-VIE-013
 heron-step: 17
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,10 @@ semantic-identity: "give me the view templates themselves as a set I can act on"
 kind: filter
 domain: revit.selection
 capability: SELECT_VIEW_TEMPLATES
-version: 1
+# VERSION 2 (2026-12-27, issue #2148): `templateNames` gives each template found
+# its own name BESIDE ITS ID, with who uses it. Before a delete both are needed,
+# and `matchedNames` has no id. Nothing else changed.
+version: 2
 source: OFFICIAL
 risk: READ
 
@@ -70,6 +73,12 @@ contract:
     - name: matchedNames
       role: result
       type: IList<string>
+    - name: templateNames
+      # VERSION 2 (issue #2148). The same templates as `elements`, in the same
+      # order: each one's id with its name, its view type and what uses it. The
+      # answer said again with the id beside the name, never more of it (D-52).
+      role: accounting
+      type: IDictionary<ElementId, string>
     - name: findings
       type: IList<string>
     - name: scanned
@@ -81,6 +90,12 @@ contract:
     - name: found
       role: result
       type: int
+
+proof-held: >
+  the proof below is version 1's and is kept as the record. Version 2 adds
+  `templateNames`, each template's id with its own name, and has not been run in
+  Revit. It is DRAFT until that list is read beside Revit's View Templates
+  dialog (D-30, issue #2148).
 
 proof:
   date: '2026-09-09'
@@ -149,3 +164,6 @@ utterances:
   - delete the unused view templates
   - the templates themselves not the views
   - find view templates by name
+  # ADDED 2026-12-27 (issue #2148, version 2): the id beside the name.
+  - list the view templates with their ids
+  - what is the id of this view template

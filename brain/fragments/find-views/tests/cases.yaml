@@ -113,12 +113,12 @@ negative:
   # name, and had no skippedOtherType and no passed-over line.
   - given: >
       VERSION 3 - THE FIELD CASE. A floor plan placed on a sheet, made with
-      Duplicate as Dependent so its name ends "(Battery Room) Copy 1"; viewType
-      "Floor Plan" (with the space), nameContains "Enlarge Layout (Battery Room)"
+      Duplicate as Dependent so its name ends "(Plant Room) Copy 1"; viewType
+      "Floor Plan" (with the space), nameContains "Large Layout (Plant Room)"
     expect: >
       the plan returned, its id in onSheets. Then viewType "any", nameContains
-      "Battery Room": the same plan. Version 2 found 0 both ways (2026-11-07,
-      4355-BHVD-3D-60A10-BL007A, Revit 2020)
+      "Plant Room": the same plan. Version 2 found 0 both ways (2026-11-07,
+      Revit 2020)
       Second route: the plan in the Project Browser under Floor Plans, and LIST_VIEWS_ON_SHEET
       on its sheet listing it
 
@@ -157,6 +157,24 @@ negative:
     expect: >
       elements empty, matchedButExcluded 0, and the finding "No view, template
       or schedule in this model has 'ZZZNOTHINGHERE' in its name"
+
+  # VERSION 4 (2026-12-27, issue #2148). Each FAILS on version 3, which has no
+  # viewNames.
+  - given: >
+      VERSION 4. viewType "any", nameContains "" on a model with more than 100
+      views, two of them of different types with the SAME name, one on a sheet
+    expect: >
+      viewNames has one line for each view in elements, in the same order, every
+      line whole: the id, the view's own name, its type and its sheet. The two
+      with one name are told apart by their ids. Select one by its id in Revit
+      (Manage, Select by ID) and the name on the Properties palette is the one
+      printed beside it
+
+  - given: VERSION 4. Any call version 3 answered, run on both versions
+    expect: the same elements, counts and findings - viewNames is the only new line
+
+  - given: VERSION 4 - NEGATIVE. nameContains "ZZZNOTHINGHERE"
+    expect: viewNames empty with elements, and the finding still says no view has that name
 
 second_route:
   - count the drawing views in the Project Browser by eye and compare

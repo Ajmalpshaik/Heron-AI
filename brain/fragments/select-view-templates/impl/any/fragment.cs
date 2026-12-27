@@ -1,5 +1,10 @@
 // NOT STANDALONE. Assumes `doc`, `nameContains` and `usage` are in scope;
-// leaves `elements`, `matchedNames`, `findings`, `scanned` and `found` behind.
+// leaves `elements`, `matchedNames`, `templateNames` (version 2), `findings`,
+// `scanned` and `found` behind.
+//
+// VERSION 2 (2026-12-27, issue #2148) - `templateNames`, THE NAME AND THE ID
+// TOGETHER. `matchedNames` has no id, so before a delete the ids came from a
+// second read and were matched by their order. Nothing else changed.
 //
 // READ ONLY. Opens no transaction and needs none.
 //
@@ -25,6 +30,7 @@
 
 var elements = new List<Element>();
 var matchedNames = new List<string>();
+var templateNames = new Dictionary<ElementId, string>();
 var findings = new List<string>();
 var scanned = 0;
 
@@ -117,6 +123,10 @@ else
         }
 
         matchedNames.Add((string.IsNullOrEmpty(name) ? "(no name)" : name) + " - " + reason);
+
+        // VERSION 2 - the id beside the name (issue #2148).
+        templateNames[template.Id] = (string.IsNullOrEmpty(name) ? "(no name)" : name)
+            + "  (" + template.ViewType + " template) - " + reason;
     }
 
     if (mode == "unused" && elements.Count > 0)

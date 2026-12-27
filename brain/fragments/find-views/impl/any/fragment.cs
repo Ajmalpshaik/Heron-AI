@@ -1,8 +1,8 @@
 // NOT STANDALONE. Assumes `doc`, `viewType`, `nameContains`, `placement` and
 // `withoutTemplate` are in scope, and leaves `elements`, `skippedTemplates`,
 // `skippedNonDrawing`, `skippedInternal`, `skippedOtherType` (version 3),
-// `matchedButExcluded`, `byType`, `placedCount`, `onSheets` and `findings`
-// behind.
+// `matchedButExcluded`, `byType`, `placedCount`, `onSheets`, `findings` and
+// `viewNames` (version 4) behind.
 //
 // READ ONLY. Opens no transaction and needs none.
 //
@@ -102,6 +102,12 @@
 //   type, another view type, the placement asked, a template held. When the
 //   answer is empty, the views whose NAME matched are named with the reason
 //   each was passed over, so "found it and refused it" names what it refused.
+//
+// VERSION 4 (2026-12-27, issue #2148) - `viewNames`: THE NAME AND THE ID
+// TOGETHER. `elements` prints names with no ids, and DESCRIBE_ELEMENTS printed
+// ids with no names, so before a delete the two were matched by their order.
+// It is keyed by id because two views of different types may share one name.
+// It is every view in `elements`, in the same order, and nothing else changed.
 
 var wantedType = (viewType ?? "").Trim();
 var wantedName = (nameContains ?? "").Trim();
@@ -359,6 +365,12 @@ var ordered = withoutTemplate
     : found.OrderBy(v => v.Name, StringComparer.OrdinalIgnoreCase).ToList();
 
 var elements = ordered.Cast<Element>().ToList();
+
+// VERSION 4 - the id beside the name, for every view above (issue #2148).
+var viewNames = new Dictionary<ElementId, string>();
+foreach (var v in ordered)
+    viewNames[v.Id] = v.Name + "  (" + v.ViewType
+        + (placedOn.ContainsKey(v.Id) ? ", on sheet " + placedOn[v.Id] : "") + ")";
 
 int working = 0;
 foreach (var v in ordered)
