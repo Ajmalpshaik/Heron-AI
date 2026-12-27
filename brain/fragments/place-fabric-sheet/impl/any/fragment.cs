@@ -326,6 +326,12 @@ if (refused.Length == 0)
         {
             made = FabricSheet.Create(doc, host, sheetType.Id);
             if (made == null) throw new InvalidOperationException("Revit made no fabric sheet");
+            // BEFORE IT IS PLACED, and not to be taken out: in a host that has never
+            // held a fabric sheet Revit answers "transform defines the placement out
+            // of the host" for every point, the middle included, until the model has
+            // been worked out again with the new sheet in it (Revit 2024, 2026-12-27,
+            // five calls on two fresh slabs; with this line, placed at the first call).
+            regenerating = true; doc.Regenerate(); regenerating = false;
             made.PlaceInHost(host, placement);
             if (wantTop.HasValue) made.FabricLocation = wantTop.Value ? FabricLocation.TopOrExternal : FabricLocation.BottomOrInternal;
             regenerating = true; doc.Regenerate(); regenerating = false;
