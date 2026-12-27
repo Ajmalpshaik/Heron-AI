@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-VIE-013
 heron-step: 14
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -13,16 +13,22 @@ capability: FIND_UNTAGGED_ELEMENTS
 # GitHub issue #923: "accept every recommendation ... as written" - teach this
 # read room tags, and space and area tags, one tool for one job, no second
 # card). Version 1 read only the IndependentTag class, so a room carrying a
-# room tag read as untagged. The proof block below is version 1's, KEPT ON
-# PURPOSE as the record and the arrangement to re-prove from; its fingerprint
-# no longer matches. NEEDS-CHECKING Group RW owes the run (RW6, RW7).
-version: 2
+# room tag read as untagged. Version 2 was proven on 2026-12-05.
+#
+# VERSION 3 (2026-12-27, row 5b-2501): ONLY WHAT THE VIEW SHOWS IS COUNTED AS
+# MISSING A TAG. A whole model's 1,055 ducts asked about one plan answered 1,016
+# without a tag, nearly all on other floors. `elements` is now the untagged ones
+# the view shows, `notShown` counts the rest and `findings` says both. The view's
+# collector of tags no longer prints in the answer. The C# moved, so DRAFT until
+# NEEDS-CHECKING Group UR is run (D-30).
+version: 3
 source: OFFICIAL
 risk: READ
 
 purpose: >
   Splits a set of elements into the ones already tagged in one view and the ones
-  not. It answers a real question on its own - *"which ducts have not been
+  not. What the view does not show is counted apart (version 3), never as
+  missing a tag. It answers a real question on its own - *"which ducts have not been
   tagged"* is a drawing check somebody does before issuing - and it is the piece
   that hands TAG_ELEMENTS_IN_VIEW only the untagged ones.
 
@@ -71,7 +77,22 @@ contract:
       # (D-52).
       role: accounting
       type: ICollection<ElementId>
+    - name: notShown
+      # VERSION 3 (row 5b-2501). How many of the elements handed in this view
+      # does not show - another floor, cut away, hidden. They are in neither
+      # list above: a drawing is not missing a tag on what it does not draw.
+      role: accounting
+      type: int
+    - name: findings
+      # VERSION 3. One sentence with the three counts.
+      role: accounting
+      type: IList<string>
 
+proof-held: >
+  version 2's proof below no longer matches the code: version 3 (row 5b-2501)
+  hands on only what the view shows. Which elements read as tagged is version
+  2's. Version 3 is owed NEEDS-CHECKING Group UR before it is signed and
+  promoted.
 proof:
   date: '2026-12-05'
   by: Ajmal PS

@@ -1,5 +1,6 @@
 // NOT STANDALONE. Assumes `doc`, `view` and `elements` are in scope; leaves
-// `alreadyTagged` and `untagged` behind.
+// `elements` (the untagged ones this view shows), `alreadyTagged`, `notShown`
+// and `findings` behind.
 //
 // READ ONLY. Opens no transaction and needs none.
 //
@@ -44,14 +45,29 @@
 // which of these classes Revit's class filter accepts. A room tag on a room in a LINKED model
 // has no local room (TaggedLocalRoomId is InvalidElementId) and is skipped,
 // by the rule above. Space and area tags tag only this model's own.
+//
+// VERSION 3 (row 5b-2501). WHAT THE VIEW DOES NOT SHOW IS NOT MISSING A TAG.
+// Every duct of a model asked about one plan came back as 1,016 without a tag,
+// nearly all of them on other floors. What is handed on is now only what this
+// view shows; the rest is counted in `notShown`, and `findings` says both
+// numbers. Shown is what Revit's own collector for the view gives back. A room,
+// a space, an area or a zone is also taken as shown on the plan of its own
+// level: whether that collector gives them back when their category draws
+// nothing has not been seen in Revit, and dropping them would undo version 2.
+// Something this view holds a tag on is tagged, shown or not, as before.
 
+var alreadyTagged = new List<ElementId>();
+var remaining = new List<Element>();
+var notShown = 0;
+var findings = new List<string>();
+
+// The working sets live inside this block, so they are not in the answer.
+{
 var tagged = new HashSet<ElementId>();
 
-var tags = new FilteredElementCollector(doc, view.Id)
+foreach (var tag in new FilteredElementCollector(doc, view.Id)
     .OfClass(typeof(IndependentTag))
-    .Cast<IndependentTag>();
-
-foreach (var tag in tags)
+    .Cast<IndependentTag>())
 {
 #if REVIT2020 || REVIT2021
     // The only accessor these two releases have. A tag into a link has
@@ -106,19 +122,46 @@ foreach (var element in new FilteredElementCollector(doc, view.Id)
     tagged.Add(areaTag.Area.Id);
 }
 
+// VERSION 3: everything this view shows, read once.
+var shownHere = new HashSet<ElementId>(
+    new FilteredElementCollector(doc, view.Id).WhereElementIsNotElementType().ToElementIds());
+
+Level planLevel = null;
+try { planLevel = view.GenLevel; } catch (Exception) { }
+var plan = view as ViewPlan;
+
+// A placed room, space, area or zone on this plan's own level - an area only on
+// a plan of its own area scheme.
+Func<Element, bool> onThisPlan = element =>
+{
+    if (planLevel == null || !(element is SpatialElement || element is Zone)) return false;
+    try
+    {
+        if (element is SpatialElement && element.Location == null) return false;
+        var area = element as Area;
+        if (area != null && (plan == null || plan.AreaScheme == null || area.AreaScheme == null
+            || plan.AreaScheme.Id != area.AreaScheme.Id)) return false;
+        return element.LevelId == planLevel.Id;
+    }
+    catch (Exception) { return false; }
+};
+
 // The untagged set REPLACES `elements`, which is deliberate: it is what the
 // next step acts on, and it is the name every action in this library consumes.
 // Read the incoming list first, then rebind - the two cannot be the same object
 // while it is being walked.
-var alreadyTagged = new List<ElementId>();
-var remaining = new List<Element>();
-
 foreach (var element in elements)
 {
     if (element == null) continue;
 
     if (tagged.Contains(element.Id)) alreadyTagged.Add(element.Id);
-    else remaining.Add(element);
+    else if (shownHere.Contains(element.Id) || onThisPlan(element)) remaining.Add(element);
+    else notShown++;
 }
+}
+
+findings.Add(string.Format("{0} shown in '{1}' without a tag; {2} already tagged there{3}", remaining.Count, view.Name,
+    alreadyTagged.Count,
+    notShown > 0 ? string.Format("; {0} not shown in this view and not counted", notShown) : ""));
 
 elements = remaining;
