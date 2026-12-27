@@ -53,7 +53,7 @@ in [`tools/jobs/wall-ends-and-floor-boundary-scratch-2026-12-27.yaml`](../../too
 | **UF21** | **An end joined at a corner.** `MOVE_WALL_ENDS` version 2: move the joined end of an L, longer and then shorter; then `DISALLOW_JOIN` on that end and move it again | **Must refuse:** the first two, naming the wall at the corner and saying to let the join go first. The third moves it. |
 | **UF22** | **A wall swung round its other end.** `turn=true` on a wall with a door, once at each end, on a wall whose start was moved before; then on a wall with a partition on it | The door stands as far from the end that stays as before. The third: write down what Revit does with the partition; if it went along or came loose, the wall is put back and that is said. |
 | **UF23** | **A roof profile that crosses itself.** `CREATE_EXTRUSION_ROOF` version 3 ([row 5b-2422](../fragment-issues/row-5b-2422.md)): `0,0; 6000,2000; 6000,0; 0,2000`; `0,0; 3000,1000; 6000,2000; 6000,0; 3000,1000; 0,2000`; `0,0; 6000,0; 3000,0; 3000,2000`; then the gable `0,0; 6000,2000; 12000,0` | **Must refuse:** the first naming edges 1 and 3, the second naming corner 5, the third naming edge 2 as going back over edge 1; no roof and no reference plane. The gable is made. |
-| **UF24** | **A type the project has not got.** `CREATE_EDGE_SWEEPS` version 3 ([row 5b-2423](../fragment-issues/row-5b-2423.md)): gutter with `typeName=No Such Gutter`; then a real one | **Must refuse:** the outcome line says REFUSED, not NOTHING CHANGED, and names the types there are. The second runs along the eaves. |
+| ~~**UF24**~~ | **A type the project has not got.** `CREATE_EDGE_SWEEPS` version 3 ([row 5b-2423](../fragment-issues/row-5b-2423.md)): gutter with `typeName=No Such Gutter`; then a real one | **Must refuse:** the outcome line says REFUSED, not NOTHING CHANGED, and names the types there are. The second runs along the eaves. |
 
 ### Run on Revit 2024, 2026-12-27
 
@@ -95,3 +95,16 @@ The same scratch model, cards from branch `session/FIXREV-20261227` at `bb6abf2e
 | UF22 | **Part, PASS.** With a door, from the end and from the start: the door stood 4331 mm from the end that stays both times | the wall with a partition |
 
 Nothing here signs or promotes anything.
+
+### Later run on Revit 2024, 2026-12-27 (seventh batch)
+
+Main `bdbb635e2`, a scratch project. Nothing is
+signed or promoted. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| UF19 | **Part, FAIL** on one point. `EDIT_FLOOR_BOUNDARY` on a floor in a group: REFUSED, *is in a group. Change it in Edit Group*, but **the group's id is not given** ([row 5b-2541](../fragment-issues/row-5b-2541.md)) | the id; a pinned wall on `MOVE_ELEMENTS` and `MOVE_WALL_ENDS` version 2 |
+| UF24 | **PASS.** *No Such Gutter* REFUSED with the types there are; a real gutter made along 2 edges | - |
+
+Also seen once: an `EDIT_FLOOR_BOUNDARY` call met a warning box of Revit's (`Dialog_Revit_DocWarnDialog`, no words
+given) and was rolled back with the model as it was; the same call again was KEPT.

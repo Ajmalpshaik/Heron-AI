@@ -49,7 +49,7 @@ new tools are in
 | ~~**UG17**~~ | **The arrow of a reference elevation.** `CREATE_REFERENCE_VIEW` version 2: one mark each to the East, North, South and West elevations. Look at the plan | Each arrow points the way that elevation looks. The answer says to look at it, because Revit gives no way to read an arrow. |
 | **UG18** | **The same where the plan is turned**, by its crop or to True North; and an elevation Revit will not let a mark refer to | Write down which way the arrow points: this is NOT KNOWN, and the answer says so with how far the mark was turned. **Must refuse:** the last in Revit's own words, with no *Parameter name* at the end, and no empty mark left. |
 | **UG19** | **What hangs on a displaced element.** `DISPLACE_ELEMENTS` version 2: a wall with three doors; a ceiling with a light on it; a wall with a switch on its face; a curtain wall; a wall with a door and an opening, joined to another wall with a door of its own; then `putBack=all` | What hangs on it goes with it and is counted. What Revit will not take along is named and does not stop the rest. The joined wall's door stays, and neither it nor the opening is named. Put back, all stand where they were. |
-| **UG20** | **A crop shape typed as its corners.** `SET_VIEW_CROP` version 4: `corners=` six corners of an L in millimetres; then two corners; a shape that crosses itself; the L typed in metres; `corners` and a loop handed on together. The shape that crosses itself also on a plan that is not cropped. Then a loop handed on by `READ_ROOM_GEOMETRY`, and a plain rectangle | The view is cropped to the L. **Must refuse:** the next four, and the crop is as it was; the plan that was not cropped is still not cropped. The last two work as they did in version 3. |
+| ~~**UG20**~~ | **A crop shape typed as its corners.** `SET_VIEW_CROP` version 4: `corners=` six corners of an L in millimetres; then two corners; a shape that crosses itself; the L typed in metres; `corners` and a loop handed on together. The shape that crosses itself also on a plan that is not cropped. Then a loop handed on by `READ_ROOM_GEOMETRY`, and a plain rectangle | The view is cropped to the L. **Must refuse:** the next four, and the crop is as it was; the plan that was not cropped is still not cropped. The last two work as they did in version 3. |
 
 ### Run on Revit 2024, 2026-12-27
 
@@ -87,3 +87,13 @@ The same scratch model, cards from branch `session/FIXREV-20261227` at `bb6abf2e
 | UG20 | **Part, PASS.** The L by its six corners. Two corners, and a shape that crosses itself: REFUSED. At `545cb0aad`: the rectangle round elements with a margin, the L, two corners and the crossing shape on a cropped plan, as they should be. **FAILED there:** the crossing shape on a plan that was not cropped was refused in the right words, but the outcome read KEPT, 3 modified. Repaired: a refused shape is rolled back whole | the crossing shape on a plan that is not cropped, again; metres; corners with a loop; the loop from a room |
 
 Nothing here signs or promotes anything.
+
+### Later run on Revit 2024, 2026-12-27 (seventh batch)
+
+Main `bdbb635e2` for UG20; the commit of UG18 is not named. A scratch project. Nothing is
+signed or promoted. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| UG18 | **Part.** A plan turned 45 degrees: the reference section is placed and reads back, its arrows point up and right for a line typed left to right, and **the reply says nothing of the turn** ([row 5b-2540](../fragment-issues/row-5b-2540.md)). An elevation mark that would open a plan: REFUSED in Revit's own words, *This view cannot be referenced by elevations*, with no *Parameter name* and no mark left - **PASS** | an elevation mark in the turned plan |
+| UG20 | **PASS**, the rest: the L in metres refused (*typed in millimetres*), corners with a loop refused, a loop from `READ_ROOM_GEOMETRY` kept, a plan that cannot take a shape refused. The crossing shape on a plan that is not cropped had already been run again at `eb6c3b5d4`: REFUSED, nothing changed | - |

@@ -26,14 +26,14 @@ first; UH17 needs Revit 2020.
 | | *COMBINE_FAMILY_FORMS version 5* (#2214) | |
 | **UH3** | **A void Revit will not cut with.** A solid and three voids, one of them drawn to graze a face by 0.05 mm | Refused as before, and the reply names that void and where it nearly meets the face; the other two are said to be good. No trial cut is left. With the void moved clear, all three cut. |
 | | *REPORT_FAMILY_FORMS version 10 and FLEX_FAMILY version 8* (#2216) | |
-| **UH4** | **The size after the voids have cut.** A block 200 deep with a void that takes 30 off its top. Read it; then `FLEX_FAMILY` `trials=types` in a family with two types | Finished size 170, and the size as drawn beside it, said to be as drawn. Then one size a type, and the family is on the type it was on. **Must refuse:** `trials=types: Nowhere`. |
+| ~~**UH4**~~ | **The size after the voids have cut.** A block 200 deep with a void that takes 30 off its top. Read it; then `FLEX_FAMILY` `trials=types` in a family with two types | Finished size 170, and the size as drawn beside it, said to be as drawn. Then one size a type, and the family is on the type it was on. **Must refuse:** `trials=types: Nowhere`. |
 | | *SELECT_LOADED_FAMILY, new, and FIND_PURGEABLE_ELEMENTS version 5* (#2211) | |
 | **UH5** | **One loaded family by its name.** A scratch family with a nested family that is not placed. Pick it by name, then `DELETE_ELEMENTS` as a dry run on what it handed on | It is picked, *nothing placed*, and the dry run lists that family and its types and nothing else. **Must refuse:** half of its name; it picks nothing and names the close ones. |
 | | *SET_FAMILY_CONNECTOR_ROLES version 12* (row 5b-2251) | |
 | **UH6** | **A setting for each connector.** Two pipe connectors, `settings=` In on one id, Out on the other, and one setting for both | Properties shows In on the first, Out on the second, and the shared setting on both. One Undo takes it all back. **Must refuse:** Out and In both asked of one connector; nothing is changed. |
 | **UH7** | **A call of the old form**, as version 11 was proved | **Must not change:** the same answer as version 11's proof. |
 | | *LABEL_FAMILY_RADIUS version 10* (row 5b-2224) | |
-| **UH8** | **A blend's two circles.** A blend from a circle of radius 100 to one of 50. Two radius parameters at 100 and 50, each with its end named after the form. Then change both values | Each end follows its own parameter. Write down whether Revit takes the dimension at all. **Must refuse:** two ends of one size with no end named; an end named on an extrusion. |
+| ~~**UH8**~~ | **A blend's two circles.** A blend from a circle of radius 100 to one of 50. Two radius parameters at 100 and 50, each with its end named after the form. Then change both values | Each end follows its own parameter. Write down whether Revit takes the dimension at all. **Must refuse:** two ends of one size with no end named; an end named on an extrusion. |
 | | *LOCK_FORM_SKETCH_TO_PLANES version 4* (row 5b-2223) | |
 | **UH9** | **A swept blend's end shapes held.** A swept blend on a straight path along *Center (Front/Back)*, both circles labelled. The form with `profiles` after it, `planes=Center (Front/Back)`. Change both radii, and back | Two locks, and both centres stay on the plane. Write down whether they drift without the locks. **Must refuse:** `profiles` after a sweep. |
 | **UH10** | **The same swept blend without the word** | **Must not change:** its path is locked, and its end shapes are not. |
@@ -98,3 +98,16 @@ Then the repairs, at `9d1516a10`, and UH21 and UH27 again at `f1f2c21a1`, in a s
 UH16, UH17, UH22 and UH25 were not run. `REPORT_FAMILY_FORMS` took an element number at `f1f2c21a1`, and refused 999999999.
 
 Nothing here signs or promotes anything.
+
+### Later run on Revit 2024, 2026-12-27 (seventh batch)
+
+Main `3d712269f`, a new scratch family. Nothing is
+signed or promoted. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| UH2 | **Seen, and not as the row says.** A formula giving a thickness of -700 was **taken by Revit**: the extrusion lies below its plane, the reply says *it gives -700.0*, and it was kept. For an extrusion end the call does not fail | whether any negative value makes a family Revit cannot rebuild |
+| UH4 | **PASS**, the two-type half: one size a type, and the family back on type *B* | - |
+| UH6 | **Part, PASS.** *In* on one connector, *Out* on the other and *Preset* on both, read back; *Out* and *In* asked of one connector refused | one Undo |
+| UH8 | **PASS**, the refusal: two ends of 100 with no end named refused, and *base* taken | - |
+| UH14 | **Part, PASS.** `end=0.15` on a form 100 deep refused with *write 0.15 mm* | a form in a group |

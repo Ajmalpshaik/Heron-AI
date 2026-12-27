@@ -17,6 +17,19 @@ signed or promoted.
 Also found that evening and already recorded by another session: a family export whose name matches
 nothing gives no sentence ([issue #2377](https://github.com/Ajmalpshaik/Heron-AI/issues/2377), row 5b-2440).
 
+## Group UM, seventh batch
+
+Its page came in with pull request #2401, after this branch last took main. Branch of #2401 at
+`aba5a4ff7`.
+
+| ID | Result | Left |
+|---|---|---|
+| UM1 | **Part, PASS.** A pipe: 50 KEPT, 50 again NOTHING CHANGED. A cable tray: 310 and 320 KEPT and read back, with no word that they are not in the list - another session has that | the sizes in Cable Tray Settings, written down |
+| UM3 | NOT RUN: both in one call | that |
+| UM4 | **PASS.** `GROUP_ELEMENTS` does make a group, though the page says no tool does. The member alone: NOTHING CHANGED, in `blocked`; the member with a free desk: only the free desk moved | - |
+| UM6 | **Part.** A wall as the CAD file: nothing made and `LIST_CAD_LAYER_NAMES` named, but the outcome reads NOTHING CHANGED, not REFUSED ([issue #2325](https://github.com/Ajmalpshaik/Heron-AI/issues/2325)) | the outcome word |
+| UM11 | NOT RUN: a Variable layer, split regions and a sweep - no tool makes them, it needs a hand | all three |
+
 ## Runs with no check row of their own
 
 All Revit 2024, 2026-12-27. The commit is not named for every one of these.

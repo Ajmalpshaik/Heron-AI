@@ -45,7 +45,7 @@ What is left of UE35, and the second half of UE40, now need an older add-in put 
 | **UE9** | **Narrow panes.** Dock Commands and Activity as narrow as they go | The words beside CHANGES wrap, the scroll bar is thin, and Select, Zoom and Undo show the ring. |
 | | *A tool that says no* | |
 | **UE10** | **Find Duplicates with a tolerance of 600 mm.** Then `CREATE_MEP_RUNS` with a round duct type and a run of one point, `d250: 0,0,2700` ([row 5b-2374](../fragment-issues/row-5b-2374.md)) | *refused: ...* in the tool's own words, the banner *The tool refused - see the chat*, nothing kept, and the gap report counts it as declined, not as a crash. The same for the run: it names run 1, says that a run needs at least two points, and nothing is drawn. |
-| **UE11** | **A real crash.** A small tool of your own that divides by zero | **Must not change:** it still says *threw while running*, and the gap report counts it. |
+| ~~**UE11**~~ | **A real crash.** A small tool of your own that divides by zero | **Must not change:** it still says *threw while running*, and the gap report counts it. |
 | **UE12** | **A tool that presses a button.** A small tool that looks up Revit's `ID_VIEW_ZOOM_FIT` and posts it; then the same with the id of the Heron button | First: it runs. **Must refuse:** the second is refused before anything is pressed, and nothing connects. |
 | **UE13** | **Heron's own Undo**, and `open-render-dialog` | Both work as before. |
 | | *Tools* | |
@@ -180,3 +180,12 @@ promoted. A row not named here did not run.
 | ID | Result | Left |
 |---|---|---|
 | UE18 | **Part** (commit not named), the first half: one wall selected, *attach these walls to that roof* went to `SHAPE_WALL_TOPS_TO_ROOF`, REFUSED *there is no roof above it*; nothing changed | the attach itself, on a release that has the tool |
+
+### Later run on Revit 2024, 2026-12-27 (seventh batch)
+
+Main `bdbb635e2`, with one line that divides by zero added to a throwaway copy of a tool. Nothing is
+signed or promoted. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| UE11 | **PASS.** *threw while running: Attempted to divide by zero*, NOT ANSWERED, and the crash count of the gap report went up by one | - |

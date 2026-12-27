@@ -263,3 +263,15 @@ promoted. A row not named here did not run.
 | UC42 | **Part, PASS**, the openings audit: 8 pipes in one opening counted 8, six named *and 2 more*; an empty opening was reported STALE | two wrong joints |
 | UC59 | **Part, PASS.** Eight pipes through one wall were each found with the wall named; two overlapping wall pairs read as one line twice, then two lines each with its own pair's ids; one ceiling over three rooms gave each room its own height and coverage, and a room whose limit was under it read NO CEILING MEASURED with the reason | the Navisworks file, an in-place ceiling, a link on 2024 |
 | UC61 | **Part.** Passed: pipe schedules (20, and the segments using them), connector loads in L/s and Pa (an unconnected duct said empty), duct weight with a flex duct listed and not weighed (the weights carry no unit), filterable parameters, view template control on views without one, a type catalogue in a project refused, the bounding box of 1,053 of 1,053 ducts. **FAIL:** the pressure drop read internal units and listed all 32 systems for a name that matched none - repaired in pull request #2402 | the pressure drop on the repair; room limits, view references, energy settings, constraints, material takeoff, family tables, global parameters, sprinkler and space reports |
+
+### Later run on Revit 2024, 2026-12-27 (seventh batch)
+
+Main `3d712269f`, a scratch project. Nothing is
+signed or promoted. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| UC56 | **FAIL** on one case: a room that is placed and **not enclosed** reported everything outside with no reason. Passed to another session, which repairs it in pull request #2445 | that case on the repair; a room that is not placed at all - NOT RUN, it needs a hand |
+
+Also seen: a room is named only as Revit shows it, *Name Number* (*Room 711*). Its number alone and its element
+id are refused, where a view takes its id.
