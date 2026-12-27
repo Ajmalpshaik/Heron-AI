@@ -1,7 +1,7 @@
 // NOT STANDALONE. Assumes `doc`, `elements`, `accessorySymbol` and
 // `positionAlong` are in scope, and leaves `placed`, `leftSevered`,
 // `notARun`, `refused`, `refusedWhy`, `notTurned`, `notSized`, `notTrimmed`,
-// and `notJoined` behind.
+// `notJoined` and `sidePorts` behind.
 //
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16). It matters more here than
 // usual: a half-done insert leaves a severed system, and one undo has to put
@@ -133,11 +133,32 @@
 //     uncut, and refusedWhy says which way each one points;
 //   - Revit will not place the part at all -> every run is refused, uncut,
 //     with Revit's reason, instead of cut first and left in two pieces;
-//   - a part without exactly two free ends cannot be judged, and goes on as
-//     version 5 did.
+//   - a part with more than two ends was not judged then. Version 8 judges it.
 // And leftSevered names the PIECE left loose. It named the run's id, which
 // after Revit's cut belongs to one half - on the riser, the half that WAS
 // joined - so the modeller was sent to the wrong pipe.
+//
+// THE THROUGH PAIR - VERSION 8 (rows 5b-2630 and 5b-2631).
+//
+// Revit 2024, 2026-12-28: M_Alarm Check Valve has four pipe connectors - 100
+// down, 100 up, and trim ports of 50 and 32 on its side. Version 7 judged only
+// a part with exactly two ends, so on a level pipe this one was kept upright
+// with the pipe cut and one half open, and on a riser, where it was joined
+// right, the reply said its size (50 dia) was wrong: a trim port was read.
+// Now a part is judged by its THROUGH PAIR: the two ends of the run's own kind
+// that face opposite ways on one line - the largest such pair, and between
+// equal ones the one the family links. The flow line, the size, the turn, the
+// trim, the joins and every sentence use that pair only; the other ends are
+// named once, in sidePorts, as left open. A part with no such pair (an angle
+// part, a cap) or with equal ones (a cross) is refused before the cut.
+//   - Connectors of another kind - the electrical one of a motorised damper -
+//     are passed over. Counted, they had the same effect as a side port.
+//   - A part with two ends is judged as before, but for two that plainly do
+//     not face opposite ways.
+//   - The joint sizes are read back after the join. The same day a 65 valve was
+//     joined to a 100 riser with no reducer, and the reply said only that Revit
+//     "may fit a transition".
+//   - The turn and trim lines of a run that is then taken back go with it.
 
 var placed = new List<ElementId>();
 var leftSevered = new List<ElementId>();
@@ -148,6 +169,7 @@ var notTurned = new List<string>();
 var notSized = new List<string>();
 var notTrimmed = new List<string>();
 var notJoined = new List<string>();
+var sidePorts = new List<string>();
 
 // Size of a connector as text, in mm, for the lines a person reads.
 Func<Connector, string> sizeText = c =>
@@ -239,14 +261,116 @@ Func<Element, List<Connector>> freeConnectorsOf = element =>
     return free;
 };
 
+// Version 8: which two ends the run goes through. `at` is where each end is, in
+// feet; `facing` the way it points, null where Revit would not say; `size` the
+// side of a square of the same opening; `linkedTo` the end the family links it
+// to, or -1. Answers the two ends, or -1, -1 and why there is no such pair.
+// ---- RUN ALONE: begin (tests/test_through_pair.py)
+Func<string, IList<double[]>, IList<double[]>, IList<double>, IList<int>, Tuple<int, int, string>> throughPair =
+    (kind, at, facing, size, linkedTo) =>
+{
+    Func<double[], double[], double> dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+    const double opposite = -0.985;     // 180 degrees apart, give or take 10
+    if (at.Count == 0) return Tuple.Create(-1, -1, "it has no " + kind + " connector");
+    if (at.Count == 1)
+        return Tuple.Create(-1, -1, "it has only one " + kind + " connector, so a run cannot go through it");
+    if (at.Count == 2)
+    {
+        if (facing[0] != null && facing[1] != null && dot(facing[0], facing[1]) > opposite)
+            return Tuple.Create(-1, -1, string.Format("the ways its two {0} ends face are {1:0} degrees apart and not "
+                + "180, so a straight run cannot go through it (an angle part)", kind,
+                Math.Acos(Math.Max(-1.0, Math.Min(1.0, dot(facing[0], facing[1])))) * 180.0 / Math.PI));
+        return Tuple.Create(0, 1, (string)null);
+    }
+
+    var pairs = new List<Tuple<int, int, double>>();
+    for (int i = 0; i < at.Count; i++)
+        for (int j = i + 1; j < at.Count; j++)
+        {
+            if (facing[i] == null || facing[j] == null || dot(facing[i], facing[j]) > opposite) continue;
+            var across = new[] { at[j][0] - at[i][0], at[j][1] - at[i][1], at[j][2] - at[i][2] };
+            double length = Math.Sqrt(dot(across, across));
+            double alongI = dot(across, facing[i]), alongJ = dot(across, facing[j]);
+            // Each points away from the other, out of the part.
+            if (length < 1e-9 || alongI >= 0 || alongJ <= 0) continue;
+            // On one line: neither stands more than 1 mm, or 1 in 100, off the other's.
+            double off = Math.Sqrt(Math.Max(0, length * length - Math.Min(alongI * alongI, alongJ * alongJ)));
+            if (off > Math.Max(1.0 / 304.8, length / 100)) continue;
+            pairs.Add(Tuple.Create(i, j, Math.Min(size[i], size[j])));
+        }
+    if (pairs.Count == 0)
+    {
+        int unread = facing.Count(f => f == null);
+        return Tuple.Create(-1, -1, string.Format("no two of its {0} {1} ends face opposite ways on one line, so a "
+            + "straight run cannot go through it{2}", at.Count, kind,
+            unread == 0 ? "" : " (Revit would not say which way " + unread + " of them face)"));
+    }
+    double largest = pairs.Max(p => p.Item3);
+    var tied = pairs.Where(p => p.Item3 > largest - 0.5 / 304.8).ToList();
+    if (tied.Count > 1)
+    {
+        var linked = tied.Where(p => linkedTo[p.Item1] == p.Item2 || linkedTo[p.Item2] == p.Item1).ToList();
+        if (linked.Count != 1)
+            return Tuple.Create(-1, -1, string.Format("{0} pairs of its {1} {2} ends face opposite ways on one line at "
+                + "the same size (a cross-like part), and the family links {3} of them, so nothing says which pair "
+                + "the run goes through", tied.Count, at.Count, kind, linked.Count == 0 ? "none" : "more than one"));
+        tied = linked;
+    }
+    return Tuple.Create(tied[0].Item1, tied[0].Item2, (string)null);
+};
+// ---- RUN ALONE: end
+
+// The free ends of the run's own kind on a part, as plain values: id, place,
+// facing, size, size in words, and the id of the end the family links it to.
+Func<Element, Domain, List<Tuple<int, double[], double[], double, string, int>>> endsOf = (part, wanted) =>
+{
+    var ends = new List<Tuple<int, double[], double[], double, string, int>>();
+    foreach (var c in freeConnectorsOf(part))
+    {
+        double[] at;
+        try
+        {
+            if (c.Domain != wanted) continue;
+            at = new[] { c.Origin.X, c.Origin.Y, c.Origin.Z };
+        }
+        catch { continue; }
+        double[] facing = null;
+        try
+        {
+            var way = c.CoordinateSystem.BasisZ.Normalize();
+            facing = new[] { way.X, way.Y, way.Z };
+        }
+        catch { }
+        double size = 0;
+        try
+        {
+            size = c.Shape == ConnectorProfileType.Round ? Math.Sqrt(Math.PI) * c.Radius : Math.Sqrt(c.Width * c.Height);
+        }
+        catch { }
+        int linked = -1;
+        try
+        {
+            var info = c.GetMEPConnectorInfo();
+            if (info != null && info.LinkedConnector != null) linked = info.LinkedConnector.Id;
+        }
+        catch { }
+        ends.Add(Tuple.Create(c.Id, at, facing, size, sizeText(c), linked));
+    }
+    return ends;
+};
+Func<string, List<Tuple<int, double[], double[], double, string, int>>, Tuple<int, int, string>> pairOf = (kind, ends) =>
+    throughPair(kind, ends.Select(e => e.Item2).ToList(), ends.Select(e => e.Item3).ToList(),
+        ends.Select(e => e.Item4).ToList(), ends.Select(e => ends.FindIndex(o => o.Item1 == e.Item6)).ToList());
+
 // Version 6: which way the accessory's flow points, read once from a placement
 // that is taken back at once. Vertical means less than 1 in 100 off plumb.
 Func<XYZ, bool> isVertical = direction =>
     direction.GetLength() > 1e-9
     && new XYZ(direction.X, direction.Y, 0).GetLength() < 0.01 * direction.GetLength();
 bool trialDone = false;
-bool flowKnown = false;
-bool flowVertical = false;
+// The trial's ends, by kind; none until it has been placed. A lambda, because a
+// list at this level would be printed in the reply as if it were an answer.
+Func<bool, List<Tuple<int, double[], double[], double, string, int>>> sampleEndsOf = forDuct => null;
 string trialRefused = null;
 Action<XYZ> tryPlacing = at =>
 {
@@ -266,13 +390,10 @@ Action<XYZ> tryPlacing = at =>
         else
         {
             doc.Regenerate();
-            var ends = freeConnectorsOf(sample);
-            if (ends.Count == 2)
-            {
-                var axis = ends[1].Origin - ends[0].Origin;
-                flowKnown = axis.GetLength() > 1e-9;
-                flowVertical = isVertical(axis);
-            }
+            // Both kinds, as plain values: the call may hold ducts and pipes.
+            var ductEnds = endsOf(sample, Domain.DomainHvac);
+            var pipeEnds = endsOf(sample, Domain.DomainPiping);
+            sampleEndsOf = forDuct => forDuct ? ductEnds : pipeEnds;
         }
     }
     catch (Exception ex) { trialRefused = ex.Message; }
@@ -348,6 +469,27 @@ foreach (var element in elements)
             accessorySymbol.Name, trialRefused));
         continue;
     }
+    // Version 8: the two ends the run goes through, and refused here without them.
+    var kind = isDuct ? "duct" : "pipe";
+    var runDomain = isDuct ? Domain.DomainHvac : Domain.DomainPiping;
+    var sampleEnds = sampleEndsOf(isDuct);
+    bool flowKnown = false, flowVertical = false;
+    if (sampleEnds != null)
+    {
+        var through = pairOf(kind, sampleEnds);
+        if (through.Item3 != null)
+        {
+            refused.Add(runId);
+            refusedWhy.Add(string.Format("run {0}: '{1}' does not go into a {2}: {3}. The run was not cut; use a type "
+                + "with two ends in line, or place this one by hand in Revit", runId, accessorySymbol.Name, kind,
+                through.Item3));
+            continue;
+        }
+        double[] one = sampleEnds[through.Item1].Item2, two = sampleEnds[through.Item2].Item2;
+        var axis = new XYZ(two[0] - one[0], two[1] - one[1], two[2] - one[2]);
+        flowKnown = axis.GetLength() > 1e-9;
+        flowVertical = isVertical(axis);
+    }
     bool runVertical = false, runRead = false;
     try { runVertical = isVertical(line.GetEndPoint(1) - line.GetEndPoint(0)); runRead = true; } catch { }
     if (flowKnown && runRead && flowVertical != runVertical)
@@ -399,6 +541,7 @@ foreach (var element in elements)
         continue;
     }
     bool takeBack = false;
+    int turnedBefore = notTurned.Count, trimmedBefore = notTrimmed.Count;
     try
     {
         // The break. Ducts and pipes have separate utilities and no shared call.
@@ -457,19 +600,45 @@ foreach (var element in elements)
 
         doc.Regenerate();
 
-        var accessoryEnds = freeConnectorsOf(accessory);
+        // Version 8: the two ends the run goes through, on this one. Held by id -
+        // sizing and turning move them - and worked out again should an id be gone.
+        var pairIds = new HashSet<int>();
+        string noPair = null;
+        Action findPair = () =>
+        {
+            var ends = endsOf(accessory, runDomain);
+            var through = pairOf(kind, ends);
+            noPair = through.Item3;
+            pairIds.Clear();
+            if (noPair != null) return;
+            pairIds.Add(ends[through.Item1].Item1);
+            pairIds.Add(ends[through.Item2].Item1);
+        };
+        Func<List<Connector>> pairNow = () =>
+        {
+            var two = freeConnectorsOf(accessory).Where(c => pairIds.Contains(c.Id)).ToList();
+            if (two.Count == 2) return two;
+            findPair();
+            return freeConnectorsOf(accessory).Where(c => pairIds.Contains(c.Id)).ToList();
+        };
+        findPair();
+        var accessoryEnds = pairNow();
+        if (accessoryEnds.Count != 2)
+        {
+            takeBack = true;
+            refused.Add(runId);
+            refusedWhy.Add(string.Format("run {0}: '{1}' does not go into a {2}: {3} - the run was put back as it was",
+                runId, accessorySymbol.Name, kind, noPair ?? "its two ends could not be read once it was placed"));
+            continue;
+        }
 
         // Version 4: the accessory takes the run's size before it is turned or
         // joined, so Revit has no reason to put a transition or a reducer in.
+        // Version 8: what is said about it waits until the joints are read back.
+        string sizeNote = null;
         if (!haveRunSize)
         {
-            notSized.Add(string.Format("run {0}: Revit gave no end of the run to read its size from - the "
-                + "accessory left at its own size", runId));
-        }
-        else if (accessoryEnds.Count == 0)
-        {
-            notSized.Add(string.Format("run {0}: the accessory has no free end to size - left at its own size",
-                runId));
+            sizeNote = "Revit gave no end of the run to read its size from, so the accessory was left at its own size";
         }
         else
         {
@@ -484,13 +653,13 @@ foreach (var element in elements)
 
             if (shapeDiffers)
             {
-                notSized.Add(string.Format("run {0}: the run is {1} ({2}) and the accessory's ends are {3} - a "
-                    + "different shape, so it was left at its own size ({4}) and Revit may fit a transition",
-                    runId, runShape, runSize, accessoryEnds[0].Shape, sizeText(accessoryEnds[0])));
+                sizeNote = string.Format("the run is {0} ({1}) and the accessory's ends are {2} - a different shape, "
+                    + "so it was left at its own size ({3})", runShape, runSize, accessoryEnds[0].Shape,
+                    string.Join(" and ", accessoryEnds.Select(sizeText).Distinct()));
             }
             else if (!allSame)
             {
-                string before = sizeText(accessoryEnds[0]);
+                string before = string.Join(" and ", accessoryEnds.Select(sizeText).Distinct());
                 // A type parameter that changes would resize every accessory of
                 // that type in the model: read them all before, compare after.
                 var typeBefore = new Dictionary<string, string>();
@@ -564,7 +733,7 @@ foreach (var element in elements)
 
                     if (why == null)
                     {
-                        foreach (var end in freeConnectorsOf(accessory))
+                        foreach (var end in pairNow())
                         {
                             if (!sameSize(end, runShape, runRadius, runWidth, runHeight))
                             {
@@ -587,8 +756,8 @@ foreach (var element in elements)
                 }
 
                 if (why != null)
-                    notSized.Add(string.Format("run {0}: the accessory was left at its own size ({1}), the run is "
-                        + "{2}: {3} - Revit may fit a transition or reducer", runId, before, runSize, why));
+                    sizeNote = string.Format("the accessory was left at its own size ({0}), the run is {1}: {2}",
+                        before, runSize, why);
                 try { doc.Regenerate(); }
                 catch (Exception ex)
                 {
@@ -600,7 +769,7 @@ foreach (var element in elements)
                         + "- {1}; left as it was", runId, ex.Message));
                     continue;
                 }
-                accessoryEnds = freeConnectorsOf(accessory);
+                accessoryEnds = pairNow();
             }
         }
 
@@ -610,8 +779,8 @@ foreach (var element in elements)
         XYZ runDirection = null;
         try { runDirection = (line.GetEndPoint(1) - line.GetEndPoint(0)).Normalize(); } catch { }
         if (runDirection != null && accessoryEnds.Count != 2)
-            notTurned.Add(string.Format("run {0}: the accessory has {1} free end(s), not 2 - not turned",
-                runId, accessoryEnds.Count));
+            notTurned.Add(string.Format("run {0}: the accessory's two ends could not be read after it was sized - not "
+                + "turned", runId));
         if (runDirection != null && accessoryEnds.Count == 2)
         {
             var runFlat = new XYZ(runDirection.X, runDirection.Y, 0);
@@ -633,7 +802,7 @@ foreach (var element in elements)
                         ElementTransformUtils.RotateElement(doc, accessory.Id,
                             Line.CreateBound(point, point + XYZ.BasisZ), angle);
                         doc.Regenerate();
-                        accessoryEnds = freeConnectorsOf(accessory);
+                        accessoryEnds = pairNow();
                     }
                     catch (Exception ex)
                     {
@@ -819,7 +988,7 @@ foreach (var element in elements)
                 double d; try { d = c.Origin.DistanceTo(at); } catch { continue; }
                 if (d < halfBest) { halfBest = d; halfEnd = c; }
             }
-            foreach (var c in freeConnectorsOf(accessory))
+            foreach (var c in freeConnectorsOf(accessory).Where(end => pairIds.Contains(end.Id)))
             {
                 double d; try { d = c.Origin.DistanceTo(at); } catch { continue; }
                 if (d < accessoryBest) { accessoryBest = d; accessoryEnd = c; }
@@ -839,6 +1008,81 @@ foreach (var element in elements)
             var why = joinAtPoint(cutHalves[i], joinAt[i]);
             if (why == null) joins++;
             else { failedHalves.Add(i); failedWhy.Add(why); }
+        }
+
+        // Version 8: the joints read back. Is each half still joined, and is its
+        // end the same size as the accessory's end it is joined to?
+        var twoSizes = new List<string>();
+        var jointNotes = new List<string>();
+        if (joins > 0)
+        {
+            try { doc.Regenerate(); }
+            catch (Exception ex)
+            {
+                takeBack = true;
+                refused.Add(runId);
+                refusedWhy.Add(string.Format("run {0}: Revit could not rebuild the model after joining the accessory "
+                    + "- {1}; left as it was", runId, ex.Message));
+                continue;
+            }
+            for (int i = 0; i < cutHalves.Count; i++)
+            {
+                if (failedHalves.Contains(i)) continue;
+                try
+                {
+                    Connector mine = null, theirs = null;
+                    var atCut = ((MEPCurve)cutHalves[i]).ConnectorManager.Connectors.Cast<Connector>()
+                        .Where(c => c != null && (c.ConnectorType == ConnectorType.End))
+                        .OrderBy(c => c.Origin.DistanceTo(joinAt[i])).First();
+                    foreach (Connector reference in atCut.AllRefs)
+                    {
+                        if (reference == null || reference.Owner == null || reference.Owner.Id == cutHalves[i].Id
+                            || reference.Owner is MEPSystem || reference.Owner is InsulationLiningBase) continue;
+                        mine = atCut;
+                        theirs = reference;
+                        if (reference.Owner.Id == accessory.Id) break;
+                    }
+                    if (mine == null)
+                    {
+                        joins--;
+                        failedHalves.Add(i);
+                        failedWhy.Add("Revit took the join and the half still reads open");
+                    }
+                    else if (theirs.Owner.Id != accessory.Id)
+                        jointNotes.Add(string.Format("Revit put element {0} between the half {1} and the accessory",
+                            theirs.Owner.Id, cutHalves[i].Id));
+                    else if (mine.Shape == ConnectorProfileType.Round
+                        ? !sameSize(theirs, mine.Shape, mine.Radius, 0, 0)
+                        : !sameSize(theirs, mine.Shape, 0, mine.Width, mine.Height))
+                        twoSizes.Add(string.Format("the half {0} is {1} and the accessory's end it is joined to is {2}",
+                            cutHalves[i].Id, sizeText(mine), sizeText(theirs)));
+                }
+                catch (Exception ex)
+                {
+                    jointNotes.Add(string.Format("the joint to the half {0} could not be read back - {1}",
+                        cutHalves[i].Id, ex.Message));
+                }
+            }
+        }
+        if (twoSizes.Count > 0)
+            jointNotes.Insert(0, string.Format("THE JOINT SIZES ARE NOT EQUAL: {0}. No reducer stood there when this was "
+                + "read; Revit puts one in by itself at some joints after this ends, and at others never, so look at "
+                + "each joint, and fit a reducer or use a type of the run's size", string.Join(", and ", twoSizes)));
+        else if (sizeNote != null && joins > 0 && jointNotes.Count == 0)
+            jointNotes.Add("read back, the joint sizes are equal");
+        if (sizeNote != null) jointNotes.Add(sizeNote);
+        if (jointNotes.Count > 0)
+            notSized.Add(string.Format("run {0}: {1}", runId, string.Join("; ", jointNotes)));
+
+        // Version 8: the other ends, one line for every accessory that has the same.
+        var others = endsOf(accessory, runDomain).Where(end => !pairIds.Contains(end.Item1)).ToList();
+        if (others.Count > 0)
+        {
+            var words = string.Format("'{0}' has {1} side port(s): {2} - beside the two ends on the run, left open for "
+                + "you to connect. On ", accessorySymbol.Name, others.Count, string.Join(", ", others.Select(end => end.Item5)));
+            int known = sidePorts.FindIndex(said => said.StartsWith(words, StringComparison.Ordinal));
+            if (known < 0) sidePorts.Add(words + accessory.Id);
+            else sidePorts[known] += ", " + accessory.Id;
         }
 
         for (int k = 0; k < failedHalves.Count; k++)
@@ -869,7 +1113,13 @@ foreach (var element in elements)
     }
     finally
     {
-        // Kept, or - only when a half would have turned round - taken back.
+        // Kept, or taken back whole - and then its turn and trim lines, which are
+        // about an accessory that is no longer there, go too (version 8).
+        if (takeBack)
+        {
+            notTurned.RemoveRange(turnedBefore, notTurned.Count - turnedBefore);
+            notTrimmed.RemoveRange(trimmedBefore, notTrimmed.Count - trimmedBefore);
+        }
         try
         {
             if (step.HasStarted() && !step.HasEnded())
