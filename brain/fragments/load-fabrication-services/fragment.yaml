@@ -92,11 +92,15 @@ tests: tests/
 compatibility-note: >
   One implementation for every release. LoadServices, UnloadServices,
   ReloadConfiguration, GetAllServices, GetAllLoadedServices and
-  GetAllUsedServices are the same in the API documents of 2020 and 2027. NOT
-  SEEN IN REVIT: not one case has been run (D-30), and it needs a fabrication
-  configuration installed on the PC. The documents say a configuration must be
-  reloaded before services are loaded; whether that holds in a session where
-  the dialog has just been used is not known.
+  GetAllUsedServices are the same in the API documents of 2020 and 2027. NO
+  SERVICE HAS BEEN LOADED IN REVIT YET (D-30): only a project with no
+  configuration was seen refused, on 2024 on 2026-12-27, and the rest needs a
+  fabrication configuration installed on the PC. THREE THINGS ARE NOT KNOWN:
+  whether a reload is needed in a session where the dialog has just been used,
+  as the documents say it is before services are loaded; whether a rolled-back
+  step undoes a reload; and whether Revit counts any element as changed when a
+  service is loaded - if it counts none, the add-in rolls the load back, as it
+  does for a default type (D-160, row 5b-2413). Group UI's UI13 asks all three.
 
 # ROUTING.
 #

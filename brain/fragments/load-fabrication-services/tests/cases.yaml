@@ -1,7 +1,8 @@
 # LOAD_FABRICATION_SERVICES - built 2026-12-27, issue #2226. D-30: the negative
 # case is what catches "succeeded and did nothing".
 #
-# NOT RUN: not one case below has been run in a Revit.
+# NOT RUN, but for the project with no configuration, refused on Revit 2024 on
+# 2026-12-27.
 #
 # THE ARRANGEMENT: a scratch project with a fabrication configuration chosen in
 # MEP Fabrication Settings - one that comes with Revit or its content - and one
@@ -23,6 +24,13 @@ positive:
       changedCount 0, both in alreadySo
 
   - given: >
+      NOT RUN. a service "D" added to the configuration's source after the
+      project took it; services = "D", then the same with reloadFirst = true
+    expect: >
+      the first leaves D out and says the configuration was not reloaded; the
+      second reloads, finds D and loads it
+
+  - given: >
       NOT RUN. services = "C", unload = true
     expect: >
       changedCount 1; C is gone from the loaded list and from the MEP
@@ -38,10 +46,12 @@ negative:
   - given: >
       NOT RUN. services = "No Such Service"
     expect: >
-      changedCount 0 and the name in leftOut; the loaded list as it was
+      changedCount 0 and the name in leftOut; the loaded list as it was. With
+      reloadFirst = true the reply also says the reload was rolled back - write
+      down whether Revit shows it undone
 
   - given: >
-      NOT RUN. any service in a project with no fabrication configuration
+      any service in a project with no fabrication configuration
     expect: >
       refused naming MEP Fabrication Settings; nothing chosen for the project
 
