@@ -28,6 +28,8 @@ WHY THIS EXISTS
                         settings, so each connector of a coupling took its own call.
   LABEL_FAMILY_RADIUS   row 5b-2224 - a plain blend's base and top circles were
                         refused, so a cone could not follow a parameter.
+  SET_FAMILY_FORM_ENDS  issue #2213 - a new card: a form 0.1 mm too deep was deleted
+                        and built again, for nothing changed the ends of one.
 
 HOW IT RUNS WITHOUT REVIT
 -------------------------
@@ -111,6 +113,14 @@ Func<string, string> pick = asked =>
 {
     var went = whichFamilies(asked, loaded);
     return string.Join(",", went.Item1) + "/" + went.Item2;
+};
+"""
+
+WHERE_HELPERS = """
+Func<string, bool, double, string> where = (text, angle, now) =>
+{
+    var went = endAsked(text, angle, now);
+    return went.Item1.HasValue ? Math.Round(went.Item1.Value, 6).ToString(System.Globalization.CultureInfo.InvariantCulture) : went.Item2;
 };
 """
 
@@ -261,6 +271,26 @@ PARTS = [
         ("the word alone is no form's end", 'ended("top")', "top/"),
         ("nothing given", "ended(null)", "/"),
     ]),
+    ("set-family-form-ends", ("endAsked", "startFirst"), "#2213", WHERE_HELPERS, [
+        ("a number is millimetres", 'where("150", false, 100)', "150"),
+        ("and a place, below the work plane too", 'where("-25 mm", false, 100)', "-25"),
+        ("a step from where it is", 'where("by 50", false, 100)', "150"),
+        ("a step back", 'where("by -0.1 mm", false, 100)', "99.9"),
+        ("inches", r'where("6 in", false, 0) + " " + where("6\"", false, 0)', "152.4 152.4"),
+        ("feet and inches", r'where("1\' 6\"", false, 0) + " " + where("-1\'-6.5\"", false, 0) + " " + where("2 ft", false, 0)',
+         "457.2 -469.9 609.6"),
+        ("metres", 'where("0.5 m", false, 0)', "500"),
+        ("degrees", 'where("90", true, 0) + " " + where("by 15 deg", true, 90)', "90 105"),
+        ("a plus sign could mean either, so it is asked", 'where("+50", false, 100)',
+         '"+50" could be a place or a step. Write "50" for the place, or "by 50" to go that much further.'),
+        ("a length is no angle", 'where("50 mm", true, 0)', '"50 mm" is not an angle in degrees - "90", or "by 15".'),
+        ("words are no length", 'where("longer", false, 0)',
+         '"longer" is not a length - "150" is millimetres; "6 in" and "1\' 6\"" are read too, and "by 50" is a step.'),
+        ("moved past its old end, the end goes first", 'startFirst(0, 100, 150) ? "start" : "end"', "end"),
+        ("onto its old end too", 'startFirst(0, 100, 100) ? "start" : "end"', "end"),
+        ("else the start", 'startFirst(0, 100, 20) ? "start" : "end"', "start"),
+        ("and a form that runs down the other way", 'startFirst(0, -100, -150) ? "start" : "end"', "end"),
+    ]),
 ]
 
 
@@ -310,6 +340,15 @@ def main():
           "row 5b-2224: a blend is taken, and both its sketches are read")
     check("After the label the blend's " in code,
           "row 5b-2224: and the blend's own circle is read again after the label")
+
+    code = re.sub(r"//[^\n]*", "", fragment("set-family-form-ends"))
+    wrote = code.find("write(job.Item1, first, to);")
+    check(0 < code.find("heldBy(form, i == 0)") < code.find("GetAssociatedFamilyParameter") + 400
+          and code.find('refused = "Nothing was changed. "') < wrote,
+          "#2213: what drives or holds an end is looked for before any form is changed")
+    check(0 < wrote < code.find("doc.Regenerate();") < code.find("joinedTo(form) != joinedBefore")
+          < code.find("moved with the form"),
+          "#2213: and the ends, the cuts and the planes are read again after")
 
     code = re.sub(r"//[^\n]*", "", fragment("set-family-connector-roles"))
     apply_from = code.find("foreach (var set in takeOut)")

@@ -1,0 +1,50 @@
+# SET_FAMILY_FORM_ENDS - built 2026-12-27 (issue #2213). D-30: the negative case is what
+# catches "succeeded and did nothing".
+#
+# NOT RUN: not one case below has been run in a Revit.
+#
+# THE ARRANGEMENT: a scratch metric Generic Model family with a solid extrusion A
+# (start 0, end 100), a void extrusion that cuts A, a blend B (first end 0, second end
+# 200), a revolve C (0 to 360 degrees), a sweep D, and an extrusion E whose end face is
+# locked to a reference plane "Top Plane" at 300 with LOCK_FORM_TO_PLANES.
+
+positive:
+  - given: A's id; start left out; end "by -0.1"
+    expect: >
+      changed 1; A reads 0 to 99.9 mm. Its id is the same, the void still cuts it, and
+      its material and visibility settings read as before. One Undo puts 100 back
+
+  - given: A's id; start "150"; end "250"
+    expect: >
+      A reads 150 to 250 - the end is written first, so the form is never turned
+      inside out on the way
+
+  - given: B's id; end "1' 6\""
+    expect: B's second end reads 457.2 mm and its two sketches are as they were
+
+  - given: C's id; end "180"
+    expect: C reads 0 to 180 degrees, half a turn
+
+  - given: A and B selected; forms "selected"; end "by 50"
+    expect: each is 50 mm longer than it was, two lines in formReport
+
+negative:
+  - given: E's id; end "350"
+    expect: refused naming the lock and "Top Plane"; E and the plane have not moved
+
+  - given: >
+      A, its Extrusion End linked to a length parameter "Body Depth" with
+      LINK_FAMILY_FORM_PARAMETER; end "120"
+    expect: refused naming "Body Depth" and SET_FAMILY_TYPE_VALUES; A is unchanged
+
+  - given: A's id and D's id; end "by 50"
+    expect: refused - a sweep is as long as its path; A is not changed either
+
+  - given: A's id; start "100"
+    expect: refused - it would start and end at 100 mm; nothing changed
+
+  - given: A's id; end "+50"
+    expect: refused, asking whether 50 is the place or a step
+
+  - given: A's id in a project, not a family
+    expect: refused, notAFamily true
