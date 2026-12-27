@@ -42,6 +42,20 @@ The checks owed are [Group UK](docs/needs-checking/group-uk.md).
   266,000 characters. A table of .NET type names is not printed (#2387).
 - Revit's reason for a refusal is printed without the code's own tail, *Parameter name: desiredViewId* (#2389).
 
+### Lined ducts and two slow reads, repaired 27 December 2026 (not run in Revit yet)
+
+Each was seen on Revit 2024 and repaired without it. The checks owed are [Group US](docs/needs-checking/group-us.md).
+
+- **The speed in a lined duct is worked out on its free size**, inside the lining (`MEASURE_MEP_VELOCITY`): a lined 14"x4" duct read
+  9.1 m/s where Revit says 20.95. It says how many ducts are lined, what a disagreement with Revit means, and names a duct whose
+  lining leaves no room for air. A duct without lining keeps its figure (#2435).
+- **A lined duct gets a size with room for its lining** (`AUTO_SIZE_MEP`, DRAFT again): before, it was given one too small (#2436).
+- **What is on the sheets stops by itself in time** (`LIST_VIEWS_ON_SHEET`, DRAFT again): it gives the sheets it read and names
+  every one it did not, where a big project got no answer at all. One view by name is looked for by name first (#2438).
+- **Which views show an element does the same** (`FIND_VIEWS_SHOWING_ELEMENT`), with the views on sheets asked first, and gives
+  every sheet of a legend, not only one (#2439).
+- A room that is placed but not enclosed says so, and what to look at (`FILTER_ELEMENTS_IN_ROOM`) (#2440).
+
 ### New view tools and options, 27 December 2026 (partly run on Revit 2024)
 
 Each is DRAFT and says so when it runs. The checks owed are [Group UG](docs/needs-checking/group-ug.md).

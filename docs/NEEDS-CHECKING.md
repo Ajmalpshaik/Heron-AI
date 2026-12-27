@@ -2114,3 +2114,7 @@ Step 6 is finished, and not before. At that point:
 ## Group UK - what a run on Revit 2024 found on 2026-12-27, repaired - PARTLY RUN ON REVIT 2024 (2026-12-27)
 
 **Its own file:** [`needs-checking/group-uk.md`](needs-checking/group-uk.md)
+
+## Group US - lined ducts, two reads that stop in time, and a room that is not enclosed, repaired on 2026-12-27 - BUILT, NOT RUN
+
+**Its own file:** [`needs-checking/group-us.md`](needs-checking/group-us.md)
