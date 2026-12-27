@@ -1,6 +1,7 @@
 // NOT STANDALONE. Assumes `doc`, `view`, `elements`, `arrowFamilyName`,
 // `arrowTypeName` and `spacingMm` are in scope, and leaves `placed`,
-// `noDirection`, `tooVertical`, `notPlaced` and `refused` behind.
+// `alreadyThere`, `pointsAgainst`, `doubled`, `notShown`, `noDirection`,
+// `tooVertical`, `notPlaced`, `refused` and `findings` behind.
 //
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16). A view of arrows, one undo.
 //
@@ -8,8 +9,9 @@
 //
 // A duct's location curve runs whichever way somebody drew it. The connectors
 // know: one is an inlet and one an outlet, and the arrow runs from the first
-// to the second. Using the curve puts half a drawing's arrows backwards with
-// nothing to warn anybody - and once printed, an arrow is read as fact.
+// to the second; one end that knows and carries a flow is enough (version 4).
+// Using the curve puts half a drawing's arrows backwards with nothing to warn
+// anybody - and once printed, an arrow is read as fact.
 //
 // A RUN THAT WILL NOT SAY GETS NOTHING.
 //
@@ -42,11 +44,17 @@
 const double MmToFeet = 1.0 / 304.8;
 
 int placed = 0;
+int alreadyThere = 0;
+var pointsAgainst = new List<ElementId>();
+var doubled = new List<ElementId>();
+var notShown = new List<ElementId>();
 var noDirection = new List<ElementId>();
 var tooVertical = new List<ElementId>();
 string refused = "";
 string notPlaced = "";
 var why = new List<string>();
+// VERSION 3: what was left alone, and what the modeller does about it, in words.
+var findings = new List<string>();
 
 double spacing = spacingMm * MmToFeet;
 
@@ -79,27 +87,79 @@ else if (spacing <= 0)
 {
     refused = "A spacing of zero or less would place arrows for ever, or none at all.";
 }
-else
+
+// WHAT THE VIEW SHOWS, asked of the view itself.
+var listed = new HashSet<ElementId>();
+if (refused.Length == 0)
 {
-    if (!arrow.IsActive)
+    try
     {
-        try { arrow.Activate(); doc.Regenerate(); }
-        catch { refused = "The symbol could not be activated, so nothing can be placed."; }
+        using (var inView = new FilteredElementCollector(doc, view.Id))
+            foreach (var id in inView.WhereElementIsNotElementType().ToElementIds()) listed.Add(id);
+    }
+    catch (Exception ex)
+    {
+        refused = "Revit would not say what '" + view.Name + "' shows, so nothing was placed: " + ex.Message;
     }
 }
 
 if (refused.Length == 0)
 {
+    int notARun = 0, endsDisagree = 0, oneEndOnly = 0;
+
+    // The arrows of this type this view already holds: where, and which way.
+    var standing = new List<XYZ>();
+    var standingWays = new List<XYZ>();
+    var standingIds = new List<ElementId>();
+    foreach (var element in new FilteredElementCollector(doc).OfClass(typeof(FamilyInstance)))
+    {
+        var there = element as FamilyInstance;
+        if (there == null || there.OwnerViewId != view.Id) continue;
+        try
+        {
+            if (there.Symbol == null || there.Symbol.Id != arrow.Id) continue;
+            var spot = there.Location as LocationPoint;
+            if (spot == null) continue;
+            var at = spot.Point;
+            var way = there.GetTransform().BasisX;
+            standing.Add(at);
+            standingWays.Add(way);
+            standingIds.Add(there.Id);
+        }
+        catch { }
+    }
+    int stoodBefore = standing.Count;
+    // By place in that list: the arrows a run asked for agrees with, those one
+    // points against, and the places that hold more than one.
+    var right = new HashSet<int>();
+    var against = new HashSet<int>();
+    var crowded = new HashSet<int>();
+    var blocked = new List<KeyValuePair<ElementId, int>>();
+    int shared = 0, shown = 0;
+
+    var asked = new HashSet<ElementId>();
     foreach (var element in elements)
     {
-        if (element == null) continue;
+        if (element == null || !asked.Add(element.Id)) continue;
 
         var location = element.Location as LocationCurve;
         Line run = location != null ? location.Curve as Line : null;
-        if (run == null) { noDirection.Add(element.Id); continue; }
+        if (run == null || !(element is MEPCurve)) { notARun++; noDirection.Add(element.Id); continue; }
+
+        // VERSION 7: a run of another level, or cut away or hidden here, has
+        // nothing in this view for an arrow to lie on.
+        if (!listed.Contains(element.Id)) { notShown.Add(element.Id); continue; }
+        shown++;
 
         // Which way the flow goes, from the connectors.
         XYZ from = null, to = null;
+        var ends = new List<XYZ>();
+        var endFlows = new List<double>();
+        int waysIn = 0, waysOut = 0, knownEnd = -1;
+        // The branches off its side: how much they take out and bring in, and
+        // whether every one of them says which.
+        double branchesOut = 0, branchesIn = 0;
+        bool branchesSay = true;
         ConnectorManager manager = null;
         var curve = element as MEPCurve;
         if (curve != null) { try { manager = curve.ConnectorManager; } catch { } }
@@ -113,15 +173,59 @@ if (refused.Length == 0)
                 foreach (Connector connector in set)
                 {
                     if (connector == null) continue;
+                    // The run's own ends give the way, never a branch off its side.
+                    bool isEnd = false;
+                    try { isEnd = connector.ConnectorType == ConnectorType.End; } catch { }
+                    if (isEnd)
+                    {
+                        try { ends.Add(connector.Origin); endFlows.Add(0); } catch { continue; }
+                    }
+                    bool goesIn = false, goesOut = false;
                     try
                     {
-                        // The run's own ends, not a branch off its side.
-                        if (connector.ConnectorType != ConnectorType.End) continue;
-                        if (connector.Direction == FlowDirectionType.In) from = connector.Origin;
-                        else if (connector.Direction == FlowDirectionType.Out) to = connector.Origin;
+                        goesIn = connector.Direction == FlowDirectionType.In;
+                        goesOut = connector.Direction == FlowDirectionType.Out;
                     }
                     catch { }
+                    double amount = 0;
+                    try { amount = Math.Abs(connector.Flow); } catch { }
+                    if (isEnd)
+                    {
+                        endFlows[endFlows.Count - 1] = amount;
+                        if (goesIn) { from = connector.Origin; waysIn++; knownEnd = ends.Count - 1; }
+                        if (goesOut) { to = connector.Origin; waysOut++; knownEnd = ends.Count - 1; }
+                    }
+                    else if (goesIn) branchesIn += amount;
+                    else if (goesOut) branchesOut += amount;
+                    else branchesSay = false;
                 }
+            }
+        }
+
+        if (waysIn > 1 || waysOut > 1) { endsDisagree++; noDirection.Add(element.Id); continue; }
+
+        // VERSION 4 (2026-12-27, row 5b-2487): ONE END THAT KNOWS IS ENOUGH. What
+        // comes in at one end goes out at the other, so an end that carries a flow
+        // and says In or Out gives the way, though the other end is open or says
+        // nothing. With branches between, it holds only while they take no more
+        // than came in (or, the other way about, bring no more than goes out) - past
+        // that the far end is feeding too, and an arrow would be a guess.
+        if (waysIn + waysOut == 1)
+        {
+            double flowing = endFlows[knownEnd];
+            bool enough = waysIn == 1
+                ? branchesIn == 0 && branchesOut <= flowing * 1.001
+                : branchesOut == 0 && branchesIn <= flowing * 1.001;
+            if (ends.Count == 2 && flowing > 1e-9 && branchesSay && enough)
+            {
+                if (waysIn == 1) to = ends[1 - knownEnd];
+                else from = ends[1 - knownEnd];
+            }
+            else if (flowing > 1e-9)
+            {
+                oneEndOnly++;
+                noDirection.Add(element.Id);
+                continue;
             }
         }
 
@@ -156,6 +260,50 @@ if (refused.Length == 0)
             try { point = run.Evaluate(along / length, true); }
             catch (Exception ex) { refusedHere++; lastReason = ex.Message; break; }
 
+            // NEVER DOUBLED (version 5, row 5b-2489): an arrow of this type already
+            // at this point, seen in the view, is left as it was - and said on its
+            // own when it points against the flow. One lying across belongs to
+            // another run that passes here, so this run still gets its own.
+            // Every arrow at the point is looked at (version 6), so one that points
+            // against is named though a right one lies on it.
+            // One this call has just placed counts as well (version 7): two runs one
+            // above the other have one place in the view, so one arrow.
+            int first = -1, lowest = -1;
+            var facing = new List<int>();
+            int here = 0;
+            for (int k = 0; k < standing.Count; k++)
+            {
+                var apart = standing[k] - point;
+                apart = apart - view.ViewDirection.Multiply(apart.DotProduct(view.ViewDirection));
+                if (apart.GetLength() > 5.0 * MmToFeet) continue;
+                double agrees = standingWays[k].DotProduct(flat);
+                if (Math.Abs(agrees) <= 0.99) continue;
+                here++;
+                if (lowest < 0) lowest = k;
+                if (agrees < 0) facing.Add(k);
+                else if (first < 0) first = k;
+                else
+                {
+                    right.Add(k);
+                    if (!doubled.Contains(standingIds[k])) doubled.Add(standingIds[k]);
+                }
+            }
+            // A PLACE IS COUNTED ONCE, however many runs pass over it.
+            if (here > 1) crowded.Add(lowest);
+            foreach (int k in facing) against.Add(k);
+            if (first >= 0)
+            {
+                if (!right.Add(first)) shared++;
+                else if (first < stoodBefore) alreadyThere++;
+                continue;
+            }
+            if (facing.Count > 0) { blocked.Add(new KeyValuePair<ElementId, int>(element.Id, facing[0])); continue; }
+
+            // VERSION 3 (2026-12-27, row 5b-2486): the type is made ready here, once a
+            // place is found that takes an arrow. Version 2 did it first, so a call
+            // with none still changed the project. A failure here stops the call.
+            if (!arrow.IsActive) { arrow.Activate(); doc.Regenerate(); }
+
             FamilyInstance instance = null;
             try { instance = doc.Create.NewFamilyInstance(point, arrow, view); }
             catch (Exception ex) { refusedHere++; lastReason = ex.Message; continue; }
@@ -181,10 +329,59 @@ if (refused.Length == 0)
             }
 
             placed++;
+            right.Add(standing.Count);
+            standing.Add(point);
+            standingWays.Add(flat);
+            standingIds.Add(instance.Id);
         }
         if (refusedHere > 0)
             why.Add(element.Id + ": " + refusedHere + " arrow(s) not placed - " + lastReason);
     }
+    // Against the flow of every run asked for that passes there. An arrow that is
+    // right for one of them is not wrong, only not this other run's.
+    foreach (int k in against.OrderBy(k => k)) if (!right.Contains(k)) pointsAgainst.Add(standingIds[k]);
+    var opposite = blocked.Where(one => right.Contains(one.Value)).Select(one => one.Key).ToList();
+
+    if (shown == 0 && notShown.Count > 0)
+        refused = "None of the " + notShown.Count + " run(s) given is shown in '" + view.Name + "', so nothing was placed. An "
+            + "arrow belongs to one view: name the view that shows them, or give the runs this view shows.";
+    else if (notShown.Count > 0)
+        findings.Add(notShown.Count + " run(s) are not shown in '" + view.Name + "', so they take no arrow there. The ids are in "
+            + "notShown.");
+    if (shared > 0)
+        findings.Add(shared + " point(s) lie over or under a run that goes the same way and has its arrow there, so that one "
+            + "arrow stands for both.");
+    if (opposite.Count > 0)
+        findings.Add(opposite.Count + " point(s) lie over or under a run that goes the OTHER way and has its arrow there, so no "
+            + "second one was laid on it: two arrows on each other read as one. Runs " + string.Join(", ",
+                opposite.Distinct().Take(10).Select(id => id.ToString())) + (opposite.Distinct().Count() > 10
+                ? " and more" : "") + ". A section shows both.");
+    if (alreadyThere > 0)
+        findings.Add(alreadyThere + " arrow(s) of this type are already there, at the same point in this view and pointing the "
+            + "same way, so no second one was laid on them.");
+    if (pointsAgainst.Count > 0)
+        findings.Add(pointsAgainst.Count + " arrow(s) of this type are already there but point AGAINST the flow as Revit has it "
+            + "now. They were left as they were: each is wrong, or belongs to a run above or below this one. Check them, "
+            + "delete the wrong ones and run this again. The ids are in pointsAgainst.");
+    if (crowded.Count > 0)
+        findings.Add(crowded.Count + " place(s) in this view hold more than one arrow of this type, one on the other."
+            + (doubled.Count > 0 ? " " + doubled.Count + " of the arrows only repeat another that points the same way; "
+                + "their ids are in doubled, to delete." : ""));
+    if (notARun > 0)
+        findings.Add(notARun + " element(s) are not a straight duct, pipe, conduit or tray, so they take no flow arrow.");
+    if (endsDisagree > 0)
+        findings.Add(endsDisagree + " straight run(s) have both ends saying In, or both saying Out, so the flow meets or parts "
+            + "inside them and no arrow was drawn. The ids are in noDirection.");
+    if (oneEndOnly > 0)
+        findings.Add(oneEndOnly + " straight run(s) know the way at one end only, and the branches between do not settle the "
+            + "other, so no arrow was drawn. The ids are in noDirection.");
+    int noFlowKnown = noDirection.Count - notARun - endsDisagree - oneEndOnly;
+    if (noFlowKnown > 0)
+        findings.Add(noFlowKnown + " straight run(s) have no flow direction in Revit, so no arrow was "
+            + "drawn - which way it points would be a guess. Revit knows it once the run is connected, in one system, to "
+            + "the terminals or equipment that give and take the flow. The ids are in noDirection.");
+    if (tooVertical.Count > 0)
+        findings.Add(tooVertical.Count + " run(s) go straight towards or away from the reader in this view, so they take no arrow.");
     if (why.Count > 0)
         notPlaced = string.Join("; ", why.Take(20)) + (why.Count > 20 ? "; and " + (why.Count - 20) + " more run(s)" : "");
 }

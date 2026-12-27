@@ -17,7 +17,12 @@ capability: EXTRACT_CAD_CURVES
 # so a layer drawn in blocks looked empty with no reason given. Version 2's
 # proof below is kept as the record of what it proved; its C# moved, so the
 # card is DRAFT until version 3 is proved (D-30). NOT RUN IN REVIT.
-version: 3
+#
+# VERSION 4 (2026-12-27, row 5b-2447) - handed something that is no CAD file, it
+# sent the modeller to LIST_LINKED_MODELS, which lists linked REVIT models only.
+# It now names LIST_CAD_LAYER_NAMES, which names each CAD file with its layers.
+# What is read and drawn is unchanged.
+version: 4
 source: OFFICIAL
 risk: MODIFY
 
@@ -160,8 +165,11 @@ compatibility-note: >
 #                                       specifies, not linework read out of a
 #                                       drawing
 #   "what is linked into this
-#    model"                          -> LIST_LINKED_MODELS - the files, which
-#                                       is what you feed this
+#    model"                          -> LIST_LINKED_MODELS - linked REVIT models.
+#                                       A CAD file is not one of them (row
+#                                       5b-2447): LIST_CAD_LAYER_NAMES names
+#                                       each CAD file, which is what you feed
+#                                       this
 #   "put these lines on the right
 #    line style"                     -> REMAP_LINE_STYLES afterwards. What
 #                                       comes out of here lands on a default

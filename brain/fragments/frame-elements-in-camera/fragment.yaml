@@ -14,7 +14,10 @@ capability: FRAME_ELEMENTS_IN_CAMERA
 # WAS CHANGED" and "NOTHING WAS MADE" are true. Version 8 left the view turned,
 # or a new view under Revit's own name. A run that works is version 8's. The
 # proof below is version 8's; the C# moved, so DRAFT until run.
-version: 9
+#
+# VERSION 10 (2026-12-27, row 5b-2452): Revit's reason is given on one line,
+# without the "Parameter name: name" the software adds under it. Nothing else.
+version: 10
 # VERSION 8, 2026-11-20 - row 5b-1870. Version 6's stray-few pass compared the
 # bottom level with the NEXT one only; on Revit 2020's sample house the next
 # one up ('Level 1 Living Rm.', 1 wall) is a stray too, so 'Foundation' (1

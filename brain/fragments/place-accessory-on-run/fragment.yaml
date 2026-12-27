@@ -74,7 +74,10 @@ capability: PLACE_ACCESSORY_ON_RUN
 # the loose PIECE's own id, where it held the run's - after the cut that could
 # be the joined half. Laying a vertical part down along the run stays undone.
 # Compiled for 2020 to 2027, NOT RUN in Revit.
-version: 6
+# VERSION 7 (2026-12-27, row 5b-2486): the accessory's type is activated inside
+# the trial placement and again inside the step that places it, so a call that
+# refuses every run changes nothing. NOT RUN in Revit.
+version: 7
 source: OFFICIAL
 risk: MODIFY
 
@@ -204,6 +207,12 @@ contract:
       # Revit's own reason - the run is also in leftSevered (D-52).
       role: accounting
       type: IList<string>
+
+proof-held: >
+  the proof below is an earlier version's and is kept as the record. Version 7
+  activates the type inside the steps that place it, so the C# moved again. It is
+  DRAFT until a type never used before is placed once and refused once in Revit -
+  row 5b-2486 (D-30).
 
 proof:
   date: '2026-12-20'

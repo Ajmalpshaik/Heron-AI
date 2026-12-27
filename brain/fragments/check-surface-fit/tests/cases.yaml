@@ -20,6 +20,15 @@ positive:
   - given: a unit half over the edge of a slab
     expect: OVERHANGING, with how many sample points found nothing
 
+  # VERSION 4 (2026-12-27, row 5b-2446). Run on Revit 2024 (Group UM, UM5).
+  - given: >
+      VERSION 4 - two units standing on a slab and one 40 mm above it, all well
+      inside its edges, direction down
+    expect: >
+      clean 3. The summary says 2 touch what they are against and 1 stands off it,
+      and names the one: "its underside is 40 mm above Floors '...'". Measure it
+      in a section
+
   # D-59, added 2026-09-28 with version 2. NOT RUN.
   - given: >
       air terminals in this MEP model under a ceiling that is only in the
@@ -30,6 +39,21 @@ positive:
       verdict against the linked ceiling - checked with one in a section
 
 negative:
+  # VERSION 4 (2026-12-27, row 5b-2446). Run on Revit 2024 (UM5). Version 3 read "3 sit flat".
+  - given: >
+      VERSION 4 - three units whose middles are INSIDE a slab, the ground slab
+      3.5 m below, direction down
+    expect: >
+      clean 0, all three in unsafeToMove, each line saying INSIDE, naming the slab
+      by its name and id, and that the ground slab the rays met is not what it
+      sits against. With the slab hidden in the 3D view the summary names, they
+      read against the ground slab with the distance
+
+  - given: VERSION 4 - the same units inside a slab that is only in a LINK, includeLinks true
+    expect: >
+      not named INSIDE; `linkedMatches` says that whether a unit is inside a
+      linked surface is not looked at
+
   - given: a fitting on a sloping soffit
     expect: >
       SLOPED or UNEVEN with the spread in mm. THIS IS THE FIRST CASE TO RUN. A

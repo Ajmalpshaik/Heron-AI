@@ -414,6 +414,12 @@ CASES = {
                               front=1),
     "front goes, count differs": case(four_views(), (2, 3, 4), count=5, front=2),
     "asked twice": case([element(1, takes=[3]), element(2), element(3)], (1, 1, 2)),
+    "many more go": case([element(1, takes=range(100, 145), category="Air Terminals")]
+                         + [element(n, category="Air Terminals") for n in range(100, 145)]
+                         + [element(n, refuses=OLD_WORDS) for n in range(200, 225)],
+                         [1] + list(range(200, 225)), count=5),
+    "many refused": case([element(n, refuses=OLD_WORDS) for n in range(200, 225)] + [element(1)],
+                         [1] + list(range(200, 225))),
     "nothing handed in": case([element(1)], ()),
     "nothing, a count": case([element(1)], (), count=1),
     "removes nothing": case([element(1, nothing=True), element(2)], (1, 2)),
@@ -520,6 +526,18 @@ def main():
               for one in (differs, elsewhere)), "and its words still open with STOPPED")
     check(elsewhere["refusedWhy"].endswith("ask again, with expectedCount=13"),
           "and give the count to ask again with, when no active view was left out of it")
+    many = said["many more go"]["refusedWhy"]
+    print("  " + many)
+    check(many.count("Air Terminals 46") == 1 and "45 more than the 26 asked for would go: 100, 101" in many
+          and "119 and 25 more." in many and "120" not in many.split("would go: ")[1].split(".")[0],
+          "a stop names the first twenty of what else would go, and how many more (row 5b-2455)")
+    check("25 asked for would NOT go" in many and "219 and 5 more." in many and "220" not in many,
+          "    and the first twenty Revit refused")
+    refusals = said["many refused"]
+    check(refusals["refusedWhy"].count("What Revit said") <= 20 and "219" in refusals["refusedWhy"]
+          and "; and 5 more - every id is in refused." in refusals["refusedWhy"]
+          and "220" not in refusals["refusedWhy"] and len(refusals["refused"]) == 25,
+          "    and a delete that ran names twenty refusals, with every id in `refused`")
     met = said["count met"]
     check(set(met["deleted"]) == everything and "13" in met["countChecked"],
           "a count that is met deletes exactly the same")

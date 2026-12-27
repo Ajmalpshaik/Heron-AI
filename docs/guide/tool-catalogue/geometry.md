@@ -536,7 +536,7 @@ Other ways to ask: *"shift them 300 to the left"* · *"move the forms in this fa
 
 ### Move to ray hit
 
-**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 1's and is kept as the record. Version 2 stops at a surface the element is already on, so its C# moved. It is DRAFT until version 1's cases, the second run and the floor case are run in Revit - FRAGMENT-ISSUES row 5b-2337, issue #2120 (D-30).
+**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 1's and is kept as the record. Version 2 stops at a surface the element is already on, and version 3 reads each move back, so its C# moved. It is DRAFT until version 1's cases, the second run, the floor case and one that cannot leave its level are run in Revit - FRAGMENT-ISSUES row 5b-2337, issue #2120, and row 5b-2453 (D-30).
 
 **What it does:** move each element until it meets whatever is in the direction given.
 
@@ -660,7 +660,7 @@ Other ways to ask: *"offset selected model lines or detail lines by a distance"*
 
 ### Place adaptive components
 
-**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 1's and is kept as the record. Version 2 moved the C#: an instance Revit refuses half-way is rolled back alone. It is DRAFT until version 1's cases and the refused one in tests/cases.yaml are run in Revit on version 2 (row 5b-2341, D-30).
+**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 1's and is kept as the record. Version 2 moved the C#: an instance Revit refuses half-way is rolled back alone. Version 3 moved it again: nothing is changed when nothing is placed, and a group of no size is left out. It is DRAFT until version 1's cases and the ones marked NOT RUN in tests/cases.yaml are run in Revit on version 3 (rows 5b-2341 and 5b-2484, D-30).
 
 **What it does:** place this adaptive component on these points, or on the nodes of a divided path or surface.
 
@@ -749,7 +749,7 @@ Other ways to ask: *"what is around this equipment"* · *"how far is the nearest
 
 ### Read ceiling grid
 
-**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 1's and is kept as the record. Version 2 says why no grid was read instead of stopping, so its C# moved. It is DRAFT until version 1's cases are run again in Revit on version 2 - FRAGMENT-ISSUES row 5b-2341, issue #2121 (D-30).
+**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 1's and is kept as the record. Version 2 says why no grid was read instead of stopping, and version 3 names what is no ceiling, so its C# moved. It is DRAFT until version 1's cases are run again in Revit on version 3 - FRAGMENT-ISSUES row 5b-2341, issue #2121 (D-30).
 
 **What it does:** the tile size of this ceiling, and where its grid starts.
 
@@ -1039,7 +1039,7 @@ Other ways to ask: *"spin that damper round"* · *"turn them to face the other w
 
 ### Snap to grid
 
-**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 1's and is kept as the record. Version 2 says why a spacing of 1 mm or less moves nothing, so its C# moved. It is DRAFT until one snap and one refused are run in Revit (D-30).
+**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 1's and is kept as the record. Version 2 says why a spacing of 1 mm or less moves nothing, and version 3 reads each one back on its centre, so its C# moved. It is DRAFT until one snap and one refused are run in Revit (D-30).
 
 **What it does:** move each element sideways onto the nearest cell centre of a grid.
 

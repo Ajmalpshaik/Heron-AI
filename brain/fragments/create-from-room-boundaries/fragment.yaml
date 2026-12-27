@@ -9,9 +9,15 @@ semantic-identity: "put a ceiling or a floor in every room, the shape of the roo
 kind: action
 domain: revit.elements
 capability: CREATE_FROM_ROOM_BOUNDARIES
-version: 4
+version: 5
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 5 (2026-12-27, row 5b-2461) - A second call does not lay a second floor
+# or ceiling on the first: where one of the same type, level and height already
+# covers half the room or more, it is named and the room gets none, unless
+# `evenIfThere` is asked. Wall finishes are untouched. Run on Revit 2024 the same
+# day (Group UO, UO8); not a proof.
 
 # VERSION 4 (2026-12-26) - A room given twice gets one floor or ceiling, as the
 # wall finishes already did; version 3 laid a second on the first. A room Revit
@@ -199,9 +205,22 @@ contract:
       type: bool
       source: request
       optional: true
+    # Floors and ceilings only. True builds one even where one of the same type
+    # already covers the room at that height. Left out, false: that room is left
+    # as it is and the one there is named.
+    # HISTORY. VERSION 5.
+    - name: evenIfThere
+      type: bool
+      source: request
+      optional: true
   provides:
     - name: created
       role: result
+      type: IDictionary<ElementId, ElementId>
+    - name: alreadyThere
+      # VERSION 5. Room to the floor or ceiling of this type it already has, so
+      # none was built. What it declined, never what it made (D-52).
+      role: accounting
       type: IDictionary<ElementId, ElementId>
     - name: withHoles
       # THE HOLES ARE THE REASON THIS EXISTS - the rooms whose ceiling was
@@ -268,8 +287,9 @@ contract:
 # finish and was held from 2026-11-16 for that reason.
 proof-held: >
   the proof below is version 3's and is kept as the record. Version 4 builds one
-  floor or ceiling for a room given twice, so its C# moved. It is DRAFT until a
-  room given twice and a wall finish are run in Revit (D-30).
+  floor or ceiling for a room given twice, and version 5 none where one already
+  is, so its C# moved. It is DRAFT until a room given twice, a second call and a
+  wall finish are run in Revit (D-30).
 
 proof:
   date: '2026-12-05'

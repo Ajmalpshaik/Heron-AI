@@ -16,9 +16,17 @@ capability: REPORT_MEP_PRESSURE_DROP
 # when that system passed one over. It was PROVEN at version 2; that proof
 # stays below as the record, and the card is DRAFT until its NEEDS-CHECKING
 # check runs and is signed (D-30).
-version: 4
+version: 5
 source: OFFICIAL
 risk: READ
+
+# VERSION 5 (2026-12-27, rows 5b-2432 and 5b-2480) - PA, PA/M, L/S AND M/S, with
+# Revit's own number in brackets, where version 4 printed "(internal units)"; a
+# system with no critical path says so, never 0; a name no system has is said,
+# with some of the names there are; `systems` holds only what was reported on;
+# and `systemNameContains` may be left out, or "all" typed, for every system. The
+# highest total comes first. Run on Revit 2024 the same day (Group UO, UO1); not a
+# proof.
 
 # VERSION 4 (2026-12-26) - A READ THAT FAILED IS NOT A ZERO. A section whose
 # figures Revit would not give was a row of zeros and was not counted, a
@@ -59,11 +67,18 @@ purpose: >
   misses others - and being a report, it looks plausible either way. **This
   iterates by index and reads `.Number` off each section.**
 
-  **PRESSURE AND FRICTION STAY IN REVIT'S INTERNAL UNITS AND ARE SAID TO BE.**
-  Converting them needs the units API, which is the call that breaks at Revit
-  2021. A number converted by a guessed rule looks finished and is wrong; the
-  raw value with its caveat does not. Compare against Revit's own system
-  properties, where the same numbers appear formatted.
+  **EVERY FIGURE HAS ITS UNIT, AND REVIT'S OWN NUMBER BESIDE IT (version 5).**
+  Loss is in Pa, friction in Pa/m, flow in L/s and velocity in m/s; in brackets
+  is the number as Revit holds it, so the conversion can be checked against the
+  system's own properties. The conversion is plain arithmetic and not the units
+  API, which changed at Revit 2021.
+
+  **A SYSTEM THAT NAMES NO CRITICAL PATH SAYS SO** and never shows a loss of 0,
+  which reads as a fan with nothing to overcome.
+
+  **THE NAME MAY BE LEFT OUT** for every duct and pipe system, and "all" typed
+  exactly means the same. A name no system holds is said, with some of the names
+  the model has.
 
   **LINKED MODELS ARE READ ONLY WHEN ASKED FOR (version 2, D-59).** With
   `includeLinks` absent this answers for this model alone, exactly as the
@@ -84,8 +99,12 @@ contract:
     - name: doc
       type: Document
     - name: systemNameContains
+      # Text a system's name holds, capitals ignored. VERSION 5: left out, or
+      # "all" typed exactly, is every system - the C# reads both.
       type: string
       source: request
+      optional: true
+      absent: ""
     - name: includeLinks
       # D-59. THE MODELLER DECIDES, JOB BY JOB, and absent means host only -
       # which is what this fragment did before and what its proof measured.
@@ -144,8 +163,10 @@ contract:
 proof-held: >
   the proof below is version 3's and is kept as the record. Version 4 moved the
   C#: a section, a system or a critical path that would not be read is said and
-  counted, never a zero. It is DRAFT until version 3's cases are run again in
-  Revit on version 4 - FRAGMENT-ISSUES row 5b-2340, issue #2122 (D-30).
+  counted, never a zero. Version 5 moved it again: Pa, Pa/m, L/s and m/s beside
+  Revit's own numbers, no critical path said in words, and a name no system has
+  said. It is DRAFT until version 3's cases are run again in Revit on version 5 -
+  FRAGMENT-ISSUES rows 5b-2340, 5b-2432 and 5b-2480 (D-30).
 
 proof:
   date: '2026-11-26'
@@ -195,8 +216,8 @@ compatibility-note: >
   systems**, which is not what its use on a `PipingSystem` suggests. That
   namespace and `Autodesk.Revit.DB.Plumbing` are both imported by the wrapper.
 
-  **No units API is called** - see the purpose; pressure and friction are handed
-  back raw with the internal-units caveat rather than converted on a guess.
+  **No units API is called** - see the purpose; each figure is converted by one
+  factor and Revit's own number is printed beside it.
 
 # ROUTING - the same rows are in the fragments named here.
 #

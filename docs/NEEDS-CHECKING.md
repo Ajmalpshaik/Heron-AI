@@ -2119,6 +2119,14 @@ Step 6 is finished, and not before. At that point:
 
 **Its own file:** [`needs-checking/group-ul.md`](needs-checking/group-ul.md)
 
+## Group UM - answers that did not say what happened, and a material swap that lost the core, repaired on 2026-12-27 - PARTLY RUN ON REVIT 2024 (2026-12-27)
+
+**Its own file:** [`needs-checking/group-um.md`](needs-checking/group-um.md)
+
+## Group UO - placing tools that changed a project they placed nothing in, and reports with no units, repaired on 2026-12-27 - PARTLY RUN ON REVIT 2024 (2026-12-27)
+
+**Its own file:** [`needs-checking/group-uo.md`](needs-checking/group-uo.md)
+
 ## Group UR - refusals that say why, and counts that hold only what they say - NOT RUN IN REVIT (2026-12-27)
 
 **Its own file:** [`needs-checking/group-ur.md`](needs-checking/group-ur.md)

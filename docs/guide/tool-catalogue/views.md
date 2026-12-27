@@ -1148,7 +1148,7 @@ Other ways to ask: *"the text is overlapping"* · *"check this view for clashing
 
 ### Find untagged elements
 
-**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: version 2's proof below no longer matches the code: version 3 (row 5b-2501) hands on only what the view shows. Which elements read as tagged is version 2's. Version 3 is owed NEEDS-CHECKING Group UR before it is signed and promoted.
+**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: version 2's proof below no longer matches the code: version 3 (row 5b-2501) hands on only what the view shows, and version 4 (row 5b-2543) also counts a tag the view hides. Version 4 is owed NEEDS-CHECKING Group UR before it is signed and promoted.
 
 **What it does:** which of these already have a tag in this view, and which do not.
 
@@ -1965,7 +1965,7 @@ Other ways to ask: *"what quality and lighting will this view render with"* · *
 
 ### Report view filters
 
-**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 6's and is kept as the record. Version 7 also reads a view template named in `viewName` - DRAFT until a view template, a view and a name that is neither are each read in Revit, FRAGMENT-ISSUES row 5b-2356. Version 8 no longer calls a filter that hides its elements an EMPTY override - DRAFT until a filter with Visibility off and no colour, and one with Visibility on and no colour, are each read in Revit - issue #2160 (D-30). Version 9 reads several views separated by commas and refuses when none of them is found - DRAFT until both are read in Revit - issue #2170.
+**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 6's and is kept as the record. Version 7 also reads a view template named in `viewName` - DRAFT until a view template, a view and a name that is neither are each read in Revit, FRAGMENT-ISSUES row 5b-2356. Version 8 no longer calls a filter that hides its elements an EMPTY override - DRAFT until a filter with Visibility off and no colour, and one with Visibility on and no colour, are each read in Revit - issue #2160 (D-30). Version 9 reads several views separated by commas and refuses when none of them is found - DRAFT until both are read in Revit - issue #2170. Version 10 does not count what a filter catches for every view in brief, nor past 20 seconds - DRAFT until both are read in Revit - issue #2195.
 
 **What it does:** the filters in the project and on a view or view template in priority order, whether each is on and visible, which views use it, and why a filter draws nothing.
 
@@ -2784,7 +2784,7 @@ Other ways to ask: *"show them again"* · *"bring back what I hid"*
 
 ### Tag elements in view
 
-**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 7's and no longer matches the code: version 8 (row 5b-2426) refuses a leader word it does not know, and version 9 (row 5b-2500) reads everything before it tags, stops in time and counts a tag that is not shown. Version 9 is owed NEEDS-CHECKING Group UR before it is signed and promoted.
+**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 7's and no longer matches the code: version 8 (row 5b-2426) refuses a leader word it does not know, version 9 (row 5b-2500) reads everything before it tags, stops in time and counts a tag that is not shown, and version 10 (row 5b-2542) leaves out what the view does not show. Version 10 is owed NEEDS-CHECKING Group UR before it is signed and promoted.
 
 **What it does:** tag a mixed set of elements in one view, each with the right tag family, without double-tagging.
 

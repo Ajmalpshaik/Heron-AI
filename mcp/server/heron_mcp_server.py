@@ -186,7 +186,7 @@ from heron_fragment_values import (                         # noqa: E402,F401
     _values_array, _values_refusal, _ignored_lines, _never_read_lines,
     _only_from_a_step_lines,
     RUN_AGAIN, RUN_DISCARDED, RUN_KEPT, RUN_LEFT_OUTSIDE, RUN_SENT_OUT, RUN_UNKNOWN,
-    _provides_lines, _card_constants)
+    _provides_lines, _card_constants, _only_kinds)
 from heron_pinned_model import (                            # noqa: E402,F401
     SESSION_READS, _reads_the_session, SESSION_SWITCHES, _switches_the_session,
     _aim_at_pin, _read_pinned, _FRONT_SAID, _pin_and_front,
@@ -2561,7 +2561,9 @@ def revit_change(capability: str = "", values: str = "",
     # EVERY NUMBER THE CARD GIVES A UNIT FOR, IN mm, m2 OR m3 (row 5b-1158).
     lines.extend(_provides_lines(shown, reply.get("providesEntries"), reply.get("providesItems"),
                                  fixed, brain.result_units(folder), record=record,
-                                 whole=refusals)
+                                 whole=refusals,
+                                 kinds=_only_kinds(source, bridge.card_path(
+                                     root, folder, "fragment.yaml"), shown))
                  or ([""] if same else []))
     lines.extend(runs.unchanged_line(same))
 
@@ -4103,6 +4105,7 @@ def revit_read(capability: str = "", values: str = "",
     left = _provides_lines(reply.get("provides"), reply.get("providesEntries"), reply.get("providesItems"),
                            units=brain.result_units(folder),
                            constants=_card_constants(source, card),
+                           kinds=_only_kinds(source, card, reply.get("provides")),
                            whole=_refusals_in(reply, folder))
     lines.extend(left or ["", "  It left nothing behind to report."])
 
@@ -4394,6 +4397,7 @@ def revit_show(capability: str = "", values: str = "", expect_from: str = "",
     left = _provides_lines(reply.get("provides"), reply.get("providesEntries"), reply.get("providesItems"),
                            units=brain.result_units(folder),
                            constants=_card_constants(source, card),
+                           kinds=_only_kinds(source, card, reply.get("provides")),
                            whole=_refusals_in(reply, folder))
     lines.extend(left or ["", "  It left nothing behind to report."])
 

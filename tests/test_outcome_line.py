@@ -2291,6 +2291,43 @@ def the_panels_and_the_checklist_say_it_too(stage, picked):
           "each of the %d panel tools says the word true of each of its endings - not: %s"
           % (len(PANELS), "; ".join(wrong[:4]) or "none"))
 
+    # AND EACH GETS THE WHOLE TEXT IT READS (row 5b-2488). A door prints only
+    # the start of a text this long; the panel's tool goes through that same
+    # door, and must be handed every character the add-in sent.
+    long_text = '{"rows": ["' + "wall, " * 60000 + '"]}'
+    short = []
+    for name, job, sent in [(n, calc[n], n) for n in PANELS if n in calc] \
+            + [("revit_model_dashboard", "model_view", "3d")]:
+        left = dict((k, long_text) for k in provides[name])
+        left["geometryJson"] = long_text
+        stage.fresh(dict(PINNED, ok=True, ran="x", provides=left), None)
+        module.pinned.check(dict(PINNED))
+        quiet_page()
+        stage.patch(brain, "proof_status", standing)
+        got = []
+        for stood in set(calc.values()):
+            stage.patch(brain, stood, lambda *a, **k: dict(worked["model_dashboard"]))
+        stage.patch(brain, "model_dashboard_board", lambda board: "")
+        stage.patch(brain, "model_view", lambda *a, **k: {"view": None, "said": "x"})
+        stage.patch(brain, job, lambda text, *a, **k: got.append(text) or {
+            "takeoff": None, "network": None, "data": None, "dashboard": None, "view": None,
+            "said": "Nothing."})
+        had, sys.stderr = sys.stderr, io.StringIO()
+        try:
+            if sent == "3d":
+                module._read_view3d(page)
+            else:
+                getattr(module, name)(**arguments.get(name, {}))
+        except Exception as exc:                                # noqa: BLE001
+            got = ["%s: %s" % (type(exc).__name__, exc)]
+        finally:
+            sys.stderr = had
+            stage.unpatch()
+        if got != [long_text]:
+            short.append("%s (%s): %s" % (name, sent, [str(one)[:80] for one in got]))
+    check(not short, "each panel is handed the whole text of %d characters its door "
+                     "printed only the start of - not: %s" % (len(long_text), "; ".join(short) or "none"))
+
     # ---- heron_checklist
     import heron_checklists as LISTS
     read = picked.get("read")

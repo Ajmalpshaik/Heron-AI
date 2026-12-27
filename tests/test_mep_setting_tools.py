@@ -160,6 +160,13 @@ for asked, answer, shows in [(9.5, "9.525", "9.5 is the 9.525 it lists"), (15.9,
                   "Math.Round(listedSize(new List<double> { 9.525 / 304.8, 15.875 / 304.8 }, %r / 304.8) * 304.8, 3)"
                   ".ToString(System.Globalization.CultureInfo.InvariantCulture)" % asked, answer,
                   "the size that is written: " + shows))
+RMC = "new List<double> { 16 / 304.8, 21 / 304.8, 27 / 304.8, 35 / 304.8, 41 / 304.8, 53 / 304.8 }"
+for asked, answer, shows in [
+        (40, "'RMC' has no 40 mm size - its nearest are 35 and 41 mm", "40, between two trade sizes"),
+        (12, "'RMC' has no 12 mm size - its nearest is 16 mm", "12, under the smallest"),
+        (80, "'RMC' has no 80 mm size - its nearest is 53 mm", "80, over the largest")]:
+    CASES.append(("set-mep-size", 0, FEET, 'hasNoSize("RMC", %s, %r / 304.8)' % (RMC, float(asked)), answer,
+                  "a conduit standard: " + shows))
 for width, height, diameter, stop, shows in [
         (400, 250, 0, 0, "400 x 250 goes on"),
         (0, 0, 6, 0, "a 6 mm pipe goes on"),
@@ -246,8 +253,17 @@ check(in_order(size, "segmentsOf(element)", "toWrite = listedSize(sizesOf(holder
       "SET_MEP_SIZE asks the segments before the write, and again after it, and rolls the write back (#2330)")
 check("Set(step.Item5)" not in size and size.count(".Set(") == 1,
       "    and never writes an old size to put a pipe back - it writes in one place")
-check(in_order(size, "element is FlexPipe", "flexNotChecked.Add(", "no list to check it against"),
-      "    and says a flexible pipe was not checked")
+check(in_order(size, "element is FlexPipe && request.Item1 == \"diameter\" ? flexNotChecked : null",
+               "if (notChecked != null) notChecked.Add(label(element));", "plan.Add(Tuple.Create(element, held, toWrite,",
+               "no list to check it against"),
+      "    and says a flexible pipe was not checked, when it is written")
+check(in_order(size, "element is Conduit && request.Item1 == \"diameter\"", "if (sizes == null) notChecked = standardNotChecked;",
+               "toWrite = listedSize(sizes, request.Item3)", "refused.Add(element.Id)",
+               "hasNoSize(named, sizes, request.Item3)", "continue;", "plan.Add(Tuple.Create(element, held, toWrite,"),
+      "SET_MEP_SIZE refuses a conduit size its standard does not list, before the write (row 5b-2456)")
+check(in_order(size, "var toWrite = request.Item3", "Math.Abs(was - toWrite) <= 1e-9", "continue;", "allAlready = false;",
+               "plan.Add(Tuple.Create(element, held, toWrite,"),
+      "    and does not write a size the run holds already (row 5b-2457)")
 check(in_order(size, "CheckoutStatus.OwnedByOtherUser", "ownerNotRead.Add(", "refused.Add(element.Id)", "continue;",
                "parameter.Set(step.Item3)"),
       "SET_MEP_SIZE leaves out a run another user has borrowed before the write, and says when it could not ask")

@@ -3,7 +3,18 @@
 // `criticalPathTotals`, `linksSearched`, `linkedMatches`, `skippedSections` and
 // `systemsNotRead` behind.
 //
-// VERSION 4 (2026-12-26, FRAGMENT-ISSUES row 5b-2340) - A READ THAT FAILED IS NOT
+// VERSION 5 (2026-12-27, FRAGMENT-ISSUES rows 5b-2432 and 5b-2480):
+//   * EVERY FIGURE HAS ITS UNIT, in L/s, m/s, Pa and Pa/m, with Revit's own
+//     number in brackets. Version 4 printed Revit's own numbers alone and called
+//     them "internal units", which nobody can size a fan with.
+//   * A SYSTEM WITH NO CRITICAL PATH SAYS SO. It read "= 0 (internal units)",
+//     a fan with nothing to overcome.
+//   * A NAME NO SYSTEM HAS IS SAID, with some of the names there are, and
+//     `systems` holds only the systems reported on - it held every one in the
+//     model whatever name was asked. The name may be left out, and "all" typed
+//     exactly is every system, as in the other cards that take a name.
+//
+// VERSION 4(2026-12-26, FRAGMENT-ISSUES row 5b-2340) - A READ THAT FAILED IS NOT
 // A ZERO. A section Revit gave but whose figures it would not was a row of
 // zeros, and its loss was missing from the total with nothing said: it is now
 // counted with the sections not read. A system whose section count could not be
@@ -35,8 +46,10 @@
 // THE CRITICAL PATH IS THE POINT. Total loss along it is what the fan or pump
 // must overcome; the whole-system total over-specifies the plant.
 //
-// PRESSURE AND FRICTION STAY IN REVIT'S INTERNAL UNITS AND ARE SAID TO BE.
-// Converting needs the units API, the call that breaks at Revit 2021.
+// THE CONVERSION IS ARITHMETIC, NOT THE UNITS API, which changed at Revit 2021.
+// Revit holds a pressure in kg/(ft.s2), a friction in kg/(ft2.s2), a flow in
+// ft3/s and a velocity in ft/s, so each is one factor. Revit's own number stays
+// beside each, so a factor that is wrong can be seen and not only trusted.
 //
 // MEPSection IS IN THE Mechanical NAMESPACE FOR PIPE SYSTEMS TOO, which its use
 // on a PipingSystem does not suggest.
@@ -59,6 +72,26 @@ var criticalPathTotals = new List<string>();
 var skippedSections = 0;
 // VERSION 4: systems whose section count Revit would not give, named.
 var systemsNotRead = new List<string>();
+
+// VERSION 5: Revit's own number into the unit a modeller reads, both printed.
+const double PaPerRevitPressure = 1.0 / 0.3048;          // kg/(ft.s2) to Pa
+const double PaPerMetrePerRevitFriction = 1.0 / 0.09290304;  // kg/(ft2.s2) to Pa/m
+const double LitresPerCubicFoot = 28.316846592;          // ft3/s to L/s
+const double MetresPerFoot = 0.3048;                     // ft/s to m/s
+Func<double, double, string, string> inUnit = (value, factor, unit) =>
+{
+    var culture = System.Globalization.CultureInfo.InvariantCulture;
+    return (value * factor).ToString("0.###", culture) + " " + unit
+        + " (" + value.ToString("0.######", culture) + ")";
+};
+
+// VERSION 5: left out or "all" is every system; else the name holds the text.
+Func<string, bool> nameAsked = systemName =>
+{
+    var text = (systemNameContains ?? "").Trim();
+    return text.Length == 0 || string.Equals(text, "all", StringComparison.OrdinalIgnoreCase)
+        || (systemName ?? "").IndexOf(text, StringComparison.OrdinalIgnoreCase) >= 0;
+};
 
 // ---- D-59: which links, only when asked for --------------------------------
 
@@ -109,29 +142,37 @@ if (includeLinks)
 
 var linkBlocked = "";
 
-// Both system kinds, walked the same way.
+// Both system kinds, walked the same way. VERSION 5: only the ones asked for are
+// kept - `systems` is printed, and is what the answer is about.
 var systems = new List<MEPSystem>();
-foreach (var element in new FilteredElementCollector(doc)
-    .OfClass(typeof(MechanicalSystem)).WhereElementIsNotElementType())
 {
-    var system = element as MEPSystem;
-    if (system != null) systems.Add(system);
-}
-foreach (var element in new FilteredElementCollector(doc)
-    .OfClass(typeof(PipingSystem)).WhereElementIsNotElementType())
-{
-    var system = element as MEPSystem;
-    if (system != null) systems.Add(system);
+    var everyName = new List<string>();
+    foreach (var kind in new[] { typeof(MechanicalSystem), typeof(PipingSystem) })
+        foreach (var element in new FilteredElementCollector(doc).OfClass(kind).WhereElementIsNotElementType())
+        {
+            var found = element as MEPSystem;
+            if (found == null) continue;
+            everyName.Add(found.Name ?? "");
+            if (nameAsked(found.Name)) systems.Add(found);
+        }
+
+    if (everyName.Count == 0)
+        findings.Add("This model has no duct or pipe system in it.");
+    else if (systems.Count == 0)
+        findings.Add(string.Format("NO SYSTEM'S NAME HOLDS '{0}', so nothing was read. This model has {1} duct and pipe "
+            + "system(s){2}: {3}. Leave the name out for every one.", (systemNameContains ?? "").Trim(), everyName.Count,
+            everyName.Count > 8 ? ", 8 of them" : "",
+            string.Join(", ", everyName.OrderBy(n => n, StringComparer.OrdinalIgnoreCase).Take(8))));
+    else if (string.Equals((systemNameContains ?? "").Trim(), "all", StringComparison.OrdinalIgnoreCase))
+        findings.Add("\"all\" was read as every system, not as text a name holds.");
 }
 
+// The braces keep `losses` out of the reply: it only puts the totals in order.
+{
+var losses = new List<Tuple<double, string>>();
 foreach (var system in systems)
 {
-    var name = system.Name;
-    if (!string.IsNullOrEmpty(systemNameContains)
-        && name.IndexOf(systemNameContains, StringComparison.OrdinalIgnoreCase) < 0)
-    {
-        continue;
-    }
+    var name = system.Name ?? "";
 
     var mech = system as MechanicalSystem;
     var pipe = system as PipingSystem;
@@ -203,20 +244,30 @@ foreach (var system in systems)
         var onCritical = criticalNumbers.Contains(number);
         if (onCritical) { criticalLoss += loss; criticalSeen++; }
 
-        rows.Add(string.Format("    section {0,-5} flow {1,10:0.###}  velocity {2,8:0.##}  "
-            + "loss {3,10:0.####}  friction {4,10:0.######}{5}",
-            number, flow, velocity, loss, friction,
+        rows.Add(string.Format("    section {0}: flow {1}, velocity {2}, loss {3}, friction {4}{5}",
+            number, inUnit(flow, LitresPerCubicFoot, "L/s"), inUnit(velocity, MetresPerFoot, "m/s"),
+            inUnit(loss, PaPerRevitPressure, "Pa"), inUnit(friction, PaPerMetrePerRevitFriction, "Pa/m"),
             onCritical ? "   <-- CRITICAL PATH" : ""));
     }
+
+    // VERSION 5: no critical path, and a critical path none of whose sections
+    // could be read, are two different answers and neither is a loss of 0.
+    var noCritical = criticalSeen > 0 ? ""
+        : criticalNumbers.Count == 0 ? "no critical path - Revit names none for this system"
+        : string.Format("NOT READ (Revit names {0} section(s) on its critical path, and none of them could be read)",
+            criticalNumbers.Count);
 
     // Critical path first - it is what sizes the plant.
     if (criticalWhy.Length > 0)
         findings.Add("    CRITICAL PATH: COULD NOT BE READ - " + criticalWhy + ". The rows below are this "
             + "system's sections, with none marked");
+    else if (noCritical.Length > 0)
+        findings.Add("    CRITICAL PATH: " + noCritical + ". That is not a loss of 0 - a system that is sectioned "
+            + "and names no index run is usually not fully connected end to end");
     else
-        findings.Add(string.Format("    CRITICAL PATH: {0} section(s), total pressure loss {1:0.####} "
-            + "(Revit internal units, NOT converted). This is what the fan or pump has to overcome",
-            criticalSeen, criticalLoss));
+        findings.Add(string.Format("    CRITICAL PATH: {0} section(s), total pressure loss {1}. "
+            + "This is what the fan or pump has to overcome",
+            criticalSeen, inUnit(criticalLoss, PaPerRevitPressure, "Pa")));
 
     // VERSION 3 (D-64): said only under a system that passed a section over.
     if (unreadHere > 0)
@@ -226,19 +277,23 @@ foreach (var system in systems)
             + "rows below nor the critical-path total above - that total may be short", unreadHere, sectionCount));
     }
 
-    if (criticalSeen == 0 && criticalWhy.Length == 0)
-    {
-        findings.Add("    no critical path reported for this system - it is sectioned but Revit "
-            + "names no index run, which usually means it is not fully connected end to end");
-    }
-
     foreach (var row in rows) findings.Add(row);
 
-    criticalPathTotals.Add(criticalWhy.Length > 0
+    losses.Add(Tuple.Create(criticalWhy.Length > 0 || noCritical.Length > 0 ? double.NegativeInfinity : criticalLoss,
+        criticalWhy.Length > 0
         ? string.Format("{0} = NOT READ ({1})", name, criticalWhy)
-        : string.Format("{0} = {1:0.####} (internal units)", name, criticalLoss)
-            + (unreadHere == 0 ? "" : string.Format(" - may be short, {0} section(s) not read", unreadHere)));
+        : string.Format("{0} = {1}", name,
+                noCritical.Length > 0 ? noCritical : inUnit(criticalLoss, PaPerRevitPressure, "Pa"))
+            + (unreadHere == 0 ? "" : string.Format(" - may be short, {0} section(s) not read", unreadHere))));
     systemsCalculated++;
+}
+
+// VERSION 5: the highest total first, and past ten systems the ten highest are
+// said before the tables - in a model of 150 the worst one was 2,000 lines down.
+criticalPathTotals.AddRange(losses.OrderByDescending(l => l.Item1).Select(l => l.Item2));
+if (losses.Count > 10 && losses.Any(l => l.Item1 > double.NegativeInfinity))
+    findings.Insert(0, "Highest critical path totals: " + string.Join("; ", losses.Where(l => l.Item1 > double.NegativeInfinity)
+        .OrderByDescending(l => l.Item1).Take(10).Select(l => l.Item2)));
 }
 
 if (uncalculated.Count > 0)
@@ -249,9 +304,10 @@ if (uncalculated.Count > 0)
 
 findings.AddRange(systemsNotRead);
 
-findings.Insert(0, string.Format("{0} system(s) with hydraulics calculated, {1} uncalculated{2}. "
-    + "Pressure and friction are in REVIT'S INTERNAL UNITS and are not converted - compare against "
-    + "the system's own properties in Revit, where the same figures appear formatted",
+// With no system to read, why there is none stands first.
+findings.Insert(systems.Count == 0 ? findings.Count : 0, string.Format("{0} system(s) with hydraulics calculated, {1} uncalculated{2}. "
+    + "In brackets is Revit's own number: flow in ft3/s, velocity in ft/s, pressure in kg/(ft.s2), friction in "
+    + "kg/(ft2.s2). Compare one with the system's own properties in Revit, where the same figures appear",
     systemsCalculated, uncalculated.Count,
     systemsNotRead.Count == 0 ? "" : string.Format(", {0} that could not be read", systemsNotRead.Count)));
 
@@ -282,13 +338,13 @@ for (var i = 0; i < linkDocs.Count; i++)
     var linkCalculated = 0;
     var linkUncalculated = 0;
     var linkNotRead = 0;
+    var linkNamed = 0;
     var rows = new List<string>();
     foreach (var system in linkSystems)
     {
         var name = system.Name ?? "";
-        if (!string.IsNullOrEmpty(systemNameContains)
-            && name.IndexOf(systemNameContains, StringComparison.OrdinalIgnoreCase) < 0)
-            continue;
+        if (!nameAsked(name)) continue;
+        linkNamed++;
 
         var mech = system as MechanicalSystem;
         var pipe = system as PipingSystem;
@@ -309,6 +365,7 @@ for (var i = 0; i < linkDocs.Count; i++)
         // BY INDEX, as above.
         var criticalLoss = 0.0;
         var linkUnread = 0;
+        var linkSeen = 0;
         for (var index = 0; index < sectionCount; index++)
         {
             try
@@ -316,7 +373,10 @@ for (var i = 0; i < linkDocs.Count; i++)
                 var section = mech != null ? mech.GetSectionByIndex(index) : pipe.GetSectionByIndex(index);
                 if (section == null) linkUnread++;
                 else if (criticalNumbers.Contains(section.Number))
+                {
                     criticalLoss += section.TotalPressureLoss;
+                    linkSeen++;
+                }
             }
             catch (Exception) { linkUnread++; }
         }
@@ -324,9 +384,10 @@ for (var i = 0; i < linkDocs.Count; i++)
         linkCalculated++;
         rows.Add(criticalWhy.Length > 0
             ? string.Format("  {0} - '{1}' critical path NOT READ ({2})", linked.Title, name, criticalWhy)
-            : string.Format("  {0} - '{1}' critical path {2:0.####} (internal units){3}{4}",
-                linked.Title, name, criticalLoss,
-                criticalNumbers.Count == 0 ? " - no critical path reported" : "",
+            : string.Format("  {0} - '{1}' {2}{3}", linked.Title, name,
+                linkSeen > 0 ? "critical path " + inUnit(criticalLoss, PaPerRevitPressure, "Pa")
+                    : criticalNumbers.Count == 0 ? "no critical path - Revit names none for this system"
+                    : "critical path NOT READ (none of its sections could be read)",
                 linkUnread == 0 ? "" : string.Format(" - may be short, {0} section(s) not read", linkUnread)));
     }
 
@@ -335,7 +396,9 @@ for (var i = 0; i < linkDocs.Count; i++)
     linkedMatches.Add(string.Format("{0}: {1} system(s) calculated, {2} UNCALCULATED{3}{4}",
         linked.Title, linkCalculated, linkUncalculated,
         linkNotRead == 0 ? "" : string.Format(", {0} that could not be read", linkNotRead),
-        linkListWhy.Length == 0 ? "" : " - its list of systems COULD NOT ALL BE READ: " + linkListWhy));
+        linkListWhy.Length > 0 ? " - its list of systems COULD NOT ALL BE READ: " + linkListWhy
+            : linkNamed == 0 && linkSystems.Count > 0 ? string.Format(" - no system's name holds '{0}', of the {1} in it",
+                (systemNameContains ?? "").Trim(), linkSystems.Count) : ""));
     linkedMatches.AddRange(rows);
 }
 
