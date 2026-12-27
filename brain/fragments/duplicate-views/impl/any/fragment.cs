@@ -1,7 +1,19 @@
 // NOT STANDALONE. Assumes `doc`, `elements`, `duplicateOption`, `newName`,
 // `copyTemplates` and `templateName` are in scope, and leaves `newViewIds`,
-// `duplicated`, `notDuplicated`, `newNames`, `templateCopyIds`, `copyName`
-// and `findings` behind.
+// `duplicated`, `notDuplicated`, `newNames`, `templateCopyIds`, `copyName`,
+// `findings` and `refused` behind.
+//
+// VERSION 5 (2026-12-27, issue #2167) - ONE TEMPLATE COPIED TAKES `newName`.
+// Version 4 left the copy under Revit's own name and sent the modeller to a
+// second call, so one job was two Undo steps. The name is put on the copy here
+// and read back inside the open change - NOT after it is kept, and version 4 held
+// that a template's name settles only then, so the answer says what was read and
+// when. ALL OR NOTHING: a name another template has, or one Revit does
+// not allow, is refused with nothing copied - the copy is made inside a
+// sub-transaction and taken back when the name does not stick. With several
+// copies in one call a template still keeps the name Revit gives it, and that is said.
+// Where version 3's note below says `newName` is not put on a template copy,
+// this replaces it. Without `newName` everything is as version 4 did it.
 //
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16), so forty views is one undo.
 //
@@ -95,6 +107,7 @@ var newNames = new List<string>();
 var templateCopyIds = new List<ElementId>();
 var copyName = "";
 var findings = new List<string>();
+var refused = "";
 
 Func<string, bool> given = text =>
 {
@@ -230,14 +243,103 @@ if (wantedTemplate.Length > 0)
             source = candidate;
     }
     if (source == null)
-        findings.Add(string.Format("No view template is called '{0}'. This model has: {1}", wantedTemplate,
-            available.Count == 0 ? "none" : string.Join(", ", available.ToArray())));
+    {
+        refused = string.Format("No view template is called '{0}'. This model has: {1}", wantedTemplate,
+            available.Count == 0 ? "none" : string.Join(", ", available.ToArray()));
+        findings.Add(refused);
+    }
     else if (!templatesToCopy.Any(t => t.Id == source.Id))
         templatesToCopy.Add(source);
 }
 
+// VERSION 5: `newName` belongs to the template only when it is the ONE thing
+// this call copies. Beside a view that is copied it stays the view's, as before.
+// A view handed in with no way to duplicate it named - the view that happened to
+// be selected - is not copied, so it does not take the name from the template.
+var nameTheTemplate = wantedName.Length > 0 && templatesToCopy.Count == 1
+    && (plainViews.Count == 0 || !optionRecognised);
+if (nameTheTemplate)
+{
+    // Asked BEFORE anything is copied. A template already so called is named by
+    // its id, so the modeller can go and look at it.
+    var holder = new FilteredElementCollector(doc).OfClass(typeof(View)).Cast<View>()
+        .FirstOrDefault(v => v.IsTemplate && string.Equals(v.Name, wantedName, StringComparison.Ordinal));
+    if (holder != null)
+        refused = string.Format("A view template is already called '{0}' (id {1}), so '{2}' was not copied. "
+            + "Say another name for the copy", wantedName, holder.Id, templatesToCopy[0].Name);
+    else if (!NamingUtils.IsValidName(wantedName))
+        refused = string.Format("Revit does not allow the name '{0}' - it holds a character a name cannot have, "
+            + "such as \\ : {{ }} [ ] | ; < > ? ` ~ - so '{1}' was not copied", wantedName, templatesToCopy[0].Name);
+    if (refused.Length > 0)
+    {
+        notDuplicated.Add(templatesToCopy[0].Id);
+        findings.Add(refused);
+        templatesToCopy.Clear();
+    }
+}
+
+// After a failed rebuild the model may not even be read: the whole call stops.
+var rebuildFailed = false;
+Action rebuild = () =>
+{
+    try { doc.Regenerate(); }
+    catch (Exception) { rebuildFailed = true; throw; }
+};
+
 foreach (var source in templatesToCopy)
 {
+    if (nameTheTemplate)
+    {
+        // THE COPY AND ITS NAME ARE ONE STEP: a copy whose name did not stick
+        // is taken back, never left behind under a name nobody asked for.
+        using (var step = new SubTransaction(doc))
+        {
+            step.Start();
+            try
+            {
+                var madeIds = ElementTransformUtils.CopyElements(doc, new List<ElementId> { source.Id }, XYZ.Zero);
+                var named = madeIds == null || madeIds.Count == 0 ? null : doc.GetElement(madeIds.First()) as View;
+                if (named == null || !named.IsTemplate)
+                    refused = string.Format("Copying the template '{0}' gave back no view template", source.Name);
+                else
+                {
+                    rebuild();
+                    named.Name = wantedName;
+                    rebuild();
+                    var readBack = named.Name;
+                    if (string.Equals(readBack, wantedName, StringComparison.Ordinal))
+                    {
+                        step.Commit();
+                        templateCopyIds.Add(named.Id);
+                        copyName = readBack;
+                        findings.Add(string.Format("The template '{0}' was copied and the copy reads '{1}' (id {2}). "
+                            + "That was read before the change was kept, and whether Revit alters a template's name "
+                            + "when it is kept is NOT KNOWN - look at it once in View Templates", source.Name, readBack,
+                            named.Id));
+                    }
+                    else refused = string.Format("The copy of '{0}' came out as '{1}' and not as '{2}'", source.Name,
+                        readBack, wantedName);
+                }
+            }
+            catch (Exception ex)
+            {
+                if (rebuildFailed)
+                    throw new InvalidOperationException("Revit could not rebuild the model after the view template was "
+                        + "copied, so the whole call was stopped and no copy is kept.", ex);
+                refused = string.Format("Revit would not make the copy of '{0}' under the name '{1}': {2}", source.Name,
+                    wantedName, ex.Message);
+            }
+            if (refused.Length > 0)
+            {
+                if (step.GetStatus() == TransactionStatus.Started) step.RollBack();
+                refused = refused.TrimEnd('.') + ". Nothing was copied";
+                notDuplicated.Add(source.Id);
+                findings.Add(refused);
+            }
+        }
+        continue;
+    }
+
     try
     {
         // View.Duplicate CANNOT COPY A TEMPLATE, AND THE GUARD LIES TOO:
@@ -256,11 +358,13 @@ foreach (var source in templatesToCopy)
         templateCopyIds.Add(copyId);
         copyName = copyName.Length == 0 ? called : copyName + ", " + called;
 
-        findings.Add(string.Format("The template '{0}' was copied. Revit named the copy '{1}' (id {2}) - template "
-            + "names must be unique, so it adds a suffix of its own. THE COPY IS NOT RENAMED HERE: its final name "
-            + "is settled once this transaction commits, so renaming it is a SEPARATE call to EDIT_TEXT_VALUES, field Name, "
+        findings.Add(string.Format("The template '{0}' was copied. Revit named the copy '{1}' (id {2}), read before the "
+            + "change was kept - template names must be unique, so it adds a suffix of its own. {3}EDIT_TEXT_VALUES, field Name, renames it "
             + "after the commit, using that id", source.Name,
-            string.IsNullOrEmpty(called) ? "(name not readable yet)" : called, copyId));
+            string.IsNullOrEmpty(called) ? "(name not readable yet)" : called, copyId, wantedName.Length == 0
+                ? "To copy one template under a name of your own in one step, give newName. "
+                : string.Format("'{0}' was not put on it, because this call copies more than the one template and "
+                    + "one name cannot go on all of them. ", wantedName)));
 
         if (copy != null && !copy.IsTemplate)
             findings.Add("What came back is NOT a template. That should not happen through this route, and the copy "
@@ -291,7 +395,7 @@ if (handed.Count == 0 && wantedTemplate.Length == 0)
           + "create the FIRST legend on any release: one has to be drawn by hand once (View, then Legends), and "
           + "every copy after that can come from here");
 }
-else if (wantedName.Length > 0 && newViewIds.Count == 0)
+else if (wantedName.Length > 0 && newViewIds.Count == 0 && !nameTheTemplate && refused.Length == 0)
 {
     findings.Add(string.Format("No view was duplicated, so the name '{0}' was not used", wantedName));
 }

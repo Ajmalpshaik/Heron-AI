@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-VIE-013
 heron-step: 14
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -15,7 +15,12 @@ capability: FIND_VIEWS
 # viewType "Floor Plan" and 0 for viewType "any", while the floor plan asked
 # for was on a sheet and in this card's own placedOn. viewType was compared
 # with the enum's spelling alone - FloorPlan - and "any" taken as a type name.
-version: 3
+#
+# VERSION 4 (2026-12-27, issue #2148): `viewNames` gives each view found its own
+# name, view type and sheet BESIDE ITS ID. Before a delete both are needed, and
+# they came from two reads matched by their order. Nothing else changed: the
+# same views in the same order, and every other output as version 3 gave it.
+version: 4
 source: OFFICIAL
 risk: READ
 
@@ -100,6 +105,14 @@ contract:
     - name: elements
       role: result
       type: IList<Element>
+    - name: viewNames
+      # VERSION 4 (issue #2148). The first 100 of `elements`, in the same
+      # order: each one's id with its name, its view type and the sheet it is
+      # on. With more than 100, `findings` says how many are not listed and how
+      # to narrow the search; `elements` is always every one. The answer said
+      # again with the id beside the name, never more of it (D-52).
+      role: accounting
+      type: IDictionary<ElementId, string>
     - name: skippedTemplates
       # What it passed over. The evidence it looked, never a thing it
       # FOUND - so it must not count toward "did this come back empty"
@@ -163,6 +176,12 @@ contract:
 # Revit 2020: "Section 18" found as a Section, and the same name asked as a
 # Floor Plan found nothing with the section passed over - Group MR2's shape.
 # NOT exercised: MR2's dependent-copy case and MR3's spellings.
+proof-held: >
+  the proof below is version 3's and is kept as the record. Version 4 adds
+  `viewNames`, each view's id with its own name, and has not been run in Revit.
+  It is DRAFT until that list is read beside the Project Browser (D-30, issue
+  #2148).
+
 proof:
   date: '2026-11-08'
   by: Ajmal PS
@@ -217,6 +236,9 @@ compatibility-note: >
   Revit call. The browser words map to members present on every release
   2020 to 2027 (ThreeD, CeilingPlan, EngineeringPlan, DraftingView, Section,
   Elevation, Detail, Schedule).
+
+  Version 4 adds no Revit call: the id is handed back as an `ElementId` and
+  never read as a number.
 
 # ROUTING - repeated in FIND_SHEETS, APPLY_VIEW_TEMPLATE and
 # PLACE_VIEW_ON_SHEET.
@@ -331,3 +353,9 @@ utterances:
   - is there any view called this
   - are there plans called this
   - which views use this view template
+  # ADDED 2026-12-27 (issue #2148, version 4): the id beside the name. The last
+  # keeps the views OF a template here, now that this card is DRAFT again and
+  # ranks a little lower.
+  - view names with their element ids
+  - give me the id of each view
+  - which views use the view template

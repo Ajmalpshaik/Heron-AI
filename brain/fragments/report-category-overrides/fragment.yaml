@@ -63,7 +63,12 @@ capability: REPORT_CATEGORY_OVERRIDES
 # view draws and a template draws none. Of a template every row of its
 # Visibility/Graphics is looked at, and the parts counted from drawn elements
 # say they do not apply. A view is read as before. DRAFT until it is run.
-version: 9
+#
+# VERSION 10 (2026-12-27, issue #2170): `viewName` is read as well as `view`, so
+# the same word works here and in REPORT_VIEW_FILTERS. ONE view: a name two views
+# share, a name no view has, or no name, is said in `refused` and nothing is
+# read. With `view` given nothing changed. DRAFT until it is run.
+version: 10
 source: OFFICIAL
 risk: READ
 
@@ -114,9 +119,20 @@ contract:
   needs:
     - name: doc
       type: Document
+    # The ONE view or view template to read, as the Project Browser shows it.
+    # Give this or `viewName`.
     - name: view
       type: View
       source: request
+      optional: true
+    # The same view under the other name, read only when `view` is left out.
+    # With neither, nothing is read and the reply says so.
+    # HISTORY. VERSION 10 (issue #2170).
+    - name: viewName
+      type: string
+      source: request
+      optional: true
+      absent: ""
     # true reads the view's WHOLE Visibility/Graphics into the four strings
     # below - every category the document has, not only those the host draws
     # here. Absent is false: the four stay empty and findings,
@@ -215,6 +231,11 @@ contract:
       # switched-off category is turned back on when the template owns it.
       role: accounting
       type: string
+    - name: refused
+      # VERSION 10 (issue #2170). Why no view was read - none named, none by that
+      # name, or more than one. Every result above is empty then.
+      role: accounting
+      type: string
 
 # WRITTEN ABOVE AN EARLIER PROOF, since replaced by the `proof:` block below -
 # read that block's own date and fingerprint, not this comment, for what ran.
@@ -226,7 +247,9 @@ proof-held: >
   the proof below is version 1's and is kept as the record; no version since has
   been run. Version 9 also reads a view template named in `view`. It is DRAFT
   until a template that overrides a category, and the view that follows it, are
-  each read in Revit - issue #2184 (D-30).
+  each read in Revit - issue #2184 (D-30). Version 10 also takes the view as
+  `viewName` - DRAFT until one view, a name two views share and no name are each
+  tried in Revit - issue #2170.
 
 proof:
   date: '2026-12-03'

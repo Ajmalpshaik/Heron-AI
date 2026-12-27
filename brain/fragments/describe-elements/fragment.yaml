@@ -1,6 +1,6 @@
 heron-agent: HERON-REVIT-ELE-010
 heron-step: 14
-heron-status: PROVEN
+heron-status: DRAFT
 heron-since: 0.1.0
 heron-layer: brain
 
@@ -9,7 +9,11 @@ semantic-identity: "what are these - the category, family name, type name and id
 kind: action
 domain: revit.reporting
 capability: DESCRIBE_ELEMENTS
-version: 1
+# VERSION 2 (2026-12-27, issue #2148): a view's line ends with the view's OWN
+# name - "Views | Floor Plan : Floor Plan | id 311 | view 'Level 1'" - and a
+# sheet's with its number and name. Every other element's line is version 1's,
+# letter for letter.
+version: 2
 source: OFFICIAL
 risk: READ
 
@@ -53,6 +57,12 @@ contract:
       role: accounting
       type: IList<ElementId>
 
+proof-held: >
+  the proof below is version 1's and is kept as the record. Version 2 adds a
+  view's own name to the end of its line, and has not been run in Revit. It is
+  DRAFT until a set of views, a sheet and a set of other elements are each read
+  (D-30, issue #2148).
+
 proof:
   date: '2026-09-07'
   by: Ajmal PS
@@ -85,7 +95,8 @@ compatibility-note: >
   with `ToString()` rather than read as a number, which is what keeps this
   fragment clear of 2024's change of ElementId from 32-bit to 64-bit - a
   fragment that formatted `IntegerValue` would compile on 2020 and warn or
-  break later.
+  break later. Version 2 adds `View.Name`, `View.IsTemplate` and
+  `ViewSheet.SheetNumber`, unchanged 2020 to 2027.
 
 # ROUTING - repeated in READ_ELEMENT_PARAMETERS.
 #
