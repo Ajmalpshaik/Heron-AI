@@ -610,3 +610,12 @@ utterances:
   - change the location line of this wall
   - change the room key of these rooms
   - change the wall location line to a finish face
+  # ADDED 2026-12-27, row 5b-2402 (issue #2320): the search leaves a text in
+  # quotes out of the ranking, and what was left of putting one into the Mark of
+  # some doors reached PLACE_HOSTED_FAMILY. The second line holds "set the
+  # Comments of ..." here beside the new lines of SELECT_BY_PARAMETER_VALUE: one
+  # without the other moves it there. Ending the first line "of the selected
+  # doors" was tried and taken back: "read the Mark of the selected doors" came
+  # here, from a read.
+  - write this text into the Mark parameter of these doors
+  - write this text into the Comments of the selected ducts

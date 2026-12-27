@@ -30,14 +30,28 @@ risk: MODIFY
 # ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
 purpose: >
   Puts the sheets handed in into a sheet collection - the grouping Revit 2025
-  added under Sheets in the Project Browser - by its name, making the collection
-  when there is none of that name; or takes them out of their collection with
-  the name "none".
+  added under Sheets in the Project Browser - and makes the collection if it is
+  new; or, with the collection name "none", takes them out of theirs.
 
-  A sheet whose number already stands where it is going is refused and named,
-  because Revit allows a number once in each collection. An assembly's sheet is
-  refused. With no sheet that can go in, no collection is made. What each sheet
-  is in afterwards is read back.
+  A sheet whose number that collection already holds is refused, because Revit
+  allows a number once in each collection. An assembly's sheet is refused. If no
+  sheet can go in, no collection is made. Afterwards each sheet's collection is
+  read back.
+
+# PURPOSE AS IT READ UNTIL 2026-12-27, kept word for word as the record (row
+# 5b-2402, issue #2320). "is there a sheet named ..." reached this write: its
+# "there is", "name" and "named" were most of that question. Nothing the card
+# does changed.
+#
+#   Puts the sheets handed in into a sheet collection - the grouping Revit 2025
+#   added under Sheets in the Project Browser - by its name, making the collection
+#   when there is none of that name; or takes them out of their collection with
+#   the name "none".
+#
+#   A sheet whose number already stands where it is going is refused and named,
+#   because Revit allows a number once in each collection. An assembly's sheet is
+#   refused. With no sheet that can go in, no collection is made. What each sheet
+#   is in afterwards is read back.
 
 contract:
   needs:

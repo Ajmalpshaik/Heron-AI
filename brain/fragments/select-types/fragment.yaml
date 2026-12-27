@@ -199,3 +199,7 @@ utterances:
   - list the ceiling types and roof types by name
   - which stair types does this project have
   - which wall types and door types does the project have
+  # ADDED 2026-12-27 (row 5b-2349, issue #956). A list of the loaded families
+  # still reached SET_FAMILY_SWEEP_PROFILE, a write. This says only what the card
+  # does: one category at a time. All of them at once stay `revit_families`.
+  - list the families loaded in one category

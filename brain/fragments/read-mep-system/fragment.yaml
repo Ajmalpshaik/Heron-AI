@@ -18,18 +18,31 @@ risk: READ
 
 purpose: >
   The system each element belongs to: the system name, the system type, and the
-  abbreviation that ends up on the tag.
+  abbreviation that ends up on the tag. The name and the type are two things,
+  and a modeller says "system" for both: the type is Supply Air or Domestic Cold
+  Water, the name is SA 1, one particular run. Two ducts can share a type and be
+  on two different systems. An element on no system is listed apart: it is
+  usually a duct or a pipe that is not connected. It only reads.
 
-  **The system NAME and the system TYPE are different things and a modeller
-  says "system" for both.** The type is Supply Air or Domestic Cold Water — the
-  classification. The name is `SA 1` — the particular run. Two ducts can share
-  a type and be on entirely separate systems, which is exactly the case
-  somebody is checking when they ask.
-
-  **An element with no system is a finding, not a blank.** A duct on no system
-  is usually a duct that is not actually connected — which is the same defect
-  `TRACE_CONNECTIVITY` exists for, arrived at from the data side rather than
-  the geometry side. It is named, never left out.
+# PURPOSE AS IT READ UNTIL 2026-12-27, kept word for word as the record (row
+# 5b-2349, issue #956). "how many systems are there" reached
+# RUN_SYSTEMS_ANALYSIS, a write, and the line that answers it below moved "which
+# diffusers are on the wrong air system" to CREATE_MEP_SYSTEM, a write, until
+# this purpose was cut to what the card reads.
+#
+#   The system each element belongs to: the system name, the system type, and the
+#   abbreviation that ends up on the tag.
+#
+#   **The system NAME and the system TYPE are different things and a modeller
+#   says "system" for both.** The type is Supply Air or Domestic Cold Water — the
+#   classification. The name is `SA 1` — the particular run. Two ducts can share
+#   a type and be on entirely separate systems, which is exactly the case
+#   somebody is checking when they ask.
+#
+#   **An element with no system is a finding, not a blank.** A duct on no system
+#   is usually a duct that is not actually connected — which is the same defect
+#   `TRACE_CONNECTIVITY` exists for, arrived at from the data side rather than
+#   the geometry side. It is named, never left out.
 
 contract:
   needs:
@@ -136,3 +149,7 @@ utterances:
   # RUN_SYSTEMS_ANALYSIS, which makes a report view, on lexical. For the whole
   # model the fixed read is `revit_systems`; for elements in hand it is here.
   - what systems are in this model
+  # ADDED 2026-12-27 (row 5b-2349, issue #956), with the shorter purpose above:
+  # a question of how many systems there are. The elements handed in are what
+  # this reads; the whole model at once stays the fixed read `revit_systems`.
+  - how many different systems these are on
