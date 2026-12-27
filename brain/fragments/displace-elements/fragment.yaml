@@ -84,7 +84,9 @@ contract:
       role: accounting
       type: IList<string>
     - name: leftOut
-      # Each element or set left as it was, and why. The others are done - unless
+      # Each element or set left as it was, and why - and each part hanging on
+      # one that does not go with it: a kind Revit does not displace, displaced
+      # in another set, or not in the set moved again. The others are done - unless
       # Revit itself raises an error when the change is kept: that takes the
       # whole call back.
       role: accounting

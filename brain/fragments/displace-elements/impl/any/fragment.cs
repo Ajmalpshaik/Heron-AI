@@ -14,7 +14,9 @@
 // moving the set would move others nobody asked about.
 //
 // WHAT HANGS ON AN ELEMENT GOES WITH IT - the door in a wall, as Revit does when
-// it is done by hand - and is counted in the answer.
+// it is done by hand - and is counted in the answer. A part that cannot go, one
+// already displaced in another set, and one that is not in the set when the set
+// is moved again would stand apart from their host: each is named.
 //
 // PUTTING BACK removes the elements from their set, and deletes the set when none
 // is left in it: Revit does not allow an empty one. Only the set is deleted, and
@@ -81,6 +83,15 @@ Func<ElementId, IEnumerable<ElementId>> hanging = id =>
     catch (Exception) { hangingNotRead.Add("id " + id); return new List<ElementId>(); }
 };
 
+// A part that hangs on an element and does not go with it, once each.
+var behind = new HashSet<ElementId>();
+Action<Element, ElementId, string> staysBehind = (part, host, why) =>
+{
+    if (behind.Add(part.Id))
+        leftOut.Add(string.Format("id {0} ({1}) hangs on id {2} and does not go with it: {3}", part.Id,
+            part.Category == null ? part.GetType().Name : part.Category.Name, host, why));
+};
+
 if (refused.Length == 0)
 {
     // After a failed rebuild the model may not even be read: the whole call stops.
@@ -129,7 +140,23 @@ if (refused.Length == 0)
                         HashSet<ElementId> members;
                         if (!inSet.TryGetValue(setId, out members)) inSet[setId] = members = new HashSet<ElementId>();
                         members.Add(element.Id);
-                        foreach (var id in hanging(element.Id)) members.Add(id);
+                        var inThatSet = new HashSet<ElementId>(
+                            ((DisplacementElement)doc.GetElement(setId)).GetDisplacedElementIds());
+                        foreach (var id in hanging(element.Id))
+                        {
+                            members.Add(id);
+                            // Drawn elsewhere than the element it hangs on, before and
+                            // after: said, never passed over. Put back, one that was
+                            // never displaced is where it belongs.
+                            var part = doc.GetElement(id);
+                            if (part == null || inThatSet.Contains(id) || asked.Contains(id)) continue;
+                            if (DisplacementElement.IsElementDisplacedInView(view, id))
+                                staysBehind(part, element.Id, "it is displaced in another set, which was not touched");
+                            else if (back.Length == 0)
+                                staysBehind(part, element.Id, !DisplacementElement.IsAllowedAsDisplacedElement(part)
+                                    ? "Revit does not displace that kind of element"
+                                    : "it is not in the set. Put the set back and displace them again to take it along");
+                        }
                     }
                     else if (back.Length > 0) leftOut.Add(label + " is not displaced in this view");
                     else if (!DisplacementElement.IsAllowedAsDisplacedElement(element))
@@ -141,9 +168,12 @@ if (refused.Length == 0)
                         foreach (var id in hanging(element.Id))
                         {
                             var along = doc.GetElement(id);
-                            if (along != null && !loose.Contains(id) && !asked.Contains(id)
-                                && DisplacementElement.IsAllowedAsDisplacedElement(along)
-                                && !DisplacementElement.IsElementDisplacedInView(view, id)) loose.Add(id);
+                            if (along == null || loose.Contains(id) || asked.Contains(id)) continue;
+                            if (!DisplacementElement.IsAllowedAsDisplacedElement(along))
+                                staysBehind(along, element.Id, "Revit does not displace that kind of element");
+                            else if (DisplacementElement.IsElementDisplacedInView(view, id))
+                                staysBehind(along, element.Id, "it is displaced already, in another set");
+                            else loose.Add(id);
                         }
                     }
                 }

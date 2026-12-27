@@ -12,6 +12,15 @@ positive:
   - given: a wall with a door, offset "2000,0,0"
     expect: the door goes with it, and the answer counts it as hanging on the wall
 
+  - given: >
+      that wall displaced, a second door then put in it, and the wall given
+      another offset; and a wall whose door was displaced by itself before
+    expect: >
+      each door that does not go with its wall is NAMED in leftOut, with why -
+      not in the set, or displaced in another one. LOOK that it stands apart. If
+      one stands apart and is NOT named, write it down: the parts are the ones
+      Revit lists for the wall, and whether it lists these has not been seen
+
   - given: one of the two pumps, putBack "these"; then putBack "all"
     expect: >
       the first draws one pump back and leaves the other displaced; the second
