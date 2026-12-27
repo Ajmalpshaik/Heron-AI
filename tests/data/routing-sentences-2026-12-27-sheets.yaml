@@ -1,0 +1,28 @@
+# ROUTING SENTENCES FROZEN 2026-12-27, BEFORE LIST_VIEWS_ON_SHEET WAS GIVEN A NEW PHRASE - session FIX6:
+# what is on a sheet, which sheets there are, and near sentences that belong to neither (row 5b-2523).
+#
+# Read by tools/score-routing.py --sentences. Never reworded to buy back a rank.
+groups:
+  - group: sheets and what is on them
+    sentences:
+      - {say: 'what is on the sheet "Ground Floor"', expect: want LIST_VIEWS_ON_SHEET}
+      - {say: 'what is on the sheet', expect: want LIST_VIEWS_ON_SHEET}
+      - {say: 'what is on sheet M-101', expect: want LIST_VIEWS_ON_SHEET}
+      - {say: 'show me what is on the sheet "Riser 3"', expect: want LIST_VIEWS_ON_SHEET}
+      - {say: 'what does the sheet "Plant Room" hold', expect: want LIST_VIEWS_ON_SHEET}
+      - {say: 'which views are on the sheet "Level 2"', expect: want LIST_VIEWS_ON_SHEET}
+      - {say: 'what sheets do we have', expect: want FIND_SHEETS}
+      - {say: 'find the sheet named "Roof"', expect: want FIND_SHEETS}
+      - {say: 'which sheets are empty', expect: want FIND_SHEETS}
+      - {say: 'is there a sheet called "Riser 3"', expect: want FIND_SHEETS}
+      - {say: 'how many views are on each sheet', expect: want FIND_SHEETS}
+      - {say: 'list the sheets', expect: want FIND_SHEETS}
+      - {say: 'what title block is on the sheet', expect: want REPORT_SHEET_TITLE_BLOCKS}
+      - {say: 'what is written on the sheet', expect: neutral}
+      - {say: 'what revision is on the sheet', expect: neutral}
+      - {say: 'put a legend on the sheet', expect: neutral}
+      - {say: 'place these views on the sheet', expect: neutral}
+      - {say: 'add this view to the sheet', expect: neutral}
+      - {say: 'what is on the ceiling', expect: neutral}
+      - {say: 'what is on level 2', expect: neutral}
+      - {say: 'rename the sheet "Ground Floor"', expect: neutral}
