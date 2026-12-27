@@ -21,6 +21,15 @@ DRAFT again until it is proved again; it still runs in a chat, saying DRAFT
 ([D-249](docs/decisions/D-249.md)). What was found and not repaired is in rows 5b-2328 to 5b-2352, each with
 its issue.
 
+### An accessory with side ports stands right or is refused, 28 December 2026 (not run in Revit)
+
+The checks owed are [Group UX](docs/needs-checking/group-ux.md).
+
+- **Place Accessory On Run** takes a valve or damper with side ports - trim, drain, test - by the two ends the run goes through, and names
+  the side ports once as left open. On a level pipe an upright valve is refused with the pipe uncut; before, it was left with one half
+  open (#2487).
+- **It says plainly when a joint is two sizes**, a 65 valve on a 100 pipe, after reading both ends back (#2488).
+
 ### A heat map that runs, and an earlier tool's answer used as asked, 27 December 2026 (partly run on Revit 2024)
 
 The checks owed are [Group UN](docs/needs-checking/group-un.md).
