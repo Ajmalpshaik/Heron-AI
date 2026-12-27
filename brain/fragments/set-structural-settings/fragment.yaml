@@ -94,14 +94,16 @@ contract:
   provides:
     - name: before
       # Every setting this card reaches, read before the change - "brace
-      # cutback 2.4 mm; beam/truss cutback 2.4 mm; ...". Filled too when Revit
-      # refuses a value, so no sign of a change: `state`.
-      role: result
-      state: true
+      # cutback 2.4 mm; beam/truss cutback 2.4 mm; ...". Filled whatever the
+      # call did, so no sign of a change: the state of a setting, so accounting
+      # (D-52). Called a result until 2026-12-27, it made a call that changed
+      # nothing read KEPT (row 5b-2510); `changed` says what was changed. Words
+      # only: no version, no proof moved.
+      role: accounting
       type: string
     - name: after
-      # The same, read back after it.
-      role: result
+      # The same, read back after it. Accounting for the same reason.
+      role: accounting
       type: string
     - name: changed
       # How many settings Revit changed - one already holding the value asked
