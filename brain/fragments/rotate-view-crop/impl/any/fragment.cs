@@ -307,7 +307,10 @@ if (refused.Length == 0)
             if (why.Length > 0)
             {
                 if (step.GetStatus() == TransactionStatus.Started) step.RollBack();
-                leftOut.Add(label + ": " + why.TrimEnd('.') + ". It was put back as it was");
+                // One that had gone round with its primary goes back to there.
+                leftOut.Add(label + ": " + why.TrimEnd('.') + (Math.Abs(within(before - stood[planView.Id])) > 0.01
+                    ? ". Only its own step was put back: it stands where turning its primary view left it"
+                    : ". It was put back as it was"));
             }
         }
     }

@@ -608,7 +608,8 @@ foreach (var follower in followers)
     var line = string.Format("'{0}' follows the view template '{1}', which is in this call too, so nothing was put on "
         + "the view itself.", follower.Name, owner.Name);
     if (names.ContainsKey(true))
-        line += string.Format(" '{0}' went on the template, and the view shows what its template holds.", names[true]);
+        line += string.Format(" '{0}' went on the template, which controls this view's filters. NOT READ: how the view "
+            + "itself shows now.", names[true]);
     if (names.ContainsKey(false))
         line += string.Format(" '{0}' did NOT go on the template, so nothing of it came to this view.", names[false]);
     leftOut.Add(line);
