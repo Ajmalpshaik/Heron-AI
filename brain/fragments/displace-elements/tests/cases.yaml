@@ -1,0 +1,35 @@
+# NOT RUN IN REVIT. Every case below is owed.
+positive:
+  - given: two pumps in a 3D view, offset "0,0,3000"
+    expect: >
+      displaced 2, drawn 3 m up in that view and nowhere else - LOOK at a second
+      3D view and a section: they have not moved, and the elevation in Properties
+      reads as before. One Undo draws them back
+
+  - given: the same two pumps, offset "0,0,5000"
+    expect: the SAME set now 5 m up, not 8, and no second set in the view
+
+  - given: a wall with a door, offset "2000,0,0"
+    expect: the door goes with it, and the answer counts it as hanging on the wall
+
+  - given: one of the two pumps, putBack "these"; then putBack "all"
+    expect: >
+      the first draws one pump back and leaves the other displaced; the second
+      draws the other back. No element of the model is deleted - COUNT the pumps
+
+negative:
+  - given: a floor plan as the view, then a 3D view template
+    expect: outcome REFUSED, nothing changed
+
+  - given: one of two pumps displaced as one set, a new offset
+    expect: left out, saying it is displaced together with 1 other element
+
+  - given: offset left out and putBack left out; then both given
+    expect: refused each time, saying what to give
+
+  - given: putBack "all" in a view where nothing is displaced
+    expect: refused, saying nothing is displaced there
+
+second_route:
+  - select a displaced element in the view - Revit offers Edit in the Displacement Set panel
+  - move the pointer over it - Revit outlines its real place

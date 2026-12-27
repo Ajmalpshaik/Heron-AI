@@ -1,0 +1,120 @@
+heron-agent: HERON-REVIT-VIE-013
+heron-step: 17
+heron-status: DRAFT
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-VIEW-186
+semantic-identity: "make an exploded 3D view by displacing elements, or put displaced elements back"
+kind: action
+domain: revit.views
+capability: DISPLACE_ELEMENTS
+version: 1
+source: OFFICIAL
+risk: MODIFY
+
+purpose: >
+  Draws elements away from where they are in one 3D view - Revit's *Displace
+  Elements*, the way an exploded view of a plant room or an assembly is made - and
+  puts them back.
+
+  **Nothing in the model moves.** The elements are drawn somewhere else in that
+  one view; every other view, schedule and clash still has them where they are.
+  Moving them for real is MOVE_ELEMENTS.
+
+  **The offset is from the real place**, so the same call twice gives the same
+  picture, and another offset for the same elements replaces the first. One call
+  moves its elements together by one offset; an exploded view of several pieces is
+  one call for each piece.
+
+  **What hangs on an element goes with it**, the door in a wall, and is counted.
+  An element that is displaced in one set with others is left out and named,
+  because the whole set would move. So is a kind of element Revit does not
+  displace.
+
+  **Putting back**: `putBack` "these" for the elements handed in, "all" for every
+  displaced element of the view. The path lines Revit can draw from a displaced
+  element to its real place need an edge picked by hand, so they are not made here.
+
+  ASSUMES AN OPEN TRANSACTION and does not open one (Golden Rule 16).
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    # The elements to displace, or to put back. Not needed for putBack "all".
+    - name: elements
+      type: IList<Element>
+      optional: true
+    # The 3D view to draw them displaced in.
+    - name: view
+      type: View
+      source: request
+    # How far from their real place, "x,y,z" in MILLIMETRES: 0,0,3000 is 3 m up.
+    # Left out it is zero, which only putBack takes.
+    - name: offset
+      type: XYZ
+      source: request
+      optional: true
+      absent: 0,0,0
+    # "these" puts the elements handed in back where they are, "all" every
+    # displaced element of the view. Left out: displace, by `offset`.
+    - name: putBack
+      type: string
+      source: request
+      optional: true
+      absent: ""
+  provides:
+    - name: displaced
+      # Every element drawn displaced by this call, with what went along.
+      role: result
+      type: IList<ElementId>
+    - name: putBackIds
+      # Every element drawn in its real place again.
+      role: result
+      type: IList<ElementId>
+    - name: sets
+      # The displacement sets made or moved - Revit's own elements, in the view.
+      role: accounting
+      type: IList<ElementId>
+    - name: report
+      role: accounting
+      type: IList<string>
+    - name: leftOut
+      # Each element or set left as it was, and why.
+      role: accounting
+      type: IList<string>
+    - name: refused
+      # Why nothing was changed. Empty otherwise.
+      role: accounting
+      type: string
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. `DisplacementElement` and each member used
+  here are in the 2020, 2024, 2026 and 2027 references with the same arguments.
+  Not tested in Revit on any release.
+
+# WHY A NEW CARD (issue #2222). Compared with MOVE_ELEMENTS, which moves the
+# elements in the MODEL - a displace option there would put a drawing trick one
+# word away from a real move; SET_VIEW_SECTION_BOX, which crops a 3D view; and
+# SET_VIEW_CAMERA, which turns one.
+#
+# ROUTING
+#
+#   "make an exploded view by displacing elements" -> here
+#   "put the displaced elements back"              -> here, putBack
+#   "move these elements up 500"                   -> MOVE_ELEMENTS
+#   "make a new 3d view"                           -> CREATE_3D_VIEW
+#   "just show this bit in 3D"                     -> SET_VIEW_SECTION_BOX
+
+utterances:
+  - make an exploded view by displacing elements
+  - displace these elements in the 3d view
+  - put the displaced elements back
+  - explode this 3d view
+  - make an exploded 3d view of the plant room
+  - reset the displaced elements in this view

@@ -1,0 +1,216 @@
+// NOT STANDALONE. Assumes `doc`, `elements`, `view`, `offset` and `putBack` are in
+// scope; leaves `displaced`, `putBackIds`, `sets`, `report`, `leftOut` and
+// `refused` behind.
+//
+// ASSUMES AN OPEN TRANSACTION (Golden Rule 16).
+//
+// NOTHING IN THE MODEL MOVES. Revit draws the elements away from where they are,
+// in ONE 3D view, through an element of its own called a displacement set. Every
+// other view, every schedule and every clash still has them where they are.
+//
+// `offset` IS FROM THE REAL PLACE, not from where they stand now, so the same
+// call twice gives the same picture. Elements already displaced as one set have
+// that set moved; an element that is only part of a set is left out, because
+// moving the set would move others nobody asked about.
+//
+// WHAT HANGS ON AN ELEMENT GOES WITH IT - the door in a wall, as Revit does when
+// it is done by hand - and is counted in the answer.
+//
+// PUTTING BACK removes the elements from their set, and deletes the set when none
+// is left in it: Revit does not allow an empty one. Only the set is deleted, and
+// what Revit says it deleted is checked to hold no element of the model handed in.
+
+var displaced = new List<ElementId>();
+var putBackIds = new List<ElementId>();
+var sets = new List<ElementId>();
+var report = new List<string>();
+var leftOut = new List<string>();
+var refused = "";
+
+var back = (putBack ?? "").Trim().ToLowerInvariant();
+if (back == "no" || back == "false" || back == "none") back = "";
+if (back == "yes" || back == "true") back = "these";
+var handed = elements == null ? new List<Element>()
+    : elements.Where(e => e != null).GroupBy(e => e.Id).Select(g => g.First()).ToList();
+var far = offset ?? XYZ.Zero;
+var tiny = 0.01 / 304.8;
+Func<XYZ, string> inMm = v => string.Join(", ", new[] { v.X, v.Y, v.Z }.Select(n => Math.Round(n * 304.8, 1)
+    .ToString("0.#", System.Globalization.CultureInfo.InvariantCulture))) + " mm";
+
+string holder = null;
+if (doc.IsFamilyDocument)
+    refused = "This is a family. Elements are displaced in a project's 3D view.";
+else if (view == null || view.IsTemplate || !(view is View3D))
+    refused = string.Format("{0} is not a 3D view. Revit displaces elements in a 3D view only.",
+        view == null ? "Nothing" : "'" + view.Name + "'" + (view.IsTemplate ? " is a view template, and" : ""));
+else if (back.Length > 0 && back != "these" && back != "all")
+    refused = string.Format("putBack is '{0}'. Say these - the elements handed in - or all of this view.", putBack);
+else if (back.Length > 0 && far.GetLength() > tiny)
+    refused = "Say an offset or putBack, not both. Nothing was changed.";
+else if (back != "all" && handed.Count == 0)
+    refused = "No element was handed in, so nothing was changed.";
+else if (back.Length == 0 && far.GetLength() <= tiny)
+    refused = "The offset is zero, so nothing would move. Say how far, in millimetres, such as 0,0,3000 - or putBack "
+        + "to put displaced elements back.";
+else if (doc.IsWorkshared && WorksharingUtils.GetCheckoutStatus(doc, view.Id, out holder) == CheckoutStatus.OwnedByOtherUser)
+    refused = string.Format("'{0}' is borrowed by {1}. Nothing was changed.", view.Name, holder);
+
+// The elements that hang on one, the way Revit names them.
+Func<ElementId, IEnumerable<ElementId>> hanging = id =>
+{
+    try { return DisplacementElement.GetAdditionalElementsToDisplace(doc, view, id).ToList(); }
+    catch (Exception) { return new List<ElementId>(); }
+};
+
+if (refused.Length == 0)
+{
+    using (var step = new SubTransaction(doc))
+    {
+        step.Start();
+        try
+        {
+            // ---- who is in which set now ---------------------------------------
+            var loose = new List<ElementId>();
+            var inSet = new Dictionary<ElementId, HashSet<ElementId>>();
+            if (back == "all")
+            {
+                foreach (var setId in DisplacementElement.GetDisplacementElementIds(view))
+                {
+                    var set = doc.GetElement(setId) as DisplacementElement;
+                    if (set != null) inSet[setId] = new HashSet<ElementId>(set.GetDisplacedElementIds());
+                }
+                if (inSet.Count == 0) throw new InvalidOperationException("nothing is displaced in '" + view.Name + "'");
+            }
+            else
+            {
+                var asked = new HashSet<ElementId>(handed.Select(e => e.Id));
+                foreach (var element in handed)
+                {
+                    var label = "id " + element.Id;
+                    if (DisplacementElement.IsElementDisplacedInView(view, element.Id))
+                    {
+                        var setId = DisplacementElement.GetDisplacementElementId(view, element.Id);
+                        HashSet<ElementId> members;
+                        if (!inSet.TryGetValue(setId, out members)) inSet[setId] = members = new HashSet<ElementId>();
+                        members.Add(element.Id);
+                        foreach (var id in hanging(element.Id)) members.Add(id);
+                    }
+                    else if (back.Length > 0) leftOut.Add(label + " is not displaced in this view");
+                    else if (!DisplacementElement.IsAllowedAsDisplacedElement(element))
+                        leftOut.Add(string.Format("{0} ({1}) is a kind of element Revit does not displace", label,
+                            element.Category == null ? "no category" : element.Category.Name));
+                    else
+                    {
+                        if (!loose.Contains(element.Id)) loose.Add(element.Id);
+                        foreach (var id in hanging(element.Id))
+                        {
+                            var along = doc.GetElement(id);
+                            if (along != null && !loose.Contains(id) && !asked.Contains(id)
+                                && DisplacementElement.IsAllowedAsDisplacedElement(along)
+                                && !DisplacementElement.IsElementDisplacedInView(view, id)) loose.Add(id);
+                        }
+                    }
+                }
+            }
+
+            // ---- put back --------------------------------------------------------
+            // A set inside another set goes first, so its parent is free to go.
+            if (back.Length > 0)
+            {
+                var toDo = inSet.Keys.ToList();
+                while (toDo.Count > 0)
+                {
+                    var next = toDo.FirstOrDefault(id => !((DisplacementElement)doc.GetElement(id)).GetChildren()
+                        .Any(child => toDo.Contains(child.Id)));
+                    if (next == null) next = toDo[0];
+                    toDo.Remove(next);
+                    var set = (DisplacementElement)doc.GetElement(next);
+                    var members = new HashSet<ElementId>(set.GetDisplacedElementIds());
+                    var leaving = members.Where(id => inSet[next].Contains(id)).ToList();
+                    if (leaving.Count < members.Count)
+                    {
+                        foreach (var id in leaving) set.RemoveDisplacedElement(doc.GetElement(id));
+                    }
+                    else if (set.GetChildren().Count > 0)
+                    {
+                        leftOut.Add(string.Format("the set of {0} element(s), id {1}, has other displaced sets hanging on "
+                            + "it - put those back too, or all of this view", members.Count, next));
+                        continue;
+                    }
+                    else
+                    {
+                        var gone = doc.Delete(next);
+                        if (gone.Any(id => members.Contains(id)))
+                            throw new InvalidOperationException("taking the set away would delete elements of the model");
+                    }
+                    putBackIds.AddRange(leaving);
+                }
+                doc.Regenerate();
+                var still = putBackIds.Count(id => DisplacementElement.IsElementDisplacedInView(view, id));
+                if (still > 0) throw new InvalidOperationException(still + " element(s) are still displaced afterwards");
+                if (putBackIds.Count > 0)
+                    report.Add(string.Format("{0} element(s) are drawn where they really are again in '{1}', read back",
+                        putBackIds.Count, view.Name));
+            }
+
+            // ---- displaced ---------------------------------------------------------
+            else
+            {
+                foreach (var pair in inSet)
+                {
+                    var set = (DisplacementElement)doc.GetElement(pair.Key);
+                    var others = set.GetDisplacedElementIds().Count(id => !pair.Value.Contains(id));
+                    if (others > 0 || set.GetChildren().Count > 0)
+                    {
+                        leftOut.Add(string.Format("id {0} is displaced together with {1}. Hand in the whole set, or put "
+                            + "it back first", string.Join(", ", pair.Value.Where(id => handed.Any(e => e.Id == id))),
+                            others > 0 ? others + " other element(s)" : "other sets that hang on it"));
+                        continue;
+                    }
+                    // What its parent sets add stays; the rest is made up to `offset`.
+                    var fromParents = set.GetAbsoluteDisplacement() - set.GetRelativeDisplacement();
+                    set.SetRelativeDisplacement(far - fromParents);
+                    sets.Add(set.Id);
+                }
+                if (loose.Count > 0)
+                {
+                    if (!DisplacementElement.CanElementsBeDisplaced(view, loose))
+                        throw new InvalidOperationException("Revit says these cannot be displaced together in this view");
+                    var set = DisplacementElement.Create(doc, loose, far, view, null);
+                    if (set == null) throw new InvalidOperationException("Revit made no displacement set");
+                    sets.Add(set.Id);
+                }
+                doc.Regenerate();
+
+                foreach (var setId in sets)
+                {
+                    var set = (DisplacementElement)doc.GetElement(setId);
+                    var stands = set.GetAbsoluteDisplacement();
+                    if ((stands - far).GetLength() > tiny)
+                        throw new InvalidOperationException(string.Format("Revit drew them {0} away where {1} was asked",
+                            inMm(stands), inMm(far)));
+                    displaced.AddRange(set.GetDisplacedElementIds());
+                }
+                if (displaced.Count > 0)
+                {
+                    var along = displaced.Count(id => !handed.Any(e => e.Id == id));
+                    report.Add(string.Format("{0} element(s) are drawn {1} from where they are, in '{2}' only, read back. "
+                        + "Nothing in the model moved{3}", displaced.Count, inMm(far), view.Name, along == 0 ? ""
+                            : string.Format(". {0} of them hang on the others and went with them", along)));
+                }
+            }
+            step.Commit();
+            if (displaced.Count == 0 && putBackIds.Count == 0)
+                refused = "Nothing was changed. " + string.Join(". ", leftOut) + ".";
+        }
+        catch (Exception thrown)
+        {
+            if (step.GetStatus() == TransactionStatus.Started) step.RollBack();
+            displaced.Clear();
+            putBackIds.Clear();
+            sets.Clear();
+            report.Clear();
+            refused = "Nothing was changed in '" + view.Name + "': " + thrown.Message.TrimEnd('.') + ".";
+        }
+    }
+}
