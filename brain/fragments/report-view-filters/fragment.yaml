@@ -58,7 +58,15 @@ capability: REPORT_VIEW_FILTERS
 # what it matches. An unticked pattern Visible counts as something set, and a
 # saved set's cut line names its members' categories, where it always said none
 # could be cut. DRAFT until it is run.
-version: 8
+#
+# VERSION 9 (2026-12-27, issue #2170): several views may be separated by COMMAS
+# as well as semicolons. A text between semicolons is tried as one name first,
+# so a view with a comma in its name reads as it did. `view` is the same input
+# as `viewName`, under the name the other view tools use; a view's element id is
+# read too. When views were named and not one was found, `refused` says so and
+# nothing else comes back - version 8 answered with the project's unused filters
+# beside it, so the outcome said ANSWERED. DRAFT until it is run.
+version: 9
 source: OFFICIAL
 risk: READ
 
@@ -67,16 +75,16 @@ purpose: >
   views actually use each one. Read-only.
 
   **Name a view and its whole Filters tab comes back** (version 2, 2026-09-28,
-  FRAGMENT-ISSUES 5b-248). `viewName` takes a view as the Project Browser shows
-  it or as Heron prints it (`FloorPlan: Level 1`), several separated by
-  semicolons, or `*` for every view carrying a filter - and, since version 7, a
-  view template by its name. For each filter on it,
+  FRAGMENT-ISSUES 5b-248). `view` takes a view as the Project Browser shows
+  it or as Heron prints it (`FloorPlan: Level 1`), several views at once
+  separated by commas or semicolons, or `*` for every view carrying a filter -
+  and, since version 7, a view template by its name. For each filter on it,
   `filterSettings` reads back the row of Visibility/Graphics: Enable Filter,
   Visibility, projection lines (pattern, colour, weight), surface foreground and
   background patterns (pattern, colour, Visible tick), transparency, cut lines,
   cut patterns, halftone - and whether the cut columns apply at all, because
   Revit greys them out when none of the filter's categories can be cut. It is
-  the read half of APPLY_VIEW_FILTER. A blank `viewName` leaves
+  the read half of APPLY_VIEW_FILTER. No view named leaves
   `filterSettings` empty and the report is what it always was.
 
   **And why a filter on a view draws nothing** (version 3, from
@@ -112,11 +120,23 @@ contract:
   needs:
     - name: doc
       type: Document
-    # A view or a view template, several separated by semicolons, or * for
-    # every real view - or BLANK for the project-wide report alone.
+    # A view or a view template by its name or element id, several separated by
+    # commas or semicolons, or * for every real view. Left out, the
+    # project-wide report alone.
+    - name: view
+      type: string
+      source: request
+      optional: true
+      absent: ""
+    # The same as `view`, under the name this card used first. Either one is
+    # read, and both when both are given.
+    # HISTORY. VERSION 9 (issue #2170): until version 8 the only name, and
+    # required, with a blank read as the project-wide report.
     - name: viewName
       type: string
       source: request
+      optional: true
+      absent: ""
     # VERSION 5 (issue #1058 A2). Only the filters that take this category,
     # as Visibility/Graphics names it - "Duct Accessories". Left out, every
     # filter.
@@ -161,7 +181,7 @@ contract:
       role: result
       type: string
     # VERSION 3, from AUDIT_VIEW_FILTERS - each filled from the views named,
-    # empty with a blank viewName. Each is ONE OF THE FOUR WAYS a filter can be
+    # empty with no view named. Each is ONE OF THE FOUR WAYS a filter can be
     # present and do nothing, so each is an ANSWER, by filter id, with a
     # finding naming the filter and the view.
     - name: disabled
@@ -197,6 +217,12 @@ contract:
       # carried; it changes the sentence only on the empty answer.
       role: accounting
       type: int
+    - name: refused
+      # VERSION 9 (issue #2170). Views were named and NOT ONE was found: each
+      # name, and how it was read. Every result above is empty then. Empty when
+      # no view was named, or at least one was read.
+      role: accounting
+      type: string
 
 proof-held: >
   the proof below is version 6's and is kept as the record. Version 7 also reads
@@ -204,7 +230,9 @@ proof-held: >
   name that is neither are each read in Revit, FRAGMENT-ISSUES row 5b-2356.
   Version 8 no longer calls a filter that hides its elements an EMPTY override -
   DRAFT until a filter with Visibility off and no colour, and one with Visibility
-  on and no colour, are each read in Revit - issue #2160 (D-30).
+  on and no colour, are each read in Revit - issue #2160 (D-30). Version 9 reads
+  several views separated by commas and refuses when none of them is found -
+  DRAFT until both are read in Revit - issue #2170.
 
 proof:
   date: '2026-11-26'
@@ -2597,3 +2625,8 @@ utterances:
   - is the filter visible or hidden in the view template
   - is this filter ticked in this view
   - which filters are switched off in this view
+  # ADDED 2026-12-27 (issue #2170, version 9): several views in one call. These
+  # reached COPY_VIEW_FILTERS, a write.
+  - what filters are on these views
+  - check the filters on these plans
+  - read the filters of several views at once

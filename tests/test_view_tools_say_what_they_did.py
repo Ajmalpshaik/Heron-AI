@@ -91,8 +91,8 @@ def entry(slug, side, name):
 # Each card whose C# moved, and the version that carries the move. PROVEN again
 # only on a proof that fits the code; until then DRAFT, with the reason held.
 MOVED = {
-    "duplicate-views": 4, "report-category-overrides": 9,
-    "report-view-filters": 8, "highlight-vs-rest": 2,
+    "duplicate-views": 4, "report-category-overrides": 10,
+    "report-view-filters": 9, "highlight-vs-rest": 2,
     "reset-view-graphics": 2, "set-category-visibility": 2,
     "set-view-workset-visibility": 3, "set-crop-box-settings": 2,
     "list-revision-clouds": 2, "find-overlapping-lines": 2,
@@ -121,7 +121,7 @@ def main():
 
     print("REPORT_CATEGORY_OVERRIDES - a view template is read (#2184)")
     cs = code("report-category-overrides")
-    check("drawsElements=!view.IsTemplate&&FilteredElementCollector"
+    check("drawsElements=view!=null&&!view.IsTemplate&&FilteredElementCollector"
           ".IsViewValidForElementIteration(doc,view.Id);" in cs,
           "Revit is asked whether the view draws elements")
     walks = [m.start() for m in re.finditer(
@@ -143,6 +143,19 @@ def main():
     check(in_order(cs, "templateNote=slot=>", "if(view.IsTemplate){varown=notIncludedNote(slot);",
                    "view.ViewTemplateId==ElementId.InvalidElementId"),
           "and on that tab's own section")
+
+    print("REPORT_VIEW_FILTERS and REPORT_CATEGORY_OVERRIDES - one name for the view (#2170)")
+    for slug in ("report-view-filters", "report-category-overrides"):
+        needs = dict((n["name"], n) for n in HF.load(os.path.join(FRAGMENTS, slug)).data["contract"]["needs"])
+        check(all(needs.get(name, {}).get("optional") for name in ("view", "viewName")),
+              "%s takes the view as `view` and as `viewName`" % slug)
+        check(any(p["name"] == "refused" and p["type"] == "string"
+                  for p in HF.load(os.path.join(FRAGMENTS, slug)).data["contract"]["provides"]),
+              "%s can say REFUSED when no view was read" % slug)
+    cs = code("report-view-filters")
+    check(in_order(cs, "if(parts.Length==1||namesSomething(piece)){asked.Add(piece);continue;}", "if(asked.Count>0)",
+                   "if(!anyViewFound)", "refused=", "findings.Clear();", "unusedFilters.Clear();"),
+          "a name with a comma is tried whole first, and none found leaves only the refusal")
 
     print("REPORT_VIEW_FILTERS - a filter that hides is not empty (#2160)")
     cs = code("report-view-filters")

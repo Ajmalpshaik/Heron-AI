@@ -1448,9 +1448,13 @@ async def exercise_door(module):
         shown = await ask(server, {"capability": "FIND_VIEWS"}, tool="revit_show")
         check(sent() == {"viewType": "", "nameContains": ""} and "NOTHING WAS GIVEN for viewType" in shown,
               "revit_show fills the same blanks in, and says so - found %r" % sent())
+        # REPORT_VIEW_FILTERS says by contract that its view may be left out
+        # (#2170), so nothing is filled in for it: the card says it itself.
+        revit.asked[:] = []
         said = await ask(server, {"capability": "REPORT_VIEW_FILTERS"})
-        check("viewName - or BLANK for the project-wide report alone\n" in said,
-              "REPORT_VIEW_FILTERS says what its blank means, and only that")
+        check(revit.asked and sent() == {} and "NOTHING WAS GIVEN" not in said
+              and missing("report-view-filters", "") == [],
+              "REPORT_VIEW_FILTERS runs with no view named, and no blank is made up for it - found %r" % sent())
         check(missing("select-by-workset", "") == ["worksetName", "categories"], "and a needed one is still named")
         blank = {}
         for name in sorted(os.listdir(os.path.join(ROOT, "brain", "fragments"))):
@@ -1460,8 +1464,8 @@ async def exercise_door(module):
                     blank[name] = found
         # EACH ONE READ BY A PERSON: a card that joins this list is one whose
         # note must really say blank is an answer, not that blank is refused.
-        check(blank == {"find-views": ["viewType", "nameContains"], "report-view-filters": ["viewName"]},
-              "the cards read this way are exactly these two - found %r" % blank)
+        check(blank == {"find-views": ["viewType", "nameContains"]},
+              "the card read this way is exactly this one - found %r" % blank)
         for note, allowed in (('Part of its name; "" is every name.', True), ("Blank means every one.", True),
                               ('"" is refused.', False), ("An empty list is refused.", False),
                               ("Blank is not allowed.", False), ("The name, never blank.", False)):

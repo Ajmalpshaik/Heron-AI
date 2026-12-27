@@ -1,9 +1,16 @@
-// NOT STANDALONE. Assumes `doc`, `view` and `allCategories` are in scope;
-// leaves `findings`, `overriddenCategories`, `overrideList`,
+// NOT STANDALONE. Assumes `doc`, `view`, `viewName` and `allCategories` are in
+// scope; leaves `findings`, `overriddenCategories`, `overrideList`,
 // `modelCategoryList`, `subCategoryList`, `annotationCategoryList`,
 // `elementOverrideList`, `hiddenCategories`, `hiddenCategoryList`,
-// `templateOwnedCategories`, `visibilityTemplate`, `skippedCategories` and
-// `notDrawnOverrideList` behind.
+// `templateOwnedCategories`, `visibilityTemplate`, `skippedCategories`,
+// `notDrawnOverrideList` and `refused` behind.
+//
+// VERSION 10 (2026-12-27, issue #2170) - `viewName` IS READ TOO. The filter
+// reader beside this one called its view `viewName`, and the same word was
+// refused here. `view` stays the input Heron itself looks up; `viewName` is
+// looked up here, only when `view` is left out. ONE VIEW: a name two views
+// share, a name no view has, and no name at all are each said in `refused`,
+// and nothing is read. A `view` that is given reads exactly as version 9 did.
 //
 // VERSION 9 (2026-12-26, issue #2184) - A VIEW TEMPLATE IS READ, NOT AN ERROR.
 // A template draws no elements, so Revit throws at a collector scoped to it and
@@ -105,9 +112,50 @@ var skippedCategories = 0;
 // VERSION 8: the categories overridden here that this model draws nothing of.
 var notDrawnOverrideList = "";
 
+// VERSION 10 (issue #2170): the view by the other name, when `view` is left out.
+var refused = "";
+if (view == null)
+{
+    var typedName = (viewName ?? "").Trim();
+    if (typedName.Length == 0)
+        refused = "No view was named, so nothing was read. Say which view or view template, as the Project "
+            + "Browser shows it.";
+    else
+    {
+        // A real view before a template of the same name, as everywhere else a
+        // view is named; "FloorPlan: Level 1" and "View template: Plans" say which.
+        var everyOne = new FilteredElementCollector(doc).OfClass(typeof(View)).Cast<View>().ToList();
+        var colonAt = typedName.IndexOf(':');
+        var kindWord = colonAt <= 0 ? "" : typedName.Substring(0, colonAt).Replace(" ", "");
+        var afterKind = colonAt <= 0 ? "" : typedName.Substring(colonAt + 1).Trim();
+        var called = everyOne.Where(v => !v.IsTemplate
+            && string.Equals(v.Name, typedName, StringComparison.OrdinalIgnoreCase)).ToList();
+        if (called.Count == 0 && colonAt > 0)
+            called = everyOne.Where(v => string.Equals(v.Name, afterKind, StringComparison.OrdinalIgnoreCase)
+                && string.Equals(v.IsTemplate ? "ViewTemplate" : v.ViewType.ToString(), kindWord,
+                    StringComparison.OrdinalIgnoreCase)).ToList();
+        if (called.Count == 0)
+            called = everyOne.Where(v => v.IsTemplate
+                && string.Equals(v.Name, typedName, StringComparison.OrdinalIgnoreCase)).ToList();
+        if (called.Count == 0)
+            called = everyOne.Where(v => v.Id.ToString() == typedName).ToList();
+
+        if (called.Count == 1) view = called[0];
+        else if (called.Count == 0)
+            refused = "No view or view template is called '" + typedName + "', so nothing was read. Type it as the "
+                + "Project Browser shows it, or as 'FloorPlan: " + typedName + "' - one view at a time.";
+        else
+            refused = called.Count + " views are called '" + typedName + "', so nothing was read. Say which: "
+                + string.Join(", or ", called.Take(10).Select(v => v.ViewType + ": " + v.Name + " (id " + v.Id + ")"))
+                + (called.Count > 10 ? ", and " + (called.Count - 10) + " more" : "") + ".";
+    }
+    if (refused.Length > 0) findings.Add(refused);
+}
+
 // VERSION 9 (issue #2184): a view template has no drawn elements to walk.
-var drawsElements = !view.IsTemplate && FilteredElementCollector.IsViewValidForElementIteration(doc, view.Id);
-var drawsNothing = view.IsTemplate ? "a view template, which draws no elements itself" : "a view that draws no elements";
+var drawsElements = view != null && !view.IsTemplate
+    && FilteredElementCollector.IsViewValidForElementIteration(doc, view.Id);
+var drawsNothing = view != null && view.IsTemplate ? "a view template, which draws no elements itself" : "a view that draws no elements";
 
 // A template holds a tab's settings even where its Include box is unticked, and
 // they then do nothing on the views that follow it. Empty when the tab is
@@ -129,7 +177,11 @@ Func<BuiltInParameter, string> notIncludedNote = slot =>
     }
 };
 
-if (!view.AreGraphicsOverridesAllowed())
+if (view == null)
+{
+    // VERSION 10: no one view to read - said in `refused`, above.
+}
+else if (!view.AreGraphicsOverridesAllowed())
 {
     findings.Add(string.Format("view '{0}' ({1}) does not accept graphic overrides at all",
         view.Name, view.ViewType));
@@ -382,7 +434,7 @@ var subCategoryList = "";
 var annotationCategoryList = "";
 var elementOverrideList = "";
 
-if (allCategories && view.AreGraphicsOverridesAllowed())
+if (allCategories && view != null && view.AreGraphicsOverridesAllowed())
 {
     var solidLinePattern = LinePatternElement.GetSolidPatternId();
 
@@ -803,6 +855,7 @@ var hiddenCategories = new List<ElementId>();
 var hiddenCategoryList = "";
 var templateOwnedCategories = 0;
 var visibilityTemplate = "";
+if (view != null)
 {
     // What exists anywhere in the model, so an empty category can be said.
     var populated = new HashSet<ElementId>();
