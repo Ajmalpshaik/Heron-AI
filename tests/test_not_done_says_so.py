@@ -12,8 +12,8 @@ What a tool did not do is told as not done, and with its real reason.
 
     python tests/test_not_done_says_so.py
 
-WHY IT EXISTS - rows 5b-2570 to 5b-2575 and 5b-2544, all seen on Revit 2024 on
-2026-12-28. Cropping was turned on in a drafting view, which has none; a floor
+WHY IT EXISTS - rows 5b-2570 to 5b-2573, 5b-2576 and 5b-2544, most seen on Revit 2024
+on 2026-12-28. Cropping was turned on in a drafting view, which has none; a floor
 asked for with half a point read NOTHING CHANGED; a tag was refused a phase with
 no reason.
 
@@ -249,11 +249,22 @@ def what_the_view_does_not_show():
               "%s: a refused call does not activate the tag type" % name)
 
 
+def what_revit_makes_is_no_loss():
+    print("6. Revit's own sketch dimensions are not told as lost (row 5b-2576)")
+    text = code("edit-floor-boundary")
+    check(in_order(text, "automatic = new ElementId(BuiltInCategory.OST_WeakDims);", "host.GetDependentElements(null)",
+                   "if (one.Category.Id == automatic || one.Category.Name == \"Automatic Sketch Dimensions\") continue;",
+                   "if (one is Dimension || one.OwnerViewId != ElementId.InvalidElementId) notes.Add(id);"),
+          "edit-floor-boundary: they are left out before a real dimension or tag is noted")
+    version_is("edit-floor-boundary", 3)
+
+
 no_crop_of_its_own()
 a_no_reads_refused()
 no_phase_of_its_own()
 a_space_by_the_id_revit_shows()
 what_the_view_does_not_show()
+what_revit_makes_is_no_loss()
 
 print()
 if failures:
