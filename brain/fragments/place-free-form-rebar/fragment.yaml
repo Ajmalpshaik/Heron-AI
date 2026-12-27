@@ -1,0 +1,109 @@
+heron-agent: HERON-REVIT-ELE-010
+heron-step: 17
+heron-status: DRAFT
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-ELE-187
+semantic-identity: "place free-form rebar in one concrete host along the lines and arcs given - Rebar > Free Form, from curves"
+kind: action
+domain: revit.elements
+capability: PLACE_FREE_FORM_REBAR
+version: 1
+source: OFFICIAL
+risk: MODIFY
+
+# WHY IT EXISTS - issue #2228, 2026-12-27. "place free-form rebar in this curved
+# wall" reached PLACE_REBAR, which refuses points that are not in one plane.
+#
+# THE NEAREST CARDS, AND WHY THIS IS ITS OWN:
+#   PLACE_REBAR             (PROVEN) a bar of a shape, or sketched in one plane, with
+#                           a count, a spacing and a side to spread to. None of these
+#                           has a meaning for a free-form set, whose layout cannot be
+#                           set, and its refusal of a bar out of plane is right there.
+#   PLACE_AREA_REINFORCEMENT, PLACE_PATH_REINFORCEMENT  a reinforcement system laid
+#                           out by Revit, not bars along given curves.
+#
+# WHAT THE API DOES NOT GIVE A TOOL. Revit's own Free Form button spreads bars
+# between the faces of a curved wall. The API makes those with the id of an update
+# server that an add-in registers and that must stay registered. So the curves are
+# given here, never worked out from a face.
+
+purpose: >
+  Puts free-form rebar in ONE concrete host - a curved wall, a shell, a slab - along
+  the curves given: model lines and arcs drawn where the bars go, or points typed. Each
+  chain of joined lines is one bar, in any plane or in none, and all of them are one
+  free-form set.
+
+  The host must be one Revit takes, the bar type is named, and every bar must be in the
+  extents of the host. The set is read back: free form, host, bar type, count, and where
+  each bar runs. One that does not read back is taken back.
+
+  The set is UNCONSTRAINED: it does not follow the concrete when that changes, and no
+  constraint or layout can be given to it later. No hooks. It does not work the bars out
+  from a curved face, as Revit's own Free Form button does, and it does not check the
+  cover. Not tested in Revit.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    # ONE concrete host, and with it the model lines and arcs the bars follow.
+    - name: elements
+      type: IList<Element>
+    # A bar type by its exact name, or a diameter in MILLIMETRES that only one type has.
+    - name: barType
+      type: string
+      source: request
+    # Instead of drawn lines: "0,0,100; 3000,0,100; 3000,500,400" in MILLIMETRES from
+    # the project's internal origin, straight from point to point, a | between two bars.
+    - name: bars
+      type: string
+      source: request
+      optional: true
+      absent: none
+  provides:
+    - name: placed
+      # The one free-form set.
+      role: result
+      type: IList<ElementId>
+    - name: eachBar
+      # One line a bar: from where to where, how many curves, its length read back. A
+      # STRING, because a reply cuts a list to three items.
+      role: accounting
+      type: string
+    - name: refused
+      # Why nothing was placed. Empty when it ran.
+      role: refusal
+      type: string
+    - name: findings
+      type: IList<string>
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  TWO #if, looked up in RevitAPI.xml and compiled on 2020 to 2027. `Rebar.CreateFreeForm`
+  with curves is "since 2018" as (Document, RebarBarType, Element, lists of curves, out
+  RebarFreeFormValidationResult); from 2026 it takes a RebarStyle and gives back a
+  RebarFreeFormCreationResult, and 2027 has only that form. The bar diameter is
+  `BarDiameter` on 2020 and 2021 and `BarNominalDiameter` after. The other form, with an
+  update server's Guid, is not called. NOT MEASURED, and each a Revit check: that a
+  closed chain and a spline are taken, and that the centre line runs on the curves given.
+
+# ROUTING
+#
+#   "place free-form rebar in this curved
+#    wall"                                      -> here
+#   "make free form rebar from these model
+#    lines"                                     -> here
+#   "sketch a rebar along this line in the
+#    wall"                                      -> PLACE_REBAR - a shape, a spacing
+#   "bars along this slab edge"                 -> PLACE_PATH_REINFORCEMENT
+
+utterances:
+  - place free-form rebar in this curved wall
+  - make free form rebar from these model lines
+  - put freeform bars along these arcs in the shell
+  - free form rebar out of plane through these points
