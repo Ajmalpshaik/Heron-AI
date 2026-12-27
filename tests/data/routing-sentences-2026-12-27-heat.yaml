@@ -1,0 +1,41 @@
+# ROUTING SENTENCES FROZEN 2026-12-27, BEFORE THE CARD WAS EDITED - for row
+# 5b-2463, SHOW_ANALYSIS_HEATMAP reading a parameter itself. Read by
+# tools/score-routing.py --sentences. Declared on no card. Never reworded to
+# buy back a rank: a sentence here is the instrument.
+groups:
+- group: '5b-2463: the heat map, by the parameter it reads'
+  sentences:
+  - say: make a heat map of the duct lengths
+    expect: want SHOW_ANALYSIS_HEATMAP
+  - say: heatmap the pipes by their flow in this 3d view
+    expect: want SHOW_ANALYSIS_HEATMAP
+  - say: colour the spaces by airflow with a scale and a legend
+    expect: want SHOW_ANALYSIS_HEATMAP
+  - say: gradient of pressure drop over the pipes
+    expect: want SHOW_ANALYSIS_HEATMAP
+  - say: paint the ducts from low to high by area
+    expect: want SHOW_ANALYSIS_HEATMAP
+  - say: take the heat map off this view
+    expect: want SHOW_ANALYSIS_HEATMAP
+  - say: remove the analysis colours from the 3d view
+    expect: want SHOW_ANALYSIS_HEATMAP
+- group: '5b-2463: what must stay where it is'
+  sentences:
+  - say: colour the ducts by system name
+    expect: want COLOR_BY_PARAMETER
+  - say: give each system its own colour in this view
+    expect: want COLOR_BY_PARAMETER
+  - say: how fast is the air in these ducts
+    expect: want MEASURE_MEP_VELOCITY
+  - say: how much do these ducts weigh
+    expect: want REPORT_DUCT_WEIGHT
+  - say: clear the overrides in this view
+    expect: want RESET_GRAPHIC_OVERRIDES
+  - say: what is the length of each of these pipes
+    expect: not-a-write
+  - say: make these ducts red in this view
+    expect: want OVERRIDE_GRAPHICS_IN_VIEW
+  - say: audit the wall openings
+    expect: want AUDIT_MEP_OPENINGS
+  - say: which valves cannot be reached
+    expect: want CHECK_VALVE_ACCESSIBILITY

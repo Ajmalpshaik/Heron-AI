@@ -1,22 +1,101 @@
 # D-30: the negative case is what catches "succeeded and did nothing".
+# VERSION 3 (2026-12-27, row 5b-2463). NOT RUN, any of them. The cases marked
+# version 3 fail on version 2, which had no parameter to read.
 
 positive:
-  - given: ducts with velocities, painted in a 3D view
+  - given: version 3 - ducts of different lengths, parameterName Length, a 3D view
     expect: >
-      a gradient across the model AND a colour legend drawn by Revit. The
-      legend is the difference between this and a colour override - check it is
-      there
+      a gradient across them AND a colour legend drawn by Revit called
+      "Length (mm)" in a project shown in millimetres. The legend is the
+      difference between this and a colour override - check it is there
 
-  - given: the same values read back against the legend
+  - given: the lengths read back against `legend` and the legend in the view
     expect: >
-      the fastest duct at the top of the scale. Pick the highest number in the
-      set and find it on the model
+      the longest duct at the top of the scale, the shortest at the bottom, in
+      the unit the Properties palette shows
 
-  - given: this run a second time with different values
+  - given: version 3 - a parameter only the type holds
+    expect: >
+      painted from the type, once the element itself has no parameter of that
+      name
+
+  - given: version 3 - MEASURE_MEP_VELOCITY run, then this with expect_from naming it
+    expect: >
+      painted, the legend "Velocity (m/s)", and the ends the same as the
+      smallest and largest that tool gave. No parameterName and no
+      measurementName typed. After REPORT_DUCT_WEIGHT the same, "Weight (kg)"
+
+  - given: version 3 - spaces with an airflow, in a 3D view that does not draw them as solids
+    expect: >
+      their volumes painted, worked out by Revit. One not enclosed is in
+      `noFaces` and `leftOut` says why
+
+  - given: version 3 - curved duct, a fitting, a floor and a wall together
+    expect: >
+      each painted where it has a face and the parameter; a family's own copy
+      of its faces is painted where the family stands, not at its origin
+
+  - given: version 3 - values below zero, such as an offset
+    expect: >
+      the scale running from the negative number up, and `legend` with its
+      minus sign
+
+  - given: this run a second time with different values under the same name
     expect: >
       the schema found rather than registered again, and the new numbers shown
 
+  - given: version 3 - a second heat map with another parameter over the first
+    expect: >
+      both there and `earlierFound` naming the first. With earlierMap=replace,
+      only the second, and `cleared` 1
+
+  - given: version 3 - earlierMap=clear on a view with a heat map of Heron's
+    expect: >
+      no colours and no legend, `cleared` 1, and Analysis Display Style back to
+      none
+
 negative:
+  - given: version 3 - parameterName Lenght, a name no element has
+    expect: >
+      `refused` with Length among the nearest names, and the view untouched -
+      no colours, no new display style in the project
+
+  - given: version 3 - parameterName Comments, holding words on some, 12.5 on one and nothing on others
+    expect: >
+      only the one painted. The rest in `noValue`, and `leftOut` naming each and
+      why - the words quoted, or empty. Nothing is painted as zero
+
+  - given: version 3 - a Yes/No parameter
+    expect: >
+      refused. Yes is a choice and not how much, and COLOR_BY_PARAMETER is named
+
+  - given: version 3 - parameterName given straight after a tool that left velocity
+    expect: >
+      `refused` naming both, and nothing painted. Never one of the two picked
+
+  - given: version 3 - neither a parameter nor numbers from an earlier tool
+    expect: >
+      `refused` asking for parameterName
+
+  - given: version 3 - READ_ELEMENT_PARAMETERS run, then this with expect_from naming it
+    expect: >
+      refused before anything is sent: that tool leaves text and this one takes
+      numbers. On version 2 it was a cast error out of Revit
+
+  - given: version 3 - two parameters of that name on one element
+    expect: >
+      the element in `leftOut`, NOT READ. Revit's lookup by name gives one of
+      them at random
+
+  - given: version 3 - earlierMap=clear on a view holding another add-in's results
+    expect: >
+      `refused` naming them, and they are all still there. Revit clears a
+      view's results together or not at all
+
+  - given: version 3 - a view template named as the view
+    expect: >
+      `refused` before anything is made
+
   - given: the display style created but the view not told to use it
     expect: >
       NOT what happens here. That is the first of the five silent failures: the
@@ -38,7 +117,8 @@ negative:
   - given: an element the view draws as a line - detail level coarse
     expect: >
       its id in `noFaces`. The paint attaches to a face, and this is a fact
-      about the view rather than a failure
+      about the view rather than a failure. With every one of them a line,
+      version 3 refuses and says to set Medium or Fine
 
   - given: values that are all identical
     expect: >
