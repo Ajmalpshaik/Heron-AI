@@ -2702,7 +2702,7 @@ Other ways to ask: *"take the mass floors off levels 5 to 8"* · *"the plant lev
 
 ### Replace material
 
-**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet.
+**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 1's and is kept as the record. It counted the layers that changed and never looked at the core, which versions 1 to 5 lost. Version 7 sets one layer's material at a time and reads the rest of the structure back. It is DRAFT until a wall with one core layer, and a floor or roof with a variable layer, are swapped in Revit and read as they were (D-30).
 
 **What it does:** swap this material for that one everywhere these elements use it.
 

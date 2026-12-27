@@ -71,8 +71,8 @@ The checks, and what was seen, are [Group UM](docs/needs-checking/group-um.md). 
 - **PLEASE CHECK, IF YOU HAVE USED REPLACE MATERIAL: a wall, floor, roof or ceiling type whose material was swapped with it has to
   have its core lines checked, in Edit Type > Structure > Edit.** Until now it put every layer of the type inside the core and did
   not say so. A wall set out by its core moves with it, and dimensions to the core follow. Look also at the layer ticked Variable on
-  a sloped roof or floor, and at a wall type split into regions. Swapping the material back does not repair it. The tool now changes the material alone, reads
-  everything else back, and puts a type back whole, by name, where it cannot (#2390).
+  a sloped roof or floor, and at a wall type split into regions. Swapping the material back does not repair it. The tool now
+  changes the material alone, reads everything else back, and puts a type back whole, by name, where it cannot (#2390).
 - **Set MEP Size** refuses a conduit size that is not in the conduit's own list, and names the nearest: 40 mm on a Rigid Metal
   Conduit is refused, *nearest are 35 and 41 mm*. A size that is already so is answered *NOTHING CHANGED* (#2396).
 - **Move Elements, Move to Ray Hit and Snap to Grid** count only what stands where it was sent. A desk that stays on its level was
@@ -80,8 +80,8 @@ The checks, and what was seen, are [Group UM](docs/needs-checking/group-um.md). 
 - **Flex Family** says first when a solid disappears at one of the sizes, and which one, and that size does not hold; it had only
   counted one solid fewer. Not run in Revit (#2400).
 - **Check Surface Fit** names the surface and how far off it is, and says when a unit is inside a slab. **Edit Railing** refuses a
-  railing with no host whole when it is asked for a reset. **Read Ceiling Grid** says when it was given something that is not a ceiling. **Delete
-  Elements** lists twenty ids and how many more, not thousands (#2398).
+  railing with no host whole when it is asked for a reset. **Read Ceiling Grid** says when it was given something that is not a
+  ceiling. **Delete Elements** lists twenty ids and how many more, not thousands (#2398).
 
 ### Repaired on 2026-12-26 (only partly run in Revit)
 
