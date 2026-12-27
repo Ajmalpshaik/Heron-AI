@@ -76,6 +76,15 @@ else if (matchView == null && !straight && Math.Abs(within(turn)) < 0.01)
 Func<View, HashSet<ElementId>> shownIn = v =>
     new HashSet<ElementId>(new FilteredElementCollector(doc, v.Id).ToElementIds());
 
+// A FAILED REBUILD STOPS THE WHOLE CALL. Revit's reference: after one the model
+// may not even be read, so the next plan is never tried.
+var rebuildFailed = false;
+Action rebuild = () =>
+{
+    try { doc.Regenerate(); }
+    catch (Exception) { rebuildFailed = true; throw; }
+};
+
 if (refused.Length == 0)
 {
     var done = new HashSet<ElementId>();
@@ -138,6 +147,9 @@ if (refused.Length == 0)
             {
                 var wasActive = planView.CropBoxActive;
                 var wasVisible = planView.CropBoxVisible;
+                // The tags, dimensions and text of this view: none may be lost.
+                var drawnHere = new FilteredElementCollector(doc).WherePasses(new ElementOwnerViewFilter(planView.Id))
+                    .ToElementIds();
 
                 var sameId = new ElementParameterFilter(ParameterFilterRuleFactory.CreateEqualsRule(
                     new ElementId(BuiltInParameter.ID_PARAM), planView.Id));
@@ -146,11 +158,11 @@ if (refused.Length == 0)
                 if (found.Count != 1)
                 {
                     planView.CropBoxVisible = false;
-                    doc.Regenerate();
+                    rebuild();
                     var without = shownIn(planView);
                     planView.CropBoxActive = true;
                     planView.CropBoxVisible = true;
-                    doc.Regenerate();
+                    rebuild();
                     found = shownIn(planView).Where(id => !without.Contains(id)).ToList();
                 }
 
@@ -164,17 +176,18 @@ if (refused.Length == 0)
                         by * Math.PI / 180.0);
                     if (planView.CropBoxActive != wasActive) planView.CropBoxActive = wasActive;
                     if (planView.CropBoxVisible != wasVisible) planView.CropBoxVisible = wasVisible;
-                    doc.Regenerate();
+                    rebuild();
 
                     var after = standsAt(planView);
+                    var lost = drawnHere.Count(id => doc.GetElement(id) == null);
                     if (Math.Abs(within(after - before - by)) > 0.01)
                         why = string.Format("Revit left it at {0} where {1} was asked", degrees(after),
                             degrees(within(before + by)));
+                    else if (lost > 0)
+                        why = string.Format("turning it would lose {0} thing(s) drawn in the view, such as a tag or a "
+                            + "dimension", lost);
                     else
                     {
-                        step.Commit();
-                        rotated++;
-                        rotatedViews.Add(planView.Id);
                         var line = string.Format("{0}: crop region turned by {1}, from {2} to {3}, read back", label,
                             degrees(by), degrees(before), degrees(after));
                         // 'straight' is square to the project's X. The view's own
@@ -191,12 +204,24 @@ if (refused.Length == 0)
                         if (sheet != null && !string.IsNullOrEmpty(sheet.AsString()))
                             line += string.Format(". It is on sheet {0} - look at how it sits there now",
                                 sheet.AsString());
+                        var words = drawnHere.Select(id => doc.GetElement(id))
+                            .Count(e => e is TextNote || e is IndependentTag || e is SpatialElementTag);
+                        if (words > 0)
+                            line += string.Format(". {0} text note(s) and tag(s) are drawn in it - look at how they read "
+                                + "and where they sit now", words);
+                        // Kept only now, when everything the answer says is read.
+                        step.Commit();
+                        rotated++;
+                        rotatedViews.Add(planView.Id);
                         report.Add(line);
                     }
                 }
             }
             catch (Exception thrown)
             {
+                if (rebuildFailed)
+                    throw new InvalidOperationException("Revit could not rebuild the model while " + label
+                        + " was turned, so the whole call was stopped and no plan is turned.", thrown);
                 why = "Revit would not turn it: " + thrown.Message;
             }
             if (why.Length > 0)

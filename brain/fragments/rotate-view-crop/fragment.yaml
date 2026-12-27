@@ -69,7 +69,9 @@ contract:
       role: accounting
       type: IList<string>
     - name: leftOut
-      # Each view that was not turned, and why.
+      # Each view that was not turned, and why. The others stay turned - unless
+      # Revit itself raises an error when the change is kept: that takes the
+      # whole call back.
       role: accounting
       type: IList<string>
     - name: refused
