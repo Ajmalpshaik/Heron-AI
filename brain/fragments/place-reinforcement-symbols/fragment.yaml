@@ -57,7 +57,13 @@ semantic-identity: "put Revit's area, path or fabric reinforcement symbol on eac
 kind: action
 domain: revit.annotation
 capability: PLACE_REINFORCEMENT_SYMBOLS
-version: 1
+# VERSION 2 (2026-12-27, row 5b-2486): the symbol type is activated after the
+# last check that can leave a host alone, so a host left alone changes nothing.
+# NOT RUN in Revit.
+# VERSION 3 (2026-12-28, row 5b-2544): a host the view does not show - another
+# floor, cut away, hidden - takes no symbol and is held in `notShown`; none shown
+# is refused. The tag tool had the same fault (row 5b-2542). NOT RUN in Revit.
+version: 3
 source: OFFICIAL
 risk: MODIFY
 
@@ -105,6 +111,10 @@ contract:
     - name: notPlaced
       # Hosts with no type to use, no extent, refused by Revit or read back
       # wrong (that symbol removed again) (D-52).
+      role: accounting
+      type: IList<ElementId>
+    - name: notShown
+      # Version 3. Hosts this view does not show, so given no symbol (D-52).
       role: accounting
       type: IList<ElementId>
     - name: typesLoaded

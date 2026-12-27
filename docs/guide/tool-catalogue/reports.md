@@ -114,7 +114,7 @@ Other ways to ask: *"what family and type is this"* · *"what are these"*
 
 ### Find views showing element
 
-**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 1's and is kept as the record. Version 2 names the views that would not answer, so its C# moved. It is DRAFT until version 1's cases are run again in Revit on version 2 - FRAGMENT-ISSUES row 5b-2342, issue #2122 (D-30).
+**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 1's and is kept as the record. Version 2 names the views that would not answer and version 3 stops itself in time, so its C# moved. It is DRAFT until version 1's cases and a stop are run in Revit on version 3 - FRAGMENT-ISSUES rows 5b-2342 (issue #2122) and 5b-2524 (D-30).
 
 **What it does:** which views and sheets show this element.
 
@@ -125,6 +125,7 @@ Which views show a given element, and which of those views are on sheets. **This
 | **Kind** | Answers a question (`READ`) |
 | **Reached by** | asking in a Claude chat |
 | **Works on** | what is selected in Revit: elements |
+| **You say** | **time limit seconds** - a whole number - digits only - 250, not 250mm; optional, left out means *35* |
 | **You get** | in views, on sheets, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | none |
@@ -134,7 +135,7 @@ Which views show a given element, and which of those views are on sheets. **This
 
 1. Open the model in Revit and connect Heron: press **Heron** on the Heron tab, so its heron turns orange.
 2. Select what it works on in Revit (elements) - or name it in the same request, and Heron finds it first.
-3. In a Claude chat, ask in your own words, for example *"what views is this element shown in"*.
+3. In a Claude chat, ask in your own words, for example *"what views is this element shown in"*. Say the values under **You say** in the same sentence.
 4. Heron answers in the chat. Nothing in the model changes.
 
 Other ways to ask: *"where is this used"* · *"which sheets show this"*

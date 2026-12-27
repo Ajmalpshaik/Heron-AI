@@ -6,6 +6,11 @@
 // READ ONLY. Opens no transaction and needs none. The four clearances arrive in
 // MILLIMETRES and are divided below.
 //
+// VERSION 4 (2026-12-27, row 5b-2512) - ONLY WHAT IS NEAR THE UNIT IS OPENED. For
+// every unit Revit was asked about the solid of every element in the model, the
+// way CHECK_VALVE_ACCESSIBILITY was when 126 valves ran past Heron's limit. The
+// boxes are compared first now. The answers are version 3's.
+//
 // THE ZONE IS DIRECTIONAL AND THAT IS THE WHOLE POINT. An air handling unit
 // needs a metre and a half in FRONT for coil withdrawal and 200 mm behind. A
 // sphere either passes real obstructions or fails on the wall the unit is meant
@@ -143,6 +148,28 @@ Func<Document, Element, string> describeLinked = (linked, element) =>
     return string.Format("{0} '{1}' (id {2} in the link), Fire Rating {3}",
         element.Category == null ? "element" : element.Category.Name,
         typeName, element.Id, fireRatingOf(element));
+};
+
+// VERSION 4: WHAT STANDS INSIDE A ZONE, THE QUICK QUESTION FIRST. Revit opens the
+// geometry of every element it is asked about here, so the ones whose box is
+// nowhere near the zone are put aside before that. 30 mm to spare all round, and
+// a zone whose box cannot be read is asked without it, as before.
+Func<Document, Solid, FilteredElementCollector> insideOf = (model, solid) =>
+{
+    XYZ low = null, high = null;
+    foreach (Edge edge in solid.Edges)
+    {
+        foreach (var p in edge.Tessellate())
+        {
+            low = low == null ? p : new XYZ(Math.Min(low.X, p.X), Math.Min(low.Y, p.Y), Math.Min(low.Z, p.Z));
+            high = high == null ? p : new XYZ(Math.Max(high.X, p.X), Math.Max(high.Y, p.Y), Math.Max(high.Z, p.Z));
+        }
+    }
+    var spare = new XYZ(0.1, 0.1, 0.1);
+    var near = new FilteredElementCollector(model).WhereElementIsNotElementType();
+    if (low != null)
+        near = near.WherePasses(new BoundingBoxIntersectsFilter(new Outline(low - spare, high + spare)));
+    return near.WherePasses(new ElementIntersectsSolidFilter(solid));
 };
 
 var linkBlocked = "";
@@ -296,9 +323,7 @@ foreach (var unit in equipment)
     // service, not something in the way (version 3).
     var intruders = new List<string>();
     var intruderCount = 0;
-    foreach (var found in new FilteredElementCollector(doc)
-        .WhereElementIsNotElementType()
-        .WherePasses(new ElementIntersectsSolidFilter(zone)))
+    foreach (var found in insideOf(doc, zone))
     {
         if (ignore.Contains(found.Id)) continue;
         if (found.Category == null) continue;
@@ -322,9 +347,7 @@ foreach (var unit in equipment)
             try
             {
                 var moved = SolidUtils.CreateTransformed(zone, placement.GetTotalTransform().Inverse);
-                foreach (var found in new FilteredElementCollector(linkDocs[i])
-                    .WhereElementIsNotElementType()
-                    .WherePasses(new ElementIntersectsSolidFilter(moved)))
+                foreach (var found in insideOf(linkDocs[i], moved))
                 {
                     if (found.Category == null || notObstructions.Contains(found.Category.Id)) continue;
                     if (!seen.Add(found.Id)) continue;

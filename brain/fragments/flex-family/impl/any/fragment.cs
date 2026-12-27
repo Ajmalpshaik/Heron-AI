@@ -1,6 +1,12 @@
 // NOT STANDALONE. Assumes `doc` and `trials` are in scope; leaves `allHeld`,
 // `trialResults`, `restored`, `notAFamily`, `refused` and `findings` behind.
 //
+// VERSION 9 (2026-12-27, row 5b-2462). A SOLID THAT IS GONE AT A SIZE IS SAID,
+// FIRST. An extrusion whose start and end were one height had no body in that
+// trial; Revit gives it no box, so it was not counted, "54 solid(s)" stood where
+// the others said 55, and the trial read as held. The solids of every trial and
+// every type are held against the family as it was, each by its own id.
+//
 // VERSION 8 (2026-12-27, issue #2216). `trials` "types", or "types: A; B", puts the
 // family in each of its types in turn and reads the finished size there - what is
 // left once the voids have cut, as REPORT_FAMILY_FORMS version 10 reads it for the
@@ -636,6 +642,51 @@ if (refused == null)
         return Tuple.Create(union, boxes, dimensionMisses, portMisses, checks, labels, arrayed);
     };
 
+    // VERSION 9 (row 5b-2462): every solid by its unique id - what to call it, and
+    // "body", "none" (no extent, or no volume) or "hidden" (its Visible is off, so
+    // its body is not asked for). The volume is read only of a solid that shows at
+    // Fine and is not joined or cut: Revit may give the body of one that is to the join.
+    Func<Dictionary<string, string[]>> solidsNow = () =>
+    {
+        var read = new Dictionary<string, string[]>();
+        var atFine = new Options { DetailLevel = ViewDetailLevel.Fine };
+        foreach (var form in new FilteredElementCollector(doc).OfClass(typeof(GenericForm)).Cast<GenericForm>().Where(f => f.IsSolid))
+        {
+            var visible = form.get_Parameter(BuiltInParameter.IS_VISIBLE_PARAM);
+            var state = "body";
+            if (visible != null && visible.StorageType == StorageType.Integer && visible.AsInteger() == 0) state = "hidden";
+            else if (form.get_BoundingBox(null) == null) state = "none";
+            else if (form.Combinations.IsEmpty && hiddenNow(form) == false && shownBodies(form.get_Geometry(atFine)).Count == 0)
+                state = "none";
+            read[form.UniqueId] = new[] { form.GetType().Name + " id " + form.Id, state };
+        }
+        return read;
+    };
+    // ---- RUN WITHOUT REVIT: begin (tests/test_flex_lost_solid.py compiles the text
+    // between these markers, as it is, with no Revit type in it.)
+    // What is gone and what is new, in words; empty when neither. A hidden solid is
+    // neither. An array whose count follows the size makes and deletes copies: one of
+    // those that came or went whole is no fault, one that stayed with no body is.
+    Func<Dictionary<string, string[]>, Dictionary<string, string[]>, HashSet<string>, HashSet<string>, string> solidsChanged =
+        (before, after, arrayedBefore, arrayedAfter) =>
+    {
+        Func<IEnumerable<string>, string, string, string> say = (names, one, many) =>
+        {
+            var all = names.ToList();
+            return all.Count == 0 ? "" : all.Count + (all.Count == 1 ? " solid " + one : " solids " + many) + " ("
+                + string.Join(", ", all.Take(10)) + (all.Count > 10 ? " and " + (all.Count - 10) + " more" : "") + ")";
+        };
+        var gone = say(before.Where(s => s.Value[1] != "none"
+                && (after.ContainsKey(s.Key) ? after[s.Key][1] == "none" : !arrayedBefore.Contains(s.Key)))
+            .Select(s => s.Value[0]), "DISAPPEARS", "DISAPPEAR");
+        var made = say(after.Where(s => s.Value[1] == "body"
+                && (before.ContainsKey(s.Key) ? before[s.Key][1] == "none" : !arrayedAfter.Contains(s.Key)))
+            .Select(s => s.Value[0]), "APPEARS", "APPEAR");
+        return gone + (gone.Length > 0 && made.Length > 0 ? ", " : "")
+            + (made.Length > 0 ? made + " that had no body in the family as it was" : "");
+    };
+    // ---- RUN WITHOUT REVIT: end
+
     // VERSION 3 (row 5b-367): each NESTED FAMILY's own box, by its unique id,
     // in model coordinates - read as a solid's is. One with no extent to read -
     // a detail item or an annotation, outside its view - is counted in
@@ -828,6 +879,9 @@ if (refused == null)
 
     var start = measure();
     var startNested = measureNested();
+    var startSolids = solidsNow();
+    var doNotWork = new List<string>();                 // VERSION 9: the sizes and types that lose or gain a solid
+    const string NotItsSolids = "that is not the family's own set of solids, so it does not work there";
     var notMeasured = unmeasuredNested;
     var every = true;
     var number = 0;
@@ -852,11 +906,15 @@ if (refused == null)
             throw new InvalidOperationException("The family could not be solved in " + typeSaid(type) + ": "
                 + string.Join("; ", now.Item3) + ". NOTHING from this was kept. "
                 + (trialResults.Count > 0 ? "Before it: " + string.Join(" / ", trialResults) : ""));
-        if (now.Item4.Count > 0) every = false;
+        var misses = new List<string>(now.Item4);
+        var changed = solidsChanged(startSolids, solidsNow(), start.Item7, now.Item7);
+        if (changed.Length > 0) { misses.Insert(0, NotItsSolids); doNotWork.Add(typeSaid(type) + ": " + changed); }
+        if (misses.Count > 0) every = false;
         var finished = finishedNow();
-        trialResults.Add("In " + typeSaid(type) + ": " + (finished.Length > 0 ? finished : "no 3D to measure") + "; "
+        trialResults.Add("In " + typeSaid(type) + ": " + (changed.Length > 0 ? changed + "; " : "")
+            + (finished.Length > 0 ? finished : "no 3D to measure") + "; "
             + (now.Item5 - now.Item4.Count) + " of " + now.Item5 + " driven sizes read their parameters"
-            + (now.Item4.Count > 0 ? " - NOT HELD: " + string.Join("; ", now.Item4) : ""));
+            + (misses.Count > 0 ? " - NOT HELD: " + string.Join("; ", misses) : ""));
     }
 
     foreach (var trial in planned)
@@ -922,6 +980,8 @@ if (refused == null)
                 + "this flex was kept. " + (trialResults.Count > 0 ? "Before it: " + string.Join(" / ", trialResults) : ""));
 
         var misses = new List<string>(now.Item4);
+        var changed = solidsChanged(startSolids, solidsNow(), start.Item7, now.Item7);
+        if (changed.Length > 0) { misses.Insert(0, NotItsSolids); doNotWork.Add("trial " + number + " (" + said + "): " + changed); }
         var formsMoved = !compareForms(start, now).Item1;
         // VERSION 3 (row 5b-367): the nested families, judged as the solids are.
         var anyNested = startNested.Count > 0 || nowNested.Count > 0;
@@ -945,7 +1005,8 @@ if (refused == null)
         if (misses.Count > 0) every = false;
 
         var nestedUnion = unionOf(nowNested);
-        trialResults.Add("Trial " + number + " (" + said + ")" + over + ": " + describe(now.Item1) + " across "
+        trialResults.Add("Trial " + number + " (" + said + ")" + over + ": " + (changed.Length > 0 ? changed + "; " : "")
+            + describe(now.Item1) + " across "
             + now.Item2.Count + " solid(s)"
             + (anyNested ? " and " + nestedFamilies(nowNested.Count)
                 + (nestedUnion == null ? "" : " (together " + sizeOf(nestedUnion) + ")") : "")
@@ -998,9 +1059,14 @@ if (refused == null)
 
     allHeld = every && start.Item5 > 0;
 
+    // VERSION 9: before everything else, the sizes and types that do not work.
+    if (doNotWork.Count > 0)
+        findings.Add(doNotWork.Count + " of " + trialResults.Count + (throughTypes.Count > 0 ? " type(s) DO NOT WORK" : " trial(s) DO NOT WORK")
+            + " - " + string.Join("; ", doNotWork) + ".");
+
     findings.Add((throughTypes.Count > 0 ? "Read the family in " + throughTypes.Count + " type(s) and put it back in "
             + typeSaid(ownType) : "Flexed " + planned.Count + " size(s) and put the family back") + ": " + describe(end.Item1)
-        + ", every solid where it started"
+        + ", every solid back where it started"
         + (back.Item3 > 0
             ? " - " + back.Item2 + " compared by their own ids, and " + back.Item3 + " array member(s) Revit remade "
               + "with new ids when the count changed compared by shape: the same boxes, matched one to one"

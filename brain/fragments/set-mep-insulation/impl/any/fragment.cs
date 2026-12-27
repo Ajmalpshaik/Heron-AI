@@ -18,6 +18,13 @@
 // old came off before the new was asked for, so a refusal left the run bare.
 // Off and on are now one step, undone together, and `findings` says it is kept.
 //
+// VERSION 4 (row 5b-2508) - THE TYPE'S KIND IS LOOKED AT BEFORE ANYTHING IS
+// WRITTEN. A pipe insulation type on 31 flex ducts was asked of Revit 31 times
+// and refused 31 times in Revit's own code words. An element whose side the
+// type does not fit is now never asked: it is in `refused`, one sentence names
+// the type, its kind and the types the project has for that side, and the
+// elements the type does fit are insulated as before.
+//
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16).
 //
 // EXISTING INSULATION IS REMOVED FIRST. Revit accepts a second layer on an
@@ -64,6 +71,15 @@ var flexInsulated = 0;
 const double MillimetresPerFoot = 304.8;
 var thickness = thicknessMm / MillimetresPerFoot;
 
+// VERSION 4: which side the type is for, read once from what it IS. Inside a
+// block to the end, so what this works with is not printed in the answer.
+{
+var typeGiven = insulationTypeId == null ? null : doc.GetElement(insulationTypeId);
+var typeFitsDucts = typeGiven is DuctInsulationType;
+var typeFitsPipes = typeGiven is PipeInsulationType;
+var ductSideLeft = 0;
+var pipeSideLeft = 0;
+
 foreach (var element in elements)
 {
     if (element == null) continue;
@@ -105,6 +121,15 @@ foreach (var element in elements)
         continue;
     }
 
+    // VERSION 4: the wrong side's type is never asked of Revit. Counted here,
+    // said once after the loop.
+    if (isDuct ? !typeFitsDucts : !typeFitsPipes)
+    {
+        refused.Add(element.Id);
+        if (isDuct) ductSideLeft++; else pipeSideLeft++;
+        continue;
+    }
+
     // VERSION 3: THE OLD INSULATION COMES OFF AND THE NEW GOES ON TOGETHER, OR
     // NEITHER. The old was deleted before Revit was asked for the new, so an
     // insulated duct whose new insulation Revit refused was left BARE, and the
@@ -140,8 +165,7 @@ foreach (var element in elements)
     {
         refused.Add(element.Id);
         // VERSION 2: Revit's own reason, so a refused fitting or flex run
-        // says why - a pipe insulation type on a duct fitting, or a flex run
-        // Revit does not insulate.
+        // says why - a flex run Revit does not insulate, say.
         findings.Add(string.Format("{0} ({1}) refused by Revit: {2}{3}", element.Id,
             element.Category == null ? "no category" : element.Category.Name, revitSaid, keptOld));
         continue;
@@ -163,6 +187,32 @@ foreach (var element in elements)
     }
 }
 
+// VERSION 4: ONE SENTENCE FOR EACH SIDE THE TYPE DOES NOT FIT, with the types
+// that would.
+Func<bool, string> typesFor = forDucts =>
+{
+    var names = new FilteredElementCollector(doc)
+        .OfClass(forDucts ? typeof(DuctInsulationType) : typeof(PipeInsulationType))
+        .Select(t => t.Name).Distinct().OrderBy(n => n).ToList();
+    var side = forDucts ? "Duct" : "Pipe";
+    if (names.Count == 0)
+        return string.Format("and this project has no {0} Insulation type at all - make or load one first", side);
+    return string.Format("{0}s take one of: {1}{2}", side.ToLowerInvariant(), string.Join(", ", names.Take(20)),
+        names.Count > 20 ? string.Format(" and {0} more", names.Count - 20) : "");
+};
+var typeSaid = typeGiven == null
+    ? "The insulation type given is not in this model"
+    : string.Format("'{0}' is {1}", typeGiven.Name, typeFitsDucts ? "a Duct Insulation type"
+        : typeFitsPipes ? "a Pipe Insulation type"
+        : "not an insulation type (" + (typeGiven.Category == null ? typeGiven.GetType().Name : typeGiven.Category.Name) + ")");
+if (pipeSideLeft > 0)
+    findings.Insert(0, string.Format("{0}; {1}. {2} pipe(s), pipe fitting(s), pipe accessory(ies) or flex pipe(s) were "
+        + "left as they are", typeSaid, typesFor(false), pipeSideLeft));
+if (ductSideLeft > 0)
+    findings.Insert(0, string.Format("{0}; {1}. {2} duct(s), duct fitting(s), duct accessory(ies) or flex duct(s) were "
+        + "left as they are", typeSaid, typesFor(true), ductSideLeft));
+
 if (fittingsInsulated + accessoriesInsulated + flexInsulated > 0)
     findings.Insert(0, string.Format("Of the {0} insulated: {1} fitting(s), {2} accessory(ies), {3} flex run(s) - "
         + "the rest ducts and pipes", insulated, fittingsInsulated, accessoriesInsulated, flexInsulated));
+}

@@ -25,14 +25,34 @@ capability: SET_MEP_SIZE
 # number that is written: 9.5 is its 9.525. A pipe Revit leaves on a segment
 # without the size is rolled back, not set to its old number. A flexible pipe
 # has no segment to ask: it is set, and the answer says so. Ducts, trays and
-# conduits are as in version 2, but for three things every run gets: a size
+# conduits were as in version 2, but for three things every run gets: a size
 # under 1 mm - metres typed for millimetres - stops the call with nothing
 # touched; a run another user has borrowed is left out and named; and a run that
 # is joined at fewer places afterwards is named. A run in a model group is not
 # looked for: what Revit does with one is not known (NEEDS-CHECKING UI2). Seen in
 # part in Revit 2024 on 2026-12-27 (UI1, UI2), before the segment's own number
 # was written and before the roll-back; those two are not tested in Revit.
-version: 3
+#
+# VERSION 4 (2026-12-27, rows 5b-2456 and 5b-2457): A CONDUIT SIZE ITS STANDARD
+# DOES NOT LIST IS REFUSED, as a pipe's is, with the nearest trade sizes named.
+# Revit 2024 kept 40 mm on an RMC conduit and version 3 said `sized 1`. The sizes
+# come from Conduit Settings, by the standard the conduit's type names. A cable
+# tray is not refused: Revit holds one list of tray sizes for the whole project,
+# to pick from, tied to no type and with no pair of width and height in it. And a
+# run that is that size already is not written again, so a second run of the same
+# job reads NOTHING CHANGED. Not tested in Revit.
+#
+# VERSION 5 (2026-12-27, row 5b-2525): A CABLE TRAY SIZE THE PROJECT DOES NOT LIST
+# IS SAID. Revit 2024 kept 310 and 320 mm on a tray, neither in Cable Tray
+# Settings > Size, and version 4 said nothing. It is still set, for the reason
+# version 4 gives, and one line in `findings` names the size, the nearest two and
+# the trays, or says the list could not be read. Seen on Revit 2024 the same day
+# (Group US). AND WHAT CAN HAPPEN TO THE FLOW IS SAID (row 5b-2529): Revit 2024
+# can leave a whole duct system with no flow after a resize is kept. The card
+# cannot see it, because Revit still shows the old flow until then, so where a duct
+# was resized one finding says to read the flow again and that Undo brings it back.
+# Seen on Revit 2024 too (Group US).
+version: 5
 source: OFFICIAL
 risk: MODIFY
 
@@ -80,6 +100,8 @@ contract:
       source: request
   provides:
     - name: sized
+      # VERSION 4: a run that was that size already is not counted, nor written
+      # again. `findings` says how many there were.
       role: result
       type: int
     - name: snapped
@@ -98,7 +120,8 @@ contract:
       # Why it declined, in the user's words - the evidence it looked and
       # said no. Never a thing it FOUND, so it must not count toward
       # "did this come back empty" (D-52). VERSION 3: also a pipe whose
-      # segments do not list the size; it keeps the size it had.
+      # segments do not list the size; it keeps the size it had. VERSION 4: and
+      # a conduit whose standard does not.
       role: accounting
       type: IList<ElementId>
     - name: findings
@@ -106,7 +129,8 @@ contract:
       # snapped, with the reason or the size Revit holds, and how many were
       # already that size (D-52). VERSION 3: a pipe refused for its size names
       # the segment and the nearest sizes it lists, and pipes whose segment
-      # could not be read are named as set without that check.
+      # could not be read are named as set without that check. VERSION 5: one
+      # line for each tray size the project's own list does not have.
       role: accounting
       type: IList<string>
 
@@ -150,7 +174,10 @@ compatibility-note: >
   that looked up "Width" by name would work in English and silently find
   nothing on a French install. Version 3 also reads `Pipe.PipeSegment`,
   `Pipe.PipeType`, `RoutingPreferenceManager.GetRule` and `Segment.GetSizes`,
-  all present 2020 to 2027 in Revit's own API reference.
+  all present 2020 to 2027 in Revit's own API reference. Version 4 reads
+  `ConduitSizeSettings.GetConduitSizeSettings` and `CONDUIT_STANDARD_TYPE_PARAM`,
+  in the same eight. Version 5 reads `CableTraySizes.GetCableTraySizes`, in the
+  same eight too, as EDIT_MEP_SIZES does.
 
 # TRAP - OBSERVED ELSEWHERE, NOT YET PROVEN HERE. Added 2026-09-23.
 #

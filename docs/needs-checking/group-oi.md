@@ -131,6 +131,8 @@ run). `repoint-view-reference`: the second section view and the reference's ids 
 `show-analysis-heatmap` needs `values` (a number per element) from an earlier card, and no card hands on a result of
 that name; measured values exist under other names (`velocity` from `measure-mep-velocity`, `weights` from
 `report-duct-weight`), so it waits on the chain mapping a result to `values`, or a chat run where the AI passes them.
+**Since version 3 (2026-12-27, [row 5b-2463](../fragment-issues/row-5b-2463.md)) it waits on neither:** it reads a named
+parameter itself and takes both of those names. Its runs are [Group UN](group-un.md).
 
 ### Two cards that cannot come back empty, proved by tracking (D-53), later the same night
 

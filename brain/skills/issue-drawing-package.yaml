@@ -144,7 +144,7 @@ purpose: |
      * revit_export_check for sheets that would print blank, links not
        loaded and rooms with no area; revit_sheets for a sheet with no title
        block.
-     -> LIST_VIEWS_ON_SHEET (PROVEN) for a view or schedule running off its
+     -> LIST_VIEWS_ON_SHEET (DRAFT) for a view or schedule running off its
         title block or over another.
      * revit_view_image of a sheet that any of these named, and LOOK.
      * Say what each found, in Revit words, and ask whether to go on. A

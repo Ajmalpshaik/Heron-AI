@@ -1,0 +1,41 @@
+# ROUTING SENTENCES FROZEN 2026-12-27, BEFORE ANY CARD WAS CHANGED - session FIX4:
+# pressure drop, rooms, fabric sheets, line based and adaptive families, duct
+# weight, floors from rooms and view filters.
+#
+# Read by tools/score-routing.py --sentences. Never reworded to buy back a rank.
+groups:
+  - group: pressure drop
+    sentences:
+      - {say: what is the pressure drop in this duct run, expect: want REPORT_MEP_PRESSURE_DROP}
+      - {say: pressure drop of the supply system in Pa, expect: want REPORT_MEP_PRESSURE_DROP}
+      - {say: friction in Pa per metre of these ducts, expect: want REPORT_MEP_PRESSURE_DROP}
+      - {say: which is the critical path, expect: want REPORT_MEP_PRESSURE_DROP}
+      - {say: how fast is the air in this duct, expect: want MEASURE_MEP_VELOCITY}
+      - {say: what flow does this diffuser ask for, expect: want REPORT_CONNECTOR_LOADS}
+  - group: line based and adaptive families
+    sentences:
+      - {say: place a beam along this line, expect: want PLACE_LINE_BASED_FAMILY}
+      - {say: place a line based family, expect: want PLACE_LINE_BASED_FAMILY}
+      - {say: place this line based family along this line on level 2, expect: want PLACE_LINE_BASED_FAMILY}
+      - {say: place a line based detail item along this line in this view, expect: want PLACE_LINE_BASED_FAMILY}
+      - {say: put a break line detail item here, expect: want PLACE_DETAIL_COMPONENTS}
+      - {say: place this detail component at these points, expect: want PLACE_DETAIL_COMPONENTS}
+      - {say: place these diffusers at these points, expect: want PLACE_FAMILY_INSTANCES}
+      - {say: place this adaptive panel on these four points, expect: want PLACE_ADAPTIVE_COMPONENTS}
+      - {say: draw a detail line in this view, expect: neutral}
+  - group: fabric, rooms and floors
+    sentences:
+      - {say: place one fabric sheet on this slab at this point, expect: want PLACE_FABRIC_SHEET}
+      - {say: place rooms at these points, expect: want PLACE_ROOMS}
+      - {say: place three rooms and name them, expect: want PLACE_ROOMS}
+      - {say: place a space in every room, expect: neutral}
+      - {say: put a floor in every room, expect: want CREATE_FROM_ROOM_BOUNDARIES}
+      - {say: put a ceiling in every room, expect: want CREATE_FROM_ROOM_BOUNDARIES}
+      - {say: draw a floor here, expect: neutral}
+  - group: duct weight and view filters
+    sentences:
+      - {say: how many kilos of ductwork is this, expect: want REPORT_DUCT_WEIGHT}
+      - {say: total weight of the ducts in kg, expect: want REPORT_DUCT_WEIGHT}
+      - {say: how much does this pipe weigh, expect: neutral}
+      - {say: which filters are on this view, expect: want REPORT_VIEW_FILTERS}
+      - {say: list the filters on every view, expect: want REPORT_VIEW_FILTERS}

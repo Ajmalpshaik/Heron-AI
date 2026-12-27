@@ -6,6 +6,12 @@
 // `columnsUnmatched`, `columnsNotWritten`, `valuesNotSet` and `findings`
 // behind.
 //
+// VERSION 8 (row 5b-2507) - NOTHING MADE IS A REFUSAL, WITH ITS REASON. Numbers
+// typed with no title block answered "nothing changed", the reason sitting in
+// titleBlockProblem. `refused` is now that sentence, on every route that made no
+// sheet - it was a list of ids no route had filled since version 6 - and a title
+// block refusal names the ones the project has. What is made did not move.
+//
 // VERSION 7 (2026-12-21) - A COPY CAN BRING ITS VIEWS. `copyContents`, the copy
 // job only: empty (left out - version 6 exactly, ViewSheet.Create on the
 // source's title block), detailing, views, views+detailing, or dependent -
@@ -23,8 +29,8 @@
 // refuses is taken back, nothing of it kept, its source in notDuplicated and a
 // line in notCreated with Revit's words. Version 5 kept a copy whose number did
 // not take (in `created` and `refused`), and a copy whose name Revit refused
-// under Revit's own name, with no word. No route fills `refused` now; it is
-// kept, empty, so a caller that reads it is not broken. A table and typed
+// under Revit's own name, with no word. From version 6 no route filled
+// `refused`; version 8 gives it back as a sentence. A table and typed
 // numbers behave as version 5. previewOnly with the copy job is still refused.
 // Not run in Revit: NEEDS-CHECKING Group RC.
 //
@@ -214,7 +220,8 @@ var created = new List<ElementId>();
 var numberedAs = new Dictionary<ElementId, string>();
 var namedAs = new Dictionary<ElementId, string>();
 var numberTaken = new List<string>();
-var refused = new List<ElementId>();
+// VERSION 8: why NOTHING was made, in words. Filled once, at the end of the card.
+var refused = "";
 bool titleBlockNotFound = false;
 bool noTitleblock = false;
 string titleBlockProblem = "";
@@ -230,6 +237,23 @@ var columnsUnmatched = new List<string>();
 var columnsNotWritten = new List<string>();
 var valuesNotSet = new List<string>();
 var findings = new List<string>();
+
+// VERSION 8: the title blocks this project has, as they are typed - said with
+// every title block refusal, so the next call can name one.
+Func<string> titleBlocksHere = () =>
+{
+    var has = new FilteredElementCollector(doc)
+        .OfCategory(BuiltInCategory.OST_TitleBlocks)
+        .WhereElementIsElementType()
+        .Cast<ElementType>()
+        .Select(t => t.FamilyName + ": " + t.Name)
+        .OrderBy(label => label, StringComparer.OrdinalIgnoreCase)
+        .ToList();
+    return has.Count == 0
+        ? "This project has no title block loaded"
+        : "This project has " + string.Join(", ", has.Take(20).ToArray())
+          + (has.Count > 20 ? " and " + (has.Count - 20) + " more" : "");
+};
 
 // VERSION 4: one call makes at most this many sheets - a table's rows and
 // typed numbers alike (D-183 item 4, D-193 rule 3) - and a preview shows at
@@ -389,8 +413,8 @@ else if (byTable && typedBesideTable.Count > 0)
 }
 else if (byTable)
 {
-// VERSION 4: the table card's `refused` - why NOTHING was made - by another
-// name here, because this card's `refused` lists sheet ids.
+// VERSION 4: the table card's `refused` - why NOTHING was made - for the table
+// alone. The card's own `refused` is filled from it at the end (version 8).
 string tableRefused = "";
 
 // One cell: percent-decoded, a line break made a space (a sheet name or a
@@ -645,7 +669,8 @@ if (tableRefused.Length == 0 && toMake.Count > 0)
     {
         titleBlockNotFound = true;
         titleBlockProblem = string.Join("; ", problems.ToArray())
-            + ". Name each as it shows in the Project Browser - Family: Type. Nothing was made.";
+            + ". Name each as it shows in the Project Browser - Family: Type. " + titleBlocksHere()
+            + ". Nothing was made.";
         tableRefused = titleBlockProblem;
     }
     else
@@ -1090,9 +1115,8 @@ if (noTitleblock && tableRefused.Length == 0)
     findings.Add("Some sheets were " + (previewOnly ? "to be " : "") + "made with NO title block, because none was said outright - they print bare.");
 
 // VERSION 4: A REFUSAL OF THE WHOLE TABLE IS ALSO A LINE IN notCreated, where
-// this card has always put a refusal of the whole call - the table card's own
-// `refused` was a string, and this card's `refused` lists sheet ids. A title
-// block refusal is in titleBlockProblem, as for typed numbers.
+// this card has always put a refusal of the whole call. A title block refusal is
+// in titleBlockProblem, as for typed numbers.
 if (tableRefused.Length > 0 && !titleBlockNotFound)
     notCreated.Add(tableRefused);
 }
@@ -1197,7 +1221,8 @@ else
                 ? "No title block was named"
                 : "No title block type called \"" + askedTitleBlock + "\" is loaded in " + doc.Title)
             + ". Name one as it shows in the Project Browser - Family: Type - or say none "
-            + "for sheets with no title block, or placeholder for placeholder sheets. Nothing was created.";
+            + "for sheets with no title block, or placeholder for placeholder sheets. " + titleBlocksHere()
+            + ". Nothing was created.";
     }
 }
 
@@ -1537,4 +1562,16 @@ else
     notCreated.Add("No table of sheets, no sheet numbers and no sheets to copy were given, so "
                  + "there is nothing to create. Give a table (sheets), or the numbers and names, "
                  + "or select the sheets to copy with a numberSuffix.");
+}
+
+// VERSION 8 (row 5b-2507): A CALL THAT MADE NOTHING SAYS SO AS A REFUSAL. The
+// reason was in titleBlockProblem or notCreated alone, and the answer read
+// "nothing changed". Not on a preview that has lines to show, and not for the
+// copy job's note that a title block was not used.
+if (created.Count == 0 && preview.Length == 0)
+{
+    if (titleBlockNotFound) refused = titleBlockProblem;
+    else if (notCreated.Count > 0)
+        refused = string.Join(" ", notCreated.Take(10).ToArray())
+            + (notCreated.Count > 10 ? " And " + (notCreated.Count - 10) + " more, in notCreated." : "");
 }

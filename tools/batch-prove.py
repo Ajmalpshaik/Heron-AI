@@ -739,8 +739,8 @@ def chain_refusal(job, library):
     THE QUESTION `generate-jobs.py` ASKS, rule (c), AND NOT ONLY THAT CHECK'S
     ANSWER. The dry run checked that each setup step EXISTS and never that what
     the card needs from another fragment is handed on by one of them, so
-    `show-analysis-heatmap` - which needs `values`, an IDictionary<ElementId,
-    double> only another card makes - read WOULD RUN on a chain of
+    `show-analysis-heatmap` - which until its version 3 needed `values`, an
+    IDictionary<ElementId, double> only another card makes - read WOULD RUN on a chain of
     filter-elements-by-category and set-selection, and a real run recorded DID
     NOT RUN (section 3g-iii).
 

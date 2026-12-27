@@ -80,7 +80,9 @@ contract:
     - name: doc
       type: Document
     - name: openings
+      # What a find left, else the selection (row 5b-2433).
       type: IList<Element>
+      binds: elements
     - name: includeLinks
       # D-59. THE MODELLER DECIDES, JOB BY JOB, and absent means host only -
       # which is what this fragment did before and what its proof measured.

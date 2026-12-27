@@ -381,6 +381,7 @@ if (expectedCount >= 0)
         }
 
         refusedWhy = string.Format(
+            // VERSION 10 (row 5b-2455): twenty ids at most in any sentence here.
             "STOPPED BEFORE THE DELETE - NOTHING HAS BEEN DELETED. The yes named {0} element(s); Revit's "
             + "own delete of the {1} asked for takes {2}{3}. {4} more than the {1} asked for would go{5}.{6}{8} "
             + (countAgain
@@ -392,10 +393,12 @@ if (expectedCount >= 0)
             expectedCount, askedIds.Count, wouldGo.Count,
             byCategory.Length > 0 ? " - by category: " + byCategory : "",
             alsoIds.Count,
-            alsoIds.Count > 0 ? ": " + string.Join(", ", alsoIds.ToArray()) : "",
+            alsoIds.Count > 0 ? ": " + string.Join(", ", alsoIds.Take(20).ToArray())
+                + (alsoIds.Count > 20 ? " and " + (alsoIds.Count - 20) + " more" : "") : "",
             wouldRefuse.Count > 0
                 ? " " + wouldRefuse.Count + " asked for would NOT go - Revit refused them: "
-                  + string.Join(", ", wouldRefuse.ToArray()) + "."
+                  + string.Join(", ", wouldRefuse.Take(20).ToArray())
+                  + (wouldRefuse.Count > 20 ? " and " + (wouldRefuse.Count - 20) + " more" : "") + "."
                 : "",
             inFront,
             pinnedGoing.Count > 0
@@ -632,7 +635,8 @@ if (refusedReasons.Count > 0)
     // VERSION 6: what Revit said for each id it would not delete. The loop runs
     // only when the count check did not stop, so this never replaces its words.
     if (refusedReasons.Count > 0) refusedWhy = "Revit would not delete " + refusedReasons.Count + " of the "
-        + askedFor + " asked for - each id with what Revit said: " + string.Join("; ", refusedReasons.ToArray()) + ".";
+        + askedFor + " asked for - each id with what Revit said: " + string.Join("; ", refusedReasons.Take(20).ToArray())
+        + (refusedReasons.Count > 20 ? "; and " + (refusedReasons.Count - 20) + " more - every id is in refused" : "") + ".";
     if (mayBeTemplate)
         refusedWhy += " In a family, Revit does not delete what came with the family's template file. That may "
             + "be why it said an element cannot be deleted here; Heron cannot read where an element came from.";
@@ -741,7 +745,9 @@ if (candidates.Count > 0 && deleted.Count > 0)
             "{0} wall(s) were attached to what was deleted and are DETACHED now - each wall's top or "
             + "base goes back to its own height and level: {1}. {2}{3}",
             detachedWalls.Count,
-            string.Join(", ", detachedWalls.Select(id => id.ToString()).ToArray()),
+            string.Join(", ", detachedWalls.Take(20).Select(id => id.ToString()).ToArray())
+                + (detachedWalls.Count > 20
+                    ? " and " + (detachedWalls.Count - 20) + " more - every id is in detachedWalls" : ""),
             release > 0 && release < 2025
                 ? "On Revit " + release + " Heron cannot attach a wall again - Attach Top/Base by hand "
                   + "(Modify | Walls) once the new roof, floor or ceiling is in."

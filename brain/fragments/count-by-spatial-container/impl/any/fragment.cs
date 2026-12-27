@@ -69,6 +69,12 @@
 // name, so one source compiles on every release and does nothing before 2026.
 // Whether 2027's Space.Zone also names such a zone has not been seen in Revit.
 //
+// VERSION 7 (row 5b-2505): THE DEFAULT ZONE IS NO ZONE. Version 6 counted an
+// element whose space was never given a zone as in zone "Default" and as
+// placed, where REPORT_HVAC_ZONES says of the same spaces that they are in no
+// zone of their own. Both now say that, and such an element is in `unplaced`.
+// Rooms and spaces are counted exactly as before.
+//
 // VERSION 3: A ROOM'S NAME IS ITS NAME PARAMETER. Revit's `Name` of a room or
 // space already carries its number, so version 2's label read "Room 1 1"
 // (its own proof). The label is ROOM_NAME and the number, as
@@ -328,10 +334,14 @@ Func<Document, List<double>> storeyElevationsIn = inDoc =>
     catch (Exception) { }
     return storeys.Count > 0 ? storeys : every;
 };
-var storeyCache = new Dictionary<Document, List<double>>();
+// VERSION 7: A WORKING TABLE LIVES INSIDE A BLOCK, HERE AND TWICE BELOW. Left at
+// the top of the script it was printed in the answer.
 // Height up to the next storey level (-1: none above) and whether a storey
 // level is below - for one container.
-Func<SpatialElement, Tuple<double, bool>> storeyOf = container =>
+Func<SpatialElement, Tuple<double, bool>> storeyOf = null;
+{
+var storeyCache = new Dictionary<Document, List<double>>();
+storeyOf = container =>
 {
     Level own = null;
     try { own = container.Level; } catch (Exception) { own = null; }
@@ -352,6 +362,7 @@ Func<SpatialElement, Tuple<double, bool>> storeyOf = container =>
     }
     return Tuple.Create(next == double.MaxValue ? -1.0 : next - at, below);
 };
+}
 
 var tiesTakenFirst = 0;
 var otherStoreyOnly = 0;
@@ -360,8 +371,10 @@ var otherStoreyOnly = 0;
 var aboveItsVolume = 0;
 
 // VERSION 4: each container's own box, in its own document - read once.
+Func<SpatialElement, BoundingBoxXYZ> boxOf = null;
+{
 var boxCache = new Dictionary<Document, Dictionary<ElementId, BoundingBoxXYZ>>();
-Func<SpatialElement, BoundingBoxXYZ> boxOf = container =>
+boxOf = container =>
 {
     Dictionary<ElementId, BoundingBoxXYZ> inDoc;
     if (!boxCache.TryGetValue(container.Document, out inDoc))
@@ -377,6 +390,7 @@ Func<SpatialElement, BoundingBoxXYZ> boxOf = container =>
     }
     return box;
 };
+}
 
 // The container for one point among a list of them, each with the transform
 // INTO its document (null for this model's own): -1 when none is taken.
@@ -448,8 +462,10 @@ Func<XYZ, List<SpatialElement>, List<Transform>, Tuple<int, bool>> chooseAmong =
 
 // VERSION 6: the system-zones holding each space, one map per model, built the
 // first time a space with no older zone is met.
+Func<Space, List<string>> systemZonesOf = null;
+{
 var systemZonesIn = new Dictionary<Document, Dictionary<ElementId, List<string>>>();
-Func<Space, List<string>> systemZonesOf = space =>
+systemZonesOf = space =>
 {
     Dictionary<ElementId, List<string>> bySpace;
     if (!systemZonesIn.TryGetValue(space.Document, out bySpace))
@@ -485,6 +501,7 @@ Func<Space, List<string>> systemZonesOf = space =>
     List<string> names;
     return bySpace.TryGetValue(space.Id, out names) ? names : new List<string>();
 };
+}
 
 Func<Element, string> groupFor = element =>
 {
@@ -550,6 +567,9 @@ Func<Element, string> groupFor = element =>
         if (newer.Count > 0)
             return containingFrom + string.Join(" + ", newer.OrderBy(each => each, StringComparer.Ordinal).ToArray());
     }
+    // VERSION 7: the Default zone is where Revit keeps every space nobody gave a
+    // zone, so it is no zone - REPORT_HVAC_ZONES' words, and counted in `unplaced`.
+    if (isDefault) return "(in no zone of their own - the Default zone)";
     return zone != null ? containingFrom + zone.Name : "(the space it is in has no zone)";
 };
 

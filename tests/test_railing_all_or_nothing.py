@@ -134,8 +134,16 @@ namespace HeronRailing.Stand
     {
         public bool Flipped { get { return Read("Flipped", false); } }
         public void Flip() { Write("Flipped", !Flipped); }
-        public bool CanReset { get { return HasHost; } }
-        public void Reset() { Write("Path", new List<Curve> { Line.CreateBound(new XYZ(0, 0, 0), new XYZ(1, 0, 0)) }); }
+        // As Revit 2024 was seen to answer: TRUE for a railing with no host too,
+        // and a reset of that one changes nothing (row 5b-2451).
+        public bool CanReset { get { return true; } }
+        public bool IsDefault { get { return Read("IsDefault", false); } }
+        public void Reset()
+        {
+            if (!HasHost) return;
+            Write("Path", new List<Curve> { Line.CreateBound(new XYZ(0, 0, 0), new XYZ(1, 0, 0)) });
+            if (Doc.Ignores != Id + ".Path") Write("IsDefault", true);
+        }
         public IList<Curve> GetPath() { return Read("Path", new List<Curve>()); }
         // The stand-in's rule: a path of more than three pieces is one Revit says it will not take.
         public static bool IsValidPathForRailing(CurveLoop loop) { return loop.All.Count <= 3; }
@@ -337,7 +345,9 @@ KEPT = {
     "a railing type": (set_type(top="Square 50", topMm=1100, handMm=800, side="both"), "a type 10"),
     "a copy": (set_type(copy="New Guard", topMm=1100), "a type 900"),
 }
-OTHERS = edit(railings="1,2", path=GOOD, reset=True)
+OTHERS = edit(railings="1,2", type="Bare", reset=True)
+# The host's own path already: Reset is called, nothing moves, nothing is kept.
+STILL = edit(reset=True, ignores="1.Path")
 
 
 def run(cases, tfm, work):
@@ -375,7 +385,7 @@ def main():
     if tfm is None:
         print("  NOT RUN - no framework here that an installed SDK can build AND a runtime can run.")
         return RUNNER.COULD_NOT_RUN
-    cases = [case for case, _ in REFUSED.values()] + [case for case, _ in KEPT.values()] + [OTHERS]
+    cases = [case for case, _ in REFUSED.values()] + [case for case, _ in KEPT.values()] + [STILL, OTHERS]
     work = tempfile.mkdtemp(prefix="heron-railing-")
     try:
         said = run(cases, tfm, work)
@@ -397,10 +407,16 @@ def main():
     for (label, (_, result)), answer in zip(KEPT.items(), said[len(REFUSED):]):
         check(not answer["same"] and answer["kept"] == 1 and answer["putBack"] == 0 and answer["result"] == result
               and "NOTHING" not in answer["report"], "%s: kept, as before - %r" % (label, answer["report"]))
+    still = said[-2]
+    check(still["same"] and still["kept"] == 0 and still["result"] == "" and "the reset changed nothing" in still["report"],
+          "a reset that changed nothing is not said to have been done, and nothing is kept - %r" % still["report"])
     both = said[-1]
     check(both["kept"] == 1 and both["putBack"] == 1 and both["result"] == "1"
-          and "railing 1: reset" in both["report"] and "railing 2: " in both["report"]
-          and "cannot be reset" in both["report"], "the other railing of the same call goes on - %r" % both["report"])
+          and "railing 1: reset" in both["report"] and "type Bare" in both["report"].split(" | ")[0]
+          and "railing 2: " in both["report"] and "it has no host" in both["report"],
+          "one on a host and one free, a reset and a type: the hosted one changes - %r" % both["report"])
+    check(any(line.startswith("2 ") and "Type=10" in line for line in both["after"].splitlines()),
+          "and the free one is left whole, its type too")
     print()
     print("%d FAILED" % len(RUNNER.FAILURES) if RUNNER.FAILURES else "All passed.")
     return 1 if RUNNER.FAILURES else 0

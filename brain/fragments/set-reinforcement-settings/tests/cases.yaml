@@ -39,6 +39,11 @@ negative:
       millimetres. NOTHING WAS CHANGED."; before and after empty; the
       settings read exactly as MF1 recorded
 
+  - given: EMPTY, settings "rebar shape defines hooks=<the value MF1 recorded>"
+    expect: >
+      changed 0, a finding that every setting asked is already so, and the
+      outcome NOTHING CHANGED - it read KEPT until 2026-12-27 (row 5b-2511)
+
   - given: REBAR, settings "include hooks in rebar shape definition=<the opposite of MF1's value>"
     expect: >
       RECORD what Revit does. Expected: refused "Revit refused include hooks in

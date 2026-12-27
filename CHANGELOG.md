@@ -21,6 +21,20 @@ DRAFT again until it is proved again; it still runs in a chat, saying DRAFT
 ([D-249](docs/decisions/D-249.md)). What was found and not repaired is in rows 5b-2328 to 5b-2352, each with
 its issue.
 
+### A heat map that runs, and an earlier tool's answer used as asked, 27 December 2026 (partly run on Revit 2024)
+
+The checks owed are [Group UN](docs/needs-checking/group-un.md).
+
+- **Show Analysis Heatmap** could not be run by anybody. It now colours the elements by a parameter you name, in the project's own
+  unit, or by the velocity or the duct weight measured just before. It names each element it left out, and can take a heat map away
+  again. A dry run of it is refused: Revit keeps the colours outside its undo (row 5b-2463).
+- **A tool told to use what an earlier one found no longer runs on the selection instead.** If it cannot read what that one left,
+  nothing is sent, and it says what to do (row 5b-2464).
+- **Audit MEP Openings**, **Check Ceiling Coordination**, **Check Equipment Clearance**, **Check Fixture Connectivity** and
+  **Check Valve Accessibility** take the elements a find left (#2372).
+- **A change is refused when a value you gave would not be used** - elements typed where only a find or the selection counts, or a
+  mistyped name. Before, it ran and said so after (row 5b-2465).
+
 ### Repairs after a run on Revit 2024, 27 December 2026 (partly run in Revit since)
 
 The checks owed are [Group UK](docs/needs-checking/group-uk.md).
@@ -41,6 +55,53 @@ The checks owed are [Group UK](docs/needs-checking/group-uk.md).
 - **A long table in a read's reply is cut and says so**, past 100 lines and 15,000 characters; one read of 2,102 elements had filled a chat with
   266,000 characters. A table of .NET type names is not printed (#2387).
 - Revit's reason for a refusal is printed without the code's own tail, *Parameter name: desiredViewId* (#2389).
+
+### A refusal says why, 27 December 2026 (partly run on Revit 2024)
+
+Found in a run on Revit 2024. Four of these tools were proved and are DRAFT again until they are proved again. The checks owed are
+[Group UR](docs/needs-checking/group-ur.md); 23 more tools with the same fault are listed in #2424.
+
+- **What a view does not show is no longer counted as missing a tag there** (`FIND_UNTAGGED_ELEMENTS`), nor is a category that is turned off there. Every duct of a model asked
+  about one plan came back as 1,016 without a tag; the ones on other floors are now a number of their own (#2416).
+- **A duct or pipe that is not split says why** (`SPLIT_MEP_RUN`), with its length and the distance asked (#2417).
+- **Spaces with no load are told the one real reason** (`READ_SPACE_LOADS`), once, with the count. Loads never calculated had been
+  read as volumes turned off (#2418).
+- What is handed in to be duplicated and is no view is named, and refused (`DUPLICATE_VIEWS`) (#2419).
+- Spaces nobody gave a zone are counted as in no zone, not in one called *Default* (`COUNT_BY_SPATIAL_CONTAINER`) (#2420).
+- A match word the system search does not know is refused, not answered with 0 (`SELECT_BY_MEP_SYSTEM`) (#2421).
+- **Sheets asked for with no title block are refused, with the title blocks the project has** (`CREATE_SHEETS`) (#2422).
+- **A pipe insulation type on ducts is refused once, before anything is written**, naming the types ducts take
+  (`SET_MEP_INSULATION`) (#2423).
+- **Tagging a full plan reads everything first and stops in time** (`TAG_ELEMENTS_IN_VIEW`). After 30 seconds it keeps what it
+  tagged and says how many are left; the same call again goes on. 191 ducts of one plan took six calls, none tagged twice; the time is
+  Revit's own, up to a second for each tag (#2415).
+- A structural or reinforcement setting that is already so reads NOTHING CHANGED, not KEPT (`SET_STRUCTURAL_SETTINGS`,
+  `SET_REINFORCEMENT_SETTINGS`) (#2429, #2430).
+- **Checking many valves or many units no longer opens the whole model for each one** (`CHECK_VALVE_ACCESSIBILITY`,
+  `CHECK_EQUIPMENT_CLEARANCE`). 126 valves had run past the time limit with no answer; 100 now take 2 seconds (#2431).
+- **Only what the view shows is tagged** (`TAG_ELEMENTS_IN_VIEW`). Given every duct of a model for one plan, it had put tags on ducts of
+  other floors that nobody could see. They are left alone and counted now, and a call where nothing given is shown is refused. The
+  reinforcement symbols (`PLACE_REINFORCEMENT_SYMBOLS`) do the same, not run in Revit yet; six more tools are listed in #2451. A 3D view that is not locked is refused in plain words (#2449).
+- **A tag the view hides counts as a tag** in `FIND_UNTAGGED_ELEMENTS` too, and both tools say how many are hidden (#2450).
+
+### Duct, pipe and tray sizes and two slow reads, repaired 27 December 2026 (partly run on Revit 2024)
+
+Each was seen on Revit 2024 and repaired without it. The checks owed are [Group US](docs/needs-checking/group-us.md).
+
+- **The speed in a lined duct is worked out on its free size**, inside the lining (`MEASURE_MEP_VELOCITY`): a lined 14"x4" duct read
+  9.1 m/s where Revit says 20.95. It says how many ducts are lined, what a disagreement with Revit means, and names a duct whose
+  lining leaves no room for air. A duct without lining keeps its figure (#2435).
+- **A lined duct gets a size with room for its lining** (`AUTO_SIZE_MEP`, DRAFT again): before, it was given one too small (#2436).
+- **Every duct and pipe that carries a flow is sized** (`AUTO_SIZE_MEP`, `AUTO_SIZE_PIPE`): the flows are read before the first size is
+  written. Read one by one between the writes, 5 of 8 ducts were left alone as having no flow (#2443, #2444).
+- A cable tray set to a size the project does not list is still set, and the reply says so, with the nearest two (`SET_MEP_SIZE`) (#2442).
+- **Resizing a duct says what can happen to its flow** (`SET_MEP_SIZE`, `AUTO_SIZE_MEP`). For some sizes Revit 2024 leaves a whole system
+  with no flow once the change is kept. The reply says to read the flow before sizing again, and that Undo brings it back (#2446).
+- **What is on the sheets stops by itself in time** (`LIST_VIEWS_ON_SHEET`, DRAFT again): it gives the sheets it read and names
+  every one it did not, where a big project got no answer at all. One view by name is looked for by name first (#2438).
+- **Which views show an element does the same** (`FIND_VIEWS_SHOWING_ELEMENT`), with the views on sheets asked first, and gives
+  every sheet of a legend, not only one (#2439).
+- A room that is placed but not enclosed says so, and what to look at (`FILTER_ELEMENTS_IN_ROOM`) (#2440).
 
 ### New view tools and options, 27 December 2026 (partly run on Revit 2024)
 
@@ -95,6 +156,30 @@ The tools below were run on a scratch model, and what went wrong was put right. 
   roof from one that crosses (#2357).
 - **Create Edge Sweeps** says REFUSED for a fascia, gutter or slab edge type the project has not got (#2358).
 
+### Placing tools and reports, repaired 27 December 2026 (partly run on Revit 2024)
+
+Each is DRAFT and says so when it runs. What ran and what is owed is [Group UO](docs/needs-checking/group-uo.md).
+
+- **Report MEP Pressure Drop** gives L/s, m/s, Pa and Pa/m beside Revit's own numbers, the highest total first. It says when no
+  system has the name, and when a system has no critical path (#2371).
+- **Report Duct Weight** rounds to a gram and gives the total in kilograms.
+- **Place Line Based Family** also places a line-based family that is not structural on its level, and a line-based detail item in a
+  view. A family of another kind is refused by the name of the tool that does it.
+- **Place Fabric Sheet** puts a sheet the slab's edge cuts where it was asked and says what is left of it, works on a slab that never held
+  one, and leaves nothing behind when it refuses.
+- **Place Adaptive Components** refuses a wrong number of points, or points all in one place, with nothing changed.
+- **Create From Room Boundaries** does not lay a second floor or ceiling of the same type at the same height; it names the one that is there.
+  Say `evenIfThere=true` to have it all the same (#2395).
+- **Report View Filters** over every view in brief no longer counts what each filter catches, and counting stops after 20 seconds
+  (#2195).
+- **Place Hosted Family**, **Place Accessory on Run**, **Place Flow Arrows**, **Place Reinforcement Symbols** and **Place Span Direction
+  Symbols** change nothing when they place nothing. Flow Arrows says why a run took no arrow,
+  one end that knows the flow direction is enough, a second run does not lay arrows on the first ones,
+  and a duct the view does not show gets none.
+- **A reply has a limit.** Past about 60,000 characters its tables and lists share the room and say what was left out; what was found, refused
+  or failed is never cut, a card's long `report` aside. One long text of data shows its start and which tool reads it whole, and a single element is no longer printed
+  as its class (#2388).
+
 ### Create Similar and two rebar tools, 27 December 2026 (only partly run in Revit)
 
 Each is DRAFT and says so when it runs. The checks owed are [Group UJ](docs/needs-checking/group-uj.md).
@@ -125,6 +210,35 @@ repaired, and most of the repairs ran there too. What was seen and what is still
 - **Set Family Connector Roles** takes a setting for each connector, so In on one and Out on the other is one call (#1995).
 - **Label Family Radius** labels a blend's base and top circles (#1995).
 - **Lock Form Sketch to Planes** holds the two end shapes of a swept blend (#1995).
+
+### Conduit sizes, moves and a material swap, 27 December 2026 (partly run on Revit 2024)
+
+The checks, and what was seen, are [Group UM](docs/needs-checking/group-um.md). Each tool is DRAFT.
+
+- **PLEASE CHECK, IF YOU HAVE USED REPLACE MATERIAL: a wall, floor, roof or ceiling type whose material was swapped with it has to
+  have its core lines checked, in Edit Type > Structure > Edit.** Until now it put every layer of the type inside the core and did
+  not say so. A wall set out by its core moves with it, and dimensions to the core follow. Look also at the layer ticked Variable on
+  a sloped roof or floor, and at a wall type split into regions. Swapping the material back does not repair it. The tool now
+  changes the material alone, reads everything else back, and puts a type back whole, by name, where it cannot (#2390).
+- **Set MEP Size** refuses a conduit size that is not in the conduit's own list, and names the nearest: 40 mm on a Rigid Metal
+  Conduit is refused, *nearest are 35 and 41 mm*. A size that is already so is answered *NOTHING CHANGED* (#2396).
+- **Move Elements, Move to Ray Hit and Snap to Grid** count only what stands where it was sent. A desk that stays on its level was
+  counted as moved to the ceiling. When nothing moved, nothing is kept (#2397).
+- **Flex Family** says first when a solid disappears at one of the sizes, and which one, and that size does not hold; it had only
+  counted one solid fewer (#2400).
+- **Check Surface Fit** names the surface and how far off it is, and says when a unit is inside a slab. **Edit Railing** refuses a
+  railing with no host whole when it is asked for a reset. **Read Ceiling Grid** says when it was given something that is not a
+  ceiling. **Delete Elements** lists twenty ids and how many more, not thousands (#2398).
+
+### Views copied from another project, 27 December 2026 (run in part in Revit 2024)
+
+Both tools are DRAFT. The checks owed are [Group UL](docs/needs-checking/group-ul.md).
+
+- **Transfer Views Between Documents** and **Insert Views From File**: one drafting view or legend asked for is one view here, with
+  what is drawn in it once. Before, Revit 2024 brought a second view. A copy that still brings two, or its contents twice, is
+  taken back and named (#2381).
+- **Transfer Views Between Documents** gives the name each view has here, and says when one of that name was here already. A kind of
+  view it does not copy is refused, with the four it does (#2382).
 
 ### Repaired on 2026-12-26 (only partly run in Revit)
 

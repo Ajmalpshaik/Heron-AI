@@ -13,7 +13,12 @@ capability: SET_MEP_INSULATION
 # insulation it had. Version 2 deleted the old first and, when Revit would not
 # put the new on, left the run bare and said only "refused". The proof below is
 # version 2's. NOT RUN.
-version: 3
+#
+# VERSION 4 (2026-12-27, row 5b-2508): the type's kind is looked at before
+# anything is written. A pipe insulation type is never asked of a duct, nor a
+# duct type of a pipe: those elements are refused in one sentence that names
+# the type and the types that would fit, and the rest are insulated. NOT RUN.
+version: 4
 source: OFFICIAL
 risk: MODIFY
 
@@ -79,9 +84,9 @@ contract:
       role: result
       type: int
     - name: refused
-      # Why it declined, in the user's words - the evidence it looked and
-      # said no. Never a thing it FOUND, so it must not count toward
-      # "did this come back empty" (D-52).
+      # The elements it did not insulate - the evidence it looked and said no.
+      # Never a thing it FOUND, so it must not count toward "did this come
+      # back empty" (D-52). WHY is in `findings`.
       role: accounting
       type: IList<ElementId>
     - name: findings
@@ -102,7 +107,10 @@ contract:
 proof-held: >
   the proof below is version 2's and is kept as the record. Version 3 keeps the
   insulation of a run Revit refuses the new insulation on, and has never run in
-  Revit. It is DRAFT until that is seen on a real model (D-30).
+  Revit. It is DRAFT until that is seen on a real model (D-30). Version 4 refuses
+  the wrong side's insulation type by name before anything is written, which is
+  what the negative case below had Revit say five times. Version 4 is owed
+  NEEDS-CHECKING Group UR.
 
 proof:
   date: '2026-12-05'

@@ -9,9 +9,14 @@ semantic-identity: "how many kilos of sheet metal is in this ductwork"
 kind: action
 domain: revit.mep
 capability: REPORT_DUCT_WEIGHT
-version: 2
+version: 3
 source: OFFICIAL
 risk: READ
+
+# VERSION 3 (2026-12-27, row 5b-2485) - KILOGRAMS, SAID. `weights` printed
+# "24.4919999999999" with no unit; each is now rounded to the gram and shown in
+# kg, `totalKg` is the sum, and `findings` says it in one line with how many
+# ducts have no weight. Run on Revit 2024 the same day (Group UO, UO2); not a proof.
 
 # VERSION 2 (2026-12-26) - FLEX DUCT IS NOT WEIGHED AS SHEET METAL. It has a
 # diameter and a length, so it was given a gauge and a weight in steel. It is
@@ -90,9 +95,19 @@ contract:
       # In Revit's internal square feet (kept as areaSquareFeet in the C#), as the C# keeps it; the reply shows it in m2
       # (row 5b-1158, read off the code 2026-12-03).
       unit: square feet
+    - name: findings
+      # VERSION 3. The total in one line, and what is not in it.
+      type: IList<string>
+    - name: totalKg
+      # VERSION 3. The sum of the weights before each is rounded, to 0.01 kg.
+      role: result
+      type: double
+      unit: kg
     - name: weights
+      # Kilograms, each rounded to the gram (version 3).
       role: result
       type: IDictionary<ElementId, double>
+      unit: kg
     - name: bandUsed
       # Which band each element fell into. Evidence of the working.
       role: accounting

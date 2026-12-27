@@ -55,7 +55,10 @@ semantic-identity: "put a span direction symbol on each of these structural floo
 kind: action
 domain: revit.annotation
 capability: PLACE_SPAN_DIRECTION_SYMBOLS
-version: 1
+# VERSION 2 (2026-12-27, row 5b-2486): the symbol type is activated only when a
+# floor is found that takes one, so a call that places none changes nothing.
+# NOT RUN in Revit.
+version: 2
 source: OFFICIAL
 risk: MODIFY
 

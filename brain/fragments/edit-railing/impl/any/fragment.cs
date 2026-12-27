@@ -8,7 +8,8 @@
 // Railing, Flip, and the type in Properties. Each part is done only when it is
 // asked, in this order:
 //
-//   reset            true puts a hosted railing back on its host's own path
+//   reset            true puts a hosted railing back on its host's own path.
+//                    One with no host is refused, whatever Revit says of it
 //   pathMm           "x,y; x,y; ..." a new path, an open run of straight
 //                    lines at the railing's own height; EMPTY keeps it
 //   host             an element id - a stair, a floor, a roof - to host it;
@@ -65,6 +66,20 @@ if (refusal == null && hostText != "" && !freeIt)
     if (newHost == null) refusal = "No element " + hostText + " to host the railings. NOTHING WAS CHANGED.";
 }
 
+// VERSION 4: two paths are the same when every piece starts and ends where it did.
+Func<IList<Curve>, IList<Curve>, bool> samePath = (a, b) =>
+{
+    if (a == null || b == null || a.Count != b.Count) return false;
+    for (var i = 0; i < a.Count; i++)
+        for (var end = 0; end < 2; end++)
+        {
+            var one = a[i].GetEndPoint(end);
+            var two = b[i].GetEndPoint(end);
+            if (Math.Abs(one.X - two.X) + Math.Abs(one.Y - two.Y) + Math.Abs(one.Z - two.Z) > 0.1 / MmPerFoot) return false;
+        }
+    return true;
+};
+
 var nothingAsked = !reset && path != null && path.Count == 0 && hostText == "" && newType == null && !flip;
 if (refusal == null && nothingAsked) refusal = "Nothing was asked - give a path, a host, a type, flip or reset. NOTHING WAS CHANGED.";
 
@@ -76,6 +91,7 @@ if (refusal == null)
         if (railing == null) { if (element != null) lines.Add(element.Id + ": not a railing."); continue; }
         var done = new List<string>();
         var wrong = new List<string>();
+        var still = "";
         // VERSION 3 (row 5b-2341): ONE REFUSED VALUE PUTS THIS RAILING BACK WHOLE -
         // one Revit stops at, one it says beforehand it will not take (a path, a
         // host, a reset), one that reads back otherwise. Never half a change
@@ -91,8 +107,21 @@ if (refusal == null)
             if (reset)
             {
                 trying = "the reset";
-                if (railing.CanReset) { railing.Reset(); done.Add("reset to its host"); }
-                else wrong.Add("it cannot be reset - it has no host path");
+                // VERSION 4 (row 5b-2451): HasHost FIRST. Revit 2024 answers
+                // CanReset true for a railing drawn on a level with no host, and
+                // Reset on it changes nothing.
+                if (!railing.HasHost) wrong.Add("it cannot be reset - it has no host, so there is no host path to go back to");
+                else if (!railing.CanReset) wrong.Add("it cannot be reset - Revit says this railing has nothing to go back to");
+                else
+                {
+                    var wasPath = railing.GetPath();
+                    var wasDefault = railing.IsDefault;
+                    railing.Reset();
+                    doc.Regenerate();
+                    if (!samePath(wasPath, railing.GetPath())) done.Add("reset to its host");
+                    else if (!wasDefault && railing.IsDefault) done.Add("reset to its host - its path was the host's already");
+                    else still = "the reset changed nothing - it was on its host's own path already";
+                }
             }
             if (path.Count >= 2)
             {
@@ -143,9 +172,13 @@ if (refusal == null)
             }
             if (wrong.Count == 0)
             {
-                attempt.Commit();
+                // Nothing done, nothing kept: Revit counts a reset that changed
+                // nothing as a change to the railing.
+                if (done.Count > 0) attempt.Commit();
+                else attempt.RollBack();
                 edited += done.Count > 0 ? 1 : 0;
                 if (done.Count > 0) editedIds.Add(railing.Id);
+                if (still != "") done.Add(still);
                 lines.Add("railing " + railing.Id + ": " + (done.Count > 0 ? string.Join(", ", done) : "nothing changed")
                     + "; path " + Math.Round(length * MmPerFoot) + " mm now.");
             }

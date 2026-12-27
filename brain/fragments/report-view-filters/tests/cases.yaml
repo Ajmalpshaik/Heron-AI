@@ -228,6 +228,21 @@ negative:
       The "passed over" sentence, or skippedViews above 0, is written down
       with the views it came from
 
+  - given: >
+      VERSION 10 (issue #2195). viewName "*", detail brief, on a model just opened
+      whose views were never drawn
+    expect: >
+      seconds rather than tens of them; each filter line says "catches not counted
+      (brief)", and `disabled`, `hidden`, `blankOverride` and `nothingToActOn` are
+      the same as version 9 gave. The same with one view named: its catches
+      counted. NOT RUN
+
+  - given: VERSION 10. viewName "*", detail full, on a model of many views
+    expect: >
+      an answer within about 20 seconds and one view more; the views after that
+      read "catches not counted, time", and the first finding says how many. NOT
+      RUN
+
 second_route:
   - Revit's own Manage then Filters for the list, and one view's Visibility/Graphics for the usage
   - and that view's Filters tab, top to bottom, for the priority order and each tick
