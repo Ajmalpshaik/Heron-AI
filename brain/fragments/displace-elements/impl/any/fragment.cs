@@ -74,13 +74,47 @@ else if (back.Length == 0 && far.GetLength() < 30.0 / 304.8)
             + "millimetres: 3 metres up is 0,0,3000. Nothing was changed.", inMm(far));
 }
 
-// The elements that hang on one, the way Revit names them. One that will not
-// answer is named: what hangs on it may have stayed behind.
+// The family instances of this view by the element each is hosted on, read once.
 var hangingNotRead = new List<string>();
+Dictionary<ElementId, List<ElementId>> byHost = null;
+Func<ElementId, List<ElementId>> hostedOn = id =>
+{
+    if (byHost == null)
+    {
+        byHost = new Dictionary<ElementId, List<ElementId>>();
+        foreach (var instance in new FilteredElementCollector(doc, view.Id).OfClass(typeof(FamilyInstance))
+            .Cast<FamilyInstance>())
+        {
+            Element on;
+            try { on = instance.Host; }
+            catch (Exception) { hangingNotRead.Add("id " + instance.Id + " (its host)"); continue; }
+            if (on == null) continue;
+            List<ElementId> parts;
+            if (!byHost.TryGetValue(on.Id, out parts)) byHost[on.Id] = parts = new List<ElementId>();
+            parts.Add(instance.Id);
+        }
+    }
+    List<ElementId> found;
+    return byHost.TryGetValue(id, out found) ? found : new List<ElementId>();
+};
+
+// The elements that hang on one: what Revit names for a displacement, what is
+// inserted in it, and the instances hosted on it. VERSION 2: Revit 2024 named
+// NOTHING for a wall with a door, so its own list alone left the door behind. One
+// that will not answer is named: what hangs on it may have stayed behind.
 Func<ElementId, IEnumerable<ElementId>> hanging = id =>
 {
-    try { return DisplacementElement.GetAdditionalElementsToDisplace(doc, view, id).ToList(); }
-    catch (Exception) { hangingNotRead.Add("id " + id); return new List<ElementId>(); }
+    var parts = new List<ElementId>();
+    try { parts.AddRange(DisplacementElement.GetAdditionalElementsToDisplace(doc, view, id)); }
+    catch (Exception) { hangingNotRead.Add("id " + id); }
+    var host = doc.GetElement(id) as HostObject;
+    if (host != null)
+    {
+        try { parts.AddRange(host.FindInserts(true, false, true, true)); }
+        catch (Exception) { hangingNotRead.Add("id " + id); }
+    }
+    parts.AddRange(hostedOn(id));
+    return parts.Where(part => part != id).Distinct().ToList();
 };
 
 // A part that hangs on an element and does not go with it, once each.

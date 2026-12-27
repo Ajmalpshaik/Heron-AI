@@ -1,4 +1,5 @@
-# NOT RUN IN REVIT. Every case below is owed.
+# Version 1 was run on Revit 2024 on 2026-12-27; what held is in docs/needs-checking,
+# Group UG, UG8 to UG10. The version 2 cases are NOT RUN.
 positive:
   - given: kind "section", a floor plan as parentView, a drafting view as referencedView, two points on the plan
     expect: >
@@ -10,12 +11,26 @@ positive:
 
   - given: kind "elevation", a floor plan, an existing elevation, one point
     expect: >
-      one elevation mark at the point that opens that elevation, and the answer
-      saying Heron did not choose which way its arrow points. FIRST CASE TO RUN
-      of this kind: how Revit lists a reference elevation is read from its
-      reference, never seen. Revit may give the one mark two ids - the plan's list
-      and the marker's side. It must count as ONE: never "left 2 new mark(s)",
-      and no NOT READ line for a mark that opens the right view
+      one elevation mark at the point that opens that elevation. Revit may give the
+      one mark two ids - the plan's list and the marker's side. It must count as
+      ONE: never "left 2 new mark(s)", and no NOT READ line for a mark that opens
+      the right view
+
+  - given: >
+      VERSION 2 - kind "elevation" three times in one straight plan, opening the
+      elevations named East, West and North, each at its own point
+    expect: >
+      NOT RUN. LOOK AT each arrow: it points the way that elevation LOOKS - in the
+      Revit template the East elevation looks west, so its arrow points left. The
+      answer says how far each mark was turned. The three elevations themselves
+      show what they showed before. Version 1 drew every arrow up. Then once more in
+      a plan turned with ROTATE_VIEW_CROP: which way the arrow points there is NOT
+      KNOWN - WRITE DOWN which
+
+  - given: VERSION 2 - kind "elevation" opening a drafting view
+    expect: >
+      NOT KNOWN whether Revit allows it. If it does, the mark is there, its arrow
+      up, and the answer says the drafting view does not look along the plan
 
 negative:
   - given: kind "section", referencedView a floor plan
@@ -36,8 +51,8 @@ negative:
 
   - given: kind "elevation" in a section; then in a plan with a schedule as referencedView
     expect: >
-      refused both times, the second in Revit's own words; no empty elevation
-      mark left anywhere
+      refused both times, the second in Revit's own words - version 2 without
+      "Parameter name: ..." after them; no empty elevation mark left anywhere
 
   - given: a parent view another person has borrowed
     expect: refused, naming who has it
