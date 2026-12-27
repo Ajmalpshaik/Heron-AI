@@ -27,11 +27,12 @@ risk: MODIFY
 # as 3 sized and 5 with NO FLOW (Revit 2024, 2026-12-27). Now the flows, sizes and
 # linings are read first, and `noFlow` holds only what had none at the start.
 #
-# AND A LOST FLOW IS SAID (row 5b-2529). Revit 2024 left whole duct systems with
-# no flow after a resize that was kept, every joint still closed, and a second run
-# then passes those ducts over. A duct that had a flow and has none after the last
-# write is named in one finding. No size changes for it and nothing is repaired.
-# That sentence is NOT RUN; the rest ran on Revit 2024 the same day (Group US).
+# AND WHAT CAN HAPPEN TO THE FLOW IS SAID (row 5b-2529). Revit 2024 can leave a
+# whole duct system with no flow after a resize that was kept, and a second run
+# then passes those ducts over. Inside the job Revit still shows the old flow, so
+# the card cannot see it: where a duct was sized, one finding says to read the flow
+# again and that Undo brings it back. That sentence is NOT RUN; the rest ran on
+# Revit 2024 (Group US).
 #
 # NOT REPAIRED, row 5b-2522: an OVAL duct is still sized as if it were a
 # rectangle, so its size comes out a little small.

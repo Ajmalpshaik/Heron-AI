@@ -47,9 +47,10 @@ capability: SET_MEP_SIZE
 # Settings > Size, and version 4 said nothing. It is still set, for the reason
 # version 4 gives, and one line in `findings` names the size, the nearest two and
 # the trays, or says the list could not be read. Seen on Revit 2024 the same day
-# (Group US). AND A LOST FLOW IS SAID (row 5b-2529): Revit 2024 left whole duct
-# systems with no flow after a resize, with every joint closed. A run that had a
-# flow before and none after the last regeneration is named; nothing is repaired.
+# (Group US). AND WHAT CAN HAPPEN TO THE FLOW IS SAID (row 5b-2529): Revit 2024
+# can leave a whole duct system with no flow after a resize is kept. The card
+# cannot see it, because Revit still shows the old flow until then, so where a duct
+# was resized one finding says to read the flow again and that Undo brings it back.
 # That sentence is NOT RUN.
 version: 5
 source: OFFICIAL

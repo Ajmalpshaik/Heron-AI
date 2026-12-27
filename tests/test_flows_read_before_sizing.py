@@ -23,7 +23,8 @@ FLOW and were left alone": a run that was kept left five unsized and said
 something untrue of them. AUTO_SIZE_PIPE had the same loop.
 
 Row 5b-2529: Revit 2024 also left whole duct systems with no flow after a resize
-that was kept. AUTO_SIZE_MEP names the ducts whose flow is gone when it ends.
+that was kept. Inside the job it still shows the old flow, so no card can see it:
+AUTO_SIZE_MEP says that it can happen, and that Undo brings the flow back.
 
 HOW
 ---
@@ -121,13 +122,12 @@ namespace HeronFlows.Stand
     public class Document
     {
         public bool Written;
-        public bool Keeps;                  // Revit still gives the flows after the resize
         public Dictionary<long, Element> Model = new Dictionary<long, Element>();
         public Element GetElement(ElementId id) { Element one; return Model.TryGetValue(id.Value, out one) ? one : null; }
         // What Revit does to a system after a size in it changed: worked out again, and not yet.
         public void Regenerate()
         {
-            if (!Written || Keeps) return;
+            if (!Written) return;
             foreach (var one in Model.Values)
                 foreach (var flow in new[] { BuiltInParameter.RBS_DUCT_FLOW_PARAM, BuiltInParameter.RBS_PIPE_FLOW_PARAM })
                     if (one.Has.ContainsKey(flow)) one.Has[flow].Is = 0.0;
@@ -180,7 +180,7 @@ namespace HeronFlows
                 foreach (var one in cases.RootElement.EnumerateArray())
                 {
                     var ducts = one.GetProperty("card").GetString() == "ducts";
-                    var doc = new Document { Keeps = one.TryGetProperty("keeps", out var keeps) && keeps.GetBoolean() };
+                    var doc = new Document();
                     var runs = new List<Element>();
                     foreach (var item in one.GetProperty("runs").EnumerateArray())
                     {
@@ -221,7 +221,6 @@ CASES = [
     {"card": "ducts", "speed": 5.0, "runs": [round_duct(140, 100), square_duct(300, 300, 100), round_duct(0, 200),
                                              round_duct(60, 100), square_duct(100, 200, 200)]},
     {"card": "pipes", "speed": 1.0, "runs": [pipe(2.0, 25), pipe(0.0, 25), pipe(0.5, 15), pipe(1.0, 50)]},
-    {"card": "ducts", "speed": 5.0, "keeps": True, "runs": [round_duct(140, 100), round_duct(0, 200)]},
     {"card": "ducts", "speed": 5.0, "runs": [round_duct(0, 200)]},
 ]
 
@@ -272,7 +271,7 @@ def main():
     if not check(said is not None, "both cards' C# builds and answers (%s)" % tfm):
         return 1
 
-    ducts, pipes, kept, empty = said
+    ducts, pipes, empty = said
     check(ducts["sized"] == 4 and ducts["noFlow"] == [3] and ducts["refused"] == [],
           "every duct that carried air at the start is sized, and only the one with none is called no flow - got %s sized, "
           "no flow %s" % (ducts["sized"], ducts["noFlow"]))
@@ -289,12 +288,10 @@ def main():
               "4: flow 1.00 L/s, was 50 mm, needs 35.7 mm bore, now 40 mm, velocity 0.80"],
           "each from its own flow - got %s" % pipes["findings"])
 
-    lost = [[line for line in one["findings"] if "NO FLOW SINCE THE RESIZE" in line] for one in (ducts, kept, empty)]
-    check(len(lost[0]) == 1 and "no flow for 4 of these ducts that had one before: 1, 2, 4, 5." in lost[0][0],
-          "ducts that lose their flow to the resize are named, and the one that never had any is not (row 5b-2529) - got %s"
-          % lost[0])
-    check(kept["sized"] == 1 and empty["sized"] == 0 and lost[1:] == [[], []],
-          "and nothing is said where the flow is still there, or where nothing was sized - got %s" % lost[1:])
+    after = ("Revit works the flow out again after this is kept, and for some sizes gives none. Read the flow before you size "
+             "again; if it is gone, Undo brings it back.")
+    check([one["findings"].count(after) for one in (ducts, pipes, empty)] == [1, 0, 0] and empty["sized"] == 0,
+          "where a duct was sized it says once what can happen to the flow, and nowhere else (row 5b-2529)")
 
     print()
     if RUNNER.FAILURES:

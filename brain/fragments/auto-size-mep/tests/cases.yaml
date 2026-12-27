@@ -38,12 +38,12 @@ positive:
       after the first ones had been resized
 
   - given: >
-      VERSION 3 (row 5b-2529) - NOT RUN. Supply ducts that Revit leaves with no
-      flow once they are resized
+      VERSION 3 (row 5b-2529) - NOT RUN. Any duct that is sized; then ducts of
+      which none is
     expect: >
-      the sizes as they were worked out, and one finding, NO FLOW SINCE THE
-      RESIZE, with how many and their ids. Where Revit still gives the flow at
-      that moment, or the ducts keep it, the finding is not there
+      one finding says that Revit works the flow out again after this is kept,
+      for some sizes gives none, and that Undo brings it back. With nothing
+      sized it is not there
 
 negative:
   - given: >

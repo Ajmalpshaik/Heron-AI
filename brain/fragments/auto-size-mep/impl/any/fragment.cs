@@ -321,20 +321,11 @@ else
             + "it: the free size the air needs, and the lining on both sides. The speed is the one inside the lining",
             linedSized));
 
-    // THE FLOW AGAIN, AFTER THE LAST WRITE (version 3, row 5b-2529). Revit 2024 left
-    // whole duct systems with no flow after a resize, every joint still closed, and
-    // a second run then passes those ducts over. What Revit does as the job is kept
-    // comes later and is not seen here, so the sentence speaks of this moment.
-    var flowLost = new List<string>();
+    // THE FLOW AFTERWARDS (version 3, row 5b-2529). Revit 2024 can leave a whole duct
+    // system with no flow after a resize, and a second run then passes those ducts
+    // over. It still shows the old flow here and works it out again only once the job
+    // is kept, so this is said, never measured. The same words as SET_MEP_SIZE.
     if (sized > 0)
-        foreach (var start in starts)
-            if (start.flow > 1e-9
-                && numberOf(start.element, BuiltInParameter.RBS_DUCT_FLOW_PARAM) * cubicMetresPerCubicFoot <= 1e-9)
-                flowLost.Add(start.element.Id.ToString());
-    if (flowLost.Count > 0)
-        findings.Add("NO FLOW SINCE THE RESIZE: right after it, Revit gives no flow for " + flowLost.Count + " of these ducts "
-            + "that had one before: " + string.Join(", ", flowLost.Take(10))
-            + (flowLost.Count > 10 ? " and " + (flowLost.Count - 10) + " more" : "")
-            + ". The sizes above were worked out from the flow before it. Read their flow again before sizing again - "
-            + "where there is still none, check the system");
+        findings.Add("Revit works the flow out again after this is kept, and for some sizes gives none. Read the flow "
+            + "before you size again; if it is gone, Undo brings it back.");
 }

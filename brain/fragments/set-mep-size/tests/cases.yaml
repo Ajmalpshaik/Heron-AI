@@ -22,10 +22,11 @@ positive:
       tray list is one for the whole project, so it is not a refusal
 
   # VERSION 5, 2026-12-27, row 5b-2529. NOT RUN.
-  - given: one supply duct upstream of a terminal box, with a flow, set to the next size up
+  - given: one supply duct with a flow, set to another size; then one pipe
     expect: >
-      sized = 1. If Revit gives no flow for it right after, one finding, NO FLOW
-      SINCE THE RESIZE, with its id. If the flow is still there, no such finding
+      sized = 1 both times. For the duct one finding says that Revit works the
+      flow out again after this is kept, and that Undo brings it back. For the
+      pipe it is not there
 
   # VERSION 5, 2026-12-27, row 5b-2525. Seen on Revit 2024 (Group US, US11). Version 4 said nothing of the size.
   - given: one cable tray, width 310, which Cable Tray Settings > Size does not list; then a width it does list
