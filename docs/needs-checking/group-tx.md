@@ -64,3 +64,12 @@ promoted. A row not named here did not run.
 | TX10 | **PASS** | - |
 | TX11 | **Part, PASS** on 2024: the parameter is said to be a Material | Revit 2020 |
 | TX12 | **Part, PASS.** A text note is sent to `MOVE_ANNOTATION` | the title block label; a duct that moves |
+
+### Later run on Revit 2024, 2026-12-27 and 28 (eleventh batch)
+
+Main `e45a55ae7`, scratch models and copies of Revit's own samples. Nothing is
+signed or promoted. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| TX5 | **Part, PASS.** `DRAW_FAMILY_DETAIL_LINES`: model lines in a 3D family are refused properly; its arcs need a project or a detail family | `CREATE_OPENING`; `DRAW_FAMILY_DETAIL_LINES` arcs |

@@ -71,7 +71,7 @@ What is left of UE35, and the second half of UE40, now need an older add-in put 
 | **UE30** | **A tool with an optional view**: with the view given, then without | Both answers are right, and the second run's line says 0 compiled scripts added. |
 | | *Tools, from the later requests* | |
 | **UE31** | **The four fabrication tools** ([row 5b-2352](../fragment-issues/row-5b-2352.md)): Design to Fabrication, the PCF export, the connection check, and Change Fabrication Service Size version 2 - first another loaded service, then another size of the straights, arranged as in [Group MH](group-mh.md). *The oldest and the newest Revit there is, with a fabrication service loaded* | They run and answer as before; each part reads back on the new service, then at the new size. **Must refuse:** an ordinary pipe given to the PCF export; a service that is not loaded - nothing changes and the loaded ones are listed. |
-| **UE32** | **The material of each form** (#2210). `REPORT_FAMILY_FORMS` in a family with four forms: a solid By Category, one with a named material, one linked to a material parameter, and a void. Then change the material of the current type | Each solid's line gives its material, and the third names the parameter it is linked to. After the change only that one is different. The void's line has no word about a material. |
+| ~~**UE32**~~ | **The material of each form** (#2210). `REPORT_FAMILY_FORMS` in a family with four forms: a solid By Category, one with a named material, one linked to a material parameter, and a void. Then change the material of the current type | Each solid's line gives its material, and the third names the parameter it is linked to. After the change only that one is different. The void's line has no word about a material. |
 | | *Which model an answer comes from, what UE19 to UE24 leave out* ([row 5b-2389](../fragment-issues/row-5b-2389.md)) | |
 | **UE33** | **What goes by the view on the screen.** In the Companion, load the settings of the open view and colour the open view: with the chat's model in front, then with another one in front. Then Select by Category with that other one in front, and look at Heron's banner in Revit | With its own model in front both work. **Must refuse:** both, with another model in front, and nothing is coloured there. The banner says *Bring that model to the front first*, not that the model is not open. |
 | **UE34** | **A copy of the project in front.** *Revit 2024 or later.* The chat works on a saved project; open a copy of its file too. Ask for sheets with both open and the copy in front, then with the first one closed. Then ask for a change | Both open: the sheets of the chat's own file. The first one closed: the copy answers, because a copy carries the same id; that was so before. **Must refuse:** the change, with *No open model saved at*. |
@@ -217,3 +217,14 @@ promoted. A row not named here did not run.
 | ID | Result | Left |
 |---|---|---|
 | UE16 | **FAIL** on `CREATE_OPENING` (version 7, a floor): a last corner 0.5 mm from the first, and a last corner equal to it, are both REFUSED as an edge with no length. The row asks for both to be taken ([row 5b-2546](../fragment-issues/row-5b-2546.md)). Nothing wrong was cut | `CREATE_OPENING` on the repair; detail lines; the profile that must be refused |
+
+### Later run on Revit 2024, 2026-12-27 and 28 (eleventh batch)
+
+Main `e45a55ae7`, scratch models and copies of Revit's own samples. Nothing is
+signed or promoted. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| UE14 | **Part, PASS.** Pipes, flex pipes, conduits, cable trays and ducts: one extra each, no *LOOK AT THESE EXTRAS FIRST*; insulation and a tag on the extra are named, and a tag on one of two keeps that one | fabrication parts |
+| UE32 | **PASS**, complete: *By Category*, *Glass*, *By Category (linked to Eve Mat)*, and the void's line says nothing of a material. After the type's material changed, only the linked one changed | - |
+| UE50 | **Part, PASS.** On a copy of the HVAC sample with 96 families: 30.6 s, 80 read, 9 *NOT LOOKED AT* and named; `nameContains` then read one of them whole; no family left open | one of its families open before the run |

@@ -37,7 +37,7 @@ in [`tools/jobs/wall-ends-and-floor-boundary-scratch-2026-12-27.yaml`](../../too
 | ~~**UF9**~~ | **To a boundary.** Three walls of different lengths and `boundary=grid B`; then `boundary=` a wall's id; then two points; then a curved wall | Every end is on the boundary's line. **Must refuse:** a wall beside the grid - its line never meets it; the rest are done. |
 | **UF10** | **What it must leave alone.** `newLength=1200` on the wall with the door; a point 400 mm off its line; a wall shortened past a switch that hangs on it; a curtain wall; a pinned wall; one in a group; one with an edited profile; a duct | **Must refuse:** each with its own reason, and nothing changed. With `turn=true` the wall swings to the point. |
 | | *EDIT_FLOOR_BOUNDARY, new, Revit 2022 and later* (#2179) | |
-| **UF11** | **A ceiling that goes round a column.** A ceiling with two lights, and an outline with a notch between them; once with a basic ceiling type, once with a compound one. Then a floor with a hole in its sketch, `holes` left out, and once more with `holes=none` | Same id, type and height; the lights still hang on it; the area in Properties is the one it says. The hole stays, then it is filled. |
+| ~~**UF11**~~ | **A ceiling that goes round a column.** A ceiling with two lights, and an outline with a notch between them; once with a basic ceiling type, once with a compound one. Then a floor with a hole in its sketch, `holes` left out, and once more with `holes=none` | Same id, type and height; the lights still hang on it; the area in Properties is the one it says. The hole stays, then it is filled. |
 | **UF12** | **What it must leave alone.** An outline that crosses itself; one that leaves a light outside; a floor with a slope arrow, and one with a raised shape point; a roof; a pinned floor; one in a group | **Must refuse:** each with its own reason, and nothing changed. No sketch stays open in Revit. |
 | | *Revit 2020* | |
 | **UF13** | **The oldest release.** `MOVE_WALL_ENDS` with a point, with a grid and with the length that would lose the door; `CREATE_WALL` with `noJoinAt=all`; `CREATE_OPENING` with `hostId` and in an arc wall; `REPLACE_MATERIAL` with `leaveOut`; `PLACE_ROOMS` with names and numbers; the two curtain wall tools with `sameOnEach=true` on two walls. Then ask for *change the outline of this floor* | The first ones as on 2024. **Must refuse:** the last - Revit 2020 and 2021 have no sketch editing for an add-in, so the tool is not offered and nothing runs. |
@@ -133,3 +133,14 @@ promoted. A row not named here did not run.
 | ID | Result | Left |
 |---|---|---|
 | UF2 | **Part, PASS**, again: two host ids refused | an ellipse wall |
+
+### Later run on Revit 2024, 2026-12-27 and 28 (eleventh batch)
+
+Main `e45a55ae7`, scratch models and copies of Revit's own samples. Nothing is
+signed or promoted. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| UF10 | **Part, PASS.** A duct is refused, *No wall in this model has the id* | the switch hung on the wall; an edited profile |
+| UF11 | **PASS**, complete: a compound and a basic ceiling, two lights each, a notch between them: the same id, 32 to 31 m2, the lights still hosted | - |
+| UF12 | **Part, PASS.** A light left outside is refused by name, on both ceilings; a roof is refused with its reason | a slope arrow |

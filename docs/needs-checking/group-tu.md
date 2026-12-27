@@ -37,7 +37,7 @@
 | ~~**TU14**~~ | `LINK_FILES` version 4: a Revit file that shares no coordinates, linked *by shared coordinates*, then origin to origin | The first is refused and leaves nothing in Manage Links; the second links |
 | **TU15** | `EDIT_TOPOSOLID` version 4, Revit 2025: an excavation that does not touch the ground | 0 edited, and it says it cannot cut it. **Positive:** one that does - cut |
 | **TU16** | `OFFSET_LINE_CHAIN` version 2 and `SHOW_ANALYSIS_HEATMAP` version 2: an offset Revit refuses; a 3D view whose template holds the display style | No stray line is left; the heat map says why nothing shows and where to set it. **Positive:** one good run of each |
-| **TU17** | A file already in the folder ([row 5b-2420](../fragment-issues/row-5b-2420.md)). `UPGRADE_FAMILY_FILES` version 3 (Publish): two family files, and a destination that already holds another file named as the first; then the same with `overwrite=false`. `EXPORT_FAMILIES` version 4 (Publish): one family into a folder, the same again, then with `overwrite=false` | Both replace the file and say *REPLACED 1 file(s) that already stood in the folder*, with its path; the other family is upgraded and not named there. **Must refuse**, with `overwrite=false`: the file is left as it was, no new numbered backup beside it, and named with what to do; the other family is still upgraded |
+| ~~**TU17**~~ | A file already in the folder ([row 5b-2420](../fragment-issues/row-5b-2420.md)). `UPGRADE_FAMILY_FILES` version 3 (Publish): two family files, and a destination that already holds another file named as the first; then the same with `overwrite=false`. `EXPORT_FAMILIES` version 4 (Publish): one family into a folder, the same again, then with `overwrite=false` | Both replace the file and say *REPLACED 1 file(s) that already stood in the folder*, with its path; the other family is upgraded and not named there. **Must refuse**, with `overwrite=false`: the file is left as it was, no new numbered backup beside it, and named with what to do; the other family is still upgraded |
 
 ### Run on Revit 2024, 2026-12-27
 
@@ -99,3 +99,12 @@ nothing is signed or promoted. A row not named here did not run.
 | TU4 | **Part, PASS.** A linked, not open project is never the source: 5 tools refused, naming the open ones; from a second project, like names were left as they were | like names of two open projects (a third such project is needed), project parameters (a shared parameter file) |
 | TU12 | **Part, PASS**, the second half: PVC rules copied; *Segments, Elbows* only; an unknown source refused; a pipe type as the source for a duct refused by its kind | a fitting the target refuses |
 | TU16 | **FAIL**, the heat map: `SHOW_ANALYSIS_HEATMAP` after `READ_ELEMENT_PARAMETERS` was rolled back with a cast error; no card hands it a table of numbers, so a modeller can never run it. Another session takes it up | the heat map, on the repair |
+
+### Later run on Revit 2024, 2026-12-27 and 28 (eleventh batch)
+
+Main `e45a55ae7`, scratch models and copies of Revit's own samples. Nothing is
+signed or promoted. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| TU17 | **PASS**, complete: one file already there and one not. With `overwrite=false`, 1 upgraded and 1 left out by name; with true, *REPLACED 2*, named | - |

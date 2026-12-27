@@ -131,3 +131,12 @@ promoted. A row not named here did not run.
 |---|---|---|
 | UH22 | **PASS**, by a parameter link: an End Angle driven by *Swing* refused by name, and the other end takes 30. Seen beside it: the reply says the ends are the same in every type while the angle follows a type parameter ([row 5b-2547](../fragment-issues/row-5b-2547.md)) | - |
 | UH25 | **PASS** | - |
+
+### Later run on Revit 2024, 2026-12-27 and 28 (eleventh batch)
+
+Main `e45a55ae7`, scratch models and copies of Revit's own samples. Nothing is
+signed or promoted. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| UH18 | **FAIL**, the last half: one formula alone, `LD = LA / 4` with `LE = LD + 1 mm`, gave LD 50 and LE read 11, the old value. To be repaired on `session/FIX8-20261228` | the single formula, on the repair |

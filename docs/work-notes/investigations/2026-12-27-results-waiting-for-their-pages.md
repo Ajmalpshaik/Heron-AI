@@ -62,6 +62,19 @@ Main `da5dcaaa2`.
 | UN, `DUPLICATE_VIEWS` | **PASS**: `elements=selected` made 1 copy | - (row 5b-2465 may become FIXED) |
 | UN, heat map | **Part, PASS.** Fine pipes: 6 painted, red in the picture; equal values say *all one colour*; Undo is said and *clear* works after it; a dry run of *clear* is refused (UN6); a template made from a clean view did not hold the style, and colours and legend show. The legend prints 4000.199995 | UN7: not caused |
 
+## Group UR, eleventh batch
+
+Main `e45a55ae7`, copies of Revit's own HVAC and plumbing samples.
+
+| ID | Result | Left |
+|---|---|---|
+| UR1 | **PASS**, complete: in a plan without ducts, two types read *remaining 0* and 1053 ducts not shown | - |
+| UR2 | **Part, PASS.** With HVAC Zones turned off the zone is not counted, and said | areas (the model had none) |
+| UR10 | **PASS**, complete: a sheet with its title block copied and kept, and the reply says `any` was not used; a source without a title block refused; one used and one free: one made, the other in `notCreated` | - |
+| UR11 | **PASS**, complete: pipes and a duct with a pipe type: 2 insulated, the duct left, types named; the other way round too; a duct alone refused | - |
+| UR16 | **Part, PASS.** 126 valves in one call in 2.5 s; with `includeLinks=true`, 80 more blocked by the link, no linked ceiling over a valve | a host model with linked ceilings over valves |
+| UR18 | **Part, PASS.** Tags in a dependent view and then none in its parent; spaces tagged on their own level; walls and ducts of two levels with what the view does not show named; a cropped plan that hides them all refused | walls or doors among other ducts; members of assemblies, beam systems and reinforcement |
+
 ## Runs with no check row of their own
 
 All Revit 2024, 2026-12-27. The commit is not named for every one of these.
@@ -90,6 +103,9 @@ All Revit 2024, 2026-12-27. The commit is not named for every one of these.
   session whose repair is pull request #2402.
 - `LOAD_FAMILY` of an adaptive family was refused, with a guess that it comes from a newer Revit
   (`da5dcaaa2`).
+- `CREATE_FLOOR` given a point of two numbers (`e45a55ae7`): the problem is said and nothing is
+  made, but the outcome reads NOTHING CHANGED; to be repaired on `session/FIX8-20261228`
+  ([issue #2325](https://github.com/Ajmalpshaik/Heron-AI/issues/2325)).
 - `PLACE_FABRIC_SHEET` v1: no type and a duct refused, a sheet placed on a slab. **FAIL:** a point far
   outside the slab read KEPT with 3 modified - passed to another session, which holds the repair.
 
