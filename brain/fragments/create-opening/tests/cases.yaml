@@ -89,8 +89,28 @@ negative:
       invalid, no opening in the wall (SELECT_OPENINGS counts the same before
       and after)
 
-  - given: a CURVED wall as host, wallOpening "1200 x 800 at 900"
-    expect: refused - a curved wall, not checked, refused rather than tried - nothing cut
+  # VERSION 7 (2026-12-27, issue #2171). Version 6 refused this wall unchecked.
+  - given: >
+      VERSION 7 - a wall along an arc of radius 5000 mm as host, wallOpening
+      "1200 x 800 at 900 along 3000"
+    expect: >
+      the opening cut, read back 1200 mm wide round the curve, its centre 3000 mm
+      from the wall's start - OR Revit's own refusal in words and nothing kept.
+      Either answers #2171; write down which. NOT RUN
+
+  - given: VERSION 7 - the same wall, wallOpening "16000 x 800 at 900"
+    expect: refused - it runs off the wall's end, or half way round it or more - nothing cut. NOT RUN
+
+  # VERSION 7 (2026-12-27, issue #2193).
+  - given: >
+      VERSION 7 - nothing selected, hostId set to a straight wall's id, wallOpening
+      "1200 x 800 at 900", run twice at two places along the wall
+    expect: both cut, with no selection made between them. NOT RUN
+
+  - given: >
+      VERSION 7 - hostId "12, 13"; hostId "wall"; an id no element has; a wall TYPE's
+      id; and host=selected on one wall with hostId of another
+    expect: each refused in its own words, naming what was typed, and nothing cut. NOT RUN
 
   - given: a curtain wall as host, wallOpening "1200 x 800 at 900"
     expect: refused by name - a curtain wall - nothing cut
