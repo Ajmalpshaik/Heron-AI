@@ -206,6 +206,58 @@ namespace Heron.Revit.Addin
                 Json.Str("claim", "no"));
         }
 
+        // ---- what Select and Zoom answer (row 5b-2401), said here so a test
+        // runs the sentences without Revit. RevitShowElements counts.
+
+        /// <summary>Said when the elements were selected, and zoomed to if asked.</summary>
+        internal static string ShownWords(bool zoom, int selected, string title, int gone, int types, int leftOut)
+        {
+            return (zoom ? "Selected and zoomed to " : "Selected ") + selected + " element(s) in \"" + title + "\"."
+                 + (gone > 0 ? " " + gone + " are no longer in the model." : "")
+                 + (types > 0 ? " " + types + " were types, with nothing to draw." : "")
+                 + LeftOutWords(leftOut) + " Nothing in the model changed.";
+        }
+
+        /// <summary>
+        /// Said when Revit would not zoom. "Seems", because Revit's question has
+        /// no id Heron could know it by, and its words follow Revit's language.
+        /// A view among them is opened, never zoomed to.
+        /// </summary>
+        internal static string NotZoomedWords(int selected, int views, int leftOut)
+        {
+            var it = selected == 1;
+            return "Selected " + selected + " element(s), not zoomed: "
+                 + (views >= selected
+                    ? "a view cannot be zoomed to. Open it from the Project Browser."
+                    : "no open view seems to show " + (it ? "it" : "them") + ". Open a view of "
+                      + (it ? "its" : "their") + " level, then press Zoom again."
+                      + (views > 0 ? " A view among them is opened from the Project Browser." : ""))
+                 + LeftOutWords(leftOut) + " Nothing in the model changed.";
+        }
+
+        /// <summary>
+        /// Said when nothing could be selected. "Deleted or undone since" only
+        /// when that is true of all of them.
+        /// </summary>
+        internal static string NothingWords(int asked, string title, int gone, int types, int leftOut)
+        {
+            if (types <= 0 && leftOut <= 0)
+            {
+                return "None of the " + asked + " element(s) of this change is in \"" + title
+                     + "\" now - deleted or undone since. Nothing was selected.";
+            }
+            return "Nothing in this change can be selected."
+                 + (gone > 0 ? " " + gone + " are no longer in the model." : "")
+                 + (types > 0 ? " " + types + " were types, with nothing to draw." : "")
+                 + LeftOutWords(leftOut) + " Nothing was selected.";
+        }
+
+        private static string LeftOutWords(int leftOut)
+        {
+            return leftOut <= 0 ? "" : " " + leftOut + " cannot be picked by hand and "
+                 + (leftOut == 1 ? "was" : "were") + " left out.";
+        }
+
         /// <summary>
         /// The request Undo sends for `row` - the add-in's pane-only
         /// `undo_from_pane` (row 5b-1741), FOR THE CHANGE THE BUTTON SITS

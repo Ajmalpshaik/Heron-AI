@@ -260,7 +260,9 @@ CORRECT_REFUSALS = {
     "nothing_to_isolate":
         "nothing was named to isolate",
     "nothing_to_show":
-        "none of the change's elements is in the model any more",
+        "none of the change's elements is in the model any more, or none can be picked by hand",
+    "not_in_open_view":
+        "no open view seemed to show them, and Heron opens no view by itself",
     # THE MODELLER'S OWN WORD, or a limit Heron keeps for him.
     "no_preview":
         "there was nothing waiting to be approved",

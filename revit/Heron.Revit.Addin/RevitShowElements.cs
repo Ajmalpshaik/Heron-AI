@@ -24,7 +24,7 @@ namespace Heron.Revit.Addin
     /// TOLERANT OF WHAT IS GONE. A change listed in the pane may be minutes
     /// old; elements deleted or undone since are skipped and counted, never a
     /// reason to select nothing. Types are skipped too - there is nothing to
-    /// draw. Only when NONE remain is it refused.
+    /// draw. Only when NONE remain is it refused, in words that say which.
     ///
     /// ONLY THE MODEL THE CHANGE WAS MADE IN, BY ITS FILE (row 5b-2397). The
     /// title alone was compared, so with two open files of one name the elements
@@ -32,6 +32,18 @@ namespace Heron.Revit.Addin
     /// RevitPinnedModel's, the words HeronPicture's. A record from before it says
     /// no file: then the title decides, and two open models of that title are
     /// refused. One that names no model selects nothing.
+    ///
+    /// ONLY WHAT A MODELLER COULD PICK BY HAND (row 5b-2401). Revit counts
+    /// things beside a change that nobody can click: one new wall came with an
+    /// element of no category, so Properties said "Multiple Categories Selected"
+    /// and never showed the wall. CannotBePicked leaves those out and the answer
+    /// counts them. Hidden in this view is no reason: it can be shown again.
+    ///
+    /// A ZOOM NO OPEN VIEW CAN SHOW IS SAID IN THE PANE'S WORDS (row 5b-2401).
+    /// Revit asks whether to search the closed views and the dialog watch still
+    /// answers Cancel: Heron opens no view here. The refusal is written here, so
+    /// HeronDialogNote.Attach leaves its message alone and only adds what Revit
+    /// asked. A dialog Heron could not close keeps the general words.
     /// </summary>
     internal static class RevitShowElements
     {
@@ -82,26 +94,64 @@ namespace Heron.Revit.Addin
             }
             var gone = wanted.Count - found.Count - types;
 
+            // After `gone` is counted: what is left out is in the model.
+            var leftOut = found.RemoveAll(id => CannotBePicked(doc.GetElement(id), doc.IsFamilyDocument));
+
             if (found.Count == 0)
-            {
                 return Json.Error("nothing_to_show",
-                    "None of the " + wanted.Count + " element(s) of this change is in \"" + doc.Title
-                    + "\" now - deleted or undone since. Nothing was selected.");
-            }
+                    HeronActivity.NothingWords(wanted.Count, doc.Title, gone, types, leftOut));
 
             front.Selection.SetElementIds(found);
-            if (zoom) front.ShowElements(found);
+            if (zoom)
+            {
+                front.ShowElements(found);
+                if (NoViewShowsThem())
+                    return Json.Error("not_in_open_view", HeronActivity.NotZoomedWords(found.Count,
+                        found.FindAll(id => doc.GetElement(id) is View).Count, leftOut));
+            }
 
-            var said = (zoom ? "Selected and zoomed to " : "Selected ") + found.Count + " element(s) in \""
-                     + doc.Title + "\"."
-                     + (gone > 0 ? " " + gone + " are no longer in the model." : "")
-                     + (types > 0 ? " " + types + " were types, with nothing to draw." : "")
-                     + " Nothing in the model changed.";
             return Json.Ok(
                 Json.Num("selected", found.Count),
                 Json.Num("gone", Math.Max(0, gone)),
+                Json.Num("leftOut", leftOut),
                 Json.Str("document", doc.Title),
-                Json.Str("said", said));
+                Json.Str("said", HeronActivity.ShownWords(zoom, found.Count, doc.Title, gone, types, leftOut)));
+        }
+
+        /// <summary>
+        /// Is this something no modeller can pick, in a view or in the Project
+        /// Browser? Only what is certain: an element with NO CATEGORY, and a
+        /// view template. All else stays, a view and an element hidden here too.
+        ///
+        /// NOT IN THE FAMILY EDITOR FOR WHAT IS DRAWN THERE. A form, a line and
+        /// a label there can read no category and are picked by hand every day -
+        /// measured, and MOVE_ELEMENTS keeps the same rule (rows 5b-2046 and
+        /// 5b-2311). Model text and a flip control are kept with them.
+        ///
+        /// NOT Revit's SelectableInViewFilter: its own notes say it is not
+        /// reliable for an element the view does not show, which is most of what
+        /// is asked for here.
+        /// </summary>
+        private static bool CannotBePicked(Element element, bool inFamily)
+        {
+            if (element == null) return true;
+            var view = element as View;
+            if (view != null) return view.IsTemplate;
+            if (element.Category != null) return false;
+            return !(inFamily && (element is GenericForm || element is CurveElement || element is TextElement
+                                  || element is ModelText || element is Control));
+        }
+
+        /// <summary>
+        /// Did Revit ask something instead of zooming, and take Heron's Cancel?
+        /// False while a dialog is still open: that one is not put in small words.
+        /// </summary>
+        private static bool NoViewShowsThem()
+        {
+            if (!HeronDialogWatch.Refused) return false;
+            foreach (var met in HeronDialogWatch.Armed.Dialogs)
+                if (met.Answer == 0) return false;
+            return true;
         }
     }
 }

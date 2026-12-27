@@ -9,10 +9,16 @@ semantic-identity: "what sizes a family's lookup tables actually hold - the fami
 kind: action
 domain: revit.families
 capability: REPORT_FAMILY_TABLES_IN_PROJECT
-version: 3
+version: 4
 source: OFFICIAL
 risk: READ
 
+# VERSION 4 (2026-12-27) - IT STOPS ITSELF IN TIME. Asked in a project with no
+# name, it opened every loaded family and Heron's own stop came first: nothing
+# at all was given. It now opens no further family once `timeLimitSeconds` has
+# passed - 30 left out - gives what it read, and says how many were not looked
+# at, their names, and how to go on. FRAGMENT-ISSUES row 5b-2400, issue #2313.
+#
 # VERSION 3 (2026-12-26) - A READ THAT FAILED IS SAID, AND A FAILED CLOSE IS
 # NOT 'ALREADY OPEN'. A table that would not open printed '(-1 rows)', a
 # family whose tables would not read was said to have none, and one that would
@@ -65,8 +71,8 @@ contract:
     - name: app
       type: Application
     # Narrows to families whose NAME contains this. Empty reads every loaded
-    # family, which on a real project is a long job. Left out it is empty. Not
-    # read with a family in front.
+    # family, until the time limit: a real project needs several calls. Left
+    # out it is empty. Not read with a family in front.
     # HISTORY. Version 2: optional - left out it binds "none", read as empty -
     # and not read with a family in front.
     - name: nameContains
@@ -102,6 +108,15 @@ contract:
       source: request
       optional: true
       absent: none
+    # Seconds after which no further family is opened. Left out, 30; 5 to
+    # 3600. Above about 35 only where revit.operationTimeoutSeconds in
+    # heron.config was made longer than 60, or Heron's own stop comes first
+    # and nothing is given. Not read with a family in front.
+    - name: timeLimitSeconds
+      type: int
+      source: request
+      optional: true
+      absent: 30
   provides:
     - name: familiesRead
       role: result
@@ -183,15 +198,28 @@ contract:
       # which was open before this ran.
       role: accounting
       type: IList<string>
+    - name: familiesNotLookedAt
+      # VERSION 4. How many of the families asked for the time ran out before.
+      # 0 when every one was looked at. Nothing is known about these: they are
+      # not in `noTable`.
+      role: accounting
+      type: int
+    - name: notLookedAt
+      # VERSION 4. When it stopped early: that it did, how to go on, and the
+      # name of every family not looked at, in one line. Else empty.
+      role: accounting
+      type: string
     - name: findings
       type: IList<string>
 
 proof-held: >
   the proof below is version 2's and is kept as the record. Version 3 moved the
   C#: tables that would not be read and a family that would not close are said.
-  It is DRAFT until version 2's cases are run again in Revit on version 3 - with
-  a family open before the run, to show it is still left open - FRAGMENT-ISSUES
-  row 5b-2340, issue #2122 (D-30).
+  Version 4 moved it again: it stops itself in time. It is DRAFT until version
+  2's cases are run again in Revit on version 4 - with a family open before the
+  run, to show it is still left open, and once with no name in a project of many
+  families, to show it stops, says so and leaves none open - FRAGMENT-ISSUES
+  rows 5b-2340 and 5b-2400, issues #2122 and #2313 (D-30).
 
 proof:
   date: '2026-11-02'

@@ -1252,7 +1252,7 @@ Other ways to ask: *"where does this family get its material"* · *"list the fam
 
 ### Report family tables in project
 
-**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 2's and is kept as the record. Version 3 moved the C#: tables that would not be read and a family that would not close are said. It is DRAFT until version 2's cases are run again in Revit on version 3 - with a family open before the run, to show it is still left open - FRAGMENT-ISSUES row 5b-2340, issue #2122 (D-30).
+**DRAFT - runs in a chat as a proved tool does, and its answer says so (D-249).** Check the result: it has not been proved on a real model yet. Held on purpose: the proof below is version 2's and is kept as the record. Version 3 moved the C#: tables that would not be read and a family that would not close are said. Version 4 moved it again: it stops itself in time. It is DRAFT until version 2's cases are run again in Revit on version 4 - with a family open before the run, to show it is still left open, and once with no name in a project of many families, to show it stops, says so and leaves none open - FRAGMENT-ISSUES rows 5b-2340 and 5b-2400, issues #2122 and #2313 (D-30).
 
 **What it does:** what sizes a family's lookup tables actually hold - the family in front read row by row, or every loaded family from the project without opening any by hand.
 
@@ -1262,7 +1262,7 @@ Opens each loaded family from the PROJECT, reads its lookup tables, writes them 
 |---|---|
 | **Kind** | Answers a question (`READ`) |
 | **Reached by** | asking in a Claude chat |
-| **You say** | **name contains** - text; optional, left out means *none*<br>**export folder** - text; optional, left out means *none*<br>**table name** - text; optional, left out means *none*<br>**export to** - text; optional, left out means *none* |
+| **You say** | **name contains** - text; optional, left out means *none*<br>**export folder** - text; optional, left out means *none*<br>**table name** - text; optional, left out means *none*<br>**export to** - text; optional, left out means *none*<br>**time limit seconds** - a whole number - digits only - 250, not 250mm; optional, left out means *30* |
 | **You get** | families read, tables found, summary, no table, table names, column headers, rows, row count, column count, findings |
 | **Built for Revit** | 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027 |
 | **Proved on Revit** | none |
