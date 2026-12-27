@@ -172,7 +172,7 @@ else
 
     if (withoutSystem > 0)
         findings.Add("A duct or pipe on no system is usually one that is not actually connected. "
-            + "FIND_SYSTEM_ISLANDS and TRACE_CONNECTIVITY are what diagnose that; it is counted here, "
+            + "TRACE_CONNECTIVITY is what diagnoses that; it is counted here, "
             + "not explained here");
 
     if (leaked > 0)
