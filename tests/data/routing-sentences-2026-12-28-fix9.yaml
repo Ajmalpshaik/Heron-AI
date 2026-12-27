@@ -3,10 +3,12 @@
 # picking walls by their type, and the small wrong answers of this round.
 #
 # Read by tools/score-routing.py --sentences. Never reworded to buy back a rank.
-# Two wanted tools were named wrongly when it was written and are put right, no
-# sentence with them: walls of one type are SELECT_BY_PARAMETER_VALUE's (its card
-# declares it), and area boundary lines CREATE_ROOM_SEPARATION_LINES' (the routing
-# table of CREATE_AREA_PLAN). Main was scored again with both.
+# THREE WANTED TOOLS WERE NAMED WRONGLY AND ARE PUT RIGHT; NO SENTENCE MOVED. The two
+# "select all walls of type" sentences want SELECT_BY_PARAMETER_VALUE, whose card
+# declares one like them: put right before any word of a card was changed. The area
+# boundary sentence wants CREATE_ROOM_SEPARATION_LINES, by the routing table of
+# CREATE_AREA_PLAN: put right AFTER the branch had been scored, and the branch gives
+# that answer. So the count is 31 to 35 as frozen, and 31 to 36 with it.
 groups:
   - group: schedule filters
     sentences:
