@@ -68,6 +68,7 @@ namespace HeronFlows.Stand
     public enum BuiltInCategory { OST_PipeFitting }
     public enum StorageType { Double, Integer }
     public enum ConnectorType { End }
+    public enum ConnectorProfileType { Round, Rectangular, Oval }
     public enum Domain { DomainPiping }
 
     public class ElementId
@@ -98,6 +99,7 @@ namespace HeronFlows.Stand
         public ElementId Id;
         public Document Document;
         public Category Category;
+        public ElementId GetTypeId() { return new ElementId(-1); }
         public bool IsValidObject { get { return true; } }
         public Dictionary<BuiltInParameter, Parameter> Has = new Dictionary<BuiltInParameter, Parameter>();
         public Parameter get_Parameter(BuiltInParameter which) { Parameter one; return Has.TryGetValue(which, out one) ? one : null; }
@@ -117,6 +119,7 @@ namespace HeronFlows.Stand
     public class FamilyInstance : Element { public MEPModel MEPModel = new MEPModel(); }
     public class MEPSystem : Element { }
     public class Duct : MEPCurve { }
+    public class DuctType : Element { public ConnectorProfileType Shape; }
     public class DuctLining : Element { public double Thickness; }
     public class InsulationLiningBase { public static ICollection<ElementId> GetLiningIds(Document doc, ElementId id) { return new List<ElementId>(); } }
     public class Document

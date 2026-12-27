@@ -46,7 +46,25 @@ positive:
       for some sizes gives none, and that Undo brings it back. With nothing
       sized it is not there
 
+  - given: >
+      VERSION 4 (row 5b-2522) - NOT RUN in Revit. An oval duct 350x150 carrying
+      330.4 L/s, target 5 m/s, width held, sizes every 50; then the same air in an
+      oval 300x200 with the height held
+    expect: >
+      350x250 at 4.5 m/s and 400x200 at 4.6 m/s, each row saying "oval", where
+      version 3 wrote 350x200 and 350x200 - 5.4 m/s in a real oval, over the 5
+      asked for. MEASURE_MEP_VELOCITY gives the same two speeds
+
 negative:
+  - given: >
+      VERSION 4 (row 5b-2522) - NOT RUN in Revit. The same air in an oval 250x150
+      with the width held; and a duct 350x150 of a RECTANGULAR type
+    expect: >
+      the oval REFUSED by its id - it needs 318 mm high, more than the side held -
+      and still 250x150; the rectangle 350x200 with version 3's words. Whether
+      Revit would take an oval higher than it is wide is not known: try one by
+      hand and write down what it does
+
   - given: >
       VERSION 3 (row 5b-2521) - the third NOT RUN; a duct with no lining gave
       version 2's size and words on Revit 2024 (US4). The same two ducts with no

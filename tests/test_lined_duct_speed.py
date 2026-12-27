@@ -22,6 +22,13 @@ is 20.950. So a lined duct far too fast was never in `overLimit`, and all 77 of
 them came back in `disagrees` with no word of why. AUTO_SIZE_MEP picked a size
 the same way, so on a lined duct it picked one too small.
 
+AND AN OVAL IS SIZED ON ITS OWN AREA (row 5b-2522). AUTO_SIZE_MEP divided the area
+the air needs by the held side, as for a rectangle, so an oval came out a size too
+small and its speed too low. Section 5 holds the size, the speed on the oval's own
+area (the same line of C# as MEASURE_MEP_VELOCITY's), and what is refused: one that
+would have to stand on end, one past the list, one whose shape cannot be read. What
+Revit lets an oval be is NOT known here: NEEDS REAL REVIT.
+
 THE TWO DUCTS MEASURED ARE CASES HERE. Both agree with Revit to a thousandth
 with a lining of 25 mm on every side. With a whole inch neither does, which is
 why the thickness is read as a number and never off the text of "Free Size".
@@ -101,7 +108,12 @@ namespace HeronLined.Stand
     }
     public class Duct : Element { }
     public class FlexDuct : Element { }
-    public class DuctType : Element { public ConnectorProfileType Shape; }
+    public class DuctType : Element
+    {
+        public ConnectorProfileType Is;
+        public bool Unreadable;
+        public ConnectorProfileType Shape { get { if (Unreadable) throw new InvalidOperationException("no shape"); return Is; } }
+    }
     public class InsulationLiningBase : Element
     {
         public ElementId Host;
@@ -185,7 +197,8 @@ namespace HeronLined
                         duct.Id = new ElementId(item.GetProperty("id").GetInt64());
                         duct.Document = doc;
                         var type = new DuctType { Id = new ElementId(duct.Id.Value + 10000),
-                            Shape = item.GetProperty("oval").GetBoolean() ? ConnectorProfileType.Oval : ConnectorProfileType.Rectangular };
+                            Is = item.GetProperty("oval").GetBoolean() ? ConnectorProfileType.Oval : ConnectorProfileType.Rectangular,
+                            Unreadable = item.GetProperty("noShape").GetBoolean() };
                         duct.Type = type.Id;
                         doc.Model[type.Id.Value] = type;
                         doc.Model[duct.Id.Value] = duct;
@@ -223,13 +236,13 @@ LINING = 25.0 / FT                     # the lining the measured numbers are of
 
 
 def duct(number, flow=CFM700, d=None, w=None, h=None, oval=False, revit=None, said=None, there=None,
-         unreadable=False, flex=False):
+         unreadable=False, flex=False, no_shape=False):
     """`said` is the duct's own Lining Thickness; `there` is a lining element on it."""
     def feet(mm):
         return None if mm is None else mm / FT
     return {"id": number, "flow": flow, "d": feet(d), "w": feet(w), "h": feet(h), "oval": oval,
             "revit": None if revit is None else revit / 0.3048, "liningSaid": said, "liningThere": there,
-            "unreadable": unreadable, "flex": flex}
+            "unreadable": unreadable, "flex": flex, "noShape": no_shape}
 
 
 def case(card, ducts, limit, hold=True, listing_fails=False):
@@ -261,6 +274,15 @@ CASES = {
     "size, lined, height held": case("size", [duct(1, w=300, h=300, there=LINING)], 5.0, hold=False),
     "size, all lining": case("size", [duct(1, w=50, h=300, said=LINING), duct(2, w=300, h=300, said=0.0)], 5.0),
     "size, past the list": case("size", [duct(1, w=200, h=300, said=LINING), duct(2, flow=CFM700 * 2, d=300, said=LINING)], 5.0),
+    "size, oval": case("size", [duct(1, w=350, h=150, oval=True, said=0.0), duct(2, w=400, h=150, oval=True, said=LINING),
+                                duct(3, w=350, h=150, said=0.0)], 5.0),
+    "size, oval, height held": case("size", [duct(1, w=300, h=200, oval=True), duct(2, flow=CFM700 / 3, w=400, h=300, oval=True)],
+                                    5.0, hold=False),
+    "size, oval on end": case("size", [duct(1, w=250, h=400, oval=True)], 5.0),
+    "size, oval, nothing fits": case("size", [duct(1, w=250, h=150, oval=True), duct(2, w=325, h=150, flow=CFM700 * 1.2, oval=True),
+                                              duct(3, w=40, h=20, oval=True, said=LINING), duct(4, w=350, h=150, oval=True)], 5.0),
+    "size, oval past the list": case("size", [duct(1, w=300, h=150, oval=True)], 5.0, hold=False),
+    "size, shape not readable": case("size", [duct(1, w=350, h=150, no_shape=True), duct(2, w=350, h=150, said=0.0)], 5.0),
     "size, lining not readable": case("size", [duct(1, w=355.6, h=100, there=LINING, unreadable=True)], 5.0),
 }
 
@@ -405,6 +427,41 @@ def main():
     got = said["size, lining not readable"]
     check(got["sized"] == 0 and got["H"][0] == 100 and "could not be read" in " ".join(got["refused"]),
           "a lining that cannot be read: not sized, and said - %r" % got["refused"])
+
+    print("5. An oval, on its own area (row 5b-2522)")
+    got = said["size, oval"]
+    # 66,073 mm2 of air. In a rectangle 350 wide that is 188.8 high and 200 does; in an oval it is
+    # 217.9, so 200 is 5.4 m/s, over the 5 asked for.
+    check(got["H"] == [250, 300, 200] and got["W"] == [350, 400, 350] and got["sized"] == 3,
+          "350 wide takes 250 high, lined 25 mm and 400 wide takes 300, and the rectangle keeps 200 - got %s" % got["H"])
+    words = got["findings"]
+    check(words[1] == "1: 350x150 -> 350x250 mm oval, 330.4 L/s at 4.5 m/s, aspect 1.4:1"
+          and "400x150 -> 400x300 mm oval" in words[2] and "free size 350x250" in words[2] and "at 4.5 m/s" in words[2]
+          and words[3] == "3: 350x150 -> 350x200 mm, 330.4 L/s at 4.7 m/s, aspect 1.8:1",
+          "each says oval and the speed on an oval's area, and a rectangle's words are as they were - got %s" % words[1:4])
+    got = said["size, oval, height held"]
+    check(got["W"] == [400, 300] and got["H"] == [200, 300] and got["refused"] == [],
+          "with the height held: 400 wide, and never narrower than it is high - got %s" % got["W"])
+    got = said["size, oval on end"]
+    check(got["W"] == [250] and got["H"] == [350] and got["refused"] == [],
+          "one that already stands on end stays so - got %s x %s" % (got["W"], got["H"]))
+    got = said["size, oval, nothing fits"]
+    refused = got["refused"]
+    check(got["H"][:3] == [150, 150, 20] and got["H"][3] == 250 and got["sized"] == 1 and len(refused) == 3,
+          "where none fits nothing is written, and the next duct is sized - got %s, %r" % (got["H"], refused))
+    check(len(refused) == 3 and refused[0].startswith("1: ") and "318 mm high" in refused[0] and "250" in refused[0]
+          and refused[1].startswith("2: ") and "no size in the list" in refused[1]
+          and refused[2].startswith("3: ") and "lining" in refused[2],
+          "each is refused by its id with why - %r" % refused)
+    got = said["size, oval past the list"]
+    check(got["sized"] == 0 and got["W"] == [300] and len(got["refused"]) == 1 and "past the largest size given" in got["refused"][0]
+          and "473 mm wide" in got["refused"][0], "past the list is refused with the size it needs - %r" % got["refused"])
+    got = said["size, shape not readable"]
+    check(got["sized"] == 1 and got["H"] == [150, 200] and len(got["refused"]) == 1 and "shape could not be read" in got["refused"][0],
+          "a type that will not say its shape: refused, never taken for a rectangle - %r" % got["refused"])
+    area = "(longSide - shortSide) * shortSide + Math.PI * shortSide * shortSide / 4.0"
+    check(all(area in io.open(path, encoding="utf-8").read() for path in (VELOCITY, SIZING)),
+          "the oval's area is the same line in both cards")
 
     print()
     if RUNNER.FAILURES:

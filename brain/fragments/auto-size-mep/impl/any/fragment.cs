@@ -16,6 +16,16 @@
 // off, so every size and every word is version 2's. How the lining is found is
 // MEASURE_MEP_VELOCITY's rule, in the same words.
 //
+// VERSION 4 (2026-12-28, FRAGMENT-ISSUES row 5b-2522) - AN OVAL IS SIZED ON AN
+// OVAL'S AREA. It has less than the rectangle round it, and version 3 divided
+// the area the air needs by the held side whatever the shape, so an oval came
+// out a size too small and its speed read too low. The duct type says the shape;
+// one that will not say it is refused by name. AN OVAL KEEPS THE WAY IT LIES:
+// its free side stays on the same side of the held one, so a wide oval is never
+// written higher than it is wide. Where the held side is the longer and no size
+// up to it is enough, that duct is refused and nothing is written on it. What
+// Revit itself allows there is NOT KNOWN. Round and rectangular are untouched.
+//
 // ===========================================================================
 // THE UNIT ASSUMPTION IS PRINTED BEFORE ANYTHING IS WRITTEN.
 // ===========================================================================
@@ -50,7 +60,8 @@
 // belongs to TRACE_CONNECTIVITY.
 //
 // SHAPE IS READ, NEVER GUESSED. Setting a diameter on a rectangular duct is
-// refused by Revit. Which parameters the duct actually has is what decides.
+// refused by Revit. Which parameters the duct actually has is what decides, and
+// its type says whether it is an oval (version 4).
 
 var sized = 0;
 var findings = new List<string>();
@@ -105,6 +116,17 @@ Func<Element, double> liningOf = one =>
     return thick;
 };
 var linedSized = 0;
+
+// VERSION 4: the free side an oval needs, from the area and the side held. Both
+// halves are one oval's area turned round: the first where the free side comes
+// out the longer, the second where it comes out the shorter. They meet at a round.
+Func<double, double, double> ovalSide = (areaMm, held) =>
+{
+    var corners = 1.0 - Math.PI / 4.0;
+    return areaMm >= Math.PI * held * held / 4.0
+        ? areaMm / held + corners * held
+        : (held - Math.Sqrt(held * held - 4.0 * corners * areaMm)) / (2.0 * corners);
+};
 
 if (targetVelocity <= 0)
 {
@@ -189,7 +211,22 @@ else
         var width = element.get_Parameter(BuiltInParameter.RBS_CURVE_WIDTH_PARAM);
         var height = element.get_Parameter(BuiltInParameter.RBS_CURVE_HEIGHT_PARAM);
 
-        var isRound = diameter != null && diameter.HasValue && (width == null || !width.HasValue);
+        // VERSION 4: is it an oval? The duct type says so outright - a flex duct's
+        // is not a duct type, and is none.
+        var isOval = false;
+        try
+        {
+            var ductType = element.Document.GetElement(element.GetTypeId()) as DuctType;
+            isOval = ductType != null && ductType.Shape == ConnectorProfileType.Oval;
+        }
+        catch (Exception)
+        {
+            refused.Add(string.Format("{0}: its type's shape could not be read, so whether it is an oval is not known - "
+                + "NOT sized", element.Id));
+            continue;
+        }
+
+        var isRound = !isOval && diameter != null && diameter.HasValue && (width == null || !width.HasValue);
 
         // The lining, off both sides of the size and back on both (version 3).
         var lining = start.lining;
@@ -252,7 +289,36 @@ else
                     continue;
                 }
 
-                if (holdWidth)
+                var ovalPick = 0.0;
+                if (isOval)
+                {
+                    var held = holdWidth ? wasW : wasH;
+                    var heldSaid = holdWidth ? "wide" : "high";
+                    var freeSaid = holdWidth ? "high" : "wide";
+                    var neededMm = ovalSide(neededAreaMm, Math.Max(held - bothSides, 1.0)) + bothSides;
+                    var heldIsLong = wasW >= wasH ? holdWidth : !holdWidth;
+
+                    // The held side the shorter: never written shorter than that.
+                    ovalPick = nextSizeUp(rect, heldIsLong ? neededMm : Math.Max(neededMm, held));
+                    if (heldIsLong && (neededMm > held + 0.5 || ovalPick > held + 0.5))
+                    {
+                        refused.Add(string.Format("{0}: an oval {1:0} mm {2} needs {3:0} mm {4}{5}, {6} - NOT sized. Hold "
+                            + "the other side, or make it more than {1:0} {2} first", element.Id, held, heldSaid, neededMm,
+                            freeSaid, ofLining, neededMm > held + 0.5
+                                ? "more than the side held, so it would stand the other way up"
+                                : "and there is no size in the list from that up to the side held"));
+                        continue;
+                    }
+                    if (ovalPick < 0)
+                    {
+                        refused.Add(string.Format("{0}: an oval {1:0} mm {2} needs {3:0} mm {4}{5}, past the "
+                            + "largest size given", element.Id, held, heldSaid, neededMm, freeSaid, ofLining));
+                        continue;
+                    }
+                    if (holdWidth) height.Set(ovalPick / mmPerFoot);
+                    else width.Set(ovalPick / mmPerFoot);
+                }
+                else if (holdWidth)
                 {
                     var neededMm = neededAreaMm / Math.Max(wasW - bothSides, 1.0) + bothSides;
                     var pick = nextSizeUp(rect, neededMm);
@@ -285,17 +351,25 @@ else
                 var gotH = height.AsDouble() * mmPerFoot;
                 var freeW = gotW - bothSides;
                 var freeH = gotH - bothSides;
-                var velocity = flow / ((freeW / 1000.0) * (freeH / 1000.0));
+                var longSide = Math.Max(freeW, freeH);
+                var shortSide = Math.Min(freeW, freeH);
+                var velocity = isOval
+                    ? flow / (((longSide - shortSide) * shortSide + Math.PI * shortSide * shortSide / 4.0) / 1e6)
+                    : flow / ((freeW / 1000.0) * (freeH / 1000.0));
+                var gave = holdWidth ? gotH : gotW;
                 var aspect = Math.Max(gotW, gotH) / Math.Max(1.0, Math.Min(gotW, gotH));
 
                 sized++;
                 if (lining > 0.0) linedSized++;
                 findings.Add(string.Format(
-                    "{0}: {1:0}x{2:0} -> {3:0}x{4:0} mm, {5:0.0} L/s at {6:0.0} m/s, aspect {7:0.0}:1{8}{9}",
+                    "{0}: {1:0}x{2:0} -> {3:0}x{4:0} mm{10}, {5:0.0} L/s at {6:0.0} m/s, aspect {7:0.0}:1{8}{9}{11}",
                     element.Id, wasW, wasH, gotW, gotH, flow * 1000.0, velocity, aspect,
                     lining > 0.0 ? string.Format(", lined {0:0.#} mm, free size {1:0}x{2:0}", lining * mmPerFoot, freeW, freeH)
                         : "",
-                    aspect > 4.0 ? "  [FLAT - over 4:1, and hard to fit or fabricate]" : ""));
+                    aspect > 4.0 ? "  [FLAT - over 4:1, and hard to fit or fabricate]" : "",
+                    isOval ? " oval" : "",
+                    isOval && Math.Abs(gave - ovalPick) > 0.5
+                        ? string.Format("  [asked {0:0}, Revit gave {1:0}]", ovalPick, gave) : ""));
             }
             else
             {
