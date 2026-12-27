@@ -175,6 +175,9 @@ for sizes, asked, ids, answer, shows in [
         (TRAYS, 310, [], "", "no tray holds it: nothing is said"),
         ("null", 310, ["7", "8"], "Whether 310 mm is one of the project's cable tray sizes could not be read, so the width of "
                                   "2 cable tray(s) was not checked against them: 7, 8", "the list not read: it says so")]:
+    if "traySays = " not in raw("set-mep-size"):
+        check(False, "a cable tray, " + shows + " - the card has no such sentence")
+        continue
     CASES.append(("set-mep-size", 0, FEET, 'traySays(%s, %r / 304.8, "width", new List<string> { %s })'
                   % (sizes, float(asked), ", ".join('"%s"' % one for one in ids)), answer, "a cable tray, " + shows))
 for width, height, diameter, stop, shows in [
