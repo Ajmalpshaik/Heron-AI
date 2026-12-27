@@ -124,7 +124,8 @@ positive:
     expect: labelled as a parameter with no formula is, reading 300, its formula still there
 
 negative:
-  # VERSION 6 (2026-12-21, row 5b-2232) - NOT RUN IN REVIT.
+  # VERSION 6 (2026-12-21, row 5b-2232) - RUN on Revit 2024 on 2026-12-27 and FAILED: it
+  # said to set the parameter to 300. Version 7 (row 5b-2414) refused it as asked.
   - given: the same family with "Half Width" 200, so "Width" gives 400 and the planes are 300 apart
     expect: >
       refused before anything is made: "Width" has a formula (= Half Width *

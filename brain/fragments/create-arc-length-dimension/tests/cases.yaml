@@ -11,7 +11,7 @@
 # Structural Framing tools, B1 - a curved beam drawn as an arc. SAVED before the
 # run, with no dimension in the plan (NEEDS-CHECKING Group MA, MA1).
 #
-# The wall is collected by SELECT_BY_CATEGORY_NAME with Walls in
+# The wall is collected by FILTER_ELEMENTS_BY_CATEGORY with Walls in
 # "FloorPlan: Level 1" narrowed to W1 by SET_SELECTION, or typed as "wall <id>".
 # The negative leg is W2: a different wall, not an empty selection
 # (fragment-proving, rules 3 and 5) - a straight wall has no arc, so nothing may

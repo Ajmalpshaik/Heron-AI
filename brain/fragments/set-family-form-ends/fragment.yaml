@@ -1,0 +1,142 @@
+heron-agent: HERON-REVIT-FAM-012
+heron-step: 17
+heron-status: DRAFT
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-GEO-090
+semantic-identity: "change where an extrusion, blend or revolve that is already in the family starts and ends - its depth, or its angle - and keep the form"
+kind: action
+domain: revit.families
+capability: SET_FAMILY_FORM_ENDS
+version: 1
+source: OFFICIAL
+risk: MODIFY
+
+# WHY IT EXISTS - a comment, not `purpose`, because `purpose` is searched. Issue
+# #2213: a body came out 0.1 mm too deep, and three forms were deleted and built
+# again to correct it.
+#
+# WRITTEN NEW, NOT WIDENED:
+#   CREATE_FAMILY_FORMS makes forms from a list of shapes; nothing in it names one
+#     that is there.
+#   LINK_FAMILY_PARAMETER ties an end to a family parameter. It types no value,
+#     and a form of one fixed size needs none.
+#   SET_PARAMETER_VALUES_BY_ID can write a form's "Extrusion End" as it writes any
+#     field, given the value it holds now. It does not look at what holds the end, and
+#     nobody asking for a longer extrusion is brought to it.
+#
+# NOT THE SKETCH. Revit opens a sketch for a program from 2022 on (SketchEditScope),
+# and that refuses a family document on every release. The other half of #2213 is Edit
+# Extrusion, by hand.
+#
+# COMPILED FOR 2020 TO 2027. RUN ONCE on Revit 2024 on 2026-12-27 (NEEDS-CHECKING Group
+# UH), not proved. What that run and the review after it found is repaired, and ran there
+# once the same day (UH15, UH21, UH23), but for a label on a revolve, which is NOT RUN:
+#   ONE END THAT PASSES THE OTHER is refused unless both are typed. A blend lay at Z 0
+#     to 300 and read First End 0, Second End -300; Second End 457.2 put it at Z 300 to
+#     757.2 and nothing said so.
+#   WHERE THE FORM LIES in the family is told before and after, and more than the end
+#     asked for having moved fails the call.
+#   A LOCK OR A LABEL ON A REVOLVE holds its angles. THE VOLUME of each join and cut is
+#     compared, for its ids stay the same when a void no longer reaches its solid. The
+#     first try at this found no join at all (Revit 2024, UH21): one names itself among
+#     what it is in, and is passed over now.
+purpose: >
+  Changes the start and the end of a form that is already in the family open in the
+  Family Editor - an extrusion made longer or shorter, a blend's first and second
+  end, a revolve's start and end angle - solid or void, one form or several. The form
+  stays the same element, with its id, material, visibility, cuts and joins; it is not
+  deleted and built again. An end is a place measured from the form's own work plane,
+  as Properties shows it, or a step from where it is. An end that a family parameter
+  drives, or that is locked to a plane, is refused and what holds it is named. All or
+  nothing: one form refused and none is changed, and an error Revit raises at the end
+  takes the whole call back. A connector or another form that moves with it is named. The
+  profile cannot be changed here: Revit lets no program edit a sketch in a family.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    - name: uidoc
+      type: UIDocument
+    # The forms, by the ids REPORT_FAMILY_FORMS prints or a form tool gave back,
+    # commas between - or `selected`. Extrusions, blends and revolves; anything else
+    # is refused by its kind, and nothing is changed.
+    - name: forms
+      type: string
+      source: request
+    # Where the form starts - Extrusion Start, a blend's First End, a revolve's Start
+    # Angle. "0", "25 mm", "2 in", "1' 6\"" - a number alone is millimetres, or
+    # degrees for a revolve - measured from the form's work plane. "by 50" or "by -0.1"
+    # is a step from where it is. Left out, it stays. A number with no unit that would
+    # make the form a hundred times deeper or thinner is refused, as typed in another
+    # unit; with the unit written, "0.5 mm", it is taken.
+    - name: start
+      type: string
+      source: request
+      optional: true
+      absent: ""
+    # Where it ends, written the same way. "by 50" makes an extrusion that ends above
+    # its start 50 mm longer. Left out, it stays; one of the two must be given. One
+    # given alone that would pass the other is refused, for the form would turn over to
+    # the other side of it; give both to do that.
+    - name: end
+      type: string
+      source: request
+      optional: true
+      absent: ""
+  provides:
+    - name: formReport
+      # ONE STRING, "  ||  " between forms: each form's two ends before and after, read
+      # back, how deep it is now, and where it lay and lies in the family.
+      role: result
+      type: string
+    - name: changed
+      # Forms with an end that reads differently after the call.
+      role: result
+      type: int
+    - name: alreadySo
+      # Forms whose ends were already where they were asked to be (D-52).
+      role: accounting
+      type: int
+    - name: notAFamily
+      role: accounting
+      type: bool
+    - name: refused
+      # Why nothing was changed, every form's reason in it. Empty when the call ran.
+      role: accounting
+      type: string
+    - name: findings
+      type: IList<string>
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  `Extrusion.StartOffset` and `EndOffset`, `Blend.BottomOffset` and `TopOffset`,
+  `Revolution.StartAngle` and `EndAngle`, `FamilyManager.GetAssociatedFamilyParameter`,
+  `CombinableElement.Combinations`, `SolidSolidCutUtils.GetCuttingSolids` and
+  `GetSolidsBeingCut`, and `Element.GetGeometryObjectFromReference` are in RevitAPI.xml
+  on all eight releases (read 2026-12-27). A family file is never workshared, so no form
+  is borrowed by anybody. One implementation, no #if.
+
+# ROUTING
+#
+#   "make this extrusion 50 mm longer"        -> here, end "by 50"
+#   "extrude this shape 50 mm"                -> CREATE_FAMILY_FORMS, a new form
+#   "make the depth follow a parameter"       -> LINK_FAMILY_PARAMETER
+#   "lock the end to a plane"                 -> LOCK_FORM_TO_PLANES
+#   "how deep is this extrusion"              -> REPORT_FAMILY_FORMS, a read
+#
+# These sentences were written when the card was made, from the words of issue
+# #2213; they are not a modeller's own.
+utterances:
+  - change the start and end of an extrusion that is already in the family
+  - make this family extrusion longer
+  - make this extrusion longer
+  - change the depth of an existing family form
+  - set the extrusion end of this form to 150
+  - change the start and end angle of a revolve in the family
+  - change the first end and second end of this family blend

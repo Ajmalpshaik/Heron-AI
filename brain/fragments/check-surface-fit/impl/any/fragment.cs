@@ -2,7 +2,8 @@
 // `evenness` and `includeLinks` are in scope; leaves `findings`,
 // `unsafeToMove`, `clean`, `linksSearched` and `linkedMatches` behind.
 //
-// READ ONLY. Opens no transaction and needs none. Distances are internal FEET.
+// READ ONLY. Opens no transaction and needs none. `maxDistance` and
+// `evenness` arrive in MILLIMETRES and are divided below.
 //
 // A SINGLE CENTRE RAY IS RIGHT IN THE MIDDLE OF A LARGE FLAT SURFACE AND LIES
 // AT THE EDGES - and edges are where the mistakes are. Same arithmetic, five

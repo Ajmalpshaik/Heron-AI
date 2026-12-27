@@ -371,6 +371,19 @@ CHANGES = [
      "issue #2222: answered REPORT_BOUNDING_BOX"),
     ("move these elements up 500", "MOVE_ELEMENTS",
      "issue #2222: right on main too, and held beside the new displace"),
+    # 2026-12-27, three jobs that had no tool. Frozen first in
+    # routing-sentences-2026-12-27-last3.yaml and declared on no card.
+    ("make another one like this here", "CREATE_SIMILAR",
+     "issue #2230: no tool made one more like the selected one"),
+    ("put a bending detail next to the selected rebar in this section",
+     "PLACE_REBAR_BENDING_DETAIL", "issue #2227: no tool placed one"),
+    ("put a freeform bar along this arc in the wall", "PLACE_FREE_FORM_REBAR",
+     "issue #2228: no tool placed one"),
+    # Right on main too, and held beside them.
+    ("copy these walls onto the selected levels", "COPY_ELEMENTS",
+     "issue #2230: a copy onto levels stays a copy"),
+    ("divide this toposolid along this outline", "EDIT_TOPOSOLID",
+     "beside CREATE_FLOOR's new line about an outline"),
 ]
 
 _WORDS = "2026-12-26: a read on main b508d5c6, a write once the write beside it was reworded"
