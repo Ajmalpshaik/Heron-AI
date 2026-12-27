@@ -18,7 +18,7 @@
 
   <!--
     The add-in, and nothing else, may name what this kernel keeps internal: the
-    switches a modeller asked Heron to remember (D-253). A tool's C# runs in the
+    switches Heron keeps for a modeller (D-253). A tool's C# runs in the
     same Revit, compiled into an assembly of another name, and is not let in.
   -->
   <ItemGroup>

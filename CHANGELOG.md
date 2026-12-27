@@ -62,10 +62,15 @@ moved is DRAFT again and still runs.
 
 **Settings**
 
-- **Remember my switches**, a new switch, off until you turn it on. Then Changes, Admin, Publish and Ask to Delete come back as
-  you left them when you press **Heron** on the ribbon. Nothing comes back by itself when Revit starts, or in a Revit where a
-  chat has already worked, and the question that turns it on says so ([D-253](docs/decisions/D-253.md), Proposed). If Heron
-  had to forget them while no window was open, Settings says it once.
+- **Heron now always keeps Changes, Admin, Publish and Ask to Delete as you leave them**
+  ([D-254](docs/decisions/D-254.md)). A row called *Remember my switches*, there for a short time in builds between two
+  releases, is gone from Settings.
+- **Nothing turns on when Revit starts.** Your switches come back only when you press **Heron** on the ribbon, and not in a
+  Revit where a chat has already worked. If Heron had to forget them while no window was open, Settings says it once.
+- **If you had turned that row off**, note that Heron now saves a switch each time you press it. Leave them on their safe side
+  before you close Revit if you want nothing to come back.
+- **Removing Heron leaves your saved switches**, so installing it again brings them back at your first press of **Heron**.
+- **The Settings button's hover text** is one short sentence.
 - **The Settings window** is grouped, works from the keyboard, follows a light Revit (2024 and later) and fits a small
   screen. Bridge Status and the Heron button's hover text say which of these switches are on.
 - **Heron's other windows** fit a small or 200 % screen too: the middle scrolls and the buttons stay in sight. A ring shows
@@ -204,8 +209,8 @@ moved is DRAFT again and still runs.
   - *Link two connectors and set the primary one* no longer offers the tool that deletes connectors first.
 - **Eleven sentences that sounded like the whole model** but worked only on your selection no longer start a tool by themselves.
   The tools now say that they work on what is selected.
-- **What Heron says about its switches and about Ctrl+Z:** the Group Policy text and Heron's explanations say that with *Remember
-  my switches* on, your own press of the Heron button brings them back. The tool catalogue says that Ctrl+Z may not bring back
+- **What Heron says about its switches and about Ctrl+Z:** the Group Policy text and Heron's explanations say that your own
+  press of the Heron button brings them back as you left them. The tool catalogue says that Ctrl+Z may not bring back
   a deleted view, type or family, and never takes back a save, a sync or an exported file.
 - **Find Duplicates** asks what goes with an element of 1,000 at the most, and says which it did not look at. Two area
   boundary lines are compared by their area scheme.

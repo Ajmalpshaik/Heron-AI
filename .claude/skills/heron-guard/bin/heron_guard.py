@@ -139,7 +139,7 @@ Taking a card down, retiring it and reading it are not. card_check says how.
 
 A FOURTH RULE SINCE 2026-12-26: THE FILE HERON REMEMBERS THE SWITCHES IN
 -----------------------------------------------------------------------
-D-253. A modeller may ask Heron to remember his switches; they are then kept in
+D-253, D-254. Heron remembers a modeller's switches as he leaves them, in
 one file, sealed by Windows for him, that only Heron's Settings writes. The seal
 does not stop a program that runs as him, and a chat's shell is one - an earlier
 copy put back would do. So a write to that file is refused by its name, whatever

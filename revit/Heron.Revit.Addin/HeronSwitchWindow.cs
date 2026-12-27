@@ -57,8 +57,8 @@ namespace Heron.Revit.Addin
         /// <summary>
         /// One more sentence, for the plain box that asks when this window
         /// cannot draw. THE WINDOW NEVER SHOWS IT, and of the plain boxes only
-        /// Ask to Delete's and Remember my switches' do - so what the modeller
-        /// must know before he answers goes in Caution, never here.
+        /// Ask to Delete's does - so what the modeller must know before he
+        /// answers goes in Caution, never here.
         /// </summary>
         internal string Note { get; set; }
 

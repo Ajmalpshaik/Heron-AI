@@ -733,7 +733,8 @@ def main():
     unknown = hp.assess(live=[1], writing=None)
     gate = [c for c in unknown.components if c.name == "write gate"][0]
     check(gate.state == hp.HEALTHY and "Heron's Settings in Revit" in gate.detail
-          and "off whenever it starts" in gate.detail,
+          and "off whenever it starts" in gate.detail
+          and "brings it back as he left it with the Heron button" in gate.detail,
           "no Revit said: the gate is described as held in each Revit and set in its "
           "Settings - never reported as off, which would be a default, not an answer")
 

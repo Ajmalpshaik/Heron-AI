@@ -41,11 +41,10 @@ namespace Heron.Revit.Addin
         internal Func<bool> IsOn { get; set; }
 
         /// <summary>
-        /// True for the three padlocks and for Remember my switches (D-253),
-        /// whose ON is the state to notice (Error, D-149) and which ask before
-        /// they go on. False for Ask to Keep and Ask to Delete, whose ON is the
-        /// safe side (Success), and for the Companion, whose ON only shows a
-        /// page (Success too).
+        /// True for the three padlocks, whose ON is the state to notice (Error,
+        /// D-149) and which ask before they go on. False for Ask to
+        /// Keep and Ask to Delete, whose ON is the safe side (Success), and for
+        /// the Companion, whose ON only shows a page (Success too).
         /// </summary>
         internal bool OnIsRisky { get; set; }
 
@@ -71,8 +70,8 @@ namespace Heron.Revit.Addin
     /// switches leave the ribbon and live here, each one's state being its own
     /// button. Changes, Admin, Publish and Ask to Keep - and the Companion's,
     /// which joined them on 2026-11-08 (D-150's amendment), so the ribbon's
-    /// Companion is one push button with no arrow. Ask to Delete (D-197) and
-    /// Remember my switches (D-253) came after.
+    /// Companion is one push button with no arrow. Ask to Delete (D-197) came
+    /// after.
     ///
     /// KEPT SIMPLE ON PURPOSE - "very simple, understandable": per switch its
     /// padlock picture, its name, ONE short line and the state button, in three
@@ -88,8 +87,8 @@ namespace Heron.Revit.Addin
     /// same question on the way on (or, for Ask to Keep, on the way off), the
     /// same "a window that cannot draw is asked again plainly", the same file -
     /// and then every row is read again. One switch's answer can change
-    /// another's line, and the note under them (Remember my switches), so all
-    /// of them are read again, never just the one pressed.
+    /// another's line, so all of them are read again, never just the one
+    /// pressed.
     ///
     /// ONLY THE ROWS SCROLL. The title, a notice and Close stay where they are,
     /// and the window is never taller than the screen it is on: at 200 per cent

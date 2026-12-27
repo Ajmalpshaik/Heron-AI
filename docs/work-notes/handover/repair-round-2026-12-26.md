@@ -25,13 +25,16 @@ to #2302, #2304, #2307 and #2311, and the pull request that carries this note. #
 | PIN3 | [#2311](https://github.com/Ajmalpshaik/Heron-AI/pull/2311) | Select and Zoom in the Activity pane go by the file a change was made in |
 | PIN4 | [#2312](https://github.com/Ajmalpshaik/Heron-AI/pull/2312) | a chat on a model never saved is not taken to a saved one of the same name; closing a model behind another of its name |
 
-REFUSE and PIN to PIN4 changed the add-in, so **the add-in is built again from the newest main before it is installed.**
+**REMEMBER**, [#2288](https://github.com/Ajmalpshaik/Heron-AI/pull/2288): Heron always keeps the switches as they are left, for every user.
+The owner answered on 2026-12-27, and [D-254](../../decisions/D-254.md) is accepted. Its checks are UC14 to UC20 and UC22 in
+[Group UC](../../needs-checking/group-uc.md), TS1 and PR1.
+
+REFUSE, PIN to PIN4 and REMEMBER changed the add-in, so **the add-in is built again from the newest main before it is installed.**
 
 **Not in main then**
 
 | Part | What | Why it waits |
 |---|---|---|
-| REMEMBER | the switches always kept, its decision D-254 | [#2288](https://github.com/Ajmalpshaik/Heron-AI/pull/2288), a draft: **the owner decides** |
 | Two proofs | see *What waits for the owner* | each takes a proven tool back to DRAFT until a new run is signed |
 
 **Where everything is kept**
@@ -50,7 +53,7 @@ after it has run in Revit, and no real install or uninstall was run.**
 
 **What waits for the owner**
 
-- The merge of #2288, with the question in its decision: for every user, or only by choice.
+- Whether uninstalling Heron should delete the saved switches. Today it does not: [D-254](../../decisions/D-254.md), *Not decided here*.
 - [D-252](../../decisions/D-252.md) and [D-253](../../decisions/D-253.md), both Proposed.
 - Two proofs held on branches, not lost: `session/READS-held-20261226` (`SELECT_UNENCLOSED_ROOMS`) and
   `session/REPORTS2-held-20261226` (`REPORT_EXTERNAL_REFERENCES`). Each sends a proven tool that a starter checklist uses back
@@ -91,7 +94,7 @@ after it has run in Revit, and no real install or uninstall was run.**
 
 **Order from here:** the merged main is tested again; the add-in is built from it; the owner says yes and closes Revit; install; then
 Groups UB, UC and UE with him on Revit 2024 and then 2020 - a sample or a scratch model, never a job. UE35 and the second half of UE40 come before the install.
-Group UD is for a test PC, whenever there is one. #2288 and the two held proofs wait for his word and hold up none of this.
+Group UD is for a test PC, whenever there is one. The two held proofs wait for his word and hold up none of this.
 
 **What to do better next time**
 

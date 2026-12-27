@@ -79,8 +79,9 @@ cannot help because nothing reads it. Install Git for Windows, or set `"disableA
 `publish.enabled` in `%APPDATA%\Heron\config\heron.config` - a file every program running as the
 modeller can write. **Since D-166's layer 2 (built 2026-11-16) they are held in Revit's memory**, set only
 by a click in Heron's Settings window and off at every Revit start (`HeronPermissions.cs`) - since
-[D-253](../../../docs/decisions/D-253.md) a modeller who turned on *Remember my switches* gets them back at
-his own press of the Heron button, from the file [the fourth rule](#the-fourth-rule--the-remembered-switches-d-253)
+[D-253](../../../docs/decisions/D-253.md), and for everybody since
+[D-254](../../../docs/decisions/D-254.md), a modeller gets them back as he left them at his own press of the
+Heron button, from the file [the fourth rule](#the-fourth-rule--the-remembered-switches-d-253)
 guards; `HeronConfig`
 no longer declares the three keys, so a line naming one is ignored and dropped on the next save. The
 hook still refuses the attempt - against an add-in built before that, and because an AI trying it is the
@@ -136,8 +137,8 @@ code changes (D-30); since D-249 no run reads it as a gate. Section 11 of `tests
 
 ## The fourth rule — the remembered switches, D-253
 
-[D-253](../../../docs/decisions/D-253.md). *Remember my switches* in Heron's Settings is off until a modeller
-turns it on. While it is on, Heron keeps Changes, Admin, Publish and Ask to Delete in one file,
+[D-253](../../../docs/decisions/D-253.md) and [D-254](../../../docs/decisions/D-254.md). From a modeller's first press
+of one of them in Heron's Settings, Heron keeps Changes, Admin, Publish and Ask to Delete in one file,
 `heron-switches.sealed` in the `state` folder under `%LOCALAPPDATA%\Heron`, sealed by Windows for that user
 (`HeronSwitchMemory.cs`). **The seal does not stop a program that runs as him, and a chat's shell is one:** an
 earlier copy put back would open. So the hook refuses the write by the file's name.
@@ -155,8 +156,8 @@ is why `sed`, `less` and `xargs` are not on it. `git`, `rg`, `find` and `sort` c
 brackets may hold comparisons like `$_.Name -like 'x'`, and nothing else. `Bash` and `PowerShell` lines are read as that shell reads
 them; a tool that names no shell has to pass as Bash, as PowerShell and as cmd.
 
-**Deleting it is refused too**, though it only turns the memory off: the modeller does that with the row in
-Settings, which says what it does. The refusal sends the AI there, and never names the hatch.
+**Deleting it is refused too**, though it only makes Heron forget: what comes back is the modeller's to choose, by how
+he leaves the switches in Settings. The refusal sends the AI there, and never names the hatch.
 
 **A command that names the file in some other text is refused as well** - a commit message or a script typed
 into a shell heredoc. Write such text with the editor.

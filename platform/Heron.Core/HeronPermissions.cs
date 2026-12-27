@@ -113,10 +113,10 @@ namespace Heron.Core
     ///     the Settings window's own commands call, after a person pressed ON
     ///     and answered the question;
     ///   - all three are OFF whenever Revit starts, because a static field
-    ///     starts false - the owner's choice, D-166 item 2. Since D-253 a
-    ///     modeller may turn on "Remember my switches" there, and then the
-    ///     press on the ribbon that connects Heron brings them back
-    ///     (BringBack below). They are off until that press;
+    ///     starts false - the owner's choice, D-166 item 2. Since D-253, and
+    ///     for everybody since D-254, the press on the ribbon that connects
+    ///     Heron brings back the ones he left on (BringBack below). They are
+    ///     off until that press;
     ///   - each Revit holds its own: Changes on in 2024 is not on in 2027;
     ///   - no request sets one, and no settings file does. HeronConfig does not
     ///     declare the three keys, so a line naming one is ignored as unknown;
@@ -466,8 +466,8 @@ namespace Heron.Core
         /// <summary>
         /// What every refusal says about who may turn a switch on - D-166.
         /// Said to the AI as much as to the modeller, because the AI reads it -
-        /// so it says who, and names nothing of what D-253 remembers. True with
-        /// Remember my switches on and off.
+        /// so it says who, and names nothing of what D-253 remembers. True
+        /// whether or not anything is saved.
         /// </summary>
         private const string OnlyThem =
             "Only the modeller can: no chat, no request and no settings file turns it on.";
@@ -597,7 +597,7 @@ namespace Heron.Core
         /// kept change that deletes, and D-119's Keep or Discard before a DRAFT
         /// fragment's one run is kept. ON whenever Revit starts; since D-253
         /// it goes back off at the modeller's own press of the Heron button
-        /// when he left it off with Remember my switches on.
+        /// when he left it off.
         ///
         /// OFF, NEITHER BOX IS SHOWN: a kept change that deletes is kept as it
         /// ran, and a DRAFT's one run is kept with nobody asked. The chat's
@@ -689,8 +689,8 @@ namespace Heron.Core
 
         /// <summary>
         /// The four switches Revit forgets, as this Revit holds them now, with
-        /// the administrator's ceiling already applied - what "Remember my
-        /// switches" saves (D-253). Ask to Keep and the Companion are in
+        /// the administrator's ceiling already applied - what a press in Heron's
+        /// Settings is saved from (D-253). Ask to Keep and the Companion are in
         /// heron.config and need no remembering.
         /// </summary>
         internal static HeronRememberedSwitches Remembered()
@@ -727,8 +727,8 @@ namespace Heron.Core
         }
 
         /// <summary>
-        /// Gives this Revit the switches a modeller asked Heron to remember -
-        /// D-253 - and says which of them moved.
+        /// Gives this Revit the switches as the modeller left them - D-253 - and
+        /// says which of them moved.
         ///
         /// REACHED ONLY FROM HeronSwitchMemory.BringBack, which only
         /// ConnectCommand calls: the modeller's own press on the ribbon. Never
@@ -905,7 +905,7 @@ namespace Heron.Core
     }
 
     /// <summary>
-    /// Some of the four switches "Remember my switches" keeps (D-253). In each
+    /// Some of the four switches Heron keeps (D-253). In each
     /// place it is used, the ones on their RISKY side, or the ones owed the safe
     /// one: Changes, Admin and Publish on, or Ask to Delete off.
     /// </summary>

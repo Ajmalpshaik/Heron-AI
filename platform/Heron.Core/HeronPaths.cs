@@ -192,18 +192,18 @@ namespace Heron.Core
         public static string Runs { get { return Ensure(Path.Combine(Derived, "runs")); } }
 
         /// <summary>
-        /// DERIVED - the switches a modeller asked Heron to remember, sealed for
-        /// his Windows user (HeronSwitchMemory, D-253). There only while
-        /// Remember my switches is on.
+        /// DERIVED - the switches as the modeller left them, sealed for his
+        /// Windows user (HeronSwitchMemory, D-253). There from his first press of
+        /// one of the four in Heron's Settings (D-254).
         ///
         /// DERIVED, NOT DATA, for two reasons. DATA roams: a permission given
         /// on one PC must not arrive on another. And deleting DERIVED must
-        /// always be a valid recovery - here it only turns the memory off, so
-        /// each Revit starts with its switches as if it had never been on.
+        /// always be a valid recovery - here it only forgets, so a press of the
+        /// Heron button brings nothing back until he sets his switches again.
         ///
         /// THE FOLDER IS NOT MADE BY ASKING. Heron looks here at every press
-        /// of its button, and somebody who never turned the memory on gets no
-        /// new folder for it. The write makes it.
+        /// of its button, and somebody who never pressed a switch gets no new
+        /// folder for it. The write makes it.
         /// </summary>
         internal static string RememberedSwitches
         {
