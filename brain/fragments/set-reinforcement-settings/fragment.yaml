@@ -97,9 +97,10 @@ contract:
       source: request
   provides:
     - name: before
-      # Every setting this card reaches, read before the change. Empty when
-      # refused.
+      # Every setting this card reaches, read before the change. Filled
+      # too when Revit refuses a value, so no sign of a change: `state`.
       role: result
+      state: true
       type: string
     - name: after
       # The same, read back after it.
