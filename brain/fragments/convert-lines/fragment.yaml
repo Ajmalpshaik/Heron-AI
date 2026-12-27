@@ -67,11 +67,14 @@ contract:
       role: accounting
       type: IList<ElementId>
     - name: report
-      # For each view: how many, and the line styles before and after.
+      # For each view: how many, the line styles before and after, and anything
+      # else that went with the old lines.
       role: accounting
       type: IList<string>
     - name: leftOut
-      # Each line not converted, and why.
+      # Each line not converted, and why. The others are converted - unless Revit
+      # itself raises an error when the change is kept: that takes the whole call
+      # back.
       role: accounting
       type: IList<string>
     - name: refused

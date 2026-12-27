@@ -148,6 +148,8 @@ if (refused.Length == 0)
         .GroupBy(l => l.LineStyle == null ? "no style" : l.LineStyle.Name).OrderBy(g => g.Key)
         .Select(g => g.Count() + " " + g.Key));
 
+    // After a failed rebuild the model may not even be read: the whole call stops.
+    var rebuildFailed = false;
     using (var step = new SubTransaction(doc))
     {
         step.Start();
@@ -158,6 +160,15 @@ if (refused.Length == 0)
                 var into = doc.GetElement(pair.Key) as View;
                 var oldIds = pair.Value.Select(l => l.Id).ToList();
                 var oldStyles = styles(pair.Value);
+                // What else belongs to the old lines, by name, while it can be
+                // read. A line's own work plane is not something anybody drew.
+                var near = new Dictionary<ElementId, string>();
+                foreach (var id in pair.Value.SelectMany(l => l.GetDependentElements(null)))
+                {
+                    var one = doc.GetElement(id);
+                    if (one == null || one is SketchPlane || oldIds.Contains(id)) continue;
+                    near[id] = one.Category == null ? one.GetType().Name : one.Category.Name;
+                }
                 var fresh = new List<CurveElement>();
                 if (toDetail)
                 {
@@ -173,7 +184,8 @@ if (refused.Length == 0)
                     var got = doc.ConvertDetailToModelCurves(into, given);
                     if (got != null) foreach (ModelCurve line in got) fresh.Add(line);
                 }
-                doc.Regenerate();
+                try { doc.Regenerate(); }
+                catch (Exception) { rebuildFailed = true; throw; }
 
                 var stillThere = oldIds.Count(id => doc.GetElement(id) != null);
                 if (fresh.Count != oldIds.Count || stillThere > 0)
@@ -187,6 +199,11 @@ if (refused.Length == 0)
                     + "Line styles: {4}{5}", into.Name, fresh.Count, toDetail ? "detail" : "model",
                     toDetail ? "model" : "detail", newStyles,
                     newStyles == oldStyles ? " - as before" : " - they were " + oldStyles));
+                var lost = near.Where(n => doc.GetElement(n.Key) == null).ToList();
+                if (lost.Count > 0)
+                    report.Add(string.Format("WENT WITH THE OLD LINES in '{0}': {1} other element(s) - {2}. One Undo "
+                        + "brings all of it back", into.Name, lost.Count, string.Join(", ", lost.GroupBy(n => n.Value)
+                            .OrderBy(g => g.Key).Select(g => g.Count() + " " + g.Key))));
             }
             step.Commit();
             if (notFlat > 0)
@@ -195,6 +212,9 @@ if (refused.Length == 0)
         }
         catch (Exception thrown)
         {
+            if (rebuildFailed)
+                throw new InvalidOperationException("Revit could not rebuild the model after the lines were converted, so "
+                    + "the whole call was stopped and no line is converted.", thrown);
             if (step.GetStatus() == TransactionStatus.Started) step.RollBack();
             newLines.Clear();
             removed.Clear();
