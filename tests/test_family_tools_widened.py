@@ -572,7 +572,7 @@ def main():
                                          "using System.Linq;"] + program) + "\n")
         if out is None:
             print("NOT RUN - %s. NOT RUN is not a pass (tests/README.md)." % why)
-            return 3
+            return 1 if REGION.failures else 3
         answers = dict((int(line.split("|", 2)[1]), line.split("|", 2)[2]) for line in out if line.startswith("RUN|"))
         if not answers:
             check(False, "the marked text compiles and runs on its own")
