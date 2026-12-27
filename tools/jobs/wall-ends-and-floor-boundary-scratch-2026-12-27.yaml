@@ -15,7 +15,7 @@
 # EDIT_FLOOR_BOUNDARY, Revit 2022 and later. POSITIVE: an L of 21 m2 where it was
 # 24. NEGATIVE: an outline that crosses itself; nothing changes.
 #
-# BY HAND: every other case of Group UF, UF7 to UF13.
+# BY HAND: every other case of Group UF, UF7 to UF16.
 
 model: a scratch model with that wall and that floor kept in it
 

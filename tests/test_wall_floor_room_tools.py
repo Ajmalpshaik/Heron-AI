@@ -115,6 +115,15 @@ for said, count, answer, shows in [
         ("start", 3, "0s", '"start": the first end only'),
         (" END ", 3, "2e", '"end": the last end only')]:
     CASES.append(wall_ends(said, count) + (answer, "create-wall, noJoinAt " + shows))
+CASES.append(wall_ends("none", 2) + ("", "create-wall, noJoinAt none is the same as left out"))
+for said, built, count, answer, shows in [
+        ("start", "1, 2", 3, "start", "the run's first wall was not built, so its start is named"),
+        ("both", "1", 3, "start and end", "neither outer wall was built, so both ends are named"),
+        ("both", "0, 1, 2", 3, "", "every wall built: nothing to name"),
+        ("end", "0, 2", 3, "", "a missing wall in the middle has no end that was asked for"),
+        ("all", "0", 2, "", "every end of every wall that was built is closed")]:
+    case("create-wall", 'string problem = null; string noJoinAt = %s;' % quoted(said),
+         "endsNotThere(new HashSet<int> { %s }, %d)" % (built, count), answer, "create-wall, noJoinAt %s: %s" % (said, shows))
 CASES.append(wall_ends("sideways", 2) + (lambda got: "none of them" in got and "sideways" in got,
                                          "create-wall, noJoinAt: a word it does not know is a refusal"))
 
@@ -164,6 +173,12 @@ for names, numbers, count, answer, shows in [
     case("place-rooms", "", 'labelProblem(commaList(%s), commaList(%s), %d, new HashSet<string> { "07" }, "rooms") '
          '== null ? "ok" : "refused"' % (quoted(names), quoted(numbers), count), answer, "place-rooms: " + shows)
 
+for numbers, unread, answer, shows in [
+        ("01,02", '"02", "09"', "refused", "a number on a space whose phase could not be read is not passed in silence"),
+        ("01,02", '"09"', "ok", "a number none of them has is free, whatever their phase")]:
+    case("place-rooms", "", 'unsureProblem(commaList(%s), new HashSet<string> { %s }, "spaces") == null ? "ok" : "refused"'
+         % (quoted(numbers), unread), answer, "place-rooms: " + shows)
+
 # MOVE_WALL_ENDS: a straight wall of 4000 along X from 0,0, one the other way
 # round, and a quarter circle of radius 1000 about 0,0 from 1000,0 to 0,1000.
 WALLS = """
@@ -212,7 +227,22 @@ for printed, wanted, shows in [
         ('string.Join(" ", placeAt(clockwise, Math.PI * 500).Select(r))', "1000 0", "an arc drawn clockwise runs clockwise"),
         (to("quarter", "0, 0, 0, -1, 0, 10", "end"), "end 3141.6", "an arc is carried on round to the line"),
         (to("quarter", "1, -1000, 0, 1000, 0, 1, Math.PI * 2000", "end"), "end 2094.4",
-         "an arc is carried on round to another circle")]:
+         "an arc is carried on round to another circle"),
+        # A wall of 6000 cut to 4000, and what ended on it: 200 thick, its end
+        # on this wall's line at 5000, at 4050 and at 2000.
+        ('string.Join(" ", new[] { 5000.0, 4050, 2000 }.Select(x => standsFree(new double[] { 0, 0, 0, 1, 0, 6000 }, '
+         'straight, x, 0, 100)))', "True False False",
+         "a partition in the part that is cut off stands free, one at the new end or before it does not"),
+        ('standsFree(straight, new double[] { 0, 0, 0, 1, 0, 6000 }, 4000, 0, 100).ToString()', "False",
+         "a wall at the old end still meets it when it is made longer"),
+        ('standsFree(new double[] { 0, 0, 0, 1, 0, 4000 }, new double[] { 0, 0, 0, 0.6, 0.8, 4000 }, 3000, 0, 100).ToString()',
+         "True", "a partition is left standing when the wall is swung away from it"),
+        ('standsFree(quarter, new double[] { 1, 0, 0, 1000, 0, 1, 500 }, 0, 1000, 50).ToString()', "True",
+         "and so is one on the part of an arc that is cut off"),
+        ('r(bearingOf(slant)) + " " + r(bearingOf(new double[] { 0, 0, 0, 0, -1, 10 }))', "53.1 270",
+         "the way a wall runs, in degrees round from X"),
+        ('r(swungBy(new double[] { 0, 0, 0, 1, 0, 9 }, new double[] { 0, 0, 0, Math.Cos(-0.1), Math.Sin(-0.1), 9 }))', "5.7",
+         "a swing through 0 degrees is the small angle, not the long way round")]:
     ends(printed, wanted, shows)
 
 # EDIT_FLOOR_BOUNDARY: an outline as typed, and what is wrong with it.
@@ -225,6 +255,13 @@ def area(text):
 def faults(outer, inner):
     return ("setWhy(cornersOf(loopOf(%s)), %s.Split('|').Where(t => t.Length > 0).Select(t => cornersOf(loopOf(t))).ToList())"
             % (quoted(outer), quoted(inner)))
+
+
+def small(outer, inner=""):
+    """Whether an outline is too small to be meant: "", metres, small or hole."""
+    return ("((Func<string, string>)(why => why == \"\" ? \"\" : why.StartsWith(\"Hole\") ? \"hole\" : why.Contains(\"looks like METRES\") "
+            "? \"metres\" : \"small\"))(sizeWhy(cornersOf(loopOf(%s)), %s.Split('|').Where(t => t.Length > 0)"
+            ".Select(t => cornersOf(loopOf(t))).ToList()))" % (quoted(outer), quoted(inner)))
 
 
 SQUARE = "0,0; 6000,0; 6000,4000; 0,4000"
@@ -244,7 +281,17 @@ for printed, wanted, shows in [
         (faults(SQUARE, "circle 3000,2000 300|1000,1000; 1500,1000; 1500,1500"), "", "two holes inside"),
         (faults(SQUARE, "circle 6000,2000 300"), "Hole 1 is not wholly inside the outline", "a hole over the edge"),
         (faults(SQUARE, "circle 9000,2000 300"), "Hole 1 is not wholly inside the outline", "a hole outside"),
-        (faults(SQUARE, "circle 3000,2000 900|circle 3000,2000 300"), "Holes 1 and 2 meet", "a hole in a hole")]:
+        (faults(SQUARE, "circle 3000,2000 900|circle 3000,2000 300"), "Holes 1 and 2 meet", "a hole in a hole"),
+        (small("0,0; 6,0; 6,4; 0,4"), "metres", "an outline typed in metres is refused, and said to look like it"),
+        (small("circle 3,2 1.5"), "metres", "so is a circle in metres"),
+        (small("circle 3000,2000 149"), "metres", "a circle 298 across is too small"),
+        (small("circle 3000,2000 150"), "", "one of 300 is not"),
+        (small("0,0; 6000,0; 6000,40; 0,40"), "small", "a strip 40 deep is refused as too small"),
+        (small("0,0; 300,0; 300,300; 0,300"), "", "300 by 300 is a floor"),
+        (small("0,0; 6000,0; 6000,3950; 5950,4000; 0,4000"), "", "a 50 chamfer is a real edge"),
+        (small("0,0; 6000,0; 6000,4000; 3050,4000; 3050,3950; 3000,3950; 3000,4000; 0,4000"), "", "so is a 50 notch"),
+        (small(SQUARE, "circle 3000,2000 20"), "", "a hole of 40 is a real hole"),
+        (small(SQUARE, "1000,1000; 1003,1000; 1003,1002; 1000,1002"), "hole", "a hole of 3 by 2 is not")]:
     case("edit-floor-boundary", "", printed, wanted, "edit-floor-boundary: " + shows)
 
 
@@ -331,6 +378,8 @@ def as_text():
     before(cs, "leftOut.Contains(typeElement.Id)) { leftOutElements++; continue; }", "SetCompoundStructure(structure)",
            "a type left out is passed over before its layers are read")
     check("- name: leftOut" in card, "the card provides `leftOut`")
+    before(cs, "if (leftOut.Contains(element.Id)) { leftOutElements++; continue; }", "SetCompoundStructure(structure)",
+           "a type handed in itself and named in leaveOut is passed over too")
 
     print("PLACE_ROOMS (#2189)")
     card = held_back("place-rooms", 7)
@@ -351,10 +400,26 @@ def as_text():
               name + ": the same on each has to be asked for")
         check("- name: eachWall" in card, name + ": one line of result a wall is provided")
         before(cs, "wallStep.Start();", write, name + ": a wall's own step opens before its first change")
-        check("catch (Exception failed) when (onEach)" in cs and "wallStep.RollBack();" in cs,
+        check("catch (Exception failed) when (onEach && " in cs and "wallStep.RollBack();" in cs,
               name + ": one wall that fails is put back alone, and with one wall the failure still stops the call")
         check("var wallStep = onEach ? new SubTransaction(doc) : null;" in cs,
               name + ": one wall runs with no step of its own, as it was proved")
+    cs = code("set-curtain-panel-type")
+    last = cs[cs.find("catch (Exception failed) when (onEach && "):]
+    before(last, "chosen = 0;", "finally", "set-curtain-panel-type: the panels chosen on a wall put back leave the total")
+    check("wallsSkipped" in cs, "set-curtain-panel-type: a wall whose panels were all skipped is counted apart from one with nothing to change")
+
+    print("A REBUILD THAT FAILS STOPS THE WHOLE CALL")
+    for name in ("add-curtain-grid-lines", "set-curtain-panel-type", "move-wall-ends"):
+        cs = code(name)
+        rebuilds = [m.end() for m in re.finditer(r"(?m)^(?!\s*//).*doc\.Regenerate\(\);", cs)]
+        check(rebuilds and all("rebuildFailed = true;" in cs[at:at + 260] for at in rebuilds),
+              name + ": every rebuild that fails is marked as one")
+        loop = re.findall(r"catch \(Exception failed\) when \(([^\n]*)\)\n", cs)
+        check(len(loop) == 1 and "!rebuildFailed" in loop[0] and "RegenerationFailedException" in loop[0],
+              name + ": and goes past the catch that leaves one wall out")
+        check("every wall" in read(name, "fragment.yaml").split("contract:")[0],
+              name + ": the card says an error at the end takes every wall back")
     before(code("add-curtain-grid-lines"), "requestWhy = refused;", "wallStep.Start();",
            "add-curtain-grid-lines: a request that cannot be read is refused before any wall is touched")
 
@@ -366,6 +431,7 @@ def as_text():
                         ("CheckoutStatus.OwnedByOtherUser", "a wall held by another user"),
                         ("wall.IsStackedWallMember", "a part of a stacked wall"),
                         ("DesignOption.GetActiveDesignOptionId", "a wall in another design option"),
+                        ("wall.IsStackedWall)", "a stacked wall"),
                         ("typeof(Sketch)", "a wall with an edited profile"),
                         ("it would lose", "a wall that would lose a door"),
                         ("wall.CurtainGrid != null", "a curtain wall"),
@@ -374,8 +440,11 @@ def as_text():
         before(cs, text, write, "move-wall-ends: " + shows + " is left out before the change")
     for text, shows in (("the end that had to stay came out at", "the end that stays"),
                         ("Revit left its end at", "the end that moves"), ("in it moved from", "every door and window"),
-                        ("moved with it", "the walls joined to it"), ("step.RollBack();", "and what is wrong is put back:")):
+                        ("moved with it", "the walls round it"), ("standsFree(path, newPath", "a wall that ended on it"), ("step.RollBack();", "and what is wrong is put back:")):
         before(cs, write, text, "move-wall-ends: " + shows + " read again after the change")
+    before(cs, "metAt[other.Id] =", write, "move-wall-ends: a wall that ends in its middle is written down before the change")
+    before(cs, "watch(edgeElement)", write, "move-wall-ends: and so is the wall it is trimmed to")
+    check("could not be read" in cs, "move-wall-ends: a thing whose place was not read is said to be not read")
     check("new ElementId(" not in cs, "move-wall-ends: no element id is built from a number")
 
     print("EDIT_FLOOR_BOUNDARY (#2179)")
@@ -387,6 +456,10 @@ def as_text():
                         ("slopes or has shape points", "a floor that slopes"),
                         ("outside.Count > 0", "a light that would hang outside")):
         before(cs, text, write, "edit-floor-boundary: " + shows + " is refused before a line goes")
+    before(cs, "outlineWhy = sizeWhy(", "setWhy(cornersOf(outer)", "edit-floor-boundary: its size is looked at before its shape")
+    before(cs, write, "still has the outline it had", "edit-floor-boundary: an outline Revit rolled back is not said to be changed")
+    check("= spanOf(host);" in cs and "= spanOf(after);" in cs, "edit-floor-boundary: the span direction is read before and after")
+    check("Pick Walls" in cs, "edit-floor-boundary: the answer says the new edges follow no wall")
     before(cs, write, "throw new InvalidOperationException(label", "edit-floor-boundary: what reads back wrong is thrown, so all of it is put back")
     check(not re.search(r"(?m)^(?!\s*//).*HostObjectUtils", cs),
           "edit-floor-boundary: whether it slopes is read off its faces, not off a call that throws for a basic ceiling")
