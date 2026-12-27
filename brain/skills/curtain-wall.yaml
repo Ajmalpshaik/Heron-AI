@@ -99,10 +99,10 @@ purpose: |
   - A line the type's spacing does not give - a transom at 1100, a mullion
     at 900 and 2700 - or "equal 6" to divide the wall into six equal
     panels, with a mullion type on the new lines when asked.
-    -> ADD_CURTAIN_GRID_LINES (PROVEN).
+    -> ADD_CURTAIN_GRID_LINES (DRAFT).
   - Panels by row, column or floor line - spandrels in the bottom row, a
     louvre panel in column 2.
-    -> SET_CURTAIN_PANEL_TYPE (PROVEN). One panel picked on screen is
+    -> SET_CURTAIN_PANEL_TYPE (DRAFT). One panel picked on screen is
        CHANGE_ELEMENT_TYPE's (DRAFT).
   - A grid line taken away, or one or more of its segments taken out - or
     put back - Revit's Add/Remove Segments.
