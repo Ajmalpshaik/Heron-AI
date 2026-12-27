@@ -6,7 +6,7 @@
 > reads it back into the register for every tool that reads the register, so a row here is seen
 > exactly as it was seen there.
 
-## Group TJ - REPORT_FAMILY_PARAMETER_USE version 1 says what uses each family parameter and which drive nothing - BUILT, NOT RUN IN REVIT (2026-12-18)
+## Group TJ - REPORT_FAMILY_PARAMETER_USE version 1 says what uses each family parameter and which drive nothing - PARTLY RUN ON REVIT 2024 (2026-12-19)
 
 **Tracked as GitHub issue [#2018](https://github.com/Ajmalpshaik/Heron-AI/issues/2018) since 2026-12-18** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 

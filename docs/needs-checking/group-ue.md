@@ -15,7 +15,7 @@
 [#2284](https://github.com/Ajmalpshaik/Heron-AI/pull/2284), [#2285](https://github.com/Ajmalpshaik/Heron-AI/pull/2285), [#2286](https://github.com/Ajmalpshaik/Heron-AI/pull/2286),
 [#2293](https://github.com/Ajmalpshaik/Heron-AI/pull/2293), [#2294](https://github.com/Ajmalpshaik/Heron-AI/pull/2294),
 [#2296](https://github.com/Ajmalpshaik/Heron-AI/pull/2296), [#2299](https://github.com/Ajmalpshaik/Heron-AI/pull/2299), [#2301](https://github.com/Ajmalpshaik/Heron-AI/pull/2301),
-[#2302](https://github.com/Ajmalpshaik/Heron-AI/pull/2302), [#2307](https://github.com/Ajmalpshaik/Heron-AI/pull/2307), [#2311](https://github.com/Ajmalpshaik/Heron-AI/pull/2311) and [#2312](https://github.com/Ajmalpshaik/Heron-AI/pull/2312) were merged after [Group UC](group-uc.md) was written. What they changed in a check that
+[#2302](https://github.com/Ajmalpshaik/Heron-AI/pull/2302), [#2307](https://github.com/Ajmalpshaik/Heron-AI/pull/2307), [#2311](https://github.com/Ajmalpshaik/Heron-AI/pull/2311), [#2312](https://github.com/Ajmalpshaik/Heron-AI/pull/2312), [#2317](https://github.com/Ajmalpshaik/Heron-AI/pull/2317) and [#2319](https://github.com/Ajmalpshaik/Heron-AI/pull/2319) were merged after [Group UC](group-uc.md) was written. What they changed in a check that
 is already in Group UC is in that row: UC7, UC8, UC28, UC30, UC37, UC41 and UC76.
 
 **What has been checked, and where:** without Revit only. The code compiles, the suites named in the rows run its rules, and the
@@ -25,6 +25,10 @@ results below the table; nothing here is a proof.**
 **Where:** the owner's PC with this add-in installed, **a new scratch model or a copy of a sample, never a real job model**. Revit 2024
 first. UE19 to UE24 name the release they need, and the test files are made for them. UE10 to UE13 also on one of 2025 to 2027, where that release is there. UE7 needs a test PC whose policy holds
 Changes off. [Group UB](group-ub.md) comes before any delete.
+
+**Which add-in, since 2026-12-27.** The one built from main `9c8ab8b09` is installed on the owner's PC, on Revit 2020, 2024,
+2026 and 2027. UE46 to UE49 need a newer one, built after pull request [#2317](https://github.com/Ajmalpshaik/Heron-AI/pull/2317).
+What is left of UE35, and the second half of UE40, now need an older add-in put back first, or a test PC that has one. They wait for that.
 
 | ID | Do this | Pass looks like |
 |---|---|---|
@@ -85,6 +89,18 @@ Changes off. [Group UB](group-ub.md) comes before any delete.
 | **UE45** | **Closing one of two of the same name.** Two copies of a scratch project in two folders, both open. Close the one behind, then look at Heron's banner and ask the chat which Revits are open. Then close the last one and ask again | The first time the one in front is still named. After the last one closes no model is named. |
 | | *The Activity pane* ([row 5b-2397](../fragment-issues/row-5b-2397.md)) | |
 | **UE42** | **Select and Zoom with two files of one name.** Two copies of a scratch project in two folders, both open. Change some elements from the chat in the first. Bring the second to the front and press Select, then Zoom, on that change. Then the first in front, and both again. Then close the first and press Select once more. Last, change something in a new project never saved, and press Select | With the first in front its elements are selected and zoomed to, and so are those in the new project. **Must refuse:** with the second in front *Nothing was selected*, with *Bring the other ... to the front*, and its selection is as it was; with the first closed, the pane names the file that is not open. No window is switched. |
+| | *Select and Zoom take only what can be picked* ([row 5b-2401](../fragment-issues/row-5b-2401.md)) - an add-in built after pull request [#2317](https://github.com/Ajmalpshaik/Heron-AI/pull/2317) | |
+| **UE46** | **Select on a new wall.** Make one wall from the chat, then press Select on that change in the Activity pane, and look at Properties | Only the wall is selected and Properties shows the wall, not *Multiple Categories Selected*. The pane says how many *cannot be picked by hand* and were left out. Write down what else was selected, if anything: sketch lines, the sun path, the work plane grid and viewports have a category, so they are not left out. |
+| **UE47** | **Nothing that can be picked.** Select a door by hand. Then press Select on a change that made only a view template | **Must refuse:** *Nothing in this change can be selected*, and the door is still selected. If the change also holds something that can be picked, that is selected: take another change. |
+| **UE48** | **In the Family Editor.** In a scratch family make one extrusion from the chat, then press Select on that change | The extrusion is selected, though it may have no category there. |
+| **UE49** | **Zoom with no view that shows it.** Make a wall on Level 1. Leave only a plan of another level open, one that does not show the wall, and press Zoom. Then open a plan of Level 1 and press Zoom again | **Must refuse the first zoom:** *no open view seems to show it. Open a view of its level, then press Zoom again*, in one short text, and no view opens. The second zooms to the wall. |
+| | *The report of family size tables* ([row 5b-2400](../fragment-issues/row-5b-2400.md)) - it needs no new add-in | |
+| **UE50** | **`REPORT_FAMILY_TABLES_IN_PROJECT` with no name**, in a project with many loaded families, one of them open before the run. Then again with `nameContains` one of the names it did not look at | An answer comes before 50 seconds, with what it read and the names of the families it did not look at. No family it opened is left open; the one that was open stays open. The second run reads that family whole. |
+| **UE51** | **The same with `timeLimitSeconds` 2** | **Must refuse** before any family is opened, naming 5 to 3600. |
+| | *A refusal that hands back the old value* ([row 5b-2406](../fragment-issues/row-5b-2406.md), [D-255](../decisions/D-255.md)) - it needs no new add-in, only a chat started on a main with pull request [#2319](https://github.com/Ajmalpshaik/Heron-AI/pull/2319) | |
+| **UE52** | **A formula Revit refuses.** In a scratch family with a parameter that already has a formula, set one that uses the parameter itself | **Must refuse:** the outcome line says REFUSED, not KEPT. The old formula and its value are still there in Family Types, and `heron_run_record` says REFUSED too. |
+| **UE53** | **A formula that is good, then cleared.** The same parameter: set a good formula, then clear it | Both say KEPT, and Family Types shows each. If the clear says NOTHING CHANGED or REFUSED, write it down. |
+| **UE54** | **Settings, the second value refused.** On a scratch project ask one of the energy, mechanical, structural or reinforcement settings tools for two values in one request, the second one Revit itself refuses | **Must refuse:** REFUSED, and the first setting reads its old value in Revit's own window. Write down the setting used; if Heron says no before Revit does, take another value. |
 | | *On a developer PC with no Revit open* | |
 | **UE41** | **The test sweep's command line** ([row 5b-2396](../fragment-issues/row-5b-2396.md)): `python brain/heron_unit_test.py --help`, then `--suite test_ci_gates.py`, with the last letter of the option missing. Then `python tests/test_bridge_roundtrip.py`, and look in Heron's `bridges` folder before and after | The help is printed at once. **Must refuse:** the second, with exit 2. Nothing is run by either. After the round trip the folder holds the files it held before, and no new one. |
 

@@ -296,6 +296,7 @@
 | [D-252](#d-252--a-trial-that-deletes-a-view-a-type-or-a-family-is-taken-back-before-it-is-finished-and-every-rollback-is-checked-against-the-whole-model) | A trial that deletes a view, a type or a family is taken back before it is finished, and every rollback is checked against the whole model | ⏳ Proposed - **the owner signs this by merging the pull request that carries it** · 2026-12-23 |
 | [D-253](#d-253--remember-my-switches-a-modeller-may-ask-heron-to-bring-changes-admin-publish-and-ask-to-delete-back-at-his-own-press-of-the-heron-button) | Remember my switches: a modeller may ask Heron to bring Changes, Admin, Publish and Ask to Delete back at his own press of the Heron button | ⏳ Proposed - **the owner signs this by merging the pull request that carries it** · 2026-12-26 |
 | [D-254](#d-254--heron-always-keeps-changes-admin-publish-and-ask-to-delete-as-the-modeller-leaves-them-for-everybody-and-the-row-remember-my-switches-goes) | Heron always keeps Changes, Admin, Publish and Ask to Delete as the modeller leaves them, for everybody, and the row "Remember my switches" goes | • Accepted · built, not yet run in Revit |
+| [D-255](#d-255--a-result-that-a-card-marks-as-what-the-model-holds-does-not-hide-the-cards-own-refusal-for-the-word-refused-alone) | A result that a card marks as what the model holds does not hide the card's own refusal, for the word REFUSED alone | ⏳ Proposed - **the code is in main, and the owner has not answered** · 2026-12-27 |
 
 ## Format
 
@@ -2464,3 +2465,13 @@ Heron's Settings gets one more row, *Remember my switches*, OFF for everybody un
 The row D-253 put in Heron's Settings goes, and Heron always keeps the four switches. The modeller's own press of one of them in Settings saves it, and makes the file when there is none, from the state every Revit starts in; nothing else does. Nothing turns on when Revit starts: they still come back only at his press of the Heron button on the ribbon, never once a chat has worked in that Revit, never past an administrator's ceiling. The owner, 2026-12-26, spoken, relayed by the parent session: *"Always remember that UI settings. Okay, no need that switch."* It turns saving on for every user, against his choice of the day before, *"off for other users until they choose it"*. Asked on 2026-12-27 whether it is for every user or only by choice, he typed *"YOU CAN MERGE"* and what to do next. **That was read as *for every user*; the words do not name the choice**, and the record has them whole. Still open: whether uninstalling Heron should delete the saved switches.
 
 **Full record:** [`decisions/D-254.md`](decisions/D-254.md)
+
+## D-255 — A result that a card marks as what the model holds does not hide the card's own refusal, for the word REFUSED alone
+
+**Status:** Proposed - **the code is in main, and the owner has not answered** · **Date:** 2026-12-27
+**Numbering:** the id `tools/next-id.py` printed free on 2026-12-27, with `origin/main` at `3a38e63ff` ending at D-254.
+**Extends, once accepted:** [D-168](decisions/D-168.md) item 2
+
+A formula Revit refused read KEPT when the parameter already had one, because the tool hands back the formula it still has and D-168 asks for every result to read zero. A card may now mark such a result `state: true`, and the word is REFUSED past it when Revit counted no change, the card's own `refused` holds a sentence, and every other result reads zero or false. The mark never gives NOTHING CHANGED.
+
+**Full record:** [`decisions/D-255.md`](decisions/D-255.md)

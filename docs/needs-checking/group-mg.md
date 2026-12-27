@@ -9,6 +9,10 @@
 
 **Tracked as GitHub issue [#903](https://github.com/Ajmalpshaik/Heron-AI/issues/903) since 2026-11-16** - the checks still owed are listed there; tick the group in that issue when they are done. Every result stays in this file.
 
+**Written back 2026-12-27, read on the card files - nothing was run in Revit.** This page calls `MOVE_ELEMENTS` PROVEN;
+it is DRAFT today, version 11. It calls `REPORT_ANALYTICAL_MODEL` DRAFT; it is PROVEN today, version 1. No check is struck
+by this.
+
 Asked for in the modeller's words: *"add an analytical member between these two points"*, *"create an
 analytical panel from these corners on Level 2"*, *"link these two analytical nodes with an analytical
 link"*, *"move the analytical line of this beam 200 mm down"*, *"associate this analytical member with that

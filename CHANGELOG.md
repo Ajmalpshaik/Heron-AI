@@ -23,11 +23,12 @@ its issue.
 
 ### Repaired on 2026-12-26 (only partly run in Revit)
 
-A round of repairs to faults that people and earlier checks had filed. **Part of the first repairs ran in Revit 2024 in the night
-of 26 December**; [Group UB](docs/needs-checking/group-ub.md) and [Group UC](docs/needs-checking/group-uc.md) hold what was
-seen and what is still owed. Those runs prove no tool. **Nothing merged after them has run in Revit**: its checks are
-[Group UE](docs/needs-checking/group-ue.md), and [Group UD](docs/needs-checking/group-ud.md) for the installer. A tool whose code
-moved is DRAFT again and still runs.
+A round of repairs to faults that people and earlier checks had filed, with a few more on 27 December. **Part of it ran in Revit
+2024 on 26 and 27 December**; Groups [UB](docs/needs-checking/group-ub.md), [UC](docs/needs-checking/group-uc.md) and
+[UE](docs/needs-checking/group-ue.md) hold what was seen and what is still owed. Those runs prove no tool. **Not run in Revit:** any
+other release than 2024, a shared model, and what was merged after those runs: the two lines below on what nobody can pick by
+hand and on Zoom, the one on the report of family size tables, and the one on a refused formula. The installer's checks are
+[Group UD](docs/needs-checking/group-ud.md). A tool whose code moved is DRAFT again and still runs.
 
 **Installing and removing**
 
@@ -98,6 +99,9 @@ moved is DRAFT again and still runs.
 - **Select and Zoom in the Activity pane** go by the file a change was made in, not only by its name. With two open files of one name
   they no longer select in the other one: the pane says which model to bring forward. For a change made before this version, they
   refuse when two open models have its name.
+- **Select and Zoom leave out what nobody can pick by hand**, such as a view template, and say how many. When nothing is left to
+  select, they say so and your selection stays as it is.
+- **When no open view shows the elements**, Zoom says so in short plain words and tells you to open a view of their level.
 - **A chat that works on a model never saved** no longer goes over to a saved project of the same name when its own model is closed.
   Before, a change could be made in that other project. Save the chat's model yourself for the first time, and on Revit 2020 to 2023,
   or in a family, Heron asks you to say *use this model* once.
@@ -114,6 +118,9 @@ moved is DRAFT again and still runs.
   instead of as a crash. A search that refuses what you asked, such as a match word it does not know, says REFUSED and why,
   not 0 found. Create MEP Runs' list of wrongly typed runs now reads as refused, and a stop that can carry Revit's own words reads
   as a crash.
+- **When Revit refuses a formula** on a family parameter that already has one, the reply and the run record now say REFUSED instead
+  of KEPT. The energy, mechanical, structural and reinforcement settings tools say REFUSED too when Revit refuses a value and nothing
+  was changed.
 - **A tool can no longer press Heron's own ribbon button.** Revit's commands and other add-ins' buttons work as before.
 - **A lookup that has to wait** no longer says the chat is just starting when it is not.
 - **The gap report** no longer counts a refusal as a fault in Heron, whether Revit or Heron said no. It and `heron_diagnose` may
@@ -166,6 +173,8 @@ moved is DRAFT again and still runs.
 
 - **A formula** that leaves a Yes/No on its old answer is told, with the sizes worked out from it. A size table names the
   column that is wrong, and a refused import leaves nothing behind.
+- **The report of family size tables** in a project stops itself in time. It gives what it read and names the families it did not
+  look at. One very slow family can still take too long.
 - **When the last corner of a shape is moved onto the first**, Heron says so, with the distance: in family forms, filled regions, a
   family's detail and symbolic lines, and openings in a project.
 - **Ask which material each form in a family has.** Heron lists it, says By Category where none is set, and names the family
@@ -207,6 +216,11 @@ moved is DRAFT again and still runs.
   - Changing a wall's location line or function, or a room's key value, finds the tool that does it. So do *create many walls from a
     list of lines* and *disallow join at a wall end*.
   - *Link two connectors and set the primary one* no longer offers the tool that deletes connectors first.
+  - A view's name or a note in quotes no longer decides which tool Heron picks: asking for a view called "Delete Later" finds the
+    view, not the delete tool. Revit's own names in quotes, such as "Room Bounding", still count. A few sentences with a
+    name in quotes now find a wrong tool, and are on the open list.
+  - *Change these walls to another type* finds the tool that changes a type, *use tees not taps for this pipe type* the one that
+    sets the routing, and *turn off "Crop Region Visible"* the one that has that setting.
 - **Eleven sentences that sounded like the whole model** but worked only on your selection no longer start a tool by themselves.
   The tools now say that they work on what is selected.
 - **What Heron says about its switches and about Ctrl+Z:** the Group Policy text and Heron's explanations say that your own
