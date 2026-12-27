@@ -39,6 +39,7 @@ All Revit 2024, 2026-12-27. The commit is not named for every one of these.
 - `FIND_NEAREST_ELEMENTS` and `CHECK_MINIMUM_CLEARANCE` with `against=selected`: PASS.
 - `CONNECT_AIR_TERMINALS` v6, three diffusers and a duct: two taken back with the distance Revit would
   move them and *needs a drop*, one with no duct in range. PASS for the refusals; a good tap NOT RUN.
+- `PLACE_ADAPTIVE_POINTS` v2: a point on the template's own refused, three placed: PASS.
 - `PLACE_FABRIC_SHEET` v1: no type and a duct refused, a sheet placed on a slab. **FAIL:** a point far
   outside the slab read KEPT with 3 modified - passed to another session, which holds the repair.
 
