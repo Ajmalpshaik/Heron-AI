@@ -50,9 +50,12 @@ contract:
       source: request
   provides:
     - name: newFile
-      # The path Revit holds now, read back from it after the change.
+      # The path Revit holds now, read back from it after the change. It is
+      # filled on every run, so it is marked as what Revit HOLDS: a refusal
+      # then reads REFUSED, not KEPT (seen in Revit 2024, 2026-12-27).
       role: result
       type: string
+      state: true
     - name: changed
       # False when Revit was already on this file - said, never passed off as
       # a change.
@@ -85,9 +88,9 @@ tests: tests/
 compatibility-note: >
   One implementation for every release. Application.SharedParametersFilename and
   Application.OpenSharedParameterFile() read the same in the API documents of
-  2020 and 2027. NOT SEEN IN REVIT: not one case has been run (D-30), and
-  whether Revit still holds the path after it is closed and opened again is not
-  known.
+  2020 and 2027. ONLY THE REFUSALS WERE SEEN IN REVIT, on 2024 on 2026-12-27:
+  no file has been set yet (D-30), and whether Revit still holds the path after
+  it is closed and opened again is not known.
 
 # ROUTING.
 #

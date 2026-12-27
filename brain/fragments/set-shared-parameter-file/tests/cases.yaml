@@ -1,7 +1,9 @@
 # SET_SHARED_PARAMETER_FILE - built 2026-12-27, issue #2163. D-30: the negative
 # case is what catches "succeeded and did nothing".
 #
-# NOT RUN: not one case below has been run in a Revit.
+# RUN IN PART on Revit 2024, 2026-12-27: the refusals for no file, a file that is
+# not one, a folder and no full path held, and the old file stayed set. Their
+# outcome line said KEPT and is REFUSED now, not run since. The rest: NOT RUN.
 #
 # THE ARRANGEMENT: a scratch project; two shared parameter files made by Revit
 # itself in a temporary folder, "A.txt" with three parameters and "B.txt" with
@@ -37,7 +39,7 @@ negative:
       path
 
   - given: >
-      NOT RUN. Notes.txt; then the folder itself; then "B.txt" alone
+      Notes.txt; then the folder itself; then "B.txt" alone
     expect: >
       each refused in words - no *META line, a folder, not a full path - and the
       dialog shows A.txt after each
