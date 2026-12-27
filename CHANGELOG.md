@@ -21,6 +21,20 @@ DRAFT again until it is proved again; it still runs in a chat, saying DRAFT
 ([D-249](docs/decisions/D-249.md)). What was found and not repaired is in rows 5b-2328 to 5b-2352, each with
 its issue.
 
+### New family tools and options, 27 December 2026 (not run in Revit)
+
+Each is DRAFT and says so when it runs. The checks owed are [Group UH](docs/needs-checking/group-uh.md).
+
+- **Change where a family form starts and ends** (`SET_FAMILY_FORM_ENDS`, new): an extrusion, a blend or a revolve that is already
+  there, with its id, material and cuts kept. Its profile stays yours to edit by hand: Revit lets no add-in do that in a family (#2213).
+- **Pick a loaded family by its name** (`SELECT_LOADED_FAMILY`, new), ready to delete; **Find Purgeable** prints each id (#2211).
+- **Set Family Formula** takes several formulas in one call and one Undo (#2157).
+- **Combine Family Forms** names the void that cannot cut, and where it nearly meets a face (#2214).
+- **Report Family Forms** and **Flex Family** give the finished size once the voids have cut, in one type or in every type (#2216).
+- **Set Family Connector Roles** takes a setting for each connector, so In on one and Out on the other is one call (#1995).
+- **Label Family Radius** labels a blend's base and top circles (#1995).
+- **Lock Form Sketch to Planes** holds the two end shapes of a swept blend (#1995).
+
 ### Repaired on 2026-12-26 (only partly run in Revit)
 
 A round of repairs to faults that people and earlier checks had filed, with a few more on 27 December. **Part of it ran in Revit
