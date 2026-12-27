@@ -165,14 +165,16 @@ else if (shapeAsked)
         viewRefused = true;
         refused.Add("a crop shape needs at least three curves forming a closed loop");
     }
-    else
+    else using (var shaping = new SubTransaction(view.Document))
     {
+        // Kept only when the shape was set. On a refusal it is rolled back below,
+        // and on a throw by the `using`, so the view is never written to.
+        shaping.Start();
+
         // SWITCH THE CROP ON BEFORE ASKING WHETHER IT CAN BE SHAPED - see the
         // header. The lines further down set the same two parameters AFTER
         // SetCropShape has succeeded, so they can never rescue a view the
         // guard below has turned away.
-        var cropWasOn = view.CropBoxActive;
-        var cropWasShown = view.CropBoxVisible;
         view.CropBoxActive = true;
         view.CropBoxVisible = true;
 
@@ -271,12 +273,10 @@ else if (shapeAsked)
             }
         }
 
-        // VERSION 3: nothing was cropped, so the two switches go back.
-        if (!applied)
-        {
-            view.CropBoxVisible = cropWasShown;
-            view.CropBoxActive = cropWasOn;
-        }
+        // VERSION 4: switching the crop off again by hand left the view as it was,
+        // and Revit still counted it as changed (Revit 2024, 2026-12-27).
+        if (applied) shaping.Commit();
+        else shaping.RollBack();
     }
 }
 else if (elements == null || elements.Count == 0)

@@ -30,7 +30,9 @@ capability: SET_VIEW_CROP
 # VERSION 4 (2026-12-27): a shape can be typed, as its `corners`. The note on
 # `boundary` said it could be typed, and on Revit 2024 what was typed was not
 # read. `boundary` stays the loop an earlier step hands on: a typed value is
-# never filled from a step before, so making it typed would have ended that.
+# never filled from a step before, so making it typed would have ended that. A
+# refused shape is rolled back whole: put back by hand, the crop was as it had been
+# and Revit still counted the view as changed, so a refusal read KEPT.
 version: 4
 source: OFFICIAL
 risk: MODIFY

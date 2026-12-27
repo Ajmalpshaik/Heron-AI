@@ -33,7 +33,9 @@ negative:
     expect: refused each time with what is wrong, and the view's crop as it was
 
   - given: VERSION 4. corners that make a figure of eight
-    expect: refused as rejected by Revit, and the crop as it was
+    expect: >
+      refused as rejected by Revit, and the crop as it was. On a plan that is not
+      cropped: still not cropped, and the outcome REFUSED with nothing modified
 
   - given: VERSION 2. an L whose corner lines miss each other by half a millimetre
     expect: >

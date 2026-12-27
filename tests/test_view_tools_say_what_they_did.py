@@ -177,6 +177,10 @@ def main():
     check(in_order(cs, "ring.RemoveAt(ring.Count-1)", "ring.Count<3", "loopCurves.Add(Line.CreateBound(",
                    "elseif(cornersWhy!=null)", "elseif(shapeAsked)", "view.CropBoxActive=true;"),
           "wrong corners are refused before the crop is touched")
+    check(in_order(cs, "using(varshaping=newSubTransaction(view.Document))", "shaping.Start();", "view.CropBoxActive=true;",
+                   "manager.SetCropShape(loop);", "if(applied)shaping.Commit();elseshaping.RollBack();", "view.CropBox=region;")
+          and "view.CropBoxActive=cropWasOn" not in cs,
+          "a refused shape is rolled back, so Revit counts nothing as changed")
     cs = code("displace-elements")
     check(in_order(cs, "hanging=id=>", "GetAdditionalElementsToDisplace(doc,view,id)",
                    "host.FindInserts(true,false,true,false)", "hostedOn(id)", ".Distinct()", "staysBehind="),
