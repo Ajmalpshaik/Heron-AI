@@ -46,7 +46,11 @@ capability: SET_MEP_SIZE
 # IS SAID. Revit 2024 kept 310 and 320 mm on a tray, neither in Cable Tray
 # Settings > Size, and version 4 said nothing. It is still set, for the reason
 # version 4 gives, and one line in `findings` names the size, the nearest two and
-# the trays, or says the list could not be read. NOT RUN.
+# the trays, or says the list could not be read. Seen on Revit 2024 the same day
+# (Group US). AND A LOST FLOW IS SAID (row 5b-2529): Revit 2024 left whole duct
+# systems with no flow after a resize, with every joint closed. A run that had a
+# flow before and none after the last regeneration is named; nothing is repaired.
+# That sentence is NOT RUN.
 version: 5
 source: OFFICIAL
 risk: MODIFY

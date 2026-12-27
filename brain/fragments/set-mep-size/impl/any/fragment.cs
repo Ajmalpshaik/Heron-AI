@@ -195,7 +195,32 @@ Func<List<double>, double, string, List<string>, string> traySays = (sizes, aske
         : trays.Count + " cable tray(s) have a " + name + " of " + mm(asked) + " mm, which Revit keeps, but "
             + hasNoSize("Cable Tray Settings > Size", sizes, asked) + ": " + who;
 };
+// VERSION 5, row 5b-2529: one sentence on the runs that had a flow before the
+// resize and have none after it, or none. Each run: its id, its flow before, its
+// flow now. Under nought is a flow that could not be read, and nothing is said.
+Func<List<Tuple<string, double, double>>, string> flowSays = runs =>
+{
+    var lost = runs.Where(one => one.Item2 > 1e-9 && one.Item3 >= 0.0 && one.Item3 <= 1e-9).Select(one => one.Item1).ToList();
+    return lost.Count == 0 ? "" : "NO FLOW SINCE THE RESIZE: right after it, Revit gives no flow for " + lost.Count
+        + " of these runs that had one before: " + string.Join(", ", lost.Take(10))
+        + (lost.Count > 10 ? " and " + (lost.Count - 10) + " more" : "")
+        + ". Read their flow again before anything is sized from it - where there is still none, check the system";
+};
 // ---- RUN ALONE: end
+// A duct's or a pipe's flow as Revit holds it, or -1 where it has no such number.
+Func<Element, double> flowOf = e =>
+{
+    try
+    {
+        foreach (var which in new[] { BuiltInParameter.RBS_DUCT_FLOW_PARAM, BuiltInParameter.RBS_PIPE_FLOW_PARAM })
+        {
+            var holds = e.get_Parameter(which);
+            if (holds != null && holds.StorageType == StorageType.Double) return holds.HasValue ? holds.AsDouble() : 0.0;
+        }
+    }
+    catch (Exception) { }
+    return -1.0;
+};
 Func<PipeSegment, double, string> hasNo = (segment, asked) => hasNoSize(segment.Name, sizesOf(segment), asked);
 
 // VERSION 4. The standard a conduit's type is set to, by name, or null - not read.
@@ -438,6 +463,8 @@ foreach (var element in tooSmall.Count > 0 ? new List<Element>() : elements)
 // pipe Revit left on a segment that does not list the size - a rule of its type
 // does, and Revit did not go over to that one - is taken out of the plan, and
 // the rest is written again. Each round leaves out at least one, so it ends.
+var flowsBefore = plan.GroupBy(step => step.Item1.Id)
+    .Select(same => Tuple.Create(same.First().Item1, flowOf(same.First().Item1))).ToList();
 var takenBack = new Dictionary<int, string>();
 for (var again = plan.Count > 0; again;)
 {
@@ -573,6 +600,12 @@ if (pending.Count > 0)
     }
     if (joinsNotRead > 0)
         findings.Add("Whether " + joinsNotRead + " of the runs are still joined to their neighbours could not be read");
+
+    // VERSION 5 (row 5b-2529): THE FLOW. Revit 2024 left whole duct systems with no
+    // flow after a resize, every joint still closed. Read after the last
+    // regeneration; what Revit does as the job is kept comes later and is not seen.
+    var flowLost = flowSays(flowsBefore.Select(one => Tuple.Create(one.Item1.Id.ToString(), one.Item2, flowOf(one.Item1))).ToList());
+    if (flowLost != "") findings.Add(flowLost);
 }
 if (ownerNotRead.Count > 0)
     findings.Add("Whether another user has it borrowed could not be read for " + ownerNotRead.Count + " run(s): "

@@ -180,6 +180,19 @@ for sizes, asked, ids, answer, shows in [
         continue
     CASES.append(("set-mep-size", 0, FEET, 'traySays(%s, %r / 304.8, "width", new List<string> { %s })'
                   % (sizes, float(asked), ", ".join('"%s"' % one for one in ids)), answer, "a cable tray, " + shows))
+LOST = ("NO FLOW SINCE THE RESIZE: right after it, Revit gives no flow for %s of these runs that had one before: %s. Read their "
+        "flow again before anything is sized from it - where there is still none, check the system")
+for runs, answer, shows in [
+        ([(7, 5, 0), (8, 5, 5), (9, 0, 0)], LOST % (1, "7"), "the one that lost it is named, not one that has it or never had"),
+        ([(7, 5, 4)], "", "another flow is not a lost one: nothing is said"),
+        ([(7, 5, -1), (8, -1, 0)], "", "a flow that could not be read: nothing is said"),
+        ([(n, 5, 0) for n in range(1, 13)], LOST % (12, "1, 2, 3, 4, 5, 6, 7, 8, 9, 10 and 2 more"), "ten are named, the rest counted")]:
+    if "flowSays = " not in raw("set-mep-size"):
+        check(False, "a flow after the resize, " + shows + " - the card has no such sentence")
+        continue
+    CASES.append(("set-mep-size", 0, FEET, "flowSays(new List<Tuple<string, double, double>> { %s })"
+                  % ", ".join('Tuple.Create("%d", %d.0, %d.0)' % one for one in runs), answer,
+                  "a flow after the resize, " + shows))
 for width, height, diameter, stop, shows in [
         (400, 250, 0, 0, "400 x 250 goes on"),
         (0, 0, 6, 0, "a 6 mm pipe goes on"),
@@ -286,6 +299,9 @@ check(in_order(size, "CheckoutStatus.OwnedByOtherUser", "ownerNotRead.Add(", "re
 check(in_order(size, "joinsBefore[element.Id] = joinsOf(element)", "parameter.Set(step.Item3)", "after < before",
                "joinsNotRead"),
       "SET_MEP_SIZE counts a run's joins before and after, and says when it could not")
+check(in_order(size, "flowsBefore = plan.GroupBy(", "attempt.Start()", "parameter.Set(step.Item3)", "doc.Regenerate();",
+               "else attempt.Commit();", "flowSays(flowsBefore.Select("),
+      "SET_MEP_SIZE reads each run's flow before the first write and again after the last regeneration (row 5b-2529)")
 shared = code("set-shared-parameter-file")
 check(in_order(shared, "oldFile = doc.Application.SharedParametersFilename", "File.Exists(asked)", "!hasMeta",
                "SharedParametersFilename = asked", "SharedParametersFilename = oldFile",

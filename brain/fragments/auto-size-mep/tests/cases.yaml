@@ -30,12 +30,20 @@ positive:
       Velocity on both agrees once the system has calculated
 
   - given: >
-      VERSION 3 (row 5b-2527) - NOT RUN. Several joined ducts of one system, all
-      with a flow, in one call
+      VERSION 3 (row 5b-2527) - seen on Revit 2024 (Group US, US12). Several
+      joined ducts of one system, all with a flow, in one call
     expect: >
       every one sized and `noFlow` empty. On Revit 2024 the code before this
       sized 3 of 8 and called the other 5 no flow, because their flows were read
       after the first ones had been resized
+
+  - given: >
+      VERSION 3 (row 5b-2529) - NOT RUN. Supply ducts that Revit leaves with no
+      flow once they are resized
+    expect: >
+      the sizes as they were worked out, and one finding, NO FLOW SINCE THE
+      RESIZE, with how many and their ids. Where Revit still gives the flow at
+      that moment, or the ducts keep it, the finding is not there
 
 negative:
   - given: >
