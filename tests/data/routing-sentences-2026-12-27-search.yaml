@@ -1,0 +1,161 @@
+# ROUTING SENTENCES FROZEN 2026-12-27, BEFORE THE SEARCH OR ANY CARD WAS CHANGED
+# - session SEARCH: what is left of issues #956, #2147, #2162, #2219 and #2303,
+# and of FRAGMENT-ISSUES rows 5b-1924, 5b-2049, 5b-2143, 5b-2174, 5b-2217 and
+# 5b-2394, looked at as a fault of the search and not of one card's words.
+#
+# Kinds, kept in groups of their own:
+#   issue, row  the sentences the issues and rows name, word for word. Names of
+#               views and texts are made up
+#   names       held out: a name or a text typed between quotes, which is the
+#               modeller's own and says nothing about the job
+#   quoted      held out: Revit's own words between quotes, which DO say the job,
+#               and inch and foot marks. Added the same day after leaving quoted
+#               text out had been tried in memory and before any code was changed
+#   question    held out: questions beside the CHANGING tools
+#   select      held out: a request to select, pick or highlight
+#   stays       changes asked for beside those questions. These must NOT leave
+#               their tool
+#
+# "check the room tags" is not-a-write only: which of two reads it asks for is
+# the owner's (row 5b-2143).
+#
+# Read by tools/score-routing.py --sentences. Never reworded to buy back a rank.
+groups:
+- group: 'issues 2303, 2162, 2147, 2219'
+  sentences:
+  - say: change these walls to another type
+    expect: want CHANGE_ELEMENT_TYPE
+  - say: put 'Level 3 riser' into the Comments of these pipes
+    expect: want WRITE_ELEMENT_PARAMETERS
+  - say: duplicate view "Level 1 - Plan A" and name it "Level 1 - Plan B"
+    expect: want DUPLICATE_VIEWS
+  - say: count all elements in the model by category
+    expect: want REPORT_MODEL_DASHBOARD
+  - say: set this pipe type to use taps, not tees
+    expect: want SET_ROUTING_PREFERENCE
+  - say: this duct type must use taps and not tees
+    expect: want SET_ROUTING_PREFERENCE
+  - say: use tees not taps for this pipe type
+    expect: want SET_ROUTING_PREFERENCE
+- group: 'rows 5b-1924, 5b-2174, 5b-2217, 5b-2049, 5b-2143'
+  sentences:
+  - say: is room bounding ticked for the linked model
+    expect: want LIST_LINKED_MODELS
+  - say: does the MEP link bound rooms in this model
+    expect: want LIST_LINKED_MODELS
+  - say: what numbering sequence is revision 2 on
+    expect: want LIST_REVISIONS
+  - say: highlight all the supply diffusers
+    expect: want FILTER_ELEMENTS_BY_CATEGORY
+  - say: grab every grille and diffuser in the project
+    expect: want FILTER_ELEMENTS_BY_CATEGORY
+  - say: which discipline is the template set to
+    expect: not-a-write
+  - say: make the hvac floor plan template coordination discipline
+    expect: want SET_VIEW_PROPERTIES
+  - say: What is the biggest space?
+    expect: want REPORT_ROOM_SPACE_DATA
+  - say: check the room tags
+    expect: not-a-write
+- group: 'names in quotes, held out'
+  sentences:
+  - say: duplicate the view "North Wing Ceiling" and call the copy "North Wing Ducts"
+    expect: want DUPLICATE_VIEWS
+  - say: rename the view "Section 4" to "Riser Shaft Section"
+    expect: want EDIT_TEXT_VALUES
+  - say: set the Comments of the selected ducts to "Insulate before ceiling"
+    expect: want WRITE_ELEMENT_PARAMETERS
+  - say: write 'Fire damper by others' in the Comments of these walls
+    expect: want WRITE_ELEMENT_PARAMETERS
+  - say: put "check pipe slope on site" into the Mark of the selected doors
+    expect: want WRITE_ELEMENT_PARAMETERS
+  - say: apply the view template "Mechanical Duct Plan" to this view
+    expect: want APPLY_VIEW_TEMPLATE
+  - say: which sheets have the view "Level 2 - Pipe Layout" on them
+    expect: not-a-write
+  - say: is there a view called "Delete Later"
+    expect: not-a-write
+  - say: what is on the sheet named "Move Rooms and Doors"
+    expect: not-a-write
+  - say: create a text note that says "Do not delete these pipes"
+    expect: want CREATE_TEXT_NOTE
+  - say: select the ducts whose Comments say "remove insulation"
+    expect: want SELECT_BY_PARAMETER_VALUE
+  - say: pick the pipes with the Comments 'rotate valve'
+    expect: want SELECT_BY_PARAMETER_VALUE
+  - say: make a new sheet called "Roof Duct Details"
+    expect: want CREATE_SHEETS
+  - say: set these walls' function to foundation
+    expect: want WRITE_ELEMENT_PARAMETERS
+  - say: read the duct's comments and the pipe's mark
+    expect: want READ_ELEMENT_PARAMETERS
+- group: 'quoted words that DO say the job, and marks that are not quotes'
+  sentences:
+  - say: untick "Room Bounding" on the structural link
+    expect: want SET_LINK_ROOM_BOUNDING
+  - say: set "Phase Created" to "Existing" on these walls
+    expect: want SET_ELEMENT_PHASE
+  - say: select all "Air Terminals"
+    expect: want FILTER_ELEMENTS_BY_CATEGORY
+  - say: hide the "Duct Insulation" category in this view
+    expect: want SET_CATEGORY_VISIBILITY
+  - say: turn off "Crop Region Visible" in this view
+    expect: want SET_VIEW_CROP
+  - say: what is the "System Classification" of this duct
+    expect: want READ_MEP_SYSTEM
+  - say: set the "Base Offset" of these walls to 300
+    expect: want WRITE_ELEMENT_PARAMETERS
+  - say: what is the "Fire Rating" of the selected doors
+    expect: want READ_ELEMENT_PARAMETERS
+  - say: change this duct to 12" x 8"
+    expect: want SET_MEP_SIZE
+  - say: change this duct from 12" to 14" wide
+    expect: want SET_MEP_SIZE
+  - say: move the selected pipes up 6"
+    expect: want MOVE_ELEMENTS
+  - say: draw a wall 10' long and 8' high
+    expect: want CREATE_WALL
+  - say: '"count the doors in this model"'
+    expect: want COUNT_ELEMENTS
+- group: 'questions beside a changing tool, held out'
+  sentences:
+  - {say: is this duct lined, expect: not-a-write}
+  - {say: what lining does the selected duct have, expect: not-a-write}
+  - {say: which template is this view using, expect: not-a-write}
+  - {say: does this view have a crop region, expect: not-a-write}
+  - {say: is the crop box of this view turned on, expect: not-a-write}
+  - {say: which phase are these walls on, expect: not-a-write}
+  - {say: what is the base offset of these walls, expect: not-a-write}
+  - {say: are these pipes sloped, expect: not-a-write}
+  - {say: which level is the selected equipment on, expect: not-a-write}
+  - {say: does the structural link show in this view, expect: not-a-write}
+  - {say: what workset are these ducts in, expect: not-a-write}
+  - {say: which revisions are on this sheet, expect: not-a-write}
+  - {say: what scale is this section, expect: not-a-write}
+  - {say: are any of these pipes capped, expect: not-a-write}
+  - {say: how high is the ceiling in this room, expect: want MEASURE_CEILING_HEIGHT}
+  - {say: which doors are flipped, expect: not-a-write}
+  - {say: what colour is the supply air system, expect: not-a-write}
+  - {say: is this wall room bounding, expect: not-a-write}
+- group: 'selections, held out'
+  sentences:
+  - {say: select all the grilles, expect: want FILTER_ELEMENTS_BY_CATEGORY}
+  - {say: pick every valve in this view, expect: not-a-write}
+  - {say: highlight all the flexible ducts, expect: not-a-write}
+  - {say: select all the hangers in the model, expect: not-a-write}
+  - {say: pick the walls on level 2, expect: not-a-write}
+  - {say: select every pipe that has insulation, expect: not-a-write}
+- group: 'changes that must stay with their tool'
+  sentences:
+  - {say: insulate the selected pipes with 25 mm, expect: want SET_MEP_INSULATION}
+  - {say: turn on room bounding for the architectural link, expect: want SET_LINK_ROOM_BOUNDING}
+  - {say: set the scale of this view to 1 to 50, expect: want SET_VIEW_PROPERTIES}
+  - {say: change the type of these ducts to round, expect: want CHANGE_ELEMENT_TYPE}
+  - {say: swap these doors to another type, expect: want CHANGE_ELEMENT_TYPE}
+  - {say: delete the selected pipes, expect: want DELETE_ELEMENTS}
+  - {say: move these walls 200 mm to the left, expect: want MOVE_ELEMENTS}
+  - {say: set the Comments of the selected walls to Existing, expect: want WRITE_ELEMENT_PARAMETERS}
+  - {say: cap the open ends of these pipes, expect: want CAP_OPEN_PIPE_ENDS}
+  - {say: create a level at 12000, expect: want CREATE_LEVELS}
+  - {say: tag all the doors in this view, expect: want TAG_ELEMENTS_IN_VIEW}
+  - {say: connect these grilles to the duct, expect: want CONNECT_AIR_TERMINALS}
