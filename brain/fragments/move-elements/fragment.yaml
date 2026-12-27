@@ -9,9 +9,17 @@ semantic-identity: "move these elements up, down or sideways by a distance, or t
 kind: action
 domain: revit.geometry
 capability: MOVE_ELEMENTS
-version: 11
+version: 12
 source: OFFICIAL
 risk: MODIFY
+
+# VERSION 12 (2026-12-27) - FRAGMENT-ISSUES row 5b-2445: NOTHING MOVED, NOTHING
+# KEPT. On Revit 2024 a desk that cannot leave its level, asked up 40 mm, answered
+# "0 moved the whole offset ... 1 did not move" under an outcome of KEPT, because
+# Revit counted the desk as changed. The moves are now a step of their own, rolled
+# back when not one element left its place, and `findings` says nothing was kept.
+# When one did move, or could not be read back, all is as in version 11. Read in
+# the code, NOT RUN in Revit.
 
 # VERSION 11 (2026-12-21) - FRAGMENT-ISSUES row 5b-2312, issue #2085: to a point,
 # a text note or a label is in `textNotMoved` (new) with the reason in its own
@@ -317,6 +325,7 @@ contract:
       # VERSION 2. The four outcomes in a sentence, or why nothing moved.
       # VERSION 6 (row 5b-2054): in a family, also the likely reason a form
       # did not move and the next step - one sentence for each kind.
+      # VERSION 12 (row 5b-2445): and that nothing was kept, when nothing moved.
       type: IList<string>
 
 proof:

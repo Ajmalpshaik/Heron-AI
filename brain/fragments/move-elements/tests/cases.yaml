@@ -1,6 +1,14 @@
 # D-30: the negative case is what catches "succeeded and did nothing".
 
 positive:
+  # VERSION 12 (2026-12-27) - row 5b-2445. NOT RUN.
+  - given: >
+      one desk whose Elevation from Level is read-only and one that can move, both
+      by offset 0,0,40
+    expect: >
+      moved 1, the desk in `blocked`, KEPT - the one that could move did, and
+      nothing is rolled back for the one that could not
+
   - given: >
       VERSION 9 (row 5b-2166), THE CONTROL. Elements none of which is pinned,
       moved by an offset
@@ -131,6 +139,15 @@ positive:
       tolerance is still 1 mm
 
 negative:
+  # VERSION 12 (2026-12-27) - row 5b-2445. NOT RUN on version 12. Version 11 on
+  # Revit 2024 answered "0 moved ... 1 did not move" and KEPT.
+  - given: >
+      a desk whose Elevation from Level is read-only, on its own, by offset 0,0,40 -
+      then put at its own X and Y, 40 mm higher, with toPoint
+    expect: >
+      both times moved 0, the desk in `blocked`, `findings` saying nothing moved so
+      nothing was kept, the change count 0 and the outcome not KEPT
+
   - given: >
       VERSION 9 (row 5b-2166). A Revit link that is PINNED, and an unpinned
       element beside it, moved by an offset - then a PINNED point-based family
