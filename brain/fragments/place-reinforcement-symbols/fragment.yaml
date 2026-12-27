@@ -57,7 +57,10 @@ semantic-identity: "put Revit's area, path or fabric reinforcement symbol on eac
 kind: action
 domain: revit.annotation
 capability: PLACE_REINFORCEMENT_SYMBOLS
-version: 1
+# VERSION 2 (2026-12-27, row 5b-2486): the symbol type is activated after the
+# last check that can leave a host alone, so a host left alone changes nothing.
+# NOT RUN in Revit.
+version: 2
 source: OFFICIAL
 risk: MODIFY
 

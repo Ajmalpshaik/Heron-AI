@@ -178,6 +178,12 @@ positive:
 
 negative:
   - given: >
+      VERSION 7 (row 5b-2486) - a loaded door type never used in the project, and one
+      point with no wall within reach
+    expect: >
+      placed 0, the point in `noWall`, and 0 modified - the type is not activated.
+      The same type at a point on a wall is placed as before. NOT RUN
+  - given: >
       the same window type and wall with `sillHeight` "2500" - a sill whose
       head, under the type's height, stands above the wall's top
     expect: >

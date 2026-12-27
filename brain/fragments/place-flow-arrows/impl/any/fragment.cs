@@ -79,14 +79,6 @@ else if (spacing <= 0)
 {
     refused = "A spacing of zero or less would place arrows for ever, or none at all.";
 }
-else
-{
-    if (!arrow.IsActive)
-    {
-        try { arrow.Activate(); doc.Regenerate(); }
-        catch { refused = "The symbol could not be activated, so nothing can be placed."; }
-    }
-}
 
 if (refused.Length == 0)
 {
@@ -148,6 +140,11 @@ if (refused.Length == 0)
         }
         int refusedHere = 0;
         string lastReason = "";
+
+        // VERSION 3 (2026-12-27, row 5b-2486): the type is made ready here, once a
+        // run is found that takes an arrow. Version 2 did it first, so a call with
+        // no such run still changed the project. A failure here stops the call.
+        if (!arrow.IsActive) { arrow.Activate(); doc.Regenerate(); }
 
         // Start half a spacing in, so an arrow does not sit on a fitting.
         for (double along = spacing / 2.0; along < length; along += spacing)

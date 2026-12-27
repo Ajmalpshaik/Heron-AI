@@ -14,7 +14,10 @@ capability: PLACE_FLOW_ARROWS
 # by run, in `notPlaced` (new); and the direction is read between the run's two
 # ends, never towards a branch off its side. Found reading the code, NOT RUN in
 # Revit.
-version: 2
+# VERSION 3 (2026-12-27, row 5b-2486): the arrow type is activated only when a
+# run is found that takes an arrow, so a call that places none changes nothing.
+# NOT RUN in Revit.
+version: 3
 source: OFFICIAL
 risk: MODIFY
 

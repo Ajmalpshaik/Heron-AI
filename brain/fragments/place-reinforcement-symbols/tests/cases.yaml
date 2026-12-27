@@ -36,6 +36,11 @@ positive:
     expect: placed 0, PR1 in alreadyHere - no second symbol stacked
 
 negative:
+  # VERSION 2 (row 5b-2486). NOT RUN.
+  - given: a symbol type never used in the project, and only walls selected
+    expect: >
+      placed 0, the walls in `notReinforcement`, and 0 modified. The same type on
+      an area reinforcement is placed as before
   - given: >
       the walls of Level 1 instead - FILTER_ELEMENTS_BY_CATEGORY with Walls -
       with the same view
