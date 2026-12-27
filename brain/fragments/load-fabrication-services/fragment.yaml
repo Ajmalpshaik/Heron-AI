@@ -1,0 +1,113 @@
+heron-agent: HERON-REVIT-SYS-030
+heron-step: 17
+heron-status: DRAFT
+heron-since: 0.1.0
+heron-layer: brain
+
+id: FRG-MEP-110
+semantic-identity: "load these fabrication services into the project, or unload ones nobody has drawn with"
+kind: action
+domain: revit.mep
+capability: LOAD_FABRICATION_SERVICES
+version: 1
+source: OFFICIAL
+risk: MODIFY
+
+# WHY IT EXISTS - a comment, not `purpose`, because `purpose` is searched.
+# Issue #2226. REPORT_FABRICATION_SETUP says "it is in the configuration but not
+# loaded - load it in MEP Fabrication Settings" and no card could.
+#
+# HALF OF THE ISSUE, ON PURPOSE. Choosing or swapping the configuration itself
+# (FabricationConfiguration.SetConfiguration) is left in Revit's own dialog: it
+# needs a configuration installed on the PC to be seen working, and it decides
+# what every fabrication part in the project is.
+#
+# WRITTEN NEW, NOT WIDENED - the near cards read first:
+#   REPORT_FABRICATION_SETUP          a READ of the same services.
+#   CONVERT_TO_FABRICATION            draws parts from a service already loaded.
+#   CHANGE_FABRICATION_SERVICE_SIZE   moves parts between loaded services.
+purpose: >
+  Loads fabrication services by name into a project whose fabrication
+  configuration is already chosen, or unloads them. One that is loaded already,
+  is not in the configuration, or has parts drawn in it when unloading is
+  named and left out, and the others go on. Reloading the configuration from
+  its source is done only when asked, and is taken back if it would disconnect
+  anything drawn. What is loaded afterwards is read back.
+
+contract:
+  needs:
+    - name: doc
+      type: Document
+    # The services by the name MEP Fabrication Settings shows, or by the
+    # abbreviation, ; between them.
+    - name: services
+      type: string
+      source: request
+    # true unloads them instead. A service with parts drawn in it stays.
+    - name: unload
+      type: bool
+      source: request
+      optional: true
+      absent: "false"
+    # true reads the configuration again from its source first. It may update
+    # parts already drawn, so ASK THE MODELLER; only when the reply says Revit
+    # wants it.
+    - name: reloadFirst
+      type: bool
+      source: request
+      optional: true
+      absent: "false"
+  provides:
+    - name: changedCount
+      # Services loaded, or unloaded, and read back as such.
+      role: result
+      type: int
+    - name: changedServices
+      role: result
+      type: string
+    - name: alreadySo
+      # Asked for and already loaded, or already not loaded (D-52).
+      role: accounting
+      type: string
+    - name: leftOut
+      # Asked for and not done, each with its reason, one string (D-52).
+      role: accounting
+      type: string
+    - name: loadedNow
+      # Every service loaded in the project after the run (D-52).
+      role: accounting
+      type: string
+    - name: refused
+      # Why nothing was done at all, in the modeller's words. Null when it ran.
+      # `refusal` so the reply prints it every time (D-52, row 5b-1505).
+      role: refusal
+      type: string
+    - name: findings
+      type: IList<string>
+
+revit: ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"]
+runtime: [net472, net48, net8.0-windows, net10.0-windows]
+tests: tests/
+
+compatibility-note: >
+  One implementation for every release. LoadServices, UnloadServices,
+  ReloadConfiguration, GetAllServices, GetAllLoadedServices and
+  GetAllUsedServices are the same in the API documents of 2020 and 2027. NOT
+  SEEN IN REVIT: not one case has been run (D-30), and it needs a fabrication
+  configuration installed on the PC. The documents say a configuration must be
+  reloaded before services are loaded; whether that holds in a session where
+  the dialog has just been used is not known.
+
+# ROUTING.
+#
+#   "load a fabrication service into the project"      -> here
+#   "which fabrication services are loaded"            -> REPORT_FABRICATION_SETUP
+#   "convert these ducts to fabrication parts"         -> CONVERT_TO_FABRICATION
+#
+# These sentences were written by the agent that made the card on 2026-12-27,
+# not quoted from a modeller.
+utterances:
+  - load a fabrication service into the project
+  - load these fabrication services
+  - unload the fabrication services nobody uses
+  - add more fabrication services from the configuration
