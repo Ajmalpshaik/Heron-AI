@@ -31,7 +31,7 @@
 //                          "all": a material or a sketch plane is filed under a
 //                          model category and has no extent. Not a Level, as
 //                          REPORT_LEVEL_ELEVATIONS counts them
-//   an element's level     FILTER_ELEMENTS_BY_CATEGORY's four steps, in its
+//   an element's level     as FILTER_ELEMENTS_BY_CATEGORY finds it, in its
 //                          order - a duct keeps its level ONLY on its start level
 //   worksets               LIST_WORKSETS: user worksets only, by name
 //   warnings               READ_MODEL_WARNINGS: grouped by the text, Error the
@@ -458,8 +458,8 @@ var sectionsNotRead = 0;
         var levelOf = new Dictionary<ElementId, Level>();
         var onLevel = new Dictionary<ElementId, int>();
         // KEYED BY THE WorksetId ITSELF, as COPY_ELEMENTS keys its worksets -
-        // no number is read off an id (Revit 2026 took IntegerValue away
-        // from ElementId, and a reader cannot tell the two apart).
+        // no number is read off an id: Revit 2026 took IntegerValue away from
+        // ElementId, and a search for that name would stop on this one too.
         var onWorkset = new Dictionary<WorksetId, int>();
         var noLevel = 0;
         var unreadable = 0;
