@@ -511,3 +511,8 @@ utterances:
   # by its name (rows 5b-2124, 5b-2125) were tried and moved nothing: this card
   # stays 13th by nearness there, its long purpose outweighing any line.
   - pick out every element of one curtain wall type
+  # ADDED 2026-12-27 (issue #2303): the search leaves a text in quotes out of
+  # the ranking, and what is left of "which elements have the Comments '...'"
+  # reached EXPORT_PARAMETERS_TO_CSV. A second line saying "pick" or "show me"
+  # was tried and taken back: it drew "set the Comments of ..." here.
+  - which elements have this in their Comments

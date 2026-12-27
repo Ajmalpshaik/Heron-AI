@@ -551,6 +551,10 @@ def retrieve(store, text, revit=None, domain=None, kind=None, limit=5,
     if not allowed:
         return [], excluded
 
+    # A name or a note between quotes is the modeller's own words, not the job:
+    # both routes read the sentence without it (issue #2303).
+    text, _quoted = SEARCH.without_quoted(store, text)
+
     keep = set(row["id"] for row in allowed)
     by_id = dict((row["id"], row) for row in allowed)
     candidates = {}
@@ -1118,8 +1122,13 @@ def find(store, text, revit=None, limit=5, ceiling=None):
     # lives in Contest with the rest of the numbers, because 00-structure.md
     # s3.7's rule is that this measurement is built ONCE: three copies of it
     # become three numbers that disagree.
+    read, quoted = SEARCH.without_quoted(store, text)
+    if quoted:
+        note += (". Ranked without the quoted text, read as a name or a note of "
+                 "the modeller's own: %s"
+                 % ", ".join('"%s"' % name for name in quoted))
     contest = Contest(ranked, len(allowed), pool,
-                      SEARCH.match_breadth(store, text, keep=keep))
+                      SEARCH.match_breadth(store, read, keep=keep))
     note += ". " + contest.sentence()
 
     return SEARCH.Answer(

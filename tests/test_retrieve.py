@@ -25,6 +25,9 @@ WHAT IT PROVES
      change is, and with only writes matching the answer is nothing.
  10. A capability asked for by its own NAME is that capability, on the whole
      library - never the nearest other tool, which was a delete (row 5b-2240).
+ 11. A name or a note between quotes is left out of the ranking, and only of
+     the ranking (issue #2303). Revit's own names, inch and foot marks,
+     apostrophes and a sentence that is only a quote are left alone.
 """
 
 import os
@@ -219,6 +222,69 @@ def exact_names():
         check(SEARCH.as_capability("ducts") is None
               and R.find(store, "NO_SUCH_TOOL_NAME").route != "identity",
               "one word is never read as a name, and a name nothing has is ranked")
+    finally:
+        store.close()
+        shutil.rmtree(home, ignore_errors=True)
+        os.environ.pop("HERON_KNOWLEDGE", None)
+    print()
+
+
+def quoted_text():
+    """Section 11 - issue #2303, on a library of four cards."""
+    print("11. A NAME BETWEEN QUOTES DOES NOT CHOOSE THE TOOL - issue #2303")
+    home = tempfile.mkdtemp(prefix="heron-retrieve-quotes-")
+    os.environ["HERON_KNOWLEDGE"] = home
+    import heron_scope as SCOPE
+    import heron_search as SEARCH
+    import heron_embed as EMBED
+    import heron_retrieve as R
+    store = SCOPE.open_scope(SCOPE.GLOBAL)
+    try:
+        for fid, capability, identity, risk in (
+                ("FRG-QA-920", "FIND_DRAWINGS", "find a view by its name", "READ"),
+                ("FRG-QA-921", "DELETE_THINGS", "delete later the things given", "MODIFY"),
+                ("FRG-QA-922", "TICK_BOUNDING", "tick Room Bounding on a link", "MODIFY"),
+                ("FRG-QA-923", "REMOVE_LAGGING", "remove insulation", "MODIFY")):
+            add(store, fid, capability, identity, risk=risk)
+        SEARCH.index(store, force=True)
+        EMBED.index(store, force=True)
+
+        def left(text):
+            return SEARCH.without_quoted(store, text)
+
+        for text, kept, dropped in (
+                ('find the view "Delete Later" for me', "find the view for me", ["Delete Later"]),
+                ("find the view 'Delete Later'", "find the view", ["Delete Later"]),
+                (u"find the view \u201cDelete Later\u201d", "find the view", ["Delete Later"]),
+                (u"find the view \u2018Delete Later\u2019", "find the view", ["Delete Later"]),
+                ('copy "Plan A" as "Plan B"', "copy as", ["Plan A", "Plan B"]),
+                # A card writes these words, but the note is not a name.
+                ('put "remove insulation" on these', "put on these", ["remove insulation"])):
+            check(left(text) == (kept, dropped), "%r is ranked as %r" % (text, left(text)[0]))
+        for text, why in (
+                ('untick "Room Bounding" on it', "a card writes that name"),
+                ('make this duct 12" x 8"', "inch marks"),
+                ('a duct from 12" to 14" wide', "inch marks"),
+                ("a wall 10' long and 8' high", "foot marks"),
+                ("get the architect's grids and the engineer's levels", "apostrophes"),
+                ("move the architects' levels to the engineers' grids", "apostrophes"),
+                ('"find a view"', "nothing else was said"),
+                ('find the view "Delete', "the quote never closes"),
+                ('find the view ""', "nothing is quoted"),
+                ("", "nothing was said")):
+            check(left(text) == (text, []), "%r is ranked whole - %s" % (text, why))
+
+        answer = R.find(store, 'find the view "delete later the things"')
+        check(answer.fragment_id == "FRG-QA-920",
+              "a view named after another tool's words is still found, not deleted (%s)"
+              % answer.fragment_id)
+        check("delete later the things" in answer.note,
+              "and the answer says what was left out: %s" % answer.note)
+        ranked, _ = R.retrieve(store, 'find the view "delete later the things"')
+        check(ranked and ranked[0].id == "FRG-QA-920", "every caller of the ranking gets the same")
+        answer = R.find(store, '"delete later the things given"')
+        check(answer.fragment_id == "FRG-QA-921",
+              "a phrase typed inside quotes is still read whole (%s)" % answer.fragment_id)
     finally:
         store.close()
         shutil.rmtree(home, ignore_errors=True)
@@ -572,6 +638,7 @@ def main():
 
     question_ceiling()
     exact_names()
+    quoted_text()
 
     if FAILURES:
         print("FAILED - %d check(s):" % len(FAILURES))

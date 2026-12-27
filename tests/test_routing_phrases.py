@@ -291,6 +291,25 @@ CHANGES = [
      "5b-2188: answered REPORT_DOOR_ROOM_LINKS"),
     ("change this wall's location line from wall centerline to core centerline",
      "WRITE_ELEMENT_PARAMETERS", "5b-2188: answered REPORT_COMPOUND_STRUCTURE"),
+    # Held 2026-12-27. The words between quotes are left out of the ranking
+    # (heron_search.without_quoted), so what a view is called no longer decides.
+    ("change these walls to another type", "CHANGE_ELEMENT_TYPE",
+     "issue #2303: answered WRITE_ELEMENT_PARAMETERS"),
+    ("put 'Level 3 riser' into the Comments of these pipes", "WRITE_ELEMENT_PARAMETERS",
+     "issue #2303: answered CAP_OPEN_PIPE_ENDS"),
+    ('duplicate view "Level 1 - Plan A" and name it "Level 1 - Plan B"', "DUPLICATE_VIEWS",
+     "issue #2303: answered CREATE_PROJECT_REFERENCE_PLANES"),
+    ('rename the view "Section 4" to "Riser Shaft Section"', "EDIT_TEXT_VALUES",
+     "issue #2303: answered CREATE_SECTION_VIEW"),
+    ('create a text note that says "Do not delete these pipes"', "CREATE_TEXT_NOTE",
+     "issue #2303: answered READ_ELEMENT_PARAMETERS"),
+    ('turn off "Crop Region Visible" in this view', "SET_CROP_BOX_SETTINGS",
+     "issue #2303: answered SET_VIEW_CROP, which sizes a crop"),
+    ("use tees not taps for this pipe type", "SET_ROUTING_PREFERENCE",
+     "issue #2219: answered REPORT_ROUTING_PREFERENCES"),
+    # Right on main too, and held: a name of Revit's own in quotes still counts.
+    ('untick "Room Bounding" on the structural link', "SET_LINK_ROOM_BOUNDING",
+     "issue #2303: the quoted words are the job"),
 ]
 
 _WORDS = "2026-12-26: a read on main b508d5c6, a write once the write beside it was reworded"
@@ -468,6 +487,19 @@ READS = [
     ("list the wall types with their thickness", "REPORT_COMPOUND_STRUCTURE"),
     # Right on main too, and held: SET_ROUTING_PREFERENCE's new words took it.
     ("does this pipe type use tees or taps", "REPORT_ROUTING_PREFERENCES"),
+    ("do these pipes branch with tees or with taps", "REPORT_ROUTING_PREFERENCES"),
+    # Issue #2303: each reached a write, by the words between the quotes -
+    # MOVE_ELEMENTS, REMOVE_MEP_INSULATION, DELETE_ELEMENTS,
+    # CENTER_VIEWPORTS_ON_SHEETS and APPLY_VIEW_TEMPLATE.
+    # The first two by the quote rule alone: neither needed a card line.
+    ('find the view named "move this duct"', "FIND_VIEWS"),
+    ('select the ducts whose Comments say "remove insulation"', "SELECT_BY_PARAMETER_VALUE"),
+    ('is there a view called "Delete Later"', "FIND_VIEWS"),
+    ('what is on the sheet "move this duct"', "LIST_VIEWS_ON_SHEET"),
+    ('which views use the view template "Riser 3 Rooms"', "FIND_VIEWS"),
+    # And what is left once the quoted words are out must not reach a write
+    # either: EXPORT_PARAMETERS_TO_CSV, before the card said it.
+    ('which elements have the Comments "move this duct"', "SELECT_BY_PARAMETER_VALUE"),
 ]
 
 NO_TOOL = []
