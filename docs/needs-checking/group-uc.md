@@ -250,3 +250,16 @@ nothing is signed or promoted. A row not named here did not run.
 | UC52 | **FAIL** on one part: a solid that vanished in trial 4 was not said; another session repairs it and records its own row (its item 14). Passed: tiny half-circle arcs drawn in an extrusion, blend and sweep path, a 0.63 mm arc refused by name, locks 2 new, then 1 new and 2 already, then NOTHING CHANGED, a plane with no face refused, 5 flex trials with the values back | the region arc (no region type in the family), the nested part |
 | UC59 | **Part.** `FIND_CLASHES` on a pipe clear of the new wall said *through nothing*; `COMPARE_ELEMENTS` on nine ran | a clashing pipe, the overlapping wall pairs, the Navisworks file, one ceiling over three rooms |
 | UC62 | **Part.** Groups: 7 types and 2 assemblies listed | workshared, unused types, phases |
+
+### Later run on Revit 2024, 2026-12-27 (sixth batch)
+
+Main `831bc8597`, a scratch project or a scratch copy of a Revit sample. No proof: nothing is signed or
+promoted. A row not named here did not run.
+
+| ID | Result | Left |
+|---|---|---|
+| UC23 | **Part.** `place-adaptive-components` v2: two groups gave two instances, read back; a group of 2 for 3 points was named. **Three points in one place were placed**, and a call that placed 0 was KEPT with 2 modified - both passed to another session | a group Revit will not take |
+| UC31 | **Part**, the `PLACE_LINE_BASED_FAMILY` part only: a beam was placed. A line based Generic Model cannot be placed by any tool, and a wrong type was KEPT with 1 modified: **FAIL**, passed to another session | the other ten tools |
+| UC42 | **Part, PASS**, the openings audit: 8 pipes in one opening counted 8, six named *and 2 more*; an empty opening was reported STALE | two wrong joints |
+| UC59 | **Part, PASS.** Eight pipes through one wall were each found with the wall named; two overlapping wall pairs read as one line twice, then two lines each with its own pair's ids; one ceiling over three rooms gave each room its own height and coverage, and a room whose limit was under it read NO CEILING MEASURED with the reason | the Navisworks file, an in-place ceiling, a link on 2024 |
+| UC61 | **Part.** Passed: pipe schedules (20, and the segments using them), connector loads in L/s and Pa (an unconnected duct said empty), duct weight with a flex duct listed and not weighed (the weights carry no unit), filterable parameters, view template control on views without one, a type catalogue in a project refused, the bounding box of 1,053 of 1,053 ducts. **FAIL:** the pressure drop read internal units and listed all 32 systems for a name that matched none - repaired in pull request #2402 | the pressure drop on the repair; room limits, view references, energy settings, constraints, material takeoff, family tables, global parameters, sprinkler and space reports |

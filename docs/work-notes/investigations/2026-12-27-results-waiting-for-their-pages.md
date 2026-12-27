@@ -1,18 +1,46 @@
 # Revit 2024 results waiting for their check pages - 2026-12-27
 
-**Why they are here.** Their group pages were being changed by open pull requests (#2360; TW by #2336) when they were
-written. **Move each row into its page once those have merged, then delete this note.** Main `7e257f02e`,
-scratch projects. No proof: nothing is signed or promoted.
+**Why they are here.** The TV and TW pages are being changed by open pull requests #2331 and #2336.
+**Move each row into its page once those have merged, and keep the second half of this note until
+somebody has read it.** Scratch projects and scratch copies of Revit's own samples. No proof: nothing is
+signed or promoted.
 
 | ID | Page | Result | Left |
 |---|---|---|---|
-| DK4 | [DK](../../needs-checking/group-dk.md) | **Part, PASS.** A grid drawn 0.020 degrees off was straightened and read back | a reference plane - NOT RUN, the plane tool takes distances from a datum so no slanted plane was made |
-| DK6 | [DK](../../needs-checking/group-dk.md) | **PASS.** Five sketch lines of a floor: NOTHING CHANGED, each *left alone - a line inside a sketch - change it in sketch mode* | - |
-| LY5 | [LY](../../needs-checking/group-ly.md) | **Part, PASS.** A wall handed to `SET_FRAMING_END_EXTENSION`: REFUSED, *not structural framing* | the rest of the row |
 | TW11 | [TW](../../needs-checking/group-tw.md) | **PASS**, on `831bc8597`: two marks to Section 2, one moved, the callout named with Revit's reason | - |
+| TV3 | [TV](../../needs-checking/group-tv.md) | **Part, PASS.** 509 terminals, no mismatch | the negative - NOT RUN |
+| TV4 | TV | **PASS.** `AUTO_SIZE_PIPE` v2: 13 single pipes needing 47 mm, with bores 40.8 and 51.4 listed, took 63 every time, also with the sizes in the other order (that one kept, Diameter read back 2 1/2"); sizes 15 and 20 refused, *needs 58.0 mm bore, which is larger than every size*. In the plumbing sample copy 2,219 of 3,056 pipes DO carry a flow, against what pull request #2331 records | - |
+| TV5 | TV | **Part.** 266 rectangular and round unlined ducts agree. **FAIL** on lined ducts, being repaired in another session (row 5b-2520 on) | oval - NOT RUN; lined ducts on the repair |
+| TV11 | TV | `PLACE_FLOW_ARROWS` on real ducts: run on the branch of pull request #2402, which holds the result | on main |
+| TV12 | TV | **Part.** One group only | the rest of the row |
 
 Also found that evening and already recorded by another session: a family export whose name matches
 nothing gives no sentence ([issue #2377](https://github.com/Ajmalpshaik/Heron-AI/issues/2377), row 5b-2440).
+
+## Runs with no check row of their own
+
+All Revit 2024, 2026-12-27. The commit is not named for every one of these.
+
+- **Reads on the HVAC sample copy** (`8c8218d57`): 83 reads with no input and 45 element reads on
+  1,053 ducts and 509 air terminals; none threw.
+- **The electrical sample copy** (`8c8218d57`): the same 83, and 45 on panels and conduits; none threw.
+- **The plumbing sample copy** (`3d712269f`): the same 83, and 19 of the 45 on pipes; none threw.
+- **As expected on the HVAC copy:** `SET_VIEW_SECTION_BOX`, `COLOR_BY_PARAMETER`,
+  `RESET_GRAPHIC_OVERRIDES`, `SET_DUCT_LINING` (1,053 ducts in 29 s), `CREATE_VIEW_TEMPLATE_FROM_VIEW`,
+  `SYNC_SPACES_WITH_LINKED_ROOMS`, `DRAW_MEP_SCHEMATIC`, `SPLIT_MEP_RUN`, `OFFSET_MEP_SECTION` (also
+  lined), `AUTO_SIZE_MEP`, `COPY_ELEMENTS`, `CREATE_SCHEDULE`, `CREATE_VIEW_FILTER` per value,
+  `CREATE_3D_VIEW`, `DUPLICATE_VIEWS` with detailing (73 tags came along), `CREATE_SHEETS` with no
+  title block, `PLACE_VIEWS_ON_SHEET`, `EXPORT_VIEW_IMAGE` (the picture was looked at), the selections
+  by phase, connector size, link and open ends, `FIND_OVERLAPPING_TAGS`, `DIAGNOSE_VISIBILITY`.
+- **Refused with the reason:** `CREATE_PARALLEL_RUNS`, `CREATE_DIMENSION` on two ducts not parallel,
+  `REMOVE_MEP_INSULATION` with none there, `LOAD_FAMILY` for an open unsaved family,
+  `CONNECT_AIR_TERMINALS`, `COPY_FILLED_REGION_TYPE`, `PLACE_REINFORCEMENT_SYMBOLS`.
+- `SAVE_DOCUMENT` of another open document, with closing: PASS.
+- `FIND_NEAREST_ELEMENTS` and `CHECK_MINIMUM_CLEARANCE` with `against=selected`: PASS.
+- `CONNECT_AIR_TERMINALS` v6, three diffusers and a duct: two taken back with the distance Revit would
+  move them and *needs a drop*, one with no duct in range. PASS for the refusals; a good tap NOT RUN.
+- `PLACE_FABRIC_SHEET` v1: no type and a duct refused, a sheet placed on a slab. **FAIL:** a point far
+  outside the slab read KEPT with 3 modified - passed to another session, which holds the repair.
 
 ## Two things with no row to sit in
 

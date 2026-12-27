@@ -76,3 +76,11 @@ fabrication tools had nothing to work on.
 Several refusals read NOTHING CHANGED rather than REFUSED; they are listed on
 [issue #2325](https://github.com/Ajmalpshaik/Heron-AI/issues/2325), the issue of
 [row 5b-2407](../../fragment-issues/row-5b-2407.md).
+
+## Still never run at the end of that day
+
+`add-project-parameter`, `publish-coordinates`, `sync-with-central` (not to be run),
+`lock-family-lines-to-planes`, `lock-nested-family-to-planes`.
+
+Two later findings share [row 5b-2513](../../fragment-issues/row-5b-2513.md): raw category names and
+line-break marks in replies.
