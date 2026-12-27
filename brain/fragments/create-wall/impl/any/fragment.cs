@@ -2,16 +2,17 @@
 // `structural`, `baseOffset` and `noJoinAt` are in scope; leaves `created`, `tooShort`,
 // `refused` and `findings` behind.
 //
-// ASSUMES AN OPEN TRANSACTION (Golden Rule 16). Lengths are internal FEET.
+// ASSUMES AN OPEN TRANSACTION (Golden Rule 16). `points`, `height` and
+// `baseOffset` arrive in MILLIMETRES and are divided below.
 //
-// A RUN OF POINTS, like CREATE_DUCT and CREATE_PIPE - two points is the single
+// A RUN OF POINTS, like CREATE_MEP_RUNS - two points is the single
 // wall. A room needs four and a corridor needs two, so the run is the general
 // form and the library keeps one shape.
 //
 // THE BASE HEIGHT IS THE LEVEL'S PROJECT ELEVATION, NOT ITS ELEVATION. On a
 // model set out to a survey datum those differ by the survey offset, and the
 // wrong one builds at the wrong height with no error of any kind. Same defect
-// as CREATE_CEILING and CREATE_FLOOR guard against.
+// as CREATE_FLOOR guards against.
 //
 // THE HEIGHT IS UNCONNECTED. The wall stands at the height given and is not
 // attached to the level above - "up to the slab" is a different instruction and

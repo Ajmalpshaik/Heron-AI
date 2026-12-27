@@ -622,4 +622,8 @@ utterances:
   # doors" was tried and taken back: "read the Mark of the selected doors" came
   # here, from a read.
   - write this text into the Mark parameter of these doors
+  # And "put" for "write", 2026-12-27: with three new tools in the library the same
+  # sentence went back to PLACE_HOSTED_FAMILY, by a hair. No "Mark" and no "doors" in
+  # this line: with either, "read the Mark of the selected doors" came here again.
+  - put a text into the parameter
   - write this text into the Comments of the selected ducts

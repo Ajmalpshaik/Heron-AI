@@ -41,6 +41,12 @@ positive:
       the second run hands on exactly the elements the first counted under
       "Family", and nothing of any category
 
+  # VERSION 5, added 2026-12-27 (issue #2211). NOT RUN IN REVIT.
+  - given: Revit 2024 or later, a loaded family of one type with the family's own name, unused
+    expect: >
+      two lines of `purgeableNames` with that name and two different ids, the id on
+      the "Family" line being the family's
+
 negative:
   # VERSION 4, added 2026-12-21. NOT RUN IN REVIT.
   - given: 'categories "Doors, Wndows"'

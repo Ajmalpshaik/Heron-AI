@@ -18,7 +18,7 @@
 // that was never saved loses it - so each one is named with its category and
 // its file, or said out loud to have none. Version 1 only counted them, and
 // "is the family saved" had no answer. The projects' lists and `count` are
-// version 1's, unchanged: SWITCH_ACTIVE_PROJECT works from them, and a family
+// version 1's, unchanged: ACTIVATE_DOCUMENT works from them, and a family
 // is not a project to switch to.
 //
 // THE FAMILIES ARE ONE LINE, NOT A LIST. A list reaches the reply cut to three

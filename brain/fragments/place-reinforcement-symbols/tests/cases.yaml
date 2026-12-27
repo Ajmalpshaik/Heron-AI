@@ -12,14 +12,14 @@
 # reinforcement symbol families loaded, each set as the project's default by
 # using its button once by hand in another view and deleting the result.
 #
-# The hosts are collected by SELECT_BY_CATEGORY_NAME and SET_SELECTION, as
+# The hosts are collected by FILTER_ELEMENTS_BY_CATEGORY and SET_SELECTION, as
 # Group KF does: "Structural Path Reinforcement" in "FloorPlan: Level 1" for
 # the positive; Walls for the negative - a different set, not an empty one
 # (fragment-proving, rules 3 and 5). EVERY RUN ROLLED BACK.
 
 positive:
   - given: >
-      PR1 from SELECT_BY_CATEGORY_NAME with Structural Path Reinforcement and
+      PR1 from FILTER_ELEMENTS_BY_CATEGORY with Structural Path Reinforcement and
       SET_SELECTION, view "Level 1", symbolType left out
     expect: >
       placed 1; newSymbols 1 id; refused empty; findings "1 reinforcement
@@ -37,7 +37,7 @@ positive:
 
 negative:
   - given: >
-      the walls of Level 1 instead - SELECT_BY_CATEGORY_NAME with Walls -
+      the walls of Level 1 instead - FILTER_ELEMENTS_BY_CATEGORY with Walls -
       with the same view
     expect: >
       placed 0, newSymbols empty, W1 in notReinforcement. No symbol of any

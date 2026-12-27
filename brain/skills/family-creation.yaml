@@ -422,16 +422,16 @@ purpose: |
   9. Set parameter groups.
      -> ADD_FAMILY_PARAMETERS (PROVEN, Admin) - parameterGroup.
   10. Create the first family type.
-     -> SET_FAMILY_TYPE_VALUES (PROVEN) - it makes the type if it is new.
+     -> SET_FAMILY_TYPE_VALUES (DRAFT) - it makes the type if it is new.
   11. Enter all supplied parameter values.
-     -> SET_FAMILY_TYPE_VALUES (PROVEN).
+     -> SET_FAMILY_TYPE_VALUES (DRAFT).
      * BEFORE any dimension is labelled: a new length reads 0, and a label
        on a 0 drives its planes onto each other.
      * The SAME values into several types - typeName "all", or a comma list
        of types the family has - is ONE call, never one per type (row
        5b-1504).
   12. Create additional types only when required.
-     -> SET_FAMILY_TYPE_VALUES (PROVEN), a new typeName - it also renames or
+     -> SET_FAMILY_TYPE_VALUES (DRAFT), a new typeName - it also renames or
         deletes a type.
   13. Add formulas for genuine dimensional relationships.
      -> SET_FAMILY_FORMULA (DRAFT).
@@ -609,7 +609,7 @@ purpose: |
         No Heron read lists which dimension holds a plane in a 3D family:
         item 11 and Stage 11 show it by moving them.
   11. Test the reference framework before geometry creation.
-     -> SET_FAMILY_TYPE_VALUES (PROVEN) with other sizes, then
+     -> SET_FAMILY_TYPE_VALUES (DRAFT) with other sizes, then
         REPORT_FAMILY_TEMPLATE (PROVEN): every labelled plane must have moved
         to its new size; then the real values back.
   Do not create unnecessary reference planes.
@@ -923,7 +923,7 @@ purpose: |
        the formula, and the answer says from what size to what. On any other
        form only half a millimetre is taken up that way; beyond it the card
        refuses and names four steps: SET_FAMILY_FORMULA (DRAFT) with an empty
-       formula, SET_FAMILY_TYPE_VALUES (PROVEN) with the size as drawn, the
+       formula, SET_FAMILY_TYPE_VALUES (DRAFT) with the size as drawn, the
        label, then the formula back (row 5b-2284; not run in Revit).
      * It labels the form's SKETCH, where Edit Extrusion shows it, never the
        finished round edge: Revit accepts a label on the edge and the circle
@@ -1066,7 +1066,7 @@ purpose: |
      ring's Visible driven by formula.
   STAGE 7 - MEP CONNECTORS
   For MEP families, identify every required connector.
-  * SET_FAMILY_CONNECTOR_ROLES (PROVEN) runs through revit_change - its links=
+  * SET_FAMILY_CONNECTOR_ROLES (DRAFT) runs through revit_change - its links=
     takes "6900=6901" as well as "Inlet > Outlet" (row 5b-2277) - flow,
     direction, links, primary, shape and loss are still never handed to the
     modeller as a by-hand step. A connector value a family parameter should
@@ -1157,14 +1157,14 @@ purpose: |
      * An ELECTRICAL connector has no size: its sizeParameters is given EMPTY
        (the word none was refused on 2026-11-28).
   4. Use suitable work planes when required.
-     -> SET_FAMILY_CONNECTOR_ROLES (PROVEN), host=<reference plane>, moves a
+     -> SET_FAMILY_CONNECTOR_ROLES (DRAFT), host=<reference plane>, moves a
         connector already made onto a reference plane with no solid face
         under it, so the solid it was made on can go - Revit 2023 and later
         only. On Revit 2020 to 2022 no Heron tool puts a connector on a
         reference plane: use a thin solid with Visible off, or the modeller
         places it on the work plane by hand.
   5. Set connector shape.
-     -> SET_FAMILY_CONNECTOR_ROLES (PROVEN), shape=Round, Rectangular or
+     -> SET_FAMILY_CONNECTOR_ROLES (DRAFT), shape=Round, Rectangular or
         Oval on a duct connector - in the same call as its sizeParameters.
   6. Set connector dimensions.
      -> ADD_FAMILY_CONNECTOR (DRAFT), sizeParameters: two for a rectangular
@@ -1178,13 +1178,13 @@ purpose: |
        and nothing is kept.
   7. Set system classification.
      -> ADD_FAMILY_CONNECTOR (DRAFT) system=; SET_FAMILY_CONNECTOR_ROLES
-        (PROVEN) system= to change it.
+        (DRAFT) system= to change it.
   8. Set flow direction.
   9. Set flow configuration where applicable.
-     -> SET_FAMILY_CONNECTOR_ROLES (PROVEN): flowDirection, flowConfiguration,
+     -> SET_FAMILY_CONNECTOR_ROLES (DRAFT): flowDirection, flowConfiguration,
         presetFlow (a value or a [family parameter]).
   10. Set appropriate connector parameters.
-     -> SET_FAMILY_CONNECTOR_ROLES (PROVEN).
+     -> SET_FAMILY_CONNECTOR_ROLES (DRAFT).
      * An ELECTRICAL connector is made with Revit's defaults and no load;
        this gives it its Voltage, Number of Poles, Apparent Load and Power
        Factor - "voltage=400 V; poles=3; apparentLoad=1.5 kVA;
@@ -1195,18 +1195,18 @@ purpose: |
        the pipework drawn from them can be given a fall:
        "allowSlopeAdjustments=yes" on each - a pipe connector's box only.
   11. Configure primary connectors where required.
-     -> SET_FAMILY_CONNECTOR_ROLES (PROVEN), primary=.
+     -> SET_FAMILY_CONNECTOR_ROLES (DRAFT), primary=.
   12. Check connector orientation.
   13. Check connector elevation and alignment.
      -> REPORT_FAMILY_CONNECTORS (PROVEN): where each sits and points;
-        SET_FAMILY_CONNECTOR_ROLES (PROVEN) flip=true turns one round.
+        SET_FAMILY_CONNECTOR_ROLES (DRAFT) flip=true turns one round.
   14. Associate connector dimensions with family parameters where
       appropriate.
      -> ADD_FAMILY_CONNECTOR (DRAFT) ties them as it makes the connector and
-        reads the size back; SET_FAMILY_CONNECTOR_ROLES (PROVEN)
+        reads the size back; SET_FAMILY_CONNECTOR_ROLES (DRAFT)
         sizeParameters changes them.
   15. Configure connector relationships where required.
-     -> SET_FAMILY_CONNECTOR_ROLES (PROVEN), links= "Inlet > Outlet" - a
+     -> SET_FAMILY_CONNECTOR_ROLES (DRAFT), links= "Inlet > Outlet" - a
         linked pair passes a system through a coil, a pump or a valve body,
         and only when both are Global ("system=Global" in the same call).
   Connector verification
@@ -1707,7 +1707,7 @@ purpose: |
      -> FLEX_FAMILY (DRAFT): tries the family at each set of sizes, reads
         the geometry back - every solid and every nested family - and puts
         everything back. The connectors at another size:
-        SET_FAMILY_TYPE_VALUES (PROVEN) to that size, REPORT_FAMILY_CONNECTORS
+        SET_FAMILY_TYPE_VALUES (DRAFT) to that size, REPORT_FAMILY_CONNECTORS
         (PROVEN), then the real values back.
      * Last, at sizes that are really different and not square - the only
        step that PROVES the family follows. "The calls did not fail" is not
@@ -1902,7 +1902,7 @@ purpose: |
         sized by - a Length, or a Duct Size or Pipe Size parameter - and any
         a project must schedule.
   6. Create the first type and enter supplied values.
-     -> SET_FAMILY_TYPE_VALUES (PROVEN): the connector sizes' values, before
+     -> SET_FAMILY_TYPE_VALUES (DRAFT): the connector sizes' values, before
         any connector is made.
   7. Establish only the reference planes required for geometry and
      connectors.
@@ -1934,7 +1934,7 @@ purpose: |
      -> ADD_FAMILY_CONNECTOR (DRAFT), with form= the spigot's id and
         facing= the way it points, facePlane left out (Stage 7 items 2 and
         3); an electrical connector's sizeParameters
-        given EMPTY. Then SET_FAMILY_CONNECTOR_ROLES (PROVEN): flow direction,
+        given EMPTY. Then SET_FAMILY_CONNECTOR_ROLES (DRAFT): flow direction,
         links, Allow Slope Adjustments, and an electrical connector's values
         (Stage 7).
   12. Configure Object Styles and Subcategories.

@@ -1,6 +1,6 @@
 // NOT STANDALONE. Assumes `doc`, `elements`, `kind` and `typeName` are in
-// scope; leaves `made`, `sweepIds`, `edgeCount`, `report` and `findings`
-// behind.
+// scope; leaves `made`, `sweepIds`, `edgeCount`, `refused`, `report` and
+// `findings` behind.
 //
 // ASSUMES AN OPEN TRANSACTION (Golden Rule 16). One call is one undo entry.
 //
@@ -128,6 +128,8 @@ if (refusal == null)
     findings.Add(made + " " + kind + "(s) of \"" + type.Name + "\" made along " + edgeCount + " edge(s), read back.");
 }
 
+// VERSION 3: a kind or a type name nothing has is said as a refusal by name.
+var refused = refusal;
 if (refusal != null) lines.Add(refusal);
 var report = string.Join(" | ", lines);
 findings.AddRange(lines);

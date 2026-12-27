@@ -1683,7 +1683,7 @@ Step 6 is finished, and not before. At that point:
 
 **Its own file:** [`needs-checking/group-qg.md`](needs-checking/group-qg.md)
 
-## Group QI - temporary HIDE in the active view, and a form's long id taken by the hide and the isolate - BUILT, NOT RUN IN REVIT (2026-11-24)
+## Group QI - temporary HIDE in the active view, and a form's long id taken by the hide and the isolate - PARTLY RUN ON REVIT 2020 (2026-11-26) AND 2024 (2026-12-27)
 
 **Its own file:** [`needs-checking/group-qi.md`](needs-checking/group-qi.md)
 
@@ -1919,7 +1919,7 @@ Step 6 is finished, and not before. At that point:
 
 **Its own file:** [`needs-checking/group-sk.md`](needs-checking/group-sk.md)
 
-## Group SL - result units, the second pass: lengths, areas, volumes and angles declared on more cards - BUILT, NOT RUN IN REVIT (2026-12-03)
+## Group SL - result units, the second pass: lengths, areas, volumes and angles declared on more cards - RUN ON REVIT 2024 (2026-12-27)
 
 **Its own file:** [`needs-checking/group-sl.md`](needs-checking/group-sl.md)
 
@@ -2011,7 +2011,7 @@ Step 6 is finished, and not before. At that point:
 
 **Its own file:** [`needs-checking/group-tj.md`](needs-checking/group-tj.md)
 
-## Group TB - EDIT_TEXT_VALUES version 11 renames a TAG's family through field Family - BUILT, NOT RUN IN REVIT (2026-12-18)
+## Group TB - EDIT_TEXT_VALUES version 11 renames a TAG's family through field Family - PARTLY RUN ON REVIT 2024 (2026-12-19 and 2026-12-27)
 
 **Its own file:** [`needs-checking/group-tb.md`](needs-checking/group-tb.md)
 
@@ -2023,7 +2023,7 @@ Step 6 is finished, and not before. At that point:
 
 **Its own file:** [`needs-checking/group-tn.md`](needs-checking/group-tn.md)
 
-## Group TO - input traps and a filled region type list from the title block session: LIST_FILLED_REGION_TYPES, EDIT_REVISION, EDIT_TEXT_VALUES, SET_FAMILY_FORMULA, DUPLICATE_TYPE, CREATE_TEXT_NOTE - BUILT, NOT RUN IN REVIT (2026-12-20)
+## Group TO - input traps and a filled region type list from the title block session: LIST_FILLED_REGION_TYPES, EDIT_REVISION, EDIT_TEXT_VALUES, SET_FAMILY_FORMULA, DUPLICATE_TYPE, CREATE_TEXT_NOTE - PARTLY RUN ON REVIT 2024 (2026-12-20 to 2026-12-27)
 
 **Its own file:** [`needs-checking/group-to.md`](needs-checking/group-to.md)
 
@@ -2035,7 +2035,7 @@ Step 6 is finished, and not before. At that point:
 
 **Its own file:** [`needs-checking/group-tq.md`](needs-checking/group-tq.md)
 
-## Group TR - SET_DEFAULT_VIEW_TEMPLATE version 1 sets the view template a view type gives every new view - BUILT, NOT RUN IN REVIT (2026-12-20)
+## Group TR - SET_DEFAULT_VIEW_TEMPLATE version 1 sets the view template a view type gives every new view - PARTLY RUN ON REVIT 2024 (2026-12-27)
 
 **Its own file:** [`needs-checking/group-tr.md`](needs-checking/group-tr.md)
 
@@ -2047,7 +2047,7 @@ Step 6 is finished, and not before. At that point:
 
 **Its own file:** [`needs-checking/group-tt.md`](needs-checking/group-tt.md)
 
-## Group TU - tools that could have lost work: files, whole-model settings and half-made changes - BUILT, NOT RUN IN REVIT (2026-12-22)
+## Group TU - tools that could have lost work: files, whole-model settings and half-made changes - PARTLY RUN ON REVIT 2024 (2026-12-27)
 
 **Its own file:** [`needs-checking/group-tu.md`](needs-checking/group-tu.md)
 
@@ -2059,15 +2059,15 @@ Step 6 is finished, and not before. At that point:
 
 **Its own file:** [`needs-checking/group-tw.md`](needs-checking/group-tw.md)
 
-## Group TX - the family editor: an element named by its number, small arcs, and labels on a formula - BUILT, NOT RUN IN REVIT (2026-12-22)
+## Group TX - the family editor: an element named by its number, small arcs, and labels on a formula - PARTLY RUN ON REVIT 2024 (2026-12-27)
 
 **Its own file:** [`needs-checking/group-tx.md`](needs-checking/group-tx.md)
 
-## Group TY - exports, structure, models and reports - BUILT, NOT RUN IN REVIT (2026-12-22)
+## Group TY - exports, structure, models and reports - PARTLY RUN ON REVIT 2024 (2026-12-27)
 
 **Its own file:** [`needs-checking/group-ty.md`](needs-checking/group-ty.md)
 
-## Group TZ - nine new tools and Navisworks links, never run in Revit - BUILT, NOT RUN IN REVIT (2026-12-22)
+## Group TZ - nine new tools and Navisworks links - PARTLY RUN ON REVIT 2024 (2026-12-27)
 
 **Its own file:** [`needs-checking/group-tz.md`](needs-checking/group-tz.md)
 
@@ -2091,17 +2091,25 @@ Step 6 is finished, and not before. At that point:
 
 **Its own file:** [`needs-checking/group-ue.md`](needs-checking/group-ue.md)
 
-## Group UF - the wall, floor, room, opening and curtain wall tools of 2026-12-27 - NOT RUN
+## Group UF - the wall, floor, room, opening and curtain wall tools of 2026-12-27 - PARTLY RUN ON REVIT 2024 (2026-12-27)
 
 **Its own file:** [`needs-checking/group-uf.md`](needs-checking/group-uf.md)
 
-## Group UG - the view, filter, crop, reference mark, line and exploded view tools of 2026-12-27 - NOT RUN
+## Group UG - the view, filter, crop, reference mark, line and exploded view tools of 2026-12-27 - PARTLY RUN ON REVIT 2024 (2026-12-27)
 
 **Its own file:** [`needs-checking/group-ug.md`](needs-checking/group-ug.md)
+
+## Group UH - the family tools of 2026-12-27 - PARTLY RUN ON REVIT 2024 (2026-12-27)
+
+**Its own file:** [`needs-checking/group-uh.md`](needs-checking/group-uh.md)
 
 ## Group UI - pipe sizes, values by id, the shared parameter file, default types, pipe fluids and fabrication services of 2026-12-27 - PARTLY RUN ON REVIT 2024 (2026-12-27)
 
 **Its own file:** [`needs-checking/group-ui.md`](needs-checking/group-ui.md)
+
+## Group UJ - Create Similar and the two rebar tools of 2026-12-27 - PARTLY RUN ON REVIT 2024 (2026-12-27)
+
+**Its own file:** [`needs-checking/group-uj.md`](needs-checking/group-uj.md)
 
 ## Group UK - what a run on Revit 2024 found on 2026-12-27, repaired - PARTLY RUN ON REVIT 2024 (2026-12-27)
 

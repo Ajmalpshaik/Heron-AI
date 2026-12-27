@@ -128,13 +128,22 @@ negative:
     expect: refused both times, naming the number - nothing placed. NOT RUN
   - given: VERSION 7 - placeKind room, names "Office" and no points
     expect: refused - names go on in the order of the points - nothing placed. NOT RUN
+  # VERSION 8 (2026-12-27). Version 7 put the three on the first room as one name.
+  - given: VERSION 8 - placeKind room, three points, names "Office; Store, cold; Pantry"
+    expect: created 3, named Office, "Store, cold" and Pantry in that order; notNamed empty. NOT RUN
+  - given: VERSION 8 - placeKind room, three points, names "Office" and numbers "11,12"
+    expect: >
+      created 3. notNamed says no name was given for points 2 and 3 and no number
+      for point 3; Revit's own stand there. NOT RUN
+  - given: VERSION 8 - placeKind room, two points, names "Office; Store; Pantry"
+    expect: refused - three names for two points - nothing placed. NOT RUN
   - given: placeKind room with no phase named, after this version
     expect: refused - the phase is still required for rooms and spaces
 
   # VERSION 4 (rows 5b-1113 and 5b-1118, issue #923, 2026-12-03). NOT RUN -
   # NEEDS-CHECKING Group RW, RW3 to RW5. Both rows were measured on Revit 2020
   # scratch models on 2026-10-18; these are the cases that re-prove them.
-  - given: placeKind rooms on a level CREATE_LEVEL made, which has no plan view
+  - given: placeKind rooms on a level CREATE_LEVELS made, which has no plan view
     expect: >
       refused naming the level and the fix - make a floor plan of it, then ask
       again - and nothing placed. Version 3 let Revit's exception out

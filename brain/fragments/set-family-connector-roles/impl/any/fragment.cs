@@ -481,6 +481,79 @@ var tickKeys = new Dictionary<string, Tuple<string, string, Func<ConnectorElemen
     { "utilityconnector",      Tuple.Create("Utility", "a connector's", anyDomain(BuiltInParameter.CONNECTOR_UTILITY_PARAM)) },
 };
 
+// ---- RUN WITHOUT REVIT: begin (tests/test_family_tools_widened.py compiles the
+// text between these markers, as it is, with no Revit type in it.)
+// VERSION 12 (row 5b-2251): A SETTING FOR ONE CONNECTOR - "3130:flowDirection=In".
+// What stands before a colon that comes before the "=" names the connector; a colon
+// after it is part of the value. (who it is for, or null for every connector named;
+// the setting.)
+Func<string, Tuple<string, string>> forWhom = entry =>
+{
+    var equals = entry.IndexOf('=');
+    var colon = entry.Length == 0 ? -1 : entry.LastIndexOf(':', equals < 0 ? entry.Length - 1 : equals);
+    return colon < 0 ? Tuple.Create((string)null, entry)
+        : Tuple.Create(entry.Substring(0, colon).Trim(), entry.Substring(colon + 1).Trim());
+};
+// THE CONNECTORS THAT GET THE SAME SETTINGS, TOGETHER. `named` get every setting that
+// is for no one connector; each other row gives its own. Answers the sets - (their
+// connectors, their settings, in the order written) - and each connector one setting
+// is asked of twice. `keyOf` gives one word for a setting's several names.
+Func<List<string>, List<Tuple<List<string>, string>>, Func<string, string>,
+     Tuple<List<Tuple<List<string>, List<string>>>, List<string>>> settingSets = (named, rows, keyOf) =>
+{
+    var sets = new List<Tuple<List<string>, List<string>>>();
+    var twice = new List<string>();
+    var at = new Dictionary<string, int>();
+    foreach (var who in named.Concat(rows.Where(r => r.Item1 != null).SelectMany(r => r.Item1)).Distinct().ToList())
+    {
+        var mine = Enumerable.Range(0, rows.Count)
+            .Where(i => rows[i].Item1 == null ? named.Contains(who) : rows[i].Item1.Contains(who)).ToList();
+        if (mine.Count == 0) continue;
+        foreach (var same in mine.GroupBy(i => keyOf(rows[i].Item2)).Where(g => g.Count() > 1))
+            twice.Add(who + " (" + string.Join(", ", same.Select(i => rows[i].Item2)) + ")");
+        var key = string.Join(",", mine);
+        if (!at.ContainsKey(key))
+        {
+            at[key] = sets.Count;
+            sets.Add(Tuple.Create(new List<string>(), mine.Select(i => rows[i].Item2).ToList()));
+        }
+        sets[at[key]].Item1.Add(who);
+    }
+    return Tuple.Create(sets, twice);
+};
+// ---- RUN WITHOUT REVIT: end
+
+// The settings asked for, put away with the connectors they are for and taken out
+// again, one set at a time: every set is checked before any is written. With no
+// setting for one connector there is one set, and the run is version 11's.
+Action nothingWanted = () =>
+{
+    wantSystem = null; wantFlowDirection = null; askedFlowConfiguration = null; wantLossMethod = null;
+    wantCoefficient = null; wantPressure = null; wantDescription = null; flip = false;
+    wantSizes = new List<FamilyParameter>(); sizesAsked = false;
+    wantShape = null; wantHost = null; hostPlane = null;
+    typed = new List<Tuple<string, string, double?, string, string>>();
+    wantLoadClass = null; loadClassAsked = false; wantPowerFactorState = null;
+    ticks = new List<Tuple<string, string, Func<ConnectorElement, BuiltInParameter?>, bool>>();
+};
+Func<Action> putAway = () =>
+{
+    var t = targets; var a = wantSystem; var b = wantFlowDirection; var c = askedFlowConfiguration; var d = wantLossMethod;
+    var e = wantCoefficient; var f = wantPressure; var g = wantDescription; var h = flip; var i = wantSizes; var j = sizesAsked;
+    var k = wantShape; var l = wantHost; var m = hostPlane; var n = typed; var o = wantLoadClass; var p = loadClassAsked;
+    var q = wantPowerFactorState; var r = ticks;
+    return () =>
+    {
+        targets = t; wantSystem = a; wantFlowDirection = b; askedFlowConfiguration = c; wantLossMethod = d;
+        wantCoefficient = e; wantPressure = f; wantDescription = g; flip = h; wantSizes = i; sizesAsked = j;
+        wantShape = k; wantHost = l; hostPlane = m; typed = n; wantLoadClass = o; loadClassAsked = p;
+        wantPowerFactorState = q; ticks = r;
+    };
+};
+var takeOut = new List<Action>();
+// Connectors named and given no setting, when every setting was for another.
+var leftAlone = new List<ConnectorElement>();
+
 // What Revit's own UnitUtils makes of one unit on THIS release - UnitTypeId
 // from 2021, DisplayUnitType before - or null where neither is reached.
 Func<string, string, double?> revitPerUnit = (unitTypeName, displayUnitName) =>
@@ -828,10 +901,15 @@ else
         reading = true;
     else
     {
+        // VERSION 12 (row 5b-2251): which settings are for one connector.
+        var perEntry = settingEntries.Select(e => forWhom(e)).ToList();
+        var anyForOne = perEntry.Any(p => p.Item1 != null);
+
         // THE CONNECTORS THE SETTINGS ARE FOR.
         if (settingEntries.Count > 0)
         {
-            if (connectorWords.Count == 0)
+            if (connectorWords.Count == 0 && perEntry.All(p => p.Item1 != null)) { }
+            else if (connectorWords.Count == 0)
                 problems.Add("Settings were given but no connectors - name them by the plane their face lies on, "
                     + "\"Port Left, Port Right\", by id, or \"all\".");
             else if (connectorWords.Count == 1 && squash(connectorWords[0]) == "all")
@@ -844,8 +922,60 @@ else
                 }
         }
 
+        // VERSION 12: THE SETS - one, of every connector and every setting, unless a
+        // setting was for one connector.
+        var sets = new List<Tuple<List<ConnectorElement>, List<string>>> { Tuple.Create(targets, settingEntries) };
+        if (anyForOne)
+        {
+            var rows = new List<Tuple<List<string>, string>>();
+            foreach (var p in perEntry)
+            {
+                if (p.Item1 == null) { rows.Add(Tuple.Create((List<string>)null, p.Item2)); continue; }
+                var words = p.Item1.Split(',').Select(w => w.Trim()).Where(w => w.Length > 0).ToList();
+                if (words.Count == 0 || p.Item2.Length == 0)
+                {
+                    problems.Add("\"" + p.Item1 + ":" + p.Item2 + "\" has " + (words.Count == 0 ? "no connector before" : "no setting after")
+                        + " its colon - \"3130:flowDirection=In\".");
+                    continue;
+                }
+                var whose = words.Count == 1 && squash(words[0]) == "all" ? all.ToList()
+                    : words.Select(w => one(w)).Where(c => c != null).ToList();
+                rows.Add(Tuple.Create(whose.Select(c => c.Id.ToString()).Distinct().ToList(), p.Item2));
+            }
+            // ONE WORD FOR A SETTING'S SEVERAL NAMES, so the same one asked twice of a
+            // connector is seen whichever names were used.
+            var sameAs = new Dictionary<string, string>
+            {
+                { "systemclassification", "system" }, { "systemtype", "system" }, { "flow", "flowdirection" },
+                { "coefficient", "losscoefficient" }, { "specificloss", "pressuredrop" }, { "flipdirection", "flip" },
+                { "profile", "shape" }, { "profileshape", "shape" }, { "workplane", "host" }, { "hoston", "host" },
+                { "size", "sizeparameters" }, { "sizes", "sizeparameters" }, { "pfstate", "powerfactorstate" },
+                { "loadclass", "loadclassification" },
+            };
+            var split = settingSets(targets.Select(c => c.Id.ToString()).ToList(), rows, setting =>
+            {
+                var at = setting.IndexOf('=');
+                var key = squash(at < 0 ? setting : setting.Substring(0, at));
+                return typedKeys.ContainsKey(key) ? typedKeys[key].Item1 : tickKeys.ContainsKey(key) ? tickKeys[key].Item1
+                    : sameAs.ContainsKey(key) ? sameAs[key] : key;
+            });
+            if (split.Item2.Count > 0)
+                problems.Add("One setting is asked twice of connector " + string.Join(", and of connector ", split.Item2) + ".");
+            Func<string, ConnectorElement> byId = id => all.First(c => c.Id.ToString() == id);
+            sets = split.Item1.Select(s => Tuple.Create(s.Item1.Select(byId).ToList(), s.Item2)).ToList();
+            leftAlone = targets.Where(c => !sets.Any(s => s.Item1.Any(x => x.Id == c.Id))).ToList();
+        }
+        // Each family parameter a set would write a value into, with the value.
+        var intoParameters = new List<Tuple<string, double, string>>();
+
+        foreach (var set in sets)
+        {
+        // (One set at a time. Not re-indented, so the change reads.)
+        nothingWanted();
+        targets = set.Item1;
+
         // THE SETTINGS, each "name=value".
-        foreach (var entry in settingEntries)
+        foreach (var entry in set.Item2)
         {
             var at = entry.IndexOf('=');
             var key = squash(at < 0 ? entry : entry.Substring(0, at));
@@ -1325,6 +1455,18 @@ else
             problems.Add("This family has no type yet, so its size parameters hold nothing to check the connector "
                 + "against. SET_FAMILY_TYPE_VALUES makes the first type.");
 
+        intoParameters.AddRange(typed.Where(e => e.Item4 != null && e.Item3.HasValue)
+            .Select(e => Tuple.Create(e.Item4, e.Item3.Value, e.Item5)));
+        takeOut.Add(putAway());
+        }
+        // ONE PARAMETER HOLDS ONE VALUE IN A TYPE: two sets asking two would keep the
+        // first and lose the other.
+        if (sets.Count > 1)
+            foreach (var one_ in intoParameters.GroupBy(x => x.Item1))
+                if (one_.Any(x => Math.Abs(x.Item2 - one_.First().Item2) > 1e-9 * Math.Max(1.0, Math.Abs(x.Item2))))
+                    problems.Add("\"" + one_.Key + "\" is asked for more than one value - " + string.Join(", ", one_.Select(x => x.Item3).Distinct())
+                        + ". A family parameter holds one in a type; give each connector its own.");
+
         if (primaryWord.Length > 0) wantPrimary = one(primaryWord);
 
         foreach (var entry in linkEntries)
@@ -1408,7 +1550,7 @@ if (refused == null && reading)
 else if (refused == null)
 {
     var before = all.Select(c => row(c)).ToList();
-    var directionsBefore = targets.ToDictionary(c => c.Id, c => c.Direction);
+    var directionsBefore = all.ToDictionary(c => c.Id, c => c.Direction);
     // VERSION 8: every connector's settings before anything is set.
     var settingsBefore = all.ToDictionary(c => c.Id, c => settingsOf(c));
     // Family parameters whose value this call has written, so a value meant
@@ -1455,6 +1597,10 @@ else if (refused == null)
         changed.Add(label(c) + ": " + what + " " + unit + ".");
     };
 
+    foreach (var set in takeOut)
+    {
+    // VERSION 12: one set of connectors and their settings at a time.
+    set();
     foreach (var c in targets)
     {
         // VERSION 5: ONTO THE PLANE FIRST - then put back where it sat, and
@@ -1646,6 +1792,9 @@ else if (refused == null)
             changed.Add(label(c) + ": flipped, was pointing " + pointing(directionsBefore[c.Id]) + ".");
         }
     }
+    }
+    foreach (var c in leftAlone)
+        findings.Add(label(c) + " was named and no setting was for it, so none was changed on it.");
 
     if (wantPrimary != null)
     {
@@ -1698,6 +1847,13 @@ else if (refused == null)
     {
         throw new InvalidOperationException(what + " The call failed, and Heron rolls the whole call back.");
     };
+    // VERSION 12: which settings were asked of which connector, set by set.
+    var askedOf = new Dictionary<ElementId, HashSet<string>>();
+    var flowsAsked = new List<string>();
+    var flowsSet = new List<string>();
+    foreach (var set in takeOut)
+    {
+    set();
     foreach (var c in targets)
     {
         if (wantSystem.HasValue && c.SystemClassification != wantSystem.Value)
@@ -1818,6 +1974,42 @@ else if (refused == null)
                 wrong(label(c) + " points " + pointing(c.Direction) + " after the flip; it pointed " + pointing(was) + ".");
         }
     }
+    var askedHere = new HashSet<string>();
+    if (wantSystem.HasValue) askedHere.Add("System Classification");
+    if (wantFlowDirection != null) askedHere.Add("Flow Direction");
+    if (askedFlowConfiguration != null) askedHere.Add("Flow Configuration");
+    if (wantLossMethod != null) askedHere.Add("Loss Method");
+    if (wantCoefficient.HasValue) askedHere.Add("Loss Coefficient");
+    if (wantPressure.HasValue) askedHere.Add("Pressure Drop");
+    if (wantPowerFactorState != null) askedHere.Add("Power Factor State");
+    if (wantDescription != null) askedHere.Add("Description");
+    if (loadClassAsked) askedHere.Add("Load Classification");
+    foreach (var e in typed) askedHere.Add(e.Item1);
+    foreach (var t in ticks) askedHere.Add(t.Item1);
+    foreach (var c in targets) askedOf[c.Id] = askedHere;
+
+    // VERSION 8 (row 5b-2131): WHAT WAS SET BESIDE WHAT WAS ASKED - "Demand"
+    // is set as Fixture Units, the word a pipe connector's Properties show.
+    if (askedFlowConfiguration != null)
+    {
+        flowsAsked.Add(askedFlowConfiguration);
+        flowsSet.AddRange(targets.Where(c => flowConfigurationOf(c) != null)
+            .Select(c => spaced(enumRead(c, flowConfigurationOf(c)) ?? "nothing")));
+        foreach (var c in targets)
+        {
+            var which = flowConfigurationOf(c);
+            var name = which == null ? null : enumWord(which.Item2, askedFlowConfiguration);
+            if (name != null && squash(spaced(name)) != squash(askedFlowConfiguration))
+                findings.Add(label(c) + "'s Flow Configuration: asked \"" + askedFlowConfiguration + "\", set "
+                    + spaced(name) + " - the word Revit's Properties show for it.");
+        }
+    }
+    }
+    if (flowsAsked.Count > 0)
+    {
+        askedFlowConfiguration = string.Join(", ", flowsAsked.Distinct());
+        flowConfigurationSet = string.Join(", ", flowsSet.Distinct());
+    }
     if (wantPrimary != null && !wantPrimary.IsPrimary)
         wrong(label(wantPrimary) + " does not read primary after AssignAsPrimary.");
     var relinked = new HashSet<ElementId>(asked.Where(x => x.Item2 != null).SelectMany(x => new[] { x.Item1.Id, x.Item2.Id }));
@@ -1840,45 +2032,16 @@ else if (refused == null)
     // Units (Revit 2020, IR17) - so every connector is read again, and each
     // setting that now reads differently, and was not asked of that
     // connector, is added to `changed`, marked as Revit's own.
-    var askedHere = new HashSet<string>();
-    if (wantSystem.HasValue) askedHere.Add("System Classification");
-    if (wantFlowDirection != null) askedHere.Add("Flow Direction");
-    if (askedFlowConfiguration != null) askedHere.Add("Flow Configuration");
-    if (wantLossMethod != null) askedHere.Add("Loss Method");
-    if (wantCoefficient.HasValue) askedHere.Add("Loss Coefficient");
-    if (wantPressure.HasValue) askedHere.Add("Pressure Drop");
-    if (wantPowerFactorState != null) askedHere.Add("Power Factor State");
-    if (wantDescription != null) askedHere.Add("Description");
-    if (loadClassAsked) askedHere.Add("Load Classification");
-    foreach (var e in typed) askedHere.Add(e.Item1);
-    foreach (var t in ticks) askedHere.Add(t.Item1);
-    var targetIds = new HashSet<ElementId>(targets.Select(c => c.Id));
     foreach (var c in all)
     {
         var was = settingsBefore[c.Id];
         foreach (var now in settingsOf(c))
         {
-            if (targetIds.Contains(c.Id) && askedHere.Contains(now.Item1)) continue;
+            if (askedOf.ContainsKey(c.Id) && askedOf[c.Id].Contains(now.Item1)) continue;
             var then = was.FirstOrDefault(x => x.Item1 == now.Item1);
             if (then == null || then.Item2 == now.Item2) continue;
             changed.Add(label(c) + ": " + now.Item1 + " " + then.Item2 + " -> " + now.Item2 + " - not asked; Revit "
                 + "changed it itself in this call.");
-        }
-    }
-
-    // VERSION 8 (row 5b-2131): WHAT WAS SET BESIDE WHAT WAS ASKED - "Demand"
-    // is set as Fixture Units, the word a pipe connector's Properties show.
-    if (askedFlowConfiguration != null)
-    {
-        flowConfigurationSet = string.Join(", ", targets.Where(c => flowConfigurationOf(c) != null)
-            .Select(c => spaced(enumRead(c, flowConfigurationOf(c)) ?? "nothing")).Distinct());
-        foreach (var c in targets)
-        {
-            var which = flowConfigurationOf(c);
-            var name = which == null ? null : enumWord(which.Item2, askedFlowConfiguration);
-            if (name != null && squash(spaced(name)) != squash(askedFlowConfiguration))
-                findings.Add(label(c) + "'s Flow Configuration: asked \"" + askedFlowConfiguration + "\", set "
-                    + spaced(name) + " - the word Revit's Properties show for it.");
         }
     }
 

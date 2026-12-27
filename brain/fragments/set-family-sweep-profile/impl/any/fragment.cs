@@ -17,7 +17,7 @@
 // sweeps, a change to it reaches all of them when it is loaded again, and a
 // Family Type parameter can swap it per type (ADD_FAMILY_TYPE_PARAMETER).
 //
-// THE SWEEPS ARE NAMED BY ID - the id CREATE_FAMILY_SWEEP gives back, or
+// THE SWEEPS ARE NAMED BY ID - the id CREATE_FAMILY_FORMS gives back, or
 // REPORT_FAMILY_FORMS reads - commas between. A swept blend has two profiles
 // and is refused by name rather than half set.
 //

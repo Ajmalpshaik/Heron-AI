@@ -2,7 +2,8 @@
 // `maxDistance` and `offsetAlongRay` are in scope; leaves `snapped`,
 // `alreadyThere`, `noHit`, `notPointBased` and `findings` behind.
 //
-// ASSUMES AN OPEN TRANSACTION (Golden Rule 16). Distances are internal FEET.
+// ASSUMES AN OPEN TRANSACTION (Golden Rule 16). `maxDistance` and
+// `offsetAlongRay` arrive in MILLIMETRES and are divided below.
 //
 // ===================================================================
 // THE VIEW DECIDES WHAT THE RAY CAN SEE, AND THIS FRAGMENT MOVES THINGS.

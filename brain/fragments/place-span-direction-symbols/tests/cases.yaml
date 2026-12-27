@@ -12,7 +12,7 @@
 # run, with any span direction symbol Revit drew on S1 or S2 when it was
 # sketched DELETED, so the plan starts with none (Group KM, KM1).
 #
-# The floors are collected by SELECT_BY_CATEGORY_NAME with Floors in
+# The floors are collected by FILTER_ELEMENTS_BY_CATEGORY with Floors in
 # "FloorPlan: Level 1" - S1 and N2 - and SET_SELECTION, as Group KF does. The
 # negative leg is the SAME call with Walls: a different set, not an empty one
 # (fragment-proving, rules 3 and 5). Where the model differs, the job file
@@ -20,7 +20,7 @@
 
 positive:
   - given: >
-      the floors of Level 1 (S1 and N2) from SELECT_BY_CATEGORY_NAME with
+      the floors of Level 1 (S1 and N2) from FILTER_ELEMENTS_BY_CATEGORY with
       Floors and SET_SELECTION, view "Level 1" (a floor plan), and symbolType
       naming a span direction type the model has - the one KM2 lists
     expect: >
@@ -40,7 +40,7 @@ positive:
 
 negative:
   - given: >
-      the walls of Level 1 instead - SELECT_BY_CATEGORY_NAME with Walls - with
+      the walls of Level 1 instead - FILTER_ELEMENTS_BY_CATEGORY with Walls - with
       the same plan and the same symbol type
     expect: >
       placed 0, newSymbols empty, W1 in notFloors. No symbol of any kind

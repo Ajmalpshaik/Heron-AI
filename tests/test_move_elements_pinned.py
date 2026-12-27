@@ -28,7 +28,9 @@ What this checks, as text (comments removed):
   3. The family block gives a pinned element no lock, plane or group reason.
   4. One finding names the pinned ids, says the rest moved, and gives the way
      to unpin (Modify > Unpin, SET_PIN_STATE).
-  5. The card: version at least 9, `pinned` declared `role: refusal`, and the
+  5. A member of a group, which Revit 2024 reads as pinned, is named as being in
+     its group and never as pinned (version 12).
+  6. The card: version at least 9, `pinned` declared `role: refusal`, and the
      pinned negative in tests/cases.yaml.
 
 WHAT IT CANNOT DO
@@ -131,7 +133,20 @@ def main():
     check("The others were moved as " in text, "it says the rest were moved")
     check("Modify > Unpin" in text and "SET_PIN_STATE" in text, "it gives the way to unpin")
 
-    print("5. the card follows the code")
+    print("5. a member of a group is not called pinned (version 12)")
+    held = (r"if \(isHeldByItsGroup\(element\)\) \{ heldInGroup\.Add\(element\.Id\); blocked\.Add\(element\.Id\); "
+            r"continue; \} " + SKIP)
+    for path, name in ((offset_loop, "by an offset"), (point_loop, "to a point")):
+        check(path is not None and re.search(held, path.group(1)) is not None,
+              "%s: the group is asked before the pin, and it goes to `heldInGroup`" % name)
+    check("element.GroupId" in flat[flat.find("isHeldByItsGroup ="):flat.find("isHeldByItsGroup =") + 200],
+          "it is the element's own group that is asked")
+    check(re.search(r"if \(heldInGroup\.Count > 0 .*?IN A GROUP and were not moved.*?UNGROUP_ELEMENTS", flat) is not None,
+          "the answer says it is in a group, and what to do")
+    check(re.search(r"- name: heldInGroup\n(?:\s*#.*\n)*\s*role: refusal\n\s*type: IList<ElementId>", card) is not None,
+          "`heldInGroup` is declared role: refusal, IList<ElementId>")
+
+    print("6. the card follows the code")
     version = re.search(r"^version: (\d+)$", card, re.M)
     check(version is not None and int(version.group(1)) >= 9,
           "the card's version is at least 9 (found %s)" % (version.group(1) if version else "none"))

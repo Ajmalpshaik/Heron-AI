@@ -53,7 +53,49 @@ positive:
       finding "OLD VALUE: "Is Kit" still reads No ..." naming Body. If Revit
       ticked it, no such finding. Record which, and what Body reads
 
+  # VERSION 7 (2026-12-27, issue #2157). NOT RUN IN REVIT.
+  - given: >
+      a scratch family, a type, lengths Height 250, Neck Depth 100, Neck Top, Neck
+      Width and Width 600; no parameterName, formula "Neck Top = Height + Neck
+      Depth; Neck Width = Width - 100 mm"
+    expect: >
+      formulaSet 2, both formulas in Family Types with 350 and 500, and ONE Ctrl+Z
+      takes both back
+
+  - given: >
+      Neck Top holding "Neck Width / 2"; no parameterName, formula "Neck Width =
+      Neck Top + 10 mm; Neck Top = Height"
+    expect: >
+      formulaSet 2 - the first is a loop until the second is in, so the second, which
+      it uses, is set before it
+
+  # From the first run, Revit 2024 (Group UH, UH1), where LC kept 20. The repair
+  # ran there the same day (UH18): the list, both types and an inch list, as asked.
+  - given: >
+      lengths LA 100, LB, LC and LD 10, and LE holding "LD + 1 mm"; no parameterName,
+      formula "LB = LA / 2; LC = LD * 2; LD = LA / 4"
+    expect: >
+      LB 50, LC 50, LD 25 in the answer and in Family Types straight after, in every
+      type; LE 26, named as worked out again with its formula as it was; one Undo
+
+  - given: lengths A and B; no parameterName, formula "A = 1' 6\"; B = A", then "A = 6\"; B = 8\""
+    expect: both pairs taken each time, the mark after a digit read as inches
+
 negative:
+  # VERSION 7 (2026-12-27, issue #2157). NOT RUN IN REVIT.
+  - given: >
+      no parameterName, formula "Neck Top = Height; Neck Width = Neck Width + 10 mm"
+    expect: >
+      refused naming Neck Width with Revit's words, formulaSet 0, and Neck Top NOT
+      given its formula
+
+  - given: no parameterName, formula "Neck Top = Height; No Such Name = Height"
+    expect: refused naming No Such Name before anything is set, Neck Top unchanged
+
+  - given: no parameterName, formula "Count = 3"
+    expect: >
+      refused as a formula with no parameter named - never set as a formula FOR
+      Count
   # VERSION 6 (2026-12-26, issue #2156). NOT RUN IN REVIT.
   - given: >
       a scratch family holding a size table "Kit Table" whose CSV has a column

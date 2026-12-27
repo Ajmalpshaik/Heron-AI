@@ -1,6 +1,12 @@
-// NOT STANDALONE. Assumes `view`, `elements`, `marginMm`, `boundary` and
-// `joinToleranceMm` are in scope; leaves `applied`, `enclosed`, `noGeometry`,
-// `viewRefused`, `worstGap` and `refused` behind.
+// NOT STANDALONE. Assumes `view`, `elements`, `marginMm`, `boundary`, `corners`
+// and `joinToleranceMm` are in scope; leaves `applied`, `enclosed`,
+// `noGeometry`, `viewRefused`, `worstGap` and `refused` behind.
+//
+// VERSION 4 (2026-12-27) - THE SHAPE CAN BE TYPED, as its `corners`. `boundary` is
+// filled by an earlier step only: the add-in reads a need either from what was
+// typed or from the step before, never from both, so making it typed would have
+// taken the handed-on loop away. The corners become lines, last to first, and go
+// down version 2's road.
 //
 // VERSION 2 (2026-11-01) - SET_VIEW_CROP_TO_SHAPE MERGED IN, on the owner's
 // instruction ("make sure there is no duplicate tools"). A crop is a crop: a
@@ -72,7 +78,36 @@ const double MillimetresPerFoot = 304.8;
 
 // VERSION 2: a loop of curves asks for a SHAPED crop. Left out it binds empty,
 // and the rectangle road below is version 1's.
-var shapeAsked = boundary != null && boundary.Count > 0;
+var loopCurves = new List<Curve>();
+if (boundary != null) loopCurves.AddRange(boundary.Where(c => c != null));
+
+// VERSION 4: the same loop typed as its corners, in order, in feet by now.
+string cornersWhy = null;
+if (corners != null && corners.Count > 0 && view != null)
+{
+    var ring = corners.ToList();
+    var shortest = view.Document.Application.ShortCurveTolerance;
+    // The first corner typed again at the end closes nothing that is not closed.
+    if (ring.Count > 1 && ring[0].DistanceTo(ring[ring.Count - 1]) <= shortest) ring.RemoveAt(ring.Count - 1);
+    var widest = ring.Max(a => ring.Max(b => a.DistanceTo(b))) * MillimetresPerFoot;
+    if (loopCurves.Count > 0)
+        cornersWhy = "a loop was handed on and corners were typed too - give one of the two";
+    else if (ring.Count < 3)
+        cornersWhy = string.Format("a crop shape needs at least three corners, and {0} came", ring.Count);
+    // Metres typed for millimetres: a crop nobody could see on the sheet.
+    else if (widest / Math.Max(1, view.Scale) < 1.0)
+        cornersWhy = string.Format(System.Globalization.CultureInfo.InvariantCulture, "the corners are {0:0.#} mm apart at "
+            + "the most, which at 1:{1} is less than 1 mm on the sheet. They are typed in millimetres: 12 metres is 12000",
+            widest, Math.Max(1, view.Scale));
+    for (var i = 0; i < ring.Count && cornersWhy == null; i++)
+    {
+        var next = (i + 1) % ring.Count;
+        if (ring[i].DistanceTo(ring[next]) <= shortest)
+            cornersWhy = string.Format("corners {0} and {1} are the same place", i + 1, next + 1);
+        else loopCurves.Add(Line.CreateBound(ring[i], ring[next]));
+    }
+}
+var shapeAsked = loopCurves.Count > 0;
 
 // A schedule or a legend has no crop region to set. `CanBePrinted` is the
 // property that separates a drawable view from one that is not, and a template
@@ -105,6 +140,11 @@ if (view == null || view is ViewSheet || view.IsTemplate || !view.CanBePrinted)
             + "template would reach every view using it", view.Name)
         : string.Format("'{0}' ({1}) has no crop region to set", view.Name, view.ViewType));
 }
+else if (cornersWhy != null)
+{
+    viewRefused = true;
+    refused.Add(cornersWhy + ". Nothing was changed");
+}
 else if (shapeAsked)
 {
     // ---- VERSION 2: A SHAPED CROP (from SET_VIEW_CROP_TO_SHAPE) ----
@@ -120,19 +160,21 @@ else if (shapeAsked)
         viewRefused = true;
         refused.Add(string.Format("\"{0}\" is not a join tolerance - millimetres, such as 1", joinToleranceMm));
     }
-    else if (boundary.Count < 3)
+    else if (loopCurves.Count < 3)
     {
         viewRefused = true;
         refused.Add("a crop shape needs at least three curves forming a closed loop");
     }
-    else
+    else using (var shaping = new SubTransaction(view.Document))
     {
+        // Kept only when the shape was set. On a refusal it is rolled back below,
+        // and on a throw by the `using`, so the view is never written to.
+        shaping.Start();
+
         // SWITCH THE CROP ON BEFORE ASKING WHETHER IT CAN BE SHAPED - see the
         // header. The lines further down set the same two parameters AFTER
         // SetCropShape has succeeded, so they can never rescue a view the
         // guard below has turned away.
-        var cropWasOn = view.CropBoxActive;
-        var cropWasShown = view.CropBoxVisible;
         view.CropBoxActive = true;
         view.CropBoxVisible = true;
 
@@ -146,7 +188,7 @@ else if (shapeAsked)
         {
             // Chain the curves head to tail. The order they arrive in is
             // drawing order, which is not loop order.
-            var remaining = new List<Curve>(boundary);
+            var remaining = new List<Curve>(loopCurves);
             var chain = new List<Curve>();
             chain.Add(remaining[0]);
             remaining.RemoveAt(0);
@@ -231,19 +273,17 @@ else if (shapeAsked)
             }
         }
 
-        // VERSION 3: nothing was cropped, so the two switches go back.
-        if (!applied)
-        {
-            view.CropBoxVisible = cropWasShown;
-            view.CropBoxActive = cropWasOn;
-        }
+        // VERSION 4: switching the crop off again by hand left the view as it was,
+        // and Revit still counted it as changed (Revit 2024, 2026-12-27).
+        if (applied) shaping.Commit();
+        else shaping.RollBack();
     }
 }
 else if (elements == null || elements.Count == 0)
 {
     // VERSION 2: neither road was asked for.
     viewRefused = true;
-    refused.Add("nothing to crop to - hand in the elements to crop round, or a closed loop of curves in boundary");
+    refused.Add("nothing to crop to - hand in the elements to crop round, or type the corners of a shape");
 }
 else
 {
@@ -323,7 +363,7 @@ else
         // space rather than its extent, and a rotated view would crop to
         // something smaller than what was asked for - narrowing on one side,
         // which is exactly how this was spotted.
-        var corners = new List<XYZ>
+        var boxCorners = new List<XYZ>
         {
             new XYZ(minX, minY, minZ), new XYZ(maxX, minY, minZ),
             new XYZ(minX, maxY, minZ), new XYZ(maxX, maxY, minZ),
@@ -331,11 +371,11 @@ else
             new XYZ(minX, maxY, maxZ), new XYZ(maxX, maxY, maxZ)
         };
 
-        var first = toCrop.OfPoint(corners[0]);
+        var first = toCrop.OfPoint(boxCorners[0]);
         double cropMinX = first.X, cropMinY = first.Y;
         double cropMaxX = first.X, cropMaxY = first.Y;
 
-        foreach (var corner in corners)
+        foreach (var corner in boxCorners)
         {
             var local = toCrop.OfPoint(corner);
             if (local.X < cropMinX) cropMinX = local.X;

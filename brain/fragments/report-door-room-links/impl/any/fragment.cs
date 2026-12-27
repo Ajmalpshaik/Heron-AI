@@ -46,7 +46,7 @@
 // host's own, so a proof of the host behaviour still reads the same.
 //
 // NESTED LINKS ARE NOT READ, AND THE ANSWER COUNTS THEM - see
-// SELECT_BY_CATEGORY_NAME, which carries the same rule.
+// FILTER_ELEMENTS_BY_CATEGORY, which carries the same rule.
 
 var findings = new List<string>();
 var doorsChecked = 0;

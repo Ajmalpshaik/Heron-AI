@@ -70,6 +70,15 @@ foreach (var element in elements)
 
     bool pinned = false;
     try { pinned = element.Pinned; } catch { }
+    // VERSION 4. Revit 2024 reads Pinned as true on a member of a group, and will
+    // not unpin it. The group is asked first, so no pin is tried, listed or named.
+    if (pinned && element.GroupId != null && !element.GroupId.Equals(ElementId.InvalidElementId))
+    {
+        refused.Add(element.Id);
+        reasons.Add(element.Id + ": it is in a group (id " + element.GroupId + "), so change it in "
+            + "Edit Group, or ungroup it (UNGROUP_ELEMENTS) and run this again");
+        continue;
+    }
     if (pinned)
     {
         wasPinned.Add(element.Id);

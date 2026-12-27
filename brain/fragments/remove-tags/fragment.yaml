@@ -84,7 +84,7 @@ compatibility-note: >
   are present 2020 through 2027, compiled at both ends. Nothing reads an
   ElementId as a number.
 
-# ROUTING - repeated in TAG_ELEMENTS, TAG_ELEMENTS_IN_VIEW and DELETE_ELEMENTS.
+# ROUTING - repeated in TAG_ELEMENTS_IN_VIEW and DELETE_ELEMENTS.
 #
 #   "take these tags off"            -> here
 #   "remove the tags from this view" -> here, once the view's tags are selected:

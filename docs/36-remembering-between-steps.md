@@ -35,7 +35,7 @@ plan could be read before any code was. If it is accepted it becomes a `D-` entr
 > `expect_from` before anything is sent when its own runs say so (`heron_run_records.TakenBack`).
 >
 > **The step may be named by its capability** (2026-12-27, issue
-> [#2165](https://github.com/Ajmalpshaik/Heron-AI/issues/2165); not run in Revit). The chat's server puts
+> [#2165](https://github.com/Ajmalpshaik/Heron-AI/issues/2165); run on Revit 2024 that day, results on the issue). The chat's server puts
 > the card's name in its place before the request leaves - `FIND_VIEWS` goes as `find-views` - read from
 > the cards the run itself reads, and only when one live card has that capability. Any other name goes as
 > typed, and the check in the add-in is unchanged (`_expected_step` in `heron_mcp_server.py`).
