@@ -40,6 +40,10 @@ import tempfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 for part in (("mcp", "client"), ("mcp", "server"), ("brain",)):
     sys.path.insert(0, os.path.join(ROOT, *part))
+sys.path.insert(0, os.path.join(ROOT, "tests", "support"))
+import scratch_audit                                              # noqa: E402
+
+scratch_audit.plant()
 os.environ.setdefault("HERON_KNOWLEDGE", tempfile.mkdtemp(prefix="heron-reply-names-"))
 
 import heron_bridge_client as bridge                              # noqa: E402

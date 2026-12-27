@@ -42,6 +42,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 for part in (("mcp", "client"), ("mcp", "server"), ("brain",)):
     sys.path.insert(0, os.path.join(ROOT, *part))
 
+sys.path.insert(0, os.path.join(ROOT, "tests", "support"))
+import scratch_audit                                              # noqa: E402
+
+scratch_audit.plant()
 HOME = tempfile.mkdtemp(prefix="heron-release-wall-")
 os.environ.setdefault("HERON_KNOWLEDGE", os.path.join(HOME, "knowledge"))
 
